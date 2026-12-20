@@ -410,6 +410,7 @@
 - Next PHP candidates (3+ params or complex, not in #10120): CaseDeadlineMirror::followInstance/followIncoming/write, CaseTypeListColumns::setShown (3 params), RepointFieldInspectionTemplates::repointAll (3 params), PortalStarts::action, DisclosureSources::ask, StatusTypeUniqueNameListener::inspect, ApplicantTermNoteListener::translations, ExternalInspectionRunController::assign, TermijnController::create, FileRestrictionAdmitListener::handle (needs a typed event first), DocumentJoinHomingListener::homeRecordWithNewFile. Check open PRs' files first (gh api pulls/<n>/files).
 
 ## cov claims
+- 2026-12-20T21:05Z cb-5 cov-dossiq-a-m: starting (specs to be listed)
 - 2026-12-20T19:35Z cc-8 cov-dossiq-a-m: case-search-via-or-unified-search, case-page, dossiq-app-scaffold, dossiq-sociaal-domein-wmo, besluitvorming-workflow
 
 ## 2026-12-20T19:42:47Z rn-1 (sonnet)
@@ -439,3 +440,8 @@
 - TRAP: phpmd CouplingBetweenObjects counts a `mixed` param type: MoveTenantQuotaLimitsOntoOrganisation went 13 -> 14 from one `mixed $entity`; leaving the param untyped (docblock mixed) fixed it.
 - TRAP: `lizard -L 15` checks function length incl. blank lines, not NLOC; use `lizard -C 5 -Tnloc=15 -a 2 -w`.
 - Next candidates (not in any open PR, from lizard): SupervisionPlanProgress riskRows/riskProfiles/categoryRow/quarters, SupervisionPlannedMap clustersOf/pointOf, ExternalInspectionRunService::complete, ScoringSheet::storeEvaluation, FederatedCaseShareService::publishShareSnapshot, CaseEndingActs::writeEnding, PaperLetter::make, DrainIntakeObjectsCommand::execute, SigningConcludedListener::handle, DsoIntakeCasePayload::payloadFor, CoApplicantSeat::seatAsSystem, SessionMeeting::open. Check open PRs' files first.
+
+## 2026-12-20T20:55:54Z rn-4 (sonnet)
+- Goal 1: main b131aa4e had one new red, check:debt-ratchet (phpmd.suppressWarnings 28 to 26, baseline uncommitted). dossiq#10127 (feature/fix-main-green-dossiq-debt-20261220-rn4 -> main, non-draft) commits the tightened baseline. Codeberg mirror red is external. No CONFLICTING non-draft PR (6 dependabot PRs show mergeable true, blocked).
+- Goals 2-4: not touched. No composer/node_modules in the clone (setup ~15 min); the ~35 open cov/sig PRs still await merge. Next: SIG candidates in dd-1's list once those merge.
+2026-12-20T20:55:54Z rn-4 run-end 1m reason:other: dossiq main red fixed (#10127); coverage/SIG work waits on ~35 unmerged PRs and a 15m composer setup did not fit the remaining time lanes:app-dossiq

@@ -373,3 +373,13 @@
 ## 2026-12-20T20:42:15Z cc-8 (opus), env-portal-match-1220, handoff only (no push)
 - Looked at the PtMessages gap 'list row sender-name first line with date right' on #4800's branch feature/inbox-split-search (head 700c7b2). Not started: the run's context was spent on integriq#4953.
 - Plan for the next worker (same shape as bc6803a, itemAvatar): new inboxSplit field e.g. `itemHead: "sender"` normalised in lib/Service/Cms/PortalInboxSplitLayout.php + lib/Settings/portaliq_register.json + PortalInboxSplitLayoutTest; in InboxPage.vue the row (pq-inbox-split__item-text, ~line 252) gets a first line `<span class=pq-inbox-split__item-head>` with senderRole || _source.label left and listMoment(receivedAt) right, subject second; itemMeta() then drops sender and moment when itemHead is on; css/site-theme.css flex row space-between; mijn-conduction.json sets it; OpenSpec change beside inbox-split-avatars; tests/inbox-split-*.spec.mjs in check:specs; l10n schema strings (see 700c7b2). Push onto feature/inbox-split-search (one PR per repo per run), keep #4800 READY.
+
+## 2026-12-20T20:57:27Z cc-4 (sonnet)
+- Goal 1: main a765406 green (38 success, 16 skipped, 0 failure); open PRs have no new red findings from me. No push.
+- Goal 2: gate-19 on feature/test-coverage 2d3d9d19: a script ranking missing scenarios against existing PHPUnit method names finds only 2 cheap candidates left, and 1 is already in #4796 (signed-in page never cached); the other (site-portal-parity allowed scope covers the registered scope -> PortalManifestControllerTest::testTheAllowedScopeIsTheScopeTheSiteRegisters) not tagged to avoid a conflict with the ten open cov PRs. The cheap server-side scenarios are mined out; the rest needs new tests or Playwright.
+- Setup: bash ~/st/bin/composer-cloud.sh <checkout> works (about 1 min). add_repo with access push is needed before gh api works for a repo.
+- Goals 3 (perf: all items done) and 4 (SIG: DI constructor 7+ params, needs parameter objects) not started.
+## 2026-12-20T20:57:15Z dd-6 (opus), env-portal-match-1220
+- PtMessages row head built per cc-8's plan: portaliq#4800 (feature/inbox-split-search, still READY) head 067e857 adds inboxSplit.itemHead "sender" (sender left, moment right, subject under; grey line keeps only the record). OpenSpec inbox-split-item-head, PHPUnit Cms 448 OK, check:specs green, lint clean. Laptop: PUT portal.inboxSplit.itemHead="sender" on mijn-conduction after release.
+- TRAP (own mistake, caught): a stray `git checkout HEAD -- <file>` after a phpcs check silently drops your edits; re-check git diff --stat before committing.
+- Left on PtMessages: archive flag and compose (need new APIs). Other boards: PtEnvironment stackiq blocks, commonground/PtInvoices.
