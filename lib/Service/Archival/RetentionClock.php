@@ -98,12 +98,23 @@ final class RetentionClock {
 			return null;
 		}
 
+		return $this->atomOf(value: $value);
+	}//end declaredExpiry()
+
+	/**
+	 * A date or timestamp as ATOM, or null when it does not parse.
+	 *
+	 * @param string $value The stored value.
+	 *
+	 * @return string|null
+	 */
+	private function atomOf(string $value): ?string {
 		try {
-			return (new DateTimeImmutable((string)$value))->format(DateTimeInterface::ATOM);
+			return (new DateTimeImmutable($value))->format(DateTimeInterface::ATOM);
 		} catch (Exception) {
 			return null;
 		}
-	}//end declaredExpiry()
+	}//end atomOf()
 
 	/**
 	 * The moment a term starts counting: the row's creation, or the first moment after its month, quarter or year.

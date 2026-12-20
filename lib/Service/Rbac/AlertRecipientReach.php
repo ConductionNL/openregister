@@ -82,23 +82,38 @@ final class AlertRecipientReach {
 			change: new AlertRecipientChange(alert: ViewAlert::declaredIn(body: $data), previous: $previous)
 		);
 
-		// 🔴 A SAVE THAT NARROWS REACH RE-JUDGES THE RECIPIENTS ALREADY STORED.
-		// Stored recipients are exempt from the "may this caller add them" test,
-		// and an update with no `alert` key declares none, so un-publishing a
-		// view or removing a share left a recipient who could no longer read it.
-		// A stored recipient who read the view as stored but would not read it as
-		// saved is refused here, so the owner removes them in the same request
-		// rather than leaving them on an alert about a view they cannot open.
-		foreach ($previous as $recipient) {
-			if ($this->recipientReads(view: $view, recipient: $recipient) === true
-				&& $this->recipientReads(view: $saved, recipient: $recipient) === false
-			) {
-				$refused[] = $recipient;
-			}
-		}
+		$refused = array_merge($refused, $this->narrowedOut(stored: $view, saved: $saved));
 
 		return array_values(array_unique($refused));
 	}//end refusedOnSave()
+
+	/**
+	 * The stored recipients who read the view as stored but would not read it as saved.
+	 *
+	 * 🔴 A SAVE THAT NARROWS REACH RE-JUDGES THE RECIPIENTS ALREADY STORED.
+	 * Stored recipients are exempt from the "may this caller add them" test,
+	 * and an update with no `alert` key declares none, so un-publishing a
+	 * view or removing a share left a recipient who could no longer read it.
+	 * Such a recipient is refused, so the owner removes them in the same request
+	 * rather than leaving them on an alert about a view they cannot open.
+	 *
+	 * @param array<string, mixed> $stored The view as stored.
+	 * @param array<string, mixed> $saved  The view as it would be saved.
+	 *
+	 * @return array<int, string> The stored recipients the save drops out of reach.
+	 */
+	private function narrowedOut(array $stored, array $saved): array {
+		$dropped = [];
+		foreach (array_values(array_filter((array)($stored['alert']['recipients'] ?? []), 'is_string')) as $recipient) {
+			if ($this->recipientReads(view: $stored, recipient: $recipient) === true
+				&& $this->recipientReads(view: $saved, recipient: $recipient) === false
+			) {
+				$dropped[] = $recipient;
+			}
+		}
+
+		return $dropped;
+	}//end narrowedOut()
 
 	/**
 	 * The alert recipients this caller may not add to one view.

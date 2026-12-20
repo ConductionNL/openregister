@@ -3020,6 +3020,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/AlertRecipientChange[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/AlertRecipientReach[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/AnonymousEnvelope[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/AnonymousEnvelopeInterface[.]php$'
@@ -6071,6 +6073,8 @@ deptrac:
           value: 'lib/Service/Audit/ReadableObject[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ReadableTrailBatch[.]php$'
+        - type: directory
+          value: 'lib/Service/Audit/ReadableTrailBatchReader[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ReadableTrailPageRequest[.]php$'
         - type: directory
