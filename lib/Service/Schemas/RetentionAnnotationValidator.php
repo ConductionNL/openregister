@@ -59,10 +59,35 @@ class RetentionAnnotationValidator {
 			return [];
 		}
 
-		if (is_array($annotation) === false || ($annotation !== [] && array_is_list($annotation) === true)) {
+		if (self::isObjectShaped(annotation: $annotation) === false) {
 			return ['The annotation must be an object.'];
 		}
 
+		return self::listErrors(annotation: $annotation, properties: $properties);
+	}//end validate()
+
+	/**
+	 * Whether the annotation is a JSON object: an array that is not a non-empty list.
+	 *
+	 * @param mixed $annotation The `x-openregister-retention` value.
+	 *
+	 * @return bool True for an object.
+	 */
+	private static function isObjectShaped(mixed $annotation): bool {
+		return is_array($annotation) === true && ($annotation === [] || array_is_list($annotation) === false);
+	}//end isObjectShaped()
+
+	/**
+	 * The errors of the annotation's list of property names.
+	 *
+	 * @param array<string, mixed> $annotation The annotation, known to be an object.
+	 * @param array<string, mixed> $properties The schema's properties.
+	 *
+	 * @return list<string> The errors.
+	 *
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
+	 */
+	private static function listErrors(array $annotation, array $properties): array {
 		if (array_key_exists(self::KEY, $annotation) === false) {
 			return [];
 		}
@@ -78,7 +103,7 @@ class RetentionAnnotationValidator {
 		}
 
 		return $errors;
-	}//end validate()
+	}//end listErrors()
 
 	/**
 	 * Why one declared name is refused.

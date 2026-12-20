@@ -175,19 +175,12 @@ class ExportKeysController extends Controller {
 	 * @return JSONResponse The action's answer, or 401/403/404/409/500.
 	 */
 	private function guarded(callable $action, ?string $keyId=null): JSONResponse {
-		$uid = $this->access->userSession->getUser()?->getUID();
-		if ($uid === null) {
-			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
+		$caller = $this->callerOrRefusal();
+		if ($caller instanceof JSONResponse) {
+			return $caller;
 		}
 
-		if ($this->access->groups->isAdmin($uid) !== true) {
-			return new JSONResponse(['message' => self::ADMIN_ONLY], Http::STATUS_FORBIDDEN);
-		}
-
-		$organisation = (string) ($this->access->organisation->activeOrganisationUuid() ?? '');
-		if ($organisation === '') {
-			return new JSONResponse(['message' => self::NO_ORGANISATION], Http::STATUS_CONFLICT);
-		}
+		[$uid, $organisation] = $caller;
 
 		try {
 			if ($keyId !== null && $this->isOwnKey(keyId: $keyId, organisation: $organisation) === false) {
@@ -203,6 +196,29 @@ class ExportKeysController extends Controller {
 			return new JSONResponse(['message' => 'The export key action failed.'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end guarded()
+
+	/**
+	 * The signed-in admin's user id and active organisation, or the refusal.
+	 *
+	 * @return JSONResponse|array{0: string, 1: string} The refusal (401, 403 or 409), or [user id, organisation].
+	 */
+	private function callerOrRefusal(): JSONResponse|array {
+		$uid = $this->access->userSession->getUser()?->getUID();
+		if ($uid === null) {
+			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		if ($this->access->groups->isAdmin($uid) !== true) {
+			return new JSONResponse(['message' => self::ADMIN_ONLY], Http::STATUS_FORBIDDEN);
+		}
+
+		$organisation = (string) ($this->access->organisation->activeOrganisationUuid() ?? '');
+		if ($organisation === '') {
+			return new JSONResponse(['message' => self::NO_ORGANISATION], Http::STATUS_CONFLICT);
+		}
+
+		return [$uid, $organisation];
+	}//end callerOrRefusal()
 
 	/**
 	 * Whether a key is in the organisation's own list of export keys.

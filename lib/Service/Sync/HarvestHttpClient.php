@@ -36,6 +36,7 @@ use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\UriInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Guarded, bounded HTTP for harvests.
@@ -159,20 +160,58 @@ class HarvestHttpClient {
 		try {
 			$response = $this->client->request($method, $url, $this->options(headers: $headers));
 		} catch (ConnectException $e) {
-			if ($attempt >= self::MAX_ATTEMPTS) {
-				throw new RuntimeException('Harvest request failed after ' . $attempt . ' attempts: ' . $e->getMessage(), 0, $e);
-			}
-
-			return $this->backoff(attempt: $attempt);
+			return $this->afterConnectFailure(error: $e, attempt: $attempt);
 		} catch (RequestException $e) {
 			// Guzzle wraps a refusal raised in a callback (body cap, guarded redirect); surface the refusal.
-			if ($e->getPrevious() instanceof RuntimeException) {
-				throw $e->getPrevious();
-			}
-
-			throw $e;
+			throw $this->surfacedRefusal(error: $e);
 		}
 
+		return $this->afterResponse(response: $response, attempt: $attempt);
+	}//end attempt()
+
+	/**
+	 * The refusal a wrapped request error carries, or the error itself.
+	 *
+	 * @param RequestException $error The request error.
+	 *
+	 * @return Throwable The refusal to throw.
+	 */
+	private function surfacedRefusal(RequestException $error): Throwable {
+		$previous = $error->getPrevious();
+		if ($previous instanceof RuntimeException) {
+			return $previous;
+		}
+
+		return $error;
+	}//end surfacedRefusal()
+
+	/**
+	 * The wait after a failed connection, or the failure once the attempts are used up.
+	 *
+	 * @param ConnectException $error   The failure.
+	 * @param int              $attempt The attempt number, from 1.
+	 *
+	 * @return int The wait.
+	 *
+	 * @throws RuntimeException When the last attempt failed.
+	 */
+	private function afterConnectFailure(ConnectException $error, int $attempt): int {
+		if ($attempt >= self::MAX_ATTEMPTS) {
+			throw new RuntimeException('Harvest request failed after ' . $attempt . ' attempts: ' . $error->getMessage(), 0, $error);
+		}
+
+		return $this->backoff(attempt: $attempt);
+	}//end afterConnectFailure()
+
+	/**
+	 * The response when it is final, or the wait before the next attempt.
+	 *
+	 * @param ResponseInterface $response The response.
+	 * @param int               $attempt  The attempt number, from 1.
+	 *
+	 * @return ResponseInterface|int The response, or the wait.
+	 */
+	private function afterResponse(ResponseInterface $response, int $attempt): ResponseInterface|int {
 		$status = $response->getStatusCode();
 		if (($status >= 500 || $status === 429) === false || $attempt >= self::MAX_ATTEMPTS) {
 			return $response;
@@ -183,7 +222,7 @@ class HarvestHttpClient {
 		}
 
 		return $this->backoff(attempt: $attempt);
-	}//end attempt()
+	}//end afterResponse()
 
 	/**
 	 * The Guzzle options for one attempt.

@@ -257,22 +257,42 @@ class FederatedConfigController extends Controller {
 	 */
 	private function installInputError(string $type, string $repo, string $path): ?JSONResponse {
 		if ($type === '') {
-			return new JSONResponse(['error' => 'An install needs a type.'], Http::STATUS_BAD_REQUEST);
+			return $this->badInstall(error: 'An install needs a type.');
 		}
 
 		if ($repo === '' || $path === '') {
-			return new JSONResponse(['error' => 'An install needs a repo and a path.'], Http::STATUS_BAD_REQUEST);
+			return $this->badInstall(error: 'An install needs a repo and a path.');
 		}
 
-		if ($this->isOneRepo(repo: $repo) === false || $this->isPlainPath(path: $path) === false) {
-			return new JSONResponse(
-				['error' => 'An install needs one owner/name repo and a path without empty, "." or ".." segments.'],
-				Http::STATUS_BAD_REQUEST
-			);
-		}
-
-		return null;
+		return $this->installShapeError(repo: $repo, path: $path);
 	}//end installInputError()
+
+	/**
+	 * The 400 for a repo that is not one owner/name or a path with an empty, "." or ".." segment, or null.
+	 *
+	 * @param string $repo The requested repo.
+	 * @param string $path The requested path.
+	 *
+	 * @return JSONResponse|null The 400, or null when both are well-formed.
+	 */
+	private function installShapeError(string $repo, string $path): ?JSONResponse {
+		if ($this->isOneRepo(repo: $repo) === true && $this->isPlainPath(path: $path) === true) {
+			return null;
+		}
+
+		return $this->badInstall(error: 'An install needs one owner/name repo and a path without empty, "." or ".." segments.');
+	}//end installShapeError()
+
+	/**
+	 * A 400 reply for a malformed install request.
+	 *
+	 * @param string $error The error message.
+	 *
+	 * @return JSONResponse The 400.
+	 */
+	private function badInstall(string $error): JSONResponse {
+		return new JSONResponse(['error' => $error], Http::STATUS_BAD_REQUEST);
+	}//end badInstall()
 
 	/**
 	 * Fetch the bundle from the requested repo and path, then install it with that repo as its source.

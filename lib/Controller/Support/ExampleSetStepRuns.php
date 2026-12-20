@@ -82,28 +82,63 @@ final class ExampleSetStepRuns {
 	 */
 	public function run(string $action, array $sets, array $adopt=[]): array
 	{
-		$messages = [];
-		$runs	 = [];
-		$status   = Http::STATUS_ACCEPTED;
+		$collected = [
+			'messages' => [],
+			'runs'     => [],
+		];
+		$status    = Http::STATUS_ACCEPTED;
 		foreach ($sets as $set) {
-			$outcome	= $this->exampleSets->start(action: $action, set: $set, adopt: $adopt);
-			$messages[] = $outcome['message'];
-			$runs[$set] = $outcome['run'];
-			if ($outcome['outcome'] !== 'queued' && $status === Http::STATUS_ACCEPTED) {
-				$status = (self::STATUS[$outcome['outcome']] ?? Http::STATUS_BAD_REQUEST);
-			}
+			$outcome                    = $this->exampleSets->start(action: $action, set: $set, adopt: $adopt);
+			$collected['messages'][]    = $outcome['message'];
+			$collected['runs'][$set]    = $outcome['run'];
+			$status                     = $this->nextStatus(status: $status, outcome: $outcome['outcome']);
 		}
 
+		return $this->answer(status: $status, collected: $collected);
+	}//end run()
+
+	/**
+	 * The status after one more set: the first refusal wins, a queued set keeps it.
+	 *
+	 * @param int    $status  The status so far.
+	 * @param string $outcome The set's outcome.
+	 *
+	 * @return int The status to carry on with.
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-openregisters-own-wizard-loads-example-sets
+	 */
+	private function nextStatus(int $status, string $outcome): int
+	{
+		if ($outcome === 'queued' || $status !== Http::STATUS_ACCEPTED) {
+			return $status;
+		}
+
+		return (self::STATUS[$outcome] ?? Http::STATUS_BAD_REQUEST);
+	}//end nextStatus()
+
+	/**
+	 * The step's answer for the collected messages and runs.
+	 *
+	 * @param int                  $status    The overall status.
+	 * @param array<string, mixed> $collected The `messages` and the `runs` keyed by set id.
+	 *
+	 * @return array{status: int, data: array<string, mixed>} The answer.
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-openregisters-own-wizard-loads-example-sets
+	 */
+	private function answer(int $status, array $collected): array
+	{
+		$runs = $collected['runs'];
 		return [
 			'status' => $status,
 			'data'   => [
 				'success' => ($status === Http::STATUS_ACCEPTED),
-				'message' => implode(' ', $messages),
-				'preview' => $messages,
-				'runs'	=> $runs,
+				'message' => implode(' ', $collected['messages']),
+				'preview' => $collected['messages'],
+				'runs'    => $runs,
 				// Kept for callers that post one `set` and read its run.
-				'run'	 => ($runs[($sets[0] ?? '')] ?? null),
+				'run'     => ($runs[array_key_first($runs) ?? ''] ?? null),
 			],
 		];
-	}//end run()
+	}//end answer()
 }//end class
