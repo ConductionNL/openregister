@@ -271,3 +271,14 @@
 - Looked at, left: the ShareScanPendingException catch blocks in Share/GroupShare/LinkShare/TeamFolder*/FederatedShare/SecretTrash controllers duplicate ShareScanPendingMiddleware (same 409 body). Removing them shrinks duplication but needs: catch-order check (a later catch must not swallow it), openapi 409 docs kept via @openapi-status, and the controller unit tests that call routes directly updated to expect the exception. Worth one run.
 - Left: SiemAuditTrail recordSinkCreated could take the SiemSink; FederationPartnerAuditTrail repinned (3), many Db mapper 3-param finders (list via UnitReader over lib/, 555 units with 3+ params outside constructors). Vue duplication is spread thin (SecretCreateDialog vs SecretEditDialog imports/script shape is the biggest pair).
 - TOOL: per-file duplication: import check_sig_maintainability from /opt/conduction-knowledge/hydra-gates/scripts/lib, production_files(app, Scope(app)) + dup_windows(lines, code_lines(text, lang), lang); params per unit: load_lizard() + UnitReader(lz).units(f, 'php', src) (plain lizard reports PHP params wrong).
+## 2026-12-20T12:01:31Z rn-3 (sonnet), app-keepiq, short
+- Unblock check: #2342 #2343 #2345 #2346 clean, none conflicting. Goal 1: main 7712be6e all checks success. Goals 2-4 untouched: the remaining coverage (178) needs the Playwright/native stack or is spec drift, the refactor leftovers (NotificationService::notify, AuditEvent for*, controller routes) are large rewriters per dd-6/cx-4 notes; no keepiq perf item open.
+
+## 2026-12-20T12:11:16Z dd-6 (opus), lane keepiq-passwork-import-fixes-1220
+- keepiq#2349 (feature/passwork-import-fixes) head 32d1636c, +6 commits, two pushes:
+  - 7: secrets list paging documented (limit capped 100, no offset, page-based; the 500 is NC 35's cap), openapi.json regenerated.
+  - 8: import wizard format select renders its own one-span label (NcEllipsisedOption split "Generic CSV" into "Generi"+"c CSV").
+  - 9: manifestForRole (src/router/guards.js) turns manifest.setup off for non-admins (no 403 on api/setup/status); new SiteDirectoryStateListener gives siteDirectoryEnabled initial state, health store skips api/v1/site-directory while off (no 404).
+  - 4a: parser keys vaults by id, same-named vaults become "Name (2)" (flat + nested). Spec delta "Passwork vaults stay separate and can become team folders" + tasks 2b.6a-d in openspec/changes/passwork-json-import.
+- Verified: full vitest 7915 passed, full PHPUnit 7199 OK, phpcs 0 errors, gate-122 latest ratchet vs 9c6566d1 0 findings (14 units), prettier clean.
+- Left: 2b.6b wizard option + per-vault member picker, 2b.6c share each vault folder as team folder after commit (teamFolder store shareFolder/addMember + fan-out runner; needs folder ids of the vault folders from the batch result), 2b.6d prefill from passwork-sync; then release with next beta. One PR per run: do it on a new branch after #2349 merges.

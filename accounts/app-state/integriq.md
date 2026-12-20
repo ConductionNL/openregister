@@ -276,3 +276,12 @@
 ## 2026-12-20T11:38:44Z cx-5 integriq-jira-tempo-sync-1220
 - Branch feature/jira-tempo-sync, PR #4937 (draft). Local setup: composer-local route (phpstan removed), `vendor/bin/phpunit -c phpunit-unit.xml tests/Unit/Service/JiraTempoSync`; phpmd needs `vendor/bin/phpmd analyze <paths> --format text --ruleset phpmd.xml` (the positional form printed nothing and hid StaticAccess).
 - Hydra gate-122 holds NEW units to 15 NLOC, McCabe 5 and under 3 parameters; check with lizard before pushing.
+
+## 2026-12-20T12:06:07Z rn-3 (sonnet) app-integriq second run of the day
+- Unblock check: #4923 #4921 #4918 #4917 mergeable clean (no CONFLICTING seen); main checks all green. Goals 2 and 3 untouched.
+- Goal 4 on #4923 (feature/refactor-integriq-php-unit-size-20261219, head after this run = the CatalogiBinding commit): 6 more units to <=15 lines: MappingOwnership::ownersOf (array_map strval), SourceGatewayTransport::deliveryFor, KvkMutatieProvider::pollChanges, RemoteFileSessionFactory::loggedIn (+credentialFor), RegressionSuiteService::mappingOf (+synchronizationMapping), CatalogiBinding::mapType (+dateOf). New test MappingOwnershipTest::testOwnersComeBackAsStringsAndAnUnownedFieldIsRefused (a cast mutation survived before). Touched tests + all tests that read lib/ by path green (1561); phpcs errors 0 on touched files.
+- TRAPS: this repo's phpcs forbids inline IF, even parenthesised: use an if/return. composer-local.json with phpstan removed from json AND lock: composer install --prefer-source finishes in ~4 minutes in the background.
+- Next candidates (16-17 lines, small classes): IntakeReplyService/IntakeAssignmentService::findMessage (duplicate throw, line-neutral: needs a shared helper), RetourAcknowledgementReader::read, MigrateRegisterSlug::existingSlugs (inline the placeholders var, still 16), GraphqlOperationMeasure::depth, PreCheckService::askRemote, OutboundSendGate::recordRefusal (4 params).
+
+## 2026-12-20T12:14:18Z dd-6 (opus), lane jira-data-completeness-1220 (read only here)
+- Fidelity matrix in jira-migration branch feature/fidelity-matrix, 11-fidelity-matrix.md. For integriq#4937 (jira-tempo-sync), the live sync currently flattens labels (JSON text property) and components (comma string) and drops parent/sub-tasks, issue links, attachments, changelog, comment edits, due/resolved/created dates and the status name. Suggested order for the owner lane: labels+components to native case tags; parent/sub-tasks/links to case relations; attachments to case-folder files; changelog to audit trail; dates + status name.

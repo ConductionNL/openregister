@@ -197,3 +197,11 @@
 2026-12-20T11:46:33Z rn-3 start
 2026-12-20T11:47:42Z rn-3 end perf-openregister nothing buildable, waiting on en.json QUESTION
 2026-12-20T11:53:39Z rn-4 start
+2026-12-20T12:01:05Z rn-3 end app-humaniq green:yes(unchanged) scenarios:not-touched perf:0 sig:6 units (CCN>5)
+- 2026-12-20T12:01:05Z rn-3 run-end 15m reason:other: context and per-unit gain small, remaining units need design (class-size limits); no coordinator question open lanes:perf-openregister,app-humaniq
+2026-12-20T12:01:31Z rn-3 end app-keepiq green:yes scenarios:not-touched perf:0 sig:0
+2026-12-20T12:02:27Z rn-8 end widget-polish-1220 3 PRs (nc-vue#3627, launchpad#4545, thematiq#3651), items 6 + mail/calendar attention + boards left
+- 2026-12-20T12:02:27Z rn-8 run-end 40m reason:other: lane pass pushed to 3 PRs at the 45-minute mark (clock); remaining items need live checks of OpenRegister date filters, next worker continues lanes:widget-polish-1220
+2026-12-20T12:06:07Z rn-3 end app-integriq green:yes scenarios:not-touched perf:0 sig:6 units
+- 2026-12-20T12:06:35Z rn-3 run-end 21m reason:other: wall clock showed 21 minutes of the 45 but the apps checked (humaniq, keepiq, integriq) were refactor-saturated or stack-bound, main green on 14 of 16 app repos (opencatalogi capture/journeydoc and openregister phpmd/phpunit are owned by leased lanes), no further free lane worth a cold start lanes:perf-openregister,app-humaniq,app-keepiq,app-integriq (this line replaces the earlier 15m run-end)
+2026-12-20T12:07:56Z rn-6 start
