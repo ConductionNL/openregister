@@ -4496,6 +4496,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Calendar/ObjectDateOccurrence[.]php$'
         - type: directory
+          value: 'lib/Service/Calendar/ObjectDateParticipants[.]php$'
+        - type: directory
           value: 'lib/Service/Calendar/ObjectDateTerm[.]php$'
         - type: directory
           value: 'lib/Service/Case/[^/]*$'
@@ -8063,6 +8065,8 @@ deptrac:
           value: 'lib/Notifications/Service/Notification/ScheduledFilterEvaluator[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/ScheduledFilterGrammar[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/Notification/ScheduledFilterOperands[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/ScheduledFilterParser[.]php$'
         - type: directory
