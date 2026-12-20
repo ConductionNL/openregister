@@ -26335,3 +26335,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T16:22:08Z app-humaniq (pool cx-4) NOTE MEMORY: extracting a helper adds 1 to the class's phpmd ExcessiveClassComplexity and TooManyMethods; four humaniq classes crossed 50/25 this way and were undone. Check the class value first (ruleset with maximum=1 prints it) and skip classes at the limit unless baselined. lizard --csv lists every unit, not only warnings: filter CCN > 5 before mechanical rewrites.
 - 2026-12-20T16:23:12Z cov-unit-n2 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases, nothing unpushed, no new work; pause this routine)
 - 2026-12-20T16:26:11Z integriq-d1 HALTED
+- 2026-12-20T16:27Z or-unit-U08 HALTED: no WORKER= in routine prompt (wave7 HALT 13 Dec); no unpushed work, no leases held [skip ci]
