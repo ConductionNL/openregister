@@ -82,3 +82,5 @@
 2026-12-20T16:40:13Z cx-3 start
 2026-12-20T16:47:18Z cx-8 end or-phpmd-size-2 ExcessiveClassComplexity: 6->0 on touched classes, #16499 249ea11a
 2026-12-20T16:47:44Z cx-4 start
+2026-12-20T16:51:47Z cx-8 end or-phpmd-size-2 ExcessiveClassComplexity: 8->0 on touched classes, #16499 b759d83f
+- 2026-12-20T16:51:47Z cx-8 run-end 37m reason:other: or-phpmd-size-2 worked twice (8 classes, pushed twice to openregister#16499); a third push would cancel its CI and any other lane needs a fresh repo setup (~14 min composer here) that does not fit before the run's end lanes:or-phpmd-size-2
