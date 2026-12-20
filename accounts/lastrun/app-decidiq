@@ -1,1 +1,1 @@
-2026-12-20T04:37:52Z dd-8 green; cov 1032->1024 missing-@e2e on #3103 (8 scenarios, 3 new tests); 14 units split on #3105 (0 ratchet findings), 5 survived mutations pinned
+2026-12-20T04:52:22Z rc-2 decidiq: persistPublication split on #3105
