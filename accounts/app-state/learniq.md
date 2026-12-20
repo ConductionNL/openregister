@@ -297,3 +297,8 @@
 - TRAP, class complexity 50 (a new method costs +1): reverted MentorTalks::card (pendingNotice), ExcuseRequestOwnerStamp::portalStamp (withSubmitter), ElectiveLessonRows::row (lessonFields), PersonalTimetableService::forUser (two helpers). EmployerBookingFacts (51), ReviewToday (61), GradeRollupHandler (54) are already over. Further splits need a class split or a removal of dead branches elsewhere in the class first, not another helper.
 - SETUP: mini composer project /tmp/mini (phpunit 10.5.63, ocp v35.0.4, vobject, opis, symfony/console ^7, phpcs, phpmd) 7 min with --prefer-source; then composer require --prefer-source --dev conduction/coding-standard conduction/hydra-gates 15 s. Lizard: pip install lizard; python3 -m lizard lib -l php --csv.
 - Next: unit candidates by NLOC>33 left: FirstTodayReader::groupsToday (41), SubjectChoiceValidator::validate (class 58), GroupDayToday::row (class 49), ConferenceScheduleGenerator::assignSlotsForSignup/generateForRound (CBO finding already), PortalHourWeekApproval::checkedWeek.
+
+## 2026-12-20T20:32:54Z cb-1 (sonnet, short run)
+- Goal 1: main 5645880 green (35 success, 16 skipped); all 14 open lane PRs (#3487, #3496-#3510) mergeable clean, none conflicting. Older dependabot/chore PRs into main untouched.
+- No code change. Goal 2 and goal 4 need either the Playwright stack or a class split (see rn-6 TRAP: class complexity 50), which did not fit; PRs still wait on merges into feature/*.
+- Note: learniq was not in the cb-1 session's GitHub scope; add_repo (push) attached it.
