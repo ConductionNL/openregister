@@ -88,6 +88,7 @@ MUST NOT select columns the caller does not use.
 - **WHEN** the write runs
 - **THEN** exactly one database read for S MUST be issued
 - **AND** every later resolution MUST be served from the identity map
+- @e2e exclude covered by tests/Unit/Db/SchemaMapperIdentityMapTest.php::testDifferingRbacFlagsShareOneRead (phpunit; three resolutions of one schema, by slug and uuid, issue one query and return the same instance) and tests/Unit/Db/SchemaMapperIdentityMapTest.php::testACompositionParentIsLoadedOnceForEveryChild (phpunit)
 
 #### Scenario: Differing RBAC flags do not cause a second read
 
