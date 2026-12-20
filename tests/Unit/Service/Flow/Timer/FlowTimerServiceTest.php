@@ -644,6 +644,8 @@ class FlowTimerServiceTest extends TestCase {
 		self::assertStringContainsString('Hersteltermijn', $history[1]->getReason());
 		self::assertSame($start->modify('+19 days')->getTimestamp(), $history[1]->getCreated()->getTimestamp());
 		self::assertSame('Aanvulling ontvangen', $history[2]->getReason());
+		self::assertSame('bob', $history[2]->getActor());
+		self::assertSame($start->modify('+25 days')->getTimestamp(), $history[2]->getCreated()->getTimestamp());
 	}//end testAHersteltermijnPauseReturnsTheRemainderIntact()
 
 	public function testABusinessDayTermSuspendedOverAWeekendKeepsItsBusinessDays(): void {

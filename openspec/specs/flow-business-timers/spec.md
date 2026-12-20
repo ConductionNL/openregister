@@ -207,6 +207,7 @@ moments. Neither SHALL be derived from the other.
 - **THEN** the resulting subject states MUST differ
 - **AND** the `skip` subject's process MUST be able to continue while the
   `error` subject's MUST be marked failed
+- @e2e exclude no screen: the expiry outcome is applied by the timer sweep and the task service; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Task\TaskServiceTimerOutcomeTest::testTheFourOutcomesLeaveFourDistinguishableStates and OCA\OpenRegister\Tests\Unit\Service\Flow\Timer\FlowTimerServiceTest::testTheFourExpiryOutcomesAreAppliedAsDistinctNamedTaskActions
 
 ### Requirement: Business time is measured against ONE resolvable working calendar
 
@@ -302,6 +303,7 @@ that has to be evidenced.
 - **WHEN** its history is read
 - **THEN** both events MUST carry the acting identity, the moment and the
   recorded reason
+- @e2e exclude no screen: the timer history is read through the timer service and its API; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Timer\FlowTimerServiceTest::testAHersteltermijnPauseReturnsTheRemainderIntact
 
 ### Requirement: An extension is bounded and may only be granted before expiry
 
@@ -946,6 +948,7 @@ declared first week.
 - **GIVEN** a declared first week of the year
 - **WHEN** a week number is reported
 - **THEN** it follows that declaration
+- @e2e exclude no screen: week numbers are computed by the working calendar and the week facet; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Timer\WorkingCalendarBlackoutsAndWeeksTest::testWeekNumbersFollowTheDeclaredFirstWeek and OCA\OpenRegister\Tests\Unit\Service\Object\FacetWeekNumberingTest::testSchemasNamingOneCalendarFollowIt
 
 ### Requirement: A calendar change re-projects the timers that depend on it
 
