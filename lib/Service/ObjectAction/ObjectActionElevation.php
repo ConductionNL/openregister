@@ -210,19 +210,56 @@ final class ObjectActionElevation {
 			return sprintf('Action "%s": "elevate" may not use a wildcard.', $key);
 		}
 
-		foreach (['register', 'schema'] as $field) {
-			if (is_string($entry[$field] ?? null) === false || trim((string)$entry[$field]) === '') {
-				return sprintf('Action "%s": every "elevate" entry must name a register and a schema.', $key);
-			}
+		return self::grantEntryRefusal(key: $key, entry: $entry);
+	}//end entryRefusal()
+
+	/**
+	 * The refusal for an entry's register, schema or verbs.
+	 *
+	 * @param string $key   The action key.
+	 * @param array  $entry The entry.
+	 *
+	 * @return string|null The refusal, or null when the grant is well-formed.
+	 */
+	private static function grantEntryRefusal(string $key, array $entry): ?string {
+		if (self::namesRegisterAndSchema(entry: $entry) === false) {
+			return sprintf('Action "%s": every "elevate" entry must name a register and a schema.', $key);
 		}
 
-		$verbs = ($entry['verbs'] ?? null);
-		if (is_array($verbs) === false || $verbs === [] || array_diff($verbs, self::VERBS) !== []) {
+		if (self::hasOnlyKnownVerbs(verbs: ($entry['verbs'] ?? null)) === false) {
 			return sprintf('Action "%s": "elevate" verbs may only be %s.', $key, implode(', ', self::VERBS));
 		}
 
 		return null;
-	}//end entryRefusal()
+	}//end grantEntryRefusal()
+
+	/**
+	 * Whether an entry names a non-empty register and schema.
+	 *
+	 * @param array $entry The entry.
+	 *
+	 * @return bool True when both are non-empty strings.
+	 */
+	private static function namesRegisterAndSchema(array $entry): bool {
+		foreach (['register', 'schema'] as $field) {
+			if (is_string($entry[$field] ?? null) === false || trim((string)$entry[$field]) === '') {
+				return false;
+			}
+		}
+
+		return true;
+	}//end namesRegisterAndSchema()
+
+	/**
+	 * Whether a verbs value is a non-empty list of known verbs.
+	 *
+	 * @param mixed $verbs The entry's verbs.
+	 *
+	 * @return bool True when every verb is known.
+	 */
+	private static function hasOnlyKnownVerbs(mixed $verbs): bool {
+		return is_array($verbs) === true && $verbs !== [] && array_diff($verbs, self::VERBS) === [];
+	}//end hasOnlyKnownVerbs()
 
 	/**
 	 * Whether any field of an entry holds a wildcard.

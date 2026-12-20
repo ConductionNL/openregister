@@ -143,23 +143,62 @@ final class LifecycleStateValidator {
 			return [];
 		}
 
-		if (is_array($states) === false || $states === []) {
+		if (self::isMalformed(states: $states) === true) {
 			$message = 'x-openregister-lifecycle.states must be a non-empty map of state names to blocks.';
 			return [self::error(code: 'lifecycle-states-malformed', message: $message)];
 		}
 
+		$names = self::stateNames(states: $states);
+		if ($names === null) {
+			return null;
+		}
+
+		return self::unknownNamesErrors(names: $names, enumSet: $enumSet);
+	}//end statesShapeErrors()
+
+	/**
+	 * Whether the `states` block is not a non-empty map.
+	 *
+	 * @param mixed $states The declared `states` block.
+	 *
+	 * @return bool True when it is malformed.
+	 */
+	private static function isMalformed(mixed $states): bool {
+		return is_array($states) === false || $states === [];
+	}//end isMalformed()
+
+	/**
+	 * The declared state names when `states` is a list of non-empty strings, else null.
+	 *
+	 * @param array $states The declared `states` block.
+	 *
+	 * @return array<int, string>|null The names, or null when the block is not such a list.
+	 */
+	private static function stateNames(array $states): ?array {
 		$names = array_filter($states, static fn (mixed $state): bool => is_string($state) === true && $state !== '');
 		if (array_is_list($states) === false || count($names) !== count($states)) {
 			return null;
 		}
 
+		return $names;
+	}//end stateNames()
+
+	/**
+	 * The errors for every state name the declared set does not know.
+	 *
+	 * @param array<int, string>      $names   The state names.
+	 * @param array<string, int>|null $enumSet The declared states, or null when the mode does not publish them.
+	 *
+	 * @return array<int, array{code: string, message: string}> The errors.
+	 */
+	private static function unknownNamesErrors(array $names, ?array $enumSet): array {
 		$errors = [];
 		foreach ($names as $name) {
 			$errors = array_merge($errors, (self::unknownStateErrors(state: $name, enumSet: $enumSet) ?? []));
 		}
 
 		return $errors;
-	}//end statesShapeErrors()
+	}//end unknownNamesErrors()
 
 	/**
 	 * The schema's declared properties, or an empty map when it declares none.
