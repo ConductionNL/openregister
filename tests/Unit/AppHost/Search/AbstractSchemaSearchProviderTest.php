@@ -350,4 +350,3 @@ class AbstractSchemaSearchProviderTest extends TestCase {
 		$this->assertInstanceOf(\OCP\Search\SearchResult::class, $enabledResult);
 	}//end testFlagBackOnRestoresSearchBehavior()
 }//end class
-tests/Unit/Service/Audit/AuditCategoryRetentionTest.php: @spec target file not found → openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
