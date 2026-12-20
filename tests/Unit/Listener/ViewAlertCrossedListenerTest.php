@@ -327,6 +327,7 @@ class ViewAlertCrossedListenerTest extends TestCase {
 
 	/**
 	 * A user named `user:<uid>` and the members of a group named by its id are each told once.
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-the-crossing-reaches-each-named-person-once
 	 */
 	public function testEachRecipientIsNotifiedOnceAboutTheView(): void {
 		$this->listener()->handle(

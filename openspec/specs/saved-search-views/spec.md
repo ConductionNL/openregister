@@ -464,6 +464,7 @@ crosses the threshold in the declared direction, SHALL then hold state
 - **WHEN** the count crosses the threshold
 - **THEN** alice and bob each receive one notification naming the view, the count and the threshold
 - **AND** a recipient this server does not have, or a channel nothing delivers, is named in the log rather than skipped in silence
+- @e2e exclude no screen of its own; asserted by phpunit:Listener\ViewAlertCrossedListenerTest::testEachRecipientIsNotifiedOnceAboutTheView
 
 #### Scenario: the alert re-arms when the backlog clears
 
@@ -478,6 +479,7 @@ crosses the threshold in the declared direction, SHALL then hold state
 - **WHEN** a sweep runs
 - **THEN** it counts the rows the view's registers, schemas, filters and search terms name, as the owner, and nothing fires
 - **AND** a view that names no register and no schema is not counted, and its state is left as it was
+- @e2e exclude no screen of its own; asserted by phpunit:BackgroundJob\ViewAlertCountsTheViewQueryTest::testTheSweepCountsTheViewsFiltersAndSearch
 
 ### Requirement: The alert sweep is bounded
 
