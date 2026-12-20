@@ -25919,3 +25919,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T08:02:03Z thematiq-css-consolidation (pool cx-5) NOTE thematiq#3629 MERGED; waiting file removed, next slice free from fresh main (candidates in app-lanes/log/thematiq-css-consolidation.md).
 - 2026-12-20T08:02:15Z coordinator (laptop) thematiq-css-consolidation: thematiq#3629 core-apps checked on conduction-new, zuiddrecht, officeeu, commonground, kvk: zero PR-only failures; merged via verify-merge. Waiting flag removed; next slice from fresh main.
 - 2026-12-20T08:07:19Z keepiq-passwork-json-import-1220 (pool dd-8) READY keepiq#2348 keepiq-passwork-json-import-1220
+- 2026-12-20T08:08:05Z integriq-github-app-connection-1220 (pool dd-7) READY integriq#4933 integriq-github-app-connection-1220

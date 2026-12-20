@@ -1,0 +1,1 @@
+- 2026-12-20T08:08:05Z dd-7: integriq#4933 (spec github-app-connection, shared GitHub App connection, connection test endpoint, permission warnings, docs page; 113 unit tests green). Open: board IqGitHubAppConnection (design-system), screen section on Connections tab, tick issue-tracker-sync 5.2 after merge, archive.
