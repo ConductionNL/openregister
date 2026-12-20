@@ -232,7 +232,6 @@ Every version (audit trail entry) MUST record who made the change, when, from wh
 #### Scenario: Metadata fields on every audit trail entry
 - **GIVEN** user `behandelaar-1` (display name `Jan de Vries`) updates an object
 - **THEN** the audit trail entry MUST include:
-- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\AuditTrailMetadataFieldsTest::testAnUpdateRowCarriesEveryMetadataField
   - `user`: `behandelaar-1`
   - `userName`: `Jan de Vries`
   - `session`: the PHP session ID
@@ -242,6 +241,7 @@ Every version (audit trail entry) MUST record who made the change, when, from wh
   - `version`: the resulting object version number
   - `register`: the register ID
   - `schema`: the schema ID
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\AuditTrailMetadataFieldsTest::testAnUpdateRowCarriesEveryMetadataField
 
 #### Scenario: Optional change reason
 - **GIVEN** the user provides a `_reason` field in the update request body

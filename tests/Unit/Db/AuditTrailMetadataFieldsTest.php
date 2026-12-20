@@ -117,6 +117,8 @@ final class AuditTrailMetadataFieldsTest extends TestCase {
 		$this->assertSame(expected: 'req-42', actual: $row->getRequest());
 		$this->assertSame(expected: '192.0.2.10', actual: $row->getIpAddress());
 		$this->assertSame(expected: '1.0.1', actual: $row->getVersion(), message: 'the version the update produced, not the one it replaced');
+		$this->assertSame(expected: 1, actual: (int)$row->getRegister());
+		$this->assertSame(expected: 2, actual: (int)$row->getSchema());
 		$this->assertInstanceOf(expected: DateTime::class, actual: $row->getCreated());
 		$this->assertGreaterThanOrEqual(expected: $before->getTimestamp(), actual: $row->getCreated()->getTimestamp());
 		$this->assertLessThanOrEqual(expected: $after->getTimestamp(), actual: $row->getCreated()->getTimestamp());
