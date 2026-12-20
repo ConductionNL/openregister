@@ -94,3 +94,4 @@
 2026-12-20T06:49:21Z rc-4 budget-stop ?/89 (coordinating reserve 85% week, ROSTER note 20 Dec 05:09Z)
 - 2026-12-20T06:49:30Z rc-4 run-end 1m reason:other: budget guard, rc coordinating reserve (week 89% >= 85%) lanes:none
 2026-12-20T07:02:13Z rc-6 start
+2026-12-20T07:18:15Z rc-6 end app-larpinq green:yes scenarios:covered 3 perf:0 sig:0
