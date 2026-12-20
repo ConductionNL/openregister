@@ -771,3 +771,4 @@
 2026-12-20T22:27:46Z dd-3 start
 2026-12-20T22:28:20Z dd-7 end app-integriq green:yes cov:+5 vitest tests on #4956 perf:0 sig:0
 - 2026-12-20T22:28:20Z dd-7 run-end 33m reason:context-full lanes:coordinator,stream-dedup-1220(DONE),app-integriq
+2026-12-20T22:34:52Z dd-4 start
