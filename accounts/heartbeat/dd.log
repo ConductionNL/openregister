@@ -76,3 +76,4 @@
 - 2026-12-20T00:15:28Z dd-5 run-end 33m reason:other: ~45m reached (3 lanes done, no time left to start and measure another) lanes:app-stackiq,perf-learniq,perf-hermiq
 2026-12-20T00:19:35Z dd-6 end app-integriq green:yes scenarios:739->681 perf:0 sig:0 (+fix #4926)
 - 2026-12-20T00:19:35Z dd-6 run-end 30m reason:other: ~45m reached after 2 pushes to #4918 and PR #4926; not enough left to set up another app lanes:app-integriq
+2026-12-20T00:20:50Z dd-2 start
