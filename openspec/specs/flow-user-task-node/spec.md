@@ -350,6 +350,7 @@ when the continuation did not finish.
 - **GIVEN** a flow saved with `advance` set to `null` on a user-task node
 - **WHEN** the node's configuration is validated
 - **THEN** validation MUST fail with an error naming the value and stating
+- @e2e exclude configuration validation with no screen of its own; asserted by phpunit:Service\Flow\FlowAdvanceBudgetTest::testNullIsRefusedAsNullNotReadAsUnlimited (message names the null value and that unlimited is spelled "all")
   that unlimited is spelled `"all"`
 
 #### Scenario: An oversight veto still applies in-request

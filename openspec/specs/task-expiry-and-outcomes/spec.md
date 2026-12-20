@@ -101,9 +101,11 @@ offered outcomes.
 - **GIVEN** the same task
 - **WHEN** its assignee completes it with outcome `endorsed`
 - **THEN** the task ends in state `completed` with outcome `endorsed`
+- @e2e exclude task verb, API only; asserted by phpunit:Service\Task\TaskServiceTest::testAnOfferedOutcomeCompletes (state completed, outcome endorsed)
 
 #### Scenario: a task without offered outcomes accepts any outcome
 
 - **GIVEN** an open task whose metadata declares no outcomes
 - **WHEN** its assignee completes it with outcome `done`
 - **THEN** the task ends in state `completed` with outcome `done`
+- @e2e exclude task verb, API only; asserted by phpunit:Service\Task\TaskServiceTest::testATaskWithoutOfferedOutcomesAcceptsAny (state completed, outcome done)

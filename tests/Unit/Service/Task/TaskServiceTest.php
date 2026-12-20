@@ -307,7 +307,9 @@ class TaskServiceTest extends TestCase {
 		$this->tasks->method('findByUuid')->willReturn($task);
 		$this->tasks->method('updateIfOpen')->willReturn(true);
 
-		$this->assertSame('endorsed', $this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'endorsed'), actor: 'alice')->getOutcome());
+		$completed = $this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'endorsed'), actor: 'alice');
+		$this->assertSame('endorsed', $completed->getOutcome());
+		$this->assertSame(Task::STATE_COMPLETED, $completed->getState());
 	}//end testAnOfferedOutcomeCompletes()
 
 	/**
@@ -321,7 +323,9 @@ class TaskServiceTest extends TestCase {
 		$this->tasks->method('findByUuid')->willReturn($this->openTask());
 		$this->tasks->method('updateIfOpen')->willReturn(true);
 
-		$this->assertSame('done', $this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'done'), actor: 'alice')->getOutcome());
+		$completed = $this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'done'), actor: 'alice');
+		$this->assertSame('done', $completed->getOutcome());
+		$this->assertSame(Task::STATE_COMPLETED, $completed->getState());
 	}//end testATaskWithoutOfferedOutcomesAcceptsAny()
 
 	/**

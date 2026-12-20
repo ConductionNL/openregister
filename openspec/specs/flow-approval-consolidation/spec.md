@@ -662,6 +662,7 @@ An `approvers` entry of `x-openregister-approval-chains` MAY carry `form` in the
 - **GIVEN** a schema whose property `besluitnummer` is read-only
 - **WHEN** an administrator saves an approval chain whose position form declares `besluitnummer`
 - **THEN** the save is refused naming the chain, the position, `besluitnummer` and that it is read-only
+- @e2e exclude schema save validation, API only; asserted by phpunit:Controller\SchemasControllerApprovalPositionFormTest::testAReadOnlyFieldIsRefusedWhenTheSchemaIsSaved (422 naming chain, position, field and read-only; nothing created)
 
 #### Scenario: an open task keeps its form
 

@@ -70,6 +70,7 @@ object-level RBAC, on the `subject` object named in the request.
   `@authenticated` default) but no permission on the specific subject object
 - **WHEN** they call the direct-invoke endpoint against that subject
 - **THEN** the response is 403
+- @e2e exclude authorisation refusal, API only; asserted by phpunit:Controller\FlowNodeRunControllerTest::testFlowRunAloneIsNotConsultedNorSufficient (403 without a permission on the subject)
 
 ### Requirement: A direct-invoked node's config form is inspectable
 

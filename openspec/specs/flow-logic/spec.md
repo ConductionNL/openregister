@@ -21,6 +21,7 @@ representative.
 - **WHEN** the item's value is 42
 - **THEN** the `>10` branch runs and the other does not
 - **AND** when the value is 3, the `<=10` branch runs instead
+- @e2e exclude engine routing with no screen of its own; asserted by phpunit:Service\Flow\FlowLogicTest::testASwitchTakesTheBranchWhoseConditionHolds (42 runs the >10 branch only, 3 runs the other)
 
 ### Requirement: An unconditioned edge is the default (REQ-FL-002)
 
