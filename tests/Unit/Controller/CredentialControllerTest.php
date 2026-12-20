@@ -625,9 +625,10 @@ class CredentialControllerTest extends TestCase {
 		bool $deleteFails = false,
 		?\OCA\OpenRegister\Service\Credential\CredentialReferences $references = null,
 		?\OCP\IL10N $l10n = null,
+		?string $sessionUid = null,
 	): CredentialController {
 		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn($ownerUid);
+		$user->method('getUID')->willReturn($sessionUid ?? $ownerUid);
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
@@ -762,6 +763,51 @@ class CredentialControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $controller->updateShares('cred-slug')->getStatus());
 		$this->assertSame(['cred-uuid'], $this->writtenUuids);
 	}//end testAShareUpdateWritesTheCheckedRowByItsUuid()
+
+	/**
+	 * The owner grants a share: the entry is stored on the credential and the
+	 * answer carries the share list, never secret material.
+	 */
+	public function testTheOwnerGrantsAShareAndTheAnswerCarriesNoSecret(): void {
+		$store = $this->createMock(CredentialStore::class);
+		$store->method('get')->willReturn('gho_the_secret');
+
+		$controller = $this->makeUpdateController(
+			ownerUid: 'alice',
+			credData: ['name' => 'My GitHub', 'provider' => 'github'],
+			params: ['sharedWith' => [['type' => 'user', 'id' => 'bob', 'permission' => 'use']]],
+			store: $store,
+			storedUuid: 'cred-uuid'
+		);
+
+		$response = $controller->updateShares('cred-uuid');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(1, $this->saves);
+		$this->assertSame([['type' => 'user', 'id' => 'bob', 'permission' => 'use']], $response->getData()['sharedWith']);
+		$this->assertStringNotContainsString('gho_the_secret', json_encode($response->getData()));
+	}//end testTheOwnerGrantsAShareAndTheAnswerCarriesNoSecret()
+
+	/**
+	 * A share recipient cannot re-share or widen the list: the owner-only guard
+	 * refuses and nothing is written.
+	 */
+	public function testAShareRecipientCannotReShareOrWiden(): void {
+		$controller = $this->makeUpdateController(
+			ownerUid: 'alice',
+			credData: ['name' => 'My GitHub', 'provider' => 'github', 'sharedWith' => [['type' => 'user', 'id' => 'bob', 'permission' => 'use']]],
+			params: ['sharedWith' => [['type' => 'user', 'id' => 'bob', 'permission' => 'use'], ['type' => 'user', 'id' => 'carol', 'permission' => 'use']]],
+			store: $this->createMock(CredentialStore::class),
+			storedUuid: 'cred-uuid',
+			sessionUid: 'bob'
+		);
+
+		$response = $controller->updateShares('cred-uuid');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(0, $this->saves);
+		$this->assertSame([], $this->writtenUuids);
+	}//end testAShareRecipientCannotReShareOrWiden()
 
 	/**
 	 * A delete removes the checked row and its secret by the row's uuid.

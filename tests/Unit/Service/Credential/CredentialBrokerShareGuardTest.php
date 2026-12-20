@@ -167,6 +167,38 @@ class CredentialBrokerShareGuardTest extends TestCase {
 		);
 	}
 
+	/**
+	 * A malformed entry admits nobody, and the valid entry beside it still admits.
+	 */
+	public function testAMalformedEntryDoesNotSpoilItsValidSibling(): void {
+		$response = $this->brokerCall(
+			sessionUid: self::RECIPIENT,
+			sharedWith: [
+				['type' => 'everyone', 'id' => 'x'],
+				['type' => 'user', 'id' => ''],
+				['type' => 'user', 'id' => self::RECIPIENT, 'permission' => 'use'],
+			]
+		);
+
+		$this->assertSame(200, $response['status']);
+	}
+
+	/**
+	 * A group whose members span organisations does not carry a member across the
+	 * tenant edge: the organisation UUID decides, not the group.
+	 */
+	public function testAGroupMemberOutsideTheOrganisationIsDenied(): void {
+		$this->expectException(CredentialAccessDeniedException::class);
+
+		$this->brokerCall(
+			sessionUid: self::RECIPIENT,
+			sharedWith: [['type' => 'group', 'id' => 'finance', 'permission' => 'use']],
+			userGroups: ['finance'],
+			organisation: self::ORG,
+			hasOrgAccess: false
+		);
+	}
+
 	public function testAnonymousCallerIsDenied(): void {
 		$this->expectException(CredentialAccessDeniedException::class);
 
