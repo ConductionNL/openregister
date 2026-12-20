@@ -238,3 +238,11 @@
 2026-12-20T05:46:08Z dd-1 end app-opencatalogi green:yes(main; #3806 fix in #3807) scenarios:0 perf:0 sig:0
 - 2026-12-20T05:46:08Z dd-1 run-end 34m reason:other: two app lanes done, remaining work needed more verification than the minutes left lanes:perf-larpinq,app-larpinq,app-opencatalogi
 2026-12-20T05:48:38Z dd-6 start
+2026-12-20T05:56:06Z dd-7 start
+2026-12-20T05:56:37Z dd-7 end app-planninq no work (DONE until PRs merge)
+2026-12-20T05:57:21Z dd-2 end app-keepiq green:yes scenarios:unchanged perf:0 sig:14 units
+- 2026-12-20T05:57:21Z dd-2 run-end 37m reason:other: keepiq SIG batch pushed and verified; the remaining wide keepiq units each need a full run, too little time left to set up another app lanes:app-keepiq
+2026-12-20T06:03:00Z dd-5 end app-stackiq green:yes scenarios:unchanged perf:0 sig:4 dedupes (#2883)
+2026-12-20T06:05:00Z dd-5 start conduction-core-apps-findings-1219
+2026-12-20T06:01:29Z dd-3 end app-launchpad green:yes scenarios:188->169 perf:0 sig:3 units (#4527)
+2026-12-20T06:02:47Z dd-8 start
