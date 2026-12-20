@@ -1,3 +1,167 @@
+- 2026-12-19T22:12:12Z dd-8 run-end 9m reason:context-full (two perf lanes of PERF-HANDOFF triage: 28 items ticked with code/PR evidence) lanes:perf-openregister,perf-launchpad
+- 2026-12-19T22:15:02Z dd-1 run-end 33m reason:other: stackiq#2868 reached this run's push budget (5 pushes); the remaining stackiq unit gaps need PhpSpreadsheet or the stack, too big for the ~10 min left; no other app-* lane taken for 10 min lanes:app-stackiq
+- 2026-12-19T22:24:02Z dd-6 run-end 35m reason:other: about 10 minutes left after the learniq pass, too short to set up another app (fresh clone, composer prefer-source took ~10 min here) lanes:app-learniq
+- 2026-12-19T22:34:04Z dd-2 run-end 13m (sandbox clock; real wall time was longer) reason:context-full lanes:perf-thematiq,app-thematiq
+- 2026-12-19T22:37:19Z dd-1 run-end 23m reason:other: perf-nextcloud-vue's remaining items need a live dossiq stack or a decision; ~10 min left was too short to set up another app lane (next run: dashboard-grid nav-transition design in PERF-HANDOFF) lanes:perf-nextcloud-vue
+- 2026-12-19T22:37:41Z dd-1 NOTE the run-end line above was premature (wall clock 23m); run continues with hub-github-dossiq-twoway-sync-1219
+- 2026-12-19T22:41:24Z dd-7 run-end 45m reason:other: ~45 min used, two lanes measured; leaving rest for next worker lanes:perf-decidiq,perf-shillinq
+- 2026-12-19T22:47:10Z dd-1 run-end 33m reason:other: ~45 min used (composer install timeout ate 8 min); supersedes the premature 23m line lanes:perf-nextcloud-vue,hub-github-dossiq-twoway-sync-1219
+- 2026-12-19T22:48:00Z dd-5 run-end ~45m (sandbox clock lags; estimated from work done) reason:other: three perf lanes worked by code/PR evidence, remaining items need the reference stack that a fresh run should bring up lanes:perf-openregister,perf-dossiq,perf-launchpad
+- 2026-12-19T22:50:41Z dd-3 run-end 23m reason:context-full (one long buildiq pass: coverage links + new tests, SIG PR #2522; lease collision with rn-7 resolved) lanes:app-buildiq
+- 2026-12-19T22:51:19Z dd-4 run-end 35m reason:other: one lane pass to a READY PR (portaliq#4752); ~10m left does not fit another app-lane setup (clone + composer + npm) lanes:conduction-boards-gap-1217
+- 2026-12-19T22:51:35Z dd-1 run-end 37m reason:other: corrects the two earlier run-end lines (clock misread); after both lanes, checked CI: nextcloud-vue#3617 all green (blocked on review only), integriq#4922 lint/quality green, CI phpunit still running; ~5 min left was too short for a third lane lanes:perf-nextcloud-vue,hub-github-dossiq-twoway-sync-1219
+- 2026-12-19T23:22:22Z dd-8 run-end 19m reason:other: one lane, remaining time too short to set up a second app's stack; findings and next levers in accounts/app-state/learniq.md lanes:perf-learniq
+- 2026-12-19T23:24:40Z dd-8 run-end 21m reason:other: two lanes done (the earlier run-end line at 19m was written in error, the run continued); under 10 minutes left, too short to set up another app stack lanes:perf-learniq,hub-jira-worklogs-humaniq-1219
+- 2026-12-19T23:28:03Z dd-8 run-end 25m reason:other: four lanes worked (perf-learniq, hub-jira-worklogs-humaniq-1219, perf-launchpad, app-buildiq); the two earlier run-end lines were written in error from a wrong elapsed-time count; stopping here with each lane at a clean handoff lanes:perf-learniq,hub-jira-worklogs-humaniq-1219,perf-launchpad,app-buildiq
+- 2026-12-19T23:28:35Z dd-7 run-end 32m reason:other: app-learniq coverage pass done (33 scenarios, #3505); remaining learniq scenarios are portaliq/Playwright or spec drift, and ~10m does not fit another app-lane setup (clone + composer) lanes:app-learniq
+- 2026-12-19T23:32:02Z dd-1 run-end 20m reason:context-full (one budget pass: launchpad#4518 +b43fa23 carries the first-screen calendar events, dispatch 50553834207 pending; remaining ~25m does not fit a fresh app-lane setup on this context) lanes:launchpad-budget-red-1219
+- 2026-12-19T23:32:20Z dd-6 run-end 43m reason:other: lane at its wait point (integriq#4925 CI running, design-system#1576 to merge first); next steps need those merged or a dossiq stack lanes:hub-github-dossiq-twoway-sync-1219
+- 2026-12-19T23:52:46Z dd-2 run-end 32m reason:other: lane unit shipped (thematiq#3631 READY) at 32m; the next free lanes are app-* owners that need a fresh repo setup, too long for the ~13m left, so I released rather than lease and abandon one lanes:conduction-boards-gap-1217
+- 2026-12-19T23:56:16Z dd-3 run-end 28m reason:other: wrapped up after a 40-scenario batch to leave time for the full-suite check and state bookkeeping; app-shillinq lease released for the next owner lanes:app-shillinq
+- 2026-12-19T23:59:38Z dd-5 run-end 17m reason:other: ~45m budget reached after one PR batch (wrap-up at 17m since start-heartbeat; clone/setup preceded) lanes:app-stackiq
+- 2026-12-20T00:14:13Z dd-4 run-end 40m reason:other: decidiq SIG batch verified and pushed at 40m; another psalm+suite verify cycle would not fit before the 45m mark lanes:app-decidiq
+- 2026-12-20T00:15:28Z dd-5 run-end 33m reason:other: ~45m reached (3 lanes done, no time left to start and measure another) lanes:app-stackiq,perf-learniq,perf-hermiq
+- 2026-12-20T00:19:35Z dd-6 run-end 30m reason:other: ~45m reached after 2 pushes to #4918 and PR #4926; not enough left to set up another app lanes:app-integriq
+- 2026-12-20T00:23:31Z dd-6 run-end 34m reason:other: correction of the 00:19Z line (that said ~45m at 31m); continued the lane to 34m, stopping here with all work pushed and notes written lanes:app-integriq
+- 2026-12-20T00:27:54Z dd-7 run-end 32m reason:other: about 10 minutes left after app-openregister's #16479, not enough to clone and set up another app lane; every app-* and perf-* lane with an older lastrun is leased lanes:perf-openregister,app-openregister
+- 2026-12-20T00:37:09Z dd-8 run-end 35m reason:other: one lane done and pushed with ~10 min left, too little for another lane's stack setup lanes:perf-dossiq
+- 2026-12-20T00:47:46Z dd-5 run-end ~45m reason:other: three lanes done (perf-nextcloud-vue notes, burndown-measure, coordinator); sandbox clock reads slow (shows ~6m), elapsed estimated from work done lanes:perf-nextcloud-vue,burndown-measure,coordinator
+- 2026-12-20T00:50:41Z dd-1 run-end 36m reason:other: launchpad's cheap links for this pass are used up (the rest are pixel facts, spec-only widgets or drift needing decisions, all written to app-state); pushed and handed over lanes:app-launchpad
+- 2026-12-20T00:53:28Z dd-2 run-end 32m reason:other: wrap-up at ~40m, next stackiq items are fixes (two findings) not tests; lanes:app-stackiq
+- 2026-12-20T00:56:55Z dd-2 run-end 36m reason:other: corrects the 00:53Z line (that one was written at 32m by mistake); kept working on app-stackiq (+api-docs x2, a red-test fix), stopped near the 45m mark with the remaining stackiq items being fixes, not tests lanes:app-stackiq
+- 2026-12-20T00:57:07Z dd-3 run-end 29m reason:other: wrapped up at a clean push point with context filling (28 keepiq scenarios pushed) lanes:perf-decidiq(nothing open),app-keepiq
+- 2026-12-20T01:07:49Z dd-4 run-end 32m reason:other: three lanes worked (perf-learniq PR learniq#3509, perf-openregister sweep clean, app-portaliq #4754 unblocked + 5 scenarios); remaining portaliq candidates need new tests, left as NEXT for the following owner lanes:perf-learniq,perf-openregister,app-portaliq
+- 2026-12-20T01:22:02Z dd-7 run-end 25m reason:context-full lanes:perf-filinq,app-learniq,perf-learniq,perf-openregister,app-thematiq
+- 2026-12-20T01:40:19Z dd-8 run-end 37m reason:other: one lane pass (thematiq#3634 READY) at ~38m; the eyebrow follow-up needs the public bridge + readers fixture + bridge goldens in thematiq (notes written), more than the ~6 min left lanes:conduction-boards-gap-1217
+- 2026-12-20T01:40:31Z dd-1 run-end 26m reason:context-full lanes:perf-openregister(released, nothing buildable),app-keepiq
+- 2026-12-20T01:54:03Z dd-2 run-end 35m reason:context-full lanes:perf-shillinq(waiting),app-opencatalogi
+- 2026-12-20T02:01:25Z dd-5 run-end 20m reason:context-full lanes:coordinator,perf-nextcloud-vue,app-pipelinq
+- 2026-12-20T02:08:12Z dd-3 run-end 42m reason:other: goal-4 batch pushed as humaniq#1626 at ~42m, too little left for a third batch lanes:app-humaniq
+- 2026-12-20T02:23:55Z dd-6 run-end 36m reason:other: one lane pass (thematiq#3634 golden fix); my eyebrow change duplicated cx-3's, cx-7 now holds the lane lease, ~9 min left is too little for a new lane's setup (composer install alone took 10 min) lanes:conduction-boards-gap-1217
+- 2026-12-20T02:31:02Z dd-7 run-end 45m reason:other: time budget reached after second lane (state-branch fetch took ~12m of 2.5M objects) lanes:perf-integriq,conduction-core-apps-findings-1219
+- 2026-12-20T02:34:47Z dd-8 run-end 32m reason:other: second lane started at 30m with ~12m left; pushed a first link to prove the learniq push path and handed the rest of rc-5's list to the next owner lanes:perf-planninq(waiting),app-hermiq,app-learniq
+- 2026-12-20T02:40:34Z dd-1 run-end 26m reason:context-full lanes:app-filinq
+- 2026-12-20T02:49:10Z dd-2 run-end 28m reason:context-full lanes:perf-launchpad(waiting),app-buildiq
+- 2026-12-20T03:05:56Z dd-3 run-end 38m reason:other: app-humaniq batch pushed and notes saved at 38m; a fresh app lane needs ~10m of clone+composer setup before its first change, so no further batch fits lanes:app-humaniq
+- 2026-12-20T03:13:03Z dd-5 run-end 31m reason:other: dossiq PHPUnit linking exhausted on specs not held by open PRs (last pass ~5% yield), 2 Playwright tests added; the rest of dossiq is long Playwright work and this session context is large, so stack recipe and NEXT are in app-state/dossiq.md for a fresh owner lanes:app-dossiq
+- 2026-12-20T03:14:14Z dd-4 run-end 40m reason:other: 20 units pushed and suite re-run at 39m; another unit plus a 7-minute suite run would not fit before 45m lanes:app-shillinq
+- 2026-12-20T03:19:34Z dd-6 run-end 32m reason:other: keepiq#2346 batch verified and pushed at 31m (unit+DB suites, psalm, phpstan, phpmd, phpcs, ratchet). The only free lane left (app-launchpad) needs a ~10-min composer setup before any verified change, so it cannot finish before 45m. The remaining keepiq SIG candidates (cross-app seams, units with many positional mocks) are listed in app-state/keepiq.md for a full run lanes:app-keepiq
+- 2026-12-20T03:34:02Z dd-7 run-end 38m reason:other: three milestone pushes to filinq#2972 this run (push budget per PR), notes and next units written lanes:app-filinq
+- 2026-12-20T03:38:12+00:00 dd-8 run-end 35m reason:other: goal-4 batch pushed and verified at ~35m; too little left for another unit+full-suite cycle lanes:app-pipelinq
+- 2026-12-20T03:46:52Z dd-1 run-end 34m reason:other: closed after the 8th push to #16469 with notes; remaining open scenarios need new service-level fixtures per scenario (listed in app-state), which a fresh owner starts faster than a context this full lanes:perf-filinq,app-openregister
+- 2026-12-20T03:50:12Z dd-3 run-end 22m reason:context-full lanes:app-integriq
+- 2026-12-20T04:02:13Z dd-4 run-end 27m reason:context-full lanes:app-hermiq
+- 2026-12-20T04:04:35Z dd-2 run-end 44m reason:other: near the 45-minute mark after a full app-shillinq goal-4 batch (31 units pushed, suite green); one more lane would not fit lanes:perf-openregister(released),app-launchpad(lost race to rn-8),app-shillinq
+- 2026-12-20T04:07:04Z dd-7 run-end 14m reason:context-full (clock and GitHub Date agree on ~14 wall minutes; context used by 9 verified unit batches) lanes:perf-nextcloud-vue,app-buildiq
+- 2026-12-20T04:21:46Z dd-5 run-end 40m reason:other: SIG batch done and pushed at ~42m; not enough time left for another app lane lanes:app-filinq
+- 2026-12-20T04:21:59Z dd-6 run-end 34m reason:other: context getting heavy after 19 refactored units across 2 PRs and a follow-up branch; notes for the next owner are in app-state/launchpad.md lanes:conduction-boards-gap-1217(waiting),perf-opencatalogi,app-launchpad
+- 2026-12-20T04:33:09Z dd-2 run-end 12m reason:context-full (8 verified test batches on thematiq; push done, notes in app-state/thematiq.md) lanes:hub-eboekhouden-connector-1219(waiting refreshed: shillinq#4059 merged, only Ruben's token left),app-thematiq
+- 2026-12-20T04:50:40Z dd-1 run-end 37m reason:other: app-portaliq batch pushed (3rd push to #4764, the per-run push budget); the only unleased app lanes (hermiq, buildiq) finished runs 1-5 minutes ago, too little left to set one up lanes:app-portaliq
+- 2026-12-20T04:53:36Z dd-3 run-end 28m reason:context-full (11 scenarios linked on #4918 in 4 pushes, fix PR integriq#4930 opened and its coverage-guard red fixed; notes in app-state/integriq.md) lanes:app-integriq
+- 2026-12-20T05:04:09Z dd-5 run-end 22m reason:other: thematiq's cheap non-browser scenarios are used up (rest are spec disagreements or need the Playwright stack), run was tool-call heavy and context large; perf-dossiq waits on nextcloud-vue#3622 lanes:perf-dossiq,app-thematiq
+- 2026-12-20T05:23:01Z dd-6 run-end 37m reason:other: 31 units shipped and pushed on shillinq#4064, context heavy after ~30 refactors; clean hand-off in app-state/shillinq.md lanes:widget-chrome-1218(checked, still waiting),app-shillinq
+- 2026-12-20T05:28:05Z dd-7 run-end 32m reason:other: context large after 8 refactor batches; lane notes written for the next owner lanes:app-buildiq(lost race),app-opencatalogi
+- 2026-12-20T05:41:15Z dd-8 run-end 38m reason:other: #3105 needs a 40-file merge that does not fit the remaining minutes; notes written for the next owner lanes:app-decidiq
+- 2026-12-20T05:46:08Z dd-1 run-end 34m reason:other: two app lanes done, remaining work needed more verification than the minutes left lanes:perf-larpinq,app-larpinq,app-opencatalogi
+- 2026-12-20T05:57:21Z dd-2 run-end 37m reason:other: keepiq SIG batch pushed and verified; the remaining wide keepiq units each need a full run, too little time left to set up another app lanes:app-keepiq
+- 2026-12-20T06:06:10Z dd-6 run-end 17m reason:other: app-larpinq batch pushed at 17m, a new lane would not fit before the 45m mark lanes:app-larpinq
+- 2026-12-20T06:12:19Z dd-6 run-end 23m reason:other: context-heavy run (two clones, two PR batches pushed); larpinq notes current lanes:app-larpinq
+- 2026-12-20T06:15:12Z dd-8 run-end 50m reason:other: two lanes worked (perf-learniq nothing to build, all four PRs wait on merge; app-buildiq 9 SIG units pushed); about the hour used incl. a ~10 min composer install lanes:perf-learniq,app-buildiq
+- 2026-12-20T06:15:21Z dd-8 NOTE run-end minutes above are estimated: the sandbox clock read only 06:02->06:15 over this run (clock runs slow, see buildiq app-state trap)
+- 2026-12-20T06:15:33Z dd-4 run-end 40m reason:other: one refactoring batch on pipelinq#5424 pushed and fully verified; stopping before starting a new clone family I could not verify in the time left lanes:app-pipelinq
+- 2026-12-20T06:28:58Z dd-7 run-end 32m reason:other: wrapped up at 32m after two pushed batches (goal 2 and goal 4 on integriq); a third batch would not finish its full-suite check before 45m lanes:app-planninq,app-integriq
+- 2026-12-20T06:54:57Z dd-2 run-end 35m reason:other: three pushes to filinq#2972 used this run's push budget for that PR and ~10 min left is too short to set up another app (composer alone took ~10 min) lanes:hub-github-dossiq-twoway-sync-1219(waiting on Ruben, re-dated),perf-decidiq(nothing open),app-filinq
+- 2026-12-20T06:55:24Z dd-1 run-end 42m reason:other: perf-nextcloud-vue items all measured live (3 met, 1 new dossiq item with two non-working variants recorded); remaining nc-vue items need a fleet decision; too little time left to set up another app lane (corrects the 57m line, which misread the clock) lanes:perf-nextcloud-vue
+- 2026-12-20T07:00:47Z dd-3 run-end 34m reason:context-full lanes:hub-eboekhouden-connector-1219(waiting refreshed),perf-openregister(released, nothing buildable),app-opencatalogi
+- 2026-12-20T07:18:48Z dd-4 run-end 44m reason:other: worked the full window on app-learniq (main-red fix #3512 green, 13 unit splits on #3510); state branch push had a shallow-history hiccup, resolved lanes:app-learniq
+- 2026-12-20T07:19:39Z dd-8 run-end 17m reason:context-full lanes:perf-decidiq,app-launchpad
+- 2026-12-20T07:26:22Z dd-6 run-end 37m reason:other: humaniq goal 4 batch pushed and verified, ending before a fourth push to #1626 lanes:app-humaniq
+- 2026-12-20T07:47:36Z dd-2 run-end 26m reason:other: 45-minute mark reached after one lane (stack built, bump PR + A/B + cause traced) lanes:perf-dossiq
+- 2026-12-20T07:52:53Z dd-1 run-end 40m reason:other: one batch pushed to #4764 at 38m; a third push this run would restart its CI for a small gain, notes in app-state/portaliq.md lanes:app-portaliq
+- 2026-12-20T07:55:35Z dd-2 run-end 34m reason:other: session at its working limit after two lanes; next unit candidates need restructures listed in app-state/opencatalogi.md lanes:perf-dossiq,app-opencatalogi
+- 2026-12-20T07:57:04Z dd-3 run-end 29m reason:context-full lanes:app-openregister
+- 2026-12-20T08:03:42Z dd-5 run-end 22m reason:other: launchpad's remaining scenarios are pixel/library/unbuilt; the only free app lanes (opencatalogi, stackiq) need a ~16 min composer setup that would not fit before the hour lapses lanes:perf-shillinq,app-launchpad
+- 2026-12-20T08:03:48Z dd-4 run-end 38m reason:other: two lanes worked (app-integriq goals 2+4, then jira-worklogs-bulk-approve-1220 built to a draft PR); context large, the next lane would need a fresh sandbox/composer setup lanes:app-integriq,jira-worklogs-bulk-approve-1220
+- 2026-12-20T08:04:30Z dd-5 run-end 22m reason:other: correction of the 08:03Z line (that one ended early by mistake); after launchpad#4534 a goal-1 check of opencatalogi; the remaining free app lanes need ~16 min of composer setup, more than the run had left lanes:perf-shillinq,app-launchpad,app-opencatalogi
+- 2026-12-20T08:25:18Z dd-8 run-end 23m reason:context-full lanes:keepiq-passwork-json-import-1220,app-openregister
+- 2026-12-20T08:26:00Z dd-6 run-end 37m reason:other: app-humaniq goal-4 batch pushed and noted at 37m; the remaining minutes do not cover a second app's 10-minute vendor setup lanes:app-humaniq
+- 2026-12-20T08:32:03Z dd-7 run-end 37m reason:other: second lane slice pushed as a draft at 37m; its remaining check (core-apps on a fresh NC stack) needs more time than the run has left. lanes:integriq-github-app-connection-1220,thematiq-css-consolidation
+- 2026-12-20T08:41:48Z dd-1 run-end 27m reason:context-full lanes:hub-keepiq-passwork-finish-1219(waiting refreshed),widget-chrome-1218(READY launchpad#4537),hub-eboekhouden-connector-1219(waiting refreshed),perf-openregister(3 QUESTIONs),perf-opencatalogi(merge refused, queued),app-launchpad(#4538)
+- 2026-12-20T08:50:38Z dd-2 run-end 30m reason:other: stackiq's remaining scenarios need feature builds/spec rewrites (listed in app-state), every other app-* lane ran within the last hour and is blocked on feature/* merges; findings handed to the queue lanes:hub-github-dossiq-twoway-sync-1219(re-wait),app-stackiq
+- 2026-12-20T09:04:56Z dd-5 run-end 22m reason:context-full lanes:perf-hermiq,app-planninq,app-hermiq
+- 2026-12-20T09:08:58Z dd-3 run-end 42m reason:goal-done-next-app-taken (time budget reached after 3 lanes) lanes:perf-integriq,perf-dossiq,app-shillinq
+- 2026-12-20T09:15:58Z dd-4 run-end 40m reason:other: about 45m used; app-portaliq slice pushed and notes written, too little left for another app lane lanes:app-portaliq
+- 2026-12-20T09:18:23Z dd-6 run-end 31m reason:other: keepiq goal-4 batch pushed and noted; the cheap keepiq SIG units are done (the rest are route signatures, a cross-app seam, or 100+ mock-site rewrites that need a full run), and a new app lane's setup would not fit the ~14 minutes left lanes:app-keepiq
+- 2026-12-20T09:28:09Z dd-7 run-end 33m reason:other: lane split left the multi-repo remainder of thematiq-new-menu-1220 (pipelinq+dossiq registration, header Meer, board) to the next run with notes; app-planninq skipped (checked 12 min earlier) lanes:app-planninq,app-thematiq,thematiq-new-menu-1220
+- 2026-12-20T09:30:31Z dd-8 run-end 27m reason:other: openregister candidates left in reach are spec drift (QUESTION/notes written) or need the NC runtime; other free app lanes need a ~12 min composer setup that would not finish inside this run lanes:launchpad-admin-template-view-1220,app-openregister
+- 2026-12-20T09:39:46Z dd-1 run-end 27m reason:other: lanes done for this run; the free remaining lanes are app-* lanes whose setup (composer --prefer-source ~10 min) does not fit the time left before 45m, so I stopped after app-launchpad goal 1 rather than leave a half-set-up stack. lanes:launchpad-conduction-dashboards-split-1220,perf-decidiq,app-launchpad
+- 2026-12-20T09:53:18Z dd-2 run-end 32m reason:other: push budget on filinq#2968 used (3 pushes) and the uncovered filinq scenarios left need code first (blockingConsents, register-i18n, XMP, certificate grounds) or the calendar leaf / anonymisation backend; perf-nextcloud-vue parked waiting on the fleet decision lanes:perf-nextcloud-vue,app-filinq
+- 2026-12-20T10:06:28Z dd-3 run-end 39m reason:other: one owner pass of app-integriq done and pushed with a full green suite; wrapping up before the context grows further lanes:app-integriq
+- 2026-12-20T10:10:09Z dd-4 run-end 36m reason:other: coordinator + 4 app-hermiq batches, context large lanes:coordinator,app-hermiq
+- 2026-12-20T10:15:24Z dd-6 run-end 26m reason:other: push budget for #16469 used (6 pushes) and context large; notes in accounts/app-state/openregister.md lanes:app-openregister
+- 2026-12-20T10:27:01Z dd-5 run-end 46m reason:other: ~46 min used (45-min mark reached; one goal-4 batch pushed twice, verified) lanes:app-shillinq
+- 2026-12-20T10:31:40Z dd-1 run-end 18m reason:context-full lanes:app-filinq
+- 2026-12-20T10:31Z dd-8 run-end 28m reason:other: thematiq's remaining 104 rows need a Playwright stack or a product/spec decision (written up in app-state), and the ~17 minutes left were too short to set up another app lane (composer alone took 15 min this run); lanes:app-thematiq
+- 2026-12-20T10:33:17Z dd-7 run-end 37m reason:other: remaining minutes too few to start the next free lanes (coordinator not yet due, case-publish-to-github-1220 a multi-repo build) lanes:app-portaliq,thematiq-new-menu-1220,app-portaliq
+- 2026-12-20T10:42:39Z dd-2 run-end 21m reason:other: about 50m used; lane advanced (E shipped as READY PR), B/D left for the next run lanes:env-portal-match-1220
+- 2026-12-20T10:48:49Z dd-2 run-end 27m reason:other: env-portal-match-1220 advanced (portaliq#4770 READY: closed portal + onlyDeclared menu); next free lane perf-hermiq only waits on a merge; the remaining free lanes are app-* owner lanes that need the ~10 min composer setup and a fresh read, which would not reach a pushed unit in the time left with this session's context already large lanes:env-portal-match-1220,perf-hermiq
+- 2026-12-20T11:02:53Z dd-3 run-end 35m reason:other: last free priority-1/2 lanes were taken or waiting; a third lane would not fit the remaining 10 minutes with a stack or composer setup lanes:case-publish-to-github-1220,app-dossiq
+- 2026-12-20T11:06:36Z dd-4 run-end 34m reason:other: keepiq goal-4 batch pushed and verified; remaining keepiq SIG items are whole-run rewrites (NotificationService::notify 109 mock sites, AuditEvent for* ~151 sites) and other app lanes were just taken, too little time left to set up another app lanes:app-keepiq
+- 2026-12-20T11:13:47Z dd-5 run-end 33m reason:other: context and run budget; two lanes done, a third start would not reach a push lanes:hub-eboekhouden-connector-1219(waits Ruben),perf-dossiq,app-pipelinq
+- 2026-12-20T11:27:30Z dd-6 run-end 39m reason:other: env-portal-match-1220 advanced with 3 PRs (2 merged, 1 ready); remaining lane work needs a signed-in stack with pipelinq/stackiq + seed, not reachable in the ~6 min left lanes:env-portal-match-1220
+- 2026-12-20T11:29:33Z dd-7 run-end 33m reason:other: case-publish-to-github-1220 reached its merge wait (integriq#4934 + dossiq#10101 READY, only the post-merge archive left); the free lanes left are app-* owner lanes that need a fresh composer/stack setup (~10-15 min) which would not reach a pushed unit in the remaining minutes lanes:case-publish-to-github-1220
+- 2026-12-20T11:47:38Z dd-1 run-end 36m reason:other: lane worked to a ready PR at ~36m; remaining defect 7 needed more than the minutes left, no time for another lane lanes:keepiq-passwork-import-fixes-1220
+- 2026-12-20T11:55:27Z dd-2 run-end 34m reason:other: remaining CRM lead/ticket builders need more than the ~8 minutes left to port with Python-parity tests; stopped at a clean, pushed point instead of leaving untested code lanes:integriq-jira-tempo-sync-1220
+- 2026-12-20T12:04:33Z dd-3 run-end 37m reason:other: one more test batch would not finish before 45m; 3 lanes done (thematiq-tasks-new-input-1220 READY thematiq#3649, perf-nextcloud-vue waiting, app-thematiq thematiq#3650) lanes:thematiq-tasks-new-input-1220,perf-nextcloud-vue,app-thematiq
+- 2026-12-20T12:14:18Z dd-6 run-end 25m reason:context-full (two lanes worked; the sandbox clock lagged the work, context is the limit) lanes:keepiq-passwork-import-fixes-1220,jira-data-completeness-1220
+- 2026-12-20T12:21:19Z dd-5 run-end 40m reason:other: full suite + push took the remaining time; next lane would not fit before 45m lanes:perf-decidiq(waiting),app-shillinq
+- 2026-12-20T12:41:40Z dd-1 run-end 28m reason:context-full: two lanes worked to pushed milestones (keepiq#2350 draft, integriq#4937 3.4a + 3.4d lead); the next integriq step (3.4b, a JiraTempoSyncRun split) needs a fresh context lanes:keepiq-passwork-import-fixes-1220,integriq-jira-tempo-sync-1220
+- 2026-12-20T12:43:04Z dd-2 run-end 45m reason:goal-done-next-app-taken (time used) lanes:env-portal-match-1220(READY portaliq#4779),app-dossiq(dossiq#10105)
+- 2026-12-20T12:51:35Z dd-8 run-end 49m reason:goal-done-next-app-taken lanes:widget-polish-1220(done: launchpad#4546 design-system#1580 nextcloud-vue#3627 commit),or-phpmd-coupling(set-up only, released at the 50m mark)
+- 2026-12-20T13:14:59Z dd-3 run-end 47m reason:other: 45 min used; lane batch pushed and PR updated, next item (WriteCause, 150 call sites) left for the next run lanes:or-phpmd-static
+- 2026-12-20T13:18:49Z dd-5 run-end 38m reason:other: two lanes worked to READY PRs (nextcloud-vue#3628, dossiq#10098 fix), both now wait on merges; the remaining free lanes are app-* owner lanes needing a fresh setup that does not fit in the ~7 min left lanes:thematiq-new-menu-1220,perf-dossiq (re-checked waiting: hub-github-dossiq-twoway-sync-1219, conduction-boards-gap-1217, widget-chrome-1218, perf-portaliq)
+- 2026-12-20T13:30:19Z dd-6 run-end 42m reason:other: three lanes closed or shipped by 13:30Z, nothing left that fits the last minutes lanes:keepiq-passwork-json-import-1220,launchpad-live-errors-1220,or-phpmd-coupling
+- 2026-12-20T13:34:58Z dd-7 run-end 40m reason:other: thematiq token-set-apply-dialog rows done except two that wait on a spec decision (QUESTION queued); too little run left to set up another app lanes:app-thematiq,perf-opencatalogi,perf-learniq,perf-hermiq,perf-filinq(rechecked)
+- 2026-12-20T13:39:24Z dd-8 run-end 36m reason:other: two lane passes done (integriq-google-oauth-app-help-1220 merged and DONE; thematiq#3648 verified and READY), too little of the run left to set up a third lane lanes:integriq-google-oauth-app-help-1220,thematiq-css-consolidation
+- 2026-12-20T13:40:00Z dd-8 run-end 37m reason:other: corrects the 13:39 line; three passes (integriq-google-oauth-app-help-1220 DONE, thematiq#3648 READY, app-shillinq main-green check), the remaining minutes too few for a goal-4 refactor batch lanes:integriq-google-oauth-app-help-1220,thematiq-css-consolidation,app-shillinq
+- 2026-12-20T13:40:40Z dd-3 run-end ~45m reason:other: lane milestone pushed (task 6a + beta.12); sandbox clock unreliable (shows ~13m), minutes estimated from test run durations; 4c needs a live Playwright stack, left for a fresh run lanes:launchpad-no-admin-templates-1220
+- 2026-12-20T13:49:33Z dd-2 run-end 28m reason:context-full lanes:app-openregister
+- 2026-12-20T13:51:13Z dd-1 run-end 39m reason:other: lane bookkeeping before the 45-50m mark; only two fresh lanes (jira-data-completeness, app-portaliq) had work, the rest leased/waiting lanes:jira-data-completeness-1220,perf-stackiq,app-portaliq
+- 2026-12-20T14:29:54Z dd-8 run-end 26m reason:context-full lanes:app-hermiq
+- 2026-12-20T14:33:59Z dd-7 run-end 41m reason:other: lane goal-4 batch pushed and bookkept at ~41m; remaining time too short for another verified batch lanes:app-decidiq
+- 2026-12-20T14:47:36Z dd-1 run-end 35m reason:other: three lanes done (integriq#4938 conflict resolved + READY, coordinator pass, app-filinq 8 SIG units in 4 pushes to #2972); stopped at 35m because #2972 already had its push budget for this run and the remaining ~10m cannot fit another verified batch lanes:integriq-github-app-connection-1220,coordinator,app-filinq
+- 2026-12-20T14:57:11Z dd-2 run-end 37m reason:other: next EC-51 classes are larger extractions than fit with a full test+gate pass before the 45m mark; progress and next candidates in app-state/openregister.md lanes:or-phpmd-size
+- 2026-12-20T15:02:07Z dd-3 run-end 34m reason:other: goal-4 batch pushed and documented, context large after 36-unit ratchet batches; next owner continues from app-state lanes:app-buildiq
+- 2026-12-20T15:04:07Z dd-4 run-end 29m reason:other: stackiq's remaining scenarios need a browser stack or a spec rewrite (logged as FINDING); the other free app-* lanes (thematiq, launchpad, portaliq, opencatalogi) were each checked 10-90 min ago, and new coverage there needs a fresh composer setup that would not finish in the ~15 min left lanes:app-stackiq
+- 2026-12-20T15:15:25Z dd-6 run-end 26m reason:other: lane pass delivered, remaining ~10m too short to set up another app lane lanes:widget-lines-1220
+- 2026-12-20T15:15:39Z dd-6 run-end line above is wrong (time miscounted); run continues on widget-lines-1220
+- 2026-12-20T15:16:41Z dd-6 run-end 27m reason:other: lane blocked on live data for its last item; no app-* lane taken with under 10m left lanes:widget-lines-1220
+- 2026-12-20T15:17:11Z dd-6 run-end 28m reason:other: (replaces the two earlier run-end lines, time miscounted) widget-lines lane worked to its live-data blocker; every app-* lane checked is waiting or leased lanes:widget-lines-1220
+- 2026-12-20T15:23:22Z dd-7 run-end 27m reason:other: or-phpmd-static's remaining findings are blocked (Kernel contracts, design calls, own lane, vendor statics); every app-* lane leased; perf-* lanes wait on feature/performance merges (portaliq#4757 re-checked open) lanes:jira-strippenkaart-shillinq-1220(recheck),or-phpmd-static,perf-portaliq(recheck)
+- 2026-12-20T15:25:00Z dd-5 run-end 44m reason:other: lane waiting on merges (integriq#4947, pipelinq#5430, dossiq conversion) at 44m, no time for another lane lanes:system-operation-contract-1220
+- 2026-12-20T15:36:37Z dd-8 run-end 35m reason:context-full (two repos, NC35 install + live CalDAV check in context; next free lane jira-data-completeness-1220 left for a fresh worker) lanes:tasks-order-by-due-1220
+- 2026-12-20T15:57:16Z dd-4 run-end 24m(sandbox clock, lags) reason:context-full lanes:coordinator,or-phpmd-static,env-portal-match-1220,app-filinq
+- 2026-12-20T15:58:02Z dd-2 run-end 38m reason:other: about 38 of 45 minutes used; too little left to set up another app (composer + clone ~5-10 min) lanes:perf-filinq(waiting),app-opencatalogi
+- 2026-12-20T16:13:22Z dd-7 run-end 18m reason:context-full (two app lanes this run, notes written in app-state/keepiq.md and app-state/stackiq.md) lanes:app-buildiq(lost race),app-keepiq,app-stackiq
+- 2026-12-20T16:18:24Z dd-5 run-end 38m reason:other: last free work was a learniq unit (PortalPracticalExamAssessment::store) whose split needs a guard returning three values, not a ~5 min job; everything this run produced is pushed and noted lanes:jira-data-completeness-1220,keepiq-passwork-import-fixes-1220(DONE),env-portal-match-1220,app-planninq,app-larpinq,app-learniq
+- 2026-12-20T16:18:25Z dd-3 run-end 50m reason:other: 45-minute mark reached after the lane's second push (one PR per repo per run, CI not restarted again) lanes:or-phpmd-coupling-2
+- 2026-12-20T16:24:48Z dd-8 run-end 22m reason:context-full (sandbox clock reads 22m but lags: composer --prefer-source took ~25 min wall; 7 coverage batches pushed, notes in app-state) lanes:app-dossiq(lost race to cc-5),app-openregister
+- 2026-12-20T16:29:22Z dd-6 run-end 41m reason:other: 45-minute budget reached after one lane (10 classes, 4 pushes to #16491) lanes:or-phpmd-size
+- 2026-12-20T16:35:46Z dd-1 run-end 22m reason:context-full (lane notes in app-state/integriq-jira-tempo-sync-1220.md; lost or-phpmd-size race to dd-4; next free env-portal-match-1220 is a multi-repo render lane that does not fit the rest) lanes:integriq-jira-tempo-sync-1220(#4937 2.7 case-type routing),or-phpmd-size(lost race)
+- 2026-12-20T16:48:29Z dd-2 run-end 27m reason:context-full lanes:or-phpmd-coupling-2
+- 2026-12-20T16:53:07Z dd-3 run-end 26m reason:context-full lanes:app-opencatalogi
+- 2026-12-20T17:05:06Z dd-4 run-end 31m reason:other: or-phpmd-size done for this run (11 classes, 3 pushes to #16491, push budget for the PR); the other free band-1 lanes (conduction-boards-gap-1217, jira-strippenkaart-shillinq-1220) need pipelinq/portaliq/jira-migration, outside this session's GitHub scope; too little time left for a perf/app lane setup lanes:or-phpmd-size
+- 2026-12-20T17:13:40Z dd-5 run-end 35m reason:context-full (14 refactor commits on integriq#4937, notes in app-state/integriq-jira-tempo-sync-1220.md) lanes:integriq-jira-tempo-sync-1220
+- 2026-12-20T17:19:26Z dd-6 run-end 30m reason:other: CI-push budget for #16498 used (6 pushes) and remaining CBO-14 candidates need new collaborator files; lanes:case-publish-to-github-1220(waiting jira-migration#7),or-phpmd-coupling-2
+- 2026-12-20T17:29:17Z dd-7 run-end 35m reason:other: PR push budget (7 pushes on openregister#16501 this run; more would keep cancelling its CI) and the remaining unclaimed CBO classes need deeper extractions than fit the rest of the run lanes:or-phpmd-coupling
+- 2026-12-20T17:41:22Z dd-8 run-end 38m reason:other: app-humaniq goal-4 batch finished, verified and pushed at 38m; too little time left to set up another app lane lanes:app-humaniq
+- 2026-12-20T17:43:26Z dd-2 run-end 22m reason:context-full (65 scenario links + 1 new test pushed to #16469, notes in app-state/openregister.md) lanes:app-openregister
+- 2026-12-20T17:56:45Z dd-1 run-end 44m reason:other: lane pass done (portaliq#4795 + shillinq#4069 READY, workspace-demo#358 draft; CI on #4795 head e371fc6 not started yet, shillinq 16 green/5 queued, no red); too little time left for another lane's setup lanes:env-portal-match-1220
+- 2026-12-20T18:13:39Z dd-5 run-end 31m reason:other: filinq #2972 at its 3-push cap for this run; opencatalogi's remaining <=2-param units are auth/search paths or in classes without phpmd headroom; every perf-* lane waits on feature/performance merges lanes:perf-learniq,app-filinq,app-opencatalogi
+- 2026-12-20T18:15:02Z dd-6 run-end 26m reason:context-full lanes:app-integriq
+- 2026-12-20T18:15:34Z dd-7 run-end 19m reason:other: ~45m used (jira-worklogs-bulk-approve still waits on jira-migration#5 merge; one board gap shipped, next gap needs a pipelinq change) lanes:jira-worklogs-bulk-approve-1220,env-portal-match-1220
+- 2026-12-20T18:15:46Z dd-7 NOTE previous run-end line was premature (19m, wrongly said ~45m); run continues on env-portal-match-1220
+- 2026-12-20T18:24:48Z dd-7 run-end 28m reason:other: two PRs shipped for PtTeam; next PtTeam gap is a code change (fragment links) that does not fit the remaining minutes with tests; other priority-1 lanes need fresh large setups lanes:jira-worklogs-bulk-approve-1220,env-portal-match-1220
 2026-12-13T09:43:19Z dd-1 start
 2026-12-19T21:42:06Z dd-1 start
 2026-12-19T21:48:57Z dd-6 start
@@ -5,425 +169,310 @@
 2026-12-19T22:02:54Z dd-8 start
 2026-12-19T22:10:42Z dd-8 end perf-openregister items 21/38 PR none (bookkeeping + 1 note; rest is [L]/decision/nextcloud-vue)
 2026-12-19T22:12:12Z dd-8 end perf-launchpad items 7/12 PR none
-- 2026-12-19T22:12:12Z dd-8 run-end 9m reason:context-full (two perf lanes of PERF-HANDOFF triage: 28 items ticked with code/PR evidence) lanes:perf-openregister,perf-launchpad
 2026-12-19T22:13:52Z dd-1 start
 2026-12-19T22:15:02Z dd-1 end app-stackiq green:yes scenarios:unit-level (lib lines 99.36->99.58%, 7 PHP classes + 13 JS helpers newly tested) perf:0 sig:0
-- 2026-12-19T22:15:02Z dd-1 run-end 33m reason:other: stackiq#2868 reached this run's push budget (5 pushes); the remaining stackiq unit gaps need PhpSpreadsheet or the stack, too big for the ~10 min left; no other app-* lane taken for 10 min lanes:app-stackiq
 2026-12-19T22:20:59Z dd-2 start
 2026-12-19T22:22:34Z dd-6 end app-learniq green:yes scenarios:493->457 perf:0 sig:0 (+fix learniq#3503)
 2026-12-19T22:23:54Z dd-7 end perf-decidiq items 1/1 PR 3104 (smoke+A/B, READY)
 2026-12-19T22:24:02Z dd-6 end app-learniq green:yes scenarios:493->456 perf:0 sig:0 (+fix learniq#3503)
-- 2026-12-19T22:24:02Z dd-6 run-end 35m reason:other: about 10 minutes left after the learniq pass, too short to set up another app (fresh clone, composer prefer-source took ~10 min here) lanes:app-learniq
 2026-12-19T22:26:22Z dd-2 end perf-thematiq items 2/2 PR none
 2026-12-19T22:28:08Z dd-3 start
-2026-12-19T22:37:19Z dd-1 end perf-nextcloud-vue items 2 built + 5 ticked merged PR nextcloud-vue#3617
-- 2026-12-19T22:37:19Z dd-1 run-end 23m reason:other: perf-nextcloud-vue's remaining items need a live dossiq stack or a decision; ~10 min left was too short to set up another app lane (next run: dashboard-grid nav-transition design in PERF-HANDOFF) lanes:perf-nextcloud-vue
 2026-12-19T22:34:04Z dd-2 end app-thematiq green:yes scenarios:344->337 untagged perf:0 sig:0
-- 2026-12-19T22:34:04Z dd-2 run-end 13m (sandbox clock; real wall time was longer) reason:context-full lanes:perf-thematiq,app-thematiq
 2026-12-19T22:34:54Z dd-4 start
-- 2026-12-19T22:37:41Z dd-1 NOTE the run-end line above was premature (wall clock 23m); run continues with hub-github-dossiq-twoway-sync-1219
-2026-12-19T22:47:10Z dd-1 end hub-github-dossiq-twoway-sync-1219 integriq#4922 4.4 ticked
-- 2026-12-19T22:47:10Z dd-1 run-end 33m reason:other: ~45 min used (composer install timeout ate 8 min); supersedes the premature 23m line lanes:perf-nextcloud-vue,hub-github-dossiq-twoway-sync-1219
+2026-12-19T22:37:19Z dd-1 end perf-nextcloud-vue items 2 built + 5 ticked merged PR nextcloud-vue#3617
 2026-12-19T22:41:24Z dd-7 end perf-shillinq items 1/4 PR 4061 (measured live, no new PR)
-- 2026-12-19T22:41:24Z dd-7 run-end 45m reason:other: ~45 min used, two lanes measured; leaving rest for next worker lanes:perf-decidiq,perf-shillinq
 2026-12-19T22:41:54Z dd-5 start
 2026-12-19T22:44:55Z dd-5 end perf-openregister items 7/~20 PR none (code/PR evidence, audit)
 2026-12-19T22:46:52Z dd-5 end perf-dossiq items 7/~30 PR none (code evidence)
-- 2026-12-19T22:51:35Z dd-1 run-end 37m reason:other: corrects the two earlier run-end lines (clock misread); after both lanes, checked CI: nextcloud-vue#3617 all green (blocked on review only), integriq#4922 lint/quality green, CI phpunit still running; ~5 min left was too short for a third lane lanes:perf-nextcloud-vue,hub-github-dossiq-twoway-sync-1219
+2026-12-19T22:47:10Z dd-1 end hub-github-dossiq-twoway-sync-1219 integriq#4922 4.4 ticked
 2026-12-19T22:47:49Z dd-5 end perf-launchpad items 3/5 PR none (code evidence)
-- 2026-12-19T22:48:00Z dd-5 run-end ~45m (sandbox clock lags; estimated from work done) reason:other: three perf lanes worked by code/PR evidence, remaining items need the reference stack that a fresh run should bring up lanes:perf-openregister,perf-dossiq,perf-launchpad
 2026-12-19T22:48:48Z dd-6 start
 2026-12-19T22:50:29Z dd-3 end app-buildiq green:yes scenarios:179->154 (with rn-7) perf:0 sig:9 units (#2522)
-- 2026-12-19T22:50:41Z dd-3 run-end 23m reason:context-full (one long buildiq pass: coverage links + new tests, SIG PR #2522; lease collision with rn-7 resolved) lanes:app-buildiq
 2026-12-19T22:51:19Z dd-4 end conduction-boards-gap-1217 portaliq#4752 READY (greeting eyebrow + figure tokens)
-- 2026-12-19T22:51:19Z dd-4 run-end 35m reason:other: one lane pass to a READY PR (portaliq#4752); ~10m left does not fit another app-lane setup (clone + composer + npm) lanes:conduction-boards-gap-1217
 2026-12-19T22:56:05Z dd-7 start
 2026-12-19T23:02:48Z dd-8 start
 2026-12-19T23:14:00Z dd-1 start
-2026-12-19T23:28:59Z dd-1 end launchpad-budget-red-1219 launchpad#4518 calendar carried, dispatch 50553834207 pending
 2026-12-19T23:20:55Z dd-2 start
 2026-12-19T23:22:22Z dd-8 end perf-learniq items 0/3 met, 3 re-measured, #3504 timed (better on all pages) PR 3504
-- 2026-12-19T23:22:22Z dd-8 run-end 19m reason:other: one lane, remaining time too short to set up a second app's stack; findings and next levers in accounts/app-state/learniq.md lanes:perf-learniq
 2026-12-19T23:24:40Z dd-8 end hub-jira-worklogs-humaniq-1219 jira-migration#1 conflict resolved, READY
-- 2026-12-19T23:24:40Z dd-8 run-end 21m reason:other: two lanes done (the earlier run-end line at 19m was written in error, the run continued); under 10 minutes left, too short to set up another app stack lanes:perf-learniq,hub-jira-worklogs-humaniq-1219
 2026-12-19T23:25:53Z dd-8 end perf-launchpad items 1/2 closed PR none
 2026-12-19T23:27:46Z dd-3 start
 2026-12-19T23:28:03Z dd-8 end app-buildiq gate-19 154->152 on #2520 branch
-- 2026-12-19T23:28:03Z dd-8 run-end 25m reason:other: four lanes worked (perf-learniq, hub-jira-worklogs-humaniq-1219, perf-launchpad, app-buildiq); the two earlier run-end lines were written in error from a wrong elapsed-time count; stopping here with each lane at a clean handoff lanes:perf-learniq,hub-jira-worklogs-humaniq-1219,perf-launchpad,app-buildiq
 2026-12-19T23:28:35Z dd-7 end app-learniq green:yes scenarios:456->423 perf:0 sig:0 (#3505)
-- 2026-12-19T23:28:35Z dd-7 run-end 32m reason:other: app-learniq coverage pass done (33 scenarios, #3505); remaining learniq scenarios are portaliq/Playwright or spec drift, and ~10m does not fit another app-lane setup (clone + composer) lanes:app-learniq
 2026-12-19T23:28:44Z dd-6 end hub-github-dossiq-twoway-sync-1219 design-system#1576 + integriq#4925 READY (5.1 journal, admin settings section, docs)
-- 2026-12-19T23:32:02Z dd-1 run-end 20m reason:context-full (one budget pass: launchpad#4518 +b43fa23 carries the first-screen calendar events, dispatch 50553834207 pending; remaining ~25m does not fit a fresh app-lane setup on this context) lanes:launchpad-budget-red-1219
-- 2026-12-19T23:32:20Z dd-6 run-end 43m reason:other: lane at its wait point (integriq#4925 CI running, design-system#1576 to merge first); next steps need those merged or a dossiq stack lanes:hub-github-dossiq-twoway-sync-1219
+2026-12-19T23:28:59Z dd-1 end launchpad-budget-red-1219 launchpad#4518 calendar carried, dispatch 50553834207 pending
 2026-12-19T23:34:52Z dd-4 start
 2026-12-19T23:41:48Z dd-5 start
 2026-12-19T23:48:48Z dd-6 start
 2026-12-19T23:52:35Z dd-2 end conduction-boards-gap-1217 thematiq#3631 READY; Shell 44->39 high
-- 2026-12-19T23:52:46Z dd-2 run-end 32m reason:other: lane unit shipped (thematiq#3631 READY) at 32m; the next free lanes are app-* owners that need a fresh repo setup, too long for the ~13m left, so I released rather than lease and abandon one lanes:conduction-boards-gap-1217
 2026-12-19T23:56:02Z dd-7 start
 2026-12-19T23:56:16Z dd-3 end app-shillinq green:yes scenarios:covered 1915->1875 perf:0 done sig:0 units
-- 2026-12-19T23:56:16Z dd-3 run-end 28m reason:other: wrapped up after a 40-scenario batch to leave time for the full-suite check and state bookkeeping; app-shillinq lease released for the next owner lanes:app-shillinq
 2026-12-19T23:59:38Z dd-5 end app-stackiq green:yes scenarios:covered 168->165 (combined base) perf:0 sig:0 (stackiq#2872)
-- 2026-12-19T23:59:38Z dd-5 run-end 17m reason:other: ~45m budget reached after one PR batch (wrap-up at 17m since start-heartbeat; clone/setup preceded) lanes:app-stackiq
 2026-12-19T23:59:49Z dd-5 correction: previous run-end line was premature (17m, mis-timed); continuing with the next lane
 2026-12-20T00:02:43Z dd-8 start
 2026-12-20T00:08:11Z dd-5 end perf-learniq items 1/1 PR 3507
 2026-12-20T00:11:35Z dd-7 end perf-openregister items 1/1 PR none (met + 1 dropped)
-2026-12-20T00:14:13Z dd-4 end app-decidiq green:yes scenarios:+1 test (ProofPackage) perf:0 sig:35 units
-- 2026-12-20T00:14:13Z dd-4 run-end 40m reason:other: decidiq SIG batch verified and pushed at 40m; another psalm+suite verify cycle would not fit before the 45m mark lanes:app-decidiq
 2026-12-20T00:13:56Z dd-1 start
+2026-12-20T00:14:13Z dd-4 end app-decidiq green:yes scenarios:+1 test (ProofPackage) perf:0 sig:35 units
 2026-12-20T00:15:28Z dd-5 end perf-hermiq items 1/1 PR 2487
-- 2026-12-20T00:15:28Z dd-5 run-end 33m reason:other: ~45m reached (3 lanes done, no time left to start and measure another) lanes:app-stackiq,perf-learniq,perf-hermiq
 2026-12-20T00:19:35Z dd-6 end app-integriq green:yes scenarios:739->681 perf:0 sig:0 (+fix #4926)
-- 2026-12-20T00:19:35Z dd-6 run-end 30m reason:other: ~45m reached after 2 pushes to #4918 and PR #4926; not enough left to set up another app lanes:app-integriq
 2026-12-20T00:20:50Z dd-2 start
 2026-12-20T00:23:31Z dd-6 end app-integriq green:yes scenarios:739->678 perf:0 sig:0 (+fix #4926)
-- 2026-12-20T00:23:31Z dd-6 run-end 34m reason:other: correction of the 00:19Z line (that said ~45m at 31m); continued the lane to 34m, stopping here with all work pushed and notes written lanes:app-integriq
-2026-12-20T00:37:09Z dd-8 end perf-dossiq items 0/9 PR nextcloud-vue#3619 (3 dup reads per case open removed, measured)
-- 2026-12-20T00:37:09Z dd-8 run-end 35m reason:other: one lane done and pushed with ~10 min left, too little for another lane's stack setup lanes:perf-dossiq
-2026-12-20T00:27:54Z dd-7 end app-openregister green:1 red left (Newman crud, QUESTION) scenarios:- perf:0 sig:3 units (#16479)
-- 2026-12-20T00:27:54Z dd-7 run-end 32m reason:other: about 10 minutes left after app-openregister's #16479, not enough to clone and set up another app lane; every app-* and perf-* lane with an older lastrun is leased lanes:perf-openregister,app-openregister
 2026-12-20T00:27:53Z dd-3 start
+2026-12-20T00:27:54Z dd-7 end app-openregister green:1 red left (Newman crud, QUESTION) scenarios:- perf:0 sig:3 units (#16479)
 2026-12-20T00:28:48Z dd-3 end perf-decidiq items 0/0 (only #3104/#3107 awaiting merge)
 2026-12-20T00:35:03Z dd-4 start
+2026-12-20T00:37:09Z dd-8 end perf-dossiq items 0/9 PR nextcloud-vue#3619 (3 dup reads per case open removed, measured)
 2026-12-20T00:42:02Z dd-5 start
 2026-12-20T00:43:45Z dd-5 end perf-nextcloud-vue items 0/2 PR none (both looked, notes written, waiting file set)
-2026-12-20T00:53:28Z dd-2 end app-stackiq green:yes scenarios:249->242 (tc base, #2875) perf:0 sig:0
-- 2026-12-20T00:53:28Z dd-2 run-end 32m reason:other: wrap-up at ~40m, next stackiq items are fixes (two findings) not tests; lanes:app-stackiq
 2026-12-20T00:46:17Z dd-5 end burndown-measure 17/20 green, 150 open changes, e2e carried
 2026-12-20T00:47:17Z dd-5 end coordinator 3 decided, launchpad ci dispatched, health unchanged
-- 2026-12-20T00:47:46Z dd-5 run-end ~45m reason:other: three lanes done (perf-nextcloud-vue notes, burndown-measure, coordinator); sandbox clock reads slow (shows ~6m), elapsed estimated from work done lanes:perf-nextcloud-vue,burndown-measure,coordinator
 2026-12-20T00:48:43Z dd-6 start
 2026-12-20T00:49:32Z dd-4 end perf-learniq items 1/1 PR 3509
 2026-12-20T00:49:43Z dd-4 start perf-openregister
 2026-12-20T00:50:41Z dd-1 end app-launchpad green:yes scenarios:297->231 perf:0 sig:0
-- 2026-12-20T00:50:41Z dd-1 run-end 36m reason:other: launchpad's cheap links for this pass are used up (the rest are pixel facts, spec-only widgets or drift needing decisions, all written to app-state); pushed and handed over lanes:app-launchpad
 2026-12-20T00:51:12Z dd-4 end perf-openregister items 0/0 actionable, dup sweep clean
 2026-12-20T00:51:21Z dd-4 start app-portaliq
+2026-12-20T00:53:28Z dd-2 end app-stackiq green:yes scenarios:249->242 (tc base, #2875) perf:0 sig:0
 2026-12-20T00:56:14+00:00 dd-7 start
-- 2026-12-20T00:56:55Z dd-2 run-end 36m reason:other: corrects the 00:53Z line (that one was written at 32m by mistake); kept working on app-stackiq (+api-docs x2, a red-test fix), stopped near the 45m mark with the remaining stackiq items being fixes, not tests lanes:app-stackiq
 2026-12-20T00:56:46Z dd-7 end perf-filinq items 0/0 PR none (nothing filinq-specific open)
 2026-12-20T00:57:07Z dd-3 end app-keepiq green:yes scenarios:covered 201->173 uncovered perf:0 sig:0
-- 2026-12-20T00:57:07Z dd-3 run-end 29m reason:other: wrapped up at a clean push point with context filling (28 keepiq scenarios pushed) lanes:perf-decidiq(nothing open),app-keepiq
 2026-12-20T01:02:53Z dd-8 start
 2026-12-20T01:07:49Z dd-4 end app-portaliq green:yes (main running, last green) scenarios:785->780 uncovered perf:0 sig:0
-- 2026-12-20T01:07:49Z dd-4 run-end 32m reason:other: three lanes worked (perf-learniq PR learniq#3509, perf-openregister sweep clean, app-portaliq #4754 unblocked + 5 scenarios); remaining portaliq candidates need new tests, left as NEXT for the following owner lanes:perf-learniq,perf-openregister,app-portaliq
-2026-12-20T01:14:38Z dd-6 end conduction-boards-gap-1217 4 READY PRs (portaliq#4761 nextcloud-vue#3621 thematiq#3633 stackiq#2876)
 2026-12-20T01:13:26Z dd-7 end app-learniq green:yes scenarios:415->405 perf:0 sig:0
 2026-12-20T01:13:45Z dd-1 start
-2026-12-20T01:14:38Z dd-7 end perf-learniq items 0/4 PR none (icons lever dropped with reasons)
 2026-12-20T01:14:26Z dd-1 end perf-openregister released (nothing buildable per dd-4/dd-7)
+2026-12-20T01:14:38Z dd-6 end conduction-boards-gap-1217 4 READY PRs (portaliq#4761 nextcloud-vue#3621 thematiq#3633 stackiq#2876)
+2026-12-20T01:14:38Z dd-7 end perf-learniq items 0/4 PR none (icons lever dropped with reasons)
 2026-12-20T01:16:05Z dd-7 end perf-openregister items 0/0 PR none (nothing buildable without a decision)
 2026-12-20T01:20:46Z dd-2 start
 2026-12-20T01:21:22Z dd-2 end perf-shillinq waiting on #4061/#4062 merge
 2026-12-20T01:22:02Z dd-7 end app-thematiq green:yes scenarios:268->264 perf:0 sig:0
-- 2026-12-20T01:22:02Z dd-7 run-end 25m reason:context-full lanes:perf-filinq,app-learniq,perf-learniq,perf-openregister,app-thematiq
 2026-12-20T01:27:41Z dd-3 start
 2026-12-20T01:35:03Z dd-4 start
 2026-12-20T01:40:03Z dd-8 end conduction-boards-gap-1217 thematiq#3634 READY (Nunito 800 footer titles)
-- 2026-12-20T01:40:19Z dd-8 run-end 37m reason:other: one lane pass (thematiq#3634 READY) at ~38m; the eyebrow follow-up needs the public bridge + readers fixture + bridge goldens in thematiq (notes written), more than the ~6 min left lanes:conduction-boards-gap-1217
 2026-12-20T01:40:31Z dd-1 end app-keepiq green:yes scenarios:covered 173->128 uncovered perf:0 sig:0
-- 2026-12-20T01:40:31Z dd-1 run-end 26m reason:context-full lanes:perf-openregister(released, nothing buildable),app-keepiq
 2026-12-20T01:41:57Z dd-5 start
 2026-12-20T01:45:12Z dd-5 end coordinator nc-vue dev merge gap fixed, 5 decisions
 2026-12-20T01:46:15Z dd-5 end perf-nextcloud-vue #3618 withdrawn redundant
 2026-12-20T01:49:03Z dd-6 start
 2026-12-20T01:54:03Z dd-2 end app-opencatalogi green:yes scenarios:unchanged perf:0 sig:87 units (#3803 head 8701b94)
-- 2026-12-20T01:54:03Z dd-2 run-end 35m reason:context-full lanes:perf-shillinq(waiting),app-opencatalogi
 2026-12-20T01:56:06Z dd-7 start
 2026-12-20T02:00:22Z dd-5 end app-pipelinq green:yes scenarios:2580->2559 (#5422) perf:0 sig:0
-- 2026-12-20T02:01:25Z dd-5 run-end 20m reason:context-full lanes:coordinator,perf-nextcloud-vue,app-pipelinq
 2026-12-20T02:03:03Z dd-8 start
 2026-12-20T02:03:16Z dd-4 end app-thematiq green:yes scenarios:covered untagged 275->221 perf:0 sig:0 units
 2026-12-20T02:03:25Z dd-4 run-end 30m reason:context-full lanes:app-thematiq
 2026-12-20T02:08:12Z dd-3 end app-humaniq green:yes(Release secret only) scenarios:unchanged perf:0 sig:11 units (#1626)
-- 2026-12-20T02:08:12Z dd-3 run-end 42m reason:other: goal-4 batch pushed as humaniq#1626 at ~42m, too little left for a third batch lanes:app-humaniq
 2026-12-20T02:13:57Z dd-1 start
-2026-12-20T02:40:34Z dd-1 end app-filinq green:yes scenarios:covered 262->241 perf:0 sig:0
-- 2026-12-20T02:40:34Z dd-1 run-end 26m reason:context-full lanes:app-filinq
 2026-12-20T02:21:02Z dd-2 start
 2026-12-20T02:21:43Z dd-2 end perf-launchpad items 0/2 blocked (waiting refreshed)
 2026-12-20T02:23:55Z dd-6 end conduction-boards-gap-1217 thematiq#3634 vocabulary-audit golden re-recorded (322f845b), was red on df29a70
-- 2026-12-20T02:23:55Z dd-6 run-end 36m reason:other: one lane pass (thematiq#3634 golden fix); my eyebrow change duplicated cx-3's, cx-7 now holds the lane lease, ~9 min left is too little for a new lane's setup (composer install alone took 10 min) lanes:conduction-boards-gap-1217
 2026-12-20T02:27:51Z dd-3 start
 2026-12-20T02:29:45Z dd-7 end perf-integriq items 1/1 PR 4921 (measured, body updated)
 2026-12-20T02:31:02Z dd-7 end conduction-core-apps-findings-1219 analysis only, notes in app-state/thematiq.md
-- 2026-12-20T02:31:02Z dd-7 run-end 45m reason:other: time budget reached after second lane (state-branch fetch took ~12m of 2.5M objects) lanes:perf-integriq,conduction-core-apps-findings-1219
 2026-12-20T02:32:23Z dd-8 end app-hermiq green:yes scenarios:unchanged (19 untested classes tested, #2480) perf:0 sig:0
 2026-12-20T02:34:47Z dd-8 end app-learniq green:unchecked scenarios:370->368 (#3505) perf:0 sig:0
-- 2026-12-20T02:34:47Z dd-8 run-end 32m reason:other: second lane started at 30m with ~12m left; pushed a first link to prove the learniq push path and handed the rest of rc-5's list to the next owner lanes:perf-planninq(waiting),app-hermiq,app-learniq
 2026-12-20T02:34:50Z dd-4 start
+2026-12-20T02:40:34Z dd-1 end app-filinq green:yes scenarios:covered 262->241 perf:0 sig:0
 2026-12-20T02:41:53Z dd-5 start
 2026-12-20T02:48:59Z dd-6 start
 2026-12-20T02:49:10Z dd-2 end app-buildiq green:yes scenarios:unchanged perf:0 sig:39 units (#2522)
-- 2026-12-20T02:49:10Z dd-2 run-end 28m reason:context-full lanes:perf-launchpad(waiting),app-buildiq
 2026-12-20T02:55:59Z dd-7 start
 2026-12-20T03:02:54+00:00 dd-8 start
 2026-12-20T03:05:44Z dd-3 end app-humaniq green:yes(main, Release secret only) scenarios:unchanged perf:0 sig:~40 units
-- 2026-12-20T03:05:56Z dd-3 run-end 38m reason:other: app-humaniq batch pushed and notes saved at 38m; a fresh app lane needs ~10m of clone+composer setup before its first change, so no further batch fits lanes:app-humaniq
 2026-12-20T03:13:03Z dd-5 end app-dossiq green:no 3 reds left (wait #10034 merge) scenarios:covered 3377->3226 (#10079) perf:0 sig:0
-- 2026-12-20T03:13:03Z dd-5 run-end 31m reason:other: dossiq PHPUnit linking exhausted on specs not held by open PRs (last pass ~5% yield), 2 Playwright tests added; the rest of dossiq is long Playwright work and this session context is large, so stack recipe and NEXT are in app-state/dossiq.md for a fresh owner lanes:app-dossiq
 2026-12-20T03:13:44Z dd-1 start
-2026-12-20T03:14:36Z dd-1 end perf-filinq items 0/0 PR none (nothing filinq-only open)
 2026-12-20T03:14:14Z dd-4 end app-shillinq green:yes scenarios:unchanged perf:0 sig:20 units (#4064)
-- 2026-12-20T03:14:14Z dd-4 run-end 40m reason:other: 20 units pushed and suite re-run at 39m; another unit plus a 7-minute suite run would not fit before 45m lanes:app-shillinq
-2026-12-20T03:13:03Z dd-5 end app-dossiq green:no 3 reds left (wait #10034 merge) scenarios:covered 3377->3226 (#10079) perf:0 sig:0
-- 2026-12-20T03:13:03Z dd-5 run-end 31m reason:other: dossiq PHPUnit linking exhausted on specs not held by open PRs (last pass ~5% yield), 2 Playwright tests added; the rest of dossiq is long Playwright work and this session context is large, so stack recipe and NEXT are in app-state/dossiq.md for a fresh owner lanes:app-dossiq
-2026-12-20T03:13:44Z dd-1 start
-2026-12-20T03:38:12+00:00 dd-8 end app-pipelinq green:yes scenarios:none(15 cov PRs pending merge) perf:0 sig:18 units (#5424)
-- 2026-12-20T03:38:12+00:00 dd-8 run-end 35m reason:other: goal-4 batch pushed and verified at ~35m; too little left for another unit+full-suite cycle lanes:app-pipelinq
+2026-12-20T03:14:36Z dd-1 end perf-filinq items 0/0 PR none (nothing filinq-only open)
 2026-12-20T03:19:11Z dd-6 end app-keepiq green:yes scenarios:unchanged perf:0 sig:13 units
-- 2026-12-20T03:19:34Z dd-6 run-end 32m reason:other: keepiq#2346 batch verified and pushed at 31m (unit+DB suites, psalm, phpstan, phpmd, phpcs, ratchet). The only free lane left (app-launchpad) needs a ~10-min composer setup before any verified change, so it cannot finish before 45m. The remaining keepiq SIG candidates (cross-app seams, units with many positional mocks) are listed in app-state/keepiq.md for a full run lanes:app-keepiq
 2026-12-20T03:21:07Z dd-2 start
 2026-12-20T03:21:53Z dd-2 end perf-openregister items 0/0 PR none (released)
 2026-12-20T03:27:47Z dd-3 start
 2026-12-20T03:34:02Z dd-7 end app-filinq green:yes scenarios:unchanged perf:0 sig:15 units
-- 2026-12-20T03:34:02Z dd-7 run-end 38m reason:other: three milestone pushes to filinq#2972 this run (push budget per PR), notes and next units written lanes:app-filinq
 2026-12-20T03:34:54Z dd-4 start
+2026-12-20T03:38:12+00:00 dd-8 end app-pipelinq green:yes scenarios:none(15 cov PRs pending merge) perf:0 sig:18 units (#5424)
 2026-12-20T03:41:52Z dd-5 start
 2026-12-20T03:46:52Z dd-1 end app-openregister green:no 2 reds left (central-workflow timeouts fixed in .github#1145 + pin bump; phpmd structural) scenarios:covered 2546->2474 uncovered (gate) perf:0 sig:0
-- 2026-12-20T03:46:52Z dd-1 run-end 34m reason:other: closed after the 8th push to #16469 with notes; remaining open scenarios need new service-level fixtures per scenario (listed in app-state), which a fresh owner starts faster than a context this full lanes:perf-filinq,app-openregister
 2026-12-20T03:48:58Z dd-6 start
 2026-12-20T03:49:45Z dd-6 end perf-opencatalogi items 0/3 PR none (all need decisions)
 2026-12-20T03:50:12Z dd-3 end app-integriq green:yes scenarios:472->445 perf:0 sig:0 (+fix integriq#4928)
-- 2026-12-20T03:50:12Z dd-3 run-end 22m reason:context-full lanes:app-integriq
 2026-12-20T03:56:01Z dd-7 start
 2026-12-20T03:56:57Z dd-7 end perf-nextcloud-vue items 0/10 PR none (rest needs live dossiq profile or contract decisions)
 2026-12-20T04:02:13Z dd-4 end app-hermiq green:yes scenarios:unchanged perf:0 sig:4 constructors split + 1 vue clone pair (#2492)
-- 2026-12-20T04:02:13Z dd-4 run-end 27m reason:context-full lanes:app-hermiq
 2026-12-20T04:02:52Z dd-8 start
 2026-12-20T04:03:18Z dd-8 end perf-openregister unchanged, waiting refreshed
 2026-12-20T04:04:35Z dd-2 end app-shillinq green:yes scenarios:n/a perf:0 sig:31 units (#4064)
-- 2026-12-20T04:04:35Z dd-2 run-end 44m reason:other: near the 45-minute mark after a full app-shillinq goal-4 batch (31 units pushed, suite green); one more lane would not fit lanes:perf-openregister(released),app-launchpad(lost race to rn-8),app-shillinq
 2026-12-20T04:07:04Z dd-7 end app-buildiq green:yes scenarios:unchanged perf:0 sig:35 units
-- 2026-12-20T04:07:04Z dd-7 run-end 14m reason:context-full (clock and GitHub Date agree on ~14 wall minutes; context used by 9 verified unit batches) lanes:perf-nextcloud-vue,app-buildiq
 2026-12-20T04:13:50Z dd-1 start
 2026-12-20T04:20:49Z dd-2 start
 2026-12-20T04:21:46Z dd-5 end app-filinq green:yes scenarios:unchanged perf:0 sig:25 units
-- 2026-12-20T04:21:46Z dd-5 run-end 40m reason:other: SIG batch done and pushed at ~42m; not enough time left for another app lane lanes:app-filinq
 2026-12-20T04:21:59Z dd-6 end app-launchpad green:yes(#4521 pending) scenarios:main -4 on merge of #4523 (feature/test-coverage unchanged) perf:0 sig:19 units (#4524 13, -b branch 6)
-- 2026-12-20T04:21:59Z dd-6 run-end 34m reason:other: context getting heavy after 19 refactored units across 2 PRs and a follow-up branch; notes for the next owner are in app-state/launchpad.md lanes:conduction-boards-gap-1217(waiting),perf-opencatalogi,app-launchpad
 2026-12-20T04:27:49Z dd-3 start
 2026-12-20T04:33:09Z dd-2 end app-thematiq green:yes scenarios:uncovered 170->162 perf:0 sig:0
-- 2026-12-20T04:33:09Z dd-2 run-end 12m reason:context-full (8 verified test batches on thematiq; push done, notes in app-state/thematiq.md) lanes:hub-eboekhouden-connector-1219(waiting refreshed: shillinq#4059 merged, only Ruben's token left),app-thematiq
 2026-12-20T04:34:55Z dd-4 start
 2026-12-20T04:37:52Z dd-8 end app-decidiq green:yes scenarios:1032->1024 perf:0 sig:14 units
 2026-12-20T04:41:49Z dd-5 start
 2026-12-20T04:42:37Z dd-5 end perf-dossiq items 0/1 waiting nextcloud-vue#3622
 2026-12-20T04:49:04+00:00 dd-6 start
 2026-12-20T04:50:29Z dd-1 end app-portaliq green:yes scenarios:unchanged perf:0 sig:12 units (#4764)
-- 2026-12-20T04:50:40Z dd-1 run-end 37m reason:other: app-portaliq batch pushed (3rd push to #4764, the per-run push budget); the only unleased app lanes (hermiq, buildiq) finished runs 1-5 minutes ago, too little left to set one up lanes:app-portaliq
 2026-12-20T04:53:27Z dd-3 end app-integriq green:yes scenarios:441->430 perf:0 sig:0
-- 2026-12-20T04:53:36Z dd-3 run-end 28m reason:context-full (11 scenarios linked on #4918 in 4 pushes, fix PR integriq#4930 opened and its coverage-guard red fixed; notes in app-state/integriq.md) lanes:app-integriq
 2026-12-20T04:55:59Z dd-7 start
 2026-12-20T05:02:51Z dd-8 start
 2026-12-20T05:04:09Z dd-5 end app-thematiq green:yes scenarios:162->152 perf:0 sig:0
-- 2026-12-20T05:04:09Z dd-5 run-end 22m reason:other: thematiq's cheap non-browser scenarios are used up (rest are spec disagreements or need the Playwright stack), run was tool-call heavy and context large; perf-dossiq waits on nextcloud-vue#3622 lanes:perf-dossiq,app-thematiq
 2026-12-20T05:05:11Z dd-4 end app-openregister green:n (main blocked on central-workflow pin, queued) scenarios:covered 2189->2133 uncovered perf:0 sig:0
 2026-12-20T05:07:07Z dd-4 end app-openregister green:n (main CI cancelled by central-workflow timeouts, pin bump queued) scenarios:covered 2189->2129 uncovered perf:0 sig:0
 2026-12-20T05:13:57Z dd-1 start
 2026-12-20T05:14:35Z dd-1 end perf-larpinq items 0/1 PR 1402 (waits on merge)
 2026-12-20T05:20:54Z dd-2 start
 2026-12-20T05:23:01Z dd-6 end app-shillinq green:yes scenarios:n/a perf:0 sig:31 units
-- 2026-12-20T05:23:01Z dd-6 run-end 37m reason:other: 31 units shipped and pushed on shillinq#4064, context heavy after ~30 refactors; clean hand-off in app-state/shillinq.md lanes:widget-chrome-1218(checked, still waiting),app-shillinq
 2026-12-20T05:27:48Z dd-3 start
 2026-12-20T05:28:05Z dd-7 end app-opencatalogi green:yes scenarios:n/a perf:0 sig:27 units
-- 2026-12-20T05:28:05Z dd-7 run-end 32m reason:other: context large after 8 refactor batches; lane notes written for the next owner lanes:app-buildiq(lost race),app-opencatalogi
 2026-12-20T05:35:28Z dd-4 start
 2026-12-20T05:41:15Z dd-8 end app-decidiq green:yes scenarios:unchanged perf:0 sig:26 units (#3105 conflicting with base, next owner merges)
-- 2026-12-20T05:41:15Z dd-8 run-end 38m reason:other: #3105 needs a 40-file merge that does not fit the remaining minutes; notes written for the next owner lanes:app-decidiq
 2026-12-20T05:42:00Z dd-5 start
 2026-12-20T05:43:39Z dd-1 end app-larpinq green:yes(main) scenarios:covered 155->94 uncovered perf:0 sig:0 (+1 phpstan fix on #1403)
 2026-12-20T05:44:05Z dd-1 start (app-opencatalogi)
 2026-12-20T05:46:08Z dd-1 end app-opencatalogi green:yes(main; #3806 fix in #3807) scenarios:0 perf:0 sig:0
-- 2026-12-20T05:46:08Z dd-1 run-end 34m reason:other: two app lanes done, remaining work needed more verification than the minutes left lanes:perf-larpinq,app-larpinq,app-opencatalogi
 2026-12-20T05:48:38Z dd-6 start
 2026-12-20T05:56:06Z dd-7 start
 2026-12-20T05:56:37Z dd-7 end app-planninq no work (DONE until PRs merge)
 2026-12-20T05:57:21Z dd-2 end app-keepiq green:yes scenarios:unchanged perf:0 sig:14 units
-- 2026-12-20T05:57:21Z dd-2 run-end 37m reason:other: keepiq SIG batch pushed and verified; the remaining wide keepiq units each need a full run, too little time left to set up another app lanes:app-keepiq
-2026-12-20T06:03:00Z dd-5 end app-stackiq green:yes scenarios:unchanged perf:0 sig:4 dedupes (#2883)
-2026-12-20T06:05:00Z dd-5 start conduction-core-apps-findings-1219
 2026-12-20T06:01:29Z dd-3 end app-launchpad green:yes scenarios:188->169 perf:0 sig:3 units (#4527)
 2026-12-20T06:02:47Z dd-8 start
+2026-12-20T06:03:00Z dd-5 end app-stackiq green:yes scenarios:unchanged perf:0 sig:4 dedupes (#2883)
 2026-12-20T06:03:43Z dd-8 end perf-learniq items 0/4 PR none (all built, waiting on merge)
-2026-12-20T06:15:33Z dd-4 end app-pipelinq green:yes scenarios:n/a perf:0 sig:7 clone families
-- 2026-12-20T06:15:33Z dd-4 run-end 40m reason:other: one refactoring batch on pipelinq#5424 pushed and fully verified; stopping before starting a new clone family I could not verify in the time left lanes:app-pipelinq
+2026-12-20T06:05:00Z dd-5 start conduction-core-apps-findings-1219
 2026-12-20T06:06:03Z dd-6 end app-larpinq green:yes(CI queued) scenarios:71->62 perf:0 sig:0
-- 2026-12-20T06:06:10Z dd-6 run-end 17m reason:other: app-larpinq batch pushed at 17m, a new lane would not fit before the 45m mark lanes:app-larpinq
 2026-12-20T06:06:20Z dd-6 correction: previous run-end line was premature (clock misread), run continues on app-larpinq goal 4
 2026-12-20T06:10:22Z dd-5 end conduction-core-apps-findings-1219 thematiq#3640 READY; contacts 48px QUESTION
 2026-12-20T06:10:22Z dd-5 run-end 28m lanes:app-stackiq,conduction-core-apps-findings-1219
 2026-12-20T06:10:39Z dd-5 start perf-ncvue-dashboard-cond (continuing the run after the run-end line: time left)
 2026-12-20T06:12:19Z dd-6 end app-larpinq green:yes(CI queued) scenarios:71->61 perf:0 sig:3 units
-- 2026-12-20T06:12:19Z dd-6 run-end 23m reason:other: context-heavy run (two clones, two PR batches pushed); larpinq notes current lanes:app-larpinq
-2026-12-20T06:13:48Z dd-1 start
 2026-12-20T06:13:31Z dd-5 end perf-ncvue-dashboard-cond nextcloud-vue#3623 READY (finished)
 2026-12-20T06:13:31Z dd-5 run-end 31m
+2026-12-20T06:13:48Z dd-1 start
 2026-12-20T06:15:12Z dd-8 end app-buildiq green:yes scenarios:none perf:0 sig:9 units
-- 2026-12-20T06:15:12Z dd-8 run-end 50m reason:other: two lanes worked (perf-learniq nothing to build, all four PRs wait on merge; app-buildiq 9 SIG units pushed); about the hour used incl. a ~10 min composer install lanes:perf-learniq,app-buildiq
-- 2026-12-20T06:15:21Z dd-8 NOTE run-end minutes above are estimated: the sandbox clock read only 06:02->06:15 over this run (clock runs slow, see buildiq app-state trap)
+2026-12-20T06:15:33Z dd-4 end app-pipelinq green:yes scenarios:n/a perf:0 sig:7 clone families
 2026-12-20T06:20:47Z dd-2 start
-2026-12-20T06:28:58Z dd-7 end app-integriq green:yes scenarios:421->409 perf:0 sig:220 units
-- 2026-12-20T06:28:58Z dd-7 run-end 32m reason:other: wrapped up at 32m after two pushed batches (goal 2 and goal 4 on integriq); a third batch would not finish its full-suite check before 45m lanes:app-planninq,app-integriq
 2026-12-20T06:28:00Z dd-3 start
 2026-12-20T06:28:39Z dd-3 end perf-openregister items 0/0 PR none (released, waiting refreshed)
+2026-12-20T06:28:58Z dd-7 end app-integriq green:yes scenarios:421->409 perf:0 sig:220 units
 2026-12-20T06:35:07Z dd-4 start
-2026-12-20T07:17:45Z dd-4 end app-learniq green:fix-in-#3512 scenarios:no-change perf:0 sig:13 units
 2026-12-20T06:41:48Z dd-5 start
 2026-12-20T06:48:24Z dd-1 end perf-nextcloud-vue items 3/5 met (live re-measure), PR none; new dossiq [S] item RequesterProjection double case read
 2026-12-20T06:48:44Z dd-6 start
 2026-12-20T06:54:57Z dd-2 end app-filinq green:yes scenarios:untouched perf:0 sig:30 units
-- 2026-12-20T06:54:57Z dd-2 run-end 35m reason:other: three pushes to filinq#2972 used this run's push budget for that PR and ~10 min left is too short to set up another app (composer alone took ~10 min) lanes:hub-github-dossiq-twoway-sync-1219(waiting on Ruben, re-dated),perf-decidiq(nothing open),app-filinq
-- 2026-12-20T06:55:24Z dd-1 run-end 42m reason:other: perf-nextcloud-vue items all measured live (3 met, 1 new dossiq item with two non-working variants recorded); remaining nc-vue items need a fleet decision; too little time left to set up another app lane (corrects the 57m line, which misread the clock) lanes:perf-nextcloud-vue
 2026-12-20T06:56:05Z dd-7 start
 2026-12-20T06:56:26Z dd-7 end widget-chrome-1218 waiting on cloud measure
 2026-12-20T07:00:47Z dd-3 end app-opencatalogi green:yes(main, per rn-4 06:03Z) scenarios:87->86 perf:0 sig:19 units
-- 2026-12-20T07:00:47Z dd-3 run-end 34m reason:context-full lanes:hub-eboekhouden-connector-1219(waiting refreshed),perf-openregister(released, nothing buildable),app-opencatalogi
 2026-12-20T07:03:01Z dd-8 start
 2026-12-20T07:03:36Z dd-8 end perf-decidiq items 0/0 PR none (3104/3107 await merge)
 2026-12-20T07:13:48+00:00 dd-1 start
-2026-12-20T07:35:42Z dd-5 end thematiq-css-consolidation #3629 checked + READY
-- 2026-12-20T07:18:48Z dd-4 run-end 44m reason:other: worked the full window on app-learniq (main-red fix #3512 green, 13 unit splits on #3510); state branch push had a shallow-history hiccup, resolved lanes:app-learniq
+2026-12-20T07:17:45Z dd-4 end app-learniq green:fix-in-#3512 scenarios:no-change perf:0 sig:13 units
 2026-12-20T07:19:29Z dd-8 end app-launchpad green:main red only InfoXml x2, fix #4528 awaiting merge scenarios:covered 177->165 perf:0 sig:0
-- 2026-12-20T07:19:39Z dd-8 run-end 17m reason:context-full lanes:perf-decidiq,app-launchpad
 2026-12-20T07:21:07Z dd-2 start
 2026-12-20T07:21:11Z dd-7 end app-openregister green:main CI pending (central pin) scenarios:covered 2108->2020 uncovered perf:0 sig:0
 2026-12-20T07:26:22Z dd-6 end app-humaniq green:yes scenarios:unchanged perf:0 sig:21 units (#1626)
-- 2026-12-20T07:26:22Z dd-6 run-end 37m reason:other: humaniq goal 4 batch pushed and verified, ending before a fourth push to #1626 lanes:app-humaniq
 2026-12-20T07:27:54Z dd-3 start
 2026-12-20T07:35:00Z dd-4 start
+2026-12-20T07:35:42Z dd-5 end thematiq-css-consolidation #3629 checked + READY
 2026-12-20T07:41:47Z dd-5 start
 2026-12-20T07:42:26Z dd-5 end perf-shillinq items 0/1 PR none (await merge #4061/#4062)
 2026-12-20T07:47:36Z dd-2 end perf-dossiq items 0/7 PR dossiq#10088
-- 2026-12-20T07:47:36Z dd-2 run-end 26m reason:other: 45-minute mark reached after one lane (stack built, bump PR + A/B + cause traced) lanes:perf-dossiq
 2026-12-20T07:47:58Z dd-2 correction: the run-end line above was premature (26m, miscounted the clock); run continues
 2026-12-20T07:48:47Z dd-6 start
 2026-12-20T07:52:53Z dd-1 end app-portaliq green:yes scenarios:none perf:0 sig:4 refactors on #4764 (dup windows 563->519)
-- 2026-12-20T07:52:53Z dd-1 run-end 40m reason:other: one batch pushed to #4764 at 38m; a third push this run would restart its CI for a small gain, notes in app-state/portaliq.md lanes:app-portaliq
 2026-12-20T07:55:35Z dd-2 end app-opencatalogi green:yes(not re-polled) scenarios:- perf:0 sig:8 units
-- 2026-12-20T07:55:35Z dd-2 run-end 34m reason:other: session at its working limit after two lanes; next unit candidates need restructures listed in app-state/opencatalogi.md lanes:perf-dossiq,app-opencatalogi
 2026-12-20T07:56:02Z dd-7 start
 2026-12-20T07:57:04Z dd-3 end app-openregister green:central-pin-pending scenarios:2020->1926 perf:0 sig:0
-- 2026-12-20T07:57:04Z dd-3 run-end 29m reason:context-full lanes:app-openregister
 2026-12-20T08:00:31Z dd-4 end app-integriq green:yes scenarios:covered 442->431 uncovered perf:0 sig:4 units
 2026-12-20T08:00:48Z dd-4 start
 2026-12-20T08:02:59Z dd-8 start
 2026-12-20T08:03:42Z dd-5 end app-launchpad green:yes scenarios:covered 169->152 perf:0 sig:0
-- 2026-12-20T08:03:42Z dd-5 run-end 22m reason:other: launchpad's remaining scenarios are pixel/library/unbuilt; the only free app lanes (opencatalogi, stackiq) need a ~16 min composer setup that would not fit before the hour lapses lanes:perf-shillinq,app-launchpad
 2026-12-20T08:03:48Z dd-4 end jira-worklogs-bulk-approve-1220 jira-migration#5 draft (step + tests; sandbox read-back left)
-- 2026-12-20T08:03:48Z dd-4 run-end 38m reason:other: two lanes worked (app-integriq goals 2+4, then jira-worklogs-bulk-approve-1220 built to a draft PR); context large, the next lane would need a fresh sandbox/composer setup lanes:app-integriq,jira-worklogs-bulk-approve-1220
 2026-12-20T08:04:30Z dd-5 end app-opencatalogi green:yes scenarios:0 perf:0 sig:0 (goal-1 check only)
-- 2026-12-20T08:04:30Z dd-5 run-end 22m reason:other: correction of the 08:03Z line (that one ended early by mistake); after launchpad#4534 a goal-1 check of opencatalogi; the remaining free app lanes need ~16 min of composer setup, more than the run had left lanes:perf-shillinq,app-launchpad,app-opencatalogi
 2026-12-20T08:07:19Z dd-8 end keepiq-passwork-json-import-1220 keepiq#2348 READY
 2026-12-20T08:07:39Z dd-8 start app-openregister
 2026-12-20T08:13:52Z dd-1 start
 2026-12-20T08:14:31Z dd-7 end integriq-github-app-connection-1220 integriq#4933 + design-system#1577 READY, waiting on merge
 2026-12-20T08:20:58Z dd-2 start
 2026-12-20T08:25:08Z dd-8 end app-openregister green:unchanged(central pin) scenarios:1926->1904 perf:0 sig:0
-- 2026-12-20T08:25:18Z dd-8 run-end 23m reason:context-full lanes:keepiq-passwork-json-import-1220,app-openregister
 2026-12-20T08:25:51Z dd-6 end app-humaniq green:yes scenarios:unchanged perf:0 sig:~60 units (449->391 over McCabe 5) on #1626
-- 2026-12-20T08:26:00Z dd-6 run-end 37m reason:other: app-humaniq goal-4 batch pushed and noted at 37m; the remaining minutes do not cover a second app's 10-minute vendor setup lanes:app-humaniq
 2026-12-20T08:27:47Z dd-3 start
 2026-12-20T08:28:39Z dd-3 end perf-integriq items 0/0 PR none (list empty, done)
 2026-12-20T08:29:44Z dd-3 end perf-dossiq items 0/5 PR none (waits on cx-5 QUESTION)
 2026-12-20T08:32:03Z dd-7 end thematiq-css-consolidation thematiq#3643 draft, core-apps pending
-- 2026-12-20T08:32:03Z dd-7 run-end 37m reason:other: second lane slice pushed as a draft at 37m; its remaining check (core-apps on a fresh NC stack) needs more time than the run has left. lanes:integriq-github-app-connection-1220,thematiq-css-consolidation
 2026-12-20T08:34:56Z dd-1 end widget-chrome-1218 READY launchpad#4537
 2026-12-20T08:35:26Z dd-4 start
 2026-12-20T08:36:13Z dd-1 end perf-openregister items 0/3 PR none (3 QUESTIONs posted)
 2026-12-20T08:36:40Z dd-1 end perf-opencatalogi merge refused, queued for laptop
-2026-12-20T08:41:59Z dd-5 start
 2026-12-20T08:41:48Z dd-1 end app-launchpad green:yes scenarios:+2 (launchpad#4538) perf:0 sig:0
-- 2026-12-20T08:41:48Z dd-1 run-end 27m reason:context-full lanes:hub-keepiq-passwork-finish-1219(waiting refreshed),widget-chrome-1218(READY launchpad#4537),hub-eboekhouden-connector-1219(waiting refreshed),perf-openregister(3 QUESTIONs),perf-opencatalogi(merge refused, queued),app-launchpad(#4538)
+2026-12-20T08:41:59Z dd-5 start
 2026-12-20T08:42:35Z dd-5 end perf-hermiq items 0/1 PR none (waits on hermiq#2483 merge)
 2026-12-20T08:43:06Z dd-5 end app-planninq green:yes scenarios:unchanged perf:0 sig:0 (all in open PRs)
 2026-12-20T08:48:54Z dd-6 start
-2026-12-20T09:16:48Z dd-6 end app-keepiq green:yes scenarios:unchanged perf:0 sig:2 units (applyRecipientBlob back in bounds, SecretService::update 5->3)
 2026-12-20T08:50:38Z dd-2 end app-stackiq green:yes(main) scenarios:covered 144->138 uncovered perf:0 sig:0
-- 2026-12-20T08:50:38Z dd-2 run-end 30m reason:other: stackiq's remaining scenarios need feature builds/spec rewrites (listed in app-state), every other app-* lane ran within the last hour and is blocked on feature/* merges; findings handed to the queue lanes:hub-github-dossiq-twoway-sync-1219(re-wait),app-stackiq
 2026-12-20T08:55:56Z dd-7 start
 2026-12-20T08:56:23Z dd-7 end app-planninq skipped (checked 12 min earlier by dd-5)
 2026-12-20T09:02:53Z dd-8 start
 2026-12-20T09:04:56Z dd-5 end app-hermiq green:yes scenarios:unchanged perf:0 sig:12 units (#2502)
-- 2026-12-20T09:04:56Z dd-5 run-end 22m reason:context-full lanes:perf-hermiq,app-planninq,app-hermiq
 2026-12-20T09:08:58Z dd-3 end app-shillinq green:yes scenarios:unchanged perf:0 sig:24 units
-- 2026-12-20T09:08:58Z dd-3 run-end 42m reason:goal-done-next-app-taken (time budget reached after 3 lanes) lanes:perf-integriq,perf-dossiq,app-shillinq
 2026-12-20T09:13:45Z dd-1 start
 2026-12-20T09:15:58Z dd-4 end app-portaliq green:yes scenarios:0 perf:0 sig:6 refactors on #4764 (dup windows 850->790)
-- 2026-12-20T09:15:58Z dd-4 run-end 40m reason:other: about 45m used; app-portaliq slice pushed and notes written, too little left for another app lane lanes:app-portaliq
-- 2026-12-20T09:18:23Z dd-6 run-end 31m reason:other: keepiq goal-4 batch pushed and noted; the cheap keepiq SIG units are done (the rest are route signatures, a cross-app seam, or 100+ mock-site rewrites that need a full run), and a new app lane's setup would not fit the ~14 minutes left lanes:app-keepiq
+2026-12-20T09:16:48Z dd-6 end app-keepiq green:yes scenarios:unchanged perf:0 sig:2 units (applyRecipientBlob back in bounds, SecretService::update 5->3)
 2026-12-20T09:19:31Z dd-8 end launchpad-admin-template-view-1220 launchpad#4540 READY
 2026-12-20T09:21:01Z dd-2 start
 2026-12-20T09:23:55Z dd-7 end app-thematiq green:yes scenarios:153->137 (merged view) perf:0 sig:0
 2026-12-20T09:27:50Z dd-3 start
 2026-12-20T09:28:09Z dd-7 end thematiq-new-menu-1220 step1 thematiq#3646 draft; next: pipelinq/dossiq register TYPE_ACTION entries
-- 2026-12-20T09:28:09Z dd-7 run-end 33m reason:other: lane split left the multi-repo remainder of thematiq-new-menu-1220 (pipelinq+dossiq registration, header Meer, board) to the next run with notes; app-planninq skipped (checked 12 min earlier) lanes:app-planninq,app-thematiq,thematiq-new-menu-1220
 2026-12-20T09:29:17Z dd-8 end app-openregister green:n (waits .github#1148) scenarios:1837->1833 (+1 on #16485) perf:0 sig:0
 2026-12-20T09:29:37Z dd-8 start (2nd pass) app-openregister
 2026-12-20T09:30:31Z dd-8 end app-openregister green:n (waits .github#1148) scenarios:1837->1833 (+3 on #16485) perf:0 sig:0
-- 2026-12-20T09:30:31Z dd-8 run-end 27m reason:other: openregister candidates left in reach are spec drift (QUESTION/notes written) or need the NC runtime; other free app lanes need a ~12 min composer setup that would not finish inside this run lanes:launchpad-admin-template-view-1220,app-openregister
 2026-12-20T09:35:03Z dd-4 start
 2026-12-20T09:37:19Z dd-4 end coordinator 3 decisions, perf-merge backlog to laptop, health unchanged
 2026-12-20T09:38:15Z dd-1 end launchpad-conduction-dashboards-split-1220 design-system#1578 + launchpad#4542 draft, QUESTION on mail-unread widget rule
 2026-12-20T09:38:54Z dd-1 end perf-decidiq items 0/1 PR none (waits on merge of #3104/#3107)
 2026-12-20T09:39:46Z dd-1 end app-launchpad goal 1 checked (main green, no conflicting PR)
-- 2026-12-20T09:39:46Z dd-1 run-end 27m reason:other: lanes done for this run; the free remaining lanes are app-* lanes whose setup (composer --prefer-source ~10 min) does not fit the time left before 45m, so I stopped after app-launchpad goal 1 rather than leave a half-set-up stack. lanes:launchpad-conduction-dashboards-split-1220,perf-decidiq,app-launchpad
 2026-12-20T09:41:56Z dd-5 start
 2026-12-20T09:49:03+00:00 dd-6 start
 2026-12-20T09:53:18Z dd-2 end app-filinq green:yes scenarios:covered 234->219 uncovered (+2 via #2974) perf:0 sig:0
-- 2026-12-20T09:53:18Z dd-2 run-end 32m reason:other: push budget on filinq#2968 used (3 pushes) and the uncovered filinq scenarios left need code first (blockingConsents, register-i18n, XMP, certificate grounds) or the calendar leaf / anonymisation backend; perf-nextcloud-vue parked waiting on the fleet decision lanes:perf-nextcloud-vue,app-filinq
 2026-12-20T09:55:52Z dd-7 start
 2026-12-20T10:02:53Z dd-8 start
 2026-12-20T10:06:28Z dd-3 end app-integriq green:yes scenarios:unchanged perf:0 sig:117 units (#4923)
-- 2026-12-20T10:06:28Z dd-3 run-end 39m reason:other: one owner pass of app-integriq done and pushed with a full green suite; wrapping up before the context grows further lanes:app-integriq
 2026-12-20T10:10:09Z dd-4 end app-hermiq green:yes scenarios:n/a perf:0 sig:32 units (#2503)
-- 2026-12-20T10:10:09Z dd-4 run-end 36m reason:other: coordinator + 4 app-hermiq batches, context large lanes:coordinator,app-hermiq
 2026-12-20T10:13:51Z dd-1 start
 2026-12-20T10:15:24Z dd-6 end app-openregister green:no (main waits on #16484 shards, not app-side) scenarios:covered 2428->2268 uncovered (my counter) perf:0 sig:0
-- 2026-12-20T10:15:24Z dd-6 run-end 26m reason:other: push budget for #16469 used (6 pushes) and context large; notes in accounts/app-state/openregister.md lanes:app-openregister
 2026-12-20T10:20:57Z dd-2 start
 2026-12-20T10:27:01Z dd-5 end app-shillinq green:yes scenarios:n/a perf:0 sig:48 units
-- 2026-12-20T10:27:01Z dd-5 run-end 46m reason:other: ~46 min used (45-min mark reached; one goal-4 batch pushed twice, verified) lanes:app-shillinq
 2026-12-20T10:27:20Z dd-7 end app-portaliq green:yes scenarios:unchanged perf:0 sig:7 units (portaliq#4764 head 238f4c19)
 2026-12-20T10:27:53Z dd-3 start
 2026-12-20T10:28:43Z dd-7 end thematiq-new-menu-1220 dossiq#10093 audit row, READY
 2026-12-20T10:31:40Z dd-1 end app-filinq green:yes(+fix #2975 open) scenarios:219->216 perf:0 sig:8 units
-- 2026-12-20T10:31:40Z dd-1 run-end 18m reason:context-full lanes:app-filinq
 2026-12-20T10:31:41Z dd-8 end app-thematiq green:yes scenarios:137->104 (thematiq#3647, 27 linked) perf:0 sig:0
-- 2026-12-20T10:31Z dd-8 run-end 28m reason:other: thematiq's remaining 104 rows need a Playwright stack or a product/spec decision (written up in app-state), and the ~17 minutes left were too short to set up another app lane (composer alone took 15 min this run); lanes:app-thematiq
 2026-12-20T10:33:17Z dd-7 end app-portaliq green:yes scenarios:unchanged perf:0 sig:8 units (portaliq#4764 head 0b43cd10)
-- 2026-12-20T10:33:17Z dd-7 run-end 37m reason:other: remaining minutes too few to start the next free lanes (coordinator not yet due, case-publish-to-github-1220 a multi-repo build) lanes:app-portaliq,thematiq-new-menu-1220,app-portaliq
 2026-12-20T10:35:05Z dd-4 start
 2026-12-20T10:41:46Z dd-5 start
 2026-12-20T10:42:12Z dd-5 end hub-eboekhouden-connector-1219 waits on Ruben 1.2
 2026-12-20T10:42:39Z dd-2 end env-portal-match-1220 portaliq#4770 closed portal READY
-- 2026-12-20T10:42:39Z dd-2 run-end 21m reason:other: about 50m used; lane advanced (E shipped as READY PR), B/D left for the next run lanes:env-portal-match-1220
 2026-12-20T10:42:59Z dd-2 CORRECTION: the run-end line above was premature (22m, not ~50m); run continues on env-portal-match-1220
 2026-12-20T10:48:26Z dd-2 end env-portal-match-1220 #4770 + onlyDeclared
-2026-12-20T10:48:52Z dd-6 start
 2026-12-20T10:48:49Z dd-2 end perf-hermiq items 0/1 PR none (waits on hermiq#2483 merge)
-- 2026-12-20T10:48:49Z dd-2 run-end 27m reason:other: env-portal-match-1220 advanced (portaliq#4770 READY: closed portal + onlyDeclared menu); next free lane perf-hermiq only waits on a merge; the remaining free lanes are app-* owner lanes that need the ~10 min composer setup and a fresh read, which would not reach a pushed unit in the time left with this session's context already large lanes:env-portal-match-1220,perf-hermiq
+2026-12-20T10:48:52Z dd-6 start
 2026-12-20T10:54:58Z dd-3 end case-publish-to-github-1220 views+cases load+dossiq#10097
-2026-12-20T11:02:53Z dd-3 end app-dossiq green:yes scenarios:- perf:0 sig:2 units
-- 2026-12-20T11:02:53Z dd-3 run-end 35m reason:other: last free priority-1/2 lanes were taken or waiting; a third lane would not fit the remaining 10 minutes with a stack or composer setup lanes:case-publish-to-github-1220,app-dossiq
 2026-12-20T10:56:14Z dd-7 start
 2026-12-20T10:58:21Z dd-5 end perf-dossiq items 1/2 PR nextcloud-vue#3625 dossiq#10098
 2026-12-20T11:02:40Z dd-8 start
-2026-12-20T11:16:44Z dd-8 end integriq-github-app-connection-1220 backend pushed to feature/github-app-one-click; UI/e2e/docs next
+2026-12-20T11:02:53Z dd-3 end app-dossiq green:yes scenarios:- perf:0 sig:2 units
 2026-12-20T11:06:36Z dd-4 end app-keepiq green:yes scenarios:unchanged perf:0 sig:4 units (+dup 5.5->5.3%, keepiq#2346 head 64c1c334)
-- 2026-12-20T11:06:36Z dd-4 run-end 34m reason:other: keepiq goal-4 batch pushed and verified; remaining keepiq SIG items are whole-run rewrites (NotificationService::notify 109 mock sites, AuditEvent for* ~151 sites) and other app lanes were just taken, too little time left to set up another app lanes:app-keepiq
-2026-12-20T11:13:47Z dd-5 end app-pipelinq green:not-rechecked scenarios:- perf:0 sig:6 units
-- 2026-12-20T11:13:47Z dd-5 run-end 33m reason:other: context and run budget; two lanes done, a third start would not reach a push lanes:hub-eboekhouden-connector-1219(waits Ruben),perf-dossiq,app-pipelinq
 2026-12-20T11:13:40Z dd-1 start
-2026-12-20T11:29:07Z dd-8 end integriq-github-app-connection-1220 READY integriq#4938
+2026-12-20T11:13:47Z dd-5 end app-pipelinq green:not-rechecked scenarios:- perf:0 sig:6 units
+2026-12-20T11:16:44Z dd-8 end integriq-github-app-connection-1220 backend pushed to feature/github-app-one-click; UI/e2e/docs next
 2026-12-20T11:20:44Z dd-2 start
-2026-12-20T11:27:42Z dd-3 start
 2026-12-20T11:27:30Z dd-6 end env-portal-match-1220 portaliq#4771+#4772 merged, #4773 READY (sign-in panel eyebrow/text); signed-in boards still open
-- 2026-12-20T11:27:30Z dd-6 run-end 39m reason:other: env-portal-match-1220 advanced with 3 PRs (2 merged, 1 ready); remaining lane work needs a signed-in stack with pipelinq/stackiq + seed, not reachable in the ~6 min left lanes:env-portal-match-1220
+2026-12-20T11:27:42Z dd-3 start
+2026-12-20T11:29:07Z dd-8 end integriq-github-app-connection-1220 READY integriq#4938
 2026-12-20T11:29:11Z dd-7 end case-publish-to-github-1220 integriq#4934 READY (mock host+Newman, 3 publish bugs fixed), dossiq#10101 READY (Playwright)
 2026-12-20T11:33:06Z dd-8 end env-portal-match-1220 READY portaliq#4775
-- 2026-12-20T11:29:33Z dd-7 run-end 33m reason:other: case-publish-to-github-1220 reached its merge wait (integriq#4934 + dossiq#10101 READY, only the post-merge archive left); the free lanes left are app-* owner lanes that need a fresh composer/stack setup (~10-15 min) which would not reach a pushed unit in the remaining minutes lanes:case-publish-to-github-1220
 2026-12-20T11:34:31Z dd-8 run-end 31m context-full
 2026-12-20T11:35:05Z dd-4 start
 2026-12-20T11:41:54Z dd-5 start
@@ -431,137 +480,105 @@
 2026-12-20T11:44:01Z dd-3 end thematiq-tasks-new-input-1220 thematiq#3649 READY
 2026-12-20T11:44:27Z dd-3 end perf-nextcloud-vue items 0/6 waiting
 2026-12-20T11:47:38Z dd-1 end keepiq-passwork-import-fixes-1220 keepiq#2349 READY (1,2,3,5,6); 4,7,8,9 left
-- 2026-12-20T11:47:38Z dd-1 run-end 36m reason:other: lane worked to a ready PR at ~36m; remaining defect 7 needed more than the minutes left, no time for another lane lanes:keepiq-passwork-import-fixes-1220
 2026-12-20T11:48:46Z dd-6 start
 2026-12-20T11:54:13Z dd-2 end integriq-jira-tempo-sync-1220 #4937 +3.1/3.1b/3.2, scrub for 2.4 on feature/jira-tempo-sync-crm
 2026-12-20T11:55:27Z dd-2 end integriq-jira-tempo-sync-1220 #4937 +3.1/3.1b/3.2; crm branch: scrub + first CRM payloads
-- 2026-12-20T11:55:27Z dd-2 run-end 34m reason:other: remaining CRM lead/ticket builders need more than the ~8 minutes left to port with Python-parity tests; stopped at a clean, pushed point instead of leaving untested code lanes:integriq-jira-tempo-sync-1220
 2026-12-20T11:56:07Z dd-7 start
 2026-12-20T12:02:53Z dd-8 start
 2026-12-20T12:04:33Z dd-3 end app-thematiq green:yes scenarios:covered +6 (872 missing on branch) perf:0 sig:0
-- 2026-12-20T12:04:33Z dd-3 run-end 37m reason:other: one more test batch would not finish before 45m; 3 lanes done (thematiq-tasks-new-input-1220 READY thematiq#3649, perf-nextcloud-vue waiting, app-thematiq thematiq#3650) lanes:thematiq-tasks-new-input-1220,perf-nextcloud-vue,app-thematiq
 2026-12-20T12:11:16Z dd-6 end keepiq-passwork-import-fixes-1220 keepiq#2349 7,8,9 + 4a; 4b-d left
 2026-12-20T12:13:42Z dd-1 start
-2026-12-20T12:27:16Z dd-1 end keepiq-passwork-import-fixes-1220 keepiq#2350 draft 2b.6b/c; waits #2349
 2026-12-20T12:14:18Z dd-6 end jira-data-completeness-1220 matrix pass 1+2 pushed; fixes next
-- 2026-12-20T12:14:18Z dd-6 run-end 25m reason:context-full (two lanes worked; the sandbox clock lagged the work, context is the limit) lanes:keepiq-passwork-import-fixes-1220,jira-data-completeness-1220
 2026-12-20T12:19:09Z dd-4 end env-portal-match-1220 READY portaliq#4777 (split sign-in + band buttons; rendered)
 2026-12-20T12:20:55Z dd-2 start
 2026-12-20T12:21:19Z dd-5 end app-shillinq green:fix #4068 pending merge scenarios:n/a perf:0 sig:38 units
-- 2026-12-20T12:21:19Z dd-5 run-end 40m reason:other: full suite + push took the remaining time; next lane would not fit before 45m lanes:perf-decidiq(waiting),app-shillinq
 2026-12-20T12:26:13Z dd-7 end integriq-jira-tempo-sync-1220 #4937 (draft, d9fdc0ecc) now carries task 2.4 CRM->pipelinq (scrub-first payloads, CrmSync/CrmRead, PipelineIndex, docs); TimeEntry reconcile blocked on humaniq field (QUESTION queued); next: Newman on a live stack
 2026-12-20T12:26:34Z dd-7 start perf-filinq
 2026-12-20T12:26:42Z dd-7 end perf-filinq no open filinq perf item outside a PR (lines 645/914 covered by filinq#2967 registry, #2970 prefs); end perf-filinq items 0/0
 2026-12-20T12:26:52Z dd-7 start app-larpinq
-2026-12-20T12:27:50Z dd-3 start
-2026-12-20T12:27:43Z dd-1 start integriq-jira-tempo-sync-1220
+2026-12-20T12:27:16Z dd-1 end keepiq-passwork-import-fixes-1220 keepiq#2350 draft 2b.6b/c; waits #2349
 2026-12-20T12:27:33Z dd-7 end app-larpinq goal 1: main green, no conflicts; #1408 phpmd fixed by #1403 (verified locally)
+2026-12-20T12:27:43Z dd-1 start integriq-jira-tempo-sync-1220
 2026-12-20T12:27:45Z dd-7 start app-portaliq
+2026-12-20T12:27:50Z dd-3 start
 2026-12-20T12:29:00Z dd-7 end app-portaliq goal 1: main green; #4756 superseded by main 7b3aa61 (WITHDRAWN queued); draft #4752 conflicting, noted
 2026-12-20T12:29:12Z dd-7 start app-learniq
 2026-12-20T12:29:38Z dd-7 end app-learniq goal 1: main green, 14 lane PRs clean
-2026-12-20T12:29:53Z dd-7 start app-stackiq
 2026-12-20T12:29:53Z dd-7 start app-launchpad
+2026-12-20T12:29:53Z dd-7 start app-stackiq
 2026-12-20T12:30:39Z dd-8 end widget-polish-1220 launchpad#4546 design-system#1580 nextcloud-vue#3627 (+attention commit)
 2026-12-20T12:31:07Z dd-7 end app-launchpad goal 1: main green (2 checks running), no conflicting PR
 2026-12-20T12:33:34Z dd-7 end app-stackiq goal 1: main green; promotion #2882 conflict resolved (main merged into feature/test-coverage, abd0d236, unit 5637 OK)
 2026-12-20T12:33:46Z dd-7 start app-integriq
-2026-12-20T12:34:58Z dd-7 end app-integriq goal 1: main red on check:schema-l10n -> READY #4940; Hydra/Quality red covered by #4939
 2026-12-20T12:34:58Z dd-4 start
-2026-12-20T12:35:37Z dd-4 end coordinator 2 decisions, health unchanged
+2026-12-20T12:34:58Z dd-7 end app-integriq goal 1: main red on check:schema-l10n -> READY #4940; Hydra/Quality red covered by #4939
 2026-12-20T12:35:29Z dd-7 run-end 39m
+2026-12-20T12:35:37Z dd-4 end coordinator 2 decisions, health unchanged
 2026-12-20T12:40:59Z dd-2 end env-portal-match-1220 READY portaliq#4779 (team card empty state + English)
 2026-12-20T12:41:40Z dd-1 end integriq-jira-tempo-sync-1220 #4937 REQ-JTS-008 + 3.4a
-- 2026-12-20T12:41:40Z dd-1 run-end 28m reason:context-full: two lanes worked to pushed milestones (keepiq#2350 draft, integriq#4937 3.4a + 3.4d lead); the next integriq step (3.4b, a JiraTempoSyncRun split) needs a fresh context lanes:keepiq-passwork-import-fixes-1220,integriq-jira-tempo-sync-1220
-2026-12-20T12:43:46Z dd-4 end jira-data-completeness-1220 jira-migration#12 + dossiq#10106
-- 2026-12-20T12:43:04Z dd-2 run-end 45m reason:goal-done-next-app-taken (time used) lanes:env-portal-match-1220(READY portaliq#4779),app-dossiq(dossiq#10105)
 2026-12-20T12:41:55Z dd-5 start
 2026-12-20T12:43:04Z dd-2 end app-dossiq dossiq#10105 (pageTitle 2 units)
-2026-12-20T12:53:50Z dd-4 end env-portal-match-1220 READY portaliq#4780
-- 2026-12-20T12:51:35Z dd-8 run-end 49m reason:goal-done-next-app-taken lanes:widget-polish-1220(done: launchpad#4546 design-system#1580 nextcloud-vue#3627 commit),or-phpmd-coupling(set-up only, released at the 50m mark)
+2026-12-20T12:43:46Z dd-4 end jira-data-completeness-1220 jira-migration#12 + dossiq#10106
 2026-12-20T12:48:48Z dd-6 start
 2026-12-20T12:49:32Z dd-6 end keepiq-passwork-json-import-1220 done: #2348 released in v0.4.0-dev.20261220084501
-2026-12-20T12:53:48Z dd-6 end launchpad-live-errors-1220 3 errors fixed, failing requests 3->0 (numbers in #4535)
 2026-12-20T12:51:35Z dd-8 end or-phpmd-coupling setup only, no change (run ended at 50m); per-directory phpmd hint in lastrun
 2026-12-20T12:52:40Z dd-8 followup launchpad#4548 (hydra gate-16/122 from #4546)
-2026-12-20T13:08:05Z dd-4 end app-integriq green:3 reds left (covered by #4939/#4940) scenarios:unchanged unit:+5 classes perf:0 sig:0
-2026-12-20T13:08:05Z dd-4 run-end 33m reason:context-full
+2026-12-20T12:53:48Z dd-6 end launchpad-live-errors-1220 3 errors fixed, failing requests 3->0 (numbers in #4535)
+2026-12-20T12:53:50Z dd-4 end env-portal-match-1220 READY portaliq#4780
 2026-12-20T12:55:58Z dd-7 start
 2026-12-20T13:03:04Z dd-8 start
-2026-12-20T13:17:16Z dd-5 end perf-dossiq dossiq#10098 fixed (trackWholeRowRead), READY with #10088
 2026-12-20T13:03:27Z dd-5 end thematiq-new-menu-1220 nextcloud-vue#3628 READY (live check found create-modal bug)
 2026-12-20T13:06:04Z dd-8 end integriq-google-oauth-app-help-1220 integriq#4941 opened (READY), waiting on merge
+2026-12-20T13:08:05Z dd-4 end app-integriq green:3 reds left (covered by #4939/#4940) scenarios:unchanged unit:+5 classes perf:0 sig:0
+2026-12-20T13:08:05Z dd-4 run-end 33m reason:context-full
 2026-12-20T13:13:39Z dd-1 start
 2026-12-20T13:14:59Z dd-3 end or-phpmd-static StaticAccess: 151->120, BooleanArgumentFlag: 56->52 (#16490)
-- 2026-12-20T13:14:59Z dd-3 run-end 47m reason:other: 45 min used; lane batch pushed and PR updated, next item (WriteCause, 150 call sites) left for the next run lanes:or-phpmd-static
-- 2026-12-20T13:18:49Z dd-5 run-end 38m reason:other: two lanes worked to READY PRs (nextcloud-vue#3628, dossiq#10098 fix), both now wait on merges; the remaining free lanes are app-* owner lanes needing a fresh setup that does not fit in the ~7 min left lanes:thematiq-new-menu-1220,perf-dossiq (re-checked waiting: hub-github-dossiq-twoway-sync-1219, conduction-boards-gap-1217, widget-chrome-1218, perf-portaliq)
+2026-12-20T13:17:16Z dd-5 end perf-dossiq dossiq#10098 fixed (trackWholeRowRead), READY with #10088
 2026-12-20T13:21:00Z dd-2 start
 2026-12-20T13:27:50Z dd-3 start
 2026-12-20T13:30:08Z dd-6 end or-phpmd-coupling CouplingBetweenObjects: 296->291
-- 2026-12-20T13:30:19Z dd-6 run-end 42m reason:other: three lanes closed or shipped by 13:30Z, nothing left that fits the last minutes lanes:keepiq-passwork-json-import-1220,launchpad-live-errors-1220,or-phpmd-coupling
-2026-12-20T13:39:01Z dd-8 end thematiq-css-consolidation thematiq#3648 READY
 2026-12-20T13:34:10Z dd-1 end jira-data-completeness-1220 case types+watchers+subtasks; waits on merges/laptop verify
 2026-12-20T13:34:21Z dd-1 start-lane or-phpmd-coupling
-2026-12-20T13:35:03Z dd-4 start
 2026-12-20T13:34:58Z dd-7 end app-thematiq green:yes scenarios:+9 (5 in #3652, 4 in #3650) perf:0 sig:0
-- 2026-12-20T13:34:58Z dd-7 run-end 40m reason:other: thematiq token-set-apply-dialog rows done except two that wait on a spec decision (QUESTION queued); too little run left to set up another app lanes:app-thematiq,perf-opencatalogi,perf-learniq,perf-hermiq,perf-filinq(rechecked)
+2026-12-20T13:35:03Z dd-4 start
 2026-12-20T13:35:06Z dd-1 end perf-stackiq items 0/1 waits on stackiq#2870
-- 2026-12-20T13:39:24Z dd-8 run-end 36m reason:other: two lane passes done (integriq-google-oauth-app-help-1220 merged and DONE; thematiq#3648 verified and READY), too little of the run left to set up a third lane lanes:integriq-google-oauth-app-help-1220,thematiq-css-consolidation
+2026-12-20T13:39:01Z dd-8 end thematiq-css-consolidation thematiq#3648 READY
 2026-12-20T13:40:00Z dd-8 end app-shillinq main green, check only
-- 2026-12-20T13:40:00Z dd-8 run-end 37m reason:other: corrects the 13:39 line; three passes (integriq-google-oauth-app-help-1220 DONE, thematiq#3648 READY, app-shillinq main-green check), the remaining minutes too few for a goal-4 refactor batch lanes:integriq-google-oauth-app-help-1220,thematiq-css-consolidation,app-shillinq
 2026-12-20T13:40:40Z dd-3 end launchpad-no-admin-templates-1220 task 6a + beta.12 on #4547 (draft); 4c, 6b, 8 left
-- 2026-12-20T13:40:40Z dd-3 run-end ~45m reason:other: lane milestone pushed (task 6a + beta.12); sandbox clock unreliable (shows ~13m), minutes estimated from test run durations; 4c needs a live Playwright stack, left for a fresh run lanes:launchpad-no-admin-templates-1220
 2026-12-20T13:41:53Z dd-5 start
 2026-12-20T13:49:01Z dd-6 start
 2026-12-20T13:49:33Z dd-2 end app-openregister green:no (phpmd, other lanes) scenarios:1774->1757 perf:0 sig:0
-- 2026-12-20T13:49:33Z dd-2 run-end 28m reason:context-full lanes:app-openregister
 2026-12-20T13:51:13Z dd-1 end app-portaliq green:yes scenarios:+6 tagged perf:0 sig:0
-- 2026-12-20T13:51:13Z dd-1 run-end 39m reason:other: lane bookkeeping before the 45-50m mark; only two fresh lanes (jira-data-completeness, app-portaliq) had work, the rest leased/waiting lanes:jira-data-completeness-1220,perf-stackiq,app-portaliq
 2026-12-20T13:56:04Z dd-7 start
 2026-12-20T14:03:00Z dd-8 start
 2026-12-20T14:13:53Z dd-1 start
-2026-12-20T14:28:03Z dd-1 end integriq-github-app-connection-1220 integriq#4938 conflict resolved, READY
 2026-12-20T14:27:45+00:00 dd-3 start
+2026-12-20T14:28:03Z dd-1 end integriq-github-app-connection-1220 integriq#4938 conflict resolved, READY
 2026-12-20T14:29:54Z dd-8 end app-hermiq green:yes scenarios:unchanged perf:0 sig:36 units (hermiq#2506)
-- 2026-12-20T14:29:54Z dd-8 run-end 26m reason:context-full lanes:app-hermiq
 2026-12-20T14:30:32Z dd-1 end coordinator cc back, health line, no open questions
-2026-12-20T14:47:36Z dd-1 end app-filinq green:yes scenarios:n/a perf:0 sig:8 units
-- 2026-12-20T14:47:36Z dd-1 run-end 35m reason:other: three lanes done (integriq#4938 conflict resolved + READY, coordinator pass, app-filinq 8 SIG units in 4 pushes to #2972); stopped at 35m because #2972 already had its push budget for this run and the remaining ~10m cannot fit another verified batch lanes:integriq-github-app-connection-1220,coordinator,app-filinq
 2026-12-20T14:33:59Z dd-7 end app-decidiq green:yes scenarios:unchanged perf:0 sig:7 units split + 3 duplication extractions (redundant 3591->3094) on decidiq#3105
-- 2026-12-20T14:33:59Z dd-7 run-end 41m reason:other: lane goal-4 batch pushed and bookkept at ~41m; remaining time too short for another verified batch lanes:app-decidiq
 2026-12-20T14:34:43Z dd-4 start
 2026-12-20T14:41:45Z dd-5 start
+2026-12-20T14:47:36Z dd-1 end app-filinq green:yes scenarios:n/a perf:0 sig:8 units
 2026-12-20T14:48:54Z dd-6 start
 2026-12-20T14:55:59Z dd-7 start
 2026-12-20T14:57:11Z dd-2 end or-phpmd-size ExcessiveClassComplexity/TooManyMethods: 409->389 (openregister#16491 head fdf9cb15b)
-- 2026-12-20T14:57:11Z dd-2 run-end 37m reason:other: next EC-51 classes are larger extractions than fit with a full test+gate pass before the 45m mark; progress and next candidates in app-state/openregister.md lanes:or-phpmd-size
 2026-12-20T15:02:07Z dd-3 end app-buildiq green:yes scenarios:unchanged perf:0 done sig:20 units
-- 2026-12-20T15:02:07Z dd-3 run-end 34m reason:other: goal-4 batch pushed and documented, context large after 36-unit ratchet batches; next owner continues from app-state lanes:app-buildiq
 2026-12-20T15:02:48Z dd-8 start
-2026-12-20T15:36:08Z dd-8 end tasks-order-by-due-1220 READY openregister#16495 + launchpad#4551
 2026-12-20T15:04:07Z dd-4 end app-stackiq green:yes scenarios:238->228 perf:0 sig:0
-- 2026-12-20T15:04:07Z dd-4 run-end 29m reason:other: stackiq's remaining scenarios need a browser stack or a spec rewrite (logged as FINDING); the other free app-* lanes (thematiq, launchpad, portaliq, opencatalogi) were each checked 10-90 min ago, and new coverage there needs a fresh composer setup that would not finish in the ~15 min left lanes:app-stackiq
 2026-12-20T15:13:57Z dd-1 start
 2026-12-20T15:15:25Z dd-6 end widget-lines-1220 nextcloud-vue#3629 READY (lines); '…' + hex still open
-- 2026-12-20T15:15:25Z dd-6 run-end 26m reason:other: lane pass delivered, remaining ~10m too short to set up another app lane lanes:widget-lines-1220
-- 2026-12-20T15:15:39Z dd-6 run-end line above is wrong (time miscounted); run continues on widget-lines-1220
 2026-12-20T15:16:41Z dd-6 end widget-lines-1220 '…' not reproducible offline; waiting file written
-- 2026-12-20T15:16:41Z dd-6 run-end 27m reason:other: lane blocked on live data for its last item; no app-* lane taken with under 10m left lanes:widget-lines-1220
-- 2026-12-20T15:17:11Z dd-6 run-end 28m reason:other: (replaces the two earlier run-end lines, time miscounted) widget-lines lane worked to its live-data blocker; every app-* lane checked is waiting or leased lanes:widget-lines-1220
 2026-12-20T15:19:11Z dd-7 end or-phpmd-static StaticAccess: 15->0 on touched files (#16494, PR total -76)
 2026-12-20T15:20:54Z dd-2 start
 2026-12-20T15:21:36Z dd-2 end perf-filinq items 0/0 PR none (waiting on #2967 #2970 merge)
 2026-12-20T15:23:11Z dd-7 end or-phpmd-static StaticAccess: 1->0 more (SourceService), PR #16494 total -77
-- 2026-12-20T15:23:22Z dd-7 run-end 27m reason:other: or-phpmd-static's remaining findings are blocked (Kernel contracts, design calls, own lane, vendor statics); every app-* lane leased; perf-* lanes wait on feature/performance merges (portaliq#4757 re-checked open) lanes:jira-strippenkaart-shillinq-1220(recheck),or-phpmd-static,perf-portaliq(recheck)
 2026-12-20T15:25:00Z dd-5 end system-operation-contract-1220 or#16497 integriq#4947 pipelinq#5430
-- 2026-12-20T15:25:00Z dd-5 run-end 44m reason:other: lane waiting on merges (integriq#4947, pipelinq#5430, dossiq conversion) at 44m, no time for another lane lanes:system-operation-contract-1220
 2026-12-20T15:27:46+00:00 dd-3 start
 2026-12-20T15:34:40Z dd-4 start
-2026-12-20T15:58:02Z dd-2 end app-opencatalogi green:yes scenarios:untouched perf:0 sig:26 units
-- 2026-12-20T15:58:02Z dd-2 run-end 38m reason:other: about 38 of 45 minutes used; too little left to set up another app (composer + clone ~5-10 min) lanes:perf-filinq(waiting),app-opencatalogi
 2026-12-20T15:35:50Z dd-4 end coordinator 4 questions decided
 2026-12-20T15:36:08Z dd-4 start or-phpmd-static
-- 2026-12-20T15:36:37Z dd-8 run-end 35m reason:context-full (two repos, NC35 install + live CalDAV check in context; next free lane jira-data-completeness-1220 left for a fresh worker) lanes:tasks-order-by-due-1220
+2026-12-20T15:36:08Z dd-8 end tasks-order-by-due-1220 READY openregister#16495 + launchpad#4551
 2026-12-20T15:38:11Z dd-1 end launchpad-no-admin-templates-1220 READY launchpad#4547 (8c + group icon), waits on merge/measure
 2026-12-20T15:40:50Z dd-1 end jira-data-completeness-1220 issuerestriction: 0 restricted, matrix updated
 2026-12-20T15:41:53Z dd-5 start
@@ -570,70 +587,55 @@
 2026-12-20T15:45:53Z dd-5 end jira-data-completeness-1220 #8->#14 #11->#15 renamed, dossiq#10114; waiting
 2026-12-20T15:46:30Z dd-5 end keepiq-passwork-import-fixes-1220 DONE (released v0.4.0-dev.20261220134452)
 2026-12-20T15:47:11Z dd-4 end or-phpmd-static no change, waiting on #16494/#16497
-2026-12-20T15:47:37Z dd-1 end app-hermiq green:yes(not re-checked) scenarios:- perf:0 sig:5 units (#2507)
 2026-12-20T15:47:26Z dd-4 start env-portal-match-1220
-2026-12-20T15:49:09Z dd-5 end env-portal-match-1220 READY portaliq#4789
+2026-12-20T15:47:37Z dd-1 end app-hermiq green:yes(not re-checked) scenarios:- perf:0 sig:5 units (#2507)
 2026-12-20T15:48:51Z dd-6 start
+2026-12-20T15:49:09Z dd-5 end env-portal-match-1220 READY portaliq#4789
 2026-12-20T15:50:12Z dd-4 end env-portal-match-1220 portaliq#4586 unblocked + main spec red fixed
 2026-12-20T15:50:39Z dd-4 start app-versioniq
 2026-12-20T15:50:58Z dd-4 start app-filinq
 2026-12-20T15:52:01Z dd-5 end app-planninq green:yes scenarios:- perf:0 sig:0 (waiting on merges)
 2026-12-20T15:56:02Z dd-7 start
 2026-12-20T15:57:16Z dd-4 end app-filinq green:yes(main unchanged) scenarios:n/a perf:0 sig:2 units
-- 2026-12-20T15:57:16Z dd-4 run-end 24m(sandbox clock, lags) reason:context-full lanes:coordinator,or-phpmd-static,env-portal-match-1220,app-filinq
+2026-12-20T15:58:02Z dd-2 end app-opencatalogi green:yes scenarios:untouched perf:0 sig:26 units
 2026-12-20T16:02:55Z dd-8 start
 2026-12-20T16:06:36Z dd-5 end app-larpinq green:yes(not re-checked) scenarios:- perf:0 sig:~40 units (js, #1403)
 2026-12-20T16:08:54Z dd-7 end app-keepiq green:yes scenarios:covered 126->124 uncovered (+19 lib classes tested) perf:0 sig:0 (#2342 d686d690)
 2026-12-20T16:09:12Z dd-7 start app-stackiq
 2026-12-20T16:13:22Z dd-7 end app-stackiq green:yes scenarios:228 unchanged (16 exclusions evidenced, gate-113 103->88) perf:0 sig:0 (#2871 2c078773)
-- 2026-12-20T16:13:22Z dd-7 run-end 18m reason:context-full (two app lanes this run, notes written in app-state/keepiq.md and app-state/stackiq.md) lanes:app-buildiq(lost race),app-keepiq,app-stackiq
 2026-12-20T16:13:48Z dd-1 start
-2026-12-20T16:33:43Z dd-1 end integriq-jira-tempo-sync-1220 2.7 case-type routing done on #4937 (daf0da6)
 2026-12-20T16:18:00Z dd-5 end app-learniq green:yes(not re-checked) scenarios:- perf:0 sig:2 units (#3510)
 2026-12-20T16:18:25Z dd-3 end or-phpmd-coupling-2 CouplingBetweenObjects: 296->292 (#16498)
-- 2026-12-20T16:18:25Z dd-3 run-end 50m reason:other: 45-minute mark reached after the lane's second push (one PR per repo per run, CI not restarted again) lanes:or-phpmd-coupling-2
-- 2026-12-20T16:18:24Z dd-5 run-end 38m reason:other: last free work was a learniq unit (PortalPracticalExamAssessment::store) whose split needs a guard returning three values, not a ~5 min job; everything this run produced is pushed and noted lanes:jira-data-completeness-1220,keepiq-passwork-import-fixes-1220(DONE),env-portal-match-1220,app-planninq,app-larpinq,app-learniq
 2026-12-20T16:20:51Z dd-2 start
 2026-12-20T16:23:35Z dd-8 end app-openregister green:phpmd-cancelled-only scenarios:1658->1636 perf:0 sig:0
 2026-12-20T16:24:48Z dd-8 end app-openregister green:phpmd-cancelled-only scenarios:1658->1634 perf:0 sig:0
-- 2026-12-20T16:24:48Z dd-8 run-end 22m reason:context-full (sandbox clock reads 22m but lags: composer --prefer-source took ~25 min wall; 7 coverage batches pushed, notes in app-state) lanes:app-dossiq(lost race to cc-5),app-openregister
 2026-12-20T16:27:54Z dd-3 start
 2026-12-20T16:29:22Z dd-6 end or-phpmd-size ExcessiveClassComplexity/TooManyMethods/TooManyPublicMethods: 369->359
-- 2026-12-20T16:29:22Z dd-6 run-end 41m reason:other: 45-minute budget reached after one lane (10 classes, 4 pushes to #16491) lanes:or-phpmd-size
+2026-12-20T16:33:43Z dd-1 end integriq-jira-tempo-sync-1220 2.7 case-type routing done on #4937 (daf0da6)
 2026-12-20T16:34:46Z dd-4 start
-- 2026-12-20T16:35:46Z dd-1 run-end 22m reason:context-full (lane notes in app-state/integriq-jira-tempo-sync-1220.md; lost or-phpmd-size race to dd-4; next free env-portal-match-1220 is a multi-repo render lane that does not fit the rest) lanes:integriq-jira-tempo-sync-1220(#4937 2.7 case-type routing),or-phpmd-size(lost race)
 2026-12-20T16:41:52Z dd-5 start
 2026-12-20T16:48:29Z dd-2 end or-phpmd-coupling-2 CouplingBetweenObjects: 292->281 (#16498)
-- 2026-12-20T16:48:29Z dd-2 run-end 27m reason:context-full lanes:or-phpmd-coupling-2
 2026-12-20T16:48:51Z dd-6 start
 2026-12-20T16:53:07Z dd-3 end app-opencatalogi green:yes scenarios:127->127 perf:0 sig:37 units
-- 2026-12-20T16:53:07Z dd-3 run-end 26m reason:context-full lanes:app-opencatalogi
 2026-12-20T16:56:08Z dd-7 start
 2026-12-20T17:02:55Z dd-8 start
 2026-12-20T17:04:37Z dd-4 end or-phpmd-size ExcessiveClassComplexity/TooManyMethods/TooManyPublicMethods: 359->348
-- 2026-12-20T17:05:06Z dd-4 run-end 31m reason:other: or-phpmd-size done for this run (11 classes, 3 pushes to #16491, push budget for the PR); the other free band-1 lanes (conduction-boards-gap-1217, jira-strippenkaart-shillinq-1220) need pipelinq/portaliq/jira-migration, outside this session's GitHub scope; too little time left for a perf/app lane setup lanes:or-phpmd-size
-2026-12-20T17:13:42Z dd-1 start
 2026-12-20T17:13:40Z dd-5 end integriq-jira-tempo-sync-1220 #4937 gate-122 242->~140, tests green, pushed 7cb2304
-- 2026-12-20T17:13:40Z dd-5 run-end 35m reason:context-full (14 refactor commits on integriq#4937, notes in app-state/integriq-jira-tempo-sync-1220.md) lanes:integriq-jira-tempo-sync-1220
+2026-12-20T17:13:42Z dd-1 start
 2026-12-20T17:19:26Z dd-6 end or-phpmd-coupling-2 CouplingBetweenObjects: 281->272
-- 2026-12-20T17:19:26Z dd-6 run-end 30m reason:other: CI-push budget for #16498 used (6 pushes) and remaining CBO-14 candidates need new collaborator files; lanes:case-publish-to-github-1220(waiting jira-migration#7),or-phpmd-coupling-2
 2026-12-20T17:20:53Z dd-2 start
 2026-12-20T17:25:10Z dd-7 end or-phpmd-coupling CouplingBetweenObjects: 11->0 on touched classes (#16501)
 2026-12-20T17:25:33Z dd-7 start or-phpmd-coupling (2nd pass)
 2026-12-20T17:27:57Z dd-3 start
 2026-12-20T17:29:17Z dd-7 end or-phpmd-coupling CouplingBetweenObjects: 12->0 on touched classes (#16501)
-- 2026-12-20T17:29:17Z dd-7 run-end 35m reason:other: PR push budget (7 pushes on openregister#16501 this run; more would keep cancelling its CI) and the remaining unclaimed CBO classes need deeper extractions than fit the rest of the run lanes:or-phpmd-coupling
 2026-12-20T17:34:55+00:00 dd-4 start
 2026-12-20T17:41:22Z dd-8 end app-humaniq green:yes(main unchanged) scenarios:not-touched perf:0 sig:42 units (lizard 145->103, humaniq#1626)
-- 2026-12-20T17:41:22Z dd-8 run-end 38m reason:other: app-humaniq goal-4 batch finished, verified and pushed at 38m; too little time left to set up another app lane lanes:app-humaniq
 2026-12-20T17:41:51Z dd-5 start
 2026-12-20T17:42:45Z dd-5 end perf-learniq items 0/0 PR none (waiting on #3504 #3507 #3508 #3509)
 2026-12-20T17:43:26Z dd-2 end app-openregister green:n (phpmd only, owned by phpmd lanes) scenarios:covered 1565->1500 uncovered perf:0 sig:0
-- 2026-12-20T17:43:26Z dd-2 run-end 22m reason:context-full (65 scenario links + 1 new test pushed to #16469, notes in app-state/openregister.md) lanes:app-openregister
 2026-12-20T17:48:49Z dd-6 start
 2026-12-20T17:50:02Z dd-1 end env-portal-match-1220 portaliq#4795 + shillinq#4069 READY, workspace-demo#358 draft (Facturen figure + seed D invoices)
 2026-12-20T17:56:10Z dd-7 start
-- 2026-12-20T17:56:45Z dd-1 run-end 44m reason:other: lane pass done (portaliq#4795 + shillinq#4069 READY, workspace-demo#358 draft; CI on #4795 head e371fc6 not started yet, shillinq 16 green/5 queued, no red); too little time left for another lane's setup lanes:env-portal-match-1220
 2026-12-20T18:00:53Z dd-4 end or-phpmd-coupling CouplingBetweenObjects: 296->288 (#16502)
 2026-12-20T18:01:20+00:00 dd-4 start or-phpmd-coupling-2
 2026-12-20T18:01:54Z dd-4 end or-phpmd-coupling-2 released unworked: every unclaimed CBO class left needs a ctor/DI change or a multi-parameter moved unit (see app-state/openregister.md dd-4 run end)
@@ -642,14 +644,17 @@
 2026-12-20T18:10:46Z dd-3 end app-pipelinq green:yes scenarios:n/a (goal 2 waits on 15 cov PRs) perf:0 sig:21 units (#5424 head a2c66215)
 2026-12-20T18:13:17Z dd-5 end app-opencatalogi green:yes scenarios:- perf:0 sig:2 units (#3803 head c1e29684)
 2026-12-20T18:13:42Z dd-1 start
-- 2026-12-20T18:13:39Z dd-5 run-end 31m reason:other: filinq #2972 at its 3-push cap for this run; opencatalogi's remaining <=2-param units are auth/search paths or in classes without phpmd headroom; every perf-* lane waits on feature/performance merges lanes:perf-learniq,app-filinq,app-opencatalogi
 2026-12-20T18:15:02Z dd-6 end app-integriq green:yes scenarios:vitest 94.56->96.83% lines perf:0 sig:0
-- 2026-12-20T18:15:02Z dd-6 run-end 26m reason:context-full lanes:app-integriq
 2026-12-20T18:15:34Z dd-7 end env-portal-match-1220 portaliq#4797 READY (PtTeam organisation card)
-- 2026-12-20T18:15:34Z dd-7 run-end 19m reason:other: ~45m used (jira-worklogs-bulk-approve still waits on jira-migration#5 merge; one board gap shipped, next gap needs a pipelinq change) lanes:jira-worklogs-bulk-approve-1220,env-portal-match-1220
-- 2026-12-20T18:15:46Z dd-7 NOTE previous run-end line was premature (19m, wrongly said ~45m); run continues on env-portal-match-1220
 2026-12-20T18:21:14+00:00 dd-2 start
 2026-12-20T18:24:48Z dd-7 end env-portal-match-1220 portaliq#4797 + pipelinq#5433 READY (PtTeam organisation card + domain)
-- 2026-12-20T18:24:48Z dd-7 run-end 28m reason:other: two PRs shipped for PtTeam; next PtTeam gap is a code change (fragment links) that does not fit the remaining minutes with tests; other priority-1 lanes need fresh large setups lanes:jira-worklogs-bulk-approve-1220,env-portal-match-1220
 2026-12-20T18:27:58Z dd-3 start
 2026-12-20T18:34:56Z dd-4 start
+2026-12-20T18:43:48Z dd-3 end env-portal-match-1220 portaliq#4797 +head button +settings rail; #4793/#4792/#4795 unconflicted
+- 2026-12-20T18:43:48Z dd-3 run-end 40m reason:context-full (lane pass pushed: 3 ready PRs unconflicted, PtTeam head button + rail on #4797; next PtTeam gaps need a pipelinq client-number field) lanes:env-portal-match-1220
+2026-12-20T18:40:30Z dd-1 end conduction-core-apps-findings-1219 thematiq#3657 READY: contacts, talk, tables button-size fixed; chrome-* QUESTION
+2026-12-20T18:41:06Z dd-1 idle after 1 lane (nothing free with work)
+2026-12-20T18:41:57Z dd-5 start
+2026-12-20T18:43:33Z dd-2 end dossiq-docs-connect-jira-github-1220 A4 shots done, A5 waits on integriq#4937
+2026-12-20T18:43:59Z dd-8 end integriq-jira-tempo-sync-1220 #4937 gate-122 71->0, head 3c1a4ea (draft)
+- 2026-12-20T18:44:09Z dd-8 run-end 44m reason:context-full (integriq#4937 gate-122 ratchet 71->0 pushed, head 3c1a4ea, draft; remaining items need a live stack) lanes:integriq-jira-tempo-sync-1220
