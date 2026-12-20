@@ -561,3 +561,4 @@
 2026-12-20T15:36:08Z dd-4 start or-phpmd-static
 - 2026-12-20T15:36:37Z dd-8 run-end 35m reason:context-full (two repos, NC35 install + live CalDAV check in context; next free lane jira-data-completeness-1220 left for a fresh worker) lanes:tasks-order-by-due-1220
 2026-12-20T15:38:11Z dd-1 end launchpad-no-admin-templates-1220 READY launchpad#4547 (8c + group icon), waits on merge/measure
+2026-12-20T15:40:50Z dd-1 end jira-data-completeness-1220 issuerestriction: 0 restricted, matrix updated
