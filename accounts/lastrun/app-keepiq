@@ -1,1 +1,1 @@
-2026-12-20T12:01:31Z rn-3 keepiq: main green, 4 PRs clean, remaining work needs a stack or a large rewrite (see app-state)
+2026-12-20T12:14:22Z cx-5 app-keepiq: #2346 +4 commits (head fe842b4e): metadata whitelist key consts, emergency-access trail from the contact (+8 tests), ApplicationController adminRefusal, memberAdded 4->2; tests/gates green
