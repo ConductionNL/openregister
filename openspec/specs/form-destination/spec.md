@@ -577,6 +577,7 @@ Because the default applies to drafts that exist at the upgrade, the first run a
 
 - **WHEN** `appinfo/info.xml` is read
 - **THEN** it declares exactly one background job that runs the draft expiry
+- @e2e exclude {app metadata with no screen; asserted by phpunit:AppInfo\DraftExpiryJobRegisteredTest::testInfoXmlDeclaresExactlyOneDraftExpiryJob (the background-jobs list holds exactly one draft job, DraftExpiryJob, a TimedJob)}
 
 ### Requirement: An administrator MUST be able to see what the draft cleanup would remove
 
