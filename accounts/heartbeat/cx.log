@@ -100,3 +100,4 @@
 2026-12-20T17:25:43Z cx-1 start
 2026-12-20T17:26:18Z cx-1 end perf-openregister items 0/0 PR none
 2026-12-20T17:27:57Z cx-5 end or-phpmd-size-2 ExcessiveClassComplexity: 0 net (8 splits duplicated #16491; 6 pushed then reverted), WITHDRAWN #16499 queued
+2026-12-20T17:28:17Z cx-6 end thematiq-css-consolidation thematiq#3656 draft, needs core-apps
