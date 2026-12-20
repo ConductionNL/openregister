@@ -164,6 +164,11 @@ final class FlowRunServiceEdgesTest extends TestCase {
 		return $clock->budget;
 	}//end budgetOf()
 
+	/**
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#scenario-the-pinned-version-was-deleted
+	 *
+	 * @return void
+	 */
 	public function testAPassPinnedToAVersionThatCannotBeResolvedFailsWithoutWalking(): void {
 		$service = $this->service();
 		$run     = $service->queueRun(flowId: 'f1', options: new FlowRunQueueOptions(user: 'alice'));

@@ -246,6 +246,8 @@ class FlowVersionPinningTest extends TestCase {
 	 * into a failure naming the version — never a substitution.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#scenario-the-pinned-version-was-deleted
 	 */
 	public function testARunWhosePinnedVersionWasDeletedResolvesToNothing(): void {
 		$this->giveVersion('f', 2, ['nodes' => [['id' => 'a']], 'edges' => []]);

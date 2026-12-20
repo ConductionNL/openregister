@@ -189,6 +189,7 @@ never sit in the queue indefinitely being retried.
 - **THEN** the run MUST end in a failed state
 - **AND** its error MUST name both the flow and version 2
 - **AND** it MUST NOT have executed any node of any other version
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowRunServiceEdgesTest::testAPassPinnedToAVersionThatCannotBeResolvedFailsWithoutWalking and phpunit:Service\Flow\FlowVersionPinningTest::testARunWhosePinnedVersionWasDeletedResolvesToNothing
 
 #### Scenario: A newer version is not a substitute
 
