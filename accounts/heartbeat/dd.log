@@ -500,3 +500,9 @@
 2026-12-20T13:30:08Z dd-6 end or-phpmd-coupling CouplingBetweenObjects: 296->291
 - 2026-12-20T13:30:19Z dd-6 run-end 42m reason:other: three lanes closed or shipped by 13:30Z, nothing left that fits the last minutes lanes:keepiq-passwork-json-import-1220,launchpad-live-errors-1220,or-phpmd-coupling
 2026-12-20T13:39:01Z dd-8 end thematiq-css-consolidation thematiq#3648 READY
+2026-12-20T13:34:10Z dd-1 end jira-data-completeness-1220 case types+watchers+subtasks; waits on merges/laptop verify
+2026-12-20T13:34:21Z dd-1 start-lane or-phpmd-coupling
+2026-12-20T13:35:03Z dd-4 start
+2026-12-20T13:34:58Z dd-7 end app-thematiq green:yes scenarios:+9 (5 in #3652, 4 in #3650) perf:0 sig:0
+- 2026-12-20T13:34:58Z dd-7 run-end 40m reason:other: thematiq token-set-apply-dialog rows done except two that wait on a spec decision (QUESTION queued); too little run left to set up another app lanes:app-thematiq,perf-opencatalogi,perf-learniq,perf-hermiq,perf-filinq(rechecked)
+2026-12-20T13:35:06Z dd-1 end perf-stackiq items 0/1 waits on stackiq#2870

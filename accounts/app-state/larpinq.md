@@ -242,3 +242,11 @@
 - Goal 1: main 02eb3eda green (37 success, 16 skipped); #1412 #1406 #1405 #1403 #1402 clean, #1408 and dependabot #1297 blocked on checks, none conflicting.
 - Confirmed cx-4's #1408 reading for phpmd: CharacterConnectionGuard is complexity 51 on feature/refactoring 4a55aa78 and clean on #1403 head 8b3ceed (phpmd 3.0.0 with hydra-gates v1.19.0 quality-config, the same ruleset larpinq pins; larpinq itself pins phpmd 2.15). So #1408's phpmd turns green when #1403 is merged into feature/refactoring. phpstan half not re-checked (no larpinq vendor).
 - TOOL: phpmd without a larpinq vendor: symlink another app's vendor (same hydra-gates version) as ./vendor, run with --cache-file=<fresh>, remove the link.
+
+## 2026-12-20 rn-1 (sonnet)
+- Goal 1: main 02eb3eda green; #1412 #1406 #1405 #1403 #1402 clean, #1408 blocked on checks (waits for #1403 into feature/refactoring), none conflicting.
+- Goal 2: gate-19 on feature/test-coverage (be7f14b): 80 scenarios without a running e2e test or exclude. Checked the ones that looked non-browser; none can be closed by a test as the code stands:
+  - larping-skill-widget (about 40 scenarios): SkillUsageChart.vue and the stat/compare/dependency/effect-chain widgets do not exist in src/ (only tests/vitest/dashboardWidgetHygiene.spec.js mentions the chart). The spec describes removed or never-built widgets: needs a spec rewrite (REMOVED requirements), not tests.
+  - pdf-export 'Run-sheet templates do not pollute the character-sheet picker' and 'No run-sheet templates available': both dialogs use the same GET /api/pdf/templates (characters#pdfTemplates, no category filter), so the picker cannot separate charactersheet from runsheet templates. Product gap: build a category param, then test.
+  - notifications 'Character approved': the register rule character-approved has recipients [field:ownerUid] only; the spec says manage-ACL holders and the gamemasters group. Spec and register disagree. 'Unlinked character has no player recipient' is a runtime OpenRegister calculation (ownerUid empty), not claimable by unit test.
+- Setup note: composer-cloud.sh worked in about 2 minutes from a warm cache. Tool: python3 ~/.github/hydra-gates/scripts/lib/check_e2e_coverage.py <repo dir> lists the uncovered scenarios.

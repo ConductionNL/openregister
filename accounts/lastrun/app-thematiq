@@ -1,1 +1,1 @@
-2026-12-20T12:04:33Z dd-3 app-thematiq: main green; thematiq#3650 (6 browser scenarios, live stack, mutation-checked)
+2026-12-20T13:34:58Z dd-7 #3652 fix overrides link runtime route (+5 e2e scenarios); #3650 +4 scenarios (publish-mode, module-absent, unsaved-work-asked, upload-tab-counts); main green

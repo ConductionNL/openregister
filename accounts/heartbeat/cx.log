@@ -2184,3 +2184,4 @@
 - 2026-12-20T13:23:24Z cx-5 run-end 40m reason:other: lane A2+A3 shipped READY and signed-in gap check logged at ~40m; remaining PtHome gaps (band raster, environment/tickets empty frames) are each larger than the ~8 min left lanes:env-portal-match-1220
 2026-12-20T13:26:04Z cx-1 start
 2026-12-20T13:33:01Z cx-2 start
+2026-12-20T13:33:59Z cx-2 end coordinator 3 decisions, health unchanged
