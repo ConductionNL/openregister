@@ -1924,3 +1924,5 @@
 2026-12-20T15:55:42Z cc-4 start
 2026-12-20T15:56:34Z cc-4 end app-buildiq green:yes scenarios:- perf:0 sig:0 units
 - 2026-12-20T15:56:34Z cc-4 run-end 14m reason:other: remaining app-* lanes are leased, waiting or done; only unleased work (buildiq goal 4) needs a multi-hour setup this run could not finish, and session GitHub scope is limited lanes:app-buildiq
+2026-12-20T16:01:04Z cc-1 end app-openregister green:not-touched scenarios:1659->1658 perf:0 sig:0
+- 2026-12-20T16:01:04Z cc-1 run-end ~25m reason:other: remaining uncovered scenarios are DB/HTTP-bound or unbuilt (matcher exhausted per earlier notes); state-branch git operations were very slow lanes:app-openregister
