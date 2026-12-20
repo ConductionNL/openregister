@@ -533,3 +533,5 @@
 2026-12-20T14:41:45Z dd-5 start
 2026-12-20T14:48:54Z dd-6 start
 2026-12-20T14:55:59Z dd-7 start
+2026-12-20T14:57:11Z dd-2 end or-phpmd-size ExcessiveClassComplexity/TooManyMethods: 409->389 (openregister#16491 head fdf9cb15b)
+- 2026-12-20T14:57:11Z dd-2 run-end 37m reason:other: next EC-51 classes are larger extractions than fit with a full test+gate pass before the 45m mark; progress and next candidates in app-state/openregister.md lanes:or-phpmd-size
