@@ -273,3 +273,5 @@
 2026-12-20T06:48:24Z dd-1 end perf-nextcloud-vue items 3/5 met (live re-measure), PR none; new dossiq [S] item RequesterProjection double case read
 - 2026-12-20T06:48:24Z dd-1 run-end 57m reason:goal-done (perf-nextcloud-vue items measured; remaining items need a fleet decision or are app-side) lanes:perf-nextcloud-vue
 2026-12-20T06:48:44Z dd-6 start
+2026-12-20T06:54:57Z dd-2 end app-filinq green:yes scenarios:untouched perf:0 sig:30 units
+- 2026-12-20T06:54:57Z dd-2 run-end 35m reason:other: three pushes to filinq#2972 used this run's push budget for that PR and ~10 min left is too short to set up another app (composer alone took ~10 min) lanes:hub-github-dossiq-twoway-sync-1219(waiting on Ruben, re-dated),perf-decidiq(nothing open),app-filinq
