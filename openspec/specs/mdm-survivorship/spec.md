@@ -170,6 +170,7 @@ clearing an override on one object MUST NOT affect any other object.
 - **WHEN** an object with a set attribute override is saved again for an unrelated reason
 - **THEN** the override map MUST still be present after the save
 - **AND** the golden record MUST still reflect the override
+- @e2e exclude {a save-time recompute with no screen of its own; asserted by phpunit:Listener\SurvivorshipRecomputeListenerTest::testOverridePreservedAcrossAnUnrelatedRecompute (after an unrelated save the override map is unchanged and the golden record still holds the overridden value)}
 
 #### Scenario: Overrides are isolated to their object
 - **WHEN** an override is set on one master object

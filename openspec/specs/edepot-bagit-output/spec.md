@@ -42,3 +42,4 @@ the tag files, and the SIP content (per-object MDTO XML, metadata JSON, and payl
 
 - **WHEN** the builder assembles a bag and any payload file cannot be checksummed
 - **THEN** the build fails (no bag with an incomplete manifest is ever handed to a transport)
+- @e2e exclude {a package build with no screen of its own; asserted by phpunit:Service\Edepot\BagitPayloadTest::testThePayloadIsCountedAndAnUnreadableFileRefusesTheBag (an unreadable payload file throws, refusing an incomplete manifest) and phpunit:Service\Edepot\EdepotTransferServiceBehaviourTest::testABuildFailureFailsTheAttemptWithoutSending (a failed build is never handed to the transport)}

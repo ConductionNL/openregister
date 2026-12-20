@@ -164,7 +164,7 @@ class SystemOperationContextAssertTest extends TestCase {
 		$depth = new \ReflectionProperty(SystemOperationContext::class, 'depth');
 
 		$this->expectException(SystemContextUnavailableException::class);
-		$this->expectExceptionMessageMatches('/was not in effect/');
+		$this->expectExceptionMessageMatches('/^"a source" was declared as a system write, but the system-operation scope was not in effect/');
 
 		try {
 			SystemOperationContext::assertSystem(

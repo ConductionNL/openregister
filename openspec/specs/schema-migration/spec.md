@@ -322,6 +322,7 @@ when one was given. The changelog entry SHALL record how many were told.
 - **WHEN** the notice job has run
 - **THEN** each supplier account has a Nextcloud notification naming "Melding", the new major version and the note, linking to the schema changelog
 - **AND** `GET /api/schemas/{id}/changelog` shows the entry with `noticeSentTo` 2
+- @e2e exclude {a background notice with no screen of its own; asserted by phpunit:Service\Schema\SchemaChangeNoticeServiceTest::testASupplierIsToldAndTheCountIsRecorded (both suppliers get schema_breaking_change naming Melding, 2.0.0 and the note; recordNotice stores 2) and phpunit:Notification\SchemaChangeSubjectRendererTest::testASupplierReadsTheSchemaVersionNoteAndChangelogLink (the rendered notification names schema, version and note and links to the schema changelog)}
 
 ### Requirement: A reader may follow a schema's breaking changes
 

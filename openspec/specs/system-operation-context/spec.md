@@ -39,6 +39,7 @@ nothing logged.
 - **WHEN** it runs
 - **THEN** `SystemContextUnavailableException` SHALL be thrown
 - **AND** the message SHALL name what was being written
+- @e2e exclude {a guard with no screen of its own; asserted by phpunit:Service\SystemOperationContextAssertTest::testAWriteThatDidNotActuallyElevateIsReported (SystemContextUnavailableException whose message names the declared write)}
 
 #### Scenario: the operation's own failure is not an elevation failure
 

@@ -360,3 +360,4 @@ place. The caller's `process` SHALL reach the stored payload.
 - **WHEN** the lock payload is read back
 - **THEN** its `process` MUST be null, not an internal tag
 - **AND** the record page MUST read "This object is locked by {user}" without a process
+- @e2e exclude {a lock payload and its notice text; asserted by phpunit:Db\MagicMapper\MagicMapperLockAndBatchDeleteGoldenTest::testALockWithoutAProcessStoresNone (process is null) and jest:src/views/object/ObjectDetails.lock.spec.js 'leaves out the until part for a lock taken without a duration' (a lock without process reads 'This object is locked by {user}')}
