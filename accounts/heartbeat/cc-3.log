@@ -1,2 +1,4 @@
 2026-12-20T17:48:49Z cc-3 start
 2026-12-20T19:48:53Z cc-3 start
+2026-12-20T19:54:33Z cc-3 end app-buildiq green:yes scenarios:- perf:0 sig:5 units
+- 2026-12-20T19:54:33Z cc-3 run-end 10m reason:context-full lanes:app-buildiq
