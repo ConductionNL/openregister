@@ -1,1 +1,1 @@
-2026-12-20T15:47:11Z dd-4 no change: remaining StaticAccess/BooleanArgumentFlag on main outside #16494 are design-bound (Kernel contract bool params used by other apps; Anonymous/Organisation/ReadOnly static holders -> contracts per 14:40Z DECIDED, after system-operation-contract's pattern lands; vendor GraphQL/Opis/OCP statics)
+2026-12-20T18:04:04Z cx-6 merged main into #16494 (4 conflicts: main had added identical StoredGroupIds/FlowPassOwnerToken; kept main's, dropped branch duplicates); no new StaticAccess work, rest design-bound
