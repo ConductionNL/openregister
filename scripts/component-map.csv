@@ -2432,6 +2432,7 @@ Service/Decision/ReviewAnnotationValidator.php,56,Service,Flows,Flows/Service/De
 Service/Decision/ReviewDeclarationException.php,16,Service,Flows,Flows/Service/Decision/ReviewDeclarationException.php,0,478,Core
 Service/Decision/ReviewPolicy.php,53,Service,Flows,Flows/Service/Decision/ReviewPolicy.php,13,381,Processes
 Service/Decision/ReviewPolicyResolver.php,89,Service,Flows,Flows/Service/Decision/ReviewPolicyResolver.php,0,,Processes
+Service/DeckCardFacts.php,148,Service,Integrations,Integrations/Service/DeckCardFacts.php,0,,Integrations
 Service/DeckCardService.php,280,Service,Integrations,Integrations/Service/DeckCardService.php,3,,Integrations
 Service/DeckLinkService.php,331,Service,Integrations,Integrations/Service/DeckLinkService.php,0,,Integrations
 Service/DeckRowMapper.php,47,Service,Integrations,Integrations/Service/DeckRowMapper.php,0,,Integrations
