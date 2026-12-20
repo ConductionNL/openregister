@@ -664,6 +664,7 @@ The implementation MUST NOT concatenate chunk text into a single string for matc
 - **WHEN** the caller POSTs `{ "value": "s-Gravenhage", "type": "LOCATION", "wholeWord": true }`
 - **THEN** the regex engine MUST handle the boundary correctly per Unicode word-character semantics
 - **AND** no internal-server-error occurs from regex compilation
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\File\ChunkTextMatcherTest::testAPlaceNameWithApostropheAndHyphenIsAWholeWord
 
 ### Requirement: Catalogue lookup-or-create MUST use `(value, type)` as the dedup key
 
