@@ -1911,3 +1911,5 @@
 - 2026-12-20T15:15:00Z cc-2 run-end 34m reason:other: state-branch fetch hung for ~8 min (huge pack) and the remaining budget was too short for another batch lanes:app-shillinq
 2026-12-20T15:16:54Z cc-7 start
 2026-12-20T15:24:00Z cc-8 start
+2026-12-20T15:28:06Z cc-7 end app-openregister green:not-touched scenarios:1675->1659 perf:0 sig:0
+- 2026-12-20T15:28:06Z cc-7 run-end ~45m reason:other: about 45 min used (sandbox clock unreliable; composer ~10 min), lane state saved for the next owner lanes:app-openregister
