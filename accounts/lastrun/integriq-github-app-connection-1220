@@ -1,1 +1,1 @@
-2026-12-20T11:29:07Z dd-8 READY integriq#4938 one-click Create GitHub App (UI+backend+CSP hop+docs, PHPUnit/vitest/Playwright green); waits merge + release + Ruben's button press
+2026-12-20T11:46:33Z dd-8 integriq#4938 DRAFT again: Hydra gate-122 (29 units), gate-123, gate-16 to fix; see app-state
