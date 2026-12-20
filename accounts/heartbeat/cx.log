@@ -2104,3 +2104,5 @@
 2026-12-20T10:58:03Z cx-3 start app-shillinq
 2026-12-20T11:02:58Z cx-2 end app-versioniq green:2 PRs (#1171 #1172) scenarios:+2 e2e perf:0 sig:0
 - 2026-12-20T11:02:58Z cx-2 run-end 30m reason:other: remaining minutes too few for another app's setup after three lanes (coordinator 3 decisions; versioniq #1171 #1172 with 2 Playwright tests; launchpad #4544 3 units) lanes:coordinator,app-versioniq,app-launchpad,app-versioniq
+2026-12-20T11:04:40Z cx-2 end app-versioniq (continued) +1 e2e scenario on #1171
+- 2026-12-20T11:04:40Z cx-2 run-end 31m reason:other: corrects the 11:02Z line (which ended too early): continued on app-versioniq with the stack already up and added a third e2e scenario to #1171; ending now with ~13 minutes left because a new app's clone + composer + stack does not fit lanes:coordinator,app-versioniq,app-launchpad
