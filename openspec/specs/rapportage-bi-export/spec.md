@@ -361,6 +361,7 @@ In multi-tenant deployments, reports MUST only include objects belonging to the 
 - **THEN** the aggregation MUST include only `gemeente-utrecht` objects
 - **AND** `gemeente-amsterdam` objects MUST be completely invisible
 - **AND** the `_multitenancy` flag from `ExportService::fetchObjectsForExport()` MUST be applied
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerReadPermissionTest::testTheOrganisationBoundaryFollowsTheListDecision (with the organisation boundary applied, another organisation's rows count nothing) and ::testARegisterCascadeGrantCountsOrganisationlessRowsButNotAnotherOrganisation (the caller's own organisation is counted, another organisation's never)
 
 #### Scenario: Scheduled report respects tenant context
 - **GIVEN** a scheduled report owned by a user from `gemeente-utrecht`
