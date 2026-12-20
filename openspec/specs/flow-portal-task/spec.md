@@ -217,6 +217,7 @@ be written.
 - **WHEN** the matched party submits a completion with no file
 - **THEN** the completion MUST be refused naming the requirement
 - **AND** the task MUST remain open
+- @e2e exclude covered by tests/Unit/Service/Portal/PortalTaskServiceTest.php::testUploadConstraintsRefuseNamingTheConstraintBeforeAnythingIsStored (phpunit)
 
 #### Scenario: An oversized file is refused before anything is stored
 
