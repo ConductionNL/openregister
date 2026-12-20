@@ -38,3 +38,4 @@ databases the match SHALL be an unranked substring match.
 - **GIVEN** a readable listed file with no chunks
 - **WHEN** an app searches over it
 - **THEN** its id is in `unextracted`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\ScopedContentSearchServiceTest::testFilesWithoutTextAreNamedAsUnextracted

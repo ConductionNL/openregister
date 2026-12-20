@@ -21,6 +21,7 @@ The system SHALL validate archival status transitions to ensure required fields 
 
 - **WHEN** an object's archiefstatus is changed from `actief` to `semi_statisch`
 - **THEN** the transition SHALL be accepted without additional validation
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\TmloServiceTest::testValidateTransitionActiefToSemiStatisch
 
 #### Scenario: Transition to overgebracht with missing fields
 

@@ -22,6 +22,7 @@ call to the provider and MUST NOT store the returned data.
 - **GIVEN** an app-local provider registered by a sibling app
 - **WHEN** OpenRegister lists linked things for an object
 - **THEN** the provider returns the items from the sibling app's own store and OpenRegister persists none of them
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Integration\LeafRegistryTest::testAppLocalListReturnsSiblingStoreItems
 
 #### Scenario: Existing strategies are unchanged
 

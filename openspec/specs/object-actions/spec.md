@@ -71,6 +71,7 @@ The run SHALL execute as the caller. Nothing SHALL be written before step 5.
 - **WHEN** it is run with `{"inputs": {"from": "tomorrow-ish"}}`
 - **THEN** the response is 422 naming `from`
 - **AND** no run is queued and the object is unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ObjectAction\ObjectActionRunnerTest::testInvalidInputsAre422NamingTheFieldAndWriteNothing
 
 #### Scenario: a precondition refusal is distinct from a permission refusal
 
@@ -83,6 +84,7 @@ The run SHALL execute as the caller. Nothing SHALL be written before step 5.
 - **GIVEN** action `finish` with `transition: finish`, whose lifecycle `requires` a guard that refuses
 - **WHEN** a permitted user runs `finish`
 - **THEN** the response is 422 with the guard's message and the status is unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ObjectAction\ObjectActionRunnerTest::testAnActionOverATransitionKeepsTheTransitionsGuards
 
 ### Requirement: Inline steps are a straight line lowered to the one flow engine
 
@@ -158,6 +160,7 @@ first, each with its run link, to callers with `read` on the object.
 - **GIVEN** `hold` ran on a case and wrote a field and sent a notification
 - **WHEN** the case's action history is read
 - **THEN** the newest entry names `hold`, its run, and two changes, a `write` and a `message`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ObjectAction\ObjectActionHistoryTest::testTheHistoryNamesWhatTheLastActionDidAndKeepsOldMacroEntries
 
 #### Scenario: old macro entries stay readable
 

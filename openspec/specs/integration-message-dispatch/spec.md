@@ -44,6 +44,7 @@ delivery-status reconciliation SHALL remain in the consuming app (pipelinq).
 - WHEN the leaf validates the source against the allow-list
 - THEN it returns `{ unavailable: true, cause: 'openconnector-source-missing' }`
   without invoking the router
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Integration\Providers\MessageDispatchProviderTest::testDispatchRejectsUnknownSourceBeforeRouter
 
 #### Scenario: a missing/down source degrades non-fatally
 

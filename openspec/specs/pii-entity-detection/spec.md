@@ -40,6 +40,7 @@ SHALL call it rather than carry its own copy.
 - **GIVEN** a text holding one hyphenated plate for each of the sidecodes 1 to 14
 - **WHEN** the `nl` pattern set runs over it
 - **THEN** fourteen `LICENSE_PLATE` entities are returned, each carrying the sidecode it matched
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\TextExtraction\PatternSet\NlPatternSetTest::testEverySidecodeIsRecognisedWithTheSidecodeItMatched
 
 #### Scenario: a BSN is found only when it passes the elfproef
 

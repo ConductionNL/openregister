@@ -368,6 +368,7 @@ its parts are applied.
 - **WHEN** the upgrade applies the second property
 - **THEN** the baseline records the new shipped definition for that property
 - **AND** the baseline of the locally changed property still names the version it diverged from
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ShippedBaseline\GuardedDescriptorMergeTest::testTheBaselineMovesOnlyForWhatWasApplied
 
 ### Requirement: The instance reports where it differs from what was shipped (REQ-LCA-002)
 
@@ -394,6 +395,7 @@ key, and that is not a local change.
 - **GIVEN** an instance where nothing shipped has been edited
 - **WHEN** the divergence report is read
 - **THEN** every part reports as unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ShippedBaseline\GuardedDescriptorMergeTest::testAnUntouchedInstanceReportsNothing
 
 ### Requirement: An upgrade never silently discards a local change (REQ-LCA-003)
 

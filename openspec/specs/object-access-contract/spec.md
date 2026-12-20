@@ -87,6 +87,7 @@ Access SHALL NOT be inferred from any other property of any other object. A
 - **GIVEN** the same user and grant
 - **WHEN** the grant is revoked
 - **THEN** the issuer is refused on that object
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rbac\ObjectGrantIssuerTest::testRevokingTheGrantRevokesTheIssuersAccess
 
 ### Requirement: A grant is validated before it is issued
 

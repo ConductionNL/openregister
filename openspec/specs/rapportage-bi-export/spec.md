@@ -587,6 +587,7 @@ multi-tenancy filtering on every dashboard load. The endpoint is
 - **WHEN** `ReportsController::preview` renders the dashboard with `format: 'html'`
 - **THEN** the response MUST be a `DataDownloadResponse` with header `Content-Disposition: inline; filename="…"` (preview, not forced download)
 - **AND** a dashboard that cannot be found MUST return HTTP 404 `{error: 'Dashboard not found', identifier: <id>}`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Controller\ReportsControllerTest::testPreviewRendersHtmlInline and Search\Controller\ReportsControllerTest::testPreviewOfAnUnknownDashboardIs404
 
 #### Scenario: Dashboard load is RBAC- and tenant-filtered
 - **GIVEN** any render or preview request

@@ -1728,6 +1728,7 @@ The consistency check SHALL include five index probes: `index-file-missing` (a f
 - **GIVEN** the report above
 - **WHEN** the administrator repairs the missing-file probe
 - **THEN** an extraction job is queued for each of the three files and nothing else changes
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Operations\IndexReconciliationTest::testRepairQueuesExtractionForMissingFiles
 
 #### Scenario: the check writes nothing
 

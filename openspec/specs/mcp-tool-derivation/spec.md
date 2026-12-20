@@ -40,6 +40,7 @@ the worst tool (`shillinq.ARInvoice.search`: 36,293 B of outputSchema against
 - **THEN** `outputSchema.properties.results.items` MUST be `{"type": "object"}`
 - **AND** `outputSchema.properties` MUST contain `results`, `total` and `hasMore`
 - **AND** no property name from the underlying schema MUST appear anywhere in `outputSchema`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Mcp\BuiltIn\SchemaDerivedToolProviderTest::testSearchOutputSchemaCarriesTheEnvelopeOnly
 
 #### Scenario: A get tool's outputSchema is a bare object
 
@@ -47,6 +48,7 @@ the worst tool (`shillinq.ARInvoice.search`: 36,293 B of outputSchema against
 - **WHEN** its tool descriptor is derived
 - **THEN** `outputSchema` MUST be `{"type": "object"}`
 - **AND** no property name from the underlying schema MUST appear in it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Mcp\BuiltIn\SchemaDerivedToolProviderTest::testGetOutputSchemaIsABareObject
 
 #### Scenario: Write verbs still carry no outputSchema
 

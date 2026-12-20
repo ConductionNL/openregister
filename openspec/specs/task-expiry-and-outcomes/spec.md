@@ -75,6 +75,7 @@ stored and serialized without changing the completion itself.
 - **GIVEN** a task declaring `onReject: 'dead_letter'`
 - **WHEN** its assignee completes it with outcome `rejected` and a comment
 - **THEN** the task ends in state `disabled` with outcome `dead_letter`, and the audit names the original rejection
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskServiceTest::testARejectionRoutesToTheDeadLetterStateWhenDeclared
 
 #### Scenario: a rejection without a declared behaviour stays a rejection
 

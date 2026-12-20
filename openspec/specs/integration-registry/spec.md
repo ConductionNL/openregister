@@ -289,6 +289,7 @@ mappers consume it unchanged.
 - **THEN** the result is `{ body, meta }` with `meta.status === 200`, a non-zero
   `meta.durationMs`, and a non-null `meta.correlationId` (overridable via
   `configuration.mockMeta`), and no real call is made
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Integration\ExternalIntegrationRouterTest::testCallWithMetaReturnsCannedBodyAndSynthesizedMeta
 
 #### Scenario: a mock flag without a fixture yields an empty body, never a fatal
 

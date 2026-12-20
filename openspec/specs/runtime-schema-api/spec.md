@@ -358,12 +358,14 @@ read SHALL return it in the negotiated language.
 - **GIVEN** a schema declaring the role `title` on two properties
 - **WHEN** the schema is saved
 - **THEN** the save fails with 422 naming both properties
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Schemas\SemanticRoleHandlerTest::testTwoTitlesAreRefusedNamingBoth
 
 #### Scenario: help text is read in the caller's language
 
 - **GIVEN** a property with Dutch and English help text
 - **WHEN** the schema is read with `Accept-Language: nl`
 - **THEN** the Dutch help text is returned
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Schemas\SemanticRoleHandlerTest::testHelpTextIsReadInTheCallersLanguage
 
 ### Requirement: Uniqueness over a named field combination (REQ-CLH-004)
 
@@ -405,6 +407,7 @@ reason, never attempted.
 - **GIVEN** a request to convert a file property to a number
 - **WHEN** the conversion is requested
 - **THEN** it is refused with a reason and the property is unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Schema\PropertyConversionServiceTest::testAnUnsupportedConversionIsRefusedWithAReason
 
 ### Requirement: The property vocabulary is published (REQ-PVP-001)
 

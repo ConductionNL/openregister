@@ -1681,6 +1681,7 @@ For each declared action, `AnnotationNotificationDispatcher` SHALL resolve the `
 
 - **WHEN** a rule declares no `actions`
 - **THEN** the notifier keeps adding the implicit "View" action deeplinking to the triggering object, exactly as before
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notification\AnnotationNotifierWebPushTest::testKeepsImplicitViewWhenNoActionsDeclared
 
 #### Scenario: Icon uses the originApp hex composite
 @e2e exclude a background event, listener, job or outbound delivery with no screen of its own
@@ -1794,6 +1795,7 @@ actions only: an action added with `addAction()` never reached the client.
 - **GIVEN** no app registered a deep link for the object's schema
 - **WHEN** the notifier prepares an object notification
 - **THEN** the link is OpenRegister's object view for that register, schema and uuid
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notification\AnnotationNotifierLinkTest::testAnUnclaimedSchemaLinksToTheOpenRegisterObjectView
 
 ### Requirement: The preference list names each rule once
 

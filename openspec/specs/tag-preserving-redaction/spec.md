@@ -54,6 +54,7 @@ concealed, and the caller decides how to act on it.
 - **GIVEN** a tagged PDF whose redaction does not alter marked content on any structured page and whose `/StructTreeRoot` and 42 `/StructElem` objects survive the rebuild
 - **WHEN** it is redacted with preservation in effect
 - **THEN** the result MUST report `preserved: true`, `tagCountBefore` and `tagCountAfter` both 42, and an empty `lossReasons`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\File\Pdf\PdfTextReplacerTest::testTaggedPreservationAttested
 
 #### Scenario: Tagged input, unavoidable loss reported explicitly
 
@@ -149,4 +150,5 @@ than that it failed.
 - **GIVEN** an untagged PDF redacted with preservation requested (default auto)
 - **WHEN** the result block is read
 - **THEN** `tagCountBefore` and `tagCountAfter` MUST both be 0, `preserved` MUST be false, and `lossReasons` MUST contain `input-not-tagged`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\File\Pdf\PdfTextReplacerTest::testUntaggedReportsNotApplicable
 

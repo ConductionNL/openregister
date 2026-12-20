@@ -38,11 +38,13 @@ restore rather than a claim.
 - **WHEN** a signed-in caller creates a record with `@self.owner` set to another user
 - **THEN** the create is refused with HTTP 403
 - **AND** no record is stored
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\SaveObjectOwnerClaimRefusalTest::testCreateNamingAnotherOwnerIsRefused
 
 #### Scenario: an update naming somebody else as owner is refused
 
 - **WHEN** a signed-in caller updates a record with `@self.owner` set to a third user
 - **THEN** the update is refused with HTTP 403
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\SaveObjectOwnerClaimRefusalTest::testUpdateNamingAnotherOwnerIsRefused
 
 #### Scenario: echoing the stored owner back is accepted
 

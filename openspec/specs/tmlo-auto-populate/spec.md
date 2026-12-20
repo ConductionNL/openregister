@@ -23,6 +23,7 @@ The system SHALL automatically populate TMLO metadata when an object is created 
 - **WHEN** an object is created in a TMLO-enabled register
 - **THEN** the TmloService SHALL populate the `tmlo` field with schema-level defaults
 - **THEN** the `archiefstatus` SHALL be set to `actief`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\TmloServiceTest::testPopulateDefaultsMergesSchemaDefaults
 
 #### Scenario: Calculate archiefactiedatum from bewaarTermijn
 
