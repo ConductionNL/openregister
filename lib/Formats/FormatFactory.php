@@ -49,17 +49,13 @@ final class FormatFactory {
 	 */
 	public static function customStringFormats(IUserManager $userManager, Closure $planned): array {
 		return [
-			'bsn'       => new BsnFormat(),
-			'license-plate-nl' => new LicensePlateNlFormat(),
-			'iban'      => new IbanFormat(),
+			...(new IdentifierStringFormats())->byName(),
 			'semver'    => new SemVerFormat(),
 			'cron'      => new CronFormat(),
 			'time-zone' => new TimeZoneFormat(),
 			'user'      => new UserFormat(userManager: $userManager, planned: $planned),
 			'date-time' => new Iso8601DateTimeFormat(),
-			'website'   => new WebsiteFormat(),
-			'nl-phone'  => new NlPhoneFormat(),
-			'email'     => new EmailFormat(),
+			...(new ContactStringFormats())->byName(),
 		];
 	}//end customStringFormats()
 
