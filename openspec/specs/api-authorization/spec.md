@@ -69,4 +69,5 @@ third-party CDN script domain to non-admin users.
 - **THEN** either the request is rejected (admin-only)
 - **OR** the page is served with self-hosted assets and no `unsafe-eval`/
   `unsafe-inline`/CDN CSP allowance
+- @e2e exclude covered by tests/Unit/Controller/GraphQLControllerExplorerTest.php::testTheTemplateLoadsTheBundledEntryAndNoOutsideScript and tests/Unit/Controller/GraphQLControllerExplorerTest.php::testThePolicyAllowsNoOutsideOrInlineScript (phpunit)
 
