@@ -32,12 +32,14 @@ The provider catalogue entry SHALL declare its credential kind in a `kind` field
 - **WHEN** a brokered call runs against a catalogue entry that declares no `kind`
 - **THEN** the broker injects the stored secret into the entry's `authScheme` template exactly as before
 - **AND** no refresh, lock, or token-set decoding is attempted
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerOAuth2Test.php::testAnEntryWithNoKindTakesTheUnchangedSecretPath (phpunit)
 
 #### Scenario: The catalogue wins over a stale object property
 
 - **WHEN** a credential object records `kind: "secret"` but its provider entry declares `kind: "oauth2-token-set"`
 - **THEN** the broker treats the credential as an OAuth2 token set
 - **AND** the object's stale value is never used to select an injection path
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerOAuth2Test.php::testTheCatalogueWinsOverAStaleKindOnTheObject (phpunit)
 
 ### Requirement: An OAuth2 token set is stored as one opaque secret in the custody leaf
 
@@ -110,6 +112,7 @@ For an `oauth2-token-set` credential the broker SHALL compare the stored `expire
 - **WHEN** a brokered call runs against a token set whose expiry is further away than the margin
 - **THEN** no token request is made
 - **AND** the stored access token is injected as a bearer token
+- @e2e exclude covered by tests/Unit/Service/Credential/OAuth2RefreshServiceTest.php::testATokenInsideItsMarginCausesNoTokenRequest and tests/Unit/Service/Credential/CredentialBrokerOAuth2Test.php::testAnOAuth2EntryInjectsTheRefreshedAccessToken (phpunit)
 
 #### Scenario: A token past its margin is refreshed first
 

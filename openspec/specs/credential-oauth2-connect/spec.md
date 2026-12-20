@@ -190,6 +190,7 @@ For a provider whose catalogue entry declares client metadata served by the inst
 - **WHEN** a connection whose credential already carries a client identifier is re-authorised
 - **THEN** no new application is registered at the account's server
 - **AND** the existing client identifier and `clientCredentialRef` are reused
+- @e2e exclude covered by tests/Unit/Service/Credential/OAuth2InstanceClientTest.php::testAReconnectReusesTheApplicationAlreadyPinnedToTheCredential (phpunit)
 
 ### Requirement: A connection records the account it speaks for
 
@@ -215,6 +216,7 @@ A failure of this call SHALL NOT undo or alter the connection: the credential st
 
 - **WHEN** the identity call is refused, unreachable, or answers with something that is not JSON
 - **THEN** the stored token set is unchanged and the connection remains usable
+- @e2e exclude covered by tests/Unit/Service/Credential/OAuth2AccountIdentityTest.php::testARefusedOrUnreachableIdentityCallRecordsNothingAndThrowsNothing and tests/Unit/Service/Credential/OAuth2AccountIdentityTest.php::testAnAnswerThatIsNotJsonIsIgnoredRatherThanRecordedAsEmpty (phpunit)
 
 ### Requirement: A person can connect, see and repair a connection from user settings
 
