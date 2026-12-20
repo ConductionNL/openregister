@@ -288,7 +288,7 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 	private function registerDefaultLanguage(ObjectEntity $object): ?string {
 		return $this->findQuietly(
 			ref: $object->getRegister(),
-			finder: fn ($ref) => $this->lookup->resolveRegister(registerRef: (string)$ref)?->getDefaultLanguage()
+			finder: fn ($ref) => $this->lookup->resolveRegister(registerRef: (string)$ref)->getDefaultLanguage()
 		);
 	}//end registerDefaultLanguage()
 
