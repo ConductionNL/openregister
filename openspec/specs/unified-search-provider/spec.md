@@ -356,6 +356,7 @@ the next-offset cursor when a full page was returned, or
 - GIVEN 10 objects match the term
 - WHEN the first page is handled
 - THEN all 10 entries are returned as a complete (non-paginated) result
+- @e2e exclude asserted on the provider the Nextcloud search bar calls; asserted by phpunit:Search\ObjectsProviderTest::testShortPageCompletesResult
 
 ### Requirement: Cross-schema search MUST resolve each schema's owning register correctly
 
@@ -407,12 +408,14 @@ tables when that would exceed a database limit.
 - WHEN a user with the right to read it searches for `bestemmingsplan`
 - THEN the object is returned
 - AND the query does not raise the 1664-column (`54011`) or >1000-expression `IN` errors
+- @e2e exclude asserted on the provider the Nextcloud search bar calls; asserted by phpunit:Search\ObjectsProviderTest::testManySchemasAreSearchedInBoundedChunks
 
 #### Scenario: Results are ordered and paginated across batches
 - GIVEN matching objects exist across schemas spread over multiple batches
 - WHEN the first page of results is requested
 - THEN the page contains the top-ranked matches across all batches in relevance order
 - AND requesting the next page continues without duplicating earlier entries
+- @e2e exclude asserted on the provider the Nextcloud search bar calls; asserted by phpunit:Search\ObjectsProviderTest::testChunkPagesAreMergedInPipelineOrderAndSliced and Search\ObjectsProviderTest::testSecondPageAcrossChunksSlicesTheMergedHead
 
 #### Scenario: Only searchable schemas with an existing table are queried
 - GIVEN schema `internal-note` has `searchable = false`

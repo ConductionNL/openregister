@@ -701,6 +701,9 @@ class ObjectsProviderTest extends TestCase {
 		$this->provider->search($user, $query);
 	}
 
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-short-page-completes-the-result
+	 */
 	public function testShortPageCompletesResult(): void {
 		$user = $this->createMock(IUser::class);
 		$query = $this->mockQuery(['term' => 'x'], 25, null);
@@ -917,6 +920,7 @@ class ObjectsProviderTest extends TestCase {
 	 * The provider must never let one pipeline call span more than 50.
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-a-many-schema-instance-still-answers
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-very-high-searchable-schema-count-does-not-trip-db-limits
 	 */
 	public function testManySchemasAreSearchedInBoundedChunks(): void {
 		$calls = [];
@@ -950,6 +954,7 @@ class ObjectsProviderTest extends TestCase {
 	 * come out in that same order, then be cut to the page size.
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-must-bound-the-number-of-schemas-one-pipeline-query-spans
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-results-are-ordered-and-paginated-across-batches
 	 */
 	public function testChunkPagesAreMergedInPipelineOrderAndSliced(): void {
 		[$provider] = $this->buildManySchemaProvider(60, function (array $q) {
@@ -985,6 +990,8 @@ class ObjectsProviderTest extends TestCase {
 	 * A later page only exists after the merge, so every chunk must answer
 	 * its whole head up to the end of the page, and the page is sliced from
 	 * the merged head; no uuid from the first page may reappear.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-results-are-ordered-and-paginated-across-batches
 	 */
 	public function testSecondPageAcrossChunksSlicesTheMergedHead(): void {
 		$calls = [];
