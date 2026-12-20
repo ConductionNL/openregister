@@ -71,7 +71,8 @@ final class IntegrationsMapperRegistrarWebhookTest extends TestCase {
 		$mapper = $context->factories[WebhookMapper::class]($container);
 		$this->assertInstanceOf(WebhookMapper::class, $mapper);
 		// Without the interception cache, webhook CRUD never invalidates the flag WebhookService caches.
-		$this->assertFactorySuppliedEveryOptionalDependency(service: $mapper);
+		// The secret encryption is held by the mapper's WebhookSecretSeal, which the check descends into.
+		$this->assertFactorySuppliedEveryOptionalDependency(service: $mapper, properties: [WebhookMapper::class.'::$secrets' => 'seal']);
 		$this->assertSame(
 			[
 				'OCP\IDBConnection',

@@ -63,6 +63,14 @@ class GrantCeilingCoverageTest extends TestCase {
 	];
 
 	/**
+	 * Collaborators a controller holds in a property and hands the judgement to:
+	 * class => [the property, the method that must reach the ceiling].
+	 */
+	private const CEILING_COLLABORATORS = [
+		'OCA\\OpenRegister\\Controller\\Support\\ShareGrantCeiling' => ['ceiling', 'refusal'],
+	];
+
+	/**
 	 * Write routes that match the name filter but grant no register or schema right, each with why.
 	 */
 	private const NOT_A_RIGHTS_GRANT = [
@@ -162,6 +170,14 @@ class GrantCeilingCoverageTest extends TestCase {
 		foreach (self::CEILING_SERVICES as $service => $serviceMethod) {
 			if (str_contains($body, $service) === true && str_contains($body, '->'.$serviceMethod.'(') === true
 				&& $this->reachesTheCeiling(class: 'OCA\\OpenRegister\\Service\\Authorization\\'.$service, method: $serviceMethod, seen: []) === true
+			) {
+				return true;
+			}
+		}
+
+		foreach (self::CEILING_COLLABORATORS as $collaborator => [$property, $collaboratorMethod]) {
+			if (str_contains($body, '$this->'.$property.'->'.$collaboratorMethod.'(') === true
+				&& $this->reachesTheCeiling(class: $collaborator, method: $collaboratorMethod, seen: []) === true
 			) {
 				return true;
 			}

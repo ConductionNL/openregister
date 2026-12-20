@@ -50,8 +50,7 @@ final class ConversationListPage {
 
 	/**
 	 * The page a list request asks for: `_deleted` picks the archived
-	 * conversations, `limit` (default 50) and `offset` the page; the
-	 * underscored spellings are read when the plain ones are absent.
+	 * conversations, `limit` and `offset` the page (see paging()).
 	 *
 	 * @param array<string, mixed> $params           The request parameters
 	 * @param string|null          $organisationUuid The active organisation
@@ -61,10 +60,7 @@ final class ConversationListPage {
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function answer(array $params, ?string $organisationUuid): array {
-		$page  = [
-			'limit' => (int)($params['limit'] ?? $params['_limit'] ?? 50),
-			'offset' => (int)($params['offset'] ?? $params['_offset'] ?? 0),
-		];
+		$page  = $this->paging(params: $params);
 		$scope = new ConversationScope(userId: $this->userId, organisation: $organisationUuid);
 		if (filter_var($params['_deleted'] ?? false, FILTER_VALIDATE_BOOLEAN) === true) {
 			return $this->deleted(scope: $scope, page: $page) + $page;
@@ -72,6 +68,23 @@ final class ConversationListPage {
 
 		return $this->active(scope: $scope, page: $page) + $page;
 	}//end answer()
+
+	/**
+	 * The `limit` (default 50) and `offset` of a list request; the
+	 * underscored spellings are read when the plain ones are absent.
+	 *
+	 * @param array<string, mixed> $params The request parameters
+	 *
+	 * @return array{limit: int, offset: int}
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
+	 */
+	public function paging(array $params): array {
+		return [
+			'limit' => (int)($params['limit'] ?? $params['_limit'] ?? 50),
+			'offset' => (int)($params['offset'] ?? $params['_offset'] ?? 0),
+		];
+	}//end paging()
 
 	/**
 	 * One page of archived conversations.

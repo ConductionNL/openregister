@@ -349,7 +349,7 @@ class ObjectSharingController extends Controller {
 			return $object;
 		}
 
-		$refusal = $this->grantCeilingRefusal(object: $object, permissions: $this->requestedPermissions());
+		$refusal = $this->ceiling->refusal(object: $object, permissions: $this->requestedPermissions());
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -371,7 +371,7 @@ class ObjectSharingController extends Controller {
 			return $object;
 		}
 
-		$refusal = $this->grantCeilingRefusal(object: $object, permissions: $this->requestedPermissions());
+		$refusal = $this->ceiling->refusal(object: $object, permissions: $this->requestedPermissions());
 		if ($refusal !== null) {
 			return $refusal;
 		}

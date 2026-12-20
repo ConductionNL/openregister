@@ -251,7 +251,7 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	 * @return JSONResponse The page
 	 */
 	private function messagePage(Entity&ConversationInterface $conversation): JSONResponse {
-		$page     = $this->paging(params: $this->request->getParams());
+		$page     = $this->listPage->paging(params: $this->request->getParams());
 		$messages = $this->messageMapper->findByConversation(
 			conversationId: $conversation->getId(),
 			page: new ListQuery(limit: $page['limit'], offset: $page['offset'])
