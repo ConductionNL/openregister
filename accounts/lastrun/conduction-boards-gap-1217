@@ -1,1 +1,1 @@
-2026-12-20T20:32:54Z rn-7 investigated Shell 'Mijn zaken' harness URL; candidate ?savedView=default:my-cases, unverified (no demo in time), no change
+2026-12-20T20:53:40Z cb-4 released without work: remaining items need a rebuilt demo image (workspace-demo#350 pins) or the laptop; nextcloud-vue#3631 merged, next is dossiq eyebrow config after an nc-vue release

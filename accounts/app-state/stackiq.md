@@ -263,3 +263,9 @@
 - FINDING (spec drift): org-archimate-export spec names a 'Deelnames (Softwarecatalogus)' folder and deelname id 'id-swc-app-{deelname-uuid}'; code writes elements 'deelname-app-<module>' and no such folder string exists in lib/. Block at spec line 324 therefore not claimed. Also '?deelnames=true' alone still includes modules (default true), spec 'Only deelnames' says modules excluded.
 - Left: open-data-publishing 58/66/84/92 are Newman (need stack); org-archimate-export XML-generation blocks (29..223, 280, 300) need scenario-level reading of the XML tests.
 2026-12-20T20:11:13Z cc-6 (sonnet) no code change: setup only (clone, checker run: 419 scenarios open, main db3ada50 green, 24 lane PRs already open); handed back
+
+## 2026-12-20T20:47:21Z cb-2 (sonnet)
+- Goal 1: main db3ada50 green. Goal 2: stackiq#2895 (feature/cov-stackiq-cb2-1220 -> feature/test-coverage, non-draft): LifecycleRegisterShapeTest +2 tests (rules never dispatched from lib/ PHP, mutation-checked; recipients + nl/en), 4 exclusions now name tests (application-lifecycle-tracking 97/124, app-id-rename 120, apphost-adoption 84). Unverifiable 103 -> 99.
+- FINDING (spec drift): lifecycle spec says rules ship enabled:false with group stackiq-admins; register ships enabled:true with software-catalog-admins. application-lifecycle-tracking line 89 (set/clear round-trip) not claimed.
+- TRAP: composer needs the local route (no phpstan) here; phpcs on tests shows ~22 baseline named-parameter errors, same as before my change.
+- Next: apphost-adoption 20/38/45/56 (Newman), then the no_claim ones.
