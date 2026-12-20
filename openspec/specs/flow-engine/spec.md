@@ -1554,6 +1554,7 @@ object-write step when it deletes, SHALL declare rights.
 - **GIVEN** an administrator on the action rights settings screen
 - **WHEN** they mark node type `openconnector.source-call` as requiring `flow.node.source-call` and grant it to group `integration-builders`
 - **THEN** `GET /api/flow/node-catalog` for a planner outside that group lists the source-call step with `locked: true` and `requiresRight: "flow.node.source-call"`
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowNodeRightsGuardTest.php::testThePaletteIsLockedForACallerWithoutTheRight and tests/Unit/Controller/FlowControllerNodeRightsTest.php::testTheNodeCatalogueLocksAStepTheCallerMayNotUse (phpunit)
 
 ### Requirement: A flow with a restricted step is saved only by someone who holds its right
 
@@ -1591,6 +1592,7 @@ right with its app, its description and the node types that require it.
 - **GIVEN** an instance where an administrator narrowed `flow.create` to group `flow-authors`
 - **WHEN** Open Register is upgraded to the release with node rights
 - **THEN** `GET /api/settings/action-rights` shows `flow.create` still granted to `flow-authors`, and `flow.node.send-email` granted to administrators
+- @e2e exclude covered by tests/Unit/Repair/InitializeFlowNodeRightsTest.php::testADeclaredRightIsAddedWithoutTouchingTheAdministratorsChoice (phpunit)
 
 #### Scenario: the catalogue shows a node right
 
@@ -1906,6 +1908,7 @@ edge SHALL be refused, naming the node.
 - **WHEN** the flow runs on three items and the mapping fails for one
 - **THEN** two items continue on the normal edge and one reaches the notification node with `json.error.message` set
 - **AND** the run ends `completed`, and the trace marks the step `branched` with one item
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowEngineErrorBranchTest.php::testOneFailedItemTakesTheErrorEdgeAndTwoWalkOn (phpunit)
 
 #### Scenario: a branch to nowhere is refused
 
