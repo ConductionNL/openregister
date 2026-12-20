@@ -1,1 +1,1 @@
-2026-12-20T11:16:22Z cx-4 #3121 +16 scenarios (uncovered 1202->1186, 2 new tests); #3105 +11 SIG units (ratchet 0); main green
+2026-12-20T12:47:00Z rn-6 (sonnet) decidiq#3105 +22 SIG commits (head 5db3dde), ratchet 0 over 698 units, tests/Unit 6821 OK, vitest OK, 6 mutant-killing tests; main green, no conflicts

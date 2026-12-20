@@ -209,3 +209,5 @@
 2026-12-20T12:07:56Z rn-6 start
 2026-12-20T12:15:06Z rn-7 start
 2026-12-20T12:32:35Z rn-1 start
+2026-12-20T12:47:00Z rn-6 end app-decidiq green:yes scenarios:covered unchanged (rest need the stack) perf:0 sig:30 units
+- 2026-12-20T12:47:00Z rn-6 run-end 39m reason:context-full lanes:app-decidiq
