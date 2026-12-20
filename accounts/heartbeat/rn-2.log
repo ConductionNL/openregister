@@ -82,3 +82,4 @@
 2026-12-20T20:40:02Z rn-2 start
 2026-12-20T21:16:44Z rn-2 end app-decidiq 3124 tests pinned (AppointmentMemberships, OpenApprovalGuard, ConclusionAnnouncer, createDecision, ProofPackage renderer); lib splits superseded by refactoring
 - 2026-12-20T21:16:56Z rn-2 run-end 38m reason:other: second app needs ~8 min composer setup, under 7 min left of the 45; lib splits turned out superseded by refactoring, so the run ended as a test-pinning pass lanes:app-decidiq
+2026-12-20T21:39:51Z rn-2 start
