@@ -68,7 +68,7 @@ class LogServiceObjectRefTest extends TestCase
         return new LogService(
             $trail,
             new SchemaCatalog($registers, $schemas, $objects),
-            new \OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker(schemaMapper: $schemas),
+            new \OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker(schemaMapper: $schemas, properties: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface::class)),
             new \OCA\OpenRegister\Service\LogExportFormatter()
         );
     }

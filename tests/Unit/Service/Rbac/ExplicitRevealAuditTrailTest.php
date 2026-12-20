@@ -183,7 +183,7 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 		return new LogService(
 			$trails,
 			new SchemaCatalog($this->createMock(RegisterMapper::class), $schemas, $this->createMock(MagicMapper::class)),
-			new \OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker(schemaMapper: $schemas),
+			new \OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker(schemaMapper: $schemas, properties: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface::class)),
 			new \OCA\OpenRegister\Service\LogExportFormatter()
 		);
 	}//end logService()
@@ -420,7 +420,7 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEntryWithoutASchemaAndAListValueAreMasked(): void {
-		$masker = new ExplicitRevealTrailMasker(schemaMapper: $this->createMock(SchemaMapper::class));
+		$masker = new ExplicitRevealTrailMasker(schemaMapper: $this->createMock(SchemaMapper::class), properties: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface::class));
 		$rows   = $masker->mask(entries: [['schema' => null, 'changed' => ['pin' => '4321']], ['schema' => '', 'changed' => ['codes' => ['123457609']]]]);
 
 		$this->assertSame('*****', $rows[0]['changed']['pin']);
@@ -428,7 +428,7 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturn($this->personSchema());
-		$listed = (new ExplicitRevealTrailMasker(schemaMapper: $schemas))->mask(
+		$listed = (new ExplicitRevealTrailMasker(schemaMapper: $schemas, properties: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface::class)))->mask(
 			entries: [['schema' => 7, 'changed' => ['citizenServiceNumber' => ['123457609', '987654321']]]]
 		);
 		$this->assertSame('*****', $listed[0]['changed']['citizenServiceNumber']);

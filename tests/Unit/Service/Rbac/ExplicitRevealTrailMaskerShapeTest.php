@@ -53,7 +53,7 @@ class ExplicitRevealTrailMaskerShapeTest extends TestCase {
 	public function testUnreadableSchemaMasksEverythingAndIsLookedUpOnce(): void {
 		$mapper = $this->createMock(SchemaMapperInterface::class);
 		$mapper->expects($this->once())->method('find')->willThrowException(new RuntimeException('deleted'));
-		$masker = new ExplicitRevealTrailMasker(schemaMapper: $mapper);
+		$masker = new ExplicitRevealTrailMasker(schemaMapper: $mapper, properties: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface::class));
 
 		$result = $masker->mask(
 			entries: [
@@ -83,7 +83,7 @@ class ExplicitRevealTrailMaskerShapeTest extends TestCase {
 			$preload[] = $ids;
 		});
 		$mapper->method('find')->willThrowException(new RuntimeException('deleted'));
-		$masker = new ExplicitRevealTrailMasker(schemaMapper: $mapper);
+		$masker = new ExplicitRevealTrailMasker(schemaMapper: $mapper, properties: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface::class));
 
 		$masker->mask(entries: [['schema' => 9, 'changed' => []], ['schema' => '9', 'changed' => []], $trail, ['schema' => 'slug'], ['changed' => []]]);
 		$masker->mask(entries: [['schema' => 9, 'changed' => []], ['schema' => 7, 'changed' => []]]);
@@ -110,7 +110,7 @@ class ExplicitRevealTrailMaskerShapeTest extends TestCase {
 			}
 		};
 
-		$result = (new ExplicitRevealTrailMasker(schemaMapper: $mapper))->mask(entries: ['e' => $entry]);
+		$result = (new ExplicitRevealTrailMasker(schemaMapper: $mapper, properties: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface::class)))->mask(entries: ['e' => $entry]);
 
 		$this->assertSame(['schema' => '', 'changed' => ['bsn' => '*****6782']], $result['e']);
 	}//end testSerialisableEntryWithoutSchemaIsMasked()
@@ -133,7 +133,7 @@ class ExplicitRevealTrailMaskerShapeTest extends TestCase {
 			['schema' => 3, 'changed' => ['name' => 'Jan Jansen']],
 		];
 
-		$this->assertSame($entries, (new ExplicitRevealTrailMasker(schemaMapper: $mapper))->mask(entries: $entries));
+		$this->assertSame($entries, (new ExplicitRevealTrailMasker(schemaMapper: $mapper, properties: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface::class)))->mask(entries: $entries));
 	}//end testUnreadableEntriesAndUnaffectedSchemasPassUnchanged()
 
 	/**
@@ -153,7 +153,7 @@ class ExplicitRevealTrailMaskerShapeTest extends TestCase {
 		];
 		$objectRow = ['schema' => null, 'action' => 'update', 'changed' => ['bsn' => '123456782']];
 
-		$result = (new ExplicitRevealTrailMasker(schemaMapper: $mapper))->mask(entries: [$settings, $objectRow]);
+		$result = (new ExplicitRevealTrailMasker(schemaMapper: $mapper, properties: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface::class)))->mask(entries: [$settings, $objectRow]);
 
 		$this->assertSame($settings, $result[0]);
 		$this->assertSame(['bsn' => '*****6782'], $result[1]['changed']);
@@ -188,7 +188,7 @@ class ExplicitRevealTrailMaskerShapeTest extends TestCase {
 		];
 		$objectRow = ['schema' => 139, 'action' => 'update', 'changed' => ['bsn' => '123456782']];
 
-		$result = (new ExplicitRevealTrailMasker(schemaMapper: $mapper))->mask(entries: [$deleted, $rule, $register, $token, $objectRow]);
+		$result = (new ExplicitRevealTrailMasker(schemaMapper: $mapper, properties: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface::class)))->mask(entries: [$deleted, $rule, $register, $token, $objectRow]);
 
 		$this->assertSame($deleted, $result[0]);
 		$this->assertSame($rule, $result[1]);

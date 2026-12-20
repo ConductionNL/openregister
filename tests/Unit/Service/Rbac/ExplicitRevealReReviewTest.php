@@ -181,7 +181,7 @@ class ExplicitRevealReReviewTest extends TestCase {
 		$entry->setSchema(7);
 		$entry->setChanged(['citizenServiceNumber' => ['old' => null, 'new' => self::BSN]]);
 
-		$rows = (new ExplicitRevealTrailMasker($schemas))->mask(entries: [$entry]);
+		$rows = (new ExplicitRevealTrailMasker(schemaMapper: $schemas, properties: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface::class)))->mask(entries: [$entry]);
 
 		$this->assertSame('*****7609', $rows[0]['changed']['citizenServiceNumber']['new']);
 		$this->assertNull($rows[0]['changed']['citizenServiceNumber']['old']);
@@ -199,7 +199,7 @@ class ExplicitRevealReReviewTest extends TestCase {
 		$entry->setSchema(7);
 		$entry->setChanged(['citizenServiceNumber' => ['old' => null, 'new' => self::BSN], 'pin' => '4321']);
 
-		$rows = (new ExplicitRevealTrailMasker($schemas))->mask(entries: [$entry]);
+		$rows = (new ExplicitRevealTrailMasker(schemaMapper: $schemas, properties: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface::class)))->mask(entries: [$entry]);
 
 		$this->assertSame('*****7609', $rows[0]['changed']['citizenServiceNumber']['new']);
 		$this->assertSame('*****', $rows[0]['changed']['pin']);

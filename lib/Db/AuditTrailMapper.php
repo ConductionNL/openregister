@@ -26,6 +26,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
+use OCA\OpenRegister\Service\Rbac\WriteOnlyChangeSets;
 use OCA\OpenRegister\Db\AuditTrail\AuditActionStatistics;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope;
@@ -1542,6 +1544,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		[$action, $objectEntity] = $this->resolveAuditAction(pair: $pair, action: $change->action);
 
 		$changed = $this->diffForAudit(pair: $pair, action: $action);
+		// A writeOnly value is never stored: the entry records that it changed.
+		$changed = $this->withoutWriteOnlyValues(changed: $changed, objectEntity: $objectEntity);
 		$changed = $this->foldCascadeContext(changed: $changed, cascadeContext: $change->details->cascadeContext);
 		$changed = array_merge($changed, $change->details->marks);
 		// The markers are added before the row is built and sealed: the hash
@@ -1551,6 +1555,44 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 
 		return [$action, $objectEntity, $changed];
 	}//end entryParts()
+
+	/**
+	 * The change set without the writeOnly values of the object's schema.
+	 *
+	 * The writeOnly rule applies to every reader and to storage: the entry keeps a
+	 * marker that the value changed, never the value.
+	 *
+	 * @param array<string, mixed> $changed      The change set about to be stored.
+	 * @param ObjectEntity         $objectEntity The audited object.
+	 *
+	 * @return array<string, mixed> The change set to store.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
+	 */
+	private function withoutWriteOnlyValues(array $changed, ObjectEntity $objectEntity): array {
+		$schemaId = $objectEntity->getSchema();
+		if ($changed === [] || self::isUnsetIdentifier(identifier: $schemaId) === true) {
+			return $changed;
+		}
+
+		try {
+			$schema = $this->findUnscoped(mapperClass: SchemaMapperInterface::class, identifier: $schemaId);
+		} catch (Throwable) {
+			// The read paths strip writeOnly values as well.
+			return $changed;
+		}
+
+		if (($schema instanceof Schema) === false || WriteOnlyChangeSets::declares(schema: $schema) === false) {
+			return $changed;
+		}
+
+		$properties = $this->container->get(PropertyAccessInterface::class);
+		if (($properties instanceof PropertyAccessInterface) === false) {
+			return $changed;
+		}
+
+		return (new WriteOnlyChangeSets(writeOnly: $properties))->record(schema: $schema, changed: $changed);
+	}//end withoutWriteOnlyValues()
 
 	/**
 	 * A new record-history row for an object and action.
