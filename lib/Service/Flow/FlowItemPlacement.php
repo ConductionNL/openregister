@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
+use Symfony\Component\Workflow\Workflow;
 
 /**
  * Holds the per-place item buffers and moves items as transitions fire.
@@ -106,6 +107,31 @@ class FlowItemPlacement {
 
 		return $placeItems;
 	}//end seed()
+
+	/**
+	 * The items per place a run starts with.
+	 *
+	 * Items belong to the PLACES a token sits on, not to the run globally. With
+	 * a stream walk the buffers persisted by the last commit win, so each
+	 * branch resumes with the items ITS branch produced.
+	 *
+	 * @param FlowRunStart $start    What the run starts from.
+	 * @param Workflow     $workflow The workflow of the run.
+	 *
+	 * @return array<string, array> The items per place.
+	 *
+	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 */
+	public function seedRun(FlowRunStart $start, Workflow $workflow): array {
+		return $this->seed(
+			seed: new ItemSeed(
+				workflow: $workflow,
+				subject: $start->subject,
+				items: $start->items,
+				stored: $start->streams?->run()->getPlaceItems()
+			)
+		);
+	}//end seedRun()
 
 	/**
 	 * Move a fired transition's items: onto its output places, off its inputs.
