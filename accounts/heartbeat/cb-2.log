@@ -1,0 +1,3 @@
+2026-12-20T20:38:42Z cb-2 start
+2026-12-20T20:47:21Z cb-2 end app-stackiq green:yes scenarios:covered 4 more (unverifiable 103->99) perf:0 sig:0
+- 2026-12-20T20:47:21Z cb-2 run-end 16m reason:other: stackiq coverage lane saturated (24 open lane PRs, remaining items need Newman stack or scenario-level reading); budget kept for next run lanes:app-stackiq

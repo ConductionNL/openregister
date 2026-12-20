@@ -1,1 +1,1 @@
-2026-12-20T04:06:29Z cx-2 #4518 READY (budget total fixed, no new red); #4522 fixes 7 main E2E reds; dispatch 50578969601 pending
+2026-12-20T20:25:16Z rn-8 budget: nc-vue#3632 (2 primes + median of 10, all apps) + hydra#849 ADR-124; waits on release + launchpad re-measure

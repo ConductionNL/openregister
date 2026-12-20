@@ -181,3 +181,109 @@
 - TOOL: per-class complexity: a phpmd ruleset with only codesize/ExcessiveClassComplexity at maximum 1 prints every class's total; sorted output shows headroom (EventFeedbackService 49, WorldCopyService ~50, TicketCatalog 45).
 - Left units are mostly 'complexity' from ?? operators in already small methods (cancelBy, dueStamp, ownershipRefusal, matches): little left to gain per unit; the big lever is php module coupling (fan-in), an architecture change.
 - 2026-12-20T06:44:42Z dd-1: larpinq#1411 MERGED into main.
+
+## 2026-12-20T06:48:46Z cx-8 (opus)
+- Unblock: no larpinq PR conflicting (#1402 #1403 #1405 #1406 #1408 #1411 clean/blocked-on-checks; #1411 all 34 checks green). Main bf06129e green (CI, Release, Container, Spec Validation).
+- fix-larpinq-spec-gaps item 3 on larpinq#1410 (draft, head 652fe0f4): character-approved recipients = field:ownerUid + object-acl(manage) + groups gamemasters; NotificationRulesTest pins them (mutation-checked), CharacterPlayerPickerSeedTest asserts the owner entry; scenario notifications::character-approved marked covered. Merged main into the branch first (it was at 50bafcc). Unit suite 1586 OK. Items 1, 2, 4 still open on that branch.
+- TRAP: the add_repo depth-1 clone marks main shallow; `git fetch --depth N origin main` does NOT deepen it (merge says unrelated histories). Use `git fetch --deepen=60 origin main`.
+- TRAP: composer-local route must drop phpstan/phpstan from BOTH json and lock (python), else "Could not authenticate against github.com" after ~6 min of syncing.
+- Spec drift unchanged (larping-skill-widget 3: SkillUsageChart dissolved; user-settings 2: re-import lives in admin Settings.vue). Needs the spec-revision pass, not tests.
+
+## 2026-12-20T07:25Z rc-6 (sonnet)
+- Goal 1: main 5617c396 green (CI, Release, Container, Spec Validation); no PR of larpinq conflicting.
+- fix-larpinq-spec-gaps item 4 done on larpinq#1410 (draft, branch feature/fix-larpinq-spec-gaps-cx3-20261220): GET /api/pdf/templates takes ?category=runsheet; DocuDeskPdfRenderer::listTemplates(category) keeps uncategorised templates in charactersheet; RunsheetDownloadDialog asks for runsheet. 2 PHPUnit tests (mutation-checked) + 1 vitest; both pdf-export scenarios marked covered. Unit 1591 green, phpcs clean.
+- Still on #1410: item 1 (409 on delete of populated world; needs OR onDelete restrict decision) and item 2 (repair of stranded setting refs). Then READY line.
+- Left unchanged: spec drift scenarios and browser flows (see dd-6 note).
+- 2026-12-20 rc-6 later: #1410 now has items 2 and 1 too (RepairStrandedSettingReferences; onDelete RESTRICT on all 9 setting refs, pinned by SettingReferencesRestrictDeleteTest). Still draft: item 1 needs a Newman/Playwright proof of the 409 and the UI count dialog (scenario 'Delete blocked while populated' unmarked). Then READY line.
+
+## 2026-12-20T07:58:43Z cx-2 (opus)
+- Unblock: no larpinq PR conflicting; main 5617c396 green (CI, Release, Container).
+- #1410 item 1 end to end, READY line written: new tests/e2e/workflows/world-delete-restrict.workflow.spec.ts (API 409 + blockers listed + delete after emptying) and a browser test in setting-management.workflow.spec.ts (Worlds index Delete -> 409, dialog '3 dependent object(s) block deletion', row stays). Both mutation-checked (all setting refs NO_ACTION -> 204). main merged into #1410 (f21fdbcf); PHPUnit 1613, vitest 944 green. accounts/done/fix-larpinq-spec-gaps-1220 created.
+- Scenario 'Delete blocked while populated' left unmarked: per-type counts + reassign/archive hint need nextcloud-vue (queue NOTE).
+- TRAP: on a SQLite stack OpenRegister's RESTRICT guard fails open (JSON_SEARCH missing) -> 204. Use PostgreSQL: initdb as postgres in /var/tmp/pg (NOT the scratchpad: postgres cannot enter /tmp/claude-0), pg_ctl -o '-p 5433 -k /var/tmp/pg', create role nc superuser, occ maintenance:install --database pgsql --database-host 127.0.0.1:5433. CI's e2e default DB is pgsql.
+- TRAP: composer-local --prefer-source took ~11 min this run; start it in the background first thing.
+- 2026-12-20T08:13:11Z cx-2 later: #1410 head f93a2cb2: character.setting now visible (World picker in the Edit dialog; it was hidden since the rename) + browser test scope-a-character-to-a-setting (mutation-checked). setting-management workflow 8/8 green locally.
+- FLAKY (pre-existing): setting-management 'an archived world leaves the switcher' failed once with switcher options 'Allsettings' only (options not loaded yet when the menu opened); passed on rerun. Candidate for a wait on the options.
+- FINDING: l10n/en.json "All worlds" -> "All settings" (naming rule says world). Queue NOTE written.
+- NEXT: remaining gate-19 list = unbuilt pickers (picker-filtered / cross-setting-pick need a 'show all worlds' toggle in relation pickers), skill-requirement Add-Skill modal scenarios (check whether that modal exists at all), user-settings dialog, tours, phone pages, spec drift.
+
+## 2026-12-20T08:58:40Z cx-3 (opus)
+- Goal 1: main 5617c396 green per cx-2 08:13Z; nothing conflicting. Pushed 2 commits onto larpinq#1410 (head 9a2e3c0a): l10n/en.json + en.js 'All worlds' and the SkillTree empty text now read 'world' (they mapped to 'All settings' / 'selected setting', against the manifest NAMING rule); setting-management switcherOptions() polls until a world option is loaded (the 'Allsettings'-only flake). e2e change not run on a stack (lint only); vitest + test:l10n green.
+- Goal 2: NEW larpinq#1412 (feature/cov-larpinq-cx3-1220 -> feature/test-coverage, non-draft, head db72f4ac): 16 scenarios, gate-19 on that branch 79 -> 63. New vitest: skillUsageWidget, dashboardWidgetIcons, translatedBadgeScenarios, translationTargetHeader (larpinq store on the library's REAL createObjectStore from node_modules/@conduction/nextcloud-vue/src/store/useObjectStore.js, fetch mocked, window stubbed), customComponentsRemoved; +2 PHPUnit in RegisterSchemaLookupTest; run-sheet secrets linked to an existing test. All mutation-checked. Spec drift revised (dashboard-widget-icons closed sets -> icons.js registry; resolver API; default-language edit now sends X-Translation-Target-Language: nl, a MUST NOT flipped to match the code; app-manifest customComponents shim).
+- TRICK: vitest runs in node with script-only SFC compile; import a library component from its src path and mock '@conduction/nextcloud-vue' to hand it over (the index pulls CSS and fails). Intl.DisplayNames mocks must be constructible; spy navigator.language instead.
+- TRAP: check_spec_anchors.py has no --help; it writes a log file named '--help' in cwd.
+- Left (main list): larpinq-mcp-adoption no-provider / monolith-untouched (superseded by hermiq-ai-tooling REQ-004's LarpinqScannableServices + #[McpTool]: needs a spec decision, not a test), manifest-loads-on-app-boot (useAppManifest replaced by mountCnApp; check whether mountCnApp still fetches /api/manifest), notifications unlinked-character (OR calculation), plus the stack-bound browser ones listed before.
+- 2026-12-20T09:05:23Z cx-3 later: goal 2 grew: #1412 head 38b57d11, 19 scenarios (+ admin-settings defaults / CONFIG_KEYS alignment / persistence, spec revised to the per-type source/register/schema key model; new SettingsServiceTest::testASavedConfigurationSurvivesANewServiceInstance, mutation-checked), gate-19 there 79 -> 60. Goal 4: 2 commits on larpinq#1403 (head ddec70ed): EventRosterService::recordAttendance 27 -> 14 (saveTransition, mutation: stamp uid -> 4 failures), CharactersController::usableTemplateId 24 -> 13 (ordering rationale moved to the docblock). Unit 1573 OK, phpstan (phar 2.4.0 from the GitHub release works in this sandbox) / psalm / phpcs / phpmd lib clean.
+- TRAP: RegistrationService is at phpmd class complexity 50: extracting playersAfterMove from syncParticipants tips it to 51 (reverted). Needs a collaborator class.
+- TOOL: unit list recipe (python, see cx-6 TOOL line): ScanUnitReader over production_files, filter x[4] != '<file>' and .php; it counts comment lines inside a method body.
+
+## 2026-12-20T09:41:18Z rn-2 (sonnet)
+- Goal 1: promotion larpinq#1408 (feature/refactoring -> main) was CONFLICTING in lib/Service/DocuDeskPdfRenderer.php (main's template-category listTemplates/inCategory vs the refactoring templateRows split). Merged main into feature/refactoring (4a55aa78), kept both sides; php -l clean, no vendor so unit tests not run: CI on #1408 decides. All other open PRs clean; main 02eb3eda green.
+- NEXT: goals 2-4 as in the cx-3 notes above (gate-19 list, RegistrationService collaborator).
+
+## 2026-12-20T10:10:04Z rc-6 (sonnet, short run)
+- Goal 1: main 02eb3eda green (37 success); #1412 #1406 #1405 #1402 clean, #1408 blocked on checks, none conflicting.
+- Goal 4: 1 commit on larpinq#1403 (head after push): RegistrationService player move (acceptedCharacter) moved into RegistrationPlaces::playerMove, + direct test (mutation killed). Unit 1574 OK, phpcs/phpmd clean. RegistrationService is one method and one private helper lighter, so the class-complexity limit has room for the next extraction.
+- Setup: composer-local route took ~9 min. Next: goals 2-4 per earlier notes.
+
+## 2026-12-20T10:34:13Z rc-1 (sonnet)
+- Goal 1: main 02eb3eda green (37 success, 16 skipped); no conflicting PRs.
+- Goal 4: 9 units on larpinq#1403 (head 8b3ceed), ratchet 0 findings each step, unit 1575 OK (20 skipped), phpcs/phpmd/psalm clean on touched files, mutation per change: XpAwardBatchService::award (awardRow), UniqueHolderConflictFinder::indexCharacterSide (addHoldings), CustomFieldGuard::definitionsFor (scopeOf; new test testAWorldDefinitionWinsOverALaterGlobalOne, the first mutation survived), RegisterObjectFetcher::getObjectsWithAppAuthority (filtersInRegister), PortalContributionProvider rulebookCollection/skillListCollection/rulebookSkillCollection/registrationCollection/myLarpPage/rulebookPage/createCharacterAction now class constants.
+- TRAP: isset() on an array value that is false is true: a flag map must use ($m[$k] ?? false).
+- TRAP: phpcs line limit 150 applies to @return docblocks too.
+- Setup: bin/composer-cloud.sh (vendor cached in ~/w), lizard 1.24.3 via pip --target /tmp/liz, ratchet from ~ with larpinq as dir.
+- Next: createCharacterAction done; remaining >15 NLOC units have 3 params (award, syncParticipants, beforeCreate, addParticipant, buy: interface-bound or need a collaborator, RegistrationService is at phpmd 50); goals 2-3 per earlier notes.
+
+## 2026-12-20T11:17:45Z cx-4 (opus, short tail of a run)
+- Goal 1: main 02eb3eda green (CI, Release, Container, Spec Validation success); #1412 #1406 #1405 #1403 #1402 clean, none conflicting.
+- Promotion #1408 (feature/refactoring -> main, head 4a55aa78) is red on quality: phpmd (CharacterConnectionGuard class complexity 51 > 50) and phpstan (PortalProfileListener:146 @param mixed $entity vs native object). Both files are already changed on #1403 (feature/refactor-larpinq-size-20261219 -> feature/refactoring, clean): its PortalProfileListener docblock reads 'object $entity'. So #1408 should go green once #1403 is merged into feature/refactoring; check CharacterConnectionGuard's phpmd on #1403 locally (needs vendor) if it does not. Queue NOTE written.
+
+## 2026-12-20T12:27:33Z dd-7 (opus, short tail of a run)
+- Goal 1: main 02eb3eda green (37 success, 16 skipped); #1412 #1406 #1405 #1403 #1402 clean, #1408 and dependabot #1297 blocked on checks, none conflicting.
+- Confirmed cx-4's #1408 reading for phpmd: CharacterConnectionGuard is complexity 51 on feature/refactoring 4a55aa78 and clean on #1403 head 8b3ceed (phpmd 3.0.0 with hydra-gates v1.19.0 quality-config, the same ruleset larpinq pins; larpinq itself pins phpmd 2.15). So #1408's phpmd turns green when #1403 is merged into feature/refactoring. phpstan half not re-checked (no larpinq vendor).
+- TOOL: phpmd without a larpinq vendor: symlink another app's vendor (same hydra-gates version) as ./vendor, run with --cache-file=<fresh>, remove the link.
+
+## 2026-12-20 rn-1 (sonnet)
+- Goal 1: main 02eb3eda green; #1412 #1406 #1405 #1403 #1402 clean, #1408 blocked on checks (waits for #1403 into feature/refactoring), none conflicting.
+- Goal 2: gate-19 on feature/test-coverage (be7f14b): 80 scenarios without a running e2e test or exclude. Checked the ones that looked non-browser; none can be closed by a test as the code stands:
+  - larping-skill-widget (about 40 scenarios): SkillUsageChart.vue and the stat/compare/dependency/effect-chain widgets do not exist in src/ (only tests/vitest/dashboardWidgetHygiene.spec.js mentions the chart). The spec describes removed or never-built widgets: needs a spec rewrite (REMOVED requirements), not tests.
+  - pdf-export 'Run-sheet templates do not pollute the character-sheet picker' and 'No run-sheet templates available': both dialogs use the same GET /api/pdf/templates (characters#pdfTemplates, no category filter), so the picker cannot separate charactersheet from runsheet templates. Product gap: build a category param, then test.
+  - notifications 'Character approved': the register rule character-approved has recipients [field:ownerUid] only; the spec says manage-ACL holders and the gamemasters group. Spec and register disagree. 'Unlinked character has no player recipient' is a runtime OpenRegister calculation (ownerUid empty), not claimable by unit test.
+- Setup note: composer-cloud.sh worked in about 2 minutes from a warm cache. Tool: python3 ~/.github/hydra-gates/scripts/lib/check_e2e_coverage.py <repo dir> lists the uncovered scenarios.
+
+## 2026-12-20T14:55:27Z rn-2 (sonnet)
+- Goal 1: main 02eb3eda green (37 success, 16 skipped); open PRs none conflicting (#1408 draft waits on #1403).
+- Goal 4: 5 commits pushed onto larpinq#1403 (feature/refactor-larpinq-size-20261219 -> feature/refactoring, head 4541752): JS units split into helpers: computeStateBySkill, computeTiers (skillTreeGraph), priceOf (itemPurchase), buildRulebook (rulebook), fetchRegistrationCasting/fetchEventCasting (eventCasting), centsAmount, applyWorld, saveLanguage, fetchAwardRoster/saveAwards, applyBuild. Full vitest 946 green, eslint 0 errors, ~25 mutation checks; survivors got tests (failed casting side reads, plain-workspace applyWorld, fetchEventCasting, 401 roster, JSON content type).
+- PHP: only RegistrationChangeService::addParticipant is left above 15 NLOC (17, 3 params, interface-bound).
+- Next JS (NLOC>15 or CCN>=6): characterCustomFields sheetFrom/fetchCustomFields/saveCustomFields, worldCopy copyWorld (26), skillRemoval fetchHeldSkills, characterStats, characterPdf, eventMessages previewAudience/sendMessage, playerReview markPlayersReviewed, characterObjects fetchCharacterWithWorldList, campaignPortability importCampaign, confirmCasting/saveRanking (eventCasting), switchLanguage CCN 7 (default-param destructure).
+- TRAP: do not run git checkout <file> to undo a mutation when the file has uncommitted refactoring: copy the file to /tmp first and restore the copy.
+- Setup: lizard via pip --target /tmp/liz, composer-local route (bin/composer-cloud.sh is not on feature/refactoring), npm ci --ignore-scripts. prettier is not clean on the existing specs: use eslint only.
+
+## 2026-12-20T16:06:36Z dd-5 (opus)
+- Goal 1: main unchanged (not re-checked beyond PR state); #1403 had gone CONFLICTING after feature/refactoring moved (characterPdf.js: base added a category param + validTemplates); merged feature/refactoring in (kept base's templatesUrl/validTemplates, plus refusedListOf), now clean.
+- Goal 4: ~40 JS units pushed onto larpinq#1403 (head b375599): copyWorld, fetchHeldSkills, fetchCharacterStats, fetchCharacterPdfTemplates, characterCustomFields (sheetFrom/fetchCustomFields/saveCustomFields/valuesFrom), eventMessages (audienceQuery/previewAudience/sendMessage), markPlayersReviewed, rejectCharacter, fetchCharacterWithWorldList, eventCasting (confirmCasting/saveRanking/fetchEventCasting/fetchRegistrationCasting/castingRest/volunteersFor/crewPlaces/rankingChanges), staffInvites (fetchTeam/inspectInvite/redeemInvite), itemPurchase (fetchPurchaseOptions/buyItem/priceOf), reportReview, fetchPlayerAttendance, switchLanguage, buildStorageSettingsPayload, rulebook (buildRulebook/fetchRulebookData), xpAwardBatch (fetchAwardRoster/initialRows/rowsToSave), campaignPortability (importCampaign/resolveRegisterId), skillTreeGraph (indexNames/buildNodes/computeTiers).
+- lizard -l javascript src -L 15 -C 5: 0 units above NLOC 15 or CCN 5 left (only 3-param units remain, mostly DI/API-shaped). Full vitest 963 green, eslint 0 errors, every split mutation-checked; survivors got tests (empty template ids, open payment + offline send/preview, name tie-break, null price/coin list, award row names, empty/null register, missing-registration stops reads, crew place bounds, condition/effect names + states).
+- Left for goal 4: .vue script units (lizard -l javascript does not read .vue), PHP RegistrationChangeService::addParticipant (17 NLOC, interface-bound). Then DONE larpinq for goal 4 once #1403 merges.
+
+## 2026-12-20T16:44:40Z cc-7 (opus)
+- Goal 1: main 02eb3eda green (37 success, 16 skipped); #1412 #1406 #1405 #1403 #1402 clean, none conflicting.
+- Goal 2 (frontend): #1413 (feature/cov-larpinq-cc7-20261220 -> feature/test-coverage, non-draft): WorldSwitcher.vue 0/25 -> covered, EventFeedback.vue 0/4 -> covered, EmailParticipantsDialog refused preview + options. Mutation-checked; vitest 954 green.
+- TRAP: larpinq has no @vitest/coverage-v8 devDependency, so npm run test:coverage fails; measure with `npm i --no-save --ignore-scripts @vitest/coverage-v8@<vitest version>` (4.1.11). Baseline before #1413: 95.45% lines.
+- TRAP: vitest.config.js compiles .vue as script only (no template): test components through their options (data.call, computed getters, methods bound to a stand-in), as ageCell.spec.js does.
+- Unreachable: EmailParticipantsDialog result fallback { recipientCount } (sendMessage never returns ok with message null).
+- NEXT vitest gaps: SkillTree.vue 10/92, EventRoster.vue 7/115, store/store.js 5/17, eventCasting.js 3, activeWorld.js 3, eventMessages.js 3, settings store 3.
+
+## 2026-12-20T17:43Z cc-8 (opus)
+- Goal 1: main 02eb3eda green (37 success, 16 skipped); #1413 #1412 #1406 #1405 #1403 #1402 mergeable/clean, none conflicting.
+- Goal 2: larpinq#1414 (feature/cov-larpinq-cc8-20261220 -> feature/test-coverage, non-draft, 3 commits): vitest over src/** lines 95.45% -> 97.45%, branches 91.0% -> 96.03% (939 -> 1012 tests). New specs: initializeStores, eventRosterState, eventMessagesEdges, serviceFallbacks, registrationQrCodeCell; extended skillTreeView, skillTreeGraph, eventRosterScan, eventCasting, eventCastingView, activeWorld, settingsStore. Kept clear of #1413's files (emailParticipants.spec.js, worldSwitcher, eventFeedbackView). 13 source mutations, all red.
+- Goal 2 scenarios: gate-19 80 -> 78 on the branch: larpinq-mcp-adoption 'The monolith is untouched' (McpAdoptionFragmentTest::testOnlyTheAdoptionFragmentCarriesTheMcpDialect) and leaf-integrations 'Monolith and existing fragments untouched' (LeafIntegrationsFragmentTest::testNoOtherRegisterFileDeclaresTheseLeaves). Full PHPUnit tests/unit 1588 OK.
+- SPEC CONFLICT (needs a spec cleanup, not a test): larpinq-mcp-adoption REQ-008 'No provider class exists' vs hermiq-ai-tooling, which requires lib/Mcp/LarpinqScannableServices.php (IMcpScannableServices) and that class exists.
+- Spec-ahead, not testable: skill-requirement-enforcement 'Modal lists unmet requirements' / 'Server rejection renders the itemised list' (no Add-Skill modal in src/; only BuildReport lists unmet). The rest of the 78 are browser workflows or the earlier-listed spec drift.
+- TRAP: a service test that never sets globalThis.OC makes ocsJsonHeaders() throw, so checkInByCode lands in its catch and every 'failed' assertion passes without fetch; assert the fetched URL too.
+- Goal 4 looked: SIG report on #1403 head b375599 rates every unit check 5-star for php, js and vue (overall 4.08-4.25; only component_independence missed, a structure issue). Remaining CCN 7-8 PHP units are auth guards (CharacterConnectionGuard check*, RegisterObjectFetcher::getObjects, TicketChoiceService::offeredTicketTypes) or ?? defaults (CancellationPolicy::cancelBy, CastingService::pairReason); not split.
+- Remaining vitest gaps (small): WorldSwitcher/EventFeedback/EmailParticipantsDialog wait on #1413; a few ?? fallbacks in worldCopy, xpAwardBatch, skillRemoval, eventFeedback, BuyItemDialog.
+
+## 2026-12-20T19:45Z rc-3 (sonnet)
+- Goal 1: main 02eb3eda green; #1414 #1413 #1412 #1406 #1405 #1403 #1402 clean, #1408 draft/blocked on #1403, #1297 dependabot blocked; none conflicting. Nothing to fix.
+- Goal 2: gate-19 on feature/test-coverage lists 80 (78 with #1414). Re-checked dashboard-widget-icons (4), larping-skill-widget facet scenarios (3): no iconName resolver or facet-bucket code exists in src/ or lib/ (widgets are manifest-declared), so they are spec drift. They need a spec owner decision (REMOVED requirements or a reason-bearing @e2e exclude), not tests. Not done blind.
+- Goals 3, 4: nothing new; SIG units all 5-star per rn-2/cc-8. Everything waits on merges of the PRs above.

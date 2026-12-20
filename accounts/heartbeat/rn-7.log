@@ -48,4 +48,46 @@
 2026-12-20T05:47:24Z rn-7 end app-integriq checked only: main green, no conflicts, no code
 - 2026-12-20T05:47:24Z rn-7 run-end 33m reason:other: humaniq goals 2+4 batch pushed (#1628, #1626), next app lane (integriq) needs a ~12 min setup that did not fit the remaining time lanes:app-humaniq,app-integriq
 2026-12-20T06:15:08Z rn-7 start
-2026-12-20T06:30:31Z rn-7 end app-keepiq green:yes scenarios:n/a perf:0 sig:2 units
+2026-12-20T06:52:34Z rn-7 end app-keepiq green:yes scenarios:n/a perf:0 sig:7 units
+- 2026-12-20T06:52:34Z rn-7 run-end 37m reason:other: keepiq SIG batch pushed at 37m (#2346 fc32bca4), remaining SecretListQuery split does not fit the rest of the run lanes:app-keepiq
+2026-12-20T07:15:04Z rn-7 start
+2026-12-20T07:51:42Z rn-7 end app-decidiq green:yes scenarios:n/a perf:0 sig:25 units
+- 2026-12-20T07:51:42Z rn-7 run-end 36m reason:other: decidiq SIG batch of 25 units pushed and verified (#3105 87fc1a84); context large after four verify batches, state saved for the next owner lanes:app-decidiq
+2026-12-20T09:14:28Z rn-7 start
+2026-12-20T09:47:30Z rn-7 end jira-strippenkaart-shillinq-1220 jira-migration#6 + shillinq#4067 ready, local load read back
+2026-12-20T09:48:02Z rn-7 end app-openregister check only, reds already owned
+- 2026-12-20T09:48:02Z rn-7 run-end 33m reason:other: lane done to its waiting point (2 PRs ready) and app-openregister checked with ~4 min left, too short for a new unit lanes:jira-strippenkaart-shillinq-1220,app-openregister
+- 2026-12-20T09:48:13Z rn-7 run-end 34m reason:other: correction of the line above, about 11 min were left, not 4. Ended because the only free lanes were app-openregister (all main reds already owned by open PRs) and waiting lanes; a new OR coverage unit needs a ~9 min composer setup first lanes:jira-strippenkaart-shillinq-1220,app-openregister
+2026-12-20T10:14:28Z rn-7 start
+2026-12-20T10:47:07Z rn-7 end app-opencatalogi green:yes scenarios:86->86 perf:0 sig:25 units
+2026-12-20T10:47:40Z rn-7 end perf-opencatalogi items 0/3 PR #3804 (waits on merge)
+- 2026-12-20T10:47:40Z rn-7 run-end 33m reason:other: app-opencatalogi goal 4 pushed (#3803 +25 units); perf-opencatalogi only waits on #3804; ~10 min left is less than an app lane's composer setup (~11 min) lanes:app-opencatalogi,perf-opencatalogi
+2026-12-20T11:14:36Z rn-7 start
+2026-12-20T11:21:54Z rn-7 end app-openregister green:n (phpmd ~945 structural + PHPUnit skip until .github#1149) scenarios:none perf:0 sig:0
+- 2026-12-20T11:22:06Z rn-7 run-end ~7m reason:context-full (goal-1 batch pushed; sandbox clock looked frozen so minutes are unreliable) lanes:app-openregister
+2026-12-20T13:14:41Z rn-7 start
+2026-12-20T13:25:40Z rn-7 end launchpad-no-admin-templates-1220 task 4a/4b on #4547 (draft), 4c+6 left
+- 2026-12-20T13:25:40Z rn-7 run-end ~40m reason:other: lane milestone pushed (task 4a/4b); 4c is a large e2e rewrite that needs a live Playwright stack, so it is left for a fresh run, and context was filling (sandbox clock unreliable, minutes estimated) lanes:launchpad-no-admin-templates-1220
+2026-12-20T14:15:23Z rn-7 start
+2026-12-20T14:47:27Z rn-7 end or-phpmd-coupling CouplingBetweenObjects: 285->277
+- 2026-12-20T14:47:27Z rn-7 run-end ~33m reason:other: lane milestone pushed (8 classes on #16493) and context filling; AuditHashService left for a fresh run lanes:or-phpmd-coupling
+2026-12-20T15:14:53Z rn-7 start
+2026-12-20T16:02:57Z rn-7 end thematiq-css-consolidation thematiq#3654 verified, READY queued
+- 2026-12-20T16:02:57Z rn-7 run-end 52m reason:goal-done (one lane verified to READY; past 50 min) lanes:thematiq-css-consolidation
+2026-12-20T16:15:32Z rn-7 start
+2026-12-20T16:46:03Z rn-7 end app-launchpad green:yes scenarios:0->0 perf:0 sig:9 units (#4552)
+- 2026-12-20T16:46:03Z rn-7 run-end 31m reason:other: goal-4 batch verified and pushed (#4552); the next units (flowScaled, DI constructors, controllers) need more than the 14 minutes left lanes:app-launchpad
+2026-12-20T17:15:06Z rn-7 start
+2026-12-20T17:36:15Z rn-7 end app-buildiq green:yes scenarios:covered 328->285 uncovered perf:0 sig:0
+2026-12-20T18:15:59Z rn-7 start
+2026-12-20T18:24:36Z rn-7 end thematiq-new-menu-1220 READY pipelinq#5434
+2026-12-20T18:25:20Z rn-7 end perf-nextcloud-vue items 0/4 PR none (lever b already done, noted)
+2026-12-20T18:53:05Z rn-7 end app-shillinq green:yes scenarios:none perf:0 sig:18 units (#4064)
+- 2026-12-20T18:53:05Z rn-7 run-end 37m reason:other: 4 pushes on shillinq#4064 this run (push budget per PR), and the ~5 min left is too short to set up another app lane (composer install alone ~4 min) lanes:thematiq-new-menu-1220,perf-nextcloud-vue,app-shillinq
+2026-12-20T20:15:31Z rn-7 start
+2026-12-20T20:16:19Z rn-7 end jira-data-completeness-1220 waiting (#16492 decision, local load)
+2026-12-20T20:31:48Z rn-7 end integriq-jira-tempo-sync-1220 openregister#16508 + humaniq#1634 (historic leave keeps state)
+2026-12-20T20:32:54Z rn-7 end conduction-boards-gap-1217 note only (Shell harness URL candidate)
+2026-12-20T20:36:52Z rn-7 end app-buildiq no push (class limits, notes)
+- 2026-12-20T20:37:08Z rn-7 run-end 21m reason:other: sandbox clock reads 21m, but the run also spent about 12 minutes of real time on two composer installs (humaniq, buildiq), so it is longer than the clock shows; four lanes worked and the free rest is waiting, laptop-bound (boards demo) or a security-critical broker change (integriq decision 2) that should not be started at the end of a run lanes:jira-data-completeness-1220(waiting, FOR-RUBEN updated),integriq-jira-tempo-sync-1220(openregister#16508 + humaniq#1634),conduction-boards-gap-1217(note),app-buildiq(no push, class limits)
+2026-12-20T21:19:11Z rn-7 done jira-strippenkaart-shillinq-1220 (jira-migration#6 + shillinq#4067 merged)

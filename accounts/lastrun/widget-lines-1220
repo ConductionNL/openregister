@@ -1,0 +1,1 @@
+2026-12-20T17:23:14Z cc-7 nextcloud-vue#3630 READY: stray '…' after the row check in Mijn taken = check cell kept 12px td padding (bare-class padding:0 outranked), Launchpad's fixed-layout ellipsis rule squeezed the 44px button to 20px; reset at td level + e2e (fails before fix). Lane complete.

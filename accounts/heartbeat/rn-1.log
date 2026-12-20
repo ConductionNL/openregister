@@ -54,3 +54,36 @@
 2026-12-20T06:36:58Z rn-1 end app-thematiq green:yes scenarios:0 perf:0 sig:0 (thematiq#3641 generator fix)
 2026-12-20T06:37:15Z rn-1 end app-buildiq green:yes scenarios:0 perf:0 sig:0 (checked only)
 - 2026-12-20T06:37:15Z rn-1 run-end 25m reason:other: thematiq fixed (#3641); buildiq main green with no conflicts, its leftovers need a ~10 min composer/lizard setup and a long SIG batch, not started lanes:app-thematiq,app-buildiq
+2026-12-20T07:32:35Z rn-1 start
+2026-12-20T07:33:02Z rn-1 end app-stackiq no-change
+2026-12-20T07:46:15Z rn-1 end app-learniq 3 units split on #3510
+- 2026-12-20T07:46:15Z rn-1 run-end 47m reason:context-full lanes:app-stackiq,app-learniq
+2026-12-20T08:32:40Z rn-1 start
+2026-12-20T09:08:07Z rn-1 end app-dossiq green:unchanged(#10034 waits on pool-merge fix) units:14 (dossiq#10090)
+- 2026-12-20T09:08:07Z rn-1 run-end 35m reason:other: one lane worked (app-dossiq goal 4), stopped on context size lanes:app-dossiq
+2026-12-20T10:32:54Z rn-1 start
+2026-12-20T10:33:34Z rn-1 end app-planninq nothing code-doable; other free lanes (perf-dossiq waiting on decision, perf-learniq all built, app-* worked within the last 30 min)
+- 2026-12-20T10:33:34Z rn-1 run-end 9m reason:other: every p<=3 lane done/leased/waiting or worked in the last 30 min; planninq unchanged lanes:app-planninq
+2026-12-20T11:32:47Z rn-1 start
+2026-12-20T11:33:13Z rn-1 end perf-nextcloud-vue no actionable library item, no PR
+- 2026-12-20T11:33:13Z rn-1 run-end 0m reason:other: only the nextcloud-vue perf lane was taken; its open items are [L] or wait on opencatalogi#3804, and no stack is built here; stopped early to avoid empty spend lanes:perf-nextcloud-vue
+2026-12-20T13:32:47Z rn-1 start
+2026-12-20T13:33:28Z rn-1 end app-versioniq green:yes nothing-to-do
+2026-12-20T13:35:13Z rn-1 end app-larpinq green:yes scenarios:80->80 (none claimable, drift recorded)
+- 2026-12-20T13:35:37Z rn-1 run-end 4m(clock) reason:other: versioniq, stackiq, larpinq checked and saturated (main green, PRs clean, remaining scenarios not claimable: spec drift/product gaps recorded), planninq and others waiting on feature/* merges; no new code lanes:app-versioniq,app-stackiq,app-larpinq,app-planninq
+2026-12-20T15:32:48Z rn-1 start
+2026-12-20T15:33:45Z rn-1 end perf-hermiq waiting on #2483 (0/1)
+2026-12-20T15:51:03Z rn-1 end app-integriq green:yes scenarios:0 perf:0 sig:0 (tests written, push refused)
+- 2026-12-20T15:51:03Z rn-1 run-end 19m reason:other: auto mode refused push and PR creation, not retried per WORKER.md rule 3 lanes:app-integriq,perf-hermiq
+2026-12-20T16:33:11Z rn-1 start
+2026-12-20T16:34:21Z rn-1 end app-dossiq pushed AfterCommitQueue fix dossiq#10116
+- 2026-12-20T16:34:21Z rn-1 run-end 1m reason:other: sandbox stack/lint setup for coverage or SIG batch not started; main-green fix landed as PR, remaining goals left to other app-dossiq owners (3 SIG PRs already open) lanes:app-dossiq
+2026-12-20T17:32:48Z rn-1 start
+2026-12-20T17:40:43Z rn-1 end app-opencatalogi green:yes scenarios:n/a perf:0 sig:16 units
+- 2026-12-20T17:40:43Z rn-1 run-end 9m reason:context-full (clock showed 17:32 to 17:41) lanes:app-opencatalogi
+2026-12-20T19:33:05Z rn-1 start
+2026-12-20T19:42:47Z rn-1 end app-dossiq green:yes(budget variance) scenarios:- perf:0 sig:1 unit
+- 2026-12-20T19:42:47Z rn-1 run-end 9m reason:other: low budget of progress, composer install took 15m; lanes:app-dossiq
+2026-12-20T20:33:19Z rn-1 start
+2026-12-20T20:34:28Z rn-1 end app-keepiq main green, nothing small left, no push
+- 2026-12-20T20:34:28Z rn-1 run-end 1m reason:other: keepiq goals 2-4 have no small items left per notes 5 earlier owners; main green on all apps except nightly capture/release jobs; lanes:app-keepiq

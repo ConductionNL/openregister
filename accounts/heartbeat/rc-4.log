@@ -132,3 +132,30 @@
 - 2026-12-20T04:57:44Z rc-4 run-end 35m reason:context-full lanes:app-dossiq
 2026-12-20T05:49:36Z rc-4 start
 2026-12-20T05:49:36Z rc-4 budget-stop ?/89 (coordinating reserve: week >=85%)
+2026-12-20T07:49:32Z rc-4 start
+2026-12-20T07:49:32Z rc-4 budget-stop ?/89 (coordinating reserve: week >=85%; USAGE row stale but week cannot drop before Dec 24)
+- 2026-12-20T07:49:32Z rc-4 run-end 1m reason:other: budget guard, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T08:49:36Z rc-4 start
+2026-12-20T08:49:36Z rc-4 budget-stop 5h?/89 (coordinating reserve: week>=85)
+- 2026-12-20T08:49:51Z rc-4 run-end 1m reason:other: budget guard (rc coordinating reserve, week 89% >= 85%) lanes:none
+2026-12-20T09:49:36Z rc-4 start
+2026-12-20T09:49:36Z rc-4 budget-stop 5h?/89 (coordinating reserve: week>=85, ROSTER 20 Dec 05:09Z)
+- 2026-12-20T09:49:36Z rc-4 run-end 1m reason:other: budget guard (rc coordinating reserve, week 89% >= 85%) lanes:none
+2026-12-20T10:49:43Z rc-4 start
+2026-12-20T10:49:43Z rc-4 budget-stop ?/89 (coordinating reserve, week>=85 per ROSTER 20 Dec 05:09Z; USAGE older than 45m)
+- 2026-12-20T10:49:43Z rc-4 run-end 1m reason:other: budget guard (rc coordinating reserve, week 89% >= 85%) lanes:none
+2026-12-20T11:49:09Z rc-4 start
+2026-12-20T11:49:09Z rc-4 budget-stop ?/93 (coordinating account reserve: week>=85)
+2026-12-20T12:49:10Z rc-4 start
+2026-12-20T12:49:10Z rc-4 budget-stop coordinating-reserve: week 93% (usage 11:08Z) > 85%, roster 89% on 20 Dec
+2026-12-20T13:50:30Z rc-4 start
+2026-12-20T13:50:30Z rc-4 budget-stop coordinating-reserve: week 93% (usage 12:32Z), roster 89% > 85%
+- 2026-12-20T13:50:40Z rc-4 run-end 1m reason:other: budget guard (rc coordinating reserve) lanes:none
+2026-12-20T14:49:47Z rc-4 start
+2026-12-20T14:49:47Z rc-4 budget-stop coordinating-reserve: week 93% (usage 11:08Z, week resets Dec 24), roster says coordinating (stop at 85%)
+- 2026-12-20T14:49:47Z rc-4 run-end 1m reason:other: budget guard (rc coordinating reserve) lanes:none
+2026-12-20T15:49:30Z rc-4 start
+2026-12-20T15:49:45Z rc-4 budget-stop coordinating-reserve: last known week 93% (usage 11:08Z, stale but above the 85% reserve; roster says coordinating)
+- 2026-12-20T15:49:45Z rc-4 run-end 1m reason:other: budget guard (rc coordinating reserve, week 93%) lanes:none
+2026-12-20T18:49:25Z rc-4 start
+2026-12-20T18:49:25Z rc-4 budget-stop ?/98 (rc coordinating account, week over 85% reserve; USAGE row 17:07Z stale but ROSTER says 89% already at 05:09Z)

@@ -1,1 +1,1 @@
-2026-12-20T03:56:57Z release of nextcloud-vue development (#3617 merged 20 Dec) to dossiq for the live CnDashboardGrid re-profile; dialogs-alias + l10n-loading contract decisions. In-flight GET dedupe already in library (useObjectStore _inflightObjectFetches + liveUpdates dedupedFetchObject/Collection); left duplicates are app-side raw reads (dossiq)
+2026-12-20T18:25:20Z waits on the fleet decisions: @nextcloud/dialogs webpack aliases (eager-chunk item) and the l10n catalogue contract

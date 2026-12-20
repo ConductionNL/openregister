@@ -1,1 +1,1 @@
-2026-12-20T06:36:58Z rn-1 fix component-scopes generator thematiq#3641; remaining thematiq rows are browser/spec disagreements
+2026-12-20T20:52:18Z cc-7 app-thematiq: thematiq#3658 +75 sig units in 14 batches (head 5d999fd3, gate-122 0 findings), 3 gap tests; main green; cov PRs 3617-3650 still unmerged

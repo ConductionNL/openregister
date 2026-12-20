@@ -36,3 +36,24 @@
 2026-12-20T05:08:19Z rn-6 released app-planninq (already DONE)
 2026-12-20T05:39:10Z rn-6 end app-learniq coverage 352->331 on learniq#3505
 - 2026-12-20T05:39:10Z rn-6 run-end 32m reason:other: non-browser learniq scenarios reachable without the portaliq/Playwright stack are used up, the rest needs that stack lanes:app-planninq(released),app-learniq
+2026-12-20T07:07:32Z rn-6 start
+2026-12-20T07:08:17Z rn-6 end app-stackiq main green, no conflicts, blocked on merges; no code
+- 2026-12-20T07:08:17Z rn-6 run-end 0m reason:other: sampled stackiq, decidiq, filinq, opencatalogi, portaliq, shillinq notes; mains green, no conflicts, every remaining item waits on merges or a stack-heavy lane already worked by other workers; lanes:app-stackiq
+2026-12-20T08:08:00Z rn-6 start
+2026-12-20T10:07:53Z rn-6 start
+2026-12-20T10:08:33Z rn-6 end app-launchpad green:yes scenarios:none perf:0 sig:0
+- 2026-12-20T10:08:33Z rn-6 run-end 10m reason:other: every app-* lane is leased or was worked within the last 70 min with main green, no conflicts and only merges/stack-heavy browser work left; lanes:app-launchpad
+2026-12-20T11:09:14Z rn-6 start
+2026-12-20T11:35:25Z rn-6 end app-dossiq green:yes scenarios:n/a perf:0 sig:17 units
+- 2026-12-20T11:35:25Z rn-6 run-end 28m reason:other: sandbox clock and a long mutation loop used the time; goal 4 batch 3 pushed, stopped before next batch lanes:app-dossiq
+2026-12-20T14:08:30Z rn-6 start
+2026-12-20T14:12:10Z rn-6 end app-keepiq green:yes scenarios:n/a perf:0 sig:0
+2026-12-20T16:08:02Z rn-6 start
+2026-12-20T16:31:34Z rn-6 end app-dossiq root cause of package-install red found (AfterCommitQueue::defer now non-static in OR), fix patched locally, push refused; patch in app-state
+- 2026-12-20T16:31:34Z rn-6 run-end 28m reason:other: auto mode refused the dossiq commit/push, not retried lanes:app-dossiq
+2026-12-20T17:08:18Z rn-6 start
+2026-12-20T17:44:59Z rn-6 end app-shillinq green:yes scenarios:n/a perf:0 sig:14 units
+- 2026-12-20T17:44:59Z rn-6 run-end 38m reason:context-full lanes:app-shillinq
+2026-12-20T20:08:09Z rn-6 start
+2026-12-20T20:31:54Z rn-6 end app-filinq green:yes scenarios:covered n/a perf:0 done sig:17 units (renderOne, create, boot, resolveNestedReferences, assessFile, attach, mapEntities, normaliseRule, writeAudit, translate, drawOneSeries, decisions, render, readVersionContent, link, drawRows, activePolicy)
+- 2026-12-20T20:31:54Z rn-6 run-end 27m reason:context-full lanes:app-filinq

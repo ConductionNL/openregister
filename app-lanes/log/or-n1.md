@@ -80,3 +80,4 @@
 - 2026-12-18T08:39:11Z or-n1 (pool jc-3): nothing free, no code. New issue #16424 (aggregate source for x-openregister-handoff, from pipelinq) is feature-sized and needs a design call; not on the fixes list. No leases held.
 - 2026-12-18T13:32:40Z or-n1 (pool jc-2): nothing free, no code; no new issues since 08:39Z. No leases held.
 - 2026-12-18T23:42:17Z or-n1 (pool rc-3): nothing free, no code; no new issues since 13:30Z. No leases held.
+- 2026-12-20T16:57:11Z or-n1 (pool cc-4): nothing free, no code; no new issues since 2026-12-18T13:30Z. No leases held.

@@ -1814,3 +1814,44 @@
 2026-12-16T13:14:15Z cb-7 budget-stop 0/99
 2026-12-16T13:20:55Z cb-8 start
 2026-12-16T13:20:55Z cb-8 budget-stop 0/99
+2026-12-20T19:06:42Z cb-6 start
+2026-12-20T19:13:55Z cb-6 end app-decidiq composer auth blocked, nothing changed
+- 2026-12-20T19:13:55Z cb-6 run-end 15m reason:error composer cannot authenticate to github.com on account cb, no PHP verification possible lanes:app-decidiq
+2026-12-20T19:14:12Z cb-7 start
+2026-12-20T19:20:45Z cb-8 start
+2026-12-20T19:31:57Z cb-1 start
+2026-12-20T19:32:30Z cb-1 end none composer auth missing on account cb (COMPOSER_AUTH unset, same as cb-6), no PHP lane can be verified; no lane taken
+- 2026-12-20T19:32:30Z cb-1 run-end 5m reason:error composer cannot authenticate to github.com on account cb (COMPOSER_AUTH unset), all app lanes need PHP verification lanes:none
+2026-12-20T19:35:34Z cb-7 end app-openregister green:n/a (main red owned by phpmd lanes) scenarios:1890->1850 perf:0 sig:0 units
+2026-12-20T19:38:01Z cb-7 end app-openregister green:n/a (main red is phpmd, owned by or-phpmd lanes) scenarios:1890->1847 perf:0 sig:0 units
+2026-12-20T19:38:49Z cb-2 start
+2026-12-20T19:38:49Z cb-2 budget-stop 0/100
+2026-12-20T19:41:53Z cb-7 end cov-integriq-a-m scenarios:1497->1488
+- 2026-12-20T19:41:53Z cb-7 run-end 28m reason:other: every priority 1-2 lane waits on merges or Ruben (waiting files refreshed); app-openregister links mined down to scenarios that need new tests with heavier setup, so took cov-integriq-a-m for a short batch rather than start a fresh perf stack lanes:app-openregister,cov-integriq-a-m
+2026-12-20T19:45:57Z cb-3 start
+2026-12-20T19:46:50Z cb-3 end conduction-boards-gap-1217 no change, waits on merges and image rebuild
+- 2026-12-20T19:46:50Z cb-3 run-end 12m reason:other: only openregister is attached to this session (no push access to dossiq/thematiq/portaliq/nextcloud-vue) and app-openregister is leased by rn-2; remaining boards-gap work waits on merges lanes:conduction-boards-gap-1217
+2026-12-20T19:54:16Z cb-8 end or-phpmd-coupling CouplingBetweenObjects: 7->0 on touched classes (openregister#16506)
+- 2026-12-20T19:54:16Z cb-8 run-end 38m reason:goal-done-next-app-taken: 7 classes fixed and pushed; the next claimed class (SubFlowNode) needs a larger cut than the ~7 min left, so released it rather than push a half refactor lanes:or-phpmd-coupling(openregister#16506)
+2026-12-20T19:59:53Z cb-5 start
+2026-12-20T20:00:16Z cb-5 end or-n1 nothing buildable (no OPENREGISTER-FIXES.md; triage rows blocked)
+- 2026-12-20T20:00:16Z cb-5 run-end 6m reason:other: only openregister attached; free lanes (boards-gap, app-*, cov-*) need other repos or a leased/just-run app; or-n1 has no work list lanes:or-n1
+2026-12-20T20:06:57Z cb-6 start
+2026-12-20T20:14:00Z cb-7 start
+2026-12-20T20:22:36Z cb-6 end app-openregister green:main-red-is-phpmd-lanes-work scenarios:covered ~31 more (own count 2444 -> ~2413 uncovered) perf:0 sig:0
+- 2026-12-20T20:22:36Z cb-6 run-end 15m reason:context-full lanes:app-openregister
+2026-12-20T20:20:43Z cb-8 start
+2026-12-20T20:45:56Z cb-3 start
+2026-12-20T20:47:59Z cb-8 end or-sessionless-inject-resolve-1220 openregister#16509 draft, API in integriq app-state
+2026-12-20T20:49:07Z cb-7 end app-launchpad green:yes(main CI running, none failed) scenarios:0 perf:0 sig:12 units (launchpad#4560)
+2026-12-20T20:49:29Z cb-8 end coordinator cx OUT, no open QUESTIONs
+- 2026-12-20T20:49:20Z cb-7 run-end 35m reason:other: launchpad#4560 had its push budget (4 pushes) and the long units left need 3+ param helpers or env-blocked tests; ~8 min cannot set up another app (composer alone ~8 min) lanes:app-launchpad
+2026-12-20T20:50:34Z cb-8 end or-phpmd-static looked only (design-bound remainder)
+- 2026-12-20T20:50:34Z cb-8 run-end 29m reason:other: after #16509 (draft) the free lanes were waiting-only (hub-keepiq on Ruben, dossiq docs on integriq#4937, launchpad budget on a release), coordinator done, or-phpmd-static design-bound; too little time left for a new app setup lanes:or-sessionless-inject-resolve-1220,hub-keepiq-passwork-finish-1219,dossiq-docs-connect-jira-github-1220,coordinator,launchpad-budget-red-1219,or-phpmd-static
+2026-12-20T21:06:53Z cb-6 start
+2026-12-20T21:10:27Z cb-6 end app-integriq green:yes scenarios:n/a (vitest +13 tests) perf:0 sig:0
+- 2026-12-20T21:10:27Z cb-6 run-end 3m reason:other: sonnet worker, lane gave small returns after vitest batch; all other free lanes need laptop/Playwright stack or were released minutes ago lanes:app-integriq
+2026-12-20T21:10:39Z cb-6 continue app-integriq (previous run-end line was premature, run only 4m old)
+- 2026-12-20T21:10:48Z cb-6 run-end 3m reason:other: sonnet; remaining integriq vitest gaps (TestSourceModal, SourceFormFields, RuleDetailPage) already have specs, rest of integriq needs a Playwright/PHP stack; no other lane was free for a sonnet worker without laptop or opus lanes:app-integriq
+2026-12-20T21:13:51Z cb-7 start
+2026-12-20T21:20:54Z cb-8 start

@@ -54,3 +54,4 @@
 - 2026-12-15T08:46:48Z pool dossiq-n1 (cb-3): own scope empty (inputs unchanged since 07:40Z); nothing built.
 - 2026-12-15T09:24:38Z pool dossiq-n1 (cc-8): own scope empty (DOSSIQ-FIXES, RUBEN-DECISIONS, TASK-TRIAGE unchanged since 08:46Z; cc-7 rechecked gaps 3-5 on main 09:23Z); nothing built.
 - 2026-12-15T09:31:24Z pool dossiq-n1 (ag-8): own scope empty (DOSSIQ-FIXES built, PRODUCT GAPS 1-5 merged per this log, inputs unchanged since 09:24Z); nothing built.
+- 2026-12-20T07:19:17Z dossiq-n1 HALTED (13 Dec halt still at top of APP-LANE-START.md and LANES.md; no WORKER= in routine; no leases held, nothing unpushed, no work done). Routine trig_013MPTMo3rJXhBWBFGYVJN57 paused (enabled:false, not deleted).

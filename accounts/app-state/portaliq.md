@@ -195,3 +195,198 @@
   - TRAP: FieldShell group/default merge via <component :is> changes the SSR class order of slotted inputs; form-field-kinds pins it. Reverted, left alone.
   - Left: portalApi transport destructure list (17 windows, names only), BrandHeader signin-failed/OrganisationChip blocks (order differs per layout), ContributionPage SlotHost blocks (case-messages pins), collections/e strings.js (catalogues; collections promises to import nothing), editor panel note-card pair (2 files only).
 - Goal 3: #4757 still waits on CI/merge.
+
+## 2026-12-20T06:56:16Z rn-4 (sonnet)
+- Goal 1: main 349a6ad0 no failed check-runs; #4764, #4757, #4739 clean, none CONFLICTING. No code written.
+- Goal 4 idea checked, not done: the 'screen-reader-only' CSS rule exists in ~21 scoped blocks under distinct class names (nl-catalogue__hidden, nl-table__caption--hidden, pq-chips__hidden, pq-resident-menu__sr, pq-way-in__trap have tests pinning them; the rest none). A shared utility class would remove them, but it is CSS-only and likely not counted by the unit gate, so low yield.
+
+## 2026-12-20T07:52:53Z dd-1
+- Goal 1: main 349a6ad0 no failed check-runs; #4764, #4757, #4739 clean, #4586 blocked on checks only; none CONFLICTING (#4756 dirty but already WITHDRAWN).
+- Goal 4: 4 commits on #4764 (feature/refactor-portaliq-dup-20261220 -> feature/refactoring, non-draft, head fc67260c, not merged by me). My 6-line-window count over tracked src .vue/.js, template+script only (style skipped) 563 -> 519. Full node suite 4641 tests, 0 fail; check:specs green; build:site + check-site-chunks OK; eslint/prettier on touched files clean (4 pre-existing jsdoc warnings). Each new piece mutation-checked.
+  - mijn/recordBlock.js recordBlock({kind, fetch, list}): props/data/tr/recordId/heading(+headingFallback)/headingId/watch/created/load for Appointments/Messages/Steps/Timeline blocks (factory is 20 lines over a constant base, so gate-122 sees no long unit). Test record-block.spec.
+  - widgets/ownSignedIn.js: label/mijn/signInRoutes/locale props + signedIn/promptProps/tr for NlOwnAccount/NlOwnNotices/NlOwnTiles (emits stay on each widget for eslint require-explicit-emits). Test own-signed-in.spec.
+  - PublicationDetailBlock documentLinks()/documentSave() bind both document lists' PublicationDocumentLinks + SaveToDossier (test in document-page.spec).
+  - mijn/LevelHeading.vue replaces 23 '<component :is="h${level}" :id class="utrecht-heading-3">' headings in 17 blocks. Test level-heading.spec.
+  - tests/support/page-instance.mjs instance()/inState() now fold mixins (recursive), so a component can move props/computed/methods into a mixin without breaking the instance-based specs.
+- Left on purpose: NlOwnRecordList (own-record-list.spec calls component.computed.signedIn); PortalCaseTypes/PortalHomePage load skeleton (case-types-load-save-steps calls widget.methods.load on a hand-built vm); admin dialogs' look/submit props (submit-dialogs pins Object.keys(component.props)); the 12 nl* widgets' open(event, link) (5 lines each, below the window); ownRowsMixin could reuse ownSignedIn but 18 widgets' specs would need checking.
+- Next for goal 4: CasesBlock/InboxBlock openAll + tr/label/headingId (6 windows), ContributionPage self-clones (33, case-messages pins), portalApi.js transport list (20). Goal 3: #4757 still waits on CI/merge.
+
+## 2026-12-20T09:15:58Z dd-4
+- Goal 1: main 349a6ad0 all check-runs success/skipped; #4764, #4757, #4739 clean, #4586 blocked on checks only; none CONFLICTING.
+- Goals 2-3: untouched (cheap scenario leads used up per earlier notes; #4757 still waits on CI/merge).
+- Goal 4: 6 commits on #4764 (feature/refactor-portaliq-dup-20261220 -> feature/refactoring, non-draft, head c03ac75d, not merged by me). My 6-line-window count over tracked src .vue/.js (template+script, style skipped; same method as dd-1) 850 -> 790. Full node suite 4659 tests, 0 fail; build:site + check-site-chunks OK; eslint/prettier on touched files clean. Each new piece mutation-checked.
+  - takePlainClick now used by 9 mijn blocks + ThemePage (11 guards; ActionRow/CaseCard/links.js/LinkedText still differ on purpose, see rc-6). Spec mijn-plain-click.
+  - src/site/components/mijn/mijnContext.js: mijnContextOf (MijnHome + ContributionPage; App.vue left, mijn-widgets.spec pins its source) and pageContextOf (MijnHome + RegisteredDetailsPage). Spec mijn-context. block-notes.spec regex updated.
+  - MijnHome taskList computed: both HomeTaskList uses are one v-bind (props + onRetry/onOpen). Test in mijn-home.spec.
+  - ContributionPage tableBinding(item): grouped + ungrouped CollectionTable share 12 props + 2 listeners. Spec contribution-table-binding.
+  - mijn/StrokeChevron.vue (ActionRow, QuickTiles x2, ThemePage): inheritAttrs false with v-bind=$attrs first, so the class stays first in the SSR tag (mijn-components pins '<svg class="denhaag-action__link-icon').
+  - e/DownloadGlyph.vue (RegisteredDetailsPage export button + action link). Spec download-glyph.
+- TRAP: prettier --write on tests/block-notes.spec.mjs or tests/mijn-home.spec.mjs reformats hundreds of lines (they are not prettier-formatted; the format script only checks js/ts/vue/css). Do not run it on existing .mjs specs.
+- Left on purpose: admin dialogs' Cancel/confirm footer (reason-dialogs pins components keys exactly), FieldShell help+error twice (a multi-root child would lose '.pq-field-shell .utrecht-form-field-description' scoped CSS), ContributionPage messages SlotHost x2 (case-messages pins).
+- Next for goal 4: BrandHeader OrganisationChip/HeaderTools blocks (two layouts), HeaderTools who/name spans x2, IntakeFormBlock svg icons x3 and address lookup x2, PortalCaseTypes/PortalHomePage load (pinned), traffic widgets' table heads.
+
+## 2026-12-20T10:12:30Z cx-4 (env-portal-match-1220)
+- #4766 MERGED: links to the in-page account way lead to the portal's own sign-in page (src/site/lib/wayLink.js, route.inPage set in authApi modeRoute).
+- #4767 READY: portal-own password reset (POST /portal/api/identity/password-reset, PasswordResetRequestJob, ObjectAccountService::reset). The sign-in card keys reaching the site are whitelisted in PortalSignInText::modeLabels.
+- Branch feature/fix-portal-empty-states (no PR yet, ready to open non-draft): calm empty sentence in CollectionTable + overview block empty/empties.
+
+## 2026-12-20T10:27:20Z dd-7
+- Goal 1: main 349a6ad0 no failed check-runs; #4764 #4757 #4739 clean; none CONFLICTING. New #4766 (env-portal-match-1220, cx-4, READY) red on lint-check: tests/way-link.spec.mjs:15 antfu/top-level-function; NOTE in queue for its lane, not touched by me.
+- Goal 4: 7 commits on #4764 (feature/refactor-portaliq-dup-20261220 -> feature/refactoring, non-draft, head 238f4c19, not merged by me). Full node suite 4446 tests 0 fail; check:specs, build:site (+check-site-chunks), build:traffic OK; npm run lint 0 errors; format + stylelint clean. Each new piece mutation-checked.
+  - forms/FillGlyph.vue (filled 24x24 icon with a size): 7 in IntakeFormBlock's confirmation, 2 FormIntro, 2 FormUnavailable. Spec fill-glyph.
+  - components/PathGlyph.vue (decorative one-path 24x24, class through first, optional fill on the path): 29 svgs in 19 components + 14 in 10 nl* widgets. Spec path-glyph lists every user.
+  - lib/siteLink.js blockLinkAddress (Hero, NlLocationMap, ContactForm) and formLinkAddress (LinkedText, IntakeFormBlock back link); two because shellData.linkAddress and linkedText.linkAddress differ (language links). Spec site-link; site-location-map now checks the helper.
+  - widgets/nativeDialog.js mixin: NlDialog + NlDrawer shared props, focusWayOut, hide, onClose (each keeps show()). Spec native-dialog. Adds 4 vue/no-unused-refs warnings (refs used from the mixin).
+  - traffic/helpers.js onHistoryChange(win, then): client + recorder history patch. Spec traffic-history-change.
+  - ActionBlock openerAttrs: both form-opener buttons bind it.
+- Checked, left: svgs with width/height and no fill (FamilyMembers, DetailsChevron, PlanPage, NlLink, DateRows, SiteEditMode) differ per file; ErrorIcon vs AccessRequestsPage info icon are different drawings; CasesBlock/InboxBlock head+all link as a component would lose the scoped link CSS (same trap as FieldShell); DeclineDialog/SigningDialog/RowActionConfirm cancel button differs in its condition only (low yield); SharedDossierPage/SurveyAnswerPage share 4 props (a mixin is possible, small).
+- Next for goal 4: portalApi.js transport list (17 windows), BrandHeader self-clones (10), App.vue (5), PortalCaseTypes/PortalHomePage load (pinned), areaApi vs portalApi (4).
+- 2026-12-20T10:33:17Z dd-7 (second pass): +1 commit on #4764 (head 0b43cd10): components/publicAnswerPage.js mixin for SharedDossierPage + SurveyAnswerPage (t/fetchImpl/instanceRoot/initialAnswer props, answer state, read on mount, fetcher); emits stay per page. Spec public-answer-page. Suite 4450 0 fail, build:site OK.
+
+## 2026-12-20T10:42:39Z dd-2 (env-portal-match-1220)
+- #4770 READY: closed portal (lib/Service/Cms/ClosedPortal.php; PublicContentGate::refuseUnlessPermitted answersClosedPart; ContentController menus/pages/page answer the public part; publicJson private for closed portals).
+- TRAP: composer-local.json/.lock are TRACKED in portaliq; the WORKER.md composer route overwrites them. git checkout them before committing.
+
+## 2026-12-20T11:21:53Z rc-6 (sonnet)
+- Goal 1: main 095bbbf6 no failed check-runs (a few still running at 11:05Z); #4764, #4757, #4739 clean.
+- Goal 4: 4 commits on #4764 (feature/refactor-portaliq-dup-20261220 -> feature/refactoring, non-draft, head d1664cde, not merged by me). check:specs, build:site (+chunk check), eslint (0 errors), prettier on touched files all clean; each new piece mutation-checked.
+  - shared/portalApi.js: createPortalApi takes the transport names in four groups instead of repeating portalTransport's return list.
+  - c/SchemaField.vue: dateGroupProps (day input + range) and textControlAttrs (textarea + input) computeds.
+  - App.vue: gridListeners (navigate/search/subject) via v-on on all six WidgetGrids. Spec grid-listeners (check:grid-listeners). tests/site-look/article-page.spec.mjs now pins 'subject: this.onSubject,'.
+  - ContributionPage: asideListProps (2 AsideNoteLists) and rowActionStepProps(item) (2 RowActionSteps); block-notes.spec pins updated.
+  - BrandHeader: organisationChipProps, headerToolsListeners, menuProps(menu). Spec brand-header-bindings (check:brand-header-bindings).
+- TRAP: source-scan specs also live in tests/*/ subfolders (tests/site-look/); grep -r tests, not tests/*.mjs, before changing a template binding.
+- Left: ContributionPage collection heading component x2 (utrecht-heading-3, 'case-messages' pins), SchemaField other windows, CalendarBlock (2), CitizenCase (2), FieldShell (2, scoped-CSS trap).
+
+## 2026-12-20T12:19:09Z dd-4 (env-portal-match-1220)
+- READY #4777 (feature/fix-signin-split-layout): PortalSignInText now projects signInPage.layout (split) and panel tone/badges/poweredBy via SignInWords::oneOf/strings; split-page CSS puts Vergeten? on the password row; GreetingBlock band sets --nldesign-website-secondary-action-background transparent.
+- TRAP: PortalSignInText sits at phpmd ExcessiveClassComplexity 50; add fields through SignInWords helpers + array_filter, not new methods/ifs.
+- TRAP: App.vue paints every outlined button with --nldesign-website-secondary-action-background (!important); a coloured ground must override that token in its own scope.
+- TRAP: check a lane PR is still open (gh api pulls/<n> .merged) before pushing onto its branch; #4773 merged while its lastrun still said READY.
+- Signed-in local render: occ user:add + occ portaliq:account:provision mijn-conduction <uid> --email=... --verified-email, then the portal's own form; php -S is single-threaded, wait ~30s for /mijn.
+
+## 2026-12-20T12:29:00Z dd-7 (opus, short tail of a run)
+- Goal 1: main e02f223e green (39 success, 17 skipped). Lane PRs #4764 #4757 #4739 clean; #4777 blocked on checks (dd-4's READY, CI running).
+- #4756 (fix-main-green container-image cache) CONFLICTS with main because main got the identical fix in 7b3aa61: queued WITHDRAWN (close), nothing pushed. Draft #4752 (greeting-eyebrow-summary) also conflicts with main; not touched (draft, owner lane unknown).
+
+## 2026-12-20T12:38:26Z dd-2 (env-portal-match-1220)
+- READY #4779 (feature/fix-portal-team-card): nlOwnPeople keeps heading/note and shows prop `empty` when the record names nobody; label/note/empty go through mijnTranslator, English in mijn-conduction portal.texts.en.
+- TRAP: PortalNoteWidget::LENGTH keeps a plain widget prop to 80 chars; a longer prop is cut and then no longer matches its portal.texts key.
+- TRAP: composer install --prefer-source for portaliq takes >8 min in the sandbox; budget for it or skip PHPUnit when only site JSON/Vue changed.
+
+## 2026-12-20T12:53:50Z dd-4 (env-portal-match-1220)
+- READY #4780 (feature/fix-site-schema-required): (1) tests/site-schema-valid.spec.mjs (check:site-schema-valid, in check:specs) validates every shipped site object with ajv, required included, built as ExampleSiteInstaller::owned() writes it; all 6 sites pass, so the cloud refusal on blockLayout 'collection' came from a KEPT (edited/unrecorded) portal object, not the site files. (3) replaceRoute keeps the bare address for own-area moves on a closed/startsInOwnArea portal (namesNoRoute + keepsStartAddress); closed-portal spec scenario now expects '/'.
+- TRAP: prettier --write on an existing tests/*.mjs reformats the whole file (the repo's format script covers only js/ts/vue/css/scss); format only new files, or revert churn.
+- Left: item (2) reload applying portal-level settings to an edited portal object (design call); not rendered in a browser.
+
+## 2026-12-20T13:22:14Z cx-5 (env-portal-match-1220)
+- READY #4781 (feature/fix-closed-portal-full-page-signin): App.vue computed fullPageSignIn (closed && signed out && account/sign-in screen && no one-off/edit) drops header/hero/footer regions; css .pq-site--full-page-signin lets .container.pq-account:has(.pq-signin--split) go full width, split min-height 100dvh; .pq-site__signin-foot row (languages + legalLinks). A3: panel.motif 'hex-wave' (register enum, PortalSignInText oneOf) -> SignInPage lazy-imports @conduction/nextcloud-vue/src/utils/hexWave.js + css/hex-wave.css (chunk portaliq-site-hex-wave). Spec closed-portal T06/T07; tests/full-page-signin.spec.mjs.
+- HOWTO local render in ~10 min: NC35 at /opt/nextcloud-35 (occ maintenance:install sqlite), symlink openregister (composer --no-dev --prefer-source, ~6 min), portaliq (COMPOSER=composer-local.json, committed in repo), thematiq (composer dump-autoload only, no deps); occ portaliq:example-site:install mijn-conduction; PHP_CLI_SERVER_WORKERS=6 php -S; Playwright waitUntil 'load' (networkidle never settles) on /index.php/apps/portaliq/site?portal=<slug>.
+- TRAP: the site's t() reads src/shared/i18n/{nl,en,de,fr}.json, not l10n/source; check:site-signed-in-shell fails on a new App.vue string missing there.
+
+## 2026-12-20T13:48:58Z cx-1 (env-portal-match-1220)
+- READY #4782 (feature/fix-portal-home-band-raster-empty-cards): home.js appOverviewItem keeps a block whose app does not contribute as {contribution:null, absent:true} when it wrote empty/empties; MijnHome draws heading + EmptyState. GreetingBlock motif 'hex-mesh' = inline SVG raster (board geometry), colour token account-greeting-band-motif-color; PortalOverview::MOTIFS whitelists it server side; register schema has motif.
+- TRAP: portal tokens cannot hold url() (PortalTokenCss::FORBIDDEN), so images on a band must be component-drawn, chosen by a block option.
+- TRAP: tests/greeting-band.spec.mjs forbids the text '100vw' (even in a comment) and any colour literal in the band CSS.
+- TRAP: the portal sign-in form posts to NC login; sign in with the NC uid (or set the user's NC email), not the account's portal email.
+- Left on PtHome: Volgende stap card needs data or an empty sentence; figures need seed D; raster ends at content edge, not viewport edge (bleed token, 0).
+
+## 2026-12-20T13:51:13Z dd-1
+- Goal 1: main 7837c1aa CI green; no CONFLICTING non-draft PR except #4756 (WITHDRAWN already queued). #4780/#4586 'blocked' = checks/merge round, nothing red.
+- Goal 2: #4739 (head d522f8ba) +6 scenarios tagged, each deciding line mutated (fails, restored): portal-session-idle-and-sso Typing keeps / An open tab alone (shouldRefresh), Near the cap (canExtend), A refused silent attempt does not loop (silentSignInUrl); portal-traffic-reporting accepted batch (TrafficControllerTest + TrafficMetricsTest), static site CORS (PublicApiCorsMiddlewareTest). check:specs green.
+- SPEC DRIFT (not tagged): 'The login screen says why' quotes "...een tijd niets deed." but nl.json says "...een tijd niets heeft gedaan."; 'Activity in another tab counts' contradicts idleTracker design D4 (each tab times out on its own, sessionStorage bearer). Needs a spec or code decision.
+- Setup: COMPOSER=composer-local.json composer install --prefer-source took ~11 min here; run it in the background at the start.
+- Next leads: traffic 'A sample log imports...' (TrafficReportingCommandsTest::testTheImportCommandReportsAndRefuses, check it asserts the rollup), 'Retention is not configured' (default + admin UI).
+- 2026-12-20T14:04:41Z cx-1: #4782 also carries BlockNote terms grid tokens (account-aside-terms-*) and ContributionPage .pq-contribution-page__table-tools (search + filters one row). Local stack recipe: NC35 sqlite install, openregister composer --no-dev --prefer-source (~3 min), thematiq + pipelinq composer dump-autoload only, portaliq COMPOSER=composer-local.json (~12 min). To apply changed site-file tokens locally: example-site:remove then :install (install never changes existing content).
+
+## 2026-12-20T14:45:03Z cx-7 (env-portal-match-1220)
+- #4781 conflicted twice with main on package.json's one-line check:specs chain (every lane PR appends there). Resolve by taking main's line and appending the PR's own check; verify with: node -e "const p=require('./package.json');for(const m of p.scripts['check:specs'].matchAll(/npm run ([\w:-]+)/g)) if(!p.scripts[m[1]]) console.log('MISSING',m[1])".
+- TRAP: a new register property's title/description needs en+nl keys in l10n/source (check:schema-l10n, CI frontend-checks); add them at the top of "translations" then npm run l10n:build.
+- READY #4784 (feature/fix-portal-tickets-board-gaps): blockLayout tabs.items[].sentence/sentences + blockLayout.js tabsLine + ContributionPage tabsLineOf; PortalBlockLayoutTabs::sentence. Volgende stap empty/empties in mijn-conduction overview.
+- Local stack: NC35 sqlite + openregister (--no-dev) + portaliq enabled in ~12 min; COMPOSER=composer-local.json dev install ~8 min (git checkout composer-local.* after).
+
+## 2026-12-20T14:56:39Z cc-4 (sonnet)
+- Goal 1: main b7a3fde green (21 success, 9 skipped). No CONFLICTING open PR (#4784 #4781 blocked on checks; #4764 #4757 #4739 clean; #4586 mergeable unknown). Nothing pushed to portaliq.
+- Goals 2-4 not started: composer install takes ~12 min here; next owner start it in the background first.
+- NOTE: cloud session's GitHub scope was only openregister/.github; portaliq needed add_repo (push) before gh/clone worked.
+
+## 2026-12-20T15:07:25Z cx-4 (env-portal-match-1220)
+- READY #4786 (feature/fix-site-reload-portal-settings): ExampleSitePortalReloader + ExampleSiteSettingPaths; ExampleSiteRecord::installedOf now keeps 'portal' fingerprints (it filtered to SCHEMAS, which lacks portal: a new fingerprinted schema must be added there). Installer golden re-recorded with GOLDEN_RECORD=1.
+- TRAP: hydra-gates locally fails gate-7 and gate-102 on main already; not this diff.
+
+## 2026-12-20T16:07:09Z rn-4 (sonnet)
+- Goal 1: main green on last completed CI (8c9ef43e); no CONFLICTING open PR. Nothing to fix.
+- Goal 2: PR portaliq#4790 into feature/test-coverage (branch feature/cov-portaliq-rn4-1220, non-draft), spec text only: 13 scenarios tagged (portal-contribution-contract 9, portal-notifications-and-preferences 3, supplier-portal 1), each cited test run green, gate 113 clean for those specs.
+- Setup: composer-local install took ~12 min; PORTALIQ_OPENREGISTER_LIB=/home/user/openregister/lib unlocks ClaimAddressedChangeNoticeTest.
+- Note: scenarios with a prose '- test:' / 'Covered by' line are not @e2e-tagged; I left them. Rejected: broker 'another address' (ID-token iss not asserted).
+- Left: goals 3 (perf) and 4 (SIG) not started; many untagged server scenarios remain in portal-contribution-contract.
+
+## 2026-12-20T16:16:34Z cx-6
+- Goal 1: main f2648911 CI queued; OpenSpec Sync red there is a GitHub API rate limit (environment, not code). No CONFLICTING non-draft PR.
+- Goal 2: PR portaliq#4791 into feature/test-coverage (branch feature/cov-portaliq-cx6-1220, non-draft): 2 new PHPUnit tests (idle bearer REQ-SIS-001, spec BSN/plate REQ-DIF-002, mutation-checked) + 13 scenarios tagged (form-data, mail-templates, session-idle-and-sso, page-choice, admin-roles, guardian-direct-messaging, report-without-an-account).
+- TRAP: run gate-19 diff-scoped before tagging: `git fetch --depth=5 origin feature/test-coverage; git branch -f covbase FETCH_HEAD; HYDRA_GATE_BASE_REF=covbase python3 vendor/conduction/hydra-gates/hydra-gates/scripts/lib/check_e2e_coverage.py .`. A WARN 'RUNNING test cites it' means an e2e test already covers the scenario: do NOT add an exclude there (portal-mandates pending/active/revoked/end-date, form-data IBAN/BSN, notices draft, idle bearer, session expiry all are).
+- TRAP: tests/*.spec.mjs that render SFCs need `npm ci --ignore-scripts` (~25 s) or they fail on @vue/compiler-sfc.
+- Next: registered-details, portal-in-place-editing, portal-scoping-and-auth still have many untagged scenarios; frame-ancestors scenarios (scoping-and-auth) have no test of a portal page header, only PortalEmbedController.
+
+## 2026-12-20T17:01:04Z rc-4 (sonnet)
+- Goal 1: main f264891 green (21 success, 9 skipped). #4756 was CONFLICTING but superseded by main (container-image cache-to ignore-error=true already there): WITHDRAWN line in the queue. Other lane PRs clean/blocked on checks only.
+- Goal 2: portaliq#4794 (feature/cov-portaliq-rc4-1220 -> feature/test-coverage, non-draft): 28 scenarios tagged with node-test exclusions (site-portal-parity 25, registered-details 3); all 34 cited spec files run green, one mutation killed, gate-19 'RUNNING test cites' warnings 0.
+- NOT DONE: PHPUnit-backed tags (domain verification 'tenant cannot bind a domain' -> PortalDomainVerifierTest::testAnotherPortalsTokenDoesNotVerify; 'signed-in reader gets no cacheable page' and 'anonymous page stays cacheable' have a '- test:' line but no @e2e exclude; registered-details 'someone else's details' -> PortalRegisteredDetailsControllerTest::testASuppliedIdentifierIsIgnored..., pseudonym, BRP down). Needs PHPUnit run green first.
+- TRAP composer: ~/.config/composer/auth.json github-oauth must be a token-shaped dummy (GH_TOKEN is the literal 'proxy-injected', composer rejects the hyphen); even then dist/source downloads of opis/uri, opis/json-schema, composer/spdx-licenses (psalm deps) fail with 'Could not authenticate against github.com' in this sandbox. Next worker: remove vimeo/psalm and psalm/* from composer-local.json too, then install; do not repeat the 15 minutes of retries.
+- TRAP gate-19: site-portal-parity scenarios with a '- test:' line are often ALREADY credited by a running Playwright test; run check_e2e_coverage.py with HYDRA_GATE_BASE_REF=covbase and drop the exclude on every 'RUNNING test cites' WARN (10 of 38 here).
+
+## 2026-12-20T17:49Z cc-8 (opus)
+- Goal 1: main check-runs 37 success / 16 skipped / 2 pending. #4793 and #4792 (env-portal-match-1220, leased by dd-1 now) are CONFLICTING against main: left to that lane. Every other non-draft PR is clean or blocked on checks only.
+- Goal 2: portaliq#4796 (feature/cov-portaliq-cc8-1220 -> feature/test-coverage, non-draft, spec text only, 2 commits): gate-19 whole tree 1345 -> 1328. 12 PHPUnit-backed excludes (domain verifier, signed-in page never cached, 2 notification dispatch rules, 8 contribution-contract attached-action/foreign-row/unsafe-link scenarios) plus 5 federated-search node-test excludes. Every cited test was run green. Seven stale excludes in portal-contribution-contract were dropped because a running e2e test credits them (gate-19 WARN).
+- rc-4's registered-details trio (someone else's details, without BSN, BRP down) is ALREADY credited by a running e2e test: do not tag.
+- Do not touch site-portal-parity: #4794 (rc-4, open) tags 25 of its scenarios. Left in that spec: the download bearer (the test doesn't assert the bearer), turning off e-mail (the cited test is about messageBox), no-colour-literal / no-react-left / a-missing-screen (no node test).
+- federated-search: the 'old _facets parameter', 'address round trip' and 'search query object' tests named in '- test:' lines do not exist under those names in tests/federated-search.spec.mjs. Find the real assertions before tagging.
+- TRAP: composer-local.json/.lock are TRACKED in portaliq. Writing them for the phpstan/psalm-less install changes tracked files: `git checkout composer-local.json composer-local.lock` after the install. Also drop weirdan/doctrine-psalm-plugin (it needs psalm/psalm-plugin-api). With the transitive drop the install took ~4 min from cache.
+- Tool: a python scan for scenarios in the gate-19 missing list that carry a '- test: PHPUnit' line finds the cheap ones; only 12 were left and all are done now.
+
+## 2026-12-20T18:47:54Z rc-2 (sonnet)
+- Goal 1: main e6807d8 green (39 success, 17 skipped); no CONFLICTING open PR.
+- Goal 2: portaliq#4798 (feature/cov-portaliq-rc2-1220 -> feature/test-coverage, non-draft): 4 supplier-portal scenarios tagged (register-again x2, non-staff refused, completed task title); cited tests run green, 2 mutation-checked.
+- Left: 'A delivered row cannot be registered twice' (menu half UI only); broker-address scenario (iss not asserted); 'Earlier submissions are not rewritten' needs node tests (npm ci --ignore-scripts first). Gate-19 base shows 30 supplier-portal scenarios open, most UI.
+- Setup: composer-local without phpstan/psalm/weirdan plugin installed in ~8 min with --prefer-source; git checkout composer-local.* after.
+
+## 2026-12-20T19:23:35Z cc-6 (sonnet)
+- Goal 1: main ad80564 check-runs 37 success / 16 skipped; the one red is "Sync OpenSpec to GitHub Issues" (GitHub 5xx 'No server is currently available', transient, not code). #4792 is CONFLICTING (env-portal-match lane). Others clean/blocked on checks.
+- Goal 2: pushed 5 commits onto #4739 (feature/cov-portaliq-scenarios-rn7-1219, non-draft, clean). 12 scenarios newly linked, gate-19 whole tree on that head 965 -> 953, gate-113 0 unresolved. New tests (each mutation-checked): tests/meter-cell-scenarios.spec.mjs (paused agreement bar + empty agreement leaves cell and card), SessionAccountFactsTest (a BSN or KvK number is never served as display name), a 'submitted' row in the school-displays status test. Linked existing: aside-note 'nothing answered / longer wait / nothing rated', no-type 'Van de organisatie', guardian-told listener test, container-network broker discovery.
+- Rejected on purpose: anonymous caller on a DigiD portal (spec says 'insufficient trust', code answers 401 authentication_required for no session: spec drift), site-chrome 'The greeting' (test marks the first name only, scenario says the full name), 'Hoort bij under the timeline' (fixture has no timeline), 'absence form named days' (default count not asserted), 'Nobody handles it yet' (cell emptiness not asserted).
+- Setup that works now: from composer-local.json AND composer-local.lock drop phpstan/*, vimeo/psalm, psalm/*, weirdan/* and roave/security-advisories (it conflicts with PHP 8.4.28), then 'composer update --lock --no-scripts' and 'composer install --prefer-source --no-scripts'; git checkout composer-local.* after. Run tests with PORTALIQ_OPENREGISTER_LIB=/home/user/openregister/lib (OR checkout in the session). 'npm ci --ignore-scripts' ~1 min.
+- TRAP: base your own branch on #4739's head (open cov PRs conflict in the same spec files if merged together); gate-19 whole tree = run check_e2e_coverage.py WITHOUT HYDRA_GATE_BASE_REF.
+- Left: ~950 untagged, nearly all browser (Playwright) scenarios or UI-compound; server-only ones need new PHPUnit tests (identity-space provision with BSN, intake-form render steps, cosign). Goals 3 and 4 not started.
+
+## 2026-12-20T20:02Z dd-3 (opus), cov-portaliq-a-m + cov-portaliq-n-z
+- portaliq#4801 (feature/cov-portaliq-a-m-1220-dd3, 7 scenarios, a-m 198 -> 191) and portaliq#4802 (feature/cov-portaliq-n-z-1220-dd3, 6 scenarios, n-z 1098 -> 1092), both -> feature/test-coverage and non-draft. Only spec annotations `@e2e exclude covered by <test> (phpunit)` pointing at existing tests, each run green. Full PHPUnit 8577 OK.
+- Method: rank the uncovered scenarios against test method names, read the Then next to the asserts, and skip scenarios that open cov PRs already annotate. About 1 in 4 candidates holds.
+- Composer: `bash ~/st/bin/composer-cloud.sh <checkout>` took under 1 min.
+
+## 2026-12-20T20:36Z rc-1 (sonnet)
+- Goal 1: main a765406 CI still running (7 pending). #4792 (sign-in-full-bleed, was CONFLICTING) now has main merged in (600072b: l10n sources both sides kept, package.json check:specs chain merged with check:sign-in-full-bleed + check:own-record-list, l10n:build regenerated, sign-in-full-bleed / own-record-list / json-strict green locally).
+- Goal 2: portaliq#4803 (feature/cov-portaliq-rc1-1220 -> feature/test-coverage, non-draft): gate-19 whole tree on feature/test-coverage base 1343 -> 1332. Tagged 5 party-tree scenarios at the assertions in portal-visibility-follows-the-party-tree.spec.ts (the e2e file cited a deleted change spec path, so the gate never saw it), 1 partner-tasks, 3 site-shared-dossier + 2 leaf-integrations node-test excludes (shared-dossier mutation-checked). The e2e tags were NOT run here (need the seeded stack).
+- TRAP: e2e specs whose '@spec' cites openspec/changes/... of a deleted change credit nothing; the gate needs '// @e2e <spec>::<slug>' (or openspec/specs/<spec>/spec.md#scenario-<slug>) inside the test body. Specs whose scenarios carry an 'e2e: `file`' line but report missing are this class: party-tree and partner-tasks done; 'list says whose case it is' / 'case still belongs' assert an id, not the name/requester, so left; 'sibling is not below' is OR-side tree logic no portaliq test proves.
+- Goal 4 looked: gate-122 report: php unit_interfacing (>=3/5/7 params 28.4/7.6/2.8%) and vue duplication 6.5% and php component_independence 80.7% miss. 111 PHP units have 7+ params, almost all DI constructors (ContributionController 44, PortalIntakeController 28): needs parameter-object/aggregate refactors, not a quick split. Tool: /tmp/units.py approach = import check_sig_maintainability, m.load_lizard()[0], UnitReader(lz).units(path,'php',code) lists per-unit params.
+- Goal 3 (perf): PERF-HANDOFF portaliq items are all [x]; nothing to build.
+
+## 2026-12-20T20:42:15Z cc-8 (opus), env-portal-match-1220, handoff only (no push)
+- Looked at the PtMessages gap 'list row sender-name first line with date right' on #4800's branch feature/inbox-split-search (head 700c7b2). Not started: the run's context was spent on integriq#4953.
+- Plan for the next worker (same shape as bc6803a, itemAvatar): new inboxSplit field e.g. `itemHead: "sender"` normalised in lib/Service/Cms/PortalInboxSplitLayout.php + lib/Settings/portaliq_register.json + PortalInboxSplitLayoutTest; in InboxPage.vue the row (pq-inbox-split__item-text, ~line 252) gets a first line `<span class=pq-inbox-split__item-head>` with senderRole || _source.label left and listMoment(receivedAt) right, subject second; itemMeta() then drops sender and moment when itemHead is on; css/site-theme.css flex row space-between; mijn-conduction.json sets it; OpenSpec change beside inbox-split-avatars; tests/inbox-split-*.spec.mjs in check:specs; l10n schema strings (see 700c7b2). Push onto feature/inbox-split-search (one PR per repo per run), keep #4800 READY.
+
+## 2026-12-20T20:57:27Z cc-4 (sonnet)
+- Goal 1: main a765406 green (38 success, 16 skipped, 0 failure); open PRs have no new red findings from me. No push.
+- Goal 2: gate-19 on feature/test-coverage 2d3d9d19: a script ranking missing scenarios against existing PHPUnit method names finds only 2 cheap candidates left, and 1 is already in #4796 (signed-in page never cached); the other (site-portal-parity allowed scope covers the registered scope -> PortalManifestControllerTest::testTheAllowedScopeIsTheScopeTheSiteRegisters) not tagged to avoid a conflict with the ten open cov PRs. The cheap server-side scenarios are mined out; the rest needs new tests or Playwright.
+- Setup: bash ~/st/bin/composer-cloud.sh <checkout> works (about 1 min). add_repo with access push is needed before gh api works for a repo.
+- Goals 3 (perf: all items done) and 4 (SIG: DI constructor 7+ params, needs parameter objects) not started.
+## 2026-12-20T20:57:15Z dd-6 (opus), env-portal-match-1220
+- PtMessages row head built per cc-8's plan: portaliq#4800 (feature/inbox-split-search, still READY) head 067e857 adds inboxSplit.itemHead "sender" (sender left, moment right, subject under; grey line keeps only the record). OpenSpec inbox-split-item-head, PHPUnit Cms 448 OK, check:specs green, lint clean. Laptop: PUT portal.inboxSplit.itemHead="sender" on mijn-conduction after release.
+- TRAP (own mistake, caught): a stray `git checkout HEAD -- <file>` after a phpcs check silently drops your edits; re-check git diff --stat before committing.
+- Left on PtMessages: archive flag and compose (need new APIs). Other boards: PtEnvironment stackiq blocks, commonground/PtInvoices.
+
+## 2026-12-20T21:10:48Z dd-8 (opus), env-portal-match-1220
+- commonground/PtInvoices: portaliq#4804 (feature/page-head-route-button, non-draft, READY): pageHeads buttons may carry `route` (a site path) instead of `action`; mijn-commonground's invoices head gets "Pakket wijzigen" -> /bestellen. OpenSpec page-head-route-button. PHPUnit Cms 447 OK, check:specs green, eslint/prettier/phpcs/psalm clean. Laptop after release: PUT portal.pageHeads["shillinq:salesInvoices"].actions (portal-level; exact JSON in the PR body).
+- Left on PtInvoices: "Factuurgegevens wijzigen" (no page/CTA for billing details yet), tabs Facturen / Contract en afspraken / Verbruik per maand, usage-per-month chart, contract documents list, yearly total + "alles downloaden (zip)" under the table.
+- Board source readable via a sparse anonymous clone: `git clone --depth 1 --filter=blob:none --sparse https://github.com/ConductionNL/design-system` + `git sparse-checkout set screens-src/commonground` (seconds).
+- 2026-12-20T21:09:01Z rn-7: portaliq#4739 MERGED into feature/test-coverage (415 scenario links, gate-113 0 unresolved).
+- Plan for the next PtInvoices piece (table foot "7 van 10 facturen in 2026 · alles downloaden (zip)" + "Totaal 2026: € 12.920,00"): mijn-commonground has NO blockLayout entry for shillinq salesInvoices yet (only pipelinq ones), so start by adding one (type collection, app shillinq, collection salesInvoices, page salesInvoices, `collection` key required by the schema). Then a new blockLayout field e.g. `foot: {sentence, sentences:{en}, sumField, render:"currency"}` with `{count}` / `{total}`: normalise in a small new PortalBlockLayoutFoot.php beside PortalBlockLayoutTabs.php (PortalBlockLayout is near phpmd size limits), schema next to `tabs` in portaliq_register.json, render a `<p class="pq-contribution-page__foot">` after the table in ContributionPage.vue (mirror tabsLineOf/tabsLine at ~line 425 / 2978, pure helper in src/site/lib for node tests), OpenSpec change beside tab-counted-line. Year filter and zip download are separate later pieces.

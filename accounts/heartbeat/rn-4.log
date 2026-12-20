@@ -39,3 +39,40 @@
 2026-12-20T05:54:02Z rn-4 start
 2026-12-20T06:03:42Z rn-4 end app-opencatalogi green:yes scenarios:none perf:0 sig:5 units (#3803)
 - 2026-12-20T06:03:42Z rn-4 run-end 25m reason:other: tool/permission friction on Bash calls ate time; stopping after one small SIG batch lanes:app-opencatalogi
+2026-12-20T06:54:07Z rn-4 start
+2026-12-20T06:56:16Z rn-4 end app-portaliq no new work; taking app-buildiq
+2026-12-20T07:19:11Z rn-4 end app-buildiq green:yes scenarios:n/a perf:0 sig:12 units
+- 2026-12-20T07:19:11Z rn-4 run-end 33m reason:context-full lanes:app-portaliq,app-buildiq
+- 2026-12-20T07:19:19Z rn-4 run-end-correction: 27m (not 33m), reason:other: stopped early on judgement, not context: the remaining over-bound units need larger multi-class splits (pull, ExportJobService, AppOverrideService) that I did not want to start without time to verify them
+2026-12-20T07:53:40Z rn-4 start
+2026-12-20T08:29:03Z rn-4 end app-dossiq green:unchanged(#10034 waits on pool-merge fix) scenarios:n/a perf:0 sig:23 units (#10089)
+- 2026-12-20T08:29:03Z rn-4 run-end 38m reason:context-full-ish/other: earlier lanes were leased or waiting; stopped at 38m after 23 units on dossiq#10089, remaining candidates need 3-param signatures or class-complexity headroom lanes:app-dossiq
+2026-12-20T08:53:47Z rn-4 start
+2026-12-20T09:18:39Z rn-4 end app-humaniq green:yes(Release secret only) scenarios:covered 623->~500 uncovered (126 linked, humaniq#1631) perf:0 sig:0 units
+- 2026-12-20T09:18:39Z rn-4 run-end 24m reason:context-full lanes:app-humaniq
+2026-12-20T09:53:41Z rn-4 start
+2026-12-20T09:58:39Z rn-4 end perf-filinq items 0/1 (met) PR none
+2026-12-20T09:59:54Z rn-4 end app-keepiq green:yes scenarios:covered 0 (5 stale exclusions fixed) perf:0 sig:0 units
+- 2026-12-20T09:59:54Z rn-4 run-end 10m reason:context-full lanes:perf-filinq,app-keepiq
+2026-12-20T10:53:30Z rn-4 start
+2026-12-20T11:26:30Z rn-4 end app-hermiq green:yes scenarios:covered 0 perf:0 sig:20 units
+- 2026-12-20T11:26:30Z rn-4 run-end 34m reason:context-full lanes:app-hermiq
+2026-12-20T12:53:51Z rn-4 start
+2026-12-20T13:20:52Z rn-4 app-buildiq checkpoint: #2522 head 4aa9df4, 22 units this run
+2026-12-20T13:32:24Z rn-4 end app-buildiq green:yes scenarios:n/a perf:0 sig:30 units
+- 2026-12-20T13:32:24Z rn-4 run-end 40m reason:context-full lanes:app-buildiq
+2026-12-20T13:53:48Z rn-4 start
+2026-12-20T14:04:54Z rn-4 end app-filinq green:yes scenarios:n/a perf:0 sig:7 units
+- 2026-12-20T14:04:54Z rn-4 run-end 14m reason:other: filinq goals 1-3 have nothing actionable (main green, coverage leftovers spec-ahead-of-code, perf waits on merges) and 7 SIG units are pushed; stopped for the next worker to continue with the units listed in app-state lanes:app-filinq
+2026-12-20T14:54:14Z rn-4 start
+2026-12-20T14:56:13Z rn-4 end app-openregister green:n/a scenarios:covered +1 perf:0 sig:0
+- 2026-12-20T14:56:13Z rn-4 run-end 3m reason:other: sandbox clock stalled (14:54->14:56Z), openregister fuzzy-match coverage pool exhausted (1 usable of 5), 1 scenario linked on #16469; next owner writes new tests per app-state lanes:app-openregister
+2026-12-20T15:53:50Z rn-4 start
+- 2026-12-20T16:07:09Z rn-4 run-end 14m reason:other: sandbox clock shows ~14 minutes elapsed, ended after one coverage batch on app-portaliq; lanes:app-portaliq
+2026-12-20T16:07:09Z rn-4 end app-portaliq green:yes scenarios:covered +13 perf:0 sig:0
+2026-12-20T16:53:51Z rn-4 start
+2026-12-20T17:16:34Z rn-4 end app-openregister green:no-change(phpmd lanes own it) scenarios:1582->1565 perf:0 sig:0
+- 2026-12-20T17:16:34Z rn-4 run-end 22m reason:context-full lanes:app-openregister
+2026-12-20T17:54:00Z rn-4 start
+2026-12-20T18:06:10Z rn-4 end or-phpmd-coupling-2 CouplingBetweenObjects: 1 class fixed (#16503)
+- 2026-12-20T18:06:10Z rn-4 run-end 25m reason:other: contended lane (8 open phpmd PRs), env setup took 12m; one class fixed, context kept small lanes:or-phpmd-coupling-2

@@ -37,3 +37,42 @@
 2026-12-20T06:09:22Z rc-7 start
 2026-12-20T06:09:22Z rc-7 budget-stop ?/89 (coordinating reserve: week >= 85%)
 - 2026-12-20T06:09:22Z rc-7 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T07:09:51Z rc-7 start
+2026-12-20T07:09:51Z rc-7 budget-stop ?/89 (coordinating reserve: week>=85%)
+- 2026-12-20T07:09:51Z rc-7 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T08:09:51Z rc-7 start
+2026-12-20T08:09:51Z rc-7 budget-stop ?/89 (coordinating reserve: week>=85%; USAGE stale but week cannot drop before Dec 24)
+- 2026-12-20T08:09:51Z rc-7 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T10:08:52Z rc-7 start
+2026-12-20T10:08:52Z rc-7 budget-stop ?/89 (coordinating reserve: week>=85%; USAGE stale but week cannot drop before Dec 24)
+- 2026-12-20T10:08:52Z rc-7 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T11:09:47Z rc-7 start
+2026-12-20T11:09:47Z rc-7 budget-stop ?/93 (coordinating reserve: week>=85%)
+- 2026-12-20T11:09:47Z rc-7 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 93% >= 85%) lanes:none
+2026-12-20T12:08:54Z rc-7 start
+2026-12-20T12:08:54Z rc-7 budget-stop ?/93 (coordinating reserve: week>=85%; USAGE 11:08Z stale but week cannot drop before Dec 24)
+- 2026-12-20T12:08:54Z rc-7 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 93% >= 85%) lanes:none
+2026-12-20T13:09:23Z rc-7 start
+2026-12-20T13:09:23Z rc-7 budget-stop ?/93 (coordinating reserve: week>=85%; USAGE 11:08Z stale but week cannot drop before Dec 24)
+- 2026-12-20T13:09:23Z rc-7 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 93% >= 85%) lanes:none
+2026-12-20T14:09:06Z rc-7 start
+2026-12-20T14:09:06Z rc-7 budget-stop ?/93 (coordinating reserve: week>=85%; USAGE 11:08Z stale but week cannot drop before Dec 24)
+- 2026-12-20T14:09:06Z rc-7 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 93% >= 85%) lanes:none
+2026-12-20T15:09:16Z rc-7 start
+2026-12-20T15:09:16Z rc-7 budget-stop ?/93 (coordinating reserve: week>=85%; USAGE 11:08Z stale but week cannot drop before Dec 24)
+- 2026-12-20T15:09:16Z rc-7 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 93% >= 85%) lanes:none
+2026-12-20T16:09:19Z rc-7 start
+2026-12-20T16:09:19Z rc-7 budget-stop ?/93 (rc coordinating reserve: week>=85%; USAGE 11:08Z stale but week cannot drop before Dec 24 reset)
+- 2026-12-20T16:09:19Z rc-7 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 93% >= 85%) lanes:none
+2026-12-20T17:08:31Z rc-7 start
+2026-12-20T17:08:31Z rc-7 budget-stop ?/98
+- 2026-12-20T17:08:31Z rc-7 run-end 1m reason:other: budget-stop (rc week 98%, coordinating reserve 85%) lanes:none
+2026-12-20T18:09:58Z rc-7 start
+2026-12-20T18:09:58Z rc-7 budget-stop ?/98 (rc coordinating reserve: week>=85%; week cannot drop before Dec 24 reset)
+- 2026-12-20T18:09:58Z rc-7 run-end 1m reason:other: budget-stop, rc week at 98% (reserve 85%) lanes:none
+2026-12-20T19:09:41Z rc-7 start
+2026-12-20T19:09:41Z rc-7 budget-stop ?/98 (rc coordinating reserve: week>=85%; week cannot drop before Dec 24 reset)
+- 2026-12-20T19:09:41Z rc-7 run-end 0m reason:other: budget-stop, rc week at 98% (reserve 85%) lanes:none
+2026-12-20T20:09:50Z rc-7 start
+2026-12-20T20:09:50Z rc-7 budget-stop ?/98 (rc coordinating reserve: week>=85%; week cannot drop before Dec 24 reset)
+- 2026-12-20T20:09:50Z rc-7 run-end 0m reason:other: budget-stop, rc week at 98% (reserve 85%) lanes:none

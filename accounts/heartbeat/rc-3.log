@@ -772,3 +772,27 @@
 2026-12-20T05:41:02Z rc-3 budget-stop ?/89 (coordinating reserve, week>=85)
 2026-12-20T06:41:21Z rc-3 start
 2026-12-20T06:41:21Z rc-3 budget-stop ?/89 (coordinating reserve, week>=85; week can only rise before Dec 24 reset)
+2026-12-20T07:40:58Z rc-3 start
+2026-12-20T07:40:58Z rc-3 budget-stop ?/89 (coordinating reserve, week>=85; ROSTER row says 89% on 20 Dec 05:09Z, week resets Dec 24)
+2026-12-20T09:40:27Z rc-3 start
+2026-12-20T09:40:27Z rc-3 budget-stop ?/89 (coordinating reserve: week>=85; USAGE row stale but week cannot drop before reset Dec 24)
+- 2026-12-20T09:40:27Z rc-3 run-end 1m reason:other: budget guard, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T10:41:13Z rc-3 start
+2026-12-20T10:41:13Z rc-3 budget-stop 0?/89 (rc coordinating reserve; USAGE row stale, ROSTER says pool rc stops at reserve)
+2026-12-20T11:41:37Z rc-3 start
+2026-12-20T11:41:37Z rc-3 budget-stop ?/93 (coordinating reserve: week 85%)
+2026-12-20T12:40:38Z rc-3 start
+2026-12-20T12:40:38Z rc-3 budget-stop ?/93 (coordinating reserve: week>=85; resets Dec 24)
+- 2026-12-20T12:41:00Z rc-3 run-end 1m reason:other: budget guard, rc coordinating reserve (week 93% >= 85%) lanes:none
+2026-12-20T14:41:15Z rc-3 start
+2026-12-20T14:41:15Z rc-3 budget-stop ?/93 (coordinating reserve: week>=85%, ROSTER says pool rc-1..8 stop)
+2026-12-20T15:41:15Z rc-3 start
+2026-12-20T15:41:15Z rc-3 budget-stop 0/93 (rc coordinating reserve: week 93% >= 85%)
+2026-12-20T16:40:38Z rc-3 start
+2026-12-20T16:40:48Z rc-3 budget-stop ?/93 (roster: rc coordinating, week 89-93% >= 85% reserve)
+2026-12-20T18:40:37Z rc-3 start
+2026-12-20T19:40:47Z rc-3 start
+2026-12-20T19:42:37Z rc-3 end app-larpinq nothing actionable (waits on merges)
+2026-12-20T19:43:10Z rc-3 end app-hermiq nothing actionable (waits on merges)
+- 2026-12-20T19:43:10Z rc-3 run-end 14m reason:other: free lanes (conduction-boards-gap, app-larpinq, app-hermiq) all wait on unmerged clean PRs or spec-owner decisions; extra PRs would only queue CI lanes:conduction-boards-gap-1217,app-larpinq,app-hermiq
+2026-12-20T20:41:04Z rc-3 start
