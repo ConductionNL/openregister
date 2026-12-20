@@ -588,17 +588,20 @@ browser info plus an aggregated browser distribution.
 - **GIVEN** persisted search trails within the requested window
 - **WHEN** `getPopularSearchTerms()` is called
 - **THEN** each returned term MUST include its share-of-total percentage and an effectiveness rating
+- @e2e exclude service aggregation with no screen of its own; asserted by phpunit:Service\SearchTrailServiceTest::testGetPopularSearchTermsReturnsEnhancedTerms
 
 #### Scenario: Aggregate statistics include success rate and uniqueness counts
 - **GIVEN** persisted search trails
 - **WHEN** `getSearchStatistics()` is called
 - **THEN** the result MUST include searches-with-results, searches-without-results, a success rate, unique-term and unique-user counts, and per-session averages
+- @e2e exclude service aggregation with no screen of its own; asserted by phpunit:Service\SearchTrailServiceTest::testGetSearchStatisticsReturnsEnhancedStats
 
 #### Scenario: User-agent statistics aggregate by browser
 - **GIVEN** persisted search trails carrying user-agent strings
 - **WHEN** `getUserAgentStatistics()` is called
 - **THEN** each user agent MUST be annotated with parsed browser info
 - **AND** the result MUST include an aggregated browser distribution
+- @e2e exclude service aggregation with no screen of its own; asserted by phpunit:Service\SearchTrailServiceTest::testGetUserAgentStatisticsReturnsEnhancedStats and Service\SearchTrailServiceTest::testGetUserAgentStatisticsBrowserDistribution
 
 ### Requirement: Search-trail analytics dashboard
 
