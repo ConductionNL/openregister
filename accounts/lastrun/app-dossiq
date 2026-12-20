@@ -1,1 +1,1 @@
-2026-12-20T02:38:38Z rc-7 dossiq#10078 80 scenarios linked across 23 specs (+1 test), uncovered 3377->3297 on its base, 14 mutation checks
+2026-12-20T03:13:03Z dd-5 dossiq#10079 149 scenarios linked + 2 Playwright, uncovered 3377->3226 (base feature/test-coverage)
