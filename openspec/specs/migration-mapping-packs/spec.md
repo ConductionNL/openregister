@@ -41,26 +41,31 @@ A migration pack definition SHALL be a JSON document with a slug `id` (lowercase
 - **WHEN** the engine maps a row whose `ZaakType` is `https://cat/unmapped`
 - **THEN** the row is reported as an error naming row number, source `ZaakType`, and transform `lookup`
 - **AND** `zaakTypeCode` is absent from the mapped data — the raw URL is never written through
+- @e2e exclude a mapping engine result with no screen of its own; asserted by phpunit:Service\MigrationPack\MappingEngineTest::testLookupTransformErrorsOnUnresolvedKeyWithNoDefault
 
 #### Scenario: Required source field missing errors the row
 - **GIVEN** a pack where the `Naam→title` mapping is `required`
 - **WHEN** the engine maps a row with an empty `Naam`
 - **THEN** the row errors with a message naming the missing required source field
+- @e2e exclude a mapping engine result with no screen of its own; asserted by phpunit:Service\MigrationPack\MappingEngineTest::testRequiredFieldMissingIsAnError
 
 #### Scenario: Unparseable date errors the row
 - **GIVEN** a `date` transform with `sourceFormat: "d-m-Y"`
 - **WHEN** the source value is `not-a-date`
 - **THEN** the row errors naming the value and format, and the target property is not set
+- @e2e exclude a mapping engine result with no screen of its own; asserted by phpunit:Service\MigrationPack\MappingEngineTest::testDateTransformErrorsOnUnparseableValue
 
 #### Scenario: idStrategy sourceField supplies the upsert id
 - **GIVEN** a pack with `idStrategy: {type: "sourceField", field: "Uuid"}`
 - **WHEN** the engine maps a row containing `Uuid: "abc-123"`
 - **THEN** the mapped data carries `id: "abc-123"`; with `{type: "generate"}` no id is set and the import pipeline creates a new object
+- @e2e exclude a mapping engine result with no screen of its own; asserted by phpunit:Service\MigrationPack\MappingEngineTest::testIdStrategySourceFieldSetsId and Service\MigrationPack\MappingEngineTest::testIdStrategyGenerateLeavesIdUnset
 
 #### Scenario: JSON-Pointer sources resolve nested values
 - **GIVEN** a mapping with source `/zaak/status`
 - **WHEN** the engine maps the decoded object `{zaak: {status: "open"}}`
 - **THEN** the target receives `"open"`; a pointer that resolves to nothing on an optional mapping is silently skipped
+- @e2e exclude a mapping engine result with no screen of its own; asserted by phpunit:Service\MigrationPack\MappingEngineTest::testJsonPointerSourceResolvesNestedValue and Service\MigrationPack\MappingEngineTest::testJsonPointerSourceMissingResolvesToNull
 
 ### Requirement: Migration packs MUST be manageable via admin-gated REST CRUD with JSON file import/export
 The system SHALL expose `/api/migration-packs` REST routes: `index`/`show`/`export` available to any authenticated user (packs are shared instance assets the import flow must browse), `create`/`update`/`destroy`/`import`/`preview` restricted to Nextcloud administrators (HTTP 403 otherwise; HTTP 401 for anonymous callers on all routes). The write routes (`create`, `update`, `destroy`, `import`, `preview`) SHALL require Nextcloud's CSRF request token; a client outside a browser session sends `OCS-APIRequest: true` or authenticates with an app password. `create` and `update` SHALL take the definition from a `{"definition": {...}}` envelope or, without one, from the raw body; on `update` the route `{id}` SHALL name the row. `export` SHALL download the pack's definition as a standalone JSON file named `<packSlug>.json`; `import` SHALL accept an uploaded pack JSON file and upsert by the document's own `id` (create when absent, update the existing row when present), so packs round-trip between instances. A pack that `create`, `import` or a rename stores under the slug of a deleted built-in pack SHALL be built-in, and the slug of a built-in pack SHALL NOT change through `update` or `import`. Every error answer the controller gives SHALL be `{"message": <localised text>, "error": <kebab-case code>, "details"?: {...}}`, where the message never carries an exception's text: 422 `invalid-pack` with the validator's findings in `details.errors`, 422 `builtin-slug-locked`, 422 `pack-slug-exists` for a create or rename to a slug another pack has, 409 `pack-changed` for an update whose `expectedUpdatedAt` the pack no longer has, 404 `pack-not-found`, 400 `invalid-request` or `too-many-rows`, 401 `not-authenticated`, 403 `admin-required`, and 500 `migration-pack-error` for an unexpected failure, which is logged with the exception. A refusal Nextcloud gives before the controller runs (not signed in, not an administrator, no request token) carries Nextcloud's own body.
