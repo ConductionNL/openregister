@@ -251,3 +251,17 @@
   - OpenRegisterGuardContractTest counts every class using ResolvesObjectService: a new class with the trait needs its line in guardedClasses().
   - Mini vendor (composer-local.json: ocp, phpunit, phpmd 3, coding-standard, hydra-gates, phpcs 4, phpcsextra, opis/json-schema, symfony/console, --prefer-source) took ~10 minutes.
 - Next for goal 4: the report lever is php unit complexity (units over McCabe 5, 32% of code). Biggest left: PayrollGLPostService::buildLines, PayrollNetPayService::createUnderClaim/collectLines, PayrollRunService::runFor, HrDocumentService::runGeneration/renderAndStore, LeaveBalanceProjectionService::writeAllocation/recomputeAll/workingTime, RuleTestDataRun::backfillFields, RetroAdjustmentService::settle (25-method class), TimeEntryRequestService::validBooking (match table). Second lever: php duplication (1,964 lines).
+
+## 2026-12-20T08:25:51Z dd-6 (opus, second run of the day)
+- Goal 1: main 8e867d52 CI green (only the Release job fails, on the signing secret). Open PRs #1619 #1621 #1622 #1624 #1626 #1628 #1629 #1630 all clean; promotion #1627 blocked on gate-46 (fix #1629).
+- Goal 4: 14 commits pushed onto humaniq#1626 (head 55fae544, non-draft, -> feature/refactoring, clean). PR body section "Run dd-6 (08:00Z)". lizard units over McCabe 5 in lib: 449 -> 391. About 60 small units (<= 2 params, <= 15 NLOC) lost their extra branches: compound condition -> named private predicate, or a simpler expression. New tests: CarriedCorrectionsTest forReturn selection, ManagerDeputiesTest org-chart fallback.
+- Local: unit 5489 OK; ratchet vs main 0 findings; phpmd both rulesets + baseline clean on touched files; phpcs 0 errors; phpstan clean on touched files (also fixed EmployeeGuardedFieldListener narrowing with @phpstan-assert-if-true).
+- Traps:
+  - My edit helper converted 4 spaces to tabs everywhere, which broke docblock column alignment (fixed in a style commit). Convert leading indentation only.
+  - Splitting a listener's instanceof check into a bool predicate loses phpstan's type narrowing: add @phpstan-assert-if-true <Class> $event, or leave it inline (reverted ManagerAccess*Listener::handle for this).
+  - A new helper with a `mixed` parameter in a controller tipped PayTransparencyController CouplingBetweenObjects to 14 (reverted).
+  - SetupTemplates sits at ExcessiveClassComplexity 50: any new helper there fails phpmd.
+  - KeepsReadableRows is a trait in 16 classes: a helper there counts against every class's method limit.
+  - Mini vendor took 10 minutes (composer-local.json with ocp, phpunit 10.5, phpmd ^3, coding-standard, hydra-gates, phpcs ^4, phpcsextra, opis/json-schema, symfony/console; --prefer-source).
+- Mutation survived (pre-existing test gap): CompProposalBuilder::stepsOf accepts a step with a non-numeric monthlySalaryCents without any test noticing. A test for it is a goal-2 item.
+- Next for goal 4: the target list script (lizard CSV, units with CCN > 5, <= 2 params, <= 20 NLOC, excluding controllers) still lists ~40: LearningPeopleFeed::timestamp/latest/currentPlacement, RetroAdjustmentService::grossToUse/resolveRunForPeriod/findAdjustment (25-method class: no new helpers), HrDocumentSigningService::fileId, PayAnomalyDetector::valueOf, PayrollMutationService::findExistingReport, PreSaveEvents/RightToWorkCheckListener::entityOf, CaoRegistry::annualNormHoursOf, HoursPayService::categoryOf, AbsenceDays::leaveWindow, PensionPremiumLookup::inForce, OnCallAverageService::window. Larger ones (NLOC > 20) as in the earlier notes.
