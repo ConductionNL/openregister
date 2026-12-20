@@ -36,3 +36,4 @@
 2026-12-20T05:08:19Z rn-6 released app-planninq (already DONE)
 2026-12-20T05:39:10Z rn-6 end app-learniq coverage 352->331 on learniq#3505
 - 2026-12-20T05:39:10Z rn-6 run-end 32m reason:other: non-browser learniq scenarios reachable without the portaliq/Playwright stack are used up, the rest needs that stack lanes:app-planninq(released),app-learniq
+2026-12-20T07:07:32Z rn-6 start
