@@ -53,6 +53,7 @@ Admin index views that include a detail sidebar (`EntitiesIndex`, `TemplatesInde
 - **WHEN** the user toggles the sidebar twice (`toggleSidebar()` then `toggleSidebar()`)
 - **THEN** `sidebarOpen` MUST be `false` again
 - **AND** `selectedEntities` MUST still be `[1, 2, 3]`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/entities/entityPages.methods.spec.js 'keeps the bulk selection when the sidebar is toggled twice' (two toggles leave sidebarOpen false and selectedEntities [1, 2, 3])}
 
 ### Requirement: Admin index views MUST soft-refresh their list on mount via the owning store
 
@@ -201,3 +202,4 @@ Admin index views that include a detail sidebar (`EntitiesIndex`, `TemplatesInde
 - **WHEN** the user toggles the sidebar twice (`toggleSidebar()` then `toggleSidebar()`)
 - **THEN** `sidebarOpen` MUST be `false` again
 - **AND** `selectedEntities` MUST still be `[1, 2, 3]`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/entities/entityPages.methods.spec.js 'keeps the bulk selection when the sidebar is toggled twice' (two toggles leave sidebarOpen false and selectedEntities [1, 2, 3])}
