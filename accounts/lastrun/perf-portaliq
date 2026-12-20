@@ -1,1 +1,1 @@
-2026-12-20T04:22:21Z rn-8 no work: S18 item waits on portaliq#4757 merge, line 639 rest is OR/nc-vue
+2026-12-20T17:23:57Z cc-7 perf-portaliq: no buildable item; 1166 ticked as covered by #4757 (open, clean, waits laptop merge); 65 needs contract choice, 640 needs OR facet cost
