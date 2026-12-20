@@ -23,6 +23,7 @@ A form submits into the object a person works on, a case, a ticket or whatever i
 - **GIVEN** schema `case` requiring `identifier`, marked `x-openregister.serverSet: true`
 - **WHEN** a mapping without `identifier` is validated
 - **THEN** no finding names `identifier`
+- @e2e exclude a save-time check with no screen of its own; asserted by phpunit:Service\Form\FormDestinationValidatorTest::testAServerSetDefaultedOrComputedPropertyIsNotReported
 
 ### Requirement: The validator MUST report a binding the destination property cannot take
 
@@ -76,6 +77,7 @@ A form for a `public` or `authenticated` audience into a schema whose authorizat
 - **GIVEN** a user-task step whose form names a read-only property
 - **WHEN** the step is saved
 - **THEN** the refusal comes from `FormDestinationValidator`, and `TaskFormReader` delegates to it
+- @e2e exclude a save-time check with no screen of its own; asserted by phpunit:Service\Task\TaskFormReaderTest::testTheStepSaveRefusalComesFromTheFormDestinationValidator
 
 #### Scenario: An author's check names the findings
 
@@ -208,6 +210,7 @@ The service SHALL validate every write before the first. When a write is refused
 - **GIVEN** a destination file rule of 10 MB
 - **WHEN** a 12 MB file is uploaded
 - **THEN** the response is 422 and no token is issued
+- @e2e exclude an upload refusal asserted on the store; asserted by phpunit:Service\Form\FormUploadStoreTest::testAnOversizedFileIsRefused
 
 ### Requirement: An upload token MUST be claimed only once its write succeeded
 
@@ -262,6 +265,7 @@ With the owning app's default setting (`formDestinationBreak: unpublish`), after
 - **GIVEN** a published form into `ticket` without `priority`, and the default setting
 - **WHEN** `priority` becomes required
 - **THEN** the form is unpublished, the response names it, and its author is notified
+- @e2e exclude a save-time check with no screen of its own; asserted by phpunit:Service\Form\FormDependentsCheckTest::testANewRequiredPropertyUnpublishesTheFormThatLacksIt
 
 ### Requirement: An owning app MUST be able to refuse a schema save that breaks its forms
 
@@ -355,6 +359,7 @@ A draft owned by a scope value SHALL be found, read, saved and sent only by a ca
 - **GIVEN** a draft owned by `portal:subject-1`
 - **WHEN** a caller asserting `portal:subject-2`, or a signed-in user, reads, saves or sends it by id
 - **THEN** each answers 404 and the draft is unchanged
+- @e2e exclude an API answer asserted on the service; asserted by phpunit:Service\Form\FormSubmitServiceTest::testAnyoneElseGets404OnAPortalDraft
 
 ### Requirement: The owner assertion MUST authorise a draft's writes, in process only
 
@@ -396,11 +401,13 @@ An object list or search SHALL leave out objects in status `draft` by default (d
 - **GIVEN** schema `case` with one active object and one draft owned by somebody else
 - **WHEN** an app's service lists `case` with RBAC off, or an administrator lists it
 - **THEN** the list, its total and its facets hold the active object only
+- @e2e exclude query building with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicSearchHandlerDraftLensTest::testTheUnionPathHidesDraftsByDefault
 
 #### Scenario: The owner still sees their own drafts
 - **GIVEN** a draft owned by the signed-in caller
 - **WHEN** the caller lists the schema without `_drafts`
 - **THEN** their draft is in the list beside the objects that are not drafts
+- @e2e exclude query building with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicSearchHandlerDraftLensTest::testTheUnionPathKeepsTheCallersOwnDrafts
 
 #### Scenario: A work list without the caller's own drafts
 
@@ -467,6 +474,7 @@ A refusal SHALL change nothing and SHALL answer `{ message, reason, findings }` 
 - **WHEN** the administrator activates it
 - **THEN** the caller receives HTTP 403, not 200, with `reason` `not-the-owner`
 - **AND** the object is still a draft
+- @e2e exclude an API status asserted on the controller; asserted by phpunit:Controller\ObjectDraftControllerTest::testARefusalKeepsItsStatus (case 'somebody else's draft')
 
 #### Scenario: What the caller may not read does not exist
 
@@ -577,6 +585,7 @@ OpenRegister SHALL offer `occ openregister:drafts:expired` (decision 228). It SH
 - **WHEN** an administrator runs `occ openregister:drafts:expired`
 - **THEN** the output names `case` with 2 drafts and 30 days
 - **AND** no draft is removed
+- @e2e exclude an occ command with no screen of its own; asserted by phpunit:Command\DraftsExpiredCommandTest::testItListsTheCountPerSchemaAndRemovesNothing
 
 ### Requirement: A draft MUST be deletable on every schema, and its delete MUST be permanent
 
@@ -613,12 +622,14 @@ The entries the draft's own saves wrote before the removal lose their values bef
 - **WHEN** its owner deletes it
 - **THEN** the audit trail holds one entry `draft.removed` with the owner as actor, register `service`, schema `ticket` and the draft's id
 - **AND** no column of the entry holds the subject, the e-mail address or their property names
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:Service\Object\DraftRemovalRecordTest::testARemovedDraftLeavesOneEntryWithoutItsContent
 
 #### Scenario: The cleanup removes a draft
 
 - **GIVEN** a draft past its schema's lifetime
 - **WHEN** the cleanup removes it
 - **THEN** the entry's actor is `job:DraftExpiryJob`
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:Service\Object\DraftRemovalRecordTest::testARemovalByAJobNamesTheJob
 
 #### Scenario: A record leaves no draft entry
 

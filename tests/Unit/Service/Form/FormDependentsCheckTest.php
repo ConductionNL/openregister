@@ -217,6 +217,8 @@ class FormDependentsCheckTest extends TestCase {
 
 	/**
 	 * Spec scenario: a new required property unpublishes a form that lacks it, and its author is told.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-a-new-required-property-unpublishes-a-form-that-lacks-it
 	 */
 	public function testANewRequiredPropertyUnpublishesTheFormThatLacksIt(): void {
 		$assessment = $this->check->assess(schema: $this->ticketWithRequiredPriority());

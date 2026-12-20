@@ -1165,6 +1165,7 @@ class FormSubmitServiceTest extends TestCase {
 	 * Spec scenario: anyone else gets 404, whether another portal subject or a signed-in user.
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#scenario-anyone-else-gets-404
 	 */
 	public function testAnyoneElseGets404OnAPortalDraft(): void {
 		$destination = ['register' => 'dossiq', 'schema' => 'case'];

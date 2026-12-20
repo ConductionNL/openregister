@@ -430,6 +430,7 @@ class TaskFormReaderTest extends TestCase {
 	 * Spec scenario: a flow task form uses the same service; the refusal comes from FormDestinationValidator.
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#scenario-a-flow-task-form-uses-the-same-service
 	 */
 	public function testTheStepSaveRefusalComesFromTheFormDestinationValidator(): void {
 		$validator = $this->createMock(FormDestinationValidator::class);

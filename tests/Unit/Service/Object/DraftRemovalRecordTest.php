@@ -204,6 +204,8 @@ class DraftRemovalRecordTest extends TestCase {
 
 	/**
 	 * Spec scenario: a user's removal writes one entry with the facts, through the audit trail's own entry point.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-a-user-removes-a-draft
 	 */
 	public function testARemovedDraftLeavesOneEntryWithoutItsContent(): void {
 		[$register, $schema] = $this->scope();
@@ -240,6 +242,8 @@ class DraftRemovalRecordTest extends TestCase {
 
 	/**
 	 * Spec scenario: a removal by a job names the job as the actor, and only for the length of that removal.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-the-cleanup-removes-a-draft
 	 */
 	public function testARemovalByAJobNamesTheJob(): void {
 		[$register, $schema] = $this->scope();

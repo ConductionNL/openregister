@@ -126,6 +126,8 @@ class FormDestinationValidatorTest extends TestCase {
 
 	/**
 	 * Spec scenario: a property a listener fills is not reported; nor one with a default or a computation.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-a-property-a-listener-fills-is-not-reported
 	 */
 	public function testAServerSetDefaultedOrComputedPropertyIsNotReported(): void {
 		$schema = $this->caseSchema(
