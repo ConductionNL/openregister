@@ -140,6 +140,7 @@ The system MUST support a `validateReference` boolean on schema properties. When
 - **WHEN** an order is created with `assignee: "nonexistent-uuid"`
 - **THEN** `SaveObject::validateReferences()` MUST reject the save with HTTP 422
 - **AND** the error message MUST include: `"Referenced object 'nonexistent-uuid' not found in schema 'person' for property 'assignee'"`
+- @e2e exclude a save refusal with no screen of its own; asserted by phpunit:Service\Object\SaveObjectReferenceValidationTest::testAMissingAssigneeIsRefusedWith422NamingUuidSchemaAndProperty
 
 #### Scenario: Validate reference on save (disabled, default)
 @e2e exclude a referential-integrity data rule (a dangling $ref is accepted on save when validateReference is off) with no screen of its own; asserted by PHPUnit
@@ -152,6 +153,7 @@ The system MUST support a `validateReference` boolean on schema properties. When
 - **GIVEN** property `members` is `type: array` with `items.$ref: "person"` and `validateReference: true`
 - **WHEN** an object is saved with `members: ["valid-uuid", "nonexistent-uuid"]`
 - **THEN** the save MUST fail with HTTP 422 identifying `nonexistent-uuid` as invalid
+- @e2e exclude a save refusal with no screen of its own; asserted by phpunit:Service\Object\SaveObjectReferenceValidationTest::testOneMissingMemberRefusesTheSaveNamingThatUuid
 
 #### Scenario: Update with unchanged reference skips validation
 @e2e exclude a referential-integrity data rule (SaveObject::validateReferences() skips an unchanged reference) with no screen of its own; asserted by PHPUnit
