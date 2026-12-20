@@ -90,12 +90,14 @@ granted read-only who can see the object MUST still be refused the action.
 - **WHEN** a caller holds grants on one object in their own organisation and one in another
 - **THEN** the list answers only the object in their own organisation
 - **AND** `total` counts only that object
+- @e2e exclude covered by tests/Unit/Controller/ObjectsSharedWithMeControllerTest.php::testAGrantNeverCrossesTheOrganisationBoundary (phpunit)
 
 #### Scenario: The widget shows a few, the total counts all
 
 - **WHEN** a caller holding two grants asks with `_limit=1`
 - **THEN** one row comes back, the newest
 - **AND** `total` is 2
+- @e2e exclude covered by tests/Unit/Controller/ObjectsSharedWithMeControllerTest.php::testTheLimitCutsTheRowsNotTheTotal (phpunit)
 ### Requirement: A remote principal reads the object it was granted
 
 A `remote` grant (an OCM share of the object's folder to a user on another Nextcloud) SHALL let that remote principal read the OBJECT, not only its folder. The origin SHALL serve `GET /api/federated/grants/object` to the caller that presents the grant's OCM share token in the `X-OpenRegister-Share-Token` header: core hands that token only to the receiving instance, which already uses it to mount the folder. The origin SHALL serve the object only when the token names a live `remote` or `remote_group` share that carries read and sits on the folder stored for its object, and SHALL then serve the projection a reader without an account gets (a remote principal is in none of the origin's groups, so a group-authorised property stays out and an explicit-reveal value stays masked). Every refusal (unknown, revoked or expired token, a link or mail share token, no read, another folder, a deleted object) SHALL be the same 404, counted against the brute-force throttle.
@@ -131,6 +133,7 @@ shared primitive rather than its own copy of the shape.
 - **WHEN** a credential is shared through the object-sharing primitive and a recipient drives a brokered call
 - **THEN** the call is admitted by the broker's access guard
 - **AND** the broker reads the shared primitive rather than a per-schema property
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerObjectGrantTest.php::testAGrantCarryingUseAdmitsAnotherUsersCredential (phpunit)
 
 ### Requirement: A credential's share list moves onto object grants
 
@@ -149,20 +152,24 @@ grants, so the run changes no verdict.
 - **WHEN** the operator runs `occ openregister:credentials:shares-to-grants`
 - **THEN** it prints `would grant use` for both principals and the counts
 - **AND** no share is created
+- @e2e exclude covered by tests/Unit/Service/Sharing/CredentialShareGrantMigrationTest.php::testDryRunGrantsNothingAndSaysWhatItWould (phpunit)
 
 #### Scenario: Apply writes the use grants once
 
 - **WHEN** the operator runs it with `--apply`
 - **THEN** alice and the finance group each hold a grant on C carrying `use`, made by bob
 - **AND** a second run with `--apply` reports both as present and creates nothing
+- @e2e exclude covered by tests/Unit/Service/Sharing/CredentialShareGrantMigrationTest.php::testApplyGrantsUseWithTheMigrationNoteAsTheOwner and tests/Unit/Service/Sharing/CredentialShareGrantMigrationTest.php::testASecondRunWritesNothing (phpunit)
 
 #### Scenario: The owner and malformed entries get no grant
 
 - **WHEN** C's list also names `user:bob` and an entry of an unknown type
 - **THEN** bob's entry is reported as skipped and the unknown entry is dropped
+- @e2e exclude covered by tests/Unit/Service/Sharing/CredentialShareGrantMigrationTest.php::testTheOwnerAndMalformedEntriesGetNoGrant (phpunit)
 
 #### Scenario: Rollback takes back only what the migration made
 
 - **GIVEN** C carries a migrated grant to alice and a grant to carol that bob made by hand
 - **WHEN** the operator runs it with `--rollback --apply`
 - **THEN** alice's grant is revoked and carol's stays
+- @e2e exclude covered by tests/Unit/Service/Sharing/CredentialShareGrantMigrationTest.php::testRollbackRevokesOnlyTheGrantsTheMigrationMade (phpunit)
