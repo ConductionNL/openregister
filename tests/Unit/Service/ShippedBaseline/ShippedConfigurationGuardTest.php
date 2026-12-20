@@ -45,6 +45,13 @@ use Psr\Log\LoggerInterface;
 class ShippedConfigurationGuardTest extends TestCase {
 
 	/**
+	 * The audit rows written, in order.
+	 *
+	 * @var array<int, \OCA\OpenRegister\Db\AuditTrail>
+	 */
+	private array $auditRows = [];
+
+	/**
 	 * The recorded audit rows.
 	 *
 	 * @var array<int, string>
@@ -101,6 +108,7 @@ class ShippedConfigurationGuardTest extends TestCase {
 			function (array $entries): array {
 				foreach ($entries as $entry) {
 					$this->actions[] = (string)$entry->getAction();
+					$this->auditRows[] = $entry;
 				}
 
 				return $entries;
@@ -305,6 +313,12 @@ class ShippedConfigurationGuardTest extends TestCase {
 			[ShippedConfigurationGuard::ACTION_RESET],
 			$this->actions,
 			'the trail carries the reset'
+		);
+		// The row names the actor and both definitions: the local one taken back and the shipped one restored.
+		$this->assertSame('beheerder', $this->auditRows[0]->getUser());
+		$this->assertSame(
+			['schema' => 'zaak', 'path' => 'properties.toelichting.maxLength', 'from' => 2000, 'to' => 500],
+			$this->auditRows[0]->getChanged()
 		);
 	}//end testAResetWithAnActorIsAudited()
 

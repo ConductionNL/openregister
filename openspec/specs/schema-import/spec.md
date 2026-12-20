@@ -444,6 +444,7 @@ are and reporting them, rather than applying them or failing the upgrade.
 - **WHEN** it runs
 - **THEN** it completes
 - **AND** the conflicts are readable in the divergence report afterwards
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ShippedBaseline\ShippedConfigurationGuardTest::testAnUnattendedUpgradeWithConflictsCompletes and Service\ShippedBaseline\ShippedConfigurationGuardTest::testTheReportNamesTheVersionDivergedFrom
 
 #### Scenario: a decision is on the record
 
@@ -451,6 +452,7 @@ are and reporting them, rather than applying them or failing the upgrade.
 - **WHEN** an administrator accepts the shipped definition for that part
 - **THEN** it is applied
 - **AND** an audit entry names the part, the actor and the definition that was accepted
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ShippedBaseline\ShippedConflictServiceTest::testAcceptingTakesTheShippedDefinitionAndPutsItOnTheRecord
 
 ### Requirement: A diverged part can be reset to what was shipped (REQ-LCA-004)
 
@@ -465,6 +467,7 @@ be performed by a repair step or by any unattended path.
 - **WHEN** an administrator resets it to the shipped baseline
 - **THEN** the property matches the baseline
 - **AND** the audit trail names the actor and both definitions
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ShippedBaseline\ShippedConfigurationGuardTest::testAResetWithAnActorIsAudited
 
 #### Scenario: a reset shows its effect first
 
