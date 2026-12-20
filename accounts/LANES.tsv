@@ -389,8 +389,8 @@ gate122-scope	3	app-lanes/prompts/gate122-scope.md	LANE=gate122-scope	opus
 officeeu-signature-fixes-1218	0	app-lanes/prompts/officeeu-signature-fixes-1218.md	LANE=officeeu-signature-fixes-1218	any
 launchpad-hexwave-setting-1218	5	app-lanes/prompts/launchpad-hexwave-setting-1218.md	LANE=launchpad-hexwave-setting-1218	any
 widget-chrome-1218	1	app-lanes/prompts/widget-chrome-1218.md	LANE=widget-chrome-1218	opus
-env-portal-boards-conduction	20	app-lanes/prompts/env-portal-boards-conduction.md	LANE=env-portal-boards-conduction	opus
-env-portal-boards-commonground	20	app-lanes/prompts/env-portal-boards-commonground.md	LANE=env-portal-boards-commonground	opus
+# replaced by portal-boards-*-1220 (20 Dec) env-portal-boards-conduction	20	app-lanes/prompts/env-portal-boards-conduction.md	LANE=env-portal-boards-conduction	opus
+# replaced by portal-boards-*-1220 (20 Dec) env-portal-boards-commonground	20	app-lanes/prompts/env-portal-boards-commonground.md	LANE=env-portal-boards-commonground	opus
 filinq-2924-migration	3	app-lanes/prompts/filinq-2924-migration.md	LANE=filinq-2924-migration	opus
 env-portal-client-accounts-ui	20	app-lanes/prompts/env-portal-client-accounts-ui.md	LANE=env-portal-client-accounts-ui	opus
 vng-demo-video	2	app-lanes/prompts/vng-demo-video.md	LANE=vng-demo-video	opus
@@ -538,3 +538,9 @@ cov-decidiq-n-z	3	app-lanes/prompts/cov-split.md	LANE=cov-decidiq-n-z REPO=decid
 or-sessionless-inject-resolve-1220	1	app-lanes/prompts/or-sessionless-inject-resolve-1220.md	LANE=or-sessionless-inject-resolve-1220 REPO=openregister	opus
 github-app-cloud-fixes-1220	0	app-lanes/prompts/github-app-cloud-fixes-1220.md	LANE=github-app-cloud-fixes-1220 REPO=integriq	opus
 stream-dedup-1220	1	app-lanes/prompts/stream-dedup-1220.md	LANE=stream-dedup-1220	opus
+hours-kpi-1220	1	app-lanes/prompts/hours-kpi-1220.md	LANE=hours-kpi-1220 REPO=humaniq	opus
+launchpad-board-fill-1220	1	app-lanes/prompts/launchpad-board-fill-1220.md	LANE=launchpad-board-fill-1220 REPO=launchpad	opus
+portal-reload-settings-1220	1	app-lanes/prompts/portal-reload-settings-1220.md	LANE=portal-reload-settings-1220	opus
+portal-seed-1220	2	app-lanes/prompts/portal-seed-1220.md	LANE=portal-seed-1220	opus
+portal-boards-conduction-1220	2	app-lanes/prompts/portal-boards-conduction-1220.md	LANE=portal-boards-conduction-1220	opus
+portal-boards-commonground-1220	2	app-lanes/prompts/portal-boards-commonground-1220.md	LANE=portal-boards-commonground-1220	opus

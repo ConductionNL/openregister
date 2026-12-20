@@ -347,3 +347,6 @@
 - keepiq#2342 head c1ac2305 (one push): new testWritingUserCannotReadBackASecretWrittenForAnApplication (get and loadForUpdate refuse the writing user; mutation of loadOwned caught); application-mgmt 'Write secret for application' linked @e2e exclude (phpunit). Targeted SecretServiceCreateRowTest 7 OK; full suite not rerun.
 - Env: composer-local route needs phpstan removed from composer-local.lock too, and COMPOSER_ALLOW_SUPERUSER=1. keepiq needs add_repo (push) in a session scoped to openregister only.
 - Left: link-sharing x3 and application-mgmt dashboard x2 need Playwright stack; rest is drift per earlier notes.
+
+## 2026-12-20T21:42:52Z cb-7 (opus) stream-dedup-1220
+- feature/test-coverage: one repeated @e2e exclude in app-shell removed: keepiq#2353. Nothing else duplicated; no conflicting PRs.

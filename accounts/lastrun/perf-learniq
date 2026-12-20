@@ -1,1 +1,1 @@
-2026-12-20T17:42:45Z dd-5 no unbuilt items; #3504/#3507/#3508/#3509 still open clean, waiting file written
+2026-12-20T21:53:27Z cb-4 LOOKED: open learniq items are re-measures needing the full browser stack or the nextcloud-vue fkResolve change (dd-4 measured it 21:50Z, ci-seed cannot show a gain); nothing built

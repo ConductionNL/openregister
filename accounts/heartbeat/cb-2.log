@@ -1,3 +1,6 @@
 2026-12-20T20:38:42Z cb-2 start
 2026-12-20T20:47:21Z cb-2 end app-stackiq green:yes scenarios:covered 4 more (unverifiable 103->99) perf:0 sig:0
 - 2026-12-20T20:47:21Z cb-2 run-end 16m reason:other: stackiq coverage lane saturated (24 open lane PRs, remaining items need Newman stack or scenario-level reading); budget kept for next run lanes:app-stackiq
+2026-12-20T21:38:52Z cb-2 start
+2026-12-20T21:47:19Z cb-2 end app-launchpad green:yes scenarios:none reachable perf:0 sig:1 unit
+- 2026-12-20T21:47:19Z cb-2 run-end 20m reason:other: context kept short; launchpad coverage needs a stack, one SIG unit done lanes:app-launchpad
