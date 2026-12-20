@@ -2085,3 +2085,5 @@
 2026-12-20T10:33:03Z cx-2 start
 2026-12-20T10:34:39Z cx-2 end coordinator 3 decisions, 1 measure request
 2026-12-20T10:38:29Z cx-8 end app-stackiq green:yes(main) scenarios:135->~128 perf:0 sig:0
+2026-12-20T10:39:36Z cx-8 end app-pipelinq goal1 checked, no code (short slot)
+- 2026-12-20T10:39:36Z cx-8 run-end 24m reason:context-full lanes:app-stackiq,app-pipelinq
