@@ -215,3 +215,6 @@
 - 2026-12-20T12:47:15Z rn-7 run-end 32m reason:other: three pushes to the one openregister PR this run (push budget), remaining phpmd StaticAccess are design calls pending a QUESTION lanes:app-openregister
 2026-12-20T13:02:31Z rn-1 end app-opencatalogi green:yes(not re-polled) scenarios:n/a perf:0 sig:27 units (#3803)
 - 2026-12-20T13:02:31Z rn-1 run-end 31m reason:context-full (remaining SIG candidates need class splits, notes written) lanes:app-opencatalogi
+2026-12-20T13:07:58Z rn-6 start
+2026-12-20T13:18:28Z rn-6 end app-shillinq green:yes scenarios:none perf:0 sig:2 units
+- 2026-12-20T13:18:28Z rn-6 run-end 21m reason:other: effort-limited; 2 SIG units done on shillinq#4064, lease released lanes:app-shillinq

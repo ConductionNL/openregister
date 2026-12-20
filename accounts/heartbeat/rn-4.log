@@ -58,3 +58,6 @@
 2026-12-20T11:26:30Z rn-4 end app-hermiq green:yes scenarios:covered 0 perf:0 sig:20 units
 - 2026-12-20T11:26:30Z rn-4 run-end 34m reason:context-full lanes:app-hermiq
 2026-12-20T12:53:51Z rn-4 start
+2026-12-20T13:20:52Z rn-4 app-buildiq checkpoint: #2522 head 4aa9df4, 22 units this run
+2026-12-20T13:32:24Z rn-4 end app-buildiq green:yes scenarios:n/a perf:0 sig:30 units
+- 2026-12-20T13:32:24Z rn-4 run-end 40m reason:context-full lanes:app-buildiq

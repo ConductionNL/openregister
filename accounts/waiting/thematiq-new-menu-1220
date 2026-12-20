@@ -1,1 +1,1 @@
-2026-12-20T13:03:27Z waits on merge + release of nextcloud-vue#3628, then a pipelinq nextcloud-vue bump and a re-check of Nieuwe lead/klantticket
+2026-12-20T13:25:02Z nextcloud-vue#3628 MERGED (13:24Z); waits on its npm dev release, then a pipelinq @conduction/nextcloud-vue bump and a re-check of Nieuwe lead/klantticket

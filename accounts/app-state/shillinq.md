@@ -221,3 +221,9 @@
 - Setup this run: composer-local --prefer-dist ~1 min; ~/tools/params.php (php-parser visitor, args: dir minParams), ~/tools/mut.py (judges by Failures/Errors; accepts a phpunit xml), ~/tools/mkxml.sh out.xml files... builds a phpunit config over the test files that name a class.
 - SLIP: ran `git stash` once by accident on the shillinq checkout and popped it straight back (no loss). Rule stands: never stash.
 - Next (php ~/tools/params.php lib 4 | grep ' private '): InitializeSettings x10 (127 test files name it, leave last), ImportPipelineService::finding (13 call sites), UnifyAnalyticalDimensions x2, NationalReportingTailChecks x2, MigrateProductVendorMasterToPipelinq x2, LoadSbrXbrlSeedsStep x2, LeaseTransitionWizard x2, JointArrangementAllocation x2, IfrsUsGaapChecks x2, FoldIntoOrder x2, FilteredObjectListenerTrait x2, ExtractionCompletedListener x2.
+
+## 2026-12-20T13:18:28Z rn-6 (sonnet)
+- Goal 1: main 25e3140 has no failing check-runs. Open PRs #4060/4061/4062/4064 non-draft.
+- Goal 4: 2 more private 4-param units to 2 params onto shillinq#4064 (feature/refactor-shillinq-params-rc7, head 2811da41, non-draft, into feature/refactoring, not merged by me): TaskFieldRealisation::isPostedInWindow (window map), VarianceGate::withVariances (quantities map). Both unpack lines mutation-checked (killed); phpcs 0 on touched lib; related tests green (full suite not run this batch).
+- Tools rebuilt: ~/tools/params.php (needs vendor/ from composer-local install). TRAP: judge mutants by 'Failures: N|Errors: N' in phpunit output, and include the test that asserts the value (VarianceGateTest, not only the golden).
+- Next: php ~/tools/params.php lib 4 | grep ' private ': UnifyAnalyticalDimensions x2, NationalReportingTailChecks x2, MigrateProductVendorMasterToPipelinq x2, LoadSbrXbrlSeedsStep x2, LeaseTransitionWizard x2, SettlementGuard::findMarkupRules, WebshopVatRoute::result, StockReservationGuard::createInventoryStock.
