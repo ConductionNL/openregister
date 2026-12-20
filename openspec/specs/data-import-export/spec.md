@@ -525,12 +525,14 @@ Any failure MUST be logged and re-thrown wrapped as `Failed to create or update 
 - **THEN** the existing record MUST be updated (not a new one created)
 - **AND** its registers MUST become `[1, 2]`, schemas `[10, 11]`, objects `[100, 101]` (union, de-duplicated)
 - **AND** title/description/type/version MUST be refreshed from the new import data
+- @e2e exclude import bookkeeping with no screen of its own; asserted by phpunit:Service\Configuration\AppConfigurationRecordCreateTest::testAReimportMergesTheIdsIntoTheExistingRecord
 
 #### Scenario: First import creates a local, sync-disabled tracking record
 - **GIVEN** no existing `Configuration` for app `freshapp`
 - **WHEN** `createOrUpdateConfiguration` runs
 - **THEN** a new `Configuration` MUST be inserted with `app = 'freshapp'`, `isLocal = true`, `syncEnabled = false`, `syncStatus = 'never'`
 - **AND** the register/schema/object ID lists MUST equal the freshly imported IDs
+- @e2e exclude import bookkeeping with no screen of its own; asserted by phpunit:Service\Configuration\AppConfigurationRecordCreateTest::testAFirstImportCreatesALocalRecordHoldingTheImportedIds
 
 #### Scenario: Metadata falls back through OAS → x-openregister → default
 - **GIVEN** import data with no `info.title` and no `x-openregister.title` and no top-level `title`, for app `acme`
@@ -1274,6 +1276,7 @@ app's decision; this method is not reachable over HTTP.
 - **THEN** 410 objects MUST be soft-deleted
 - **AND** the `learniq.demo` list MUST be empty afterwards
 - **AND** the `learniq` list MUST be untouched
+- @e2e exclude import bookkeeping with no screen of its own; asserted by phpunit:Service\ConfigurationServiceAppImportsTest::testSoftDeleteAppImportsRemovesEveryRecordedJobAndForgetsCleanOnes
 
 #### Scenario: A partial removal stays recorded
 
@@ -1283,6 +1286,7 @@ app's decision; this method is not reachable over HTTP.
 - **AND** the result MUST name the object and the error
 
 ---
+- @e2e exclude import bookkeeping with no screen of its own; asserted by phpunit:Service\ConfigurationServiceAppImportsTest::testAJobWithErrorsStaysRecorded
 
 ### Requirement: The HTTP rollback route MUST refuse an app import's job id
 

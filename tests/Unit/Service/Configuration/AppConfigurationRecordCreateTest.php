@@ -27,6 +27,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Configuration\AppConfigurationRecord;
 use OCA\OpenRegister\Service\Configuration\AppImport;
 use OCA\OpenRegister\Service\Configuration\ImportedConfigurationUpdate;
@@ -185,4 +188,83 @@ class AppConfigurationRecordCreateTest extends TestCase {
 		$this->assertSame('2.0.0', $configuration->getVersion());
 		$this->assertSame('release', $configuration->getGithubBranch());
 	}//end testTrackingRefreshesTheDeclaredTextAndVersionAndSavesTheRecord()
+	/**
+	 * An entity of the given class with an id.
+	 *
+	 * @param class-string<Entity> $class The entity class.
+	 * @param int                  $id    The id.
+	 *
+	 * @return Entity
+	 */
+	private static function entity(string $class, int $id): Entity {
+		$entity = new $class();
+		$entity->setId($id);
+
+		return $entity;
+	}//end entity()
+
+	/**
+	 * A re-import updates the app's existing record with the union of the ids, and refreshes its text and version.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-re-import-merges-entity-ids-into-the-existing-configuration
+	 *
+	 * @return void
+	 */
+	public function testAReimportMergesTheIdsIntoTheExistingRecord(): void {
+		$configuration = new Configuration();
+		$configuration->setApp('myapp');
+		$configuration->setTitle('Old');
+		$configuration->setRegisters([1]);
+		$configuration->setSchemas([10]);
+		$configuration->setObjects([100]);
+		$this->mapper->expects($this->never())->method('insert');
+		$this->mapper->expects($this->once())->method('update')->with($configuration)->willReturn($configuration);
+
+		$this->record->track(
+			new AppImport(appId: 'myapp', data: ['info' => ['title' => 'Mijn app', 'description' => 'Nieuw']], version: '2.1.0', force: false),
+			new ImportedConfigurationUpdate(
+				configuration: $configuration,
+				result: [
+					'registers' => [self::entity(Register::class, 1), self::entity(Register::class, 2)],
+					'schemas'   => [self::entity(Schema::class, 11)],
+					'objects'   => [self::entity(ObjectEntity::class, 100), self::entity(ObjectEntity::class, 101)],
+				]
+			)
+		);
+
+		$this->assertSame([1, 2], $configuration->getRegisters());
+		$this->assertSame([10, 11], $configuration->getSchemas());
+		$this->assertSame([100, 101], $configuration->getObjects());
+		$this->assertSame('Mijn app', $configuration->getTitle());
+		$this->assertSame('Nieuw', $configuration->getDescription());
+		$this->assertSame('2.1.0', $configuration->getVersion());
+	}//end testAReimportMergesTheIdsIntoTheExistingRecord()
+
+	/**
+	 * A first import inserts a local, sync-disabled record whose id lists are the imported ids.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-first-import-creates-a-local-sync-disabled-tracking-record
+	 *
+	 * @return void
+	 */
+	public function testAFirstImportCreatesALocalRecordHoldingTheImportedIds(): void {
+		$this->mapper->expects($this->once())->method('insert');
+		$this->mapper->method('update')->willReturnArgument(0);
+		$import = new AppImport(appId: 'freshapp', data: [], version: '1.0.0', force: false);
+
+		$configuration = $this->record->create($import);
+		$this->record->track(
+			$import,
+			new ImportedConfigurationUpdate(
+				configuration: $configuration,
+				result: ['registers' => [self::entity(Register::class, 3)], 'schemas' => [self::entity(Schema::class, 30)], 'objects' => [self::entity(ObjectEntity::class, 300)]]
+			)
+		);
+
+		$this->assertSame('freshapp', $configuration->getApp());
+		$this->assertTrue($configuration->getIsLocal());
+		$this->assertFalse($configuration->getSyncEnabled());
+		$this->assertSame('never', $configuration->getSyncStatus());
+		$this->assertSame([[3], [30], [300]], [$configuration->getRegisters(), $configuration->getSchemas(), $configuration->getObjects()]);
+	}//end testAFirstImportCreatesALocalRecordHoldingTheImportedIds()
 }//end class
