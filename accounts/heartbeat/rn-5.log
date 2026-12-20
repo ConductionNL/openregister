@@ -74,3 +74,5 @@
 2026-12-20T18:11:09Z rn-5 end app-buildiq green:yes scenarios:- perf:0 sig:9 units
 - 2026-12-20T18:11:09Z rn-5 run-end 28m reason:other: sandbox kept stalling on tool latency, 9 units pushed, no further lane taken lanes:app-buildiq
 2026-12-20T19:01:05Z rn-5 start
+2026-12-20T19:13:04Z rn-5 end app-openregister #16469 head 0e5f3d6f 4 scenarios linked
+- 2026-12-20T19:13:04Z rn-5 run-end 13m reason:other: link-by-name candidates for openregister exhausted (1 in 8 hold up), next needs new tests and a stack; stopped without a second app lane lanes:app-openregister
