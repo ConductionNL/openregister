@@ -1,1 +1,1 @@
-2026-12-20T00:22:31Z cx-4 portaliq#4759 READY (commonground footer button + column inset, signedInHeaderVariant double for signed-in commonground, English texts for stackiq env labels) + stackiq#2874 READY (all env fields labelled); notes in queue: PtUsers/PtEnvironment/PtInvoices are build/demo gaps, PtStart figures wait on #4753
+2026-12-20T00:48:20Z cx-1 READY portaliq#4760 (commonground figure cards), nextcloud-vue#3620 (detail card hairline), thematiq#3632 (board-look workspace ground); PqCustomer remaining flags in queue NOTE
