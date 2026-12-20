@@ -1083,12 +1083,14 @@ On register import the system SHALL write to the record of processing every acti
 - **WHEN** the register is imported
 - **THEN** the record of processing holds the 23 activities, each in status `concept`
 - **AND** the import result reports 23 created
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Gdpr\ProcessingCatalogueSeederTest::testASchemaBlockWithACodeIsSeededAsADraft and phpunit:Service\Gdpr\ProcessingCatalogueSeederTest::testEveryCodeIsWrittenOnceFromEveryPlaceItCanBeDeclared and phpunit:Service\Configuration\ImportHandlerProcessingCatalogueTest::testTheDeclaredActivitiesReachTheSeederAndItsCountsTheResult
 
 #### Scenario: A re-import leaves a privacy officer's edits alone
 
 - **GIVEN** a seeded activity the privacy officer renamed and published
 - **WHEN** the same register is imported again
 - **THEN** the activity keeps the officer's name and status, no duplicate is made, and the result reports it kept
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Gdpr\ProcessingCatalogueSeederTest::testAnExistingActivityIsKeptAsItIs
 
 ### Requirement: Processing-log entries MUST NOT be erased on request and MUST stay available to subject access until retention ends (OR-PA-10)
 

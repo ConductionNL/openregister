@@ -21,6 +21,7 @@ and that difference is invisible until it matters.
 #### Scenario: A flow looks up by an id from the call
 - **WHEN** a webhook is called with an object id in the path and the flow reads it from the bound request
 - **THEN** the flow resolves that object, and the same flow run manually with the same context resolves the same object.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowWebhookRequestTest::testAnIdInThePathIsReadableFromTheBoundRequest and phpunit:Service\Flow\FlowWebhookRequestTest::testAManualRunWithTheSameContextReadsTheSameId
 
 #### Scenario: A body is available decoded
 - **WHEN** a webhook receives a JSON body

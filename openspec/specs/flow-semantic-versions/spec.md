@@ -166,3 +166,4 @@ The repair SHALL NOT fail an upgrade over a version it cannot stamp.
 - **WHEN** the repair runs
 - **THEN** they MUST read `1.0.0`, `1.1.0`, `1.2.0`, `1.3.0`
 - **AND** each MUST be marked as back-filled rather than derived
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Repair\BackfillFlowSemanticVersionsTest::testPublishedVersionsAreNumberedInOrdinalOrder

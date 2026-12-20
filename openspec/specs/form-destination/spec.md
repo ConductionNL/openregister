@@ -541,6 +541,7 @@ A draft SHALL have a lifetime of 30 days unless its schema says otherwise (decis
 - **GIVEN** an app's register file with a schema that sets `configuration.draftLifetimeDays` to 7 and one that sets it to `false`
 - **WHEN** the file is imported, the register is exported and the export is imported again
 - **THEN** the first schema's draft lifetime is 7 and the second keeps its drafts, after each step
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Configuration\DraftLifetimeImportExportTest::testTheLifetimeSurvivesImportExportAndReimport
 
 #### Scenario: A value that is no lifetime keeps the drafts
 
