@@ -1432,10 +1432,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/(AcceptLanguageHeader|ActiveOrganisationReader|AppConfigurationImporterInterface|AuthFailureRun|BulkTranslationServiceInterface|ComparableInstants|ConditionMatcher|ConditionUserResolvers|ConfigLookup|CoreServiceBindings|CrossRegisterExistenceService|DateTimeNormalizer|DateTimeNormalizerInterface|DeclaredPair|DeclaredRow|DeepLinkRegistryServiceInterface|DeepLinkResolverInterface|DemoDataServiceInterface|EntryScripts|FailedAttempt|FieldDecryptionScope|FieldEncryptionHandler|FieldEncryptionHandlerInterface|FieldEncryptionKeyRing|ForeignIdentifierConflictException|ForeignIdentifierRegistry|IdentifierSchemeCarryOver|IdentifierSchemeMigrationRequest|IdentifierSchemeMigrationRunningException|IdentifierSchemeMigrationService|IdentifierSchemeMigrationStores|IdentifierSchemePass|InboundAuthRateLimitInterface|LanguageGapScan|LanguageService|LanguageServiceInterface|LinkedEntityMappers|LogExportFormatter|MdiIconRenderer|MdiIconSvg|MdiIconSvgInterface|NamedUserScope|OasService|OasServiceInterface|OasSources|ObjectHandlerAccessInterface|ObjectRelationCleanupServiceInterface|ObjectService|ObjectServiceMapperAdapter|ObjectSourceRead|ObjectStreamingSaveInterface|ObjectTranslationRequest|OperatorEvaluator|OrganisationAccessInterface|OrganisationActiveContextInterface|OrganisationDefaultsInterface|OrganisationJoinInterface|OrganisationService|OrganisationServiceInterface|OrganisationSystemUserInterface|OrganisationUsageService|OrganisationUsageServiceInterface|PropertyAccessCollaborators|PropertyAccessRequest|PropertyRbacCaller|PropertyRbacHandler|PropertyRbacHandlerInterface|PropertyRbacRules|PropertyRevealRecorder|PropertyWriteCheck|ProtectedCarryForward|ProtectedPropertyRead|ReadOnlyStamp|RegisterDescriptorServiceInterface|RegisterResolverService|RegisterResolverServiceInterface|RegisterSchemaLinkageRepairService|RegisterSchemaLinkageRepairServiceInterface|RegisterSchemaMappers|RegisterScopedSchemaResolver|RegisterScopedSchemaResolverInterface|RegisterScopedSchemaResolvers|RegisterSearch|RegisterService|RegisterServiceHelpers|RegisterServiceStorage|RegisterSlugProbe|RegisterSlugResolver|SchemaApplicationMigratorInterface|SchemaObjectTally|SchemaProperty|ScriptManifestLoader|SecurityService|SemanticProviderCatalogue|SemanticTypeQuery|SemanticTypeResolver|SemanticTypeResolverInterface|ServiceBootstrap|ServiceRegistrar|SettingsCacheInterface|SettingsDeckDefaultsInterface|SettingsLlmAndFilesInterface|SettingsMultitenancyInterface|SettingsObjectLifecycleInterface|SettingsRbacOrganisationInterface|SettingsServiceInterface|SettingsSystemInfoInterface|SettingsValidationInterface|SharedMasterDataService|SharedMasterDataServiceInterface|SourceLanguageLookup|TenancyCollaborators|TenantDirectory|TenantEnvironmentInterface|TenantLifecycleService|TenantLifecycleServiceInterface|TenantLogRedactor|TenantLogRedactorInterface|TenantStatusInterface|TenantTransitionsInterface|TranslationProjectionService|TranslationProjectionServiceInterface|TranslationSearch|TranslationStatusService|TranslationStatusServiceInterface|UrnService|UrnServiceInterface|WriteCauseLookup|WritePhase|WritePhaseProbe)[.]php$'
         - type: directory
-          value: 'lib/Service/Urn/UrnInstanceSlug[.]php$'
-        - type: directory
-          value: 'lib/Service/Urn/UrnMoveTrail[.]php$'
-        - type: directory
           value: 'lib/Service/Aggregation/AdhocAggregationRun[.]php$'
         - type: directory
           value: 'lib/Service/Aggregation/AggregationAccess[.]php$'
@@ -2530,11 +2526,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/TranslationHandler[.]php$'
         - type: directory
-          value: 'lib/Service/Object/TranslationSaveValue[.]php$'
-        - type: directory
           value: 'lib/Service/Object/TranslationHandlerInterface[.]php$'
         - type: directory
           value: 'lib/Service/Object/TranslationSaveTarget[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/TranslationSaveValue[.]php$'
         - type: directory
           value: 'lib/Service/Object/TranslationScope[.]php$'
         - type: directory
@@ -3901,6 +3897,8 @@ deptrac:
           value: 'lib/Service/Sharing/SharePrincipalRepair[.]php$'
         - type: directory
           value: 'lib/Service/Survivorship/[^/]*$'
+        - type: directory
+          value: 'lib/Service/Urn/[^/]*$'
         - type: directory
           value: 'lib/Service/Vectorization/Strategies/[^/]*$'
         - type: directory
@@ -6014,6 +6012,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/AuditTrailQuery[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/AuditValueChange[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/AuditorGroup[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ContentReportFiling[.]php$'
@@ -6023,8 +6023,6 @@ deptrac:
           value: 'lib/Service/Audit/ContentReportServiceInterface[.]php$'
         - type: directory
           value: 'lib/Service/Audit/EntityEditAuditor[.]php$'
-        - type: directory
-          value: 'lib/Service/Audit/AuditValueChange[.]php$'
         - type: directory
           value: 'lib/Service/Audit/HistoryEntryRedactor[.]php$'
         - type: directory
@@ -6542,6 +6540,8 @@ deptrac:
         - type: directory
           value: 'lib/Mcp/Service/[^/]*$'
         - type: directory
+          value: 'lib/Mcp/Service/Chat/ChatProviderConfigs[.]php$'
+        - type: directory
           value: 'lib/Mcp/Service/Chat/ChatReply[.]php$'
         - type: directory
           value: 'lib/Mcp/Service/Chat/ChatServiceHandlers[.]php$'
@@ -6551,8 +6551,6 @@ deptrac:
           value: 'lib/Mcp/Service/Chat/ContextRetrievalHandler[.]php$'
         - type: directory
           value: 'lib/Mcp/Service/Chat/ConversationManagementHandler[.]php$'
-        - type: directory
-          value: 'lib/Mcp/Service/Chat/ChatProviderConfigs[.]php$'
         - type: directory
           value: 'lib/Mcp/Service/Chat/ConversationStores[.]php$'
         - type: directory
@@ -7822,8 +7820,6 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Service/Notification/NotificationAnnotationValidator[.]php$'
         - type: directory
-          value: 'lib/Notifications/Service/Notification/NotificationChannelTargetValidator[.]php$'
-        - type: directory
           value: 'lib/Notifications/Service/Notification/NotificationAnnotationValidatorInterface[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/NotificationAnnotationValidators[.]php$'
@@ -7833,6 +7829,8 @@ deptrac:
           value: 'lib/Notifications/Service/Notification/NotificationChannelPolicy[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/NotificationChannelPolicyInterface[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/Notification/NotificationChannelTargetValidator[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/NotificationClearingService[.]php$'
         - type: directory

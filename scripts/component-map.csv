@@ -6225,3 +6225,12 @@ Service/ContactCardReader.php,,Service,,,,,Integrations
 Service/Flow/FlowEditableFields.php,,Service,,,,,Processes
 Service/Flow/FlowHistorySweep.php,,Service,,,,,Processes
 Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes
+Notifications/Service/Notification/NotificationChannelTargetValidator.php,,Notifications,,,,,Notifications
+Service/Flow/Timer/CalendarDaySums.php,,Service,,,,,Processes
+Service/Audit/AuditValueChange.php,,Service,,,,,Compliance
+Service/Export/ExportRunSweeper.php,,Service,,,,,Configuration
+Service/Urn/UrnMoveTrail.php,,Service,,,,,Core
+Service/Urn/UrnInstanceSlug.php,,Service,,,,,Core
+Service/Flow/FlowParkedStream.php,,Service,,,,,Processes
+Service/Object/TranslationSaveValue.php,,Service,,,,,Core
+Mcp/Service/Chat/ChatProviderConfigs.php,,Mcp,,,,,Integrations
