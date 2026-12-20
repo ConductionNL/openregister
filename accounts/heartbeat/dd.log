@@ -247,3 +247,5 @@
 2026-12-20T06:01:29Z dd-3 end app-launchpad green:yes scenarios:188->169 perf:0 sig:3 units (#4527)
 2026-12-20T06:02:47Z dd-8 start
 2026-12-20T06:03:43Z dd-8 end perf-learniq items 0/4 PR none (all built, waiting on merge)
+2026-12-20T06:15:33Z dd-4 end app-pipelinq green:yes scenarios:n/a perf:0 sig:7 clone families
+- 2026-12-20T06:15:33Z dd-4 run-end 40m reason:other: one refactoring batch on pipelinq#5424 pushed and fully verified; stopping before starting a new clone family I could not verify in the time left lanes:app-pipelinq
