@@ -320,3 +320,10 @@
 - Setup: composer-local install took ~12 min; PORTALIQ_OPENREGISTER_LIB=/home/user/openregister/lib unlocks ClaimAddressedChangeNoticeTest.
 - Note: scenarios with a prose '- test:' / 'Covered by' line are not @e2e-tagged; I left them. Rejected: broker 'another address' (ID-token iss not asserted).
 - Left: goals 3 (perf) and 4 (SIG) not started; many untagged server scenarios remain in portal-contribution-contract.
+
+## 2026-12-20T16:16:34Z cx-6
+- Goal 1: main f2648911 CI queued; OpenSpec Sync red there is a GitHub API rate limit (environment, not code). No CONFLICTING non-draft PR.
+- Goal 2: PR portaliq#4791 into feature/test-coverage (branch feature/cov-portaliq-cx6-1220, non-draft): 2 new PHPUnit tests (idle bearer REQ-SIS-001, spec BSN/plate REQ-DIF-002, mutation-checked) + 13 scenarios tagged (form-data, mail-templates, session-idle-and-sso, page-choice, admin-roles, guardian-direct-messaging, report-without-an-account).
+- TRAP: run gate-19 diff-scoped before tagging: `git fetch --depth=5 origin feature/test-coverage; git branch -f covbase FETCH_HEAD; HYDRA_GATE_BASE_REF=covbase python3 vendor/conduction/hydra-gates/hydra-gates/scripts/lib/check_e2e_coverage.py .`. A WARN 'RUNNING test cites it' means an e2e test already covers the scenario: do NOT add an exclude there (portal-mandates pending/active/revoked/end-date, form-data IBAN/BSN, notices draft, idle bearer, session expiry all are).
+- TRAP: tests/*.spec.mjs that render SFCs need `npm ci --ignore-scripts` (~25 s) or they fail on @vue/compiler-sfc.
+- Next: registered-details, portal-in-place-editing, portal-scoping-and-auth still have many untagged scenarios; frame-ancestors scenarios (scoping-and-auth) have no test of a portal page header, only PortalEmbedController.
