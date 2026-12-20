@@ -1,1 +1,1 @@
-2026-12-20T07:48:21Z rn-8 #3642 +65 scenarios linked (832->767 on branch), 3 new vitest cases + 1 phpunit assertion, 5 spec disagreements noted
+2026-12-20T08:48:35Z cx-7 thematiq#3641 golden fix pushed; thematiq#3644 cov +5 (icon-packs)
