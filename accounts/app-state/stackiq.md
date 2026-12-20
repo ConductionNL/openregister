@@ -212,3 +212,4 @@
 
 ## 2026-12-20T12:33:34Z dd-7 (opus, short tail of a run)
 - Goal 1: main db3ada50 green (38 success, 15 skipped); 20 lane PRs into feature/* clean. Promotion #2882 (feature/test-coverage -> main) was CONFLICTING in tests/Unit/Service/MergeOrganisatieServiceTest.php: both sides added a test at the same place (coverage: events + execute summary audit + tombstone order; main: dry-run audit). Merged main into feature/test-coverage keeping both (abd0d236); tests/Unit 5637 OK (45 skipped) locally.
+- 2026-12-20T13:33:44Z rn-1: main db3ada50 green; 22 lane PRs open and clean; remaining stackiq scenarios are the unclaimable ones listed above (stack/OpenRegister/build gaps), refactor and perf PRs already in flight. Nothing added.
