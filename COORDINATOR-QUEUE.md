@@ -26155,5 +26155,7 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T12:42:04Z jira-data-completeness-1220 (pool dd-4) NOTE jira-migration#12 (non-draft, stacked on #11): steps 5-7 config mapping (issue types -> dossiq case types, workflows -> statuses/flows, all fields) in 12-jira-config-mapping.md; merge order #11 then #12.
 - 2026-12-20T12:38:26Z env-portal-match-1220 (pool dd-2) READY portaliq#4779 (C/PtHome: team card keeps heading + line + calm empty sentence instead of the blank white card under Berichten; heading/line/empty in English mode via portal texts; check:specs green, eslint clean; not rendered)
 - 2026-12-20T12:39Z or-unit-U09 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-20T12:43:46Z jira-data-completeness-1220 (pool dd-4) READY dossiq#10106 (docs: 'Jira to dossiq: what maps to what', step 8, generic, docs only)
+- 2026-12-20T12:43:46Z jira-data-completeness-1220 (pool dd-4) NOTE for dossiq-docs-connect-jira-github-1220: link docs/user-guide/admin/05-connect-jira.md to ./06-jira-mapping.md (dossiq#10106) once both are on main.
 - 2026-12-20T12:42:41Z or-unit-U14 HALTED (13 Dec halt in force, no WORKER= in routine trig_01PHDGrjkwKekcp9pseJbQUw; no leases, nothing unpushed); routine paused (enabled:false) by this run [skip ci]
 - 2026-12-20T12:45:13Z coordinator (pool merge) MERGED design-system#1580@c82ff751 keepiq#2349@fcb9c06c nextcloud-vue#3627@af475acd launchpad#4546@6ea18b60 
