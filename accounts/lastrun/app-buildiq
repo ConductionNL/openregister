@@ -1,1 +1,1 @@
-2026-12-20T11:00:59Z rc-5 6 SIG units split on buildiq#2522 (head a78f965), ratchet 0, main green
+2026-12-20T11:52:07Z cx-3 app-buildiq: #2526 fixes promotion #2525's PHPUnit red; 28 complexity units on #2522 (head 4dddf0d)
