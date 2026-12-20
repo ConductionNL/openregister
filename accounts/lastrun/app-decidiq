@@ -1,1 +1,1 @@
-2026-12-20T04:52:22Z rc-2 decidiq: persistPublication split on #3105
+2026-12-20T05:41:15Z dd-8 decidiq#3105 +32 commits (26 units split, ratchet 0, 6723 tests OK); #3105 now conflicts with feature/refactoring
