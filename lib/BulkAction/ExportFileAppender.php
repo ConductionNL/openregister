@@ -120,6 +120,23 @@ class ExportFileAppender {
 			$folder->newFile(path: $filename, content: $this->writer->csvOpeningFor(profile: $target->profile));
 		}
 
+		$handle = $this->openForAppend(folder: $folder, filename: $filename);
+		fwrite($handle, $line);
+		fclose($handle);
+	}//end appendOnce()
+
+	/**
+	 * The job's file in the export folder, opened for appending.
+	 *
+	 * @param Folder $folder   The actor's export folder.
+	 * @param string $filename The job's file.
+	 *
+	 * @return resource The open handle.
+	 *
+	 * @throws RuntimeException When the node is not a file or cannot be opened.
+	 * @throws LockedException  When someone else holds the file (a reader, a sync client).
+	 */
+	private function openForAppend(Folder $folder, string $filename) {
 		$file   = $folder->get(path: $filename);
 		$handle = false;
 		if ($file instanceof File === true) {
@@ -130,9 +147,8 @@ class ExportFileAppender {
 			throw new RuntimeException('The file ' . $filename . ' could not be opened for writing.');
 		}
 
-		fwrite($handle, $line);
-		fclose($handle);
-	}//end appendOnce()
+		return $handle;
+	}//end openForAppend()
 
 	/**
 	 * The actor's export folder, created when it is missing.
