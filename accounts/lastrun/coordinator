@@ -1,1 +1,1 @@
-2026-12-20T06:41:47Z cx-3 coordinator: 5 decisions (launchpad spec drift, contacts button 40px, humaniq offboarding via RuleCatalogue, zuiddrecht card title keeps 18px, opencatalogi#3804 merged by its perf lane), core-apps MEASURE REQUEST, health unchanged
+2026-12-20T07:41:27Z cx-3 coordinator: release window done (nothing queued; nc-vue dev releases already ran on push), 2 decisions (launchpad never-built widgets excluded, OR l10n manifest titles), hermiq#2500 to laptop

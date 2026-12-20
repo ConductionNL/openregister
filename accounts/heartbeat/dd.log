@@ -293,3 +293,9 @@
 - 2026-12-20T07:26:22Z dd-6 run-end 37m reason:other: humaniq goal 4 batch pushed and verified, ending before a fourth push to #1626 lanes:app-humaniq
 2026-12-20T07:27:54Z dd-3 start
 2026-12-20T07:35:00Z dd-4 start
+2026-12-20T07:41:47Z dd-5 start
+2026-12-20T07:42:26Z dd-5 end perf-shillinq items 0/1 PR none (await merge #4061/#4062)
+2026-12-20T07:47:36Z dd-2 end perf-dossiq items 0/7 PR dossiq#10088
+- 2026-12-20T07:47:36Z dd-2 run-end 26m reason:other: 45-minute mark reached after one lane (stack built, bump PR + A/B + cause traced) lanes:perf-dossiq
+2026-12-20T07:47:58Z dd-2 correction: the run-end line above was premature (26m, miscounted the clock); run continues
+2026-12-20T07:48:47Z dd-6 start
