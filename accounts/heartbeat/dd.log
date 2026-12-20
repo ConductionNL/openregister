@@ -593,3 +593,4 @@
 - 2026-12-20T16:18:25Z dd-3 run-end 50m reason:other: 45-minute mark reached after the lane's second push (one PR per repo per run, CI not restarted again) lanes:or-phpmd-coupling-2
 - 2026-12-20T16:18:24Z dd-5 run-end 38m reason:other: last free work was a learniq unit (PortalPracticalExamAssessment::store) whose split needs a guard returning three values, not a ~5 min job; everything this run produced is pushed and noted lanes:jira-data-completeness-1220,keepiq-passwork-import-fixes-1220(DONE),env-portal-match-1220,app-planninq,app-larpinq,app-learniq
 2026-12-20T16:20:51Z dd-2 start
+2026-12-20T16:23:35Z dd-8 end app-openregister green:phpmd-cancelled-only scenarios:1658->1636 perf:0 sig:0
