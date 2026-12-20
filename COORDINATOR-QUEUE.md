@@ -25885,3 +25885,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T07:26:04Z integriq-d1 HALTED
 - 2026-12-20T07:26:59Z cx-4 run-end 39m reason:other: dossiq goal 4 batch pushed and verified (#10086, 14 units); the minutes left do not fit another split+mutation+full-suite batch lanes:perf-stackiq(waiting),app-dossiq
 - 2026-12-20T07:26Z or-unit-U08 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-20T07:28Z or-mod-lander HALTED: no WORKER= in routine trig_0128MFyaDSB8Wqoy5NS964Tv, no unpushed work, no leases held [skip ci]
