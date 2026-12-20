@@ -118,6 +118,7 @@ When a method accepts variable input and the test logic is the same but values d
 - **GIVEN** Register entity has Created, Updated, and Deleted events
 - **WHEN** tests are written
 - **THEN** a single `RegisterEventsTest` SHALL use `#[DataProvider('registerEventProvider')]` to test all three event classes with shared assertion logic (instanceof Event, getter returns same entity)
+- @e2e exclude {a test-structure rule; met by phpunit:Event\SimpleCrudEventsTest, which runs Register Created/Updated/Deleted (and every other entity's CRUD events) through shared #[DataProvider] tests (testSingleEntityConstructAndGet, testUpdatedEventGetNewEntity, ...)}
 
 #### Scenario: Format validator tested with valid and invalid inputs
 - **GIVEN** `BsnFormat` validates 9-digit BSN numbers with checksum
@@ -241,16 +242,19 @@ Event classes follow a predictable CRUD pattern per entity type. Tests SHALL gro
 - **GIVEN** `RegisterCreatedEvent`, `RegisterUpdatedEvent`, `RegisterDeletedEvent`
 - **WHEN** each is constructed with a real Register entity
 - **THEN** each SHALL be an instance of `\OCP\EventDispatcher\Event` and the getter SHALL return the exact same entity instance
+- @e2e exclude {event shapes with no screen of their own; asserted by phpunit:Event\SimpleCrudEventsTest::testSingleEntityExtendsEvent and testSingleEntityConstructAndGet (data sets RegisterCreatedEvent, RegisterDeletedEvent: an OCP Event whose getter returns the same entity) and testUpdatedEventExtendsEvent (data set RegisterUpdatedEvent)}
 
 #### Scenario: Updated events expose both old and new entities
 - **GIVEN** `SchemaUpdatedEvent` constructed with a new Schema and an old Schema
 - **WHEN** getters are called
 - **THEN** `getSchema()` SHALL return the new entity and `getOldSchema()` SHALL return the old entity, and they SHALL be different instances
+- @e2e exclude {an event shape with no screen of its own; asserted by phpunit:Event\SimpleCrudEventsTest::testUpdatedEventGetNewEntity, testUpdatedEventGetOldEntity and testUpdatedEventNewAndOldAreDifferentInstances (data set SchemaUpdatedEvent: getNewSchema() is the new entity, getOldSchema() the old one, two instances)}
 
 #### Scenario: Object events cover all lifecycle stages
 - **GIVEN** Object has 9 event classes: Created, Creating, Updated, Updating, Deleted, Deleting, Locked, Unlocked, Reverted
 - **WHEN** each is constructed and tested
 - **THEN** all 9 SHALL pass construction and getter assertions
+- @e2e exclude {event shapes with no screen of their own; asserted by phpunit:Event\SimpleCrudEventsTest (ObjectCreatedEvent, ObjectDeletedEvent, testObjectUpdatedEventGetObject), phpunit:Event\ObjectStoppableEventsTest::testExtendsEventAndImplementsStoppable (Creating, Updating, Deleting) and phpunit:Event\ObjectSpecialEventsTest (testLockedEventGetObject, testUnlockedEventGetObject, testRevertedEventGetObject)}
 
 ### Requirement: Test All BackgroundJob, Command, Cron, and Listener Classes
 
