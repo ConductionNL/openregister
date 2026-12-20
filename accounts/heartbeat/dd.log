@@ -288,3 +288,5 @@
 - 2026-12-20T07:19:39Z dd-8 run-end 17m reason:context-full lanes:perf-decidiq,app-launchpad
 2026-12-20T07:21:07Z dd-2 start
 2026-12-20T07:21:11Z dd-7 end app-openregister green:main CI pending (central pin) scenarios:covered 2108->2020 uncovered perf:0 sig:0
+2026-12-20T07:26:22Z dd-6 end app-humaniq green:yes scenarios:unchanged perf:0 sig:21 units (#1626)
+- 2026-12-20T07:26:22Z dd-6 run-end 37m reason:other: humaniq goal 4 batch pushed and verified, ending before a fourth push to #1626 lanes:app-humaniq
