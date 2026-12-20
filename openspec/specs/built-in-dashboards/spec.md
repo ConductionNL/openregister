@@ -337,6 +337,7 @@ schema.
 - **WHEN** `DashboardController::calculate` calls `DashboardService::calculate`
 - **THEN** the response MUST contain the calculation result (status, scope, results, summary) with HTTP status 200
 - **AND** on failure the response MUST be `{status: 'error', message: <message>, timestamp: <ISO-8601>}` with HTTP status 500
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Search\Controller\DashboardControllerTest::testCalculateSuccess (200 with the calculation result as the body) and Search\Controller\DashboardControllerTest::testCalculateException (500 with exactly status error, the message and an ISO-8601 timestamp)
 
 ### Requirement: The dashboard MUST expose audit and object chart & statistics feeds
 
@@ -349,6 +350,7 @@ any exception to `{error: <message>}` with HTTP status 500.
 - **GIVEN** a request with optional `from` / `till` (`Y-m-d`) and scope filters
 - **WHEN** `getAuditTrailActionChart` calls `DashboardService::getAuditTrailActionChartData`
 - **THEN** the response MUST be a chart shape `{labels: [...], series: [{name, data: [...]}]}`
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Search\Controller\DashboardControllerTest::testAuditReadsHandTheirFiltersToTheService (from/till and the scope reach the service as one period) and Search\Service\DashboardServiceTest::testGetAuditTrailActionChartDataWithDateFilters (the chart comes back as labels and series)
 
 #### Scenario: Object distribution charts
 - **GIVEN** a request with optional scope filters

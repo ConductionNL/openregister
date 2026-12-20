@@ -248,6 +248,7 @@ class DashboardControllerTest extends TestCase {
 		$result = $this->controller->calculate(1, 2);
 
 		$this->assertEquals(200, $result->getStatus());
+		$this->assertSame(['status' => 'success'], $result->getData(), 'the calculation result is the body');
 	}
 
 	public function testCalculateException(): void {
@@ -259,6 +260,10 @@ class DashboardControllerTest extends TestCase {
 		$this->assertEquals(500, $result->getStatus());
 		$data = $result->getData();
 		$this->assertEquals('error', $data['status']);
+		// The failure body is `{status, message, timestamp}`, the timestamp ISO-8601.
+		$this->assertSame(['status', 'message', 'timestamp'], array_keys($data));
+		$this->assertSame('Error', $data['message']);
+		$this->assertNotFalse(\DateTime::createFromFormat(\DateTimeInterface::ATOM, $data['timestamp']));
 	}
 
 	public function testCalculateForAnUnknownRegisterAnswers404(): void {
