@@ -308,6 +308,7 @@ entry SHALL NOT fail the change.
 - **WHEN** an administrator suspends it
 - **THEN** `GET /api/audit-trails?object_uuid={uuid}` lists an `organisation.status_changed` entry from active to
   suspended, with the administrator as its user
+- @e2e exclude the entry is read over the audit-trail API, not a screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\OrganisationLifecycleAuditTest::testEachTransitionWritesOneEntry
 
 ### Requirement: Only an administrator or the organisation's administrator changes an organisation
 
