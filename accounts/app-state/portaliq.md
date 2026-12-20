@@ -257,3 +257,10 @@
   - BrandHeader: organisationChipProps, headerToolsListeners, menuProps(menu). Spec brand-header-bindings (check:brand-header-bindings).
 - TRAP: source-scan specs also live in tests/*/ subfolders (tests/site-look/); grep -r tests, not tests/*.mjs, before changing a template binding.
 - Left: ContributionPage collection heading component x2 (utrecht-heading-3, 'case-messages' pins), SchemaField other windows, CalendarBlock (2), CitizenCase (2), FieldShell (2, scoped-CSS trap).
+
+## 2026-12-20T12:19:09Z dd-4 (env-portal-match-1220)
+- READY #4777 (feature/fix-signin-split-layout): PortalSignInText now projects signInPage.layout (split) and panel tone/badges/poweredBy via SignInWords::oneOf/strings; split-page CSS puts Vergeten? on the password row; GreetingBlock band sets --nldesign-website-secondary-action-background transparent.
+- TRAP: PortalSignInText sits at phpmd ExcessiveClassComplexity 50; add fields through SignInWords helpers + array_filter, not new methods/ifs.
+- TRAP: App.vue paints every outlined button with --nldesign-website-secondary-action-background (!important); a coloured ground must override that token in its own scope.
+- TRAP: check a lane PR is still open (gh api pulls/<n> .merged) before pushing onto its branch; #4773 merged while its lastrun still said READY.
+- Signed-in local render: occ user:add + occ portaliq:account:provision mijn-conduction <uid> --email=... --verified-email, then the portal's own form; php -S is single-threaded, wait ~30s for /mijn.
