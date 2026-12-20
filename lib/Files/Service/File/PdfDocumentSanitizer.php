@@ -58,6 +58,7 @@ class PdfDocumentSanitizer {
 	 * @param LoggerInterface        $logger      The log.
 	 * @param PdfPayloadStripper     $payload     Strips annotations, embedded files, JavaScript and actions.
 	 * @param PdfReachableSerialiser $serialiser  Writes the full save.
+	 * @param PdfSanitizerInput      $input       Refuses what is not a readable, unencrypted PDF and parses the rest.
 	 */
 	public function __construct(
 		private readonly IRootFolder $rootFolder,
