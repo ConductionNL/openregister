@@ -2272,6 +2272,7 @@ components:
       - ".*/lib/Service/Form/AllErrorsObjectSchema[.]php"
       - ".*/lib/Service/Form/AllErrorsSchemaParser[.]php"
       - ".*/lib/Service/Form/AppDataFolder[.]php"
+      - ".*/lib/Service/Form/ContextDataInfo[.]php"
       - ".*/lib/Service/Form/ExtendingFormValues[.]php"
       - ".*/lib/Service/Form/FixedValue[.]php"
       - ".*/lib/Service/Form/FormBodyValidator[.]php"
