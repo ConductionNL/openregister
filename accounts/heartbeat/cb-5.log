@@ -2,3 +2,4 @@
 2026-12-20T23:00:16Z cb-5 start
 2026-12-20T23:10:07Z cb-5 end app-openregister gate -2 on #16516
 - 2026-12-20T23:10:07Z cb-5 run-end 9m reason:other: setup-heavy (composer 7m), small goal-2 batch, GitHub scope limits dossiq lanes lanes:app-openregister
+2026-12-20T23:59:54Z cb-5 start
