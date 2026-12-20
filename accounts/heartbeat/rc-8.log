@@ -20,3 +20,6 @@
 2026-12-20T03:16:38Z rc-8 start
 2026-12-20T03:53:23Z rc-8 end app-buildiq green:yes scenarios:unchanged perf:0 sig:52 units
 - 2026-12-20T03:53:23Z rc-8 run-end 37m reason:other: one app lane worked for the run; at 37m the next batch would not finish verification and a push before 45m lanes:app-buildiq
+2026-12-20T05:16:12Z rc-8 start
+2026-12-20T05:16:12Z rc-8 budget-stop ?/89
+- 2026-12-20T05:16:12Z rc-8 run-end 1m reason:other: budget-stop, coordinating account rc week at 89% (reserve 85%) lanes:none
