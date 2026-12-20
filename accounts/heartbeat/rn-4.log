@@ -47,3 +47,6 @@
 2026-12-20T07:53:40Z rn-4 start
 2026-12-20T08:29:03Z rn-4 end app-dossiq green:unchanged(#10034 waits on pool-merge fix) scenarios:n/a perf:0 sig:23 units (#10089)
 - 2026-12-20T08:29:03Z rn-4 run-end 38m reason:context-full-ish/other: earlier lanes were leased or waiting; stopped at 38m after 23 units on dossiq#10089, remaining candidates need 3-param signatures or class-complexity headroom lanes:app-dossiq
+2026-12-20T08:53:47Z rn-4 start
+2026-12-20T09:18:39Z rn-4 end app-humaniq green:yes(Release secret only) scenarios:covered 623->~500 uncovered (126 linked, humaniq#1631) perf:0 sig:0 units
+- 2026-12-20T09:18:39Z rn-4 run-end 24m reason:context-full lanes:app-humaniq

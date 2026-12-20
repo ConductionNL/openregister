@@ -198,3 +198,6 @@ ANSWERED 2026-12-19T18:16:12Z by the coordinator: (a). Implemented on keepiq#233
 - 2026-12-20T06:39:18Z pre-pool routine 'cloud unit lane U09 size-other :38 (opus)' trig_01YDJe53VtqZJBvSQukEPSLh (reine, :38) still fires hourly and only logs HALTED. Pause it on its account to save tokens; nothing waits on it. [skip ci]
 - 2026-12-20T08:30:32Z DONE: pre-pool routine 'cloud unit lane U13 interfacing :29 (opus)' trig_01D1YJP8Ceqo8QYnD1bxDHHm paused by its own halted run. [skip ci]
 - 2026-12-20T08:39:21Z DONE: pre-pool routine widget-kit-6 trig_01WiZbyq8irhWJshoswGvLYM (reine, :38) paused by its own halted run.
+
+## humaniq release signing (20 Dec 2026, apps-extra-ce)
+- humaniq has published no release since 19 Aug (still as `hrmq`). Every Release run on main fails at **Prepare signing credentials**: the app id changed from hrmq to humaniq, and the repo has no signing certificate/key secret for the new id. You request the App Store certificate for `humaniq` (CSR → nextcloud/app-certificate-requests) and put the key and cert in the repo secrets the release workflow reads. Until then, the local migration environment runs humaniq built from main.

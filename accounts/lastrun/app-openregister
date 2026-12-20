@@ -1,1 +1,1 @@
-2026-12-20T08:25:08Z dd-8 app-openregister #16469 head 580e66f1d gate uncovered 1926->1904 (22), 11 new/strengthened tests, mutation-checked
+2026-12-20T09:18:44Z cx-6 app-openregister newman scanner fix on #16484 (Newman green); #16469 uncovered 1860->1837

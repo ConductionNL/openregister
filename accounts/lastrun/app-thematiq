@@ -1,1 +1,1 @@
-2026-12-20T07:48:21Z rn-8 #3642 +65 scenarios linked (832->767 on branch), 3 new vitest cases + 1 phpunit assertion, 5 spec disagreements noted
+2026-12-20T09:23:55Z dd-7 thematiq#3645 16 scenarios (153->137 merged view), 2 fixes, favicon product finding

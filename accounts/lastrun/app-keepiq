@@ -1,1 +1,1 @@
-2026-12-20T08:22:36Z cx-4 keepiq#2346 head 88b432ef: findByOwner 11->2 (+findAllByOwner), HandoverAudit::item 5->4, RecipientSecretCopyFactory::create (7) and CredentialFields::stamp (5) removed, 3 grown units back in bounds; gate-122 latest 0 findings, tests/Unit 7191 OK
+2026-12-20T09:16:48Z dd-6 keepiq#2346 +2: fixed new gate-122 finding (applyRecipientBlob), SecretService::update 5->3 via SecretEdit; tests/psalm/gate-122 green
