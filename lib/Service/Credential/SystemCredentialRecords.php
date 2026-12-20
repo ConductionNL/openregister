@@ -55,6 +55,8 @@ class SystemCredentialRecords {
 	 * @param string $credentialId The credential id.
 	 *
 	 * @return array{owner: string|null, organisation: string|null}|null The identities, or null when not found.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-system-operation-resolves-an-inject-only-credential-as-its-owner
 	 */
 	public function identityOf(string $credentialId): ?array {
 		$credential = $this->find(credentialId: $credentialId);
@@ -78,6 +80,8 @@ class SystemCredentialRecords {
 	 * @param array{purpose: string, result: string} $outcome Why the credential was used and what came of it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-system-operation-resolves-an-inject-only-credential-as-its-owner
 	 */
 	public function audit(SystemCredentialUse $use, array $outcome): void {
 		$this->logger->info(

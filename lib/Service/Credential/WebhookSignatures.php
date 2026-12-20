@@ -37,6 +37,8 @@ final class WebhookSignatures {
 	 * @param string          $secret   The stored secret; never logged or returned.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-system-operation-resolves-an-inject-only-credential-as-its-owner
 	 */
 	public function matches(WebhookDelivery $delivery, #[SensitiveParameter] string $secret): bool {
 		$signed = $this->signedPart(delivery: $delivery);

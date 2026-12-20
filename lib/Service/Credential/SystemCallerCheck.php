@@ -51,9 +51,11 @@ class SystemCallerCheck {
 	 * @param SystemCredentialUse $use The credential and calling app.
 	 *
 	 * @return string|null The reason, or null.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-system-operation-resolves-an-inject-only-credential-as-its-owner
 	 */
 	public function refusal(SystemCredentialUse $use): ?string {
-		if (trim($use->credentialId) === '' || trim($use->appId) === '') {
+		if ($use->isNamed() === false) {
 			return 'no credential or app named';
 		}
 

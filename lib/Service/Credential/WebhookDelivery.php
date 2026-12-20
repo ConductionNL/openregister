@@ -71,6 +71,8 @@ final class WebhookDelivery {
 	 * @param array<string, string> $headers The request headers.
 	 *
 	 * @return self
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-system-operation-resolves-an-inject-only-credential-as-its-owner
 	 */
 	public function withHeaders(array $headers): self {
 		$copy = clone $this;
@@ -85,6 +87,8 @@ final class WebhookDelivery {
 	 * @param string $name The header name (any casing).
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-system-operation-resolves-an-inject-only-credential-as-its-owner
 	 */
 	public function header(string $name): string {
 		return trim((string)($this->headers[strtolower($name)] ?? ''));

@@ -41,4 +41,15 @@ final class SystemCredentialUse {
 		public readonly string $appId,
 	) {
 	}//end __construct()
+
+	/**
+	 * Whether both the credential and the calling app are named.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-system-operation-resolves-an-inject-only-credential-as-its-owner
+	 */
+	public function isNamed(): bool {
+		return trim($this->credentialId) !== '' && trim($this->appId) !== '';
+	}//end isNamed()
 }//end class
