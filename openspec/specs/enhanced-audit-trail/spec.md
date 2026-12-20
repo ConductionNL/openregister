@@ -117,12 +117,14 @@ announced as changed without being quoted.
 - **GIVEN** a setting marked security relevant
 - **WHEN** it changes
 - **THEN** the administrators are notified with the setting, the actor and both values
+- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Audit\SecuritySettingAnnouncerTest::testTheAdministratorsHearWhenAccessControlIsSwitchedOff
 
 #### Scenario: a secret is announced without being shown
 
 - **GIVEN** a security-relevant setting holding a credential
 - **WHEN** it changes
 - **THEN** the notification says it changed and quotes neither value
+- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Audit\SecuritySettingAnnouncerTest::testASecretIsAnnouncedWithoutEitherValue
 
 ### Requirement: A correction is its own act, with a required reason (REQ-RGC-003)
 
@@ -136,12 +138,14 @@ principal without the correction right SHALL be refused, naming the right.
 - **GIVEN** a principal holding the correction right
 - **WHEN** they correct a core value with a reason
 - **THEN** the value changes and the audit entry is a correction carrying the reason and both values
+- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\CorrectionServiceBehaviourTest::testTheSavesUnsealedEntryIsRelabelled
 
 #### Scenario: no reason, no correction
 
 - **GIVEN** the same principal
 - **WHEN** they correct a value with no reason
 - **THEN** it is refused, naming the requirement
+- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\CorrectionServiceBehaviourTest::testABlankReasonOrNoCorrectableValueIsRefused and phpunit:Controller\CorrectionsControllerTest::testNoReasonIsRefusedWithFourHundred
 
 #### Scenario: an auditor can separate corrections from updates
 
@@ -161,12 +165,14 @@ SHALL name how many edits it covers.
 - **GIVEN** no aggregation window
 - **WHEN** one actor makes two edits a minute apart
 - **THEN** two entries are recorded, in order
+- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Audit\AuditAggregationServiceTest::testNothingMergesByDefault
 
 #### Scenario: a set window says what it merged
 
 - **GIVEN** a window of five minutes
 - **WHEN** one actor makes three edits inside it
 - **THEN** one entry is recorded, naming three edits
+- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Audit\AuditAggregationServiceTest::testASetWindowMergesOnlyWhatFallsInside and phpunit:Service\Audit\AuditAggregationServiceTest::testAMergedEntryNamesHowManyEditsItCovers
 
 ### Requirement: A record's file metadata is corrected in one form (REQ-RGC-005)
 
@@ -267,6 +273,7 @@ on the named run.
 - **WHEN** the objects are written
 - **THEN** the audit entry of the created object records the attempt
 - **AND** the audit entry of the nested object does not
+- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Db\AuditTrailClientSuppliedCauseTest::testACreateCarriesTheMarkerToo and phpunit:Db\AuditTrailClientSuppliedCauseTest::testAnotherObjectsRowCarriesNoMarker
 
 ### Requirement: The cause survives deferred work (REQ-RCN-002)
 
