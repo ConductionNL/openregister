@@ -741,6 +741,7 @@ The authoritative store for translatable property values MUST remain the languag
 - **THEN** it MUST return the translated string or `null` on a miss/error (callers MUST treat `null` as a skip, never persisting it)
 - **AND** `getIdentifier()` MUST return a stable slug used for `provider:{identifier}` status attribution
 - **AND** `IdentityTranslationProvider::translate()` MUST return the source text verbatim and `getIdentifier()` MUST return `identity`
+- @e2e exclude covered by tests/Unit/Service/Translation/TranslationProviderContractTest.php::testEveryProviderKeepsTheStrategyContract and tests/Unit/Service/BulkTranslationServiceGlossaryTest.php::testAPlainProviderAnsweringNullIsAnEmptyAnswer (phpunit)
 
 ### Requirement: CSV import/export MUST round-trip translations via field-language columns
 
@@ -826,12 +827,14 @@ Open Register SHALL keep glossary terms and style guides as objects in a `transl
 - **GIVEN** a glossary term `omgevingsvergunning` from `nl` to `en` with translation `environmental permit`
 - **WHEN** an administrator translates a record whose `omschrijving` reads "Aanvraag omgevingsvergunning voor een dakkapel" from `nl` to `en`
 - **THEN** the `en` slot of `omschrijving` contains "environmental permit" and has status `machine_translated`
+- @e2e exclude covered by tests/Unit/Service/BulkTranslationGlossaryScenarioTest.php::testAnAgreedTermIsUsed (phpunit)
 
 #### Scenario: a name is left alone
 
 - **GIVEN** a glossary term `DigiD` marked do not translate
 - **WHEN** a record mentioning DigiD is translated to `de`
 - **THEN** the `de` slot contains `DigiD` unchanged
+- @e2e exclude covered by tests/Unit/Service/BulkTranslationGlossaryScenarioTest.php::testANameIsLeftAlone (phpunit)
 
 ### Requirement: A translation that misses a glossary term is a draft
 
