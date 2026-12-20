@@ -55,6 +55,7 @@ their body-only contract.
   `meta.correlationId` equals the upstream `X-Correlation-ID`, `meta.durationMs`
   is the round-trip duration in milliseconds, and `meta.status` is the upstream
   HTTP status
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderTest::testLookupSurfacesAuditMetadataFromUpstreamResponse and phpunit:OCA\OpenRegister\Tests\Unit\Controller\PersonLookupControllerTest::testBrpPersonRelaysTheProviderEnvelopeIncludingAuditMeta
 
 #### Scenario: BSN never appears in the audit metadata
 
