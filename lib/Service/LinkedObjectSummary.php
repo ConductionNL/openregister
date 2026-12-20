@@ -48,9 +48,6 @@ final class LinkedObjectSummary {
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
 	public function row(Schema $schema, ObjectEntity $object): array {
-		$registerId = (int)$object->getRegister();
-		$schemaId = (int)$schema->getId();
-
 		return [
 			'entityType' => 'object',
 			'uuid' => $object->getUuid(),
@@ -60,9 +57,9 @@ final class LinkedObjectSummary {
 			'status' => $this->firstPlainValue(object: $object, fields: ['statusLabel', 'statusPublicLabel', 'statusName']),
 			'assignee' => $this->firstPlainValue(object: $object, fields: ['assignee', 'handler']),
 			'schema' => $schema->getTitle(),
-			'schemaId' => $schemaId,
+			'schemaId' => (int)$schema->getId(),
 			'schemaIcon' => $schema->getIcon(),
-			'register' => $registerId,
+			'register' => (int)$object->getRegister(),
 		];
 	}//end row()
 

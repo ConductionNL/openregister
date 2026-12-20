@@ -85,10 +85,33 @@ final class CollectivePagePicker {
 			return [];
 		}
 
-		$rows = array_filter(array_map(fn (object $page): ?array => $this->pickerRowFromPage(page: $page, search: $search), [...$pages]));
+		$rows = [];
+		foreach ($this->matchingRows(pages: $pages, search: $search) as $row) {
+			$rows[] = ['pageId' => $row['pageId']] + $owner + $row;
+		}
 
-		return array_values(array_map(static fn (array $row): array => ['pageId' => $row['pageId']] + $owner + $row, $rows));
+		return $rows;
 	}//end collectPages()
+
+	/**
+	 * The picker rows, without their collective, of the pages that pass the title filter.
+	 *
+	 * @param iterable<object> $pages  Collectives PageInfo instances.
+	 * @param PageSearch       $search The title filter.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function matchingRows(iterable $pages, PageSearch $search): array {
+		$rows = [];
+		foreach ($pages as $page) {
+			$row = $this->pickerRowFromPage(page: $page, search: $search);
+			if ($row !== null) {
+				$rows[] = $row;
+			}
+		}
+
+		return $rows;
+	}//end matchingRows()
 
 	/**
 	 * Map a single NC Collectives page into a picker row without its
