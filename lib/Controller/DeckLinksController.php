@@ -41,8 +41,6 @@ use OCA\OpenRegister\Kernel\Contracts\DeckPlacement;
 use OCA\OpenRegister\Service\DeckLinkServiceInterface;
 use OCA\OpenRegister\Service\CardDraft;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -71,11 +69,11 @@ class DeckLinksController extends Controller {
 	private readonly ObjectOperationsInterface $objectService;
 
 	/**
-	 * Settings service for sticky default.
+	 * The controller's collaborators; its settings service keeps the sticky default.
 	 *
-	 * @var AppSettingsInterface
+	 * @var DeckLinksControllerServices
 	 */
-	private readonly AppSettingsInterface $settingsService;
+	private readonly DeckLinksControllerServices $services;
 
 	/**
 	 * Constructor.
@@ -90,7 +88,7 @@ class DeckLinksController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->deckLinkService = $services->deckLinkService;
 		$this->objectService = $services->objectService;
-		$this->settingsService = $services->settingsService;
+		$this->services = $services;
 	}//end __construct()
 
 	/**
@@ -111,23 +109,23 @@ class DeckLinksController extends Controller {
 	 *   multitenancy and answers 404 when the caller cannot read it; the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
-		return $this->indexFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->indexFor(ref: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end index()
 
 	/**
 	 * List linked Deck cards for an object: the body of index() for the object its route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $ref The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function indexFor(ObjectRef $ref): JSONResponse {
+	private function indexFor(ObjectLinkRoute $ref): JSONResponse {
 		if ($this->deckLinkService->isDeckAvailable() === false) {
 			return $this->appNotInstalled(appName: 'Nextcloud Deck');
 		}
 
 		return $this->listLinkedObject(
-			route: $this->routeOf(ref: $ref),
+			route: $ref,
 			action: $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->deckLinkService->getLinkedCards($object->getUuid()))
 		);
 	}//end indexFor()
@@ -152,22 +150,22 @@ class DeckLinksController extends Controller {
 	 *   see is not linked.
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
-		return $this->linkFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->linkFor(ref: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end link()
 
 	/**
 	 * Link an existing Deck card: the body of link() for the object its route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $ref The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function linkFor(ObjectRef $ref): JSONResponse {
+	private function linkFor(ObjectLinkRoute $ref): JSONResponse {
 		if ($this->deckLinkService->isDeckAvailable() === false) {
 			return $this->appNotInstalled(appName: 'Nextcloud Deck');
 		}
 
-		return $this->onLinkedObject(route: $this->routeOf(ref: $ref), action: $this->linkCardTo(...));
+		return $this->onLinkedObject(route: $ref, action: $this->linkCardTo(...));
 	}//end linkFor()
 
 	/**
@@ -213,23 +211,23 @@ class DeckLinksController extends Controller {
 	 *   RBAC + multitenancy); the new card is created in Deck as the session user, on a board Deck lets that user write to.
 	 */
 	public function createNew(string $register, string $schema, string $id): JSONResponse {
-		return $this->createNewFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->createNewFor(ref: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end createNew()
 
 	/**
 	 * Create a new Deck card and link it: the body of createNew() for the object its route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $ref The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function createNewFor(ObjectRef $ref): JSONResponse {
+	private function createNewFor(ObjectLinkRoute $ref): JSONResponse {
 		if ($this->deckLinkService->isDeckAvailable() === false) {
 			return $this->appNotInstalled(appName: 'Nextcloud Deck');
 		}
 
 		return $this->onLinkedObject(
-			route: $this->routeOf(ref: $ref),
+			route: $ref,
 			action: fn (ObjectEntity $object): JSONResponse => $this->createCardFor(ref: $ref, object: $object)
 		);
 	}//end createNewFor()
@@ -238,12 +236,12 @@ class DeckLinksController extends Controller {
 	 * Create the card the body describes, link it to a resolved object and
 	 * remember its board and stack as the schema's sticky default.
 	 *
-	 * @param ObjectRef    $ref    The object the route names.
-	 * @param ObjectEntity $object The resolved object.
+	 * @param ObjectLinkRoute $ref    The object the route names.
+	 * @param ObjectEntity    $object The resolved object.
 	 *
 	 * @return JSONResponse 201 with the link, or 400 when a required field is missing.
 	 */
-	private function createCardFor(ObjectRef $ref, ObjectEntity $object): JSONResponse {
+	private function createCardFor(ObjectLinkRoute $ref, ObjectEntity $object): JSONResponse {
 		$placement = $this->placementFromBody();
 		$title = (string)$this->request->getParam('title', '');
 		if ($placement->boardId === 0 || $placement->stackId === 0 || $title === '') {
@@ -318,7 +316,7 @@ class DeckLinksController extends Controller {
 	 */
 	private function rememberPlacement(array $schemaKeys, DeckPlacement $placement): void {
 		foreach ($schemaKeys as $schemaKey) {
-			$this->settingsService->setDeckDefault(schemaSlug: $schemaKey, placement: $placement);
+			$this->services->settingsService->setDeckDefault(schemaSlug: $schemaKey, placement: $placement);
 		}
 	}//end rememberPlacement()
 
@@ -340,24 +338,24 @@ class DeckLinksController extends Controller {
 	 *   RBAC + multitenancy); the delete is scoped to that object's uuid (ObjectKeyLinkTrait::deleteObjectLinks).
 	 */
 	public function destroy(string $register, string $schema, string $id, string $cardId): JSONResponse {
-		return $this->destroyFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id), cardId: $cardId);
+		return $this->destroyFor(ref: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), cardId: $cardId);
 	}//end destroy()
 
 	/**
 	 * Unlink a card: the body of destroy() for the object its route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
-	 * @param string $cardId Deck card id (numeric).
+	 * @param ObjectLinkRoute $ref    The object the route names.
+	 * @param string          $cardId Deck card id (numeric).
 	 *
 	 * @return JSONResponse
 	 */
-	private function destroyFor(ObjectRef $ref, string $cardId): JSONResponse {
+	private function destroyFor(ObjectLinkRoute $ref, string $cardId): JSONResponse {
 		if ($this->deckLinkService->isDeckAvailable() === false) {
 			return $this->appNotInstalled(appName: 'Nextcloud Deck');
 		}
 
 		return $this->onLinkedObject(
-			route: $this->routeOf(ref: $ref),
+			route: $ref,
 			action: function (ObjectEntity $object) use ($cardId): JSONResponse {
 				$this->deckLinkService->unlinkCard($object->getUuid(), (int)$cardId);
 
@@ -429,7 +427,7 @@ class DeckLinksController extends Controller {
 	 * @spec openspec/changes/nextcloud-entity-relations/tasks.md#deck-card-relations
 	 */
 	public function getDefault(string $schema): JSONResponse {
-		$default = $this->settingsService->getDeckDefault(schemaSlug: $schema);
+		$default = $this->services->settingsService->getDeckDefault(schemaSlug: $schema);
 		if ($default === null) {
 			return new JSONResponse(['boardId' => null, 'stackId' => null]);
 		}
@@ -463,7 +461,7 @@ class DeckLinksController extends Controller {
 			return new JSONResponse(['error' => 'boardId and stackId are required'], 400);
 		}
 
-		$this->settingsService->setDeckDefault(
+		$this->services->settingsService->setDeckDefault(
 			schemaSlug: $schema,
 			placement: new DeckPlacement(boardId: $boardId, stackId: $stackId),
 		);
@@ -475,12 +473,12 @@ class DeckLinksController extends Controller {
 	 * The names a schema's sticky Deck default is stored under: the route's
 	 * spelling and the object's schema id, once each.
 	 *
-	 * @param ObjectRef    $ref    The object the route names.
-	 * @param ObjectEntity $object The resolved object.
+	 * @param ObjectLinkRoute $ref    The object the route names.
+	 * @param ObjectEntity    $object The resolved object.
 	 *
 	 * @return list<string>
 	 */
-	private function schemaKeysOf(ObjectRef $ref, ObjectEntity $object): array {
+	private function schemaKeysOf(ObjectLinkRoute $ref, ObjectEntity $object): array {
 		$keys = [(string)$ref->schema];
 		$schemaId = (string)($object->getSchema() ?? '');
 		if ($schemaId !== '' && in_array($schemaId, $keys, true) === false) {
@@ -506,15 +504,4 @@ class DeckLinksController extends Controller {
 	protected function mapException(Exception $exception): JSONResponse {
 		return LinkedSourceResponses::failure(exception: $exception, passThrough: [404, 409, 503]);
 	}//end mapException()
-
-	/**
-	 * The link route of the object a route names.
-	 *
-	 * @param ObjectRef $ref The object the route names.
-	 *
-	 * @return ObjectLinkRoute The route the link traits resolve.
-	 */
-	private function routeOf(ObjectRef $ref): ObjectLinkRoute {
-		return new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id);
-	}//end routeOf()
 }//end class
