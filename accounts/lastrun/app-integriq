@@ -1,1 +1,1 @@
-2026-12-20T03:16:26Z cx-6 #4918 +25 commits (head 2b4711081), gate-19 uncovered 528->472, tests/Unit 14269 OK
+2026-12-20T03:50:12Z dd-3 #4918 +13 commits (head e6cda3c), uncovered 472->445; FIX #4928 trace retention rule to main
