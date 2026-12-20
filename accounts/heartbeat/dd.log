@@ -230,3 +230,8 @@
 2026-12-20T05:28:05Z dd-7 end app-opencatalogi green:yes scenarios:n/a perf:0 sig:27 units
 - 2026-12-20T05:28:05Z dd-7 run-end 32m reason:other: context large after 8 refactor batches; lane notes written for the next owner lanes:app-buildiq(lost race),app-opencatalogi
 2026-12-20T05:35:28Z dd-4 start
+2026-12-20T05:41:15Z dd-8 end app-decidiq green:yes scenarios:unchanged perf:0 sig:26 units (#3105 conflicting with base, next owner merges)
+- 2026-12-20T05:41:15Z dd-8 run-end 38m reason:other: #3105 needs a 40-file merge that does not fit the remaining minutes; notes written for the next owner lanes:app-decidiq
+2026-12-20T05:42:00Z dd-5 start
+2026-12-20T05:43:39Z dd-1 end app-larpinq green:yes(main) scenarios:covered 155->94 uncovered perf:0 sig:0 (+1 phpstan fix on #1403)
+2026-12-20T05:44:05Z dd-1 start (app-opencatalogi)
