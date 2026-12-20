@@ -1192,6 +1192,7 @@ Exception/EntriesClosedException.php,,Exception,,,,,Kernel
 Exception/NoteWriteRefusedException.php,10,Exception,Exception,Exception/NoteWriteRefusedException.php,0,,Kernel
 Exception/OasValidationException.php,19,Exception,Exception,Exception/OasValidationException.php,0,,Core
 Exception/ObjectExistsException.php,19,Exception,Exception,Exception/ObjectExistsException.php,9,,Kernel
+Exception/IdentifierHeldByDeletedObjectException.php,,Exception,,,,,Kernel
 Exception/ObjectFileAccessDeniedException.php,21,Exception,Exception,Exception/ObjectFileAccessDeniedException.php,0,,Files
 Exception/ObjectFolderConflictException.php,6,Exception,Exception,Exception/ObjectFolderConflictException.php,0,,Files
 Exception/ObjectStateWriteException.php,82,Exception,Exception,Exception/ObjectStateWriteException.php,0,,Kernel
@@ -4878,6 +4879,7 @@ Service/File/OcrWords.php,,Service,,,,,Kernel
 Service/File/OfficeMediaBurner.php,,Service,,,,,Files
 Service/File/PdfScanPage.php,,Service,,,,,Files
 Service/File/PdfTextLayerWords.php,,Service,,,,,Files
+Service/File/Ascii85Decoder.php,,Service,,,,,Files
 Service/File/PdfImageBurner.php,,Service,,,,,Files
 Service/File/PdfPageBlanker.php,,Service,,,,,Files
 Service/File/TiffBytes.php,,Service,,,,,Files
