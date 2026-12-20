@@ -1272,7 +1272,6 @@ On resume the identity and the grant MUST both be re-resolved, per
 - **GIVEN** a run parked on a pending grant
 - **WHEN** the grant is granted
 - **THEN** the run becomes resumable
-- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowConsentParkingTest::testAGrantedDelegationReleasesTheRun
 - **AND** on resume it re-resolves both the identity and the grant
 - @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowConsentParkingTest::testAGrantedDelegationReleasesTheRun; gap: re-resolution of identity on resume not asserted
 
@@ -2396,9 +2395,8 @@ run anyway. Source: integriq#1969.
 - **GIVEN** a flow whose step has a `condition` and no `conditionMode`
 - **WHEN** the flow is saved
 - **THEN** the preflight refuses it with reason `step-condition-invalid`
-- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowNodePreflightStepConditionTest::testAConditionWithoutAModeIsRefused
 
-@e2e exclude engine behaviour with no screen of its own; asserted by phpunit:RegistryStepDispatcherStepConditionTest and FlowNodePreflightStepConditionTest
+@e2e exclude engine behaviour with no screen of its own; asserted by phpunit:RegistryStepDispatcherStepConditionTest and FlowNodePreflightStepConditionTest::testAConditionWithoutAModeIsRefused
 
 ### Requirement: A code step runs authored JavaScript outside Nextcloud
 
