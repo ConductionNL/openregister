@@ -277,7 +277,7 @@ class IdentifierSchemeMigrationServiceTest extends TestCase {
 		$this->objects->expects($this->once())->method('saveObject')
 			->willReturnCallback(
 				function (array $object, ObjectSaveOptions $options, bool $_rbac, bool $_multitenancy) use (&$saved): ObjectEntity {
-					$saved[] = [$object, $options->uuid, $options->target->register, IdentityRewriteScope::isActive(), $_rbac, $_multitenancy];
+					$saved[] = [$object, $options->uuid, $options->target->register, (new IdentityRewriteScope())->isActive(), $_rbac, $_multitenancy];
 					return new ObjectEntity();
 				}
 			);
@@ -287,7 +287,7 @@ class IdentifierSchemeMigrationServiceTest extends TestCase {
 		$this->assertTrue($this->service->processBatch(run: $run, batchSize: 50));
 
 		$this->assertSame([[['id' => 'u-1', 'identifier' => 'Z-2025-00007', 'title' => 'u-1'], 'u-1', 3, true, false, false]], $saved);
-		$this->assertFalse(IdentityRewriteScope::isActive());
+		$this->assertFalse((new IdentityRewriteScope())->isActive());
 		$this->assertSame('u-1', $this->foreignIds->resolve(issuer: 'openregister:oc-test', value: '2025-0007'));
 		$this->assertSame(3, $run->getProcessed());
 		$this->assertSame(1, $run->getRewritten());

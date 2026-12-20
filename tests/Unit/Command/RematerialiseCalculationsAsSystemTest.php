@@ -119,7 +119,7 @@ class RematerialiseCalculationsAsSystemTest extends TestCase {
 		$permissions = $this->permissions();
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('runAsSystem')->willReturnCallback(
-			static fn (callable $operation) => \OCA\OpenRegister\Service\SystemOperationContext::run($operation)
+			static fn (callable $operation) => (new \OCA\OpenRegister\Service\SystemOperationContext())->run($operation)
 		);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) use ($permissions, $schema): ObjectEntity {

@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use OCP\Http\Client\IResponse;
-use OCP\Server;
+use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Throwable;
 
@@ -43,6 +43,16 @@ class ExAppJsonRequester {
 	 * The AppAPI class that signs and routes ExApp requests.
 	 */
 	public const PUBLIC_FUNCTIONS = 'OCA\\AppAPI\\PublicFunctions';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ContainerInterface $container Resolves AppAPI's PublicFunctions when AppAPI is installed.
+	 */
+	public function __construct(
+		private readonly ContainerInterface $container,
+	) {
+	}//end __construct()
 
 	/**
 	 * Send one request and decode the JSON answer.
@@ -65,8 +75,7 @@ class ExAppJsonRequester {
 		}
 
 		try {
-			// phpcs:ignore CustomSniffs.Nextcloud.NoServiceLocator.GlobalContainerLookup -- Optional AppAPI PublicFunctions: guarded by class_exists, absent unless the ExApp stack is installed.
-			$publicFunctions = Server::get($publicFunctionsClass);
+			$publicFunctions = $this->container->get($publicFunctionsClass);
 			$response = $publicFunctions->exAppRequest($appId, $route, null, $method, $params);
 		} catch (Throwable $e) {
 			throw new RuntimeException($appId . ' could not be reached: ' . $e->getMessage(), 0, $e);

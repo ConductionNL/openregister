@@ -124,7 +124,7 @@ class ObjectServiceReadOnlyStampTest extends TestCase {
 			operation: fn () => $this->enforce(service: $service)
 		);
 
-		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse((new SystemOperationContext())->isActive());
 		$this->assertFalse(ReadOnlyStamp::allows(uuid: 'case-1', property: 'mergeState'));
 	}//end testAnEngineStampsTheFieldItNames()
 

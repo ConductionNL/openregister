@@ -31,7 +31,7 @@ final class FilterValueComparisonTest extends TestCase {
 	public function testDeclaredTypesKeepOnlyStringTypes(): void {
 		$this->assertSame(
 			['amount' => 'number', '7' => 'string'],
-			FilterValueComparison::declaredTypes(
+			(new FilterValueComparison())->declaredTypes(
 				[
 					'amount' => ['type' => 'number'],
 					'tags'   => ['type' => ['string', 'null']],

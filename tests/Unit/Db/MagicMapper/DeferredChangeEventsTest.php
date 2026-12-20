@@ -63,7 +63,7 @@ class DeferredChangeEventsTest extends TestCase {
 	private array $trail = [];
 
 	protected function tearDown(): void {
-		AfterCommitQueue::reset();
+		(new AfterCommitQueue())->reset();
 		parent::tearDown();
 	}//end tearDown()
 
@@ -145,7 +145,7 @@ class DeferredChangeEventsTest extends TestCase {
 	}//end inline()
 
 	public function testAnUpdateKeepsTheOldStateAndQueuesTheJobAfterTheCommit(): void {
-		AfterCommitQueue::open();
+		(new AfterCommitQueue())->open();
 		$handed = $this->events()->updated(
 			new: $this->object('u-1'),
 			old: $this->object('u-1-old'),
@@ -156,7 +156,7 @@ class DeferredChangeEventsTest extends TestCase {
 		self::assertTrue($handed);
 		self::assertSame([['keep', 'u-1-old']], $this->trail, 'nothing is queued before the commit');
 
-		AfterCommitQueue::commit();
+		(new AfterCommitQueue())->commit();
 		self::assertSame(
 			[
 				['keep', 'u-1-old'],
@@ -171,9 +171,9 @@ class DeferredChangeEventsTest extends TestCase {
 	}//end testAnUpdateKeepsTheOldStateAndQueuesTheJobAfterTheCommit()
 
 	public function testARolledBackWriteQueuesNothing(): void {
-		AfterCommitQueue::open();
+		(new AfterCommitQueue())->open();
 		$this->events()->deleted(object: $this->object('u-2'), table: $this->table(), inline: $this->inline());
-		AfterCommitQueue::rollBack();
+		(new AfterCommitQueue())->rollBack();
 
 		self::assertSame([['keep', 'u-2']], $this->trail);
 	}//end testARolledBackWriteQueuesNothing()
