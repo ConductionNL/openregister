@@ -2346,6 +2346,7 @@ default-open: a schema and register that do not write it admit nobody through it
 - **GIVEN** two registers, five schemas, groups `woo-coordinator` and `redactie`, and a deny on `update` for `redactie` on schema `besluit`
 - **WHEN** a functional administrator downloads the matrix as CSV from the permissions page
 - **THEN** every group, schema and action pair is a row, `redactie` and `besluit` and `update` reads `granted false` with the deny as rule, and the header names who generated it, when, the row count and the hash
+- @e2e exclude covered by tests/Unit/Service/Authorization/PermissionMatrixExporterTest.php::testEveryGroupSchemaActionIsARow, tests/Unit/Service/Authorization/PermissionMatrixExporterTest.php::testADenyIsPrintedAsTheRule and tests/Unit/Service/Authorization/PermissionMatrixExporterTest.php::testTheHashCoversTheRows (phpunit)
 
 #### Scenario: a non-administrator cannot export
 @e2e exclude an HTTP contract (403 on the permission matrix export for a non-administrator) with no screen of its own; asserted by PHPUnit

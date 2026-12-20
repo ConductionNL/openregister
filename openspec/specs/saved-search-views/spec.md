@@ -427,6 +427,7 @@ property of that schema. `coverField` SHALL default to the schema's
 - **GIVEN** the schema `panden` with an image property `foto` set as its `objectImageField`
 - **WHEN** a caseworker saves a view with `viewType` `gallery`, `titleField` `adres` and card fields `bouwjaar` and `gebruiksdoel`
 - **THEN** the view reads back with that presentation and `coverField` `foto`
+- @e2e exclude covered by tests/Unit/Service/ViewServiceGalleryTest.php::testGallerySave (phpunit)
 
 #### Scenario: A text field cannot be the cover
 

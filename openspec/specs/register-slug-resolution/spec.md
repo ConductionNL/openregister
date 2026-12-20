@@ -127,3 +127,4 @@ and will never appear in one.
 - **WHEN** the guard runs
 - **THEN** it MUST fail and name the file, the line and the canonical slug to
   resolve instead
+- @e2e exclude covered by tests/Unit/Support/RegisterSlugPinTest.php::testNoSourceFilePinsASupersededRegisterSlug and tests/Unit/Support/RegisterSlugPinTest.php::testEachRegisterPositionPatternStillMatches (phpunit)
