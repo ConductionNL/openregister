@@ -89,3 +89,4 @@
 - 2026-12-20T04:11:16Z rc-1 run-end 49m reason:other: no lane left within the 50 minute budget after splitting 12 units; learniq#3510 holds the work lanes:app-learniq
 2026-12-20T04:26:59Z rc-1 start
 2026-12-20T04:29:58Z rc-1 end perf-dossiq items 0/1 PR nextcloud-vue#3622
+- 2026-12-20T04:30:52Z rc-1 run-end 3m reason:other: stopped early to save tokens after one built PR (nextcloud-vue#3622); remaining free lanes are app-* lanes with runs in the last 20 minutes lanes:perf-dossiq
