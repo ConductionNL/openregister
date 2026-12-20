@@ -361,6 +361,9 @@ class SchemaDerivedToolProviderTest extends TestCase {
 
 	}//end testSearchAppliesOnlyDeclaredFilter()
 
+	/**
+	 * @spec openspec/specs/ai-mcp/spec.md#scenario-pagination-is-bounded
+	 */
 	public function testSearchDefaultsToBoundedPageSize(): void {
 		$entry = $this->enabledLeadEntry();
 		$provider = $this->provider([$entry]);
@@ -394,6 +397,9 @@ class SchemaDerivedToolProviderTest extends TestCase {
 
 	}//end testSearchAsksForTheVirtualCalculations()
 
+	/**
+	 * @spec openspec/specs/ai-mcp/spec.md#scenario-pagination-is-bounded
+	 */
 	public function testSearchClampsPageSizeToMax(): void {
 		$entry = $this->enabledLeadEntry();
 		$provider = $this->provider([$entry]);
@@ -422,12 +428,18 @@ class SchemaDerivedToolProviderTest extends TestCase {
 
 	}//end testSearchAppliesFieldProjection()
 
+	/**
+	 * @spec openspec/specs/ai-mcp/spec.md#scenario-results-are-truncated-to-keep-token-cost-sane
+	 */
 	public function testSearchTruncatesLongStringsAndReportsHasMore(): void {
 		$entry = $this->enabledLeadEntry();
 		$provider = $this->provider([$entry]);
 
 		$longValue = str_repeat('x', 600);
-		$this->objectService->method('findAll')->willReturn([$this->mockObject(['id' => 'u1', 'name' => $longValue])]);
+		$this->objectService->expects($this->once())
+			->method('findAll')
+			->with($this->callback(fn ($config) => $config['limit'] === 20))
+			->willReturn([$this->mockObject(['id' => 'u1', 'name' => $longValue])]);
 		$this->objectService->method('count')->willReturn(50);
 
 		$result = $provider->invokeTool('pipelinq.lead.search', []);
