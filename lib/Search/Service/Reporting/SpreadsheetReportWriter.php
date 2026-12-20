@@ -29,10 +29,6 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use OCA\OpenRegister\Service\Export\SpreadsheetCell;
-use PhpOffice\PhpSpreadsheet\Writer\Csv;
-use PhpOffice\PhpSpreadsheet\Writer\IWriter;
-use PhpOffice\PhpSpreadsheet\Writer\Ods;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use OCA\OpenRegister\Support\NumericValue;
 
 /**
@@ -68,7 +64,7 @@ class SpreadsheetReportWriter {
 		}
 
 		$spreadsheet->setActiveSheetIndex(0);
-		return $this->writeFormat(spreadsheet: $spreadsheet, format: $format);
+		return (new SpreadsheetBytes())->writeFormat(spreadsheet: $spreadsheet, format: $format);
 	}//end write()
 
 	/**
@@ -307,61 +303,6 @@ class SpreadsheetReportWriter {
 			SpreadsheetCell::set(sheet: $sheet, coordinate: $coordinate, value: $value);
 		}
 	}//end writeCells()
-
-	/**
-	 * Write the workbook to the chosen format; anything but csv and ods is xlsx.
-	 *
-	 * @param Spreadsheet $spreadsheet Workbook.
-	 * @param string $format csv|xlsx|ods.
-	 *
-	 * @return string Rendered bytes.
-	 */
-	private function writeFormat(Spreadsheet $spreadsheet, string $format): string {
-		if ($format === 'csv') {
-			return $this->writeCsv(spreadsheet: $spreadsheet);
-		}
-
-		$writer = new Xlsx($spreadsheet);
-		if ($format === 'ods') {
-			$writer = new Ods($spreadsheet);
-		}
-
-		return $this->captured(writer: $writer);
-	}//end writeFormat()
-
-	/**
-	 * CSV is single-sheet, so every sheet is written in turn, each after a
-	 * `# Sheet: <title>` line, to capture the full content.
-	 *
-	 * @param Spreadsheet $spreadsheet Workbook.
-	 *
-	 * @return string Rendered bytes.
-	 */
-	private function writeCsv(Spreadsheet $spreadsheet): string {
-		$writer = new Csv(SpreadsheetCell::forCsv(spreadsheet: $spreadsheet));
-		$writer->setUseBOM(true);
-		$bytes = '';
-		$sheetCount = $spreadsheet->getSheetCount();
-		for ($i = 0; $i < $sheetCount; $i++) {
-			$writer->setSheetIndex($i);
-			$bytes .= "\r\n# Sheet: " . $spreadsheet->getSheet($i)->getTitle() . "\r\n" . $this->captured(writer: $writer);
-		}
-
-		return $bytes;
-	}//end writeCsv()
-
-	/**
-	 * The bytes a writer saves to php://output.
-	 *
-	 * @param IWriter $writer The configured writer.
-	 *
-	 * @return string
-	 */
-	private function captured(IWriter $writer): string {
-		ob_start();
-		$writer->save('php://output');
-		return (string)ob_get_clean();
-	}//end captured()
 
 	/**
 	 * Best-effort headline for the overview row.
