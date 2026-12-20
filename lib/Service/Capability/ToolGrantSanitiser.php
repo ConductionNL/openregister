@@ -168,7 +168,7 @@ final class ToolGrantSanitiser {
 	private function sanitiseEntries(array $candidates): array {
 		$kept = [];
 		foreach ($candidates as $candidate) {
-			$one = ($this->entry)(entry: $candidate);
+			$one = ($this->entry)($candidate);
 			if ($one !== null) {
 				$kept[] = $one;
 			}
