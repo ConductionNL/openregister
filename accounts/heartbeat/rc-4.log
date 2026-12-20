@@ -154,3 +154,6 @@
 2026-12-20T14:49:47Z rc-4 start
 2026-12-20T14:49:47Z rc-4 budget-stop coordinating-reserve: week 93% (usage 11:08Z, week resets Dec 24), roster says coordinating (stop at 85%)
 - 2026-12-20T14:49:47Z rc-4 run-end 1m reason:other: budget guard (rc coordinating reserve) lanes:none
+2026-12-20T15:49:30Z rc-4 start
+2026-12-20T15:49:45Z rc-4 budget-stop coordinating-reserve: last known week 93% (usage 11:08Z, stale but above the 85% reserve; roster says coordinating)
+- 2026-12-20T15:49:45Z rc-4 run-end 1m reason:other: budget guard (rc coordinating reserve, week 93%) lanes:none
