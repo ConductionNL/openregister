@@ -1,1 +1,1 @@
-2026-12-20T15:25:00Z waiting on merge of integriq#4947 + pipelinq#5430 and a dossiq/hydra-gate conversion; then mark openregister#16497 READY
+2026-12-20T16:45:13Z waiting on dossiq SystemOperation.php + hydra-gate check_system_elevation.py conversion (integriq#4947 and pipelinq#5430 MERGED 16:44Z); then mark openregister#16497 READY
