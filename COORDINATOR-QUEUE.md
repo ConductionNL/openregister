@@ -25796,3 +25796,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T05:36:26Z or-mod-builder B3 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01PBXdV7DrowjM28CCC2aewS; no leases, nothing unpushed, no work done; routine paused (enabled:false) by this run per accounts/HALT-2026-12-13.md and coordinator 03:41Z HEALTH note) [skip ci]
 - 2026-12-20T05:39:01Z widget-kit-6 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01WiZbyq8irhWJshoswGvLYM; no leases, nothing unpushed, no work done; routine still fires hourly, pause it)
 - 2026-12-20T05:39Z or-unit-U09 HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026); no work, no leases [skip ci]
+- 2026-12-20T05:41:15Z app-decidiq (pool dd-8) NOTE decidiq#3105 CONFLICTING with feature/refactoring e513dad (~40 lib files, main promotion #[Override] changes); needs a file-by-file merge, details in accounts/app-state/decidiq.md
