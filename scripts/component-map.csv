@@ -5950,6 +5950,7 @@ Controller/Support/ArchivalNominationSubject.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalReviewAnswer.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalReviewEntry.php,,Controller,,,,,Compliance
 Controller/Support/AuditObjectRef.php,,Controller,,,,,Compliance
+Controller/Support/AppStoreCacheFiles.php,,Controller,,,,,Configuration
 Controller/Support/BulkTranslation.php,,Controller,,,,,Configuration
 Controller/Support/CacheSettingsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ChatFamilyControllerInterface.php,,Controller,,,,,Platform

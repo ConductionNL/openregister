@@ -2560,6 +2560,7 @@ components:
       - ".*/lib/Controller/Settings/ValidationSettingsController[.]php"
       - ".*/lib/Controller/Support/ApiTokenProbe[.]php"
       - ".*/lib/Controller/Support/ApiTokenSettingsControllerServices[.]php"
+      - ".*/lib/Controller/Support/AppStoreCacheFiles[.]php"
       - ".*/lib/Controller/Support/ApplicationsControllerServices[.]php"
       - ".*/lib/Controller/Support/BulkTranslation[.]php"
       - ".*/lib/Controller/Support/CacheSettingsControllerServices[.]php"

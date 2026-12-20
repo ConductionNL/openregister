@@ -5084,6 +5084,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ApiTokenSettingsControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/AppStoreCacheFiles[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ApplicationsControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/BulkTranslation[.]php$'
