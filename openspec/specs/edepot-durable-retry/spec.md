@@ -23,6 +23,7 @@ synchronously in the request and never return a success shape without having enq
 
 - **WHEN** an archivist initiates a transfer for an approved list
 - **THEN** `TransferExecutionJob` is enqueued for that list and the response reflects the real queued state
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\TransferControllerTest::testCreateDispatchesApprovedTransfer
 
 #### Scenario: Non-approved lists are refused
 
