@@ -160,7 +160,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 				$baseline = $now->format(DATE_ATOM);
 			}
 
-			$run = $this->clock->nextRunAfter(candidate: $candidate, cron: $cron, baseline: $baseline);
+			$run = $this->clock->nextRunAfter(candidate: $candidate, baseline: $baseline);
 			if ($run !== null) {
 				$next[$uuid] = $run;
 			}
@@ -244,7 +244,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 			return false;
 		}
 
-		$next = $this->clock->nextRunAfter(candidate: $candidate, cron: $cron, baseline: $baseline);
+		$next = $this->clock->nextRunAfter(candidate: $candidate, baseline: $baseline);
 		if ($next === null || $next > $now) {
 			return false;
 		}

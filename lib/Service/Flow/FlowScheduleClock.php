@@ -62,15 +62,16 @@ final class FlowScheduleClock {
 	 * With a timezone on the candidate the cron's fields are read in it ("0 7 * * *"
 	 * is 07:00 in Europe/Amsterdam, summer and winter); without one, in the server's.
 	 *
-	 * @param array<string, mixed> $candidate The candidate flow, for its timezone.
-	 * @param string               $cron      The cron expression.
+	 * @param array<string, mixed> $candidate The candidate flow, for its cron and timezone.
 	 * @param string               $baseline  The last fire, or the moment the flow was scheduled from.
 	 *
 	 * @return DateTimeInterface|null The next run date.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
-	public function nextRunAfter(array $candidate, string $cron, string $baseline): ?DateTimeInterface {
+	public function nextRunAfter(array $candidate, string $baseline): ?DateTimeInterface {
+		// An unreadable cron is '', which the expression refuses below: no next run.
+		$cron     = (string)$this->cronOf(candidate: $candidate);
 		$timezone = $this->timezoneOf(candidate: $candidate);
 		try {
 			$from = new DateTimeImmutable($baseline);
