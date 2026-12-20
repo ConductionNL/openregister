@@ -148,31 +148,28 @@ class VeventComponents {
 				continue;
 			}
 
-			$this->addPairs(component: $component, name: (string)$propName, entry: $entry);
+			foreach ($this->pairsOf(entry: $entry) as $pair) {
+				$component->add((string)$propName, $pair[0], (array)($pair[1] ?? []));
+			}
 		}//end foreach
 
 		return $component;
 	}//end toComponent()
 
 	/**
-	 * Add a property's value pairs to a component.
+	 * A property entry as a list of value pairs.
 	 *
-	 * @param Component $component The component.
-	 * @param string    $name      The property name.
-	 * @param array     $entry     One pair, or a list of pairs.
+	 * @param array $entry One pair, or a list of pairs.
 	 *
-	 * @return void
+	 * @return array The pairs.
 	 */
-	private function addPairs(Component $component, string $name, array $entry): void {
-		$pairs = [$entry];
+	private function pairsOf(array $entry): array {
 		if ($this->isPairList(entry: $entry) === true) {
-			$pairs = $entry;
+			return $entry;
 		}
 
-		foreach ($pairs as $pair) {
-			$component->add($name, $pair[0], (array)($pair[1] ?? []));
-		}
-	}//end addPairs()
+		return [$entry];
+	}//end pairsOf()
 
 	/**
 	 * A VEVENT that also answers a property name as an array key.
