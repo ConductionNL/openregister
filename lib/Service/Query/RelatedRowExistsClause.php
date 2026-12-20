@@ -131,6 +131,22 @@ final class RelatedRowExistsClause {
 	];
 
 	/**
+	 * Spells identifiers and JSON fields for the engine.
+	 *
+	 * @var RelatedRowSqlSpelling
+	 */
+	private readonly RelatedRowSqlSpelling $spelling;
+
+	/**
+	 * Constructor.
+	 *
+	 * @return void
+	 */
+	public function __construct() {
+		$this->spelling = new RelatedRowSqlSpelling();
+	}//end __construct()
+
+	/**
 	 * Render one filter as an `EXISTS` clause and its parameters.
 	 *
 	 * @param RelatedRowFilter   $filter   The parsed filter.
@@ -291,8 +307,7 @@ final class RelatedRowExistsClause {
 			// A magic table IS one schema, so naming it there would imply the
 			// table holds more than one.
 			$parameters[$inner->parameterPrefix . '_schema'] = $filter->schema;
-			$schemaColumn = (new RelatedRowSqlSpelling())->quoteIdentifier(name: 'schema', engine: $target->engine);
-			$where[] = sprintf('%s.%s = :%s_schema', $innerAlias, $schemaColumn, $inner->parameterPrefix);
+			$where[] = sprintf('%s.%s = :%s_schema', $innerAlias, $this->spelling->schemaColumn(engine: $target->engine), $inner->parameterPrefix);
 		}
 
 		$where[] = $this->joinCondition(filter: $filter, subquery: $subquery);
@@ -537,11 +552,11 @@ final class RelatedRowExistsClause {
 	private function fieldExpression(RelatedRowSqlTarget $target, RelatedRowField $field): string {
 		if ($target->storage === self::STORAGE_COLUMNS) {
 			$column = $this->sanitizeColumnName(name: $field->name);
-			return sprintf('%s.%s', $field->alias, (new RelatedRowSqlSpelling())->quoteIdentifier(name: $column, engine: $target->engine));
+			return sprintf('%s.%s', $field->alias, $this->spelling->quoteIdentifier(name: $column, engine: $target->engine));
 		}
 
 		if ($target->storage === self::STORAGE_JSON) {
-			return (new RelatedRowSqlSpelling())->jsonField(engine: $target->engine, field: $field);
+			return $this->spelling->jsonField(engine: $target->engine, field: $field);
 		}
 
 		throw new InvalidArgumentException(

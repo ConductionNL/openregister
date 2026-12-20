@@ -83,6 +83,21 @@ final class RelatedRowSqlSpelling {
 	}//end quoteIdentifier()
 
 	/**
+	 * The objects table's schema column, quoted for the engine.
+	 *
+	 * @param string $engine The database engine.
+	 *
+	 * @return string The quoted name.
+	 *
+	 * @throws InvalidArgumentException When the engine is unknown.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function schemaColumn(string $engine): string {
+		return $this->quoteIdentifier(name: 'schema', engine: $engine);
+	}//end schemaColumn()
+
+	/**
 	 * A JSON field of the object column, in the engine's own spelling.
 	 *
 	 * 🔴 BOTH SPELLINGS RETURN TEXT, and that is deliberate rather than

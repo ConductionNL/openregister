@@ -5140,6 +5140,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ConfigurationSettingsControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ConfigurationWriteData[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ConfigurationsControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ConnectionReporting[.]php$'

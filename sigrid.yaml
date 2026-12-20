@@ -2588,6 +2588,7 @@ components:
       - ".*/lib/Controller/Support/ConfigurationMappers[.]php"
       - ".*/lib/Controller/Support/ConfigurationPlatform[.]php"
       - ".*/lib/Controller/Support/ConfigurationSettingsControllerServices[.]php"
+      - ".*/lib/Controller/Support/ConfigurationWriteData[.]php"
       - ".*/lib/Controller/Support/ConfigurationsControllerServices[.]php"
       - ".*/lib/Controller/Support/ConnectionReporting[.]php"
       - ".*/lib/Controller/Support/EdepotSettingsControllerServices[.]php"
