@@ -1,1 +1,1 @@
-2026-12-20T13:53:49Z cx-8 #16494 non-draft: FlowExpression instance service, StaticAccess 2->0 on touched files, 25 FlowExpression-only @SuppressWarnings(StaticAccess) removed
+2026-12-20T14:23:10Z cx-5 #16494 head 5452fd1df: StaticAccess -46 this run (DirectServiceAliases, WriteCause, WritePhaseProbe, EntryScripts/ScriptManifestLoader, FlowStepCondition, ObjectActionSecrets, AppDeclaredVerbs); SystemOperationContext QUESTION
