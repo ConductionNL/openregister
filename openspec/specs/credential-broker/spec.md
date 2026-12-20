@@ -22,6 +22,11 @@ status: in-progress
   (declared here; enforced by the consuming app, which owns the only resolution
   path). `anthropic`/`anthropic-oauth` and the `generic-*` entries stay unchanged;
   catalogue `1.5.0` → `1.6.0`.
+- `system-operation-credential-access` (in-progress) — two sessionless credential uses,
+  only inside a running system operation and only without a session: webhook signature
+  verification (HMAC compared server-side, boolean answer, the secret never leaves the broker)
+  and an inject-only resolve for a background job of an allowed app. The credential's owner or
+  organisation is the acting identity; every use is audited.
 
 ## Purpose
 A user gives a secret to OpenRegister once, and apps act on external providers on that user's behalf through OpenRegister without ever holding the secret, with per-app scoping, central revocation and an audit of every use.
