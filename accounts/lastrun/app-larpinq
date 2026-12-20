@@ -1,1 +1,1 @@
-2026-12-20T06:12:19Z dd-6 #1411 conflict fixed, scenarios 71->61; #1403 +3 units (1 reverted); main CI queued
+2026-12-20T06:49:06Z cx-8 no conflicts, main green; spec-gaps item 3 (approval recipients) on larpinq#1410 652fe0f4

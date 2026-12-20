@@ -1,1 +1,1 @@
-2026-12-20T06:10:34Z cx-3 thematiq#3639 (fix slug-collision l10n + 6 spec alignments, 7 scenarios linked); main green; coverage PRs 3617-3623 await laptop merge
+2026-12-20T06:36:58Z rn-1 fix component-scopes generator thematiq#3641; remaining thematiq rows are browser/spec disagreements

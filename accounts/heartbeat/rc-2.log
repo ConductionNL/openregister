@@ -84,3 +84,5 @@
 - 2026-12-20T04:52:22Z rc-2 run-end 20m reason:other: each remaining app lane needs a stack or a 10+ minute composer setup for one small unit; stopped after stackiq (saturated), larpinq and decidiq SIG commits lanes:app-stackiq,app-larpinq,app-decidiq
 2026-12-20T05:33:48Z rc-2 start
 2026-12-20T05:33:48Z rc-2 budget-stop ?/89 (coordinating reserve, week>=85)
+2026-12-20T06:35:07Z rc-2 start
+2026-12-20T06:35:07Z rc-2 budget-stop ?/89 (coordinating reserve 85% week; roster says pool stops at reserve)

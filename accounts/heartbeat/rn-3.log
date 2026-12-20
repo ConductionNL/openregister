@@ -45,3 +45,4 @@
 2026-12-20T06:00:32Z rn-3 lease app-hermiq
 2026-12-20T06:03:46Z rn-3 end app-hermiq green:yes scenarios:0 perf:0 sig:4 units (#2496)
 - 2026-12-20T06:03:46Z rn-3 run-end 32m reason:other: 32 minutes of clock used, two unblock/refactor passes (decidiq#3105 conflict fixed, hermiq#2496 opened); stopping with tool context getting long lanes:app-decidiq,app-hermiq
+2026-12-20T06:47:11Z rn-3 start

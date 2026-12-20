@@ -1,1 +1,1 @@
-2026-12-20T02:14:06Z planninq#1693 waits on an OpenRegister build that ships nextcloud-vue with #3616 (merged 02:13Z into development) and openregister#16474 (merged); then mark #1693 ready
+2026-12-20T06:36:04Z planninq: everything in open PRs #1692 #1694 #1696-#1700 #1702 (+#1701 promotion); waits on their merge
