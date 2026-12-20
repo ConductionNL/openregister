@@ -117,6 +117,7 @@ Beyond the audit-trail-derived read views, the system MUST expose `Verwerkingsac
 - **WHEN** `show` is called with the numeric id, the uuid, or the code
 - **THEN** each form MUST resolve to the same activity
 - **AND** an unmatched identifier MUST return HTTP 404 with `{error, identifier}`
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\VerwerkingsactiviteitenControllerA24GoldenTest::testShowResolvesTheSameActivityByIdUuidOrCode (id 3, its uuid and its code answer the same activity; an unmatched code answers 404 with error and identifier) and Db\VerwerkingsactiviteitMapperMigratedTest::testInsertAndLookups (resolveReference finds the stored activity by its code and by its uuid on a real table)
 
 #### Scenario: A non-admin sees their active organisation's activities only
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
