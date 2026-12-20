@@ -271,3 +271,9 @@
   - 4a: parser keys vaults by id, same-named vaults become "Name (2)" (flat + nested). Spec delta "Passwork vaults stay separate and can become team folders" + tasks 2b.6a-d in openspec/changes/passwork-json-import.
 - Verified: full vitest 7915 passed, full PHPUnit 7199 OK, phpcs 0 errors, gate-122 latest ratchet vs 9c6566d1 0 findings (14 units), prettier clean.
 - Left: 2b.6b wizard option + per-vault member picker, 2b.6c share each vault folder as team folder after commit (teamFolder store shareFolder/addMember + fan-out runner; needs folder ids of the vault folders from the batch result), 2b.6d prefill from passwork-sync; then release with next beta. One PR per run: do it on a new branch after #2349 merges.
+
+## 2026-12-20T12:27:16Z dd-1 (opus), lane keepiq-passwork-import-fixes-1220
+- keepiq#2350 (feature/passwork-shared-vaults, DRAFT, stacked on #2349) head 084c7381: 2b.6b + 2b.6c. Wizard folder step: "Import each Passwork vault as a team folder" (default on) + member picker per vault (users + groups); after commit each vault's top-level folder is shared as team folder, members added, fan-out run; failed vaults named in summary, items kept. New src/import/vaultTeamFolders.js (+ useVaultSharingStore; import store state unchanged for the ratchet). 4 strings in all 36 locales.
+- Verified: full vitest 7932 passed, Playwright 4/4 Passwork cases in secret-import.spec.ts on local NC 35 (2 new), test:l10n parity OK, gate-122 latest ratchet vs 32d1636 0 findings (26 units).
+- 2b.6d (prefill members from passwork-sync) NOT done: the passwork client has no vault-members call and Passwork users would need mapping to NC users; optional (MAY) in the spec.
+- Next: when #2349 merges, write READY keepiq#2350 (its diff then shrinks to the 5 new commits); then release with next beta, then the lane is done.
