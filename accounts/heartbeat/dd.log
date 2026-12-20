@@ -221,3 +221,4 @@
 - 2026-12-20T05:04:09Z dd-5 run-end 22m reason:other: thematiq's cheap non-browser scenarios are used up (rest are spec disagreements or need the Playwright stack), run was tool-call heavy and context large; perf-dossiq waits on nextcloud-vue#3622 lanes:perf-dossiq,app-thematiq
 2026-12-20T05:05:11Z dd-4 end app-openregister green:n (main blocked on central-workflow pin, queued) scenarios:covered 2189->2133 uncovered perf:0 sig:0
 2026-12-20T05:07:07Z dd-4 end app-openregister green:n (main CI cancelled by central-workflow timeouts, pin bump queued) scenarios:covered 2189->2129 uncovered perf:0 sig:0
+2026-12-20T05:13:57Z dd-1 start
