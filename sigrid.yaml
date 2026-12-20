@@ -3908,6 +3908,7 @@ components:
       - ".*/lib/Notifications/Service/Notification/DigestScheduleEvaluator[.]php"
       - ".*/lib/Notifications/Service/Notification/DispatchGates[.]php"
       - ".*/lib/Notifications/Service/Notification/DispatchThrottle[.]php"
+      - ".*/lib/Notifications/Service/Notification/EmailRecipientValidator[.]php"
       - ".*/lib/Notifications/Service/Notification/EmailSender[.]php"
       - ".*/lib/Notifications/Service/Notification/EmailSenderInterface[.]php"
       - ".*/lib/Notifications/Service/Notification/FilterValueComparison[.]php"

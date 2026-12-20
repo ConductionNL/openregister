@@ -7770,6 +7770,8 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Service/Notification/DispatchThrottle[.]php$'
         - type: directory
+          value: 'lib/Notifications/Service/Notification/EmailRecipientValidator[.]php$'
+        - type: directory
           value: 'lib/Notifications/Service/Notification/EmailSender[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/EmailSenderInterface[.]php$'
