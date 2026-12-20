@@ -284,3 +284,4 @@
 2026-12-20T07:03:36Z dd-8 end perf-decidiq items 0/0 PR none (3104/3107 await merge)
 2026-12-20T07:13:48+00:00 dd-1 start
 - 2026-12-20T07:18:48Z dd-4 run-end 44m reason:other: worked the full window on app-learniq (main-red fix #3512 green, 13 unit splits on #3510); state branch push had a shallow-history hiccup, resolved lanes:app-learniq
+2026-12-20T07:19:29Z dd-8 end app-launchpad green:main red only InfoXml x2, fix #4528 awaiting merge scenarios:covered 177->165 perf:0 sig:0
