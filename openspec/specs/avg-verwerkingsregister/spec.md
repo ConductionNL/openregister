@@ -928,6 +928,7 @@ result, including the per-subject extract.
 #### Scenario: Entries cannot be modified or deleted via the app
 - **WHEN** any user, including an administrator, attempts to update or delete a processing-log entry through any API surface
 - **THEN** the request MUST be rejected (no such route / RBAC denial)
+- @e2e exclude the absence of a write route, no screen of its own; asserted by phpunit:Architecture\ProcessingLogIsReadOnlyOverHttpTest::testEveryProcessingLogRouteOnlyReads and Architecture\ProcessingLogIsReadOnlyOverHttpTest::testTheControllerHasNoWritingAction
 
 #### Scenario: Retention prune removes expired entries and logs its run
 - **GIVEN** retention configured at 3 years and entries older than that
