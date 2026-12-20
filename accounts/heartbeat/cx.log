@@ -1902,3 +1902,4 @@
 2026-12-20T04:26:00Z cx-1 start
 2026-12-20T04:27:18Z cx-5 end app-openregister green:main CI cancelled by central timeouts (.github#1145, no app red) scenarios:uncovered 2474->2189 perf:0 sig:0
 - 2026-12-20T04:27:18Z cx-5 run-end 33m reason:other: openregister coverage pass done (285 scenarios linked); remaining OR candidates need new tests that do not fit the run's tail; notes handed over in app-state lanes:perf-learniq(waiting),app-openregister
+2026-12-20T04:32:47Z cx-2 start
