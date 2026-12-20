@@ -239,6 +239,7 @@ When an agent has tools configured (via the agent's `tools` field listing tool I
 - **WHEN** `clearAllEmbeddings` is called and the service returns `{success: true, deleted: N}`
 - **THEN** the response MUST be HTTP 200 with the deletion result
 - **AND** when the service returns `{success: false}` the response MUST be HTTP 500
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\Settings\LlmSettingsControllerCoverageTest::testClearAllEmbeddingsSuccessContainsDeletedCount (200 with success and the deleted count) and Controller\Settings\LlmSettingsControllerTest::testClearAllEmbeddingsReturns500WhenSuccessFalse (500 when the service reports no success)
 
 ### Requirement: Semantic and hybrid vector search endpoints
 The system MUST expose endpoints for semantic (vector-embedding) search and hybrid
