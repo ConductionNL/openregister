@@ -77,3 +77,5 @@
 2026-12-20T19:13:04Z rn-5 end app-openregister #16469 head 0e5f3d6f 4 scenarios linked
 - 2026-12-20T19:13:04Z rn-5 run-end 13m reason:other: link-by-name candidates for openregister exhausted (1 in 8 hold up), next needs new tests and a stack; stopped without a second app lane lanes:app-openregister
 2026-12-20T20:01:28Z rn-5 start
+2026-12-20T20:11:58Z rn-5 end app-decidiq green:yes scenarios:- perf:0 sig:1 unit
+- 2026-12-20T20:11:58Z rn-5 run-end 10m reason:other: only 1 app lane free and decidiq work stopped after the first unit; setup (composer) consumed the middle of the run lanes:app-decidiq
