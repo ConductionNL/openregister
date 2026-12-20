@@ -28,7 +28,6 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaReadRightInterface;
-use OCA\OpenRegister\Service\OwnedWebhookView;
 use OCP\IAppConfig;
 use Throwable;
 
@@ -68,13 +67,6 @@ class OwnedWebhookValidator {
 	public const DEFAULT_MAX = 20;
 
 	/**
-	 * The configuration keys that stay an administrator's.
-	 *
-	 * @var array<int, string>
-	 */
-	private const ADMIN_ONLY_CONFIGURATION = ['interceptRequests', 'allowPrivateTargets'];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param RegisterMapperInterface  $registers   Resolves the register in scope.
@@ -108,8 +100,9 @@ class OwnedWebhookValidator {
 	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 	 */
 	public function check(array $data, string $owner, bool $creating): array {
-		$refusal = $this->eventsRefusal(events: $data['events'] ?? null)
-			?? $this->configurationRefusal(configuration: $data['configuration'] ?? null)
+		$settings = new OwnedWebhookSettings();
+		$refusal  = $settings->eventsRefusal(events: $this->decoded(value: $data['events'] ?? null))
+			?? $settings->configurationRefusal(configuration: $this->decoded(value: $data['configuration'] ?? null))
 			?? $this->capRefusal(owner: $owner, creating: $creating);
 		if ($refusal !== null) {
 			return ['refusal' => $refusal, 'data' => $data];
@@ -124,81 +117,6 @@ class OwnedWebhookValidator {
 
 		return ['refusal' => null, 'data' => $data];
 	}//end check()
-
-	/**
-	 * The refusal of the event list, or null.
-	 *
-	 * @param mixed $events The `events` field.
-	 *
-	 * @return array{field: string, message: string}|null
-	 */
-	private function eventsRefusal(mixed $events): ?array {
-		$events = $this->decoded(value: $events);
-		if (is_array($events) === false || $events === []) {
-			return self::refuse(field: 'events', message: 'an owned webhook must name one or more of the object created, updated and deleted events');
-		}
-
-		if (self::onlyObjectEvents(events: $events) === false) {
-			return self::refuse(field: 'events', message: 'an owned webhook may only subscribe to the object created, updated and deleted events');
-		}
-
-		return null;
-	}//end eventsRefusal()
-
-	/**
-	 * Whether every event is one of the object events an owner may subscribe to.
-	 *
-	 * @param array<mixed> $events The events.
-	 *
-	 * @return bool
-	 */
-	private static function onlyObjectEvents(array $events): bool {
-		foreach ($events as $event) {
-			if (is_string($event) === false || in_array($event, OwnedWebhookView::EVENTS, true) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end onlyObjectEvents()
-
-	/**
-	 * The refusal of an administrator-only configuration key, or null.
-	 *
-	 * @param mixed $configuration The `configuration` field.
-	 *
-	 * @return array{field: string, message: string}|null
-	 */
-	private function configurationRefusal(mixed $configuration): ?array {
-		$configuration = $this->decoded(value: $configuration);
-		if ($configuration === null || $configuration === '') {
-			return null;
-		}
-
-		if (is_array($configuration) === false) {
-			return self::refuse(field: 'configuration', message: 'configuration must be an object');
-		}
-
-		return self::adminOnlyRefusal(configuration: $configuration);
-	}//end configurationRefusal()
-
-	/**
-	 * The refusal of the first administrator-only key the configuration sets, or null.
-	 *
-	 * @param array<mixed> $configuration The decoded configuration.
-	 *
-	 * @return array{field: string, message: string}|null
-	 */
-	private static function adminOnlyRefusal(array $configuration): ?array {
-		foreach (self::ADMIN_ONLY_CONFIGURATION as $key) {
-			$value = $configuration[$key] ?? null;
-			if ($value !== null && $value !== false) {
-				return self::refuse(field: 'configuration.' . $key, message: 'an owned webhook may not set ' . $key);
-			}
-		}
-
-		return null;
-	}//end adminOnlyRefusal()
 
 	/**
 	 * The refusal of one webhook more than the owner may have, or null.
