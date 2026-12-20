@@ -412,6 +412,7 @@ Users MUST only be able to import into and export from registers and schemas the
 - **WHEN** they request an export via `GET /api/objects/vertrouwelijk/documenten/export`
 - **THEN** the system MUST return HTTP 403
 - **AND** no data SHALL be returned
+- @e2e exclude an HTTP refusal with no screen of its own; asserted by phpunit:Controller\ObjectExportControllerTest::testExportIsRefusedWhenTheCallerDoesNotHoldTheVerb (403 naming the missing export verb, no file and no object data)
 
 #### Scenario: Import blocked for read-only user
 - **GIVEN** user `lezer-1` has only `read` access to schema `meldingen`
