@@ -35,6 +35,7 @@ and SHALL never raise a fatal. The provider methods SHALL return
 - WHEN a client calls `GET /api/integrations/kvk/company?kvkNumber=69599084`
 - THEN the response is `200 { results, total }` carrying the raw KvK rows for
   that number
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\CompanyLookupControllerTest::testKvkCompanyLooksUpTheTrimmedNumberAndRelaysTheEnvelope and phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\KvkProviderTest::testLookupByKvkNumberReturnsResultsEnvelope
 
 #### Scenario: KvK lookup degrades when the source is missing
 
@@ -80,6 +81,7 @@ SHALL never raise a fatal.
 - WHEN a client calls `GET /api/integrations/opencorporates/search?q=Acme&jurisdiction=nl`
 - THEN the response is `200 { results, total, limit, page }` carrying the raw
   OpenCorporates company rows
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\CompanyLookupControllerTest::testOpenCorporatesSearchForwardsTheJurisdictionAndRelaysResults and phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\OpenCorporatesProviderTest::testSearchPassesJurisdictionAndClampsLimit
 
 #### Scenario: OpenCorporates search degrades on a missing/down source
 

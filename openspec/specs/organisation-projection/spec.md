@@ -153,6 +153,7 @@ refused.
 - **GIVEN** an organisation the acting user belongs to but does not own
 - **WHEN** they update it through the projection
 - **THEN** the write is refused.
+- @e2e exclude a write refusal of the object source, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectSource\OrganisationObjectSourceWriteTest::testAMemberWhoIsNotTheAdministratorCannotWrite
 
 #### Scenario: A write on a merged-away organisation is refused
 
