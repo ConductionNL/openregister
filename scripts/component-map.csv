@@ -609,6 +609,7 @@ Controller/Support/RelationsCollaboration.php,14,Controller,Integrations,Integra
 Controller/Support/RelationsControllerServices.php,11,Controller,Integrations,Integrations/Controller/Support/RelationsControllerServices.php,0,,Integrations
 Controller/Support/RelationsPlatform.php,12,Controller,Integrations,Integrations/Controller/Support/RelationsPlatform.php,0,,Integrations
 Controller/Support/RelationsRecords.php,16,Controller,Integrations,Integrations/Controller/Support/RelationsRecords.php,0,,Integrations
+Controller/Support/RelationsTimeline.php,,Controller,,,,,Integrations
 Controller/Support/RenderedObjectUuids.php,54,Controller,Service,Service/Controller/Support/RenderedObjectUuids.php,0,,Core
 Controller/Support/RetentionControllerServices.php,11,Controller,Compliance,Compliance/Controller/Support/RetentionControllerServices.php,0,,Compliance
 Controller/Support/RetentionDomain.php,16,Controller,Compliance,Compliance/Controller/Support/RetentionDomain.php,0,,Compliance

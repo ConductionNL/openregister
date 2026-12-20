@@ -3208,6 +3208,7 @@ components:
       - ".*/lib/Controller/Support/RelationsObjectLookup[.]php"
       - ".*/lib/Controller/Support/RelationsPlatform[.]php"
       - ".*/lib/Controller/Support/RelationsRecords[.]php"
+      - ".*/lib/Controller/Support/RelationsTimeline[.]php"
       - ".*/lib/Controller/Support/ShareLinksControllerServices[.]php"
       - ".*/lib/Controller/Support/SourcePayload[.]php"
       - ".*/lib/Controller/Support/SourcesControllerServices[.]php"

@@ -59,6 +59,7 @@ use ReflectionMethod;
  * @package OCA\OpenRegister\Tests\Unit\Controller
  *
  * @covers \OCA\OpenRegister\Controller\GitHubIssuesController
+ * @uses   \OCA\OpenRegister\Controller\Support\GitHubRateLimitAnswer
  * @uses \OCA\OpenRegister\Controller\Support\GitHubIssuesDomain
  * @uses \OCA\OpenRegister\Controller\Support\GitHubIssuesPlatform
  * @uses \OCA\OpenRegister\Controller\Support\GitHubIssuesControllerServices
