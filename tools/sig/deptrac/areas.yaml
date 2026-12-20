@@ -2620,6 +2620,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/SaveObject/EntityLookup[.]php$'
         - type: directory
+          value: 'lib/Service/Object/SaveObject/EntityReferenceResolver[.]php$'
+        - type: directory
           value: 'lib/Service/Object/SaveObject/FieldValue[.]php$'
         - type: directory
           value: 'lib/Service/Object/SaveObject/FileFormat[.]php$'

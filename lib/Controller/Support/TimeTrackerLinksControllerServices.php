@@ -26,6 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency;
 use OCA\OpenRegister\Service\TimeEntryCaptureService;
 use OCA\OpenRegister\Service\TimeTrackerLinkServiceInterface;
+use OCP\IRequest;
 
 /**
  * The collaborators of TimeTrackerLinksController, wired by DI autowiring.
@@ -50,4 +51,17 @@ final class TimeTrackerLinksControllerServices {
 		public readonly IntegrationCreateIdempotency $idempotency = new IntegrationCreateIdempotency(),
 	) {
 	}//end __construct()
+
+	/**
+	 * The endpoint that books a captured stretch of work for this request, with the bundled capture and idempotency.
+	 *
+	 * @param IRequest $request The request: its body and its Idempotency-Key header.
+	 *
+	 * @return TimeCaptureEndpoint The endpoint.
+	 *
+	 * @spec openspec/specs/integration-time-tracker/spec.md
+	 */
+	public function timeCapture(IRequest $request): TimeCaptureEndpoint {
+		return new TimeCaptureEndpoint(request: $request, capture: $this->capture, idempotency: $this->idempotency);
+	}//end timeCapture()
 }//end class

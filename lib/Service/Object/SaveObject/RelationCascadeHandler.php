@@ -28,10 +28,7 @@ namespace OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface;
 use OCA\OpenRegister\Service\Object\UuidPattern;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -67,18 +64,11 @@ class RelationCascadeHandler implements SchemaReferenceResolverInterface {
 	private readonly MagicObjectFinderInterface $objectEntityMapper;
 
 	/**
-	 * Schema mapper for schema operations.
+	 * Resolves schema and register references to ids.
 	 *
-	 * @var SchemaMapperInterface
+	 * @var EntityReferenceResolver
 	 */
-	private readonly SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * Register mapper for register operations.
-	 *
-	 * @var RegisterMapperInterface
-	 */
-	private readonly RegisterMapperInterface $registerMapper;
+	private readonly EntityReferenceResolver $references;
 
 	/**
 	 * Constructor for RelationCascadeHandler.
@@ -93,8 +83,7 @@ class RelationCascadeHandler implements SchemaReferenceResolverInterface {
 		private readonly LoggerInterface $logger,
 	) {
 		$this->objectEntityMapper = $catalog->tables();
-		$this->schemaMapper       = $catalog->schemas();
-		$this->registerMapper     = $catalog->registers();
+		$this->references         = new EntityReferenceResolver(catalog: $catalog, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -119,108 +108,8 @@ class RelationCascadeHandler implements SchemaReferenceResolverInterface {
 	 */
 	#[\Override]
 	public function resolveSchemaReference(string $reference, array $scope = []): ?string {
-		if (empty($reference) === true) {
-			return null;
-		}
-
-		$lookup = new EntityLookup(
-			kind: 'schema',
-			find: fn (string $id) => $this->schemaMapper->find(...(['id' => $id] + $scope)),
-			findAll: fn () => $this->schemaMapper->findAll(...$scope)
-		);
-
-		return $this->resolveIn(reference: $this->removeQueryParameters(reference: $reference), lookup: $lookup);
+		return $this->references->schema(reference: $reference, scope: $scope);
 	}//end resolveSchemaReference()
-
-	/**
-	 * The id a reference names: by direct id first, then by slug.
-	 *
-	 * @param string       $reference The reference without query parameters.
-	 * @param EntityLookup $lookup    How to find the entity by id and list the candidates.
-	 *
-	 * @return null|numeric-string
-	 */
-	private function resolveIn(string $reference, EntityLookup $lookup): ?string {
-		return $this->directIdMatch(reference: $reference, find: $lookup->find)
-			?? $this->slugLookup(reference: $reference, lookup: $lookup);
-	}//end resolveIn()
-
-	/**
-	 * The id of the entity a direct-id reference (a numeric id or a UUID) names, or null when it is no direct id
-	 * or names nothing.
-	 *
-	 * @param string   $reference The reference without query parameters.
-	 * @param callable $find      Finds the entity by id; throws DoesNotExistException when there is none.
-	 *
-	 * @return string|null
-	 */
-	private function directIdMatch(string $reference, callable $find): ?string {
-		if (is_numeric($reference) === false
-			&& preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $reference) !== 1
-		) {
-			return null;
-		}
-
-		try {
-			return (string)$find($reference)->getId();
-		} catch (DoesNotExistException $e) {
-			return null;
-		}
-	}//end directIdMatch()
-
-	/**
-	 * The id of the entity whose slug is the reference's last path segment (the whole reference without a `/`).
-	 *
-	 * A failing lookup is logged and yields null.
-	 *
-	 * @param string       $reference The reference without query parameters.
-	 * @param EntityLookup $lookup    Lists the candidate entities, and names what is looked up for the log line.
-	 *
-	 * @return null|numeric-string
-	 */
-	private function slugLookup(string $reference, EntityLookup $lookup): ?string {
-		try {
-			return $this->slugMatch(entities: ($lookup->findAll)(), slug: array_slice(explode('/', $reference), -1)[0]);
-		} catch (\Exception $e) {
-			$this->logger->error(
-				message: '[RelationCascadeHandler] Error finding ' . $lookup->kind . ' by slug: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-
-		return null;
-	}//end slugLookup()
-
-	/**
-	 * Removes query parameters from a reference string.
-	 *
-	 * @param string $reference The reference string to clean.
-	 *
-	 * @return string The cleaned reference without query parameters.
-	 *
-	 * @spec openspec/specs/linked-entity-types/spec.md
-	 */
-	private function removeQueryParameters(string $reference): string {
-		return explode('?', $reference, 2)[0];
-	}//end removeQueryParameters()
-
-	/**
-	 * The id of the first entity whose slug equals the given slug, ignoring case.
-	 *
-	 * @param iterable<Schema|Register> $entities The schemas or registers.
-	 * @param string                    $slug     The slug to match.
-	 *
-	 * @return null|numeric-string
-	 */
-	private function slugMatch(iterable $entities, string $slug): ?string {
-		foreach ($entities as $entity) {
-			if (strcasecmp($entity->getSlug(), $slug) === 0) {
-				return (string)$entity->getId();
-			}
-		}
-
-		return null;
-	}//end slugMatch()
 
 	/**
 	 * Resolves a register reference to a register ID.
@@ -240,17 +129,7 @@ class RelationCascadeHandler implements SchemaReferenceResolverInterface {
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
 	public function resolveRegisterReference(string $reference): ?string {
-		if (empty($reference) === true) {
-			return null;
-		}
-
-		$lookup = new EntityLookup(
-			kind: 'register',
-			find: fn (string $id) => $this->registerMapper->find(id: $id),
-			findAll: fn () => $this->registerMapper->findAll()
-		);
-
-		return $this->resolveIn(reference: $this->removeQueryParameters(reference: $reference), lookup: $lookup);
+		return $this->references->register(reference: $reference);
 	}//end resolveRegisterReference()
 
 	/**

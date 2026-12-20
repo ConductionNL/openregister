@@ -37,9 +37,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use Closure;
 use Exception;
-use OCA\OpenRegister\Controller\Support\TimeCaptureEndpoint;
 use OCA\OpenRegister\Controller\Support\TimeTrackerLinksControllerServices;
 use OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait;
 use OCA\OpenRegister\Controller\Support\LinkedSourceActions;
@@ -50,7 +48,6 @@ use OCA\OpenRegister\Db\TimeTrackerLink;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\TimeTracker\TimeEntry;
-use OCA\OpenRegister\Service\TimeTrackerLinkServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -65,11 +62,11 @@ class TimeTrackerLinksController extends Controller {
 	use ObjectLinkActionsTrait;
 
 	/**
-	 * Backing service.
+	 * The controller's collaborators, read for the TimeManager link service.
 	 *
-	 * @var TimeTrackerLinkServiceInterface
+	 * @var TimeTrackerLinksControllerServices
 	 */
-	private readonly TimeTrackerLinkServiceInterface $linkService;
+	private readonly TimeTrackerLinksControllerServices $services;
 
 	/**
 	 * OR object resolver.
@@ -77,13 +74,6 @@ class TimeTrackerLinksController extends Controller {
 	 * @var ObjectOperationsInterface
 	 */
 	private readonly ObjectOperationsInterface $objectService;
-
-	/**
-	 * Answers a time capture on a resolved object.
-	 *
-	 * @var TimeCaptureEndpoint
-	 */
-	private readonly TimeCaptureEndpoint $timeCapture;
 
 	/**
 	 * Constructor.
@@ -96,9 +86,8 @@ class TimeTrackerLinksController extends Controller {
 		TimeTrackerLinksControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->linkService = $services->linkService;
+		$this->services = $services;
 		$this->objectService = $services->objectService;
-		$this->timeCapture = new TimeCaptureEndpoint(request: $request, capture: $services->capture, idempotency: $services->idempotency);
 	}//end __construct()
 
 	/**
@@ -121,9 +110,9 @@ class TimeTrackerLinksController extends Controller {
 	 *   multitenancy and answers 404 when the caller cannot read it; the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
-		$action = $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->linkService->getLinkedEntries($object->getUuid()));
+		$action = $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->services->linkService->getLinkedEntries($object->getUuid()));
 
-		return $this->listWhenInstalled(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
+		return $this->notInstalled() ?? $this->listLinkedObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
 	}//end index()
 
 	/**
@@ -151,7 +140,7 @@ class TimeTrackerLinksController extends Controller {
 	public function link(string $register, string $schema, string $objectId): JSONResponse {
 		$action = (new LinkedSourceActions(request: $this->request))->linkByTexts(params: ['entryType', 'id'], link: $this->linkEntry(...));
 
-		return $this->onWhenInstalled(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $objectId), action: $action);
+		return $this->notInstalled() ?? $this->onLinkedObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $objectId), action: $action);
 	}//end link()
 
 	/**
@@ -175,9 +164,9 @@ class TimeTrackerLinksController extends Controller {
 	 *   RBAC + multitenancy); the client is created as the session user.
 	 */
 	public function createAndLink(string $register, string $schema, string $id): JSONResponse {
-		$action = $this->namedLinkOf(create: $this->linkService->createAndLinkClient(...));
+		$action = $this->namedLinkOf(create: $this->services->linkService->createAndLinkClient(...));
 
-		return $this->onWhenInstalled(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
+		return $this->notInstalled() ?? $this->onLinkedObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
 	}//end createAndLink()
 
 	/**
@@ -203,13 +192,13 @@ class TimeTrackerLinksController extends Controller {
 	 *   RBAC + multitenancy); the captured time entry is the caller's own.
 	 */
 	public function captureTime(string $register, string $schema, string $id): JSONResponse {
-		$action = fn (ObjectEntity $object): JSONResponse => $this->timeCapture->answer(
+		$action = fn (ObjectEntity $object): JSONResponse => $this->services->timeCapture(request: $this->request)->answer(
 			object: $object,
 			target: $this->linkTargetOf(object: $object),
 			table: $register . '/' . $schema
 		);
 
-		return $this->onWhenInstalled(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
+		return $this->notInstalled() ?? $this->onLinkedObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
 	}//end captureTime()
 
 	/**
@@ -233,10 +222,10 @@ class TimeTrackerLinksController extends Controller {
 	 */
 	public function destroy(string $register, string $schema, string $id, string $entryId): JSONResponse {
 		$action = (new LinkedSourceActions(request: $this->request))->unlink(
-			unlink: fn (string $uuid) => $this->linkService->unlink($uuid, $entryId)
+			unlink: fn (string $uuid) => $this->services->linkService->unlink($uuid, $entryId)
 		);
 
-		return $this->onWhenInstalled(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
+		return $this->notInstalled() ?? $this->onLinkedObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
 	}//end destroy()
 
 	/**
@@ -253,10 +242,8 @@ class TimeTrackerLinksController extends Controller {
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	public function available(): JSONResponse {
-		return $this->whenTimeManagerInstalled(
-			answer: fn (): JSONResponse => LinkedSourceResponses::listed(
-				items: $this->linkService->getAvailableClients((new LinkedSourceActions(request: $this->request))->search())
-			)
+		return $this->notInstalled() ?? LinkedSourceResponses::listed(
+			items: $this->services->linkService->getAvailableClients((new LinkedSourceActions(request: $this->request))->search())
 		);
 	}//end available()
 
@@ -272,49 +259,23 @@ class TimeTrackerLinksController extends Controller {
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	private function linkEntry(ObjectEntity $object, string $entryType, string $entryId): TimeTrackerLink {
-		return $this->linkService->linkEntry($this->linkTargetOf(object: $object), new TimeEntry(type: $entryType, id: $entryId));
+		return $this->services->linkService->linkEntry($this->linkTargetOf(object: $object), new TimeEntry(type: $entryType, id: $entryId));
 	}//end linkEntry()
 
 	/**
-	 * List for the object its route names, when the TimeManager app is installed; 501 otherwise.
+	 * The 501 answer when the TimeManager app is not installed; null when it is.
 	 *
-	 * @param ObjectLinkRoute $route  The object as the route names it.
-	 * @param Closure         $action Receives the object; returns the response.
-	 *
-	 * @return JSONResponse The response.
-	 */
-	private function listWhenInstalled(ObjectLinkRoute $route, Closure $action): JSONResponse {
-		return $this->whenTimeManagerInstalled(answer: fn (): JSONResponse => $this->listLinkedObject(route: $route, action: $action));
-	}//end listWhenInstalled()
-
-	/**
-	 * Run a link action on the object its route names, when the TimeManager app is installed; 501 otherwise.
-	 *
-	 * @param ObjectLinkRoute $route  The object as the route names it.
-	 * @param Closure         $action Receives the object; returns the response.
-	 *
-	 * @return JSONResponse The response.
-	 */
-	private function onWhenInstalled(ObjectLinkRoute $route, Closure $action): JSONResponse {
-		return $this->whenTimeManagerInstalled(answer: fn (): JSONResponse => $this->onLinkedObject(route: $route, action: $action));
-	}//end onWhenInstalled()
-
-	/**
-	 * Run the answer when the TimeManager app is installed; 501 otherwise.
-	 *
-	 * @param Closure $answer Returns the response.
-	 *
-	 * @return JSONResponse The answer, or 501.
+	 * @return JSONResponse|null The 501, or null.
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
-	private function whenTimeManagerInstalled(Closure $answer): JSONResponse {
-		if ($this->linkService->isTimeManagerAvailable() === false) {
+	private function notInstalled(): ?JSONResponse {
+		if ($this->services->linkService->isTimeManagerAvailable() === false) {
 			return $this->appNotInstalled(appName: 'NC TimeManager');
 		}
 
-		return $answer();
-	}//end whenTimeManagerInstalled()
+		return null;
+	}//end notInstalled()
 
 	/**
 	 * Map a service-layer Exception to a JSONResponse.

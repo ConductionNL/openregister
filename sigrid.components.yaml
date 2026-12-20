@@ -1316,6 +1316,7 @@ components:
       - ".*/lib/Service/Object/SaveObject/DefaultValueContext[.]php"
       - ".*/lib/Service/Object/SaveObject/EmptyValues[.]php"
       - ".*/lib/Service/Object/SaveObject/EntityLookup[.]php"
+      - ".*/lib/Service/Object/SaveObject/EntityReferenceResolver[.]php"
       - ".*/lib/Service/Object/SaveObject/FieldValue[.]php"
       - ".*/lib/Service/Object/SaveObject/FileFormat[.]php"
       - ".*/lib/Service/Object/SaveObject/FileInputReader[.]php"
