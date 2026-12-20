@@ -1,1 +1,1 @@
-2026-12-20T01:53:51Z rc-3 sonnet decidiq#3103 +6 commits, uncovered 1061->1042, main green
+2026-12-20T03:34:33Z cx-7 #3105 +2 units (ConflictOfInterestController::declare, EngagementController::capture), ratchet 0

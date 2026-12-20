@@ -1,1 +1,1 @@
-2026-12-20T02:00:22Z dd-5 #5422 21 scenarios (2580->2559 on branch), main green; CallbackOverdueJob stub found
+2026-12-20T03:38:12+00:00 dd-8 #5424 refactoring: 18 frontend units split + 2 Vue files made measurable, mutation-checked, floor PASS

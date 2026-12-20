@@ -37,3 +37,6 @@
 - 2026-12-19T23:30:59Z rn-5 run-end 32m reason:context-full lanes:perf-integriq (user_preferences rollout: integriq#4921 shillinq#4062 keepiq#2345 larpinq#1405 decidiq#3107 filinq#2970; learniq/buildiq/hermiq/launchpad/stackiq still open, service-based boot reads)
 2026-12-20T00:01:08Z rn-5 start
 2026-12-20T01:01:06Z rn-5 start
+2026-12-20T03:00:41Z rn-5 start
+2026-12-20T03:09:56Z rn-5 end app-decidiq green:yes scenarios:covered 1042->1038 perf:0 sig:0
+- 2026-12-20T03:09:56Z rn-5 run-end 9m reason:other: coverage yield low after 4 provable scenarios, spec drift logged lanes:app-decidiq

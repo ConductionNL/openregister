@@ -1,1 +1,1 @@
-2026-12-20T02:16:51Z rc-6 sonnet launchpad gate-19 231->206 (feature/test-coverage 34ca036): 6 new seed-fact tests, 28 scenarios linked
+2026-12-20T03:34:24Z rn-8 app-launchpad #4521 newman 429 fix + map geoProperty + per-instance allowlist; cov 206->201

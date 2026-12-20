@@ -1,1 +1,1 @@
-2026-12-20T01:45:12Z dd-5 coordinator: nc-vue development PRs were never merged (pool-merge scanned base main only) -> fixed ready() + MERGE PLEASE 6 PRs; #3618 port-to-development decided; 3 NOTE decisions (stackiq store, integriq dedupe, launchpad drifts); health unchanged
+2026-12-20T03:41:47Z cx-3 coordinator: 7 decisions (portaliq-cms 401, learniq push, OR phpunit cap, nc-vue shared memo, pipelinq contract guard, thematiq generator, hermiq golden), 2 FOR-RUBEN, health unchanged
