@@ -112,3 +112,4 @@
 2026-12-20T00:07:41Z rn-6 start
 2026-12-20T00:11:09Z rn-6 end app-thematiq green:yes scenarios:covered 330->325 perf:0 sig:0
 - 2026-12-20T00:11:09Z rn-6 run-end 3m reason:other: session wall clock shows only 3 minutes elapsed; stopped after one coverage batch because of repeated no-progress nudges lanes:app-thematiq
+2026-12-20T00:15:11Z rn-7 start
