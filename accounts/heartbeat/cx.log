@@ -2081,3 +2081,5 @@
 2026-12-20T10:25:56Z cx-1 start
 2026-12-20T10:27:04Z cx-6 end app-humaniq green:yes scenarios:covered +12 (union unmarked ~217->205) perf:0 sig:0
 - 2026-12-20T10:27:04Z cx-6 run-end 37m reason:other: app-humaniq's remaining scenarios are browser-only or blocked on spec drift (listed in app-state), and no other lane fits the 8 minutes left lanes:integriq-github-app-connection-1220,app-humaniq
+2026-12-20T10:28:10Z cx-6 done integriq-github-app-connection-1220 (integriq#4935 + dossiq#10094 merged)
+2026-12-20T10:33:03Z cx-2 start
