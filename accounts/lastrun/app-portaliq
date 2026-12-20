@@ -1,1 +1,1 @@
-2026-12-20T07:52:53Z dd-1 app-portaliq: #4764 +4 refactors (recordBlock mixin, ownSignedIn mixin, LevelHeading x23, publication document bindings), dup windows 563->519
+2026-12-20T09:15:58Z dd-4 app-portaliq: #4764 +6 refactors (plain-click guard x11, mijn/page context helpers, table binding, StrokeChevron, DownloadGlyph), dup windows 850->790

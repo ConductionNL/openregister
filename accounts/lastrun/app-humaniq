@@ -1,1 +1,1 @@
-2026-12-20T08:25:51Z dd-6 #1626 +14 commits (head 55fae544): lizard units over McCabe 5 449->391, ratchet 0, unit 5489 green
+2026-12-20T09:18:39Z rn-4 app-humaniq: 126 scenarios linked in humaniq#1631 (5639 unit green), 8 new tests, spec drift listed; context-full

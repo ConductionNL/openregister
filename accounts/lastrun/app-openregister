@@ -1,1 +1,1 @@
-2026-12-20T08:49:36Z cx-1 app-openregister #16484 pin bump (green but baseline-protection, fix .github#1148); #16469 head 5100ada45 gate 1904->1860
+2026-12-20T09:18:44Z cx-6 app-openregister newman scanner fix on #16484 (Newman green); #16469 uncovered 1860->1837
