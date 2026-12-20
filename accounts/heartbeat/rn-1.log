@@ -72,3 +72,4 @@
 2026-12-20T13:35:13Z rn-1 end app-larpinq green:yes scenarios:80->80 (none claimable, drift recorded)
 - 2026-12-20T13:35:37Z rn-1 run-end 4m(clock) reason:other: versioniq, stackiq, larpinq checked and saturated (main green, PRs clean, remaining scenarios not claimable: spec drift/product gaps recorded), planninq and others waiting on feature/* merges; no new code lanes:app-versioniq,app-stackiq,app-larpinq,app-planninq
 2026-12-20T15:32:48Z rn-1 start
+2026-12-20T15:33:45Z rn-1 end perf-hermiq waiting on #2483 (0/1)
