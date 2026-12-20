@@ -1,0 +1,193 @@
+<?php
+
+/**
+ * FlowWebhookGate: which webhook node a call names, and whether its authentication admits it.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Controller
+ * @package  OCA\OpenRegister\Controller\Support
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Controller\Support;
+
+use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode;
+use OCA\OpenRegister\Service\Flow\Nodes\WebhookAuthentication;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\IRequest;
+
+/**
+ * The admission of an incoming flow webhook call: finds the live trigger node a token names and refuses
+ * a call whose secret or signature does not hold. Split out of FlowWebhookController.
+ *
+ * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ */
+final class FlowWebhookGate {
+
+	/**
+	 * The signature header.
+	 *
+	 * @var string
+	 */
+	public const SIGNATURE_HEADER = 'X-OpenRegister-Signature';
+
+	/**
+	 * Where a trigger that declares `secret` expects the secret.
+	 */
+	public const SECRET_HEADER = 'X-OpenRegister-Secret';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IRequest $request The call: its secret and signature headers.
+	 */
+	public function __construct(
+		private readonly IRequest $request,
+	) {
+	}//end __construct()
+
+
+	/**
+	 * The webhook trigger node with this id and token, or null.
+	 *
+	 * @param array<int|string, mixed>         $nodes The flow's nodes.
+	 * @param array{id: string, token: string} $want  The node id and address token.
+	 *
+	 * @return array<string, mixed>|null The node, or null when none matches.
+	 */
+	public function nodeWith(array $nodes, array $want): ?array {
+		foreach ($nodes as $node) {
+			if (self::isWantedNode(node: $node, want: $want) === true) {
+				return $node;
+			}
+		}
+
+		return null;
+	}//end nodeWith()
+
+	/**
+	 * Whether a node is the webhook trigger with this id and token.
+	 *
+	 * @param mixed                            $node The node.
+	 * @param array{id: string, token: string} $want The node id and address token.
+	 *
+	 * @return bool True when it matches.
+	 */
+	private static function isWantedNode(mixed $node, array $want): bool {
+		return is_array($node) === true
+			&& ($node['type'] ?? null) === TriggerWebhookNode::TYPE
+			&& (string)($node['id'] ?? '') === $want['id']
+			&& (string)($node['config']['token'] ?? '') === $want['token'];
+	}//end isWantedNode()
+
+	/**
+	 * The answer to a call that fails its trigger's declared check, or null when it passes.
+	 *
+	 * Fails closed: a method the trigger does not know refuses, and `none` passes
+	 * only when the trigger declares it. A bad signature answers the same 404 as an
+	 * unknown address, as it always has; a missing or wrong shared secret answers 401.
+	 *
+	 * @param array{trigger: array{flow: string, node: string, secret: string}, node: array<string, mixed>} $target The trigger, whose secret
+	 *                                                                                                            is checked, and its live node,
+	 *                                                                                                            whose config declares the check.
+	 * @param string                                                                                         $raw    The raw body.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-authenticates-its-caller
+	 */
+	public function refusal(array $target, string $raw): ?JSONResponse {
+		$secret = $target['trigger']['secret'];
+		$method = WebhookAuthentication::of(config: (array)($target['node']['config'] ?? []));
+		if ($method === TriggerWebhookNode::AUTH_NONE) {
+			return null;
+		}
+
+		if ($method === TriggerWebhookNode::AUTH_SECRET) {
+			return $this->secretRefusal(secret: $secret);
+		}
+
+		if ($method === TriggerWebhookNode::AUTH_SIGNATURE) {
+			return $this->signatureRefusal(secret: $secret, raw: $raw);
+		}
+
+		return self::notFoundAnswer();
+	}//end refusal()
+
+	/**
+	 * The 404 for a call whose body does not carry the trigger's signature, or null when it does.
+	 *
+	 * An empty stored secret signs nothing: it refuses rather than opens.
+	 *
+	 * @param string $secret The trigger's secret.
+	 * @param string $raw    The raw body.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function signatureRefusal(string $secret, string $raw): ?JSONResponse {
+		if ($secret !== ''
+			&& self::signed(raw: $raw, secret: $secret, header: (string)$this->request->getHeader(self::SIGNATURE_HEADER)) === true
+		) {
+			return null;
+		}
+
+		return self::notFoundAnswer();
+	}//end signatureRefusal()
+
+	/**
+	 * The 401 for a call without the trigger's shared secret, or null when it carries it.
+	 *
+	 * @param string $secret The trigger's secret; empty never matches.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function secretRefusal(string $secret): ?JSONResponse {
+		$given = (string)$this->request->getHeader(self::SECRET_HEADER);
+		if ($secret !== '' && $given !== '' && hash_equals($secret, $given) === true) {
+			return null;
+		}
+
+		return new JSONResponse(['error' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
+	}//end secretRefusal()
+
+	/**
+	 * Whether the header holds the HMAC-SHA256 of the raw body under the secret.
+	 *
+	 * @param string $raw    The raw body.
+	 * @param string $secret The trigger's secret.
+	 * @param string $header The signature header, hex, optionally prefixed `sha256=`.
+	 *
+	 * @return bool
+	 */
+	private static function signed(string $raw, string $secret, string $header): bool {
+		$given = strtolower(trim($header));
+		if (str_starts_with($given, 'sha256=') === true) {
+			$given = substr($given, 7);
+		}
+
+		return $given !== '' && hash_equals(hash_hmac('sha256', $raw, $secret), $given) === true;
+	}//end signed()
+
+	/**
+	 * The 404 a refused or unknown call gets: it names nothing about the hook.
+	 *
+	 * @return JSONResponse The response.
+	 */
+	private static function notFoundAnswer(): JSONResponse {
+		return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
+	}//end notFoundAnswer()
+}//end class

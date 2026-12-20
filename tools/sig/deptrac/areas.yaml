@@ -4030,11 +4030,15 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/FlowTimerDiagnosticControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/FlowWebhookAnswer[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/FlowWebhookCallReaders[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FlowWebhookControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FlowWebhookDeliveryStores[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FlowWebhookGate[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FlowWebhookRunning[.]php$'
         - type: directory
