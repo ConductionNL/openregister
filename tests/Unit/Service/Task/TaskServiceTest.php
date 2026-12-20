@@ -1406,6 +1406,21 @@ class TaskServiceTest extends TestCase {
 	}//end testDenialAuditFailuresNeverChangeTheDenial()
 
 	/**
+	 * A run-less (standalone) task survives every run ending: a blank run uuid propagates to nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md
+	 */
+	public function testABlankRunUuidTerminatesNothingSoAStandaloneTaskSurvives(): void {
+		$this->tasks->expects($this->never())->method('findOpenByRunUuid');
+		$this->tasks->expects($this->never())->method('updateIfOpen');
+
+		$this->assertSame(0, $this->service()->terminateForRun(runUuid: '', runStatus: 'stopped'));
+		$this->assertSame(0, $this->service()->terminateForRun(runUuid: '  ', runStatus: 'failed'));
+	}//end testABlankRunUuidTerminatesNothingSoAStandaloneTaskSurvives()
+
+	/**
 	 * A task added once per case is found again by its key, terminal or not; a blank key finds nothing.
 	 *
 	 * @return void

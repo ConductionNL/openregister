@@ -329,6 +329,7 @@ about it is derived from a run.
 - **GIVEN** a task with `run_uuid` null
 - **WHEN** unrelated runs terminate
 - **THEN** the task MUST remain in its current state
+- @e2e exclude covered by tests/Unit/Service/Task/TaskServiceTest.php::testABlankRunUuidTerminatesNothingSoAStandaloneTaskSurvives and tests/Unit/Db/TaskMapperQueriesTest.php::testFindOpenByRunUuidSelectsByRunAndOpenness (phpunit)
 
 ### Requirement: The inbox answers "what is waiting for me?" in one query
 
