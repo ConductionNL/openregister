@@ -356,4 +356,9 @@
 - No claims held (released at run end).
 
 ## cov claims
-- 2026-12-20T19:52:00Z dd-5 cov-integriq-n-z: outbound-opt-out-authority, outbound-message-log, outbound-call-log, zgw-version-translation, tables-bridge
+
+## 2026-12-20T20:00:08Z dd-5 (opus) cov-integriq-n-z
+- integriq#4951 (feature/cov-integriq-n-z-dd5-20261220 -> feature/test-coverage, non-draft): 6 scenarios linked, gate-19 uncovered 961 -> 955 on feature/test-coverage. New tests: VerzuimloketServiceTest unresolved-kenmerk retour, ServiceFetchLockdownTest, EndpointsControllerHandlePathTest unknown ORI slug 404; FormsSyncAdapterTest pins the Forms message. Each mutation-checked; full tests/Unit 14314 OK (10 skipped).
+- MEASURE TRAP: open PRs #4917/#4918/#4944 already link most n-z scenarios. Merged locally (scratch branch, not pushed) they leave only 144 n-z uncovered of 399. Measure on such a merge before picking specs, or you redo #4918's work.
+- Spec gaps (do not link; code disagrees): source-management seed scenarios (register integriq, mock sources enabled), stuf-zkn 'no source configured' (gate answers 503), zgw-version-translation seam (constructor change), rod retour ack (no log line, only the row error), training-company 'source off' (learniq half), ORI future-dated publication (no fixed filter), tables-bridge contract removal (the engine unlinks it).
+- Next n-z: nextcloud-forms 'run fails cleanly' (needs the run log entry asserted), objecten-api-facade throttle (per address, not per token: spec gap?), rule-pipeline script limits (runner), frontend specs (rule-editor-ui, sync-editor-ui, openconnector-*): Playwright on a stack.
