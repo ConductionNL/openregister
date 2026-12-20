@@ -44,7 +44,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Service\Configuration\DescriptorConfigIds;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 use OCP\App\IAppManager;
 use Psr\Log\LoggerInterface;
@@ -71,25 +70,11 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	private const DESCRIPTOR_DIR = '/lib/Settings';
 
 	/**
-	 * Performs the mock import.
+	 * Runs the forced descriptor imports (a real descriptor file, or a mock).
 	 *
-	 * @var AppConfigurationImporterInterface
+	 * @var DescriptorImports
 	 */
-	private readonly AppConfigurationImporterInterface $configurationService;
-
-	/**
-	 * Runs a re-import under the decision and counts what changed.
-	 *
-	 * @var CountedRegisterImport
-	 */
-	private readonly CountedRegisterImport $counted;
-
-	/**
-	 * Runs the app's real, forced import.
-	 *
-	 * @var AppRegisterImportRunner
-	 */
-	private readonly AppRegisterImportRunner $importRunner;
+	private readonly DescriptorImports $imports;
 
 	/**
 	 * Constructor.
@@ -104,12 +89,10 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	public function __construct(
 		private readonly IAppManager $appManager,
 		private readonly RegisterMapperInterface $registerMapper,
-		RegisterImporters $importers,
+		private readonly RegisterImporters $importers,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->configurationService = $importers->configurationService;
-		$this->counted = $importers->counted;
-		$this->importRunner = $importers->importRunner;
+		$this->imports = new DescriptorImports(configurationService: $importers->configurationService, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -288,7 +271,7 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	 */
 	#[\Override]
 	public function reimportShipped(ShippedRegister $register, string $via = self::VIA_OCC): array {
-		$document = $this->importRunner->document(appId: $register->appId);
+		$document = $this->importers->importRunner->document(appId: $register->appId);
 		$declared = [];
 		if ($document['data'] !== null) {
 			$declared = $this->declaredSlugs(document: $document['data']);
@@ -296,12 +279,12 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 
 		if (in_array(strtolower($register->slug), $declared, true) === true) {
 			// The app's base document with its fragments, through the app's own forced import.
-			return $this->counted->runCall(
+			return $this->importers->counted->runCall(
 				document: (new RegisterImportDocument(slug: $register->slug, slugs: $declared))
 					->release(version: $document['version'], fragments: $document['fragments']),
 				call: new RegisterImportCall(
 					via: $via,
-					operation: fn (): array => $this->importRunner->run(appId: $register->appId)
+					operation: fn (): array => $this->importers->importRunner->run(appId: $register->appId)
 				)
 			);
 		}
@@ -327,12 +310,12 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 			return $this->undeclaredFailure(run: $run);
 		}
 
-		return $this->counted->runCall(
+		return $this->importers->counted->runCall(
 			document: (new RegisterImportDocument(slug: $run->register->slug, slugs: $this->declaredSlugs(document: $descriptor['data'])))
 				->release(version: $this->versionOf(descriptor: $descriptor), fragments: 0),
 			call: new RegisterImportCall(
 				via: $run->via,
-				operation: fn (): array => $this->importDescriptorFile(appId: $run->register->appId, descriptor: $descriptor)
+				operation: fn (): array => $this->imports->file(appId: $run->register->appId, descriptor: $descriptor)
 			)
 		);
 	}//end reimportDescriptor()
@@ -366,112 +349,6 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 			),
 		];
 	}//end undeclaredFailure()
-
-	/**
-	 * Import one non-mock descriptor file, forced, under the configuration id its install-time import uses.
-	 *
-	 * 🔴 THE CONFIGURATION ID IS THE ONE THE REPAIR STEP USES, not always the
-	 * app's. OpenRegister imports eight of its own descriptors under an id of
-	 * their own (see {@see DescriptorConfigIds}): importing one under the
-	 * shared `openregister` id would set that configuration's version to the
-	 * descriptor's, lowering or raising the gate the force:false repair steps
-	 * of flows, surveys, credential-broker, flow-timers and intake-sources
-	 * compare against, and would append the register to a second configuration
-	 * besides its own.
-	 *
-	 * @param string                                                                          $appId      The app.
-	 * @param array{file: string, data: array<string, mixed>, registers: array<string, mixed>} $descriptor The descriptor.
-	 *
-	 * @return array{success: bool, path: string, via: string, message: string, importJobId: string|null, importAppId: string}
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DescriptorConfigIds::forFile() is a stateless lookup table shared with the
-	 * repair steps; injecting it would add a dependency without removing any coupling.
-	 */
-	private function importDescriptorFile(string $appId, array $descriptor): array {
-		$target = new DescriptorImportTarget(
-			via: sprintf('OpenRegister (lib/Settings/%s)', $descriptor['file']),
-			configId: DescriptorConfigIds::forFile(appId: $appId, file: $descriptor['file'])
-		);
-		try {
-			$imported = $this->forcedImport(configId: $target->configId, descriptor: $descriptor);
-		} catch (Throwable $e) {
-			$this->logger->warning('[RegisterDescriptorService] re-import failed: ' . $e->getMessage());
-			return $this->fileImportFailed(target: $target, failure: $e->getMessage());
-		}
-
-		return $this->fileImportSucceeded(target: $target, jobId: $this->jobIdOf(imported: $imported));
-	}//end importDescriptorFile()
-
-	/**
-	 * Run the configuration import, forced past the version gate, at the version the descriptor ships.
-	 *
-	 * @param string               $configId   The configuration id to import under.
-	 * @param array<string, mixed> $descriptor The descriptor (file, data, registers).
-	 *
-	 * @return array<string, mixed> The import's own result.
-	 */
-	private function forcedImport(string $configId, array $descriptor): array {
-		return $this->configurationService->importFromApp(
-			appId: $configId,
-			data: $descriptor['data'],
-			version: $this->versionOf(descriptor: $descriptor),
-			force: true
-		);
-	}//end forcedImport()
-
-	/**
-	 * The import job id an import recorded, or null when it recorded none.
-	 *
-	 * @param array<string, mixed> $imported The import's result.
-	 *
-	 * @return string|null The job id.
-	 */
-	private function jobIdOf(array $imported): ?string {
-		$jobId = ($imported['importJobId'] ?? null);
-		if (is_string($jobId) === false || $jobId === '') {
-			return null;
-		}
-
-		return $jobId;
-	}//end jobIdOf()
-
-	/**
-	 * The result of a descriptor file import that completed.
-	 *
-	 * @param DescriptorImportTarget $target The label and configuration id the file imported under.
-	 * @param string|null            $jobId  The import job id, when the import recorded one.
-	 *
-	 * @return array<string, mixed> success, path, via, message, importJobId, importAppId.
-	 */
-	private function fileImportSucceeded(DescriptorImportTarget $target, ?string $jobId): array {
-		return [
-			'success'     => true,
-			'path'        => self::PATH_DESCRIPTOR,
-			'via'         => $target->via,
-			'message'     => '',
-			'importJobId' => $jobId,
-			'importAppId' => $target->configId,
-		];
-	}//end fileImportSucceeded()
-
-	/**
-	 * The result of a descriptor file import that threw.
-	 *
-	 * @param DescriptorImportTarget $target  The label and configuration id the file imported under.
-	 * @param string                 $failure The failure message.
-	 *
-	 * @return array<string, mixed> success, path, via, message, importJobId, importAppId.
-	 */
-	private function fileImportFailed(DescriptorImportTarget $target, string $failure): array {
-		return [
-			'success'     => false,
-			'path'        => self::PATH_DESCRIPTOR,
-			'via'         => $target->via,
-			'message'     => $failure,
-			'importJobId' => null,
-			'importAppId' => $target->configId,
-		];
-	}//end fileImportFailed()
 
 	/**
 	 * The register slugs a configuration document declares, lowercased.
@@ -552,7 +429,7 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 		// them.
 		$run = new MockImportRun(register: $register, descriptor: $descriptor, configId: $appId . '.mock');
 		try {
-			$result = $this->forcedImport(configId: $run->configId, descriptor: $descriptor);
+			$result = $this->imports->forced(configId: $run->configId, descriptor: $descriptor);
 		} catch (Throwable $e) {
 			// 🔴 REPORTED, NOT SWALLOWED. The Repair steps this complements are
 			// documented to never throw — defensible at boot, where the
