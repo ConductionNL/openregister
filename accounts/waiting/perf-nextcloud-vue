@@ -1,1 +1,1 @@
-2026-12-20T07:03:37Z open nc-vue items are decisions (l10n contract line 65), READY PRs awaiting merge (905, 1580) or LOOKED-nothing-left (24, 78); case-page rest needs live stack after nc-vue#3622 (checked cx-6)
+2026-12-20T09:21:25Z fleet decision on the 17 @nextcloud/dialogs webpack aliases and the l10n contract (dd-5/dd-7/dd-1 all found nothing else library-side; dd-2 skipped)
