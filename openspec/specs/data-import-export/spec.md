@@ -790,21 +790,25 @@ the import discards them; the row MUST list them under `discarded`.
 - **WHEN** the preview is built
 - **THEN** its row MUST be `create` with register `zaken`, schema `zaaktype` and slug `omgevingsvergunning`
 - **AND** the key `zaken:zaaktype:omgevingsvergunning` built from that row MUST select exactly that object for import
+- @e2e exclude the preview rows the import modal renders, asserted on the handler that builds them; asserted by phpunit:Service\Configuration\PreviewHandlerChangesTest::testMissingObjectIsACreateRowWithItsSelectionKey
 
 #### Scenario: A newer object shows its diff
 - **GIVEN** a local object `bouw` at version `1.0.0` titled `Bouw` and the remote one at `1.1.0` titled `Bouwen`
 - **WHEN** the preview is built
 - **THEN** its row MUST be `update` and its changes MUST include `title` from `Bouw` to `Bouwen`
+- @e2e exclude the preview rows the import modal renders, asserted on the handler that builds them; asserted by phpunit:Service\Configuration\PreviewHandlerChangesTest::testNewerObjectIsAnUpdateWithItsChanges
 
 #### Scenario: An object that is not newer is skipped
 - **GIVEN** a local object at the same version as the remote one
 - **WHEN** the preview is built
 - **THEN** its row MUST be `skip` with a reason naming the versions and no changes
+- @e2e exclude the preview rows the import modal renders, asserted on the handler that builds them; asserted by phpunit:Service\Configuration\PreviewHandlerChangesTest::testObjectThatIsNotNewerIsSkipped
 
 #### Scenario: A seeded object's identity and version are no change
 - **GIVEN** a local object `livepass-lane11-a1` stored at version `0.0.1` with colour `red`, imported from a seed that carries a top-level `slug` and `uuid`
 - **WHEN** the preview is built for the seed at version `1.0.1` with colour `blue`
 - **THEN** its row MUST be `update` and its changes MUST be exactly `colour` from `red` to `blue`
+- @e2e exclude the preview rows the import modal renders, asserted on the handler that builds them; asserted by phpunit:Service\Configuration\PreviewHandlerChangesTest::testSeedIdentityAndVersionAreNotReportedAsChanges
 
 #### Scenario: Two live rows share a seed slug
 - **GIVEN** the local register holds two `consent` objects with slug `standing-consent-verbal-bakker`
@@ -1353,6 +1357,7 @@ at the version the file then ships.
 - **GIVEN** an instance holding the seed at the shipped version
 - **WHEN** the configuration is imported
 - **THEN** the object is not saved and is counted under `unchanged.objects`
+- @e2e exclude a backend import path run by repair steps and occ; asserted by phpunit:Service\Configuration\ImportHandlerSeedObjectUpgradeTest::testASeedAtTheSameVersionIsLeftAlone
 
 ### Requirement: A failed seed object is retried, named, and not forgotten @e2e exclude backend import path run by repair steps and occ, no UI: covered by PHPUnit
 
@@ -1371,18 +1376,21 @@ caused by the file itself SHALL NOT withhold the hash.
 - **WHEN** the configuration is imported
 - **THEN** the flow is written, the case type is retried and saved
 - **AND** `failed.objects` is empty and the content hash is stored
+- @e2e exclude a backend import path run by repair steps and occ; asserted by phpunit:Service\Configuration\ImportHandlerSeedObjectUpgradeTest::testAStoredSeedUpdatesToTheShippedVersionAfterItsFlowIsWritten
 
 #### Scenario: A listener keeps refusing
 
 - **WHEN** a listener refuses a listed object on both attempts
 - **THEN** `failed.objects` names it with `refusedByListener: true`
 - **AND** the content hash is stored empty, so the next run imports again
+- @e2e exclude a backend import path run by repair steps and occ; asserted by phpunit:Service\Configuration\ImportHandlerSeedObjectUpgradeTest::testAListenerRefusalWithholdsTheHashSoTheNextRunRetries
 
 #### Scenario: The file itself is invalid
 
 - **WHEN** a listed object fails schema validation on both attempts
 - **THEN** `failed.objects` names it with `refusedByListener: false`
 - **AND** the content hash is stored
+- @e2e exclude a backend import path run by repair steps and occ; asserted by phpunit:Service\Configuration\ImportHandlerSeedObjectUpgradeTest::testAValidationFailureKeepsTheHash
 
 ### Requirement: An export of selected ids holds only those objects
 
@@ -1395,11 +1403,13 @@ unchanged.
 - **GIVEN** a schema with 52 objects
 - **WHEN** a caller requests `export?format=json&_ids[]=a&_ids[]=b`
 - **THEN** the search behind the export SHALL be narrowed to the ids `a` and `b`
+- @e2e exclude query narrowing with no screen of its own; asserted by phpunit:Service\ExportServiceSelectedIdsTest::testAListOfIdsNarrowsTheExport
 
 #### Scenario: A comma-separated selection
 - **GIVEN** the same schema
 - **WHEN** a caller requests `export?format=csv&_ids=a,b`
 - **THEN** the search SHALL be narrowed to the ids `a` and `b`
+- @e2e exclude query narrowing with no screen of its own; asserted by phpunit:Service\ExportServiceSelectedIdsTest::testACommaSeparatedSelectionNarrowsTheExport
 
 ### Requirement: A seed object follows its shipped content, not only its version
 
