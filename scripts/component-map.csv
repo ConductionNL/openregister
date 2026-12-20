@@ -35,6 +35,7 @@ AppHost/Observability/ObservabilityValidationException.php,5,AppHost,Platform,Pl
 AppHost/Observability/PrometheusRenderer.php,64,AppHost,Platform,Platform/AppHost/Observability/PrometheusRenderer.php,1,,Integrations
 AppHost/Observability/Source/AppConfigMetricSource.php,29,AppHost,Platform,Platform/AppHost/Observability/Source/AppConfigMetricSource.php,1,,Integrations
 AppHost/Observability/Source/ObjectMetricSource.php,165,AppHost,Platform,Platform/AppHost/Observability/Source/ObjectMetricSource.php,1,,Integrations
+AppHost/Observability/Source/ObjectMetricBuckets.php,,AppHost,Platform,Platform/AppHost/Observability/Source/ObjectMetricBuckets.php,0,,Integrations
 AppHost/Observability/Source/ProviderMetricSource.php,48,AppHost,Platform,Platform/AppHost/Observability/Source/ProviderMetricSource.php,1,,Integrations
 AppHost/Observability/Source/TableMetricSource.php,134,AppHost,Platform,Platform/AppHost/Observability/Source/TableMetricSource.php,1,,Integrations
 AppHost/ObservabilityRegistrar.php,136,AppHost,Platform,Platform/AppHost/ObservabilityRegistrar.php,0,,Integrations
