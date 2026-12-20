@@ -109,17 +109,20 @@ The receiving instance SHALL list, at `GET /api/shared-with-me/remote-objects` (
 - **WHEN** alice on instance A grants read on a private object to bob on instance B and bob accepts the share
 - **THEN** `GET /api/shared-with-me/remote-objects` on B, as bob, lists the object with its name, the origin and alice as owner
 - **AND** the row carries the object's published properties, read from A
+- @e2e exclude covered by tests/Unit/Service/Rbac/RemoteSharedObjectsTest.php::testEachObjectIsAskedOfItsOriginWithTheShareToken and tests/Unit/Controller/RemoteObjectGrantControllerTest.php::testTheListIsTheCallersRemoteObjects and tests/Unit/Service/Rbac/RemoteGrantObjectReaderTest.php::testTheGrantedObjectIsServedWithTheAccountlessProjection (phpunit)
 
 #### Scenario: Revoking the remote grant denies the read
 
 - **WHEN** alice revokes bob's remote grant
 - **THEN** A answers the share's token with 404
 - **AND** the object is no longer in bob's list on B
+- @e2e exclude covered by tests/Unit/Service/Rbac/RemoteGrantObjectReaderTest.php::testAnUnknownTokenIsRefused and tests/Unit/Controller/RemoteObjectGrantControllerTest.php::testARefusedTokenIsAThrottled404 and tests/Unit/Service/Rbac/RemoteSharedObjectsTest.php::testARevokedGrantDropsOut (phpunit)
 
 #### Scenario: A link share token does not open the object
 
 - **WHEN** the token of a public link share on the same folder is presented to `GET /api/federated/grants/object`
 - **THEN** the answer is 404
+- @e2e exclude covered by tests/Unit/Service/Rbac/RemoteGrantObjectReaderTest.php::testALinkShareTokenNeverOpensAnObjectHere and tests/Unit/Controller/RemoteObjectGrantControllerTest.php::testARefusedTokenIsAThrottled404 (phpunit)
 
 ### Requirement: One sharing primitive across the fleet
 
