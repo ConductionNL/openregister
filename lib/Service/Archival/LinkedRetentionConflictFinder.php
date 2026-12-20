@@ -116,9 +116,7 @@ class LinkedRetentionConflictFinder {
 		foreach ($entries as $entry) {
 			$uuid = (string) $entry->getUuid();
 			$incomingOff = $this->offList(links: ($incoming[$uuid] ?? []), onList: $onList);
-			$out = array_values(
-				array_filter($this->uuids->relationUuids(object: $entry), static fn (string $target): bool => isset($onList[$target]) === false)
-			);
+			$out = array_values(array_diff($this->uuids->relationUuids(object: $entry), array_keys($onList)));
 
 			$conflicts = array_merge(
 				$this->conflictsOf(entry: $entry, links: array_slice($incomingOff, 0, self::MAX_LINKS), direction: 'incoming'),
