@@ -1778,3 +1778,4 @@
 - 2026-12-20T00:42:26Z cx-7 run-end 32m reason:context-full lanes:app-portaliq
 2026-12-20T00:46:29Z cx-8 end app-buildiq green:yes scenarios:152->132 uncovered perf:0 sig:19 units
 - 2026-12-20T00:46:29Z cx-8 run-end 31m reason:other: ended at ~31m to leave margin for bookkeeping; buildiq coverage left is drift/live-stack, SIG units pushed lanes:app-buildiq
+2026-12-20T00:47:07Z cx-4 start
