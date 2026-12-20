@@ -73,3 +73,4 @@
 2026-12-20T16:14:55Z cx-8 start
 2026-12-20T16:16:34Z cx-6 end app-portaliq green:yes(main CI queued; OpenSpec Sync rate-limit) scenarios:+13 tagged, +2 tests perf:0 sig:0
 - 2026-12-20T16:16:34Z cx-6 run-end 25m reason:context-full lanes:integriq-github-app-connection-1220(READY integriq#4938 e861a94),app-portaliq(#4791)
+2026-12-20T16:22:08Z cx-4 end app-humaniq green:yes (main CI green; Release red is the external signing secret) scenarios:unchanged perf:0 sig:106 units (lizard warnings 251->145, #1626)
