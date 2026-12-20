@@ -40,6 +40,7 @@ contribute those that operate on its own data (`extend_input`, `locking`,
 #### Scenario: The engine has no app knowledge
 - **WHEN** the engine source is inspected after the new nodes ship
 - **THEN** it references no app id and no specific node type, and dispatch is still by registry lookup.
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowEngineHasNoAppKnowledgeTest.php::testTheEngineNamesNoNodeTypeAndImportsNoNode (phpunit)
 
 #### Scenario: A missing contributor degrades honestly
 - **WHEN** a flow uses a node type whose contributing app is not installed

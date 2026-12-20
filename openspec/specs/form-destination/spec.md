@@ -416,6 +416,7 @@ An object list or search SHALL leave out objects in status `draft` by default (d
 - **WHEN** the caller lists the schema with `_drafts=none`
 - **THEN** the list holds the active object and not the caller's draft
 - **AND** the same list without the parameter holds both
+- @e2e exclude covered by tests/Unit/Service/Object/DraftListLensTest.php::testNoneLeavesOutTheCallersOwnDraftsToo and tests/Unit/Service/Object/DraftListLensTest.php::testTheOwnerKeepsTheirOwnDrafts (phpunit)
 
 ### Requirement: The `_drafts` parameter MUST choose which drafts a list shows
 

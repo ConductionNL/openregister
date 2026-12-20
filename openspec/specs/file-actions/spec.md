@@ -1191,6 +1191,7 @@ The `file.downloaded` audit row SHALL carry the file's name in its data (`fileNa
 
 - **WHEN** a reader opens "Medisch verslag.pdf" on a case
 - **THEN** the case's audit trail has a `file.downloaded` row whose `changed.data.fileName` is "Medisch verslag.pdf"
+- @e2e exclude covered by tests/Unit/Controller/FilesDownloadAuditNamesTheFileTest.php::testTheDownloadRowNamesTheFile (phpunit)
 
 ### Requirement: Adding files rate limits anonymous callers and not signed-in users (REQ-FARL-001)
 
