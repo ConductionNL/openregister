@@ -1,1 +1,1 @@
-2026-12-20T22:42:43Z cc-6 app-dossiq: #10136 three units split, main perf-budget red diagnosed
+2026-12-20T22:58:32Z cb-8 app-dossiq: #10134 merged (catch ceiling 238->235, CaseMeetingPanel phpmd), #10138 open (AdminTabState, portal seams table + test, manifest consts)
