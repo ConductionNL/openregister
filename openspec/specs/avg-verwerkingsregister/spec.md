@@ -779,11 +779,13 @@ fallback for dynamic attribution.
 - **WHEN** the register import runs on a fresh organisation
 - **THEN** the activity MUST exist in the platform verwerkingsregister in lifecycle `draft`, organisation-scoped
 - **AND** activation MUST require an explicit lifecycle transition by an authorised user
+- @e2e exclude a backend import path with no screen of its own; asserted by phpunit:Service\Gdpr\ProcessingCatalogueSeederTest::testASchemaBlockWithACodeIsSeededAsADraft and Service\Gdpr\ProcessingCatalogueSeederTest::testEveryCodeIsWrittenOnceFromEveryPlaceItCanBeDeclared
 
 #### Scenario: Re-import never overwrites privacy-officer edits
 - **GIVEN** a seeded activity whose `doelbinding` was amended and which was activated by the privacy officer
 - **WHEN** the app's register import runs again with the original catalogue text
 - **THEN** the existing activity MUST be left unmodified (matched by `code`, no field overwritten, no duplicate created)
+- @e2e exclude a backend import path with no screen of its own; asserted by phpunit:Service\Gdpr\ProcessingCatalogueSeederTest::testAnExistingActivityIsKeptAsItIs
 
 #### Scenario: Schema attribution stamps write audit entries
 - **GIVEN** a schema whose annotation sets `attribution.default` to a resolvable activity
