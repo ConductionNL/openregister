@@ -1,1 +1,1 @@
-2026-12-20T03:56:57Z release of nextcloud-vue development (#3617 merged 20 Dec) to dossiq for the live CnDashboardGrid re-profile; dialogs-alias + l10n-loading contract decisions. In-flight GET dedupe already in library (useObjectStore _inflightObjectFetches + liveUpdates dedupedFetchObject/Collection); left duplicates are app-side raw reads (dossiq)
+2026-12-20T07:03:37Z open nc-vue items are decisions (l10n contract line 65), READY PRs awaiting merge (905, 1580) or LOOKED-nothing-left (24, 78); case-page rest needs live stack after nc-vue#3622 (checked cx-6)

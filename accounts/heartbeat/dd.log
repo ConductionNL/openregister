@@ -279,3 +279,6 @@
 2026-12-20T06:56:26Z dd-7 end widget-chrome-1218 waiting on cloud measure
 2026-12-20T07:00:47Z dd-3 end app-opencatalogi green:yes(main, per rn-4 06:03Z) scenarios:87->86 perf:0 sig:19 units
 - 2026-12-20T07:00:47Z dd-3 run-end 34m reason:context-full lanes:hub-eboekhouden-connector-1219(waiting refreshed),perf-openregister(released, nothing buildable),app-opencatalogi
+2026-12-20T07:03:01Z dd-8 start
+2026-12-20T07:03:36Z dd-8 end perf-decidiq items 0/0 PR none (3104/3107 await merge)
+2026-12-20T07:13:48+00:00 dd-1 start
