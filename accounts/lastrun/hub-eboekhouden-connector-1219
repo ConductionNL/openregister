@@ -1,1 +1,1 @@
-2026-12-19T23:52:03Z rn-8 shillinq#4059 red fixed (risky tests, spec-coverage, sig 25->0), pushed 575e5532
+2026-12-20T02:16:19Z cx-5 shillinq#4059 coverage guard fixed (e87a5ad7), waits on CI
