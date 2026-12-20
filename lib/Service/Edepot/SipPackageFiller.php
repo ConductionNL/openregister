@@ -28,6 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Edepot;
 
+use InvalidArgumentException;
+
 /**
  * Fills the contents of one SIP package part. Split out of SipPackageBuilder, which packs and writes the parts.
  *
