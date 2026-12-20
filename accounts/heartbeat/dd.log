@@ -441,3 +441,4 @@
 2026-12-20T12:04:33Z dd-3 end app-thematiq green:yes scenarios:covered +6 (872 missing on branch) perf:0 sig:0
 - 2026-12-20T12:04:33Z dd-3 run-end 37m reason:other: one more test batch would not finish before 45m; 3 lanes done (thematiq-tasks-new-input-1220 READY thematiq#3649, perf-nextcloud-vue waiting, app-thematiq thematiq#3650) lanes:thematiq-tasks-new-input-1220,perf-nextcloud-vue,app-thematiq
 2026-12-20T12:11:16Z dd-6 end keepiq-passwork-import-fixes-1220 keepiq#2349 7,8,9 + 4a; 4b-d left
+2026-12-20T12:13:42Z dd-1 start
