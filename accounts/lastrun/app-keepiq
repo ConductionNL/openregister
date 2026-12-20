@@ -1,1 +1,1 @@
-2026-12-20T11:06:36Z dd-4 app-keepiq: #2346 +3 commits (head 64c1c334): 3 Db traits (40 lookups, child-row writes, partner repoint), updateEdit gate-122 fix, audit admin gate trait; php dup 5.5->5.3%, tests/gates green
+2026-12-20T12:14:22Z cx-5 app-keepiq: #2346 +4 commits (head fe842b4e): metadata whitelist key consts, emergency-access trail from the contact (+8 tests), ApplicationController adminRefusal, memberAdded 4->2; tests/gates green
