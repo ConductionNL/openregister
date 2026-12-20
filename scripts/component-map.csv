@@ -3305,6 +3305,7 @@ Service/Object/ValidationHandler.php,272,Service,Service,Service/Object/Validati
 Service/Object/ValidationRun.php,26,Service,Service,Service/Object/ValidationRun.php,0,,Core
 Service/Object/ViewBoundIds.php,158,Service,Service,Service/Object/ViewBoundIds.php,0,,Core
 Service/Object/ViewScopeApplier.php,126,Service,Service,Service/Object/ViewScopeApplier.php,0,,Core
+Service/Object/ViewFilterBounds.php,60,Service,Service,Service/Object/ViewFilterBounds.php,0,,Core
 Service/ObjectAction/ObjectActionAudit.php,47,Service,Flows,Flows/Service/ObjectAction/ObjectActionAudit.php,0,,Processes
 Service/ObjectAction/ObjectActionBulk.php,48,Service,Flows,Flows/Service/ObjectAction/ObjectActionBulk.php,0,,Processes
 Service/ObjectAction/ObjectActionDefinition.php,164,Service,Flows,Flows/Service/ObjectAction/ObjectActionDefinition.php,0,169,Processes
