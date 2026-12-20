@@ -80,3 +80,4 @@
 2026-12-20T19:53:19Z rn-2 end app-openregister green:phpmd-only(10 PRs open) scenarios:covered 1472->1468 perf:0 sig:0
 - 2026-12-20T19:53:19Z rn-2 run-end 15m reason:other: openregister matchers exhausted, remaining scenarios need new controller-level tests or are unbuilt spec; lease released, no other free app lane worth starting in remaining budget lanes:app-openregister
 2026-12-20T20:40:02Z rn-2 start
+2026-12-20T21:16:44Z rn-2 end app-decidiq 3124 tests pinned (AppointmentMemberships, OpenApprovalGuard, ConclusionAnnouncer, createDecision, ProofPackage renderer); lib splits superseded by refactoring
