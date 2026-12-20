@@ -141,3 +141,5 @@
 2026-12-20T02:43:05Z rn-7 end app-integriq green:yes scenarios:covered 557->528 uncovered perf:0 sig:0
 - 2026-12-20T02:43:05Z rn-7 run-end 27m reason:context-full (long app-integriq coverage batch; sandbox clock reads slow, real work time was longer) lanes:app-integriq
 2026-12-20T02:47:02Z rn-3 start
+2026-12-20T02:52:46Z rn-8 end app-pipelinq green:yes scenarios:covered 2580->2516 perf:0 sig:0
+- 2026-12-20T02:52:46Z rn-8 run-end 31m reason:context-full lanes:app-pipelinq
