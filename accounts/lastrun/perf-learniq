@@ -1,1 +1,1 @@
-2026-12-20T21:38:53Z dd-4 learniq#3504/#3507/#3508/#3509 merged into feature/performance; open: lines 570/672/1442 (speed rule) need a re-measure with them in
+2026-12-20T21:50:05Z dd-4 re-measured A/B (4 PRs merged) and filed the fkResolve per-id GET item (nextcloud-vue lever) for Enrolments; no PR

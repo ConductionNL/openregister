@@ -287,3 +287,8 @@
 - Goal 1: main 02eb3eda green; #1414 #1413 #1412 #1406 #1405 #1403 #1402 clean, #1408 draft/blocked on #1403, #1297 dependabot blocked; none conflicting. Nothing to fix.
 - Goal 2: gate-19 on feature/test-coverage lists 80 (78 with #1414). Re-checked dashboard-widget-icons (4), larping-skill-widget facet scenarios (3): no iconName resolver or facet-bucket code exists in src/ or lib/ (widgets are manifest-declared), so they are spec drift. They need a spec owner decision (REMOVED requirements or a reason-bearing @e2e exclude), not tests. Not done blind.
 - Goals 3, 4: nothing new; SIG units all 5-star per rn-2/cc-8. Everything waits on merges of the PRs above.
+
+## 2026-12-20T21:42:52Z cb-7 (opus) stream-dedup-1220
+- No duplicates: the 3 scenarios with two @e2e lines are requirement-level tags. No conflicting PRs.
+## 2026-12-20T21:48:22Z rn-3 (sonnet), short check
+- Main green; only #1297 (dependabot) and #1408 (draft) open into main, none conflicting; #1413 #1414 etc. wait on merges into feature/*. Left: small vitest ?? fallbacks, spec-drift scenarios needing a spec-owner decision. DONE until merges.

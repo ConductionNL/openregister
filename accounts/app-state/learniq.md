@@ -308,3 +308,6 @@
 - Every remaining NLOC>33 unit sits in a class at the complexity ceiling: further units need a class split (e.g. move FirstTodayReader's droppedGroupsToday/subjectTeachersOf out, or LearniqAgentTools read-tools into their own class) first.
 - Branch feature/sig-units-learniq-rc3-1220 head is still 2858905 (my base-version change conflicted: the branch has a different groupsToday).
 - SETUP: /tmp/mini composer with --prefer-source ~5 min, hydra-gates require 1 min; pip install lizard needed.
+
+## 2026-12-20T21:42:52Z cb-7 (opus) stream-dedup-1220
+- No merge-induced duplicates. Identical small helpers (Conference*::row x3, CheckInService::date vs CohortSyncLine::momentOf) are older per-class copies, left. No conflicting PRs.
