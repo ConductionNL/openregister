@@ -1,1 +1,1 @@
-2026-12-20T21:25:38Z cc-7 app-openregister: #16469 conflict resolved (merged base), +31 scenarios linked (credential sharing/broker, object-level-sharing, private scope), head 255a6deb
+2026-12-20T22:19:23Z cb-5 app-openregister: #16507/#16485 unblocked, #16469 gate 1618 -> 1607 (head 44ea3d2d3)
