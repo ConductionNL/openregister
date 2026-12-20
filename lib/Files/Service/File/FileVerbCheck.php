@@ -57,6 +57,8 @@ final class FileVerbCheck {
 	 * @param mixed $declared      The declared authorization block.
 	 *
 	 * @return bool True when either block names a file verb.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function namedIn(mixed $authorization, mixed $declared): bool {
 		return self::blockNamesFileVerbs(block: $authorization) === true
@@ -144,16 +146,27 @@ final class FileVerbCheck {
 		}
 
 		foreach ($rows as $row) {
-			$actions = [];
-			if (is_array($row) === true) {
-				$actions = ($row['actions'] ?? []);
-			}
-
-			if (is_array($actions) === true && array_intersect(ObjectFileAccess::FILE_VERBS, $actions) !== []) {
+			if (self::rowNamesFileVerbs(row: $row) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end rowsNameFileVerbs()
+
+	/**
+	 * Whether one declared row names a file verb in its actions.
+	 *
+	 * @param mixed $row The declared row.
+	 *
+	 * @return bool
+	 */
+	private static function rowNamesFileVerbs(mixed $row): bool {
+		$actions = [];
+		if (is_array($row) === true) {
+			$actions = ($row['actions'] ?? []);
+		}
+
+		return is_array($actions) === true && array_intersect(ObjectFileAccess::FILE_VERBS, $actions) !== [];
+	}//end rowNamesFileVerbs()
 }//end class
