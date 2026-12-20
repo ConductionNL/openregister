@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface;
 use OCA\OpenRegister\Service\LinkedEntityIntegrations;
 use OCA\OpenRegister\Service\LinkedEntityMappers;
 use OCA\OpenRegister\Service\LinkedEntityService;
+use OCA\OpenRegister\Service\LinkedObjectSummary;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -334,8 +335,8 @@ class LinkedEntityServiceBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRecordNumberIsTheFirstPlainIdentifyingField(): void {
-		$recordNumber = new \ReflectionMethod(LinkedEntityService::class, 'recordNumber');
-		$service = $this->service();
+		$recordNumber = new \ReflectionMethod(LinkedObjectSummary::class, 'recordNumber');
+		$service = new LinkedObjectSummary();
 		$object = new ObjectEntity();
 
 		$cases = [
@@ -357,8 +358,8 @@ class LinkedEntityServiceBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDescriptionFallsBackToTheSchemaDescriptionField(): void {
-		$objectDescription = new \ReflectionMethod(LinkedEntityService::class, 'objectDescription');
-		$service = $this->service();
+		$objectDescription = new \ReflectionMethod(LinkedObjectSummary::class, 'objectDescription');
+		$service = new LinkedObjectSummary();
 		$schema = new Schema();
 		$schema->setConfiguration(['objectDescriptionField' => 'summary']);
 		$object = new ObjectEntity();
