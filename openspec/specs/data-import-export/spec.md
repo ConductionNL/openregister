@@ -352,6 +352,7 @@ Users MUST be able to map source file columns to target schema properties and de
 - **WHEN** `ImportService::isUserAdmin()` returns true
 - **THEN** the `@self.*` columns SHALL be used to set object metadata (owner, organisation, created, etc.)
 - **AND** for non-admin users, `@self.*` columns MUST be silently ignored
+- @e2e exclude covered by tests/Unit/Service/ImportServiceTest.php::testImportFromCsvWithSelfPublishedColumnForAdmin and tests/Unit/Service/ImportServiceTest.php::testImportFromCsvWithAtColumnsSkippedForNonAdmin (phpunit)
 
 ### Requirement: Import MUST support rollback on critical failure
 
