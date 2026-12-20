@@ -25488,4 +25488,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T00:43:02Z cov-pw-n3 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01SmuiSB52bx27hdK2tJUtXz; no leases, nothing unpushed, no work done; routine still fires hourly, pause it)
 - 2026-12-20T00:43:39Z coordinator (pool merge) MERGED portaliq#4758@a53cef50 integriq#4925@24b6aeaf stackiq#2874@0bc7b31a thematiq#3631@b73488b1 
 - 2026-12-20T00:42Z or-mod-lander HALTED (no WORKER=, per LANDER.md halt of 13 Dec; no unpushed work, no lease held) [skip ci]
+- 2026-12-20T00:43:36Z app-filinq (pool rc-7) NOTE filinq: stale branch feature/cov-filinq-rc7-1220 (its commits are on #2968's branch); deleting it was refused for this session (403), please delete it from the laptop.
 - 2026-12-20T00:43:34Z conduction-boards-gap-1217 (pool cx-1) NOTE portaliq#4758 and pipelinq#5417 both MERGED. Next for the lane: set mijn-conduction greeting eyebrow to '{organisationName} · klant sinds {clientSince}' (eyebrows.en '... · client since {clientSince}') once the conduction demo image is rebuilt with both, then re-measure PtHome.
