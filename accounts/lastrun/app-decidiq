@@ -1,1 +1,1 @@
-2026-12-20T20:17:31Z rn-5 sonnet app-decidiq: decidiq#3124 6 SIG unit splits + 4 new tests, gate-122 0
+2026-12-20T21:18:00Z rn-2 app-decidiq: decidiq#3124 now tests-only on top of feature/refactoring (units already split by #3105), 6792 unit OK, clean
