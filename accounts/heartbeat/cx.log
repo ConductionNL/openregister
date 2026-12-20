@@ -2119,3 +2119,4 @@
 2026-12-20T11:17:45Z cx-4 end app-larpinq green:yes (promotion #1408 waits on #1403) scenarios:- perf:0 sig:0
 - 2026-12-20T11:17:45Z cx-4 run-end 30m reason:context-full lanes:perf-learniq(waiting),app-decidiq,app-larpinq
 2026-12-20T11:26:00Z cx-1 start
+2026-12-20T11:29:30Z cx-7 end perf-openregister items 1/2 PR none
