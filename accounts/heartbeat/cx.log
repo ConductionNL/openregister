@@ -1978,3 +1978,4 @@
 - 2026-12-20T06:53:11Z cx-2 run-end 20m reason:other: context heavy after two lanes; perf-opencatalogi waits on #3804, stackiq's remaining scenarios need the stack or spec rewrites/builds lanes:perf-opencatalogi,app-stackiq
 2026-12-20T06:53:12Z cx-6 start
 2026-12-20T06:53:53Z cx-5 start
+2026-12-20T07:03:09Z cx-6 end perf-dossiq items 1/1 PR 10087
