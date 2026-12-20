@@ -491,3 +491,5 @@
 2026-12-20T13:03:27Z dd-5 end thematiq-new-menu-1220 nextcloud-vue#3628 READY (live check found create-modal bug)
 2026-12-20T13:06:04Z dd-8 end integriq-google-oauth-app-help-1220 integriq#4941 opened (READY), waiting on merge
 2026-12-20T13:13:39Z dd-1 start
+2026-12-20T13:14:59Z dd-3 end or-phpmd-static StaticAccess: 151->120, BooleanArgumentFlag: 56->52 (#16490)
+- 2026-12-20T13:14:59Z dd-3 run-end 47m reason:other: 45 min used; lane batch pushed and PR updated, next item (WriteCause, 150 call sites) left for the next run lanes:or-phpmd-static
