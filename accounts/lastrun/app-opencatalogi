@@ -1,1 +1,1 @@
-2026-12-20T05:28:05Z dd-7 #3803 +27 units (head efff448a), lib >15 NLOC 466->439, phpcs inline-IF error fixed, main green
+2026-12-20T05:46:08Z dd-1 short pass: #3807 fixes promotion #3806 PHPUnit red (simplexml_load_file in NC bootstrap); main green
