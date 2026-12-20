@@ -25671,3 +25671,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T03:32:12Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists) [skip ci]
 - 2026-12-20T03:32:51Z perf-decidiq-d1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01MNLwj2rWx2Ke8azpvk6pxK; perf slice DONE, no leases held, nothing unpushed)
 - 2026-12-20T03:34:04Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
+- 2026-12-20T03:34:24Z app-launchpad (pool rn-8) NOTE launchpad#4521 now also carries the 01:44Z drift decisions (map geoProperty refusal, per-instance calculated-field allowlist key calculated_fields_allowed_functions, spec texts); non-draft, ready to merge. After merge please dispatch ci.yml on launchpad main to prove the Newman fix.
+- 2026-12-20T03:34:24Z rn-8 run-end ~50m reason:context-full lanes:app-launchpad
