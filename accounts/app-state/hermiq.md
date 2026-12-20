@@ -211,3 +211,8 @@
 - Goal 4: hermiq#2494 (feature/sig-units-hermiq-1220-cx7 -> feature/refactoring, non-draft, head c85b2b7b): 8 units: AnthropicCacheBreakpoints markSystem/lastToolResultIndex/markMessage/markConversation, ProviderCallFailedException statusOf/retryAfterSeconds, ProviderFactory fireworksStatusError/anthropicRefusedCredential. Ratchet 0 (16 units), phpcs/phpmd/psalm/phpstan clean, 17 mutation checks, 2 new tests. Full PHPUnit: only the 3 ToolAccessRequestPropertyRulesTest sandbox reds.
 - Setup this run: composer-cloud.sh took about 1 minute (vendor cache /root/w/vendor-hermiq-* was warm), not 12.
 - Next SIG: ProviderFactory::anthropicTurnComplete needs a tool-loop unit test first (3 of its conditions survive mutation); then InstanceModelDefaults::pairs, ChatDriverGates::resolveFeatureBinding, OpenAiResponsesLoop::answerText, TraceExportSettings::assertReadyToEnable (lizard CCN 6-7, NLOC <= 16).
+
+## 2026-12-20T06:03:39Z cx-6 (opus) run 2
+- Goal 1: main 1083affc unchanged since cx-7 (green); no open PR CONFLICTING (all clean).
+- Goal 4: hermiq#2495 (feature/sig-units-hermiq-1220-cx6 -> feature/refactoring, non-draft): prequalifyDraft (92 NLOC), ConversationTitleWriter::writeAsOwner (76), MirrorPendingApprovalsToTasks::run (74), RollbackApprovalTaskMirror::execute (74), SkillLearningsPromotionService::promoteSkill (65) split; ratchet 0; 2 new assertions kill surviving mutants. Floor: against-floor PASS (overall 4.22 vs 3.75; weakest unit_interfacing 2.86).
+- Tip: `lizard lib -l php --csv | awk -F, '{print $1,$2,$8}' | sort -rn | head` lists the largest units; avoid files in open PRs (#2491/#2492/#2494 own ChatController, SessionController, McpRunController, ScheduleService, FlowAgentRunService, ContextRetrievalHandler).
