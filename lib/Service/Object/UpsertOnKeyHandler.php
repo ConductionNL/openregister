@@ -36,12 +36,9 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Listener\UniqueConstraintListenerInterface;
-use OCA\OpenRegister\Service\Import\MatchLookupFailedException;
-use OCA\OpenRegister\Service\Import\MatchQuery;
 use OCA\OpenRegister\Service\Import\MatchResolver;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
 use OCP\Lock\ILockingProvider;
@@ -63,6 +60,13 @@ class UpsertOnKeyHandler implements UpsertOnKeyHandlerInterface {
 	private const LOCK_WAIT_US = 100000;
 
 	/**
+	 * Looks up the records holding a key.
+	 *
+	 * @var UpsertKeyLookup
+	 */
+	private readonly UpsertKeyLookup $keyLookup;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param UniqueConstraintEvaluator $evaluator       Reads the schema's uniqueness constraints.
@@ -73,9 +77,10 @@ class UpsertOnKeyHandler implements UpsertOnKeyHandlerInterface {
 	 */
 	public function __construct(
 		private readonly UniqueConstraintEvaluator $evaluator,
-		private readonly MatchResolver $matchResolver,
+		MatchResolver $matchResolver,
 		private readonly ILockingProvider $lockingProvider,
 	) {
+		$this->keyLookup = new UpsertKeyLookup(matchResolver: $matchResolver);
 	}//end __construct()
 
 	/**
@@ -133,7 +138,7 @@ class UpsertOnKeyHandler implements UpsertOnKeyHandlerInterface {
 	 * @throws UpsertOnKeyException When the lookup fails or more than one record holds the key.
 	 */
 	private function singleMatch(UpsertOnKeyRequest $request, array $constraint): ?string {
-		$uuids = $this->lookup(request: $request, constraint: $constraint);
+		$uuids = $this->keyLookup->uuidsHolding(request: $request, constraint: $constraint);
 		if (count($uuids) > 1) {
 			throw new UpsertOnKeyException(
 				statusCode: 409,
@@ -147,48 +152,6 @@ class UpsertOnKeyHandler implements UpsertOnKeyHandlerInterface {
 
 		return ($uuids[0] ?? null);
 	}//end singleMatch()
-
-	/**
-	 * The uuids holding the key, or a 503 when the lookup could not run.
-	 *
-	 * @param UpsertOnKeyRequest                                             $request    The body and where it goes.
-	 * @param array{name:string,properties:array<int,string>,action:string} $constraint The constraint.
-	 *
-	 * @return array The matching uuids.
-	 *
-	 * @throws UpsertOnKeyException When the lookup could not run.
-	 */
-	private function lookup(UpsertOnKeyRequest $request, array $constraint): array {
-		try {
-			return $this->matchResolver->matchesOf(
-				query: new MatchQuery(
-					object: $request->object,
-					matchKey: $constraint['properties'],
-					table: new RegisterSchema(register: $request->register, schema: $request->schema)
-				)
-			);
-		} catch (MatchLookupFailedException $exception) {
-			// A lookup that could not run is not "no match": creating now
-			// would duplicate the record the key should have found.
-			throw self::lookupFailed(previous: $exception);
-		}
-	}//end lookup()
-
-	/**
-	 * The 503 of a key lookup that could not run.
-	 *
-	 * @param MatchLookupFailedException $previous Why it could not run.
-	 *
-	 * @return UpsertOnKeyException
-	 */
-	private static function lookupFailed(MatchLookupFailedException $previous): UpsertOnKeyException {
-		return new UpsertOnKeyException(
-			statusCode: 503,
-			body: ['error' => 'The key could not be looked up, so nothing was written. Try again.'],
-			headers: ['Retry-After' => '5'],
-			previous: $previous
-		);
-	}//end lookupFailed()
 
 	/**
 	 * The refuse constraint the call names, or a 400 listing the ones it may name.

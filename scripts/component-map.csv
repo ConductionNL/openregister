@@ -3260,6 +3260,7 @@ Service/Object/SoftDeleteStamp.php,35,Service,Service,Service/Object/SoftDeleteS
 Service/Object/SourceRefRun.php,17,Service,Service,Service/Object/SourceRefRun.php,0,,Core
 Service/Object/TranslationHandler.php,123,Service,Service,Service/Object/TranslationHandler.php,0,180,Core
 Service/Object/UpsertOnKeyException.php,24,Service,Service,Service/Object/UpsertOnKeyException.php,0,,Core
+Service/Object/UpsertKeyLookup.php,,Service,,,,,Core
 Service/Object/UpsertOnKeyHandler.php,140,Service,Service,Service/Object/UpsertOnKeyHandler.php,0,,Core
 Service/Object/UserActivityStamper.php,32,Service,Service,Service/Object/UserActivityStamper.php,0,,Core
 Service/Object/UtilityHandler.php,41,Service,Service,Service/Object/UtilityHandler.php,0,,Core

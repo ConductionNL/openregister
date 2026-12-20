@@ -2540,6 +2540,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/UniqueUuidIndex[.]php$'
         - type: directory
+          value: 'lib/Service/Object/UpsertKeyLookup[.]php$'
+        - type: directory
           value: 'lib/Service/Object/UpsertOnKeyException[.]php$'
         - type: directory
           value: 'lib/Service/Object/UpsertOnKeyHandler[.]php$'

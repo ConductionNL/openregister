@@ -1286,6 +1286,7 @@ components:
       - ".*/lib/Service/Object/TranslationScope[.]php"
       - ".*/lib/Service/Object/UniqueFieldScope[.]php"
       - ".*/lib/Service/Object/UniqueUuidIndex[.]php"
+      - ".*/lib/Service/Object/UpsertKeyLookup[.]php"
       - ".*/lib/Service/Object/UpsertOnKeyException[.]php"
       - ".*/lib/Service/Object/UpsertOnKeyHandler[.]php"
       - ".*/lib/Service/Object/UpsertOnKeyHandlerInterface[.]php"
