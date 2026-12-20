@@ -740,3 +740,4 @@
 2026-12-20T21:37:20Z dd-4 end launchpad-budget-red-1219 #4563 dispatched 50683206121
 2026-12-20T21:38:01Z dd-4 end perf-stackiq items 1/1 PR 2870 (merged)
 2026-12-20T21:38:20Z dd-4 end perf-hermiq items 1/1 PR 2483 (merged)
+2026-12-20T21:38:53Z dd-4 end perf-filinq/perf-larpinq: waited-on PRs merged, done; perf-learniq waiting cleared (re-measure due)
