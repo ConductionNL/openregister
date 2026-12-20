@@ -315,6 +315,7 @@ The entity index is filled by the detector when an object is created or updated,
 - **GIVEN** a draft whose `note` reads `Bel jan@example.nl terug`, and no index entry for it
 - **WHEN** the handler requests the data of `jan@example.nl`
 - **THEN** the draft is among the hits with that note as a matched value of category `draft`
+- @e2e exclude covered by tests/Unit/Service/Gdpr/Subject/SubjectDraftTextIndexTest.php::testEveryTablesDraftsAreReadScopedAndTheHoldingValuesReturned (phpunit)
 
 #### Scenario: an exact request does not match part of a word
 
