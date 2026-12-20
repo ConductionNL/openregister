@@ -592,10 +592,8 @@ class MergeService implements ObjectMergerInterface {
 	private function saveSurvivor(MergeRun $run): void {
 		$intoObject = $run->pair->intoObject;
 		$intoObject->setObject($this->survivorPayload(run: $run));
-		$run->survivor = (new ReadOnlyStamp(
-			uuid: (string)$intoObject->getUuid(),
-			properties: $this->engineFields(schema: $run->pair->schema)
-		))->around(
+		$fields     = $this->engineFields(schema: $run->pair->schema);
+		$run->survivor = (new ReadOnlyStamp(uuid: (string)$intoObject->getUuid(), properties: $fields))->around(
 			operation: fn (): ObjectEntity => $this->objectService->saveObject(
 				object: $intoObject,
 				options: new ObjectSaveOptions(
