@@ -99,6 +99,8 @@ class MappingEngineTest extends TestCase {
 
 		$this->assertCount(1, $result['errors']);
 		$this->assertSame(3, $result['errors'][0]['row']);
+		$this->assertStringContainsString('not-a-date', $result['errors'][0]['message'], 'the error names the value');
+		$this->assertStringContainsString('d-m-Y', $result['errors'][0]['message'], 'the error names the format');
 		$this->assertArrayNotHasKey('startDate', $result['data']);
 	}
 
