@@ -127,3 +127,6 @@
 2026-12-20T18:10:11Z cx-7 start
 2026-12-20T18:10:54Z cx-7 end integriq-github-app-connection-1220 #4938 merged+released, waits on Ruben's press (FOR-RUBEN)
 2026-12-20T18:14:48Z cx-8 start
+2026-12-20T18:15:45Z cx-3 end app-learniq green:yes scenarios:0 perf:0 sig:26 units (learniq#3510 head 73e0917)
+- 2026-12-20T18:15:45Z cx-3 run-end 37m reason:other: two lanes worked (launchpad#4547 beta.13 + main merged; learniq#3510 +26 SIG units in 7 verified pushes); stopping before 45m to keep the notes and the last push clean rather than start another verify-and-push cycle lanes:launchpad-no-admin-templates-1220,perf-hermiq(recheck),app-learniq
+2026-12-20T18:17:12Z cx-4 end or-phpmd-size ExcessiveClassComplexity,TooManyMethods,TooManyPublicMethods: 340->334 (#16491 head 6e375067)
