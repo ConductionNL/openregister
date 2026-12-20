@@ -119,3 +119,4 @@
 2026-12-20T00:44:00Z rn-7 end app-humaniq green:yes (Release secret only) scenarios:covered 214->195 uncovered perf:1 done (#1624 verified READY) sig:0 units
 - 2026-12-20T00:44:00Z rn-7 run-end 32m reason:other: humaniq's remaining server-side scenarios are spec drift (listed on #1622) and the rest need the Playwright harness on a seeded stack; SIG needs a gate-122 run; neither fits the 13 minutes left, and a new app lane needs ~10 min of composer setup lanes:app-humaniq
 2026-12-20T00:47:14Z rn-3 start
+2026-12-20T00:47:47Z rn-3 end app-planninq no change
