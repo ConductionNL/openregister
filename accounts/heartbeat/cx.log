@@ -9,3 +9,4 @@
 2026-12-20T14:04:41Z cx-1 end env-portal-match-1220 READY portaliq#4782 (PtHome raster+empty cards, PtTickets month grid+toolbar)
 2026-12-20T14:05:13Z cx-2 end or-phpmd-coupling CouplingBetweenObjects: 291->286
 - 2026-12-20T14:05:13Z cx-2 run-end 32m reason:other: coordinator lane + 5 coupling classes pushed to #16493 (2 pushes); a 6th class would need a third CI-restarting push on the same PR in the few minutes left lanes:coordinator,or-phpmd-coupling
+2026-12-20T14:05:25Z cx-2 CORRECTION: run-end above is void (32m, time left); cx-2 continues on or-phpmd-coupling
