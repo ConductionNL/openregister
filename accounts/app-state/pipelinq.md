@@ -269,3 +269,6 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 ## 2026-12-20T18:57:04Z cc-4 (sonnet, app-pipelinq)
 - Goal 1: main f6d338c5 Release and Container image success, CI pending (previous main CI in progress); no reds seen. All 16 open non-dependabot PRs (#5377..#5424) mergeable_state clean, none conflicting. Nothing to unblock.
 - Goals 2-4: no new work this run; the 15 coverage PRs, #5413 (perf) and #5424 (refactoring) await merge. Re-check main CI next run.
+
+## 2026-12-20T19:02:48Z rn-4 (sonnet), short check
+- Unchanged: all 15 coverage PRs, #5413 (perf), #5424 (refactoring) mergeable clean, none conflicting, #5426 promotion draft blocked. No code this run. Composer: use bash ~/st/bin/composer-cloud.sh <checkout> (vendor cache ~/w/vendor-<app>-<lockhash>) instead of the 12-minute --prefer-source route. Next units still the dd-3 list above.
