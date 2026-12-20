@@ -1,1 +1,1 @@
-2026-12-20T08:14:31Z merge of integriq#4933 (spec, shared connection, screen, docs; CI incl. Playwright) and design-system#1577 (board); then tick 3.1/3.2 and archive github-app-connection
+2026-12-20T08:33:05Z merge of integriq#4933 (phpmd StaticAccess fixed in 9b61263; CI rerunning); design-system#1577 MERGED 08:14Z -> tick github-app-connection 3.1 on next push; 3.2 after Playwright (deferred to release runs per ADR-145, so tick against the release-path run or a local run); then archive
