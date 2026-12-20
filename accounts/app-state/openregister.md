@@ -300,3 +300,6 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - ENV: composer phpstan-less route took ~9 min; `php vendor/bin/phpunit -c phpunit-standalone.xml <file>` works. phpcs on test files reports ~79 named-parameter errors pre-existing (tests not held to it).
 - Next: activity-provider 'Object created activity is published' x9 (ActivityService tests), aggregation-api 400/403 scenarios, unified-search-provider.
 - 2026-12-20T09:46:18Z rn-1 final: + ActivityServiceTest::testTheActorAndTheOwnerEachGetTheirOwnEvent (mutation-checked) and the publishing-failure scenario linked; 11 scenarios linked this run.
+
+## 2026-12-20T09:48:02Z rn-7 (opus, short pass at end of run)
+- Goal 1 check only: main a5f141f0 still red on Quality Report, E2E Tests (Playwright), Newman API Test Suite (run 50592743100/50592742452). All three already owned: Newman fix on #16484 (green there), E2E = the inherited 6-spec set, Quality Report = central-workflow cancel/phpmd. Nothing new built; no duplicate PR opened.
