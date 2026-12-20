@@ -47,7 +47,6 @@ use OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceHarvestServiceInterface;
 use OCA\OpenRegister\Service\Gdpr\Export\ExportBundleServiceInterface;
 use OCA\OpenRegister\Service\Gdpr\Export\SignedBundle;
 use OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyRegistryInterface;
-use OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyResult;
 use OCA\OpenRegister\Service\Gdpr\Policy\DsarPolicyPackResolverInterface;
 use OCA\OpenRegister\Service\Gdpr\Redaction\FieldRedaction;
 use OCA\OpenRegister\Service\Gdpr\Regulator\RegulatorEscalateResult;
@@ -561,7 +560,8 @@ class DsarCaseController extends Controller {
 
 		$data = $case->getObject();
 
-		$result = $this->verifiedIdentity(caseUuid: $id, data: $data);
+		$selectorId = $this->packResolver->identityVerifyProviderId(case: $data);
+		$result = $this->identityRegistry->resolve(selectorId: $selectorId)->verify(caseUuid: $id, case: $data);
 
 		// Record the three-state outcome on the case (audited via the accessor).
 		// A failed save does not undo the verification DECISION: it is answered
@@ -574,26 +574,6 @@ class DsarCaseController extends Controller {
 
 		return new JSONResponse(data: $result->toArray());
 	}//end identityVerify()
-
-	/**
-	 * Run the identity-verify provider the case's active pack selects.
-	 *
-	 * Resolved from the active pack selector through the registry — never a
-	 * hardcoded provider. resolve() ALWAYS returns a provider (the fail-closed
-	 * default when unset/unknown), so there is no null branch to (mis)treat as
-	 * "verified".
-	 *
-	 * @param string               $caseUuid The case uuid.
-	 * @param array<string, mixed> $data     The case data.
-	 *
-	 * @return IdentityVerifyResult The three-state outcome.
-	 */
-	private function verifiedIdentity(string $caseUuid, array $data): IdentityVerifyResult {
-		$selectorId = $this->packResolver->identityVerifyProviderId(case: $data);
-		$provider = $this->identityRegistry->resolve(selectorId: $selectorId);
-
-		return $provider->verify(caseUuid: $caseUuid, case: $data);
-	}//end verifiedIdentity()
 
 	/**
 	 * POST /api/gdpr/cases/{id}/escalate — escalate the case to a supervisory
