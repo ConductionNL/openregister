@@ -1,1 +1,1 @@
-2026-12-20T11:46:56Z cx-2 app-dossiq: #10102 9 JS units split in 7 files (ratchet 0, 22 mutation checks), goal 2 saturated by 15 open cov PRs
+2026-12-20T12:43:04Z dd-2 goal 4: dossiq#10105 (pageTitle nameFor 9->5, menuEntryForCaseType 7->5, -> feature/refactoring, non-draft); goal 1 not re-checked

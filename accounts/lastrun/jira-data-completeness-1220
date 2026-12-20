@@ -1,1 +1,1 @@
-2026-12-20T12:27:58Z rn-8 jira-migration#10 (feature/case-fidelity, non-draft): tags, dates, sprint, parentCase, Markdown, attachments+comment split on the case; #9 matrix pass 4; next links/changelog/result
+2026-12-20T12:43:46Z dd-4 jira-migration#12 (steps 5-7 config mapping) + dossiq#10106 (step 8 docs page); next: dossiq package config, importer routing, opsx for 2 gaps
