@@ -34,7 +34,6 @@ use OCA\OpenRegister\Service\Case\CaseAnchor;
 use OCA\OpenRegister\Service\Case\CasePlanService;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowRunAsScope;
-use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
@@ -42,7 +41,6 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCP\IL10N;
-use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
 use RuntimeException;
 
@@ -61,11 +59,11 @@ abstract class CaseNodeBase implements IFlowNode, IFlowNodeConfigKeys, IFlowNode
 	protected readonly IL10N $l10n;
 
 	/**
-	 * For the palette icon.
+	 * Translations and the palette icon.
 	 *
-	 * @var IURLGenerator
+	 * @var FlowNodePresentation
 	 */
-	protected readonly IURLGenerator $urls;
+	private readonly FlowNodePresentation $presentation;
 
 	/**
 	 * Constructor.
@@ -78,7 +76,7 @@ abstract class CaseNodeBase implements IFlowNode, IFlowNodeConfigKeys, IFlowNode
 		FlowNodePresentation $presentation,
 	) {
 		$this->l10n = $presentation->l10n;
-		$this->urls = $presentation->urls;
+		$this->presentation = $presentation;
 	}//end __construct()
 
 	/**
@@ -90,7 +88,7 @@ abstract class CaseNodeBase implements IFlowNode, IFlowNodeConfigKeys, IFlowNode
 	 */
 	#[\Override]
 	public function getIcon(): string {
-		return $this->urls->imagePath('core', 'actions/checkmark.svg');
+		return $this->presentation->urls->imagePath('core', 'actions/checkmark.svg');
 	}//end getIcon()
 
 	/**
@@ -143,11 +141,7 @@ abstract class CaseNodeBase implements IFlowNode, IFlowNodeConfigKeys, IFlowNode
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
 	 */
 	protected function actingUid(array $context): string {
-		$uid = trim((string)($context[FlowRunServiceInterface::RUN_AS_CONTEXT_KEY] ?? ''));
-		if ($uid === '') {
-			$uid = trim((string)$this->steps->session->getUser()?->getUID());
-		}
-
+		$uid = $this->steps->namedUid(context: $context);
 		if ($uid === '') {
 			throw new RuntimeException(
 				$this->l10n->t('A case step must act as someone, and this run names nobody (runAs) and has no signed-in user.')

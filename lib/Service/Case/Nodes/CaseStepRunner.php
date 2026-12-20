@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Case\Nodes;
 
 use OCA\OpenRegister\Service\Case\CasePlanService;
 use OCA\OpenRegister\Service\Flow\FlowRunAsScope;
+use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCP\IUserSession;
 
 /**
@@ -46,4 +47,22 @@ final class CaseStepRunner {
 		public readonly IUserSession $session,
 	) {
 	}//end __construct()
+
+	/**
+	 * Who the step acts as: the run's runAs identity, else the signed-in user; empty when nobody is named.
+	 *
+	 * @param array $context The run context.
+	 *
+	 * @return string The uid, or '' when the run names nobody and nobody is signed in.
+	 *
+	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
+	 */
+	public function namedUid(array $context): string {
+		$uid = trim((string)($context[FlowRunServiceInterface::RUN_AS_CONTEXT_KEY] ?? ''));
+		if ($uid === '') {
+			$uid = trim((string)$this->session->getUser()?->getUID());
+		}
+
+		return $uid;
+	}//end namedUid()
 }//end class
