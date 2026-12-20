@@ -74,6 +74,7 @@ a later hardening.)
 - **GIVEN** an organisation with an allowlist of GitHub sources
 - **WHEN** a user tries to install from a source not on the allowlist
 - **THEN** the install is refused
+- @e2e exclude covered by tests/Unit/Service/Config/FederatedConfigServiceTest.php::testInstallFromANonAllowlistedSourceIsRefused (phpunit) and tests/Unit/Controller/FederatedConfigControllerCharacterisationTest.php::testInstallTrustFailuresAreForbidden (phpunit; the allowlist refusal answers 403)
 
 #### Scenario: A config cannot widen its own grant
 
@@ -131,30 +132,35 @@ be judged against the person who asked for it.
 - **GIVEN** a published, signed bundle whose contents are altered after signing
 - **WHEN** a user installs it
 - **THEN** the install is refused for a bad signature
+- @e2e exclude covered by tests/Unit/Service/Config/FederatedConfigServiceTest.php::testInstallRefusesATamperedSignature (phpunit; signed but not valid is refused naming the signature)
 
 #### Scenario: Nothing vouches for a bundle
 
 - **GIVEN** an organisation with an empty trusted-keys allowlist and no `allowUnverifiedBundles`
 - **WHEN** an unsigned bundle, or one signed by any key, is installed
 - **THEN** the install is refused with 403
+- @e2e exclude covered by tests/Unit/Service/Config/FederatedConfigServiceTest.php::testInstallRefusesABundleNothingVouchesFor (phpunit; unsigned, signed by any key, and a non-true allowance are refused as untrusted before the type registry is read) and tests/Unit/Controller/FederatedConfigControllerCharacterisationTest.php::testInstallTrustFailuresAreForbidden (phpunit; an untrusted refusal answers 403)
 
 #### Scenario: An administrator allows unverified bundles
 
 - **GIVEN** the same organisation, where an administrator set `allowUnverifiedBundles` to `true`
 - **WHEN** an unsigned bundle is installed
 - **THEN** the install goes ahead
+- @e2e exclude covered by tests/Unit/Service/Config/FederatedConfigServiceTest.php::testAnAdministratorMayAllowUnverifiedBundles (phpunit)
 
 #### Scenario: A bundle lets a rule cross organisations
 
 - **GIVEN** a caller who may install but is not an administrator
 - **WHEN** the bundle's schema holds a rule with `crossOrganisation: true`, as an array or as JSON text
 - **THEN** the install is refused with 403 and nothing is written
+- @e2e exclude covered by tests/Unit/Service/Config/BundleCrossingGuardTest.php::testAPlainUserCannotInstallAMarkedBundle (phpunit; the marker as an array and as JSON text) and tests/Unit/Controller/FederatedConfigControllerBundleGateTest.php::testAnInstallRefusedForACrossingRuleIsAForbidden (phpunit; 403)
 
 #### Scenario: Signing enforcement pins publishers
 
 - **GIVEN** an organisation with a non-empty trusted-keys allowlist
 - **WHEN** a bundle signed by a key not on the list (or unsigned) is installed
 - **THEN** the install is refused as untrusted
+- @e2e exclude covered by tests/Unit/Service/Config/FederatedConfigServiceTest.php::testInstallRefusesAnUntrustedPublisher and tests/Unit/Service/Config/FederatedConfigServiceTest.php::testTheAllowanceDoesNotOverruleATrustedKeysList (phpunit)
 
 ### Requirement: Per-organisation role gating for publish and install (REQ-FCS-008)
 
