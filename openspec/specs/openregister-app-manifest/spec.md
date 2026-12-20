@@ -264,6 +264,7 @@ landed — the driving use case was per-user `runtime.user` context for host app
   bundled manifest
 
 ---
+- @e2e exclude an HTTP contract (404) with no screen of its own; asserted by phpunit:Controller\ManifestControllerGoldenTest::testMissingManifestFileIsA404AndLogsDebug (an installed app without src/manifest.json answers 404) and phpunit:Controller\ManifestControllerGoldenTest::testUnknownAppIsA404AndLogsDebug
 
 ### Requirement: REQ-OR-MAN-012 Backend manifest endpoint serves a host app's bundled manifest
 
