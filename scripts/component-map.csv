@@ -2003,6 +2003,7 @@ Search/Service/Reporting/ReportSectionQuery.php,90,Search,Search,Search/Service/
 Search/Service/Reporting/ReportSectionSource.php,25,Search,Search,Search/Service/Reporting/ReportSectionSource.php,0,,Search
 Search/Service/Reporting/ReportTemplateGenerator.php,130,Search,Search,Search/Service/Reporting/ReportTemplateGenerator.php,0,,Search
 Search/Service/Reporting/SpreadsheetReportWriter.php,189,Search,Search,Search/Service/Reporting/SpreadsheetReportWriter.php,0,,Search
+Search/Service/Reporting/SpreadsheetBytes.php,,Search,,,,,Search
 Search/Service/Search/PlaceholderResolver.php,84,Search,Search,Search/Service/Search/PlaceholderResolver.php,0,301,Core
 Search/Service/Search/PropertySearchProfile.php,111,Search,Search,Search/Service/Search/PropertySearchProfile.php,1,273,Core
 Search/Service/Search/SearchIndexMaintenance.php,344,Search,Search,Search/Service/Search/SearchIndexMaintenance.php,0,,Search
@@ -4406,6 +4407,7 @@ Listener/ViewAlertMail.php,,Listener,,,,,Processes
 Repair/FlowNodeTypeRewrite.php,,Repair,,,,,Processes
 Repair/FlowTimerRegisterPathInterface.php,,Repair,,,,,Processes
 Repair/FlowVersionBackfillTally.php,,Repair,,,,,Processes
+Repair/FlowVersionOne.php,,Repair,,,,,Processes
 Repair/FlowVersionNumbering.php,,Repair,,,,,Processes
 Repair/IntakeSourceRegisterSlugsInterface.php,,Repair,,,,,Core
 Repair/MagicTableSweepRun.php,,Repair,,,,,Platform
@@ -4703,6 +4705,7 @@ Repair/ReportReferenceLoopSchemas.php,,Repair,,,,,Processes
 Repair/WithholdRevealValuesFromRelations.php,,Repair,,,,,Platform
 Service/Retention/ExpiryDeclaration.php,,Service,,,,,Kernel
 Service/Retention/ExpiredObjectSources.php,,Service,,,,,Core
+Service/Retention/ExpiredObjectFinder.php,,Service,,,,,Core
 Service/Retention/ExpiredObjectStore.php,,Service,,,,,Core
 Service/Retention/ExpiredObjectStoreInterface.php,,Service,,,,,Kernel
 Service/Retention/ExpiredObjectSweeper.php,,Service,,,,,Compliance
