@@ -32,12 +32,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Form;
 
-use DateTime;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\FormDestinationDependentsEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
-use OCP\Notification\IManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -79,9 +77,9 @@ class FormDependentsCheck implements FormDependentsCheckInterface {
 	/**
 	 * Tells an author their form was unpublished.
 	 *
-	 * @var IManager
+	 * @var FormDependentsSignals
 	 */
-	private readonly IManager $notifications;
+	private readonly FormDependentsSignals $signals;
 
 	/**
 	 * Constructor.
@@ -98,7 +96,7 @@ class FormDependentsCheck implements FormDependentsCheckInterface {
 		private readonly LoggerInterface $logger,
 	) {
 		$this->dispatcher = $signals->dispatcher;
-		$this->notifications = $signals->notifications;
+		$this->signals = $signals;
 	}//end __construct()
 
 	/**
@@ -243,7 +241,7 @@ class FormDependentsCheck implements FormDependentsCheckInterface {
 			return $this->failed(run: $run, exception: $exception);
 		}
 
-		$this->notifyAuthor(run: $run);
+		$this->signals->notifyAuthor(run: $run);
 
 		return 'unpublished';
 	}//end unpublish()
@@ -282,26 +280,4 @@ class FormDependentsCheck implements FormDependentsCheckInterface {
 
 		return 'unpublish-failed';
 	}//end failed()
-
-	/**
-	 * Tell the form's author, when known, that a schema change unpublished it.
-	 *
-	 * @param FormUnpublishRun $run The form, the schema slug and why.
-	 *
-	 * @return void
-	 */
-	private function notifyAuthor(FormUnpublishRun $run): void {
-		$form = $run->form;
-		if ($form->author === null || $form->author === '') {
-			return;
-		}
-
-		$notification = $this->notifications->createNotification();
-		$notification->setApp('openregister')
-			->setUser($form->author)
-			->setDateTime(new DateTime())
-			->setObject('form', $form->id)
-			->setSubject(self::SUBJECT, ['formTitle' => $form->title, 'schema' => $run->schema, 'count' => count($run->findings)]);
-		$this->notifications->notify($notification);
-	}//end notifyAuthor()
 }//end class
