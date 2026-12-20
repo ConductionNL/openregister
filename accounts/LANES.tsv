@@ -505,3 +505,4 @@ case-publish-to-github-1220	1	app-lanes/prompts/case-publish-to-github-1220.md	L
 jira-strippenkaart-shillinq-1220	1	app-lanes/prompts/jira-strippenkaart-shillinq-1220.md	LANE=jira-strippenkaart-shillinq-1220 REPO=jira-migration	opus
 thematiq-new-menu-1220	1	app-lanes/prompts/thematiq-new-menu-1220.md	LANE=thematiq-new-menu-1220 REPO=thematiq	opus
 env-portal-match-1220	1	app-lanes/prompts/env-portal-match-1220.md	LANE=env-portal-match-1220	opus
+integriq-jira-tempo-sync-1220	1	app-lanes/prompts/integriq-jira-tempo-sync-1220.md	LANE=integriq-jira-tempo-sync-1220 REPO=integriq	opus
