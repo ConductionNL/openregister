@@ -122,7 +122,7 @@ final class ValidationChunkRunner {
 			$this->logger->info(message: '[ValidationHandler] Chunk validation completed', context: $context + $done);
 			return $counts;
 		} catch (\Exception $e) {
-			return $this->chunkFailed(chunk: $chunk, context: $context, error: $e);
+			return $this->chunkFailed(chunk: $chunk, context: $context + ['chunkOffset' => $chunk->offset, 'error' => $e->getMessage()]);
 		}
 	}//end processValidationChunk()
 
@@ -130,16 +130,12 @@ final class ValidationChunkRunner {
 	 * Log a failed chunk and count all its objects as failed.
 	 *
 	 * @param ValidationChunk      $chunk   The chunk.
-	 * @param array<string, mixed> $context The chunk's log context.
-	 * @param \Exception           $error   The failure.
+	 * @param array<string, mixed> $context The chunk's log context with its offset and the error.
 	 *
 	 * @return array{processed: int, updated: int, failed: int}
 	 */
-	private function chunkFailed(ValidationChunk $chunk, array $context, \Exception $error): array {
-		$this->logger->error(
-			message: '[ValidationHandler] Chunk validation failed',
-			context: $context + ['chunkOffset' => $chunk->offset, 'error' => $error->getMessage()]
-		);
+	private function chunkFailed(ValidationChunk $chunk, array $context): array {
+		$this->logger->error(message: '[ValidationHandler] Chunk validation failed', context: $context);
 
 		return ['processed' => 0, 'updated' => 0, 'failed' => count($chunk->objects)];
 	}//end chunkFailed()

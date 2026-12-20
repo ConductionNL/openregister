@@ -66,7 +66,6 @@ class ValidationHandler {
 	 * @param ValidationErrorResponseInterface $validateHandler Handler for object validation.
 	 * @param SchemaCatalogInterface $catalog The register, schema and magic-table mappers.
 	 * @param LoggerInterface $logger Logger for logging operations.
-	 * @param ValidationChunkRunner|null $chunkRunner Bulk-saves the planned chunks (built from the logger when omitted).
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
@@ -74,9 +73,8 @@ class ValidationHandler {
 		private readonly ValidationErrorResponseInterface $validateHandler,
 		private readonly SchemaCatalogInterface $catalog,
 		private readonly LoggerInterface $logger,
-		?ValidationChunkRunner $chunkRunner=null,
 	) {
-		$this->chunkRunner = ($chunkRunner ?? new ValidationChunkRunner(logger: $logger));
+		$this->chunkRunner = new ValidationChunkRunner(logger: $logger);
 	}//end __construct()
 
 	/**
