@@ -2166,3 +2166,4 @@
 2026-12-20T12:47:21Z cx-4 start
 2026-12-20T12:49:11Z cx-8 end app-hermiq green:yes scenarios:unchanged perf:0 sig:24 units (#2505)
 - 2026-12-20T12:49:27Z cx-8 run-end 34m reason:other: app-hermiq batch done at ~34m; a new app lane needs a fresh clone plus a >10 min composer install, which would not reach a pushable state before the run ends lanes:app-hermiq (lost race on app-openregister)
+2026-12-20T12:52:56Z cx-6 start
