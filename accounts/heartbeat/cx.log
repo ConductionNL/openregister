@@ -2107,3 +2107,4 @@
 2026-12-20T11:04:40Z cx-2 end app-versioniq (continued) +1 e2e scenario on #1171
 - 2026-12-20T11:04:40Z cx-2 run-end 31m reason:other: corrects the 11:02Z line (which ended too early): continued on app-versioniq with the stack already up and added a third e2e scenario to #1171; ending now with ~13 minutes left because a new app's clone + composer + stack does not fit lanes:coordinator,app-versioniq,app-launchpad
 2026-12-20T11:10:06Z cx-7 start
+2026-12-20T11:13:21Z cx-6 end app-openregister green:owned-by-#16484/#16485 scenarios:2845->2745 perf:0 sig:0
