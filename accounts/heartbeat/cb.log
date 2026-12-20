@@ -1820,3 +1820,5 @@
 2026-12-20T19:14:12Z cb-7 start
 2026-12-20T19:20:45Z cb-8 start
 2026-12-20T19:31:57Z cb-1 start
+2026-12-20T19:32:30Z cb-1 end none composer auth missing on account cb (COMPOSER_AUTH unset, same as cb-6), no PHP lane can be verified; no lane taken
+- 2026-12-20T19:32:30Z cb-1 run-end 5m reason:error composer cannot authenticate to github.com on account cb (COMPOSER_AUTH unset), all app lanes need PHP verification lanes:none
