@@ -262,17 +262,16 @@ final class AttributeToolScanner {
 	 *   (Requirement: REQ-ATTR-005 — Attribute-declared hints/scope reach both MCP surfaces)
 	 */
 	private function buildDescriptor(MethodScanRun $run, McpTool $attribute): array {
-		$method   = $run->method;
-		$docLines = ToolDocblock::lines(docComment: $method->getDocComment());
-		$name     = $attribute->name ?? $method->getName();
+		$method  = $run->method;
+		$name    = $attribute->name ?? $method->getName();
 
-		$schemas  = new ToolMethodSchema(method: $method);
+		$schemas = new ToolMethodSchema(method: $method);
 
 		$descriptor = [
 			'id' => $run->subject->appId . '.' . $name,
 			'name' => $name,
 			'description' => $this->describe(run: $run, attribute: $attribute),
-			'inputSchema' => $schemas->inferInputSchema(docParams: ToolDocblock::params(docLines: $docLines)),
+			'inputSchema' => $schemas->inferInputSchema(docParams: ToolDocblock::params(docLines: ToolDocblock::lines(docComment: $method->getDocComment()))),
 			'class' => $run->subject->className,
 			'method' => $method->getName(),
 			'paramNames' => $schemas->paramNames(),
