@@ -158,7 +158,6 @@ final class FlowStepCondition {
 	 * @return string|null The problem in plain words, or null.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-any-step-can-be-gated-per-item-by-a-condition
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine.
 	 */
 	public static function problemWith(array $step): ?string {
 		if (self::declares(step: $step) === false) {
@@ -197,15 +196,13 @@ final class FlowStepCondition {
 	 * @param mixed $logic The step's condition, not empty.
 	 *
 	 * @return string|null The problem in plain words, or null.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine.
 	 */
 	private static function expressionProblem(mixed $logic): ?string {
 		if (is_array($logic) === false) {
 			return 'A step condition must be an expression, not a fixed value: it would answer the same for every item.';
 		}
 
-		if (FlowExpression::isValid(logic: $logic) === false) {
+		if ((new FlowExpression())->isValid(logic: $logic) === false) {
 			return 'The step condition is not a valid expression.';
 		}
 
@@ -219,8 +216,6 @@ final class FlowStepCondition {
 	 * @param array $context Run-level metadata, readable by the expression.
 	 *
 	 * @return array<int, array> The items the node runs on, as a list.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine.
 	 */
 	public function split(array $items, array $context): array {
 		$items          = array_values($items);
@@ -243,16 +238,14 @@ final class FlowStepCondition {
 	 * @param array $context Run-level metadata, readable by the expression.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine.
 	 */
 	private function sortItem(int $index, array $item, array $context): void {
-		$data = FlowExpression::documentFor(
+		$data = (new FlowExpression())->documentFor(
 			item: $item,
 			options: new FlowExpressionDataOptions(itemIndex: $index, itemCount: $this->received, context: $context)
 		);
 
-		if (FlowExpression::isTrue(logic: $this->logic, data: $data) === true) {
+		if ((new FlowExpression())->isTrue(logic: $this->logic, data: $data) === true) {
 			$this->matched[$index] = $item;
 			return;
 		}

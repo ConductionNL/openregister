@@ -25,11 +25,11 @@ use UnexpectedValueException;
 
 class FlowExpressionTest extends TestCase {
 	private function data(array $json, int $index = 0, int $count = 1, array $context = []): array {
-		return FlowExpression::documentFor(FlowItems::item(json: $json), new FlowExpressionDataOptions($index, $count, $context));
+		return (new FlowExpression())->documentFor(FlowItems::item(json: $json), new FlowExpressionDataOptions($index, $count, $context));
 	}
 
 	public function testAnExpressionReadsTheCurrentItemsRecord(): void {
-		$result = FlowExpression::evaluate(['var' => 'json.status'], $this->data(['status' => 'open']));
+		$result = (new FlowExpression())->evaluate(['var' => 'json.status'], $this->data(['status' => 'open']));
 
 		$this->assertSame('open', $result);
 	}
@@ -37,35 +37,35 @@ class FlowExpressionTest extends TestCase {
 	public function testItemPositionIsInScope(): void {
 		$data = $this->data(['a' => 1], 2, 5);
 
-		$this->assertSame(2, FlowExpression::evaluate(['var' => 'itemIndex'], $data));
-		$this->assertSame(5, FlowExpression::evaluate(['var' => 'itemCount'], $data));
+		$this->assertSame(2, (new FlowExpression())->evaluate(['var' => 'itemIndex'], $data));
+		$this->assertSame(5, (new FlowExpression())->evaluate(['var' => 'itemCount'], $data));
 	}
 
 	public function testRunContextIsInScope(): void {
 		$data = $this->data(['a' => 1], 0, 1, ['trigger' => 'object.created']);
 
-		$this->assertSame('object.created', FlowExpression::evaluate(['var' => 'context.trigger'], $data));
+		$this->assertSame('object.created', (new FlowExpression())->evaluate(['var' => 'context.trigger'], $data));
 	}
 
 	/**
 	 * A branch whose condition could not be evaluated must NOT be taken.
 	 */
 	public function testAnUnevaluableConditionIsFalseNotTrue(): void {
-		$this->assertFalse(FlowExpression::isTrue(['nosuchoperator' => [1]], $this->data([])));
+		$this->assertFalse((new FlowExpression())->isTrue(['nosuchoperator' => [1]], $this->data([])));
 	}
 
 	public function testAMalformedExpressionReturnsNullRatherThanThrowing(): void {
-		$this->assertNull(FlowExpression::evaluate(['nosuchoperator' => [1]], $this->data([])));
+		$this->assertNull((new FlowExpression())->evaluate(['nosuchoperator' => [1]], $this->data([])));
 	}
 
 	public function testEmptyResultsAreFalsey(): void {
-		$this->assertFalse(FlowExpression::isTrue(['var' => 'json.missing'], $this->data([])));
-		$this->assertTrue(FlowExpression::isTrue(['var' => 'json.yes'], $this->data(['yes' => true])));
+		$this->assertFalse((new FlowExpression())->isTrue(['var' => 'json.missing'], $this->data([])));
+		$this->assertTrue((new FlowExpression())->isTrue(['var' => 'json.yes'], $this->data(['yes' => true])));
 	}
 
 	#[DataProvider('customOperators')]
 	public function testCustomOperators(array $logic, array $json, mixed $expected): void {
-		$this->assertSame($expected, FlowExpression::evaluate($logic, $this->data($json)));
+		$this->assertSame($expected, (new FlowExpression())->evaluate($logic, $this->data($json)));
 	}
 
 	public static function customOperators(): array {
@@ -86,13 +86,13 @@ class FlowExpressionTest extends TestCase {
 	}
 
 	public function testDateOperatorsResolve(): void {
-		$formatted = FlowExpression::evaluate(
+		$formatted = (new FlowExpression())->evaluate(
 			['dateFormat' => [['var' => 'json.d'], 'Y-m-d']],
 			$this->data(['d' => '2026-07-24T10:00:00+00:00'])
 		);
 		$this->assertSame('2026-07-24', $formatted);
 
-		$added = FlowExpression::evaluate(
+		$added = (new FlowExpression())->evaluate(
 			['dateFormat' => [['dateAdd' => [['var' => 'json.d'], '+1 day']], 'Y-m-d']],
 			$this->data(['d' => '2026-07-24T10:00:00+00:00'])
 		);
@@ -100,13 +100,13 @@ class FlowExpressionTest extends TestCase {
 	}
 
 	public function testABadDateReturnsNullRatherThanNow(): void {
-		$this->assertNull(FlowExpression::evaluate(['dateFormat' => [['var' => 'json.d']]], $this->data(['d' => 'not a date'])));
+		$this->assertNull((new FlowExpression())->evaluate(['dateFormat' => [['var' => 'json.d']]], $this->data(['d' => 'not a date'])));
 	}
 
 	public function testValidityIsCheckableBeforeStoring(): void {
-		$this->assertTrue(FlowExpression::isValid(['==' => [['var' => 'json.a'], 1]]));
-		$this->assertTrue(FlowExpression::isValid('a literal'));
-		$this->assertFalse(FlowExpression::isValid(['nosuchoperator' => [1]]));
+		$this->assertTrue((new FlowExpression())->isValid(['==' => [['var' => 'json.a'], 1]]));
+		$this->assertTrue((new FlowExpression())->isValid('a literal'));
+		$this->assertFalse((new FlowExpression())->isValid(['nosuchoperator' => [1]]));
 	}
 }
 
