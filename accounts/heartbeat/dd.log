@@ -540,3 +540,4 @@
 2026-12-20T15:02:48Z dd-8 start
 2026-12-20T15:04:07Z dd-4 end app-stackiq green:yes scenarios:238->228 perf:0 sig:0
 - 2026-12-20T15:04:07Z dd-4 run-end 29m reason:other: stackiq's remaining scenarios need a browser stack or a spec rewrite (logged as FINDING); the other free app-* lanes (thematiq, launchpad, portaliq, opencatalogi) were each checked 10-90 min ago, and new coverage there needs a fresh composer setup that would not finish in the ~15 min left lanes:app-stackiq
+2026-12-20T15:13:57Z dd-1 start
