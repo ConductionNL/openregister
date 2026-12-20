@@ -747,6 +747,7 @@ error in the app that hosts the page.
 - **THEN** the outcome is `rate_limited`
 - **AND** the HTTP status is 200
 - **AND** the card list is empty
+- @e2e exclude a third-party failure mode with no screen of its own; asserted by phpunit:AppHost\Store\Source\GitHubStoreSourceTest::testRateLimitIsReportedAsItselfNotAsUnreachable (a 403 from GitHub is rate_limited with no cards) and AppHost\Controller\GenericStoreControllerTest::testARateLimitedGithubSearchAnswers200WithItsOutcomeAndNoCards (the search answers 200 with that outcome and an empty card list)
 
 #### Scenario: A network failure stays unreachable
 
