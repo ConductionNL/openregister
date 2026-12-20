@@ -25660,3 +25660,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T03:20:31Z cx-4 run-end 33m reason:other: three lane passes done (widget-chrome waiting on cloud measure; portaliq#4763 READY; thematiq#3636 READY, measured locally), too little time left to find the row-actions clip lanes:widget-chrome-1218,conduction-boards-gap-1217,conduction-core-apps-findings-1219
 - 2026-12-20T03:21Z or-unit-U02 HALTED: no WORKER= in routine prompt, nothing unpushed, no leases held [skip ci]
 - 2026-12-20T03:22:50Z cov-unit-n2 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases, nothing unpushed, no new work; pause this routine)
+- 2026-12-20T03:24Z or-unit-U12 interfacing: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
