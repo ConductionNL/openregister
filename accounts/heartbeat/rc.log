@@ -58,3 +58,4 @@
 2026-12-19T23:47:58Z rc-1 end app-openregister green:unknown scenarios:covered ~100 more (#16469) perf:0 sig:0
 - 2026-12-19T23:47:58Z rc-1 run-end 29m reason:other: diminishing yield, remaining open scenarios need a live stack or new service doubles; the budget guard was not hit lanes:app-openregister
 2026-12-20T01:40:35Z rc-3 start
+2026-12-20T01:49:30Z rc-4 start
