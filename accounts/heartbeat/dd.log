@@ -506,3 +506,4 @@
 2026-12-20T13:34:58Z dd-7 end app-thematiq green:yes scenarios:+9 (5 in #3652, 4 in #3650) perf:0 sig:0
 - 2026-12-20T13:34:58Z dd-7 run-end 40m reason:other: thematiq token-set-apply-dialog rows done except two that wait on a spec decision (QUESTION queued); too little run left to set up another app lanes:app-thematiq,perf-opencatalogi,perf-learniq,perf-hermiq,perf-filinq(rechecked)
 2026-12-20T13:35:06Z dd-1 end perf-stackiq items 0/1 waits on stackiq#2870
+- 2026-12-20T13:39:24Z dd-8 run-end 36m reason:other: two lane passes done (integriq-google-oauth-app-help-1220 merged and DONE; thematiq#3648 verified and READY), too little of the run left to set up a third lane lanes:integriq-google-oauth-app-help-1220,thematiq-css-consolidation
