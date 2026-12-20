@@ -40,6 +40,13 @@ use DOMElement;
 final class DmnImportColumns {
 
 	/**
+	 * FEEL literal reading and value-list splitting.
+	 *
+	 * @var DmnFeelLiterals
+	 */
+	private readonly DmnFeelLiterals $literals;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DmnMappingReport      $report Takes the refusals.
@@ -53,6 +60,7 @@ final class DmnImportColumns {
 		private readonly array $types,
 		private readonly DmnElements $dom,
 	) {
+		$this->literals = new DmnFeelLiterals();
 	}//end __construct()
 
 	/**
@@ -254,12 +262,12 @@ final class DmnImportColumns {
 			return '';
 		}
 
-		$members = self::splitTopLevel(text: $text);
+		$members = $this->literals->splitTopLevel(text: $text);
 		if (count($members) < 2) {
 			return $text;
 		}
 
-		if (self::allValues(members: $members) === false) {
+		if ($this->literals->allValues(members: $members) === false) {
 			return $this->refuseTestList(text: $text, where: $where);
 		}
 
@@ -281,24 +289,6 @@ final class DmnImportColumns {
 		);
 		return $text;
 	}//end refuseTestList()
-
-	/**
-	 * Whether every member is a FEEL literal other than null.
-	 *
-	 * @param array<int, string> $members The members.
-	 *
-	 * @return bool True when all are values.
-	 */
-	private static function allValues(array $members): bool {
-		foreach ($members as $member) {
-			$literal = self::parseLiteral(text: $member);
-			if ($literal['ok'] === false || $literal['value'] === null) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end allValues()
 
 	/**
 	 * The evaluator type for a DMN typeRef; an unknown one is refused.
@@ -336,7 +326,7 @@ final class DmnImportColumns {
 	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function literal(string $text, string $where): mixed {
-		$value = self::parseLiteral(text: $text);
+		$value = $this->literals->parse(text: $text);
 		if ($value['ok'] === false) {
 			$this->report->refuse(
 				element: $where,
@@ -368,50 +358,6 @@ final class DmnImportColumns {
 	}//end literalList()
 
 	/**
-	 * Split on the commas outside quotes, brackets and parentheses.
-	 *
-	 * @param string $text The text.
-	 *
-	 * @return array<int, string> The trimmed members.
-	 */
-	private static function splitTopLevel(string $text): array {
-		$members = [''];
-		$state   = ['quoted' => false, 'escaped' => false, 'depth' => 0];
-		foreach (str_split($text) as $char) {
-			if ($state['quoted'] === false && $char === ',' && $state['depth'] === 0) {
-				$members[] = '';
-				continue;
-			}
-
-			$members[array_key_last($members)] .= $char;
-			$state = self::scanned(state: $state, char: $char);
-		}
-
-		return array_map('trim', $members);
-	}//end splitTopLevel()
-
-	/**
-	 * The scanner state after one character: inside quotes, after a backslash, and the bracket depth.
-	 *
-	 * @param array{quoted: bool, escaped: bool, depth: int} $state The state before the character.
-	 * @param string                                         $char  The character.
-	 *
-	 * @return array{quoted: bool, escaped: bool, depth: int} The state after it.
-	 */
-	private static function scanned(array $state, string $char): array {
-		if ($state['quoted'] === true) {
-			return [
-				'quoted'  => ($state['escaped'] === true || $char !== '"'),
-				'escaped' => ($state['escaped'] === false && $char === '\\'),
-				'depth'   => $state['depth'],
-			];
-		}
-
-		$depth = $state['depth'] + (int)in_array($char, ['(', '['], true) - (int)in_array($char, [')', ']'], true);
-		return ['quoted' => ($char === '"'), 'escaped' => false, 'depth' => $depth];
-	}//end scanned()
-
-	/**
 	 * Parse one FEEL literal.
 	 *
 	 * @param string $text The text.
@@ -421,35 +367,6 @@ final class DmnImportColumns {
 	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public static function parseLiteral(string $text): array {
-		$text = trim($text);
-		$fixed = ['' => null, 'null' => null, 'true' => true, 'false' => false];
-		if (array_key_exists($text, $fixed) === true) {
-			return ['ok' => true, 'value' => $fixed[$text]];
-		}
-
-		if (preg_match('/^"((?:[^"\\\\]|\\\\.)*)"$/s', $text, $string) === 1) {
-			return ['ok' => true, 'value' => (string)preg_replace('/\\\\(.)/s', '$1', $string[1])];
-		}
-
-		return self::parseNumber(text: $text);
+		return (new DmnFeelLiterals())->parse(text: $text);
 	}//end parseLiteral()
-
-	/**
-	 * Parse one FEEL number literal.
-	 *
-	 * @param string $text The trimmed text.
-	 *
-	 * @return array{ok: bool, value: mixed} Whether it is a number, and its value.
-	 */
-	private static function parseNumber(string $text): array {
-		if (preg_match('/^-?\d+$/', $text) === 1) {
-			return ['ok' => true, 'value' => (int)$text];
-		}
-
-		if (preg_match('/^-?(\d+\.\d*|\.\d+)$/', $text) === 1) {
-			return ['ok' => true, 'value' => (float)$text];
-		}
-
-		return ['ok' => false, 'value' => null];
-	}//end parseNumber()
 }//end class
