@@ -672,10 +672,12 @@ store fetch actions and MUST NOT apply event payloads as data.
 #### Scenario: Object list refreshes when another session changes the collection
 - **WHEN** the object list for register `zaken` / schema `meldingen` is open and another session creates, updates, or deletes a `meldingen` object
 - **THEN** the client receives the `or-collection-zaken-meldingen` event and re-runs `fetchCollection` with the last-used params, so the rendered list reflects the change without a manual refresh
+- @e2e exclude {a component contract below the screen; asserted by jest:src/composables/liveCollectionSubscription.spec.js 'subscribes once to the collection in scope and keeps its handle' and 'releases the old collection before following a new one' (the list holds one subscription to its register-schema collection; the refetch on the event is the nextcloud-vue store's)}
 
 #### Scenario: Object detail refreshes when the open object changes
 - **WHEN** the detail view for object `uuid-123` is open and another session updates that object
 - **THEN** the client receives the `or-object-uuid-123` event, re-runs `fetchObject`, and the detail view re-renders with the fresh object data
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/object/ObjectDetails.live.golden.spec.js 'subscribes: selfUuid' (the detail view subscribes to the open object's uuid and writes the store's refreshed object into the view via setObjectItem)}
 
 #### Scenario: Subscriptions are released on scope change
 @e2e exclude a client lifecycle rule (old or-collection or or-object subscription released on a schema or object switch) with nothing rendered; asserted by Jest
