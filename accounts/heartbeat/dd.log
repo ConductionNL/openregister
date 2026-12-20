@@ -712,3 +712,5 @@
 - 2026-12-20T20:32:16Z dd-8 run-end 29m reason:other: remaining unclaimed CBO-16 classes need cuts that do not fit the rest of the window (looked at 5, none nets -4 cleanly); PR #16504 pushed and green locally lanes:or-phpmd-coupling-2
 2026-12-20T20:34:51Z dd-4 start
 2026-12-20T20:41:53Z dd-5 start
+2026-12-20T20:46:28Z dd-1 end app-dossiq green:yes(per cc/rn notes, not rechecked) scenarios:unchanged perf:0 sig:10 units (dossiq#10126)
+- 2026-12-20T20:46:28Z dd-1 run-end 32m reason:other: one verified batch pushed (dossiq#10126, 2 pushes); too little time left for another checked batch lanes:jira-worklogs-bulk-approve-1220(waiting),app-dossiq
