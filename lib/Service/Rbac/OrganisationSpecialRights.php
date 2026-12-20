@@ -100,6 +100,13 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	private const PAGE = 200;
 
 	/**
+	 * Whether a narrowed entry covers a record's register and schema.
+	 *
+	 * @var SpecialRightEntryScope
+	 */
+	private readonly SpecialRightEntryScope $scope;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param OrganisationMapperInterface $organisations Loads the organisation a record belongs to.
@@ -115,6 +122,16 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 		private readonly LoggerInterface $logger,
 		private readonly IGroupManager $groupManager,
 	) {
+		$this->scope = new SpecialRightEntryScope(
+			registerNames: fn (string $id): array => $this->namesOf(
+				id: $id,
+				load: fn (string $id): Register => $this->registers->find(id: $id, _rbac: false, _multitenancy: false)
+			),
+			schemaNames: fn (string $id): array => $this->namesOf(
+				id: $id,
+				load: fn (string $id): Schema => $this->schemas->find(id: $id, _rbac: false, _multitenancy: false)
+			)
+		);
 	}//end __construct()
 
 	/**
@@ -146,7 +163,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 			fn (mixed $entry): bool => $this->namesAGroupOf(entry: $entry, userGroups: $userGroups)
 		);
 
-		return $this->anyCovers(entries: $mine, object: $object);
+		return $this->scope->anyCovers(entries: $mine, object: $object);
 	}//end holdsOn()
 
 	/**
@@ -170,24 +187,6 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 
 		return $entries;
 	}//end rightEntries()
-
-	/**
-	 * Whether one of the entries covers the record's register and schema, asked in order.
-	 *
-	 * @param array<int|string, mixed> $entries The caller's entries of the right.
-	 * @param ObjectEntity             $object  The record.
-	 *
-	 * @return bool True at the first entry that covers it.
-	 */
-	private function anyCovers(array $entries, ObjectEntity $object): bool {
-		foreach ($entries as $entry) {
-			if ($this->entryCovers(entry: $entry, object: $object) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end anyCovers()
 
 	/**
 	 * Whether a caller may use something a special right guards, in one organisation.
@@ -611,96 +610,6 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 
 		return $group !== null && in_array(needle: $group, haystack: $userGroups, strict: true) === true;
 	}//end namesAGroupOf()
-
-	/**
-	 * Whether one entry reaches this record: a plain group reaches every record, a narrowed one only its register and schemas.
-	 *
-	 * @param mixed        $entry  The entry as stored.
-	 * @param ObjectEntity $object The record.
-	 *
-	 * @return bool True when it does.
-	 */
-	private function entryCovers(mixed $entry, ObjectEntity $object): bool {
-		if (is_array($entry) === false) {
-			return true;
-		}
-
-		return $this->registerCovers(entry: $entry, object: $object) === true
-			&& $this->schemasCover(entry: $entry, object: $object) === true;
-	}//end entryCovers()
-
-	/**
-	 * Whether a narrowed entry's register, when it names one, is the record's register.
-	 *
-	 * @param array<string, mixed> $entry  The entry as stored.
-	 * @param ObjectEntity         $object The record.
-	 *
-	 * @return bool True when the entry names no register or names this one.
-	 */
-	private function registerCovers(array $entry, ObjectEntity $object): bool {
-		if (array_key_exists('register', $entry) === false) {
-			return true;
-		}
-
-		return $this->names(wanted: [$entry['register']], names: $this->namesOf(
-			id: (string)$object->getRegister(),
-			load: fn (string $id): Register => $this->registers->find(id: $id, _rbac: false, _multitenancy: false)
-		));
-	}//end registerCovers()
-
-	/**
-	 * Whether a narrowed entry's schema list, when it has one, names the record's schema.
-	 *
-	 * @param array<string, mixed> $entry  The entry as stored.
-	 * @param ObjectEntity         $object The record.
-	 *
-	 * @return bool True when the entry has no schema list or it names this schema; false for a list that is not a list.
-	 */
-	private function schemasCover(array $entry, ObjectEntity $object): bool {
-		if (array_key_exists('schemas', $entry) === false) {
-			return true;
-		}
-
-		if (is_array($entry['schemas']) === false) {
-			return false;
-		}
-
-		return $this->names(wanted: $entry['schemas'], names: $this->namesOf(
-			id: (string)$object->getSchema(),
-			load: fn (string $id): Schema => $this->schemas->find(id: $id, _rbac: false, _multitenancy: false)
-		));
-	}//end schemasCover()
-
-	/**
-	 * Whether one of the wanted references is among the names a record answers to.
-	 *
-	 * @param array<int|string, mixed> $wanted The references an entry lists.
-	 * @param string[] $names The slug, uuid and id of the record's register or schema.
-	 *
-	 * @return bool True on a match. An empty list on either side matches nothing.
-	 */
-	private function names(array $wanted, array $names): bool {
-		foreach ($wanted as $reference) {
-			if ($this->isReference(reference: $reference) === true
-				&& in_array(needle: (string)$reference, haystack: $names, strict: true) === true
-			) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end names()
-
-	/**
-	 * Whether a listed value can name a register or schema: a non-empty string or an int.
-	 *
-	 * @param mixed $reference The value an entry lists.
-	 *
-	 * @return bool True when it can.
-	 */
-	private function isReference(mixed $reference): bool {
-		return (is_string($reference) === true && $reference !== '') || is_int($reference) === true;
-	}//end isReference()
 
 	/**
 	 * The id, slug and uuid a record's register or schema answers to.

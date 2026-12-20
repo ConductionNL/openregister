@@ -3540,6 +3540,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/SpecialRightChange[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/SpecialRightEntryScope[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/SpecialRightGrant[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/StagedDenial[.]php$'

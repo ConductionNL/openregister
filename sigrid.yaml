@@ -1786,6 +1786,7 @@ components:
       - ".*/lib/Service/Rbac/SharerRights[.]php"
       - ".*/lib/Service/Rbac/SharerViewMount[.]php"
       - ".*/lib/Service/Rbac/SpecialRightChange[.]php"
+      - ".*/lib/Service/Rbac/SpecialRightEntryScope[.]php"
       - ".*/lib/Service/Rbac/SpecialRightGrant[.]php"
       - ".*/lib/Service/Rbac/StagedDenial[.]php"
       - ".*/lib/Service/Rbac/StoredFolderShares[.]php"
