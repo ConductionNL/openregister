@@ -51,6 +51,7 @@ All unit tests in `tests/Unit/` SHALL extend `PHPUnit\Framework\TestCase` and ru
 - **GIVEN** a new test class for `ExampleService`
 - **WHEN** the test class is created
 - **THEN** it SHALL extend `\PHPUnit\Framework\TestCase`, declare typed mock properties using `ClassName&MockObject`, initialize all mocks in `setUp()`, and construct the service under test with all mocked dependencies matching the constructor signature exactly
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\OrganisationServiceMembershipTest::testJoiningAddsTheMembershipAndDropsTheCachedList
 
 #### Scenario: No Nextcloud server dependency in unit tests
 - **GIVEN** any test file in `tests/Unit/`
@@ -70,11 +71,13 @@ Every public method with branching logic (if/else, switch, try/catch, early retu
 - **GIVEN** a service method with an if/else branch based on input validity
 - **WHEN** tests are written for this method
 - **THEN** there SHALL be at least one test for the true branch and one test for the false branch, each with descriptive naming like `testMethodNameWithValidInput` and `testMethodNameWithInvalidInput`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\OrganisationServiceMembershipTest::testLeavingTheActiveOrganisationClearsIt and phpunit:Service\OrganisationServiceMembershipTest::testLeavingAnotherOrganisationKeepsTheActiveOne
 
 #### Scenario: Try/catch exception paths are tested via mock throwing
 - **GIVEN** a service method that catches exceptions from a mapper
 - **WHEN** tests are written for the exception path
 - **THEN** the mapper mock SHALL be configured with `willThrowException(new \Exception('msg'))` and the test SHALL verify the catch block behavior (logging, error return, re-throw)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\OrganisationServiceMembershipTest::testJoiningAMissingOrganisationKeepsTheCachedList
 
 #### Scenario: Null and empty input edge cases are covered
 - **GIVEN** a method that accepts optional parameters
@@ -94,6 +97,7 @@ Nextcloud Entity classes use `__call` magic for getters/setters, which PHPUnit 1
 - **GIVEN** a test needs a `Schema` entity with specific field values
 - **WHEN** the entity is constructed
 - **THEN** it SHALL be created via `new Schema()` with setters using positional arguments (`$schema->setTitle('Test')`, not `$schema->setTitle(title: 'Test')`)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapperTest::testGetTableNameForRegisterSchema
 
 #### Scenario: Entity ID set via Reflection
 - **GIVEN** a test needs an entity with a specific ID
@@ -111,6 +115,7 @@ Nextcloud Entity classes use `__call` magic for getters/setters, which PHPUnit 1
 - **GIVEN** a test needs to control entity behavior (e.g., `hasPropertyAuthorization`)
 - **WHEN** a mock is not possible due to `__call` magic
 - **THEN** the test SHALL define a `TestableClassName extends ClassName` subclass with overridable methods
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapperTest::testIsMagicMappingEnabled
 
 ### Requirement: Use Data Providers for Parameterized Scenarios
 
@@ -140,6 +145,7 @@ Tests SHALL verify not just return values but also that the correct service/mapp
 - **GIVEN** `ObjectService::getObject()` delegates to `MagicMapper::find()`
 - **WHEN** the test calls `getObject(42)`
 - **THEN** the mapper mock SHALL have `expects($this->once())->method('find')->with($this->equalTo(42))`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\OrganisationServiceMembershipTest::testJoiningAddsTheMembershipAndDropsTheCachedList
 
 #### Scenario: Error path verifies logger is called
 - **GIVEN** a service method catches an exception and logs it
@@ -442,6 +448,7 @@ Test methods SHALL follow `test[MethodOrBehavior][Scenario]` naming (e.g., `test
 - **GIVEN** a DataProvider for BSN validation test cases
 - **WHEN** the provider method is named
 - **THEN** it SHALL be named `bsnValidationProvider` or `validAndInvalidBsnProvider` and each case SHALL have a descriptive string key
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapperTest::testGetTableNameForRegisterSchema
 
 ### Requirement: Use Reflection for Private Methods and Final Classes
 
@@ -451,16 +458,19 @@ When a public method delegates to private helpers that contain complex logic wor
 - **GIVEN** a service with a private helper method containing complex validation logic
 - **WHEN** the test needs to verify the private method directly
 - **THEN** it SHALL use `$reflection = new \ReflectionClass($service); $method = $reflection->getMethod('methodName'); $method->setAccessible(true); $result = $method->invoke($service, $args);`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ExportServiceColumnRulesTest::testMultiIsExplicitOnlyWhenGiven
 
 #### Scenario: Final class used as real instance
 - **GIVEN** a service depends on `Twig\Loader\ArrayLoader` which is `final`
 - **WHEN** the test initializes the Twig environment
 - **THEN** it SHALL use `new ArrayLoader(['template' => 'content'])` instead of `$this->createMock(ArrayLoader::class)`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Twig\MappingTwigInstallerTest::testAnInstalledEnvironmentHasTheMappingExtensionAndRuntime
 
 #### Scenario: Private property accessed for assertion
 - **GIVEN** a test needs to verify internal state after an operation
 - **WHEN** the state is stored in a private property
 - **THEN** `ReflectionProperty` SHALL be used with `setAccessible(true)` to read the value
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowRunSignalsTest::testTheSeamIsWiredToTheGivenCollaborators
 
 ### Requirement: Resolve phpunit-unit.xml Db Exclusion for Accurate Coverage
 
