@@ -24,3 +24,5 @@
 2026-12-20T01:22:27Z rn-8 start
 2026-12-20T01:53:48Z rn-8 end app-integriq green:yes scenarios:612->557 perf:0 sig:0
 - 2026-12-20T01:53:48Z rn-8 run-end 37m reason:other: stopped at 37m to leave state clean; remaining integriq gaps are UI/Playwright, engine-level sync and spec/code drift needing a stack or decisions lanes:app-integriq
+2026-12-20T04:21:49Z rn-8 start
+2026-12-20T04:22:21Z rn-8 end perf-portaliq items 0/2 PR none (waiting #4757)
