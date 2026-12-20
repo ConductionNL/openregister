@@ -5118,6 +5118,7 @@ Service/Anonymisation/DetectorEvaluation.php,233,Service,Compliance,Compliance/S
 Service/Anonymisation/DetectorEvaluationService.php,92,Service,Compliance,Compliance/Service/Anonymisation/DetectorEvaluationService.php,0,,Compliance
 Service/Anonymisation/DetectorEvaluationStore.php,87,Service,Compliance,Compliance/Service/Anonymisation/DetectorEvaluationStore.php,0,,Compliance
 Service/Anonymisation/EvaluationCorpus.php,128,Service,Compliance,Compliance/Service/Anonymisation/EvaluationCorpus.php,0,,Compliance
+Service/Anonymisation/EvaluationCorpusReader.php,,Service,,,,,Compliance
 Command/EvaluateDetectorCommand.php,,Command,,,,,Compliance
 BackgroundJob/IdentifierSchemeMigrationJob.php,,BackgroundJob,,,,,Core
 Controller/IdentifierSchemeMigrationsController.php,,Controller,,,,,Core
