@@ -1,1 +1,1 @@
-2026-12-20T22:15:50Z cc-5 app-dossiq: dossiq#10131 6 units split + catch-return-null allowlist renamed; ceiling test still red (238/236), queued
+2026-12-20T22:29:49Z cc-5 app-dossiq: dossiq#10131 22 units split in 8 commits, catch allowlist renamed; ceiling test red (queued)
