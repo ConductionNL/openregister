@@ -29,7 +29,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Registry;
 
-use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegistrySubscription;
@@ -37,9 +36,6 @@ use OCA\OpenRegister\Db\RegistrySubscriptionMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
-use Throwable;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 
 /**
  * Coordinates the registry subscription lifecycle and the inbound update.
@@ -47,6 +43,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md
  */
 class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterface, RegistrySubscriptionServiceInterface {
+
+	/**
+	 * Writes an inbound update onto a subscribed object.
+	 *
+	 * @var RegistryInboundPatcher
+	 */
+	private readonly RegistryInboundPatcher $patcher;
 
 	/**
 	 * Constructor.
@@ -60,8 +63,9 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 		private readonly RegistrySubscriptionMapperInterface $subscriptionMapper,
 		private readonly RegistrySubscriptionNotifier $notifier,
 		private readonly RegistryInboundServices $inbound,
-		private readonly LoggerInterface $logger,
+		LoggerInterface $logger,
 	) {
+		$this->patcher = new RegistryInboundPatcher(inbound: $inbound, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -170,34 +174,30 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	 * @return RegistrySubscription The saved row.
 	 */
 	private function saveRequestedRow(ObjectEntity $object, RegistryIdentity $identity): RegistrySubscription {
-		$now = new DateTime();
-		$row = $this->rowFor(objectUuid: (string)$object->getUuid(), now: $now);
+		$row = $this->rowFor(objectUuid: (string)$object->getUuid());
 
 		$row->setRegister((string)$object->getRegister());
 		$row->setSchema((string)$object->getSchema());
 		$row->setRegistry($identity->registry);
 		$row->setIdentityValue($identity->identityValue);
-		$row->setState(RegistrySubscription::STATE_REQUESTED);
 		$row->setRefusalReason(null);
-		$row->setUpdatedAt($now);
+		$row->moveTo(state: RegistrySubscription::STATE_REQUESTED);
 
 		return $this->subscriptionMapper->save(subscription: $row);
 	}//end saveRequestedRow()
 
 	/**
-	 * The object's existing subscription row, or a new one created now.
+	 * The object's existing subscription row, or a new one (stamped created when it is saved).
 	 *
-	 * @param string   $objectUuid The object's uuid.
-	 * @param DateTime $now        The time of the request.
+	 * @param string $objectUuid The object's uuid.
 	 *
 	 * @return RegistrySubscription The row.
 	 */
-	private function rowFor(string $objectUuid, DateTime $now): RegistrySubscription {
+	private function rowFor(string $objectUuid): RegistrySubscription {
 		$row = $this->subscriptionMapper->findForObject(objectUuid: $objectUuid);
 		if ($row === null) {
 			$row = new RegistrySubscription();
 			$row->setObjectUuid($objectUuid);
-			$row->setCreatedAt($now);
 		}
 
 		return $row;
@@ -223,8 +223,7 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 			throw new DoesNotExistException('Object "' . $uuid . '" has no registry subscription.');
 		}
 
-		$row->setState(RegistrySubscription::STATE_ENDED);
-		$row->setUpdatedAt(new DateTime());
+		$row->moveTo(state: RegistrySubscription::STATE_ENDED);
 		$row = $this->subscriptionMapper->save(subscription: $row);
 
 		$this->notifier->ended(
@@ -319,9 +318,8 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	 * @return void
 	 */
 	private function settle(RegistrySubscription $row, string $state, ?string $reason): void {
-		$row->setState($state);
 		$row->setRefusalReason($reason);
-		$row->setUpdatedAt(new DateTime());
+		$row->moveTo(state: $state);
 		$this->subscriptionMapper->save(subscription: $row);
 	}//end settle()
 
@@ -365,7 +363,7 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 			return;
 		}
 
-		$updated = $this->patchRow(run: $run, row: $row);
+		$updated = $this->patcher->patch(run: $run, row: $row);
 		if ($updated === null) {
 			return;
 		}
@@ -400,52 +398,6 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	}//end refusedByGuard()
 
 	/**
-	 * Patch the subscribed object with the offered properties.
-	 *
-	 * @param InboundUpdateRun     $run The run in progress.
-	 * @param RegistrySubscription $row The subscription whose object is patched.
-	 *
-	 * @return ObjectEntity|null The patched object, or null when the write failed (then recorded as refused).
-	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
-	 */
-	private function patchRow(InboundUpdateRun $run, RegistrySubscription $row): ?ObjectEntity {
-		try {
-			// A PATCH, never saveObject(): saveObject() is PUT-semantic and
-			// writes every property absent from the payload as null. An
-			// inbound update carries only what the registry changed, so a
-			// save would null the identity this row is matched on (the
-			// BSN, the KvK number) and every field the registry does not
-			// own, on every update. patchObject() merges onto the stored
-			// object and leaves the rest alone.
-			return $this->inbound->objectService->patchObject(patch: self::patchFor(run: $run, row: $row));
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'[OpenRegister.RegistrySubscriptionService] Inbound update failed to save for object '
-				. $row->getObjectUuid() . ': ' . $e->getMessage()
-			);
-			$run->reject(objectUuid: (string)$row->getObjectUuid(), properties: $run->update->propertyNames());
-			return null;
-		}
-	}//end patchRow()
-
-	/**
-	 * The patch of the subscribed object with the offered properties.
-	 *
-	 * @param InboundUpdateRun     $run The run in progress.
-	 * @param RegistrySubscription $row The subscription whose object is patched.
-	 *
-	 * @return ObjectPatch The patch.
-	 */
-	private static function patchFor(InboundUpdateRun $run, RegistrySubscription $row): ObjectPatch {
-		return new ObjectPatch(
-			objectId: (string)$row->getObjectUuid(),
-			data: $run->update->properties,
-			target: new ObjectFindTarget(register: $row->getRegister(), schema: $row->getSchema())
-		);
-	}//end patchFor()
-
-	/**
 	 * Stamp the subscription as freshly updated by this event and count it applied.
 	 *
 	 * @param InboundUpdateRun     $run The run in progress.
@@ -456,11 +408,7 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
 	 */
 	private function recordApplied(InboundUpdateRun $run, RegistrySubscription $row): void {
-		$now = new DateTime();
-		$row->setLastUpdateAt($now);
-		$row->setLastUpdateSource($run->update->eventReference);
-		$row->setState(RegistrySubscription::STATE_ACTIVE);
-		$row->setUpdatedAt($now);
+		$row->recordInboundUpdate(source: $run->update->eventReference);
 		$this->subscriptionMapper->save(subscription: $row);
 		$run->applied[] = (string)$row->getObjectUuid();
 	}//end recordApplied()
