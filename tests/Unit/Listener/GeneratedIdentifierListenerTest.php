@@ -258,6 +258,45 @@ class GeneratedIdentifierListenerTest extends TestCase {
 	}//end testANamedCounterIsGlobalAndKeyedByItsName()
 
 	/**
+	 * A case and then a complaint, two schemas naming sequence `register`, draw
+	 * from one counter: the complaint's number is one higher than the case's.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-cases-and-complaints-number-from-one-counter
+	 *
+	 * @return void
+	 */
+	public function testTwoSchemasNamingOneSequenceShareItsCounter(): void {
+		$caseSchema = new Schema();
+		$caseSchema->setProperties(['identifier' => $this->declaredProperty(sequence: 'register', format: 'Z-{year}-{seq:5}')]);
+		$complaintSchema = new Schema();
+		$complaintSchema->setProperties(['identifier' => $this->declaredProperty(sequence: 'register', format: 'K-{year}-{seq:5}')]);
+		$this->schemaMapper->method('find')->willReturnCallback(
+			static fn (...$args): Schema => ((string)($args['id'] ?? $args[0]) === '801') ? $complaintSchema : $caseSchema
+		);
+
+		// A counter per scope, as the sequences table keeps them.
+		$counters = [];
+		$this->sequences->method('reserveNext')->willReturnCallback(
+			static function (SequenceScope $scope) use (&$counters): int {
+				$key = $scope->registerId.'/'.$scope->schemaId.'/'.$scope->scopeKey;
+				$counters[$key] = (($counters[$key] ?? 0) + 1);
+				return $counters[$key];
+			}
+		);
+
+		$case = $this->objectWith(body: []);
+		$complaint = $this->objectWith(body: []);
+		$complaint->setSchema('801');
+
+		$this->listener->handle(new ObjectCreatingEvent($case));
+		$this->listener->handle(new ObjectCreatingEvent($complaint));
+
+		$this->assertMatchesRegularExpression('/^Z-\d{4}-00001$/', (string)($case->getObject()['identifier'] ?? ''));
+		$this->assertMatchesRegularExpression('/^K-\d{4}-00002$/', (string)($complaint->getObject()['identifier'] ?? ''));
+		$this->assertCount(1, $counters, 'both schemas took from the one counter');
+	}//end testTwoSchemasNamingOneSequenceShareItsCounter()
+
+	/**
 	 * A second declared identifier gets its own number, not nothing.
 	 *
 	 * A loop that stopped at the first declaration would leave this one empty,

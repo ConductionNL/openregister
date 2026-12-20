@@ -1442,6 +1442,7 @@ Two schemas naming the same sequence SHALL draw from one counter.
 - **GIVEN** schemas `case` and `complaint` both naming sequence `register`
 - **WHEN** a case and then a complaint are created
 - **THEN** the complaint's `{seq}` is one higher than the case's
+- @e2e exclude identifier issuing with no screen of its own; asserted by phpunit:Listener\GeneratedIdentifierListenerTest::testTwoSchemasNamingOneSequenceShareItsCounter
 
 ### Requirement: A sequence may be random rather than counted (REQ-GID-004)
 
