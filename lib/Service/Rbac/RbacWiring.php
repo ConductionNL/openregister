@@ -197,8 +197,10 @@ final class RbacWiring {
 		// must be the one the render path reads (property-explicit-reveal).
 		$context->registerService(
 			ExplicitReveal::class,
-			static function () {
-				return new ExplicitReveal();
+			static function ($c) {
+				return new ExplicitReveal(
+					systemScope: $c->get(\OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface::class)
+				);
 			}
 		);
 	}//end registerReveals()
