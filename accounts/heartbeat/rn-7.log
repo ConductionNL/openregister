@@ -63,3 +63,4 @@
 2026-12-20T10:47:40Z rn-7 end perf-opencatalogi items 0/3 PR #3804 (waits on merge)
 - 2026-12-20T10:47:40Z rn-7 run-end 33m reason:other: app-opencatalogi goal 4 pushed (#3803 +25 units); perf-opencatalogi only waits on #3804; ~10 min left is less than an app lane's composer setup (~11 min) lanes:app-opencatalogi,perf-opencatalogi
 2026-12-20T11:14:36Z rn-7 start
+2026-12-20T11:21:54Z rn-7 end app-openregister green:n (phpmd ~945 structural + PHPUnit skip until .github#1149) scenarios:none perf:0 sig:0
