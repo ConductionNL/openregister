@@ -167,6 +167,7 @@ Controller/Support/ApplicationsControllerServices.php,,Controller,,,,,Configurat
 Controller/Support/ConnectionReporting.php,,Controller,,,,,Configuration
 Controller/Support/CrossTableTargets.php,,Controller,,,,,Core
 BulkAction/ExportSelectionAction.php,120,BulkAction,Configuration,Configuration/BulkAction/ExportSelectionAction.php,0,,Configuration
+BulkAction/ExportSelectionFile.php,189,BulkAction,Configuration,Configuration/BulkAction/ExportSelectionFile.php,0,,Configuration
 BulkAction/ExportWholeSetAction.php,158,BulkAction,Configuration,Configuration/BulkAction/ExportWholeSetAction.php,0,173,Configuration
 BulkAction/RestorePriorValuesAction.php,163,BulkAction,Flows,Flows/BulkAction/RestorePriorValuesAction.php,0,,Processes
 BulkAction/ReversibleBulkActionInterface.php,10,BulkAction,Flows,Flows/BulkAction/ReversibleBulkActionInterface.php,0,,Processes
