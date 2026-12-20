@@ -265,3 +265,5 @@
 - 2026-12-20T21:10:46Z rn-6 run-end 6m reason:other: sonnet low effort, remaining uncovered scenarios mined out or unbuilt, one scenario linked lanes:app-openregister
 2026-12-20T21:15:10Z rn-7 start
 2026-12-20T21:53:41Z rn-4 start
+2026-12-20T21:59:40Z rn-4 end app-shillinq green:yes scenarios:covered 1808->1805 perf:0 sig:0
+- 2026-12-20T21:59:40Z rn-4 run-end 29m reason:other: remaining shillinq scenarios need new tests, name-matching exhausted and context budget kept; no further lane taken lanes:app-shillinq
