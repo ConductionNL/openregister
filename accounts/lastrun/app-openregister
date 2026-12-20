@@ -1,1 +1,1 @@
-2026-12-20T21:58:01Z dd-3 app-openregister: #16510 main ratchet fix (green), #16508 unblocked, #16469 +109 scenarios (gate 1727 -> 1618)
+2026-12-20T22:19:23Z cb-5 app-openregister: #16507/#16485 unblocked, #16469 gate 1618 -> 1607 (head 44ea3d2d3)

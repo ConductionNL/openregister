@@ -1,1 +1,1 @@
-2026-12-20T21:54:24Z rn-8 openregister#16504 unblocked: merged origin/main (SubjectRenderer* conflict, took main's injectable-list version), regenerated deptrac areas (ratchet's stale-config failure); unit_ratchet --new-units passes locally; no new refactor this pass
+2026-12-20T22:14:50Z rn-5 rn-5 or-phpmd-coupling-2 #16498 ObjectHistoryForReaders CBO 13->12 pushed, tests green
