@@ -218,6 +218,7 @@ per-run cap cannot turn one pass into an unbounded burst.
 - **GIVEN** a flow configured with a stream cap far above the ceiling
 - **WHEN** the run is advanced
 - **THEN** the effective cap MUST be the ceiling
+- @e2e exclude no screen: stream claims, the firing ceiling and oversight run inside the flow engine; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowPlaceClaimsTest::testTheCapReadsFlowConcurrencysNumbersAndClampsAboveTheCeiling and OCA\OpenRegister\Tests\Unit\Service\Flow\FlowConcurrencyTest::testTheLimitIsClamped
 
 ### Requirement: A branch abandoned by a crashed worker MUST be recovered, and MUST NOT be silently re-run
 
@@ -275,6 +276,7 @@ Reaching it MUST fail the run and say so, and MUST NOT silently truncate.
 - **GIVEN** a run with three streams
 - **WHEN** their firings are counted
 - **THEN** the ceiling MUST apply to the run's total, not to each stream
+- @e2e exclude no screen: stream claims, the firing ceiling and oversight run inside the flow engine; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowEngineStreamWalkTest::testTheCeilingCountsTheRunAcrossPasses
 
 ### Requirement: Oversight MUST be consulted before every firing, and a refusal MUST stop the RUN
 
@@ -299,6 +301,7 @@ for a single-stream run.
 - **WHEN** the refusal is raised by one stream's next firing
 - **THEN** no stream MUST begin a further firing
 - **AND** the run MUST end as stopped, recording which check refused
+- @e2e exclude no screen: stream claims, the firing ceiling and oversight run inside the flow engine; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowEngineStreamWalkTest::testAnOversightRefusalEndsTheRunForEveryStream
 
 #### Scenario: A firing in flight is bounded, not abandoned
 - **GIVEN** a stream already dispatching a step when another stream is refused
