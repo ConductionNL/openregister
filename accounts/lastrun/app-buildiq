@@ -1,1 +1,1 @@
-2026-12-20T17:36:15Z rn-7 app-buildiq: buildiq#2527 (non-draft, into feature/test-coverage) 43 scenarios covered 328->285, 6 new mutation-checked tests; main green
+2026-12-20T18:11:09Z rn-5 app-buildiq: 9 units split on #2522, tests/Unit green, ratchet-style checks clean
