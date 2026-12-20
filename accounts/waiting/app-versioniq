@@ -1,1 +1,1 @@
-2026-12-20T11:15:19Z cx-2 versioniq#1172 MERGED 11:15Z; still waits on merge of #1171 (feature/test-coverage, green, clean) to unblock promotion #1170
+2026-12-20T15:50:55Z dd-4 skipped: app-state says DONE versioniq (coverage tail needs multi-instance/App Store); #1170/#1171 wait on merge routines

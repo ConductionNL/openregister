@@ -73,3 +73,5 @@
 - 2026-12-20T13:35:37Z rn-1 run-end 4m(clock) reason:other: versioniq, stackiq, larpinq checked and saturated (main green, PRs clean, remaining scenarios not claimable: spec drift/product gaps recorded), planninq and others waiting on feature/* merges; no new code lanes:app-versioniq,app-stackiq,app-larpinq,app-planninq
 2026-12-20T15:32:48Z rn-1 start
 2026-12-20T15:33:45Z rn-1 end perf-hermiq waiting on #2483 (0/1)
+2026-12-20T15:51:03Z rn-1 end app-integriq green:yes scenarios:0 perf:0 sig:0 (tests written, push refused)
+- 2026-12-20T15:51:03Z rn-1 run-end 19m reason:other: auto mode refused push and PR creation, not retried per WORKER.md rule 3 lanes:app-integriq,perf-hermiq
