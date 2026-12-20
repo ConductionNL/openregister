@@ -25624,3 +25624,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T02:38:50Z widget-kit-6 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01WiZbyq8irhWJshoswGvLYM; no leases, nothing unpushed, no work done; routine still fires hourly, pause it)
 - 2026-12-20T02:39Z or-unit-U09 HALTED: no WORKER= in routine prompt (UNIT-LANE.md halt 13 Dec); no unpushed work, no leases held [skip ci]
 - 2026-12-20T02:42Z or-unit-U14 interfacing: HALTED (no WORKER=, per wave7 HALT 13 Dec) [skip ci]
+- 2026-12-20T02:42:58Z cov-pw-n3 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01SmuiSB52bx27hdK2tJUtXz; no leases, nothing unpushed, no work done; routine still fires hourly, pause it)
