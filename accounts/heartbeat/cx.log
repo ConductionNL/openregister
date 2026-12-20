@@ -1844,3 +1844,4 @@
 2026-12-20T02:52:53Z cx-6 start
 2026-12-20T02:53:28Z cx-8 end app-decidiq green:yes scenarios:- perf:0 sig:28 units (#3105 head dd201cc)
 - 2026-12-20T02:53:28Z cx-8 run-end 39m reason:other: app-decidiq handed over with notes at 39m; any other app lane needs a cold composer setup (~8 min here) that would not finish before the 45-min mark lanes:perf-portaliq(waiting on portaliq#4757),app-integriq(lost race to rn-7),app-decidiq
+2026-12-20T02:53:49Z cx-5 start
