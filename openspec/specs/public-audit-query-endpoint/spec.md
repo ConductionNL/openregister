@@ -44,6 +44,7 @@ TBD - created by archiving change public-audit-query-endpoint. Update Purpose af
 - **THEN** all AI decision logs for that case return, newest first
 
 @e2e include Admin queries procest AI entries; verify pagination and filtering work.
+- @e2e exclude covered by tests/Unit/Controller/AuditQueryControllerTest.php::testQueryForwardsFiltersToService (phpunit; registerId, schemaId, objectId, limit and offset reach the query), tests/Unit/Service/AuditQueryServiceTest.php::testQueryPassesObjectIdAsObjectFieldFilter (phpunit) and tests/Unit/Service/AuditQueryServiceRowsTest.php::testWithoutASortTheNewestEntryComesFirst (phpunit)
 
 #### Scenario: Non-admin request denied
 
@@ -52,6 +53,7 @@ TBD - created by archiving change public-audit-query-endpoint. Update Purpose af
 - **THEN** the response is 403 Forbidden
 
 @e2e include Non-admin makes request; verify 403.
+- @e2e exclude covered by tests/Unit/Controller/AuditQueryControllerTest.php::testQueryReturns403WhenNonAdmin and tests/Unit/Controller/AuditQueryControllerTest.php::testQueryDoesNotInvokeServiceWhenForbidden (phpunit)
 
 ### Requirement: Export variant
 
@@ -64,6 +66,7 @@ TBD - created by archiving change public-audit-query-endpoint. Update Purpose af
 - **THEN** a CSV download streams with columns: id, registerId, schemaId, objectId, data (JSON), created, userId
 
 @e2e include Admin exports procest audits; verify CSV content and HTTP headers (Content-Type: text/csv, Content-Disposition: attachment).
+- @e2e exclude covered by tests/Unit/Controller/AuditQueryControllerTest.php::testExportReturnsCsvDownloadByDefault (phpunit; text/csv attachment whose header row is id,registerId,schemaId,objectId,data,created,userId)
 
 ### Requirement: Query isolation (no data exposure)
 
