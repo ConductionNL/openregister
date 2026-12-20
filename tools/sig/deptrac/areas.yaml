@@ -1586,6 +1586,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Deferral/DeferredEntryStore[.]php$'
         - type: directory
+          value: 'lib/Service/Deferral/DeferredEntryStub[.]php$'
+        - type: directory
           value: 'lib/Service/Deferral/DeferredListenerContext[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/JobArgumentBudget[.]php$'
@@ -6049,6 +6051,8 @@ deptrac:
           value: 'lib/Service/Audit/PurposeRegistry[.]php$'
         - type: directory
           value: 'lib/Service/Audit/PurposeRegistryInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Audit/ReadEventGroups[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ReadEventVisibility[.]php$'
         - type: directory
