@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Tests\Unit\BulkAction;
 // phpcs:disable Squiz.Commenting.VariableComment.Missing -- typed PHPUnit doubles, the type IS the documentation.
 
 use OCA\OpenRegister\BulkAction\BulkStep;
+use OCA\OpenRegister\BulkAction\ExportFileAppender;
 use OCA\OpenRegister\BulkAction\ExportSelectionAction;
 use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ExportProfile;
@@ -68,7 +69,7 @@ final class ExportSelectionActionTest extends TestCase {
 	}//end setUp()
 
 	private function action(): ExportSelectionAction {
-		return new ExportSelectionAction($this->writer, $this->rights, $this->schemas, $this->rootFolder);
+		return new ExportSelectionAction($this->writer, $this->rights, $this->schemas, new ExportFileAppender($this->rootFolder, $this->writer));
 	}//end action()
 
 	private function object(): ObjectEntity {

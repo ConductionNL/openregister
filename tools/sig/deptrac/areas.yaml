@@ -5046,7 +5046,7 @@ deptrac:
         - type: directory
           value: 'lib/BackgroundJob/Support/ImportPreviewJobServices[.]php$'
         - type: directory
-          value: 'lib/BulkAction/(ExportSelectionAction|ExportWholeSetAction|WholeSetExportReads|WholeSetExportRun|WholeSetExportWrites)[.]php$'
+          value: 'lib/BulkAction/(ExportFileAppender|ExportFileTarget|ExportSelectionAction|ExportWholeSetAction|WholeSetExportReads|WholeSetExportRun|WholeSetExportWrites)[.]php$'
         - type: directory
           value: 'lib/Command/(ApplicationIdRename|BackfillSystemOwnerCommand|BackfillTranslationSourceLanguageCommand|DedupeConfigurationsCommand|DedupeSharedSchemasCommand|DescriptorImportTarget|DescriptorListCommand|ExampleSetAdminBusy|ExampleSetInstallCommand|ExampleSetListCommand|ExampleSetRemoveCommand|ImportFilinqPolicyCommand|ImportSkosCsvCommand|MetadataReconcileRun|MigrateSchemaApplicationCommand|MigrateStorageCommand|MigrateStorageRun|PlannedSchemaSplit|ReconcileMagicTablesCommand|ResetSchemaToShippedCommand|ResetToShippedRun|RotateTenantKeyCommand|SeedImportCommand|SharedSchemaSplitRun)[.]php$'
         - type: directory
@@ -6373,6 +6373,8 @@ deptrac:
           value: 'lib/Controller/Support/OwnMailReverseLookup[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PhotoLinksControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/PollDraftParams[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PollLinksControllerServices[.]php$'
         - type: directory

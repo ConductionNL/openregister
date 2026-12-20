@@ -166,6 +166,8 @@ Controller/ExampleSetController.php,170,Controller,Configuration,Configuration/C
 Controller/Support/ApplicationsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ConnectionReporting.php,,Controller,,,,,Configuration
 Controller/Support/CrossTableTargets.php,,Controller,,,,,Core
+BulkAction/ExportFileAppender.php,,BulkAction,,,,,Configuration
+BulkAction/ExportFileTarget.php,,BulkAction,,,,,Configuration
 BulkAction/ExportSelectionAction.php,120,BulkAction,Configuration,Configuration/BulkAction/ExportSelectionAction.php,0,,Configuration
 BulkAction/ExportWholeSetAction.php,158,BulkAction,Configuration,Configuration/BulkAction/ExportWholeSetAction.php,0,173,Configuration
 BulkAction/RestorePriorValuesAction.php,163,BulkAction,Flows,Flows/BulkAction/RestorePriorValuesAction.php,0,,Processes
@@ -5407,6 +5409,7 @@ BackgroundJob/Support/BackfillCalendarLinksSources.php,,BackgroundJob,,,,,Integr
 BackgroundJob/Support/OAuth2TokenRefreshServices.php,,BackgroundJob,,,,,Integrations
 BackgroundJob/Support/SyncDataServices.php,,BackgroundJob,,,,,Integrations
 BackgroundJob/Support/WebhookDeliveryStores.php,,BackgroundJob,,,,,Integrations
+Controller/Support/PollDraftParams.php,,Controller,,,,,Integrations
 Controller/Support/PollLinksControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/ShareLinksControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/TimeTrackerLinksControllerServices.php,,Controller,,,,,Integrations
