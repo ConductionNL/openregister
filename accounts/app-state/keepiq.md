@@ -289,3 +289,7 @@
 - 2b.6d (prefill members from passwork-sync) NOT done: the passwork client has no vault-members call and Passwork users would need mapping to NC users; optional (MAY) in the spec.
 - Next: when #2349 merges, write READY keepiq#2350 (its diff then shrinks to the 5 new commits); then release with next beta, then the lane is done.
 - 2026-12-20T12:16:35Z cx-5 second pass, CORRECTION of the 'ShareScanPendingException catch blocks' lead above: do NOT remove them. ShareScanPendingException extends ConflictException, so where a ConflictException catch follows (ShareController::update/destroy) the request would answer 'share_quarantined' instead of 'share_scan_pending'; and the catches are what documents the 409 in openapi.json (middleware statuses are not described), which an @openapi-status tag would only paper over. Controller tests (GroupShareControllerTest 161/181, LinkShareControllerTest 285, TeamFolderControllerShareTest 169) assert the controller's own 409. Dead end.
+
+## 2026-12-20T13:06:58Z rn-5 (sonnet), app-keepiq, short
+- Main fcb9c06c all workflows success. #2349 merged; keepiq#2350 mergeable, READY queued. #2346/#2345/#2343/#2342 clean.
+- Goals 2-4: nothing small left (notify 38 sites + 109 mocks; AuditEvent for* ~151 sites; coverage 178 needs Playwright stack).

@@ -486,3 +486,7 @@
 2026-12-20T12:52:40Z dd-8 followup launchpad#4548 (hydra gate-16/122 from #4546)
 2026-12-20T13:08:05Z dd-4 end app-integriq green:3 reds left (covered by #4939/#4940) scenarios:unchanged unit:+5 classes perf:0 sig:0
 2026-12-20T13:08:05Z dd-4 run-end 33m reason:context-full
+2026-12-20T12:55:58Z dd-7 start
+2026-12-20T13:03:04Z dd-8 start
+2026-12-20T13:03:27Z dd-5 end thematiq-new-menu-1220 nextcloud-vue#3628 READY (live check found create-modal bug)
+2026-12-20T13:06:04Z dd-8 end integriq-google-oauth-app-help-1220 integriq#4941 opened (READY), waiting on merge
