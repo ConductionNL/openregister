@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * A caller whose only bound is the view reaches the scope that fails closed.
  *
  * @covers \OCA\OpenRegister\Service\Object\SearchQueryHandler
+ * @uses \OCA\OpenRegister\Service\Object\DeferredSearchTrails
  * @uses \OCA\OpenRegister\Service\Object\SearchQueryHandlerServices
  * @uses \OCA\OpenRegister\Service\Object\SearchQueryLensServices
  * @uses \OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup

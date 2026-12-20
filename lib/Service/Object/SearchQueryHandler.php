@@ -75,37 +75,11 @@ class SearchQueryHandler {
 	];
 
 	/**
-	 * Memoized effective search-trail recording mode for this request.
+	 * Buffers, defers and writes the search trails, and reads the recording mode.
 	 *
-	 * The recording mode is read from settings once per request instead of
-	 * twice per search (getEffectiveRecordingMode() + the enabled check in
-	 * logSearchTrail()). Null until the first read. Long-running processes
-	 * (CLI) keep the first value for their lifetime, which is acceptable
-	 * for a best-effort analytics trail.
-	 *
-	 * @var string|null
+	 * @var DeferredSearchTrails
 	 */
-	private ?string $recordingModeMemo = null;
-
-	/**
-	 * In-request buffer of search-trail entries pending persistence.
-	 *
-	 * Entries accumulate during the request and are flushed after the
-	 * response by a shutdown function (mirrors ProcessingLogService's
-	 * buffered emission), keeping the INSERT off the hot search path.
-	 * The trail is best-effort: losing buffered rows on a fatal is
-	 * acceptable.
-	 *
-	 * @var array<int, array{query: array, measured: SearchMeasurement}>
-	 */
-	private array $searchTrailBuffer = [];
-
-	/**
-	 * Whether the shutdown flush for the trail buffer is registered.
-	 *
-	 * @var boolean
-	 */
-	private bool $trailFlushRegistered = false;
+	private readonly DeferredSearchTrails $deferredTrails;
 
 	/**
 	 * SearchQueryHandler constructor.
@@ -117,6 +91,7 @@ class SearchQueryHandler {
 	public function __construct(
 		private readonly SearchQueryHandlerServices $services,
 	) {
+		$this->deferredTrails = new DeferredSearchTrails(trail: $services->trail);
 	}//end __construct()
 
 	/**
@@ -636,40 +611,8 @@ class SearchQueryHandler {
 	 * @spec openspec/specs/search-trail-recording/spec.md
 	 */
 	public function logSearchTrail(array $_query, SearchMeasurement $_measured): void {
-		// Only record when trails are enabled. Reuses the memoized recording
-		// mode so the settings are read at most once per request instead of a
-		// second time here.
-		if ($this->getEffectiveRecordingMode() === 'none') {
-			return;
-		}
-
-		$this->searchTrailBuffer[] = ['query' => $_query, 'measured' => $_measured];
-
-		$this->deferTrailFlush();
+		$this->deferredTrails->record(query: $_query, measured: $_measured);
 	}//end logSearchTrail()
-
-	/**
-	 * Register the deferred flush once per request.
-	 *
-	 * It runs after the response has been generated, so the write cost is off
-	 * the hot path. The callback is a closure because a string method name is
-	 * invisible to every static tool: renaming the flush would stop the trails
-	 * with no error anywhere.
-	 *
-	 * @return void
-	 */
-	private function deferTrailFlush(): void {
-		if ($this->trailFlushRegistered === true) {
-			return;
-		}
-
-		$this->trailFlushRegistered = true;
-		register_shutdown_function(
-			function (): void {
-				$this->flushSearchTrails();
-			}
-		);
-	}//end deferTrailFlush()
 
 	/**
 	 * Flush buffered search-trail entries to storage
@@ -684,55 +627,8 @@ class SearchQueryHandler {
 	 * @spec openspec/specs/search-trail-recording/spec.md
 	 */
 	public function flushSearchTrails(): int {
-		$entries = $this->searchTrailBuffer;
-
-		// Clear the buffer up front so re-entrant calls never double-write.
-		$this->searchTrailBuffer = [];
-
-		return count(array_filter($entries, fn (array $entry): bool => $this->persistedTrail(entry: $entry)));
+		return $this->deferredTrails->flush();
 	}//end flushSearchTrails()
-
-	/**
-	 * Write one buffered trail, never failing: the trail is best-effort.
-	 *
-	 * The mapper extracts the search term from query['_search'] into the
-	 * search_term column that the popular-terms stats aggregate.
-	 *
-	 * @param array<string, mixed> $entry The buffered trail.
-	 *
-	 * @return bool Whether it was written.
-	 */
-	private function persistedTrail(array $entry): bool {
-		try {
-			$this->services->trail->searchTrailService->createSearchTrail(
-				query: $entry['query'],
-				measured: $entry['measured']
-			);
-			return true;
-		} catch (\Throwable $e) {
-			$this->warn(message: '[SearchQueryHandler] Failed to record search trail', failure: $e);
-			return false;
-		}
-	}//end persistedTrail()
-
-	/**
-	 * Log a failure the search carries on from.
-	 *
-	 * @param string     $message The log message.
-	 * @param \Throwable $failure What went wrong.
-	 *
-	 * @return void
-	 */
-	private function warn(string $message, \Throwable $failure): void {
-		$this->services->trail->logger->warning(
-			message: $message,
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'error' => $failure->getMessage(),
-			]
-		);
-	}//end warn()
 
 	/**
 	 * Resolve the effective search-trail recording mode.
@@ -749,46 +645,7 @@ class SearchQueryHandler {
 	 * @spec openspec/specs/search-trail-recording/spec.md
 	 */
 	public function getEffectiveRecordingMode(): string {
-		if ($this->recordingModeMemo !== null) {
-			return $this->recordingModeMemo;
-		}
-
-		$this->recordingModeMemo = $this->resolveRecordingMode();
-
-		return $this->recordingModeMemo;
+		return $this->deferredTrails->effectiveMode();
 	}//end getEffectiveRecordingMode()
 
-	/**
-	 * Read the recording mode from settings (uncached).
-	 *
-	 * @return string One of 'all', '_search', 'none'.
-	 */
-	private function resolveRecordingMode(): string {
-		try {
-			return $this->recordingModeIn(settings: $this->services->trail->settingsService->getRetentionSettingsOnly());
-		} catch (Exception $e) {
-			$this->warn(message: '[SearchQueryHandler] Failed to read recording mode, defaulting to _search', failure: $e);
-			return '_search';
-		}
-	}//end resolveRecordingMode()
-
-	/**
-	 * The recording mode the retention settings name.
-	 *
-	 * @param array<string, mixed> $settings The retention settings.
-	 *
-	 * @return string `all`, `_search` or `none`.
-	 */
-	private function recordingModeIn(array $settings): string {
-		if (($settings['searchTrailsEnabled'] ?? true) === false) {
-			return 'none';
-		}
-
-		$mode = ($settings['searchTrailRecordingMode'] ?? '_search');
-		if (in_array($mode, ['all', '_search', 'none'], true) === true) {
-			return $mode;
-		}
-
-		return '_search';
-	}//end recordingModeIn()
 }//end class

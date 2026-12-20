@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * fixture.
  *
  * @covers \OCA\OpenRegister\Service\Object\SearchQueryHandler
+ * @uses \OCA\OpenRegister\Service\Object\DeferredSearchTrails
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Support\FilterParams
  * @uses   \OCA\OpenRegister\Exception\RegisterNotFoundException

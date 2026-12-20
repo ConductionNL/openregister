@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * decides whether `filter[x]=v` stays a filter on that property or is lifted to `x=v`.
  *
  * @covers \OCA\OpenRegister\Service\Object\SearchQueryHandler
+ * @uses \OCA\OpenRegister\Service\Object\DeferredSearchTrails
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  * @uses \OCA\OpenRegister\Service\Object\DottedParamTree
  * @uses \OCA\OpenRegister\Service\Object\SearchLenses

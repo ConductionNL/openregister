@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\SearchQueryHandler
+ * @uses \OCA\OpenRegister\Service\Object\DeferredSearchTrails
  * @uses \OCA\OpenRegister\Service\Object\SearchQueryHandlerServices
  * @uses \OCA\OpenRegister\Service\Object\SearchQueryLensServices
  * @uses \OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup

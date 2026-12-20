@@ -6186,6 +6186,7 @@ Service/Object/SearchQuerySchemaLookup.php,,Service,,,,,Core
 Service/Object/SearchQueryLensServices.php,,Service,,,,,Core
 Service/Object/SearchQueryTermServices.php,,Service,,,,,Core
 Service/Object/SearchTrailServices.php,,Service,,,,,Core
+Service/Object/DeferredSearchTrails.php,,Service,,,,,Core
 Service/Schema/SchemaNoticeAudience.php,,Service,,,,,Core
 Service/Schema/SchemaNoticeDelivery.php,,Service,,,,,Core
 Service/File/ChunkedUploadStorage.php,,Service,,,,,Files
