@@ -98,7 +98,8 @@ class FlowTriggerExecutionModeTest extends TestCase {
 		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'flow-1', 'executionMode' => 'async']);
 		$this->runs->expects($this->never())->method('executePass');
 
-		$this->service->fire('object.created', ['uuid' => 'u-1']);
+		// The run is queued (and counted) when the trigger returns; nothing of it ran.
+		$this->assertSame(1, $this->service->fire('object.created', ['uuid' => 'u-1']));
 
 	}//end testAnAsyncFlowIsOnlyQueued()
 
