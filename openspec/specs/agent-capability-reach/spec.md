@@ -178,6 +178,7 @@ The system MUST accept an optional `#noapproval` fragment at the end of a grant 
 - **WHEN** the resolver parses it after this change
 - **THEN** the resolved set and the parsed argument constraints MUST be identical to those produced
   before this change
+- @e2e exclude {a grant parse with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverWaiverScenariosTest::testAnExistingGrantListParsesUnchanged (ids, constraints and an empty waiver map for a fragment-free list)}
 
 #### Scenario: A waiver survives a persist and read-back
 
@@ -219,3 +220,4 @@ The system MUST treat `#noapproval` as suppressing the human-approval gate for t
 - **GIVEN** an agent holding a granted, argument-conforming, waived grant for a gated tool
 - **WHEN** the agent invokes that tool within the grant's constraints
 - **THEN** the system MUST dispatch the invocation without creating a pending approval
+- @e2e exclude {a grant check with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverWaiverScenariosTest::testAWaivedGrantedConformingInvocationIsCoveredByTheWaiver (a conforming argument is waived, an out-of-set one is not)}
