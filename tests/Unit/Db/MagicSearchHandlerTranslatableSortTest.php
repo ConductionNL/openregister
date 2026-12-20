@@ -217,6 +217,11 @@ class MagicSearchHandlerTranslatableSortTest extends TestCase {
 		);
 	}//end testMixedTitlesSortDescendingAsOneList()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-the-accepted-language-decides-the-order
+	 *
+	 * @return void
+	 */
 	public function testTheFirstLanguageOfTheChainDecides(): void {
 		$result = $this->sortRows(
 			stored: ['{"nl":"Aanvraag","en":"Zoning"}', '{"nl":"Zienswijze","en":"Appeal"}'],
@@ -326,6 +331,11 @@ class MagicSearchHandlerTranslatableSortTest extends TestCase {
 		$this->assertStringNotContainsString("x')", $sql);
 	}//end testPostgresExpressionNeverCastsToJson()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-the-accepted-language-decides-the-order
+	 *
+	 * @return void
+	 */
 	public function testTheChainFollowsTheAcceptedLanguageTheRegisterOffers(): void {
 		$languageService = new LanguageService();
 		$languageService->setAcceptedLanguages(['en-GB', 'de']);

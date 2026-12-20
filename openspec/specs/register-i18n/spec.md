@@ -784,6 +784,7 @@ columns SHALL keep ordering on their stored column.
 - **AND** rows `{"nl": "Aanvraag", "en": "Zoning"}` and `{"nl": "Zienswijze", "en": "Appeal"}`
 - **WHEN** a client that accepts `en` orders by title ascending
 - **THEN** the row shown as Appeal comes before the row shown as Zoning
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicSearchHandlerTranslatableSortTest::testTheFirstLanguageOfTheChainDecides and phpunit:Db\MagicSearchHandlerTranslatableSortTest::testTheChainFollowsTheAcceptedLanguageTheRegisterOffers
 
 ### Requirement: AI translation runs through Nextcloud's Task Processing when an administrator enables it
 
