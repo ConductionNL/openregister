@@ -608,3 +608,4 @@
 2026-12-20T16:48:51Z dd-6 start
 2026-12-20T16:53:07Z dd-3 end app-opencatalogi green:yes scenarios:127->127 perf:0 sig:37 units
 - 2026-12-20T16:53:07Z dd-3 run-end 26m reason:context-full lanes:app-opencatalogi
+2026-12-20T16:56:08Z dd-7 start
