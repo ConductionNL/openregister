@@ -751,8 +751,7 @@ export default {
 		 * @spec exclude Per-card import handler dispatching to configurationStore.importFromGitHub/GitLab and refreshing lists; UI orchestration plumbing.
 		 */
 		async importDiscoveredConfiguration(result) {
-			this.loading = true
-			this.error = null
+			this.beginImport()
 
 			try {
 				await importDiscovered(result)
@@ -886,11 +885,21 @@ export default {
 		},
 
 		/**
+		 * Show the busy state and clear the last error before an import.
+		 *
+		 * @spec exclude Import state reset; UI plumbing.
+		 * @return {void}
+		 */
+		beginImport() {
+			this.loading = true
+			this.error = null
+		},
+
+		/**
 		 * @spec exclude Main import-button handler dispatching per-tab to configurationStore import actions and refreshing lists; UI orchestration plumbing.
 		 */
 		async performImport() {
-			this.loading = true
-			this.error = null
+			this.beginImport()
 
 			try {
 				const message = await this.importFromTab()

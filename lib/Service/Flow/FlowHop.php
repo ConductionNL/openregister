@@ -249,7 +249,7 @@ abstract class FlowHop {
 	 * @return integer The duration.
 	 */
 	private function elapsedMs(): int {
-		return (int)round((microtime(true) - $this->startedAt) * 1000);
+		return (int)round((microtime(true) - $this->startedAt) * 1000.0);
 	}//end elapsedMs()
 
 	/**

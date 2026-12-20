@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\DeletedControllerFactory;
 use OCA\OpenRegister\Controller\DeletedController;
+use OCA\OpenRegister\Controller\Support\DeletedListParams;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizer;
 use OCA\OpenRegister\Service\Rbac\CallerContext;
@@ -46,7 +47,6 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
 /**
  * Request parameters of the trash listing, and the bulk destroy refusal.
@@ -127,9 +127,7 @@ class DeletedControllerCharacterisationTest extends TestCase {
 	 */
 	private function extract(array $params): array {
 		$this->request->method('getParams')->willReturn($params);
-		$method = new ReflectionMethod(DeletedController::class, 'extractRequestParameters');
-
-		return $method->invoke($this->controller);
+		return (new DeletedListParams(request: $this->request))->extractRequestParameters();
 	}//end extract()
 
 	/**

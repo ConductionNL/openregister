@@ -49,6 +49,10 @@ jobs:
       phpunit-shards: 4
       enable-newman: true
       newman-seed-command: bash apps/openregister/tests/integration/ci/seed.sh
+      # Sets both base URL spellings: 46 collections read {{baseUrl}}, and the
+      # workflow's ad-hoc fallback sets only base_url, so they went to port 80
+      # and every request errored (ECONNREFUSED, main run 50175989270).
+      newman-environment-path: tests/integration/ci/newman.postman_environment.json
       enable-playwright: true
       playwright-test-path: tests/e2e/ci
       playwright-seed-command: bash apps/openregister/tests/e2e/ci/seed.sh

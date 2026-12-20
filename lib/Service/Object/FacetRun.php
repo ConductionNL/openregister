@@ -55,6 +55,6 @@ final class FacetRun {
 	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
 	public function elapsedMs(): float {
-		return round((microtime(true) - $this->startTime) * 1000, 2);
+		return round((microtime(true) - $this->startTime) * 1000.0, 2);
 	}//end elapsedMs()
 }//end class

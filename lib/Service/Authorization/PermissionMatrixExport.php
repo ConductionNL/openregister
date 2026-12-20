@@ -166,7 +166,7 @@ final class PermissionMatrixExport {
 	 */
 	private function scalar(string|int|bool $value): string {
 		if (is_bool($value) === true) {
-			return json_encode($value);
+			return json_encode($value, JSON_THROW_ON_ERROR);
 		}
 
 		return (string)$value;

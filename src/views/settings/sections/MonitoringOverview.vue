@@ -338,48 +338,14 @@ export default {
 		 */
 		alertRows() {
 			const alerts = this.summary?.alerts ?? {}
-			const row = ({ key, label }, { alert, unit }) => {
-				const threshold = alert?.threshold ?? null
-				if (threshold === null) {
-					return {
-						key,
-						label,
-						threshold: null,
-						outcome: this.t('openregister', 'Not set'),
-						tone: 'neutral',
-					}
-				}
-				const exceeded = alert.exceeded === true
-				return {
-					key,
-					label,
-					threshold: threshold + unit,
-					outcome: exceeded
-						? this.t('openregister', 'Exceeded')
-						: this.t('openregister', 'Within threshold'),
-
-					tone: exceeded ? 'bad' : 'good',
-				}
-			}
+			const rate = this.t('openregister', 'Error rate')
+			const time = this.t('openregister', 'Response time (95th percentile)')
 			return [
-				row(
-					{
-						key: 'error-rate',
-						label: this.t('openregister', 'Error rate'),
-					},
-					{ alert: alerts.errorRate, unit: '%' },
-				),
-				row(
-					{
-						key: 'response-time',
-						label: this.t(
-							'openregister',
-							'Response time (95th percentile)',
-						),
-					},
-					{ alert: alerts.responseTime, unit: ' ms' },
-				),
-			]
+				['error-rate', rate, alerts.errorRate, '%'],
+				['response-time', time, alerts.responseTime, ' ms'],
+			].map(([key, label, alert, unit]) =>
+				this.alertRow({ key, label }, { alert, unit }),
+			)
 		},
 
 		/**
@@ -391,22 +357,10 @@ export default {
 		totals() {
 			const totals = this.summary?.totals ?? {}
 			return [
-				{
-					key: 'objects',
-					label: this.t('openregister', 'Objects'),
-					value: totals.objects ?? null,
-				},
-				{
-					key: 'registers',
-					label: this.t('openregister', 'Registers'),
-					value: totals.registers ?? null,
-				},
-				{
-					key: 'schemas',
-					label: this.t('openregister', 'Schemas'),
-					value: totals.schemas ?? null,
-				},
-			]
+				['objects', this.t('openregister', 'Objects')],
+				['registers', this.t('openregister', 'Registers')],
+				['schemas', this.t('openregister', 'Schemas')],
+			].map(([key, label]) => this.totalRow({ key, label }, totals))
 		},
 
 		/**
@@ -431,6 +385,69 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * One total row, null when the figure could not be read.
+		 *
+		 * @param {{key: string, label: string}} def The row key and label.
+		 * @param {object} totals The totals of the summary.
+		 * @return {{key: string, label: string, value: number|null}} The row.
+		 * @spec exclude helper of totals
+		 */
+		totalRow({ key, label }, totals) {
+			return { key, label, value: totals[key] ?? null }
+		},
+
+		/**
+		 * One alert threshold row with its outcome in the last window.
+		 *
+		 * @param {{key: string, label: string}} def The row key and label.
+		 * @param {{alert: object|undefined, unit: string}} source The alert and its unit.
+		 * @return {object} The row.
+		 * @spec exclude helper of alertRows
+		 */
+		alertRow({ key, label }, { alert, unit }) {
+			const threshold = alert?.threshold ?? null
+			if (threshold === null) {
+				return this.unsetRow({ key, label })
+			}
+			const shown = threshold + unit
+			return this.exceededRow({ key, label }, { alert, threshold: shown })
+		},
+
+		/**
+		 * An alert row whose threshold is not set.
+		 *
+		 * @param {{key: string, label: string}} def The row key and label.
+		 * @return {object} The row.
+		 * @spec exclude helper of alertRow
+		 */
+		unsetRow({ key, label }) {
+			const outcome = this.t('openregister', 'Not set')
+			return { key, label, threshold: null, outcome, tone: 'neutral' }
+		},
+
+		/**
+		 * An alert row whose threshold is set.
+		 *
+		 * @param {{key: string, label: string}} def The row key and label.
+		 * @param {{alert: object, threshold: string}} source The alert and shown threshold.
+		 * @return {object} The row.
+		 * @spec exclude helper of alertRow
+		 */
+		exceededRow({ key, label }, { alert, threshold }) {
+			const exceeded = alert.exceeded === true
+			return {
+				key,
+				label,
+				threshold,
+				outcome: exceeded
+					? this.t('openregister', 'Exceeded')
+					: this.t('openregister', 'Within threshold'),
+
+				tone: exceeded ? 'bad' : 'good',
+			}
+		},
+
 		/**
 		 * Read health and the monitoring figures.
 		 *

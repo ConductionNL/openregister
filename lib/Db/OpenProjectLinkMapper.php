@@ -33,6 +33,10 @@ use OCP\IDBConnection;
 class OpenProjectLinkMapper extends QBMapper implements OpenProjectLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
+	/**
+	 * @use FindLinksByObjectUuidTrait<OpenProjectLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**

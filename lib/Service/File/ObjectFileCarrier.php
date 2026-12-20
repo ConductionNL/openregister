@@ -79,7 +79,7 @@ class ObjectFileCarrier implements ObjectFileCarrierInterface {
 	 * @return void
 	 *
 	 * @throws UploadScanUnavailable When no scanner is available; nothing is written.
-	 * @throws MalwareScanRefusal    When the scan refuses the bytes; nothing is written.
+	 * @throws \RuntimeException    When the scan refuses the bytes (a malware-scan refusal); nothing is written.
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
 	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001

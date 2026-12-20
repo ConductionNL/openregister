@@ -64,7 +64,7 @@ final class BulkRowPropertyAuthorization {
 	/**
 	 * The stored row's match envelope (business data with `@self` from the record), empty on a create.
 	 *
-	 * @var array<string, mixed>
+	 * @var array<int|string, mixed>
 	 */
 	private readonly array $record;
 

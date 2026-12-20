@@ -124,7 +124,7 @@ class ImportService implements ObjectImporterInterface {
 	/**
 	 * Cache for schema properties during import operations
 	 *
-	 * @var array<string, array>
+	 * @var array<array-key, array>
 	 */
 	private array $schemaPropertiesCache = [];
 
@@ -1905,7 +1905,7 @@ class ImportService implements ObjectImporterInterface {
 		}
 
 		$totalProcessed = count($summary['created']) + count($summary['updated']) + $unchangedCount;
-		return round(($unchangedCount / $totalProcessed) * 100, 1) . '% operations avoided';
+		return (string) round(((float) $unchangedCount / (float) $totalProcessed) * 100.0, 1) . '% operations avoided';
 	}//end deduplicationEfficiency()
 
 	/**
@@ -1924,7 +1924,7 @@ class ImportService implements ObjectImporterInterface {
 
 		return [
 			'totalTime' => round($totalImportTime, 3),
-			'totalTimeMs' => round($totalImportTime * 1000, 2),
+			'totalTimeMs' => round($totalImportTime * 1000.0, 2),
 			'objectsPerSecond' => round($processed / max($totalImportTime, 0.001), 2),
 			'totalProcessed' => $processed,
 			'totalFound' => $summary['found'],
@@ -1942,7 +1942,7 @@ class ImportService implements ObjectImporterInterface {
 	 */
 	private static function efficiency(int|float $processed, int|float $found): int|float {
 		if ($found > 0) {
-			return round(($processed / $found) * 100, 1);
+			return round(((float) $processed / (float) $found) * 100.0, 1);
 		}
 
 		return 0;
@@ -1997,7 +1997,7 @@ class ImportService implements ObjectImporterInterface {
 
 		return [
 			'totalTime' => round($totalTime, 3),
-			'totalTimeMs' => round($totalTime * 1000, 2),
+			'totalTimeMs' => round($totalTime * 1000.0, 2),
 			'totalProcessed' => count($batch->objects),
 			'totalFound' => $found,
 		];

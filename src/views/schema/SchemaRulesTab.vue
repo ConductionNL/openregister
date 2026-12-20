@@ -259,11 +259,7 @@ export default {
 			this.error = ''
 
 			try {
-				await setRuleEnabled(
-					{ schema: this.schemaReference, ruleId: rule.id },
-					enabled,
-				)
-				await this.reloadRules()
+				await this.writeToggle(rule, enabled)
 			} catch (failure) {
 				this.error = messageFor(
 					failure,
@@ -272,6 +268,24 @@ export default {
 			} finally {
 				this.switching = ''
 			}
+		},
+
+		/**
+		 * Write the switch, then read the inventory again.
+		 *
+		 * @param {object} rule The inventory row.
+		 * @param {boolean} enabled What the operator asked for.
+		 *
+		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/specs/flow-engine/spec.md
+		 */
+		async writeToggle(rule, enabled) {
+			await setRuleEnabled(
+				{ schema: this.schemaReference, ruleId: rule.id },
+				enabled,
+			)
+			await this.reloadRules()
 		},
 
 		/**

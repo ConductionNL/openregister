@@ -80,7 +80,7 @@ class PdfReachableSerialiser {
 
 		$entries = ['/Size ' . $size, '/Root ' . $rootRef . ' 0 R'];
 		if (self::isWritten(oid: $infoRef, offsets: $offsets) === true) {
-			$entries[] = '/Info ' . $infoRef . ' 0 R';
+			$entries[] = '/Info ' . (string) $infoRef . ' 0 R';
 		}
 
 		$entries = array_merge($entries, self::idEntry(trailer: $trailer));

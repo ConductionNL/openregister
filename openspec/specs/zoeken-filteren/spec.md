@@ -1345,7 +1345,6 @@ The records page SHALL show the objects of the selected register and schema in a
 - **WHEN** the user turns on `prioriteit` and turns off `omschrijving` in the sidebar
 - **THEN** the table shows a `prioriteit` column and no `omschrijving` column
 - **AND** the choice is still there after reloading the page
-- @e2e exclude {task 2.2}
 
 ### Requirement: Object search ignores accents where the database supports it
 

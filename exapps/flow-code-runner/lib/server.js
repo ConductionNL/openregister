@@ -134,17 +134,21 @@ async function jsonBody(request) {
  * @return {Promise<string>} The body
  * @throws {RunError} When the body is too large
  */
+function tooLarge() {
+	return new RunError(
+		`the request is larger than ${MAX_REQUEST_BYTES} bytes`,
+		[],
+		413,
+	)
+}
+
 async function bodyOf(request) {
 	const chunks = []
 	let size = 0
 	for await (const chunk of request) {
 		size += chunk.length
 		if (size > MAX_REQUEST_BYTES) {
-			throw new RunError(
-				`the request is larger than ${MAX_REQUEST_BYTES} bytes`,
-				[],
-				413,
-			)
+			throw tooLarge()
 		}
 		chunks.push(chunk)
 	}

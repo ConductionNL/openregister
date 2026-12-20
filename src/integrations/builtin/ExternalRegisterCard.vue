@@ -168,16 +168,27 @@ export default {
 		t,
 
 		/**
+		 * The URL of the record by the host's key, null for a key-less host.
+		 *
+		 * @param {boolean} refresh Whether to bypass the cache.
+		 * @return {string|null} The URL.
+		 * @spec exclude helper of load
+		 */
+		answerUrl(refresh) {
+			return externalRegisterUrl(
+				{ register: this.register, schema: this.schema, key: this.keyValue },
+				refresh,
+			)
+		},
+
+		/**
 		 * Read the record by the host's key; a key-less host reads nothing.
 		 *
 		 * @param {boolean} refresh Whether to bypass the cache.
 		 * @return {Promise<void>}
 		 */
 		async load(refresh) {
-			const url = externalRegisterUrl(
-				{ register: this.register, schema: this.schema, key: this.keyValue },
-				refresh,
-			)
+			const url = this.answerUrl(refresh)
 			if (url === null) {
 				this.apply({ state: 'no-key' })
 				return

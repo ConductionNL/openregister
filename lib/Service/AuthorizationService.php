@@ -587,8 +587,6 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @throws SecurityException If CSRF-unsafe headers are detected.
 	 *
-	 * @psalm-suppress UndefinedClass SecurityException is a private Nextcloud internal class
-	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-3/tasks.md#task-5
 	 */
 	public function corsAfterController(IRequest $request, Response $response): Response {

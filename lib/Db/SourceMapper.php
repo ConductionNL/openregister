@@ -34,6 +34,7 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -56,6 +57,13 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 
 	use ColumnFiltersTrait;
 	use MultiTenancyTrait;
+
+	/**
+	 * Logger the tenancy traits write to when the host has one; this mapper injects none, so it stays null.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	protected ?LoggerInterface $logger = null;
 
 	/**
 	 * User session for current user (read by MultiTenancyTrait via isset guards)

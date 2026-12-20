@@ -305,7 +305,7 @@ class ObjectRetentionHandler implements ArchivalSettingsInterface, RetentionSett
 	/**
 	 * Get archival settings (destruction scheduling, selectielijst config, etc.)
 	 *
-	 * @return array Archival configuration settings
+	 * @return array<string, mixed> Archival configuration settings
 	 *
 	 * @throws \RuntimeException If archival settings retrieval fails
 	 *

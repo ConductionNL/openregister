@@ -280,10 +280,8 @@ export default {
 			this.starting = true
 			this.error = null
 			try {
-				const answer = await axios.post(
-					generateUrl('/apps/openregister/api/operations/reindex'),
-					this.reindexRequest(),
-				)
+				const url = generateUrl('/apps/openregister/api/operations/reindex')
+				const answer = await axios.post(url, this.reindexRequest())
 				this.run = answer.data
 				this.runDetails = null
 			} catch (error) {

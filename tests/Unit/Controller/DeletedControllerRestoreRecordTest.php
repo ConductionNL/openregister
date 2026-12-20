@@ -80,8 +80,8 @@ final class DeletedControllerRestoreRecordTest extends TestCase {
 	private function recordRestore(DeletedController $controller, mixed $window, array $extra=[]): ObjectAuditEvent {
 		$object = new ObjectEntity();
 		$object->setUuid('obj-1');
-		$method = new \ReflectionMethod(DeletedController::class, 'recordRestore');
-		$method->invoke($controller, $object, $window, $extra);
+		$steps = (new \ReflectionMethod(DeletedController::class, 'restoreSteps'))->invoke($controller);
+		$steps->recordRestore(object: $object, window: $window, extra: $extra);
 		$this->assertCount(1, $this->recorded);
 
 		return $this->recorded[0];

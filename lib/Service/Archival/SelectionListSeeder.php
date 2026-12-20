@@ -98,6 +98,7 @@ class SelectionListSeeder implements SelectionListSeedingInterface {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function seed(array $entries, ?string $appId = null): array {
 		$target = $this->target();
 		if ($target === null) {

@@ -67,7 +67,7 @@ class SearchIndexSyncJob extends TimedJob {
 	/**
 	 * The sync start time per table key, during the current pass.
 	 *
-	 * @var array<string, int>
+	 * @var array<array-key, int>
 	 */
 	private array $synced = [];
 
@@ -212,7 +212,7 @@ class SearchIndexSyncJob extends TimedJob {
 	 * @return void
 	 */
 	private function finishTable(string $key): void {
-		$this->synced[$key] = $this->cursor['startedAt'];
+		$this->synced[$key] = ($this->cursor['startedAt'] ?? time());
 		$this->cursor = null;
 		$this->state->setCursor(cursor: null);
 		$this->state->setSyncedTables(synced: $this->synced);

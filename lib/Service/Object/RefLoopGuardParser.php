@@ -35,6 +35,18 @@ use Opis\JsonSchema\Parsers\SchemaParser;
  */
 final class RefLoopGuardParser extends KeywordValidatorParser {
 	/**
+	 * Constructor.
+	 *
+	 * Declared here, not inherited from opis's trait, so static analysis sees
+	 * an ordinary constructor on this class.
+	 *
+	 * @param string $keyword The keyword this parser guards.
+	 */
+	public function __construct(string $keyword) {
+		$this->keyword = $keyword;
+	}//end __construct()
+
+	/**
 	 * A schema parser with this keyword and the other reference keywords guarded.
 	 *
 	 * @return SchemaParser The parser.

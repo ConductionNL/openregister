@@ -143,7 +143,7 @@ final class ReminderPlan {
 	 *
 	 * @return DateTimeImmutable The moment.
 	 *
-	 * @throws \OCA\OpenRegister\Exception\FlowTimerValidationException When a business unit has no calendar.
+	 * @throws \InvalidArgumentException When a business unit has no calendar (a flow-timer validation failure).
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
@@ -166,7 +166,7 @@ final class ReminderPlan {
 	 *
 	 * @return ReminderDecision The decision.
 	 *
-	 * @throws \OCA\OpenRegister\Exception\FlowTimerValidationException When a business unit has no calendar.
+	 * @throws \InvalidArgumentException When a business unit has no calendar (a flow-timer validation failure).
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */

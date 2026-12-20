@@ -99,6 +99,12 @@ final class CsvControlBytes {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private static function hasControlBytes(string $filePath): bool {
+		// A missing or unreadable file holds nothing to strip; the reader
+		// that follows refuses it. Asked first so fopen() raises no warning.
+		if (is_file($filePath) === false || is_readable($filePath) === false) {
+			return false;
+		}
+
 		$source = fopen($filePath, 'rb');
 		if ($source === false) {
 			return false;

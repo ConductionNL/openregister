@@ -118,6 +118,24 @@ function unwrapLocaleMap(raw) {
 	}
 }
 
+/**
+ * The URL that reads one connected item as an object.
+ *
+ * @spec openspec/specs/mail-sidebar/spec.md
+ * @param {{register: string|number, schema: string|number, objectId: string}} target The item's address
+ * @return {string} The URL
+ */
+function detailUrl(target) {
+	return generateUrl(
+		'/apps/openregister/api/v1/objects/{register}/{schema}/{uuid}',
+		{
+			register: target.register,
+			schema: target.schema,
+			uuid: target.objectId,
+		},
+	)
+}
+
 export default {
 	name: 'ObjectsTab',
 	components: {
@@ -470,17 +488,9 @@ export default {
 			const target = uploadTargetOf(obj)
 			if (!target) return
 			try {
-				const response = await axios.get(
-					generateUrl(
-						'/apps/openregister/api/v1/objects/{register}/{schema}/{uuid}',
-						{
-							register: target.register,
-							schema: target.schema,
-							uuid: target.objectId,
-						},
-					),
-					{ params: { _extend: 'status' } },
-				)
+				const response = await axios.get(detailUrl(target), {
+					params: { _extend: 'status' },
+				})
 				this.keepDetail(obj, response.data)
 			} catch {
 				// The lookup's row stays what the card shows.

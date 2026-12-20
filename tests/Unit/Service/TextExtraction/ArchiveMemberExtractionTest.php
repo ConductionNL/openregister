@@ -127,6 +127,7 @@ use ZipArchive;
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ArchiveMemberExtractionTest extends TestCase {
 
 	/**

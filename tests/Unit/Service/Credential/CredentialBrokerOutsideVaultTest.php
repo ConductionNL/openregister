@@ -62,6 +62,7 @@ use OCA\OpenRegister\Service\WriteCause;
 #[UsesClass(VaultReference::class)]
 #[UsesClass(CredentialOutbound::class)]
 #[UsesClass(CredentialSources::class)]
+#[UsesClass(CredentialTokenSources::class)]
 #[UsesClass(CredentialPrincipals::class)]
 #[UsesClass(CredentialMint::class)]
 #[UsesClass(CredentialMintOptions::class)]
@@ -74,11 +75,13 @@ use OCA\OpenRegister\Service\WriteCause;
 #[UsesClass(CauseFrame::class)]
 #[UsesClass(InjectableSecretRequest::class)]
 #[UsesClass(WriteCause::class)]
+#[UsesClass(CredentialTokenSources::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmissionRequest::class)]
 class CredentialBrokerOutsideVaultTest extends TestCase {
 
 	/**

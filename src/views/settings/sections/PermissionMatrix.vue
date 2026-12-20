@@ -391,19 +391,29 @@ export default {
 		async loadData() {
 			this.loading = true
 			try {
-				const registerResult = await this.registerStore.refreshRegisterList()
-				this.registers = listFrom(
-					registerResult,
-					this.registerStore.registerList,
-				)
-
-				const schemaResult = await this.schemaStore.refreshSchemaList()
-				this.schemas = listFrom(schemaResult, this.schemaStore.schemaList)
+				await this.loadRegisters()
+				await this.loadSchemas()
 			} catch (error) {
 				console.error('Failed to load permission matrix data:', error)
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * @spec exclude settings-matrix data fetch plumbing
+		 */
+		async loadRegisters() {
+			const result = await this.registerStore.refreshRegisterList()
+			this.registers = listFrom(result, this.registerStore.registerList)
+		},
+
+		/**
+		 * @spec exclude settings-matrix data fetch plumbing
+		 */
+		async loadSchemas() {
+			const result = await this.schemaStore.refreshSchemaList()
+			this.schemas = listFrom(result, this.schemaStore.schemaList)
 		},
 
 		/**

@@ -39,7 +39,7 @@ interface ObjectTableCatalogueInterface {
 	/**
 	 * Every register/schema pair that has a table.
 	 *
-	 * @return array<int, array<string, int>>
+	 * @return array<array{registerId: int, schemaId: int}> The register/schema id pairs.
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */

@@ -36,6 +36,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CommentsEntityListenerAppCollectionsTest extends TestCase {
 
 	private ObjectReaderInterface&MockObject $mapper;

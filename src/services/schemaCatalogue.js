@@ -103,42 +103,67 @@ export function classificationLabel(id) {
  */
 export function catalogueRows(schema) {
 	const catalogue = schema?.catalogue || {}
-	const join = (...parts) =>
-		parts
-			.filter((part) => typeof part === 'string' && part.trim() !== '')
-			.join(', ')
+	const contact = contactValue(catalogue)
+	const source = joinParts(catalogue.sourceSystem)
+	const frequency = frequencyValue(catalogue)
+	const classification = classificationLabel(schema?.classification)
+	return [
+		['owner', t('openregister', 'Owner'), ownerValue(catalogue)],
+		['contact', t('openregister', 'Contact person'), contact],
+		['sourceSystem', t('openregister', 'Source system'), source],
+		['updateFrequency', t('openregister', 'Update frequency'), frequency],
+		['classification', t('openregister', 'Confidentiality'), classification],
+	].map(([key, label, value]) => ({ key, label, value }))
+}
+
+/**
+ * Join the non-empty string parts with a comma.
+ *
+ * @param {...unknown} parts The parts
+ * @return {string} The joined text
+ * @spec exclude helper of catalogueRows
+ */
+function joinParts(...parts) {
+	return parts
+		.filter((part) => typeof part === 'string' && part.trim() !== '')
+		.join(', ')
+}
+
+/**
+ * The owner row's value.
+ *
+ * @param {object} catalogue The catalogue description
+ * @return {string} The value
+ * @spec exclude helper of catalogueRows
+ */
+function ownerValue(catalogue) {
+	return joinParts(
+		catalogue.maintainer?.organisation,
+		catalogue.maintainer?.department,
+	)
+}
+
+/**
+ * The contact person row's value.
+ *
+ * @param {object} catalogue The catalogue description
+ * @return {string} The value
+ * @spec exclude helper of catalogueRows
+ */
+function contactValue(catalogue) {
+	return joinParts(catalogue.contact?.name, catalogue.contact?.email)
+}
+
+/**
+ * The update frequency row's value.
+ *
+ * @param {object} catalogue The catalogue description
+ * @return {string} The value
+ * @spec exclude helper of catalogueRows
+ */
+function frequencyValue(catalogue) {
 	const frequency = updateFrequencies().find(
 		(option) => option.id === catalogue.updateFrequency,
 	)
-
-	return [
-		{
-			key: 'owner',
-			label: t('openregister', 'Owner'),
-			value: join(
-				catalogue.maintainer?.organisation,
-				catalogue.maintainer?.department,
-			),
-		},
-		{
-			key: 'contact',
-			label: t('openregister', 'Contact person'),
-			value: join(catalogue.contact?.name, catalogue.contact?.email),
-		},
-		{
-			key: 'sourceSystem',
-			label: t('openregister', 'Source system'),
-			value: join(catalogue.sourceSystem),
-		},
-		{
-			key: 'updateFrequency',
-			label: t('openregister', 'Update frequency'),
-			value: frequency?.label ?? join(catalogue.updateFrequency),
-		},
-		{
-			key: 'classification',
-			label: t('openregister', 'Confidentiality'),
-			value: classificationLabel(schema?.classification),
-		},
-	]
+	return frequency?.label ?? joinParts(catalogue.updateFrequency)
 }

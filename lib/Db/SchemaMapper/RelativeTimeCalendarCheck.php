@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Db\SchemaMapper;
 
 use Closure;
 use Exception;
+use LogicException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Rules\NamedConditionLibrary;
 use OCA\OpenRegister\Service\Rules\NamedConditionScope;
@@ -92,6 +93,10 @@ final class RelativeTimeCalendarCheck {
 	private function evaluation(): RelativeTimeEvaluation {
 		if ($this->time instanceof Closure) {
 			return ($this->time)();
+		}
+
+		if ($this->time === null) {
+			throw new LogicException('A relative-time check without an evaluation cannot evaluate');
 		}
 
 		return $this->time;

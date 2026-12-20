@@ -56,6 +56,7 @@ use OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices;
  * @uses \OCA\OpenRegister\Mcp\ToolScanSubject
  * @uses \OCA\OpenRegister\Db\AuditTrail
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ToolInvocationAuditGoldenTest extends TestCase
 {
 

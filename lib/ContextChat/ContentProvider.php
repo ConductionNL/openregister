@@ -275,7 +275,8 @@ class ContentProvider implements IContentProvider, ContentProviderInterface {
 			);
 			$submitted += $this->submitBatch(batch: $batch, schema: $schema);
 			$offset += self::BATCH_SIZE;
-		} while (count($batch) === self::BATCH_SIZE);
+			$fullPage = (count($batch) === self::BATCH_SIZE);
+		} while ($fullPage === true);
 
 		return $submitted;
 	}//end reindexPair()

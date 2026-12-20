@@ -507,7 +507,7 @@ class ToolGrantResolver {
 
 		$violations = [];
 		foreach ($constraintSets as $set) {
-			$violation = self::violationForSet(set: $set, arguments: $arguments);
+			$violation = (new ConstraintSetMatcher())->violation(set: $set, arguments: $arguments);
 			if ($violation === null) {
 				// This alternative is satisfied — the call is permitted.
 				return null;
@@ -519,75 +519,6 @@ class ToolGrantResolver {
 		// Every alternative is violated: report the first one's.
 		return $violations[0];
 	}//end violationFor()
-
-	/**
-	 * The first constraint in ONE set that `$arguments` does not satisfy.
-	 *
-	 * An argument the set does not mention is left to the tool's own validation. An
-	 * argument the set DOES mention but the call omits is a violation, not a pass:
-	 * a pin that can be skipped by leaving the argument out is not a pin.
-	 *
-	 * @param array<string, array{mode:string, values:array<int,string>}> $set One constraint set.
-	 * @param array<string, mixed> $arguments The call's arguments.
-	 *
-	 * @return array{argument:string, mode:string, values:array<int,string>}|null
-	 */
-	private static function violationForSet(array $set, array $arguments): ?array {
-		foreach ($set as $argument => $constraint) {
-			if (array_key_exists($argument, $arguments) === false
-				|| self::valueConforms(value: $arguments[$argument], values: $constraint['values']) === false
-			) {
-				return ['argument' => $argument, 'mode' => $constraint['mode'], 'values' => $constraint['values']];
-			}
-		}
-
-		return null;
-	}//end violationForSet()
-
-	/**
-	 * Whether one present argument value is among a constraint's permitted values.
-	 *
-	 * @param mixed              $value  The argument value.
-	 * @param array<int, string> $values The permitted values.
-	 *
-	 * @return bool
-	 */
-	private static function valueConforms(mixed $value, array $values): bool {
-		if (is_scalar($value) === false && $value !== null) {
-			// A structured value cannot satisfy a scalar constraint — fail closed
-			// rather than stringify it into an accidental match.
-			return false;
-		}
-
-		return in_array(self::scalarToString(value: $value), $values, true);
-	}//end valueConforms()
-
-	/**
-	 * Render a scalar argument value as the string a constraint compares against.
-	 *
-	 * Booleans become `true`/`false` rather than `1`/``, so a grant can pin a
-	 * boolean argument readably and an unset-looking empty string can never
-	 * accidentally satisfy a `false` pin.
-	 *
-	 * @param mixed $value The scalar (or null) argument value.
-	 *
-	 * @return string
-	 */
-	private static function scalarToString(mixed $value): string {
-		if (is_bool($value) === true) {
-			if ($value === true) {
-				return 'true';
-			}
-
-			return 'false';
-		}
-
-		if ($value === null) {
-			return '';
-		}
-
-		return (string)$value;
-	}//end scalarToString()
 
 	/**
 	 * Split a grant into its base id and its raw constraint query, if any.
@@ -843,7 +774,7 @@ class ToolGrantResolver {
 	 */
 	public static function isWriteOrDestructive(string $id, ?array $descriptor = null): bool {
 		if ($descriptor !== null) {
-			$fromHints = self::classifyFromHints(descriptor: $descriptor);
+			$fromHints = (new ToolHintClassifier())->classify(descriptor: $descriptor);
 			if ($fromHints !== null) {
 				return $fromHints;
 			}
@@ -899,68 +830,6 @@ class ToolGrantResolver {
 		);
 
 	}//end requiresGrant()
-
-	/**
-	 * Classify a descriptor from its declared hint keys only — `scope` first
-	 * (closed vocabulary), then `destructiveHint`, then `readOnlyHint`; the
-	 * first key the descriptor actually sets wins.
-	 *
-	 * @param array<string,mixed> $descriptor The catalog descriptor.
-	 *
-	 * @return bool|null `true`/`false` when a hint key is present and usable,
-	 *                   `null` when the descriptor sets none of them (caller
-	 *                   falls back to the verb-suffix/fail-closed rules).
-	 */
-	private static function classifyFromHints(array $descriptor): ?bool {
-		$fromScope = self::scopeVerdict(descriptor: $descriptor);
-		if ($fromScope !== null) {
-			return $fromScope;
-		}
-
-		$destructive = self::boolHint(descriptor: $descriptor, key: 'destructiveHint');
-		if ($destructive !== null) {
-			return ($destructive === true);
-		}
-
-		$readOnly = self::boolHint(descriptor: $descriptor, key: 'readOnlyHint');
-		if ($readOnly !== null) {
-			return ($readOnly === false);
-		}
-
-		return null;
-	}//end classifyFromHints()
-
-	/**
-	 * Classify from the descriptor's `scope` alone: a write verb is a write, any
-	 * other string is not; null when `scope` is absent or not a string.
-	 *
-	 * @param array<string,mixed> $descriptor The catalog descriptor.
-	 *
-	 * @return bool|null
-	 */
-	private static function scopeVerdict(array $descriptor): ?bool {
-		if (isset($descriptor['scope']) === true && is_string($descriptor['scope']) === true) {
-			return in_array($descriptor['scope'], self::WRITE_VERBS, true);
-		}
-
-		return null;
-	}//end scopeVerdict()
-
-	/**
-	 * A boolean hint the descriptor sets, or null when the key is absent or not a bool.
-	 *
-	 * @param array<string,mixed> $descriptor The catalog descriptor.
-	 * @param string              $key        The hint key.
-	 *
-	 * @return bool|null
-	 */
-	private static function boolHint(array $descriptor, string $key): ?bool {
-		if (array_key_exists($key, $descriptor) === false || is_bool($descriptor[$key]) === false) {
-			return null;
-		}
-
-		return $descriptor[$key];
-	}//end boolHint()
 
 	/**
 	 * Expand one grant entry into zero or more concrete catalog ids.

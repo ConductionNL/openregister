@@ -49,6 +49,35 @@ function connectionText(item) {
 }
 
 /**
+ * The name of the mailbox Mail has open, or ''.
+ *
+ * @spec exclude DOM reading helper for the subject line.
+ * @return {string}
+ */
+function openMailboxName() {
+	const selector =
+		'#app-navigation-vue .app-navigation-entry.active .app-navigation-entry__name'
+	return document.querySelector(selector)?.textContent.trim() || ''
+}
+
+/**
+ * The line element under the subject, created when missing.
+ *
+ * @spec exclude DOM helper for the subject line.
+ * @param {Element} fields The thread header fields.
+ * @return {HTMLElement}
+ */
+function lineElement(fields) {
+	let line = fields.querySelector(`:scope > .${LINE_CLASS}`)
+	if (!line) {
+		line = document.createElement('p')
+		line.className = LINE_CLASS
+		fields.appendChild(line)
+	}
+	return line
+}
+
+/**
  * Put the line under the subject, or update it.
  *
  * @param {Array<object>} connected The items the mail is connected to.
@@ -57,19 +86,9 @@ export function renderSubjectLine(connected) {
 	const fields = document.getElementById('mail-thread-header-fields')
 	if (!fields) return
 	const messages = document.querySelectorAll('#mail-message .envelope').length
-	const mailbox =
-		document
-			.querySelector(
-				'#app-navigation-vue .app-navigation-entry.active .app-navigation-entry__name',
-			)
-			?.textContent.trim() || ''
+	const mailbox = openMailboxName()
 	const text = subjectLineText({ messages, mailbox, connected })
-	let line = fields.querySelector(`:scope > .${LINE_CLASS}`)
-	if (!line) {
-		line = document.createElement('p')
-		line.className = LINE_CLASS
-		fields.appendChild(line)
-	}
+	const line = lineElement(fields)
 	if (line.textContent !== text) line.textContent = text
 	line.hidden = text === ''
 }

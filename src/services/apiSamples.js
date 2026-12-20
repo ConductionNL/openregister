@@ -179,12 +179,12 @@ function fetchHeaders(json, credentials) {
 }
 
 /**
- * The `fetch` snippet for a call.
+ * The option lines of the `fetch` snippet for a call.
  *
- * @param {{verb: string, url: string, json: string|null, credentials: string}} call The call; `json` is null without a body.
- * @return {string} The snippet.
+ * @param {{verb: string, json: string|null, credentials: string}} call The call.
+ * @return {string[]} The lines.
  */
-function fetchSample({ verb, url, json, credentials }) {
+function fetchOptions({ verb, json, credentials }) {
 	const options = [
 		'\tmethod: ' + jsString(verb) + ',',
 		'\theaders: {',
@@ -194,9 +194,19 @@ function fetchSample({ verb, url, json, credentials }) {
 	if (json !== null) {
 		options.push('\tbody: JSON.stringify(' + json.replace(/\n/g, '\n\t') + '),')
 	}
+	return options
+}
+
+/**
+ * The `fetch` snippet for a call.
+ *
+ * @param {{verb: string, url: string, json: string|null, credentials: string}} call The call; `json` is null without a body.
+ * @return {string} The snippet.
+ */
+function fetchSample({ verb, url, json, credentials }) {
 	return [
 		'const response = await fetch(' + jsString(url) + ', {',
-		...options,
+		...fetchOptions({ verb, json, credentials }),
 		'})',
 		'const data = await response.json()',
 	].join('\n')

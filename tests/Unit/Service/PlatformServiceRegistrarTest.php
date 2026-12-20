@@ -23,6 +23,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Db\DbRegistrar
  * @uses \OCA\OpenRegister\Db\ServiceAliases
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 final class PlatformServiceRegistrarTest extends TestCase {
 
 	/**

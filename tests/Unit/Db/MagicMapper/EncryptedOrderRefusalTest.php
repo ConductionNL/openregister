@@ -72,6 +72,18 @@ class EncryptedOrderRefusalTest extends TestCase {
 		}
 	}//end testASecondSchemaIsChecked()
 
+	public function testAPairWithoutASchemaIsSkippedAndTheNextOneStillChecked(): void {
+		$this->expectException(EncryptedFieldSortException::class);
+
+		(new EncryptedOrderRefusal(order: ['bsn' => 'asc']))->check(schemas: [null, $this->encrypted(name: 'bsn')]);
+	}//end testAPairWithoutASchemaIsSkippedAndTheNextOneStillChecked()
+
+	public function testOnlyPairsWithoutASchemaPass(): void {
+		(new EncryptedOrderRefusal(order: ['bsn' => 'asc']))->check(schemas: [null, null]);
+
+		$this->addToAssertionCount(1);
+	}//end testOnlyPairsWithoutASchemaPass()
+
 	public function testADigitOnlyPropertyIsRefused(): void {
 		$this->expectException(EncryptedFieldSortException::class);
 

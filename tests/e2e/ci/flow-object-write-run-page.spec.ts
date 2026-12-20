@@ -1460,7 +1460,19 @@ test.describe('flow-object-write-node: guards that hold whatever the step says',
 		page,
 	}) => {
 		const key = `/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/openregister/flowObjectWriteMaxWrites?format=json`
-		const set = await admin.post(key, { form: { value: '2' } })
+		// The provisioning config routes demand a password confirmed in the last
+		// 30 minutes. The shared admin context rides the session cookie of its
+		// first request, which this late in the file is older than that, so the
+		// write goes through a context of its own: a fresh basic-auth login.
+		const config = await pwRequest.newContext({
+			baseURL: BASE,
+			extraHTTPHeaders: {
+				Authorization: `Basic ${Buffer.from(`${ADMIN}:${ADMIN_PASS}`).toString('base64')}`,
+				'OCS-APIRequest': 'true',
+				Accept: 'application/json',
+			},
+		})
+		const set = await config.post(key, { form: { value: '2' } })
 		expect(
 			set.ok(),
 			`setting the instance cap failed: ${await set.text()}`,
@@ -1490,7 +1502,8 @@ test.describe('flow-object-write-node: guards that hold whatever the step says',
 			expect(await errorOf(row)).toContain('write cap of 2')
 			expect(await find('item', 'sourceId', tag)).toHaveLength(2)
 		} finally {
-			await admin.delete(key)
+			await config.delete(key)
+			await config.dispose()
 		}
 	})
 })

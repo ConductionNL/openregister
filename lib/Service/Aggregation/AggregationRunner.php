@@ -76,6 +76,7 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaTarget;
+use OCA\OpenRegister\Support\NumericValue;
 
 /**
  * Runs a named aggregation against a schema.
@@ -1648,7 +1649,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		foreach ($groups as $index => $group) {
 			$value = ($group['value'] ?? null);
 			if ($value !== null) {
-				$running += $value;
+				$running = NumericValue::add(left: $running, right: $value);
 			}
 
 			$groups[$index]['cumulative'] = $running;
@@ -2454,7 +2455,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		$direction = self::direction(wantMax: $wantMax);
 		$best      = null;
 		// Start beyond every date (-INF for the latest, INF for the earliest), so the first date wins.
-		$bestStamp = (-$direction * INF);
+		$bestStamp = ((float) -$direction * INF);
 		// A row without the column holds no date, so only the rows that have it are read.
 		foreach (array_column($rows, $field) as $value) {
 			$stamp = self::dateStamp(value: $value);
@@ -2582,7 +2583,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return null;
 		}
 
-		return ($sum / $count);
+		return ($sum / (float) $count);
 	}//end avg()
 
 	/**
@@ -4036,7 +4037,8 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	private static function nativeGroupValue(mixed $raw, string $metric): int|float|null {
-		if ($metric !== 'count' && is_string($raw) === true) {
+		if ($metric !== 'count' && (is_string($raw) === true || is_float($raw) === true)) {
+			// SQLite hands SUM/AVG over a REAL column back as a PHP float: an (int) cast turned 1.5 into 1.
 			return (float) $raw;
 		}
 
@@ -4251,7 +4253,8 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return int|float|null The coerced value.
 	 */
 	private function coerceAggregateValue(mixed $raw, string $metric): int|float|null {
-		if ($metric !== 'count' && is_string($raw) === true) {
+		if ($metric !== 'count' && (is_string($raw) === true || is_float($raw) === true)) {
+			// SQLite hands SUM/AVG over a REAL column back as a PHP float: an (int) cast turned 1.5 into 1.
 			return (float)$raw;
 		}
 

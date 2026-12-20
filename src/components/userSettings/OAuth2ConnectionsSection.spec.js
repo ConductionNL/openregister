@@ -48,7 +48,17 @@ import axios from '@nextcloud/axios'
  * @return {*} The invocation result.
  */
 function callMethod(key, ctx, ...args) {
-	return OAuth2ConnectionsSection.methods[key].apply(ctx, args)
+	const { methods } = OAuth2ConnectionsSection
+	// Sibling methods the unit calls resolve to the real ones unless the test stubbed them.
+	for (const name of Object.keys(methods)) {
+		if (!(name in ctx)) {
+			Object.defineProperty(ctx, name, {
+				value: (...rest) => methods[name].apply(ctx, rest),
+				enumerable: false,
+			})
+		}
+	}
+	return methods[key].apply(ctx, args)
 }
 
 /**
