@@ -45,7 +45,7 @@ final class AllErrorsAllOfKeyword extends AllOfKeyword {
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
 	public function __construct(AllOfKeyword $keyword) {
-		parent::__construct($keyword->value);
+		parent::__construct(value: $keyword->value);
 	}//end __construct()
 
 	/**

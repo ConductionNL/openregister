@@ -45,7 +45,7 @@ final class AllErrorsObjectSchema extends ObjectSchema {
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
 	public function __construct(ObjectSchema $schema) {
-		parent::__construct($schema->info(), null, $schema->types, $schema->before, $schema->after);
+		parent::__construct(info: $schema->info(), keywordValidator: null, types: $schema->types, before: $schema->before, after: $schema->after);
 	}//end __construct()
 
 	/**
