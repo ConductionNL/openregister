@@ -1274,6 +1274,7 @@ condition. PHP callers SHALL pass the same tree through
 - **WHEN** a caller lists them with `_where` = AND(place eq Zuiddrecht, OR(industry in [horeca], industry in [detailhandel]))
 - **THEN** the 7 Zuiddrecht clients in horeca or detailhandel are returned
 - **AND** the total is 7
+- @e2e exclude query semantics with no screen of their own; run against a real sqlite table; asserted by phpunit:Db\MagicMapper\MagicSearchHandlerConditionGroupTest::testOnARealTableTheTreeReturnsTheSevenZuiddrechtClients
 
 #### Scenario: a group cannot widen what the caller may see
 
@@ -1300,6 +1301,7 @@ return an empty list or an unfiltered list in those cases.
 
 - **WHEN** a caller sends `_where` = AND(place eq Zuiddrecht, OR(branche eq horeca)) and the schema declares no `branche`
 - **THEN** the answer is 400 with path `$.children[1].children[0]`
+- @e2e exclude an HTTP refusal with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicSearchHandlerConditionGroupTest::testALeafTheSchemaCannotAnswerIsRefusedWithItsPathOnBothPaths and Middleware\ConditionGroupMiddlewareTest::testARefusedTreeAnswers400WithItsPath
 
 #### Scenario: a backend without support
 
