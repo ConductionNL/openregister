@@ -252,6 +252,7 @@ SHALL be refused whether or not that property's table holds rows.
 - **GIVEN** a search whose tables are all empty
 - **WHEN** the caller searches
 - **THEN** the answer SHALL be an empty page with total 0
+- @e2e exclude {a search result with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicMapperUnionRowProbeTest::testASearchOverTablesWithoutRowsIsEmptyWithoutAUnion (no table holds a row: the page is empty and the total 0, and only the row probe ran)}
 
 ### Requirement: A request that writes nothing in bulk does not read the packet size
 
