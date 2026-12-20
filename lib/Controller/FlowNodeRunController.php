@@ -52,6 +52,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\FlowLifecycleRefusalTrait;
+use OCA\OpenRegister\Controller\Support\FlowInvokableStep;
 use OCA\OpenRegister\Controller\Support\FlowNodeCall;
 use OCA\OpenRegister\Controller\Support\FlowNodeRunControllerServices;
 use OCA\OpenRegister\Db\FlowRun;
@@ -63,13 +64,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Flow\FlowDeadEndInterface;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefusedInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
-use OCA\OpenRegister\Service\Flow\FlowNodeRegistryInterface;
-use OCA\OpenRegister\Service\Flow\FlowPublishedGraphInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowUnattributedInterface;
-use OCA\OpenRegister\Service\Flow\IFlowDirectlyInvokable;
-use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Delegation\DelegationRefused;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
@@ -124,13 +121,6 @@ class FlowNodeRunController extends Controller {
 	private readonly FlowServiceInterface $flows;
 
 	/**
-	 * Resolves the flow's PUBLISHED
-	 *
-	 * @var FlowPublishedGraphInterface
-	 */
-	private readonly FlowPublishedGraphInterface $publishedGraphs;
-
-	/**
 	 * Resolves the live flow document (for
 	 *
 	 * @var FlowLocatorInterface
@@ -138,11 +128,11 @@ class FlowNodeRunController extends Controller {
 	private readonly FlowLocatorInterface $subjects;
 
 	/**
-	 * Resolves a
+	 * Finds a node's published step and whether its type may be invoked directly.
 	 *
-	 * @var FlowNodeRegistryInterface
+	 * @var FlowInvokableStep
 	 */
-	private readonly FlowNodeRegistryInterface $nodes;
+	private readonly FlowInvokableStep $steps;
 
 	/**
 	 * Queues and executes the one node.
@@ -192,9 +182,8 @@ class FlowNodeRunController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->userSession = $services->platform->userSession;
 		$this->flows = $services->graph->flows;
-		$this->publishedGraphs = $services->graph->publishedGraphs;
+		$this->steps = new FlowInvokableStep(publishedGraphs: $services->graph->publishedGraphs, nodes: $services->graph->nodes);
 		$this->subjects = $services->graph->subjects;
-		$this->nodes = $services->graph->nodes;
 		$this->runner = $services->execution->runner;
 		$this->objects = $services->execution->objects;
 		$this->schemas = $services->mappers->schemas;
@@ -411,10 +400,10 @@ class FlowNodeRunController extends Controller {
 			return new JSONResponse(['error' => 'No such flow: ' . $flowId], Http::STATUS_NOT_FOUND);
 		}
 
-		$step = $this->publishedStepOf(flowId: $flowId, nodeId: $nodeId);
+		$step = $this->steps->publishedStepOf(flowId: $flowId, nodeId: $nodeId);
 		$node = null;
 		if ($step !== null) {
-			$node = $this->invokableNode(type: (string)($step['type'] ?? ''));
+			$node = $this->steps->invokableNode(type: (string)($step['type'] ?? ''));
 		}
 
 		if ($node === null) {
@@ -445,78 +434,6 @@ class FlowNodeRunController extends Controller {
 
 		return true;
 	}//end flowVisible()
-
-	/**
-	 * The node's authored step in the flow's published graph.
-	 *
-	 * A flow with no published version at all answers null, folded into the
-	 * SAME 404 a missing node id gets rather than a distinct "not published"
-	 * answer — distinguishing them would let a caller probe whether a flow has
-	 * ever been published, which is not this endpoint's business to reveal.
-	 *
-	 * @param string $flowId The flow's uuid.
-	 * @param string $nodeId The node's id.
-	 *
-	 * @return array<string, mixed>|null The authored step, or null when unpublished or absent.
-	 *
-	 * @spec openspec/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
-	 */
-	private function publishedStepOf(string $flowId, string $nodeId): array|null {
-		$graph = $this->publishedGraphs->graphOf(flowId: $flowId);
-		if ($graph === null) {
-			return null;
-		}
-
-		return $this->publishedStep(graph: $graph, nodeId: $nodeId);
-	}//end publishedStepOf()
-
-	/**
-	 * The first step of the published graph with this node id.
-	 *
-	 * @param array  $graph  The published graph.
-	 * @param string $nodeId The node's id.
-	 *
-	 * @return array<string, mixed>|null The authored step, or null when the graph has none.
-	 *
-	 * @spec openspec/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
-	 */
-	private function publishedStep(array $graph, string $nodeId): array|null {
-		foreach ((array)($graph['nodes'] ?? []) as $candidate) {
-			if ((string)($candidate['id'] ?? '') === $nodeId) {
-				return $candidate;
-			}
-		}
-
-		return null;
-	}//end publishedStep()
-
-	/**
-	 * The registered node of this type, when it opted in to direct invocation.
-	 *
-	 * THE OPT-IN. A node type that has not implemented this is refused
-	 * identically to a node id that does not exist at all (spec.md's own
-	 * scenario) — there is no oracle for "exists but not invokable this
-	 * way" versus "no such node".
-	 *
-	 * @param string $type The node type.
-	 *
-	 * @return IFlowNode|null The node, or null when unknown or not invokable this way.
-	 *
-	 * @spec openspec/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
-	 */
-	private function invokableNode(string $type): IFlowNode|null {
-		try {
-			$node = $this->nodes->get(type: $type);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if (($node instanceof IFlowDirectlyInvokable) === false) {
-			return null;
-		}
-
-		return $node;
-	}//end invokableNode()
 
 	/**
 	 * Resolve the subject and require the caller's own update permission on
