@@ -138,6 +138,11 @@ class SearchIndexRowCountsTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-cases-and-documents
+	 *
+	 * @return void
+	 */
 	public function testRowsAreCountedInOneQueryAndSummedPerSlug(): void {
 		$counts = $this->service(
 			rows: ['oc_openregister_table_1_10' => 12000, 'oc_openregister_table_1_11' => 31902, 'oc_openregister_table_2_20' => 418]

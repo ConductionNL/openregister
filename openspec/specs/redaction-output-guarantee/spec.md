@@ -41,6 +41,7 @@ Every redacted copy `FileService::anonymizeDocument()` writes SHALL be verified 
 - **GIVEN** an output mode added without a verifier entry
 - **WHEN** the suite runs
 - **THEN** it fails, naming the mode
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Anonymisation\OutputModeCoverageTest::testEveryOutputModeHasAVerifierEntry and phpunit:Service\Anonymisation\OutputModeCoverageTest::testAnUndeclaredModeHasNoReader
 
 ### Requirement: Nothing is written until a person has checked it (REQ-RRS-002, carried from filinq REQ-RWB-02)
 

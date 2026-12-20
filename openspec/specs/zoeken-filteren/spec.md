@@ -1082,6 +1082,7 @@ The search index status SHALL answer `rowsInTables`, the rows of all tables in s
 #### Scenario: Cases and documents
 - WHEN the status is read and the tables in scope hold 12418 cases and 31902 documents
 - THEN it answers `rowsInTables` 44320 and `indexed` with `cases` 12418 and `documents` 31902
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Search\SearchIndexRowCountsTest::testRowsAreCountedInOneQueryAndSummedPerSlug
 
 #### Scenario: A table that cannot be counted
 - WHEN one table of the `documents` schema cannot be counted

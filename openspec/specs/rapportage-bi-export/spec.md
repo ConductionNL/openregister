@@ -222,6 +222,7 @@ All reporting endpoints MUST accept `from` and `to` date parameters for date ran
 - **WHEN** the API receives a trend request for the last 6 months with monthly interval
 - **THEN** each month MUST include the count, the previous month's count, and the percentage change
 - **AND** the first month in the range MUST have `previousCount: null` and `change: null`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Aggregation\AggregateReportPeriodsTest::testTrendCarriesThePreviousBucketAndTheChange
 
 ### Requirement: The system MUST support custom calculated metrics
 Report templates MUST support computed fields that derive values from existing properties using expressions (arithmetic, conditional, date arithmetic). Calculated metrics enable KPIs like "gemiddelde doorlooptijd" (average handling time) or "percentage op tijd afgehandeld" without requiring schema changes.
