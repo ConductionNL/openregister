@@ -1998,4 +1998,4 @@
 2026-12-20T20:42:15Z cc-8 end env-portal-match-1220 handoff only (context)
 2026-12-20T20:42:15Z cc-8 run-end 20m reason:context-full
 2026-12-20T20:52:18Z cc-7 end app-thematiq green:yes scenarios:unchanged perf:0 sig:75
-- 2026-12-20T20:52:18Z cc-7 run-end 36m reason:other: app-thematiq goal 4 batches done (75 units); remaining thematiq units need a design step (3-param value objects or a class split for phpmd headroom), and every other lane I checked was leased, waiting on merges/Ruben, or recently run lanes:app-thematiq
+- 2026-12-20T20:52:18Z cc-7 run-end 36m reason:other: 36m used on app-thematiq goal 4 (75 units in 14 batches, all verified and pushed); ~9 minutes were left, too short to set up another app (composer alone takes ~8 min here), so app-learniq/portaliq/keepiq/shillinq/buildiq/stackiq stay free for the next worker lanes:app-thematiq
