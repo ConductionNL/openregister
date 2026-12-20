@@ -74,3 +74,4 @@
 - 2026-12-20T18:57:44Z rn-3 run-end 25m reason:other: openregister coverage batch pushed; candidate scenarios left mostly need stronger tests, context kept small lanes:app-openregister
 2026-12-20T19:47:25Z rn-3 start
 2026-12-20T21:46:50Z rn-3 start
+2026-12-20T21:47:30Z rn-3 end perf-nextcloud-vue nothing buildable, released
