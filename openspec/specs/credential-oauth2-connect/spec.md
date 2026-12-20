@@ -48,6 +48,7 @@ A refused start SHALL answer with the status of its cause: 400 for a request tha
 - **WHEN** a start registers a new client at a per-instance provider's server and a later step fails
 - **THEN** the client credential that start minted is deleted, its stored secret first
 - **AND** a client the start reused rather than minted is left in place
+- @e2e exclude {a failure path with no screen of its own; asserted by phpunit:Controller\CredentialOauth2ControllerTest::testAStartThatFailsAfterMintingAClientRemovesIt (the minted client is discarded), ::testAFailedStartLeavesAClientItDidNotMintAlone (a reused client is left) and phpunit:Service\Credential\OAuth2ConnectionRepositoryTest::testADiscardDeletesTheSecretBeforeTheObject (the stored secret goes first)}
 
 #### Scenario: A start that fails after storing its state withdraws it
 
