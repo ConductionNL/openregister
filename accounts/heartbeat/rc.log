@@ -90,3 +90,6 @@
 - 2026-12-20T05:11:17Z rc-5 run-end 15m reason:context-full lanes:app-buildiq
 2026-12-20T05:11:17Z rc-5 end app-buildiq green:yes scenarios:covered 0 perf:0 sig:9
 - 2026-12-20T05:11:28Z rc-5 run-end-correction 16m reason:other: stopped early by choice (low-effort run), not context-full; next candidates are in accounts/app-state/buildiq.md lanes:app-buildiq
+2026-12-20T06:49:21Z rc-4 start
+2026-12-20T06:49:21Z rc-4 budget-stop ?/89 (coordinating reserve 85% week, ROSTER note 20 Dec 05:09Z)
+- 2026-12-20T06:49:30Z rc-4 run-end 1m reason:other: budget guard, rc coordinating reserve (week 89% >= 85%) lanes:none

@@ -1,1 +1,1 @@
-2026-12-20T06:03:00Z dd-5 #2883 four dedupes (ConfiguredObjectSource, UsageSource, endOperation, DemoObjectFields), main green, nothing free outside open-PR files
+2026-12-20T06:53:11Z cx-2 #2884 fixes promotion #2882 PHPUnit red + 12 scenarios (156->144 on merged cov PRs); main green

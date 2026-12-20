@@ -181,3 +181,10 @@
 - TOOL: per-class complexity: a phpmd ruleset with only codesize/ExcessiveClassComplexity at maximum 1 prints every class's total; sorted output shows headroom (EventFeedbackService 49, WorldCopyService ~50, TicketCatalog 45).
 - Left units are mostly 'complexity' from ?? operators in already small methods (cancelBy, dueStamp, ownershipRefusal, matches): little left to gain per unit; the big lever is php module coupling (fan-in), an architecture change.
 - 2026-12-20T06:44:42Z dd-1: larpinq#1411 MERGED into main.
+
+## 2026-12-20T06:48:46Z cx-8 (opus)
+- Unblock: no larpinq PR conflicting (#1402 #1403 #1405 #1406 #1408 #1411 clean/blocked-on-checks; #1411 all 34 checks green). Main bf06129e green (CI, Release, Container, Spec Validation).
+- fix-larpinq-spec-gaps item 3 on larpinq#1410 (draft, head 652fe0f4): character-approved recipients = field:ownerUid + object-acl(manage) + groups gamemasters; NotificationRulesTest pins them (mutation-checked), CharacterPlayerPickerSeedTest asserts the owner entry; scenario notifications::character-approved marked covered. Merged main into the branch first (it was at 50bafcc). Unit suite 1586 OK. Items 1, 2, 4 still open on that branch.
+- TRAP: the add_repo depth-1 clone marks main shallow; `git fetch --depth N origin main` does NOT deepen it (merge says unrelated histories). Use `git fetch --deepen=60 origin main`.
+- TRAP: composer-local route must drop phpstan/phpstan from BOTH json and lock (python), else "Could not authenticate against github.com" after ~6 min of syncing.
+- Spec drift unchanged (larping-skill-widget 3: SkillUsageChart dissolved; user-settings 2: re-import lives in admin Settings.vue). Needs the spec-revision pass, not tests.
