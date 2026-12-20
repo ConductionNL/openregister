@@ -185,11 +185,13 @@ per file actually changed, and a file left unchanged SHALL write none.
 - **GIVEN** an object with six files, three of them badly named
 - **WHEN** the three are renamed and saved together
 - **THEN** all three are renamed and three audit entries are written
+- @e2e exclude {the form's save result and audit writes are asserted in unit tests; asserted by phpunit:Files\Service\File\FileMetadataFormHandlerTest::testThreeRenamesWriteThreeEntries (six rows, three renamed, exactly three renames and three logFileAction calls, three unchanged)}
 
 #### Scenario: nothing changed, nothing recorded
 
 - **GIVEN** the same form saved with no edits
 - **THEN** no audit entry is written
+- @e2e exclude {the form's save result and audit writes are asserted in unit tests; asserted by phpunit:Files\Service\File\FileMetadataFormHandlerTest::testSavingWithNoEditsWritesNothing (no rename, no metadata change, no logFileAction)}
 
 ### Requirement: A read made on a person's behalf names its cause as a lookup
 
