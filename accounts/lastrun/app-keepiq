@@ -1,1 +1,1 @@
-2026-12-20T16:08:54Z dd-7 app-keepiq green:yes scenarios:uncovered 126->124, 19 classes got tests, gate-113 17->14 (keepiq#2342 d686d690)
+2026-12-20T17:17:46Z cx-4 keepiq#2342 gate-113 14->0, gate-19 181->160 (13 new mutation-checked vitest + re-cites); fix PR keepiq#2351 (logout deletes the app password); drift QUESTIONs queued

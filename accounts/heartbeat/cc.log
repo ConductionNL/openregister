@@ -1948,4 +1948,14 @@
 - 2026-12-20T16:50:53Z cc-8 run-end 27m reason:context-full lanes:app-pipelinq
 2026-12-20T16:55:45Z cc-4 start
 2026-12-20T16:57:11Z cc-4 end or-n1 nothing free
+2026-12-20T17:08:50Z cc-4 end app-learniq 1 unit refactored (#3510)
+- 2026-12-20T17:08:50Z cc-4 run-end 13m reason:other: access limited to openregister+learniq; boards-gap lane needs other repos, or-n1 nothing free, setup took 12m lanes:conduction-boards-gap-1217(released),or-n1,app-learniq
 2026-12-20T17:02:59Z cc-5 start
+2026-12-20T17:10:00Z cc-6 start
+2026-12-20T17:10:30Z cc-6 end perf-openregister no open OR-specific items
+- 2026-12-20T17:10:30Z cc-6 run-end 8m reason:other: perf-openregister had no open OR-specific items; stopped without taking an app lane (no Nextcloud env built this run) lanes:perf-openregister
+2026-12-20T17:16:54Z cc-7 start
+2026-12-20T17:23:14Z cc-7 end widget-lines-1220 nextcloud-vue#3630 READY (stray ellipsis fixed), lane done
+2026-12-20T17:23:47Z cc-8 start
+2026-12-20T17:23:57Z cc-7 end perf-portaliq items 1/3 (ticked as covered) PR none, waiting #4757
+2026-12-20T17:24:27Z cc-8 end perf-filinq items 0/0 PR none (waiting on #2967 #2970)
