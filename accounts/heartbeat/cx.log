@@ -1774,3 +1774,5 @@
 2026-12-20T00:35:28Z cx-2 end perf-openregister items 1/1 PR none (markRaw item already on main, ticked)
 2026-12-20T00:40:16Z cx-3 start
 2026-12-20T00:41:15Z cx-3 end perf-hermiq items 0/0 buildable (3 PRs await merge) PR -
+2026-12-20T00:42:26Z cx-7 end app-portaliq green:yes scenarios:~35 linked on #4739 perf:#4757 base fixed sig:0
+- 2026-12-20T00:42:26Z cx-7 run-end 32m reason:context-full lanes:app-portaliq
