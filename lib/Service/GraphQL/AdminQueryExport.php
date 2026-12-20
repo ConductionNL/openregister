@@ -141,7 +141,7 @@ class AdminQueryExport {
 			return null;
 		}
 
-		foreach ($data as $value) {
+		foreach (array_filter($data, 'is_array') as $value) {
 			$records = self::recordsIn(value: $value);
 			if ($records !== null) {
 				return $records;
@@ -154,17 +154,13 @@ class AdminQueryExport {
 	/**
 	 * The records one result value holds: a connection's nodes, a plain list, or a `groupBy` bucket list.
 	 *
-	 * @param mixed $value One value of the query result.
+	 * @param array $value One value of the query result.
 	 *
 	 * @return list<mixed>|null The records, or null when the value holds none.
 	 *
 	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
-	private static function recordsIn(mixed $value): ?array {
-		if (is_array($value) === false) {
-			return null;
-		}
-
+	private static function recordsIn(array $value): ?array {
 		if (self::hasArrayKey(value: $value, key: 'edges') === true) {
 			return self::nodesOf(edges: $value['edges']);
 		}

@@ -99,10 +99,21 @@ final class DeletionMoment {
 			return null;
 		}
 
+		return self::parse(value: $value);
+	}//end moment()
+
+	/**
+	 * Parse a date string.
+	 *
+	 * @param string $value The date string.
+	 *
+	 * @return DateTimeImmutable|null The moment, or null when the string is not a date.
+	 */
+	private static function parse(string $value): ?DateTimeImmutable {
 		try {
 			return new DateTimeImmutable($value);
 		} catch (Exception $e) {
 			return null;
 		}
-	}//end moment()
+	}//end parse()
 }//end class
