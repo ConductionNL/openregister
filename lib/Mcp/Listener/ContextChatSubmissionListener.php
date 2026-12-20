@@ -505,12 +505,11 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 			return;
 		}
 
-		$text = new ContextChatItemText();
 		$item = new ContentItem(
 			itemId: $uuid,
 			providerId: ContentProviderInterface::PROVIDER_ID,
-			title: $text->title(object: $object),
-			content: $text->content(candidate: $candidate),
+			title: (new ContextChatItemText())->title(object: $object),
+			content: (new ContextChatItemText())->content(candidate: $candidate),
 			documentType: 'text/plain',
 			lastModified: $lastModified,
 			users: $audience
