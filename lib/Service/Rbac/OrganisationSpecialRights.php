@@ -122,7 +122,16 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 		private readonly LoggerInterface $logger,
 		private readonly IGroupManager $groupManager,
 	) {
-		$this->scope = new SpecialRightEntryScope(
+		$this->scope = $this->entryScope();
+	}//end __construct()
+
+	/**
+	 * The entry scope, reading a register's or schema's names through this class's mappers.
+	 *
+	 * @return SpecialRightEntryScope The scope.
+	 */
+	private function entryScope(): SpecialRightEntryScope {
+		return new SpecialRightEntryScope(
 			registerNames: fn (string $id): array => $this->namesOf(
 				id: $id,
 				load: fn (string $id): Register => $this->registers->find(id: $id, _rbac: false, _multitenancy: false)
@@ -132,7 +141,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 				load: fn (string $id): Schema => $this->schemas->find(id: $id, _rbac: false, _multitenancy: false)
 			)
 		);
-	}//end __construct()
+	}//end entryScope()
 
 	/**
 	 * Whether a caller holds a special right on one record.
