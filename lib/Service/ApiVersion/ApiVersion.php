@@ -190,7 +190,7 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 		// than any of them.
 		$this->successor = self::optionalIdentifier(value: $lifecycle->successor, field: 'successor');
 
-		$this->pathPrefixes = self::normalisePrefixes(values: $pathPrefixes);
+		$this->pathPrefixes = (new ApiVersionPrefixes())->normalise(values: $pathPrefixes);
 		$this->description = trim($description);
 
 		$this->requireStatusIsComplete();
@@ -523,53 +523,6 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 		return $parsed->format('Y-m-d');
 
 	}//end normaliseDate()
-
-	/**
-	 * Normalise declared path prefixes.
-	 *
-	 * @param array<int, mixed> $values The declared prefixes.
-	 *
-	 * @throws InvalidArgumentException When no usable prefix remains.
-	 *
-	 * @return array<int, string> The normalised prefixes.
-	 */
-	private static function normalisePrefixes(array $values): array {
-		$normalised = [];
-		foreach ($values as $value) {
-			$prefix = self::normalisedPrefix(value: $value);
-			if ($prefix !== null) {
-				$normalised[] = $prefix;
-			}
-		}
-
-		if ($normalised === []) {
-			throw new InvalidArgumentException('An API version must declare at least one path prefix.');
-		}
-
-		return array_values(array_unique($normalised));
-
-	}//end normalisePrefixes()
-
-	/**
-	 * One declared path prefix with a single leading slash and no trailing one; null for a non-string or blank.
-	 *
-	 * @param mixed $value The declared prefix.
-	 *
-	 * @return string|null The prefix.
-	 */
-	private static function normalisedPrefix(mixed $value): ?string {
-		if (is_string($value) === false) {
-			return null;
-		}
-
-		$trimmed = trim($value);
-		if ($trimmed === '') {
-			return null;
-		}
-
-		return ('/' . trim($trimmed, '/'));
-
-	}//end normalisedPrefix()
 
 	/**
 	 * Coerce a declaration value to a string.

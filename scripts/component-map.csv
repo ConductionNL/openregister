@@ -2053,6 +2053,7 @@ Service/ApiCaller/IpRange.php,75,Service,Platform,Platform/Service/ApiCaller/IpR
 Service/ApiVersion/ApiCapabilitiesService.php,107,Service,Service,Service/ApiVersion/ApiCapabilitiesService.php,0,263,Core
 Service/ApiVersion/ApiContractService.php,58,Service,Service,Service/ApiVersion/ApiContractService.php,0,,Core
 Service/ApiVersion/ApiVersion.php,190,Service,Service,Service/ApiVersion/ApiVersion.php,0,127,Core
+Service/ApiVersion/ApiVersionPrefixes.php,,Service,,,,,Core
 Service/ApiVersion/ApiVersionCatalogue.php,147,Service,Service,Service/ApiVersion/ApiVersionCatalogue.php,0,197,Core
 Service/ApiVersion/ApiVersionNegotiation.php,23,Service,Service,Service/ApiVersion/ApiVersionNegotiation.php,0,,Core
 Service/ApiVersion/ApiVersionNegotiator.php,75,Service,Service,Service/ApiVersion/ApiVersionNegotiator.php,0,320,Core
