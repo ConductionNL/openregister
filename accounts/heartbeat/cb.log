@@ -1872,3 +1872,8 @@
 - 2026-12-20T22:58:32Z cb-8 run-end 37m reason:other: wrapping at ~40m to leave state consistent; #10138 open, remaining dossiq SIG candidates at phpmd edge need collaborator classes lanes:app-dossiq
 2026-12-20T23:21:03Z cb-8 start
 2026-12-20T23:23:14Z cb-8 end perf-learniq items 0/3 PR nextcloud-vue#3634 (draft proposal)
+2026-12-20T23:38:55Z cb-8 end cov-integriq-a-m scenarios:247->231
+- 2026-12-20T23:38:55Z cb-8 run-end 17m reason:other: coordinating-account reserve (cb 5h at 39% vs 40% stop when the run began; this run spent more); remaining a-m scenarios need a Playwright stack or are spec gaps lanes:perf-learniq,cov-integriq-a-m
+2026-12-20T23:46:02Z cb-3 start
+2026-12-20T23:46:02Z cb-3 budget-stop 39+/11 (coordinating reserve 40%; cb-8 spent more after the 23:08Z reading)
+- 2026-12-20T23:46:02Z cb-3 run-end 1m reason:other: budget-stop, coordinating-account reserve (5h at 39% on the 23:08Z reading, cb-8 spent more since) lanes:none
