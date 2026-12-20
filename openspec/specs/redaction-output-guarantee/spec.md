@@ -24,12 +24,14 @@ Every redacted copy `FileService::anonymizeDocument()` writes SHALL be verified 
 - **GIVEN** an output PDF whose earlier revision still holds the name
 - **WHEN** it is verified
 - **THEN** the verdict is `leaking`, naming the route `incremental_update` and a count of one
+- @e2e exclude {a verifier verdict with no screen of its own; asserted by phpunit:Service\Anonymisation\RedactionIrreversibilityVerifierTest::testAnIncrementalUpdateKeepingTheValueIsLeaking (an earlier revision holding the name gives leaking with a count of one on incremental_update)}
 
 #### Scenario: an unreadable copy is not clean
 
 - **GIVEN** written bytes that cannot be parsed, or an empty list of redacted values
 - **WHEN** they are verified
 - **THEN** the verdict is `unverifiable` and `mayBePublished` is false
+- @e2e exclude {a verifier verdict with no screen of its own; asserted by phpunit:Service\Anonymisation\RedactionIrreversibilityVerifierTest::testUnparsableBytesAreUnverifiable (unparsable PDF and DOCX bytes are unverifiable with mayBePublished false) and phpunit:Service\Anonymisation\RedactionIrreversibilityVerifierTest::testNoValuesIsUnverifiable (an empty or unusable value list is unverifiable and not publishable)}
 
 #### Scenario: a leaking copy cannot be published by any path
 - **GIVEN** an anonymised output whose verdict is `leaking`
@@ -57,18 +59,21 @@ Every redacted copy `FileService::anonymizeDocument()` writes SHALL be verified 
 - **GIVEN** the setting on and an unreviewed file
 - **WHEN** another app calls `FileService::anonymizeDocument()` directly, as opencatalogi's `DocumentRedactor` does
 - **THEN** it is refused by the same rule and nothing is written
+- @e2e exclude {a service-level refusal with no screen of its own; asserted by phpunit:Service\Anonymisation\ReviewGateTest::testADirectServiceCallIsRefusedWithoutWriting (FileService::anonymizeDocument on an unreviewed file throws review-required and the handler never writes)}
 
 #### Scenario: re-detecting with a different finding needs a new check
 
 - **GIVEN** a document checked by `j.devries` on 2026-10-01
 - **WHEN** detection is re-run and finds one name more
 - **THEN** output is refused again, saying it was checked by `j.devries` on 2026-10-01 before the detection changed
+- @e2e exclude {a gate refusal with no screen of its own; asserted by phpunit:Service\Anonymisation\ReviewGateTest::testADifferentRunMakesTheMarkStale (one more detected name makes the mark stale; the message says it was checked by j.devries on 2026-10-01, before the detection changed)}
 
 #### Scenario: an app token cannot check a document
 
 - **GIVEN** a call without a user session, or with a machine credential
 - **WHEN** it posts a review mark
 - **THEN** it is refused with 403
+- @e2e exclude {an API refusal with no screen of its own; asserted by phpunit:Controller\ReviewMarkControllerTest::testASystemOrTokenCallerCannotSetAMark (no session and an app-password login both answer 403 and no mark is inserted)}
 
 ### Requirement: Spreadsheets and slides are sanitised like documents (REQ-RRS-003)
 
@@ -125,3 +130,4 @@ For PDF, DOCX, ODT, XLSX and PPTX, title, subject, keywords, description and tex
 - **GIVEN** the default setting `keep`
 - **WHEN** a redacted copy is published
 - **THEN** no deletion date is set and the custody statement says the original is kept as the record
+- @e2e exclude {a retention setting with no screen of its own; asserted by phpunit:Db\OriginalCustodyTest::testKeepSchedulesNothing (default keep publishes and schedules no deletion) and phpunit:Db\OriginalCustodyTest::testByDefaultTheStatementSaysTheOriginalIsKept (retention keep, deletionDate null, status kept)}

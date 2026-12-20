@@ -58,12 +58,14 @@ the proof record).
 
 - **WHEN** the transferred object is later destroyed by the destruction workflow
 - **THEN** the proof-of-transfer record remains retrievable with its full content
+- @e2e exclude {a register shape with no screen of its own; asserted by phpunit:Settings\EdepotTransferRegisterJsonTest::testAProofHasNoRelationADestructionCouldCascadeAlong (the proof holds objectUuid as a plain string with no relation a destruction could cascade along, in the e-Depot register and not in the source's)}
 
 #### Scenario: Proof records cannot be altered
 
 
 - **WHEN** any caller attempts to modify a proof-of-transfer record
 - **THEN** the write is refused; corrections happen only as new audited annotations, never in-place edits
+- @e2e exclude {a write refusal with no screen of its own; asserted by phpunit:Settings\EdepotTransferRegisterJsonTest::testAProofIsImmutableAndNamesWhatItAttests (the shipped edepotTransferProof schema is appendOnly) and phpunit:Service\AppendOnlyTest::testSaveObjectUpdateRejectedOnAppendOnlySchema (an update of an object on an appendOnly schema is refused)}
 
 #### Scenario: Failed transfers produce no proof
 
