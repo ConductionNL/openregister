@@ -106,3 +106,5 @@
 2026-12-20T00:57:07Z dd-3 end app-keepiq green:yes scenarios:covered 201->173 uncovered perf:0 sig:0
 - 2026-12-20T00:57:07Z dd-3 run-end 29m reason:other: wrapped up at a clean push point with context filling (28 keepiq scenarios pushed) lanes:perf-decidiq(nothing open),app-keepiq
 2026-12-20T01:02:53Z dd-8 start
+2026-12-20T01:07:49Z dd-4 end app-portaliq green:yes (main running, last green) scenarios:785->780 uncovered perf:0 sig:0
+- 2026-12-20T01:07:49Z dd-4 run-end 32m reason:other: three lanes worked (perf-learniq PR learniq#3509, perf-openregister sweep clean, app-portaliq #4754 unblocked + 5 scenarios); remaining portaliq candidates need new tests, left as NEXT for the following owner lanes:perf-learniq,perf-openregister,app-portaliq
