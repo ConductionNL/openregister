@@ -296,3 +296,12 @@
 
 ## 2026-12-20T14:12Z rn-6 (sonnet), app-keepiq, short
 - Main e33de176 all workflows success. #2342/#2343/#2345/#2346 open, none conflicting. Goals 2-4 as per rn-5: nothing small left. Switched to app-integriq.
+
+## 2026-12-20T16:08:54Z dd-7 (opus), app-keepiq, goal 2
+- Goal 1: main e33de176 all checks success; #2342/#2343/#2345/#2346 clean, nothing conflicting.
+- keepiq#2342 (cov-keepiq-1219h) head d686d690, +2 commits, one push each:
+  - 4b8129c1: unit tests for the lib classes that had no test reference and carry logic: HandoverIds, KeepiqPage, StaleShareSourceException, LinkShareReminderJob, ExpiryPolicyInput, RootRenewalTime, PortalSubjectForgottenEvent, ClientDirectoryRequestedEvent, HandoverSubjects, plus tests/Unit/Support/ParameterObjectsTest (8 parameter objects + AppIdentity). 36 tests, 10 mutations killed. Lib classes without a test reference 87 -> 68; all 68 left are interfaces in lib/Kernel/Contracts (nothing to test).
+  - d686d690: emergency-access 'Contact without a granted request cannot read...' and team-folder-sharing 'The leaver's link shares pass to the successor' linked to green PHPUnit (the latter against a real DB); 3 stale MCP citations in mcp-metadata-surface fixed. gate-19 uncovered 126 -> 124; gate-113 unresolved 17 -> 14.
+- Full tests/Unit 7268 OK before push. DB tests (255 skipped without NC) run once keepiq sits at /opt/nextcloud-35/apps/keepiq of an INSTALLED NC: occ maintenance:install --database=sqlite, mv the checkout there, occ app:enable keepiq. 9/9 LinkShareOwnerTransferTest green that way.
+- Left for gate-113 (14 unresolved): client-libraries:18 cites a Python class (exists in sdk/python/tests/test_client.py; gate does not resolve it); 13 extension-* exclusions cite tests/extension/*.spec.js files that no longer exist anywhere. Several of those requirements drifted from the code (extension-baseline 'One match rule' vs the matcher's URL modes + last-used sort; extension-clipboard 'Page by page' second half: sync.ts pages to the server total and has no 100,000 cap or failure message). Needs a per-scenario decision (re-cite, write a vitest, or fix the spec), not a mechanical rename. NOTE queued.
+- Not coverable here: emergency-access/encrypted-attachments/secret-version-history 'dispatches a ... event' scenarios name events that do not exist in lib (spec drift); secret-version-history 'view-only holder cannot restore' says 428, code and tests answer 403 (drift); federated-sharing 'Bob's share follows...' lacks a test for Dave's save of his own copy writing Bob's share.
