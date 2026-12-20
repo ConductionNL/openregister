@@ -25728,3 +25728,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T04:25:58Z integriq-d1 HALTED
 - 2026-12-20T04:26:20Z or-mod-lander HALTED (13 Dec halt, no WORKER= in routine trig_01Jk3WbwmWHssk3s7iYFwdxb; nothing unpushed, no lease held, nothing landed; routine still fires hourly, pause it) [skip ci]
 - 2026-12-20T04:27Z or-unit-U08 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-20T04:29:58Z perf-dossiq (pool rc-1) READY nextcloud-vue#3622 (non-draft, into development; shared remote-reads memo per record, decided 03:41Z)
