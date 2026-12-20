@@ -380,3 +380,9 @@
 - NOT A GAP: src/registry.js 50% = the lazy () => import() loaders, never run in unit tests by design (registryLazy.spec.js).
 - cb-6's 'NEXT vitest gaps' list is stale: TestSourceModal and EndpointFormFields are covered apart from handlers.
 - NEXT: PromotePreviewModal (lines 123 rebind v-model, 164 override checkbox, 188/203 loading icons, 642 onClose; see promotePreviewModalGolden.spec.js for the mount), DeveloperPortalPage (5 lines), SynchronizationDetailPage (5), outlook/pane.js (5), RuleDetailPage (6), EndpointFormFields (7), SourceFormFields lines 104/249/299/328 (per-user switch, SMS/post field @update).
+
+## 2026-12-20T23:43:41Z rn-1 (sonnet) app-integriq
+- Goal 1: main CI pending on 186981ec, no conflicting PRs.
+- Goal 2 (vitest): fixed the one red test on feature/test-coverage (outlookPaneSignIn, stale since a4c969af). New: promotePreviewModalTemplate.spec.js (6 tests), githubAppCreate.spec.js (9 tests; the component had no spec; mutants killed). Full vitest 3110 OK.
+- BLOCKED: git push refused by auto mode. Work is in accounts/parked/integriq-cov-rn1-20261220.patch. Apply: git checkout -b feature/cov-integriq-rn1-20261220 origin/feature/test-coverage && git am <patch>; push; PR into feature/test-coverage.
+- NEXT vitest gaps (missed statements): EndpointFormFields 9, RuleDetailPage 7, RuleEditorModal 7, AddEndpointRuleModal 7, outlook/pane.js 6, SourceFormFields 6, JobFormFields 6, SaveObjectForm 5, office/pane.js 5.

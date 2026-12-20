@@ -30292,3 +30292,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T23:26:00Z integriq-d1 HALTED
 - 2026-12-20T23:27Z or-unit-U08 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-20T23:30Z or-unit-U13 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-20T23:43:41Z app-integriq (pool rn-1) BLOCKED: auto mode refused git push of feature/cov-integriq-rn1-20261220 to ConductionNL/integriq (not retried, rule 3). 3 commits on feature/test-coverage 02ad8736 saved as accounts/parked/integriq-cov-rn1-20261220.patch (git am): promotePreviewModalTemplate.spec.js, githubAppCreate.spec.js (new, mutation-checked), and a fix of outlookPaneSignIn.spec.js, which is RED on feature/test-coverage since a4c969af (expects '' where the code now keeps 'Failed'). Full vitest 3110 green, lint 0 errors.
