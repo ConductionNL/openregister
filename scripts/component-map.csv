@@ -3758,6 +3758,7 @@ Service/Task/TaskForm.php,36,Service,Work,Work/Service/Task/TaskForm.php,9,,Proc
 Service/Task/TaskFormCompletion.php,174,Service,Work,Work/Service/Task/TaskFormCompletion.php,3,,Processes
 Service/Task/TaskFormReader.php,228,Service,Work,Work/Service/Task/TaskFormReader.php,9,97,Processes
 Service/Task/TaskFormResolver.php,195,Service,Work,Work/Service/Task/TaskFormResolver.php,2,,Processes
+Service/Task/TaskStepConfig.php,,Service,,,,,Processes
 Service/Task/TaskInboxService.php,203,Service,Work,Work/Service/Task/TaskInboxService.php,3,118,Processes
 Service/Task/TaskMetricsProvider.php,25,Service,Platform,Platform/Service/Task/TaskMetricsProvider.php,0,,Processes
 Service/Task/TaskPerformerResolver.php,121,Service,Work,Work/Service/Task/TaskPerformerResolver.php,0,,Processes

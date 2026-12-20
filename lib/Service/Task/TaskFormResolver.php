@@ -237,7 +237,7 @@ class TaskFormResolver implements TaskFormResolverInterface {
 	 */
 	private function stepDeclaration(TaskInterface $task, FlowRun $run): TaskForm {
 		$nodeId = trim((string)$task->getNodeId());
-		$config = self::configOf(nodes: $this->nodesOf(run: $run), nodeId: $nodeId);
+		$config = (new TaskStepConfig())->configOf(nodes: $this->nodesOf(run: $run), nodeId: $nodeId);
 		if ($config !== null) {
 			return $this->reader->fromConfig(config: $config);
 		}
@@ -249,39 +249,6 @@ class TaskFormResolver implements TaskFormResolverInterface {
 			)
 		);
 	}//end stepDeclaration()
-
-	/**
-	 * The config of the first node carrying the step's id.
-	 *
-	 * @param array<int, mixed> $nodes The graph's node entries.
-	 * @param string $nodeId The step's id.
-	 *
-	 * @return array<string, mixed>|null The step's config, or null when no node carries the id.
-	 */
-	private static function configOf(array $nodes, string $nodeId): ?array {
-		foreach ($nodes as $node) {
-			if (self::isStep(node: $node, nodeId: $nodeId) === true) {
-				return (array)($node['config'] ?? []);
-			}
-		}
-
-		return null;
-	}//end configOf()
-
-	/**
-	 * Whether a node entry is the step with this id.
-	 *
-	 * @param mixed $node A node entry.
-	 * @param string $nodeId The step's id.
-	 *
-	 * @return bool True when the entry is a node whose trimmed id matches.
-	 *
-	 * @psalm-assert-if-true array $node
-	 * @phpstan-assert-if-true array<string, mixed> $node
-	 */
-	private static function isStep(mixed $node, string $nodeId): bool {
-		return is_array($node) === true && trim((string)($node['id'] ?? '')) === $nodeId;
-	}//end isStep()
 
 	/**
 	 * The nodes of the graph a run walks: its pinned version, or the live
