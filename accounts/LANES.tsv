@@ -522,3 +522,4 @@ widget-lines-1220	1	app-lanes/prompts/widget-lines-1220.md	LANE=widget-lines-122
 tasks-order-by-due-1220	1	app-lanes/prompts/tasks-order-by-due-1220.md	LANE=tasks-order-by-due-1220 REPO=launchpad	opus
 or-phpmd-coupling-2	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-coupling-2 RULES=CouplingBetweenObjects	any
 or-phpmd-size-2	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-size-2 RULES=ExcessiveClassComplexity,TooManyMethods,TooManyPublicMethods	any
+thematiq-search-focus-1220	1	app-lanes/prompts/thematiq-search-focus-1220.md	LANE=thematiq-search-focus-1220 REPO=thematiq	opus
