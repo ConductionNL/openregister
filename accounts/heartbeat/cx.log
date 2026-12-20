@@ -2001,3 +2001,5 @@
 - 2026-12-20T07:51:02Z cx-8 run-end 36m reason:other: four pushes on shillinq#4064 this run is the per-PR push budget (each push restarts its CI); another app lane would not finish setup in the minutes left lanes:app-shillinq
 2026-12-20T07:53:00Z cx-6 start
 2026-12-20T07:54:00Z cx-5 start
+2026-12-20T07:57:00Z cx-3 end app-buildiq green:yes scenarios:n/a perf:0 sig:8 units
+- 2026-12-20T07:57:00Z cx-3 run-end 50m reason:other: past 45 min after coordinator + one app-buildiq batch (composer install took ~25 min) lanes:coordinator,app-buildiq
