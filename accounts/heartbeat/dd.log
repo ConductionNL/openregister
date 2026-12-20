@@ -762,3 +762,4 @@
 2026-12-20T22:01:46Z dd-4 end app-portaliq green:not re-checked scenarios:unchanged perf:0 sig:0 units (plan written)
 2026-12-20T22:02:52Z dd-8 start
 2026-12-20T22:03:05Z dd-4 end app-portaliq green:not re-checked scenarios:unchanged perf:0 sig:0 units (tried, reverted: coupling)
+2026-12-20T22:06:28Z dd-6 end hours-kpi-1220 humaniq#1638 (week hours example set); waiting on ncvue release + board-fill top row
