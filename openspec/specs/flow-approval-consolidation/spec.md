@@ -223,6 +223,7 @@ component.
 - **GIVEN** the source tree after this change
 - **WHEN** it is searched for the removed class names and route paths
 - **THEN** the only matches MUST be in migration and repair code that reads the legacy tables
+- @e2e exclude {a source-tree contract with no screen of its own; asserted by phpunit:Contract\ApprovalRetirementSurfaceTest::testTheRetiredClassFilesAreGone, testNoCodeImportsOrInstantiatesARetiredClass, testTheLegacyTablesAreReadOnlyByMigrationAndRollbackCode, testTheRetiredRoutesAreGoneAndTheSignalRouteExists and testNoListenerRegistrationForARetiredEventSurvives}
 
 ### Requirement: Every in-flight approval survives the migration at the same position
 

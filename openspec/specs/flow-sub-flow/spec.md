@@ -27,6 +27,7 @@ at save time.
 - **WHEN** the step executes
 - **THEN** the named flow is queued
 - **AND** the step's input items pass through unchanged
+- @e2e exclude {a flow node with no screen of its own; asserted by phpunit:Service\Flow\Nodes\SubFlowNodeTest::testFireAndForgetQueuesAndPassesItemsThrough (wait off queues the named flow once, never executes it inline, and returns the input items unchanged)}
 
 ### Requirement: A waited sub-flow's failure reaches the parent (REQ-SF-002)
 

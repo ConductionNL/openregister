@@ -2116,6 +2116,7 @@ that they were excluded so the absence is not read as their absence.
 - **GIVEN** a serialised instance
 - **WHEN** it is loaded into an empty instance
 - **THEN** the registers, schemas, objects and files are present, with a per-row outcome reported
+- @e2e exclude {an import job with no screen of its own; asserted by phpunit:Service\Import\InstanceSetLoaderTest::testALoadedSetReportsOneOutcomePerRow (register, schema and objects are loaded with one outcome per row) and phpunit:Service\Import\InstanceSetLoaderTest::testTheFilesAreWrittenToTheirObjectsAndAFailedFileIsNamed (the files land on their objects)}
 
 #### Scenario: the file says the secrets are missing
 

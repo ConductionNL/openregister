@@ -847,6 +847,7 @@ When `hideOthers` is on, every endpoint that returns entity relations (`gdprEnti
 - **GIVEN** `hideOthers` on and ten occurrences, four decided by `j.devries`
 - **WHEN** `p.bakker` opens the document's detections
 - **THEN** all ten are listed, the four show as already decided without the decision or its ground, and the other six are open
+- @e2e exclude {a detections read with no screen of its own; asserted by phpunit:Service\Anonymisation\HiddenDecisionTest::testAnotherReviewersDecisionIsHidden (another reviewer's decided relation is listed with position but without decision or ground), testOnlyADecidedRelationUnderHideOthersIsMasked (undecided relations stay open) and testPresentAllMasksEachRelation (every listed relation is presented)}
 
 #### Scenario: hidden fields do not leak through another endpoint
 

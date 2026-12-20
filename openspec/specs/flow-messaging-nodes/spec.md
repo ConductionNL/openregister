@@ -165,6 +165,7 @@ people". The engine SHALL NOT blur that line:
 - **AND** the documented path is an `openconnector.source-call` node against
   a configured source
   FlowNodeRegistryTest
+- @e2e exclude {a palette contract with no screen of its own; asserted by phpunit:Service\Flow\SendMessagingNodesTest::testThePaletteHasExactlyTheseThreeMessagingTypesAndNoWebhook (no send-webhook node exists among the built-in nodes or registered node parameters)}
 
 #### Scenario: Web-push rides along with a notification send
 

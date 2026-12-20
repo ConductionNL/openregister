@@ -25,6 +25,7 @@ SHALL be named on the console as unobserved rather than silently omitted.
 - **GIVEN** a job registered outside the recorded path
 - **WHEN** the console is read
 - **THEN** the job is listed as unobserved, with no runs
+- @e2e exclude {an admin console read with no screen of its own; asserted by phpunit:Service\OperationsConsoleServiceTest::testAJobWhoseRunsAreRecordedNowhereIsListedAsUnobserved (a job whose runs are recorded nowhere is listed with observed false and named under unobserved)}
 
 ### Requirement: A run is started again from the console, once (REQ-AOC-002)
 
