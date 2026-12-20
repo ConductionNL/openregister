@@ -716,3 +716,4 @@
 - 2026-12-20T20:46:28Z dd-1 run-end 32m reason:other: one verified batch pushed (dossiq#10126, 2 pushes); too little time left for another checked batch lanes:jira-worklogs-bulk-approve-1220(waiting),app-dossiq
 2026-12-20T20:47:02Z dd-2 end or-phpmd-static StaticAccess+BAF: 74->69 on branch (-4/-1)
 2026-12-20T20:48:46Z dd-6 start
+2026-12-20T20:50:48Z dd-6 end jira-worklogs-bulk-approve-1220 resolved merge conflict on jira-migration#5, waits on merge
