@@ -1985,6 +1985,7 @@ Search/Service/GraphQL/SchemaGenerator/CompositionHandler.php,150,Search,Search,
 Search/Service/GraphQL/SchemaGenerator/RegisterQualifiedNames.php,131,Search,Search,Search/Service/GraphQL/SchemaGenerator/RegisterQualifiedNames.php,0,,Search
 Search/Service/GraphQL/SchemaGenerator/TypeMapperHandler.php,396,Search,Search,Search/Service/GraphQL/SchemaGenerator/TypeMapperHandler.php,0,,Search
 Search/Service/Integration/ContactSearch.php,54,Search,Search,Search/Service/Integration/ContactSearch.php,0,,Search
+Search/Service/MapMarkerProjector.php,279,Search,Search,Search/Service/MapMarkerProjector.php,0,,Search
 Search/Service/MapsOverviewService.php,218,Search,Search,Search/Service/MapsOverviewService.php,0,,Search
 Search/Service/MetricsService.php,199,Search,Search,Search/Service/MetricsService.php,0,,Search
 Search/Service/Quality/DedupCreatePolicy.php,91,Search,Search,Search/Service/Quality/DedupCreatePolicy.php,0,292,Search
@@ -2209,6 +2210,7 @@ Service/CalendarPickerScan.php,41,Service,Integrations,Integrations/Service/Cale
 Service/Capability/ToolGrantCodec.php,80,Service,Configuration,Configuration/Service/Capability/ToolGrantCodec.php,1,,Integrations
 Service/Capability/ToolGrantResolutionException.php,22,Service,Configuration,Configuration/Service/Capability/ToolGrantResolutionException.php,22,,Integrations
 Service/Capability/ToolGrantResolver.php,308,Service,Configuration,Configuration/Service/Capability/ToolGrantResolver.php,173,,Integrations
+Service/Capability/ToolGrantSanitiser.php,162,Service,Configuration,Configuration/Service/Capability/ToolGrantSanitiser.php,0,,Integrations
 Service/Capability/ToolGrantSet.php,135,Service,Configuration,Configuration/Service/Capability/ToolGrantSet.php,7,,Integrations
 Service/Capability/ToolReachResolver.php,64,Service,Configuration,Configuration/Service/Capability/ToolReachResolver.php,115,347,Integrations
 Service/CardDraft.php,49,Service,Integrations,Integrations/Service/CardDraft.php,0,,Integrations
@@ -2383,6 +2385,7 @@ Service/Credential/DeclaredProviderResolver.php,90,Service,Integrations,Integrat
 Service/Credential/ProviderCatalogue.php,47,Service,Integrations,Integrations/Service/Credential/ProviderCatalogue.php,5,,Integrations
 Service/Credential/VaultReference.php,25,Service,Integrations,Integrations/Service/Credential/VaultReference.php,0,,Integrations
 Service/CrossRegisterExistenceService.php,166,Service,Service,Service/CrossRegisterExistenceService.php,0,,Core
+Service/CrossRegisterRevealPolicy.php,159,Service,Service,Service/CrossRegisterRevealPolicy.php,0,,Core
 Service/DateTimeNormalizer.php,76,Service,Service,Service/DateTimeNormalizer.php,3,,Core
 Service/Dbal/DatabaseIntrospectionService.php,393,Service,Service,Service/Dbal/DatabaseIntrospectionService.php,0,,Core
 Service/Dbal/DbalConnectionException.php,6,Service,Service,Service/Dbal/DbalConnectionException.php,0,,Core
