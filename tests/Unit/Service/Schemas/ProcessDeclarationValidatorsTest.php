@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Calculation\PropertyCalculationsInterface;
 use OCA\OpenRegister\Service\Decision\ReviewAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Rules\DependentValueValidatorInterface;
+use OCA\OpenRegister\Service\Rules\ExpressionDefaultDeclarations;
 use OCA\OpenRegister\Service\Rules\ExpressionDefaultResolver;
 use OCA\OpenRegister\Service\Schemas\ProcessDeclarationValidators;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -92,8 +93,8 @@ final class ProcessDeclarationValidatorsTest extends TestCase {
 			'loose'          => 'not a declaration',
 		];
 
-		$this->assertSame([], ProcessDeclarationValidators::expressionDefaultRefusals($properties));
-		$this->assertSame([], ProcessDeclarationValidators::expressionDefaultRefusals([]));
+		$this->assertSame([], (new ExpressionDefaultDeclarations())->errors(properties: $properties));
+		$this->assertSame([], (new ExpressionDefaultDeclarations())->errors(properties: []));
 	}//end testSoundDeclarationsAreNotRefused()
 
 	/**
@@ -104,8 +105,8 @@ final class ProcessDeclarationValidatorsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachUnsoundDeclarationIsRefusedOnceInOrder(): void {
-		$refusals = ProcessDeclarationValidators::expressionDefaultRefusals(
-			[
+		$refusals = (new ExpressionDefaultDeclarations())->errors(
+			properties: [
 				'leeg'    => [ExpressionDefaultResolver::ANNOTATION => []],
 				'beide'   => [
 					'default'                           => 'nu',

@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\BulkJob\ReversibilityDeclarationException;
 use OCA\OpenRegister\Service\Decision\ReviewDeclarationException;
 use OCA\OpenRegister\Service\Rules\DependentValueDeclarationException;
+use OCA\OpenRegister\Service\Rules\ExpressionDefaultDeclarations;
 use OCA\OpenRegister\Service\Schemas\ProcessDeclarationValidators;
 
 /**
@@ -68,7 +69,7 @@ final class ProcessDeclarationRefusals {
 
 		$errors = array_merge(
 			ProcessDeclarationValidators::dependentValues()->validate(['properties' => $properties]),
-			ProcessDeclarationValidators::expressionDefaultRefusals(properties: $properties)
+			(new ExpressionDefaultDeclarations())->errors(properties: $properties)
 		);
 		if ($errors !== []) {
 			throw new DependentValueDeclarationException(errors: $errors);

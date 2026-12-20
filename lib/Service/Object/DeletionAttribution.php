@@ -168,6 +168,8 @@ final class DeletionAttribution {
 	/**
 	 * The current user id ('system' without a session user) and the user's active organisation.
 	 *
+	 * A failing organisation lookup gives null, logged, exactly as in {@see self::deletedMetadata()}.
+	 *
 	 * @return array{0: string, 1: mixed} [userId, activeOrganisation]
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
@@ -175,17 +177,10 @@ final class DeletionAttribution {
 	public function actingUser(): array {
 		$user = $this->userSession->getUser();
 		$userId = 'system';
-		$org = null;
-
 		if ($user !== null) {
 			$userId = $user->getUID();
-			try {
-				$org = $this->organisationMapper->getActiveOrganisationWithFallback($user->getUID());
-			} catch (\Exception $e) {
-				$org = null;
-			}
 		}
 
-		return [$userId, $org];
+		return [$userId, $this->activeOrganisationOrLog(user: $user)];
 	}//end actingUser()
 }//end class

@@ -34,7 +34,6 @@ use OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidator;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Rules\DependentValueValidator;
 use OCA\OpenRegister\Service\Rules\DependentValueValidatorInterface;
-use OCA\OpenRegister\Service\Rules\ExpressionDefaultDeclarations;
 
 /**
  * Builds the lifecycle, calculation, dependent-value, reversibility and review validators.
@@ -101,19 +100,6 @@ final class ProcessDeclarationValidators {
 	public static function dependentValues(): DependentValueValidatorInterface {
 		return new DependentValueValidator();
 	}//end dependentValues()
-
-	/**
-	 * The refusals of the default expressions declared on properties.
-	 *
-	 * @param array<string, mixed> $properties The schema's properties block.
-	 *
-	 * @return array<int, array{code: string, message: string}> The errors, empty when sound.
-	 *
-	 * @spec openspec/specs/runtime-schema-api/spec.md
-	 */
-	public static function expressionDefaultRefusals(array $properties): array {
-		return (new ExpressionDefaultDeclarations())->errors(properties: $properties);
-	}//end expressionDefaultRefusals()
 
 	/**
 	 * A fresh review annotation validator.
