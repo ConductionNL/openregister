@@ -277,3 +277,5 @@
 - 2026-12-20T06:55:24Z dd-1 run-end 42m reason:other: perf-nextcloud-vue items all measured live (3 met, 1 new dossiq item with two non-working variants recorded); remaining nc-vue items need a fleet decision; too little time left to set up another app lane (corrects the 57m line, which misread the clock) lanes:perf-nextcloud-vue
 2026-12-20T06:56:05Z dd-7 start
 2026-12-20T06:56:26Z dd-7 end widget-chrome-1218 waiting on cloud measure
+2026-12-20T07:00:47Z dd-3 end app-opencatalogi green:yes(main, per rn-4 06:03Z) scenarios:87->86 perf:0 sig:19 units
+- 2026-12-20T07:00:47Z dd-3 run-end 34m reason:context-full lanes:hub-eboekhouden-connector-1219(waiting refreshed),perf-openregister(released, nothing buildable),app-opencatalogi

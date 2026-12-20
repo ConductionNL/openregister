@@ -25867,3 +25867,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T06:54Z or-unit-U15 HALTED: no WORKER= in prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-20T06:54Z or-unit-U15: paused routine trig_019UXjbPt4vQZm8RDvc46qxz (enabled:false, second U15 trigger still firing) per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-20T06:59:32Z app-decidiq (pool rn-8) NOTE MEMORY: pdepend/phpmd CouplingBetweenObjects counts a native 'mixed' or 'object' parameter type as a coupling; when a split adds such params, leave them untyped with a docblock type (decidiq TranscriptionService went 14 -> 16 and back).
+- 2026-12-20T07:00:47Z app-opencatalogi (pool dd-3) NOTE MEMORY: a git worktree whose vendor/ is a SYMLINK to another checkout autoloads that checkout's lib/ (composer $baseDir resolves to the realpath), so PHPUnit and mutation checks silently run against unchanged code. Copy vendor (cp -a) or install per checkout.
