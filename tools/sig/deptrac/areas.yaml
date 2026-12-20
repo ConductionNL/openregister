@@ -6076,8 +6076,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/HistoryRedactionRun[.]php$'
         - type: directory
-          value: 'lib/Service/Audit/WriteOnlyChangeStripper[.]php$'
-        - type: directory
           value: 'lib/Service/Audit/ObjectHistoryForReaders[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ObjectHistoryForReadersInterface[.]php$'
@@ -6145,6 +6143,8 @@ deptrac:
           value: 'lib/Service/Audit/TokenResolver[.]php$'
         - type: directory
           value: 'lib/Service/Audit/TrailPageOptions[.]php$'
+        - type: directory
+          value: 'lib/Service/Audit/WriteOnlyChangeStripper[.]php$'
         - type: directory
           value: 'lib/Service/Edepot/[^/]*$'
         - type: directory
