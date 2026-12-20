@@ -344,6 +344,7 @@ class PartyControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
+	 * @spec openspec/specs/party-model/spec.md#scenario-a-reader-cannot-unlink-a-party-or-replace-the-primary-party
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-write-needs-the-update-right-on-the-object-req-prm-005
 	 */
 	public function testAReaderCannotUnlinkAParty(): void {
@@ -363,6 +364,7 @@ class PartyControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
+	 * @spec openspec/specs/party-model/spec.md#scenario-a-reader-cannot-unlink-a-party-or-replace-the-primary-party
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-write-needs-the-update-right-on-the-object-req-prm-005
 	 */
 	public function testAReaderCannotReplaceThePrimaryParty(): void {

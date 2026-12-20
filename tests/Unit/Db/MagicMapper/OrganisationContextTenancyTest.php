@@ -354,6 +354,8 @@ class OrganisationContextTenancyTest extends TestCase {
 	/**
 	 * The filtered query the list, count and facets run returns no row of another organisation.
 	 *
+	 * @spec openspec/specs/rbac-zaaktype/spec.md#scenario-same-zaaktype-different-organisations
+	 *
 	 * @param array         $read      The read rules.
 	 * @param string[]      $expected  The rows RBAC admits when it is on.
 	 * @param array         $query     The flags.
@@ -479,6 +481,8 @@ class OrganisationContextTenancyTest extends TestCase {
 
 	/**
 	 * Without a context the same plain public rule reads every organisation, so the probe can see a leak.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-public-schema-bypasses-multi-tenancy
 	 *
 	 * @return void
 	 */

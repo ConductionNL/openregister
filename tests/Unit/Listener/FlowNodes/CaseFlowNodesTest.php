@@ -279,6 +279,7 @@ class CaseFlowNodesTest extends TestCase {
 			$node->execute(new FlowNodeCall(items: self::items(), config: $config, context: []));
 			$this->fail('a terminal milestone accepts nothing further');
 		} catch (CaseTransitionException $refusal) {
+			$this->assertMatchesRegularExpression("/Plan item '[^']+' \\(milestone\\) cannot move from 'completed' to 'completed'/", $refusal->getMessage());
 			$this->assertStringContainsString('milestone', $refusal->getMessage());
 			$this->assertStringContainsString('completed', $refusal->getMessage());
 		}

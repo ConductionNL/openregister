@@ -616,6 +616,56 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$this->assertSame('ref-uuid', $result->blockers[0]['objectUuid']);
 	}
 
+	/**
+	 * A person referenced by two orders and one task, all RESTRICT: the analysis names blockers from
+	 * both schemas, and the RESTRICT audit row records every blocking schema with its count.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-restrict-block-with-multiple-blocking-schemas
+	 */
+	public function testARestrictBlockFromTwoSchemasIsAnalysedAndAuditedPerSchema(): void {
+		$orders = $this->createSchema(1, ['customer' => ['$ref' => '2', 'onDelete' => 'RESTRICT']]);
+		$people = $this->createSchema(2);
+		$tasks  = $this->createSchema(3, ['assignee' => ['$ref' => '2', 'onDelete' => 'RESTRICT']]);
+
+		$this->setRelationIndex(
+			[
+				'2' => [
+					['sourceSchemaId' => '1', 'property' => 'customer', 'onDelete' => 'RESTRICT', 'isArray' => false],
+					['sourceSchemaId' => '3', 'property' => 'assignee', 'onDelete' => 'RESTRICT', 'isArray' => false],
+				],
+			],
+			['1' => $orders, '2' => $people, '3' => $tasks]
+		);
+
+		$this->objectMapper->method('findByRelation')->willReturn([
+			$this->createObjectEntity('order-1', '1', '1', ['customer' => 'person-1']),
+			$this->createObjectEntity('order-2', '1', '1', ['customer' => 'person-1']),
+			$this->createObjectEntity('task-1', '3', '1', ['assignee' => 'person-1']),
+		]);
+
+		$analysis = $this->service->canDelete($this->createObjectEntity('person-1', '2'));
+
+		$this->assertFalse($analysis->deletable);
+		$blockingSchemas = array_values(array_unique(array_map(static fn (array $b): string => (string)$b['schema'], $analysis->blockers)));
+		sort($blockingSchemas);
+		$this->assertSame(['1', '3'], $blockingSchemas);
+
+		$recorded = null;
+		$this->auditTrailMapper->expects($this->once())->method('insert')->willReturnCallback(
+			static function (AuditTrail $trail) use (&$recorded): AuditTrail {
+				$recorded = $trail;
+				return $trail;
+			}
+		);
+
+		$this->service->logRestrictBlock(new RefusedDeletion(objectUuid: 'person-1', schemaId: '2', userId: 'admin'), $analysis);
+
+		$this->assertSame('referential_integrity.restrict_blocked', $recorded->getAction());
+		$changed = $recorded->getChanged();
+		$this->assertSame(3, $changed['blockerCount']);
+		$this->assertSame(['1' => 2, '3' => 1], $changed['blockerSchemas']);
+	}
+
 	// =========================================================================
 	// canDelete — CASCADE
 	// =========================================================================
@@ -1732,6 +1782,14 @@ class ReferentialIntegrityServiceTest extends TestCase {
 	// applyDeletionActions — audit trail logging for each action
 	// =========================================================================
 
+	/**
+	 * A SET_NULL dependent gets one audit row naming the property, the old and new value and the trigger.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-set_null-on-single-property
+	 * @e2e deletion-audit-trail::set-null-on-single-property
+	 *
+	 * @return void
+	 */
 	public function testApplyDeletionActionsLogsSetNullAuditTrail(): void {
 		$object = $this->createObjectEntity('dep-uuid', '1', '1', ['parentRef' => 'source-uuid']);
 		$register = $this->createRegister(1);
@@ -1748,8 +1806,15 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$this->auditTrailMapper->expects($this->once())
 			->method('insert')
 			->with($this->callback(function (AuditTrail $trail) {
+				$changed = $trail->getChanged();
 				return $trail->getAction() === 'referential_integrity.set_null'
-					&& $trail->getObjectUuid() === 'dep-uuid';
+					&& $trail->getObjectUuid() === 'dep-uuid'
+					&& ($changed['property'] ?? null) === 'parentRef'
+					&& ($changed['previousValue'] ?? null) === 'source-uuid'
+					&& array_key_exists('newValue', $changed) === true
+					&& $changed['newValue'] === null
+					&& ($changed['triggerObject'] ?? null) === 'source-uuid'
+					&& ($changed['triggerSchema'] ?? null) === 'test-slug';
 			}));
 
 		$analysis = new DeletionAnalysis(

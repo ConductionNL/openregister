@@ -18,23 +18,27 @@ This is the requirement the capability exists for. An inventory that lists only 
 - **AND** the row's state is `absent`
 - **AND** the row reports the version the app currently ships
 - **AND** the row reports no installed version
+- @e2e exclude {inventory computation asserted in unit tests; asserted by phpunit:Service\RegisterDescriptorServiceTest::testAnAppWhoseRegisterNeverLandedIsReportedAbsent (one row, state absent, shippedVersion 1.3.0, installedVersion null) and ::testARowIsAttributedToTheAppThatDeclaresIt}
 
 #### Scenario: An app whose register is present and current
 
 - **WHEN** an app declares a descriptor and a register with that slug exists at the same version the app ships
 - **THEN** the row's state is `current`
 - **AND** the row reports the same value for installed and shipped version
+- @e2e exclude {inventory computation asserted in unit tests; asserted by phpunit:Service\RegisterDescriptorServiceTest::testAMatchingVersionIsReportedCurrent (state current, installed equals shipped)}
 
 #### Scenario: An app whose register is behind the shipped descriptor
 
 - **WHEN** an app declares a descriptor at a version higher than the installed register's version
 - **THEN** the row's state is `behind`
 - **AND** the row reports both versions, so the reader can see the size of the gap
+- @e2e exclude {inventory computation asserted in unit tests; asserted by phpunit:Service\RegisterDescriptorServiceTest::testAnOlderInstalledVersionIsReportedBehindNotAbsent (state behind, installed 1.3.0, shipped 1.4.0)}
 
 #### Scenario: An app that declares no descriptor
 
 - **WHEN** an app declares no register descriptor
 - **THEN** the inventory omits it entirely rather than listing it as absent
+- @e2e exclude {inventory computation asserted in unit tests; asserted by phpunit:Service\RegisterDescriptorServiceTest::testAnAppShippingNoDescriptorIsOmittedNotListedAbsent (empty inventory)}
 
 ### Requirement: The inventory distinguishes absent from behind from current
 
@@ -47,6 +51,7 @@ An `absent` register and a `behind` register need different actions from an admi
 - **WHEN** the inventory contains one register in each state
 - **THEN** each row carries its own state value
 - **AND** a consumer can select rows by state without inspecting version strings
+- @e2e exclude {inventory computation asserted in unit tests; asserted by phpunit:Service\RegisterDescriptorServiceTest::testEachOfThreeRegistersCarriesItsOwnState (three registers, one absent, one current, one behind; each selected by its state field alone)}
 
 ### Requirement: Re-import bypasses the version gate
 
@@ -59,6 +64,7 @@ Without forcing, the import short-circuits whenever the shipped version is not g
 - **WHEN** an administrator re-imports a descriptor whose shipped version equals the installed version
 - **THEN** the descriptor is written
 - **AND** the outcome reports that it was imported, not that it was skipped
+- @e2e exclude {re-import outcome asserted in unit tests; asserted by phpunit:Service\RegisterDescriptorServiceTest::testReimportForcesPastTheVersionGate (importFromApp called once with force at the equal version 1.3.0, outcome imported)}
 
 #### Scenario: Re-importing an absent register
 
@@ -109,6 +115,7 @@ The inventory names every app installed on the instance and the state of its dat
 
 - **WHEN** a signed-in non-administrator requests the inventory
 - **THEN** the request is refused
+- @e2e exclude {an admin API refusal asserted in unit tests; asserted by phpunit:Controller\RegisterDescriptorControllerTest::testANonAdministratorIsRefusedTheInventory (403, inventory never computed)}
 
 #### Scenario: A non-administrator attempts a re-import
 
@@ -186,6 +193,7 @@ The condition this capability diagnoses is most often met on an instance being s
 - **WHEN** the administrator re-imports a slug no non-mock descriptor of the app declares
 - **THEN** the command exits 1
 - **AND** the message lists the registers the configuration declares and points to `--mock`
+- @e2e exclude {an occ command with no screen; asserted by phpunit:Command\DescriptorListCommandTest::testAFailedImportExitsNonZeroAndPrintsTheReason (exit 1, the reason printed) and Service\RegisterDescriptorServiceTest::testReimportingASlugTheAppDoesNotDeclareFails (outcome failed; the reason names the slug, lists it declares: flows and points to --mock)}
 
 ### Requirement: Sample data is imported only when asked for (REQ-RDA-011)
 

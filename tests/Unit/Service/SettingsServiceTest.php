@@ -399,6 +399,8 @@ class SettingsServiceTest extends TestCase {
 
 	/**
 	 * Test updating retention settings
+	 *
+	 * @spec openspec/specs/retention-management/spec.md#requirement-retention-configuration-and-rebase-administration-api
 	 */
 	public function testUpdateRetentionSettingsOnly(): void {
 		$retentionData = ['enabled' => true, 'days' => 730];
@@ -843,6 +845,8 @@ class SettingsServiceTest extends TestCase {
 
 	/**
 	 * Test updateOrganisationSettingsOnly delegates to configurationSettingsHandler
+	 *
+	 * @spec openspec/specs/tenant-lifecycle/spec.md#requirement-organisation-and-multitenancy-configuration-api
 	 */
 	public function testUpdateOrganisationSettingsOnly(): void {
 		$data = ['organisation' => ['default_organisation' => 'uuid-2']];
@@ -966,6 +970,8 @@ class SettingsServiceTest extends TestCase {
 
 	/**
 	 * Test hasPostgresExtension returns false for non-PostgreSQL database
+	 *
+	 * @spec openspec/specs/settings-management/spec.md#scenario-postgresql-extension-check-on-a-non-postgres-database
 	 */
 	public function testHasPostgresExtensionNotPostgres(): void {
 		$dbData = json_encode([
@@ -979,6 +985,7 @@ class SettingsServiceTest extends TestCase {
 			->willReturn($dbData);
 
 		$this->assertFalse($this->settingsService->hasPostgresExtension(extensionName: 'vector'));
+		$this->assertSame([], $this->settingsService->getPostgresExtensions());
 	}
 
 	/**

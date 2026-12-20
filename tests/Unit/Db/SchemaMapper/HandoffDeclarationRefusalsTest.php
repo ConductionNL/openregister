@@ -87,6 +87,46 @@ class HandoffDeclarationRefusalsTest extends TestCase {
 		$this->addToAssertionCount(1);
 	}//end testAHandoffWrittenAsAScalarIsNotChecked()
 
+	/**
+	 * A binding that maps every mandatory Case field to an own property is accepted at save.
+	 *
+	 * @spec openspec/specs/semantic-object-handoff/spec.md#scenario-implementer-binds-all-mandatory-contract-fields
+	 *
+	 * @return void
+	 */
+	public function testACompleteContractBindingIsAccepted(): void {
+		$schema = self::schema(
+			[
+				'implements' => ['https://openregister.app/ns#Case'],
+				'handoffContract' => ['https://openregister.app/ns#Case' => ['title' => 'titel', 'summary' => 'titel', 'channel' => 'titel', 'source' => 'titel']],
+			]
+		);
+
+		(new HandoffDeclarationRefusals())->checkHandoffContract(schema: $schema);
+
+		$this->addToAssertionCount(1);
+	}//end testACompleteContractBindingIsAccepted()
+
+	/**
+	 * The refusal lists the mandatory Case fields the binding leaves out, and only those.
+	 *
+	 * @spec openspec/specs/semantic-object-handoff/spec.md#scenario-implementer-omits-a-mandatory-contract-field
+	 *
+	 * @return void
+	 */
+	public function testTheIncompleteRefusalListsTheMissingFields(): void {
+		try {
+			(new HandoffDeclarationRefusals())->checkHandoffContract(
+				schema: self::schema(['implements' => ['https://openregister.app/ns#Case'], 'handoffContract' => ['https://openregister.app/ns#Case' => ['title' => 'titel']]])
+			);
+			$this->fail('an incomplete binding was saved');
+		} catch (Exception $e) {
+			$this->assertStringContainsString('handoff-contract-incomplete', $e->getMessage());
+			$this->assertStringContainsString('omits mandatory contract field(s): summary, channel, source', $e->getMessage());
+			$this->assertStringNotContainsString('title,', $e->getMessage(), 'a bound field is not listed as missing');
+		}
+	}//end testTheIncompleteRefusalListsTheMissingFields()
+
 	public function testAnIncompleteContractBindingRefusesTheSave(): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('handoffContract: handoff-contract-incomplete: ');

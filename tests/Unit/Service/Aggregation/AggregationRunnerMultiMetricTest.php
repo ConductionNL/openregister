@@ -83,6 +83,9 @@ class AggregationRunnerMultiMetricTest extends TestCase {
 	// Native path (SQLite: grouped and ungrouped both run as SQL).
 	// -----------------------------------------------------------------------
 
+	/**
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-count-and-sum-in-one-call
+	 */
 	public function testNativeGroupedMultiMetricCarriesValuesMap(): void {
 		$runner = $this->makeNativeRunner();
 
@@ -167,6 +170,7 @@ class AggregationRunnerMultiMetricTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-true-does-not-match-the-false-rows-on-mysql
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('booleanFilterCases')]
 	public function testABooleanFilterCountsWhatTheListCounts(string $runner, string $backend, string $value, int $count): void {

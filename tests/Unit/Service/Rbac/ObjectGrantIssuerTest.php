@@ -136,6 +136,8 @@ class ObjectGrantIssuerTest extends TestCase {
 	 * The issuer reads the object through the grant they issued, with its verbs, and nothing more.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-access-contract/spec.md#scenario-the-issuer-keeps-reading-after-the-recipient-is-removed-from-the-team
 	 */
 	public function testTheIssuerHoldsWhatTheGrantConveys(): void {
 		$received = [];

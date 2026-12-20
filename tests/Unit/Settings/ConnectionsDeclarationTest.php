@@ -256,6 +256,8 @@ class ConnectionsDeclarationTest extends TestCase {
 	 * With no provider chosen nothing answers: chat throws a 503. A mock is not
 	 * running, so rule 3 must not apply (design D2).
 	 *
+	 * @spec openspec/specs/app-connections/spec.md#scenario-an-unset-llm-does-not-read-simulated
+	 *
 	 * @return void
 	 */
 	public function testAnUnsetLlmCannotReadSimulated(): void {

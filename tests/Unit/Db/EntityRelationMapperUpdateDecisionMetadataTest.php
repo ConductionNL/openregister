@@ -295,6 +295,78 @@ class EntityRelationMapperUpdateDecisionMetadataTest extends TestCase {
 		$this->assertSame(['previous' => ['uuid-a'], 'new' => ['uuid-b']], $captured->getChanged()['fields']['bases']);
 	}//end testReplacingBasesAuditsThePreviousBases()
 
+	/**
+	 * An explicit null clears the stored bases, and the audit names both values.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#scenario-explicit-bases-null-clears-the-persisted-value
+	 */
+	public function testAnExplicitNullClearsTheBasesAndAuditsBothValues(): void {
+		$relation = new EntityRelation();
+		$relation->setId(44);
+		$relation->setBases(['uuid-a']);
+		$mapper = $this->mapperWithMockedUpdate();
+
+		$captured = null;
+		$this->auditTrailMapper->expects($this->once())->method('insert')->willReturnCallback(
+			function (AuditTrail $entry) use (&$captured) {
+				$captured = $entry;
+				return $entry;
+			}
+		);
+
+		$result = $mapper->updateDecisionMetadata(new DecisionMetadataEdit(relation: $relation, fields: ['bases' => null], actingUser: $this->user));
+
+		$this->assertNull($result->getBases());
+		$this->assertNotNull($captured);
+		$this->assertSame(['previous' => ['uuid-a'], 'new' => null], $captured->getChanged()['fields']['bases']);
+	}//end testAnExplicitNullClearsTheBasesAndAuditsBothValues()
+
+	/**
+	 * An explicit empty list replaces stored bases with an empty list, not null.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#scenario-explicit-bases-sets-empty-array
+	 */
+	public function testAnExplicitEmptyListReplacesTheBasesWithAnEmptyList(): void {
+		$relation = new EntityRelation();
+		$relation->setId(45);
+		$relation->setBases(['uuid-a']);
+		$mapper = $this->mapperWithMockedUpdate();
+		$this->auditTrailMapper->method('insert')->willReturnArgument(0);
+
+		$result = $mapper->updateDecisionMetadata(new DecisionMetadataEdit(relation: $relation, fields: ['bases' => []], actingUser: $this->user));
+
+		$this->assertSame([], $result->getBases());
+	}//end testAnExplicitEmptyListReplacesTheBasesWithAnEmptyList()
+
+	/**
+	 * Skipping a relation that was already redacted keeps it redacted, and the
+	 * audit records the skip flip and nothing else.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#scenario-flipping-skip-to-true-after-anonymise-does-not-retroactively-un-redact
+	 */
+	public function testSkippingAnAlreadyRedactedRelationKeepsItRedacted(): void {
+		$relation = new EntityRelation();
+		$relation->setId(46);
+		$relation->setAnonymized(true);
+		$relation->setSkipAnonymization(false);
+		$mapper = $this->mapperWithMockedUpdate();
+
+		$captured = null;
+		$this->auditTrailMapper->expects($this->once())->method('insert')->willReturnCallback(
+			function (AuditTrail $entry) use (&$captured) {
+				$captured = $entry;
+				return $entry;
+			}
+		);
+
+		$result = $mapper->updateDecisionMetadata(new DecisionMetadataEdit(relation: $relation, fields: ['skipAnonymization' => true], actingUser: $this->user));
+
+		$this->assertTrue($result->getSkipAnonymization());
+		$this->assertTrue($result->getAnonymized(), 'the prior redaction is not undone');
+		$this->assertNotNull($captured);
+		$this->assertSame(['skipAnonymization'], array_keys($captured->getChanged()['fields']), 'only the skip flip is recorded');
+	}//end testSkippingAnAlreadyRedactedRelationKeepsItRedacted()
+
 	public function testFlippingSkipEmitsAuditEntry(): void {
 		$relation = new EntityRelation();
 		$relation->setId(7);

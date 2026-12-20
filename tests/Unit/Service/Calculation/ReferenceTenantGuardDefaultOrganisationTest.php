@@ -155,6 +155,7 @@ final class ReferenceTenantGuardDefaultOrganisationTest extends TestCase {
 	 * Every other organisation's row stays refused, with the Default Organisation configured.
 	 *
 	 * @return void
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-another-organisation-s-row-stays-refused
 	 */
 	public function testAnotherOrganisationsRowStaysRefused(): void {
 		$guard = $this->guard(default: 'default-org');

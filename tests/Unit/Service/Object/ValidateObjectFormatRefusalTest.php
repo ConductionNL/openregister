@@ -135,6 +135,8 @@ class ValidateObjectFormatRefusalTest extends TestCase {
 	 * A wrong value is refused with a message that names the property; a
 	 * right one is accepted.
 	 *
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-wrong-email-address-is-refused
+	 *
 	 * @param string $property The property.
 	 * @param string $format   Its format.
 	 * @param string $valid    A value matching the format.

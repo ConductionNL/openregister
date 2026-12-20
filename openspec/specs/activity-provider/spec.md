@@ -47,6 +47,7 @@ When an object is created, updated, or deleted, the app MUST publish a correspon
 - **THEN** an activity event SHALL be published with:
   - `subject` = `'object_deleted'`
   - `link` = empty string (object no longer exists)
+- @e2e exclude no screen: the activity is published to Nextcloud's Activity app; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Notifications\Service\ActivityServiceTest::testAnObjectDeletionIsPublishedWithoutALink
 
 #### Scenario: Object owner receives notification when another user modifies their object
 - **GIVEN** an object owned by user `owner1` and a different user `editor` updates it
@@ -54,12 +55,14 @@ When an object is created, updated, or deleted, the app MUST publish a correspon
 - **THEN** TWO activity events SHALL be published:
   - One with `affectedUser` = `'editor'` (the actor sees their own action)
   - One with `affectedUser` = `'owner1'` (the owner is notified of the change)
+- @e2e exclude no screen: the activity is published to Nextcloud's Activity app; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Notifications\Service\ActivityServiceTest::testTheActorAndTheOwnerEachGetTheirOwnEvent
 
 #### Scenario: Activity publishing failure does not break object operations
 - **GIVEN** the Activity app is disabled or `IManager::publish()` throws an exception
 - **WHEN** an object is created, updated, or deleted
 - **THEN** the core operation SHALL succeed without error
 - **AND** the exception SHALL be logged at error level
+- @e2e exclude no screen: the activity is published to Nextcloud's Activity app; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Notifications\Service\ActivityServiceTest::testExceptionIsCaughtAndLogged
 
 ### Requirement: OpenRegister MUST publish activity events for Register CRUD operations
 
@@ -73,16 +76,19 @@ When a register is created, updated, or deleted, the app MUST publish a correspo
   - `subject` = `'register_created'` with parameters `['title' => 'Gemeente Tilburg']`
   - `object` = `('register', <registerId>, 'Gemeente Tilburg')`
   - `link` pointing to `#/registers/<registerId>`
+- @e2e exclude no screen: the activity is published to Nextcloud's Activity app; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Notifications\Service\ActivityServiceTest::testARegisterCreationIsPublishedWithItsTitleObjectAndLink
 
 #### Scenario: Register updated activity is published
 - **GIVEN** a user updates an existing register
 - **WHEN** the `RegisterUpdatedEvent` is dispatched
 - **THEN** an activity event SHALL be published with `subject` = `'register_updated'`
+- @e2e exclude no screen: the activity is published to Nextcloud's Activity app; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Notifications\Service\ActivityServiceTest::testARegisterUpdateIsPublishedAsRegisterUpdated
 
 #### Scenario: Register deleted activity is published
 - **GIVEN** a user deletes a register
 - **WHEN** the `RegisterDeletedEvent` is dispatched
 - **THEN** an activity event SHALL be published with `subject` = `'register_deleted'` and empty link
+- @e2e exclude no screen: the activity is published to Nextcloud's Activity app; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Notifications\Service\ActivityServiceTest::testARegisterDeletionIsPublishedWithoutALink
 
 ### Requirement: OpenRegister MUST publish activity events for Schema CRUD operations
 
@@ -95,16 +101,19 @@ When a schema is created, updated, or deleted, the app MUST publish a correspond
   - `type` = `'openregister_schemas'`
   - `subject` = `'schema_created'` with parameters `['title' => 'Producten']`
   - `object` = `('schema', <schemaId>, 'Producten')`
+- @e2e exclude no screen: the activity is published to Nextcloud's Activity app; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Notifications\Service\ActivityServiceTest::testASchemaCreationIsPublishedWithItsTitleAndObject
 
 #### Scenario: Schema updated activity is published
 - **GIVEN** a user updates an existing schema
 - **WHEN** the `SchemaUpdatedEvent` is dispatched
 - **THEN** an activity event SHALL be published with `subject` = `'schema_updated'`
+- @e2e exclude no screen: the activity is published to Nextcloud's Activity app; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Notifications\Service\ActivityServiceTest::testASchemaUpdateIsPublishedAsSchemaUpdated
 
 #### Scenario: Schema deleted activity is published
 - **GIVEN** a user deletes a schema
 - **WHEN** the `SchemaDeletedEvent` is dispatched
 - **THEN** an activity event SHALL be published with `subject` = `'schema_deleted'` and empty link
+- @e2e exclude no screen: the activity is published to Nextcloud's Activity app; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Notifications\Service\ActivityServiceTest::testPublishSchemaDeletedPublishesEventWithEmptyLink
 
 ### Requirement: An IProvider MUST parse activity events into human-readable entries
 
@@ -116,17 +125,20 @@ A class implementing `OCP\Activity\IProvider` MUST be registered to parse OpenRe
 - **THEN** the event's parsed subject SHALL be set to `'Object created: Omgevingsvergunning'` (translated)
 - **AND** the rich subject SHALL be set to `'Object created: {title}'` with a `highlight` parameter for the title
 - **AND** the event icon SHALL be set to the OpenRegister app icon URL
+- @e2e exclude an activity provider contract with no screen of its own; asserted by phpunit:Activity\ProviderSubjectHandlerTest::testApplySubjectTextObjectCreated, Activity\ProviderSubjectHandlerTest::testApplySubjectTextBuildRichParams and Activity\ProviderTest::testParseHandlesValidEvent
 
 #### Scenario: Provider parses all nine subjects
 - **GIVEN** the provider handles subjects: `object_created`, `object_updated`, `object_deleted`, `register_created`, `register_updated`, `register_deleted`, `schema_created`, `schema_updated`, `schema_deleted`
 - **WHEN** any of these subjects are passed to `parse()`
 - **THEN** the provider SHALL return a valid parsed event with rich subject and icon
 - **AND** unknown subjects SHALL cause `UnknownActivityException` to be thrown
+- @e2e exclude an activity provider contract with no screen of its own; asserted by phpunit:Activity\ProviderTest::testParseHandlesAllNineSubjects and Activity\ProviderTest::testParseThrowsForUnknownSubject
 
 #### Scenario: Provider throws UnknownActivityException for foreign events
 - **GIVEN** an activity event with app `'files'` or an unrecognized subject
 - **WHEN** `Provider::parse()` is called
 - **THEN** it SHALL throw `OCP\Activity\Exceptions\UnknownActivityException`
+- @e2e exclude an activity provider contract with no screen of its own; asserted by phpunit:Activity\ProviderTest::testParseThrowsForForeignApp and Activity\ProviderTest::testParseThrowsForUnknownSubject
 
 ### Requirement: An IFilter MUST allow users to filter the activity stream for OpenRegister events
 
@@ -144,6 +156,7 @@ A class implementing `OCP\Activity\IFilter` MUST be registered so users can view
 - **WHEN** `filterTypes()` is called
 - **THEN** it SHALL return `['openregister_objects', 'openregister_registers', 'openregister_schemas']`
 - **AND** `allowedApps()` SHALL return `['openregister']`
+- @e2e exclude an activity filter contract with no screen of its own; asserted by phpunit:Activity\FilterTest::testFilterTypes and Activity\FilterTest::testAllowedApps
 
 ### Requirement: ActivitySettings subclasses MUST allow per-type notification configuration
 
@@ -157,18 +170,21 @@ Three `ActivitySettings` subclasses MUST be registered so users can independentl
 - **AND** stream SHALL be enabled by default
 - **AND** mail SHALL be disabled by default
 - **AND** both stream and mail SHALL be user-changeable
+- @e2e exclude an activity settings contract with no screen of its own; asserted by phpunit:Activity\ActivitySettingsTest::testTheSettingAnswersAsRecorded
 
 #### Scenario: Register activity setting
 - **GIVEN** the activity settings page
 - **WHEN** OpenRegister settings are displayed
 - **THEN** a setting with identifier `'openregister_registers'` and name `t('openregister', 'Register changes')` SHALL appear
 - **AND** it SHALL share the group `'openregister'`
+- @e2e exclude an activity settings contract with no screen of its own; asserted by phpunit:Activity\ActivitySettingsTest::testTheSettingAnswersAsRecorded
 
 #### Scenario: Schema activity setting
 - **GIVEN** the activity settings page
 - **WHEN** OpenRegister settings are displayed
 - **THEN** a setting with identifier `'openregister_schemas'` and name `t('openregister', 'Schema changes')` SHALL appear
 - **AND** it SHALL share the group `'openregister'`
+- @e2e exclude an activity settings contract with no screen of its own; asserted by phpunit:Activity\ActivitySettingsTest::testTheSettingAnswersAsRecorded
 
 ### Requirement: Activity components MUST be registered via info.xml
 
@@ -183,6 +199,7 @@ The provider, settings, and filter MUST be declared in `appinfo/info.xml` under 
   - `<setting>OCA\OpenRegister\Activity\Setting\RegisterSetting</setting>`
   - `<setting>OCA\OpenRegister\Activity\Setting\SchemaSetting</setting>`
   - `<filter>OCA\OpenRegister\Activity\Filter</filter>`
+- @e2e exclude no screen: Nextcloud reads info.xml at app load; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Activity\ActivityInfoXmlDeclarationTest::testTheActivitySectionNamesTheProviderTheThreeSettingsAndTheFilter
 
 ### Requirement: The ActivityEventListener MUST be registered for all entity events
 
@@ -201,12 +218,14 @@ A single event listener class MUST handle all nine OpenRegister entity events an
   - `SchemaCreatedEvent::class` -> `ActivityEventListener::class`
   - `SchemaUpdatedEvent::class` -> `ActivityEventListener::class`
   - `SchemaDeletedEvent::class` -> `ActivityEventListener::class`
+- @e2e exclude no screen: the registrations run at app boot; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Notifications\Listener\Registrar\NotificationsListenerRegistrarTest::testTheActivityStream
 
 #### Scenario: Listener dispatches to correct service methods
 - **GIVEN** an `ObjectCreatedEvent` is received by the listener
 - **WHEN** `handle()` is called
 - **THEN** it SHALL call `ActivityService::publishObjectCreated()` with the object from the event
 - **AND** the same dispatch pattern SHALL apply for all nine event types
+- @e2e exclude no screen: the listener runs inside the event dispatcher; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Notifications\Listener\ActivityEventListenerRoutingTest::testAnEventPublishesExactlyItsOwnActivity and OCA\OpenRegister\Tests\Unit\Notifications\Listener\ActivityEventListenerRoutingTest::testAnObjectUpdatePublishesTheNewAndOldObject
 
 ### Requirement: i18n MUST be applied to all user-visible strings
 
@@ -216,11 +235,13 @@ All user-visible strings in the Provider, Filter, and Settings MUST use `IL10N` 
 - **GIVEN** a user with Nextcloud locale set to `nl`
 - **WHEN** the activity stream displays an `object_created` event
 - **THEN** the parsed subject SHALL use Dutch translation (e.g., `'Object aangemaakt: Omgevingsvergunning'`)
+- @e2e exclude no screen of ours: the activity stream is rendered by the Nextcloud Activity app; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Activity\ActivityDutchTranslationTest::testAnObjectCreatedEventReadsInDutch and OCA\OpenRegister\Tests\Unit\Activity\ActivityDutchTranslationTest::testEveryRegisterAndSchemaSubjectReadsInDutch
 
 #### Scenario: Filter name is translated
 - **GIVEN** a user with locale `nl`
 - **WHEN** the activity filter list is displayed
 - **THEN** the OpenRegister filter name SHALL be `'Open Register'` (same in both languages as it is a product name)
+- @e2e exclude no screen of ours: the activity stream is rendered by the Nextcloud Activity app; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Activity\ActivityDutchTranslationTest::testTheFilterNameIsTheProductNameInDutch
 
 #### Scenario: Setting names are translated
 - **GIVEN** a user with locale `nl`
@@ -229,6 +250,7 @@ All user-visible strings in the Provider, Filter, and Settings MUST use `IL10N` 
   - `'Object wijzigingen'` for object setting
   - `'Register wijzigingen'` for register setting
   - `'Schema wijzigingen'` for schema setting
+- @e2e exclude no screen of ours: the activity stream is rendered by the Nextcloud Activity app; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Activity\ActivityDutchTranslationTest::testTheSettingNamesAreDutch
 
 ### Requirement: Tier-2 Object Activity Read Surface
 The service MUST resolve NC Activity entries linked to an OR object via the `[or:{objectUuid}]` subject marker, apply optional type / actor / date-range filters, return a bounded cursor-paginated page ordered newest-first, and return an empty result set (never throw) when the NC Activity app is not installed or a query fails.
@@ -240,11 +262,13 @@ The service MUST resolve NC Activity entries linked to an OR object via the `[or
 - **WHEN** `getActivityEntries()` is called with a type filter and a page limit
 - **THEN** only marker-matched entries of that type MUST be returned, newest-first
 - **AND** `nextCursor` MUST carry the oldest returned entry's timestamp so the next call resumes correctly
+- @e2e exclude no screen: a service read contract; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ActivityFilterServiceEntriesGoldenTest::testFullFilterPageAndCount
 
 #### Scenario: Activity app absent degrades to empty
 - **GIVEN** the NC Activity app is not installed
 - **WHEN** `getActivityEntries()` is called
 - **THEN** the result MUST be `{ results: [], total: 0, nextCursor: null }` without throwing
+- @e2e exclude no screen: a service read contract; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ActivityFilterServiceEntriesGoldenTest::testRefusedWhenTheActivityAppIsMissing
 
 ### Requirement: RegisterSetting MUST expose the concrete contract values consumed by the NC Activity app
 
@@ -263,6 +287,7 @@ The `RegisterSetting` ActivitySettings subclass MUST report the following concre
   - `isDefaultEnabledStream()` = `true`
   - `canChangeMail()` = `true`
   - `isDefaultEnabledMail()` = `false`
+- @e2e exclude no screen of ours: the settings page is the Nextcloud Activity app's; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Activity\ActivitySettingsTest::testTheSettingAnswersAsRecorded
 
 ### Requirement: An object activity links to the owning app's detail page
 
@@ -275,12 +300,14 @@ an object whose schema no app claims SHALL link to the OpenRegister view.
 - GIVEN pipelinq registers `/apps/pipelinq/clients/{uuid}` for `pipelinq::client`
 - WHEN a client is updated
 - THEN the activity links to `/apps/pipelinq/clients/<uuid>`
+- @e2e exclude no screen: the activity link is set at publish time; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Notifications\Service\ActivityServiceTest::testAnOwnedObjectLinksToItsAppsDetailPage
 
 #### Scenario: An unclaimed schema
 
 - GIVEN no app registered a route for the schema
 - WHEN an object of it is updated
 - THEN the activity links to `/apps/openregister/#/registers/<id>/schemas/<id>/objects/<uuid>`
+- @e2e exclude no screen: the activity link is set at publish time; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Notifications\Service\ActivityServiceTest::testAnUnclaimedObjectKeepsTheRegisterLink
 
 ### Requirement: A register save that changes nothing publishes nothing
 
@@ -347,6 +374,7 @@ In addition to the NC Activity `IProvider` (which parses raw activity events int
   - `getRequiredApp()` = `'activity'`
   - `getStorageStrategy()` = `'query-time'`
   - `isEnabled()` = `$appManager->isInstalled('activity')`
+- @e2e exclude no screen: an integration-registry contract; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\ActivityProviderTest::testTheProviderDeclaresItsIntegrationContract
 
 ### Requirement: ActivityProvider MUST list NC Activity rows linked to an OR object via a `[or:{uuid}]` marker
 
@@ -356,6 +384,7 @@ In addition to the NC Activity `IProvider` (which parses raw activity events int
 - **GIVEN** the NC Activity app is not installed
 - **WHEN** `ActivityProvider::list('reg', 'sch', '<uuid>')` is called
 - **THEN** the method SHALL return `[]` without querying the database
+- @e2e exclude no screen: an integration-registry contract; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\ActivityProviderTest::testListEmptyWhenAppMissing
 
 #### Scenario: Marker query returns mapped leaf rows
 - **GIVEN** the NC Activity app is enabled
@@ -372,11 +401,13 @@ In addition to the NC Activity `IProvider` (which parses raw activity events int
 - **GIVEN** the NC Activity app is installed
 - **WHEN** `ActivityProvider::health()` is called
 - **THEN** it SHALL return `['status' => 'ok', 'authStatus' => 'configured', 'message' => null]`
+- @e2e exclude no screen: an integration-registry contract; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\ActivityProviderTest::testHealthReportsOk
 
 #### Scenario: Health response when NC Activity is missing
 - **GIVEN** the NC Activity app is not installed
 - **WHEN** `ActivityProvider::health()` is called
 - **THEN** it SHALL return `['status' => 'unavailable', 'authStatus' => 'configured', 'message' => 'NC Activity app is not installed']`
+- @e2e exclude no screen: an integration-registry contract; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\ActivityProviderTest::testHealthReportsUnavailable
 
 ## Current Implementation Status
 

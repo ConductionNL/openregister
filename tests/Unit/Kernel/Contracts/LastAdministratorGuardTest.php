@@ -33,6 +33,8 @@ class LastAdministratorGuardTest extends TestCase {
 	/**
 	 * Removing the only manage group is refused, naming the register.
 	 *
+	 * @spec openspec/specs/instance-hardening/spec.md#scenario-the-last-administrator-stays
+	 *
 	 * @return void
 	 */
 	public function testRemovingTheOnlyAdministratorIsRefusedNamingTheRegister(): void {

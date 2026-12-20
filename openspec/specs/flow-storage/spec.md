@@ -33,6 +33,7 @@ previous owner.
 - **THEN** the stored flow's `owner` MUST be that user's uid, and the
   adoption MUST be audited
   and `FlowAdoptionTest` (service)
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Controller\FlowControllerTest::testAdoptSetsTheCallerAsOwner, Service\Flow\FlowAdoptionTest::testAdoptSetsTheCallerAsOwner and Service\Flow\FlowAdoptionTest::testTheAdoptionIsAudited
 
 #### Scenario: Adoption is not a takeover
 
@@ -40,6 +41,7 @@ previous owner.
 - **WHEN** a caller posts to its adopt action
 - **THEN** the request MUST be refused with reason `already-owned` and the
   owner MUST be unchanged
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowAdoptionTest.php::testAdoptionIsNotATakeover (phpunit)
 
 #### Scenario: An adopted and enabled flow dispatches
 
@@ -143,6 +145,7 @@ correctly has no last run.
 
 - **WHEN** a run is created but has not reached a terminal state
 - **THEN** the flow's last-run fields still describe the previous run, if any
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowRunServiceLastRunTest::testANonTerminalRunDoesNotOverwriteTheLastRun
 
 #### Scenario: A flow that has never run reports no last run
 

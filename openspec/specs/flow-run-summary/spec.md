@@ -60,6 +60,7 @@ answer SHALL be the plain list with neither key.
 - WHEN the list is read with `runSummarySince` set to today
 - THEN `runSummary.A.runsSince` is 3, `runSummary.B` has `lastRun: null` and `runsSince: 0`
 - AND it equals `GET /api/flow-runs/summary?flowIds=A,B&since=<today>`
+- @e2e exclude the same read behind a list and a route with no screen of its own; asserted by phpunit:Controller\FlowRunControllerTest::testTheListSummaryAndTheSummaryRouteAgree
 
 #### Scenario: an unreadable moment changes nothing
 - WHEN the list is read with `runSummarySince=not-a-date`

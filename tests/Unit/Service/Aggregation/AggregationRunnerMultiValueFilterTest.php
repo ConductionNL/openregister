@@ -127,6 +127,8 @@ class AggregationRunnerMultiValueFilterTest extends TestCase {
 	 * already established. The `region` field isolates the group so a
 	 * correct any-of filter surfaces as `nl => 3` with `be` absent entirely
 	 * (its rows are filtered out before GROUP BY, not miscounted).
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-count-with-a-multi-value-filter
 	 */
 	public function testNativeBareArrayFilterEmitsInPredicateAndCountsAnyOf(): void {
 		$runner = $this->makeNativeRunner(dataset: $this->statusDataset(), capturedSql: $captured);
@@ -292,6 +294,9 @@ class AggregationRunnerMultiValueFilterTest extends TestCase {
 	// PHP-fallback path: the actual #2027 regression.
 	// -----------------------------------------------------------------------
 
+	/**
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-count-with-a-multi-value-filter
+	 */
 	public function testPhpFallbackBareArrayFilterCountsAnyOfNotAllRows(): void {
 		// Before the fix: numeric array keys (0, 1, ...) matched no known
 		// operator in checkOp() and fell through to `default => true`, so
@@ -486,6 +491,9 @@ class AggregationRunnerMultiValueFilterTest extends TestCase {
 
 	}//end testUngroupedSingleMetricResponseShapeIsByteIdentical()
 
+	/**
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-single-field-shape-is-unchanged
+	 */
 	public function testGroupedSingleFieldSingleMetricResponseShapeIsByteIdentical(): void {
 		$runner = $this->makeNativeRunner(dataset: $this->statusDataset(), capturedSql: $captured);
 
