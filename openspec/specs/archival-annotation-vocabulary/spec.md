@@ -328,6 +328,7 @@ object SHALL carry the same block, key for key.
 - **AND** it SHALL NOT carry `matchedRule`
 - **AND** no key anywhere in `_retention` SHALL hold `null`
 - **AND** `GET /api/objects/openconnector/call_log/<uuid>` SHALL return a `_retention` block identical to the create response's
+- @e2e exclude a response shape with no screen of its own; asserted by phpunit:Service\Archival\ArchivalDecisionResolverTest::testNoMatchedRuleIsReportedAsDefaultedAndNothingIsNulled (the whole block: P30D, defaulted true, expiresAt, no matchedRule, no null) and Service\Archival\ArchivalDecisionResolverTest::testTheDecisionIsUnchangedByTheReadPathStrip (the read path's empty-value strip leaves the block unchanged, so GET reads it as the create did)
 
 #### Scenario: Non-archival schema read does not show _retention
 - **GIVEN** a `register/widget` schema with no `x-openregister-archival`
