@@ -25462,4 +25462,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T00:26Z or-mod-builder B2 HALTED: no WORKER= in routine prompt; no leases held, no unpushed work [skip ci]
 - 2026-12-20T00:26:12Z integriq-d1 HALTED
 - 2026-12-20T00:26Z or-mod-lander HALTED (routine 'openregister wave 5 lander (hourly)' trig_01Jk3WbwmWHssk3s7iYFwdxb, no WORKER= in prompt; nothing unpushed, no lease held, nothing landed; routine still fires hourly, pause it) [skip ci]
+- 2026-12-20T00:27:15Z cx-4 run-end 41m reason:other: one lane worked to ~41m (portaliq#4759 READY with 4 commits, stackiq#2874 READY, notes on the commonground rows); no failures so far, portaliq CI still queued, not enough left for another lane's setup lanes:conduction-boards-gap-1217
 - 2026-12-20T00:27Z or-unit-U08 HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026); no unpushed work, no leases held [skip ci]
