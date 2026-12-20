@@ -679,16 +679,11 @@ class TalkLinkService implements TalkLinkServiceInterface {
 	 * @return array|null The rooms.
 	 */
 	private function roomsForUser(string $userUid): ?array {
-		$manager = $this->talk->manager();
-		if ($manager === null) {
-			return null;
-		}
-
+		$rooms = null;
 		try {
-			$rooms = $manager->getRoomsForUser($userUid, [], true);
+			$rooms = $this->talk->manager()?->getRoomsForUser($userUid, [], true);
 		} catch (Throwable $e) {
 			$this->runtime->logger()->debug('Talk Manager::getRoomsForUser failed: ' . $e->getMessage());
-			return null;
 		}
 
 		if (is_array($rooms) === false) {
