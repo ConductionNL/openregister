@@ -528,6 +528,7 @@ A provider catalogue entry MAY carry a `kind` field and, when that kind is `oaut
 
 - **WHEN** an entry declares `kind: "oauth2-token-set"` but carries no `oauth2` block
 - **THEN** the broker denies every call on credentials for that provider
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialBrokerOAuth2Test::testAnOAuth2EntryWithNoOauth2BlockIsDenied
 
 ### Requirement: Injection is selected by kind
 
@@ -538,6 +539,7 @@ A provider catalogue entry MAY carry a `kind` field and, when that kind is `oaut
 
 - **WHEN** a caller is not admitted by the owner or allowed-app guard
 - **THEN** the call is denied before any token endpoint is contacted
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialBrokerOAuth2Test::testAGuardRefusalHappensBeforeAnyTokenEndpointIsContacted
 
 #### Scenario: An inject-only provider is still refused by the proxy
 
@@ -554,6 +556,7 @@ A provider catalogue entry MAY carry a `kind` field and, when that kind is `oaut
 
 - **WHEN** an `oauth2-token-set` entry also carries `inject_only: true`
 - **THEN** `resolveInjectable()` resolves nothing and `request()` denies as well, so the credential fails closed on both paths
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialBrokerOAuth2Test::testATokenSetIsNeverHandedToAnAppEvenWhenTheEntrySaysInjectOnly and phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialBrokerOAuth2Test::testAnInjectOnlyProviderIsStillRefusedByTheProxy
 
 #### Scenario: An ordinary inject-only secret is unaffected
 
@@ -1121,6 +1124,7 @@ the custody leaf, the database, a log or a response.
 - **WHEN** integriq calls the source
 - **THEN** the broker answers with an upstream error naming the vault connection, not the source
 - **AND** the credential's `lastError` holds a fixed sentence without the vault's response body
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialBrokerOutsideVaultTest::testARefusingVaultNamesTheConnectionAndLeavesAFixedLastError
 
 ### Requirement: Authorization is decided before an outside secret is read
 
