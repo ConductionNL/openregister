@@ -3037,6 +3037,7 @@ components:
       - ".*/lib/Service/Audit/HistoryRedactionRun[.]php"
       - ".*/lib/Service/Audit/ObjectHistoryForReaders[.]php"
       - ".*/lib/Service/Audit/ObjectHistoryForReadersInterface[.]php"
+      - ".*/lib/Service/Audit/ObjectHistoryPurpose[.]php"
       - ".*/lib/Service/Audit/ObjectHistoryServices[.]php"
       - ".*/lib/Service/Audit/ObjectTrailReader[.]php"
       - ".*/lib/Service/Audit/OrganisationContextAttribution[.]php"

@@ -6036,6 +6036,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/ObjectHistoryForReadersInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/ObjectHistoryPurpose[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/ObjectHistoryServices[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ObjectTrailReader[.]php$'

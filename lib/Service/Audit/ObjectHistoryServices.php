@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 
 /**
  * The trail reader, the entry redactor, the register lookup and the doelbinding guard of a reader's history.
@@ -40,14 +39,12 @@ final class ObjectHistoryServices {
 	 *
 	 * @param AuditTrailMapperInterface $auditTrailMapper Reads the object's entries.
 	 * @param HistoryEntryRedactor      $redactor         Removes what the reader may not see from each entry.
-	 * @param RegisterMapperInterface   $registerMapper   Resolves the register for the doelbinding guard.
-	 * @param PurposeGuard              $purposeGuard     The doelbinding guard the object GET runs.
+	 * @param ObjectHistoryPurpose      $purpose          The register lookup and the doelbinding guard the object GET runs.
 	 */
 	public function __construct(
 		public readonly AuditTrailMapperInterface $auditTrailMapper,
 		public readonly HistoryEntryRedactor $redactor,
-		public readonly RegisterMapperInterface $registerMapper,
-		public readonly PurposeGuard $purposeGuard,
+		public readonly ObjectHistoryPurpose $purpose,
 	) {
 	}//end __construct()
 }//end class

@@ -274,7 +274,7 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	#[\Override]
 	public function enforcePurposeOnRoute(string $register, string $schema): void {
 		try {
-			$registerEntity = $this->services->registerMapper->find($register, _rbac: false, _multitenancy: false);
+			$registerEntity = $this->services->purpose->registerMapper->find($register, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			return;
 		}
@@ -332,7 +332,7 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 		$key = $register->getId() . ':' . $schema->getId();
 		if (array_key_exists($key, $this->purposeVerdicts) === false) {
 			try {
-				$this->services->purposeGuard->enforce(register: $register, schema: $schema);
+				$this->services->purpose->purposeGuard->enforce(register: $register, schema: $schema);
 				$this->purposeVerdicts[$key] = null;
 			} catch (Throwable $refusal) {
 				$this->purposeVerdicts[$key] = $refusal;
@@ -394,7 +394,7 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 		}
 
 		try {
-			return $this->services->registerMapper->find($registerId, _rbac: false, _multitenancy: false);
+			return $this->services->purpose->registerMapper->find($registerId, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			return null;
 		}

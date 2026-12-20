@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Audit\AuditTrailPageService;
 use OCA\OpenRegister\Service\Audit\HistoryEntryRedactor;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
+use OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryServices;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Service\Audit\PurposeRefusedException;
@@ -144,8 +145,7 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 				new ObjectHistoryServices(
 					$this->auditTrailMapper,
 					new HistoryEntryRedactor($properties, new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()),
-					$this->registerMapper,
-					$this->purposeGuard
+					new ObjectHistoryPurpose($this->registerMapper, $this->purposeGuard)
 				),
 				new ReadEventVisibility($appConfig, $this->userSession, $this->groupManager)
 			)
