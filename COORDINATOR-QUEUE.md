@@ -26387,3 +26387,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T17:28:17Z thematiq-css-consolidation (pool cx-6) NOTE thematiq#3656 draft: conduction-new written create button upstreamed behind --thematiq-quick-add-labelled-board; harness 0 diffs 96 combos. Needs core-apps (conduction-new, zuiddrecht, officeeu, commonground, kvk) before READY.
 - 2026-12-20T17:29:17Z or-phpmd-coupling (pool dd-7) READY openregister#16501 now 12 classes CouplingBetweenObjects -12, none new (head aeae46a6), non-draft
 - 2026-12-20T17:30Z or-unit-U13 HALTED: no WORKER= in routine prompt (wave7 HALT 13 Dec 2026), nothing unpushed, no leases held [skip ci]
+- 2026-12-20T17:32:50Z perf-decidiq-d1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01MNLwj2rWx2Ke8azpvk6pxK; perf slice DONE, no leases held, nothing unpushed)
