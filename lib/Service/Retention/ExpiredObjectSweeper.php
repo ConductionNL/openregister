@@ -172,7 +172,7 @@ class ExpiredObjectSweeper {
 	/**
 	 * Sweep one table.
 	 *
-	 * @param array{register: Register, schema: Schema} $table  The register and schema.
+	 * @param array{register: \OCA\OpenRegister\Db\Register, schema: \OCA\OpenRegister\Db\Schema} $table  The register and schema.
 	 * @param DateTimeImmutable                        $now    The moment of the run.
 	 * @param bool                                     $dryRun Count only.
 	 *
