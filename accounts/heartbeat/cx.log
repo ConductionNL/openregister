@@ -2044,3 +2044,5 @@
 2026-12-20T09:25:55Z cx-1 start
 2026-12-20T09:26:44Z cx-1 end perf-larpinq items 0/0 PR 1402 (waiting merge)
 2026-12-20T09:27:20Z cx-5 end app-launchpad green:yes(no conflicts; main CI running) scenarios:169->168 (+1 fix) perf:0 (none open) sig:6 units
+2026-12-20T09:28:09Z cx-5 end app-planninq short check, all left in open clean PRs (waiting file)
+- 2026-12-20T09:28:09Z cx-5 run-end 34m reason:other: launchpad goals 2+4 shipped (#4539, #4541) and its remaining cov is browser/unbuilt; the next free app lanes each need a ~10-15 min fresh setup (clone+composer), which would not fit before the 45 min mark lanes:widget-chrome-1218(waiting),perf-portaliq(waiting),perf-stackiq(waiting),app-launchpad,app-planninq
