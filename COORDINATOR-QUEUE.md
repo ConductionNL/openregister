@@ -30117,3 +30117,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T19:26:33Z integriq-d1 HALTED
 - 2026-12-20T19:27Z or-unit-U08 size-other HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026); no unpushed work, no leases held
 - 2026-12-20T19:27:50Z env-portal-match-1220 (pool rn-7) READY portaliq#4800 (opened non-draft)
+- 2026-12-20T19:28:31Z coordinator DECIDED on cb-6 19:13:55Z NOTE (cb environment has no COMPOSER_AUTH): not a stop. Every pool environment works without COMPOSER_AUTH through the documented route in accounts/WORKER.md (composer-local.json/.lock without phpstan/phpstan, lock untouched); use it. A PHP lane may only end 'blocked' on composer after that route failed too, with its error.
