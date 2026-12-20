@@ -1406,6 +1406,23 @@ class TaskServiceTest extends TestCase {
 	}//end testDenialAuditFailuresNeverChangeTheDenial()
 
 	/**
+	 * A task added once per case is found again by its key, terminal or not; a blank key finds nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md
+	 */
+	public function testATaskAddedOncePerCaseIsFoundByItsKey(): void {
+		$task = $this->openTask();
+		$this->tasks->expects($this->once())->method('findByKey')->with('dossiq:once:rule:t:r:case-1')->willReturn([$task]);
+
+		$service = $this->service();
+
+		$this->assertSame([$task], $service->findByKey('  dossiq:once:rule:t:r:case-1 '));
+		$this->assertSame([], $service->findByKey('   '), 'a blank key finds nothing and never reaches the mapper');
+	}//end testATaskAddedOncePerCaseIsFoundByItsKey()
+
+	/**
 	 * The template freeze: id, version and snapshot land at creation.
 	 *
 	 * @return void

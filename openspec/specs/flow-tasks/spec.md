@@ -635,6 +635,7 @@ in the same transaction.
 - **GIVEN** a task with key `dossiq:once:rule:t:r:case-1`
 - **WHEN** the caller asks for that key
 - **THEN** it gets that task, and for a blank key it gets none
+- @e2e exclude covered by tests/Unit/Service/Task/TaskServiceTest.php::testATaskAddedOncePerCaseIsFoundByItsKey (phpunit)
 
 ### Requirement: A task key is unique
 
