@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\ExampleSetInstallCommand;
+use OCA\OpenRegister\Command\ExampleSetInstallReport;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
 use PHPUnit\Framework\TestCase;
@@ -49,7 +50,8 @@ class ExampleSetInstallCommandOutputTest extends TestCase {
 	}//end command()
 
 	/**
-	 * The report printReport() prints for an installer report.
+	 * The report ExampleSetInstallReport prints for an installer report
+	 * (split out of the command's printReport()).
 	 *
 	 * @param array<string, mixed> $report The installer's report.
 	 *
@@ -57,8 +59,7 @@ class ExampleSetInstallCommandOutputTest extends TestCase {
 	 */
 	private function printed(array $report): string {
 		$output = new BufferedOutput();
-		$method = new ReflectionMethod(ExampleSetInstallCommand::class, 'printReport');
-		$method->invoke($this->command(), $report, $output);
+		(new ExampleSetInstallReport(output: $output))->print(report: $report);
 
 		return $output->fetch();
 	}//end printed()
