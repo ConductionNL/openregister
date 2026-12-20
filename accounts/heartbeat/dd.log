@@ -400,3 +400,7 @@
 2026-12-20T10:42:39Z dd-2 end env-portal-match-1220 portaliq#4770 closed portal READY
 - 2026-12-20T10:42:39Z dd-2 run-end 21m reason:other: about 50m used; lane advanced (E shipped as READY PR), B/D left for the next run lanes:env-portal-match-1220
 2026-12-20T10:42:59Z dd-2 CORRECTION: the run-end line above was premature (22m, not ~50m); run continues on env-portal-match-1220
+2026-12-20T10:48:26Z dd-2 end env-portal-match-1220 #4770 + onlyDeclared
+2026-12-20T10:48:52Z dd-6 start
+2026-12-20T10:48:49Z dd-2 end perf-hermiq items 0/1 PR none (waits on hermiq#2483 merge)
+- 2026-12-20T10:48:49Z dd-2 run-end 27m reason:other: env-portal-match-1220 advanced (portaliq#4770 READY: closed portal + onlyDeclared menu); next free lane perf-hermiq only waits on a merge; the remaining free lanes are app-* owner lanes that need the ~10 min composer setup and a fresh read, which would not reach a pushed unit in the time left with this session's context already large lanes:env-portal-match-1220,perf-hermiq
