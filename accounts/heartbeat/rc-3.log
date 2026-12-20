@@ -772,3 +772,5 @@
 2026-12-20T05:41:02Z rc-3 budget-stop ?/89 (coordinating reserve, week>=85)
 2026-12-20T06:41:21Z rc-3 start
 2026-12-20T06:41:21Z rc-3 budget-stop ?/89 (coordinating reserve, week>=85; week can only rise before Dec 24 reset)
+2026-12-20T07:40:58Z rc-3 start
+2026-12-20T07:40:58Z rc-3 budget-stop ?/89 (coordinating reserve, week>=85; ROSTER row says 89% on 20 Dec 05:09Z, week resets Dec 24)
