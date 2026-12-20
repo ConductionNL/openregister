@@ -170,6 +170,9 @@ final class ObjectReadBatchTest extends TestCase {
 		];
 	}
 
+	/**
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-malformed-batch-runs-nothing
+	 */
 	#[DataProvider('malformedBatches')]
 	public function testAMalformedBatchRunsNothing(mixed $reads): void {
 		$response = $this->batch()->respond(reads: $reads);

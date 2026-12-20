@@ -200,6 +200,7 @@ A null `lastRunAt` MUST mean "has never run". The migration adding these columns
 - **GIVEN** a flow whose last run completed yesterday
 - **WHEN** a new run is queued and is still `queued`
 - **THEN** `lastRunAt` MUST still be yesterday's timestamp
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Flow\FlowRunServiceLastRunTest::testANonTerminalRunDoesNotOverwriteTheLastRun
 
 #### Scenario: A refused flow is distinguishable from one that never ran
 - **GIVEN** a flow refused for a dead end, which therefore has no `FlowRun` at all

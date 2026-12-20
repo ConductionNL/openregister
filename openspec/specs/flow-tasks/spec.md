@@ -905,6 +905,7 @@ audit entry, the verb and the rule that granted it.
 - **WHEN** Anna delegates the task to Chris
 - **THEN** the response is 200, the task's assignee is `chris` and `onBehalfOf` is `anna`
 - **AND** `GET /api/flow-tasks/{uuid}/audit` shows a `delegate` entry whose `mandateEvidence` names `decide`, the schema rule and `until` 2026-12-31
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Task\TaskServiceDelegationMandateTest::testAMandatedDelegationRecordsTheEvidence
 
 ### Requirement: A task goes to the stand-in of an absent assignee
 

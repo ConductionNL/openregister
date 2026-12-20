@@ -773,6 +773,7 @@ reads it carries.
 #### Scenario: a malformed batch runs nothing
 - **WHEN** a caller posts 51 reads, or a read without a schema
 - **THEN** the reply SHALL be 400 and no read SHALL run
+- @e2e exclude no screen of its own; asserted by phpunit:Controller\Support\ObjectReadBatchTest::testAMalformedBatchRunsNothing
 
 ### Requirement: A batched read answers what its GET answers
 
@@ -870,6 +871,7 @@ the matching uuids when more than one does. RBAC and multitenancy MUST apply as 
 - **WHEN** a client sends `PATCH` to the by-key URL
 - **THEN** the response is 409 and lists both uuids
 - **AND** neither object is changed
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Object\UpsertOnKeyHandlerTest::testTwoMatchesAreRefusedWithTheMatches
 
 ### Requirement: Identity values do not change after creation
 
