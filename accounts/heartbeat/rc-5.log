@@ -97,3 +97,4 @@
 2026-12-20T17:55:31Z rc-5 start
 2026-12-20T17:55:31Z rc-5 budget-stop ?/98 (rc coordinating reserve: week>=85%)
 - 2026-12-20T17:55:31Z rc-5 run-end 1m reason:other: budget-stop, rc week at 98% (reserve 85%) lanes:none
+2026-12-20T18:55:31Z rc-5 budget-stop ?/98
