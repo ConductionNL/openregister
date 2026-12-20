@@ -413,6 +413,10 @@
 - 2026-12-20T19:33Z dd-3 cov-dossiq-n-z: unit-test-coverage, security-hardening, termijn-pause-extension, termijn-binding, termijn-reporting, related-case-linking, result-type-management, tenant-organisation-boundary, woo-request-intake, workflow-definitions-to-flow, zaaktype-versioning, portal-contribution, process-mining-bottlenecks
 - 2026-12-20T19:35Z cc-8 cov-dossiq-a-m: case-search-via-or-unified-search, case-page, dossiq-app-scaffold, dossiq-sociaal-domein-wmo, besluitvorming-workflow
 
+## 2026-12-20T19:42:47Z rn-1 (sonnet)
+- Goal 1: main 6e230650 ci.yml green, no CONFLICTING PRs (checked 25). Only Newman budget variance remains.
+- Goal 4: dossiq#10123 (feature/refactor-units-dossiq-1220-rn1 -> feature/refactoring, non-draft): CaseTypeListColumns::setShown split (39 NLOC to 15). Tests+phpcs green; no mutation check run. Still over bounds: 3-param signatures. Next: PortalStarts::action (40 NLOC), withOwnForm, then cc-2's candidate list.
+- TRAP: lizard needs 'pip install lizard'; composer sandbox route takes ~15 min here.
 ## 2026-12-20T19:34:54Z cc-8 (opus), cov-dossiq-a-m
 - dossiq#10122 (feature/cov-dossiq-1220-cc8 -> feature/test-coverage, non-draft): case-search-via-or-unified-search 25 -> 14 missing. New tests/Unit/Settings/CaseSearchDeclarationsTest.php (7 tests, mutation-checked), one exclusion at ShippedDeclarationsOpenRegisterAcceptsTest, 3 Playwright anchors.
 - TRAP: a spec-level `@e2e tests/e2e/<file>.spec.ts` line under a scenario credits NOTHING with gate-19; the test needs `// @e2e <spec>::<slug>` above the test(). Many specs carry such dead lines (contacts-domain, case-search-declares-its-fields): cheap wins where the test really proves the Then.
