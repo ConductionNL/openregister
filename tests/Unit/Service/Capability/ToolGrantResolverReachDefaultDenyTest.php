@@ -72,6 +72,25 @@ class ToolGrantResolverReachDefaultDenyTest extends TestCase {
 	}//end testAnExternalReachReadToolIsDefaultDenied()
 
 	/**
+	 * An external-reach tool named by its exact id is resolved into the agent's set, with no waiver needed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/agent-capability-reach/spec.md#scenario-an-explicitly-granted-external-tool-is-not-gated
+	 */
+	public function testAnExplicitlyGrantedExternalToolIsResolved(): void {
+		$catalog  = [
+			['id' => 'hermiq.web.search', 'scope' => 'read', 'readOnlyHint' => true, 'reach' => 'external'],
+			['id' => 'dossiq.workload.get', 'scope' => 'read', 'readOnlyHint' => true, 'reach' => 'self'],
+		];
+		$resolver = new ToolGrantResolver();
+
+		$this->assertSame(['hermiq.web.search'], $resolver->resolve(grants: ['hermiq.web.search'], catalog: $catalog));
+		$this->assertSame([], $resolver->resolve(grants: [], catalog: $catalog));
+		$this->assertSame([], $resolver->waivedConstraintSets(grants: ['hermiq.web.search']));
+	}//end testAnExplicitlyGrantedExternalToolIsResolved()
+
+	/**
 	 * A delete-scoped tool of reach `self` still needs a grant, as it did before reach existed.
 	 *
 	 * @return void
