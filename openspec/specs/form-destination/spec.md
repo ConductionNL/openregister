@@ -325,6 +325,7 @@ Object metadata SHALL carry a stored `@self.status` with at least the values `dr
 - **GIVEN** a draft and its owner
 - **WHEN** the owner saves it with PUT or PATCH and `@self.status` set to `active`
 - **THEN** the save is refused and the object is still a draft
+- @e2e exclude {a save rule with no screen of its own; asserted by phpunit:Service\Object\SaveObjectDraftStatusTest::testAnUpdateKeepsTheDraftAndCannotLeaveIt (on the save path PUT and PATCH share: @self.status active on a draft raises ValidationException and the object stays draft)}
 
 ### Requirement: An object MUST leave `draft` only through a submit or its owner's activation
 
