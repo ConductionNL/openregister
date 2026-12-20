@@ -123,3 +123,8 @@
 
 ## 2026-12-20T00:39:02Z rc-1 (sonnet)
 - learniq: uncovered 419 -> 415 on clone ~/learniq (branch feature/cov-learniq-1219i, 3 local commits NOT pushed: auto mode refused the push and every later command in that repo). New: tests/Unit/Controller/ActionMatrixGuardScenariosTest.php (2 action-authorization scenarios), ConditionalReadEntriesTest +2 (concern-report counsellor, cohort own group; OrReadVerdict::canRead got optional groupsResolve), @e2e exclude markers in action-authorization, confidential-counsel, rbac-groups specs. All mutation-checked. The work is lost with the container unless redone: next owner redo these 3 tests (about 15 min).
+
+## 2026-12-20T00:45:11Z rc-3 (sonnet)
+- Redid rc-1's lost work on learniq#3505 (feature/cov-learniq-1219i, pushed): ActionMatrixGuardScenariosTest (4 action-authorization scenarios linked/excluded), ConditionalReadEntriesTest::testACounsellorReadsAndUpdatesTheReport, RolloverServiceTest::testADryRunReportsTheCountsAndChangesNothing, proposeMapping tenant scenario linked. All mutation-checked. rc-1's rbac-groups/confidential-counsel read tests (cohort own group, concern-report counsellor) not redone beyond the counsellor one.
+- Vendor for learniq cached at ~/w/vendor-learniq-* (composer-cloud.sh works). Push to the feature branch was accepted this run.
+- NEXT unchanged: 67 reversed '@e2e tests/e2e/...' lines (portaliq stack), perf (#3504/#3507), SIG.
