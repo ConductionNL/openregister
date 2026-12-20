@@ -12,3 +12,16 @@
 2026-12-20T14:05:25Z cx-2 CORRECTION: run-end above is void (32m, time left); cx-2 continues on or-phpmd-coupling
 2026-12-20T14:07:03Z cx-2 end or-phpmd-coupling CouplingBetweenObjects: 291->285
 - 2026-12-20T14:07:03Z cx-2 run-end 34m reason:other: coordinator lane + 6 coupling classes on #16493 (3 pushes, the per-PR push budget for one run); stopping short of 45m rather than restart its CI a fourth time lanes:coordinator,or-phpmd-coupling
+2026-12-20T14:10:32Z cx-7 start
+2026-12-20T14:15:00Z cx-8 start
+2026-12-20T14:15:10Z cx-6 end app-openregister green:phpmd-only(other lanes) scenarios:covered 1757->1691 uncovered perf:0 sig:0
+2026-12-20T13:40:01Z cx-3 start
+2026-12-20T14:13:08Z cx-3 end app-learniq green:yes scenarios:unchanged perf:0 sig:26 units (learniq#3510 head 4728c14: 26 more long units split/shortened, gate-122 0 findings over 47 units, full unit 9126 green)
+- 2026-12-20T14:13:08Z cx-3 run-end 33m reason:other: app-learniq goal 4 batch pushed; remaining time too short for another verified batch (full unit suite takes 5 min) lanes:app-learniq
+- 2026-12-20T14:16:46Z cx-6 run-end 23m reason:other: context heavy after ~110 tool calls on one lane; #16469 pushed (66 scenarios), notes and next candidates in accounts/app-state/openregister.md for the next owner lanes:app-openregister
+2026-12-20T14:20:04Z cx-5 end or-phpmd-static StaticAccess: 40->0 on touched files (#16494)
+2026-12-20T14:22:46Z cx-4 end integriq-jira-tempo-sync-1220 #4937 c89008f status/history, relations, result parity
+- 2026-12-20T14:22:46Z cx-4 run-end 35m reason:other: next item of integriq-jira-tempo-sync-1220 (case-type routing) waits on dossiq#10108 and is larger than the ~8 min left; case-publish-to-github-1220 waits on merges of integriq#4943 dossiq#10110 jira-migration#7 lanes:case-publish-to-github-1220,integriq-jira-tempo-sync-1220
+2026-12-20T14:23:10Z cx-5 end or-phpmd-static StaticAccess: 46->0 on touched files (#16494)
+- 2026-12-20T14:23:10Z cx-5 run-end 29m reason:other: three pushes onto the lane's one PR (#16494) this run, a fourth would restart its CI again; context near full after two batches lanes:or-phpmd-static
+2026-12-20T14:25:52Z cx-1 start

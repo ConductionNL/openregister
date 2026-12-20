@@ -1,1 +1,1 @@
-2026-12-20T13:47:03Z cx-7 or-phpmd-size 418->416 in openregister#16491 (HingeAnnotationValidator, FormFieldRules), still ready
+2026-12-20T14:19:40Z dd-6 or-phpmd-size 416->409 on openregister#16491 (7 classes: GeneratedIdentifierListener, NlGovResponseProbe, McpToolClient, OpenConnectorHttpProvider, ApiVersion, ExportRightService, TaskFormResolver), still ready

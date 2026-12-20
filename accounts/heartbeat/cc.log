@@ -1880,5 +1880,11 @@
 2026-12-16T15:03:50Z cc-5 start
 2026-12-16T15:03:50Z cc-5 budget-stop ?/99
 2026-12-20T14:02:52Z cc-5 start
+2026-12-20T14:14:39Z cc-5 end app-opencatalogi green:yes scenarios:n/a perf:0 sig:6 units
+- 2026-12-20T14:14:39Z cc-5 run-end 12m reason:other: sandbox clock shows only 12 minutes used but context/tool budget for this session spent; pushed all work lanes:app-opencatalogi
 2026-12-20T14:10:00Z cc-6 start
 2026-12-20T14:31:59Z cc-6 end app-humaniq green:yes scenarios:- perf:0 sig:lizard 365->251
+2026-12-20T14:16:46Z cc-7 start
+2026-12-20T14:23:55Z cc-8 start
+2026-12-20T14:29:52Z cc-7 end app-openregister green:phpmd reds left (other lanes) scenarios:1691->1678 perf:0 sig:0
+- 2026-12-20T14:29:52Z cc-7 run-end 13m reason:context-full lanes:app-openregister
