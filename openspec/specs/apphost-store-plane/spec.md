@@ -932,6 +932,7 @@ install posture SHALL be checked first.
 - **GIVEN** a store declaring no `installTarget`
 - **WHEN** an administrator installs an item with a target
 - **THEN** the answer is 400 and nothing is resolved or installed
+- @e2e exclude covered by tests/Unit/AppHost/Controller/GenericStoreControllerTest.php::testAnUndeclaredTargetIsRefused (phpunit)
 
 #### Scenario: a target that is not an id is refused
 
@@ -945,6 +946,7 @@ install posture SHALL be checked first.
 - **GIVEN** a store whose install posture is admin
 - **WHEN** a non-administrator installs with any target
 - **THEN** the answer is 403
+- @e2e exclude covered by tests/Unit/AppHost/Controller/GenericStoreControllerTest.php::testThePostureIsCheckedBeforeTheTarget (phpunit)
 
 ### Requirement: The store reports where each item is installed
 
@@ -959,6 +961,7 @@ SHALL read only its own record, and only ids SHALL be recorded.
 - **GIVEN** a store declaring an install target
 - **WHEN** an administrator installs `fantasy-skills` with target `world-1` and every component installs
 - **THEN** the next search answers `installed` with `fantasy-skills` and `world-1`
+- @e2e exclude covered by tests/Unit/AppHost/Controller/GenericStoreControllerTest.php::testAWholeInstallIsRecordedWithItsTarget and tests/Unit/AppHost/Controller/GenericStoreControllerTest.php::testSearchReportsWhereEachItemIsInstalled (phpunit)
 
 #### Scenario: an item installed into two worlds is reported in both
 
@@ -971,9 +974,11 @@ SHALL read only its own record, and only ids SHALL be recorded.
 
 - **WHEN** an install reports `success: false`
 - **THEN** nothing is recorded and no card can claim the item is installed
+- @e2e exclude covered by tests/Unit/AppHost/Controller/GenericStoreControllerTest.php::testAPartialInstallIsNotRecorded (phpunit)
 
 #### Scenario: one app does not see another's installs
 
 - **GIVEN** larpinq installed `a-set`
 - **WHEN** dossiq's store is searched
 - **THEN** its `installed` does not list `a-set`
+- @e2e exclude covered by tests/Unit/AppHost/Store/StoreInstallLedgerTest.php::testEachAppKeepsItsOwnLedger (phpunit)
