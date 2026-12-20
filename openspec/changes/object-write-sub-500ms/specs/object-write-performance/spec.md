@@ -213,6 +213,7 @@ that needs the stronger guarantee to wait for it.
 - **WHEN** a client creates an object
 - **THEN** the response MUST be returned without waiting for the fan-out
 - **AND** the CloudEvent MUST subsequently be produced by the background job
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperWriteTransactionTest.php::testOutsideAWriteTransactionTheDeferredJobIsQueuedAtOnce (phpunit; the insert queues the job and dispatches no ObjectCreatedEvent in the request) and tests/Unit/BackgroundJob/DeferredObjectEventJobGoldenTest.php::testCreatedEventIsDispatchedAsTheActingUser (phpunit; the job dispatches the ObjectCreatedEvent the CloudEvent listener fans out)
 
 #### Scenario: A rolled-back write dispatches nothing
 
