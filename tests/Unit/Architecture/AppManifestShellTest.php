@@ -88,6 +88,17 @@ class AppManifestShellTest extends TestCase {
 	}//end menuEntries()
 
 	/**
+	 * The manifest names the action that closes the setup wizard on the server.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheManifestNamesTheDismissSetupAction(): void {
+		$this->assertSame('dismiss-setup', self::manifest()['setup']['dismissAction'] ?? null);
+	}//end testTheManifestNamesTheDismissSetupAction()
+
+	/**
 	 * Every page title is a key of the frontend catalogue, so t() translates it.
 	 *
 	 * @spec openspec/specs/openregister-app-manifest/spec.md#scenario-titles-are-i18n-keys

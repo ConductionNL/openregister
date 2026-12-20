@@ -34,6 +34,7 @@ action SHALL NOT overwrite a dataset that was picked or loaded.
 - GIVEN `src/manifest.json`
 - THEN `setup.dismissAction` is `dismiss-setup`
 - AND `SetupController::runAction` handles `dismiss-setup`
+- @e2e exclude configuration with no screen of its own; asserted by phpunit:Architecture\AppManifestShellTest::testTheManifestNamesTheDismissSetupAction (setup.dismissAction is dismiss-setup) and Controller\SetupControllerA24GoldenTest::testDismissAndSkipAndUnknown (SetupController::runAction handles dismiss-setup)
 
 ### Requirement: Each example data card loads itself
 
