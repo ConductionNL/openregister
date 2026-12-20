@@ -1923,3 +1923,5 @@
 2026-12-20T05:10:25Z cx-7 start
 2026-12-20T05:11:52Z cx-7 end app-planninq green:yes scenarios:none-left perf:0 sig:0 (all in open PRs)
 2026-12-20T05:15:09Z cx-8 start
+2026-12-20T05:20:32Z cx-6 end app-hermiq green:yes scenarios:282->261 perf:0 sig:0 units
+- 2026-12-20T05:20:32Z cx-6 run-end 28m reason:context-full lanes:app-hermiq
