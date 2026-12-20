@@ -299,3 +299,5 @@
 - 2026-12-20T07:47:36Z dd-2 run-end 26m reason:other: 45-minute mark reached after one lane (stack built, bump PR + A/B + cause traced) lanes:perf-dossiq
 2026-12-20T07:47:58Z dd-2 correction: the run-end line above was premature (26m, miscounted the clock); run continues
 2026-12-20T07:48:47Z dd-6 start
+2026-12-20T07:52:53Z dd-1 end app-portaliq green:yes scenarios:none perf:0 sig:4 refactors on #4764 (dup windows 563->519)
+- 2026-12-20T07:52:53Z dd-1 run-end 40m reason:other: one batch pushed to #4764 at 38m; a third push this run would restart its CI for a small gain, notes in app-state/portaliq.md lanes:app-portaliq

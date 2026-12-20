@@ -199,3 +199,14 @@
 ## 2026-12-20T06:56:16Z rn-4 (sonnet)
 - Goal 1: main 349a6ad0 no failed check-runs; #4764, #4757, #4739 clean, none CONFLICTING. No code written.
 - Goal 4 idea checked, not done: the 'screen-reader-only' CSS rule exists in ~21 scoped blocks under distinct class names (nl-catalogue__hidden, nl-table__caption--hidden, pq-chips__hidden, pq-resident-menu__sr, pq-way-in__trap have tests pinning them; the rest none). A shared utility class would remove them, but it is CSS-only and likely not counted by the unit gate, so low yield.
+
+## 2026-12-20T07:52:53Z dd-1
+- Goal 1: main 349a6ad0 no failed check-runs; #4764, #4757, #4739 clean, #4586 blocked on checks only; none CONFLICTING (#4756 dirty but already WITHDRAWN).
+- Goal 4: 4 commits on #4764 (feature/refactor-portaliq-dup-20261220 -> feature/refactoring, non-draft, head fc67260c, not merged by me). My 6-line-window count over tracked src .vue/.js, template+script only (style skipped) 563 -> 519. Full node suite 4641 tests, 0 fail; check:specs green; build:site + check-site-chunks OK; eslint/prettier on touched files clean (4 pre-existing jsdoc warnings). Each new piece mutation-checked.
+  - mijn/recordBlock.js recordBlock({kind, fetch, list}): props/data/tr/recordId/heading(+headingFallback)/headingId/watch/created/load for Appointments/Messages/Steps/Timeline blocks (factory is 20 lines over a constant base, so gate-122 sees no long unit). Test record-block.spec.
+  - widgets/ownSignedIn.js: label/mijn/signInRoutes/locale props + signedIn/promptProps/tr for NlOwnAccount/NlOwnNotices/NlOwnTiles (emits stay on each widget for eslint require-explicit-emits). Test own-signed-in.spec.
+  - PublicationDetailBlock documentLinks()/documentSave() bind both document lists' PublicationDocumentLinks + SaveToDossier (test in document-page.spec).
+  - mijn/LevelHeading.vue replaces 23 '<component :is="h${level}" :id class="utrecht-heading-3">' headings in 17 blocks. Test level-heading.spec.
+  - tests/support/page-instance.mjs instance()/inState() now fold mixins (recursive), so a component can move props/computed/methods into a mixin without breaking the instance-based specs.
+- Left on purpose: NlOwnRecordList (own-record-list.spec calls component.computed.signedIn); PortalCaseTypes/PortalHomePage load skeleton (case-types-load-save-steps calls widget.methods.load on a hand-built vm); admin dialogs' look/submit props (submit-dialogs pins Object.keys(component.props)); the 12 nl* widgets' open(event, link) (5 lines each, below the window); ownRowsMixin could reuse ownSignedIn but 18 widgets' specs would need checking.
+- Next for goal 4: CasesBlock/InboxBlock openAll + tr/label/headingId (6 windows), ContributionPage self-clones (33, case-messages pins), portalApi.js transport list (20). Goal 3: #4757 still waits on CI/merge.
