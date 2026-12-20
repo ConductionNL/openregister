@@ -430,6 +430,7 @@ Following `_archived`: absent or false SHALL be the work list, `_drafts=true` (o
 #### Scenario: A typo does not widen the list
 - **WHEN** the list is asked with `_drafts=al`
 - **THEN** it answers the work list without drafts
+- @e2e exclude covered by tests/Unit/Service/Object/DraftListLensTest.php::testTheParameterPicksTheLens (phpunit)
 
 ### Requirement: The form destination check MUST refuse from the first release
 
