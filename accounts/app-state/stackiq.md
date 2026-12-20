@@ -242,3 +242,9 @@
 - Goal 1: main db3ada50 green; 21 lane PRs all mergeable_state clean.
 - Goal 2: stackiq#2891 (feature/cov-stackiq-rn2-1220 -> feature/test-coverage, non-draft, 2 commits): FederationSyncJobRunTest (announce then pull, skip when unavailable, failure swallowed) and FederationMergerTest local-entry-survives; both mutation-checked; two federated-catalog-sync exclusions now name their tests (unverifiable 103 -> 101).
 - Next: federated-catalog-sync 142/150 (staleness, unsubscribe cleanup via FederationService), contract-administration 71/79, mcp-tool-surface 27.
+
+## 2026-12-20T18:07:20Z cx-2 (opus)
+- Goal 1: main db3ada50 green per rn-2 17:55Z (not re-read).
+- Goal 2: stackiq#2892 (feature/cov-stackiq-cx2-1220 -> feature/test-coverage, non-draft, clean, head 9e6a8a2c): contract-administration 71/79 and mcp-tool-surface 27/56 exclusions now name their PHPUnit methods (run green); McpToolCatalogueTest now asserts every id starts with 'stackiq.' (mutation-checked). It also carries c2a0ae88 (manifestShape.spec.js, an earlier cx-2 06:49Z commit never PR'd; 9 vitest green).
+- TRAP: branch names like feature/cov-stackiq-<worker>-1220 repeat across runs of the same worker on one day; check git ls-remote before pushing (mine collided with an unmerged 06:49Z commit, merged in, no force).
+- Next of the same kind: mcp-tool-surface 47 (curated table is covered by testTheCatalogueIsTheGrantMatrix, the derived-tool fragment part is not), 74/103/113/121/153; module-compliance-assessment 70/77; contract-administration 95; then the 55 no_claim ones (check_exclusion_evidence.py . --mode report).
