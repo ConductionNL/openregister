@@ -702,3 +702,4 @@
 2026-12-20T20:14:30Z dd-1 end jira-worklogs-bulk-approve-1220 #5 waits on merge
 2026-12-20T20:17:36Z dd-4 end env-portal-match-1220 portaliq#4800 READY head 0cfb526: PtMessages hex initials avatars + PtDocuments search added; CI 18 green/0 red, 16 still running
 - 2026-12-20T20:17:36Z dd-4 run-end 43m reason:other: lane pass done (two board gaps onto READY portaliq#4800, CI 18 green/0 red so far); remaining PtMessages/PtDocuments gaps need new APIs (archive flag, compose) and ~2 min left is not enough to set up another lane lanes:env-portal-match-1220
+2026-12-20T20:20:47Z dd-2 start
