@@ -400,10 +400,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 		try {
 			$params = $this->extractMessageRequestParams();
 			if (empty($params['message']) === true) {
-				return new JSONResponse(
-					data: $this->errorBody(error: $this->l10n->t('Missing message'), message: $this->l10n->t('message content is required')),
-					statusCode: 400
-				);
+				return $this->errorReply(error: $this->l10n->t('Missing message'), message: $this->l10n->t('message content is required'), statusCode: 400);
 			}
 
 			$this->logReceived(params: $params);
@@ -474,10 +471,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 
 		$this->logFailure(message: 'Failed to send message', context: $this->traced(line: __LINE__, error: $error));
 
-		return new JSONResponse(
-			data: $this->errorBody(error: $this->sendMessageErrorType(statusCode: $statusCode), message: $error->getMessage()),
-			statusCode: $statusCode
-		);
+		return $this->errorReply(error: $this->sendMessageErrorType(statusCode: $statusCode), message: $error->getMessage(), statusCode: $statusCode);
 	}//end sendMessageFailure()
 
 	/**
@@ -526,10 +520,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 			return new JSONResponse(data: $this->historyPage(conversationId: $conversationId), statusCode: 200);
 		} catch (Exception $e) {
 			$this->logFailure(message: 'Failed to get history', context: $this->traced(line: __LINE__, error: $e));
-			return new JSONResponse(
-				data: $this->errorBody(error: $this->l10n->t('Failed to fetch conversation history'), message: $e->getMessage()),
-				statusCode: 500
-			);
+			return $this->errorReply(error: $this->l10n->t('Failed to fetch conversation history'), message: $e->getMessage(), statusCode: 500);
 		}
 	}//end getHistory()
 
@@ -565,10 +556,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 */
 	private function refuseConversation(int $conversationId): ?JSONResponse {
 		if (empty($conversationId) === true) {
-			return new JSONResponse(
-				data: $this->errorBody(error: $this->l10n->t('Missing conversationId'), message: $this->l10n->t('conversationId is required')),
-				statusCode: 400
-			);
+			return $this->errorReply(error: $this->l10n->t('Missing conversationId'), message: $this->l10n->t('conversationId is required'), statusCode: 400);
 		}
 
 		try {
@@ -590,8 +578,9 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 * @return JSONResponse The refusal
 	 */
 	private function conversationNotFound(): JSONResponse {
-		return new JSONResponse(
-			data: $this->errorBody(error: $this->l10n->t('Conversation not found'), message: $this->l10n->t('The requested conversation does not exist')),
+		return $this->errorReply(
+			error: $this->l10n->t('Conversation not found'),
+			message: $this->l10n->t('The requested conversation does not exist'),
 			statusCode: 404
 		);
 	}//end conversationNotFound()
@@ -602,8 +591,9 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 * @return JSONResponse The refusal
 	 */
 	private function accessDenied(): JSONResponse {
-		return new JSONResponse(
-			data: $this->errorBody(error: $this->l10n->t('Access denied'), message: $this->l10n->t('You do not have access to this conversation')),
+		return $this->errorReply(
+			error: $this->l10n->t('Access denied'),
+			message: $this->l10n->t('You do not have access to this conversation'),
 			statusCode: 403
 		);
 	}//end accessDenied()
@@ -632,10 +622,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 			return $this->softDelete(conversationId: $conversationId);
 		} catch (Exception $e) {
 			$this->logFailure(message: 'Failed to clear history', context: $this->traced(line: __LINE__, error: $e));
-			return new JSONResponse(
-				data: $this->errorBody(error: $this->l10n->t('Failed to clear conversation'), message: $e->getMessage()),
-				statusCode: 500
-			);
+			return $this->errorReply(error: $this->l10n->t('Failed to clear conversation'), message: $e->getMessage(), statusCode: 500);
 		}
 	}//end clearHistory()
 
@@ -695,13 +682,47 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	private function recordFeedback(string $conversationUuid, int $messageId): JSONResponse {
 		$type    = (string)$this->request->getParam('type');
 		$comment = (string)$this->request->getParam('comment', '');
-		if (in_array($type, ['positive', 'negative'], true) === false) {
-			return $this->feedbackError(
-				texts: [$this->l10n->t('Invalid feedback type'), $this->l10n->t('type must be "positive" or "negative"')],
-				statusCode: 400
-			);
+		$refused = $this->refuseFeedbackType(type: $type);
+		if ($refused !== null) {
+			return $refused;
 		}
 
+		$conversation = $this->ownedConversation(conversationUuid: $conversationUuid);
+		if ($conversation instanceof JSONResponse) {
+			return $conversation;
+		}
+
+		return $this->saveFeedback(conversation: $conversation, input: ['messageId' => $messageId, 'type' => $type, 'comment' => $comment]);
+	}//end recordFeedback()
+
+	/**
+	 * The 400 refusal for a feedback type other than positive or negative, or null.
+	 *
+	 * @param string $type The requested feedback type
+	 *
+	 * @return JSONResponse|null The refusal, or null for a valid type
+	 */
+	private function refuseFeedbackType(string $type): ?JSONResponse {
+		if (in_array($type, ['positive', 'negative'], true) === true) {
+			return null;
+		}
+
+		return $this->feedbackError(
+			texts: [$this->l10n->t('Invalid feedback type'), $this->l10n->t('type must be "positive" or "negative"')],
+			statusCode: 400
+		);
+	}//end refuseFeedbackType()
+
+	/**
+	 * The conversation with this UUID when the current user owns it, else the refusal.
+	 *
+	 * @param string $conversationUuid Conversation UUID
+	 *
+	 * @return Entity&ConversationInterface|JSONResponse The conversation, or 404 or 403
+	 *
+	 * @throws Exception When the lookup fails
+	 */
+	private function ownedConversation(string $conversationUuid): Entity|JSONResponse {
 		try {
 			$conversation = $this->conversationMapper->findByUuid($conversationUuid);
 		} catch (DoesNotExistException) {
@@ -712,8 +733,24 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 			return $this->accessDenied();
 		}
 
-		return $this->saveFeedback(conversation: $conversation, input: ['messageId' => $messageId, 'type' => $type, 'comment' => $comment]);
-	}//end recordFeedback()
+		return $conversation;
+	}//end ownedConversation()
+
+	/**
+	 * Whether a message belongs to a conversation.
+	 *
+	 * @param Entity&ConversationInterface $conversation The conversation
+	 * @param int                          $messageId    The message id
+	 *
+	 * @return bool True when the message is in the conversation
+	 */
+	private function messageInConversation(Entity&ConversationInterface $conversation, int $messageId): bool {
+		try {
+			return $this->messageMapper->find($messageId)->getConversationId() === $conversation->getId();
+		} catch (DoesNotExistException) {
+			return false;
+		}
+	}//end messageInConversation()
 
 	/**
 	 * Create or update the current user's feedback on a message of a
@@ -725,13 +762,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 * @return JSONResponse The saved feedback, or 404 when the message is not in the conversation
 	 */
 	private function saveFeedback(Entity&ConversationInterface $conversation, array $input): JSONResponse {
-		try {
-			$messageConversation = $this->messageMapper->find($input['messageId'])->getConversationId();
-		} catch (DoesNotExistException) {
-			$messageConversation = null;
-		}
-
-		if ($messageConversation !== $conversation->getId()) {
+		if ($this->messageInConversation(conversation: $conversation, messageId: $input['messageId']) === false) {
 			return $this->feedbackError(
 				texts: [$this->l10n->t('Message not found'), $this->l10n->t('Message does not belong to this conversation')],
 				statusCode: 404
@@ -756,7 +787,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 * @return JSONResponse
 	 */
 	private function feedbackError(array $texts, int $statusCode): JSONResponse {
-		return new JSONResponse(data: $this->errorBody(error: $texts[0], message: $texts[1]), statusCode: $statusCode);
+		return $this->errorReply(error: $texts[0], message: $texts[1], statusCode: $statusCode);
 	}//end feedbackError()
 
 	/**
@@ -770,6 +801,19 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	private function errorBody(string $error, string $message): array {
 		return ['error' => $error, 'message' => $message];
 	}//end errorBody()
+
+	/**
+	 * An error reply: the error body with a status code.
+	 *
+	 * @param string $error      The short error label
+	 * @param string $message    The detail message
+	 * @param int    $statusCode The HTTP status code
+	 *
+	 * @return JSONResponse The reply
+	 */
+	private function errorReply(string $error, string $message, int $statusCode): JSONResponse {
+		return new JSONResponse(data: $this->errorBody(error: $error, message: $message), statusCode: $statusCode);
+	}//end errorReply()
 
 	/**
 	 * Log context for a failure: line, error message and trace.
@@ -863,10 +907,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 */
 	private function feedbackFailure(Exception $error, array $ids): JSONResponse {
 		$this->logFailure(message: 'Failed to save feedback', context: ['line' => __LINE__] + $ids + $this->traced(line: __LINE__, error: $error));
-		return new JSONResponse(
-			data: $this->errorBody(error: $this->l10n->t('Failed to save feedback'), message: $error->getMessage()),
-			statusCode: 500
-		);
+		return $this->errorReply(error: $this->l10n->t('Failed to save feedback'), message: $error->getMessage(), statusCode: 500);
 	}//end feedbackFailure()
 
 	/**
@@ -913,10 +954,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 			return new JSONResponse(data: $this->organisationStats(organisationUuid: $organisationUuid), statusCode: 200);
 		} catch (Exception $e) {
 			$this->logFailure(message: 'Failed to get chat stats', context: ['line' => __LINE__, 'error' => $e->getMessage()]);
-			return new JSONResponse(
-				data: $this->errorBody(error: $this->l10n->t('Failed to get chat statistics'), message: $e->getMessage()),
-				statusCode: 500
-			);
+			return $this->errorReply(error: $this->l10n->t('Failed to get chat statistics'), message: $e->getMessage(), statusCode: 500);
 		}
 	}//end getChatStats()
 
