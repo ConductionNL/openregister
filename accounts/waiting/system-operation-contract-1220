@@ -1,1 +1,1 @@
-2026-12-20T19:30:16Z waiting on dossiq#10121 CI (re-run after gate-122 fix da482057); when green write READY openregister#16497. .github#1150 merged.
+2026-12-20T19:42:09Z waiting on dossiq#10121 CI on ca20912b (phpstan fix after gate-122 fix); when green write READY openregister#16497. .github#1150 merged.
