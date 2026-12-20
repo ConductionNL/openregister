@@ -699,3 +699,4 @@
 2026-12-20T20:12:13Z dd-3 end cov-shillinq-a-m scenarios:1706->1687
 - 2026-12-20T20:12:13Z dd-3 run-end 45m reason:other: about 45 minutes used, stopped after finishing the 5th lane lanes:cov-dossiq-n-z,cov-pipelinq-a-m,cov-portaliq-a-m,cov-portaliq-n-z,cov-shillinq-a-m
 2026-12-20T20:13:56Z dd-1 start
+2026-12-20T20:14:30Z dd-1 end jira-worklogs-bulk-approve-1220 #5 waits on merge
