@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Sets `@self.organisation` from the property the schema names.
@@ -51,17 +52,28 @@ use Throwable;
 class OrganisationFromProperty {
 
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param OrganisationServiceInterface $organisations Resolves an organisation and answers membership.
 	 * @param IUserSession                 $userSession   The caller.
 	 * @param IGroupManager|null           $groupManager  Answers whether the caller is an administrator.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly OrganisationServiceInterface $organisations,
 		private readonly IUserSession $userSession,
 		private readonly ?IGroupManager $groupManager = null,
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 	}//end __construct()
 
 	/**
@@ -232,8 +244,6 @@ class OrganisationFromProperty {
 	 * @param string $organisation The organisation uuid.
 	 *
 	 * @return bool True when the caller may.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is an ambient scope flag.
 	 */
 	private function mayActFor(string $organisation): bool {
 		if ($this->isTrustedSystemCaller() === true || $this->callerIsAdmin() === true) {
@@ -255,11 +265,9 @@ class OrganisationFromProperty {
 	 * (occ, cron). The same rule as MagicRbacHandler::isTrustedSystemCaller().
 	 *
 	 * @return bool True for a trusted system caller.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is an ambient scope flag.
 	 */
 	private function isTrustedSystemCaller(): bool {
-		if (SystemOperationContext::isActive() === true) {
+		if (($this->systemScope ?? new SystemOperationContext())->isActive() === true) {
 			return true;
 		}
 

@@ -427,7 +427,7 @@ class ObjectOwnershipServiceTest extends TestCase {
 		$this->auditTrailMapper->method('recordChange')->willReturn(new AuditTrail());
 		$this->ownerWriter->expects($this->once())->method('writeOwner')->with($this->anything(), new OwnerAssignment('uuid-1', 'carol'));
 
-		$outcome = \OCA\OpenRegister\Service\SystemOperationContext::run(
+		$outcome = (new \OCA\OpenRegister\Service\SystemOperationContext())->run(
 			fn () => $this->service->assign(record: new OwnedRecord(register: new Register(), schema: new Schema(), object: $this->record('uuid-1', '__system__')), handover: new OwnershipHandover(newOwner: 'carol', cascade: false))
 		);
 		$this->assertSame('carol', $outcome['newOwner']);

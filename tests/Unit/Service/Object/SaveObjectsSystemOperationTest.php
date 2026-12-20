@@ -130,7 +130,7 @@ class SaveObjectsSystemOperationTest extends TestCase {
 		$this->emitOneCreate();
 
 		$this->assertFalse(
-			SystemOperationContext::isActive(),
+			(new SystemOperationContext())->isActive(),
 			'The control must run with no system operation active'
 		);
 
@@ -146,7 +146,7 @@ class SaveObjectsSystemOperationTest extends TestCase {
 	public function testBulkPathWithholdsEventsDuringASystemOperation(): void {
 		$this->dispatcher->expects($this->never())->method('dispatchTyped');
 
-		SystemOperationContext::run(
+		(new SystemOperationContext())->run(
 			function (): void {
 				$this->emitOneCreate();
 			}
@@ -168,7 +168,7 @@ class SaveObjectsSystemOperationTest extends TestCase {
 	public function testEventsResumeAfterTheSystemOperationEnds(): void {
 		$this->dispatcher->expects($this->once())->method('dispatchTyped');
 
-		SystemOperationContext::run(
+		(new SystemOperationContext())->run(
 			function (): void {
 				$this->emitOneCreate();
 			}

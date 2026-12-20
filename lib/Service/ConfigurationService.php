@@ -521,9 +521,6 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Force flag to override version checks
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
-	 * design.
 	 */
 	#[\Override]
 	public function importFromApp(string $appId, array $data, string $version, bool $force = false): array {
@@ -533,7 +530,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		// one. Run them as a scoped system operation so RBAC treats them like
 		// the CLI cron path instead of denying them as anonymous every boot.
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return SystemOperationContext::run(
+		return (new SystemOperationContext())->run(
 			fn (): array => $this->getImportHandler()->importApp(
 				import: new AppImport(appId: $appId, data: $data, version: $version, force: $force)
 			)
@@ -576,14 +573,12 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @return array{appId: string, jobs: array<int, array<string, mixed>>, softDeleted: int, errors: array<int, array<string, string>>}
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::run is the static scoped-elevation helper importFromApp() uses.
-	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-app-must-be-able-to-remove-the-objects-its-recorded-imports-created
 	 */
 	#[\Override]
 	public function softDeleteAppImports(string $appId): array {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return SystemOperationContext::run(
+		return (new SystemOperationContext())->run(
 			fn (): array => $this->removeRecordedImports(appId: $appId)
 		);
 	}//end softDeleteAppImports()

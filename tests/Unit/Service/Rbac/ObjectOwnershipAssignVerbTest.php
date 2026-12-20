@@ -639,7 +639,7 @@ class ObjectOwnershipAssignVerbTest extends TestCase {
 
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessage('A record with no uuid cannot change hands');
-		\OCA\OpenRegister\Service\SystemOperationContext::run(
+		(new \OCA\OpenRegister\Service\SystemOperationContext())->run(
 			fn () => $this->service->releaseToSystem(record: new OwnedRecord(register: new Register(), schema: new Schema(), object: $nameless))
 		);
 	}//end testARecordWithoutUuidCannotBeHandedToTheSystem()
