@@ -112,6 +112,13 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	private readonly BaseExportDocuments $documents;
 
 	/**
+	 * Converts one cell by its column type.
+	 *
+	 * @var NocoDbCellValue
+	 */
+	private readonly NocoDbCellValue $cells;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param BaseExportDocuments|null $documents Reads the export's JSON documents; a fresh one when left out.
@@ -120,6 +127,7 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	 */
 	public function __construct(?BaseExportDocuments $documents=null) {
 		$this->documents = ($documents ?? new BaseExportDocuments());
+		$this->cells     = new NocoDbCellValue();
 	}//end __construct()
 
 	/**
@@ -336,120 +344,11 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 		$values = [];
 		foreach ($columns as $column) {
 			$name = self::title(item: $column);
-			$values[$name] = self::value(raw: ($record[$name] ?? null), type: (string) ($column['uidt'] ?? ''));
+			$values[$name] = $this->cells->value(raw: ($record[$name] ?? null), type: (string) ($column['uidt'] ?? ''));
 		}
 
 		return $values;
 	}//end row()
-
-	/**
-	 * One cell as a neutral value.
-	 *
-	 * @param mixed  $raw  The cell as the records API gives it.
-	 * @param string $type The column type.
-	 *
-	 * @return mixed
-	 */
-	private static function value(mixed $raw, string $type): mixed {
-		if ($raw === null || $raw === '') {
-			return null;
-		}
-
-		if (in_array($type, self::LINKS, true) === true) {
-			return self::linkIds(raw: $raw);
-		}
-
-		return match ($type) {
-			'MultiSelect' => self::options(raw: $raw),
-			'Attachment' => BaseAttachments::fromCell(raw: $raw, keys: ['name' => 'title', 'size' => 'size', 'mime' => 'mimetype', 'url' => 'url']),
-			'Checkbox' => (bool) $raw,
-			'Number', 'Rating', 'Year' => self::number(raw: $raw, integer: true),
-			'Decimal', 'Currency', 'Percent', 'Duration' => self::number(raw: $raw, integer: false),
-			default => $raw,
-		};
-	}//end value()
-
-	/**
-	 * The linked row ids of a link cell: one record object or a list of them; a bare count is no link.
-	 *
-	 * @param mixed $raw The cell.
-	 *
-	 * @return list<string>
-	 */
-	private static function linkIds(mixed $raw): array {
-		if (is_array($raw) === false) {
-			return [];
-		}
-
-		if (array_is_list($raw) === false) {
-			$raw = [$raw];
-		}
-
-		$ids = [];
-		foreach ($raw as $link) {
-			$id = self::linkId(link: $link);
-			if ($id !== null) {
-				$ids[] = $id;
-			}
-		}
-
-		return $ids;
-	}//end linkIds()
-
-	/**
-	 * The row id one link names: the linked record's `Id` (or `id`), or a bare id.
-	 *
-	 * @param mixed $link One linked record, or its id.
-	 *
-	 * @return string|null The row id, or null when the link names none.
-	 */
-	private static function linkId(mixed $link): ?string {
-		$id = $link;
-		if (is_array($link) === true) {
-			$id = ($link['Id'] ?? $link['id'] ?? null);
-		}
-
-		if (is_scalar($id) === false) {
-			return null;
-		}
-
-		return (string) $id;
-	}//end linkId()
-
-	/**
-	 * The labels of a multi-select cell, which NocoDB gives comma separated.
-	 *
-	 * @param mixed $raw The cell.
-	 *
-	 * @return list<string>
-	 */
-	private static function options(mixed $raw): array {
-		if (is_array($raw) === true) {
-			return array_values(array_map('strval', $raw));
-		}
-
-		return array_values(array_filter(array_map('trim', explode(',', (string) $raw)), static fn (string $label): bool => $label !== ''));
-	}//end options()
-
-	/**
-	 * A numeric cell as a number; anything else is kept as given.
-	 *
-	 * @param mixed $raw     The cell.
-	 * @param bool  $integer Whether the column holds whole numbers.
-	 *
-	 * @return mixed
-	 */
-	private static function number(mixed $raw, bool $integer): mixed {
-		if (is_numeric($raw) === false) {
-			return $raw;
-		}
-
-		if ($integer === true) {
-			return (int) $raw;
-		}
-
-		return (float) $raw;
-	}//end number()
 
 	/**
 	 * The `title` of an item.

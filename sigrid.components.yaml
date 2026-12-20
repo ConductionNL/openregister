@@ -2840,6 +2840,7 @@ components:
       - ".*/lib/Service/Import/MappedSheet[.]php"
       - ".*/lib/Service/Import/MappingErrorRow[.]php"
       - ".*/lib/Service/Import/NocoDbBaseReader[.]php"
+      - ".*/lib/Service/Import/NocoDbCellValue[.]php"
       - ".*/lib/Service/Import/NocoDbConnection[.]php"
       - ".*/lib/Service/Import/NocoDbSession[.]php"
       - ".*/lib/Service/Import/Provenance[.]php"

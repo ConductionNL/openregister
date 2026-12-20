@@ -5664,6 +5664,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/NocoDbBaseReader[.]php$'
         - type: directory
+          value: 'lib/Service/Import/NocoDbCellValue[.]php$'
+        - type: directory
           value: 'lib/Service/Import/NocoDbConnection[.]php$'
         - type: directory
           value: 'lib/Service/Import/NocoDbSession[.]php$'
