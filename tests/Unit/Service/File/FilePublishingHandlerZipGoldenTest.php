@@ -48,6 +48,7 @@ use ZipArchive;
 
 /**
  * @covers \OCA\OpenRegister\Service\File\FilePublishingHandler
+ * @covers \OCA\OpenRegister\Service\File\ObjectFilesZip
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\FileDigest
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
