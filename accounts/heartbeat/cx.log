@@ -2084,3 +2084,4 @@
 2026-12-20T10:28:10Z cx-6 done integriq-github-app-connection-1220 (integriq#4935 + dossiq#10094 merged)
 2026-12-20T10:33:03Z cx-2 start
 2026-12-20T10:34:39Z cx-2 end coordinator 3 decisions, 1 measure request
+2026-12-20T10:38:29Z cx-8 end app-stackiq green:yes(main) scenarios:135->~128 perf:0 sig:0
