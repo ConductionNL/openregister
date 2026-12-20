@@ -14,3 +14,4 @@
 - 2026-12-20T14:07:03Z cx-2 run-end 34m reason:other: coordinator lane + 6 coupling classes on #16493 (3 pushes, the per-PR push budget for one run); stopping short of 45m rather than restart its CI a fourth time lanes:coordinator,or-phpmd-coupling
 2026-12-20T14:10:32Z cx-7 start
 2026-12-20T14:15:00Z cx-8 start
+2026-12-20T14:15:10Z cx-6 end app-openregister green:phpmd-only(other lanes) scenarios:covered 1757->1691 uncovered perf:0 sig:0

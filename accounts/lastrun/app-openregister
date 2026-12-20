@@ -1,1 +1,1 @@
-2026-12-20T13:49:33Z dd-2 app-openregister: #16469 fd549bd7 +17 scenarios (1774->1757 gate report), 4 new mutation-checked tests (notificatie-engine x2, row-field-level-security, flow-portal-task), 13 links
+2026-12-20T14:15:10Z cx-6 #16469 ea046096: +66 scenarios linked (1757->1691), 3 tests strengthened, mutation-checked
