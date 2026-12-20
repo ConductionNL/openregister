@@ -807,6 +807,7 @@ of them, and an empty term SHALL add no condition.
 
 - **WHEN** the client calls `?name[like]=`
 - **THEN** no condition is added for `name`
+- @e2e exclude query-layer normalisation with no screen of its own; asserted by phpunit:Db\MagicSearchHandlerLikeOperatorTest::testEmptyTermAddsNoCondition
 
 ### Requirement: Like matches percent, underscore and backslash literally
 
@@ -820,12 +821,14 @@ through the platform's `quote()`.
 - **GIVEN** objects named "100% zeker" and "1000 zeker"
 - **WHEN** the client filters `?name[like]=0%`
 - **THEN** only "100% zeker" is returned
+- @e2e exclude query-layer escaping with no screen of its own; asserted by phpunit:Db\MagicSearchHandlerLikeOperatorTest::testAPercentSignIsNotAWildcard
 
 #### Scenario: an underscore is not a wildcard
 
 - **GIVEN** objects named "a_b" and "axb"
 - **WHEN** the client filters `?name[like]=a_b`
 - **THEN** only "a_b" is returned
+- @e2e exclude query-layer escaping with no screen of its own; asserted by phpunit:Db\MagicSearchHandlerLikeOperatorTest::testAnUnderscoreIsNotAWildcard
 
 ### Requirement: The object query filters on rows of a related schema
 
@@ -936,11 +939,13 @@ its meaning.
 - **GIVEN** the same invoices
 - **WHEN** a PHP caller searches with `['dunning.currentStage' => 2]`
 - **THEN** the invoice at stage 2 is returned
+- @e2e exclude a PHP-caller filter with no screen of its own; asserted by phpunit:Db\MagicSearchHandlerNestedPathFilterTest::testTheDottedAndTheNestedSpellingReadTheSamePath
 
 #### Scenario: a path segment that is not a name
 
 - **WHEN** a client filters on `dunning.current'Stage=1`
 - **THEN** nothing matches and the filter is reported as ignored
+- @e2e exclude query-layer validation with no screen of its own; asserted by phpunit:Db\MagicSearchHandlerNestedPathFilterTest::testANonNameSegmentMatchesNothingAndIsReportedIgnored
 
 ### Requirement: A filter can also admit empty values with orNull
 
@@ -958,6 +963,7 @@ properties.
 - **GIVEN** a schema with a boolean property `isFinalStatus` and three objects holding `true`, `false` and no value
 - **WHEN** a caller searches with `isFinalStatus[ne]=true&isFinalStatus[orNull]=true`
 - **THEN** the objects holding `false` and no value are returned
+- @e2e exclude query-layer filter with no screen of its own; run against a real sqlite table; asserted by phpunit:Db\MagicSearchHandlerOrNullModifierTest::testOnARealDatabaseOrNullBringsBackTheUnwrittenRow
 
 #### Scenario: ne without orNull keeps its meaning
 
@@ -1051,22 +1057,26 @@ The system MUST support pagination through `_limit`, `_offset`, and `_page` para
 - **WHEN** the user requests `?_page=2&_limit=30`
 - **THEN** `MagicSearchHandler.searchObjects()` MUST convert page to offset: `offset = (2 - 1) * 30 = 30`
 - **AND** the response MUST include `{ total: 150, page: 2, pages: 5, limit: 30, offset: 30 }`
+- @e2e exclude an API envelope with no screen of its own; asserted by phpunit:Service\Object\SearchPaginationScenarioTest::testPageTwoStartsAtOffsetThirtyAndReportsFivePages
 
 #### Scenario: Offset-based pagination
 - **GIVEN** 150 matching objects
 - **WHEN** the user requests `?_offset=60&_limit=30`
 - **THEN** the system MUST return objects 61-90
 - **AND** `SearchQueryHandler.addPaginationUrls()` MUST add `next` and `prev` URL links
+- @e2e exclude an API envelope with no screen of its own; asserted by phpunit:Service\Object\SearchPaginationScenarioTest::testAnOffsetStartsThereAndLinksBothWays
 
 #### Scenario: Pagination URLs generated only when needed
 - **GIVEN** a query returning 20 results with `_limit=30`
 - **WHEN** `addPaginationUrls()` is called with `page=1, pages=1`
 - **THEN** no `next` or `prev` URLs MUST be added (single page of results)
+- @e2e exclude an API envelope with no screen of its own; asserted by phpunit:Service\Object\SearchPaginationScenarioTest::testOnePageGetsNoLinks
 
 #### Scenario: First page has no prev URL
 - **GIVEN** 100 results with `_limit=30`, currently on page 1
 - **WHEN** pagination URLs are generated
 - **THEN** only `next` MUST be present (pointing to page 2), not `prev`
+- @e2e exclude an API envelope with no screen of its own; asserted by phpunit:Service\Object\SearchPaginationScenarioTest::testTheFirstPageLinksOnlyForward
 
 ### Requirement: Database-backed search architecture
 The search system MUST operate exclusively on the database (Magic-Tables) backend using SQL `ILIKE`/`pg_trgm` on PostgreSQL and the JSON path on MariaDB. There is no external search engine, no `SearchBackendInterface` and no `IndexService` facade. `MagicSearchHandler` and `MagicMapper` MUST own all search execution, indexing-free, querying the live dynamic tables. `GET /api/settings/search-backend` MUST stay available as a read-only report and MUST answer `{ active: "database", available: ["database"] }`; there is no endpoint to select another backend.
@@ -1133,6 +1143,7 @@ The system MUST provide configurable performance optimizations including: facet 
 - **WHEN** `SearchQueryHandler.buildSearchQuery()` processes request parameters
 - **THEN** it MUST reconstruct the nested structure by splitting underscore-separated keys back into nested arrays
 - **AND** system parameters starting with `_` MUST be preserved as-is
+- @e2e exclude request-parameter normalisation with no screen of its own; asserted by phpunit:Service\Object\SearchQueryHandlerFilterSpellingTest::testUnderscoredDotKeysAreRebuiltAndSystemParametersKept
 
 ### Requirement: AggregationRunner MUST dispatch to the Postgres backend
 When the runner executes a named aggregation it MUST use the Postgres-native fast path against the magic table, falling back to the PHP runner when the Postgres path rejects the input shape. There is no external (Solr/Elasticsearch) dispatch tier.
