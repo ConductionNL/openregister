@@ -629,6 +629,7 @@ admin.
 - **WHEN** the caller is an instance administrator
 - **AND** the declaring app's matrix declines
 - **THEN** the response is 403
+- @e2e exclude covered by tests/Unit/AppHost/Controller/GenericStoreControllerTest.php::testAnAdministratorStillGoesThroughTheActionMatrix (phpunit)
 
 #### Scenario: Anonymous never reaches the matrix
 
@@ -801,6 +802,7 @@ the store still works, for fewer people, for no stated reason.
 - **AND** an anonymous caller posts an install
 - **THEN** the response is 403, on the same guard as a permitted-but-unauthorised
   user
+- @e2e exclude covered by tests/Unit/AppHost/Controller/GenericStoreControllerTest.php::testAnAuthenticatedStoreStillRefusesAnonymous (phpunit)
 
 `authenticated` is the weakest posture the vocabulary offers and it still means
 signed in. Anonymous and not-permitted share one guard deliberately, which is
