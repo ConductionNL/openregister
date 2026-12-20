@@ -139,3 +139,5 @@
 2026-12-20T02:08:12Z dd-3 end app-humaniq green:yes(Release secret only) scenarios:unchanged perf:0 sig:11 units (#1626)
 - 2026-12-20T02:08:12Z dd-3 run-end 42m reason:other: goal-4 batch pushed as humaniq#1626 at ~42m, too little left for a third batch lanes:app-humaniq
 2026-12-20T02:13:57Z dd-1 start
+2026-12-20T02:40:34Z dd-1 end app-filinq green:yes scenarios:covered 262->241 perf:0 sig:0
+- 2026-12-20T02:40:34Z dd-1 run-end 26m reason:context-full lanes:app-filinq
