@@ -5027,6 +5027,7 @@ Service/Flow/Nodes/WebhookAuthentication.php,62,Service,Flows,Flows/Service/Flow
 Service/Flow/Nodes/TriggerWebhookNodeInterface.php,33,Service,Flows,Flows/Service/Flow/Nodes/TriggerWebhookNodeInterface.php,0,,Processes
 Controller/Support/CodedOptionPage.php,,Controller,,,,,Core
 Service/OwnedWebhookView.php,288,Service,Service,Service/OwnedWebhookView.php,0,,Integrations
+Service/OwnerObjectRead.php,87,Service,Service,Service/OwnerObjectRead.php,0,,Integrations
 Listener/SourceFetcherRegistrationListener.php,,Listener,,,,,Integrations
 Service/Http/,,Service,,,,,Integrations
 Service/Http/OutboundUrlGuard.php,,Service,,,,,Integrations
