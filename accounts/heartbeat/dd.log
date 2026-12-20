@@ -653,3 +653,5 @@
 - 2026-12-20T18:24:48Z dd-7 run-end 28m reason:other: two PRs shipped for PtTeam; next PtTeam gap is a code change (fragment links) that does not fit the remaining minutes with tests; other priority-1 lanes need fresh large setups lanes:jira-worklogs-bulk-approve-1220,env-portal-match-1220
 2026-12-20T18:27:58Z dd-3 start
 2026-12-20T18:34:56Z dd-4 start
+2026-12-20T18:43:48Z dd-3 end env-portal-match-1220 portaliq#4797 +head button +settings rail; #4793/#4792/#4795 unconflicted
+- 2026-12-20T18:43:48Z dd-3 run-end 40m reason:context-full (lane pass pushed: 3 ready PRs unconflicted, PtTeam head button + rail on #4797; next PtTeam gaps need a pipelinq client-number field) lanes:env-portal-match-1220

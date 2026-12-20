@@ -26431,3 +26431,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T18:30:29Z or-unit-U13 HALTED: no WORKER= in routine prompt (wave7 HALT 13 Dec 2026), nothing unpushed, no leases held [skip ci]
 - 2026-12-20T18:38:10Z env-portal-match-1220 (pool dd-3) NOTE portaliq#4797 head 00f29e7 adds the PtTeam head button 'Nodig een collega uit' (fragment link to the invite form; check:specs green). Still READY.
 - 2026-12-20T18:33:03Z perf-decidiq-d1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01MNLwj2rWx2Ke8azpvk6pxK; perf slice DONE, no leases held, nothing unpushed)
+- 2026-12-20T18:43:48Z env-portal-match-1220 (pool dd-3) NOTE portaliq#4797 head bce640d adds the PtTeam settings rail (nlLinkList side, fragment jumps to each card; WidgetGrid cell id = placement id; App.onPopState keeps the page on a same-route fragment). check:specs green. Still READY. Laptop after release: site reload (pages only).
