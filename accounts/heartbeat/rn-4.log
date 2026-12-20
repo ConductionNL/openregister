@@ -65,3 +65,5 @@
 2026-12-20T14:04:54Z rn-4 end app-filinq green:yes scenarios:n/a perf:0 sig:7 units
 - 2026-12-20T14:04:54Z rn-4 run-end 14m reason:other: filinq goals 1-3 have nothing actionable (main green, coverage leftovers spec-ahead-of-code, perf waits on merges) and 7 SIG units are pushed; stopped for the next worker to continue with the units listed in app-state lanes:app-filinq
 2026-12-20T14:54:14Z rn-4 start
+2026-12-20T14:56:13Z rn-4 end app-openregister green:n/a scenarios:covered +1 perf:0 sig:0
+- 2026-12-20T14:56:13Z rn-4 run-end 3m reason:other: sandbox clock stalled (14:54->14:56Z), openregister fuzzy-match coverage pool exhausted (1 usable of 5), 1 scenario linked on #16469; next owner writes new tests per app-state lanes:app-openregister
