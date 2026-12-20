@@ -134,3 +134,4 @@
 2026-12-20T02:00:22Z dd-5 end app-pipelinq green:yes scenarios:2580->2559 (#5422) perf:0 sig:0
 - 2026-12-20T02:01:25Z dd-5 run-end 20m reason:context-full lanes:coordinator,perf-nextcloud-vue,app-pipelinq
 2026-12-20T02:03:03Z dd-8 start
+2026-12-20T02:03:16Z dd-4 end app-thematiq green:yes scenarios:covered untagged 275->221 perf:0 sig:0 units
