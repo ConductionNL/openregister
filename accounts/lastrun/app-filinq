@@ -1,1 +1,1 @@
-2026-12-20T09:53:18Z dd-2 app-filinq: #2968 checker 234->219 (5 unit/vitest + 10 Playwright scenarios, all run live), fix PR #2974 print-preview empty iframe
+2026-12-20T10:31:40Z dd-1 app-filinq: fix #2975 (expired requests expire their pending signers, main), #2968 checker 219->216, #2972 +8 SIG units

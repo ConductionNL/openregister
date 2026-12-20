@@ -383,3 +383,20 @@
 2026-12-20T10:15:24Z dd-6 end app-openregister green:no (main waits on #16484 shards, not app-side) scenarios:covered 2428->2268 uncovered (my counter) perf:0 sig:0
 - 2026-12-20T10:15:24Z dd-6 run-end 26m reason:other: push budget for #16469 used (6 pushes) and context large; notes in accounts/app-state/openregister.md lanes:app-openregister
 2026-12-20T10:20:57Z dd-2 start
+2026-12-20T10:27:01Z dd-5 end app-shillinq green:yes scenarios:n/a perf:0 sig:48 units
+- 2026-12-20T10:27:01Z dd-5 run-end 46m reason:other: ~46 min used (45-min mark reached; one goal-4 batch pushed twice, verified) lanes:app-shillinq
+2026-12-20T10:27:20Z dd-7 end app-portaliq green:yes scenarios:unchanged perf:0 sig:7 units (portaliq#4764 head 238f4c19)
+2026-12-20T10:27:53Z dd-3 start
+2026-12-20T10:28:43Z dd-7 end thematiq-new-menu-1220 dossiq#10093 audit row, READY
+2026-12-20T10:31:40Z dd-1 end app-filinq green:yes(+fix #2975 open) scenarios:219->216 perf:0 sig:8 units
+- 2026-12-20T10:31:40Z dd-1 run-end 18m reason:context-full lanes:app-filinq
+2026-12-20T10:31:41Z dd-8 end app-thematiq green:yes scenarios:137->104 (thematiq#3647, 27 linked) perf:0 sig:0
+- 2026-12-20T10:31Z dd-8 run-end 28m reason:other: thematiq's remaining 104 rows need a Playwright stack or a product/spec decision (written up in app-state), and the ~17 minutes left were too short to set up another app lane (composer alone took 15 min this run); lanes:app-thematiq
+2026-12-20T10:33:17Z dd-7 end app-portaliq green:yes scenarios:unchanged perf:0 sig:8 units (portaliq#4764 head 0b43cd10)
+- 2026-12-20T10:33:17Z dd-7 run-end 37m reason:other: remaining minutes too few to start the next free lanes (coordinator not yet due, case-publish-to-github-1220 a multi-repo build) lanes:app-portaliq,thematiq-new-menu-1220,app-portaliq
+2026-12-20T10:35:05Z dd-4 start
+2026-12-20T10:41:46Z dd-5 start
+2026-12-20T10:42:12Z dd-5 end hub-eboekhouden-connector-1219 waits on Ruben 1.2
+2026-12-20T10:42:39Z dd-2 end env-portal-match-1220 portaliq#4770 closed portal READY
+- 2026-12-20T10:42:39Z dd-2 run-end 21m reason:other: about 50m used; lane advanced (E shipped as READY PR), B/D left for the next run lanes:env-portal-match-1220
+2026-12-20T10:42:59Z dd-2 CORRECTION: the run-end line above was premature (22m, not ~50m); run continues on env-portal-match-1220
