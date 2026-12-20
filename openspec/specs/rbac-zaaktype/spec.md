@@ -526,6 +526,7 @@ In multi-tenant deployments, zaaktype authorization MUST be combined with organi
 - **WHEN** `behandelaar-a` lists vergunningen
 - **THEN** only vergunningen with `_organisation = gemeente-a` MUST be returned
 - **AND** vergunningen from `gemeente-b` MUST NOT be visible
+- @e2e exclude an authorisation rule (a list run inside one organisation returns no row of another, for every group rule shape) with no screen of its own; asserted by phpunit:Db\MagicMapper\OrganisationContextTenancyTest::testTheFilteredQueryStaysInTheOrganisation
 
 #### Scenario: Cross-tenant zaaktype access for SaaS administrators
 @e2e exclude an authorisation rule (admin bypasses MultiTenancyTrait and lists objects of every organisation) with no screen of its own; asserted by PHPUnit
