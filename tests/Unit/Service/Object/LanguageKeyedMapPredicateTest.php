@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
-use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\LanguageMapText;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -20,14 +20,12 @@ use ReflectionClass;
 use ReflectionMethod;
 
 /**
- * Pins what the save path (MetadataHydrationHandler) and the translation path
+ * Pins what the save path (MetadataHydrationHandler, through LanguageMapText) and the translation path
  * (TranslationHandler) both call a language-keyed map.
  *
  * @covers \OCA\OpenRegister\Service\Object\TranslationHandler
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FieldValue
+ * @covers \OCA\OpenRegister\Service\Object\SaveObject\LanguageMapText
  * @uses   \OCA\OpenRegister\Service\Object\LanguageKeyedMap
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\LanguageMapText
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class LanguageKeyedMapPredicateTest extends TestCase {
@@ -60,7 +58,7 @@ class LanguageKeyedMapPredicateTest extends TestCase {
 	public function testBothPathsAgree(array $value, bool $expected): void {
 		$this->assertSame([$expected, $expected], [
 			$this->call(TranslationHandler::class, $value),
-			$this->call(MetadataHydrationHandler::class, $value),
+			(new LanguageMapText(value: $value))->isLanguageKeyed(),
 		]);
 	}//end testBothPathsAgree()
 
