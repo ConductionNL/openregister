@@ -2900,6 +2900,7 @@ Service/Hardening/PlatformSecurityReader.php,116,Service,Compliance,Compliance/S
 Service/Hardening/StatementService.php,149,Service,Compliance,Compliance/Service/Hardening/StatementService.php,0,,Compliance
 Service/Hardening/ThrottledSurfaces.php,26,Service,Compliance,Compliance/Service/Hardening/ThrottledSurfaces.php,0,458,Compliance
 Service/Hinge/HingeAnnotationValidator.php,175,Service,Service,Service/Hinge/HingeAnnotationValidator.php,0,,Core
+Service/Hinge/HingeGeoInheritanceValidator.php,137,Service,Service,Service/Hinge/HingeGeoInheritanceValidator.php,0,,Core
 Service/Hinge/InheritedGeoCollector.php,153,Service,Service,Service/Hinge/InheritedGeoCollector.php,0,,Core
 Service/Hinge/IntakeSourceRegistry.php,54,Service,Platform,Platform/Service/Hinge/IntakeSourceRegistry.php,0,,Core
 Service/Hinge/LensResolver.php,131,Service,Service,Service/Hinge/LensResolver.php,0,,Core
