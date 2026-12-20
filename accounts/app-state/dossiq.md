@@ -505,3 +505,7 @@
 - TIP: per-class ECC/CBO numbers: a phpmd ruleset with ExcessiveClassComplexity and CouplingBetweenObjects maximum=1 prints the actual values; check headroom before splitting.
 - TRAP: tests/Unit/AppInfo ApplicationTest::testBootSubscribesListenersAndAddsTheMapPolicy fails in the sandbox on base too.
 - Next: CitizenManifest still has many 16-32 NLOC literal methods (permitCollection, requestsCollection, actions, objectionAction, complaintAction...) with ECC 27/CBO 10 headroom: the same const extraction works, golden test pins output. Goal 1 'Case definition packages' red on main still open (speed pass on case POST + ScoringSheet::score).
+## 2026-12-20T23:09:08Z rn-5 (sonnet), app-dossiq
+- Goal 1: main unchanged; 'Case definition packages' perf-budget variance still open (speed pass on case POST + ScoringSheet::score).
+- Goal 4: dossiq#10139 (feature/refactor-units-dossiq-1220-rn5 -> feature/refactoring, non-draft): CitizenManifest permitCollection 32->23 and questionsCollection 35->19 NLOC via class constants; tests/Unit/Portal 330 green (golden pins output), phpcs/phpmd clean.
+- TIP: pip install lizard works in the sandbox; composer sandbox route took ~7 min. Next: CitizenManifest objectionAction 28, complaintAction 26, startWooVerzoekAlgemeenAction 26, requestsCollection 27.
