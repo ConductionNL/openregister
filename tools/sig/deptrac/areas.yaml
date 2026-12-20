@@ -668,6 +668,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/RecordImportControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/RecordImportDecisions[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/RecordImportOutcome[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RecordImportReading[.]php$'
@@ -1757,6 +1759,8 @@ deptrac:
           value: 'lib/Service/GraphQL/AdminQueryExport[.]php$'
         - type: directory
           value: 'lib/Service/GraphQL/AdminQueryRequest[.]php$'
+        - type: directory
+          value: 'lib/Service/GraphQL/GraphQLRecordRow[.]php$'
         - type: directory
           value: 'lib/Service/GraphQL/GraphQLResolver[.]php$'
         - type: directory
@@ -3504,6 +3508,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/ShareGrantAttributes[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/ShareGrantPager[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/ShareGrantRun[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/ShareTargetLookup[.]php$'
@@ -4004,6 +4010,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/FlowDefinitions[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/FlowInvokableStep[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/FlowLifecycleRefusalTrait[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FlowNodeCall[.]php$'
@@ -4091,6 +4099,8 @@ deptrac:
           value: 'lib/Controller/Support/RulesMappers[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RulesReplay[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/RulesRequestParams[.]php$'
         - type: directory
           value: 'lib/Controller/Support/SchemaRule[.]php$'
         - type: directory
@@ -6581,6 +6591,8 @@ deptrac:
           value: 'lib/Mcp/Tool/[^/]*$'
         - type: directory
           value: 'lib/Notifications/Controller/EmailsController[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/EmailLinkWrites[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/EmailsControllerServices[.]php$'
         - type: directory
