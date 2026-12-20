@@ -233,3 +233,16 @@ Proposed build lanes (coordinator queues them):
 - **Not carried yet, waiting on a feature:** (1) field edits other than status (assignee, priority, text changes) with author and time. They need OpenRegister to write past audit entries: **openregister#16492 (draft) needs your yes/no on the design** (original moment in a new `occurredAt` column; `created`, the hash chain and retention stay as they are). (2) Watchers: the dump holds the list, but dossiq has no case-follower object; say if you want it, it would be a dossiq opsx change. (3) The new case types from #12 (Epic, Beheermelding, Partnerbesluit, ISO-registratie) and the statuses Refinement / Te deployen are not in the conduction-issues package yet. Until then they land as Issue with In review / Nieuw.
 - **Deliberately not carried:** Jira dashboards, filters, boards and automation (ported as configuration, see jira-full-mirror-research-1220 above); votes (0 in use); the issue security level (set on no issue).
 - **Verify on the local load before calling it go:** set the `dossiq.case` and `dossiq.result` targets in environments.json, then run `python -m importer cases --project live --apply` and check the relations, statusHistory and results on a few cases.
+
+## integriq-google-oauth-app-help-1220
+2026-12-20T13:05:44Z (pool dd-8). Docs: integriq#4941 ("Connect Google (Gmail) with your own OAuth app", checked against nextcloud/mail's code). The 10-minute checklist for Conduction's own switch on cloud:
+1. console.cloud.google.com as a conduction.nl Workspace admin: **New project** under the conduction.nl organisation (not "No organization"), no billing.
+2. APIs & Services > Library > **Gmail API** > Enable.
+3. Google Auth Platform > Get started: app name "Conduction Mail", support and contact mail a shared mailbox, **Audience: Internal**. Data access: add scope `https://mail.google.com/`.
+4. On cloud: Administration settings > Groupware > **Gmail integration**: copy the redirect URI shown there (…/apps/mail/integration/google-auth).
+5. Google Auth Platform > Clients > Create client: **Web application**, paste that URI under Authorized redirect URIs. Copy client ID and secret (the secret is shown once).
+6. Store the secret as a `generic-oauth2` credential in the broker (keepiq); client ID and project id in its description.
+7. Tell users the moment: after it, Mail > Account settings > Mail server > **Reconnect Google account**, once. Their refresh tokens belong to the dashkube client, so Gmail stops syncing for everyone until they re-link.
+8. At that moment paste client ID and secret into Gmail integration and Save (not `occ`: Mail encrypts the secret). Re-link your own account and check it syncs.
+9. Watch the log for "Could not refresh Google OAuth token" to see who has not re-linked; remind them.
+10. When quiet, ask the hosting party (dashkube) to remove cloud.conduction.nl's redirect URI from their client.
