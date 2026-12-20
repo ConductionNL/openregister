@@ -96,23 +96,37 @@ final class NotificationCreatedFilter {
 			return false;
 		}
 
-		$operator = (string) ($filter['operator'] ?? 'equals');
 		$compare = new FilterValueComparison();
-		$type = ($this->types[$field] ?? $compare->typeOf(value: ($filter['value'] ?? ($filter['values'][0] ?? null))));
-		$actual = ($data[$field] ?? null);
-		if ($operator === 'in' || $operator === 'notIn') {
-			$values = ($filter['values'] ?? []);
-			if (is_array($values) === false) {
-				return false;
-			}
+		$type    = ($this->types[$field] ?? $compare->typeOf(value: ($filter['value'] ?? ($filter['values'][0] ?? null))));
+		$actual  = ($data[$field] ?? null);
 
-			$present = $this->anySame(values: $values, same: fn (mixed $value): bool => $compare->same(actual: $actual, expected: $value, type: $type));
+		return $this->operatorHolds(
+			filter: $filter,
+			same: fn (mixed $expected): bool => $compare->same(actual: $actual, expected: $expected, type: $type)
+		);
+	}//end createdFilterMatches()
 
-			return $present === ($operator === 'in');
+	/**
+	 * Whether the filter's operator holds: `in` / `notIn` against its values, anything else against its value.
+	 *
+	 * @param array<string, mixed>  $filter The `trigger.filter` sub-document.
+	 * @param callable(mixed): bool $same   Whether the object's value matches one expected value.
+	 *
+	 * @return bool
+	 */
+	private function operatorHolds(array $filter, callable $same): bool {
+		$operator = (string) ($filter['operator'] ?? 'equals');
+		if ($operator !== 'in' && $operator !== 'notIn') {
+			return $same($filter['value'] ?? '');
 		}
 
-		return $compare->same(actual: $actual, expected: ($filter['value'] ?? ''), type: $type);
-	}//end createdFilterMatches()
+		$values = ($filter['values'] ?? []);
+		if (is_array($values) === false) {
+			return false;
+		}
+
+		return $this->anySame(values: $values, same: $same) === ($operator === 'in');
+	}//end operatorHolds()
 
 	/**
 	 * Whether any of the values matches, stopping at the first that does.

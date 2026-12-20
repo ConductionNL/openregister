@@ -76,14 +76,29 @@ final class ExampleSetFileDeclarations {
 			return null;
 		}
 
-		foreach ($tags as $tag) {
-			if (is_string($tag) === false || trim($tag) === '') {
-				return null;
-			}
+		if ($this->allNames(tags: $tags) === false) {
+			return null;
 		}
 
 		return array_values(array_unique($tags));
 	}//end tagsOf()
+
+	/**
+	 * Whether every tag is a non-empty name.
+	 *
+	 * @param array<int, mixed> $tags The declared tags.
+	 *
+	 * @return bool
+	 */
+	private function allNames(array $tags): bool {
+		foreach ($tags as $tag) {
+			if (is_string($tag) === false || trim($tag) === '') {
+				return false;
+			}
+		}
+
+		return true;
+	}//end allNames()
 
 	/**
 	 * The real path of a file inside the fragment's folder, or null.
