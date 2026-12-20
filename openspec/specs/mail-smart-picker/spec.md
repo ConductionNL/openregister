@@ -94,6 +94,7 @@ The `resolveReference()` method SHALL load the OpenRegister object by parsing th
   - `icon_url` (string): resolved icon from DeepLinkRegistryService or OpenRegister app icon
   - `updated` (string): ISO 8601 timestamp of last update
   - `properties` (array): up to 4 key-value pairs from the object's top-level string/number properties for preview
+- @e2e exclude the rich object's shape below the widget; asserted by phpunit:Reference\ObjectReferenceProviderTest::testResolveReferenceSuccess (keys id, title, description, schema {id,title}, register {id,title}, url, icon_url, updated as ISO 8601, and the object's top-level properties as label/value pairs)
 
 #### Scenario: Object not found returns null
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
