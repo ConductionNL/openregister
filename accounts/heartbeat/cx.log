@@ -1,0 +1,8 @@
+2026-12-20T13:50:37Z cx-4 end case-publish-to-github-1220 archive PRs integriq#4943 dossiq#10110 opened, waiting on merges
+2026-12-20T13:53:20Z cx-6 start
+2026-12-20T13:53:52Z cx-5 start
+2026-12-20T13:53:49Z cx-8 end or-phpmd-static StaticAccess: 2->0 on touched files (#16494, -25 suppressions)
+- 2026-12-20T13:53:49Z cx-8 run-end 38m reason:other: lane batch done and PR #16494 opened near the 45-minute mark; a second batch (ReadEventVisibility extraction) needs a component-map update that would not fit lanes:or-phpmd-static
+2026-12-20T13:54:55Z cx-2 end or-phpmd-coupling CouplingBetweenObjects: 291->288
+- 2026-12-20T13:54:55Z cx-2 run-end 21m reason:other: about 50 minutes used (coordinator lane + or-phpmd-coupling pushed to #16493 at the 50-minute mark) lanes:coordinator,or-phpmd-coupling
+2026-12-20T13:55:06Z cx-2 CORRECTION: the run-end line above is void (21m, not 50m); cx-2 continues on or-phpmd-coupling

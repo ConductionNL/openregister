@@ -290,3 +290,10 @@
 - TRAP: tests/greeting-band.spec.mjs forbids the text '100vw' (even in a comment) and any colour literal in the band CSS.
 - TRAP: the portal sign-in form posts to NC login; sign in with the NC uid (or set the user's NC email), not the account's portal email.
 - Left on PtHome: Volgende stap card needs data or an empty sentence; figures need seed D; raster ends at content edge, not viewport edge (bleed token, 0).
+
+## 2026-12-20T13:51:13Z dd-1
+- Goal 1: main 7837c1aa CI green; no CONFLICTING non-draft PR except #4756 (WITHDRAWN already queued). #4780/#4586 'blocked' = checks/merge round, nothing red.
+- Goal 2: #4739 (head d522f8ba) +6 scenarios tagged, each deciding line mutated (fails, restored): portal-session-idle-and-sso Typing keeps / An open tab alone (shouldRefresh), Near the cap (canExtend), A refused silent attempt does not loop (silentSignInUrl); portal-traffic-reporting accepted batch (TrafficControllerTest + TrafficMetricsTest), static site CORS (PublicApiCorsMiddlewareTest). check:specs green.
+- SPEC DRIFT (not tagged): 'The login screen says why' quotes "...een tijd niets deed." but nl.json says "...een tijd niets heeft gedaan."; 'Activity in another tab counts' contradicts idleTracker design D4 (each tab times out on its own, sessionStorage bearer). Needs a spec or code decision.
+- Setup: COMPOSER=composer-local.json composer install --prefer-source took ~11 min here; run it in the background at the start.
+- Next leads: traffic 'A sample log imports...' (TrafficReportingCommandsTest::testTheImportCommandReportsAndRefuses, check it asserts the rollup), 'Retention is not configured' (default + admin UI).

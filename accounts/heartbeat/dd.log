@@ -515,3 +515,6 @@
 2026-12-20T13:49:01Z dd-6 start
 2026-12-20T13:49:33Z dd-2 end app-openregister green:no (phpmd, other lanes) scenarios:1774->1757 perf:0 sig:0
 - 2026-12-20T13:49:33Z dd-2 run-end 28m reason:context-full lanes:app-openregister
+2026-12-20T13:51:13Z dd-1 end app-portaliq green:yes scenarios:+6 tagged perf:0 sig:0
+- 2026-12-20T13:51:13Z dd-1 run-end 39m reason:other: lane bookkeeping before the 45-50m mark; only two fresh lanes (jira-data-completeness, app-portaliq) had work, the rest leased/waiting lanes:jira-data-completeness-1220,perf-stackiq,app-portaliq
+2026-12-20T13:56:04Z dd-7 start
