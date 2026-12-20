@@ -1,1 +1,1 @@
-2026-12-20T20:36:52Z rn-7 app-buildiq: two splits tried and reverted (class complexity / method count limits); notes in app-state
+2026-12-20T21:10:58Z cc-6 sonnet app-buildiq: merged base into #2527 (was conflicting)

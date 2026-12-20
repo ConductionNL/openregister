@@ -341,3 +341,9 @@
 ## 2026-12-20T20:34:28Z rn-1 (sonnet), app-keepiq, measurement only
 - Main 4cf5a467 all checks success; #2342/#2343/#2345/#2346 mergeable clean, none conflicting. Goals 2-4: nothing small left per earlier notes; no push.
 - Fleet main check (same time): red only on opencatalogi (journeydoc capture, Quality Report, run 03:41Z, nightly), planninq and humaniq ('unstable / release' job on main). Other apps all green.
+
+## 2026-12-20T21:01:10Z cb-4 (sonnet), app-keepiq
+- Goal 1: main 4cf5a467 green; #2342/#2343/#2345/#2346 not conflicting.
+- keepiq#2342 head c1ac2305 (one push): new testWritingUserCannotReadBackASecretWrittenForAnApplication (get and loadForUpdate refuse the writing user; mutation of loadOwned caught); application-mgmt 'Write secret for application' linked @e2e exclude (phpunit). Targeted SecretServiceCreateRowTest 7 OK; full suite not rerun.
+- Env: composer-local route needs phpstan removed from composer-local.lock too, and COMPOSER_ALLOW_SUPERUSER=1. keepiq needs add_repo (push) in a session scoped to openregister only.
+- Left: link-sharing x3 and application-mgmt dashboard x2 need Playwright stack; rest is drift per earlier notes.

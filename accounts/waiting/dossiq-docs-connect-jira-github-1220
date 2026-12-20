@@ -1,1 +1,1 @@
-2026-12-20T18:43:33Z integriq#4937 (Jira and Tempo sources, draft) to merge, then rerun docs-capture -g A5 on dossiq#10103 and mark ready; A4 GitHub shots done (dd-2)
+2026-12-20T20:48:42Z integriq#4937 merge (Jira/Tempo sources; its receivers now wait on openregister#16509), then rerun capture -g A5 on dossiq#10103 and mark READY

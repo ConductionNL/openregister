@@ -1,1 +1,1 @@
-2026-12-20T20:14:30Z dd-1 jira-migration#5 still open, clean, non-draft; waits on merge
+2026-12-20T20:50:48Z dd-6 merged main into #5 (conflict in pipelines/__init__.py: cases + approve-historical), 449 tests pass, pushed; non-draft, waits on merge

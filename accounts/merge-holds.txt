@@ -1,4 +1,5 @@
-# PRs the pool merge held at 2026-12-20T20:14:45Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-20T21:14:45Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 launchpad#4531 new red: E2E Tests (Playwright, shard 1 of 8) E2E Tests (Playwright, shard 2 of 8) E2E Tests (Playwright, shard 3 of 8) E2E Tests (Playwright, shard 4 of 8) E2E Tests (Playwright, shard 5 of 8) E2E Tests (Playwright, shard 6 of 8) E2E Tests (Playwright, shard 7 of 8) E2E Tests (Playwright, shard 8 of 8);
 openregister#16485 new red: Newman API Test Suite;
-portaliq#4792 not mergeable (CONFLICTING)
+openregister#16504 not mergeable (CONFLICTING)
+thematiq#3656 not mergeable (CONFLICTING)

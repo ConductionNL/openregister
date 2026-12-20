@@ -2,3 +2,6 @@
 2026-12-20T19:48:53Z cc-3 start
 2026-12-20T19:54:33Z cc-3 end app-buildiq green:yes scenarios:- perf:0 sig:5 units
 - 2026-12-20T19:54:33Z cc-3 run-end 10m reason:context-full lanes:app-buildiq
+2026-12-20T20:48:41Z cc-3 start
+2026-12-20T20:56:40Z cc-3 end app-learniq green:yes scenarios:none perf:0 sig:0 units (class-complexity ceiling)
+- 2026-12-20T20:56:40Z cc-3 run-end 14m reason:other: remaining learniq units all sit in classes at phpmd complexity ceiling; no free coverage/perf work reachable without the Playwright stack; context fine but lane yields nothing lanes:app-learniq

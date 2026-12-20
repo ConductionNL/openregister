@@ -2,3 +2,6 @@
 2026-12-20T19:10:30Z cc-6 start
 2026-12-20T19:23:35Z cc-6 end app-portaliq green:yes(main red only a transient GitHub 5xx sync) scenarios:covered 12 (#4739 gate-19 965->953) perf:0 sig:0
 - 2026-12-20T19:23:35Z cc-6 run-end 16m reason:other: cheap portaliq scenario matches used up, remaining ones are browser-only, context large lanes:app-portaliq
+2026-12-20T21:09:59Z cc-6 start
+2026-12-20T21:10:58Z cc-6 end app-buildiq green:yes scenarios:none perf:0 sig:0
+- 2026-12-20T21:10:58Z cc-6 run-end 14m reason:other: only conflict fix on #2527 done, rest needs a full stack/vendor setup; lanes:app-buildiq

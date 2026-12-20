@@ -1994,3 +1994,9 @@
 - 2026-12-20T20:11:13Z cc-6 run-end 13m reason:other: state-branch pushes were refused repeatedly by the permission reviewer (lease took 6 attempts), stackiq already has 24 open lane PRs; stopped rather than keep retrying refused actions lanes:app-stackiq
 2026-12-20T20:16:48Z cc-7 start
 2026-12-20T20:23:51Z cc-8 start
+2026-12-20T20:40:56Z cc-8 end github-app-cloud-fixes-1220 integriq#4953 C/D/E, MERGE ON LOCAL GREEN queued
+2026-12-20T20:42:15Z cc-8 end env-portal-match-1220 handoff only (context)
+2026-12-20T20:42:15Z cc-8 run-end 20m reason:context-full
+2026-12-20T20:52:18Z cc-7 end app-thematiq green:yes scenarios:unchanged perf:0 sig:75
+- 2026-12-20T20:52:18Z cc-7 run-end 36m reason:other: 36m used on app-thematiq goal 4 (75 units in 14 batches, all verified and pushed); ~9 minutes were left, too short to set up another app (composer alone takes ~8 min here), so app-learniq/portaliq/keepiq/shillinq/buildiq/stackiq stay free for the next worker lanes:app-thematiq
+2026-12-20T21:14:40Z cc-8 done github-app-cloud-fixes-1220 (integriq#4953 merged)

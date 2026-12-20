@@ -1,1 +1,0 @@
-2026-12-20T20:21:48Z dossiq#10121 is GREEN (all checks on ca20912b) and non-draft; waiting for it to MERGE, then write READY openregister#16497 (OR must not merge first: it deletes the static API dossiq main still calls).
