@@ -677,7 +677,7 @@ class UserTaskNode implements IFlowNode, UserTaskNodeInterface, IFlowNodeConfigK
 		$timerConfig = $binding + ['title' => $this->timerTitle(config: $config), 'sla' => $config['sla']]
 			+ $this->optionalTimerKeys(config: $config);
 
-		$this->timers->arm(config: $timerConfig, act: FlowTimerAct::of(actor: $this->actingIdentity(context: $step->context)));
+		$this->timers->arm(config: $timerConfig, act: new FlowTimerAct(actor: $this->actingIdentity(context: $step->context)));
 
 	}//end armDeadline()
 
