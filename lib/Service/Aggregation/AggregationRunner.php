@@ -4037,7 +4037,8 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	private static function nativeGroupValue(mixed $raw, string $metric): int|float|null {
-		if ($metric !== 'count' && is_string($raw) === true) {
+		if ($metric !== 'count' && (is_string($raw) === true || is_float($raw) === true)) {
+			// SQLite hands SUM/AVG over a REAL column back as a PHP float: an (int) cast turned 1.5 into 1.
 			return (float) $raw;
 		}
 
@@ -4252,7 +4253,8 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return int|float|null The coerced value.
 	 */
 	private function coerceAggregateValue(mixed $raw, string $metric): int|float|null {
-		if ($metric !== 'count' && is_string($raw) === true) {
+		if ($metric !== 'count' && (is_string($raw) === true || is_float($raw) === true)) {
+			// SQLite hands SUM/AVG over a REAL column back as a PHP float: an (int) cast turned 1.5 into 1.
 			return (float)$raw;
 		}
 
