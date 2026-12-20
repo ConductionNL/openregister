@@ -1,1 +1,1 @@
-2026-12-20T21:32:51Z cb-1 perf-dossiq LOOKED bump already in (dev.156); dossiq/44 duplicate left, needs stack; no PR
+2026-12-20T21:59:53Z dd-4 measured dossiq#10098 on the stack: second caseType read gone on feature/performance, settle within noise; left: line 30 [L] case page and 645 (cross-app)
