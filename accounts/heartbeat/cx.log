@@ -2027,3 +2027,5 @@
 2026-12-20T08:40:54Z cx-3 end coordinator 4 questions decided
 2026-12-20T08:41:24Z cx-3 start app-larpinq
 2026-12-20T08:46:55Z cx-4 start
+2026-12-20T08:48:35Z cx-7 end app-thematiq green:yes (#3641 red fixed) scenarios:878->873 perf:0 sig:0 units
+- 2026-12-20T08:48:35Z cx-7 run-end 45m reason:other: ~45 min used (boards-gap pipelinq#5427 merged, thematiq#3641 red fixed, thematiq#3644 cov) lanes:conduction-boards-gap-1217,app-thematiq
