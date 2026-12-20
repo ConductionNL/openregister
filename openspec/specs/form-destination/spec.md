@@ -641,6 +641,7 @@ The entries the draft's own saves wrote before the removal lose their values bef
 - **GIVEN** an object in status `active`
 - **WHEN** it is permanently deleted
 - **THEN** no `draft.removed` entry is written
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\DraftRemovalRecordTest::testAPermanentDeleteOfARecordWritesNoDraftEntry
 
 ### Requirement: A draft MUST NOT notify anybody until it leaves draft
 

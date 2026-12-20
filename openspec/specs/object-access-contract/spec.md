@@ -82,6 +82,7 @@ Access SHALL NOT be inferred from any other property of any other object. A
 - **GIVEN** a user who issued a read grant on an object they could reach
 - **WHEN** the schema rule that once admitted them stops matching
 - **THEN** they still read that object, because their own grant stands
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rbac\ObjectGrantIssuerTest::testTheIssuerHoldsWhatTheGrantConveys
 
 #### Scenario: revoking the grant revokes the issuer's derived access
 

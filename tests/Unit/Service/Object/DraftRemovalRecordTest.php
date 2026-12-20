@@ -231,6 +231,8 @@ class DraftRemovalRecordTest extends TestCase {
 
 	/**
 	 * Control: a permanent delete of an object that is not a draft writes no draft entry.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-a-record-leaves-no-draft-entry
 	 */
 	public function testAPermanentDeleteOfARecordWritesNoDraftEntry(): void {
 		[$register, $schema] = $this->scope();
