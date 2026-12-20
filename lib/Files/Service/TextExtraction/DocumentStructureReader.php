@@ -124,16 +124,12 @@ class DocumentStructureReader {
 		}
 
 		$relationships = $package->relationships(partPath: $mainPath);
+		$styles = new RelatedPartLookup(relationships: $relationships, typeSuffix: '/styles', fallback: 'word/styles.xml');
+		$numbering = new RelatedPartLookup(relationships: $relationships, typeSuffix: '/numbering', fallback: 'word/numbering.xml');
 		return new DocumentPart(
 			document: $document,
-			styles: $this->relatedPart(
-				package: $package,
-				lookup: new RelatedPartLookup(relationships: $relationships, typeSuffix: '/styles', fallback: 'word/styles.xml')
-			),
-			numbering: $this->relatedPart(
-				package: $package,
-				lookup: new RelatedPartLookup(relationships: $relationships, typeSuffix: '/numbering', fallback: 'word/numbering.xml')
-			),
+			styles: $this->relatedPart(package: $package, lookup: $styles),
+			numbering: $this->relatedPart(package: $package, lookup: $numbering),
 			relationships: $relationships
 		);
 	}//end documentPart()
