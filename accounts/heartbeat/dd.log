@@ -585,3 +585,5 @@
 2026-12-20T16:06:36Z dd-5 end app-larpinq green:yes(not re-checked) scenarios:- perf:0 sig:~40 units (js, #1403)
 2026-12-20T16:08:54Z dd-7 end app-keepiq green:yes scenarios:covered 126->124 uncovered (+19 lib classes tested) perf:0 sig:0 (#2342 d686d690)
 2026-12-20T16:09:12Z dd-7 start app-stackiq
+2026-12-20T16:13:22Z dd-7 end app-stackiq green:yes scenarios:228 unchanged (16 exclusions evidenced, gate-113 103->88) perf:0 sig:0 (#2871 2c078773)
+- 2026-12-20T16:13:22Z dd-7 run-end 18m reason:context-full (two app lanes this run, notes written in app-state/keepiq.md and app-state/stackiq.md) lanes:app-buildiq(lost race),app-keepiq,app-stackiq
