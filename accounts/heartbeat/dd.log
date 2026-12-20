@@ -404,3 +404,5 @@
 2026-12-20T10:48:52Z dd-6 start
 2026-12-20T10:48:49Z dd-2 end perf-hermiq items 0/1 PR none (waits on hermiq#2483 merge)
 - 2026-12-20T10:48:49Z dd-2 run-end 27m reason:other: env-portal-match-1220 advanced (portaliq#4770 READY: closed portal + onlyDeclared menu); next free lane perf-hermiq only waits on a merge; the remaining free lanes are app-* owner lanes that need the ~10 min composer setup and a fresh read, which would not reach a pushed unit in the time left with this session's context already large lanes:env-portal-match-1220,perf-hermiq
+2026-12-20T10:54:58Z dd-3 end case-publish-to-github-1220 views+cases load+dossiq#10097
+2026-12-20T10:56:14Z dd-7 start
