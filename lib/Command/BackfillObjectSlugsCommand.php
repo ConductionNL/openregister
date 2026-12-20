@@ -27,11 +27,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
-use OCA\OpenRegister\Exception\SlugBackfillWriteException;
 use OCA\OpenRegister\Service\Object\ObjectSlugBackfillRequest;
 use OCA\OpenRegister\Service\Object\ObjectSlugBackfillServiceInterface;
 use Symfony\Component\Console\Command\Command;
@@ -262,34 +260,8 @@ class BackfillObjectSlugsCommand extends Command {
 	 * @return void
 	 */
 	private static function reportFailure(Throwable $error, OutputInterface $output): void {
-		$lines = match (true) {
-			$error instanceof InvalidArgumentException => ['<error>' . $error->getMessage() . '</error>'],
-			$error instanceof SlugBackfillWriteException => self::partialWriteLines(error: $error),
-			default => ['<error>The slug backfill failed: ' . $error->getMessage() . '</error>'],
-		};
-
-		foreach ($lines as $line) {
+		foreach ((new SlugBackfillFailure())->lines(error: $error) as $line) {
 			$output->writeln($line);
 		}
 	}//end reportFailure()
-
-	/**
-	 * The lines reporting a write that failed part-way.
-	 *
-	 * The chunks before the failing one stay written, are audited and evicted.
-	 *
-	 * @param SlugBackfillWriteException $error The failed write, with its applied and skipped counts.
-	 *
-	 * @return list<string> The lines to print.
-	 */
-	private static function partialWriteLines(SlugBackfillWriteException $error): array {
-		return [
-			'<error>' . $error->getMessage() . '</error>',
-			sprintf(
-				'<error>applied=%d skipped=%d; run the command again to continue, it only touches what is left</error>',
-				$error->getApplied(),
-				$error->getSkipped()
-			),
-		];
-	}//end partialWriteLines()
 }//end class

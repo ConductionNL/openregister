@@ -224,6 +224,7 @@ Command/ResolverListCommand.php,41,Command,Service,Service/Command/ResolverListC
 Command/DocumentStoreStatusCommand.php,102,Command,Service,Service/Command/DocumentStoreStatusCommand.php,0,,Core
 Command/RollbackApprovalMigrationCommand.php,112,Command,Configuration,Configuration/Command/RollbackApprovalMigrationCommand.php,0,,Processes
 Command/RotateTenantKeyCommand.php,58,Command,Configuration,Configuration/Command/RotateTenantKeyCommand.php,0,,Configuration
+Command/SlugBackfillFailure.php,,Command,,,,,Core
 Command/TablesSyncCommand.php,70,Command,Integrations,Integrations/Command/TablesSyncCommand.php,0,,Integrations
 Command/TimeReconcileCommand.php,64,Command,Integrations,Integrations/Command/TimeReconcileCommand.php,0,,Integrations
 Command/UnknownMetadataConditionsCommand.php,56,Command,Service,Service/Command/UnknownMetadataConditionsCommand.php,0,,Core
