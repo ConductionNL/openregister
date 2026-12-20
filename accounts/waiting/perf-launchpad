@@ -1,0 +1,1 @@
+2026-12-20T00:05:12Z waits on the coordinator's decision on openregister#12461 + nextcloud-vue#3005 (multi-schema read, PERF-HANDOFF line ~1152); the other launchpad-named item (line 32, in-flight GET dedupe) is TAKEN by help-dossiq-1
