@@ -488,6 +488,29 @@ class TaskSequenceServiceTest extends TestCase {
 		self::assertSame(TaskSequence::STATUS_UNDECIDED, $sequence->getStatus());
 	}//end testADeclaredSetReplacesTheDefault()
 
+	/**
+	 * On a sequence whose template declares `approvingOutcomes: ["approved"]`, a
+	 * completion with ` Approved ` enables the next position.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-a-declared-set-replaces-the-default
+	 */
+	public function testADeclaredSetStillApprovesItsOwnOutcomePaddedAndCapitalised(): void {
+		$template = $this->template();
+		$template['approvingOutcomes'] = ['approved'];
+		$sequence = $this->runningSequence(template: $template);
+		$this->firstPositionCompletedWith(' Approved ');
+
+		$this->tasks->expects(self::once())->method('enable')
+			->with('task-2', self::callback(static fn (TaskTrigger $trigger): bool => str_contains($trigger->reason, 'position 2')));
+
+		$this->service->onTaskTerminal(task: $this->positionTask(1, Task::STATE_COMPLETED, ' Approved '));
+
+		self::assertSame(TaskSequence::STATUS_RUNNING, $sequence->getStatus());
+		self::assertSame(2, $sequence->getPositionCursor());
+	}//end testADeclaredSetStillApprovesItsOwnOutcomePaddedAndCapitalised()
+
 	public function testADeclaredSetIsComparedTrimmedAndCaseInsensitive(): void {
 		$template = $this->template();
 		$template['approvingOutcomes'] = [' Signed '];

@@ -60,6 +60,7 @@ source addresses, and a call from another address SHALL be refused.
 - **GIVEN** two suppliers calling a deprecated endpoint
 - **WHEN** an administrator reads the caller record for the last month
 - **THEN** both principals are listed with their call counts and last call
+- @e2e exclude administrator read of the caller record, API only; asserted by phpunit:Controller\ApiCallersControllerTest::testADeprecationBecomesAConversation (both principals, counts and last call; the default period is the last 30 days)
 
 #### Scenario: no payload is kept
 

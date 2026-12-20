@@ -90,6 +90,7 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **WHEN** the enabled task is completed with outcome `done`
 - **THEN** the next position MUST NOT be enabled
 - **AND** a completion with outcome ` Approved ` on such a sequence MUST enable the next position
+- @e2e exclude sequence logic with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testADeclaredSetReplacesTheDefault (done does not enable) and ::testADeclaredSetStillApprovesItsOwnOutcomePaddedAndCapitalised (' Approved ' enables position 2)
 
 #### Scenario: A rejecting outcome in a declared set still rejects
 
@@ -129,6 +130,7 @@ process that worked, and SHALL be reported as such to every caller.
 - **WHEN** a rejecting outcome is submitted with an empty comment
 - **THEN** the decision MUST be refused
 - **AND** the task MUST remain enabled and non-terminal
+- @e2e exclude task lifecycle rule with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceLifecycleVerbsTest::testARejectionWithoutACommentIsRefused (refused, task still enabled with no outcome, nothing written)
 
 #### Scenario: A new attempt does not erase the rejected one
 

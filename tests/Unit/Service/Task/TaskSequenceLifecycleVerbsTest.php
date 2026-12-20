@@ -194,9 +194,20 @@ class TaskSequenceLifecycleVerbsTest extends TestCase {
 		self::assertSame('approved', $completed->getOutcome());
 	}//end testANonRequesterPassesTheGuardAndCompletes()
 
+	/**
+	 * A rejecting outcome with a blank comment is refused, and the task stays
+	 * enabled: nothing is written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-a-rejection-without-a-comment-is-refused
+	 */
 	public function testARejectionWithoutACommentIsRefused(): void {
 		$this->sequenceRequestedBy(requester: 'alice');
-		$this->tasks->method('findByUuid')->willReturn($this->task(Task::STATE_ENABLED));
+		$task = $this->task(Task::STATE_ENABLED);
+		$this->tasks->method('findByUuid')->willReturn($task);
+		$this->tasks->expects(self::never())->method('updateIfOpen');
+		$this->tasks->expects(self::never())->method('update');
 
 		try {
 			$this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'rejected', comment: '  '), actor: 'bob');
@@ -204,6 +215,9 @@ class TaskSequenceLifecycleVerbsTest extends TestCase {
 		} catch (\OCA\OpenRegister\Exception\TaskValidationException $refusal) {
 			self::assertStringContainsString('comment is mandatory', $refusal->getMessage());
 		}
+
+		self::assertSame(Task::STATE_ENABLED, $task->getState());
+		self::assertNull($task->getOutcome());
 	}//end testARejectionWithoutACommentIsRefused()
 
 	public function testConsumeRecordsTheConsumptionOnce(): void {

@@ -344,6 +344,7 @@ timers whose node changed with reason `migrated`.
 - **GIVEN** a valid migration request with `dryRun: true`
 - **WHEN** it is sent
 - **THEN** the response carries the resulting marking and the run still reads its old version
+- @e2e exclude migration preview with no screen of its own; asserted by phpunit:Service\Flow\FlowRunMigrationServiceTest::testADryRunChangesNothing
 
 ### Requirement: Runs can be migrated in bulk per version
 
