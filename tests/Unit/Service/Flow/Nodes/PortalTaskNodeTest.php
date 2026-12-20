@@ -57,7 +57,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry;
  * Behavioural tests for {@see PortalTaskNode} and {@see PortalTaskConfig}.
  *
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskConfigForm
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskConfigForm
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskConfig
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskRound
  * @covers \OCA\OpenRegister\Db\Task

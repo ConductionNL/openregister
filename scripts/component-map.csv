@@ -4552,6 +4552,7 @@ Service/DsarGuards.php,,Service,,,,,Compliance
 Service/DsarServiceInterface.php,,Service,,,,,Compliance
 Service/DsarStores.php,,Service,,,,,Compliance
 Service/DsarSubjectQuery.php,,Service,,,,,Compliance
+Service/DsarSubjectMatches.php,,Service,,,,,Compliance
 Service/EmailLinkServiceInterface.php,,Service,,,,,Integrations
 Service/EndpointMappers.php,,Service,,,,,Integrations
 Service/EndpointServiceInterface.php,,Service,,,,,Integrations

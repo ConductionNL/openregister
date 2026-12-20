@@ -43,9 +43,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
-use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -80,28 +78,11 @@ class DsarService implements DsarServiceInterface {
 	public const DEFAULT_DSAR_ACTIVITY_CODE = 'dsar';
 
 	/**
-	 * The entity and relation columns a subject match returns.
+	 * Finds the objects a subject's personal data was found in.
 	 *
-	 * @var list<string>
+	 * @var DsarSubjectMatches
 	 */
-	private const MATCHED_ENTITY_COLUMNS = [
-		'e.id',
-		'e.type',
-		'e.value',
-		'e.category',
-		'e.detected_at',
-		'r.object_id',
-		'r.object_uuid',
-		'r.register_id',
-		'r.schema_id',
-	];
-
-	/**
-	 * Database connection for the GdprEntity and entity_relations lookup.
-	 *
-	 * @var IDBConnection
-	 */
-	private readonly IDBConnection $db;
+	private readonly DsarSubjectMatches $matches;
 
 	/**
 	 * The objects: loads found objects and stores an erased or rectified one.
@@ -157,7 +138,7 @@ class DsarService implements DsarServiceInterface {
 		DsarGuards $guards,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->db = $stores->db;
+		$this->matches = new DsarSubjectMatches(db: $stores->db, logger: $logger);
 		$this->stores = $stores;
 		$this->vrwMapper = $stores->vrwMapper;
 		$this->appConfig = $stores->appConfig;
@@ -236,24 +217,19 @@ class DsarService implements DsarServiceInterface {
 			return [];
 		}
 
-		$hits = $this->matchEntities(query: $query);
-		if ($hits === []) {
-			return [];
-		}
-
-		return $this->subjectEnvelopes(hits: $hits);
+		return $this->subjectEnvelopes(groups: $this->matches->byObject(query: $query));
 	}//end findObjectsFor()
 
 	/**
 	 * Each matched object that still loads, with the personal data found in it.
 	 *
-	 * @param array<int, array<string, mixed>> $hits The entity matches.
+	 * @param array<string, array{object_id: int, object_uuid: string, gdprEntities: array}> $groups The matches by object.
 	 *
 	 * @return array<int, array{object: array, gdprEntities: array}>
 	 */
-	private function subjectEnvelopes(array $hits): array {
+	private function subjectEnvelopes(array $groups): array {
 		$envelopes = [];
-		foreach ($this->groupHitsByObject(hits: $hits) as $entry) {
+		foreach ($groups as $entry) {
 			$object = $this->loadObjectByEntry(entry: $entry);
 			if ($object === null) {
 				continue;
@@ -355,7 +331,7 @@ class DsarService implements DsarServiceInterface {
 	private function erasureEntries(DsarSubjectQuery $query): array {
 		return array_map(
 			static fn (array $group): array => ['object_id' => $group['object_id'], 'object_uuid' => $group['object_uuid']],
-			$this->groupHitsByObject(hits: $this->matchEntities(query: $query))
+			$this->matches->byObject(query: $query)
 		);
 	}//end erasureEntries()
 
@@ -527,86 +503,6 @@ class DsarService implements DsarServiceInterface {
 		$run->activityUuid = $activityUuid;
 		return $run;
 	}//end startErasure()
-
-	/**
-	 * Group entity hits by the canonical object key: `object_uuid` (globally unique
-	 * across magic tables) when present, else the legacy int `object_id`; hits with
-	 * neither are dropped. The first hit of an object sets its ids.
-	 *
-	 * @param array<int, array<string, mixed>> $hits Rows from matchEntities.
-	 *
-	 * @return array<string, array{object_id: int, object_uuid: string, gdprEntities: array}>
-	 */
-	private function groupHitsByObject(array $hits): array {
-		$groups = [];
-		foreach ($hits as $hit) {
-			$key = $this->buildObjectKey(hit: $hit);
-			if ($key === null) {
-				continue;
-			}
-
-			$groups[$key] ??= self::emptyGroup(hit: $hit);
-			$groups[$key]['gdprEntities'][] = self::gdprEntity(hit: $hit);
-		}
-
-		return $groups;
-	}//end groupHitsByObject()
-
-	/**
-	 * The group of a matched object before its personal data is added.
-	 *
-	 * @param array<string, mixed> $hit The first match for the object.
-	 *
-	 * @return array{object_id: int, object_uuid: string, gdprEntities: array}
-	 */
-	private static function emptyGroup(array $hit): array {
-		return [
-			'object_id' => (int)($hit['object_id'] ?? 0),
-			'object_uuid' => (string)($hit['object_uuid'] ?? ''),
-			'gdprEntities' => [],
-		];
-	}//end emptyGroup()
-
-	/**
-	 * One piece of personal data a match found.
-	 *
-	 * @param array<string, mixed> $hit The match.
-	 *
-	 * @return array{type: string, value: string, category: string, detectedAt: string}
-	 */
-	private static function gdprEntity(array $hit): array {
-		return [
-			'type' => (string)($hit['type'] ?? ''),
-			'value' => (string)($hit['value'] ?? ''),
-			'category' => (string)($hit['category'] ?? ''),
-			'detectedAt' => (string)($hit['detected_at'] ?? ''),
-		];
-	}//end gdprEntity()
-
-	/**
-	 * Build a dedup key for a relation hit row.
-	 *
-	 * Prefers `object_uuid` when present (post-disambiguation migration);
-	 * falls back to `object_id` for legacy rows. Returns null when the
-	 * row carries neither — the hit is dropped.
-	 *
-	 * @param array<string, mixed> $hit Single SQL row from matchEntities.
-	 *
-	 * @return string|null Dedup key, or null when the row is unusable.
-	 */
-	private function buildObjectKey(array $hit): ?string {
-		$uuid = (string)($hit['object_uuid'] ?? '');
-		if ($uuid !== '') {
-			return 'uuid:' . $uuid;
-		}
-
-		$id = (int)($hit['object_id'] ?? 0);
-		if ($id > 0) {
-			return 'id:' . $id;
-		}
-
-		return null;
-	}//end buildObjectKey()
 
 	/**
 	 * Load the owning ObjectEntity for a deduplicated hit entry.
@@ -796,90 +692,4 @@ class DsarService implements DsarServiceInterface {
 		$activity = $this->vrwMapper->resolveReference(reference: $reference);
 		return $activity?->getUuid();
 	}//end getDsarProcessingActivityUuid()
-
-	/**
-	 * Run the SQL join used by inzage / vergetelheid / portabiliteit.
-	 *
-	 * Returns one row per (entity, object) pair so callers can render
-	 * which PII attributes triggered the match alongside the owning
-	 * object — useful for the inzage envelope.
-	 *
-	 * @param DsarSubjectQuery $query The subject value, optional GdprEntity type filter and
-	 *                                `exact` (case-insensitive literal match) or `ilike`
-	 *                                (case-insensitive substring) mode.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function matchEntities(DsarSubjectQuery $query): array {
-		try {
-			$qb = $this->entityRelationQuery();
-			$this->filterBySubject(qb: $qb, query: $query);
-
-			$result = $qb->executeQuery();
-			$rows = $result->fetchAll();
-			$result->closeCursor();
-			return $rows;
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: '[DSAR] GdprEntity lookup failed',
-				context: ['subject' => $query->subject, 'type' => $query->type, 'error' => $e->getMessage()]
-			);
-			return [];
-		}//end try
-	}//end matchEntities()
-
-
-	/**
-	 * The join of PII entities to the objects they were found in.
-	 *
-	 * @return IQueryBuilder The query, one row per (entity, object) pair.
-	 */
-	private function entityRelationQuery(): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->selectDistinct(self::MATCHED_ENTITY_COLUMNS)
-			->from('openregister_entities', 'e')
-			->innerJoin(
-				'e',
-				'openregister_entity_relations',
-				'r',
-				$qb->expr()->eq('r.entity_id', 'e.id')
-			)
-			->where(
-				$qb->expr()->isNotNull('r.object_id')
-			);
-
-		return $qb;
-	}//end entityRelationQuery()
-
-	/**
-	 * Restrict the query to the subject value and, when given, the entity type.
-	 *
-	 * @param IQueryBuilder    $qb    The entity relation query.
-	 * @param DsarSubjectQuery $query The subject value, type filter and match mode.
-	 *
-	 * @return void
-	 */
-	private function filterBySubject(IQueryBuilder $qb, DsarSubjectQuery $query): void {
-		// SECURITY: escape LIKE wildcards in user-supplied subject before
-		// wrapping with `%`-anchors. Without this, an admin (the
-		// `vergetelheid` endpoint is admin-gated) could pass
-		// `subject=%@%` or `subject=_` to match every PII row in
-		// `openregister_entities.value` — combined with the downstream
-		// `eraseObjectsFor()` chain, that's a one-call wildcard
-		// erase well beyond legitimate DSAR semantics.
-		$pattern = $this->db->escapeLikeParameter($query->subject);
-		if ($query->mode === 'ilike') {
-			$pattern = '%' . $pattern . '%';
-		}
-
-		$qb->andWhere(
-			$qb->expr()->iLike('e.value', $qb->createNamedParameter($pattern))
-		);
-
-		if ($query->type !== null && $query->type !== '') {
-			$qb->andWhere(
-				$qb->expr()->eq('e.type', $qb->createNamedParameter($query->type))
-			);
-		}
-	}//end filterBySubject()
 }//end class

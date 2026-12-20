@@ -45,6 +45,7 @@ use Throwable;
  * in fixtures/dsar-service-golden.json. Set UPDATE_GOLDEN=1 to rewrite it.
  *
  * @covers \OCA\OpenRegister\Service\DsarService
+ * @covers \OCA\OpenRegister\Service\DsarSubjectMatches
  * @covers \OCA\OpenRegister\Service\DsarErasureRun
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Verwerkingsactiviteit
