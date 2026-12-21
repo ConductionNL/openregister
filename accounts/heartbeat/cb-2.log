@@ -48,3 +48,6 @@
 2026-12-21T17:44:11Z cb-2 start
 2026-12-21T17:44:50Z cb-2 end app-humaniq green:yes scenarios:none perf:0 sig:0 (check only)
 - 2026-12-21T17:44:50Z cb-2 run-end 6m reason:other: app-humaniq has no conflicts or reds, all PRs wait on the merge round; context kept small, no code work done lanes:app-humaniq
+2026-12-21T18:44:07Z cb-2 start
+2026-12-21T19:01:50Z cb-2 end app-openregister green:unchanged scenarios:n/a perf:0 sig:4 units (#16616)
+- 2026-12-21T19:01:50Z cb-2 run-end 17m reason:other: 20-min composer install ate the budget; one goal-4 batch pushed on #16616, no further free lane reachable without another stack lanes:app-openregister

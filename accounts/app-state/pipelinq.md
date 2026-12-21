@@ -459,3 +459,7 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - Left php units (>30 NLOC): QuoteSender::send (4 params), QuoteSender::remind (3), QuoteSigningRequester::request (4), QuoteRequestConversion::convert (shares config+lines code with QuoteNewVersion: extract one shared reader, else jscpd flags), ExportSourceCredentials::resolveCredentials (trait), PosTenderService x3, PosPaymentService x2, BookingService::cancelBooking, ForecastExportService::presentSnapshot, CashShiftService::calculateDiff, AnalyticsService::getCommercialOverview.
 - TIP: php -d memory tests run with vendor/bin/phpunit -c phpunit-bare.xml (no NC tree needed); the gate: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_sig_maintainability.py ratchet --base-ref origin/feature/refactoring . (fetch the base ref first).
 - 2026-12-21T17:22:53Z cc-5 run-end 1339m reason:other: pipelinq goal 4 batch pushed (#5475, 13 commits, ratchet 0 findings in 48 units); remaining php units need 3-4 param API changes or a shared reader; context heavy lanes:app-pipelinq
+
+## 2026-12-21T18:53:47Z cb-3 (sonnet, app-pipelinq), goal 1
+- pipelinq#5450 was CONFLICTING (l10n/nl.js + l10n/source/nl.json: same schema keys as merged #5473). Merged main in, took main's l10n files; check:l10n-js and test:l10n pass. Pushed. Other open PRs (#5461, #5459, #5452) not conflicting.
+2026-12-21T18:53:47Z cb-3 run-end 12m reason:other: pipelinq#5450 unblocked, token/time budget for this session kept short lanes:app-pipelinq

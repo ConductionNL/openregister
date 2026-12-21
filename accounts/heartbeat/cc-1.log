@@ -67,3 +67,6 @@
 2026-12-21T17:41:01Z cc-1 end widget-title-lines-1221 waiting live measure
 2026-12-21T17:56:29Z cc-1 end or-phpmd-size-2 EntityRelationMapper TMM 42->35
 - 2026-12-21T17:56:29Z cc-1 run-end 42m reason:context-full lanes:widget-title-lines-1221(waiting),or-phpmd-size-2
+2026-12-21T18:39:14Z cc-1 start
+- 2026-12-21T19:18:08Z cc-1 run-end 41m reason:other: goal-4 batches done and pushed, run stopped near the 45-minute mark lanes:app-opencatalogi
+2026-12-21T19:18:08Z cc-1 end app-opencatalogi green:yes scenarios:n/a perf:0 sig:~45 units (#3831)

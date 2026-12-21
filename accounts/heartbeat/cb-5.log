@@ -50,3 +50,6 @@
 2026-12-21T17:48:38Z cb-5 end app-integriq integriq#5007 six units cut; run-end 43m
 2026-12-21T18:04:11Z cb-5 start
 2026-12-21T18:04:43Z cb-5 released conduction-boards-gap-1217 unstarted (needs docker demo measure); took or-phpmd-coupling-2
+2026-12-21T19:04:39Z cb-5 start
+2026-12-21T19:18:03Z cb-5 end app-openregister green:n/a scenarios:- perf:0 sig:3 units
+- 2026-12-21T19:18:10Z cb-5 run-end 13m reason:other: openregister composer install took ~20 min, one batch pushed; remaining units need value objects lanes:app-openregister
