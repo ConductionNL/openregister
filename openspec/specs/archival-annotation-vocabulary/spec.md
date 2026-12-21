@@ -407,8 +407,10 @@ term and the document that cites it cannot disagree.
 - @e2e exclude covered by tests/Unit/Service/Archival/ArchivalAnnotationValidatorTest.php::testAggregationLevelOutsideTheListIsRejected and ::testUseRestrictionTypeOutsideTheListIsRejected (phpunit)
 
 #### Scenario: An unknown annotation key is refused
-- **WHEN** a schema declares `aggregatieniveau` at the top level, or a literal `start` inside `temporalCoverage`
+- **WHEN** a schema declares a literal `start` inside `temporalCoverage` (or any unknown key inside a block)
 - **THEN** the schema save SHALL fail, naming the allowed keys, so a typo cannot declare nothing in silence
+- **AND** an unknown key at the top level of the annotation (such as `aggregatieniveau`) SHALL be reported as a warning naming the key and the allowed keys, not refused (see "Unknown key at the top level is reported, not rejected")
+- @e2e exclude covered by tests/Unit/Service/Archival/ArchivalAnnotationValidatorTest.php::testAnUnknownAnnotationKeyIsNamedWithTheAllowedKeys and ::testTemporalCoverageWithALiteralDateIsRejected (phpunit)
 
 ### Requirement: The CLI purge MUST accept an import job instead of a list of UUIDs
 
