@@ -356,6 +356,7 @@
 - No claims held (released at run end).
 
 ## cov claims
+- cc-7 cov-integriq-a-m (2026-12-21T10:40Z): case-system-document-delivery, eudi-wallet-credential-issuance, digikoppeling-adapter, lti-platform, document-cms-connectors, endpoint-workspace-connectors, endpoint-runtime (anonymous)
 
 ## 2026-12-20T20:00:08Z dd-5 (opus) cov-integriq-n-z
 - integriq#4951 (feature/cov-integriq-n-z-dd5-20261220 -> feature/test-coverage, non-draft): 6 scenarios linked, gate-19 uncovered 961 -> 955 on feature/test-coverage. New tests: VerzuimloketServiceTest unresolved-kenmerk retour, ServiceFetchLockdownTest, EndpointsControllerHandlePathTest unknown ORI slug 404; FormsSyncAdapterTest pins the Forms message. Each mutation-checked; full tests/Unit 14314 OK (10 skipped).
