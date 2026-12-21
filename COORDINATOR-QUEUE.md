@@ -30474,3 +30474,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T04:25:21Z perf-openregister (pool cb-8) READY openregister#16557
 - 2026-12-21T04:26:00Z integriq-d1 HALTED
 - 2026-12-21T04:27:20Z env-portal-match-1220 (pool dd-8) NOTE portaliq main red on 'Frontend Check (check:l10n-js)': l10n/nl.js stale (Sentence/Sentences not in l10n/source/nl.json). Regenerated in portaliq#4835 (0051e71b9), so it goes green with that merge.
+- 2026-12-21T04:42:37Z portal-boards-conduction-1220 (pool cb-7) NOTE stackiq#2906 DRAFT: clientEnvironments declares appStore (portaliq marks each app current/update), app lines may carry usage/state/plannedFor, Zuiddrecht example apps get use lines (PtHome state pill + use line). Draft until workspace-demo story regen + signed-in render.
+- 2026-12-21T04:42:37Z cb-7 run-end 37m reason:other: two PRs closed at a clean point (portaliq#4829 READY, stackiq#2906 draft); under 10 min left is too little for another lane's stack lanes:portal-boards-conduction-1220
