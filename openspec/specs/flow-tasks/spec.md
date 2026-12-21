@@ -596,6 +596,7 @@ which this capability already declares carried and never interpreted.
   the caller
 - **WHEN** the caller asks the inbox for `kind=reminder`
 - **THEN** only the reminder SHALL be in the results
+- @e2e exclude inbox query contract with no screen of its own; asserted by tests/Unit/Controller/TaskControllerTest.php::testIndexPassesTheKindFilterIntoTheCriteria (the request's kind reaches the criteria) and tests/Unit/Db/TaskMapperFilterPredicatesTest.php::testEachFilterAloneAddsItsPredicate (the kind filter is a SQL equality predicate) (phpunit)
 
 #### Scenario: A kind changes nothing about the lifecycle
 
