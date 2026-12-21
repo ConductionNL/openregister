@@ -3615,6 +3615,7 @@ Service/SchemaImport/SchemaDialectImporter.php,10,Service,Service,Service/Schema
 Service/SchemaImport/SchemaImportService.php,103,Service,Service,Service/SchemaImport/SchemaImportService.php,0,279,Core
 Service/SchemaImport/SchemaOrgImporter.php,157,Service,Service,Service/SchemaImport/SchemaOrgImporter.php,0,,Core
 Service/SchemaImport/SchemaOrgSnapshot.php,177,Service,Service,Service/SchemaImport/SchemaOrgSnapshot.php,0,,Core
+Service/SchemaImport/SchemaOrgReleaseIndex.php,,Service,,,,,Core
 Service/SchemaImport/ThreeWayMerge.php,77,Service,Service,Service/SchemaImport/ThreeWayMerge.php,0,,Core
 Service/SchemaService.php,1026,Service,Configuration,Configuration/Service/SchemaService.php,0,,Configuration
 Service/Schemas/ApprovalChainDeclarations.php,84,Service,Service,Service/Schemas/ApprovalChainDeclarations.php,0,,Kernel
@@ -5684,6 +5685,7 @@ Service/Organisation/ObjectGraphTransferRefusal.php,,Service,,,,,Core
 Service/Organisation/GraphTransferJournal.php,,Service,,,,,Core
 Service/Organisation/GraphTransferPorts.php,,Service,,,,,Core
 Service/Organisation/GraphTransferRequest.php,,Service,,,,,Core
+Service/Organisation/GraphTransferGaps.php,,Service,,,,,Core
 Search/Service/Aggregation/TimeseriesDateRangeFilter.php,,Search,,,,,Search
 Service/Authorization/ActingHumanGuard.php,,Service,,,,,Core
 Service/Authorization/ActingHumanGuardInterface.php,,Service,,,,,Core
