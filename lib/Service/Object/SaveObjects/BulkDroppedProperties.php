@@ -70,7 +70,9 @@ final class BulkDroppedProperties {
 	 * @spec openspec/changes/portable-flows/specs/object-save-semantics/spec.md#requirement-a-save-says-which-undeclared-properties-it-dropped
 	 */
 	public function record(string $uuid, array $data, mixed $schema): void {
-		if ($schema instanceof Schema === false || $uuid === '') {
+		// A schema that declares nothing is left alone, as MagicDroppedProperties::forgetOn() does:
+		// an empty list more often means properties that were not loaded than a schema that stores nothing.
+		if ($schema instanceof Schema === false || $uuid === '' || $schema->getProperties() === []) {
 			return;
 		}
 

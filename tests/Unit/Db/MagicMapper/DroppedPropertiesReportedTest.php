@@ -103,14 +103,17 @@ final class DroppedPropertiesReportedTest extends TestCase {
 	}//end testBulkCollectorListsPerUuidAndWarnsOnce()
 
 	/**
-	 * A schema that declares nothing reports nothing: its properties were most likely not loaded.
+	 * Identifier and metadata keys are not user data; a bulk row on a schema that declares nothing lists nothing.
 	 *
 	 * @return void
 	 */
-	public function testUndeclaredInIgnoresAnEmptyDeclaration(): void {
-		$this->assertSame([], MagicDroppedProperties::undeclaredIn(data: ['a' => 1], declared: []));
-		$this->assertSame(['a'], MagicDroppedProperties::undeclaredIn(data: ['a' => 1, 'id' => 'x', '@type' => 't'], declared: ['b' => []]));
-	}//end testUndeclaredInIgnoresAnEmptyDeclaration()
+	public function testUndeclaredInSkipsMetadataAndAnEmptySchemaListsNothing(): void {
+		$this->assertSame(['a'], MagicDroppedProperties::undeclaredIn(data: ['a' => 1, 'id' => 'x', '@type' => 't', '_owner' => 'o'], declared: ['b' => []]));
+
+		$collector = new BulkDroppedProperties(logger: new NullLogger());
+		$collector->record(uuid: 'a', data: ['bogus' => 1], schema: new Schema());
+		$this->assertSame([], $collector->all());
+	}//end testUndeclaredInSkipsMetadataAndAnEmptySchemaListsNothing()
 
 	/**
 	 * Bulk rows are written per shape, so a row never takes NULL for a column only another row carries.
