@@ -46,6 +46,9 @@ openregister branch `feat/flow-engine-sync-readiness-run`, head `c739509bc67`, w
 - **F13:** the summary counts an inherited `_write` again on later steps (comments-call showed the case's created/updated). Count only the `_write` a step itself produced.
 - **F14:** sub-flow child runs have no `parentRunUuid`, so a run cannot be traced to its children and summaries don't roll up. Add the link, and roll the children's outcomes into the parent summary.
 
+- **`compare: semantic` must treat absent and null as equal** (finding from the Tempo dry run). 413 of 873 "updates" differed only by `allocationKey: null` against an absent field, where the reference called them unchanged. Add a test.
+- **A would-update's `_write` names the fields that changed** (`changed: [...]`, capped), so a dry run can be checked without diffing by hand.
+
 ## Traps
 - Don't run php-cs-fixer on existing files.
 - **Goldens:**

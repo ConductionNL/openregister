@@ -2073,3 +2073,8 @@
 2026-12-21T18:03:33Z cc-7 end or-phpmd-coupling-2 CouplingBetweenObjects: 2->0 on touched (openregister#16612)
 - 2026-12-21T18:03:33Z cc-7 run-end 41m reason:goal-done-run-time-used lanes:or-phpmd-coupling-2
 2026-12-21T19:40:02Z cc-1 start
+2026-12-21T20:01:59Z cc-1 end app-openregister green:n/a scenarios:n/a perf:0 sig:2 units
+- 2026-12-21T20:01:59Z cc-1 run-end 38m reason:other: composer setup ~12m, one MagicMapper batch pushed lanes:app-openregister
+2026-12-21T20:17:07Z cc-6 start
+2026-12-21T20:17:43Z cc-6 end perf-opencatalogi 0/3 items, all decision-blocked
+- 2026-12-21T20:17:43Z cc-6 run-end 14m reason:other: only perf-* lanes with decision-blocked or full-stack items were free for a sonnet worker; app-* lanes ran within the last 90 min; no unblocked work attempted lanes:perf-opencatalogi
