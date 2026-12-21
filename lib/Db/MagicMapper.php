@@ -5157,60 +5157,61 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	#[\Override]
 	public function dropTable(string $tableName): void {
 		try {
-			// Use direct SQL to drop table (Nextcloud 32 compatible).
-			$qb = $this->db->getQueryBuilder();
-			$connection = $qb->getConnection();
-			$fullTableName = $this->getFullTableName(tableName: $tableName);
-
-			// Quote via the PLATFORM, not the connection: Nextcloud's
-			// ConnectionAdapter has no quoteIdentifier(), so the previous
-			// $connection->quoteIdentifier() threw "Call to undefined method"
-			// on EVERY call — dropTable() could never actually drop anything,
-			// which is why deleted schemas kept leaving their magic table behind.
-			// getDatabasePlatform()->quoteIdentifier() is the pattern the rest of
-			// the codebase already uses (DbalObjectSourceProvider, DatabaseIntrospectionService).
-			$quotedTable = $connection->getDatabasePlatform()->quoteIdentifier($fullTableName);
-			$connection->executeStatement('DROP TABLE IF EXISTS ' . $quotedTable);
-
-			// The request-scoped memos remember only that a table EXISTS, so a
-			// drop must take this one out of them: a later probe in the same
-			// request must ask the database again, not answer "exists" for a
-			// table that is gone (object-write-at-instance-floor task 5).
-			unset($this->tableExistsMemo[$tableName]);
-			$this->liveMagicTablesMemo = null;
-			$this->catalogue()->bump();
-
-			// A table recreated under this name must be inspected afresh.
-			$this->getMetadataColumnHealer()->forget(tableName: $tableName);
-
-			// Clear from cache - need to clear by table name pattern.
-			$cachedKey = (new MagicTableCache())->existingKeyOf(tableName: $tableName);
-			if ($cachedKey !== null) {
-				$this->invalidateTableCache(cacheKey: $cachedKey);
-			}
-
+			$this->executeDropTable(tableName: $tableName);
+			$this->forgetDroppedTable(tableName: $tableName);
 			$this->logger->debug(
 				message: '[MagicMapper] Dropped register+schema table',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'tableName' => $tableName,
-				]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'tableName' => $tableName]
 			);
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[MagicMapper] Failed to drop table',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'tableName' => $tableName,
-					'error' => $e->getMessage(),
-				]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'tableName' => $tableName, 'error' => $e->getMessage()]
 			);
-
 			throw $e;
-		}//end try
+		}
 	}//end dropTable()
+
+	/**
+	 * Run DROP TABLE IF EXISTS for one magic table.
+	 *
+	 * Quoted via the PLATFORM, not the connection: Nextcloud's ConnectionAdapter has no quoteIdentifier(), so
+	 * $connection->quoteIdentifier() threw on every call and dropTable() never dropped anything, which is why
+	 * deleted schemas kept leaving their magic table behind (Nextcloud 32 compatible direct SQL).
+	 *
+	 * @param string $tableName The table name without prefix.
+	 *
+	 * @return void
+	 *
+	 * @psalm-suppress UndefinedInterfaceMethod quoteIdentifier exists via DBAL Connection
+	 */
+	private function executeDropTable(string $tableName): void {
+		$connection  = $this->db->getQueryBuilder()->getConnection();
+		$quotedTable = $connection->getDatabasePlatform()->quoteIdentifier($this->getFullTableName(tableName: $tableName));
+		$connection->executeStatement('DROP TABLE IF EXISTS ' . $quotedTable);
+	}//end executeDropTable()
+
+	/**
+	 * Take a dropped table out of every request-scoped memo and cache.
+	 *
+	 * The memos remember only that a table EXISTS, so a later probe in the same request must ask the database
+	 * again (object-write-at-instance-floor task 5), and a table recreated under this name is inspected afresh.
+	 *
+	 * @param string $tableName The table name without prefix.
+	 *
+	 * @return void
+	 */
+	private function forgetDroppedTable(string $tableName): void {
+		unset($this->tableExistsMemo[$tableName]);
+		$this->liveMagicTablesMemo = null;
+		$this->catalogue()->bump();
+		$this->getMetadataColumnHealer()->forget(tableName: $tableName);
+
+		$cachedKey = (new MagicTableCache())->existingKeyOf(tableName: $tableName);
+		if ($cachedKey !== null) {
+			$this->invalidateTableCache(cacheKey: $cachedKey);
+		}
+	}//end forgetDroppedTable()
 
 	/**
 	 * Clear all caches for MagicMapper.
