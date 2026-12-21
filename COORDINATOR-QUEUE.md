@@ -30326,3 +30326,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T00:30Z or-unit-U13 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-21T00:33:10Z perf-decidiq-d1 HALTED
 - 2026-12-21T00:34:08Z app-openregister (pool dd-3) NOTE openregister main 'Newman API Test Suite' red (also on main 90dc4e4de) from 3 unit tests: DataProvidersAreAttributesTest (FlowRunAttributionTest.php docblock @dataProvider), SearchPaginationScenarioTest::testAnOffsetStartsThereAndLinksBothWays (3.0 vs 3), ProcessingLogBsnReadScenarioTest (activity 'background' vs 'ui'). Goal-1 work for the next app-openregister owner.
+- 2026-12-21T00:38:59Z or-phpmd-size (pool cb-7) NOTE openregister#16491 head 725deaf7 (non-draft, main 90dc4e4d merged, conflict resolved): batches 24-25, 5 classes, size findings -5, none new; local gates green. For the merge routines.
