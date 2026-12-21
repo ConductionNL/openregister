@@ -37,3 +37,4 @@
 2026-12-21T11:18:47Z cb-4 end app-dossiq dossiq#10197 21 units to <=15 NLOC in 3 files
 - 2026-12-21T11:18:47Z cb-4 run-end 25m reason:other: stopped after one goal-4 batch on app-dossiq, effort limit of this sonnet run; no free lane left unworked deliberately lanes:app-dossiq
 2026-12-21T11:52:54Z cb-4 start
+2026-12-21T12:06:45Z cb-4 end app-versioniq green:yes scenarios:covered 90.0->91.9% perf:0 sig:0
