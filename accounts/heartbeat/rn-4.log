@@ -110,3 +110,4 @@
 2026-12-21T10:06:48Z rn-4 end app-shillinq green:1 PR open (#4097; #4095 twig) scenarios:- perf:0 sig:0
 - 2026-12-21T10:06:48Z rn-4 run-end 12m reason:context-full (the earlier run-end line at 10:05Z was written too early and is void) lanes:app-larpinq,app-portaliq,app-integriq,app-shillinq
 2026-12-21T10:07:48Z rn-4 end app-learniq green:yes scenarios:- perf:0 sig:0
+2026-12-21T10:09:16Z rn-4 end app-decidiq green:no reds covered by #3145,#3147 scenarios:- perf:0 sig:0
