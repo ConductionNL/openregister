@@ -1008,3 +1008,5 @@
 2026-12-21T09:26:47Z dd-1 end app-opencatalogi green:yes(last completed) scenarios:87->86 perf:0 sig:0
 - 2026-12-21T09:26:47Z dd-1 run-end 13m(sandbox clock) reason:other: coordinator pass + composer-advisories-1221 finished (15 PRs + openregister#16572) + one opencatalogi coverage link (#3823); the remaining opencatalogi scenarios need a Playwright stack that does not fit the rest of the hour lanes:coordinator,composer-advisories-1221,app-opencatalogi(#3823)
 2026-12-21T09:34:48Z dd-4 start
+2026-12-21T09:56:18Z dd-7 start
+2026-12-21T10:02:58Z dd-8 start

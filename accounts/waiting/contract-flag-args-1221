@@ -1,1 +1,1 @@
-2026-12-21T06:51:02Z waits on openregister#16537 merge+release (withScope facade) and #16550 + importApp consumer merges; next: publish withScope on Contract ObjectServiceInterface (+ .github copy), then app PRs
+2026-12-21T09:56:18Z merge of openregister#16537 + .github#1154 together, then an OR release; then the 17 app PRs
