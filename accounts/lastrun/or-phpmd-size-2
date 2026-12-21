@@ -1,1 +1,1 @@
-2026-12-21T02:57:02Z cb-7 #16528 head 250d1bd1: AuthorizationRulesValidator EC 58->ok (size -1, none new); next targets listed in app-state
+2026-12-21T03:29:13Z cb-5 or-phpmd-size-2 size: AccessLinkService, BulkJobService -4 on #16528
