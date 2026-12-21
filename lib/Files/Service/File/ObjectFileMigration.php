@@ -130,13 +130,6 @@ class ObjectFileMigration {
 	private readonly IEncryptionManager $encryptionManager;
 
 	/**
-	 * Records every folder left behind.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
 	 * Reads whether an admin set the account's quota.
 	 *
 	 * @var IConfig
@@ -167,7 +160,7 @@ class ObjectFileMigration {
 	public function __construct(
 		ObjectFileMigrationFiles $files,
 		ObjectFileMigrationSettings $settings,
-		LoggerInterface $logger,
+		private readonly LoggerInterface $logger,
 	) {
 		$this->rootFolder = $files->rootFolder;
 		$this->userManager = $files->userManager;
@@ -175,7 +168,6 @@ class ObjectFileMigration {
 		$this->shareReowner = $files->shareReowner;
 		$this->appConfig = $settings->appConfig;
 		$this->encryptionManager = $settings->encryptionManager;
-		$this->logger = $logger;
 		$this->config = $settings->config;
 		$this->documentStore = $settings->documentStore;
 		$this->survey = new ObjectFileTreeSurvey();
@@ -278,7 +270,7 @@ class ObjectFileMigration {
 		// A person's legacy tree was always made under the default root, so that
 		// is where it is looked for (below); it lands under the configured root.
 		$root = $this->documentStore->root();
-		$target = $this->folderIn(parent: $systemHome, name: $root);
+		$target = $this->survey->folderIn(parent: $systemHome, name: $root);
 		$this->mergeInto(source: $source, target: $target);
 		$this->removeIfEmpty(folder: $source);
 	}//end moveHome()
@@ -362,13 +354,13 @@ class ObjectFileMigration {
 	 * @return void
 	 */
 	private function moveWhole(Folder $node, Folder $targetParent): void {
-		$fileIds = $this->fileIdsIn(node: $node);
+		$fileIds = $this->survey->fileIdsIn(node: $node);
 		$moved = $node->move($targetParent->getPath() . '/' . $node->getName());
 		$this->tally['foldersMoved']++;
 		$this->tally['filesMoved'] += count($fileIds);
 
 		if ($moved instanceof Folder) {
-			$kept = $this->fileIdsIn(node: $moved);
+			$kept = $this->survey->fileIdsIn(node: $moved);
 			$lost = array_values(array_diff($fileIds, $kept));
 			if ($lost !== []) {
 				$this->idsChanged(path: $moved->getPath(), old: $lost, new: array_values(array_diff($kept, $fileIds)));
@@ -416,7 +408,7 @@ class ObjectFileMigration {
 	 */
 	private function moveFile(Node $file, Folder $target): void {
 		try {
-			$name = $this->freeName(folder: $target, desired: $file->getName());
+			$name = $this->survey->freeName(folder: $target, desired: $file->getName());
 			$fileId = (int)$file->getId();
 			$moved = $file->move($target->getPath() . '/' . $name);
 			$this->tally['filesMoved']++;
@@ -443,86 +435,6 @@ class ObjectFileMigration {
 
 		$this->reownShares(fileIds: [$fileId]);
 	}//end afterFileMove()
-
-	/**
-	 * A name not yet taken in a folder: `name.ext`, then `name (1).ext`, and so on.
-	 *
-	 * @param Folder $folder  The folder.
-	 * @param string $desired The name wanted.
-	 *
-	 * @return string A free name.
-	 */
-	private function freeName(Folder $folder, string $desired): string {
-		if ($folder->nodeExists($desired) === false) {
-			return $desired;
-		}
-
-		[$base, $extension] = self::splitExtension(name: $desired);
-		for ($i = 1; $i < 1000; $i++) {
-			$candidate = $base . ' (' . $i . ')' . $extension;
-			if ($folder->nodeExists($candidate) === false) {
-				return $candidate;
-			}
-		}
-
-		return $base . ' (' . bin2hex(random_bytes(4)) . ')' . $extension;
-	}//end freeName()
-
-	/**
-	 * A file name split into its base and its extension (with the dot); a leading dot is part of the base.
-	 *
-	 * @param string $name The file name.
-	 *
-	 * @return array{0: string, 1: string} Base, extension.
-	 */
-	private static function splitExtension(string $name): array {
-		$dot = strrpos($name, '.');
-		if ($dot === false || $dot === 0) {
-			return [$name, ''];
-		}
-
-		return [substr($name, 0, $dot), substr($name, $dot)];
-	}//end splitExtension()
-
-	/**
-	 * A child folder, made when it is missing.
-	 *
-	 * @param Folder $parent The parent.
-	 * @param string $name   The child name.
-	 *
-	 * @return Folder The child folder.
-	 */
-	private function folderIn(Folder $parent, string $name): Folder {
-		if ($parent->nodeExists($name) === true) {
-			$node = $parent->get($name);
-			if ($node instanceof Folder) {
-				return $node;
-			}
-		}
-
-		return $parent->newFolder($name);
-	}//end folderIn()
-
-	/**
-	 * The ids of every file under a folder.
-	 *
-	 * @param Folder $node The folder.
-	 *
-	 * @return array<int, int> File ids.
-	 */
-	private function fileIdsIn(Folder $node): array {
-		$ids = [];
-		foreach ($node->getDirectoryListing() as $child) {
-			if ($child instanceof Folder) {
-				$ids = array_merge($ids, $this->fileIdsIn(node: $child));
-				continue;
-			}
-
-			$ids[] = (int)$child->getId();
-		}
-
-		return $ids;
-	}//end fileIdsIn()
 
 	/**
 	 * Point the shares of moved files at the openregister account.
@@ -656,31 +568,8 @@ class ObjectFileMigration {
 			return $plan;
 		}
 
-		$measured = $this->survey->measure(source: $source);
-		if ($measured === null) {
-			$plan['unreadable']++;
-			return $plan;
-		}
-
-		return self::withHome(plan: $plan, measured: $measured);
+		return $this->survey->planWith(plan: $plan, source: $source);
 	}//end planHome()
-
-	/**
-	 * The dry run with one readable home counted in.
-	 *
-	 * @param array{homes: int, folders: int, files: int, storages: array<string, int>, encrypted: bool, unreadable: int} $plan     The dry run so far.
-	 * @param array{0: string, 1: int, 2: int}                                                                            $measured Kind, folders, files.
-	 *
-	 * @return array{homes: int, folders: int, files: int, storages: array<string, int>, encrypted: bool, unreadable: int}
-	 */
-	private static function withHome(array $plan, array $measured): array {
-		[$kind, $folders, $files] = $measured;
-		$plan['homes']++;
-		$plan['folders'] += $folders;
-		$plan['files'] += $files;
-		$plan['storages'][$kind] = ($plan['storages'][$kind] ?? 0) + 1;
-		return $plan;
-	}//end withHome()
 
 	/**
 	 * Refuse the move, and tell the admin why.

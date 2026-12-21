@@ -31,6 +31,7 @@ use OCA\OpenRegister\Files\Service\File\ObjectFileMigration;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigrationFiles;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigrationSettings;
 use OCA\OpenRegister\Files\Service\File\ObjectFileShareReowner;
+use OCA\OpenRegister\Files\Service\File\ObjectFileTreeSurvey;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCP\Encryption\IManager as IEncryptionManager;
 use OCP\Files\File;
@@ -500,13 +501,12 @@ class ObjectFileMigrationTest extends TestCase {
 			static fn (string $name): bool => in_array($name, ['report.pdf', '.env', 'notes', 'a.tar.gz'], true)
 		);
 
-		$freeName = new \ReflectionMethod(ObjectFileMigration::class, 'freeName');
-		$migration = $this->migration();
+		$survey = new ObjectFileTreeSurvey();
 
-		$this->assertSame('report (1).pdf', $freeName->invoke($migration, $folder, 'report.pdf'));
-		$this->assertSame('.env (1)', $freeName->invoke($migration, $folder, '.env'));
-		$this->assertSame('notes (1)', $freeName->invoke($migration, $folder, 'notes'));
-		$this->assertSame('a.tar (1).gz', $freeName->invoke($migration, $folder, 'a.tar.gz'));
-		$this->assertSame('free.txt', $freeName->invoke($migration, $folder, 'free.txt'));
+		$this->assertSame('report (1).pdf', $survey->freeName(folder: $folder, desired: 'report.pdf'));
+		$this->assertSame('.env (1)', $survey->freeName(folder: $folder, desired: '.env'));
+		$this->assertSame('notes (1)', $survey->freeName(folder: $folder, desired: 'notes'));
+		$this->assertSame('a.tar (1).gz', $survey->freeName(folder: $folder, desired: 'a.tar.gz'));
+		$this->assertSame('free.txt', $survey->freeName(folder: $folder, desired: 'free.txt'));
 	}//end testFreeNamePutsTheCounterBeforeTheExtension()
 }//end class

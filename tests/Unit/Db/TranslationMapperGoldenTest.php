@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\TranslationFilter
  * @uses \OCA\OpenRegister\Db\TranslationSlot
  * @uses \OCA\OpenRegister\Db\Translation\LanguageCoverageCheck
+ * @uses \OCA\OpenRegister\Db\Translation\SourceLanguageBackfill
  *
  * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap

@@ -1314,6 +1314,7 @@ Files/Service/File/ManualEntityService.php,288,Files,Files,Files/Service/File/Ma
 Files/Service/File/ObjectFileAccess.php,197,Files,Files,Files/Service/File/ObjectFileAccess.php,0,,Files
 Files/Service/File/ObjectFileMigration.php,226,Files,Files,Files/Service/File/ObjectFileMigration.php,0,,Files
 Files/Service/File/ObjectFileShareReowner.php,24,Files,Files,Files/Service/File/ObjectFileShareReowner.php,0,,Files
+Files/Service/File/ObjectFileTreeSurvey.php,,Files,,,0,,Files
 Files/Service/File/ObjectFolderBrowser.php,195,Files,Files,Files/Service/File/ObjectFolderBrowser.php,0,,Files
 Files/Service/File/ObjectFolderResponder.php,88,Files,Files,Files/Service/File/ObjectFolderResponder.php,0,,Files
 Files/Service/File/ObjectFolderUploads.php,51,Files,Files,Files/Service/File/ObjectFolderUploads.php,0,,Files
@@ -4406,6 +4407,7 @@ Db/TenantUsageMapperInterface.php,,Db,,,,,Core
 Db/TimeTrackerLinkMapperInterface.php,,Db,,,,,Integrations
 Db/TrailRetentionTrait.php,,Db,,,,,Compliance
 Db/Translation/LanguageCoverageCheck.php,,Db,,,,,Core
+Db/Translation/SourceLanguageBackfill.php,,Db,,,,,Core
 Db/Translation/TranslationCoverageInterface.php,,Db,,,,,Core
 Db/Translation/TranslationRowsInterface.php,,Db,,,,,Core
 Db/TranslationBackfillScope.php,,Db,,,,,Core

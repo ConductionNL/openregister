@@ -30,6 +30,7 @@ use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigration;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigrationFiles;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigrationSettings;
+use OCA\OpenRegister\Files\Service\File\ObjectFileTreeSurvey;
 use OCA\OpenRegister\Files\Service\File\ObjectFileShareReowner;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCP\Encryption\IManager as IEncryptionManager;
@@ -52,6 +53,7 @@ use RuntimeException;
 #[CoversClass(ObjectFileMigration::class)]
 #[UsesClass(ObjectFileMigrationFiles::class)]
 #[UsesClass(ObjectFileMigrationSettings::class)]
+#[UsesClass(ObjectFileTreeSurvey::class)]
 #[UsesClass(DocumentStore::class)]
 class ObjectFileMigrationFailureTest extends TestCase {
 
