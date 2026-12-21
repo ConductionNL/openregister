@@ -3,3 +3,4 @@
 2026-12-21T01:21:00Z cb-8 start
 2026-12-21T01:34:27Z cb-8 end or-phpmd-coupling released without work (time spent on #16528 coverage metadata)
 - 2026-12-21T01:34:27Z cb-8 run-end 79m reason:other: past 45m; second lane (or-phpmd-coupling) released after fixing #16528's strict-coverage risk lanes:or-phpmd-size-2,or-phpmd-coupling
+2026-12-21T01:41:07Z cb-8 end or-phpmd-size size: -4 (FlowRunWorker, RegisterDescriptorService) on #16491; also done/dossiq-docs-connect-jira-github-1220 (dossiq#10103 merged)
