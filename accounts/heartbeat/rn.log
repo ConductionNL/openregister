@@ -331,6 +331,8 @@
 2026-12-21T06:22:04Z rn-8 start
 2026-12-21T06:22:47Z rn-8 end perf-openregister items 0/0 PR none
 2026-12-21T06:47:22Z rn-3 start
+2026-12-21T07:01:23Z rn-3 end app-portaliq green:yes scenarios:covered 563->547 uncovered perf:0 sig:0
+- 2026-12-21T07:01:23Z rn-3 run-end 19m reason:other: coverage batch pushed and notes written; context fine but clock budget misread, stopping after one app lane lanes:app-portaliq
 2026-12-21T06:53:06Z rn-7 end portal-boards-commonground-1220 portaliq#4852 PtStart contact line + update card; #4830 conflict resolved
 - 2026-12-21T06:53:06Z rn-7 run-end 38m reason:other: near the 45-minute mark after one lane, bookkeeping done lanes:portal-boards-commonground-1220 (lost or-phpmd-size lease race to dd-1)
 2026-12-21T06:59:12Z rn-8 end app-decidiq green:yes(main CI running at start) scenarios:851->840 uncovered perf:0(no item) sig:11 units
