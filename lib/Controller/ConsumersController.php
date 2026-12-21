@@ -20,8 +20,6 @@
 
 namespace OCA\OpenRegister\Controller;
 
-use DateTime;
-use DateTimeImmutable;
 use OCA\OpenRegister\Controller\Support\ConsumersControllerServices;
 use OCA\OpenRegister\Db\Consumer;
 use OCA\OpenRegister\Db\ConsumerMapperInterface;
@@ -163,9 +161,6 @@ class ConsumersController extends Controller {
 			return new JSONResponse(['error' => $refusal], 400);
 		}
 
-		$data['created'] = new DateTime();
-		$data['updated'] = new DateTime();
-
 		$consumer = $this->consumerMapper->createFromArray($data);
 
 		return new JSONResponse($consumer, 201);
@@ -191,7 +186,6 @@ class ConsumersController extends Controller {
 				return new JSONResponse(['error' => $refusal], 400);
 			}
 
-			$data['updated'] = new DateTime();
 			$data = $this->withStoredSecrets(id: $id, data: $this->withRecordedRenewal(id: $id, data: $data));
 
 			$consumer = $this->consumerMapper->updateFromArray($id, $data);
@@ -229,7 +223,7 @@ class ConsumersController extends Controller {
 			}
 
 			$refusal = $this->grants->tokenGrantRefusal(
-				issue: new TokenGrantIssue(grant: $grant, issuerVerbs: $this->grants->verbs(), now: new DateTimeImmutable())
+				issue: new TokenGrantIssue(grant: $grant, issuerVerbs: $this->grants->verbs())
 			);
 			if ($refusal !== null) {
 				return $refusal;
@@ -268,7 +262,7 @@ class ConsumersController extends Controller {
 			grant: $configuration[ObjectGrantsInterface::TOKEN_GRANT_KEY],
 			renewals: ($stored[TokenGrantRenewals::KEY] ?? []),
 			actor: (string) $this->userSession?->getUser()?->getUID(),
-			at: (new DateTimeImmutable())->format(DATE_ATOM)
+			at: date(DATE_ATOM)
 		);
 		$data['authorizationConfiguration'] = $configuration;
 

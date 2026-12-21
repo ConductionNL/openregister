@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use DateTimeImmutable;
 use DateTimeInterface;
 
 /**
@@ -35,12 +36,12 @@ final class TokenGrantIssue {
 	 *
 	 * @param array<string, mixed> $grant       The submitted grant.
 	 * @param array<int, string>   $issuerVerbs The verbs the issuer themselves holds.
-	 * @param DateTimeInterface    $now         The moment of issue.
+	 * @param DateTimeInterface    $now         The moment of issue; now when not given.
 	 */
 	public function __construct(
 		public readonly array $grant,
 		public readonly array $issuerVerbs,
-		public readonly DateTimeInterface $now,
+		public readonly DateTimeInterface $now=new DateTimeImmutable(),
 	) {
 	}//end __construct()
 }//end class
