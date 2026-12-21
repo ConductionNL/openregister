@@ -438,3 +438,7 @@
 
 ## 2026-12-21T19:24:18Z cb-6 (sonnet, app-shillinq), goal 4
 - shillinq#4109 (feature/refactor-shillinq-sig-cb6-1221 -> feature/refactoring, non-draft): sellerVat(Absent)WhenCollectionCategory now sellerVat(Absent)WhenUsed($o, bool), two params; 961 Checks unit tests OK. In InvoicingTailChecks left: lineItemsMaxDecimals, categorySum (3-4 params). Composer-local install took about 12 min in the background.
+
+## 2026-12-21T22:38Z cc-6 (sonnet, app-shillinq), goal 4
+- shillinq#4110 (feature/refactor-shillinq-sig-cc6-1221 -> feature/refactoring, non-draft): 8 units split (FefoSort::sortLots, SepaPain008Validator schemaErrors/creditorErrors, ReserveBalances overview/sums, RelationRecords rows/one, RelationLinkService suggestions/matches, RelationBothSidesService::forAdministration, EnsiaCycleSteps createFindings/withStatement). Full unit suite 15877 OK, psalm clean, phpcs clean. Not merged by me.
+- Setup: bash ~/st/bin/composer-cloud.sh ~/shillinq took ~6 min. lizard (-C 9 -L 15) still lists many units; left: SepaPain008Generator write* methods, Application::register*, AppHostRegistration::registerSettings, ReserveBalances chain/yearRow/journalFor, RelationLinkService::link, RelationBothSidesService::csvCell/relation.
