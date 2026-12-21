@@ -22,11 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadScanUnavailable;
 use OCP\IL10N;
-use OCP\IUser;
 use RuntimeException;
 use Throwable;
 
@@ -39,42 +37,17 @@ final class WriteFileGuard {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectUpdateRightsInterface      $rights       Whether the acting user may change the object.
 	 * @param IL10N                            $l10n         Translations for the refusals.
 	 * @param UploadMalwareCheckInterface|null $malwareCheck Scans the bytes; without it nothing is written.
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
 	 */
 	public function __construct(
-		private readonly ObjectUpdateRightsInterface $rights,
 		private readonly IL10N $l10n,
 		private readonly ?UploadMalwareCheckInterface $malwareCheck=null,
 	) {
 	}//end __construct()
 
-	/**
-	 * Refuse when the acting user may not change the object; a failing rights check counts as no right.
-	 *
-	 * @param string $uuid  The object's uuid.
-	 * @param IUser  $actor The acting user.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the acting user may not change the object.
-	 *
-	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
-	 */
-	public function assertMayWrite(string $uuid, IUser $actor): void {
-		try {
-			$mayWrite = $this->rights->mayUpdateObject(uuid: $uuid, userId: $actor->getUID());
-		} catch (Throwable $e) {
-			$mayWrite = false;
-		}
-
-		if ($mayWrite === false) {
-			throw new RuntimeException($this->l10n->t('This flow run may not change object %s, so it cannot write a file on it.', [$uuid]));
-		}
-	}//end assertMayWrite()
 	/**
 	 * Scan the bytes as every upload is scanned; a refusal or a missing scanner fails the step.
 	 *

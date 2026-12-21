@@ -22,10 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
-use OCP\IUser;
 use RuntimeException;
 
 /**
@@ -37,18 +35,14 @@ final class WriteFileExecution {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface $objects Runs the writes as the acting user.
-	 * @param WriteFilePlanner $planner Plans every write first.
-	 * @param WriteFileStore $store Writes the files.
-	 * @param WriteFileActors $actors Resolves the acting user.
+	 * @param WriteFilePreparation $preparation Plans the writes and resolves the acting user.
+	 * @param WriteFileRunner      $runner      Does the writes as the acting user.
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objects,
-		private readonly WriteFilePlanner $planner,
-		private readonly WriteFileStore $store,
-		private readonly WriteFileActors $actors,
+		private readonly WriteFilePreparation $preparation,
+		private readonly WriteFileRunner $runner,
 	) {
 	}//end __construct()
 
@@ -64,29 +58,27 @@ final class WriteFileExecution {
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-a-node-that-cannot-run-says-so
 	 */
 	public function run(FlowNodeCall $call): array {
-		$items  = $call->items;
-		$writes = $this->planner->planAll(items: $items, config: $call->config);
-		$actor  = $this->actors->actingUser(context: $call->context);
+		$writes  = $this->preparation->writesFor(call: $call);
+		$outputs = $this->runner->run(writes: $writes, actor: $this->preparation->actorFor(call: $call));
 
-		return $this->objects->runAs($actor, fn (): array => $this->writeAll(items: $items, writes: $writes, actor: $actor));
+		return self::withOutputs(items: $call->items, outputs: $outputs);
 	}//end run()
 
 	/**
-	 * Do the planned writes and report each file on its item.
+	 * Report each written file on its item.
 	 *
-	 * @param array<int, mixed>                                                               $items  The items.
-	 * @param array<int|string, array{uuid: string, name: string, content: string, share: bool}> $writes The planned writes.
-	 * @param IUser                                                                           $actor  The acting user.
+	 * @param array<int, mixed>                           $items   The items.
+	 * @param array<int|string, array{id: int, name: string}> $outputs The written files per item index.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function writeAll(array $items, array $writes, IUser $actor): array {
-		foreach ($writes as $index => $write) {
+	private static function withOutputs(array $items, array $outputs): array {
+		foreach ($outputs as $index => $output) {
 			$json = (array)($items[$index][FlowItems::JSON] ?? []);
-			$json[WriteFileNode::OUTPUT_KEY] = $this->store->write(write: $write, actor: $actor);
+			$json[WriteFileNode::OUTPUT_KEY] = $output;
 			$items[$index][FlowItems::JSON] = $json;
 		}
 
 		return $items;
-	}//end writeAll()
+	}//end withOutputs()
 }//end class
