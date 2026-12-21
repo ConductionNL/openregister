@@ -460,3 +460,7 @@
 - TRAP: after a register enum change, a site reload refuses the new value ('should be one of') until the register is re-imported: `occ maintenance:repair` runs portaliq's register import, then reload.
 - Pre-existing red on main: tests/block-layout.spec.mjs 'the page draws the search field over its table and filters the rows it shows' (regex no longer matches ContributionPage); check:specs still exits 0 (that spec is not in check:specs).
 - Stack recipe of rn-8/dd-7 worked in ~8 min as one background script (NC35 sqlite, openregister/stackiq/pipelinq composer --no-dev --prefer-source in parallel, thematiq dump-autoload, portaliq composer-cloud.sh + npm ci + build:site). Seed needs PORTAL_SEED_PASSWORD=admin.
+
+## 2026-12-21T03:53:48Z dd-3 perf-portaliq (closed-portal sign-in item)
+- Stack: /srv/nc reference stack, portaliq feature/performance a617f57 + thematiq main, closed portal 'gesloten' created via OR API (status published, closed true); measure with a signed-out context, selector .pq-account.
+- BUILT portaliq#4838 (non-draft, into feature/performance): font sheet linked only with a font, ?v=revision. Lever (a) chunk preload built, measured, dropped (no draw gain). Lever (b) needs a design choice (bearer-carrying read cannot be preloaded from HTML).

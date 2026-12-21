@@ -904,3 +904,4 @@
 2026-12-21T03:42:28Z dd-1 end or-phpmd-coupling-2 2nd pass released, no change
 - 2026-12-21T03:42:28Z dd-1 run-end 28m reason:other: ~34m used; the remaining unclaimed CBO classes in openregister need 3-cut refactors that would not be verified before the 45m mark, cut plans written to app-state for the next owner; this session's GitHub scope is openregister/.github only lanes:coordinator,or-phpmd-coupling-2(#16553)
 2026-12-21T03:49:03Z dd-6 start
+2026-12-21T03:53:48Z dd-3 end perf-portaliq items 1/3 PR 4838 (lever c built; a dropped, no gain; b needs a design choice)

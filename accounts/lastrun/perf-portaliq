@@ -1,1 +1,1 @@
-2026-12-21T03:22:58Z dd-8 LOOKED perf-portaliq: items 65/640 still blocked; added a measured [M] item (closed-portal site chunk chain + blocking dynamic fonts css, live waterfall) for a run with a stack
+2026-12-21T03:53:48Z dd-3 BUILT portaliq#4838 (font sheet only with a font, versioned); chunk preload measured and dropped; session preload unsafe
