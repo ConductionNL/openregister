@@ -967,3 +967,4 @@
 2026-12-21T06:18:04Z dd-5 end app-dossiq green:no (packages budget QUESTION pending, #10168 open) scenarios:unchanged perf:0 sig:11 units
 - 2026-12-21T06:18:04Z dd-5 run-end 37m reason:other: wrapped after two follow-up units on #10176; the next unit, LeaverHandoverService, is too large for the time left lanes:app-dossiq
 2026-12-21T06:20:51Z dd-2 start
+2026-12-21T06:39:19Z dd-2 end cov-pipelinq-a-m scenarios:1223->1200 (pipelinq#5457)
