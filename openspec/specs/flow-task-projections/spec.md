@@ -284,6 +284,7 @@ reflect it and SHALL NOT remain as outstanding work.
 - **WHEN** the projection runs
 - **THEN** no VTODO MUST be created in any group member's calendar
 - **AND** the task MUST still be listed in every member's inbox
+- @e2e exclude behaviour with no screen of its own, asserted by phpunit:Service\Task\TaskCalendarProjectorTest::testAnUnclaimedPooledTaskIsInNobodysCalendar (no calendar lookup, no VTODO, no projection state for a pooled task) and phpunit:Db\TaskMapperTest::testCandidateMembershipMatchesRolesAndQuotesPerPlatform (the inbox query matches the user, group and role candidate rows)
 
 #### Scenario: Reassignment moves the calendar entry
 

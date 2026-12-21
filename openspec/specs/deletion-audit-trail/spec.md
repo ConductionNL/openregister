@@ -777,6 +777,7 @@ remain reconstructible from the audit trail after the schema is gone.
 - **WHEN** the row deletion or the schema deletion subsequently fails
 - **THEN** the transaction rolls back and no audit entry for the cascade remains
 - **AND** the objects and the schema are unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by phpunit:Service\SchemaDeletionServiceTest::testPhaseOneFailureRollsEverythingBack (the audit entry is written between beginTransaction and rollBack, never committed, and the table is not dropped)
 
 #### Scenario: Objects remain reconstructible after the table is dropped
 - **GIVEN** schema `Cow` was cascade-deleted and its magic table dropped

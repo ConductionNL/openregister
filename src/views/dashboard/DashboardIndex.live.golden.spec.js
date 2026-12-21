@@ -8,7 +8,12 @@
  * @copyright 2026 Conduction B.V.
  */
 import DashboardIndex from './DashboardIndex.vue'
-import { objectStore, registerStore, schemaStore } from '../../store/store.js'
+import {
+	dashboardStore,
+	objectStore,
+	registerStore,
+	schemaStore,
+} from '../../store/store.js'
 
 const mockLog = []
 
@@ -180,5 +185,40 @@ describe('DashboardIndex live subscription golden', () => {
 		ctx.livePendingType = 'newer'
 		await pending
 		expect({ log: mockLog, after: written(ctx) }).toMatchSnapshot()
+	})
+
+	it('refetches the totals and panels once after a live collection event, so a soft delete shows without a reload', async () => {
+		jest.useFakeTimers()
+		stores({ reply: 'h1' })
+		Object.assign(dashboardStore, {
+			registers: [],
+			fetchRegisters: jest.fn(),
+			fetchTotals: jest.fn().mockResolvedValue([]),
+			fetchAllPanels: jest.fn().mockResolvedValue([]),
+		})
+		const ctx = view({ liveHandle: 'h1', liveEpoch: 1 })
+		ctx.refreshTotals = jest.fn().mockResolvedValue([])
+
+		// The delete hint arrives twice in a burst: one trailing refetch.
+		DashboardIndex.watch.liveLastEventAt.call(ctx)
+		DashboardIndex.watch.liveLastEventAt.call(ctx)
+		expect(ctx.refreshTotals).not.toHaveBeenCalled()
+		await jest.advanceTimersByTimeAsync(1000)
+
+		expect(ctx.refreshTotals).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchAllPanels).toHaveBeenCalledTimes(1)
+		jest.useRealTimers()
+	})
+
+	it('ignores a live event while the dashboard holds no subscription', async () => {
+		jest.useFakeTimers()
+		const ctx = view({ liveHandle: null })
+		ctx.refetchLiveWidgets = jest.fn()
+
+		DashboardIndex.watch.liveLastEventAt.call(ctx)
+		await jest.advanceTimersByTimeAsync(1000)
+
+		expect(ctx.refetchLiveWidgets).not.toHaveBeenCalled()
+		jest.useRealTimers()
 	})
 })

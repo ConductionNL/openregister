@@ -70,6 +70,7 @@ On `mounted()`, each admin index view MUST invoke its owning store's `refresh*Li
 - **WHEN** `sourceStore.refreshSourceList(null, true)` is in flight and has not yet resolved
 - **THEN** the view MUST render the existing list without a loading overlay
 - **AND** the list MUST update reactively once the refresh resolves
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/source/SourcesIndex.mount.spec.js 'does not wait for a refresh that has not resolved and keeps the cached list' (mounted() returns at once with the cached list in place; the soft flag is asserted by the first case)}
 
 ### Requirement: OpenRegister's schemas and registers lists MUST filter from their column headers
 

@@ -308,14 +308,20 @@ class ScheduledReportServiceRunOneTest extends TestCase {
 				}
 			);
 
-		$this->exportService->method('exportToCsv')->willReturn('id,name');
+		$this->exportService->method('exportToCsv')->willReturnCallback(
+			function () use (&$setUserCalls): string {
+				$setUserCalls[] = 'export';
+				return 'id,name';
+			}
+		);
 		$this->notificationManager->method('createNotification')->willReturn($this->createMock(INotification::class));
 
 		$this->service->runOne(report: $report);
 
-		// First swap to the owner (for RBAC-correct export), then restore
-		// the previously-active session user in the finally block.
-		self::assertSame(['owner', 'previous'], $setUserCalls);
+		// First swap to the owner (for RBAC-correct export), export while that
+		// session is active, then restore the previously-active session user
+		// in the finally block.
+		self::assertSame(['owner', 'export', 'previous'], $setUserCalls);
 	}//end testSessionIsSwappedToOwnerAndRestoredAfterRun()
 
 	/**

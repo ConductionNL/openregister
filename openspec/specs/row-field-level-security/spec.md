@@ -1055,6 +1055,7 @@ SHALL find the full far record, as a direct read shows it to them, in
 - **WHEN** the same record is read through the relation
 - **THEN** the extended property shows the declared properties and marks the rest withheld
 - **AND** `@self.objects` holds every property they could see directly
+- @e2e exclude covered by tests/Unit/Service/Object/RenderObjectExtendReadCheckTest.php::testAReaderWithTheReadRightFindsTheFullTargetInSelfObjects (phpunit; the objects cache holds the target's full record for a reader who may read it)
 
 ### Requirement: A protected property can audit every reveal
 

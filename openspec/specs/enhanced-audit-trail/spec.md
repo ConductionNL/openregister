@@ -64,6 +64,7 @@ on the operations console.
 - **GIVEN** a sink location that cannot be written
 - **WHEN** an auditable act happens
 - **THEN** the database entry is written, a failure entry is recorded, and the console reports it
+- @e2e exclude covered by tests/Unit/Service/Audit/AuditSinkTest.php::testABrokenSinkIsLoudOnceAndCountsTheRest (phpunit; an unwritable sink location records one failure entry for the first miss, counts every unshipped entry and marks the sink unhealthy)
 
 ### Requirement: A write made with a token names the token, its owner and its consumer (REQ-ATS-002)
 

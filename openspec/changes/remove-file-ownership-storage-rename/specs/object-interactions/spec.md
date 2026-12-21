@@ -117,6 +117,7 @@ file's whole storage; that repair and the method are gone, and the listing only 
 - **WHEN** the file is encountered during listing
 - **THEN** the file MUST be listed as-is
 - **AND** no write to `oc_storages` or `oc_mounts` MUST be made
+- @e2e exclude {listing behaviour with no screen of its own; asserted by phpunit:Service\File\FileValidationHandlerTest::testCheckOwnershipReadableFileIsNoOp (a readable file owned by another user passes, the owner is never consulted, nothing is logged) and ::testOwnershipRepairMechanicsAreGone (no ownFile or setFileOwnership path exists, and nothing in lib/ writes the storages or mounts tables)}
 
 #### Scenario: Download all files as archive
 - **GIVEN** object `abc-123` has multiple attached files

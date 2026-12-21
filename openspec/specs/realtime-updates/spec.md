@@ -335,6 +335,7 @@ List views, detail views, and dashboard widgets MUST automatically update their 
 - **THEN** the detail view MUST update the status field in place
 - **AND** a brief banner SHOULD appear: `"Dit object is bijgewerkt door [user]"` (translated)
 - **AND** if the user has unsaved local edits, a conflict dialog MUST appear instead of silently overwriting
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/object/ObjectDetails.live.golden.spec.js 'writes a refreshed copy of the open object into the view in place' and 'ignores a refreshed copy once the view follows another object' (the refreshed object is written into the detail view's store item in place; the update banner and unsaved-edit conflict dialog are not built)}
 
 #### Scenario: Handle deleted object in active detail view
 - **GIVEN** the user is viewing the detail of `melding-5`
@@ -840,6 +841,7 @@ that clears `deleted`) as a `create`, so a list or a scoped dashboard follows th
 default delete.
 
 #### Scenario: A soft delete leaves the collection
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/dashboard/DashboardIndex.live.golden.spec.js 'refetches the totals and panels once after a live collection event, so a soft delete shows without a reload' (a collection hint, whatever its action, schedules one debounced refetch of the totals the Objects card reads; the delete hint itself is the broker's)}
 - **GIVEN** a scoped dashboard holds the `or-collection-zaken-meldingen` subscription
 - **WHEN** another session deletes a melding (soft delete)
 - **THEN** the subscribers receive the collection hint with action `delete`
