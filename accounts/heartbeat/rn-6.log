@@ -88,3 +88,4 @@
 - 2026-12-21T08:09:05Z rn-6 run-end 0m reason:other: only open item was a 9-file conflict on promotion #1649 too risky for sonnet without a stack; queued for opus lanes:app-humaniq
 2026-12-21T12:08:09Z rn-6 start
 - 2026-12-21T12:47:27Z rn-6 run-end 37m reason:other: dossiq gate-122 164->133 on #10200, then the state-branch fetch hung; notes pushed via depth-1 lanes:app-dossiq
+2026-12-21T14:08:38Z rn-6 start
