@@ -54,3 +54,5 @@
 2026-12-21T19:18:16Z cb-7 start
 2026-12-21T19:41:20Z cb-7 end portal-signin-logo-1221 READY portaliq#4891 + design-system#1588
 2026-12-21T19:42:16Z cb-7 end perf-learniq items 0/1 (status only; waits on learniq#3556)
+2026-12-21T19:42:57Z cb-7 end iafc-run-log-size recon only (notes in iafc/RESULTS.md)
+- 2026-12-21T19:42:57Z cb-7 run-end 24m reason:other: portal-signin-logo-1221 finished (READY portaliq#4891 + design-system#1588); perf-learniq left levers wait on learniq#3556; all other priority 1-2 lanes wait on the laptop or are leased; iafc-run-log-size is a large openregister build that does not fit what was left, so recon notes only lanes:portal-signin-logo-1221,perf-learniq,iafc-run-log-size(recon)

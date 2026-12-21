@@ -1,0 +1,7 @@
+## iafc-run-log-size: recon only (pool cb-7, 2026-12-21T19:42:57Z), nothing built yet
+Read on openregister main (e6beee56e):
+- The step log is already sampled. FlowHop::logEntry keeps `items` = array_slice(..., FlowEngine::LOG_ITEM_SAMPLE = 5) plus `truncated`. ObjectWritePlan reports `failed` as count + first REPORTED_FAILURES items. So the 75 MB is likely NOT `log`.
+- What stores whole item lists on the flow_run row: `items` (FlowRunService::completeNodeRun -> setItems($output), FlowRunSeeds), `placeItems` (FlowRunCommit::storedPlaceItems: every place's full items, only redacted), and `context`. FlowRun::jsonSerialize serves all of them. jsonSerializeSummary already drops marking/placeItems/items/context/log.
+- So first measure which column carries the bytes on a Jira backfill run, e.g. `select length(place_items), length(items), length(context), length(log)`. Then decide the following. placeItems is execution state for resume, so it cannot just be sampled while a run is live. It can be emptied or sampled once the run is terminal, with counts kept. `items` on a completed run can become counts + sample. The run page should read jsonSerializeSummary-style data and page the sample.
+- Failed-write reasons (task 7): ObjectWritePlan keeps only the first REPORTED_FAILURES failed items. Keep every failure's message, capped per message.
+Next run: build from here (branch from openregister main, see the prompt), measure first.
