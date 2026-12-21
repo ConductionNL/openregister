@@ -24,15 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Service\AuditQueryService;
+use OCA\OpenRegister\Service\AuditEntryRows;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * Driven directly: these two units read only the rows they are given.
  *
- * @covers \OCA\OpenRegister\Service\AuditQueryService
+ * @covers \OCA\OpenRegister\Service\AuditEntryRows
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  */
 class AuditQueryServiceRowsTest extends TestCase {
@@ -63,9 +62,7 @@ class AuditQueryServiceRowsTest extends TestCase {
 	 * @return mixed The result.
 	 */
 	private function call(string $method, array $arguments): mixed {
-		$service = (new ReflectionClass(AuditQueryService::class))->newInstanceWithoutConstructor();
-
-		return (new ReflectionMethod(AuditQueryService::class, $method))->invokeArgs($service, $arguments);
+		return (new ReflectionMethod(AuditEntryRows::class, $method))->invokeArgs(new AuditEntryRows(), $arguments);
 	}//end call()
 
 	/**

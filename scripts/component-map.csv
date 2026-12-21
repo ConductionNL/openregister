@@ -6530,3 +6530,4 @@ Service/Configuration/GitHubPublisher.php,,Service,,,,,Configuration
 Service/Configuration/GitHubConfigurationSearch.php,,Service,,,,,Configuration
 Files/Db/FilePublicShares.php,,Files,,,,,Files
 Files/Db/FilecacheReads.php,,Files,,,,,Files
+Service/AuditEntryRows.php,,Service,,,,,Compliance
