@@ -3537,35 +3537,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return ObjectEntity|null ObjectEntity or null if conversion fails.
 	 */
 	private function convertUnionRowToObjectEntity(array $row): ?ObjectEntity {
-		$registerId = $row['_union_register_id'] ?? null;
-		$schemaId = $row['_union_schema_id'] ?? null;
 		$searchScore = $row['_search_score'] ?? null;
 
-		if ($registerId === null || $schemaId === null) {
-			return null;
-		}
-
-		// Remove metadata columns before converting to ObjectEntity.
-		unset($row['_union_register_id'], $row['_union_schema_id'], $row['_search_score']);
-
-		// Convert to ObjectEntity using existing logic.
 		try {
-			$register = $this->registerMapper->find((int)$registerId, _multitenancy: false, _rbac: false);
-			$schema = $this->schemaMapper->find((int)$schemaId, _multitenancy: false, _rbac: false);
-
-			$entity = $this->convertRowToObjectEntity(
-				row: $row,
-				_register: $register,
-				_schema: $schema
-			);
-
-			// Set relevance score from UNION search score (converted to percentage 0-100).
-			// The _search_score from UNION is already a similarity score (0-1), convert to percentage.
-			if ($entity !== null && $searchScore !== null) {
-				$relevancePercent = round((float)$searchScore * 100.0);
-				$entity->setRelevance($relevancePercent);
-			}
-
+			$entity = $this->convertUnionRowEntity(row: $row);
+			$this->applyUnionScore(entity: $entity, score: $searchScore);
 			return $entity;
 		} catch (\Exception $e) {
 			$this->logger->warning(
@@ -3575,6 +3551,43 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return null;
 		}//end try
 	}//end convertUnionRowToObjectEntity()
+
+	/**
+	 * Resolve a UNION row's register and schema and convert it, or null when the row names none.
+	 *
+	 * @param array $row The UNION row, still carrying its _union_* metadata columns.
+	 *
+	 * @return ObjectEntity|null The converted object.
+	 */
+	private function convertUnionRowEntity(array $row): ?ObjectEntity {
+		$registerId = $row['_union_register_id'] ?? null;
+		$schemaId   = $row['_union_schema_id'] ?? null;
+		if ($registerId === null || $schemaId === null) {
+			return null;
+		}
+
+		// Remove metadata columns before converting to ObjectEntity.
+		unset($row['_union_register_id'], $row['_union_schema_id'], $row['_search_score']);
+
+		$register = $this->registerMapper->find((int)$registerId, _multitenancy: false, _rbac: false);
+		$schema   = $this->schemaMapper->find((int)$schemaId, _multitenancy: false, _rbac: false);
+
+		return $this->convertRowToObjectEntity(row: $row, _register: $register, _schema: $schema);
+	}//end convertUnionRowEntity()
+
+	/**
+	 * Set the relevance from the UNION search score (a 0-1 similarity, stored as a percentage).
+	 *
+	 * @param ObjectEntity|null $entity The converted object, if any.
+	 * @param mixed             $score  The row's _search_score.
+	 *
+	 * @return void
+	 */
+	private function applyUnionScore(?ObjectEntity $entity, mixed $score): void {
+		if ($entity !== null && $score !== null) {
+			$entity->setRelevance(round((float)$score * 100.0));
+		}
+	}//end applyUnionScore()
 
 	/**
 	 * Search across multiple tables sequentially (FALLBACK).
@@ -8263,30 +8276,69 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$folders = [];
 		foreach (array_keys($this->getLiveMagicTables()) as $table) {
-			try {
-				$qb = $this->db->getQueryBuilder();
-				$qb->select(self::METADATA_PREFIX.'uuid', self::METADATA_PREFIX.'folder')
-					->from($table)
-					->where($qb->expr()->in(self::METADATA_PREFIX.'uuid', $qb->createNamedParameter($uuids, IQueryBuilder::PARAM_STR_ARRAY)))
-					->andWhere($qb->expr()->isNull(self::METADATA_PREFIX.'deleted'));
-				$result = $qb->executeQuery();
-				while (($row = $result->fetch()) !== false) {
-					if (is_numeric($row[self::METADATA_PREFIX.'folder'] ?? null) === true) {
-						$folders[(string)$row[self::METADATA_PREFIX.'uuid']] = (int)$row[self::METADATA_PREFIX.'folder'];
-					}
-				}
-
-				$result->closeCursor();
-			} catch (\Exception $e) {
-				$this->logger->warning(
-					message: '[MagicMapper] findFolderIdsByUuids: could not read a table',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $table, 'error' => $e->getMessage()]
-				);
-			}//end try
-		}//end foreach
+			$folders = array_replace($folders, $this->folderIdsInTable(table: $table, uuids: $uuids));
+		}
 
 		return $folders;
 	}//end findFolderIdsByUuids()
+
+	/**
+	 * Read the folder id of each given uuid from one magic table; an unreadable table yields what was read so far.
+	 *
+	 * @param string $table The magic table.
+	 * @param array  $uuids The uuids to look up.
+	 *
+	 * @return array<string,int> The folder ids keyed by uuid.
+	 */
+	private function folderIdsInTable(string $table, array $uuids): array {
+		$found = [];
+		try {
+			$result = $this->folderQuery(table: $table, uuids: $uuids)->executeQuery();
+			while (($row = $result->fetch()) !== false) {
+				$found = array_replace($found, $this->folderEntry(row: $row));
+			}
+
+			$result->closeCursor();
+		} catch (\Exception $e) {
+			$context = ['file' => __FILE__, 'line' => __LINE__, 'table' => $table, 'error' => $e->getMessage()];
+			$this->logger->warning(message: '[MagicMapper] findFolderIdsByUuids: could not read a table', context: $context);
+		}
+
+		return $found;
+	}//end folderIdsInTable()
+
+	/**
+	 * Build the query that selects the uuid and folder of the live rows with the given uuids.
+	 *
+	 * @param string $table The magic table.
+	 * @param array  $uuids The uuids to look up.
+	 *
+	 * @return IQueryBuilder The query.
+	 */
+	private function folderQuery(string $table, array $uuids): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select(self::METADATA_PREFIX.'uuid', self::METADATA_PREFIX.'folder')
+			->from($table)
+			->where($qb->expr()->in(self::METADATA_PREFIX.'uuid', $qb->createNamedParameter($uuids, IQueryBuilder::PARAM_STR_ARRAY)))
+			->andWhere($qb->expr()->isNull(self::METADATA_PREFIX.'deleted'));
+
+		return $qb;
+	}//end folderQuery()
+
+	/**
+	 * The uuid-to-folder entry of a row, or nothing when the row has no numeric folder.
+	 *
+	 * @param array $row The selected row.
+	 *
+	 * @return array<string,int> Zero or one entry.
+	 */
+	private function folderEntry(array $row): array {
+		if (is_numeric($row[self::METADATA_PREFIX.'folder'] ?? null) === false) {
+			return [];
+		}
+
+		return [(string)$row[self::METADATA_PREFIX.'uuid'] => (int)$row[self::METADATA_PREFIX.'folder']];
+	}//end folderEntry()
 
 	/**
 	 * Count an organisation's live objects across the magic tables, of the
