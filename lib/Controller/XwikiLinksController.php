@@ -45,11 +45,8 @@ use OCA\OpenRegister\Controller\Support\LinkedSourceActions;
 use OCA\OpenRegister\Controller\Support\LinkedSourceResponses;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\XwikiLink;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\XwikiLinkServiceInterface;
 use OCA\OpenRegister\Service\XwikiPageDraft;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
@@ -65,11 +62,11 @@ class XwikiLinksController extends Controller {
 	use ObjectLinkActionsTrait;
 
 	/**
-	 * Backing service.
+	 * The controller's collaborators; the backing link service is read through it.
 	 *
-	 * @var XwikiLinkServiceInterface
+	 * @var XwikiLinksControllerServices
 	 */
-	private readonly XwikiLinkServiceInterface $xwikiLinkService;
+	private readonly XwikiLinksControllerServices $services;
 
 	/**
 	 * OR object resolver.
@@ -89,7 +86,7 @@ class XwikiLinksController extends Controller {
 		XwikiLinksControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->xwikiLinkService = $services->xwikiLinkService;
+		$this->services = $services;
 		$this->objectService = $services->objectService;
 	}//end __construct()
 
@@ -111,7 +108,7 @@ class XwikiLinksController extends Controller {
 	 *   multitenancy); the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
-		$action = $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->xwikiLinkService->getLinkedPages($object->getUuid()));
+		$action = $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->services->xwikiLinkService->getLinkedPages($object->getUuid()));
 
 		return $this->onLinkedObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
 	}//end index()
@@ -136,7 +133,13 @@ class XwikiLinksController extends Controller {
 	 *   every user's picker lists, so there is no per-user Xwiki item to reach by id.
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
-		$action = (new LinkedSourceActions(request: $this->request))->linkByTexts(params: ['pageReference'], link: $this->linkPage(...));
+		$action = (new LinkedSourceActions(request: $this->request))->linkByTexts(
+			params: ['pageReference'],
+			link: fn (ObjectEntity $object, string $pageReference) => $this->services->xwikiLinkService->linkPage(
+				$this->linkTargetOf(object: $object),
+				$pageReference
+			)
+		);
 
 		return $this->onLinkedObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
 	}//end link()
@@ -160,7 +163,13 @@ class XwikiLinksController extends Controller {
 	 *   multitenancy); the item is created through the administrator-configured Xwiki source.
 	 */
 	public function createAndLink(string $register, string $schema, string $id): JSONResponse {
-		$action = (new LinkedSourceActions(request: $this->request))->linkByTexts(params: ['space', 'title'], link: $this->createPage(...));
+		$action = (new LinkedSourceActions(request: $this->request))->linkByTexts(
+			params: ['space', 'title'],
+			link: fn (ObjectEntity $object, string $space, string $title) => $this->services->xwikiLinkService->createAndLinkPage(
+				$this->linkTargetOf(object: $object),
+				new XwikiPageDraft(space: $space, title: $title)
+			)
+		);
 
 		return $this->onLinkedObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
 	}//end createAndLink()
@@ -188,7 +197,7 @@ class XwikiLinksController extends Controller {
 	 */
 	public function destroy(string $register, string $schema, string $id, string $pageRef): JSONResponse {
 		$action = (new LinkedSourceActions(request: $this->request))->unlink(
-			unlink: fn (string $uuid) => $this->xwikiLinkService->unlinkPage($uuid, rawurldecode($pageRef))
+			unlink: fn (string $uuid) => $this->services->xwikiLinkService->unlinkPage($uuid, rawurldecode($pageRef))
 		);
 
 		return $this->onLinkedObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
@@ -209,7 +218,7 @@ class XwikiLinksController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 */
 	public function available(): JSONResponse {
-		$result = $this->xwikiLinkService->getAvailablePages((new LinkedSourceActions(request: $this->request))->search());
+		$result = $this->services->xwikiLinkService->getAvailablePages((new LinkedSourceActions(request: $this->request))->search());
 
 		// Unconfigured-source / upstream-down → 503 with details.cause so
 		// the picker renders its Configure-XWiki CTA (4-state UX).
@@ -244,61 +253,12 @@ class XwikiLinksController extends Controller {
 	 * @spec openspec/specs/integration-xwiki/spec.md
 	 */
 	public function search(): JSONResponse {
-		$query  = $this->searchQuery();
-		$limit  = (int)$this->request->getParam('limit', 25);
-		$offset = (int)$this->request->getParam('offset', 0);
-
-		$result = $this->xwikiLinkService->searchPages(new ListQuery(limit: $limit, offset: $offset, search: $query));
+		$result = $this->services->xwikiLinkService->searchPages((new LinkedSourceActions(request: $this->request))->searchPage());
 
 		// Unconfigured-source / upstream-down → 503 with details.cause so the
 		// consumer renders its Configure-XWiki / unavailable state (4-state UX).
 		return $this->unavailableOr(result: $result, keys: ['results', 'total', 'limit', 'offset']);
 	}//end search()
-
-	/**
-	 * Link an existing remote page to the object.
-	 *
-	 * @param ObjectEntity $object        The object.
-	 * @param string       $pageReference Full URL or `Space.Page`.
-	 *
-	 * @return XwikiLink The link.
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
-	 */
-	private function linkPage(ObjectEntity $object, string $pageReference): XwikiLink {
-		return $this->xwikiLinkService->linkPage($this->linkTargetOf(object: $object), $pageReference);
-	}//end linkPage()
-
-	/**
-	 * Create a remote page and link it to the object.
-	 *
-	 * @param ObjectEntity $object The object.
-	 * @param string       $space  The xWiki space.
-	 * @param string       $title  The page title.
-	 *
-	 * @return XwikiLink The link.
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
-	 */
-	private function createPage(ObjectEntity $object, string $space, string $title): XwikiLink {
-		return $this->xwikiLinkService->createAndLinkPage($this->linkTargetOf(object: $object), new XwikiPageDraft(space: $space, title: $title));
-	}//end createPage()
-
-	/**
-	 * The free-text query of a search: `q`, else `search`, as a string.
-	 *
-	 * @return string|null The query, or null when neither is given.
-	 *
-	 * @spec openspec/specs/integration-xwiki/spec.md
-	 */
-	private function searchQuery(): ?string {
-		$query = (new LinkedSourceActions(request: $this->request))->optionalString(param: 'q');
-		if ($query === null) {
-			$query = (new LinkedSourceActions(request: $this->request))->optionalString(param: 'search');
-		}
-
-		return $query;
-	}//end searchQuery()
 
 	/**
 	 * The 503 answer when the service reports the source unavailable, else the listed keys of its result.

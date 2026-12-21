@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
 use OCA\OpenRegister\Service\Rbac\OwnershipHandover;
+use OCA\OpenRegister\Service\Rbac\ClaimReach;
 use OCA\OpenRegister\Service\Rbac\OwnedRecord;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -624,7 +625,7 @@ class ObjectOwnershipAssignVerbTest extends TestCase {
 		$this->expectExceptionMessage('Only somebody who may edit every related record can take ownership of this record with its related records');
 		$this->service->claim(
 			record: new OwnedRecord(register: new Register(), schema: new Schema(), object: $this->record('uuid-1', 'alice')),
-			cascade: true
+			reach: ClaimReach::Family
 		);
 	}//end testAClaimWithItsFamilyIsRefusedWhenAChildMayNotBeEdited()
 
@@ -686,7 +687,7 @@ class ObjectOwnershipAssignVerbTest extends TestCase {
 
 		$this->service->claim(
 			record: new OwnedRecord(register: new Register(), schema: new Schema(), object: $this->record('uuid-1', null)),
-			cascade: true
+			reach: ClaimReach::Family
 		);
 
 		$this->assertSame(['uuid-1' => 'dirk'], $written);

@@ -79,8 +79,8 @@ final class LockNodesAccessGoldenTest extends TestCase {
 			}
 		);
 		$objects->method('lockObject')->willReturnCallback(
-			function (LockRequest $request, bool $advisory=false): array {
-				$this->calls[] = ['lockObject', [$request->identifier, $request->process, $request->duration, $advisory, $request->runUuid, $request->nodeId]];
+			function (LockRequest $request): array {
+				$this->calls[] = ['lockObject', [$request->identifier, $request->process, $request->duration, $request->advisory, $request->runUuid, $request->nodeId]];
 				if ($this->lockRefuses === true) {
 					throw new RuntimeException('held by another run');
 				}

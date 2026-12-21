@@ -67,7 +67,7 @@ use ReflectionMethod;
 #[CoversClass(StreamedTextResponse::class)]
 #[CoversClass(PermissionMatrixSubjects::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditControllerServices::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditMatrix::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditMatrix::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditRules::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditScope::class)]
 #[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]

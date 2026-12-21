@@ -167,11 +167,11 @@ class LockHandler {
 	 * Locks an object to prevent concurrent modifications.
 	 * The lock can be associated with a process and have a duration.
 	 *
-	 * @param PublishedLockRequest $request  The object, process, duration and the flow run step taking the lock.
-	 *                                       A run-scoped lock refuses every other caller, the run's own runAs user included.
-	 * @param bool                 $advisory When true, skip the object lookup and take the
-	 *                                       appConfig-backed advisory lock directly (used by
-	 *                                       pre-creation guards where no object exists yet)
+	 * @param PublishedLockRequest $request The object, process, duration and the flow run step taking the lock.
+	 *                                      A run-scoped lock refuses every other caller, the run's own runAs user
+	 *                                      included. An advisory request skips the object lookup and takes the
+	 *                                      appConfig-backed advisory lock directly (used by pre-creation guards
+	 *                                      where no object exists yet).
 	 *
 	 * @return array Lock result with locked details and uuid.
 	 *
@@ -179,13 +179,11 @@ class LockHandler {
 	 * @throws \Exception If lock operation fails.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
 	 */
-	public function lock(PublishedLockRequest $request, bool $advisory = false): array {
-		$this->logRequest(request: $request, advisory: $advisory);
+	public function lock(PublishedLockRequest $request): array {
+		$this->logRequest(request: $request);
 
-		return $this->acquire(request: $request, advisory: $advisory);
+		return $this->acquire(request: $request);
 	}//end lock()
 
 	/**
@@ -387,12 +385,11 @@ class LockHandler {
 	/**
 	 * Log a lock request.
 	 *
-	 * @param PublishedLockRequest $request  What the caller asked for.
-	 * @param bool                 $advisory Whether an advisory lock is asked for.
+	 * @param PublishedLockRequest $request What the caller asked for.
 	 *
 	 * @return void
 	 */
-	private function logRequest(PublishedLockRequest $request, bool $advisory): void {
+	private function logRequest(PublishedLockRequest $request): void {
 		$this->logger->debug(
 			message: '[LockHandler] Locking object',
 			context: $this->logContext(
@@ -400,7 +397,7 @@ class LockHandler {
 					'identifier' => $request->identifier,
 					'process' => $request->process,
 					'duration' => $request->duration,
-					'advisory' => $advisory,
+					'advisory' => $request->advisory,
 				]
 			)
 		);
@@ -414,16 +411,15 @@ class LockHandler {
 	 * `createApp:<slug>` guard). Go straight to the appConfig-backed advisory
 	 * lock and skip the all-tables scan that would only conclude "not found".
 	 *
-	 * @param PublishedLockRequest $request  What the caller asked for.
-	 * @param bool                 $advisory Whether an advisory lock is asked for.
+	 * @param PublishedLockRequest $request What the caller asked for, advisory or not.
 	 *
 	 * @return array Lock result with locked details and uuid.
 	 *
 	 * @throws LockedException If object is already locked.
 	 * @throws \Exception If lock operation fails.
 	 */
-	private function acquire(PublishedLockRequest $request, bool $advisory): array {
-		if ($advisory === true) {
+	private function acquire(PublishedLockRequest $request): array {
+		if ($request->advisory === true) {
 			return $this->acquireAdvisory(request: $request);
 		}
 

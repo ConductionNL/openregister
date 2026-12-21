@@ -264,12 +264,16 @@ class SubFlowNode extends LogicNodeBase implements IFlowNode, SubFlowNodeInterfa
 	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
 	private function targetFor(array $config, array $context): ?SubFlowTarget {
-		$flowId = $this->flowIdFrom(config: $config);
-		if ($flowId === '') {
+		$reference = $this->flowIdFrom(config: $config);
+		if ($reference === '') {
 			return null;
 		}
 
-		$stack = $this->guardRecursion(flowId: $flowId, context: $context);
+		$flowId = ($this->resolvers->resolveFlowReference(
+			reference: $reference,
+			fromFlowId: (string)($context[FlowRunServiceInterface::FLOW_ID_CONTEXT_KEY] ?? '')
+		) ?? $reference);
+		$stack  = $this->guardRecursion(flowId: $flowId, context: $context);
 
 		$flow = $this->resolvers->resolveFlow(flowId: $flowId);
 		if ($flow === null) {
@@ -533,11 +537,11 @@ class SubFlowNode extends LogicNodeBase implements IFlowNode, SubFlowNodeInterfa
 	}//end subjectDescriptor()
 
 	/**
-	 * Read the configured flow id, accepting `flowId` or `flow`.
+	 * Read the configured flow reference, accepting `flowId` or `flow`: a flow uuid, or a slug of a flow in this flow's organisation.
 	 *
 	 * @param array $config The step configuration.
 	 *
-	 * @return string The flow id, or an empty string when none is set.
+	 * @return string The flow reference, or an empty string when none is set.
 	 */
 	private function flowIdFrom(array $config): string {
 		return trim((string)($config['flowId'] ?? ($config['flow'] ?? '')));

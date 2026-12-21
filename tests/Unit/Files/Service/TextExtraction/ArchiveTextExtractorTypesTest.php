@@ -30,6 +30,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor;
 use OCA\OpenRegister\Service\File\ArchiveMemberEnumerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -37,6 +38,7 @@ use Psr\Log\LoggerInterface;
  * Pins ArchiveTextExtractor::opens and ::handles against the static type checks they answer for.
  */
 #[CoversClass(ArchiveTextExtractor::class)]
+#[UsesClass(ArchiveMemberReader::class)]
 final class ArchiveTextExtractorTypesTest extends TestCase {
 
 	/**
