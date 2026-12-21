@@ -35,6 +35,8 @@ use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
  * the three hierarchy registrations sit in RbacHierarchyWiring, built here with new.
  *
  * Application::register() calls register() once.
+ *
+ * @spec openspec/specs/authorization-rbac/spec.md
  */
 final class RbacWiring {
 

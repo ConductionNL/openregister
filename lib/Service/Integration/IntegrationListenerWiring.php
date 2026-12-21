@@ -33,6 +33,8 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * fetchers, owned webhooks, the session broker nonce, calendar and mail links.
  *
  * IntegrationWiring::register() builds it with new and calls registerListeners() once.
+ *
+ * @spec openspec/specs/event-driven-architecture/spec.md
  */
 final class IntegrationListenerWiring {
 
@@ -42,6 +44,8 @@ final class IntegrationListenerWiring {
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function registerListeners(IRegistrationContext $context): void {
 		$context->registerEventListener(ObjectWriteRequestEvent::class, WebhookRequestInterceptionListener::class);

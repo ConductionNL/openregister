@@ -31,6 +31,8 @@ use Psr\Container\ContainerInterface;
  *
  * AuditTrailCollaborators builds it with new and delegates each factory here,
  * so the Db layer keeps naming the interfaces only.
+ *
+ * @spec openspec/specs/audit-trail-immutable/spec.md
  */
 final class AuditTrailAttributionFactories {
 
@@ -40,6 +42,8 @@ final class AuditTrailAttributionFactories {
 	 * @param ContainerInterface $container Resolves the request-scoped purpose context.
 	 *
 	 * @return PurposeAttributionInterface
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function purposeAttribution(ContainerInterface $container): PurposeAttributionInterface {
 		return new PurposeAttribution(container: $container);
@@ -50,6 +54,8 @@ final class AuditTrailAttributionFactories {
 	 * @param ContainerInterface $container Resolves the request-scoped token context.
 	 *
 	 * @return TokenAttributionInterface
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function tokenAttribution(ContainerInterface $container): TokenAttributionInterface {
 		return new TokenAttribution(container: $container);
@@ -58,6 +64,8 @@ final class AuditTrailAttributionFactories {
 	 * A fresh organisation-context attribution.
 	 *
 	 * @return OrganisationContextAttributionInterface
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function organisationContextAttribution(): OrganisationContextAttributionInterface {
 		return new OrganisationContextAttribution();
@@ -68,6 +76,8 @@ final class AuditTrailAttributionFactories {
 	 * @param IAppConfig $appConfig The app config the window is read from.
 	 *
 	 * @return AuditAggregationServiceInterface
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function aggregation(IAppConfig $appConfig): AuditAggregationServiceInterface {
 		return new AuditAggregationService(appConfig: $appConfig);

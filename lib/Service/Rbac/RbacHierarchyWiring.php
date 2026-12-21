@@ -27,6 +27,8 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * object-grant resolver that reads it.
  *
  * RbacWiring::register() builds it with new and calls each register method once, in this order.
+ *
+ * @spec openspec/specs/authorization-rbac/spec.md
  */
 final class RbacHierarchyWiring {
 
@@ -36,6 +38,8 @@ final class RbacHierarchyWiring {
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
 	public function registerHierarchyDescender(IRegistrationContext $context): void {
 		// The object-hierarchy descent MUST be shared, for the reason the three
@@ -70,6 +74,8 @@ final class RbacHierarchyWiring {
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
 	public function registerHierarchyGrantExpander(IRegistrationContext $context): void {
 		$context->registerService(
@@ -88,6 +94,8 @@ final class RbacHierarchyWiring {
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
 	public function registerObjectGrantResolver(IRegistrationContext $context): void {
 		$context->registerService(

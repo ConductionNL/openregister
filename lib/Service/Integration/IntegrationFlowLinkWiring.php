@@ -29,6 +29,8 @@ use Psr\Container\ContainerInterface;
  * The flow link service of the integration area, built with its platform bundle.
  *
  * IntegrationSeamWiring::registerSeams() builds it with new and calls register() once.
+ *
+ * @spec openspec/specs/integration-flow/spec.md
  */
 final class IntegrationFlowLinkWiring {
 

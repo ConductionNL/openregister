@@ -35,6 +35,8 @@ use Throwable;
  *
  * AuditTrailCollaborators builds it with new and delegates each read here, so
  * the caller's own instanceof and failure handling stay exactly as they were.
+ *
+ * @spec openspec/specs/audit-trail-immutable/spec.md
  */
 final class AuditTrailContainerReads {
 
@@ -49,6 +51,8 @@ final class AuditTrailContainerReads {
 	 * @param AuditTrail         $row       The audit row being written.
 	 *
 	 * @return array{elevatedBy: string, triggeredBy: string|null, runAs: string}|null The attribution.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function elevationAttribution(ContainerInterface $container, AuditTrail $row): ?array {
 		try {
@@ -63,6 +67,8 @@ final class AuditTrailContainerReads {
 	 * @param ContainerInterface $container The container the mapper holds.
 	 *
 	 * @return mixed The shared AuditRetentionResolverInterface instance.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function retentionResolverFrom(ContainerInterface $container): mixed {
 		return $container->get(AuditRetentionResolver::class);
@@ -73,6 +79,8 @@ final class AuditTrailContainerReads {
 	 * @param ContainerInterface $container The container the mapper holds.
 	 *
 	 * @return mixed The shared TransitionInFlightInterface instance (the lifecycle action context).
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function lifecycleActionContextFrom(ContainerInterface $container): mixed {
 		return $container->get(TransitionInFlightInterface::class);

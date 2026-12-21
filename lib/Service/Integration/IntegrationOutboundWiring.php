@@ -28,6 +28,8 @@ use Psr\Container\ContainerInterface;
  * Binds this app's IClientService to the proxy-aware outbound client factory.
  *
  * IntegrationWiring::registerOutboundClient() builds it with new and calls registerOutboundClient() once.
+ *
+ * @spec openspec/specs/api-surface-governance/spec.md
  */
 final class IntegrationOutboundWiring {
 

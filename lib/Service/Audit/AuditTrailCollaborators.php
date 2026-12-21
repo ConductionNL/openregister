@@ -44,6 +44,8 @@ use Psr\Container\ContainerInterface;
  *
  * The fresh builds sit in AuditTrailAttributionFactories and the container
  * reads in AuditTrailContainerReads; both are built here with new.
+ *
+ * @spec openspec/specs/audit-trail-immutable/spec.md
  */
 final class AuditTrailCollaborators {
 
@@ -53,6 +55,8 @@ final class AuditTrailCollaborators {
 	 * @param ContainerInterface $container Resolves the request-scoped purpose context.
 	 *
 	 * @return PurposeAttributionInterface
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public static function purposeAttribution(ContainerInterface $container): PurposeAttributionInterface {
 		return (new AuditTrailAttributionFactories())->purposeAttribution(container: $container);
@@ -64,6 +68,8 @@ final class AuditTrailCollaborators {
 	 * @param ContainerInterface $container Resolves the request-scoped token context.
 	 *
 	 * @return TokenAttributionInterface
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public static function tokenAttribution(ContainerInterface $container): TokenAttributionInterface {
 		return (new AuditTrailAttributionFactories())->tokenAttribution(container: $container);
@@ -73,6 +79,8 @@ final class AuditTrailCollaborators {
 	 * A fresh organisation-context attribution.
 	 *
 	 * @return OrganisationContextAttributionInterface
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public static function organisationContextAttribution(): OrganisationContextAttributionInterface {
 		return (new AuditTrailAttributionFactories())->organisationContextAttribution();
@@ -82,6 +90,8 @@ final class AuditTrailCollaborators {
 	 * The acting-agent attribution of the open MCP agent frame.
 	 *
 	 * @return ActingAgentAttribution
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public static function actingAgentAttribution(): ActingAgentAttribution {
 		return new ActingAgentAttribution();
@@ -93,6 +103,8 @@ final class AuditTrailCollaborators {
 	 * @param IAppConfig $appConfig The app config the window is read from.
 	 *
 	 * @return AuditAggregationServiceInterface
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public static function aggregation(IAppConfig $appConfig): AuditAggregationServiceInterface {
 		return (new AuditTrailAttributionFactories())->aggregation(appConfig: $appConfig);
@@ -109,6 +121,8 @@ final class AuditTrailCollaborators {
 	 * @param AuditTrail         $row       The audit row being written.
 	 *
 	 * @return array{elevatedBy: string, triggeredBy: string|null, runAs: string}|null The attribution.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public static function elevationAttribution(ContainerInterface $container, AuditTrail $row): ?array {
 		return (new AuditTrailContainerReads())->elevationAttribution(container: $container, row: $row);
@@ -120,6 +134,8 @@ final class AuditTrailCollaborators {
 	 * @param ContainerInterface $container The container the mapper holds.
 	 *
 	 * @return mixed The shared AuditRetentionResolverInterface instance.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public static function retentionResolverFrom(ContainerInterface $container): mixed {
 		return (new AuditTrailContainerReads())->retentionResolverFrom(container: $container);
@@ -131,6 +147,8 @@ final class AuditTrailCollaborators {
 	 * @param ContainerInterface $container The container the mapper holds.
 	 *
 	 * @return mixed The shared TransitionInFlightInterface instance (the lifecycle action context).
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public static function lifecycleActionContextFrom(ContainerInterface $container): mixed {
 		return (new AuditTrailContainerReads())->lifecycleActionContextFrom(container: $container);

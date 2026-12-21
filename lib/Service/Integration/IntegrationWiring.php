@@ -93,6 +93,8 @@ use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
  * IntegrationBootWiring (the boot-time loaders and the federation provider).
  *
  * Application::register() calls register() once; Application::boot() calls boot() once.
+ *
+ * @spec openspec/specs/integration-registry/spec.md
  */
 final class IntegrationWiring {
 

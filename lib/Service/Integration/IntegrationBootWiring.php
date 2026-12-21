@@ -49,6 +49,8 @@ use OCP\Federation\ICloudFederationProviderManager;
  * object-source providers and the OCM cloud-federation provider.
  *
  * IntegrationWiring's boot entry points build it with new and delegate here.
+ *
+ * @spec openspec/specs/integration-registry/spec.md
  */
 final class IntegrationBootWiring {
 

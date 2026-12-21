@@ -28,6 +28,8 @@ use Psr\Container\ContainerInterface;
  * property-reference validators and the LeafRegistry.
  *
  * IntegrationWiring::register() builds it with new and calls each register method once, in this order.
+ *
+ * @spec openspec/specs/integration-registry/spec.md
  */
 final class IntegrationServiceWiring {
 
@@ -37,6 +39,8 @@ final class IntegrationServiceWiring {
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md
 	 */
 	public function registerRegistryAndRouter(IRegistrationContext $context): void {
 		$context->registerService(
@@ -65,6 +69,8 @@ final class IntegrationServiceWiring {
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md
 	 */
 	public function registerValidators(IRegistrationContext $context): void {
 		$context->registerService(
@@ -91,6 +97,8 @@ final class IntegrationServiceWiring {
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md
 	 */
 	public function registerLeafRegistry(IRegistrationContext $context): void {
 		$context->registerService(
