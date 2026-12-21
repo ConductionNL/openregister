@@ -461,10 +461,9 @@ class FlowRunAttributionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider dispatchPaths
-	 *
 	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-run-records-both-values
 	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('dispatchPaths')]
 	public function testARunRecordsBothValuesOnEveryDispatchPath(string $trigger, ?string $user, ?string $declared, string $nodeType): void {
 		$flow = $this->ownedFlow('alice', 'org-a');
 		$flow->setNodes([
