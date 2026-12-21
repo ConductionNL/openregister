@@ -1,1 +1,1 @@
-2026-12-21T13:16:21Z cb-7 checked openregister#16572: composer audit clean on its head, no extra bump; goals 1-4 otherwise as cc-6/cb-8 left them
+2026-12-21T14:01:42Z rn-7 measured main phpmd: 661 outside baseline (or-phpmd-* lanes' work); no conflicts
