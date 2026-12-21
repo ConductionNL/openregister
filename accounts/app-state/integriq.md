@@ -478,3 +478,9 @@
 
 ## 2026-12-21T09:18:53Z rn-6 (sonnet) app-integriq short pass
 - Goal 1: no open integriq PR is CONFLICTING (4884-4988 all mergeable, blocked on checks); main CI queued, no failed check. Goals 2-4 not started (stack setup needed).
+
+## 2026-12-21T10:05:19Z rn-4 (sonnet), app-integriq
+- Goal 1: no CONFLICTING PR, main a85635a no failed check (CI queued).
+- Goal 2: integriq#4991 (feature/cov-integriq-rn4-20261221 -> feature/test-coverage, non-draft): 3 source-management scenarios (kvk, brp, messaging mock mode) linked to SourceMockModeSeedTest, mutation-checked; whole-app gate-19 uncovered 290 -> 287. DRIFT (not linked): source-management 'materialise on install' scenarios (brp, kvk/opencorporates, messaging, xwiki) say isEnabled=false and register openconnector, the seeds ship isEnabled:true (mock mode, except xwiki false) in register integriq; needs a spec owner decision. 'Idempotent re-import' scenarios depend on OpenRegister ImportHandler slug matching, no integriq test seam.
+- Setup: phpcs here requires named arguments on every internal call (including PHPUnit asserts); composer-local route works (installed in ~2 min).
+- Next: flow-orchestration 24, ibabs-notubiz-connector 37, dso-omgevingsloket 34 (check them for real tests first), rule-pipeline 7, endpoint-runtime 6.
