@@ -1,0 +1,142 @@
+<?php
+
+/**
+ * RelatedRowReadGuard: refuses a filter or sort on a property the caller may not read.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Query
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Query;
+
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
+use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Support\OrderParameter;
+
+/**
+ * Refuses a list query that filters or sorts on a property whose value the caller may not read.
+ *
+ * Split out of RelatedRowQueryApplier, which keeps refuseUnreadableFilterOrSort() as its entry point.
+ */
+class RelatedRowReadGuard {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param RelatedRowAccess $access Whether the caller may read or filter on a property.
+	 */
+	public function __construct(
+		private readonly RelatedRowAccess $access,
+	) {
+	}//end __construct()
+
+	/**
+	 * Refuse a top-level filter or sort on a property the caller may not read.
+	 *
+	 * Which rows match, and in which order, would answer what the property read
+	 * rule withholds. A query with RBAC off, or a system operation, is not asked.
+	 * An exact filter on a value the rule would show the caller on every matching
+	 * row (a player's own uid on `ownerUid`) is admitted; a sort never is.
+	 *
+	 * @param array<mixed> $query  The search query.
+	 * @param Schema       $schema The schema being searched.
+	 *
+	 * @return void
+	 *
+	 * @throws ExplicitRevealQueryException When the query filters or sorts on such a property.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-property-read-rule-holds-on-every-route-that-returns-its-value
+	 */
+	public function refuseUnreadableFilterOrSort(array $query, Schema $schema): void {
+		if ($this->readRulesApply(query: $query, schema: $schema) === false) {
+			return;
+		}
+
+		$order = (new OrderParameter(order: ($query['_order'] ?? [])))->fields();
+		foreach ($this->filteredOrSorted(query: $query, order: $order, schema: $schema) as $name) {
+			if ($this->withholds(schema: $schema, property: $name, query: $query, order: $order) === true) {
+				throw new ExplicitRevealQueryException(
+					message: sprintf('\'%s\' cannot be filtered or sorted on.', $name)
+				);
+			}
+		}
+	}//end refuseUnreadableFilterOrSort()
+
+	/**
+	 * The schema's properties a query filters or sorts on, in the schema's order.
+	 *
+	 * @param array<mixed> $query  The search query.
+	 * @param array<mixed> $order  The sort fields of the query.
+	 * @param Schema       $schema The schema being searched.
+	 *
+	 * @return list<string>
+	 */
+	private function filteredOrSorted(array $query, array $order, Schema $schema): array {
+		$names = [];
+		foreach (array_keys($schema->getProperties()) as $name) {
+			$name = (string)$name;
+			if (array_key_exists($name, $query) === true || array_key_exists($name, $order) === true) {
+				$names[] = $name;
+			}
+		}
+
+		return $names;
+	}//end filteredOrSorted()
+
+	/**
+	 * Whether a query is asked about property read rules: RBAC is on, it is no system operation and the schema has such rules.
+	 *
+	 * @param array<mixed> $query  The search query.
+	 * @param Schema       $schema The schema being searched.
+	 *
+	 * @return bool
+	 */
+	private function readRulesApply(array $query, Schema $schema): bool {
+		return $this->rbacOff(value: ($query['_rbac'] ?? true)) === false
+			&& (new SystemOperationContext())->isActive() === false
+			&& (new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === true;
+	}//end readRulesApply()
+
+	/**
+	 * Whether a filter or sort on a property would reveal what its read rule withholds from the caller.
+	 *
+	 * @param Schema       $schema   The schema being searched.
+	 * @param string       $property The property the query names.
+	 * @param array<mixed> $query    The search query.
+	 * @param array<mixed> $order    The sort fields of the query.
+	 *
+	 * @return bool True when the query must be refused.
+	 */
+	private function withholds(Schema $schema, string $property, array $query, array $order): bool {
+		if ($this->access->mayReadProperty(schema: $schema, property: $property) === true) {
+			return false;
+		}
+
+		return array_key_exists($property, $order) === true
+			|| $this->access->mayFilterOnValue(schema: $schema, property: $property, query: $query) === false;
+	}//end withholds()
+
+	/**
+	 * Whether a query's `_rbac` value switches RBAC off: false, 'false', '0' or 0.
+	 *
+	 * @param mixed $value The `_rbac` value.
+	 *
+	 * @return bool
+	 */
+	private function rbacOff(mixed $value): bool {
+		return in_array($value, [false, 'false', '0', 0], true);
+	}//end rbacOff()
+}//end class

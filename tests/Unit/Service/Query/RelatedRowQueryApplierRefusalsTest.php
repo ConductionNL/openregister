@@ -77,7 +77,13 @@ final class RelatedRowQueryApplierRefusalsTest extends TestCase {
 	 * @return mixed The return value.
 	 */
 	private function call(string $method, array $args) {
-		return (new ReflectionMethod(RelatedRowQueryApplier::class, $method))->invokeArgs($this->applier, $args);
+		$owner = $this->applier;
+		if ($method === 'shapedForProperty') {
+			// Moved to the filter reader the applier builds.
+			$owner = (new \ReflectionProperty(RelatedRowQueryApplier::class, 'filterReader'))->getValue($this->applier);
+		}
+
+		return (new ReflectionMethod($owner, $method))->invokeArgs($owner, $args);
 	}//end call()
 
 	/**

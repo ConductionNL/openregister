@@ -22,16 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Query;
 
-use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
 use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
-use OCA\OpenRegister\Service\SystemOperationContext;
-use OCA\OpenRegister\Support\OrderParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -60,6 +55,27 @@ class RelatedRowQueryApplier {
 	public const OUTER_ALIAS = 't';
 
 	/**
+	 * Refuses a filter or sort on a property the caller may not read.
+	 *
+	 * @var RelatedRowReadGuard
+	 */
+	private readonly RelatedRowReadGuard $readGuard;
+
+	/**
+	 * Finds the schemas and registers a related-row filter names.
+	 *
+	 * @var RelatedRowSchemaLookup
+	 */
+	private readonly RelatedRowSchemaLookup $schemaLookup;
+
+	/**
+	 * Reads the related-row and reference filters out of a list query.
+	 *
+	 * @var RelatedRowFilterReader
+	 */
+	private readonly RelatedRowFilterReader $filterReader;
+
+	/**
 	 * The parser, clause and lookups.
 	 *
 	 * @param RelatedRowLookups $lookups The schema lookup and the register/schema-to-table resolver.
@@ -74,6 +90,9 @@ class RelatedRowQueryApplier {
 		private readonly LoggerInterface $logger,
 		private readonly RelatedRowAccess $access,
 	) {
+		$this->readGuard    = new RelatedRowReadGuard(access: $access);
+		$this->schemaLookup = new RelatedRowSchemaLookup(lookups: $lookups, logger: $logger);
+		$this->filterReader = new RelatedRowFilterReader(schemaLookup: $this->schemaLookup);
 	}//end __construct()
 
 	/**
@@ -108,84 +127,8 @@ class RelatedRowQueryApplier {
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-property-read-rule-holds-on-every-route-that-returns-its-value
 	 */
 	public function refuseUnreadableFilterOrSort(array $query, Schema $schema): void {
-		if ($this->readRulesApply(query: $query, schema: $schema) === false) {
-			return;
-		}
-
-		$order = (new OrderParameter(order: ($query['_order'] ?? [])))->fields();
-		foreach (self::filteredOrSorted(query: $query, order: $order, schema: $schema) as $name) {
-			if ($this->withholds(schema: $schema, property: $name, query: $query, order: $order) === true) {
-				throw new ExplicitRevealQueryException(
-					message: sprintf('\'%s\' cannot be filtered or sorted on.', $name)
-				);
-			}
-		}
+		$this->readGuard->refuseUnreadableFilterOrSort(query: $query, schema: $schema);
 	}//end refuseUnreadableFilterOrSort()
-
-	/**
-	 * The schema's properties a query filters or sorts on, in the schema's order.
-	 *
-	 * @param array<mixed> $query  The search query.
-	 * @param array<mixed> $order  The sort fields of the query.
-	 * @param Schema       $schema The schema being searched.
-	 *
-	 * @return list<string>
-	 */
-	private static function filteredOrSorted(array $query, array $order, Schema $schema): array {
-		$names = [];
-		foreach (array_keys($schema->getProperties()) as $name) {
-			$name = (string)$name;
-			if (array_key_exists($name, $query) === true || array_key_exists($name, $order) === true) {
-				$names[] = $name;
-			}
-		}
-
-		return $names;
-	}//end filteredOrSorted()
-
-	/**
-	 * Whether a query is asked about property read rules: RBAC is on, it is no system operation and the schema has such rules.
-	 *
-	 * @param array<mixed> $query  The search query.
-	 * @param Schema       $schema The schema being searched.
-	 *
-	 * @return bool
-	 */
-	private function readRulesApply(array $query, Schema $schema): bool {
-		return self::rbacOff(value: ($query['_rbac'] ?? true)) === false
-			&& (new SystemOperationContext())->isActive() === false
-			&& (new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === true;
-	}//end readRulesApply()
-
-	/**
-	 * Whether a filter or sort on a property would reveal what its read rule withholds from the caller.
-	 *
-	 * @param Schema       $schema   The schema being searched.
-	 * @param string       $property The property the query names.
-	 * @param array<mixed> $query    The search query.
-	 * @param array<mixed> $order    The sort fields of the query.
-	 *
-	 * @return bool True when the query must be refused.
-	 */
-	private function withholds(Schema $schema, string $property, array $query, array $order): bool {
-		if ($this->mayReadProperty(schema: $schema, property: $property) === true) {
-			return false;
-		}
-
-		return array_key_exists($property, $order) === true
-			|| $this->access->mayFilterOnValue(schema: $schema, property: $property, query: $query) === false;
-	}//end withholds()
-
-	/**
-	 * Whether a query's `_rbac` value switches RBAC off: false, 'false', '0' or 0.
-	 *
-	 * @param mixed $value The `_rbac` value.
-	 *
-	 * @return bool
-	 */
-	private static function rbacOff(mixed $value): bool {
-		return in_array($value, [false, 'false', '0', 0], true);
-	}//end rbacOff()
 
 	/**
 	 * Narrow a query by every `_related` block it carries.
@@ -213,8 +156,8 @@ class RelatedRowQueryApplier {
 	 */
 	public function apply(RelatedRowFilterTarget $target, array $query, ?Schema $schema = null): int {
 		$filters = array_merge(
-			$this->refusedAsCallerMistake(read: fn (): array => $this->filtersIn(query: $query)),
-			$this->referenceFiltersIn(query: $query, schema: $schema, register: $target->register)
+			$this->refusedAsCallerMistake(read: fn (): array => $this->filterReader->filtersIn(query: $query)),
+			$this->filterReader->referenceFiltersIn(query: $query, schema: $schema, register: $target->register)
 		);
 		if ($filters === []) {
 			return 0;
@@ -299,7 +242,7 @@ class RelatedRowQueryApplier {
 		}
 
 		$run      = $this->applyRun(target: $target);
-		$register = $this->registerFor(run: $run, filter: $filter);
+		$register = $this->schemaLookup->registerFor(run: $run, filter: $filter);
 		if ($this->matchesNothing(run: $run, schema: $referenced, register: $register) === true) {
 			return 'NULL';
 		}
@@ -351,7 +294,7 @@ class RelatedRowQueryApplier {
 		[$referenced, $filter] = $this->followedForOrder(reference: $reference, key: $key);
 
 		$run      = $this->applyRun(target: $target);
-		$register = self::refusedForOrder(key: $key, read: fn (): Register => $this->registerFor(run: $run, filter: $filter));
+		$register = self::refusedForOrder(key: $key, read: fn (): Register => $this->schemaLookup->registerFor(run: $run, filter: $filter));
 
 		// No table yet: no referenced row exists, so every object sorts as empty.
 		// Unlike a filter, an order never narrows the list.
@@ -421,7 +364,7 @@ class RelatedRowQueryApplier {
 	 * @throws InvalidArgumentException When the property or field is unusable.
 	 */
 	private function referencedSchema(ReferencedField $reference): Schema {
-		$parser = new ReferenceFilterParser(resolveSchema: fn (string $name): ?Schema => $this->findSchema(name: $name));
+		$parser = new ReferenceFilterParser(resolveSchema: fn (string $name): ?Schema => $this->schemaLookup->findSchema(name: $name));
 
 		return $parser->facetTarget(property: $reference->property, field: $reference->field, schema: $reference->schema);
 	}//end referencedSchema()
@@ -459,7 +402,7 @@ class RelatedRowQueryApplier {
 	 * @return RelatedRowFilter
 	 */
 	private function forwardFilter(ReferencedField $reference, Schema $referenced): RelatedRowFilter {
-		return $this->shapedForProperty(
+		return $this->filterReader->shapedForProperty(
 			schema: $reference->schema,
 			filter: new RelatedRowFilter(
 				schema: (string)$referenced->getId(),
@@ -576,8 +519,8 @@ class RelatedRowQueryApplier {
 	private function applyOne(RelatedRowApplyRun $run, RelatedRowFilter $filter): void {
 		$alias = sprintf('rel%d', $run->applied);
 		$run->applied++;
-		$schema   = $this->resolveSchema(name: $filter->schema);
-		$register = $this->registerFor(run: $run, filter: $filter);
+		$schema   = $this->schemaLookup->resolveSchema(name: $filter->schema);
+		$register = $this->schemaLookup->registerFor(run: $run, filter: $filter);
 		$relatedTable = $this->lookups->tableHandler->getTableNameForRegisterSchema(register: $register, schema: $schema);
 
 		if ($this->matchesNothing(run: $run, schema: $schema, register: $register) === true) {
@@ -646,242 +589,6 @@ class RelatedRowQueryApplier {
 	}//end subquery()
 
 	/**
-	 * Every `_related` and `_referenced` block in a query, inverse ones first.
-	 *
-	 * @param array<mixed> $query The request query.
-	 *
-	 * @return array<int, RelatedRowFilter> The filters.
-	 *
-	 * @throws InvalidArgumentException When a block is malformed.
-	 */
-	private function filtersIn(array $query): array {
-		$filters = [];
-		if (array_key_exists(RelatedRowFilterParser::KEY, $query) === true) {
-			$filters = (new RelatedRowFilterParser())->parse($query);
-		}
-
-		if (array_key_exists(RelatedRowFilterParser::FORWARD_KEY, $query) === true) {
-			$filters = array_merge(
-				$filters,
-				(new RelatedRowFilterParser(key: RelatedRowFilterParser::FORWARD_KEY))->parse($query)
-			);
-		}
-
-		return $filters;
-	}//end filtersIn()
-
-	/**
-	 * Every `_ref` block in a query, read against the queried schema.
-	 *
-	 * @param array<mixed>  $query    The request query.
-	 * @param Schema|null   $schema   The schema being queried.
-	 * @param Register|null $register The register the query runs in; a `$ref` slug resolves among its schemas first.
-	 *
-	 * @return array<int, RelatedRowFilter> The filters.
-	 *
-	 * A block the caller wrote wrongly (an unknown property or field, an unknown
-	 * operator, a register that cannot be found) is the caller's mistake, so it is
-	 * refused as a {@see RelatedRowFilterNotSupportedException}, which the API
-	 * answers with HTTP 400 naming the part; any other failure stays what it is.
-	 *
-	 * @throws RelatedRowFilterNotSupportedException When a block is unusable, or there is no schema to read it against.
-	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 */
-	private function referenceFiltersIn(array $query, ?Schema $schema, ?Register $register = null): array {
-		if (array_key_exists(ReferenceFilterParser::KEY, $query) === false) {
-			return [];
-		}
-
-		$schema = self::schemaToReadAgainst(schema: $schema);
-		$parser = new ReferenceFilterParser(resolveSchema: fn (string $name): ?Schema => $this->findSchema(name: $name, register: $register));
-		try {
-			return $this->shapedForProperties(schema: $schema, filters: $parser->parse(query: $query, schema: $schema));
-		} catch (RelatedRowFilterNotSupportedException $e) {
-			throw $e;
-		} catch (InvalidArgumentException $e) {
-			throw new RelatedRowFilterNotSupportedException(message: $e->getMessage(), code: 0, previous: $e);
-		}
-	}//end referenceFiltersIn()
-
-	/**
-	 * The queried schema a `_ref` block is read against, refused when there is none.
-	 *
-	 * Refuse rather than drop: without the queried schema the block cannot
-	 * be read, and answering without it would return the unfiltered set.
-	 *
-	 * @param Schema|null $schema The schema being queried.
-	 *
-	 * @return Schema
-	 *
-	 * @throws RelatedRowFilterNotSupportedException When there is no schema.
-	 */
-	private static function schemaToReadAgainst(?Schema $schema): Schema {
-		if ($schema === null) {
-			throw new RelatedRowFilterNotSupportedException(
-				message: ReferenceFilterParser::KEY . ' filters need the schema being queried; narrow the query to one schema.'
-			);
-		}
-
-		return $schema;
-	}//end schemaToReadAgainst()
-
-	/**
-	 * Every filter shaped by its reference property.
-	 *
-	 * @param Schema                       $schema  The schema being queried.
-	 * @param array<int, RelatedRowFilter> $filters The forward filters of the `_ref` blocks.
-	 *
-	 * @return array<int, RelatedRowFilter>
-	 */
-	private function shapedForProperties(Schema $schema, array $filters): array {
-		return array_map(
-			fn (RelatedRowFilter $filter): RelatedRowFilter => $this->shapedForProperty(schema: $schema, filter: $filter),
-			$filters
-		);
-	}//end shapedForProperties()
-
-	/**
-	 * The filter shaped by its reference property: through the list, and in the register it names.
-	 *
-	 * A property holding one uuid joins by equality; a property holding a list
-	 * joins by JSON containment, so the object matches when ANY referenced
-	 * object in its list satisfies every condition of the block. A property
-	 * naming a `register` reads the referenced schema there (D-4); without one
-	 * the referenced schema is read in the queried register.
-	 *
-	 * @param Schema           $schema The schema being queried.
-	 * @param RelatedRowFilter $filter The forward filter of one `_ref` block.
-	 *
-	 * @return RelatedRowFilter
-	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 */
-	private function shapedForProperty(Schema $schema, RelatedRowFilter $filter): RelatedRowFilter {
-		$config = ($schema->getProperties()[$filter->foreignKey] ?? []);
-		if (is_array($config) === false) {
-			return $filter;
-		}
-
-		return new RelatedRowFilter(
-			schema: $filter->schema,
-			foreignKey: $filter->foreignKey,
-			conditions: $filter->conditions,
-			direction: $filter->direction,
-			throughList: (($config['type'] ?? null) === 'array'),
-			register: ReferenceRegister::of(config: $config)
-		);
-	}//end shapedForProperty()
-
-	/**
-	 * The register a filter's related schema is read in: the one it names, else the queried one.
-	 *
-	 * 🔴 A REGISTER THAT CANNOT BE FOUND IS REFUSED, NOT REPLACED BY THE QUERIED
-	 * ONE. Reading the queried register instead would look the referenced
-	 * schema up in a table it does not live in and answer "nothing matches" to
-	 * a question that was never asked.
-	 *
-	 * @param RelatedRowApplyRun $run    The query and the queried register.
-	 * @param RelatedRowFilter   $filter The filter.
-	 *
-	 * @return Register The register.
-	 *
-	 * @throws InvalidArgumentException When the named register cannot be found.
-	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 */
-	private function registerFor(RelatedRowApplyRun $run, RelatedRowFilter $filter): Register {
-		$named = $filter->register;
-		if ($named === null || $named === (string)$run->register->getId()) {
-			return $run->register;
-		}
-
-		$register = $this->namedRegister(named: $named);
-		if ($register !== null) {
-			return $register;
-		}
-
-		throw new InvalidArgumentException(
-			sprintf('The register \'%s\' that property \'%s\' references cannot be found.', $named, $filter->foreignKey)
-		);
-	}//end registerFor()
-
-	/**
-	 * The register a reference property names, or null when it cannot be found.
-	 *
-	 * @param string $named The register's id, uuid or slug.
-	 *
-	 * @return Register|null
-	 */
-	private function namedRegister(string $named): ?Register {
-		$mapper = $this->lookups->registerMapper;
-		if ($mapper === null) {
-			return self::registerOfId(id: $named);
-		}
-
-		try {
-			return $mapper->find(id: $named);
-		} catch (\Throwable $e) {
-			$this->logger->debug(
-				message: '[RelatedRowQueryApplier] The register a reference property names was not found',
-				context: ['register' => $named, 'error' => $e->getMessage()]
-			);
-		}
-
-		return null;
-	}//end namedRegister()
-
-	/**
-	 * A register standing for a numeric id when there is no mapper to look it up, or null for any other name.
-	 *
-	 * @param string $id The name.
-	 *
-	 * @return Register|null
-	 */
-	private static function registerOfId(string $id): ?Register {
-		if (ctype_digit($id) === false) {
-			return null;
-		}
-
-		$register = new Register();
-		$register->setId((int)$id);
-		return $register;
-	}//end registerOfId()
-
-	/**
-	 * The schema a reference property's `$ref` names (slug, id or uuid), or null when none.
-	 *
-	 * A slug is looked up among the register's own schemas first: slugs are
-	 * unique within a register, not across the instance, so the register the
-	 * query runs in answers before the instance-wide lookup does.
-	 *
-	 * @param string        $name     The identifier.
-	 * @param Register|null $register The register the query runs in.
-	 *
-	 * @return Schema|null The schema.
-	 *
-	 * @spec openspec/specs/schema-slug-resolution/spec.md
-	 */
-	private function findSchema(string $name, ?Register $register = null): ?Schema {
-		$scoped = (new SchemaRefInRegister(schemas: $this->lookups->schemaMapper))->findInRegister(schemaRef: $name, register: $register);
-		if ($scoped !== null) {
-			return $scoped;
-		}
-
-		try {
-			return $this->resolveSchema(name: $name);
-		} catch (InvalidArgumentException $e) {
-			// Not a single slug or a numeric id: try it as a uuid below.
-		}
-
-		try {
-			return $this->lookups->schemaMapper->find(id: $name);
-		} catch (\Throwable $e) {
-			return null;
-		}
-	}//end findSchema()
-
-	/**
 	 * Bind a rendered clause's parameters, then narrow the query by it.
 	 *
 	 * @param IQueryBuilder                                         $qb       The query being built.
@@ -897,75 +604,4 @@ class RelatedRowQueryApplier {
 		$qb->andWhere($qb->createFunction($rendered['sql']));
 	}//end addClause()
 
-	/**
-	 * Resolve the schema a block names, or refuse the whole query.
-	 *
-	 * 🔑 A SCHEMA NOBODY CAN NAME IS A REFUSAL, NOT A SKIP. Dropping the block
-	 * would answer the unfiltered set to a narrow question, which is the exact
-	 * failure `RelatedRowFilterParser` was shaped against; making the lookup
-	 * lenient here would reintroduce it one layer down.
-	 *
-	 * @param string $name The schema slug or id from the filter.
-	 *
-	 * @return Schema The schema.
-	 *
-	 * @throws InvalidArgumentException When it cannot be resolved.
-	 */
-	private function resolveSchema(string $name): Schema {
-		$schema = ($this->schemaOfSlug(name: $name) ?? $this->schemaOfId(name: $name));
-		if ($schema !== null) {
-			return $schema;
-		}
-
-		throw new InvalidArgumentException(
-			sprintf('There is no schema called \'%s\' to filter related rows on.', $name)
-		);
-	}//end resolveSchema()
-
-	/**
-	 * The one schema a slug names, or null when none does.
-	 *
-	 * @param string $name The schema slug or id from the filter.
-	 *
-	 * @return Schema|null
-	 *
-	 * @throws InvalidArgumentException When more than one schema answers the slug.
-	 */
-	private function schemaOfSlug(string $name): ?Schema {
-		$bySlug = $this->lookups->schemaMapper->findBySlug(slug: $name, query: new ListQuery(limit: 2));
-		if (count($bySlug) > 1) {
-			// Two schemas answering one slug is ambiguous, and picking the first
-			// would silently filter against whichever happened to be created
-			// first.
-			throw new InvalidArgumentException(
-				sprintf('More than one schema is called \'%s\', so the related-row filter is ambiguous.', $name)
-			);
-		}
-
-		return ($bySlug[0] ?? null);
-	}//end schemaOfSlug()
-
-	/**
-	 * The schema a numeric name is the id of, or null when the name is no id or no schema has it.
-	 *
-	 * @param string $name The schema slug or id from the filter.
-	 *
-	 * @return Schema|null
-	 */
-	private function schemaOfId(string $name): ?Schema {
-		if (ctype_digit($name) === false) {
-			return null;
-		}
-
-		try {
-			return $this->lookups->schemaMapper->find(id: (int)$name);
-		} catch (\Throwable $e) {
-			$this->logger->debug(
-				message: '[RelatedRowQueryApplier] No schema with that id',
-				context: ['name' => $name, 'error' => $e->getMessage()]
-			);
-		}
-
-		return null;
-	}//end schemaOfId()
 }//end class

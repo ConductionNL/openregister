@@ -6424,3 +6424,6 @@ Service/RegisterSchemaObjectCounts.php,176,Service,Service,Service/RegisterSchem
 Service/Search/SearchHitTitle.php,70,Service,Platform,Platform/Service/Search/SearchHitTitle.php,0,,Core
 Service/Search/SearchHitExcerpt.php,75,Service,Platform,Platform/Service/Search/SearchHitExcerpt.php,0,,Core
 Service/Search/SearchHitFileUrl.php,37,Service,Platform,Platform/Service/Search/SearchHitFileUrl.php,0,,Core
+Service/Query/RelatedRowReadGuard.php,52,Service,Service,Service/Query/RelatedRowReadGuard.php,0,,Core
+Service/Query/RelatedRowSchemaLookup.php,99,Service,Service,Service/Query/RelatedRowSchemaLookup.php,0,,Core
+Service/Query/RelatedRowFilterReader.php,68,Service,Service,Service/Query/RelatedRowFilterReader.php,0,,Core
