@@ -263,6 +263,7 @@
 - Next (grep 'private (static )?function \w+\((\s*[^,()]+,){3}'): InterestAllocationService::line, CbcrFileService::generateAndLink, CbcrFiguresService::ledgerEntry, ImportPostingPayloads::entry, AccrualBooking::reverse, ObligationTaskBridge::writeVtodo, SelfBilledInvoiceIntake::draftInvoice, BankfeedIntakeService::ingestBatch, FinancialDocumentFinder::linked.
 
 ## cov claims
+- 2026-12-21T06:43:33Z dd-5 cov-shillinq-n-z: zzp-urencriterium-tracker, retainer-billing-management, wbso-uren-tagging-and-export
 
 ## 2026-12-20T19:58Z rn-8 (cov-shillinq-n-z)
 - shillinq#4071 (non-draft, into feature/test-coverage; branch feature/cov-shillinq-n-z-rn8-1220): 11 n-z scenarios proven (gate-19 1809 -> 1798 on the branch). Branch = feature/test-coverage + #4060's branch merged, so it shows #4060's commits until #4060 merges. Full PHPUnit 15827 OK.
@@ -326,3 +327,8 @@
 - shillinq#4083 (feature/fix-ics-vtimezone-transitions -> main, non-draft): two real defects found while covering. (1) IcsService VTIMEZONE emitted getTransitions()' opening state as a block, dropped the autumn change, wrote TZOFFSETFROM = TZOFFSETTO and DTSTART in UTC; fixed, goldens re-recorded. (2) Service.duration had no minimum, so -10 validated; bookings-service-catalog.json now declares minimum 0. Links ics-includes-vtimezone and negative-durations scenarios.
 - Vein that paid: tests whose @spec names openspec/changes/<spec>/ (not specs/) were missed by earlier finders; BarcodeLookupControllerTest, BookingNotificationService*Test, AppointmentGuardTest, AppointmentCreatedListenerTest had exact-fixture matches. Gate also counts scenarios in openspec/changes/*/specs/<spec>/ (hours-to-humaniq invoice scenarios live there).
 - Drift left uncovered: guards return bool, so scenarios demanding a refusal message stay open (create-appointment rejections, voorzieningen); notification rate limit should queue for admin review (code suppresses); audit failure wants retryCount 3 and SMTP reason (code: 2, 'all channels exhausted'); reorder alerts 'immediately' vs daily job; no draft-service filter; confirm-flow tokenString is stored hashed.
+
+## 2026-12-21T06:49:40Z cc-1 (sonnet)
+- Goal 1: main 6f4e041 CI green. Goal 2: uncovered 1759 -> 1750 via shillinq#4088 (feature/cov-shillinq-cc1-1221 -> feature/test-coverage, non-draft): payment-link webhook x4 (new unknown-gateway test), return address x2, time-intake reused/new batch, BBV duplicate code; all mutation-checked.
+- Not linked: fee-without-basis (mutation survived), multi-year raamovereenkomst (asserts count only), expense claim refused (message does not name ExpenseClaimEntry), country XX (no enum), file-storage scans (upload controllers exist).
+- Goal 4: shillinq#4089 (feature/refactor-shillinq-params-cc1-1221 -> feature/refactoring, non-draft): four lib/Repair private units 4 -> 3 params, one mutation each killed. Left: units that carry objectService + registerSlug + row + output need a value object (UnifyAnalyticalDimensions x2, DelegateSigningMigrationRepair, InitializeSettings seed templates, InitializeBbvAdministration). Perf not started.
