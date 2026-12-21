@@ -1,1 +1,1 @@
-2026-12-20T23:29:15Z dd-1 decidiq#3129 (non-draft -> feature/test-coverage): 5 register-level scenarios in PHPUnit, uncovered 919->914
+2026-12-21T04:55:40Z cc-8 decidiq#3134 merged (42), remainder decidiq#3137 (10, 864->854); decidiq#3135 fix migratedFromObject -> main
