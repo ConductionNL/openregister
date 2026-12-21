@@ -93,3 +93,4 @@
 - 2026-12-21T10:14:05Z rn-8 run-end 51m reason:other: about 50 min of work done (sandbox clock slow), lane closed at a clean point with #3538 ready lanes:perf-learniq
 2026-12-21T10:22:08Z rn-8 start
 2026-12-21T10:55:31Z rn-8 end app-keepiq green:promotion #2360 3 reds fixed in #2365 (awaits merge) scenarios:- perf:0 sig:18 units (5+12 gate findings, 1 long unit)
+2026-12-21T11:22:02Z rn-8 start
