@@ -41,9 +41,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Handoff;
 
-use DateTime;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\HandoffQueueEntry;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -52,14 +49,10 @@ use OCA\OpenRegister\Event\HandoffExecutedSource;
 use OCA\OpenRegister\Event\HandoffExecutedTarget;
 use OCA\OpenRegister\Exception\HandoffException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\AppPrincipalContext;
 use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
-use OCA\OpenRegister\Service\SystemOperationContext;
-use OCA\OpenRegister\Service\WriteCause;
-use OCP\IUser;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -107,6 +100,62 @@ class HandoffService implements HandoffServiceInterface {
 	public const AUDIT_DEQUEUED = 'handoff.dequeued';
 
 	/**
+	 * The contract binding helpers over this service's providers.
+	 *
+	 * @var HandoffBindings
+	 */
+	private readonly HandoffBindings $bindings;
+
+	/**
+	 * The compensation steps over this service's object access and ledger.
+	 *
+	 * @var HandoffCompensator
+	 */
+	private readonly HandoffCompensator $compensator;
+
+	/**
+	 * The provenance relation writer over this service's object access.
+	 *
+	 * @var HandoffProvenanceWriter
+	 */
+	private readonly HandoffProvenanceWriter $provenanceWriter;
+
+	/**
+	 * The audit row writer over this service's object access and ledger.
+	 *
+	 * @var HandoffAuditWriter
+	 */
+	private readonly HandoffAuditWriter $auditWriter;
+
+	/**
+	 * The `x-openregister-handoff` entries a schema declares.
+	 *
+	 * @var HandoffDeclarations
+	 */
+	private readonly HandoffDeclarations $declarations;
+
+	/**
+	 * The availability list of one object, and the source loader it shares with execute().
+	 *
+	 * @var HandoffAvailability
+	 */
+	private readonly HandoffAvailability $availability;
+
+	/**
+	 * Parks a queue-mode handoff whose kind has no provider.
+	 *
+	 * @var HandoffParking
+	 */
+	private readonly HandoffParking $parking;
+
+	/**
+	 * Drains parked queue entries as their requesting user.
+	 *
+	 * @var HandoffDrain
+	 */
+	private readonly HandoffDrain $drain;
+
+	/**
 	 * Wire the engine against the shipped OR capabilities it composes.
 	 *
 	 * @param HandoffObjectAccess $objects The source and target objects, under the caller's RBAC.
@@ -120,6 +169,21 @@ class HandoffService implements HandoffServiceInterface {
 		private readonly HandoffLedger $ledger,
 		private readonly HandoffRequesters $requesters,
 	) {
+		$this->bindings = new HandoffBindings(providers: $providers);
+		$this->compensator = new HandoffCompensator(objects: $objects, providers: $providers, ledger: $ledger);
+		$this->provenanceWriter = new HandoffProvenanceWriter(objects: $objects, providers: $providers);
+		$this->auditWriter = new HandoffAuditWriter(objects: $objects, providers: $providers, ledger: $ledger);
+		$this->declarations = new HandoffDeclarations();
+		$this->availability = new HandoffAvailability(objects: $objects, bindings: $this->bindings, ledger: $ledger, declarations: $this->declarations);
+		$this->parking = new HandoffParking(ledger: $ledger, requesters: $requesters);
+		$this->drain = new HandoffDrain(
+			execution: $this,
+			bindings: $this->bindings,
+			auditWriter: $this->auditWriter,
+			providers: $providers,
+			ledger: $ledger,
+			requesters: $requesters
+		);
 	}//end __construct()
 
 	/**
@@ -142,125 +206,8 @@ class HandoffService implements HandoffServiceInterface {
 	 */
 	#[\Override]
 	public function listAvailability(HandoffSourceRef $ref): array {
-		return $this->availabilityOf(source: $this->loadSource(ref: $ref));
+		return $this->availability->listAvailability(ref: $ref);
 	}//end listAvailability()
-
-	/**
-	 * Load a source object under the caller's RBAC (read guard, ADR-005).
-	 *
-	 * @param HandoffSourceRef $ref The source object as the caller names it.
-	 *
-	 * @return ObjectEntity The source object.
-	 *
-	 * @throws HandoffException When the object does not exist.
-	 * @throws \Exception       When the object cannot be read by the caller.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance would split it.
-	 */
-	private function loadSource(HandoffSourceRef $ref): ObjectEntity {
-		$source = (new WriteCause())->asLookup(fn () => $this->objects->objectService->find(
-			id: $ref->id,
-			options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema)
-		));
-		if ($source === null) {
-			throw new HandoffException(errorCode: HandoffException::NOT_DECLARED, message: 'Object not found.');
-		}
-
-		return $source;
-	}//end loadSource()
-
-	/**
-	 * One availability record per handoff the source's schema declares.
-	 *
-	 * @param ObjectEntity $source The source object.
-	 *
-	 * @return array<int, array<string, mixed>> One availability record per declared handoff.
-	 */
-	private function availabilityOf(ObjectEntity $source): array {
-		$sourceSchema = $this->objects->schemaMapper->find(id: (string)$source->getSchema());
-		$entries = $this->declaredHandoffs(schema: $sourceSchema);
-		$parked = $this->parkedByHandoffId(source: $source);
-
-		$availability = [];
-		foreach ($entries as $entry) {
-			$record = $this->declaredRecord(entry: $entry);
-			$handoffId = $record['id'];
-			if (isset($parked[$handoffId]) === true) {
-				$availability[] = $record + ['state' => 'queued', 'queueEntry' => $parked[$handoffId]->jsonSerialize()];
-				continue;
-			}
-
-			$availability[] = $record + $this->providerState(kindUri: $record['targetSemanticType'], source: $source);
-		}
-
-		return $availability;
-	}//end availabilityOf()
-
-	/**
-	 * The parked queue entries of a source object, keyed by handoff id.
-	 *
-	 * @param ObjectEntity $source The source object.
-	 *
-	 * @return array<string, HandoffQueueEntry> The parked entries by handoff id.
-	 */
-	private function parkedByHandoffId(ObjectEntity $source): array {
-		$parked = [];
-		foreach ($this->ledger->queueMapper->findParkedForObject(sourceObjectUuid: (string)$source->getUuid()) as $entry) {
-			$parked[$entry->getHandoffId()] = $entry;
-		}
-
-		return $parked;
-	}//end parkedByHandoffId()
-
-	/**
-	 * The declared part of one availability record: id, kind, trigger and degradation mode.
-	 *
-	 * @param array<string, mixed> $entry The declared handoff entry.
-	 *
-	 * @return array{id: string, targetSemanticType: string, trigger: string, whenUnavailable: string} The record.
-	 */
-	private function declaredRecord(array $entry): array {
-		return [
-			'id' => (string)($entry['id'] ?? ''),
-			'targetSemanticType' => (string)($entry['targetSemanticType'] ?? ''),
-			'trigger' => (string)($entry['trigger'] ?? 'manual'),
-			'whenUnavailable' => (string)($entry['whenUnavailable'] ?? 'hide'),
-		];
-	}//end declaredRecord()
-
-	/**
-	 * The `available` / `unavailable` part of one availability record.
-	 *
-	 * @param string       $kindUri The target kind URI.
-	 * @param ObjectEntity $source  The source object (its register biases the provider tie-break).
-	 *
-	 * @return array<string, mixed> The state and either the provider or the unavailability reason.
-	 */
-	private function providerState(string $kindUri, ObjectEntity $source): array {
-		$provider = $this->bindings()->resolveProvider(kindUri: $kindUri, consumingRegisterId: (int)$source->getRegister());
-		if ($provider === null) {
-			return [
-				'state' => 'unavailable',
-				'reason' => HandoffException::PROVIDER_UNAVAILABLE,
-			];
-		}
-
-		return ['state' => 'available', 'provider' => $this->providerSummary(provider: $provider)];
-	}//end providerState()
-
-	/**
-	 * The provider schema as the availability list shows it: its slug (or id) and title.
-	 *
-	 * @param Schema $provider The provider schema.
-	 *
-	 * @return array{schema: string, title: string|null}
-	 */
-	private function providerSummary(Schema $provider): array {
-		return [
-			'schema' => ($provider->getSlug() ?? (string)$provider->getId()),
-			'title' => $provider->getTitle(),
-		];
-	}//end providerSummary()
 
 	/**
 	 * Execute a declared handoff on a source object (or park it, queue mode).
@@ -405,15 +352,15 @@ class HandoffService implements HandoffServiceInterface {
 		$plan = $this->checkedPlan(request: $request);
 
 		// 3. Resolve the provider (complete-binding filter on the resolver result).
-		$provider = $this->bindings()->resolveProvider(kindUri: $plan->kindUri(), consumingRegisterId: (int)$plan->source->getRegister());
+		$provider = $this->bindings->resolveProvider(kindUri: $plan->kindUri(), consumingRegisterId: (int)$plan->source->getRegister());
 		if ($provider === null) {
-			return $this->degrade(plan: $plan);
+			return $this->parking->park(plan: $plan);
 		}
 
 		$targetRegister = $this->providers->semanticTypeResolver->findRegisterForSchema(schema: $provider);
 		if ($targetRegister === null) {
 			// An orphaned provider schema cannot receive objects — same degradation path.
-			return $this->degrade(plan: $plan);
+			return $this->parking->park(plan: $plan);
 		}
 
 		// 4. RBAC pre-check: create on the resolved target schema, as the caller — typed 403 before any write.
@@ -507,7 +454,7 @@ class HandoffService implements HandoffServiceInterface {
 		try {
 			(new HandoffSourceUpdate(objects: $this->objects))->applyOnSuccess(plan: $run->plan);
 		} catch (\Throwable $e) {
-			$this->compensator()->compensate(target: $run->target);
+			$this->compensator->compensate(target: $run->target);
 			throw $e;
 		}
 	}//end applyOnSuccessOrCompensate()
@@ -560,11 +507,11 @@ class HandoffService implements HandoffServiceInterface {
 	 * @throws HandoffException When the object does not exist or declares no such handoff.
 	 */
 	private function plan(HandoffRequest $request): HandoffPlan {
-		$source = $this->loadSource(ref: $request->source);
+		$source = $this->availability->loadSource(ref: $request->source);
 		$sourceSchema = $this->objects->schemaMapper->find(id: (string)$source->getSchema());
 
 		// The declared entry — `handoff-not-declared` when absent.
-		$entry = $this->declaredHandoff(schema: $sourceSchema, handoffId: $request->handoffId);
+		$entry = $this->declarations->byId(schema: $sourceSchema, handoffId: $request->handoffId);
 		if ($entry === null) {
 			throw $this->notDeclared(schema: $sourceSchema, handoffId: $request->handoffId);
 		}
@@ -600,14 +547,14 @@ class HandoffService implements HandoffServiceInterface {
 	 * @return array<string, mixed> The target object data.
 	 */
 	private function targetData(HandoffPlan $plan, Schema $provider): array {
-		$provenance = $this->bindings()->buildProvenance(source: $plan->source, sourceSchema: $plan->sourceSchema);
+		$provenance = $this->bindings->buildProvenance(source: $plan->source, sourceSchema: $plan->sourceSchema);
 		$contractData = $this->providers->mappingEvaluator->evaluate(
 			mapping: (array)($plan->entry['mapping'] ?? []),
 			source: new HandoffMappingSource(data: $plan->source->getObject(), provenance: $provenance)
 		);
 
-		return $this->bindings()->translateThroughBinding(
-			fieldMap: $this->bindings()->bindingFieldMap(provider: $provider, kindUri: $plan->kindUri()),
+		return $this->bindings->translateThroughBinding(
+			fieldMap: $this->bindings->bindingFieldMap(provider: $provider, kindUri: $plan->kindUri()),
 			contractData: $contractData
 		);
 	}//end targetData()
@@ -626,13 +573,13 @@ class HandoffService implements HandoffServiceInterface {
 	private function recordProvenance(HandoffRun $run, array $sourceSnapshot): void {
 		$this->ledger->db->beginTransaction();
 		try {
-			$this->provenanceWriter()->writeProvenanceRelations(run: $run);
-			$this->auditWriter()->writeAuditRows(run: $run);
+			$this->provenanceWriter->writeProvenanceRelations(run: $run);
+			$this->auditWriter->writeAuditRows(run: $run);
 
 			$this->ledger->db->commit();
 		} catch (\Throwable $e) {
 			$this->ledger->db->rollBack();
-			$this->compensator()->compensate(target: $run->target, restore: $this->sourceRestore(plan: $run->plan, sourceSnapshot: $sourceSnapshot));
+			$this->compensator->compensate(target: $run->target, restore: $this->sourceRestore(plan: $run->plan, sourceSnapshot: $sourceSnapshot));
 			throw $e;
 		}//end try
 	}//end recordProvenance()
@@ -720,300 +667,8 @@ class HandoffService implements HandoffServiceInterface {
 	 */
 	#[\Override]
 	public function drainParked(?string $kindUri = null): array {
-		$entries = $this->parkedEntries(kindUri: $kindUri);
-
-		$summary = [
-			'drained' => 0,
-			'failed' => 0,
-			'skipped' => 0,
-		];
-
-		foreach ($entries as $entry) {
-			$summary[$this->drainOutcome(entry: $entry)]++;
-		}
-
-		return $summary;
+		return $this->drain->drainParked(kindUri: $kindUri);
 	}//end drainParked()
-
-	/**
-	 * The parked queue entries to drain.
-	 *
-	 * @param string|null $kindUri Only entries parked for this kind (null = all parked kinds).
-	 *
-	 * @return HandoffQueueEntry[] The parked entries.
-	 */
-	private function parkedEntries(?string $kindUri): array {
-		if ($kindUri !== null) {
-			return $this->ledger->queueMapper->findParkedByKind(kindUri: $kindUri);
-		}
-
-		return $this->ledger->queueMapper->findParked();
-	}//end parkedEntries()
-
-	/**
-	 * Drain one parked entry and name its summary bucket.
-	 *
-	 * @param HandoffQueueEntry $entry The parked entry.
-	 *
-	 * @return string `skipped` (still no provider, or inside a system-operation scope), `drained` or `failed`.
-	 */
-	private function drainOutcome(HandoffQueueEntry $entry): string {
-		// Inside a system-operation scope every permission check passes, so the
-		// requester's own rights could not be re-evaluated: leave it parked.
-		if ((new SystemOperationContext())->isActive() === true) {
-			return 'skipped';
-		}
-
-		// Cheap pre-check: still no provider → leave parked.
-		$this->providers->semanticTypeResolver->clearCache();
-		if ($this->bindings()->resolveProvider(kindUri: $entry->getTargetKind(), consumingRegisterId: $entry->getSourceRegister()) === null) {
-			return 'skipped';
-		}
-
-		if ($this->drainEntry(entry: $entry) === true) {
-			return 'drained';
-		}
-
-		return 'failed';
-	}//end drainOutcome()
-
-	/**
-	 * Drain a single parked entry as its recorded requesting user.
-	 *
-	 * @param HandoffQueueEntry $entry The parked entry.
-	 *
-	 * @return bool True when the entry executed; false when it failed (status updated accordingly).
-	 *
-	 * @spec openspec/specs/semantic-object-handoff/spec.md
-	 *   (Scenario: No provider installed, queue mode)
-	 */
-	private function drainEntry(HandoffQueueEntry $entry): bool {
-		$entry->setAttempt($entry->getAttempt() + 1);
-		$entry->setLastAttemptAt(new DateTime());
-
-		$requester = $this->requesters->userManager->get($entry->getRequestingUser());
-		if ($requester === null) {
-			$entry->setStatus(HandoffQueueEntry::STATUS_FAILED_PERMISSION);
-			$entry->setLastError('Requesting user no longer exists.');
-			$this->ledger->queueMapper->update(entity: $entry);
-			return false;
-		}
-
-		return $this->replayAs(entry: $entry, requester: $requester);
-	}//end drainEntry()
-
-	/**
-	 * Replay an entry as its requesting user, restoring the session user afterwards.
-	 *
-	 * @param HandoffQueueEntry $entry     The parked entry.
-	 * @param IUser             $requester The recorded requesting user.
-	 *
-	 * @return bool True when the entry executed; false when it failed (status updated accordingly).
-	 */
-	private function replayAs(HandoffQueueEntry $entry, IUser $requester): bool {
-		$previousUser = $this->requesters->userSession->getUser();
-		$this->requesters->userSession->setUser($requester);
-
-		try {
-			$this->replayEntry(entry: $entry);
-			$this->markDrained(entry: $entry);
-			return true;
-		} catch (\Throwable $e) {
-			$this->markDrainFailed(entry: $entry, error: $e);
-			return false;
-		} finally {
-			$this->requesters->userSession->setUser($previousUser);
-		}//end try
-
-	}//end replayAs()
-
-	/**
-	 * Re-run the parked handoff of an entry (deferred, under its recorded correlation id).
-	 *
-	 * @param HandoffQueueEntry $entry The parked entry.
-	 *
-	 * @return void
-	 */
-	private function replayEntry(HandoffQueueEntry $entry): void {
-		$this->execute(
-			register: (string)$entry->getSourceRegister(),
-			schema: (string)$entry->getSourceSchema(),
-			id: $entry->getSourceObjectUuid(),
-			handoffId: $entry->getHandoffId(),
-			deferred: true,
-			correlationId: $entry->getCorrelationId()
-		);
-	}//end replayEntry()
-
-	/**
-	 * Mark an entry executed and audit the dequeue on its source.
-	 *
-	 * @param HandoffQueueEntry $entry The drained entry.
-	 *
-	 * @return void
-	 */
-	private function markDrained(HandoffQueueEntry $entry): void {
-		$entry->setStatus(HandoffQueueEntry::STATUS_EXECUTED);
-		$entry->setExecutedAt(new DateTime());
-		$entry->setLastError(null);
-		$this->ledger->queueMapper->update(entity: $entry);
-
-		$this->auditWriter()->auditDequeued(entry: $entry);
-	}//end markDrained()
-
-	/**
-	 * Mark an entry failed and notify its requester. RBAC re-evaluated at drain time
-	 * refusing is `failed-permission` (never escalate); any other failure is `failed-validation`.
-	 *
-	 * @param HandoffQueueEntry $entry The entry that failed to drain.
-	 * @param \Throwable        $error The failure.
-	 *
-	 * @return void
-	 */
-	private function markDrainFailed(HandoffQueueEntry $entry, \Throwable $error): void {
-		$status = HandoffQueueEntry::STATUS_FAILED_VALIDATION;
-		if ($error instanceof NotAuthorizedException) {
-			$status = HandoffQueueEntry::STATUS_FAILED_PERMISSION;
-		}
-
-		$entry->setStatus($status);
-		$entry->setLastError($error->getMessage());
-		$this->ledger->queueMapper->update(entity: $entry);
-		(new HandoffDrainFailureNotifier(requesters: $this->requesters, ledger: $this->ledger))->notifyDrainFailure(entry: $entry);
-	}//end markDrainFailed()
-
-	/**
-	 * Degrade when no provider implements the kind: `hide` → typed
-	 * provider-unavailable error (409-class, never 5xx); `queue` → park a
-	 * durable queue entry + audit + 202-style parked result.
-	 *
-	 * @param HandoffPlan $plan The plan whose kind has no provider.
-	 *
-	 * @return array<string, mixed> The parked result (queue mode only).
-	 *
-	 * @throws HandoffException In hide mode (provider unavailable).
-	 *
-	 * @spec openspec/specs/semantic-object-handoff/spec.md
-	 *   (Scenario: No provider installed, hide mode)
-	 */
-	private function degrade(HandoffPlan $plan): array {
-		$this->assertMayQueue(plan: $plan);
-		$queueEntry = $this->ledger->queueMapper->insert(entity: $this->newQueueEntry(plan: $plan));
-		$this->auditQueued(plan: $plan, queueEntry: $queueEntry);
-
-		return [
-			'status' => 'parked',
-			'correlationId' => $queueEntry->getCorrelationId(),
-			'queueEntry' => $queueEntry->jsonSerialize(),
-		];
-
-	}//end degrade()
-
-	/**
-	 * Refuse with `provider-unavailable` unless the entry queues and no app asked.
-	 *
-	 * @param HandoffPlan $plan The handoff plan.
-	 *
-	 * @return void
-	 *
-	 * @throws HandoffException When the handoff may not be parked.
-	 */
-	private function assertMayQueue(HandoffPlan $plan): void {
-		$mode = (string)($plan->entry['whenUnavailable'] ?? 'hide');
-		if ($mode !== 'queue' || $plan->request->appId !== null) {
-			throw new HandoffException(
-				errorCode: HandoffException::PROVIDER_UNAVAILABLE,
-				message: sprintf('No installed schema implements "%s"; the source object keeps working standalone.', $plan->kindUri())
-			);
-		}
-	}//end assertMayQueue()
-
-	/**
-	 * A parked queue entry for a plan, requested by the current user under a fresh correlation id.
-	 *
-	 * @param HandoffPlan $plan The plan whose kind has no provider.
-	 *
-	 * @return HandoffQueueEntry The entry, not yet inserted.
-	 */
-	private function newQueueEntry(HandoffPlan $plan): HandoffQueueEntry {
-		$source = $plan->source;
-
-		$queueEntry = new HandoffQueueEntry();
-		$queueEntry->setSourceObjectUuid((string)$source->getUuid());
-		$queueEntry->setSourceRegister((int)$source->getRegister());
-		$queueEntry->setSourceSchema((int)$source->getSchema());
-		$queueEntry->setHandoffId($plan->request->handoffId);
-		$queueEntry->setTargetKind($plan->kindUri());
-		$queueEntry->setRequestingUser(($this->requesters->userSession->getUser()?->getUID() ?? ''));
-		$queueEntry->setCorrelationId(Uuid::v4()->toRfc4122());
-		$queueEntry->setMappingHash(hash('sha256', (string)json_encode($plan->entry['mapping'] ?? [])));
-		$queueEntry->setStatus(HandoffQueueEntry::STATUS_PARKED);
-		// Explicit setter (not just the constructor default) so QBMapper marks
-		// the column as updated and includes it in the INSERT.
-		$queueEntry->setCreated(new DateTime());
-
-		return $queueEntry;
-	}//end newQueueEntry()
-
-	/**
-	 * Audit the parking of a handoff on its source object.
-	 *
-	 * @param HandoffPlan       $plan       The plan whose kind has no provider.
-	 * @param HandoffQueueEntry $queueEntry The inserted queue entry.
-	 *
-	 * @return void
-	 */
-	private function auditQueued(HandoffPlan $plan, HandoffQueueEntry $queueEntry): void {
-		$this->ledger->auditTrailMapper->recordObjectEvent(
-			event: new ObjectAuditEvent(
-				object: $plan->source,
-				action: self::AUDIT_QUEUED,
-				context: [
-					'handoffId' => $plan->request->handoffId,
-					'targetKind' => $plan->kindUri(),
-					'correlationId' => $queueEntry->getCorrelationId(),
-					'deferred' => true,
-					'parkedAt' => $queueEntry->getCreated()->format('c'),
-				]
-			)
-		);
-	}//end auditQueued()
-
-	/**
-	 * The contract binding helpers over this service's providers.
-	 *
-	 * @return HandoffBindings The helpers.
-	 */
-	private function bindings(): HandoffBindings {
-		return new HandoffBindings(providers: $this->providers);
-	}//end bindings()
-
-	/**
-	 * The compensation steps over this service's object access and ledger.
-	 *
-	 * @return HandoffCompensator The steps.
-	 */
-	private function compensator(): HandoffCompensator {
-		return new HandoffCompensator(objects: $this->objects, providers: $this->providers, ledger: $this->ledger);
-	}//end compensator()
-
-	/**
-	 * The provenance relation writer over this service's object access.
-	 *
-	 * @return HandoffProvenanceWriter The writer.
-	 */
-	private function provenanceWriter(): HandoffProvenanceWriter {
-		return new HandoffProvenanceWriter(objects: $this->objects, providers: $this->providers);
-	}//end provenanceWriter()
-
-	/**
-	 * The audit row writer over this service's object access and ledger.
-	 *
-	 * @return HandoffAuditWriter The writer.
-	 */
-	private function auditWriter(): HandoffAuditWriter {
-		return new HandoffAuditWriter(objects: $this->objects, providers: $this->providers, ledger: $this->ledger);
-	}//end auditWriter()
 
 	/**
 	 * All `x-openregister-handoff` entries declared on a schema.
@@ -1027,40 +682,6 @@ class HandoffService implements HandoffServiceInterface {
 	 */
 	#[\Override]
 	public function declaredHandoffs(Schema $schema): array {
-		$configuration = ($schema->getConfiguration() ?? []);
-		$annotation = ($configuration['x-openregister-handoff'] ?? null);
-		if (is_array($annotation) === false) {
-			return [];
-		}
-
-		$entries = [];
-		foreach ($annotation as $entry) {
-			if (is_array($entry) === true && is_string($entry['id'] ?? null) === true) {
-				$entries[] = $entry;
-			}
-		}
-
-		return $entries;
+		return $this->declarations->all(schema: $schema);
 	}//end declaredHandoffs()
-
-	/**
-	 * One declared handoff entry by id, or null.
-	 *
-	 * @param Schema $schema The source schema.
-	 * @param string $handoffId The entry id.
-	 *
-	 * @return array<string, mixed>|null The entry, or null when not declared.
-	 *
-	 * @spec openspec/specs/semantic-object-handoff/spec.md
-	 *   (Scenario: Execute endpoint on an object whose schema declares no handoffs)
-	 */
-	private function declaredHandoff(Schema $schema, string $handoffId): ?array {
-		foreach ($this->declaredHandoffs(schema: $schema) as $entry) {
-			if (($entry['id'] ?? null) === $handoffId) {
-				return $entry;
-			}
-		}
-
-		return null;
-	}//end declaredHandoff()
 }//end class

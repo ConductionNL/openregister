@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Handoff;
 
 use DateTime;
 use OCA\OpenRegister\Db\HandoffQueueEntry;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCP\Notification\INotification;
 
 /**
@@ -44,6 +45,29 @@ final class HandoffDrainFailureNotifier {
 		private readonly HandoffLedger $ledger,
 	) {
 	}//end __construct()
+
+	/**
+	 * Mark an entry failed and notify its requester. RBAC re-evaluated at drain time
+	 * refusing is `failed-permission` (never escalate); any other failure is `failed-validation`.
+	 *
+	 * @param HandoffQueueEntry $entry The entry that failed to drain.
+	 * @param \Throwable        $error The failure.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
+	 */
+	public function markFailed(HandoffQueueEntry $entry, \Throwable $error): void {
+		$status = HandoffQueueEntry::STATUS_FAILED_VALIDATION;
+		if ($error instanceof NotAuthorizedException) {
+			$status = HandoffQueueEntry::STATUS_FAILED_PERMISSION;
+		}
+
+		$entry->setStatus($status);
+		$entry->setLastError($error->getMessage());
+		$this->ledger->queueMapper->update(entity: $entry);
+		$this->notifyDrainFailure(entry: $entry);
+	}//end markFailed()
 
 	/**
 	 * Notify the requester that their parked handoff failed at drain time.
