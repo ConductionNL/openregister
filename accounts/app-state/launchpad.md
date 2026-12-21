@@ -409,3 +409,8 @@
 - Setup that worked: composer-local.json (no roave/phpstan/hydra/cyclonedx) + COMPOSER=composer-local.json composer update --prefer-dist --no-scripts --no-plugins about 9 min; ln -sfn /opt/conduction-knowledge vendor/conduction/hydra-gates for phpcs; vendor/bin/phpunit -c phpunit-stubs.xml; npm ci 20 s.
 - Next: remaining uncovered by spec: embedded-analytics 22, demo-data-showcases 36 (mostly visual), launchpad-compliance-audit-panel 11, platform-baseline 9, enterprise-security-access 8; check those for PHPUnit-drivable ones first.
 - 2026-12-21T15:58Z rn-2 addendum: embedded-analytics 7.5 (bucket refill) states 10 burst + 30 refilled - 8 = 32 capacity, which a capped token bucket (RateLimitService burst = capacity) can never reach: spec arithmetic drift, do not link. 7.6/2.8 (query vs Bearer limit) have no code in RateLimitService (one policy per token). Compliance-audit-panel / enterprise-security-access scenarios untouched.
+
+## 2026-12-21T17:05:55Z rn-4 (sonnet) app-launchpad
+- Goal 1: main f7bdc67b no failed check; no CONFLICTING PR.
+- Goal 2: launchpad#4599 (feature/cov-launchpad-rn4-1221 -> feature/test-coverage, non-draft): EgressGuard escape hatch in HealthPingService::attemptPing, 2 tests, mutant killed. platform-baseline, enterprise-security-access and compliance-audit-panel scenarios are all linked or excluded as never built; nothing else PHPUnit-drivable found there.
+- Other apps' main reds (planninq, portaliq, humaniq, pipelinq, stackiq) each already have an open fix PR waiting for merge.
