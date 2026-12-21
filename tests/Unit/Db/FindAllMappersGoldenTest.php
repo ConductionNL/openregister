@@ -346,7 +346,7 @@ final class FindAllMappersGoldenTest extends TestCase {
 	 */
 	private function invokePrivate(string $method, Register $register): Register {
 		$register = clone $register;
-		$rules = (new ReflectionMethod(RegisterMapper::class, 'writeRules'))->invoke($this->registerMapper(persona: self::personas()['admin']));
+		$rules = (new \ReflectionProperty(RegisterMapper::class, 'writeRules'))->getValue($this->registerMapper(persona: self::personas()['admin']));
 		$owner = [
 			'cleanObject' => 'clean',
 		];
