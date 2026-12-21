@@ -54,16 +54,6 @@ use Psr\Log\LoggerInterface;
 class UpdateFileHandler {
 
 	/**
-	 * Number of leading bytes read from a stream resource for the magic-byte
-	 * executable check. Executable signatures live at offset 0, so a small
-	 * bounded prefix gives full parity with the string path without buffering
-	 * the whole file into memory.
-	 *
-	 * @var int
-	 */
-	private const EXECUTABLE_MAGIC_BYTE_PREFIX_LENGTH = 512;
-
-	/**
 	 * Reference to FileService for cross-handler coordination (circular dependency break).
 	 *
 	 * @var FileHandlerSupportInterface|null
@@ -111,75 +101,8 @@ class UpdateFileHandler {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function updateFileMetadata(FileMetadataChange $change): \OCA\OpenRegister\Files\Db\File {
-		$entity = $this->writeMetadata(fileId: $change->fileId, values: $change->values());
-		$this->logMetadataUpdate(fileId: $change->fileId, values: $change->values());
-		return $entity;
+		return (new FileMetadataWriter(fileMapper: $this->fileMapper, logger: $this->logger))->write(change: $change);
 	}//end updateFileMetadata()
-
-	/**
-	 * Write the given OR-side metadata fields, in the order description, category, labels.
-	 *
-	 * @param int                  $fileId The Nextcloud filecache fileid.
-	 * @param array<string, mixed> $values The description, category and labels; null skips a field.
-	 *
-	 * @return \OCA\OpenRegister\Files\Db\File The entity after the last write.
-	 *
-	 * @throws Exception When the FileMapper is not wired (legacy fixtures).
-	 */
-	private function writeMetadata(int $fileId, array $values): \OCA\OpenRegister\Files\Db\File {
-		$mapper = $this->metadataMapper();
-		$entity = $mapper->findOrCreateByFileId(fileId: $fileId);
-		if ($values['description'] !== null) {
-			$entity = $mapper->setDescriptionForFile(fileId: $fileId, description: $values['description']);
-		}
-
-		if ($values['category'] !== null) {
-			$entity = $mapper->setCategoryForFile(fileId: $fileId, category: $values['category']);
-		}
-
-		if ($values['labels'] !== null) {
-			$entity = $mapper->setLabelsForFile(fileId: $fileId, labels: $values['labels']);
-		}
-
-		return $entity;
-	}//end writeMetadata()
-
-	/**
-	 * The OR-side metadata mapper.
-	 *
-	 * @return \OCA\OpenRegister\Files\Db\FileMapperInterface The mapper.
-	 *
-	 * @throws Exception When the FileMapper is not wired (legacy fixtures).
-	 */
-	private function metadataMapper(): \OCA\OpenRegister\Files\Db\FileMapperInterface {
-		if ($this->fileMapper === null) {
-			throw new Exception('FileMapper is not wired; cannot update OR-side metadata');
-		}
-
-		return $this->fileMapper;
-	}//end metadataMapper()
-
-	/**
-	 * Log which OR-side metadata fields a write touched.
-	 *
-	 * @param int                  $fileId The Nextcloud filecache fileid.
-	 * @param array<string, mixed> $values The description, category and labels; null was skipped.
-	 *
-	 * @return void
-	 */
-	private function logMetadataUpdate(int $fileId, array $values): void {
-		$this->logger->debug(
-			message: "[UpdateFileHandler] OR-side metadata updated for file $fileId",
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'fileId' => $fileId,
-				'descriptionTouched' => ($values['description'] !== null),
-				'categoryTouched' => ($values['category'] !== null),
-				'labelsTouched' => ($values['labels'] !== null),
-			]
-		);
-	}//end logMetadataUpdate()
 
 	/**
 	 * Set the FileService instance for cross-handler coordination.
@@ -609,7 +532,7 @@ class UpdateFileHandler {
 	 * @throws Exception When the content cannot be written
 	 */
 	private function writeContentIfChanged(File $file, mixed $content): void {
-		if ($file->hash(type: 'md5') === $this->contentMd5(content: $content)) {
+		if ($file->hash(type: 'md5') === (new FileContentBytes())->md5Of(content: $content)) {
 			return;
 		}
 
@@ -620,27 +543,6 @@ class UpdateFileHandler {
 			throw new Exception("Can't write content to file: " . $e->getMessage());
 		}
 	}//end writeContentIfChanged()
-
-	/**
-	 * The md5 of incoming content; a stream is hashed chunk by chunk and rewound.
-	 *
-	 * @param mixed $content A byte string or a readable stream resource
-	 *
-	 * @return string The md5 hex digest
-	 */
-	private function contentMd5(mixed $content): string {
-		if (is_resource($content) === false) {
-			// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- Md5 is the checksum Nextcloud stores for the file, compared to skip an unchanged write.
-			return md5(string: $content);
-		}
-
-		$hashContext = hash_init('md5');
-		hash_update_stream($hashContext, $content);
-		$md5 = hash_final($hashContext);
-		rewind($content);
-
-		return $md5;
-	}//end contentMd5()
 
 	/**
 	 * Validate and write content to a file, then hand ownership to OpenRegister.
@@ -656,8 +558,9 @@ class UpdateFileHandler {
 	 * @throws NotPermittedException When the session may not write the file
 	 */
 	private function writeContent(File $file, mixed $content): void {
-		$content = $this->decodedBase64(content: $content);
-		$this->guards->fileValidHandler->blockExecutableFile(fileName: $file->getName(), fileContent: $this->executableCheckBytes(content: $content));
+		$bytes   = new FileContentBytes();
+		$content = $bytes->decoded(content: $content);
+		$this->guards->fileValidHandler->blockExecutableFile(fileName: $file->getName(), fileContent: $bytes->checkBytes(content: $content));
 		$this->assertWritable(file: $file);
 
 		$file->putContent(data: $content);
@@ -666,51 +569,6 @@ class UpdateFileHandler {
 		$this->guards->fileOwnershipHandler->transferFileOwnershipIfNeeded($file);
 		$this->checksum?->record(file: $file);
 	}//end writeContent()
-
-	/**
-	 * String content decoded when it is base64; a stream resource, or a string
-	 * that is not base64 (raw bytes), as given.
-	 *
-	 * The strict decode answers false for raw bytes; that false must not reach
-	 * base64_encode(), which only takes a string (it threw a TypeError, so an
-	 * update with raw content always failed with 500).
-	 *
-	 * @param mixed $content A byte string or a readable stream resource
-	 *
-	 * @return mixed The content to write
-	 */
-	private function decodedBase64(mixed $content): mixed {
-		if (is_string($content) === false) {
-			return $content;
-		}
-
-		$decoded = base64_decode($content, true);
-		if ($decoded !== false && base64_encode($decoded) === $content) {
-			return $decoded;
-		}
-
-		return $content;
-	}//end decodedBase64()
-
-	/**
-	 * The bytes the executable check reads: a string as given, a stream's bounded prefix.
-	 *
-	 * Executable signatures live at offset 0, so for a stream only a bounded prefix
-	 * is read, and the stream is rewound before writing.
-	 *
-	 * @param mixed $content A byte string or a readable stream resource
-	 *
-	 * @return mixed The bytes to check
-	 */
-	private function executableCheckBytes(mixed $content): mixed {
-		$execCheckBytes = $content;
-		if (is_resource($content) === true) {
-			$execCheckBytes = (string)fread($content, self::EXECUTABLE_MAGIC_BYTE_PREFIX_LENGTH);
-			rewind($content);
-		}
-
-		return $execCheckBytes;
-	}//end executableCheckBytes()
 
 	/**
 	 * Refuse a write the session may not make.

@@ -7146,6 +7146,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/FileChecksum[.]php$'
         - type: directory
+          value: 'lib/Service/File/FileContentBytes[.]php$'
+        - type: directory
           value: 'lib/Service/File/FileContentChange[.]php$'
         - type: directory
           value: 'lib/Service/File/FileContentHandlers[.]php$'
@@ -7167,6 +7169,8 @@ deptrac:
           value: 'lib/Service/File/FileLockHandler[.]php$'
         - type: directory
           value: 'lib/Service/File/FileMetadataChange[.]php$'
+        - type: directory
+          value: 'lib/Service/File/FileMetadataWriter[.]php$'
         - type: directory
           value: 'lib/Service/File/FileNodeHandlers[.]php$'
         - type: directory
