@@ -68,3 +68,4 @@
 2026-12-21T21:37:11Z cb-1 start
 2026-12-21T21:46:05Z cb-1 end app-dossiq green:yes scenarios:- perf:0 sig:2 units (#10213)
 - 2026-12-21T21:46:05Z cb-1 run-end 24m reason:other: sandbox delays and repeated check-in interruptions; pushed #10213 and stopped, remaining units are public multi-caller refactors listed in app-state/dossiq.md lanes:app-dossiq
+2026-12-21T22:38:50Z cb-1 start
