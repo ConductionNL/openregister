@@ -4672,6 +4672,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Form/JourneyRunService[.]php$'
         - type: directory
+          value: 'lib/Service/Form/JourneyRunStore[.]php$'
+        - type: directory
           value: 'lib/Service/Form/JourneyStepCommit[.]php$'
         - type: directory
           value: 'lib/Service/Form/JourneyStepContext[.]php$'

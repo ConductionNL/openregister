@@ -24,9 +24,7 @@ namespace OCA\OpenRegister\Service\Form;
 
 use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IL10N;
-use Throwable;
 
 /**
  * A run of a journey with no run object of its own (decisions 179 and 180).
@@ -62,11 +60,11 @@ class JourneyRunService {
 	private const TOKEN_BYTES = 32;
 
 	/**
-	 * Commits a step whose writes repeat per list item.
+	 * Reads the journey and writes what a step commits or saves.
 	 *
-	 * @var JourneyRepeatingCommit
+	 * @var JourneyRunStore
 	 */
-	private readonly JourneyRepeatingCommit $repeating;
+	private readonly JourneyRunStore $store;
 
 	/**
 	 * Wire the run.
@@ -82,7 +80,7 @@ class JourneyRunService {
 		private readonly LocalConditionEvaluator $conditions,
 		private readonly IL10N $l10n,
 	) {
-		$this->repeating = new JourneyRepeatingCommit(submits: $submits, objects: $objects, l10n: $l10n);
+		$this->store = new JourneyRunStore(objects: $objects, submits: $submits, l10n: $l10n);
 	}//end __construct()
 
 	/**
@@ -104,7 +102,7 @@ class JourneyRunService {
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function resolve(string $journeyId, FormSubmitter $submitter): JourneyDefinition {
-		$journey = new JourneyDefinition(id: $journeyId, body: $this->bodyOf(journeyId: $journeyId));
+		$journey = $this->store->journey(journeyId: $journeyId);
 		$access  = $journey->access();
 		if ($journey->isPublished() === false || $journey->stepIds() === [] || $access === null) {
 			throw new FormSubmitRefusedException(message: $this->l10n->t('This journey does not exist.'), status: 404);
@@ -212,41 +210,14 @@ class JourneyRunService {
 	 * @throws FormSubmitRefusedException Any refusal of the submit.
 	 */
 	private function commitStep(array $writes, JourneyStepInput $input, FormSubmitter $submitter): ?array {
-		if ($this->repeating->anyRepeats(writes: $writes) === true) {
-			return $this->commitRepeating(writes: $writes, input: $input, submitter: $submitter);
-		}
-
-		if ($writes === []) {
-			return null;
-		}
-
-		$scoped     = $this->scoped(journeyId: $input->journeyId, submitter: $submitter);
-		$submission = new FormSubmission(writes: $writes, payload: $input->answers, submitter: $scoped);
-
-		return $this->submits->submit(submission: $submission, idempotencyKey: $input->reference);
-	}//end commitStep()
-
-	/**
-	 * Commit a step with a write repeating per list item, through JourneyRepeatingCommit.
-	 *
-	 * @param list<array<string, mixed>> $writes    The step's writes.
-	 * @param JourneyStepInput           $input     The journey, the step, the answers and the Idempotency-Key.
-	 * @param FormSubmitter              $submitter Who runs it; its draft id, when set, is the retry reference.
-	 *
-	 * @return array<string, mixed> The bundle's and each item's outcome.
-	 */
-	private function commitRepeating(array $writes, JourneyStepInput $input, FormSubmitter $submitter): array {
-		return $this->repeating->commit(
-			step: new JourneyStepCommit(
-				journeyId: $input->journeyId,
-				stepId: $input->stepId,
-				writes: $writes,
-				answers: $input->answers,
-				submitter: $submitter->rescoped(scope: $input->journeyId, draftId: null),
-				reference: $this->presentedToken(token: ($submitter->draftId ?? $input->reference))
-			)
+		return $this->store->commit(
+			writes: $writes,
+			input: $input,
+			scoped: $this->scoped(journeyId: $input->journeyId, submitter: $submitter),
+			perItem: $submitter->rescoped(scope: $input->journeyId, draftId: null),
+			itemReference: $this->presentedToken(token: ($submitter->draftId ?? $input->reference))
 		);
-	}//end commitRepeating()
+	}//end commitStep()
 
 	/**
 	 * Save a run part-way: its answers into the draft of the journey's first destination.
@@ -275,7 +246,7 @@ class JourneyRunService {
 		[$owner, $minted] = $this->draftOwner(submitter: $submitter, reference: $input->reference);
 
 		$scoped = $this->scoped(journeyId: $input->journeyId, submitter: $submitter, owner: $owner);
-		$draft  = $this->submits->saveDraft(submission: new FormSubmission(writes: [$destination], payload: $input->answers, submitter: $scoped));
+		$draft  = $this->store->saveDraft(destination: $destination, answers: $input->answers, submitter: $scoped);
 		if ($minted !== null) {
 			$draft['token'] = $minted;
 		}
@@ -732,25 +703,4 @@ class JourneyRunService {
 			ownerReference: $owner
 		);
 	}//end scoped()
-
-	/**
-	 * The journey object's body; empty when it cannot be read.
-	 *
-	 * @param string $journeyId The journey object's uuid.
-	 *
-	 * @return array<string, mixed> The body.
-	 */
-	private function bodyOf(string $journeyId): array {
-		try {
-			$entity = $this->objects->find(id: $journeyId, options: new ObjectFindOptions(audit: false), _rbac: false, _multitenancy: false);
-		} catch (Throwable) {
-			return [];
-		}
-
-		if ($entity === null) {
-			return [];
-		}
-
-		return $entity->getObject();
-	}//end bodyOf()
 }//end class

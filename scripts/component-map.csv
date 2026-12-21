@@ -6284,3 +6284,4 @@ Controller/FlowTransferController.php,100,Controller,Flows,Flows/Controller/Flow
 Listener/MappingUserFunctionsListener.php,,Listener,,,,,Integrations
 Service/MappingUserResolver.php,,Service,,,,,Integrations
 Service/Schemas/RelationDeclarationValidators.php,,Service,,,,,Core
+Service/Form/JourneyRunStore.php,,Service,,,,,Processes
