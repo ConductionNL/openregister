@@ -48,3 +48,5 @@
 2026-12-21T15:33:01Z cb-4 end app-opencatalogi sig:8 splits (#3827) green:n/a
 - 2026-12-21T15:33:01Z cb-4 run-end 33m reason:context-full lanes:app-versioniq(released),app-humaniq(#1660),app-pipelinq(#5473+promotion unblocked),app-planninq(#1711 already open),app-buildiq(#2548),app-hermiq(#2530),app-opencatalogi(#3827)
 2026-12-21T15:58:18Z cb-4 start
+2026-12-21T16:19:17Z cb-4 end app-shillinq green:n/a scenarios:n/a perf:0 sig:2 units (#4106)
+- 2026-12-21T16:19:17Z cb-4 run-end 33m reason:other: shillinq composer install took ~15 min of the run; budget used lanes:app-versioniq(released, nothing buildable),app-shillinq(#4106)
