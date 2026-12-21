@@ -108,7 +108,8 @@ class SystemCredentialRecords {
 				id: $credentialId,
 				options: new ObjectFindOptions(
 					register: CredentialBrokerStoreInterface::REGISTER,
-					schema: CredentialBrokerStoreInterface::SCHEMA
+					schema: CredentialBrokerStoreInterface::SCHEMA,
+					audit: false
 				),
 				_rbac: false,
 				_multitenancy: false
