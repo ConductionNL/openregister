@@ -36,6 +36,7 @@ AppHost/Observability/PrometheusRenderer.php,64,AppHost,Platform,Platform/AppHos
 AppHost/Observability/Source/AppConfigMetricSource.php,29,AppHost,Platform,Platform/AppHost/Observability/Source/AppConfigMetricSource.php,1,,Integrations
 AppHost/Observability/Source/ObjectMetricSource.php,165,AppHost,Platform,Platform/AppHost/Observability/Source/ObjectMetricSource.php,1,,Integrations
 AppHost/Observability/Source/ProviderMetricSource.php,48,AppHost,Platform,Platform/AppHost/Observability/Source/ProviderMetricSource.php,1,,Integrations
+AppHost/Observability/Source/TableCountQuery.php,110,AppHost,Platform,Platform/AppHost/Observability/Source/TableCountQuery.php,0,,Integrations
 AppHost/Observability/Source/TableMetricSource.php,134,AppHost,Platform,Platform/AppHost/Observability/Source/TableMetricSource.php,1,,Integrations
 AppHost/ObservabilityRegistrar.php,136,AppHost,Platform,Platform/AppHost/ObservabilityRegistrar.php,0,,Integrations
 AppHost/Reference/AbstractSchemaReferenceProvider.php,131,AppHost,Platform,Platform/AppHost/Reference/AbstractSchemaReferenceProvider.php,0,,Integrations
@@ -1657,6 +1658,7 @@ Notifications/Controller/NotificationBroadcastController.php,140,Notifications,N
 Notifications/Controller/NotificationDeliveryWindowController.php,57,Notifications,Notifications,Notifications/Controller/NotificationDeliveryWindowController.php,0,,Notifications
 Notifications/Controller/NotificationGroupPreferencesController.php,180,Notifications,Notifications,Notifications/Controller/NotificationGroupPreferencesController.php,0,,Notifications
 Notifications/Controller/NotificationHistoryController.php,156,Notifications,Notifications,Notifications/Controller/NotificationHistoryController.php,0,,Notifications
+Notifications/Controller/Support/NotificationHistoryRequest.php,218,Notifications,Notifications,Notifications/Controller/Support/NotificationHistoryRequest.php,0,,Notifications
 Notifications/Controller/NotificationPreferencesController.php,101,Notifications,Notifications,Notifications/Controller/NotificationPreferencesController.php,0,,Notifications
 Notifications/Controller/NotificationSubscriptionsController.php,103,Notifications,Notifications,Notifications/Controller/NotificationSubscriptionsController.php,0,,Notifications
 Notifications/Controller/NotificationTemplatesController.php,79,Notifications,Notifications,Notifications/Controller/NotificationTemplatesController.php,0,,Notifications
@@ -2157,6 +2159,7 @@ Service/AvgRetentionService.php,237,Service,Compliance,Compliance/Service/AvgRet
 Service/Bag/BagAddressLookup.php,129,Service,Integrations,Integrations/Service/Bag/BagAddressLookup.php,0,,Integrations
 Service/Bag/BagAddressRecord.php,126,Service,Integrations,Integrations/Service/Bag/BagAddressRecord.php,0,,Integrations
 Service/Bag/BagBulkLoader.php,206,Service,Integrations,Integrations/Service/Bag/BagBulkLoader.php,0,,Integrations
+Service/Bag/BagRegisterStore.php,40,Service,Integrations,Integrations/Service/Bag/BagRegisterStore.php,0,,Integrations
 Service/Bag/BagExtractReader.php,142,Service,Integrations,Integrations/Service/Bag/BagExtractReader.php,0,,Integrations
 Service/Bag/BagExtractSource.php,46,Service,Integrations,Integrations/Service/Bag/BagExtractSource.php,0,,Integrations
 Service/BookmarkDraft.php,24,Service,Integrations,Integrations/Service/BookmarkDraft.php,0,,Integrations
@@ -2681,6 +2684,7 @@ Service/Flow/FlowRunSubjectRecorder.php,116,Service,Flows,Flows/Service/Flow/Flo
 Service/Flow/FlowRunSubjects.php,74,Service,Flows,Flows/Service/Flow/FlowRunSubjects.php,0,,Processes
 Service/Flow/FlowRunVersionPin.php,108,Service,Flows,Flows/Service/Flow/FlowRunVersionPin.php,0,,Processes
 Service/Flow/FlowRunnableGuard.php,53,Service,Flows,Flows/Service/Flow/FlowRunnableGuard.php,0,,Processes
+Service/Flow/FlowScheduleCron.php,60,Service,Flows,Flows/Service/Flow/FlowScheduleCron.php,0,,Processes
 Service/Flow/FlowScheduleService.php,143,Service,Flows,Flows/Service/Flow/FlowScheduleService.php,0,,Processes
 Service/Flow/FlowSemanticVersion.php,100,Service,Flows,Flows/Service/Flow/FlowSemanticVersion.php,0,,Processes
 Service/Flow/FlowSend.php,80,Service,Flows,Flows/Service/Flow/FlowSend.php,0,,Processes
@@ -3035,6 +3039,7 @@ Service/Lifecycle/LifecycleTransitionResolver.php,37,Service,Flows,Flows/Service
 Service/Lifecycle/LifecycleTransitionsValidator.php,168,Service,Flows,Flows/Service/Lifecycle/LifecycleTransitionsValidator.php,8,,Processes
 Service/Lifecycle/LifecycleWriteBoundary.php,46,Service,Flows,Flows/Service/Lifecycle/LifecycleWriteBoundary.php,0,,Processes
 Service/Lifecycle/StateConditionEvaluator.php,143,Service,Flows,Flows/Service/Lifecycle/StateConditionEvaluator.php,0,,Processes
+Service/Lifecycle/StateRefusalOperand.php,204,Service,Flows,Flows/Service/Lifecycle/StateRefusalOperand.php,0,,Processes
 Service/Lifecycle/StateFieldRuleResolver.php,230,Service,Flows,Flows/Service/Lifecycle/StateFieldRuleResolver.php,4,,Processes
 Service/Lifecycle/StateFieldRuleScope.php,14,Service,Flows,Flows/Service/Lifecycle/StateFieldRuleScope.php,0,,Processes
 Service/Lifecycle/StateFieldRules.php,46,Service,Flows,Flows/Service/Lifecycle/StateFieldRules.php,4,,Core
@@ -3461,6 +3466,8 @@ Service/Rbac/InheritedGrantLister.php,76,Service,Access,Access/Service/Rbac/Inhe
 Service/Rbac/MatrixRowWhere.php,70,Service,Access,Access/Service/Rbac/MatrixRowWhere.php,0,,Core
 Service/Rbac/MatrixRowsFromApps.php,109,Service,Access,Access/Service/Rbac/MatrixRowsFromApps.php,0,,Core
 Service/Rbac/MemberOfResolver.php,185,Service,Access,Access/Service/Rbac/MemberOfResolver.php,1,,Core
+Service/Rbac/MemberOfRowFilter.php,161,Service,Access,Access/Service/Rbac/MemberOfRowFilter.php,0,,Core
+Service/Rbac/MemberOfRowReader.php,114,Service,Access,Access/Service/Rbac/MemberOfRowReader.php,0,,Core
 Service/Rbac/MetadataConditionFindings.php,115,Service,Service,Service/Rbac/MetadataConditionFindings.php,0,,Core
 Service/Rbac/ObjectAccessHistory.php,89,Service,Access,Access/Service/Rbac/ObjectAccessHistory.php,0,,Core
 Service/Rbac/ObjectAccessReport.php,82,Service,Access,Access/Service/Rbac/ObjectAccessReport.php,0,,Core
@@ -4143,6 +4150,7 @@ Command/PlannedSchemaSplit.php,,Command,,,,,Configuration
 Command/PruneRetiredSchemasPass.php,,Command,,,,,Core
 Command/PruneRetiredSchemasRun.php,,Command,,,,,Core
 Command/PurgeCandidate.php,,Command,,,,,Core
+Command/PurgeCandidates.php,,Command,,,,,Core
 Command/PurgeRun.php,,Command,,,,,Core
 Command/RegisterRepairOptions.php,,Command,,,,,Core
 Command/ResetToShippedRun.php,,Command,,,,,Configuration
@@ -4691,6 +4699,7 @@ Service/WebhookDelivery.php,,Service,,,,,Integrations
 Service/WebhookDispatchServices.php,,Service,,,,,Integrations
 Service/WebhookEvent.php,,Service,,,,,Integrations
 Service/WebhookStores.php,,Service,,,,,Integrations
+Service/WholeTableRowLock.php,,Service,,,,,Compliance
 Service/WholeTableRows.php,,Service,,,,,Compliance
 Service/WorkPackageDraft.php,,Service,,,,,Integrations
 Service/WritePhase.php,,Service,,,,,Core
@@ -4717,6 +4726,7 @@ Service/Retention/ExpiredObjectFinder.php,,Service,,,,,Core
 Service/Retention/ExpiredObjectStore.php,,Service,,,,,Core
 Service/Retention/ExpiredObjectStoreInterface.php,,Service,,,,,Kernel
 Service/Retention/ExpiredObjectSweeper.php,,Service,,,,,Compliance
+Service/Retention/ExpiredSweepOutcomes.php,189,Service,,,0,,Compliance
 BackgroundJob/ExpiredObjectSweepJob.php,,BackgroundJob,,,,,Compliance
 Command/ExpirySweepCommand.php,,Command,,,,,Compliance
 Listener/SchemaAuthorizationAuditListener.php,,Listener,,,,,Compliance
@@ -5605,6 +5615,7 @@ Kernel/Contracts/SourceHarvesterInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/SourceHarvestRefused.php,,Kernel,,,,,Kernel
 Kernel/Contracts/StoredFlowWriterInterface.php,,Kernel,,,,,Kernel
 Service/Sync/SourceHarvester.php,,Service,,,,,Integrations
+Service/Flow/ScheduleIdentityCheck.php,,Service,,,,,Processes
 Service/Flow/StoredFlowWriter.php,,Service,,,,,Processes
 Service/Dmn/UnaryTestValue.php,,Service,,,,,Kernel
 Service/Dmn/ResolvedInputs.php,,Service,,,,,Kernel
@@ -5959,10 +5970,12 @@ Kernel/Contracts/Core/ObjectListingInterface.php,,Kernel,,,,,Core
 Search/Controller/GeoController.php,,Search,,,,,Search
 Controller/Support/AdminGroupMembership.php,,Controller,,,,,Compliance
 Controller/Support/ApiTokenProbe.php,,Controller,,,,,Configuration
+Controller/Support/ApiTokenUserRequests.php,,Controller,,,,,Configuration
 Controller/Support/ArchivalNominationSubject.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalReviewAnswer.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalReviewEntry.php,,Controller,,,,,Compliance
 Controller/Support/AuditObjectRef.php,,Controller,,,,,Compliance
+Controller/Support/AppStoreCacheFiles.php,,Controller,,,,,Configuration
 Controller/Support/BulkTranslation.php,,Controller,,,,,Configuration
 Controller/Support/CacheSettingsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ChatFamilyControllerInterface.php,,Controller,,,,,Platform

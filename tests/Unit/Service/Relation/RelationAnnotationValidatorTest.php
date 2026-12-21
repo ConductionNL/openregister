@@ -56,6 +56,8 @@ class RelationAnnotationValidatorTest extends TestCase {
 	 * Scenario: a symmetric relation with an inverse label is refused.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-a-reference-property-declares-how-it-reads-from-both-sides
 	 */
 	public function testASymmetricRelationWithAnInverseLabelIsRefused(): void {
 		$errors = $this->validator->validate(

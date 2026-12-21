@@ -511,6 +511,8 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	 * An object belongs to the teams its declared property names, and to no other.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-the-provider-answers-whether-one-object-belongs-to-a-team-req-ptr-002
 	 */
 	public function testBelongingIsReadFromTheProperty(): void {
 		$object = new ObjectEntity();

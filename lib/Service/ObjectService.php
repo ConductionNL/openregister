@@ -685,8 +685,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return mixed Whatever the callable returns.
      *
-     * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::run is the canonical scoped-elevation API
-     *
      * @spec openspec/specs/delegated-identity/spec.md
      * @spec openspec/specs/rbac-scopes/spec.md
      */
@@ -694,7 +692,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     public function runAsSystem(callable $operation)
     {
         // NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-        return SystemOperationContext::run($operation);
+        return (new SystemOperationContext())->run($operation);
     }//end runAsSystem()
 
     /**
@@ -746,8 +744,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return mixed Whatever the callable returns.
      *
-     * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::suspend is the static scope helper.
-     *
      * @spec openspec/specs/delegated-identity/spec.md
      * @spec openspec/specs/rbac-scopes/spec.md
      */
@@ -759,7 +755,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         try {
             // A system scope would otherwise answer every check for the named user.
-            return SystemOperationContext::suspend($operation);
+            return (new SystemOperationContext())->suspend($operation);
         } finally {
             // ALWAYS restore, including on a throw, so a long-lived process
             // (cron worker, queue runner) never leaks this identity forward.
@@ -4222,7 +4218,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // `readOnly` means a client may not write the field; a trusted system
         // operation is what stamps it, so it is not refused there. `immutable`
         // below still holds for everyone.
-        if (SystemOperationContext::isActive() === true) {
+        if ((new SystemOperationContext())->isActive() === true) {
             return [];
         }
 
@@ -8143,10 +8139,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $resolved = [];
         try {
-            $entities = $this->objectMapper->findStoredAcrossAllMagicTables(
-                uuids: $uuids,
-                includeDeleted: true
-            );
+            $entities = $this->objectMapper->findStoredAcrossAllMagicTablesIncludingDeleted(uuids: $uuids);
             foreach ($entities as $entity) {
                 $entityUuid = $entity->getUuid();
                 if ($entityUuid !== null && $entityUuid !== '') {
@@ -8290,10 +8283,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     }//end loadRowSchema()
 
     /**
-     * Delete all objects of one register and schema.
+     * Soft-delete all objects of one register and schema.
      *
-     * @param RegisterSchemaRef $table      The register and schema ids whose objects are deleted.
-     * @param bool              $hardDelete Whether to force hard delete (default: false)
+     * @param RegisterSchemaRef $table The register and schema ids whose objects are deleted.
      *
      * @return (int|string[])[]
      *
@@ -8303,12 +8295,50 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @psalm-return array{deleted_count: int<min, max>, deleted_uuids: array<int, string>, schema_id: int}
      *
-     * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The hard/soft toggle mirrors the mapper primitive it wraps.
+     * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+     */
+    #[\Override]
+    public function deleteObjectsOfTable(RegisterSchemaRef $table): array
+    {
+        return $this->deleteTableObjects(table: $table, hardDelete: false);
+    }//end deleteObjectsOfTable()
+
+    /**
+     * Hard-delete (remove) all objects of one register and schema.
+     *
+     * @param RegisterSchemaRef $table The register and schema ids whose objects are deleted.
+     *
+     * @return (int|string[])[]
+     *
+     * @throws \Exception If the deletion operation fails
+     *
+     * @phpstan-return array{deleted_count: int, deleted_uuids: array<int, string>, schema_id: int}
+     *
+     * @psalm-return array{deleted_count: int<min, max>, deleted_uuids: array<int, string>, schema_id: int}
      *
      * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
      */
     #[\Override]
-    public function deleteObjectsOfTable(RegisterSchemaRef $table, bool $hardDelete=false): array
+    public function hardDeleteObjectsOfTable(RegisterSchemaRef $table): array
+    {
+        return $this->deleteTableObjects(table: $table, hardDelete: true);
+    }//end hardDeleteObjectsOfTable()
+
+    /**
+     * Delete all objects of one register and schema through the schema teardown.
+     *
+     * @param RegisterSchemaRef $table      The register and schema ids whose objects are deleted.
+     * @param bool              $hardDelete Remove the rows instead of marking them deleted.
+     *
+     * @return (int|string[])[]
+     *
+     * @throws \Exception If the deletion operation fails
+     *
+     * @phpstan-return array{deleted_count: int, deleted_uuids: array<int, string>, schema_id: int}
+     *
+     * @psalm-return array{deleted_count: int<min, max>, deleted_uuids: array<int, string>, schema_id: int}
+     */
+    private function deleteTableObjects(RegisterSchemaRef $table, bool $hardDelete): array
     {
         $schemaDeletionService = $this->container->get(SchemaTeardownInterface::class);
 
@@ -8316,7 +8346,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             table: new RegisterSchemaRef(register: (int) $table->register, schema: (int) $table->schema),
             options: new TableDeletionOptions(hardDelete: $hardDelete, triggeredBy: SchemaTeardownInterface::TRIGGER_BULK_DELETE)
         );
-    }//end deleteObjectsOfTable()
+    }//end deleteTableObjects()
 
     /**
      * Delete all objects belonging to a specific register

@@ -40,6 +40,7 @@ calendar that declares none SHALL behave exactly as it does today.
 - **GIVEN** a calendar declaring `dayStartsAt` as `9am`
 - **WHEN** it is built
 - **THEN** the build SHALL be refused with a message naming `dayStartsAt`
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/ElapsedBusinessHoursTest.php::testAMalformedOpeningTimeIsRefused (phpunit)
 
 ### Requirement: A working calendar says which zone its days are counted in
 
@@ -72,6 +73,7 @@ display zone in its place.
 - **GIVEN** a calendar declaring `CET+1`
 - **WHEN** it is built
 - **THEN** the build SHALL be refused with a message naming `timezone`
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/WorkingCalendarZoneTest.php::testAZoneThatDoesNotResolveIsRefused (phpunit)
 
 ### Requirement: A budget may roll its end date to a working day
 
@@ -87,12 +89,14 @@ as working, `next` SHALL move it to the first following working day and
 - **GIVEN** a `42 calendarDays` budget with `rollToWorkingDay: next` anchored so that the 42nd day is Tweede Paasdag on the `nl-national` calendar
 - **WHEN** the timer is armed
 - **THEN** `fire_at` is the Tuesday after Easter at the anchor's time of day
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testASixWeekTermEndingOnEasterMondayEndsOnTuesday (phpunit)
 
 #### Scenario: a term without the option keeps its Sunday
 
 - **GIVEN** the same budget with `rollToWorkingDay` absent
 - **WHEN** the timer is armed
 - **THEN** `fire_at` is Tweede Paasdag
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testTheSameTermWithoutTheRollKeepsEasterMonday (phpunit)
 
 ### Requirement: A rolled deadline says where it came from
 
@@ -106,6 +110,7 @@ timer event ledger SHALL carry the same two values on the `armed`,
 - **GIVEN** a timer whose end date rolled from a Saturday to a Monday
 - **WHEN** the timer is described
 - **THEN** `unrolledAt` is the Saturday and `rolledBy` is `weekend`
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testTheHandlerReadsWhyASaturdayTermMoved (phpunit)
 
 ### Requirement: Extension and supersession re-apply the roll
 
@@ -118,6 +123,7 @@ constraint SHALL be evaluated against the rolled moment.
 - **GIVEN** an armed timer with `rollToWorkingDay: next` extended by two calendar days onto 27 April
 - **WHEN** the extension is granted
 - **THEN** the new `fire_at` is 28 April and the `extended` event carries `unrolledAt` 27 April
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testAnExtensionThatLandsOnKoningsdagRolls (phpunit)
 
 ### Requirement: A business timer is durable, subject-bound and cancelled by completion
 
@@ -201,6 +207,7 @@ moments. Neither SHALL be derived from the other.
 - **THEN** the resulting subject states MUST differ
 - **AND** the `skip` subject's process MUST be able to continue while the
   `error` subject's MUST be marked failed
+- @e2e exclude no screen: the expiry outcome is applied by the timer sweep and the task service; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Task\TaskServiceTimerOutcomeTest::testTheFourOutcomesLeaveFourDistinguishableStates and OCA\OpenRegister\Tests\Unit\Service\Flow\Timer\FlowTimerServiceTest::testTheFourExpiryOutcomesAreAppliedAsDistinctNamedTaskActions
 
 ### Requirement: Business time is measured against ONE resolvable working calendar
 
@@ -239,6 +246,7 @@ A calendar whose correctness ends on a known date SHALL be rejected.
 - **WHEN** a deadline is computed for a date more than five years in the future
 - **THEN** the non-working dates for that year MUST still be correct
 - **AND** no year MUST resolve to weekends-only through an exhausted table
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/WorkingCalendarTest.php::testNationalCalendarIsCorrectMoreThanFiveYearsOut (phpunit)
 
 #### Scenario: An unknown calendar is refused, not downgraded
 
@@ -287,6 +295,7 @@ that has to be evidenced.
 - **WHEN** the sweep runs and the subject is listed
 - **THEN** the timer MUST NOT fire
 - **AND** the subject MUST NOT be reported as overdue
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerSweepTest.php::testASuspendedTimerIsNeverSelected and tests/Unit/Service/Flow/Timer/FlowTimerScopeDescribeTest.php::testASuspendedTimerIsNotOverdue (phpunit)
 
 #### Scenario: Suspension is evidenced
 
@@ -294,6 +303,7 @@ that has to be evidenced.
 - **WHEN** its history is read
 - **THEN** both events MUST carry the acting identity, the moment and the
   recorded reason
+- @e2e exclude no screen: the timer history is read through the timer service and its API; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Timer\FlowTimerServiceTest::testAHersteltermijnPauseReturnsTheRemainderIntact
 
 ### Requirement: An extension is bounded and may only be granted before expiry
 
@@ -354,6 +364,7 @@ ladder SHALL be data that an administrator can edit, not a compiled-in constant.
 - **GIVEN** a timer whose 7-day rung fired yesterday
 - **WHEN** the sweep runs again today, still more than 2 days from the deadline
 - **THEN** no escalation MUST be raised
+- @e2e exclude a timer sweep with no screen of its own; asserted by phpunit:Service\Flow\Timer\EscalationLadderServiceTest::testDueRungsFireEveryPassedRungInLadderOrderOnceEach
 
 #### Scenario: Concurrent sweeps fire a rung once
 
@@ -402,6 +413,7 @@ line in the case type's words, carried on the fired event.
 - **WHEN** the rule is normalised and placed on the timeline
 - **THEN** its key MUST be `postBreach:2:calendarDays`, its instant two
   calendar days after the deadline, and its consequence kept
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/EscalationLadderServiceTest.php::testAPostBreachRungFallsAfterTheDeadlineAndCarriesItsConsequence (phpunit)
 
 #### Scenario: A short warning on a longer SLA is accepted across units
 
@@ -409,6 +421,7 @@ line in the case type's words, carried on the fired event.
   `{offset: 24, offsetUnit: hours}`
 - **WHEN** the configuration is validated
 - **THEN** it MUST be accepted, because 24 hours is inside 2 calendar days
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/EscalationLadderServiceTest.php::testAShortWarningOnALongerSlaIsAcceptedAcrossUnits (phpunit)
 
 #### Scenario: A long warning on a shorter SLA is refused across units
 
@@ -416,12 +429,14 @@ line in the case type's words, carried on the fired event.
   `{offset: 5, offsetUnit: businessDays}`
 - **WHEN** the configuration is validated
 - **THEN** it MUST be refused with an error stating the offset exceeds the SLA
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/EscalationLadderServiceTest.php::testALongWarningOnAShorterSlaIsRefusedAcrossUnits (phpunit)
 
 #### Scenario: An escalation rule without an SLA is refused
 
 - **GIVEN** a configuration carrying an escalation rule and no SLA
 - **WHEN** it is validated
 - **THEN** it MUST be refused
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/EscalationLadderServiceTest.php::testARuleWithoutAnSlaIsRefused (phpunit)
 
 ### Requirement: Overdue is derived from the clock and never stored
 
@@ -442,12 +457,14 @@ previously written a marker.
 - **GIVEN** a subject whose deadline passed while the sweep job was disabled
 - **WHEN** the overdue query runs
 - **THEN** the subject MUST be returned as overdue
+- @e2e exclude no screen: overdue is derived on read from the armed state and the fire moment, with no sweep in between; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Timer\FlowTimerServiceTest::testADueTimerPastItsMomentStaysArmedAndIsOverdueOnRead
 
 #### Scenario: No writable overdue field is exposed
 
 - **GIVEN** the timer and subject write surfaces
 - **WHEN** a caller attempts to set overdue-ness directly
 - **THEN** there MUST be no field accepting it
+- @e2e exclude no screen: the absence of a stored overdue field is a property of the timer and task entities; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\FlowTimerEntitiesTest::testNoWriteSurfaceAcceptsOverdueness and OCA\OpenRegister\Tests\Unit\Db\FlowTimerEntitiesTest::testSerialisationCarriesNoOverdueField
 
 ### Requirement: A deadline declares its legal effect, and only a legal one enforces
 
@@ -486,12 +503,14 @@ exceeded does not stop being true when the work is eventually done.
 - **WHEN** it is armed
 - **THEN** arming MUST be refused with an error naming the legal-effect
   constraint
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testOnlyAWettelijkExpiryTimerMayEnforce (phpunit)
 
 #### Scenario: A statutory breach outlives completion
 
 - **GIVEN** a `wettelijk` timer that fired as breached
 - **WHEN** the subject is later completed
 - **THEN** the breach record MUST remain readable
+- @e2e exclude no screen: completing a task cancels only its open timers inside the timer service; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Timer\FlowTimerServiceTest::testAStatutoryBreachOutlivesCompletion
 
 ### Requirement: A deadline's anchor is stored, so a moved anchor re-arms the timer
 
@@ -551,6 +570,7 @@ SHALL reflect work performed rather than rows examined.
   and one armed timer that is due
 - **WHEN** the sweep runs
 - **THEN** the due timer MUST be processed in that pass
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerSweepTest.php::testADueTimerBeyondTheBatchSizeIsStillReached (phpunit)
 
 #### Scenario: Overlapping passes do not double-fire
 
@@ -566,6 +586,7 @@ SHALL reflect work performed rather than rows examined.
   due ones
 - **WHEN** the pass logs its result
 - **THEN** the reported fired count MUST be three
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\Timer\FlowTimerSweepTest::testCountsReportWorkNotReadsAndTruncationIsVisible
 
 ### Requirement: A user task arms its own deadline
 
@@ -600,18 +621,21 @@ SLA in full and no clock would ever start.
 - **THEN** a timer MUST be armed with `subjectType: 'task'` and that task's uuid
 - **AND** the sla and ladder MUST reach the timer
 - **AND** the run and node MUST be recorded on it
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/UserTaskNodeTest.php::testADeclaredSlaArmsATimerBoundToTheTask (phpunit)
 
 #### Scenario: A node without an SLA arms nothing
 
 - **GIVEN** a user-task node declaring no `sla`
 - **WHEN** it creates its task
 - **THEN** no timer MUST be armed
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/UserTaskNodeTest.php::testANodeWithoutAnSlaArmsNothing (phpunit)
 
 #### Scenario: An unarmable SLA fails the node
 
 - **GIVEN** a node whose declared SLA cannot be armed
 - **WHEN** it creates its task
 - **THEN** the node MUST fail rather than continue without a deadline
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testAnUnarmableSlaFailsRatherThanSilentlyLosingTheDeadline
 
 ### Requirement: A working calendar counts its days in a named time zone
 
@@ -626,12 +650,14 @@ use `Europe/Amsterdam`.
 - **GIVEN** a `1 businessDays` budget anchored at 2027-03-12T23:30:00+01:00, a Friday in Amsterdam, on `nl-national`
 - **WHEN** the timer is armed
 - **THEN** `fire_at` is Monday 2027-03-15T23:30:00+01:00 and not Sunday, which is what the UTC date 2027-03-12T22:30Z plus one walked day would give
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testALateEveningAnchorCountsFromTheLocalDate (phpunit)
 
 #### Scenario: an unknown zone is refused
 
 - **GIVEN** a calendar body with `timeZone: "Europe/Nowhere"`
 - **WHEN** it is written
 - **THEN** the write is refused with 422 naming the identifier
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/CalendarTimeZoneTest.php::testAnUnknownZoneIsRefused (phpunit)
 
 ### Requirement: Existing calendars are given a zone on upgrade
 
@@ -656,6 +682,7 @@ SHALL format every reported date in that zone beside the UTC instant.
 - **GIVEN** a timer on `nl-national` with `fire_at` 2027-06-30T21:59:00Z
 - **WHEN** it is described
 - **THEN** the description shows `2027-06-30 23:59 Europe/Amsterdam` beside the instant
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerDescribeTimeZoneTest.php::testAHandlerSeesTheLocalDateBesideTheInstant (phpunit)
 
 ### Requirement: The engine explains a deadline for a chosen date without arming anything
 
@@ -670,12 +697,14 @@ endpoint SHALL create no timer, no ledger event and no audit entry.
 - **GIVEN** `nl-national`, an anchor on the Thursday before Easter and `2 businessDays`
 - **WHEN** the diagnostic is called
 - **THEN** the walk lists Goede Vrijdag, Saturday, Sunday and Tweede Paasdag as skipped with their names and the fire moment is the following Wednesday
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/TermDiagnosticTest.php::testTheWorkingOfATermAcrossEasterIsPrinted (phpunit)
 
 #### Scenario: the diagnostic leaves no trace
 
 - **GIVEN** the timer table and the ledger before a diagnostic call
 - **WHEN** the diagnostic is called ten times
 - **THEN** both are unchanged
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/TermDiagnosticTest.php::testTheDiagnosticHoldsNothingThatCanWrite and tests/Unit/Service/Flow/Timer/TermDiagnosticTest.php::testTenCallsLeaveNoTrace (phpunit)
 
 ### Requirement: The diagnostic is reachable from the calendar admin page and by deep link
 
@@ -739,6 +768,7 @@ and whoever reads the two cannot tell which is wrong.
 - **GIVEN** the same calendar and a 2-hour term armed on the Friday before a public holiday at 16:30
 - **WHEN** the fire moment is computed
 - **THEN** it falls on the next working day, not on the holiday
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/ServiceHoursTest.php::testAPublicHolidayAfterTheWeekendIsSkippedEntirely (phpunit)
 
 #### Scenario: a calendar without windows is unchanged
 
@@ -784,6 +814,7 @@ the windows that were applied.
 - **GIVEN** any computed hours term
 - **WHEN** its diagnostic is read
 - **THEN** it names the resolved calendar and the windows applied
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Timer\ServiceHoursTest::testTheDiagnosticNamesTheCalendarAndTheWindows
 
 ### Requirement: Working calendars are administered under Nextcloud admin settings
 
@@ -806,6 +837,7 @@ NOT keep a store of its own.
 - **GIVEN** the `nl-national` rules and the year 2031, in which 27 April is a Sunday
 - **WHEN** the administrator previews 2031
 - **THEN** the list holds 2031-04-26 named Koningsdag and not 2031-04-27
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Controller\WorkingCalendarControllerTest::testThePreviewShowsKoningsdagObservedOnThe26th
 
 ### Requirement: Every write of a working calendar is validated the same way
 
@@ -860,12 +892,14 @@ term's diagnostic.
 - **GIVEN** one schema naming a counter-hours calendar and another naming none
 - **WHEN** a term is computed on each
 - **THEN** the first uses the counter-hours calendar and the second uses the instance calendar
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/WorkingCalendarScopeResolutionTest.php::testTwoSchemasOnTwoCalendars (phpunit)
 
 #### Scenario: nothing declared behaves as today
 
 - **GIVEN** an instance where no schema and no unit names a calendar
 - **WHEN** terms are computed
 - **THEN** the instance calendar is used throughout, unchanged from before this change
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/WorkingCalendarScopeResolutionTest.php::testNothingDeclaredResolvesAsBefore (phpunit)
 
 ### Requirement: A person's working pattern is read from the app that owns it (REQ-WCA-006)
 
@@ -887,6 +921,7 @@ and the diagnostic SHALL say which of the two applied.
 - **GIVEN** no app answering for that person
 - **WHEN** the same term is computed
 - **THEN** the scope calendar is applied and the diagnostic says so
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/WorkingCalendarScopeResolutionTest.php::testNothingAnswersAndTheCalendarDecides (phpunit)
 
 ### Requirement: A calendar declares blackout periods and its first week of the year (REQ-WCA-007)
 
@@ -915,6 +950,7 @@ declared first week.
 - **GIVEN** a declared first week of the year
 - **WHEN** a week number is reported
 - **THEN** it follows that declaration
+- @e2e exclude no screen: week numbers are computed by the working calendar and the week facet; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Timer\WorkingCalendarBlackoutsAndWeeksTest::testWeekNumbersFollowTheDeclaredFirstWeek and OCA\OpenRegister\Tests\Unit\Service\Object\FacetWeekNumberingTest::testSchemasNamingOneCalendarFollowIt
 
 ### Requirement: A calendar change re-projects the timers that depend on it
 
@@ -931,12 +967,14 @@ whose moment did not change SHALL be left untouched.
 - **GIVEN** three armed `businessDays` timers on `nl-national`, two of which span 2027-05-05 and one which ends before it
 - **WHEN** an administrator adds 2027-05-05 as an exception
 - **THEN** the two spanning timers are superseded by successors one working day later with reason `calendar-changed`, and the third is unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\Timer\CalendarRecomputeTest::testANewClosureDayMovesOnlyTheDeadlinesThatCrossIt
 
 #### Scenario: a timer that inherits the default calendar is included
 
 - **GIVEN** an armed timer naming no calendar, whose organisation has no calendar of its own
 - **WHEN** `nl-national` changes
 - **THEN** the timer is examined and, when its moment changed, superseded
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/CalendarRecomputeTest.php::testATimerInheritingTheDefaultCalendarIsIncluded (phpunit)
 
 ### Requirement: The recompute is bounded and idempotent
 
@@ -949,6 +987,7 @@ when a job for the same calendar slug and object version already ran.
 - **GIVEN** a completed recompute for calendar `nl-national` at object version 7
 - **WHEN** a second event for version 7 is processed
 - **THEN** no timer is examined and the job logs the skip
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/CalendarRecomputeTest.php::testTheSameVersionIsNotRecomputedTwice (phpunit)
 
 ### Requirement: Fired rungs survive a calendar recompute
 
@@ -961,3 +1000,4 @@ the rung back in the future.
 - **GIVEN** a timer whose `preBreach:7:calendarDays` rung fired, superseded by a calendar change that moves the deadline two days later
 - **WHEN** the next sweep runs
 - **THEN** the 7-day rung does not fire again and the 2-day rung fires on its new date
+- @e2e exclude a timer sweep with no screen of its own; asserted by phpunit:Service\Flow\Timer\EscalationLadderServiceTest::testAMovedDeadlineDoesNotRepeatAFiredRungAndMovesTheNextOne

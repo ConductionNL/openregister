@@ -112,6 +112,8 @@ class FormDestinationValidatorTest extends TestCase {
 
 	/**
 	 * Spec scenario: a required property with no source is reported.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
 	 */
 	public function testARequiredPropertyWithNoSourceIsReported(): void {
 		$findings = $this->validator->validate(mapping: ['fields' => [['field' => 'onderwerp', 'property' => 'title', 'type' => 'text', 'maxLength' => 100]]], destination: new FormDestination(schema: $this->caseSchema()));
@@ -124,6 +126,8 @@ class FormDestinationValidatorTest extends TestCase {
 
 	/**
 	 * Spec scenario: a property a listener fills is not reported; nor one with a default or a computation.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-a-property-a-listener-fills-is-not-reported
 	 */
 	public function testAServerSetDefaultedOrComputedPropertyIsNotReported(): void {
 		$schema = $this->caseSchema(

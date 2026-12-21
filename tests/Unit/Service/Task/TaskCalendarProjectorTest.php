@@ -252,6 +252,14 @@ class TaskCalendarProjectorTest extends TestCase {
 		$this->assertArrayNotHasKey(self::PROJECTED_UUID, $this->stateRows);
 	}
 
+	/**
+	 * Rendering a current projection again writes no second VTODO and updates
+	 * nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-re-running-the-projection-changes-nothing
+	 */
 	public function testRenderingTwiceWritesOnce(): void {
 		$this->calendarFor(self::APPROVER, 9);
 		$this->backend->expects($this->once())->method('createCalendarObject');
@@ -278,6 +286,9 @@ class TaskCalendarProjectorTest extends TestCase {
 		$projector->project($completed, self::APPROVER);
 	}
 
+	/**
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+	 */
 	public function testReassignmentMovesTheEntry(): void {
 		$this->calendars->method('forUser')->willReturnCallback(
 			static fn (string $uid): array => $uid === self::APPROVER ? ['id' => 9, 'uri' => 'personal'] : ['id' => 21, 'uri' => 'personal']
@@ -305,6 +316,14 @@ class TaskCalendarProjectorTest extends TestCase {
 		$this->assertSame('second-approver', $this->stateRows[self::PROJECTED_UUID]->getAssignee());
 	}
 
+	/**
+	 * A VTODO deleted from the calendar is recreated with the same content on
+	 * reconcile, and the task record is not touched.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-a-projection-destroyed-is-a-projection-rebuilt
+	 */
 	public function testADestroyedProjectionIsRebuiltWithTheSameContent(): void {
 		$this->calendarFor(self::APPROVER, 9);
 		$rendered = [];
@@ -318,11 +337,14 @@ class TaskCalendarProjectorTest extends TestCase {
 		$this->backend->method('getCalendarObject')->willReturn(null);
 
 		$projector = $this->projector();
-		$projector->project(self::assignedTask(), null);
-		$projector->reconcile(self::assignedTask());
+		$task = self::assignedTask();
+		$before = $task->jsonSerialize();
+		$projector->project($task, null);
+		$projector->reconcile($task);
 
 		$this->assertCount(2, $rendered);
 		$this->assertSame(TaskCalendarProjector::contentHash($rendered[0]), TaskCalendarProjector::contentHash($rendered[1]));
+		$this->assertEquals($before, $task->jsonSerialize(), 'the task record, its state included, is not touched by the rebuild');
 	}
 
 	public function testAnEditedProjectionIsOverwrittenOnReconcile(): void {
@@ -363,6 +385,9 @@ class TaskCalendarProjectorTest extends TestCase {
 		$this->assertFalse($projector->isEcho('unknown-task', $ticked));
 	}
 
+	/**
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-projection-carries-a-real-assignee-not-prose
+	 */
 	public function testTwoUsersWithTheSameDisplayNameStayDistinct(): void {
 		// The projection carries the uid, so the display name never enters it.
 		$ics = $this->projector()->render(self::assignedTask());

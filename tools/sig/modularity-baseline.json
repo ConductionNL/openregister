@@ -878,6 +878,7 @@
   "lib/Kernel/Contracts/StringTypedValuesRestorerInterface.php",
   "lib/Kernel/Contracts/StructurePreservation.php",
   "lib/Kernel/Contracts/SystemAuditLineInterface.php",
+  "lib/Kernel/Contracts/SystemOperationContextInterface.php",
   "lib/Kernel/Contracts/TablePdfRendererInterface.php",
   "lib/Kernel/Contracts/TaggingHandlerInterface.php",
   "lib/Kernel/Contracts/TaskCalendarCopyRemoverInterface.php",
@@ -1301,11 +1302,11 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 18099,
+  "Core": 17898,
   "Files": 266,
-  "Integrations": 1959,
-  "Kernel": 14026,
-  "Notifications": 880,
+  "Integrations": 1964,
+  "Kernel": 14032,
+  "Notifications": 888,
   "Platform": 0,
   "Processes": 678,
   "Search": 343
@@ -1880,6 +1881,7 @@
   "lib/Kernel/Contracts/StringTypedValuesRestorerInterface.php",
   "lib/Kernel/Contracts/StructurePreservation.php",
   "lib/Kernel/Contracts/SystemAuditLineInterface.php",
+  "lib/Kernel/Contracts/SystemOperationContextInterface.php",
   "lib/Kernel/Contracts/TablePdfRendererInterface.php",
   "lib/Kernel/Contracts/TaggingHandlerInterface.php",
   "lib/Kernel/Contracts/TaskCalendarCopyRemoverInterface.php",
@@ -2101,7 +2103,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16770,
- "total_loc": 576117,
+ "kernel_loc": 16776,
+ "total_loc": 577578,
  "violation_degree": 0.0019
 }

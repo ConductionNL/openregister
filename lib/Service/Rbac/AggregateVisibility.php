@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * One answer, asked in more places.
@@ -46,11 +47,18 @@ use Throwable;
  * two answers to one question, they would drift, and the wider one would be the
  * one that discloses.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules and SystemOperationContext are process-wide.
+ * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure and stateless.
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
 class AggregateVisibility implements AggregateVisibilityInterface {
+
+	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
 
 	/**
 	 * The collaborators.
@@ -58,12 +66,16 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 * @param PropertyRbacHandlerInterface|null $rbac   The one thing that decides property reads.
 	 * @param LoggerInterface|null     $logger The logger.
 	 * @param ExplicitReveal|null      $reveal The request's trusted-code state; without it only a system operation is trusted.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly ?PropertyRbacHandlerInterface $rbac = null,
 		private readonly ?LoggerInterface $logger = null,
 		private readonly ?ExplicitReveal $reveal = null,
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 	}//end __construct()
 
 	/**
@@ -206,7 +218,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 		}
 
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		$trusted = ($this->reveal?->isTrusted() ?? SystemOperationContext::isActive());
+		$trusted = ($this->reveal?->isTrusted() ?? ($this->systemScope ?? new SystemOperationContext())->isActive());
 
 		return $trusted === false;
 	}//end isMaskedExplicit()

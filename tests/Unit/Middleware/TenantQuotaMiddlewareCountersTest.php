@@ -120,6 +120,25 @@ class TenantQuotaMiddlewareCountersTest extends TestCase {
 	}
 
 	/**
+	 * A rendered OpenRegister page (a template response) leaves the bandwidth counter untouched.
+	 *
+	 * @spec openspec/specs/tenant-quotas/spec.md#scenario-a-page-is-not-counted
+	 *
+	 * @return void
+	 */
+	public function testAPageIsNotCounted(): void {
+		$this->middleware->afterController('TestController', 'index', new JSONResponse([]));
+		$this->middleware->beforeOutput('TestController', 'index', '{"a":1}');
+		$this->assertSame(7, $this->counter('or_bw'));
+
+		$page = new \OCP\AppFramework\Http\TemplateResponse('openregister', 'index');
+		$this->middleware->afterController('PageController', 'index', $page);
+		$this->middleware->beforeOutput('PageController', 'index', '<!DOCTYPE html><html><body>' . str_repeat('x', 500) . '</body></html>');
+
+		$this->assertSame(7, $this->counter('or_bw'), 'the page body did not change the counter');
+	}
+
+	/**
 	 * A counter APCu cannot increment is replaced by the size of this body.
 	 *
 	 * @return void

@@ -228,6 +228,8 @@ class BpmnSchemaValidationTest extends TestCase {
 	 *
 	 * This is the case that used to read as a successful import.
 	 *
+	 * @spec openspec/specs/flow-bpmn-interchange/spec.md#scenario-an-invalid-file-is-refused-before-mapping
+	 *
 	 * @return void
 	 */
 	public function testAMalformedFileIsRefusedNamingTheElementAndTheLine(): void {
@@ -246,6 +248,8 @@ class BpmnSchemaValidationTest extends TestCase {
 	 * The malformed answer is not the unsupported-construct answer.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-bpmn-interchange/spec.md#scenario-malformed-and-unsupported-are-two-different-answers
 	 */
 	public function testAMalformedFileIsNotReportedAsAnUnsupportedConstruct(): void {
 		$this->expectException(BpmnSchemaInvalid::class);
@@ -276,6 +280,8 @@ class BpmnSchemaValidationTest extends TestCase {
 	 * 🔴 A valid file we cannot fully express still gets the OTHER answer.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-bpmn-interchange/spec.md#scenario-malformed-and-unsupported-are-two-different-answers
 	 */
 	public function testAValidFileWithAConstructWeCannotExpressGetsTheOtherAnswer(): void {
 		$result = $this->importer()->import(xml: $this->validButUnsupported());

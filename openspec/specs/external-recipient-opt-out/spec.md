@@ -17,6 +17,7 @@ Before the `openregister.send-email` step mails an address outside Nextcloud, Op
 - **THEN** only `piet@example.nl` is mailed
 - **AND** the outcome lists `jan@example.nl` under `optedOut`
 - **AND** no `FlowEmailSentEvent` is raised for `jan@example.nl`
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowMessagingServiceExternalRecipientsTest.php::testAnOptedOutAddressIsSkippedAndNotAnnounced (phpunit)
 
 #### Scenario: integriq is not installed
 
@@ -24,12 +25,14 @@ Before the `openregister.send-email` step mails an address outside Nextcloud, Op
 - **WHEN** a flow step mails an external address with `messageCategory: service`
 - **THEN** no mail is sent
 - **AND** the outcome lists the address under `authorityUnavailable`
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowMessagingServiceExternalRecipientsTest.php::testWithoutIntegriqAServiceMailIsRefusedAndTheUserStillMailed (phpunit)
 
 #### Scenario: An exempt step mails without integriq
 
 - **GIVEN** an instance without integriq
 - **WHEN** a flow step mails an external address with `messageCategory: besluit`
 - **THEN** the mail is sent without an unsubscribe link
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowMessagingServiceExternalRecipientsTest::testWithoutIntegriqABesluitIsSentWithoutALinkOrHeader
 
 ### Requirement: The send-email step declares a message category (REQ-ERO-002)
 
@@ -40,12 +43,14 @@ The `openregister.send-email` step MUST accept an optional `messageCategory` fro
 - **WHEN** an admin saves a send-email step with `messageCategory: nieuwsbrief`
 - **THEN** the save is refused
 - **AND** the message names `messageCategory` and lists the allowed values
+- @e2e exclude covered by tests/Unit/Service/Flow/SendMessagingNodesTest.php::testSendEmailDeclaresAndValidatesTheMessageCategory (phpunit)
 
 #### Scenario: An old step keeps working
 
 - **GIVEN** a send-email step saved before this change, with no `messageCategory`
 - **WHEN** it runs
 - **THEN** it asks integriq with category `service`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowMessagingServiceExternalRecipientsTest::testAnOldStepAsksAsServiceAndAUserOnlyStepAsksNothing
 
 ### Requirement: A parties notification asks integriq before it mails a party (REQ-ERO-003)
 
@@ -63,6 +68,7 @@ Before `PartyNotificationService` mails a party's address, OpenRegister MUST ask
 
 - **WHEN** a schema is saved with a notification rule whose `messageCategory` is `nieuwsbrief`
 - **THEN** the save is refused with code `notification-bad-message-category`
+- @e2e exclude covered by tests/Unit/Notifications/Service/Notification/NotificationAnnotationValidatorTest.php::testAnUnknownMessageCategoryIsRejected (phpunit, the schema-save validator)
 
 ### Requirement: An external mail carries the unsubscribe link (REQ-ERO-004)
 
@@ -73,11 +79,13 @@ A non-exempt mail to an external address MUST carry integriq's unsubscribe link 
 - **GIVEN** integriq is installed and the address has no opt-out
 - **WHEN** a flow step mails it with `messageCategory: service`
 - **THEN** the body ends with integriq's unsubscribe line
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowMessagingServiceExternalRecipientsTest.php::testAServiceMailCarriesTheLinkAndTheHeaders (phpunit)
 
 #### Scenario: A besluit mail carries no link
 
 - **WHEN** a flow step mails an external address with `messageCategory: besluit`
 - **THEN** the body has no unsubscribe line and the message has no `List-Unsubscribe` header
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowMessagingServiceExternalRecipientsTest::testABesluitMailCarriesNoLinkWithIntegriqPresent
 
 ### Requirement: OpenRegister owns one shared List-Unsubscribe helper (REQ-ERO-005)
 
@@ -88,6 +96,7 @@ OpenRegister MUST ship a public `UnsubscribeHeaders` service that sets `List-Uns
 - **GIVEN** a message that exposes the underlying mail object
 - **WHEN** a caller applies integriq's material with one-click URL `https://nc.example/u/abc`
 - **THEN** the message has `List-Unsubscribe: <https://nc.example/u/abc>` and `List-Unsubscribe-Post: List-Unsubscribe=One-Click`
+- @e2e exclude covered by tests/Unit/Notifications/Service/Notification/UnsubscribeHeadersTest.php::testTheHelperSetsBothHeaders (phpunit)
 
 #### Scenario: A mailer without headers still sends
 
@@ -95,6 +104,7 @@ OpenRegister MUST ship a public `UnsubscribeHeaders` service that sets `List-Uns
 - **WHEN** a caller applies the material
 - **THEN** the helper returns false and does not throw
 - **AND** the caller sends the mail with the body link
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notifications\Service\Notification\UnsubscribeHeadersTest::testAMailerWithoutHeadersReturnsFalseAndDoesNotThrow and phpunit:Notifications\Service\Notification\EmailSenderTest::testAMailerWithoutHeadersStillSends
 
 ### Requirement: A party mail carries the rule's message as its body (REQ-ERO-006)
 
@@ -146,3 +156,4 @@ An `x-openregister-notifications` rule MAY address `{kind: "email", field: "<pat
 
 - **WHEN** a schema is saved with an `email` recipient on a rule whose channels are `["nc-notification"]`
 - **THEN** the save is refused with code `notification-recipient-email-needs-email-channel`
+- @e2e exclude covered by tests/Unit/Notifications/Service/Notification/NotificationAnnotationValidatorTest.php::testAnEmailRecipientNeedsADeclaredFieldAndTheEmailChannel (phpunit, the schema-save validator)

@@ -126,6 +126,25 @@ final class SchemasControllerCatalogueTest extends TestCase {
 		$this->assertSame('classification', $response->getData()['field']);
 	}
 
+	/**
+	 * An update to an unknown classification is a 400 naming it, and the stored classification is kept.
+	 *
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#scenario-an-unknown-classification-is-refused
+	 */
+	public function testUpdatingToAnUnknownClassificationIsA400NamingItAndKeepsTheStoredOne(): void {
+		$stored = self::described();
+		$this->schemas->method('find')->willReturn($stored);
+		$this->schemas->expects($this->never())->method('updateFromArray');
+		$this->schemas->expects($this->never())->method('update');
+		$this->params = ['classification' => 'secret'];
+
+		$response = $this->controller()->update(7);
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame('classification', $response->getData()['field']);
+		$this->assertSame('internal', $stored->getClassification());
+	}
+
 	public function testCreatingWithAMalformedContactIsA400NamingIt(): void {
 		$this->params = ['title' => 'Meldingen', 'catalogue' => ['contact' => ['email' => 'nope'], 'updateFrequency' => 'daily']];
 		$this->schemas->expects($this->never())->method('createFromArray');

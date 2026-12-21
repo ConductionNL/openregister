@@ -272,6 +272,25 @@ class FlowRunCommitTest extends TestCase {
 		$this->commit->commitFiring(run: clone $this->row, firing: new FlowPassFiring(firing: $this->firing('sA', 'T1', ['a'], ['c']), owner: 'A'));
 	}//end testAFiringThatRolledBackIsNotAudited()
 
+	/**
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 */
+	public function testAFiringsItemsAreReadableInTheSameCommittedStateAsItsMarking(): void {
+		$this->stream('sA', '0001', 'a');
+		$this->claim('a', 'A');
+		$this->claim('c', 'A');
+
+		$result = $this->commit->commitFiring(run: clone $this->row, firing: new FlowPassFiring(firing: $this->firing('sA', 'T1', ['a'], ['c']), owner: 'A'));
+
+		// The one committed row marks c AND holds c's items; the consumed place holds none.
+		$this->assertEqualsCanonicalizing(['b' => 1, 'c' => 1], $this->row->getMarking());
+		$this->assertSame([['json' => ['via' => 'T1']]], $this->row->getPlaceItems()['c']);
+		$this->assertArrayNotHasKey('a', $this->row->getPlaceItems());
+		// What the caller is handed is the same state, from the same single transaction.
+		$this->assertSame($this->row->getPlaceItems()['c'], $result->placeItems['c']);
+		$this->assertSame(1, $this->transactions);
+	}//end testAFiringsItemsAreReadableInTheSameCommittedStateAsItsMarking()
+
 	public function testTwoInterleavedCommitsKeepBothEffects(): void {
 		// design.md Decision 3, t=1..24: A and B both read {a:1, b:1} before
 		// either writes. B commits T2 (-b +d) first; A commits T1 (-a +c) from
@@ -392,6 +411,9 @@ class FlowRunCommitTest extends TestCase {
 		$this->assertNull($this->row->getResumeAt());
 	}//end testOnlySignalWaitersLeavesResumeAtNull()
 
+	/**
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#scenario-one-branch-waiting-and-one-working-reads-as-running
+	 */
 	public function testOneWaitingAndOneWorkingReadsAsRunningViaItsClaim(): void {
 		$this->stream('s1', '0001.0001', 'w', FlowRun::STATUS_SUSPENDED, null);
 		$this->stream('s2', '0001.0002', 'x', FlowRun::STATUS_RUNNING);

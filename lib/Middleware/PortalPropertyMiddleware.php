@@ -126,16 +126,29 @@ class PortalPropertyMiddleware extends Middleware {
 			return;
 		}
 
-		$refused = $this->policy->refusedChanges(
-			properties: $this->properties(),
-			incoming: $this->body(),
-			existing: $this->stored->of(methodName: $methodName),
-			replace: self::WRITES[$methodName]
-		);
+		$refused = $this->refusedFor(methodName: $methodName);
 		if ($refused !== []) {
 			throw new PortalPropertyRefusedException(properties: $refused);
 		}
 	}//end beforeController()
+
+	/**
+	 * The properties this write would change although the portal may not: a PUT replaces, any other write merges.
+	 *
+	 * @param string $methodName The controller method, a key of WRITES.
+	 *
+	 * @return array<int, string> The refused property names.
+	 */
+	private function refusedFor(string $methodName): array {
+		$properties = $this->properties();
+		$incoming   = $this->body();
+		$existing   = $this->stored->of(methodName: $methodName);
+		if (self::WRITES[$methodName] === true) {
+			return $this->policy->refusedReplaceChanges(properties: $properties, incoming: $incoming, existing: $existing);
+		}
+
+		return $this->policy->refusedChanges(properties: $properties, incoming: $incoming, existing: $existing);
+	}//end refusedFor()
 
 	/**
 	 * Leave the properties the portal may not see out of a portal read's answer.

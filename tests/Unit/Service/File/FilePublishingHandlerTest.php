@@ -177,6 +177,8 @@ class FilePublishingHandlerTest extends TestCase {
 	/**
 	 * REQ-FPW-102: a file whose publication window has an end is shared with
 	 * that end as the public link's expiration.
+	 *
+	 * @spec openspec/specs/file-publication-window/spec.md#scenario-the-share-carries-the-end-of-the-window
 	 */
 	#[Test]
 	public function testTheShareCarriesTheEndOfTheWindow(): void {

@@ -53,6 +53,9 @@ class RegisterCalendarProviderTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @spec openspec/specs/calendar-provider/spec.md#scenario-provider-returns-calendars-for-enabled-schemas
+	 */
 	public function testGetCalendarsReturnsCalendarsForEnabledSchemas(): void {
 		$schema = new Schema();
 		$schema->setId(42);

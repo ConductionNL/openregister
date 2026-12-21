@@ -28,11 +28,13 @@ otherwise match. A malformed lock fails closed.
 - **GIVEN** a stored lock payload carrying `user` and `expiration` and no `kind`
 - **WHEN** ownership is evaluated for that same user
 - **THEN** the lock MUST be held by that user, and no migration MUST be required
+- @e2e exclude covered by tests/Unit/Db/ObjectEntityRunLockTest.php::testALegacyPayloadWithNoKindIsAUserLock (phpunit)
 
 #### Scenario: A malformed run lock admits nobody
 - **GIVEN** a lock payload with `kind` of `run` and no `runUuid`
 - **WHEN** any caller, run or person, is evaluated against it
 - **THEN** the lock MUST be held against that caller
+- @e2e exclude covered by tests/Unit/Db/ObjectEntityRunLockTest.php::testAMalformedRunLockAdmitsNobody (phpunit)
 
 ### Requirement: Ownership is decided by one predicate
 
@@ -107,6 +109,7 @@ lock is meant to outlive every write the run makes.
 - **WHEN** a person updates it over the API
 - **THEN** the write MUST be refused, and the message MUST name the holding run
 - @e2e tests/e2e/api-direct/flow-object-locking.spec.ts — a person's write is refused with 423 while a run holds the lock, the run's own runAs user included
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\SaveObjectTest::testFindAndValidateExistingObjectRefusesAPersonWhileARunHoldsTheLock
 
 #### Scenario: A locked object is not deleted
 - **GIVEN** an object locked by a person
@@ -119,6 +122,7 @@ lock is meant to outlive every write the run makes.
 - **WHEN** that same person updates it
 - **THEN** the write MUST succeed
 - @e2e tests/e2e/api-direct/flow-object-locking.spec.ts — a person's own lock survives a run passing over the object, and the run takes it once she releases
+- @e2e exclude the api-direct spec above is not run in CI; the save guard is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SaveObjectTest::testFindAndValidateExistingObjectAllowsLockOwner
 
 #### Scenario: The holding run writes to the object it locked
 - **GIVEN** an object locked by run A
@@ -148,11 +152,13 @@ locks only.
 - **GIVEN** an object locked by a flow run
 - **WHEN** an administrator breaks the lock
 - **THEN** the lock MUST be released and an audit entry MUST record the break and the displaced run
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\LockHandlerRunLockTest::testAnAdministratorBreaksARunLockAndItIsAudited
 
 #### Scenario: The object owner cannot break a run's lock
 - **GIVEN** an object locked by a flow run
 - **WHEN** its owner, who is not an administrator, tries to unlock it
 - **THEN** the unlock MUST be refused
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\LockHandlerRunLockTest::testTheObjectOwnerCannotUnlockARunsLock
 
 #### Scenario: The break has its own administrator-only route, and the record page uses it
 - **GIVEN** an object locked by another user or by a flow run
@@ -199,6 +205,7 @@ An empty firing SHALL take no lock and SHALL NOT suspend the run.
 - **WHEN** it re-enters
 - **THEN** it MUST fail with a message naming the holding run, and MUST NOT take or break the lock
 - @e2e tests/e2e/api-direct/flow-object-locking.spec.ts — a second run bounces off the lock: it parks, then fails naming the holding run
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\LockObjectNodeTest::testAnExhaustedBudgetFailsAndNamesTheHolder
 
 #### Scenario: An empty firing does not suspend
 - **GIVEN** a lock step reached with no items
@@ -308,6 +315,7 @@ error naming the node.
 - **WHEN** the catalogue is built
 - **THEN** the node MUST still be listed, with the app icon, and an error naming
   the node MUST be logged
+- @e2e exclude {a catalogue build with no screen of its own; asserted by phpunit:Service\Flow\FlowNodePaletteIconsTest::testANodeWithAnUnresolvableIconIsReportedNotDropped (the node stays listed with the app icon and an error naming test.probe is logged)}
 
 ### Requirement: A lock is released through its own endpoint, and a release says whether there was one
 
@@ -321,17 +329,20 @@ and SHALL NOT be treated as an error: nothing was refused and nothing threw.
 - **GIVEN** an object locked by the caller
 - **WHEN** they release it
 - **THEN** the answer MUST be 200 and MUST report that a lock was released
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\ObjectsControllerUnlockTest::testAReleasedLockAnswersOkAndSaysSo
 
 #### Scenario: Releasing a lock that is not there answers 404, not success
 - **GIVEN** an object carrying no live lock
 - **WHEN** a caller releases it
 - **THEN** the answer MUST be 404 naming that the object was not locked
 - **AND** the caller MUST NOT be refused and nothing MUST throw
+- @e2e exclude covered by tests/Unit/Controller/ObjectsControllerUnlockTest.php::testReleasingALockThatIsNotThereAnswers404 (phpunit)
 
 #### Scenario: DELETE on the lock reaches the same release
 - **GIVEN** a client that releases a lock by deleting it
 - **WHEN** `DELETE` is sent to the object's `/lock` path
 - **THEN** the route MUST resolve to the same controller method as `POST /unlock`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\LockRoutesTest::testDeleteOnTheLockIsDeclared
 
 ### Requirement: A lock records what it was taken for
 
@@ -343,9 +354,11 @@ place. The caller's `process` SHALL reach the stored payload.
 - **GIVEN** a caller locking an object with a process tag
 - **WHEN** the lock payload is read back
 - **THEN** it MUST carry that tag
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Db\ObjectEntityRunLockTest::testTheProcessTagSurvives
 
 #### Scenario: A lock without a process names none
 - **GIVEN** a caller locking an object without a process tag
 - **WHEN** the lock payload is read back
 - **THEN** its `process` MUST be null, not an internal tag
 - **AND** the record page MUST read "This object is locked by {user}" without a process
+- @e2e exclude {a lock payload and its notice text; asserted by phpunit:Db\MagicMapper\MagicMapperLockAndBatchDeleteGoldenTest::testALockWithoutAProcessStoresNone (process is null) and jest:src/views/object/ObjectDetails.lock.spec.js 'leaves out the until part for a lock taken without a duration' (a lock without process reads 'This object is locked by {user}')}

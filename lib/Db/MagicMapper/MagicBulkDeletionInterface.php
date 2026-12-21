@@ -49,10 +49,9 @@ interface MagicBulkDeletionInterface {
 	public function deleteObjectsBySchema(Register $register, Schema $schema, bool $hardDelete): int;
 
 	/**
-	 * Delete every object of a register+schema table (deleteObjectsBySchema() takes the pair apart).
+	 * Mark every not yet deleted object of one register+schema table deleted.
 	 *
-	 * @param RegisterSchema $table      The register and schema whose table to empty.
-	 * @param bool           $hardDelete Remove the rows instead of marking them deleted.
+	 * @param RegisterSchema $table The register and schema whose table to empty.
 	 *
 	 * @throws \Exception If deletion fails.
 	 *
@@ -60,7 +59,20 @@ interface MagicBulkDeletionInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function deleteAllIn(RegisterSchema $table, bool $hardDelete=false): int;
+	public function softDeleteAllIn(RegisterSchema $table): int;
+
+	/**
+	 * Remove every row of one register+schema table.
+	 *
+	 * @param RegisterSchema $table The register and schema whose table to empty.
+	 *
+	 * @throws \Exception If deletion fails.
+	 *
+	 * @return int The number of objects deleted.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function hardDeleteAllIn(RegisterSchema $table): int;
 
 	/**
 	 * Hard-delete the rows of a register+schema table whose `_expires` has passed.

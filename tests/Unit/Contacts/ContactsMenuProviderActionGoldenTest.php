@@ -122,7 +122,7 @@ class ContactsMenuProviderActionGoldenTest extends TestCase {
 			],
 			$record['actions']
 		);
-		$this->assertSame([0, 10, 10], $record['priorities']);
+		$this->assertSame([20, 10, 10], $record['priorities']);
 		$context = ['contactId' => 'uid-7', 'contactEmail' => 'jan+test@example.nl', 'contactName' => 'Jan'];
 		$this->assertSame(
 			[[3, 4, 'u-1', $context], [5, 6, 'u 2', $context]],
@@ -145,4 +145,38 @@ class ContactsMenuProviderActionGoldenTest extends TestCase {
 		);
 		$this->assertSame('http://nc/apps/openregister/#/objects/', $record['actions'][1][2]);
 	}//end testMissingNameAndUuidBecomeEmptyStrings()
+	/**
+	 * In the order Nextcloud's contacts menu shows actions (descending priority,
+	 * then by name), the count badge comes first and links to the search on the
+	 * contact's email; the entity links follow.
+	 *
+	 * @spec openspec/specs/contacts-actions/spec.md#scenario-count-badge-for-matched-contact
+	 *
+	 * @return void
+	 */
+	public function testTheCountBadgeRendersAboveTheEntityLinks(): void {
+		$matches = [
+			['uuid' => 'u-1', 'register' => ['id' => 3], 'schema' => ['id' => 4], 'title' => 'Zaak 1'],
+			['uuid' => 'u-2', 'register' => ['id' => 3], 'schema' => ['id' => 4], 'title' => 'Lead 2'],
+		];
+		$record = $this->processContact($matches, 'Jan', [], []);
+
+		$shown = [];
+		foreach ($record['actions'] as $index => $action) {
+			$shown[] = ['name' => $action[1], 'href' => $action[2], 'priority' => $record['priorities'][$index]];
+		}
+
+		// The comparator of OC\Contacts\ContactsMenu\Entry::sortActions().
+		usort(
+			$shown,
+			static fn (array $a, array $b): int => $a['priority'] === $b['priority'] ? strcasecmp($a['name'], $b['name']) : $b['priority'] - $a['priority']
+		);
+
+		$this->assertSame(
+			['2 Zaken, 1 Leads', 'View in OpenRegister (Lead 2)', 'View in OpenRegister (Zaak 1)'],
+			array_column($shown, 'name')
+		);
+		$this->assertSame('http://nc/apps/openregister/#/search?_search=jan%2Btest%40example.nl', $shown[0]['href']);
+		$this->assertGreaterThan($shown[1]['priority'], $shown[0]['priority']);
+	}//end testTheCountBadgeRendersAboveTheEntityLinks()
 }//end class

@@ -36,6 +36,7 @@ empty result).
 - **WHEN** `findDuplicates` runs over a schema with match rules on `email` (`exact`) and `name` (`normalized`) and two objects share the same email and case-insensitively-equal names
 - **THEN** the result MUST contain exactly one pair for those two objects
 - **AND** the pair's `score` MUST meet the threshold and `matchedOn` MUST include `email` and `name`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Search\Service\Quality\DuplicateDetectionServiceTest::testFindsNearDuplicatePair
 
 #### Scenario: Below-threshold pairs are excluded
 - **WHEN** two objects differ on every match field so their weighted score is below the threshold
@@ -56,6 +57,7 @@ empty result).
 #### Scenario: No usable rules returns empty
 - **WHEN** neither the caller nor the schema annotation provides any well-formed match rule
 - **THEN** the result MUST be empty
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Search\Service\Quality\DuplicateDetectionServiceTest::testNoRulesAnywhereReturnsEmpty
 
 #### Scenario: Candidate loading is access-scoped
 - **WHEN** the candidate set is loaded for detection
@@ -113,12 +115,14 @@ objects.
 - **GIVEN** `onCreate: "block"` and a strongly matching stored object
 - **WHEN** a user outside the override groups creates the candidate
 - **THEN** the response is 409 listing the match and nothing is saved
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Quality\DedupCreatePolicyTest::testBlockRefusesAndNamesTheMatch
 
 #### Scenario: an override is on record
 
 - **GIVEN** the same schema and a user in an override group
 - **WHEN** the user creates with `_dedupOverride=true`
 - **THEN** the object is saved and its audit trail holds a `dedup.overridden` entry naming the matched object
+- @e2e exclude covered by tests/Unit/Search/Service/Quality/DedupCreatePolicyTest.php::testOverrideInsideTheGroupPassesAndReturnsTheMatches and tests/Unit/Search/Service/Quality/DedupCreatePolicyTest.php::testOverrideIsOnTheAuditTrail (phpunit)
 
 ### Requirement: A reviewed pair is recorded as not a duplicate and stops being offered (REQ-DMD-003)
 
@@ -135,12 +139,14 @@ dismissal and its reversal SHALL be on the audit trail.
 - **GIVEN** two objects the scorer pairs, dismissed as not a duplicate
 - **WHEN** the candidate list is read again with neither object changed
 - **THEN** the pair is absent from the list
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Quality\DuplicateDismissalExclusionTest::testADismissedPairIsNotOffered
 
 #### Scenario: a changed record is offered again
 
 - **GIVEN** the same dismissed pair
 - **WHEN** one of the two objects changes a compared property and the candidate list is read
 - **THEN** the pair is offered again
+- @e2e exclude covered by tests/Unit/Service/Quality/DuplicateDismissalExclusionTest.php::testAChangedRecordIsOfferedAgain (phpunit)
 
 #### Scenario: a dismissal names who made it
 
@@ -179,6 +185,7 @@ different declaration and keeps its meaning.
 - **GIVEN** a schema nominating a property it does not declare
 - **WHEN** the schema is saved
 - **THEN** the save fails with HTTP 422 naming the property
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Quality\UniqueHintAnnotationValidatorTest::testUndeclaredPropertyIsRefusedByName
 
 #### Scenario: the warning respects what the caller may see
 
@@ -195,12 +202,14 @@ When `TextExtractionService` stores a file's text chunks it SHALL store a 128-va
 - **GIVEN** a file with a stored signature
 - **WHEN** its text changes and it is re-extracted
 - **THEN** exactly one signature is stored for it and it matches the new text
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Quality\TextSignatureExtractionTest::testReExtractionReplacesTheSignature
 
 #### Scenario: a cover note is not signed
 
 - **GIVEN** a file whose text has 20 words
 - **WHEN** it is extracted
 - **THEN** no signature is stored and the file is reported as `tooShort` in any grouping
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Quality\TextSignatureTest::testAShortTextIsNotSigned and Search\Service\Quality\TextGroupsTest::testThreeCopiesFormOneGroup
 
 ### Requirement: Near-identical documents are grouped by their text (REQ-NDT-002)
 
@@ -218,12 +227,14 @@ When `TextExtractionService` stores a file's text chunks it SHALL store a 128-va
 - **GIVEN** two near-identical files, one in an object the caller may not read
 - **WHEN** the caller asks with both file ids
 - **THEN** no group is returned and the unreadable file appears nowhere in the response
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\NearDuplicateEndpointTest::testAnUnreadableFileIsLeftOutBeforeComparing
 
 #### Scenario: a scan without text is said not compared
 
 - **GIVEN** a scanned PDF with no extracted text
 - **WHEN** it is in the scope
 - **THEN** it is listed under `notCompared` with reason `noText`, not silently absent
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\NearDuplicateEndpointTest::testAFileWithoutTextIsNamedNotCompared
 
 ### Requirement: A schema can declare text similarity as a match rule (REQ-NDT-003)
 

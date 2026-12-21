@@ -147,9 +147,9 @@ class ObjectServiceReadOnlySystemOperationTest extends TestCase {
 	public function testASystemOperationMayStampAReadOnlyProperty(): void {
 		$service = $this->service(readOnly: [self::READ_ONLY_VIOLATION]);
 
-		SystemOperationContext::run(operation: fn () => $this->enforce(service: $service));
+		(new SystemOperationContext())->run(operation: fn () => $this->enforce(service: $service));
 
-		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse((new SystemOperationContext())->isActive());
 	}//end testASystemOperationMayStampAReadOnlyProperty()
 
 	/**
@@ -166,7 +166,7 @@ class ObjectServiceReadOnlySystemOperationTest extends TestCase {
 		$this->expectException(ValidationException::class);
 		$this->expectExceptionMessage('caseNumber');
 
-		SystemOperationContext::run(operation: fn () => $this->enforce(service: $service));
+		(new SystemOperationContext())->run(operation: fn () => $this->enforce(service: $service));
 	}//end testImmutableStillHoldsInsideASystemOperation()
 	/**
 	 * The refusal names which property broke which rule, so an app need not parse the message.

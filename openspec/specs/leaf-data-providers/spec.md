@@ -22,6 +22,7 @@ call to the provider and MUST NOT store the returned data.
 - **GIVEN** an app-local provider registered by a sibling app
 - **WHEN** OpenRegister lists linked things for an object
 - **THEN** the provider returns the items from the sibling app's own store and OpenRegister persists none of them
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Integration\LeafRegistryTest::testAppLocalListReturnsSiblingStoreItems
 
 #### Scenario: Existing strategies are unchanged
 
@@ -50,6 +51,7 @@ provider supports them and MUST ignore unknown filters rather than reject them.
 - **GIVEN** an app-local notes provider and an object with no notes
 - **WHEN** OpenRegister requests the list for that object
 - **THEN** an empty list is returned rather than an error
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Integration\LeafRegistryTest::testAppLocalListEmptyWhenNoItems
 
 ### Requirement: A data provider optionally supports adding a note
 
@@ -67,12 +69,14 @@ when create is not implemented.
 - **GIVEN** an app-local notes provider that implements create
 - **WHEN** OpenRegister adds a note against an object
 - **THEN** the note is persisted in the app's own store and appears in a subsequent list
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Integration\LeafRegistryTest::testAppLocalCreatePersistsNoteInSiblingStore
 
 #### Scenario: A read-only data leaf refuses writes cleanly
 
 - **GIVEN** an app-local provider that does not implement create
 - **WHEN** OpenRegister attempts to add a note
 - **THEN** a not-implemented error is surfaced and the list path still works
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Integration\LeafRegistryTest::testReadOnlyAppLocalLeafRefusesWritesCleanly
 
 ### Requirement: A data provider never invokes a business action
 
@@ -88,4 +92,5 @@ provider contract carries no verb and MUST NOT be extended into one.
 - **GIVEN** a data-provider leaf
 - **WHEN** its contract is inspected
 - **THEN** it offers list and linked-item write only, with no method that triggers a business action in the sibling app
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Integration\LeafRegistryTest::testProviderContractExposesNoCommandPath
 

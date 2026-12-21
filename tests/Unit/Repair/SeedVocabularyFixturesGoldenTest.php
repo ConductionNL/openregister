@@ -101,7 +101,7 @@ class SeedVocabularyFixturesGoldenTest extends TestCase {
 		$importer = $this->createMock(VocabularyImportService::class);
 		$importer->method('importJsonLd')->willReturnCallback(
 			function (array $jsonLd) use ($import): array {
-				$this->calls[] = 'import ' . json_encode($jsonLd) . ' system=' . var_export(SystemOperationContext::isActive(), true);
+				$this->calls[] = 'import ' . json_encode($jsonLd) . ' system=' . var_export((new SystemOperationContext())->isActive(), true);
 				return $import($jsonLd);
 			}
 		);
@@ -117,7 +117,7 @@ class SeedVocabularyFixturesGoldenTest extends TestCase {
 		foreach (['info', 'warning'] as $level) {
 			$output->method($level)->willReturnCallback(
 				function (string $message) use ($level): void {
-					$this->calls[] = 'output.' . $level . ' ' . $message . ' system=' . var_export(SystemOperationContext::isActive(), true);
+					$this->calls[] = 'output.' . $level . ' ' . $message . ' system=' . var_export((new SystemOperationContext())->isActive(), true);
 				}
 			);
 		}

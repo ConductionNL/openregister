@@ -189,6 +189,8 @@ class LifecycleAnnotationValidatorTest extends TestCase {
 	/**
 	 * A well-formed graph block with object-form `initial` passes validation
 	 * even though the lifecycle field is a `$ref` with no enum.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-schema-validation-accepts-the-graph-block-and-object-form-initial
 	 */
 	public function testValidGraphAnnotationPasses(): void {
 		$errors = $this->v->validate([
@@ -628,6 +630,8 @@ class LifecycleAnnotationValidatorTest extends TestCase {
 	 * a derived `initial`, and a provider tag. It validates clean, and in
 	 * particular the enum requirement is relaxed exactly as it is for graph
 	 * mode, because in provider mode the app owns the state vocabulary.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#scenario-valid-provider-annotation-passes-validation
 	 */
 	public function testProviderModeValidatesWithoutAnEnum(): void {
 		$errors = $this->v->validate([
@@ -831,6 +835,11 @@ class LifecycleAnnotationValidatorTest extends TestCase {
 	 * a bad entry, and `lifecycle-final-not-in-enum` would send them to the
 	 * enum instead of to the missing key.
 	 */
+	/**
+	 * @spec openspec/specs/object-lifecycle/spec.md#scenario-half-a-reference-is-refused-at-schema-save
+	 *
+	 * @return void
+	 */
 	public function testHalfAFinalReferenceIsRefusedNamingTheShape(): void {
 		foreach (
 			[
@@ -853,17 +862,17 @@ class LifecycleAnnotationValidatorTest extends TestCase {
 			$this->assertNotContains('lifecycle-final-not-in-enum', $codes);
 		}
 
-		$this->assertStringContainsString(
-			'the schema the lifecycle field references',
-			$this->v->validate([
-				'x-openregister-lifecycle' => [
-					'field' => 'status',
-					'final' => ['from' => 'statusType'],
-					'provider' => 'p',
-				],
-				'properties' => ['status' => ['type' => 'string']],
-			])[0]['message']
-		);
+		$message = $this->v->validate([
+			'x-openregister-lifecycle' => [
+				'field' => 'status',
+				'final' => ['from' => 'statusType'],
+				'provider' => 'p',
+			],
+			'properties' => ['status' => ['type' => 'string']],
+		])[0]['message'];
+		$this->assertStringContainsString('the schema the lifecycle field references', $message);
+		$this->assertStringContainsString('"from"', $message);
+		$this->assertStringContainsString('"field"', $message);
 	}
 
 	public function testAScalarFinalIsRefused(): void {

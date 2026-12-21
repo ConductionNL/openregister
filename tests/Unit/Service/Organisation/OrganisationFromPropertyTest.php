@@ -189,7 +189,7 @@ class OrganisationFromPropertyTest extends TestCase {
 		$object = $this->object(data: ['organization' => self::NAMED], organisation: self::ACTIVE);
 		$resolver = $this->resolver(memberOf: [self::ACTIVE]);
 
-		SystemOperationContext::run(
+		(new SystemOperationContext())->run(
 			fn () => $resolver->apply(object: $object, schema: $this->schema(), selfData: [])
 		);
 
@@ -294,6 +294,8 @@ class OrganisationFromPropertyTest extends TestCase {
 	 * A `@self.organisation` that differs from the property is refused 422, naming both.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	public function testAContradictingSelfOrganisationIsRefused(): void {
 		$object = $this->object(data: ['organization' => self::NAMED]);

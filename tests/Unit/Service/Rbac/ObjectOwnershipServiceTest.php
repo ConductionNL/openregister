@@ -427,7 +427,7 @@ class ObjectOwnershipServiceTest extends TestCase {
 		$this->auditTrailMapper->method('recordChange')->willReturn(new AuditTrail());
 		$this->ownerWriter->expects($this->once())->method('writeOwner')->with($this->anything(), new OwnerAssignment('uuid-1', 'carol'));
 
-		$outcome = \OCA\OpenRegister\Service\SystemOperationContext::run(
+		$outcome = (new \OCA\OpenRegister\Service\SystemOperationContext())->run(
 			fn () => $this->service->assign(record: new OwnedRecord(register: new Register(), schema: new Schema(), object: $this->record('uuid-1', '__system__')), handover: new OwnershipHandover(newOwner: 'carol', cascade: false))
 		);
 		$this->assertSame('carol', $outcome['newOwner']);
@@ -757,6 +757,8 @@ class ObjectOwnershipServiceTest extends TestCase {
 	 * Children are left alone unless the cascade was asked for.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-ownership/spec.md#requirement-an-owner-change-carries-to-child-records-req-own-006
 	 */
 	public function testTheCascadeIsOffUnlessAskedFor(): void {
 		$this->signIn('root', ['admin']);
@@ -774,6 +776,8 @@ class ObjectOwnershipServiceTest extends TestCase {
 	 * Not an error, and not a second audit entry or a second notification: a
 	 * repeated call is reported as having changed nothing.
 	 *
+	 * @spec openspec/specs/object-ownership/spec.md#scenario-taking-a-record-you-already-own-changes-nothing
+	 *
 	 * @return void
 	 */
 	public function testTakingARecordYouAlreadyOwnWritesNothing(): void {
@@ -782,6 +786,7 @@ class ObjectOwnershipServiceTest extends TestCase {
 
 		$this->ownerWriter->expects($this->never())->method('writeOwner');
 		$this->auditTrailMapper->expects($this->never())->method('recordChange');
+		$this->notificationManager->expects($this->never())->method('notify');
 
 		$outcome = $this->service->claim(record: new OwnedRecord(register: new Register(), schema: new Schema(), object: $this->record('uuid-1', 'alice')));
 

@@ -90,6 +90,8 @@ class ExportServicePropertyFilterTest extends TestCase {
 	/**
 	 * A property filter reaches the query; request plumbing does not.
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-with-metadata-filters
+	 *
 	 * @return void
 	 */
 	public function testAPropertyFilterNarrowsTheExport(): void {

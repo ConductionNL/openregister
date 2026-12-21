@@ -32,6 +32,8 @@ class RedactionWriteServiceTest extends TestCase {
 	 * A redaction records field/before/after/ground and a redaction marker,
 	 * distinguishable from an erase pseudonymise record.
 	 *
+	 * @spec openspec/specs/dsar-redaction-write/spec.md#scenario-a-redaction-records-before-after-and-ground
+	 *
 	 * @return void
 	 */
 	public function testRedactionRecordsBeforeAfterAndGround(): void {

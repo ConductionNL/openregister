@@ -39,9 +39,11 @@ target does not hold.
 - **GIVEN** a user who may read ten thousand objects
 - **WHEN** their account is exported
 - **THEN** the export holds no object, and its manifest says so
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\UserMigration\PersonalStateMigratorTest::testTheExportHoldsNoObjectAndItsManifestSaysSo
 
 #### Scenario: an unrestorable view is reported, not invented
 
 - **GIVEN** an export holding a saved view over a register the target does not have
 - **WHEN** it is imported
 - **THEN** the view is not created and the import report names it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\UserMigration\PersonalStateMigratorTest::testWhatTheTargetCannotHoldIsReportedAndNotCreated
