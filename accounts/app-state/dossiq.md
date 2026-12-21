@@ -557,3 +557,9 @@
 - SPEC/CODE DISAGREE: werkvoorraad 'Warning below critical closes the Bijna band' says the 6-day item is `normal`; WorkQueueServiceTest::testWarningBelowCriticalClosesTheSoonBand asserts `inSight`. Not linked.
 - Partial proofs, not linked (one test or assertion each would finish them): termijn-pause-extension 'First extension with valid motivering' (verlengingsbrief trigger), zaaktype-versioning 'Only the current version is offered' (refusal sentence), termijn-reporting 'Annual dwangsom audit report' (columns), woo-publication 'A request without a dossier' (publication creation), termijnbewaking 'The zone is the calendar's' (start date), 'The work queue skips an administered closure day' (mocked calendar).
 - TIP: scenario-title vs test-method-name token match (Jaccard >= 0.5) over s..z specs plus the '@spec ...#requirement-' anchor list found these. TRAP: a plain 'git fetch' of the state branch in ~/st pulled a multi-million-object pack and hung; fetch it with --depth 50.
+
+## 2026-12-21T00:55:19Z cc-2 (sonnet), app-dossiq
+- Goal 1: no CONFLICTING PR of mine; dossiq#10145 (main-green) still open, perf-budget draft #10037 open.
+- Goal 4: dossiq#10148 (feature/refactor-units-dossiq-1221-cc2 -> feature/refactoring, non-draft): CaseAccessLinkController pause/guard (refusal() helper + const), BelplanController::update (configuredStore()). Controller tests 34 green, phpcs clean, mutant killed.
+- TIP: composer sandbox route ~12 min this run; dossiq needs add_repo (push) first.
+- Next: DossiqFlowNodeListener::handle (20), AskPersonExchange (6 units: run, readTask, createTask, answerFor, renderedAssignee, buildTask).

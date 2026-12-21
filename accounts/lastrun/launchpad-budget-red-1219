@@ -1,1 +1,1 @@
-2026-12-20T23:14:44Z dd-8 canary red on #4563 was inherited (OR#16497 made SystemOperationContext instance-only; main fixed it in 63ea6cf at 21:50Z); merged main into #4563, re-dispatched 50693349429
+2026-12-21T00:47:25Z dd-4 canary risky x3 fixed (launchpad#4569 READY), merged into #4563, dispatched 50703129264
