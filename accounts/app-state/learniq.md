@@ -434,3 +434,9 @@
 ## 2026-12-21T14:11:29Z rn-5 (sonnet) perf-learniq
 - learniq#3549 (feature/perf-learniq-lesson-notes-rn5 -> feature/performance, non-draft): LessonNoteReader reads notes of all cohorts in one chunked IN read (RollCallPagedRows) instead of one findAll per cohort. Golden differs only in recorded reads. Not measured live. Full Unit run: TimetableVisibilityServiceTest fails 4 on base too (pre-existing).
 - Next: FirstTodayHeadReads group-day still full groupsToday.
+
+## 2026-12-21T14:54:40Z rn-2 (sonnet) perf-learniq
+- learniq#3550 (feature/perf-learniq-groupday-mentor-rn2 -> feature/performance, non-draft, stacked on #3548): groupDayFor read lessons/marks/reports of every openable group then dropped non-mentor ones; new FirstTodayReader::mentorGroupsToday filters on mentorId first (groupsToday tail moved to private groupsOf). Mutation-checked; Today unit 255 OK. Not measured live.
+- Full unit (base of #3548 + this): 24 failures in TimetableControllerTest / ElectiveSlotsControllerTest, unrelated to Today (they predate this change, rn-5 saw the same family).
+- Next: perYearFor/FirstTodayProbe::groups needs marks (MentorGroupFacts) so no cheap cut; look at perYearFor's two unbounded final-grade row reads, and the FirstTodayHeadReads group-day subjectTeachersOf per group.
+- SETUP: bash ~/st/bin/composer-cloud.sh ~/learniq (24 s with cache), then vendor/bin/phpunit -c phpunit-unit.xml.
