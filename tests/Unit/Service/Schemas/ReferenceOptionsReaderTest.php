@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Schemas\ReferencePick
  * @uses \OCA\OpenRegister\Support\FilterParams
+ * @uses \OCA\OpenRegister\Support\FilterValueForm
  */
 class ReferenceOptionsReaderTest extends TestCase {
 

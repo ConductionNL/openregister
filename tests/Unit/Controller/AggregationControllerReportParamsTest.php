@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
  * @uses \OCA\OpenRegister\Support\FilterParams
+ * @uses \OCA\OpenRegister\Support\FilterValueForm
  */
 class AggregationControllerReportParamsTest extends TestCase {
 

@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * Bracket shapes that are not lifted, golden.
  *
  * @covers \OCA\OpenRegister\Support\FilterParams
+ * @uses \OCA\OpenRegister\Support\FilterValueForm
  */
 final class FilterParamsBracketShapesTest extends TestCase {
 

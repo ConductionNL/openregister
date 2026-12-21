@@ -63,6 +63,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Exception\ConditionGroupException
  * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses   \OCA\OpenRegister\Support\FilterParams
+ * @uses   \OCA\OpenRegister\Support\FilterValueForm
  * @uses   \OCA\OpenRegister\Support\NullFilter
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */

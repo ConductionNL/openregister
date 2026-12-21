@@ -125,6 +125,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\AggregationTypes
  * @uses   \OCA\OpenRegister\Service\Rbac\AggregateVisibility
  * @uses   \OCA\OpenRegister\Support\FilterParams
+ * @uses   \OCA\OpenRegister\Support\FilterValueForm
  * @uses \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\GraphQLNames
  * @uses \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\GraphQLScalars
  * @uses \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\ObjectMetadataFields

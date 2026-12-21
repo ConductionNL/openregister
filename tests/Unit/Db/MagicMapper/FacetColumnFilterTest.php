@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Db\MagicMapper\FacetColumnFilter
  * @uses   \OCA\OpenRegister\Support\FilterParams
+ * @uses   \OCA\OpenRegister\Support\FilterValueForm
  */
 class FacetColumnFilterTest extends TestCase {
 	use RecordingQueryBuilderTrait;

@@ -65,6 +65,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Schemas\ReferenceOptionsReaders
  * @uses \OCA\OpenRegister\Service\Schemas\ReferencePick
  * @uses \OCA\OpenRegister\Support\FilterParams
+ * @uses \OCA\OpenRegister\Support\FilterValueForm
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget

@@ -52,6 +52,7 @@ use stdClass;
  * @uses \OCA\OpenRegister\Search\Service\KanbanBoardRun
  * @uses \OCA\OpenRegister\Service\Rbac\RbacRuleChecks
  * @uses \OCA\OpenRegister\Support\FilterParams
+ * @uses \OCA\OpenRegister\Support\FilterValueForm
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  * @uses \OCA\OpenRegister\Contract\ObjectSelection

@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices
  * @uses   \OCA\OpenRegister\Search\Controller\Support\AggregationRun
  * @uses   \OCA\OpenRegister\Support\FilterParams
+ * @uses   \OCA\OpenRegister\Support\FilterValueForm
  * @uses   \OCA\OpenRegister\Support\AggregationFilterRequest
  * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout

@@ -41,6 +41,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
  * @uses \OCA\OpenRegister\Support\AggregationFilterRequest
  * @uses \OCA\OpenRegister\Support\FilterParams
+ * @uses \OCA\OpenRegister\Support\FilterValueForm
  */
 final class AggregationControllerAdhocOutcomesGoldenTest extends TestCase {
 

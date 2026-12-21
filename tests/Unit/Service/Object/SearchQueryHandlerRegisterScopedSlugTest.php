@@ -54,6 +54,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
  * @uses   \OCA\OpenRegister\Support\FilterParams
+ * @uses   \OCA\OpenRegister\Support\FilterValueForm
  * @uses \OCA\OpenRegister\Service\Object\SearchQueryHandlerServices
  * @uses \OCA\OpenRegister\Service\Object\SearchQueryLensServices
  * @uses \OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup

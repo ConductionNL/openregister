@@ -55,6 +55,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal
  * @uses   \OCA\OpenRegister\Support\FilterParams
+ * @uses   \OCA\OpenRegister\Support\FilterValueForm
  * @uses   \OCA\OpenRegister\Db\MagicMapper\TableTermsFacet
  * @uses \OCA\OpenRegister\Db\MagicMapper\FacetColumnFilter
  * @uses \OCA\OpenRegister\Db\MagicMapper\FacetResults

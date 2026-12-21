@@ -53,6 +53,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Schemas\ReferenceOptionsReaders
  * @uses \OCA\OpenRegister\Service\Schemas\ReferencePick
  * @uses \OCA\OpenRegister\Support\FilterParams
+ * @uses \OCA\OpenRegister\Support\FilterValueForm
  */
 class ReferenceOptionsAnswerTest extends TestCase {
 	/**

@@ -3899,6 +3899,7 @@ Settings/IntegrationLinks.php,20,Settings,Integrations,Integrations/Settings/Int
 Settings/IntegrationRegistryRows.php,90,Settings,Integrations,Integrations/Settings/IntegrationRegistryRows.php,0,,Integrations
 Settings/OpenRegisterAdmin.php,66,Settings,Platform,Platform/Settings/OpenRegisterAdmin.php,0,345,Platform
 Support/FilterParams.php,167,Support,Support,Support/FilterParams.php,0,,Kernel
+Support/FilterValueForm.php,60,Support,Support,Support/FilterValueForm.php,0,,Kernel
 Support/FleetAppId.php,108,Support,Support,Support/FleetAppId.php,0,,Kernel
 Support/NullFilter.php,51,Support,Support,Support/NullFilter.php,0,,Kernel
 Support/PermissionBit.php,16,Support,Support,Support/PermissionBit.php,0,,Kernel
