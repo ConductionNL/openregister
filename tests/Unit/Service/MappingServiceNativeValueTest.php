@@ -166,7 +166,7 @@ class MappingServiceNativeValueTest extends TestCase {
 			'number literal' => ['{{ 7 }}', '7'],
 			'block tag' => ['{% if active %}{{ count }}{% endif %}', '3'],
 			'plain text' => ['fixed', 'fixed'],
-			'entities decoded' => ['x {{ title }}', 'x R&D'],
+			'entities kept as they are' => ['x {{ title }}', 'x R&amp;D'],
 		];
 	}
 

@@ -71,7 +71,7 @@ class MappingServiceSandboxGoldenTest extends TestCase {
 	];
 
 	private const FUNCTIONS = [
-		'__mapping_value', 'attribute', 'b64dec', 'b64enc', 'createSlug', 'executeMapping', 'generateUuid', 'getFileContents',
+		'__mapping_value', 'attribute', 'b64dec', 'b64enc', 'createSlug', 'executeMapping', 'fail', 'generateUuid', 'getFileContents',
 		'getFiles', 'jsonDecode', 'json_decode', 'max', 'min', 'range', 'structured', 'zgwEnum', 'zgwEnumReverse',
 		'zgwExtractUuid',
 	];

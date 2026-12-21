@@ -73,7 +73,12 @@ final class MappingTwigInstaller implements MappingTwigInstallerInterface {
 	 */
 	public function functionNames(): array {
 		$names = [];
-		foreach (array_merge((new CoreExtension())->getFunctions(), (new MappingExtension())->getFunctions()) as $function) {
+		$functions = array_merge(
+			(new CoreExtension())->getFunctions(),
+			(new MappingExtension())->getFunctions(),
+			(new MappingLanguageExtension())->getFunctions()
+		);
+		foreach ($functions as $function) {
 			$names[] = $function->getName();
 		}
 
