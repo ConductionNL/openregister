@@ -146,6 +146,29 @@ class MigrationPack extends Entity implements JsonSerializable {
 	}//end __construct()
 
 	/**
+	 * Stamp a new pack: created and updated now.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-slug-of-a-built-in-pack-must-not-change
+	 */
+	public function stampCreated(): void {
+		$this->setCreatedAt(new DateTime());
+		$this->stampUpdated();
+	}//end stampCreated()
+
+	/**
+	 * Stamp a change to the pack: updated now.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-slug-of-a-built-in-pack-must-not-change
+	 */
+	public function stampUpdated(): void {
+		$this->setUpdatedAt(new DateTime());
+	}//end stampUpdated()
+
+	/**
 	 * The decoded pack definition document, or an empty array when unset/invalid.
 	 *
 	 * @return array<string, mixed>
