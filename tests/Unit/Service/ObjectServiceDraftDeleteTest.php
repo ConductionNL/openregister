@@ -366,7 +366,7 @@ class ObjectServiceDraftDeleteTest extends TestCase {
 		try {
 			// The stored draft belongs to 'agent'; the caller (no session user) is not that owner.
 			// Judged as an anonymous web caller: a userless command-line caller is the system, which no draft is kept from.
-			\OCA\OpenRegister\Service\AnonymousEvaluationContext::run(
+			(new \OCA\OpenRegister\Service\AnonymousEvaluationContext())->run(
 				fn () => $this->service->deleteObject(deletion: new ObjectDeletion(uuid: 'draft-1', target: new ObjectFindTarget(register: $register, schema: $schema)), _rbac: true, _multitenancy: false)
 			);
 		} finally {

@@ -169,6 +169,22 @@ final class FlowToken implements JsonSerializable {
 	}//end fromArray()
 
 	/**
+	 * Build a token from whatever a stored context holds, reached through an instance.
+	 *
+	 * The same total rehydration as {@see FlowToken::fromArray()}, for callers
+	 * that hold no token yet and should not reach the class statically.
+	 *
+	 * @param mixed $stored The stored value, of any shape.
+	 *
+	 * @return self The stored token when it is one, otherwise a new token over its string-keyed values.
+	 *
+	 * @spec openspec/specs/flow-nodes/spec.md
+	 */
+	public function restore(mixed $stored): self {
+		return self::fromArray(stored: $stored);
+	}//end restore()
+
+	/**
 	 * The storable form.
 	 *
 	 * @return array<string, mixed> The values.

@@ -24,14 +24,12 @@ namespace OCA\OpenRegister\Controller\Support;
 
 
 use Closure;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Schemas\ReferenceFilterException;
 use OCA\OpenRegister\Service\Schemas\ReferenceOptionsReaderInterface;
 use OCA\OpenRegister\Service\Schemas\ReferenceOptionsReaders;
 use OCA\OpenRegister\Service\Schemas\ReferencePick;
-use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
@@ -50,6 +48,13 @@ final class ReferenceOptionsAnswer {
 	private readonly ReferenceOptionsReaderInterface $reader;
 
 	/**
+	 * Reads the stored record and searches the referenced schema.
+	 *
+	 * @var ReferenceOptionsSources
+	 */
+	private readonly ReferenceOptionsSources $sources;
+
+	/**
 	 * Hold the request and the services.
 	 *
 	 * @param IRequest                  $request The request.
@@ -63,11 +68,12 @@ final class ReferenceOptionsAnswer {
 	 */
 	public function __construct(
 		private readonly IRequest $request,
-		private readonly LoggerInterface $logger,
-		private readonly Closure $lookup,
-		private readonly ObjectOperationsInterface $search,
+		LoggerInterface $logger,
+		Closure $lookup,
+		ObjectOperationsInterface $search,
 	) {
-		$this->reader = ReferenceOptionsReaders::create();
+		$this->reader  = ReferenceOptionsReaders::create();
+		$this->sources = new ReferenceOptionsSources(logger: $logger, lookup: $lookup, search: $search, reader: $this->reader);
 	}//end __construct()
 
 	/**
@@ -78,12 +84,12 @@ final class ReferenceOptionsAnswer {
 	 *
 	 * @return JSONResponse The options, or why there are none.
 	 *
-	 * @throws MultipleObjectsReturnedException When the identifier matches several records.
+	 * A lookup that matches several records propagates its exception to the caller.
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function answer(ReferenceOptionsAsk $ask, Schema $schema): JSONResponse {
-		$record = $this->withDraft(record: $this->storedRecord(ask: $ask));
+		$record = $this->withDraft(record: $this->sources->storedRecord(ask: $ask));
 
 		try {
 			$plan = $this->reader->plan(schema: $schema, pick: new ReferencePick(property: $ask->property, record: $record));
@@ -101,29 +107,6 @@ final class ReferenceOptionsAnswer {
 
 		return $this->searched(ask: $ask, plan: $plan);
 	}//end answer()
-
-	/**
-	 * The record as it stands, or nothing when it cannot be read.
-	 *
-	 * @param ReferenceOptionsAsk $ask The record.
-	 *
-	 * @return array<string, mixed> The stored object data.
-	 *
-	 * @throws MultipleObjectsReturnedException When the identifier matches several records.
-	 */
-	private function storedRecord(ReferenceOptionsAsk $ask): array {
-		try {
-			$stored = ($this->lookup)($ask);
-		} catch (MultipleObjectsReturnedException $e) {
-			throw $e;
-		} catch (\Throwable $e) {
-			$context = ['file' => __FILE__, 'line' => __LINE__, 'id' => $ask->id, 'error' => $e->getMessage()];
-			$this->logger->debug(message: '[ObjectsController] No stored record for a reference-options read; using the draft alone', context: $context);
-			return [];
-		}
-
-		return ($stored?->getObject() ?? []);
-	}//end storedRecord()
 
 	/**
 	 * The record with the caller's unsaved draft laid over it.
@@ -165,11 +148,13 @@ final class ReferenceOptionsAnswer {
 	 * @return JSONResponse The options, or a 500 when the search failed.
 	 */
 	private function searched(ReferenceOptionsAsk $ask, array $plan): JSONResponse {
-		try {
-			$options = $this->options(ask: $ask, plan: $plan);
-		} catch (\Throwable $e) {
-			$context = ['file' => __FILE__, 'line' => __LINE__, 'property' => $ask->property, 'error' => $e->getMessage()];
-			$this->logger->warning(message: '[ObjectsController] A reference-options read failed', context: $context);
+		$options = $this->sources->options(
+			ask: $ask,
+			plan: $plan,
+			limit: $this->request->getParam('_limit'),
+			offset: $this->request->getParam('_offset')
+		);
+		if ($options === null) {
 			return new JSONResponse(data: ['message' => 'The options for this field could not be read.'], statusCode: 500);
 		}
 
@@ -179,27 +164,4 @@ final class ReferenceOptionsAnswer {
 
 		return new JSONResponse(data: $options);
 	}//end searched()
-
-	/**
-	 * Search the REFERENCED register and schema.
-	 *
-	 * Without pointing the service there the search would run against the
-	 * record's own schema and answer a confidently wrong list. `_rbac` stays on:
-	 * a picker is not a way to see objects you may not see.
-	 *
-	 * @param ReferenceOptionsAsk  $ask  The record and property.
-	 * @param array<string, mixed> $plan The reader's plan.
-	 *
-	 * @return array<string, mixed> The paginated options.
-	 */
-	private function options(ReferenceOptionsAsk $ask, array $plan): array {
-		$limit = $this->reader->limitFor(requested: $this->request->getParam('_limit'));
-		$offset = (int)($this->request->getParam('_offset') ?? 0);
-		$query = $this->reader->queryFor(plan: $plan, page: new ListQuery(limit: $limit, offset: $offset));
-
-		$this->search->setRegister(($plan['target']['register'] ?? $ask->register));
-		$this->search->setSchema($plan['target']['schema']);
-
-		return $this->search->searchObjectsPaginated(query: $query);
-	}//end options()
 }//end class

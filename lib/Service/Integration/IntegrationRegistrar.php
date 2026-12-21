@@ -76,9 +76,7 @@ final class IntegrationRegistrar {
 	public static function register(IRegistrationContext $context): void {
 		IntegrationWiring::register(context: $context);
 		IntegrationWiring::registerOutboundClient(context: $context);
-		foreach (self::LISTENER_BINDINGS as $contract => $listener) {
-			DirectServiceAliases::alias(context: $context, alias: $contract, target: $listener);
-		}
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::LISTENER_BINDINGS);
 	}//end register()
 
 	/**
