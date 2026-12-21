@@ -1,1 +1,1 @@
-2026-12-21T03:26:16Z cb-7 batch 3: openregister#16550 importApp(AppImport) additive, importFromApp($force) deprecated; BooleanArgumentFlag 39->39; next: OR lib callers + app PRs after release
+2026-12-21T03:30:06Z cb-7 batch 3: openregister#16550 (2 pushes) importApp(AppImport) + all OR lib callers moved; BooleanArgumentFlag 39->39; next: app PRs (class_exists guard), then removal PR
