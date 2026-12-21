@@ -520,3 +520,7 @@
 ## 2026-12-21T12:11:56Z cc-6 (sonnet, cov-decidiq-n-z) short pass, no PR
 - Re-read the 409 missing-@e2e n-z scenarios (gate report on feature/test-coverage b90be01: p4-*, p3-*, p2-* are 250 of them, drift or OR-owned). Checked proxy-voting, voting-round-management, voting-result-publication, secret-ballot, roll-call, urgent-decision against existing PHPUnit tests: none linkable (revoke Then also wants B's notification, observer message Dutch in spec vs English in code, dossier folder test never asserts stemresultaat.json, urgent-decision scenarios have no GIVEN/WHEN/THEN text at all, secret-ballot/round-open dialogs are UI).
 - Left: the UI ones (secret-ballot lock badge/'anoniem geregistreerd', voting-round dialogs, reports, relation-tab-ui) need the dd-2 stack recipe + Playwright; composer for ~/dq via bin/composer-cloud.sh works here.
+
+## 2026-12-21T13:12:13Z cc-6 (sonnet, via app-openregister lane: openregister goals exhausted)
+- Goal 4: decidiq#3151 (feature/refactor-decidiq-units-cc6-1221 -> feature/refactoring, non-draft): VotingRoundGuard::subjectRefusal split (new revoteRefusal), new pinning test for the revote refusal (mutation-checked). One unit only; ~360 units still McCabe>5, list in the rn-8 note above.
+- TIP: composer-cloud.sh for decidiq took 23 s; vendor/bin/phpunit and phpcs work; clone with --depth 50 --single-branch --branch feature/refactoring.

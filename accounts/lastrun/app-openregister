@@ -1,1 +1,1 @@
-2026-12-21T12:49:30Z cb-8 #16596 11 scenarios linked via Playwright (mutation-checked); 2nd pass found nothing further linkable in the time left
+2026-12-21T13:16:21Z cb-7 checked openregister#16572: composer audit clean on its head, no extra bump; goals 1-4 otherwise as cc-6/cb-8 left them
