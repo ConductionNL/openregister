@@ -545,3 +545,8 @@
 - Session note: dossiq needed add_repo (push); composer sandbox route took ~10 min.
 - Next: DossiqFlowNodeListener::handle, AskPersonExchange (6 units), DossiqAskPersonNode::__construct, BelplanController::update, CaseAccessLinkController::pause/guard.
 - 2026-12-20T23:55Z cc-1: dossiq#10142 merged after only its first 2 commits; the other 4 commits (EnsureCommittee ... settle) are in the follow-up PR from the same branch.
+
+## 2026-12-21T00:19:53Z dd-8 (opus), app-dossiq
+- Goal 1: main's 'Case definition packages' red (20 Dec 22:42Z) was 'Non-static method SystemOperationContext::run()' after openregister#16497, thrown from integriq SystemWrite (integriq main now uses OpenRegisterScope, fixed). dossiq's own DeclaredLifecycleMoves::actions() still called it statically: fixed in dossiq#10145 (feature/fix-main-green-dossiq-1221 -> main, non-draft) via SystemOperation (contract first, static fallback), new contract-path test, mutation-checked; Support/DecisionMoves/Beschikking/Architecture suites green. Re-check the packages run on main after #10145 merges; the perf-budget draft #10037 is still open.
+- Goal 2: dossiq#10146 (feature/cov-dossiq-1221-dd8 -> feature/test-coverage, non-draft): 5 scenarios linked (termijn-pause-extension x4, termijn-binding x1), stale-trigger test strengthened; uncovered 2830 -> 2825.
+- Left in termijn-pause-extension (partial proof, see PR body): second-extension (no 4:14 citation), resume arithmetic (spec disagrees with itself), first-extension (count+event+notification), failed-task. Next: termijn-binding rest (Saturday roll, back-dated receipt, timer anchor), status-transition-engine (19), termijnbewaking-schemas (18).
