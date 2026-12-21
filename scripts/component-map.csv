@@ -6270,3 +6270,6 @@ Service/ContactCardReader.php,,Service,,,,,Integrations
 Service/Flow/FlowEditableFields.php,,Service,,,,,Processes
 Service/Flow/FlowHistorySweep.php,,Service,,,,,Processes
 Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes
+Repair/RedactStoredWriteOnlyAuditValues.php,,Repair,,,,,Compliance
+Service/Audit/StoredWriteOnlyRedaction.php,,Service,,,,,Compliance
+Service/Rbac/WriteOnlyChangeSets.php,,Service,,,,,Core
