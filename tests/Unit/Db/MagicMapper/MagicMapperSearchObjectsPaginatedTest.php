@@ -16,6 +16,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Db\RegisterSchema;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
@@ -192,6 +194,30 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 	}//end testATextSearchTakesTheTotalItsStatementCounted()
 
 	/**
+	 * A text search no table holds answers from its one UNION statement with total 0 and runs no count.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#scenario-a-search-without-hits-runs-no-count-statement
+	 *
+	 * @return void
+	 */
+	public function testASearchWithoutHitsRunsNoCountStatement(): void {
+		$case = [
+			'search'     => ['_search' => 'case', '_limit' => 20],
+			'count'      => ['_search' => 'case'],
+			'pairs'      => [['registerId' => 1, 'schemaId' => 2], ['registerId' => 1, 'schemaId' => 3]],
+			'unionTotal' => 0,
+			'noRows'     => true,
+		];
+		$result = $this->runCase(case: $case);
+
+		$this->assertSame(0, $result['response']['total']);
+		$this->assertSame([], $result['response']['results']);
+		$this->assertCount(1, array_filter($this->calls, static fn (string $call): bool => str_starts_with($call, 'searchAcross ')));
+		$this->assertSame([], array_filter($this->calls, static fn (string $call): bool => str_starts_with($call, 'countAcross ')));
+		$this->assertSame([], array_filter($this->calls, static fn (string $call): bool => str_starts_with($call, 'countTable ')));
+	}//end testASearchWithoutHitsRunsNoCountStatement()
+
+	/**
 	 * A text search that filters on a property is counted per table, before the search, whatever its statement counted.
 	 *
 	 * The per-table count is what refuses a filter on an encrypted property;
@@ -346,7 +372,12 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 					(new \ReflectionProperty(MagicMapper::class, 'unionRowTotal'))->setValue($mapper, $case['unionTotal']);
 				}
 
-				return $this->record(name: 'searchAcross', args: $args, answer: $this->acrossRows(pairs: $args[1], stored: $stored));
+				$rows = $this->acrossRows(pairs: $args[1], stored: $stored);
+				if (($case['noRows'] ?? false) === true) {
+					$rows = [];
+				}
+
+				return $this->record(name: 'searchAcross', args: $args, answer: $rows);
 			}
 		);
 		$mapper->method('countAcrossMultipleTables')->willReturnCallback(

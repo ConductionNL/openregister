@@ -151,6 +151,7 @@ on an encrypted property is refused as before.
 - **THEN** the search runs as one UNION statement that returns no row
 - **AND** the answer's total SHALL be 0
 - **AND** no count statement SHALL run
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperSearchObjectsPaginatedTest.php::testASearchWithoutHitsRunsNoCountStatement (phpunit)
 
 ### Requirement: A search across every table loads its registers and schemas in one query each
 
