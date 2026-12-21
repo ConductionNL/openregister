@@ -692,6 +692,7 @@ the grant.
 - **GIVEN** an emergency grant taken with a reason
 - **WHEN** the audit trail is verified
 - **THEN** the entry holding the reason is part of the chain
+- @e2e exclude covered by tests/Unit/Db/AuditTrailRegisterEventTest.php::testAnEmergencyGrantReasonIsSealedInTheChainAndCannotBeEditedLater (phpunit)
 
 #### Scenario: what was looked at is on the record
 

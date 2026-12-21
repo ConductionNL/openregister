@@ -78,12 +78,14 @@ payloads SHALL NOT be stored.
 - **GIVEN** a field changed by a call made with a supplier's token
 - **WHEN** the entry is read
 - **THEN** it names the token, its owner, the consumer, and the value before and after
+- @e2e exclude covered by tests/Unit/Service/Audit/TokenAttributionTest.php::testTheEntryNamesTheTokenItsOwnerAndItsConsumer (phpunit)
 
 #### Scenario: no payload copy
 
 - **GIVEN** the same call carrying a body
 - **WHEN** the entry is read
 - **THEN** no request or response body is present
+- @e2e exclude covered by tests/Unit/Service/Audit/TokenAttributionTest.php::testNoRequestOrResponseBodyIsStored (phpunit)
 
 ### Requirement: Reported content keeps a copy that removal does not destroy (REQ-ATS-003)
 
