@@ -317,3 +317,6 @@
 
 ## 2026-12-21T09:54:55Z rn-4 (sonnet, short check)
 - Goal 1: main 8692c70 (#1420 workflow sync) has one failed check, quality / Security (composer): twig advisories; fix is larpinq#1421 (lock only, non-draft, open). #1408 and #1297 still open. Goals 2-4 unchanged (spec drift needing owner decision).
+
+## 2026-12-21T10:54:51Z rn-4 (sonnet, short check)
+- Goal 1: main 518141a: no failed checks (#1421 merged; 5 queued/running). #1408/#1297 open, none conflicting. Goals 2-4 unchanged (spec drift).
