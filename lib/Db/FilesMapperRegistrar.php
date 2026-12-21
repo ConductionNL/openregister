@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -55,9 +56,9 @@ final class FilesMapperRegistrar {
 	 *
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
-	public static function register(IRegistrationContext $context): void {
-		$context->registerService(EntityRelationMapper::class, self::entityRelationMapper(...));
-		ServiceAliases::bind(context: $context, bindings: FilesMapperBindings::BINDINGS);
+	public function register(IRegistrationContext $context): void {
+		$context->registerService(EntityRelationMapper::class, $this->entityRelationMapper(...));
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: FilesMapperBindings::BINDINGS);
 	}//end register()
 
 	/**
@@ -72,7 +73,7 @@ final class FilesMapperRegistrar {
 	 *
 	 * @return EntityRelationMapper The mapper.
 	 */
-	private static function entityRelationMapper(ContainerInterface $container): EntityRelationMapper {
+	private function entityRelationMapper(ContainerInterface $container): EntityRelationMapper {
 		return new EntityRelationMapper(
 			db: $container->get('OCP\IDBConnection'),
 			auditTrailMapper: $container->get(RetainedAuditRowInterface::class),
