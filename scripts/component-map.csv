@@ -6536,3 +6536,4 @@ Service/Archival/DisposalStateRules.php,,Service,,,,,Compliance
 Service/Archival/RetentionActor.php,,Service,,,,,Compliance
 Service/Consumer/CorsOriginReflection.php,,Service,,,,,Integrations
 Service/Consumer/JwtCredentialReference.php,,Service,,,,,Integrations
+Search/Service/Aggregation/AggregateReportTrend.php,,Search,,,,,Search

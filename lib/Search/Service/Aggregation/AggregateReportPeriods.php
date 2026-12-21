@@ -29,7 +29,6 @@ namespace OCA\OpenRegister\Search\Service\Aggregation;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use OCA\OpenRegister\Support\NumericValue;
 
 /**
  * Buckets, labels, ranges and changes of time in a report.
@@ -183,9 +182,7 @@ final class AggregateReportPeriods {
 	}//end periodLabel()
 
 	/**
-	 * The change from an earlier figure to a later one: the difference, and
-	 * the percentage of the earlier figure rounded to two decimals (null
-	 * when the earlier figure is zero or either is missing).
+	 * The change from an earlier figure to a later one; see AggregateReportTrend::change().
 	 *
 	 * @param mixed $current  The later figure.
 	 * @param mixed $previous The earlier figure.
@@ -195,24 +192,11 @@ final class AggregateReportPeriods {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
 	 */
 	public static function change(mixed $current, mixed $previous): array {
-		if (is_numeric($current) === false || is_numeric($previous) === false) {
-			return ['absolute' => null, 'percentage' => null];
-		}
-
-		$earlier    = NumericValue::of(value: $previous);
-		$absolute   = NumericValue::subtract(left: NumericValue::of(value: $current), right: $earlier);
-		$percentage = null;
-		if ((float) $earlier !== 0.0) {
-			$percentage = round(((float) $absolute / (float) $earlier) * 100.0, 2);
-		}
-
-		return ['absolute' => $absolute, 'percentage' => $percentage];
+		return (new AggregateReportTrend())->change(current: $current, previous: $previous);
 	}//end change()
 
 	/**
-	 * A time series with each row's previous figure and its percentage
-	 * change: `previousCount` and `change` for a count series. The first row
-	 * has no previous bucket, so both are null.
+	 * A time series with each row's previous figure and its percentage change; see AggregateReportTrend::withTrend().
 	 *
 	 * @param array<int, array<string, mixed>> $rows   The series rows, in time order.
 	 * @param string                           $column The metric column.
@@ -222,20 +206,7 @@ final class AggregateReportPeriods {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
 	 */
 	public static function withTrend(array $rows, string $column): array {
-		$previousKey = 'previous' . ucfirst($column);
-		$previous = null;
-		foreach ($rows as $index => $row) {
-			$current = ($row[$column] ?? null);
-			$rows[$index][$previousKey] = $previous;
-			$rows[$index]['change'] = null;
-			if ($index > 0) {
-				$rows[$index]['change'] = self::change(current: $current, previous: $previous)['percentage'];
-			}
-
-			$previous = $current;
-		}
-
-		return $rows;
+		return (new AggregateReportTrend())->withTrend(rows: $rows, column: $column);
 	}//end withTrend()
 
 	/**

@@ -3836,6 +3836,7 @@ components:
       - ".*/lib/Search/Service/Aggregation/AggregateHavingFilter[.]php"
       - ".*/lib/Search/Service/Aggregation/AggregateReportEnvelope[.]php"
       - ".*/lib/Search/Service/Aggregation/AggregateReportPeriods[.]php"
+      - ".*/lib/Search/Service/Aggregation/AggregateReportTrend[.]php"
       - ".*/lib/Search/Service/Aggregation/AggregationAnnotationValidator[.]php"
       - ".*/lib/Search/Service/Aggregation/AggregationAnnotationValidatorInterface[.]php"
       - ".*/lib/Search/Service/Aggregation/AggregationCache[.]php"

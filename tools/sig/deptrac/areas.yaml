@@ -7648,6 +7648,8 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/Aggregation/AggregateReportPeriods[.]php$'
         - type: directory
+          value: 'lib/Search/Service/Aggregation/AggregateReportTrend[.]php$'
+        - type: directory
           value: 'lib/Search/Service/Aggregation/AggregationAnnotationValidator[.]php$'
         - type: directory
           value: 'lib/Search/Service/Aggregation/AggregationAnnotationValidatorInterface[.]php$'
