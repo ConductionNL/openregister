@@ -1954,3 +1954,4 @@
 2026-12-21T17:19:15Z cb-7 start
 2026-12-21T17:59:42Z cb-7 end or-phpmd-size size: 4->0 (BrpPersonProvider, FileMapper, AuditQueryService on #16491)
 - 2026-12-21T17:59:42Z cb-7 run-end 41m reason:other: one lane worked the whole run (3 classes + ratchet follow-up pushed); stopping near the 45-minute mark lanes:or-phpmd-size
+2026-12-21T18:19:14Z cb-7 start
