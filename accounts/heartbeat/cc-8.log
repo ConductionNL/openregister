@@ -74,3 +74,5 @@
 2026-12-21T21:58:52Z cc-8 end or-phpmd-size ExcessiveClassComplexity+TooManyMethods: 2->0 on AccessLinkController (#16491 430d41aa2)
 - 2026-12-21T21:58:52Z cc-8 run-end 29m reason:other: coordinator + or-phpmd-size batch 49; ~16 min left, next classes need interface splits, too short lanes:coordinator,or-phpmd-size
 2026-12-21T22:30:30Z cc-8 start
+2026-12-21T22:50:18Z cc-8 end app-dossiq green:not re-checked scenarios:covered 2380->2328 uncovered perf:0 sig:0 (#10216)
+- 2026-12-21T22:50:18Z cc-8 run-end 21m reason:context-full lanes:app-dossiq
