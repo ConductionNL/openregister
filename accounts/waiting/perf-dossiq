@@ -1,1 +1,1 @@
-2026-12-21T08:08:39Z perf-dossiq: only library-side levers left (CnObjectDataWidget axios read vs store fetch, dev.156 already carries #3624); line 30 waits on Ruben's choice; line 59 shell/core endpoint (cb-6 look, no build)
+2026-12-21T10:10:46Z remaining levers are nextcloud-vue (shell/first API wave, merged flow-tasks reads) or a server uid-lookup endpoint; re-measured 21 Dec 03:42Z, nothing new to build in dossiq

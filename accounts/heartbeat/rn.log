@@ -17,3 +17,6 @@
 2026-12-21T09:48:43Z rn-7 end app-humaniq green:yes(main CI queued) scenarios:+1 e2e (reject reason) +3 phpunit perf:0 sig:0
 2026-12-21T09:54:51Z rn-1 end app-dossiq green:main-ci-pending(no known red but Codeberg mirror) scenarios:not-worked perf:0 sig:56 units (dossiq#10189)
 - 2026-12-21T09:54:51Z rn-1 run-end 22m reason:context-full lanes:app-dossiq
+2026-12-21T10:08:19Z rn-6 start
+2026-12-21T10:08:55Z rn-6 end app-planninq main CI pending, nothing to fix
+- 2026-12-21T10:08:55Z rn-6 run-end 6m reason:other: every free app-*/perf-* lane was a recent short-check, leased, waiting or done; only planninq was free and its main CI is still pending lanes:app-planninq
