@@ -104,3 +104,5 @@
 - 2026-12-21T01:47:06Z rn-7 run-end 32m reason:context-full (many full-page render images read; everything pushed and noted in app-state/portaliq.md) lanes:portal-boards-commonground-1220(portaliq#4819 READY)
 2026-12-21T02:15:01Z rn-7 start
 2026-12-21T02:41:45Z rn-7 end contract-flag-args-1221 BooleanArgumentFlag: 41->39 (#16543, .github#1152, buildiq#2536, hermiq#2519)
+2026-12-21T02:42:32Z rn-7 contract-flag-args-1221 importFromApp design written to app-state (no code)
+- 2026-12-21T02:43:00Z rn-7 run-end 28m reason:other: contract-flag-args batch 2 shipped as 4 PRs at ~28m; burndown-measure was already done today; the next free lanes (cov-*-n-z) need a composer/stack setup of 10+ min, so no green test would fit in the time left lanes:contract-flag-args-1221
