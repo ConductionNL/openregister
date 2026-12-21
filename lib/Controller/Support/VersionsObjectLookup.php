@@ -65,10 +65,9 @@ final class VersionsObjectLookup {
 	public function target(array $route, string $caller): ?VersionsTarget {
 		$schemaEntity = null;
 		try {
-			$registerEntity = $this->registers->find(id: $route[0], _rbac: false, _multitenancy: false);
-			$schemaEntity   = $this->schemas->find(id: $route[1], _rbac: false, _multitenancy: false);
-			$options        = new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false);
-			$object         = $this->objects->find(id: $route[2], options: $options);
+			$reg          = $this->registers->find(id: $route[0], _rbac: false, _multitenancy: false);
+			$schemaEntity = $this->schemas->find(id: $route[1], _rbac: false, _multitenancy: false);
+			$object       = $this->objects->find(id: $route[2], options: new ObjectFindOptions(register: $reg, schema: $schemaEntity, render: false, audit: false));
 		} catch (Throwable) {
 			$object = null;
 		}
