@@ -4194,29 +4194,82 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function insertClaimedRow(MagicRowWrite $write): string {
 		// Inside the save's transaction the insert runs in a savepoint: on PostgreSQL a
 		// failed statement aborts the whole transaction, and the lost race must still update.
+		$savepoint = $this->openSavepoint();
+
+		try {
+			$write->insertedId = $this->insertObjectInRegisterSchemaTable(data: $write->row, tableName: $write->tableName);
+		} catch (\Throwable $e) {
+			$this->closeSavepoint(open: $savepoint, keep: false);
+			return $this->raceOrRethrow(write: $write, error: $e);
+		}
+
+		$this->closeSavepoint(open: $savepoint, keep: true);
+		$this->logInserted(write: $write);
+		$this->lastWriteAction = 'create';
+		return $write->uuid;
+	}//end insertClaimedRow()
+
+	/**
+	 * Open a nested transaction when the save already runs inside one.
+	 *
+	 * @return bool True when a savepoint was opened.
+	 */
+	private function openSavepoint(): bool {
 		$savepoint = ($this->db->inTransaction() === true);
 		if ($savepoint === true) {
 			$this->db->beginTransaction();
 		}
 
-		try {
-			$write->insertedId = $this->insertObjectInRegisterSchemaTable(data: $write->row, tableName: $write->tableName);
-		} catch (\Throwable $e) {
-			if ($savepoint === true) {
-				$this->db->rollBack();
-			}
+		return $savepoint;
+	}//end openSavepoint()
 
-			if ($e instanceof DbException === false || $e->getReason() !== DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
-				throw $e;
-			}
-
-			return $this->applyLostInsertRace(write: $write);
+	/**
+	 * Commit or roll back the savepoint opened by openSavepoint(), when there is one.
+	 *
+	 * @param bool $open True when a savepoint was opened.
+	 * @param bool $keep True to commit it, false to roll it back.
+	 *
+	 * @return void
+	 */
+	private function closeSavepoint(bool $open, bool $keep): void {
+		if ($open !== true) {
+			return;
 		}
 
-		if ($savepoint === true) {
+		if ($keep === true) {
 			$this->db->commit();
+			return;
 		}
 
+		$this->db->rollBack();
+	}//end closeSavepoint()
+
+	/**
+	 * Settle a failed insert: a unique-constraint violation is a lost race, anything else is rethrown.
+	 *
+	 * @param MagicRowWrite $write The write that lost.
+	 * @param \Throwable    $error The insert failure.
+	 *
+	 * @return string The uuid written by the winner path.
+	 *
+	 * @throws \Throwable When the failure is not a unique-constraint violation.
+	 */
+	private function raceOrRethrow(MagicRowWrite $write, \Throwable $error): string {
+		if ($error instanceof DbException === false || $error->getReason() !== DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+			throw $error;
+		}
+
+		return $this->applyLostInsertRace(write: $write);
+	}//end raceOrRethrow()
+
+	/**
+	 * Log that a row was inserted.
+	 *
+	 * @param MagicRowWrite $write The write.
+	 *
+	 * @return void
+	 */
+	private function logInserted(MagicRowWrite $write): void {
 		$this->logger->debug(
 			message: '[MagicMapper] Inserted object in register+schema table',
 			context: [
@@ -4226,9 +4279,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				'tableName' => $write->tableName,
 			]
 		);
-		$this->lastWriteAction = 'create';
-		return $write->uuid;
-	}//end insertClaimedRow()
+	}//end logInserted()
 
 	/**
 	 * Handle an insert that lost the race for its identifier.
@@ -7576,21 +7627,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	public function findMultipleAcross(UuidBatchLookup $lookup, ?int $registerIdScope=null, ?array $schemaIdScope=null): array {
-		$uuids          = $lookup->uuids;
-		$includeDeleted = $lookup->includeDeleted;
-
-		if (empty($uuids) === true) {
+		if (empty($lookup->uuids) === true) {
 			return [];
 		}
 
-		$uuids = array_unique($uuids);
-		$scan = new MagicCrossTableScan(label: 'findMultipleAcrossAllMagicTables');
-		$scan->includeDeleted = $includeDeleted;
+		$scan = $this->uuidScan(lookup: $lookup);
 		$scan->registerIdScope = $registerIdScope;
 		$scan->schemaIdScope = $schemaIdScope;
-		$scan->predicate = '_uuid IN (' . implode(',', array_fill(0, count($uuids), '?')) . ')';
-		$scan->parameters = $uuids;
-		$scan->uuids = array_values($uuids);
 
 		$uuidsByTable = $this->locateCrossTableMatches(scan: $scan);
 		if ($uuidsByTable === null) {
@@ -7598,20 +7641,48 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		$foundObjects = $this->fetchCrossTableMatches(scan: $scan, uuidsByTable: $uuidsByTable);
+		$this->logBatchComplete(counts: [count($scan->uuids), count($foundObjects), count($uuidsByTable)]);
 
+		return $foundObjects;
+	}//end findMultipleAcross()
+
+	/**
+	 * Build the cross-table scan that looks up a batch of uuids.
+	 *
+	 * @param UuidBatchLookup $lookup The uuids and whether soft-deleted rows count.
+	 *
+	 * @return MagicCrossTableScan The scan, without a register or schema narrowing.
+	 */
+	private function uuidScan(UuidBatchLookup $lookup): MagicCrossTableScan {
+		$uuids = array_unique($lookup->uuids);
+		$scan  = new MagicCrossTableScan(label: 'findMultipleAcrossAllMagicTables');
+		$scan->includeDeleted = $lookup->includeDeleted;
+		$scan->predicate = '_uuid IN (' . implode(',', array_fill(0, count($uuids), '?')) . ')';
+		$scan->parameters = $uuids;
+		$scan->uuids = array_values($uuids);
+
+		return $scan;
+	}//end uuidScan()
+
+	/**
+	 * Log that a batch uuid search finished.
+	 *
+	 * @param array<int,int> $counts Requested, found and tables-with-matches counts, in that order.
+	 *
+	 * @return void
+	 */
+	private function logBatchComplete(array $counts): void {
 		$this->logger->debug(
 			message: '[MagicMapper] findMultipleAcrossAllMagicTables: Batch search complete',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'requestedCount' => count($uuids),
-				'foundCount' => count($foundObjects),
-				'tablesWithMatches' => count($uuidsByTable),
+				'requestedCount' => $counts[0],
+				'foundCount' => $counts[1],
+				'tablesWithMatches' => $counts[2],
 			]
 		);
-
-		return $foundObjects;
-	}//end findMultipleAcross()
+	}//end logBatchComplete()
 
 	/**
 	 * Find objects by uuid across all magic tables, each with every stored column.
