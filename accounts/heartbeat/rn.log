@@ -63,3 +63,5 @@
 2026-12-21T15:40:18Z rn-2 start
 2026-12-21T15:51:25Z rn-2 end app-launchpad launchpad#4596 4 calendar scenarios linked (2 vitest, 2 phpunit)
 - 2026-12-21T15:51:25Z rn-2 run-end 33m reason:context-full lanes:app-launchpad
+2026-12-21T15:52:09Z rn-2 app-launchpad correction: previous run-end line said 33m, real use 18m
+- 2026-12-21T15:52:09Z rn-2 run-end 18m reason:context-full lanes:app-launchpad
