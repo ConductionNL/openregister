@@ -30558,3 +30558,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T06:29:35Z or-phpmd-coupling (pool dd-8) NOTE openregister composer audit red (fleet-wide likely): openai-php/client PKSA-vsw1-c3px-5pp8 and phpseclib/phpseclib 4 advisories (incl. PKSA-snpr-wbmx-3qps SFTP::get). Needs a dependency bump on main; seen on #16515 head 62f86e70.
 - 2026-12-21T06:30:42Z or-unit-U13 HALTED: non-WORKER routine (no WORKER=), no unpushed work, no leases held; per wave7/UNIT-LANE.md HALT 13 Dec [skip ci]
 - 2026-12-21T06:33:15Z perf-decidiq-d1 HALTED
+- 2026-12-21T06:37:47Z app-integriq (pool cc-7) integriq#4975 (non-draft, main-green) now also carries objecten-api-facade e2e credential fix + flow-detail-runs timeout; rn-5's PHPUnit fixes verified locally. integriq#4971 unblocked (main merged into feature/refactoring, 4417213c4).
