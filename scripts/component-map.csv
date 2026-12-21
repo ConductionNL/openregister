@@ -4728,6 +4728,7 @@ Service/SharedMasterDataServiceInterface.php,,Service,,,,,Core
 Service/SharedSchemaDedupeServiceInterface.php,,Service,,,,,Configuration
 Service/SharedSchemaPlanRun.php,,Service,,,,,Configuration
 Service/SharedSchemaUse.php,,Service,,,,,Configuration
+Service/ShippedDescriptorFiles.php,,Service,,,,,Configuration
 Service/ShippedRegister.php,,Service,,,,,Kernel
 Service/SkosNodeReader.php,,Service,,,,,Configuration
 Service/SourceLanguageLookup.php,,Service,,,,,Core
@@ -5448,6 +5449,8 @@ Service/Task/OverdueOpenTasks.php,,Service,,,,,Processes
 Event/ObjectWriteRequestEvent.php,,Event,,,,,Kernel
 Listener/WebhookRequestInterceptionListener.php,,Listener,,,,,Integrations
 BackgroundJob/Support/AbandonedFlowClaim.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/FlowConsentSettlement.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/FlowQueuedExpiry.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/FlowReapRun.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/AutoTransitionServices.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/BulkJobServices.php,,BackgroundJob,,,,,Processes
