@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Db\Schema\AuthorizationMatchValidator
  * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationEntry
+ * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AuthorizationMatchValidatorTest extends TestCase
 {
