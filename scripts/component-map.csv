@@ -1279,6 +1279,8 @@ Files/Db/AnonymisationLog.php,64,Files,Files,Files/Db/AnonymisationLog.php,0,,Fi
 Files/Db/AnonymisationLogMapper.php,45,Files,Files,Files/Db/AnonymisationLogMapper.php,0,,Files
 Files/Db/Chunk.php,76,Files,Files,Files/Db/Chunk.php,7,,Files
 Files/Db/ChunkMapper.php,292,Files,Files,Files/Db/ChunkMapper.php,14,59,Files
+Files/Db/ChunkKeywordSearch.php,292,Files,Files,Files/Db/ChunkKeywordSearch.php,14,59,Files
+Files/Db/ChunkKeywordSearchContext.php,292,Files,Files,Files/Db/ChunkKeywordSearchContext.php,14,59,Files
 Files/Db/ChunkRelationCarryOver.php,,Files,,,,,Files
 Files/Db/DetectionMethod.php,11,Files,Files,Files/Db/DetectionMethod.php,0,,Files
 Files/Db/EntityRelationLookupInterface.php,,Files,,,,,Files
@@ -4968,6 +4970,8 @@ Service/Import/InstanceSetSerialiser.php,86,Service,Configuration,Configuration/
 Service/AdminRecipientExpander.php,,Service,,,,,Configuration
 Service/Connection/ConnectionHealthReport.php,,Service,,,,,Integrations
 Service/Connection/ConnectionHealthReportBuilder.php,,Service,,,,,Integrations
+Service/Connection/ConnectionHealthRendering.php,,Service,,,,,Integrations
+Service/Connection/ConnectionSourceRows.php,,Service,,,,,Integrations
 Service/Connection/ConnectionHealthParts.php,,Service,,,,,Integrations
 Service/Connection/ConnectionRunWindow.php,,Service,,,,,Integrations
 Service/Connection/ConnectionRegistryMissingException.php,,Service,,,,,Integrations

@@ -56,6 +56,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Files\Db\ChunkKeywordSearch;
 use ReflectionMethod;
 
 /**
@@ -411,10 +412,11 @@ class ChunkMapperLiveQueryTest extends TestCase {
 	public function testUnrankedLikeFallbackRunsRealSqlAndReturnsTheMatchingChunk(): void {
 		// No setAccessible() call: it has been a no-op since PHP 8.1 and is
 		// deprecated from 8.5 (the runtime the container image ships).
-		$method = new ReflectionMethod(ChunkMapper::class, 'searchByKeywordUnranked');
+		$search = (new \ReflectionProperty(ChunkMapper::class, 'keywordSearch'))->getValue($this->mapper);
+		$method = new ReflectionMethod(ChunkKeywordSearch::class, 'searchByKeywordUnranked');
 
 		$results = $method->invoke(
-			$this->mapper,
+			$search,
 			new KeywordChunkSearch(self::PROBE_TERM, 25, ['source_type' => self::PROBE_SOURCE_TYPE])
 		);
 
