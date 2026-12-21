@@ -2,3 +2,4 @@
 - 2026-12-21T09:01:44Z rn-4 run-end 6m reason:other: clock shows only 6m but remaining uncovered scenarios checked were spec drift or unprovable; one PR landed lanes:app-openregister
 2026-12-21T09:01:44Z rn-4 end app-openregister #16581 gate 1164->1163
 2026-12-21T09:01:07Z rn-5 start
+2026-12-21T09:08:07Z rn-6 start
