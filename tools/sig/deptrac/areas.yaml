@@ -8246,6 +8246,8 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Service/Notification/NotificationSchemaFacts[.]php$'
         - type: directory
+          value: 'lib/Notifications/Service/Notification/NotificationSchemaSelection[.]php$'
+        - type: directory
           value: 'lib/Notifications/Service/Notification/NotificationTemplating[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/NotificationTemplatingInterface[.]php$'
@@ -8271,6 +8273,10 @@ deptrac:
           value: 'lib/Notifications/Service/Notification/OutgoingBroadcast[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/PlaceholderValues[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/Notification/PreferenceLayerReader[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/Notification/PreferenceLayerStack[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/PreferenceLookup[.]php$'
         - type: directory
