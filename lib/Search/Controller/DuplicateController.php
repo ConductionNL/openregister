@@ -31,62 +31,32 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Controller;
 
-use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Search\Service\Quality\DismissedPairStore;
-use OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServiceInterface;
 use OCA\OpenRegister\Search\Service\Quality\ReviewedPair;
-use OCA\OpenRegister\Search\Service\Quality\PairDismissal;
 use OCA\OpenRegister\Search\Service\Quality\DedupRun;
-use OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope;
-use OCA\OpenRegister\Service\WriteCause;
 use OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUser;
 use InvalidArgumentException;
 use RuntimeException;
-use Throwable;
 
 class DuplicateController extends Controller {
 	/**
-	 * Duplicate-candidate detection service.
+	 * The duplicate-detection API services.
 	 *
-	 * @var DuplicateDetectionServiceInterface
+	 * @var DuplicateControllerServices
 	 */
-	private readonly DuplicateDetectionServiceInterface $duplicates;
+	private readonly DuplicateControllerServices $services;
 
 	/**
-	 * Pairs a person has already ruled out.
+	 * Records reviewed pairs as not duplicates.
 	 *
-	 * @var DismissedPairStore
+	 * @var DuplicatePairDismissals
 	 */
-	private readonly DismissedPairStore $dismissals;
-
-	/**
-	 * Object read path, to fingerprint a pair being dismissed.
-	 *
-	 * @var ObjectOperationsInterface
-	 */
-	private readonly ObjectOperationsInterface $objectService;
-
-	/**
-	 * Session, group manager and logger.
-	 *
-	 * @var ControllerSession
-	 */
-	private readonly ControllerSession $session;
-
-	/**
-	 * The readable files of a near-duplicate scope; null when not wired.
-	 *
-	 * @var NearDuplicateScope|null
-	 */
-	private readonly ?NearDuplicateScope $nearDuplicates;
+	private readonly DuplicatePairDismissals $pairDismissals;
 
 	/**
 	 * Constructor.
@@ -97,11 +67,8 @@ class DuplicateController extends Controller {
 	public function __construct(IRequest $request, DuplicateControllerServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
-		$this->duplicates    = $services->duplicates;
-		$this->dismissals    = $services->dismissals;
-		$this->objectService = $services->objectService;
-		$this->session       = $services->session;
-		$this->nearDuplicates = $services->nearDuplicates;
+		$this->services       = $services;
+		$this->pairDismissals = new DuplicatePairDismissals(services: $services);
 	}//end __construct()
 
 	/**
@@ -125,7 +92,7 @@ class DuplicateController extends Controller {
 		$threshold = $this->thresholdFromRequest(key: 'threshold');
 
 		try {
-			$pairs = $this->duplicates->findDuplicates(
+			$pairs = $this->services->duplicates->findDuplicates(
 				request: new DedupRun(register: $register, schema: $schema, matchRules: null, threshold: $threshold)
 			);
 		} catch (NotAuthorizedException | RuntimeException $e) {
@@ -161,15 +128,15 @@ class DuplicateController extends Controller {
 	}//end pageOfPairs()
 
 	/**
-	 * A JSON error body carrying the exception's message.
+	 * A JSON error body carrying a refusal's message.
 	 *
-	 * @param Throwable $error  The refusal.
-	 * @param int       $status The HTTP status.
+	 * @param string $message The refusal's message.
+	 * @param int    $status  The HTTP status.
 	 *
 	 * @return JSONResponse `{error: <message>}` with the given status.
 	 */
-	private function errorResponse(Throwable $error, int $status): JSONResponse {
-		return new JSONResponse(['error' => $error->getMessage()], $status);
+	private function errorResponse(string $message, int $status): JSONResponse {
+		return new JSONResponse(['error' => $message], $status);
 	}//end errorResponse()
 
 	/**
@@ -182,10 +149,10 @@ class DuplicateController extends Controller {
 	 */
 	private function lookupRefusal(NotAuthorizedException|RuntimeException $error): JSONResponse {
 		if ($error instanceof NotAuthorizedException) {
-			return $this->errorResponse(error: $error, status: Http::STATUS_FORBIDDEN);
+			return $this->errorResponse(message: $error->getMessage(), status: Http::STATUS_FORBIDDEN);
 		}
 
-		return $this->errorResponse(error: $error, status: Http::STATUS_NOT_FOUND);
+		return $this->errorResponse(message: $error->getMessage(), status: Http::STATUS_NOT_FOUND);
 	}//end lookupRefusal()
 
 	/**
@@ -214,7 +181,7 @@ class DuplicateController extends Controller {
 		$threshold = $this->thresholdFromRequest(key: '_threshold');
 
 		try {
-			$matches = $this->duplicates->checkCandidate(
+			$matches = $this->services->duplicates->checkCandidate(
 				request: new DedupRun(register: $register, schema: $schema, threshold: $threshold),
 				candidate: $this->candidateFromRequest()
 			);
@@ -241,7 +208,7 @@ class DuplicateController extends Controller {
 			[
 				'matches' => $matches,
 				'total' => count($matches),
-				'threshold' => $this->duplicates->effectiveThreshold(request: $run),
+				'threshold' => $this->services->duplicates->effectiveThreshold(request: $run),
 			]
 		);
 	}//end matchesResponse()
@@ -336,7 +303,7 @@ class DuplicateController extends Controller {
 			return $refusal;
 		}
 
-		return $this->storeDismissal(pair: $pair, reason: $reason);
+		return $this->pairDismissals->store(pair: $pair, reason: $reason);
 	}//end dismiss()
 
 	/**
@@ -355,7 +322,7 @@ class DuplicateController extends Controller {
 			);
 		}
 
-		if ($this->mayDismiss(register: $pair->registerSlug, schema: $pair->schemaSlug) === false) {
+		if ($this->pairDismissals->mayDismiss(register: $pair->registerSlug, schema: $pair->schemaSlug) === false) {
 			return $this->notInADismissGroup();
 		}
 
@@ -386,43 +353,6 @@ class DuplicateController extends Controller {
 	}//end notInADismissGroup()
 
 	/**
-	 * Store the dismissal of an allowed pair, fingerprinted as the scorer will compare it.
-	 *
-	 * @param ReviewedPair $pair   The two uuids and the register and schema references.
-	 * @param string       $reason Why the reviewer judged them different.
-	 *
-	 * @return JSONResponse The stored dismissal, or 404 when either object cannot be read.
-	 */
-	private function storeDismissal(ReviewedPair $pair, string $reason): JSONResponse {
-		$fingerprint = $this->fingerprintOf(pair: $pair);
-		if ($fingerprint === null) {
-			return new JSONResponse(
-				['error' => 'One of the objects could not be read.'],
-				Http::STATUS_NOT_FOUND
-			);
-		}
-
-		$row = $this->dismissals->dismiss(pair: $pair, dismissal: $this->dismissalOf(fingerprint: $fingerprint, reason: $reason));
-		return new JSONResponse($row);
-	}//end storeDismissal()
-
-	/**
-	 * The dismissal record, made by the signed-in user.
-	 *
-	 * @param string $fingerprint The pair fingerprint.
-	 * @param string $reason      Why the reviewer judged them different.
-	 *
-	 * @return PairDismissal
-	 */
-	private function dismissalOf(string $fingerprint, string $reason): PairDismissal {
-		return new PairDismissal(
-			fingerprint: $fingerprint,
-			reason: $reason,
-			dismissedBy: ((string)($this->session->userSession->getUser()?->getUID() ?? ''))
-		);
-	}//end dismissalOf()
-
-	/**
 	 * Undo a dismissal, so the pair is offered again.
 	 *
 	 * @param string $register Register reference.
@@ -440,9 +370,9 @@ class DuplicateController extends Controller {
 			return $refusal;
 		}
 
-		$row = $this->dismissals->undismiss(
+		$row = $this->services->dismissals->undismiss(
 			pair: $this->requestedPair(register: $register, schema: $schema),
-			reversedBy: ((string)($this->session->userSession->getUser()?->getUID() ?? ''))
+			reversedBy: ((string)($this->services->session->userSession->getUser()?->getUID() ?? ''))
 		);
 
 		if ($row === null) {
@@ -468,7 +398,7 @@ class DuplicateController extends Controller {
 			return new JSONResponse(['error' => 'A reversal needs two objects.'], Http::STATUS_BAD_REQUEST);
 		}
 
-		if ($this->mayDismiss(register: $register, schema: $schema) === false) {
+		if ($this->pairDismissals->mayDismiss(register: $register, schema: $schema) === false) {
 			return $this->notInADismissGroup();
 		}
 
@@ -484,7 +414,7 @@ class DuplicateController extends Controller {
 	 * @return ReviewedPair The two uuids with the register and schema slugs.
 	 */
 	private function requestedPair(string $register, string $schema): ReviewedPair {
-		[$registerSlug, $schemaSlug] = $this->duplicates->dismissalScope(register: $register, schema: $schema);
+		[$registerSlug, $schemaSlug] = $this->services->duplicates->dismissalScope(register: $register, schema: $schema);
 
 		return new ReviewedPair(
 			first: (string)$this->request->getParam('objectA', ''),
@@ -493,105 +423,6 @@ class DuplicateController extends Controller {
 			schemaSlug: $schemaSlug
 		);
 	}//end requestedPair()
-
-	/**
-	 * Whether the caller is in a group the schema allows to dismiss pairs.
-	 *
-	 * A schema that names none allows nobody, which is the same posture
-	 * `overrideGroups` takes on the create-time block: the absence of a
-	 * declaration is a declaration, and an implicit administrator bypass would
-	 * make it silently untrue.
-	 *
-	 * @param string $register Register reference.
-	 * @param string $schema Schema reference.
-	 *
-	 * @return bool True when the caller may dismiss.
-	 *
-	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
-	 */
-	private function mayDismiss(string $register, string $schema): bool {
-		$groups = $this->dismissGroups(register: $register, schema: $schema);
-		if ($groups === []) {
-			return false;
-		}
-
-		$user = $this->session->userSession->getUser();
-		if ($user === null) {
-			return false;
-		}
-
-		return $this->isInAnyGroup(user: $user, groups: $groups);
-	}//end mayDismiss()
-
-	/**
-	 * The schema's declared `dismissGroups`, or an empty list when it declares none.
-	 *
-	 * @param string $register Register reference.
-	 * @param string $schema   Schema reference.
-	 *
-	 * @return array<mixed> The declared groups, unfiltered.
-	 */
-	private function dismissGroups(string $register, string $schema): array {
-		$annotation = $this->duplicates->dedupAnnotation(register: $register, schema: $schema);
-		$groups     = ($annotation['dismissGroups'] ?? null);
-		if (is_array($groups) === false) {
-			return [];
-		}
-
-		return $groups;
-	}//end dismissGroups()
-
-	/**
-	 * Whether the user is in one of the named groups; names that are not a non-empty string are skipped.
-	 *
-	 * @param IUser        $user   The signed-in user.
-	 * @param array<mixed> $groups The declared group names.
-	 *
-	 * @return bool True at the first group the user is in.
-	 */
-	private function isInAnyGroup(IUser $user, array $groups): bool {
-		foreach ($groups as $group) {
-			if (is_string($group) === false || $group === '') {
-				continue;
-			}
-
-			if ($this->session->groupManager->isInGroup($user->getUID(), $group) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end isInAnyGroup()
-
-	/**
-	 * The fingerprint of the pair being dismissed, computed by the SAME
-	 * function the scorer will later compare against.
-	 *
-	 * @param ReviewedPair $pair The two uuids and the register and schema references.
-	 *
-	 * @return string|null The fingerprint, or null when either object cannot be read.
-	 *
-	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
-	 */
-	private function fingerprintOf(ReviewedPair $pair): ?string {
-		try {
-			$a = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $pair->first));
-			$b = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $pair->second));
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if ($a === null || $b === null) {
-			return null;
-		}
-
-		return $this->duplicates->pairFingerprint(
-			payloads: [($a->getObject() ?? []), ($b->getObject() ?? [])],
-			rules: $this->duplicates->effectiveRules(register: $pair->registerSlug, schema: $pair->schemaSlug)
-		);
-	}//end fingerprintOf()
 
 	/**
 	 * Groups of near-identical files by their text, within one scope.
@@ -619,7 +450,7 @@ class DuplicateController extends Controller {
 		try {
 			$found = $this->textGroupsFromRequest();
 		} catch (InvalidArgumentException $e) {
-			return $this->errorResponse(error: $e, status: Http::STATUS_BAD_REQUEST);
+			return $this->errorResponse(message: $e->getMessage(), status: Http::STATUS_BAD_REQUEST);
 		}
 
 		return new JSONResponse(['groups' => $found['groups'], 'notCompared' => $found['notCompared']]);
@@ -632,11 +463,11 @@ class DuplicateController extends Controller {
 	 * @return JSONResponse|null The refusal, or null when the request may proceed.
 	 */
 	private function nearDuplicatesRefusal(): ?JSONResponse {
-		if ($this->session->userSession->getUser() === null) {
+		if ($this->services->session->userSession->getUser() === null) {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->nearDuplicates === null) {
+		if ($this->services->nearDuplicates === null) {
 			return new JSONResponse(['error' => 'Near-duplicate detection is not available'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
@@ -653,13 +484,13 @@ class DuplicateController extends Controller {
 	 * @throws InvalidArgumentException When a parameter is malformed or the scope is refused.
 	 */
 	private function textGroupsFromRequest(): array {
-		$fileIds = $this->nearDuplicates?->readableFileIds(
+		$fileIds = $this->services->nearDuplicates?->readableFileIds(
 			objectIds: $this->listParam(key: 'objectIds', ints: false),
 			folderId: $this->folderIdParam(),
 			fileIds: $this->listParam(key: 'fileIds', ints: true)
 		) ?? [];
 
-		return $this->duplicates->findTextGroups(fileIds: $fileIds, threshold: $this->thresholdFromRequest(key: 'threshold'));
+		return $this->services->duplicates->findTextGroups(fileIds: $fileIds, threshold: $this->thresholdFromRequest(key: 'threshold'));
 	}//end textGroupsFromRequest()
 
 	/**
