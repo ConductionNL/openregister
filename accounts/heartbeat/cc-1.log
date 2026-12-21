@@ -21,3 +21,4 @@
 2026-12-21T00:36:50Z cc-1 end app-portaliq green:yes(pending #4824) scenarios:- perf:0 sig:0
 - 2026-12-21T00:36:50Z cc-1 run-end 17m reason:other: main-green fix pushed (#4824); stopped early, the session was repeatedly interrupted by tool refusals lanes:app-portaliq
 2026-12-21T01:34:50Z cc-1 start
+2026-12-21T01:35:31Z cc-1 end perf-opencatalogi nothing buildable
