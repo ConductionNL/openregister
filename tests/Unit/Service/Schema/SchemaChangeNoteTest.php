@@ -74,11 +74,24 @@ final class SchemaChangeNoteTest extends TestCase {
 	}//end testANonTextNoteIsRefused()
 
 	/**
-	 * The service's static still answers through the split-out class.
+	 * A note is plain, trimmed text of at most 500 characters, or none.
 	 *
 	 * @return void
 	 */
-	public function testTheServiceDelegates(): void {
-		$this->assertSame(SchemaChangeNote::of(' a <b>b</b> '), SchemaChangeNoticeService::note(' a <b>b</b> '));
-	}//end testTheServiceDelegates()
+	public function testTheNoteIsPlainTrimmedAndBounded(): void {
+		$this->assertNull(SchemaChangeNote::of(null));
+		$this->assertNull(SchemaChangeNote::of('  '));
+		$this->assertSame('Use omschrijving', SchemaChangeNote::of(' <b>Use</b> omschrijving '));
+		$this->assertSame(500, mb_strlen((string)SchemaChangeNote::of(str_repeat('é', 500))));
+
+		try {
+			SchemaChangeNote::of(str_repeat('x', 501));
+			$this->fail('A note over 500 characters must be refused.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertSame('changeNotice may be at most 500 characters.', $e->getMessage());
+		}
+
+		$this->expectExceptionMessage('changeNotice must be a text.');
+		SchemaChangeNote::of(['x']);
+	}//end testTheNoteIsPlainTrimmedAndBounded()
 }//end class
