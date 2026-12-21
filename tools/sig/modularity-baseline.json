@@ -902,6 +902,7 @@
   "lib/Kernel/Contracts/UploadSettingsReaderInterface.php",
   "lib/Kernel/Contracts/UrlFileFetchInterface.php",
   "lib/Kernel/Contracts/Value/AgentAudience.php",
+  "lib/Kernel/Contracts/Value/AppImport.php",
   "lib/Kernel/Contracts/Value/BulkBatchDefaults.php",
   "lib/Kernel/Contracts/Value/BulkSaveOptions.php",
   "lib/Kernel/Contracts/Value/BundleObjectStamp.php",
@@ -1303,10 +1304,10 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17897,
+  "Core": 17778,
   "Files": 264,
   "Integrations": 1960,
-  "Kernel": 14047,
+  "Kernel": 14076,
   "Notifications": 888,
   "Platform": 0,
   "Processes": 676,
@@ -1906,6 +1907,7 @@
   "lib/Kernel/Contracts/UploadSettingsReaderInterface.php",
   "lib/Kernel/Contracts/UrlFileFetchInterface.php",
   "lib/Kernel/Contracts/Value/AgentAudience.php",
+  "lib/Kernel/Contracts/Value/AppImport.php",
   "lib/Kernel/Contracts/Value/BulkBatchDefaults.php",
   "lib/Kernel/Contracts/Value/BulkSaveOptions.php",
   "lib/Kernel/Contracts/Value/BundleObjectStamp.php",
@@ -2105,7 +2107,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16791,
- "total_loc": 577628,
+ "kernel_loc": 16821,
+ "total_loc": 578578,
  "violation_degree": 0.0019
 }
