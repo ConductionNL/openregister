@@ -35,3 +35,4 @@
 - 2026-12-21T12:50:19Z cb-2 run-end 28m reason:other: app-openregister exhausted (released), versioniq coverage tail needs a stack; one PR pushed, remaining apps' notes show nothing buildable without a stack lanes:app-versioniq
 2026-12-21T14:59:45Z cb-4 (sonnet): main 79d0d5fa green, only dependabot PRs open; coverage tail needs stack. DONE versioniq (coverage tail excepted).
 2026-12-21T16:03:00Z cb-4 versioniq: no buildable work, DONE (coverage tail excepted)
+- 2026-12-21T17:01:32Z rn-5 (sonnet): main 79d0d5fa green, only dependabot PRs. DONE versioniq (coverage tail excepted).
