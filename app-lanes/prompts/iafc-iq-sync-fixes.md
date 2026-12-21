@@ -46,6 +46,10 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
 12. **GitHub token route (WP6 package, README).** The broker provider `github` is host-locked: the broker makes the call, and the token cannot be injected app-side. So the token route needs the source shape `configuration.authentication = {credentialRef: github-issues-token}`, without the package's `Authorization: Bearer {{...}}` header. Fix the package and the README to that shape, or document provider `generic-bearer`. The README must also say the credential has to be ORGANISATION-scoped: a personal credential fails in background runs (occ, cron, webhooks), because the owner guard needs a session.
 13. **Next-link paging (#4992, page-at-a-time mode).** A next-link page was requested with the first page's Guzzle `query` option, which replaced the URL's own query. Page 2 re-read offset 0, and the read stopped after 2 pages as "repeated next". WP7 committed a fix on `wp7/integration-iq`: `SynchronizationService::positionApiFetch` drops query and pagination for `MODE_NEXT_LINK`, as it already did for link-header paging. Bring it onto #4992's branch (`feature/source-paginate-page-at-a-time`) with a regression test, and say so in #4992 before the merge train merges it.
 
+14. **Jira relations get follower-shaped duplicates (WP6 package).** `jira-issue-relations` received 605 items for 445 issues: the poll's 'upsert' sub-flow returns the children sub-flow's final items, one per follower. That produced 106 relation-write failures in the dry run.
+    - Make the relations step take the issues from 'tidy' (one item per issue), or dedupe on the issue key.
+    - Add a package test asserting one item per issue reaches the relations.
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
