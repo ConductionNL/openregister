@@ -1,1 +1,1 @@
-2026-12-21T12:36:53Z cb-7 openregister#16595 (non-draft): CBO MiddlewareWiring, ObservabilityWiring, NotificationsListenerRegistrar, MapperWiring, DestructionServices -> 0 (5 -> 0)
+2026-12-21T12:41:09Z cb-7 openregister#16595 (non-draft, 3 pushes): CBO 6 classes -> 0 (wiring x4, DestructionServices, ReindexSelectionService)
