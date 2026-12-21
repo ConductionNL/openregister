@@ -1,1 +1,1 @@
-2026-12-21T21:57:35Z cc-1 (sonnet) released or-phpmd-coupling-2 without code: composer install fails 'Could not authenticate against github.com' in env_019faZooBidcDpxZqvg8eYGn (no COMPOSER_AUTH; both --prefer-source and plain dist), so no phpmd/phpunit. Claim on DraftFinder/BreakGlassService released.
+2026-12-21T22:54:13Z cb-7 #16626 draft: ImageRedactionService CBO 20->0 locally, blocked on component-edge test (entity writes moved to a new file); 17 sibling PRs merged with main
