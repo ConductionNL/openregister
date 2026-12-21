@@ -317,3 +317,7 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 
 ## 2026-12-21T09:33:20Z cb-1 (sonnet) short check
 - Main d67f0a4f CI green (CI, Release, image success). Open non-draft PRs #2995 (twig lock fix), #2992 (workflow sync), #2988 (promotion): blocked on checks, none conflicting. No code added; goal 4 remaining units need the ~10 min composer-local setup and were skipped this pass.
+
+## 2026-12-21T10:46:37Z cb-1 (sonnet) app-filinq
+- Goal 1: main d67f0a4f green, no conflicting PRs. Goal 4: filinq#2996 (feature/refactor-filinq-cb1-1221b -> feature/refactoring, non-draft): FlowOperationRunRepository::fetchRows, BlockStyleCodec::assertKnownKeys split; 504 unit green, mutant killed.
+- Next: lizard nloc>15 units: FlowOperationJob::runAsOwner, EditSessionService::openListing, OdfBlockStyleCodec::applyOdfHeading. Composer-local route took ~12 min in background.
