@@ -31,6 +31,8 @@ use RuntimeException;
  * record does not depend on the run.
  *
  * @covers \OCA\OpenRegister\Service\CalendarEventService
+ * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarEventDeepLinks
+ * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarEventScan
  * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress
  * @uses \OCA\OpenRegister\Service\CalendarEvent\UserCalendarSelector
  * @uses \OCA\OpenRegister\Service\CalendarEvent\VeventCodec
@@ -225,7 +227,7 @@ class CalendarEventServiceRefactorGoldenTest extends TestCase {
 		}
 		$urls->method('getWebroot')->willReturn($opt['webroot'] ?? '/nc');
 
-		return new CalendarEventService($backend, new LinkSessionRuntime($session, $logger), $config, $urls);
+		return new CalendarEventService($backend, new LinkSessionRuntime($session, $logger), new \OCA\OpenRegister\Service\CalendarEvent\UserCalendarSelector(config: $config, logger: $logger), new \OCA\OpenRegister\Service\CalendarEvent\CalendarEventDeepLinks($session, $urls));
 	}//end service()
 
 	/**
