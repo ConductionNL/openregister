@@ -16,3 +16,6 @@
 2026-12-21T08:21:03Z dd-2 start
 2026-12-21T08:55:10Z dd-2 end portal-boards-conduction-1220 portaliq#4865 READY (PtTicket Zet op opgelost in the head)
 - 2026-12-21T08:55:10Z dd-2 run-end 41m reason:other: lane step done (portaliq#4865 rendered + READY); the next PtTicket gap needs a two-repo format change that does not fit the few minutes left, analysis written to app-state for the next run lanes:portal-boards-conduction-1220
+2026-12-21T09:21:08Z dd-2 start
+2026-12-21T09:32:08Z dd-2 end cov-pipelinq-a-m pipelinq#5463 non-draft, 11 scenarios linked
+- 2026-12-21T09:32:08Z dd-2 run-end 43m reason:other: one lane batch done and PR opened at the 43-min mark (portal-boards lease lost to cb-8; composer --prefer-source took ~25 min) lanes:cov-pipelinq-a-m(pipelinq#5463)

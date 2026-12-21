@@ -1,1 +1,1 @@
-2026-12-21T08:38:21Z dd-8 #16491 87719fbe: XwikiLinkService, ShareLinkService, TimeTrackerLinkService size 3->0 + ReferencingSchemaLoader component-edge fix; next WebhookService/AccessLinkReader
+2026-12-21T09:30:20Z dd-6 #16491 81922613: WebhookService, AccessLinkReader, WatcherService, ObjectPreviewFormatter size 5->0

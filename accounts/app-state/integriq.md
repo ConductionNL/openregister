@@ -475,3 +475,6 @@
 - SPEC GAPS n-z (do not link; code disagrees): rostering-import 'mock client returns a deterministic roster batch' (mock returns the vendor's raw shape; the adapter maps to subject/startsAt/...); zgw-version-translation 'the interface is the single seam' (service takes its seven translators as named constructor args, an 8th needs a constructor change).
 - SETUP: plain 'composer install' with phpstan removed (composer-local copy, dist) took ~2 min here; --prefer-source is not needed. Do not pass an empty COMPOSER_AUTH (it breaks auth).
 - NEXT n-z: source-management x13, openconnector-* (frontend, Playwright on a stack), rule-pipeline x7, synchronization-files x5, objecten-api-facade x4, outbound-* x9, platform-properties x3, stuf-zkn-bridge 'no source configured fails closed' (401 before signature check: look for an inbound controller test), tables-bridge x2 (TablesBridgeContractRunTest may assert them).
+
+## 2026-12-21T09:18:53Z rn-6 (sonnet) app-integriq short pass
+- Goal 1: no open integriq PR is CONFLICTING (4884-4988 all mergeable, blocked on checks); main CI queued, no failed check. Goals 2-4 not started (stack setup needed).
