@@ -481,3 +481,5 @@
 ## 2026-12-21T21:17:32Z cb-1 (sonnet)
 - learniq#3556 (feature/fix-learniq-timetable-fakes-cc8 -> feature/performance) was CONFLICTING: merged feature/performance in (one hunk, kept OrFilterMatch). Unit on the merged branch: 5 failures (ElectiveSlotsControllerTest::testSlotsMatchGolden, TimetableControllerTest x3 notes, PersonalTimetableGoldenTest::testForUserMatchesGolden); bare feature/performance has 27 failures + 1 error, so the PR still removes most of them. Next owner: fix those 5 (golden files / note visibility), then it can merge.
 - Also seen: hermiq#2469 (57 commits, 124 files) conflicts in about 45 files with main, main is green; probably superseded, owner should decide WITHDRAWN.
+## 2026-12-21T21:13:13Z cb-6 (sonnet) app-learniq short check
+- main CI green (14:32Z); learniq perf PRs #3547/#3551/#3556 open non-draft into feature/performance, no conflicts. Goals 1 and 4 done (SIG units under ccn 10). Coverage (Playwright) and perf (Enrolments over floor+150) both need a live stack; nothing buildable without one. Next owner with a stack: Enrolments chain, then Playwright scenarios.

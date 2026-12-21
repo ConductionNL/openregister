@@ -52,3 +52,4 @@
 - 2026-12-21T18:15:20Z cc-6 run-end 8m reason:other: only large docker-demo lanes were free at priority 1-2 and this run had no capacity to build the demo stack; lane released with notes lanes:conduction-boards-gap-1217
 2026-12-21T19:15:46Z cc-6 start
 2026-12-21T19:29:37Z cc-6 end app-integriq green:fix PR 5009 scenarios:n/a perf:0 sig:0
+2026-12-21T21:15:40Z cc-6 start
