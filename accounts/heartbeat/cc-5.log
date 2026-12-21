@@ -44,3 +44,5 @@
 - 2026-12-21T12:03:54Z cc-5 run-end 6m reason:other: only free lanes were saturated app-openregister (owners listed all linkable scenarios) and laptop-bound conduction-boards-gap; stopped early by choice, no PR lanes:app-openregister
 2026-12-21T13:02:57Z cc-5 start
 2026-12-21T13:03:25Z cc-5 end app-openregister goals exhausted per state notes, switching to pipelinq
+2026-12-21T13:32:04Z cc-5 end app-pipelinq green:fixes pushed on #5450 (l10n, gate-122; PHPUnit fix already there) scenarios:2087->2085 perf:0 (none open) sig:17 units (#5472)
+- 2026-12-21T13:32:04Z cc-5 run-end 29m reason:context-full lanes:app-openregister(exhausted),app-pipelinq

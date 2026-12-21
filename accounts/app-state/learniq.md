@@ -409,3 +409,8 @@
 - Unit tests without composer: phpunit-10.5.phar + bootstrap (NC 3rdparty/autoload.php + PSR-4 OCP/NCU/OCA\OpenRegister->/home/user/openregister/lib/OCA\Learniq). phpcs/phpmd: mini composer in a scratch dir (coding-standard, hydra-gates, phpcsextra, phpcs ^4, phpmd; --prefer-source ~3 min), symlink vendor/conduction/hydra-gates into the clone for phpcs.xml, remove after.
 - Next perf: lever (a) (the pass runs twice per counts request), then timetable/mine (292 ms, teacher).
 - 2026-12-21T12:53Z cc-8: pushed a912afe onto learniq#3544: timetable rooms in one ids read (TimetableRoomReads), timetable/mine 362 -> ~320 ms, 103 -> 73 queries, byte-identical. PR body has sections 3 and 4. Open timetable item in PERF-HANDOFF: sessionsForCohorts has no date window (the big one, ~200 ms), lesson notes per cohort.
+
+## 2026-12-21T13:34:42Z cb-1 (sonnet) perf-learniq
+- learniq#3546 (feature/perf-learniq-timetable-window-cb1 -> feature/performance, non-draft): LocalSessionTimetableSource::sessionsForCohorts adds startsAt lt <window end> to the query (start side left to callers: overlap rule). Timetabling unit tests 98 green, mutation-checked. Not measured live.
+- Setup in 30 s: bash ~/st/bin/composer-cloud.sh /home/user/learniq (absolute path), then vendor/bin/phpunit -c phpunit.xml --no-coverage tests/Unit/Timetabling.
+- Next: today/counts pass runs twice per request (lever a); lesson notes per cohort in timetable/mine.
