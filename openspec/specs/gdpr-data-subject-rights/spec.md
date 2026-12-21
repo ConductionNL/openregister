@@ -322,6 +322,7 @@ The entity index is filled by the detector when an object is created or updated,
 - **GIVEN** drafts named `Janssen` and `Jan de Vries`
 - **WHEN** the handler requests `jan` in `exact` mode
 - **THEN** only `Jan de Vries` is returned; in `ilike` mode both are
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Gdpr\Subject\SubjectDraftTextIndexTest::testExactIsAWholeWordAndIlikeASubstring
 
 #### Scenario: a published record that mentions the subject is not a draft hit
 
