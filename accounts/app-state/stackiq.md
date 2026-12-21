@@ -312,3 +312,10 @@
 - Next: other line-10 whole-spec exclusions (progress-tracking, softwarecatalogue-orchestration, fe-stores, method-decomposition, concept-organizations-widget), then org-archimate-export, open-data-publishing, no_claim 29.
 - TRAP: composer-local route works (remove phpstan from json+lock, COMPOSER=composer-local.json); add_repo for stackiq is needed first.
 - 2026-12-21T04:07:01Z cc-4 run-end 11m reason:context-full lanes:app-stackiq
+
+## 2026-12-21T05:15:33Z rn-6 (sonnet)
+- Goal 1: main b4b451c has no failing check-runs. Goal 2: stackiq#2910 (feature/cov-stackiq-rn6-1221 -> feature/test-coverage, non-draft): concept-organizations-widget exclusion names ConceptOrganisatiesWidgetLoadTest methods, run green, mutation-checked. Unverifiable 50 -> 49.
+- FINDING (spec drift): concept-organizations-widget REQ-001 says four scripts in order; shipped load() registers widget-runtime + registrar only. Not claimed.
+- TRAP: org-archimate-export line 300 block (view <connection> elements) is NOT covered by ArchiMateExportConnectionsTest (that one is flow relationships); needs ArchiMateExportViewFolderTest/XmlNodes reading before claiming.
+- Next: org-archimate-export (11 blocks), open-data-publishing, no_claim 29.
+- 2026-12-21T05:15:33Z rn-6 run-end 7m reason:context-full lanes:app-stackiq
