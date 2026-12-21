@@ -41,6 +41,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(BrpPersonProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\BrpAnswerShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\BrpFamilyTree::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\BrpPersonenQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Integration\UpstreamRequest::class)]
 #[UsesClass(AbstractIntegrationProvider::class)]
 #[UsesClass(ProviderUnavailableException::class)]

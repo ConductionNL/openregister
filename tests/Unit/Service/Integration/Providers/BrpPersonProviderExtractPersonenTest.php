@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Characterisation tests for BrpPersonProvider::extractPersonen.
+ * Characterisation tests for BrpAnswerShape::extractPersonen.
  *
  * Pins which HaalCentraal envelope shapes yield person rows, in which order of
  * preference, and that non-array rows are dropped.
@@ -23,14 +23,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 
-use OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting;
-use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface;
-use OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider;
-use OCP\App\IAppManager;
-use OCP\IL10N;
+use OCA\OpenRegister\Service\Integration\Providers\BrpAnswerShape;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 /**
  * Pins the envelope unwrapping of a HaalCentraal response.
@@ -43,14 +38,7 @@ final class BrpPersonProviderExtractPersonenTest extends TestCase {
 	 */
 	#[DataProvider('envelopes')]
 	public function testExtractPersonen(array $response, array $expected): void {
-		$provider = new BrpPersonProvider(
-			new ConnectorRouting($this->createMock(ExternalIntegrationRouterInterface::class), $this->createMock(IAppManager::class), $this->createMock(IL10N::class)),
-			$this->createMock(LoggerInterface::class)
-		);
-		$method = new \ReflectionMethod(BrpPersonProvider::class, 'extractPersonen');
-		$method->setAccessible(true);
-
-		$this->assertSame($expected, $method->invoke($provider, $response));
+		$this->assertSame($expected, (new BrpAnswerShape())->extractPersonen(response: $response));
 	}//end testExtractPersonen()
 
 	/**

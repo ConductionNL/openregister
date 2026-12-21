@@ -40,6 +40,9 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Exception\ProviderUnavailableException
  * @uses   \OCA\OpenRegister\Service\Integration\UpstreamRequest
  * @uses \OCA\OpenRegister\Service\Integration\Providers\BrpResidentScope
+ * @uses \OCA\OpenRegister\Service\Integration\Providers\BrpAnswerShape
+ * @uses \OCA\OpenRegister\Service\Integration\Providers\BrpFamilyTree
+ * @uses \OCA\OpenRegister\Service\Integration\Providers\BrpPersonenQuery
  * @uses \OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
