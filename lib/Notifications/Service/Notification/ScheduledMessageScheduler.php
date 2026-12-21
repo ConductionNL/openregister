@@ -23,17 +23,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
 use DateTimeImmutable;
-use DateTimeInterface;
-use DateTimeZone;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessagesInterface;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * The scheduling side of the send leaf: a send with `sendAt` is stored as
@@ -64,16 +58,14 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 	 *
 	 * @param ScheduledMessageStoreInterface $store      The scheduled messages.
 	 * @param TimelineVisibilityService      $visibility Answers whether the caller holds `update` on an object.
-	 * @param ObjectAuditRecorderInterface   $auditTrail Writes on the bound object's audit trail.
+	 * @param ScheduledMessageTrail          $trail      Writes on the bound object's audit trail; a failure is logged, never fails the call.
 	 * @param IUserSession                   $session    The caller.
-	 * @param LoggerInterface                $logger     Logs an audit failure, which never fails the call.
 	 */
 	public function __construct(
 		private readonly ScheduledMessageStoreInterface $store,
 		private readonly TimelineVisibilityService $visibility,
-		private readonly ObjectAuditRecorderInterface $auditTrail,
+		private readonly ScheduledMessageTrail $trail,
 		private readonly IUserSession $session,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -92,11 +84,15 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 	 */
 	#[\Override]
 	public function schedule(array $message, ?ObjectEntity $object, DateTimeImmutable $now): array {
-		$sendAt = self::futureMoment(value: (string)($message['sendAt'] ?? ''), now: $now);
+		$sendAt = new ScheduledSendMoment(value: (string)($message['sendAt'] ?? ''), now: $now);
 		$row = $this->rowFor(message: $message, object: $object);
-		$row['sendAt'] = $sendAt->format(DateTimeInterface::ATOM);
+		$row['sendAt'] = $sendAt->atom();
 		$id = $this->store->insert(message: $row);
-		$this->audit(object: $object, action: self::AUDIT_SCHEDULED, context: ['message' => $id, 'channel' => $row['channel'], 'sendAt' => $row['sendAt']]);
+		$this->trail->write(
+			object: $object,
+			action: self::AUDIT_SCHEDULED,
+			context: ['message' => $id, 'channel' => $row['channel'], 'sendAt' => $row['sendAt']]
+		);
 
 		return ['id' => $id, 'state' => ScheduledMessagePolicy::PENDING, 'sendAt' => $row['sendAt'], 'channel' => $row['channel']];
 	}//end schedule()
@@ -190,7 +186,11 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 			throw new ScheduledMessageRefusal(message: 'This message can no longer be cancelled: it reads '.$state, status: 409);
 		}
 
-		$this->audit(object: $object, action: self::AUDIT_CANCELLED, context: ['message' => (string)$row['id'], 'channel' => ($row['channel'] ?? '')]);
+		$this->trail->write(
+			object: $object,
+			action: self::AUDIT_CANCELLED,
+			context: ['message' => (string)$row['id'], 'channel' => ($row['channel'] ?? '')]
+		);
 
 		return ['id' => (string)$row['id'], 'state' => ScheduledMessagePolicy::CANCELLED];
 	}//end cancel()
@@ -233,55 +233,6 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 	private function currentState(string $id, string $fallback): string {
 		return (string)($this->store->find(id: $id)['state'] ?? $fallback);
 	}//end currentState()
-
-	/**
-	 * A sendAt that parses and lies after now.
-	 *
-	 * @param string            $value The requested moment.
-	 * @param DateTimeImmutable $now   Now.
-	 *
-	 * @return DateTimeImmutable The moment, in UTC.
-	 *
-	 * @throws InvalidArgumentException When it does not parse or is not in the future.
-	 */
-	private static function futureMoment(string $value, DateTimeImmutable $now): DateTimeImmutable {
-		if (trim($value) === '') {
-			throw new InvalidArgumentException('sendAt must be a date and time, such as 2026-11-16T08:00:00+01:00');
-		}
-
-		try {
-			$moment = new DateTimeImmutable($value);
-		} catch (Throwable) {
-			throw new InvalidArgumentException('sendAt must be a date and time, such as 2026-11-16T08:00:00+01:00');
-		}
-
-		if ($moment <= $now) {
-			throw new InvalidArgumentException('sendAt must be in the future');
-		}
-
-		return $moment->setTimezone(new DateTimeZone('UTC'));
-	}//end futureMoment()
-
-	/**
-	 * Write an entry on the bound object's audit trail; nothing for an unbound message.
-	 *
-	 * @param ObjectEntity|null    $object  The object.
-	 * @param string               $action  The audit action.
-	 * @param array<string, mixed> $context What the entry says.
-	 *
-	 * @return void
-	 */
-	private function audit(?ObjectEntity $object, string $action, array $context): void {
-		if ($object === null) {
-			return;
-		}
-
-		try {
-			$this->auditTrail->writeObjectEvent(entry: new ObjectAuditEntry(object: $object, action: $action, context: $context));
-		} catch (Throwable $e) {
-			$this->logger->warning('[ScheduledMessageScheduler] audit entry failed', ['action' => $action, 'error' => $e->getMessage()]);
-		}
-	}//end audit()
 
 	/**
 	 * The caller's user id, or null.

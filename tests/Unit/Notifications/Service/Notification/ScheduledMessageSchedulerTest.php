@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessagesInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageRefusal;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageScheduler;
+use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageTrail;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInterface;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\IUser;
@@ -101,7 +102,7 @@ class ScheduledMessageSchedulerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new ScheduledMessageScheduler($store, $visibility, $audit, $session, $this->createMock(LoggerInterface::class));
+		return new ScheduledMessageScheduler($store, $visibility, new ScheduledMessageTrail($audit, $this->createMock(LoggerInterface::class)), $session);
 	}
 
 	public function storeInsert(array $message): string {

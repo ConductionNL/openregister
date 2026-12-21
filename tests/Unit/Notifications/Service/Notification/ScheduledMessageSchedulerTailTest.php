@@ -20,6 +20,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageScheduler;
+use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageTrail;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInterface;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\IUserSession;
@@ -58,9 +59,8 @@ final class ScheduledMessageSchedulerTailTest extends TestCase {
 		$scheduler = new ScheduledMessageScheduler(
 			$store,
 			$this->createMock(TimelineVisibilityService::class),
-			$audit,
-			$this->createMock(IUserSession::class),
-			$logger
+			new ScheduledMessageTrail($audit, $logger),
+			$this->createMock(IUserSession::class)
 		);
 		$result = $scheduler->schedule(
 			['channel' => 'email', 'sendAt' => '2026-11-20T09:00:00+00:00'],
