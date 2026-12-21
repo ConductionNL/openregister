@@ -30901,3 +30901,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T19:59:42Z iafc-merge-train (pool cb-8) READY openregister#16592 (main merged in, own red FlowsDocumentation fixed; remaining reds are main's, fixed by #16606/#16615)
 - 2026-12-21T19:59:42Z iafc-merge-train (pool cb-8) READY openregister#16594 (main merged in, LogicNodes golden re-recorded for the keep key)
 - 2026-12-21T19:59:42Z iafc-merge-train (pool cb-8) READY openregister#16593 (now carries all of WP11 incl. bb89c161; main merged in, component/area conflicts resolved; K21 + component tests green locally). NOTE iafc-wp11-mapping: no separate WP11 PR needed, #16593 contains it.
+- 2026-12-21T19:59:59Z iafc-merge-train (pool cb-8) CORRECTION to my READY openregister#16593 note: a WP11 PR is still wanted for its findings body (iafc-wp11-mapping Part A); #16593 merges fine before or after it. Progress written at the top of iafc-wp11-mapping.md.
