@@ -100,7 +100,8 @@ final class MappingTwigSandbox {
 	private const FUNCTIONS = [
 		'max', 'min', 'range', 'executeMapping', 'generateUuid', 'json_decode', 'jsonDecode',
 		'createSlug', 'getFileContents', 'getFiles', 'b64enc', 'b64dec',
-		'zgwEnum', 'zgwEnumReverse', 'zgwExtractUuid', 'attribute',
+		'zgwEnum', 'zgwEnumReverse', 'zgwExtractUuid', 'attribute', 'structured',
+		MappingNativeValue::CAPTURE_FUNCTION,
 	];
 
 	/**

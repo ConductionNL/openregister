@@ -71,8 +71,9 @@ class MappingServiceSandboxGoldenTest extends TestCase {
 	];
 
 	private const FUNCTIONS = [
-		'attribute', 'b64dec', 'b64enc', 'createSlug', 'executeMapping', 'generateUuid', 'getFileContents', 'getFiles',
-		'jsonDecode', 'json_decode', 'max', 'min', 'range', 'zgwEnum', 'zgwEnumReverse', 'zgwExtractUuid',
+		'__mapping_value', 'attribute', 'b64dec', 'b64enc', 'createSlug', 'executeMapping', 'generateUuid', 'getFileContents',
+		'getFiles', 'jsonDecode', 'json_decode', 'max', 'min', 'range', 'structured', 'zgwEnum', 'zgwEnumReverse',
+		'zgwExtractUuid',
 	];
 
 	private function service(?IEventDispatcher $events = null, ?ICacheFactory $factory = null, ?LoggerInterface $logger = null): MappingService {
