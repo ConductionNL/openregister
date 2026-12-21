@@ -370,6 +370,7 @@ batch's first statement cannot tell its total.
 - **THEN** the arms SHALL project `title` and no other property column
 - **AND** the total SHALL be the sum of each batch's window count
 - **AND** no count statement SHALL run
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperUnionBatchGoldenTest.php::testAnOrderedSearchOverSeveralBatchesProjectsTheOrderAndSumsTheWindowCounts (phpunit)
 
 #### Scenario: a row removed between picking and reading the page
 - **GIVEN** a row on the picked page that is deleted before the page is read
