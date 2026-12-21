@@ -42,3 +42,7 @@
 2026-12-21T09:53:41Z cc-7 end portal-boards-commonground-1220 portaliq#4868 rendered + 3 commits READY, #4863 conflict fixed READY, #4849 conflict fixed READY
 - 2026-12-21T09:53:41Z cc-7 run-end 36m reason:context-full (stack build, conflict merges and four render rounds with screenshots filled it; stack recipe and remaining PtInvoices gaps saved in lastrun) lanes:portal-boards-commonground-1220
 2026-12-21T10:16:51Z cc-7 start
+2026-12-21T10:31:10Z cc-7 end vandaag-cloud-polish-1221 launchpad#4588 READY: Mijn taken fills, weather rows pinned, live 1440/1728 checked
+2026-12-21T10:46:53Z cc-7 end cov-integriq-a-m scenarios:186->179 (integriq#4994)
+2026-12-21T10:48:00Z cc-7 end cov-integriq-n-z scenarios:107->107 (notes only)
+- 2026-12-21T10:48:00Z cc-7 run-end 31m reason:context-full (launchpad NC35 stack + integriq composer/full suite + two PRs filled it; n-z findings saved in app-state/integriq.md) lanes:vandaag-cloud-polish-1221,cov-integriq-a-m,cov-integriq-n-z

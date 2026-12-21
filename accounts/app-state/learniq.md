@@ -365,3 +365,8 @@
 ## 2026-12-21T10:07:48Z rn-4 (sonnet), app-learniq short pass
 - Goal 1: main 8ca920d no failed check (9 queued); only #3521 promotion dirty (coordinator owned).
 - Goal 2 (293 uncovered, mostly portal-contribution 64 and dashboard 32, Playwright): checked the non-browser looking ones, none linkable: nextcloud-app 'All menu icons are monochrome' is drift (menu icons are now MDI names such as Sitemap, not icon-* classes); 'The known list shrinks with the fix' is drift (KNOWN_UNDECLARED is empty, spec says six remaining); example-sets 'A theme an administrator chose is kept' is only partly asserted by ExamplePortalProvisionerTest::testAnExistingPortalKeepsItsChoicesAndGetsWhatIsEmpty (theme kept; the 'nothing is written' half is not). Needs a spec owner decision or a stack.
+
+## 2026-12-21T10:46:46Z cb-8 (opus) perf-learniq
+- learniq#3540 (feature/perf-learniq-compliance-owner-index -> feature/performance, non-draft, stacked on #3538): compliance roll-up owner index (synthetic ownership step 300/725/1500 rows 636->3 ms, 5000/15000/30000 295 s->101 ms; golden byte-identical) + CourseDayRows::many() pages past 500; full unit 9339 OK.
+- Composer route (composer-local, --prefer-source) took ~14 min in this sandbox; start it in the background first.
+- Next perf: other CourseDay/ExamRegistration readers outside CourseDayRows still ask limit 500 without paging (e.g. FirstTodayReader, RollCallReader, PupilPageReader, PrivacyGovernance, HourWeekListeners per their tests): check each for the same cut.
