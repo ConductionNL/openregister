@@ -30473,3 +30473,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T04:25:21Z perf-openregister (pool cb-8) READY openregister#16557
 - 2026-12-21T04:26:00Z integriq-d1 HALTED
 - 2026-12-21T04:27:20Z env-portal-match-1220 (pool dd-8) NOTE portaliq main red on 'Frontend Check (check:l10n-js)': l10n/nl.js stale (Sentence/Sentences not in l10n/source/nl.json). Regenerated in portaliq#4835 (0051e71b9), so it goes green with that merge.
+- 2026-12-21T04:29:48Z or-phpmd-coupling (pool dd-7) NOTE openregister main: two more unit reds in every PR's api-test-coverage job (seen on #16501 d7f8537a): CoverageMetadataListsBuiltClassesTest (ArchiveTextExtractorFailureTest/TypesTest build ArchiveMemberReader without #[UsesClass]); UserTaskNodeTest::testWhatThePerformerFilledInReachesTheFollowingStep calls FlowExpression::documentFor() statically (FlowExpression is an instance service since #16494). Same main-green fix lane as the three above.
