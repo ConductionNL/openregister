@@ -20,3 +20,8 @@
 2026-12-21T01:49:28Z cc-3 take app-dossiq
 2026-12-21T01:57:28Z cc-3 end app-dossiq #10155 refactor 1 unit
 - 2026-12-21T01:57:28Z cc-3 run-end 8m reason:context-full lanes:app-dossiq
+2026-12-21T02:48:55Z cc-3 start
+2026-12-21T02:49:27Z cc-3 end thematiq-css-consolidation released, no thematiq write access in session scope
+2026-12-21T02:49:46Z cc-3 end perf-openregister no open OR perf item
+2026-12-21T02:49:46Z cc-3 idle: remaining free lanes need repos outside session scope (openregister/.github only); app-openregister leased
+- 2026-12-21T02:49:46Z cc-3 run-end 6m reason:other: session GitHub scope is openregister/.github only, thematiq lane unwritable, perf-openregister has no open item, app-openregister leased lanes:thematiq-css-consolidation,perf-openregister
