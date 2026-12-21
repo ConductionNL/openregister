@@ -27,7 +27,9 @@ use OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode;
  *
  * The index matches a firing on event, register and schema only. A trigger
  * node can narrow further: a `transition` filter on `object.transitioned`
- * (action, from, to) and a `changedFields` list on `object.updated`. This
+ * (action, from, to), a `changedFields` list on `object.updated`, a
+ * `visibility` list on `object.noteAdded`, and on any event an
+ * `ignoreWritesFrom` list of flows whose own writes do not start it. This
  * answers whether ANY of the flow's object triggers for the event accepts the
  * firing's context.
  *
@@ -97,6 +99,16 @@ final class FlowTriggerFilter {
 	 * @return bool
 	 */
 	private function triggerAccepts(array $config, array $context): bool {
+		if ($this->writtenByIgnoredFlow(config: $config, context: $context) === true) {
+			return false;
+		}
+
+		if (is_array($config['visibility'] ?? null) === true
+			&& in_array((string)($context['visibility'] ?? ''), $config['visibility'], true) === false
+		) {
+			return false;
+		}
+
 		if (is_array($config['transition'] ?? null) === true
 			&& $this->transitionAccepts(filter: $config['transition'], context: $context) === false
 		) {
@@ -109,6 +121,25 @@ final class FlowTriggerFilter {
 
 		return true;
 	}//end triggerAccepts()
+
+	/**
+	 * Whether the change was written by a run of a flow the trigger ignores.
+	 *
+	 * @param array<string, mixed> $config  The trigger config.
+	 * @param array<string, mixed> $context The firing's context.
+	 *
+	 * @return bool True when the writing flow is listed in `ignoreWritesFrom`.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-trigger-origin/spec.md
+	 */
+	private function writtenByIgnoredFlow(array $config, array $context): bool {
+		$writer = trim((string)($context[FlowFiringOrigin::FLOW] ?? ''));
+		if ($writer === '' || is_array($config['ignoreWritesFrom'] ?? null) === false) {
+			return false;
+		}
+
+		return in_array($writer, array_map(static fn (mixed $id): string => trim((string)$id), $config['ignoreWritesFrom']), true);
+	}//end writtenByIgnoredFlow()
 
 	/**
 	 * Every list the filter holds contains the transition's own value.

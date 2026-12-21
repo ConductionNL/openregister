@@ -199,8 +199,39 @@ class MagicBulkHandler {
 		// Dispatching events for 20k+ objects causes 10x slowdown (5000 obj/s -> 500 obj/s).
 		// Enable via $dispatchEvents parameter when business logic hooks are needed.
 		// $this->dispatchBulkEvents(results: $allResults, register: $register, schema: $schema).
-		return $this->upsertChunks(command: $command, chunks: array_chunk($preparedObjects, $chunkSize));
+		$chunks = [];
+		foreach (self::rowsByShape(rows: $preparedObjects) as $sameShape) {
+			array_push($chunks, ...array_chunk($sameShape, $chunkSize));
+		}
+
+		return $this->upsertChunks(command: $command, chunks: $chunks);
 	}//end upsert()
+
+	/**
+	 * The rows grouped by the set of columns they carry, each group in input order.
+	 *
+	 * One upsert statement writes the union of its rows' columns, binding NULL
+	 * where a row lacks one, so an updated row would lose a stored value merely
+	 * because another row in the same chunk carried that column. Writing each
+	 * shape on its own makes an update deterministic: a row writes the columns
+	 * it carries and keeps the rest.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The prepared rows.
+	 *
+	 * @return array<string, list<array<string, mixed>>> The rows by column signature.
+	 *
+	 * @spec openspec/changes/portable-flows/specs/object-save-semantics/spec.md#requirement-a-bulk-update-writes-what-a-row-carries-and-keeps-what-it-omits
+	 */
+	public static function rowsByShape(array $rows): array {
+		$groups = [];
+		foreach ($rows as $row) {
+			$columns = array_keys($row);
+			sort($columns, SORT_STRING);
+			$groups[implode(',', $columns)][] = $row;
+		}
+
+		return $groups;
+	}//end rowsByShape()
 
 	/**
 	 * The command's objects prepared for the dynamic table structure.
