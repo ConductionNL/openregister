@@ -29,9 +29,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveContainers;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveExtraction;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveTextExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveMemberText;
-use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
-use OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor;
 use OCA\OpenRegister\Service\File\ArchiveListing;
 use OCA\OpenRegister\Service\File\ArchiveMemberEnumerator;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
@@ -74,7 +72,7 @@ class ArchiveTextExtractorFailureTest extends TestCase {
 		$this->logger     = $this->createMock(LoggerInterface::class);
 		$this->extractor  = new ArchiveTextExtractor(
 			$this->enumerator,
-			new ArchiveMemberText($this->pdf, $this->createMock(SpreadsheetExtractor::class), $this->createMock(EmlParser::class), $this->logger)
+			new ArchiveMemberText($this->pdf, $this->logger)
 		);
 	}//end setUp()
 

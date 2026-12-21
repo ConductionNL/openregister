@@ -203,7 +203,7 @@ class ArchiveMemberExtractionTest extends TestCase {
 		$logger = new NullLogger();
 		return new ArchiveTextExtractor(
 			new ArchiveMemberEnumerator($mimes, $temp, $settings, $logger),
-			new ArchiveMemberText(new PdfExtractor($logger), new SpreadsheetExtractor($logger), new EmlParser($logger), $logger)
+			new ArchiveMemberText(new PdfExtractor($logger), $logger)
 		);
 	}//end extractor()
 

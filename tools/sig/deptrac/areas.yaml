@@ -6834,6 +6834,8 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/TextExtraction/ArchiveExtraction[.]php$'
         - type: directory
+          value: 'lib/Files/Service/TextExtraction/ArchiveMemberText[.]php$'
+        - type: directory
           value: 'lib/Files/Service/TextExtraction/ArchiveReading[.]php$'
         - type: directory
           value: 'lib/Files/Service/TextExtraction/ArchiveTextExtractor[.]php$'
@@ -7573,6 +7575,8 @@ deptrac:
           value: 'lib/Notifications/Controller/Support/TimelineEntriesDomain[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/TimelineEntriesVisibility[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/WatcherResponses[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/WebPushControllerServices[.]php$'
         - type: directory

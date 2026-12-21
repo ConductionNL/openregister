@@ -57,21 +57,37 @@ class ArchiveMemberText {
 	];
 
 	/**
+	 * Spreadsheet text, read with the archive's logger.
+	 *
+	 * @var SpreadsheetExtractor
+	 */
+	private readonly SpreadsheetExtractor $spreadsheet;
+
+	/**
+	 * E-mail text, read with the archive's logger.
+	 *
+	 * @var EmlParser
+	 */
+	private readonly EmlParser $eml;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param PdfExtractor         $pdf         PDF text.
-	 * @param SpreadsheetExtractor $spreadsheet Spreadsheet text.
-	 * @param EmlParser            $eml         E-mail text.
-	 * @param LoggerInterface      $logger      Logger; never given member text.
+	 * The spreadsheet and e-mail readers are stateless over a logger, so they
+	 * are built here, as the word reader is per member; the PDF extractor is
+	 * injected.
+	 *
+	 * @param PdfExtractor    $pdf    PDF text.
+	 * @param LoggerInterface $logger Logger; never given member text.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function __construct(
 		private readonly PdfExtractor $pdf,
-		private readonly SpreadsheetExtractor $spreadsheet,
-		private readonly EmlParser $eml,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->spreadsheet = new SpreadsheetExtractor(logger: $logger);
+		$this->eml         = new EmlParser(logger: $logger);
 	}//end __construct()
 
 	/**
