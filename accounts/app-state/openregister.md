@@ -1451,3 +1451,9 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - Next MagicMapper unit: findAcross 30 (override, 3 params).
 - TRAP: unit_ratchet --new-units needs --base-ref origin/feature/refactoring (fetch it first); composer-local install took ~12 min in the background.
 - 2026-12-21T20:01:59Z cc-1 run-end 38m reason:other: one batch pushed, bookkeeping lanes:app-openregister
+
+## 2026-12-21T20:46:57Z cb-6 (sonnet, app-openregister) goal 4
+- #16616 (feature/refactor-app-openregister-1221-cb2 -> feature/refactoring, head ad18c5d8f), 3 pushes: MagicMapper findAcross (30 -> logAcrossStart/hintedHit/indexedOrScanned), findBySchemaListed (29 -> entitiesOfPair/logPairFailure), primeTableCatalogue (28 -> primeCatalogueChunk/recordCatalogueColumns), softDeleteMultipleObjectEntities (28 -> partitionSoftDeletes/softDeleteModified/addToSoftDeleteGroups), updateTakenIdentifier (28 -> enterLiveRowOnly). 9 mutations caught; one survivor (primeCatalogueChunk stop-on-false only differs with 2+ chunks). tests/Unit/Db/MagicMapper only the 13 real-DB errors; phpcs 0 errors, psalm clean, unit_ratchet --check and --new-units pass.
+- Next MagicMapper units (lizard NLOC): searchAcrossMultipleTables 28, identifierUnionBranches 28, softDeleteItem 27. List: python3 -m lizard lib/Db/MagicMapper.php -L 15 (pip install lizard).
+- TIP: composer-local install ~8 min with setsid nohup; base branch on #16616 head, not feature/refactoring, until it merges.
+- 2026-12-21T20:46:57Z cb-6 run-end 36m reason:context-full-ish (composer setup consumed time; three batches pushed) lanes:app-openregister
