@@ -30,6 +30,10 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\FlowLinkService
  * @uses \OCA\OpenRegister\Controller\IntegrationControllersWiring
  * @uses \OCA\OpenRegister\Service\Flow\FlowWiring
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunWiring
+ * @uses \OCA\OpenRegister\Service\Flow\FlowLifecycleWiring
+ * @uses \OCA\OpenRegister\Service\Flow\FlowTaskWiring
+ * @uses \OCA\OpenRegister\Service\Flow\FlowTaskInboxWiring
  * @uses \OCA\OpenRegister\Controller\IntegrationControllersRegistrar
  * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
  * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases

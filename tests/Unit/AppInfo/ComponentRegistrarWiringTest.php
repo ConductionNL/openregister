@@ -86,6 +86,10 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\ContractBindingsRegistrar
  * @uses \OCA\OpenRegister\Service\Flow\FlowRegistrar
  * @uses \OCA\OpenRegister\Service\Flow\FlowWiring
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunWiring
+ * @uses \OCA\OpenRegister\Service\Flow\FlowLifecycleWiring
+ * @uses \OCA\OpenRegister\Service\Flow\FlowTaskWiring
+ * @uses \OCA\OpenRegister\Service\Flow\FlowTaskInboxWiring
  * @uses \OCA\OpenRegister\Service\Gdpr\GdprRegistrar
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationRegistrar
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationWiring
