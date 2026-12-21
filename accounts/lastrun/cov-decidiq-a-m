@@ -1,1 +1,1 @@
-2026-12-20T23:29:15Z dd-1 decidiq#3129 (non-draft -> feature/test-coverage): 5 register-level scenarios in PHPUnit, uncovered 919->914
+2026-12-21T04:55:05Z cc-8 decidiq#3134 52 a-m scenarios (906->854, non-draft -> feature/test-coverage); decidiq#3135 fix migratedFromObject on member onboarding (-> main)
