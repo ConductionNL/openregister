@@ -782,6 +782,7 @@ components:
       - ".*/lib/Service/Authorization/GroupReconciler[.]php"
       - ".*/lib/Service/Authorization/GroupReconcilerInterface[.]php"
       - ".*/lib/Service/Authorization/GroupRightsReconciler[.]php"
+      - ".*/lib/Service/Authorization/GroupRightsTargets[.]php"
       - ".*/lib/Service/Authorization/MachineCredentialService[.]php"
       - ".*/lib/Service/Authorization/NextcloudAppPasswordIssuer[.]php"
       - ".*/lib/Service/Authorization/PermissionMatrixCsv[.]php"

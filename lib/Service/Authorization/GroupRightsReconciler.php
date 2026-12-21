@@ -63,6 +63,13 @@ class GroupRightsReconciler {
 	public const REMOVED = 'removed';
 
 	/**
+	 * Reads the stored declarations and the live registers and schemas they name.
+	 *
+	 * @var GroupRightsTargets
+	 */
+	private readonly GroupRightsTargets $targets;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param GroupDeclarationSources $sources    Live registers, live schemas and stored declarations.
@@ -76,8 +83,9 @@ class GroupRightsReconciler {
 		private readonly DeclaredGroupRights $rights,
 		private readonly IEventDispatcher $dispatcher,
 		private readonly LoggerInterface $logger,
-		private readonly RuntimeGroupRights $runtime,
+		RuntimeGroupRights $runtime,
 	) {
+		$this->targets = new GroupRightsTargets(sources: $sources, runtime: $runtime);
 	}//end __construct()
 
 	/**
@@ -91,7 +99,7 @@ class GroupRightsReconciler {
 	public function reconcile(): array {
 		$changes = [];
 		try {
-			foreach ($this->storedDeclarations() as $appId => $declaration) {
+			foreach ($this->targets->storedDeclarations() as $appId => $declaration) {
 				$changes = array_merge($changes, $this->reconcileApp(appId: $appId, declaration: $declaration));
 			}
 		} catch (Throwable $e) {
@@ -293,7 +301,7 @@ class GroupRightsReconciler {
 	 */
 	private function reconcileApp(string $appId, array $declaration): array {
 		$changes = [];
-		foreach ($this->liveOwners(appId: $appId, rights: $declaration['rights']) as $owner) {
+		foreach ($this->targets->liveOwners(appId: $appId, rights: $declaration['rights']) as $owner) {
 			try {
 				$changes = array_merge($changes, $this->reconcileOwner(appId: $appId, owner: $owner, declaration: $declaration));
 			} catch (Throwable $e) {
@@ -339,133 +347,6 @@ class GroupRightsReconciler {
 
 		return $changes;
 	}//end reconcileOwner()
-
-	/**
-	 * The live registers and schemas of an app that its declaration lists.
-	 *
-	 * A schema is looked up by its slug within the app, so a same-slug schema
-	 * of another app is never touched; a register likewise by slug and app.
-	 *
-	 * @param string                                                     $appId  The app.
-	 * @param array<string, array<string, array<string, list<mixed>>>>   $rights The declared rights.
-	 *
-	 * @return list<array{kind: string, slug: string, entity: Register|Schema}>
-	 */
-	private function liveOwners(string $appId, array $rights): array {
-		return array_merge(
-			$this->liveSchemas(appId: $appId, slugs: array_keys($rights['schemas'] ?? [])),
-			$this->liveRegisters(appId: $appId, slugs: array_map('strval', array_keys($rights['registers'] ?? [])))
-		);
-	}//end liveOwners()
-
-	/**
-	 * The live schemas of an app with the declared slugs, each looked up within the app.
-	 *
-	 * @param string       $appId The app.
-	 * @param list<mixed>  $slugs The declared schema slugs.
-	 *
-	 * @return list<array{kind: string, slug: string, entity: Schema}>
-	 */
-	private function liveSchemas(string $appId, array $slugs): array {
-		$owners = [];
-		foreach ($slugs as $slug) {
-			$schema = $this->sources->schemaMapper->findByApplicationAndSlug((string)$slug, $appId);
-			if ($schema !== null) {
-				$owners[] = ['kind' => 'schema', 'slug' => (string)$slug, 'entity' => $schema];
-			}
-		}
-
-		return $owners;
-	}//end liveSchemas()
-
-	/**
-	 * The live registers of an app whose lower-cased slug is declared.
-	 *
-	 * @param string   $appId The app.
-	 * @param string[] $slugs The declared register slugs.
-	 *
-	 * @return list<array{kind: string, slug: string, entity: Register}>
-	 */
-	private function liveRegisters(string $appId, array $slugs): array {
-		if ($slugs === []) {
-			return [];
-		}
-
-		$owners = [];
-		foreach ($this->sources->registerMapper->findAll(_multitenancy: false) as $register) {
-			$slug = strtolower((string)$register->getSlug());
-			if ($register->getApplication() === $appId && in_array($slug, $slugs, true) === true) {
-				$owners[] = ['kind' => 'register', 'slug' => $slug, 'entity' => $register];
-			}
-		}
-
-		return $owners;
-	}//end liveRegisters()
-
-	/**
-	 * Each app's stored declaration: its groups and the rights it gives them.
-	 *
-	 * @return array<string, array{groups: string[], rights: array<string, mixed>}> App id => declaration.
-	 */
-	private function storedDeclarations(): array {
-		$config = $this->sources->appConfig;
-		$declarations = [];
-		foreach ($config->getKeys('openregister') as $key) {
-			if (str_starts_with($key, DeclaredGroupRights::PREFIX) === false) {
-				continue;
-			}
-
-			$appId = substr($key, strlen(DeclaredGroupRights::PREFIX));
-			$declaration = $this->storedDeclaration(appId: $appId, key: $key);
-			if ($declaration !== null) {
-				$declarations[$appId] = $declaration;
-			}
-		}
-
-		return $declarations;
-	}//end storedDeclarations()
-
-	/**
-	 * One app's stored declaration, or null when its rights or groups are missing or malformed.
-	 *
-	 * @param string $appId The app.
-	 * @param string $key   The app config key holding its rights.
-	 *
-	 * @return array{groups: string[], rights: array<string, mixed>}|null The declaration.
-	 */
-	private function storedDeclaration(string $appId, string $key): ?array {
-		$config = $this->sources->appConfig;
-		$rights = json_decode($config->getValueString('openregister', $key, ''), true);
-		$managed = $this->storedGroups(appId: $appId);
-		if ($appId === '' || is_array($rights) === false || $managed === null) {
-			return null;
-		}
-
-		return [
-			'groups' => $managed,
-			'rights' => $this->runtime->addTo(
-				appId: $appId,
-				rights: ['schemas' => ($rights['schemas'] ?? []), 'registers' => ($rights['registers'] ?? [])],
-				managed: $managed
-			),
-		];
-	}//end storedDeclaration()
-
-	/**
-	 * The string groups an app stored as its declared groups, or null when none are stored.
-	 *
-	 * @param string $appId The app.
-	 *
-	 * @return string[]|null The groups.
-	 */
-	private function storedGroups(string $appId): ?array {
-		$groups = json_decode($this->sources->appConfig->getValueString('openregister', GroupReconciler::DECLARED_GROUPS_PREFIX . $appId, '[]'), true);
-		if (is_array($groups) === false || $groups === []) {
-			return null;
-		}
-
-		return array_values(array_filter($groups, 'is_string'));
-	}//end storedGroups()
 
 	/**
 	 * One change per rule, naming its group.
