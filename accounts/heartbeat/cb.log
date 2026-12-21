@@ -1929,3 +1929,5 @@
 - 2026-12-21T12:12:48Z cb-6 run-end 5m reason:other: one slice done, live NC verification for 7 sets not feasible in remaining run; Sonnet stopped early lanes:thematiq-css-consolidation
 2026-12-21T12:53:08Z cb-4 start
 2026-12-21T12:53:48Z cb-4 released app-openregister (goals 1-2 exhausted per notes), took app-planninq
+2026-12-21T12:54:13Z cb-4 end app-planninq main green, nothing to do
+- 2026-12-21T12:54:13Z cb-4 run-end 1m reason:other: app-openregister goals 1-2 exhausted per five owners' notes today and goal 4 unit (MergeService) too large; app-planninq main fully green, DONE; all other app lanes ran within the last 2h with DONE/short-check notes lanes:app-openregister(released),app-planninq
