@@ -33,8 +33,19 @@ First read `app-lanes/prompts/iafc/COMMON.md` on this branch, and follow it. Eve
 4. **shillinq side:** if the #4059 import batches from an accounting source are not built, build them (shillinq PR to its working branch, see the `main-branch` key in ConductionNL/.github `fleet-apps.json`), including reconciliation.
 5. **When your package PR is open,** write "superseded by #<new>" in #4915's body and close it. Do not delete its branch.
 
+## LIVE ADMINISTRATION: read-only is a hard requirement (Ruben, 21 Dec)
+Ruben's only token is for Conduction's LIVE e-Boekhouden administration. A single write would change real books. So:
+- The generic read-only source guard (Build item 2) is a security control, not a nicety:
+  - It is enforced in the call engine BEFORE any request is built.
+  - Only GET is allowed, plus the source's declared login and logout calls.
+  - Every other method, any `requestMethod` in a flow node, and any `createMethod`/`updateMethod`/`destroyMethod` setting are refused, and the refusal is logged.
+  - Tests prove that a POST, PUT, PATCH or DELETE never leaves the process, whatever the flow or the configuration says. That includes a flow edited by an admin after import.
+- The package's source sets this guard. Its README says the token must be used only with the guard on.
+- Your PRs never contain a real token or real data. The cloud never gets the token: it is stored only on Ruben's local :8080, as the organisation credential `eboekhouden-api-token` (provider `generic-apikey`, allowedApps integriq). Use that name as the package's `credentialRef`.
+- The first live read happens on the laptop only, after the guard has merged and Ruben has said go. Write that order into the README and the PR bodies.
+
 ## Ruben's token (never handle it yourself)
-Real answers need an e-Boekhouden API token for a test administration. Write under `## iafc-eboekhouden` in `accounts/FOR-RUBEN.md`:
+Ruben has stored the token locally (see above); there is no separate test administration. Real answers need it. Write under `## iafc-eboekhouden` in `accounts/FOR-RUBEN.md`:
 - exactly what is needed: the token, which administration, and whether a test administration exists;
 - that it goes into the credential broker as an ORGANISATION credential, using a script like the laptop's `github-token.sh` (token read hidden, POSTed to `/api/credentials` with `scope: organisation`, never pasted in a chat).
 
