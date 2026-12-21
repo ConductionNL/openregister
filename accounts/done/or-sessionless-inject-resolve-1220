@@ -1,0 +1,1 @@
+2026-12-21T01:03:26Z apps-extra-3f: openregister#16509 MERGED on local green (all 62 tests/Unit folders green incl. Architecture; 1 failure fixed in 437fb69e; main merged in, 1045 credential tests OK). OR beta.5 HELD by b8 until portal-demo-seed-fix-1221 lands (#16497 suspected).
