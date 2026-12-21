@@ -349,3 +349,8 @@
 ## 2026-12-21T04:57:21Z cc-4 (sonnet) app-launchpad goal 1 only
 - Goal 1: main 53dc8f03: 13 success, 10 skipped, 4 queued, none failed. Non-draft #4576 and #4531 mergeable (blocked on checks); no CONFLICTING PR.
 - No code this pass (context/time). Next: goal 4 long units listed above (ShippedTemplateService::install, DemoShowcasesService::doInstallShowcase, Registrations::registerCascadeListeners). Clone needs add_repo first.
+
+## 2026-12-21T06:10:55Z rn-6 (sonnet) app-launchpad goal 4
+- launchpad#4578 (feature/refactor-launchpad-rn6-1221 -> feature/refactoring, non-draft): Registrations::registerCascadeListeners 59 -> 4 lines (cascadeListeners() table, new RegistrationsCascadeListenersTest, mutant caught) and DemoShowcasesService::persistShowcase extracted from doInstallShowcase (+ rollback test; the rollback mutant survived before the test, killed after).
+- Next long units: ShippedTemplateService::install 52, DemoDataService::install 48, PageController::index 71, AdminController::updateSettings 63.
+- Setup: bash ~/st/bin/composer-cloud.sh in the repo (~1 min); vendor/bin/phpunit -c phpunit-stubs.xml. Run phpcs with --standard=phpcs.xml.

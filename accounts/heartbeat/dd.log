@@ -955,3 +955,12 @@
 2026-12-21T05:53:05Z dd-3 end app-openregister released: setup refused by auto mode
 - 2026-12-21T05:53:05Z dd-3 run-end 26m reason:other: cov-dossiq-n-z done for this run (dossiq#10175, 18 links + 3 tests); the next lane's (app-openregister) setup command was refused by auto mode, not retried per top rule 3 lanes:perf-openregister(nothing open),cov-dossiq-n-z(dossiq#10175),app-openregister(refused)
 2026-12-21T05:56:13Z dd-7 start
+2026-12-21T06:02:56Z dd-8 start
+2026-12-21T06:04:24Z dd-7 end or-phpmd-static BooleanArgumentFlag: 39->39 (all contracts), #16562 reds fixed
+2026-12-21T06:11:58Z dd-6 end or-phpmd-coupling CouplingBetweenObjects: 1->0 on touched (InstanceSetEncryption 13->12, openregister#16568)
+- 2026-12-21T06:11:58Z dd-6 run-end 44m reason:other: 44 min used (17 min composer install), no time for a second class lanes:or-phpmd-coupling
+2026-12-21T06:13:51+00:00 dd-1 start
+2026-12-21T06:14:34Z dd-7 end cov-decidiq-n-z scenarios:423->420 PR decidiq#3140
+2026-12-21T06:15:00Z dd-1 end coordinator 2 decisions, health unchanged
+- 2026-12-21T06:15:09Z dd-7 run-end 19m(sandbox clock) reason:context-full lanes:or-phpmd-static(#16562 new reds fixed 69aa9e46; BooleanArgumentFlag non-contract 0, waiting on merge),perf-dossiq(looked, waiting file),cov-decidiq-n-z(decidiq#3140, 423->420)
+2026-12-21T06:16:13Z dd-5 end app-dossiq green:no (packages budget QUESTION pending, #10168 open) scenarios:unchanged perf:0 sig:9 units
