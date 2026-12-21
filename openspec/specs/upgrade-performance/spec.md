@@ -216,6 +216,7 @@ is valid on PostgreSQL as well as on MariaDB and MySQL.
 - **GIVEN** an instance on PostgreSQL with more than one readable magic table
 - **WHEN** a caller searches `GET /api/objects?_search=a&_order[title]=asc`
 - **THEN** the search SHALL answer with the ordered page and its total
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperUnionBatchGoldenTest.php::testACaseInsensitiveOrderOnPostgresqlAnswersWithTheOrderedPageAndItsTotal (phpunit)
 
 ### Requirement: A plain text search across many tables leaves out the tables without rows
 

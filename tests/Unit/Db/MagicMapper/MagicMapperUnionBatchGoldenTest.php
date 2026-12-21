@@ -394,6 +394,33 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 	}//end testAStatementAskedForItsTotalCarriesItInAWindow()
 
 	/**
+	 * On PostgreSQL a case-insensitive order over several tables sorts the UNION as one derived table and answers with the page and its total.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#scenario-a-case-insensitive-order-on-postgresql
+	 *
+	 * @return void
+	 */
+	public function testACaseInsensitiveOrderOnPostgresqlAnswersWithTheOrderedPageAndItsTotal(): void {
+		$this->unionRows = [
+			['_id' => '7', '_uuid' => 'u-1', 'title' => 'aanvraag', '_union_register_id' => '1', '_union_schema_id' => '2', '_union_row_total' => '12'],
+			['_id' => '9', '_uuid' => 'u-2', 'title' => 'Besluit', '_union_register_id' => '1', '_union_schema_id' => '2', '_union_row_total' => '12'],
+		];
+		$mapper = $this->makeMapper(platform: 'postgres');
+		$pairs  = [$this->pair(name: 'a'), $this->pair(name: 'b')];
+
+		$mapper->searchAcrossMultipleTables(query: ['_search' => 'a', '_order' => ['title' => 'asc'], '_limit' => 2], registerSchemaPairs: $pairs);
+
+		$prepared = array_values(array_filter(array_column($this->events, 'prepare')));
+		$picking  = array_values(array_filter($prepared, static fn (string $sql): bool => str_contains($sql, ' UNION ALL ')));
+		$this->assertCount(1, $picking);
+		$this->assertStringStartsWith('SELECT unioned.*, COUNT(*) OVER () AS _union_row_total FROM (SELECT ', $picking[0]);
+		$this->assertStringContainsString(') unioned ORDER BY LOWER(CAST("title" AS TEXT)) ASC, "title" ASC, _uuid ASC', $picking[0]);
+		$this->assertSame([[7, 9]], $this->pageReads);
+		$this->assertSame(['u-1', 'u-2'], $this->converted);
+		$this->assertSame(12, $this->unionRowTotal(mapper: $mapper));
+	}//end testACaseInsensitiveOrderOnPostgresqlAnswersWithTheOrderedPageAndItsTotal()
+
+	/**
 	 * An empty first page means nothing matched: total 0, so the caller does not count again
 	 * (openspec/changes/a-search-without-hits-counts-nothing/tasks.md#task-1.2). An empty later
 	 * page carries no total, so the caller counts on its own; a statement not asked for one carries no window.
