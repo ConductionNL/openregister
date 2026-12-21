@@ -263,7 +263,6 @@
 - Next (grep 'private (static )?function \w+\((\s*[^,()]+,){3}'): InterestAllocationService::line, CbcrFileService::generateAndLink, CbcrFiguresService::ledgerEntry, ImportPostingPayloads::entry, AccrualBooking::reverse, ObligationTaskBridge::writeVtodo, SelfBilledInvoiceIntake::draftInvoice, BankfeedIntakeService::ingestBatch, FinancialDocumentFinder::linked.
 
 ## cov claims
-- 2026-12-21T06:43:33Z dd-5 cov-shillinq-n-z: zzp-urencriterium-tracker, retainer-billing-management, wbso-uren-tagging-and-export
 
 ## 2026-12-20T19:58Z rn-8 (cov-shillinq-n-z)
 - shillinq#4071 (non-draft, into feature/test-coverage; branch feature/cov-shillinq-n-z-rn8-1220): 11 n-z scenarios proven (gate-19 1809 -> 1798 on the branch). Branch = feature/test-coverage + #4060's branch merged, so it shows #4060's commits until #4060 merges. Full PHPUnit 15827 OK.
@@ -327,3 +326,14 @@
 - shillinq#4083 (feature/fix-ics-vtimezone-transitions -> main, non-draft): two real defects found while covering. (1) IcsService VTIMEZONE emitted getTransitions()' opening state as a block, dropped the autumn change, wrote TZOFFSETFROM = TZOFFSETTO and DTSTART in UTC; fixed, goldens re-recorded. (2) Service.duration had no minimum, so -10 validated; bookings-service-catalog.json now declares minimum 0. Links ics-includes-vtimezone and negative-durations scenarios.
 - Vein that paid: tests whose @spec names openspec/changes/<spec>/ (not specs/) were missed by earlier finders; BarcodeLookupControllerTest, BookingNotificationService*Test, AppointmentGuardTest, AppointmentCreatedListenerTest had exact-fixture matches. Gate also counts scenarios in openspec/changes/*/specs/<spec>/ (hours-to-humaniq invoice scenarios live there).
 - Drift left uncovered: guards return bool, so scenarios demanding a refusal message stay open (create-appointment rejections, voorzieningen); notification rate limit should queue for admin review (code suppresses); audit failure wants retryCount 3 and SMTP reason (code: 2, 'all channels exhausted'); reorder alerts 'immediately' vs daily job; no draft-service filter; confirm-flow tokenString is stored hashed.
+
+## 2026-12-21T06:49:40Z cc-1 (sonnet)
+- Goal 1: main 6f4e041 CI green. Goal 2: uncovered 1759 -> 1750 via shillinq#4088 (feature/cov-shillinq-cc1-1221 -> feature/test-coverage, non-draft): payment-link webhook x4 (new unknown-gateway test), return address x2, time-intake reused/new batch, BBV duplicate code; all mutation-checked.
+- Not linked: fee-without-basis (mutation survived), multi-year raamovereenkomst (asserts count only), expense claim refused (message does not name ExpenseClaimEntry), country XX (no enum), file-storage scans (upload controllers exist).
+- Goal 4: shillinq#4089 (feature/refactor-shillinq-params-cc1-1221 -> feature/refactoring, non-draft): four lib/Repair private units 4 -> 3 params, one mutation each killed. Left: units that carry objectService + registerSlug + row + output need a value object (UnifyAnalyticalDimensions x2, DelegateSigningMigrationRepair, InitializeSettings seed templates, InitializeBbvAdministration). Perf not started.
+
+## 2026-12-21T06:54:55Z dd-5 (cov-shillinq-n-z)
+- shillinq#4090 (feature/cov-shillinq-n-z-dd5-1221b -> feature/test-coverage, non-draft): 11 n-z scenarios proven (gate-19 1759 -> 1748). zzp-urencriterium-tracker 5 (new tests in ZzpUrencriteriumTrackerScenariosTest), retainer-billing-management 2, time-expense-invoice-intake 2 (service tests strengthened, paired with the controller 409/422 mapping tests), object-payment-requests 1, notification-booking-sms-reminders 1. Mutation-checked; full PHPUnit 15851 OK.
+- Gate fact: a test's @spec anchor alone does NOT count for gate-19; only the spec-side '@e2e exclude covered by <file>::<method> (phpunit)' line does.
+- Drift left open: zzp vakantie prognose halves partial months (spec: 0 hours); sms truncation uses a one-character ellipsis (spec example: 'K...'); sms with neither contact nor fallback number is SKIPPED (spec: fails with error logged); portal-payment-initiation customer actions are more than 'exactly pay, pay-request'; retainer balance/rollover/true-up/prepaid balance have no code (guard and schema only); wbso export/auto-tag is T4, not built.
+- tests/Unit has many pre-existing phpcs errors (named args on assert calls); not a CI gate on tests.

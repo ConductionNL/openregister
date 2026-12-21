@@ -1,1 +1,1 @@
-2026-12-21T04:29:34Z waits on openregister#16550 merge + release and the 16 importApp consumer PRs merging; then the importFromApp removal PR
+2026-12-21T06:51:02Z waits on openregister#16537 merge+release (withScope facade) and #16550 + importApp consumer merges; next: publish withScope on Contract ObjectServiceInterface (+ .github copy), then app PRs

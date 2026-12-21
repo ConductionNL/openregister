@@ -1,1 +1,1 @@
-2026-12-21T06:31:43Z cc-6 (sonnet) app-decidiq promotion #3138: 2 real fixes pushed (96396d2), phpmd/baseline left, see app-state
+2026-12-21T06:59:12Z rn-8 coverage #3141 (gate-19 851->840), refactor #3142 (11 units); rest is browser scenarios + drift
