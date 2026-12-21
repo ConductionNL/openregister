@@ -728,7 +728,11 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/SchemaMigrationDomain[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/SchemaMigrationLookups[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/SchemaMigrationMappers[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/SchemaMigrationParams[.]php$'
         - type: directory
           value: 'lib/Controller/Support/SchemaPlatform[.]php$'
         - type: directory

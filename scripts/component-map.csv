@@ -649,7 +649,9 @@ Controller/Support/RulesReplay.php,10,Controller,Flows,Flows/Controller/Support/
 Controller/Support/SchemaImportControllerServices.php,16,Controller,Service,Service/Controller/Support/SchemaImportControllerServices.php,0,,Core
 Controller/Support/SchemaMigrationControllerServices.php,11,Controller,Service,Service/Controller/Support/SchemaMigrationControllerServices.php,0,,Core
 Controller/Support/SchemaMigrationDomain.php,16,Controller,Service,Service/Controller/Support/SchemaMigrationDomain.php,0,,Core
+Controller/Support/SchemaMigrationLookups.php,,Controller,,,,,Core
 Controller/Support/SchemaMigrationMappers.php,16,Controller,Service,Service/Controller/Support/SchemaMigrationMappers.php,0,,Core
+Controller/Support/SchemaMigrationParams.php,,Controller,,,,,Core
 Controller/Support/SchemaPlatform.php,16,Controller,Service,Service/Controller/Support/SchemaPlatform.php,0,,Core
 Controller/Support/SchemaSemantics.php,16,Controller,Service,Service/Controller/Support/SchemaSemantics.php,0,,Core
 Controller/Support/SchemaServices.php,16,Controller,Service,Service/Controller/Support/SchemaServices.php,0,,Core

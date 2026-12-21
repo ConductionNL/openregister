@@ -22,22 +22,19 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
-use OCA\OpenRegister\Controller\SchemaMigrationController;
+use OCA\OpenRegister\Controller\Support\SchemaMigrationParams;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
-use ReflectionMethod;
-use ReflectionProperty;
 
 /**
- * Two request readers, driven on a controller holding only its request.
+ * Two request readers of the schema migration endpoints.
  *
- * @covers \OCA\OpenRegister\Controller\SchemaMigrationController
+ * @covers \OCA\OpenRegister\Controller\Support\SchemaMigrationParams
  */
 class SchemaMigrationControllerParamsTest extends TestCase {
 
 	/**
-	 * Read one parameter through a private reader.
+	 * Read one parameter through the endpoints' params reader.
 	 *
 	 * @param string $method The reader.
 	 * @param string $name   The parameter it reads.
@@ -48,10 +45,7 @@ class SchemaMigrationControllerParamsTest extends TestCase {
 	private function read(string $method, string $name, mixed $value): mixed {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->with($name)->willReturn($value);
-		$controller = (new ReflectionClass(SchemaMigrationController::class))->newInstanceWithoutConstructor();
-		(new ReflectionProperty(SchemaMigrationController::class, 'request'))->setValue($controller, $request);
-
-		return (new ReflectionMethod(SchemaMigrationController::class, $method))->invoke($controller);
+		return (new SchemaMigrationParams(request: $request))->{$method}();
 	}//end read()
 
 	/**
