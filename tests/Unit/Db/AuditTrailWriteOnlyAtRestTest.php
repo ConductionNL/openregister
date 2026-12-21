@@ -72,6 +72,11 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\PropertyRbacRules
  * @uses \OCA\OpenRegister\Service\PropertyRevealRecorder
  * @uses \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
+ * @uses \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
+ * @uses \OCA\OpenRegister\Service\Calculation\CalculationEvaluator
+ * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver
+ * @uses \OCA\OpenRegister\Service\Rules\ConditionDialect
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
  *
  * @spec openspec/specs/audit-trail-immutable/spec.md
  */

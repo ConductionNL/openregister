@@ -53,6 +53,11 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
  * @uses \OCA\OpenRegister\Kernel\Contracts\AuditCategory
+ * @uses \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
+ * @uses \OCA\OpenRegister\Service\Calculation\CalculationEvaluator
+ * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver
+ * @uses \OCA\OpenRegister\Service\Rules\ConditionDialect
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
  *
  * @spec openspec/specs/audit-trail-immutable/spec.md
  */

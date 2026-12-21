@@ -140,6 +140,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\AuditCategory
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Service\Rbac\WriteOnlyChangeSets
+ * @uses \OCA\OpenRegister\Service\PropertyRevealRecorder
  */
 class ExplicitRevealAuditTrailTest extends TestCase {
 

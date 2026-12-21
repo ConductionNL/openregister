@@ -79,6 +79,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\SchemaProperty
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Service\Rbac\WriteOnlyChangeSets
  */
 class ExplicitRevealReReviewTest extends TestCase {
 
