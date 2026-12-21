@@ -921,3 +921,10 @@
 - TIP: /tmp token-overlap script (scenario slug vs it()/test names in files citing the spec) gives candidates; about 3 in 40 checked were a real match. Rejected (Then only partly asserted): bag check-cannot-run (Save disabled unasserted), hermiq-not-installed (panel not render), berichtenbox seam (Given differs), handover custody trail (already has an @e2e path).
 - No mutation check on these 3 (tests pre-existed, only linked).
 - 2026-12-21T23:18:17Z cc-6 run-end 36m reason:other: low match yield on remaining candidates, stopped after one PR lanes:app-dossiq
+
+## 2026-12-21T23:47:47Z cb-1 (sonnet), app-dossiq
+- Unblock: no CONFLICTING non-draft PR (10214/10206/10207 unknown, others clean); main 82b097f0 green.
+- Goal 4: dossiq#10219 (feature/refactor-units-dossiq-1221-cb1c -> feature/refactoring, non-draft): ConcludedDecisionRecord::resolveCaseAndDecision 6 params -> 2 (listener + 6 test sites). DecisionDocument + Listener unit tests green (1 known sibling-openregister failure), phpcs clean.
+- TRAP: do NOT run composer install plainly (fails GitHub auth, wastes ~8 min); use bash ~/st/bin/composer-cloud.sh <checkout> (about 3 min). phpcbf in this vendor crashes (hydra-gates config path), fix phpcs alignment by hand. pip install lizard works; lizard -a 5 -w lib lists units with 6+ params (QueueItem ctor 10, CaseRemedy ctor 8, AssessedDecision ctor 8, CaseFlowActions::plan 8, PlannedFollowUpDocument::build 8, ExistingRowMatcher::find 7).
+- Next: those units; public ones (TermService::recordEvent 43 call sites, AanvullingsverzoekService::ask ~25) need one PR each with all callers.
+- 2026-12-21T23:47:47Z cb-1 run-end 40m reason:other: sandbox composer cost 18 minutes, one unit split pushed; lanes:app-dossiq
