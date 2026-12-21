@@ -172,7 +172,8 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 	private function walk(array $document, ObjectEntity $object, array $pins): array {
 		$dispatcher = new PreviewStepDispatcher(registry: $this->walk->registry);
 		$start = new FlowRunStart(flow: $document, store: new FlowRunMarkingStore(run: new FlowRun()), subject: $object, dispatcher: $dispatcher);
-		$result = $this->walk->engine->run(start: $start->withContext(context: ['dryRun' => true, 'pins' => $pins]));
+		$context = [FlowRunMode::CONTEXT_KEY => FlowRunMode::DRY_RUN, FlowRunMode::LEGACY_KEY => true, 'pins' => $pins];
+		$result = $this->walk->engine->run(start: $start->withContext(context: $context));
 
 		$log = (array)($result['log'] ?? []);
 		$answer = [

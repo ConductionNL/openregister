@@ -76,4 +76,13 @@ class FlowWriteOutcomesTest extends TestCase {
 		self::assertArrayNotHasKey('summary', $run->jsonSerializeSummary());
 		self::assertSame('run', (new FlowRunMode())->of(context: null));
 	}//end testTheRunJsonCarriesItsModeAndSummaryButTheListingDoesNot()
+
+	public function testOneDryRunFlagIsReadFromEveryDryRunContext(): void {
+		$mode = new FlowRunMode();
+
+		self::assertTrue($mode->isDryRun(context: ['mode' => 'dry-run']));
+		self::assertTrue($mode->isDryRun(context: ['dryRun' => true]));
+		self::assertFalse($mode->isDryRun(context: ['runAs' => 'alice']));
+		self::assertFalse($mode->isDryRun(context: null));
+	}//end testOneDryRunFlagIsReadFromEveryDryRunContext()
 }//end class

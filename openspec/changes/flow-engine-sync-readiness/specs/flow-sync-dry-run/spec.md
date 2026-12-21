@@ -19,7 +19,7 @@ performed step SHALL go through that dispatcher, so it runs with the run's guard
 
 ### Requirement: A dry run simulates the writing steps (REQ-FESR-002)
 
-A writer MAY implement `IFlowWriteSimulation::simulate()`. A dry run SHALL call it instead of executing the
+A writer in any app MAY implement `OCA\OpenRegister\Service\Flow\IFlowWriteSimulation::simulate()`. A dry run SHALL call it instead of executing the
 step: the writer decides, per item, what it would write and returns the items with `_write.outcome`. Nothing
 SHALL be written. The step's outcome counts SHALL be reported as the step's `outcomes` and in the step's
 preview. A writer that cannot decide (for example a payload dry run without an acting identity) SHALL be
@@ -54,3 +54,16 @@ where the dry run did.
 - **WHEN** a flow is test-run with `dryRun: true`
 - **THEN** the stored run's `mode` is `dry-run` and its log holds the simulated steps' outcomes
 - @e2e exclude POST /api/flow-runs/test is called by no screen with dryRun; PHPUnit FlowWriteOutcomesTest::testTheRunJsonCarriesItsModeAndSummaryButTheListingDoesNot
+
+### Requirement: A node reads one dry-run flag (REQ-FESR-004)
+
+Every dry run, stored or on a payload or object, SHALL carry `mode: dry-run` in its run context, and so in
+every `FlowNodeCall::$context`. A node in any app SHALL read it through `FlowRunMode::isDryRun($context)`. The
+older `dryRun: true` key, which a payload dry run still sets, SHALL be read as the same flag.
+
+#### Scenario: a node asks whether it runs in a dry run
+
+- **GIVEN** a node performed in a payload dry run, and the same node in a stored dry run
+- **WHEN** each calls `FlowRunMode::isDryRun()` on its call context
+- **THEN** both answer true, and a real run answers false
+- @e2e exclude engine-internal context flag; PHPUnit FlowWriteOutcomesTest::testOneDryRunFlagIsReadFromEveryDryRunContext
