@@ -352,3 +352,9 @@
 - Checked, not linkable (spec drift or no code): wkr-administration 'A new tax year is a data-only change' (WkrService/NlWkrChecks hardcode 'nl-2026'; a nl-2027 stamp needs a code change, so the scenario is not true as written); uitzend-flexpool 'This change touches neither capability's files' (a diff property); verzuim-analytics-widgets dash-verzuim-langdurig / dash-leave-hours-month (no widget with those ids in src/ or lib/Settings; spec ahead of code).
 - Classes still without a direct test and with logic: Listener/RenderLeafListener (238 lines), Event/AnswersCommand, Listener/StampsProcessFields (trait, needs ObjectCreatingEvent stubs), Service/LeaveCalendarRun, plus the Kernel/Contracts interfaces (nothing to test).
 - Method: find untested logic with a loop over lib/**/*.php that greps tests/ for the class name; ignore pure DTOs (public props only). @spec anchors must point at an existing openspec/specs/<name>/spec.md (gate 46).
+
+## 2026-12-21T01:05:22Z rn-5 (sonnet), app-humaniq
+- Unblock: only dependabot PRs open, none conflicting. Main 8405811 green except central Release.
+- Goal 2 (unit): humaniq#1642 (feature/cov-humaniq-rn5-1221 -> feature/test-coverage, non-draft): TimeEntryViewTest, TimeEntrySourceMarkTest, AvgDsrRectifyRequestTest (14 tests), 7 mutants killed. Full unit 5954 OK.
+- Remaining untested classes with logic: Listener/RenderLeafListener (needs OpenRegister leaf classes), Listener/StampsProcessFields (trait, needs event stubs). The rest of the untested list is DTOs or interfaces.
+- Next: the ~100 uncovered scenarios (see rn-1 note); hours-leaf* need a stack.
