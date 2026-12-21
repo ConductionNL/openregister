@@ -5200,6 +5200,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/MigrationPacksControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ObjectExport[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ObjectExportBookkeeping[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectExportDesk[.]php$'
@@ -5207,8 +5209,6 @@ deptrac:
           value: 'lib/Controller/Support/ObjectExportFormats[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectExportGate[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/ObjectExport[.]php$'
         - type: directory
           value: 'lib/Controller/Support/OperationsActingRequest[.]php$'
         - type: directory
