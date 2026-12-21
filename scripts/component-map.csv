@@ -1805,6 +1805,9 @@ Notifications/Service/Notification/NotificationCoalescer.php,161,Notifications,N
 Notifications/Service/Notification/NotificationContentValidator.php,163,Notifications,Notifications,Notifications/Service/Notification/NotificationContentValidator.php,0,,Notifications
 Notifications/Service/Notification/NotificationDeliveryWindowService.php,160,Notifications,Notifications,Notifications/Service/Notification/NotificationDeliveryWindowService.php,0,,Notifications
 Notifications/Service/Notification/NotificationPreferenceService.php,377,Notifications,Notifications,Notifications/Service/Notification/NotificationPreferenceService.php,3,57,Notifications
+Notifications/Service/Notification/NotificationSchemaSelection.php,,Notifications,,,,,Notifications
+Notifications/Service/Notification/PreferenceLayerReader.php,,Notifications,,,,,Notifications
+Notifications/Service/Notification/PreferenceLayerStack.php,,Notifications,,,,,Notifications
 Notifications/Service/Notification/NotificationPreferenceServiceInterface.php,8,Notifications,Notifications,Notifications/Service/Notification/NotificationPreferenceServiceInterface.php,0,,Notifications
 Notifications/Service/Notification/NotificationRecipientResolver.php,327,Notifications,Notifications,Notifications/Service/Notification/NotificationRecipientResolver.php,0,65,Notifications
 Notifications/Service/Notification/NotificationRecipientResolverInterface.php,13,Notifications,Notifications,Notifications/Service/Notification/NotificationRecipientResolverInterface.php,0,,Notifications
