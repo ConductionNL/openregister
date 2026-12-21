@@ -302,6 +302,7 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - 2026-12-20T23:00:34Z rn-8 addendum: #5437 merged 22:50Z with batches 1-2 (30 units); batch 3 (8 units) pushed after the merge is now pipelinq#5439 (same branch -> feature/refactoring, non-draft).
 
 ## cov claims
+- cc-8 2026-12-21T06:40Z cov-pipelinq-n-z: zgw-api-bridge, pos-stock-moved-event, unify-ticket-supertype, product-service-catalog, pipelinq-store-surface, request-management, skill-routing, sla-engine-and-escalation
 
 ## 2026-12-20T23:56:12Z cc-8 (opus, cov-pipelinq-n-z)
 - pipelinq#5440 (non-draft, feature/cov-pipelinq-n-z-cc8-20261220 -> feature/test-coverage): 48 n-z scenarios linked, n-z uncovered 1012 -> 964 (app 2255 -> 2207) on feature/test-coverage e2c0acc4. Each link mutation-checked; full tests/Unit 11850 OK, vitest 6299 OK.
