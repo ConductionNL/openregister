@@ -223,7 +223,7 @@ class ViewerReachResolverTest extends TestCase {
 		$this->groupManager->method('isAdmin')->willReturn(false);
 		$this->groupManager->method('isInGroup')->willThrowException(new RuntimeException('LDAP is down'));
 
-		$refused = $this->resolver->refusedRecipients(
+		$refused = $this->resolver->alertRecipients()->refusedRecipients(
 			reached: new ReachedView(
 				view: ['owner' => 'annemarie', 'isPublic' => false, 'sharedWith' => [['group' => 'sales', 'mode' => 'read']]],
 				reach: new ViewerReach(userId: 'annemarie', groups: [], isAdmin: false)
@@ -312,8 +312,8 @@ class ViewerReachResolverTest extends TestCase {
 		$notAList = new AlertRecipientChange(alert: ['recipients' => 'user:pieter'], previous: []);
 		$noAlert = new AlertRecipientChange(alert: null, previous: []);
 
-		$this->assertSame([], $this->resolver->refusedRecipients(reached: $reached, change: $notAList));
-		$this->assertSame([], $this->resolver->refusedRecipients(reached: $reached, change: $noAlert));
+		$this->assertSame([], $this->resolver->alertRecipients()->refusedRecipients(reached: $reached, change: $notAList));
+		$this->assertSame([], $this->resolver->alertRecipients()->refusedRecipients(reached: $reached, change: $noAlert));
 	}//end testRecipientsThatAreNotAListNameNobody()
 
 	public function testTheAnonymousRedactionsComeFromTheEnvelopeUnchanged(): void {
