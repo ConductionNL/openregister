@@ -46,3 +46,4 @@
 - 2026-12-21T16:36:23Z cb-5 run-end 33m reason:other: dossiq main green, no untested classes left, scenarios need the Playwright stack; one gate-122 batch pushed (#10206); lanes:app-dossiq
 2026-12-21T17:05:21Z cb-5 start
 2026-12-21T17:05:57Z cb-5 end app-planninq nothing to add
+2026-12-21T17:20:35Z cb-5 end app-integriq integriq#5007 proxyCall 8->6
