@@ -30628,4 +30628,7 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T08:25:49Z integriq-d1 HALTED
 - 2026-12-21T08:26:46Z dd-1 run-end 50m reason:goal-done-next-app-taken (coordinator pass, then one PtEnvironment gap built as portaliq#4863 draft; composer install took ~15 min of the run, render left for the next run) lanes:coordinator,portal-boards-commonground-1220(portaliq#4863)
 - 2026-12-21T08:27:31Z dd-1 NOTE run-end above: the sandbox clock reads 08:13Z->08:27Z for this run although its sleeps alone took 9 min, so the 50m is estimated from the work, not the clock (same clock skew cb-6 saw at 08:12Z).
+- 2026-12-21T08:30Z or-unit-U13 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
+- 2026-12-21T08:29:08Z portal-boards-commonground-1220 (pool dd-7) NOTE portaliq main carries a phpmd ElseExpression in lib/Service/OpenRegisterAppImport.php:51 (from 5e30494f); fixed on #4830 (22ee991a), main itself still has it until #4830 or another fix merges
+- 2026-12-21T08:33:04Z perf-decidiq-d1 HALTED
 - 2026-12-21T08:37:38Z widget-title-lines-1221 (pool dd-3) DRAFT launchpad#4583: fix is Launchpad-only (workspace.css + LIST_HEAD_TYPES += nc-widget); no nextcloud-vue PR needed (the library's direct-child rules do not reach Launchpad's .widget-renderer layer). Measured in a Launchpad-shaped harness at 1728: before a second inset line (l63/r19) and the mail rule 19px in, after one hairline l1/r1 and check button 44px. MEASURE PLEASE on a live NC35 with the conduction templates; mark READY if it holds.
