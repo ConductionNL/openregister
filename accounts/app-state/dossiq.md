@@ -658,3 +658,4 @@
 - Traps: the gate slug drops '.' (leaflet.markercluster -> leafletmarkercluster); AskPersonHeartbeatRecoveryTest SKIPS without ../openregister, so do not cite it from a sandbox; a pre-existing identical @e2e line can sit on another scenario, so never delete link lines by sed pattern.
 - Left alone on purpose: mandaat-matrix escalation notification / decision execution / MandaatGebruik logging on approval are NOT implemented in MandaatEscalatieService; milestone-tracking dependencies, n8n triggers and the public endpoint are not implemented; spec texts with Dutch status names vs English-renamed stored values (e.g. sociaal-domein) need reading case by case.
 
+- 2026-12-21T05:48:44Z cb-7 (app-dossiq) dossiq#10173 MERGED into feature/refactoring (33 units)
