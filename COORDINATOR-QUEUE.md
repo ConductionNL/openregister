@@ -30474,3 +30474,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T04:25:21Z perf-openregister (pool cb-8) READY openregister#16557
 - 2026-12-21T04:26:00Z integriq-d1 HALTED
 - 2026-12-21T04:27:20Z env-portal-match-1220 (pool dd-8) NOTE portaliq main red on 'Frontend Check (check:l10n-js)': l10n/nl.js stale (Sentence/Sentences not in l10n/source/nl.json). Regenerated in portaliq#4835 (0051e71b9), so it goes green with that merge.
+- 2026-12-21T04:30Z or-unit-U13 HALTED: no WORKER= in routine prompt (wave7 HALT 13 Dec 2026); no unpushed work, no leases held [skip ci]
