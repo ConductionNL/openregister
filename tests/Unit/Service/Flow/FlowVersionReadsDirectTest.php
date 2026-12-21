@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * Tests for {@see FlowVersionService::versionsOf()}, {@see FlowVersionService::versionOf()} and {@see FlowVersionService::graphOfVersion()}.
  *
  * @covers \OCA\OpenRegister\Service\Flow\FlowVersionService
+ * @uses \OCA\OpenRegister\Service\Flow\FlowVersionHead
  * @uses   \OCA\OpenRegister\Service\Flow\FlowVersionGraphs
  * @uses   \OCA\OpenRegister\Service\Flow\FlowVersionRows
  * @uses   \OCA\OpenRegister\Service\Flow\FlowSemanticVersion

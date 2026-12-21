@@ -46,6 +46,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowVersionService
+ * @uses \OCA\OpenRegister\Service\Flow\FlowVersionHead
  * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerFieldsCheck
  * @uses \OCA\OpenRegister\Service\Flow\FlowLifecycleRefused
  * @uses \OCA\OpenRegister\Service\Flow\FlowVersionGraphs

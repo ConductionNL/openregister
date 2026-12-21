@@ -77,6 +77,8 @@ final class ProxyBehaviourObjectlessEvent extends Event {
 
 /**
  * @covers \OCA\OpenRegister\Listener\ObjectEventProxyListener
+ * @uses \OCA\OpenRegister\Listener\ObjectEventSlugLookup
+ * @uses \OCA\OpenRegister\Listener\ObjectEventTarget
  * @uses   \OCA\OpenRegister\Event\ObjectEventSubscription
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Event\ObjectCreatedEvent

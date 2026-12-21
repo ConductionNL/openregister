@@ -47,6 +47,7 @@ use RuntimeException;
  * Tests for {@see FlowVersionService::previewPublish()}.
  *
  * @covers \OCA\OpenRegister\Service\Flow\FlowVersionService
+ * @uses \OCA\OpenRegister\Service\Flow\FlowVersionHead
  * @uses \OCA\OpenRegister\Service\Flow\FlowSemanticVersion
  * @uses \OCA\OpenRegister\Service\Flow\FlowGraphDiff
  * @uses \OCA\OpenRegister\Db\Flow

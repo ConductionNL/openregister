@@ -43,6 +43,7 @@ use RuntimeException;
  * Tests for {@see FlowVersionService::deprecate()} and the failure path of {@see FlowVersionService::createDraft()}.
  *
  * @covers \OCA\OpenRegister\Service\Flow\FlowVersionService
+ * @uses \OCA\OpenRegister\Service\Flow\FlowVersionHead
  * @uses   \OCA\OpenRegister\Service\Flow\FlowVersionGraphs
  * @uses   \OCA\OpenRegister\Service\Flow\FlowVersionRows
  * @uses   \OCA\OpenRegister\Service\Flow\FlowLifecycleRefused
