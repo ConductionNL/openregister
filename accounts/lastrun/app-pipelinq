@@ -1,1 +1,1 @@
-2026-12-21T18:53:47Z cb-3 pipelinq#5450 unconflicted (l10n merge)
+2026-12-21T21:36:08Z cb-7 #5450 phpmd fixed; #5476 clears promotion #5452 reds (phpmd x5, psalm, eslint); #5477 10 scenarios linked
