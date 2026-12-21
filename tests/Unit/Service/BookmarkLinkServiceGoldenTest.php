@@ -53,6 +53,8 @@ if (class_exists('OCA\\Bookmarks\\QueryParameters') === false) {
  * Run with UPDATE_GOLDEN=1 to re-record.
  *
  * @covers \OCA\OpenRegister\Service\BookmarkLinkService
+ * @uses   \OCA\OpenRegister\Service\BookmarkPeerMappers
+ * @uses   \OCA\OpenRegister\Service\BookmarkRows
  * @uses   \OCA\OpenRegister\Db\BookmarkLink
  * @uses   \OCA\OpenRegister\Service\BookmarkDraft
  * @uses   \OCA\OpenRegister\Service\LinkTarget

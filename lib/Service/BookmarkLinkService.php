@@ -76,18 +76,25 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 	private const REQUIRED_APP = 'bookmarks';
 
 	/**
-	 * Marker tag prefix kept off the bookmark's user-visible tag set.
-	 *
-	 * @var string
-	 */
-	private const TAG_PREFIX = 'or:';
-
-	/**
 	 * Cache-refresh staleness threshold in seconds (24h).
 	 *
 	 * @var int
 	 */
 	private const CACHE_TTL = 86400;
+
+	/**
+	 * Bookmarks' own mappers, resolved lazily.
+	 *
+	 * @var BookmarkPeerMappers
+	 */
+	private readonly BookmarkPeerMappers $mappers;
+
+	/**
+	 * Picker rows and link-cache details read from Bookmarks entities.
+	 *
+	 * @var BookmarkRows
+	 */
+	private readonly BookmarkRows $rows;
 
 	/**
 	 * Constructor.
@@ -99,8 +106,10 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 	public function __construct(
 		private readonly BookmarkLinkMapperInterface $bookmarkLinkMapper,
 		private readonly LinkServiceRuntime $runtime,
-		private readonly ContainerInterface $container,
+		ContainerInterface $container,
 	) {
+		$this->mappers = new BookmarkPeerMappers(container: $container, runtime: $runtime);
+		$this->rows    = new BookmarkRows(mappers: $this->mappers);
 	}//end __construct()
 
 	/**
@@ -269,7 +278,7 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 			return [];
 		}
 
-		$mapper = $this->resolveBookmarkMapper();
+		$mapper = $this->mappers->bookmarkMapper();
 		if ($mapper === null) {
 			return [];
 		}
@@ -288,7 +297,7 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 	 * @return array<int,array{id:int,title:string,url:string,description:string,tags:array<int,string>,added:?int}>
 	 */
 	private function pickerRows(object $mapper, BookmarkSearch $query): array {
-		return $this->normaliseAll(
+		return $this->rows->normaliseAll(
 			bookmarks: $this->findBookmarks(mapper: $mapper, search: $query)
 		);
 	}//end pickerRows()
@@ -314,7 +323,7 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 		$user = $this->requireUser();
 		$mapper = $this->requireCreatableMapper(draft: $draft);
 
-		$cleaned = $draft->withDetails(description: $draft->description(), tags: $this->cleanTags(tags: $draft->tags()));
+		$cleaned = $draft->withDetails(description: $draft->description(), tags: $this->rows->cleanTags(tags: $draft->tags()));
 		$bookmarkId = $this->createBookmark(mapper: $mapper, draft: $cleaned->ownedBy(ownerId: $user->getUID()));
 
 		$existing = $this->bookmarkLinkMapper->findByObjectAndBookmark($target->objectUuid, $bookmarkId);
@@ -375,22 +384,6 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 
 		return $this->runtime->userSession()->getUser();
 	}//end pickerUser()
-
-	/**
-	 * Normalise each listed bookmark into a picker row.
-	 *
-	 * @param iterable<object> $bookmarks NC Bookmarks entities.
-	 *
-	 * @return array<int,array{id:int,title:string,url:string,description:string,tags:array<int,string>,added:?int}>
-	 */
-	private function normaliseAll(iterable $bookmarks): array {
-		$out = [];
-		foreach ($bookmarks as $bookmark) {
-			$out[] = $this->normaliseBookmark(bookmark: $bookmark);
-		}
-
-		return $out;
-	}//end normaliseAll()
 
 	/**
 	 * Copy the Bookmarks-side details onto a link row.
@@ -485,7 +478,7 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 
 		$this->assertDraftComplete(draft: $draft);
 
-		$mapper = $this->resolveBookmarkMapper();
+		$mapper = $this->mappers->bookmarkMapper();
 		if ($mapper === null) {
 			throw new Exception('Bookmarks is not available', 503);
 		}
@@ -576,74 +569,11 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 			return;
 		}
 
-		$tagMapper = $this->resolveTagMapper();
+		$tagMapper = $this->mappers->tagMapper();
 		if ($tagMapper !== null) {
 			$tagMapper->addTo($cleanTags, $bookmarkId);
 		}
 	}//end addTags()
-
-	/**
-	 * The added-at time of a bookmark, or null when it has none.
-	 *
-	 * @param int $added Unix timestamp from Bookmarks; 0 when unknown.
-	 *
-	 * @return DateTime|null
-	 */
-	private function addedAt(int $added): ?DateTime {
-		if ($added <= 0) {
-			return null;
-		}
-
-		try {
-			return new DateTime('@' . $added);
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end addedAt()
-
-	/**
-	 * The tags of a bookmark: its own, else (with a positive id) those the tag mapper finds.
-	 *
-	 * @param object $bookmark The NC Bookmarks entity.
-	 * @param int    $id       The bookmark id.
-	 *
-	 * @return mixed
-	 */
-	private function bookmarkTags(object $bookmark, int $id): mixed {
-		$tags = [];
-		if (method_exists($bookmark, 'getTags') === true) {
-			$rawTags = $bookmark->getTags();
-			if (is_array($rawTags) === true) {
-				$tags = $rawTags;
-			}
-		}
-
-		if (count($tags) > 0 || $id <= 0) {
-			return $tags;
-		}
-
-		return $this->lookupTags(id: $id);
-	}//end bookmarkTags()
-
-	/**
-	 * The tags the NC Bookmarks tag mapper holds for a bookmark; none when it cannot be read.
-	 *
-	 * @param int $id The bookmark id.
-	 *
-	 * @return mixed
-	 */
-	private function lookupTags(int $id): mixed {
-		$tagMapper = $this->resolveTagMapper();
-		if ($tagMapper === null) {
-			return [];
-		}
-
-		try {
-			return $tagMapper->findByBookmark($id);
-		} catch (Throwable $e) {
-			return [];
-		}
-	}//end lookupTags()
 
 	/**
 	 * Whether a link row is stale enough to warrant a cache refresh.
@@ -677,7 +607,7 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 			return null;
 		}
 
-		return $this->cachedDetails(bookmark: $bookmark);
+		return $this->rows->cachedDetails(bookmark: $bookmark);
 	}//end fetchBookmarkDetails()
 
 	/**
@@ -689,7 +619,7 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 	 * @return object|null The NC Bookmarks entity, or null when Bookmarks is unavailable, it cannot be found, or another user owns it.
 	 */
 	private function ownedBookmark(int $bookmarkId, string $userId): ?object {
-		$mapper = $this->resolveBookmarkMapper();
+		$mapper = $this->mappers->bookmarkMapper();
 		if ($mapper === null) {
 			return null;
 		}
@@ -718,163 +648,4 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 			return null;
 		}
 	}//end findBookmark()
-
-	/**
-	 * The details a link row caches of a bookmark.
-	 *
-	 * @param object $bookmark NC Bookmarks Bookmark entity.
-	 *
-	 * @return array{title:string,url:string,description:string,tags:array<int,string>,addedAt:?DateTime}
-	 */
-	private function cachedDetails(object $bookmark): array {
-		$normalised = $this->normaliseBookmark(bookmark: $bookmark);
-		$addedAt = $this->addedAt(added: $normalised['added'] ?? 0);
-
-		return [
-			'title' => $normalised['title'],
-			'url' => $normalised['url'],
-			'description' => $normalised['description'],
-			'tags' => $normalised['tags'],
-			'addedAt' => $addedAt,
-		];
-	}//end cachedDetails()
-
-	/**
-	 * Normalise a NC Bookmarks bookmark entity into the picker/leaf row
-	 * shape. Tags are read via TagMapper when not already joined on the
-	 * entity, and `or:*` markers are stripped.
-	 *
-	 * @param object $bookmark NC Bookmarks Bookmark entity.
-	 *
-	 * @return array{id:int,title:string,url:string,description:string,tags:array<int,string>,added:?int}
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 */
-	private function normaliseBookmark(object $bookmark): array {
-		$arr = $this->bookmarkFields(bookmark: $bookmark);
-		$id = $this->bookmarkIdOf(bookmark: $bookmark, fields: $arr);
-		$url = (string)($arr['url'] ?? '');
-
-		$tags = $this->bookmarkTags(bookmark: $bookmark, id: $id);
-
-		return [
-			'id' => $id,
-			'title' => (string)($arr['title'] ?? $url),
-			'url' => $url,
-			'description' => (string)($arr['description'] ?? ''),
-			'tags' => $this->cleanTags(tags: $tags),
-			'added' => $this->addedEpoch(fields: $arr),
-		];
-	}//end normaliseBookmark()
-
-	/**
-	 * The fields of a bookmark entity: its toArray() when it has one, else its public properties.
-	 *
-	 * @param object $bookmark NC Bookmarks Bookmark entity.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function bookmarkFields(object $bookmark): array {
-		$arr = (array)$bookmark;
-		if (method_exists($bookmark, 'toArray') === true) {
-			$arr = $bookmark->toArray();
-		}
-
-		return $arr;
-	}//end bookmarkFields()
-
-	/**
-	 * The id of a bookmark: its `id` field, else its getId().
-	 *
-	 * @param object              $bookmark NC Bookmarks Bookmark entity.
-	 * @param array<string,mixed> $fields   The bookmark's fields.
-	 *
-	 * @return int
-	 */
-	private function bookmarkIdOf(object $bookmark, array $fields): int {
-		$idFallback = 0;
-		if (method_exists($bookmark, 'getId') === true) {
-			$idFallback = $bookmark->getId();
-		}
-
-		return (int)($fields['id'] ?? $idFallback);
-	}//end bookmarkIdOf()
-
-	/**
-	 * When a bookmark was added, as an epoch.
-	 *
-	 * @param array<string,mixed> $fields The bookmark's fields.
-	 *
-	 * @return int|null Null when the bookmark has no `added` field.
-	 */
-	private function addedEpoch(array $fields): ?int {
-		$added = null;
-		if (isset($fields['added']) === true) {
-			$added = (int)$fields['added'];
-		}
-
-		return $added;
-	}//end addedEpoch()
-
-	/**
-	 * Strip empty + `or:*` marker tags and re-index.
-	 *
-	 * @param array<int,mixed> $tags Raw tags.
-	 *
-	 * @return array<int,string>
-	 */
-	private function cleanTags(array $tags): array {
-		$out = [];
-		foreach ($tags as $tag) {
-			if (is_string($tag) === false) {
-				continue;
-			}
-
-			$trimmed = trim($tag);
-			if ($trimmed === '' || str_starts_with($trimmed, self::TAG_PREFIX) === true) {
-				continue;
-			}
-
-			$out[] = $trimmed;
-		}
-
-		return array_values(array_unique($out));
-	}//end cleanTags()
-
-	/**
-	 * Lazily resolve NC Bookmarks' BookmarkMapper behind a class_exists
-	 * guard so OR boots cleanly without the Bookmarks app.
-	 *
-	 * @return \OCA\Bookmarks\Db\BookmarkMapper|null
-	 */
-	private function resolveBookmarkMapper(): ?object {
-		if (class_exists('\OCA\Bookmarks\Db\BookmarkMapper') === false) {
-			return null;
-		}
-
-		try {
-			return $this->container->get('\OCA\Bookmarks\Db\BookmarkMapper');
-		} catch (Throwable $e) {
-			$this->runtime->logger()->debug('resolveBookmarkMapper failed: ' . $e->getMessage());
-			return null;
-		}
-	}//end resolveBookmarkMapper()
-
-	/**
-	 * Lazily resolve NC Bookmarks' TagMapper behind a class_exists guard.
-	 *
-	 * @return \OCA\Bookmarks\Db\TagMapper|null
-	 */
-	private function resolveTagMapper(): ?object {
-		if (class_exists('\OCA\Bookmarks\Db\TagMapper') === false) {
-			return null;
-		}
-
-		try {
-			return $this->container->get('\OCA\Bookmarks\Db\TagMapper');
-		} catch (Throwable $e) {
-			$this->runtime->logger()->debug('resolveTagMapper failed: ' . $e->getMessage());
-			return null;
-		}
-	}//end resolveTagMapper()
 }//end class
