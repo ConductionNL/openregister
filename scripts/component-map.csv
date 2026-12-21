@@ -6374,3 +6374,4 @@ Mcp/Service/Chat/AgentViewResultFilter.php,,Mcp,,,,,Integrations
 Service/Configuration/ConfigurationExportHeader.php,,Service,,,,,Configuration
 Service/JsonLd/JsonLdMappingValidator.php,,Service,,,,,Core
 Service/Rbac/MagicTableColumns.php,,Service,,,,,Core
+Service/Task/TaskSequenceDraft.php,,Service,,,,,Processes

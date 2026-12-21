@@ -49,6 +49,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Service\Task\TaskState
  * @uses \OCA\OpenRegister\Service\Task\ApprovingOutcomeSet
  * @uses \OCA\OpenRegister\Service\Task\ChainPosition
+ * @uses \OCA\OpenRegister\Service\Task\TaskSequenceDraft
  * @uses \OCA\OpenRegister\Service\Task\PositionAdvance
  * @uses \OCA\OpenRegister\Service\Task\ResolvedChain
  * @uses \OCA\OpenRegister\Service\Task\SequenceAnchor
