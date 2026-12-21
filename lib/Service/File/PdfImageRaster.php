@@ -90,6 +90,8 @@ final class PdfImageRaster {
 	 * @param array{0: int, 1: int, 2: int} $size    Width, height and colour components.
 	 *
 	 * @return bool True when the samples fit.
+	 *
+	 * @psalm-assert-if-true string $samples
 	 */
 	private function fits(mixed $samples, array $size): bool {
 		[$width, $height, $components] = $size;
