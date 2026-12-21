@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Integration\BuiltinProviders\TasksProviderServices;
 /**
  * @covers \OCA\OpenRegister\Service\Integration\BuiltinProviders\NotesProvider
  * @covers \OCA\OpenRegister\Service\Integration\BuiltinProviders\TasksProvider
+ * @covers \OCA\OpenRegister\Service\Integration\BuiltinProviders\LinkedTaskCreation
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  * @uses   \OCA\OpenRegister\Kernel\Contracts\TaskLocation
  * @uses   \OCA\OpenRegister\Service\Integration\BuiltinProviders\TasksProviderServices
