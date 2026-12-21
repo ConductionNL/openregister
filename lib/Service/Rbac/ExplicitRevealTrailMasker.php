@@ -262,6 +262,19 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 			return self::maskEveryChange(changed: $changed);
 		}
 
+		return $this->maskedBySchema(schema: $schema, changed: $changed);
+	}//end maskChanged()
+
+	/**
+	 * One change set of a readable schema: writeOnly values removed, explicit-reveal
+	 * values masked; null when the schema has neither.
+	 *
+	 * @param Schema               $schema  The entry's schema.
+	 * @param array<string, mixed> $changed The change set.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function maskedBySchema(Schema $schema, array $changed): ?array {
 		$writeOnly = WriteOnlyChangeSets::declares(schema: $schema);
 		$explicit  = ExplicitRevealRules::explicitProperties(schema: $schema) !== [];
 		if ($writeOnly === false && $explicit === false) {
@@ -277,7 +290,7 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 		}
 
 		return $changed;
-	}//end maskChanged()
+	}//end maskedBySchema()
 
 	/**
 	 * Mask every value of a change set: `{prop: {old, new}}` or `{prop: value}`.

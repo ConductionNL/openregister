@@ -85,27 +85,34 @@ final class StoredWriteOnlyRedaction {
 			return [];
 		}
 
+		$this->apply(
+			rewritten: $rewritten,
+			act: self::actEntry(objectUuid: $objectUuid, objectId: $objectId, changed: ['redactedEntries' => array_keys($rewritten)])
+		);
+
+		return array_keys($rewritten);
+	}//end redactObject()
+
+	/**
+	 * Rewrite the rows, record the act with the chain verdict before, re-seal from the first row.
+	 *
+	 * @param array<int, array<string, mixed>> $rewritten The rewritten diffs, by row id.
+	 * @param AuditTrail                       $act       The act entry.
+	 *
+	 * @return void
+	 */
+	private function apply(array $rewritten, AuditTrail $act): void {
 		$firstId = min(array_keys($rewritten));
 		$report  = $this->chain->verifyChain(from: $firstId);
 		foreach ($rewritten as $id => $changed) {
 			$this->store->rewriteDiff(id: $id, changed: $changed);
 		}
 
-		$ids = array_keys($rewritten);
-		$this->store->recordAct(
-			entry: self::actEntry(
-				objectUuid: $objectUuid,
-				objectId: $objectId,
-				changed: [
-					'redactedEntries' => $ids,
-					'chainBeforeRedaction' => ['valid' => ($report['valid'] ?? null), 'brokenAt' => ($report['brokenAt'] ?? null)],
-				]
-			)
-		);
+		$verdict = ['valid' => ($report['valid'] ?? null), 'brokenAt' => ($report['brokenAt'] ?? null)];
+		$act->setChanged(array_merge((array)$act->getChanged(), ['chainBeforeRedaction' => $verdict]));
+		$this->store->recordAct(entry: $act);
 		$this->chain->resealFrom(fromId: $firstId);
-
-		return $ids;
-	}//end redactObject()
+	}//end apply()
 
 	/**
 	 * The stored form of every row that still holds a writeOnly value, by row id.

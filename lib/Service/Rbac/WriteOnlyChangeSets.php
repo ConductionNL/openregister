@@ -117,13 +117,7 @@ final class WriteOnlyChangeSets {
 			return $changed;
 		}
 
-		$stored = $this->strip(schema: $schema, changed: $changed);
-		foreach ($schema->getWriteOnlyProperties() as $property) {
-			if (self::isPropertyChange(key: $property, value: ($changed[$property] ?? null)) === true) {
-				$stored[$property] = ['old' => self::MARKER, 'new' => self::MARKER];
-			}
-		}
-
+		$stored = self::withMarkers(schema: $schema, changed: $changed, stored: $this->strip(schema: $schema, changed: $changed));
 		$paths = $this->changedPaths(schema: $schema, changed: $changed);
 		if ($paths !== []) {
 			$stored[self::CHANGED_PATHS] = $paths;
@@ -131,6 +125,25 @@ final class WriteOnlyChangeSets {
 
 		return self::inOrderOf(changed: $changed, stored: $stored);
 	}//end record()
+
+	/**
+	 * The stored form with the marker on both sides of every top-level writeOnly property that changed.
+	 *
+	 * @param Schema               $schema  The schema of the audited object.
+	 * @param array<string, mixed> $changed The change set as given.
+	 * @param array<string, mixed> $stored  Its stripped form.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withMarkers(Schema $schema, array $changed, array $stored): array {
+		foreach ($schema->getWriteOnlyProperties() as $property) {
+			if (self::isPropertyChange(key: $property, value: ($changed[$property] ?? null)) === true) {
+				$stored[$property] = ['old' => self::MARKER, 'new' => self::MARKER];
+			}
+		}
+
+		return $stored;
+	}//end withMarkers()
 
 	/**
 	 * The stored change set with its keys in the order the change set had them.

@@ -1569,21 +1569,12 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	private function withoutWriteOnlyValues(array $changed, ObjectEntity $objectEntity): array {
-		$schemaId = $objectEntity->getSchema();
-		if ($changed === [] || self::isUnsetIdentifier(identifier: $schemaId) === true) {
-			return $changed;
+		$schema = null;
+		if ($changed !== []) {
+			$schema = $this->writeOnlySchemaOf(objectEntity: $objectEntity);
 		}
 
-		try {
-			$schema = $this->findUnscoped(mapperClass: SchemaMapperInterface::class, identifier: $schemaId);
-		} catch (Throwable) {
-			// The read paths strip writeOnly values as well.
-			return $changed;
-		}
-
-		if (($schema instanceof Schema) === false
-			|| ($schema->hasWriteOnlyProperties() === false && $schema->getWriteOnlyPaths() === [])
-		) {
+		if ($schema === null) {
 			return $changed;
 		}
 
@@ -1594,6 +1585,42 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 
 		return $properties->storedWriteOnlyChanges(schema: $schema, changed: $changed);
 	}//end withoutWriteOnlyValues()
+
+	/**
+	 * The object's schema when it declares a writeOnly property or path; null
+	 * otherwise, or when it cannot be read (the read paths strip writeOnly values as well).
+	 *
+	 * @param ObjectEntity $objectEntity The audited object.
+	 *
+	 * @return Schema|null
+	 */
+	private function writeOnlySchemaOf(ObjectEntity $objectEntity): ?Schema {
+		$schemaId = $objectEntity->getSchema();
+		if (self::isUnsetIdentifier(identifier: $schemaId) === true) {
+			return null;
+		}
+
+		try {
+			return self::declaringWriteOnly(schema: $this->findUnscoped(mapperClass: SchemaMapperInterface::class, identifier: $schemaId));
+		} catch (Throwable) {
+			return null;
+		}
+	}//end writeOnlySchemaOf()
+
+	/**
+	 * The schema when it declares a writeOnly property or path, else null.
+	 *
+	 * @param Schema|Register $schema The entity read.
+	 *
+	 * @return Schema|null
+	 */
+	private static function declaringWriteOnly(Schema|Register $schema): ?Schema {
+		if ($schema instanceof Schema && ($schema->hasWriteOnlyProperties() === true || $schema->getWriteOnlyPaths() !== [])) {
+			return $schema;
+		}
+
+		return null;
+	}//end declaringWriteOnly()
 
 	/**
 	 * A new record-history row for an object and action.

@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Service\Audit\AuditResealInterface;
 use OCA\OpenRegister\Service\Audit\StoredWriteOnlyRedaction;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
@@ -102,14 +103,11 @@ class RedactStoredWriteOnlyAuditValues implements IRepairStep {
 		$rows      = 0;
 		foreach ($this->schemas->findAll(_rbac: false, _multitenancy: false) as $schema) {
 			$fingerprint = self::fingerprint(schema: $schema);
-			$key         = (string)$schema->getId();
-			if ($fingerprint === null || ($done[$key] ?? null) === $fingerprint) {
-				continue;
+			if ($fingerprint !== null && ($done[(string)$schema->getId()] ?? null) !== $fingerprint) {
+				$rows += $this->redactSchema(schema: $schema, redaction: $redaction);
+				$done[(string)$schema->getId()] = $fingerprint;
+				$this->appConfig->setValueString('openregister', self::DONE_KEY, (string)json_encode($done));
 			}
-
-			$rows      += $this->redactSchema(schema: $schema, redaction: $redaction);
-			$done[$key] = $fingerprint;
-			$this->appConfig->setValueString('openregister', self::DONE_KEY, (string)json_encode($done));
 		}
 
 		$output->info(sprintf('writeOnly values redacted from %d stored audit row(s)', $rows));
@@ -147,19 +145,8 @@ class RedactStoredWriteOnlyAuditValues implements IRepairStep {
 	 * @return array<string, int|null> The objects.
 	 */
 	private function auditedObjects(int $schemaId, string $after): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('object_uuid')
-			->selectAlias($qb->func()->max('object'), 'object_id')
-			->from('openregister_audit_trails')
-			->where($qb->expr()->eq('schema', $qb->createNamedParameter($schemaId)))
-			->andWhere($qb->expr()->isNotNull('object_uuid'))
-			->andWhere($qb->expr()->gt('object_uuid', $qb->createNamedParameter($after)))
-			->groupBy('object_uuid')
-			->orderBy('object_uuid', 'ASC')
-			->setMaxResults(self::BATCH);
-
+		$result  = $this->auditedObjectsQuery(schemaId: $schemaId, after: $after)->executeQuery();
 		$objects = [];
-		$result  = $qb->executeQuery();
 		while (($row = $result->fetch()) !== false) {
 			$objects[(string)$row['object_uuid']] = self::objectId(value: ($row['object_id'] ?? null));
 		}
@@ -168,6 +155,28 @@ class RedactStoredWriteOnlyAuditValues implements IRepairStep {
 
 		return $objects;
 	}//end auditedObjects()
+
+	/**
+	 * The query for one batch of a schema's audited objects after a uuid.
+	 *
+	 * @param int    $schemaId The schema.
+	 * @param string $after    The last uuid of the previous batch.
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function auditedObjectsQuery(int $schemaId, string $after): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+
+		return $qb->select('object_uuid')
+			->selectAlias($qb->func()->max('object'), 'object_id')
+			->from('openregister_audit_trails')
+			->where($qb->expr()->eq('schema', $qb->createNamedParameter($schemaId)))
+			->andWhere($qb->expr()->isNotNull('object_uuid'))
+			->andWhere($qb->expr()->gt('object_uuid', $qb->createNamedParameter($after)))
+			->groupBy('object_uuid')
+			->orderBy('object_uuid', 'ASC')
+			->setMaxResults(self::BATCH);
+	}//end auditedObjectsQuery()
 
 	/**
 	 * An object id from a query row.
