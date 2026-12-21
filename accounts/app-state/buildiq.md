@@ -312,3 +312,8 @@
 ## 2026-12-21T08:08:19Z rn-4 (sonnet) app-buildiq
 - Goal 1: main 128f9a6 green. Promotion PR #2539 (feature/refactoring -> main) was dirty in 24 files; merged main into feature/refactoring (pushed 2 commits). Workflows, e2e specs and blockCatalogue spec: took main's. lib conflicts: main's version for ApplicationsController, AutomationsController, PageBootReadsListener, ApplicationInsightsService, ActionStepConfig, AutomationCompilerService, SchemaReferenceResolver, SettingsServiceTest; AutomationFlowBuilder merged keeping the branch's slugOf (recordWriteNode lives there). So some earlier SIG splits in those files were dropped: re-run the ratchet. PHPUnit 5352 tests green locally (AppPackageImportServiceTest excluded, known crash). Vitest and e2e not run; CI decides.
 - Left: SIG units re-check after the merge (CopilotService, AutomationCompilerService, ApplicationsController), perf, coverage.
+
+## 2026-12-21T08:59:01Z cc-4 (sonnet) app-buildiq
+- Goal 1: main 128f9a6 green (CI, Release, Exporter E2E); #2539 #2541 #2536 mergeable, none CONFLICTING. Goal 4: buildiq#2542 (feature/refactor-buildiq-cc4-20261221 -> feature/refactoring, non-draft): runPlanAttempt 4 -> 2 params (request array), logRejectedPlan 3 -> 2; 202 Copilot tests green, two mutations killed (one new test), phpcs clean on touched lines. Ratchet not run.
+- Left 3-param private units in CopilotService: prepareBrief, loadBaselineManifest, applyStepToManifest, assertExecuteRbac, rollback; plus discard/execute (5, public), runTextToTextTask (5), requestPlanFromLlm (6).
+- Setup: add_repo(push), clone depth 50, bash ~/st/bin/composer-cloud.sh /home/user/buildiq works.

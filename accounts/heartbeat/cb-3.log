@@ -26,3 +26,4 @@
 2026-12-21T07:48:11Z cb-3 end app-pipelinq green:yes scenarios:0 perf:0 sig:1 units (#5460)
 - 2026-12-21T07:48:11Z cb-3 run-end 25m reason:other: remaining app lanes were checked recently with nothing new to fix, and a vendor-less setup (composer ~10m) was not worth it for a second app lanes:app-larpinq,app-pipelinq
 2026-12-21T08:46:03Z cb-3 start
+2026-12-21T08:58:02Z cb-3 end app-versioniq green:yes scenarios:38->36 perf:0 sig:0
