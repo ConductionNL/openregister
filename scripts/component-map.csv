@@ -176,6 +176,7 @@ BulkAction/RunActionAction.php,83,BulkAction,Flows,Flows/BulkAction/RunActionAct
 BulkAction/SetPropertiesAction.php,40,BulkAction,Flows,Flows/BulkAction/SetPropertiesAction.php,0,,Processes
 BulkAction/TransitionAction.php,102,BulkAction,Flows,Flows/BulkAction/TransitionAction.php,0,,Processes
 Calendar/CalendarEventTransformer.php,199,Calendar,Platform,Platform/Calendar/CalendarEventTransformer.php,0,,Integrations
+Calendar/SourceTimezoneDesignator.php,,Calendar,,,,,Integrations
 Calendar/RegisterCalendar.php,176,Calendar,Platform,Platform/Calendar/RegisterCalendar.php,0,,Integrations
 Calendar/RegisterCalendarProvider.php,100,Calendar,Platform,Platform/Calendar/RegisterCalendarProvider.php,0,,Integrations
 Capabilities/CapabilityRegistrar.php,23,Capabilities,Platform,Platform/Capabilities/CapabilityRegistrar.php,0,,Platform
@@ -4649,6 +4650,7 @@ Service/ShareLinkServiceInterface.php,,Service,,,,,Integrations
 Service/ShareListingRun.php,,Service,,,,,Integrations
 Service/ShareRequest.php,,Service,,,,,Integrations
 Service/SharedMasterDataServiceInterface.php,,Service,,,,,Core
+Service/SharedDeclarationRow.php,,Service,,,,,Core
 Service/SharedSchemaDedupeServiceInterface.php,,Service,,,,,Configuration
 Service/SharedSchemaPlanRun.php,,Service,,,,,Configuration
 Service/SharedSchemaUse.php,,Service,,,,,Configuration
