@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\AccessLinkController;
+use OCA\OpenRegister\Controller\Support\AccessLinkHolderRequest;
+use OCA\OpenRegister\Controller\Support\AccessLinkMintTerms;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
 use OCA\OpenRegister\Service\Sharing\AccessLinkActs;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
@@ -36,12 +38,17 @@ use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Controller\AccessLinkController
+ * @covers \OCA\OpenRegister\Controller\Support\AccessLinkHolderRequest
+ * @covers \OCA\OpenRegister\Controller\Support\AccessLinkMintTerms
  * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkControllerServices
  * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkDomain
+ * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkAnswers
+ * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkHolderFile
+ * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkOwnerLinks
+ * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkUploadInput
  * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkPlatform
  * @uses   \OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
@@ -109,7 +116,7 @@ class AccessLinkControllerParamsTest extends TestCase {
 		$this->request->method('getHeader')->with('X-OpenRegister-Link-Password')->willReturn('  geheim ');
 		$this->request->expects($this->never())->method('getParam');
 
-		$this->assertSame('geheim', (new ReflectionMethod(AccessLinkController::class, 'password'))->invoke($this->controller()));
+		$this->assertSame('geheim', (new AccessLinkHolderRequest($this->request))->password());
 	}//end testAHeaderPasswordWins()
 
 	/**
@@ -118,8 +125,8 @@ class AccessLinkControllerParamsTest extends TestCase {
 	 * @return void
 	 */
 	public function testCapabilitiesThatAreNoListAreNone(): void {
-		$this->request->method('getParam')->with('capabilities', [])->willReturn(42);
+		$this->request->method('getParam')->willReturnCallback(static fn (string $name): mixed => [$name => 42]['capabilities'] ?? null);
 
-		$this->assertSame([], (new ReflectionMethod(AccessLinkController::class, 'capabilitiesParam'))->invoke($this->controller()));
+		$this->assertSame([], (new AccessLinkMintTerms($this->request, null))->requested()->capabilities);
 	}//end testCapabilitiesThatAreNoListAreNone()
 }//end class
