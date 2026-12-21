@@ -505,6 +505,7 @@ Tab responsibilities (`ContactsTab` component, props: `register`, `schema`, `obj
 - **WHEN** `ContactsTab` mounts with `objectId='obj-1'`
 - **THEN** the store SHALL call `GET /api/objects/{register}/{schema}/obj-1/contacts`
 - **AND** the tab SHALL render two list items with name, email, and role
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/object-relations/ContactsTab.scenarios.spec.js 'fetches the contacts of the object and lists name, email and role per row' (GET to .../obj-1/contacts, two rows with name, email and role; with the email span removed the test fails)}
 
 #### Scenario: Contacts app missing → graceful empty state
 
@@ -513,6 +514,7 @@ Tab responsibilities (`ContactsTab` component, props: `register`, `schema`, `obj
 - **THEN** `contactsUnavailable` SHALL be set to `true`
 - **AND** the tab SHALL render an `NcEmptyContent` with the message `"The Nextcloud Contacts app is not installed or enabled on this server."`
 - **AND** the "Add contact" toolbar SHALL be hidden
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/object-relations/ContactsTab.scenarios.spec.js 'a 501 from the server shows the missing-app message and hides the add button' (the unavailable empty state and no add button; with the flag ignored the test fails)}
 
 #### Scenario: Unlink optimistic update
 
