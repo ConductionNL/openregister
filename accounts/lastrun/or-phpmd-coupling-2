@@ -1,1 +1,1 @@
-2026-12-21T20:17:58Z cc-3 or-phpmd-coupling-2 #16619 draft: WriteFileNode CBO 20->ok, 7 unit_ratchet findings left (see app-state/openregister.md)
+2026-12-21T20:49:14Z cc-7 #16619 READY (unit reshape) + #16621 ObjectActionGate CBO 14->12; HierarchyDescender released

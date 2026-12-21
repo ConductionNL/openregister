@@ -1,1 +1,1 @@
-2026-12-21T14:42:28Z cb-8 launchpad#4594 fixes main canary (3 risky) that skipped E2E budget; waits on merge + main dispatch
+2026-12-21T20:30:43Z cc-8 dispatched ci.yml 50892261845 on main 19ac5934 after #4594 merged; waits on its budget numbers
