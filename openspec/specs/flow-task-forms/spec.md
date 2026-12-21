@@ -199,6 +199,7 @@ object; both checks SHALL apply and either SHALL be able to refuse.
 - **WHEN** the completion is submitted
 - **THEN** the subject object's lifecycle field MUST be unchanged
 - **AND** no partial write MUST be observable
+- @e2e exclude form completion contract with no screen of its own; asserted by tests/Unit/Service/Task/TaskFormCompletionTest.php::testASchemaRefusalLeavesTheTaskOpen and tests/Unit/Service/Task/TaskFormCompletionTest.php::testAnInlineSaveRefusalLeavesTheTaskOpen (the refusal is rethrown, the task is never completed, the attempt is recorded) (phpunit)
 
 ### Requirement: A validation failure names its fields and completes nothing
 
@@ -390,6 +391,7 @@ An inline field entry of a native task form MAY carry `answer: true`. Such a fie
 - WHEN the performer submits both
 - THEN only `title` is merged onto the subject
 - AND `returnToStep` is kept on the task
+- @e2e exclude form completion contract with no screen of its own; asserted by tests/Unit/Service/Task/TaskFormSubjectWriterTest.php::testAnAnswerFieldIsReturnedAndNotWrittenToTheSubject (saveObject receives title only, returnToStep returned as an answer) and tests/Unit/Service/Task/TaskFormCompletionTest.php::testAnAnswerFieldIsKeptOnTheTaskNotTheSubject (returnToStep kept as the task's responses) (phpunit)
 
 #### Scenario: an undeclared key is still refused
 - GIVEN a form of answers only
