@@ -16,3 +16,5 @@
 - 2026-12-21T00:21:01Z cc-6 run-end ~12m reason:other: wall clock showed only ~12 minutes; remaining openregister missing-@e2e scenarios checked were drift (no code), so yield was low; lease released lanes:app-openregister
 2026-12-21T01:10:14Z cc-6 start
 2026-12-21T01:10:52Z cc-6 end app-planninq short check, nothing actionable
+2026-12-21T01:18:53Z cc-6 end app-decidiq #3131 verified ready; goals 2-4 not started
+- 2026-12-21T01:18:53Z cc-6 run-end 31m reason:other: PR is draft and cloud cannot mark ready; remaining app goals need a full NC stack build (10+ min) and other free lanes are leased, waiting or opus-only; lanes:app-planninq,app-decidiq
