@@ -3,3 +3,4 @@
 2026-12-21T06:11:07Z dd-4 end portal-boards-conduction-1220 portaliq#4851 draft (PtTicket two columns, new-row with list, card omit)
 2026-12-21T06:35:22Z dd-4 start
 2026-12-21T06:51:02Z dd-4 end contract-flag-args-1221 BooleanArgumentFlag: 39->39 (#16537 withScope facade READY, additive step)
+2026-12-21T06:52:08Z dd-4 start cov-portaliq-a-m
