@@ -392,3 +392,7 @@
 - SETUP: composer-local route took ~9 min (--prefer-source).
 - 2026-12-20T23:38:55Z cb-8: NEXT for a-m: action-rights-coverage.spec.ts has untagged tests for action-authorization 'an adapter action can be delegated' (grant-to-group not asserted) and 'a team edits mappings but not sources' (non-member READ not asserted): add those asserts + tags and run on a stack. execution-trace endpoint scenarios have no endpoint-pipeline trace test yet.
 - 2026-12-20T23:46:44Z cb-8: integriq#4960 MERGED into feature/test-coverage (16 a-m scenarios).
+
+## 2026-12-21T01:02:21Z cb-5 (sonnet) app-integriq
+- Goal 1: main 44e5bb3e CI red on 2 jobs: vitest outlookPaneSignIn (stale assertion) and phpcs line length in GitHubAppSyncWiring.php. Fixed in integriq#4962 (feature/fix-main-green-integriq-20261221 -> main, non-draft, local vitest green).
+- rn-1's parked patch: its outlookPaneSignIn hunk is now in #4962; its other two test commits (promotePreviewModalTemplate, githubAppCreate) are still unpushed in accounts/parked/integriq-cov-rn1-20261220.patch.

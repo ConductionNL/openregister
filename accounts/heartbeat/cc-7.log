@@ -8,3 +8,5 @@
 2026-12-21T00:05:05Z cc-7 end or-phpmd-size-2 TooManyMethods/ExcessiveClassComplexity: 4 findings in 3 classes -> 0, none new; #16499 9b97f68f
 - 2026-12-21T00:05:05Z cc-7 run-end 48m reason:other: worked or-phpmd-size-2 to ~48m (3 classes + inherited modularity red on #16499, pushed once); too little left for another lane lanes:or-phpmd-size-2
 2026-12-21T00:17:01Z cc-7 start
+2026-12-21T00:55:32Z cc-7 end or-phpmd-coupling-2 CouplingBetweenObjects: 2->0 on touched classes (StateFieldRuleResolver, ReadHistoryService 13->12), none new; #16530
+- 2026-12-21T00:55:32Z cc-7 run-end 38m reason:other: first ~28m went to the composer install and a full phpmd scan (slow, ~15m); after #16530 too little left for another lane lanes:or-phpmd-coupling-2
