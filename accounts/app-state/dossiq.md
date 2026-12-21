@@ -797,3 +797,13 @@
 ## 2026-12-21T12:01:10Z cb-5 (sonnet), app-dossiq (short)
 - Unblock: no open non-draft PR conflicts except #10168 (dirty, already WITHDRAWN by cc-7). #10197/#10199 clean; #10198/#10170/#10150/#10192 blocked on required checks only.
 - Nothing new worked: no goal-1 fix beyond #10198, goal 4 gate-122 parameter work (see cb-8 notes) not started.
+
+## 2026-12-21T12:40Z rn-6 (sonnet), app-dossiq
+- Unblock: no CONFLICTING non-draft PR looked at beyond the notes above; goal 1 not worked (main red only on the two tender-chain budget overshoots per dd-3, and the debt-ratchet fixed by #10198).
+- Goal 4: dossiq#10200 (feature/refactor-units-dossiq-1221-rn6 -> feature/refactoring, non-draft, clean, head caabd826): local gate-122 vs origin/main 164 -> 133 findings, measured on the feature/refactoring head d583ba31 (so without #10197/#10199). About 20 JS units (NLOC, McCabe and parameter findings) and 4 PHP units; every change mutation-checked; 3 new tests close surviving mutants (StatusTypeLookup id-less status, pageTitle route match, RecordStepsDialog no-task and no-sentence).
+- JS parameter findings are cheap: pass the related values as one options object to the private helper (callers are in the same file, vitest covers them). In src/ the remaining ones are public store actions (workflow.js addTransition etc., changing them breaks callers), openNewCaseDialog::formFromMail (17 NLOC) and pagesSeenReporter::createPagesSeenReporter (23, a closure factory that needs its own module).
+- TRAP: lizard counts a named PHP argument `case:` as a switch case: extracting a helper whose call passes `case: $case` RAISED McCabe (CoApplicantSeat::seatFor 6 -> 7), reverted. Run the gate after every PHP extraction, not just phpmd.
+- TRAP: prettier re-wraps a multi-line object argument and can push a unit back over 15 NLOC: run the gate after prettier.
+- TRAP (state branch): a plain `git fetch` of sig-pipeline/state hung for 5+ minutes twice this run (the pack was large); `git fetch --depth 1` answered in 1 s. Commit your notes on top of the depth-1 FETCH_HEAD and push. Kill the stuck git index-pack children by PID first.
+- TIP: PHP vendor via `COMPOSER=composer-local.json composer install --prefer-source --no-scripts` took about 8 min; `npm ci` 15 s.
+- Next: about 100 PHP "3 or more parameters" findings on private helpers (run check_sig_maintainability.py ratchet . --base-ref origin/main, about 50 s). Cheapest wins are helpers where one argument is derivable from another (SenderBlocklist::matches was one); the rest need a value object per class, after checking WMC and method-count room.
