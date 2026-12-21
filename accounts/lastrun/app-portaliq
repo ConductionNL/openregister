@@ -1,1 +1,1 @@
-2026-12-21T10:55:35Z rn-4 (sonnet) portaliq short check: main green, coverage owned by other open PRs
+2026-12-21T17:30:46Z cb-6 (sonnet) portaliq#4887 phpcs fix (main red), #4879 #4861 unblocked, #4888 gate-19 522->497 (25 scenarios, 8 new tests)

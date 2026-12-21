@@ -396,3 +396,75 @@
 - Live route scan (158 parameterless GET /api routes, corporate set, median of 5): only compliance/departments (now ~313) and coverage-by-regulation (~227) exceed ~90 ms; today/first 85, the rest 55-65 ms vs api/settings 31.
 - SETUP that works in ~6 min: tar /opt/nextcloud-35 -> bin/refstack.sh, OR release asset via gh api, rsync learniq (no js), learniq:setup corporate + example-set:load corporate. Session login with curl fails (303 direct=1); use occ user:auth-tokens:add admin and basic auth with the app password + OCS-APIRequest header.
 - Unit tests without composer: phpunit-10.5.phar + PSR-4 bootstrap (OCP, OCA\OpenRegister -> openregister clone, Psr\Log/Clock/Container/EventDispatcher from /opt/nextcloud-35/3rdparty). tests/Unit/Service has 111 env-only failures (Opis, Symfony Console, PSR HTTP missing) on main too.
+- 2026-12-21T11:54:03Z cc-8: vo set loaded on the refstack; school Today routes 137-316 ms vs 30 ms baseline (PERF-HANDOFF item, MEASURED NOT BUILT): next perf target is today/counts (team leader) and timetable/mine (teacher). Users: occ user:auth-tokens:add vo-docent-01 / vo-teamleider-02.
+
+## 2026-12-21T12:45:48Z rn-2 (sonnet) app-learniq, goal 4
+- learniq#3545 (feature/sig-units-learniq-rn2-1221 -> feature/refactoring, non-draft): ContributionRaiser::linkEntitlements, AdministrationTodayService::expiringRow, SessionMoveNoticeHandler::moveOf, RodSchoolAdviceComposer::compose split; tests green, 4 mutation-checked, gate-122 ratchet 0 findings.
+- Setup in 2 min: bash ~/st/bin/composer-cloud.sh <repo> (vendor cached), then vendor/bin/phpunit -c phpunit.xml --no-coverage <file>. Unit list: pip install lizard, then ScanUnitReader from check_sig_maintainability.py over lib/**/*.php sorted by ccn (script in my notes: glob + r.units(f,'php',code)).
+- Next top ccn units: ReportSubjectGradeRows::rowsFor 17, CourseEvaluationAnswerService::openEntry 17, ContactHoursService::given 17, ParentMessages::row 17, TodayCountFacts::insufficientPerYear 17, FollowUpFacts::mentorTalksClosing 17, ExamFacts::resultsPerSitting 17.
+
+## 2026-12-21T12:55Z cc-8 (opus) perf-learniq
+- learniq#3544 (still non-draft, READY): pushed 380b48c on top, perf(today): FirstTodayReader::groupsToday reads every group's lessons in ONE cohortId IN read (RollCallReader::sessionsWithCancelledOnMany, day filter moved to RollCallDayLessons) and every pupil's reports in ONE read split per group by pupil key; excuse-request read pages past 1000 and chunks 200 values (RollCallPagedRows). vo-teamleider-02 today/counts 476 -> ~200 ms, queries 196 -> 70; dropped/per-year/absent also down; byte-identical on 6 endpoints x 2 users. RollCallReader sessionsWithCancelledOn is now private (no lib caller left).
+- SETUP this run (~15 min, most of it example-set load): cp -a /opt/nextcloud-35 /srv/nc (rm config.php) + bin/refstack.sh; OR asset 915421320; git archive learniq -> /srv/nc/apps/learniq; `learniq:setup --segment=corporate` (NOT positional); example-set:load corporate (~5 min) then vo (~8 min). opcache.validate_timestamps=0: restart php-fpm after rsyncing lib. Query count per request: delta of `show global status like 'Questions'`.
+- Unit tests without composer: phpunit-10.5.phar + bootstrap (NC 3rdparty/autoload.php + PSR-4 OCP/NCU/OCA\OpenRegister->/home/user/openregister/lib/OCA\Learniq). phpcs/phpmd: mini composer in a scratch dir (coding-standard, hydra-gates, phpcsextra, phpcs ^4, phpmd; --prefer-source ~3 min), symlink vendor/conduction/hydra-gates into the clone for phpcs.xml, remove after.
+- Next perf: lever (a) (the pass runs twice per counts request), then timetable/mine (292 ms, teacher).
+- 2026-12-21T12:53Z cc-8: pushed a912afe onto learniq#3544: timetable rooms in one ids read (TimetableRoomReads), timetable/mine 362 -> ~320 ms, 103 -> 73 queries, byte-identical. PR body has sections 3 and 4. Open timetable item in PERF-HANDOFF: sessionsForCohorts has no date window (the big one, ~200 ms), lesson notes per cohort.
+
+## 2026-12-21T13:34:42Z cb-1 (sonnet) perf-learniq
+- learniq#3546 (feature/perf-learniq-timetable-window-cb1 -> feature/performance, non-draft): LocalSessionTimetableSource::sessionsForCohorts adds startsAt lt <window end> to the query (start side left to callers: overlap rule). Timetabling unit tests 98 green, mutation-checked. Not measured live.
+- Setup in 30 s: bash ~/st/bin/composer-cloud.sh /home/user/learniq (absolute path), then vendor/bin/phpunit -c phpunit.xml --no-coverage tests/Unit/Timetabling.
+- Next: today/counts pass runs twice per request (lever a); lesson notes per cohort in timetable/mine.
+
+## 2026-12-21T13:42:17Z rn-2 (sonnet) app-learniq, goal 4
+- learniq#3545 (feature/sig-units-learniq-rn2-1221, non-draft): +3 units split: ReportSubjectGradeRows::rowsFor (mutation-checked), TodayCountFacts::insufficientPerYear (found an untested first-group-wins rule, test added, mutation-checked), CourseEvaluationAnswerService::openEntry (mutant on instrumentKind survived: existing test does not assert it). Stray branch feature/sig-units-learniq-rn2-1221b equals the same head, delete it.
+- Main reds seen: Hydra Gates (hydra-gates-ref pin lacks a path, workflow-sync #3524), Quality Report, Security composer (#3539). Not touched.
+- Next ccn-17 units: ContactHoursService::given, ParentMessages::row, FollowUpFacts::mentorTalksClosing, ExamFacts::resultsPerSitting.
+
+## 2026-12-21T13:48:21Z cb-3 (sonnet) perf-learniq
+- learniq#3547 (feature/perf-learniq-counts-once-cb3 -> feature/performance, non-draft): lessons-cancelled-today tile reads cohorts+lessons only via FirstTodayReader::sessionsTodayWithCancelled (no second recordsOf/reportsOn pass for head/team-lead counts). Unit 253 green, mutation-checked. Not measured live. Note: learniq is not in the routine's repo scope; add_repo(push) was needed.
+- Next: droppedGroupsToday and FirstTodayHeadReads still use full groupsToday(withCancelled) (marks/reports read); timetable/mine lesson notes per cohort.
+
+## 2026-12-21T14:30Z rn-1 (sonnet, app-learniq), goal 1 unblock
+- Promotion learniq#3521 (feature/refactoring -> main) was CONFLICTING (21 files in lib/: both sides had split the same units, e.g. AttestationFreezeListener, Pupil*, Today/*, ExampleSetLoadCommand). Merged main (4b196624) into feature/refactoring as 75add566, taking main's version of all 21 conflicted files (main already holds an equivalent split). Full tests/Unit 9354 OK (4 skipped), no test referenced the dropped helpers. Not run: phpstan/psalm/phpmd, gate-122 ratchet vs main (run them on the new head when its CI finishes; if units regressed, re-split from main's version).
+- The pre-commit hook regenerates docs/features.json; the tree stayed clean after the commit.
+## 2026-12-21T13:57:47Z cc-4 (sonnet) perf-learniq
+- learniq#3548 (feature/perf-learniq-dropped-reads-cc4 -> feature/performance, non-draft): droppedGroupsToday reads no marks/reports (groupsToday withMarks flag). Unit Today 254 green, mutation-checked. Not measured live.
+- Next: timetable/mine lesson notes per cohort; FirstTodayHeadReads group-day still full groupsToday.
+
+## 2026-12-21T14:11:29Z rn-5 (sonnet) perf-learniq
+- learniq#3549 (feature/perf-learniq-lesson-notes-rn5 -> feature/performance, non-draft): LessonNoteReader reads notes of all cohorts in one chunked IN read (RollCallPagedRows) instead of one findAll per cohort. Golden differs only in recorded reads. Not measured live. Full Unit run: TimetableVisibilityServiceTest fails 4 on base too (pre-existing).
+- Next: FirstTodayHeadReads group-day still full groupsToday.
+
+## 2026-12-21T14:54:40Z rn-2 (sonnet) perf-learniq
+- learniq#3550 (feature/perf-learniq-groupday-mentor-rn2 -> feature/performance, non-draft, stacked on #3548): groupDayFor read lessons/marks/reports of every openable group then dropped non-mentor ones; new FirstTodayReader::mentorGroupsToday filters on mentorId first (groupsToday tail moved to private groupsOf). Mutation-checked; Today unit 255 OK. Not measured live.
+- Full unit (base of #3548 + this): 24 failures in TimetableControllerTest / ElectiveSlotsControllerTest, unrelated to Today (they predate this change, rn-5 saw the same family).
+- Next: perYearFor/FirstTodayProbe::groups needs marks (MentorGroupFacts) so no cheap cut; look at perYearFor's two unbounded final-grade row reads, and the FirstTodayHeadReads group-day subjectTeachersOf per group.
+- SETUP: bash ~/st/bin/composer-cloud.sh ~/learniq (24 s with cache), then vendor/bin/phpunit -c phpunit-unit.xml.
+
+## 2026-12-21T15:03:32Z cc-4 (sonnet) perf-learniq
+- learniq#3551 (feature/perf-learniq-subject-teachers-cc4 -> feature/performance, non-draft): FirstTodayReader::subjectTeachersOfGroups reads all groups' subject teachers in one chunked IN read; ownGroups (lessons/absent/review) and droppedGroupsToday use it. Today unit 254 green, mutation-checked. Not measured live.
+- Next: perYearFor's two unbounded final-grade reads (fails and current overlap: could read fails once); FirstTodayHeadReads group-day.
+
+## 2026-12-21T15:37:47Z rn-1 (sonnet) app-learniq
+- Goal 1: main has no failing checks; promotion #3521 mergeable, all checks green/skipped (blocked only on review).
+- Goal 2: untested-class scan is exhausted (rest are DTOs/registrars); my scan of ParticipantSitePages was a false positive (test exists). Remaining coverage is Playwright (stack needed).
+- Goal 4: learniq#3552 (feature/sig-units-learniq-rn1-1221 -> feature/refactoring, non-draft): ContactHoursService::given split (heldInPeriod, courseIdOf), 4 mutants killed, tests/Unit/Service 4479 OK.
+- SETUP: composer-cloud builds the vendor for /home/user/learniq paths; clone there (a clone under /root has a broken autoloader).
+- Next ccn-17 units: ParentMessages::row, FollowUpFacts::mentorTalksClosing, ExamFacts::resultsPerSitting.
+
+## 2026-12-21T15:42:22Z cc-7 (opus) perf-learniq
+- learniq#3553 (feature/perf-learniq-session-reads-cc7 -> feature/performance, non-draft): LocalSessionTimetableSource sessionsForCohorts/sessionsForCourses read all asked ids in one IN read per 200 (single id stays equality), regrouped per asked id in asked order. Item (1) of the 12:52Z timetable/mine profile. Not measured live.
+- Pre-existing unit failures in the timetable family on feature/performance: TimetableControllerTest 11, TimetableVisibilityServiceTest 4, RoomUtilisationServiceTest 3, TimetableFeedControllerTest 3, SubstitutionCandidateServiceTest 2, ElectiveSlotsControllerTest 2 (+1 error). Same on base and with #3553.
+- Next: re-measure timetable/mine on the vo set once #3549/#3553 are on feature/performance; perYearFor's two final-grade reads.
+- 2026-12-21T15:43:35Z cc-7: #3553 grew (2nd commit): FirstTodayHeadReads::perYearFor reads final grades (current / not passed) filtered on the head's pupils instead of the whole school capped at 500; no pupils, no read. Today unit 274 OK.
+
+## 2026-12-21T16:37:40Z rn-1 (sonnet) app-learniq
+- Goal 4 (refactor units): learniq#3555 (feature/sig-units-learniq-rn1-1221b -> feature/refactoring, non-draft, clean): ParentMessages::row (lastOf, hasUnread), FollowUpFacts::mentorTalksClosing (isChoosingRoundOf, closesSoon), ExamFacts::resultsPerSitting (unestablishedPerSitting, titlesOf, byId), MentorSignals::grades (countsFor, isFailing), ExamProgress::nextSitting (upcomingStart). Today and Exam unit tests green, phpcs clean, mutants killed; two boundary tests added (round closing now, sitting starting now) plus one for MentorSignals (replaced grade, grade at pass mark).
+- Left (lizard -C 9 -w on lib): Cmi5LaunchTokenService::verifyLaunchToken, ContributionBeneficiaryResolver::learnerIdOf, ReadableCopies::otherCopies, TimetableController::cohort, ElectiveSignUpRules::refusal, ConferenceInvitations::writeFor, ItemPoolFilter::matchesFilters, StoreRegistrySettingsController::validate, OpeningHoursSettings::validate, DocumentImageLoader::load, CourseEvaluationResponseBuilder::answerFor, ContactHoursController::index, AttestationFreezeListener::lifecycleRefusal, GradePassEvaluator::evaluatePassed.
+- SETUP: pip install lizard; bash ~/st/bin/composer-cloud.sh /home/user/learniq; add_repo access=push.
+
+## 2026-12-21T17:28:37Z cc-8 (opus) perf-learniq
+- learniq#3556 (feature/fix-learniq-timetable-fakes-cc8 -> feature/performance, non-draft, merge FIRST): feature/performance unit red since #3546 (24 failures + 1 error, timetable family) fixed. Cause: findAll fakes matched equality only, #3546 added startsAt {lt}. New tests/Support/OrFilterMatch (equality, list IN, lt/lte/gt/gte/ne). One failure was a REAL regression: personal-timetable 'today's cancellation of a future lesson in changes'; PersonalTimetableService::forUser asks the local source without window end again (others keep the cut). Full tests/Unit 9349, 0 failures.
+- learniq#3554 (feature/perf-learniq-attendance-batch-cc8 -> feature/performance, non-draft, stacked on #3550): Today marks of all lessons in one sessionId IN read (new RollCallSessionMarks; RollCallReader is at the public-method cap) + SegmentService keeps the settings rows per request (failed read not kept, setSegment resets). Not measured live.
+- Next: timetable/mine lever: read today's changes as a small changedAt read so forUser can keep the window end (#3556 note); re-measure today/counts with #3547-#3554 merged.
+- Process slip: used git stash once for ~1 s to move uncommitted work to the right base (restored at once, nothing lost); do checkout -B on the right base first next time.

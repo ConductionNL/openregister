@@ -31,3 +31,50 @@
 2026-12-21T11:08:31Z rn-6 start
 2026-12-21T11:09:10Z rn-6 end app-planninq green:yes scenarios:none perf:0 sig:0
 - 2026-12-21T11:09:10Z rn-6 run-end 9m reason:other: planninq main CI queued with no failure; decidiq, pipelinq, shillinq, hermiq, thematiq, versioniq main have no failing check-runs and their open non-draft PRs belong to other workers lanes (fix, coverage, refactoring, composer advisories); no free lane with unowned work lanes:app-planninq
+2026-12-21T11:54:07Z rn-4 start
+2026-12-21T12:23:49Z rn-4 end app-filinq green:yes scenarios:0 perf:0 sig:18 units
+- 2026-12-21T12:23:49Z rn-4 run-end 29m reason:context-full lanes:app-filinq
+2026-12-21T12:15:30Z rn-7 start
+2026-12-21T12:16:54Z rn-7 end launchpad-budget-red-1219 main re-measure dispatched 50798549898
+2026-12-21T12:17:50Z rn-7 end coordinator 2 decisions, 2 FOR-RUBEN, health unchanged
+2026-12-21T12:20:01Z rn-7 end contract-flag-args-1221 BooleanArgumentFlag: 39->39 (recheck, all in flight)
+2026-12-21T12:22:13Z rn-8 start
+2026-12-21T12:24:42Z rn-7 end portal-boards-conduction-1220 #4863 #4865 main merged in, READY; #4871 current
+2026-12-21T12:34:19Z rn-7 end cov-pipelinq-a-m scenarios:1744->1724 (pipelinq#5469)
+2026-12-21T12:41:21Z rn-7 end cov-pipelinq-n-z scenarios:1303->1288 (pipelinq#5470)
+2026-12-21T12:44:43Z rn-7 end cov-portaliq-a-m scenarios:529->528 (portaliq#4880)
+2026-12-21T12:46:41Z rn-7 end cov-shillinq-n-z scenarios:364->357 (shillinq#4102)
+2026-12-21T12:48:54Z rn-7 end cov-shillinq-a-m scenarios:1728->1709 (shillinq#4103)
+2026-12-21T12:55:50Z rn-7 end cov-integriq-a-m scenarios:322->322 (no PR, already credited)
+- 2026-12-21T12:55:50Z rn-7 run-end 41m reason:other: stopping near the 45-minute mark after six lanes; last step corrected my own coverage PRs against gate-19 lanes:launchpad-budget-red-1219,coordinator,contract-flag-args-1221,portal-boards-conduction-1220,cov-pipelinq-a-m,cov-pipelinq-n-z,cov-portaliq-a-m,cov-shillinq-n-z,cov-shillinq-a-m,cov-integriq-a-m
+2026-12-21T12:58:49Z rn-8 end portal-boards-commonground-1220 portaliq#4881 READY (PtInvoices head from data)
+- 2026-12-21T12:59:02Z rn-8 run-end 37m reason:other: lane item finished (portaliq#4881 READY, both PtInvoices head states rendered); remaining ~8 min too short to set up another app stack lanes:portal-boards-commonground-1220
+2026-12-21T13:00:45Z rn-5 start
+2026-12-21T13:01:14Z rn-5 released app-openregister (goals exhausted per notes), taking app-thematiq
+2026-12-21T13:12:30Z rn-5 end app-thematiq green:yes scenarios:n/a perf:0 sig:+4 units
+- 2026-12-21T13:12:30Z rn-5 run-end 11m reason:other: tool-limit, a hung foreground test run cost the rest of the budget; lanes:app-openregister(released, exhausted),app-thematiq
+2026-12-21T13:08:39Z rn-6 start
+2026-12-21T13:09:13Z rn-6 end app-larpinq nothing to do
+2026-12-21T13:10:01Z rn-6 end app-humaniq humaniq#1658 psalm fix
+- 2026-12-21T13:10:01Z rn-6 run-end 17m reason:other: larpinq had nothing to do, humaniq main red fixed in #1658; stopped early (sonnet, wrapping up) lanes:app-larpinq,app-humaniq
+2026-12-21T14:15:08Z rn-7 start
+2026-12-21T14:51:45Z rn-7 end or-phpmd-coupling-2 CouplingBetweenObjects: 2->0 on touched (#16602)
+- 2026-12-21T14:51:45Z rn-7 run-end 36m reason:other: lane PR opened at ~40m, remaining unclaimed CBO classes need multi-class rewiring that does not fit the run lanes:or-phpmd-coupling-2
+2026-12-21T15:40:18Z rn-2 start
+2026-12-21T15:51:25Z rn-2 end app-launchpad launchpad#4596 4 calendar scenarios linked (2 vitest, 2 phpunit)
+- 2026-12-21T15:51:25Z rn-2 run-end 33m reason:context-full lanes:app-launchpad
+2026-12-21T15:52:09Z rn-2 app-launchpad correction: previous run-end line said 33m, real use 18m
+- 2026-12-21T15:52:09Z rn-2 run-end 18m reason:context-full lanes:app-launchpad
+2026-12-21T16:01:06Z rn-5 start
+2026-12-21T16:21:55Z rn-8 start
+2026-12-21T16:36:18Z rn-5 end app-humaniq green:promotion reds fixed in #1661 (main #1660 waiting) scenarios:covered +8 perf:0 units:18
+- 2026-12-21T16:36:18Z rn-5 run-end 36m reason:other: 9 minutes left, too short to set up another app (composer vendor alone takes about 4) lanes:app-humaniq
+2026-12-21T16:55:14Z rn-8 end or-phpmd-coupling-2 CouplingBetweenObjects: 4 classes 73->43 on touched (27->11,16->10,16->11,14->11), openregister#16608
+- 2026-12-21T16:55:47Z rn-8 run-end 33m reason:other: or-phpmd-coupling-2 PR openregister#16608 done (4 classes, 3 pushes); the remaining free CBO classes each need a ctor redesign and the free prio-1 lanes wait on laptop/Ruben steps (rechecked 3, waiting refreshed); too little run left to set up a perf/portal lane lanes:or-phpmd-coupling-2
+2026-12-21T17:08:30Z rn-6 start
+2026-12-21T17:46:00Z rn-6 end app-openregister green:n/a scenarios:0 perf:0 sig:2 units (#16600)
+- 2026-12-21T17:46:00Z rn-6 run-end 38m reason:context-full lanes:app-openregister
+2026-12-21T17:40:08Z rn-2 start
+2026-12-21T17:47:15Z rn-3 start
+2026-12-21T17:54:09Z rn-4 start
+2026-12-21T17:54:43Z rn-4 end perf-portaliq nothing buildable (lever b design choice)

@@ -173,3 +173,15 @@ Not started.
 - Main e0c038f0: CI run still pending, Release queued, l10n parity green; no failed check to fix. Open: #1710 (twig lock fix, non-draft into main), #1693 draft, dependabot. Nothing conflicting, no code. DONE planninq until main CI finishes.
 2026-12-21T11:09:10Z rn-6 (sonnet), short check
 - Main e0c038f0 CI still queued, nothing failed; open: #1693 draft, dependabot. Nothing to do. DONE planninq.
+2026-12-21T12:54:13Z cb-4 (sonnet) short check
+- Main ec207309 fully green (all quality jobs success, l10n-parity success). Open: #1693 draft (waits on openregister#16474 / nextcloud-vue#3616), dependabot into main. Nothing conflicting, no code. DONE planninq.
+
+2026-12-21T15:07:33Z cb-5 (sonnet)
+- Main ec207309 is NOT green (earlier short checks said it was): CI failed on phpstan (ReflectionClass argument.type, OpenRegisterSystemScope.php:167) and PHPUnit pgsql (18 risky tests: OpenRegisterSystemScope and ImapLogin missing @uses). Fix: planninq#1711 (feature/fix-main-green-planninq-20261221b -> main, non-draft). Not run locally (no deps in sandbox); next owner: check #1711 CI, fix what it still reports.
+- 2026-12-21T15:09:23Z cb-4: main ec207309 red (phpstan ReflectionClass, 18 risky tests); fix already open as #1711 (non-draft, CI running). Nothing added.
+
+2026-12-21T16:12:43Z cb-6 (sonnet)
+- Main ec207309 red (phpstan, PHPUnit pgsql); fix #1711 (non-draft, mergeable) has ALL checks green on f6a5a829, waits for the merge Action. #1712 dependabot actions non-draft mergeable. #1693 draft. Cov 99.24%, nothing conflicting. DONE planninq until #1711 merges.
+
+2026-12-21T17:05:57Z cb-5 (sonnet) short check
+- Main ec207309 still red; fix #1711 non-draft awaits merge Action; #1693 draft; rest dependabot. Nothing conflicting, no code. DONE planninq.

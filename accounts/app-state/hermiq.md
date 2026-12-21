@@ -384,3 +384,24 @@
 - Goal 4: hermiq#2528 (feature/sig-units-hermiq-1221-cc1 -> feature/refactoring, non-draft): RunCodeTool::fileEntry (entryPath), CustomToolDefinition::input (propertyType), Engine::contextUsage (usedTools), WorkspaceFiles::list (records generator), ContextAssembler::assembleForAgent (languageInstruction). New EngineUsedToolsTest + a language test in ContextAssemblerEdgesTest; mutants killed (WorkspaceFiles isFile check is an equivalent mutant).
 - Setup (about 8 min): composer-local.json without phpstan/roave/psalm/phpmetrics/cyclonedx/hydra-gates/phpqa and scripts, COMPOSER_ALLOW_SUPERUSER=1 composer update --prefer-dist --no-scripts --no-plugins; pip install lizard; phpunit -c phpunit-unit.xml works.
 - Next lizard CCN 6 candidates: RetrievalSourceCollector::collect, AnswerCacheService::lookup, VectorFacadeProbe::searchFiles, ToolLoop::agentStillOn, CustomToolInvoker::runFlow, AssistantService::resolveConversation.
+
+## 2026-12-21T13:20Z rn-3 (sonnet) goal 4
+- hermiq#2529 (feature/sig-units-hermiq-1221-rn3 -> feature/refactoring, non-draft): 16 units below CCN 6 (list in PR body), 3 commits; suites green except 5 sandbox-only Opis errors; mutants killed.
+- Lizard quirk: every `?T` (param or return) counts as a branch; `T|null` drops it. Several CCN-6 units were only that.
+- Setup: composer-local.json without phpstan/roave/psalm/phpmetrics/cyclonedx/hydra-gates/phpqa + scripts, composer update --prefer-dist --no-scripts --no-plugins took ~8 min (slow proxy timeouts, no failure); phpcs/phpmd rulesets need hydra-gates, not run.
+- Left (CCN>=6): ScheduleWhenParser::date/daysField/once (class 29 methods: needs a collaborator), ScheduleService::isDueAt (class 100 methods), FacadeToolInvoker::defaultClassification, SessionSubject::writtenSubject, WebhookSecretService::verifyAndLoad, ApprovalTaskNotice::notifiedAssignee, ToolLayerKeeper others.
+
+## 2026-12-21T14:50Z rn-1 (sonnet, app-hermiq)
+- hermiq#2469 (feature/fix-main-green-hermiq-2026121809 -> main, opened 18 Dec, "clear every phpmd finding on lib (structural splits)") is CONFLICTING in 40 files (14 lib files, psalm-baseline.xml, 25 tests): main has since changed the same controllers/handlers. `git merge origin/main` in a depth-100 clone, aborted, not resolved. Probably superseded by main's own phpmd work: next owner checks whether main is phpmd-clean; if yes write `WITHDRAWN hermiq#2469 superseded by <main sha>`, otherwise re-cut the branch from main and re-apply only the splits main still lacks.
+- 2026-12-21T15:12:03Z cb-4: main 88b17782 phpmd-clean, so #2469 is superseded: WITHDRAWN written in the queue. Open non-dependabot: #2527 sync, #2525 advisories fix, #2521 promotion, #2516 workflow-sync, #2519 draft.
+
+## 2026-12-21T15:18:49Z cb-4 (sonnet) app-hermiq, goal 4
+- hermiq#2530 (feature/sig-units-hermiq-1221-cb4 -> feature/refactoring, non-draft): HermiqWorkloadCollectNode::execute/render, TalkRoomBinding::findByRoomAndAgent, ProviderCallFailedException::fromThrowable, OpenRegisterAutoloader::register (+ new unwire test), OpenAiResponsesLoop::tools (+ nameless-entry test). gate-122 ratchet vs origin/feature/refactoring: 0 findings in 16 changed units. Mutants killed per split. phpstan/psalm/phpmd not run.
+- Setup now 1 min: bash ~/st/bin/composer-cloud.sh ~/hermiq works (no composer-local needed); phpunit -c phpunit-unit.xml; ratchet: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_sig_maintainability.py ratchet --base-ref origin/feature/refactoring . (counts 3+ params as a finding on any unit you touch, so public APIs with 3+ params are not worth touching: e.g. TalkRoomBinding::followRoomRename, ProviderCallFailedException::fromHttpStatus).
+- Left candidates (<=2 params, over limit): OpenAiResponsesLoop::run (1 param, CCN 7), ProviderFactory::anthropicRateLimitError, TalkRoomBinding::syncParticipants, TalkRoomBinding::findByRoomAndAgent done. List: python3 -m lizard lib -l php -C 5 -a 2 -w.
+- 15:20:00Z cb-4: also OpenAiResponsesLoop::run split (withToolResults/outputOf/assertToolsAvailable) on #2530; ratchet 0 findings in 20 changed units.
+
+## 2026-12-21T17:36:49Z rn-1 (sonnet) goal 4
+- main 88b17782 green. hermiq#2531 (feature/sig-units-hermiq-1221-rn1 -> feature/refactoring, non-draft): AgentAvailabilityController::update (4 helpers) and AiLabelController::markReviewed (reviewRefusal); ratchet 0 findings in 7 units; mutants killed, one new test (every truthy spelling of active).
+- Note: phpcs named-argument sniff applies to private helper calls too (failure(e: $e)); setup 1 min with bin/composer-cloud.sh.
+- Left candidates (CCN>=5, <=2 params): ReportSubscriptionJob::sendIfDue, AgentDraftController::check, AgentTemplateController::update/export/import, AiLabelController (rest), BackupTask::run, GraphExtract::execute.

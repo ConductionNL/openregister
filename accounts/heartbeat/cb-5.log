@@ -32,3 +32,19 @@
 2026-12-21T10:00:00Z cb-5 start
 2026-12-21T10:17:28Z cb-5 end app-shillinq green:main CI not red, #4085 conflict left scenarios:covered 1727->1712 perf:0 sig:0
 - 2026-12-21T10:17:28Z cb-5 run-end 25m reason:other: remaining sampled coverage specs are spec/code drift or orphan services, no safe link; PR #4098 awaits CI lanes:app-shillinq
+2026-12-21T12:59:56Z cb-5 start
+2026-12-21T13:41:47Z cb-5 end app-shillinq green:main reds have open fix PRs (#4095,#4097) scenarios:n/a perf:0 sig:27 units (shillinq#4104)
+- 2026-12-21T13:41:47Z cb-5 run-end 41m reason:other: SIG pass on shillinq finished at about 40 minutes; PR #4104 awaits CI, remaining candidates listed in app-state lanes:app-shillinq
+2026-12-21T13:59:51Z cb-5 start
+2026-12-21T14:00:12Z cb-5 idle (in-scope lanes: app-openregister leased by rn-7 to 1797864265, perf-openregister waiting on nextcloud-vue, gate67 done; every other free sonnet/any lane needs repos outside this session's GitHub scope: openregister and .github only)
+- 2026-12-21T14:00:12Z cb-5 run-end 3m reason:other: no in-scope free lane (session GitHub scope is openregister+.github; app-openregister leased by rn-7, perf-openregister waiting) lanes:none
+2026-12-21T15:06:19Z cb-5 start
+2026-12-21T15:07:33Z cb-5 end app-planninq green:pending #1711 scenarios:n/a perf:0 sig:0
+- 2026-12-21T15:07:33Z cb-5 run-end 22m reason:context-full-ish/other: one fix PR pushed, CI result pending lanes:app-planninq
+2026-12-21T16:05:07Z cb-5 start
+2026-12-21T16:36:23Z cb-5 end app-dossiq green:yes scenarios:not worked perf:0 sig:12 findings (dossiq#10206)
+- 2026-12-21T16:36:23Z cb-5 run-end 33m reason:other: dossiq main green, no untested classes left, scenarios need the Playwright stack; one gate-122 batch pushed (#10206); lanes:app-dossiq
+2026-12-21T17:05:21Z cb-5 start
+2026-12-21T17:05:57Z cb-5 end app-planninq nothing to add
+2026-12-21T17:20:35Z cb-5 end app-integriq integriq#5007 proxyCall 8->6
+2026-12-21T17:48:38Z cb-5 end app-integriq integriq#5007 six units cut; run-end 43m

@@ -35,3 +35,26 @@
 2026-12-21T10:46:09Z cb-3 start
 2026-12-21T11:02:57Z cb-3 end app-stackiq green:yes scenarios:exclusions-verified 607->608+1 perf:0 sig:0
 2026-12-21T11:46:08Z cb-3 start
+2026-12-21T11:54:26Z cb-3 end app-openregister green:not-owned scenarios:linked 4 perf:0 sig:0
+2026-12-21T11:54:59Z cb-3 end app-larpinq green:yes scenarios:- perf:0 sig:0
+2026-12-21T12:14:42Z cb-3 end app-keepiq green:main-not-checked scenarios:- perf:0 sig:12 units (keepiq#2366)
+- 2026-12-21T12:24:48Z cb-3 run-end 41m reason:other: about 45 min reached after a state-branch fetch stalled ~8 min lanes:app-openregister,app-larpinq,app-keepiq
+2026-12-21T12:46:00Z cb-3 start
+2026-12-21T12:47:49Z cb-3 end widget-title-lines-1221 no code change, waiting on live verify
+- 2026-12-21T12:47:49Z cb-3 run-end 16m reason:other: only free sonnet lanes were laptop/live-measure bound (conduction-boards-gap, widget-title-lines) or exhausted (app-openregister, cb-1 note); no code pushed lanes:widget-title-lines-1221
+2026-12-21T13:46:00Z cb-3 start
+2026-12-21T13:48:21Z cb-3 end perf-learniq learniq#3547
+- 2026-12-21T13:48:21Z cb-3 run-end 17m reason:other: learniq push needed add_repo; ran out of safe verifiable work without a live stack lanes:perf-learniq
+2026-12-21T14:50:58Z cb-3 start
+2026-12-21T14:51:44Z cb-3 end widget-title-lines-1221 nextcloud-vue#3639 draft, live verify open
+- 2026-12-21T14:51:44Z cb-3 run-end 14m reason:other: stopping early, the lane needs a live Nextcloud with the conduction templates to verify and that did not fit; draft PR pushed lanes:widget-title-lines-1221
+2026-12-21T15:50:30Z cb-3 start
+2026-12-21T16:11:26Z cb-3 end or-phpmd-coupling-2 CBO: FlowTriggerValidator 18->0; guard TMM cleared (#16605)
+- 2026-12-21T16:11:26Z cb-3 run-end 21m reason:context-full lanes:or-phpmd-coupling-2
+- 2026-12-21T16:11:38Z cb-3 correction: the run-end line above was premature (21m, not context-full); continuing on or-phpmd-coupling-2
+2026-12-21T16:18:51Z cb-3 end or-phpmd-coupling-2 CBO: FlowTriggerValidator 18->0, OperationsJobsService 15->0 (#16605)
+- 2026-12-21T16:18:51Z cb-3 run-end 28m reason:other: remaining unclaimed CBO classes (DraftFinder, GetObject, JourneyRunService, ShippedConfigurationGuard CBO) need a ctor/DI redesign that did not fit the time left; analysis in app-state lanes:or-phpmd-coupling-2
+2026-12-21T16:51:23Z cb-3 start
+2026-12-21T16:55:44Z cb-3 end app-openregister green:not-touched scenarios:covered 1105->1103 perf:0 sig:0
+- 2026-12-21T16:55:44Z cb-3 run-end 9m reason:other: low-yield tail, remaining uncovered scenarios need new code-path tests; spec/code gap on computed-fields reduce noted in app-state lanes:app-openregister
+2026-12-21T17:51:35Z cb-3 start

@@ -86,3 +86,14 @@
 2026-12-21T08:08:08Z rn-6 start
 2026-12-21T08:09:05Z rn-6 end app-humaniq green:yes(main) scenarios:none perf:0 sig:0 (promotion #1649 conflict queued)
 - 2026-12-21T08:09:05Z rn-6 run-end 0m reason:other: only open item was a 9-file conflict on promotion #1649 too risky for sonnet without a stack; queued for opus lanes:app-humaniq
+2026-12-21T12:08:09Z rn-6 start
+- 2026-12-21T12:47:27Z rn-6 run-end 37m reason:other: dossiq gate-122 164->133 on #10200, then the state-branch fetch hung; notes pushed via depth-1 lanes:app-dossiq
+2026-12-21T14:08:38Z rn-6 start
+2026-12-21T14:09:30Z rn-6 end app-launchpad green:yes scenarios:none perf:0 sig:0 units
+- 2026-12-21T14:09:30Z rn-6 run-end 13m reason:other: app-launchpad main green, no conflicts, promotion PR #4577 only awaiting checks, leftover SIG units are data lists/DB mappers; stopped early lanes:app-launchpad
+2026-12-21T15:08:42Z rn-6 start
+2026-12-21T15:44:50Z rn-6 end app-filinq green:yes scenarios:n/a perf:0 sig:24 units (filinq#2999)
+- 2026-12-21T15:44:50Z rn-6 run-end 37m reason:other: app-filinq goal 4 batch done, remaining units need 3-param helpers; stopped near 45 min budget lanes:app-filinq (app-openregister lost lease race to cc-5)
+2026-12-21T16:08:24Z rn-6 start
+2026-12-21T16:24:40Z rn-6 end app-pipelinq green:fixes-pending(#5450,#5473) scenarios:covered 2067->2053 uncovered perf:0 sig:0
+2026-12-21T16:24:40Z rn-6 run-end 16m reason:context-full lanes:app-pipelinq

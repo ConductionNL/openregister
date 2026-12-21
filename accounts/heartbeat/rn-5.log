@@ -108,3 +108,10 @@
 2026-12-21T11:01:25Z rn-5 start
 2026-12-21T11:02:07Z rn-5 end app-learniq green:1 red left (fix in #3539) scenarios:no change perf:0 sig:0
 - 2026-12-21T11:02:07Z rn-5 run-end 14m reason:other: sonnet short pass, remaining learniq goals need stack/owned by open PRs lanes:app-learniq
+2026-12-21T14:01:17Z rn-5 start
+2026-12-21T14:11:29Z rn-5 end perf-learniq PR learniq#3549
+- 2026-12-21T14:11:29Z rn-5 run-end 40m reason:context-full lanes:perf-learniq
+2026-12-21T17:01:08Z rn-5 start
+2026-12-21T17:01:32Z rn-5 end app-versioniq green, nothing buildable
+2026-12-21T17:28:21Z rn-5 end app-decidiq 21 units split (decidiq#3157), tests green
+- 2026-12-21T17:28:21Z rn-5 run-end 27m reason:other: two app lanes worked (versioniq nothing buildable, decidiq goal 4 21 units on #3157); context filling, remaining units listed in app-state/decidiq.md lanes:app-versioniq,app-decidiq

@@ -321,3 +321,28 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 ## 2026-12-21T10:46:37Z cb-1 (sonnet) app-filinq
 - Goal 1: main d67f0a4f green, no conflicting PRs. Goal 4: filinq#2996 (feature/refactor-filinq-cb1-1221b -> feature/refactoring, non-draft): FlowOperationRunRepository::fetchRows, BlockStyleCodec::assertKnownKeys split; 504 unit green, mutant killed.
 - Next: lizard nloc>15 units: FlowOperationJob::runAsOwner, EditSessionService::openListing, OdfBlockStyleCodec::applyOdfHeading. Composer-local route took ~12 min in background.
+
+## 2026-12-21T12:10Z rn-4 (sonnet) app-filinq
+- Goal 1: main 81ceb4ee green (CI, Release, image); no conflicting PRs of ours.
+- Goal 4: filinq#2997 (feature/refactor-filinq-rn4-1221 -> feature/refactoring, non-draft): latestOf, DownloadAgreementGate::check, OcrRunService::run, ExtractionDuplicateLookup::hasEarlier, FieldPlacements::normalise, PhotoNormaliser::heicToJpeg split; full unit 10010 green, psalm/phpcs/phpmd clean. Two survivors turned into tests; one equivalent (FieldPlacements empty early return).
+- Next: VeraPdfReportParser::failedRules, DateExtractor::normalise, MailArchiveImportService::start (try block to helper), DisclosureDecisionContextBuilder::build.
+- TIP: composer-local install ~9 min in background; phpcs on tests shows positional-arg errors that are inherited (CI checks lib).
+
+## 2026-12-21T12:23:49Z rn-4 (sonnet) app-filinq, second part
+- filinq#2997 now holds 18 split units (list in the PR body); full unit 10013 green, psalm/phpcs/phpmd clean, all mutants killed (survivors turned into tests: SpreadsheetCodec stale-dependent boundaries, CvProfileParser word boundaries, MergeTagClassifier nested items, OcrRunService reason, RedactionReviewMarkRepository no-checkedAt).
+- Left on purpose: MailArchiveWorkspace::remove (a helper takes class complexity to 51, phpmd cap 50), SigningDelegationService::forUser empty-user guard is an equivalent mutant.
+- Next candidates: VeraPdfReportParser::failedRules, VeraPdfService::validateBytes (timing around the run), DocumentGuard::formatRefusal, DetectionProviderConfig::writesFor, DisclosureDecisionContextBuilder::build, MailArchiveImportService::start (try block to helper), FieldPlacements::box, NativeSigningProvider::assertionFor, OoxmlBlockStyleCodec::mergeRunProperties.
+- TIP: composer-local install ~9 min in the background; run unit with vendor/bin/phpunit -c phpunit-unit.xml (about 90 s full).
+
+## 2026-12-21T15:18Z rn-6 (sonnet) app-filinq
+- Goal 1: main 81ceb4ee green; no conflicting PRs of ours.
+- Goal 4: filinq#2999 (feature/refactor-filinq-rn6-1221 -> feature/refactoring, non-draft): 15 units split (OdfBlockStyleCodec::applyOdfHeading, OdpPresentationCodec::rewritePage/rewriteFrame, XlsxSpreadsheetCodec::readCells, PackagePartIo::readPart, OdsSpreadsheetCodec::readCells, EditSessionService::openListing/resolveMode, FlowOperationJob::outcome/runAsOwner, RegisterFlowOperationsListener::handle, DocumentGuard::formatRefusal/signatureRefusal/query, BlockStyleCodec::assertKnownValues); full unit 10015 green, phpcs/phpmd/psalm clean on touched files. 2 survivors turned into tests (block cap boundary, heading level 9/10); 2 equivalent (resolve() returning non-operation; fetchRows non-array, mock is typed array).
+- Next (lizard -l php lib -T nloc=15 -w, <=2 params): OdfBlockStyleCodec::odfTextProperties, PresentationCodec::shapeAddress, AgentArtefactMarker::mark, EditorDeliveryRegistry::declaredEditors/entryOf, ChartCodec::validatedSeries/buildChartXml/buildDrawingParagraph, XmlBlockScanner::spans, GuardedWriter::acquire, FlowOperationTrigger::nodeOf, InitializationGate::shippedVersion, OdsSpreadsheetCodec::writeCell/writeIntoRow, PackageMetadataCodec::assertKnownFields.
+- Set-up: bash ~/st/bin/composer-cloud.sh ~/filinq worked (about 3 min, background); unit tests live in tests/unit (not tests/Unit); phpunit -c phpunit-unit.xml; phpmd analyze <file> --format text --ruleset phpmd.xml. Goal 2 (700+ browser scenarios) needs the Playwright stack, not started.
+- 2026-12-21T15:45Z rn-6 update: filinq#2999 now holds 24 split units (added odfTextProperties, PresentationCodec::shapeAddress, AgentArtefactMarker::mark, EditorDeliveryRegistry::declaredEditors/entryOf, PackageMetadataCodec::assertKnownFields, GuardedWriter::acquire, FlowOperationTrigger::nodeOf, InitializationGate::shippedVersion); full unit 10015 green, phpcs/phpmd/psalm clean, every split mutation-checked. Left: ChartCodec::validatedSeries (helper would need 3 params), XmlBlockScanner::spans (same), OdsSpreadsheetCodec::writeCell/writeIntoRow (by-reference write state), MetricsEngineFactory::build (one expression).
+
+## 2026-12-21T16:55Z cb-1 (sonnet) app-filinq
+- Goal 1: main 81ceb4ee green; no conflicting PRs of ours.
+- Goal 4: filinq#3000 (feature/refactor-filinq-cb1-1221c -> feature/refactoring, non-draft, built on #2999): 11 units split (writesFor, signatureRefusal, pendingEntry, VeraPdfProcess::run, regenerate/render, checkFile, vendorSlug, matchRule, DocumentShareStore::find); full unit 10015 green. ChartCodec::buildChartXml not splittable without hitting the phpmd class cap (51 > 50).
+- Next (lizard -l php lib -T nloc=15 -w, <=2 params): ConformanceService::checkFile (16), OdsSpreadsheetCodec::rowCells/writeIntoRow, DocumentGuard::query, XmlBlockScanner::spans, VendorRenderSources::asSource/rows, VeraPdfService::validateBytes, EditorEditPlan:148, OoxmlBlockStyleCodec:259/305, PackageCodec:303/564.
+- TIP: home is /root but the repo is /home/user/filinq; composer-cloud.sh needs the absolute path (3 min, background). Goal 2 (Playwright) not started.

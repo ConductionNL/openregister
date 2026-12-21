@@ -1,1 +1,1 @@
-2026-12-21T09:50:30Z dd-6 #4573 measured: ADR-124 Workspace budget RED->PASS, first-paint 406->304 ms (limit 300), no new E2E red; READY
+2026-12-21T14:42:28Z cb-8 launchpad#4594 fixes main canary (3 risky) that skipped E2E budget; waits on merge + main dispatch

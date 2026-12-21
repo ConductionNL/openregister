@@ -1,1 +1,1 @@
-2026-12-21T11:41:08Z rn-7 openregister#16590 non-draft (5 main unit reds); second pass: no CONFLICTING PRs beyond never-land, computed-fields already linked
+2026-12-21T17:51:39Z rn-7 #16600 +12 MagicMapper units split (head b4ecde360, 3 pushes, mutation-checked); 1 scenario linked on #16609; 4 spec/code drift findings in app-state

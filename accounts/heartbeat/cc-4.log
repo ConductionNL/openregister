@@ -49,3 +49,21 @@
 2026-12-21T10:55:52Z cc-4 start
 2026-12-21T11:20:35Z cc-4 end perf-learniq PR 3543
 - 2026-12-21T11:21:05Z cc-4 run-end 27m reason:other: perf-learniq done (learniq#3543); the next free lanes (app-integriq etc.) need a ~13 min composer install and were just covered by 3 workers, so no second lane fit; lanes:perf-learniq
+2026-12-21T11:56:00Z cc-4 start
+2026-12-21T11:57:54Z cc-4 end app-openregister green:no (Newman reds held by #16540/#16590) scenarios:none perf:0 sig:0
+2026-12-21T11:58:04Z cc-4 start app-humaniq
+2026-12-21T12:01:35Z cc-4 end app-humaniq green:n/a scenarios:covered +3 (humaniq#1657) perf:0 sig:0
+- 2026-12-21T12:01:35Z cc-4 run-end 9m reason:other: remaining lanes' work is thin or blocked on clone access for other repos; stopped after two lanes lanes:app-openregister,app-humaniq
+2026-12-21T12:55:57Z cc-4 start
+2026-12-21T12:57:57Z cc-4 end app-buildiq green:yes scenarios:n/a perf:0 sig:3 units
+- 2026-12-21T12:57:57Z cc-4 run-end 12m reason:other: context budget kept short, one SIG PR done; lanes:app-openregister(released),app-buildiq
+2026-12-21T13:55:48Z cc-4 start
+2026-12-21T13:57:47Z cc-4 end perf-learniq learniq#3548 dropped-groups reads no marks
+- 2026-12-21T13:57:47Z cc-4 run-end 1m reason:other: context budget, one PR landed (learniq#3548), stopped early lanes:perf-learniq
+2026-12-21T15:01:36Z cc-4 start
+2026-12-21T15:03:32Z cc-4 end perf-learniq PR learniq#3551
+- 2026-12-21T15:03:32Z cc-4 run-end 20m reason:other: budget guard n/a, one lane done; stopping at user-visible check-in limit lanes:perf-learniq
+2026-12-21T16:01:01Z cc-4 start
+2026-12-21T16:38:10Z cc-4 end app-opencatalogi green:no-change scenarios:n/a perf:0 sig:~60 units (#3829)
+2026-12-21T17:01:40Z cc-4 start
+2026-12-21T17:04:07Z cc-4 2026-12-21T17:04:07Z cc-4 end app-buildiq green:yes scenarios:n/a perf:0 sig:1 unit

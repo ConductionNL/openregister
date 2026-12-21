@@ -41,3 +41,16 @@
 2026-12-21T10:06:49Z cb-6 start
 2026-12-21T11:08:07Z cb-6 idle: app-openregister leased by cc-5, perf-openregister/nextcloud-vue/portaliq nothing to build or blocked, openregister main green (Endpoint phpstan fix d8979ca62 already merged; only non-blocking perf check red), planninq and other app lanes DONE-until-merge; this session scope is openregister+.github only
 - 2026-12-21T11:08:07Z cb-6 run-end 9m reason:other: no free lane with work in this session's scope (see heartbeat) lanes:none
+2026-12-21T13:07:04Z cb-6 start
+2026-12-21T13:07:18Z cb-6 idle: app-openregister goals exhausted per notes (7 owners today, last lastrun 13:03Z), perf-openregister waiting on every-page script question, other repos outside this session scope (openregister + .github only)
+- 2026-12-21T13:07:18Z cb-6 run-end 3m reason:other: no free lane in scope (openregister/.github); openregister goals exhausted lanes:none
+2026-12-21T14:07:00Z cb-6 start
+2026-12-21T14:44:30Z cb-6 end app-dossiq green:no (main reds per notes, not worked) scenarios:n/a perf:0 sig:34 units (dossiq#10204)
+- 2026-12-21T14:44Z cb-6 run-end 38m reason:other: context budget of this session used on one app lane (dossiq goal 4, 8 commits on one PR); no free higher-priority lane skipped lanes:app-dossiq
+2026-12-21T15:12:17Z cb-6 start
+2026-12-21T15:12:48Z cb-6 end widget-title-lines-1221 waiting on live measure
+2026-12-21T15:19:14Z cb-6 end or-phpmd-size-2 TalkLinkService TMM 26->0 (#16603)
+- 2026-12-21T15:19:14Z cb-6 run-end 40m reason:other: one real lane done (or-phpmd-size-2), widget-title-lines needs live measure; run kept short by long clone+composer setup lanes:widget-title-lines-1221,or-phpmd-size-2
+2026-12-21T17:12:13Z cb-6 start
+2026-12-21T17:30:46Z cb-6 end app-portaliq green:fix #4887 pending CI scenarios:covered 522->497 perf:0 sig:0
+- 2026-12-21T17:30:59Z cb-6 run-end 45m reason:other: my sandbox clock lagged (other workers' stamps ran ~16m ahead), so I stopped by tool-call count after one app lane; context still had room lanes:app-portaliq

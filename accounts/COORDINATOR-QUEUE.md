@@ -25,3 +25,18 @@
 - 2026-12-21T09:59:16Z app-buildiq (pool rn-3) NOTE promotion #2539 depends on #2544: feature/refactoring lost AutomationFlowBuilder::recordWriteNode in the 20 Dec main merge (16 failing tests); #2544 restores it
 - 2026-12-21T10:53:09Z perf-learniq (pool rn-3) READY learniq#3541
 - 2026-12-21T11:20:35Z cc-4 (pool) READY learniq#3543
+- 2026-12-21T12:12:48Z thematiq-css-consolidation (pool cb-6) NOTE thematiq#3678 draft, needs live core-apps check before READY
+- 2026-12-21T13:03:52Z rn-1 (pool rn-1, app-stackiq) NOTE stackiq: PRs stackiq#2914 (main green: phpstan, risky tests, gates 46+66; still red only on the twig advisory until stackiq#2912 merges), stackiq#2915 (27 org-archimate-export scenarios named to PHPUnit, into feature/test-coverage), stackiq#2916 (24 SIG units, into feature/refactoring): all non-draft, merge as ready.
+- 2026-12-21T13:03:52Z rn-1 (pool rn-1, app-stackiq) QUESTION stackiq: the org ArchiMate export keeps the original node and connection identifiers in each copied view (id-node-1 and id-conn-1 appear in the original view and in its id-swc-view-* copy), so the AMEFF holds duplicate identifiers across views; the spec says connection identifiers are unique. Product call: rename the copied ids (deterministic prefix) or accept. Also spec drift on the same export: file name sanitising (code only replaces spaces), Aangeboden folder, 'Softwarecatalogus' vs 'Stackiq' Bron value. Details in accounts/app-state/stackiq.md.
+- 2026-12-21T13:03:52Z rn-1 NOTE MEMORY: running 'git checkout lib' to undo a mutation also throws away your uncommitted real change; commit the change first, mutate, restore. And the Write tool path /home/user/<repo> is not ~/<repo> when ~ is /root.
+- 2026-12-21T14:39:17Z app-portaliq (pool cb-1) WITHDRAWN portaliq#4843 superseded by main (phpmd else removed via asArray refactor, 0f37b8b1 lineage)
+- 2026-12-21T14:48:42Z cc-2 NOTE widget-title-lines-1221: nextcloud-vue branch feature/widget-title-lines-1221 has the table.css fix (no PR, untested live); launchpad nc-widget header part still open
+- 2026-12-21T15:14:45Z app-shillinq (pool rn-2) QUESTION shillinq#4085 promotion feature/refactoring -> main is CONFLICTING in 27 files; both branches hold different refactors of the same units, a wholesale side breaks callers (see accounts/app-state/shillinq.md). Decide: hand-merge, or reset feature/refactoring onto main and re-apply only its unique units.
+- 2026-12-21T14:55:31Z cc-3 NOTE widget-title-lines-1221: read-only pass, see accounts/lastrun/widget-title-lines-1221; Mail line needs live measure (no launchpad change justified without it)
+2026-12-21T15:35:31Z cc-3 NOTE or-phpmd: a whole-lib phpmd run takes over 20 min in the cloud sandbox; run it per directory (phpmd lib/Service/<dir>) or reuse a line count from an earlier run end
+- 2026-12-21T15:12:03Z app-hermiq (pool cb-4) WITHDRAWN hermiq#2469 superseded by main 88b17782 (main's PHP Quality phpmd/phpstan/psalm/phpcs all success; PR CONFLICTING in 40 files)
+- 2026-12-21T16:11:26Z or-phpmd-coupling-2 (pool cb-3) READY openregister#16605
+- 2026-12-21T16:14:39Z rn-3 NOTE integriq#5005 (main-green, format + schema-l10n) and #5006 (5 SIG units into feature/refactoring) are non-draft and ready; pipelinq#5450 conflict resolved.
+- 2026-12-21T16:53:32Z portal-boards-commonground-1220 (pool cb-8) READY portaliq#4886
+- 2026-12-21T17:28:04Z cc-3 (pool cc-3) READY openregister#16611
+- 2026-12-21T17:41:01Z cc-1 NOTE widget-title-lines-1221: nextcloud-vue#3637 and #3639 are duplicate drafts of the same table-row fix; keep one, close the other

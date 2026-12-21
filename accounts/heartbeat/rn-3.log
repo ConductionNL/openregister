@@ -107,3 +107,19 @@
 2026-12-21T10:53:09Z rn-3 end perf-learniq items 0/0 (no open item buildable without stack) PR 3541
 - 2026-12-21T10:53:09Z rn-3 run-end 8m reason:other: only perf-learniq was free at its band, its remaining open items need a full browser stack and the next-perf code reads were done; other free lanes were leased or waiting lanes:perf-learniq
 2026-12-21T11:47:20Z rn-3 start
+- 2026-12-21T11:59:37Z rn-3 end app-thematiq green:2 reds fixed by #3674 pending scenarios:covered +3 perf:0 sig:3 units
+- 2026-12-21T11:59:37Z rn-3 run-end 20m reason:other: session budget, context mostly spent on a slow composer install; stopped after one app lane lanes:app-thematiq
+2026-12-21T12:47:20Z rn-3 start
+2026-12-21T12:58:45Z rn-3 end app-hermiq green:yes scenarios:n/a perf:0 sig:16 units (hermiq#2529)
+- 2026-12-21T12:58:45Z rn-3 run-end ~35m reason:context-full lanes:app-hermiq
+2026-12-21T13:47:11Z rn-3 start
+2026-12-21T13:47:44Z rn-3 end app-planninq done, no work
+2026-12-21T14:23:26Z rn-3 end app-opencatalogi green:n/a scenarios:n/a perf:0 sig:20 units (opencatalogi#3826)
+- 2026-12-21T14:23:38Z rn-3 run-end 38m reason:other: opencatalogi refactor batches pushed and state saved; remaining free app lanes would need a fresh stack set-up that does not fit the last 7 minutes lanes:app-planninq,app-opencatalogi
+2026-12-21T14:47:09Z rn-3 start
+2026-12-21T15:47:22Z rn-3 start
+2026-12-21T16:14:39Z rn-3 end app-integriq green:fix PR #5005 scenarios:n/a perf:0 sig:6 units (#5006)
+- 2026-12-21T16:14:39Z rn-3 run-end 28m reason:context-full lanes:app-portaliq(check),app-integriq,pipelinq#5450
+2026-12-21T16:46:50Z rn-3 start
+2026-12-21T16:48:04Z rn-3 end app-openregister no conflicts; main reds already carried by #16606/#16590
+- 2026-12-21T16:48:04Z rn-3 run-end 8m reason:other: only app-openregister free at priority 1; its open work is saturated by 30+ PRs and claims, nothing unclaimed to add without colliding; other app lanes were worked in the last hour lanes:app-openregister

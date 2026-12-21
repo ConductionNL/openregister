@@ -328,3 +328,24 @@
 - Goal 1: main d26accb2 green, no CONFLICTING PRs. Goal 4: buildiq#2546 (feature/refactor-buildiq-cc2-20261221 -> feature/refactoring, non-draft): CopilotService::assertExecuteRbac 3 -> 2 params; 244 Copilot tests green, mutation killed (5 fail). Ratchet not run.
 - Left: CopilotService discard/execute (public), runTextToTextTask (5), requestPlanFromLlm; CopilotAssistService; AppChannelApplier; VersionPromotionService; ManifestResolverService; ApplicationsController. Goals 2-3 not worked.
 2026-12-21T11:44:21Z cc-2 run-end 24m reason:other: only small p1/p2 lanes were free or laptop-bound/decision-only; one small refactor PR then stopped early, should have taken another app lane lanes:conduction-boards-gap-1217,perf-nextcloud-vue,app-buildiq
+
+## 2026-12-21T12:57:57Z cc-4 (sonnet) app-buildiq
+- Goal 4: buildiq#2547 (feature/refactor-buildiq-cc4b-20261221 -> feature/refactoring, non-draft): ManifestDeltaMerger::mergeChild/mergeKeyedArray and VersionSchemaCarrier::rewireValue 5 -> 4 params; 32 tests green, phpcs clean, mutation killed.
+- Left (5+ params, from lizard -a 4): CopilotAssistService::assist 7, CopilotPromptBuilder::buildRepairPrompt 6, RuleEngineService::evaluate 6, CopilotService::plan/requestPlanFromLlm 6, AgentRunLogger::log 8, plus 5-param: ReleaseTestGate::record, PermissionResolver::matchesCaller, AutomationRunLog x3, AppOverrideService::upsert, ApplicationConnectionsService::row, AgentChannelProvisioner::applyOne, AppChannelApplier::applyOneConnector, FlowRunOutcome::fromFlowRun, AutomationFlowBuilder::build, CopilotTextTask::run. pip install lizard first. Setup: add_repo push, clone depth 50 feature/refactoring, bash ~/st/bin/composer-cloud.sh.
+
+## 2026-12-21T14:02Z cb-4 (sonnet) app-buildiq
+- Goal 1: main 8c8e82d green. FOUND again: feature/refactoring had 16 red unit tests (AutomationFlowBuilder::recordWriteNode dropped by af4bf67e); restored in buildiq#2548.
+- Goal 4: buildiq#2548 (feature/refactor-buildiq-cb4-20261221 -> feature/refactoring, non-draft): AgentRunLogger::log 8->3, CopilotAssistService::assist 7->4, RuleEngineService::evaluate 6->3 (RuleEvaluationOptions now in Kernel\Values), CopilotPromptBuilder::buildRepairPrompt 6->3. Mutations killed, psalm full clean. Ratchet not run.
+- Left (lizard -a 4): CopilotService::plan 6 / requestPlanFromLlm 6, AutomationRunLog x3, ReleaseTestGate::record, PermissionResolver::matchesCaller, AppOverrideService::upsert, ApplicationConnectionsService::row, AgentChannelProvisioner::applyOne, AppChannelApplier::applyOneConnector, FlowRunOutcome::fromFlowRun, AutomationFlowBuilder::build, CopilotTextTask::run; constructors with 6+ DI params are not worth it. Goals 2-3 not worked.
+- Tip: full `phpunit tests/Unit` dies on AppPackageImportServiceTest (memory); run per directory. Call-site rewrites: a small python parser over named args works well.
+
+## 2026-12-21T15:11:06Z cb-4 (sonnet) app-buildiq, goal 4
+- Pushed onto buildiq#2548 (feature/refactor-buildiq-cb4-20261221): FlowRunOutcome::fromFlowRun 5 -> 4 params (plan array carries actions+condition, the shape ManualRunReconciler already had) and the verdict split into verdictOf; 189 Automation tests green, mutation (skipped->succeeded) killed 6, lizard clean, phpcs clean for the file.
+- Do NOT touch PermissionResolver::matchesCaller (5 params): ~60 call sites incl. the interface and ~40 tests. Left: CopilotTextTask::run, ReleaseTestGate::record, CopilotService::plan/requestPlanFromLlm (6), AppOverrideService::upsert, ApplicationConnectionsService::row, AgentChannelProvisioner::applyOne, AppChannelApplier::applyOneConnector, AutomationFlowBuilder::build.
+
+2026-12-21T16:14:09Z cb-6 (sonnet) app-buildiq
+- Goal 1: main 8c8e82d green, no CONFLICTING PRs. Goal 4: buildiq#2549 (feature/refactor-buildiq-cb6-20261221 -> feature/refactoring, non-draft): ReleaseTestGate::record 5 -> 3 params; 13 tests green, phpcs clean, mutation killed. Left: CopilotTextTask::run, CopilotService::plan/requestPlanFromLlm (6), AppOverrideService::upsert, ApplicationConnectionsService::row, AgentChannelProvisioner::applyOne, AppChannelApplier::applyOneConnector, AutomationFlowBuilder::build. Tip: lizard is not installed, pip install lizard.
+
+## 2026-12-21T17:04:07Z cc-4 (sonnet) app-buildiq, goal 4
+- buildiq#2550 (feature/refactor-buildiq-cc4c-20261221 -> feature/refactoring, non-draft): AppChannelApplier::applyOneConnector 5 -> 4 params (ObjectFindTarget replaces kind+registerSlug); 379 channel tests green, mutation killed. Left: AutomationFlowBuilder::build, CopilotTextTask::run, CopilotService::plan/requestPlanFromLlm, AppOverrideService::upsert, ApplicationConnectionsService::row, AgentChannelProvisioner::applyOne.
+- 2026-12-21T17:04:07Z cc-4 run-end 14m reason:other: one small refactor done, stopping early to avoid cost-blind overlap; lanes:app-openregister,app-buildiq

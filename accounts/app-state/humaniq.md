@@ -412,3 +412,38 @@
 ## 2026-12-21T10:55:18Z rn-1 (sonnet), app-humaniq
 - humaniq#1656 (feature/cov-humaniq-rn1-1221 -> feature/test-coverage, non-draft): 4 declaration tests (DsrRequest required fields, KeyResult source values, afwijzen + retention dates, Shift requiredCompetences), mutation-checked, 4 scenarios linked; gate 61.0 -> 62.1 pct. Sandbox: composer needs the composer-local route without phpstan, phpunit via auto_prepend OCP shim, phpcs needs @return void on tests.
 - Not linkable honestly: statutory deadline derived (no code computes deadlineDate). Candidates left: payroll-core-schema unenforced gap, comp-cycles band/CAO scale, hris-api-public docs match, hrm-rule-engine seeder idempotence.
+
+## 2026-12-21T12:01:35Z cc-4 (sonnet), app-humaniq
+- humaniq#1657 (feature/cov-humaniq-cc4-1221 -> feature/test-coverage, non-draft): 3 scenarios linked, run green, mutation-checked: comp-cycles 'A band may reference a CAO scale' (SalaryBandCaoScaleTest), payroll-reservation-payouts 'An employee buys extra leave with the budget' (leave-only test in ReservationPayoutApprovalServiceTest), wkr-administration 'A new tax year is a data-only change' (TaxYearIsDataOnlyTest). Unit Settings+Payroll 862 OK.
+- Set-up: bash ~/st/bin/composer-cloud.sh ~/hq works (cached vendor), phpunit via vendor/bin/phpunit -c phpunit.xml. humaniq needs add_repo access:push before a push or PR works from a cloud session.
+- Spec-side unlinked scan (88 left): hours-leaf 10 (Jest/Playwright, dossiq side), beta-alignment 4, humaniq-manifest-pipeline 4, asset-management 3, others 1-2 each. Candidates: payroll-core-engine 'A freshly generated run verifies clean', retro-adjustments 'A stamped prior-year run keeps its engineVersion after the roll', audit-trail-payroll 'Absent docudesk degrades'.
+
+## 2026-12-21T13:10:01Z rn-6 (sonnet), app-humaniq
+- Main a2be4ac reds: psalm MissingOverrideAttribute on ActiveAdministrationStampListener::handle (fixed in humaniq#1658, non-draft); manifest-parity fixed by #1655; composer by #1653; image = Docker curl 403 infra. #1649 promotion not re-checked.
+- Next: goal 2 candidates from cc-4 notes.
+
+## 2026-12-21T14:05Z rn-4 (sonnet), app-humaniq
+- Main a9d6c8c: no failed check runs. humaniq#1659 (feature/cov-humaniq-rn4-1221 -> feature/test-coverage, non-draft): 4 scenarios linked to existing unit tests, 3 mutation-checked (fresh-run verify, stored .pdf file name, no-template failed); retro 'prior-year stamp' linked to the approved-run refusal test.
+- Not linkable (spec requirement unbuilt): audit-trail-payroll REQ-AUDP-004 report scenarios (spec says build the requirement first).
+- Remaining unlinked: hours-leaf 22 (Jest/Playwright), asset-management 6, mijn-hr-self-service 5, i18n-form-surface 5, goals-okr 4, cao-library 4 (mostly browser).
+
+## 2026-12-21T14:40Z rn-1 (sonnet, app-humaniq), goal 1 unblock
+- Promotion humaniq#1649 (feature/refactoring -> main) was CONFLICTING in lib/AppInfo/Application.php only: refactoring moved the listener registrations out to ObjectListenerRegistrations.php, main (#1658) added the ActiveAdministrationStampListener registration inside registerAdministrationAccessGuard. Merged main (a9d6c8cc) into feature/refactoring as 7a0c5e26: kept the refactoring Application.php and ported main's registration + import + docblock into ObjectListenerRegistrations::registerAdministrationAccessGuard. phpcs clean, full unit suite 6030 OK. Not run: psalm/phpstan/phpmd, gate-122 on the new head; check them in the CI of #1649.
+
+## 2026-12-21T15:02:23Z cb-4 (sonnet, app-humaniq), goal 1
+- Main a9d6c8cc red on psalm (MissingOverrideAttribute, ActiveAdministrationStampListener::handle) and check:manifest-parity (snapshot stale after d0fe0f1). humaniq#1660 (feature/fix-main-green-humaniq-20261221-cb4 -> main, non-draft): #[Override] + parity --update; parity passes locally, psalm not run locally.
+
+## 2026-12-21T16:12:58Z rn-5 (sonnet), app-humaniq
+- Goal 1: main a9d6c8cc CI: #1660 (psalm Override + parity) green and waiting; #1658 duplicate of it. Promotion #1649 (feature/refactoring -> main) was red on psalm, phpstan and 51 risky tests: humaniq#1661 (feature/fix-refactoring-types-humaniq-rn5-1221 -> feature/refactoring, non-draft) fixes all three (ContractChainService return types, 13 #[Override], listener/ManagerChainWalk/ManagerDeputies types, @uses for the extracted classes, psalm baseline shrunk). Local: tests/Unit 6030 OK --fail-on-risky, psalm + phpstan whole project clean.
+- Next: once #1661 is in feature/refactoring, check #1649's CI (Quality Report, PHPUnit); then goal 2 from the notes above.
+
+## 2026-12-21T16:33:08Z rn-5 (sonnet), app-humaniq, later in the same run
+- Goal 2: humaniq#1662 (feature/cov-humaniq-rn5-1221b -> feature/test-coverage, non-draft): 8 scenarios linked (employer-hourly-cost-rate 4, time-entry-approval-state 3, portal-schemas clientRef 1 with new TimesheetClientRefDeclarationTest, mutation-checked). Scenarios with no marker at all on test-coverage: 207 (mostly browser: hours-leaf 22, asset-management 10, hours-leaf-delivery 9, portal-contribution 9). Not linkable, spec drifted from code: portal-schemas LeaveRequest scenarios (lifecycle has manager-approved step and other guards, schema 0.7.0, register 0.72.0), verzuim-analytics-widgets (no dash-verzuim-* widgets in code), hr-reports export column (client library).
+- Goal 4: humaniq#1663 (feature/sig-units-humaniq-rn5-1221b -> feature/refactoring, non-draft): 17 long units split (ContractBindings::register, PayrollGLPostService::buildLines, PayrollApproveNode::execute, PayrollRunService::payslipPayload + runFor, PayrollNetPayService::createUnderClaim, CompAdjustmentService::effectuate, HrDocumentService::runGeneration, tables() of eight rule providers by schema and rule). Ratchet 0 findings on 60 changed units, floor holds, tests/Unit 6030 OK, a mutation per split killed (one survivor pinned in ShillinqHandoffConcurrencyTest).
+- Units still over 30 lines (lizard, php): CalculationResult::__construct (ctor, 18 params), NlPayslipStatementChecks::tables (a rule is self::loonstrookContent(), the splitter script needs that shape), NlDossierRetentionChecks/NlSignalChecks/NlEmployeeDocumentChecks::tables (irregular), PayrollGLPostService::postUnderClaim, PayrollNetPayService::collectLines/createOrAdoptPaymentRun, MigrateHoursProcess::synthesizeEntry, AssetDialectMigrationService::migrateAssignments, RuleTestDataRun::backfillFields, ReservationPayoutRunService::foldFor, LeaveBalanceProjectionService::writeAllocation, RetroAdjustmentService::settle, Application::boot, TimesheetWeekService::absenceLines.
+- Setup: bash ~/st/bin/composer-cloud.sh /home/user/humaniq built the vendor in about 4 min (cached as ~/w/vendor-humaniq-c12a2f1ca225); lizard is in ~/.cache/hydra-gates/tools/lizard-1.24.3 (PYTHONPATH=... python3 -m lizard -l php -L 30 -w lib); gate 122/123 helpers are under vendor/conduction/hydra-gates/hydra-gates/scripts/lib (check_sig_maintainability.py ratchet . --base-ref origin/feature/refactoring).
+- Note: #1661 (fixes on feature/refactoring) and #1663 touch different lines; if #1663 reports psalm MissingOverrideAttribute on PayrollRunService::runFor, #1661 carries the fix.
+
+## 2026-12-21T17:44:50Z cb-2 (sonnet), app-humaniq (check only)
+- Main a9d6c8cc: no failed check runs on #1660. No open PR CONFLICTING: #1660/#1649 blocked on CI/merge only, #1661/#1662/#1663 clean and waiting for the laptop merge round. Nothing to unblock, no new code pushed.
+- Next: goal 4 (units still over 30 lines, list in the rn-5 note) once #1663 is merged; goal 2 candidates from the cc-4/rn-4 notes.

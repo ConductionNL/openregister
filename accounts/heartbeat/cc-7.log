@@ -51,3 +51,20 @@
 2026-12-21T11:49:29Z cc-7 start cov-portaliq-n-z
 2026-12-21T11:50:54Z cc-7 end cov-portaliq-n-z scenarios:412->406 (portaliq#4878)
 - 2026-12-21T11:50:54Z cc-7 run-end 33m reason:goal-done-next-app-taken (time used up after two lanes; sandbox clock may lag) lanes:portal-boards-commonground-1220(portaliq#4877),cov-portaliq-n-z(portaliq#4878)
+2026-12-21T12:17:01Z cc-7 start
+2026-12-21T12:53:02Z cc-7 end or-phpmd-size ExcessiveClassComplexity,TooManyMethods: 2->0 on touched (ContentSearchHandler, CasePlanService; #16491)
+- 2026-12-21T12:53:02Z cc-7 run-end 37m reason:other: batch 41 pushed to openregister#16491 at 37m; the next unclaimed size classes (TMM 55-104, 1700-2600 lines) do not fit the remaining minutes and a third push would restart CI; coordinator lane lost to rn-7 at start lanes:or-phpmd-size(openregister#16491)
+2026-12-21T13:17:03Z cc-7 start
+2026-12-21T13:55:12Z cc-7 end or-phpmd-coupling CouplingBetweenObjects: 204->203 on main (AuditTrailNode 16->11, openregister#16599)
+- 2026-12-21T13:55:12Z cc-7 run-end 38m reason:other: one class pushed as #16599 at ~43m; the conflict sweep (5 PRs) was duplicated by another worker that pushed first, which cost ~10 min, and a next CBO class does not fit the minutes left lanes:or-phpmd-coupling(openregister#16599)
+2026-12-21T15:21:04Z cc-7 start
+2026-12-21T15:22:58Z cc-7 end coordinator #16590 ratchet row + health
+2026-12-21T15:33:07Z cc-7 end dependabot-majors-1221 5 merged-ready, 1 questions
+2026-12-21T15:33:32Z cc-7 start perf-learniq
+2026-12-21T15:44:09Z cc-7 end perf-learniq items 1/2 PR 3553
+2026-12-21T15:44:13Z cc-7 start portal-boards-conduction-1220
+2026-12-21T15:45:54Z cc-7 end portal-boards-conduction-1220 phpcs red traced, #4883 first
+- 2026-12-21T15:46:19Z cc-7 run-end 25m reason:other: all app-* lanes leased; the free prio 1-2 lanes need a 20+ min setup before any code (or-phpmd-coupling-2 phpmd scan, portal boards render stack) or carry fresh/old waits on merges and decisions (perf-dossiq/-portaliq/-openregister/-nextcloud-vue, thematiq-css-consolidation) lanes:coordinator(#16590 ratchet row),dependabot-majors-1221(decidiq#3155 planninq#1712 thematiq#3680 dossiq#10205 launchpad#4595, 1 question),perf-learniq(learniq#3553),portal-boards-conduction-1220(sweep)
+2026-12-21T16:21:19Z cc-7 start
+2026-12-21T16:41:24Z cc-7 end or-phpmd-size size: 6->0 on touched classes (#16491 1d5938928)
+- 2026-12-21T16:41:24Z cc-7 run-end 20m reason:context-full lanes:or-phpmd-size (thematiq-css-consolidation set waiting on #3678/#3681)

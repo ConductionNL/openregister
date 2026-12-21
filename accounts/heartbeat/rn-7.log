@@ -131,3 +131,16 @@
 2026-12-21T11:16:04Z rn-7 end coordinator decisions routed, health unchanged
 2026-12-21T11:39:59Z rn-7 end app-openregister green:#16590 fixes 5 unit reds (CI pending) scenarios:- perf:0 sig:0
 2026-12-21T11:41:08Z rn-7 end app-openregister second pass: nothing new to unblock; computed-fields scenarios already linked
+2026-12-21T13:15:12Z rn-7 start
+2026-12-21T13:29:10Z rn-7 end thematiq-css-consolidation thematiq#3678 READY
+2026-12-21T14:01:42Z rn-7 end app-openregister green:n (phpmd 661 outside baseline, or-phpmd lanes) scenarios:- perf:0 sig:0
+2026-12-21T15:15:24Z rn-7 start
+2026-12-21T15:18:08Z rn-7 end jira-cutover-runbook-1221 runbook jira-migration#17 READY
+2026-12-21T15:42:37Z rn-7 end or-phpmd-coupling CouplingBetweenObjects: #16601 14->11 verified+fixed, READY
+2026-12-21T16:15:19Z rn-7 start
+2026-12-21T16:53:17Z rn-7 end or-phpmd-size-2 size: 4->0 on touched (openregister#16607 non-draft)
+- 2026-12-21T16:53:17Z rn-7 run-end 37m reason:other: ~6 min left after the PR batch; remaining free size classes are interface-bound TooManyPublicMethods (every public method implements an interface) or core FlowEngine/RetentionService splits that need a full run lanes:or-phpmd-size-2
+2026-12-21T16:55:58Z rn-7 #16607 head 7f70be25: unit_ratchet ctor NLOC 16 fixed (check --new-units with --base-ref origin/main, the default base passed locally); ratchet still red only on main's FlowTransferController component row
+2026-12-21T17:15:30Z rn-7 start
+2026-12-21T17:51:39Z rn-7 end app-openregister green:no(reds carried by #16606 + or-phpmd lanes, main CI queued) scenarios:+1 (on #16609) perf:0 sig:12 units (#16600)
+- 2026-12-21T17:51:39Z rn-7 run-end 37m reason:other: third push to #16600 this run (push cap per PR) with ~8 min left, too short for another verified batch; priority-1 lanes all wait on merges/Ruben, coordinator left to the coordinating account lanes:app-openregister
