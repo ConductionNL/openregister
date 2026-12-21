@@ -22,3 +22,6 @@
 2026-12-21T09:41:49Z dd-5 start
 2026-12-21T10:16:25Z dd-5 end app-hermiq green:yes scenarios:n/a perf:0 sig:31 units (hermiq#2526); promo #2521 unblocked
 - 2026-12-21T10:16:25Z dd-5 run-end 37m reason:context-full lanes:app-hermiq
+2026-12-21T10:41:56Z dd-5 start
+2026-12-21T10:55:48Z dd-5 end cov-dossiq-a-m scenarios:1440->1435 (dossiq#10196)
+- 2026-12-21T10:55:48Z dd-5 run-end 50m reason:other: one lane used the run (vitest link pass, ~1 in 9 candidates held, then composer ~8 min and the full unit suite) lanes:cov-dossiq-a-m
