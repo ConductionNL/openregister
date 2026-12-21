@@ -458,6 +458,7 @@ approval chain.
 - **THEN** the assignment MUST succeed and MUST be recorded in the audit
 - **AND** the task MUST appear in the assignee's inbox
 - **AND** the calendar failure MUST be logged naming the task
+- @e2e exclude needs a CalDAV backend that fails every write, which a browser cannot cause; asserted by phpunit:Service\Task\TaskCalendarOutageTest::testACalendarOutageDoesNotStopTheAssignment
 
 #### Scenario: A user with no task-capable calendar still gets tasks
 
