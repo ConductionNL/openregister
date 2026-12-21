@@ -1638,61 +1638,73 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function saveObjectsToRegisterSchemaTable(RegisterSchema $table, array $objects): array {
-		$register = $table->register;
-		$schema   = $table->schema;
-
 		// Ensure table exists for this register+schema combination.
-		$this->ensureTableForRegisterSchema(register: $register, schema: $schema);
+		$this->ensureTableForRegisterSchema(register: $table->register, schema: $table->schema);
+		$tableName = $this->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema);
 
-		$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
-		$savedUuids = [];
-
-		$this->logger->debug(
-			message: '[MagicMapper] Saving objects to register+schema table',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				...$this->tableIds(register: $register, schema: $schema),
-				'tableName' => $tableName,
-				'objectCount' => count($objects),
-			]
+		$this->logBulkSave(
+			tableName: $tableName,
+			outcome: [...$this->tableIds(register: $table->register, schema: $table->schema), 'objectCount' => count($objects)]
 		);
 
 		try {
-			foreach ($objects as $object) {
-				$uuid = $this->saveObjectToRegisterSchemaTable(
-					write: new MagicRowWrite(objectData: $object, register: $register, schema: $schema, tableName: $tableName)
-				);
-				if ($uuid !== '') {
-					$savedUuids[] = $uuid;
-				}
-			}
-
-			$this->logger->debug(
-				message: '[MagicMapper] Successfully saved objects to register+schema table',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'tableName' => $tableName,
-					'savedCount' => count($savedUuids),
-				]
-			);
-
-			return $savedUuids;
+			return $this->saveRowsToTable(table: $table, batch: ['tableName' => $tableName, 'objects' => $objects]);
 		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[MagicMapper] Failed to save objects to register+schema table',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'tableName' => $tableName,
-					'error' => $e->getMessage(),
-				]
-			);
-
+			$this->logBulkSave(tableName: $tableName, outcome: ['error' => $e->getMessage()]);
 			throw $e;
-		}//end try
+		}
 	}//end saveObjectsToRegisterSchemaTable()
+
+	/**
+	 * Save a batch of objects into their register+schema table, one row each, and log the count.
+	 *
+	 * @param RegisterSchema       $table The register and schema whose table to use.
+	 * @param array<string, mixed> $batch The table name ('tableName') and the objects to save ('objects').
+	 *
+	 * @return string[] The uuids of the saved rows.
+	 * @throws Exception If a row cannot be saved.
+	 * @psalm-return list<non-empty-string>
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function saveRowsToTable(RegisterSchema $table, array $batch): array {
+		$savedUuids = [];
+		foreach ($batch['objects'] as $object) {
+			$uuid = $this->saveObjectToRegisterSchemaTable(
+				write: new MagicRowWrite(objectData: $object, register: $table->register, schema: $table->schema, tableName: $batch['tableName'])
+			);
+			if ($uuid !== '') {
+				$savedUuids[] = $uuid;
+			}
+		}
+
+		$this->logBulkSave(tableName: $batch['tableName'], outcome: ['savedCount' => count($savedUuids)]);
+		return $savedUuids;
+	}//end saveRowsToTable()
+
+	/**
+	 * Log a bulk save: its start ('objectCount') and saved count ('savedCount') at debug level, an error ('error') at error level.
+	 *
+	 * @param string               $tableName The table saved into.
+	 * @param array<string, mixed> $outcome   The 'objectCount' (with the table ids), the 'savedCount' or the 'error'.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function logBulkSave(string $tableName, array $outcome): void {
+		$context = ['file' => __FILE__, 'line' => __LINE__, 'tableName' => $tableName, ...$outcome];
+		if (isset($outcome['error']) === true) {
+			$this->logger->error(message: '[MagicMapper] Failed to save objects to register+schema table', context: $context);
+			return;
+		}
+
+		$message = '[MagicMapper] Saving objects to register+schema table';
+		if (isset($outcome['savedCount']) === true) {
+			$message = '[MagicMapper] Successfully saved objects to register+schema table';
+		}
+
+		$this->logger->debug(message: $message, context: $context);
+	}//end logBulkSave()
 
 	/**
 	 * Search objects in a register+schema table.
@@ -9093,11 +9105,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param RegisterSchema    $table  The register and schema whose table holds the object.
 	 * @param MagicObjectChange $change The object to write and, when known, the object as stored.
 	 *
-	 * @return ObjectEntity|null The stored object.
+	 * @return ObjectEntity The stored object.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function storedObjectForUpdate(RegisterSchema $table, MagicObjectChange $change): ?ObjectEntity {
+	private function storedObjectForUpdate(RegisterSchema $table, MagicObjectChange $change): ObjectEntity {
 		if ($change->oldEntity !== null) {
 			return $change->oldEntity;
 		}
@@ -9171,10 +9183,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$this->saveObjectToRegisterSchemaTable(
 			write: new MagicRowWrite(
-				objectData: $this->withStoredExpiry(entity: $entity),
-				register: $table->register,
-				schema: $table->schema,
-				tableName: $tableName
+				objectData: $this->withStoredExpiry(entity: $entity), register: $table->register,
+				schema: $table->schema, tableName: $tableName
 			)
 		);
 	}//end writeUpdatedRow()
