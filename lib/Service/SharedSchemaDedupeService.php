@@ -28,15 +28,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Configuration\ImportedSchemaLookup;
-use OCA\OpenRegister\Service\Configuration\SchemaImportOptions;
-use OCA\OpenRegister\Service\SharedSchema\OwnerCandidates;
-use OCA\OpenRegister\Service\SharedSchema\SchemaIdSwap;
 use OCA\OpenRegister\Service\SharedSchema\SharedSchemaOwnership;
+use OCA\OpenRegister\Service\SharedSchema\SharedSchemaPlanner;
+use OCA\OpenRegister\Service\SharedSchema\SharedSchemaSplitWriter;
 use OCA\OpenRegister\Service\SharedSchema\SharedSchemaStore;
-use OCA\OpenRegister\Service\SharedSchema\SplitTableColumns;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -64,6 +59,20 @@ use Throwable;
 class SharedSchemaDedupeService implements SharedSchemaDedupeServiceInterface {
 
 	/**
+	 * Plans each shared schema.
+	 *
+	 * @var SharedSchemaPlanner
+	 */
+	private readonly SharedSchemaPlanner $planner;
+
+	/**
+	 * Carries out one split.
+	 *
+	 * @var SharedSchemaSplitWriter
+	 */
+	private readonly SharedSchemaSplitWriter $writer;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SharedSchemaStore     $store     The database connection, the register and schema mappers and the table migrator
@@ -77,6 +86,8 @@ class SharedSchemaDedupeService implements SharedSchemaDedupeServiceInterface {
 		private readonly SharedSchemaOwnership $ownership,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->planner = new SharedSchemaPlanner(store: $store, ownership: $ownership);
+		$this->writer  = new SharedSchemaSplitWriter(store: $store, ownership: $ownership);
 	}//end __construct()
 
 	/**
@@ -119,7 +130,7 @@ class SharedSchemaDedupeService implements SharedSchemaDedupeServiceInterface {
 				continue;
 			}
 
-			$entry = $this->planSchema(run: $run, use: new SharedSchemaUse(schemaId: $schemaId, registerIds: $registerIds));
+			$entry = $this->planner->plan(run: $run, use: new SharedSchemaUse(schemaId: $schemaId, registerIds: $registerIds));
 			if ($entry !== null) {
 				$plan[] = $entry;
 			}
@@ -198,7 +209,8 @@ class SharedSchemaDedupeService implements SharedSchemaDedupeServiceInterface {
 
 		$this->store->db->beginTransaction();
 		try {
-			$outcome = $this->splitLocked(run: $run, split: $split);
+			$outcome = $this->writer->split(run: $run, split: $split);
+			$this->logSplit(run: $run, rows: $outcome['rows']);
 			$this->store->db->commit();
 		} catch (Throwable $e) {
 			$this->store->db->rollBack();
@@ -256,49 +268,6 @@ class SharedSchemaDedupeService implements SharedSchemaDedupeServiceInterface {
 	}//end assertNothingUnmapped()
 
 	/**
-	 * Create the replacement schema, relink the register and move its rows.
-	 *
-	 * @param SchemaSplitRun       $run   The plan entry and the register to split off.
-	 * @param array<string, mixed> $split The planned split for that register.
-	 *
-	 * @return array{newSchemaId: int, rows: int, unmapped: string[], backup: string|null} The outcome.
-	 */
-	private function splitLocked(SchemaSplitRun $run, array $split): array {
-		$run->register = $this->store->registerMapper->find(id: $run->target, _rbac: false, _multitenancy: false);
-
-		$schema     = $this->createReplacementSchema(run: $run, definition: ($split['definition'] ?? null));
-		$run->newId = (int)$schema->getId();
-		$this->relink(run: $run);
-
-		$moved = $this->store->migrator->migrate(table: new RegisterSchema(register: $run->register, schema: $schema), oldId: $run->oldId());
-		$this->logSplit(run: $run, rows: $moved['rows']);
-
-		return [
-			'newSchemaId' => $run->newId,
-			'rows'        => $moved['rows'],
-			'unmapped'    => $moved['unmapped'],
-			'backup'      => $moved['backup'],
-		];
-	}//end splitLocked()
-
-	/**
-	 * Point the register at the replacement schema instead of the shared one.
-	 *
-	 * @param SchemaSplitRun $run The split run, with its register and new schema id set.
-	 *
-	 * @return void
-	 */
-	private function relink(SchemaSplitRun $run): void {
-		$run->register->setSchemas(
-			schemas: $this->ownership->attribution->replaceSchemaId(
-				schemas: $run->register->getSchemas(),
-				swap: new SchemaIdSwap(oldId: $run->oldId(), newId: $run->newId)
-			)
-		);
-		$this->store->registerMapper->update($run->register);
-	}//end relink()
-
-	/**
 	 * Record the split in the log.
 	 *
 	 * @param SchemaSplitRun $run  The finished split run.
@@ -318,229 +287,6 @@ class SharedSchemaDedupeService implements SharedSchemaDedupeServiceInterface {
 			context: ['file' => __FILE__, 'line' => __LINE__, 'register' => $run->target, 'schema' => $run->oldId()]
 		);
 	}//end logSplit()
-
-	/**
-	 * The register's own schema entity: imported from its configuration, or cloned from the shared one.
-	 *
-	 * @param SchemaSplitRun            $run        The split run, with its register set.
-	 * @param array<string, mixed>|null $definition The register's configured definition, if any.
-	 *
-	 * @return Schema The persisted replacement schema.
-	 */
-	private function createReplacementSchema(SchemaSplitRun $run, ?array $definition): Schema {
-		if ($definition !== null) {
-			$schema = $this->importConfigured(register: $run->register, definition: $definition);
-			if ($schema->getId() !== null) {
-				return $schema;
-			}
-		}
-
-		return $this->cloneShared(register: $run->register, oldId: $run->oldId());
-	}//end createReplacementSchema()
-
-	/**
-	 * Path A: create the schema from the register's configured definition.
-	 *
-	 * @param Register             $register   The register being split off.
-	 * @param array<string, mixed> $definition Its configured definition.
-	 *
-	 * @return Schema The imported schema (unsaved when it has no id).
-	 */
-	private function importConfigured(Register $register, array $definition): Schema {
-		return $this->ownership->importHandler->importSchema(
-			definition: new ImportedSchemaLookup(
-				data: $definition,
-				registerSchemaIds: [],
-				options: new SchemaImportOptions(
-					owner: $register->getOwner(),
-					appId: $register->getApplication(),
-					version: (string)($definition['version'] ?? '0.0.1'),
-					force: true
-				)
-			),
-			slugsAndIdsMap: $this->store->schemaMapper->getSlugToIdMap()
-		);
-	}//end importConfigured()
-
-	/**
-	 * Path B: clone the shared entity's content into a new schema for the register's application.
-	 *
-	 * @param Register $register The register being split off.
-	 * @param int      $oldId    The shared schema id being left behind.
-	 *
-	 * @return Schema The newly created schema.
-	 */
-	private function cloneShared(Register $register, int $oldId): Schema {
-		$source = $this->store->schemaMapper->find(id: $oldId, _rbac: false, _multitenancy: false);
-		$clone  = $source->jsonSerialize();
-		unset($clone['id'], $clone['uuid'], $clone['uri'], $clone['created'], $clone['updated']);
-		$clone['application'] = $register->getApplication();
-
-		// No `getId() === null` check: createFromArray() returns a persisted
-		// Schema whose id the mapper has already assigned, and it throws rather
-		// than handing back an unsaved one.
-		return $this->store->schemaMapper->createFromArray(object: $clone);
-	}//end cloneShared()
-
-	/**
-	 * Plan one shared schema: its owner verdict and the split for every other register.
-	 *
-	 * @param SharedSchemaPlanRun $run The registers and owner overrides of this inspection.
-	 * @param SharedSchemaUse     $use The schema and the registers sharing it.
-	 *
-	 * @return array<string, mixed>|null The plan entry, or null when the schema id dangles.
-	 */
-	private function planSchema(SharedSchemaPlanRun $run, SharedSchemaUse $use): ?array {
-		$entity = $this->findSchema(schemaId: $use->schemaId);
-		if ($entity === null) {
-			return null;
-		}
-
-		$slug       = strtolower((string)$entity->getSlug());
-		$configured = $this->configuredSchemas(run: $run, use: $use);
-		$candidates = array_map(static fn (array $schemas) => ($schemas[$slug] ?? null), $configured);
-		$scope      = [
-			'schemaId'    => $use->schemaId,
-			'registerIds' => $use->registerIds,
-			'registers'   => $run->registers,
-			'keep'        => $run->keep,
-			'candidates'  => $candidates,
-			'content'     => $entity->jsonSerialize(),
-		];
-		return $this->planEntry(entity: $entity, scope: $scope);
-	}//end planSchema()
-
-	/**
-	 * Load a schema by id, or null when it no longer exists.
-	 *
-	 * @param int $schemaId The schema id.
-	 *
-	 * @return Schema|null The schema, or null for a dangling id.
-	 */
-	private function findSchema(int $schemaId): ?Schema {
-		try {
-			return $this->store->schemaMapper->find(id: $schemaId, _rbac: false, _multitenancy: false);
-		} catch (Throwable $e) {
-			// A dangling id is `relink-schemas` territory, not a sharing problem.
-			unset($e);
-			return null;
-		}
-	}//end findSchema()
-
-	/**
-	 * Build one plan entry from the schema and its planning scope.
-	 *
-	 * @param Schema               $entity The shared schema entity.
-	 * @param array<string, mixed> $scope  The schema id, registers, overrides, candidates and content.
-	 *
-	 * @return array<string, mixed> The plan entry.
-	 */
-	private function planEntry(Schema $entity, array $scope): array {
-		$schemaId = $scope['schemaId'];
-		$rules    = $this->ownership->attribution;
-		$verdict  = $rules->classify(candidates: $scope['candidates'], entity: $scope['content']);
-		$owner    = $rules->resolveOwner(
-			verdict: $verdict,
-			candidates: new OwnerCandidates(schemaId: $schemaId, registerIds: $scope['registerIds'], keep: $scope['keep'])
-		);
-
-		$shared = ['schemaId' => $schemaId, 'owner' => $owner['owner'], 'candidates' => $scope['candidates'], 'content' => $scope['content']];
-
-		return [
-			'schemaId'    => $schemaId,
-			'schemaSlug'  => (string)$entity->getSlug(),
-			'registerIds' => $scope['registerIds'],
-			'status'      => $verdict['status'],
-			'matches'     => $verdict['matches'],
-			'owner'       => $owner['owner'],
-			'ownerSource' => $owner['source'],
-			'splits'      => $this->planSplits(shared: $shared, registers: $scope['registers']),
-		];
-	}//end planEntry()
-
-	/**
-	 * Each sharing register's configured schemas, keyed by slug; empty for a register that is gone.
-	 *
-	 * @param SharedSchemaPlanRun $run The registers of this inspection.
-	 * @param SharedSchemaUse     $use The registers sharing the schema.
-	 *
-	 * @return array<int, array<string, mixed>> Configured schemas per register id.
-	 */
-	private function configuredSchemas(SharedSchemaPlanRun $run, SharedSchemaUse $use): array {
-		$configured = [];
-		foreach ($use->registerIds as $registerId) {
-			$register = ($run->registers[$registerId] ?? null);
-			$configured[$registerId] = [];
-			if ($register !== null) {
-				$configured[$registerId] = $this->ownership->locator->schemasFor(register: $register);
-			}
-		}
-
-		return $configured;
-	}//end configuredSchemas()
-
-	/**
-	 * Plan the split for every register other than the owner.
-	 *
-	 * @param array<string, mixed> $shared    The schema id, owner, candidates and content.
-	 * @param array<int, Register> $registers Every register, keyed by id.
-	 *
-	 * @return array<int, array<string, mixed>> The planned splits per register id.
-	 */
-	private function planSplits(array $shared, array $registers): array {
-		$splits = [];
-		foreach (array_keys($shared['candidates']) as $registerId) {
-			$register = ($registers[$registerId] ?? null);
-			if ($registerId === $shared['owner'] || $register === null) {
-				continue;
-			}
-
-			$splits[$registerId] = $this->planSplit(register: $register, shared: $shared);
-		}
-
-		return $splits;
-	}//end planSplits()
-
-	/**
-	 * Plan the split of one register: which path, which table and what it moves.
-	 *
-	 * @param Register             $register The register to split off.
-	 * @param array<string, mixed> $shared   The schema id, owner, candidates and content.
-	 *
-	 * @return array<string, mixed> The planned split.
-	 */
-	private function planSplit(Register $register, array $shared): array {
-		$registerId = (int)$register->getId();
-		$definition = $shared['candidates'][$registerId];
-		$bare       = $this->store->migrator->tableNameFor(registerId: $registerId, schemaId: $shared['schemaId']);
-
-		return [
-			'registerSlug' => (string)$register->getSlug(),
-			'application'  => $register->getApplication(),
-			'path'         => $this->splitPath(definition: $definition),
-			'definition'   => $definition,
-			'table'        => $bare,
-			'rows'         => $this->store->migrator->countRows(table: $bare),
-			'unmapped'     => $this->store->migrator->planUnmapped(
-				split: new SplitTableColumns(table: $bare, definition: $definition, content: $shared['content'])
-			),
-		];
-	}//end planSplit()
-
-	/**
-	 * The create path a split takes: from the configuration, or a clone when there is none.
-	 *
-	 * @param mixed $definition The register's configured definition, or null.
-	 *
-	 * @return string `configuration` or `clone`.
-	 */
-	private function splitPath(mixed $definition): string {
-		if ($definition === null) {
-			return 'clone';
-		}
-
-		return 'configuration';
-	}//end splitPath()
 
 	/**
 	 * Load every register keyed by id.
