@@ -1041,3 +1041,9 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 ## 2026-12-21T04:31:44Z dd-3 (lane perf-openregister)
 - READY #16558 (feature/perf-write-budget-warmup-20261221 -> feature/performance): tests/perf/object-create.sh WARMUP default 10 (was 2). Object write budget reds on unrelated PRs (cc-8 note on #16545) are cold-sample noise: over 40 runs the slow samples sat in measured runs 1-8. Re-scored logs: 6 -> 1 failure.
 - TIP: per-run sample logs: gh api repos/ConductionNL/openregister/actions/jobs/<job>/logs | grep -oE '\[perf\] (run [0-9]+|instance floor).*'
+
+## 2026-12-21T04:42:34Z dd-3 (lane or-phpmd-size) conflict pass
+- Unblocked #16502 (dd4, head 847fa18a): main merged in. main already had its own split of BackfillFlowVersions (FlowVersionOneBackfill) and SpreadsheetBytes/SpreadsheetReportWriter, so main's versions kept and the branch's lib/Repair/FlowVersionOne.php removed (+ its component-map row). phpmd on the branch's 45 touched lib files: 26 on main -> 2 (both on main already), none new. 80/87 touched tests OK; the 7 others fail identically on main locally (no vendor).
+- Unblocked #16507 (dd7b, head bf581f64): main had its own ExportSelectionAction (ExportSelectionFile) and OrganisationHaltService splits, clean on phpmd: kept main's, removed the branch's ExportFileAppender, ExportFileTarget, OrganisationHaltEntries and their test edits/map rows. Touched files 3 CBO on main -> 0; modularity_check, unit_ratchet, deptrac_areas pass.
+- #16515 already WITHDRAWN (dd-2 01:29Z). No other or-phpmd PR was dirty at 04:36Z.
+- TIP: phpmd without composer: phpmd 2.15 phar from the GitHub release + ln -s /opt/conduction-knowledge vendor/conduction/hydra-gates (phpmd.xml refs vendor/conduction/hydra-gates/quality-config/phpmd.xml).
