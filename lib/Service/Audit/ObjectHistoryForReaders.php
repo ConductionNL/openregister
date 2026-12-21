@@ -83,14 +83,12 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	 * Constructor.
 	 *
 	 * @param ObjectReadAccessInterface $access       Decides readability exactly as the object GET does.
-	 * @param ObjectHistoryServices     $services     Reads, redacts and resolves the register of the entries.
-	 * @param PurposeGuard              $purposeGuard The doelbinding guard the object GET runs.
+	 * @param ObjectHistoryServices     $services     Reads, redacts, resolves the register of the entries and runs the doelbinding guard.
 	 * @param ReadEventVisibility       $readEvents   Whether this reader may see who read the object.
 	 */
 	public function __construct(
 		private readonly ObjectReadAccessInterface $access,
 		private readonly ObjectHistoryServices $services,
-		private readonly PurposeGuard $purposeGuard,
 		private readonly ReadEventVisibility $readEvents,
 	) {
 	}//end __construct()
@@ -276,7 +274,7 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	#[\Override]
 	public function enforcePurposeOnRoute(string $register, string $schema): void {
 		try {
-			$registerEntity = $this->services->registerMapper->find($register, _rbac: false, _multitenancy: false);
+			$registerEntity = $this->services->purpose->registerMapper->find($register, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			return;
 		}
@@ -334,7 +332,7 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 		$key = $register->getId() . ':' . $schema->getId();
 		if (array_key_exists($key, $this->purposeVerdicts) === false) {
 			try {
-				$this->purposeGuard->enforce(register: $register, schema: $schema);
+				$this->services->purpose->purposeGuard->enforce(register: $register, schema: $schema);
 				$this->purposeVerdicts[$key] = null;
 			} catch (Throwable $refusal) {
 				$this->purposeVerdicts[$key] = $refusal;
@@ -396,7 +394,7 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 		}
 
 		try {
-			return $this->services->registerMapper->find($registerId, _rbac: false, _multitenancy: false);
+			return $this->services->purpose->registerMapper->find($registerId, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			return null;
 		}
