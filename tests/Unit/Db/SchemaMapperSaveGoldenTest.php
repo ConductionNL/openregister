@@ -220,6 +220,7 @@ use OCA\OpenRegister\Tests\Unit\Support\ProcessDeclarationChecksDispatcher;
  * @uses \OCA\OpenRegister\Service\Rules\RuleOrigin
  * @uses \OCA\OpenRegister\Service\Rules\RuleScope
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintDeclarations
  * @uses \OCA\OpenRegister\Service\Search\SearchResultDeclaration
  * @uses \OCA\OpenRegister\Db\RequestIdentityMap
  * @uses \OCA\OpenRegister\Db\SchemaMapper\AdministeredValidationCheck

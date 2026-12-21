@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
  * Steps, field scope, next rules and access of a stored journey.
  *
  * @covers \OCA\OpenRegister\Service\Form\JourneyDefinition
+ * @uses   \OCA\OpenRegister\Service\Form\JourneyFieldNames
  * @uses \OCA\OpenRegister\Service\Form\LocalConditionEvaluator
  */
 class JourneyDefinitionTest extends TestCase {

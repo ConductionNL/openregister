@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintDeclarations
  *
  * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
  */

@@ -54,6 +54,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintDeclarations
  */
 class MagicTableIndexerFoldedIndexTest extends TestCase {
 

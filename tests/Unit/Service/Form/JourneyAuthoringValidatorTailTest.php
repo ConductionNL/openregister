@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldValueFindings::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormRequiredFindings::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyFieldNames::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\MappedField::class)]

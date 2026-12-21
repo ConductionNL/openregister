@@ -51,6 +51,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Rbac\EffectiveAuthorization
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaCatalogue
  * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintDeclarations
  * @uses \OCA\OpenRegister\Service\Oas\NlGovConformance
  * @uses \OCA\OpenRegister\Service\Oas\NlGovDateTimeRules
  * @uses \OCA\OpenRegister\Service\Oas\NlGovDocumentInfoRules

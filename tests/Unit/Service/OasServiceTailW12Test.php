@@ -57,6 +57,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaCatalogue
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintDeclarations
  *
  * @spec openspec/specs/oas-generation/spec.md
  */

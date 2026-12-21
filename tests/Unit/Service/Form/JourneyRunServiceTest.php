@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Form\JourneyRunService
  * @uses \OCA\OpenRegister\Service\Form\JourneyDefinition
+ * @uses   \OCA\OpenRegister\Service\Form\JourneyFieldNames
  * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatingCommit
  * @uses \OCA\OpenRegister\Service\Form\JourneyStepCommit
  * @uses \OCA\OpenRegister\Service\Form\JourneyListItem

@@ -43,6 +43,7 @@ use RuntimeException;
  * PhotoLinkServiceGoldenTest.
  *
  * @covers \OCA\OpenRegister\Service\PhotoLinkService
+ * @uses   \OCA\OpenRegister\Service\PhotoAlbumPicker
  * @uses   \OCA\OpenRegister\Service\LinkTarget
  * @uses \OCA\OpenRegister\Db\PhotoLink
  * @uses \OCA\OpenRegister\Db\ProcessingLogEntry

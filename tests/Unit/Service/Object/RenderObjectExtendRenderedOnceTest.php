@@ -97,6 +97,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintDeclarations
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  * @uses \OCA\OpenRegister\Service\Object\LanguageMetaSubject

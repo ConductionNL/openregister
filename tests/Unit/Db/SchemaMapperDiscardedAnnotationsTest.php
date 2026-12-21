@@ -212,6 +212,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Rules\NamedConditionGraph
  * @uses \OCA\OpenRegister\Service\Rules\NamedConditionLibrary
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintDeclarations
  * @uses \OCA\OpenRegister\Service\Search\SearchResultDeclaration
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder

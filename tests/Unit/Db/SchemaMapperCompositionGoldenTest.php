@@ -120,6 +120,7 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintDeclarations
  * @uses \OCA\OpenRegister\Service\Search\SearchResultDeclaration
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape

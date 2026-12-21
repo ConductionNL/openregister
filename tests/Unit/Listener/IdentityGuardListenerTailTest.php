@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\IdentityRewriteScope::class)]
 #[UsesClass(UniqueConstraintEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintDeclarations::class)]
 final class IdentityGuardListenerTailTest extends TestCase {
 
 	public function testAnObjectWithoutASchemaHasNoIdentityToGuard(): void {

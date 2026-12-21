@@ -78,6 +78,13 @@ class PhotoLinkService implements PhotoLinkServiceInterface {
 	// 24 hours in seconds.
 
 	/**
+	 * Builds the picker rows and the album deep links.
+	 *
+	 * @var PhotoAlbumPicker
+	 */
+	private readonly PhotoAlbumPicker $picker;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PhotoLinkMapperInterface $photoLinkMapper Persistence for link rows.
@@ -91,6 +98,7 @@ class PhotoLinkService implements PhotoLinkServiceInterface {
 		private readonly IURLGenerator $urlGenerator,
 		private readonly LinkServiceRuntime $runtime,
 	) {
+		$this->picker = new PhotoAlbumPicker(urlGenerator: $urlGenerator, runtime: $runtime);
 	}//end __construct()
 
 	/**
@@ -316,7 +324,7 @@ class PhotoLinkService implements PhotoLinkServiceInterface {
 	 */
 	private function linkedRow(PhotoLink $link): array {
 		$row        = $link->jsonSerialize();
-		$row['url'] = $this->albumDeepLink(albumName: (string)($row['albumName'] ?? ''));
+		$row['url'] = $this->picker->deepLink(albumName: (string)($row['albumName'] ?? ''));
 
 		return $row;
 	}//end linkedRow()
@@ -341,114 +349,14 @@ class PhotoLinkService implements PhotoLinkServiceInterface {
 			return [];
 		}
 
-		$albums = $this->albumsForUser(mapper: $mapper, uid: $uid);
-
-		return $this->pickerRows(albums: $albums, needle: $this->searchNeedle(search: $search));
+		return $this->picker->rows(mapper: $mapper, uid: $uid, search: $search);
 	}//end getAvailableAlbums()
 
-	/**
-	 * The lower-cased search filter, or null for no filter.
-	 *
-	 * @param string|null $search Optional name-substring filter.
-	 *
-	 * @return string|null
-	 */
-	private function searchNeedle(?string $search): ?string {
-		if ($search === null || $search === '') {
-			return null;
-		}
 
-		return mb_strtolower($search);
-	}//end searchNeedle()
 
-	/**
-	 * Picker rows for the readable albums that pass the filter.
-	 *
-	 * @param iterable<object> $albums NC Photos albums.
-	 * @param string|null      $needle Lower-cased name filter, or null.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function pickerRows(iterable $albums, ?string $needle): array {
-		$out = [];
-		foreach ($albums as $album) {
-			$row = $this->pickerRowFromAlbum(album: $album, needle: $needle);
-			if ($row !== null) {
-				$out[] = $row;
-			}
-		}
 
-		return $out;
-	}//end pickerRows()
 
-	/**
-	 * The user's albums, or none when Photos fails to list them.
-	 *
-	 * @param object $mapper NC Photos AlbumMapper.
-	 * @param string $uid    The user id.
-	 *
-	 * @return iterable<object>
-	 */
-	private function albumsForUser(object $mapper, string $uid): iterable {
-		try {
-			return $mapper->getForUser($uid);
-		} catch (Throwable $e) {
-			$this->runtime->logger()->warning('PhotoLinkService::getAvailableAlbums failed: ' . $e->getMessage());
-			return [];
-		}
-	}//end albumsForUser()
 
-	/**
-	 * Map a single NC Photos album into a picker row, applying the
-	 * optional name filter.
-	 *
-	 * @param object $album An NC Photos `AlbumInfo` instance.
-	 * @param string|null $needle Lower-cased name-substring filter, or null.
-	 *
-	 * @return array<string,mixed>|null The picker row, or null when the
-	 *                                  album is unreadable or filtered out.
-	 */
-	private function pickerRowFromAlbum(object $album, ?string $needle): ?array {
-		$identity = $this->albumIdentity(album: $album);
-		if ($identity === null || $this->matchesNeedle(name: $identity['name'], needle: $needle) === false) {
-			return null;
-		}
-
-		return [
-			'id' => $identity['id'],
-			'name' => $identity['name'],
-			'coverPhotoUrl' => $this->albumDeepLink(albumName: $identity['name']),
-			'photoCount' => null,
-			'url' => $this->albumDeepLink(albumName: $identity['name']),
-		];
-	}//end pickerRowFromAlbum()
-
-	/**
-	 * Read an album's name and id, or null when the album is unreadable.
-	 *
-	 * @param object $album An NC Photos `AlbumInfo` instance.
-	 *
-	 * @return array{name:string,id:int}|null
-	 */
-	private function albumIdentity(object $album): ?array {
-		try {
-			return ['name' => (string)$album->getTitle(), 'id' => (int)$album->getId()];
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end albumIdentity()
-
-	/**
-	 * Whether an album name passes the lower-cased substring filter (always, without one).
-	 *
-	 * @param string      $name   Album name.
-	 * @param string|null $needle Lower-cased filter, or null.
-	 *
-	 * @return bool
-	 */
-	private function matchesNeedle(string $name, ?string $needle): bool {
-		return $needle === null || str_contains(mb_strtolower($name), $needle) === true;
-	}//end matchesNeedle()
 
 	/**
 	 * Whether a link row's cache is older than the stale window.
@@ -515,7 +423,7 @@ class PhotoLinkService implements PhotoLinkServiceInterface {
 
 		return [
 			'name' => (string)$album->getTitle(),
-			'coverPhotoUrl' => $this->albumDeepLink(albumName: (string)$album->getTitle()),
+			'coverPhotoUrl' => $this->picker->deepLink(albumName: (string)$album->getTitle()),
 			'photoCount' => $photoCount,
 			'lastEdited' => $lastEdited,
 		];
@@ -594,20 +502,4 @@ class PhotoLinkService implements PhotoLinkServiceInterface {
 			return null;
 		}
 	}//end countPhotos()
-
-	/**
-	 * Build the NC Photos deep link for an album.
-	 *
-	 * NC Photos routes albums by NAME (`/apps/photos/albums/{name}`), not by the
-	 * numeric id — verified live: `/albums/6` opens an empty "Album 6", while
-	 * `/albums/{name}` opens the real album. The name is URL-encoded so spaces
-	 * survive as a single path segment.
-	 *
-	 * @param string $albumName The album name.
-	 *
-	 * @return string
-	 */
-	private function albumDeepLink(string $albumName): string {
-		return $this->urlGenerator->linkToRoute('photos.page.index') . 'albums/' . rawurlencode($albumName);
-	}//end albumDeepLink()
 }//end class

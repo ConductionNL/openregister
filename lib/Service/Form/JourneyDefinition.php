@@ -91,6 +91,13 @@ final class JourneyDefinition {
 	private array $steps = [];
 
 	/**
+	 * Reads the field names out of field entries and write mappings.
+	 *
+	 * @var JourneyFieldNames
+	 */
+	private readonly JourneyFieldNames $names;
+
+	/**
 	 * Read a journey body.
 	 *
 	 * @param string               $id   The journey object's uuid.
@@ -102,6 +109,7 @@ final class JourneyDefinition {
 		public readonly string $id,
 		public readonly array $body,
 	) {
+		$this->names = new JourneyFieldNames();
 		foreach ((array)($body['steps'] ?? []) as $step) {
 			$stepId = $this->stepIdOf(step: $step);
 			if ($stepId !== null && isset($this->steps[$stepId]) === false) {
@@ -122,23 +130,9 @@ final class JourneyDefinition {
 			return null;
 		}
 
-		return $this->nonEmptyString(value: $step['id'] ?? null);
+		return $this->names->nonEmptyString(value: $step['id'] ?? null);
 	}//end stepIdOf()
 
-	/**
-	 * The value when it is a non-empty string, otherwise null.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string|null The string.
-	 */
-	private function nonEmptyString(mixed $value): ?string {
-		if (is_string($value) === true && $value !== '') {
-			return $value;
-		}
-
-		return null;
-	}//end nonEmptyString()
 
 	/**
 	 * The declared access, or null when absent or not one of the accepted values.
@@ -238,49 +232,17 @@ final class JourneyDefinition {
 	public function fieldsOf(string $stepId): array {
 		$names = [];
 		foreach ((array)($this->step(stepId: $stepId)['fields'] ?? []) as $field) {
-			$names[] = $this->fieldName(field: $field);
+			$names[] = $this->names->nameOf(field: $field);
 		}
 
 		foreach ($this->writesOf(stepId: $stepId) as $write) {
-			$names = array_merge($names, $this->writeFieldNames(write: $write));
+			$names = array_merge($names, $this->names->writeFieldNames(write: $write));
 		}
 
 		return array_values(array_unique(array_filter($names, static fn (?string $name): bool => $name !== null && $name !== '')));
 	}//end fieldsOf()
 
-	/**
-	 * The field names a write's mapping reads, without a repeating write's item fields.
-	 *
-	 * @param array<string, mixed> $write The write.
-	 *
-	 * @return list<string|null> The names; null for a nameless entry.
-	 */
-	private function writeFieldNames(array $write): array {
-		$repeats = is_string($write['forEach'] ?? null) === true && trim($write['forEach']) !== '';
-		$names   = [];
-		foreach ((array)(($write['mapping'] ?? [])['fields'] ?? []) as $field) {
-			$name = $this->fieldName(field: $field);
-			if ($repeats === true && $this->isItemField(name: $name) === true) {
-				// An item's own field, read from the list answer, not asked.
-				continue;
-			}
 
-			$names[] = $name;
-		}
-
-		return $names;
-	}//end writeFieldNames()
-
-	/**
-	 * Whether a field name addresses a list item's own field (`item.<key>`).
-	 *
-	 * @param string|null $name The field name.
-	 *
-	 * @return bool True for an item field.
-	 */
-	private function isItemField(?string $name): bool {
-		return $name !== null && str_starts_with($name, self::ITEM_PREFIX) === true;
-	}//end isItemField()
 
 	/**
 	 * The field names in scope at a step: those it and every step before it declare.
@@ -363,7 +325,7 @@ final class JourneyDefinition {
 	 */
 	private function fieldDeclarationOf(string $stepId, string $name): array|string|null {
 		foreach ((array)($this->step(stepId: $stepId)['fields'] ?? []) as $field) {
-			if ($this->fieldName(field: $field) === $name) {
+			if ($this->names->nameOf(field: $field) === $name) {
 				return $field;
 			}
 		}
@@ -447,41 +409,4 @@ final class JourneyDefinition {
 
 		return is_array($when) === true && $conditions->holds(condition: $when, values: $answers) === true;
 	}//end ruleHolds()
-
-	/**
-	 * A field entry's name: the string itself, or its `field`, `key` or `name`.
-	 *
-	 * @param mixed $field The entry.
-	 *
-	 * @return string|null The name, or null when it has none.
-	 */
-	private function fieldName(mixed $field): ?string {
-		if (is_string($field) === true) {
-			return $field;
-		}
-
-		if (is_array($field) === false) {
-			return null;
-		}
-
-		return $this->firstNamingKey(field: $field);
-	}//end fieldName()
-
-	/**
-	 * A field map's name: its first non-empty `field`, `key` or `name`.
-	 *
-	 * @param array<string, mixed> $field The entry.
-	 *
-	 * @return string|null The name, or null when it has none.
-	 */
-	private function firstNamingKey(array $field): ?string {
-		foreach (['field', 'key', 'name'] as $key) {
-			$name = $this->nonEmptyString(value: $field[$key] ?? null);
-			if ($name !== null) {
-				return $name;
-			}
-		}
-
-		return null;
-	}//end firstNamingKey()
 }//end class

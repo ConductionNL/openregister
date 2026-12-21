@@ -49,6 +49,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintDeclarations
  *
  * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-new-magic-table-gets-its-standard-indexes-in-one-statement
  */

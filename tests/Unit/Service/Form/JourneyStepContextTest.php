@@ -20,6 +20,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Form\JourneyStepContext
  * @uses \OCA\OpenRegister\Service\Form\JourneyDefinition
+ * @uses   \OCA\OpenRegister\Service\Form\JourneyFieldNames
  */
 final class JourneyStepContextTest extends TestCase {
 

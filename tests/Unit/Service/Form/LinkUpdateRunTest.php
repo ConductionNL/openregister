@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Form\LinkUpdateRun
  * @uses   \OCA\OpenRegister\Service\Sharing\LinkJourneyGuard
  * @uses   \OCA\OpenRegister\Service\Form\JourneyDefinition
+ * @uses   \OCA\OpenRegister\Service\Form\JourneyFieldNames
  * @uses   \OCA\OpenRegister\Exception\FormSubmitRefusedException
  * @uses   \OCA\OpenRegister\Db\AccessLink
  * @uses   \OCA\OpenRegister\Db\AccessLink\AccessLinkFieldTypes

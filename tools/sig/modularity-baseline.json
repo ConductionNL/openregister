@@ -2016,6 +2016,7 @@
   "lib/Service/File/OcrWords.php",
   "lib/Service/File/UrlFetchRefused.php",
   "lib/Service/Form/JourneyDefinition.php",
+  "lib/Service/Form/JourneyFieldNames.php",
   "lib/Service/Form/LocalConditionEvaluator.php",
   "lib/Service/Interaction/AddressedObject.php",
   "lib/Service/Lifecycle/TransitionActor.php",

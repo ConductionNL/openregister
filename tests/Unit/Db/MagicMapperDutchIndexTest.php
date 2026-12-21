@@ -42,6 +42,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintDeclarations
  *
  * @spec openspec/specs/zoeken-filteren/spec.md
  * @uses \OCA\OpenRegister\Service\Search\TextSearchSql

@@ -38,6 +38,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintDeclarations
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
  * @uses \OCA\OpenRegister\Db\MagicMapper\SearchFolding
  * @uses \OCA\OpenRegister\Db\Schema

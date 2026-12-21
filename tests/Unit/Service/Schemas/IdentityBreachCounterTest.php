@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(IdentityBreachCounter::class)]
 #[UsesClass(UniqueConstraintEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintDeclarations::class)]
 #[UsesClass(Schema::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]

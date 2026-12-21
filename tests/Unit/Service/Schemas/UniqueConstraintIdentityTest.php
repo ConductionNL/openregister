@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * Which constraint is a schema's identity, which identity declarations are refused, and an object's key.
  *
  * @covers \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintDeclarations
  */
 final class UniqueConstraintIdentityTest extends TestCase {
 

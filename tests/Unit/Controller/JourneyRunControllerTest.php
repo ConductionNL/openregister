@@ -46,6 +46,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Controller\JourneyRunController
  * @uses \OCA\OpenRegister\Service\Form\JourneyRunService
  * @uses \OCA\OpenRegister\Service\Form\JourneyDefinition
+ * @uses   \OCA\OpenRegister\Service\Form\JourneyFieldNames
  * @uses \OCA\OpenRegister\Service\Form\LocalConditionEvaluator
  * @uses \OCA\OpenRegister\Service\Form\FormSubmission
  * @uses \OCA\OpenRegister\Service\Form\FormSubmitter
