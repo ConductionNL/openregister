@@ -61,6 +61,7 @@ and its first failure in that period.
 - **GIVEN** an enabled recurring job
 - **WHEN** an administrator disables it
 - **THEN** it has no next due time and does not run
+- @e2e exclude scheduling logic with no screen of its own; asserted by phpunit:Service\Operations\JobScheduleServiceTest::testADisabledJobHasNoNextDueTimeAndMayNotRun
 
 #### Scenario: repeated failures alert the administrators
 
