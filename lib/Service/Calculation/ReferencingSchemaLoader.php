@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Calculation;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use Throwable;
 
 /**
@@ -44,10 +44,10 @@ final class ReferencingSchemaLoader {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface $catalog The schema store.
+	 * @param RegisterSchemaCatalogInterface $catalog The schema store.
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 	) {
 	}//end __construct()
 
