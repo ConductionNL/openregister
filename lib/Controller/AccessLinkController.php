@@ -258,7 +258,10 @@ class AccessLinkController extends Controller {
 			return $this->rejected();
 		}
 
-		$this->domain->links->recordUse(link: $act->link, use: $this->holderRequest->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $act->object));
+		$this->domain->links->recordUse(
+			link: $act->link,
+			use: $this->holderRequest->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $act->object)
+		);
 
 		return $response;
 	}//end download()
@@ -313,7 +316,10 @@ class AccessLinkController extends Controller {
 			return $this->answers->badRequest(message: 'The comment could not be saved.');
 		}
 
-		$this->domain->links->recordUse(link: $act->link, use: $this->holderRequest->useOf(act: AccessLinkServiceInterface::ACT_COMMENT, object: $act->object));
+		$this->domain->links->recordUse(
+			link: $act->link,
+			use: $this->holderRequest->useOf(act: AccessLinkServiceInterface::ACT_COMMENT, object: $act->object)
+		);
 
 		return new JSONResponse($note, Http::STATUS_CREATED);
 	}//end postComment()
