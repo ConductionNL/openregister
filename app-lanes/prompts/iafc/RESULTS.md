@@ -16,3 +16,8 @@ No merges (WORKER.md top rule 3, coordinator decision 19:2xZ): this lane readies
 - Part A: openregister#16618 opened (non-draft) from feature/wp11-structured-mapping-results, main merged in (a22778ae; component/area files identical to #16593's), Twig 87 OK, *Mapping* 538 OK, K21/ComponentDependencyRules/ComponentDefinition OK, phpcs 0 errors and phpstan clean on changed files. Body: integriq#4993 link, scalar decision + open question, findings F14-F16.
 - Part B: #16593 steps 1-3 and 5 done (see iafc-merge-train entry); body updated: merge #16618 first.
 - Not run: full composer check:strict static stages (psalm/phpmd) on either branch; CI covers them.
+## Coordinator merge round, 2026-12-21 about 22:30 (laptop)
+- MERGED openregister #16592 (sync nodes), #16594 (explode keep), #16618 (WP11 structured mapping results) and #16593 (mapping traps). For #16593 the coordinator wrapped the one new phpcs red (`MappingTwigInstaller`, 169 characters) and merged main; locally phpcs 0, Twig 87 OK, Mapping/K21/Component 927 OK.
+- Inherited CI reds on every recent PR, merged ones included: Newman API Test Suite, ratchet, phpmd, Security (composer). Main itself is also red on PHPUnit shards and format.
+- Lane iafc-wp14-sync-nodes: #16592 is merged. Its remaining unit-ratchet splits become a follow-up PR on main, not a change to #16592.
+- Lane iafc-wp15-tokens: merge main into your branch (it contains #16592, now merged).
