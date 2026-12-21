@@ -934,3 +934,4 @@
 2026-12-21T05:00:56Z dd-7 end portal-boards-conduction-1220 DRAFT portaliq#4844 SLA Plus chip (PHPUnit/render pending)
 - 2026-12-21T05:00:56Z dd-7 run-end 53m reason:other: time used (45+ min), lane work pushed as draft lanes:portal-boards-conduction-1220
 2026-12-21T05:09:17Z dd-6 end or-phpmd-static StaticAccess: 5->0 on touched (#16562)
+2026-12-21T05:09:45Z dd-5 end cov-integriq-a-m scenarios:231->202 integriq#4973
