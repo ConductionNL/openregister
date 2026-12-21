@@ -104,3 +104,6 @@
 2026-12-21T14:43:30Z rn-8 end or-phpmd-size sweep only: 29 or-phpmd PRs mergeable, no code
 - 2026-12-21T14:43:30Z rn-8 run-end 27m reason:other: portal-signin-1221 finished (READY portaliq#4885 + design-system#1586); or-phpmd-size swept (no conflicts) but ~18 min cannot reach a ratchet-checked push on openregister (clone+composer+phpmd >15 min per lane notes) lanes:portal-signin-1221,or-phpmd-size(sweep),integriq-github-app-connection-1220+integriq-jira-tempo-sync-1220(waiting refreshed)
 2026-12-21T15:22:26Z rn-8 start
+2026-12-21T15:49:59Z rn-8 end or-phpmd-size-2 TooManyPublicMethods: 2->0 on touched (#16604)
+- 2026-12-21T15:49:59Z rn-8 run-end 27m reason:other: PR opened at ~35m after a 20-min source-only composer install; no other lane fits the remaining minutes on openregister (phpmd/Architecture suite >8 min each) lanes:or-phpmd-size-2
+- 2026-12-21T15:50:38Z rn-8 run-end 28m reason:other: (supersedes the 15:49Z line) #16604 done; re-leased and checked OrganisationService, but its only uncalled publics are interface methods and the TMM-85 split does not fit the ~10 min left lanes:or-phpmd-size-2

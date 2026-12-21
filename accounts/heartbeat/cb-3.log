@@ -48,3 +48,7 @@
 2026-12-21T14:50:58Z cb-3 start
 2026-12-21T14:51:44Z cb-3 end widget-title-lines-1221 nextcloud-vue#3639 draft, live verify open
 - 2026-12-21T14:51:44Z cb-3 run-end 14m reason:other: stopping early, the lane needs a live Nextcloud with the conduction templates to verify and that did not fit; draft PR pushed lanes:widget-title-lines-1221
+2026-12-21T15:50:30Z cb-3 start
+2026-12-21T16:11:26Z cb-3 end or-phpmd-coupling-2 CBO: FlowTriggerValidator 18->0; guard TMM cleared (#16605)
+- 2026-12-21T16:11:26Z cb-3 run-end 21m reason:context-full lanes:or-phpmd-coupling-2
+- 2026-12-21T16:11:38Z cb-3 correction: the run-end line above was premature (21m, not context-full); continuing on or-phpmd-coupling-2
