@@ -486,3 +486,9 @@
 
 ## 2026-12-21T08:33:05Z cb-1 (sonnet, app-decidiq), goal 1 check only
 - main 9190287c CI: only red jobs are Frontend Check (check:schema-l10n) and Quality Report; #3145 fixes the first, it is non-draft and blocked on CI. No CONFLICTING open PR (3145/3144/3139/3138/3133/3069 all blocked, not conflicting). Goals 2-4 not touched.
+
+## 2026-12-21T09:15:22Z rn-6 (sonnet, app-decidiq)
+- Goal 1: main 9190287c reds are only Frontend Check (schema-l10n, fixed by #3145) and Quality Report; promotion #3138 head e9fd8d5 CI still queued, so its reds are not re-read. No CONFLICTING PR.
+- Goal 4: decidiq#3146 (feature/refactor-decidiq-units-rn6-1221 -> feature/refactoring, NON-DRAFT): six units split to NLOC<=15 / McCabe<=5 / <=2 params (MemberImportService::matchEmails, ApprovalRouteStepMapper::actorsOf, PublicationPayloadService::renderAttendance, AuthorityHolders::heldBy, FullExportService::readAll, RoleGroupMapping::overview). Ratchet vs feature/refactoring: 17 changed units, 0 findings. Touched tests green. Full tests/Unit: 3 failures in LeafLoadStrategyCapabilityTest, identical on the unchanged base (not this change).
+- Only units with <=2 params can be touched without a ratchet finding (a changed unit with 3+ params is a finding). Candidates left with CCN 7, <=2 params: OpenApprovalGuard::routesFromOpenTasks, ApprovalRouteService::routesWithStagesFor, MeetingFileService::markConfidential, MeetingReminderService::remindMeeting, SpeakingRequestService::register, TranscriptionSourceResolver::listTalkRecordings, OpenRegisterApprovalFlowGateway::routeTasksOn. Also ApprovalRouteStepMapper::orderedSteps (CCN 7) can reuse the new orderOf().
+- Fast PHPUnit route here: /tmp/phpunit10.phar + vendor/autoload.php shim (nc 3rdparty autoload + opis from a scratch composer dir + own PSR-4 loader for OCA\Decidiq and OCP).
