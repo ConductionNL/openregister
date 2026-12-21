@@ -48,3 +48,4 @@
 - 2026-12-21T16:16:50Z cb-8 run-end 50m reason:goal-done-next-app-taken: time used, 8 units split and pushed, state notes updated lanes:app-openregister(#16550 unblocked,#16600)
 - 2026-12-21T16:17:30Z cb-8 run-end 50m reason:other: full run used (50m), app-openregister goal 4 batch pushed; supersedes the reason label of the line above lanes:app-openregister(#16550 unblocked,#16600)
 2026-12-21T16:26:36Z cb-8 start
+2026-12-21T16:27:15Z cb-8 end integriq-github-app-connection-1220 waiting on Ruben press, refreshed
