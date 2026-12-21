@@ -370,3 +370,8 @@
 - learniq#3540 (feature/perf-learniq-compliance-owner-index -> feature/performance, non-draft, stacked on #3538): compliance roll-up owner index (synthetic ownership step 300/725/1500 rows 636->3 ms, 5000/15000/30000 295 s->101 ms; golden byte-identical) + CourseDayRows::many() pages past 500; full unit 9339 OK.
 - Composer route (composer-local, --prefer-source) took ~14 min in this sandbox; start it in the background first.
 - Next perf: other CourseDay/ExamRegistration readers outside CourseDayRows still ask limit 500 without paging (e.g. FirstTodayReader, RollCallReader, PupilPageReader, PrivacyGovernance, HourWeekListeners per their tests): check each for the same cut.
+
+## 2026-12-21T10:53:09Z rn-3 (sonnet) perf-learniq
+- learniq#3541 (feature/perf-learniq-paging-readers -> feature/performance, non-draft, stacked on #3540): EmployerBookingProjection::many() and ReportPeriodLocks::governing() now page past 500 rows (a late report period never governed an entry); paging tests mutation-checked.
+- Left at limit 500, judged unlikely to exceed a page: CheckInService::openWindows, LessonNextStepController (lessons per course), BpvHoursReminder (placements per coach), TrainerStepTasks::rows, ElectiveLessonRows::storedRows (rows per offer).
+- SETUP: PHPUnit in the sandbox resolves to 11 with ^10.5||^11; pin ^10.5 or PortalFakeRegister tests error (getMockBuilder protected). Mini composer (phpunit, ocp dev-stable32, vobject, opis, console) installs in ~4 min.
