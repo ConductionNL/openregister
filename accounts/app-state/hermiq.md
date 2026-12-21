@@ -332,3 +332,9 @@
 - Next candidates: CustomToolInvoker (21 methods, several units CCN 6-8: check class complexity first), ApprovalPreviewBuilder::titleOf/grantedTools, AgentTemplateService::resolveSkillRefs, ParallelDelegation::run, SkillBundleSerializer::normaliseName.
 - 2026-12-21T00:48:57Z cb-3 (sonnet, app-hermiq): main 0b95344f red only on psalm (DashboardPageState UnusedMethod) and the Quality Report that follows it; fix already open as hermiq#2514 (non-draft, CI pending). No code change by me.
 - 2026-12-21T00:59Z rn-3 addendum: #2515 now also holds ToolAccessRequestService::collectMatches, ApprovalPreviewBuilder::titleOf, ParallelDelegation::run, EvalRunStore::findPreviousCompletedRun (+ EvalRunStorePreviousRunTest, the method had no test). Lizard CCN counts a `catch` and each `??`; moving a closure out to a private method is what lowers it. Goal 2 (UI/Playwright scenarios) and the remaining ~260 units are untouched. Avoid the files of #2514/#2515.
+
+## 2026-12-21T02:30Z cb-5 (sonnet, app-hermiq)
+- Goal 1: main green (last ci runs success/skipped, only dependabot + #2469 WITHDRAWN + #2516 workflow-sync open into main).
+- Goal 4: hermiq PR (feature/sig-units-hermiq-1221-cb5 -> feature/refactoring, non-draft): SessionLinks::linksOf (cleanLink + optionalFields), RestorePlanner::plan (planFromFile). Mutants killed; ReasoningOllamaChatTest 2 failures are sandbox and unrelated.
+- TRAP: `git checkout <file>` to undo a mutant also drops your uncommitted refactor of that file; copy to /tmp first. Psalm on single files reports UnusedBaselineEntry (artifact).
+- Next: SessionLinks::objectLink/fileLabel, RestorePlanner::stateAt/planBackupSchema, ApprovalService units (CCN 6-9), ScheduleService (37 units).
