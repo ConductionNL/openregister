@@ -513,3 +513,7 @@
 ## 2026-12-21T12:54:33Z cc-1 (sonnet) app-integriq run
 - Goal 1: the two CONFLICTING PRs are unblocked by merging main in (no rebase). #4888 (3789e8174): kept both sides in FlowNodeSupport (assertOptionalPaths + main's isPathList) and ContractCommitNode (optional-path list now includes notePosition, fieldHashesPosition); tests/Unit/Flow OK. #4971 feature/refactoring (920b6486a): AuthenticationService ctor docblock merged with main's SignedJwtExchange param; full tests/Unit 15137 OK (253 skipped, no OR checkout). Others (4884-5001) mergeable, blocked on review/checks only. Main CI latest push run still queued/cancelled chain; no failure seen.
 - Goals 2-4 not touched. Note: this session needed add_repo(push) for integriq; composer-local install took ~5 min.
+
+## 2026-12-21T12:55:50Z rn-7 (opus), cov-integriq-a-m
+- No PR: 16 title-matched a-m scenarios (connection-registry x9, lti x2, consumer x2, eudi, migration, delivery) all hold, but gate-19 (322) already credits them (one was cited by a running e2e test), so links would add nothing. Candidates must come from the gate's '— missing @e2e' list; its biggest a-m-ish groups: dso-omgevingsloket 34, flow-orchestration 24, digital-post-adapter 12.
+- Sandbox: PHPUnit needs vendor/conduction/hydra-gates/hydra-gates/contracts (symlink a ConductionNL/.github clone) plus opis/json-schema.

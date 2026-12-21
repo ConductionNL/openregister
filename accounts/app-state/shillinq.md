@@ -397,3 +397,6 @@
 - Drift: journal-entries expense-claim refusal does not name ExpenseClaimEntry; purchase-order-3way no-mail-channel button text untested.
 - The title matcher (>=75%) listed ~100 a-m candidates; I read about 30 (exact-name ones first) and 19 held. Unread candidates remain in that list (icp-opgaaf VatNumberCheckTest x2, purchase-order-3way approval hand-over, vat-btw-filing KOR/reverse charge, period-close audit lock, inventory NRV/moving average, contract renewal successor, fees-payments contract leaf x2).
 - Sandbox: add opis/json-schema 2.6.3 to the reduced dev install, several register-schema tests need it.
+
+## 2026-12-21T12:55:50Z rn-7 CORRECTION to the two rn-7 entries above
+- gate-19 showed the linked scenarios already cited by running Playwright tests: #4103 now 1 link (1663->1662), #4102 has no net change (WITHDRAWN, draft). Use the gate's '— missing @e2e' list as candidates.
