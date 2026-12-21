@@ -34,6 +34,8 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\ObjectLookupFailedException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -85,6 +87,51 @@ class MagicMapperUpdateNeedsStoredRowTest extends TestCase {
 		$this->expectException(ObjectLookupFailedException::class);
 		$mapper->update(entity: $entity, register: $register, schema: $schema);
 	}//end testUpdateIsRefusedWhenTheStoredRowCannotBeRead()
+
+	public function testAHookThatStopsTheUpdateRefusesItBeforeAnyRowIsWritten(): void {
+		$events = $this->createMock(IEventDispatcher::class);
+		$events->expects($this->once())->method('dispatchTyped')->willReturnCallback(
+			static function (object $event): void {
+				if ($event instanceof ObjectUpdatingEvent) {
+					$event->setErrors(['message' => 'frozen by hook']);
+					$event->stopPropagation();
+				}
+			}
+		);
+
+		$mapper = $this->getMockBuilder(MagicMapper::class)
+			->setConstructorArgs(
+				[
+					$this->createMock(IDBConnection::class),
+					new MagicMapperLookups($this->createMock(SchemaMapper::class), $this->createMock(RegisterMapper::class), $this->container()),
+					new MagicMapperIdentity($this->createMock(IUserSession::class), $this->createMock(IGroupManager::class), $this->createMock(IUserManager::class)),
+					new MagicMapperRuntime(
+						$this->createMock(IConfig::class),
+						$this->createMock(IAppConfig::class),
+						$events,
+						$this->createMock(LoggerInterface::class)
+					),
+				]
+			)
+			->onlyMethods(['ensureTableForRegisterSchema', 'saveObjectToRegisterSchemaTable'])
+			->getMock();
+		$mapper->expects($this->never())->method('ensureTableForRegisterSchema');
+		$mapper->expects($this->never())->method('saveObjectToRegisterSchemaTable');
+
+		$register = new Register();
+		$register->setId(1);
+		$schema = new Schema();
+		$schema->setId(2);
+		$entity = new ObjectEntity();
+		$entity->setUuid('5b1f1a1e-0000-4000-8000-000000000002');
+
+		try {
+			$mapper->updateObjectEntity(entity: $entity, register: $register, schema: $schema, oldEntity: new ObjectEntity());
+			$this->fail('A hook that stops the update refuses it.');
+		} catch (HookStoppedException $e) {
+			$this->assertSame('frozen by hook', $e->getMessage());
+		}
+	}//end testAHookThatStopsTheUpdateRefusesItBeforeAnyRowIsWritten()
 
 	private function container(): ContainerInterface {
 		$container = $this->createMock(ContainerInterface::class);

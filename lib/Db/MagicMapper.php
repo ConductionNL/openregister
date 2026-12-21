@@ -8925,79 +8925,16 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function updateObjectIn(RegisterSchema $table, MagicObjectChange $change): ObjectEntity {
-		$register  = $table->register;
-		$schema    = $table->schema;
-		$entity    = $change->entity;
-		$oldEntity = $change->oldEntity;
-
+		$entity = $change->entity;
 		$this->refusePartialRead(entity: $entity);
-
-		// Use provided oldEntity or fetch from database.
-		$oldObject = $oldEntity;
-		if ($oldEntity === null) {
-			$oldObject = $this->findInRegisterSchemaTable(
-				identifier: $entity->getUuid(),
-				register: $register,
-				schema: $schema,
-				// Internal pre-update read of the existing row: bypass
-				// access-control filtering (authorization for the update is
-				// enforced upstream by the lock/permission guards).
-				_rbac: false,
-				_multitenancy: false
-			);
-		}
 
 		$this->logger->debug(
 			message: '[MagicMapper] updateObjectEntity called - UUID: ' . $entity->getUuid(),
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
 
-		// Dispatch updating event (pre-save hook).
-		$updatingEvent = new ObjectUpdatingEvent(newObject: $entity, oldObject: $oldObject);
-		$this->eventDispatcher->dispatchTyped($updatingEvent);
-
-		// Check if a hook stopped propagation (reject mode).
-		if ($updatingEvent->isPropagationStopped() === true) {
-			throw new HookStoppedException(
-				message: (string)($updatingEvent->getErrors()['message'] ?? 'Object update rejected by hook'),
-				errors: $updatingEvent->getErrors()
-			);
-		}
-
-		// Merge modified data from hooks if any.
-		$modifiedData = $updatingEvent->getModifiedData();
-		if (empty($modifiedData) === false) {
-			$objectData = $entity->getObject();
-			$entity->setObject(array_merge($objectData, $modifiedData));
-		}
-
-		// Ensure table has all required columns before updating (e.g. _tmlo added after table was created).
-		$this->ensureTableForRegisterSchema(register: $register, schema: $schema);
-
-		$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
-		$uuid = $entity->getUuid();
-
-		if ($uuid === null) {
-			throw new Exception('Cannot update object entity without UUID');
-		}
-
-		$this->logger->debug(
-			message: '[MagicMapper] Updating object entity in register+schema table',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'uuid' => $uuid,
-				'tableName' => $tableName,
-			]
-		);
-
-		// Convert entity to array for table storage.
-		$objectArray = $this->withStoredExpiry(entity: $entity);
-
-		// Update in table.
-		$this->saveObjectToRegisterSchemaTable(
-			write: new MagicRowWrite(objectData: $objectArray, register: $register, schema: $schema, tableName: $tableName)
-		);
+		$this->dispatchUpdatingEvent(entity: $entity, oldObject: $this->storedObjectForUpdate(table: $table, change: $change));
+		$this->writeUpdatedRow(table: $table, entity: $entity);
 
 		// The re-read that used to sit here is gone, and nothing is lost with it.
 		//
@@ -9018,10 +8955,119 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// ~5.9 MB of serialised backtrace per occurrence. On every object update.
 		// The entity does lose the keys the row could not hold (#3673).
 		$this->droppedProperties ??= new MagicDroppedProperties(logger: $this->logger);
-		$this->droppedProperties->forgetOn(entity: $entity, schema: $schema);
+		$this->droppedProperties->forgetOn(entity: $entity, schema: $table->schema);
 
 		return $entity;
 	}//end updateObjectIn()
+
+	/**
+	 * The object as stored before an update: the one supplied, or a read of its row.
+	 *
+	 * @param RegisterSchema    $table  The register and schema whose table holds the object.
+	 * @param MagicObjectChange $change The object to write and, when known, the object as stored.
+	 *
+	 * @return ObjectEntity|null The stored object.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function storedObjectForUpdate(RegisterSchema $table, MagicObjectChange $change): ?ObjectEntity {
+		if ($change->oldEntity !== null) {
+			return $change->oldEntity;
+		}
+
+		return $this->findInRegisterSchemaTable(
+			identifier: $change->entity->getUuid(),
+			register: $table->register,
+			schema: $table->schema,
+			// Internal pre-update read of the existing row: bypass
+			// access-control filtering (authorization for the update is
+			// enforced upstream by the lock/permission guards).
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end storedObjectForUpdate()
+
+	/**
+	 * Dispatch the updating event (pre-save hook), refuse the update when a
+	 * hook stopped it, and merge the data hooks modified into the entity.
+	 *
+	 * @param ObjectEntity      $entity    The object about to be written.
+	 * @param ObjectEntity|null $oldObject The object as stored.
+	 *
+	 * @return void
+	 *
+	 * @throws HookStoppedException When a hook rejected the update.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function dispatchUpdatingEvent(ObjectEntity $entity, ?ObjectEntity $oldObject): void {
+		$updatingEvent = new ObjectUpdatingEvent(newObject: $entity, oldObject: $oldObject);
+		$this->eventDispatcher->dispatchTyped($updatingEvent);
+
+		// Check if a hook stopped propagation (reject mode).
+		if ($updatingEvent->isPropagationStopped() === true) {
+			throw new HookStoppedException(
+				message: (string)($updatingEvent->getErrors()['message'] ?? 'Object update rejected by hook'),
+				errors: $updatingEvent->getErrors()
+			);
+		}
+
+		// Merge modified data from hooks if any.
+		$modifiedData = $updatingEvent->getModifiedData();
+		if (empty($modifiedData) === false) {
+			$entity->setObject(array_merge($entity->getObject(), $modifiedData));
+		}
+	}//end dispatchUpdatingEvent()
+
+	/**
+	 * Write the entity's row to its register+schema table.
+	 *
+	 * @param RegisterSchema $table  The register and schema whose table holds the object.
+	 * @param ObjectEntity   $entity The object to write.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When the entity has no UUID.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function writeUpdatedRow(RegisterSchema $table, ObjectEntity $entity): void {
+		// Ensure table has all required columns before updating (e.g. _tmlo added after table was created).
+		$this->ensureTableForRegisterSchema(register: $table->register, schema: $table->schema);
+
+		$tableName = $this->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema);
+		if ($entity->getUuid() === null) {
+			throw new Exception('Cannot update object entity without UUID');
+		}
+
+		$this->logUpdatingRow(entity: $entity, tableName: $tableName);
+
+		$this->saveObjectToRegisterSchemaTable(
+			write: new MagicRowWrite(
+				objectData: $this->withStoredExpiry(entity: $entity),
+				register: $table->register,
+				schema: $table->schema,
+				tableName: $tableName
+			)
+		);
+	}//end writeUpdatedRow()
+
+	/**
+	 * Log that an object's row is about to be updated.
+	 *
+	 * @param ObjectEntity $entity    The object being written.
+	 * @param string       $tableName The table holding its row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function logUpdatingRow(ObjectEntity $entity, string $tableName): void {
+		$this->logger->debug(
+			message: '[MagicMapper] Updating object entity in register+schema table',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $entity->getUuid(), 'tableName' => $tableName]
+		);
+	}//end logUpdatingRow()
 
 	/**
 	 * Refuse to write back an entity that holds only part of its row.
