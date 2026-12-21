@@ -63,11 +63,8 @@ use Throwable;
  * (NC core sharing is always available), storage='query-time'.
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Provider exposes list/delete/health plus the
- * share-walk helpers (normaliseShare, mapServiceRow); each serves a distinct phase of the
+ * share-walk helpers (sharesOf, serviceRows); each serves a distinct phase of the
  * query-time share-walk and cannot be combined.
- * @SuppressWarnings(PHPMD.UnusedPrivateMethod)      mapServiceRow() is used as a callable in
- * array_map([$this, 'mapServiceRow'], ...) — PHPMD does not trace callable-array references
- * and incorrectly flags it as unused.
  */
 class SharesProvider extends CoreIntegrationProvider {
 
@@ -98,13 +95,6 @@ class SharesProvider extends CoreIntegrationProvider {
 	private readonly ObjectShareLookup $shares;
 
 	/**
-	 * Maps a Nextcloud share to the leaf-row contract.
-	 *
-	 * @var ShareLeafRow
-	 */
-	private readonly ShareLeafRow $leafRows;
-
-	/**
 	 * Constructor.
 	 *
 	 * The optional container argument is for unit tests only; production uses
@@ -120,8 +110,7 @@ class SharesProvider extends CoreIntegrationProvider {
 		private IL10N $l10n,
 		?ContainerInterface $container = null,
 	) {
-		$this->shares   = new ObjectShareLookup(container: $container);
-		$this->leafRows = new ShareLeafRow();
+		$this->shares = new ObjectShareLookup(container: $container);
 	}//end __construct()
 
 	#[\Override]
@@ -240,7 +229,7 @@ class SharesProvider extends CoreIntegrationProvider {
 
 		try {
 			$serviceRows = $service->getLinkedShares($objectId);
-			return array_map([$this, 'mapServiceRow'], $serviceRows);
+			return array_map([new ShareRow(), 'fromServiceRow'], $serviceRows);
 		} catch (Throwable $e) {
 			// Fall through to the local walk.
 			return null;
@@ -320,7 +309,7 @@ class SharesProvider extends CoreIntegrationProvider {
 		$rows = [];
 		foreach (self::SHARE_TYPES as $type) {
 			foreach ($this->sharesOfType(run: $run, type: $type) as $share) {
-				$row = $this->leafRows->of(share: $share, userId: $run->userId);
+				$row = (new ShareRow())->normalise(share: $share, userId: $run->userId);
 				if ($row !== null) {
 					$rows[] = $row;
 				}
@@ -348,52 +337,6 @@ class SharesProvider extends CoreIntegrationProvider {
 			return [];
 		}
 	}//end sharesOfType()
-
-	/**
-	 * Map a ShareLinkService row to the registry widget's row contract.
-	 *
-	 * The service exposes the Tier-2 shape (`shareId` / `fileId` /
-	 * `shareWithDisplayName` / `createdAt`); the registry widget expects
-	 * `id` / `url` / `data`. This adapter bridges the two without a
-	 * second IManager walk.
-	 *
-	 * @param array<string,mixed> $row Service row.
-	 *
-	 * @return array<string,mixed> Widget row.
-	 */
-	private function mapServiceRow(array $row): array {
-		$fileId = (int)($row['fileId'] ?? 0);
-
-		return self::serviceRowTerms(row: $row) + [
-			'nodeName' => (string)($row['fileName'] ?? ''),
-			'canRevoke' => (bool)($row['canRevoke'] ?? false),
-			'url' => $this->leafRows->filesUrl(nodeId: $fileId),
-			'data' => [
-				'id' => (string)($row['shareId'] ?? ''),
-				'nodeId' => $fileId,
-			],
-		];
-	}//end mapServiceRow()
-
-	/**
-	 * The id, recipient, permissions and dates of a ShareLinkService row, in widget-row order.
-	 *
-	 * @param array<string,mixed> $row Service row.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private static function serviceRowTerms(array $row): array {
-		return [
-			'id' => (string)($row['shareId'] ?? ''),
-			'shareType' => (int)($row['shareType'] ?? 0),
-			'shareWith' => (string)($row['shareWith'] ?? ''),
-			'shareWithDisplayname' => (string)($row['shareWithDisplayName'] ?? ''),
-			'permissions' => (int)($row['permissions'] ?? 0),
-			'passwordProtected' => (bool)($row['passwordProtected'] ?? false),
-			'expiration' => $row['expiration'] ?? null,
-			'stime' => $row['createdAt'] ?? null,
-		];
-	}//end serviceRowTerms()
 
 	/**
 	 * Mint a public token-based "track your case" link to the object.
@@ -634,4 +577,5 @@ class SharesProvider extends CoreIntegrationProvider {
 			'message' => $message,
 		];
 	}//end healthOf()
+
 }//end class

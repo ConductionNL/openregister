@@ -1402,7 +1402,7 @@ deptrac:
         - type: directory
           value: 'lib/Exception/(ActingHumanRefusedException|ArchiveNotOfferedException|AuthorizationBlockException|BreakingSchemaChangeException|BrokenReference|CircularReferenceException|CodedValueException|DraftActivationRefusedException|EncryptedFieldSortException|FieldDecryptionException|GrantExceedsGranterException|InvalidAuthorizationRuleException|OasValidationException|ObjectLookupFailedException|OrganisationSlugConflictException|ReadOnlyTypeException|ReferenceCycle|ReferenceValidationException|SchemaRunConcurrencyException|SearchTermSyntaxException|SharedMasterDataWriteException|SlugBackfillWriteException|TranslationTargetConflictException|ViewAlertRecipientException)[.]php$'
         - type: directory
-          value: 'lib/Listener/(CodedValueValidationListener|ConceptDeleteGuardListener|CoreListenerRegistrar|FacetCacheInvalidationListener|GeneratedIdentifierFreezeRun|GeneratedIdentifierIssueRun|GeneratedIdentifierListener|GrantableRightsInvalidationListener|IdentityClaimsLoginListener|IdentityGuardListener|ListenerClassesInterface|NotifyPushBatchInterface|ObjectCleanupListener|ObjectEventFilterRun|ObjectEventProxyListener|ObjectEventSlugMapRun|ObjectFolderReshareGuard|ObjectStateDeleteGuardListener|PersonalTokenGrantRevokedListener|PlatformShareRoutingListener|PresencePushInterface|RegisterFilesShareListener|SchemaFlowImportListenerInterface|SearchIndexListener|SemanticProviderCacheListener|ServiceAccountLoginListener|SlotOccupantAuditListener|SlotOccupantChange|StateDeleteGuardListener|StateHistoryProjectionListener|SurvivorshipRecomputeListener|SurvivorshipRecomputeRun|TeamResourcesDeclarationCheckListener|UniqueConstraintListener|UniqueConstraintListenerInterface|UniqueConstraintRun|ValidatesPreWriteObject)[.]php$'
+          value: 'lib/Listener/(CodedValueValidationListener|ConceptDeleteGuardListener|CoreListenerRegistrar|FacetCacheInvalidationListener|GeneratedIdentifierFreezeRun|GeneratedIdentifierIssueRun|GeneratedIdentifierListener|GrantableRightsInvalidationListener|IdentityClaimsLoginListener|IdentityGuardListener|ListenerClassesInterface|NotifyPushBatchInterface|ObjectCleanupListener|ObjectEventFilterRun|ObjectEventProxyListener|ObjectEventSlugMapRun|ObjectEventTrace|ObjectFolderReshareGuard|ObjectStateDeleteGuardListener|PersonalTokenGrantRevokedListener|PlatformShareRoutingListener|PresencePushInterface|RegisterFilesShareListener|SchemaFlowImportListenerInterface|SearchIndexListener|SemanticProviderCacheListener|ServiceAccountLoginListener|SlotOccupantAuditListener|SlotOccupantChange|StateDeleteGuardListener|StateHistoryProjectionListener|SurvivorshipRecomputeListener|SurvivorshipRecomputeRun|TeamResourcesDeclarationCheckListener|UniqueConstraintListener|UniqueConstraintListenerInterface|UniqueConstraintRun|ValidatesPreWriteObject)[.]php$'
         - type: directory
           value: 'lib/Listener/Support/ConflictVeto[.]php$'
         - type: directory
@@ -3084,6 +3084,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/ChildrenRead[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/ClaimReach[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/ClassificationCaller[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/ClassificationDeclarationValidator[.]php$'
@@ -4283,6 +4285,10 @@ deptrac:
           value: 'lib/Repair/Support/EveryFlow[.]php$'
         - type: directory
           value: 'lib/Repair/Support/SequenceMigrationRun[.]php$'
+        - type: directory
+          value: 'lib/Search/FlowTaskEntries[.]php$'
+        - type: directory
+          value: 'lib/Search/FlowTaskInboxQuery[.]php$'
         - type: directory
           value: 'lib/Search/FlowTasksProvider[.]php$'
         - type: directory
@@ -6580,6 +6586,8 @@ deptrac:
         - type: directory
           value: 'lib/Mcp/Service/[^/]*$'
         - type: directory
+          value: 'lib/Mcp/Service/Chat/ChatProviderConfig[.]php$'
+        - type: directory
           value: 'lib/Mcp/Service/Chat/ChatReply[.]php$'
         - type: directory
           value: 'lib/Mcp/Service/Chat/ChatServiceHandlers[.]php$'
@@ -7564,13 +7572,27 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Controller/Support/NoteAudienceCheck[.]php$'
         - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteCreation[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteEditing[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteFailures[.]php$'
+        - type: directory
           value: 'lib/Notifications/Controller/Support/NoteJournalDownload[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteObjectRoute[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/NotePath[.]php$'
         - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteReading[.]php$'
+        - type: directory
           value: 'lib/Notifications/Controller/Support/NoteStep[.]php$'
         - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteSteps[.]php$'
+        - type: directory
           value: 'lib/Notifications/Controller/Support/NoteUpdate[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteVisibilityGuard[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/NotesControllerServices[.]php$'
         - type: directory
@@ -7597,6 +7619,8 @@ deptrac:
           value: 'lib/Notifications/Controller/Support/ObjectWatchersControllerServices[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/QueryText[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/ScheduledReportFailures[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/ScheduledReportsControllerServices[.]php$'
         - type: directory

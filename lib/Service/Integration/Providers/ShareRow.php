@@ -1,20 +1,24 @@
 <?php
 
 /**
- * ShareLeafRow
+ * ShareRow — shapes an NC `IShare` into the Shares leaf-row contract.
  *
- * This file is part of the OpenRegister app for Nextcloud.
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Integration\Providers
  *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
- *
- * @category  Service
- * @package   OCA\OpenRegister
- * @author    Conduction <info@conduction.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @link      https://github.com/ConductionNL/openregister
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/integration-shares/spec.md
  */
+
+declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Integration\Providers;
 
@@ -22,18 +26,10 @@ use OCP\Share\IShare;
 use Throwable;
 
 /**
- * Maps one Nextcloud share to the shares leaf-row contract (id, recipient,
- * permissions, dates, node, link, revoke right and data), for SharesProvider.
- *
- * @category Service
- * @package  OCA\OpenRegister
- * @author   Conduction <info@conduction.nl>
- * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @link     https://github.com/ConductionNL/openregister
- *
- * @spec openspec/specs/integration-shares/spec.md
+ * Pure mapping from an `IShare` to the leaf-row array the Shares tab renders.
  */
-final class ShareLeafRow {
+class ShareRow {
+
 	/**
 	 * Normalise an `IShare` into the leaf-row contract.
 	 *
@@ -41,16 +37,14 @@ final class ShareLeafRow {
 	 * @param string $userId Current user uid (drives `canRevoke`).
 	 *
 	 * @return array<string,mixed>|null
-	 *
-	 * @spec openspec/specs/integration-shares/spec.md
 	 */
-	public function of(IShare $share, string $userId): ?array {
+	public function normalise(IShare $share, string $userId): ?array {
 		try {
-			return $this->shareTerms(share: $share) + $this->shareNodeFields(share: $share, userId: $userId);
+			return self::shareTerms(share: $share) + self::shareNodeFields(share: $share, userId: $userId);
 		} catch (Throwable $e) {
 			return null;
 		}
-	}//end of()
+	}//end normalise()
 
 	/**
 	 * The id, recipient, permissions and dates of a share, in leaf-row order.
@@ -59,7 +53,7 @@ final class ShareLeafRow {
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function shareTerms(IShare $share): array {
+	public static function shareTerms(IShare $share): array {
 		$sharedWith = (string)($share->getSharedWith() ?? '');
 
 		return [
@@ -68,9 +62,9 @@ final class ShareLeafRow {
 			'shareWith' => $sharedWith,
 			'shareWithDisplayname' => (string)($share->getSharedWithDisplayName() ?? $sharedWith),
 			'permissions' => (int)$share->getPermissions(),
-			'passwordProtected' => $this->hasPassword(share: $share),
-			'expiration' => $this->expiration(share: $share),
-			'stime' => $this->shareTimestamp(share: $share),
+			'passwordProtected' => self::hasPassword(share: $share),
+			'expiration' => self::expiration(share: $share),
+			'stime' => self::shareTimestamp(share: $share),
 		];
 	}//end shareTerms()
 
@@ -82,7 +76,7 @@ final class ShareLeafRow {
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function shareNodeFields(IShare $share, string $userId): array {
+	public static function shareNodeFields(IShare $share, string $userId): array {
 		// IShare::getNode() is declared to return Node and throws when the
 		// node is gone, so the null guards here were unreachable.
 		$node   = $share->getNode();
@@ -91,8 +85,8 @@ final class ShareLeafRow {
 		return [
 			'nodeName' => (string)$node->getName(),
 			'canRevoke' => (string)($share->getSharedBy() ?? '') === $userId,
-			'url' => $this->filesUrl(nodeId: $nodeId),
-			'data' => $this->shareData(share: $share, nodeId: $nodeId),
+			'url' => self::filesUrl(nodeId: $nodeId),
+			'data' => self::shareData(share: $share, nodeId: $nodeId),
 		];
 	}//end shareNodeFields()
 
@@ -104,7 +98,7 @@ final class ShareLeafRow {
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function shareData(IShare $share, int $nodeId): array {
+	public static function shareData(IShare $share, int $nodeId): array {
 		return [
 			'id' => (string)$share->getId(),
 			'token' => (string)($share->getToken() ?? ''),
@@ -120,7 +114,7 @@ final class ShareLeafRow {
 	 *
 	 * @return bool
 	 */
-	private function hasPassword(IShare $share): bool {
+	public static function hasPassword(IShare $share): bool {
 		return $share->getPassword() !== null && $share->getPassword() !== '';
 	}//end hasPassword()
 
@@ -131,7 +125,7 @@ final class ShareLeafRow {
 	 *
 	 * @return string|null
 	 */
-	private function expiration(IShare $share): ?string {
+	public static function expiration(IShare $share): ?string {
 		$expDate = $share->getExpirationDate();
 		if ($expDate === null) {
 			return null;
@@ -147,7 +141,7 @@ final class ShareLeafRow {
 	 *
 	 * @return int
 	 */
-	private function shareTimestamp(IShare $share): int {
+	public static function shareTimestamp(IShare $share): int {
 		$stime = $share->getShareTime();
 		if ($stime === null) {
 			return 0;
@@ -162,14 +156,59 @@ final class ShareLeafRow {
 	 * @param int $nodeId The node id.
 	 *
 	 * @return string
-	 *
-	 * @spec openspec/specs/integration-shares/spec.md
 	 */
-	public function filesUrl(int $nodeId): string {
+	public static function filesUrl(int $nodeId): string {
 		if ($nodeId > 0) {
 			return '/index.php/apps/files/?fileid=' . $nodeId;
 		}
 
 		return '/index.php/apps/files';
 	}//end filesUrl()
+
+	/**
+	 * Map a ShareLinkService row to the registry widget's row contract.
+	 *
+	 * The service exposes the Tier-2 shape (`shareId` / `fileId` /
+	 * `shareWithDisplayName` / `createdAt`); the registry widget expects
+	 * `id` / `url` / `data`. This adapter bridges the two without a
+	 * second IManager walk.
+	 *
+	 * @param array<string,mixed> $row Service row.
+	 *
+	 * @return array<string,mixed> Widget row.
+	 */
+	public function fromServiceRow(array $row): array {
+		$fileId = (int)($row['fileId'] ?? 0);
+
+		return self::serviceRowTerms(row: $row) + [
+			'nodeName' => (string)($row['fileName'] ?? ''),
+			'canRevoke' => (bool)($row['canRevoke'] ?? false),
+			'url' => self::filesUrl(nodeId: $fileId),
+			'data' => [
+				'id' => (string)($row['shareId'] ?? ''),
+				'nodeId' => $fileId,
+			],
+		];
+	}//end fromServiceRow()
+
+	/**
+	 * The id, recipient, permissions and dates of a ShareLinkService row, in widget-row order.
+	 *
+	 * @param array<string,mixed> $row Service row.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function serviceRowTerms(array $row): array {
+		return [
+			'id' => (string)($row['shareId'] ?? ''),
+			'shareType' => (int)($row['shareType'] ?? 0),
+			'shareWith' => (string)($row['shareWith'] ?? ''),
+			'shareWithDisplayname' => (string)($row['shareWithDisplayName'] ?? ''),
+			'permissions' => (int)($row['permissions'] ?? 0),
+			'passwordProtected' => (bool)($row['passwordProtected'] ?? false),
+			'expiration' => $row['expiration'] ?? null,
+			'stime' => $row['createdAt'] ?? null,
+		];
+	}//end serviceRowTerms()
+
 }//end class

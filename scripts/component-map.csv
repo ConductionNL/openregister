@@ -1514,6 +1514,7 @@ Listener/NotifyPushListener.php,251,Listener,Platform,Platform/Listener/NotifyPu
 Listener/ObjectChangeListener.php,162,Listener,Flows,Flows/Listener/ObjectChangeListener.php,0,,Processes
 Listener/ObjectCleanupListener.php,39,Listener,Service,Service/Listener/ObjectCleanupListener.php,0,412,Core
 Listener/ObjectEventProxyListener.php,263,Listener,Service,Service/Listener/ObjectEventProxyListener.php,1,80,Core
+Listener/ObjectEventTrace.php,150,Listener,Service,Service/Listener/ObjectEventTrace.php,0,,Core
 Listener/ObjectQuotaListener.php,83,Listener,Flows,Flows/Listener/ObjectQuotaListener.php,0,,Processes
 Listener/OcmResourceTypeListener.php,18,Listener,Flows,Flows/Listener/OcmResourceTypeListener.php,0,,Processes
 Listener/PartyMergeListener.php,265,Listener,Flows,Flows/Listener/PartyMergeListener.php,0,,Processes
@@ -1930,6 +1931,8 @@ Search/Controller/ViewsController.php,472,Search,Search,Search/Controller/ViewsC
 Search/Db/View.php,159,Search,Search,Search/Db/View.php,0,170,Search
 Search/Db/ViewMapper.php,156,Search,Search,Search/Db/ViewMapper.php,0,183,Search
 Search/Db/ViewMapperInterface.php,18,Search,Search,Search/Db/ViewMapperInterface.php,0,,Search
+Search/FlowTaskEntries.php,125,Search,Platform,Platform/Search/FlowTaskEntries.php,0,,Processes
+Search/FlowTaskInboxQuery.php,92,Search,Platform,Platform/Search/FlowTaskInboxQuery.php,0,,Processes
 Search/FlowTasksProvider.php,150,Search,Platform,Platform/Search/FlowTasksProvider.php,0,,Processes
 Search/Listener/AggregationThresholdListener.php,83,Search,Search,Search/Listener/AggregationThresholdListener.php,0,302,Search
 Search/Listener/ObjectMetricsListener.php,78,Search,Search,Search/Listener/ObjectMetricsListener.php,0,311,Search
@@ -2992,6 +2995,7 @@ Service/Integration/Providers/OpenProjectProvider.php,150,Service,Integrations,I
 Service/Integration/Providers/PhotosProvider.php,62,Service,Integrations,Integrations/Service/Integration/Providers/PhotosProvider.php,0,,Integrations
 Service/Integration/Providers/PollsProvider.php,135,Service,Integrations,Integrations/Service/Integration/Providers/PollsProvider.php,0,,Integrations
 Service/Integration/Providers/SharesProvider.php,336,Service,Integrations,Integrations/Service/Integration/Providers/SharesProvider.php,0,,Integrations
+Service/Integration/Providers/ShareRow.php,120,Service,Integrations,Integrations/Service/Integration/Providers/ShareRow.php,0,,Integrations
 Service/Integration/Providers/TalkProvider.php,231,Service,Integrations,Integrations/Service/Integration/Providers/TalkProvider.php,0,,Integrations
 Service/Integration/Providers/TalkRoomScope.php,9,Service,Integrations,Integrations/Service/Integration/Providers/TalkRoomScope.php,0,,Integrations
 Service/Integration/Providers/TimeProvider.php,145,Service,Integrations,Integrations/Service/Integration/Providers/TimeProvider.php,0,,Integrations
@@ -3421,6 +3425,7 @@ Service/Rbac/AggregateVisibility.php,76,Service,Access,Access/Service/Rbac/Aggre
 Service/Rbac/AnonymousEnvelope.php,39,Service,Platform,Platform/Service/Rbac/AnonymousEnvelope.php,0,,Core
 Service/Rbac/AuthorizationDenyValidator.php,123,Service,Service,Service/Rbac/AuthorizationDenyValidator.php,0,,Core
 Service/Rbac/AuthorizationRuleEvaluator.php,90,Service,Access,Access/Service/Rbac/AuthorizationRuleEvaluator.php,0,,Core
+Service/Rbac/ClaimReach.php,10,Service,Access,Access/Service/Rbac/ClaimReach.php,0,,Core
 Service/Rbac/ClassificationCaller.php,43,Service,Access,Access/Service/Rbac/ClassificationCaller.php,0,,Core
 Service/Rbac/ClassificationDeclarationValidator.php,230,Service,Access,Access/Service/Rbac/ClassificationDeclarationValidator.php,0,,Core
 Service/Rbac/ClassificationLimits.php,126,Service,Access,Access/Service/Rbac/ClassificationLimits.php,0,,Core
@@ -6266,7 +6271,6 @@ Service/Flow/FlowEditableFields.php,,Service,,,,,Processes
 Service/Flow/FlowHistorySweep.php,,Service,,,,,Processes
 Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes
 Service/Object/OrphanSharedDataCheck.php,,Service,,,,,Core
-Service/Integration/Providers/ShareLeafRow.php,,Service,,,,,Integrations
 Service/Flow/Bpmn/BpmnImportDocument.php,,Service,,,,,Processes
 Db/MagicMapper/MagicFoldedTrigramIndex.php,,Db,,,,,Core
 Service/Flow/Nodes/AwaitSignalRequest.php,,Service,,,,,Processes
