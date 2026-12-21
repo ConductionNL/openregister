@@ -44,6 +44,8 @@ use Sabre\VObject\Parser\MimeDir;
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @version   GIT: <git-id>
  * @link      https://OpenRegister.app
+ *
+ * @spec openspec/specs/calendar-integration/spec.md
  */
 final class CalendarEventScan {
 
@@ -79,6 +81,8 @@ final class CalendarEventScan {
 	 * @param string $needle     Text the raw iCalendar data must contain.
 	 *
 	 * @return list<array<string, mixed>> The parsed events.
+	 *
+	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
 	public function parsedEventsIn(mixed $calendarId, string $needle): array {
 		$events = [];
@@ -140,6 +144,8 @@ final class CalendarEventScan {
 	 * @param string    $uri The calendar object URI.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
 	public function logParseFailure(Exception $e, string $uri): void {
 		$this->logger->warning('Failed to parse calendar event: ' . $e->getMessage(), ['uri' => $uri]);
@@ -154,6 +160,8 @@ final class CalendarEventScan {
 	 * @return Document The parsed calendar object.
 	 *
 	 * @throws Exception If the event is not found or is not a VEVENT.
+	 *
+	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
 	public function readVevent(int $calendarId, string $eventUri): Document {
 		$existing = $this->calDavBackend->getCalendarObject($calendarId, $eventUri);
@@ -175,6 +183,8 @@ final class CalendarEventScan {
 	 * @param StoredEvent $stored The calendar ID, calendar object URI and raw iCalendar string.
 	 *
 	 * @return array|null Event array or null if not a VEVENT
+	 *
+	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
 	public function veventToArray(StoredEvent $stored): ?array {
 		$vevent = $this->veventOf(document: (new MimeDir())->parse($stored->calendarData));
@@ -191,6 +201,8 @@ final class CalendarEventScan {
 	 * @param Document $document The parsed document.
 	 *
 	 * @return mixed The VEVENT component.
+	 *
+	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
 	public function veventOf(Document $document): mixed {
 		$events = $document->select('VEVENT');
@@ -208,6 +220,8 @@ final class CalendarEventScan {
 	 * @param string            $calendarData The iCalendar data written
 	 *
 	 * @return array|null The event, or null when the data holds no VEVENT
+	 *
+	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
 	public function eventAt(CalendarObjectRef $event, string $calendarData): ?array {
 		return $this->veventToArray(stored: new StoredEvent(calendarId: (string)$event->calendarId, uri: $event->uri, calendarData: $calendarData));

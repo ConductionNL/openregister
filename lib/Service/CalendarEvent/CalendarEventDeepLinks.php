@@ -39,6 +39,8 @@ use OCP\IUserSession;
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @version   GIT: <git-id>
  * @link      https://OpenRegister.app
+ *
+ * @spec openspec/specs/calendar-integration/spec.md
  */
 final class CalendarEventDeepLinks {
 
@@ -77,6 +79,8 @@ final class CalendarEventDeepLinks {
 	 * @param string|null $objectUri The VEVENT object URI (.ics).
 	 *
 	 * @return string|null The deep-link URL, or null when not resolvable.
+	 *
+	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
 	public function buildEventDeepLink(?string $calendarUri, ?string $objectUri): ?string {
 		$user = $this->userSession->getUser();
