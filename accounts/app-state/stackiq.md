@@ -396,3 +396,7 @@
 - Goal 3 (perf) not looked at.
 - TRAP: composer-local install ~8 min here; npm ci --ignore-scripts 15 s; vendor/bin/phpunit -c phpunit-unit.xml full suite 40 s.
 - 2026-12-21T20:20:00Z cc-2 run-end 33m reason:other: stopped at the 45-minute mark of its own clock budget after goals 1, 2 and 4 batches, no other app lane was taken lanes:app-stackiq
+
+## 2026-12-21T20:26:41Z cc-2 addendum
+- CORRECTION to the run-end line above: the run used about 40 minutes, not 45. stackiq#2921 grew to 29 units (also ShellState::forUser, ClearDisallowedDependentValues::refuses, BackfillRecordStatus::backfillSchema, CmdbExportImportService::unreadableKeyRows/itemsOf; tests added for the Cmdb helpers). Left out of NEXT list now: those. Still open: flattenSectionProperties, resolveManufacturer, EnvironmentAvailabilityListener::handle, createCardInNamedAddressBook.
+- 2026-12-21T20:26:41Z cc-2 run-end 40m reason:other: sandbox setup (composer 8 min) cost the start; stopped slightly before 45 min after the last verified batch, no second app lane taken lanes:app-stackiq
