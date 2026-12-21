@@ -477,7 +477,6 @@
 - 2026-12-21T04:17:31Z dd-3 (perf-portaliq) portaliq#4838 MERGED 04:17Z into feature/performance
 
 ## cov claims
-- cc-8 cov-portaliq-n-z 2026-12-21T07:50Z: portal-broker-envelope-login, portaliq-leaf-integrations, portal-notifications-and-preferences
 
 ## 2026-12-21T04:30:37Z dd-2 (opus), cov-portaliq-n-z
 - portaliq#4841 (feature/cov-portaliq-n-z-1221-dd2 -> feature/test-coverage, non-draft): 40 n-z scenarios linked with `@e2e exclude covered by <test> (phpunit|node)` after running each test green: report-without-an-account 12, supplier-portal 4, portal-notifications-and-preferences 7, site-chrome 5, site-look 2, portaliq-cms 3, portal-mijn-page-grid 7. Gate-19 uncovered 622 -> 582 (n-z 534 -> 494). Full PHPUnit (8770) and check:specs green.
@@ -523,3 +522,9 @@
 - 2026-12-21T07:48:00Z cc-7 addendum: #4860 grew to 8 scenarios: + A federated row names its peer (new tests/search-row-source.spec.mjs in check:node-specs-rest), A backend without ranking (linked to federated-search.spec.mjs), A resident signed in at substantial (ContentControllerTest), The switch offers only the portal's languages (language-nav.spec.mjs). Full PHPUnit 8866 + check:specs green.
 - DRIFT (not linked): portaliq-cms 'An anonymous caller on a DigiD portal' says the answer 'says the trust is insufficient'; PublicContentGate deliberately answers no-session with 401 authentication_required (403 insufficient_trust only for a real session below the floor). Spec text should change.
 - Uncovered remainder is mostly browser-only (board renders, KVK/school/Den Haag looks, PDF/CSV preview, subject count search) -> Playwright stack.
+
+## 2026-12-21T07:56:51Z cc-8 (opus), cov-portaliq-n-z (end)
+- portaliq#4858 non-draft into feature/test-coverage, now 62 n-z scenarios linked; gate-19 uncovered 563 -> 501 (n-z 477 -> 415). After the 07:38Z note it added portal-my-cases 7, site-forms 4, portaliq-cms 3 (incl. new ContentControllerTest exact-trust-floor test), portal-page-designer 6, portal-notifications-and-preferences 5, broker-login 2, leaf-integrations 1 (new tests/submissions-index-facts.spec.mjs in check:node-specs-rest).
+- Spec drift found (not linked; listed in the PR body): site-forms named days (spec today+2, code today+1); portaliq-cms anonymous on a DigiD portal (401 authentication_required, not 'trust insufficient'); portaliq-cms colour literal check (stylelint: hex and named colours in site-theme.css only); broker 'parent lands back' (code returns to /site?portal=, spec says /portal?portal=); page-designer heading displayName is 'Heading' with a Dutch board name, spec says 'Kop'.
+- Possible conflict: #4858 and rn-3's #4853 may both touch the package.json check:specs and check:node-specs-rest lines; whoever merges second resolves by keeping both.
+- NEXT n-z candidates without a browser: portal-notifications 'the download is refused' / 'Fenna opens her registration letter' (opt-in openFiles; the new-tab behaviour needs a test), 'Noor answers in the open message'; registered-details 'A resident reports a wrong count' (address prefill); site-mijn-omgeving 'The guardian's menu' (needs a buildNav fixture with the inbox special).
