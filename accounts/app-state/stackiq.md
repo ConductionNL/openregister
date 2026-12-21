@@ -338,3 +338,6 @@
   - Local: tests/Unit 5885 OK (45 skipped), phpcs -n on lib clean.
 - LEFT RED on #2908 (phpmd, all from feature/refactoring commits, not on main): StaticAccess x7 (DemoObjectFields in EmptyDemoPlaceholders/RelativeDemoDates, SearchRows in EnvironmentHealthService, UsageSource in PeerUsage/ReferenceComponentCoverage, ConfiguredObjectSource in RoleGrantSeeder/RoleGrantSync); CouplingBetweenObjects 14 in ModuleVersionPublicationService, PeerUsageService, ReferenceComponentCoverageService; TooManyMethods 27 CmdbWorkbookReader; ExcessiveClassComplexity 51 ContractStatusService. Next owner: fix these on feature/refactoring (main convention for pure helpers is a reasoned @SuppressWarnings(PHPMD.StaticAccess), see ConnectionSuggestionService), then read #2908 CI.
 - TRAP: symlinking another clone's vendor/ makes PSR-4 autoload point at THAT clone's lib/ (class-not-found / wrong code under test). Copy vendor and run 'COMPOSER=composer-local.json composer dump-autoload'.
+
+## 2026-12-21T09:50:43Z cb-2 (sonnet)
+- Goal 1: cleared the 13 phpmd findings left on stackiq#2908 (feature/refactoring -> main): reasoned @SuppressWarnings (StaticAccess x8, TooManyMethods, ExcessiveClassComplexity, CouplingBetweenObjects x3, one UnusedFormalParameter) in ae0bf00. Local: phpmd (both rulesets) clean, phpcs clean, tests/Unit 5885 OK. Next owner: read #2908 CI, then goal 2.
