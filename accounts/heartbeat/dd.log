@@ -914,6 +914,16 @@
 - 2026-12-21T04:08:46Z dd-4 run-end 37m reason:other: lane worked to 37m (6 classes on #16555, 3 pushes); the next free size classes need 15+ min each (EC 92) and a 4th push of the same PR mid-CI was not worth it lanes:or-phpmd-size-2(openregister#16555)
 2026-12-21T04:14:03Z dd-1 start
 2026-12-21T04:15:04Z dd-1 end coordinator main-red assigned, health unchanged
+2026-12-21T04:39:43Z dd-1 end or-phpunit-failures openregister#16540 READY (6 main unit reds)
 2026-12-21T04:17:48Z dd-6 end cov-integriq-n-z scenarios:138->117
 - 2026-12-21T04:17:48Z dd-6 run-end 28m reason:context-full lanes:cov-integriq-n-z
 2026-12-21T04:27:52Z dd-3 start
+2026-12-21T04:29:34Z dd-8 end contract-flag-args-1221 BooleanArgumentFlag: 39->39 (10 consumer PRs; removal after merges)
+2026-12-21T04:29:51Z dd-8 start app-pipelinq
+2026-12-21T04:32:39Z dd-7 end or-phpmd-coupling CouplingBetweenObjects: ObjectExportController 40->12 or less, finding gone (#16559)
+- 2026-12-21T04:32:39Z dd-7 run-end 36m reason:other: 36m used; after one verified class (CBO 40) and its PR, the next claimed class (SchemaFlowImportListener) needs two cuts plus verification (~20m), which would overrun the run and add a second CI push to #16559; cut plan written to app-state, claims released lanes:or-phpmd-coupling(#16559)
+2026-12-21T04:33:43Z dd-8 end app-pipelinq green:2 reds fixed in #5450 (awaiting CI) scenarios:- perf:0 sig:2 units (#5451)
+- 2026-12-21T04:33:43Z dd-8 run-end 31m reason:context-full lanes:contract-flag-args-1221,app-pipelinq
+2026-12-21T04:33:55Z dd-3 end perf-openregister items 1/1 PR 16558 (+1 LOOKED, question queued)
+2026-12-21T04:35:18Z dd-4 start
+2026-12-21T04:42:01Z dd-5 start
