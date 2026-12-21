@@ -322,6 +322,31 @@ final class CascadeRestoreServiceTest extends TestCase {
 	}//end testAClearedSingleReferenceStillNullIsRelinkedToTheRoot()
 
 	/**
+	 * A reference cleared on day one is put back on day 60: the set_null entry written then has not expired
+	 * (a 90-day window) and the field still holds null, so the restore relinks it to the root.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-a-reference-cleared-on-day-one-can-be-restored-on-day-60
+	 */
+	public function testAReferenceClearedSixtyDaysAgoIsRelinkedWhileItsEntryHasNotExpired(): void {
+		$dayOne = new DateTimeImmutable('2026-09-25T10:00:00+00:00');
+		$row    = self::setNullRow(uuid: 'quote-60');
+		$row->setCreated($dayOne->format('c'));
+		$row->setExpires($dayOne->modify('+90 days')->format('c'));
+		$this->given(
+			rows: [$row],
+			objects: [self::object(uuid: 'quote-60', schema: 3, data: ['lead' => null])]
+		);
+		$daySixty = $dayOne->modify('+60 days');
+		self::assertLessThan(DateTimeImmutable::createFromInterface($row->getExpires()), $daySixty, 'the entry is still inside its expiry on day 60');
+
+		$item = $this->service->preview(root: self::root(), now: $daySixty)->items[0];
+
+		self::assertSame('relink', $item->class);
+		self::assertSame('lead', $item->relink->property);
+		self::assertSame(self::ROOT, $item->relink->relinkTo);
+	}//end testAReferenceClearedSixtyDaysAgoIsRelinkedWhileItsEntryHasNotExpired()
+
+	/**
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-a-restore-brings-back-what-the-delete-cascaded-as-one-act
 	 */
 	public function testAReferenceSetToAnotherValueSinceIsChangedAndLeftAlone(): void {

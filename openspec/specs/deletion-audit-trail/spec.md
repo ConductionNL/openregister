@@ -745,6 +745,7 @@ the triggering object's recovery window ends.
 - **GIVEN** a schema with a 90-day recovery window and a delete that cleared a reference 60 days ago
 - **WHEN** the object is restored
 - **THEN** the reference is put back, because its `set_null` audit entry has not expired
+- @e2e exclude covered by tests/Unit/Service/Deletion/CascadeRestoreServiceTest.php::testAReferenceClearedSixtyDaysAgoIsRelinkedWhileItsEntryHasNotExpired (phpunit)
 
 ### Requirement: Schema-teardown cascade MUST audit every object before hard-deleting it
 
