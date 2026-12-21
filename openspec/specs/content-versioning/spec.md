@@ -258,6 +258,7 @@ Every version (audit trail entry) MUST record who made the change, when, from wh
 - **WHEN** the audit trail entry is created
 - **THEN** the `user` MUST be `System`
 - **AND** the `changed` field MUST include the trigger context as documented in the deletion-audit-trail spec: `{"triggerObject": "person-1", "triggerSchema": "person"}`
+- @e2e exclude no screen: the cascade audit row is written server-side; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\AuditTrailTriggerObjectTest::testASystemInitiatedCascadeIsAttributedToSystemAndNamesItsTrigger
 
 ### Requirement: Version storage MUST use a delta strategy for drafts and full snapshots for published versions
 
