@@ -303,3 +303,4 @@
 - 2026-12-21T01:54:35Z rn-4 run-end 8m reason:other: only a short check done, goals 2-4 on thematiq need a Playwright stack and were not started lanes:app-thematiq
 2026-12-21T02:03:17Z rn-1 end or-phpmd-size-2 no code: phpmd scan took 17m, remaining classes overlap other open PRs
 - 2026-12-21T02:03:17Z rn-1 run-end 30m reason:other: first lane (conduction-boards-gap) needs rebuilt demo image + docker measure; second (or-phpmd-size-2) scan consumed the run, no refactor fit in the remaining time lanes:conduction-boards-gap-1217(released),or-phpmd-size-2
+2026-12-21T02:21:46Z rn-8 start
