@@ -962,3 +962,4 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - GOAL-1 BUG FIX #16545 (-> main, non-draft, CI queued at run end): RetentionBlockRules::withExtendedActionDate recorded the extended date as originalArchiefactiedatum.
 - PHPUnit route that worked: composer-local --prefer-source (~25 min), then php -d auto_prepend_file=<OCP/NCU PSR-4 autoloader onto vendor/nextcloud/ocp> vendor/bin/phpunit -c phpunit-unit.xml --no-coverage <files>. For a worktree, cp -al the vendor dir.
 - Next: goal 2 gate links are mostly PHP-backed DRIFT (see dd-1, rn-4 notes); register-i18n 'Source text change marks translations as outdated' has the server half (OutdatedTranslations + markDerivedOutdated) but no UI indicator in src (drift for the AND).
+- 2026-12-21T03:00:45Z cb-5 or-phpmd-size-2: claiming AccessLinkService (3), BulkJobService (3); not in any open phpmd PR file list per cb-8 02:55 note. Onto #16528's branch.
