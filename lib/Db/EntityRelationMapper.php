@@ -21,21 +21,21 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\EntityRelation\DecisionFieldEdits;
+use OCA\OpenRegister\Db\EntityRelation\DecisionAuditNotifier;
+use OCA\OpenRegister\Db\EntityRelation\DecisionLinkSwap;
+use OCA\OpenRegister\Db\EntityRelation\EntityRelationQueries;
 use OCA\OpenRegister\Db\EntityRelation\EntityRelationRows;
 use InvalidArgumentException;
-use DateTime;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\DecisionConflictException;
 use OCA\OpenRegister\Files\Db\EntityMention;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
-use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
 use OCP\IUser;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
-use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IUserSession;
@@ -115,6 +115,27 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	private readonly EntityRelationRows $rows;
 
 	/**
+	 * The shared query helpers.
+	 *
+	 * @var EntityRelationQueries
+	 */
+	private readonly EntityRelationQueries $queries;
+
+	/**
+	 * The decision audit entry, listener notice and failure log.
+	 *
+	 * @var DecisionAuditNotifier
+	 */
+	private readonly DecisionAuditNotifier $notifier;
+
+	/**
+	 * The guarded decision-link write.
+	 *
+	 * @var DecisionLinkSwap
+	 */
+	private readonly DecisionLinkSwap $linkSwap;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db Database connection.
@@ -126,14 +147,17 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 */
 	public function __construct(
 		IDBConnection $db,
-		private readonly RetainedAuditRowInterface $auditTrailMapper,
+		RetainedAuditRowInterface $auditTrailMapper,
 		private readonly IUserSession $userSession,
-		private readonly RecordEventsInterface $entityEvents,
-		private readonly LoggerInterface $logger,
+		RecordEventsInterface $entityEvents,
+		LoggerInterface $logger,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_entity_relations', entityClass: EntityRelation::class);
 		$this->decisionFields = new DecisionFieldEdits();
-		$this->rows = new EntityRelationRows();
+		$this->rows     = new EntityRelationRows();
+		$this->queries  = new EntityRelationQueries();
+		$this->notifier = new DecisionAuditNotifier(auditTrailMapper: $auditTrailMapper, sinks: ['events' => $entityEvents, 'logger' => $logger]);
+		$this->linkSwap = new DecisionLinkSwap(db: $db, tableName: 'openregister_entity_relations');
 	}//end __construct()
 
 	/**
@@ -205,7 +229,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 
 		return array_map(
 			static fn (array $row): int => (int) ($row['file_id'] ?? 0),
-			$this->fetchAllRows(qb: $qb)
+			$this->queries->allRows(qb: $qb)
 		);
 	}//end findFileIdsWithEntities()
 
@@ -322,7 +346,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	public function findAnonymisedEntitiesWithBasesForFile(int $fileId): array {
 		return array_map(
 			fn (array $row): array => $this->rows->normaliseAnonymisedRow(row: $row),
-			$this->fetchAllRows(qb: $this->anonymisedEntitiesQuery(fileId: $fileId))
+			$this->queries->allRows(qb: $this->anonymisedEntitiesQuery(fileId: $fileId))
 		);
 	}//end findAnonymisedEntitiesWithBasesForFile()
 
@@ -348,21 +372,6 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 
 		return $qb;
 	}//end anonymisedEntitiesQuery()
-
-	/**
-	 * Run a select and return all its rows, closing the cursor.
-	 *
-	 * @param IQueryBuilder $qb The select to run.
-	 *
-	 * @return array<int, array<string, mixed>> The rows.
-	 */
-	private function fetchAllRows(IQueryBuilder $qb): array {
-		$result = $qb->executeQuery();
-		$rows   = $result->fetchAll();
-		$result->closeCursor();
-
-		return $rows;
-	}//end fetchAllRows()
 
 	/**
 	 * Build a `(entity_value → {id, type})` map for every entity relation on a file.
@@ -392,7 +401,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			->innerJoin('r', 'openregister_entities', 'e', $qb->expr()->eq('r.entity_id', 'e.id'))
 			->where($qb->expr()->eq('r.file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)));
 
-		return $this->rows->entityIdsByValue(rows: $this->fetchAllRows(qb: $qb));
+		return $this->rows->entityIdsByValue(rows: $this->queries->allRows(qb: $qb));
 	}//end findEntityIdsByValueForFile()
 
 	/**
@@ -452,7 +461,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 				)
 			);
 
-		return $this->fetchAllRows(qb: $qb);
+		return $this->queries->allRows(qb: $qb);
 	}//end relationPositionRows()
 
 	/**
@@ -480,51 +489,13 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			->where(
 				$qb->expr()->andX(
 					$qb->expr()->eq('file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)),
-					...$this->mentionConditions(qb: $qb, mention: $mention)
+					...$this->queries->mentionConditions(qb: $qb, mention: $mention)
 				)
 			)
 			->setMaxResults(1);
 
-		return self::findsAnyRow(qb: $qb);
+		return $this->queries->anyRow(qb: $qb);
 	}//end existsForFileAtPosition()
-
-	/**
-	 * Whether a query finds at least one row.
-	 *
-	 * @param IQueryBuilder $qb The query.
-	 *
-	 * @return bool
-	 */
-	private static function findsAnyRow(IQueryBuilder $qb): bool {
-		$result = $qb->executeQuery();
-		$row = $result->fetch();
-		$result->closeCursor();
-
-		return ($row !== false);
-	}//end findsAnyRow()
-
-	/**
-	 * The equality conditions on a mention's entity, chunk and span, in that order.
-	 *
-	 * @param IQueryBuilder $qb      The query the conditions are for.
-	 * @param EntityMention $mention The entity, chunk and span within the chunk.
-	 *
-	 * @return array<int, mixed> The four conditions.
-	 */
-	private function mentionConditions(IQueryBuilder $qb, EntityMention $mention): array {
-		$columns = [
-			'entity_id' => $mention->entityId,
-			'chunk_id' => $mention->chunkId,
-			'position_start' => $mention->positionStart,
-			'position_end' => $mention->positionEnd,
-		];
-		$conditions = [];
-		foreach ($columns as $column => $value) {
-			$conditions[] = $qb->expr()->eq($column, $qb->createNamedParameter($value, IQueryBuilder::PARAM_INT));
-		}
-
-		return $conditions;
-	}//end mentionConditions()
 
 	/**
 	 * Insert multiple relation rows in a single pass.
@@ -717,7 +688,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 
 		return array_values(
 			array_filter(
-				array_map(static fn (array $row): string => (string)($row['value'] ?? ''), $this->fetchAllRows(qb: $qb)),
+				array_map(static fn (array $row): string => (string)($row['value'] ?? ''), $this->queries->allRows(qb: $qb)),
 				static fn (string $value): bool => $value !== ''
 			)
 		);
@@ -821,111 +792,17 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		$this->db->beginTransaction();
 		try {
 			$relation = $this->update(entity: $change->relation);
-			$this->emitDecisionMetadataAuditEntry(relation: $relation, change: $change);
+			$this->notifier->audit(relation: $relation, change: $change);
 			$this->db->commit();
 		} catch (\Throwable $writeError) {
 			$this->db->rollBack();
-			$message = '[EntityRelationMapper] Transactional decision-metadata write failed, rolled back';
-			$this->logDecisionFailure(message: $message, change: $change, error: $writeError);
+			$this->notifier->writeFailed(change: $change, error: $writeError);
 			throw $writeError;
 		}
 
-		$this->notifyDecisionUpdated(relation: $relation, change: $change);
+		$this->notifier->notify(relation: $relation, change: $change);
 		return $relation;
 	}//end recordDecisionChange()
-
-	/**
-	 * Tell listeners a relation's decision metadata changed.
-	 *
-	 * Downstream apps subscribe here (DocuDesk's publication-clearance-via-
-	 * anonymise change creates a publicationConsent record whenever
-	 * skipAnonymization flips false to true, so the 28-day Woo clock starts at
-	 * decision time). A dispatch or listener failure MUST NOT roll back the
-	 * persisted change: it is logged and the write stands, same contract as audit.
-	 *
-	 * @param EntityRelation         $relation The stored relation.
-	 * @param DecisionMetadataChange $change   The change that was stored.
-	 *
-	 * @return void
-	 */
-	private function notifyDecisionUpdated(EntityRelation $relation, DecisionMetadataChange $change): void {
-		try {
-			$this->entityEvents->entityRelationDecisionUpdated(
-				update: new RelationDecisionUpdate(relation: $relation, changedFields: $change->changedFields, actingUser: $change->actingUser)
-			);
-		} catch (\Throwable $dispatchError) {
-			$message = '[EntityRelationMapper] Failed to dispatch EntityRelationDecisionUpdatedEvent';
-			$this->logDecisionFailure(message: $message, change: $change, error: $dispatchError);
-		}
-	}//end notifyDecisionUpdated()
-
-	/**
-	 * Log a failed decision-metadata write or dispatch with the relation and the changed keys.
-	 *
-	 * @param string                 $message The log message.
-	 * @param DecisionMetadataChange $change  The change being stored.
-	 * @param \Throwable             $error   The failure.
-	 *
-	 * @return void
-	 */
-	private function logDecisionFailure(string $message, DecisionMetadataChange $change, \Throwable $error): void {
-		$this->logger->error(
-			message: $message,
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'relation_id' => (int)$change->relation->getId(),
-				'changedKeys' => array_keys($change->changedFields),
-				'error' => $error->getMessage(),
-			]
-		);
-	}//end logDecisionFailure()
-
-	/**
-	 * Emit one audit-trail entry summarising a decision-metadata write.
-	 *
-	 * The AuditTrail entity's `object`, `objectUuid`, `register`, `schema`
-	 * fields are designed around ObjectEntity rows; EntityRelation is a
-	 * non-ObjectEntity table, so we set those nullable fields to null and
-	 * encode the subject (table + row id) inside the `changed` JSON
-	 * payload alongside the per-field diff.
-	 *
-	 * @param EntityRelation         $relation The relation as stored now.
-	 * @param DecisionMetadataChange $change   The changed fields and the acting user (already resolved to the session user).
-	 *
-	 * @return void
-	 */
-	private function emitDecisionMetadataAuditEntry(EntityRelation $relation, DecisionMetadataChange $change): void {
-		$userId = ($change->actingUser?->getUID() ?? 'system');
-
-		$auditTrail = new AuditTrail();
-		$auditTrail->setUuid(\Symfony\Component\Uid\Uuid::v4()->toRfc4122());
-		$auditTrail->setAction('entity_relation_decision_updated');
-		$auditTrail->setUser($userId);
-		// ADR-005: actor is the UID only. Display name is PII; do not
-		// persist it on entity-relation decision audit entries.
-		$auditTrail->setUserName(null);
-		$auditTrail->setCreated(new DateTime());
-		$auditTrail->setChanged(self::decisionAuditChanged(relation: $relation, change: $change));
-
-		$this->auditTrailMapper->insert($auditTrail);
-	}//end emitDecisionMetadataAuditEntry()
-
-	/**
-	 * The `changed` payload of a decision audit entry: the subject (table and row id) and the per-field diff.
-	 *
-	 * @param EntityRelation         $relation The relation as stored now.
-	 * @param DecisionMetadataChange $change   The changed fields.
-	 *
-	 * @return array{subjectType: string, subjectId: int, fields: array}
-	 */
-	private static function decisionAuditChanged(EntityRelation $relation, DecisionMetadataChange $change): array {
-		return [
-			'subjectType' => 'openregister_entity_relations',
-			'subjectId' => (int)$relation->getId(),
-			'fields' => $change->changedFields,
-		];
-	}//end decisionAuditChanged()
 
 	/**
 	 * Link a relation to its current decision object.
@@ -964,7 +841,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	): EntityRelation {
 		$relation = $this->storedRow(relation: $relation);
 		if ($guarded === true) {
-			$this->swapStoredLink(qb: $this->decisionLinkUpdate(relation: $relation, decisionUuid: $decisionUuid), expectedUuid: $expectedUuid);
+			$this->linkSwap->swap(relation: $relation, link: ['decisionUuid' => $decisionUuid, 'expectedUuid' => $expectedUuid]);
 		}
 
 		$relation->setDecisionUuid($decisionUuid);
@@ -989,54 +866,4 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		return $this->find(id: (int)$relation->getId());
 	}//end storedRow()
 
-	/**
-	 * The update that points one relation at a decision, before its guard.
-	 *
-	 * @param EntityRelation $relation     The relation.
-	 * @param string         $decisionUuid The decision's uuid.
-	 *
-	 * @return IQueryBuilder The update.
-	 */
-	private function decisionLinkUpdate(EntityRelation $relation, string $decisionUuid): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->update($this->getTableName())
-			->set('decision_uuid', $qb->createNamedParameter($decisionUuid))
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($relation->getId(), IQueryBuilder::PARAM_INT)));
-
-		return $qb;
-	}//end decisionLinkUpdate()
-
-	/**
-	 * Run a link update only while the stored link is still the expected one.
-	 *
-	 * @param IQueryBuilder $qb           The link update.
-	 * @param string|null   $expectedUuid The link the caller read before deciding (null: none).
-	 *
-	 * @return void
-	 *
-	 * @throws DecisionConflictException When the stored link changed in the meantime.
-	 */
-	private function swapStoredLink(IQueryBuilder $qb, ?string $expectedUuid): void {
-		$qb->andWhere($this->storedLinkIs(qb: $qb, expectedUuid: $expectedUuid));
-
-		if ($qb->executeStatement() === 0) {
-			throw new DecisionConflictException(message: 'The relation was decided by somebody else in the meantime.');
-		}
-	}//end swapStoredLink()
-
-	/**
-	 * The condition "the stored decision link is still what the caller read".
-	 *
-	 * @param IQueryBuilder $qb The query builder the condition is for.
-	 * @param string|null $expectedUuid The link the caller read; null or empty means none.
-	 *
-	 * @return ICompositeExpression|string The condition for `andWhere()`.
-	 */
-	private function storedLinkIs(IQueryBuilder $qb, ?string $expectedUuid): ICompositeExpression|string {
-		if ($expectedUuid !== null && $expectedUuid !== '') {
-			return $qb->expr()->eq('decision_uuid', $qb->createNamedParameter($expectedUuid));
-		}
-
-		return $qb->expr()->orX($qb->expr()->isNull('decision_uuid'), $qb->expr()->eq('decision_uuid', $qb->createNamedParameter('')));
-	}//end storedLinkIs()
 }//end class
