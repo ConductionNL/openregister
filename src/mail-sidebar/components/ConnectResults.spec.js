@@ -40,8 +40,8 @@ const groups = [
 	},
 ]
 
-function show (props = {}) {
-  return mount(ConnectResults, { props: { groups, listId: 'list', ...props } })
+function show(props = {}) {
+	return mount(ConnectResults, { props: { groups, listId: 'list', ...props } })
 }
 
 describe('ConnectResults', () => {

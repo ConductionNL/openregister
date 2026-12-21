@@ -34,8 +34,8 @@ jest.mock('vue-material-design-icons/TrayArrowDown.vue', () => ({
 	render: () => null,
 }))
 
-function notes (wrapper) {
-  return wrapper.findAll('.note').map((n) => [n.attributes('data-type'), n.text()])
+function notes(wrapper) {
+	return wrapper.findAll('.note').map((n) => [n.attributes('data-type'), n.text()])
 }
 
 describe('UploadNotice', () => {
