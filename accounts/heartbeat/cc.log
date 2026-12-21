@@ -2075,3 +2075,9 @@
 2026-12-21T19:40:02Z cc-1 start
 2026-12-21T20:01:59Z cc-1 end app-openregister green:n/a scenarios:n/a perf:0 sig:2 units
 - 2026-12-21T20:01:59Z cc-1 run-end 38m reason:other: composer setup ~12m, one MagicMapper batch pushed lanes:app-openregister
+2026-12-21T20:17:07Z cc-6 start
+2026-12-21T20:17:43Z cc-6 end perf-opencatalogi 0/3 items, all decision-blocked
+- 2026-12-21T20:17:43Z cc-6 run-end 14m reason:other: only perf-* lanes with decision-blocked or full-stack items were free for a sonnet worker; app-* lanes ran within the last 90 min; no unblocked work attempted lanes:perf-opencatalogi
+2026-12-21T20:29:35Z cc-8 start
+2026-12-21T20:30:43Z cc-8 end launchpad-budget-red-1219 dispatched 50892261845 on main, waiting
+2026-12-21T20:40:24Z cc-1 start

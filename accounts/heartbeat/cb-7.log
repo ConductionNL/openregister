@@ -56,3 +56,4 @@
 2026-12-21T19:42:16Z cb-7 end perf-learniq items 0/1 (status only; waits on learniq#3556)
 2026-12-21T19:42:57Z cb-7 end iafc-run-log-size recon only (notes in iafc/RESULTS.md)
 - 2026-12-21T19:50:14Z cb-7 run-end 32m reason:other: portal-signin-logo-1221 is finished: READY portaliq#4891 and design-system#1588. Locally green: 52 hydra gates, check:strict, build:site. Its CI sits queued. Every other priority 1-2 lane waits on the laptop or is leased. perf-learniq waits on learniq#3556. iafc-run-log-size needs a measured Jira run and the unmerged WP1a branch, so it got recon notes only (iafc/RESULTS.md) lanes:portal-signin-logo-1221,perf-learniq,iafc-run-log-size(recon)
+2026-12-21T20:19:14Z cb-7 start

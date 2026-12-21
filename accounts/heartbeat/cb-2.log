@@ -57,3 +57,4 @@
 - 2026-12-21T20:05:01Z cb-2 run-end 36m reason:other: remaining free lanes are decision-blocked or need a full demo/e2e stack that does not fit the time left; widget-title-lines re-checked (waiting on live measure) and one coverage scenario shipped lanes:widget-title-lines-1221,cov-dossiq-n-z
 2026-12-21T20:07:17Z cb-2 correction: previous run-end line said 36m, real use was about 23m; cov-dossiq-n-z ended 1050->1046 PR dossiq#10210
 - 2026-12-21T20:07:17Z cb-2 run-end 23m reason:other: other free lanes are decision-blocked or need a demo/e2e stack; context nearly spent on lane reading lanes:widget-title-lines-1221,cov-dossiq-n-z
+2026-12-21T20:46:22Z cb-2 start
