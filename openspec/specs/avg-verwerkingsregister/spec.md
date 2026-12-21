@@ -944,6 +944,7 @@ result, including the per-subject extract.
 - **WHEN** a non-FG administrator queries the log or generates a per-subject extract
 - **THEN** those entries MUST be excluded from the results
 - **AND** an FG-role user running the same query MUST see them
+- @e2e exclude {an access rule with no screen of its own; asserted by phpunit:Controller\Support\ProcessingLogAccessTest::testAnAdminReadsEveryOrganisationButNotConfidentialEntries (a non-FG administrator's posture excludes confidential entries), Controller\Support\ProcessingLogAccessTest::testAnAdminInTheOfficerGroupAlsoReadsConfidentialEntries, Controller\ProcessingLogControllerTest::testPrivacyOfficerIsScopedAndSeesConfidential (the FG query includes them), Controller\ProcessingLogControllerA24GoldenTest::testTheExtractWithoutAPeriod (an administrator's per-subject extract runs without them) and Db\ProcessingLogMapperWritesAndCountsTest::testADefaultReadExcludesConfidentialEntries (the excluding query)}
 
 ### Requirement: The register MUST support org-level Art. 30 export and a per-subject extract, scoped and PII-safe (OR-PA-7)
 

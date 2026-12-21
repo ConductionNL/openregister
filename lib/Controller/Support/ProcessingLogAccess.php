@@ -96,6 +96,9 @@ final class ProcessingLogAccess {
 	/**
 	 * The posture of an admitted caller, scoped to their organisation unless admin.
 	 *
+	 * Confidential entries are for the FG only: an administrator outside the FG group
+	 * reads every organisation but not the confidential-activity entries.
+	 *
 	 * @param bool $isAdmin Whether the caller is an admin.
 	 * @param bool $isFg    Whether the caller is in the FG group.
 	 *
@@ -112,7 +115,7 @@ final class ProcessingLogAccess {
 			}
 		}
 
-		return [$isFg || $isAdmin, $organisationId];
+		return [$isFg, $organisationId];
 	}//end scoped()
 
 	/**
