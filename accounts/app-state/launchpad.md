@@ -335,3 +335,7 @@
 - Setup: git clone --depth 1 needs add_repo first (session scope); composer-cloud.sh reused/built vendor in ~1 min; vendor/bin/phpunit -c phpunit-stubs.xml.
 - Next long units: lizard lib list; goal 2 needs the Playwright stack.
 - 2026-12-21T01:40:36Z cc-1 addendum: launchpad#4571 +SettingDelegations::anyGiven (rowExists), existing SettingDelegationsTest kills 3 mutants. lizard -T nloc=15 lib remaining warnings are mostly DB query builders (need a DB to prove).
+
+## 2026-12-21T02:38:41Z cc-1 (sonnet) app-launchpad goal 4
+- launchpad#4572 (feature/refactor-launchpad-firstpaint-cc1-20261221 -> feature/refactoring, non-draft): Extension::getSubjectTemplates 60 -> 3 lines (+2 private catalogues), ExtensionTest 32/32, mutant killed. FirstPaintLayout::flowScaled already split on feature/refactoring (do not redo; lizard on main shows old sizes, run it on feature/refactoring). Next long units: PageController::index 71, AdminController::updateSettings 63, FirstPaintShell::build 59, DemoShowcasesService::doInstallShowcase 59, Registrations::registerCascadeListeners 59.
+- Setup: bash ~/st/bin/composer-cloud.sh (cwd = repo) ~1 min; pip install lizard.
