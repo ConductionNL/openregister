@@ -6652,6 +6652,8 @@ deptrac:
         - type: directory
           value: 'lib/Mcp/Service/Chat/AgentViewResultFilter[.]php$'
         - type: directory
+          value: 'lib/Mcp/Service/Chat/ChatProviderConfig[.]php$'
+        - type: directory
           value: 'lib/Mcp/Service/Chat/ChatProviderConfigs[.]php$'
         - type: directory
           value: 'lib/Mcp/Service/Chat/ChatReply[.]php$'

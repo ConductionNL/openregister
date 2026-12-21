@@ -3336,6 +3336,7 @@ components:
       - ".*/lib/Mcp/Listener/Registrar/[^/]*"
       - ".*/lib/Mcp/Service/[^/]*"
       - ".*/lib/Mcp/Service/Chat/AgentViewResultFilter[.]php"
+      - ".*/lib/Mcp/Service/Chat/ChatProviderConfig[.]php"
       - ".*/lib/Mcp/Service/Chat/ChatProviderConfigs[.]php"
       - ".*/lib/Mcp/Service/Chat/ChatReply[.]php"
       - ".*/lib/Mcp/Service/Chat/ChatServiceHandlers[.]php"

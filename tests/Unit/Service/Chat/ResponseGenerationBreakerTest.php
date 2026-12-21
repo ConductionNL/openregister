@@ -45,6 +45,7 @@ require_once __DIR__ . '/../Resilience/FakeMemcache.php';
 
 /**
  * @covers \OCA\OpenRegister\Mcp\Service\Chat\ResponseGenerationHandler
+ * @covers \OCA\OpenRegister\Mcp\Service\Chat\ChatProviderConfig
  * @uses   \OCA\OpenRegister\Mcp\Service\Chat\ReplyGrounding
  * @uses   \OCA\OpenRegister\Mcp\Service\Chat\ResponseRun
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest
