@@ -984,3 +984,5 @@
 2026-12-21T07:48:11Z dd-4 end cov-integriq-a-m scenarios:197->187
 - 2026-12-21T07:48:29Z dd-4 run-end 14m reason:context-full (lane pushed and recorded; three test batches, a second lane would start a fresh setup on a nearly full context) lanes:cov-integriq-a-m
 2026-12-21T07:48:58Z dd-6 start
+2026-12-21T07:50:13Z dd-3 end cov-dossiq-a-m scenarios:1511->1440 dossiq#10183
+- 2026-12-21T07:50:13Z dd-3 run-end 23m reason:context-full lanes:cov-dossiq-a-m
