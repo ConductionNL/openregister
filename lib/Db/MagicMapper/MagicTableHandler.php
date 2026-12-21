@@ -167,12 +167,12 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 * @spec exclude performance cache over information_schema; the answer verifyColumns() gave
 	 */
 	private function isColumnsVerified(string $cacheKey): bool {
-		if (MagicTableCache::columnsVerified(key: $cacheKey) === true) {
+		if ((new MagicTableCache())->columnsVerified(key: $cacheKey) === true) {
 			return true;
 		}
 
 		if ($this->catalogue?->get(kind: 'verified', table: $cacheKey) === true) {
-			MagicTableCache::markColumnsVerified(key: $cacheKey);
+			(new MagicTableCache())->markColumnsVerified(key: $cacheKey);
 			return true;
 		}
 
@@ -189,7 +189,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 * @spec exclude performance cache over information_schema; the answer verifyColumns() gave
 	 */
 	private function markColumnsVerified(string $cacheKey): void {
-		MagicTableCache::markColumnsVerified(key: $cacheKey);
+		(new MagicTableCache())->markColumnsVerified(key: $cacheKey);
 		$this->catalogue?->set(kind: 'verified', table: $cacheKey, value: true);
 	}//end markColumnsVerified()
 
@@ -261,7 +261,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 			return false;
 		}
 
-		return MagicTableCache::columnsVerified(key: $target->cacheKey) === true || $this->verifyColumns(target: $target) === true;
+		return (new MagicTableCache())->columnsVerified(key: $target->cacheKey) === true || $this->verifyColumns(target: $target) === true;
 	}//end isUsable()
 
 	/**
@@ -477,7 +477,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 
 		// Cache the table name for this register+schema combination.
 		$cacheKey = $this->magicMapper->getCacheKey(registerId: $registerId, schemaId: $schemaId);
-		MagicTableCache::rememberTableName(key: $cacheKey, value: $tableName);
+		(new MagicTableCache())->rememberTableName(key: $cacheKey, value: $tableName);
 
 		return $tableName;
 	}//end getTableNameForRegisterSchema()
@@ -512,7 +512,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 
 		if ($exists === true) {
 			// Cache positive result.
-			MagicTableCache::markExists(key: $cacheKey, value: time());
+			(new MagicTableCache())->markExists(key: $cacheKey, value: time());
 			$this->ensureMetadataColumns(register: $register, schema: $schema);
 		}
 
@@ -527,7 +527,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 * @return bool True when the cached answer may be used.
 	 */
 	private function hasFreshExistsCache(string $cacheKey): bool {
-		$cachedTime = MagicTableCache::existsAt(key: $cacheKey);
+		$cachedTime = (new MagicTableCache())->existsAt(key: $cacheKey);
 		if ($cachedTime === null) {
 			return false;
 		}
@@ -537,7 +537,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 		}
 
 		// Cache expired, remove it.
-		MagicTableCache::forgetExists(key: $cacheKey);
+		(new MagicTableCache())->forgetExists(key: $cacheKey);
 		return false;
 	}//end hasFreshExistsCache()
 
@@ -710,7 +710,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 */
 	private function markSynced(MagicTableTarget $target): void {
 		$this->magicMapper->storeRegisterSchemaVersion(register: $target->register, schema: $target->schema);
-		MagicTableCache::markExists(key: $target->cacheKey, value: time());
+		(new MagicTableCache())->markExists(key: $target->cacheKey, value: time());
 
 		// The sync may have altered the table: drop every cross-request catalogue answer first.
 		$this->catalogue?->bump();
@@ -890,8 +890,8 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 
 			// Pre-populate cache while we're at it.
 			$cacheKey = $this->magicMapper->getCacheKey(registerId: $entry['registerId'], schemaId: $entry['schemaId']);
-			MagicTableCache::markExists(key: $cacheKey, value: time());
-			MagicTableCache::rememberTableName(key: $cacheKey, value: $entry['tableName']);
+			(new MagicTableCache())->markExists(key: $cacheKey, value: time());
+			(new MagicTableCache())->rememberTableName(key: $cacheKey, value: $entry['tableName']);
 		}
 
 		return $registerSchemaTables;

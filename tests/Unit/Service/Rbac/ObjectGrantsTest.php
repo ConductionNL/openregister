@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
+use OCA\OpenRegister\Service\Rbac\ClaimReach;
 use OCA\OpenRegister\Service\Rbac\DefinitionWriteRightsInterface;
 use OCA\OpenRegister\Service\Rbac\GrantLookup;
 use OCA\OpenRegister\Service\Rbac\GrantRequest;
@@ -109,10 +110,10 @@ final class ObjectGrantsTest extends TestCase {
 	public function testClaimAndReassignGoToTheOwnershipService(): void {
 		$record       = $this->blank(class: OwnedRecord::class);
 		$reassignment = $this->blank(class: OwnershipReassignment::class);
-		$this->ownership->expects($this->once())->method('claim')->with($record, true)->willReturn(['claimed' => 1]);
+		$this->ownership->expects($this->once())->method('claim')->with($record, ClaimReach::Family)->willReturn(['claimed' => 1]);
 		$this->ownership->expects($this->once())->method('reassign')->with(['u-1'], $reassignment)->willReturn(['moved' => 1]);
 
-		$this->assertSame(['claimed' => 1], $this->grants->claim(record: $record, cascade: true));
+		$this->assertSame(['claimed' => 1], $this->grants->claim(record: $record, reach: ClaimReach::Family));
 		$this->assertSame(['moved' => 1], $this->grants->reassign(identifiers: ['u-1'], reassignment: $reassignment));
 	}
 

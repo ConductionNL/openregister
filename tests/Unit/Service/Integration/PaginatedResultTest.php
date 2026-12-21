@@ -71,10 +71,31 @@ class PaginatedResultTest extends TestCase {
 		$this->assertNull($result->nextCursor);
 	}//end testResultsKeyedEnvelopeIsCoercedToItems()
 
+	/**
+	 * A results-keyed answer keeps its explicit total and cursor.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#partial-envelope-with-results-alias-and-explicit-total-is-preserved
+	 *
+	 * @return void
+	 */
+	public function testAResultsAliasKeepsItsExplicitTotalAndCursor(): void {
+		$result = PaginatedResult::fromMixed(['results' => [['id' => 'row']], 'total' => 42, 'nextCursor' => '50']);
+
+		$this->assertSame([['id' => 'row']], $result->items);
+		$this->assertSame(42, $result->total);
+		$this->assertSame('50', $result->nextCursor);
+	}//end testAResultsAliasKeepsItsExplicitTotalAndCursor()
+
+	/**
+	 * @spec openspec/specs/generic-integrations/spec.md#absent-total-falls-back-to-the-item-count
+	 *
+	 * @return void
+	 */
 	public function testEnvelopeWithoutTotalFallsBackToItemCount(): void {
 		$result = PaginatedResult::fromMixed(['items' => [['id' => 'a'], ['id' => 'b']]]);
 
 		$this->assertSame(2, $result->total);
+		$this->assertNull($result->nextCursor);
 	}//end testEnvelopeWithoutTotalFallsBackToItemCount()
 
 	public function testNumericNextCursorIsCastToString(): void {
@@ -83,12 +104,19 @@ class PaginatedResultTest extends TestCase {
 		$this->assertSame('7', $result->nextCursor);
 	}//end testNumericNextCursorIsCastToString()
 
+	/**
+	 * @spec openspec/specs/generic-integrations/spec.md#non-array-value-yields-an-empty-envelope
+	 *
+	 * @return void
+	 */
 	public function testNonArrayYieldsEmptyEnvelope(): void {
-		$result = PaginatedResult::fromMixed('not-an-array');
+		foreach (['not-an-array', null, 7] as $value) {
+			$result = PaginatedResult::fromMixed($value);
 
-		$this->assertSame([], $result->items);
-		$this->assertSame(0, $result->total);
-		$this->assertNull($result->nextCursor);
+			$this->assertSame([], $result->items);
+			$this->assertSame(0, $result->total);
+			$this->assertNull($result->nextCursor);
+		}
 	}//end testNonArrayYieldsEmptyEnvelope()
 
 	public function testPaginatedResultInstanceIsReturnedUnchanged(): void {

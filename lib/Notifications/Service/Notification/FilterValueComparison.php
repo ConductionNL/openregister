@@ -42,7 +42,7 @@ final class FilterValueComparison {
 	 *
 	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
 	 */
-	public static function declaredTypes(array $properties): array {
+	public function declaredTypes(array $properties): array {
 		$types = [];
 		foreach ($properties as $name => $property) {
 			if (is_array($property) === true && is_string($property['type'] ?? null) === true) {

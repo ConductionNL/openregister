@@ -41,9 +41,11 @@ prevent silent loss, and silently does not run, is worse than no report.
 - **WHEN** the migration runs
 - **THEN** each one's name, engine and interval appears in the output before the
   tables are dropped.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Migration\Version1Date20260903150000Test::testEveryScheduledWorkflowIsReportedBeforeTheDrop
 
 #### Scenario: Re-running the migration changes nothing
 
 - **GIVEN** an instance where the tables are already gone
 - **WHEN** the migration runs again
 - **THEN** it drops nothing and reports nothing.
+- @e2e exclude no screen of its own; asserted by phpunit:Repair\MigrateApprovalChainsToTasksTest::testRunningTheMigrationTwiceChangesNothing

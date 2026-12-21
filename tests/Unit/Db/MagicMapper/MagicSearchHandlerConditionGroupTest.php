@@ -259,6 +259,8 @@ class MagicSearchHandlerConditionGroupTest extends TestCase {
 	}
 
 	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-an-unknown-property
+	 *
 	 * @param array<string, mixed> $leaf    The refused leaf.
 	 * @param string               $message The refusal.
 	 */
@@ -275,5 +277,52 @@ class MagicSearchHandlerConditionGroupTest extends TestCase {
 				$this->assertNotContains('AND', array_map(static fn (string $c): string => substr($c, 0, 3), $this->captured), $path);
 			}
 		}
+	}
+	/**
+	 * The spec's tree run against a real table: AND(place eq Zuiddrecht, OR(industry in [horeca], industry in [detailhandel])).
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-one-property-or-one-of-two-others
+	 *
+	 * @return void
+	 */
+	public function testOnARealTableTheTreeReturnsTheSevenZuiddrechtClients(): void {
+		if (in_array('sqlite', \PDO::getAvailableDrivers(), true) === false) {
+			$this->markTestSkipped('pdo_sqlite is not available');
+		}
+
+		$pdo = new \PDO('sqlite::memory:');
+		$pdo->exec('CREATE TABLE clients (place TEXT, industry TEXT)');
+		$rows = [['Zuiddrecht', 'horeca', 4], ['Zuiddrecht', 'detailhandel', 3], ['Zuiddrecht', 'bouw', 5], ['Noordrecht', 'horeca', 6]];
+		foreach ($rows as [$place, $industry, $count]) {
+			for ($i = 0; $i < $count; $i++) {
+				$pdo->exec("INSERT INTO clients VALUES ('{$place}', '{$industry}')");
+			}
+		}
+
+		$connection = $this->createMock(IDBConnection::class);
+		$connection->method('quote')->willReturnCallback(static fn ($value): string => $pdo->quote((string)$value));
+		$tree = [
+			'type'     => 'AND',
+			'children' => [
+				['field' => 'place', 'operator' => 'eq', 'value' => 'Zuiddrecht'],
+				[
+					'type'     => 'OR',
+					'children' => [
+						['field' => 'industry', 'operator' => 'in', 'value' => ['horeca']],
+						['field' => 'industry', 'operator' => 'in', 'value' => ['detailhandel']],
+					],
+				],
+			],
+		];
+		$conditions = (new ReflectionMethod(MagicSearchHandler::class, 'buildObjectFilterConditionsSql'))->invoke(
+			$this->handler(),
+			new ConditionSqlRun(query: ['_where' => $tree], table: $this->table(), connection: $connection, isPostgres: false)
+		);
+		$this->assertCount(1, $conditions);
+
+		$found = $pdo->query('SELECT industry, COUNT(*) FROM clients WHERE '.$conditions[0].' GROUP BY industry ORDER BY industry')->fetchAll(\PDO::FETCH_KEY_PAIR);
+
+		$this->assertSame(['detailhandel' => 3, 'horeca' => 4], array_map('intval', $found));
+		$this->assertSame(7, array_sum($found));
 	}
 }

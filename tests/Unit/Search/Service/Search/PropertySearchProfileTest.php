@@ -113,6 +113,8 @@ class PropertySearchProfileTest extends TestCase {
 	 * @psalm-param array<string, mixed> $property
 	 *
 	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-an-undeclared-property-behaves-as-today
+	 *
 	 * @return void
 	 */
 	#[DataProvider('undeclaredProperties')]
@@ -140,6 +142,8 @@ class PropertySearchProfileTest extends TestCase {
 	 * The regression that decides whether this change is safe: the free-text
 	 * scan reads exactly the columns it read before, for every property that
 	 * declares nothing.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-an-undeclared-property-behaves-as-today
 	 *
 	 * @return void
 	 */
@@ -225,6 +229,8 @@ class PropertySearchProfileTest extends TestCase {
 	/**
 	 * The spec scenario: a date property declaring `range` tells the list
 	 * surface to render a range control.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-date-property-offers-a-range
 	 *
 	 * @return void
 	 */

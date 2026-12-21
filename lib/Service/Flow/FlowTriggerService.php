@@ -254,7 +254,7 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 		// Held until the save's transaction commits: the engine claims
 		// its places outside any transaction, and the subject is only
 		// readable once committed. Outside a save this runs at once.
-		AfterCommitQueue::defer(fn () => $this->runInlineLogged(run: $run, flowId: $flowId, trigger: $trigger));
+		(new AfterCommitQueue())->defer(fn () => $this->runInlineLogged(run: $run, flowId: $flowId, trigger: $trigger));
 		return true;
 
 	}//end queueOne()

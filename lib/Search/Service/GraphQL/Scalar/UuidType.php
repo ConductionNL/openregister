@@ -25,8 +25,6 @@ use OCA\OpenRegister\Formats\UuidFormat;
  *
  * @psalm-suppress UnusedClass
  *
- * @SuppressWarnings(PHPMD.StaticAccess)
- *
  * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
  */
 class UuidType extends FormattedStringType {

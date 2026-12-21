@@ -26,8 +26,10 @@ namespace OCA\OpenRegister\Db\MagicMapper;
  * Three per-process memos keyed by 'registerId_schemaId': when the table was
  * last seen to exist, its table name, and whether its columns were verified.
  *
- * Static on purpose: every MagicMapper and MagicTableHandler in one PHP
- * process shares them, so a table checked once is not queried again.
+ * The memos are static on purpose: every MagicMapper and MagicTableHandler in
+ * one PHP process shares them, so a table checked once is not queried again.
+ * Callers reach them through an instance (`new MagicTableCache()`), which holds
+ * no state of its own.
  */
 final class MagicTableCache {
 
@@ -59,7 +61,7 @@ final class MagicTableCache {
 	 *
 	 * @return int|null The timestamp, or null when not cached.
 	 */
-	public static function existsAt(string $key): ?int {
+	public function existsAt(string $key): ?int {
 		return self::$existsAt[$key] ?? null;
 	}//end existsAt()
 
@@ -71,7 +73,7 @@ final class MagicTableCache {
 	 *
 	 * @return void
 	 */
-	public static function markExists(string $key, int $value): void {
+	public function markExists(string $key, int $value): void {
 		self::$existsAt[$key] = $value;
 	}//end markExists()
 
@@ -82,7 +84,7 @@ final class MagicTableCache {
 	 *
 	 * @return void
 	 */
-	public static function forgetExists(string $key): void {
+	public function forgetExists(string $key): void {
 		unset(self::$existsAt[$key]);
 	}//end forgetExists()
 
@@ -94,7 +96,7 @@ final class MagicTableCache {
 	 *
 	 * @return void
 	 */
-	public static function rememberTableName(string $key, string $value): void {
+	public function rememberTableName(string $key, string $value): void {
 		self::$tableNames[$key] = $value;
 	}//end rememberTableName()
 
@@ -105,7 +107,7 @@ final class MagicTableCache {
 	 *
 	 * @return string|null The key, or null when no existing table has that name.
 	 */
-	public static function existingKeyOf(string $tableName): ?string {
+	public function existingKeyOf(string $tableName): ?string {
 		foreach (array_keys(self::$existsAt) as $key) {
 			if ((self::$tableNames[$key] ?? null) === $tableName) {
 				return (string) $key;
@@ -122,7 +124,7 @@ final class MagicTableCache {
 	 *
 	 * @return void
 	 */
-	public static function markColumnsVerified(string $key): void {
+	public function markColumnsVerified(string $key): void {
 		self::$columnsVerified[$key] = true;
 	}//end markColumnsVerified()
 
@@ -133,7 +135,7 @@ final class MagicTableCache {
 	 *
 	 * @return bool True when verified.
 	 */
-	public static function columnsVerified(string $key): bool {
+	public function columnsVerified(string $key): bool {
 		return isset(self::$columnsVerified[$key]);
 	}//end columnsVerified()
 
@@ -144,7 +146,7 @@ final class MagicTableCache {
 	 *
 	 * @return void
 	 */
-	public static function forget(string $key): void {
+	public function forget(string $key): void {
 		unset(self::$existsAt[$key], self::$tableNames[$key], self::$columnsVerified[$key]);
 	}//end forget()
 
@@ -153,7 +155,7 @@ final class MagicTableCache {
 	 *
 	 * @return void
 	 */
-	public static function clear(): void {
+	public function clear(): void {
 		self::$existsAt        = [];
 		self::$tableNames      = [];
 		self::$columnsVerified = [];

@@ -218,10 +218,10 @@ class ObjectServiceMapperAdapter {
 	 *
 	 * @throws ValidationException When the scoped read finds nothing; nothing is written then.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function existingObject(int|string $id): ObjectEntity {
-		$existing = WriteCause::asLookup(fn () => $this->objectService->find(
+		$existing = (new WriteCause())->asLookup(fn () => $this->objectService->find(
 			id: (string)$id,
 			options: new ObjectFindOptions(register: $this->register, schema: $this->schema)
 		));

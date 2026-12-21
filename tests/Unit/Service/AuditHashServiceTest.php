@@ -65,6 +65,9 @@ class AuditHashServiceTest extends TestCase {
 		$this->assertSame($first, $second);
 	}
 
+	/**
+	 * @spec openspec/specs/audit-hash-chain/spec.md#scenario-canonical-json-excludes-hash-fields
+	 */
 	public function testGetCanonicalJsonExcludesHashFields(): void {
 		$entry = new AuditTrail();
 		$entry->setUuid('test-uuid');

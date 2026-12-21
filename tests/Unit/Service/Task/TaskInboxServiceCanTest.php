@@ -130,10 +130,16 @@ final class TaskInboxServiceCanTest extends TestCase {
 		return $page['results'][0]['can'] ?? 'absent';
 	}
 
+	/**
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-assignee-may-complete
+	 */
 	public function testTheAssigneeMayWorkTheTaskButNotRouteIt(): void {
 		$this->assertSame(['unclaim', 'delegate', 'resolve', 'complete'], $this->canThroughTheInbox(self::task(assignee: 'ann'), 'ann'));
 	}
 
+	/**
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-requester-may-cancel-and-reassign
+	 */
 	public function testTheRequesterMayRouteAndCancelButNotWorkIt(): void {
 		$this->assertSame(['assign', 'reassign', 'cancel'], $this->canThroughTheInbox(self::task(assignee: 'ann'), 'rob'));
 	}
@@ -142,6 +148,7 @@ final class TaskInboxServiceCanTest extends TestCase {
 	 * A pool member may claim a task nobody holds, and nothing else.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-pool-member-may-claim
 	 */
 	public function testAPoolMemberMayClaimAnOpenTask(): void {
 		$this->assertSame(['claim'], $this->verbs->for(self::task(assignee: null, state: Task::STATE_AVAILABLE), 'bob'));
@@ -176,6 +183,7 @@ final class TaskInboxServiceCanTest extends TestCase {
 	 * A finished task lists nothing, even for an administrator.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-finished-task-offers-nothing
 	 */
 	public function testATerminalTaskListsNothing(): void {
 		foreach (Task::TERMINAL_STATES as $state) {

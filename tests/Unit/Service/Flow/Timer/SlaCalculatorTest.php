@@ -74,6 +74,11 @@ class SlaCalculatorTest extends TestCase {
 		return new DateTimeImmutable($when, $this->tz);
 	}//end at()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#a-business-day-deadline-skips-non-working-days
+	 *
+	 * @return void
+	 */
 	public function testThreeBusinessDaysFromThursdayLandOnTuesday(): void {
 		// 3 September 2026 is a Thursday.
 		$landing = $this->calculator->add(new SlaAddition(start: DateTimeImmutable::createFromInterface($this->at('2026-09-03 10:00')), value: 3, unit: 'businessDays', calendar: $this->calendar));

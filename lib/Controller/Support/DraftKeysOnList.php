@@ -85,7 +85,7 @@ final class DraftKeysOnList {
 		private readonly ?string $caller,
 		callable $load,
 	) {
-		$this->load = Closure::fromCallable($load);
+		$this->load = $load(...);
 	}//end __construct()
 
 	/**

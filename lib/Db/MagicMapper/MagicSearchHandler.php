@@ -1277,11 +1277,9 @@ class MagicSearchHandler {
 	 * Whether an active organisation context bounds this read.
 	 *
 	 * @return bool True inside an organisation context, unless countOrganisationless() is running.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
 	private function organisationContextBounds(): bool {
-		return $this->outsideOrgContext === false && OrganisationContext::isActive() === true;
+		return $this->outsideOrgContext === false && (new OrganisationContext())->isActive() === true;
 	}//end organisationContextBounds()
 
 	/**
@@ -2419,8 +2417,6 @@ class MagicSearchHandler {
 	 *                             against the schema, and whether the caller asked for it explicitly.
 	 *
 	 * @return bool True when the organisation filter must be emitted.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
 	private function multitenancyApplies(Schema $schema, ReadPosture $posture): bool {
 		// Code acting for an organisation always reads inside it.
@@ -4366,7 +4362,6 @@ class MagicSearchHandler {
 	 * @return bool Resolved multitenancy flag
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-when-inheritfrompublic-is-false-authenticated-users-must-not-qualify-for-public-rules
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
 	private function resolveMultitenancyFlag(
 		bool $_multitenancy,
@@ -6707,7 +6702,7 @@ class MagicSearchHandler {
 
 		$orderApplied = false;
 		foreach ($sort->order as $field => $direction) {
-			$term = new FieldOrder(qb: $qb, field: (string) $field, direction: FieldOrder::direction(requested: $direction));
+			$term = new FieldOrder(qb: $qb, field: (string) $field, direction: $direction);
 			if ($this->applyFieldOrder(sort: $sort, term: $term) === true) {
 				$orderApplied = true;
 			}

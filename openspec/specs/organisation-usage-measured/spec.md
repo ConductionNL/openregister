@@ -31,9 +31,11 @@ measured it, and SHALL report null, never 0, for a figure it cannot measure.
 
 - **WHEN** an organisation is serialised outside the single read
 - **THEN** `usage.storage`, `usage.bandwidth` and `usage.requests` are null
+- @e2e exclude covered by tests/Unit/Db/OrganisationTest.php::testJsonSerializeUsageStructure (phpunit)
 
 #### Scenario: A refused organisation is not measured
 
 - **GIVEN** a viewer without access to the organisation
 - **WHEN** they read it
 - **THEN** the response is 403 and nothing is measured
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\OrganisationControllerTest::testShowDoesNotMeasureWhenNoAccess

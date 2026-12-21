@@ -339,7 +339,7 @@ class NotificationTemplating implements NotificationTemplatingInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function resolveRelationDisplayName(string $value): ?string {
 		if (UuidFormat::isCanonical(value: $value) === false) {
@@ -369,7 +369,7 @@ class NotificationTemplating implements NotificationTemplatingInterface {
 	 */
 	private function lookUpDisplayName(string $uuid): ?string {
 		try {
-			$related = WriteCause::asLookup(fn () => $this->objectService->find(id: $uuid, _rbac: true));
+			$related = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $uuid, _rbac: true));
 			if ($related === null) {
 				return null;
 			}

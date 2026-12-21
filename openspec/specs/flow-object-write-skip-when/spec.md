@@ -25,6 +25,7 @@ With `skipWhen` absent, behaviour SHALL be unchanged.
 - **AND** an item whose `contract.outcome` is `"skip"`
 - **WHEN** the step executes
 - **THEN** no write is performed for that item and it is emitted unchanged
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectWriteNodeTest.php::testASkippedItemIsEmittedButNotWritten (phpunit)
 
 #### Scenario: A skipped item is emitted, never dropped
 
@@ -36,3 +37,4 @@ Dropping a skipped item would remove it from what
 `openconnector.contract-sweep` counts as reached, and the sweep would then
 delete the object that was unchanged. That is why this is a pass-through and
 not a filter.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testASkippedItemIsEmittedButNotWritten

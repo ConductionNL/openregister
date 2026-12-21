@@ -179,6 +179,9 @@ final class FlowVersionPublishGoldenTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#scenario-publishing-a-new-version-deprecates-its-predecessor
+	 */
 	public function testAPublishDeprecatesThePreviousAndMirrorsTheNewVersionOntoTheHead(): void {
 		$flow = $this->flow(old: $this->oneStep(), head: $this->twoSteps());
 		$this->flows->expects($this->once())->method('update')->with($flow)->willReturnArgument(0);
@@ -199,6 +202,8 @@ final class FlowVersionPublishGoldenTest extends TestCase {
 		$this->assertSame('1.1.0', $flow->getSemver());
 		$this->assertSame(FlowSemanticVersion::SOURCE_DERIVED, $flow->getSemverSource());
 		$this->assertSame(['flow-1'], $this->reindexed);
+		$published = array_filter($this->rows, static fn (FlowVersion $row): bool => $row->getStatus() === FlowVersion::STATUS_PUBLISHED);
+		$this->assertSame([2], array_keys($published), 'the flow keeps exactly one published version');
 	}
 
 	public function testANewHeadRowIsInserted(): void {

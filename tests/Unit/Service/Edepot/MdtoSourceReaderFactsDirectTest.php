@@ -172,6 +172,23 @@ class MdtoSourceReaderFactsDirectTest extends TestCase {
 	}//end testAggregationLevelFromItsDeclaredSources()
 
 	/**
+	 * The object's own retention block wins over the level its schema declares.
+	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#scenario-the-object-overrides-its-schema
+	 *
+	 * @return void
+	 */
+	public function testTheObjectsOwnLevelOverridesTheSchemas(): void {
+		$reader = $this->reader(annotation: ['aggregationLevel' => 'Dossier']);
+
+		$this->assertSame(
+			['label' => 'Archiefstuk', 'code' => null],
+			$reader->aggregationLevel(object: self::object(retention: ['aggregationLevel' => 'Archiefstuk']))
+		);
+		$this->assertSame(['label' => 'Dossier', 'code' => null], $reader->aggregationLevel(object: self::object()), 'without its own level the schema\'s applies');
+	}//end testTheObjectsOwnLevelOverridesTheSchemas()
+
+	/**
 	 * The annotation's parties come back with role, name and id; a party without a name is skipped.
 	 *
 	 * @return void

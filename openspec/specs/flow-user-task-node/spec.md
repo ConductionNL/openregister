@@ -47,6 +47,7 @@ own; every one of those belongs to `flow-tasks`.
 - **WHEN** the worker wakes it on its heartbeat and the node fires again
 - **THEN** the task count for that run and node MUST still be one
 - **AND** the run MUST suspend again
+- @e2e exclude engine-internal wake, no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testAHeartbeatWakeCreatesNoSecondTaskAndKeepsAskedAt
 
 #### Scenario: An empty branch creates nothing
 
@@ -86,6 +87,7 @@ never as the cast of an array.
 - **GIVEN** the same step
 - **WHEN** the run reaches it with a case whose `assignee` is `sanne`
 - **THEN** the task MUST be assigned to `sanne`
+- @e2e exclude performer resolution, no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskItemPerformersTest::testTheFallbackIsOnlyForAnEmptyItemAssignee
 
 ### Requirement: The run continues on task TERMINALITY, never on a nudge
 
@@ -127,6 +129,7 @@ task and the run's suspension unchanged.
 - **GIVEN** a run suspended on a user-task node whose task is unclaimed
 - **WHEN** a pool member claims it
 - **THEN** the run MUST remain suspended
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/UserTaskNodeTest.php::testAClaimIsNotACompletion (phpunit)
 
 #### Scenario: The resume endpoint cannot answer for a performer
 
@@ -141,11 +144,13 @@ task and the run's suspension unchanged.
 - **GIVEN** a run suspended on a user-task node
 - **WHEN** its persisted resume time is read
 - **THEN** it MUST NOT be null
+- @e2e exclude engine-internal resume time, no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testTheFirstFiringCreatesOneTaskAndSuspendsWithAHeartbeat
 
 #### Scenario: The wake carries the outcome bag
 - **GIVEN** a run suspended on a user-task node
 - **WHEN** its task is completed with outcome `approved` by `alice`
 - **THEN** the run's signal slot SHALL hold the task's outcome bag, with `outcome: approved` and `completedBy: alice`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\FlowTaskBridgeTest::testTheWakeCarriesTheOutcomeBagNotAnEmptyPayload
 
 ### Requirement: The outcome is written onto every item, not only onto the run
 
@@ -194,6 +199,7 @@ was collected and then discarded.
 - **THEN** the item payload MUST name the delegate as the completing
   identity and the assignee as the on-behalf-of identity
   completion
+- @e2e exclude item payload shape, no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testADelegatedCompletionNamesBothIdentities
 
 #### Scenario: A form answer reaches the following step
 
@@ -202,12 +208,14 @@ was collected and then discarded.
 - **THEN** the items leaving the step MUST carry `answers.reason` and
   `answers.amount`
 - **AND** a Switch on `answers.reason` MUST be able to route on it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test (the answer and a Switch condition on it); asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testWhatThePerformerFilledInReachesTheFollowingStep
 
 #### Scenario: A step with no form yields an empty answers set
 
 - **GIVEN** a user-task step declaring no form
 - **WHEN** it is completed
 - **THEN** the bag MUST carry `answers` as an empty set, not omit it
+- @e2e exclude item payload shape, no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testAStepWithNoFormStillCarriesAnEmptyAnswersSet
 
 ### Requirement: A rejecting outcome is a branch, not a failure
 
@@ -231,18 +239,21 @@ person's decision.
 - **WHEN** its task is completed with a rejecting outcome
 - **THEN** the run MUST continue past the node
 - **AND** the run MUST NOT be marked failed
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/UserTaskNodeTest.php::testARejectionCarriesOnByDefault (phpunit)
 
 #### Scenario: A flow that opts in stops on a rejection
 
 - **GIVEN** a user-task node with the fail-on-reject setting on
 - **WHEN** its task is completed with a rejecting outcome
 - **THEN** the run MUST end with a reason naming the rejection
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/UserTaskNodeTest.php::testAFlowThatOptsInStopsOnARejection (phpunit)
 
 #### Scenario: A terminated task is not a rejection
 
 - **GIVEN** a task terminated by expiry rather than completed
 - **WHEN** the run continues past the node
 - **THEN** the item payload MUST distinguish it from a rejecting completion
+- @e2e exclude item payload shape, no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testATerminatedTaskIsDistinguishableFromARejection
 
 ### Requirement: A withdrawn task fails the step when the step opts in
 
@@ -260,12 +271,14 @@ a completed task does, and SHALL be off by default.
 - **GIVEN** a run suspended on a user-task node with `failOnWithdraw: true`
 - **WHEN** its task is cancelled and the run re-enters the step
 - **THEN** the step MUST fail with an error naming the task as withdrawn
+- @e2e exclude engine-internal step failure, no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testAFlowThatOptsInStopsOnAWithdrawnTask
 
 #### Scenario: A cancelled task continues a step that did not opt in
 
 - **GIVEN** a run suspended on a user-task node without `failOnWithdraw`
 - **WHEN** its task is cancelled and the run re-enters the step
 - **THEN** the run MUST continue with `decided: false` in the outcome bag
+- @e2e exclude engine-internal continuation (terminated task without failOnWithdraw continues with decided false); asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testATerminatedTaskIsDistinguishableFromARejection
 
 ### Requirement: Several user-task nodes in one flow keep independent state
 
@@ -346,6 +359,7 @@ when the continuation did not finish.
 - **GIVEN** a flow saved with `advance` set to `null` on a user-task node
 - **WHEN** the node's configuration is validated
 - **THEN** validation MUST fail with an error naming the value and stating
+- @e2e exclude configuration validation with no screen of its own; asserted by phpunit:Service\Flow\FlowAdvanceBudgetTest::testNullIsRefusedAsNullNotReadAsUnlimited (message names the null value and that unlimited is spelled "all")
   that unlimited is spelled `"all"`
 
 #### Scenario: An oversight veto still applies in-request
@@ -400,12 +414,14 @@ Propagation SHALL NEVER reach a task that carries no run uuid.
 - **WHEN** the first branch's task is completed
 - **THEN** the second branch's task MUST be terminated with a reason naming
   the branch
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowTaskMootnessTest.php::testALosingBranchTakesItsTaskWithIt (phpunit)
 
 #### Scenario: Observing terminality twice terminates once
 
 - **GIVEN** a stopped run whose task was already terminated by propagation
 - **WHEN** the worker observes the run's terminality again
 - **THEN** no second termination MUST be recorded
+- @e2e exclude worker-internal, no screen of its own; asserted by phpunit:Service\Flow\UserTaskCancellationPropagationTest::testStoppingARunTerminatesItsTasksOnceAcrossTwoObservations
 
 ### Requirement: The node describes its own form, served from the node catalog
 
@@ -450,6 +466,7 @@ the editor SHALL continue to need no change to draw a field the node adds.
 - **GIVEN** a step saved before this change with `candidateGroups: "juristen"`
 - **WHEN** the step is loaded
 - **THEN** its candidates MUST include `{type: 'group', id: 'juristen'}`
+- @e2e exclude config reading, no screen of its own; asserted by phpunit:Service\Flow\UserTaskTypedPerformersTest::testTheLegacyCandidateFieldsAreReadAsTheirOwnTypes
 
 #### Scenario: The catalog serves the node's form
 
@@ -466,6 +483,7 @@ the editor SHALL continue to need no change to draw a field the node adds.
 - **WHEN** its configuration is validated
 - **THEN** validation MUST fail with an error saying no performer can be
   resolved
+- @e2e exclude save-time validation message, asserted at the node; asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testAConfigWithNoPossiblePerformerIsRefused
 
 ### Requirement: The signal node keeps machine-to-machine work
 
@@ -571,6 +589,7 @@ was ever asked.
 - **WHEN** it is reassigned to `{type: 'user', id: 'alice'}`
 - **THEN** alice MUST be able to answer it
 - **AND** the reassignment MUST be recorded on the task's audit
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowRunAssigneeTypedTest.php::testAnAgentTaskReassignedToAPersonIsAnswerableByThatPerson and tests/Unit/Service/Task/TaskServiceVerbGoldenTest.php::testReassignActivatesAndClearsTheDelegation (phpunit)
 
 ### Requirement: A step that names nobody is refused before it can run
 
@@ -593,3 +612,4 @@ would make a flow unauthorable for a reason that has nothing to do with it.
 - **THEN** the save MUST be refused
 - **AND** a step naming an existing but empty group MUST save without
   complaint
+- @e2e exclude save-time validation, asserted at the performer reader; asserted by phpunit:Service\Flow\UserTaskTypedPerformersTest::testAnUnknownTypeIsRefusedAtSaveNamingTypeAndId and Service\Flow\UserTaskTypedPerformersTest::testAKnownTypeThatResolvesToNobodyStillSaves

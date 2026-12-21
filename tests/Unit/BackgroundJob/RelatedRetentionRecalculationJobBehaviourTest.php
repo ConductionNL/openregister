@@ -102,7 +102,7 @@ class RelatedRetentionRecalculationJobBehaviourTest extends TestCase {
 	private function systemScope(): ObjectOperationsInterface {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('runAsSystem')->willReturnCallback(
-			static fn (callable $operation): mixed => SystemOperationContext::run($operation)
+			static fn (callable $operation): mixed => (new SystemOperationContext())->run($operation)
 		);
 		return $objects;
 	}//end systemScope()

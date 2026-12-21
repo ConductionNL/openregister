@@ -178,7 +178,7 @@ class BulkControllerCharacterisationTest extends TestCase {
 	public function testDeleteSchemaAnswers404ForAnUnknownSchema(): void {
 		$this->asAdmin();
 		$this->schemaMapper->method('find')->willThrowException(new DoesNotExistException('nope'));
-		$this->objectService->expects($this->never())->method('deleteObjectsOfTable');
+		$this->objectService->expects($this->never())->method($this->matchesRegularExpression('/^(hardD|d)eleteObjectsOfTable$/'));
 
 		$response = $this->controller->deleteSchema('1', '9');
 
@@ -186,10 +186,15 @@ class BulkControllerCharacterisationTest extends TestCase {
 		$this->assertSame(['error' => 'Schema not found'], $response->getData());
 	}
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#unresolvable-register-schema-returns-404
+	 *
+	 * @return void
+	 */
 	public function testDeleteSchemaObjectsAnswers404ForAnUnknownSchema(): void {
 		$this->asAdmin();
 		$this->schemaMapper->method('find')->willThrowException(new DoesNotExistException('nope'));
-		$this->objectService->expects($this->never())->method('deleteObjectsOfTable');
+		$this->objectService->expects($this->never())->method($this->matchesRegularExpression('/^(hardD|d)eleteObjectsOfTable$/'));
 
 		$response = $this->controller->deleteSchemaObjects('1', '9');
 
@@ -227,7 +232,7 @@ class BulkControllerCharacterisationTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($this->schema(2));
 		$this->registerMapper->method('find')->willReturn(new Register());
 		$this->request->method('getParams')->willReturn([]);
-		$this->objectService->method('deleteObjectsOfTable')->willThrowException(new \RuntimeException('x'));
+		$this->objectService->method($this->matchesRegularExpression('/^(hardD|d)eleteObjectsOfTable$/'))->willThrowException(new \RuntimeException('x'));
 		$this->objectService->method('deleteObjectsByRegister')->willThrowException(new \RuntimeException('y'));
 		$logged = [];
 		$this->logger->method('error')->willReturnCallback(
@@ -260,7 +265,7 @@ class BulkControllerCharacterisationTest extends TestCase {
 		$this->registerMapper->method('find')->willReturn(new Register());
 		$this->request->method('getParams')->willReturn([]);
 		$refusal = new ArchivalImmutableException('kept');
-		$this->objectService->method('deleteObjectsOfTable')->willThrowException($refusal);
+		$this->objectService->method($this->matchesRegularExpression('/^(hardD|d)eleteObjectsOfTable$/'))->willThrowException($refusal);
 		$this->objectService->method('deleteObjectsByRegister')->willThrowException($refusal);
 
 		$this->assertSame(403, $this->controller->deleteSchema('1', '2')->getStatus());
@@ -279,5 +284,53 @@ class BulkControllerCharacterisationTest extends TestCase {
 		$this->assertSame(403, $this->controller->deleteSchema('1', '2')->getStatus());
 		$this->assertSame(403, $this->controller->deleteSchemaObjects('1', '2')->getStatus());
 		$this->assertSame(403, $this->controller->deleteRegister('1')->getStatus());
+	}
+
+	/**
+	 * Slugs resolve to numeric ids, the table delete runs for them, and the answer reports it all.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-bulk-delete-all-objects-for-a-register-schema
+	 *
+	 * @return void
+	 */
+	public function testDeletingASchemasObjectsResolvesTheSlugsAndReportsTheDelete(): void {
+		$this->asAdmin();
+		$this->schemaMapper->method('find')->willReturn($this->schema(2));
+		$this->request->method('getParams')->willReturn(['hardDelete' => 'true']);
+		$this->request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => ($key === 'hardDelete') ? 'true' : $default);
+		$this->objectService->expects($this->once())
+			->method('hardDeleteObjectsOfTable')
+			->with($this->callback(static fn ($table): bool => $table->register === 1 && $table->schema === 2))
+			->willReturn(['deleted_count' => 2, 'deleted_uuids' => ['u1', 'u2'], 'schema_id' => 2]);
+
+		$data = $this->controller->deleteSchemaObjects('meldingen-register', 'meldingen')->getData();
+
+		$this->assertSame(
+			['success' => true, 'deleted_count' => 2, 'deleted_uuids' => ['u1', 'u2'], 'register_id' => 1, 'schema_id' => 2, 'hard_delete' => true],
+			array_intersect_key($data, array_flip(['success', 'deleted_count', 'deleted_uuids', 'register_id', 'schema_id', 'hard_delete']))
+		);
+	}
+
+	/**
+	 * A numeric register's objects are deleted through deleteObjectsByRegister, and the answer reports it.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-bulk-delete-all-objects-for-a-register
+	 *
+	 * @return void
+	 */
+	public function testDeletingARegistersObjectsReportsTheDelete(): void {
+		$this->asAdmin();
+		$this->registerMapper->method('find')->willReturn(new Register());
+		$this->request->method('getParams')->willReturn([]);
+		$this->objectService->expects($this->once())
+			->method('deleteObjectsByRegister')
+			->with(7, false)
+			->willReturn(['deleted_count' => 3, 'deleted_uuids' => ['a', 'b', 'c'], 'register_id' => 7]);
+
+		$data = $this->controller->deleteRegister('7')->getData();
+
+		$this->assertSame(3, $data['deleted_count']);
+		$this->assertSame(['a', 'b', 'c'], $data['deleted_uuids']);
+		$this->assertSame(7, $data['register_id']);
 	}
 }

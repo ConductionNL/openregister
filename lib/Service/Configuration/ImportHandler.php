@@ -3696,12 +3696,7 @@ class ImportHandler {
 	 */
 	private function importFlowComponent(ImportRun $run, ImportComponent $component): void {
 		try {
-			$flow = $this->flowTransfer?->importFlow(
-				data: $component->data,
-				owner: $run->owner,
-				organisation: $run->configuration->getOrganisation(),
-				force: $run->force
-			);
+			$flow = $this->importOneFlow(run: $run, data: $component->data);
 
 			if ($flow !== null) {
 				$run->result['flows'][] = $flow;
@@ -3719,6 +3714,27 @@ class ImportHandler {
 			);
 		}
 	}//end importFlowComponent()
+
+	/**
+	 * Hand one flow entry to the transfer: a forced import rewrites an unchanged graph too.
+	 *
+	 * @param ImportRun            $run  The import.
+	 * @param array<string, mixed> $data The flow entry.
+	 *
+	 * @return object|null The stored flow, or null when skipped or no transfer is wired.
+	 */
+	private function importOneFlow(ImportRun $run, array $data): ?object {
+		if ($this->flowTransfer === null) {
+			return null;
+		}
+
+		$organisation = $run->configuration->getOrganisation();
+		if ($run->force === true) {
+			return $this->flowTransfer->reimportFlow(data: $data, owner: $run->owner, organisation: $organisation);
+		}
+
+		return $this->flowTransfer->importFlow(data: $data, owner: $run->owner, organisation: $organisation);
+	}//end importOneFlow()
 
 	/**
 	 * Write the selectielijst categories the app ships (`components.selectionLists`).
@@ -6144,7 +6160,7 @@ class ImportHandler {
 		// Scoped to seeding alone. Schemas, registers and mappings are imported
 		// outside this call and are unaffected, as is every ordinary save.
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		SystemOperationContext::run(
+		(new SystemOperationContext())->run(
 			function () use ($seed, $configuration): void {
 				$this->importSeedDataObjects(seed: $seed, configuration: $configuration);
 			}

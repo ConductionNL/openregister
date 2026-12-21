@@ -31,7 +31,7 @@ use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory;
 use OCA\OpenRegister\Service\Anonymisation\PipelineSteps;
 use OCP\Files\File;
-use Symfony\Component\Uid\Uuid;
+use Symfony\Component\Uid\UuidV4;
 use Throwable;
 
 /**
@@ -830,7 +830,7 @@ class ImageRedactionService {
 	 */
 	private function insertRegionEntity(ImageRegion $region, ?string $organisation): GdprEntity {
 		$entity = new GdprEntity();
-		$entity->setUuid((string)Uuid::v4());
+		$entity->setUuid((string) new UuidV4());
 		$entity->setOrganisation($organisation);
 		$entity->setType($region->entityType);
 		$entity->setValue($this->regionValue(region: $region));

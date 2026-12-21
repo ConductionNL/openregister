@@ -40,6 +40,7 @@ each entry MAY be a compact schema.org CURIE (`schema:Organization`, expanded to
 - **GIVEN** a schema with `configuration.implements = ["https://schema.org/Organization", "https://openregister.app/ns#Vendor"]`
 - **WHEN** its implemented types are computed
 - **THEN** both URIs are returned, while the object's `@type` stays the single `jsonld.type`
+- @e2e exclude covered by tests/Unit/Service/SemanticTypeResolverTest.php::testTwoAdvertisedUrisLeaveTheTypeSingle (phpunit)
 
 #### Scenario: Non-IRI implements value dropped
 

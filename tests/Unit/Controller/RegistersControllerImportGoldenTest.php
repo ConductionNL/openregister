@@ -343,7 +343,7 @@ class RegistersControllerImportGoldenTest extends TestCase {
 			$importService->method($method)->willReturnCallback(function (ImportRequest $request, bool $_rbac = true, bool $_multitenancy = true) use ($method, $case) {
 				$this->record(method: 'importService.' . $method, args: $this->importArguments(method: $method, request: $request, guards: [$_rbac, $_multitenancy]));
 				$this->ranAsSystem[] = KeepLifecycleStatesScope::isActive();
-				$this->elevated[] = SystemOperationContext::isActive();
+				$this->elevated[] = (new SystemOperationContext())->isActive();
 				if (($case['throw'] ?? null) === $method) {
 					throw new \Exception('Import failed hard');
 				}

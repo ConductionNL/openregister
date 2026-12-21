@@ -360,6 +360,8 @@ class PartyRoleServiceTest extends TestCase {
 	 * A party of a kind the schema does not accept is refused, and the
 	 * message names the kind.
 	 *
+	 * @spec openspec/specs/party-model/spec.md#scenario-an-undeclared-party-kind-is-refused
+	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001

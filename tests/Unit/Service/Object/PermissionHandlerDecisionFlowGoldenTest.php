@@ -389,7 +389,7 @@ class PermissionHandlerDecisionFlowGoldenTest extends TestCase {
 
 		return [
 			'no rbac'      => $this->repeats($world, array_merge($ask, ['rbac' => false])),
-			'system'       => SystemOperationContext::run(fn (): array => $this->repeats($world, $ask)),
+			'system'       => (new SystemOperationContext())->run(fn (): array => $this->repeats($world, $ask)),
 			'no schema id' => $this->repeats($world, array_merge($ask, ['no schema id' => true])),
 			'elevated'     => ObjectActionElevationScope::run(new ActionElevation('a', 'alice', $entry), fn (): array => $this->repeats($world, $ask)),
 			'elevated by register' => ObjectActionElevationScope::run(

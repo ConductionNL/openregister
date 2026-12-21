@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Dmn\Interchange;
 use DOMDocument;
 use DOMXPath;
 use OCA\OpenRegister\Service\Dmn\Interchange\DmnExport;
+use OCA\OpenRegister\Service\Dmn\Interchange\DmnTableWriter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -173,12 +174,12 @@ class DmnExportTest extends TestCase {
 	 * @return void
 	 */
 	public function testLiterals(): void {
-		$this->assertSame(expected: 'null', actual: DmnExport::literal(value: null));
-		$this->assertSame(expected: 'true', actual: DmnExport::literal(value: true));
-		$this->assertSame(expected: 'false', actual: DmnExport::literal(value: false));
-		$this->assertSame(expected: '42', actual: DmnExport::literal(value: 42));
-		$this->assertSame(expected: '2.5', actual: DmnExport::literal(value: 2.5));
-		$this->assertSame(expected: '"zeg \"ja\""', actual: DmnExport::literal(value: 'zeg "ja"'));
+		$this->assertSame(expected: 'null', actual: DmnTableWriter::literal(value: null));
+		$this->assertSame(expected: 'true', actual: DmnTableWriter::literal(value: true));
+		$this->assertSame(expected: 'false', actual: DmnTableWriter::literal(value: false));
+		$this->assertSame(expected: '42', actual: DmnTableWriter::literal(value: 42));
+		$this->assertSame(expected: '2.5', actual: DmnTableWriter::literal(value: 2.5));
+		$this->assertSame(expected: '"zeg \"ja\""', actual: DmnTableWriter::literal(value: 'zeg "ja"'));
 
 	}//end testLiterals()
 
@@ -189,10 +190,10 @@ class DmnExportTest extends TestCase {
 	 * @return void
 	 */
 	public function testLiteralsForWholeFloatsBackslashesAndLists(): void {
-		$this->assertSame(expected: '3', actual: DmnExport::literal(value: 3.0));
-		$this->assertSame(expected: '"a\\\\b"', actual: DmnExport::literal(value: 'a\\b'));
-		$this->assertSame(expected: '["a",1]', actual: DmnExport::literal(value: ['a', 1]));
-		$this->assertSame(expected: '{"k":"é/x"}', actual: DmnExport::literal(value: ['k' => 'é/x']));
+		$this->assertSame(expected: '3', actual: DmnTableWriter::literal(value: 3.0));
+		$this->assertSame(expected: '"a\\\\b"', actual: DmnTableWriter::literal(value: 'a\\b'));
+		$this->assertSame(expected: '["a",1]', actual: DmnTableWriter::literal(value: ['a', 1]));
+		$this->assertSame(expected: '{"k":"é/x"}', actual: DmnTableWriter::literal(value: ['k' => 'é/x']));
 
 	}//end testLiteralsForWholeFloatsBackslashesAndLists()
 

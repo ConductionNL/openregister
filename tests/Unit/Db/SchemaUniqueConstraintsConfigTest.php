@@ -62,6 +62,8 @@ class SchemaUniqueConstraintsConfigTest extends TestCase {
 	/**
 	 * The list form survives hydrate() and is served back.
 	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-a-declared-refuse-constraint-survives-the-save
+	 *
 	 * @return void
 	 */
 	public function testListedConstraintsAreKept(): void {

@@ -83,7 +83,7 @@ class MagicSearchHandlerOrganisationlessCountTest extends TestCase {
 
 		$handler = $this->handler(db: $db, reveal: $reveal);
 
-		OrganisationContext::run(
+		(new OrganisationContext())->run(
 			organisationUuid: 'org-a',
 			operation: function () use ($handler, $schema): void {
 				try {

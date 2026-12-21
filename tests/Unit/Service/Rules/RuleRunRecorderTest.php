@@ -282,6 +282,7 @@ class RuleRunRecorderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-rule-that-did-not-fire-says-why
 	 */
 	public function testARefusalIsRecordedWithItsDecidingOperand(): void {
 		$rows = [];

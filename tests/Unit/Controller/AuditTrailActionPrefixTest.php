@@ -40,6 +40,8 @@ class AuditTrailActionPrefixTest extends TestCase
 	/**
 	 * `settings.*` moves to actionPrefix `settings.`; an explicit prefix wins; a plain action stays.
 	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-the-admin-list-filters-on-an-action-prefix
+	 *
 	 * @return void
 	 */
 	public function testWildcardActionBecomesPrefix(): void {

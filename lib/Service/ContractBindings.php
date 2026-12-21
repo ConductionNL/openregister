@@ -270,6 +270,8 @@ final class ContractBindings {
 		\OCA\OpenRegister\Kernel\Contracts\AlwaysMatchOverrideInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\AlwaysMatchOverride::class,
 		RedactionPolicy\RedactionProfileSourceInterface::class => RedactionPolicy\ObjectTermRuleSource::class,
 		\OCA\OpenRegister\Kernel\Contracts\RedactionProfileApplierInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\ProfileApplier::class,
+		\OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface::class => \OCA\OpenRegister\Service\SystemOperationContext::class,
+		\OCA\OpenRegister\Kernel\Contracts\AnonymousEvaluationContextInterface::class => \OCA\OpenRegister\Service\AnonymousEvaluationContext::class,
 	];
 
 	/**
@@ -278,10 +280,10 @@ final class ContractBindings {
 	 * @param IRegistrationContext $context The registration context
 	 *
 	 * @return void
+	 *
+	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	public static function register(IRegistrationContext $context): void {
-		foreach (self::BINDINGS as $contract => $service) {
-			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
-		}
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 	}//end register()
 }//end class

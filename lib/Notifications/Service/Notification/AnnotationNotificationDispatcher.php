@@ -293,7 +293,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			return null;
 		}
 
-		return fn (string $lookup): ?ObjectEntity => WriteCause::asLookup(fn () => $this->objectService->find(id: $lookup, _rbac: true));
+		return fn (string $lookup): ?ObjectEntity => (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $lookup, _rbac: true));
 	}//end objectReader()
 
 	/**
@@ -689,7 +689,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
 	 */
 	private static function propertyTypes(Schema $schema): array {
-		return FilterValueComparison::declaredTypes(properties: (array)$schema->getProperties());
+		return (new FilterValueComparison())->declaredTypes(properties: (array)$schema->getProperties());
 	}//end propertyTypes()
 
 	/**

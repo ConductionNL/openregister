@@ -376,6 +376,7 @@ When `PropertyRbacHandler::filterReadableProperties()` determines a user cannot 
 - **WHEN** `jan` reads both objects
 - **THEN** `ConditionMatcher::objectMatchesConditions()` MUST check `_organisation === 'org-1'`
 - **AND** `interneAantekening` MUST be visible on `obj-1` but stripped from `obj-2`
+- @e2e exclude {a read rule with no screen of its own; asserted by phpunit:Service\PropertyRbacHandlerOrganisationConditionTest::testTheNoteIsVisibleOnTheOwnOrganisationsObjectAndStrippedFromTheOther (a real ConditionMatcher resolves $organisation to org-1; the note stays on obj-1 and is stripped from obj-2)}
 
 ### Requirement: FLS on create operations MUST skip organisation matching for conditional rules
 When a new object is being created, there is no existing object data to evaluate conditional match rules against. `ConditionMatcher::filterOrganisationMatchForCreate()` MUST remove organisation-based conditions from the match criteria during create operations, so that users can set protected fields on new objects they are creating within their own organisation.
@@ -810,6 +811,7 @@ lists for the current user and state.
 - **GIVEN** a lifecycle whose state `closed` requires `outcome` and an open object without one
 - **WHEN** a user transitions it to `closed`
 - **THEN** the response is 422 naming `outcome` and the object stays `open`
+- @e2e exclude covered by tests/Unit/Listener/StateFieldRuleListenerTest.php::testClosingWithoutAnOutcomeIsRefused (phpunit)
 
 #### Scenario: a closed object's decision is read only for handlers
 
@@ -823,6 +825,7 @@ lists for the current user and state.
 - **GIVEN** state `intake` hides `internalNote` for group `frontdesk`
 - **WHEN** a front desk user and a handler read the same object
 - **THEN** the front desk user's response lacks `internalNote` and the handler's holds it
+- @e2e exclude the read payload per role, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\PropertyRbacHandlerStateRulesTest::testAHiddenFieldIsAbsentForItsGroup and phpunit:OCA\OpenRegister\Tests\Unit\Service\PropertyRbacHandlerStateRulesTest::testTheSameFieldIsPresentForAnotherGroup
 
 ### Requirement: A field rule may be conditional on the object's own data
 

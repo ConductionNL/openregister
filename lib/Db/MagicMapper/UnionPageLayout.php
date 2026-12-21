@@ -151,6 +151,19 @@ final class UnionPageLayout {
 	}//end wideBatchOf()
 
 	/**
+	 * The pair key of one row read from a union arm.
+	 *
+	 * @param array $row The row, carrying `_union_register_id` and `_union_schema_id`.
+	 *
+	 * @return string The key.
+	 *
+	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.3
+	 */
+	public function keyOfRow(array $row): string {
+		return self::rowKey(row: $row);
+	}//end keyOfRow()
+
+	/**
 	 * The pair key of a row the union returned.
 	 *
 	 * @param array $row The row, carrying the arm's register and schema.

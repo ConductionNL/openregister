@@ -55,7 +55,7 @@ final class LifecycleGraphMovesValidator {
 		$errors = [];
 		if (array_key_exists('form', $graph) === true) {
 			$errors = $check->formErrors(form: $graph['form'], where: 'graph.form');
-			$errors = array_merge($errors, LifecycleGraphMovesCheck::formOnErrors(form: $graph['form']));
+			$errors = array_merge($errors, $check->formOnErrors(form: $graph['form']));
 		}
 
 		if (array_key_exists('sideMoves', $graph) === true) {

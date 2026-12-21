@@ -25,7 +25,7 @@
  * @e2e computed-fields::length-counts-the-characters-of-a-text
  * @e2e computed-fields::length-of-a-missing-text-is-0
  * @e2e computed-fields::length-counts-the-items-of-a-list
- * @e2e computed-fields::add-sub-div-aliases-dispatch-identically-to-their-symbol-forms
+ * @e2e computed-fields::addsubdiv-aliases-dispatch-identically-to-their-symbol-forms
  * @e2e computed-fields::hash-a-string-operand-deterministically
  * @e2e computed-fields::arithmetic-guards-reject-non-numeric-and-zero-divisor-operands
  *

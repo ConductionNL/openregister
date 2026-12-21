@@ -185,7 +185,7 @@ class ReadEventVisibility {
 	 * @return array<int, string> The groups; empty when unset or unreadable.
 	 */
 	private function groups(): array {
-		return self::groupsFrom(raw: $this->appConfig->getValueString(self::APP, self::CONFIG_KEY, '[]'));
+		return (new StoredGroupIds())->parse(raw: $this->appConfig->getValueString(self::APP, self::CONFIG_KEY, '[]'));
 	}//end groups()
 
 	/**
@@ -198,11 +198,6 @@ class ReadEventVisibility {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
 	 */
 	public static function groupsFrom(string $raw): array {
-		$groups = json_decode($raw, true);
-		if (is_array($groups) === false) {
-			return [];
-		}
-
-		return array_values(array_filter($groups, static fn ($group): bool => is_string($group) === true && $group !== ''));
+		return (new StoredGroupIds())->parse(raw: $raw);
 	}//end groupsFrom()
 }//end class

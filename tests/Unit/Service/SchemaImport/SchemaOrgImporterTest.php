@@ -62,6 +62,9 @@ class SchemaOrgImporterTest extends TestCase {
 		$this->assertSame('https://schema.org/email', $result->jsonld['properties']['email']);
 	}
 
+	/**
+	 * @spec openspec/specs/schema-import/spec.md#requirement-schemaorg-types-must-be-importable-as-register-schemas
+	 */
 	public function testAncestorPropertiesAreOptIn(): void {
 		// Without ancestors: Thing-level name/description not present.
 		$direct = $this->importer->import('Person', new ImportOptions());
@@ -116,6 +119,7 @@ class SchemaOrgImporterTest extends TestCase {
 			$this->importer->import('Persoon', new ImportOptions());
 		} catch (SchemaImportException $e) {
 			$this->assertSame(404, $e->getHttpStatus());
+			$this->assertStringContainsString('Persoon', $e->getMessage(), 'the failure names the unknown reference');
 			throw $e;
 		}
 	}
@@ -139,6 +143,7 @@ class SchemaOrgImporterTest extends TestCase {
 			if ($candidate['label'] === 'Person') {
 				$this->assertSame('https://schema.org/Person', $candidate['id']);
 				$this->assertSame('Thing', $candidate['parent']);
+				$this->assertNotSame('', trim((string)$candidate['description']), 'Person comes with its description');
 				$this->assertSame('test-version', $candidate['snapshotVersion']);
 			}
 		}

@@ -46,7 +46,7 @@ final class BaseTableStepTest extends TestCase {
 			user: null
 		);
 
-		$step = new BaseTableStep(pass: $pass, table: 'klanten');
+		$step = new BaseTableStep(pass: $pass, table: 'klanten', withDeferred: false);
 		$this->assertFalse($step->withDeferred);
 		$this->assertSame('', $step->path);
 		$this->assertSame($klanten, $step->source());

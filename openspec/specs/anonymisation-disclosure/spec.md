@@ -15,6 +15,7 @@ Each detection backend (pattern, Presidio, OpenAnonymiser internal and external,
 - **GIVEN** the regex backend with `NlPatternSet`
 - **WHEN** an administrator reads backend-state
 - **THEN** the regex backend carries `patternSetVersion` equal to `NlPatternSet::VERSION` and `changedAt` equal to `NlPatternSet::CHANGED_AT`
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\RedactionPolicy\PolicyLayersTest::testThePatternSetIsReportedAsTheBaseLayerWithItsVersion
 
 #### Scenario: an external backend that hides its model says unknown
 <!-- @e2e exclude Needs an external backend double; covered by PHPUnit AnonymisationBackendServiceVersionTest::testAnUnexposedModelIsReportedAsUnknown. -->
@@ -69,6 +70,7 @@ OpenRegister SHALL keep a history of detector version records per backend. When 
 - **GIVEN** a stored record with `modelVersion` `1.4`
 - **WHEN** the next probe reports `1.5`
 - **THEN** a history entry for `1.5` is stored with the probe moment and backend-state reports that moment as `changedAt`
+- @e2e exclude covered by tests/Unit/Service/Anonymisation/DetectorVersionHistoryTest.php::testANewModelVersionStartsAHistoryEntry (phpunit)
 
 ### Requirement: The confidence threshold is an organisation setting (REQ-ADI-007)
 
@@ -117,3 +119,4 @@ Every call that sends a document's text, or a part of it, to a service outside t
 - **GIVEN** a sanitiser registered with no report entry
 - **WHEN** the unit suite runs
 - **THEN** it fails, naming the step
+- @e2e exclude covered by tests/Unit/Files/Service/File/PipelineStepImplementersTest.php::testEveryStepHasItsImplementingClass (phpunit)

@@ -103,7 +103,7 @@ class ObjectActionFlowRun {
 			return null;
 		}
 
-		return ObjectActionSecrets::hold(values: $secret);
+		return (new ObjectActionSecrets())->hold(values: $secret);
 	}//end holdSecrets()
 
 	/**
@@ -115,7 +115,7 @@ class ObjectActionFlowRun {
 	 */
 	private function releaseSecrets(?string $ref): void {
 		if ($ref !== null) {
-			ObjectActionSecrets::release(ref: $ref);
+			(new ObjectActionSecrets())->release(ref: $ref);
 		}
 	}//end releaseSecrets()
 

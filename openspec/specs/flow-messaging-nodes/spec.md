@@ -40,6 +40,7 @@ not out-rank the recipient's own settings.
   recipients
 - **AND** both MUST have passed through the same channel sender
   recorded sender double
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowMessagingEquivalenceTest::testSchemaAnnotationAndFlowNodeProduceTheSameSendThroughTheSameSender
 
 #### Scenario: A recipient's channel preference is respected
 
@@ -49,6 +50,7 @@ not out-rank the recipient's own settings.
 - **THEN** no email MUST be sent to them
 - **AND** the run log MUST record the recipient as skipped by preference,
   not as failed
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowMessagingServiceTest::testRecipientPreferenceSkipsTheChannelAndIsRecordedAsSkipNotFailure
 
 #### Scenario: Items flow through unchanged
 
@@ -56,6 +58,7 @@ not out-rank the recipient's own settings.
 - **WHEN** it executes with three items
 - **THEN** it MUST return the three items unchanged for downstream steps —
   sending is a side effect, not a transformation
+- @e2e exclude covered by tests/Unit/Service/Flow/SendMessagingNodesTest.php::testItemsFlowThroughUnchanged (phpunit)
 
 ### Requirement: Flow sends are attributed, logged and bounded
 
@@ -101,6 +104,7 @@ engine's specs consistently refuse.
 - **WHEN** a run reaches a send node
 - **THEN** no message MUST leave on the silenced channel
 - **AND** the run log MUST record the step as skipped by kill switch
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowMessagingServiceTest::testChannelKillSwitchSilencesFlowSendsAndRecordsTheSkip
 
 #### Scenario: Killing a flow does not silence declarative notifications
 
@@ -108,6 +112,7 @@ engine's specs consistently refuse.
 - **WHEN** an object event fires a declarative `x-openregister-notifications` rule
 - **THEN** the declarative notification MUST still be delivered
 - **AND** no flow send MUST occur, because the run never reaches its hop
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\FlowMessagingEquivalenceTest::testTheFlowKillSwitchDoesNotSilenceDeclarativeNotifications
 
 #### Scenario: The budget is shared, not parallel
 
@@ -125,6 +130,7 @@ engine's specs consistently refuse.
 - **THEN** no message MUST be sent
 - **AND** the failure MUST name the resolved count and the bound, and follow
   the step's `onError` policy
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowMessagingServiceTest::testExplodingRecipientListIsRefusedBeforeAnythingSends
 
 #### Scenario: A send is attributed to the acting user
 
@@ -133,6 +139,7 @@ engine's specs consistently refuse.
 - **THEN** the message MUST be attributed to `alice`
 - **AND** a run with no resolvable acting user MUST fail the step rather
   than send anonymously
+- @e2e exclude a flow step's delivery, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowMessagingServiceTest::testTalkPostIsAttributedToTheActingUser and phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowMessagingServiceTest::testATalkPostWithoutAnActingUserFailsAndPostsNothing
 
 ### Requirement: The messaging boundary between the two subsystems is stated and enforced
 
@@ -158,6 +165,7 @@ people". The engine SHALL NOT blur that line:
 - **AND** the documented path is an `openconnector.source-call` node against
   a configured source
   FlowNodeRegistryTest
+- @e2e exclude {a palette contract with no screen of its own; asserted by phpunit:Service\Flow\SendMessagingNodesTest::testThePaletteHasExactlyTheseThreeMessagingTypesAndNoWebhook (no send-webhook node exists among the built-in nodes or registered node parameters)}
 
 #### Scenario: Web-push rides along with a notification send
 
@@ -166,6 +174,7 @@ people". The engine SHALL NOT blur that line:
 - **WHEN** the step executes
 - **THEN** the web-push delivery MUST follow the nc-notification send under
   the dispatcher's existing rules, with no flow-side configuration
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\FlowMessagingServiceTest::testWebPushRidesAlongWithADeliveredNotification
 
 ### Requirement: A flow notification about a stored object links to it
 

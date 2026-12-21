@@ -41,7 +41,7 @@ final class AppImport {
 		public readonly string $appId,
 		public readonly array $data,
 		public readonly string $version,
-		public readonly bool $force = false,
+		public readonly bool $force,
 	) {
 	}//end __construct()
 

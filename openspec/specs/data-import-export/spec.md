@@ -223,6 +223,7 @@ Export MUST generate files in the requested format reflecting the current view s
 - **THEN** the response MUST be a JSON array of 45 objects
 - **AND** each object MUST use the same structure as the API response from `ObjectEntity::jsonSerialize()`
 - **AND** Unicode characters MUST be preserved (JSON_UNESCAPED_UNICODE)
+- @e2e exclude a download payload with no screen of its own; asserted by phpunit:Service\ExportServiceTest::testAJsonExportIsOneArrayOfTheObjectsWithUnicodeKept
 
 #### Scenario: Export to XML
 - **GIVEN** 45 filtered `meldingen` objects
@@ -230,6 +231,7 @@ Export MUST generate files in the requested format reflecting the current view s
 - **THEN** the response MUST be a valid XML document with root element `<objects>` and child elements `<object>`
 - **AND** each object property MUST be a child element of `<object>` with the property name as element name
 - **AND** array values MUST use repeated child elements
+- @e2e exclude a download payload with no screen of its own; asserted by phpunit:Service\ExportServiceXmlTest::testTheExportScenarioOneObjectElementPerRecord and Service\ExportServiceXmlTest::testArraysNestedObjectsSelfAndAnInvalidNameAreKept
 
 #### Scenario: Export entire register to Excel (multi-sheet)
 - **GIVEN** register `gemeente-register` with schemas `personen` and `adressen`
@@ -247,6 +249,7 @@ Export operations MUST respect the same filters, sort orders, and search queries
 - **WHEN** `ExportService::fetchObjectsForExport()` processes the filter
 - **THEN** the `@self.` prefix MUST be stripped and the filter applied as a metadata filter on the `owner` field
 - **AND** only objects owned by `admin` SHALL appear in the export
+- @e2e exclude query building with no screen of its own; asserted by phpunit:Service\ExportServicePropertyFilterTest::testAPropertyFilterNarrowsTheExport
 
 #### Scenario: Export with multi-tenancy control
 - **GIVEN** the export request includes `_multi=false`
@@ -268,6 +271,7 @@ Export operations MUST respect the same filters, sort orders, and search queries
 - **THEN** the `bsn` and `naam` columns (and their keys in JSON and XML) SHALL NOT appear in the file
 - **AND** without `_excludePersonal` the export SHALL keep them, as before
 - **AND** `_excludePersonal` SHALL NOT be passed to the search as a property filter
+- @e2e exclude file contents with no screen of their own; asserted by phpunit:Service\ExportServicePersonalDataTest::testACsvExportLeavesPersonalColumnsOut, Service\ExportServicePersonalDataTest::testAJsonExportLeavesPersonalKeysOut, Service\ExportServicePersonalDataTest::testAnXmlExportLeavesPersonalElementsOut, Service\ExportServicePersonalDataTest::testACsvExportKeepsPersonalColumnsUnlessAsked and Service\ExportServicePersonalDataTest::testTheFlagIsNotAPropertyFilter
 
 ### Requirement: Export MUST resolve relations to human-readable names
 
@@ -279,6 +283,7 @@ When exporting objects with relation properties (UUID references to other object
 - **WHEN** the export generates the spreadsheet
 - **THEN** column `toegewezen_aan` MUST contain the UUID
 - **AND** companion column `_toegewezen_aan` MUST contain "Jan de Vries"
+- @e2e exclude spreadsheet columns with no screen of their own; asserted by phpunit:Service\ExportServiceTest::testASingleUuidRelationExportsTheUuidAndItsName
 
 #### Scenario: Export with array of UUID relations
 - **GIVEN** schema `projecten` has property `teamleden` with `type: array, items: {format: uuid}`
@@ -286,6 +291,7 @@ When exporting objects with relation properties (UUID references to other object
 - **WHEN** the export resolves names via `CacheHandler::getMultipleObjectNames()`
 - **THEN** the `teamleden` column MUST contain the JSON array of UUIDs
 - **AND** the `_teamleden` column MUST contain a JSON array of resolved names: `["Jan de Vries", "Piet Bakker", "Anna Smit"]`
+- @e2e exclude spreadsheet columns with no screen of their own; asserted by phpunit:Service\ExportServiceTest::testAListOfUuidsExportsTheListAndTheirNames
 
 #### Scenario: Bulk UUID resolution with pre-seeding
 - **GIVEN** an export of 1000 objects where 200 have self-references (objects referencing other exported objects)
@@ -340,12 +346,14 @@ Users MUST be able to map source file columns to target schema properties and de
 - **WHEN** the `ImportService` processes this cell
 - **THEN** the value MUST be parsed as a PHP array (as implemented in the existing array parsing logic)
 - **AND** comma-separated values without JSON syntax (e.g., `tag1, tag2, tag3`) MUST also be parsed as arrays when the schema property type is `array`
+- @e2e exclude covered by tests/Unit/Service/Import/ImportValueCasterTest.php::testAJsonTagCellAndACommaSeparatedTagCellBothBecomeTheSameArray (phpunit)
 
 #### Scenario: Metadata column import for admin users
 - **GIVEN** an admin user imports a CSV with `@self.owner` and `@self.organisation` columns
 - **WHEN** `ImportService::isUserAdmin()` returns true
 - **THEN** the `@self.*` columns SHALL be used to set object metadata (owner, organisation, created, etc.)
 - **AND** for non-admin users, `@self.*` columns MUST be silently ignored
+- @e2e exclude covered by tests/Unit/Service/ImportServiceTest.php::testImportFromCsvWithSelfPublishedColumnForAdmin and tests/Unit/Service/ImportServiceTest.php::testImportFromCsvWithAtColumnsSkippedForNonAdmin (phpunit)
 
 ### Requirement: Import MUST support rollback on critical failure
 
@@ -404,6 +412,7 @@ Users MUST only be able to import into and export from registers and schemas the
 - **WHEN** they request an export via `GET /api/objects/vertrouwelijk/documenten/export`
 - **THEN** the system MUST return HTTP 403
 - **AND** no data SHALL be returned
+- @e2e exclude an HTTP refusal with no screen of its own; asserted by phpunit:Controller\ObjectExportControllerTest::testExportIsRefusedWhenTheCallerDoesNotHoldTheVerb (403 naming the missing export verb, no file and no object data)
 
 #### Scenario: Import blocked for read-only user
 - **GIVEN** user `lezer-1` has only `read` access to schema `meldingen`
@@ -416,12 +425,14 @@ Users MUST only be able to import into and export from registers and schemas the
 - **WHEN** the export generates headers via `ExportService::getHeaders()`
 - **THEN** the `bsn` column MUST be excluded (per `PropertyRbacHandler::canReadProperty()`)
 - **AND** the companion `_bsn` column MUST also be excluded
+- @e2e exclude spreadsheet columns with no screen of their own; asserted by phpunit:Service\ExportServiceTest::testAnUnreadableRelationLosesItsColumnAndItsCompanion
 
 #### Scenario: Admin metadata columns in export
 - **GIVEN** user `admin` is in the `admin` group
 - **WHEN** the export generates headers
 - **THEN** `@self.*` metadata columns (created, updated, deleted, locked, owner, organisation, etc.) MUST be included (per `ExportService::getHeaders()` admin check)
 - **AND** non-admin users MUST NOT see these columns
+- @e2e exclude spreadsheet columns with no screen of their own; asserted by phpunit:Service\ExportServiceTest::testExportToExcelAddsMetadataColumnsForAdmin and Service\ExportServiceTest::testExportToExcelNoMetadataForNonAdmin
 
 ### Requirement: The system MUST support i18n for export headers and templates
 
@@ -517,24 +528,28 @@ Any failure MUST be logged and re-thrown wrapped as `Failed to create or update 
 - **THEN** the existing record MUST be updated (not a new one created)
 - **AND** its registers MUST become `[1, 2]`, schemas `[10, 11]`, objects `[100, 101]` (union, de-duplicated)
 - **AND** title/description/type/version MUST be refreshed from the new import data
+- @e2e exclude import bookkeeping with no screen of its own; asserted by phpunit:Service\Configuration\AppConfigurationRecordCreateTest::testAReimportMergesTheIdsIntoTheExistingRecord
 
 #### Scenario: First import creates a local, sync-disabled tracking record
 - **GIVEN** no existing `Configuration` for app `freshapp`
 - **WHEN** `createOrUpdateConfiguration` runs
 - **THEN** a new `Configuration` MUST be inserted with `app = 'freshapp'`, `isLocal = true`, `syncEnabled = false`, `syncStatus = 'never'`
 - **AND** the register/schema/object ID lists MUST equal the freshly imported IDs
+- @e2e exclude import bookkeeping with no screen of its own; asserted by phpunit:Service\Configuration\AppConfigurationRecordCreateTest::testAFirstImportCreatesALocalRecordHoldingTheImportedIds
 
 #### Scenario: Metadata falls back through OAS → x-openregister → default
 - **GIVEN** import data with no `info.title` and no `x-openregister.title` and no top-level `title`, for app `acme`
 - **WHEN** `createOrUpdateConfiguration` runs
 - **THEN** the configuration title MUST default to `"Configuration for acme"`
 - **AND** when `info.title` IS present it MUST take precedence over both `x-openregister.title` and the default
+- @e2e exclude covered by tests/Unit/Service/Configuration/AppConfigurationRecordCreateTest.php::testAnUndeclaredAppGetsALocalRecordNamedAfterIt and ::testInfoTextWinsOverTheExtensionAndTheDocument (phpunit)
 
 #### Scenario: GitHub coordinates accepted in nested or legacy-flat shape
 - **GIVEN** a new configuration import whose `x-openregister` carries `github: {repo, branch, path}` (nested)
 - **WHEN** the new-configuration branch runs
 - **THEN** `githubRepo`/`githubBranch`/`githubPath` MUST be populated from the nested keys
 - **AND** an import using the legacy flat `githubRepo`/`githubBranch`/`githubPath` keys MUST populate the same fields
+- @e2e exclude covered by tests/Unit/Service/Configuration/AppConfigurationRecordCreateTest.php::testANestedGithubSourceIsRecorded and ::testAFlatGithubSourceIsRecorded (phpunit)
 
 ### Requirement: Configuration Management and Git-Remote Sync HTTP Surface
 
@@ -571,11 +586,13 @@ register portability" requirement and are not redefined here.
 - **THEN** the response MUST return HTTP 200 with the entity's JSON serialization
 - **AND** an unknown id MUST return HTTP 404 with an `{error}` body
 - **AND** `PATCH /api/configurations/{id}` MUST apply a partial update via the same write path as `update`
+- @e2e exclude an admin API with no screen of its own; asserted by phpunit:Controller\ConfigurationsControllerTest::testShowAnswersTheEntityOrA404AndPatchUpdates
 
 #### Scenario: Check a configuration against its remote version
 - **GIVEN** a configuration with a remote source
 - **WHEN** `POST /api/configurations/{id}/check-version` is called
 - **THEN** the response MUST report whether the remote version is newer, equal, or older than the stored configuration
+- @e2e exclude a version comparison with no screen of its own; asserted by phpunit:Service\ConfigurationServiceVersionAndHostsDirectTest::testANewerRemoteIsAnUpdate, Service\ConfigurationServiceVersionAndHostsDirectTest::testEqualVersionsAreUpToDate and Service\ConfigurationServiceVersionAndHostsDirectTest::testANewerLocalIsNoUpdate
 
 #### Scenario: Discover GitHub configuration files
 - **GIVEN** an authenticated user with a configured GitHub token
@@ -605,16 +622,19 @@ configuration with the resulting GitHub source information.
 - **GIVEN** a discover request with `source=github` and a `_search` term
 - **WHEN** `ConfigurationController::discover()` runs
 - **THEN** the GitHub handler's `searchConfigurations()` MUST be invoked and the results returned (HTTP 200)
+- @e2e exclude an admin API with no screen of its own; asserted by phpunit:Controller\ConfigurationControllerTest::testDiscoverOnGitHubSearchesTheTermAndAnswersTheResults
 
 #### Scenario: Reject an invalid discovery source
 - **GIVEN** a discover request with `source` that is neither `github` nor `gitlab`
 - **WHEN** `discover()` validates the source
 - **THEN** the response MUST be HTTP 400 with `error: 'Invalid source. Must be "github" or "gitlab"'`
+- @e2e exclude covered by tests/Unit/Controller/ConfigurationControllerRepositoryAccessGoldenTest.php::testDiscoverInvalidSource (phpunit)
 
 #### Scenario: List repository branches
 - **GIVEN** a request supplying `owner` and `repo`
 - **WHEN** `getGitHubBranches()` (or `getGitLabBranches()`) runs
 - **THEN** the response MUST contain the branch list; a missing `owner` or `repo` MUST return HTTP 400
+- @e2e exclude an admin API with no screen of its own; asserted by phpunit:Controller\ConfigurationControllerTest::testGetGitHubBranchesSuccess and Controller\ConfigurationControllerTest::testGetGitHubBranchesMissingParams
 
 #### Scenario: Import a configuration from a remote source
 - **GIVEN** an import-from-source request (GitHub, GitLab, or URL)
@@ -630,6 +650,7 @@ configuration with the resulting GitHub source information.
 - **GIVEN** a publish request missing required GitHub parameters
 - **WHEN** `extractGitHubPublishParams()` returns an error
 - **THEN** the response MUST be HTTP 400 with the error message
+- @e2e exclude covered by tests/Unit/Controller/ConfigurationControllerCrudAccessGoldenTest.php::testPublishRefusals (phpunit)
 
 ### Requirement: The system MUST support bulk delete of objects scoped by register and schema
 
@@ -647,21 +668,25 @@ unresolvable register/schema MUST return HTTP 404; failures MUST return HTTP 500
 - **WHEN** `BulkController::deleteSchemaObjects()` runs
 - **THEN** the register/schema identifiers MUST be resolved to numeric IDs and `deleteObjectsBySchema()` invoked
 - **AND** the response MUST include `success: true`, `deleted_count`, `deleted_uuids`, `register_id`, `schema_id`, and `hard_delete`
+- @e2e exclude an admin API with no screen of its own; asserted by phpunit:Controller\BulkControllerCharacterisationTest::testDeletingASchemasObjectsResolvesTheSlugsAndReportsTheDelete
 
 #### Scenario: Bulk delete rejects a non-numeric schema id where one is required
 - **GIVEN** a `deleteSchema()` request with a non-numeric `schema`
 - **WHEN** the controller validates the input
 - **THEN** the response MUST be HTTP 400 with `error: "Invalid schema ID. Must be numeric."`
+- @e2e exclude covered by tests/Unit/Controller/BulkControllerTest.php::testDeleteSchemaInvalidId (phpunit)
 
 #### Scenario: Bulk delete all objects for a register
 - **GIVEN** a numeric register id
 - **WHEN** `deleteRegister()` runs
 - **THEN** `deleteObjectsByRegister()` MUST be invoked and the response MUST include `deleted_count`, `deleted_uuids`, and `register_id`
+- @e2e exclude an admin API with no screen of its own; asserted by phpunit:Controller\BulkControllerCharacterisationTest::testDeletingARegistersObjectsReportsTheDelete
 
 #### Scenario: Unresolvable register/schema returns 404
 - **GIVEN** a `deleteSchemaObjects()` request whose register or schema cannot be resolved
 - **WHEN** `resolveRegisterSchemaIds()` throws
 - **THEN** the response MUST be HTTP 404 with the error message
+- @e2e exclude covered by tests/Unit/Controller/BulkControllerCharacterisationTest.php::testDeleteSchemaObjectsAnswers404ForAnUnknownSchema (phpunit)
 
 ### Requirement: ConfigurationService MUST provide the public facade over the configuration import/export handlers
 
@@ -684,18 +709,21 @@ configuration import/export.
 - **WHEN** the facade runs
 - **THEN** it MUST delegate to `Configuration/ImportHandler::importFromApp()` with the same arguments
 - **AND** the returned summary MUST carry the handler's `registers`, `schemas`, `objects`, `endpoints`, `sources`, `mappings`, `jobs`, `synchronizations`, and `rules` keys unchanged
+- @e2e exclude a PHP facade with no screen of its own; asserted by phpunit:Service\ConfigurationServiceDelegationTest::testAnAppImportRunsAsASystemOperation
 
 #### Scenario: Export configuration through the facade
 - **GIVEN** a `Configuration` entity
 - **WHEN** `ConfigurationService::exportConfig($config, includeObjects: true)` is called
 - **THEN** the facade MUST delegate to `Configuration/ExportHandler::exportConfig()`, supplying the OpenConnector configuration service only when OpenConnector is installed (`hasOpenConnector()` true)
 - **AND** return the OpenAPI 3.0.0 export array unchanged
+- @e2e exclude a PHP facade with no screen of its own; asserted by phpunit:Service\ConfigurationServiceDelegationTest::testExportWithoutTheConnectorPassesNone and Service\ConfigurationServiceDelegationTest::testAResolvedConnectorIsHandedToExportAndImport
 
 #### Scenario: Upload resolution accepts file, URL, or inline JSON
 - **GIVEN** a request whose body carries one of an uploaded file, a `url`, or an inline `json` dump
 - **WHEN** `ConfigurationService::getUploadedJson($data, $uploadedFiles)` is called
 - **THEN** it MUST delegate to `Configuration/UploadHandler::getUploadedJson()` which resolves the payload in that precedence order
 - **AND** return either the parsed array or a `JSONResponse` error
+- @e2e exclude request parsing with no screen of its own; asserted by phpunit:Service\ConfigurationServiceDelegationTest::testStraightDelegations, Service\Configuration\UploadHandlerTest::testGetUploadedJsonPrioritizesFileOverUrl and Service\Configuration\UploadHandlerTest::testGetUploadedJsonPrioritizesUrlOverJsonBody
 
 ### Requirement: Selective configuration import and auto-update MUST import what they name @e2e exclude backend import path driven by the preview modal and a background job — covered by PHPUnit
 
@@ -719,17 +747,20 @@ MUST move `localVersion` to the remote version.
 - **THEN** the importer MUST receive only schema `Klant` and object `k1`, and no seed data
 - **AND** the response MUST be HTTP 200 with `schemasCount` 1 and `objectsCount` 1
 - **AND** the configuration MUST track schema `5` plus the imported schema, and keep `localVersion` `1.0.0`
+- @e2e exclude covered by tests/Unit/Service/Configuration/SelectiveImportTest.php::testPreviewImportImportsOnlyTheSelection (phpunit)
 
 #### Scenario: A remote that cannot be read is an error
 - **GIVEN** the remote source answers with a body that is not JSON or YAML
 - **WHEN** the import endpoint is called
 - **THEN** it MUST NOT answer 200, and nothing MUST be imported
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Configuration\SelectiveImportTest::testUnreachableRemoteIsAnError
 
 #### Scenario: Auto-update imports the whole document
 - **GIVEN** a configuration with `autoUpdate` on whose remote version is newer than its `localVersion`
 - **WHEN** `ConfigurationCheckJob` runs
 - **THEN** the importer MUST receive the whole remote document
 - **AND** `localVersion` MUST become the remote version, so the next run finds no update and sends no notification
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Configuration\SelectiveImportTest::testAutoUpdateImportsEverythingAndMovesLocalVersion
 
 ### Requirement: The configuration preview names what an import would change
 
@@ -764,26 +795,31 @@ the import discards them; the row MUST list them under `discarded`.
 - **WHEN** the preview is built
 - **THEN** its row MUST be `create` with register `zaken`, schema `zaaktype` and slug `omgevingsvergunning`
 - **AND** the key `zaken:zaaktype:omgevingsvergunning` built from that row MUST select exactly that object for import
+- @e2e exclude the preview rows the import modal renders, asserted on the handler that builds them; asserted by phpunit:Service\Configuration\PreviewHandlerChangesTest::testMissingObjectIsACreateRowWithItsSelectionKey
 
 #### Scenario: A newer object shows its diff
 - **GIVEN** a local object `bouw` at version `1.0.0` titled `Bouw` and the remote one at `1.1.0` titled `Bouwen`
 - **WHEN** the preview is built
 - **THEN** its row MUST be `update` and its changes MUST include `title` from `Bouw` to `Bouwen`
+- @e2e exclude the preview rows the import modal renders, asserted on the handler that builds them; asserted by phpunit:Service\Configuration\PreviewHandlerChangesTest::testNewerObjectIsAnUpdateWithItsChanges
 
 #### Scenario: An object that is not newer is skipped
 - **GIVEN** a local object at the same version as the remote one
 - **WHEN** the preview is built
 - **THEN** its row MUST be `skip` with a reason naming the versions and no changes
+- @e2e exclude the preview rows the import modal renders, asserted on the handler that builds them; asserted by phpunit:Service\Configuration\PreviewHandlerChangesTest::testObjectThatIsNotNewerIsSkipped
 
 #### Scenario: A seeded object's identity and version are no change
 - **GIVEN** a local object `livepass-lane11-a1` stored at version `0.0.1` with colour `red`, imported from a seed that carries a top-level `slug` and `uuid`
 - **WHEN** the preview is built for the seed at version `1.0.1` with colour `blue`
 - **THEN** its row MUST be `update` and its changes MUST be exactly `colour` from `red` to `blue`
+- @e2e exclude the preview rows the import modal renders, asserted on the handler that builds them; asserted by phpunit:Service\Configuration\PreviewHandlerChangesTest::testSeedIdentityAndVersionAreNotReportedAsChanges
 
 #### Scenario: Two live rows share a seed slug
 - **GIVEN** the local register holds two `consent` objects with slug `standing-consent-verbal-bakker`
 - **WHEN** the preview is built
 - **THEN** that row MUST be `skip` with a reason naming the slug, and every other object MUST be previewed as usual
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Configuration\PreviewHandlerComesToRestTest::testADuplicateSeedSlugIsAFindingNotAFailure
 
 #### Scenario: An undeclared property does not keep the preview busy
 - **GIVEN** an imported object whose remote data carries `notInSchema`, which the schema does not declare, and otherwise matches the stored object
@@ -811,23 +847,27 @@ last-imported version per app in appconfig.
 - **WHEN** `checkRemoteVersion()` runs
 - **THEN** the configuration's `remoteVersion` MUST be set to `1.4.0` and `lastChecked` MUST be updated
 - **AND** the method MUST return `1.4.0`
+- @e2e exclude covered by tests/Unit/Service/ConfigurationServiceCheckRemoteVersionGoldenTest.php::testCheckRemoteVersionGolden (data set "top-level version") (phpunit)
 
 #### Scenario: Version check is a no-op for non-remote configurations
 - **GIVEN** a `Configuration` whose `isRemoteSource()` is false
 - **WHEN** `checkRemoteVersion()` runs
 - **THEN** the method MUST return `null` without performing an HTTP fetch
+- @e2e exclude covered by tests/Unit/Service/ConfigurationServiceCheckRemoteVersionGoldenTest.php::testCheckRemoteVersionGolden (data set "local source") (phpunit)
 
 #### Scenario: Version comparison reports an available update
 - **GIVEN** a configuration with `localVersion = 1.2.0` and `remoteVersion = 1.3.0`
 - **WHEN** `compareVersions()` runs
 - **THEN** the result MUST report `hasUpdate: true`
 - **AND** the message MUST read `Update available: 1.2.0 → 1.3.0`
+- @e2e exclude covered by tests/Unit/Service/ConfigurationServiceVersionAndHostsDirectTest.php::testANewerRemoteIsAnUpdate (phpunit)
 
 #### Scenario: Missing version information is reported, not assumed
 - **GIVEN** a configuration with a `localVersion` but no `remoteVersion`
 - **WHEN** `compareVersions()` runs
 - **THEN** the result MUST report `hasUpdate: false`
 - **AND** the message MUST indicate the remote version is unknown and prompt checking it first
+- @e2e exclude covered by tests/Unit/Service/ConfigurationServiceVersionAndHostsDirectTest.php::testAMissingVersionSaysWhichOne (phpunit)
 
 ### Requirement: importFromApp auto-creates a Register for application-type configurations
 
@@ -1149,6 +1189,7 @@ undeclared properties.
 - **WHEN** the configuration is imported and the object does not exist yet
 - **THEN** the object is created under the listed uuid
 - **AND** its data holds neither `uuid` nor `slug`
+- @e2e exclude covered by tests/Unit/Service/Configuration/ImportHandlerComponentsObjectsIdentityTest.php::testTopLevelUuidAndSlugAreIdentityNotData (phpunit)
 
 ### Requirement: A remote configuration is read by its content, not its Content-Type
 
@@ -1185,6 +1226,7 @@ recorded (see the next requirement), and `null` otherwise.
 - **THEN** no import job id MUST be active afterwards
 
 ---
+- @e2e exclude import bookkeeping with no screen of its own; asserted by phpunit:Service\Configuration\ImportHandlerImportJobTest::testTheStampIsClearedWhenTheImportThrows and Service\Configuration\AppImportJobRecorderTest::testEndClearsTheStampWhenNoImportWasOuter
 
 ### Requirement: The job id of an app import that created objects MUST be recorded per app
 
@@ -1207,12 +1249,14 @@ by job. A silent empty list would read as "nothing to remove".
 - **WHEN** the import returns
 - **THEN** the `learniq.demo` list MUST hold one job with `created` 405
 - **AND** the result's `importJobId` MUST be that job's id
+- @e2e exclude import bookkeeping with no screen of its own; asserted by phpunit:Service\Configuration\AppImportJobRecorderTest::testRecordAppendsAJobThatCreatedObjects and Service\Configuration\ImportHandlerImportJobTest::testImportFromAppStampsTheImportAndClearsTheStamp
 
 #### Scenario: A re-import that only updates is not recorded
 
 - **GIVEN** a second import of the same data whose objects all exist already
 - **WHEN** it returns
 - **THEN** the list MUST still hold one job
+- @e2e exclude import bookkeeping with no screen of its own; asserted by phpunit:Service\Configuration\AppImportJobRecorderTest::testRecordSkipsAJobThatCreatedNothing
 
 #### Scenario: An untraceable import says so
 
@@ -1222,6 +1266,7 @@ by job. A silent empty list would read as "nothing to remove".
 - **AND** a warning MUST be logged naming the app
 
 ---
+- @e2e exclude import bookkeeping with no screen of its own; asserted by phpunit:Service\Configuration\AppImportJobRecorderTest::testRecordWarnsWhenObjectsWereWrittenButNothingWasTraced
 
 ### Requirement: An app MUST be able to remove the objects its recorded imports created
 
@@ -1246,6 +1291,7 @@ app's decision; this method is not reachable over HTTP.
 - **THEN** 410 objects MUST be soft-deleted
 - **AND** the `learniq.demo` list MUST be empty afterwards
 - **AND** the `learniq` list MUST be untouched
+- @e2e exclude import bookkeeping with no screen of its own; asserted by phpunit:Service\ConfigurationServiceAppImportsTest::testSoftDeleteAppImportsRemovesEveryRecordedJobAndForgetsCleanOnes
 
 #### Scenario: A partial removal stays recorded
 
@@ -1255,6 +1301,7 @@ app's decision; this method is not reachable over HTTP.
 - **AND** the result MUST name the object and the error
 
 ---
+- @e2e exclude import bookkeeping with no screen of its own; asserted by phpunit:Service\ConfigurationServiceAppImportsTest::testAJobWithErrorsStaysRecorded
 
 ### Requirement: The HTTP rollback route MUST refuse an app import's job id
 
@@ -1273,6 +1320,7 @@ working unchanged.
 - **WHEN** an administrator posts it to the rollback route
 - **THEN** the response MUST be `409`
 - **AND** no object MUST be deleted
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Controller\RegistersControllerTest::testRollbackRefusesAnAppImportJob
 
 ### Requirement: A stored seed object follows a higher shipped version @e2e exclude backend import path run by repair steps and occ, no UI: covered by PHPUnit
 
@@ -1310,12 +1358,14 @@ at the version the file then ships.
 - **GIVEN** a seed shipped at `1.4.7`, then saved once on the instance (its own version is now `1.4.8`)
 - **WHEN** the configuration ships it at `1.4.8`
 - **THEN** the stored object is updated to the shipped values, and `1.4.8` is remembered as the shipped version
+- @e2e exclude covered by tests/Unit/Service/Configuration/ImportHandlerSeedObjectUpgradeTest.php::testASeedEditedOnTheInstanceStillReceivesTheNextShippedVersion (phpunit)
 
 #### Scenario: A seed at the shipped version is left alone
 
 - **GIVEN** an instance holding the seed at the shipped version
 - **WHEN** the configuration is imported
 - **THEN** the object is not saved and is counted under `unchanged.objects`
+- @e2e exclude a backend import path run by repair steps and occ; asserted by phpunit:Service\Configuration\ImportHandlerSeedObjectUpgradeTest::testASeedAtTheSameVersionIsLeftAlone
 
 ### Requirement: A failed seed object is retried, named, and not forgotten @e2e exclude backend import path run by repair steps and occ, no UI: covered by PHPUnit
 
@@ -1334,18 +1384,21 @@ caused by the file itself SHALL NOT withhold the hash.
 - **WHEN** the configuration is imported
 - **THEN** the flow is written, the case type is retried and saved
 - **AND** `failed.objects` is empty and the content hash is stored
+- @e2e exclude a backend import path run by repair steps and occ; asserted by phpunit:Service\Configuration\ImportHandlerSeedObjectUpgradeTest::testAStoredSeedUpdatesToTheShippedVersionAfterItsFlowIsWritten
 
 #### Scenario: A listener keeps refusing
 
 - **WHEN** a listener refuses a listed object on both attempts
 - **THEN** `failed.objects` names it with `refusedByListener: true`
 - **AND** the content hash is stored empty, so the next run imports again
+- @e2e exclude a backend import path run by repair steps and occ; asserted by phpunit:Service\Configuration\ImportHandlerSeedObjectUpgradeTest::testAListenerRefusalWithholdsTheHashSoTheNextRunRetries
 
 #### Scenario: The file itself is invalid
 
 - **WHEN** a listed object fails schema validation on both attempts
 - **THEN** `failed.objects` names it with `refusedByListener: false`
 - **AND** the content hash is stored
+- @e2e exclude a backend import path run by repair steps and occ; asserted by phpunit:Service\Configuration\ImportHandlerSeedObjectUpgradeTest::testAValidationFailureKeepsTheHash
 
 ### Requirement: An export of selected ids holds only those objects
 
@@ -1358,11 +1411,13 @@ unchanged.
 - **GIVEN** a schema with 52 objects
 - **WHEN** a caller requests `export?format=json&_ids[]=a&_ids[]=b`
 - **THEN** the search behind the export SHALL be narrowed to the ids `a` and `b`
+- @e2e exclude query narrowing with no screen of its own; asserted by phpunit:Service\ExportServiceSelectedIdsTest::testAListOfIdsNarrowsTheExport
 
 #### Scenario: A comma-separated selection
 - **GIVEN** the same schema
 - **WHEN** a caller requests `export?format=csv&_ids=a,b`
 - **THEN** the search SHALL be narrowed to the ids `a` and `b`
+- @e2e exclude query narrowing with no screen of its own; asserted by phpunit:Service\ExportServiceSelectedIdsTest::testACommaSeparatedSelectionNarrowsTheExport
 
 ### Requirement: A seed object follows its shipped content, not only its version
 
@@ -1444,6 +1499,7 @@ SHALL name its value mode in its own metadata.
 - **GIVEN** a profile naming six fields in an order, and a saved view showing three different ones
 - **WHEN** the profile is exported
 - **THEN** the file holds the six fields in the profile's order
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Export\ExportProfileWriterTest::testTheMonthlyAanleveringHasTheProfilesShapeNotTheSchemas
 
 #### Scenario: one file, one value mode, stated
 
@@ -1456,6 +1512,7 @@ SHALL name its value mode in its own metadata.
 - **GIVEN** the same profile with value mode `stored`
 - **WHEN** it is exported
 - **THEN** the raw values are written, unresolved
+- @e2e exclude the bytes of a profile export, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Export\ExportProfileWriterTest::testAStoredExportKeepsTheCodesAndTheRawTimestamp
 
 ### Requirement: A profile runs on a schedule and a whole-set extract runs as a bulk job (REQ-EXP-003)
 
@@ -1495,6 +1552,7 @@ recorded, with the reason.
 - **GIVEN** a principal refused the export verb
 - **WHEN** the trail is read
 - **THEN** one entry names the refusal and its reason
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Export\ExportGateTest::testARefusalIsRecordedWithItsProfileRegisterAndSchema
 
 ### Requirement: A bundle uploaded by a register manager stays inside that register
 
@@ -1504,16 +1562,19 @@ A configuration bundle uploaded to a register by a caller who is not an administ
 - **GIVEN** a register manager who is not an administrator
 - **WHEN** the manager uploads a bundle with a schema that is not in that register, or another register
 - **THEN** the import MUST be refused with 403 and the importer MUST NOT run
+- @e2e exclude covered by tests/Unit/Controller/RegistersControllerTest.php::testAManagersBundleWithAForeignSchemaIsRefused (phpunit)
 
 #### Scenario: A manager's bundle adds a crossing
 - **GIVEN** the same manager and a schema of that register
 - **WHEN** the bundle gives the schema a new `crossOrganisation: true` rule
 - **THEN** the import MUST be refused with 403
+- @e2e exclude covered by tests/Unit/Controller/RegistersControllerTest.php::testAManagersBundleWithANewMarkerIsRefused (phpunit)
 
 #### Scenario: A request names an app
 - **GIVEN** an upload with an `appId` parameter or an `appId` key in the bundle
 - **WHEN** the import runs
 - **THEN** the importer MUST get the register's application as the app id
+- @e2e exclude covered by tests/Unit/Controller/RegistersControllerTest.php::testABundleImportTakesAppIdAndOwnerFromTheServer (phpunit)
 
 ### Requirement: An import MUST NOT write its configuration into the log
 
@@ -1760,12 +1821,14 @@ The export route SHALL be reachable without a session. An anonymous caller SHALL
 - **GIVEN** schema `besluit` grants `read` to `public` and declares `export` as `["redactie"]`
 - **WHEN** an anonymous visitor calls `GET /api/objects/publicaties/besluit/export?format=csv`
 - **THEN** the response is 401 with rule `not-public` and no file
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Export\ExportRightServiceAnonymousTest::testAReadableButNotExportableSchemaIsRefused
 
 #### Scenario: a rendered document is not an open format
 
 - **GIVEN** the public schema `besluit`
 - **WHEN** an anonymous visitor asks for `format=pdf`
 - **THEN** the response is 406 naming `csv`, `tsv`, `json` and `xml`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Export\PublicExportServiceTest::testAPdfIsNotAcceptable
 
 ### Requirement: A public export is paged and rate limited
 
@@ -1808,6 +1871,7 @@ SHALL be paged.
 - **GIVEN** a run holding a row that created an object
 - **WHEN** the row is read
 - **THEN** it names the object it created
+- @e2e exclude {an import run record with no screen of its own; asserted by phpunit:Service\Import\ImportRunRecordTest::testAWrittenRowNamesTheObjectItCreatedAndUpdated (the created and the updated row each carry the uuid of their object)}
 
 ### Requirement: The failed rows of an import are exportable and retryable (REQ-RCN-006)
 
@@ -1845,6 +1909,7 @@ no rows.
 - **WHEN** the retention pass runs and the run is read afterwards
 - **THEN** the header and the counts are returned
 - **AND** the run reports that its row detail was pruned
+- @e2e exclude a background retention pass, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Import\ImportRunRetentionTest::testAnOldRunLosesItsRowsAndKeepsItsHeaderAndCounts
 
 ### Requirement: Schema slugs are unique per application, not per organisation
 The system SHALL scope schema and register slug-uniqueness by
@@ -1957,6 +2022,7 @@ value, false when unset.
 - **GIVEN** stackiq's register fragment that sets top-level `exportable: true` on schema `catalogContract`
 - **WHEN** the register is imported
 - **THEN** the stored schema has `configuration.exportable` true, and a read returns both places true
+- @e2e exclude register import, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\SchemaExportableImportTest::testTheImportKeepsTheFlagAndServesItInBothPlaces
 
 ### Requirement: A column mapping is authored, saved and reusable (REQ-IPC-001)
 
@@ -1977,6 +2043,7 @@ have SHALL be refused, naming the property.
 - **GIVEN** a mapping naming a property that no longer exists on the schema
 - **WHEN** it is applied
 - **THEN** it is refused, naming the property
+- @e2e exclude a refusal of the import API, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Import\ImportPreviewLookupPackTest::testAMappingOntoAPropertyTheSchemaLostIsRefusedNamingIt and phpunit:OCA\OpenRegister\Tests\Unit\Service\Import\SchemaMappingCheckTest::testAnUnknownPropertyIsNamed
 
 ### Requirement: An import is previewed, and the write applies the preview (REQ-IPC-002)
 
@@ -1991,6 +2058,7 @@ The preview SHALL run as a background job with progress.
 - **GIVEN** a file of two hundred rows against a register holding fifty of them
 - **WHEN** it is previewed
 - **THEN** the counts of created, updated, skipped and refused are reported and nothing is written
+- @e2e exclude covered by tests/Unit/Service/Import/ImportPreviewServiceTest.php::testAMigrationIsInspectedBeforeItLands (phpunit)
 
 #### Scenario: a changed file is refused
 
@@ -2012,12 +2080,14 @@ upsert behaviour.
 - **GIVEN** policy `create-only` and a row matching an existing object
 - **WHEN** the import runs
 - **THEN** the row is refused with its reason, and the existing object is unchanged
+- @e2e exclude covered by tests/Unit/Service/Import/ImportPreviewServiceTest.php::testAFirstMigrationRefusesAnUnexpectedMatch (phpunit)
 
 #### Scenario: an ambiguous row is never resolved by guessing
 
 - **GIVEN** a row whose key matches two objects
 - **WHEN** the import runs under `upsert`
 - **THEN** the row is refused, naming both objects
+- @e2e exclude import decisions with no screen of their own; asserted by phpunit:Service\Import\ConflictPolicyTest::testARowMatchingTwoObjectsIsRefusedUnderEveryPolicy
 
 ### Requirement: A destruction writes a restorable copy first (REQ-IPC-004)
 
@@ -2038,6 +2108,7 @@ be written SHALL NOT run, and the failure SHALL be reported.
 - **GIVEN** a copy location that cannot be written to
 - **WHEN** a destruction is attempted
 - **THEN** it does not run and the failure names the location
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:BackgroundJob\DestructionListRunBehaviourTest::testNoCopyNoDestruction
 
 ### Requirement: The instance serialises and loads, without secrets (REQ-IPC-005)
 
@@ -2052,6 +2123,7 @@ that they were excluded so the absence is not read as their absence.
 - **GIVEN** a serialised instance
 - **WHEN** it is loaded into an empty instance
 - **THEN** the registers, schemas, objects and files are present, with a per-row outcome reported
+- @e2e exclude {an import job with no screen of its own; asserted by phpunit:Service\Import\InstanceSetLoaderTest::testALoadedSetReportsOneOutcomePerRow (register, schema and objects are loaded with one outcome per row) and phpunit:Service\Import\InstanceSetLoaderTest::testTheFilesAreWrittenToTheirObjectsAndAFailedFileIsNamed (the files land on their objects)}
 
 #### Scenario: the file says the secrets are missing
 
@@ -2099,12 +2171,14 @@ Loading an encrypted set SHALL ask for the same passphrase or export key, SHALL 
 - **WHEN** an administrator loads it with the wrong passphrase
 - **THEN** the load is refused with "This file was changed or the key is wrong"
 - **AND** the receiving instance holds no register, schema or object from the set
+- @e2e exclude an instance-set load job with no screen of its own; asserted by phpunit:Service\Import\InstanceSetJobsTest::testAWrongPassphraseIsRefusedAndLoadsNothing
 
 #### Scenario: a truncated file is not read as a smaller set
 
 - **GIVEN** an encrypted set whose last 64 KiB were cut off in transfer
 - **WHEN** an administrator loads it with the right passphrase
 - **THEN** the load is refused and nothing is written
+- @e2e exclude a property of the encrypted-set reader every load goes through; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Exchange\EncryptedSetRoundTripTest::testAMissingFinalChunkIsRefused and phpunit:OCA\OpenRegister\Tests\Unit\Service\Exchange\EncryptedSetRoundTripTest::testVerifyingWritesNothingAndRefusesBeforeAnyWrite
 
 ### Requirement: Export keys are kept in the credential broker
 
@@ -2133,6 +2207,7 @@ In an encrypted set, a property flagged for field-level encryption SHALL be writ
 - **GIVEN** the same schema
 - **WHEN** an administrator exports without encryption
 - **THEN** the set holds no `bsn` value and its manifest lists `persoon.bsn` as omitted because it is encrypted at rest
+- @e2e exclude the content of an export set, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Exchange\EncryptedSerialisationTest::testAPlainSetLeavesFieldEncryptedValuesOutAndListsThem
 
 ### Requirement: The copy before a destruction can be required to be encrypted
 
@@ -2143,6 +2218,7 @@ The archival setting `destructionCopyEncryption` SHALL accept `off`, `when-key` 
 - **GIVEN** `destructionCopyEncryption` set to `required` and no export key for the organisation
 - **WHEN** an approved destruction list is carried out
 - **THEN** no record is destroyed and the report says the copy could not be encrypted because no export key exists
+- @e2e exclude a background destruction run with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\BackgroundJob\DestructionListRunBehaviourTest::testRequiredEncryptionWithoutAKeyDestroysNothingAndTheReportNamesTheKey
 
 ### Requirement: The whole-base import screen follows its board (REQ-WBB-001)
 
@@ -2224,12 +2300,14 @@ When `config.php` holds `openregister.seed_directory`, OpenRegister SHALL import
 - **GIVEN** the seeded instance above
 - **WHEN** the job runs again with the directory unchanged, and again after one object's title changed
 - **THEN** the first run imports nothing and the second updates exactly one object
+- @e2e exclude a background seed job with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\SeedDirectoryImporterTest::testASecondRunUpdatesOrSkips
 
 #### Scenario: a symlink out of the directory is refused
 
 - **GIVEN** `/seed/99-secrets.json` linking to `/etc/passwd`
 - **WHEN** the seed runs
 - **THEN** that file is refused and named, and the others import
+- @e2e exclude a background seed job with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\SeedDirectoryImporterTest::testASymlinkOutsideTheDirectoryIsRefused
 
 ### Requirement: Every seed run reports what it did, and a partial run says it is partial (REQ-SMD-002)
 
@@ -2332,10 +2410,12 @@ native match rules, and the import warns on `x-property-rbac`.
 - **GIVEN** a configuration whose schema `grade` declares `x-property-rbac` and no `authorization`
 - **WHEN** it is imported
 - **THEN** the schema is imported and the result's `warnings` hold a `property-rbac` entry for `grade` saying the rule is not enforced and every signed-in user can read its objects
+- @e2e exclude an import warning with no screen of its own; asserted by phpunit:Service\Configuration\UnenforcedRbacDeclarationsTest::testEachPlaceIsNamedAndOpenReadsAreSaid
 
 #### Scenario: A schema without the keyword
 - **WHEN** a schema without `x-property-rbac` is imported
 - **THEN** no `property-rbac` warning is added
+- @e2e exclude an import warning with no screen of its own; asserted by phpunit:Service\Configuration\UnenforcedRbacDeclarationsTest::testASchemaWithoutTheKeywordGetsNoWarning
 
 ### Requirement: A migration record is matched on its provenance
 
@@ -2345,15 +2425,19 @@ The import preview SHALL accept a JSON source of integriq `MigrationRecord`s (`k
 - **WHEN** a preview of MigrationRecords runs with match key `@provenance` and the ledger knows none of them
 - **THEN** every record is decided as a create of its `data`
 - **AND** on commit each written record is stored in the ledger with the object it became
+- @e2e exclude import decisions with no screen of their own; asserted by phpunit:Service\Import\ImportPreviewProvenanceTest::testAMigrationRecordIsReadAsItsDataWithoutItsProvenance and Service\Import\ImportPreviewProvenanceTest::testACommittedRecordIsRememberedInTheLedger
 
 #### Scenario: A second run updates the same objects
 - **WHEN** the same records are previewed again with match key `@provenance`
 - **THEN** each record is decided as an update of the object the ledger names
+- @e2e exclude import decisions with no screen of their own; asserted by phpunit:Service\Import\ImportPreviewProvenanceTest::testARecordTheLedgerKnowsIsAnUpdateOfThatObject
 
 #### Scenario: A record without a stable key
 - **WHEN** a record carries `match.matchable: false`
 - **THEN** it is decided as a create and is not written to the ledger
+- @e2e exclude import decisions with no screen of their own; asserted by phpunit:Service\Import\ImportPreviewProvenanceTest::testARecordWithoutAStableKeyIsOnlyEverCreated
 
 #### Scenario: A plain row under the provenance key
 - **WHEN** a row without provenance is previewed with match key `@provenance`
 - **THEN** the row is refused with a reason naming `@provenance`
+- @e2e exclude import decisions with no screen of their own; asserted by phpunit:Service\Import\ImportPreviewProvenanceTest::testAProvenanceMatchOnAPlainRowIsRefused

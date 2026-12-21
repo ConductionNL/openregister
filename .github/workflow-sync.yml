@@ -49,11 +49,21 @@ quality:
   # The per-test leaks found so far were fixed in the tests themselves
   # (#15729 #15831 #15845); this removes the suite-size floor.
   phpunit-shards: 4
+  # Each shard leg installs a full Nextcloud before its suite runs; the slowest
+  # (mysql) shard needed close to the default 45 minutes and was cancelled at
+  # 99% on 17 Dec 2026. Raise the cap rather than add a fifth shard to every
+  # leg: more shards add runners to the queue that is the bottleneck
+  # (coordinator decision, 20 Dec 2026).
+  phpunit-timeout-minutes: 60
   enable-newman: true
   # An LLM stub plus integriq and hermiq, which chat-streaming and the flow
   # engine collection need on a fresh instance. A script for the same eval
   # reason as playwright-seed-command below; the path is relative to server/.
   newman-seed-command: bash apps/openregister/tests/integration/ci/seed.sh
+  # Sets both base URL spellings: 46 collections read {{baseUrl}}, and the
+  # workflow's ad-hoc fallback sets only base_url, so they went to port 80
+  # and every request errored (ECONNREFUSED, main run 50175989270).
+  newman-environment-path: tests/integration/ci/newman.postman_environment.json
   # Playwright starts from a deliberately SMALL spec set rather than the
   # whole of tests/e2e (58 files, several of which write fixtures or shell
   # out to occ). A gate that is red on arrival is a gate nobody turns on —
@@ -299,6 +309,11 @@ quality:
   # There is no .js/.json parity leg: l10n/*.js is the browser catalogue and
   # l10n/*.json the PHP one, separate sets with separate consumers.
   #
+  # `test:l10n:backend-en` checks that the shipped backend l10n/en.json is
+  # l10n/source/en.json without identity entries (spec i18n-backend-messages
+  # REQ-I18N-BE-004): Nextcloud decodes en.json on every English request, the
+  # full key list is the hand-kept source.
+  #
   # The frontend coverage ratchet runs in the `frontend-coverage` job below,
   # not here: a frontend-checks leg cannot upload the report it produces.
   #
@@ -307,7 +322,7 @@ quality:
   # that did not exist (#2789). It covers the .ts files under src/ (48 on
   # this tree); .vue files carry no lang="ts" and stay with eslint.
   # Measured on this tree before enabling: PASSES, 0 errors, so no baseline.
-  frontend-checks: '["check:specs", "test:l10n", "test:l10n:parity", "test:l10n:browser-en", "format", "check:schema-l10n", "test:newman-route-ratchet", "typecheck"]'
+  frontend-checks: '["check:specs", "test:l10n", "test:l10n:parity", "test:l10n:browser-en", "test:l10n:backend-en", "format", "check:schema-l10n", "test:newman-route-ratchet", "typecheck"]'
   # ── Cost controls (see ConductionNL/.github#596, #599) ───────────────
   #
   # The fleet's CI was not slow, it was QUEUED. A Code Quality run does

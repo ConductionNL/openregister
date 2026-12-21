@@ -237,6 +237,13 @@ class SchemaDerivedToolProviderTest extends TestCase {
 
 	}//end testDeclaredDescriptionOverridesDefault()
 
+	/**
+	 * The search inputSchema narrows the filters to the declared ones, and nothing else.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/mcp-tool-derivation/spec.md#scenario-inputschema-is-untouched
+	 */
 	public function testSearchInputSchemaOnlyExposesDeclaredFilters(): void {
 		$schema = $this->mockSchema(
 			id: 1,
@@ -253,6 +260,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 
 		$this->assertArrayHasKey('status', $filterProps);
 		$this->assertArrayNotHasKey('assignee', $filterProps);
+		$this->assertSame(['status'], array_keys($filterProps));
 
 	}//end testSearchInputSchemaOnlyExposesDeclaredFilters()
 
@@ -361,6 +369,9 @@ class SchemaDerivedToolProviderTest extends TestCase {
 
 	}//end testSearchAppliesOnlyDeclaredFilter()
 
+	/**
+	 * @spec openspec/specs/ai-mcp/spec.md#scenario-pagination-is-bounded
+	 */
 	public function testSearchDefaultsToBoundedPageSize(): void {
 		$entry = $this->enabledLeadEntry();
 		$provider = $this->provider([$entry]);
@@ -394,6 +405,9 @@ class SchemaDerivedToolProviderTest extends TestCase {
 
 	}//end testSearchAsksForTheVirtualCalculations()
 
+	/**
+	 * @spec openspec/specs/ai-mcp/spec.md#scenario-pagination-is-bounded
+	 */
 	public function testSearchClampsPageSizeToMax(): void {
 		$entry = $this->enabledLeadEntry();
 		$provider = $this->provider([$entry]);
@@ -422,12 +436,18 @@ class SchemaDerivedToolProviderTest extends TestCase {
 
 	}//end testSearchAppliesFieldProjection()
 
+	/**
+	 * @spec openspec/specs/ai-mcp/spec.md#scenario-results-are-truncated-to-keep-token-cost-sane
+	 */
 	public function testSearchTruncatesLongStringsAndReportsHasMore(): void {
 		$entry = $this->enabledLeadEntry();
 		$provider = $this->provider([$entry]);
 
 		$longValue = str_repeat('x', 600);
-		$this->objectService->method('findAll')->willReturn([$this->mockObject(['id' => 'u1', 'name' => $longValue])]);
+		$this->objectService->expects($this->once())
+			->method('findAll')
+			->with($this->callback(fn ($config) => $config['limit'] === 20))
+			->willReturn([$this->mockObject(['id' => 'u1', 'name' => $longValue])]);
 		$this->objectService->method('count')->willReturn(50);
 
 		$result = $provider->invokeTool('pipelinq.lead.search', []);
@@ -698,6 +718,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/mcp-tool-derivation/spec.md
+	 * @spec openspec/specs/mcp-tool-derivation/spec.md#scenario-re-inlining-the-item-properties-fails-the-test
 	 */
 	public function testDerivedToolPayloadStaysWithinBudget(): void {
 		$props = [];
@@ -739,6 +760,32 @@ class SchemaDerivedToolProviderTest extends TestCase {
 			)
 		);
 	}//end testDerivedToolPayloadStaysWithinBudget()
+
+	/**
+	 * Create, update and delete tools carry no outputSchema key at all.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/mcp-tool-derivation/spec.md#scenario-write-verbs-still-carry-no-outputschema
+	 */
+	public function testWriteVerbsCarryNoOutputSchema(): void {
+		$schema = $this->mockSchema(
+			id: 1,
+			slug: 'invoice',
+			mcpBlock: ['enabled' => true, 'tools' => ['create' => [], 'update' => [], 'delete' => []]],
+			properties: ['amount' => ['type' => 'number']]
+		);
+
+		$verbs = [];
+		foreach ($this->provider([['schema' => $schema, 'register' => null]])->getTools() as $t) {
+			$verb    = substr($t['id'], (strrpos($t['id'], '.') + 1));
+			$verbs[] = $verb;
+			$this->assertArrayNotHasKey('outputSchema', $t, $verb.' must not carry an outputSchema');
+		}
+
+		sort($verbs);
+		$this->assertSame(['create', 'delete', 'update'], $verbs);
+	}//end testWriteVerbsCarryNoOutputSchema()
 
 	// ── search: the ambient register/schema context ─────────────────
 

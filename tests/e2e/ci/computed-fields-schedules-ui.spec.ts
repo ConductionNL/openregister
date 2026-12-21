@@ -14,7 +14,7 @@
  * @e2e computed-fields::the-cap-holds
  * @e2e computed-fields::the-boundary-unit-belongs-to-the-lower-band
  * @e2e computed-fields::falling-bounds
- * @e2e computed-fields::a-case-s-answered-property-is-read-by-name
+ * @e2e computed-fields::a-cases-answered-property-is-read-by-name
  * @e2e computed-fields::a-live-value-compares-with-the-published-one
  * @e2e computed-fields::nothing-matches
  * @e2e computed-fields::a-list-operand-is-refused

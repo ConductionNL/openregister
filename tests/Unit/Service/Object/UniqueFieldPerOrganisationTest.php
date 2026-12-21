@@ -143,7 +143,7 @@ class UniqueFieldPerOrganisationTest extends TestCase {
 	public function testAnOrganisationContextCountsThatOrganisation(): void {
 		$validator = $this->validator(rows: [['org' => self::OTHER_ORG, 'code' => 'A-1', 'readable' => false]]);
 
-		$refusal = OrganisationContext::run(
+		$refusal = (new OrganisationContext())->run(
 			organisationUuid: self::OTHER_ORG,
 			operation: fn (): ?CustomValidationException => $this->refusal(validator: $validator)
 		);
@@ -159,7 +159,7 @@ class UniqueFieldPerOrganisationTest extends TestCase {
 	public function testAnOrganisationlessDuplicateIsRefusedInsideAContext(): void {
 		$validator = $this->validator(rows: [['org' => null, 'code' => 'A-1', 'readable' => false]]);
 
-		$refusal = OrganisationContext::run(
+		$refusal = (new OrganisationContext())->run(
 			organisationUuid: self::CALLER_ORG,
 			operation: fn (): ?CustomValidationException => $this->refusal(validator: $validator)
 		);
@@ -175,7 +175,7 @@ class UniqueFieldPerOrganisationTest extends TestCase {
 	public function testAnotherOrganisationsRowsAreNotCountedInsideAContext(): void {
 		$validator = $this->validator(rows: [['org' => self::OTHER_ORG, 'code' => 'A-1', 'readable' => true]]);
 
-		$refusal = OrganisationContext::run(
+		$refusal = (new OrganisationContext())->run(
 			organisationUuid: self::CALLER_ORG,
 			operation: fn (): ?CustomValidationException => $this->refusal(validator: $validator)
 		);
@@ -267,12 +267,12 @@ class UniqueFieldPerOrganisationTest extends TestCase {
 	 * @return bool True when the row is counted.
 	 */
 	private static function counted(array $row, array $filters): bool {
-		$context = OrganisationContext::current();
+		$context = (new OrganisationContext())->current();
 		if ($context !== null && $row['org'] !== $context) {
 			return false;
 		}
 
-		$system = SystemOperationContext::isActive();
+		$system = (new SystemOperationContext())->isActive();
 		if ($system === false && ($filters['_rbac'] ?? true) !== false && $row['readable'] === false) {
 			return false;
 		}

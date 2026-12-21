@@ -65,6 +65,17 @@ services:
       PHP_UPLOAD_LIMIT: 1G
       PHP_POST_MAX_SIZE: 1G
 
+  clamav:
+    # The malware scanner every upload needs (upload-malware-scan, REQ-UMS-001):
+    # without files_antivirus over a working daemon each upload answers 503.
+    # Started with the stack so its signatures load while the unit suite runs;
+    # tests/integration/ci/files-antivirus.sh waits for it and points
+    # files_antivirus at it by this service's name.
+    image: clamav/clamav:stable
+    container_name: or-clamav
+    ports:
+      - "127.0.0.1:3310:3310"
+
 networks:
   default:
     name: openregister-ci-network

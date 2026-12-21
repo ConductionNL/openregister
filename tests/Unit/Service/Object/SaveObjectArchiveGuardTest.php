@@ -56,6 +56,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun
@@ -113,6 +114,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\EmptyValues
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FolderBind
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\InverseWriteBack
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\WriteBackTargets
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectPayload
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\PropertyDefaults
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\RelationScanLevel

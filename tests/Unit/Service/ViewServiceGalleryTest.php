@@ -105,6 +105,7 @@ final class ViewServiceGalleryTest extends TestCase {
 	 * @param string               $expected 'ok' or the exact refusal.
 	 *
 	 * @return void
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-text-field-cannot-be-the-cover
 	 */
 	#[DataProvider('galleries')]
 	public function testGallerySave(array $gallery, string $expected): void {

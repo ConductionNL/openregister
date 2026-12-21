@@ -199,4 +199,23 @@ final class FlowServiceNodeRightsTest extends TestCase {
 
 		$this->assertSame(self::SEND_EMAIL, $saved->getNodes()[0]['type']);
 	}//end testACallerWhoHoldsTheRightCreatesTheFlow()
+	/**
+	 * A new flow is stored as draft version 1, whatever the body claims; only
+	 * publishing makes a published version.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#scenario-a-new-flow-starts-as-a-draft
+	 */
+	public function testANewFlowIsStoredAsDraftVersionOne(): void {
+		$inserted = null;
+		$this->mapper->expects($this->once())->method('insert')->willReturnCallback(
+			static function (\OCA\OpenRegister\Db\Flow $flow) use (&$inserted): \OCA\OpenRegister\Db\Flow {
+				$inserted = ['status' => $flow->getLifecycleStatus(), 'version' => $flow->getVersion()];
+				return $flow;
+			}
+		);
+
+		$this->service(holdsSendEmail: true)->save(data: ['name' => 'Intake', 'lifecycleStatus' => 'published', 'version' => 7, 'nodes' => [], 'edges' => []]);
+
+		$this->assertSame(['status' => 'draft', 'version' => 1], $inserted);
+	}//end testANewFlowIsStoredAsDraftVersionOne()
 }//end class

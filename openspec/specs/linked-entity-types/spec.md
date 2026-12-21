@@ -455,6 +455,7 @@ group, and SHALL require no change to either schema.
 - **WHEN** a client reads the records that reference it
 - **THEN** one query finds those two tables and only they are resolved, counted and read
 - **AND** the answer is the same as reading every table; when that query fails, every table is read
+- @e2e exclude covered by tests/Unit/Service/Hinge/ReferencedByServiceTest.php::testOnlyTheTablesTheProbeFindsAreResolvedAndCounted and tests/Unit/Service/Hinge/ReferencedByServiceTest.php::testWithoutAProbeAnswerEveryTableIsReadAsBefore (phpunit)
 
 ### Requirement: A lens property reads a referenced object's field live (REQ-OHC-002)
 
@@ -517,12 +518,14 @@ access rules and audit any object carries.
 - **GIVEN** one configured mailbox source
 - **WHEN** an administrator adds a second
 - **THEN** both are listed and both are polled
+- @e2e exclude covered by tests/Unit/Service/Hinge/IntakeSourceRegistryTest.php::testASecondMailboxIsConfigurationNotCode (phpunit)
 
 #### Scenario: a source is switched off without being deleted
 
 - **GIVEN** two sources
 - **WHEN** one is disabled
 - **THEN** it stops being polled and stays listed
+- @e2e exclude covered by tests/Unit/Service/Hinge/IntakeSourceRegistryTest.php::testASourceIsSwitchedOffWithoutBeingDeleted (phpunit)
 
 ### Requirement: Geographic features are inherited with their provenance (REQ-OHC-006)
 

@@ -40,7 +40,7 @@ final class ExampleSetTaskChecklist {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-a-task-its-checklist
 	 */
-	public static function refusal(array $data): string {
+	public function refusal(array $data): string {
 		if (array_key_exists('checklist', $data) === false) {
 			return '';
 		}
@@ -49,7 +49,7 @@ final class ExampleSetTaskChecklist {
 			return 'checklist must be a list of items';
 		}
 
-		return self::itemsRefusal(items: $data['checklist']);
+		return $this->itemsRefusal(items: $data['checklist']);
 	}//end refusal()
 
 	/**
@@ -59,10 +59,10 @@ final class ExampleSetTaskChecklist {
 	 *
 	 * @return string
 	 */
-	private static function itemsRefusal(array $items): string {
+	private function itemsRefusal(array $items): string {
 		$ids = [];
 		foreach ($items as $item) {
-			$why = self::itemRefusal(item: $item, seen: $ids);
+			$why = $this->itemRefusal(item: $item, seen: $ids);
 			if ($why !== '') {
 				return $why;
 			}
@@ -81,8 +81,8 @@ final class ExampleSetTaskChecklist {
 	 *
 	 * @return string
 	 */
-	private static function itemRefusal(mixed $item, array $seen): string {
-		if (self::hasIdAndLabel(item: $item) === false) {
+	private function itemRefusal(mixed $item, array $seen): string {
+		if ($this->hasIdAndLabel(item: $item) === false) {
 			return 'every checklist item needs an id and a label';
 		}
 
@@ -104,8 +104,8 @@ final class ExampleSetTaskChecklist {
 	 *
 	 * @return bool
 	 */
-	private static function hasIdAndLabel(mixed $item): bool {
-		return is_array($item) === true && self::filled(value: ($item['id'] ?? null)) === true && self::filled(value: ($item['label'] ?? null)) === true;
+	private function hasIdAndLabel(mixed $item): bool {
+		return is_array($item) === true && $this->filled(value: ($item['id'] ?? null)) === true && $this->filled(value: ($item['label'] ?? null)) === true;
 	}//end hasIdAndLabel()
 
 	/**
@@ -115,7 +115,7 @@ final class ExampleSetTaskChecklist {
 	 *
 	 * @return bool
 	 */
-	private static function filled(mixed $value): bool {
+	private function filled(mixed $value): bool {
 		return is_string($value) === true && trim($value) !== '';
 	}//end filled()
 }//end class

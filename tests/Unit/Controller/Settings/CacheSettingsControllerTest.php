@@ -243,16 +243,24 @@ class CacheSettingsControllerTest extends TestCase {
 		$this->assertEquals(3600, $data['interval']);
 	}
 
+	/**
+	 * A posted cache type is handed to SettingsService::clearCache and its result is answered.
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#scenario-clear-a-specific-cache-type
+	 *
+	 * @return void
+	 */
 	public function testClearCacheWithSpecificType(): void {
-		$this->request->method('getParams')->willReturn(['type' => 'object']);
+		$this->request->method('getParams')->willReturn(['type' => 'facet']);
 		$this->settingsService->expects($this->once())
 			->method('clearCache')
-			->with('object')
-			->willReturn(['cleared' => true, 'type' => 'object']);
+			->with('facet')
+			->willReturn(['cleared' => true, 'type' => 'facet']);
 
 		$result = $this->controller->clearCache();
 
 		$this->assertEquals(200, $result->getStatus());
+		$this->assertSame(['cleared' => true, 'type' => 'facet'], $result->getData());
 	}
 
 	// ── clearAppStoreCache() ──

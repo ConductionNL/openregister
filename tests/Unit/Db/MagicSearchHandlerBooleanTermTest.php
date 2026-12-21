@@ -626,4 +626,53 @@ class MagicSearchHandlerBooleanTermTest extends TestCase {
 		}
 	}//end testAnUndeclaredSchemaScansExactlyWhatItScannedBefore()
 
+	/**
+	 * A melding schema with string, integer and date properties.
+	 *
+	 * @return array<string, array<string, string>>
+	 */
+	private function meldingen(): array {
+		return [
+			'title' => ['type' => 'string'],
+			'description' => ['type' => 'string'],
+			'location' => ['type' => 'string'],
+			'priority' => ['type' => 'integer'],
+			'aanmaakdatum' => ['type' => 'string', 'format' => 'date'],
+		];
+	}//end meldingen()
+
+	/**
+	 * Only string properties and the always-searched metadata columns are scanned; an integer or a date is not.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-full-text-search-across-all-string-properties
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-search-matches-metadata-fields
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-date-formatted-string-properties-excluded-from-text-search
+	 *
+	 * @return void
+	 */
+	public function testOnlyStringColumnsAndTheNameAndSummaryAreScanned(): void {
+		$sql = $this->unionSql('lawaai', $this->meldingen());
+
+		foreach (['"title"', '"description"', '"location"', '_name', '_summary'] as $column) {
+			$this->assertStringContainsString($column . "::text ILIKE '%lawaai%'", $sql);
+		}
+
+		$this->assertStringNotContainsString('priority', $sql);
+		$this->assertStringNotContainsString('aanmaakdatum', $sql);
+	}//end testOnlyStringColumnsAndTheNameAndSummaryAreScanned()
+
+	/**
+	 * Both the column and the term are lower-cased on the QueryBuilder path, so case never decides a match.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-case-insensitive-search
+	 *
+	 * @return void
+	 */
+	public function testSearchIsCaseInsensitive(): void {
+		$sql = $this->queryBuilderSql('Het Centrum', ['title' => ['type' => 'string']]);
+
+		$this->assertStringContainsString('like(LOWER(t.', $sql);
+		$this->assertStringContainsString('%het centrum%', $sql);
+		$this->assertStringNotContainsString('Het Centrum', $sql);
+	}//end testSearchIsCaseInsensitive()
 }//end class

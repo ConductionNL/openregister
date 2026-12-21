@@ -15,18 +15,21 @@ OpenRegister SHALL store a decision as its own object in `openregister_decisions
 - **GIVEN** an undecided entity relation 7
 - **WHEN** `j.devries` sends `PATCH /api/entity-relations/7` with `bases: ["5.1.2e"]` and `decisionNote: "Private person."`
 - **THEN** a decision is stored with subject `entity-relation` 7, verdict `redact`, decided by `j.devries`, the moment and the note, the relation's `decision` names its uuid, and the response carries it as `decisionRecord`
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Decision\RelationDecisionServiceBehaviourTest::testAFirstDecisionRecordsARedactVerdictWithTrimmedNoteAndLinksItGuarded, OCA\OpenRegister\Tests\Unit\Db\DecisionMapperTest::testAnInsertedDecisionGetsAUuidAndAMoment and OCA\OpenRegister\Tests\Unit\Controller\EntityRelationsControllerTest::testReturns200OnSuccessfulPatch
 
 #### Scenario: a change supersedes, it does not overwrite
 
 - **GIVEN** that decision
 - **WHEN** a coordinator changes the relation to release
 - **THEN** a second decision is stored, decided by the coordinator, verdict `release`, superseding the first, and the first is unchanged
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Decision\RelationDecisionServiceBehaviourTest::testACoordinatorChangingTheDecisionSupersedesItInTheirNameThroughTheAuditedWrite
 
 #### Scenario: repeating a decision records nothing
 
 - **GIVEN** a decided relation
 - **WHEN** its decider sends the same bases again
 - **THEN** no new decision is recorded
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Decision\RelationDecisionServiceBehaviourTest::testAnUnchangedVerdictWithoutANoteRecordsNothing
 
 ### Requirement: The app that owns the subject may answer who supervises (REQ-DEC-002)
 

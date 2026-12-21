@@ -98,6 +98,7 @@ Transfer lists MUST track which objects are pending, approved, or completed for 
 - **AND** the transfer list status MUST change to `rejected`
 - **AND** the archivist MUST provide a reason for rejection
 - **AND** all objects on the list MUST remain eligible for future transfer lists
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Edepot\TransferListServiceTest::testRejectTransferList
 
 ### Requirement: The system MUST support configurable e-Depot endpoint settings
 Administrators MUST be able to configure the target e-Depot system, transport protocol, authentication, and SIP profile through the admin settings API.

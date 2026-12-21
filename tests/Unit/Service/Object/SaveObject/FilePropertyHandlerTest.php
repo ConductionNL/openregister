@@ -1871,6 +1871,48 @@ class FilePropertyHandlerTest extends TestCase {
 		$this->assertSame(42, $object['document']);
 	}
 
+	/**
+	 * A file property that declares no types and no size stores a spreadsheet as it is.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public function testAPropertyWithoutAListStoresASpreadsheet(): void {
+		$entity = $this->createObjectEntity(1, 'uuid-sheet-1');
+		$entity->setObject([]);
+
+		$schema = new Schema();
+		$schema->setProperties([
+			'bijlage' => ['type' => 'file'],
+		]);
+
+		$sheetMime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+		// The ZIP signature an .xlsx starts with, followed by a body.
+		$content = "PK\x03\x04" . str_repeat('cell;', 40);
+		$dataUri = 'data:' . $sheetMime . ';base64,' . base64_encode($content);
+
+		$fileMock = $this->createMock(File::class);
+		$fileMock->method('getId')->willReturn(77);
+
+		$stored = null;
+		$this->fileService->expects($this->once())
+			->method('addFile')
+			->willReturnCallback(
+				static function ($target, $upload) use (&$stored, $fileMock) {
+					$stored = $upload;
+					return $fileMock;
+				}
+			);
+
+		$object = $this->handleFile($entity, ['bijlage' => $dataUri], 'bijlage', $schema);
+
+		$this->assertSame(77, $object['bijlage']);
+		$this->assertNotNull($stored);
+		$this->assertSame($content, $stored->content);
+		$this->assertStringEndsWith('.xlsx', $stored->fileName);
+	}
+
 	public function testHandleFilePropertyArrayFileUpload(): void {
 		$entity = $this->createObjectEntity(1, 'uuid-upload-2');
 		$entity->setObject([]);

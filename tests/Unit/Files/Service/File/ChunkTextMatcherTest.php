@@ -272,6 +272,36 @@ class ChunkTextMatcherTest extends TestCase {
 	}//end testWholeWordRejectsSubstring()
 
 	/**
+	 * A Dutch place name with an apostrophe and a hyphen in it is found as a
+	 * whole word, the regex compiles, and the same value inside a longer word is not.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#scenario-unicode-word-boundary-handling
+	 *
+	 * @return void
+	 */
+	public function testAPlaceNameWithApostropheAndHyphenIsAWholeWord(): void {
+		$text  = "Geboren in 's-Gravenhage";
+		$chunk = $this->makeChunk(id: 70, textContent: $text, startOffset: 0, chunkIndex: 0);
+
+		$matches = $this->matcher->search(new ChunkSearch(
+			chunks: [$chunk],
+			request: $this->request(needle: 's-Gravenhage', wholeWord: true, caseSensitive: true),
+			chunkOverlap: self::CHUNK_OVERLAP
+		));
+
+		$this->assertCount(1, $matches);
+		$this->assertSame(strpos($text, 's-Gravenhage'), $matches[0]['positionStart']);
+		$this->assertSame(strlen($text), $matches[0]['positionEnd']);
+
+		$inside = $this->matcher->search(new ChunkSearch(
+			chunks: [$this->makeChunk(id: 71, textContent: 'Geboren in Des-Gravenhagen', startOffset: 0, chunkIndex: 0)],
+			request: $this->request(needle: 's-Gravenhage', wholeWord: true, caseSensitive: true),
+			chunkOverlap: self::CHUNK_OVERLAP
+		));
+		$this->assertSame([], $inside, 'inside a longer word it is no whole-word match');
+	}//end testAPlaceNameWithApostropheAndHyphenIsAWholeWord()
+
+	/**
 	 * Disabling the whole-word flag finds substring matches.
 	 *
 	 * @return void

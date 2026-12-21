@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\File\ExAppJsonRequester;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\Http\Client\IResponse;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
@@ -56,22 +57,22 @@ final class ExAppJsonRequesterTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('AppAPI is not available, so anonymiq cannot be reached.');
 
-		(new ExAppJsonRequester())->request('anonymiq', '/api/v1/image/regions', []);
+		(new ExAppJsonRequester($this->createMock(ContainerInterface::class)))->request('anonymiq', '/api/v1/image/regions', []);
 	}//end testWithoutAppApiTheRequestFailsAndSaysSo()
 
 	public function testAJsonObjectIsDecoded(): void {
-		$this->assertSame(['regions' => []], (new ExAppJsonRequester())->decode($this->response(200, '{"regions":[]}'), 'anonymiq'));
+		$this->assertSame(['regions' => []], (new ExAppJsonRequester($this->createMock(ContainerInterface::class)))->decode($this->response(200, '{"regions":[]}'), 'anonymiq'));
 	}//end testAJsonObjectIsDecoded()
 
 	public function testANonSuccessStatusIsRefused(): void {
 		$this->expectExceptionMessage('anonymiq answered HTTP 422.');
 
-		(new ExAppJsonRequester())->decode($this->response(422, '{}'), 'anonymiq');
+		(new ExAppJsonRequester($this->createMock(ContainerInterface::class)))->decode($this->response(422, '{}'), 'anonymiq');
 	}//end testANonSuccessStatusIsRefused()
 
 	public function testABodyThatIsNotAnObjectIsRefused(): void {
 		$this->expectExceptionMessage('anonymiq answered something that is not a JSON object.');
 
-		(new ExAppJsonRequester())->decode($this->response(200, 'ok'), 'anonymiq');
+		(new ExAppJsonRequester($this->createMock(ContainerInterface::class)))->decode($this->response(200, 'ok'), 'anonymiq');
 	}//end testABodyThatIsNotAnObjectIsRefused()
 }//end class

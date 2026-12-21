@@ -21,10 +21,12 @@ failing.
 - **WHEN** a steward requests quality statistics for a register/schema whose objects carry materialised `qualityScore` and `qualityStatus`
 - **THEN** the response MUST include the average `qualityScore`, a count for each of `good`, `fair`, and `poor`, and the total object count
 - **AND** the sum of the three bucket counts MUST equal the total object count
+- @e2e exclude covered by tests/Unit/Service/Quality/QualityStatisticsServiceTest.php::testAverageAndBucketsOverScoredSchema (phpunit)
 
 #### Scenario: Status buckets honour the schema thresholds
 - **WHEN** the schema's `x-openregister-quality` annotation declares `thresholds` `{ good: 0.8, fair: 0.5 }`
 - **THEN** an object scoring `0.9` MUST be counted in `good`, `0.6` in `fair`, and `0.2` in `poor`, matching `QualityScorer::status()`
+- @e2e exclude covered by tests/Unit/Service/Quality/QualityStatisticsServiceTest.php::testStatusBucketsHonourSchemaThresholds (phpunit)
 
 #### Scenario: Score distribution histogram
 - **WHEN** quality statistics are requested
@@ -34,6 +36,7 @@ failing.
 #### Scenario: Empty schema returns zeroed statistics
 - **WHEN** statistics are requested for a register/schema with no readable objects
 - **THEN** the response MUST return zero bucket counts and a total of `0` without erroring
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Quality\QualityStatisticsServiceTest::testEmptySetReturnsZeroedStatistics
 
 #### Scenario: RBAC and tenant scoping are respected
 - **WHEN** two tenants hold objects under the same schema

@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 
 /**
  * What RegisterMapper::findListed() is asked: which page of which registers, under which filter.
@@ -64,4 +65,26 @@ final readonly class RegisterListing {
 			&& empty($this->query->filters) === true
 			&& empty($this->searchConditions) === true;
 	}//end asksEveryRow()
+
+	/**
+	 * OR this listing's raw search conditions into the query and bind their parameter values.
+	 *
+	 * Nothing is added, and no parameter is bound, when there are no conditions.
+	 *
+	 * @param IQueryBuilder $qb The query to add the conditions to.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md
+	 */
+	public function applySearchConditions(IQueryBuilder $qb): void {
+		if (empty($this->searchConditions) === true) {
+			return;
+		}
+
+		$qb->andWhere('(' . implode(' OR ', $this->searchConditions) . ')');
+		foreach ($this->searchParams as $param => $value) {
+			$qb->setParameter($param, $value);
+		}
+	}//end applySearchConditions()
 }//end class

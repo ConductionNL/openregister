@@ -118,6 +118,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase
  * @uses \OCA\OpenRegister\Service\Flow\FlowEdgeConditions
  * @uses \OCA\OpenRegister\Service\Flow\FlowStepCondition
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepConditionReader
  */
 class FlowNodeConfigVocabularyTest extends TestCase {
 	use FiltersFlowLevelFindings;
@@ -434,6 +435,8 @@ class FlowNodeConfigVocabularyTest extends TestCase {
 	 * engine has never read them. Refusing them would refuse nearly every real
 	 * flow, which is a worse outcome than no check at all.
 	 *
+	 * @spec openspec/specs/flow-preflight/spec.md#scenario-authoring-annotations-are-tolerated
+	 *
 	 * @return void
 	 */
 	public function testAnnotationKeysAreTolerated(): void {
@@ -453,6 +456,9 @@ class FlowNodeConfigVocabularyTest extends TestCase {
 
 		$this->assertSame([], $report['blocking']);
 		$this->assertSame([], $this->nodeWarnings($report));
+		// The one-node fixture still draws whole-flow warnings (no trigger, no end);
+		// none of them may concern the annotated step.
+		$this->assertSame([], array_values(array_filter($report['warnings'], static fn (array $w): bool => $w['step'] === 'derive')));
 
 	}//end testAnnotationKeysAreTolerated()
 
@@ -468,6 +474,8 @@ class FlowNodeConfigVocabularyTest extends TestCase {
 	 * that is when it changes what the run does.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-preflight/spec.md#requirement-a-node-declares-the-config-keys-it-reads-and-stray-keys-are-refused-req-pf-004
 	 */
 	public function testABuriedNonDefaultOnErrorPolicyIsRefused(): void {
 		$flow = $this->flowWith(
@@ -509,6 +517,8 @@ class FlowNodeConfigVocabularyTest extends TestCase {
 	 * disagree about one document.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-preflight/spec.md#requirement-a-node-declares-the-config-keys-it-reads-and-stray-keys-are-refused-req-pf-004
 	 */
 	public function testABuriedDefaultOnErrorPolicyOnlyWarns(): void {
 		$flow = $this->flowWith(
