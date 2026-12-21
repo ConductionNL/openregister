@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\IFlowSideEffectFree;
@@ -218,9 +219,7 @@ class AggregateNodeTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedConfigs
-	 */
+	#[DataProvider('refusedConfigs')]
 	public function testAConfigTheStepCannotComputeIsRefused(array $config): void {
 		$this->expectException(UnexpectedValueException::class);
 		$this->node->validateConfig($config);

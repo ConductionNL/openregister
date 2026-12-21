@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
@@ -72,9 +73,7 @@ final class FlowTriggerOriginTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedConfigs
-	 */
+	#[DataProvider('refusedConfigs')]
 	public function testAMalformedFilterIsRefused(array $config): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->node()->validateConfig($config);

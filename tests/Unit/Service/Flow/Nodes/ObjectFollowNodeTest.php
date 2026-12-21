@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -179,9 +180,7 @@ final class ObjectFollowNodeTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedConfigs
-	 */
+	#[DataProvider('refusedConfigs')]
 	public function testAConfigTheStepCannotRunIsRefused(array $config): void {
 		$this->expectException(UnexpectedValueException::class);
 		$this->node()->validateConfig($config);
