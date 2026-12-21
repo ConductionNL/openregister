@@ -114,16 +114,24 @@ export function versionOutcome(flow) {
 	if (flow.action === 'create') {
 		return t('openregister', 'Created as a disabled draft. Publish it to use it.')
 	}
+	return draftOutcome(flow)
+}
+
+/**
+ * Which version an import leaves a matched flow on, in words.
+ *
+ * @param {object} flow One entry of the preview or import report, not created and not failed.
+ * @return {string} The outcome, empty when nothing changes.
+ * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ */
+function draftOutcome(flow) {
 	if (flow.draft === 'new') {
 		return t('openregister', 'New draft version {version}. The published version keeps running until you publish the draft.', { version: flow.draftVersion })
 	}
 	if (flow.draft === 'existing') {
 		return t('openregister', 'Updates draft version {version}.', { version: flow.draftVersion })
 	}
-	if (flow.action === 'update') {
-		return t('openregister', 'Details updated. The version stays the same.')
-	}
-	return ''
+	return flow.action === 'update' ? t('openregister', 'Details updated. The version stays the same.') : ''
 }
 
 /**
