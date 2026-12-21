@@ -472,6 +472,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/DeletedStore[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/DepartmentMatrixPreview[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/DerivedLineage[.]php$'
         - type: directory
           value: 'lib/Controller/Support/DestroyedTombstones[.]php$'
@@ -733,6 +735,10 @@ deptrac:
           value: 'lib/Controller/Support/SchemasControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ScopeCaller[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ScopeCatalogue[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ScopeProbe[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ScopesControllerServices[.]php$'
         - type: directory
