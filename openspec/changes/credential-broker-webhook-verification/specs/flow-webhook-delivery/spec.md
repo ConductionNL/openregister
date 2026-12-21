@@ -61,3 +61,22 @@ there SHALL drop repeats as `X-Delivery-Id` does, and without a rule `X-Delivery
 - **WHEN** the same body is delivered twice
 - **THEN** one run is queued and both calls answer its id
 - @e2e exclude behaviour with no screen of its own; asserted by phpunit:Controller\FlowWebhookControllerTest::testADeliveryIdFromTheBodyDropsARepeat
+
+### Requirement: An in-process caller reads a flow's webhook address without a session
+
+OpenRegister SHALL offer `FlowWebhookAddressInterface::webhookUrl(flowId, nodeId?)`, which answers the
+absolute URL of a flow's incoming-webhook trigger (the named node, or the first webhook trigger), so an
+app that registers webhooks at a provider never builds OpenRegister's hook path itself. It SHALL work
+without a user session (a background job registers webhooks), SHALL NOT be HTTP-routed, and SHALL answer
+null when the flow does not exist, has no such trigger, or the trigger has no address yet.
+
+#### Scenario: A background job reads the address to register
+- **GIVEN** a flow with a saved webhook trigger and no user signed in
+- **WHEN** an app asks for the flow's webhook URL
+- **THEN** it receives the absolute `/api/v1/flows/hooks/{token}` address
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Flow\FlowWebhookAddressesTest::testTheFirstOrTheNamedWebhookTriggerAnswersItsAbsoluteUrl
+
+#### Scenario: No trigger, no address
+- **WHEN** the flow does not exist, has no webhook trigger, or the trigger was never saved
+- **THEN** the answer is null
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Flow\FlowWebhookAddressesTest::testNoFlowNoTriggerOrNoTokenAnswersNull

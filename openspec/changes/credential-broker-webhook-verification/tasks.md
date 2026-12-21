@@ -19,6 +19,11 @@
 - [x] 3.2 `GET /api/flows/hooks/{token}` (and with a path) answers the challenge as plain text and starts no run; anything else is 404.
 - [x] 3.3 PHPUnit: `WebhookTriggerOptionsTest` and `FlowWebhookControllerTest`.
 
+## 3a. Webhook address for registering apps (finding from WP5, integriq #4985/#4989)
+
+- [x] 3a.1 `FlowWebhookAddressInterface::webhookUrl(flowId, nodeId?)`, bound to `FlowWebhookAddresses`: the absolute hook URL without a session, so integriq stops reading the trigger token through the RBAC-scoped `FlowCatalogueInterface::find()` and hard-coding the path.
+- [x] 3a.2 PHPUnit: `FlowWebhookAddressesTest`.
+
 ## 4. Remove the #16509 facade
 
 - [x] 4.1 Delete `SystemOperationCredentials`, `SystemCredentialAccess`, `SystemCredentialChecks`, `SystemCredentialRecords`, `SystemCredentialUse`, `SystemCallerCheck`, `Credential\WebhookDelivery`, `WebhookSignatures` and `SystemCredentialAccessTest`.
