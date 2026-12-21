@@ -174,8 +174,39 @@ class GrantCeilingCoverageTest extends TestCase {
 			}
 		}
 
-		return false;
+		return $this->collaboratorReachesTheCeiling(class: $class, body: $body);
 	}//end reachesTheCeiling()
+
+	/**
+	 * Whether a call on a collaborator the class holds in a typed property
+	 * (`$this->writer->respond(`) reaches the ceiling inside that collaborator.
+	 *
+	 * @param class-string $class The class whose method body is read.
+	 * @param string       $body  The method body.
+	 *
+	 * @return bool
+	 */
+	private function collaboratorReachesTheCeiling(string $class, string $body): bool {
+		preg_match_all(pattern: '/\$this->([a-zA-Z0-9_]+)->([a-zA-Z0-9_]+)\(/', subject: $body, matches: $calls, flags: PREG_SET_ORDER);
+		foreach ($calls as [, $property, $callee]) {
+			if (property_exists($class, $property) === false) {
+				continue;
+			}
+
+			$type = (new \ReflectionProperty($class, $property))->getType();
+			if (($type instanceof \ReflectionNamedType) === false || $type->isBuiltin() === true
+				|| str_starts_with($type->getName(), 'OCA\\OpenRegister\\') === false
+			) {
+				continue;
+			}
+
+			if ($this->reachesTheCeiling(class: $type->getName(), method: $callee, seen: []) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end collaboratorReachesTheCeiling()
 
 	/**
 	 * A method's source text.
