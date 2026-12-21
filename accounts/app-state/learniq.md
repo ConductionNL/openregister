@@ -424,6 +424,9 @@
 - learniq#3547 (feature/perf-learniq-counts-once-cb3 -> feature/performance, non-draft): lessons-cancelled-today tile reads cohorts+lessons only via FirstTodayReader::sessionsTodayWithCancelled (no second recordsOf/reportsOn pass for head/team-lead counts). Unit 253 green, mutation-checked. Not measured live. Note: learniq is not in the routine's repo scope; add_repo(push) was needed.
 - Next: droppedGroupsToday and FirstTodayHeadReads still use full groupsToday(withCancelled) (marks/reports read); timetable/mine lesson notes per cohort.
 
+## 2026-12-21T14:30Z rn-1 (sonnet, app-learniq), goal 1 unblock
+- Promotion learniq#3521 (feature/refactoring -> main) was CONFLICTING (21 files in lib/: both sides had split the same units, e.g. AttestationFreezeListener, Pupil*, Today/*, ExampleSetLoadCommand). Merged main (4b196624) into feature/refactoring as 75add566, taking main's version of all 21 conflicted files (main already holds an equivalent split). Full tests/Unit 9354 OK (4 skipped), no test referenced the dropped helpers. Not run: phpstan/psalm/phpmd, gate-122 ratchet vs main (run them on the new head when its CI finishes; if units regressed, re-split from main's version).
+- The pre-commit hook regenerates docs/features.json; the tree stayed clean after the commit.
 ## 2026-12-21T13:57:47Z cc-4 (sonnet) perf-learniq
 - learniq#3548 (feature/perf-learniq-dropped-reads-cc4 -> feature/performance, non-draft): droppedGroupsToday reads no marks/reports (groupsToday withMarks flag). Unit Today 254 green, mutation-checked. Not measured live.
 - Next: timetable/mine lesson notes per cohort; FirstTodayHeadReads group-day still full groupsToday.

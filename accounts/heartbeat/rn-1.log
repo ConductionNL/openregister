@@ -122,3 +122,8 @@
 2026-12-21T13:33:02Z rn-1 start
 2026-12-21T13:46:36Z rn-1 end app-decidiq decidiq#3153 13 units split, ratchet 0 findings
 2026-12-21T13:53:53Z rn-1 end app-keepiq keepiq#2368 coverage-guard tests + 1 unit split
+2026-12-21T14:03:36Z rn-1 end app-learniq #3521 conflict resolved
+2026-12-21T14:07:25Z rn-1 end app-humaniq #1649 conflict resolved
+2026-12-21T14:08:06Z rn-1 end app-pipelinq #5452 too big to merge in one pass, noted
+2026-12-21T14:09:02Z rn-1 end app-hermiq #2469 conflicts too large, noted
+- 2026-12-21T14:09:02Z rn-1 run-end 36m reason:other: remaining dirty PRs (pipelinq#5452 130 files, hermiq#2469 40 files) too large for one pass, shillinq and openregister lanes leased by others lanes:app-decidiq,app-versioniq,app-keepiq,app-learniq,app-humaniq,app-pipelinq,app-hermiq
