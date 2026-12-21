@@ -2464,7 +2464,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		);
 
 		if (count($batches) <= 1) {
-			return $this->convertUnionRowsToEntities(rows: $this->unionPageInFull(rows: $this->runUnionBatch(batch: $search), batches: $batches, query: $query));
+			$rows = $this->runUnionBatch(batch: $search);
+			return $this->convertUnionRowsToEntities(rows: $this->unionPageInFull(rows: $rows, batches: $batches, query: $query));
 		}
 
 		return $this->convertUnionRowsToEntities(rows: $this->unionAcrossBatches(search: $search, batches: $batches));
