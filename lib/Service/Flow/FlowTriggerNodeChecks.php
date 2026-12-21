@@ -44,16 +44,15 @@ class FlowTriggerNodeChecks {
 	 * accepts an empty `runAs`. Every other trigger, and every enabled flow,
 	 * is asked through validateConfig() as before.
 	 *
-	 * @param object               $registry The node registry.
-	 * @param array<string, mixed> $node     The stored node.
-	 * @param boolean              $enabled  Whether the flow is saved switched on.
+	 * @param array<string, mixed>     $node The stored node.
+	 * @param FlowTriggerValidationRun $run  The node registry and whether the flow is saved switched on.
 	 *
 	 * @return array<string, mixed>|null The config the node accepted, or null when the node is no trigger.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
-	public function checkedConfig(object $registry, array $node, bool $enabled): ?array {
-		$resolved = $this->triggerNodeFor(registry: $registry, node: $node);
+	public function checkedConfig(array $node, FlowTriggerValidationRun $run): ?array {
+		$resolved = $this->triggerNodeFor(registry: $run->registry, node: $node);
 		if ($resolved === null) {
 			return null;
 		}
@@ -63,7 +62,7 @@ class FlowTriggerNodeChecks {
 		// The node's own message goes through unchanged: it names the key and
 		// says why, which is the point of asking the node rather than
 		// re-implementing its rules out here.
-		if ($enabled === false && $resolved instanceof TriggerScheduleNodeInterface) {
+		if ($run->enabled === false && $resolved instanceof TriggerScheduleNodeInterface) {
 			$resolved->validateConfigWhileDisabled($config);
 
 			return $config;
