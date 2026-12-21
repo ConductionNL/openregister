@@ -681,3 +681,4 @@
 - TRAP: the ratchet bound is NLOC <= 15 (lizard -T nloc=15 -w); -T nloc=16 lets 16 through.
 - Next in Service/Queue (untouched by others): DigestPreferences::forUser 31, QueueCaseFacts::withThresholdsOf 23, EndOfDayService::readStateOf 22, EndOfDayRowMeta::readAhead 21 / prime 20, MentionQueueRecords::store 20 / acknowledge 18, CoordinatorSeatSource::itemFor 19, CoveredWorkSource::itemOf 19, ReportGroupFold::fold 18. Other dirs with many 17-21 NLOC units: CaseDocuments, Term, Email, Cases.
 - Recipe: composer-local about 8 min; vendor/bin/phpunit -c phpunit-unit.xml tests/Unit/Service/Queue runs standalone in 1 s.
+- 2026-12-21T06:21:29Z dd-3 (cov-dossiq-n-z) dossiq#10175 MERGED into feature/test-coverage (18 links + 3 tests)
