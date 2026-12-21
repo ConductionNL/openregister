@@ -353,12 +353,14 @@ The Mail app is a single-page application with client-side routing. The sidebar 
 - **THEN** it MUST extract `accountId: 1` and `messageId: 42`
 - **AND** trigger a sidebar data refresh for that account/message combination
 - **AND** the refresh MUST be debounced (300ms) to avoid rapid-fire requests during quick navigation
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/composables/useMailObserver.spec.js 'reads #/accounts/1/folders/INBOX/messages/42 as account 1, message 42 and calls back once, 300 ms after the last change' (nothing at 299 ms, one call back at 300 ms) and src/mail-sidebar/MailSidebar.spec.js 'passes the observed ids to its sections' (the refresh reaches the sections)}
 
 #### Scenario: Detect email selection from custom folder
 - **GIVEN** the Mail app URL changes to `#/accounts/2/folders/Archief/messages/108`
 - **WHEN** the URL observer processes the change
 - **THEN** it MUST extract `accountId: 2` and `messageId: 108`
 - **AND** trigger a sidebar data refresh
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/composables/useMailObserver.spec.js 'reads #/accounts/2/folders/Archief/messages/108 as account 2, message 108 and calls back once, 300 ms after the last change'}
 
 #### Scenario: Handle URL without message selection (folder view)
 - **GIVEN** the Mail app URL changes to `#/accounts/1/folders/INBOX` (no message selected)
@@ -389,11 +391,13 @@ Each item the open mail is connected to SHALL offer three actions under its stat
 - **GIVEN** a mail from Koepel Digitale Gemeenten connected to the policy note case MVZ-2026-4021
 - **WHEN** the person picks Add task, enters "Hanna Veldkamp antwoorden over de startbijdrage" and 4 December, and confirms
 - **THEN** the case has a task with that title and due date whose description names the mail and the address that opens it
+- @e2e exclude {a request contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar/connectedItemActions.spec.js 'writes a task with its due date and the mail as description' (POST to the object's tasks route with summary, due and the subject plus open-in-Mail address as description) and 'names the mail by subject and address', with phpunit:Controller\TasksControllerTest::testCreateSuccess (the tasks route creates the task, 201)}
 
 #### Scenario: a Deck card from a mail
 - **GIVEN** the same mail and a Deck board "Wet digitale toegang overheid" with a list Binnengekomen
 - **WHEN** the person picks Add card and confirms with that board and list
 - **THEN** the card is on Binnengekomen, linked to the case, with the mail as a link in its description
+- @e2e exclude {a request contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar/connectedItemActions.spec.js 'creates a card on the chosen board and list, linking the mail' (POST to deck/new with boardId, stackId, title and the mail as a Markdown link in the description), with phpunit:Controller\DeckControllerCharacterisationTest::testCreatePassesTheObjectItsRegisterAndTheBody (the card is created for the routed object)}
 
 ### Requirement: The Mail panel reads only the schemas linked to mail
 
@@ -403,11 +407,13 @@ The panel SHALL learn which schemas it offers by asking the schema list for `lin
 - **GIVEN** 297 schemas, of which Leads (register Sales) and Notes (register Office) list `mail` among their linked types
 - **WHEN** a person opens a mail and the panel loads
 - **THEN** the schema read answers Leads and Notes only, and the register read asks for those two schemas and answers Sales and Office only
+- @e2e exclude {an HTTP and component contract the Mail page has no CI stack for; asserted by phpunit:Controller\SchemasControllerLinkedTypeListTest::testOnlyTheSchemasLinkedToTheTypeAreAnswered (linkedType=mail answers only the schemas whose linkedTypes hold mail) and Controller\RegistersControllerIndexGoldenTest::testIndexMatchesTheRecording case 'only the registers holding a schema' (schema[] answers only the registers holding it), and by jest:src/mail-sidebar/components/ActionsTab.spec.js 'asks the schema list for the mail-linked schemas only' (linkedType mail on the one schema read), 'offers only schemas that link to mail, in one row, and reads no object before a search' (Leads and Notes) and 'reads only the registers that hold the mail-linked schemas' (one register read with schema [5, 6])}
 
 #### Scenario: no schema linked to mail
 - **GIVEN** no schema lists `mail` among its linked types
 - **WHEN** the panel loads
 - **THEN** it reads the (empty) mail-linked schema list and no register, and says there is nothing set up to connect the mail to
+- @e2e exclude {a component contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar/components/ActionsTab.spec.js 'reads the empty mail-linked list, no register, and says there is nothing to connect to' (one schema read, zero register reads, the nothing-set-up text) and 'reads no register when no schema is linked to mail', with phpunit:Controller\SchemasControllerLinkedTypeListTest::testATypeNoSchemaListsAnswersNothing (the server answers an empty list)}
 
 ### Requirement: Webpack entry point for mail sidebar bundle
 
@@ -560,6 +566,7 @@ The original spec described "Linked Objects" + "Related Cases" sections flowing 
 - **WHEN** the `ActionsTab` emits its `linked` event
 - **THEN** `MailSidebar.vue`'s `onLinked()` handler MUST call `this.$refs.objectsTab.loadObjects()`
 - **AND** the Objects tab MUST refresh its linked-object list without a full reload
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/MailSidebar.spec.js 'reloads the connections after a link' (ActionsTab's linked event calls the ObjectsTab's loadObjects once)}
 
 #### Scenario: Collapsed state hides all tabs
 - **GIVEN** the user has previously collapsed the sidebar (`COLLAPSED_STORAGE_KEY = 'openregister-mail-sidebar-collapsed' = 'true'` in `localStorage`)
@@ -567,6 +574,7 @@ The original spec described "Linked Objects" + "Related Cases" sections flowing 
 - **THEN** `NcAppSidebar` MUST NOT render
 - **AND** a narrow toggle button MUST render in its place
 - **AND** clicking the toggle MUST flip `collapsed` to `false` and persist the new value to `localStorage`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/MailSidebar.spec.js 'starts closed when it was left closed' (with the key 'true' in localStorage no panel renders and the Connections toggle shows unpressed) and 'closes from its head and opens again from the pressed Connections button, and remembers it' (the toggle opens the panel and writes 'false')}
 
 #### Notes
 - **Spec consolidation**: this REQ supersedes the "Linked Objects + Related Cases" two-section layout described in the existing "Sidebar panel UI with linked objects display" requirement. The Related-Cases content was not implemented as its own tab — sender-based suggestions remain inside the Objects tab via `useEmailLinks.suggestedObjects`. Future work: rename / split the existing REQ to reflect the tab refactor; flagged as a follow-up.
@@ -597,6 +605,7 @@ The panel SHALL follow the mail boards WpPanel, MlThreadPanel and MlLinkWorkPack
 - **GIVEN** Mail does not answer `GET /apps/mail/api/messages/{id}`
 - **WHEN** the panel renders
 - **THEN** the subject MUST be left out and the rest of the panel MUST render
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/MailSidebar.spec.js 'leaves the subject out when Mail does not answer' (no subject line; caption, Link section, connections and the Found row still render)}
 
 ---
 
@@ -686,6 +695,7 @@ The original "Email URL observation for automatic context switching" REQ covered
 - **THEN** the observer MUST detect the URL change
 - **AND** debounce by 300ms before updating `accountId` / `messageId` refs
 - **AND** invoke the `onChange` callback exactly once for the new URL
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/composables/useMailObserver.spec.js 'sees a pushState change on the 500 ms poll and calls back once after the default 300 ms' (no event fired; the poll sees the change, the call back waits 300 ms and comes exactly once, accountId and messageId follow)}
 
 #### Notes
 - **Observed bug — `accountId` fallback heuristic**: for path-based URLs the boxId is a mailbox id (or `priority` / `starred`), not an account id. The observer falls back to `accountId: 1` unconditionally. Setups with multiple Mail accounts will mis-attribute thread linkage. Tracked here as observed behavior; the right fix is to resolve mailbox → account via the Mail app's initial-state payload. Out of scope for this retrofit.
@@ -705,6 +715,7 @@ Mail's `MessageAttachment.vue` (Mail 5.7.x and earlier) does not set `draggable=
 - **WHEN** `useAttachmentDrag()`'s `MutationObserver` scans the new node
 - **THEN** the element MUST receive `draggable="true"` and a `__orAttachmentPatched` flag MUST be set on it
 - **AND** the same element MUST NOT be patched twice on subsequent mutations
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/composables/useAttachmentDrag.spec.js 'patches attachment element and writes drag payload' (draggable true and the __orAttachmentPatched flag) and 'does not double-patch already scanned attachment', with src/mail-sidebar/composables/useAttachmentDrag.edges.spec.js 'reads Vue 3 props and defaults mime and size' (the props are read from __vueParentComponent)}
 
 #### Scenario: Drag-start writes attachment payload
 @e2e exclude a background event, listener, job or outbound delivery with no screen of its own
@@ -733,6 +744,7 @@ Mail's `MessageAttachment.vue` (Mail 5.7.x and earlier) does not set `draggable=
 - **GIVEN** the sidebar component is being torn down
 - **WHEN** `onBeforeUnmount` fires
 - **THEN** the `MutationObserver` MUST `disconnect()` and the observer reference MUST be cleared
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/composables/useAttachmentDrag.spec.js 'disconnects observer on unmount' and 'drops the observer on unmount, so a second teardown disconnects nothing' (the reference is cleared)}
 
 #### Notes
 - **Brittle coupling**: the patch logic targets the `.attachment` CSS class and `__vueParentComponent.props` (Vue 3) / `__vue__.$props` (Vue 2) — both Mail-internal. Any Mail-side refactor of `MessageAttachment.vue` can silently break the drag handle without breaking the sidebar's other features. Tracked upstream as nextcloud/mail#10509.
@@ -772,6 +784,7 @@ Case handlers receiving citizen emails frequently need to copy out names, addres
 - **WHEN** the watcher fires
 - **THEN** `loadEntities()` MUST run again with the new id
 - **AND** stale entities from message 42 MUST NOT remain visible after the new fetch completes
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/components/EntitiesTab.extract.spec.js 'replaces the values of the previous message with those of the next one' (a second read for message 43, and only its values remain) and src/mail-sidebar/components/mailTabs.dom.golden.spec.js 'renders the found values and reloads when the message changes'}
 
 #### Scenario: API failure shows empty state
 - **GIVEN** the entities endpoint returns HTTP 500 or the request times out
@@ -779,12 +792,14 @@ Case handlers receiving citizen emails frequently need to copy out names, addres
 - **THEN** `entities` MUST be reset to `[]`
 - **AND** the error MUST be logged to the browser console with a `[EntitiesTab]` prefix
 - **AND** the tab MUST render the empty-state message `"No entities detected for this email."`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/components/EntitiesTab.extract.spec.js 'logs a failed load and shows the empty state' (entities [], '[EntitiesTab] Load failed:' logged, the 'No entities detected for this email.' text)}
 
 #### Scenario: No messageId selected
 - **GIVEN** the Entities tab is open but the Mail app has no message selected (`messageId === null`)
 - **WHEN** `loadEntities()` runs
 - **THEN** it MUST early-return without an HTTP call
 - **AND** `entities` MUST be set to `[]`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/components/EntitiesTab.extract.spec.js 'clears the entities without a request when the message closes' (messageId null: no further read, entities [])}
 
 #### Notes
 - **Confidence-rendering rule**: entities without a `confidence` field do not render a percentage badge — observed in code as `v-if="entity.confidence"`. Confidence values are expected to be floats in `[0,1]`; the tab applies `Math.round(confidence * 100)` without bounds-checking. Out-of-range values would render as ">100%" — flagged as a follow-up.
@@ -806,6 +821,7 @@ The Mail app's Vue root destroys its DOM children during route changes. Mounting
 - **THEN** a `new Vue({ render: h => h(MailSidebar) }).$mount()` MUST execute
 - **AND** the resulting `$el` MUST be assigned `id="openregister-mail-sidebar"` and appended to `document.body`
 - **AND** a `[OpenRegister] Mail sidebar mounted successfully` info log MUST be emitted
+- @e2e exclude {a bootstrap contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar.spec.js 'registers translations and the integration registry, then mounts on a Mail page' (the app mounts into #openregister-mail-sidebar on document.body) and 'says it mounted, on the body, once the Mail page is there' (the info line)}
 
 #### Scenario: Idempotent on re-entry
 - **GIVEN** an element with `id="openregister-mail-sidebar"` already exists on the page
@@ -813,6 +829,7 @@ The Mail app's Vue root destroys its DOM children during route changes. Mounting
 - **THEN** the existing mount MUST be left untouched
 - **AND** no second Vue instance MUST be created
 - **AND** a `[OpenRegister] Sidebar already mounted` debug log MUST be emitted
+- @e2e exclude {a bootstrap contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar.spec.js 'leaves an existing sidebar alone and says it is already mounted' (the existing element is untouched, no app is created, the debug line)}
 
 #### Scenario: Retry until initial-state appears
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -828,6 +845,7 @@ The Mail app's Vue root destroys its DOM children during route changes. Mounting
 - **THEN** the script MUST stop retrying
 - **AND** emit a `[OpenRegister] Not a Mail page, skipping sidebar injection` debug log
 - **AND** no Vue instance MUST be created
+- @e2e exclude {a bootstrap contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar.spec.js 'stops after 30 attempts on a page that is not Mail and says so' (no timer left, no app, the debug line) and 'gives up after 30 attempts'}
 
 #### Scenario: DOMContentLoaded gating
 @e2e exclude script start-up order against document.readyState; a loaded page cannot show which branch ran
@@ -841,6 +859,7 @@ The Mail app's Vue root destroys its DOM children during route changes. Mounting
 - **WHEN** the module top-level executes
 - **THEN** `ensureIntegrationRegistry()` MUST be called once
 - **AND** `useIntegrationRegistry()` MUST return a populated singleton for any sub-component (ADR-019)
+- @e2e exclude {a bootstrap contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar.spec.js 'registers translations and the integration registry, then mounts on a Mail page' (ensureIntegrationRegistry is called exactly once before the mount)}
 
 #### Notes
 - **30-second cap**: the retry budget (30 × 1s = 30s) was sized empirically; a slow Mail app boot on a busy server (cold APCu, hot reload) can exceed 30s and miss the mount. Failure mode is silent — the user sees no sidebar and no console error. Flagged as a possible follow-up: bump to 60s or hook into a Mail-side ready event when one exists.
