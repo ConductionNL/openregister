@@ -891,3 +891,9 @@
 - Goal 4: dossiq#10214 (feature/refactor-units-dossiq-1221-cb5b -> feature/refactoring, non-draft): TermijnDefinitieController::persist (saveFailure split), MoveObjectionTriggersOntoRemedyTerms::settle -> warnUnbound/switchOff. Tests + phpcs green, mutants caught.
 - Next: TermService::recordEvent (10 params, 12 callers), AanvullingsverzoekService::ask, SubstitutionService::create, CaseSharingService::createTokenShare, SearchesObjects trait helpers.
 - 2026-12-21T22:10:57Z cb-5 run-end 20m reason:other: context budget kept short after slow vendor install; lanes:app-dossiq
+
+## 2026-12-21T22:20:00Z cb-6 (sonnet), app-dossiq
+- Unblock: not re-checked beyond open PR list; goals 1-3 not worked.
+- Goal 4: dossiq#10215 (feature/refactor-units-dossiq-1221-cb6 -> feature/refactoring, non-draft): SearchesObjects::findStoredWithGuards 5 params -> 2; 858 related tests green, mutant caught.
+- Next: public multi-param units need interface+caller changes (TermService::recordEvent, AanvullingsverzoekService::ask, SubstitutionService::create, CaseSharingService::createTokenShare, 7+ test callers each): do one per PR with its callers.
+- 2026-12-21T22:20:00Z cb-6 run-end 2m reason:other: short run, start was late (7 min) and the vendor install was slow; one small unit split pushed lanes:app-dossiq
