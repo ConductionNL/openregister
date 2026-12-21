@@ -473,3 +473,7 @@
 - learniq#3557 (feature/sig-units-learniq-rn3-1221 -> feature/refactoring, non-draft): 6 units split (DocumentImageLoader::load, OpeningHoursSettings::validate, Cmi5LaunchTokenService::verifyLaunchToken, ContributionBeneficiaryResolver::learnerIdOf, CourseEvaluationResponseBuilder::answerFor, ItemPoolFilter::matchesFilters). 6 boundary mutants found and covered by new tests; full tests/Unit 9356 OK, phpcs/psalm clean.
 - Left (lizard -C 9 -w lib): ReadableCopies::otherCopies, TimetableController::cohort, ElectiveSignUpRules::refusal, ConferenceInvitations::writeFor, StoreRegistrySettingsController::validate, ContactHoursController::index, AttestationFreezeListener::lifecycleRefusal, GradePassEvaluator::evaluatePassed (plus ExamProgress/MentorSignals, done on #3555).
 - SETUP: bash ~/st/bin/composer-cloud.sh /home/user/learniq works with an existing clone; pip install lizard.
+
+## 2026-12-21T18:27:19Z rn-3 (sonnet) app-learniq, goal 4 (update)
+- learniq#3557 grew to 5 commits: every lib/ unit is now under ccn 10 except ExamProgress::nextSitting and MentorSignals::grades (those are split on #3555). 15 units in all this run, 14 boundary mutants found and covered; full tests/Unit 9362 OK.
+- Goal 4 is done for learniq once #3555 and #3557 merge. Next owner: goals 2/3 (Playwright coverage needs a stack; perf items in PERF-HANDOFF).

@@ -405,3 +405,9 @@
 - main 88b17782 green. hermiq#2531 (feature/sig-units-hermiq-1221-rn1 -> feature/refactoring, non-draft): AgentAvailabilityController::update (4 helpers) and AiLabelController::markReviewed (reviewRefusal); ratchet 0 findings in 7 units; mutants killed, one new test (every truthy spelling of active).
 - Note: phpcs named-argument sniff applies to private helper calls too (failure(e: $e)); setup 1 min with bin/composer-cloud.sh.
 - Left candidates (CCN>=5, <=2 params): ReportSubscriptionJob::sendIfDue, AgentDraftController::check, AgentTemplateController::update/export/import, AiLabelController (rest), BackupTask::run, GraphExtract::execute.
+
+## 2026-12-21T18:52:38Z cc-8 (opus) goal 4
+- main 88b17782 green (40 success, 20 skipped). hermiq#2532 (feature/sig-units-hermiq-1221-cc8 -> feature/refactoring, non-draft): ReportSubscriptionJob::sendIfDue split into duePeriod/saveSent (2 params each); new test for the @self/id strip (mutant survived before); due-check mutant caught; phpcs/phpmd/psalm clean on lib.
+- Note: bin/composer-cloud.sh is not in hermiq main; the composer-local route takes ~8 min (background).
+- Next: AgentDraftController::check, AgentTemplateController::update/export/import, BackupTask::run, GraphExtract::execute.
+- 2026-12-21T18:55:20Z cc-8 addendum: hermiq#2532 now also splits BackupTask::run (dueDate), GraphExtract::execute (sources) and LearnerSignalRegister::slugOrReason (registerSlugOrReason, new LearnerSignalRegisterTest closes a surviving mutant); head 61bddca8, mergeable clean. TRAPS: AgentTemplateController at 24 methods (phpmd limit); AgentTemplateOwnership::mayWrite is an auth guard, leave for a security-reviewed change. Next: ServiceRegistrar::register 27, StageResultMapper::map 23, PublicChatTurn::run 20, ActingUserScope::run 19.
