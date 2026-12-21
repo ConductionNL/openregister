@@ -1720,50 +1720,67 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function searchObjectsInRegisterSchemaTable(RegisterSchema $table, array $query): array {
-		$register = $table->register;
-		$schema   = $table->schema;
-
-		if ($this->ensureTableWhenMagicEnabled(register: $register, schema: $schema) === false) {
-			$this->logger->debug(
-				message: '[MagicMapper] Register+schema table does not exist, should use generic storage',
-				context: ['file' => __FILE__, 'line' => __LINE__, ...$this->tableIds(register: $register, schema: $schema)]
-			);
+		if ($this->magicTableUnavailable(table: $table) === true) {
 			return [];
 		}
 
-		$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
-
+		$tableName = $this->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema);
 		try {
-			// Use MagicSearchHandler for search with RBAC and multi-tenancy support.
-			// A table missing a column its schema declares is synced once and read again.
-			$result = (new MagicColumnDriftRetry())->run(
-				read: fn () => $this->searchHandler->searchTable(
-					query: $query,
-					tableSearch: new TableSearch(table: $table, tableName: $tableName, dateTimeColumns: $this->getDateTimeColumns(tableName: $tableName))
-				),
-				repair: fn () => $this->repairColumnDrift(table: $table, tableName: $tableName)
-			);
-
-			// If result is an integer (count), return empty array.
-			if (is_int($result) === true) {
-				return [];
-			}
-
-			return $result;
+			return $this->searchTableWithDriftRepair(table: $table, search: ['tableName' => $tableName, 'query' => $query]);
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[MagicMapper] Failed to search register+schema table',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'tableName' => $tableName,
-					'error' => $e->getMessage(),
-				]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'tableName' => $tableName, 'error' => $e->getMessage()]
 			);
-
 			throw $e;
-		}//end try
+		}
 	}//end searchObjectsInRegisterSchemaTable()
+
+	/**
+	 * Whether a register+schema has no magic table to read (so generic storage applies); logged when so.
+	 *
+	 * @param RegisterSchema $table The register and schema.
+	 *
+	 * @return bool True when the table is not there.
+	 */
+	private function magicTableUnavailable(RegisterSchema $table): bool {
+		if ($this->ensureTableWhenMagicEnabled(register: $table->register, schema: $table->schema) === true) {
+			return false;
+		}
+
+		$this->logger->debug(
+			message: '[MagicMapper] Register+schema table does not exist, should use generic storage',
+			context: ['file' => __FILE__, 'line' => __LINE__, ...$this->tableIds(register: $table->register, schema: $table->schema)]
+		);
+		return true;
+	}//end magicTableUnavailable()
+
+	/**
+	 * Search one magic table through MagicSearchHandler (RBAC and multitenancy applied); a table missing a column
+	 * its schema declares is synced once and read again.
+	 *
+	 * @param RegisterSchema                               $table  The register and schema.
+	 * @param array{tableName: string, query: array}       $search The table name and the search parameters.
+	 *
+	 * @return array The rows; none when the handler answers with a count.
+	 */
+	private function searchTableWithDriftRepair(RegisterSchema $table, array $search): array {
+		$tableName = $search['tableName'];
+		$result    = (new MagicColumnDriftRetry())->run(
+			read: fn () => $this->searchHandler->searchTable(
+				query: $search['query'],
+				tableSearch: new TableSearch(table: $table, tableName: $tableName, dateTimeColumns: $this->getDateTimeColumns(tableName: $tableName))
+			),
+			repair: fn () => $this->repairColumnDrift(table: $table, tableName: $tableName)
+		);
+
+		// If result is an integer (count), return empty array.
+		if (is_int($result) === true) {
+			return [];
+		}
+
+		return $result;
+	}//end searchTableWithDriftRepair()
 
 	/**
 	 * Sync a table the database just reported a missing column for, and say so in the log.
