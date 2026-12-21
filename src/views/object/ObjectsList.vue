@@ -301,6 +301,13 @@ export default {
 		this.reloadList(this.currentPage, this.search)
 	},
 
+	/**
+	 * @spec exclude list-view lifecycle; drops a pending debounced search reload so a list that is gone fetches nothing
+	 */
+	beforeUnmount() {
+		clearTimeout(this.searchTimeout)
+	},
+
 	methods: {
 		...liveCollectionMethods({
 			tag: '[ObjectsList]',
