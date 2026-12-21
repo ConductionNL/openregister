@@ -21,6 +21,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageScheduler;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageTrail;
+use OCA\OpenRegister\Notifications\Service\Notification\ScheduledSendMoment;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInterface;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\IUserSession;
@@ -36,6 +37,8 @@ use RuntimeException;
 #[CoversClass(ScheduledMessageScheduler::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(ObjectAuditEntry::class)]
+#[UsesClass(ScheduledMessageTrail::class)]
+#[UsesClass(ScheduledSendMoment::class)]
 final class ScheduledMessageSchedulerTailTest extends TestCase {
 
 	/**
