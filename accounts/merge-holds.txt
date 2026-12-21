@@ -1,10 +1,11 @@
-# PRs the pool merge held at 2026-12-21T09:47:20Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-dossiq#10168 not mergeable (CONFLICTING)
+# PRs the pool merge held at 2026-12-21T10:17:06Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 filinq#2992 new red: Hydra Gates;
 hermiq#2516 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
-hermiq#2521 not mergeable (CONFLICTING)
-integriq#4971 new red: PHP Quality (phpcs) PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
+humaniq#1649 not mergeable (CONFLICTING)
+humaniq#1651 new red: Hydra Gates;
+integriq#4971 not mergeable (CONFLICTING)
 integriq#4975 new red: Security (composer);
+integriq#4990 not mergeable (CONFLICTING)
 keepiq#2361 new red: Security (composer);
 larpinq#1408 new red: Frontend Check (format) PHPUnit (PHP 8.4, NC stable35, pgsql);
 learniq#3521 not mergeable (CONFLICTING)
@@ -12,11 +13,9 @@ openregister#16517 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) 
 openregister#16519 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4);
 openregister#16524 new red: Frontend Coverage PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4);
 openregister#16534 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4);
-openregister#16545 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 pipelinq#5452 not mergeable (CONFLICTING)
 portaliq#4829 not mergeable (CONFLICTING)
 portaliq#4837 not mergeable (CONFLICTING)
-portaliq#4842 not mergeable (CONFLICTING)
 portaliq#4846 not mergeable (CONFLICTING)
 portaliq#4847 not mergeable (CONFLICTING)
 shillinq#4085 not mergeable (CONFLICTING)
