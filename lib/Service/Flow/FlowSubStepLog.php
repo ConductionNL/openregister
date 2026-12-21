@@ -151,24 +151,30 @@ final class FlowSubStepLog {
 		$depth = (count($this->levels) - 1);
 		$level = &$this->levels[$depth];
 		$limit = self::limitAt(depth: $depth);
-		$kept = (count($level['entries']) - $level['reserve']);
+		$full = ((count($level['entries']) - $level['reserve']) >= $limit);
 
-		if ($kept < $limit) {
-			$level['entries'][] = $entry;
+		// Past its limit a level keeps a failed sub-step from its reserve and counts the rest.
+		if ($full === true && ($failed === false || self::reserveOpen(level: $level, limit: $limit) === false)) {
+			$level['omitted']++;
+			$level['omittedFailed'] += (int)$failed;
 			return;
 		}
 
-		if ($failed === true && $limit > 0 && $level['reserve'] < self::FAILED_RESERVE) {
-			$level['entries'][] = $entry;
-			$level['reserve']++;
-			return;
-		}
-
-		$level['omitted']++;
-		if ($failed === true) {
-			$level['omittedFailed']++;
-		}
+		$level['entries'][] = $entry;
+		$level['reserve'] += (int)$full;
 	}//end append()
+
+	/**
+	 * Whether a full level still keeps a failed sub-step from its reserve.
+	 *
+	 * @param array{reserve: int} $level The level.
+	 * @param int                 $limit The level's limit before its reserve.
+	 *
+	 * @return bool True when the reserve has room.
+	 */
+	private static function reserveOpen(array $level, int $limit): bool {
+		return $limit > 0 && $level['reserve'] < self::FAILED_RESERVE;
+	}//end reserveOpen()
 
 	/**
 	 * The most entries a level at this depth keeps before its reserve.

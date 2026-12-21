@@ -187,35 +187,58 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	public function configForm(): array {
 		// `source` (a step that produces each batch) and `body` (the chain of
 		// steps to repeat) are nested step declarations; they stay in the JSON
-		// pane. The form covers the two bounds that keep the loop finite.
-		return [
-			[
-				'key' => 'maxIterations',
-				'label' => $this->l10n->t('At most this many passes'),
-				'type' => 'number',
-				'help' => $this->l10n->t(
-					'A loop that never runs dry repeats its side effects until something stops it; this is that '
-						. 'something. Defaults to 100. The batch source and the steps to repeat are edited in the JSON pane.'
-				),
-			],
-			[
-				'key' => 'onLimit',
-				'label' => $this->l10n->t('When the limit is reached'),
-				'type' => 'text',
-				'help' => $this->l10n->t('"fail" (the default) ends the run as failed; "stop" ends the loop and carries on with what it collected.'),
-			],
-			[
-				'key' => 'paging',
-				'label' => $this->l10n->t('How the source pages'),
-				'type' => 'text',
-				'help' => $this->l10n->t(
-					'"index" (the default) tells the source which pass it is on and stops at an empty batch; '
-						. '"cursor" has the source read one page per pass and name where the next page starts, '
-						. 'and stops after the page the source calls the last.'
-				),
-			],
-		];
+		// pane. The form covers the bounds that keep the loop finite.
+		return [$this->maxIterationsField(), $this->onLimitField(), $this->pagingField()];
 	}//end configForm()
+
+	/**
+	 * The form field of the pass limit.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function maxIterationsField(): array {
+		return [
+			'key' => 'maxIterations',
+			'label' => $this->l10n->t('At most this many passes'),
+			'type' => 'number',
+			'help' => $this->l10n->t(
+				'A loop that never runs dry repeats its side effects until something stops it; this is that '
+					. 'something. Defaults to 100. The batch source and the steps to repeat are edited in the JSON pane.'
+			),
+		];
+	}//end maxIterationsField()
+
+	/**
+	 * The form field of what happens at the limit.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function onLimitField(): array {
+		return [
+			'key' => 'onLimit',
+			'label' => $this->l10n->t('When the limit is reached'),
+			'type' => 'text',
+			'help' => $this->l10n->t('"fail" (the default) ends the run as failed; "stop" ends the loop and carries on with what it collected.'),
+		];
+	}//end onLimitField()
+
+	/**
+	 * The form field of how the source pages.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function pagingField(): array {
+		return [
+			'key' => 'paging',
+			'label' => $this->l10n->t('How the source pages'),
+			'type' => 'text',
+			'help' => $this->l10n->t(
+				'"index" (the default) tells the source which pass it is on and stops at an empty batch; '
+					. '"cursor" has the source read one page per pass and name where the next page starts, '
+					. 'and stops after the page the source calls the last.'
+			),
+		];
+	}//end pagingField()
 
 	/**
 	 * Refuse a loop that cannot converge or has nothing to repeat.
@@ -360,21 +383,46 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 			);
 		}
 
-		$onLimit = (string)($config['onLimit'] ?? self::ON_LIMIT_FAIL);
+		$this->assertOnLimit(onLimit: (string)($config['onLimit'] ?? self::ON_LIMIT_FAIL));
+		$this->assertPaging(paging: (string)($config['paging'] ?? self::PAGING_INDEX));
+
+	}//end assertBounds()
+
+	/**
+	 * The overrun behaviour must be one we have.
+	 *
+	 * @param string $onLimit The declared behaviour.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When it is neither fail nor stop.
+	 */
+	private function assertOnLimit(string $onLimit): void {
 		if (in_array($onLimit, [self::ON_LIMIT_FAIL, self::ON_LIMIT_STOP], true) === false) {
 			throw new UnexpectedValueException(
 				$this->l10n->t('A repeat step must either fail or stop when it hits its limit.')
 			);
 		}
 
-		$paging = (string)($config['paging'] ?? self::PAGING_INDEX);
+	}//end assertOnLimit()
+
+	/**
+	 * The paging must be one we have.
+	 *
+	 * @param string $paging The declared paging.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When it is neither index nor cursor.
+	 */
+	private function assertPaging(string $paging): void {
 		if (in_array($paging, [self::PAGING_INDEX, self::PAGING_CURSOR], true) === false) {
 			throw new UnexpectedValueException(
 				$this->l10n->t('A repeat step pages by "index" or by "cursor".')
 			);
 		}
 
-	}//end assertBounds()
+	}//end assertPaging()
 
 	/**
 	 * Run the body once per batch, until the source runs dry.
@@ -412,44 +460,48 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 */
 	private function repeat(NodeInvocation $step): array {
 		$run = new IterationRun(step: $step, dispatcher: $this->container->get(FlowStepDispatcher::class));
-		$max = (int)($step->config['maxIterations'] ?? self::DEFAULT_MAX_ITERATIONS);
-
-		$byCursor = ((string)($step->config['paging'] ?? self::PAGING_INDEX) === self::PAGING_CURSOR);
 
 		$gathered = [];
-		$next = null;
-		for ($index = 0; $index < $max; $index++) {
-			$cursor = null;
-			if ($byCursor === true) {
-				$cursor = new FlowPageCursor(current: $next);
-			}
-
-			$batch = $this->pass(run: $run, index: $index, cursor: $cursor);
+		for ($index = 0; $index < $run->maxIterations(); $index++) {
+			$batch = $this->pass(run: $run, pass: $run->pass(index: $index));
 			if ($batch === null) {
 				return $gathered;
 			}
 
 			$gathered = array_merge($gathered, $batch);
-			if ($cursor !== null && $cursor->hasNext() === false) {
+			if ($run->hasMorePages() === false) {
 				return $gathered;
 			}
-
-			$next = $cursor?->nextCursor();
 		}
 
-		if ((string)($step->config['onLimit'] ?? self::ON_LIMIT_FAIL) === self::ON_LIMIT_STOP) {
+		return $this->atLimit(run: $run, gathered: $gathered);
+	}//end repeat()
+
+	/**
+	 * What a loop that reached its limit returns: what it gathered when it stops there, else it fails.
+	 *
+	 * @param IterationRun $run      The repeat step's run.
+	 * @param array        $gathered Every item produced so far.
+	 *
+	 * @return array What was gathered.
+	 *
+	 * @throws RuntimeException When the loop fails at its limit.
+	 *
+	 * @spec openspec/specs/flow-iteration/spec.md
+	 */
+	private function atLimit(IterationRun $run, array $gathered): array {
+		if ($run->stopsAtLimit() === true) {
 			return $gathered;
 		}
 
-		throw self::overrun(max: $max);
-	}//end repeat()
+		throw self::overrun(max: $run->maxIterations());
+	}//end atLimit()
 
 	/**
 	 * One pass, recorded as a sub-step: the source produces a batch, the body runs over it.
 	 *
-	 * @param IterationRun        $run    The repeat step's run.
-	 * @param int                 $index  The pass number.
-	 * @param FlowPageCursor|null $cursor The page this pass reads, when paging by cursor.
+	 * @param IterationRun  $run  The repeat step's run.
+	 * @param IterationPass $pass The pass.
 	 *
 	 * @return array|null The batch the body produced, or null when the source ran dry.
 	 *
@@ -458,44 +510,41 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 * @spec openspec/specs/flow-iteration/spec.md
 	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
 	 */
-	private function pass(IterationRun $run, int $index, ?FlowPageCursor $cursor): ?array {
-		$scoped = $run->step->context;
-		$scoped['iteration'] = [
-			'index' => $index,
-			'first' => ($index === 0),
-		];
-		if ($cursor !== null) {
-			$scoped['iteration']['cursor'] = $cursor->current();
+	private function pass(IterationRun $run, IterationPass $pass): ?array {
+		return $pass->trace->record(run: fn (): ?array => $this->runPass(run: $run, pass: $pass));
+	}//end pass()
+
+	/**
+	 * The work of one pass: the source, then every body step over what it produced.
+	 *
+	 * @param IterationRun  $run  The repeat step's run.
+	 * @param IterationPass $pass The pass.
+	 *
+	 * @return array|null The batch the body produced, or null when the source ran dry.
+	 *
+	 * @spec openspec/specs/flow-iteration/spec.md
+	 */
+	private function runPass(IterationRun $run, IterationPass $pass): ?array {
+		$batch = $this->sourced(run: $run, pass: $pass);
+		$sourced = count($batch);
+
+		// The one termination rule when paging by index. A source with nothing
+		// left returns nothing, which is exactly what a page past the end looks
+		// like. Paging by cursor, the source says so itself, and an empty page
+		// that names a next one does not end the loop.
+		if ($sourced === 0) {
+			$pass->trace->close(sourced: 0, returned: null);
+			return $this->emptyPass(cursor: $pass->cursor);
 		}
 
-		$trace = new IterationPassTrace(context: $scoped);
+		foreach ($run->body() as $step) {
+			$batch = $run->dispatcher->dispatch(step: $step, items: $batch, context: $pass->context);
+		}
 
-		return $trace->record(
-			index: $index,
-			cursor: $cursor,
-			pass: function () use ($run, $scoped, $cursor, $trace): ?array {
-				$batch = $this->sourced(run: $run, scoped: $scoped, cursor: $cursor);
-				$sourced = count($batch);
+		$pass->trace->close(sourced: $sourced, returned: count($batch));
 
-				// The one termination rule when paging by index. A source with
-				// nothing left returns nothing, which is exactly what a page past
-				// the end looks like. Paging by cursor, the source says so itself,
-				// and an empty page that names a next one does not end the loop.
-				if ($sourced === 0) {
-					$trace->close(sourced: 0, returned: null, cursor: $cursor);
-					return $this->emptyPass(cursor: $cursor);
-				}
-
-				foreach ($run->body() as $step) {
-					$batch = $run->dispatcher->dispatch(step: $step, items: $batch, context: $scoped);
-				}
-
-				$trace->close(sourced: $sourced, returned: count($batch), cursor: $cursor);
-
-				return $batch;
-			}
-		);
-	}//end pass()
+		return $batch;
+	}//end runPass()
 
 	/**
 	 * What an empty batch means: the source ran dry when paging by index, an empty page when paging by cursor.
@@ -515,9 +564,8 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	/**
 	 * Run the source of one pass; paging by cursor, the source alone gets the cursor and must answer it.
 	 *
-	 * @param IterationRun        $run    The repeat step's run.
-	 * @param array               $scoped The pass's context.
-	 * @param FlowPageCursor|null $cursor The page this pass reads, when paging by cursor.
+	 * @param IterationRun  $run  The repeat step's run.
+	 * @param IterationPass $pass The pass.
 	 *
 	 * @return array The batch the source produced.
 	 *
@@ -525,27 +573,41 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
 	 */
-	private function sourced(IterationRun $run, array $scoped, ?FlowPageCursor $cursor): array {
-		$seed = $this->seedFor(upstream: $run->step->items, iteration: $scoped['iteration']);
-		if ($cursor === null) {
-			return (array)$run->dispatcher->dispatch(step: $run->source(), items: $seed, context: $scoped);
-		}
-
-		$scoped[FlowPageCursor::CONTEXT_KEY] = $cursor;
-		$batch = (array)$run->dispatcher->dispatch(step: $run->source(), items: $seed, context: $scoped);
-		if ($cursor->answered() === false) {
-			// Without an answer the next pass would read this same page again, until the limit.
-			throw new RuntimeException(
-				sprintf(
-					'The source of this repeat step (%s) does not page by cursor: it read a page but did not say '
-					. 'where the next page starts or that this page was the last. Use "paging": "index" for this source.',
-					(string)($run->source()['type'] ?? '')
-				)
-			);
-		}
+	private function sourced(IterationRun $run, IterationPass $pass): array {
+		$seed = $this->seedFor(upstream: $run->step->items, iteration: $pass->context['iteration']);
+		$batch = (array)$run->dispatcher->dispatch(step: $run->source(), items: $seed, context: $pass->sourceContext());
+		$this->assertAnswered(cursor: $pass->cursor, source: $run->source());
 
 		return $batch;
 	}//end sourced()
+
+	/**
+	 * A source paged by cursor must say where the next page starts or that this one was the last.
+	 *
+	 * Without an answer the next pass would read the same page again, until the limit.
+	 *
+	 * @param FlowPageCursor|null $cursor The page cursor, when paging by cursor.
+	 * @param array               $source The source step.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the source did not answer.
+	 *
+	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+	 */
+	private function assertAnswered(?FlowPageCursor $cursor, array $source): void {
+		if ($cursor === null || $cursor->answered() === true) {
+			return;
+		}
+
+		throw new RuntimeException(
+			sprintf(
+				'The source of this repeat step (%s) does not page by cursor: it read a page but did not say '
+				. 'where the next page starts or that this page was the last. Use "paging": "index" for this source.',
+				(string)($source['type'] ?? '')
+			)
+		);
+	}//end assertAnswered()
 
 	/**
 	 * The failure of a loop that hit its limit while the source still produced.

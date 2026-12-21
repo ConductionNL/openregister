@@ -237,24 +237,30 @@ final class FlowSubStep {
 			'durationMs' => ($this->durationMs ?? $this->elapsedMs()),
 		];
 
-		if ($this->input !== []) {
-			$entry['input'] = self::summary(values: $this->input);
-		}
+		return $entry + $this->details();
+	}//end toArray()
 
-		if ($this->output !== []) {
-			$entry['output'] = self::summary(values: $this->output);
-		}
-
-		if ($this->counts !== []) {
-			$entry['counts'] = array_slice($this->counts, 0, self::MAX_SUMMARY_KEYS, true);
-		}
+	/**
+	 * The parts of the log form that are only stored when the sub-step recorded them.
+	 *
+	 * @return array<string, mixed> The input, output, counts and error that are set, in that order.
+	 */
+	private function details(): array {
+		$details = array_filter(
+			[
+				'input' => self::summary(values: $this->input),
+				'output' => self::summary(values: $this->output),
+				'counts' => array_slice($this->counts, 0, self::MAX_SUMMARY_KEYS, true),
+			],
+			static fn (array $part): bool => $part !== []
+		);
 
 		if ($this->error !== null) {
-			$entry['error'] = self::bounded(value: $this->error, limit: self::MAX_ERROR_LENGTH);
+			$details['error'] = self::bounded(value: $this->error, limit: self::MAX_ERROR_LENGTH);
 		}
 
-		return $entry;
-	}//end toArray()
+		return $details;
+	}//end details()
 
 	/**
 	 * Set the final status and stop the clock.
@@ -319,7 +325,7 @@ final class FlowSubStep {
 	 * @return mixed The bounded value.
 	 */
 	private static function boundedValue(mixed $value): mixed {
-		if ($value === null || is_bool($value) === true || is_int($value) === true || is_float($value) === true) {
+		if ($value === null || (is_scalar($value) === true && is_string($value) === false)) {
 			return $value;
 		}
 

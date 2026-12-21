@@ -17,11 +17,8 @@
 export function subStepsByNode(run) {
 	const byNode = new Map()
 	const log = Array.isArray(run?.log) ? run.log : []
-	for (const entry of log) {
-		const report = entry?.report
-		if (!entry?.transition || !report || !Array.isArray(report.substeps)) {
-			continue
-		}
+	for (const entry of log.filter(subStepReport)) {
+		const report = entry.report
 		const known = byNode.get(entry.transition) ?? { substeps: [], omitted: null }
 		byNode.set(entry.transition, {
 			substeps: [...known.substeps, ...report.substeps],
@@ -29,6 +26,20 @@ export function subStepsByNode(run) {
 		})
 	}
 	return byNode
+}
+
+/**
+ * The report of a log entry that recorded sub-steps, or null.
+ *
+ * @param {object} entry The log entry.
+ * @return {object|null} The report.
+ */
+function subStepReport(entry) {
+	const report = entry?.report
+	if (!entry?.transition || !Array.isArray(report?.substeps)) {
+		return null
+	}
+	return report
 }
 
 /**
