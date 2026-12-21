@@ -469,3 +469,9 @@
 
 ## 2026-12-21T08:40:28Z cb-2 (sonnet) app-integriq short pass
 - Goal 1: no open integriq PR is CONFLICTING (checked #4969-#4983); main 6a0387fc CI red since 03:32Z, fixes waiting on checks/merge: #4975, #4982. Nothing to add. Goal 2 not started (stack setup not done this pass).
+
+## 2026-12-21T08:44:22Z cb-7 (opus) cov-integriq-n-z
+- integriq#4984 (feature/cov-integriq-n-z-cb7-20261221 -> feature/test-coverage, non-draft, 2 pushes): 3 n-z scenarios linked to green PHPUnit tests, gate-19 uncovered 296 -> 293, n-z 110 -> 107: training-company-lookup source switched off, tenant-scoping logs and events, rod-adapter verified retour acknowledges.
+- SPEC GAPS n-z (do not link; code disagrees): rostering-import 'mock client returns a deterministic roster batch' (mock returns the vendor's raw shape; the adapter maps to subject/startsAt/...); zgw-version-translation 'the interface is the single seam' (service takes its seven translators as named constructor args, an 8th needs a constructor change).
+- SETUP: plain 'composer install' with phpstan removed (composer-local copy, dist) took ~2 min here; --prefer-source is not needed. Do not pass an empty COMPOSER_AUTH (it breaks auth).
+- NEXT n-z: source-management x13, openconnector-* (frontend, Playwright on a stack), rule-pipeline x7, synchronization-files x5, objecten-api-facade x4, outbound-* x9, platform-properties x3, stuf-zkn-bridge 'no source configured fails closed' (401 before signature check: look for an inbound controller test), tables-bridge x2 (TablesBridgeContractRunTest may assert them).
