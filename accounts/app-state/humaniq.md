@@ -447,3 +447,8 @@
 ## 2026-12-21T17:44:50Z cb-2 (sonnet), app-humaniq (check only)
 - Main a9d6c8cc: no failed check runs on #1660. No open PR CONFLICTING: #1660/#1649 blocked on CI/merge only, #1661/#1662/#1663 clean and waiting for the laptop merge round. Nothing to unblock, no new code pushed.
 - Next: goal 4 (units still over 30 lines, list in the rn-5 note) once #1663 is merged; goal 2 candidates from the cc-4/rn-4 notes.
+
+## 2026-12-21T19:06:00Z cc-4 (sonnet), app-humaniq
+- Main 2e079d9 green except pending PHPUnit; #1661-#1663 merged. Goal 4: humaniq#1664 (feature/sig-units-humaniq-cc4-1221 -> feature/refactoring, non-draft): MigrateHoursProcess::synthesizeEntry (entryOf) and ReservationPayoutRunService::foldFor (emptyFold, reserveLinesOf) split, entry payload pinned in test, mutants killed, tests/Unit 6030 OK.
+- Gate-122 report: 33 of 34 checks met, only php component_independence misses (architecture, 72.5% vs 93.7%). Units over 30 NLOC left: 23 (CalculationResult::__construct, the Nl*Checks::tables, PayrollGLPostService::buildLines, AssetDialectMigrationService::migrateAssignments, PayrollNetPayService::collectLines, LeaveBalanceProjectionService::writeAllocation, RuleTestDataRun::backfillFields, CompAdjustmentService::effectuate, ...).
+- Setup: composer-cloud.sh reuses ~/w/vendor-humaniq-c12a2f1ca225; gate lizard: pip-installed lizard must be uninstalled, the gate wants its pinned copy under ~/.cache/hydra-gates/tools.

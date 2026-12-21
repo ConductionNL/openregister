@@ -71,3 +71,5 @@
 - 2026-12-21T18:32:09Z cc-4 run-end 30m reason:other: no refactor candidate left that is free of an open PR and cheap; goal 4 batch pushed, lease released lanes:app-dossiq
 2026-12-21T18:32:09Z cc-4 end app-dossiq green:main-green-per-cb5 scenarios:- perf:0 sig:22 units (#10209)
 2026-12-21T19:01:01Z cc-4 start
+2026-12-21T19:06:00Z cc-4 end app-humaniq green:yes scenarios:none perf:0 sig:2 units (humaniq#1664)
+- 2026-12-21T19:06:00Z cc-4 run-end 12m reason:other: budget fine but humaniq SIG 33/34, remaining units small; no other free lane taken due to context cost lanes:app-humaniq
