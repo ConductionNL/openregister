@@ -606,6 +606,7 @@ which this capability already declares carried and never interpreted.
 - **WHEN** it is claimed and completed
 - **THEN** it SHALL reach the same states, write the same audit entries and
   refuse the same callers as the identical task without one
+- @e2e exclude lifecycle and authorization logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testAKindChangesNothingAboutTheLifecycle and phpunit:Service\Task\TaskAuthorizationServiceTest::testAKindRefusesTheSameCallers
 
 ### Requirement: A task's own fields can be edited by the people working it
 

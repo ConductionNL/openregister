@@ -374,4 +374,40 @@ class TaskAuthorizationServiceTest extends TestCase {
 		$this->expectException(TaskAccessDeniedException::class);
 		$service->assertMay(act: new TaskAct(verb: 'complete', actor: 'wanda'), task: $task);
 	}//end testWatchersReadButNeverAct()
+	/**
+	 * A kind changes nothing about who may act (refusal half): for every verb
+	 * and every caller, a task carrying a kind is admitted or refused exactly
+	 * as the identical task without one. The states and audit half is
+	 * TaskServiceTest::testAKindChangesNothingAboutTheLifecycle.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-kind-changes-nothing-about-the-lifecycle
+	 */
+	public function testAKindRefusesTheSameCallers(): void {
+		$service = new TaskAuthorizationService(groupManager: $this->emptyGroupBackend());
+		$verbs   = ['offer', 'claim', 'unclaim', 'assign', 'reassign', 'delegate', 'resolve', 'complete', 'cancel', 'checklist', 'edit'];
+
+		$decisions = [];
+		foreach ([null, 'callback'] as $kind) {
+			$task = $this->assignedTask();
+			$task->setKind($kind);
+			foreach ($verbs as $verb) {
+				foreach (['alice', 'rita', 'mallory', null] as $actor) {
+					try {
+						$service->assertMay(act: new TaskAct(verb: $verb, actor: $actor), task: $task);
+						$decisions[$kind ?? 'none'][$verb . '/' . ($actor ?? '-')] = 'admitted';
+					} catch (TaskAccessDeniedException) {
+						$decisions[$kind ?? 'none'][$verb . '/' . ($actor ?? '-')] = 'refused';
+					}
+				}
+
+				$decisions[$kind ?? 'none']['read/mallory'] = $service->mayRead(task: $task, uid: 'mallory');
+			}
+		}
+
+		$this->assertSame($decisions['none'], $decisions['callback']);
+		$this->assertSame('admitted', $decisions['callback']['complete/alice']);
+		$this->assertSame('refused', $decisions['callback']['complete/mallory']);
+	}//end testAKindRefusesTheSameCallers()
 }//end class

@@ -707,6 +707,60 @@ class TaskServiceTest extends TestCase {
 	}//end testARunlessTaskCompletesIdenticallyToARunfulOne()
 
 	/**
+	 * A kind changes nothing about the lifecycle (states and audit half): a
+	 * pooled task carrying a kind, claimed by bob and completed by him,
+	 * reaches the same states and writes the same audit actions as the
+	 * identical task without one. The refusal half is
+	 * TaskAuthorizationServiceTest::testAKindRefusesTheSameCallers.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-kind-changes-nothing-about-the-lifecycle
+	 */
+	public function testAKindChangesNothingAboutTheLifecycle(): void {
+		$results = [];
+		foreach ([null, 'callback'] as $kind) {
+			$this->setUp();
+			$task = $this->openTask();
+			$task->setAssignee(null);
+			$task->setKind($kind);
+			$this->tasks->method('findByUuid')->willReturn($task);
+			$this->tasks->method('claim')->willReturnCallback(
+				static function (int $taskId, string $uid) use ($task): bool {
+					$task->setAssignee($uid);
+
+					return true;
+				}
+			);
+			$actions = [];
+			$this->audits->method('insert')->willReturnCallback(
+				static function (TaskAudit $entry) use (&$actions): TaskAudit {
+					$actions[] = $entry->getAction();
+
+					return $entry;
+				}
+			);
+
+			$claimed   = $this->service()->claim(uuid: 't-7', actor: 'bob');
+			$afterClaim = [$claimed->getState(), $claimed->getAssignee()];
+			$completed = $this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'approved'), actor: 'bob');
+			$results[] = [
+				'claimed' => $afterClaim,
+				'state' => $completed->getState(),
+				'terminal' => $completed->getIsTerminal(),
+				'outcome' => $completed->getOutcome(),
+				'actions' => $actions,
+			];
+			$this->assertSame($kind, $completed->getKind());
+		}
+
+		$this->assertSame($results[0], $results[1]);
+		$this->assertSame(Task::STATE_COMPLETED, $results[1]['state']);
+		$this->assertSame('bob', $results[1]['claimed'][1]);
+		$this->assertCount(2, $results[1]['actions']);
+	}//end testAKindChangesNothingAboutTheLifecycle()
+
+	/**
 	 * A delegated completion names both identities on the audit entry.
 	 *
 	 * @return void
