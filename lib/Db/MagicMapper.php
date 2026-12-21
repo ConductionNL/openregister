@@ -2315,21 +2315,25 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-cross-table-searches-honour-the-recent-lens-like-one-schema
 	 */
 	private function dispatchCrossTableSearch(array $query, array $registerSchemaPairs): array {
-		$this->logger->debug(
-			message: '[MagicMapper] Starting cross-table search',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'pairCount' => count($registerSchemaPairs),
-				'queryKeys' => array_keys($query),
-			]
-		);
+		$this->logCrossTableStart(query: $query, registerSchemaPairs: $registerSchemaPairs);
 
 		$query = (new MagicUnionOrder(isPostgres: false))->orderable(
 			query: $query,
 			columns: $this->collectAllPropertyColumns(registerSchemaPairs: $registerSchemaPairs)
 		);
 
+		return $this->searchOrderedPairs(query: $query, registerSchemaPairs: $registerSchemaPairs);
+	}//end dispatchCrossTableSearch()
+
+	/**
+	 * Search the pairs of a cross-table search with its query already ordered.
+	 *
+	 * @param array $query               Search parameters, ordered.
+	 * @param array $registerSchemaPairs The register and schema pairs.
+	 *
+	 * @return array Array of ObjectEntity objects from all tables.
+	 */
+	private function searchOrderedPairs(array $query, array $registerSchemaPairs): array {
 		// OPTIMIZATION: Use UNION ALL for multi-table search in a single query.
 		// This is MUCH faster than looping through tables individually.
 		if (count($registerSchemaPairs) > 1 && $this->shouldUseUnionQuery(query: $query) === true) {
@@ -2344,7 +2348,27 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			query: $query,
 			registerSchemaPairs: $registerSchemaPairs
 		);
-	}//end dispatchCrossTableSearch()
+	}//end searchOrderedPairs()
+
+	/**
+	 * Log the start of a cross-table search.
+	 *
+	 * @param array $query               Search parameters.
+	 * @param array $registerSchemaPairs The register and schema pairs.
+	 *
+	 * @return void
+	 */
+	private function logCrossTableStart(array $query, array $registerSchemaPairs): void {
+		$this->logger->debug(
+			message: '[MagicMapper] Starting cross-table search',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'pairCount' => count($registerSchemaPairs),
+				'queryKeys' => array_keys($query),
+			]
+		);
+	}//end logCrossTableStart()
 
 	/**
 	 * Count every row a cross-table search matches, before paging.
@@ -2366,29 +2390,51 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	#[\Override]
 	public function countAcrossMultipleTables(array $query, array $registerSchemaPairs): int {
 		if (count($registerSchemaPairs) > 1 && $this->shouldUseUnionQuery(query: $query) === true) {
-			$total = 0;
-			// Only tables this request already knows to exist are probed (the search primed them).
-			$withRows = $this->pairsWithRows(query: $query, registerSchemaPairs: $registerSchemaPairs);
-			foreach (array_chunk($withRows, self::UNION_ARM_BATCH_SIZE) as $batch) {
-				$total += $this->countUnionBatch(query: $query, registerSchemaPairs: $batch);
-			}
-
-			return $total;
+			return $this->countUnionBatches(query: $query, registerSchemaPairs: $registerSchemaPairs);
 		}
 
-		$total = 0;
-		foreach ($registerSchemaPairs as $pair) {
-			$register = ($pair['register'] ?? null);
-			$schema = ($pair['schema'] ?? null);
-			if ($register === null || $schema === null) {
-				continue;
-			}
+		return $this->countSequentialTables(query: $query, registerSchemaPairs: $registerSchemaPairs);
+	}//end countAcrossMultipleTables()
 
-			$total += $this->countObjectsInRegisterSchemaTable(query: $query, register: $register, schema: $schema);
+	/**
+	 * Count a cross-table search on the UNION path, one statement per batch of tables with rows.
+	 *
+	 * @param array $query               Search parameters.
+	 * @param array $registerSchemaPairs The register and schema pairs.
+	 *
+	 * @return int
+	 */
+	private function countUnionBatches(array $query, array $registerSchemaPairs): int {
+		$total = 0;
+		// Only tables this request already knows to exist are probed (the search primed them).
+		$withRows = $this->pairsWithRows(query: $query, registerSchemaPairs: $registerSchemaPairs);
+		foreach (array_chunk($withRows, self::UNION_ARM_BATCH_SIZE) as $batch) {
+			$total += $this->countUnionBatch(query: $query, registerSchemaPairs: $batch);
 		}
 
 		return $total;
-	}//end countAcrossMultipleTables()
+	}//end countUnionBatches()
+
+	/**
+	 * Count a cross-table search on the sequential path, summing each complete pair's single-table count.
+	 *
+	 * @param array $query               Search parameters.
+	 * @param array $registerSchemaPairs The register and schema pairs.
+	 *
+	 * @return int
+	 */
+	private function countSequentialTables(array $query, array $registerSchemaPairs): int {
+		$total = 0;
+		foreach ($registerSchemaPairs as $pair) {
+			$register = ($pair['register'] ?? null);
+			$schema   = ($pair['schema'] ?? null);
+			if ($register !== null && $schema !== null) {
+				$total += $this->countObjectsInRegisterSchemaTable(query: $query, register: $register, schema: $schema);
+			}
+		}
+
+		return $total;
+	}//end countSequentialTables()
 
 	/**
 	 * Count one batch of UNION arms in one statement.
@@ -3376,8 +3422,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			}
 
 			$quotedCol = $this->quoteIdentifier(name: $columnName, isPostgres: $arm->isPostgres);
-			$present         = isset($tableColumns[strtolower($columnName)]) === true;
-			$selectColumns[] = $present === true ? $arm->castAsText(column: $quotedCol) : $arm->nullAs(column: $quotedCol);
+			$selectColumns[] = $arm->nullAs(column: $quotedCol);
+			if (isset($tableColumns[strtolower($columnName)]) === true) {
+				$selectColumns[array_key_last($selectColumns)] = $arm->castAsText(column: $quotedCol);
+			}
 		}
 
 		return $selectColumns;
@@ -3838,28 +3886,51 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$schema = $pair['schema'] ?? null;
 
 		if ($register === null || $schema === null) {
-			$this->logger->warning(
-				message: '[MagicMapper] Invalid register+schema pair in cross-table search',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'pair' => $pair]
-			);
+			$this->logInvalidPair(pair: $pair);
 			return [];
 		}
 
 		try {
 			return $this->searchSequentialTable(query: $query, pair: $pair);
 		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[MagicMapper] Failed to search in register+schema table',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					...$this->tableIds(register: $register, schema: $schema),
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logTableSearchFailure(pair: $pair, error: $e);
 			return [];
 		}
 	}//end searchSequentialPair()
+
+	/**
+	 * Log that a register+schema pair of a cross-table search is incomplete.
+	 *
+	 * @param array $pair The incomplete pair
+	 *
+	 * @return void
+	 */
+	private function logInvalidPair(array $pair): void {
+		$this->logger->warning(
+			message: '[MagicMapper] Invalid register+schema pair in cross-table search',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'pair' => $pair]
+		);
+	}//end logInvalidPair()
+
+	/**
+	 * Log that the search of one register+schema table failed.
+	 *
+	 * @param array      $pair  The register+schema pair, both set
+	 * @param \Exception $error The failure
+	 *
+	 * @return void
+	 */
+	private function logTableSearchFailure(array $pair, \Exception $error): void {
+		$this->logger->error(
+			message: '[MagicMapper] Failed to search in register+schema table',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				...$this->tableIds(register: $pair['register'], schema: $pair['schema']),
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logTableSearchFailure()
 
 	/**
 	 * Search one register+schema table and tag its rows with that pair.
@@ -3871,7 +3942,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function searchSequentialTable(array $query, array $pair): array {
 		$register = $pair['register'];
-		$schema = $pair['schema'];
+		$schema   = $pair['schema'];
 
 		$this->logger->debug(
 			message: '[MagicMapper] Searching table (sequential)',
@@ -3882,7 +3953,37 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			table: new RegisterSchema(register: $register, schema: $schema),
 			query: $query
 		);
+		$this->logTableSearchCompleted(schema: $schema, resultCount: count($results));
 
+		return $this->taggedWithPair(rows: $results, pair: $pair);
+	}//end searchSequentialTable()
+
+	/**
+	 * Add the schema and register of a pair to each row, for context.
+	 *
+	 * @param array $rows The rows
+	 * @param array $pair The register+schema pair, both set
+	 *
+	 * @return ObjectEntity[]
+	 */
+	private function taggedWithPair(array $rows, array $pair): array {
+		foreach ($rows as $row) {
+			$row->setSchema((string)$pair['schema']->getId());
+			$row->setRegister((string)$pair['register']->getId());
+		}
+
+		return $rows;
+	}//end taggedWithPair()
+
+	/**
+	 * Log that the search of one table completed, with its result count.
+	 *
+	 * @param Schema $schema      The searched schema
+	 * @param int    $resultCount The number of rows found
+	 *
+	 * @return void
+	 */
+	private function logTableSearchCompleted(Schema $schema, int $resultCount): void {
 		$this->logger->debug(
 			message: '[MagicMapper] Table search completed',
 			context: [
@@ -3890,18 +3991,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				'line' => __LINE__,
 				'schemaId' => $schema->getId(),
 				'schemaTitle' => $schema->getTitle(),
-				'resultCount' => count($results),
+				'resultCount' => $resultCount,
 			]
 		);
-
-		// Add schema information to each result for context.
-		foreach ($results as $result) {
-			$result->setSchema((string)$schema->getId());
-			$result->setRegister((string)$register->getId());
-		}
-
-		return $results;
-	}//end searchSequentialTable()
+	}//end logTableSearchCompleted()
 
 	/**
 	 * Get cache key for register+schema combination
@@ -4278,16 +4371,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	protected function saveObjectToRegisterSchemaTable(MagicRowWrite $write): string {
-		$write->row = $this->prepareObjectDataForTable(
-			objectData: $write->objectData,
-			table: new RegisterSchema(register: $write->register, schema: $write->schema)
-		);
-		$write->row = (new MagicNotSuppliedColumn())->withColumn(
-			row: $write->row,
-			objectData: $write->objectData,
-			missingColumns: $this->getMetadataColumnHealer()->missingFor(tableName: $write->tableName)
-		);
-		$this->refuseNumbersTheColumnsWouldRound(row: $write->row, tableName: $write->tableName);
+		$this->prepareWriteRow(write: $write);
 		$write->row[self::METADATA_PREFIX . 'uuid'] = $this->rowUuid(write: $write);
 		$write->uuid = $write->row[self::METADATA_PREFIX . 'uuid'];
 
@@ -4302,6 +4386,27 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			throw $e;
 		}
 	}//end saveObjectToRegisterSchemaTable()
+
+	/**
+	 * Set the prepared row of a write: the table columns, the columns the object did not supply,
+	 * and a check that no column would round a number.
+	 *
+	 * @param MagicRowWrite $write The write, its row set
+	 *
+	 * @return void
+	 */
+	private function prepareWriteRow(MagicRowWrite $write): void {
+		$write->row = $this->prepareObjectDataForTable(
+			objectData: $write->objectData,
+			table: new RegisterSchema(register: $write->register, schema: $write->schema)
+		);
+		$write->row = (new MagicNotSuppliedColumn())->withColumn(
+			row: $write->row,
+			objectData: $write->objectData,
+			missingColumns: $this->getMetadataColumnHealer()->missingFor(tableName: $write->tableName)
+		);
+		$this->refuseNumbersTheColumnsWouldRound(row: $write->row, tableName: $write->tableName);
+	}//end prepareWriteRow()
 
 	/**
 	 * The uuid a row is written under: the one in the prepared row, in `@self`
@@ -14863,19 +14968,36 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$registerSchemaPairs = [];
 		foreach ($schemaIds as $sId) {
-			try {
-				$schema = $this->schemaMapper->find($sId, _multitenancy: false, _rbac: false);
-				$registerSchemaPairs[] = ['register' => $this->registerHoldingSchema(registers: $registers, schemaId: $sId), 'schema' => $schema];
-			} catch (\Exception $e) {
-				$this->logger->warning(
-					message: '[MagicMapper] Failed to find schema for multi-schema facets',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $sId, 'error' => $e->getMessage()]
-				);
+			$pair = $this->facetPairOrNull(registers: $registers, schemaId: $sId);
+			if ($pair !== null) {
+				$registerSchemaPairs[] = $pair;
 			}
 		}
 
 		return $registerSchemaPairs;
 	}//end facetRegisterSchemaPairs()
+
+	/**
+	 * The register that lists a schema, paired with the loaded schema; null and a warning when the schema is gone.
+	 *
+	 * @param array $registers The registers to choose from
+	 * @param mixed $schemaId  The schema id
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function facetPairOrNull(array $registers, mixed $schemaId): ?array {
+		try {
+			$schema = $this->schemaMapper->find($schemaId, _multitenancy: false, _rbac: false);
+		} catch (\Exception $e) {
+			$this->logger->warning(
+				message: '[MagicMapper] Failed to find schema for multi-schema facets',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $schemaId, 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+
+		return ['register' => $this->registerHoldingSchema(registers: $registers, schemaId: $schemaId), 'schema' => $schema];
+	}//end facetPairOrNull()
 
 	/**
 	 * The first register that lists the schema, else the first register.
@@ -15505,26 +15627,69 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	public function countOrganisationless(array $filters, Schema $schema): int {
 		$total = 0;
 		foreach ($this->pairsInScope(register: null, schema: $schema) as $pair) {
-			try {
-				$pairRegister = $this->registerMapper->find($pair['registerId'], _multitenancy: false, _rbac: false);
-				$pairSchema   = $this->schemaMapper->find($pair['schemaId'], _multitenancy: false, _rbac: false);
-			} catch (\Exception $e) {
-				continue;
-			}
-
-			$target = $this->resolveCountTable(register: $pairRegister, schema: $pairSchema);
-			if ($target === null) {
-				continue;
-			}
-
-			$total += $this->searchHandler->countOrganisationless(
-				query: $filters,
-				tableSearch: new TableSearch(table: new RegisterSchema(register: $pairRegister, schema: $pairSchema), tableName: $target->tableName)
-			);
+			$total += $this->organisationlessPairCount(pair: $pair, filters: $filters);
 		}
 
 		return $total;
 	}//end countOrganisationless()
+
+	/**
+	 * The organisation-less count of one register and schema pair; 0 when either is gone or has no table.
+	 *
+	 * @param array $pair    The register and schema ids
+	 * @param array $filters The filters
+	 *
+	 * @return int
+	 */
+	private function organisationlessPairCount(array $pair, array $filters): int {
+		$live = $this->livePair(pair: $pair);
+		if ($live === null) {
+			return 0;
+		}
+
+		$target = $this->resolveCountTable(register: $live['register'], schema: $live['schema']);
+		if ($target === null) {
+			return 0;
+		}
+
+		return $this->searchHandler->countOrganisationless(
+			query: $filters,
+			tableSearch: $this->tableSearchOf(live: $live, tableName: $target->tableName)
+		);
+	}//end organisationlessPairCount()
+
+	/**
+	 * A table search for a live register and schema pair.
+	 *
+	 * @param array  $live      The register and schema
+	 * @param string $tableName The table name
+	 *
+	 * @return TableSearch
+	 */
+	private function tableSearchOf(array $live, string $tableName): TableSearch {
+		return new TableSearch(
+			table: new RegisterSchema(register: $live['register'], schema: $live['schema']),
+			tableName: $tableName
+		);
+	}//end tableSearchOf()
+
+	/**
+	 * The register and schema of a pair of ids, or null when either no longer exists.
+	 *
+	 * @param array $pair The register and schema ids
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function livePair(array $pair): ?array {
+		try {
+			return [
+				'register' => $this->registerMapper->find($pair['registerId'], _multitenancy: false, _rbac: false),
+				'schema'   => $this->schemaMapper->find($pair['schemaId'], _multitenancy: false, _rbac: false),
+			];
+		} catch (\Exception $e) {
+			return null;
+		}
+	}//end livePair()
 
 	/**
 	 * The register+schema pairs of every magic table, narrowed to a register and a schema when given.
@@ -15602,9 +15767,17 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return 16777216;
 		}
 
+		return $this->probedMaxPacketSize() ?? 16777216;
+	}//end getMaxAllowedPacketSize()
+
+	/**
+	 * The `max_allowed_packet` variable of a MySQL/MariaDB server, or null when it cannot be read.
+	 *
+	 * @return int|null
+	 */
+	private function probedMaxPacketSize(): ?int {
 		try {
-			$result = $this->db->executeQuery("SHOW VARIABLES LIKE 'max_allowed_packet'");
-			$row = $result->fetch();
+			$row = $this->db->executeQuery("SHOW VARIABLES LIKE 'max_allowed_packet'")->fetch();
 			if ($row !== false && isset($row['Value']) === true) {
 				return (int)$row['Value'];
 			}
@@ -15615,9 +15788,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			);
 		}
 
-		// Default to 16MB.
-		return 16777216;
-	}//end getMaxAllowedPacketSize()
+		return null;
+	}//end probedMaxPacketSize()
 
 	/**
 	 * Optimized paginated search that loads register/schema once and performs both search and count.
@@ -15662,31 +15834,43 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function searchPaginatedBy(MagicPaginatedSearch $search, bool $_rbac=true, bool $_multitenancy=true, ?string $_activeOrgUuid=null): array {
-		$searchQuery = $search->searchQuery;
-		$countQuery  = $search->countQuery;
-		$ids         = $search->ids;
-		$uses        = $search->uses;
-
-		$searchQuery = $this->narrowedToIds(query: $searchQuery, ids: $ids);
-		if ($this->selectsNothing(query: $searchQuery, ids: $ids) === true) {
+		$request = $this->paginatedRequest(
+			search: $search,
+			flags: ['activeOrgUuid' => $_activeOrgUuid, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy]
+		);
+		if ($this->selectsNothing(query: $request['search'], ids: $search->ids) === true) {
 			return ['results' => [], 'total' => 0, 'registers' => [], 'schemas' => []];
 		}
 
-		$request = [
-			'search'        => $this->narrowedToUses(query: $searchQuery, uses: $uses),
-			'count'         => $this->narrowedToUses(query: $this->narrowedToIds(query: $countQuery, ids: $ids), uses: $uses),
-			'activeOrgUuid' => $_activeOrgUuid,
-			'rbac'          => $_rbac,
-			'multitenancy'  => $_multitenancy,
-			'ids'           => $ids,
-			'uses'          => $uses,
-		];
-		$scope   = $this->paginatedSearchScope(searchQuery: $searchQuery);
+		$scope = $this->paginatedSearchScope(searchQuery: $this->narrowedToIds(query: $search->searchQuery, ids: $search->ids));
 
 		return ($this->searchMultiSchema(request: $request, scope: $scope)
 			?? $this->searchSingleSchema(request: $request, scope: $scope)
 			?? $this->searchUnresolvedScope(request: $request, scope: $scope));
 	}//end searchPaginatedBy()
+
+	/**
+	 * The search request of a paginated search: both queries narrowed to its ids and relation, plus its flags.
+	 *
+	 * @param MagicPaginatedSearch $search The page query, the count query and the ids and relation to narrow to.
+	 * @param array                $flags  The active organisation uuid, RBAC and multitenancy flags
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function paginatedRequest(MagicPaginatedSearch $search, array $flags): array {
+		$ids  = $search->ids;
+		$uses = $search->uses;
+
+		return [
+			'search'        => $this->narrowedToUses(query: $this->narrowedToIds(query: $search->searchQuery, ids: $ids), uses: $uses),
+			'count'         => $this->narrowedToUses(query: $this->narrowedToIds(query: $search->countQuery, ids: $ids), uses: $uses),
+			'activeOrgUuid' => $flags['activeOrgUuid'],
+			'rbac'          => $flags['rbac'],
+			'multitenancy'  => $flags['multitenancy'],
+			'ids'           => $ids,
+			'uses'          => $uses,
+		];
+	}//end paginatedRequest()
 
 	/**
 	 * A search that resolved no register and schema: given ids or `uses` narrow
@@ -15792,15 +15976,25 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return null;
 		}
 
+		$pair = $this->resolvedScopePair(scope: $scope);
+		if ($pair === null) {
+			return null;
+		}
+
+		return $this->searchRegisterSchemaPage(request: $request, pair: $pair);
+	}//end searchSingleSchema()
+
+	/**
+	 * The register and schema a scope names, both serialised for the response, or null when either is unknown.
+	 *
+	 * @param array $scope The search scope
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function resolvedScopePair(array $scope): ?array {
 		try {
 			$register = $this->registerMapper->find((int)$scope['registerId'], _multitenancy: false, _rbac: false);
 			$schema   = $this->schemaMapper->find((int)$scope['schemaId'], _multitenancy: false, _rbac: false);
-			$pair     = [
-				'register'  => $register,
-				'schema'    => $schema,
-				'registers' => [$register->getId() => $register->jsonSerialize()],
-				'schemas'   => [$schema->getId() => $schema->jsonSerialize()],
-			];
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				message: '[MagicMapper] Failed to resolve register/schema',
@@ -15809,8 +16003,25 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return null;
 		}
 
-		return $this->searchRegisterSchemaPage(request: $request, pair: $pair);
-	}//end searchSingleSchema()
+		return $this->serialisedPair(register: $register, schema: $schema);
+	}//end resolvedScopePair()
+
+	/**
+	 * A register and schema with both serialised for the response.
+	 *
+	 * @param \OCA\OpenRegister\Db\Register $register The register
+	 * @param \OCA\OpenRegister\Db\Schema   $schema   The schema
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function serialisedPair(Register $register, Schema $schema): array {
+		return [
+			'register'  => $register,
+			'schema'    => $schema,
+			'registers' => [$register->getId() => $register->jsonSerialize()],
+			'schemas'   => [$schema->getId() => $schema->jsonSerialize()],
+		];
+	}//end serialisedPair()
 
 	/**
 	 * One page of a register and schema table with its total, both timed.
@@ -15821,35 +16032,84 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array<string, mixed>
 	 */
 	private function searchRegisterSchemaPage(array $request, array $pair): array {
+		return $this->pageAnswer(pair: $pair, timed: $this->timedPage(request: $request, pair: $pair));
+	}//end searchRegisterSchemaPage()
+
+	/**
+	 * Search and count one register and schema table, each timed.
+	 *
+	 * @param array $request The search request: queries and flags
+	 * @param array $pair    The register and schema, and both serialised for the response
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function timedPage(array $request, array $pair): array {
 		$flags = ['_rbac' => $request['rbac'], '_multitenancy' => $request['multitenancy']];
 
-		$searchStart = microtime(true);
-		$results     = $this->searchObjectsInRegisterSchemaTable(
-			table: new RegisterSchema(register: $pair['register'], schema: $pair['schema']),
-			query: array_replace($request['search'], $flags)
-		);
-		$searchTime  = round((microtime(true) - $searchStart) * 1000.0, 2);
+		return [
+			'search' => $this->timedMilliseconds(
+				work: fn() => $this->searchObjectsInRegisterSchemaTable(
+					table: new RegisterSchema(register: $pair['register'], schema: $pair['schema']),
+					query: array_replace($request['search'], $flags)
+				)
+			),
+			'count'  => $this->timedMilliseconds(
+				work: fn() => $this->countPageObjects(pair: $pair, query: array_replace($request['count'], $flags))
+			),
+		];
+	}//end timedPage()
 
-		$countStart = microtime(true);
-		$total      = $this->countObjectsInRegisterSchemaTable(
-			query: array_replace($request['count'], $flags),
+	/**
+	 * Count the objects of one register and schema table.
+	 *
+	 * @param array $pair  The register and schema, and both serialised for the response
+	 * @param array $query The count query with its flags
+	 *
+	 * @return int
+	 */
+	private function countPageObjects(array $pair, array $query): int {
+		return $this->countObjectsInRegisterSchemaTable(
+			query: $query,
 			register: $pair['register'],
 			schema: $pair['schema']
 		);
-		$countTime  = round((microtime(true) - $countStart) * 1000.0, 2);
+	}//end countPageObjects()
 
+	/**
+	 * The response of one timed page: results, total, the serialised pair and both timings.
+	 *
+	 * @param array $pair  The register and schema, and both serialised for the response
+	 * @param array $timed The timed search and count, each with its value and milliseconds
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function pageAnswer(array $pair, array $timed): array {
 		return [
-			'results' => $results,
-			'total' => $total,
+			'results' => $timed['search']['value'],
+			'total' => $timed['count']['value'],
 			'registers' => $pair['registers'],
 			'schemas' => $pair['schemas'],
 			'ignoredFilters' => $this->getIgnoredFilters(),
 			'metrics' => [
-				'search_ms' => $searchTime,
-				'count_ms' => $countTime,
+				'search_ms' => $timed['search']['ms'],
+				'count_ms' => $timed['count']['ms'],
 			],
 		];
-	}//end searchRegisterSchemaPage()
+	}//end pageAnswer()
+
+	/**
+	 * Run a piece of work and report its result with its duration in milliseconds.
+	 *
+	 * @param callable $work The work to run
+	 *
+	 * @return array{value: mixed, ms: float}
+	 */
+	private function timedMilliseconds(callable $work): array {
+		$start = microtime(true);
+		$value = $work();
+
+		return ['value' => $value, 'ms' => round((microtime(true) - $start) * 1000.0, 2)];
+	}//end timedMilliseconds()
 
 	/**
 	 * A search without a resolved register and schema: by ids, by relation, or by text
@@ -15963,24 +16223,31 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// ids by KEY. Only consider keys for the map shape so a list of
 		// non-numeric values can never inject positional indices as schema ids.
 		$isList = array_is_list($registerSchemas);
-		$ids = [];
+		$ids    = [];
 		foreach ($registerSchemas as $schemaKey => $schemaValue) {
 			$candidates = [$schemaKey, $schemaValue];
 			if ($isList === true) {
 				$candidates = [$schemaValue];
 			}
 
-			foreach ($candidates as $candidate) {
-				if (is_int($candidate) === true
-					|| (is_string($candidate) === true && ctype_digit($candidate) === true)
-				) {
-					$ids[(int)$candidate] = true;
-				}
+			foreach (array_filter($candidates, [$this, 'isSchemaIdLike']) as $candidate) {
+				$ids[(int)$candidate] = true;
 			}
 		}
 
 		return array_keys($ids);
 	}//end extractSchemaIds()
+
+	/**
+	 * Whether a schema list entry is an integer or a numeric string, so it can be a schema id.
+	 *
+	 * @param mixed $candidate The list key or value
+	 *
+	 * @return bool
+	 */
+	private function isSchemaIdLike(mixed $candidate): bool {
+		return is_int($candidate) === true || (is_string($candidate) === true && ctype_digit($candidate) === true);
+	}//end isSchemaIdLike()
 
 	/**
 	 * Resolve which register owns each schema, and load those registers.
@@ -16254,17 +16521,29 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return;
 		}
 
+		$this->addSchemaPair(search: $search, pair: ['register' => $register, 'schemaId' => $schemaIdInt]);
+	}//end addSchemaToMultiSchemaSearch()
+
+	/**
+	 * Load a schema and add it with its register to a multi-schema search; warn when it cannot be loaded.
+	 *
+	 * @param MultiSchemaSearch $search The search, its pairs added
+	 * @param array             $pair   The owning register and the schema id
+	 *
+	 * @return void
+	 */
+	private function addSchemaPair(MultiSchemaSearch $search, array $pair): void {
 		try {
-			$schema = $this->schemaMapper->find($schemaIdInt, _multitenancy: false, _rbac: false);
+			$schema = $this->schemaMapper->find($pair['schemaId'], _multitenancy: false, _rbac: false);
 			$search->schemasCache[$schema->getId()] = $schema->jsonSerialize();
-			$search->pairs[] = ['register' => $register, 'schema' => $schema];
+			$search->pairs[] = ['register' => $pair['register'], 'schema' => $schema];
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				message: '[MagicMapper] Failed to load schema for multi-schema search',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $schemaId, 'error' => $e->getMessage()]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $pair['schemaId'], 'error' => $e->getMessage()]
 			);
 		}//end try
-	}//end addSchemaToMultiSchemaSearch()
+	}//end addSchemaPair()
 
 	/**
 	 * Sum the per-table counts of a multi-schema search.
@@ -16283,31 +16562,72 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function countMultiSchemaTables(MultiSchemaSearch $search): int {
 		$total = 0;
 		foreach ($search->pairs as $pair) {
-			try {
-				// Scope the per-table count to THIS schema: re-applying a large `@self.schema`
-				// allow-list as an IN() on each single-table count is redundant and trips
-				// the database's 1000-element IN-list cap.
-				$countQuery = $search->withFlags(query: $search->countQuery);
-				$countQuery['@self']['schema'] = $pair['schema']->getId();
-				$total += $this->countObjectsInRegisterSchemaTable(
-					query: $countQuery,
-					register: $pair['register'],
-					schema: $pair['schema']
-				);
-			} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
-				// Fail loud: never silently drop a schema from the total because its
-				// count hit an encrypted-field filter or a refused `_where` tree.
-				throw $e;
-			} catch (\Exception $e) {
-				$this->logger->warning(
-					message: '[MagicMapper] Failed to count a schema of a multi-schema search',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $pair['schema']->getId(), 'error' => $e->getMessage()]
-				);
-			}//end try
-		}//end foreach
+			$total += $this->countMultiSchemaPair(search: $search, pair: $pair);
+		}
 
 		return $total;
 	}//end countMultiSchemaTables()
+
+	/**
+	 * The count of one schema of a multi-schema search; 0 and a warning when the count fails.
+	 *
+	 * @param MultiSchemaSearch $search The search
+	 * @param array             $pair   The register and schema
+	 *
+	 * @throws \OCA\OpenRegister\Exception\EncryptedFieldFilterException When a count filters on an encrypted field.
+	 *
+	 * @return int
+	 */
+	private function countMultiSchemaPair(MultiSchemaSearch $search, array $pair): int {
+		try {
+			return $this->countObjectsInRegisterSchemaTable(
+				query: $this->schemaScopedCountQuery(search: $search, pair: $pair),
+				register: $pair['register'],
+				schema: $pair['schema']
+			);
+		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+			// Fail loud: never silently drop a schema from the total because its
+			// count hit an encrypted-field filter or a refused `_where` tree.
+			throw $e;
+		} catch (\Exception $e) {
+			$this->logMultiSchemaCountFailure(pair: $pair, error: $e);
+		}
+
+		return 0;
+	}//end countMultiSchemaPair()
+
+	/**
+	 * Warn that the count of one schema of a multi-schema search failed.
+	 *
+	 * @param array      $pair  The register and schema
+	 * @param \Exception $error The failure
+	 *
+	 * @return void
+	 */
+	private function logMultiSchemaCountFailure(array $pair, \Exception $error): void {
+		$this->logger->warning(
+			message: '[MagicMapper] Failed to count a schema of a multi-schema search',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $pair['schema']->getId(), 'error' => $error->getMessage()]
+		);
+	}//end logMultiSchemaCountFailure()
+
+	/**
+	 * The count query of a multi-schema search scoped to one of its schemas.
+	 *
+	 * Re-applying a large `@self.schema` allow-list as an IN() on each single-table count is
+	 * redundant and trips the database's 1000-element IN-list cap.
+	 *
+	 * @param MultiSchemaSearch $search The search
+	 * @param array             $pair   The register and schema
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function schemaScopedCountQuery(MultiSchemaSearch $search, array $pair): array {
+		$countQuery = $search->withFlags(query: $search->countQuery);
+		$countQuery['@self']['schema'] = $pair['schema']->getId();
+
+		return $countQuery;
+	}//end schemaScopedCountQuery()
 
 	/**
 	 * The owning register of a schema, loaded on first use.
@@ -16327,20 +16647,32 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		if (isset($search->registers[$registerId]) === false) {
-			try {
-				$register = $this->registerMapper->find($registerId, _multitenancy: false, _rbac: false);
-				$search->registers[$register->getId()]      = $register;
-				$search->registersCache[$register->getId()] = $register->jsonSerialize();
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					message: '[MagicMapper] Failed to load owning register for multi-schema search',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'registerId' => $registerId, 'error' => $e->getMessage()]
-				);
-			}
+			$this->loadOwningRegister(search: $search, registerId: $registerId);
 		}
 
 		return ($search->registers[$registerId] ?? null);
 	}//end owningRegisterForSchema()
+
+	/**
+	 * Load the owning register of a multi-schema search into its caches; warn when it cannot be loaded.
+	 *
+	 * @param MultiSchemaSearch $search     The search
+	 * @param mixed             $registerId The register id
+	 *
+	 * @return void
+	 */
+	private function loadOwningRegister(MultiSchemaSearch $search, mixed $registerId): void {
+		try {
+			$register = $this->registerMapper->find($registerId, _multitenancy: false, _rbac: false);
+			$search->registers[$register->getId()]      = $register;
+			$search->registersCache[$register->getId()] = $register->jsonSerialize();
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[MagicMapper] Failed to load owning register for multi-schema search',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'registerId' => $registerId, 'error' => $e->getMessage()]
+			);
+		}
+	}//end loadOwningRegister()
 
 	/**
 	 * The search, run on the tables that hold the rows a cross-table scan found.
