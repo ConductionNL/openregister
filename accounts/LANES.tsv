@@ -550,3 +550,4 @@ launchpad-widget-put-stale-1221	1	app-lanes/prompts/launchpad-widget-put-stale-1
 contract-flag-args-1221	1	app-lanes/prompts/contract-flag-args-1221.md	LANE=contract-flag-args-1221	opus
 release-template-published-1221	10	app-lanes/prompts/release-template-published-1221.md	LANE=release-template-published-1221	any
 launchpad-main-green-moremenu-1221	1	app-lanes/prompts/launchpad-main-green-moremenu-1221.md	LANE=launchpad-main-green-moremenu-1221	any
+integriq-jira-sync-on-flows-1221	1	app-lanes/prompts/integriq-jira-sync-on-flows-1221.md	LANE=integriq-jira-sync-on-flows-1221 REPO=integriq	opus
