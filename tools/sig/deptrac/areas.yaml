@@ -6528,6 +6528,8 @@ deptrac:
         - type: directory
           value: 'lib/Listener/Registrar/IntegrationsListenerRegistrar[.]php$'
         - type: directory
+          value: 'lib/Listener/Registrar/IntegrationsWebhookListeners[.]php$'
+        - type: directory
           value: 'lib/Mcp/[^/]*$'
         - type: directory
           value: 'lib/Mcp/Attribute/[^/]*$'

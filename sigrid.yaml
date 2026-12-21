@@ -3284,6 +3284,7 @@ components:
       - ".*/lib/Federation/[^/]*"
       - ".*/lib/Listener/(BrokerSessionNonceListener|CalendarObjectChangedListener|CalendarObjectDeletedListener|HandoffDeclarationChecksListener|HandoffQueueDrainListener|IntegrationsListenerBindings|LeafScriptListener|MailMessageLinksListener|OwnedWebhooksEndWithOwnerListener|SourceFetcherRegistrationListener|WebhookEventListener|WebhookRequestInterceptionListener)[.]php"
       - ".*/lib/Listener/Registrar/IntegrationsListenerRegistrar[.]php"
+      - ".*/lib/Listener/Registrar/IntegrationsWebhookListeners[.]php"
       - ".*/lib/Mcp/[^/]*"
       - ".*/lib/Mcp/Attribute/[^/]*"
       - ".*/lib/Mcp/BuiltIn/AbstractBuiltInToolProvider[.]php"
