@@ -85,6 +85,13 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	private readonly ObjectTreeBounds $bounds;
 
 	/**
+	 * Renders a tree node: its name, uuid and the properties asked for.
+	 *
+	 * @var ObjectTreeNodes
+	 */
+	private readonly ObjectTreeNodes $nodes;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectTreeSources      $sources  Reads children, the hierarchy declaration and the node cap.
@@ -99,6 +106,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 		private readonly LoggerInterface $logger,
 	) {
 		$this->bounds = new ObjectTreeBounds();
+		$this->nodes  = new ObjectTreeNodes();
 	}//end __construct()
 
 	/**
@@ -191,7 +199,10 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private static function rootAnswer(ObjectTreeQuery $query): array {
-		return self::rootIdentity(root: $query->root) + [
+		return [
+			'root' => (string)$query->root->getUuid(),
+			'register' => (int)$query->root->getRegister(),
+			'schema' => (int)$query->root->getSchema(),
 			'parentProperty' => null,
 			'direction' => $query->direction,
 			'depth' => 0,
@@ -202,21 +213,6 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 			'truncatedBy' => null,
 		];
 	}//end rootAnswer()
-
-	/**
-	 * The root's uuid, register and schema, as an answer names them.
-	 *
-	 * @param ObjectEntity $root The root.
-	 *
-	 * @return array{root: string, register: int, schema: int}
-	 */
-	private static function rootIdentity(ObjectEntity $root): array {
-		return [
-			'root' => (string)$root->getUuid(),
-			'register' => (int)$root->getRegister(),
-			'schema' => (int)$root->getSchema(),
-		];
-	}//end rootIdentity()
 
 	/**
 	 * The root's node, at level 0, as the caller may read it.
@@ -230,20 +226,8 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 		$rootUuid = (string)$root->getUuid();
 		$redacted = $this->redacted(objects: [$rootUuid => $root], walk: $walk);
 
-		return self::walkNode(object: ($redacted[$rootUuid] ?? $rootUuid), walk: $walk);
+		return $this->nodes->walkNode(object: ($redacted[$rootUuid] ?? $rootUuid), walk: $walk);
 	}//end rootNode()
-
-	/**
-	 * One node with the walk's fields and name property.
-	 *
-	 * @param ObjectEntity|string  $object The object, or its uuid when not loaded.
-	 * @param array<string, mixed> $walk   The walk.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function walkNode(ObjectEntity|string $object, array $walk): array {
-		return self::node(object: $object, fields: $walk['fields'], nameProperty: ($walk['nameProperty'] ?? null));
-	}//end walkNode()
 
 	/**
 	 * The answer with the declaration the walk applies.
@@ -455,7 +439,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 		$objects = $this->redacted(objects: $this->load(walk: $run->walk, uuids: array_keys($children)), walk: $run->walk);
 		$run->frontier = [];
 		foreach ($children as $child => $parent) {
-			$node           = self::walkNode(object: ($objects[$child] ?? $child), walk: $run->walk);
+			$node           = $this->nodes->walkNode(object: ($objects[$child] ?? $child), walk: $run->walk);
 			$node['level']  = $run->level;
 			$node['parent'] = $parent;
 			$run->seen[$child] = true;
@@ -583,7 +567,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 		$uuids = array_keys($chain['chain']);
 		$nodes = [];
 		foreach ($uuids as $index => $uuid) {
-			$node           = self::walkNode(object: ($shown[$uuid] ?? $uuid), walk: $walk);
+			$node           = $this->nodes->walkNode(object: ($shown[$uuid] ?? $uuid), walk: $walk);
 			$node['level']  = -($index + 1);
 			$node['parent'] = ($uuids[($index + 1)] ?? $chain['topParent']);
 			$nodes[]        = $node;
@@ -732,7 +716,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 			return $objects;
 		}
 
-		$namedByProperty = (($walk['nameProperty'] ?? null) !== null) && self::anyUnnamed(objects: $objects);
+		$namedByProperty = (($walk['nameProperty'] ?? null) !== null) && $this->nodes->anyUnnamed(objects: $objects);
 		if ($walk['fields'] === [] && $namedByProperty === false) {
 			return $objects;
 		}
@@ -742,133 +726,4 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 
 		return $copies;
 	}//end redacted()
-
-	/**
-	 * Whether any of the objects has no name of its own, so its node is called by the declared party name property.
-	 *
-	 * @param array<string, ObjectEntity> $objects Uuid => object.
-	 *
-	 * @return bool True when at least one object has no own name.
-	 *
-	 * @spec openspec/specs/referential-integrity/spec.md#requirement-an-objects-tree-along-its-declared-parent-property-can-be-read-req-otr-001
-	 */
-	private static function anyUnnamed(array $objects): bool {
-		foreach ($objects as $object) {
-			if (self::ownName(object: $object) === null) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end anyUnnamed()
-
-	/**
-	 * The object's own name, null when it has none (empty, or only its uuid).
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return string|null The own name.
-	 */
-	private static function ownName(ObjectEntity $object): ?string {
-		$own = $object->getName();
-		if (is_string($own) === true && $own !== '' && $own !== (string)$object->getUuid()) {
-			return $own;
-		}
-
-		return null;
-	}//end ownName()
-
-	/**
-	 * One node of the answer, placed as the root (level 0, no parent).
-	 *
-	 * A node below or above the root has its `level` (negative above, positive
-	 * below) and `parent` uuid set by the walk that reached it.
-	 *
-	 * @param ObjectEntity|string $object       The object as the caller may read it, or only its uuid when it did not load.
-	 * @param string[]            $fields       Properties to copy.
-	 * @param string|null         $nameProperty The property the party declaration names its parties by, if any.
-	 *
-	 * @return array<string, mixed> The node.
-	 *
-	 * @spec openspec/specs/referential-integrity/spec.md#requirement-an-objects-tree-along-its-declared-parent-property-can-be-read-req-otr-001
-	 */
-	private static function node(ObjectEntity|string $object, array $fields, ?string $nameProperty = null): array {
-		$loaded = null;
-		$uuid   = $object;
-		if ($object instanceof ObjectEntity) {
-			$loaded = $object;
-			$uuid   = (string)$object->getUuid();
-		}
-
-		return [
-			'uuid' => $uuid,
-			'name' => self::nameOf(loaded: $loaded, uuid: $uuid, nameProperty: $nameProperty),
-			'level' => 0,
-			'parent' => null,
-			'properties' => self::propertiesOf(data: ($loaded?->getObject() ?? []), fields: $fields),
-		];
-	}//end node()
-
-	/**
-	 * A node's name: the object's own, else the value of the declared party name property, else its uuid.
-	 *
-	 * An object whose schema names no name field is called by its uuid; for a
-	 * party, the declaration says which property holds its name
-	 * (`x-openregister-party.nameProperty`), so a tree of organisations shows
-	 * their names rather than a column of uuids.
-	 *
-	 * @param ObjectEntity|null $loaded       The object, null when it did not load.
-	 * @param string            $uuid         Its uuid.
-	 * @param string|null       $nameProperty The declared party name property.
-	 *
-	 * @return string The name.
-	 *
-	 * @spec openspec/specs/referential-integrity/spec.md#requirement-an-objects-tree-along-its-declared-parent-property-can-be-read-req-otr-001
-	 */
-	private static function nameOf(?ObjectEntity $loaded, string $uuid, ?string $nameProperty): string {
-		if ($loaded === null) {
-			return $uuid;
-		}
-
-		return (self::ownName(object: $loaded) ?? self::declaredName(loaded: $loaded, nameProperty: $nameProperty) ?? $uuid);
-	}//end nameOf()
-
-	/**
-	 * The non-blank value of the schema's declared name property, or null.
-	 *
-	 * @param ObjectEntity $loaded       The object.
-	 * @param string|null  $nameProperty The declared name property, if any.
-	 *
-	 * @return string|null
-	 */
-	private static function declaredName(ObjectEntity $loaded, ?string $nameProperty): ?string {
-		if ($nameProperty === null) {
-			return null;
-		}
-
-		$declared = ($loaded->getObject()[$nameProperty] ?? null);
-		if (is_string($declared) === true && trim($declared) !== '') {
-			return $declared;
-		}
-
-		return null;
-	}//end declaredName()
-
-	/**
-	 * The properties a node carries: each field asked for, null where the object has none.
-	 *
-	 * @param array<string, mixed> $data   The object's data as the caller may read it.
-	 * @param string[]             $fields Properties to copy.
-	 *
-	 * @return array<string, mixed> The properties.
-	 */
-	private static function propertiesOf(array $data, array $fields): array {
-		$properties = [];
-		foreach ($fields as $field) {
-			$properties[$field] = ($data[$field] ?? null);
-		}
-
-		return $properties;
-	}//end propertiesOf()
-
 }//end class
