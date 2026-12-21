@@ -90,7 +90,7 @@ final class PersonalTokenGrantPreviewer {
 	 */
 	private function previewOf(TokenGrant $grant, ObjectRef $ref): ?array {
 		$object = $this->readableObject(ref: $ref);
-		if ($object === null || $this->services->previewing->schemas === null || $this->services->previewing->preview === null) {
+		if ($object === null || $this->previewUnavailable() === true) {
 			return null;
 		}
 
@@ -111,13 +111,8 @@ final class PersonalTokenGrantPreviewer {
 	private function objectRef(): ?ObjectRef {
 		$parts = [];
 		foreach (['register', 'schema', 'object'] as $name) {
-			$value = $this->request->getParam($name);
-			if (is_string($value) === false && is_int($value) === false) {
-				return null;
-			}
-
-			$value = trim((string) $value);
-			if ($value === '') {
+			$value = $this->param(name: $name);
+			if ($value === null) {
 				return null;
 			}
 
@@ -126,6 +121,36 @@ final class PersonalTokenGrantPreviewer {
 
 		return new ObjectRef(register: $parts['register'], schema: $parts['schema'], id: $parts['object']);
 	}//end objectRef()
+
+	/**
+	 * One non-empty string or integer request parameter, trimmed, or null.
+	 *
+	 * @param string $name The parameter.
+	 *
+	 * @return string|null
+	 */
+	private function param(string $name): ?string {
+		$value = $this->request->getParam($name);
+		if (is_string($value) === false && is_int($value) === false) {
+			return null;
+		}
+
+		$value = trim((string) $value);
+		if ($value === '') {
+			return null;
+		}
+
+		return $value;
+	}//end param()
+
+	/**
+	 * Whether the schema reader or the preview is missing on this instance.
+	 *
+	 * @return bool
+	 */
+	private function previewUnavailable(): bool {
+		return $this->services->previewing->schemas === null || $this->services->previewing->preview === null;
+	}//end previewUnavailable()
 
 	/**
 	 * The object as the caller may read it, outside any token grant.

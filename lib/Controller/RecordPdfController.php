@@ -95,7 +95,7 @@ class RecordPdfController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->failures = new RecordPdfFailures(logger: $logger);
-		$this->download = new RecordPdfDownload(objectService: $objectService, exportService: $exportService, failures: $this->failures);
+		$this->download = new RecordPdfDownload(objectService: $objectService, exportService: $exportService);
 	}//end __construct()
 
 	/**
@@ -158,7 +158,7 @@ class RecordPdfController extends Controller {
 			return $refusal ?? $this->failures->notFound();
 		}
 
-		return $this->download->forTarget(target: $target, id: $id);
+		return ($this->download->forTarget(target: $target, id: $id) ?? $this->failures->notFound());
 	}//end exportTarget()
 
 	/**

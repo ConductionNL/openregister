@@ -86,6 +86,13 @@ class PersonalTokenGrantsController extends Controller {
 	private readonly PersonalTokenGrantWriter $writer;
 
 	/**
+	 * Refuses a grant beyond the issuer's own rights (REQ-RAH-002).
+	 *
+	 * @var PersonalTokenGrantCeilingCheck
+	 */
+	private readonly PersonalTokenGrantCeilingCheck $ceilingCheck;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                    $request     The request.
@@ -102,13 +109,9 @@ class PersonalTokenGrantsController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->view      = new PersonalTokenGrantView();
 		$this->previewer = new PersonalTokenGrantPreviewer(request: $request, services: $services);
-		$this->passwords = new PersonalTokenPasswordResolver(request: $request, services: $services, view: $this->view);
-		$this->writer    = new PersonalTokenGrantWriter(
-			request: $request,
-			services: $services,
-			view: $this->view,
-			ceiling: new PersonalTokenGrantCeilingCheck(userSession: $userSession, ceiling: $ceiling)
-		);
+		$this->passwords = new PersonalTokenPasswordResolver(request: $request, services: $services);
+		$this->ceilingCheck = new PersonalTokenGrantCeilingCheck(userSession: $userSession, ceiling: $ceiling);
+		$this->writer       = new PersonalTokenGrantWriter(request: $request, services: $services);
 	}//end __construct()
 
 	/**
@@ -152,12 +155,16 @@ class PersonalTokenGrantsController extends Controller {
 	#[NoAdminRequired]
 	public function update(string $tokenId): JSONResponse {
 		$uid = $this->uid();
-		$refusal = $this->changeRefusal(uid: $uid);
+		$refusal = ($this->changeRefusal(uid: $uid) ?? $this->writer->refusal());
+		if ($refusal === null) {
+			$refusal = $this->ceilingCheck->refusal(grant: (array) $this->writer->sentGrant());
+		}
+
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		return $this->writer->respond(uid: (string) $uid, tokenId: $tokenId);
+		return $this->writer->write(uid: (string) $uid, tokenId: $tokenId);
 	}//end update()
 
 	/**

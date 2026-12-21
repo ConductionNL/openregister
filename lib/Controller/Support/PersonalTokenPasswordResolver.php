@@ -42,17 +42,23 @@ use Throwable;
 final class PersonalTokenPasswordResolver {
 
 	/**
+	 * Describes a stored grant.
+	 *
+	 * @var PersonalTokenGrantView
+	 */
+	private readonly PersonalTokenGrantView $view;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                    $request  The request carrying the password.
 	 * @param PersonalTokenGrantsServices $services Store and callers.
-	 * @param PersonalTokenGrantView      $view     Describes a stored grant.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
 		private readonly PersonalTokenGrantsServices $services,
-		private readonly PersonalTokenGrantView $view,
 	) {
+		$this->view = new PersonalTokenGrantView();
 	}//end __construct()
 
 	/**

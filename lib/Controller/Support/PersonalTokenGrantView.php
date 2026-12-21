@@ -63,10 +63,7 @@ final class PersonalTokenGrantView {
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function describe(string $tokenId, array $record): array {
-		$grant = ($record['grant'] ?? null);
-		if (is_array($grant) === false) {
-			$grant = null;
-		}
+		$grant = $this->grantOf(record: $record);
 
 		return [
 			'tokenId'  => $tokenId,
@@ -79,4 +76,20 @@ final class PersonalTokenGrantView {
 			'renewals' => ($record['renewals'] ?? []),
 		];
 	}//end describe()
+
+	/**
+	 * The stored grant, or null when the record carries none readable.
+	 *
+	 * @param array<string, mixed> $record The stored record.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function grantOf(array $record): ?array {
+		$grant = ($record['grant'] ?? null);
+		if (is_array($grant) === false) {
+			return null;
+		}
+
+		return $grant;
+	}//end grantOf()
 }//end class

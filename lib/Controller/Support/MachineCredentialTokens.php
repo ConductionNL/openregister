@@ -30,6 +30,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Service\Rbac\PersonalTokenRef;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
 use OCA\OpenRegister\Service\Rbac\TokenGrantWrite;
+use OCP\IUserSession;
 
 /**
  * Lists, stores and removes the app-password tokens of service accounts with
@@ -42,10 +43,12 @@ final class MachineCredentialTokens {
 	/**
 	 * Constructor.
 	 *
-	 * @param MachineCredentialsServices $services Accounts, grants, passwords and platform.
+	 * @param MachineCredentialsServices $services    Accounts, grants, passwords and platform.
+	 * @param IUserSession               $userSession The issuing administrator.
 	 */
 	public function __construct(
 		private readonly MachineCredentialsServices $services,
+		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()
 
@@ -165,14 +168,14 @@ final class MachineCredentialTokens {
 	 *
 	 * @param array<string, mixed> $account The provisioned service account
 	 * @param TokenGrantIssue      $issue   The validated grant being issued
-	 * @param string               $actor   The issuing administrator
 	 *
 	 * @return array{tokenId: string, token: string} The issued token
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 	 */
-	public function storeToken(array $account, TokenGrantIssue $issue, string $actor): array {
+	public function storeToken(array $account, TokenGrantIssue $issue): array {
 		$issued = $this->services->passwords->issue(uid: $account['uid'], name: 'OpenRegister machine credential');
+		$actor  = (string) $this->userSession->getUser()?->getUID();
 		$this->services->grants->store->write(
 			token: new PersonalTokenRef(uid: $account['uid'], tokenId: $issued['tokenId']),
 			issue: new TokenGrantWrite(grant: $issue->grant, actor: $actor, now: $issue->now, label: $account['name'])

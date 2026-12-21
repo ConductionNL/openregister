@@ -37,75 +37,112 @@ use OCP\IRequest;
 
 /**
  * PUT /api/tokens/{tokenId}/grant after the sign-in and interactive checks:
- * 422 for a grant that is not an object or cannot be issued, 403 for one beyond
- * the issuer's own rights, else the stored and described record.
+ * 422 for a grant that is not an object or cannot be issued, else the stored
+ * and described record. The 403 beyond the issuer's own rights is
+ * PersonalTokenGrantCeilingCheck, which the controller runs in between.
  *
  * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
  */
 final class PersonalTokenGrantWriter {
 
 	/**
+	 * The moment of issue, the same for the checks and the write.
+	 *
+	 * @var DateTimeImmutable|null
+	 */
+	private ?DateTimeImmutable $now = null;
+
+	/**
+	 * Describes the stored record.
+	 *
+	 * @var PersonalTokenGrantView
+	 */
+	private readonly PersonalTokenGrantView $view;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                    $request     The request carrying the grant and label.
-	 * @param PersonalTokenGrantsServices $services    Store and issuing.
-	 * @param PersonalTokenGrantView      $view        Describes the stored record.
-	 * @param PersonalTokenGrantCeilingCheck $ceiling Refuses a grant beyond the issuer's own rights (REQ-RAH-002).
+	 * @param IRequest                    $request  The request carrying the grant and label.
+	 * @param PersonalTokenGrantsServices $services Store and issuing.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
 		private readonly PersonalTokenGrantsServices $services,
-		private readonly PersonalTokenGrantView $view,
-		private readonly PersonalTokenGrantCeilingCheck $ceiling,
 	) {
+		$this->view = new PersonalTokenGrantView();
 	}//end __construct()
 
 	/**
-	 * Store the grant sent for the token, or refuse it.
+	 * Refuse a grant that is not an object or cannot be issued (422).
 	 *
-	 * @param string $uid     The signed-in, interactive caller.
-	 * @param string $tokenId The token id.
-	 *
-	 * @return JSONResponse The described record; 403 or 422 when refused.
+	 * @return JSONResponse|null The refusal, or null when the grant may be stored.
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
-	public function respond(string $uid, string $tokenId): JSONResponse {
-		$now     = new DateTimeImmutable();
-		$grant   = $this->request->getParam(TokenGrant::KEY);
-		$refusal = $this->grantRefusal(grant: $grant, now: $now);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$record = $this->services->store->write(
-			token: new PersonalTokenRef(uid: $uid, tokenId: $tokenId),
-			issue: new TokenGrantWrite(grant: $grant, actor: $uid, now: $now, label: $this->view->labelOf(label: $this->request->getParam('label')))
-		);
-
-		return new JSONResponse(data: $this->view->describe(tokenId: $tokenId, record: $record));
-	}//end respond()
-
-	/**
-	 * Refuse a grant that is not an object or cannot be issued (422), or that exceeds the issuer's own rights (403).
-	 *
-	 * @param mixed             $grant The grant as sent.
-	 * @param DateTimeImmutable $now   The moment of issue.
-	 *
-	 * @return JSONResponse|null The refusal, or null when the grant may be stored.
-	 */
-	private function grantRefusal(mixed $grant, DateTimeImmutable $now): ?JSONResponse {
-		if (is_array($grant) === false) {
+	public function refusal(): ?JSONResponse {
+		$grant = $this->sentGrant();
+		if ($grant === null) {
 			return new JSONResponse(data: ['error' => 'a grant must be an object'], statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		$refusal = $this->services->issuing->validator->refusalFor(
-			issue: new TokenGrantIssue(grant: $grant, issuerVerbs: $this->services->issuing->catalogue->verbs(), now: $now)
+			issue: new TokenGrantIssue(grant: $grant, issuerVerbs: $this->services->issuing->catalogue->verbs(), now: $this->now())
 		);
 		if ($refusal !== null) {
 			return new JSONResponse(data: ['error' => $refusal], statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
-		return $this->ceiling->refusal(grant: $grant);
-	}//end grantRefusal()
+		return null;
+	}//end refusal()
+
+	/**
+	 * The grant as sent, or null when it is not an object.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 */
+	public function sentGrant(): ?array {
+		$grant = $this->request->getParam(TokenGrant::KEY);
+		if (is_array($grant) === false) {
+			return null;
+		}
+
+		return $grant;
+	}//end sentGrant()
+
+	/**
+	 * Store the checked grant on the token, recording a changed end date as a renewal.
+	 *
+	 * @param string $uid     The signed-in, interactive caller.
+	 * @param string $tokenId The token id.
+	 *
+	 * @return JSONResponse The described record.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 */
+	public function write(string $uid, string $tokenId): JSONResponse {
+		$record = $this->services->store->write(
+			token: new PersonalTokenRef(uid: $uid, tokenId: $tokenId),
+			issue: new TokenGrantWrite(
+				grant: (array) $this->sentGrant(),
+				actor: $uid,
+				now: $this->now(),
+				label: $this->view->labelOf(label: $this->request->getParam('label'))
+			)
+		);
+
+		return new JSONResponse(data: $this->view->describe(tokenId: $tokenId, record: $record));
+	}//end write()
+
+	/**
+	 * The moment of issue, fixed on first use.
+	 *
+	 * @return DateTimeImmutable
+	 */
+	private function now(): DateTimeImmutable {
+		$this->now ??= new DateTimeImmutable();
+
+		return $this->now;
+	}//end now()
 }//end class

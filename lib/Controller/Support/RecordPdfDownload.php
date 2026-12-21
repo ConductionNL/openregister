@@ -33,7 +33,7 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\Response;
 
 /**
- * The record, read with the user's rights, as a PDF download; 404 when it is not found.
+ * The record, read with the user's rights, as a PDF download; null when it is not found.
  *
  * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
@@ -44,32 +44,30 @@ final class RecordPdfDownload {
 	 *
 	 * @param ObjectOperationsInterface $objectService Reads the record with the user's rights.
 	 * @param ExportService             $exportService Renders the PDF.
-	 * @param RecordPdfFailures         $failures      Answers the 404.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly ExportService $exportService,
-		private readonly RecordPdfFailures $failures,
 	) {
 	}//end __construct()
 
 	/**
-	 * The record as a PDF download, or a 404 when it is not found.
+	 * The record as a PDF download, or null when it is not found.
 	 *
 	 * @param array<string, mixed> $target The register, schema and user (keys register, schema, user).
 	 * @param string               $id     The record's id.
 	 *
-	 * @return Response The PDF, or a 404.
+	 * @return Response|null The PDF, or null.
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
 	 */
-	public function forTarget(array $target, string $id): Response {
+	public function forTarget(array $target, string $id): ?Response {
 		$object = $this->objectService->find(
 			id: $id,
 			options: new ObjectFindOptions(register: $target['register']->getId(), schema: $target['schema']->getId())
 		);
 		if ($object === null) {
-			return $this->failures->notFound();
+			return null;
 		}
 
 		$pdf = $this->exportService->recordToPdf(object: $object, schema: $target['schema'], currentUser: $target['user']);

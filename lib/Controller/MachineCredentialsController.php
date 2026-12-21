@@ -95,7 +95,7 @@ class MachineCredentialsController extends Controller {
 		private readonly MachineCredentialsServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->tokens = new MachineCredentialTokens(services: $services);
+		$this->tokens = new MachineCredentialTokens(services: $services, userSession: $userSession);
 		$this->audit  = new MachineCredentialAudit(userSession: $userSession, services: $services);
 	}//end __construct()
 
@@ -183,7 +183,7 @@ class MachineCredentialsController extends Controller {
 	 * @return JSONResponse 201 with the account, the token and its grant
 	 */
 	private function issueTo(array $account, TokenGrantIssue $issue): JSONResponse {
-		$issued = $this->tokens->storeToken(account: $account, issue: $issue, actor: $this->currentUid());
+		$issued = $this->tokens->storeToken(account: $account, issue: $issue);
 		$this->audit->record(
 			action: self::ACTION_ISSUED,
 			changed: ['account' => $account['uid'], 'ownerGroup' => $account['ownerGroup'], 'tokenId' => $issued['tokenId'], 'grant' => $issue->grant]
