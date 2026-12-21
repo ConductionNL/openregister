@@ -30673,3 +30673,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T09:36:30Z portal-boards-commonground-1220 (pool cc-7) READY portaliq#4863 (record head value labels; merged main in, conflict with #4851 resolved; rendered, pixel/portal-boards-commonground/2026-12-21-PtEnvironment-4863)
 - 2026-12-21T09:36:30Z portal-boards-commonground-1220 (pool cc-7) READY portaliq#4849 (merged origin/main in, package.json check:specs conflict resolved, touched specs green; mergeable again)
 - 2026-12-21T09:36:30Z portal-boards-commonground-1220 (pool cc-7) NOTE workspace-demo demos/conduction/portal-seed/mijn-commonground.json ARInvoice rows have no invoiceLines, so PtInvoices' Omschrijving column (#4868) is empty after a fresh seed; shillinq's commonground example invoices need lines (420 licenties Gemeente, 2 TB extra opslag) and the story regenerated.
+- 2026-12-21T09:40:14Z perf-learniq (pool rn-8) READY learniq#3538
