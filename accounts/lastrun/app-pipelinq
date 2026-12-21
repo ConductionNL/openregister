@@ -1,1 +1,1 @@
-2026-12-21T10:13:37Z rn-2 sonnet: pipelinq#5465 merged, #5466 open non-draft; ~24 scenarios linked, 14 new/strengthened tests, mutation-checked
+2026-12-21T11:51:18Z rn-1 (sonnet) pipelinq#5468: 13 scenarios linked 2087->2073, 5 new/tightened asserts, drift noted in app-state
