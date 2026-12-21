@@ -352,3 +352,9 @@
 
 ## 2026-12-21T18:08:53Z cc-5 (sonnet) app-buildiq
 - Goal 1 re-checked: main 8c8e82de green (CI, Release, Exporter E2E, Container image), no CONFLICTING PRs (#2548-#2550 clean). No code written this run. Next: goal 4 left-list above.
+
+## 2026-12-21 cb-3 (sonnet) app-buildiq, goal 2
+- Goal 1: main 8c8e82de green, no CONFLICTING PRs of ours. PHPUnit lib classes without a test: only 36 Kernel/Contracts interfaces left, nothing to test.
+- buildiq#2551 (feature/cov-buildiq-cb3-20261221 -> feature/test-coverage, non-draft): business-rules-engine minor-version scenario and log-creation scenario, 3 new PHPUnit tests, 5 mutations killed, @e2e exclude lines added.
+- SPEC GAPS found (implementation differs from spec, not claimed): patch scenario "previous version archived" (promoteToActive archives nothing), dry-run "log includes dryRun: true" (log has no dryRun field), timeout 408 "Rule evaluation timed out" (engine reports a soft-timeout error, no action suppression).
+- Next: business-rules-engine uncovered left (Disallowed lifecycle transition, Overlap warning, Global rule override, Hot-reload cache, Notification on rule update, Old logs archived); then github-app-repo-format (33), openbuild-page-designer (34), openbuild-runtime (28). Setup: bash ~/st/bin/composer-cloud.sh /home/user/buildiq; phpunit -c phpunit-unit.xml --no-coverage works per file.

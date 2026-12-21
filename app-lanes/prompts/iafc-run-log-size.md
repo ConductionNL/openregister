@@ -28,6 +28,8 @@ The flow run log stores every step's full items:
    - the run page renders from the sample;
    - old full logs still deserialise.
 
+7. **Keep the reason of every failed write** (finding from the Jira dry run: 106 relation writes failed and no reason was stored). A step's report holds the counts and only a truncated sample of 5 items. Store each failed item's error message, capped but never dropped for failures.
+
 **Coordinate with the lanes that touch the run report:**
 - iafc-wp8-substeps (`FlowSubStepLog`, the sub-steps in the step report);
 - iafc-wp1a-sync-run (the run `summary`, `outcomes`).

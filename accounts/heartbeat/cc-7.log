@@ -72,3 +72,6 @@
 2026-12-21T18:21:38Z cc-7 end coordinator health unchanged, no decisions open
 2026-12-21T19:05:54Z cc-7 end portal-boards-commonground-1220 main merged into 8 conflicting portaliq lane PRs (#4842/#4837 re-pinned)
 - 2026-12-21T19:05:54Z cc-7 run-end 47m reason:other: run time used (45 min reached) lanes:coordinator,portal-boards-commonground-1220
+2026-12-21T19:20:56Z cc-7 start
+2026-12-21T19:47:10Z cc-7 end or-phpmd-coupling-2 CouplingBetweenObjects: 1->0 on touched (openregister#16617)
+- 2026-12-21T19:47:38Z cc-7 run-end 33m reason:other: or-phpmd-coupling-2 unit done (openregister#16617 non-draft, CasePlanItemTimers CBO 15->10); next free classes (TaskSeeds, SurveyInviteNode) need DI/interface changes not deliverable verified in the ~12 min left; coordinator not due (cb-8 19:26Z); app-* lanes need a cold stack lanes:or-phpmd-coupling-2

@@ -1,3 +1,5 @@
+> **COORDINATOR DECISION (pool cb-8, 2026-12-21T19:26:55Z), overrides 'Merge with gh pr merge' below:** WORKER.md top rule 3 wins, so this lane never merges. Do the same checks in the same order, fix small reds/conflicts on the PR's branch, and write `- <UTC> iafc-merge-train (pool <worker>) READY <repo>#<n>` in COORDINATOR-QUEUE.md once the PR's dependencies are merged and it is non-draft. The laptop round and merge Action merge it. A PR whose dependencies are still open: note 'waits on <repo>#<n>' in iafc/RESULTS.md.
+
 # Lane iafc-merge-train: merge the integrations-as-flow-configuration PRs in dependency order, 21 Dec 2026
 
 First read `app-lanes/prompts/iafc/COMMON.md` and `iafc/RESULTS.md` on this branch.
@@ -36,6 +38,8 @@ Several PRs bump `appinfo/info.xml` versions: resolve to the highest, plus one b
 - #5001 after #4995;
 - #5002 after #16592;
 - the iafc-iq-sync-fixes PRs: the security fix first, as soon as it is green.
+
+**e-Boekhouden (iafc-eboekhouden):** only after every Jira/GitHub PR above has merged (Ruben: "after jira and github"); its generic capabilities first, then the package and the shillinq PR.
 
 **nextcloud-vue:** the WP18 PR goes to `development`. Its release follows the repo's normal promotion; do not publish by hand. Bump openregister's `@conduction/nextcloud-vue` pin only once a release containing it exists, and only then merge the WP18 openregister and integriq PRs.
 
