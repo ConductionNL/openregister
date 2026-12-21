@@ -380,3 +380,12 @@
 - learniq#3543 (feature/perf-learniq-schemarows-paging -> feature/performance, non-draft): SchemaRows pages past its limit (admission advice at 500 was cut; the first page is asked exactly as before so the compliance golden stays identical). Mutation-checked; tests/Unit 9342, 5 errors are ExampleSet*GoldenTest from the sandbox's symfony/console (Application::add), not the change.
 - SETUP: learniq is not in a fresh session's repo set: call add_repo (access push) before pushing. Mini composer took ~12 min this run.
 - Left: ReportCardComposer / HourWeekTotalRollup / AdministrationTodayService other reads at 500 are per-learner filtered, judged unlikely to exceed a page.
+## 2026-12-21T11:02:07Z rn-5 (sonnet) app-learniq short check
+- Goal 1: main 8ca920d has one red, quality / Security (composer), the 21 Dec twig advisory; learniq#3539 (lock-only fix, non-draft, mergeable) already carries the fix and waits on CI/merge. No PR is CONFLICTING. No code written.
+- Goals 2-4 untouched: coverage needs a Playwright stack, perf and refactoring are owned by open PRs #3538/#3540/#3541 and #3521.
+
+## 2026-12-21T11:04:15Z cb-5 (sonnet) app-learniq, goal 4
+- learniq#3542 (feature/sig-units-learniq-cb5-1221 -> feature/refactoring, non-draft): GroupDayToday::row split, title in titleOf(); GroupDayTodayTest 6/28 green, mutation-checked. Goals 1-3 not worked (see rn-5 entry above).
+- Setup in 1 minute: phpunit-10.5.phar + a 5-line PSR-4 bootstrap (OCP -> /opt/nextcloud-35/lib/public, OCA\\Learniq -> lib); no composer needed for pure unit tests.
+- Next units: GradeRollupHandler (3), ReviewToday::rows, EmployerBookingFacts::derive, FirstTodayService::reviewFor.
+- TRAP: do not run git stash to compare (worker rule); I did once and popped at once, nothing lost.

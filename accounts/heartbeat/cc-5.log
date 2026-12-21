@@ -36,3 +36,6 @@
 2026-12-21T08:22:16Z cc-5 end perf-learniq items 0/1 PR learniq#3536 (draft, unmeasured)
 - 2026-12-21T08:22:16Z cc-5 run-end 35m reason:other: Dec21 08:02 start; one lane built (perf-learniq), no stack set up for live measurement, context nearly spent lanes:perf-learniq
 2026-12-21T10:03:01Z cc-5 start
+2026-12-21T11:02:53Z cc-5 start
+2026-12-21T11:09:58Z cc-5 end app-openregister green:main CI pending, no red found scenarios:6 linked (#16588) perf:0 sig:0
+- 2026-12-21T11:09:58Z cc-5 run-end 13m reason:other: remaining unlinked scenarios of app-openregister are browser-only, spec drift or assert-nothing, scan used the context; no other app lane taken lanes:app-openregister
