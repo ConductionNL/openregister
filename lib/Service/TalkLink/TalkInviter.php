@@ -50,6 +50,8 @@ class TalkInviter {
 	 * @param string             $userUid    Current user id (for room lookup).
 	 *
 	 * @return array<string, mixed> The invite result; the degraded shape when Talk cannot take it.
+	 *
+	 * @spec openspec/specs/integration-talk/spec.md
 	 */
 	public function invite(ExternalInvitation $invitation, string $userUid): array {
 		$targets = $this->resolveTargets(roomToken: $invitation->roomToken, userUid: $userUid);
