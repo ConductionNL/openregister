@@ -374,3 +374,9 @@
 
 ## 2026-12-21T07:36:58Z cc-1 (sonnet), app-keepiq, goal 1
 - Promotion keepiq#2360 was still red on dcf51646: PHPUnit 1 risky (ScanExpiringSecretsJobSequenceTest ran SecretRowWindow unlisted), Security (composer) + Hydra gate 4 (new phpseclib 4.0.4 advisories reported today). Pushed 3d9c9f4e to feature/refactoring: @uses SecretRowWindow, composer.lock phpseclib 4.0.4 -> 4.0.5 (composer audit: no advisories). Not run locally: full PHPUnit (no vendor). Next owner: check CI of #2360 on 3d9c9f4e.
+
+## 2026-12-21T08:25Z rn-3 (sonnet) app-keepiq goal 1 + 4
+- Goal 1: #2360 (promotion, 3d9c9f4e) has only queued checks, none failed; open: #2361 workflow-sync, dependabot #2285/#2133, no CONFLICTING PR.
+- Goal 4: keepiq#2362 (feature/refactor-keepiq-rn3-1221 -> feature/refactoring, non-draft): HandoverListService::csv 48 -> 11 (CSV_COLUMNS + csvRow), HandoverAudit::item 44 -> 4 (itemMetadata, itemEvent), HandoverService::revoke 35 -> 25 (revokedFields). Mutants killed; the old tests let 7 of them live (CSV field order and header, portal event with an empty id, actor name, the wiped ciphertext/nonce/wrapped_key), now pinned. PR body lists only csv (editing a PR body was refused by auto mode once, not retried).
+- NEXT long units (lizard -T nloc=31 -w lib, 70+ left): PrivilegedAccessService::request 55, PortalHandoverService::confirm 52 / reveal 42, AdminSuiteRevocationService::revokeAsCompromise 47 / alreadyContained 38 (CCN 10), MigrationWorkService::dropVersionsBeyondWindow 43, HandoverExpiry::expire 37, RotationRequestService::create 37, ShareSaveRestore::split 38 (CCN 9), FederatedShareReceiver::receive 37, AuditEntryMapper::applyFilters 34 (CCN 8).
+- SETUP: bash ~/st/bin/composer-cloud.sh . (cwd keepiq) takes seconds when ~/w has vendor-keepiq-*; vendor/bin/phpunit tests/Unit/Service/Handover is 134 tests in a few seconds. PHP named arguments after a spread (...$array) are a parse error; put the spread first.
