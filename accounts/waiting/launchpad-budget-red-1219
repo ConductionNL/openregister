@@ -1,1 +1,1 @@
-2026-12-20T21:37:20Z waits on dispatch 50683206121 (launchpad#4563, nc-vue 2.313.0-dev.2): read the Workspace budget; if green mark READY, if red move calendar/activity/people off the load path
+2026-12-20T23:14:44Z waits on ci.yml dispatch 50693349429 on launchpad#4563 head ac88889c (main merged in, carries 63ea6cf canary fix); then read the Workspace budget

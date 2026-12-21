@@ -402,3 +402,26 @@
 - TRAP (re-learned): DecidiqRequestDecisionNode and DecisionIntegrationService splits raise phpmd class complexity (new finding). Run `vendor/bin/phpmd <file> text phpmd.xml` on each touched file against its FETCH_HEAD version before pushing, as well as gate-122.
 - TRAP: composer-local.json is TRACKED on feature/refactoring; an untracked copy blocks the merge. Move it aside before merging.
 - Next: run the gate-122 report on feature/refactoring's current head (not on this branch) to list units still over the bound; only then pick units. Survivors still unpinned: ProofPackage renderer missing-version '-' fallback.
+
+## 2026-12-20T22:33:01Z cb-1 (sonnet, app-decidiq)
+- Goal 1: main green at f557dff (CI success). Open PRs to main (#3069, #3068, #3026, #2764, #2761, #2759) are all mergeable, none CONFLICTING; #3069 has no failing checks, only waits on merge. Nothing to unblock.
+- Goals 2-4 not started this run (no stack built); the notes above (rn-2, dd-2) still list the next steps.
+
+## 2026-12-20T23:29:15Z dd-1 (opus) cov-decidiq-a-m
+- decidiq#3129 (feature/cov-decidiq-am-dd1-1220 -> feature/test-coverage, NON-DRAFT): new PHPUnit against the shipped merged register (MergedRegisterSchema): DecisionMethodsRegisterTest (decision-methods x3: five coarse methods, secret ballot on VotingRound, signature without board-*), InterestsAndIntegrityFragmentTest (register fragment is additive; mutation-checked), RepresentationSeatRegisterTest (configurable-types: representation seat is a position). Gate-19 919 -> 914. Full tests/Unit 6926 OK.
+- Drift found (needs a spec decision, not tests): approval-routes REQ-AR-001/002/003/004/005/006 scenarios describe the retired stage engine (ApprovalRouteService::instantiate/record no longer exist; register.d/150 retired it; the engine runs on flows). meeting-quorum: percentage:N / fixed:N rule strings, the 409 body (S1), operations-domain not enforced (S3), API quorum object (003), chair override (005) are not implemented in the spec's form.
+- Left in a-m is now almost all browser scenarios (leaf-integrations, embargo-geheimhouding, governance-bodies, interests-and-integrity UI) plus the drift above. Next run: build the stack (dd-2 recipe above) and write Playwright batches, or file a QUESTION batch for the drift.
+- Gate check locally: python3 <hydra-gates>/scripts/lib/check_e2e_coverage.py <repo> (a copy sits in any openregister vendor/conduction/hydra-gates).
+
+## 2026-12-20T23:40:01Z cb-2 (sonnet, app-decidiq)
+- Goal 1: main head b53e9bb1 (merge of #3128 into main): its check runs were still 3 success / 2 skipped, none failing at read time. No CONFLICTING PRs; #3129 (feature/test-coverage) is clean and non-draft. Nothing to unblock.
+- Goals 2-4 not started: the cb account is the coordinating account with a reserve (5h window at 39% against a stop at 40%), so this run stayed short and built no stack. Next owner: dd-1's note above lists Playwright batches or a QUESTION batch for the spec drift.
+- NOTE for workers: the session only has openregister and .github in scope; other app repos need add_repo (access push) first, then gh api works.
+
+## 2026-12-20T23:57:48Z rn-8 (opus, cov-decidiq-n-z)
+- decidiq#3130 (non-draft, feature/cov-decidiq-n-z-rn8-1221 -> feature/test-coverage): gate-19 uncovered 917 -> 909 (n-z 431 -> 423). Full tests/Unit 6931 OK.
+- New Playwright (green on local NC35 + OR + ci-seed.sh): reports-voting-and-attendance.spec.ts (footer -> Voting card; round tiles 3/2/1 + "How votes fell" donut 6/3/2; Recorded absences + Attendance donut), dashboard-minutes-awaiting-approval.spec.ts.
+- New PHPUnit: ParticipatoryBudgetResultsRegisterTest, MinutesWorkflowServiceTest::testExtractionPreviewOnSubmittedMinutesWritesNothing, CitizenParticipationRefusalScenariosTest (strengthens already-covered refusals, adds no count). Marked from existing tests: p3 non-public/pre-upgrade meetings hidden (OriMeetingVisibilityTest, OriControllerTest).
+- FACT: report tiles are `getByRole('region', {name: <label>}).getByRole('link')` ("Rounds held 0"); donut slices are `.apexcharts-legend-text` + `[data\\:value]` inside `.cn-widget-wrapper` filtered by title; the stats-block on the dashboard reads 0 until loaded, so compute the expected count from the API and wait for toHaveText.
+- FACT: ci-seed.sh must run with cwd = the NC server root (it needs ./occ for htaccess.IgnoreFrontController) and APP_DIR=<decidiq>; otherwise modRewriteWorking stays false and every UI spec times out. The footer "Advanced" group is collapsed outside its own pages: click it before "Reports".
+- Drift left in my specs (needs spec decisions, not tests): p2-minutes-and-decisions-core-t3 (states draft/submitted vs review/signed, CalDAV VTODOs, ORI minutes `date` from approvedAt not mapped, decision_text not in ORI motion output), p3-citizen-participation (/api/citizens/* routes, deliberation threads, QR/PDF forms, notification prefs do not exist; per-proposal allocatedAmount absent), voting-round-management (quorum message without counts, no one-open-round guard message), overdue-actions-kpi counts overdue only while p2 REQ-DASH-003 says all open/in-progress, verordeningenregister (regeling now governing documents).

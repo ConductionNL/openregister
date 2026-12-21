@@ -64,3 +64,8 @@
 2026-12-20T21:51:53Z rn-8 end env-portal-match-1220 READY portaliq#4808
 2026-12-20T21:54:24Z rn-8 end or-phpmd-coupling-2 #16504 conflict+ratchet fixed
 - 2026-12-20T21:54:24Z rn-8 run-end 32m reason:other: two lanes worked (env-portal-match-1220 -> portaliq#4808 READY; or-phpmd-coupling-2 -> #16504 unblocked); state-branch fetches stalled ~6 minutes of real time, and the remaining free lanes (or-phpmd refactor, coordinator, app-*) need a composer/vendor setup longer than the time left lanes:env-portal-match-1220,or-phpmd-coupling-2
+2026-12-20T23:22:45Z rn-8 start
+2026-12-20T23:23:04Z rn-8 end or-sessionless-inject-resolve-1220 skipped: laptop owns #16509
+2026-12-20T23:57:48Z rn-8 end cov-decidiq-n-z scenarios:431->423
+- 2026-12-20T23:57:48Z rn-8 run-end 35m reason:other: cov-decidiq-n-z pass done (decidiq#3130); the rest of its claimed specs is spec drift, and the time left (about 10 min) is shorter than the setup of another app lane lanes:or-sessionless-inject-resolve-1220(skipped, laptop owns #16509),cov-decidiq-n-z
+2026-12-21T00:22:20Z rn-8 start

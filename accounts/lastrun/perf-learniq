@@ -1,1 +1,1 @@
-2026-12-20T21:53:27Z cb-4 LOOKED: open learniq items are re-measures needing the full browser stack or the nextcloud-vue fkResolve change (dd-4 measured it 21:50Z, ci-seed cannot show a gain); nothing built
+2026-12-20T23:23:14Z cb-8 nextcloud-vue#3634 draft proposal for fkResolve per-tick batching (Enrolments lever); build waits on Ruben's answers

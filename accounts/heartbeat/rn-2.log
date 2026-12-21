@@ -83,3 +83,8 @@
 2026-12-20T21:16:44Z rn-2 end app-decidiq 3124 tests pinned (AppointmentMemberships, OpenApprovalGuard, ConclusionAnnouncer, createDecision, ProofPackage renderer); lib splits superseded by refactoring
 - 2026-12-20T21:16:56Z rn-2 run-end 38m reason:other: second app needs ~8 min composer setup, under 7 min left of the 45; lib splits turned out superseded by refactoring, so the run ended as a test-pinning pass lanes:app-decidiq
 2026-12-20T21:39:51Z rn-2 start
+2026-12-20T21:56:34Z rn-2 end app-buildiq green:yes(main a6cd0365) scenarios:covered 0 perf:0 done sig:~30 units reshaped in #2528
+- 2026-12-20T21:56:34Z rn-2 run-end 16m reason:context-full (large context after five refactoring commits and full-suite runs; state and notes pushed) lanes:app-buildiq
+2026-12-20T22:39:59Z rn-2 start
+2026-12-20T22:48:39Z rn-2 end app-stackiq green:yes scenarios:unverifiable 73->65 stackiq#2898
+- 2026-12-20T22:48:39Z rn-2 run-end 12m reason:context-full-or-tool-limit: wall clock short; map-existing-test batch pushed, remaining needs stack or spec reading lanes:app-stackiq

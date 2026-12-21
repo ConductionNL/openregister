@@ -91,3 +91,11 @@
 2026-12-20T20:36:52Z rn-7 end app-buildiq no push (class limits, notes)
 - 2026-12-20T20:37:08Z rn-7 run-end 21m reason:other: sandbox clock reads 21m, but the run also spent about 12 minutes of real time on two composer installs (humaniq, buildiq), so it is longer than the clock shows; four lanes worked and the free rest is waiting, laptop-bound (boards demo) or a security-critical broker change (integriq decision 2) that should not be started at the end of a run lanes:jira-data-completeness-1220(waiting, FOR-RUBEN updated),integriq-jira-tempo-sync-1220(openregister#16508 + humaniq#1634),conduction-boards-gap-1217(note),app-buildiq(no push, class limits)
 2026-12-20T21:19:11Z rn-7 done jira-strippenkaart-shillinq-1220 (jira-migration#6 + shillinq#4067 merged)
+2026-12-20T22:15:16Z rn-7 start
+2026-12-20T22:30:03Z rn-7 end launchpad-board-fill-1220 verified live; launchpad#4566 READY
+2026-12-20T22:30:27Z rn-7 start app-launchpad (skipped perf-learniq: open items need a full OR perf browser stack, as rn-8 22:22Z)
+2026-12-20T22:51:08Z rn-7 end app-launchpad green:yes scenarios:132->130 perf:0 (1 found) sig:0
+- 2026-12-20T22:51:08Z rn-7 run-end 36m reason:other: sandbox clock reads 36m but real time is longer (three full vitest runs, two webpack builds, an NC35 install and ~10 Playwright runs); context is large after two lanes, so stopping at a clean milestone with everything pushed and noted lanes:launchpad-board-fill-1220(done, launchpad#4566),app-launchpad(#4566 +2 commits, 2 scenarios)
+2026-12-20T23:14:51Z rn-7 start
+2026-12-20T23:25:17Z rn-7 end app-openregister green:no 1 red left (ratchet, #16510 open) scenarios:1502->1476 perf:0 sig:0
+- 2026-12-20T23:25:17Z rn-7 run-end 15m(sandbox clock; real work longer) reason:context-full lanes:coordinator(lost race cb-7),or-phpmd-coupling(lost race cb-7),app-openregister(#16520)

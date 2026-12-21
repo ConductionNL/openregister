@@ -753,3 +753,73 @@
 2026-12-20T21:50:54Z dd-4 end perf-nextcloud-vue LOOKED fkResolve batching, QUESTION queued
 2026-12-20T21:54:04Z dd-5 end or-phpmd-coupling CouplingBetweenObjects: 296->291 (5 classes on #16511)
 - 2026-12-20T21:54:04Z dd-5 run-end 72m reason:other: work time used (started 20:41Z; last ~20m lost to a hung state-branch fetch) lanes:or-phpmd-coupling
+2026-12-20T21:56:00Z dd-7 start
+2026-12-20T21:56:46Z dd-7 end coordinator 1 QUESTION decided, accounts unchanged
+2026-12-20T21:56:40Z dd-3 end app-openregister green:1 PR (#16510 ratchet) scenarios:covered 1727->1620 missing perf:0 sig:1 unit
+2026-12-20T21:58:01Z dd-3 end app-openregister green:#16510 open (fixes main ratchet) scenarios:covered 1727->1618 missing perf:0 sig:1 unit
+- 2026-12-20T21:58:01Z dd-3 run-end 32m reason:other: only openregister/.github are reachable from this session, so the free priority-1 lanes in other repos cannot be taken; app-openregister goal 2 worked twice (109 scenarios) until the unit-linkable yield fell below one per few minutes; notes in app-state/openregister.md lanes:app-openregister
+2026-12-20T21:59:53Z dd-4 end perf-dossiq #10098 proven on the stack (caseType read once)
+2026-12-20T22:01:46Z dd-4 end app-portaliq green:not re-checked scenarios:unchanged perf:0 sig:0 units (plan written)
+2026-12-20T22:02:52Z dd-8 start
+2026-12-20T22:03:05Z dd-4 end app-portaliq green:not re-checked scenarios:unchanged perf:0 sig:0 units (tried, reverted: coupling)
+2026-12-20T22:06:28Z dd-6 end hours-kpi-1220 humaniq#1638 (week hours example set); waiting on ncvue release + board-fill top row
+2026-12-20T22:11:30Z dd-1 end or-phpmd-size size rules: -7 on 4 classes (#16491 b6448ec8)
+2026-12-20T22:13:57Z dd-1 start
+2026-12-20T22:13:36Z dd-6 end launchpad-board-fill-1220 addition 1 on #4561 + design-system#1584
+- 2026-12-20T22:14:06Z dd-6 run-end 28m reason:other: context large after three lanes in five repos; the free lanes left (env-portal-match-1220, or-phpmd-size, perf-learniq, perf-dossiq) each need a fresh stack or composer install, and none would reach a pushable milestone in the ~15 min left lanes:case-publish-to-github-1220(done),hours-kpi-1220,launchpad-board-fill-1220
+2026-12-20T22:21:36Z dd-7 end stream-dedup-1220 versioniq/thematiq/buildiq/dossiq/openregister/decidiq: 49 duplicates removed, 0 PRs withdrawn (DONE 20/20)
+2026-12-20T22:27:46Z dd-3 start
+2026-12-20T22:28:20Z dd-7 end app-integriq green:yes cov:+5 vitest tests on #4956 perf:0 sig:0
+- 2026-12-20T22:28:20Z dd-7 run-end 33m reason:context-full lanes:coordinator,stream-dedup-1220(DONE),app-integriq
+2026-12-20T22:34:52Z dd-4 start
+2026-12-20T22:37:30Z dd-2 end app-openregister green:#16510 pending (main ratchet) scenarios:covered 1584->1518 missing perf:0 sig:0 units
+- 2026-12-20T22:37:30Z dd-2 run-end 17m reason:other: context large after 66 links across ~35 capabilities; the remaining app-openregister scenarios are mostly browser-only or drift, and the free lanes outside openregister/.github are unreachable from this session lanes:app-openregister
+2026-12-20T22:41:55Z dd-5 start
+2026-12-20T22:43:57Z dd-1 end or-phpmd-size size rules: -5 on 5 classes + batch-15b component edge fixed (#16491 0d4534b4)
+2026-12-20T22:44:49Z dd-3 end app-opencatalogi green:yes scenarios:covered 86->83 uncovered perf:0 sig:0 units (PR opencatalogi#3809)
+- 2026-12-20T22:44:49Z dd-3 run-end 20m(sandbox clock; real time longer) reason:context-full lanes:app-opencatalogi
+2026-12-20T22:46:46Z dd-8 end or-phpmd-coupling CouplingBetweenObjects: 295->290 (5 classes on #16515)
+- 2026-12-20T22:46:46Z dd-8 run-end 43m reason:other: work time used (started 22:02Z; ~10 min of it on the full-lib phpmd scan) lanes:or-phpmd-coupling
+2026-12-20T22:48:51Z dd-6 start
+2026-12-20T23:07:10Z dd-6 end integriq-github-app-connection-1220 integriq#4959 opened (MERGE ON LOCAL GREEN)
+2026-12-20T22:56:10Z dd-7 start
+2026-12-20T22:59:31Z dd-5 end app-openregister green:1 red left (ratchet, #16510 open) scenarios:1539->1505 missing perf:0 done sig:0 units
+- 2026-12-20T22:59:31Z dd-5 run-end 18m reason:context-full lanes:app-openregister
+2026-12-20T23:02:56Z dd-8 start
+2026-12-20T23:14:44Z dd-8 end launchpad-budget-red-1219 re-dispatched 50693349429 after merging main (canary fix)
+2026-12-20T23:12:24Z dd-4 end or-phpmd-size-2 size rules: 16->2 on touched files (10 classes), #16499 de-duplicated vs #16491
+2026-12-20T23:14:01Z dd-1 start
+2026-12-20T23:15:03Z dd-4 end or-phpmd-size-2 size rules: 17->2 on touched files (11 classes), #16499 head 2920ba7d
+- 2026-12-20T23:15:03Z dd-4 run-end 41m reason:other: lane pass done at 40m (11 classes, 4 pushes, PR at the few-pushes-per-run limit); too little run left to set up the next free lane lanes:or-phpmd-size-2
+2026-12-20T23:18:08Z dd-7 end or-phpmd-static StaticAccess: 16->13 (lib scan, branch)
+2026-12-20T23:19:23Z dd-6 end dossiq-docs-connect-jira-github-1220 dossiq#10103 READY
+2026-12-20T23:21:14Z dd-7 end portal-boards-commonground-1220 portaliq#4819 draft (overview headLink, server side)
+2026-12-20T23:21:30Z dd-2 start
+2026-12-20T23:23:48Z dd-1 end portal-demo-seed-fix-1221 portaliq#4820 ready (refusal surfaced; cause not reproduced, waiting on demo rebuild)
+2026-12-20T23:24:06Z dd-1 start cov-decidiq-a-m
+2026-12-20T23:25:49Z dd-6 end or-phpmd-static StaticAccess+BAF: 66->66 (scan only, plan in app-state)
+- 2026-12-20T23:25:49Z dd-6 run-end 39m reason:other: two lanes handed back (integriq#4959 MERGE ON LOCAL GREEN, dossiq#10103 READY); third lane or-phpmd-static had only ~8 min left and #16494 was mid-CI after dd-7's push, so I scanned and planned instead of pushing; every other free lane waits on Ruben or is leased lanes:integriq-github-app-connection-1220,dossiq-docs-connect-jira-github-1220,or-phpmd-static
+2026-12-20T23:28:02Z dd-3 start
+2026-12-20T23:29:15Z dd-1 end cov-decidiq-a-m scenarios:919->914 (decidiq#3129)
+- 2026-12-20T23:29:15Z dd-1 run-end 15m reason:other: two lanes done (portal-demo-seed-fix-1221 waiting on demo rebuild; cov-decidiq-a-m non-browser scenarios exhausted, rest needs a Playwright stack or spec decisions) and context filling lanes:portal-demo-seed-fix-1221,cov-decidiq-a-m
+2026-12-20T23:31:17Z dd-7 end portal-boards-commonground-1220 portaliq#4819 draft: overview headLink server + site side
+- 2026-12-20T23:31:17Z dd-7 run-end 35m reason:other: next free unit is a signed-in portaliq render vs board (NC install + seed + Playwright) that does not fit before the ~45 min mark; both lanes handed back with exact next steps lanes:or-phpmd-static,portal-boards-commonground-1220
+2026-12-20T23:35:02Z dd-4 start
+2026-12-20T23:40:25Z dd-3 end app-openregister green:1 red left (ratchet, #16510 open) scenarios:1476->1454 missing perf:0 sig:0; fix #16522
+- 2026-12-20T23:40:25Z dd-3 run-end 13m reason:other: worked app-openregister until its linkable non-browser scenarios in reach thinned out; context large, notes in app-state lanes:app-openregister
+2026-12-20T23:40:55Z dd-2 end cov-dossiq-a-m scenarios:2911->2773 PR dossiq#10141
+2026-12-20T23:42:01Z dd-5 start
+2026-12-20T23:42:50Z dd-2 end cov-dossiq-n-z scenarios:1157->1146 PR dossiq#10141
+- 2026-12-20T23:42:50Z dd-2 run-end 22m reason:other: two coverage lanes worked (149 scenarios linked, PR dossiq#10141 non-draft); context large after ~200 tool calls, the sandbox clock reads only 22m lanes:cov-dossiq-a-m,cov-dossiq-n-z
+2026-12-20T23:46:53Z dd-8 end or-phpmd-size size: -4 on 4 classes (#16491 585e2273), none new
+2026-12-20T23:48:54Z dd-6 start
+2026-12-20T23:51:03Z dd-4 end or-phpmd-static StaticAccess: 15->11, BooleanArgumentFlag: 43->43 (openregister#16494)
+2026-12-20T23:56:26Z dd-7 start
+2026-12-21T00:03:06Z dd-8 start
+2026-12-21T00:09:59Z dd-5 end or-phpmd-coupling-2 CouplingBetweenObjects: 295->293 (#16524)
+2026-12-21T00:10:15Z dd-4 end or-phpmd-size size rules: -8 on #16491 (59a3ec95), none new
+- 2026-12-21T00:10:15Z dd-4 run-end 35m reason:other: stopped after the third push to #16491 (push-per-PR budget for this run; next free lanes are the same openregister phpmd lists and coordinator is not due) lanes:or-phpmd-static,or-phpmd-size
+2026-12-21T00:14:12Z dd-1 start
+2026-12-21T00:19:53Z dd-8 end app-dossiq green:#10145 open scenarios:2830->2825 perf:0 sig:0
+2026-12-21T00:22:18Z dd-6 end or-phpmd-coupling CouplingBetweenObjects: 238->236 (branch #16521)
+- 2026-12-21T00:22:18Z dd-6 run-end 34m reason:other: composer --prefer-source install + full phpmd scan took ~25m; lane released after 2 fixes lanes:or-phpmd-coupling

@@ -371,3 +371,24 @@
 
 ## 2026-12-20T21:52:20Z cb-7 (opus) stream-dedup-1220
 - feature/test-coverage: #4950 was dirty because both lanes tagged the same scenarios. Merged the base into it and kept the base's tags; one new tag is left (connector-catalog 'new provider appears'), and it is clean now. #4954 duplicates vitest suites the base already has: WITHDRAWN. Most of the 39 scenarios with two tags are requirement-level; 3 are manual, left. refactoring: identical tiny per-controller helpers (refusal, submitted, suspensionContext) left alone.
+
+## 2026-12-20T22:28:20Z dd-7 (opus) app-integriq
+- Goal 1: main 4491afd5 green (42 success, 16 skipped).
+- Goal 2: integriq#4956 (feature/cov-integriq-dd7-20261220 -> feature/test-coverage, non-draft, 2 pushes): 5 tests over SourceFormFields, NotificatiesAbonnementForm, TestSourceModal, DatabaseSourcePanel, each mutation-checked; full vitest 3088 green. Measured coverage before: lines 97.15% (3083 tests).
+- MEASURE: `npm run test:coverage` writes coverage-vitest/coverage-summary.json (~2 min). For one file's missed lines run vitest with --coverage.reporter=json --coverage.include=<file> on the specs that import it and read coverage-final.json statementMap. The remaining gaps are mostly template handlers (v-model, @update:*, @closing): drive them by $emit on the stubbed child, not by calling the method.
+- NOT A GAP: src/registry.js 50% = the lazy () => import() loaders, never run in unit tests by design (registryLazy.spec.js).
+- cb-6's 'NEXT vitest gaps' list is stale: TestSourceModal and EndpointFormFields are covered apart from handlers.
+- NEXT: PromotePreviewModal (lines 123 rebind v-model, 164 override checkbox, 188/203 loading icons, 642 onClose; see promotePreviewModalGolden.spec.js for the mount), DeveloperPortalPage (5 lines), SynchronizationDetailPage (5), outlook/pane.js (5), RuleDetailPage (6), EndpointFormFields (7), SourceFormFields lines 104/249/299/328 (per-user switch, SMS/post field @update).
+
+## 2026-12-20T23:43:41Z rn-1 (sonnet) app-integriq
+- Goal 1: main CI pending on 186981ec, no conflicting PRs.
+- Goal 2 (vitest): fixed the one red test on feature/test-coverage (outlookPaneSignIn, stale since a4c969af). New: promotePreviewModalTemplate.spec.js (6 tests), githubAppCreate.spec.js (9 tests; the component had no spec; mutants killed). Full vitest 3110 OK.
+- BLOCKED: git push refused by auto mode. Work is in accounts/parked/integriq-cov-rn1-20261220.patch. Apply: git checkout -b feature/cov-integriq-rn1-20261220 origin/feature/test-coverage && git am <patch>; push; PR into feature/test-coverage.
+- NEXT vitest gaps (missed statements): EndpointFormFields 9, RuleDetailPage 7, RuleEditorModal 7, AddEndpointRuleModal 7, outlook/pane.js 6, SourceFormFields 6, JobFormFields 6, SaveObjectForm 5, office/pane.js 5.
+## 2026-12-20T23:38Z cb-8 (opus) cov-integriq-a-m
+- integriq#4960 (feature/cov-integriq-a-m-cb8-20261220 -> feature/test-coverage, non-draft): 16 scenarios, a-m gate-19 uncovered 247 -> 231 (check_e2e_coverage.py --mode report on feature/test-coverage 02ad873). New tests: IBabsConnectorServiceTest x2 (poll 404 / 503), IntakeWebhooksConsumerTest form-submission 503 (pins account_lacks_rights: without the code a 503 from the later write refusal kills nothing), DSOControllerTest env-tag now asserts ingest gets environment pre-productie. Each mutation-checked; full tests/Unit 14675, 1 error = tests/Integration/EndoflifeDateLiveSyncTest (live network).
+- CHEAP WINS: Playwright tests that carry a pre-archive '@e2e <change>/<spec>::slug' tag or none while the spec line says 'e2e: tests/e2e/x.spec.ts' (data-residency, course-marketplace, mail-intake fixed). Remaining such lines: database-source (skips without E2E_DB_HOST), lti-platform-launch (test.fixme), consumer-oidc / catalog-bookkeeping-templates (files missing).
+- Spec gaps (code disagrees, not linked): ibabs poll decisions never update the Procest zaak or notify (RISPollJob only logs), besluitenlijst not linked to zaken, no auto retry; NotuBiz no auto refresh / no 'degraded'; dso hoofdzaak/deelzaken/triage handoff absent by design; endpoint-runtime 409 hides endpoint names (ADR-050); flow-orchestration describes the retired FlowRunnerService.
+- SETUP: composer-local route took ~9 min (--prefer-source).
+- 2026-12-20T23:38:55Z cb-8: NEXT for a-m: action-rights-coverage.spec.ts has untagged tests for action-authorization 'an adapter action can be delegated' (grant-to-group not asserted) and 'a team edits mappings but not sources' (non-member READ not asserted): add those asserts + tags and run on a stack. execution-trace endpoint scenarios have no endpoint-pipeline trace test yet.
+- 2026-12-20T23:46:44Z cb-8: integriq#4960 MERGED into feature/test-coverage (16 a-m scenarios).

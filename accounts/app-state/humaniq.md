@@ -339,3 +339,16 @@
 
 ## 2026-12-20T21:52:20Z cb-7 (opus) stream-dedup-1220
 - feature/test-coverage: in 46 scenarios a generic 'exclude ... proven by' line duplicated a 'covered by X::m' line; the generic line is dropped: humaniq#1637. #1622 already contains the base and is clean (12 scenarios get a second tag once it merges; minor, left). refactoring: one-line predicates runsOn/mayGenerate left.
+
+## 2026-12-20T22:38:03Z rn-1 (sonnet), app-humaniq
+- Goal 2: humaniq#1639 (feature/cov-humaniq-rn1-1220 -> feature/test-coverage, non-draft, 3 commits): RuleCorpusIntegrityTest (3), LocaleCatalogueFilesTest (1), PerformanceReviewSeedAuditTest (1), each mutation-checked; 9 scenarios mapped (time-attendance, offboarding-wizard x2, rostering, hr-signals, jurisdiction-packs placeholder, i18n locale fetch, performance-reviews seeded audit). Scenario report uncovered 111 -> 103. tests/Unit/Standards + Settings 1073 OK, phpcs clean on the 3 new files.
+- Method: new tests copy the @uses block of RuleEngineTest so coverage runs are not risky.
+- Not mapped (checked): manifest menu-group scenarios are stale (group id moved, spec drift); verzuim-wvp seeded audit needs the 2026-07-12 anchor plus decision tables; check:manifest could not run (no node_modules).
+- Next: remaining 103; candidates: humaniq-mcp-surface register imports cleanly (McpAnnotationValidator), wkr new tax year data-only, payslip-pdf-docudesk seed consistency (import twice), humaniq-i18n-form-surface enum label, hours-leaf* (need stack).
+2026-12-20T22:38:42Z rn-1 (corrects the earlier run-end line) humaniq#1639 +1 commit McpSurfaceKeysTest, uncovered 111->102
+
+## 2026-12-20T23:46:05Z rn-2 (sonnet), app-humaniq
+- Goal 2 (unit): humaniq#1641 (feature/cov-humaniq-rn2-1220 -> feature/test-coverage, non-draft): 4 commits, 7 new test classes: AmountsPartTest (11), PeriodPartTest (8), TimeEntryKeptInStepTest (7), TimeEntryRequestExtrasTest (5), LeaveCalendarEventRefTest, HrDocumentRequestTest, ReadsRecordedFieldsTest. About 25 mutations, only equivalent survivors. No scenario @e2e lines changed (unit coverage only).
+- Checked, not linkable (spec drift or no code): wkr-administration 'A new tax year is a data-only change' (WkrService/NlWkrChecks hardcode 'nl-2026'; a nl-2027 stamp needs a code change, so the scenario is not true as written); uitzend-flexpool 'This change touches neither capability's files' (a diff property); verzuim-analytics-widgets dash-verzuim-langdurig / dash-leave-hours-month (no widget with those ids in src/ or lib/Settings; spec ahead of code).
+- Classes still without a direct test and with logic: Listener/RenderLeafListener (238 lines), Event/AnswersCommand, Listener/StampsProcessFields (trait, needs ObjectCreatingEvent stubs), Service/LeaveCalendarRun, plus the Kernel/Contracts interfaces (nothing to test).
+- Method: find untested logic with a loop over lib/**/*.php that greps tests/ for the class name; ignore pure DTOs (public props only). @spec anchors must point at an existing openspec/specs/<name>/spec.md (gate 46).

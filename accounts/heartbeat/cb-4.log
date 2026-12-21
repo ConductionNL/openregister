@@ -7,3 +7,9 @@
 - 2026-12-20T21:01:10Z cb-4 run-end 12m reason:other: only gap left on free lanes is laptop/browser-stack bound or spec drift needing decisions; no free lane achievable in remaining time lanes:conduction-boards-gap-1217,app-keepiq
 2026-12-20T21:52:54Z cb-4 start
 2026-12-20T21:53:27Z cb-4 end perf-learniq released, items 0/5, no PR
+2026-12-20T21:54:41Z cb-4 end app-hermiq green:yes scenarios:covered 0 perf:0 sig:0 (unblocked hermiq#2495)
+- 2026-12-20T21:54:41Z cb-4 run-end 14m reason:other: perf-learniq items only re-measures or nextcloud-vue work, app-hermiq had one conflicting PR (fixed) and further SIG/coverage work needs a 7-14 min composer or browser stack that would not finish in the time left; no push-heavy work started lanes:perf-learniq,app-hermiq
+2026-12-20T22:53:08Z cb-4 start
+2026-12-20T23:52:52Z cb-4 start
+2026-12-21T00:01:55Z cb-4 end app-dossiq green:yes scenarios:covered 0 perf:0 sig:3 units
+- 2026-12-21T00:01:55Z cb-4 run-end 10m reason:other: sandbox tool/context budget for a composer stack rebuild each lane; stopped after one refactor PR (dossiq#10144) lanes:app-dossiq

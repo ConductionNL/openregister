@@ -1,1 +1,1 @@
-2026-12-20T21:37:20Z dd-4 launchpad#4563 draft: nc-vue 2.313.0-dev.2 bump, dispatch 50683206121 running
+2026-12-20T23:14:44Z dd-8 canary red on #4563 was inherited (OR#16497 made SystemOperationContext instance-only; main fixed it in 63ea6cf at 21:50Z); merged main into #4563, re-dispatched 50693349429

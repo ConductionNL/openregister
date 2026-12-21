@@ -1,1 +1,1 @@
-2026-12-20T21:49:10Z dd-5 app-humaniq #1622 unblocked; #1636 links 69 scenarios (uncovered 439->370)
+2026-12-20T23:46:34Z rn-2 humaniq#1641: 7 new unit test classes (AmountsPart, PeriodPart, TimeEntryKeptInStep, TimeEntryRequestExtras, LeaveCalendarEventRef, HrDocumentRequest, ReadsRecordedFields), mutation-checked; scenarios unchanged

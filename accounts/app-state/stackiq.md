@@ -282,3 +282,14 @@
 - 2026-12-20T21:46:17Z rn-1 addendum: catalog-integration-leaves 4 more exclusions mapped (stackiq#2897, 6 commits); unverifiable 77 -> 73, no-claim 32.
 - 2026-12-20T21:46:17Z rn-1 run-end 13m reason:other: wall clock shows 13m (the sandbox clock ran slowly against my work); stopped after the cheap map-existing-test batches, the rest needs Newman/stack or spec reading lanes:app-stackiq
 - 2026-12-20T21:46:44Z rn-1: #2897 conflicted with another worker's identical mappings (contract-decision-delegation, catalog-integration-leaves); merged base, took theirs for those two files, now clean. TRAP: two lanes mapped the same spec within the hour; run check_exclusion_evidence.py after fetching feature/test-coverage and pick specs not yet touched.
+
+## 2026-12-20T22:48:39Z rn-2 (sonnet)
+- Goal 1: main db3ada50 green. Goal 2: stackiq#2898 (feature/cov-stackiq-rn2-1220 -> feature/test-coverage, non-draft): mcp-tool-surface 184/199 exclusions name McpFragmentTest methods (green, mutation-checked). Unverifiable 73 -> 65 per checker.
+- Next: remaining unverifiable (org-archimate-export, federated-catalog-sync, open-data-publishing) and no_claim ones.
+- TRAP: composer-local route needs a local composer.lock edit; plain 'composer install' with the local json works (phpunit in vendor/bin).
+
+## 2026-12-21T00:05:44Z cc-4 (sonnet)
+- Goal 1: main bff7b40e checks 12 success, 6 skipped, 4 pending; no open lane PR into feature/test-coverage at start.
+- Goal 2: stackiq#2900 (feature/cov-stackiq-cc4-1220b -> feature/test-coverage, non-draft, clean, 3 commits): 10 exclusions now name tests run green, each class mutation-checked: aangeboden-gebruik-api, archimate-export, archimate-import, gebruik-services, organisatie-service, organization-sync, repair-init, settings-service, sc-handlers, cronjob-context. Unverifiable 65 -> 55, unresolved 0.
+- Next: remaining single-block backend exclusions (settings-admin-controller, contract-expiry-warning, cmdb-export-import, dashboard-views-api, fe-stores, contactpersonen-api), then org-archimate-export, federated-catalog-sync, open-data-publishing, no_claim 30.
+- TRAP: a mutation of a private method survived because tests reach it via reflection on a different method (addUserToGroupWithCheck); mutate the method the test invokes.

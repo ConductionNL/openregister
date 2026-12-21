@@ -505,7 +505,7 @@ case-publish-to-github-1220	1	app-lanes/prompts/case-publish-to-github-1220.md	L
 jira-strippenkaart-shillinq-1220	1	app-lanes/prompts/jira-strippenkaart-shillinq-1220.md	LANE=jira-strippenkaart-shillinq-1220 REPO=jira-migration	opus
 thematiq-new-menu-1220	1	app-lanes/prompts/thematiq-new-menu-1220.md	LANE=thematiq-new-menu-1220 REPO=thematiq	opus
 env-portal-match-1220	1	app-lanes/prompts/env-portal-match-1220.md	LANE=env-portal-match-1220	opus
-integriq-jira-tempo-sync-1220	0	app-lanes/prompts/integriq-jira-tempo-sync-1220.md	LANE=integriq-jira-tempo-sync-1220 REPO=integriq	opus
+integriq-jira-tempo-sync-1220	1	app-lanes/prompts/integriq-jira-tempo-sync-1220.md	LANE=integriq-jira-tempo-sync-1220 REPO=integriq	opus
 keepiq-passwork-import-fixes-1220	1	app-lanes/prompts/keepiq-passwork-import-fixes-1220.md	LANE=keepiq-passwork-import-fixes-1220 REPO=keepiq	opus
 widget-polish-1220	1	app-lanes/prompts/widget-polish-1220.md	LANE=widget-polish-1220 REPO=nextcloud-vue	opus
 thematiq-tasks-new-input-1220	1	app-lanes/prompts/thematiq-tasks-new-input-1220.md	LANE=thematiq-tasks-new-input-1220 REPO=thematiq	opus
@@ -544,3 +544,6 @@ portal-reload-settings-1220	1	app-lanes/prompts/portal-reload-settings-1220.md	L
 portal-seed-1220	2	app-lanes/prompts/portal-seed-1220.md	LANE=portal-seed-1220	opus
 portal-boards-conduction-1220	2	app-lanes/prompts/portal-boards-conduction-1220.md	LANE=portal-boards-conduction-1220	opus
 portal-boards-commonground-1220	2	app-lanes/prompts/portal-boards-commonground-1220.md	LANE=portal-boards-commonground-1220	opus
+vng-demo-env	20	app-lanes/prompts/vng-demo-env.md	LANE=vng-demo-env	opus
+portal-demo-seed-fix-1221	1	app-lanes/prompts/portal-demo-seed-fix-1221.md	LANE=portal-demo-seed-fix-1221	opus
+launchpad-widget-put-stale-1221	1	app-lanes/prompts/launchpad-widget-put-stale-1221.md	LANE=launchpad-widget-put-stale-1221	opus

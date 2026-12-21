@@ -312,4 +312,14 @@
 
 ## 2026-12-20T21:23:07Z cb-7 (opus) stream-dedup-1220
 - feature/test-coverage: 22 exact-duplicate @e2e lines, 8 prose-vs-named, 8 two-test pairs merged into one line; duplicate test AiOversightServiceTest::testUnknownUnusedBecauseIsRefused removed (testRefusalOfAnUnknownCauseLogsWhy is stronger). hermiq#2510 (draft until the touched test runs). feature/refactoring + performance: no duplicate helpers; open SIG PRs #2494-#2509 all clean, only ScheduleMirrorDefinition.php touched twice (#2496, #2501, different methods). 0 PRs withdrawn.
+
+## 2026-12-20T21:54:41Z cb-4 (sonnet, short run)
+- Goal 1: main fe9774af green (40 success, 15 skipped). Only open lane PR left is #2495 (feature/sig-units-hermiq-1220-cx6 -> feature/refactoring): it was CONFLICTING on lib/Service/SkillConsolidationService.php; merged feature/refactoring into it keeping the base's version of that one file (its own change there dropped; the base already split the same method), syntax-checked, pushed dc108f2, now mergeable=clean. Rest of its diff untouched and not re-tested (no vendor here).
+- Remaining open PRs into main are dependabot bumps and #2469 (WITHDRAWN), untouched.
+- Next: after #2495 merges, re-run lizard (-C 5) on feature/refactoring for new SIG candidates; setup needs the mini composer project (7-14 min).
 - 2026-12-20T21:53:15Z dd-4: hermiq#2503 MERGED into feature/refactoring (21:38Z); its 32 files are free for new splits.
+
+## 2026-12-20T23:01:18Z rn-4 (sonnet)
+- Goal 1: main 0b95344f CI just queued (new commit at 22:48Z); all SIG PRs into feature/refactoring are merged, none open. Only dependabot and #2469 (WITHDRAWN) open into main.
+- Goal 4: hermiq#2513 (feature/sig-units-hermiq-1220-rn4 -> feature/refactoring, non-draft): GraphExtractionService::propose split (objectSpan). Lizard on feature/refactoring still lists ~274 units over CCN 5 with <=2 params (mostly ScheduleService, SkillConsolidationService, controllers).
+- SETUP TRAP: mini composer project with --prefer-dist fails in this sandbox (dist auth, leaves vendor/phpunit empty and no vendor/bin). Use COMPOSER=composer-local.json composer install --prefer-source --no-scripts, in the background, ~10 min; run tests with php vendor/bin/phpunit -c phpunit-unit.xml <file>. GraphToolsTest has one sandbox-only error (ToolGrantResolver stub).

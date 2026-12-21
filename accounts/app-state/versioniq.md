@@ -21,3 +21,4 @@
 - 2026-12-20T13:33:28Z rn-1: main green (cf2f1655: Release/Spec/OpenSpec success); #1171 (clean, non-draft) and #1170 (blocked on #1171) await the merge routines; dependabot PRs untouched. Nothing to do: DONE versioniq (coverage tail excepted).
 
 - 2026-12-20T18:25:27Z cc-8 (opus), short check: main cf2f1655 CI/Release/Spec green (#1172 merged). #1171 clean non-draft into feature/test-coverage waits on merge; #1170 promotion draft blocked until #1171 merges; only dependabot PRs otherwise. DONE versioniq (coverage tail excepted).
+- 2026-12-20T22:42:57Z cc-2 (sonnet) short check: main cf2f1655 green, only #1170 promotion draft + dependabot open. DONE versioniq (coverage tail excepted).

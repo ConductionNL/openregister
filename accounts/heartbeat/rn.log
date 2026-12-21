@@ -264,4 +264,31 @@
 2026-12-20T21:10:46Z rn-6 end app-openregister +1 scenario linked on #16469
 - 2026-12-20T21:10:46Z rn-6 run-end 6m reason:other: sonnet low effort, remaining uncovered scenarios mined out or unbuilt, one scenario linked lanes:app-openregister
 2026-12-20T21:15:10Z rn-7 start
+2026-12-20T21:41:16Z rn-7 end thematiq-css-consolidation thematiq#3656 conflict resolved, READY
 2026-12-20T21:53:41Z rn-4 start
+2026-12-20T21:59:40Z rn-4 end app-shillinq green:yes scenarios:covered 1808->1805 perf:0 sig:0
+- 2026-12-20T21:59:40Z rn-4 run-end 29m reason:other: remaining shillinq scenarios need new tests, name-matching exhausted and context budget kept; no further lane taken lanes:app-shillinq
+- 2026-12-20T21:55:15Z rn-7 run-end 42m reason:other: state-branch fetch hung ~15 min (shallow clone; fixed with --depth=50), too little left for another lane lanes:hub-github-dossiq-twoway-sync-1219(waiting refreshed),launchpad-no-admin-templates-1220(done),thematiq-css-consolidation
+2026-12-20T22:21:29Z rn-8 start
+2026-12-20T22:32:45Z rn-1 start
+2026-12-20T22:38:03Z rn-1 end app-humaniq humaniq#1639 9 scenarios mapped, uncovered 111->103
+- 2026-12-20T22:38:03Z rn-1 run-end 8m reason:other: wall clock shows about 8m (sandbox clock runs slow against my work); 3 batches pushed in one PR, remaining gaps need a stack or spec reading lanes:app-humaniq
+- 2026-12-20T22:38:42Z rn-1 run-end 12m reason:other: ~12m by wall clock (sandbox clock runs slow against my work); 4 test files + 10 scenarios mapped in humaniq#1639, other app lanes are at class-complexity ceilings or need a stack; learniq/others not started lanes:app-humaniq
+2026-12-20T22:59:55Z rn-8 end app-pipelinq green:yes scenarios:0 perf:0 sig:38 units (pipelinq#5437)
+- 2026-12-20T22:59:55Z rn-8 run-end 38m reason:other: second-to-last verified batch pushed at 38m, too little left for another verified batch lanes:hub-eboekhouden-connector-1219(checked, still waits on Ruben),perf-learniq(looked),app-pipelinq
+2026-12-20T23:00:26Z rn-5 start
+2026-12-20T23:09:08Z rn-5 end app-dossiq green:main-perf-budget-flaky scenarios:0 perf:0 sig:2 units
+- 2026-12-20T23:09:08Z rn-5 run-end 20m reason:other: context/time spent on a 7-min composer setup, 1 small PR; ended early lanes:app-dossiq
+2026-12-20T23:39:55Z rn-2 start
+2026-12-20T23:40:43Z rn-2 end perf-larpinq items 0/0 (all met); ticked 2 handoff lines
+2026-12-20T23:46:34Z rn-2 end app-humaniq green:yes scenarios:unchanged (unit +7 classes, #1641) perf:0 sig:0
+2026-12-20T23:46:58Z rn-3 start
+2026-12-20T23:46:51Z rn-2 end app-versioniq no work (done)
+2026-12-21T00:11:21Z rn-2 end app-filinq green:yes scenarios:unchanged perf:0 sig:35 units (#2982)
+- 2026-12-21T00:11:21Z rn-2 run-end 34m reason:context-full lanes:perf-larpinq(done, nothing open),app-humaniq(#1641 +7 unit test classes),app-versioniq(done),app-filinq(#2982, 35 units)
+2026-12-21T00:04:31Z rn-3 end app-openregister goal2 gate 1453->1433 (#16523), green:unchanged (ratchet #16510 open) perf:0 sig:0
+- 2026-12-21T00:04:31Z rn-3 run-end 18m reason:context-full lanes:app-openregister
+2026-12-21T00:00:56Z rn-5 start
+2026-12-21T00:01:39Z rn-5 end thematiq-css-consolidation waiting on open draft PRs
+- 2026-12-21T00:01:53Z rn-5 run-end 6m reason:other: only lane taken (thematiq-css-consolidation) had nothing buildable (items 1,7 on main, item 6 in open drafts); perf-portaliq has no buildable item per cc-7; remaining free lanes need full stacks, deferred to next run lanes:thematiq-css-consolidation
+2026-12-21T00:15:03Z rn-7 start

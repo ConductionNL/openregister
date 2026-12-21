@@ -350,3 +350,10 @@
 
 ## 2026-12-20T21:42:52Z cb-7 (opus) stream-dedup-1220
 - feature/test-coverage: one repeated @e2e exclude in app-shell removed: keepiq#2353. Nothing else duplicated; no conflicting PRs.
+
+## 2026-12-20T21:57:46Z cc-4 (sonnet), app-keepiq
+- Goal 1: main 4cf5a467 green (45 success, 16 skipped); #2342-#2346 merged; only dependabot PRs open. Goal 2: keepiq#2354 (into feature/test-coverage) links terraform-provider 'Ephemeral read' and 'Rotate' scenarios to TestTerraformEndToEnd; ran green with Terraform 1.11.4 (download from releases.hashicorp.com works in the sandbox; KEEPIQ_TF_BIN). Left: browser-only scenarios (link-sharing, application-mgmt dashboard) need the Playwright stack; rest is drift per earlier notes.
+
+## 2026-12-20T22:58Z rn-3 (sonnet), app-keepiq, measurement only
+- Goal 1: keepiq main 4cf5a467 all workflows success; only dependabot PRs open (#2285, #2133), none conflicting.
+- Goals 2-4: nothing small left. Remaining uncovered are browser scenarios (link-sharing, application-mgmt dashboard) that need the Nextcloud + seeded vault stack (tests/e2e/ci-seed.sh) and the drift items above. No push to keepiq.

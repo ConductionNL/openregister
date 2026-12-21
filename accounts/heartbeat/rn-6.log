@@ -57,3 +57,12 @@
 2026-12-20T20:08:09Z rn-6 start
 2026-12-20T20:31:54Z rn-6 end app-filinq green:yes scenarios:covered n/a perf:0 done sig:17 units (renderOne, create, boot, resolveNestedReferences, assessFile, attach, mapEntities, normaliseRule, writeAudit, translate, drawOneSeries, decisions, render, readVersionContent, link, drawRows, activePolicy)
 - 2026-12-20T20:31:54Z rn-6 run-end 27m reason:context-full lanes:app-filinq
+2026-12-20T22:07:58Z rn-6 start
+2026-12-20T22:08:42Z rn-6 end app-pipelinq green:yes scenarios:none perf:0 sig:0
+- 2026-12-20T22:08:42Z rn-6 run-end 8m reason:other: context kept short, app-pipelinq already green with nothing conflicting lanes:app-pipelinq
+2026-12-20T23:07:56Z rn-6 start
+2026-12-20T23:34:23Z rn-6 end or-phpmd-coupling-2 CouplingBetweenObjects: 23 classes cleared (#16519)
+- 2026-12-20T23:34:23Z rn-6 run-end 31m reason:other: mixed-type CBO cuts exhausted, remaining CBO classes need real refactors; context getting full lanes:or-phpmd-coupling-2
+2026-12-21T00:08:06Z rn-6 start
+2026-12-21T00:16:25Z rn-6 end or-phpmd-size-2 size: -3 (#16525)
+- 2026-12-21T00:16:25Z rn-6 run-end 45m reason:other: no PHPUnit possible (composer too slow), remaining size classes need tests; context filling lanes:or-phpmd-size-2

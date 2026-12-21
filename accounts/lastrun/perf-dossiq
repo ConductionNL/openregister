@@ -1,1 +1,1 @@
-2026-12-20T21:32:51Z cb-1 perf-dossiq LOOKED bump already in (dev.156); dossiq/44 duplicate left, needs stack; no PR
+2026-12-20T22:26:01Z cc-8 LOOKED: nc-vue #3624 (record-free reads) is in dev.156 which dossiq feature/performance carries (dist checked), so line 30's duplicates are gone; the rest of line 30 (18 grid widgets) waits on Ruben's remedy choice; line 645 dossiq part: load() is registrar-only on feature/performance

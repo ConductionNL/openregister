@@ -309,5 +309,13 @@
 - Branch feature/sig-units-learniq-rc3-1220 head is still 2858905 (my base-version change conflicted: the branch has a different groupsToday).
 - SETUP: /tmp/mini composer with --prefer-source ~5 min, hydra-gates require 1 min; pip install lizard needed.
 
+## 2026-12-20T22:03:08Z cc-3 (sonnet)
+- Goal 1: main 5645880 green, no conflicting PRs. Goal 4: PR learniq#3513 (feature/sig-units-learniq-cc3-1220b -> feature/refactoring, non-draft): PupilNames class split out of FirstTodayReader (delegates kept), marksOf() helper in groupsToday. Today tests 240 green, 2 mutations caught, phpcs clean, no new phpmd finding. Reader class complexity now has room again: retry the blocked units (LearniqAgentTools::gradeSubmission, FirstTodayReader other long units).
+- Setup: mini composer in /tmp/mini needs opis/json-schema too (83 Settings/Listener tests error without it, unrelated); add autoload psr-4 OCA\\Learniq to it and symlink vendor.
+- 2026-12-20T22:03:08Z cc-3 NOTE: an accidental 'git stash' in the learniq clone was popped at once, nothing lost.
 ## 2026-12-20T21:42:52Z cb-7 (opus) stream-dedup-1220
 - No merge-induced duplicates. Identical small helpers (Conference*::row x3, CheckInService::date vs CohortSyncLine::momentOf) are older per-class copies, left. No conflicting PRs.
+
+## 2026-12-20T23:07:41Z cb-6 (sonnet, short run)
+- Goal 1: main 79d07433 (Release, Spec Validation success; CI and Container image still pending at 2026-12-20T23:07:41Z). All lane PRs (#3501-#3515) are merged; only dependabot/chore PRs (#3309-#3316, #3393, #3403) and draft #1888 are open into main, none touched. No code change.
+- Goals 2-4 need the heavy setup (composer mini project ~5-9 min) plus the class-split work named in the rn-6/cc-3 notes; not started this run. Next owner: re-read the completed CI run of main 79d07433 first.

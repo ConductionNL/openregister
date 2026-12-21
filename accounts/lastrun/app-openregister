@@ -1,1 +1,1 @@
-2026-12-20T21:25:38Z cc-7 app-openregister: #16469 conflict resolved (merged base), +31 scenarios linked (credential sharing/broker, object-level-sharing, private scope), head 255a6deb
+2026-12-21T00:21:01Z cc-6 sonnet app-openregister #16526 gate 1432->1407 (merged view), 1 jest pair + 1 phpunit link

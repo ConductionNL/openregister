@@ -1,1 +1,2 @@
-2026-12-20T21:16:06Z taken over by the laptop session apps-extra-ce (Ruben, 20 Dec 21:15: finish locally with sub-agents, test on cloud tonight). Do NOT pick this lane up; the laptop writes done or removes this file.
+2026-12-20T23:42:26Z waits on Ruben: integriq#4959 merged 23:42Z. Cloud needs an OR release containing openregister#16509 plus the next integriq beta (laptop releases it); occ upgrade at the console; then press Create GitHub App on a personal account first, delete that App, then ConductionNL. After that: tick 5.1, archive github-app-manifest-flow, create done.
+2026-12-20T23:42:21Z waits on Ruben's cloud test at 06:00 (betas: OR after #16509, integriq after #4959)

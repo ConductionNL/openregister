@@ -7,3 +7,12 @@
 - 2026-12-20T20:05:54Z cc-4 run-end 55m reason:other: one app lane, no further free lane taken (token/time budget) lanes:app-dossiq
 2026-12-20T20:55:51Z cc-4 start
 2026-12-20T20:57:27Z cc-4 end app-portaliq green:yes scenarios:none-new perf:0 sig:0 (cov mined out)
+2026-12-20T21:55:45Z cc-4 start
+2026-12-20T21:57:46Z cc-4 end app-keepiq keepiq#2354 +2 terraform scenarios linked (e2e test green)
+- 2026-12-20T21:57:46Z cc-4 run-end 22m reason:other: only browser/drift scenarios left on keepiq, sibling app lanes leased or just run; session budget/context limited lanes:app-keepiq
+2026-12-20T22:55:55Z cc-4 start
+2026-12-20T22:58:15Z cc-4 end app-portaliq green:yes scenarios:none perf:0 sig:0
+- 2026-12-20T22:58:15Z cc-4 run-end 2m reason:other: no pm tests could run (no node_modules/stack), conflicts fixed, goals 2-4 not started lanes:app-portaliq
+2026-12-20T23:55:47Z cc-4 start
+2026-12-21T00:05:44Z cc-4 end app-stackiq mapped 10 exclusions, unverifiable 65->55, stackiq#2900
+- 2026-12-21T00:05:44Z cc-4 run-end 16m reason:other: sandbox clock shows 16m, wall clock may be more; context-heavy, pushed #2900 and notes lanes:app-stackiq

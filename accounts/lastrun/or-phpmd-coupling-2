@@ -1,1 +1,1 @@
-2026-12-20T21:54:24Z rn-8 openregister#16504 unblocked: merged origin/main (SubjectRenderer* conflict, took main's injectable-list version), regenerated deptrac areas (ratchet's stale-config failure); unit_ratchet --new-units passes locally; no new refactor this pass
+2026-12-21T00:09:59Z dd-5 #16524 CBO -2 (CorrectionService, FlowTriggerService 18->12), none new
