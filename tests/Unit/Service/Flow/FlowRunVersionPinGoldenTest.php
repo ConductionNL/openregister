@@ -33,6 +33,7 @@ use Throwable;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowRunVersionPin
+ * @uses \OCA\OpenRegister\Service\Flow\FlowDeadEndGate
  * @uses   \OCA\OpenRegister\Service\Flow\FlowLifecycleRefused
  * @uses   \OCA\OpenRegister\Service\Flow\FlowDeadEnd
  * @uses   \OCA\OpenRegister\Service\Flow\FlowDeadEndSteps
