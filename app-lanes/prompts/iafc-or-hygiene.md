@@ -27,5 +27,16 @@ First read `app-lanes/prompts/iafc/COMMON.md` and `iafc/ENGINE-FINDINGS.md` on t
 - **F16:** the run page must say clearly that a run is a dry run (today it shows only "Een testuitvoering").
 - **F18:** the End node throws `FlowStop`, so in a multi-branch flow it ends every branch; only `exit: true` ends one path. Decide and spec it (End ends its own path, or a documented `scope`), and keep `stopped` as a success outcome.
 
+## Group D: the `github` credential provider (found by the GitHub dry run)
+- **Its allow rules miss what a GitHub sync needs:**
+  - `GET /repositories/*`: GitHub's Link-header next page, refused with 403;
+  - `GET /orgs/*`;
+  - `POST /repos/*/issues/*/comments`;
+  - GET, POST and DELETE on `/orgs/*/hooks` and `/orgs/*/hooks/*`.
+  Ruben chose the `generic-bearer` route for now, so this is not blocking. Propose a reviewed rule set in the PR; widening a security scope needs Ruben's yes before merge.
+- **It refuses sessionless calls even for an organisation credential** ("vault→Doriath migration only runs in a user session"), while inject-only credentials work sessionless. Scheduled and webhook runs are sessionless.
+- **The credentials listing (`GET /api/credentials`) shows only personal credentials,** so an admin cannot see or manage the organisation credentials a sync uses. Show them, with their scope, to whoever may manage them.
+- **A deleted credential is soft-deleted with a 730-day retention.** Check whether the stored secret survives the delete. If it does, purge it on delete.
+
 ## Checks
 Per PR: the static stages plus the touched areas' phpunit folders (COMMON.md).
