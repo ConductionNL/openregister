@@ -104,8 +104,7 @@ final class FlowRunPassResolver {
 			return new stdClass();
 		}
 
-		$ref     = new ObjectRef(register: (string)$run->getSubjectRegister(), schema: (string)$run->getSubjectSchema(), id: (string)$run->getSubjectUuid());
-		$subject = $this->resolvers->resolveObject(ref: $ref);
+		$subject = $this->resolvers->resolveObject(ref: $this->subjectRef(run: $run));
 
 		// An object.deleted run can never re-resolve its subject; it walks
 		// the snapshot under `payload` instead (see FlowRun::hasDeletedSubjectSnapshot()).
@@ -120,6 +119,21 @@ final class FlowRunPassResolver {
 
 		return $subject;
 	}//end resolvedSubject()
+
+	/**
+	 * The register, schema and uuid of a run's subject.
+	 *
+	 * @param FlowRun $run The run.
+	 *
+	 * @return ObjectRef
+	 */
+	private function subjectRef(FlowRun $run): ObjectRef {
+		return new ObjectRef(
+			register: (string)$run->getSubjectRegister(),
+			schema: (string)$run->getSubjectSchema(),
+			id: (string)$run->getSubjectUuid()
+		);
+	}//end subjectRef()
 
 	/**
 	 * Whether the run names a subject object.

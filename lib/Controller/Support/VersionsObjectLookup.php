@@ -63,13 +63,13 @@ final class VersionsObjectLookup {
 	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	public function target(array $route, string $caller): ?VersionsTarget {
-		$schemaEntity = null;
 		try {
 			$reg          = $this->registers->find(id: $route[0], _rbac: false, _multitenancy: false);
 			$schemaEntity = $this->schemas->find(id: $route[1], _rbac: false, _multitenancy: false);
-			$object       = $this->objects->find(id: $route[2], options: new ObjectFindOptions(register: $reg, schema: $schemaEntity, render: false, audit: false));
+			$options      = ['register' => $reg, 'schema' => $schemaEntity];
+			$object       = $this->objects->find(id: $route[2], options: new ObjectFindOptions(...$options, render: false, audit: false));
 		} catch (Throwable) {
-			$object = null;
+			return null;
 		}
 
 		if (($object instanceof ObjectEntity) === false || $schemaEntity === null) {
