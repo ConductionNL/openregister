@@ -43,3 +43,5 @@
 - 2026-12-21T14:25:57Z cc-6 run-end 26m reason:context-full-ish/other: setup consumed 15m composer; unblocked stackiq#2914 only lanes:app-stackiq
 2026-12-21T14:25:57Z cc-6 end app-stackiq green:yes(2914 unblocked) scenarios:- perf:0 sig:0
 2026-12-21T15:15:13Z cc-6 start
+2026-12-21T15:15:59Z cc-6 end perf-dossiq no new lever, items 0/2 (blocked on shell/endpoint decision)
+- 2026-12-21T15:15:59Z cc-6 run-end 8m reason:other: perf-dossiq has no unblocked lever (last re-measures 20-21 Dec), no stack built; run ended early, remaining lanes need a full stack build beyond this session's budget lanes:perf-dossiq
