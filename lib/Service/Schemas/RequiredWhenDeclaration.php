@@ -283,7 +283,8 @@ final class RequiredWhenDeclaration {
 	private static function validOperator(array $condition, string $path): string {
 		$operator = ($condition['op'] ?? 'eq');
 		if (is_string($operator) === false || in_array($operator, self::OPERATORS, true) === false) {
-			throw self::refusal(format: self::MSG_BAD_OP, values: [$path, (new RequiredWhenComparison())->text(value: $operator), implode(', ', self::OPERATORS)]);
+			$shown = (new RequiredWhenComparison())->text(value: $operator);
+			throw self::refusal(format: self::MSG_BAD_OP, values: [$path, $shown, implode(', ', self::OPERATORS)]);
 		}
 
 		if (in_array($operator, RequiredWhenComparison::VALUELESS, true) === false && array_key_exists('value', $condition) === false) {
