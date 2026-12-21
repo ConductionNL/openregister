@@ -444,3 +444,10 @@
 ## 2026-12-21T15:03:32Z cc-4 (sonnet) perf-learniq
 - learniq#3551 (feature/perf-learniq-subject-teachers-cc4 -> feature/performance, non-draft): FirstTodayReader::subjectTeachersOfGroups reads all groups' subject teachers in one chunked IN read; ownGroups (lessons/absent/review) and droppedGroupsToday use it. Today unit 254 green, mutation-checked. Not measured live.
 - Next: perYearFor's two unbounded final-grade reads (fails and current overlap: could read fails once); FirstTodayHeadReads group-day.
+
+## 2026-12-21T15:37:47Z rn-1 (sonnet) app-learniq
+- Goal 1: main has no failing checks; promotion #3521 mergeable, all checks green/skipped (blocked only on review).
+- Goal 2: untested-class scan is exhausted (rest are DTOs/registrars); my scan of ParticipantSitePages was a false positive (test exists). Remaining coverage is Playwright (stack needed).
+- Goal 4: learniq#3552 (feature/sig-units-learniq-rn1-1221 -> feature/refactoring, non-draft): ContactHoursService::given split (heldInPeriod, courseIdOf), 4 mutants killed, tests/Unit/Service 4479 OK.
+- SETUP: composer-cloud builds the vendor for /home/user/learniq paths; clone there (a clone under /root has a broken autoloader).
+- Next ccn-17 units: ParentMessages::row, FollowUpFacts::mentorTalksClosing, ExamFacts::resultsPerSitting.
