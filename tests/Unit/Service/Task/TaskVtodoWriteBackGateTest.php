@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\Task\TaskInboxService;
 use OCA\OpenRegister\Service\Task\TaskProjectionService;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate;
+use OCA\OpenRegister\Service\Task\WriteBack\WriteBackPerformer;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusal;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusalAudit;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusalNotice;
@@ -84,19 +85,21 @@ class TaskVtodoWriteBackGateTest extends TestCase {
 
 		$logger = new NullLogger();
 
+		$refusal = new WriteBackRefusal(
+			audit: new WriteBackRefusalAudit(audits: $this->audits, logger: $logger),
+			projections: $this->projections,
+			notice: new WriteBackRefusalNotice(
+				notifier: new NotificationRules(dispatcher: $this->dispatcher, tasks: new TaskTransitionNotifier(dispatcher: $this->dispatcher, rules: new TaskNotificationRules(), inbox: $inbox)),
+				logger: $logger
+			),
+			logger: $logger
+		);
+
 		return new TaskVtodoWriteBackGate(
-			tasks: $this->tasks,
 			resolver: new WriteBackTaskResolver(mapper: $this->mapper, logger: $logger),
 			projector: $this->projector,
-			refusal: new WriteBackRefusal(
-				audit: new WriteBackRefusalAudit(audits: $this->audits, logger: $logger),
-				projections: $this->projections,
-				notice: new WriteBackRefusalNotice(
-					notifier: new NotificationRules(dispatcher: $this->dispatcher, tasks: new TaskTransitionNotifier(dispatcher: $this->dispatcher, rules: new TaskNotificationRules(), inbox: $inbox)),
-					logger: $logger
-				),
-				logger: $logger
-			)
+			refusal: $refusal,
+			performer: new WriteBackPerformer(tasks: $this->tasks, refusal: $refusal)
 		);
 	}
 

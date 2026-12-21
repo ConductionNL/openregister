@@ -459,12 +459,12 @@ class DuplicateController extends Controller {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function fingerprintOf(ReviewedPair $pair): ?string {
 		try {
-			$a = WriteCause::asLookup(fn () => $this->objectService->find(id: $pair->first));
-			$b = WriteCause::asLookup(fn () => $this->objectService->find(id: $pair->second));
+			$a = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $pair->first));
+			$b = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $pair->second));
 		} catch (Throwable $e) {
 			return null;
 		}

@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Command;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationService;
-use OCA\OpenRegister\Service\Anonymisation\EvaluationCorpus;
+use OCA\OpenRegister\Service\Anonymisation\EvaluationCorpusReader;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -150,7 +150,7 @@ class EvaluateDetectorCommand extends Command {
 		}
 
 		try {
-			$corpus = EvaluationCorpus::fromDirectory(directory: $this->corpusDirectory(option: $input->getOption('corpus')));
+			$corpus = $this->container->get(EvaluationCorpusReader::class)->read(directory: $this->corpusDirectory(option: $input->getOption('corpus')));
 
 			return $service->evaluate(corpus: $corpus, method: $method);
 		} catch (InvalidArgumentException $exception) {

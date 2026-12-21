@@ -624,7 +624,7 @@ class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 		$this->deleteHandler->expects($this->never())->method('deleteObject');
 
 		$this->expectException(SharedMasterDataWriteException::class);
-		OrganisationContext::run('org-consumer', static fn () => self::delete($service, flags: false));
+		(new OrganisationContext())->run('org-consumer', static fn () => self::delete($service, flags: false));
 	}
 
 	public function testAnOrganisationContextAsksWithoutAScopeWithTheFlagsOff(): void {
@@ -632,7 +632,7 @@ class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 		$this->deleteHandler->expects($this->never())->method('deleteObject');
 
 		$this->expectException(SharedMasterDataWriteException::class);
-		OrganisationContext::run('org-consumer', static fn () => $service->deleteObject(deletion: new ObjectDeletion(uuid: 'holder-row'), _rbac: false, _multitenancy: false));
+		(new OrganisationContext())->run('org-consumer', static fn () => $service->deleteObject(deletion: new ObjectDeletion(uuid: 'holder-row'), _rbac: false, _multitenancy: false));
 	}
 
 	public function testABulkDeleteAsksOfTheRowsRegisterNotOfAScopeLeftBehind(): void {
@@ -649,7 +649,7 @@ class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 		$service = $this->service(['org-consumer'], self::shared(SharedMasterDataService::SCHEMAS, 2));
 		$this->deleteHandler->expects($this->never())->method('deleteObject');
 
-		$result = OrganisationContext::run(
+		$result = (new OrganisationContext())->run(
 			'org-consumer',
 			static fn () => $service->deleteObjects(uuids: ['holder-row'], _rbac: false, _multitenancy: false)
 		);

@@ -186,7 +186,7 @@ class FlowLocator implements FlowLocatorInterface {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function resolveObject(ObjectRef $ref): ?object {
 		if ($ref->id === '' || $ref->register === '' || $ref->schema === '') {
@@ -208,11 +208,11 @@ class FlowLocator implements FlowLocatorInterface {
 	 *
 	 * @return mixed What the object service returned, or null when it threw.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function findSubject(ObjectRef $ref): mixed {
 		try {
-			return WriteCause::asLookup(fn () => $this->objects()->find(
+			return (new WriteCause())->asLookup(fn () => $this->objects()->find(
 				id: $ref->id,
 				options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema),
 				_rbac: false,

@@ -83,7 +83,7 @@ final class ObjectServiceSystemOwnedTest extends TestCase {
 		$service = $this->service();
 
 		try {
-			ClientWrite::run(save: fn () => $this->enforce(service: $service, object: ['title' => 'Besluit', 'isPublished' => true], create: false));
+			(new ClientWrite())->run(save: fn () => $this->enforce(service: $service, object: ['title' => 'Besluit', 'isPublished' => true], create: false));
 			$this->fail('The client write was not refused');
 		} catch (WriteRuleRefusedException $e) {
 			self::assertSame('isPublished', $e->getViolations()[0]['property']);
@@ -96,13 +96,13 @@ final class ObjectServiceSystemOwnedTest extends TestCase {
 		$this->expectExceptionMessage("'publishedAt' is system-owned");
 
 		$service = $this->service();
-		ClientWrite::run(save: fn () => $this->enforce(service: $service, object: ['title' => 'Nieuw', 'publishedAt' => '2026-12-08'], create: true));
+		(new ClientWrite())->run(save: fn () => $this->enforce(service: $service, object: ['title' => 'Nieuw', 'publishedAt' => '2026-12-08'], create: true));
 	}//end testAClientCannotSetTheFieldOnCreate()
 
 	public function testSendingBackTheStoredValueIsNotAChange(): void {
 		$service = $this->service();
 
-		ClientWrite::run(save: fn () => $this->enforce(service: $service, object: ['title' => 'Nieuwe titel', 'isPublished' => false, 'publishedAt' => null], create: false));
+		(new ClientWrite())->run(save: fn () => $this->enforce(service: $service, object: ['title' => 'Nieuwe titel', 'isPublished' => false, 'publishedAt' => null], create: false));
 		$this->addToAssertionCount(1);
 	}//end testSendingBackTheStoredValueIsNotAChange()
 
@@ -114,7 +114,7 @@ final class ObjectServiceSystemOwnedTest extends TestCase {
 	public function testASaveCausedByTheClientsSaveIsABackendWrite(): void {
 		$service = $this->service();
 
-		ClientWrite::run(
+		(new ClientWrite())->run(
 			save: function () use ($service): void {
 				$this->enforce(service: $service, object: ['title' => 'Besluit'], create: false);
 				// A flow fired by that save publishes the decision.
@@ -125,8 +125,8 @@ final class ObjectServiceSystemOwnedTest extends TestCase {
 	}//end testASaveCausedByTheClientsSaveIsABackendWrite()
 
 	public function testTheFrameIsGoneAfterTheSave(): void {
-		ClientWrite::run(save: static fn () => null);
+		(new ClientWrite())->run(save: static fn () => null);
 
-		self::assertFalse(ClientWrite::claim());
+		self::assertFalse((new ClientWrite())->claim());
 	}//end testTheFrameIsGoneAfterTheSave()
 }//end class

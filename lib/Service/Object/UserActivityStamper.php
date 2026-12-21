@@ -84,7 +84,7 @@ class UserActivityStamper {
 			return false;
 		}
 
-		return WriteCause::current()['cause'] === WriteCause::PERSON;
+		return (new WriteCause())->current()['cause'] === WriteCause::PERSON;
 	}//end isUserWrite()
 
 	/**

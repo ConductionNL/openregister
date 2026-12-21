@@ -335,7 +335,7 @@ final class EntityEditAuditor {
 	 * @return AuditTrail
 	 */
 	private function row(Schema|Register|OrganisationInterface $entity, string $verb, array $changed): AuditTrail {
-		$cause = WriteCause::current();
+		$cause = (new WriteCause())->current();
 
 		$row = new AuditTrail();
 		$row->setUuid(Uuid::v4()->toRfc4122());
