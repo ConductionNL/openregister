@@ -51,7 +51,7 @@ final class OpenAnonymiserExAppTransport {
 	/**
 	 * Issue one signed request to the active OpenAnonymiser ExApp via AppAPI.
 	 *
-	 * @param string|null    $appId The active ExApp id, or null when none is active.
+	 * @param string         $appId The active ExApp id.
 	 * @param AnonymiserCall $call  The route, body parameters and HTTP method.
 	 *
 	 * @return array<string, mixed>|null Decoded JSON response, or null on failure.
@@ -61,8 +61,8 @@ final class OpenAnonymiserExAppTransport {
 	 * @SuppressWarnings(PHPMD.StaticAccess) AppAPI's PublicFunctions is an optional app's class, resolved at call time
 	 * only after class_exists(); constructor injection would fail on every instance without AppAPI.
 	 */
-	public function send(?string $appId, AnonymiserCall $call): ?array {
-		if ($appId === null || $this->publicFunctionsAvailable() === false) {
+	public function send(string $appId, AnonymiserCall $call): ?array {
+		if ($this->publicFunctionsAvailable() === false) {
 			return null;
 		}
 

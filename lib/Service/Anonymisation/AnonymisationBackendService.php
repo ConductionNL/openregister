@@ -481,7 +481,12 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 */
 	#[\Override]
 	public function requestOpenAnonymiser(AnonymiserCall $call): ?array {
-		return (new OpenAnonymiserExAppTransport(logger: $this->logger))->send(appId: $this->resolveActiveExAppId(), call: $call);
+		$appId = $this->resolveActiveExAppId();
+		if ($appId === null) {
+			return null;
+		}
+
+		return (new OpenAnonymiserExAppTransport(logger: $this->logger))->send(appId: $appId, call: $call);
 	}//end requestOpenAnonymiser()
 
 	/**
