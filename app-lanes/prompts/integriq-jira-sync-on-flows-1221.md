@@ -1,3 +1,4 @@
+> **LOCAL, NOT A POOL LANE (Ruben 21 Dec): built on the laptop with sub-agents. No cloud worker leases this.**
 # Lane integriq-jira-sync-on-flows-1221: the Jira and Tempo sync runs as integriq synchronisations and flows
 
 Ruben, 21 Dec 2026: the Jira/Tempo sync must be traceable in integriq itself. Today it is not. Rebuild it on integriq's synchronisations and flows (his choice, over "add tracing to the job" and "run as is, rebuild later"). The cloud migration of Jira waits for this lane.
