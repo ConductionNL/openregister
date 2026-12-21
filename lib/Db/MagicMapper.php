@@ -5876,30 +5876,43 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return $rows[0];
 		}
 
-		$byKey = [];
-		$byUuid = [];
-		foreach ($rows as $row) {
-			$isUuid = strcasecmp((string)($row[self::METADATA_PREFIX . 'uuid'] ?? ''), (string)$identifier) === 0;
-			if ($isUuid === true || $this->rowHasId(row: $row, identifier: $identifier) === true) {
-				$byKey[] = $row;
-			}
-
-			if ($isUuid === true) {
-				$byUuid[] = $row;
-			}
-		}
-
-		if (count($byKey) === 1) {
-			return $byKey[0];
-		}
+		$byUuid = array_values(array_filter($rows, fn (array $row): bool => $this->rowHasUuid(row: $row, identifier: $identifier)));
+		$byKey  = array_values(array_filter($rows, fn (array $row): bool => $this->rowHasKey(row: $row, identifier: $identifier)));
 
 		// "1" can be one object's id and another object's uuid; the uuid is the public identity.
-		if (count($byUuid) === 1) {
-			return $byUuid[0];
+		foreach ([$byKey, $byUuid] as $candidates) {
+			if (count($candidates) === 1) {
+				return $candidates[0];
+			}
 		}
 
 		return null;
 	}//end rowForIdentifier()
+
+	/**
+	 * Whether a row's `_uuid` is the identifier (case-insensitive).
+	 *
+	 * @param array<string, mixed> $row        The matched row.
+	 * @param string|int           $identifier The identifier the caller sent.
+	 *
+	 * @return bool True when the uuid matches.
+	 */
+	private function rowHasUuid(array $row, string|int $identifier): bool {
+		return strcasecmp((string)($row[self::METADATA_PREFIX . 'uuid'] ?? ''), (string)$identifier) === 0;
+	}//end rowHasUuid()
+
+	/**
+	 * Whether a row's `_uuid` or `_id` is the identifier.
+	 *
+	 * @param array<string, mixed> $row        The matched row.
+	 * @param string|int           $identifier The identifier the caller sent.
+	 *
+	 * @return bool True when either key matches.
+	 */
+	private function rowHasKey(array $row, string|int $identifier): bool {
+		return $this->rowHasUuid(row: $row, identifier: $identifier) === true
+			|| $this->rowHasId(row: $row, identifier: $identifier) === true;
+	}//end rowHasKey()
 
 	/**
 	 * Whether a row's `_id` is the identifier, read as the query's id condition reads it.
@@ -10169,22 +10182,42 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$groups    = [];
 		$completed = [];
 		foreach ($entities as $entity) {
-			$item = $this->softDeleteItem(entity: $entity, oldEntities: $oldEntities);
-			if ($item === null) {
+			$outcome = $this->softDeleteOutcome(entity: $entity, oldEntities: $oldEntities);
+			if ($outcome === null) {
 				continue;
 			}
 
-			$done = $this->softDeleteModified(entity: $entity, item: $item);
-			if ($done !== null) {
-				$completed = array_merge($completed, $done);
-				continue;
+			$completed = array_merge($completed, $outcome['done']);
+			if ($outcome['entry'] !== null) {
+				$groups = $this->addToSoftDeleteGroups(groups: $groups, entry: $outcome['entry']);
 			}
-
-			$groups = $this->addToSoftDeleteGroups(groups: $groups, entry: ['entity' => $entity, 'old' => $item['old']]);
 		}
 
 		return [$groups, $completed];
 	}//end partitionSoftDeletes()
+
+	/**
+	 * Decide what a batched soft delete does with one entity.
+	 *
+	 * @param mixed                       $entity      The entity to soft-delete.
+	 * @param array<string, ObjectEntity> $oldEntities Pre-delete snapshots keyed by uuid.
+	 *
+	 * @return array{done: array, entry: array|null}|null Null when skipped; `done` holds deletes the full-row
+	 *     save already completed; `entry` the entity and snapshot still to batch (null when already saved).
+	 */
+	private function softDeleteOutcome(mixed $entity, array $oldEntities): ?array {
+		$item = $this->softDeleteItem(entity: $entity, oldEntities: $oldEntities);
+		if ($item === null) {
+			return null;
+		}
+
+		$done = $this->softDeleteModified(entity: $entity, item: $item);
+		if ($done !== null) {
+			return ['done' => $done, 'entry' => null];
+		}
+
+		return ['done' => [], 'entry' => ['entity' => $entity, 'old' => $item['old']]];
+	}//end softDeleteOutcome()
 
 	/**
 	 * Persist a soft delete whose hook modified the payload through the full-row save.
@@ -10244,33 +10277,53 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			throw new Exception('softDeleteMultipleObjectEntities() expects ObjectEntity instances');
 		}
 
-		$uuid = $entity->getUuid();
-		if ($uuid === null || $uuid === ''
-			|| is_numeric($entity->getRegister()) === false
-			|| is_numeric($entity->getSchema()) === false
-		) {
+		if ($this->hasDeleteIdentity(entity: $entity) === false) {
 			$this->logger->warning(
 				message: '[MagicMapper] Skipping batched soft delete for entity without uuid/register/schema',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $entity->getUuid()]
 			);
 			return null;
 		}
 
-		$oldEntity = ($oldEntities[$uuid] ?? clone $entity);
+		$uuid = $entity->getUuid();
+		return $this->softDeleteHook(entity: $entity, oldEntity: ($oldEntities[$uuid] ?? clone $entity));
+	}//end softDeleteItem()
 
-		// Pre-save hook — parity with the single-object update path.
+	/**
+	 * Whether an entity carries the uuid, register and schema a batched soft delete needs.
+	 *
+	 * @param ObjectEntity $entity The entity to check.
+	 *
+	 * @return bool True when uuid is non-empty and register and schema are numeric.
+	 */
+	private function hasDeleteIdentity(ObjectEntity $entity): bool {
+		$uuid = $entity->getUuid();
+		return $uuid !== null && $uuid !== ''
+			&& is_numeric($entity->getRegister()) === true
+			&& is_numeric($entity->getSchema()) === true;
+	}//end hasDeleteIdentity()
+
+	/**
+	 * Run the pre-save hook of a batched soft delete (parity with the single-object update path).
+	 *
+	 * @param ObjectEntity $entity    The entity to soft-delete.
+	 * @param ObjectEntity $oldEntity Its pre-delete snapshot.
+	 *
+	 * @return array{old: ObjectEntity, modified: array}|null Snapshot and modified data, or null when a hook stopped it.
+	 */
+	private function softDeleteHook(ObjectEntity $entity, ObjectEntity $oldEntity): ?array {
 		$updatingEvent = new ObjectUpdatingEvent(newObject: $entity, oldObject: $oldEntity);
 		$this->eventDispatcher->dispatchTyped($updatingEvent);
 		if ($updatingEvent->isPropagationStopped() === true) {
 			$this->logger->debug(
 				message: '[MagicMapper] Batched soft delete skipped by hook',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $entity->getUuid()]
 			);
 			return null;
 		}
 
 		return ['old' => $oldEntity, 'modified' => $updatingEvent->getModifiedData()];
-	}//end softDeleteItem()
+	}//end softDeleteHook()
 
 	/**
 	 * Run one batched soft-delete UPDATE per magic table.
@@ -12318,24 +12371,38 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return bool False when priming should stop (SQLite, or the batched read failed).
 	 */
 	private function primeCatalogueChunk(array $chunk): bool {
-		try {
-			if ($this->db->getDatabasePlatform() instanceof SqlitePlatform) {
-				return false;
-			}
-
-			$columns = $this->readCatalogueColumns(fullTableNames: array_keys($chunk));
-		} catch (\Throwable $e) {
-			// The one-table path still answers every question; it only costs more queries.
-			$this->logger->debug(
-				message: '[MagicMapper] Batched catalogue read failed, reading tables one by one',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
+		$columns = $this->readCatalogueChunk(chunk: $chunk);
+		if ($columns === null) {
 			return false;
 		}
 
 		$this->recordCatalogueColumns(columns: $columns, chunk: $chunk);
 		return true;
 	}//end primeCatalogueChunk()
+
+	/**
+	 * Read the columns of one chunk of tables from the catalogue.
+	 *
+	 * @param array<string, string> $chunk Lower-cased full table name => unprefixed name.
+	 *
+	 * @return array<string, array{names: array, types: array}>|null Null on SQLite or when the batched read failed.
+	 */
+	private function readCatalogueChunk(array $chunk): ?array {
+		try {
+			if ($this->db->getDatabasePlatform() instanceof SqlitePlatform) {
+				return null;
+			}
+
+			return $this->readCatalogueColumns(fullTableNames: array_keys($chunk));
+		} catch (\Throwable $e) {
+			// The one-table path still answers every question; it only costs more queries.
+			$this->logger->debug(
+				message: '[MagicMapper] Batched catalogue read failed, reading tables one by one',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end readCatalogueChunk()
 
 	/**
 	 * Cache the columns of every chunk table the catalogue read returned.
