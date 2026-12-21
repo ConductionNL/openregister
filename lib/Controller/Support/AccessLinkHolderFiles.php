@@ -36,6 +36,8 @@ use Throwable;
 /**
  * Opens a linked file as an attachment and rewrites a served file descriptor
  * so the holder, who has no account, downloads it through the link.
+ *
+ * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
  */
 final class AccessLinkHolderFiles {
 	/**
@@ -56,6 +58,8 @@ final class AccessLinkHolderFiles {
 	 * @param File|null $file The linked file.
 	 *
 	 * @return StreamResponse|null
+	 *
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	public function attachmentOf(?File $file): ?StreamResponse {
 		if ($file === null) {
@@ -77,6 +81,8 @@ final class AccessLinkHolderFiles {
 	 * @param string               $anchor The anchor from the URL.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	public function withHolderFile(array $body, string $anchor): array {
 		if (isset($body['file']) === true && is_array($body['file']) === true) {

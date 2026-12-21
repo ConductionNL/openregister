@@ -59,7 +59,6 @@ use OCA\OpenRegister\Controller\Support\AccessLinkRefusals;
 use OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle;
 use OCA\OpenRegister\Controller\Support\TrimmedRequestParam;
 use OCA\OpenRegister\Db\AccessLink;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\StoredEntity;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
@@ -241,7 +240,7 @@ class AccessLinkController extends Controller {
 			return $this->refusals->rejected();
 		}
 
-		$this->links->recordUse(link: $link, use: $this->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $object));
+		$this->links->recordUse(link: $link, use: $this->holderRequest->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $object));
 
 		return new JSONResponse(array_merge(['link' => $link->publicDescriptor()], $this->holderFiles->withHolderFile(body: $body, anchor: $anchor)));
 	}//end open()
@@ -277,7 +276,7 @@ class AccessLinkController extends Controller {
 			return $this->refusals->rejected();
 		}
 
-		$this->links->recordUse(link: $act->link, use: $this->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $act->object));
+		$this->links->recordUse(link: $act->link, use: $this->holderRequest->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $act->object));
 
 		return $response;
 	}//end download()
@@ -332,7 +331,7 @@ class AccessLinkController extends Controller {
 			return $this->refusals->badRequest(message: 'The comment could not be saved.');
 		}
 
-		$this->links->recordUse(link: $act->link, use: $this->useOf(act: AccessLinkServiceInterface::ACT_COMMENT, object: $act->object));
+		$this->links->recordUse(link: $act->link, use: $this->holderRequest->useOf(act: AccessLinkServiceInterface::ACT_COMMENT, object: $act->object));
 
 		return new JSONResponse($note, Http::STATUS_CREATED);
 	}//end postComment()
@@ -509,8 +508,8 @@ class AccessLinkController extends Controller {
 	 * @return array<int, mixed>|null The links, or null when the caller may not see the subject's links.
 	 */
 	private function listedFor(string $userId): ?array {
-		$subjectType = $this->stringParam(name: 'subjectType');
-		$subjectId = $this->stringParam(name: 'subjectId');
+		$subjectType = TrimmedRequestParam::read(request: $this->request, name: 'subjectType');
+		$subjectId = TrimmedRequestParam::read(request: $this->request, name: 'subjectId');
 		if ($subjectType === null || $subjectId === null) {
 			return $this->links->listForUser(userId: $userId);
 		}
@@ -601,8 +600,8 @@ class AccessLinkController extends Controller {
 	private function revokedOnSubject(int $id): bool {
 		return $this->subjectLinks->revokeOn(
 			id: $id,
-			subjectType: (string)$this->stringParam(name: 'subjectType'),
-			subjectId: (string)$this->stringParam(name: 'subjectId')
+			subjectType: (string)TrimmedRequestParam::read(request: $this->request, name: 'subjectType'),
+			subjectId: (string)TrimmedRequestParam::read(request: $this->request, name: 'subjectId')
 		);
 	}//end revokedOnSubject()
 
@@ -660,31 +659,4 @@ class AccessLinkController extends Controller {
 
 		return new LinkAct(link: $link, object: $object);
 	}//end admitWithSubject()
-
-	/**
-	 * The audit record of a use of the link, from the caller's address.
-	 *
-	 * @param string            $act    The act (read, comment, ...)
-	 * @param ObjectEntity|null $object The subject acted on
-	 *
-	 * @return AccessLinkUse The use
-	 */
-	private function useOf(string $act, ?ObjectEntity $object): AccessLinkUse {
-		return new AccessLinkUse(
-			act: $act,
-			object: $object,
-			ipAddress: $this->request->getRemoteAddress()
-		);
-	}//end useOf()
-
-	/**
-	 * A trimmed non-empty request parameter, or null.
-	 *
-	 * @param string $name The parameter name.
-	 *
-	 * @return string|null The value, or null.
-	 */
-	private function stringParam(string $name): ?string {
-		return TrimmedRequestParam::read(request: $this->request, name: $name);
-	}//end stringParam()
 }//end class

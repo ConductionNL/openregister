@@ -435,6 +435,10 @@ Controller/ShippedConflictController.php,,Controller,,,,,Configuration
 Controller/SourcesController.php,290,Controller,Service,Service/Controller/SourcesController.php,0,,Integrations
 Controller/SubjectExportController.php,67,Controller,Compliance,Compliance/Controller/SubjectExportController.php,0,,Compliance
 Controller/Support/AccessLinkControllerServices.php,10,Controller,Access,Access/Controller/Support/AccessLinkControllerServices.php,0,,Core
+Controller/Support/AccessLinkHolderFiles.php,10,Controller,Access,Access/Controller/Support/AccessLinkHolderFiles.php,0,,Core
+Controller/Support/AccessLinkHolderRequest.php,10,Controller,Access,Access/Controller/Support/AccessLinkHolderRequest.php,0,,Core
+Controller/Support/AccessLinkMintReader.php,10,Controller,Access,Access/Controller/Support/AccessLinkMintReader.php,0,,Core
+Controller/Support/AccessLinkRefusals.php,10,Controller,Access,Access/Controller/Support/AccessLinkRefusals.php,0,,Core
 Controller/Support/AccessLinkDomain.php,16,Controller,Access,Access/Controller/Support/AccessLinkDomain.php,0,,Core
 Controller/Support/AccessLinkPlatform.php,14,Controller,Access,Access/Controller/Support/AccessLinkPlatform.php,0,,Core
 Controller/Support/ActivityLinksControllerServices.php,,Controller,,,,,Integrations

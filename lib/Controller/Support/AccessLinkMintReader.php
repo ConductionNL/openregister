@@ -41,6 +41,8 @@ use OCP\IUser;
  * THE MINT GUARD IS THE WHOLE ACCESS DECISION for a link: every read through
  * it afterwards runs without a session, so this is where a subject the caller
  * may not publish is turned away.
+ *
+ * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
  */
 final class AccessLinkMintReader {
 	/**
@@ -62,6 +64,8 @@ final class AccessLinkMintReader {
 	 * @param IUser    $user    The caller
 	 *
 	 * @return LinkMintRequest|null The request, or null when the caller may not mint for the subject
+	 *
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
 	public function requestFor(IRequest $request, IUser $user): ?LinkMintRequest {
 		$subjectType = (string)$request->getParam('subjectType', '');
@@ -109,6 +113,8 @@ final class AccessLinkMintReader {
 	 * @param IRequest $request The current request
 	 *
 	 * @return array<int, string> The requested capabilities.
+	 *
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
 	public static function capabilitiesParam(IRequest $request): array {
 		$value = $request->getParam('capabilities', []);

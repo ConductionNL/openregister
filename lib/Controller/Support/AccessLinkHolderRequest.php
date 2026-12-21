@@ -27,11 +27,16 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Sharing\AccessLinkUse;
 use OCA\OpenRegister\Service\Sharing\LinkFile;
 use OCP\IRequest;
 
 /**
- * Reads the holder's password and uploaded file from the request.
+ * Reads the holder's password and uploaded file from the request, and records
+ * a use of the link from the holder's address.
+ *
+ * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
  */
 final class AccessLinkHolderRequest {
 	/**
@@ -52,6 +57,8 @@ final class AccessLinkHolderRequest {
 	 * holder.
 	 *
 	 * @return string|null The password, or null when none was presented.
+	 *
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
 	public function password(): ?string {
 		$header = trim((string)$this->request->getHeader('X-OpenRegister-Link-Password'));
@@ -63,9 +70,29 @@ final class AccessLinkHolderRequest {
 	}//end password()
 
 	/**
+	 * The audit record of a use of the link, from the caller's address.
+	 *
+	 * @param string            $act    The act (read, comment, ...)
+	 * @param ObjectEntity|null $object The subject acted on
+	 *
+	 * @return AccessLinkUse The use
+	 *
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+	 */
+	public function useOf(string $act, ?ObjectEntity $object): AccessLinkUse {
+		return new AccessLinkUse(
+			act: $act,
+			object: $object,
+			ipAddress: $this->request->getRemoteAddress()
+		);
+	}//end useOf()
+
+	/**
 	 * The uploaded file, or why the request does not carry one.
 	 *
 	 * @return LinkFile|string The file, or the message for a 400 when the name or content is missing or unreadable
+	 *
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
 	public function uploadedFile(): LinkFile | string {
 		$fileName = TrimmedRequestParam::read(request: $this->request, name: 'name');
