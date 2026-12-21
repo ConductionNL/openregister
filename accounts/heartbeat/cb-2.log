@@ -11,3 +11,5 @@
 2026-12-20T23:40:01Z cb-2 end app-decidiq green:yes scenarios:no change perf:0 sig:0
 - 2026-12-20T23:40:01Z cb-2 run-end 1m reason:other: cb is the coordinating account, 5h window at 39% against its 40% reserve stop, so the run stayed short; main green and no conflicts on decidiq lanes:app-decidiq
 2026-12-21T00:39:03Z cb-2 start
+2026-12-21T00:39:58Z cb-2 end app-pipelinq green:yes scenarios:no change perf:0 sig:0
+- 2026-12-21T00:39:58Z cb-2 run-end 15m reason:other: cb coordinating account on its 40% 5h reserve, no code written; main green on pipelinq lanes:app-pipelinq
