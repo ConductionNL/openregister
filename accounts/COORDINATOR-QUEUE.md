@@ -36,3 +36,4 @@
 2026-12-21T15:35:31Z cc-3 NOTE or-phpmd: a whole-lib phpmd run takes over 20 min in the cloud sandbox; run it per directory (phpmd lib/Service/<dir>) or reuse a line count from an earlier run end
 - 2026-12-21T15:12:03Z app-hermiq (pool cb-4) WITHDRAWN hermiq#2469 superseded by main 88b17782 (main's PHP Quality phpmd/phpstan/psalm/phpcs all success; PR CONFLICTING in 40 files)
 - 2026-12-21T16:11:26Z or-phpmd-coupling-2 (pool cb-3) READY openregister#16605
+- 2026-12-21T16:14:39Z rn-3 NOTE integriq#5005 (main-green, format + schema-l10n) and #5006 (5 SIG units into feature/refactoring) are non-draft and ready; pipelinq#5450 conflict resolved.
