@@ -173,7 +173,7 @@ class InstanceSetEncryption {
 		$plain = self::plainStream(json: $json);
 		$file  = fopen($path, 'wb');
 		try {
-			$this->withKey(entry: $entry, fileHeader: null, work: self::writeWork(plain: $plain, file: $file));
+			$this->withKey(entry: $entry, fileHeader: null, work: (new EncryptedSetFiles())->writing(plain: $plain, file: $file));
 		} catch (\Throwable $error) {
 			fclose($file);
 			unlink($path);
@@ -203,20 +203,6 @@ class InstanceSetEncryption {
 
 		return $plain;
 	}//end plainStream()
-
-	/**
-	 * The work that encrypts the plain stream into the file under a key and header.
-	 *
-	 * @param resource $plain The plain stream.
-	 * @param resource $file  The encrypted file, open for writing.
-	 *
-	 * @return callable(string, EncryptedSetHeader): void
-	 */
-	private static function writeWork($plain, $file): callable {
-		return static function (string $key, EncryptedSetHeader $header) use ($plain, $file): void {
-			(new EncryptedSetFiles())->write(plain: $plain, file: $file, key: $key, header: $header);
-		};
-	}//end writeWork()
 
 	/**
 	 * Read an encrypted set file as JSON text: verified to its final chunk first (D-4), then decrypted.

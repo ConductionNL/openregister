@@ -35,20 +35,20 @@ namespace OCA\OpenRegister\Service\Exchange;
 final class EncryptedSetFiles {
 
 	/**
-	 * Encrypt a plain stream into an open file under a key and header.
+	 * The work that encrypts a plain stream into an open file under a key and header.
 	 *
-	 * @param resource           $plain  The plain stream.
-	 * @param resource           $file   The encrypted file, open for writing.
-	 * @param string             $key    The set key.
-	 * @param EncryptedSetHeader $header The file's header.
+	 * @param resource $plain The plain stream.
+	 * @param resource $file  The encrypted file, open for writing.
 	 *
-	 * @return void
+	 * @return callable(string, EncryptedSetHeader): void
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
 	 */
-	public function write($plain, $file, string $key, EncryptedSetHeader $header): void {
-		(new EncryptedSetWriter())->write(plain: $plain, encrypted: $file, key: $key, header: $header);
-	}//end write()
+	public function writing($plain, $file): callable {
+		return static function (string $key, EncryptedSetHeader $header) use ($plain, $file): void {
+			(new EncryptedSetWriter())->write(plain: $plain, encrypted: $file, key: $key, header: $header);
+		};
+	}//end writing()
 
 	/**
 	 * Read an encrypted file as plain text: verified to its final chunk first, then decrypted.
