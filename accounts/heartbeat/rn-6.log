@@ -97,3 +97,5 @@
 2026-12-21T16:08:24Z rn-6 start
 2026-12-21T16:24:40Z rn-6 end app-pipelinq green:fixes-pending(#5450,#5473) scenarios:covered 2067->2053 uncovered perf:0 sig:0
 2026-12-21T16:24:40Z rn-6 run-end 16m reason:context-full lanes:app-pipelinq
+2026-12-21T19:08:21Z rn-6 start
+2026-12-21T19:08:21Z rn-6 budget-stop ?/99
