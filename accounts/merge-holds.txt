@@ -1,12 +1,12 @@
-# PRs the pool merge held at 2026-12-21T06:34:48Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-21T06:45:32Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 buildiq#2539 not mergeable (CONFLICTING)
 dossiq#10150 new red: PHP Quality (phpcs);
+dossiq#10167 not mergeable (CONFLICTING)
 dossiq#10168 not mergeable (CONFLICTING)
 filinq#2988 new red: PHP Quality (phpcs) PHP Quality (phpstan);
 hermiq#2516 new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, pgsql);
 hermiq#2521 not mergeable (CONFLICTING)
 humaniq#1649 not mergeable (CONFLICTING)
-integriq#4971 not mergeable (CONFLICTING)
 integriq#4972 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
 larpinq#1408 not mergeable (CONFLICTING)
 launchpad#4577 new red: PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, mysql) PHPUnit (PHP 8.4, NC stable35, pgsql) PHPUnit (PHP 8.4, NC stable35, sqlite);
@@ -21,6 +21,7 @@ portaliq#4800 not mergeable (CONFLICTING)
 portaliq#4846 not mergeable (CONFLICTING)
 portaliq#4847 not mergeable (CONFLICTING)
 shillinq#4085 not mergeable (CONFLICTING)
+shillinq#4086 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
 stackiq#2908 not mergeable (CONFLICTING)
 thematiq#3664 new red: PHPUnit (PHP 8.4, NC stable35, pgsql, shard 5 of 6) PHPUnit shards;
 thematiq#3667 new red: PHP Quality (phpmd) PHPUnit shards;
