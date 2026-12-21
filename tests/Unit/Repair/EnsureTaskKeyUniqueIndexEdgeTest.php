@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
+use LogicException;
 use OCA\OpenRegister\Repair\EnsureTaskKeyUniqueIndex;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -170,4 +171,18 @@ class EnsureTaskKeyUniqueIndexEdgeTest extends TestCase {
 
 		(new EnsureTaskKeyUniqueIndex(db: $db, appConfig: $config, logger: new NullLogger()))->run($output);
 	}//end testAMissingTableIsLeftAlone()
+
+	/**
+	 * A connection that is not Nextcloud's own adapter has no server connection to change the schema on.
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaNeedsNextcloudsOwnConnection(): void {
+		$step = new EnsureTaskKeyUniqueIndex(db: $this->db(), appConfig: $this->appConfig(), logger: new NullLogger());
+
+		$this->expectException(LogicException::class);
+		$this->expectExceptionMessage("A targeted schema change needs Nextcloud's own database connection.");
+
+		(new ReflectionMethod($step, 'schema'))->invoke($step);
+	}//end testTheSchemaNeedsNextcloudsOwnConnection()
 }//end class

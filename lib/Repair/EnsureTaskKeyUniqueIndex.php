@@ -32,6 +32,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
+use LogicException;
+use OC\DB\Connection;
+use OC\DB\ConnectionAdapter;
 use OCA\OpenRegister\Migration\TargetedSchemaChange;
 use OCA\OpenRegister\Migration\Version1Date20261024120000;
 use OCP\DB\ISchemaWrapper;
@@ -201,10 +204,25 @@ class EnsureTaskKeyUniqueIndex implements IRepairStep {
 	 * @return ISchemaWrapper
 	 */
 	protected function schema(): ISchemaWrapper {
-		$this->change = TargetedSchemaChange::onTheServer();
+		$this->change = new TargetedSchemaChange(connection: $this->serverConnection());
 
 		return $this->change->wrapper();
 	}//end schema()
+
+	/**
+	 * Nextcloud's own connection behind the injected one: what a targeted change runs on.
+	 *
+	 * @return Connection
+	 *
+	 * @throws LogicException When the injected connection is not Nextcloud's adapter.
+	 */
+	private function serverConnection(): Connection {
+		if ($this->db instanceof ConnectionAdapter) {
+			return $this->db->getInner();
+		}
+
+		throw new LogicException('A targeted schema change needs Nextcloud\'s own database connection.');
+	}//end serverConnection()
 
 	/**
 	 * Run the statements the changes to schema() call for.
