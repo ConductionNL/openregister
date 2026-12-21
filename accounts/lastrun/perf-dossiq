@@ -1,1 +1,1 @@
-2026-12-20T22:26:01Z cc-8 LOOKED: nc-vue #3624 (record-free reads) is in dev.156 which dossiq feature/performance carries (dist checked), so line 30's duplicates are gone; the rest of line 30 (18 grid widgets) waits on Ruben's remedy choice; line 645 dossiq part: load() is registrar-only on feature/performance
+2026-12-21T03:40:34Z dd-3 MEASURED: 645 dossiq part met (+3 requests, pooled 376 -> 407 ms Dashboard); line 59 re-measured (levers b/d gone, a/e shell boot left); line 30 waits on Ruben
