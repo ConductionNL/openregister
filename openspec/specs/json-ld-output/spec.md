@@ -147,6 +147,7 @@ resolvable against `@vocab`; invalid mappings rejected with 400).
 - WHEN the schema is saved via the schemas API
 - THEN the request fails with 400 and a structured validation error
 - AND the stored schema configuration is unchanged
+- @e2e exclude schema validation with no screen of its own; asserted by phpunit:Controller\SchemasControllerJsonLdMappingTest::testUpdateRejectsInvalidMappingAndWritesNothing and phpunit:Controller\SchemasControllerJsonLdMappingTest::testCreateRejectsInvalidMapping
 
 ### Requirement: Registers MUST expose dereferenceable `@context` document endpoints
 
