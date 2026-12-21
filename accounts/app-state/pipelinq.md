@@ -321,6 +321,11 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - Looked at and not linkable (UI-only or partial): bsn-validatie, crm-workflow-automation (n8n not built), callback-management, contactmomenten-rapportage, customer-360 summary, appointment-booking.
 - METHOD note: title fuzzy-matching ran dry in a-m (about 1 in 6 holds). The HTTP/refusal filter (THEN mentions 40x/refused, no UI words) gave the better batch-2 hits.
 
+## 2026-12-21T01:59:55Z cb-4 (sonnet, app-pipelinq), goal 4
+- Goal 1: main 61da3e2f CI queued, no failures; open PRs only dependabot, #5443, #5445 (cov); none conflicting.
+- pipelinq#5446 (feature/refactor-pipelinq-lizard-units-cb4-20261221 -> feature/refactoring, non-draft): 13 units split (PortalTokenService::verify, CronExpressionHelper::shapeOf, ForecastService::computeAccuracyScore, EncryptionService::vaultDecryptionKeys, ZgwRegisterAccess::toArray, TaskRecurrence::nextDeadline, QuoteSigningDocument::findPdf, RelationshipEndsGuard::kindOf, OrganisationEnrichmentService::lookUp, ContactVcardWriterService::findCardUri, TicketRelationsListener::appTitle, BookingMinutes::isOnVacation, ContactPhotoReader::text). Ratchet 28 units 0 findings; phpmd/psalm/phpcs clean.
+- NOTE: the cloud session needs add_repo for ConductionNL/pipelinq (scope was only openregister and .github); then clone fine.
+- Next units: TimeBillingHandoffService::fetchClient, SlaPolicyStore::serialise, WeeklyReviewNumbers::mail, ContactCaptureController::photoBytes, BlastService::resolveAudience, MigrateAvgVerzoekenToOrDsar::outcomeWithoutWrite, plus the NLOC>15 list.
 ## 2026-12-21T01:57:05Z dd-3 (opus, cov-pipelinq-n-z)
 - 3 n-z scenarios pushed onto pipelinq#5445 (one PR per run; non-draft, clean): project-portfolio admin-only routes (new EstimationScaleControllerAccessTest), social-accounts colleague refusal, notifications-activity deal lost. n-z uncovered 964 -> 961 (app 2187 -> 2184). Full tests/Unit 11854 OK, vitest 6302 OK.
 - Drift (n-z, not linkable): pos-barcode-scan lookup shape (no variant/status keys); pos-payment refund of an unsettled sale is 400, not 422; whatsapp/sms invalid signature is 400, not 401; request-management has no 'Referenced client not found'; pipeline-insights weighted value is only proven on the MCP forecast tool, not the widget.

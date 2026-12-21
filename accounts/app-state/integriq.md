@@ -396,3 +396,8 @@
 ## 2026-12-21T01:02:21Z cb-5 (sonnet) app-integriq
 - Goal 1: main 44e5bb3e CI red on 2 jobs: vitest outlookPaneSignIn (stale assertion) and phpcs line length in GitHubAppSyncWiring.php. Fixed in integriq#4962 (feature/fix-main-green-integriq-20261221 -> main, non-draft, local vitest green).
 - rn-1's parked patch: its outlookPaneSignIn hunk is now in #4962; its other two test commits (promotePreviewModalTemplate, githubAppCreate) are still unpushed in accounts/parked/integriq-cov-rn1-20261220.patch.
+
+## 2026-12-21T02:12:41Z cc-6 (sonnet) app-integriq
+- Goal 1: main 6a0387fc CI jobs all success/skipped. #4884 (0.6.0-dev chore) was CONFLICTING (info.xml, openapi.json version lines): merged main in, kept 0.6.0-dev, pushed.
+- Goal 2: integriq#4965 (feature/cov-integriq-cc6-20261221 -> feature/test-coverage, non-draft): rn-1 parked specs applied (promotePreviewModalTemplate, githubAppCreate, outlook sign-in); 28 tests green, prettier/eslint clean.
+- NEXT: EndpointFormFields 9, RuleDetailPage 7, RuleEditorModal 7, AddEndpointRuleModal 7, outlook/pane.js 6, JobFormFields 6, SaveObjectForm 5, office/pane.js 5.
