@@ -1889,3 +1889,4 @@
 2026-12-21T04:31:47Z cb-1 start
 2026-12-21T04:33:55Z cb-1 end app-larpinq green:1 PR scenarios:none perf:0 sig:0
 - 2026-12-21T04:33:55Z cb-1 run-end 15m reason:other: only the larpinq format fix was found; the repo-add overhead and session budget made me stop early lanes:app-larpinq
+2026-12-21T04:46:04Z cb-3 start
