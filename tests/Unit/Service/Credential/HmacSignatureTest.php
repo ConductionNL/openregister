@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
+use OCA\OpenRegister\Service\Credential\HmacScheme;
 use OCA\OpenRegister\Service\Credential\HmacSignature;
 use PHPUnit\Framework\TestCase;
 
@@ -28,23 +29,23 @@ class HmacSignatureTest extends TestCase {
 		foreach (HmacSignature::ALGORITHMS as $algorithm) {
 			$raw = hash_hmac($algorithm, self::MESSAGE, self::KEY, true);
 
-			$this->assertTrue((new HmacSignature($algorithm, 'hex', self::MESSAGE, bin2hex($raw)))->matches(self::KEY), $algorithm);
-			$this->assertTrue((new HmacSignature($algorithm, 'hex', self::MESSAGE, strtoupper(bin2hex($raw))))->matches(self::KEY), $algorithm);
-			$this->assertTrue((new HmacSignature($algorithm, 'base64', self::MESSAGE, base64_encode($raw)))->matches(self::KEY), $algorithm);
-			$this->assertFalse((new HmacSignature($algorithm, 'hex', self::MESSAGE, bin2hex($raw)))->matches('other-key'), $algorithm);
+			$this->assertTrue(self::signature($algorithm, 'hex', bin2hex($raw))->matches(self::KEY), $algorithm);
+			$this->assertTrue(self::signature($algorithm, 'hex', strtoupper(bin2hex($raw)))->matches(self::KEY), $algorithm);
+			$this->assertTrue(self::signature($algorithm, 'base64', base64_encode($raw))->matches(self::KEY), $algorithm);
+			$this->assertFalse(self::signature($algorithm, 'hex', bin2hex($raw))->matches('other-key'), $algorithm);
 		}
 	}//end testHexAndBase64InEveryAlgorithm()
 
 	public function testAnythingMalformedMatchesNothing(): void {
 		$hex = hash_hmac('sha256', self::MESSAGE, self::KEY);
 
-		$this->assertFalse((new HmacSignature('md5', 'hex', self::MESSAGE, hash_hmac('md5', self::MESSAGE, self::KEY)))->matches(self::KEY));
-		$this->assertFalse((new HmacSignature('sha256', 'binary', self::MESSAGE, $hex))->matches(self::KEY));
-		$this->assertFalse((new HmacSignature('sha256', 'hex', self::MESSAGE, ''))->matches(self::KEY));
-		$this->assertFalse((new HmacSignature('sha256', 'hex', self::MESSAGE, 'zz' . substr($hex, 2)))->matches(self::KEY));
-		$this->assertFalse((new HmacSignature('sha256', 'base64', self::MESSAGE, '***'))->matches(self::KEY));
-		$this->assertFalse((new HmacSignature('sha256', 'hex', self::MESSAGE, $hex))->matches(''));
-		$this->assertFalse((new HmacSignature('sha256', 'hex', self::MESSAGE, $hex, 'somethingElse'))->matches(self::KEY));
+		$this->assertFalse(self::signature('md5', 'hex', hash_hmac('md5', self::MESSAGE, self::KEY))->matches(self::KEY));
+		$this->assertFalse(self::signature('sha256', 'binary', $hex)->matches(self::KEY));
+		$this->assertFalse(self::signature('sha256', 'hex', '')->matches(self::KEY));
+		$this->assertFalse(self::signature('sha256', 'hex', 'zz' . substr($hex, 2))->matches(self::KEY));
+		$this->assertFalse(self::signature('sha256', 'base64', '***')->matches(self::KEY));
+		$this->assertFalse(self::signature('sha256', 'hex', $hex)->matches(''));
+		$this->assertFalse(self::signature('sha256', 'hex', $hex, 'somethingElse')->matches(self::KEY));
 	}//end testAnythingMalformedMatchesNothing()
 
 	public function testSelectorsPickTheKey(): void {
@@ -52,11 +53,11 @@ class HmacSignatureTest extends TestCase {
 		$document = (string)json_encode(['webhookSecret' => self::KEY, 'other' => 'x']);
 		$several  = (string)json_encode(['a' => 'first', 'b' => self::KEY]);
 
-		$this->assertTrue((new HmacSignature('sha256', 'hex', self::MESSAGE, $hex, 'jsonMember:webhookSecret'))->matches($document));
-		$this->assertFalse((new HmacSignature('sha256', 'hex', self::MESSAGE, $hex, 'jsonMember:other'))->matches($document));
-		$this->assertFalse((new HmacSignature('sha256', 'hex', self::MESSAGE, $hex))->matches($document));
-		$this->assertTrue((new HmacSignature('sha256', 'hex', self::MESSAGE, $hex, 'anyJsonValue'))->matches($several));
-		$this->assertFalse((new HmacSignature('sha256', 'hex', self::MESSAGE, $hex, 'anyJsonValue'))->matches(self::KEY));
+		$this->assertTrue(self::signature('sha256', 'hex', $hex, 'jsonMember:webhookSecret')->matches($document));
+		$this->assertFalse(self::signature('sha256', 'hex', $hex, 'jsonMember:other')->matches($document));
+		$this->assertFalse(self::signature('sha256', 'hex', $hex)->matches($document));
+		$this->assertTrue(self::signature('sha256', 'hex', $hex, 'anyJsonValue')->matches($several));
+		$this->assertFalse(self::signature('sha256', 'hex', $hex, 'anyJsonValue')->matches(self::KEY));
 	}//end testSelectorsPickTheKey()
 
 	public function testKnownSelectors(): void {
@@ -66,4 +67,18 @@ class HmacSignatureTest extends TestCase {
 		$this->assertFalse(HmacSignature::isKnownSelector('jsonMember: '));
 		$this->assertFalse(HmacSignature::isKnownSelector('firstJsonValue'));
 	}//end testKnownSelectors()
+
+	/**
+	 * A signature over MESSAGE.
+	 *
+	 * @param string $algorithm The algorithm.
+	 * @param string $encoding  The encoding.
+	 * @param string $given     The claimed signature.
+	 * @param string $selector  The secret selector.
+	 *
+	 * @return HmacSignature
+	 */
+	private static function signature(string $algorithm, string $encoding, string $given, string $selector = 'plain'): HmacSignature {
+		return new HmacSignature(new HmacScheme($algorithm, $encoding, $selector), self::MESSAGE, $given);
+	}//end signature()
 }//end class

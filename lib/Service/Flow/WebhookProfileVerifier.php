@@ -105,13 +105,7 @@ class WebhookProfileVerifier {
 				credentialId: $profile->credentialRef,
 				appId: self::APP_ID,
 				actingUserId: $actingUserId,
-				signature: new HmacSignature(
-					algorithm: $profile->rule->algorithm,
-					encoding: $profile->rule->encoding,
-					message: $message,
-					given: $given,
-					secretSelector: $profile->rule->secretSelector
-				)
+				signature: new HmacSignature(scheme: $profile->rule->scheme, message: $message, given: $given)
 			)
 		);
 	}//end verify()

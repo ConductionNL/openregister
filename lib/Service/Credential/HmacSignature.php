@@ -67,18 +67,14 @@ final class HmacSignature {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $algorithm      One of {@see ALGORITHMS}.
-	 * @param string $encoding       One of {@see ENCODINGS}.
-	 * @param string $message        The exact bytes that were signed.
-	 * @param string $given          The signature the caller claims, encoded, without any prefix.
-	 * @param string $secretSelector How the key is picked out of the stored secret.
+	 * @param HmacScheme $scheme  The algorithm, encoding and secret selector.
+	 * @param string     $message The exact bytes that were signed.
+	 * @param string     $given   The signature the caller claims, encoded, without any prefix.
 	 */
 	public function __construct(
-		public readonly string $algorithm,
-		public readonly string $encoding,
+		public readonly HmacScheme $scheme,
 		public readonly string $message,
 		public readonly string $given,
-		public readonly string $secretSelector = self::SELECT_PLAIN,
 	) {
 	}//end __construct()
 
@@ -111,13 +107,14 @@ final class HmacSignature {
 	 */
 	public function matches(#[SensitiveParameter] string $stored): bool {
 		$given = $this->decodedGiven();
-		if ($given === null || in_array($this->algorithm, self::ALGORITHMS, true) === false) {
+		$algorithm = $this->scheme->algorithm;
+		if ($given === null || in_array($algorithm, self::ALGORITHMS, true) === false) {
 			return false;
 		}
 
 		$matched = false;
 		foreach ($this->keysOf(stored: $stored) as $key) {
-			$matched = hash_equals(hash_hmac($this->algorithm, $this->message, $key, true), $given) || $matched;
+			$matched = hash_equals(hash_hmac($algorithm, $this->message, $key, true), $given) || $matched;
 		}
 
 		return $matched;
@@ -134,7 +131,7 @@ final class HmacSignature {
 			return null;
 		}
 
-		$decoded = match ($this->encoding) {
+		$decoded = match ($this->scheme->encoding) {
 			'hex' => self::fromHex(value: $given),
 			'base64' => base64_decode($given, true),
 			default => false,
@@ -169,7 +166,7 @@ final class HmacSignature {
 	 * @return list<string>
 	 */
 	private function keysOf(#[SensitiveParameter] string $stored): array {
-		if ($this->secretSelector === self::SELECT_PLAIN) {
+		if ($this->scheme->secretSelector === self::SELECT_PLAIN) {
 			return array_values(array_filter([$stored], static fn (string $key): bool => $key !== ''));
 		}
 
@@ -179,10 +176,10 @@ final class HmacSignature {
 		}
 
 		$candidates = [];
-		if ($this->secretSelector === self::SELECT_ANY_JSON_VALUE) {
+		if ($this->scheme->secretSelector === self::SELECT_ANY_JSON_VALUE) {
 			$candidates = array_values($document);
-		} elseif (self::isKnownSelector(selector: $this->secretSelector) === true) {
-			$candidates = [($document[trim(substr($this->secretSelector, strlen(self::SELECT_JSON_MEMBER)))] ?? null)];
+		} elseif (self::isKnownSelector(selector: $this->scheme->secretSelector) === true) {
+			$candidates = [($document[trim(substr($this->scheme->secretSelector, strlen(self::SELECT_JSON_MEMBER)))] ?? null)];
 		}
 
 		return array_values(array_filter($candidates, static fn (mixed $key): bool => is_string($key) === true && $key !== ''));

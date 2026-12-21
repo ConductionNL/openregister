@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\Credential\HmacScheme;
 use OCA\OpenRegister\Service\Credential\HmacSignature;
 use OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions;
 
@@ -103,12 +104,15 @@ final class WebhookVerificationProfile {
 		}
 
 		$credentialRef = self::requiredText(profile: $profile, key: 'credentialRef');
-		$rule = new HmacSignatureRule(
+		$scheme = new HmacScheme(
 			algorithm: self::oneOf(profile: $profile, key: 'algorithm', allowed: HmacSignature::ALGORITHMS, default: 'sha256'),
 			encoding: self::oneOf(profile: $profile, key: 'encoding', allowed: HmacSignature::ENCODINGS, default: 'hex'),
-			header: self::requiredText(profile: $profile, key: 'header'),
-			prefix: (string)($profile['prefix'] ?? ''),
 			secretSelector: self::selector(profile: $profile)
+		);
+		$rule   = new HmacSignatureRule(
+			scheme: $scheme,
+			header: self::requiredText(profile: $profile, key: 'header'),
+			prefix: (string)($profile['prefix'] ?? '')
 		);
 
 		return new self(

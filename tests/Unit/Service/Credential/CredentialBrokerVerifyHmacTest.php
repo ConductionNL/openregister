@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\HmacCheck;
+use OCA\OpenRegister\Service\Credential\HmacScheme;
 use OCA\OpenRegister\Service\Credential\HmacSignature;
 use PHPUnit\Framework\TestCase;
 
@@ -91,18 +92,14 @@ class CredentialBrokerVerifyHmacTest extends TestCase {
 	public function testTheSelectorPicksTheKeyOutOfAStoredDocument(): void {
 		$broker  = $this->fixture->broker(test: $this);
 		$member  = new HmacSignature(
-			algorithm: 'sha256',
-			encoding: 'hex',
+			scheme: new HmacScheme(secretSelector: 'jsonMember:webhookSecret'),
 			message: self::MESSAGE,
-			given: hash_hmac('sha256', self::MESSAGE, HmacBrokerFixture::SECRET),
-			secretSelector: 'jsonMember:webhookSecret'
+			given: hash_hmac('sha256', self::MESSAGE, HmacBrokerFixture::SECRET)
 		);
 		$several = new HmacSignature(
-			algorithm: 'sha256',
-			encoding: 'hex',
+			scheme: new HmacScheme(secretSelector: 'anyJsonValue'),
 			message: self::MESSAGE,
-			given: hash_hmac('sha256', self::MESSAGE, HmacBrokerFixture::SEVERAL_SECRETS['second']),
-			secretSelector: 'anyJsonValue'
+			given: hash_hmac('sha256', self::MESSAGE, HmacBrokerFixture::SEVERAL_SECRETS['second'])
 		);
 
 		$this->assertTrue($broker->verifyHmac(check: new HmacCheck(HmacBrokerFixture::DOCUMENT, 'openregister', 'alice', $member)));
@@ -134,8 +131,7 @@ class CredentialBrokerVerifyHmacTest extends TestCase {
 			appId: $appId,
 			actingUserId: $actingUserId,
 			signature: new HmacSignature(
-				algorithm: 'sha256',
-				encoding: 'hex',
+				scheme: new HmacScheme(),
 				message: $message,
 				given: ($given ?? hash_hmac('sha256', self::MESSAGE, HmacBrokerFixture::SECRET))
 			)

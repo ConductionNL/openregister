@@ -1065,8 +1065,12 @@
   "lib/Service/Consent/ConsentEvidenceSource.php",
   "lib/Service/Consent/ConsentPropertyWrite.php",
   "lib/Service/ContractBindingsRegistrar.php",
+  "lib/Service/Credential/CredentialBrokerService.php",
   "lib/Service/Credential/CredentialMint.php",
   "lib/Service/Credential/CredentialMintOptions.php",
+  "lib/Service/Credential/HmacCheck.php",
+  "lib/Service/Credential/HmacScheme.php",
+  "lib/Service/Credential/HmacSignature.php",
   "lib/Service/Dbal/DbalConnectionException.php",
   "lib/Service/Dbal/QueryPreviewException.php",
   "lib/Service/Decision/ReviewDeclarationException.php",
@@ -1303,10 +1307,10 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17897,
+  "Core": 17777,
   "Files": 264,
-  "Integrations": 1960,
-  "Kernel": 14047,
+  "Integrations": 2932,
+  "Kernel": 14068,
   "Notifications": 888,
   "Platform": 0,
   "Processes": 676,
@@ -2105,7 +2109,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16791,
- "total_loc": 577628,
+ "kernel_loc": 16813,
+ "total_loc": 579059,
  "violation_degree": 0.0019
 }

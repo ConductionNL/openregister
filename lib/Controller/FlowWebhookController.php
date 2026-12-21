@@ -154,8 +154,10 @@ class FlowWebhookController extends Controller {
 			trigger: $admitted['trigger'],
 			token: $token,
 			input: $input,
-			bound: $this->boundRequest(path: $path, input: $input),
-			delivery: WebhookTriggerOptions::deliveryIdOf(config: $config, headers: $this->headers(), body: $input)
+			call: [
+				'request' => $this->boundRequest(path: $path, input: $input),
+				'delivery' => WebhookTriggerOptions::deliveryIdOf(config: $config, headers: $this->headers(), body: $input),
+			]
 		);
 		if (($queued instanceof FlowRun) === false) {
 			return $queued;
@@ -274,15 +276,16 @@ class FlowWebhookController extends Controller {
 	/**
 	 * Queue the run, or answer the run a repeated delivery already started.
 	 *
-	 * @param array{flow: string, node: string, secret: string} $trigger  The trigger.
-	 * @param string                                            $token    The address token.
-	 * @param mixed                                             $input    The parsed body.
-	 * @param array<string, mixed>                              $bound    The call, as `context.request` carries it.
-	 * @param string                                            $delivery The call's delivery id, empty when it carries none.
+	 * @param array{flow: string, node: string, secret: string}                 $trigger The trigger.
+	 * @param string                                                            $token   The address token.
+	 * @param mixed                                                             $input   The parsed body.
+	 * @param array{request: array<string, mixed>, delivery: string}            $call    The call as `context.request` carries it,
+	 *                                                                                   and its delivery id (empty when none).
 	 *
 	 * @return JSONResponse|FlowRun The queued run, or the answer when nothing new was queued.
 	 */
-	private function queue(array $trigger, string $token, mixed $input, array $bound, string $delivery): JSONResponse|FlowRun {
+	private function queue(array $trigger, string $token, mixed $input, array $call): JSONResponse|FlowRun {
+		$delivery    = $call['delivery'];
 		$deliveryKey = md5($token . '|' . $delivery);
 		if ($delivery !== '') {
 			$seen = $this->seenDelivery(token: $token, deliveryKey: $deliveryKey);
@@ -295,7 +298,7 @@ class FlowWebhookController extends Controller {
 			flowId: $trigger['flow'],
 			context: [
 				'payload' => $input,
-				FlowWebhookRequest::KEY => $bound,
+				FlowWebhookRequest::KEY => $call['request'],
 				'webhook' => ['nodeId' => $trigger['node'], 'deliveryId' => $delivery],
 			]
 		);

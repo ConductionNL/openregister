@@ -26,8 +26,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
+use OCA\OpenRegister\Service\Credential\HmacScheme;
+
 /**
- * The algorithm, encoding, signature header and its prefix, and the secret selector of a
+ * The HMAC scheme, the signature header and its prefix of a
  * {@see WebhookVerificationProfile}.
  *
  * @spec openspec/changes/credential-broker-webhook-verification/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-verifies-a-signature-by-a-profile
@@ -37,18 +39,14 @@ final class HmacSignatureRule {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $algorithm      The hash algorithm.
-	 * @param string $encoding       `hex` or `base64`.
-	 * @param string $header         The header carrying the signature.
-	 * @param string $prefix         What precedes the signature in the header, such as `sha256=`; may be empty.
-	 * @param string $secretSelector How the key is picked out of the stored secret.
+	 * @param HmacScheme $scheme The algorithm, encoding and secret selector.
+	 * @param string     $header The header carrying the signature.
+	 * @param string     $prefix What precedes the signature in the header, such as `sha256=`; may be empty.
 	 */
 	public function __construct(
-		public readonly string $algorithm,
-		public readonly string $encoding,
+		public readonly HmacScheme $scheme,
 		public readonly string $header,
 		public readonly string $prefix,
-		public readonly string $secretSelector,
 	) {
 	}//end __construct()
 }//end class

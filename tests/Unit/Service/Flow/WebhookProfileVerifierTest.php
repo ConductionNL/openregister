@@ -126,8 +126,8 @@ class WebhookProfileVerifierTest extends TestCase {
 		);
 
 		$this->assertSame(HmacBrokerFixture::PLAIN, $profile->credentialRef);
-		$this->assertSame('sha256', $profile->rule->algorithm);
-		$this->assertSame('hex', $profile->rule->encoding);
+		$this->assertSame('sha256', $profile->rule->scheme->algorithm);
+		$this->assertSame('hex', $profile->rule->scheme->encoding);
 		$this->assertSame(['body'], $profile->signedContent);
 	}//end testTheProfileIsReadFromAJsonString()
 
