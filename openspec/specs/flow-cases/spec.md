@@ -510,6 +510,7 @@ row of the key that is not terminal), never an earlier, finished one.
 - **GIVEN** a case plan on object O with milestone `besluit-genomen` in `available`
 - **WHEN** a run on O executes `case-advance` with item `besluit-genomen` and `to: completed`
 - **THEN** the milestone MUST be completed with the run's identity in the audit
+- @e2e exclude a flow step with no screen of its own; asserted by phpunit:Service\Case\Nodes\CaseAdvanceNodeRealisationTest::testAFlowCompletesAMilestoneAsTheRunsIdentity (the transition acts as the run-as identity) and Service\Case\CasePlanStateMachineTest::testActivationRealisesAuditsAndAnnouncesAfterCommit (the transition's actor is the audit row's actor)
 
 #### Scenario: A repeating item advances its live realisation
 
