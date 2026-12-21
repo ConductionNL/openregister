@@ -130,3 +130,4 @@
 2026-12-21T14:33:35Z rn-1 start
 2026-12-21T14:34:06Z rn-1 end app-larpinq green:yes scenarios:0 perf:0 sig:0
 - 2026-12-21T14:34:06Z rn-1 run-end 5m reason:other: larpinq green and goals 2-4 need owner decision; every other app-lane ran in the last 30 minutes and was green or blocked on merges lanes:app-larpinq
+2026-12-21T15:33:15Z rn-1 start
