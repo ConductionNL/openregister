@@ -26,6 +26,9 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportServiceInterface;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
+use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaWriter;
+use OCA\OpenRegister\Service\SchemaImport\SourceMergeApplier;
+use Psr\Log\LoggerInterface;
 
 /**
  * The services of the schema import API.
@@ -50,4 +53,32 @@ final class SchemaImportControllerServices {
 		public readonly ?SchemaVersioningService $schemaVersioning = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The writer that stores imported schemas and applies their source merges.
+	 *
+	 * @param LoggerInterface $logger Logs a register association that failed.
+	 *
+	 * @return ImportedSchemaWriter The writer over these services.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	public function writer(LoggerInterface $logger): ImportedSchemaWriter {
+		return new ImportedSchemaWriter(
+			schemaMapper: $this->schemaMapper,
+			registerMapper: $this->registerMapper,
+			logger: $logger
+		);
+	}//end writer()
+
+	/**
+	 * The applier of confirmed update-from-source merges.
+	 *
+	 * @return SourceMergeApplier The applier over these services.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	public function merges(): SourceMergeApplier {
+		return new SourceMergeApplier(schemaMapper: $this->schemaMapper, schemaVersioning: $this->schemaVersioning);
+	}//end merges()
 }//end class

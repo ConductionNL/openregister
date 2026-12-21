@@ -33,21 +33,12 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\SchemaImportControllerServices;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
-use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\SchemaImportException;
-use OCA\OpenRegister\Service\Schema\IncomingDefinition;
-use OCA\OpenRegister\Service\Schema\SchemaChangeRecord;
-use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
-use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
-use OCA\OpenRegister\Service\SchemaImport\SourceUpdate;
-use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaInterface;
-use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
+use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaWriter;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportServiceInterface;
+use OCA\OpenRegister\Service\SchemaImport\SourceMergeApplier;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -67,25 +58,18 @@ class SchemaImportController extends Controller {
 	private readonly SchemaImportServiceInterface $importService;
 
 	/**
-	 * Schema persistence.
+	 * Stores the imported schema and applies its source merges.
 	 *
-	 * @var SchemaMapperInterface
+	 * @var ImportedSchemaWriter
 	 */
-	private readonly SchemaMapperInterface $schemaMapper;
+	private readonly ImportedSchemaWriter $writer;
 
 	/**
-	 * Register lookup/association.
+	 * Applies a confirmed source merge, classified, versioned and logged (#4102).
 	 *
-	 * @var RegisterMapperInterface
+	 * @var SourceMergeApplier
 	 */
-	private readonly RegisterMapperInterface $registerMapper;
-
-	/**
-	 * Classifies, versions and logs a merged definition change (#4102).
-	 *
-	 * @var ?SchemaVersioningService
-	 */
-	private readonly ?SchemaVersioningService $schemaVersioning;
+	private readonly SourceMergeApplier $merges;
 
 	/**
 	 * Constructor.
@@ -103,9 +87,8 @@ class SchemaImportController extends Controller {
 	) {
 		parent::__construct(appName: $appName, request: $request);
 		$this->importService = $services->importService;
-		$this->schemaMapper = $services->schemaMapper;
-		$this->registerMapper = $services->registerMapper;
-		$this->schemaVersioning = $services->schemaVersioning;
+		$this->writer = $services->writer(logger: $logger);
+		$this->merges = $services->merges();
 
 	}//end __construct()
 
@@ -161,8 +144,6 @@ class SchemaImportController extends Controller {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ImportOptions is a stateless helper over its arguments; there is nothing to inject.
-	 *
 	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
@@ -172,7 +153,7 @@ class SchemaImportController extends Controller {
 			return new JSONResponse(['error' => 'A "reference" (type IRI / bare name / objecttype id) is required.'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$options = ImportOptions::fromArray($this->request->getParams());
+		$options = $this->writer->optionsFrom(params: $this->request->getParams());
 
 		try {
 			$imported = $this->importService->import($dialect, $reference, $options);
@@ -180,31 +161,15 @@ class SchemaImportController extends Controller {
 			return $this->importFailure(e: $e);
 		}
 
-		return $this->persistImported(imported: $imported, registerId: $options->targetRegister);
-
-	}//end import()
-
-	/**
-	 * Persist an imported schema, associate it with the target register, and answer 201.
-	 *
-	 * @param ImportedSchemaInterface $imported The mapped schema.
-	 * @param int|null $registerId The register to associate it with, or null.
-	 *
-	 * @return JSONResponse The created schema, or the 500.
-	 */
-	private function persistImported(ImportedSchemaInterface $imported, ?int $registerId): JSONResponse {
 		try {
-			$schema = $this->persistNewSchema(imported: $imported);
+			$schema = $this->writer->store(imported: $imported, registerId: $options->targetRegister);
 		} catch (\Throwable $e) {
 			return $this->failPersist(e: $e);
 		}
 
-		if ($registerId !== null) {
-			$this->associateWithRegister(registerId: $registerId, schemaId: (int)$schema->getId());
-		}
-
 		return new JSONResponse(['schema' => $schema->jsonSerialize(), 'unknownRequested' => $imported->unknownRequested()], Http::STATUS_CREATED);
-	}//end persistImported()
+
+	}//end import()
 
 	/**
 	 * Update an imported schema from its recorded source (three-way merge).
@@ -252,13 +217,12 @@ class SchemaImportController extends Controller {
 	 * @return Schema|JSONResponse The schema, or a 404/422 refusal.
 	 */
 	private function importedSchema(int $id): Schema|JSONResponse {
-		try {
-			$schema = $this->schemaMapper->find($id);
-		} catch (DoesNotExistException $e) {
+		$schema = $this->writer->find(id: $id);
+		if ($schema === null) {
 			return new JSONResponse(['error' => 'Schema not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		if (is_array($this->importSourceOf(schema: $schema)) === false) {
+		if (is_array($this->writer->importSourceOf(schema: $schema)) === false) {
 			return new JSONResponse(
 				['error' => 'This schema was not imported from a standard; nothing to update from.'],
 				Http::STATUS_UNPROCESSABLE_ENTITY
@@ -269,17 +233,6 @@ class SchemaImportController extends Controller {
 	}//end importedSchema()
 
 	/**
-	 * The recorded import source of a schema, if any.
-	 *
-	 * @param Schema $schema The schema.
-	 *
-	 * @return mixed The `importSource` configuration entry, or null.
-	 */
-	private function importSourceOf(Schema $schema): mixed {
-		return (($schema->getConfiguration() ?? [])['importSource'] ?? null);
-	}//end importSourceOf()
-
-	/**
 	 * The three-way merge of the schema with its source, honouring the confirmed conflicts.
 	 *
 	 * @param Schema $schema The imported schema.
@@ -287,19 +240,10 @@ class SchemaImportController extends Controller {
 	 * @return array<string, mixed>|JSONResponse The merge result, or the import failure.
 	 */
 	private function sourceDiff(Schema $schema): array|JSONResponse {
-		$resolveConflicts = $this->request->getParam('resolveConflicts', []);
-		if (is_array($resolveConflicts) === false) {
-			$resolveConflicts = [];
-		}
+		$update = $this->writer->sourceUpdateFor(schema: $schema, resolved: $this->request->getParam('resolveConflicts', []));
 
 		try {
-			return $this->importService->previewUpdateFromSource(
-				update: new SourceUpdate(
-					importSource: $this->importSourceOf(schema: $schema),
-					currentProperties: $schema->getProperties(),
-					resolvedConflicts: array_values(array_filter($resolveConflicts, 'is_string'))
-				)
-			);
+			return $this->importService->previewUpdateFromSource(update: $update);
 		} catch (SchemaImportException $e) {
 			return $this->importFailure(e: $e);
 		}
@@ -322,167 +266,13 @@ class SchemaImportController extends Controller {
 		}
 
 		try {
-			$schema = $this->applyMerge(schema: $schema, diff: $diff);
+			$schema = $this->merges->apply(schema: $schema, diff: $diff);
 		} catch (\Throwable $e) {
 			return $this->failPersist(e: $e);
 		}
 
 		return new JSONResponse(['schema' => $schema->jsonSerialize(), 'applied' => $this->previewPayload(diff: $diff)]);
 	}//end applyConfirmed()
-
-	/**
-	 * Persist a freshly-imported schema.
-	 *
-	 * @param ImportedSchemaInterface $imported The mapped schema.
-	 *
-	 * @return Schema The persisted schema entity.
-	 */
-	private function persistNewSchema(ImportedSchemaInterface $imported): Schema {
-		// Use the canonical creation path so the schema gets its uuid, slug,
-		// version, facet configuration and delta extraction. Hand-rolling
-		// hydrate()+insert() bypasses cleanObject() and inserts a NULL uuid,
-		// which the NOT NULL constraint on oc_openregister_schemas rejects.
-		return $this->schemaMapper->createFromArray($imported->toSchemaArray());
-	}//end persistNewSchema()
-
-	/**
-	 * Apply a confirmed merge to an imported schema and persist it.
-	 *
-	 * The caller confirmed each conflict, but the merge still changes the
-	 * definition, so it is classified, versioned and recorded as every
-	 * definition update is (#4102). Classified before the properties move.
-	 *
-	 * @param Schema $schema The schema.
-	 * @param array<string, mixed> $diff The merge result.
-	 *
-	 * @return Schema The updated schema entity.
-	 */
-	private function applyMerge(Schema $schema, array $diff): Schema {
-		$changeSet = $this->classifyMerge(schema: $schema, merged: $diff['merged']);
-
-		$schema->setProperties($diff['merged']);
-		$schema->setConfiguration($this->refreshedConfiguration(configuration: ($schema->getConfiguration() ?? []), diff: $diff));
-
-		$schema = $this->schemaMapper->update($schema);
-		if ($changeSet !== null) {
-			$this->recordMerge(schema: $schema, changeSet: $changeSet);
-		}
-
-		return $schema;
-	}//end applyMerge()
-
-	/**
-	 * Record a persisted source merge in the schema changelog.
-	 *
-	 * @param Schema $schema The persisted schema.
-	 * @param SchemaChangeSet $changeSet The classified change set.
-	 *
-	 * @return void
-	 */
-	private function recordMerge(Schema $schema, SchemaChangeSet $changeSet): void {
-		$this->schemaVersioning?->recordChange(
-			schemaId: (int)$schema->getId(),
-			record: new SchemaChangeRecord(changeSet: $changeSet, acknowledged: false, version: $schema->getVersion(), origin: 'source merge')
-		);
-	}//end recordMerge()
-
-	/**
-	 * Classify the merged definition and bump the schema's version when it changes anything.
-	 *
-	 * @param Schema $schema The schema, still holding its current definition.
-	 * @param array<string, mixed> $merged The merged properties.
-	 *
-	 * @return SchemaChangeSet|null The change set, or null without versioning.
-	 */
-	private function classifyMerge(Schema $schema, array $merged): ?SchemaChangeSet {
-		$changeSet = $this->schemaVersioning?->classify(
-			existing: $schema,
-			incoming: new IncomingDefinition(definition: ['properties' => $merged, 'required' => ($schema->getRequired())])
-		);
-		if ($changeSet !== null && $changeSet->hasChanges() === true) {
-			$schema->setVersion($this->schemaVersioning->nextVersion(existing: $schema, changeSet: $changeSet));
-		}
-
-		return $changeSet;
-	}//end classifyMerge()
-
-	/**
-	 * Refresh the import baseline + jsonld block from the new source.
-	 *
-	 * So the next update-from-source diffs against what was actually applied.
-	 *
-	 * @param array<string, mixed> $configuration The schema's configuration.
-	 * @param array<string, mixed> $diff The merge result.
-	 *
-	 * @return array<string, mixed> The refreshed configuration.
-	 */
-	private function refreshedConfiguration(array $configuration, array $diff): array {
-		$incomingSource = $this->arrayAt(diff: $diff, key: 'incomingSource');
-		if ($incomingSource !== null) {
-			$incomingSource['baseline'] = $diff['merged'];
-			$configuration['importSource'] = $incomingSource;
-		}
-
-		$jsonld = $this->arrayAt(diff: $diff, key: 'jsonld');
-		if ($jsonld !== null && $jsonld !== []) {
-			$configuration['jsonld'] = $jsonld;
-		}
-
-		return $configuration;
-	}//end refreshedConfiguration()
-
-	/**
-	 * An array entry of the merge result, or null when it is absent or not an array.
-	 *
-	 * @param array<string, mixed> $diff The merge result.
-	 * @param string $key The entry.
-	 *
-	 * @return array<string, mixed>|null The entry, or null.
-	 */
-	private function arrayAt(array $diff, string $key): ?array {
-		if (isset($diff[$key]) === true && is_array($diff[$key]) === true) {
-			return $diff[$key];
-		}
-
-		return null;
-	}//end arrayAt()
-
-	/**
-	 * Associate a newly-imported schema with a target register (best-effort).
-	 *
-	 * @param int $registerId The register id.
-	 * @param int $schemaId The schema id.
-	 *
-	 * @return void
-	 */
-	private function associateWithRegister(int $registerId, int $schemaId): void {
-		try {
-			$this->addSchemaTo(register: $this->registerMapper->find($registerId), schemaId: $schemaId);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'[SchemaImportController] Could not associate imported schema with register',
-				['register' => $registerId, 'schema' => $schemaId, 'error' => $e->getMessage()]
-			);
-		}
-
-	}//end associateWithRegister()
-
-	/**
-	 * Add a schema to a register's schema list, when it is not on it yet.
-	 *
-	 * @param Register $register The register.
-	 * @param int $schemaId The schema id.
-	 *
-	 * @return void
-	 */
-	private function addSchemaTo(Register $register, int $schemaId): void {
-		$schemas = $register->getSchemas();
-		if (in_array($schemaId, $schemas, false) === false) {
-			$schemas[] = $schemaId;
-			$register->setSchemas($schemas);
-			$this->registerMapper->update($register);
-		}
-	}//end addSchemaTo()
 
 	/**
 	 * Shape the merge result for an API response (drops the merged map).

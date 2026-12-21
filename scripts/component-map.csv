@@ -3620,6 +3620,8 @@ Service/SchemaImport/DialectDetector.php,74,Service,Service,Service/SchemaImport
 Service/SchemaImport/GgmImporter.php,124,Service,Service,Service/SchemaImport/GgmImporter.php,0,,Core
 Service/SchemaImport/GgmSnapshot.php,81,Service,Service,Service/SchemaImport/GgmSnapshot.php,0,,Core
 Service/SchemaImport/ImportOptions.php,37,Service,Service,Service/SchemaImport/ImportOptions.php,0,424,Core
+Service/SchemaImport/ImportedSchemaWriter.php,60,Service,Service,Service/SchemaImport/ImportedSchemaWriter.php,0,,Core
+Service/SchemaImport/SourceMergeApplier.php,50,Service,Service,Service/SchemaImport/SourceMergeApplier.php,0,,Core
 Service/SchemaImport/ImportedSchema.php,27,Service,Service,Service/SchemaImport/ImportedSchema.php,0,,Core
 Service/SchemaImport/SchemaDialectImporter.php,10,Service,Service,Service/SchemaImport/SchemaDialectImporter.php,0,,Core
 Service/SchemaImport/SchemaImportService.php,103,Service,Service,Service/SchemaImport/SchemaImportService.php,0,279,Core
