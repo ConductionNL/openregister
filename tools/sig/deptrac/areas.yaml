@@ -7102,8 +7102,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/FileFormattingHandler[.]php$'
         - type: directory
-          value: 'lib/Service/File/FileOrMetadata[.]php$'
-        - type: directory
           value: 'lib/Service/File/FileHistoryHandlers[.]php$'
         - type: directory
           value: 'lib/Service/File/FileLifecycleHandlers[.]php$'
@@ -7119,6 +7117,8 @@ deptrac:
           value: 'lib/Service/File/FileMetadataChange[.]php$'
         - type: directory
           value: 'lib/Service/File/FileNodeHandlers[.]php$'
+        - type: directory
+          value: 'lib/Service/File/FileOrMetadata[.]php$'
         - type: directory
           value: 'lib/Service/File/FilePreviewHandler[.]php$'
         - type: directory
