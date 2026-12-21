@@ -764,3 +764,8 @@
 - TRAP: DeadlinePauseService base WMC 49 (room for ONE new method), DeadlineReportingService now at 25 methods, ProcessingTimeReportService WMC 50: no more extractions there without a cut.
 - TRAP: SearchesObjects is a trait: a new private method there adds to every using class's method count/WMC. Leave it.
 - Skip: lib/Portal/CitizenManifest (15 units) is a declarative manifest; splitting it is churn.
+
+## 2026-12-21T10:51:37Z cc-3 (sonnet), cov-dossiq-n-z
+- dossiq#10195 (feature/cov-dossiq-n-z-1221-cc3 -> feature/test-coverage): 1 scenario linked (termijn-binding 8 weeks from start, new CaseEnricherTest case). Not linkable: 'A term ending on a Saturday' (holiday-Monday half untested), 'First extension' (no assert on the verlengingsbrief notification).
+- TIP: pushing to dossiq needed add_repo(access push) in this sandbox; vendor via bin/composer-cloud.sh took ~3 min.
+- Lead: status-transition-engine 'The guard fails server-side too': copy StatusTransitionServiceEnforcementTest setUp, make the guard registry return a failed statusChecklist result, assert GuardFailedException and saveCase never called.
