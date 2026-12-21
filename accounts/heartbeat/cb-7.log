@@ -26,3 +26,4 @@
 2026-12-21T07:54:48Z cb-7 end app-openregister green:main reds owned by #16540/#16572 scenarios:n/a (unit +7 tests) perf:0 sig:0
 2026-12-21T08:14:08Z cb-7 start
 2026-12-21T08:37:25Z cb-7 end portal-boards-commonground-1220 portaliq#4864 PtCredentials notes+head, PtInvoices billing button
+2026-12-21T08:44:22Z cb-7 end cov-integriq-n-z scenarios:110->107

@@ -1,1 +1,1 @@
-2026-12-21T05:12:42Z dd-5 integriq#4974 6 n-z scenarios (117->111)
+2026-12-21T08:44:22Z cb-7 integriq#4984 3 n-z scenarios linked (110->107): training-company-lookup disabled source, tenant-scoping logs+events, rod-adapter retour ack; spec gaps rostering-import mock shape, zgw translator seam
