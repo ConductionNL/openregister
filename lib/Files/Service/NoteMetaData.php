@@ -99,6 +99,20 @@ final class NoteMetaData {
 	}//end applyAudience()
 
 	/**
+	 * Write the external id a note was posted with (from another system, for de-duplication).
+	 *
+	 * @param IComment    $comment    The comment being written.
+	 * @param string|null $externalId The id, or null for none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public function applyExternalId(IComment $comment, ?string $externalId): void {
+		(new NoteExternalId())->apply(comment: $comment, externalId: $externalId);
+	}//end applyExternalId()
+
+	/**
 	 * Read the groups a comment is restricted to.
 	 *
 	 * @param IComment $comment The comment being read.
