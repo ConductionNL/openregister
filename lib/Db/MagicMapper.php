@@ -1832,56 +1832,67 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function countIn(RegisterSchema $table, array $query): int {
-		$register = $table->register;
-		$schema   = $table->schema;
-
-		$target = $this->resolveCountTable(register: $register, schema: $schema);
+		$target = $this->resolveCountTable(register: $table->register, schema: $table->schema);
 		if ($target === null) {
 			return 0;
 		}
 
-		$tableName = $target->tableName;
-
 		try {
-			$result = $this->runCountQuery(query: $query, target: $target);
-
-			$count = 0;
-			if (is_int($result) === true) {
-				$count = $result;
-			}
-
-			$this->logger->debug(
-				message: '[MagicMapper] Count query completed',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'tableName' => $tableName,
-					'count' => $count,
-					'hasSearch' => empty($query['_search']) === false,
-					'query' => array_keys($query),
-				]
-			);
-
-			return $count;
+			return $this->countMatching(query: $query, target: $target);
 		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
 			// Fail loud (design intent): never degrade a filter on an encrypted
 			// property, or a refused `_where` tree, to a silent count of 0.
 			throw $e;
 		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[MagicMapper] Failed to count in register+schema table',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'tableName' => $tableName,
-					'error' => $e->getMessage(),
-				]
-			);
-
 			// Return 0 on error instead of throwing.
+			$this->logCountFailure(tableName: $target->tableName, error: $e);
 			return 0;
-		}//end try
+		}
 	}//end countIn()
+
+	/**
+	 * Run the count query on a resolved table and log the count; a non-int result counts as 0.
+	 *
+	 * @param array            $query  Search parameters for filtering (excluding pagination).
+	 * @param MagicTableTarget $target The table to count in.
+	 *
+	 * @return int Count of matching objects.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function countMatching(array $query, MagicTableTarget $target): int {
+		$result = $this->runCountQuery(query: $query, target: $target);
+		$count  = 0;
+		if (is_int($result) === true) {
+			$count = $result;
+		}
+
+		$this->logger->debug(
+			message: '[MagicMapper] Count query completed',
+			context: [
+				'file' => __FILE__, 'line' => __LINE__, 'tableName' => $target->tableName, 'count' => $count,
+				'hasSearch' => empty($query['_search']) === false, 'query' => array_keys($query),
+			]
+		);
+		return $count;
+	}//end countMatching()
+
+	/**
+	 * Log a count that failed and is answered with 0.
+	 *
+	 * @param string    $tableName The table counted in.
+	 * @param Exception $error     The failure.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function logCountFailure(string $tableName, Exception $error): void {
+		$this->logger->error(
+			message: '[MagicMapper] Failed to count in register+schema table',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'tableName' => $tableName, 'error' => $error->getMessage()]
+		);
+	}//end logCountFailure()
 
 	/**
 	 * Count objects in a register+schema table, throwing when the count cannot be made.
