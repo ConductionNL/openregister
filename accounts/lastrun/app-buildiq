@@ -1,1 +1,1 @@
-2026-12-21T19:58:33Z cb-3 app-buildiq 5 scenarios excluded with new tests (gate 128->123), PR buildiq#2551; stack-bound scenarios left
+2026-12-21T23:26:16Z cb-2 (sonnet) 2552 cov: 3 scenarios claimed, 28 modules unit-tested, goal2 continues
