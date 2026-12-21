@@ -49,6 +49,7 @@ use ZipArchive;
 #[UsesClass(ArchiveExtraction::class)]
 #[UsesClass(ArchiveContainers::class)]
 #[UsesClass(ArchiveListing::class)]
+#[UsesClass(ArchiveMemberReader::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveReading::class)]
 class ArchiveTextExtractorFailureTest extends TestCase {
 
