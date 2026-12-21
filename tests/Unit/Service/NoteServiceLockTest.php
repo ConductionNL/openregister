@@ -249,6 +249,22 @@ class NoteServiceLockTest extends TestCase {
 	}
 
 	/**
+	 * The documented gap: the service deletes an unlocked note of another author without asking who calls.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#scenario-note-deletion-authorization-gap-known-limitation
+	 *
+	 * @return void
+	 */
+	public function testAnotherUsersUnlockedNoteIsDeletedRegardlessOfItsAuthor(): void {
+		$this->signIn('kees');
+		$this->note('sanne');
+		$this->comments->expects($this->once())->method('delete')->with('12');
+		$this->versions->expects($this->once())->method('forget')->with([12]);
+
+		$this->service->deleteNote(12);
+	}
+
+	/**
 	 * A locked note is refused with 423 for its author and a manager alike, and no version or body is written.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#scenario-a-locked-note-cannot-be-edited
