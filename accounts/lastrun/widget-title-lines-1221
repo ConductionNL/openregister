@@ -1,1 +1,1 @@
-2026-12-21T14:55:31Z cc-3 partial: no change; code read only. Mail card: launchpad already classes nc-widget as list-head (hairline via workspace.css, needs .cn-look-board .launchpad-container) and nextcloud-vue already makes nc-widget rows edge to edge; nc-dashboard chrome sets header border-bottom none, so a missing Mail line on cloud is likely a placement saved without the list-head class or a stale bundle. Needs a live NC35 measure; nextcloud-vue#3639 (table.css) still draft
+2026-12-21T15:12:48Z cb-6 no-change (drafts 3637/3639 open, needs live measure)
