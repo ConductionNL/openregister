@@ -66,7 +66,8 @@ final class XwikiLinkServiceEdgesTest extends TestCase {
 	public function testANonProviderAnswerMeansNoRow(): void {
 		$service = $this->service(new \stdClass());
 
-		$this->assertNull((new \ReflectionMethod(XwikiLinkService::class, 'getProvider'))->invoke($service));
+		$providers = (new \ReflectionProperty(XwikiLinkService::class, 'providers'))->getValue($service);
+		$this->assertNull($providers->provider());
 		$this->assertNull((new \ReflectionMethod(XwikiLinkService::class, 'fetchLinkedRow'))->invoke($service, new XwikiLink()));
 	}//end testANonProviderAnswerMeansNoRow()
 
