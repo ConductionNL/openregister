@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Objects;
 
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
+use OCA\OpenRegister\Kernel\Contracts\Value\AccessScope;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
 
 /**
@@ -78,8 +79,9 @@ interface BulkObjectsInterface
      *                                       against schema definitions, whether to dispatch object
      *                                       lifecycle events, and whether to write audit trail rows
      *                                       (bulk mirror of `silent`)
-     * @param bool            $_rbac         Whether to apply RBAC filtering
-     * @param bool            $_multitenancy Whether to apply multi-organization filtering
+     * @param bool            $_rbac         Whether to apply RBAC filtering Deprecated: pass $scope.
+     * @param bool            $_multitenancy Whether to apply multi-organization filtering Deprecated: pass $scope.
+     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
      *
      * @throws \InvalidArgumentException If required fields are missing from any object
      * @throws \OCP\DB\Exception If a database error occurs during bulk operations
@@ -94,7 +96,7 @@ interface BulkObjectsInterface
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
     public function saveObjects(
-    	array $objects, BulkSaveOptions $options=new BulkSaveOptions(), bool $_rbac=true, bool $_multitenancy=true
+    	array $objects, BulkSaveOptions $options=new BulkSaveOptions(), bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null
     ): array;
 
     /**
@@ -116,8 +118,9 @@ interface BulkObjectsInterface
      * told `requested 1, deleted 0, skipped 0` about a row that is still there.
      *
      * @param array $uuids         Array of object UUIDs to delete
-     * @param bool  $_rbac         Whether to apply RBAC filtering
-     * @param bool  $_multitenancy Whether to apply multi-organization filtering
+     * @param bool  $_rbac         Whether to apply RBAC filtering Deprecated: pass $scope.
+     * @param bool  $_multitenancy Whether to apply multi-organization filtering Deprecated: pass $scope.
+     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
      *
      * @return array Associative array with 'deleted_uuids', 'skipped_uuids',
      *               'skipped_reasons' and 'cascade_count' keys.
@@ -146,7 +149,7 @@ interface BulkObjectsInterface
      *
      * @spec exclude Bulk-delete loop over deleteHandler->deleteObject(); per-object RESTRICT/CASCADE behavior owned by referential-integrity.
      */
-    public function deleteObjects(array $uuids=[], bool $_rbac=true, bool $_multitenancy=true): array;
+    public function deleteObjects(array $uuids=[], bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null): array;
 
     /**
      * Delete all objects belonging to a specific schema

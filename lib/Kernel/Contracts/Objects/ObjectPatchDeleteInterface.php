@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Objects;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\AccessScope;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
@@ -65,8 +66,9 @@ interface ObjectPatchDeleteInterface
      *                                   user forwarded to `saveObject()`. Non-HTTP callers (cron, flow
      *                                   runs, import pipelines) MUST set one to avoid the default-deny
      *                                   fall-through.
-     * @param bool        $_rbac         Whether to apply RBAC checks (default: true).
-     * @param bool        $_multitenancy Whether to apply multitenancy filtering (default: true).
+     * @param bool        $_rbac         Whether to apply RBAC checks (default: true). Deprecated: pass $scope.
+     * @param bool        $_multitenancy Whether to apply multitenancy filtering (default: true). Deprecated: pass $scope.
+     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
      *
      * @return ObjectEntity Patched object entity
      *
@@ -74,7 +76,7 @@ interface ObjectPatchDeleteInterface
      *
      * @spec openspec/specs/flow-object-write-node/spec.md
      */
-    public function patchObject(ObjectPatch $patch, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity;
+    public function patchObject(ObjectPatch $patch, bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null): ObjectEntity;
 
     /**
      * Delete an object, optionally scoped to a (register, schema) magic table.
@@ -105,12 +107,13 @@ interface ObjectPatchDeleteInterface
      *                                        reserve `permanent` for rows that are a CLAIM rather than a
      *                                        record, see `DeleteObject::deleteObject()` and
      *                                        openregister#2459.
-     * @param bool           $_rbac           Whether to apply RBAC checks (default: true).
-     * @param bool           $_multitenancy   Whether to apply multitenancy filtering (default: true).
+     * @param bool           $_rbac           Whether to apply RBAC checks (default: true). Deprecated: pass $scope.
+     * @param bool           $_multitenancy   Whether to apply multitenancy filtering (default: true). Deprecated: pass $scope.
      * @param bool           $_retentionSweep Internal flag set by ArchivalRetentionTask
      *                                        to bypass the archival-immutability gate.
      *                                        Reachable only via PHP DI; no HTTP surface
      *                                        exposes it. Defaults to false.
+     * @param AccessScope|null $scope           Which access checks apply; wins over $_rbac and $_multitenancy when given.
      *
      * @return bool Whether the deletion was successful
      *
@@ -124,6 +127,6 @@ interface ObjectPatchDeleteInterface
      * @spec openspec/specs/archival-annotation-vocabulary/spec.md
      * @spec openspec/specs/flow-object-write-node/spec.md
      */
-    public function deleteObject(ObjectDeletion $deletion, bool $_rbac=true, bool $_multitenancy=true, bool $_retentionSweep=false): bool;
+    public function deleteObject(ObjectDeletion $deletion, bool $_rbac=true, bool $_multitenancy=true, bool $_retentionSweep=false, ?AccessScope $scope=null): bool;
 
 }//end interface

@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Objects;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Kernel\Contracts\Value\AccessScope;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
@@ -44,8 +45,9 @@ interface ObjectFinderInterface
      *                                              e.g. ObjectsController::show(); permission checks and
      *                                              read logging still run) and `audit` (false for
      *                                              machine-to-machine reads inside one operation).
-     * @param bool                   $_rbac         Whether to apply RBAC checks (default: true).
-     * @param bool                   $_multitenancy Whether to apply multitenancy filtering (default: true).
+     * @param bool                   $_rbac         Whether to apply RBAC checks (default: true). Deprecated: pass $scope.
+     * @param bool                   $_multitenancy Whether to apply multitenancy filtering (default: true). Deprecated: pass $scope.
+     * @param AccessScope|null       $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
      *
      * @return ObjectEntity|null The rendered object (or the raw entity when `render` is false) or null.
      *
@@ -59,7 +61,7 @@ interface ObjectFinderInterface
      *   read/RBAC/render behavior owned by object-interactions / rbac-scopes / files-render-extension.
      */
     public function find(
-    	int | string $id, ?ObjectFindOptions $options=null, bool $_rbac=true, bool $_multitenancy=true
+    	int | string $id, ?ObjectFindOptions $options=null, bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null
     ): ?ObjectEntity;
 
     /**
@@ -74,8 +76,9 @@ interface ObjectFinderInterface
      *
      * @param string                 $id            The ID of the object to get.
      * @param ObjectFindOptions|null $options       Register, schema, extend and files; render and audit are ignored.
-     * @param bool                   $_rbac         Whether to apply RBAC checks (default: true).
-     * @param bool                   $_multitenancy Whether to apply multitenancy filtering (default: true).
+     * @param bool                   $_rbac         Whether to apply RBAC checks (default: true). Deprecated: pass $scope.
+     * @param bool                   $_multitenancy Whether to apply multitenancy filtering (default: true). Deprecated: pass $scope.
+     * @param AccessScope|null       $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
      *
      * @return ObjectEntity The retrieved object.
      *
@@ -86,7 +89,7 @@ interface ObjectFinderInterface
      * @spec exclude Facade variant of find() that skips audit logging; read behavior owned by object-interactions / audit-trail-immutable.
      */
     public function findSilent(
-    	string $id, ?ObjectFindOptions $options=null, bool $_rbac=true, bool $_multitenancy=true
+    	string $id, ?ObjectFindOptions $options=null, bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null
     ): ObjectEntity;
 
 }//end interface
