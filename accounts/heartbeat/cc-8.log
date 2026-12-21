@@ -5,3 +5,16 @@
 2026-12-20T23:24:00Z cc-8 start
 2026-12-20T23:56:12Z cc-8 end cov-pipelinq-n-z scenarios:1012->964
 - 2026-12-20T23:56:12Z cc-8 run-end 31m reason:context-full lanes:cov-pipelinq-n-z
+2026-12-21T00:24:03Z cc-8 start
+2026-12-21T00:45:10Z cc-8 end or-phpmd-coupling CouplingBetweenObjects: 2->0 on touched (#16521)
+- 2026-12-21T00:45:10Z cc-8 run-end 21m reason:other: about 45 min used, lane batch pushed lanes:or-phpmd-coupling
+2026-12-21T01:24:16Z cc-8 start
+2026-12-21T01:24:50Z cc-8 end integriq-github-app-connection-1220 waiting on Ruben, waiting file restored
+2026-12-21T01:38:32Z cc-8 end integriq-jira-tempo-sync-1220 integriq#4964 MERGE ON LOCAL GREEN
+2026-12-21T01:56:33Z cc-8 end portal-boards-conduction-1220 portaliq#4829 draft (next-step card + team hex marks)
+2026-12-21T01:56:55Z cc-8 run-end 34m
+2026-12-21T02:24:05Z cc-8 start
+2026-12-21T02:58:32Z cc-8 end app-openregister green:main red on phpmd only (or-phpmd lanes) scenarios:unchanged(unit only) perf:0 sig:0; #16541 #16545
+2026-12-21T03:00:40Z cc-8 end app-openregister green:main red on phpmd only (or-phpmd lanes own it) scenarios:unchanged (unit coverage only) perf:0 sig:0 prs:#16541,#16545
+- 2026-12-21T03:00:40Z cc-8 run-end 36m reason:other: stopped at 36m; the import-uncovered jest list for openregister is used up, and the PHP classes left need multi-service mock setups that would not finish safely before the 45m mark lanes:app-openregister
+2026-12-21T04:23:58Z cc-8 start

@@ -284,3 +284,35 @@
 2026-12-20T23:46:34Z rn-2 end app-humaniq green:yes scenarios:unchanged (unit +7 classes, #1641) perf:0 sig:0
 2026-12-20T23:46:58Z rn-3 start
 2026-12-20T23:46:51Z rn-2 end app-versioniq no work (done)
+2026-12-21T00:11:21Z rn-2 end app-filinq green:yes scenarios:unchanged perf:0 sig:35 units (#2982)
+- 2026-12-21T00:11:21Z rn-2 run-end 34m reason:context-full lanes:perf-larpinq(done, nothing open),app-humaniq(#1641 +7 unit test classes),app-versioniq(done),app-filinq(#2982, 35 units)
+2026-12-21T00:04:31Z rn-3 end app-openregister goal2 gate 1453->1433 (#16523), green:unchanged (ratchet #16510 open) perf:0 sig:0
+- 2026-12-21T00:04:31Z rn-3 run-end 18m reason:context-full lanes:app-openregister
+2026-12-21T00:00:56Z rn-5 start
+2026-12-21T00:01:39Z rn-5 end thematiq-css-consolidation waiting on open draft PRs
+- 2026-12-21T00:01:53Z rn-5 run-end 6m reason:other: only lane taken (thematiq-css-consolidation) had nothing buildable (items 1,7 on main, item 6 in open drafts); perf-portaliq has no buildable item per cc-7; remaining free lanes need full stacks, deferred to next run lanes:thematiq-css-consolidation
+2026-12-21T00:15:03Z rn-7 start
+2026-12-21T00:44:10Z rn-7 end env-portal-match-1220 portaliq#4822 READY
+2026-12-21T01:07:52Z rn-6 start
+2026-12-21T01:32:40Z rn-1 start
+2026-12-21T01:33:14Z rn-1 released conduction-boards-gap-1217 without work: needs rebuilt demo image + docker measure, taken or-phpmd-size-2 instead
+2026-12-21T01:38:26Z rn-6 end app-dossiq green:1 red fixed (#10151 gates; #10145 packages open) scenarios:none perf:0 sig:~25 units
+- 2026-12-21T01:38:26Z rn-6 run-end 31m reason:context-full lanes:app-dossiq
+2026-12-21T01:53:55Z rn-4 start
+2026-12-21T01:54:35Z rn-4 end app-thematiq green:pending-ci scenarios:0 perf:0 sig:0
+- 2026-12-21T01:54:35Z rn-4 run-end 8m reason:other: only a short check done, goals 2-4 on thematiq need a Playwright stack and were not started lanes:app-thematiq
+2026-12-21T02:03:17Z rn-1 end or-phpmd-size-2 no code: phpmd scan took 17m, remaining classes overlap other open PRs
+- 2026-12-21T02:03:17Z rn-1 run-end 30m reason:other: first lane (conduction-boards-gap) needs rebuilt demo image + docker measure; second (or-phpmd-size-2) scan consumed the run, no refactor fit in the remaining time lanes:conduction-boards-gap-1217(released),or-phpmd-size-2
+2026-12-21T02:21:46Z rn-8 start
+2026-12-21T02:47:18Z rn-3 start
+2026-12-21T02:55:44Z rn-3 end app-versioniq green:yes scenarios:55->49 perf:0 sig:0
+2026-12-21T02:52:32Z rn-8 end portal-boards-commonground-1220 #4830 READY + card titles, greeting, apps grid, contract link on PtStart
+2026-12-21T02:52:53Z rn-8 start2 app-portaliq
+2026-12-21T02:55:32Z rn-8 end app-portaliq #4834 cov BlockNoteFigures+PortalBlockLayoutTyped
+- 2026-12-21T02:55:32Z rn-8 run-end 35m reason:other: two lanes done (portal-boards-commonground #4830 ready with 4 more board fixes; app-portaliq cov #4834), ~10 min left is too short for another tested batch plus a push lanes:portal-boards-commonground-1220,app-portaliq
+2026-12-21T02:58:32Z rn-3 start app-learniq
+2026-12-21T02:58:48Z rn-3 end app-learniq short check, nothing red
+- 2026-12-21T02:58:48Z rn-3 run-end 16m reason:other: versioniq anchors PR #1176 done, learniq main not red and its remaining coverage needs a new-test stack setup that did not fit a tested batch with push; no free lane taken lanes:app-versioniq,app-learniq
+2026-12-21T03:14:52Z rn-7 start
+2026-12-21T03:50:53Z rn-7 end app-dossiq green:no (1 red: #10157 scoring budget 705>690ms; release, mirror) scenarios:not worked perf:0 sig:~46 units
+- 2026-12-21T03:50:53Z rn-7 run-end 37m reason:other: dossiq#10163 merged mid-run, follow-up #10164 opened; stopped to keep context headroom after ~46 units in four directories lanes:app-dossiq

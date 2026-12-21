@@ -63,3 +63,15 @@
 2026-12-20T23:07:56Z rn-6 start
 2026-12-20T23:34:23Z rn-6 end or-phpmd-coupling-2 CouplingBetweenObjects: 23 classes cleared (#16519)
 - 2026-12-20T23:34:23Z rn-6 run-end 31m reason:other: mixed-type CBO cuts exhausted, remaining CBO classes need real refactors; context getting full lanes:or-phpmd-coupling-2
+2026-12-21T00:08:06Z rn-6 start
+2026-12-21T00:16:25Z rn-6 end or-phpmd-size-2 size: -3 (#16525)
+- 2026-12-21T00:16:25Z rn-6 run-end 45m reason:other: no PHPUnit possible (composer too slow), remaining size classes need tests; context filling lanes:or-phpmd-size-2
+2026-12-21T02:07:57Z rn-6 start
+2026-12-21T02:21:32Z rn-6 end app-hermiq green:yes scenarios:none perf:0 sig:21 units (hermiq#2517)
+- 2026-12-21T02:21:32Z rn-6 run-end 19m reason:context-full lanes:app-hermiq
+2026-12-21T03:07:54Z rn-6 start
+2026-12-21T03:15:27Z rn-6 end app-openregister green:no-change scenarios:n/a perf:0 sig:0 (+8 PHPUnit classes, 56 tests, openregister#16548)
+2026-12-21T03:15:27Z rn-6 run-end 11m reason:context-full lanes:app-openregister
+2026-12-21T04:08:00Z rn-6 start
+2026-12-21T04:11:01Z rn-6 end app-versioniq green:yes scenarios:covered 49->41 uncovered perf:0 sig:0
+- 2026-12-21T04:11:01Z rn-6 run-end 25m reason:other: remaining coverage in versioniq needs a stack or second instance; other app lanes ran within the last hour and the state shows them DONE lanes:perf-openregister(released, no OR item) app-planninq(DONE) app-versioniq

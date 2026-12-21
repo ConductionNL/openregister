@@ -68,3 +68,16 @@
 2026-12-20T23:23:04Z rn-8 end or-sessionless-inject-resolve-1220 skipped: laptop owns #16509
 2026-12-20T23:57:48Z rn-8 end cov-decidiq-n-z scenarios:431->423
 - 2026-12-20T23:57:48Z rn-8 run-end 35m reason:other: cov-decidiq-n-z pass done (decidiq#3130); the rest of its claimed specs is spec drift, and the time left (about 10 min) is shorter than the setup of another app lane lanes:or-sessionless-inject-resolve-1220(skipped, laptop owns #16509),cov-decidiq-n-z
+2026-12-21T00:22:20Z rn-8 start
+2026-12-21T00:53:51Z rn-8 end app-openregister green:n (main ratchet red, #16510 open; fix #16527 opened) scenarios:covered 1430->1383 (+2 in #16527) perf:0 sig:0
+2026-12-21T01:22:30Z rn-8 start
+2026-12-21T01:50:00Z rn-8 end app-learniq green:n (3 reds fixed in #3517, CI pending) scenarios:covered 1895->1931 (uncovered 329->293, #3518) perf:0 sig:0
+2026-12-21T01:52:00Z rn-8 end app-versioniq green:n (infra flake only, new run queued) scenarios:uncovered 57->55 (#1175) perf:0 sig:0
+- 2026-12-21T01:51:30Z rn-8 run-end 29m reason:context-full (two app lanes worked; all work pushed and noted in app-state) lanes:app-learniq,app-versioniq
+2026-12-21T03:22:06Z rn-8 start
+2026-12-21T03:23:23Z rn-8 end perf-learniq LOOKED, waits on nc-vue#3634 build (perf-nextcloud-vue)
+2026-12-21T03:36:24Z rn-8 end perf-learniq items 1/4 PR nextcloud-vue#3634 (built, READY; live A/B after release)
+2026-12-21T03:40:30Z rn-8 end contract-flag-args-1221 BooleanArgumentFlag: 39->39 (consumer planninq#1706; removal after all apps)
+2026-12-21T03:57:09Z rn-8 end contract-flag-args-1221 BooleanArgumentFlag: 39->39 (6 consumer PRs: planninq#1706 decidiq#3133 learniq#3520 filinq#2986 shillinq#4082 humaniq#1646; OR removal after the other 10 apps)
+- 2026-12-21T03:57:09Z rn-8 run-end 36m reason:context-full (seven PRs across six repos: nc-vue#3634 built + 6 consumer PRs; all pushed and noted in app-state/openregister.md and PERF-HANDOFF) lanes:perf-learniq(nc-vue#3634 READY),contract-flag-args-1221(6 app PRs)
+2026-12-21T04:22:36Z rn-8 start

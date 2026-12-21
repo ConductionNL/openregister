@@ -5,3 +5,18 @@
 2026-12-20T23:02:44Z cc-7 end or-phpmd-coupling-2 CouplingBetweenObjects: 4 touched classes 13->11/12/11/12, none new; #16498 6ddab7ec: CBO 4 classes 13->=<12 (RetentionEvaluator, ReadableAuditTrailLister, ExampleSetFiles, ViewerReachResolver), branch ratchet/gate16/gate122 reds fixed, main merged
 - 2026-12-20T23:02:44Z cc-7 run-end 46m reason:other: worked or-phpmd-coupling-2 to ~45m (4 classes + 6 inherited ratchet reds + gates 16/122 on #16498, pushed once); too little left for another lane lanes:jira-data-completeness-1220(still waiting),or-phpmd-coupling-2
 2026-12-20T23:17:02Z cc-7 start
+2026-12-21T00:05:05Z cc-7 end or-phpmd-size-2 TooManyMethods/ExcessiveClassComplexity: 4 findings in 3 classes -> 0, none new; #16499 9b97f68f
+- 2026-12-21T00:05:05Z cc-7 run-end 48m reason:other: worked or-phpmd-size-2 to ~48m (3 classes + inherited modularity red on #16499, pushed once); too little left for another lane lanes:or-phpmd-size-2
+2026-12-21T00:17:01Z cc-7 start
+2026-12-21T00:55:32Z cc-7 end or-phpmd-coupling-2 CouplingBetweenObjects: 2->0 on touched classes (StateFieldRuleResolver, ReadHistoryService 13->12), none new; #16530
+- 2026-12-21T00:55:32Z cc-7 run-end 38m reason:other: first ~28m went to the composer install and a full phpmd scan (slow, ~15m); after #16530 too little left for another lane lanes:or-phpmd-coupling-2
+2026-12-21T01:17:01Z cc-7 start
+2026-12-21T02:05:19Z cc-7 end contract-flag-args-1221 BooleanArgumentFlag: 41->41 (AccessScope added, additive step 1); #16537
+- 2026-12-21T02:05:19Z cc-7 run-end 50m reason:other: about 50 minutes used (composer 13m, full unit suites ~25m) lanes:contract-flag-args-1221
+2026-12-21T02:16:54Z cc-7 start
+2026-12-21T02:44:34Z cc-7 end or-phpmd-coupling CouplingBetweenObjects: 6->0 on touched classes (NotesController 30, FlowTasksProvider 18, ScheduledReportsController 17, AbstractTool 17, ConversationMapper 16, EndpointMapper 15), none new; #16542
+- 2026-12-21T02:44:34Z cc-7 run-end 27m reason:other: three pushes on #16542 (the per-PR limit); the CBO classes left need constructor/DI changes across many test files (ViewService, NotificationPreferenceService), too big for the time left; other free lanes wait on Ruben/laptop or are in repos outside this session lanes:or-phpmd-coupling
+2026-12-21T03:16:56Z cc-7 start
+2026-12-21T03:51:19Z cc-7 end app-openregister green:unchecked (no completed main run) scenarios:n/a (unit classes 36 new, 200 tests) perf:0 sig:0; #16551 merged, #16554
+- 2026-12-21T03:51:19Z cc-7 run-end 35m reason:other: openregister untested-class vein exhausted (36 classes, 2 PRs); next goal-2 work is scenario drift needing owner decisions; the other free app-* lanes are repos not attached to this session (scope: openregister, .github) lanes:app-openregister
+2026-12-21T04:17:06Z cc-7 start

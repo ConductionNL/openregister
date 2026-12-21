@@ -17,3 +17,18 @@
 2026-12-20T23:34:54Z cc-1 start
 2026-12-20T23:52:08Z cc-1 end app-dossiq green:no(main perf-budget variance open) scenarios:- perf:0 sig:24 units (dossiq#10142)
 - 2026-12-20T23:52:08Z cc-1 run-end 18m reason:other: lane worked 4 batches, wall clock only 18m but session turn budget used; app-dossiq not DONE lanes:app-dossiq
+2026-12-21T00:35:10Z cc-1 start
+2026-12-21T00:36:50Z cc-1 end app-portaliq green:yes(pending #4824) scenarios:- perf:0 sig:0
+- 2026-12-21T00:36:50Z cc-1 run-end 17m reason:other: main-green fix pushed (#4824); stopped early, the session was repeatedly interrupted by tool refusals lanes:app-portaliq
+2026-12-21T01:34:50Z cc-1 start
+2026-12-21T01:35:31Z cc-1 end perf-opencatalogi nothing buildable
+2026-12-21T01:40:02Z cc-1 end app-launchpad green:yes scenarios:0 perf:0 sig:2 units PR 4571
+- 2026-12-21T01:40:36Z cc-1 run-end 5m reason:other: session GitHub scope covers only openregister, .github and the attached launchpad, other app lanes unreachable; perf lanes nothing buildable lanes:perf-opencatalogi,app-versioniq,app-launchpad
+2026-12-21T02:35:00Z cc-1 start
+2026-12-21T02:35:38Z cc-1 end app-planninq short check, nothing to do
+- 2026-12-21T02:38:41Z cc-1 run-end 3m reason:other: scope limits (only repos added via add_repo), short run lanes:app-planninq,app-launchpad
+2026-12-21T02:38:41Z cc-1 end app-launchpad #4572
+2026-12-21T03:34:49Z cc-1 start
+2026-12-21T03:35:37Z cc-1 end perf-opencatalogi items 0/4 (none buildable, waiting file written)
+- 2026-12-21T03:35:37Z cc-1 run-end 6m reason:other: lost or-phpmd-size-2 lease race to dd-4, perf-opencatalogi had no buildable item, stopped early with no stack available lanes:perf-opencatalogi
+2026-12-21T04:35:12Z cc-1 start

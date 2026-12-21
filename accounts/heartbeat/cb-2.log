@@ -10,3 +10,12 @@
 2026-12-20T23:39:05Z cb-2 start
 2026-12-20T23:40:01Z cb-2 end app-decidiq green:yes scenarios:no change perf:0 sig:0
 - 2026-12-20T23:40:01Z cb-2 run-end 1m reason:other: cb is the coordinating account, 5h window at 39% against its 40% reserve stop, so the run stayed short; main green and no conflicts on decidiq lanes:app-decidiq
+2026-12-21T00:39:03Z cb-2 start
+2026-12-21T00:39:58Z cb-2 end app-pipelinq green:yes scenarios:no change perf:0 sig:0
+- 2026-12-21T00:39:58Z cb-2 run-end 15m reason:other: cb coordinating account on its 40% 5h reserve, no code written; main green on pipelinq lanes:app-pipelinq
+2026-12-21T02:38:52Z cb-2 start
+2026-12-21T02:40:45Z cb-2 end app-buildiq green:yes scenarios:no change perf:0 sig:1
+- 2026-12-21T02:40:45Z cb-2 run-end 28m reason:other: cb coordinating account at 39% 5h against 40% reserve, stopped after one unit rather than draining the reserve lanes:app-buildiq
+2026-12-21T03:38:44Z cb-2 start
+2026-12-21T03:41:28Z cb-2 end app-integriq green:yes scenarios:no change perf:0 sig:0
+- 2026-12-21T03:41:28Z cb-2 run-end 12m reason:other: sandbox scoped to openregister, integriq push needed add_repo; stopped after one small PR lanes:app-integriq

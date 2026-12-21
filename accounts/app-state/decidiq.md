@@ -369,6 +369,7 @@
 - Blocked: composer install fails in this sandbox ("Could not authenticate against github.com", with and without --prefer-source / use-github-api false; COMPOSER_AUTH unset), so no vendor/ and no tests could run. No code changed. Needs COMPOSER_AUTH in the cb environment.
 
 ## cov claims
+- 2026-12-21T04:30Z cc-8 cov-decidiq-a-m: decision-route, meeting-series, conflict-of-interest, configurable-types-domain-model, approval-route-events
 
 ## 2026-12-20T19:41Z rn-8 (cov-decidiq-n-z)
 - decidiq#3122 (non-draft, clean, into feature/test-coverage; branch feature/cov-decidiq-n-z-rn8-1220): 35 n-z scenarios proven (gate-19 1023 -> 988 on the branch). Branch = feature/test-coverage + #3103's branch merged, so it shows #3103's commits until #3103 merges. #3121 (cx5) CONFLICTS with #3103 on shared spec lines (both marked the same scenarios); whichever merges second needs a conflict fix.
@@ -425,3 +426,19 @@
 - FACT: report tiles are `getByRole('region', {name: <label>}).getByRole('link')` ("Rounds held 0"); donut slices are `.apexcharts-legend-text` + `[data\\:value]` inside `.cn-widget-wrapper` filtered by title; the stats-block on the dashboard reads 0 until loaded, so compute the expected count from the API and wait for toHaveText.
 - FACT: ci-seed.sh must run with cwd = the NC server root (it needs ./occ for htaccess.IgnoreFrontController) and APP_DIR=<decidiq>; otherwise modRewriteWorking stays false and every UI spec times out. The footer "Advanced" group is collapsed outside its own pages: click it before "Reports".
 - Drift left in my specs (needs spec decisions, not tests): p2-minutes-and-decisions-core-t3 (states draft/submitted vs review/signed, CalDAV VTODOs, ORI minutes `date` from approvedAt not mapped, decision_text not in ORI motion output), p3-citizen-participation (/api/citizens/* routes, deliberation threads, QR/PDF forms, notification prefs do not exist; per-proposal allocatedAmount absent), voting-round-management (quorum message without counts, no one-open-round guard message), overdue-actions-kpi counts overdue only while p2 REQ-DASH-003 says all open/in-progress, verordeningenregister (regeling now governing documents).
+
+## 2026-12-21T00:54:26Z cb-4 (sonnet, app-decidiq)
+- Goal 1: main b53e9bb has two failing checks: psalm (DashboardController.php:143, lazy user_preferences closure returned ?array) and the Quality Report that follows from it. Fix on decidiq#3131 (feature/fix-main-green-decidiq-20261221 -> main, DRAFT: no vendor here, tests and psalm not run locally). Next owner: run psalm and DashboardControllerTest on it, then write READY decidiq#3131. No PR conflicts.
+- Goals 2-4 not started. Note: decidiq must be attached with add_repo (push) in this session.
+
+## 2026-12-21T01:18:53Z cc-6 (sonnet, app-decidiq)
+- Goal 1: verified decidiq#3131 locally: psalm no errors on DashboardController.php, tests/Unit/Controller 1067 tests OK, phpcs --standard=phpcs.xml (lib) clean. READY line written in COORDINATOR-QUEUE.md (draft, needs marking ready from the laptop).
+- Goals 2-4 not started: no Nextcloud stack built this run. Next: Playwright batches per dd-1/rn-8 notes, or the spec-drift QUESTION batch.
+
+## 2026-12-21T02:33:52Z cb-1 (sonnet, app-decidiq)
+- Goal 1: main 0e5c52c had two reds: psalm (fixed by #3131) and PHPUnit InfoXmlLicenceTest x2 (simplexml_load_file returns false under the NC bootstrap's libxml entity loader; same trap as ConnectionReportJobTest). Fixed on #3131's branch (feature/fix-main-green-decidiq-20261221, merged main in, commit 4c512ad): info.xml parsed from a string. Not run locally (no vendor); parse and assertions checked with plain php. #3131 is still a DRAFT, needs READY.
+- Goals 2-4 not started (no stack). Other PRs to main (#3069 #3068 #3026 #2764 #2761 #2759) not conflicting.
+
+## 2026-12-21T03:41:18Z rn-2 (sonnet, app-decidiq)
+- Goal 1: main 0e5c52c still red (psalm, PHPUnit InfoXmlLicenceTest, Quality Report); decidiq#3131 fixes all three, is now NON-DRAFT and mergeable, its CI ran (lint-check, hydra gates green, heavy jobs skipped on paths). Waits on merge. Other PRs to main not conflicting.
+- Goals 2-4 not started this run (no stack built). Next: Playwright batches or the spec-drift QUESTION batch per the dd-1/rn-8 notes.

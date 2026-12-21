@@ -67,3 +67,7 @@
 - 2026-12-20T21:32:58Z perf-decidiq-d1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01MNLwj2rWx2Ke8azpvk6pxK; perf slice DONE, no leases held, nothing unpushed)
 - 2026-12-20T22:33:08Z perf-decidiq-d1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01MNLwj2rWx2Ke8azpvk6pxK; perf slice DONE, no leases held, nothing unpushed)
 - 2026-12-20T23:33:08Z perf-decidiq-d1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01MNLwj2rWx2Ke8azpvk6pxK; perf slice DONE, no leases held, nothing unpushed)
+- 2026-12-21T01:33:04Z perf-decidiq-d1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01MNLwj2rWx2Ke8azpvk6pxK; perf slice DONE, no leases held, nothing unpushed)
+- 2026-12-21T02:33:18Z perf-decidiq-d1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01MNLwj2rWx2Ke8azpvk6pxK; perf slice DONE, no leases held, nothing unpushed)
+- 2026-12-21T03:33:00Z perf-decidiq-d1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01MNLwj2rWx2Ke8azpvk6pxK; perf slice DONE, no leases held, nothing unpushed)
+- 2026-12-21T04:33:38Z perf-decidiq-d1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01MNLwj2rWx2Ke8azpvk6pxK; perf slice DONE, no leases held, nothing unpushed)

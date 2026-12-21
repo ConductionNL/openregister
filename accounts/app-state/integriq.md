@@ -392,3 +392,25 @@
 - SETUP: composer-local route took ~9 min (--prefer-source).
 - 2026-12-20T23:38:55Z cb-8: NEXT for a-m: action-rights-coverage.spec.ts has untagged tests for action-authorization 'an adapter action can be delegated' (grant-to-group not asserted) and 'a team edits mappings but not sources' (non-member READ not asserted): add those asserts + tags and run on a stack. execution-trace endpoint scenarios have no endpoint-pipeline trace test yet.
 - 2026-12-20T23:46:44Z cb-8: integriq#4960 MERGED into feature/test-coverage (16 a-m scenarios).
+
+## 2026-12-21T01:02:21Z cb-5 (sonnet) app-integriq
+- Goal 1: main 44e5bb3e CI red on 2 jobs: vitest outlookPaneSignIn (stale assertion) and phpcs line length in GitHubAppSyncWiring.php. Fixed in integriq#4962 (feature/fix-main-green-integriq-20261221 -> main, non-draft, local vitest green).
+- rn-1's parked patch: its outlookPaneSignIn hunk is now in #4962; its other two test commits (promotePreviewModalTemplate, githubAppCreate) are still unpushed in accounts/parked/integriq-cov-rn1-20261220.patch.
+
+## 2026-12-21T02:12:41Z cc-6 (sonnet) app-integriq
+- Goal 1: main 6a0387fc CI jobs all success/skipped. #4884 (0.6.0-dev chore) was CONFLICTING (info.xml, openapi.json version lines): merged main in, kept 0.6.0-dev, pushed.
+- Goal 2: integriq#4965 (feature/cov-integriq-cc6-20261221 -> feature/test-coverage, non-draft): rn-1 parked specs applied (promotePreviewModalTemplate, githubAppCreate, outlook sign-in); 28 tests green, prettier/eslint clean.
+- NEXT: EndpointFormFields 9, RuleDetailPage 7, RuleEditorModal 7, AddEndpointRuleModal 7, outlook/pane.js 6, JobFormFields 6, SaveObjectForm 5, office/pane.js 5.
+
+## 2026-12-21T03:41:28Z cb-2 (sonnet) app-integriq
+- Goal 1: main 6a0387fc CI queued, no failures; #4884/#4888 mergeable.
+- Goal 2: integriq#4966 (feature/cov-integriq-cb2-20261221 -> feature/test-coverage, non-draft): EndpointFormFields cache switches test, mutation-checked, vitest 3111 green. Remaining EndpointFormFields misses are prop defaults/watcher (low value).
+- NEXT: RuleDetailPage 7, RuleEditorModal 7, AddEndpointRuleModal 7, outlook/pane.js 6, JobFormFields 6, SaveObjectForm 5, office/pane.js 5.
+
+## 2026-12-21T04:17:48Z dd-6 (opus) cov-integriq-n-z
+- integriq#4967 (feature/cov-integriq-n-z-dd6-20261221 -> feature/test-coverage, non-draft, 3 pushes): 21 n-z scenarios, gate-19 uncovered 369 -> 348, n-z 138 -> 127 -> 117 (check_e2e_coverage.py --mode report). Each new test mutation-checked; full tests/Unit 14683, 1 error = EndoflifeDateLiveSyncTest (live network).
+- Covered: synchronization-files (large binary streamed, concurrent fetch keeps CallService auth/cert/log/429), synchronization-engine (incomplete fetch, approval resume, reset-cursor, flow cannot secure, restricted purge, cron finds manual contracts), open-formulieren-intake x2, stuf-zkn Fo03, swv failed hand-off, rostering-planninq flag off, nextcloud-forms disabled run, zgw-consumer-connectors x3, outbound-sender-identity x3 (key write-only / ref + cert readable), webhook-signing recipe (vitest).
+- SPEC GAPS (do not link; code disagrees or another app owns it): synchronization-files exe-extension / magic-bytes / checksum no-op (OpenRegister FileService enforces them); outbound-sender-identity 'quotes nothing' wants the level on a log row (none records it); rule-pipeline 'rule exception surfaces as HTTP 500' (body is a generic 'Rule processing failed'); rostering-import mock scenario names canonical keys (mock returns vendor fields since rostering-planninq-target REQ-002); swv 'a dossier reaches the SWV' (referenceId is never stored, 'acknowledgement is recorded' unmet); woo-index-mapping 'upgrade keeps the edit' (OpenRegister import semantics); tenant-scoping x2 + platform-properties x4 are integration/stack.
+- NEXT n-z: synchronization-engine 'a failure in the after-rules does not lose the mapping' (needs an after rule that throws; SynchronizationContractFirstTest harness has no rule lookup yet), objecten-api-facade (reseed uuid, key never readable, burst throttle), outbound-message-log x3 + staff-timetable-sync x3 + rule-pipeline UI (Playwright on a stack), outbound-call-log 'digikoppeling schedule' (tests/e2e/outbound-call-retry-policy.spec.ts exists untagged: tag + run on a stack).
+- SETUP: composer-local route took ~12 min (--prefer-source); npm ci 25s.
+- 2026-12-21T04:18:24Z dd-6: integriq#4967 MERGED at head 5636658 (14 scenarios). The last 3 commits (zgw x3, sender identity x3, webhook-signing; 7 scenarios) landed after the merge and are re-opened as integriq#4968 (feature/cov-integriq-n-z-dd6-20261221b -> feature/test-coverage, non-draft).

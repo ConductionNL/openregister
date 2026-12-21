@@ -18,3 +18,14 @@
 2026-12-20T23:41:55Z cc-2 start
 2026-12-20T23:44:00Z cc-2 end app-openregister gate 1454->1453
 - 2026-12-20T23:44:00Z cc-2 run-end 5m reason:other: clock shows 5m since start; lane crowded, linkable scenarios scarce, stopped early lanes:app-openregister
+2026-12-21T00:42:35Z cc-2 start
+2026-12-21T00:55:19Z cc-2 end app-dossiq green:no(#10145 open) scenarios:- perf:0 sig:3 units
+2026-12-21T00:55:19Z cc-2 run-end 25m reason:other: composer setup 12m of the run and no further free app lane worth taking without another setup; every p1/p3 lane leased, waiting or just worked lanes:app-dossiq
+2026-12-21T01:42:13Z cc-2 start
+2026-12-21T01:42:47Z cc-2 end perf-openregister items 0/0 no open OR-side items
+- 2026-12-21T01:42:47Z cc-2 run-end 4m reason:other: only perf/coverage lanes free, perf-openregister had nothing open; the remaining stack-heavy lanes were not started in this short sandbox run lanes:perf-openregister
+2026-12-21T02:41:58Z cc-2 start
+2026-12-21T02:50:21Z cc-2 end app-stackiq green:main CI queued scenarios:no_claim 30->29 perf:0 sig:0
+2026-12-21T03:42:03Z cc-2 start
+- 2026-12-21T03:43:27Z cc-2 end app-buildiq green:fix #2537 pending CI scenarios:n/a perf:0 sig:0
+- 2026-12-21T03:43:27Z cc-2 run-end 17m reason:other: no composer/NC stack in this sandbox and cold setup for a SIG refactor exceeds remaining value; main fix pushed, next owner continues lanes:app-buildiq

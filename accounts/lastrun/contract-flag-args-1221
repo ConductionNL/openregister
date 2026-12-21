@@ -1,0 +1,1 @@
+2026-12-21T04:29:34Z dd-8 importFromApp consumers done in all 16 apps (last 10 this run: pipelinq#5449 portaliq#4840 larpinq#1418 stackiq#2905 opencatalogi#3817 launchpad#4576 dossiq#10167 integriq#4969 + hermiq#2519 buildiq#2536); removal PR waits on #16550 + app merges

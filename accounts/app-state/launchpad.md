@@ -327,3 +327,21 @@
 - Goal 2: 132 uncovered on feature/test-coverage (37 demo-data-showcases, 22 embedded-analytics, 11 compliance-audit-panel, 9 platform-baseline...). Covered 2 this run, both on launchpad#4566 (to main): app-tile-widget::the-catalogue-has-no-multi-tile-widget (needed a fix: tiles search synonym) and admin-settings::sharing-looks-like-general. runtime-shell::a-reader-opens-the-workspace is blocked by a real perf defect (style editor in the entry; see queue NOTE).
 - STACK: /opt/nextcloud-35 sqlite + ln -s ~/launchpad apps/launchpad + demo:load --seed=conduction-boards + php -S localhost:8095; PLAYWRIGHT_BASE_URL=http://localhost:8095 npx playwright test <file> --workers=1 --trace off. Symlink /opt/pw-browsers/chromium_headless_shell-1259 and ffmpeg-1013 to the installed versions first.
 - Next candidates with the local stack: container-widget::a-third-level-container-offers-no-container, widgets::short-fields-sit-side-by-side, dashboard-kiosk-mode, first-paint-shell (2).
+## 2026-12-21T00:00:44Z cb-5 (sonnet), app-launchpad goal 1 only (coordinating reserve)
+- Goal 1: main c75c2e81 CI queued since 22:50Z with no jobs started, so no failed job (sandbox cannot see why; infrastructure queue). Non-draft PRs #4566 and #4531 are mergeable (blocked on checks only); no CONFLICTING PR. No code this pass.
+- Next: goal 2 (132 uncovered on feature/test-coverage) or goal 4 long units listed above; first re-check CI of main.
+## 2026-12-21T01:40:02Z cc-1 (sonnet) app-launchpad goal 4
+- Goal 1: main 203b2911 checks green/queued, no CONFLICTING PR. Goal 4: launchpad#4571 (feature/refactor-launchpad-cc1-20261221 -> feature/refactoring, non-draft, main merged in): MacroRenderer::renderCodeMacros split (codeLanguage/codeBody) and RoleFeaturePermissionService::resolveGroupOrderWidgets split (permissionsByGroupId/mergeUnique); 2 new tests, 3 mutants killed (2 initially survived, tests added).
+- Setup: git clone --depth 1 needs add_repo first (session scope); composer-cloud.sh reused/built vendor in ~1 min; vendor/bin/phpunit -c phpunit-stubs.xml.
+- Next long units: lizard lib list; goal 2 needs the Playwright stack.
+- 2026-12-21T01:40:36Z cc-1 addendum: launchpad#4571 +SettingDelegations::anyGiven (rowExists), existing SettingDelegationsTest kills 3 mutants. lizard -T nloc=15 lib remaining warnings are mostly DB query builders (need a DB to prove).
+
+## 2026-12-21T02:38:41Z cc-1 (sonnet) app-launchpad goal 4
+- launchpad#4572 (feature/refactor-launchpad-firstpaint-cc1-20261221 -> feature/refactoring, non-draft): Extension::getSubjectTemplates 60 -> 3 lines (+2 private catalogues), ExtensionTest 32/32, mutant killed. FirstPaintLayout::flowScaled already split on feature/refactoring (do not redo; lizard on main shows old sizes, run it on feature/refactoring). Next long units: PageController::index 71, AdminController::updateSettings 63, FirstPaintShell::build 59, DemoShowcasesService::doInstallShowcase 59, Registrations::registerCascadeListeners 59.
+- Setup: bash ~/st/bin/composer-cloud.sh (cwd = repo) ~1 min; pip install lizard.
+
+## 2026-12-21T03:50:55Z rn-3 (sonnet) app-launchpad goal 4
+- Goal 1: main deff91c0 Container/Release/l10n success, CI queued, nothing red, no CONFLICTING PR.
+- launchpad#4574 (feature/refactor-launchpad-rn3-1221 -> feature/refactoring, non-draft): FirstPaintShell::build split (visiblePlacements, layoutNodes), TemplateService::clonePlacement split (copyTileFields, copyAcknowledgementFields) + new copy test; mutants killed.
+- Next long units: ShippedTemplateService::install 52, DemoShowcasesService::doInstallShowcase 59, Registrations::registerCascadeListeners 59, DemoDataService::install 48. Migration table builders are DB-only (skip).
+- TRAP: do not 'git checkout' a file to undo a mutation before committing the real change; copy to /tmp first.

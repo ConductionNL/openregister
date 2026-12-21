@@ -1,1 +1,1 @@
-2026-12-20T23:23:14Z cb-8 nextcloud-vue#3634 draft proposal for fkResolve per-tick batching (Enrolments lever); build waits on Ruben's answers
+2026-12-21T03:36:24Z rn-8 BUILT nc-vue#3634 a482baf68 (fkResolve batched per tick), READY queued; live seeded A/B of Enrolments waits on a dev release carrying it

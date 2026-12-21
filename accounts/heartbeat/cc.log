@@ -2010,3 +2010,17 @@
 2026-12-20T21:59:23Z cc-8 end app-dossiq green:yes(no new reds; main CI queued) scenarios:untouched perf:0 sig:33 units (dossiq#10129)
 - 2026-12-20T21:59:23Z cc-8 run-end 38m reason:other: app-dossiq goal 4 worked for 38m (33 units, 8 batches, all verified and pushed); the ~7m left was too short to set up another app (composer prefer-source took ~5m here) lanes:app-dossiq
 2026-12-20T22:00:23Z cc-8 note app-dossiq #10129 merged mid-run at 1d4aaee7; follow-up dossiq#10130 opened (fixes red ServiceCatchReturnsNullTest on feature/refactoring)
+2026-12-21T00:02:49Z cc-5 start
+2026-12-21T00:03:39Z cc-5 end app-larpinq green:yes scenarios:none perf:0 sig:0
+- 2026-12-21T00:03:39Z cc-5 run-end 12m reason:other: sandbox scope limited to openregister (needs add_repo per repo); app-larpinq had nothing actionable, other lanes leased or waiting lanes:app-larpinq
+2026-12-21T02:03:01Z cc-5 start
+2026-12-21T02:03:30Z cc-5 release perf-nextcloud-vue (still waiting on fleet decisions)
+2026-12-21T02:04:56Z cc-5 end app-portaliq green:unchecked scenarios:n/a perf:0 sig:0 (2 classes tested, #4831)
+- 2026-12-21T02:04:56Z cc-5 run-end 25m reason:other: context and per-step overhead of cold setup; only one batch of tests fit, next owner continues from app-state lanes:app-portaliq
+2026-12-21T03:24:00Z cc-8 start
+2026-12-21T03:49:01Z cc-3 start
+2026-12-21T03:49:59Z cc-3 end or-n1 nothing free, no code
+- 2026-12-21T03:49:59Z cc-3 run-end 14m reason:other: this session is scoped to openregister only; remaining free lanes are other repos (add_repo not used), leased, waiting or need a live stack lanes:app-keepiq(released),or-n1
+2026-12-21T03:53:26Z cc-8 end portal-boards-commonground-1220 portaliq#4837 READY (PtTickets row of cards, diamond tab counts, card tokens)
+2026-12-21T04:01:02Z cc-8 end app-portaliq portaliq#4839 (11 classes unit-tested, -> feature/test-coverage)
+- 2026-12-21T04:01:02Z cc-8 run-end 38m reason:context-full lanes:portal-boards-commonground-1220,app-portaliq

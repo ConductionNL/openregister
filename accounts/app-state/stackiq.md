@@ -287,3 +287,28 @@
 - Goal 1: main db3ada50 green. Goal 2: stackiq#2898 (feature/cov-stackiq-rn2-1220 -> feature/test-coverage, non-draft): mcp-tool-surface 184/199 exclusions name McpFragmentTest methods (green, mutation-checked). Unverifiable 73 -> 65 per checker.
 - Next: remaining unverifiable (org-archimate-export, federated-catalog-sync, open-data-publishing) and no_claim ones.
 - TRAP: composer-local route needs a local composer.lock edit; plain 'composer install' with the local json works (phpunit in vendor/bin).
+
+## 2026-12-21T00:05:44Z cc-4 (sonnet)
+- Goal 1: main bff7b40e checks 12 success, 6 skipped, 4 pending; no open lane PR into feature/test-coverage at start.
+- Goal 2: stackiq#2900 (feature/cov-stackiq-cc4-1220b -> feature/test-coverage, non-draft, clean, 3 commits): 10 exclusions now name tests run green, each class mutation-checked: aangeboden-gebruik-api, archimate-export, archimate-import, gebruik-services, organisatie-service, organization-sync, repair-init, settings-service, sc-handlers, cronjob-context. Unverifiable 65 -> 55, unresolved 0.
+- Next: remaining single-block backend exclusions (settings-admin-controller, contract-expiry-warning, cmdb-export-import, dashboard-views-api, fe-stores, contactpersonen-api), then org-archimate-export, federated-catalog-sync, open-data-publishing, no_claim 30.
+- TRAP: a mutation of a private method survived because tests reach it via reflection on a different method (addUserToGroupWithCheck); mutate the method the test invokes.
+
+## 2026-12-21T01:50:09Z rn-2 (sonnet)
+- Goal 1: main bff7b40e CI red on 3 causes (PortalAssertionVerifierTest 'iat after exp' flaked: 20 s exp built in the data provider; gate-58 networkidle in dashboard-widgets-on-demand.spec.ts; gate-46 truncated @spec anchor in AangebodenGebruikServiceTest). Fixed in stackiq#2902 (feature/fix-main-green-stackiq-20261221 -> main, non-draft), touched tests green, anchor checker clean.
+- Next: goal 2 (remaining unverifiable exclusions, see earlier notes).
+- TRAP: gate logs are not in the job annotations; read the job log and run check_spec_anchors.py <logfile> <files> locally.
+
+## 2026-12-21T02:50:21Z cc-2 (sonnet)
+- Goal 1: main 457745b6 CI queued (no failure); #2902 (main-green fix) still open, non-draft.
+- Goal 2: stackiq#2903 (feature/cov-stackiq-cc2-1221 -> feature/test-coverage, non-draft): RepairStepOrderTest (info.xml migration steps first, mutation-checked); app-id-rename line 55 exclusion names it. no_claim 30 -> 29.
+- TRAP: post-migration has RepointDashboardWidgetId between the migration steps, so 'first three' is wrong; assert two first plus all before InitializeSettings.
+- Run was short: add_repo needed before gh/clone for stackiq in this sandbox.
+- 2026-12-21T02:50:21Z cc-2 run-end 12m reason:other: tool/context budget; one small batch only lanes:app-stackiq
+
+## 2026-12-21T04:07:01Z cc-4 (sonnet)
+- Goal 1: main not re-read; #2902 (main-green fix) still open from rn-2. Goal 2: stackiq#2904 (feature/cov-stackiq-cc4-1221 -> feature/test-coverage, non-draft, clean, 4 commits): 5 exclusions now name tests run green and mutation-checked (federated-catalog-sync 30, contract-expiry-warning 47, contactpersonen-api, dashboard-views-api, settings-admin-controller). Unverifiable 55 -> 50, unresolved 0.
+- FINDING (spec drift): federated-catalog-sync 'Private peer host is refused' says the refusal is logged with the blocked host; pullPeer only stores lastError 'blocked', no logger call. Line 169 not claimed. module-compliance 36 test only asserts the unresolved record is skipped, not shown as unresolved.
+- Next: other line-10 whole-spec exclusions (progress-tracking, softwarecatalogue-orchestration, fe-stores, method-decomposition, concept-organizations-widget), then org-archimate-export, open-data-publishing, no_claim 29.
+- TRAP: composer-local route works (remove phpstan from json+lock, COMPOSER=composer-local.json); add_repo for stackiq is needed first.
+- 2026-12-21T04:07:01Z cc-4 run-end 11m reason:context-full lanes:app-stackiq

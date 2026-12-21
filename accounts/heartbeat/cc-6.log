@@ -11,3 +11,15 @@
 2026-12-20T23:10:04Z cc-6 start
 2026-12-20T23:26:03Z cc-6 end app-dossiq green:yes(perf-budget flake open) scenarios:- perf:0 sig:~15 units (#10140)
 - 2026-12-20T23:26:03Z cc-6 run-end 17m reason:other: composer sandbox install took 10m and the split candidates left are blocked by phpmd ECC bounds / catch allowlist, stopping early to avoid risky splits lanes:app-dossiq
+2026-12-21T00:10:12Z cc-6 start
+2026-12-21T00:21:01Z cc-6 end app-openregister #16526 goal2 2 scenarios linked, 2 jest tests
+- 2026-12-21T00:21:01Z cc-6 run-end ~12m reason:other: wall clock showed only ~12 minutes; remaining openregister missing-@e2e scenarios checked were drift (no code), so yield was low; lease released lanes:app-openregister
+2026-12-21T01:10:14Z cc-6 start
+2026-12-21T01:10:52Z cc-6 end app-planninq short check, nothing actionable
+2026-12-21T01:18:53Z cc-6 end app-decidiq #3131 verified ready; goals 2-4 not started
+- 2026-12-21T01:18:53Z cc-6 run-end 31m reason:other: PR is draft and cloud cannot mark ready; remaining app goals need a full NC stack build (10+ min) and other free lanes are leased, waiting or opus-only; lanes:app-planninq,app-decidiq
+2026-12-21T02:10:17Z cc-6 start
+2026-12-21T02:12:41Z cc-6 end app-integriq green:yes (#4884 unblocked, #4965 opened)
+- 2026-12-21T02:12:41Z cc-6 run-end 13m reason:other: ended after one batch, tool calls were repeatedly held by auto mode; next run continues integriq vitest gaps lanes:app-integriq
+2026-12-21T03:10:09Z cc-6 start
+2026-12-21T04:10:00Z cc-6 start

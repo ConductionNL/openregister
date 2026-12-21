@@ -286,3 +286,20 @@
 ## 2026-12-20T22:46:58Z cb-3 (sonnet) app-buildiq run, short
 - Goal 1: main a6cd0365 green (CI, Release, Exporter E2E, Container image). #2519 #2520 #2524 #2526 #2527 #2528 are closed/merged into their feature/* branches; no CONFLICTING lane PR. Open: #2525 draft promotion feature/test-coverage -> main, #2482 fix-main-green (Dec 16), dependabot PRs untouched. No code change this run.
 - Setup note: add_repo(push) then plain clone of ConductionNL/buildiq works (~seconds, depth 1).
+
+## 2026-12-21T00:02:33Z rn-4 (sonnet) app-buildiq
+- Goal 1: main 8c32b8c0 green except CI run queued since 22:48Z (no failure). Goal 4: buildiq#2532 (feature/refactor-buildiq-rn4-20261220 -> feature/refactoring, non-draft): GitHubCatalogService::fetchTopic 4 params -> (query, GitHubCaller); 172 GitHub tests green, ratchet 0 new.
+- Left: CopilotService units, AutomationCompilerService units, ApplicationsController, GitHubCatalogService::fetchFileContents (public, 3 params).
+
+## 2026-12-21T01:40:02Z dd-1 (opus) app-buildiq
+- Goal 4: buildiq#2534 (feature/refactor-buildiq-dd1-20261221 -> feature/refactoring, non-draft): GitHubCatalogService::fetchFileContents 3 params -> (RepoFile, actingUserId), new Kernel\Values\RepoFile; 172 GitHub tests OK, phpcs clean, no new phpmd finding.
+- Looked, not done: AutomationCompilerService::withInbound (4; flowUuid is already in $provenance['flowUuid'], so 3 is easy, 2 needs the prior inbound passed in as a value), ApplicationsController::resolveVersionBlob/draftBlob (application + applicationUuid always travel together: a ResolvedApplication value object would cut both).
+- 2026-12-21T01:41:08Z dd-1: tried ApplicationsController::resolveVersionBlob/draftBlob with a ScopedApplication value object (data + uuid): 132 controller tests green, BUT CouplingBetweenObjects of ApplicationsController 46 -> 47, so it was reverted (not pushed). Any value object for that controller must replace an existing dependency, or the units must move into a version-diff service first.
+
+## 2026-12-21T02:40:45Z cb-2 (sonnet) app-buildiq
+- Goal 1: main 488a4069 CI queued, all other workflows green, no conflicting lane PRs. Goal 4: buildiq#2535 (feature/refactor-buildiq-cb2-20261221 -> feature/refactoring, non-draft): AutomationCompilerService::withInbound 4 -> 3 params; 121 tests, phpcs, phpmd clean, mutation killed. Ratchet not run.
+- Left: CopilotService units, AutomationCompilerService (applyFlow, assertMatrix, applyLifecycleActions, applySchedules, mergeScheduleEntries, applyApprovalChain), ApplicationsController.
+
+## 2026-12-21T03:43:27Z cc-2 (sonnet) app-buildiq
+- Goal 1: main 488a4069 CI red on one job only: PHPUnit, 2 risky tests (ConditionActionRuleScenariosTest ran ExpressionEvaluator/FeelLexer/FeelParser without UsesClass). buildiq#2537 (feature/fix-main-green-buildiq-20261221 -> main, non-draft) adds the UsesClass attributes; not run locally (no composer stack this run), CI decides. Open: #2536 (lock refactor), #2482 still open (WITHDRAWN earlier), dependabot PRs.
+- Left: CopilotService / AutomationCompilerService / ApplicationsController SIG units; perf and coverage as before.

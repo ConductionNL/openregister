@@ -84,3 +84,16 @@
 2026-12-20T22:01:11Z rn-5 start
 2026-12-20T22:14:50Z rn-5 end or-phpmd-coupling-2 coupling: 13->12 on ObjectHistoryForReaders (#16498)
 - 2026-12-20T22:14:50Z rn-5 run-end 14m reason:other: one small extraction pushed; session slow-start (composer 12m); context budget kept lean lanes:or-phpmd-coupling-2
+2026-12-21T01:01:13Z rn-5 start
+2026-12-21T01:05:22Z rn-5 end app-humaniq humaniq#1642 3 test classes
+- 2026-12-21T01:05:22Z rn-5 run-end 12m reason:other: remaining untested humaniq classes are DTOs/interfaces or need an OpenRegister stack; no other app lane picked (short run, context kept lean) lanes:app-humaniq
+2026-12-21T02:01:18Z rn-5 start
+2026-12-21T02:12:18Z rn-5 end app-openregister green:main-red-phpmd-owned-by-other-lanes scenarios:n/a (unit-only, gate unchanged) perf:0 sig:0 units; #16538 40 specs
+- 2026-12-21T02:12:18Z rn-5 run-end 11m reason:context-full lanes:app-openregister
+2026-12-21T03:00:50Z rn-5 start
+2026-12-21T03:06:58Z rn-5 end app-openregister green:unchanged scenarios:n/a (unit specs only) perf:0 sig:0 units; #16547
+2026-12-21T03:17:27Z rn-5 end app-thematiq green:yes scenarios:n/a perf:0 sig:8 units (#3665)
+- 2026-12-21T03:17:27Z rn-5 run-end 17m reason:other: openregister jest vein exhausted, thematiq coverage needs an NC stack, next sig units need value objects; context large lanes:app-openregister,app-thematiq
+2026-12-21T04:00:50Z rn-5 start
+2026-12-21T04:01:51Z rn-5 end app-dossiq green:1 red left (packages latency) scenarios:none perf:0 sig:0
+- 2026-12-21T04:01:51Z rn-5 run-end 8m reason:other: only free work was the dossiq budget red, which needs a stack or Ruben's decision; lanes:app-dossiq

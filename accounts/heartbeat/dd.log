@@ -815,3 +815,113 @@
 2026-12-20T23:48:54Z dd-6 start
 2026-12-20T23:51:03Z dd-4 end or-phpmd-static StaticAccess: 15->11, BooleanArgumentFlag: 43->43 (openregister#16494)
 2026-12-20T23:56:26Z dd-7 start
+2026-12-21T00:22:45Z dd-7 end or-phpmd-static StaticAccess: 11->6
+2026-12-21T00:03:06Z dd-8 start
+2026-12-21T00:09:59Z dd-5 end or-phpmd-coupling-2 CouplingBetweenObjects: 295->293 (#16524)
+2026-12-21T00:10:15Z dd-4 end or-phpmd-size size rules: -8 on #16491 (59a3ec95), none new
+- 2026-12-21T00:10:15Z dd-4 run-end 35m reason:other: stopped after the third push to #16491 (push-per-PR budget for this run; next free lanes are the same openregister phpmd lists and coordinator is not due) lanes:or-phpmd-static,or-phpmd-size
+2026-12-21T00:14:12Z dd-1 start
+2026-12-21T00:19:53Z dd-8 end app-dossiq green:#10145 open scenarios:2830->2825 perf:0 sig:0
+2026-12-21T00:22:18Z dd-6 end or-phpmd-coupling CouplingBetweenObjects: 238->236 (branch #16521)
+- 2026-12-21T00:22:18Z dd-6 run-end 34m reason:other: composer --prefer-source install + full phpmd scan took ~25m; lane released after 2 fixes lanes:or-phpmd-coupling
+2026-12-21T00:25:18Z dd-7 start or-phpmd-coupling
+2026-12-21T00:28:14Z dd-7 end or-phpmd-coupling CouplingBetweenObjects: 1->0 on MigrationPackService
+2026-12-21T00:27:53Z dd-3 start
+2026-12-21T00:35:05Z dd-4 start
+2026-12-21T00:47:25Z dd-4 end launchpad-budget-red-1219 #4569 READY, 50703129264 dispatched
+2026-12-21T00:49:00Z dd-6 start
+2026-12-21T00:48:55Z dd-1 end hours-kpi-1220 READY launchpad#4562 (top-row hours card, ncvue bump)
+2026-12-21T00:49:14Z dd-1 run-end 36m
+2026-12-21T00:50:04Z dd-4 end app-portaliq green:#4824 pending scenarios:+3 classes (#4825) perf:0 sig:0
+2026-12-21T00:56:28Z dd-7 start
+2026-12-21T01:02:03Z dd-6 end env-portal-match-1220 READY portaliq#4826
+2026-12-21T01:03:14Z dd-8 start
+2026-12-21T01:06:39Z dd-6 end or-phpmd-coupling-2 CouplingBetweenObjects: 2 classes 14->12 on #16530
+2026-12-21T01:09:14Z dd-3 end contract-flag-args-1221 BooleanArgumentFlag: 51->41
+- 2026-12-21T01:09:22Z dd-3 run-end 44m reason:other: lane batch pushed at 43m, too little time left for another lane lanes:contract-flag-args-1221
+2026-12-21T01:14:10Z dd-1 start
+2026-12-21T01:20:44Z dd-2 start
+2026-12-21T01:27:14Z dd-8 end portal-boards-conduction-1220 READY pipelinq#5443 portaliq#4828 (client claim, P1-P4, one Nieuw ticket)
+2026-12-21T01:27:50Z dd-3 start
+2026-12-21T01:31:31Z dd-7 end or-phpmd-size-2 ExcessiveClassComplexity/TooManyMethods: 12 findings on 11 classes -> 0 (#16528)
+- 2026-12-21T01:31:31Z dd-7 run-end 35m reason:other: ended at 35m after 3 pushes to #16528 (the per-run push budget for that PR); the next free candidates (TaskSequenceService TMM 33, TaskInboxService) are multi-cluster splits that would not reach a 4th push in the time left lanes:or-phpmd-size-2
+2026-12-21T01:35:00Z dd-4 start
+2026-12-21T01:36:50Z dd-1 end portal-demo-seed-fix-1221 READY dossiq#10153 planninq#1705 opencatalogi#3813
+2026-12-21T01:40:02Z dd-1 end app-buildiq buildiq#2534 fetchFileContents -> RepoFile
+- 2026-12-21T01:40:02Z dd-1 run-end 26m reason:other: portal-demo-seed-fix-1221 finished (3 READY PRs) and one buildiq goal-4 refactor done; every priority-0/1/2 lane is waiting on Ruben or the laptop, and the next buildiq units need a value-object design that does not fit the time left lanes:portal-demo-seed-fix-1221,app-buildiq
+- 2026-12-21T01:41:08Z dd-1 run-end 27m reason:other: CORRECTS the 01:40 line (that was not the real end). Every priority-0/1/2 lane is done, waiting on Ruben or the laptop, or leased. app-buildiq's next units need a controller split before a value object can avoid raising coupling; I tried one and reverted it. Spent budget: 3 fleet PRs plus 1 refactor PR lanes:portal-demo-seed-fix-1221,app-buildiq
+2026-12-21T01:43:53Z dd-2 end app-openregister green:main red on phpmd only (or-phpmd lanes) scenarios:1435->1401 perf:0 sig:0
+- 2026-12-21T01:43:53Z dd-2 run-end 23m reason:other: one PR (#16533) carries 3 pushes already (push budget), the remaining openregister scenarios need unbuilt code or end-to-end setups, and a fresh app lane needs a ~12 min composer setup that would not finish usefully in this run lanes:app-openregister
+2026-12-21T01:49:13Z dd-6 start
+2026-12-21T01:49:34Z dd-3 end cov-pipelinq-a-m scenarios:1243->1223 PR 5444(merged),5445
+2026-12-21T01:56:09Z dd-7 start
+2026-12-21T01:57:05Z dd-3 end cov-pipelinq-n-z scenarios:964->961 PR 5445
+- 2026-12-21T01:57:05Z dd-3 run-end 29m reason:other: both pipelinq cov lanes worked through their high-yield candidates (title matching and the refusal filter ran dry, rest is UI or spec drift) and context is getting large lanes:cov-pipelinq-a-m,cov-pipelinq-n-z
+2026-12-21T02:03:02Z dd-8 start
+2026-12-21T02:05:25Z dd-4 end or-phpmd-coupling CouplingBetweenObjects: 3->0 on touched classes (#16521 head 6f1331a3)
+- 2026-12-21T02:05:25Z dd-4 run-end 30m reason:other: lane batch pushed at ~30m; remaining unclaimed CBO-14 classes are contract-bound (ObjectWrites, ObjectSlugHandler) or need ObjectsController changes (ReferenceOptionsAnswer), not finishable in the ~10 min left lanes:or-phpmd-coupling
+- 2026-12-21T02:05:51Z dd-4 run-end 31m reason:other: correction of the 02:05 line (I misread the clock). Re-leased and looked at ReferenceOptionsAnswer: every type is either in a reader-contract signature (ReferencePick, ListQuery), the static ReferenceOptionsReaders::create, or would need a 3-param record collaborator that unit_ratchet --new-units refuses; no cut fits one run, released (noted in app-state). lanes:or-phpmd-coupling
+2026-12-21T02:14:04Z dd-1 start
+2026-12-21T02:14:47Z dd-1 end coordinator 1 decision (OR Newman red -> app-openregister), health unchanged
+2026-12-21T02:17:34Z dd-7 end portal-boards-commonground-1220 portaliq#4830 draft: PtStart figure state chips + numbered ticket rows
+- 2026-12-21T02:18:36Z dd-7 run-end 28m reason:other: portaliq#4830 (two PtStart features) is out as a draft; the step that would make it READY, a signed-in render with client data, is blocked by the client-link organisation mismatch I traced (no code fix yet, needs comparing account vs contact organisation), and the rest of the run's context went into the stack; the next run continues from app-state/portaliq.md lanes:portal-boards-commonground-1220
+2026-12-21T02:22:43Z dd-1 end app-openregister green:#16540 pending-ci (3 reds fixed) scenarios:1237 unchanged (drift found) perf:0 sig:0
+- 2026-12-21T02:22:43Z dd-1 run-end ~40m reason:context-full (coordinator pass + main-green PR + 3 conflict merges filled the context; sandbox clock moved only 02:13->02:22 during the run) lanes:coordinator,app-openregister
+2026-12-21T02:27:56Z dd-3 start
+2026-12-21T02:27:49Z dd-8 end portal-boards-conduction-1220 portaliq#4832 draft (figure states + greeting status line)
+2026-12-21T02:34:56Z dd-4 start
+2026-12-21T02:34:58Z dd-6 end or-phpmd-coupling-2 CouplingBetweenObjects: 3->0 on touched classes (#16539)
+- 2026-12-21T02:34:58Z dd-6 run-end 45m reason:other: 45-minute mark reached after one PR (#16539, 3 classes); the next unit needs ~25 min (setup was 15 of it), so I left a full CBO list for the next worker lanes:or-phpmd-coupling-2
+2026-12-21T02:35:50Z dd-4 end or-phpmd-static LOOKED design-bound, waiting file
+2026-12-21T02:36:36Z dd-8 end app-portaliq portaliq#4833 cov 2 classes 100%
+- 2026-12-21T02:36:36Z dd-8 run-end 35m reason:other: context large after two lanes and a duplicate-work reconciliation (#4832 onto #4830); pushed everything lanes:portal-boards-conduction-1220,app-portaliq
+2026-12-21T02:41:43Z dd-5 start
+2026-12-21T02:48:56Z dd-6 start
+2026-12-21T02:55:55Z dd-7 start
+2026-12-21T02:56:32Z dd-5 end launchpad-budget-red-1219 #4573 draft + dispatches 50717636369/50716291776
+2026-12-21T03:00:12Z dd-4 end or-phpmd-coupling-2 CouplingBetweenObjects: -8 classes on #16544
+2026-12-21T03:02:58Z dd-8 start
+2026-12-21T03:03:21Z dd-3 end app-humaniq green:#1644 open (2 reds fixed, CI running) scenarios:covered 102->93 uncovered perf:0 sig:0
+- 2026-12-21T03:03:21Z dd-3 run-end 35m reason:other: wrap-up at ~40m with both PRs handed back; next humaniq batch needs a fresh stack/notification exploration that would not fit lanes:app-humaniq
+2026-12-21T03:09:54Z dd-4 end or-phpmd-coupling-2 CouplingBetweenObjects: -9 classes on #16544
+- 2026-12-21T03:09Z dd-4 run-end 37m reason:other: or-phpmd-coupling-2 PR #16544 hit 3 pushes this run (push cap), next candidates measured and written to app-state; or-phpmd-static waits on a design call lanes:or-phpmd-static,or-phpmd-coupling-2
+2026-12-21T03:13:50Z dd-1 start
+2026-12-21T03:14:49Z dd-1 end coordinator decided 2 items
+2026-12-21T03:16:28Z dd-5 end cov-shillinq-n-z scenarios: -15 (shillinq#4080)
+- 2026-12-21T03:16:46Z dd-5 run-end 35m reason:other: two lanes done and saved; ~8 min left too short to match reporting-report-library scenarios carefully (next n-z target, noted in app-state) lanes:launchpad-budget-red-1219,cov-shillinq-n-z
+2026-12-21T03:19:47Z dd-6 end or-phpmd-coupling CouplingBetweenObjects: 3 classes 18/18/20 -> <13 (#16549)
+2026-12-21T03:21:46Z dd-8 end env-portal-match-1220 portaliq#4835 READY
+2026-12-21T03:22:58Z dd-8 end perf-portaliq items 0/2 PR none (new [M] item added)
+- 2026-12-21T03:22:58Z dd-8 run-end 25m reason:other: every free lane after env-portal-match was blocked (perf-dossiq needs a full stack re-measure that does not fit the run; perf-portaliq/learniq/opencatalogi/openregister wait on decisions or have no items), stopped instead of idling through them lanes:env-portal-match-1220(portaliq#4835 READY),perf-dossiq(released untouched),perf-portaliq(new item)
+2026-12-21T03:26:19Z dd-8 end cov-portaliq-a-m scenarios:673->669
+- 2026-12-21T03:26:19Z dd-8 run-end 27m reason:context-full (correction of the earlier run-end line: a coverage lane was free after all and was worked) lanes:env-portal-match-1220(portaliq#4835 READY),perf-dossiq(released, needs stack),perf-portaliq(new item),cov-portaliq-a-m(portaliq#4836)
+2026-12-21T03:28:00Z dd-3 start
+2026-12-21T03:32:24Z dd-7 end or-phpmd-size size(TMM/EC/TPM) touched: 6->1
+- 2026-12-21T03:32:24Z dd-7 run-end 40m reason:other: one lane worked to ~40m (3 classes pushed on #16491), not enough left for another class with its 5-10 min test/map cycle lanes:or-phpmd-size
+2026-12-21T03:35:03Z dd-4 start
+2026-12-21T03:40:34Z dd-3 end perf-dossiq items 1/3 PR none (645 dossiq part met, 59 re-measured, 30 waits on Ruben)
+2026-12-21T03:41:18Z dd-1 end or-phpmd-coupling-2 CouplingBetweenObjects: -3 classes (#16553)
+2026-12-21T03:42:28Z dd-1 end or-phpmd-coupling-2 2nd pass released, no change
+- 2026-12-21T03:42:28Z dd-1 run-end 28m reason:other: ~34m used; the remaining unclaimed CBO classes in openregister need 3-cut refactors that would not be verified before the 45m mark, cut plans written to app-state for the next owner; this session's GitHub scope is openregister/.github only lanes:coordinator,or-phpmd-coupling-2(#16553)
+2026-12-21T03:49:03Z dd-6 start
+2026-12-21T03:53:48Z dd-3 end perf-portaliq items 1/3 PR 4838 (lever c built; a dropped, no gain; b needs a design choice)
+2026-12-21T03:56:08Z dd-7 start
+2026-12-21T03:59:27Z dd-3 end app-dossiq green:0 cov:+1 test perf:0 sig:#10165 (4 units)
+2026-12-21T04:00:44Z dd-3 perf-dossiq addendum: line 59 lever (c) confirmed (1 autocomplete per distinct assignee, after the usable point)
+- 2026-12-21T04:00:44Z dd-3 run-end 32m reason:other: dossiq#10165 reached the 3-push cap and the free lanes left (Ruben-gated hub lanes, perf lanes waiting on decisions, app lanes needing a fresh composer/stack setup of ~10 min) would not fit before 45m lanes:perf-dossiq(645 dossiq part met, 59 re-measured incl. lever c),perf-portaliq(portaliq#4838),app-dossiq(dossiq#10165)
+2026-12-21T04:02:48Z dd-8 start
+2026-12-21T04:08:46Z dd-4 end or-phpmd-size-2 size(TMM/EC/TPM) touched: 18->4
+- 2026-12-21T04:08:46Z dd-4 run-end 37m reason:other: lane worked to 37m (6 classes on #16555, 3 pushes); the next free size classes need 15+ min each (EC 92) and a 4th push of the same PR mid-CI was not worth it lanes:or-phpmd-size-2(openregister#16555)
+2026-12-21T04:14:03Z dd-1 start
+2026-12-21T04:15:04Z dd-1 end coordinator main-red assigned, health unchanged
+2026-12-21T04:17:48Z dd-6 end cov-integriq-n-z scenarios:138->117
+- 2026-12-21T04:17:48Z dd-6 run-end 28m reason:context-full lanes:cov-integriq-n-z
+2026-12-21T04:27:52Z dd-3 start
+2026-12-21T04:29:34Z dd-8 end contract-flag-args-1221 BooleanArgumentFlag: 39->39 (10 consumer PRs; removal after merges)
+2026-12-21T04:29:51Z dd-8 start app-pipelinq
+2026-12-21T04:32:39Z dd-7 end or-phpmd-coupling CouplingBetweenObjects: ObjectExportController 40->12 or less, finding gone (#16559)
+- 2026-12-21T04:32:39Z dd-7 run-end 36m reason:other: 36m used; after one verified class (CBO 40) and its PR, the next claimed class (SchemaFlowImportListener) needs two cuts plus verification (~20m), which would overrun the run and add a second CI push to #16559; cut plan written to app-state, claims released lanes:or-phpmd-coupling(#16559)
+2026-12-21T04:33:43Z dd-8 end app-pipelinq green:2 reds fixed in #5450 (awaiting CI) scenarios:- perf:0 sig:2 units (#5451)
+- 2026-12-21T04:33:43Z dd-8 run-end 31m reason:context-full lanes:contract-flag-args-1221,app-pipelinq
+2026-12-21T04:33:55Z dd-3 end perf-openregister items 1/1 PR 16558 (+1 LOOKED, question queued)
+2026-12-21T04:35:18Z dd-4 start

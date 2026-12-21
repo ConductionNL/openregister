@@ -14,3 +14,16 @@
 2026-12-20T22:58:15Z cc-4 end app-portaliq green:yes scenarios:none perf:0 sig:0
 - 2026-12-20T22:58:15Z cc-4 run-end 2m reason:other: no pm tests could run (no node_modules/stack), conflicts fixed, goals 2-4 not started lanes:app-portaliq
 2026-12-20T23:55:47Z cc-4 start
+2026-12-21T00:05:44Z cc-4 end app-stackiq mapped 10 exclusions, unverifiable 65->55, stackiq#2900
+- 2026-12-21T00:05:44Z cc-4 run-end 16m reason:other: sandbox clock shows 16m, wall clock may be more; context-heavy, pushed #2900 and notes lanes:app-stackiq
+2026-12-21T00:55:58Z cc-4 start
+2026-12-21T01:06:41Z cc-4 end app-dossiq dossiq#10149 listener handle split
+- 2026-12-21T01:06:41Z cc-4 run-end 10m reason:other: composer setup dominated, one small refactor PR lanes:app-dossiq
+2026-12-21T01:56:04Z cc-4 start
+2026-12-21T01:58:11Z cc-4 end app-openregister #16536 specs; skipped conduction-boards-gap (needs laptop/demo image)
+- 2026-12-21T01:58:11Z cc-4 run-end 20m reason:other: context/time spent on environment-light frontend specs only; PHP-backed work needs composer stack (not set up) lanes:app-openregister
+2026-12-21T02:55:45Z cc-4 start
+2026-12-21T02:56:29Z cc-4 idle: sonnet-free lanes are other repos (nextcloud-vue etc.) outside this session's GitHub scope (only openregister/.github); app-openregister leased by cc-8; perf-openregister has no open item (cc-3 02:49Z)
+- 2026-12-21T02:56:29Z cc-4 run-end 0m reason:other: only lane within session GitHub scope (openregister) is leased or has no open item; other free lanes need repos this session cannot access lanes:none
+2026-12-21T03:55:51Z cc-4 start
+2026-12-21T04:07:01Z cc-4 end app-stackiq unverifiable 55->50

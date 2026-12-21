@@ -406,3 +406,76 @@
 - Goal 1: main CI last completed run green (6610970f); main churns every ~10 min so runs get cancelled. Merged main into #4808 (feature/invoices-table-foot) and #4800 (feature/inbox-split-search), both were CONFLICTING (l10n source en/nl.json union + l10n:build; #4800 also package.json check:specs line, now includes check:inbox-split). Not run: check:specs (no node_modules here), so CI is the first real check.
 - #4756 (fix-main-green 19 Dec) is CONFLICTING and its fixes are in main: WITHDRAWN queued.
 - Goals 2-4 not started this run. Goal 4 plan from dd-4 stands (extract via-join trio out of PortalObjectReader first).
+
+## 2026-12-21T00:36:50Z cc-1 (sonnet), app-portaliq
+- Goal 1: main red only on 'validate' (tests/client-portal-chrome.spec.mjs: mijn-conduction ticket list has heading:false so label is ''). Fixed in portaliq#4824 (feature/fix-main-green-portaliq-20261221, non-draft, test-only; node test 17 pass, prettier not run: no node_modules). Open PRs #4822 #4820 #4808 #4800 mergeable (blocked on merge routine only).
+- Goals 2-4 not started this run. Goal 4 plan from dd-4 stands.
+
+## 2026-12-21T00:50:04Z dd-4 (opus), app-portaliq
+- Goal 1: #4824 (cc-1 main-green fix) still open; nothing new to fix this run (no fresh main CI read).
+- Goal 2: portaliq#4825 (non-draft, feature/cov-portaliq-dd4-1221 -> feature/test-coverage): unit tests for MatchedFileName, CmsMenuShape, Messaging/ThreadSummary, each 100% lines under Xdebug and mutation-checked.
+- Classes with no test mentioning them (grep tests/ by class name), next batch candidates: Cms/PortalBlockLayoutTyped/Facts/Tabs, Cms/PortalFooterOverlay, Cms/PortalNoteWidget, Cms/ResidentMenuBadges, Cms/BlockNoteFigures, CmsPageLayout, CmsRowShapes, Identity/SignInReturn, Identity/OidcLoginRules, Identity/ClientLinkConfigReader, Intake/IntakeRefusals, Intake/FormRenderSettings, Intake/AddressQuery, EventFeedRun, RollupRun, DayRollup, ActionForward, NotificationTrigger, Proposals/ProposalViews. (Reports/RevealOutcome, RevealDecision, NoticeQuery are pure readonly value objects: skip.)
+- Recipe: bash ~/st/bin/composer-cloud.sh <checkout> (cached vendor ~/w/vendor-portaliq-e84e929f2042); tests are outside phpcs scope (phpcs.xml checks lib only).
+
+## 2026-12-21T01:02:03Z dd-6 (opus), env-portal-match-1220
+- portaliq#4826 (feature/signin-foot-legal-column, READY): signInFootLinks() in src/site/lib/accessibilityStatement.js + App.vue signInLegalLinks for the closed full-page sign-in foot; SignInPage panel.logo "inverse" (PortalSignInText panelWords, schema, l10n), img/example-sites/commonground-logo-light.svg (navy->white of the shipped drawing).
+- Board commonground/PtSignIn has NO foot row; the row is the closed-portal legal-pages rule. Panel: white CG logo top (48px), "powered by" + Conduction wordmark image at the foot (we still render powered by as text: small remaining gap).
+- Setup: bash ~/st/bin/composer-cloud.sh . took ~1 min; npm ci --ignore-scripts 17 s; check:specs ~2 min.
+
+## 2026-12-21T01:47:06Z rn-7 (portal-boards-commonground-1220)
+- #4819 READY: the overview headLink must name a page the resident's menu offers; mijn-commonground's Tickets menu is pipelinq:organisationRequests, not clientRequests. headLinkEntry hides a link whose page is not in nav, silently.
+- Local render recipe worked in ~15 min: NC35 sqlite, symlink openregister (composer --no-dev --prefer-source ~4 min; do NOT git pull openregister in the sandbox, its fetch pulls 3.5M objects), thematiq/pipelinq dump-autoload, portaliq composer-local route; occ user:add + user:setting email + portaliq:account:provision; sign in with the NC uid. TRAP: composer-local.json/.lock are tracked; never cp over them.
+
+## 2026-12-21T02:04:56Z cc-5 (sonnet), app-portaliq
+- Goal 2: portaliq#4831 (non-draft, feature/cov-portaliq-cc5-1221 -> feature/test-coverage): tests for Cms/PortalFooterOverlay and Cms/ResidentMenuBadges, mutation-checked. Next untested: PortalBlockLayoutTyped, PortalBlockLayoutFacts, PortalNoteWidget, BlockNoteFigures, CmsRowShapes (thin delegator). Goals 1, 3, 4 not touched.
+
+## 2026-12-21T02:17:34Z dd-7 (portal-boards-commonground-1220)
+- portaliq#4830 DRAFT (feature/figure-state-from-value -> main): figure stateRules (value-driven chips, OpenSpec figure-state-from-value) + rows.numbered list badges (OpenSpec list-row-numbers). Cms PHPUnit 463 OK, check:specs exit 0, eslint/stylelint/phpcs/phpmd/psalm clean, mutation-checked. Make READY once a signed-in render with client data is in the PR body.
+- LOCAL STACK RECIPE (~10 min, all in background where possible): NC35 sqlite `occ maintenance:install`; clone openregister --depth 1 to /home/user/or + `composer install --no-dev --prefer-source --no-scripts` (~4 min); symlink or/portaliq/stackiq/pipelinq into /opt/nextcloud-35/apps and app:enable (stackiq + pipelinq composer --no-dev the same way, ~1-2 min each); portaliq `npm run build:site`; `occ portaliq:example-site:install mijn-commonground`; `occ user:add sanne` + `portaliq:account:provision mijn-commonground sanne`; `PHP_CLI_SERVER_WORKERS=6 php -S localhost:8080 -t /opt/nextcloud-35` (single worker = blank page); workspace-demo demos/conduction/portal-seed/seed.php --base http://localhost:8080 --user admin --portal mijn-commonground --account sanne --without ARInvoice,CustomerMaster (44 rows, ok). Sign in on the portal form with s.devries@noorderwaard.example, NC login follows (set NC email to that address first).
+- OPEN: after that, signed in as Sanne the overview shows every client-scoped block EMPTY (figures 'Nog niet gemeten', no tickets, no health): the account carries no client organisation claim although clientLink (pipelinq contact email -> client) is declared and the seed's contact has that email. Next: read the portal session's organisation (PortalSessionService ~line 760-820, ClientContactLink) to see why the link does not resolve on a plain-http local install.
+- 2026-12-21T02:18:36Z dd-7 follow-up: the empty overview is ClientContactLink::contactOf logging 'Portaliq links the account to no client: no contact carries the address' (set `occ log:manage --level=0` to see it), although the seeded pipelinq contact cd-contact-sanne has exactly s.devries@noorderwaard.example. The reader call passes organisation = the account's organisation; the seed wrote the contacts as admin into OpenRegister's defaultOrganisation (288bc195-... on this install), so the scoped read finds none. Next: compare the account's organisation with the contacts' _organisation (or seed with the account's organisation) before touching code; on cloud the same mismatch would leave mijn-commonground empty for every seeded client.
+
+## 2026-12-21T02:36:36Z dd-8 (opus), app-portaliq (+ portal-boards-conduction-1220 before it)
+- OVERLAP FOUND: my portaliq#4832 (portal-boards-conduction) had added figure state chips (stateWhen) while dd-7's #4830 (opened 02:03, earlier) added the same as stateRules. Resolved: merged feature/figure-state-from-value INTO #4832's branch, dropped my engine; #4832 now only adds the greeting statusLine on #4830's stateRules (OpenSpec greeting-status-line). Merge order: #4830 first, then #4832. Both stay DRAFT until a signed-in render.
+- Goal 2: portaliq#4833 (non-draft, feature/cov-portaliq-dd8-1221 -> feature/test-coverage): PortalBlockLayoutFacts (18 tests) and PortalNoteWidget (13 tests), each 100% lines under Xdebug. Next untested: PortalBlockLayoutTyped, BlockNoteFigures.
+- Note: shillinq salesInvoices declares scopeClaim customerMasterId; check that portaliq's clientLink writes it on mijn-conduction (else invoices figures stay empty like Berichten did).
+
+## 2026-12-21T02:52:32Z rn-8 (opus), portal-boards-commonground-1220
+- dd-7's empty overview did NOT reproduce on a fresh NC35 sqlite install (one organisation, slug = uuid): client data resolves and the overview fills. Recipe as dd-7's, plus thematiq (composer dump-autoload, symlink, app:enable), and `occ portaliq:account:provision mijn-commonground sanne --email s.devries@noorderwaard.example --verified-email`.
+- TRAP: on plain-http php -S, reloading after sign-in shows the sign-in again; screenshot right after the click (no reload) and it renders signed in. Board PNG: Playwright on https://identity.conduction.nl/screens/board?id=commonground/<Board>&ds=commonground works from the sandbox.
+- TRAP: `example-site:install` on an existing portal does not refresh portal.tokens; POST /index.php/apps/portaliq/api/sites/<portal>/reload with -u admin:admin and header OCS-APIRequest: true (without it: CSRF check failed) applies them.
+- TRAP (own mistake, fixed in the next commit): tests/widget-tokens.spec.mjs refuses a two-value var() fallback (`0.75rem 0.5rem`) and any widget with its own <style> not in its allowed list. Run check:widget-tokens before pushing widget CSS.
+- Screenshots for PR bodies: committed under pixel/portal-boards-commonground/<date>-<Board>/ on this branch and linked as raw.githubusercontent URLs (fictional demo data only).
+- 2026-12-21T02:55:32Z rn-8 (app-portaliq, short second lane): goal 2 portaliq#4834 (non-draft, -> feature/test-coverage): tests for Cms/BlockNoteFigures and Cms/PortalBlockLayoutTyped (100% lines, mutation-checked). Next untested from dd-4's list: CmsPageLayout, Identity/SignInReturn, Identity/OidcLoginRules, Identity/ClientLinkConfigReader, Intake/IntakeRefusals, Intake/FormRenderSettings, Intake/AddressQuery, EventFeedRun, RollupRun, DayRollup, ActionForward, NotificationTrigger, Proposals/ProposalViews. A git worktree off origin/feature/test-coverage plus composer-cloud.sh (cached vendor) is ready in ~1 min.
+
+
+## 2026-12-21T03:26:19Z dd-8 (opus), env-portal-match-1220 + cov-portaliq-a-m
+- A5 follow-up: portaliq#4835 (non-draft -> main). Live beta.21 CDP screencast showed white frame + bare skip link, then lavender hold, then cobalt; now <html class="pq-closed-boot--panel|ground"> from SiteShell::siteClosedGround + CSS, skip link off screen pre-CSS. TRAP: Playwright page.screenshot during load shows frames that are not real paints; use CDP Page.startScreencast for filmstrips.
+- Coverage: portaliq#4836 (-> feature/test-coverage): 4 a-m scenarios (stackiq page, default-org warning, cms page without portal, grid entry without gridWidth). New node spec tests/cms-content-model.spec.mjs is in check:specs. Uncovered 673 -> 669.
+- Next a-m candidates: cms-content-model menu/term scenarios (term relation across websites: check whether the register enforces it at all before linking), example-site 'the-portal-takes-the-default-organisation' (needs the clerk account part).
+- Perf: added a measured [M] item in PERF-HANDOFF (closed-portal site: chunk chain after the main bundle, dynamic thematiq fonts css blocks first paint).
+
+## 2026-12-21T03:53:26Z cc-8 (opus), portal-boards-commonground-1220
+- portaliq#4837 READY (PtTickets): blockNotes `place: foot` (OpenSpec notes-in-a-row-under-the-page, also holds tab-count tone and note-aside token requirements), tab count tokens + `tabs.items[].tone: warning`, note-aside padding/gap/radius/title/text tokens, mijn-commonground heading:false on the ticket list.
+- TRAP: after a register enum change, a site reload refuses the new value ('should be one of') until the register is re-imported: `occ maintenance:repair` runs portaliq's register import, then reload.
+- Pre-existing red on main: tests/block-layout.spec.mjs 'the page draws the search field over its table and filters the rows it shows' (regex no longer matches ContributionPage); check:specs still exits 0 (that spec is not in check:specs).
+- Stack recipe of rn-8/dd-7 worked in ~8 min as one background script (NC35 sqlite, openregister/stackiq/pipelinq composer --no-dev --prefer-source in parallel, thematiq dump-autoload, portaliq composer-cloud.sh + npm ci + build:site). Seed needs PORTAL_SEED_PASSWORD=admin.
+
+## 2026-12-21T03:53:48Z dd-3 perf-portaliq (closed-portal sign-in item)
+- Stack: /srv/nc reference stack, portaliq feature/performance a617f57 + thematiq main, closed portal 'gesloten' created via OR API (status published, closed true); measure with a signed-out context, selector .pq-account.
+- BUILT portaliq#4838 (non-draft, into feature/performance): font sheet linked only with a font, ?v=revision. Lever (a) chunk preload built, measured, dropped (no draw gain). Lever (b) needs a design choice (bearer-carrying read cannot be preloaded from HTML).
+
+## 2026-12-21T04:01:02Z cc-8 (opus), app-portaliq (second lane of the run)
+- Goal 2: portaliq#4839 (non-draft, -> feature/test-coverage): 11 untested classes covered (see lastrun). dd-4's untested list is DONE (rest are readonly value objects). Still without any test on feature/test-coverage: Traffic/Geo/GeoDatabaseProvider, CmsRowShapes (thin delegator), Intake/IntakeFormCompanions, Intake/PortalFormLookup, Identity/NextcloudSignIn. Scan used: for each lib/Service class with >=3 functions, grep -rqw <ClassName> tests.
+- Vendor from main's composer-cloud.sh works for running tests on a feature/test-coverage checkout.
+- 2026-12-21T04:17:31Z dd-3 (perf-portaliq) portaliq#4838 MERGED 04:17Z into feature/performance
+
+## cov claims
+
+## 2026-12-21T04:30:37Z dd-2 (opus), cov-portaliq-n-z
+- portaliq#4841 (feature/cov-portaliq-n-z-1221-dd2 -> feature/test-coverage, non-draft): 40 n-z scenarios linked with `@e2e exclude covered by <test> (phpunit|node)` after running each test green: report-without-an-account 12, supplier-portal 4, portal-notifications-and-preferences 7, site-chrome 5, site-look 2, portaliq-cms 3, portal-mijn-page-grid 7. Gate-19 uncovered 622 -> 582 (n-z 534 -> 494). Full PHPUnit (8770) and check:specs green.
+- Wired two node specs that ran nowhere into check:specs: check:site-inbox-split (16 tests) and check:header-tools-actions (20). Mutation-checked.
+- TRAP: several tests/*.spec.mjs exist but are not in package.json check:specs (grep the file name in package.json before linking to one); wiring a green one in is cheap coverage.
+- TRAP: npx prettier --check package.json fails on the base too (a sort plugin reorders keys); do not prettier-write package.json.
+- Method: tools in this run: gate-19 report = `python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py --mode report .`; npm ci --ignore-scripts is needed for node specs that import @vue/compiler-sfc.
+- Next n-z candidates: portaliq-cms 'An anonymous caller on a DigiD portal' / 'A resident signed in at substantial' (ContentControllerTest trust-floor tests use low/high trust and a session; an anonymous-case test may be needed), 'Noor comes with her father' (EventFeedReaderTest seats), portal-mijn-page-grid 'A draft lives beside the published grid' (mijn-grid-saver first draft save), portal-contribution-contract (59, mostly board/visual; needs Playwright).
