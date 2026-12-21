@@ -31,3 +31,4 @@
 2026-12-21T07:53:16Z cb-4 start
 2026-12-21T07:54:26Z cb-4 end perf-openregister items 0/0 docblock PR
 - 2026-12-21T07:54:26Z cb-4 run-end 8m reason:other: only OR-owned perf work was a stale docblock; remaining free lanes need a stack build, ended after one small PR lanes:perf-openregister
+2026-12-21T09:53:00Z cb-4 start
