@@ -122,3 +122,5 @@
 2026-12-21T10:41:40Z rn-2 end app-humaniq green:n/a scenarios:none perf:0 sig:0
 - 2026-12-21T10:41:40Z rn-2 run-end 12m reason:other: humaniq unit goal exhausted (only DTOs untested), scenarios need a 6-min stack and previous owners listed the same blockers; no code change worth a PR lanes:app-humaniq
 2026-12-21T11:40:13Z rn-2 start
+2026-12-21T11:45:21Z rn-2 end app-shillinq green:yes scenarios:1663->1654 perf:0 sig:0
+- 2026-12-21T11:45:21Z rn-2 run-end 17m reason:other: shillinq coverage vein exhausted for single-call-assertable scenarios (rest are drift or multi-part THENs); no other lane taken, context kept small lanes:app-shillinq
