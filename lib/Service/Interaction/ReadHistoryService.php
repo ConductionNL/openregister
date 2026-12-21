@@ -137,7 +137,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 		try {
 			$retention = $this->settings->getRetentionSettingsOnly();
 			return ($retention['auditTrailsEnabled'] ?? true) !== false;
-		} catch (\Exception $e) {
+		} catch (\Throwable $e) {
 			return true;
 		}
 
