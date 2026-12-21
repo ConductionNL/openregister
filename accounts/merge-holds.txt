@@ -1,38 +1,73 @@
-# PRs the pool merge held at 2026-12-21T11:03:34Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-21T13:46:58Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+buildiq#2539 new red: PHP Quality (phpcs) PHP Quality (phpstan) PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, pgsql);
+decidiq#3138 new red: Frontend Tests (unit) PHP Quality (phpcs);
 dossiq#10150 new red: PHP Quality (phpcs);
+dossiq#10170 new red: Frontend Check (format);
+filinq#2988 new red: PHP Quality (phpcs) PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, pgsql);
 filinq#2992 new red: Hydra Gates;
 hermiq#2516 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
+hermiq#2521 new red: PHP Quality (phpcs) PHP Quality (phpstan) PHP Quality (psalm) Security (composer) Vue Quality (eslint) lint-check;
+hermiq#2525 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
+hermiq#2527 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
 humaniq#1649 not mergeable (CONFLICTING)
-humaniq#1651 new red: Hydra Gates;
-integriq#4971 not mergeable (CONFLICTING)
+humaniq#1651 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql);
+humaniq#1655 new red: Hydra Gates;
+integriq#4969 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
+integriq#4972 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n) Frontend Check (format) PHPUnit (PHP 8.4, NC stable35, pgsql);
 integriq#4975 new red: Security (composer);
+integriq#4978 new red: PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
+integriq#4992 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
+integriq#4993 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
+integriq#4995 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
+integriq#4998 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
+keepiq#2360 new red: PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, mysql) PHPUnit (PHP 8.4, NC stable35, pgsql) PHPUnit (PHP 8.4, NC stable35, sqlite);
 keepiq#2361 new red: Security (composer);
 larpinq#1408 new red: Frontend Check (format) PHPUnit (PHP 8.4, NC stable35, pgsql);
+launchpad#4577 new red: PHP Quality (phpmd) PHP Quality (phpstan) PHP Quality (psalm);
 learniq#3521 not mergeable (CONFLICTING)
+opencatalogi#3818 new red: PHP Quality (phpcs) PHP Quality (phpmd) PHP Quality (phpstan) PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, pgsql);
+openregister#16482 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4) ratchet;
 openregister#16501 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
+openregister#16502 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
+openregister#16506 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#16507 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
+openregister#16508 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4);
 openregister#16511 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#16517 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) ratchet;
 openregister#16519 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4);
+openregister#16521 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#16524 new red: Frontend Coverage PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4);
+openregister#16531 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#16534 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4);
 openregister#16545 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
+openregister#16550 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#16553 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#16556 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
+openregister#16563 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
+openregister#16566 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
+openregister#16568 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
+openregister#16590 not mergeable (CONFLICTING)
+openregister#16592 new red: ratchet;
 pipelinq#5452 not mergeable (CONFLICTING)
-pipelinq#5461 new red: Hydra Gates Security (composer);
+pipelinq#5461 new red: Security (composer);
 portaliq#4800 not mergeable (CONFLICTING)
+portaliq#4829 new red: Security (composer);
 portaliq#4830 not mergeable (CONFLICTING)
 portaliq#4832 not mergeable (CONFLICTING)
 portaliq#4837 not mergeable (CONFLICTING)
 portaliq#4842 not mergeable (CONFLICTING)
 portaliq#4843 not mergeable (CONFLICTING)
+portaliq#4844 new red: Frontend Check (check:schema-l10n) PHPUnit (PHP 8.4, NC stable35, pgsql);
 portaliq#4845 not mergeable (CONFLICTING)
 portaliq#4846 not mergeable (CONFLICTING)
 portaliq#4847 not mergeable (CONFLICTING)
 portaliq#4849 not mergeable (CONFLICTING)
-portaliq#4863 not mergeable (CONFLICTING)
-portaliq#4865 not mergeable (CONFLICTING)
-portaliq#4871 not mergeable (CONFLICTING)
+portaliq#4857 new red: Security (composer);
+portaliq#4877 not mergeable (CONFLICTING)
+portaliq#4882 not mergeable (CONFLICTING)
+portaliq#4883 not mergeable (CONFLICTING)
 shillinq#4085 not mergeable (CONFLICTING)
-stackiq#2911 new red: Hydra Gates Security (composer);
+shillinq#4086 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
+stackiq#2911 new red: Hydra Gates;
+stackiq#2914 merge refused (blocked): gh: Pull Request has merge conflicts (HTTP 405) 
+thematiq#3667 new red: PHP Quality (phpmd);

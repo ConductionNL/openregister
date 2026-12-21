@@ -419,3 +419,7 @@
 - learniq#3545 (feature/sig-units-learniq-rn2-1221, non-draft): +3 units split: ReportSubjectGradeRows::rowsFor (mutation-checked), TodayCountFacts::insufficientPerYear (found an untested first-group-wins rule, test added, mutation-checked), CourseEvaluationAnswerService::openEntry (mutant on instrumentKind survived: existing test does not assert it). Stray branch feature/sig-units-learniq-rn2-1221b equals the same head, delete it.
 - Main reds seen: Hydra Gates (hydra-gates-ref pin lacks a path, workflow-sync #3524), Quality Report, Security composer (#3539). Not touched.
 - Next ccn-17 units: ContactHoursService::given, ParentMessages::row, FollowUpFacts::mentorTalksClosing, ExamFacts::resultsPerSitting.
+
+## 2026-12-21T13:48:21Z cb-3 (sonnet) perf-learniq
+- learniq#3547 (feature/perf-learniq-counts-once-cb3 -> feature/performance, non-draft): lessons-cancelled-today tile reads cohorts+lessons only via FirstTodayReader::sessionsTodayWithCancelled (no second recordsOf/reportsOn pass for head/team-lead counts). Unit 253 green, mutation-checked. Not measured live. Note: learniq is not in the routine's repo scope; add_repo(push) was needed.
+- Next: droppedGroupsToday and FirstTodayHeadReads still use full groupsToday(withCancelled) (marks/reports read); timetable/mine lesson notes per cohort.

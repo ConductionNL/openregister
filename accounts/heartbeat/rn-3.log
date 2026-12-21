@@ -113,3 +113,4 @@
 2026-12-21T12:58:45Z rn-3 end app-hermiq green:yes scenarios:n/a perf:0 sig:16 units (hermiq#2529)
 - 2026-12-21T12:58:45Z rn-3 run-end ~35m reason:context-full lanes:app-hermiq
 2026-12-21T13:47:11Z rn-3 start
+2026-12-21T13:47:44Z rn-3 end app-planninq done, no work
