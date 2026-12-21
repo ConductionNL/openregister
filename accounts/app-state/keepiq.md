@@ -423,3 +423,7 @@
 - Goal 4: keepiq#2370 (feature/refactor-keepiq-cc3-1221 -> feature/refactoring, non-draft): AdminSuiteRevocationService::revokeAsCompromise 47 -> 33 NLOC, alreadyContained 38 -> 22 via containmentEntry, containmentComplete, compromiseEnd, cascadeBody. gate-122 ratchet 0 findings, 16 mutants killed, Controller+Service unit 4878 green.
 - NEXT units (lizard -T nloc=31): FederatedShareService::create 50, ShareSaveService::write 55 / save 48, HoneyTripwireListener::trip, KeyGeneratorService::generateFromRegex 45 (needs class split), PortalHandoverService::confirm 41. Helpers: at most 2 parameters (an array parameter still counts as one; 3 named params is a finding).
 - SETUP: bash ~/st/bin/composer-cloud.sh . then vendor/bin/phpunit works (vendor cached in ~/w). No git stash.
+
+## 2026-12-21T16:05:11Z cc-3 addendum
+- keepiq#2371 (feature/refactor-keepiq-cc3b-1221): FederatedShareService::create 50 -> 36 NLOC (resolveRecipient, shareableSource, newRow, withCiphertext), 27 mutants killed. keepiq#2372-ish (feature/refactor-keepiq-cc3c-1221, carries #2371): ShareSaveService::save 48 -> 40, write 55 -> 47, 9 mutants killed. All gate-122 ratchet 0 findings.
+- NEXT: ShareSaveService::write still 47 (history block needs a 3-param-free split), FederatedShareService::create 36, KeyGeneratorService::generateFromRegex (class split), PortalHandoverService::confirm 41, HoneyTripwireListener::trip.
