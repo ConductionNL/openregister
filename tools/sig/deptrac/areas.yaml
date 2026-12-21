@@ -794,6 +794,10 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/VersionsTarget[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/VocabularyCodedOptions[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/VocabularyConcepts[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/VocabularyControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/VocabularyLanguage[.]php$'

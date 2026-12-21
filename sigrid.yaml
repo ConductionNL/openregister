@@ -413,6 +413,8 @@ components:
       - ".*/lib/Controller/Support/VersionsControllerServices[.]php"
       - ".*/lib/Controller/Support/VersionsObjectLookup[.]php"
       - ".*/lib/Controller/Support/VersionsTarget[.]php"
+      - ".*/lib/Controller/Support/VocabularyCodedOptions[.]php"
+      - ".*/lib/Controller/Support/VocabularyConcepts[.]php"
       - ".*/lib/Controller/Support/VocabularyControllerServices[.]php"
       - ".*/lib/Controller/Support/VocabularyLanguage[.]php"
       - ".*/lib/Controller/Support/WriteCaller[.]php"
