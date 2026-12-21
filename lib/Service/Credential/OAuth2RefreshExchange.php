@@ -197,7 +197,7 @@ class OAuth2RefreshExchange {
 	 *
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-an-invalid-grant-moves-the-credential-to-relink-needed-and-fails-closed
 	 */
-	private function post(string $endpoint, array $form, array $client): mixed {
+	private function post(string $endpoint, array $form, array $client) {
 		$options = ['body' => $form, 'headers' => ['Accept' => 'application/json'], 'timeout' => 20];
 		if ($client['clientSecret'] !== null && isset($form['client_secret']) === false) {
 			$options['auth'] = [$client['clientId'], $client['clientSecret']];
@@ -241,7 +241,7 @@ class OAuth2RefreshExchange {
 	 *
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-an-invalid-grant-moves-the-credential-to-relink-needed-and-fails-closed
 	 */
-	private function accepted(mixed $decoded): array {
+	private function accepted($decoded): array {
 		if (is_array($decoded) === false) {
 			throw new CredentialUpstreamException(message: 'token endpoint returned a body that is not JSON');
 		}
