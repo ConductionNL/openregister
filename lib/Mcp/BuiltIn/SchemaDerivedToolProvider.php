@@ -669,7 +669,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * @throws InvalidArgumentException If `id` is missing.
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-only-a-person-opening-an-object-counts-as-recently-opened
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function get(DerivedToolCall $call): array {
 		$schema = $call->schema;
@@ -678,7 +678,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 
 		$this->requireParam(arguments: $arguments, param: 'id');
 
-		$object = WriteCause::asLookup(fn () => $this->objectService->find(
+		$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(
 			id: $arguments['id'],
 			options: new ObjectFindOptions(register: $register, schema: $schema, extend: self::READ_EXTEND)
 		));

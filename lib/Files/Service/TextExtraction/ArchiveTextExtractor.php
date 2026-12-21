@@ -26,6 +26,8 @@ use OCA\OpenRegister\Service\File\ArchiveBounds;
 use OCA\OpenRegister\Service\File\ArchiveListing;
 use OCA\OpenRegister\Service\File\ArchiveMemberEnumerator;
 use OCP\Files\File;
+use Psr\Log\LoggerInterface;
+use Throwable;
 use ZipArchive;
 
 /**
@@ -61,15 +63,19 @@ class ArchiveTextExtractor {
 		'application/x-rar-compressed',
 	];
 
+
+
 	/**
 	 * Constructor.
 	 *
 	 * @param ArchiveMemberEnumerator $enumerator Lists the members under the bounds.
-	 * @param ArchiveMemberText       $members    Reads one member's text the way its type asks.
+	 * @param ArchiveMemberReader     $reader     Turns one member's bytes into text.
+	 * @param LoggerInterface         $logger     Logger; never given member text.
 	 */
 	public function __construct(
 		private readonly ArchiveMemberEnumerator $enumerator,
-		private readonly ArchiveMemberText $members,
+		private readonly ArchiveMemberReader $reader,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -272,7 +278,7 @@ class ArchiveTextExtractor {
 	 */
 	private function readLeaf(array $member, ArchiveReading $reading): void {
 		$path   = (string) $member['path'];
-		$text   = $this->members->safeText(bytes: $reading->containers->read(path: $path), mimeType: (string) $member['mimeType']);
+		$text   = $this->safeMemberText(bytes: $reading->containers->read(path: $path), mimeType: (string) $member['mimeType']);
 		$reason = $this->unreadReason(text: $text);
 		if ($reason !== null) {
 			$reading->extraction->addUnread(path: $path, reason: $reason);
@@ -288,7 +294,7 @@ class ArchiveTextExtractor {
 	 * Why a member's text is missing: `unreadable` when reading failed,
 	 * `unsupported` for a type without an extractor, null when there is text.
 	 *
-	 * @param string|null|false $text The member text, as ArchiveMemberText::safeText() returns it.
+	 * @param string|null|false $text The member text, as safeMemberText() returns it.
 	 *
 	 * @return string|null The reason, or null.
 	 */
@@ -305,6 +311,30 @@ class ArchiveTextExtractor {
 	}//end unreadReason()
 
 	/**
+	 * The text of a member's bytes, with a failing extractor logged.
+	 *
+	 * @param string|null $bytes    The member bytes, null when they could not be read.
+	 * @param string      $mimeType Its detected MIME type.
+	 *
+	 * @return string|null|false The text, null for a type without an extractor, false when reading failed.
+	 */
+	private function safeMemberText(?string $bytes, string $mimeType): string|null|false {
+		if ($bytes === null) {
+			return false;
+		}
+
+		try {
+			return $this->memberText(bytes: $bytes, mimeType: $mimeType);
+		} catch (Throwable $failure) {
+			$this->logger->warning(
+				'[ArchiveTextExtractor] An archive member could not be read',
+				['mimeType' => $mimeType, 'exception' => get_class($failure)]
+			);
+			return false;
+		}
+	}//end safeMemberText()
+
+	/**
 	 * The text of a member's bytes, read the way its type asks.
 	 *
 	 * @param string $bytes    The member bytes.
@@ -315,7 +345,7 @@ class ArchiveTextExtractor {
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function memberText(string $bytes, string $mimeType): ?string {
-		return $this->members->text(bytes: $bytes, mimeType: $mimeType);
+		return $this->reader->memberText(bytes: $bytes, mimeType: $mimeType);
 	}//end memberText()
 
 	/**

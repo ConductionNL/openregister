@@ -41,12 +41,14 @@ final readonly class RelatedRowBoundCondition {
 	 * @param string $placeholder The bound parameter's name.
 	 * @param string $operator    The parser's operator.
 	 * @param mixed  $value       The value or values.
+	 * @param string $field       The property the condition reads, as the filter names it.
 	 */
 	public function __construct(
 		public string $left,
 		public string $placeholder,
 		public string $operator,
 		public mixed $value,
+		public string $field = '',
 	) {
 	}//end __construct()
 }//end class

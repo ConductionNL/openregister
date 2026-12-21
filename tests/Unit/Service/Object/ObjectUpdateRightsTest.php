@@ -64,7 +64,7 @@ class ObjectUpdateRightsTest extends TestCase {
 		$causes  = [];
 		$objects->expects($this->once())->method('find')->with('lead-1')->willReturnCallback(
 			function () use ($object, &$causes): ObjectEntity {
-				$causes[] = WriteCause::current()['cause'];
+				$causes[] = (new WriteCause())->current()['cause'];
 				return $object;
 			}
 		);

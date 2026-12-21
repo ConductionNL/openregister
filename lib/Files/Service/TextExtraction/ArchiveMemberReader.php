@@ -1,7 +1,7 @@
 <?php
 
 /**
- * OpenRegister ArchiveMemberText
+ * OpenRegister ArchiveMemberReader
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -22,17 +22,16 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\TextExtraction;
 
-use Psr\Log\LoggerInterface;
-use Throwable;
-
 /**
- * The text of one archive member's bytes, read with the extractor its MIME
- * type asks for. A failing extractor is logged by type and exception class,
- * never with the member text.
+ * Reads the text of one archive member's bytes with the extractor its type
+ * asks for: spreadsheet, plain text, PDF, word processor or e-mail.
+ *
+ * Split from {@see ArchiveTextExtractor}, which walks the archive; this class
+ * only turns one member's bytes into text.
  *
  * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
  */
-class ArchiveMemberText {
+class ArchiveMemberReader {
 
 	/**
 	 * Office reader per member MIME type.
@@ -57,64 +56,18 @@ class ArchiveMemberText {
 	];
 
 	/**
-	 * Spreadsheet text, read with the archive's logger.
-	 *
-	 * @var SpreadsheetExtractor
-	 */
-	private readonly SpreadsheetExtractor $spreadsheet;
-
-	/**
-	 * E-mail text, read with the archive's logger.
-	 *
-	 * @var EmlParser
-	 */
-	private readonly EmlParser $eml;
-
-	/**
 	 * Constructor.
 	 *
-	 * The spreadsheet and e-mail readers are stateless over a logger, so they
-	 * are built here, as the word reader is per member; the PDF extractor is
-	 * injected.
-	 *
-	 * @param PdfExtractor    $pdf    PDF text.
-	 * @param LoggerInterface $logger Logger; never given member text.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @param PdfExtractor         $pdf         PDF text.
+	 * @param SpreadsheetExtractor $spreadsheet Spreadsheet text.
+	 * @param EmlParser            $eml         E-mail text.
 	 */
 	public function __construct(
 		private readonly PdfExtractor $pdf,
-		private readonly LoggerInterface $logger,
+		private readonly SpreadsheetExtractor $spreadsheet,
+		private readonly EmlParser $eml,
 	) {
-		$this->spreadsheet = new SpreadsheetExtractor(logger: $logger);
-		$this->eml         = new EmlParser(logger: $logger);
 	}//end __construct()
-
-	/**
-	 * The text of a member's bytes, with a failing extractor logged.
-	 *
-	 * @param string|null $bytes    The member bytes, null when they could not be read.
-	 * @param string      $mimeType Its detected MIME type.
-	 *
-	 * @return string|null|false The text, null for a type without an extractor, false when reading failed.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
-	 */
-	public function safeText(?string $bytes, string $mimeType): string|null|false {
-		if ($bytes === null) {
-			return false;
-		}
-
-		try {
-			return $this->text(bytes: $bytes, mimeType: $mimeType);
-		} catch (Throwable $failure) {
-			$this->logger->warning(
-				'[ArchiveTextExtractor] An archive member could not be read',
-				['mimeType' => $mimeType, 'exception' => get_class($failure)]
-			);
-			return false;
-		}
-	}//end safeText()
 
 	/**
 	 * The text of a member's bytes, read the way its type asks.
@@ -126,7 +79,7 @@ class ArchiveMemberText {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
-	public function text(string $bytes, string $mimeType): ?string {
+	public function memberText(string $bytes, string $mimeType): ?string {
 		if (in_array($mimeType, self::SPREADSHEET_TYPES, true) === true) {
 			return $this->spreadsheet->readBytes(content: $bytes);
 		}
@@ -136,7 +89,7 @@ class ArchiveMemberText {
 		}
 
 		return $this->documentText(bytes: $bytes, mimeType: $mimeType);
-	}//end text()
+	}//end memberText()
 
 	/**
 	 * The text of a document member (PDF, word processor, e-mail).

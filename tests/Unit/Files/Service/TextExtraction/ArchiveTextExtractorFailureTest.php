@@ -27,9 +27,11 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveContainers;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveExtraction;
+use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveMemberReader;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveTextExtractor;
-use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveMemberText;
+use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
+use OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor;
 use OCA\OpenRegister\Service\File\ArchiveListing;
 use OCA\OpenRegister\Service\File\ArchiveMemberEnumerator;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
@@ -44,7 +46,6 @@ use ZipArchive;
 
 #[CoversClass(ArchiveTextExtractor::class)]
 #[UsesClass(ArchiveExtraction::class)]
-#[UsesClass(ArchiveMemberText::class)]
 #[UsesClass(ArchiveContainers::class)]
 #[UsesClass(ArchiveListing::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveReading::class)]
@@ -73,7 +74,8 @@ class ArchiveTextExtractorFailureTest extends TestCase {
 		$this->logger     = $this->createMock(LoggerInterface::class);
 		$this->extractor  = new ArchiveTextExtractor(
 			$this->enumerator,
-			new ArchiveMemberText($this->pdf, $this->logger)
+			new ArchiveMemberReader($this->pdf, $this->createMock(SpreadsheetExtractor::class), $this->createMock(EmlParser::class)),
+			$this->logger
 		);
 	}//end setUp()
 

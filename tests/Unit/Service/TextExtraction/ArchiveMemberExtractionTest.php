@@ -43,8 +43,8 @@ use OCA\OpenRegister\Files\Service\FileSidebarEntityStore;
 use OCA\OpenRegister\Files\Service\FileSidebarSchemaLookup;
 use OCA\OpenRegister\Files\Service\FileSidebarService;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
+use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveMemberReader;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveTextExtractor;
-use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveMemberText;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
@@ -203,7 +203,8 @@ class ArchiveMemberExtractionTest extends TestCase {
 		$logger = new NullLogger();
 		return new ArchiveTextExtractor(
 			new ArchiveMemberEnumerator($mimes, $temp, $settings, $logger),
-			new ArchiveMemberText(new PdfExtractor($logger), $logger)
+			new ArchiveMemberReader(new PdfExtractor($logger), new SpreadsheetExtractor($logger), new EmlParser($logger)),
+			$logger
 		);
 	}//end extractor()
 

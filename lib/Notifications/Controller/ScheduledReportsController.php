@@ -32,18 +32,13 @@ use OCA\OpenRegister\Kernel\Contracts\ReportCaller;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportUpdate;
 use OCA\OpenRegister\Notifications\Controller\Support\ScheduledReportsControllerServices;
-use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledReportRunNowJob;
-use OCA\OpenRegister\Notifications\Db\ScheduledReport;
-use OCA\OpenRegister\Kernel\Contracts\ScheduledReportsInterface;
 use OCA\OpenRegister\Service\Connection\ConnectionReportForbiddenException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\BackgroundJob\IJobList;
 use OCP\IRequest;
 
 /**
@@ -53,25 +48,11 @@ use OCP\IRequest;
  */
 class ScheduledReportsController extends Controller {
 	/**
-	 * Business logic.
+	 * The scheduled reports service, the run-now queue and the session, group manager and logger.
 	 *
-	 * @var ScheduledReportsInterface
+	 * @var ScheduledReportsControllerServices
 	 */
-	private readonly ScheduledReportsInterface $service;
-
-	/**
-	 * Background job list (for run-now).
-	 *
-	 * @var IJobList
-	 */
-	private readonly IJobList $jobList;
-
-	/**
-	 * Session, group manager and logger.
-	 *
-	 * @var ControllerSession
-	 */
-	private readonly ControllerSession $session;
+	private readonly ScheduledReportsControllerServices $services;
 
 	/**
 	 * Constructor.
@@ -85,9 +66,7 @@ class ScheduledReportsController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
-		$this->service = $services->service;
-		$this->jobList = $services->jobList;
-		$this->session = $services->session;
+		$this->services = $services;
 	}//end __construct()
 
 	/**
@@ -96,7 +75,7 @@ class ScheduledReportsController extends Controller {
 	 * @return ?string
 	 */
 	private function resolveUserId(): ?string {
-		$user = $this->session->userSession->getUser();
+		$user = $this->services->session->userSession->getUser();
 		if ($user === null) {
 			return null;
 		}
@@ -110,12 +89,12 @@ class ScheduledReportsController extends Controller {
 	 * @return bool
 	 */
 	private function isCurrentUserAdmin(): bool {
-		$user = $this->session->userSession->getUser();
+		$user = $this->services->session->userSession->getUser();
 		if ($user === null) {
 			return false;
 		}
 
-		return $this->session->groupManager->isAdmin($user->getUID());
+		return $this->services->session->groupManager->isAdmin($user->getUID());
 	}//end isCurrentUserAdmin()
 
 	/**
@@ -157,9 +136,9 @@ class ScheduledReportsController extends Controller {
 		// path, and an admin ?all=true request never runs the owner-only
 		// query it's about to discard.
 		if ($wantsAll === true && $this->isCurrentUserAdmin() === true) {
-			$reports = $this->service->findAllForAdmin();
+			$reports = $this->services->service->findAllForAdmin();
 		} else {
-			$reports = $this->service->findForOwner(ownerUid: $userId);
+			$reports = $this->services->service->findForOwner(ownerUid: $userId);
 		}
 
 		$items = array_map(static fn ($r) => $r->jsonSerialize(), $reports);
@@ -208,12 +187,12 @@ class ScheduledReportsController extends Controller {
 
 		$data = $this->reportFields();
 
-		if (($data['kind'] ?? null) === ScheduledReport::KIND_CONNECTION_HEALTH && $this->isCurrentUserAdmin() === false) {
+		if (($data['kind'] ?? null) === ScheduledReportInterface::KIND_CONNECTION_HEALTH && $this->isCurrentUserAdmin() === false) {
 			return new JSONResponse(data: ['error' => (new ConnectionReportForbiddenException())->getMessage()], statusCode: 403);
 		}
 
 		try {
-			$report = $this->service->create(data: $data, ownerUid: $userId);
+			$report = $this->services->service->create(data: $data, ownerUid: $userId);
 		} catch (\Throwable $e) {
 			return $this->createFailure(e: $e);
 		}
@@ -233,7 +212,7 @@ class ScheduledReportsController extends Controller {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 422);
 		}
 
-		$this->session->logger->error(
+		$this->services->session->logger->error(
 			message: '[ScheduledReportsController] Error creating scheduled report: ' . $e->getMessage(),
 			context: ['file' => __FILE__, 'line' => __LINE__, 'trace' => $e->getTraceAsString()]
 		);
@@ -262,7 +241,7 @@ class ScheduledReportsController extends Controller {
 
 		try {
 			$caller = new ReportCaller(uid: $userId, isAdmin: $this->isCurrentUserAdmin());
-			$report = $this->service->applyUpdate(update: new ScheduledReportUpdate(id: $id, data: $data, caller: $caller));
+			$report = $this->services->service->applyUpdate(update: new ScheduledReportUpdate(id: $id, data: $data, caller: $caller));
 		} catch (\Throwable $e) {
 			return $this->updateFailure(e: $e, id: $id);
 		}
@@ -296,7 +275,7 @@ class ScheduledReportsController extends Controller {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 422);
 		}
 
-		$this->session->logger->error(
+		$this->services->session->logger->error(
 			message: '[ScheduledReportsController] Error updating scheduled report: ' . $e->getMessage(),
 			context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $id, 'trace' => $e->getTraceAsString()]
 		);
@@ -325,11 +304,11 @@ class ScheduledReportsController extends Controller {
 		}
 
 		try {
-			$this->service->deleteAs(id: $id, caller: new ReportCaller(uid: $userId, isAdmin: $this->isCurrentUserAdmin()));
+			$this->services->service->deleteAs(id: $id, caller: new ReportCaller(uid: $userId, isAdmin: $this->isCurrentUserAdmin()));
 		} catch (DoesNotExistException | \RuntimeException $e) {
 			return $this->reportNotFound();
 		} catch (\Throwable $e) {
-			$this->session->logger->error(
+			$this->services->session->logger->error(
 				message: '[ScheduledReportsController] Error deleting scheduled report: ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $id, 'trace' => $e->getTraceAsString()]
 			);
@@ -360,9 +339,9 @@ class ScheduledReportsController extends Controller {
 			return $report;
 		}
 
-		$this->jobList->add(ScheduledReportRunNowJob::class, ['scheduledReportId' => $report->getId()]);
+		$this->services->queueRunNow(reportId: $report->getId());
 
-		$this->session->logger->info(
+		$this->services->session->logger->info(
 			message: '[ScheduledReportsController] Queued run-now for scheduled report',
 			context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $report->getId()]
 		);
@@ -386,8 +365,8 @@ class ScheduledReportsController extends Controller {
 		}
 
 		try {
-			$report = $this->service->find(id: $id);
-			$this->service->assertMayAccess(report: $report, caller: new ReportCaller(uid: $userId, isAdmin: $this->isCurrentUserAdmin()));
+			$report = $this->services->service->find(id: $id);
+			$this->services->service->assertMayAccess(report: $report, caller: new ReportCaller(uid: $userId, isAdmin: $this->isCurrentUserAdmin()));
 		} catch (DoesNotExistException | \RuntimeException $e) {
 			return $this->reportNotFound();
 		}
