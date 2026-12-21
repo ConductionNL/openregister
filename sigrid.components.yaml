@@ -2883,6 +2883,7 @@ components:
       - ".*/lib/Service/Operations/OperationsJobRunsInterface[.]php"
       - ".*/lib/Service/Operations/OperationsJobsService[.]php"
       - ".*/lib/Service/Operations/OperationsJobsServiceInterface[.]php"
+      - ".*/lib/Service/Operations/OperationsRunNow[.]php"
       - ".*/lib/Service/Operations/OperationsRunNowServices[.]php"
       - ".*/lib/Service/Operations/OperatorAct[.]php"
       - ".*/lib/Service/Operations/PublishedDigestProbes[.]php"
