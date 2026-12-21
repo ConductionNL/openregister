@@ -3884,6 +3884,12 @@ deptrac:
         - type: directory
           value: 'lib/Service/Search/SearchGrammar[.]php$'
         - type: directory
+          value: 'lib/Service/Search/SearchHitExcerpt[.]php$'
+        - type: directory
+          value: 'lib/Service/Search/SearchHitFileUrl[.]php$'
+        - type: directory
+          value: 'lib/Service/Search/SearchHitTitle[.]php$'
+        - type: directory
           value: 'lib/Service/Search/SearchResultDeclaration[.]php$'
         - type: directory
           value: 'lib/Service/Search/SearchResultDeclarations[.]php$'

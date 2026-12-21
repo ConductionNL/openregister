@@ -31,7 +31,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Search;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaLabelsInterface;
 use OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration;
@@ -47,11 +46,25 @@ use OCP\Search\SearchResultEntry;
 final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterInterface {
 
 	/**
-	 * Number of characters of context shown on each side of an excerpt match.
+	 * Reads a hit's title, localised from a language map.
 	 *
-	 * @var int
+	 * @var SearchHitTitle
 	 */
-	private const EXCERPT_CONTEXT = 60;
+	private readonly SearchHitTitle $titles;
+
+	/**
+	 * Builds a hit's excerpt around the search term.
+	 *
+	 * @var SearchHitExcerpt
+	 */
+	private readonly SearchHitExcerpt $excerpts;
+
+	/**
+	 * Resolves the URL of a file attached to a hit.
+	 *
+	 * @var SearchHitFileUrl
+	 */
+	private readonly SearchHitFileUrl $fileUrls;
 
 	/**
 	 * Constructor for ObjectSearchResultFormatter.
@@ -72,8 +85,11 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 		private readonly AppDeepLinksInterface $deepLinkRegistry,
 		private readonly RegisterSchemaLabelsInterface $formatter,
 		private readonly ?SearchResultDeclarations $declarations = null,
-		private readonly ?IFactory $l10nFactory = null,
+		?IFactory $l10nFactory = null,
 	) {
+		$this->titles   = new SearchHitTitle(l10nFactory: $l10nFactory);
+		$this->excerpts = new SearchHitExcerpt();
+		$this->fileUrls = new SearchHitFileUrl(deepLinkRegistry: $deepLinkRegistry);
 	}//end __construct()
 
 	/**
@@ -115,7 +131,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 		$card = $this->declarations?->cardFor(schemaId: $hit->schemaId());
 
 		return [
-			($declared?->title(object: $hit->object()) ?? $card?->title(objectData: $hit->object()) ?? $this->titleOf(hit: $hit)),
+			($declared?->title(object: $hit->object()) ?? $card?->title(objectData: $hit->object()) ?? $this->titles->titleOf(hit: $hit)),
 			$this->buildSubline(hit: $hit, term: $term, declared: $declared, card: $card),
 		];
 	}//end titleAndSubline()
@@ -135,61 +151,8 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 */
 	#[\Override]
 	public function fileUrl(array|ObjectEntity $owner, int $fileId): ?string {
-		$ids = self::hitOf(result: $owner)->ids();
-		if (self::hasFileCoordinates(ids: $ids, fileId: $fileId) === false) {
-			return null;
-		}
-
-		$url = $this->registeredFileUrl(ids: $ids, fileId: $fileId);
-		if (self::isFilledUrl(url: $url) === false) {
-			return null;
-		}
-
-		return $url;
+		return $this->fileUrls->forIds(ids: self::hitOf(result: $owner)->ids(), fileId: $fileId);
 	}//end fileUrl()
-
-	/**
-	 * Whether a file and its owner's register and schema are real ids.
-	 *
-	 * @param array{uuid: string, register: int, schema: int} $ids    The owner's ids.
-	 * @param int                                             $fileId The file id.
-	 *
-	 * @return bool
-	 */
-	private static function hasFileCoordinates(array $ids, int $fileId): bool {
-		return $fileId > 0 && $ids['register'] > 0 && $ids['schema'] > 0;
-	}//end hasFileCoordinates()
-
-	/**
-	 * The file route the owning app registered, or null when the registry fails.
-	 *
-	 * @param array{uuid: string, register: int, schema: int} $ids    The owner's ids.
-	 * @param int                                             $fileId The file id.
-	 *
-	 * @return string|null The URL as the registry gives it, or null.
-	 */
-	private function registeredFileUrl(array $ids, int $fileId): ?string {
-		try {
-			return $this->deepLinkRegistry->resolveFileUrl(
-				registerId: $ids['register'],
-				schemaId: $ids['schema'],
-				fileData: ['fileId' => $fileId, 'objectUuid' => $ids['uuid'], 'register' => $ids['register'], 'schema' => $ids['schema']]
-			);
-		} catch (\Throwable $e) {
-			return null;
-		}
-	}//end registeredFileUrl()
-
-	/**
-	 * Whether a URL is there and has no `{placeholder}` left unfilled.
-	 *
-	 * @param string|null $url The URL, or null.
-	 *
-	 * @return bool
-	 */
-	private static function isFilledUrl(?string $url): bool {
-		return $url !== null && $url !== '' && preg_match('/\{[A-Za-z0-9_]+\}/', $url) !== 1;
-	}//end isFilledUrl()
 
 	/**
 	 * The search hit for one result, normalising an entity to its rendered data.
@@ -221,128 +184,6 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 			)
 		);
 	}//end labelled()
-
-	/**
-	 * The hit's title: its string `title`, else its non-empty `@self` name, else its uuid.
-	 *
-	 * @param ObjectSearchHit $hit The search hit.
-	 *
-	 * @return string The title, "Unknown Object" when the hit carries none of them.
-	 */
-	private function titleOf(ObjectSearchHit $hit): string {
-		return ($this->localised(value: ($hit->object()['title'] ?? null)) ?? self::fallbackTitle(hit: $hit));
-	}//end titleOf()
-
-	/**
-	 * A hit's name, else its uuid, else a placeholder: for an object without a title.
-	 *
-	 * @param ObjectSearchHit $hit The hit.
-	 *
-	 * @return string
-	 */
-	private static function fallbackTitle(ObjectSearchHit $hit): string {
-		$name = $hit->selfData()['name'] ?? '';
-		$uuid = $hit->uuid();
-		if (is_string($name) === true && $name !== '') {
-			return $name;
-		}
-
-		if ($uuid !== '') {
-			return $uuid;
-		}
-
-		return 'Unknown Object';
-	}//end fallbackTitle()
-
-	/**
-	 * A title as the reader sees it: a plain string as is, a language map (or its
-	 * JSON text, as register-i18n stores it) in the request language (#2060).
-	 *
-	 * The language falls back to its base (`nl` for `nl_NL`), then `en`, then the
-	 * first non-empty entry.
-	 *
-	 * @param mixed $value The stored title.
-	 *
-	 * @return string|null The title, or null when there is none to show.
-	 *
-	 * @spec openspec/specs/unified-search-provider/spec.md
-	 */
-	private function localised(mixed $value): ?string {
-		$value = self::decodedLanguageMap(value: $value);
-		if (is_string($value) === true) {
-			return $value;
-		}
-
-		if (is_array($value) === false) {
-			return null;
-		}
-
-		return $this->fromLanguageMap(map: $value);
-	}//end localised()
-
-	/**
-	 * A stored title with a language map's JSON text decoded; anything else as is.
-	 *
-	 * @param mixed $value The stored title.
-	 *
-	 * @return mixed The decoded language map, or the value unchanged.
-	 */
-	private static function decodedLanguageMap(mixed $value): mixed {
-		if (is_string($value) === false || str_starts_with(ltrim($value), '{') === false) {
-			return $value;
-		}
-
-		$decoded = json_decode($value, true);
-		if (is_array($decoded) === true) {
-			return $decoded;
-		}
-
-		return $value;
-	}//end decodedLanguageMap()
-
-	/**
-	 * The entry of a language map in the request language, its base, `en`, or else the first non-empty one.
-	 *
-	 * @param array<mixed> $map The language map.
-	 *
-	 * @return string|null The entry, or null when none is a non-empty string.
-	 */
-	private function fromLanguageMap(array $map): ?string {
-		$preferred = [];
-		foreach ($this->preferredLanguageCodes() as $code) {
-			$preferred[] = ($map[$code] ?? null);
-		}
-
-		return self::firstNonEmptyString(values: array_merge($preferred, array_values($map)));
-	}//end fromLanguageMap()
-
-	/**
-	 * The language codes a map is read in, in order: the request language, its base, `en`.
-	 *
-	 * @return array<int, string>
-	 */
-	private function preferredLanguageCodes(): array {
-		$language = (string)($this->l10nFactory?->findLanguage(AppIdentity::APP_ID) ?? 'en');
-
-		return array_unique([$language, explode('_', $language)[0], 'en']);
-	}//end preferredLanguageCodes()
-
-	/**
-	 * The first value that is a non-empty string.
-	 *
-	 * @param array<int, mixed> $values The candidates, in order.
-	 *
-	 * @return string|null The value, or null when there is none.
-	 */
-	private static function firstNonEmptyString(array $values): ?string {
-		foreach ($values as $value) {
-			if (self::nonEmptyString(value: $value) !== null) {
-				return $value;
-			}
-		}
-
-		return null;
-	}//end firstNonEmptyString()
 
 	/**
 	 * A value when it is a non-empty string, else null.
@@ -545,7 +386,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * @return string The excerpt, possibly empty.
 	 */
 	private function excerptOf(ObjectSearchHit $hit, ?string $term): string {
-		return (self::snippetText(hit: $hit) ?? $this->buildExcerpt(object: $hit->object(), term: (string)$term));
+		return (self::snippetText(hit: $hit) ?? $this->excerpts->buildExcerpt(object: $hit->object(), term: (string)$term));
 	}//end excerptOf()
 
 	/**
@@ -683,151 +524,4 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 		return 'Open Register';
 	}//end ownerOf()
 
-	/**
-	 * Build an excerpt around the first occurrence of the term.
-	 *
-	 * Walks the object's top-level scalar string values in property order
-	 * (skipping `@self`), returns ±EXCERPT_CONTEXT chars around the first
-	 * case-insensitive match of the term (ellipsised, matched substring
-	 * left verbatim). With no string match — numeric/relational hit or a
-	 * filter-only browse — falls back to `summary`, then a truncated
-	 * `description`, then an empty string. The object passed in is the
-	 * rendered object the user is allowed to read, so field-level security
-	 * already redacted hidden fields from the excerpt source.
-	 *
-	 * @param array $object The rendered object data.
-	 * @param string $term The search term (empty for filter-only browse).
-	 *
-	 * @return string The excerpt, or an empty string.
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Excerpt walks fields with several optional paths.
-	 * @SuppressWarnings(PHPMD.NPathComplexity)      Excerpt has multiple fallback branches.
-	 *
-	 * @spec openspec/specs/unified-search-provider/spec.md
-	 */
-	private function buildExcerpt(array $object, string $term): string {
-		if ($term !== '') {
-			$excerpt = $this->termExcerpt(object: $object, term: $term);
-			if ($excerpt !== null) {
-				return $excerpt;
-			}
-		}
-
-		return self::fallbackExcerpt(object: $object);
-	}//end buildExcerpt()
-
-	/**
-	 * The excerpt around the term in the first of the object's own string values that holds it.
-	 *
-	 * @param array  $object The rendered object data.
-	 * @param string $term   The (non-empty) search term.
-	 *
-	 * @return string|null The excerpt, or null when no own string value holds the term.
-	 */
-	private function termExcerpt(array $object, string $term): ?string {
-		foreach (self::ownStringValues(object: $object) as $value) {
-			$excerpt = $this->excerptAround(value: $value, term: $term);
-			if ($excerpt !== null) {
-				return $excerpt;
-			}
-		}
-
-		return null;
-	}//end termExcerpt()
-
-	/**
-	 * The object's own string values, in property order: the only excerpt material.
-	 *
-	 * `@self` is metadata, and an `_`-prefixed key is reserved: it is
-	 * something the pipeline attached, not something the schema declares and
-	 * field-level security rendered. Now that file text is in scope, that
-	 * distinction is load-bearing. A chunk carries the text of a whole FILE,
-	 * which can hold values the reader is redacted out of on the object, so an
-	 * excerpt drawn from an attached key would leak past a redaction that the
-	 * object itself still honours.
-	 *
-	 * @param array $object The rendered object data.
-	 *
-	 * @return list<string>
-	 */
-	private static function ownStringValues(array $object): array {
-		$values = [];
-		foreach ($object as $key => $value) {
-			if (self::isOwnKey(key: (string)$key) === true && is_string($value) === true) {
-				$values[] = $value;
-			}
-		}
-
-		return $values;
-	}//end ownStringValues()
-
-	/**
-	 * The excerpt without a term match: the summary, else the description truncated to 100 characters, else ''.
-	 *
-	 * @param array $object The rendered object data.
-	 *
-	 * @return string The excerpt, or an empty string.
-	 */
-	private static function fallbackExcerpt(array $object): string {
-		// Fallback chain: summary → truncated description → empty.
-		$summary = self::nonEmptyString(value: ($object['summary'] ?? null));
-		if ($summary !== null) {
-			return $summary;
-		}
-
-		$description = (self::nonEmptyString(value: ($object['description'] ?? null)) ?? '');
-		if (mb_strlen($description) > 100) {
-			return mb_substr($description, 0, 100) . '…';
-		}
-
-		return $description;
-	}//end fallbackExcerpt()
-
-	/**
-	 * Cut a ±context window around the first case-insensitive match of the
-	 * term, ellipsising the edges.
-	 *
-	 * @param string $value The full field value.
-	 * @param string $term  The (non-empty) search term.
-	 *
-	 * @return string|null The ellipsised fragment with the matched substring
-	 *                     verbatim, or null when the value does not contain the term.
-	 *
-	 * @spec openspec/specs/unified-search-provider/spec.md
-	 */
-	private function excerptAround(string $value, string $term): ?string {
-		$position = mb_stripos($value, $term);
-		if ($position === false) {
-			return null;
-		}
-
-		$range = [
-			max(0, ($position - self::EXCERPT_CONTEXT)),
-			min(mb_strlen($value), ($position + mb_strlen($term) + self::EXCERPT_CONTEXT)),
-		];
-
-		return self::ellipsised(value: $value, range: $range);
-	}//end excerptAround()
-
-	/**
-	 * The part of a value inside a range, with an ellipsis on each side the value goes on past.
-	 *
-	 * @param string             $value The value.
-	 * @param array{0: int, 1: int} $range The start and end, in characters.
-	 *
-	 * @return string
-	 */
-	private static function ellipsised(string $value, array $range): string {
-		[$start, $end] = $range;
-		$fragment = mb_substr($value, $start, ($end - $start));
-		if ($start > 0) {
-			$fragment = '…' . $fragment;
-		}
-
-		if ($end < mb_strlen($value)) {
-			$fragment .= '…';
-		}
-
-		return $fragment;
-	}//end ellipsised()
 }//end class

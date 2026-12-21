@@ -12,6 +12,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter;
+use OCA\OpenRegister\Service\Search\SearchHitExcerpt;
+use OCA\OpenRegister\Service\Search\SearchHitTitle;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,7 +40,7 @@ final class ObjectSearchResultFormatterHelpersTest extends TestCase {
 	}//end formatter()
 
 	/**
-	 * Invoke a private method.
+	 * Invoke a private method on the formatter or on the collaborator it moved to.
 	 *
 	 * @param string $method The method
 	 * @param array  $args   The arguments
@@ -46,7 +48,13 @@ final class ObjectSearchResultFormatterHelpersTest extends TestCase {
 	 * @return mixed
 	 */
 	private function call(string $method, array $args): mixed {
-		return (new \ReflectionMethod(ObjectSearchResultFormatter::class, $method))->invokeArgs($this->formatter(), $args);
+		$owner = match ($method) {
+			'localised', 'fromLanguageMap' => new SearchHitTitle(),
+			'fallbackExcerpt', 'termExcerpt' => new SearchHitExcerpt(),
+			default => $this->formatter(),
+		};
+
+		return (new \ReflectionMethod($owner, $method))->invokeArgs($owner, $args);
 	}//end call()
 
 	/**
