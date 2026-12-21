@@ -810,6 +810,7 @@ An entity edit row SHALL record a changed value under a key named `password`, `s
 - **WHEN** a functional administrator replaces the secret
 - **THEN** the row lists path `hooks.0.configuration.clientSecret` as changed
 - **AND** neither the old nor the new value appears in the row
+- @e2e exclude covered by tests/Unit/Service/Audit/EntityEditAuditorTest.php::testARotatedHookSecretIsRecordedWithoutItsValue (phpunit)
 
 ### Requirement: Administrators read an entity's change history
 

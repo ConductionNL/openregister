@@ -82,6 +82,7 @@ The minimum confidence for a detection SHALL be the file setting `anonymisation.
 - **GIVEN** `anonymisation.confidenceThreshold` set to 0.8
 - **WHEN** a text with a 0.6 and a 0.9 finding is detected
 - **THEN** only the 0.9 finding is stored
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/EntityRecognitionDetectInTextTest.php::testTheOrganisationsThresholdDropsWeakerFindings (phpunit)
 
 ### Requirement: Every external call that carries a document's text is recorded per document (REQ-ADI-005)
 
