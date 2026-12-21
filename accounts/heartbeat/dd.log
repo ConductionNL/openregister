@@ -888,3 +888,4 @@
 2026-12-21T03:13:50Z dd-1 start
 2026-12-21T03:14:49Z dd-1 end coordinator decided 2 items
 2026-12-21T03:16:28Z dd-5 end cov-shillinq-n-z scenarios: -15 (shillinq#4080)
+- 2026-12-21T03:16:46Z dd-5 run-end 35m reason:other: two lanes done and saved; ~8 min left too short to match reporting-report-library scenarios carefully (next n-z target, noted in app-state) lanes:launchpad-budget-red-1219,cov-shillinq-n-z
