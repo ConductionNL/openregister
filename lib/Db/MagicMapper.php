@@ -14108,6 +14108,21 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return [];
 		}
 
+		return $this->searchPrepared(
+			query: $query,
+			flags: ['_rbac' => $_rbac, '_multitenancy' => $_multitenancy]
+		);
+	}//end searchBy()
+
+	/**
+	 * Search a prepared query: several tables when it names several, else the one table it names.
+	 *
+	 * @param array<string,mixed> $query The prepared query.
+	 * @param array<string,bool>  $flags The `_rbac` and `_multitenancy` flags of the call.
+	 *
+	 * @return array|int The objects.
+	 */
+	private function searchPrepared(array $query, array $flags): array|int {
 		$registerRaw = $this->namedInQuery(query: $query, key: 'register');
 		$schemaRaw = $this->namedInQuery(query: $query, key: 'schema');
 
@@ -14120,47 +14135,108 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// searchObjectsPaginated() has branched on the array form since the
 		// unified-search work; this entry point never did.
 		if ($this->namesSeveral(registerRaw: $registerRaw, schemaRaw: $schemaRaw) === true) {
-			return ($this->severalTablesPage(query: $query, _rbac: $_rbac, _multitenancy: $_multitenancy)['results'] ?? []);
+			return ($this->severalTablesPage(query: $query, _rbac: $flags['_rbac'], _multitenancy: $flags['_multitenancy'])['results'] ?? []);
 		}
 
-		$registerId = $this->soleIdentifier(value: $registerRaw);
-		$schemaId = $this->soleIdentifier(value: $schemaRaw);
+		$found = $this->searchSoleTable(query: array_merge($query, $flags));
+		if ($found !== null) {
+			return $found;
+		}
 
-		if ($registerId !== null && $schemaId !== null) {
-			try {
-				// Passed through as given, NOT cast: find() resolves an id, a uuid
-				// or a slug, and `(int)` turned every non-numeric identifier into 0.
-				$register = $this->registerMapper->find($registerId, _multitenancy: false, _rbac: false);
-				// Inside that register first: a slug two apps share names its schema.
-				$schema = (new SchemaRefInRegister(schemas: $this->schemaMapper))
-					->find(schemaRef: $schemaId, register: $register, _rbac: false, _multitenancy: false);
+		return $this->withoutSearchContext();
+	}//end searchPrepared()
 
-				$query['_rbac'] = $_rbac;
-				$query['_multitenancy'] = $_multitenancy;
-				return $this->searchObjectsInRegisterSchemaTable(
-					table: new RegisterSchema(register: $register, schema: $schema),
-					query: $query
-				);
-			} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
-				// Fail loud (design intent): a filter on an encrypted property, or a
-				// refused `_where` tree (answered 400 with its node path), must
-				// reach the caller as a clear error, never a swallowed warning that
-				// degrades into an empty/zero result.
-				throw $e;
-			} catch (\Exception $e) {
-				$this->logger->warning(
-					message: '[MagicMapper] Failed to resolve register/schema for search',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-				);
-			}//end try
-		}//end if
-
+	/**
+	 * Log that a search named no register/schema context and answer nothing.
+	 *
+	 * @return array The empty result.
+	 */
+	private function withoutSearchContext(): array {
 		$this->logger->warning(
 			message: '[MagicMapper] searchObjects() called without register/schema context',
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
 		return [];
-	}//end searchBy()
+	}//end withoutSearchContext()
+
+	/**
+	 * Search the one register/schema table a query names, or null when it names no single pair or cannot resolve it.
+	 *
+	 * An encrypted-field filter or a refused `_where` tree fails loud (the caller
+	 * answers 400 with its node path) instead of degrading into an empty result.
+	 *
+	 * @param array<string,mixed> $query The search query, with its `_rbac` and `_multitenancy` flags.
+	 *
+	 * @return array|int|null The result, or null when no single table is named or resolvable.
+	 */
+	private function searchSoleTable(array $query): array|int|null {
+		$refs = $this->soleRefs(query: $query);
+		if ($refs === null) {
+			return null;
+		}
+
+		try {
+			return $this->searchObjectsInRegisterSchemaTable(
+				table: $this->soleTable(registerId: $refs[0], schemaId: $refs[1]),
+				query: $query
+			);
+		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+			throw $e;
+		} catch (\Exception $e) {
+			return $this->unresolvedSearch(error: $e);
+		}//end try
+	}//end searchSoleTable()
+
+	/**
+	 * The register and schema references a query names, or null unless it names exactly one of each.
+	 *
+	 * @param array<string,mixed> $query The search query.
+	 *
+	 * @return array{0: int|string, 1: int|string}|null
+	 */
+	private function soleRefs(array $query): ?array {
+		$registerId = $this->soleIdentifier(value: $this->namedInQuery(query: $query, key: 'register'));
+		$schemaId = $this->soleIdentifier(value: $this->namedInQuery(query: $query, key: 'schema'));
+		if ($registerId === null || $schemaId === null) {
+			return null;
+		}
+
+		return [$registerId, $schemaId];
+	}//end soleRefs()
+
+	/**
+	 * Log that a search's register/schema could not be resolved and answer null.
+	 *
+	 * @param \Exception $error The resolution failure.
+	 *
+	 * @return null
+	 */
+	private function unresolvedSearch(\Exception $error): null {
+		$this->logger->warning(
+			message: '[MagicMapper] Failed to resolve register/schema for search',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		);
+		return null;
+	}//end unresolvedSearch()
+
+	/**
+	 * Resolve the register/schema pair a search names by id, uuid or slug.
+	 *
+	 * @param int|string $registerId The register reference.
+	 * @param int|string $schemaId   The schema reference.
+	 *
+	 * @return RegisterSchema The pair.
+	 */
+	private function soleTable(int|string $registerId, int|string $schemaId): RegisterSchema {
+		// Passed through as given, NOT cast: find() resolves an id, a uuid
+		// or a slug, and `(int)` turned every non-numeric identifier into 0.
+		$register = $this->registerMapper->find($registerId, _multitenancy: false, _rbac: false);
+		// Inside that register first: a slug two apps share names its schema.
+		$schema = (new SchemaRefInRegister(schemas: $this->schemaMapper))
+			->find(schemaRef: $schemaId, register: $register, _rbac: false, _multitenancy: false);
+
+		return new RegisterSchema(register: $register, schema: $schema);
+	}//end soleTable()
 
 	/**
 	 * A search's query narrowed to its ids and its relation, or null when the ids select nothing.
