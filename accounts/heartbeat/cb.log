@@ -1960,3 +1960,5 @@
 - 2026-12-21T18:51:58Z cb-7 run-end 32m reason:other: lane milestone reached (PR READY + next board measured) near the 45m mark; a new lane would not fit lanes:perf-nextcloud-vue,portal-boards-conduction-1220
 - 2026-12-21T18:52:22Z cb-7 run-end 33m reason:other: correction of the earlier run-end line (that one said ~45m, it was 32m); next PtHome item (Volgende stap hex card, overview clientMaintenance display list with empty {changes}) needs the board PNG + a render, not doable well in the ~10 min left; noted in lastrun lanes:perf-nextcloud-vue,portal-boards-conduction-1220
 2026-12-21T19:12:16Z cb-6 start
+2026-12-21T19:24:18Z cb-6 end app-shillinq green:yes(main) scenarios:- perf:0 sig:2 units (#4109)
+- 2026-12-21T19:24:18Z cb-6 run-end 18m reason:other: tool-use refusals interrupted the run twice and composer setup took 12m; lease released, state noted lanes:app-shillinq
