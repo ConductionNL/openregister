@@ -1,1 +1,1 @@
-2026-12-21T10:24:33Z dd-1 recheck: #3671 open, only red gate-4 composer-audit (main's, #3674 fixes); no code
+2026-12-21T12:12:48Z cb-6 opened thematiq#3678 (feature/css-upstream-eyebrow-mark, DRAFT): conduction-new eyebrow hex behind --thematiq-eyebrow-mark; vitest green except 2 baseline fails (layoutBudget +1 byte, admin-apply-dialog); live core-apps/token-set-gate not run (no composer vendor). Next: laptop core-apps then READY.
