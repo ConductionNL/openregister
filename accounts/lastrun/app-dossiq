@@ -1,1 +1,1 @@
-2026-12-21T07:06:36Z dd-3 #10180 refactoring: 31 Queue + 27 Email units <=15 NLOC, EndOfDayReadStates/IntakeLogStore split out; main packages green on 43bdff7
+2026-12-21T07:19:19Z cb-6 #10167 conflict fixed (merged main), main green except Codeberg mirror
