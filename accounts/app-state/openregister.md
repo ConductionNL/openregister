@@ -1272,3 +1272,8 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - Not linked (Then only partly asserted): gdpr 'published record that mentions the subject is not a draft hit' (test only asserts the drafts-only lens), flow-engine 'dead-ended flow stored then refused at run' (no test of 'no FlowRun created').
 - Set-up: bash ~/st/bin/composer-cloud.sh ~/or (36 s), vendor/bin/phpunit -c phpunit.xml --no-coverage <file>. Goals 3-4 not worked.
 - Also drift (cc-5): graphql-api 'Upload scalar for file fields' names UploadType, but lib/Search/Service/GraphQL/Scalar has no UploadType. Scanned unified-search-provider, register-i18n, generic-integrations, rbac-zaaktype, flow-engine, deletion-audit-trail for further PHPUnit-linkable scenarios: the rest are browser (Playwright/Jest) or whose Then no test asserts.
+
+## 2026-12-21T11:13:06Z cc-6 (sonnet, app-openregister) run end
+- Goal 2: openregister#16589 (feature/cov-app-openregister-1221-cc6 -> feature/test-coverage, non-draft). 5 flow-typed-principals scenarios linked to existing tests (run green, 2 mutation-checked on lib). Not linked: 'A type no app provides is refused' (refusal names type and id, not the field), 'A typed reference names a group' etc. need task-row assertions.
+- Next: remaining flow-typed-principals (4), computed-fields (17 scenarios, partly browser), migration-mapping-packs (mostly Jest/Playwright). Goals 1,3,4 not worked.
+- 2026-12-21T11:13:06Z cc-6 run-end 8m reason:context-full lanes:app-openregister (short run: lease overlap with other workers on this app, little linkable left)
