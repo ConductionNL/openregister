@@ -30420,3 +30420,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T02:41:29Z contract-flag-args-1221 (pool rn-7) READY .github#1152 (vendored contracts, merge after openregister#16543)
 - 2026-12-21T02:41:29Z contract-flag-args-1221 (pool rn-7) READY hermiq#2519 (merge after openregister#16543; without it the occurrence claim reports unavailable and schedules run in-process)
 - 2026-12-21T02:41:29Z contract-flag-args-1221 (pool rn-7) READY buildiq#2536 (merge after openregister#16543; safe in either order)
+- 2026-12-21T02:44:34Z or-phpmd-coupling (pool cc-7) openregister#16542 non-draft: CBO 6 classes -> under 13, none new; touched suites + architecture gates green, full unit suite not run (CI). NOTE MEMORY: pdepend/phpmd CouplingBetweenObjects counts native `mixed` as a coupled type; a new lib/Search file needs its own scripts/component-map.csv row or modularity --check reports it newly exposed.
