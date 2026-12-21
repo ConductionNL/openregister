@@ -168,7 +168,7 @@ class ContactService implements ContactServiceInterface {
 
 		// Tier-2: the widened payload (phone / org / avatar) lets the row serve
 		// future list calls without round-tripping CardDAV.
-		$vfields = $this->extractVcardFields(card: $card, contactUid: $contactUid);
+		$vfields = $this->cards->fields(card: $card, contactUid: $contactUid);
 
 		$this->tagVcard(vcard: $vcard, placement: $placement);
 
