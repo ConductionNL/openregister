@@ -55,3 +55,4 @@
 - 2026-12-21T16:11:33Z cc-5 run-end 10m reason:other: app-versioniq nothing buildable, app-decidiq one SIG batch pushed (#3156); stopping early, context budget for this scheduled run lanes:app-versioniq,app-decidiq
 2026-12-21T17:07:06Z cc-5 start
 2026-12-21T17:22:53Z cc-5 end app-pipelinq green:n/a scenarios:drift-only sig:10 units (#5475)
+- 2026-12-21T17:23:01Z cc-5 run-end 16m reason:context-full lanes:app-pipelinq (pipelinq#5475: 10 units split, 9 tests tightened, ratchet 0 findings in 48 units)
