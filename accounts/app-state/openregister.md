@@ -1043,6 +1043,7 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 ## 2026-12-21T04:31:44Z dd-3 (lane perf-openregister)
 - READY #16558 (feature/perf-write-budget-warmup-20261221 -> feature/performance): tests/perf/object-create.sh WARMUP default 10 (was 2). Object write budget reds on unrelated PRs (cc-8 note on #16545) are cold-sample noise: over 40 runs the slow samples sat in measured runs 1-8. Re-scored logs: 6 -> 1 failure.
 - TIP: per-run sample logs: gh api repos/ConductionNL/openregister/actions/jobs/<job>/logs | grep -oE '\[perf\] (run [0-9]+|instance floor).*'
+- 2026-12-21T05:03:10Z rn-8 decidiq#3133 psalm red (TypeDoesNotContainType on class_exists('<AppImport string>')) fixed in 21c1c88: the guard reads $hasValueObject = class_exists($valueClass) under a reasoned @psalm-suppress. TRAP: AppImport::class costs +1 CBO like a type name, so on a class at the coupling ceiling keep the string and suppress.
 
 ## 2026-12-21T04:42:34Z dd-3 (lane or-phpmd-size) conflict pass
 - Unblocked #16502 (dd4, head 847fa18a): main merged in. main already had its own split of BackfillFlowVersions (FlowVersionOneBackfill) and SpreadsheetBytes/SpreadsheetReportWriter, so main's versions kept and the branch's lib/Repair/FlowVersionOne.php removed (+ its component-map row). phpmd on the branch's 45 touched lib files: 26 on main -> 2 (both on main already), none new. 80/87 touched tests OK; the 7 others fail identically on main locally (no vendor).
