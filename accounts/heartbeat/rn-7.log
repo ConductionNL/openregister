@@ -117,3 +117,5 @@
 2026-12-21T07:27:19Z rn-7 start cov-decidiq-a-m
 2026-12-21T07:28:24Z rn-7 end cov-decidiq-a-m scenarios:430->430 (drift QUESTION filed)
 2026-12-21T07:28:38Z rn-7 start cov-shillinq-a-m
+2026-12-21T07:44:14Z rn-7 end cov-shillinq-a-m scenarios:1750->1743
+- 2026-12-21T07:44:43Z rn-7 run-end 31m reason:context-full (after 3 lanes; next free lanes thematiq-css-consolidation item 2+ / app-openregister / portal-boards each need a multi-set verified PR that cannot reach a safe push point in the remaining ~14m) lanes:env-portal-match-1220,cov-decidiq-a-m,cov-shillinq-a-m

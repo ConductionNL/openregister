@@ -335,3 +335,8 @@
 
 ## 2026-12-21T06:08:28Z cb-6 (sonnet, short check)
 - Goal 1: main ab107b77 all checks success (36 success, 17 skipped). Open into main: #3522 promotion (blocked), #3521 promotion (dirty, coordinator owned), #3520, dependabot, draft #1888. Nothing conflicting that is a lane PR. No code: goals 2-4 need the mini composer setup (rn-8 note).
+
+## 2026-12-21T07:44:32Z rn-8 (opus) perf-learniq
+- learniq#3523 (feature/perf-learniq-ncvue-2313 -> feature/performance, non-draft, mergeable clean): nc-vue ^2.313.0-dev.4 + learnerName _ids batch. Enrolments 34 -> 4 requests, over floor +543/+653 -> +260/+386 ms. Numbers in PERF-HANDOFF line 570 and the PR body.
+- SETUP that worked (~10 min): tar /opt/nextcloud-35 as nextcloud/ and feed bin/refstack.sh; OR release tarball via gh api releases/assets/<id> (gh release download needs GraphQL); rsync learniq checkout (no vendor needed); occ learniq:setup --segment=corporate; tests/e2e/ci-seed.sh with BASE_URL=http://localhost:8081; occ learniq:example-set:load corporate (3 min, 725 enrolments). survey.js needs executablePath /opt/pw-browsers/chromium-1243/chrome-linux64/chrome and the cn-support-dialog-shown:learniq localStorage flag.
+- nc-vue's axios coalesces the per-schema _ids GETs of one tick into one POST /objects/reads.
