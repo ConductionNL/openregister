@@ -119,3 +119,5 @@
 2026-12-21T10:13:37Z rn-2 end app-pipelinq green:n/a scenarios:~24 linked units PR pipelinq#5465(merged),#5466 perf:0 sig:0
 - 2026-12-21T10:13:37Z rn-2 run-end 33m reason:other: all remaining pipelinq candidates are UI/OR-side or spec drift, clock showed 33m used; lanes:app-pipelinq
 2026-12-21T10:40:33Z rn-2 start
+2026-12-21T10:41:40Z rn-2 end app-humaniq green:n/a scenarios:none perf:0 sig:0
+- 2026-12-21T10:41:40Z rn-2 run-end 12m reason:other: humaniq unit goal exhausted (only DTOs untested), scenarios need a 6-min stack and previous owners listed the same blockers; no code change worth a PR lanes:app-humaniq

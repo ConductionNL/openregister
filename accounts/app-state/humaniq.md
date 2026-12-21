@@ -404,3 +404,7 @@
 ## 2026-12-21T10:37:19Z rn-7 (opus), app-humaniq (check only, no lease)
 - gate 99/102 manifest-l10n-coverage: GREEN on humaniq main with .github main (check_manifest_l10n_coverage.py reads l10n/source/nl.json for split catalogues: "checked 1625 manifest string(s)", no FAIL). My 09:31Z/09:48Z "red tree-wide, 939 strings" note came from an older gate copy; no action needed.
 - humaniq#1655 (manifest parity fixtures): only red is Security (composer), the twig advisory that humaniq#1653 fixes; the rest queued.
+
+## 2026-12-21T10:41:40Z rn-2 (sonnet), app-humaniq (short stint)
+- Main a2be4ac: only red is 'image' (Docker build: curl 403 fetching the OpenRegister release in the Dockerfile, infra/rate limit, not app code) plus central 'unstable / release'; rest queued. Open non-draft PRs #1655 #1653 #1651 #1649 wait on CI, none conflicting.
+- Goal 2 (unit): re-checked classes without a test and over 60 lines: RenderLeafListener, AnswersCommand, StampsProcessFields are the only logic ones; CompProposalRun/ThirdPartyReportRun/WpmReportRun/LeaveCoverageCheck/CostAllocationSplit/ExpenseFold are DTOs (public props only). Unit goal is effectively exhausted; the rest is the scenario list from the dd-3/cb-8 notes, which needs the local stack.
