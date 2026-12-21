@@ -302,7 +302,6 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - 2026-12-20T23:00:34Z rn-8 addendum: #5437 merged 22:50Z with batches 1-2 (30 units); batch 3 (8 units) pushed after the merge is now pipelinq#5439 (same branch -> feature/refactoring, non-draft).
 
 ## cov claims
-- 2026-12-21T12:35Z rn-7 cov-pipelinq-n-z: scan-2 candidates (title-to-test matcher), not whole specs
 
 ## 2026-12-20T23:56:12Z cc-8 (opus, cov-pipelinq-n-z)
 - pipelinq#5440 (non-draft, feature/cov-pipelinq-n-z-cc8-20261220 -> feature/test-coverage): 48 n-z scenarios linked, n-z uncovered 1012 -> 964 (app 2255 -> 2207) on feature/test-coverage e2c0acc4. Each link mutation-checked; full tests/Unit 11850 OK, vitest 6299 OK.
@@ -416,3 +415,8 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - METHOD: two scanners. (1) tests carrying '@spec ...#scenario-<slug>' for a scenario with no @e2e line in its block (only 6 left in a-m). (2) scenario title words vs test method name words (>=3 words, >=60%): 109 candidates, about 1 in 4 held after reading the Then. Count @e2e over the whole scenario block, not just the 3 lines after the heading (some links sit after the GIVEN/WHEN/THEN).
 - Sandbox: COMPOSER=composer-rn.json with only phpunit + ocp + opis/json-schema runs the suite; symfony/console and symfony/string still missing (95 env errors).
 - Next a-m candidates from scan (2) not yet read: marketing-integrated-campaigns 'An empty source is named rather than counted as zero' (WeeklyReviewServiceTest), marketing-events 'Two sign-ups for the last seat', example-data 'Loading the example data', first-time-setup 'Seed on a clean install', lead-management 'Pipeline value summary by stage', mail-add-in 'An unknown sender from a known organisation', marketing-campaigns 'Portaliq absent' (campaign-not-modified needs an assert).
+
+## 2026-12-21T12:41:21Z rn-7 (opus, cov-pipelinq-n-z)
+- pipelinq#5470 (feature/cov-pipelinq-n-z-rn7-1221 -> feature/test-coverage, non-draft, clean): 15 n-z scenarios linked, n-z uncovered (whole-block) 1303 -> 1288. Tightened QuoteNotificationListenerTest accepted (activity event). Avoided #5468's specs.
+- Drift (not linked): portal-contribution client collections (spec forbids contactmoment; code ships clientContactmoments) and client actions (spec: exactly 2 with category; code: 6, complaint uses complaintCategory); quoting auto-expire only decide() tested; time-approval transient retry of same batchId untested.
+- Next n-z from the scanners: task-background-jobs expired escalation (ScheduledTaskServiceTest, check 'logged and swallowed'), request-management 'all optional fields' (RequestTicketSchemaValidationTest), product-catalog 'Only active products in lead dialog' (LeadProductPickerRegisterTest), pipeline/pipeline-insights win-loss and weighted value (RapportageServiceTest, LeadServiceTest), whatsapp template approval sync.

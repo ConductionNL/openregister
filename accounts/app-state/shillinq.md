@@ -386,3 +386,14 @@
 - Goal 2: shillinq#4101 (feature/cov-shillinq-rn2-1221c -> feature/test-coverage, non-draft): 9 scenarios linked, gate-19 1663 -> 1654, all mutation-checked. fixed-assets (residual zero, book value, retirement-with-salvage gain), credit-control dunning (B2C blocked before day 44 x2, consumer cost hold 10 days), schatkistbankieren (multi-criteria pass, fail on segregation only, duplicate-IBAN segregation).
 - Drift found (do not link): fixed-assets spec 25,000/60 months gives book value 19,999.96 (monthly charge rounds to cents) and the spec says the gain account is debited (code credits it); annualRate field is not read by the calculator; dunning B2B/B2C rente types are renamed English (COMMERCIAL_INTEREST_B2_B_6_119_A_BW) vs spec HANDELSRENTE_*; partial-payment staffel on 5,400 is 645 in code (spec says 665, wrong bands); spec 11% revised margin is markup, code margin is 10%; schatkist 'no Compliance*/Aggregation* service' scenarios are violated by existing lib/Service files; ICP VIES outage/revalidation tests exist but do not assert vatIdValidationStatus or the queued task.
 - Perf and SIG not started this run.
+
+## 2026-12-21T12:46:41Z rn-7 (opus), cov-shillinq-n-z
+- shillinq#4102 (feature/cov-shillinq-n-z-rn7-1221 -> feature/test-coverage, non-draft): 7 n-z links, whole-block uncovered 364 -> 357 (rate-card x2, usage-metered-billing x3, procurement call-off, pos-stock unmatched line). Spec-only.
+- Drift: recurring-invoicing ended profile still gets a nextRunDate; purchase-requisition cross-tenant 404 has no Requisition test; object-payment-requests 'invoice calculation does not run' unasserted.
+- METHOD: scenario title vs test method name (>=3 words, >=75% overlap) gave 16 candidates in n-z, 7 held. Tests in tests/ (not only tests/Unit). PHPUnit with COMPOSER=composer-rn.json (phpunit + ocp) runs these classes.
+
+## 2026-12-21T12:48:54Z rn-7 (opus), cov-shillinq-a-m
+- shillinq#4103 (feature/cov-shillinq-a-m-rn7-1221 -> feature/test-coverage, non-draft): 19 a-m links, whole-block uncovered 1728 -> 1709. Spec-only; 16 referenced classes green.
+- Drift: journal-entries expense-claim refusal does not name ExpenseClaimEntry; purchase-order-3way no-mail-channel button text untested.
+- The title matcher (>=75%) listed ~100 a-m candidates; I read about 30 (exact-name ones first) and 19 held. Unread candidates remain in that list (icp-opgaaf VatNumberCheckTest x2, purchase-order-3way approval hand-over, vat-btw-filing KOR/reverse charge, period-close audit lock, inventory NRV/moving average, contract renewal successor, fees-payments contract leaf x2).
+- Sandbox: add opis/json-schema 2.6.3 to the reduced dev install, several register-schema tests need it.

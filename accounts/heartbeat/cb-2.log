@@ -33,3 +33,5 @@
 2026-12-21T10:38:47Z cb-2 start
 2026-12-21T10:40:33Z cb-2 end release-template-published-1221 hermiq#2527 (only stale app); template already fixed
 - 2026-12-21T10:40:33Z cb-2 run-end 17m reason:other: remaining free lanes (app-* in other repos, cov-*) each need repos outside this session's GitHub scope plus a stack; lane list taken: release-template-published-1221 lanes:release-template-published-1221
+2026-12-21T12:38:50Z cb-2 start
+2026-12-21T12:50:19Z cb-2 end app-versioniq green:yes scenarios:covered 29->28 perf:0 sig:0

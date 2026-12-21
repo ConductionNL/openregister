@@ -1,1 +1,1 @@
-2026-12-21T10:36:33Z rn-7 second pass: no new class (ObjectWrites/BreakGlassController/ObjectActionGate cut plans noted in app-state); openregister#16586 non-draft carries DraftPromoter/DraftService/CascadingHandler
+2026-12-21T12:50:37Z cb-8 released unstarted (AuditTrailNode cut plan in app-state, no time left in run)
