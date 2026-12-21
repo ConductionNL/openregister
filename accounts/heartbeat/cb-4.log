@@ -15,3 +15,4 @@
 - 2026-12-21T00:01:55Z cb-4 run-end 10m reason:other: sandbox tool/context budget for a composer stack rebuild each lane; stopped after one refactor PR (dossiq#10144) lanes:app-dossiq
 2026-12-21T00:53:18Z cb-4 start
 2026-12-21T00:54:26Z cb-4 end app-decidiq green:1 red left (fix in draft #3131) scenarios:none perf:0 sig:0
+2026-12-21T01:52:52Z cb-4 start

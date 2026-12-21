@@ -302,7 +302,7 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - 2026-12-20T23:00:34Z rn-8 addendum: #5437 merged 22:50Z with batches 1-2 (30 units); batch 3 (8 units) pushed after the merge is now pipelinq#5439 (same branch -> feature/refactoring, non-draft).
 
 ## cov claims
-- 2026-12-21T01:29Z dd-3 cov-pipelinq-a-m: bsn-validatie-en-brp-lookup, berichtenbox, contract-renewal-tracking, crm-workflow-automation, forecast-roll-up-and-categories, lead-scoring-win-probability, loyalty-program, callback-management, contactmomenten-rapportage, lead-product-link
+- 2026-12-21T01:49:47Z dd-3 cov-pipelinq-n-z: whole n-z range, HTTP/refusal-filtered scenarios
 
 ## 2026-12-20T23:56:12Z cc-8 (opus, cov-pipelinq-n-z)
 - pipelinq#5440 (non-draft, feature/cov-pipelinq-n-z-cc8-20261220 -> feature/test-coverage): 48 n-z scenarios linked, n-z uncovered 1012 -> 964 (app 2255 -> 2207) on feature/test-coverage e2c0acc4. Each link mutation-checked; full tests/Unit 11850 OK, vitest 6299 OK.
@@ -314,3 +314,10 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 
 ## 2026-12-21T00:39:58Z cb-2 (sonnet, app-pipelinq), short check
 - Goal 1: main fd318859 release/container-image runs green; open PRs only dependabot bumps, none conflicting. No code this run; next: dd-3/rn-8 lizard units list above, fetch feature/refactoring first.
+
+## 2026-12-21T01:49:34Z dd-3 (opus, cov-pipelinq-a-m)
+- pipelinq#5444 (merged 01:47Z, batch 1, 12 scenarios) and pipelinq#5445 (non-draft, clean, batch 2, 8 scenarios), both feature/cov-pipelinq-a-m-1221-dd3 -> feature/test-coverage. a-m uncovered 1243 -> 1223 (app 2207 -> 2187). Full tests/Unit 11853 OK, vitest 6302 OK.
+- New tests: ContractServiceTest::testRenewingAYearlyContractCopiesItsTerms, GiftCardServiceRedeemGoldenTest::testSplitPaymentLeavesTheRestOutstanding, ActivityTimelineServiceKindsTest::testTwoHundredEntriesPageOneHoldsTheTwentyNewest (all mutation-checked); several existing tests tightened (listed in the PR bodies).
+- Spec drift found (not linkable): forecast REQ-FRC-007-04 (0.90 is amber in the UI's accuracyBand, spec says green); loyalty REQ-LOY-006-03 (issue transaction at issuance, not activation); contacts-sync ADR written as a string, not structured; bi-export legacy credentials read from the integriq slug, spec says openconnector; crm-access-groups contract transition endpoint gone from ContractController; crm-mcp ticket lifecycle overlay widens from-sets; entity-notes verbs (call_log/meeting_note/email_log) and mentions not in the app; lead-management public lead-capture endpoint absent; bsn-validatie validation is server-side, spec says client-side.
+- Looked at and not linkable (UI-only or partial): bsn-validatie, crm-workflow-automation (n8n not built), callback-management, contactmomenten-rapportage, customer-360 summary, appointment-booking.
+- METHOD note: title fuzzy-matching ran dry in a-m (about 1 in 6 holds). The HTTP/refusal filter (THEN mentions 40x/refused, no UI words) gave the better batch-2 hits.
