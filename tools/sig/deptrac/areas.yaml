@@ -756,10 +756,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ScopesControllerServices[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/SearchTrailDeletions[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/SearchTrailPages[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/SentWrite[.]php$'
         - type: directory
           value: 'lib/Controller/Support/SettingsControllerServices[.]php$'
@@ -6132,9 +6128,13 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/SearchTrailControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/SearchTrailDeletions[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/SearchTrailExportFile[.]php$'
         - type: directory
           value: 'lib/Controller/Support/SearchTrailPageLinks[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/SearchTrailPages[.]php$'
         - type: directory
           value: 'lib/Controller/Support/SearchTrailQueryParams[.]php$'
         - type: directory

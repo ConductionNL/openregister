@@ -348,7 +348,7 @@
   "lib/Controller/RetentionController.php -> lib/Db/MagicMapperInterface.php",
   "lib/Controller/ScheduledMessagesController.php -> lib/Notifications/Controller/Support/ReadableObject.php",
   "lib/Controller/SearchTrailController.php -> lib/Controller/Support/AdministratorOnlyGate.php",
-  "lib/Controller/SearchTrailController.php -> lib/Controller/Support/ResultWindow.php",
+  "lib/Controller/Support/SearchTrailPages.php -> lib/Controller/Support/ResultWindow.php",
   "lib/Controller/SearchTrailController.php -> lib/Service/Export/SpreadsheetCell.php",
   "lib/Controller/SelectielijstController.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/Settings/ApiTokenSettingsController.php -> lib/Service/Connection/ConnectionReporterInterface.php",

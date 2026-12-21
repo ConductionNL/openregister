@@ -6214,6 +6214,8 @@ Controller/Support/RepositoryCallFailure.php,,Controller,,,,,Configuration
 Controller/Support/SearchTrailPageLinks.php,,Controller,,,,,Compliance
 Controller/Support/SearchTrailExportFile.php,,Controller,,,,,Compliance
 Controller/Support/SearchTrailQueryParams.php,,Controller,,,,,Compliance
+Controller/Support/SearchTrailPages.php,,Controller,,,,,Compliance
+Controller/Support/SearchTrailDeletions.php,,Controller,,,,,Compliance
 Controller/Support/SecuritySettingsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/TranslationFilter.php,,Controller,,,,,Configuration
 Controller/Support/TranslationSearchOptions.php,,Controller,,,,,Configuration
