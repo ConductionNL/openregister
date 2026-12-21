@@ -4379,6 +4379,7 @@ when another object points at it.
 - **GIVEN** an archived object whose title contains "Bouwvergunning"
 - **WHEN** a user searches for that word
 - **THEN** the archived object is not in the results
+- @e2e exclude the working-list predicate is a SQL condition with no screen of its own; covered by MagicSearchHandlerArchiveLensTest::testASearchForAWordExcludesArchivedRows (phpunit)
 
 #### Scenario: a reference into an archived object still resolves
 @e2e exclude an HTTP contract (an expanded reference into an archived object still resolves) with no screen of its own; the API check is Newman's job
