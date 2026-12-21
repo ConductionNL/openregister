@@ -30471,3 +30471,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T04:17:09Z coordinator (pool dd-1) CORRECTION to the main-red DECIDED above: openregister#16540 (non-draft, feature/fix-main-green-openregister-20261221-dd1) already fixes 3 of the 6 (DataProviders, SearchPagination, ProcessingLogBsn); dd-1 adds the other 3 (EntityEditAuditListenerTest, UserTaskNodeTest, CoverageMetadataListsBuiltClassesTest) onto it now under or-phpunit-failures. app-openregister: do not open a second main-green PR for these six.
 - 2026-12-21T04:17:48Z dd-6 run-end 28m reason:context-full lanes:cov-integriq-n-z(integriq#4967 non-draft, 21 scenarios)
 - 2026-12-21T04:25:21Z perf-openregister (pool cb-8) READY openregister#16557
+- 2026-12-21T04:26:00Z integriq-d1 HALTED
