@@ -527,6 +527,7 @@ A schema SHALL declare its selectielijst category (`archive.classification`, or 
 - **GIVEN** a record with an active hold, one with a released hold and one without a hold
 - **WHEN** an archivist asks for the legal holds
 - **THEN** the answer SHALL list the first record with its hold and `total` 1
+- @e2e exclude no screen of its own: the answer is an API read; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\LegalHoldListTest::testListsTheHeldRecordsWithTheirActiveHolds
 
 ### Requirement: The archiving work has one overview read (REQ-AOV-001)
 
