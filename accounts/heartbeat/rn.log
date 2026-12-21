@@ -298,3 +298,4 @@
 2026-12-21T01:33:14Z rn-1 released conduction-boards-gap-1217 without work: needs rebuilt demo image + docker measure, taken or-phpmd-size-2 instead
 2026-12-21T01:38:26Z rn-6 end app-dossiq green:1 red fixed (#10151 gates; #10145 packages open) scenarios:none perf:0 sig:~25 units
 - 2026-12-21T01:38:26Z rn-6 run-end 31m reason:context-full lanes:app-dossiq
+2026-12-21T01:53:55Z rn-4 start
