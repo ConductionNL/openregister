@@ -77,11 +77,7 @@ final class RetentionDefaults {
 
 		// Calculate archiefactiedatum if bewaartermijn is set.
 		if ($applied['bewaartermijn'] !== null) {
-			$retention['archiefactiedatum'] = $this->rules->actionDateCalculator->calculate(
-				object: $object,
-				schema: $schema,
-				retentionPeriod: $applied['bewaartermijn']
-			);
+			$retention['archiefactiedatum'] = $this->rules->actionDateCalculator->calculate(object: $object, schema: $schema, retentionPeriod: $applied['bewaartermijn']);
 		}
 
 		return $retention;

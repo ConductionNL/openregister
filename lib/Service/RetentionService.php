@@ -127,25 +127,11 @@ class RetentionService implements RetentionServiceInterface {
 	private readonly RetentionBlockRules $blockRules;
 
 	/**
-	 * The schema's (or the selection list's) defaults for a record without a nomination.
-	 *
-	 * @var RetentionDefaults
-	 */
-	private readonly RetentionDefaults $defaults;
-
-	/**
 	 * The disposal rules read from a record's state.
 	 *
 	 * @var DisposalStateRules
 	 */
 	private readonly DisposalStateRules $stateRules;
-
-	/**
-	 * Who a hold or a destruction list is recorded under.
-	 *
-	 * @var RetentionActor
-	 */
-	private readonly RetentionActor $actor;
 
 	/**
 	 * Constructor.
@@ -175,9 +161,7 @@ class RetentionService implements RetentionServiceInterface {
 		$this->categoryChange = new CategoryChange();
 		$this->tally          = new DestructionListTally();
 		$this->blockRules     = new RetentionBlockRules();
-		$this->defaults       = new RetentionDefaults(rules: $rules);
 		$this->stateRules     = new DisposalStateRules(blockRules: $this->blockRules);
-		$this->actor          = new RetentionActor(userSession: $userSession);
 	}//end __construct()
 
 	/**
@@ -210,7 +194,7 @@ class RetentionService implements RetentionServiceInterface {
 			return $object;
 		}
 
-		$object->setRetention($this->defaults->retentionFor(object: $object, schema: $schema));
+		$object->setRetention((new RetentionDefaults(rules: $this->rules))->retentionFor(object: $object, schema: $schema));
 
 		return $object;
 	}//end applyArchivalMetadata()
@@ -454,7 +438,7 @@ class RetentionService implements RetentionServiceInterface {
 		$object->setRetention(
 			(new LegalHoldLedger())->placeAction(
 				retention: ($object->getRetention() ?? []),
-				action: new HoldAction(ownerKey: $order->ownerKey, reason: $order->reason, stamp: $this->actor->holdStamp())
+				action: new HoldAction(ownerKey: $order->ownerKey, reason: $order->reason, stamp: (new RetentionActor(userSession: $this->userSession))->holdStamp())
 			)
 		);
 
@@ -482,7 +466,7 @@ class RetentionService implements RetentionServiceInterface {
 		$object->setRetention(
 			$ledger->releaseAction(
 				retention: $retention,
-				action: new HoldAction(ownerKey: $order->ownerKey, reason: $order->reason, stamp: $this->actor->holdStamp())
+				action: new HoldAction(ownerKey: $order->ownerKey, reason: $order->reason, stamp: (new RetentionActor(userSession: $this->userSession))->holdStamp())
 			)
 		);
 
@@ -525,7 +509,7 @@ class RetentionService implements RetentionServiceInterface {
 			return $object;
 		}
 
-		$extensionPeriod ??= $this->defaults->defaultExtensionPeriod();
+		$extensionPeriod ??= (new RetentionDefaults(rules: $this->rules))->defaultExtensionPeriod();
 
 		try {
 			$retention = $this->blockRules->withExtendedActionDate(retention: $retention, extensionPeriod: $extensionPeriod);
@@ -757,7 +741,7 @@ class RetentionService implements RetentionServiceInterface {
 			return null;
 		}
 
-		$userId = $this->actor->userIdOrSystem();
+		$userId = (new RetentionActor(userSession: $this->userSession))->userIdOrSystem();
 
 		// Once for the whole list: the finder queries each referencing
 		// schema once for every entry together, never once per entry.
