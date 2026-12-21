@@ -41,3 +41,6 @@
 2026-12-21T11:42:30Z cc-2 skip conduction-boards-gap-1217 laptop-bound
 2026-12-21T11:44:21Z cc-2 end app-buildiq green:yes scenarios:0 perf:0 sig:1 PR 2546
 2026-12-21T13:42:27Z cc-2 start
+2026-12-21T14:47:50Z cc-2 start
+2026-12-21T14:48:42Z cc-2 end widget-title-lines-1221 partial css pushed to nextcloud-vue feature/widget-title-lines-1221, unverified
+- 2026-12-21T14:48:42Z cc-2 run-end 8m reason:other: environment has no Nextcloud stack and the lane needs live verification; stopped early rather than guess lanes:widget-title-lines-1221

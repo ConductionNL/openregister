@@ -57,3 +57,6 @@
 2026-12-21T13:36:05Z cc-1 end perf-openregister released; start app-keepiq
 - 2026-12-21T13:38:26Z cc-1 end app-keepiq green:no (#2360 phpstan fixed in #2367, PHPUnit/coverage reds open) scenarios:- perf:0 sig:0
 - 2026-12-21T13:38:26Z cc-1 run-end 38m reason:other: sandbox access limited to openregister/.github plus add_repo; perf-portaliq/perf-openregister had nothing buildable, burndown not due, keepiq took the rest; remaining keepiq reds need a fresh CI run on #2367 first lanes:perf-portaliq,perf-openregister,app-keepiq
+2026-12-21T14:40:40Z cc-1 start
+- 2026-12-21T14:53:40Z cc-1 end app-thematiq green:yes scenarios:- perf:0 sig:1
+- 2026-12-21T14:53:40Z cc-1 run-end 17m reason:other: composer install took 12 min, one unit shipped; stopped to conserve budget lanes:app-thematiq
