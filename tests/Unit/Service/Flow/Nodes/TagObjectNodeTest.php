@@ -198,6 +198,13 @@ class TagObjectNodeTest extends TestCase {
 		$this->fire(items: self::items(['uuid' => 'lead-1'], ['uuid' => 'lead-1']), config: ['operation' => 'add', 'tag' => 'Large deal']);
 	}//end testTwoItemsOnOneObjectTagItOnce()
 
+	/**
+	 * Adding a tag the object already has assigns nothing, so a tag-triggered flow cannot loop on its own step.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-tag-triggered-flow-does-not-loop-on-its-own-step
+	 */
 	public function testAddingATagTheObjectAlreadyHasAssignsNothing(): void {
 		$this->tags->method('hasObjectTag')->with('lead-1', 'Large deal')->willReturn(true);
 		$this->tags->expects($this->never())->method('addObjectTag');
@@ -241,6 +248,13 @@ class TagObjectNodeTest extends TestCase {
 		$this->fire(items: self::items(['uuid' => 'lead-1']), config: ['operation' => 'add', 'tag' => 'Large deal', 'createIfMissing' => 'false']);
 	}//end testWithoutCreateIfMissingAnExistingTagIsAdded()
 
+	/**
+	 * An identity that may not update an object is refused, the step names the object and tags nothing on it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-run-identity-without-update-is-refused
+	 */
 	public function testAnIdentityThatMayReadButNotUpdateIsRefusedNamingTheObject(): void {
 		$this->updatable = ['lead-1'];
 		$this->tags->method('hasObjectTag')->willReturn(false);

@@ -28,8 +28,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
-use OCA\OpenRegister\Kernel\Contracts\Value\AgentAudience;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use Exception;
 use OCA\OpenRegister\Controller\Support\AgentsControllerServices;
 use OCA\OpenRegister\Controller\Support\ChatFamilyControllerInterface;
@@ -129,6 +127,13 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	private readonly ?string $userId;
 
 	/**
+	 * The controller's collaborators; read one page of agents.
+	 *
+	 * @var AgentsControllerServices
+	 */
+	private readonly AgentsControllerServices $services;
+
+	/**
 	 * Constructor
 	 *
 	 * Initializes controller with required dependencies for agent operations.
@@ -149,6 +154,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 		// Store dependencies for use in controller methods.
+		$this->services = $services;
 		$this->agentMapper = $services->agentMapper;
 		$this->organisationService = $services->organisationService;
 		$this->toolRegistry = $services->toolRegistry;
@@ -174,10 +180,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 */
 	public function index(): JSONResponse {
 		try {
-			$params = $this->request->getParams();
-			$limit  = (int)($params['_limit'] ?? 50);
-			$offset = $this->pageOffset(params: $params, limit: $limit);
-			$agents = $this->findAgents(limit: $limit, offset: $offset);
+			$agents = $this->services->agentsPage(params: $this->request->getParams(), userId: $this->userId);
 
 			return new JSONResponse(data: ['results' => $agents], statusCode: Http::STATUS_OK);
 		} catch (Exception $e) {
@@ -187,44 +190,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 		}
 	}//end index()
 
-	/**
-	 * Resolve the list offset: `_page` (1-based) wins over `_offset`.
-	 *
-	 * @param array<string, mixed> $params The request parameters
-	 * @param int                  $limit  The page size
-	 *
-	 * @return int The offset to read from
-	 */
-	private function pageOffset(array $params, int $limit): int {
-		if (isset($params['_page']) === true) {
-			return ((int)$params['_page'] - 1) * $limit;
-		}
 
-		return (int)($params['_offset'] ?? 0);
-	}//end pageOffset()
-
-	/**
-	 * Read one page of agents.
-	 *
-	 * With an active organisation the mapper filters by organisation and user
-	 * (multi-tenancy and RBAC); without one it lists global/legacy agents.
-	 *
-	 * @param int $limit  The page size
-	 * @param int $offset The offset
-	 *
-	 * @return array<AgentInterface> The agents
-	 */
-	private function findAgents(int $limit, int $offset): array {
-		$organisationUuid = $this->organisationService->getActiveOrganisation()?->getUuid();
-		if ($organisationUuid === null) {
-			return $this->agentMapper->findAll(query: new ListQuery(limit: $limit, offset: $offset));
-		}
-
-		return $this->agentMapper->findByOrganisation(
-			audience: new AgentAudience(organisationUuid: $organisationUuid, userId: $this->userId),
-			page: new ListQuery(limit: $limit, offset: $offset)
-		);
-	}//end findAgents()
 
 	/**
 	 * Get a single agent

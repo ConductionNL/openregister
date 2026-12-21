@@ -26,6 +26,7 @@ schemas; the caller SHALL also hold the role permitting the action.
 - **WHEN** an authenticated user holds the schema-write role for the organisation
 - **AND** they update a schema in that org
 - **THEN** the operation succeeds
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\AuthorizationRbacScenariosTest::testAMemberHoldingTheSchemaWriteRoleUpdatesASchemaInTheirOrganisation
 
 #### Scenario: Internal bypass is explicit, not global
 
@@ -156,6 +157,7 @@ it removed.
 - **GIVEN** that listing
 - **WHEN** the administrator revokes everything
 - **THEN** each grant is removed and one audit entry names all of them
+- @e2e exclude covered by tests/Unit/Service/Rbac/ReachRevocationServiceTest.php::testTheRevocationIsRecordedInFull (phpunit)
 
 ### Requirement: A grant to a principal outside the organisation carries an end date (REQ-DSR-005)
 
@@ -169,6 +171,7 @@ organisation and SHALL stay attributed.
 - **GIVEN** a grant to an external principal with no end date
 - **WHEN** it is created
 - **THEN** it is refused, naming the requirement
+- @e2e exclude covered by tests/Unit/Service/Rbac/ExternalGrantGuardTest.php::testATemporaryAdviserStaysTemporary (phpunit)
 
 #### Scenario: the work survives the access
 
@@ -190,12 +193,14 @@ granted, so that no existing instance loses a working export silently.
 - **GIVEN** a principal holding read but not export on a register
 - **WHEN** they export the list
 - **THEN** the request is refused, naming the export verb
+- @e2e exclude covered by tests/Unit/Service/Export/ExportRightServiceTest.php::testAReaderWhoMayNotTakeTheDataIsRefused (phpunit)
 
 #### Scenario: the API is gated too
 
 - **GIVEN** the same principal and a token that carries their rights
 - **WHEN** the export endpoint is called
 - **THEN** it is refused the same way
+- @e2e exclude covered by tests/Unit/Controller/ExportProfilesControllerTest.php::testTheApiIsGatedToo (phpunit)
 
 #### Scenario: an upgraded instance keeps working
 
@@ -294,9 +299,11 @@ rule `export-right-missing`.
 - **GIVEN** a schema whose `export` grant is only `{"group": "authenticated", "match": {"userId": "$userId"}}`
 - **WHEN** the caller exports the schema's list without naming an object
 - **THEN** the export is refused with rule `export-right-missing`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Export\ExportRightServiceFilteredListTest::testADeclaredExportKeyWithOnlyARowGrantStillRefuses
 
 #### Scenario: a caller outside every grant is refused
 
 - **GIVEN** a schema with no `export` grant whose `read` grants do not name any group the caller is in
 - **WHEN** the caller exports the schema's list
 - **THEN** the export is refused with rule `export-right-missing`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Export\ExportRightServiceFilteredListTest::testACallerOutsideEveryGrantsGroupIsRefused

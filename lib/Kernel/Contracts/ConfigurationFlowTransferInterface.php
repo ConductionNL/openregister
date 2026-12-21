@@ -41,14 +41,25 @@ interface ConfigurationFlowTransferInterface {
 
 	/**
 	 * Import one `components.flows` entry: resolve an existing flow by uuid, write
-	 * the imported fields when its graph differs (or $force), and publish it.
+	 * the imported fields when its graph differs, and publish it.
 	 *
 	 * @param array<string, mixed> $data         The flow data from the configuration document.
 	 * @param string|null          $owner        The owner stamped on a newly created flow.
 	 * @param string|null          $organisation The organisation stamped on a newly created flow.
-	 * @param bool                 $force        Rewrite the flow even when its graph is unchanged.
 	 *
 	 * @return object|null The stored flow entity, or null when the entry was skipped.
 	 */
-	public function importFlow(array $data, ?string $owner = null, ?string $organisation = null, bool $force = false): ?object;
+	public function importFlow(array $data, ?string $owner = null, ?string $organisation = null): ?object;
+
+	/**
+	 * Import one `components.flows` entry like importFlow(), but rewrite and publish
+	 * the flow even when its graph is unchanged (a forced configuration import).
+	 *
+	 * @param array<string, mixed> $data         The flow data from the configuration document.
+	 * @param string|null          $owner        The owner stamped on a newly created flow.
+	 * @param string|null          $organisation The organisation stamped on a newly created flow.
+	 *
+	 * @return object|null The stored flow entity, or null when the entry was skipped.
+	 */
+	public function reimportFlow(array $data, ?string $owner = null, ?string $organisation = null): ?object;
 }//end interface

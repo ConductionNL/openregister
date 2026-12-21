@@ -133,6 +133,8 @@ class PartySearchServiceTest extends TestCase {
 	/**
 	 * The refused attempt is on the trail with the actor, the query and the cap.
 	 *
+	 * @spec openspec/specs/party-model/spec.md#scenario-the-refused-attempt-is-on-the-trail
+	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-person-query-over-the-administered-cap-is-refused-req-prm-004

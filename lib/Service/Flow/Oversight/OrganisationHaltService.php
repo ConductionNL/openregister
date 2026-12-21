@@ -27,6 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\IAppConfig;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Uid\Uuid;
 use Throwable;
 
 /**
@@ -93,13 +94,33 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 
 		$this->assertEngageable(request: $request);
 
-		$halt = (new OrganisationHaltEntries(session: $this->session))->newHalt(request: $request, actor: $user->getUID());
+		$halt = self::newHalt(request: $request, actor: $user->getUID());
 
 		$this->store(halts: array_merge($this->list(), [$halt]));
 		$this->record(action: self::ACTION_ENGAGED, changed: $halt);
 
 		return $halt;
 	}//end engage()
+
+	/**
+	 * A new halt for the request, engaged now by the actor.
+	 *
+	 * @param HaltRequest $request The trimmed request.
+	 * @param string      $actor   The uid engaging it.
+	 *
+	 * @return array<string, string> The halt.
+	 */
+	private static function newHalt(HaltRequest $request, string $actor): array {
+		return [
+			'id' => Uuid::v4()->toRfc4122(),
+			'organisation' => $request->organisation,
+			'app' => $request->app,
+			'nodeTypePrefix' => $request->prefix(),
+			'reason' => $request->reason,
+			'engagedBy' => $actor,
+			'engagedAt' => date(DATE_ATOM),
+		];
+	}//end newHalt()
 
 	/**
 	 * Release a halt as the signed-in user.
@@ -309,9 +330,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 */
 	private function record(string $action, array $changed): void {
 		try {
-			$this->records->audit->writeAuditEntries(
-				entries: [(new OrganisationHaltEntries(session: $this->session))->auditEntry(action: $action, changed: $changed)]
-			);
+			(new OrganisationHaltTrail(audit: $this->records->audit, session: $this->session))->record(action: $action, changed: $changed);
 		} catch (Throwable $e) {
 			$this->logger->error('[OrganisationHalt] the act happened but was not recorded: ' . $e->getMessage());
 		}

@@ -782,6 +782,9 @@ class AuditTrailControllerTest extends TestCase {
 		$this->assertEquals('Authentication required', $result->getData()['error']);
 	}
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-the-instance-wide-listings-stay-admin-only
+	 */
 	public function testIndexReturns403WhenNonAdmin(): void {
 		$bob = $this->createMock(IUser::class);
 		$bob->method('getUID')->willReturn('bob');
@@ -801,6 +804,9 @@ class AuditTrailControllerTest extends TestCase {
 		$this->assertEquals(401, $result->getStatus());
 	}
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-the-instance-wide-listings-stay-admin-only
+	 */
 	public function testStatisticsReturns403WhenNonAdmin(): void {
 		$bob = $this->createMock(IUser::class);
 		$bob->method('getUID')->willReturn('bob');
@@ -829,6 +835,9 @@ class AuditTrailControllerTest extends TestCase {
 		$this->assertEquals(401, $result->getStatus());
 	}
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-the-instance-wide-listings-stay-admin-only
+	 */
 	public function testShowReturns403WhenNonAdmin(): void {
 		$bob = $this->createMock(IUser::class);
 		$bob->method('getUID')->willReturn('bob');

@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\Archival\ArchivalAnnotationValidator;
+use OCA\OpenRegister\Service\Archival\MdtoTerms;
 use PHPUnit\Framework\TestCase;
 
 final class ArchivalAnnotationValidatorTest extends TestCase {
@@ -79,6 +80,8 @@ final class ArchivalAnnotationValidatorTest extends TestCase {
 	 * ArchivalDeclarationReader and ClassificationOverride. Every dossiq case
 	 * schema import logged them as ignored while they were being used.
 	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#scenario-a-key-the-archive-reader-reads-is-not-unknown
+	 *
 	 * @return void
 	 */
 	public function testKeysTheArchiveReaderReadsAreNotUnknown(): void {
@@ -98,6 +101,9 @@ final class ArchivalAnnotationValidatorTest extends TestCase {
 		self::assertSame([], $findings);
 	}//end testKeysTheArchiveReaderReadsAreNotUnknown()
 
+	/**
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#scenario-unknown-key-at-the-top-level-is-reported-not-rejected
+	 */
 	public function testUnknownTopLevelKeyIsReportedAsAWarningNotAnError(): void {
 		$findings = $this->validator->validate(
 			[
@@ -196,6 +202,9 @@ final class ArchivalAnnotationValidatorTest extends TestCase {
 		}
 	}//end testDeclaredFactsAreStillRefusedWhenMalformed()
 
+	/**
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#scenario-a-term-outside-the-cited-begrippenlijst-is-refused
+	 */
 	public function testAggregationLevelOutsideTheListIsRejected(): void {
 		$errors = $this->validator->validate(
 			[
@@ -210,6 +219,9 @@ final class ArchivalAnnotationValidatorTest extends TestCase {
 		self::assertStringContainsString('Archief, Serie, Dossier, Archiefstuk', $errors[0]['message']);
 	}//end testAggregationLevelOutsideTheListIsRejected()
 
+	/**
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#scenario-a-term-outside-the-cited-begrippenlijst-is-refused
+	 */
 	public function testUseRestrictionTypeOutsideTheListIsRejected(): void {
 		$errors = $this->validator->validate(
 			[
@@ -221,6 +233,7 @@ final class ArchivalAnnotationValidatorTest extends TestCase {
 		);
 
 		self::assertSame(['archival-use-restriction-type-unknown'], array_column($errors, 'code'));
+		self::assertStringContainsString('Allowed: ' . implode(', ', MdtoTerms::USE_RESTRICTION_TYPES), $errors[0]['message']);
 	}//end testUseRestrictionTypeOutsideTheListIsRejected()
 
 	public function testUseRestrictionUnknownKeyIsRejected(): void {

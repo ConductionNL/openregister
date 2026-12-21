@@ -141,6 +141,11 @@ class SourceHarvestFlowTest extends TestCase {
 		$this->assertSame('first-admin', $stored->getOwner());
 	}
 
+	/**
+	 * A second save with a new schedule changes the one flow of the source.
+	 *
+	 * @spec openspec/specs/data-sync-harvesting/spec.md#scenario-saving-twice-keeps-one-flow
+	 */
 	public function testAChangedScheduleOnAPublishedFlowDraftsThenRepublishes(): void {
 		$stored = new Flow();
 		$stored->setUuid('src-1');
@@ -150,6 +155,7 @@ class SourceHarvestFlowTest extends TestCase {
 		$stored->setCron('15 * * * *');
 		$stored->setLifecycleStatus(FlowVersion::STATUS_PUBLISHED);
 		$this->mapper->method('findByUuid')->willReturn($stored);
+		$this->mapper->expects($this->never())->method('insert');
 
 		$order = [];
 		$this->versions->expects($this->once())->method('createDraft')->with($stored)
@@ -172,6 +178,7 @@ class SourceHarvestFlowTest extends TestCase {
 
 		$this->assertSame(['draft', 'update', 'publish'], $order);
 		$this->assertSame('45 2 * * *', $stored->getCron());
+		$this->assertSame('src-1', $stored->getUuid(), 'the same flow, keyed by the source, carries the new schedule');
 	}
 
 	public function testRemovingTheScheduleDeletesTheFlow(): void {

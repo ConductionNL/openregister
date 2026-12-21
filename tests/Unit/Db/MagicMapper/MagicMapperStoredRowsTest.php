@@ -74,7 +74,7 @@ class MagicMapperStoredRowsTest extends TestCase {
 	private array $converted = [];
 
 	public function testAMatchIsConvertedWithEveryColumnOfItsRow(): void {
-		$found = $this->makeMapper()->findStoredAcrossAllMagicTables(['u-1'], true);
+		$found = $this->makeMapper()->findStoredAcrossAllMagicTablesIncludingDeleted(['u-1']);
 
 		$this->assertCount(1, $found);
 		$this->assertSame('alice', $found[0]->getOwner());

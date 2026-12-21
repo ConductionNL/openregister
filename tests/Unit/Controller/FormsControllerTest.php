@@ -224,6 +224,8 @@ class FormsControllerTest extends TestCase {
 
 	/**
 	 * A filled honeypot answers 202 with no reference and stores nothing.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-form-stored-in-openregister-must-be-submittable-over-a-public-route
 	 */
 	public function testAFilledHoneypotStoresNothing(): void {
 		$this->params = ['formId' => 'form-1', '_hp' => 'http://spam.example'];

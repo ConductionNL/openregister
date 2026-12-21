@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationService;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationStore;
 use OCA\OpenRegister\Service\Anonymisation\DetectorVersion;
 use OCA\OpenRegister\Service\Anonymisation\EvaluationCorpus;
+use OCA\OpenRegister\Service\Anonymisation\EvaluationCorpusReader;
 use OCA\OpenRegister\Service\Anonymisation\ProbeResult;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -47,6 +48,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(BackendInfo::class)]
 #[UsesClass(BackendState::class)]
 #[UsesClass(EvaluationCorpus::class)]
+#[UsesClass(EvaluationCorpusReader::class)]
 #[UsesClass(DetectorVersion::class)]
 #[UsesClass(ProbeResult::class)]
 final class DetectorEvaluationRunTest extends TestCase {
@@ -106,7 +108,7 @@ final class DetectorEvaluationRunTest extends TestCase {
 	 * @return EvaluationCorpus
 	 */
 	private static function corpus(): EvaluationCorpus {
-		return EvaluationCorpus::fromArray(
+		return (new EvaluationCorpusReader())->fromArray(
 			data: [
 				'name' => 'mini',
 				'version' => '2',

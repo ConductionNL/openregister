@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Listener\FacetCacheInvalidationListener;
 use OCA\OpenRegister\Service\Object\FacetCacheVersion;
 use OCA\OpenRegister\Service\Object\FacetHandler;
@@ -188,6 +189,30 @@ final class FacetFreshnessTest extends TestCase {
 			'the next facet read after a write must carry the bucket that write created'
 		);
 	}//end testAnObjectWriteIsVisibleInTheNextFacetRead()
+
+	/**
+	 * Deleting the last object that carries a value takes that value's bucket out of the next facet read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md
+	 */
+	public function testAnEmptiedValueLosesItsBucket(): void {
+		// Before the delete two categories carry an object; after it, the probe category carries none.
+		$this->mapperReturns(self::AFTER, self::BEFORE);
+
+		$this->assertSame(self::AFTER, $this->readCategoryBuckets());
+		$this->assertSame(self::AFTER, $this->readCategoryBuckets(), 'served from cache until something changes');
+
+		++$this->writes;
+		$deleted = new \OCA\OpenRegister\Db\ObjectEntity();
+		$deleted->setRegister(self::REGISTER);
+		$deleted->setSchema(self::SCHEMA);
+		(new FacetCacheInvalidationListener($this->versions))->handle(new ObjectDeletedEvent($deleted));
+
+		$this->assertSame(self::BEFORE, $this->readCategoryBuckets(), 'the emptied value no longer has a bucket');
+		$this->assertSame(2, $this->mapperCalls, 'the delete invalidated the cached answer exactly once');
+	}//end testAnEmptiedValueLosesItsBucket()
 
 	/**
 	 * The other half of the bargain: a write elsewhere must not cost a recompute.

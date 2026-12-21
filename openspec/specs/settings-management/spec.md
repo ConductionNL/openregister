@@ -39,6 +39,7 @@ Organisation, n8n, and Publishing.
 - **AND** the merged result MUST be JSON-encoded and written back under the
   domain's app-config key
 - **AND** the merged settings MUST be returned to the caller
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Settings\FileSettingsHandlerTest::testAPartialSaveKeepsTheStoredValueOfEveryOtherKey
 
 #### Scenario: All enumerated domains expose the get/update pair
 - **GIVEN** the settings facade
@@ -142,6 +143,7 @@ when data is unavailable (e.g. return `null`/empty rather than throwing), and
 - **WHEN** `hasPostgresExtension('vector')` is called
 - **THEN** it MUST return `false`
 - **AND** `getPostgresExtensions()` MUST return an empty array
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\SettingsServiceTest::testHasPostgresExtensionNotPostgres
 
 #### Scenario: Rebase a selected component
 - **WHEN** `rebase(['components' => ['cache']])` is called
@@ -170,6 +172,7 @@ running instance, and SHALL write drafts rather than live values.
 - **GIVEN** drafting switched on
 - **WHEN** a setting in any domain is written
 - **THEN** it is written as a draft and the live value is unchanged
+- @e2e exclude covered by tests/Unit/Service/SettingsStraightThroughTest.php::testWithDraftingOnNoDomainEscapesTheLifecycle (phpunit)
 
 #### Scenario: a new instance gets a working vocabulary to review
 

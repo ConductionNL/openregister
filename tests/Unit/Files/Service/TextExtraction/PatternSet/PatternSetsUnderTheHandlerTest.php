@@ -104,6 +104,29 @@ final class PatternSetsUnderTheHandlerTest extends TestCase {
 		$this->assertNotContains('SSN:111222333', $found);
 	}
 
+	/**
+	 * A Belgian instance with no saved set reads its default through the real file settings, and finds no plate.
+	 *
+	 * @spec openspec/specs/pii-entity-detection/spec.md#scenario-an-instance-outside-the-netherlands-finds-no-dutch-plates
+	 */
+	public function testAnInstanceOutsideTheNetherlandsFindsNoDutchPlates(): void {
+		$config = $this->createMock(\OCP\IConfig::class);
+		$config->method('getSystemValueString')->with('default_phone_region', '')->willReturn('BE');
+		$appConfig = $this->createMock(\OCP\IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$rules = new \OCA\OpenRegister\Files\Service\FileSettingRules();
+		$files = new \OCA\OpenRegister\Service\Settings\FileSettingsHandler(
+			$appConfig,
+			null,
+			new \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting($config, rules: $rules),
+			rules: $rules
+		);
+
+		$found = $this->detect($this->settings($files->getFileSettingsOnly()));
+
+		$this->assertSame([], array_values(array_filter($found, static fn (string $e): bool => str_starts_with($e, 'LICENSE_PLATE:'))));
+	}
+
 	public function testAnUnreadableSettingRunsEverySetRatherThanLeak(): void {
 		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getFileSettingsOnly')->willThrowException(new RuntimeException('settings unreadable'));

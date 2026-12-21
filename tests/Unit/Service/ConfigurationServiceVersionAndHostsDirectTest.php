@@ -185,6 +185,8 @@ class ConfigurationServiceVersionAndHostsDirectTest extends TestCase {
 	/**
 	 * @spec openspec/specs/data-import-export/spec.md#version-comparison-reports-an-available-update
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-check-a-configuration-against-its-remote-version
+	 *
 	 * @return void
 	 */
 	public function testANewerRemoteIsAnUpdate(): void {
@@ -196,6 +198,9 @@ class ConfigurationServiceVersionAndHostsDirectTest extends TestCase {
 		);
 	}//end testANewerRemoteIsAnUpdate()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-check-a-configuration-against-its-remote-version
+	 */
 	public function testEqualVersionsAreUpToDate(): void {
 		$result = $this->service()->compareVersions($this->versions('2.0.0', '2.0.0'));
 
@@ -204,6 +209,9 @@ class ConfigurationServiceVersionAndHostsDirectTest extends TestCase {
 		$this->assertSame('Local version is up to date', $result['message']);
 	}//end testEqualVersionsAreUpToDate()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-check-a-configuration-against-its-remote-version
+	 */
 	public function testANewerLocalIsNoUpdate(): void {
 		$result = $this->service()->compareVersions($this->versions('3.0.0', '2.9.9'));
 

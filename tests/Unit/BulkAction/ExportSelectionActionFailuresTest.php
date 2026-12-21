@@ -20,7 +20,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BulkAction;
 
 use OCA\OpenRegister\BulkAction\BulkStep;
-use OCA\OpenRegister\BulkAction\ExportFileAppender;
 use OCA\OpenRegister\BulkAction\ExportSelectionAction;
 use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -63,7 +62,7 @@ final class ExportSelectionActionFailuresTest extends TestCase {
 		$actor = $this->createMock(IUser::class);
 		$actor->method('getUID')->willReturn('behandelaar-1');
 
-		return (new ExportSelectionAction($this->writer, $rights, $this->schemas, new ExportFileAppender($this->rootFolder, $this->writer)))
+		return (new ExportSelectionAction($this->writer, $rights, $this->schemas, $this->rootFolder))
 			->apply(step: new BulkStep(object: $object, parameters: $parameters, commit: $commit, actor: $actor));
 	}
 
@@ -88,7 +87,7 @@ final class ExportSelectionActionFailuresTest extends TestCase {
 		$object->setUuid('zaak-1');
 		$object->setSchema('19');
 
-		$result = (new ExportSelectionAction($this->writer, $this->createMock(ExportRightService::class), $this->schemas, new ExportFileAppender($this->rootFolder, $this->writer)))
+		$result = (new ExportSelectionAction($this->writer, $this->createMock(ExportRightService::class), $this->schemas, $this->rootFolder))
 			->apply(step: new BulkStep(object: $object, parameters: ['fileName' => '../config'], commit: true, actor: null));
 
 		self::assertSame(BulkJobMember::OUTCOME_REFUSED, $result->getOutcome());

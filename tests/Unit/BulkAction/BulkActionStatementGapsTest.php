@@ -25,7 +25,6 @@ use InvalidArgumentException;
 use OCA\OpenRegister\BulkAction\ApplyRuleAction;
 use OCA\OpenRegister\BulkAction\BulkObjectAccess;
 use OCA\OpenRegister\BulkAction\BulkStep;
-use OCA\OpenRegister\BulkAction\ExportFileAppender;
 use OCA\OpenRegister\BulkAction\ExportSelectionAction;
 use OCA\OpenRegister\BulkAction\ExportWholeSetAction;
 use OCA\OpenRegister\BulkAction\WholeSetExportReads;
@@ -241,7 +240,7 @@ final class BulkActionStatementGapsTest extends TestCase {
 		$rootFolder = $this->createMock(IRootFolder::class);
 		$rootFolder->method('getUserFolder')->willReturn($userFolder);
 
-		$result = (new ExportSelectionAction($writer, $rights, $this->createMock(SchemaMapper::class), new ExportFileAppender($rootFolder, $writer)))->apply(
+		$result = (new ExportSelectionAction($writer, $rights, $this->createMock(SchemaMapper::class), $rootFolder))->apply(
 			step: new BulkStep(object: $this->object(), parameters: ['fileName' => 'tables-zaken'], commit: true, actor: $this->actor())
 		);
 

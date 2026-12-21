@@ -341,6 +341,8 @@ class DraftExpiryTest extends TestCase {
 
 	/**
 	 * Spec scenario: a draft nobody changed for longer than the lifetime is removed; a younger one stays.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-an-abandoned-draft-is-removed
 	 */
 	public function testAnExpiredDraftIsRemovedAndAYoungOneStays(): void {
 		$schema = $this->schema(id: 1, slug: 'ticket', configuration: ['draftLifetimeDays' => 7]);
@@ -410,6 +412,8 @@ class DraftExpiryTest extends TestCase {
 
 	/**
 	 * Spec scenario: a schema that says nothing gets 30 days (decision 228).
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-no-setting-means-thirty-days
 	 */
 	public function testASchemaWithoutTheSettingGetsThirtyDays(): void {
 		$this->schema(id: 2, slug: 'case');
@@ -427,6 +431,8 @@ class DraftExpiryTest extends TestCase {
 
 	/**
 	 * Spec scenario: a schema that opts out with false keeps every draft, and is not even listed.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-a-schema-opts-out
 	 */
 	public function testASchemaThatOptsOutKeepsItsDrafts(): void {
 		$this->schema(id: 2, slug: 'case', configuration: ['draftLifetimeDays' => false]);
@@ -460,6 +466,8 @@ class DraftExpiryTest extends TestCase {
 
 	/**
 	 * One run removes at most MAX_REMOVALS drafts; the rest is counted as deferred and waits (decision 228).
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
 	 */
 	public function testOneRunIsBounded(): void {
 		$this->schema(id: 1, slug: 'ticket', configuration: ['draftLifetimeDays' => 7]);

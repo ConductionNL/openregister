@@ -57,6 +57,7 @@ class FlowDeadEndVerdictTest extends TestCase {
 	 * Dead ends mark the flow in error with the refusal's message, store it, and return the refusal.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-refused-flow-is-distinguishable-from-one-that-never-ran
 	 */
 	public function testDeadEndsMarkTheFlowInError(): void {
 		$flow   = $this->flow(status: Flow::STATUS_OK);

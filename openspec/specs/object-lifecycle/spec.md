@@ -995,6 +995,7 @@ objects — existence is a runtime concern. Validation errors SHALL use the exis
 - **GIVEN** a schema whose `x-openregister-lifecycle` declares a well-formed `graph` block and object-form `initial`
 - **WHEN** the schema is validated
 - **THEN** `LifecycleAnnotationValidator` MUST return no errors
+- @e2e exclude covered by tests/Unit/Service/Lifecycle/LifecycleAnnotationValidatorTest.php::testValidGraphAnnotationPasses (phpunit)
 
 #### Scenario: Invalid allowedMoves is rejected
 @e2e exclude a server-side rule (schema validation refuses an invalid allowedMoves) with no screen of its own; asserted by PHPUnit
@@ -1269,6 +1270,7 @@ second mode and SHALL NOT be refused.
 - **GIVEN** a schema whose `x-openregister-lifecycle` declares a `provider` tag, a `field` present in `properties` with no enum, and an object-form `initial`
 - **WHEN** the schema is validated
 - **THEN** `LifecycleAnnotationValidator` MUST return no errors
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Lifecycle\LifecycleAnnotationValidatorTest::testProviderModeValidatesWithoutAnEnum
 
 #### Scenario: Empty provider is rejected
 @e2e exclude a server-side rule (schema validation refuses an empty provider with lifecycle-provider-invalid) with no screen of its own; asserted by PHPUnit
@@ -2132,6 +2134,7 @@ broken guard before it is accepted.
 - **WHEN** the schema is saved
 - **THEN** the save MUST be refused with code `lifecycle-autowhen-malformed`
 - **AND** the message MUST point the author at the JSONLogic rule-object form
+- @e2e exclude covered by tests/Unit/Service/Lifecycle/LifecycleAutoWhenValidationTest.php::testAnActionDialectStringAutoWhenIsRefused (phpunit)
 
 #### Scenario: An unknown operator is refused
 @e2e exclude a server-side rule (schema save refuses an unknown autoWhen operator) with no screen of its own; asserted by PHPUnit
@@ -2417,6 +2420,7 @@ expressions, and therefore proves nothing about this requirement.
 - **THEN** the save MUST be refused with `lifecycle-condition-malformed` naming the transition
 - **AND** the message MUST point the author at the JSONLogic rule-object form
 - **AND** the `condition` an entry of `actions[]` declares MUST keep its existing string dialect and its existing behaviour, unchanged
+- @e2e exclude schema-save refusal asserted in unit tests, no screen of its own; asserted by phpunit:Db\SchemaMapperLifecycleConditionTest::testAnActionDialectStringOnATransitionIsRefusedButStaysValidOnAnAction
 
 #### Scenario: A malformed message is refused at schema-save time
 @e2e exclude a server-side rule (schema save refuses a malformed condition message) with no screen of its own; asserted by PHPUnit
@@ -4016,6 +4020,7 @@ requirement ends.
 - **WHEN** the schema is saved
 - **THEN** the save is refused with `lifecycle-final-malformed`
 - **AND** the message names the two keys the reference form needs
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Lifecycle\LifecycleAnnotationValidatorTest::testHalfAFinalReferenceIsRefusedNamingTheShape
 
 #### Scenario: a graph block already names the end and is read there
 @e2e exclude a server-side rule (a graph block's end property decides terminal states) with no screen of its own; asserted by PHPUnit
@@ -4250,6 +4255,7 @@ An update refused because it changes a `readOnly` or an `immutable` property SHA
 - **GIVEN** a schema whose state `signed` declares `refusesDelete: true` with a message
 - **WHEN** an administrator deletes an object in state `signed`, soft or permanently
 - **THEN** the delete SHALL be refused with 409 and the declared message, and the object SHALL remain
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Listener\StateDeleteGuardListenerTest::testAStateThatRefusesDeleteStopsItWithA409AndTheAuthorsWords
 
 #### Scenario: Another state deletes as before
 

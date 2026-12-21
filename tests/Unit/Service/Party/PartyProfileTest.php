@@ -106,6 +106,8 @@ class PartyProfileTest extends TestCase {
 	/**
 	 * A missing property, a mistyped one and a mistyped item field are each named by their path.
 	 *
+	 * @spec openspec/specs/party-model/spec.md#scenario-a-missing-profile-property-is-named
+	 *
 	 * @return void
 	 */
 	public function testDeparturesAreNamedByPath(): void {
@@ -140,6 +142,8 @@ class PartyProfileTest extends TestCase {
 
 	/**
 	 * A profile OpenRegister does not ship is an error naming it; no profile is no check.
+	 *
+	 * @spec openspec/specs/party-model/spec.md#scenario-an-unknown-profile-is-named
 	 *
 	 * @return void
 	 */

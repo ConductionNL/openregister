@@ -112,12 +112,14 @@ work and therefore has nothing to be active during.
 - **THEN** the transition MUST be refused with an error naming the item id,
   the type `milestone`, the from-state and the to-state
 - **AND** the item's state MUST be unchanged
+- @e2e exclude a case-engine refusal with no screen of its own; asserted by phpunit:Service\Case\CasePlanStateMachineTest::testIllegalAndRacedTransitionsAreRefused
 
 #### Scenario: A terminal item accepts nothing further
 
 - **GIVEN** a human plan item in state `completed`
 - **WHEN** any transition is requested on it
 - **THEN** it MUST be refused naming the current state
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Case\CasePlanTransitionsTest::testATerminalStateAcceptsNothingFurther
 
 ### Requirement: Sentries are entry and exit criteria over existing engine primitives
 
@@ -164,6 +166,7 @@ if-part naming no field — SHALL never fire.
 - **WHEN** the case plan is evaluated
 - **THEN** the sentry MUST NOT fire
 - **AND** the item MUST remain unentered
+- @e2e exclude a case-engine rule with no screen of its own; asserted by phpunit:Service\Case\CaseSentryEvaluatorTest::testAnUnevaluableIfPartBlocks
 
 #### Scenario: An unknown event is refused at save time
 
@@ -172,6 +175,7 @@ if-part naming no field — SHALL never fire.
 - **WHEN** the definition is saved
 - **THEN** the save MUST be refused with an error naming the unknown event
 - **AND** no plan item MUST be created
+- @e2e exclude a case-engine refusal with no screen of its own; asserted by phpunit:Service\Case\CasePlanServiceTest::testCreationRefusesBeforeWriting
 
 ### Requirement: Stages nest, and complete by a written rule
 
@@ -206,6 +210,7 @@ realisation SHALL be individually addressable.
   children, none of which has been enabled
 - **WHEN** the case plan is evaluated
 - **THEN** the stage MUST remain `active`
+- @e2e exclude a case-engine rule with no screen of its own; asserted by phpunit:Service\Case\CasePlanCascadeTest::testOptionalChildrenKeepAStageOpenAndEnabledItemsStart
 
 #### Scenario: Terminating a stage terminates what is under it
 
@@ -224,6 +229,7 @@ realisation SHALL be individually addressable.
 - **THEN** evaluation MUST stop at the declared bound and report an error
   naming it
 - **AND** the case plan MUST NOT be left partially transitioned
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Case\CasePlanCascadeTest::testAnUnboundedCascadeFailsLoudlyAndRollsBack
 
 ### Requirement: A human plan item is realised by a task, and a stage may be realised by a flow run
 
@@ -319,12 +325,14 @@ to declare itself unguarded.
 - **THEN** the attempt MUST be refused
 - **AND** no plan item, task or audit-visible state change MUST exist
   afterwards other than the recorded denial
+- @e2e exclude {a case API refusal with no screen of its own; asserted by phpunit:Service\Case\CasePlanServiceTest::testEnableIsAuthorizedFailClosedAndAudited (a non-member's enable is denied, the item stays available, no task is started and only the denial itself is recorded)}
 
 #### Scenario: An indeterminate authorization denies
 
 - **GIVEN** a discretionary item guarded by a role that cannot be resolved
 - **WHEN** enabling it is attempted
 - **THEN** it MUST be denied
+- @e2e exclude {a case API refusal with no screen of its own; asserted by phpunit:Service\Case\CasePlanAuthorizationServiceTest::testAnUnresolvableRoleDeniesNamingIt (an unresolvable role denies naming it) and phpunit:Service\Case\CasePlanServiceTest::testEnableIsAuthorizedFailClosedAndAudited (enabling an item guarded by role:ghost is denied)}
 
 ### Requirement: Business state is written through to the register, never owned by the engine
 
@@ -394,6 +402,7 @@ that becomes live by the act of importing.
 - **WHEN** the skeleton is produced
 - **THEN** the skeleton MUST contain four milestones in sequence-number
   order
+- @e2e exclude a skeleton mapping with no screen of its own; asserted by phpunit:Service\Case\ZaaktypeCaseSkeletonMapperTest::testStatusesBecomeSequenceOrderedMilestonesInAValidDraft
 
 #### Scenario: A result outside the zaaktype's set is refused
 
@@ -401,6 +410,7 @@ that becomes live by the act of importing.
   `resultaattypen`
 - **WHEN** the case is completed with a result that is not one of the three
 - **THEN** the completion MUST be refused naming the allowed set
+- @e2e exclude a case-engine refusal with no screen of its own; asserted by phpunit:Service\Case\ZaaktypeCaseSkeletonMapperTest::testRolesResultsTermsAndTheReport and phpunit:Service\Case\CasePlanServiceTest::testCompleteCaseConstrainsTheResultAndDeleteLeavesTheAudit
 
 #### Scenario: Unmappable content is reported, never dropped silently
 
@@ -408,6 +418,7 @@ that becomes live by the act of importing.
 - **WHEN** the skeleton is produced
 - **THEN** the report MUST name each such element and why it was not mapped
 - **AND** the skeleton MUST be marked as a draft
+- @e2e exclude a skeleton mapping with no screen of its own; asserted by phpunit:Service\Case\ZaaktypeCaseSkeletonMapperTest::testRolesResultsTermsAndTheReport and phpunit:Service\Case\ZaaktypeCaseSkeletonMapperTest::testStatusesBecomeSequenceOrderedMilestonesInAValidDraft
 
 ### Requirement: CMMN notation is not adopted, and BPMN remains a format
 
@@ -433,6 +444,7 @@ reachable only via a BPMN document.
 - **GIVEN** a request to import a case plan as CMMN XML, or to export one
 - **WHEN** it is made against any endpoint in this capability
 - **THEN** no import endpoint MUST exist, and the only CMMN endpoint MUST be `GET /api/cases/{objectUuid}/cmmn`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\CaseControllerTest::testCmmnIsExportOnly
 
 ### Requirement: One engine carries both model types on a shared core
 
@@ -450,6 +462,7 @@ states, declared once.
 - **GIVEN** the task lifecycle's states and terminal states
 - **WHEN** the plan item's states and terminal states are read
 - **THEN** they MUST be the same lists, by reference to one declaration
+- @e2e exclude covered by tests/Unit/Service/Case/CaseProcessTaskTest.php::testPlanItemsAndTasksShareOneListOfStates (phpunit)
 
 ### Requirement: A process task starts a flow
 
@@ -466,12 +479,14 @@ follow the work-item lifecycle and SHALL NOT have children.
 - **WHEN** `advies` becomes active
 - **THEN** a run of `advice-flow` MUST be queued on the plan's subject
 - **AND** the item MUST record the run as its realisation
+- @e2e exclude covered by tests/Unit/Service/Case/CaseProcessTaskTest.php::testAProcessTaskQueuesItsFlow (phpunit)
 
 #### Scenario: A process task without a flow is refused
 
 - **GIVEN** a definition with a process task whose key has no flow in the plan settings
 - **WHEN** the plan is created
 - **THEN** creation MUST be refused naming the item, and nothing MUST be written
+- @e2e exclude a case-engine refusal with no screen of its own; asserted by phpunit:Service\Case\CasePlanServiceTest::testAProcessTaskWithoutAFlowIsRefusedAtCreation
 
 ### Requirement: A flow step opens or advances a case
 
@@ -498,18 +513,21 @@ row of the key that is not terminal), never an earlier, finished one.
 - **GIVEN** a repeating item `assessment` whose first realisation is `completed` and whose second is `active`
 - **WHEN** a run executes `case-advance` with item `assessment` and `to: completed`
 - **THEN** the second realisation MUST be completed and the first left as it is
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Listener\FlowNodes\CaseFlowNodesTest::testAdvanceMovesTheLiveRealisationOfARepeatingItem
 
 #### Scenario: A case about another object is not anchored to the item's register
 
 - **GIVEN** an item of register 1 schema 2 and a `case-open` step whose `uuid` renders another object's uuid
 - **WHEN** the step runs
 - **THEN** the plan rows MUST carry no register and no schema
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Listener\FlowNodes\CaseFlowNodesTest::testAConfiguredUuidNamingAnotherObjectIsNotAnchoredToTheItemsRegisterAndSchema
 
 #### Scenario: A refused advance fails the step
 
 - **GIVEN** a milestone already `completed`
 - **WHEN** `case-advance` asks to complete it again
 - **THEN** the step MUST fail with the message naming item, type, from-state and to-state
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Listener\FlowNodes\CaseFlowNodesTest::testAdvanceMovesTheItemAndRefusalsFailTheStep
 
 ### Requirement: Plan-item deadlines run on the shared clock
 
@@ -554,6 +572,7 @@ because an ensure dispatches no transition event.
 - **GIVEN** an active item with an armed timer
 - **WHEN** the item is completed
 - **THEN** its timer MUST be cancelled
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Timer\FlowTimerServiceTest::testCompletingTheWorkCancelsBothTimersAndRaisesNothing
 
 
 ### Requirement: In-process callers act as a named app
@@ -602,6 +621,7 @@ refused as unattributed.
 - **GIVEN** the controllers of the app
 - **WHEN** they are searched for the system verbs
 - **THEN** none MUST reference them
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Case\CaseSystemVerbsUnroutedTest::testNoControllerReachesASystemVerb
 
 
 ### Requirement: Plan items can be ensured convergently with their recorded states
@@ -629,6 +649,7 @@ second time.
 - **GIVEN** an ensure call that has already run
 - **WHEN** it runs again with the same items and history
 - **THEN** no row and no audit entry MUST be added
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Case\CasePlanEnsurerTest::testHalfWrittenPlanResumesAndSecondRunChangesNothing
 
 #### Scenario: An illegal recorded state is refused before writing
 

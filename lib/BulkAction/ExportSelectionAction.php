@@ -33,12 +33,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BulkAction;
 
+use InvalidArgumentException;
 use OCA\OpenRegister\Db\ExportProfile;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Export\ExportProfileWriterInterface;
 use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\Export\ProfileProjection;
+use OCP\Files\IRootFolder;
 use Throwable;
 
 /**
@@ -60,7 +62,16 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @var string
 	 */
-	public const FOLDER = ExportFileAppender::FOLDER;
+	public const FOLDER = 'Exports';
+
+	/**
+	 * What a file name may hold: letters, digits, dash and underscore.
+	 *
+	 * @var string
+	 */
+	private const FILE_NAME_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/D';
+
+
 
 	/**
 	 * Wire the collaborators.
@@ -68,7 +79,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 * @param ExportProfileWriterInterface $writer       Projection and CSV lines.
 	 * @param ExportRightService           $rightService The export verb.
 	 * @param SchemaMapperInterface        $schemaMapper Schema lookups for the columns.
-	 * @param ExportFileAppender           $files        Appends the rows to the actor's file.
+	 * @param IRootFolder                  $rootFolder   The actor's Files folder.
 	 *
 	 * @return void
 	 */
@@ -76,7 +87,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 		private readonly ExportProfileWriterInterface $writer,
 		private readonly ExportRightService $rightService,
 		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly ExportFileAppender $files,
+		private readonly IRootFolder $rootFolder,
 	) {
 	}//end __construct()
 
@@ -147,13 +158,13 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws \InvalidArgumentException When no usable file name is given.
+	 * @throws InvalidArgumentException When no usable file name is given.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	#[\Override]
 	public function validateParameters(array $parameters): void {
-		$this->files->requireName(parameters: $parameters);
+		$this->fileNameOf(parameters: $parameters);
 	}//end validateParameters()
 
 	/**
@@ -170,32 +181,35 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 */
 	#[\Override]
 	public function apply(BulkStep $step): BulkActionResult {
-		if ($step->actor === null) {
+		$actor = $step->actor;
+		if ($actor === null) {
 			return BulkActionResult::refused('not-authenticated');
 		}
 
-		$name = $this->files->nameFrom(parameters: $step->parameters);
-		if ($name === null) {
-			return BulkActionResult::failed(ExportFileAppender::FILE_NAME_RULE);
+		try {
+			$filename = $this->fileNameOf(parameters: $step->parameters) . '.csv';
+		} catch (InvalidArgumentException $e) {
+			return BulkActionResult::failed($e->getMessage());
 		}
 
-		return $this->exportAs(step: $step, filename: $name . '.csv');
+		return $this->exportAs(step: $step, file: new ExportSelectionFile(rootFolder: $this->rootFolder, actor: $actor), filename: $filename);
 	}//end apply()
 
 	/**
 	 * Write the row as this actor into the checked file, or say why it was not written.
 	 *
-	 * @param BulkStep $step     The member, rehearsal or commit, and the actor (never null here).
-	 * @param string   $filename The job's file, with its extension.
+	 * @param BulkStep            $step     The member, rehearsal or commit.
+	 * @param ExportSelectionFile $file     The actor's export file.
+	 * @param string              $filename The job's file, with its extension.
 	 *
 	 * @return BulkActionResult What happened, or what would happen.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) BulkActionResult's named
 	 *     constructors are its only constructor.
 	 */
-	private function exportAs(BulkStep $step, string $filename): BulkActionResult {
+	private function exportAs(BulkStep $step, ExportSelectionFile $file, string $filename): BulkActionResult {
 		$schema  = $this->schemaFor(schemaId: $step->object->getSchema());
-		$refusal = $this->rightService->refusalForUid(schema: $schema, userId: (string)$step->actor?->getUID(), object: $step->object);
+		$refusal = $this->rightService->refusalForUid(schema: $schema, userId: $file->owner(), object: $step->object);
 		if ($refusal !== null) {
 			return BulkActionResult::refused($refusal->getRule());
 		}
@@ -214,13 +228,33 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 		}
 
 		try {
-			$this->files->append(target: new ExportFileTarget(userId: (string)$step->actor?->getUID(), profile: $profile), line: $line);
+			$file->open(filename: $filename, opening: $this->writer->csvOpeningFor(profile: $profile))->appendWhenUnlocked(filename: $filename, line: $line);
 		} catch (Throwable $e) {
 			return BulkActionResult::failed('The row could not be written: ' . $e->getMessage());
 		}
 
 		return BulkActionResult::applied('Written to ' . self::FOLDER . '/' . $filename);
 	}//end exportAs()
+
+	/**
+	 * The file name the job's parameters carry, checked.
+	 *
+	 * @param array<string, mixed> $parameters The job's parameters.
+	 *
+	 * @return string The file name without extension.
+	 *
+	 * @throws InvalidArgumentException When it is missing or holds anything but letters, digits, dash and underscore.
+	 */
+	private function fileNameOf(array $parameters): string {
+		$name = ($parameters['fileName'] ?? null);
+		if (is_string($name) === false || preg_match(self::FILE_NAME_PATTERN, $name) !== 1) {
+			throw new InvalidArgumentException(
+				'The action ' . self::ID . ' needs a fileName of letters, digits, dashes and underscores (at most 100).'
+			);
+		}
+
+		return $name;
+	}//end fileNameOf()
 
 	/**
 	 * The schema with this id, read without RBAC or multitenancy, or null.

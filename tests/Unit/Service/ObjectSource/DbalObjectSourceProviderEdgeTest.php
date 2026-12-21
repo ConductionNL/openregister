@@ -260,6 +260,26 @@ final class DbalObjectSourceProviderEdgeTest extends TestCase {
 	}//end testListWithAMissingDriverIsEmpty()
 
 	/**
+	 * Without the driver's extension the provider reports itself disabled, and
+	 * a read of a schema bound to that source lists nothing with a logged warning.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md#scenario-driver-extension-missing-degrades-gracefully
+	 *
+	 * @return void
+	 */
+	public function testAMissingDriverDisablesTheProviderAndAReadListsNothingWithAWarning(): void {
+		$factory = $this->factoryReturning(connections: [], driverAvailable: false);
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('forSystem')->willReturn($this->source());
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('driver unavailable — returning empty list'));
+		$provider = new DbalObjectSourceProvider(sources: $sourceMapper, connectionFactory: $factory, logger: $logger);
+
+		$this->assertFalse($provider->isEnabled());
+		$this->assertSame([], $provider->findAll(source: $this->table(properties: $this->peopleProperties())));
+	}//end testAMissingDriverDisablesTheProviderAndAReadListsNothingWithAWarning()
+
+	/**
 	 * A config without a source id lists nothing and never connects.
 	 *
 	 * @return void

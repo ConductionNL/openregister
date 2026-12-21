@@ -65,12 +65,13 @@ class ValidationSettingsControllerTest extends TestCase {
 				['collectErrors', false, false],
 			]);
 		$results = ['total_objects' => 100, 'processed_objects' => 100];
-		$this->settingsService->method('massValidate')
+		$this->settingsService->expects($this->once())->method('massValidate')
 			->willReturn($results);
 
 		$result = $this->controller->massValidateObjects();
 
 		$this->assertEquals(200, $result->getStatus());
+		$this->assertSame($results, $result->getData(), 'the save statistics of the run are the answer');
 	}
 
 	public function testMassValidateObjectsInvalidArgument(): void {
@@ -87,6 +88,7 @@ class ValidationSettingsControllerTest extends TestCase {
 		$result = $this->controller->massValidateObjects();
 
 		$this->assertEquals(400, $result->getStatus());
+		$this->assertSame(['error' => 'Invalid mode'], $result->getData());
 	}
 
 	public function testMassValidateObjectsException(): void {

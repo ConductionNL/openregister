@@ -71,7 +71,7 @@ class SeedDirectoryJobTest extends TestCase {
 	protected function tearDown(): void {
 		array_map('unlink', glob($this->dir . '/*'));
 		rmdir($this->dir);
-		WriteCause::reset();
+		(new WriteCause())->reset();
 	}//end tearDown()
 
 	private function job(): SeedDirectoryJob {

@@ -650,6 +650,7 @@ A source SHALL carry `application`, `config`, `runAs`, `schedule`, `flowId` (rea
 - **WHEN** they save it with `schedule: "0 3 * * *"` and no `runAs`
 - **THEN** the save MUST fail with HTTP 422 naming `runAs`
 - **AND** no flow MUST be written
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\TriggerNodesTest::testAScheduleTriggerWithoutAnActingIdentityIsRefused
 
 ### Requirement: A harvest runs as a node in a flow (REQ-HAF-004)
 
@@ -687,6 +688,7 @@ Saving a source with `schedule` and `runAs` SHALL write one flow whose uuid is t
 - **WHEN** the administrator changes the schedule and saves again
 - **THEN** exactly one flow with the source's uuid MUST exist
 - **AND** its schedule trigger MUST carry the new cron expression
+- @e2e exclude {a save path with no screen of its own; asserted by phpunit:Service\Sync\SourceHarvestFlowTest::testAChangedScheduleOnAPublishedFlowDraftsThenRepublishes (the stored flow keyed by the source uuid is updated with the new cron, nothing inserted) and Service\Sync\SourceHarvestFlowTest::testASecondSaveWithTheSameGraphUpdatesInPlaceAndDisables}
 
 #### Scenario: sync now starts the flow
 
@@ -797,6 +799,7 @@ After a run whose fetch was `complete`, every sync record of the source not seen
 - **WHEN** the run ends
 - **THEN** the run MUST be `partial` with `complete: false`
 - **AND** no record MUST be tombstoned
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Sync\HarvestPipelineServiceTest::testAnIncompleteBatchTombstonesNothing
 
 #### Scenario: an id the fetcher reports in errors is not tombstoned
 @e2e exclude a background job rule (an errored id counts as seen and is not tombstoned) with no screen of its own; asserted by PHPUnit

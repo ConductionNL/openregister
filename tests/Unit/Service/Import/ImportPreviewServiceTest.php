@@ -288,6 +288,9 @@ final class ImportPreviewServiceTest extends TestCase {
 		$this->fail('No decision was recorded for row '.$rowNumber);
 	}
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-import-is-previewed-and-the-write-applies-the-preview-req-ipc-002
+	 */
 	public function testAMigrationIsInspectedBeforeItLands(): void {
 		// Two of the three rows already exist; the third does not.
 		$this->matchResolver->method('matchesOf')->willReturnCallback(
@@ -320,6 +323,9 @@ final class ImportPreviewServiceTest extends TestCase {
 		$this->assertSame(0, $preview->getToRefuse());
 	}
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-conflict-policy-is-declared-and-a-double-match-is-refused-req-ipc-003
+	 */
 	public function testAFirstMigrationRefusesAnUnexpectedMatch(): void {
 		$this->matchResolver->method('matchesOf')->willReturnCallback(
 			static function (MatchQuery $query): array {

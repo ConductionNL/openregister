@@ -23,11 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Configuration;
 
 use OCA\OpenRegister\Kernel\Contracts\LinkedTaskDraft;
-use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Service\File\FileUpload;
-use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Kernel\Contracts\Notes\NoteWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
 use Psr\Log\LoggerInterface;
@@ -220,7 +217,7 @@ final class SeedRelatedItems
 
 		try {
 			$this->fileService->addFile(
-				new FileTarget(object: $target->object),
+				$target->fileTarget(),
 				new FileUpload(fileName: $name, content: $content, share: (bool) ($spec['share'] ?? false), tags: (array) ($spec['tags'] ?? []))
 			);
 			return 1;
@@ -318,7 +315,7 @@ final class SeedRelatedItems
 		}
 
 		try {
-			$this->noteService->createNote(draft: new NoteDraft(objectUuid: (string) $target->object->getUuid(), message: $message));
+			$this->noteService->createNote(draft: $target->noteDraft(message: $message));
 			return 1;
 		} catch (Throwable $e) {
 			$this->failed(target: $target, detail: ['kind' => 'note', 'error' => $e->getMessage()]);
@@ -371,7 +368,7 @@ final class SeedRelatedItems
 		try {
 			$data = $this->taskData(spec: $spec);
 			$this->taskService->createObjectTask(
-				ref: new ObjectRef(register: $target->registerId, schema: $target->schemaId, id: (string) $target->object->getUuid()),
+				ref: $target->objectRef(),
 				draft: new LinkedTaskDraft(objectTitle: $target->title, data: $data)
 			);
 			return 1;

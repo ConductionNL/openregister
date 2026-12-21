@@ -133,6 +133,8 @@ class ConfigurationServiceAppImportsTest extends TestCase {
 	/**
 	 * Every recorded job is removed, elevated, and each clean one is forgotten.
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-removing-an-example-set
+	 *
 	 * @return void
 	 */
 	public function testSoftDeleteAppImportsRemovesEveryRecordedJobAndForgetsCleanOnes(): void {
@@ -165,6 +167,8 @@ class ConfigurationServiceAppImportsTest extends TestCase {
 
 	/**
 	 * A job with errors stays recorded, and the errors name the job and the object.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-partial-removal-stays-recorded
 	 *
 	 * @return void
 	 */

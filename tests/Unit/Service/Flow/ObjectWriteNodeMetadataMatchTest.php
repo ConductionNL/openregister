@@ -338,6 +338,8 @@ class ObjectWriteNodeMetadataMatchTest extends TestCase {
 	 * A schema that genuinely declares `name` or `owner` must keep behaving
 	 * exactly as before.
 	 *
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-a-schema-property-shadows-a-metadata-field-of-the-same-name
+	 *
 	 * @return void
 	 */
 	public function testADeclaredPropertyShadowsTheMetadataFieldOfTheSameName(): void {

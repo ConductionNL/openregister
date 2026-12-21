@@ -100,8 +100,8 @@ class ObjectServiceRunForOrganisationAsAppTest extends TestCase {
 			'org-a',
 			fn (): array => [
 				AppPrincipalContext::principal(),
-				OrganisationContext::current(),
-				AnonymousEvaluationContext::isActive(),
+				(new OrganisationContext())->current(),
+				(new AnonymousEvaluationContext())->isActive(),
 				(new SystemOperationContext())->isActive(),
 				$this->current,
 			]
@@ -109,8 +109,8 @@ class ObjectServiceRunForOrganisationAsAppTest extends TestCase {
 
 		$this->assertSame(['app:portaliq', 'org-a', true, false, null], $seen);
 		$this->assertNull(AppPrincipalContext::current());
-		$this->assertFalse(OrganisationContext::isActive());
-		$this->assertFalse(AnonymousEvaluationContext::isActive());
+		$this->assertFalse((new OrganisationContext())->isActive());
+		$this->assertFalse((new AnonymousEvaluationContext())->isActive());
 		$this->assertSame('admin', $this->current?->getUID(), 'the session user is back afterwards');
 	}//end testTheCallableActsForTheOrganisationAsTheAppWithoutAUser()
 
@@ -138,7 +138,7 @@ class ObjectServiceRunForOrganisationAsAppTest extends TestCase {
 		}
 
 		$this->assertFalse($ran);
-		$this->assertFalse(OrganisationContext::isActive());
+		$this->assertFalse((new OrganisationContext())->isActive());
 	}//end testAnInvalidAppIsRefusedBeforeTheOrganisationIsLookedUp()
 
 	public function testAnUnknownOrganisationIsRefusedBeforeTheCallableRuns(): void {
@@ -177,7 +177,7 @@ class ObjectServiceRunForOrganisationAsAppTest extends TestCase {
 		}
 
 		$this->assertNull(AppPrincipalContext::current());
-		$this->assertFalse(OrganisationContext::isActive());
+		$this->assertFalse((new OrganisationContext())->isActive());
 		$this->assertSame('bob', $this->current?->getUID());
 	}//end testAThrowRestoresEveryScopeAndTheUser()
 

@@ -28,6 +28,10 @@ use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
 use OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetException;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetHeader;
+use OCA\OpenRegister\Service\Exchange\EncryptedSetWriter;
+use OCA\OpenRegister\Service\Exchange\ExportKeyService;
+use OCA\OpenRegister\Service\Exchange\OneUseJobKey;
+use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
 use OCA\OpenRegister\Service\Exchange\InstanceSetEncryption;
 use OCA\OpenRegister\Service\Import\InstanceSetJobs;
 use OCA\OpenRegister\Service\Import\InstanceSetJobsServices;
@@ -285,5 +289,55 @@ final class InstanceSetJobsTest extends TestCase {
 		$this->assertSame(RunRecordsInterface::STATE_RUNNING, $seen[0]['state']);
 		$this->assertSame(1, $seen[0]['total']);
 		$this->assertSame(1, $seen[0]['applied']);
+	}
+
+	/**
+	 * A set loaded with the wrong passphrase is refused with the one message and loads nothing.
+	 *
+	 * The real encryption and reader run; only the key storage is a double. The wrong passphrase
+	 * stretches to another key, the verify pass refuses the set before any of it is decrypted,
+	 * and the loader is never reached, so the receiving instance gets no register, schema or object.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-wrong-passphrase-writes-nothing
+	 *
+	 * @return void
+	 */
+	public function testAWrongPassphraseIsRefusedAndLoadsNothing(): void {
+		$header = EncryptedSetHeader::forPassphrase(random_bytes(SODIUM_CRYPTO_PWHASH_SALTBYTES), 2, 67108864);
+		$plain = fopen('php://temp', 'w+b');
+		fwrite($plain, json_encode(['format' => InstanceSetSerialiser::FORMAT, 'version' => 1, 'registers' => [['slug' => 'school']]]));
+		rewind($plain);
+		$upload = tempnam(sys_get_temp_dir(), 'upload');
+		$this->cleanup[] = $upload;
+		$out = fopen($upload, 'wb');
+		(new EncryptedSetWriter())->write($plain, $out, random_bytes(32), $header);
+		fclose($out);
+
+		$keys = $this->createMock(ExportKeyService::class);
+		// The wrong passphrase stretches to a key that is not the one the set was sealed with.
+		$keys->method('passphraseKey')->with('verkeerd')->willReturn(random_bytes(32));
+		$stored = [];
+		$jobKeys = $this->createMock(OneUseJobKey::class);
+		$jobKeys->method('store')->willReturnCallback(static function (string $jobName, string $key) use (&$stored): string {
+			$stored['cred-1'] = $key;
+			return 'cred-1';
+		});
+		$jobKeys->method('withKey')->willReturnCallback(static function (string $credentialId, string $organisation, callable $work) use (&$stored): mixed {
+			return $work($stored[$credentialId]);
+		});
+		$organisation = $this->createMock(ActiveOrganisationReaderInterface::class);
+		$organisation->method('activeOrganisationUuid')->willReturn('org-1');
+		$encryption = new InstanceSetEncryption($keys, $jobKeys, $organisation);
+
+		$this->loader->expects($this->never())->method('load');
+		$service = new InstanceSetJobs($this->records, new InstanceSetJobsServices($this->jobList, $this->serialiser, $this->loader, $encryption));
+		$job = $service->queueLoad('admin', $upload, ['mode' => 'passphrase', 'passphrase' => 'verkeerd']);
+		$staged = $job['selection']['path'];
+
+		$done = $service->run($job);
+
+		$this->assertSame(RunRecordsInterface::STATE_FAILED, $done['state']);
+		$this->assertSame('This file was changed or the key is wrong.', $done['report']['error']);
+		$this->assertFileDoesNotExist($staged);
 	}
 }

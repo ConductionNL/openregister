@@ -354,6 +354,45 @@ class WebhooksControllerTest extends TestCase {
 		$this->assertEquals(201, $result->getStatus());
 	}
 
+	/**
+	 * An administrator's `allowPrivateTargets: true` is stored on the Webhook and returned serialized, on create and on update.
+	 *
+	 * The mapper doubles hydrate a real Webhook from exactly what the controller hands
+	 * them, so the assertion covers the controller passing the flag through and the
+	 * entity keeping it in its serialized configuration.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-admin-sets-the-flag-via-the-webhook-endpoint
+	 *
+	 * @return void
+	 */
+	public function testAnAdministratorsAllowPrivateTargetsIsStoredAndSerialized(): void {
+		$params = [
+			'name' => 'Intranet hook',
+			'url' => 'https://example.com/hook',
+			'configuration' => ['allowPrivateTargets' => true],
+		];
+		$this->request->method('getParams')->willReturn($params);
+		$hydrate = static function (array $data): Webhook {
+			$webhook = new Webhook();
+			$webhook->hydrate($data);
+			return $webhook;
+		};
+		$this->webhookMapper->expects($this->once())->method('createFromArray')->willReturnCallback($hydrate);
+		$this->webhookMapper->method('find')->willReturn($this->createWebhookEntity());
+		$this->webhookMapper->expects($this->once())->method('updateFromArray')->willReturnCallback(
+			static fn (...$args): Webhook => $hydrate($args['data'] ?? $args[1])
+		);
+
+		$created = $this->controller->create();
+		$updated = $this->controller->update(1);
+
+		$this->assertSame(expected: 201, actual: $created->getStatus());
+		foreach ([$created, $updated] as $response) {
+			$serialized = $response->getData()->jsonSerialize();
+			$this->assertTrue(condition: $serialized['configuration']['allowPrivateTargets']);
+		}
+	}
+
 	public function testCreateUpdateAndDestroyLogTheWebhookTheyChanged(): void {
 		$this->request->method('getParams')->willReturn(['name' => 'Test Webhook', 'url' => 'https://example.com/hook']);
 		$webhook = $this->createWebhookEntity();
