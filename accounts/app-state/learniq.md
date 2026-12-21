@@ -468,3 +468,8 @@
 - learniq#3554 (feature/perf-learniq-attendance-batch-cc8 -> feature/performance, non-draft, stacked on #3550): Today marks of all lessons in one sessionId IN read (new RollCallSessionMarks; RollCallReader is at the public-method cap) + SegmentService keeps the settings rows per request (failed read not kept, setSegment resets). Not measured live.
 - Next: timetable/mine lever: read today's changes as a small changedAt read so forUser can keep the window end (#3556 note); re-measure today/counts with #3547-#3554 merged.
 - Process slip: used git stash once for ~1 s to move uncommitted work to the right base (restored at once, nothing lost); do checkout -B on the right base first next time.
+
+## 2026-12-21T17:57:54Z rn-3 (sonnet) app-learniq, goal 4
+- learniq#3557 (feature/sig-units-learniq-rn3-1221 -> feature/refactoring, non-draft): 6 units split (DocumentImageLoader::load, OpeningHoursSettings::validate, Cmi5LaunchTokenService::verifyLaunchToken, ContributionBeneficiaryResolver::learnerIdOf, CourseEvaluationResponseBuilder::answerFor, ItemPoolFilter::matchesFilters). 6 boundary mutants found and covered by new tests; full tests/Unit 9356 OK, phpcs/psalm clean.
+- Left (lizard -C 9 -w lib): ReadableCopies::otherCopies, TimetableController::cohort, ElectiveSignUpRules::refusal, ConferenceInvitations::writeFor, StoreRegistrySettingsController::validate, ContactHoursController::index, AttestationFreezeListener::lifecycleRefusal, GradePassEvaluator::evaluatePassed (plus ExamProgress/MentorSignals, done on #3555).
+- SETUP: bash ~/st/bin/composer-cloud.sh /home/user/learniq works with an existing clone; pip install lizard.
