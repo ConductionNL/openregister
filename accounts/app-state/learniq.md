@@ -389,3 +389,10 @@
 - Setup in 1 minute: phpunit-10.5.phar + a 5-line PSR-4 bootstrap (OCP -> /opt/nextcloud-35/lib/public, OCA\\Learniq -> lib); no composer needed for pure unit tests.
 - Next units: GradeRollupHandler (3), ReviewToday::rows, EmployerBookingFacts::derive, FirstTodayService::reviewFor.
 - TRAP: do not run git stash to compare (worker rule); I did once and popped at once, nothing lost.
+
+## 2026-12-21T11:45:55Z cc-8 (opus) perf-learniq
+- learniq#3544 (feature/perf-learniq-paging-readers-2 -> feature/performance, non-draft): ActivityRecords pages past 500 + signupsOf narrows by activityRef IN keys; compliance departments roll-up reads credentials once (461 -> 313 ms live, byte-identical). Both mutation-checked.
+- learniq#3536 is superseded by cee313c09 (#3538): close it.
+- Live route scan (158 parameterless GET /api routes, corporate set, median of 5): only compliance/departments (now ~313) and coverage-by-regulation (~227) exceed ~90 ms; today/first 85, the rest 55-65 ms vs api/settings 31.
+- SETUP that works in ~6 min: tar /opt/nextcloud-35 -> bin/refstack.sh, OR release asset via gh api, rsync learniq (no js), learniq:setup corporate + example-set:load corporate. Session login with curl fails (303 direct=1); use occ user:auth-tokens:add admin and basic auth with the app password + OCS-APIRequest header.
+- Unit tests without composer: phpunit-10.5.phar + PSR-4 bootstrap (OCP, OCA\OpenRegister -> openregister clone, Psr\Log/Clock/Container/EventDispatcher from /opt/nextcloud-35/3rdparty). tests/Unit/Service has 111 env-only failures (Opis, Symfony Console, PSR HTTP missing) on main too.
