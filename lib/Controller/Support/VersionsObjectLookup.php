@@ -72,7 +72,7 @@ final class VersionsObjectLookup {
 			return null;
 		}
 
-		if (($object instanceof ObjectEntity) === false || $schemaEntity === null) {
+		if (($object instanceof ObjectEntity) === false) {
 			return null;
 		}
 
