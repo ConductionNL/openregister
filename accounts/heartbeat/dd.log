@@ -843,3 +843,5 @@
 2026-12-21T01:20:44Z dd-2 start
 2026-12-21T01:27:14Z dd-8 end portal-boards-conduction-1220 READY pipelinq#5443 portaliq#4828 (client claim, P1-P4, one Nieuw ticket)
 2026-12-21T01:27:50Z dd-3 start
+2026-12-21T01:31:31Z dd-7 end or-phpmd-size-2 ExcessiveClassComplexity/TooManyMethods: 13 findings on 10 classes -> 0 (#16528)
+- 2026-12-21T01:31:31Z dd-7 run-end 35m reason:other: wrapped up at the 45-minute mark after 3 pushes to #16528 (push budget per PR spent) lanes:or-phpmd-size-2
