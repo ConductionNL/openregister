@@ -4968,6 +4968,8 @@ Service/Import/InstanceSetSerialiser.php,86,Service,Configuration,Configuration/
 Service/AdminRecipientExpander.php,,Service,,,,,Configuration
 Service/Connection/ConnectionHealthReport.php,,Service,,,,,Integrations
 Service/Connection/ConnectionHealthReportBuilder.php,,Service,,,,,Integrations
+Service/Connection/ConnectionHealthRendering.php,,Service,,,,,Integrations
+Service/Connection/ConnectionSourceRows.php,,Service,,,,,Integrations
 Service/Connection/ConnectionHealthParts.php,,Service,,,,,Integrations
 Service/Connection/ConnectionRunWindow.php,,Service,,,,,Integrations
 Service/Connection/ConnectionRegistryMissingException.php,,Service,,,,,Integrations

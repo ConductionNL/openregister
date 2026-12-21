@@ -6812,6 +6812,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Connection/ConnectionHealthParts[.]php$'
         - type: directory
+          value: 'lib/Service/Connection/ConnectionHealthRendering[.]php$'
+        - type: directory
           value: 'lib/Service/Connection/ConnectionHealthReport[.]php$'
         - type: directory
           value: 'lib/Service/Connection/ConnectionHealthReportBuilder[.]php$'
@@ -6827,6 +6829,8 @@ deptrac:
           value: 'lib/Service/Connection/ConnectionReporterInterface[.]php$'
         - type: directory
           value: 'lib/Service/Connection/ConnectionRunWindow[.]php$'
+        - type: directory
+          value: 'lib/Service/Connection/ConnectionSourceRows[.]php$'
         - type: directory
           value: 'lib/Service/Connection/ConnectionStatusReport[.]php$'
         - type: directory
