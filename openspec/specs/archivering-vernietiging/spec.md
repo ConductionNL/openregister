@@ -87,6 +87,7 @@ Objects with archiefnominatie `bewaren` MUST be exportable to external e-Depot s
   - Structural metadata describing relationships
 - AND the SIP MUST be transmitted to the configured e-Depot endpoint
 - AND upon successful transfer, objects MUST be marked with archiefstatus `overgebracht`
+@e2e exclude a server-side rule (SIP contents, transmission and the overgebracht status) that no screen shows, though the transfer starts from the Archival page; the same behaviour as 'Export objects to e-Depot as SIP package' and 'Successful e-Depot transfer' below, asserted by PHPUnit
 
 #### Scenario: e-Depot transfer failure
 @e2e exclude an external system (e-Depot partial rejection) with no screen of its own; asserted by PHPUnit
