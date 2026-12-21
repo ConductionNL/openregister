@@ -5250,8 +5250,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Configuration/AppConfigurationRecord[.]php$'
         - type: directory
-          value: 'lib/Service/Configuration/AppImport[.]php$'
-        - type: directory
           value: 'lib/Service/Configuration/AppImportJobRecorder[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/ArrayStructure[.]php$'
