@@ -58,3 +58,5 @@
 2026-12-21T17:56:44Z cb-1 end app-stackiq green:yes(fix in #2914) scenarios:n/a perf:0 sig:21 units
 - 2026-12-21T17:56:44Z cb-1 run-end 25m reason:other: one batch done, ended early lanes:app-stackiq
 2026-12-21T18:37:26Z cb-1 start
+2026-12-21T19:16:46Z cb-1 end app-dossiq unblocked 4 PRs (10201,10206,10207,10168), no goal work
+- 2026-12-21T19:16:46Z cb-1 run-end 38m reason:other: only app lane taken was dossiq, run spent on 4 PR conflicts, stopped before 45m with context mostly full of merge output lanes:app-dossiq

@@ -32,6 +32,9 @@ openregister branch `feature/wp15-flow-token-semantics`, head `9f5fa8e5b5d`. It 
    - the note that WP14's spec sentence "an ordinary step in place of the join runs the tail once per branch" now holds only with `merge: "each"`.
 4. Engine finding for the PR body: a stream that reaches an end place keeps status `running`; the harness filters these out.
 
+## Evidence from the local Jira dry run
+445 issues produced 446 child runs: one issue's sub-flow ran twice. That fits finding 32 (a leftover token re-firing). Check the new harness covers a sub-flow fan-out with a merge after it.
+
 ## Traps
 - **Pinned runs:** a run in flight during the upgrade is pinned to its old definition, so its remaining merges follow the new rule.
 - **Merge after a `join: true`:** a merge waits on any upstream token, even one in front of a `join: true` that never fires. Such a run can complete without firing the merge.
