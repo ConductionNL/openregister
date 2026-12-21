@@ -227,7 +227,7 @@ class ObjectOwnershipControllerTest extends TestCase {
 						&& $record->schema instanceof Schema
 						&& $record->object instanceof ObjectEntity
 				),
-				false
+				ClaimReach::Record
 			)
 			->willReturn(
 				[
