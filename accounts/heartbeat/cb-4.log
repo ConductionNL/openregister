@@ -26,3 +26,5 @@
 2026-12-21T05:01:30Z cb-4 end app-buildiq green:main CI queued scenarios:none perf:0 sig:2 units
 - 2026-12-21T05:01:30Z cb-4 run-end 25m reason:other: context budget of this session spent on setup; 2 units done, remaining need public-interface changes lanes:app-buildiq
 2026-12-21T05:53:30Z cb-4 start
+2026-12-21T05:55:51Z cb-4 end app-openregister short pass: drift notes only, no push
+- 2026-12-21T05:55:51Z cb-4 run-end 5m reason:other: sandbox clock shows 5 min; chosen specs (computed-fields, content-versioning, rbac-zaaktype) turned out to be spec drift with no code to test, noted in app-state; GitHub scope is openregister only, so other app lanes unreachable lanes:app-openregister
