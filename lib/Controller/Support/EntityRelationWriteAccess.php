@@ -53,24 +53,60 @@ final class EntityRelationWriteAccess {
 	private readonly MagicObjectFinderInterface $magicMapper;
 
 	/**
+	 * Nextcloud root folder (for file lookups).
+	 *
+	 * @var IRootFolder
+	 */
+	private readonly IRootFolder $rootFolder;
+
+	/**
+	 * RBAC verdict for object-bound relations.
+	 *
+	 * @var ObjectAccessInterface
+	 */
+	private readonly ObjectAccessInterface $permissionHandler;
+
+	/**
+	 * Register and schema loaders.
+	 *
+	 * @var RegisterSchemaCatalogInterface
+	 */
+	private readonly RegisterSchemaCatalogInterface $catalog;
+
+	/**
+	 * Email link parent reader (for email-bound authz indirection).
+	 *
+	 * @var EmailLinkParentInterface
+	 */
+	private readonly EmailLinkParentInterface $emailLinkParents;
+
+	/**
+	 * Structured log sink.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * The object that owns a file in OpenRegister's own tree.
+	 *
+	 * @var ReviewPolicyFileOwners|null
+	 */
+	private readonly ?ReviewPolicyFileOwners $fileOwners;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IRootFolder                    $rootFolder        Nextcloud root folder (for file lookups).
-	 * @param ObjectAccessInterface          $permissionHandler RBAC verdict for object-bound relations.
-	 * @param RegisterSchemaCatalogInterface $catalog           Register, schema and object loaders.
-	 * @param EmailLinkParentInterface       $emailLinkParents  Email link parent reader.
-	 * @param LoggerInterface                $logger            Structured log sink.
-	 * @param ReviewPolicyFileOwners|null    $fileOwners        The object that owns a file in OpenRegister's own tree.
+	 * @param EntityRelationsControllerServices $services The entity relations controller services.
 	 */
-	public function __construct(
-		private readonly IRootFolder $rootFolder,
-		private readonly ObjectAccessInterface $permissionHandler,
-		private readonly RegisterSchemaCatalogInterface $catalog,
-		private readonly EmailLinkParentInterface $emailLinkParents,
-		private readonly LoggerInterface $logger,
-		private readonly ?ReviewPolicyFileOwners $fileOwners,
-	) {
-		$this->magicMapper = $catalog->tables();
+	public function __construct(EntityRelationsControllerServices $services) {
+		$this->rootFolder = $services->platform->rootFolder;
+		$this->permissionHandler = $services->domain->permissionHandler;
+		$this->catalog = $services->mappers->catalog;
+		$this->magicMapper = $this->catalog->tables();
+		$this->emailLinkParents = $services->links->emailLinkParents;
+		$this->logger = $services->platform->session->logger;
+		$this->fileOwners = $services->domain->fileOwners;
 	}//end __construct()
 
 	/**
@@ -224,7 +260,7 @@ final class EntityRelationWriteAccess {
 			return false;
 		}
 
-		return $this->mayUpdate(object: $object, schemaId: $subject['schemaId'], userId: $userId, subjectId: $subject['objectId']);
+		return $this->mayUpdate(object: $object, check: ['schemaId' => $subject['schemaId'], 'userId' => $userId, 'subjectId' => $subject['objectId']]);
 	}//end canUpdateObject()
 
 	/**
@@ -247,7 +283,7 @@ final class EntityRelationWriteAccess {
 			return false;
 		}
 
-		return $this->mayUpdate(object: $object, schemaId: null, userId: $userId, subjectId: $fileId);
+		return $this->mayUpdate(object: $object, check: ['schemaId' => null, 'userId' => $userId, 'subjectId' => $fileId]);
 	}//end canUpdateFileObject()
 
 	/**
@@ -272,19 +308,18 @@ final class EntityRelationWriteAccess {
 	/**
 	 * Whether the user holds `update` on the object, under its schema's rules.
 	 *
-	 * @param ObjectEntity $object   The object.
-	 * @param string|null  $schemaId The schema the relation names, or null for the object's own.
-	 * @param string       $userId    Acting user UID.
-	 * @param int|null     $subjectId The relation's object or file id, for the denial log.
+	 * @param ObjectEntity $object The object.
+	 * @param array{schemaId: string|null, userId: string, subjectId: int|null} $check The schema the relation
+	 *        names (null for the object's own), the acting user UID, and the relation's object or file id for the denial log.
 	 *
 	 * @return bool
 	 */
-	private function mayUpdate(ObjectEntity $object, ?string $schemaId, string $userId, ?int $subjectId): bool {
-		$resolvedSchemaId = ($schemaId ?? (string)$object->getSchema());
+	private function mayUpdate(ObjectEntity $object, array $check): bool {
+		$userId           = $check['userId'];
+		$resolvedSchemaId = ($check['schemaId'] ?? (string)$object->getSchema());
 		$resolvedSchema   = $this->loadSchemaOrDeny(
-			schemaId: $resolvedSchemaId,
 			message: '[EntityRelationsController] Object-bound auth check could not load schema, denying',
-			context: ['object_id' => $subjectId, 'schema_id' => $resolvedSchemaId]
+			context: ['object_id' => $check['subjectId'], 'schema_id' => $resolvedSchemaId]
 		);
 		if ($resolvedSchema === null) {
 			return false;
@@ -366,15 +401,14 @@ final class EntityRelationWriteAccess {
 	/**
 	 * Load the schema the permission verdict is taken against.
 	 *
-	 * @param string               $schemaId The schema identifier.
-	 * @param string               $message  The warning logged when it does not load.
-	 * @param array<string, mixed> $context  The warning's subject keys.
+	 * @param string               $message The warning logged when it does not load.
+	 * @param array<string, mixed> $context The warning's subject keys; `schema_id` names the schema.
 	 *
 	 * @return Schema|null The schema, or null (logged) when it does not load.
 	 */
-	private function loadSchemaOrDeny(string $schemaId, string $message, array $context): ?Schema {
+	private function loadSchemaOrDeny(string $message, array $context): ?Schema {
 		try {
-			return $this->catalog->schemas()->find($schemaId);
+			return $this->catalog->schemas()->find((string)$context['schema_id']);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: $message,
@@ -450,7 +484,6 @@ final class EntityRelationWriteAccess {
 	 */
 	private function emailParentSchema(ObjectEntity $object, int $emailId): ?Schema {
 		return $this->loadSchemaOrDeny(
-			schemaId: (string)$object->getSchema(),
 			message: '[EntityRelationsController] Email-bound auth check could not load parent schema, denying',
 			context: ['email_id' => $emailId, 'schema_id' => $object->getSchema()]
 		);
@@ -486,13 +519,8 @@ final class EntityRelationWriteAccess {
 	private function resolveEmailParent(int $emailId, array $parent): ?ObjectEntity {
 		$parentObjectUuid = (string)$parent['objectUuid'];
 		try {
-			// Defensively coerce via empty(): the register id may be null
-			// or 0 when the link names no register.
-			$register = null;
-			if (empty($parent['registerId']) === false) {
-				$register = $this->catalog->registers()->find((string)$parent['registerId']);
-			}
-
+			// Defensively coerce via empty(): the register id may be null or 0 when the link names no register.
+			$register = (empty($parent['registerId']) === true) ? null : $this->catalog->registers()->find((string)$parent['registerId']);
 			return $this->magicMapper->find(identifier: $parentObjectUuid, register: $register);
 		} catch (\Throwable $e) {
 			$this->warnDenial(

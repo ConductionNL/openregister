@@ -123,14 +123,7 @@ class EntityRelationsController extends Controller {
 		$this->logger = $services->platform->session->logger;
 		$this->relationDecisions = $services->domain->relationDecisions;
 		$this->decisionVisibility = $services->domain->decisionVisibility;
-		$this->writeAccess = new EntityRelationWriteAccess(
-			rootFolder: $services->platform->rootFolder,
-			permissionHandler: $services->domain->permissionHandler,
-			catalog: $services->mappers->catalog,
-			emailLinkParents: $services->links->emailLinkParents,
-			logger: $this->logger,
-			fileOwners: $services->domain->fileOwners
-		);
+		$this->writeAccess = new EntityRelationWriteAccess(services: $services);
 	}//end __construct()
 
 	/**
