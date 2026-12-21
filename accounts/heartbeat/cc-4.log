@@ -44,3 +44,5 @@
 2026-12-21T08:59:01Z cc-4 end app-buildiq green:yes scenarios:none perf:0 sig:2 units
 - 2026-12-21T08:59:01Z cc-4 run-end 8m reason:other: tool/context budget used on one lane (clock shows <45m but session turn budget ending) lanes:app-buildiq
 2026-12-21T09:55:49Z cc-4 start
+2026-12-21T10:26:40Z cc-4 end app-dossiq green:unchanged(not re-read) scenarios:n/a perf:0 sig:43 units
+- 2026-12-21T10:26:40Z cc-4 run-end 31m reason:context-full lanes:app-dossiq

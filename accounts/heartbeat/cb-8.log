@@ -30,3 +30,4 @@
 2026-12-21T09:21:01Z cb-8 start
 2026-12-21T09:53:10Z cb-8 end portal-boards-conduction-1220 READY portaliq#4871 (PtTicket Gemeld moment)
 - 2026-12-21T09:53:10Z cb-8 run-end 32m reason:other: PtTicket Gemeld step READY (portaliq#4871); the next step (head intro moment) needs recordHead, sanitiser and schema work that would not fit and verify before the 45-min mark; the 4 higher-priority lanes all wait on Ruben/laptop lanes:portal-boards-conduction-1220(portaliq#4871)
+2026-12-21T10:20:55Z cb-8 start
