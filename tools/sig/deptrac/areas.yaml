@@ -7528,13 +7528,27 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Controller/Support/NoteAudienceCheck[.]php$'
         - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteCreation[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteEditing[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteFailures[.]php$'
+        - type: directory
           value: 'lib/Notifications/Controller/Support/NoteJournalDownload[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteObjectRoute[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/NotePath[.]php$'
         - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteReading[.]php$'
+        - type: directory
           value: 'lib/Notifications/Controller/Support/NoteStep[.]php$'
         - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteSteps[.]php$'
+        - type: directory
           value: 'lib/Notifications/Controller/Support/NoteUpdate[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteVisibilityGuard[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/NotesControllerServices[.]php$'
         - type: directory
