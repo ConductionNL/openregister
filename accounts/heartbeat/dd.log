@@ -1013,3 +1013,4 @@
 2026-12-21T10:11:42Z dd-4 end or-phpmd-size size: 8->0 on touched (#16491 3da26390; 8 classes, 11 new collaborators)
 - 2026-12-21T10:11:42Z dd-4 run-end 38m reason:other: context nearly full after 8 classes on one lane; pushed, PR body and app-state notes updated, next-class list left for the next worker lanes:or-phpmd-size(#16491)
 2026-12-21T10:13:49Z dd-1 start
+2026-12-21T10:22:18Z dd-1 end or-phpmd-static StaticAccess: 6->6 (5 in #16562), waits on merge
