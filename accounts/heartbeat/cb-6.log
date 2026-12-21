@@ -45,3 +45,5 @@
 2026-12-21T13:07:18Z cb-6 idle: app-openregister goals exhausted per notes (7 owners today, last lastrun 13:03Z), perf-openregister waiting on every-page script question, other repos outside this session scope (openregister + .github only)
 - 2026-12-21T13:07:18Z cb-6 run-end 3m reason:other: no free lane in scope (openregister/.github); openregister goals exhausted lanes:none
 2026-12-21T14:07:00Z cb-6 start
+2026-12-21T14:44:30Z cb-6 end app-dossiq green:no (main reds per notes, not worked) scenarios:n/a perf:0 sig:34 units (dossiq#10204)
+- 2026-12-21T14:44Z cb-6 run-end 38m reason:other: context budget of this session used on one app lane (dossiq goal 4, 8 commits on one PR); no free higher-priority lane skipped lanes:app-dossiq
