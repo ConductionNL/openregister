@@ -34,12 +34,10 @@ describe('saveSettings', () => {
 
 	it('keeps the modal open and shows the server error when saving fails', async () => {
 		const modal = { saving: false, $emit: jest.fn() }
-		const send = jest
-			.fn()
-			.mockRejectedValue({
-				response: { data: { error: 'quota' } },
-				message: 'x',
-			})
+		const send = jest.fn().mockRejectedValue({
+			response: { data: { error: 'quota' } },
+			message: 'x',
+		})
 		await saveSettings(modal, { send, done: 'Saved' })
 		expect(showError).toHaveBeenCalledWith('Failed to save configuration: quota')
 		expect(showSuccess).not.toHaveBeenCalled()
