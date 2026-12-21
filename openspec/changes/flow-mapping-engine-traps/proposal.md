@@ -20,4 +20,4 @@ Writing the Jira, Tempo and GitHub packages as mappings (integriq #4995) ran int
 
 - Builds on WP11's branch (`feature/wp11-structured-mapping-results`, change `mapping-structured-results`), which edits the same evaluator.
 - Behaviour change: a mapping that relied on entity decoding of rendered text now gets the text as it is; add the `htmlDecode` cast to that rule. The retained-behaviour and execute goldens are updated for `x &amp; y`.
-- A loop that names its key `_key` explicitly (`{% for _key, v in list %}`) reads it as before only through the loop; the internal name is used instead.
+- A loop that names its key `_key` explicitly (`{% for _key, v in list %}`) is treated as a loop without a key: inside it, `_key` is the input's field. Name the key anything else to read the loop key.
