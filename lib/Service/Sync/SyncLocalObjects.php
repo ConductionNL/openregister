@@ -112,23 +112,22 @@ class SyncLocalObjects {
 	/**
 	 * Write the payload into the source's target, over the local object when there is one.
 	 *
-	 * @param Source               $source  The source.
-	 * @param array<string, mixed> $payload The object to write.
-	 * @param ObjectEntity|null    $local   The local object, or null to create one.
+	 * @param Source         $source The source.
+	 * @param HarvestedWrite $write  The object to write and the local object it overwrites, if any.
 	 *
 	 * @return string The written object's uuid.
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
-	public function write(Source $source, array $payload, ?ObjectEntity $local): string {
+	public function write(Source $source, HarvestedWrite $write): string {
 		$saved = $this->import->objectService->saveObject(
-			object: $payload,
+			object: $write->payload,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $source->getTargetRegister(), schema: $source->getTargetSchema()),
-				uuid: $local?->getUuid()
+				uuid: $write->local?->getUuid()
 			)
 		);
 
-		return (string)($saved->getUuid() ?? $local?->getUuid());
+		return (string)($saved->getUuid() ?? $write->local?->getUuid());
 	}//end write()
 }//end class

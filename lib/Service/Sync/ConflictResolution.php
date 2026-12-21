@@ -66,7 +66,9 @@ class ConflictResolution {
 		$step   = $this->stepOf(conflict: $conflict, request: $ask->request);
 		$status = $this->apply(conflict: $conflict, step: $step);
 
-		$record->setResolutions([...($record->getResolutions() ?? []), self::entry(ask: $ask, step: $step, objectUuid: $record->getObjectUuid())]);
+		$entry = self::entry(ask: $ask, step: $step);
+		$entry['objectUuid'] = $record->getObjectUuid();
+		$record->setResolutions([...($record->getResolutions() ?? []), $entry]);
 
 		return $status;
 	}//end settle()
@@ -74,19 +76,18 @@ class ConflictResolution {
 	/**
 	 * The resolution as it is kept on the record.
 	 *
-	 * @param ResolutionAsk  $ask        The caller and the scope.
-	 * @param ResolutionStep $step       The action and the merge's fields.
-	 * @param string|null    $objectUuid The object the record links to after the resolution.
+	 * @param ResolutionAsk  $ask  The caller and the scope.
+	 * @param ResolutionStep $step The action and the merge's fields.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<string, mixed> The entry; its objectUuid is filled in by the caller.
 	 */
-	private static function entry(ResolutionAsk $ask, ResolutionStep $step, ?string $objectUuid): array {
+	private static function entry(ResolutionAsk $ask, ResolutionStep $step): array {
 		return [
 			'resolvedBy' => $ask->userId,
 			'resolvedAt' => (new DateTime())->format(DATE_ATOM),
 			'action' => $step->action,
 			'fields' => $step->fields,
-			'objectUuid' => $objectUuid,
+			'objectUuid' => null,
 			'bulk' => $ask->scope === ResolutionScope::BulkItem,
 		];
 	}//end entry()
@@ -124,7 +125,7 @@ class ConflictResolution {
 	 * A merge's field choices; empty for every other action.
 	 *
 	 * @param string                    $action The action.
-	 * @param array<int|string, mixed>|null $fields The requested fields; null when they are no list.
+	 * @param array<int|string, mixed>|null $fields The requested fields; null when none or no list.
 	 *
 	 * @return array<string, string> Property => local|harvested.
 	 *
@@ -135,7 +136,7 @@ class ConflictResolution {
 			return [];
 		}
 
-		if ($fields === null || $fields === []) {
+		if ($fields === null) {
 			throw new ResolutionRefused(status: 422, message: 'A merge needs fields: property => local or harvested');
 		}
 
@@ -148,7 +149,7 @@ class ConflictResolution {
 	}//end mergeFields()
 
 	/**
-	 * The request's merge fields when they are a list; null otherwise.
+	 * The request's merge fields when they are a non-empty list; null otherwise.
 	 *
 	 * @param array<string, mixed> $request The request.
 	 *
@@ -157,7 +158,11 @@ class ConflictResolution {
 	private static function requestedFields(array $request): ?array {
 		$fields = ($request['fields'] ?? []);
 
-		return is_array($fields) === true ? $fields : null;
+		if (is_array($fields) === false || $fields === []) {
+			return null;
+		}
+
+		return $fields;
 	}//end requestedFields()
 
 	/**
@@ -210,14 +215,28 @@ class ConflictResolution {
 			return SyncRecordStatus::REJECTED;
 		}
 
-		$payload = $this->payloadOf(conflict: $conflict, step: $step);
-		$record->setObjectUuid($this->locals->write(source: $conflict->source, payload: $payload, local: $step->local));
+		$payload = new HarvestedWrite(payload: $this->payloadOf(conflict: $conflict, step: $step), local: $step->local);
+
+		return self::imported(conflict: $conflict, objectUuid: $this->locals->write(source: $conflict->source, write: $payload));
+	}//end apply()
+
+	/**
+	 * Settle the record as imported into the written object.
+	 *
+	 * @param ConflictCase $conflict   The source and the conflict.
+	 * @param string       $objectUuid The written object's uuid.
+	 *
+	 * @return string The imported status.
+	 */
+	private static function imported(ConflictCase $conflict, string $objectUuid): string {
+		$record = $conflict->record;
+		$record->setObjectUuid($objectUuid);
 		$record->setLastAppliedAt(new DateTime());
 		$record->setConflictReason(null);
 		$record->setRawData(null);
 
 		return SyncRecordStatus::IMPORTED;
-	}//end apply()
+	}//end imported()
 
 	/**
 	 * What use-harvested or merge writes: the mapped item, or for a merge the local object with the harvested fields.
@@ -234,16 +253,30 @@ class ConflictResolution {
 	 * @throws ResolutionRefused 422 when the harvested item cannot be mapped.
 	 */
 	private function payloadOf(ConflictCase $conflict, ResolutionStep $step): array {
-		$mapped = $this->mapped->orRefused(conflict: $conflict);
 		if ($step->action !== SyncRecordResolver::ACTION_MERGE) {
-			return $mapped;
+			return $this->mapped->orRefused(conflict: $conflict);
 		}
 
+		return $this->merged(conflict: $conflict, step: $step);
+	}//end payloadOf()
+
+	/**
+	 * A merge's payload: the local object with the chosen harvested fields and the source's provenance.
+	 *
+	 * @param ConflictCase   $conflict The source and the conflict.
+	 * @param ResolutionStep $step     The field choices and the local object.
+	 *
+	 * @return array<string, mixed> The payload to write.
+	 *
+	 * @throws ResolutionRefused 422 when the harvested item cannot be mapped.
+	 */
+	private function merged(ConflictCase $conflict, ResolutionStep $step): array {
+		$mapped  = $this->mapped->orRefused(conflict: $conflict);
 		$payload = ($step->local?->getObject() ?? []);
 		unset($payload['@self'], $payload['id']);
 
-		$taken = self::harvestedTaken(fields: $step->fields, protected: HarvestSourceRules::protectedFieldsOf(source: $conflict->source));
-		foreach ($taken as $property) {
+		$protected = HarvestSourceRules::protectedFieldsOf(source: $conflict->source);
+		foreach (self::harvestedTaken(fields: $step->fields, protected: $protected) as $property) {
 			if (array_key_exists($property, $mapped) === true) {
 				$payload[$property] = $mapped[$property];
 				continue;
@@ -256,7 +289,7 @@ class ConflictResolution {
 		// just those, so the local values of protected fields stay as they are.
 		$externalId = (string)$conflict->record->getExternalId();
 		return array_replace($payload, HarvestSourceRules::guarded(source: $conflict->source, payload: [], externalId: $externalId));
-	}//end payloadOf()
+	}//end merged()
 
 	/**
 	 * The fields a merge takes from the harvested item: those set to `harvested`, never a protected one.

@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Sync;
 
+use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SyncRecord;
 use Throwable;
@@ -63,15 +64,10 @@ class SyncMappedItem {
 	 */
 	public function of(Source $source, SyncRecord $record): array {
 		try {
-			$mapping = null;
-			if ($source->getMappingId() !== null) {
-				$mapping = $this->import->mappingMapper->find($source->getMappingId());
-			}
-
 			return [
 				'mappedData' => $this->pipeline->writablePayload(
 					source: $source,
-					mapping: $mapping,
+					mapping: $this->mappingOf(source: $source),
 					raw: ($record->getRawData() ?? []),
 					externalId: (string)$record->getExternalId()
 				),
@@ -80,6 +76,21 @@ class SyncMappedItem {
 			return ['mappedData' => null, 'mappingError' => $e->getMessage()];
 		}
 	}//end of()
+
+	/**
+	 * The source's mapping; null when it has none.
+	 *
+	 * @param Source $source The source.
+	 *
+	 * @return Mapping|null
+	 */
+	private function mappingOf(Source $source): ?Mapping {
+		if ($source->getMappingId() === null) {
+			return null;
+		}
+
+		return $this->import->mappingMapper->find($source->getMappingId());
+	}//end mappingOf()
 
 	/**
 	 * The harvested item mapped to an object, refused when it cannot be mapped.
