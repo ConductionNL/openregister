@@ -66,12 +66,9 @@ final class DraftPromotion {
 	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	public function answer(DraftTarget $found, IRequest $request): JSONResponse {
+		$force = filter_var($request->getParam('force', false), FILTER_VALIDATE_BOOLEAN);
 		try {
-			$saved = $this->promoter->promote(
-				draft: $found->draft,
-				access: $found->target->access(),
-				force: filter_var($request->getParam('force', false), FILTER_VALIDATE_BOOLEAN)
-			);
+			$saved = $this->promoter->promote(draft: $found->draft, access: $found->target->access(), force: $force);
 		} catch (NotAuthorizedException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (DraftConflictException $e) {
