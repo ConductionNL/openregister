@@ -34,6 +34,13 @@ use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
 class NotificationSchemaSelection {
 
 	/**
+	 * Ids of the rows the active organisation reads, set by readable(); those win a tie.
+	 *
+	 * @var array<int, bool>
+	 */
+	private array $activeIds = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface $schemaMapper Enumerates the schemas the reader may read.
@@ -55,13 +62,13 @@ class NotificationSchemaSelection {
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-preference-list-names-each-rule-once
 	 */
 	public function readable(): array {
-		$schemas   = $this->schemaMapper->findAll();
-		$activeIds = [];
+		$schemas = $this->schemaMapper->findAll();
+		$this->activeIds = [];
 		foreach ($schemas as $schema) {
-			$activeIds[(int)$schema->getId()] = true;
+			$this->activeIds[(int)$schema->getId()] = true;
 		}
 
-		return $this->onePerSlug(schemas: array_merge($schemas, $this->memberOrganisationSchemas()), activeIds: $activeIds);
+		return $this->onePerSlug(schemas: array_merge($schemas, $this->memberOrganisationSchemas()));
 	}//end readable()
 
 	/**
@@ -73,17 +80,16 @@ class NotificationSchemaSelection {
 	 * the same slug stays its own row.
 	 *
 	 * @param iterable<Schema> $schemas The schemas.
-	 * @param array<int, bool> $activeIds Ids of the rows the active organisation reads; those win a tie.
 	 *
 	 * @return array<int, Schema> The schemas to list.
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-preference-list-names-each-rule-once
 	 */
-	private function onePerSlug(iterable $schemas, array $activeIds = []): array {
+	private function onePerSlug(iterable $schemas): array {
 		$kept = [];
 		foreach ($schemas as $schema) {
 			$key = self::slugKeyOf(schema: $schema);
-			if (isset($kept[$key]) === false || $this->outranks(schema: $schema, than: $kept[$key], activeIds: $activeIds) === true) {
+			if (isset($kept[$key]) === false || $this->outranks(schema: $schema, than: $kept[$key]) === true) {
 				$kept[$key] = $schema;
 			}
 		}
@@ -99,13 +105,12 @@ class NotificationSchemaSelection {
 	 *
 	 * @param Schema           $schema    The candidate.
 	 * @param Schema           $than      The row kept so far.
-	 * @param array<int, bool> $activeIds Ids of the rows the active organisation reads.
 	 *
 	 * @return bool
 	 */
-	private function outranks(Schema $schema, Schema $than, array $activeIds): bool {
-		$candidateActive = isset($activeIds[(int)$schema->getId()]);
-		$keptActive = isset($activeIds[(int)$than->getId()]);
+	private function outranks(Schema $schema, Schema $than): bool {
+		$candidateActive = isset($this->activeIds[(int)$schema->getId()]);
+		$keptActive = isset($this->activeIds[(int)$than->getId()]);
 		if ($candidateActive !== $keptActive) {
 			return $candidateActive;
 		}
@@ -126,11 +131,7 @@ class NotificationSchemaSelection {
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
 	 */
 	private function memberOrganisationSchemas(): array {
-		if ($this->organisations === null) {
-			return [];
-		}
-
-		$members = array_fill_keys($this->organisations->memberOrganisationUuids(), true);
+		$members = $this->memberOrganisations();
 		if ($members === []) {
 			return [];
 		}
@@ -145,6 +146,19 @@ class NotificationSchemaSelection {
 
 		return $extra;
 	}//end memberOrganisationSchemas()
+
+	/**
+	 * The reader's organisations, as a set of uuids; none without a membership reader.
+	 *
+	 * @return array<string, bool> The organisation uuids.
+	 */
+	private function memberOrganisations(): array {
+		if ($this->organisations === null) {
+			return [];
+		}
+
+		return array_fill_keys($this->organisations->memberOrganisationUuids(), true);
+	}//end memberOrganisations()
 
 	/**
 	 * The identity a schema is de-duplicated on: its owning app and its slug (or id).
