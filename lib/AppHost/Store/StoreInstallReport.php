@@ -74,30 +74,39 @@ final class StoreInstallReport {
 	public function installed(array $result, string $typeId): array {
 		$components = [];
 		foreach ($this->installedEntries(result: $result) as $entry) {
-			$components[] = [
-				'schema' => $this->componentName(entry: $entry, fallback: $typeId),
-				'status' => 'installed',
-				'message' => '',
-			];
+			$components[] = ['schema' => $this->componentName(entry: $entry, fallback: $typeId), 'status' => 'installed', 'message' => ''];
 		}
 
-		// A type that lists an empty `installed` wrote nothing: say so rather than
-		// report the type itself as installed (integriq-a5, 10 Dec). A result
-		// without a readable list keeps naming the type, as its shape tells nothing.
-		if ($components === [] && ($result['installed'] ?? null) === []) {
-			$components[] = [
+		if ($components === []) {
+			$components[] = $this->nothingNamed(result: $result, typeId: $typeId);
+		}
+
+		return $components;
+	}//end installed()
+
+	/**
+	 * The one report line of an install whose result named no component.
+	 *
+	 * A type that lists an empty `installed` wrote nothing: say so rather than
+	 * report the type itself as installed (integriq-a5, 10 Dec). A result
+	 * without a readable list keeps naming the type, as its shape tells nothing.
+	 *
+	 * @param array  $result The type's install result.
+	 * @param string $typeId The type the bundle was installed through.
+	 *
+	 * @return array<string, string>
+	 */
+	private function nothingNamed(array $result, string $typeId): array {
+		if (($result['installed'] ?? null) === []) {
+			return [
 				'schema' => $typeId,
 				'status' => FederatedStoreCatalog::STATUS_NOTHING_INSTALLED,
 				'message' => 'The install ran, but the bundle wrote nothing.',
 			];
 		}
 
-		if ($components === []) {
-			$components[] = ['schema' => $typeId, 'status' => 'installed', 'message' => ''];
-		}
-
-		return $components;
-	}//end installed()
+		return ['schema' => $typeId, 'status' => 'installed', 'message' => ''];
+	}//end nothingNamed()
 
 	/**
 	 * The entries a type's install result lists as installed, none when it lists nothing readable.
