@@ -41,23 +41,37 @@ use OCA\OpenRegister\Service\Flow\FlowNextHint;
 final class ObjectActionShape {
 
 	/**
-	 * The refusals one declared action earns, from its key and entry and the schema's rules.
+	 * The schema rules a set of declared actions is checked against.
 	 *
-	 * @param string                    $key           The action key.
-	 * @param array<string, mixed>      $definition    The declared entry.
 	 * @param array<string, mixed>      $lifecycle     The schema lifecycle; [] skips the transition check.
-	 * @param array<string, mixed>|null $authorization The schema's authorization block, or null.
+	 * @param array<string, mixed>|null $authorization The schema's authorization block; null skips the elevate grant check.
 	 *
-	 * @return list<string> The refusals.
+	 * @return SchemaRules The rules.
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
 	 */
-	public static function refusalsOf(string $key, array $definition, array $lifecycle, ?array $authorization): array {
-		return self::refusals(
-			action: new ObjectActionEntry(key: $key, definition: $definition),
-			rules: new SchemaRules(lifecycle: $lifecycle, authorization: $authorization)
-		);
-	}//end refusalsOf()
+	public static function rulesFor(array $lifecycle, ?array $authorization): SchemaRules {
+		return new SchemaRules(lifecycle: $lifecycle, authorization: $authorization);
+	}//end rulesFor()
+
+	/**
+	 * The refusals of every declared action, keyed by action, in declaration order.
+	 *
+	 * @param array<string, array<string, mixed>> $declarations Action key => declared entry.
+	 * @param SchemaRules                         $rules        The schema lifecycle and authorization block.
+	 *
+	 * @return array<string, list<string>> Action key => its refusals; an empty list when the entry is sound.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+	 */
+	public static function refusalsIn(array $declarations, SchemaRules $rules): array {
+		$refusals = [];
+		foreach ($declarations as $key => $definition) {
+			$refusals[$key] = self::refusals(action: new ObjectActionEntry(key: $key, definition: $definition), rules: $rules);
+		}
+
+		return $refusals;
+	}//end refusalsIn()
 
 	/**
 	 * The refusals one declared action earns.

@@ -99,11 +99,7 @@ final class ObjectTextSimilarity {
 	public function scoredRules(array $rules, float $similarity): array {
 		$scored = [];
 		foreach ($this->textRules(rules: $rules) as $rule) {
-			$weight = 1.0;
-			if (is_numeric($rule['weight'] ?? null) === true) {
-				$weight = (float) $rule['weight'];
-			}
-
+			$weight = self::weightOf(rule: $rule);
 			if ($weight > 0.0) {
 				$scored[] = [
 					'field' => self::MATCHED_ON, 'method' => self::METHOD,
@@ -114,6 +110,21 @@ final class ObjectTextSimilarity {
 
 		return $scored;
 	}//end scoredRules()
+
+	/**
+	 * A rule's declared weight, 1 when it declares none.
+	 *
+	 * @param array<string, mixed> $rule The match rule.
+	 *
+	 * @return float The weight.
+	 */
+	private static function weightOf(array $rule): float {
+		if (is_numeric($rule['weight'] ?? null) === true) {
+			return (float) $rule['weight'];
+		}
+
+		return 1.0;
+	}//end weightOf()
 
 	/**
 	 * The signatures of the attached files of each object, in two queries plus one per thousand files.
