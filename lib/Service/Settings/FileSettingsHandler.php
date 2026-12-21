@@ -39,7 +39,6 @@ use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\FileSettingRulesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadSettingsReaderInterface;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -300,9 +299,7 @@ class FileSettingsHandler implements
 		$fileSettings[self::UPLOAD_KEY] = (new UploadSettingsValues())->readableUpload(stored: ($fileSettings[self::UPLOAD_KEY] ?? null));
 
 		unset($fileSettings[self::OPENANONYMISER_CREDENTIAL_FIELD]);
-		$fileSettings[self::ANONYMISATION_KEY] = $this->anonymisationForm()->readableAnonymisation(
-			stored: ($fileSettings[self::ANONYMISATION_KEY] ?? null)
-		);
+		$fileSettings[self::ANONYMISATION_KEY] = $this->anonymisationForm()->readableAnonymisation(stored: $fileSettings[self::ANONYMISATION_KEY] ?? null);
 		$fileSettings['openAnonymiserUsername'] = (string) ($fileSettings['openAnonymiserUsername'] ?? '');
 		$fileSettings['openAnonymiserPasswordSet'] = $this->hasOpenAnonymiserPassword();
 
@@ -479,8 +476,7 @@ class FileSettingsHandler implements
 		$fileConfig = self::withCeiling(fileSettings: $fileConfig, source: $fileData);
 		$fileConfig[self::UPLOAD_KEY] = (new UploadSettingsValues())->uploadToStore(fileData: $fileData, stored: $stored);
 		$fileConfig['openAnonymiserUsername'] = trim((string) $fileConfig['openAnonymiserUsername']);
-		$reviewDefault = new ReviewDefaultSetting(container: $this->container);
-		$fileConfig[ProcessSettingKeysInterface::REVIEW_POLICY_SETTINGS_KEY] = $reviewDefault->toStore(fileData: $fileData, stored: $stored);
+		$fileConfig[ReviewDefaultSetting::KEY] = (new ReviewDefaultSetting(container: $this->container))->toStore(fileData: $fileData, stored: $stored);
 		$fileConfig[self::ANONYMISATION_KEY] = $this->anonymisationForm()->submittedAnonymisation(fileData: $fileData);
 
 		$patternSets = $this->submittedPatternSets(fileData: $fileData);

@@ -35,6 +35,13 @@ final class ReviewDefaultSetting
 {
 
 	/**
+	 * The file settings key the review default is stored under.
+	 *
+	 * @var string
+	 */
+	public const KEY = ProcessSettingKeysInterface::REVIEW_POLICY_SETTINGS_KEY;
+
+	/**
 	 * Build the setting.
 	 *
 	 * @param ContainerInterface|null $container The container the review policy is read from.

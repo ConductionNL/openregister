@@ -97,12 +97,7 @@ final class NoteAccounts {
 			return null;
 		}
 
-		$user = $this->userManager->get($userId);
-		if ($user === null) {
-			return $userId;
-		}
-
-		return $user->getDisplayName();
+		return $this->actorDisplayName(actorId: $userId);
 	}//end displayNameOf()
 
 	/**
