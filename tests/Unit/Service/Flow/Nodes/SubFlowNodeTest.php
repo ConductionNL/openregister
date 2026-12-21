@@ -183,4 +183,22 @@ class SubFlowNodeTest extends TestCase {
 		$this->assertTrue($this->node->isAvailableForScope(IManager::SCOPE_ADMIN));
 		$this->assertTrue($this->node->isAvailableForScope(IManager::SCOPE_USER));
 	}//end testItIsAvailableInBothScopes()
+
+	/**
+	 * A step may name its sub-flow by slug: it is resolved in the calling flow's organisation when the step runs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
+	 */
+	public function testASlugNamesTheSubFlowOfTheCallingFlowsOrganisation(): void {
+		$this->resolvers->expects($this->once())->method('resolveFlowReference')
+			->with('jira-issue-upsert', 'parent-uuid')
+			->willReturn('child-uuid');
+		$this->resolvers->expects($this->once())->method('resolveFlow')->with('child-uuid')->willReturn(['id' => 'child-uuid', 'edges' => []]);
+		$this->runs->method('queueRun')->willReturn($this->finishedRun(FlowRun::STATUS_QUEUED));
+		$this->runs->method('executePass')->willReturn($this->finishedRun(FlowRun::STATUS_COMPLETED, []));
+
+		$this->node->execute(new FlowNodeCall(items: [], config: ['flow' => 'jira-issue-upsert'], context: ['flowId' => 'parent-uuid']));
+	}//end testASlugNamesTheSubFlowOfTheCallingFlowsOrganisation()
 }//end class
