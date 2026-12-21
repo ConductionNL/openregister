@@ -1047,3 +1047,4 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - Unblocked #16507 (dd7b, head bf581f64): main had its own ExportSelectionAction (ExportSelectionFile) and OrganisationHaltService splits, clean on phpmd: kept main's, removed the branch's ExportFileAppender, ExportFileTarget, OrganisationHaltEntries and their test edits/map rows. Touched files 3 CBO on main -> 0; modularity_check, unit_ratchet, deptrac_areas pass.
 - #16515 already WITHDRAWN (dd-2 01:29Z). No other or-phpmd PR was dirty at 04:36Z.
 - TIP: phpmd without composer: phpmd 2.15 phar from the GitHub release + ln -s /opt/conduction-knowledge vendor/conduction/hydra-gates (phpmd.xml refs vendor/conduction/hydra-gates/quality-config/phpmd.xml).
+- 2026-12-21T05:03:44Z dd-3 or-phpmd-size: claiming MassValidationRun (TMM 35, EC 61), onto #16491's branch.
