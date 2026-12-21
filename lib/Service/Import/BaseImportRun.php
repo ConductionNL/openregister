@@ -26,14 +26,11 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
-use OCA\OpenRegister\Db\Configuration;
-use OCA\OpenRegister\Db\ConfigurationMapperInterface;
 use OCA\OpenRegister\Db\ImportPreview;
 use OCA\OpenRegister\Db\ImportPreviewRow;
 use OCA\OpenRegister\Db\ImportPreviewRowMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface;
-use OCA\OpenRegister\Service\ConfigurationTransferInterface;
 use OCP\BackgroundJob\IJobList;
 use OCP\IUser;
 use Throwable;
@@ -61,14 +58,14 @@ class BaseImportRun {
 	 *
 	 * @var string
 	 */
-	public const ACTION = 'import.base';
+	public const ACTION = BaseImportJobRecord::ACTION;
 
 	/**
 	 * The property every proposed schema gets for the source row id.
 	 *
 	 * @var string
 	 */
-	public const SOURCE_ID = 'sourceRowId';
+	public const SOURCE_ID = BaseSchemaWriter::SOURCE_ID;
 
 	/**
 	 * The prefix of a staged base export.
@@ -82,7 +79,7 @@ class BaseImportRun {
 	 *
 	 * @var int
 	 */
-	public const TRIAL_ROWS = 100;
+	public const TRIAL_ROWS = BaseImportJobRecord::TRIAL_ROWS;
 
 	/**
 	 * How many skipped attachments per table the report names; the count covers all of them.
@@ -113,18 +110,11 @@ class BaseImportRun {
 	private readonly BaseImportPlanner $planner;
 
 	/**
-	 * Writes the register and schemas.
+	 * Writes the register and schemas a proposal describes.
 	 *
-	 * @var ConfigurationTransferInterface
+	 * @var BaseSchemaWriter
 	 */
-	private readonly ConfigurationTransferInterface $transfer;
-
-	/**
-	 * Tracks what the import wrote.
-	 *
-	 * @var ConfigurationMapperInterface
-	 */
-	private readonly ConfigurationMapperInterface $configurations;
+	private readonly BaseSchemaWriter $schemaWriter;
 
 	/**
 	 * Previews and commits each table.
@@ -171,8 +161,7 @@ class BaseImportRun {
 		$this->records        = $services->records;
 		$this->jobList        = $services->jobList;
 		$this->planner        = $services->planner;
-		$this->transfer       = $services->writers->transfer;
-		$this->configurations = $services->writers->configurations;
+		$this->schemaWriter   = new BaseSchemaWriter(transfer: $services->writers->transfer, configurations: $services->writers->configurations);
 		$this->previews       = $services->writers->previews;
 		$this->rows           = $services->writers->rows;
 		$this->views          = $extras?->views;
@@ -196,10 +185,10 @@ class BaseImportRun {
 	 */
 	public function queue(BaseImportUpload $upload, BaseImportOptions $options): array {
 		$plan   = $this->planner->plan(format: $upload->format, filePath: $upload->filePath);
-		$tables = self::queuedTables(tables: $plan['tables'], trial: $options->trial);
+		$tables = (new BaseImportJobRecord())->queuedTables(tables: $plan['tables'], trial: $options->trial);
 		$staged = self::stage(filePath: $upload->filePath);
 		$job    = $this->records->open(
-			self::jobRecord(format: (string) $plan['format'], options: $options) + [
+			(new BaseImportJobRecord())->of(format: (string) $plan['format'], options: $options) + [
 				'selection' => ['path' => $staged, 'tables' => $tables],
 				'state'     => RunRecordsInterface::STATE_RUNNING,
 				'total'     => array_sum($tables),
@@ -210,38 +199,6 @@ class BaseImportRun {
 
 		return $job;
 	}//end queue()
-
-	/**
-	 * The rows per table the job will import: at most TRIAL_ROWS each for a trial.
-	 *
-	 * @param array<string, int> $tables The rows per table the planner counted.
-	 * @param bool               $trial  Whether the import is a trial.
-	 *
-	 * @return array<string, int>
-	 */
-	private static function queuedTables(array $tables, bool $trial): array {
-		if ($trial === true) {
-			return array_map(static fn (int $rows): int => min($rows, self::TRIAL_ROWS), $tables);
-		}
-
-		return $tables;
-	}//end queuedTables()
-
-	/**
-	 * The fixed head of the job record: its action, parameters and selection type.
-	 *
-	 * @param string            $format  The product format the planner read.
-	 * @param BaseImportOptions $options The administrator's choices.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function jobRecord(string $format, BaseImportOptions $options): array {
-		return [
-			'action'        => self::ACTION,
-			'parameters'    => self::jobParameters(format: $format, options: $options),
-			'selectionType' => RunRecordsInterface::SELECTION_FILE_ROWS,
-		];
-	}//end jobRecord()
 
 	/**
 	 * Put the job on the background runner's base phase.
@@ -276,24 +233,6 @@ class BaseImportRun {
 
 		return $staged;
 	}//end stage()
-
-	/**
-	 * The parameters the background run reads back from the job.
-	 *
-	 * @param string            $format  The product format the planner read.
-	 * @param BaseImportOptions $options The administrator's choices.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function jobParameters(string $format, BaseImportOptions $options): array {
-		return [
-			'format'    => $format,
-			'overrides' => $options->overrides,
-			'policy'    => ConflictPolicy::resolve(policy: $options->policy),
-			'trial'     => $options->trial,
-			'views'     => $options->views,
-		];
-	}//end jobParameters()
 
 	/**
 	 * A running whole-base job, or null when there is none to run.
@@ -391,7 +330,7 @@ class BaseImportRun {
 	private function newPass(BaseSet $set, BaseStagedImport $staged): BaseImportPass {
 		$parameters = $staged->parameters();
 		$proposal   = $this->proposal(set: $set, overrides: (array) ($parameters['overrides'] ?? []));
-		[$registerId, $schemaIds] = $this->writeSchemas(proposal: $proposal);
+		[$registerId, $schemaIds] = $this->schemaWriter->write(proposal: $proposal);
 
 		return new BaseImportPass(
 			set: $set,
@@ -589,134 +528,6 @@ class BaseImportRun {
 
 		return $proposal;
 	}//end withRenamedReferences()
-
-	/**
-	 * Write the register and the schemas through the configuration import.
-	 *
-	 * @param array<string, mixed> $proposal The confirmed proposal.
-	 *
-	 * @return array{0: int, 1: array<string, int>} The register id and the schema ids by table.
-	 *
-	 * @throws InvalidArgumentException When the import wrote no register or misses a schema.
-	 */
-	private function writeSchemas(array $proposal): array {
-		$register = $proposal['register'];
-		$result   = $this->transfer->importFromJson(
-			data: self::configurationDocument(proposal: $proposal),
-			configuration: $this->createConfiguration(register: $register),
-			force: true
-		);
-
-		$registers = array_values((array) ($result['registers'] ?? []));
-		if ($registers === []) {
-			throw new InvalidArgumentException('The register "'.$register['slug'].'" could not be created.');
-		}
-
-		return [(int) $registers[0]->getId(), self::schemaIdsOf(proposal: $proposal, written: (array) ($result['schemas'] ?? []))];
-	}//end writeSchemas()
-
-	/**
-	 * The configuration that tracks what the import writes.
-	 *
-	 * @param array<string, mixed> $register The proposed register.
-	 *
-	 * @return Configuration The created configuration.
-	 */
-	private function createConfiguration(array $register): Configuration {
-		return $this->configurations->createFromArray(
-			[
-				'title'       => $register['title'],
-				'description' => 'Imported from a '.$register['source'].' base.',
-				'version'     => '1.0.0',
-				'sourceType'  => 'store',
-				'app'         => 'openregister',
-				'registers'   => [],
-				'schemas'     => [],
-				'objects'     => [],
-			]
-		);
-	}//end createConfiguration()
-
-	/**
-	 * The configuration document of the proposal: one register holding every schema, each with a source row id.
-	 *
-	 * @param array<string, mixed> $proposal The confirmed proposal.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function configurationDocument(array $proposal): array {
-		$register = $proposal['register'];
-		$slugs    = array_column($proposal['schemas'], 'slug');
-
-		return [
-			'openapi'    => '3.0.0',
-			'info'       => ['title' => $register['title'], 'version' => '1.0.0'],
-			'components' => [
-				'registers' => [$register['slug'] => ['title' => $register['title'], 'slug' => $register['slug'], 'schemas' => $slugs]],
-				'schemas'   => self::schemaDocuments(schemas: $proposal['schemas'], source: (string) $register['source']),
-			],
-		];
-	}//end configurationDocument()
-
-	/**
-	 * The proposed schemas as configuration schemas, by slug.
-	 *
-	 * @param array<string, array<string, mixed>> $schemas The proposed schemas by table.
-	 * @param string                              $source  The product the base came from.
-	 *
-	 * @return array<string, array<string, mixed>>
-	 */
-	private static function schemaDocuments(array $schemas, string $source): array {
-		$documents = [];
-		foreach ($schemas as $schema) {
-			$documents[$schema['slug']] = self::schemaDocument(schema: $schema, source: $source);
-		}
-
-		return $documents;
-	}//end schemaDocuments()
-
-	/**
-	 * One proposed schema as a configuration schema, with the source row id property added.
-	 *
-	 * @param array<string, mixed> $schema The proposed schema.
-	 * @param string               $source The product the base came from.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function schemaDocument(array $schema, string $source): array {
-		$properties = $schema['properties'];
-		$properties[self::SOURCE_ID] = ['type' => 'string', 'title' => 'Source row id', 'description' => 'The row id in '.$source.'.'];
-
-		return ['title' => $schema['title'], 'slug' => $schema['slug'], 'type' => 'object', 'properties' => $properties];
-	}//end schemaDocument()
-
-	/**
-	 * The id of the schema each proposed table became.
-	 *
-	 * @param array<string, mixed> $proposal The confirmed proposal.
-	 * @param array<mixed>         $written  The schemas the configuration import wrote.
-	 *
-	 * @return array<string, int> The schema ids by table.
-	 *
-	 * @throws InvalidArgumentException When a proposed schema was not written.
-	 */
-	private static function schemaIdsOf(array $proposal, array $written): array {
-		$bySlug = [];
-		foreach ($written as $schema) {
-			$bySlug[(string) $schema->getSlug()] = (int) $schema->getId();
-		}
-
-		$schemaIds = [];
-		foreach ($proposal['schemas'] as $table => $schema) {
-			if (isset($bySlug[$schema['slug']]) === false) {
-				throw new InvalidArgumentException('The schema "'.$schema['slug'].'" for table "'.$table.'" could not be created.');
-			}
-
-			$schemaIds[$table] = $bySlug[$schema['slug']];
-		}
-
-		return $schemaIds;
-	}//end schemaIdsOf()
 
 	/**
 	 * Preview and commit one table, and remember which object each row became.

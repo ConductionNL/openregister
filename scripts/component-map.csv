@@ -6537,3 +6537,5 @@ Service/Archival/RetentionActor.php,,Service,,,,,Compliance
 Service/Consumer/CorsOriginReflection.php,,Service,,,,,Integrations
 Service/Consumer/JwtCredentialReference.php,,Service,,,,,Integrations
 Search/Service/Aggregation/AggregateReportTrend.php,,Search,,,,,Search
+Service/Import/BaseSchemaWriter.php,,Service,,,,,Configuration
+Service/Import/BaseImportJobRecord.php,,Service,,,,,Configuration

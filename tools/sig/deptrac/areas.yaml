@@ -5752,7 +5752,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/BaseImportRollback[.]php$'
         - type: directory
+          value: 'lib/Service/Import/BaseImportJobRecord[.]php$'
+        - type: directory
           value: 'lib/Service/Import/BaseImportRun[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/BaseSchemaWriter[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseImportRunServices[.]php$'
         - type: directory
