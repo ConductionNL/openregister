@@ -30628,3 +30628,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T08:25:49Z integriq-d1 HALTED
 - 2026-12-21T08:26:46Z dd-1 run-end 50m reason:goal-done-next-app-taken (coordinator pass, then one PtEnvironment gap built as portaliq#4863 draft; composer install took ~15 min of the run, render left for the next run) lanes:coordinator,portal-boards-commonground-1220(portaliq#4863)
 - 2026-12-21T08:27:31Z dd-1 NOTE run-end above: the sandbox clock reads 08:13Z->08:27Z for this run although its sleeps alone took 9 min, so the 50m is estimated from the work, not the clock (same clock skew cb-6 saw at 08:12Z).
+- 2026-12-21T08:30Z or-unit-U13 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
