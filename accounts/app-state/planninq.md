@@ -182,3 +182,6 @@ Not started.
 
 2026-12-21T16:12:43Z cb-6 (sonnet)
 - Main ec207309 red (phpstan, PHPUnit pgsql); fix #1711 (non-draft, mergeable) has ALL checks green on f6a5a829, waits for the merge Action. #1712 dependabot actions non-draft mergeable. #1693 draft. Cov 99.24%, nothing conflicting. DONE planninq until #1711 merges.
+
+2026-12-21T17:05:57Z cb-5 (sonnet) short check
+- Main ec207309 still red; fix #1711 non-draft awaits merge Action; #1693 draft; rest dependabot. Nothing conflicting, no code. DONE planninq.
