@@ -2793,6 +2793,11 @@ Service/Flow/FlowSemanticVersion.php,100,Service,Flows,Flows/Service/Flow/FlowSe
 Service/Flow/FlowSend.php,80,Service,Flows,Flows/Service/Flow/FlowSend.php,0,,Processes
 Service/Flow/FlowSendItem.php,31,Service,Flows,Flows/Service/Flow/FlowSendItem.php,0,,Processes
 Service/Flow/FlowService.php,292,Service,Flows,Flows/Service/Flow/FlowService.php,42,73,Processes
+Service/Flow/FlowAdoption.php,,Service,,,,,Processes
+Service/Flow/FlowRunLauncher.php,,Service,,,,,Processes
+Service/Flow/FlowSaveChecks.php,,Service,,,,,Processes
+Service/Flow/FlowSharedViewer.php,,Service,,,,,Processes
+Service/Flow/NewFlowStamp.php,,Service,,,,,Processes
 Service/Flow/FlowAuthoringInterface.php,,Service,,,,,Processes
 Service/Flow/FlowCatalogueInterface.php,,Service,,,,,Processes
 Service/Flow/FlowExecutionInterface.php,,Service,,,,,Processes

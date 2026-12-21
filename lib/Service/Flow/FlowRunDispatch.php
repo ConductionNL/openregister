@@ -42,4 +42,15 @@ final readonly class FlowRunDispatch {
 		public ?FlowRunAuthorization $runAuthorization = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The run decision, which also answers who may see a flow; a fresh one when none was bundled.
+	 *
+	 * @return FlowRunAuthorization
+	 *
+	 * @spec openspec/changes/flow-runs-honour-their-declaration/specs/flow-engine/spec.md
+	 */
+	public function authorization(): FlowRunAuthorization {
+		return ($this->runAuthorization ?? new FlowRunAuthorization());
+	}//end authorization()
 }//end class
