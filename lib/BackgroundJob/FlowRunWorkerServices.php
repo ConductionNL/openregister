@@ -49,4 +49,20 @@ final class FlowRunWorkerServices {
 		public readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * Read an integer tuning setting of the worker.
+	 *
+	 * @param string $key     The app-config key.
+	 * @param int    $default The value when the key is unset.
+	 *
+	 * @return int
+	 */
+	public function intSetting(string $key, int $default): int {
+		return (int)$this->appConfig->getValueString(
+			'openregister',
+			$key,
+			(string)$default
+		);
+	}//end intSetting()
 }//end class

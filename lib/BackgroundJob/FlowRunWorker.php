@@ -36,20 +36,19 @@ namespace OCA\OpenRegister\BackgroundJob;
 use OCA\OpenRegister\Service\Flow\FlowErrorPolicy;
 use DateTime;
 use OCA\OpenRegister\BackgroundJob\Support\AbandonedFlowClaim;
+use OCA\OpenRegister\BackgroundJob\Support\FlowConsentSettlement;
+use OCA\OpenRegister\BackgroundJob\Support\FlowQueuedExpiry;
 use OCA\OpenRegister\BackgroundJob\Support\FlowReapRun;
 use OCA\OpenRegister\Db\FlowClaimMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
-use OCA\OpenRegister\Db\FlowRunQueueExpiry;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Flow\FlowConsentSweepInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
-use OCA\OpenRegister\Service\Flow\FlowRunAdvancerInterface;
 use OCA\OpenRegister\Service\Flow\FlowTokenRouter;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
-use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -130,33 +129,6 @@ class FlowRunWorker extends TimedJob {
 	private const REAP_GRACE_MINUTES = 5;
 
 	/**
-	 * How long a run may sit in `queued` before it is too late to run it.
-	 *
-	 * A queued run says "do this now". Twenty-four hours later that is no
-	 * longer what it says, and a schedule tick, a poll or a reminder that
-	 * fires a day late is usually worse than one that never fired at all.
-	 *
-	 * Set to 0 to keep queued runs forever, for an instance whose cron is
-	 * deliberately intermittent and which wants every tick eventually run.
-	 *
-	 * @var int
-	 */
-	private const DEFAULT_QUEUED_TTL_HOURS = 24;
-
-	/**
-	 * How many stale queued runs one pass may expire.
-	 *
-	 * Higher than BATCH because expiry is a status change and nothing else —
-	 * no flow is resolved, no node runs, nothing outside the database is
-	 * touched — so it costs a fraction of advancing a run. It is still capped:
-	 * a backlog of tens of thousands should not become one enormous
-	 * transaction on the cron slot it happens to land in.
-	 *
-	 * @var int
-	 */
-	private const EXPIRE_BATCH = 500;
-
-	/**
 	 * Run persistence.
 	 *
 	 * @var FlowRunMapperInterface
@@ -164,18 +136,11 @@ class FlowRunWorker extends TimedJob {
 	private readonly FlowRunMapperInterface $mapper;
 
 	/**
-	 * Advances one run (shared with sync runs).
+	 * The runs, their advancer, the pass tuning and the logger.
 	 *
-	 * @var FlowRunAdvancerInterface
+	 * @var FlowRunWorkerServices
 	 */
-	private readonly FlowRunAdvancerInterface $advancer;
-
-	/**
-	 * Reads the pass tuning settings.
-	 *
-	 * @var IAppConfig
-	 */
-	private readonly IAppConfig $appConfig;
+	private readonly FlowRunWorkerServices $services;
 
 	/**
 	 * The logger.
@@ -220,7 +185,7 @@ class FlowRunWorker extends TimedJob {
 	 * @param FlowRunRecoveryServices         $recovery Claims, streams, flows and locks for recovering a dead pass.
 	 * @param FlowConsentSweepInterface|null  $consent  Settles runs parked awaiting consent. Its absence is
 	 *                                                  REPORTED rather than assumed harmless: see
-	 *                                                  settleConsent(), which warns when runs are actually
+	 *                                                  FlowConsentSettlement::settle(), which warns when runs are actually
 	 *                                                  parked, because a sweep that skips looks exactly like
 	 *                                                  one that found nothing.
 	 */
@@ -230,9 +195,8 @@ class FlowRunWorker extends TimedJob {
 		FlowRunRecoveryServices $recovery,
 		private readonly ?FlowConsentSweepInterface $consent = null,
 	) {
+		$this->services = $services;
 		$this->mapper = $services->mapper;
-		$this->advancer = $services->advancer;
-		$this->appConfig = $services->appConfig;
 		$this->logger = $services->logger;
 		$this->claims = $recovery->claims;
 		$this->streams = $recovery->streams;
@@ -269,9 +233,9 @@ class FlowRunWorker extends TimedJob {
 		$now = new DateTime();
 
 		$this->reapStale(now: $now);
-		$this->expireStaleQueued(now: $now);
+		(new FlowQueuedExpiry(services: $this->services))->expire(now: $now);
 		$this->expireAbandonedSignals(now: $now);
-		$this->settleConsent(now: $now);
+		(new FlowConsentSettlement(services: $this->services, consent: $this->consent))->settle(now: $now);
 
 		foreach ($this->mapper->findQueued(limit: self::BATCH) as $run) {
 			$this->advance(run: $run);
@@ -306,7 +270,7 @@ class FlowRunWorker extends TimedJob {
 	 * @spec openspec/specs/flow-stale-runs/spec.md
 	 */
 	private function reapStale(DateTime $now): void {
-		$minutes = $this->intSetting(key: 'flow_run_stale_minutes', default: self::DEFAULT_STALE_MINUTES);
+		$minutes = $this->services->intSetting(key: 'flow_run_stale_minutes', default: self::DEFAULT_STALE_MINUTES);
 
 		if ($minutes <= 0) {
 			// An operator who runs very long single steps can switch the reaper
@@ -342,7 +306,7 @@ class FlowRunWorker extends TimedJob {
 	 * @return int The window the reapers use.
 	 */
 	private function staleWindow(int $minutes): int {
-		$maxRuntime = $this->intSetting(key: 'flow_max_runtime_minutes', default: self::DEFAULT_MAX_RUNTIME_MINUTES);
+		$maxRuntime = $this->services->intSetting(key: 'flow_max_runtime_minutes', default: self::DEFAULT_MAX_RUNTIME_MINUTES);
 
 		if ($maxRuntime > 0) {
 			$minutes = max($minutes, ($maxRuntime + self::REAP_GRACE_MINUTES));
@@ -568,7 +532,7 @@ class FlowRunWorker extends TimedJob {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-suspended-on-an-external-signal-must-be-reachable
 	 */
 	private function expireAbandonedSignals(DateTime $now): void {
-		$days = $this->intSetting(key: 'flow_signal_wait_days', default: self::DEFAULT_SIGNAL_WAIT_DAYS);
+		$days = $this->services->intSetting(key: 'flow_signal_wait_days', default: self::DEFAULT_SIGNAL_WAIT_DAYS);
 
 		if ($days <= 0) {
 			// An operator whose approvals legitimately take months can switch
@@ -638,199 +602,9 @@ class FlowRunWorker extends TimedJob {
 	}//end logFailedRun()
 
 	/**
-	 * Release or fail runs parked waiting for somebody to allow a delegation.
-	 *
-	 * Runs BEFORE the queue drain, so a run released this pass starts in the same
-	 * pass rather than waiting another cron period for no reason.
-	 *
-	 * 🔴 A MISSING COLLABORATOR IS REPORTED, NOT SKIPPED SILENTLY. If the
-	 * consent sweep is absent, parked runs simply never move — and a sweep
-	 * that skipped produces exactly the same output as one that found nothing to
-	 * do. So the absence is only mentioned when runs are ACTUALLY parked, which
-	 * is the only time it is a fault rather than noise.
-	 *
-	 * @param DateTime $now The current time.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/delegation-grants/spec.md
-	 */
-	private function settleConsent(DateTime $now): void {
-		if ($this->consent === null) {
-			$this->reportParkedWithoutSweep();
-			return;
-		}
-
-		$outcome = $this->sweepConsent(now: $now, hours: $this->consentWaitHours());
-		if ($outcome === null || ($outcome['released'] === 0 && $outcome['failed'] === 0)) {
-			return;
-		}
-
-		$this->logSettled(outcome: $outcome);
-
-	}//end settleConsent()
-
-	/**
-	 * Log how many parked runs a consent sweep released and failed.
-	 *
-	 * @param array{released: int, failed: int} $outcome The sweep outcome.
-	 *
-	 * @return void
-	 */
-	private function logSettled(array $outcome): void {
-		$this->logger->info(
-			message: '[FlowRunWorker] Settled parked runs',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'released' => $outcome['released'],
-				'failed' => $outcome['failed'],
-			]
-		);
-	}//end logSettled()
-
-	/**
-	 * Report runs parked awaiting consent while no sweep can settle them.
-	 *
-	 * @return void
-	 */
-	private function reportParkedWithoutSweep(): void {
-		$parked = $this->mapper->findAwaitingConsent(limit: 1);
-		if ($parked !== []) {
-			$this->logger->error(
-				message: '[FlowRunWorker] Runs are parked awaiting consent but no delegation service is '
-					. 'available to settle them; they will not move.',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-	}//end reportParkedWithoutSweep()
-
-	/**
-	 * How long a run may wait for consent; the default when unset or not positive.
-	 *
-	 * @return int Hours.
-	 */
-	private function consentWaitHours(): int {
-		$hours = $this->intSetting(key: 'flow_consent_wait_hours', default: FlowConsentSweepInterface::DEFAULT_WAIT_HOURS);
-
-		if ($hours <= 0) {
-			$hours = FlowConsentSweepInterface::DEFAULT_WAIT_HOURS;
-		}
-
-		return $hours;
-	}//end consentWaitHours()
-
-	/**
-	 * Run the consent sweep, logging (never throwing) a failure.
-	 *
-	 * @param DateTime $now   The current time.
-	 * @param int      $hours How long a run may wait for consent.
-	 *
-	 * @return array{released: int, failed: int}|null The outcome, null when the sweep failed.
-	 */
-	private function sweepConsent(DateTime $now, int $hours): ?array {
-		try {
-			return $this->consent->sweep(now: $now, waitHours: $hours);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[FlowRunWorker] The consent sweep failed: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-
-			return null;
-		}
-	}//end sweepConsent()
-
-	/**
-	 * Abandon queued runs that waited so long that running them is wrong.
-	 *
-	 * Two things go wrong without this, and only one of them is the obvious
-	 * one.
-	 *
-	 * The obvious one: a queue that only ever drains is a queue that will
-	 * eventually execute a week-old intention. A schedule tick from last
-	 * Tuesday does not catch anything up; it replays a decision against a
-	 * world that has moved on.
-	 *
-	 * The one that actually bites: `hasActiveRun()` counts `queued`, so the
-	 * scheduler's singleton guard ({@see FlowScheduleService}) refuses to fire
-	 * a flow that still has a queued run. One starved run therefore stops that
-	 * flow's ENTIRE schedule, silently and for as long as the run sits there.
-	 * Expiry is what breaks that deadlock — fairness alone would not, because
-	 * a flow whose only run is stuck never gets a second one to be fair to.
-	 *
-	 * @param DateTime $now The current time.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-queue-fairness/spec.md
-	 */
-	private function expireStaleQueued(DateTime $now): void {
-		$hours = $this->intSetting(key: 'flow_run_queued_ttl_hours', default: self::DEFAULT_QUEUED_TTL_HOURS);
-
-		if ($hours <= 0) {
-			return;
-		}
-
-		try {
-			$expired = $this->mapper->expireQueuedBefore(expiry: $this->queuedExpiry(now: $now, hours: $hours));
-			$this->logExpiredQueued(expired: $expired, hours: $hours);
-		} catch (Throwable $e) {
-			// Expiry is housekeeping; it must never cost the pass its ability
-			// to actually run the queue.
-			$this->logger->error(
-				message: '[FlowRunWorker] Queued-run expiry pass failed',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-		}//end try
-
-	}//end expireStaleQueued()
-
-	/**
-	 * The expiry of runs queued for longer than the TTL, with the reason they get.
-	 *
-	 * @param DateTime $now   The current time.
-	 * @param int      $hours The queued TTL in hours.
-	 *
-	 * @return FlowRunQueueExpiry
-	 */
-	private function queuedExpiry(DateTime $now, int $hours): FlowRunQueueExpiry {
-		$reason = sprintf(
-			'Expired: this run waited in the queue for more than %d hours, so whatever it was '
-			. 'meant to do now is no longer what it would do. Retry it to run it again from the start.',
-			$hours
-		);
-
-		$cutoff = (clone $now)->modify('-' . $hours . ' hours');
-		return new FlowRunQueueExpiry(before: $cutoff, reason: $reason, limit: self::EXPIRE_BATCH);
-	}//end queuedExpiry()
-
-	/**
-	 * Log the queued runs an expiry pass expired, if any.
-	 *
-	 * @param array<int, mixed> $expired The expired runs.
-	 * @param int               $hours   The queued TTL in hours.
-	 *
-	 * @return void
-	 */
-	private function logExpiredQueued(array $expired, int $hours): void {
-		if ($expired !== []) {
-			$this->logger->warning(
-				message: '[FlowRunWorker] Expired queued runs that waited past their TTL',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'expired' => count($expired),
-					'ttlHours' => $hours,
-				]
-			);
-		}
-	}//end logExpiredQueued()
-
-	/**
 	 * Advance one run, never letting its failure stop the batch.
 	 *
-	 * The body lives in {@see FlowRunAdvancerInterface} so a synchronous run executes
+	 * The body lives in {@see \OCA\OpenRegister\Service\Flow\FlowRunAdvancerInterface} so a synchronous run executes
 	 * through exactly this path rather than a parallel implementation that
 	 * could drift from it.
 	 *
@@ -843,7 +617,7 @@ class FlowRunWorker extends TimedJob {
 	private function advance(FlowRun $run): void {
 		// Swallowing is deliberate here and NOT in the synchronous path: one
 		// poisoned run must not stop the queue draining for every other flow.
-		$this->advancer->advance(run: $run, rethrow: false);
+		$this->services->advancer->advance(run: $run, rethrow: false);
 
 	}//end advance()
 
@@ -860,7 +634,7 @@ class FlowRunWorker extends TimedJob {
 	 * @spec openspec/specs/flow-runs/spec.md
 	 */
 	private function prune(DateTime $now): void {
-		$days = $this->intSetting(key: 'flow_run_retention_days', default: self::DEFAULT_RETENTION_DAYS);
+		$days = $this->services->intSetting(key: 'flow_run_retention_days', default: self::DEFAULT_RETENTION_DAYS);
 
 		if ($days <= 0) {
 			return;
@@ -899,22 +673,6 @@ class FlowRunWorker extends TimedJob {
 			);
 		}
 	}//end pruneRunsOlderThan()
-
-	/**
-	 * Read an integer tuning setting of the worker.
-	 *
-	 * @param string $key     The app-config key.
-	 * @param int    $default The value when the key is unset.
-	 *
-	 * @return int
-	 */
-	private function intSetting(string $key, int $default): int {
-		return (int)$this->appConfig->getValueString(
-			'openregister',
-			$key,
-			(string)$default
-		);
-	}//end intSetting()
 
 	/**
 	 * Release object locks whose holding run is terminal, gone or expired.
