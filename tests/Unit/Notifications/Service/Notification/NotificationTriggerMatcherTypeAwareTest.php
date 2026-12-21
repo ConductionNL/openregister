@@ -65,14 +65,9 @@ final class NotificationTriggerMatcherTypeAwareTest extends TestCase {
 
 		$this->assertSame($fires, $matcher->matches(['type' => 'created', 'filter' => $filter]));
 	}
+
 	/**
-	 * Two outcomes on one state are separately addressable: a rule on the
-	 * complete action and a rule on the reject action, both leaving the task
-	 * in the same terminal state. A task completed fires only the complete
-	 * rule, a task rejected only the reject rule, because a transition rule is
-	 * addressed by the ACTION, never by the state the action lands on.
-	 *
-	 * @return void
+	 * Spec scenario: a `complete` rule and a `reject` rule both land the task in `completed`; each task fires only its own rule.
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-two-outcomes-on-one-state-are-separately-addressable
 	 */
@@ -81,13 +76,13 @@ final class NotificationTriggerMatcherTypeAwareTest extends TestCase {
 			'onComplete' => ['type' => 'transition', 'action' => 'complete'],
 			'onReject' => ['type' => 'transition', 'action' => 'reject'],
 		];
+		$fired = static function (array $context) use ($rules): array {
+			$matcher = new NotificationTriggerMatcher(trigger: 'transition', context: $context);
 
-		$fired = [];
-		foreach (['t-1' => 'complete', 't-2' => 'reject'] as $task => $action) {
-			$matcher = new NotificationTriggerMatcher(trigger: 'transition', context: ['action' => $action, 'state' => 'completed', 'isTerminal' => true]);
-			$fired[$task] = array_keys(array_filter($rules, static fn (array $rule): bool => $matcher->matches(triggerSpec: $rule)));
-		}
+			return array_keys(array_filter($rules, static fn (array $spec): bool => $matcher->matches(triggerSpec: $spec)));
+		};
 
-		$this->assertSame(['t-1' => ['onComplete'], 't-2' => ['onReject']], $fired);
+		$this->assertSame(['onComplete'], $fired(['action' => 'complete', 'from' => 'active', 'to' => 'completed']));
+		$this->assertSame(['onReject'], $fired(['action' => 'reject', 'from' => 'active', 'to' => 'completed']));
 	}//end testTwoOutcomesOnOneStateAreSeparatelyAddressable()
-}
+}//end class
