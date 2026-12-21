@@ -30602,3 +30602,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T07:39:47Z dd-7 run-end 45m reason:other: or-phpmd-coupling pass done at the 45-min mark (FlowWiring split, #16574 non-draft); remaining unclaimed CBO classes are the statically-called wiring classes lanes:or-phpmd-coupling(#16574)
 - 2026-12-21T07:41:39Z app-portaliq (pool cc-7) READY portaliq#4860 into feature/test-coverage: 4 portal-form-data scenarios with new mutation-checked tests.
 - 2026-12-21T07:45:46Z coordinator (pool merge) MERGED humaniq#1650@84d6c8cf larpinq#1418@1b656c82 opencatalogi#3817@6920f866 shillinq#4083@c8fd5291 
+- 2026-12-21T07:48:00Z cc-7 run-end 31m reason:context-full (coordinator run, openregister#16572 phpseclib fix, portaliq#4859 PtOrder, portaliq#4860 8 scenarios; context large after three lanes, state saved) lanes:coordinator,portal-boards-commonground-1220,app-portaliq
