@@ -2105,41 +2105,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		array $schemas = [],
 		array $registerSchemaPairs = [],
 	): array {
-		// Build table configs for each schema.
-		$tableConfigs = [];
-
-		// Support new register+schema pairs format (multi-register).
-		if (empty($registerSchemaPairs) === false) {
-			foreach ($registerSchemaPairs as $pair) {
-				$pairRegister = $pair['register'];
-				$pairSchema = $pair['schema'];
-				if ($this->existsTableForRegisterSchema(register: $pairRegister, schema: $pairSchema) === false) {
-					continue;
-				}
-
-				$tableName = $this->getTableNameForRegisterSchema(register: $pairRegister, schema: $pairSchema);
-				$tableConfigs[] = [
-					'tableName' => $tableName,
-					'register' => $pairRegister,
-					'schema' => $pairSchema,
-				];
-			}
-		} elseif ($register !== null) {
+		if (empty($registerSchemaPairs) === true && $register !== null) {
 			// Legacy single-register format.
-			foreach ($schemas as $schema) {
-				if ($this->existsTableForRegisterSchema(register: $register, schema: $schema) === false) {
-					continue;
-				}
+			$registerSchemaPairs = $this->pairsOfRegister(register: $register, schemas: $schemas);
+		}
 
-				$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
-				$tableConfigs[] = [
-					'tableName' => $tableName,
-					'register' => $register,
-					'schema' => $schema,
-				];
-			}
-		}//end if
-
+		$tableConfigs = $this->facetTableConfigs(registerSchemaPairs: $registerSchemaPairs);
 		if (empty($tableConfigs) === true) {
 			return [];
 		}
@@ -2152,6 +2123,45 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			query: $query
 		);
 	}//end getSimpleFacetsUnion()
+
+	/**
+	 * The register+schema pairs of one register's schemas.
+	 *
+	 * @param Register $register The register.
+	 * @param array    $schemas  The schemas of that register.
+	 *
+	 * @return array The pairs, each with its register and schema.
+	 */
+	private function pairsOfRegister(Register $register, array $schemas): array {
+		return array_map(
+			static fn ($schema): array => ['register' => $register, 'schema' => $schema],
+			$schemas
+		);
+	}//end pairsOfRegister()
+
+	/**
+	 * The table configuration of every pair that has a table.
+	 *
+	 * @param array $registerSchemaPairs Register/schema pairs.
+	 *
+	 * @return array The table name, register and schema of each existing table.
+	 */
+	private function facetTableConfigs(array $registerSchemaPairs): array {
+		$tableConfigs = [];
+		foreach ($registerSchemaPairs as $pair) {
+			if ($this->existsTableForRegisterSchema(register: $pair['register'], schema: $pair['schema']) === false) {
+				continue;
+			}
+
+			$tableConfigs[] = [
+				'tableName' => $this->getTableNameForRegisterSchema(register: $pair['register'], schema: $pair['schema']),
+				'register' => $pair['register'],
+				'schema' => $pair['schema'],
+			];
+		}
+
+		return $tableConfigs;
+	}//end facetTableConfigs()
 
 	/**
 	 * Search across multiple register+schema tables simultaneously.
@@ -2485,6 +2495,26 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array Raw rows of the requested page.
 	 */
 	private function unionAcrossBatches(MagicUnionBatch $search, array $batches): array {
+		$rows = $this->unionRowsOfBatches(search: $search, batches: $batches);
+		$rows = $this->unionPageInFull(
+			rows: $this->mergeUnionBatchRows(rows: $rows, query: $search->query, textColumns: $search->textColumns),
+			batches: $batches,
+			query: $search->query
+		);
+		$this->logUnionMerged(batches: $batches, rows: $rows);
+
+		return $rows;
+	}//end unionAcrossBatches()
+
+	/**
+	 * The over-fetched rows of every batch; leaves the sum of the batch totals in unionRowTotal.
+	 *
+	 * @param MagicUnionBatch $search  The query and text columns of the search.
+	 * @param array           $batches The pairs split into batches.
+	 *
+	 * @return array Raw rows of all batches, unmerged.
+	 */
+	private function unionRowsOfBatches(MagicUnionBatch $search, array $batches): array {
 		$rows  = [];
 		$total = 0;
 		foreach ($batches as $batch) {
@@ -2497,34 +2527,26 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$this->unionRowTotal = $total;
 
-		$rows = $this->unionPageInFull(
-			rows: $this->mergeUnionBatchRows(rows: $rows, query: $search->query, textColumns: $search->textColumns),
-			batches: $batches,
-			query: $search->query
-		);
-		$this->logUnionMerged(search: $search, batchCount: count($batches), pageSize: count($rows));
-
 		return $rows;
-	}//end unionAcrossBatches()
+	}//end unionRowsOfBatches()
 
 	/**
 	 * Log that a cross-batch union search was merged.
 	 *
-	 * @param MagicUnionBatch $search     The search.
-	 * @param int             $batchCount Number of batches.
-	 * @param int             $pageSize   Rows in the merged page.
+	 * @param array $batches The pairs split into batches.
+	 * @param array $rows    Rows in the merged page.
 	 *
 	 * @return void
 	 */
-	private function logUnionMerged(MagicUnionBatch $search, int $batchCount, int $pageSize): void {
+	private function logUnionMerged(array $batches, array $rows): void {
 		$this->logger->debug(
 			message: '[MagicMapper] Cross-batch union search merged',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'batchCount' => $batchCount,
-				'pairCount' => count($search->registerSchemaPairs),
-				'pageSize' => $pageSize,
+				'batchCount' => count($batches),
+				'pairCount' => array_sum(array_map('count', $batches)),
+				'pageSize' => count($rows),
 			]
 		);
 	}//end logUnionMerged()
@@ -9906,23 +9928,34 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return IQueryBuilder The statement, ready to execute.
 	 */
 	private function emptyingStatement(array $context, bool $hardDelete): IQueryBuilder {
-		$tableName = $context['tableName'];
-		$scope     = [$context['registerId'], $context['schemaId']];
-		$qb        = $this->db->getQueryBuilder();
-		if ($hardDelete === true) {
-			$qb->delete($tableName);
-			$this->whereRegisterAndSchema(qb: $qb, scope: $scope);
-			return $qb;
+		$qb = $this->db->getQueryBuilder();
+		if ($hardDelete === false) {
+			return $this->softDeleteStatement(qb: $qb, context: $context);
 		}
 
-		$qb->update($tableName)->set(
+		$qb->delete($context['tableName']);
+		$this->whereRegisterAndSchema(qb: $qb, scope: [$context['registerId'], $context['schemaId']]);
+
+		return $qb;
+	}//end emptyingStatement()
+
+	/**
+	 * The statement that marks every not yet deleted row of one register+schema table as deleted.
+	 *
+	 * @param IQueryBuilder $qb      The builder to fill.
+	 * @param array         $context The registerId, schemaId and tableName.
+	 *
+	 * @return IQueryBuilder The statement, ready to execute.
+	 */
+	private function softDeleteStatement(IQueryBuilder $qb, array $context): IQueryBuilder {
+		$qb->update($context['tableName'])->set(
 			self::METADATA_PREFIX . 'deleted',
 			$qb->createNamedParameter($this->bulkSoftDeleteMetadata(), \PDO::PARAM_STR)
 		);
-		$this->whereRegisterAndSchema(qb: $qb, scope: $scope);
+		$this->whereRegisterAndSchema(qb: $qb, scope: [$context['registerId'], $context['schemaId']]);
 		// Only soft-delete objects that aren't already soft-deleted.
 		return $qb->andWhere($qb->expr()->isNull(self::METADATA_PREFIX . 'deleted'));
-	}//end emptyingStatement()
+	}//end softDeleteStatement()
 
 	/**
 	 * Restrict a query to the rows of one register and schema.
