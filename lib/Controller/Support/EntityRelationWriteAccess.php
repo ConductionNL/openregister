@@ -41,6 +41,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Write-access verdict for an entity relation's file, object or email subject.
+ *
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
 final class EntityRelationWriteAccess {
 
@@ -150,7 +152,8 @@ final class EntityRelationWriteAccess {
 	 * Every denial path is logged at `info` (expected operator denials)
 	 * or `warning` (lookup failures) so unexpected drift is visible.
 	 *
-	 * @param array{fileId: int|null, objectId: int|null, emailId: int|null, registerId: string|null, schemaId: string|null} $subject The relation's subject ids.
+	 * @psalm-param array{fileId: int|null, objectId: int|null, emailId: int|null, registerId: string|null, schemaId: string|null} $subject
+	 * @param array<string, int|string|null> $subject The relation's subject ids.
 	 * @param string $userId  Acting user UID.
 	 *
 	 * @return bool True when the acting user may write.
@@ -248,7 +251,8 @@ final class EntityRelationWriteAccess {
 	 * back to the magic-mapper's cross-table find, which yields
 	 * `DoesNotExistException` if no match — denied.
 	 *
-	 * @param array{fileId: int|null, objectId: int|null, emailId: int|null, registerId: string|null, schemaId: string|null} $subject The relation's subject ids, with a positive object id.
+	 * @psalm-param array{fileId: int|null, objectId: int|null, emailId: int|null, registerId: string|null, schemaId: string|null} $subject
+	 * @param array<string, int|string|null> $subject The relation's subject ids, with a positive object id.
 	 * @param string $userId  Acting user UID.
 	 *
 	 * @return bool
@@ -333,17 +337,16 @@ final class EntityRelationWriteAccess {
 	/**
 	 * Resolve the relation's object, disambiguated by register and schema when given.
 	 *
-	 * @param array{fileId: int|null, objectId: int|null, emailId: int|null, registerId: string|null, schemaId: string|null} $subject The relation's subject ids, with a positive object id.
+	 * @psalm-param array{fileId: int|null, objectId: int|null, emailId: int|null, registerId: string|null, schemaId: string|null} $subject
+	 * @param array<string, int|string|null> $subject The relation's subject ids, with a positive object id.
 	 *
 	 * @return ObjectEntity|null The object, or null (logged) when any lookup fails.
 	 */
 	private function resolveRelationObject(array $subject): ObjectEntity|null {
-		$registerId = $subject['registerId'];
 		try {
-			return $this->magicMapper->find(
-				identifier: $subject['objectId'],
-				register: ($registerId === null ? null : $this->catalog->registers()->find($registerId)),
-				schema: ($subject['schemaId'] === null ? null : $this->catalog->schemas()->find($subject['schemaId']))
+			return $this->findObject(
+				identifier: (int)$subject['objectId'],
+				scope: ['registerId' => $subject['registerId'], 'schemaId' => $subject['schemaId']]
 			);
 		} catch (\Throwable $e) {
 			$this->warnUnresolved(subject: $subject, error: $e);
@@ -352,9 +355,32 @@ final class EntityRelationWriteAccess {
 	}//end resolveRelationObject()
 
 	/**
+	 * Find an object, in the register and schema the scope names (each looked up only when named).
+	 *
+	 * @param string|int                                            $identifier The object id or uuid.
+	 * @param array{registerId: int|string|null, schemaId: string|null} $scope      The register and schema ids, or null.
+	 *
+	 * @return ObjectEntity The object.
+	 */
+	private function findObject(string|int $identifier, array $scope): ObjectEntity {
+		$register = null;
+		if ($scope['registerId'] !== null) {
+			$register = $this->catalog->registers()->find((string)$scope['registerId']);
+		}
+
+		$schema = null;
+		if ($scope['schemaId'] !== null) {
+			$schema = $this->catalog->schemas()->find($scope['schemaId']);
+		}
+
+		return $this->magicMapper->find(identifier: $identifier, register: $register, schema: $schema);
+	}//end findObject()
+
+	/**
 	 * Log that a relation's object could not be resolved, so the check denies.
 	 *
-	 * @param array{fileId: int|null, objectId: int|null, emailId: int|null, registerId: string|null, schemaId: string|null} $subject The relation's subject ids.
+	 * @psalm-param array{fileId: int|null, objectId: int|null, emailId: int|null, registerId: string|null, schemaId: string|null} $subject
+	 * @param array<string, int|string|null> $subject The relation's subject ids.
 	 * @param \Throwable $error   Why the lookup failed.
 	 *
 	 * @return void
@@ -443,6 +469,11 @@ final class EntityRelationWriteAccess {
 			return null;
 		}
 
+		// Defensively coerce via empty(): the register id may be null or 0 when the link names no register.
+		if ($parent !== null && empty($parent['registerId']) === true) {
+			$parent['registerId'] = null;
+		}
+
 		return $parent;
 	}//end loadEmailParentWithObject()
 
@@ -494,9 +525,7 @@ final class EntityRelationWriteAccess {
 	private function resolveEmailParent(int $emailId, array $parent): ?ObjectEntity {
 		$parentObjectUuid = (string)$parent['objectUuid'];
 		try {
-			// Defensively coerce via empty(): the register id may be null or 0 when the link names no register.
-			$register = (empty($parent['registerId']) === true) ? null : $this->catalog->registers()->find((string)$parent['registerId']);
-			return $this->magicMapper->find(identifier: $parentObjectUuid, register: $register);
+			return $this->findObject(identifier: $parentObjectUuid, scope: ['registerId' => $parent['registerId'], 'schemaId' => null]);
 		} catch (\Throwable $e) {
 			$this->warnDenial(
 				message: '[EntityRelationsController] Email-bound auth check could not resolve parent object, denying',
