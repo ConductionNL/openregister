@@ -36,3 +36,6 @@
 2026-12-21T10:32:13Z cb-1 start
 2026-12-21T10:46:37Z cb-1 end app-filinq green:yes scenarios:n/a perf:0 sig:2 units
 - 2026-12-21T10:46:37Z cb-1 run-end 25m reason:other: sandbox composer setup consumed most of the run, ended after one PR lanes:app-filinq
+2026-12-21T11:31:59Z cb-1 start
+2026-12-21T11:32:34Z cb-1 idle: free lanes need repos this session cannot reach (GitHub scope is openregister and .github only; gh 403 on opencatalogi); app-openregister leased by rn-7, remaining OR work is drift/browser scenarios or stack-bound perf
+- 2026-12-21T11:32:34Z cb-1 run-end 0m reason:other: session GitHub scope only openregister/.github, app-openregister leased (rn-7), perf-openregister has no OR-owned buildable item lanes:none

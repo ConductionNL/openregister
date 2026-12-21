@@ -2045,3 +2045,4 @@
 - 2026-12-21T09:10:58Z cc-5 run-end 8m reason:other: stopped after the cheap unit-testable scenarios of this app were used up and the remaining ones need Jest/Playwright set-up; no other app-lane taken lanes:app-openregister
 2026-12-21T11:10:15Z cc-6 start
 2026-12-21T11:13:06Z cc-6 end app-openregister green:unchecked scenarios:covered +5 perf:0 sig:0
+2026-12-21T11:35:05Z cc-1 start
