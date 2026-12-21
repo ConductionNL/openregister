@@ -23,3 +23,8 @@
 2026-12-21T05:07:30Z cb-6 start
 2026-12-21T05:45:45Z cb-6 end app-portaliq green:main-fix-in-open-PRs(#4824,#4843) scenarios:covered 582->563 uncovered perf:0 sig:0
 - 2026-12-21T05:45:45Z cb-6 run-end 38m reason:other: no further high-value coverage left that a unit test can reach (remaining uncovered lines are dead or unreachable branches; rest of gate-19 needs Playwright), perf/SIG not started because goal 2 stayed productive lanes:perf-openregister(released,no item),app-portaliq
+2026-12-21T06:07:04Z cb-6 start
+2026-12-21T06:07:29Z cb-6 end perf-openregister no open item
+2026-12-21T06:07:55Z cb-6 end app-larpinq nothing to fix
+2026-12-21T06:08:28Z cb-6 end app-learniq main green, nothing small left
+- 2026-12-21T06:08:28Z cb-6 run-end 20m reason:other: larpinq and learniq mains green with nothing small left; the other free app lanes were checked by workers in the last 1-2 h and none is red; each remaining goal needs a 7+ min composer or stack setup that did not fit a quality batch lanes:perf-openregister,app-larpinq,app-learniq

@@ -1,1 +1,1 @@
-2026-12-21T04:33:43Z dd-8 main red fixed in pipelinq#5450 (ObjectEventSilence static run + APCu TTL on CI); 2 SIG units in pipelinq#5451
+2026-12-21T05:57:26Z rn-3 app-pipelinq green:yes scenarios:0 perf:0 sig:3 units (#5456)

@@ -342,3 +342,8 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - Goal 4: pipelinq#5451 (feature/refactor-pipelinq-units-dd8-20261221 -> feature/refactoring, non-draft): BlastService::resolveAudience 22 -> 6 NLOC (+ resolveSegmentAudience 14, withUnsubscribeLink 6), ProvisionContactIdentityNode::field 17 -> 11 (+ valueAt 10). --filter Blast 217 OK, ProvisionContactIdentity 16 OK, phpcs/phpmd clean.
 - Also open: pipelinq#5449 (contract-flag-args importApp consumer, merge after openregister#16550).
 - NEXT units (cc-5 list minus these two): JourneyActionNode::subjectsOf, WebChat ChatAssistant::sources/normalise, WebChatStore::one, Application::boot.
+
+## 2026-12-21T05:57:26Z rn-3 (sonnet, app-pipelinq), goal 4
+- Goal 1: main 61b6051b has no failed checks; #5450 #5449 open non-draft, promotions #5452/#5453 held, rest dependabot.
+- pipelinq#5456 (feature/refactor-units-pipelinq-1221-rn3 -> feature/refactoring, non-draft): ChatAssistant::normalise/sources and WebChatStore::one split. 103 WebChat tests, phpcs/phpmd clean, mutant caught.
+- NEXT units: ChatAssistant::ask, WebChatStore::rows/save, WebChatAssistantTurn::answer (27 NLOC), JourneyActionNode::subjectsOf, Application::boot. phpcs here forbids inline ternaries.
