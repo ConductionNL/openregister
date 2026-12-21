@@ -3270,6 +3270,7 @@ components:
       - ".*/lib/Controller/Support/OAuth2StartParams[.]php"
       - ".*/lib/Controller/Support/OAuth2StartRequest[.]php"
       - ".*/lib/Controller/Support/OAuth2StartRun[.]php"
+      - ".*/lib/Controller/Support/ObjectIntegrationDispatch[.]php"
       - ".*/lib/Controller/Support/ObjectIntegrationRoute[.]php"
       - ".*/lib/Controller/Support/ObjectIntegrationsAccess[.]php"
       - ".*/lib/Controller/Support/ObjectIntegrationsControllerServices[.]php"

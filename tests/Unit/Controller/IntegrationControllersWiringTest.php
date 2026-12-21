@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Controller\IntegrationControllersWiring
  * @uses   \OCA\OpenRegister\Controller\IntegrationsController
  * @uses   \OCA\OpenRegister\Controller\ObjectIntegrationsController
+ * @uses   \OCA\OpenRegister\Controller\Support\ObjectIntegrationDispatch
  * @uses   \OCA\OpenRegister\Controller\Support\IntegrationsControllerServices
  * @uses   \OCA\OpenRegister\Controller\Support\ObjectIntegrationsControllerServices
  * @uses   \OCA\OpenRegister\Controller\Support\ObjectIntegrationsDomain

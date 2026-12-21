@@ -6500,6 +6500,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/OAuth2StartRun[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ObjectIntegrationDispatch[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ObjectIntegrationRoute[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectIntegrationsAccess[.]php$'
