@@ -403,17 +403,26 @@ class FlowRunService implements FlowRunServiceInterface {
 	/**
 	 * The engine's starting point for a pass, dispatching through the run's guard.
 	 *
+	 * A run queued in dry-run mode dispatches through {@see PreviewStepDispatcher},
+	 * which performs the reading steps through the same guarded dispatcher and
+	 * simulates the writers.
+	 *
 	 * @param FlowRunPass  $pass  The run, its pinned flow document and subject.
 	 * @param FlowRunGuard $guard The run's liveness handle.
 	 *
 	 * @return FlowRunStart The start, before its context and streams are attached.
 	 */
 	private function startFor(FlowRunPass $pass, FlowRunGuard $guard): FlowRunStart {
+		$dispatcher = new RegistryStepDispatcher(registry: $this->walk->registry, guard: $guard, scope: $this->identityScope());
+		if ((new FlowRunMode())->of(context: $pass->run->getContext()) === FlowRunMode::DRY_RUN) {
+			$dispatcher = new PreviewStepDispatcher(registry: $this->walk->registry, performer: $dispatcher);
+		}
+
 		return new FlowRunStart(
 			flow: $pass->flow,
 			store: new FlowRunMarkingStore(run: $pass->run),
 			subject: $pass->subject,
-			dispatcher: new RegistryStepDispatcher(registry: $this->walk->registry, guard: $guard, scope: $this->identityScope())
+			dispatcher: $dispatcher
 		);
 	}//end startFor()
 
@@ -2009,7 +2018,11 @@ class FlowRunService implements FlowRunServiceInterface {
 		// merely READS its state should not touch the row on every tick, and a
 		// five-minute schedule makes that difference thousands of writes a week.
 		$this->redactStateWrites(context: $context, secretRef: $secretRef);
-		$this->flowState()->persist(run: $run, context: $context);
+		// A dry run leaves the flow's state as it found it, so the real run after it starts where this one did.
+		if ((new FlowRunMode())->of(context: $context) !== FlowRunMode::DRY_RUN) {
+			$this->flowState()->persist(run: $run, context: $context);
+		}
+
 		$context = $this->withoutLiveEntries(context: $context);
 
 		$this->keepResumeSlots(context: $context, status: (string)($result['status'] ?? FlowRun::STATUS_FAILED));

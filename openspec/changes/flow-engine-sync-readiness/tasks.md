@@ -1,0 +1,19 @@
+# Tasks: flow-engine-sync-readiness
+
+## WP1a: run and measure a sync
+
+- [x] 1.1 `IFlowReadOnly` marker; `PreviewStepDispatcher` performs read-only steps (through the run's own dispatcher when there is one) and simulates `IFlowWriteSimulation` writers; `object-read` is read-only (REQ-FESR-001, REQ-FESR-002)
+- [x] 1.2 Stored dry run: `dryRun` on the test-run endpoint, `context.mode = dry-run`, flow state not persisted (REQ-FESR-003)
+- [x] 1.3 object-write `keep` (`ObjectWriteKeep`, KeptFields fixtures) (REQ-FESR-010)
+- [x] 1.4 object-write `compare: semantic` (`ObjectWriteCompare`, PayloadDiff fixtures); an unchanged object is not written (REQ-FESR-011)
+- [x] 1.5 Per-item `_write` under `itemOutcomes`, step report `outcomes` (REQ-FESR-012)
+- [x] 1.6 object-write `lifecycle: import` through the historic-import scope and the off-edge move (REQ-FESR-013)
+- [x] 1.7 `FlowRun.summary` and `mode` (REQ-FESR-020)
+- [x] 1.7a One dry-run flag on every node call context, `FlowRunMode::isDryRun()` (REQ-FESR-004)
+- [x] 1.8 A create over a soft-deleted row writes only the new object (REQ-FESR-030)
+- [x] 1.9 PHPUnit: ObjectWriteKeepTest, ObjectWriteCompareTest, ObjectWriteNodeSyncTest (with an engine-level read then write dry run), PreviewStepDispatcherSyncTest, FlowWriteOutcomesTest, MagicTombstoneReuseTest
+- [ ] 1.10 Live check on a scratch stack: a dry run of a synthetic read then upsert flow, then the real run twice (second run all unchanged), then delete one object and run again (re-created, no leftover fields)
+
+## WP1b: nodes and triggers
+
+Added by the WP1b pull request.

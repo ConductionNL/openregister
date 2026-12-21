@@ -1,0 +1,144 @@
+<?php
+
+/**
+ * Tests for the dry run of a sync: reading steps are performed, writers simulated.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Flow
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
+
+use OCA\OpenRegister\Service\Flow\FlowItems;
+use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
+use OCA\OpenRegister\Service\Flow\FlowStepDispatcher;
+use OCA\OpenRegister\Service\Flow\FlowStepReport;
+use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
+use OCA\OpenRegister\Service\Flow\IFlowNode;
+use OCA\OpenRegister\Service\Flow\IFlowReadOnly;
+use OCA\OpenRegister\Service\Flow\IFlowWriteSimulation;
+use OCA\OpenRegister\Service\Flow\PreviewStepDispatcher;
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
+
+require_once __DIR__ . '/PreviewStepDispatcherTest.php';
+
+/**
+ * A node that reads a source.
+ */
+class DryRunReadingNode extends DryRunCountingNode implements IFlowReadOnly {
+}
+
+/**
+ * A writer that says what it would do: an item with `exists` would be updated, any other created.
+ */
+class DryRunSimulatingWriter extends DryRunCountingNode implements IFlowWriteSimulation {
+	public int $simulations = 0;
+
+	public bool $refuse = false;
+
+	public function simulate(FlowNodeCall $call): array {
+		$this->simulations++;
+		if ($this->refuse === true) {
+			throw new RuntimeException('no acting identity');
+		}
+
+		return array_map(
+			static function (array $item): array {
+				$outcome = 'created';
+				if (($item['json']['exists'] ?? false) === true) {
+					$outcome = 'updated';
+				}
+
+				return FlowItems::item(json: $item['json'] + ['_write' => (new FlowWriteOutcomes())->record(outcome: $outcome)]);
+			},
+			$call->items
+		);
+	}
+}
+
+/**
+ * A performer that records what it was handed.
+ */
+class DryRunRecordingPerformer implements FlowStepDispatcher {
+	public array $steps = [];
+
+	public function dispatch(array $step, array $items, array $context): array {
+		$this->steps[] = (string)$step['id'];
+		return $items;
+	}
+}
+
+class PreviewStepDispatcherSyncTest extends TestCase {
+	private function registry(array $nodes): FlowNodeRegistry {
+		$registry = $this->createMock(FlowNodeRegistry::class);
+		$registry->method('get')->willReturnCallback(static fn (string $type): IFlowNode => $nodes[$type]);
+		return $registry;
+	}
+
+	public function testAReadOnlyStepIsPerformed(): void {
+		$read = new DryRunReadingNode('read');
+		$dispatcher = new PreviewStepDispatcher(registry: $this->registry(['read' => $read]));
+
+		$out = $dispatcher->dispatch(step: ['id' => 'r', 'type' => 'read'], items: [FlowItems::item(json: ['a' => 1])], context: []);
+
+		self::assertSame(1, $read->runs);
+		self::assertTrue($out[0]['json']['touched']);
+		self::assertTrue($dispatcher->previews()['r']['performed']);
+	}
+
+	public function testAPerformedStepGoesThroughTheRunsOwnDispatcher(): void {
+		$performer = new DryRunRecordingPerformer();
+		$read = new DryRunReadingNode('read');
+		$dispatcher = new PreviewStepDispatcher(registry: $this->registry(['read' => $read, 'write' => new DryRunSimulatingWriter('write')]), performer: $performer);
+
+		$dispatcher->dispatch(step: ['id' => 'r', 'type' => 'read'], items: [], context: []);
+		$dispatcher->dispatch(step: ['id' => 'w', 'type' => 'write'], items: [], context: []);
+
+		self::assertSame(['r'], $performer->steps, 'only the performed step reaches the real dispatcher');
+		self::assertSame(0, $read->runs);
+	}
+
+	public function testAWriterIsSimulatedAndItsOutcomesReported(): void {
+		$writer = new DryRunSimulatingWriter('write');
+		$report = new FlowStepReport();
+		$dispatcher = new PreviewStepDispatcher(registry: $this->registry(['write' => $writer]));
+
+		$out = $dispatcher->dispatch(
+			step: ['id' => 'w', 'type' => 'write'],
+			items: [FlowItems::item(json: ['exists' => true]), FlowItems::item(json: ['exists' => false])],
+			context: [FlowStepReport::CONTEXT_KEY => $report]
+		);
+
+		self::assertSame(0, $writer->runs, 'a simulated writer is never executed');
+		self::assertSame(['updated', 'created'], [$out[0]['json']['_write']['outcome'], $out[1]['json']['_write']['outcome']]);
+		self::assertSame(1, $report->take()['outcomes']['created']);
+		self::assertTrue($dispatcher->previews()['w']['simulated']);
+		self::assertSame(1, $dispatcher->previews()['w']['outcomes']['updated']);
+	}
+
+	public function testAWriterThatCannotDecideIsDescribedInstead(): void {
+		$writer = new DryRunSimulatingWriter('write');
+		$writer->refuse = true;
+		$dispatcher = new PreviewStepDispatcher(registry: $this->registry(['write' => $writer]));
+		$items = [FlowItems::item(json: ['a' => 1])];
+
+		$out = $dispatcher->dispatch(step: ['id' => 'w', 'type' => 'write'], items: $items, context: []);
+
+		self::assertSame($items, $out);
+		self::assertFalse($dispatcher->previews()['w']['performed']);
+		self::assertSame('no acting identity', $dispatcher->previews()['w']['notSimulated']);
+	}
+}

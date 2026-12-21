@@ -38,6 +38,8 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use JsonSerializable;
 use OCA\OpenRegister\Db\FlowRun\FlowRunFieldTypes;
+use OCA\OpenRegister\Service\Flow\FlowRunMode;
+use OCA\OpenRegister\Service\Flow\FlowRunOutcomeSummary;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -505,7 +507,8 @@ class FlowRun extends Entity implements JsonSerializable {
 	public function jsonSerializeSummary(?string $outcome=null): array {
 		$data = array_diff_key(
 			$this->jsonSerialize(),
-			array_flip(['marking', 'placeItems', 'items', 'context', 'log'])
+			// `mode` and `summary` are read from the context and the log, which a listing does not load.
+			array_flip(['marking', 'placeItems', 'items', 'context', 'log', 'mode', 'summary'])
 		);
 		$data['outcome'] = ($outcome ?? $this->getOutcome());
 
@@ -533,6 +536,11 @@ class FlowRun extends Entity implements JsonSerializable {
 	/**
 	 * The serialised fields that never go out as null, each in its fixed shape.
 	 *
+	 * `mode` says whether the run executed or was a dry run, and `summary` rolls
+	 * the step outcomes of the log up, in total and per step.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-run-outcome-summary/spec.md#requirement-a-run-rolls-up-the-outcomes-of-its-steps-req-fesr-020
+	 *
 	 * @return array<string, mixed> The defaulted fields.
 	 */
 	private function defaultedJson(): array {
@@ -550,6 +558,8 @@ class FlowRun extends Entity implements JsonSerializable {
 			// CI, where the Newman collection read `[]` and could not tell an
 			// empty set from a wrong type.
 			'subjects' => (object)($this->subjects ?? []),
+			'mode' => (new FlowRunMode())->of(context: $this->context),
+			'summary' => (new FlowRunOutcomeSummary())->summarize(log: ($this->log ?? [])),
 		];
 	}//end defaultedJson()
 }//end class

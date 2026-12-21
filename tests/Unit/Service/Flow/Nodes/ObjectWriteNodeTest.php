@@ -989,6 +989,15 @@ class ObjectWriteNodeTest extends TestCase {
 					'updated' => ['count' => 1],
 					'deleted' => ['count' => 0],
 				],
+				'outcomes' => [
+					'created' => 1,
+					'updated' => 1,
+					'unchanged' => 0,
+					'kept' => 0,
+					'deleted' => 0,
+					'skipped' => 0,
+					'failed' => 0,
+				],
 			],
 			$report->take()
 		);
@@ -1167,6 +1176,15 @@ class ObjectWriteNodeTest extends TestCase {
 					'updated' => ['count' => 0],
 					'deleted' => ['count' => 2],
 				],
+				'outcomes' => [
+					'created' => 0,
+					'updated' => 0,
+					'unchanged' => 0,
+					'kept' => 0,
+					'deleted' => 2,
+					'skipped' => 0,
+					'failed' => 0,
+				],
 			],
 			$report->take()
 		);
@@ -1205,6 +1223,15 @@ class ObjectWriteNodeTest extends TestCase {
 					'created' => ['count' => 0],
 					'updated' => ['count' => 0],
 					'deleted' => ['count' => 0],
+				],
+				'outcomes' => [
+					'created' => 0,
+					'updated' => 0,
+					'unchanged' => 0,
+					'kept' => 0,
+					'deleted' => 0,
+					'skipped' => 0,
+					'failed' => 1,
 				],
 			],
 			$report->take()
@@ -1699,6 +1726,13 @@ class ObjectWriteNodeTest extends TestCase {
 				// later step can attach its task to it by that name. Empty records
 				// nothing: the subject set is declared, never derived.
 				'subjectRole',
+				// The sync options: what a save keeps from the stored object, whether an
+				// unchanged object is written, how a lifecycle state is written, and
+				// whether every item carries its outcome.
+				'keep',
+				'compare',
+				'lifecycle',
+				'itemOutcomes',
 			],
 			$this->node->configKeys()
 		);

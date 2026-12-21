@@ -117,6 +117,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableTarget;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
+use OCA\OpenRegister\Db\MagicMapper\MagicTombstoneReuse;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionArm;
 use OCA\OpenRegister\Db\MagicMapper\UnionPageLayout;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch;
@@ -3924,8 +3925,15 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$write->uuid = $write->row[self::METADATA_PREFIX . 'uuid'];
 
 		try {
-			if ($this->findObjectInRegisterSchemaTable(uuid: $write->uuid, tableName: $write->tableName) === null) {
+			$stored = $this->findObjectInRegisterSchemaTable(uuid: $write->uuid, tableName: $write->tableName);
+			if ($stored === null) {
 				return $this->insertClaimedRow(write: $write);
+			}
+
+			// A create over a soft-deleted row writes the new object, not the deleted one's leftovers.
+			// A claim or a live-row-only write keeps its refusal: neither may bring a deleted row back.
+			if ($write->failIfExists === false && isset($this->liveRowOnlyWrites[(string)$write->uuid]) === false) {
+				$write->row = (new MagicTombstoneReuse())->rowOver(stored: $stored, row: $write->row);
 			}
 
 			return $this->updateFoundRow(write: $write);
