@@ -83,6 +83,64 @@ class InjectableSecretWriter {
 	}//end write()
 
 	/**
+	 * Set and unset fields of the credential's JSON document, read and written under one lock.
+	 *
+	 * The read happens inside the lock, so no other rewrite or field update of
+	 * this credential can land between the read and the write. A caller that
+	 * passes the version it read is refused when the document changed since.
+	 * When the lock is held, this waits briefly for it once before refusing.
+	 *
+	 * @param CredentialSlot          $slot    Where the credential's secret is stored.
+	 * @param CredentialFieldChanges  $changes The fields to set and unset.
+	 * @param callable(): (string|null) $read  Reads the stored document.
+	 *
+	 * @return string The version of the new document.
+	 *
+	 * @throws CredentialFieldConflictException When another write holds the lock or the document changed since it was read.
+	 * @throws CredentialAccessDeniedException  When the stored value is not a JSON object, or a personal credential has no owner.
+	 *
+	 * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
+	 */
+	public function updateFields(CredentialSlot $slot, CredentialFieldChanges $changes, callable $read): string {
+		if ($this->acquireOrWait(uuid: $slot->uuid) === false) {
+			throw new CredentialFieldConflictException(message: 'Another write of this credential is in progress; read it again.');
+		}
+
+		try {
+			$current = $read();
+			if ($changes->expectedVersion !== null
+				&& hash_equals($changes->versionOf(document: $current), $changes->expectedVersion) === false
+			) {
+				throw new CredentialFieldConflictException(message: 'The credential changed since it was read; read it again.');
+			}
+
+			$next = $changes->apply(document: $current);
+			$this->put(uuid: $slot->uuid, secret: $next, scope: $slot->scope, owner: $slot->owner);
+
+			return $changes->versionOf(document: $next);
+		} finally {
+			$this->lock->release(credentialId: $slot->uuid);
+		}
+	}//end updateFields()
+
+	/**
+	 * Take the credential's lock, or wait once for its holder and try again.
+	 *
+	 * @param string $uuid The credential uuid.
+	 *
+	 * @return boolean True when this caller now holds the lock.
+	 */
+	private function acquireOrWait(string $uuid): bool {
+		if ($this->lock->acquire(credentialId: $uuid, ttlSeconds: self::LOCK_TTL_SECONDS) === true) {
+			return true;
+		}
+
+		$this->lock->waitForRelease(credentialId: $uuid);
+
+		return $this->lock->acquire(credentialId: $uuid, ttlSeconds: self::LOCK_TTL_SECONDS);
+	}//end acquireOrWait()
+
+	/**
 	 * One store write, into the owner's vault for a personal secret when the store keys by user.
 	 *
 	 * @param string $uuid   The vault key.
