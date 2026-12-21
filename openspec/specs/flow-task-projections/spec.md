@@ -94,6 +94,7 @@ assignee-addressed notification.
 - **WHEN** the offer verb succeeds
 - **THEN** all four members MUST receive the offer notification
 - **AND** no notification MUST name an assignee, because there is none
+- @e2e exclude recipient resolution with no screen of its own; asserted by phpunit:Notifications\Service\Notification\TaskPoolRecipientResolverTest::testAllFourMembersAndNobodyElse and Notifications\Service\Notification\TaskNotificationRulesTest::testTheOfferRuleGoesToThePoolAndNamesNoAssignee
 
 #### Scenario: Two outcomes on one state are separately addressable
 
