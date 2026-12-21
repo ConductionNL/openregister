@@ -163,3 +163,4 @@ bom-*.cdx.json
 
 # Generated OpenAPI document scripts/lint-oas.sh writes and lints.
 oas-ci.json
+.wp10-logs/

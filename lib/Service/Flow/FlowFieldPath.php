@@ -54,9 +54,32 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 /**
- * Writes a value into a record at a dotted path.
+ * Writes a value into a record at a dotted path, and reads one back.
  */
 final class FlowFieldPath {
+
+	/**
+	 * The value at a dotted path, or null when any segment is missing.
+	 *
+	 * @param array  $json The record.
+	 * @param string $path The dotted path.
+	 *
+	 * @return mixed The value, or null.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-item-aggregation/spec.md
+	 */
+	public static function read(array $json, string $path): mixed {
+		$cursor = $json;
+		foreach (explode('.', $path) as $segment) {
+			if (is_array($cursor) === false || array_key_exists($segment, $cursor) === false) {
+				return null;
+			}
+
+			$cursor = $cursor[$segment];
+		}
+
+		return $cursor;
+	}//end read()
 
 	/**
 	 * Write a value at a dotted path, creating the containers it needs.

@@ -6786,25 +6786,20 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * Locks an object to prevent concurrent modifications.
      *
-     * @param PublishedLockRequest $request  The object, process, duration and flow run step of the lock. A
-     *                                       run-scoped lock refuses every other caller including the run's
-     *                                       own runAs user.
-     * @param bool                 $advisory When true, treat the identifier as a synthetic
-     *                                       pre-creation key and take the appConfig-backed
-     *                                       advisory lock without scanning object tables
+     * @param PublishedLockRequest $request The object, process, duration, flow run step and advisory flag of
+     *                                      the lock. A run-scoped lock refuses every other caller including
+     *                                      the run's own runAs user.
      *
      * @return array Lock information
      *
      * @throws \Exception If lock operation fails
      *
-     * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The advisory flag mirrors the lock handler.
-     *
      * @spec exclude One-line delegation to lock handler; lock behavior owned by object-lifecycle.
      */
     #[\Override]
-    public function lockObject(PublishedLockRequest $request, bool $advisory=false): array
+    public function lockObject(PublishedLockRequest $request): array
     {
-        return $this->lockHandler->lock(request: $request, advisory: $advisory);
+        return $this->lockHandler->lock(request: $request);
     }//end lockObject()
 
     /**
@@ -6911,6 +6906,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * - Memory usage: ~40% reduction
      * - Time complexity: O(N*M*P) → O(N*M)
      * - Processing speed: 2-3x faster for large datasets
+     *
+     * Update semantics: a row whose uuid names a stored object updates it with
+     * the properties the row carries (an explicit null clears one) and keeps
+     * every property the row omits, whatever else is in the batch (the result
+     * says `updateMode: "merge"`). saveObject() replaces instead and
+     * patchObject() merges. Properties the schema does not declare are not
+     * stored; the result lists them per uuid under `droppedProperties`.
      *
      * @param array                    $objects       Array of objects in serialized format
      * @param PublishedBulkSaveOptions $options       The register and schema for rows that name none (optional

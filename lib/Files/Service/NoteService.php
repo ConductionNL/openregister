@@ -489,6 +489,7 @@ class NoteService implements NoteServiceInterface {
 		}
 
 		$this->applyAudience(comment: $comment, groups: $audience);
+		(new NoteExternalId())->apply(comment: $comment, externalId: $draft->externalId());
 	}//end applyDraft()
 
 	/**
@@ -933,7 +934,8 @@ class NoteService implements NoteServiceInterface {
 			'actorDisplayName' => $this->actorDisplayName(actorId: $actorId),
 			'createdAt' => $comment->getCreationDateTime()->format('c'),
 			'isCurrentUser' => $this->isCurrentUser(actorId: $actorId),
-		] + $this->accessFields(comment: $comment) + self::UNEDITED + $this->replies()->fields(comment: $comment, knownIds: $knownIds);
+		] + $this->accessFields(comment: $comment) + self::UNEDITED + $this->replies()->fields(comment: $comment, knownIds: $knownIds)
+			+ (new NoteExternalId())->field(comment: $comment);
 	}//end commentToArray()
 
 	/**
