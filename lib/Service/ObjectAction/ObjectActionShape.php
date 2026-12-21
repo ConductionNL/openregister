@@ -41,6 +41,25 @@ use OCA\OpenRegister\Service\Flow\FlowNextHint;
 final class ObjectActionShape {
 
 	/**
+	 * The refusals one declared action earns, from its key and entry and the schema's rules.
+	 *
+	 * @param string                    $key           The action key.
+	 * @param array<string, mixed>      $definition    The declared entry.
+	 * @param array<string, mixed>      $lifecycle     The schema lifecycle; [] skips the transition check.
+	 * @param array<string, mixed>|null $authorization The schema's authorization block, or null.
+	 *
+	 * @return list<string> The refusals.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+	 */
+	public static function refusalsOf(string $key, array $definition, array $lifecycle, ?array $authorization): array {
+		return self::refusals(
+			action: new ObjectActionEntry(key: $key, definition: $definition),
+			rules: new SchemaRules(lifecycle: $lifecycle, authorization: $authorization)
+		);
+	}//end refusalsOf()
+
+	/**
 	 * The refusals one declared action earns.
 	 *
 	 * @param ObjectActionEntry $action The action key and its declared entry.
