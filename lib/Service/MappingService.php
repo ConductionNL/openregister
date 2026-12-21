@@ -433,8 +433,9 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	 * @param MappingRun $run The mapping recipe (named in the error) and the input rendered against.
 	 * @param int|string $key The output key whose rule is the template, named in the error.
 	 *
-	 * A rule that is one variable or one function call keeps the value's native
-	 * type ({@see MappingNativeValue}); any other rule renders to a string.
+	 * A rule that is one variable or one function call keeps a list or object
+	 * as it is, and every type under `structured()` ({@see MappingNativeValue});
+	 * any other value renders to a string.
 	 *
 	 * @return mixed The value, or the rendered text with HTML entities decoded.
 	 *
@@ -449,7 +450,8 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 			if ($expression !== null) {
 				return $this->nativeValue->evaluate(
 					template: $this->getCachedTemplate(templateString: $this->nativeValue->capturingTemplate(expression: $expression)),
-					context: $run->input
+					context: $run->input,
+					keepScalars: $this->nativeValue->isExplicit(expression: $expression)
 				);
 			}
 

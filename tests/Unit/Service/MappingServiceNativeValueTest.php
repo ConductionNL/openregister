@@ -37,8 +37,8 @@ use Psr\Log\LoggerInterface;
 use Twig\TwigFunction;
 
 /**
- * A rule that is one variable or one function call keeps its native type;
- * every other rule stays a string; contributed names clash loudly.
+ * A list or object from one variable or call keeps its form, structured()
+ * keeps any type, every other value stays a string, and names clash loudly.
  *
  * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md
  */
@@ -114,25 +114,24 @@ class MappingServiceNativeValueTest extends TestCase {
 			'object variable' => ['{{ owner }}', ['name' => 'Ada', 'roles' => ['admin']]],
 			'nested path' => ['{{ owner.roles }}', ['admin']],
 			'bracket path' => ["{{ owner['name'] }}", 'Ada'],
-			'int' => ['{{ count }}', 3],
-			'float' => ['{{ ratio }}', 0.5],
-			'bool true' => ['{{ active }}', true],
-			'bool false' => ['{{ archived }}', false],
-			'null' => ['{{ missing }}', null],
-			'undefined is null' => ['{{ nowhere.at.all }}', null],
 			'whitespace control' => ['{{- tags -}}', ['a', 'b']],
-			'surrounding blanks' => ["  {{ count }}\n", 3],
+			'surrounding blanks' => ["  {{ tags }}\n", ['a', 'b']],
 			'function list' => ['{{ split(body) }}', ['one', 'two', 'three']],
 			'function nested' => ['{{ pack(owner, tags) }}', ['who' => ['name' => 'Ada', 'roles' => ['admin']], 'what' => ['a', 'b']]],
-			'function bool' => ['{{ isEven(count) }}', false],
-			'string variable decoded' => ['{{ title }}', 'R&D'],
-			'explicit structured' => ['{{ structured(tags|merge(["c"])) }}', ['a', 'b', 'c']],
-			'explicit structured int' => ['{{ structured(count + 1) }}', 4],
+			'explicit list' => ['{{ structured(tags|merge(["c"])) }}', ['a', 'b', 'c']],
+			'explicit int' => ['{{ structured(count) }}', 3],
+			'explicit int expression' => ['{{ structured(count + 1) }}', 4],
+			'explicit float' => ['{{ structured(ratio) }}', 0.5],
+			'explicit bool true' => ['{{ structured(active) }}', true],
+			'explicit bool false' => ['{{ structured(isEven(count)) }}', false],
+			'explicit null' => ['{{ structured(missing) }}', null],
+			'explicit undefined is null' => ['{{ structured(nowhere.at.all) }}', null],
+			'explicit string decoded' => ['{{ structured(title) }}', 'R&D'],
 		];
 	}
 
 	#[DataProvider('nativeRules')]
-	public function testASingleExpressionKeepsItsNativeType(string $rule, mixed $expected): void {
+	public function testAStructuredValueKeepsItsType(string $rule, mixed $expected): void {
 		$service = $this->serviceWith(
 			[
 				[new TwigFunction('split', static fn (string $text): array => explode(' ', $text)), 'tests'],
@@ -149,6 +148,14 @@ class MappingServiceNativeValueTest extends TestCase {
 	 */
 	public static function stringRules(): array {
 		return [
+			'int variable' => ['{{ count }}', '3'],
+			'float variable' => ['{{ ratio }}', '0.5'],
+			'bool true variable' => ['{{ active }}', '1'],
+			'bool false variable' => ['{{ archived }}', ''],
+			'null variable' => ['{{ missing }}', ''],
+			'undefined variable' => ['{{ nowhere.at.all }}', ''],
+			'bool function' => ['{{ isEven(count) }}', ''],
+			'string variable decoded' => ['{{ title }}', 'R&D'],
 			'text around' => ['n={{ count }}', 'n=3'],
 			'two expressions' => ['{{ count }}{{ count }}', '33'],
 			'filter' => ['{{ count|abs }}', '3'],
@@ -245,6 +252,6 @@ class MappingServiceNativeValueTest extends TestCase {
 		$output = $this->map($service, ['a' => '{{ twice() }}', 'b' => '{{ max(1, 5) }}']);
 
 		$this->assertSame('from-first', $output['a']);
-		$this->assertSame(5, $output['b']);
+		$this->assertSame('5', $output['b']);
 	}
 }

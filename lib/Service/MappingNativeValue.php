@@ -33,14 +33,15 @@ use Twig\TwigFunction;
 use UnexpectedValueException;
 
 /**
- * Keeps the native type of a mapping rule that is a single variable or function call.
+ * Keeps the structured value of a mapping rule that is a single variable or function call.
  *
  * A rule such as `{{ textChunks(body, 9) }}` or `{{ item.tags }}` is one
- * expression with nothing around it, so its value lands in the output as it
- * is: a list, an object, an int, a bool or null. Any other template (text
- * around the expression, a filter, an operator) renders to a string as before.
- * `structured(<any expression>)` is a single function call, so wrapping an
- * expression in it asks for its native value explicitly.
+ * expression with nothing around it, so a list or object it gives lands in the
+ * output as it is. A scalar stays the text it renders to, because shipped
+ * mappings feed `{{ id }}` into string-typed properties. `structured(<any
+ * expression>)` asks for the native value of anything, an int, a bool or null
+ * included. Any other template (text around the expression, a filter, an
+ * operator) renders to a string as before.
  *
  * The value is read by rendering the expression as the argument of a capture
  * function, so it is compiled from the same source and checked by the same
@@ -136,13 +137,16 @@ final class MappingNativeValue {
 	/**
 	 * Render a capturing template and return the value it captured.
 	 *
-	 * A string is HTML-entity decoded exactly as a rendered rule is, and a
-	 * JSON-shaped object becomes an array. The sandbox has already refused an
-	 * object that converts to a string and turned an iterator into an array, so
-	 * any other object has no form and fails.
+	 * A list or object always keeps its form. A scalar or null keeps its type
+	 * only when the rule asked for it with `structured()`; otherwise it becomes
+	 * the text the rule renders today (`3` as `"3"`, true as `"1"`, null as
+	 * `""`), so a string-typed target property keeps receiving a string.
+	 * The sandbox has already refused an object that converts to a string and
+	 * turned an iterator into an array; any other object has no form and fails.
 	 *
-	 * @param TemplateWrapper      $template The capturing template.
-	 * @param array<string, mixed> $context  The input it renders against.
+	 * @param TemplateWrapper      $template    The capturing template.
+	 * @param array<string, mixed> $context     The input it renders against.
+	 * @param bool                 $keepScalars Whether a scalar keeps its type (an explicit `structured()`).
 	 *
 	 * @return mixed The expression's value.
 	 *
@@ -150,7 +154,7 @@ final class MappingNativeValue {
 	 *
 	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
 	 */
-	public function evaluate(TemplateWrapper $template, array $context): mixed {
+	public function evaluate(TemplateWrapper $template, array $context, bool $keepScalars): mixed {
 		$this->captured[] = null;
 		try {
 			$template->render($context);
@@ -158,8 +162,45 @@ final class MappingNativeValue {
 			$value = array_pop($this->captured);
 		}
 
-		return $this->normalise(value: $value);
+		$value = $this->normalise(value: $value);
+		if ($keepScalars === true || is_array($value) === true) {
+			return $value;
+		}
+
+		return $this->asText(value: $value);
 	}//end evaluate()
+
+	/**
+	 * Whether a rule's expression asks for its native value with `structured()`.
+	 *
+	 * @param string $expression The expression source.
+	 *
+	 * @return bool True for a `structured(...)` call.
+	 *
+	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+	 */
+	public function isExplicit(string $expression): bool {
+		return preg_match('/^structured\s*\(/', $expression) === 1;
+	}//end isExplicit()
+
+	/**
+	 * A scalar or null as Twig prints it.
+	 *
+	 * @param mixed $value The scalar.
+	 *
+	 * @return string The printed text.
+	 */
+	private function asText(mixed $value): string {
+		if ($value === true) {
+			return '1';
+		}
+
+		if ($value === null || $value === false) {
+			return '';
+		}
+
+		return (string)$value;
+	}//end asText()
 
 	/**
 	 * A captured value as it lands in the mapped output.

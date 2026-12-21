@@ -2,14 +2,18 @@
 
 ### Requirement: A single-expression rule keeps its native type
 
-The mapping engine SHALL give a rule whose whole value, trimmed, is one `{{ }}` holding a single variable path (`name`, `a.b`, `a['b']`) or a single function call the value of that expression, with its native type: a list, an object (as an associative array), an int, a float, a bool or null. Every other rule SHALL render to a string as before. The function `structured(expr)` SHALL return its argument, so any expression wrapped in it keeps its native type. The expression SHALL be checked by the same sandbox policy as a rendered rule.
+When a rule's whole value, trimmed, is one `{{ }}` holding a single variable path (`name`, `a.b`, `a['b']`) or a single function call, and the expression's value is a list or an object, the mapping engine SHALL put that value in the output as a list or associative array. A scalar or null from such a rule SHALL render to the same text as before. The function `structured(expr)` SHALL return its argument, and a rule that is one `structured()` call SHALL keep its value's native type, scalars and null included. Every other rule SHALL render to a string as before. The expression SHALL be checked by the same sandbox policy as a rendered rule.
 
 #### Scenario: A function returning a list lands as a list
 - **WHEN** a rule is `{{ textChunks(body, 9) }}` and the function returns `["one", "two"]`
 - **THEN** the output key holds the list `["one", "two"]`, with no `json_encode` filter and no `jsonToArray` cast.
 
-#### Scenario: Scalars and null keep their type
+#### Scenario: Scalars stay text unless asked for
 - **WHEN** rules are `{{ count }}`, `{{ active }}` and `{{ missing }}` over input `count: 3`, `active: true` and no `missing`
+- **THEN** the output holds `"3"`, `"1"` and `""`, as before.
+
+#### Scenario: structured() keeps scalars and null
+- **WHEN** rules are `{{ structured(count) }}`, `{{ structured(active) }}` and `{{ structured(missing) }}` over the same input
 - **THEN** the output holds `3`, `true` and `null`.
 
 #### Scenario: A template with text stays a string
