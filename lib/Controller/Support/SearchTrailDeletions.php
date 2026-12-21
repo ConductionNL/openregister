@@ -71,24 +71,35 @@ final class SearchTrailDeletions {
 	 */
 	public function multipleDeletionOutcome(array $ids): array {
 		$deleted = 0;
-		$failed  = 0;
 		foreach ($ids as $id) {
-			if (is_numeric($id) === false) {
-				$failed++;
-				continue;
-			}
-
-			try {
-				$this->searchTrailMapper->delete($this->searchTrailMapper->find((int)$id));
-				$deleted++;
-			} catch (DoesNotExistException $e) {
-				$failed++;
-			}
+			$deleted += (int) $this->deletedOne(id: $id);
 		}
 
+		$failed  = count($ids) - $deleted;
 		$message = sprintf('%d search trail(s) deleted, %d failed', $deleted, $failed);
 		return ['success' => true, 'results' => ['deleted' => $deleted, 'failed' => $failed, 'message' => $message], 'message' => $message];
 	}//end multipleDeletionOutcome()
+
+	/**
+	 * Deletes one search trail of a list.
+	 *
+	 * @param mixed $id The id as the request named it; not numeric counts as failed.
+	 *
+	 * @return bool Whether it was deleted; a missing search trail is not.
+	 */
+	private function deletedOne(mixed $id): bool {
+		if (is_numeric($id) === false) {
+			return false;
+		}
+
+		try {
+			$this->searchTrailMapper->delete($this->searchTrailMapper->find((int)$id));
+		} catch (DoesNotExistException $e) {
+			return false;
+		}
+
+		return true;
+	}//end deletedOne()
 
 	/**
 	 * The clear-all outcome.

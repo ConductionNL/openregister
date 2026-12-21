@@ -10,7 +10,6 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use DateTime;
 use OCA\OpenRegister\Controller\SearchTrailController;
 use OCA\OpenRegister\Controller\Support\SearchTrailPages;
-use OCA\OpenRegister\Controller\Support\SearchTrailQueryParams;
 use OCA\OpenRegister\Service\SearchTrailService;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -71,7 +70,7 @@ class SearchTrailControllerRequestParametersGoldenTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 
-		$pages  = new SearchTrailPages($request, new SearchTrailQueryParams($request), $this->createMock(SearchTrailService::class));
+		$pages  = new SearchTrailPages($request, $this->createMock(SearchTrailService::class));
 		$result = $pages->extractRequestParameters();
 		foreach (['from', 'to'] as $key) {
 			if ($result[$key] instanceof DateTime) {

@@ -41,17 +41,23 @@ final class SearchTrailPages {
 	private const EXPORT_KEYS = ['format', 'includeMetadata'];
 
 	/**
+	 * Reads the pagination, filter, sort, search and date parameters of the request.
+	 *
+	 * @var SearchTrailQueryParams
+	 */
+	private readonly SearchTrailQueryParams $queryParams;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                    $request            The request.
-	 * @param SearchTrailQueryParams      $queryParams        The pagination, filter, sort, search and date parameters.
 	 * @param SearchTrailServiceInterface $searchTrailService The search trail service.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
-		private readonly SearchTrailQueryParams $queryParams,
 		private readonly SearchTrailServiceInterface $searchTrailService,
 	) {
+		$this->queryParams = new SearchTrailQueryParams(request: $request);
 	}//end __construct()
 	/**
 	 * Extract pagination, filter, and search parameters from request

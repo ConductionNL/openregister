@@ -18,7 +18,6 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\SearchTrailControllerFactory;
 use OCA\OpenRegister\Controller\Support\ResultWindow;
 use OCA\OpenRegister\Controller\Support\SearchTrailExportFile;
 use OCA\OpenRegister\Controller\Support\SearchTrailPages;
-use OCA\OpenRegister\Controller\Support\SearchTrailQueryParams;
 use OCA\OpenRegister\Service\SearchTrailServiceInterface;
 
 class SearchTrailControllerDeepTest extends TestCase {
@@ -179,7 +178,6 @@ class SearchTrailControllerDeepTest extends TestCase {
 	private function pages(): SearchTrailPages {
 		return new SearchTrailPages(
 			$this->request,
-			new SearchTrailQueryParams($this->request),
 			$this->createMock(SearchTrailServiceInterface::class)
 		);
 	}

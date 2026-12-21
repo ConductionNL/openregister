@@ -89,7 +89,7 @@ class SearchTrailController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
 		$this->queryParams = new SearchTrailQueryParams(request: $request);
-		$this->pages       = new SearchTrailPages(request: $request, queryParams: $this->queryParams, searchTrailService: $services->searchTrailService);
+		$this->pages       = new SearchTrailPages(request: $request, searchTrailService: $services->searchTrailService);
 		$this->deletions   = new SearchTrailDeletions(searchTrailMapper: $services->searchTrailMapper);
 	}//end __construct()
 
