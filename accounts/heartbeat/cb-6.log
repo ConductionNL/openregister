@@ -58,3 +58,5 @@
 2026-12-21T18:14:06Z cb-6 end app-launchpad green:fix open #4601 scenarios:0 perf:0 sig:0
 - 2026-12-21T18:14:06Z cb-6 run-end 17m reason:other: every other app main either green or already has an open non-draft fix PR, remaining app lanes leased or DONE lanes:app-larpinq,app-launchpad
 2026-12-21T21:12:04Z cb-6 start
+2026-12-21T21:13:13Z cb-6 end app-learniq green:yes scenarios:0 perf:0 sig:0
+- 2026-12-21T21:13:13Z cb-6 run-end 12m reason:other: app-learniq green, SIG done, remaining coverage/perf need a live stack; app-versioniq and others show the same (notes 17:01-18:54Z), dossiq/openregister/launchpad/thematiq leased lanes:app-learniq
