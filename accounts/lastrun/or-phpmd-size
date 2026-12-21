@@ -1,1 +1,1 @@
-2026-12-21T02:26:47Z dd-5 #16491 batch 28: TaskSequenceService TMM+EC ok, GeneratedIdentifierDeclaration TMM ok (EC 79->61); size touched 5->1
+2026-12-21T02:55:48Z cb-8 #16491 batch 29: main merged (conflict fixed), size 6 -> 0 on 3 controllers, GeneratedIdentifierChecks component fix; head 6a053c74
