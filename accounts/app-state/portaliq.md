@@ -557,3 +557,9 @@
 
 ## 2026-12-21T10:55:35Z rn-4 (sonnet), app-portaliq, short check
 - Goal 1: main 51242f1 has no failed check-runs. Dirty: #4847/#4846 (promotions, coordinator), #4756 (WITHDRAWN queued). Others blocked on checks/review only. Goal 2 is already worked by cc-8 (#4861), dd-3 (#4870), cb-8 (#4875); remaining uncovered is mostly Playwright/render, so I added nothing to avoid duplicate PRs.
+
+## 2026-12-21T12:16Z cb-4 (sonnet), app-portaliq, cov
+- Main has no failed check-runs. portaliq#4879 (feature/cov-portaliq-cb4-1221 -> feature/test-coverage, non-draft, mergeable clean): 8 scenarios, gate-19 uncovered 482 -> 474. New node tests (each mutation-checked): 'first answer reads as a date' (collection-cells spec), 'nobody handles it yet' (user-render), 'next visit not the visits already made' (site-school-displays), 'external form is never proxied' (intake-entry), own-area breadcrumb false / kept (not-found-without-breadcrumb), MijnOverheid group titles en/nl (resident-menu-badges). Linked 'Another app's block of the same name' to the existing block-notes test.
+- FOUND: tests/not-found-without-breadcrumb.spec.mjs was never part of check:specs (only had its own script); added to check:node-specs-rest in #4879.
+- Not linkable honestly: 'The daily limit' (the refusal text "U kunt vandaag geen uitnodigingen meer versturen." is nowhere in lib/ or src/: DRIFT; testRefusals only asserts the 'limit' outcome), 'A sibling is not below' (the resolver test only fakes the source's answer), 'The end date is stored' (PHPUnit covers the stored half; the card text has no assertion).
+- TRAPS: do not run prettier --write on tests/*.spec.mjs (not prettier-clean, it rewrites ~200 lines); never git stash.
