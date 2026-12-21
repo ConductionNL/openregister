@@ -1,1 +1,1 @@
-2026-12-20T21:50:54Z fleet decisions: @nextcloud/dialogs aliases, l10n catalogue contract; fkResolve batching needs a proposal (nc-vue rule 4) and a multi-id seed (dd-4)
+2026-12-21T03:22:14Z nextcloud-vue#3634 (fk-resolve-batched-per-tick proposal, 3 questions) unanswered by Ruben; other nextcloud-vue items wait on dialogs-alias / l10n-contract decisions
