@@ -4172,6 +4172,8 @@ components:
       - ".*/lib/Service/Interaction/WatchSelfInterface[.]php"
       - ".*/lib/Service/Interaction/WatcherAdminInterface[.]php"
       - ".*/lib/Service/Interaction/WatcherCaller[.]php"
+      - ".*/lib/Service/Interaction/WatcherMemos[.]php"
+      - ".*/lib/Service/Interaction/WatcherRules[.]php"
       - ".*/lib/Service/Interaction/WatcherService[.]php"
       - ".*/lib/Service/Interaction/WatcherServiceInterface[.]php"
       - ".*/lib/Service/Interaction/WatcherStore[.]php"

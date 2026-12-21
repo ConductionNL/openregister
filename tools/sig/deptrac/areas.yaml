@@ -8318,6 +8318,10 @@ deptrac:
         - type: directory
           value: 'lib/Service/Interaction/WatcherCaller[.]php$'
         - type: directory
+          value: 'lib/Service/Interaction/WatcherMemos[.]php$'
+        - type: directory
+          value: 'lib/Service/Interaction/WatcherRules[.]php$'
+        - type: directory
           value: 'lib/Service/Interaction/WatcherService[.]php$'
         - type: directory
           value: 'lib/Service/Interaction/WatcherServiceInterface[.]php$'
