@@ -5162,8 +5162,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException If multiple objects found.
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
 	 */
 	#[\Override]
 	public function findInTable(RegisterSchema $table, MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity {
@@ -5211,7 +5209,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// in-org / owner reads through,
 		// - filters out other-org rows → no row → DoesNotExistException → 404
 		// (existence is not leaked).
-		if ($_rbac === true || OrganisationContext::multitenancy(requested: $_multitenancy) === true) {
+		if ($_rbac === true || (new OrganisationContext())->multitenancy(requested: $_multitenancy) === true) {
 			$this->searchHandler->applyAccessControlToQuery(
 				run: new TableFilterRun(
 					qb: $qb,
@@ -6565,8 +6563,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return bool
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext::multitenancy() is a pure request-state read
-	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
@@ -6600,12 +6596,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param MagicCrossTableHit $hit The located row.
 	 *
 	 * @return bool
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext::multitenancy() is a pure request-state read
 	 */
 	private function crossTableHitIsUnscoped(MagicCrossTableHit $hit): bool {
 		return $hit->rbac === false
-			&& OrganisationContext::multitenancy(requested: $hit->multitenancy) === false
+			&& (new OrganisationContext())->multitenancy(requested: $hit->multitenancy) === false
 			&& $this->administratorClassificationNarrows(hit: $hit) === false;
 	}//end crossTableHitIsUnscoped()
 
@@ -7890,14 +7884,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return bool False when the table must be skipped because its schema cannot be resolved.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
 	 */
 	private function scopeDeletedScanToCaller(IQueryBuilder $qb, DeletedScanTable $scan): bool {
 		$table         = $scan->table;
 		$_rbac         = $scan->rbac();
 		$_multitenancy = $scan->multitenancy();
-		if ($_rbac === false && OrganisationContext::multitenancy(requested: $_multitenancy) === false) {
+		if ($_rbac === false && (new OrganisationContext())->multitenancy(requested: $_multitenancy) === false) {
 			return true;
 		}
 

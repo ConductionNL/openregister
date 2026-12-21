@@ -480,7 +480,7 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	 * @throws Throwable When the lookup itself fails.
 	 */
 	private function storedCredential(string $credentialId): ObjectEntity {
-		$stored = WriteCause::asLookup(fn () => $this->stores->objectService->find(
+		$stored = (new WriteCause())->asLookup(fn () => $this->stores->objectService->find(
 			id: $credentialId,
 			options: new ObjectFindOptions(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA, render: false),
 			_rbac: false,

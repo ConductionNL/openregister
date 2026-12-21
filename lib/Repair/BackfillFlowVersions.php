@@ -40,8 +40,6 @@ namespace OCA\OpenRegister\Repair;
 
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
-use OCA\OpenRegister\Db\FlowRunMapperInterface;
-use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Db\FlowVersionMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Repair\Support\EveryFlow;
@@ -157,7 +155,7 @@ class BackfillFlowVersions implements IRepairStep {
 	 */
 	private function backfillOrWarn(Flow $flow, IOutput $output): ?array {
 		try {
-			return $this->backfillOne(flow: $flow);
+			return (new FlowVersionOneBackfill(container: $this->container))->backfill(flow: $flow);
 		} catch (Throwable $e) {
 			// One flow's failure must not cost the other flows their
 			// versions — an aborted loop here is the difference between
@@ -191,37 +189,4 @@ class BackfillFlowVersions implements IRepairStep {
 		}
 
 	}//end sweepOrphanedVersions()
-
-	/**
-	 * Version one flow and pin its in-flight runs.
-	 *
-	 * @param Flow $flow The flow.
-	 *
-	 * @return array{published: boolean, pinned: integer} What was done.
-	 *
-	 * @spec openspec/specs/flow-definition-versioning/spec.md
-	 */
-	private function backfillOne(Flow $flow): array {
-		$flowId = (string)$flow->getUuid();
-		$versions = $this->container->get(FlowVersionMapperInterface::class);
-
-		// Already versioned. Not "already run once" — the check is for any
-		// version row at all, so a flow that was drafted but never published
-		// is left as the draft its author made it.
-		if ($versions->highestVersion(flowUuid: $flowId) > 0) {
-			return ['published' => false, 'pinned' => 0];
-		}
-
-		$versions->insert((new FlowVersionOne(container: $this->container))->forFlow(flow: $flow));
-
-		$flow->setVersion(1);
-		$flow->setLifecycleStatus(FlowVersion::STATUS_PUBLISHED);
-		$this->container->get(FlowMapperInterface::class)->update($flow);
-
-		$pinned = $this->container->get(FlowRunMapperInterface::class)
-			->pinUnversionedActive(flowUuid: $flowId, version: 1);
-
-		return ['published' => true, 'pinned' => $pinned];
-
-	}//end backfillOne()
 }//end class

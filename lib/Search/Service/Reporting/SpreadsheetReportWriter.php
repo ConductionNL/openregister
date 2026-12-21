@@ -64,7 +64,7 @@ class SpreadsheetReportWriter {
 		}
 
 		$spreadsheet->setActiveSheetIndex(0);
-		return (new SpreadsheetBytes())->writeFormat(spreadsheet: $spreadsheet, format: $format);
+		return $this->writeFormat(spreadsheet: $spreadsheet, format: $format);
 	}//end write()
 
 	/**
@@ -303,6 +303,22 @@ class SpreadsheetReportWriter {
 			SpreadsheetCell::set(sheet: $sheet, coordinate: $coordinate, value: $value);
 		}
 	}//end writeCells()
+
+	/**
+	 * Write the workbook to the chosen format; anything but csv and ods is xlsx.
+	 *
+	 * @param Spreadsheet $spreadsheet Workbook.
+	 * @param string $format csv|xlsx|ods.
+	 *
+	 * @return string Rendered bytes.
+	 */
+	private function writeFormat(Spreadsheet $spreadsheet, string $format): string {
+		if ($format === 'csv') {
+			return (new SpreadsheetBytes())->csv(spreadsheet: SpreadsheetCell::forCsv(spreadsheet: $spreadsheet));
+		}
+
+		return (new SpreadsheetBytes())->workbook(spreadsheet: $spreadsheet, format: $format);
+	}//end writeFormat()
 
 	/**
 	 * Best-effort headline for the overview row.

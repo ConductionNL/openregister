@@ -40,8 +40,7 @@ use OCP\IUserSession;
 /**
  * The right and the precondition of an action.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression::isTrue() is the JSONLogic evaluator flows use;
- *   ObjectActionElevationScope is the request-scoped elevation frame.
+ * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionElevationScope is the request-scoped elevation frame.
  *
  * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
@@ -233,7 +232,7 @@ class ObjectActionGate {
 			return true;
 		}
 
-		return FlowExpression::isTrue(
+		return (new FlowExpression())->isTrue(
 			logic: $invocation->definition->when,
 			data: [
 				'object' => ($object->getObject()),

@@ -104,8 +104,8 @@ class ExampleSetAdminServiceTest extends TestCase {
 		$this->lock->method('hold')->willReturn(true);
 		$this->jobs->expects($this->once())->method('add');
 
-		$this->service->start(action: 'install', set: 'conduction');
-		$second = $this->service->start(action: 'remove', set: 'conduction');
+		$this->service->start(action: 'install', set: 'conduction', adopt: []);
+		$second = $this->service->start(action: 'remove', set: 'conduction', adopt: []);
 
 		$this->assertSame('busy', $second['outcome']);
 		$this->assertSame('install', $second['run']['action']);
@@ -116,14 +116,14 @@ class ExampleSetAdminServiceTest extends TestCase {
 		$this->lock->expects($this->never())->method('release');
 		$this->jobs->expects($this->never())->method('add');
 
-		$this->assertSame('busy', $this->service->start(action: 'check', set: 'conduction')['outcome']);
+		$this->assertSame('busy', $this->service->start(action: 'check', set: 'conduction', adopt: [])['outcome']);
 	}
 
 	public function testStartRefusesAnUnknownSetOrAction(): void {
 		$this->jobs->expects($this->never())->method('add');
 
-		$this->assertSame('unknown-set', $this->service->start(action: 'install', set: 'nope')['outcome']);
-		$this->assertSame('unknown-action', $this->service->start(action: 'drop', set: 'conduction')['outcome']);
+		$this->assertSame('unknown-set', $this->service->start(action: 'install', set: 'nope', adopt: [])['outcome']);
+		$this->assertSame('unknown-action', $this->service->start(action: 'drop', set: 'conduction', adopt: [])['outcome']);
 	}
 
 	public function testStatusIsNullForASetThatNeverRan(): void {
@@ -154,7 +154,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 
 	public function testRunQueuedCheckReportsRefusalsAsNotOk(): void {
 		$this->lock->method('hold')->willReturn(true);
-		$this->service->start(action: 'check', set: 'conduction');
+		$this->service->start(action: 'check', set: 'conduction', adopt: []);
 		$this->installer->expects($this->once())->method('check')->willReturn(['refusals' => ['bad value'], 'registers' => [], 'checked' => [], 'checkedChanges' => []]);
 		$this->installer->expects($this->never())->method('install');
 
@@ -168,7 +168,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 
 	public function testRunQueuedRemove(): void {
 		$this->lock->method('hold')->willReturn(true);
-		$this->service->start(action: 'remove', set: 'conduction');
+		$this->service->start(action: 'remove', set: 'conduction', adopt: []);
 		$this->remover->expects($this->once())->method('remove')->with('conduction')
 			->willReturn(['installed' => true, 'removed' => ['objects' => 3], 'left' => [], 'failed' => []]);
 
@@ -179,7 +179,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 
 	public function testRunQueuedRecordsAFailure(): void {
 		$this->lock->method('hold')->willReturn(true);
-		$this->service->start(action: 'remove', set: 'conduction');
+		$this->service->start(action: 'remove', set: 'conduction', adopt: []);
 		$this->remover->method('remove')->willThrowException(new RuntimeException('database gone'));
 		$this->logger->expects($this->once())->method('error');
 
@@ -203,10 +203,10 @@ class ExampleSetAdminServiceTest extends TestCase {
 	public function testAFinishedRunMayBeFollowedByANewOne(): void {
 		$this->lock->method('hold')->willReturn(true);
 		$this->remover->method('remove')->willReturn(['installed' => false, 'removed' => [], 'left' => [], 'failed' => []]);
-		$this->service->start(action: 'remove', set: 'conduction');
+		$this->service->start(action: 'remove', set: 'conduction', adopt: []);
 		$this->service->runQueued(set: 'conduction');
 
-		$this->assertSame('queued', $this->service->start(action: 'install', set: 'conduction')['outcome']);
+		$this->assertSame('queued', $this->service->start(action: 'install', set: 'conduction', adopt: [])['outcome']);
 	}
 
 	public function testActiveRunIsNullForASetThatNeverRan(): void {
@@ -216,7 +216,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 	public function testActiveRunShowsAQueuedRunAndIsNullOnceItFinished(): void {
 		$this->lock->method('hold')->willReturn(true);
 		$this->remover->method('remove')->willReturn(['installed' => false, 'removed' => [], 'left' => [], 'failed' => []]);
-		$this->service->start(action: 'remove', set: 'conduction');
+		$this->service->start(action: 'remove', set: 'conduction', adopt: []);
 
 		$active = $this->service->activeRun(set: 'conduction');
 		$this->assertSame('remove', $active['action']);

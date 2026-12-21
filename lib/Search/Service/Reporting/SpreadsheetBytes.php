@@ -1,13 +1,13 @@
 <?php
 
 /**
- * The bytes of a report workbook in CSV, XLSX or ODS.
+ * The bytes of a rendered report workbook, as CSV, XLSX or ODS.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Service
- * @package  OCA\OpenRegister\Service\Reporting
+ * @package  OCA\OpenRegister\Search\Service\Reporting
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -15,14 +15,13 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/rapportage-bi-export/spec.md
+ * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-5
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
-use OCA\OpenRegister\Service\Export\SpreadsheetCell;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Csv;
 use PhpOffice\PhpSpreadsheet\Writer\IWriter;
@@ -30,45 +29,44 @@ use PhpOffice\PhpSpreadsheet\Writer\Ods;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 /**
- * Saves the workbook SpreadsheetReportWriter built in the format the report asked for.
+ * Saves a workbook {@see SpreadsheetReportWriter} built with the PhpSpreadsheet writer of
+ * the chosen format and answers what it wrote.
  *
- * @spec openspec/specs/rapportage-bi-export/spec.md
+ * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-5
  */
 final class SpreadsheetBytes {
 
 	/**
-	 * Write the workbook to the chosen format; anything but csv and ods is xlsx.
+	 * The workbook as ODS when asked for, as XLSX otherwise.
 	 *
 	 * @param Spreadsheet $spreadsheet Workbook.
-	 * @param string $format csv|xlsx|ods.
+	 * @param string      $format      ods, or anything else for xlsx.
 	 *
 	 * @return string Rendered bytes.
 	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-5
 	 */
-	public function writeFormat(Spreadsheet $spreadsheet, string $format): string {
-		if ($format === 'csv') {
-			return $this->writeCsv(spreadsheet: $spreadsheet);
-		}
-
+	public function workbook(Spreadsheet $spreadsheet, string $format): string {
 		$writer = new Xlsx($spreadsheet);
 		if ($format === 'ods') {
 			$writer = new Ods($spreadsheet);
 		}
 
 		return $this->captured(writer: $writer);
-	}//end writeFormat()
+	}//end workbook()
 
 	/**
 	 * CSV is single-sheet, so every sheet is written in turn, each after a
 	 * `# Sheet: <title>` line, to capture the full content.
 	 *
-	 * @param Spreadsheet $spreadsheet Workbook.
+	 * @param Spreadsheet $spreadsheet Workbook, its cells already made safe for CSV.
 	 *
 	 * @return string Rendered bytes.
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-5
 	 */
-	private function writeCsv(Spreadsheet $spreadsheet): string {
-		$writer = new Csv(SpreadsheetCell::forCsv(spreadsheet: $spreadsheet));
+	public function csv(Spreadsheet $spreadsheet): string {
+		$writer = new Csv($spreadsheet);
 		$writer->setUseBOM(true);
 		$bytes = '';
 		$sheetCount = $spreadsheet->getSheetCount();
@@ -78,7 +76,7 @@ final class SpreadsheetBytes {
 		}
 
 		return $bytes;
-	}//end writeCsv()
+	}//end csv()
 
 	/**
 	 * The bytes a writer saves to php://output.

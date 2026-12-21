@@ -80,7 +80,7 @@ final class FederatedShareReach {
 	 *
 	 * @throws Throwable When the lookup itself fails.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
@@ -106,7 +106,7 @@ final class FederatedShareReach {
 	 *
 	 * @throws Throwable When the lookup itself fails.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
@@ -146,11 +146,11 @@ final class FederatedShareReach {
 	 *
 	 * @throws Throwable When the lookup itself fails.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function findInShare(FederatedShare $share, string $id): ?ObjectEntity {
 		try {
-			return WriteCause::asLookup(fn () => $this->objectService->find(
+			return (new WriteCause())->asLookup(fn () => $this->objectService->find(
 				id: $id,
 				options: new ObjectFindOptions(register: $share->getRegister(), schema: $share->getSchema()),
 				_rbac: false,

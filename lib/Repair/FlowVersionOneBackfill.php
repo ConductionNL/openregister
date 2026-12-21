@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Version 1 of a pre-versioning flow: its pinned definition and its published row.
+ * Publishes version 1 of one existing flow and pins its in-flight runs to it.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -9,7 +9,7 @@
  * @category Repair
  * @package  OCA\OpenRegister\Repair
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
@@ -24,41 +24,64 @@ namespace OCA\OpenRegister\Repair;
 
 use DateTime;
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\FlowMapperInterface;
+use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowVersion;
+use OCA\OpenRegister\Db\FlowVersionMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPinInterface;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
- * Builds the published version 1 that BackfillFlowVersions stores for a flow.
+ * The per-flow step of {@see BackfillFlowVersions}: a flow without any version row gets a
+ * published version 1 over its pinned definition, and its unversioned active runs are pinned to it.
  *
  * @spec openspec/specs/flow-definition-versioning/spec.md
  */
-final class FlowVersionOne {
+final class FlowVersionOneBackfill {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container The app container, read lazily like the repair step itself.
+	 * @param ContainerInterface $container Resolves the flow, version and run mappers and the definition pin lazily, as the repair step does.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 	) {
-
 	}//end __construct()
 
 	/**
-	 * Pin the flow's definition and return its unsaved, published version 1.
+	 * Version one flow and pin its in-flight runs.
 	 *
 	 * @param Flow $flow The flow.
 	 *
-	 * @return FlowVersion The unsaved version row.
+	 * @return array{published: boolean, pinned: integer} What was done.
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
-	public function forFlow(Flow $flow): FlowVersion {
-		return $this->publishedVersionOne(flow: $flow, hash: $this->pinnedDefinition(flow: $flow));
-	}//end forFlow()
+	public function backfill(Flow $flow): array {
+		$flowId = (string)$flow->getUuid();
+		$versions = $this->container->get(FlowVersionMapperInterface::class);
+
+		// Already versioned. Not "already run once" — the check is for any
+		// version row at all, so a flow that was drafted but never published
+		// is left as the draft its author made it.
+		if ($versions->highestVersion(flowUuid: $flowId) > 0) {
+			return ['published' => false, 'pinned' => 0];
+		}
+
+		$versions->insert($this->publishedVersionOne(flow: $flow, hash: $this->pinnedDefinition(flow: $flow)));
+
+		$flow->setVersion(1);
+		$flow->setLifecycleStatus(FlowVersion::STATUS_PUBLISHED);
+		$this->container->get(FlowMapperInterface::class)->update($flow);
+
+		$pinned = $this->container->get(FlowRunMapperInterface::class)
+			->pinUnversionedActive(flowUuid: $flowId, version: 1);
+
+		return ['published' => true, 'pinned' => $pinned];
+
+	}//end backfill()
 
 	/**
 	 * Store the flow's graph as a pinned definition.

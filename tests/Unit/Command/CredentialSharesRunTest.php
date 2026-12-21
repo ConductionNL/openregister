@@ -26,7 +26,6 @@ use OCA\OpenRegister\Service\Sharing\CredentialShareGrantMigration;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
@@ -74,24 +73,6 @@ class CredentialSharesRunTest extends TestCase {
 			$run->logContext()
 		);
 	}//end testRecordCountsAndFormatsTheLines()
-
-	/**
-	 * The options come from the console input.
-	 *
-	 * @return void
-	 */
-	public function testFromInputReadsTheOptions(): void {
-		$command = new CredentialSharesToGrantsCommand(
-			migration: $this->createMock(CredentialShareGrantMigration::class),
-			logger: $this->createMock(LoggerInterface::class)
-		);
-		$input = new ArrayInput(['--rollback' => true], $command->getDefinition());
-
-		$run = CredentialSharesRun::fromInput(input: $input);
-
-		$this->assertFalse($run->apply);
-		$this->assertTrue($run->rollback);
-	}//end testFromInputReadsTheOptions()
 
 	/**
 	 * A credential without share entries still counts as read.
