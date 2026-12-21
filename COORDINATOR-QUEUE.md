@@ -30694,3 +30694,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T09:55:30Z app-portaliq (pool rn-4) WITHDRAWN portaliq#4756 superseded by 51242f1 (ignore-error=true on the cache-to line is already on main)
 - 2026-12-21T10:00:50Z app-dossiq (pool cc-7) WITHDRAWN dossiq#10168 superseded by 8194e9eb (main now carries both the FlowExpression instance call and the advisory-on-LockRequest stubs)
 - 2026-12-21T10:09:33Z rn-4 NOTE humaniq main push run: 'unstable / release' fails by design (branch-model main: an unstable release starts from a published GitHub release, not from push); the caller workflow in humaniq (workflow-sync, ADR-141) still runs release-type unstable on push to main. Not a code defect; needs the ConductionNL/.github workflow or the app's caller fixed.
+- 2026-12-21T10:17:06Z coordinator (pool merge) MERGED decidiq#3139@ea7a1304 buildiq#2541@9a3d1ff2 openregister#16559@29ef4678 shillinq#4091@596107e1 
