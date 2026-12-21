@@ -4876,28 +4876,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return int The number of rows changed.
 	 */
 	private function updateObjectInRegisterSchemaTable(MagicRowWrite $write, ?string $onlyFromStatus = null): int {
-		$uuid = $write->uuid;
-		$qb   = $this->db->getQueryBuilder();
-		$qb->update($write->tableName);
-
-		foreach ($write->row as $column => $value) {
-			// Don't update the UUID itself.
-			if ($column !== self::METADATA_PREFIX . 'uuid') {
-				// Convert empty strings to NULL to prevent PostgreSQL JSON/JSONB column errors.
-				// PostgreSQL rejects empty strings for JSON columns with "invalid input syntax for type json".
-				if ($value === '') {
-					$value = null;
-				}
-
-				$qb->set($column, $qb->createNamedParameter($value));
-			}
-		}
-
-		$qb->where($qb->expr()->eq(self::METADATA_PREFIX . 'uuid', $qb->createNamedParameter($uuid)));
-		if ($onlyFromStatus !== null) {
-			$qb->andWhere($qb->expr()->eq(self::METADATA_PREFIX . 'status', $qb->createNamedParameter($onlyFromStatus)));
-		}
-
+		$uuid     = $write->uuid;
+		$qb       = $this->rowUpdateQuery(write: $write, onlyFromStatus: $onlyFromStatus);
 		$liveOnly = ($this->liveRowOnlyWrites[$uuid] ?? null);
 		if ($liveOnly !== null) {
 			$qb->andWhere($qb->expr()->isNull(self::METADATA_PREFIX . 'deleted'));
@@ -4914,6 +4894,59 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $changed;
 	}//end updateObjectInRegisterSchemaTable()
+
+	/**
+	 * The UPDATE of one row by uuid, optionally only while its stored status matches.
+	 *
+	 * @param MagicRowWrite $write          The write: uuid, column values and table name.
+	 * @param string|null   $onlyFromStatus The status the row must still have, or null.
+	 *
+	 * @return IQueryBuilder The query, not yet executed.
+	 */
+	private function rowUpdateQuery(MagicRowWrite $write, ?string $onlyFromStatus): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->update($write->tableName);
+		$this->setUpdatedColumns(qb: $qb, row: $write->row);
+		$qb->where($qb->expr()->eq(self::METADATA_PREFIX . 'uuid', $qb->createNamedParameter($write->uuid)));
+		if ($onlyFromStatus !== null) {
+			$qb->andWhere($qb->expr()->eq(self::METADATA_PREFIX . 'status', $qb->createNamedParameter($onlyFromStatus)));
+		}
+
+		return $qb;
+	}//end rowUpdateQuery()
+
+	/**
+	 * Set every column of a row on an UPDATE except the uuid; an empty string becomes NULL.
+	 *
+	 * PostgreSQL rejects empty strings for JSON columns ("invalid input syntax for type json").
+	 *
+	 * @param IQueryBuilder $qb  The UPDATE query.
+	 * @param array        $row The column values.
+	 *
+	 * @return void
+	 */
+	private function setUpdatedColumns(IQueryBuilder $qb, array $row): void {
+		foreach ($row as $column => $value) {
+			if ($column !== self::METADATA_PREFIX . 'uuid') {
+				$qb->set($column, $qb->createNamedParameter($this->nullIfEmpty(value: $value)));
+			}
+		}
+	}//end setUpdatedColumns()
+
+	/**
+	 * An empty string as NULL, anything else unchanged.
+	 *
+	 * @param mixed $value The column value.
+	 *
+	 * @return mixed The value, or null for an empty string.
+	 */
+	private function nullIfEmpty(mixed $value): mixed {
+		if ($value === '') {
+			return null;
+		}
+
+		return $value;
+	}//end nullIfEmpty()
 
 	/**
 	 * Get existing table columns
@@ -9307,33 +9340,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function insertObjectIn(RegisterSchema $table, MagicObjectInsert $insert): ObjectEntity {
-		$register = $table->register;
-		$schema   = $table->schema;
-		$entity         = $insert->entity;
-		$dispatchEvents = $insert->dispatchEvents;
-		$failIfExists   = $insert->failIfExists;
-
-		// A refusal is held until the write knows whether this is a create at all:
-		// over a taken identifier it is an update, judged by the update guards.
-		$refusal = null;
-		if ($dispatchEvents === true) {
-			$refusal = $this->runCreatingHooks(entity: $entity);
-		}
-
-		$this->ensureTableForRegisterSchema(register: $register, schema: $schema);
-
-		$write = [
-			'register' => $register,
-			'schema' => $schema,
-			'table' => $this->getTableNameForRegisterSchema(register: $register, schema: $schema),
-			'failIfExists' => $failIfExists,
-			'refusal' => $refusal,
-		];
-		$this->logger->debug(
-			message: '[MagicMapper] Inserting object entity into register+schema table',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $entity->getUuid(), 'tableName' => $write['table']]
-		);
-
+		$entity = $insert->entity;
+		$write  = $this->insertPlan(table: $table, insert: $insert);
 		$write['data'] = $this->insertableObject(entity: $entity, write: $write);
 
 		[$uuid, $insertedId] = $this->writeClaimingIdentifier(entity: $entity, write: $write);
@@ -9343,10 +9351,53 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		// The answer is what was stored: the keys the row could not hold go (#3673).
 		$this->droppedProperties ??= new MagicDroppedProperties(logger: $this->logger);
-		$this->droppedProperties->forgetOn(entity: $entity, schema: $schema);
+		$this->droppedProperties->forgetOn(entity: $entity, schema: $table->schema);
 
 		return $entity;
 	}//end insertObjectIn()
+
+	/**
+	 * Run the creating hooks, make sure the table exists and describe the write.
+	 *
+	 * A refusal is held until the write knows whether this is a create at all:
+	 * over a taken identifier it is an update, judged by the update guards.
+	 *
+	 * @param RegisterSchema    $table  The register and schema.
+	 * @param MagicObjectInsert $insert The object and its dispatch flags.
+	 *
+	 * @return array The write: register, schema, table, failIfExists, refusal.
+	 */
+	private function insertPlan(RegisterSchema $table, MagicObjectInsert $insert): array {
+		$refusal = $this->creatingRefusal(insert: $insert);
+		$this->ensureTableForRegisterSchema(register: $table->register, schema: $table->schema);
+		$name = $this->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema);
+		$this->logger->debug(
+			message: '[MagicMapper] Inserting object entity into register+schema table',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $insert->entity->getUuid(), 'tableName' => $name]
+		);
+		return [
+			'register' => $table->register,
+			'schema' => $table->schema,
+			'table' => $name,
+			'failIfExists' => $insert->failIfExists,
+			'refusal' => $refusal,
+		];
+	}//end insertPlan()
+
+	/**
+	 * The creating hooks' refusal, or null when events are not dispatched.
+	 *
+	 * @param MagicObjectInsert $insert The object and its dispatch flags.
+	 *
+	 * @return HookStoppedException|null The refusal.
+	 */
+	private function creatingRefusal(MagicObjectInsert $insert): ?HookStoppedException {
+		if ($insert->dispatchEvents !== true) {
+			return null;
+		}
+
+		return $this->runCreatingHooks(entity: $insert->entity);
+	}//end creatingRefusal()
 
 	/**
 	 * The object as table data, with its register, schema and uuid filled in.
@@ -12449,11 +12500,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function findAllListed(MagicListRequest $request): array {
-		$table   = $request->table;
-		$listing = $request->query;
-		$ids     = $request->ids;
-		$search  = $listing->search;
-
+		$table = $request->table;
 		if ($table === null) {
 			$this->logger->warning(
 				message: '[MagicMapper] findAllListed() called without register/schema context',
@@ -12462,22 +12509,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return [];
 		}
 
-		// Thread id and full-text search through to the register+schema search.
-		// Without this, `ids`/`search` passed to findAllListed() were silently dropped,
-		// so an in-request findAll(['ids' => [<just-written-uuid>]]) returned
-		// nothing even though the object exists. Inject them as the reserved
-		// `_ids`/`_search` query params the search handler understands.
-		$filters = $listing->filters;
-		if ($ids !== null && empty($ids) === false) {
-			$filters['_ids'] = $ids;
-		}
-
-		if ($search !== null && trim($search) !== '') {
-			$filters['_search'] = $search;
-		}
-
-		$filters = $this->narrowedToUses(query: $filters, uses: $request->uses);
-
+		$listing  = $request->query;
+		$filters  = $this->narrowedToUses(query: $this->listFilters(request: $request), uses: $request->uses);
 		$entities = $this->findAllInRegisterSchemaTable(
 			table: $table,
 			listing: new ListQuery(limit: $listing->limit, offset: $listing->offset, filters: $filters, sort: $listing->sort)
@@ -12488,6 +12521,31 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $entities;
 	}//end findAllListed()
+
+	/**
+	 * The listing filters with `ids` and `search` threaded through as `_ids` and `_search`.
+	 *
+	 * Without this, `ids`/`search` passed to findAllListed() were silently dropped,
+	 * so an in-request findAll(['ids' => [<just-written-uuid>]]) returned nothing
+	 * even though the object exists.
+	 *
+	 * @param MagicListRequest $request The listing request.
+	 *
+	 * @return array The filters the register+schema search understands.
+	 */
+	private function listFilters(MagicListRequest $request): array {
+		$filters = $request->query->filters;
+		$search  = $request->query->search;
+		if ($request->ids !== null && empty($request->ids) === false) {
+			$filters['_ids'] = $request->ids;
+		}
+
+		if ($search !== null && trim($search) !== '') {
+			$filters['_search'] = $search;
+		}
+
+		return $filters;
+	}//end listFilters()
 
 	/**
 	 * Run an object query through the database query timer (production-observability).
@@ -15924,25 +15982,41 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function searchObjectsGloballyBySearch(array $request): array {
 		$tables = $this->globallyReadableTables();
 		if (empty($tables['pairs']) === true) {
-			return [
-				'results' => [],
-				'total' => 0,
-				'registers' => $tables['registers'],
-				'schemas' => $tables['schemas'],
-				'@self' => ['source' => 'magic_mapper'],
-			];
+			return $this->emptyGlobalSearch(tables: $tables);
 		}
 
-		$flags = ['_rbac' => $request['rbac'], '_multitenancy' => $request['multitenancy']];
+		return $this->globalSearchPage(request: $request, tables: $tables);
+	}//end searchObjectsGloballyBySearch()
+
+	/**
+	 * The global text search result when no table is readable.
+	 *
+	 * @param array $tables The readable pairs, registers and schemas.
+	 *
+	 * @return array The empty result.
+	 */
+	private function emptyGlobalSearch(array $tables): array {
+		return [
+			'results' => [],
+			'total' => 0,
+			'registers' => $tables['registers'],
+			'schemas' => $tables['schemas'],
+			'@self' => ['source' => 'magic_mapper'],
+		];
+	}//end emptyGlobalSearch()
+
+	/**
+	 * One page of the global text search over the readable tables.
+	 *
+	 * @param array $request The search request: `search`, `count`, `rbac`, `multitenancy`.
+	 * @param array $tables  The readable pairs, registers and schemas.
+	 *
+	 * @return array Search results with pagination info.
+	 */
+	private function globalSearchPage(array $request, array $tables): array {
+		$flags      = ['_rbac' => $request['rbac'], '_multitenancy' => $request['multitenancy']];
 		$countQuery = array_replace($request['count'], $flags);
-		$filtered   = self::filtersOnProperties(query: $countQuery);
-		$total      = null;
-		if ($filtered === true) {
-			// Counted per table first, as before: that count refuses a filter on
-			// an encrypted property before any search runs.
-			$total = $this->countInTables(pairs: $tables['pairs'], countQuery: $countQuery);
-		}
-
+		$total      = $this->perTableTotal(countQuery: $countQuery, pairs: $tables['pairs']);
 		$this->unionRowTotal = null;
 		$results = $this->searchAcrossMultipleTables(query: array_replace($request['search'], $flags), registerSchemaPairs: $tables['pairs']);
 		return [
@@ -15953,7 +16027,26 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			'ignoredFilters' => [],
 			'@self' => ['source' => 'magic_mapper'],
 		];
-	}//end searchObjectsGloballyBySearch()
+	}//end globalSearchPage()
+
+	/**
+	 * The per-table count a property filter needs, or null when nothing filters.
+	 *
+	 * Counted per table first: that count refuses a filter on an encrypted
+	 * property before any search runs.
+	 *
+	 * @param array $countQuery The count query.
+	 * @param array $pairs      The register/schema pairs.
+	 *
+	 * @return int|null The total, or null.
+	 */
+	private function perTableTotal(array $countQuery, array $pairs): ?int {
+		if (self::filtersOnProperties(query: $countQuery) !== true) {
+			return null;
+		}
+
+		return $this->countInTables(pairs: $pairs, countQuery: $countQuery);
+	}//end perTableTotal()
 
 	/**
 	 * Whether a query filters on object properties: any key that is not
