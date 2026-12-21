@@ -1,2 +1,1 @@
-2026-12-20T23:23:30Z a nextcloud-vue release reaching dossiq (eyebrow config) and the laptop's rebuild of the conduction demo image (cb-8 recheck: not yet)
-2026-12-21T00:04:16Z laptop: demo image rebuilt and pushed (workspace-demo#360); still waiting for the eyebrow config to reach dossiq
+2026-12-21T01:39:02Z rebuilt demo image (workspace-demo#350 pins) or the laptop; dossiq eyebrow config after an nc-vue release (per cb-4 lastrun)

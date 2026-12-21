@@ -330,3 +330,8 @@
 ## 2026-12-21T00:00:44Z cb-5 (sonnet), app-launchpad goal 1 only (coordinating reserve)
 - Goal 1: main c75c2e81 CI queued since 22:50Z with no jobs started, so no failed job (sandbox cannot see why; infrastructure queue). Non-draft PRs #4566 and #4531 are mergeable (blocked on checks only); no CONFLICTING PR. No code this pass.
 - Next: goal 2 (132 uncovered on feature/test-coverage) or goal 4 long units listed above; first re-check CI of main.
+## 2026-12-21T01:40:02Z cc-1 (sonnet) app-launchpad goal 4
+- Goal 1: main 203b2911 checks green/queued, no CONFLICTING PR. Goal 4: launchpad#4571 (feature/refactor-launchpad-cc1-20261221 -> feature/refactoring, non-draft, main merged in): MacroRenderer::renderCodeMacros split (codeLanguage/codeBody) and RoleFeaturePermissionService::resolveGroupOrderWidgets split (permissionsByGroupId/mergeUnique); 2 new tests, 3 mutants killed (2 initially survived, tests added).
+- Setup: git clone --depth 1 needs add_repo first (session scope); composer-cloud.sh reused/built vendor in ~1 min; vendor/bin/phpunit -c phpunit-stubs.xml.
+- Next long units: lizard lib list; goal 2 needs the Playwright stack.
+- 2026-12-21T01:40:36Z cc-1 addendum: launchpad#4571 +SettingDelegations::anyGiven (rowExists), existing SettingDelegationsTest kills 3 mutants. lizard -T nloc=15 lib remaining warnings are mostly DB query builders (need a DB to prove).
