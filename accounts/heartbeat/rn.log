@@ -76,3 +76,5 @@
 - 2026-12-21T17:46:00Z rn-6 run-end 38m reason:context-full lanes:app-openregister
 2026-12-21T17:40:08Z rn-2 start
 2026-12-21T17:47:15Z rn-3 start
+2026-12-21T17:54:09Z rn-4 start
+2026-12-21T17:54:43Z rn-4 end perf-portaliq nothing buildable (lever b design choice)
