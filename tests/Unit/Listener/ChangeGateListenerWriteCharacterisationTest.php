@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\ChangeGateListener;
+use OCA\OpenRegister\Listener\Support\ChangeGateFieldDiff;
 use OCA\OpenRegister\Listener\Support\GatedWrite;
 use OCA\OpenRegister\Service\Task\ChangeGateDeclaration;
 use OCP\EventDispatcher\Event;
@@ -53,7 +54,7 @@ class ChangeGateListenerWriteCharacterisationTest extends TestCase {
 	}
 
 	private static function changes(ObjectEntity $written, ?ObjectEntity $stored): array {
-		return (new ReflectionMethod(ChangeGateListener::class, 'changedFields'))->invoke(null, $written, $stored);
+		return (new ChangeGateFieldDiff())->changedFields(written: $written, stored: $stored);
 	}
 
 	public function testALiveCreateIsJudged(): void {

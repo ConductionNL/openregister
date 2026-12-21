@@ -63,6 +63,9 @@ use RuntimeException;
 /**
  * Early exits and failure branches of the change gate.
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Support\ChangeGateChains::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Support\ChangeGateFieldDiff::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Support\HeldChangeDecider::class)]
 class ChangeGateListenerOutcomesTest extends TestCase {
 
 	/** @var DraftVersionMapper&MockObject */

@@ -4300,7 +4300,11 @@ deptrac:
         - type: directory
           value: 'lib/Listener/Support/ChangeGateCaller[.]php$'
         - type: directory
+          value: 'lib/Listener/Support/ChangeGateChains[.]php$'
+        - type: directory
           value: 'lib/Listener/Support/ChangeGateDecision[.]php$'
+        - type: directory
+          value: 'lib/Listener/Support/ChangeGateFieldDiff[.]php$'
         - type: directory
           value: 'lib/Listener/Support/ChangeGateRecords[.]php$'
         - type: directory
@@ -4309,6 +4313,8 @@ deptrac:
           value: 'lib/Listener/Support/GatedWrite[.]php$'
         - type: directory
           value: 'lib/Listener/Support/HeldChange[.]php$'
+        - type: directory
+          value: 'lib/Listener/Support/HeldChangeDecider[.]php$'
         - type: directory
           value: 'lib/Listener/Support/LifecycleTransitionAccess[.]php$'
         - type: directory

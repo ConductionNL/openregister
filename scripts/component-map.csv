@@ -6250,6 +6250,9 @@ Search/Service/Reporting/WooReportRequest.php,,Search,,,,,Search
 Listener/Support/ChangeGateRecords.php,,Listener,,,,,Processes
 Listener/Support/ChangeGateCaller.php,,Listener,,,,,Processes
 Listener/Support/ChangeGateDecision.php,,Listener,,,,,Processes
+Listener/Support/ChangeGateChains.php,,Listener,,,,,Processes
+Listener/Support/ChangeGateFieldDiff.php,,Listener,,,,,Processes
+Listener/Support/HeldChangeDecider.php,,Listener,,,,,Processes
 Listener/Support/GatedWrite.php,,Listener,,,,,Processes
 Db/RegisterListing.php,,Db,,,,,Kernel
 Service/Confidentiality/ConfidentialityReadAsk.php,,Service,,,,,Core
