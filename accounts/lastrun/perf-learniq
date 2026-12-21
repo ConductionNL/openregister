@@ -1,1 +1,1 @@
-2026-12-21T08:43:07Z cc-2 sonnet perf-learniq looked: #3536 (draft, clean, 2 files) is the cheap IN-batch lever; still unmeasured and rn-8 found hydration dominates (needs _fields/counts lever + NC35 refstack ~10 min); not started
+2026-12-21T09:22:00Z cc-6 sonnet perf-learniq built learniq#3538 (draft, unmeasured: batch IN reads for planner today)

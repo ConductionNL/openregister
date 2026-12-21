@@ -165,3 +165,6 @@ Not started.
 
 ## 2026-12-21T08:41:40Z rn-2 (sonnet), short check
 - Same: #1707/#1708/#1709 non-draft blocked on checks, #1693 draft; nothing conflicting. DONE planninq.
+
+## 2026-12-21T09:32:50Z cb-1 (sonnet), short check
+- #1707/#1708/#1709 merged; main e0c038f0 CI pending (Release queued, l10n parity green). Open: #1710 (twig lock fix, into main), #1693 draft (clean, waits on openregister#16474 / nextcloud-vue#3616), dependabot. Nothing conflicting, no code. DONE planninq until main CI finishes.
