@@ -868,3 +868,7 @@
 - TIP: git clone --depth 50 is single-branch; fetch others with +refs/heads/X:refs/remotes/origin/X. PHP vendor via bash ~/st/bin/composer-cloud.sh . took about 3 min.
 - Next: goal 4 remaining 3-param helpers per earlier notes; goals 2 and 3 untouched since the unblock-heavy runs.
 - 2026-12-21T18:43:38Z cc-4 (end): #10209 conflicted with feature/refactoring after #10200/#10203/#10204 merged (they had touched the same JS units); merged the base, took feature/refactoring's version of 10 JS files, kept my PHP changes, tests and formFromMail split; now clean, gate-122 36 findings vs main on the merged head (only pagesSeenReporter left in src/), vitest 8711 and related PHPUnit green.
+
+##  cb-5 (sonnet), cov-dossiq-a-m
+- dossiq#10212 (feature/cov-dossiq-1221-cb5 -> feature/test-coverage, non-draft): accruing-amount five-days (new arithmetic test, mutation-checked) + case-lifecycle-end link. a-m uncovered 1415 before.
+- TIP: composer-cloud.sh installs vendor under /root/w; for a ~/dossiq clone use cp -r (a symlink breaks autoload paths).
