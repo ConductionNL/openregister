@@ -5,7 +5,7 @@
  *
  * Pins `ServiceHoursDeclaration::isoWeekday()` (ints and digit strings read
  * as ISO numbers 1–7, names in any case and padding, everything else no
- * weekday) and `FlowVersionService::publishedGraphOf()` (no version, a
+ * weekday) and `FlowVersionHead::publishedGraphOf()` (no version, a
  * readable graph, an unresolvable one, and a failing read that is logged).
  * Both are private, so they are reached by reflection.
  *
@@ -23,18 +23,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
-use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Db\FlowVersionMapper;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPin;
-use OCA\OpenRegister\Service\Flow\FlowLifecycleGuard;
-use OCA\OpenRegister\Service\Flow\FlowSemanticVersion;
-use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
-use OCA\OpenRegister\Service\Flow\FlowVersionGraphs;
-use OCA\OpenRegister\Service\Flow\FlowVersionRows;
-use OCA\OpenRegister\Service\Flow\FlowVersionService;
+use OCA\OpenRegister\Service\Flow\FlowVersionHead;
 use OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration;
-use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -84,9 +77,9 @@ class FlowSmallUnitsGoldenTest extends TestCase {
 	 * @param bool                      $throws Whether the read fails.
 	 * @param LoggerInterface           $logger The logger.
 	 *
-	 * @return FlowVersionService
+	 * @return FlowVersionHead
 	 */
-	private function service(?array $graph, bool $throws, LoggerInterface $logger): FlowVersionService {
+	private function service(?array $graph, bool $throws, LoggerInterface $logger): FlowVersionHead {
 		$pin = $this->createMock(FlowDefinitionPin::class);
 		if ($throws === true) {
 			$pin->method('graphFor')->willThrowException(new RuntimeException('pruned'));
@@ -94,10 +87,7 @@ class FlowSmallUnitsGoldenTest extends TestCase {
 			$pin->method('graphFor')->willReturn($graph);
 		}
 
-		return new FlowVersionService(
-			new FlowVersionRows($this->createMock(FlowVersionMapper::class), $this->createMock(FlowMapper::class), $this->createMock(IDBConnection::class), $logger),
-			new FlowVersionGraphs($pin, $this->createMock(FlowLifecycleGuard::class), $this->createMock(FlowTriggerIndex::class), new FlowSemanticVersion())
-		);
+		return new FlowVersionHead($this->createMock(FlowVersionMapper::class), $pin, $logger);
 	}//end service()
 
 	/**
@@ -106,7 +96,7 @@ class FlowSmallUnitsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testPublishedGraphOf(): void {
-		$method  = new ReflectionMethod(FlowVersionService::class, 'publishedGraphOf');
+		$method  = new ReflectionMethod(FlowVersionHead::class, 'publishedGraphOf');
 		$version = new FlowVersion();
 		$version->setDefinitionHash('h-1');
 		$quiet = $this->createMock(LoggerInterface::class);

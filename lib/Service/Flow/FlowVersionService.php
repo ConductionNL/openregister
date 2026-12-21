@@ -133,6 +133,13 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	private readonly LoggerInterface $logger;
 
 	/**
+	 * Builds the head's version rows and reads pinned graphs.
+	 *
+	 * @var FlowVersionHead
+	 */
+	private readonly FlowVersionHead $head;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FlowVersionRows   $rows   The version rows, the flows, the transaction connection and the log.
@@ -148,6 +155,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		$this->triggers = $graphs->triggers;
 		$this->semver   = $graphs->semver;
 		$this->fields   = $graphs->fields;
+		$this->head     = new FlowVersionHead(versions: $rows->versions, pin: $graphs->pin, logger: $rows->logger);
 
 	}//end __construct()
 
@@ -207,12 +215,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
 	public function graphOf(Flow $flow): array {
-		return [
-			'nodes' => ($flow->getNodes() ?? []),
-			'edges' => ($flow->getEdges() ?? []),
-			'limits' => ($flow->getLimits() ?? []),
-			'executionMode' => (string)($flow->getExecutionMode() ?? Flow::MODE_ASYNC),
-		];
+		return $this->head->graphOf(flow: $flow);
 
 	}//end graphOf()
 
@@ -315,7 +318,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		// comparison an author means by "what does this change".
 		$run->semver = $this->semver->versionFor(
 			revision: new FlowGraphRevision(
-				published: $this->publishedGraphOf(version: $previous),
+				published: $this->head->publishedGraphOf(version: $previous),
 				candidate: $run->graph,
 				previousSemver: $previous?->getSemver()
 			),
@@ -338,7 +341,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
 	private function publishedHead(FlowPublishRun $run): FlowVersion {
-		$version = $this->headVersionRow(flow: $run->flow, hash: $run->hash);
+		$version = $this->head->headVersionRow(flow: $run->flow, hash: $run->hash);
 		$version->setStatus(FlowVersion::STATUS_PUBLISHED);
 		$version->setPublishedAt(new DateTime());
 		$version->setPublishedBy($run->options->publishedBy);
@@ -494,7 +497,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	private function storeDraft(Flow $flow): FlowVersion {
 		$flowId = (string)$flow->getUuid();
 		$next = ($this->versions->highestVersion(flowUuid: $flowId) + 1);
-		$stored = $this->versions->insert($this->draftRow(flow: $flow, version: $next));
+		$stored = $this->versions->insert($this->head->draftRow(flow: $flow, version: $next));
 
 		// The head becomes the draft. The flow's stored graph is already
 		// the published graph, so the draft starts as an exact copy — an
@@ -507,27 +510,6 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		return $stored;
 	}//end storeDraft()
 
-	/**
-	 * A new draft version row of the flow's current graph.
-	 *
-	 * @param Flow $flow    The flow to draft from.
-	 * @param int  $version The draft's version number.
-	 *
-	 * @return FlowVersion
-	 */
-	private function draftRow(Flow $flow, int $version): FlowVersion {
-		$flowId = (string)$flow->getUuid();
-		$draft  = new FlowVersion();
-		$draft->setFlowUuid($flowId);
-		$draft->setVersion($version);
-		$draft->setStatus(FlowVersion::STATUS_DRAFT);
-		$draft->setDefinitionHash((string)$this->pin->pin(flow: $this->graphOf(flow: $flow), flowId: $flowId));
-		$draft->setOwner($flow->getOwner());
-		$draft->setOrganisation($flow->getOrganisation());
-		$draft->setCreated(new DateTime());
-
-		return $draft;
-	}//end draftRow()
 
 	/**
 	 * Run one version change in a transaction; a failure is rolled back, logged naming the flow, and rethrown.
@@ -730,7 +712,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 
 		$preview = $this->semver->previewOf(
 			revision: new FlowGraphRevision(
-				published: $this->publishedGraphOf(version: $previous),
+				published: $this->head->publishedGraphOf(version: $previous),
 				candidate: $this->graphOf(flow: $flow),
 				previousSemver: $previous?->getSemver()
 			)
@@ -742,92 +724,6 @@ class FlowVersionService implements FlowVersionServiceInterface {
 
 	}//end previewPublish()
 
-	/**
-	 * The stored graph of a published version, or null when it cannot be read.
-	 *
-	 * 🔴 A FAILURE TO READ THE PREVIOUS GRAPH IS NOT A FAILURE TO PUBLISH. The
-	 * definition row may have been pruned, and refusing would let a LABELLING
-	 * feature block a release. A null graph is treated as no previous version
-	 * at all, which yields the first version rather than a confident major
-	 * nobody can check.
-	 *
-	 * @param FlowVersion|null $version The version to read.
-	 *
-	 * @return array<string, mixed>|null The graph, or null.
-	 *
-	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-a-semantic-version-is-derived-at-publish-from-the-graph
-	 */
-	private function publishedGraphOf(?FlowVersion $version): ?array {
-		if ($version === null) {
-			return null;
-		}
-
-		$graph = $this->readPinnedGraph(version: $version);
-		if (is_array($graph) === false) {
-			return null;
-		}
-
-		return $graph;
-
-	}//end publishedGraphOf()
-
-	/**
-	 * Read a version's pinned graph; a failed read is logged and reads as nothing.
-	 *
-	 * @param FlowVersion $version The version.
-	 *
-	 * @return array<string, mixed>|null The graph, or null.
-	 */
-	private function readPinnedGraph(FlowVersion $version): ?array {
-		try {
-			return $this->pin->graphFor($version->getDefinitionHash());
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[FlowVersionService] Could not read the previously published graph; '
-					. 'the semantic version starts again: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-
-		return null;
-	}//end readPinnedGraph()
-
-	/**
-	 * The version row for the flow's head, creating it when it does not exist.
-	 *
-	 * A flow saved before versioning, or created without an explicit draft
-	 * row, still has a head graph. This makes the row that names it rather
-	 * than refusing — the alternative is an upgrade path where publishing an
-	 * existing flow fails because of a row nobody ever asked for.
-	 *
-	 * @param Flow   $flow The flow.
-	 * @param string $hash The hash of the head graph.
-	 *
-	 * @return FlowVersion The head's version row, unsaved changes included.
-	 *
-	 * @spec openspec/specs/flow-definition-versioning/spec.md
-	 */
-	private function headVersionRow(Flow $flow, string $hash): FlowVersion {
-		$flowId = (string)$flow->getUuid();
-		$number = (int)($flow->getVersion() ?? 1);
-
-		$existing = $this->versions->find(flowUuid: $flowId, version: $number);
-		if ($existing !== null) {
-			return $existing;
-		}
-
-		$version = new FlowVersion();
-		$version->setFlowUuid($flowId);
-		$version->setVersion($number);
-		$version->setStatus(FlowVersion::STATUS_DRAFT);
-		$version->setDefinitionHash($hash);
-		$version->setOwner($flow->getOwner());
-		$version->setOrganisation($flow->getOrganisation());
-		$version->setCreated(new DateTime());
-
-		return $version;
-
-	}//end headVersionRow()
 
 	/**
 	 * Insert or update, depending on whether the row has been stored yet.
