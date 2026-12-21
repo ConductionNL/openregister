@@ -53,3 +53,5 @@
 2026-12-21T15:35:31Z cc-3 end or-phpmd-coupling-2 conflict sweep clean, scan too slow
 - 2026-12-21T15:35:31Z cc-3 run-end 47m reason:other: phpmd whole-lib scan ran past the budget, widget lane needs live stack lanes:widget-title-lines-1221,or-phpmd-coupling-2
 2026-12-21T16:55:38Z cc-3 start
+2026-12-21T17:28:04Z cc-3 end or-phpmd-size-2 EntityRelationMapper TMM: 60->42 (#16611)
+- 2026-12-21T17:28:04Z cc-3 run-end 38m reason:other: lane needed 20 min of composer/test setup; stopped with 7 min left before the 45 min mark, nothing else free at priority 1 lanes: or-phpmd-coupling-2 was just run by rn-8 lanes:or-phpmd-size-2
