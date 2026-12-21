@@ -369,7 +369,6 @@
 - Blocked: composer install fails in this sandbox ("Could not authenticate against github.com", with and without --prefer-source / use-github-api false; COMPOSER_AUTH unset), so no vendor/ and no tests could run. No code changed. Needs COMPOSER_AUTH in the cb environment.
 
 ## cov claims
-- cc-8 2026-12-21T10:45Z (cov-decidiq-a-m): decision-management, agenda-live-management, embargo-geheimhouding, interests-and-integrity (Playwright)
 
 ## 2026-12-20T19:41Z rn-8 (cov-decidiq-n-z)
 - decidiq#3122 (non-draft, clean, into feature/test-coverage; branch feature/cov-decidiq-n-z-rn8-1220): 35 n-z scenarios proven (gate-19 1023 -> 988 on the branch). Branch = feature/test-coverage + #3103's branch merged, so it shows #3103's commits until #3103 merges. #3121 (cx5) CONFLICTS with #3103 on shared spec lines (both marked the same scenarios); whichever merges second needs a conflict fix.
@@ -499,3 +498,10 @@
 
 ## 2026-12-21T10:09:16Z rn-4 (sonnet), goal 1 check only
 - main 9190287 reds (schema-l10n, Quality Report) are covered by #3145 (and the composer advisory by #3147), both open and mergeable. Nothing to add.
+
+## 2026-12-21T11:08Z cc-8 (opus, cov-decidiq-a-m)
+- decidiq#3148 (feature/cov-decidiq-am-cc8-1221b -> feature/test-coverage, NON-DRAFT): 8 browser scenarios, gate-19 838 -> 830. New Playwright: simple-decision-page.spec.ts (decision-management REQ-SDP: deliberation/voting step bar/draft checklist/enacted Publish asks/motion in voting) and live-meeting-bob-phases-and-consent.spec.ts (informational no phase line, hamerstukken section, remove from consent). All green on local NC35+OR main; every assert mutation-checked.
+- REAL BUG -> decidiq#3149 (feature/fix-bob-phase-line-20261221 -> main, NON-DRAFT): LiveMeeting + AgendaItemPhaseTab bound `:current` (index) to CnTimelineStages, which only reads `currentStage` (id): no BOB stage was ever marked current. Fix + vitest + live-meeting-bob-phase-line.spec.ts (2 scenarios). Full vitest 3485 OK. After it merges, 'A member opens a decision item' (AgendaItemPhaseTab stage line) becomes testable.
+- FACT: the simple structure what-now card is `getByRole('region', {name: /^What now\?/})`, its button the primary action (no cn-next-step-* testids in the DOM); step bar = navigation 'Steps of this decision', items read 'Draft Done' / 'Voting Now' / 'Next'. BOB stage labels render in English (Image formation / Opinion forming / Decision making).
+- TRAP (sqlite sandbox): POST /api/agendas/{id}/hamerstukken 500s (OR MagicSearchHandler uses MySQL JSON_UNQUOTE), so chair-batch-adopts-all-hamerstukken cannot be proven here; and PHP_CLI_SERVER_WORKERS>1 gives 'database is locked' on writes: serve with ONE worker.
+- Next a-m browser candidates: embargo-geheimhouding (register KPIs, publish refusal), interests-and-integrity (gift badge above/below threshold, declaration dialog), meeting-detail-view (oral questions/interpellations), governing-documents-register (version timeline, cited-by). Stack recipe (dd-2) took ~12 min here: OR via ~/st/bin/composer-cloud.sh.
