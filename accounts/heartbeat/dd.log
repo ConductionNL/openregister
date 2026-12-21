@@ -932,7 +932,7 @@
 2026-12-21T04:48:57Z dd-6 start
 2026-12-21T04:56:04Z dd-7 start
 2026-12-21T05:13:25Z dd-4 end or-phpmd-coupling CouplingBetweenObjects: SchemaImportController 21->11 (#16563)
-- 2026-12-21T05:13:25Z dd-4 run-end 38m reason:other: 45m reached; one class verified and its PR opened, the remaining claimed classes released with notes lanes:or-phpmd-coupling(#16563)
+- 2026-12-21T05:13:25Z dd-4 run-end 38m reason:other: 38m used; after resolving two conflicting PRs (already pushed identically by another worker) and one verified class with its PR, the next claimed classes (ViewsController 1043 lines, SchemaMigrationController, SourcesController) each need a split plus the wiring test and cannot finish in the ~7m left, and a second push would restart CI on #16563; claims released lanes:or-phpmd-coupling(#16563)
 2026-12-21T05:00:56Z dd-7 end portal-boards-conduction-1220 DRAFT portaliq#4844 SLA Plus chip (PHPUnit/render pending)
 - 2026-12-21T05:00:56Z dd-7 run-end 53m reason:other: time used (45+ min), lane work pushed as draft lanes:portal-boards-conduction-1220
 2026-12-21T05:09:17Z dd-6 end or-phpmd-static StaticAccess: 5->0 on touched (#16562)
