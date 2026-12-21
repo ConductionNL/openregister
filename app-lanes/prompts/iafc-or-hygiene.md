@@ -1,0 +1,31 @@
+# Lane iafc-or-hygiene: openregister engine findings (WP16) and the flow-import bugs found by the local integration, 21 Dec 2026
+
+First read `app-lanes/prompts/iafc/COMMON.md` and `iafc/ENGINE-FINDINGS.md` on this branch, and follow them. Branch from openregister `main`; small focused PRs to main, one per group.
+
+## Group A: import bugs, found by the local integration (do these first)
+1. **`occ maintenance:repair` published 15 imported draft flows** (the semverSource backfill repair). Rule: an import never publishes. Fix the repair so it never changes a flow's lifecycle state, and test it.
+2. **Webhook flows are refused on import when `runAs` is empty.** Make the import accept them as drafts that cannot be published or fire until `runAs` is set, and say so in the import preview.
+3. **Finding 44:** `ConfigurationFlowTransfer` (openregister's own configuration import) still matches by uuid only and still publishes. Align it with the portable import (#16598): match by uuid, then app plus slug; land as a draft; never publish.
+4. **Finding 43:** `FlowTriggerFilter` must compare `ignoreWritesFrom` through `FlowReferences::refersTo()`, so slugs work.
+5. **Finding 48:** `check-migration-version-bump.php` defaults to `origin/development`, which no longer exists. Default to `origin/main`.
+
+## Group B: WP16 engine hygiene (findings 35-41, 45)
+- **35:** list and object field types in the node form, so `ignoreWritesFrom`, `scope`, `transition` and `changedFields` are editable outside the JSON pane.
+- **36:** the trigger node's event list comes from the event catalog (object.locked/unlocked/reverted).
+- **37:** `ObjectNoteAddedEvent` carries the object, so no extra lookup.
+- **38:** `FlowExpression` comes through DI, with an operator registry instead of the global static.
+- **39:** existing nodes adopt `FlowRunActor` and `FlowFieldPath::read`, removing the duplicates.
+- **40:** look notes up by their metadata (externalId), not by paging every note.
+- **41:** gate 122 on the new node code.
+- **45:** the flow editor shows `slug` and `configuration`.
+
+## Group C: from the local integration (WP7)
+- **F4:** the trigger-webhook runAs check runs at import, even for a disabled draft. Move it to enable and publish (covers Group A item 2).
+- **Import atomicity (F3):** a package import partly succeeded when two flows were refused. Make the import report per flow and leave nothing half-applied, or document clearly that it is per flow.
+- **F12:** object-note and object-follow implement `IFlowWriteSimulation` with dry-run outcomes. This needs `IFlowWriteSimulation` from the WP1a PR; branch after it merges.
+- **F15:** the run log stores every step's full items: a parent run is 75 MB and each child 1.25 MB. The run page took about 60 s, and Chrome crashed on it. Store bounded samples plus counts per step, with the full items only on demand and paged, and keep old runs readable.
+- **F16:** the run page must say clearly that a run is a dry run (today it shows only "Een testuitvoering").
+- **F18:** the End node throws `FlowStop`, so in a multi-branch flow it ends every branch; only `exit: true` ends one path. Decide and spec it (End ends its own path, or a documented `scope`), and keep `stopped` as a success outcome.
+
+## Checks
+Per PR: the static stages plus the touched areas' phpunit folders (COMMON.md).
