@@ -312,6 +312,7 @@ When a deletion is blocked by RESTRICT, an AuditTrail entry MUST record the bloc
   - `changed`: containing `blockerCount: 3`, `blockerSchema: "order"`, `blockerProperty: "assignee"`, `reason: "RESTRICT constraint prevents deletion"`
 - **AND** `DeleteObject::deleteObject()` MUST throw `ReferentialIntegrityException`
 - **AND** the API response MUST be HTTP 409 with `ReferentialIntegrityException::toResponseBody()` listing each blocker's UUID, schema, and property
+- @e2e exclude a PHP service call (canDelete analysis, its audit row and the thrown exception) with no screen of its own; asserted by tests/Unit/Service/Object/ReferentialIntegrityOnDeleteActionsTest.php::testARestrictBlockIsAuditedOnTheObjectThatWasNotDeleted (audit entry), tests/Unit/Service/Object/ReferentialIntegrityOnDeleteActionsTest.php::testThreeRestrictingOrdersGiveThreeNamedBlockers (blockers and the 409 body), tests/Unit/Service/Object/DeleteObjectTest.php::testDeleteObjectThrowsWhenDeletionIsBlocked (deleteObject logs the block and throws ReferentialIntegrityException) and tests/Unit/Controller/ObjectsControllerCanDeleteScopeTest.php::testABlockedDeleteAnswersANonAdminOnlyWhatTheyRead (HTTP 409) (phpunit)
 
 #### Scenario: RESTRICT block with multiple blocking schemas
 - **GIVEN** person `person-1` is referenced by 2 orders (RESTRICT) and 1 task (RESTRICT)

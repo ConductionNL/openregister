@@ -596,6 +596,7 @@ which this capability already declares carried and never interpreted.
   the caller
 - **WHEN** the caller asks the inbox for `kind=reminder`
 - **THEN** only the reminder SHALL be in the results
+- @e2e exclude inbox query contract with no screen of its own; asserted by tests/Unit/Controller/TaskControllerTest.php::testIndexPassesTheKindFilterIntoTheCriteria (the request's kind reaches the criteria) and tests/Unit/Db/TaskMapperFilterPredicatesTest.php::testEachFilterAloneAddsItsPredicate (the kind filter is a SQL equality predicate) (phpunit)
 
 #### Scenario: A kind changes nothing about the lifecycle
 
@@ -876,6 +877,7 @@ records the other performer types.
 - **WHEN** the audit is read
 - **THEN** the completion entry MUST record performer type `external` and
   the acting subject reference
+- @e2e exclude audit-trail contract with no screen of its own; asserted by tests/Unit/Service/Task/TaskServicePortalWindowsTest.php::testTheCompletionAuditNamesTheExternalPerformerAndTheActingSubject (phpunit)
 
 ### Requirement: A task may name the mandate its performer needs
 
