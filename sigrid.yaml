@@ -2966,6 +2966,7 @@ components:
       - ".*/lib/Service/Reference/ObjectPreviewFormatter[.]php"
       - ".*/lib/Service/Reference/ObjectPreviewFormatterInterface[.]php"
       - ".*/lib/Service/Reference/ObjectPreviewSources[.]php"
+      - ".*/lib/Service/Reference/ObjectPreviewText[.]php"
       - ".*/lib/Service/Settings/[^/]*"
       - ".*/lib/Service/SharedSchema/[^/]*"
       - ".*/lib/Service/ShippedBaseline/[^/]*"

@@ -2446,6 +2446,7 @@ Service/Credential/DeclaredProviderResolver.php,90,Service,Integrations,Integrat
 Service/Credential/ProviderCatalogue.php,47,Service,Integrations,Integrations/Service/Credential/ProviderCatalogue.php,5,,Integrations
 Service/Credential/VaultReference.php,25,Service,Integrations,Integrations/Service/Credential/VaultReference.php,0,,Integrations
 Service/CrossRegisterExistenceService.php,166,Service,Service,Service/CrossRegisterExistenceService.php,0,,Core
+Service/Reference/ObjectPreviewText.php,,Service,,,,,Configuration
 Service/RevealFieldPartition.php,,Service,,,,,Core
 Service/DateTimeNormalizer.php,76,Service,Service,Service/DateTimeNormalizer.php,3,,Core
 Service/Dbal/DatabaseIntrospectionService.php,393,Service,Service,Service/Dbal/DatabaseIntrospectionService.php,0,,Core

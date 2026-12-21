@@ -5896,6 +5896,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Reference/ObjectPreviewSources[.]php$'
         - type: directory
+          value: 'lib/Service/Reference/ObjectPreviewText[.]php$'
+        - type: directory
           value: 'lib/Service/Settings/[^/]*$'
         - type: directory
           value: 'lib/Service/SharedSchema/[^/]*$'
