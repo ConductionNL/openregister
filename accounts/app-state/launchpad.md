@@ -414,3 +414,6 @@
 - Goal 1: main f7bdc67b no failed check; no CONFLICTING PR.
 - Goal 2: launchpad#4599 (feature/cov-launchpad-rn4-1221 -> feature/test-coverage, non-draft): EgressGuard escape hatch in HealthPingService::attemptPing, 2 tests, mutant killed. platform-baseline, enterprise-security-access and compliance-audit-panel scenarios are all linked or excluded as never built; nothing else PHPUnit-drivable found there.
 - Other apps' main reds (planninq, portaliq, humaniq, pipelinq, stackiq) each already have an open fix PR waiting for merge.
+
+## 2026-12-21T18:14:06Z cb-6 (sonnet) app-launchpad
+- Goal 1: main f7bdc67b red only on 3 risky tests (OpenRegisterAppImport missing @uses in CrossWidgetFilterSchemasTest, DashboardMcpOverlayTest, ImportLaunchpadRegisterGlobFailureTest) on all 3 DB legs. Fix: launchpad#4601 (feature/fix-main-green-launchpad-20261221 -> main, non-draft), not run locally. Next owner: check #4601 CI.
