@@ -179,3 +179,6 @@ Not started.
 2026-12-21T15:07:33Z cb-5 (sonnet)
 - Main ec207309 is NOT green (earlier short checks said it was): CI failed on phpstan (ReflectionClass argument.type, OpenRegisterSystemScope.php:167) and PHPUnit pgsql (18 risky tests: OpenRegisterSystemScope and ImapLogin missing @uses). Fix: planninq#1711 (feature/fix-main-green-planninq-20261221b -> main, non-draft). Not run locally (no deps in sandbox); next owner: check #1711 CI, fix what it still reports.
 - 2026-12-21T15:09:23Z cb-4: main ec207309 red (phpstan ReflectionClass, 18 risky tests); fix already open as #1711 (non-draft, CI running). Nothing added.
+
+2026-12-21T16:12:43Z cb-6 (sonnet)
+- Main ec207309 red (phpstan, PHPUnit pgsql); fix #1711 (non-draft, mergeable) has ALL checks green on f6a5a829, waits for the merge Action. #1712 dependabot actions non-draft mergeable. #1693 draft. Cov 99.24%, nothing conflicting. DONE planninq until #1711 merges.
