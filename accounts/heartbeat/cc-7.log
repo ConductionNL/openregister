@@ -46,3 +46,4 @@
 2026-12-21T10:46:53Z cc-7 end cov-integriq-a-m scenarios:186->179 (integriq#4994)
 2026-12-21T10:48:00Z cc-7 end cov-integriq-n-z scenarios:107->107 (notes only)
 - 2026-12-21T10:48:00Z cc-7 run-end 31m reason:context-full (launchpad NC35 stack + integriq composer/full suite + two PRs filled it; n-z findings saved in app-state/integriq.md) lanes:vandaag-cloud-polish-1221,cov-integriq-a-m,cov-integriq-n-z
+2026-12-21T11:17:11Z cc-7 start
