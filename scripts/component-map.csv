@@ -6284,3 +6284,5 @@ Listener/PartyAnnotationRule.php,,Listener,,,,,Processes
 Listener/SchemaAnnotatedDeclarationChecks.php,,Listener,,,,,Processes
 Listener/SchemaActionStepDeclarationCheck.php,,Listener,,,,,Processes
 Listener/SchemaStructuralDeclarationChecks.php,,Listener,,,,,Processes
+Listener/ConsentSchemaProperties.php,,Listener,,,,,Processes
+Listener/ConsentPropertyEvaluation.php,,Listener,,,,,Processes
