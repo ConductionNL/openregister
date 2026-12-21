@@ -205,6 +205,7 @@ truncation). When the probe cannot run, every table SHALL be paged as before.
 - **GIVEN** 366 magic tables of which none or few hold a retention value
 - **WHEN** GET /api/transfers/eligible scans them
 - **THEN** it SHALL run one probe statement per 50 tables and page only the tables that hold a retention row, with the same answer
+- @e2e exclude covered by tests/Unit/Service/Archival/RetentionRowScannerGoldenTest.php::testTheArchivalTransferListOnAFleetInstall (phpunit)
 
 ### Requirement: An ordered search across many tables runs on every supported database
 
