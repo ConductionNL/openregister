@@ -1005,3 +1005,5 @@
 2026-12-21T09:15:10Z dd-1 end coordinator advisory lane created, 3 decisions, health unchanged
 2026-12-21T09:23:08Z dd-1 end composer-advisories-1221 15 PRs + OR#16572 twig, docudesk/mydash refused
 2026-12-21T09:23:28Z dd-1 start app-opencatalogi
+2026-12-21T09:26:47Z dd-1 end app-opencatalogi green:yes(last completed) scenarios:87->86 perf:0 sig:0
+- 2026-12-21T09:26:47Z dd-1 run-end 13m(sandbox clock) reason:other: coordinator pass + composer-advisories-1221 finished (15 PRs + openregister#16572) + one opencatalogi coverage link (#3823); the remaining opencatalogi scenarios need a Playwright stack that does not fit the rest of the hour lanes:coordinator,composer-advisories-1221,app-opencatalogi(#3823)
