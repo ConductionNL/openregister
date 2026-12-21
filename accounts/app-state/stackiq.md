@@ -366,3 +366,7 @@
 ## 2026-12-21T13:07:21Z rn-1 (sonnet) final
 - stackiq#2916 now holds 30 changed units (also ArchiMateImportService::cancelledResult and ::getSchemaIdForSection, ComplianceVerificationService::supplierOf, EntryReferences::referencingFields, SettingsService::resetAutoConfigFlag, BackupReport::environment, ViewImageService::markerDefinitions (byte-identical output proven), ModuleEventProcessor::processActiveOrganisationUpdate); ratchet 0 findings; gap noted: no test reads the render/audit find options in ComplianceVerificationService::findModule.
 - Open for the next owner: read CI of stackiq#2914/#2915/#2916; #2914 stays red on the twig advisory until stackiq#2912 merges. Goal 2 left: see the 2026-12-21 rn-1 notes above (org-archimate-export drift items need a product call); goal 3 (perf) not looked at this run.
+
+## 2026-12-21T14:25:57Z cc-6 (sonnet)
+- Goal 1: stackiq#2914 was CONFLICTING (DemoDataServiceRelativeDatesTest @uses lines); merged main 4c765ce into its branch (kept both @uses sides), tests/Unit 5891 OK, pushed; now mergeable, checks queued. #2915/#2916 are closed (merged). Open non-draft: 2914, 2911 (workflow sync), 2631 (dependabot).
+- Goals 2-4 not started this run. TRAP: fetching two refs then 'checkout FETCH_HEAD' gives the first ref; fetch the branch into its own ref. Composer-local install took ~13 min.

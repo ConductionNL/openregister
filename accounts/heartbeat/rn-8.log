@@ -99,3 +99,4 @@
 2026-12-21T13:22:11Z rn-8 start
 2026-12-21T14:02:09Z rn-8 end app-dossiq green:no new (main red only on debt-ratchet, #10198 awaits merge) scenarios:- perf:0 sig:43 units (#10202)
 - 2026-12-21T14:02:09Z rn-8 run-end 41m reason:other: app-dossiq batch pushed at a clean milestone (#10202 non-draft, local gates green); too little time left for another tested batch lanes:app-dossiq
+2026-12-21T14:22:31Z rn-8 start
