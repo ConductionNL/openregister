@@ -440,3 +440,7 @@
 - Full unit (base of #3548 + this): 24 failures in TimetableControllerTest / ElectiveSlotsControllerTest, unrelated to Today (they predate this change, rn-5 saw the same family).
 - Next: perYearFor/FirstTodayProbe::groups needs marks (MentorGroupFacts) so no cheap cut; look at perYearFor's two unbounded final-grade row reads, and the FirstTodayHeadReads group-day subjectTeachersOf per group.
 - SETUP: bash ~/st/bin/composer-cloud.sh ~/learniq (24 s with cache), then vendor/bin/phpunit -c phpunit-unit.xml.
+
+## 2026-12-21T15:03:32Z cc-4 (sonnet) perf-learniq
+- learniq#3551 (feature/perf-learniq-subject-teachers-cc4 -> feature/performance, non-draft): FirstTodayReader::subjectTeachersOfGroups reads all groups' subject teachers in one chunked IN read; ownGroups (lessons/absent/review) and droppedGroupsToday use it. Today unit 254 green, mutation-checked. Not measured live.
+- Next: perYearFor's two unbounded final-grade reads (fails and current overlap: could read fails once); FirstTodayHeadReads group-day.

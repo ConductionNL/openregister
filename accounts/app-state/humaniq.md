@@ -429,3 +429,6 @@
 
 ## 2026-12-21T14:40Z rn-1 (sonnet, app-humaniq), goal 1 unblock
 - Promotion humaniq#1649 (feature/refactoring -> main) was CONFLICTING in lib/AppInfo/Application.php only: refactoring moved the listener registrations out to ObjectListenerRegistrations.php, main (#1658) added the ActiveAdministrationStampListener registration inside registerAdministrationAccessGuard. Merged main (a9d6c8cc) into feature/refactoring as 7a0c5e26: kept the refactoring Application.php and ported main's registration + import + docblock into ObjectListenerRegistrations::registerAdministrationAccessGuard. phpcs clean, full unit suite 6030 OK. Not run: psalm/phpstan/phpmd, gate-122 on the new head; check them in the CI of #1649.
+
+## 2026-12-21T15:02:23Z cb-4 (sonnet, app-humaniq), goal 1
+- Main a9d6c8cc red on psalm (MissingOverrideAttribute, ActiveAdministrationStampListener::handle) and check:manifest-parity (snapshot stale after d0fe0f1). humaniq#1660 (feature/fix-main-green-humaniq-20261221-cb4 -> main, non-draft): #[Override] + parity --update; parity passes locally, psalm not run locally.

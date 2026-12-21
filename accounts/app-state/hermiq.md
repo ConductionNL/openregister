@@ -393,3 +393,4 @@
 
 ## 2026-12-21T14:50Z rn-1 (sonnet, app-hermiq)
 - hermiq#2469 (feature/fix-main-green-hermiq-2026121809 -> main, opened 18 Dec, "clear every phpmd finding on lib (structural splits)") is CONFLICTING in 40 files (14 lib files, psalm-baseline.xml, 25 tests): main has since changed the same controllers/handlers. `git merge origin/main` in a depth-100 clone, aborted, not resolved. Probably superseded by main's own phpmd work: next owner checks whether main is phpmd-clean; if yes write `WITHDRAWN hermiq#2469 superseded by <main sha>`, otherwise re-cut the branch from main and re-apply only the splits main still lacks.
+- 2026-12-21T15:12:03Z cb-4: main 88b17782 phpmd-clean, so #2469 is superseded: WITHDRAWN written in the queue. Open non-dependabot: #2527 sync, #2525 advisories fix, #2521 promotion, #2516 workflow-sync, #2519 draft.
