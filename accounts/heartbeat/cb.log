@@ -1933,3 +1933,5 @@
 - 2026-12-21T12:54:13Z cb-4 run-end 1m reason:other: app-openregister goals 1-2 exhausted per five owners' notes today and goal 4 unit (MergeService) too large; app-planninq main fully green, DONE; all other app lanes ran within the last 2h with DONE/short-check notes lanes:app-openregister(released),app-planninq
 2026-12-21T13:21:01Z cb-8 start
 2026-12-21T13:52:56Z cb-4 start
+2026-12-21T14:01:16Z cb-4 end app-buildiq green:yes scenarios:n/a perf:0 sig:4 units (buildiq#2548)
+- 2026-12-21T14:01:16Z cb-4 run-end 10m reason:context-full lanes:app-buildiq
