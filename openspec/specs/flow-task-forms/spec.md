@@ -145,6 +145,7 @@ and the live schema. It SHALL NOT be cached on the task record.
   schema's own order nor alphabetical
 - **WHEN** the form renders
 - **THEN** the three fields MUST appear in the declared order
+- @e2e exclude form description contract with no screen of its own; asserted by tests/Unit/Service/Task/TaskFormResolverTest.php::testThreeFieldsRenderInTheDeclaredOrder (the described form lists the three fields in the declared order, with order 0, 1, 2) (phpunit)
 
 ### Requirement: A completion payload is validated by the lifecycle input allowlist and by nothing else
 
