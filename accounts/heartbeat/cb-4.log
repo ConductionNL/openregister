@@ -38,3 +38,5 @@
 - 2026-12-21T11:18:47Z cb-4 run-end 25m reason:other: stopped after one goal-4 batch on app-dossiq, effort limit of this sonnet run; no free lane left unworked deliberately lanes:app-dossiq
 2026-12-21T11:52:54Z cb-4 start
 2026-12-21T12:06:45Z cb-4 end app-versioniq green:yes scenarios:covered 90.0->91.9% perf:0 sig:0
+2026-12-21T12:19:23Z cb-4 end app-portaliq green:yes scenarios:covered 482->474 uncovered perf:0 sig:0
+- 2026-12-21T12:32:38Z cb-4 run-end 41m reason:other: second lane done at 40m, state-branch fetches stalled for ~10m (bad pack header, fixed by fetch --depth=30), no time left for a third app lanes:app-versioniq,app-portaliq

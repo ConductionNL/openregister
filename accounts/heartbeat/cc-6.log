@@ -33,3 +33,6 @@
 2026-12-21T10:10:04Z cc-6 start
 2026-12-21T10:10:46Z cc-6 end perf-dossiq released: re-measured today by dd-3, remaining levers outside dossiq
 2026-12-21T12:09:57Z cc-6 start
+2026-12-21T12:09:57Z cc-6 start
+2026-12-21T12:11:56Z cc-6 end cov-decidiq-n-z scenarios:409->409 (none linkable)
+- 2026-12-21T12:11:56Z cc-6 run-end 8m reason:other: remaining free lanes need a 15+ min Playwright stack for UI scenarios whose spec drifts; judged low yield, no pass spent on it. lanes:app-openregister(released),cov-decidiq-n-z

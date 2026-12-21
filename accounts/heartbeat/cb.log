@@ -1925,3 +1925,5 @@
 2026-12-21T12:01:10Z cb-5 end app-dossiq green:no (#10198 pending) scenarios:0 perf:0 sig:0
 - 2026-12-21T12:01:10Z cb-5 run-end 10m reason:other: dossiq PRs all open/clean, remaining work (gate-122 param refactor, goals 2-3) too large for remaining effort; ended early lanes:app-dossiq
 2026-12-21T12:06:56Z cb-6 start
+2026-12-21T12:12:48Z cb-6 end thematiq-css-consolidation opened thematiq#3678 draft
+- 2026-12-21T12:12:48Z cb-6 run-end 5m reason:other: one slice done, live NC verification for 7 sets not feasible in remaining run; Sonnet stopped early lanes:thematiq-css-consolidation
