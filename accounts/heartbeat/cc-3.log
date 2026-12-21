@@ -26,3 +26,6 @@
 2026-12-21T02:49:46Z cc-3 idle: remaining free lanes need repos outside session scope (openregister/.github only); app-openregister leased
 - 2026-12-21T02:49:46Z cc-3 run-end 6m reason:other: session GitHub scope is openregister/.github only, thematiq lane unwritable, perf-openregister has no open item, app-openregister leased lanes:thematiq-css-consolidation,perf-openregister
 2026-12-21T04:48:54Z cc-3 start
+2026-12-21T05:48:53Z cc-3 start
+2026-12-21T05:49:20Z cc-3 idle: openregister lanes all leased (app-openregister cb-3), done or waiting; perf-openregister and or-n1 have no free item; other repos outside session scope
+- 2026-12-21T05:49:20Z cc-3 run-end 1m reason:other: no free lane within session scope (openregister/.github only) lanes:none
