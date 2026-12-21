@@ -48,3 +48,4 @@
 - 2026-12-21T20:38:45Z cb-8 NOTE openregister Security (composer) red fleet-wide: phpseclib/phpseclib advisories reported 21 Dec 10:19Z, affected <=4.0.4 (lock has 4.0.4); needs a bump (lane composer-advisories-1221?).
 - 2026-12-21T21:46:31Z cb-2 (pool, app-portaliq) WITHDRAWN portaliq#4756 superseded: main container-image.yml already has cache-to ignore-error=true
 - 2026-12-21T21:46:31Z cb-2 portaliq#4843 (phpmd else branch, dirty, 4 files incl composer.lock) not merged: main 7a6525cb checks still queued, no failed run yet; next owner check phpmd on main first and withdraw if green
+- 2026-12-21T21:48:45Z or-phpmd-coupling (pool cc-7) READY openregister#16624
