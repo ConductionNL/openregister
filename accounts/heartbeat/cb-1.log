@@ -51,3 +51,4 @@
 2026-12-21T15:37:21Z cb-1 start
 2026-12-21T15:42:54Z cb-1 run-end 20m reason:other: remaining SIG units are wide public APIs or hot paths, no safe small unit left in budget lanes:app-integriq
 2026-12-21T15:42:54Z cb-1 end app-integriq green:yes scenarios:n/a perf:0 sig:2 units (integriq#5004)
+2026-12-21T16:39:50Z cb-1 start
