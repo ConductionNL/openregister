@@ -80,3 +80,5 @@
 2026-12-21T20:49:14Z cc-7 end or-phpmd-coupling-2 CouplingBetweenObjects: touched 2->0 (#16619 READY, #16621 new)
 - 2026-12-21T20:49:30Z cc-7 run-end 29m reason:other: two lanes worked (coordinator pass; or-phpmd-coupling-2 with #16619 made READY and #16621 opened); next unclaimed CBO-14 classes (FlowTokenRouter 744 lines, FlowNodePreflight 1065) need a real extraction + Flow suite (~30 min) that cannot reach a pushable milestone in the ~15 min left lanes:coordinator,or-phpmd-coupling-2
 2026-12-21T21:22:00Z cc-7 start
+2026-12-21T21:51:33Z cc-7 end or-phpmd-coupling CouplingBetweenObjects: touched 3->0 (#16624 non-draft)
+- 2026-12-21T21:51:33Z cc-7 run-end 29m reason:other: lane or-phpmd-coupling worked to a pushed milestone (#16624, 3 CBO classes fixed); the remaining unclaimed CBO candidates checked (ImageRedactionService, GetObject, DraftFinder) need a deeper split than the ~12 min left could reach; every other free lane waits on Ruben/laptop lanes:or-phpmd-coupling
