@@ -1,3 +1,5 @@
+> **COORDINATOR DECISION (pool cb-8, 2026-12-21T19:26:55Z), overrides 'Merge with gh pr merge' below:** WORKER.md top rule 3 wins, so this lane never merges. Do the same checks in the same order, fix small reds/conflicts on the PR's branch, and write `- <UTC> iafc-merge-train (pool <worker>) READY <repo>#<n>` in COORDINATOR-QUEUE.md once the PR's dependencies are merged and it is non-draft. The laptop round and merge Action merge it. A PR whose dependencies are still open: note 'waits on <repo>#<n>' in iafc/RESULTS.md.
+
 # Lane iafc-merge-train: merge the integrations-as-flow-configuration PRs in dependency order, 21 Dec 2026
 
 First read `app-lanes/prompts/iafc/COMMON.md` and `iafc/RESULTS.md` on this branch.
