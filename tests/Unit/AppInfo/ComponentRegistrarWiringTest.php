@@ -38,6 +38,10 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\AppHost\FeatureToggleWiring
  * @uses \OCA\OpenRegister\AppHost\ObservabilityRegistrar
  * @uses \OCA\OpenRegister\AppHost\ObservabilityWiring
+ * @uses \OCA\OpenRegister\AppHost\ObservabilityControllerWiring
+ * @uses \OCA\OpenRegister\AppHost\ObservabilityEngineWiring
+ * @uses \OCA\OpenRegister\AppHost\ObservabilityProviderWiring
+ * @uses \OCA\OpenRegister\AppHost\ObservabilitySourceWiring
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses \OCA\OpenRegister\BulkAction\BulkActionRegistrar
  * @uses \OCA\OpenRegister\BulkAction\BulkActionWiring
@@ -48,6 +52,8 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Db\DbRegistrar
  * @uses \OCA\OpenRegister\Db\MapperRegistrar
  * @uses \OCA\OpenRegister\Db\MapperWiring
+ * @uses \OCA\OpenRegister\Db\MagicMapperWiring
+ * @uses \OCA\OpenRegister\Db\RegisterMapperWiring
  * @uses \OCA\OpenRegister\Db\PlatformMapperBindings
  * @uses \OCA\OpenRegister\Db\PlatformMapperRegistrar
  * @uses \OCA\OpenRegister\Db\ConfigurationMapperBindings

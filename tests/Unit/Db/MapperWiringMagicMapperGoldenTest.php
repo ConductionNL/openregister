@@ -40,6 +40,8 @@ use ReflectionProperty;
  * Golden MagicMapper wiring.
  *
  * @covers \OCA\OpenRegister\Db\MapperWiring
+ * @uses \OCA\OpenRegister\Db\MagicMapperWiring
+ * @uses \OCA\OpenRegister\Db\RegisterMapperWiring
  * @uses \OCA\OpenRegister\Db\MagicMapper
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
