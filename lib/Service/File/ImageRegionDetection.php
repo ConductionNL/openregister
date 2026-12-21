@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
-use OCA\OpenRegister\Service\Anonymisation\PipelineSteps;
 use OCP\Files\File;
 use Throwable;
 
@@ -59,7 +58,7 @@ final class ImageRegionDetection {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
 	 */
 	public function pagesOf(File $file, string $mimeType): array {
-		if (in_array($mimeType, PipelineSteps::IMAGE_TYPES, true) === true) {
+		if (in_array($mimeType, ImageRedactionService::STANDALONE_TYPES, true) === true) {
 			return ['standalone' => (string)$file->getContent()];
 		}
 

@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
-use OCA\OpenRegister\Service\Anonymisation\PipelineSteps;
 use OCP\Files\File;
 
 /**
@@ -71,7 +70,7 @@ final class ImageRegionBurning {
 			return $this->writeSibling(file: $file, bytes: $burned);
 		}
 
-		if (in_array($mimeType, PipelineSteps::IMAGE_TYPES, true) === false) {
+		if (in_array($mimeType, ImageRedactionService::STANDALONE_TYPES, true) === false) {
 			throw new ImageRegionNotBurnableException(
 				fileName: $file->getName(),
 				reason: sprintf('burning image content inside %s files is not supported yet.', $mimeType)
