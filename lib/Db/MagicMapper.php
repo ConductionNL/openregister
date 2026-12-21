@@ -3616,8 +3616,28 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$order = new MagicSequentialOrder(query: $pageQuery);
 		$query['_order'] = $order->tableOrder();
 
+		// Order the merged rows on the same keys, with the same comparator, as
+		// the UNION path merges its batches; a search term orders by score.
+		$merged = $order->sorted(results: $this->searchEachPair(query: $query, pairs: $registerSchemaPairs));
+
+		// The caller's page, cut once from the merged rows.
+		$page = $this->pageOfRows(rows: $merged, pageQuery: $pageQuery);
+		$this->logCrossTableSearch(tables: count($registerSchemaPairs), results: count($page));
+
+		return $page;
+	}//end searchAcrossMultipleTablesSequential()
+
+	/**
+	 * Ask every register+schema table for its rows, one after the other.
+	 *
+	 * @param array $query The per-table query.
+	 * @param array $pairs The register+schema pairs to search.
+	 *
+	 * @return array The rows of every table, unsorted.
+	 */
+	private function searchEachPair(array $query, array $pairs): array {
 		$allResults = [];
-		foreach ($registerSchemaPairs as $pair) {
+		foreach ($pairs as $pair) {
 			$allResults = array_merge($allResults, $this->searchSequentialPair(query: $query, pair: $pair));
 		}
 
@@ -3626,29 +3646,44 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			context: ['file' => __FILE__, 'line' => __LINE__, 'totalResults' => count($allResults)]
 		);
 
-		// Order the merged rows on the same keys, with the same comparator, as
-		// the UNION path merges its batches; a search term orders by score.
-		$allResults = $order->sorted(results: $allResults);
+		return $allResults;
+	}//end searchEachPair()
 
-		// The caller's page, cut once from the merged rows.
-		$allResults = array_slice(
-			$allResults,
+	/**
+	 * Cut the caller's page out of the merged rows.
+	 *
+	 * @param array $rows      The merged, ordered rows.
+	 * @param array $pageQuery The query carrying _offset and _limit.
+	 *
+	 * @return array The page.
+	 */
+	private function pageOfRows(array $rows, array $pageQuery): array {
+		return array_slice(
+			$rows,
 			max(0, (int)($pageQuery['_offset'] ?? 0)),
 			QueryLimit::normalise($pageQuery['_limit'] ?? null)
 		);
+	}//end pageOfRows()
 
+	/**
+	 * Log that a cross-table search finished.
+	 *
+	 * @param int $tables  How many tables were searched.
+	 * @param int $results How many rows the page holds.
+	 *
+	 * @return void
+	 */
+	private function logCrossTableSearch(int $tables, int $results): void {
 		$this->logger->debug(
 			message: '[MagicMapper] Cross-table search completed',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'tableCount' => count($registerSchemaPairs),
-				'resultCount' => count($allResults),
+				'tableCount' => $tables,
+				'resultCount' => $results,
 			]
 		);
-
-		return $allResults;
-	}//end searchAcrossMultipleTablesSequential()
+	}//end logCrossTableSearch()
 
 	/**
 	 * The query with a numeric `_limit` reduced to MAX_PAGE_SIZE.
@@ -7177,43 +7212,64 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$prefix = $this->getTablePrefix();
 		$tablePattern = $prefix . 'openregister_table_%';
 
-		$tables = $this->magicTableRows(pattern: $tablePattern);
+		return $this->liveTableMap(tables: $this->magicTableRows(pattern: $tablePattern));
+	}//end loadLiveMagicTables()
 
+	/**
+	 * Keep the magic tables whose register and schema rows still exist.
+	 *
+	 * @param array $tables The information_schema rows of the magic tables.
+	 *
+	 * @return array The live tables by name, each with its registerId and schemaId.
+	 */
+	private function liveTableMap(array $tables): array {
 		// PERF: skip orphaned magic tables instead of querying them.
-		$validRegisterIds = array_flip($this->getExistingIds(table: 'openregister_registers'));
-		$validSchemaIds = array_flip($this->getExistingIds(table: 'openregister_schemas'));
+		$valid = [
+			'registers' => array_flip($this->getExistingIds(table: 'openregister_registers')),
+			'schemas'   => array_flip($this->getExistingIds(table: 'openregister_schemas')),
+		];
 
 		$liveTables = [];
-
 		foreach ($tables as $tableRow) {
-			$fullTableName = $tableRow['table_name'] ?? $tableRow['TABLE_NAME'] ?? null;
-			if ($fullTableName === null) {
-				continue;
+			$entry = $this->liveTableEntry(row: $tableRow, valid: $valid);
+			if ($entry !== null) {
+				$liveTables[$entry['name']] = $entry['ids'];
 			}
-
-			// Extract register and schema IDs from table name: oc_openregister_table_{registerId}_{schemaId}.
-			$tableName = str_replace($prefix, '', $fullTableName);
-			if (preg_match('/^openregister_table_(\d+)_(\d+)$/', $tableName, $matches) !== 1) {
-				continue;
-			}
-
-			$registerId = (int)$matches[1];
-			$schemaId = (int)$matches[2];
-
-			// Orphaned table (register or schema row deleted) — cannot hold a
-			// resolvable object; skip without querying it.
-			if (isset($validRegisterIds[$registerId]) === false || isset($validSchemaIds[$schemaId]) === false) {
-				continue;
-			}
-
-			$liveTables[$tableName] = [
-				'registerId' => $registerId,
-				'schemaId' => $schemaId,
-			];
-		}//end foreach
+		}
 
 		return $liveTables;
-	}//end loadLiveMagicTables()
+	}//end liveTableMap()
+
+	/**
+	 * Resolve one information_schema row to a live magic table, or null when it is not one.
+	 *
+	 * @param array $row   The information_schema row.
+	 * @param array $valid The existing register and schema ids, flipped, under 'registers' and 'schemas'.
+	 *
+	 * @return array|null The table name and its ids, or null for a foreign or orphaned table.
+	 */
+	private function liveTableEntry(array $row, array $valid): ?array {
+		$fullTableName = $row['table_name'] ?? $row['TABLE_NAME'] ?? null;
+		if ($fullTableName === null) {
+			return null;
+		}
+
+		// Extract register and schema IDs from table name: oc_openregister_table_{registerId}_{schemaId}.
+		$tableName = str_replace($this->getTablePrefix(), '', $fullTableName);
+		if (preg_match('/^openregister_table_(\d+)_(\d+)$/', $tableName, $matches) !== 1) {
+			return null;
+		}
+
+		$ids = ['registerId' => (int)$matches[1], 'schemaId' => (int)$matches[2]];
+
+		// Orphaned table (register or schema row deleted) cannot hold a
+		// resolvable object; skip without querying it.
+		if (isset($valid['registers'][$ids['registerId']]) === false || isset($valid['schemas'][$ids['schemaId']]) === false) {
+			return null;
+		}
+
+		return ['name' => $tableName, 'ids' => $ids];
+	}//end liveTableEntry()
 
 	/**
 	 * Locate which magic table in a chunk holds an identifier (phase 1 of the scan).
@@ -8697,28 +8753,47 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return $indexed;
 		}
 
-		[$unionSql, $unionParams] = $scan->unionStatement();
-		try {
-			$matches = $this->db->prepare($unionSql)->execute($unionParams)->fetchAll();
-		} catch (\Exception $e) {
-			$this->logger->error(
-				message: "[MagicMapper] {$scan->label}: UNION query failed",
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'error' => $e->getMessage(),
-				]
-			);
+		$matches = $this->unionMatches(scan: $scan);
+		if ($matches === null) {
 			return null;
 		}
 
+		return $this->uuidsGroupedByTable(matches: $matches);
+	}//end locateCrossTableMatches()
+
+	/**
+	 * Group the UNION rows into the found uuids per source table.
+	 *
+	 * @param array $matches The (source table, found uuid) rows.
+	 *
+	 * @return array The found uuids keyed by source table.
+	 */
+	private function uuidsGroupedByTable(array $matches): array {
 		$uuidsByTable = [];
 		foreach ($matches as $match) {
 			$uuidsByTable[$match['_source_table']][] = $match['found_uuid'];
 		}
 
 		return $uuidsByTable;
-	}//end locateCrossTableMatches()
+	}//end uuidsGroupedByTable()
+
+	/**
+	 * Run the cross-table UNION and return its matching rows, or null when the query fails.
+	 *
+	 * @param MagicCrossTableScan $scan The scan.
+	 *
+	 * @return array|null The (source table, found uuid) rows.
+	 */
+	private function unionMatches(MagicCrossTableScan $scan): ?array {
+		[$unionSql, $unionParams] = $scan->unionStatement();
+		try {
+			return $this->db->prepare($unionSql)->execute($unionParams)->fetchAll();
+		} catch (\Exception $e) {
+			$context = ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()];
+			$this->logger->error(message: "[MagicMapper] {$scan->label}: UNION query failed", context: $context);
+			return null;
+		}
+	}//end unionMatches()
 
 	/**
 	 * Locate a batch uuid lookup through the object index, when the index is complete.
