@@ -39,3 +39,4 @@
 2026-12-21T11:02:53Z cc-5 start
 2026-12-21T11:09:58Z cc-5 end app-openregister green:main CI pending, no red found scenarios:6 linked (#16588) perf:0 sig:0
 - 2026-12-21T11:09:58Z cc-5 run-end 13m reason:other: remaining unlinked scenarios of app-openregister are browser-only, spec drift or assert-nothing, scan used the context; no other app lane taken lanes:app-openregister
+2026-12-21T12:02:53Z cc-5 start
