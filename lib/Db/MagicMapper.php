@@ -5545,43 +5545,64 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function fetchSingleObject(IQueryBuilder $qb, MagicObjectLookup $lookup): ObjectEntity {
 		try {
-			$rows = $this->fetchRows(result: $qb->executeQuery());
-			if ($rows === []) {
-				throw new DoesNotExistException('Object not found in magic table');
-			}
-
-			// Several rows: a key match wins, otherwise the identifier is ambiguous (#4037).
-			$row = $this->singleRow(rows: $rows, lookup: $lookup);
-
-			$objectEntity = $this->convertRowToObjectEntity(row: $row, _register: $lookup->register, _schema: $lookup->schema);
-
-			if ($objectEntity === null) {
-				throw new DoesNotExistException('Failed to convert row to ObjectEntity');
-			}
-
-			return $objectEntity;
+			return $this->objectOfRows(rows: $this->fetchRows(result: $qb->executeQuery()), lookup: $lookup);
 		} catch (DoesNotExistException|MultipleObjectsReturnedException $e) {
 			throw $e;
 		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[MagicMapper] Failed to find object in register+schema table',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'identifier' => $lookup->identifier,
-					'tableName' => $lookup->tableName,
-					'error' => $e->getMessage(),
-				]
-			);
-
-			// Only an absent table means the object is absent; any other failure leaves it unknown.
-			if ($e instanceof \OCP\DB\Exception && $e->getReason() === \OCP\DB\Exception::REASON_DATABASE_OBJECT_NOT_FOUND) {
-				throw new DoesNotExistException($e->getMessage());
-			}
-
-			throw new ObjectLookupFailedException(message: $e->getMessage(), code: 0, previous: $e);
-		}//end try
+			throw $this->lookupFailure(error: $e, lookup: $lookup);
+		}
 	}//end fetchSingleObject()
+
+	/**
+	 * The one object the fetched rows name.
+	 *
+	 * @param array<int, array<string, mixed>> $rows   The fetched rows.
+	 * @param MagicObjectLookup                $lookup The identifier and its register and schema.
+	 *
+	 * @return ObjectEntity The object.
+	 *
+	 * @throws DoesNotExistException When no row matched or the row cannot be converted.
+	 * @throws MultipleObjectsReturnedException When the identifier is ambiguous.
+	 */
+	private function objectOfRows(array $rows, MagicObjectLookup $lookup): ObjectEntity {
+		if ($rows === []) {
+			throw new DoesNotExistException('Object not found in magic table');
+		}
+
+		// Several rows: a key match wins, otherwise the identifier is ambiguous (#4037).
+		$row          = $this->singleRow(rows: $rows, lookup: $lookup);
+		$objectEntity = $this->convertRowToObjectEntity(row: $row, _register: $lookup->register, _schema: $lookup->schema);
+		if ($objectEntity === null) {
+			throw new DoesNotExistException('Failed to convert row to ObjectEntity');
+		}
+
+		return $objectEntity;
+	}//end objectOfRows()
+
+	/**
+	 * Log a failed lookup and return what to throw: absent for a missing table, otherwise unknown.
+	 *
+	 * @param Exception         $error  The failure.
+	 * @param MagicObjectLookup $lookup The identifier and its table.
+	 *
+	 * @return DoesNotExistException|ObjectLookupFailedException The exception to throw.
+	 */
+	private function lookupFailure(Exception $error, MagicObjectLookup $lookup): DoesNotExistException|ObjectLookupFailedException {
+		$this->logger->error(
+			message: '[MagicMapper] Failed to find object in register+schema table',
+			context: [
+				'file' => __FILE__, 'line' => __LINE__,
+				'identifier' => $lookup->identifier, 'tableName' => $lookup->tableName, 'error' => $error->getMessage(),
+			]
+		);
+
+		// Only an absent table means the object is absent; any other failure leaves it unknown.
+		if ($error instanceof \OCP\DB\Exception && $error->getReason() === \OCP\DB\Exception::REASON_DATABASE_OBJECT_NOT_FOUND) {
+			return new DoesNotExistException($error->getMessage());
+		}
+
+		return new ObjectLookupFailedException(message: $error->getMessage(), code: 0, previous: $error);
+	}//end lookupFailure()
 
 	/**
 	 * The object id an identifier names, when it is a canonical non-negative integer.
@@ -13734,29 +13755,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	#[\Override]
 	public function deleteObjects(array $uuids = [], bool $hardDelete = false): array {
 		$results = [];
-		// Group UUIDs by register+schema for batch deletion.
-		$grouped = [];
-		foreach ($uuids as $uuid) {
-			try {
-				$result = $this->findAcrossAllSources(
-					identifier: $uuid,
-					_multitenancy: false,
-					_rbac: false
-				);
-			} catch (\Exception $e) {
-				// Skip UUIDs that can't be found.
-				continue;
-			}
-
-			$this->assertDeletable(entity: $result['object']);
-			$register = $result['register'];
-			$schema = $result['schema'];
-			$key = $register->getId() . '-' . $schema->getId();
-			$grouped[$key] ??= ['register' => $register, 'schema' => $schema, 'uuids' => []];
-			$grouped[$key]['uuids'][] = $uuid;
-		}
-
-		foreach ($grouped as $group) {
+		foreach ($this->deletableUuidsByTable(uuids: $uuids) as $group) {
 			$count = $this->deleteObjectsByUuids(
 				register: $group['register'],
 				schema: $group['schema'],
@@ -13768,6 +13767,52 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $results;
 	}//end deleteObjects()
+
+	/**
+	 * The uuids to delete grouped by register+schema; uuids that cannot be found are skipped.
+	 *
+	 * @param array<int, string> $uuids The uuids.
+	 *
+	 * @return array<string, array{register: Register, schema: Schema, uuids: array<int, string>}> The groups.
+	 *
+	 * @throws \Exception When a found object may not be deleted.
+	 */
+	private function deletableUuidsByTable(array $uuids): array {
+		$grouped = [];
+		foreach ($uuids as $uuid) {
+			$result = $this->deletableObjectOrNull(uuid: $uuid);
+			if ($result === null) {
+				continue;
+			}
+
+			$key = $result['register']->getId() . '-' . $result['schema']->getId();
+			$grouped[$key] ??= ['register' => $result['register'], 'schema' => $result['schema'], 'uuids' => []];
+			$grouped[$key]['uuids'][] = $uuid;
+		}
+
+		return $grouped;
+	}//end deletableUuidsByTable()
+
+	/**
+	 * Find an object to delete across all sources and assert it may be deleted; null when it cannot be found.
+	 *
+	 * @param string $uuid The uuid.
+	 *
+	 * @return array|null The object with its register and schema.
+	 *
+	 * @throws \Exception When the object may not be deleted.
+	 */
+	private function deletableObjectOrNull(string $uuid): ?array {
+		try {
+			$result = $this->findAcrossAllSources(identifier: $uuid, _multitenancy: false, _rbac: false);
+		} catch (\Exception $e) {
+			// Skip UUIDs that can't be found.
+			return null;
+		}
+
+		$this->assertDeletable(entity: $result['object']);
+		return $result;
+	}//end deletableObjectOrNull()
 
 	/**
 	 * Get statistics for objects across all magic tables.
@@ -14061,40 +14106,56 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	#[\Override]
 	public function getFacetableFieldsFromSchemas(array $baseQuery = []): array {
 		$facetableFields = [];
-		$schemaIds = $baseQuery['@self']['schemas'] ?? $baseQuery['_schemas'] ?? null;
-		$schemaId = $baseQuery['@self']['schema'] ?? $baseQuery['_schema'] ?? $baseQuery['schema'] ?? null;
+		foreach (self::facetSchemaIds(baseQuery: $baseQuery) as $sId) {
+			foreach ($this->schemaPropertiesOrNone(schemaId: $sId) as $propName => $propConfig) {
+				if (isset($facetableFields[$propName]) === false) {
+					$facetableFields[$propName] = $propConfig;
+				}
+			}
+		}
 
+		return $facetableFields;
+	}//end getFacetableFieldsFromSchemas()
+
+	/**
+	 * The schema ids a facet query names: its schema list, else its single schema, else none.
+	 *
+	 * @param array<string, mixed> $baseQuery The facet query.
+	 *
+	 * @return array The schema ids.
+	 */
+	private static function facetSchemaIds(array $baseQuery): array {
+		$schemaIds = $baseQuery['@self']['schemas'] ?? $baseQuery['_schemas'] ?? null;
+		$schemaId  = $baseQuery['@self']['schema'] ?? $baseQuery['_schema'] ?? $baseQuery['schema'] ?? null;
 		if ($schemaId !== null && $schemaIds === null) {
 			$schemaIds = [$schemaId];
 		}
 
-		if ($schemaIds === null || is_array($schemaIds) === false) {
-			return $facetableFields;
+		if (is_array($schemaIds) === false) {
+			return [];
 		}
 
-		foreach ($schemaIds as $sId) {
-			try {
-				$schema = $this->schemaMapper->find((int)$sId, _multitenancy: false, _rbac: false);
-				$properties = $schema->getProperties();
-				foreach ($properties as $propName => $propConfig) {
-					if (isset($facetableFields[$propName]) === false) {
-						$facetableFields[$propName] = $propConfig;
-					}
-				}
-			} catch (\Exception $e) {
-				// Skip missing schemas.
-				$this->logger->debug(
-					message: '[MagicMapper] Skipping facetable fields of a schema that could not be loaded',
-					context: [
-						'schemaId' => $sId,
-						'exception' => $e->getMessage(),
-					]
-				);
-			}
-		}//end foreach
+		return $schemaIds;
+	}//end facetSchemaIds()
 
-		return $facetableFields;
-	}//end getFacetableFieldsFromSchemas()
+	/**
+	 * A schema's properties, or none when the schema cannot be loaded (logged and skipped).
+	 *
+	 * @param mixed $schemaId The schema id.
+	 *
+	 * @return array The properties.
+	 */
+	private function schemaPropertiesOrNone(mixed $schemaId): array {
+		try {
+			return $this->schemaMapper->find((int)$schemaId, _multitenancy: false, _rbac: false)->getProperties();
+		} catch (\Exception $e) {
+			$this->logger->debug(
+				message: '[MagicMapper] Skipping facetable fields of a schema that could not be loaded',
+				context: ['schemaId' => $schemaId, 'exception' => $e->getMessage()]
+			);
+			return [];
+		}
+	}//end schemaPropertiesOrNone()
 
 	/**
 	 * Whether the query names more registers or schemas than the single-table
