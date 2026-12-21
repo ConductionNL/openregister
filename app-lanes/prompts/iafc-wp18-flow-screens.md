@@ -1,0 +1,104 @@
+# Lane iafc-wp18-flow-screens: build the approved flow screens (nextcloud-vue, then OpenRegister, then integriq), 21 Dec 2026
+
+First read `app-lanes/prompts/iafc/COMMON.md` on this branch, and follow it.
+
+Ruben approved the redesigned flow boards on 21 Dec: "lets build them, so that we can use them in integriq to make our jira and github sync".
+
+## The canon
+ConductionNL/design-system main, PR #1587 (read its body: the build list).
+- **Shared parts** in `screens-src/zuiddrecht/`: OrFlowHeader, OrFlowCanvas, OrFlowPalette (now the picker), OrFlowStep, OrFlowRunStep, OrFlowRunSummary and OrFlowTestRunCard.
+- **Boards:** OrFlow, OrFlowAddStep, OrFlowDragStep, OrFlowTriggerWebhook, OrFlowList, OrFlowRun and OrFlowTestRun. Their built previews are in `preview/screens/boards/`.
+
+## State
+nextcloud-vue branch `feature/flow-full-canvas` (from development at 83e5728d45), head `26c5c2ecc08`, a single WIP commit, lint clean. No CSS, no tests, no PR.
+
+**Built:**
+- **`useFlowStore`:**
+  - `redo`, `canRedo` and the redo stack;
+  - `stepTarget` and `aimStep()`;
+  - `insertStep(type, target)` as one undoable change: between two steps through `splitStepEdge`, after a loose step, or at a canvas point.
+- **`utils/flowStepList.splitStepEdge`:** keeps the first half's exit and condition. A join takes the source's place.
+- **`utils/flowStepKind`.**
+- **`CnFlowStepChip`:** aria-hidden.
+- **`CnGraphCanvas`:** an `overlay` slot with `boxOf(id)`.
+- **`CnFlowStepPickerModal`:**
+  - `docked` and `targetText` props: a left panel with context line, search, kinds nav with counts, and a grid of draggable `<button>` cards;
+  - click adds at the target, Enter adds the first match, Esc closes;
+  - the dim behind it has `pointer-events: none`.
+- **`CnFlowDetail` `floating` prop:**
+  - the bottom-right cluster;
+  - calm nodes: chip, title, one line, status;
+  - "+" on every line and after a loose step;
+  - drop on a line or the canvas;
+  - the empty state;
+  - redo keys.
+
+## Remaining, in order
+
+### nextcloud-vue (PR to `development`)
+1. **CSS for `.cn-flow-detail--floating`:**
+   - the cluster card;
+   - the round "+", larger and blue as `--target` and while dragging;
+   - node text clamped;
+   - the dashed empty card;
+   - ports hidden on unselected nodes, except on `:focus-within`;
+   - `CnFlowCanvasMessages` as dismissible toasts bottom left.
+2. **`CnFlowBoard` `layout: 'full'`:**
+   - The canvas fills the content area.
+   - Header floating top left: breadcrumb, title, state badge, the switch next to the title, and one meta line.
+   - Top right: `CnFlowViewSwitch` as the segmented control, the primary Save, and a More menu: Controleren (`store.check`), Testen, Versies, Kopiëren, Exporteren als JSON (the export API), Delen (`CnFlowSharePanel`) and Verwijderen.
+   - No palette column.
+   - The inspector floats right, only when a step, a dry-run result or a run is open. It is collapsible, with help behind an info toggle and log lines in `<details>`.
+   - The notice becomes a toast. The issued webhook key goes into the trigger's panel.
+   - Run view: `CnFlowRunSummary` as a compact strip top left, run-step details floating right, the legend in the cluster.
+3. **`CnFlowEditorPage`:** render CnFlowBoard for `layout === 'full'`, and document it.
+4. **Unit tests:**
+   - `splitStepEdge`: line, split and join;
+   - `insertStep`: each target kind, plus redo, and redo cleared by a new edit;
+   - the picker: click, Enter, a locked card, kinds and counts;
+   - "+" aiming, and drops;
+   - the keyboard path;
+   - the panel only with a selection;
+   - toasts.
+
+   Keep the existing CnFlowStepPicker, CnFlowDetail and flowBoard specs green.
+5. Docs, Dutch l10n, and openspec change `flow-full-canvas`.
+6. `npm run lint` and the jest folders. Open the PR to development. **No version bump, no publish.** Warn if it passes a few thousand lines.
+
+### OpenRegister (PR to main)
+7. In `src/manifest.json`, page `flowDetail`:
+   - set `config.layout: "full"`;
+   - keep `listMode` and `testPayload`;
+   - drop `sidebarComponent: "FlowDetailSidebar"`, and delete that view if nothing else uses it.
+8. Remove layout that fights the full canvas in `FlowRunDetail.vue`, `FlowOverview.vue` and `flowPage.scss`.
+9. The webhook trigger panel as on OrFlowTriggerWebhook, with its security meaning intact:
+   - address plus copy;
+   - the key shown once, with "Nieuwe sleutel maken";
+   - the signature block;
+   - a wrong signature answers 404 with no run;
+   - the body is the run input;
+   - "Uitvoeren als".
+10. **Testing before the nc-vue release:**
+    - `npm pack` the nc-vue branch;
+    - `npm install <tgz> --no-save` in openregister.
+
+    Never commit a `file:` or tarball dependency. The pin (`2.312.0-dev.132`) gets bumped after the release, which the merge train does. Until then the manifest change must not reach users on an older nc-vue: an unknown layout falls back to cards.
+
+### integriq (PR to main)
+11. Make every place integriq shows or links flows (package flows, the source webhook flow, embedded views, manifest flow pages) open the shared `flow` page with `layout: "full"`.
+
+### Browser check
+12. If you have a Nextcloud, walk through it:
+    - add a step by click, by drag and by keyboard;
+    - select a step, collapse the panel;
+    - switch to Lijst;
+    - open a run.
+
+    Compare with the board previews. Otherwise write "browser walkthrough left for the local pass" in the PRs.
+
+## Traps
+- **Nodes are `role="button"`,** so the after-"+" goes through the overlay slot and `EdgeLabelRenderer`, and it only renders once the node has been measured.
+- **Drop on a line:** it reads `closest('.vue-flow__edge')` and its `data-id`. Verify that format against @vue-flow/core 1.48, or give CnFlowEdge an explicit drop handler.
+- **Line ids** (`edgeId:source:target`) are resolved through `store.canvasEdges` and never written back.
+- **Conditions** live on the node's `exits`, and the engine follows `edge.fromExit`. Run screens read `outcome`/`flowRunOutcome(run)`, never raw `status`.
+- **The old dialog-mode picker** uses `<li @click>`, which is not keyboard-reachable.
