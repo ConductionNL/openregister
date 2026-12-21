@@ -30630,3 +30630,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T08:27:31Z dd-1 NOTE run-end above: the sandbox clock reads 08:13Z->08:27Z for this run although its sleeps alone took 9 min, so the 50m is estimated from the work, not the clock (same clock skew cb-6 saw at 08:12Z).
 - 2026-12-21T08:30Z or-unit-U13 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-21T08:29:08Z portal-boards-commonground-1220 (pool dd-7) NOTE portaliq main carries a phpmd ElseExpression in lib/Service/OpenRegisterAppImport.php:51 (from 5e30494f); fixed on #4830 (22ee991a), main itself still has it until #4830 or another fix merges
+- 2026-12-21T08:33:04Z perf-decidiq-d1 HALTED
