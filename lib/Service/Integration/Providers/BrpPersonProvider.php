@@ -506,7 +506,6 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 * @return string|null The relative's BSN, or null.
 	 */
 	private function relativeOfReference(string $bsn, string $reference): ?string {
-		$secret = $this->tree->instanceSecret();
 		try {
 			$residentCall = $this->familyCall(bsns: [$bsn], fields: self::FAMILY_RESIDENT_FIELDS);
 		} catch (Throwable $e) {
@@ -515,7 +514,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 		}
 
 		foreach ($this->tree->relativeBsns(resident: ($this->shape->extractPersonen(response: ($residentCall['body'] ?? []))[0] ?? [])) as $relativeBsn) {
-			if (hash_equals($this->tree->familyReference(residentBsn: $bsn, relativeBsn: (string)$relativeBsn, secret: $secret), $reference) === true) {
+			if (hash_equals($this->tree->familyReference(residentBsn: $bsn, relativeBsn: (string)$relativeBsn), $reference) === true) {
 				return (string)$relativeBsn;
 			}
 		}
@@ -615,14 +614,12 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 				return ['unavailable' => true, 'cause' => self::CAUSE_RESIDENT_COUNT_NOT_ENABLED];
 			}
 
-			$request  = $this->query->residentCountRequest(addressObjectId: $addressObjectId);
-			$envelope = $this->router->callWithMeta(provider: $this, request: $request);
+			$envelope = $this->router->callWithMeta(provider: $this, request: $this->query->residentCountRequest(addressObjectId: $addressObjectId));
 		} catch (Throwable $e) {
 			return ['unavailable' => true, 'cause' => $this->failureCause(e: $e, method: 'countResidentsAtAddressObject')];
 		}//end try
 
-		$personen = $this->shape->extractPersonen(response: ($envelope['body'] ?? []));
-		return ['total' => count($personen), 'meta' => $this->shape->shapeMeta(meta: ($envelope['meta'] ?? []))];
+		return $this->shape->countAnswer(envelope: $envelope);
 	}//end countResidentsAtAddressObject()
 
 	/**

@@ -75,6 +75,22 @@ final class BrpAnswerShape {
 	}//end familyAnswer()
 
 	/**
+	 * The residents count answer: how many people the call returned, and its meta.
+	 *
+	 * @param array<string,mixed> $envelope The router envelope: `body` and `meta`.
+	 *
+	 * @return array{total: int, meta: array{correlationId: string|null, durationMs: int, status: int}}
+	 *
+	 * @spec openspec/specs/integration-person-lookup/spec.md#requirement-brp-count-of-residents-at-an-address-object
+	 */
+	public function countAnswer(array $envelope): array {
+		return [
+			'total' => count($this->extractPersonen(response: ($envelope['body'] ?? []))),
+			'meta' => $this->shapeMeta(meta: ($envelope['meta'] ?? [])),
+		];
+	}//end countAnswer()
+
+	/**
 	 * Shape the router's transport metadata into the leaf's stable `meta`
 	 * contract consumed by the calling app's Wet-BRP audit record:
 	 *   - `correlationId` ← the upstream `X-Correlation-ID` response header

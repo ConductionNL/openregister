@@ -139,7 +139,6 @@ final class BrpFamilyTree {
 	 * @spec openspec/specs/integration-person-lookup/spec.md#requirement-the-brp-provider-answers-a-residents-partner-and-children-minimised-req-brp-fam-001
 	 */
 	public function familyResults(BrpResidentScope $resident, array $calls): array {
-		$secret  = $this->instanceSecret();
 		$results = [];
 		foreach ($this->livingRelatives(relatives: $calls['relatives'], relationOf: $calls['relationOf']) as $relative) {
 			$relativeBsn = (new BrpPersonFacts())->bsnOf(person: $relative);
@@ -148,7 +147,7 @@ final class BrpFamilyTree {
 				continue;
 			}
 
-			$reference = $this->familyReference(residentBsn: $resident->bsn, relativeBsn: $relativeBsn, secret: $secret);
+			$reference = $this->familyReference(residentBsn: $resident->bsn, relativeBsn: $relativeBsn);
 			$facts     = ['reference' => $reference, 'relation' => $calls['relationOf'][$relativeBsn], 'sameAddress' => $sameAddress];
 			$results[] = $this->familyRow(person: $relative, facts: $facts);
 		}//end foreach
@@ -201,14 +200,13 @@ final class BrpFamilyTree {
 	 *
 	 * @param string $residentBsn The resident's BSN.
 	 * @param string $relativeBsn The relative's BSN.
-	 * @param string $secret      The instance secret.
 	 *
 	 * @return string 32 hex characters.
 	 *
 	 * @spec openspec/specs/integration-person-lookup/spec.md#requirement-the-brp-provider-answers-a-residents-partner-and-children-minimised-req-brp-fam-001
 	 */
-	public function familyReference(string $residentBsn, string $relativeBsn, string $secret): string {
-		return substr(hash_hmac('sha256', $residentBsn . ':' . $relativeBsn, $secret), 0, self::REFERENCE_LENGTH);
+	public function familyReference(string $residentBsn, string $relativeBsn): string {
+		return substr(hash_hmac('sha256', $residentBsn . ':' . $relativeBsn, $this->instanceSecret()), 0, self::REFERENCE_LENGTH);
 	}//end familyReference()
 
 	/**
