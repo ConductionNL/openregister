@@ -1,1 +1,1 @@
-2026-12-21T11:51:18Z rn-1 (sonnet) pipelinq#5468: 13 scenarios linked 2087->2073, 5 new/tightened asserts, drift noted in app-state
+2026-12-21T13:32:04Z cc-5 sonnet pipelinq: main-green l10n+gate-122 on #5450 branch, #5471 cov 2 scenarios, #5472 refactor 17 php units (gate-122 clean)
