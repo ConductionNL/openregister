@@ -85,3 +85,4 @@
 - 2026-12-21T05:10:38Z rn-8 run-end 50m reason:other: about 50 minutes used, lane work pushed and noted lanes:cov-shillinq-a-m(#4087 21 scenarios),fix(#4083 ICS VTIMEZONE + Service duration)
 2026-12-21T05:22:16Z rn-8 start
 2026-12-21T06:00:45Z rn-8 end portal-boards-commonground-1220 portaliq#4849 + pipelinq#5455 + workspace-demo#363 (PtStart head links, headings, aanspreekpunt, verwerkersovereenkomst)
+- 2026-12-21T06:02:06Z rn-8 run-end 41m reason:other: lane closed at a clean point with 3 PRs READY (portaliq#4849, pipelinq#5455, workspace-demo#363), CI queued with no reds; the ~5 min left before 45 is too little to lease and set up another lane lanes:portal-boards-commonground-1220
