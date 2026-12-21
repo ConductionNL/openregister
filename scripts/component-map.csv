@@ -6573,3 +6573,5 @@ Search/Controller/Support/DashboardAnswers.php,,Search,,,,,Search
 Controller/FlowTransferController.php,,Controller,,,,,Processes
 Listener/MappingUserFunctionsListener.php,,Listener,,,,,Integrations
 Service/MappingUserResolver.php,,Service,,,,,Integrations
+AppHost/Service/AppHostFeatureToggles.php,,AppHost,,,,,Integrations
+AppHost/Service/AppHostOverwrittenKeys.php,,AppHost,,,,,Integrations
