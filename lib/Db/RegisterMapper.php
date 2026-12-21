@@ -184,13 +184,6 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	private ?RegisterIdentifierLookup $identifierLookup = null;
 
 	/**
-	 * The save-time rules a register is checked against.
-	 *
-	 * @var RegisterWriteRules
-	 */
-	private readonly RegisterWriteRules $writeRules;
-
-	/**
 	 * Constructor
 	 *
 	 * Initializes mapper with database connection and required dependencies
@@ -237,7 +230,6 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 		$this->groupManager = $tenancy->groupManager;
 		$this->appConfig = $appConfig;
 		$this->findCache = new RequestIdentityMap();
-		$this->writeRules = new RegisterWriteRules(db: $db, eventDispatcher: $this->eventDispatcher);
 	}//end __construct()
 
 	/**
@@ -391,6 +383,15 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 
 		return $this->identifierLookup;
 	}//end identifierLookup()
+
+	/**
+	 * The save-time rules a register is checked against.
+	 *
+	 * @return RegisterWriteRules
+	 */
+	private function writeRules(): RegisterWriteRules {
+		return new RegisterWriteRules(db: $this->db, eventDispatcher: $this->eventDispatcher);
+	}//end writeRules()
 
 	/**
 	 * Drop every register answer kept across requests, on every node.
@@ -741,7 +742,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 		$register->hydrate(object: $object);
 
 		// Clean the register object to ensure UUID, slug, and version are set.
-		$this->writeRules->clean(register: $register);
+		$this->writeRules()->clean(register: $register);
 
 		$register = $this->insert(entity: $register);
 
@@ -769,7 +770,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 		$oldSchema = $this->storedRegister(id: $entity->getId());
 
 		// Clean the register object to ensure UUID, slug, and version are set.
-		$this->writeRules->clean(register: $entity);
+		$this->writeRules()->clean(register: $entity);
 		(new RegisterActionStepGuard(container: $this->container))->assertAuthors(register: $entity, stored: $oldSchema);
 
 		$entity = parent::update(entity: $entity);
@@ -827,7 +828,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 		$register->hydrate(object: $object);
 
 		// Clean the register object to ensure UUID, extend: slug, files: and version are set.
-		$this->writeRules->clean(register: $register);
+		$this->writeRules()->clean(register: $register);
 
 		$register = $this->update(entity: $register);
 
