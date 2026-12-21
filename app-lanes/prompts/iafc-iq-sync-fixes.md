@@ -98,6 +98,8 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
     - Replace them with `keep: {unmapped: true}` once iafc-wp1a-sync-run ships it.
     - Fields the template sets conditionally (closedAt, wonAt, resolvedAt) stay out of keep.
 
+26. **GitHub backfill of closed issues** (Ruben: "get all the data"). The settings had `backfillClosed`, but nothing read it, and a first read took open issues only (`state: cursor ? all : open`). WP7's fix on `wp7/integration-iq`: the poll passes `variables.backfillClosed`, and state is `all` when there is a cursor or backfillClosed is true. Bring it to #4995 with a test, and default `backfillClosed` to true in the package.
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
