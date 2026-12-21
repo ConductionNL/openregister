@@ -1,1 +1,1 @@
-2026-12-21T02:04:56Z cc-5 2 classes covered, portaliq#4831
+2026-12-21T02:36:36Z dd-8 portaliq#4833 cov (PortalBlockLayoutFacts, PortalNoteWidget 100% lines, -> feature/test-coverage); reconciled #4832 onto #4830 (duplicate figure-state engine dropped). Next untested: PortalBlockLayoutTyped, BlockNoteFigures.
