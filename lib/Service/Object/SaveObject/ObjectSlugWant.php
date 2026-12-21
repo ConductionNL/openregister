@@ -46,4 +46,18 @@ final class ObjectSlugWant {
 		public readonly string $path,
 	) {
 	}//end __construct()
+
+	/**
+	 * The clash of this wanted slug with the live object that holds it.
+	 *
+	 * @param string      $holderUuid The object that holds the slug.
+	 * @param string|null $suffixed   The suffixed slug to try, or null when the schema has no suffix.
+	 *
+	 * @return ObjectSlugClash The clash.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-object-slugs-must-be-unique-within-a-register-and-schema-and-a-colliding-slug-must-not-be-written
+	 */
+	public function clash(string $holderUuid, string|null $suffixed): ObjectSlugClash {
+		return new ObjectSlugClash(want: $this, holderUuid: $holderUuid, suffixed: $suffixed);
+	}//end clash()
 }//end class
