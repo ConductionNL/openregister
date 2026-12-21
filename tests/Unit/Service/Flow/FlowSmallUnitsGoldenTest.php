@@ -23,11 +23,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Db\FlowVersionMapper;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPin;
 use OCA\OpenRegister\Service\Flow\FlowVersionHead;
+use OCA\OpenRegister\Service\Flow\FlowVersionRows;
 use OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration;
+use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -87,7 +90,10 @@ class FlowSmallUnitsGoldenTest extends TestCase {
 			$pin->method('graphFor')->willReturn($graph);
 		}
 
-		return new FlowVersionHead($this->createMock(FlowVersionMapper::class), $pin, $logger);
+		return new FlowVersionHead(
+			new FlowVersionRows($this->createMock(FlowVersionMapper::class), $this->createMock(FlowMapper::class), $this->createMock(IDBConnection::class), $logger),
+			$pin
+		);
 	}//end service()
 
 	/**

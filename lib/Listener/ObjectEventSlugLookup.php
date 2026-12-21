@@ -29,7 +29,6 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCP\ICache;
-use OCP\ICacheFactory;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -50,13 +49,11 @@ final class ObjectEventSlugLookup {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container    The server container, for the register and schema mappers.
-	 * @param ICacheFactory      $cacheFactory Cache factory for the slug map.
-	 * @param LoggerInterface    $logger       Where a failed resolution is reported.
+	 * @param ContainerInterface $container The server container, for the register and schema mappers.
+	 * @param LoggerInterface    $logger    Where a failed resolution is reported.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
-		private readonly ICacheFactory $cacheFactory,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -83,7 +80,7 @@ final class ObjectEventSlugLookup {
 	/**
 	 * Answer a slug map from the local cache, else from the mapper.
 	 *
-	 * Sorts the run's tokens and sets its cache and cache key.
+	 * Sorts the run's tokens and sets its cache key; the caller has set its local cache.
 	 *
 	 * @param ObjectEventSlugMapRun             $run      The resolution in progress.
 	 * @param array<string, array<int, string>> $fallback The empty-but-built map kept when resolution fails.
@@ -101,7 +98,6 @@ final class ObjectEventSlugLookup {
 		}
 
 		$run->cacheKey = $prefix . hash(algo: 'xxh128', data: implode(',', $run->tokens));
-		$run->cache = $this->cacheFactory->createLocal('openregister_event_interest');
 		$cached = $this->cachedMap(cache: $run->cache, cacheKey: $run->cacheKey);
 		if ($cached !== null) {
 			return $cached;

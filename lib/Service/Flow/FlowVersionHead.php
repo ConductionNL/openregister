@@ -40,17 +40,29 @@ use Throwable;
  */
 final class FlowVersionHead {
 	/**
+	 * The version rows.
+	 *
+	 * @var FlowVersionMapperInterface
+	 */
+	private readonly FlowVersionMapperInterface $versions;
+
+	/**
+	 * Where an unreadable graph is reported.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param FlowVersionMapperInterface $versions The version rows.
-	 * @param FlowDefinitionPin          $pin      Pins and reads definition graphs.
-	 * @param LoggerInterface            $logger   Where an unreadable graph is reported.
+	 * @param FlowVersionRows   $rows The version rows, and the logger an unreadable graph is reported to.
+	 * @param FlowDefinitionPin $pin  Pins and reads definition graphs.
 	 */
-	public function __construct(
-		private readonly FlowVersionMapperInterface $versions,
-		private readonly FlowDefinitionPin $pin,
-		private readonly LoggerInterface $logger,
-	) {
+	public function __construct(FlowVersionRows $rows, private readonly FlowDefinitionPin $pin) {
+		$this->versions = $rows->versions;
+		$this->logger   = $rows->logger;
+
 	}//end __construct()
 
 	/**
@@ -83,15 +95,8 @@ final class FlowVersionHead {
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
 	public function draftRow(Flow $flow, int $version): FlowVersion {
-		$flowId = (string)$flow->getUuid();
-		$draft  = new FlowVersion();
-		$draft->setFlowUuid($flowId);
-		$draft->setVersion($version);
-		$draft->setStatus(FlowVersion::STATUS_DRAFT);
-		$draft->setDefinitionHash((string)$this->pin->pin(flow: $this->graphOf(flow: $flow), flowId: $flowId));
-		$draft->setOwner($flow->getOwner());
-		$draft->setOrganisation($flow->getOrganisation());
-		$draft->setCreated(new DateTime());
+		$draft = $this->blankRow(flow: $flow, version: $version);
+		$draft->setDefinitionHash((string)$this->pin->pin(flow: $this->graphOf(flow: $flow), flowId: (string)$flow->getUuid()));
 
 		return $draft;
 	}//end draftRow()
@@ -170,16 +175,31 @@ final class FlowVersionHead {
 			return $existing;
 		}
 
-		$version = new FlowVersion();
-		$version->setFlowUuid($flowId);
-		$version->setVersion($number);
-		$version->setStatus(FlowVersion::STATUS_DRAFT);
+		$version = $this->blankRow(flow: $flow, version: $number);
 		$version->setDefinitionHash($hash);
-		$version->setOwner($flow->getOwner());
-		$version->setOrganisation($flow->getOrganisation());
-		$version->setCreated(new DateTime());
 
 		return $version;
 
 	}//end headVersionRow()
+
+	/**
+	 * A new, unsaved draft row of the flow, without its definition hash.
+	 *
+	 * @param Flow $flow    The flow.
+	 * @param int  $version The row's version number.
+	 *
+	 * @return FlowVersion
+	 */
+	private function blankRow(Flow $flow, int $version): FlowVersion {
+		$row = new FlowVersion();
+		$row->setFlowUuid((string)$flow->getUuid());
+		$row->setVersion($version);
+		$row->setStatus(FlowVersion::STATUS_DRAFT);
+		$row->setOwner($flow->getOwner());
+		$row->setOrganisation($flow->getOrganisation());
+		$row->setCreated(new DateTime());
+
+		return $row;
+
+	}//end blankRow()
 }//end class

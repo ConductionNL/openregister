@@ -155,7 +155,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		$this->triggers = $graphs->triggers;
 		$this->semver   = $graphs->semver;
 		$this->fields   = $graphs->fields;
-		$this->head     = new FlowVersionHead(versions: $rows->versions, pin: $graphs->pin, logger: $rows->logger);
+		$this->head     = new FlowVersionHead(rows: $rows, pin: $graphs->pin);
 
 	}//end __construct()
 

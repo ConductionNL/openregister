@@ -167,10 +167,10 @@ final class ObjectEventProxyListener implements IEventListener {
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly IAppConfig $appConfig,
-		ICacheFactory $cacheFactory,
+		private readonly ICacheFactory $cacheFactory,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->slugs  = new ObjectEventSlugLookup(container: $container, cacheFactory: $cacheFactory, logger: $logger);
+		$this->slugs  = new ObjectEventSlugLookup(container: $container, logger: $logger);
 		$this->target = new ObjectEventTarget();
 
 	}//end __construct()
@@ -439,7 +439,7 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * @return boolean
 	 */
 	private function slugsMatch(array $slugs, ObjectEventFilterRun $run): bool {
-		$map = $this->tokenMap(isSchema: $run->isSchema);
+		$map = ($this->knownMap(isSchema: $run->isSchema) ?? $this->tokenMap(isSchema: $run->isSchema));
 		foreach ($slugs as $slug) {
 			if (in_array($run->id, ($map[strtolower($slug)] ?? []), true) === true) {
 				return true;
@@ -450,9 +450,9 @@ final class ObjectEventProxyListener implements IEventListener {
 	}//end slugsMatch()
 
 	/**
-	 * Per-request map of declared slug to the ids it resolves to.
+	 * Build the per-request map of declared slug to the ids it resolves to.
 	 *
-	 * Built ONCE per request for every slug declared by every app, and cached
+	 * Built ONCE per request (callers answer a map already built from knownMap()) for every slug declared by every app, and cached
 	 * in the local (APCu) cache for {@see ObjectEventSlugLookup::MAP_TTL} seconds on top of
 	 * that. This is the load-bearing part of the mechanism: a per-dispatch slug
 	 * lookup would be a database read per object write, which would cost more
@@ -475,11 +475,6 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * @return array<string, array<int, string>>
 	 */
 	private function tokenMap(bool $isSchema): array {
-		$known = $this->knownMap(isSchema: $isSchema);
-		if ($known !== null) {
-			return $known;
-		}
-
 		$run = new ObjectEventSlugMapRun();
 		$run->isSchema = $isSchema;
 		$run->mapStart = (float)hrtime(true);
@@ -487,7 +482,8 @@ final class ObjectEventProxyListener implements IEventListener {
 		$map = array_fill_keys(array_map('strtolower', $run->tokens), []);
 
 		if ($run->tokens !== []) {
-			$map = $this->slugs->resolveMap(run: $run, fallback: $map);
+			$run->cache = $this->cacheFactory->createLocal('openregister_event_interest');
+			$map        = $this->slugs->resolveMap(run: $run, fallback: $map);
 		}
 
 		return $this->rememberMap(run: $run, map: $map);
