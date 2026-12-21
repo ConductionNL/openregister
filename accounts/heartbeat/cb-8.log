@@ -66,3 +66,4 @@
 2026-12-21T20:00:11Z cb-8 end iafc-merge-train readied #16592 #16593 #16594
 2026-12-21T20:02:44Z cb-8 end iafc-wp11-mapping #16618 opened, #16593 readied
 - 2026-12-21T20:02:57Z cb-8 run-end 37m(sandbox clock; about an hour of work) reason:other: three lanes done and pushed, context getting full lanes:coordinator,iafc-merge-train,iafc-wp11-mapping
+2026-12-21T21:26:45Z cb-8 start
