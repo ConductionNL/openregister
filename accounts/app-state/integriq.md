@@ -356,6 +356,7 @@
 - No claims held (released at run end).
 
 ## cov claims
+- 2026-12-21T04:46Z dd-5 cov-integriq-a-m: endpoint-runtime, api-product-gateway, connection-run-monitoring, dead-letter-replay, document-generation-vendor-adapter, idp-broker-configuration, events, integration-leaves, digital-post-adapter, live-payment-providers
 
 ## 2026-12-20T20:00:08Z dd-5 (opus) cov-integriq-n-z
 - integriq#4951 (feature/cov-integriq-n-z-dd5-20261220 -> feature/test-coverage, non-draft): 6 scenarios linked, gate-19 uncovered 961 -> 955 on feature/test-coverage. New tests: VerzuimloketServiceTest unresolved-kenmerk retour, ServiceFetchLockdownTest, EndpointsControllerHandlePathTest unknown ORI slug 404; FormsSyncAdapterTest pins the Forms message. Each mutation-checked; full tests/Unit 14314 OK (10 skipped).
