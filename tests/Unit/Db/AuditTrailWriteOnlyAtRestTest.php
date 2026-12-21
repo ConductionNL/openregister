@@ -85,7 +85,7 @@ final class AuditTrailWriteOnlyAtRestTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		WriteCause::reset();
+		(new WriteCause())->reset();
 	}//end setUp()
 
 	/**

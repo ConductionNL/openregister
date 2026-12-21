@@ -50,6 +50,14 @@ final class SummaryOnlyPropertyAccess implements PropertyAccessInterface {
 		throw new LogicException('Not used by the board grouping.');
 	}
 
+	public function stripWriteOnlyChanges(Schema $schema, array $changed): array {
+		throw new LogicException('Not used by the board grouping.');
+	}
+
+	public function storedWriteOnlyChanges(Schema $schema, array $changed): array {
+		throw new LogicException('Not used by the board grouping.');
+	}
+
 	public function stateFieldRulesFor(Schema $schema, array $object): StateFieldRulesInterface {
 		throw new LogicException('Not used by the board grouping.');
 	}

@@ -5,7 +5,7 @@
  *
  * New entries no longer store a writeOnly value (AuditTrailMapper); rows
  * written before that still hold them. This rewrites such a row's change set
- * to the stored form a new entry gets (WriteOnlyChangeSets::record()), records
+ * to the stored form a new entry gets (PropertyAccessInterface::storedWriteOnlyChanges()), records
  * the act as its own entry and re-seals the hash chain from the first
  * rewritten row, as the archival anonymisation does.
  *
@@ -35,7 +35,7 @@ use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\AuditDiffStoreInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Rbac\WriteOnlyChangeSets;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use Symfony\Component\Uid\UuidV4;
 
 /**
@@ -55,12 +55,12 @@ final class StoredWriteOnlyRedaction {
 	 *
 	 * @param AuditDiffStoreInterface $store   Reads and rewrites stored diffs, records the act.
 	 * @param AuditResealInterface    $chain   Verifies and re-seals the hash chain.
-	 * @param WriteOnlyChangeSets     $changes The stored form of a change set.
+	 * @param PropertyAccessInterface $changes The stored form of a change set.
 	 */
 	public function __construct(
 		private readonly AuditDiffStoreInterface $store,
 		private readonly AuditResealInterface $chain,
-		private readonly WriteOnlyChangeSets $changes,
+		private readonly PropertyAccessInterface $changes,
 	) {
 	}//end __construct()
 
@@ -118,7 +118,7 @@ final class StoredWriteOnlyRedaction {
 	private function rewrittenDiffs(Schema $schema, string $objectUuid): array {
 		$rewritten = [];
 		foreach ($this->store->diffsOfObject(objectUuid: $objectUuid) as $id => $changed) {
-			$stored = $this->changes->record(schema: $schema, changed: $changed);
+			$stored = $this->changes->storedWriteOnlyChanges(schema: $schema, changed: $changed);
 			if ($stored !== $changed) {
 				$rewritten[(int)$id] = $stored;
 			}

@@ -38,7 +38,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRenderingInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
-use OCA\OpenRegister\Service\Rbac\WriteOnlyChangeSets;
 
 /**
  * Removes from history entries what one reader may not see on the object.
@@ -188,7 +187,7 @@ class HistoryEntryRedactor {
 
 		$changed = $this->reveal->maskChanges(schema: $run->schema, changed: $changed);
 
-		$changed = (new WriteOnlyChangeSets(writeOnly: $this->properties))->strip(schema: $run->schema, changed: $changed);
+		$changed = $this->properties->stripWriteOnlyChanges(schema: $run->schema, changed: $changed);
 
 		if (is_array($changed['cascadeContext'] ?? null) === true) {
 			$changed['cascadeContext'] = $this->filterCascade(cascade: $changed['cascadeContext'], hidden: $run->hidden);

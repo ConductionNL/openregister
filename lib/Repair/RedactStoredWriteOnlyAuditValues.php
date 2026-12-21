@@ -34,7 +34,6 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Service\Audit\AuditResealInterface;
 use OCA\OpenRegister\Service\Audit\StoredWriteOnlyRedaction;
-use OCA\OpenRegister\Service\Rbac\WriteOnlyChangeSets;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
@@ -99,7 +98,7 @@ class RedactStoredWriteOnlyAuditValues implements IRepairStep {
 	#[\Override]
 	public function run(IOutput $output): void {
 		$done      = $this->done();
-		$redaction = new StoredWriteOnlyRedaction(store: $this->store, chain: $this->chain, changes: new WriteOnlyChangeSets(writeOnly: $this->properties));
+		$redaction = new StoredWriteOnlyRedaction(store: $this->store, chain: $this->chain, changes: $this->properties);
 		$rows      = 0;
 		foreach ($this->schemas->findAll(_rbac: false, _multitenancy: false) as $schema) {
 			$fingerprint = self::fingerprint(schema: $schema);

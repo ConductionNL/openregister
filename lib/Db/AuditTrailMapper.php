@@ -27,7 +27,6 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
-use OCA\OpenRegister\Service\Rbac\WriteOnlyChangeSets;
 use OCA\OpenRegister\Db\AuditTrail\AuditActionStatistics;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope;
@@ -1582,7 +1581,9 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			return $changed;
 		}
 
-		if (($schema instanceof Schema) === false || WriteOnlyChangeSets::declares(schema: $schema) === false) {
+		if (($schema instanceof Schema) === false
+			|| ($schema->hasWriteOnlyProperties() === false && $schema->getWriteOnlyPaths() === [])
+		) {
 			return $changed;
 		}
 
@@ -1591,7 +1592,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			return $changed;
 		}
 
-		return (new WriteOnlyChangeSets(writeOnly: $properties))->record(schema: $schema, changed: $changed);
+		return $properties->storedWriteOnlyChanges(schema: $schema, changed: $changed);
 	}//end withoutWriteOnlyValues()
 
 	/**

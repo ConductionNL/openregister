@@ -37,7 +37,15 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\PropertyRbacCaller;
+use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Service\PropertyRbacRules;
+use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
+use OCP\IGroupManager;
+use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Repair\RedactStoredWriteOnlyAuditValues
@@ -46,10 +54,16 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
+ * @uses \OCA\OpenRegister\Service\PropertyRbacHandler
+ * @uses \OCA\OpenRegister\Service\PropertyRbacCaller
+ * @uses \OCA\OpenRegister\Service\PropertyRbacRules
+ * @uses \OCA\OpenRegister\Service\PropertyRevealRecorder
+ * @uses \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
  *
  * @spec openspec/specs/audit-trail-immutable/spec.md
  */
 final class RedactStoredWriteOnlyAuditValuesTest extends TestCase {
+	use BuildsStateFieldRuleResolver;
 
 	/**
 	 * A writeOnly schema's audited object is redacted and the schema recorded as done.
@@ -124,11 +138,12 @@ final class RedactStoredWriteOnlyAuditValuesTest extends TestCase {
 	private function step(Schema $schema, IAppConfig $config, AuditDiffStoreInterface $store, AuditResealInterface $chain, IDBConnection $db): RedactStoredWriteOnlyAuditValues {
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('findAll')->willReturn([$schema]);
-		$properties = $this->createMock(PropertyAccessInterface::class);
-		$properties->method('stripWriteOnlyProperties')->willReturnCallback(
-			static function (Schema $schema, array $object): array {
-				return array_diff_key($object, array_flip($schema->getWriteOnlyProperties()));
-			}
+		$userSession  = $this->createMock(IUserSession::class);
+		$groupManager = $this->createMock(IGroupManager::class);
+		$properties   = new PropertyRbacHandler(
+			caller: new PropertyRbacCaller($userSession, $groupManager),
+			rules: new PropertyRbacRules($this->createMock(ConditionMatcher::class), self::stateFieldRuleResolver($userSession, $groupManager)),
+			logger: new NullLogger()
 		);
 
 		return new RedactStoredWriteOnlyAuditValues(schemas: $schemas, db: $db, appConfig: $config, store: $store, chain: $chain, properties: $properties);

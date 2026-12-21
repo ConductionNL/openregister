@@ -145,7 +145,7 @@ final class StoredWriteOnlyRedactionTest extends TestCase {
 			logger: new NullLogger()
 		);
 
-		return new StoredWriteOnlyRedaction(store: $store, chain: $chain, changes: new WriteOnlyChangeSets(writeOnly: $properties));
+		return new StoredWriteOnlyRedaction(store: $store, chain: $chain, changes: $properties);
 	}//end redaction()
 
 	/**

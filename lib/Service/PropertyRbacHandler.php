@@ -56,6 +56,7 @@ use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker;
+use OCA\OpenRegister\Service\Rbac\WriteOnlyChangeSets;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -423,6 +424,36 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 
 		return $this->paths->withoutFlatPathsUnder(object: $object, roots: array_merge($schema->getWriteOnlyProperties(), $paths));
 	}//end stripWriteOnlyProperties()
+
+	/**
+	 * An audit change set without its writeOnly values, as every reader gets it.
+	 *
+	 * @param Schema $schema  The schema of the audited object.
+	 * @param array  $changed The change set.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
+	 */
+	#[\Override]
+	public function stripWriteOnlyChanges(Schema $schema, array $changed): array {
+		return (new WriteOnlyChangeSets(writeOnly: $this))->strip(schema: $schema, changed: $changed);
+	}//end stripWriteOnlyChanges()
+
+	/**
+	 * An audit change set as it is stored: a marker in place of every writeOnly value.
+	 *
+	 * @param Schema $schema  The schema of the audited object.
+	 * @param array  $changed The change set.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
+	 */
+	#[\Override]
+	public function storedWriteOnlyChanges(Schema $schema, array $changed): array {
+		return (new WriteOnlyChangeSets(writeOnly: $this))->record(schema: $schema, changed: $changed);
+	}//end storedWriteOnlyChanges()
 
 	/**
 	 * Remove the top-level `writeOnly: true` properties from outgoing object data.
