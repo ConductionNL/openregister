@@ -6240,3 +6240,15 @@ Service/ContactCardReader.php,,Service,,,,,Integrations
 Service/Flow/FlowEditableFields.php,,Service,,,,,Processes
 Service/Flow/FlowHistorySweep.php,,Service,,,,,Processes
 Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes
+Controller/Support/RecordPdfDownload.php,,Controller,Configuration,Configuration/Controller/Support/RecordPdfDownload.php,0,,Configuration
+Controller/Support/RecordPdfFailures.php,,Controller,Configuration,Configuration/Controller/Support/RecordPdfFailures.php,0,,Configuration
+Controller/Support/PersonalTokenGrantPreviewer.php,,Controller,Access,Access/Controller/Support/PersonalTokenGrantPreviewer.php,0,,Core
+Controller/Support/PersonalTokenGrantView.php,,Controller,Access,Access/Controller/Support/PersonalTokenGrantView.php,0,,Core
+Controller/Support/PersonalTokenPasswordResolver.php,,Controller,Access,Access/Controller/Support/PersonalTokenPasswordResolver.php,0,,Core
+Controller/Support/MachineCredentialAudit.php,,Controller,,,,,Core
+Controller/Support/MachineCredentialTokens.php,,Controller,,,,,Core
+Controller/Support/PermissionsAuditMatrixDownload.php,,Controller,Access,Access/Controller/Support/PermissionsAuditMatrixDownload.php,0,,Core
+Controller/Support/PermissionsDenyRuleReader.php,,Controller,Access,Access/Controller/Support/PermissionsDenyRuleReader.php,0,,Core
+Controller/Support/PermissionsRoleComparison.php,,Controller,Access,Access/Controller/Support/PermissionsRoleComparison.php,0,,Core
+Controller/Support/PersonalTokenGrantWriter.php,,Controller,Access,Access/Controller/Support/PersonalTokenGrantWriter.php,0,,Core
+Controller/Support/PersonalTokenGrantCeilingCheck.php,,Controller,Access,Access/Controller/Support/PersonalTokenGrantCeilingCheck.php,0,,Core

@@ -512,9 +512,13 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ListingSyncParams[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/MachineCredentialAudit[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/MachineCredentialGrantServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/MachineCredentialPlatformServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/MachineCredentialTokens[.]php$'
         - type: directory
           value: 'lib/Controller/Support/MachineCredentialsServices[.]php$'
         - type: directory
@@ -630,19 +634,35 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/PermissionsAuditMatrix[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/PermissionsAuditMatrixDownload[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/PermissionsAuditRules[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PermissionsAuditScope[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PermissionsControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/PermissionsDenyRuleReader[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/PermissionsRoleComparison[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/PersonalTokenGrantCallers[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/PersonalTokenGrantCeilingCheck[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PersonalTokenGrantIssuing[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/PersonalTokenGrantPreviewer[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/PersonalTokenGrantPreviewing[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/PersonalTokenGrantView[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/PersonalTokenGrantWriter[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/PersonalTokenGrantsServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/PersonalTokenPasswordResolver[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PrecompressedJson[.]php$'
         - type: directory
@@ -5175,6 +5195,10 @@ deptrac:
           value: 'lib/Controller/Support/OperationsConsoleControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/OperationsMaintenanceControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/RecordPdfDownload[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/RecordPdfFailures[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RecordTemplatesControllerServices[.]php$'
         - type: directory
