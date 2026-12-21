@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Service\MappingKeyRewrite;
+use OCA\OpenRegister\Service\MappingDocumentCasts;
 use OCA\OpenRegister\Service\MappingService;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -431,24 +432,24 @@ class MappingServiceCoverageTest extends TestCase {
 	// =========================================================================
 
 	public function testAreAllArrayKeysNullEmpty(): void {
-		$result = $this->invokeMethod($this->service, 'areAllArrayKeysNull', [[]]);
+		$result = $this->invokeMethod(new MappingDocumentCasts(), 'areAllArrayKeysNull', [[]]);
 		$this->assertTrue($result);
 	}
 
 	public function testAreAllArrayKeysNullAllNull(): void {
-		$result = $this->invokeMethod($this->service, 'areAllArrayKeysNull', [['a' => null, 'b' => '']]);
+		$result = $this->invokeMethod(new MappingDocumentCasts(), 'areAllArrayKeysNull', [['a' => null, 'b' => '']]);
 		$this->assertTrue($result);
 	}
 
 	public function testAreAllArrayKeysNullNested(): void {
-		$result = $this->invokeMethod($this->service, 'areAllArrayKeysNull', [
+		$result = $this->invokeMethod(new MappingDocumentCasts(), 'areAllArrayKeysNull', [
 			['nested' => ['a' => null, 'b' => null]],
 		]);
 		$this->assertTrue($result);
 	}
 
 	public function testAreAllArrayKeysNullHasValue(): void {
-		$result = $this->invokeMethod($this->service, 'areAllArrayKeysNull', [['a' => 'hello']]);
+		$result = $this->invokeMethod(new MappingDocumentCasts(), 'areAllArrayKeysNull', [['a' => 'hello']]);
 		$this->assertFalse($result);
 	}
 

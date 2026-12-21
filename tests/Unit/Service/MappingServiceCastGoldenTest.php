@@ -8,16 +8,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Adbar\Dot;
-use OCA\OpenRegister\Db\MappingMapper;
-use OCA\OpenRegister\Service\MappingService;
-use OCP\ICache;
-use OCP\ICacheFactory;
+use OCA\OpenRegister\Service\MappingCasts;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 /**
- * Golden test for every mapping cast, applied through MappingService::handleCast().
+ * Golden test for every mapping cast, applied through MappingCasts::handleCast() (split from MappingService).
  *
  * Each cast runs against a fixed set of values; the recording holds the mapped
  * document, whether the key survived, any PHP warning and any thrown error.
@@ -84,9 +80,9 @@ class MappingServiceCastGoldenTest extends TestCase {
 
 	#[DataProvider('cases')]
 	public function testCastMatchesGolden(string $cast): void {
-		$service = $this->service();
-		$handleCast = new \ReflectionMethod(MappingService::class, 'handleCast');
-		$parseCast = new \ReflectionMethod(MappingService::class, 'parseCast');
+		$service = new MappingCasts();
+		$handleCast = new \ReflectionMethod(MappingCasts::class, 'handleCast');
+		$parseCast = new \ReflectionMethod(MappingCasts::class, 'parseCast');
 
 		$actual = [];
 		foreach (self::values() as $label => $value) {
@@ -135,16 +131,4 @@ class MappingServiceCastGoldenTest extends TestCase {
 		$this->assertArrayHasKey($cast, $golden, 'No golden recording for this cast.');
 		$this->assertSame($golden[$cast], $actual);
 	}//end testCastMatchesGolden()
-
-	private function service(): MappingService {
-		$cacheFactory = $this->createMock(ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
-		$cacheFactory->method('createLocal')->willReturn($this->createMock(ICache::class));
-
-		return new MappingService(
-			$this->createMock(MappingMapper::class),
-			$cacheFactory,
-			$this->createMock(LoggerInterface::class)
-		);
-	}//end service()
 }//end class

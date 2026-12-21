@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use Adbar\Dot;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapper;
+use OCA\OpenRegister\Service\MappingCasts;
 use OCA\OpenRegister\Service\MappingService;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -187,9 +188,9 @@ class MappingServiceRetainedBehaviourTest extends TestCase {
 	 * @return array The outcome.
 	 */
 	private function cast(string $cast, mixed $value): array {
-		$service    = $this->service();
-		$handleCast = new \ReflectionMethod(MappingService::class, 'handleCast');
-		$parseCast  = new \ReflectionMethod(MappingService::class, 'parseCast');
+		$service    = new MappingCasts();
+		$handleCast = new \ReflectionMethod(MappingCasts::class, 'handleCast');
+		$parseCast  = new \ReflectionMethod(MappingCasts::class, 'parseCast');
 		$dot        = new Dot(['f' => $value, 'other' => [1, 2, 3], 'scalar' => 5]);
 
 		return $this->outcome(
