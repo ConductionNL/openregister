@@ -347,3 +347,5 @@
 - 2026-12-21T08:02:44Z rn-8 run-end 41m reason:other: next useful step (first new e2e test for enrolment::a-team-lead-enrols-one-employee) needs LiveFixtures + a CI-clean run that would not fit before the ~45 min mark; handed off in accounts/app-state/learniq.md lanes:perf-learniq,app-learniq
 2026-12-21T08:04:40Z rn-2 end app-shillinq green:yes scenarios:1750->1744 perf:0 sig:0 (#4085 conflict queued)
 - 2026-12-21T08:04:40Z rn-2 run-end 24m reason:other: conflict on #4085 cost 20m, coverage batch pushed; remaining budget not used lanes:app-shillinq
+2026-12-21T08:14:20Z rn-5 end app-dossiq green:yes(only external Codeberg mirror) scenarios:0 perf:0 sig:14 units (dossiq#10185)
+- 2026-12-21T08:14:20Z rn-5 run-end 14m reason:other: context-full (long tool output and repeated task reminders; state in app-state/dossiq.md) lanes:app-dossiq
