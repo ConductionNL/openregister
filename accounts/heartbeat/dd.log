@@ -854,3 +854,4 @@
 - 2026-12-21T01:43:53Z dd-2 run-end 23m reason:other: one PR (#16533) carries 3 pushes already (push budget), the remaining openregister scenarios need unbuilt code or end-to-end setups, and a fresh app lane needs a ~12 min composer setup that would not finish usefully in this run lanes:app-openregister
 2026-12-21T01:49:13Z dd-6 start
 2026-12-21T01:49:34Z dd-3 end cov-pipelinq-a-m scenarios:1243->1223 PR 5444(merged),5445
+2026-12-21T01:56:09Z dd-7 start
