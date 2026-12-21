@@ -308,3 +308,7 @@
 - Goal 1: main 128f9a6 (#2537 merged), CI queued, no conflicting lane PRs. Goal 4: buildiq#2538 (feature/refactor-buildiq-cb4-20261221 -> feature/refactoring, non-draft): CopilotService::planWithinContext 5 -> 2 params (request array), normaliseStepArguments 4 -> 2 (step, plan arrays). 243 Copilot tests green, phpcs/phpmd clean. Ratchet not run.
 - Setup: add_repo(push), clone depth 50; composer needs the composer-local route (COMPOSER_AUTH empty).
 - Left: CopilotService::discard (5), execute (5), resolveAgentForExecute (4), runPlanAttempt (4), runTextToTextTask (5), logRejectedExecutePlan (4); AutomationCompilerService units; ApplicationsController.
+
+## 2026-12-21T08:08:19Z rn-4 (sonnet) app-buildiq
+- Goal 1: main 128f9a6 green. Promotion PR #2539 (feature/refactoring -> main) was dirty in 24 files; merged main into feature/refactoring (pushed 2 commits). Workflows, e2e specs and blockCatalogue spec: took main's. lib conflicts: main's version for ApplicationsController, AutomationsController, PageBootReadsListener, ApplicationInsightsService, ActionStepConfig, AutomationCompilerService, SchemaReferenceResolver, SettingsServiceTest; AutomationFlowBuilder merged keeping the branch's slugOf (recordWriteNode lives there). So some earlier SIG splits in those files were dropped: re-run the ratchet. PHPUnit 5352 tests green locally (AppPackageImportServiceTest excluded, known crash). Vitest and e2e not run; CI decides.
+- Left: SIG units re-check after the merge (CopilotService, AutomationCompilerService, ApplicationsController), perf, coverage.
