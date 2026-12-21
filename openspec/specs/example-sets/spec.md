@@ -59,6 +59,7 @@ Declared values SHALL support `{{cast:<key>.<field>}}` (a dot path into a cast p
 - **GIVEN** fragment `alpha` with object `a1`, and fragment `beta` declaring `"{{object:a1.id}}"`
 - **WHEN** the set is checked
 - **THEN** the placeholder SHALL be refused; `beta` must use a lookup on a business key
+- @e2e exclude set check with no screen of its own; asserted by phpunit:Service\ExampleSet\ExampleSetInstallerTest::testAnObjectReferenceToAnotherFragmentIsRefused
 
 An object MAY be marked `"optional": true`. When a lookup of an optional object finds no row, because the app that holds the row is not installed or the row is not there, the check and the install SHALL leave that object out and name it as skipped (`Skipped (optional)`), instead of refusing the set; the rest of the set SHALL be checked and written as without it, and the install SHALL still prove itself. Every other refusal of an optional object (a lookup that more than one row answers, an unresolvable placeholder, a value its schema refuses) SHALL still refuse the set. An object not marked optional SHALL keep refusing the set when a lookup finds nothing. The same holds for an optional object whose own register and schema the instance does not have, and for a change marked `"optional": true` that names no object of its own fragment and finds no object to change: both SHALL be named as skipped instead of refusing the set; a change that more than one object answers SHALL still refuse it.
 
@@ -122,6 +123,7 @@ The loader SHALL create a Nextcloud account for every cast person with a `uid`, 
 - **GIVEN** a fragment with ten `dossiq case` objects and two changes on `dossiq case`
 - **WHEN** the set is checked and then installed
 - **THEN** the check SHALL report `dossiq case: 10 checked` and `dossiq case: 2 change(s) checked`, and the install `dossiq case: 10 declared`
+- @e2e exclude set check and install counts with no screen of its own; asserted by phpunit:Service\ExampleSet\ExampleSetInstallerTest::testAChangeDoesNotRaiseTheObjectCount
 
 #### Scenario: An account the set creates passes a user format before it exists
 - **GIVEN** a ticket whose `assignee` (format `user`) is `{{cast:daan.uid}}`, and no account `daan.verbeek` on the instance
