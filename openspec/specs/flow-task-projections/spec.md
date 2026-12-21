@@ -174,6 +174,7 @@ approve and reject buttons standing in anyone's notification list.
 - **WHEN** one member claims it
 - **THEN** the other three members' notifications MUST be withdrawn
 - **AND** the claiming member MUST retain an actionable notification
+- @e2e exclude notification bookkeeping with no screen of its own; asserted by phpunit:Listener\TaskNotificationListenerTest::testAClaimWithdrawsThePoolsNotificationsAndCarriesThePreviousHolder (the claim withdraws the task's notifications, then dispatches the claim) and Notifications\Service\Notification\TaskNotificationRulesTest::testTheAssignedRuleOffersExactlyApproveAndReject (the claim is one of the assigned rule's actions, addressed to the assignee with approve and reject)
 
 #### Scenario: A stale decision button loses to the recorded outcome
 
