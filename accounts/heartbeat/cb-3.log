@@ -52,3 +52,5 @@
 2026-12-21T16:11:26Z cb-3 end or-phpmd-coupling-2 CBO: FlowTriggerValidator 18->0; guard TMM cleared (#16605)
 - 2026-12-21T16:11:26Z cb-3 run-end 21m reason:context-full lanes:or-phpmd-coupling-2
 - 2026-12-21T16:11:38Z cb-3 correction: the run-end line above was premature (21m, not context-full); continuing on or-phpmd-coupling-2
+2026-12-21T16:18:51Z cb-3 end or-phpmd-coupling-2 CBO: FlowTriggerValidator 18->0, OperationsJobsService 15->0 (#16605)
+- 2026-12-21T16:18:51Z cb-3 run-end 28m reason:other: remaining unclaimed CBO classes (DraftFinder, GetObject, JourneyRunService, ShippedConfigurationGuard CBO) need a ctor/DI redesign that did not fit the time left; analysis in app-state lanes:or-phpmd-coupling-2
