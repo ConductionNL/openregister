@@ -18,13 +18,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Db\Schema\VocabularyEntries;
-use Throwable;
 
 /**
  * People on objects: a Nextcloud user or a CardDAV contact linked to an
@@ -41,6 +38,20 @@ use Throwable;
 class PersonLinkService implements PersonLinkServiceInterface {
 
 	/**
+	 * Writes the user or contact link row.
+	 *
+	 * @var PersonLinkContactWriter
+	 */
+	private readonly PersonLinkContactWriter $writer;
+
+	/**
+	 * Reads the role, period and note a payload carries.
+	 *
+	 * @var PersonLinkPayload
+	 */
+	private readonly PersonLinkPayload $payload;
+
+	/**
 	 * @param ContactLinkMapperInterface $links The link rows.
 	 * @param PersonLinkTargets $targets The CardDAV side of a contact link and the account side of a user link.
 	 * @param SchemaMapperInterface $schemas The schemas, for the role vocabulary.
@@ -49,9 +60,11 @@ class PersonLinkService implements PersonLinkServiceInterface {
 	public function __construct(
 		private readonly ContactLinkMapperInterface $links,
 		private readonly PersonLinkTargets $targets,
-		private readonly SchemaMapperInterface $schemas,
+		SchemaMapperInterface $schemas,
 		private readonly PersonLinkEvents $events,
 	) {
+		$this->writer  = new PersonLinkContactWriter(targets: $targets);
+		$this->payload = new PersonLinkPayload(schemas: $schemas);
 	}//end __construct()
 
 	/**
@@ -107,17 +120,7 @@ class PersonLinkService implements PersonLinkServiceInterface {
 	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
 	public function roleVocabulary(?int $schemaId): array {
-		if ($schemaId === null) {
-			return [];
-		}
-
-		try {
-			$schema = $this->schemas->find($schemaId);
-		} catch (Throwable) {
-			return [];
-		}
-
-		return (new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'linkRoles');
+		return $this->payload->roleVocabulary(schemaId: $schemaId);
 	}//end roleVocabulary()
 
 	/**
@@ -136,10 +139,10 @@ class PersonLinkService implements PersonLinkServiceInterface {
 	 */
 	#[\Override]
 	public function linkPerson(PersonLinkTarget $target, array $payload): ContactLink {
-		$role = $this->roleOf(payload: $payload);
-		$this->assertRoleAllowed(schemaId: $target->schemaId, role: $role);
+		$role = $this->payload->roleOf(payload: $payload);
+		$this->payload->assertRoleAllowed(schemaId: $target->schemaId, role: $role);
 
-		$link = $this->linkContact(placement: new PersonLinkPlacement(target: $target, role: $role), payload: $payload);
+		$link = $this->writer->write(target: $target, role: $role, payload: $payload);
 
 		$link = $this->applyPeriodAndNote(link: $link, payload: $payload);
 		$this->events->linked(link: $link);
@@ -162,8 +165,8 @@ class PersonLinkService implements PersonLinkServiceInterface {
 	public function changeLink(PersonLinkChange $change): ContactLink {
 		$link = $this->findLink(ref: $change->ref);
 		if (array_key_exists('role', $change->changes) === true) {
-			$role = $this->roleOf(payload: $change->changes);
-			$this->assertRoleAllowed(schemaId: $change->schemaId, role: $role);
+			$role = $this->payload->roleOf(payload: $change->changes);
+			$this->payload->assertRoleAllowed(schemaId: $change->schemaId, role: $role);
 			$link = $this->applyRole(link: $link, role: $role);
 		}
 
@@ -223,73 +226,8 @@ class PersonLinkService implements PersonLinkServiceInterface {
 		);
 	}//end unlinkTargets()
 
-	/**
-	 * Write the link: a user link when a user id is given, else a contact link
-	 * through ContactService, which keeps the vCard in step.
-	 *
-	 * @param PersonLinkPlacement  $placement The object linked to, and the role.
-	 * @param array<string, mixed> $payload   `userId`, or `addressbookId` and `contactUri`.
-	 *
-	 * @return ContactLink The link.
-	 *
-	 * @throws Exception 400 when the payload names no contact.
-	 */
-	private function linkContact(PersonLinkPlacement $placement, array $payload): ContactLink {
-		$target = $placement->target;
-		$role   = $placement->role;
-		$userId = trim((string)($payload['userId'] ?? ''));
-		if ($userId !== '') {
-			return $this->targets->userLinks->write(
-				request: new UserLinkRequest(objectUuid: $target->objectUuid, registerId: $target->registerId, schemaId: $target->schemaId, userId: $userId),
-				role: $role
-			);
-		}
 
-		$contact = [(int)($payload['addressbookId'] ?? 0), trim((string)($payload['contactUri'] ?? ''))];
 
-		return $this->linkAddressbookContact(placement: $placement, contact: $contact);
-	}//end linkContact()
-
-	/**
-	 * Write a contact link through ContactService, which keeps the vCard in step.
-	 *
-	 * @param PersonLinkPlacement      $placement The object linked to, and the role.
-	 * @param array{0: int, 1: string} $contact   The addressbook id and the trimmed contact uri.
-	 *
-	 * @return ContactLink The link.
-	 *
-	 * @throws Exception 400 when the payload names no contact.
-	 */
-	private function linkAddressbookContact(PersonLinkPlacement $placement, array $contact): ContactLink {
-		if ($contact[0] <= 0 || $contact[1] === '') {
-			throw new Exception('Either userId or addressbookId+contactUri is required', 400);
-		}
-
-		$contacts = $this->targets->contacts;
-
-		return $contacts->linkCard(
-			card: new ContactCardRef(addressbookId: $contact[0], contactUri: $contact[1]),
-			placement: $this->contactPlacement(placement: $placement)
-		);
-	}//end linkAddressbookContact()
-
-	/**
-	 * Where an addressbook contact is linked: the person link's object and role.
-	 *
-	 * @param PersonLinkPlacement $placement The object and the role.
-	 *
-	 * @return ContactPlacement
-	 */
-	private function contactPlacement(PersonLinkPlacement $placement): ContactPlacement {
-		$target = $placement->target;
-
-		return new ContactPlacement(
-			objectUuid: $target->objectUuid,
-			registerId: $target->registerId,
-			schemaId: $target->schemaId,
-			role: $placement->role
-		);
-	}//end contactPlacement()
 
 	/**
 	 * Set validity and note from a payload; a key absent is left alone, null or '' clears.
@@ -300,56 +238,14 @@ class PersonLinkService implements PersonLinkServiceInterface {
 	 * @return ContactLink The stored link, unchanged when the payload carried none of the keys.
 	 */
 	private function applyPeriodAndNote(ContactLink $link, array $payload): ContactLink {
-		$periodSet = $this->applyPeriod(link: $link, payload: $payload);
-		$noteSet   = $this->applyNote(link: $link, payload: $payload);
-		if ($periodSet === false && $noteSet === false) {
+		if ($this->payload->applyPeriodAndNote(link: $link, payload: $payload) === false) {
 			return $link;
 		}
 
 		return $this->links->update($link);
 	}//end applyPeriodAndNote()
 
-	/**
-	 * Set the validity dates a payload carries; null or '' clears one.
-	 *
-	 * @param ContactLink $link The link.
-	 * @param array<string, mixed> $payload The payload.
-	 *
-	 * @return bool Whether the payload carried either date.
-	 */
-	private function applyPeriod(ContactLink $link, array $payload): bool {
-		$touched = false;
-		foreach (['validFrom' => 'setValidFrom', 'validUntil' => 'setValidUntil'] as $key => $setter) {
-			if (array_key_exists($key, $payload) === true) {
-				$link->{$setter}(self::dateOrNull(value: $payload[$key]));
-				$touched = true;
-			}
-		}
 
-		return $touched;
-	}//end applyPeriod()
-
-	/**
-	 * Set the note a payload carries, trimmed; null or '' clears it.
-	 *
-	 * @param ContactLink $link The link.
-	 * @param array<string, mixed> $payload The payload.
-	 *
-	 * @return bool Whether the payload carried a note.
-	 */
-	private function applyNote(ContactLink $link, array $payload): bool {
-		if (array_key_exists('note', $payload) === false) {
-			return false;
-		}
-
-		$note = trim((string)($payload['note'] ?? ''));
-		$link->setNote(null);
-		if ($note !== '') {
-			$link->setNote($note);
-		}
-
-		return true;
-	}//end applyNote()
 
 	/**
 	 * Move a link to another role; a contact link's vCard follows.
@@ -398,83 +294,7 @@ class PersonLinkService implements PersonLinkServiceInterface {
 		return $link;
 	}//end findLink()
 
-	/**
-	 * The role a payload names, trimmed, null when empty.
-	 *
-	 * @param array<string, mixed> $payload The payload.
-	 *
-	 * @return string|null The role.
-	 */
-	private function roleOf(array $payload): ?string {
-		$role = trim((string)($payload['role'] ?? ''));
-		if ($role === '') {
-			return null;
-		}
 
-		return $role;
-	}//end roleOf()
 
-	/**
-	 * Refuse a role the schema's vocabulary does not name; a schema without one accepts any.
-	 *
-	 * @param int|null $schemaId The schema id.
-	 * @param string|null $role The role.
-	 *
-	 * @return void
-	 *
-	 * @throws Exception 400 naming the allowed keys.
-	 *
-	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
-	 */
-	private function assertRoleAllowed(?int $schemaId, ?string $role): void {
-		$vocabulary = $this->roleVocabulary(schemaId: $schemaId);
-		if ($role === null) {
-			return;
-		}
 
-		$this->assertRoleInVocabulary(vocabulary: $vocabulary, role: $role);
-	}//end assertRoleAllowed()
-
-	/**
-	 * Refuse a role a non-empty vocabulary does not name.
-	 *
-	 * @param array<int, array{key: string, label: string, description?: string}> $vocabulary The schema's roles.
-	 * @param string $role The role.
-	 *
-	 * @return void
-	 *
-	 * @throws Exception 400 naming the allowed keys.
-	 */
-	private function assertRoleInVocabulary(array $vocabulary, string $role): void {
-		if ($vocabulary === []) {
-			return;
-		}
-
-		$keys = array_map(static fn (array $entry): string => $entry['key'], $vocabulary);
-		if (in_array($role, $keys, true) === true) {
-			return;
-		}
-
-		throw new Exception('Role "' . $role . '" is not one of: ' . implode(', ', $keys), 400);
-	}//end assertRoleInVocabulary()
-
-	/**
-	 * A date from a payload value, null when empty or unreadable.
-	 *
-	 * @param mixed $value A `Y-m-d` string, or anything DateTime reads.
-	 *
-	 * @return DateTime|null The date.
-	 */
-	private static function dateOrNull(mixed $value): ?DateTime {
-		$text = trim((string)($value ?? ''));
-		if ($text === '') {
-			return null;
-		}
-
-		try {
-			return new DateTime($text);
-		} catch (Throwable) {
-			return null;
-		}
-	}//end dateOrNull()
 }//end class

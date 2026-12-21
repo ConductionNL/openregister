@@ -4589,6 +4589,8 @@ Service/OperationsConsoleRules.php,,Service,,,,,Processes
 Service/OperationsConsoleServiceInterface.php,,Service,,,,,Configuration
 Service/OrganisationUsageServiceInterface.php,,Service,,,,,Core
 Service/PersonLinkChange.php,,Service,,,,,Integrations
+Service/PersonLinkContactWriter.php,,Service,,,,,Integrations
+Service/PersonLinkPayload.php,,Service,,,,,Integrations
 Service/PersonLinkPlacement.php,,Service,,,,,Integrations
 Service/PersonLinkRef.php,,Service,,,,,Integrations
 Service/PersonLinkServiceInterface.php,,Service,,,,,Integrations

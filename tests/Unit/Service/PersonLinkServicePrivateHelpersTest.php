@@ -19,6 +19,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ContactService;
 use OCA\OpenRegister\Service\PersonLinkEvents;
 use OCA\OpenRegister\Service\PersonLinkRef;
+use OCA\OpenRegister\Service\PersonLinkPayload;
 use OCA\OpenRegister\Service\PersonLinkService;
 use OCA\OpenRegister\Service\PersonLinkTargets;
 use OCA\OpenRegister\Service\UserLinkWriter;
@@ -32,6 +33,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\PersonLinkEvents
  * @uses   \OCA\OpenRegister\Service\PersonLinkRef
  * @uses   \OCA\OpenRegister\Db\ContactLink
+ * @uses   \OCA\OpenRegister\Service\PersonLinkContactWriter
+ * @covers \OCA\OpenRegister\Service\PersonLinkPayload
  */
 final class PersonLinkServicePrivateHelpersTest extends TestCase {
 
@@ -148,11 +151,12 @@ final class PersonLinkServicePrivateHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testPayloadDates(): void {
-		$this->assertNull($this->call('dateOrNull', ['  ']));
-		$this->assertNull($this->call('dateOrNull', [null]));
-		$this->assertNull($this->call('dateOrNull', ['not a date at all']));
+		$dateOrNull = new \ReflectionMethod(PersonLinkPayload::class, 'dateOrNull');
+		$this->assertNull($dateOrNull->invoke(null, '  '));
+		$this->assertNull($dateOrNull->invoke(null, null));
+		$this->assertNull($dateOrNull->invoke(null, 'not a date at all'));
 
-		$date = $this->call('dateOrNull', ['2026-03-04']);
+		$date = $dateOrNull->invoke(null, '2026-03-04');
 		$this->assertInstanceOf(DateTime::class, $date);
 		$this->assertSame('2026-03-04', $date->format('Y-m-d'));
 	}//end testPayloadDates()
