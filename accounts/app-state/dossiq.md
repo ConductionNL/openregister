@@ -575,3 +575,7 @@
 - Goal 4: dossiq#10154 (feature/refactor-units-dossiq-1221-cb2 -> feature/refactoring, non-draft): DecisionDocumentLifecycle approve/sign (refuseWhenInvalid, refuseWhenUnsigned), DecisionLetter::caseDocuments (documentOfJoin). DecisionDocument unit suite 277 green, phpcs/phpmd clean, 2 mutants killed.
 - Goals 1-2 not worked. Composer sandbox route took ~10 min again (vendor/ ready only after that).
 - Next: remaining lizard 16+ NLOC units, e.g. OutcomeCascade::setDependents/transition, DecisionDocumentRepository::find/save, MandaatVerifier::caseTypeOf, DecisionDocumentValidator::problems.
+
+## 2026-12-21T01:57:28Z cc-3 (sonnet), app-dossiq
+- Goal 4: dossiq#10155 (feature/refactor-units-dossiq-1221-cc3 -> feature/refactoring, non-draft): OutcomeCascade::setDependents (dependentIds helper). phpmd class complexity is at 50: splitting OutcomeCascade::transition would exceed it, skipped. Relation tests 117 green, mutant killed.
+- Goals 1-2 not worked. Next: RoleLinkService (rolesFor, linkAs, resolveLinkedCase, isLinked), CaseRelationStore, DecisionDocumentRepository find/save (check phpmd class complexity first).

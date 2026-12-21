@@ -286,3 +286,8 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - TIP: lizard warnings: `lizard -l php lib -T nloc=15 -w`; filter NLOC<=18 and PARAM<=2 with a small python regex on 'file:line: warning: Class::method has N NLOC, C CCN, T token, P PARAM'. Install with pip install lizard.
 - Left on purpose: the six Register*LeafListener::descriptor methods (written out in full for the integration-parity gate), IntakeService::reject and LibreOfficeHeadlessBackend::exportPdfBytes (class complexity cap 50). Next candidates (<=2 params): IntakeNotificationReach::unstaffedWarning, MdtoTransferService::inputFor, FieldFillController::fields, WaarmerkController::revoke/index, PhotoNormaliser::heicToJpeg, SubjectErasureRun::start (emptyProgress), CorrespondenceService::generateForRecipient, PublicationReadiness::evaluate; 3-param helper needed: ObjectEventRegistrar::declareWebhookEvents, EmailFiling::file, SignerStepUpService::start.
 - TIP: mutate with sed per unit, run the unit test files, and keep going until every mutant is red; a survivor is either a missing test (write it, usually by reflection on the private method) or an equivalent mutant (say so in the PR).
+
+## 2026-12-21T01:53:48Z rn-2 (sonnet), app-filinq
+- Goal 1: main af31d74f CI red (8 risky tests under strict phpunit.xml; gate-122 PreferencesController::storedPreferences McCabe 8). Fixed in filinq#2984 (feature/fix-main-green-filinq-20261221 -> main, non-draft); touched tests green.
+- Next: goal 2 coverage, goal 4 units per earlier notes.
+- TRAP: CI phpunit.xml is strict about coverage metadata and failOnRisky; phpunit-unit.xml is not. Run phpunit.xml with a coverage driver to see risky tests.
