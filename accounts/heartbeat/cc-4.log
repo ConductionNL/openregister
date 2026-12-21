@@ -38,3 +38,5 @@
 2026-12-21T06:56:30Z cc-4 end perf-learniq items 0/4 no PR (setup too large for this session, not started)
 - 2026-12-21T06:56:30Z cc-4 run-end 6m reason:other: perf-learniq needs full reference stack + learniq repo not attached; stopped without work lanes:perf-learniq
 2026-12-21T07:55:50Z cc-4 start
+2026-12-21T08:21:36Z cc-4 end app-openregister green:main reds owned elsewhere scenarios:covered 1164->1161 perf:0 sig:0
+- 2026-12-21T08:21:36Z cc-4 run-end 47m reason:context-full-ish: setup (composer 9m, gate matcher 6m) used the hour, no more provable scenarios found lanes:app-openregister
