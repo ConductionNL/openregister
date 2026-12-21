@@ -11,3 +11,5 @@
 2026-12-21T00:55:32Z cc-7 end or-phpmd-coupling-2 CouplingBetweenObjects: 2->0 on touched classes (StateFieldRuleResolver, ReadHistoryService 13->12), none new; #16530
 - 2026-12-21T00:55:32Z cc-7 run-end 38m reason:other: first ~28m went to the composer install and a full phpmd scan (slow, ~15m); after #16530 too little left for another lane lanes:or-phpmd-coupling-2
 2026-12-21T01:17:01Z cc-7 start
+2026-12-21T02:05:19Z cc-7 end contract-flag-args-1221 BooleanArgumentFlag: 41->41 (AccessScope added, additive step 1); #16537
+- 2026-12-21T02:05:19Z cc-7 run-end 50m reason:other: about 50 minutes used (composer 13m, full unit suites ~25m) lanes:contract-flag-args-1221

@@ -1,1 +1,1 @@
-2026-12-21T01:09:14Z dd-3 batch 1 openregister#16532 BooleanArgumentFlag 51->41 (OR-only contracts); cross-app ones left
+2026-12-21T02:05:19Z cc-7 AccessScope step 1 openregister#16537 (enum + optional scope on 19 Objects contracts); next: move call sites app by app
