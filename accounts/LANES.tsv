@@ -546,3 +546,4 @@ portal-boards-conduction-1220	2	app-lanes/prompts/portal-boards-conduction-1220.
 portal-boards-commonground-1220	2	app-lanes/prompts/portal-boards-commonground-1220.md	LANE=portal-boards-commonground-1220	opus
 vng-demo-env	20	app-lanes/prompts/vng-demo-env.md	LANE=vng-demo-env	opus
 portal-demo-seed-fix-1221	1	app-lanes/prompts/portal-demo-seed-fix-1221.md	LANE=portal-demo-seed-fix-1221	opus
+launchpad-widget-put-stale-1221	1	app-lanes/prompts/launchpad-widget-put-stale-1221.md	LANE=launchpad-widget-put-stale-1221	opus

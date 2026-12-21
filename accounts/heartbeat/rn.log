@@ -286,3 +286,8 @@
 2026-12-20T23:46:51Z rn-2 end app-versioniq no work (done)
 2026-12-21T00:11:21Z rn-2 end app-filinq green:yes scenarios:unchanged perf:0 sig:35 units (#2982)
 - 2026-12-21T00:11:21Z rn-2 run-end 34m reason:context-full lanes:perf-larpinq(done, nothing open),app-humaniq(#1641 +7 unit test classes),app-versioniq(done),app-filinq(#2982, 35 units)
+2026-12-21T00:04:31Z rn-3 end app-openregister goal2 gate 1453->1433 (#16523), green:unchanged (ratchet #16510 open) perf:0 sig:0
+- 2026-12-21T00:04:31Z rn-3 run-end 18m reason:context-full lanes:app-openregister
+2026-12-21T00:00:56Z rn-5 start
+2026-12-21T00:01:39Z rn-5 end thematiq-css-consolidation waiting on open draft PRs
+- 2026-12-21T00:01:53Z rn-5 run-end 6m reason:other: only lane taken (thematiq-css-consolidation) had nothing buildable (items 1,7 on main, item 6 in open drafts); perf-portaliq has no buildable item per cc-7; remaining free lanes need full stacks, deferred to next run lanes:thematiq-css-consolidation

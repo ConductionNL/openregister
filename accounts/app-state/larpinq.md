@@ -292,3 +292,6 @@
 - No duplicates: the 3 scenarios with two @e2e lines are requirement-level tags. No conflicting PRs.
 ## 2026-12-20T21:48:22Z rn-3 (sonnet), short check
 - Main green; only #1297 (dependabot) and #1408 (draft) open into main, none conflicting; #1413 #1414 etc. wait on merges into feature/*. Left: small vitest ?? fallbacks, spec-drift scenarios needing a spec-owner decision. DONE until merges.
+
+## 2026-12-21T00:03:39Z cc-5 (sonnet, short check)
+- Goal 1: main e6ad3928 has no failed checks (13 still running); open: #1408 draft promotion (dirty vs main, coordinator owned), #1297 dependabot. Earlier #1403/#1413/#1414 are merged. Nothing to fix; goals 2-4 stay spec drift needing owner decision. Note: session needed add_repo for larpinq before gh worked.
