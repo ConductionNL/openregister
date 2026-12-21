@@ -137,6 +137,7 @@ final class OperationsJobsServiceTest extends TestCase {
 	 * Starting a job by hand runs it once and records who asked.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-run-is-started-again-from-the-console-once-req-aoc-002
+	 * @spec openspec/specs/operations-console/spec.md#scenario-a-stuck-queue-is-cleared-by-hand
 	 *
 	 * @return void
 	 */

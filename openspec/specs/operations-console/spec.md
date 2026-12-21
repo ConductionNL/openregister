@@ -39,6 +39,7 @@ holds it.
 - **GIVEN** a job whose last run failed
 - **WHEN** an administrator starts it from the console
 - **THEN** a new run appears, recording the administrator as its cause
+- @e2e exclude service behaviour with no screen of its own; asserted by phpunit:Service\Operations\OperationsJobsServiceTest::testRunNowStartsTheJobAndRecordsTheAdministratorAsItsCause (only a running run refuses a start, see testARunningJobIsNotStartedASecondTimeAndTheRefusalNamesTheRun)
 
 #### Scenario: a running job is not started twice
 
@@ -103,6 +104,7 @@ the audit trail.
 - **GIVEN** the reported inconsistency
 - **WHEN** an authorised administrator repairs it
 - **THEN** the change is applied and one audit entry names the actor and the objects
+- @e2e exclude service behaviour with no screen of its own; asserted by phpunit:Service\Operations\ConsistencyRepairServiceTest::testTheRepairActsOnTheRowsTheAdministratorWasShownAndIsRecorded and phpunit:Service\Operations\ConsistencyRepairServiceTest::testARepairWithoutAnActorIsRefusedAndWritesNothing
 
 ### Requirement: Maintenance mode closes the instance without locking administration out (REQ-AOC-006)
 
