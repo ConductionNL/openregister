@@ -933,3 +933,9 @@
 2026-12-21T04:56:04Z dd-7 start
 2026-12-21T05:13:25Z dd-4 end or-phpmd-coupling CouplingBetweenObjects: SchemaImportController 21->11 (#16563)
 - 2026-12-21T05:13:25Z dd-4 run-end 38m reason:other: 45m reached; one class verified and its PR opened, the remaining claimed classes released with notes lanes:or-phpmd-coupling(#16563)
+2026-12-21T05:00:56Z dd-7 end portal-boards-conduction-1220 DRAFT portaliq#4844 SLA Plus chip (PHPUnit/render pending)
+- 2026-12-21T05:00:56Z dd-7 run-end 53m reason:other: time used (45+ min), lane work pushed as draft lanes:portal-boards-conduction-1220
+2026-12-21T05:09:17Z dd-6 end or-phpmd-static StaticAccess: 5->0 on touched (#16562)
+2026-12-21T05:09:45Z dd-5 end cov-integriq-a-m scenarios:231->202 integriq#4973
+2026-12-21T05:12:42Z dd-5 end cov-integriq-n-z scenarios:117->111 integriq#4974
+- 2026-12-21T05:12:42Z dd-5 run-end 30m reason:other: both integriq coverage lanes worked on one clone (29 a-m + 6 n-z scenarios); the cheap PHPUnit/vitest links in both ranges are used up (the rest need a Playwright stack or are spec gaps), and the next free lane (cov-dossiq-a-m) needs a fresh clone + composer --prefer-source (~15 min here), which would not finish before the 45-min mark lanes:cov-integriq-a-m,cov-integriq-n-z
