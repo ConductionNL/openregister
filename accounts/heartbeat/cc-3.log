@@ -62,3 +62,5 @@
 2026-12-21T18:54:19Z cc-3 end app-versioniq green:yes scenarios:none perf:0 sig:0
 - 2026-12-21T18:54:19Z cc-3 run-end 8m reason:other: free app lanes all report main green and only coverage tail needing a stack; no red PRs found lanes:app-versioniq
 2026-12-21T19:53:47Z cc-3 start
+2026-12-21T20:17:58Z cc-3 end or-phpmd-coupling-2 WriteFileNode CBO 20->ok draft #16619
+- 2026-12-21T20:17:58Z cc-3 run-end 28m reason:other: first lane needed ~12m composer install and the refactor's moved units fail unit_ratchet; stopped at draft PR, session budget for context lanes:or-phpmd-coupling-2
