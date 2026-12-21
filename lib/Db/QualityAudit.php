@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use DateTime;
+use DateTimeImmutable;
 use JsonSerializable;
 use OCP\AppFramework\Db\Entity;
 
@@ -223,13 +224,13 @@ class QualityAudit extends Entity implements JsonSerializable {
 	/**
 	 * Whether a scheduled audit is due at a moment.
 	 *
-	 * @param DateTime $now The moment.
+	 * @param DateTime|DateTimeImmutable $now The moment.
 	 *
 	 * @return bool True when it declares a schedule and has not run within its period.
 	 *
 	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
-	public function isDue(DateTime $now): bool {
+	public function isDue(DateTime|DateTimeImmutable $now): bool {
 		$period = match ($this->schedule) {
 			self::SCHEDULE_DAILY => '-1 day',
 			self::SCHEDULE_WEEKLY => '-7 days',

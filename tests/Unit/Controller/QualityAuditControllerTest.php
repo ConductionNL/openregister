@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\QualityAuditRun;
 use OCA\OpenRegister\Db\QualityAuditRunMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Quality\QualityAuditEvaluator;
+use OCA\OpenRegister\Service\Quality\QualityAuditRunner;
 use OCA\OpenRegister\Service\Quality\QualityAuditService;
 use OCA\OpenRegister\Service\Quality\QualityAuditStores;
 use OCA\OpenRegister\Service\Quality\QualityScopeMappers;
@@ -84,10 +85,11 @@ final class QualityAuditControllerTest extends TestCase {
 
 	private function controller(): QualityAuditController {
 		$stores = new QualityAuditStores($this->audits, $this->runs);
-		$service = new QualityAuditService(
+		$evaluator = new QualityAuditEvaluator(new QualityScorer());
+		$service   = new QualityAuditService(
 			$stores,
-			new QualityAuditEvaluator(new QualityScorer()),
-			$this->objects,
+			$evaluator,
+			new QualityAuditRunner($stores, $evaluator, $this->objects),
 			new QualityScopeMappers(
 				$this->createMock(SchemaMapperInterface::class),
 				$this->createMock(RegisterMapperInterface::class)
