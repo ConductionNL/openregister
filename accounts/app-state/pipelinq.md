@@ -302,7 +302,6 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - 2026-12-20T23:00:34Z rn-8 addendum: #5437 merged 22:50Z with batches 1-2 (30 units); batch 3 (8 units) pushed after the merge is now pipelinq#5439 (same branch -> feature/refactoring, non-draft).
 
 ## cov claims
-- prometheus-metrics: dd-4 app-pipelinq 2026-12-21T08:50Z
 
 ## 2026-12-20T23:56:12Z cc-8 (opus, cov-pipelinq-n-z)
 - pipelinq#5440 (non-draft, feature/cov-pipelinq-n-z-cc8-20261220 -> feature/test-coverage): 48 n-z scenarios linked, n-z uncovered 1012 -> 964 (app 2255 -> 2207) on feature/test-coverage e2c0acc4. Each link mutation-checked; full tests/Unit 11850 OK, vitest 6299 OK.
@@ -370,3 +369,11 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 ## 2026-12-21T07:48:11Z cb-3 (sonnet, app-pipelinq), goal 4
 - Goal 1: main 4e9e2627 no failed checks; #5452 promotion dirty (coordinator owned, held), rest mergeable.
 - pipelinq#5460: Application::boot initial-state block moved to provideInitialStates (e4246aa). php -l only; no vendor in this run, CI runs the tests. The units list from earlier notes is now empty except 3-param/interface-bound ones.
+
+## 2026-12-21T08:57:51Z dd-4 (opus, app-pipelinq), goal 2
+- Goal 1: main 4e9e2627 no failed checks (CI run queued); open PRs none conflicting.
+- pipelinq#5462 (feature/cov-pipelinq-dd4-20261221 -> feature/test-coverage, non-draft, clean, 11 commits): 62 scenarios linked across 26 specs (my count of uncovered scenarios, all specs: 2441 -> 2379). Full tests/Unit 11868 OK, vitest 6310 OK.
+- New/tightened tests (all mutation-checked): MetricsControllerTest::testOnlyAdminsMayScrape, NotifierPipelineValueDropTest::testDutchReadsAsTheBoardsSample (real nl.json), StoreControllerTest::testInstallIsAdminGuarded + register/schema on install, incomingCallCard e164 on the intake form, requestCategoryVocabulary saving keeps an outside-list category, FrankendeskExampleSetTest Relaties/Contactmomenten/Onboardings order.
+- Drift (not linkable): prometheus-metrics metric names/conversion/OR health now live in OR's AppHost observability engine (no MetricsRepository/Formatter in pipelinq; health without engine = degraded + openregister unavailable); sla resolve stamps withAt not metAt; contacts-sync ADR raw string, stale UID recreated under the same UID, import failure generic 500; admin-settings pipeline with items is deleted after confirm (spec: refused), default-pipeline wording differs; Stripe sessionId is the PI id not client_secret; billing retry job only re-notifies.
+- METHOD that worked best: requirement-anchor matching. List test files whose @spec anchor names a requirement that still has 1-2 uncovered scenarios (148 such pairs on this run), then read the Then against the asserts. Title-to-test-name matching also worked (~1 in 3 held). Most remaining hits are vitest board specs. Not yet looked at from the requirement list: loyalty-program, marketing-*, pos-payment-methods, pos-transactions, product-stock, project-portfolio, record-documents, shared-labels, social-posts, web-chat-and-handover, unify-ticket-supertype 18/24.
+- 2026-12-21T08:58:55Z dd-4 addendum: batch 2 pushed onto pipelinq#5462 (now 67 scenarios, uncovered by spec scan 2441 -> 2374): shared-labels lead picker, product-stock reserved, pos-payment-methods x2, record-documents slug template. Not linkable on this pass: shared-labels 'deleted label stays' (no delete test), record-documents 'A quote's PDF' (nothing-logged unasserted), web-chat 73/80 (queue/notification side untested), queue 34 (row action labels unasserted).

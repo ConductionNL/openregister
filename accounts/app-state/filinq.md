@@ -309,3 +309,8 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - Goal 1: main d67f0a4f CI green; no CONFLICTING PR of ours (only #2992 workflow sync, #2988 promotion, both blocked not conflicting).
 - Goal 4: filinq#2993 (feature/refactor-filinq-cb1-1221 -> feature/refactoring, non-draft): IntakeNotificationReach::unstaffedWarning (templates to constants) plus a test pinning both texts (survivor killed). Most remaining <=2-param units are comment-heavy or at phpmd caps (RegistrationBootstrap::register is a composition root, skipped).
 - TIP: composer-local route took ~10 min here; background it. Next: OcrRunService::run, DownloadAgreementGate::check, IntakeNotificationReach siblings.
+
+## 2026-12-21T08:50:52Z rn-1 (sonnet) app-filinq
+- Goal 1: main d67f0a4 green; no conflicting PRs of ours.
+- Goal 4: filinq#2994 (feature/refactor-filinq-rn1-1221 -> feature/refactoring, non-draft): 6 units split (FlowOperationTrigger::fileOf, InitializationGate::shippedVersion, EditorDeliveryRegistry::editors, PackagePartIo::listParts, FlowOperationRunRepository::search, AgentArtefactMarker::resolveTag); full unit 10009 green, phpcs/phpmd clean on touched lib files, mutants killed (2 new test assertions); PackagePartIo name!==false mutant is equivalent (loop index always valid).
+- Next: more lizard NLOC>15 units with <=2 params (FlowOperationJob::outcome, OdfBlockStyleCodec::applyOdfHeading, OdpPresentationCodec::rewritePage/rewriteFrame, XlsxSpreadsheetCodec::readCells, SpreadsheetCodec::staleDependents). pip install lizard; composer-local route took ~10 min (background it).
