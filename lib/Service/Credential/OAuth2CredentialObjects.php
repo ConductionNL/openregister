@@ -73,7 +73,7 @@ final readonly class OAuth2CredentialObjects {
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-re-authorisation-overrides-the-same-credential
 	 */
 	public function find(string $credentialId): ?ObjectEntity {
-		$entity = WriteCause::asLookup(fn () => $this->objectService->find(
+		$entity = (new WriteCause())->asLookup(fn () => $this->objectService->find(
 			id: $credentialId,
 			options: new ObjectFindOptions(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA, render: false),
 			_rbac: false,

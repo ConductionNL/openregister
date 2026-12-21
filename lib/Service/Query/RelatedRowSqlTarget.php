@@ -40,12 +40,28 @@ final readonly class RelatedRowSqlTarget {
 	 * @param string $table      The related table as SQL names it, `*PREFIX*`-qualified.
 	 * @param string $outerAlias The alias of the outer object row.
 	 * @param string $storage    Whether the related rows are JSON in the objects table or columns in a magic table.
+	 * @param array<int, string> $textColumns The properties a magic table stores as text: an ordering on a number compares them as numbers.
 	 */
 	public function __construct(
 		public string $engine,
 		public string $table,
 		public string $outerAlias,
 		public string $storage = RelatedRowExistsClause::STORAGE_JSON,
+		public array $textColumns = [],
 	) {
 	}//end __construct()
+
+	/**
+	 * Whether a field's column orders by its own type: a magic-table column that does not hold text.
+	 *
+	 * @param string $field The property, as the filter names it.
+	 *
+	 * @return bool True when no numeric guard is needed.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-the-object-query-filters-on-rows-of-a-related-schema
+	 */
+	public function ordersAsTyped(string $field): bool {
+		return $this->storage === RelatedRowExistsClause::STORAGE_COLUMNS
+			&& in_array($field, $this->textColumns, true) === false;
+	}//end ordersAsTyped()
 }//end class

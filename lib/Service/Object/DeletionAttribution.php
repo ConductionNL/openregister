@@ -24,6 +24,7 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Service\WritePhaseProbe;
 use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
@@ -75,7 +76,7 @@ final class DeletionAttribution {
 
 		$activeOrganisation = $this->activeOrganisationOrLog(user: $user);
 
-		\OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.org');
+		(new WritePhaseProbe())->stamp('del.org');
 
 		$deletedAt = new DateTime();
 		$deletionData = [

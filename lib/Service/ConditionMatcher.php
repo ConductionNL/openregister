@@ -512,7 +512,6 @@ class ConditionMatcher {
 	 * @return string|null The active organisation UUID or null
 	 *
 	 * @spec openspec/specs/actions/spec.md
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
 	private function getActiveOrganisationUuid(): ?string {
 		// Keyed by the subject, because the subject can change within a request:
@@ -522,7 +521,7 @@ class ConditionMatcher {
 		// admitting their tenant's rows to a public read. An organisation
 		// context is a subject of its own for the same reason.
 		$subject = ($this->users->userSession->getUser()?->getUID() ?? '_anon');
-		$contextUuid = OrganisationContext::current();
+		$contextUuid = (new OrganisationContext())->current();
 		if ($contextUuid !== null) {
 			$subject = 'organisation-context:' . $contextUuid;
 		}

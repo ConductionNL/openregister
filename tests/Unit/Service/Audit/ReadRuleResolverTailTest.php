@@ -35,6 +35,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\OpenRegister\Service\Audit\ReadRuleResolver
  * @uses \OCA\OpenRegister\Service\ConditionUserTokens
+ * @covers \OCA\OpenRegister\Service\Audit\ReadRuleRequests
  * @uses \OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch
  * @uses \OCA\OpenRegister\Service\Audit\ReadRuleCaller
  * @uses \OCA\OpenRegister\Service\Audit\RuleDigest

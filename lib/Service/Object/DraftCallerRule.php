@@ -69,8 +69,6 @@ class DraftCallerRule {
 	 *
 	 * @return bool True when the caller may not touch it.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Both contexts are ambient static markers by design.
-	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
 	 */
 	public function keptFromCaller(DraftSubject $subject, DraftCaller $caller): bool {
@@ -97,11 +95,9 @@ class DraftCallerRule {
 	 * @return bool True when the draft is kept from the caller
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AnonymousEvaluationContext is the request-scoped marker every guard reads.
 	 */
 	private function keptFromNoUser(?bool $commandLine): bool {
-		if (AnonymousEvaluationContext::isActive() === true) {
+		if ((new AnonymousEvaluationContext())->isActive() === true) {
 			return true;
 		}
 

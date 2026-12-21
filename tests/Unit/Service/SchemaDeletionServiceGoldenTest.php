@@ -172,13 +172,15 @@ final class SchemaDeletionServiceGoldenTest extends TestCase {
 			$this->trace[] = 'findAll ' . $register->getId() . '_' . $schema->getId() . ' ' . $offset . ' ' . json_encode($filters);
 			return ($offset === 0 ? ($this->rows[$register->getId() . '_' . $schema->getId()] ?? []) : []);
 		});
-		$magic->method('deleteAllIn')->willReturnCallback(function (RegisterSchema $table, bool $hardDelete): int {
+		$deleteAllIn = function (RegisterSchema $table, bool $hardDelete): int {
 			$register = $table->register;
 			$schema   = $table->schema;
 $key = $register->getId() . '_' . $schema->getId();
 			$this->trace[] = 'deleteObjects ' . $key . ' ' . ($hardDelete ? 'hard' : 'soft');
 			return count($this->rows[$key] ?? []);
-		});
+		};
+		$magic->method('softDeleteAllIn')->willReturnCallback(static fn (RegisterSchema $table): int => $deleteAllIn($table, false));
+		$magic->method('hardDeleteAllIn')->willReturnCallback(static fn (RegisterSchema $table): int => $deleteAllIn($table, true));
 		$magic->method('countIn')->willReturnCallback(function (RegisterSchema $table, array $query): int {
 			$register = $table->register;
 			$schema   = $table->schema;

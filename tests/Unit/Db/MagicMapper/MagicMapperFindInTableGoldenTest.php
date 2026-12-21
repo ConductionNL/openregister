@@ -228,7 +228,7 @@ class MagicMapperFindInTableGoldenTest extends TestCase {
 		try {
 			$lookup = fn () => $mapper->findInRegisterSchemaTable($identifier, $register, $schema, $rbac, $multitenancy, $deleted);
 			if ($orgContext === true) {
-				$found = OrganisationContext::run('org-a', $lookup);
+				$found = (new OrganisationContext())->run('org-a', $lookup);
 			} else {
 				$found = $lookup();
 			}

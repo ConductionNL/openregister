@@ -33,6 +33,7 @@ use OCA\OpenRegister\Mcp\Service\Chat\ChatReply;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest
  * @uses \OCA\OpenRegister\Mcp\Service\Chat\ChatReply
  * @uses \OCA\OpenRegister\Notifications\Db\Message
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ChatHistoryAndToolsCharacterisationTest extends TestCase
 {

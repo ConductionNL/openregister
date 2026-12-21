@@ -1664,7 +1664,7 @@ class CacheHandlerTest extends TestCase {
 		$this->objectMapper->method('findAllListed')
 			->willReturn([]);
 
-		$result = $this->handler->getAllObjectNames(true);
+		$result = $this->handler->getAllObjectNamesAfterWarmup();
 		$this->assertIsArray($result);
 		$this->assertSame(['uuid-1' => 'Name 1'], $result);
 		$this->assertSame(1, $this->handler->getStats()['name_warmups']);
@@ -1683,7 +1683,7 @@ class CacheHandlerTest extends TestCase {
 		$this->organisationMapper->expects($this->never())
 			->method('findAllWithUserCount');
 
-		$result = $this->handler->getAllObjectNames(false);
+		$result = $this->handler->getAllObjectNames();
 		$this->assertArrayHasKey('uuid-1', $result);
 	}
 
@@ -1696,7 +1696,7 @@ class CacheHandlerTest extends TestCase {
 		$this->handler->setObjectName('abc-def', 'UUID Name', source: '1:1');
 		$this->handler->setObjectName(123, 'Numeric Name', source: '1:1');
 
-		$result = $this->handler->getAllObjectNames(false);
+		$result = $this->handler->getAllObjectNames();
 
 		$this->assertArrayHasKey('abc-def', $result);
 		$this->assertArrayNotHasKey('123', $result);

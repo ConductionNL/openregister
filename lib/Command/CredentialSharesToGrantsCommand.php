@@ -92,10 +92,12 @@ class CredentialSharesToGrantsCommand extends Command {
 	 * @param OutputInterface $output Console output.
 	 *
 	 * @return int The exit code.
+	 *
+	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$run = CredentialSharesRun::fromInput(input: $input);
+		$run = $this->runFrom(input: $input);
 		$credentials = $this->readCredentials(run: $run, output: $output);
 		if ($credentials === null) {
 			return Command::FAILURE;
@@ -111,6 +113,20 @@ class CredentialSharesToGrantsCommand extends Command {
 
 		return $run->exitCode();
 	}//end execute()
+
+	/**
+	 * The run the command line asks for: dry run or --apply, forward or --rollback.
+	 *
+	 * @param InputInterface $input Console input.
+	 *
+	 * @return CredentialSharesRun The run.
+	 */
+	private function runFrom(InputInterface $input): CredentialSharesRun {
+		return new CredentialSharesRun(
+			apply: ((bool)$input->getOption('apply') === true),
+			rollback: ((bool)$input->getOption('rollback') === true)
+		);
+	}//end runFrom()
 
 	/**
 	 * The credentials to run over, or null when the run stops before it starts.

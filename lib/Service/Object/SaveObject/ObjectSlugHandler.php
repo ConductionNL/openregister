@@ -57,12 +57,6 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	public const SCHEMA_NAME_SOURCE = '@schema.name';
 
 	/**
-	 * Paths whose suffixed outcome is always logged: the object silently changes its
-	 * public slug there.
-	 */
-	private const SUFFIX_ALWAYS_SAID = ['restore', 'move', 'seed'];
-
-	/**
 	 * Decides the slugs of a bulk save group.
 	 *
 	 * @var ObjectSlugBatch
@@ -214,7 +208,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	 */
 	private function write(SlugRequest $request, string $path): ObjectSlugWrite {
 		$entity = $request->entity;
-		$scope  = new ObjectSlugScope(register: $this->store->register(registerId: $entity->getRegister()), schema: $request->schema);
+		$scope  = $this->store->scope(register: $this->store->register(registerId: $entity->getRegister()), schema: $request->schema);
 		return new ObjectSlugWrite(entity: $entity, scope: $scope, clientSlug: $request->clientSlug, path: $path);
 	}//end write()
 
@@ -319,7 +313,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	 */
 	#[\Override]
 	public function slugForRestore(ObjectEntity $entity, RegisterSchema $table): string|null {
-		$scope = new ObjectSlugScope(register: $table->register, schema: $table->schema);
+		$scope = $this->store->scope(register: $table->register, schema: $table->schema);
 		return $this->slugAtTarget(write: new ObjectSlugWrite(entity: $entity, scope: $scope, clientSlug: null, path: 'restore'));
 	}//end slugForRestore()
 
@@ -342,7 +336,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	 */
 	#[\Override]
 	public function slugForMove(ObjectEntity $entity, RegisterSchema $table): string|null {
-		$scope = new ObjectSlugScope(register: $table->register, schema: $table->schema);
+		$scope = $this->store->scope(register: $table->register, schema: $table->schema);
 		return $this->slugAtTarget(write: new ObjectSlugWrite(entity: $entity, scope: $scope, clientSlug: null, path: 'move'));
 	}//end slugForMove()
 
@@ -398,7 +392,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 			return [];
 		}
 
-		return $this->batch->decide(rows: $rows, scope: new ObjectSlugScope(register: $register, schema: $schema));
+		return $this->batch->decide(rows: $rows, scope: $this->store->scope(register: $register, schema: $schema));
 	}//end decideBatch()
 
 	/**
@@ -418,9 +412,9 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 			return $want->slug;
 		}
 
-		$clash = new ObjectSlugClash(want: $want, holderUuid: $holder, suffixed: $this->suffixedToTry(want: $want, suffixed: $decision->suffixed));
+		$clash = $want->clash(holderUuid: $holder, suffixed: $this->suffixedToTry(want: $want, suffixed: $decision->suffixed));
 		if ($clash->suffixed !== null && ($decision->holderOf)($clash->suffixed) === null) {
-			$this->saySuffixed(clash: $clash, log: $decision->log);
+			$this->log->suffixedOutcome(clash: $clash, log: $decision->log);
 			return $clash->suffixed;
 		}
 
@@ -446,20 +440,6 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 
 		return ($suffixed ?? $this->withSuffix(slug: $want->slug));
 	}//end suffixedToTry()
-
-	/**
-	 * Log a suffixed outcome on the paths where the object silently changes its public slug.
-	 *
-	 * @param ObjectSlugClash $clash The clash the suffixed slug resolved.
-	 * @param bool            $log   Whether this decision logs at all.
-	 *
-	 * @return void
-	 */
-	private function saySuffixed(ObjectSlugClash $clash, bool $log): void {
-		if ($log === true && in_array($clash->want->path, self::SUFFIX_ALWAYS_SAID, true) === true) {
-			$this->log->suffixedInstead(clash: $clash);
-		}
-	}//end saySuffixed()
 
 	/**
 	 * Append `-YYYYMMDDHHMMSS` (UTC), cutting the base so the result fits the column.
