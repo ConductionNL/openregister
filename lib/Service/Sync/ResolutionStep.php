@@ -48,4 +48,15 @@ final readonly class ResolutionStep {
 		public ?ObjectEntity $local,
 	) {
 	}//end __construct()
+
+	/**
+	 * The write this step makes with the given payload: over its local object, or a new one when there is none.
+	 *
+	 * @param array<string, mixed> $payload The object to write.
+	 *
+	 * @return HarvestedWrite
+	 */
+	public function writing(array $payload): HarvestedWrite {
+		return new HarvestedWrite(payload: $payload, local: $this->local);
+	}//end writing()
 }//end class

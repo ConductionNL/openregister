@@ -215,9 +215,9 @@ class ConflictResolution {
 			return SyncRecordStatus::REJECTED;
 		}
 
-		$payload = new HarvestedWrite(payload: $this->payloadOf(conflict: $conflict, step: $step), local: $step->local);
+		$write = $step->writing(payload: $this->payloadOf(conflict: $conflict, step: $step));
 
-		return self::imported(conflict: $conflict, objectUuid: $this->locals->write(source: $conflict->source, write: $payload));
+		return self::imported(conflict: $conflict, objectUuid: $this->locals->write(source: $conflict->source, write: $write));
 	}//end apply()
 
 	/**
