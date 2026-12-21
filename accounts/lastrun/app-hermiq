@@ -1,1 +1,1 @@
-2026-12-21T18:55:20Z cc-8 goal 4: hermiq#2532 (4 units: ReportSubscriptionJob::sendIfDue, BackupTask::run, GraphExtract::execute, LearnerSignalRegister::slugOrReason; 2 gap tests)
+2026-12-21T22:03:46Z cb-8 hermiq#2533: 18 units split, 15 phpcs errors + 2 phpmd findings on feature/refactoring cleared (promotion #2521 unblock, 3 phpmd left)
