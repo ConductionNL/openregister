@@ -33,16 +33,10 @@ use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SyncRecord;
 use OCA\OpenRegister\Db\SyncRecordInputs;
 use OCA\OpenRegister\Db\SyncRecordMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\WriteCause;
-use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
 use Throwable;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use DateTime;
 use RuntimeException;
 
 /**
@@ -72,7 +66,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	/**
 	 * The most per-item errors a run summary lists.
 	 */
-	public const MAX_SUMMARY_ERRORS = 100;
+	public const MAX_SUMMARY_ERRORS = HarvestBatchErrors::MAX_SUMMARY_ERRORS;
 
 	/**
 	 * The import-summary counter each settled status increments.
@@ -104,6 +98,21 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	private const PROCESSED_KEYS = ['created', 'updated', 'unchanged', 'conflicts', 'shadowed', 'rejected'];
 
 	/**
+	 * Records the run's per-item errors.
+	 */
+	private readonly HarvestBatchErrors $errors;
+
+	/**
+	 * Detects collisions with local data and asks the resolver about them.
+	 */
+	private readonly HarvestCollisions $collisions;
+
+	/**
+	 * Finds the tracked row and settles a record's status.
+	 */
+	private readonly HarvestRecordSettle $settle;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SyncRecordMapperInterface $syncRecordMapper Per-record tracking persistence
@@ -117,6 +126,9 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly ?HarvestHttpClient $http = null,
 	) {
+		$this->errors     = new HarvestBatchErrors(records: $syncRecordMapper, logger: $logger);
+		$this->collisions = new HarvestCollisions(services: $importServices, contentHash: $this->contentHash(...));
+		$this->settle     = new HarvestRecordSettle(records: $syncRecordMapper, objects: $importServices->objectService);
 	}//end __construct()
 
 	/**
@@ -160,7 +172,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	public function runBatch(HarvestRun $harvest, IBatchSourceFetcher $fetcher): array {
 		$batch   = $this->gatherBatch(harvest: $harvest, fetcher: $fetcher);
 		$fetched = $this->fetchedRecords(harvest: $harvest, batch: $batch);
-		$this->recordBatchErrors(harvest: $harvest, batch: $batch);
+		$this->errors->recordBatchErrors(harvest: $harvest, batch: $batch);
 
 		$summary = $this->import(harvest: $harvest, records: $fetched);
 		$summary['errors']   = ((int)$summary['errors'] + count($batch->errors));
@@ -219,19 +231,6 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 		return $fetched;
 	}//end fetchedRecords()
 
-	/**
-	 * Record every per-item error the batch names.
-	 *
-	 * @param HarvestRun   $harvest The run.
-	 * @param HarvestBatch $batch   The batch.
-	 *
-	 * @return void
-	 */
-	private function recordBatchErrors(HarvestRun $harvest, HarvestBatch $batch): void {
-		foreach ($batch->errorsById() as $externalId => $message) {
-			$this->recordItemError(harvest: $harvest, externalId: $externalId, message: $message);
-		}
-	}//end recordBatchErrors()
 
 	/**
 	 * The tombstone pass's counters after a complete batch; nothing after an incomplete one.
@@ -264,7 +263,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 */
 	private function finishBatch(array $summary, HarvestBatch $batch): array {
 		$summary['complete']  = $batch->complete;
-		$summary['errorList'] = self::errorList(batch: $batch);
+		$summary['errorList'] = $this->errors->errorList(batch: $batch);
 		$summary['status']    = $this->deriveStatus(summary: $summary);
 		if ($batch->complete === false && $summary['status'] === 'success') {
 			$summary['status'] = 'partial';
@@ -273,79 +272,8 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 		return $summary;
 	}//end finishBatch()
 
-	/**
-	 * Record a per-item error: the id keeps its last good data, under status fetch_error.
-	 *
-	 * The run's own record of the id copies rawData, contentHash, objectUuid and
-	 * lastAppliedAt from the id's previous record, so the next run compares
-	 * against the last good import and the linked object is left as it is. An id
-	 * with no previous record gets a record with the error and no object.
-	 *
-	 * @param HarvestRun $harvest    The run.
-	 * @param string     $externalId The errored id.
-	 * @param string     $message    The fetcher's message.
-	 *
-	 * @return void
-	 */
-	private function recordItemError(HarvestRun $harvest, string $externalId, string $message): void {
-		$record = $this->errorRecord(harvest: $harvest, externalId: $externalId);
-		$record->setAttempts(1);
-		$this->syncRecordMapper->recordFailure(
-			record: $record,
-			failure: SyncRecordInputs::failure(status: SyncRecordStatus::FETCH_ERROR, message: $message)
-		);
-		$this->logger->warning(
-			message: sprintf('[HarvestPipeline] Fetcher reported an error for %s: %s', $externalId, $message),
-			context: ['source' => $harvest->source->getUuid(), 'execution' => $harvest->executionId]
-		);
-	}//end recordItemError()
 
-	/**
-	 * The run's record for an errored id, carrying the id's last good data when it has a previous record.
-	 *
-	 * @param HarvestRun $harvest    The run.
-	 * @param string     $externalId The errored id.
-	 *
-	 * @return SyncRecord
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SyncRecordInputs is a stateless factory over its arguments; there is nothing to inject.
-	 */
-	private function errorRecord(HarvestRun $harvest, string $externalId): SyncRecord {
-		$previous = $this->syncRecordMapper->findByExternalId(sourceId: (int)$harvest->source->getId(), externalId: $externalId);
-		$record   = $this->syncRecordMapper->createPending(
-			execution: SyncRecordInputs::execution(source: $harvest->source, executionId: $harvest->executionId),
-			externalId: $externalId
-		);
-		if ($previous !== null) {
-			$record->setRawData($previous->getRawData());
-			$record->setContentHash($previous->getContentHash());
-			$record->setObjectUuid($previous->getObjectUuid());
-			$record->setLastAppliedAt($previous->getLastAppliedAt());
-		}
 
-		return $record;
-	}//end errorRecord()
-
-	/**
-	 * The batch's errors as the summary lists them, at most MAX_SUMMARY_ERRORS.
-	 *
-	 * @param HarvestBatch $batch The batch.
-	 *
-	 * @return list<array{externalId: string|null, message: string}> The errors.
-	 */
-	private static function errorList(HarvestBatch $batch): array {
-		$list = [];
-		foreach (array_slice($batch->errors, 0, self::MAX_SUMMARY_ERRORS) as $error) {
-			$externalId = ($error['externalId'] ?? null);
-			if ($externalId !== null) {
-				$externalId = (string)$externalId;
-			}
-
-			$list[] = ['externalId' => $externalId, 'message' => (string)($error['message'] ?? '')];
-		}
-
-		return $list;
-	}//end errorList()
 
 	/**
 	 * Gather stage: identify records and create pending tracking rows.
@@ -396,31 +324,13 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 				$this->syncRecordMapper->transitionStatus(record: $record, newStatus: SyncRecordStatus::FETCHED);
 				$fetched[] = $record;
 			} catch (Throwable $e) {
-				$this->markFetchFailed(record: $record, error: $e);
+				$this->errors->markFetchFailed(record: $record, error: $e);
 			}
 		}//end foreach
 
 		return $fetched;
 	}//end fetchAll()
 
-	/**
-	 * Count a failed fetch as an attempt, record it as fetch_error, and say so.
-	 *
-	 * @param SyncRecord $record The record whose fetch failed.
-	 * @param Throwable  $error  Why it failed.
-	 *
-	 * @return void
-	 */
-	private function markFetchFailed(SyncRecord $record, Throwable $error): void {
-		$record->setAttempts((int)$record->getAttempts() + 1);
-		$this->syncRecordMapper->recordFailure(
-			record: $record,
-			failure: SyncRecordInputs::failure(status: SyncRecordStatus::FETCH_ERROR, message: $error->getMessage())
-		);
-		$this->logger->warning(
-			message: sprintf('[HarvestPipeline] Fetch failed for %s: %s', $record->getExternalId(), $error->getMessage())
-		);
-	}//end markFetchFailed()
 
 	/**
 	 * Import stage: map, validate, resolve conflicts and persist.
@@ -537,39 +447,20 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 
 		$repeated = $this->repeatedStatus(item: $item);
 		if ($repeated !== null) {
-			$this->settleUnwritten(item: $item, status: $repeated, objectUuid: $item->trackedUuid());
+			$this->settle->settleUnwritten(item: $item, status: $repeated, objectUuid: $item->trackedUuid());
 			return self::SUMMARY_KEY_BY_STATUS[$repeated];
 		}
 
-		[$reason, $localUuid] = $this->collisionOf(source: $target->source, item: $item);
+		[$reason, $localUuid] = $this->collisions->collisionOf(source: $target->source, item: $item);
 		if ($reason === null) {
-			return $this->writeAndSettle(source: $target->source, item: $item, objectUuid: $localUuid);
+			return $this->settle->writeAndSettle(source: $target->source, item: $item, objectUuid: $localUuid);
 		}
 
 		$item->record->setConflictReason($reason);
-		$decision = $this->collisionDecision(source: $target->source, item: $item);
+		$decision = $this->collisions->collisionDecision(source: $target->source, item: $item);
 		return $this->settleCollision(source: $target->source, item: $item, decision: $decision, objectUuid: $localUuid);
 	}//end importRecord()
 
-	/**
-	 * The resolver's decision for a collided item, by the strategy the source names for its conflict reason.
-	 *
-	 * @param Source          $source The source.
-	 * @param HarvestedRecord $item   The collided record, its conflict reason already set.
-	 *
-	 * @return string The decision.
-	 */
-	private function collisionDecision(Source $source, HarvestedRecord $item): string {
-		$resolver = $this->importServices->conflictResolver;
-		$strategy = $resolver->strategyFor(
-			source: $source,
-			reason: (string)$item->record->getConflictReason(),
-			externalId: (string)$item->record->getExternalId(),
-			mapped: $item->mapped
-		);
-
-		return $resolver->resolve(strategy: $strategy, conflict: new SyncConflict(localChanged: true));
-	}//end collisionDecision()
 
 	/**
 	 * The status a record keeps when its content equals the tracked record's, or null.
@@ -597,98 +488,9 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 		return SyncRecordStatus::UNCHANGED;
 	}//end repeatedStatus()
 
-	/**
-	 * The collision reason of an item and the local object it concerns.
-	 *
-	 * @param Source          $source The source.
-	 * @param HarvestedRecord $item   The record being imported.
-	 *
-	 * @return array{0: string|null, 1: string|null} The reason (null: no collision) and the local object uuid (null: create).
-	 */
-	private function collisionOf(Source $source, HarvestedRecord $item): array {
-		$trackedUuid = $item->trackedUuid();
-		if ($trackedUuid === null) {
-			return $this->claimCollision(source: $source, item: $item);
-		}
 
-		$local = $this->localObject(source: $source, uuid: $trackedUuid);
-		if ($local === null) {
-			return [SyncConflictResolver::REASON_LOCAL_DELETED, $trackedUuid];
-		}
 
-		if ($this->editedLocally(previous: $item->tracked, local: $local) === true) {
-			return [SyncConflictResolver::REASON_LOCAL_EDITED, $trackedUuid];
-		}
 
-		return [null, $trackedUuid];
-	}//end collisionOf()
-
-	/**
-	 * The collision of a first sight: a pre-existing claim on its external id, or none (create).
-	 *
-	 * @param Source          $source The source.
-	 * @param HarvestedRecord $item   The record being imported, with no tracked object.
-	 *
-	 * @return array{0: string|null, 1: string|null}
-	 */
-	private function claimCollision(Source $source, HarvestedRecord $item): array {
-		$claim = (new HarvestClaimLookup(objectService: $this->importServices->objectService))
-			->claimingObject(source: $source, externalId: (string)$item->record->getExternalId());
-		if ($claim !== null) {
-			return [SyncConflictResolver::REASON_PRE_EXISTING_CLAIM, $claim];
-		}
-
-		return [null, null];
-	}//end claimCollision()
-
-	/**
-	 * Whether the local object changed after the harvest last wrote it.
-	 *
-	 * The object's updated time against the record's lastAppliedAt; a record
-	 * written before lastAppliedAt existed falls back to the content hash of
-	 * the whole local object, once (the next write sets lastAppliedAt).
-	 *
-	 * @param SyncRecord|null                  $previous The tracked record.
-	 * @param \OCA\OpenRegister\Db\ObjectEntity $local    The local object.
-	 *
-	 * @return bool
-	 */
-	private function editedLocally(?SyncRecord $previous, mixed $local): bool {
-		if ($previous === null) {
-			return false;
-		}
-
-		$appliedAt = $previous->getLastAppliedAt();
-		if ($appliedAt !== null) {
-			$updated = $local->getUpdated();
-			return ($updated instanceof \DateTimeInterface && $updated->getTimestamp() > $appliedAt->getTimestamp());
-		}
-
-		if ($previous->getContentHash() === null) {
-			return false;
-		}
-
-		return $this->contentHash(data: $local->getObject()) !== $previous->getContentHash();
-	}//end editedLocally()
-
-	/**
-	 * Write the item and settle it imported.
-	 *
-	 * @param Source          $source     The source.
-	 * @param HarvestedRecord $item       The record being imported.
-	 * @param string|null     $objectUuid The local object to update (null: create).
-	 *
-	 * @return string created or updated.
-	 */
-	private function writeAndSettle(Source $source, HarvestedRecord $item, ?string $objectUuid): string {
-		$savedUuid = $this->writeObject(source: $source, item: $item, objectUuid: $objectUuid);
-		$this->settleImported(item: $item, objectUuid: $savedUuid);
-		if ($objectUuid !== null) {
-			return 'updated';
-		}
-
-		return 'created';
-	}//end writeAndSettle()
 
 	/**
 	 * Settle a collision by the strategy's decision.
@@ -709,7 +511,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 */
 	private function settleCollision(Source $source, HarvestedRecord $item, string $decision, ?string $objectUuid): string {
 		if ($decision === SyncConflictResolver::APPLY_SOURCE) {
-			return $this->writeAndSettle(source: $source, item: $item, objectUuid: $objectUuid);
+			return $this->settle->writeAndSettle(source: $source, item: $item, objectUuid: $objectUuid);
 		}
 
 		if ($decision === SyncConflictResolver::REJECT_SOURCE) {
@@ -718,7 +520,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 		}
 
 		$status = (self::UNWRITTEN_STATUS_BY_DECISION[$decision] ?? SyncRecordStatus::CONFLICT);
-		$this->settleUnwritten(item: $item, status: $status, objectUuid: $objectUuid);
+		$this->settle->settleUnwritten(item: $item, status: $status, objectUuid: $objectUuid);
 		return self::SUMMARY_KEY_BY_STATUS[$status];
 	}//end settleCollision()
 
@@ -742,26 +544,10 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 			record: $record,
 			mapped: $mapped,
 			hash: $this->contentHash(data: $mapped),
-			tracked: $this->trackedFor(target: $target, record: $record)
+			tracked: $this->settle->trackedFor(target: $target, record: $record)
 		);
 	}//end harvested()
 
-	/**
-	 * The earlier tracking row a fetched record is compared against (change detection), or null.
-	 *
-	 * @param SourceMapping $target The source and the mapping its records go through
-	 * @param SyncRecord    $record The fetched record
-	 *
-	 * @return SyncRecord|null
-	 */
-	private function trackedFor(SourceMapping $target, SyncRecord $record): ?SyncRecord {
-		$previous = $this->syncRecordMapper->findByExternalId(
-			sourceId: (int)$target->source->getId(),
-			externalId: (string)$record->getExternalId()
-		);
-
-		return $this->trackedPrevious(previous: $previous, record: $record);
-	}//end trackedFor()
 
 	/**
 	 * The payload a harvest (or a use-harvested resolution) writes for a raw item:
@@ -784,104 +570,10 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 		return HarvestSourceRules::guarded(source: $source, payload: $mapped, externalId: $externalId);
 	}//end writablePayload()
 
-	/**
-	 * The previous sync record when it is another row than this one, else null.
-	 *
-	 * @param SyncRecord|null $previous The previous record for the external id.
-	 * @param SyncRecord      $record   The record being imported.
-	 *
-	 * @return SyncRecord|null
-	 */
-	private function trackedPrevious(?SyncRecord $previous, SyncRecord $record): ?SyncRecord {
-		if ($previous !== null && $previous->getId() !== $record->getId()) {
-			return $previous;
-		}
 
-		return null;
-	}//end trackedPrevious()
 
-	/**
-	 * Settle a record that was not written.
-	 *
-	 * @param HarvestedRecord $item       The record being imported.
-	 * @param string          $status     The new status.
-	 * @param string|null     $objectUuid The local object the record names (null: none).
-	 *
-	 * @return void
-	 */
-	private function settleUnwritten(HarvestedRecord $item, string $status, ?string $objectUuid): void {
-		$item->record->setContentHash($item->hash);
-		$item->record->setObjectUuid($objectUuid);
-		// No write: the last harvest write is still the one the previous record names.
-		$item->record->setLastAppliedAt($item->tracked?->getLastAppliedAt());
-		$this->syncRecordMapper->transitionStatus(record: $item->record, newStatus: $status);
-	}//end settleUnwritten()
 
-	/**
-	 * Settle a record that was written: it carries the saved object uuid.
-	 *
-	 * @param HarvestedRecord $item       The record being imported.
-	 * @param string|null     $objectUuid The saved local object uuid.
-	 *
-	 * @return void
-	 */
-	private function settleImported(HarvestedRecord $item, ?string $objectUuid): void {
-		$item->record->setContentHash($item->hash);
-		$item->record->setObjectUuid($objectUuid);
-		$item->record->setConflictReason(null);
-		// The harvest's own write: a later local edit is one after this moment.
-		$item->record->setLastAppliedAt(new DateTime());
-		$this->syncRecordMapper->transitionStatus(record: $item->record, newStatus: SyncRecordStatus::IMPORTED);
-	}//end settleImported()
 
-	/**
-	 * Save the mapped object and return its uuid, falling back to the existing one.
-	 *
-	 * @param Source          $source     The source (target register and schema).
-	 * @param HarvestedRecord $item       The record: its mapped data.
-	 * @param string|null     $objectUuid The local object to update (null to create).
-	 *
-	 * @return string|null
-	 */
-	private function writeObject(Source $source, HarvestedRecord $item, ?string $objectUuid): ?string {
-		$existingUuid = $objectUuid;
-		$saved        = $this->importServices->objectService->saveObject(
-			object: $item->mapped,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $source->getTargetRegister(), schema: $source->getTargetSchema()),
-				uuid: $existingUuid
-			)
-		);
-
-		$savedUuid = $this->savedUuidOf(saved: $saved);
-		if ($savedUuid === '') {
-			return $existingUuid;
-		}
-
-		return $savedUuid;
-	}//end writeObject()
-
-	/**
-	 * The uuid a saved entity reports, or '' when it reports none (or cannot).
-	 *
-	 * @param mixed $saved The saved entity.
-	 *
-	 * @return string
-	 */
-	private function savedUuidOf($saved): string {
-		try {
-			$candidate = $saved->getUuid();
-		} catch (Throwable $e) {
-			// Fall back to the existing uuid when the entity cannot report one.
-			return '';
-		}
-
-		if (is_string($candidate) === true) {
-			return $candidate;
-		}
-
-		return '';
-	}//end savedUuidOf()
 
 	/**
 	 * Apply the configured mapping to a raw record (pass-through when none).
@@ -965,34 +657,4 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 		}
 	}//end resolveMapping()
 
-	/**
-	 * The local object a sync record links, read without an audit entry, or
-	 * null when it no longer exists.
-	 *
-	 * Any other failure to read it propagates, so the item is recorded as an
-	 * import error rather than read as deleted.
-	 *
-	 * @param Source $source The source, for the target register and schema.
-	 * @param string $uuid   The object uuid.
-	 *
-	 * @return \OCA\OpenRegister\Db\ObjectEntity|null The object, or null.
-	 *
-	 * @spec openspec/specs/object-interactions/spec.md#requirement-only-a-person-opening-an-object-counts-as-recently-opened
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
-	 */
-	private function localObject(Source $source, string $uuid): mixed {
-		try {
-			return (new WriteCause())->asLookup(fn () => $this->importServices->objectService->find(
-				id: $uuid,
-				options: new ObjectFindOptions(
-					register: $source->getTargetRegister(),
-					schema: $source->getTargetSchema(),
-					audit: false
-				)
-			));
-		} catch (DoesNotExistException $e) {
-			return null;
-		}
-	}//end localObject()
 }//end class

@@ -5161,6 +5161,9 @@ Service/Http/,,Service,,,,,Integrations
 Service/Http/OutboundUrlGuard.php,,Service,,,,,Integrations
 Service/Sync/HarvestBatch.php,,Service,,,,,Integrations
 Service/Sync/HarvestTombstonePass.php,,Service,,,,,Integrations
+Service/Sync/HarvestBatchErrors.php,,Service,,,,,Integrations
+Service/Sync/HarvestCollisions.php,,Service,,,,,Integrations
+Service/Sync/HarvestRecordSettle.php,,Service,,,,,Integrations
 Service/Sync/SourceService.php,,Service,,,,,Integrations
 Service/Sync/SourceRefused.php,,Service,,,,,Integrations
 Service/Sync/SourceHarvestFlow.php,,Service,,,,,Integrations
