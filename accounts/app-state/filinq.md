@@ -298,3 +298,9 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - Goal 4: filinq#2990 (feature/refactor-filinq-cb2-1221 -> feature/refactoring, non-draft): SignerAuthSettings::acrMapping, WooProfileService::getProfile, BatchStateService::listBatches, ObjectTypeBindingProvisioner::findRegister split; full unit 10007 green. Survivor: dropping the empty-id check in isOurRegister is not pinned by a test.
 - Remaining: 700+ uncovered scenarios are browser ones (need the Playwright stack); more NLOC 16-17 units (lizard -l php lib -T nloc=15 -w, <=2 params).
 - Setup: composer-local route works (phpstan removed); sandbox needs add_repo for filinq. TRAP: git checkout lib reverts uncommitted refactors; commit before a mutation check and restore from a cp backup.
+
+## 2026-12-21T06:15:25Z cc-5 (sonnet) app-filinq short pass
+- Goal 1: main still red only on PHPUnit; fix filinq#2984 open, blocked on checks.
+- Goal 4: filinq#2991 (feature/refactor-filinq-cc5-1221 -> feature/refactoring, non-draft): IbanExtractor::extract, PseudonymPairs::reverse, ClassificationSources::entitiesFor split; full unit 10003 green, 3 mutants killed.
+- Next candidates: RedactionReviewMarkRepository::latestOf, PhotoNormaliser::heicToJpeg, OcrRunService::run, EmailFiling::file.
+- TIP: sandbox needs add_repo for filinq; phpmd syntax is 'phpmd analyze <files> --format text --ruleset phpmd.xml' (comma list fails).
