@@ -32,9 +32,7 @@ namespace OCA\OpenRegister\Service\Schema;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SchemaRun;
-use OCA\OpenRegister\Db\SchemaRunMapperInterface;
 use OCA\OpenRegister\Exception\SchemaRunConcurrencyException;
 
 /**
@@ -59,25 +57,18 @@ final class SchemaSlugRename {
 	public const REPORT_KEY = 'renameSchema';
 
 	/**
-	 * Run persistence.
-	 *
-	 * @var SchemaRunMapperInterface
-	 */
-	private readonly SchemaRunMapperInterface $runMapper;
-
-	/**
-	 * Schema lookup and persistence.
-	 *
-	 * @var SchemaMapperInterface
-	 */
-	private readonly SchemaMapperInterface $schemaMapper;
-
-	/**
 	 * The run ledger and the object population; object counts for the preview.
 	 *
 	 * @var SchemaPopulationRuns
 	 */
 	private readonly SchemaPopulationRuns $runs;
+
+	/**
+	 * Puts a slug rename run's slug and references back.
+	 *
+	 * @var SchemaSlugRollback
+	 */
+	private readonly SchemaSlugRollback $rollbacks;
 
 	/**
 	 * Constructor.
@@ -87,9 +78,8 @@ final class SchemaSlugRename {
 	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
 	public function __construct(SchemaPopulationRuns $runs) {
-		$this->runMapper     = $runs->runMapper;
-		$this->schemaMapper  = $runs->schemaMapper;
-		$this->runs          = $runs;
+		$this->runs      = $runs;
+		$this->rollbacks = new SchemaSlugRollback(schemaMapper: $runs->schemaMapper);
 	}//end __construct()
 
 	/**
@@ -176,7 +166,7 @@ final class SchemaSlugRename {
 	 */
 	public function run(MigrationRequest $request, ?string $startedBy = null): SchemaRun {
 		[$schema, $from, $to] = $this->checkedRename(request: $request);
-		if ($this->runMapper->findActiveForSchema($request->schemaId) !== null) {
+		if ($this->runs->runMapper->findActiveForSchema($request->schemaId) !== null) {
 			throw new SchemaRunConcurrencyException(message: 'An active run already exists for this schema.');
 		}
 
@@ -184,7 +174,7 @@ final class SchemaSlugRename {
 		$formerBefore = $schema->getFormerSlugs();
 		$schema->setSlug($to);
 		$schema->setFormerSlugs(self::formerSlugsAfter(former: ($formerBefore ?? []), from: $from, to: $to));
-		$this->schemaMapper->update($schema);
+		$this->runs->schemaMapper->update($schema);
 
 		$report = ['from' => $from, 'to' => $to, 'formerSlugs' => $formerBefore, 'references' => $refs];
 		return $this->completedRun(request: $request, fields: ['startedBy' => $startedBy, 'report' => [self::REPORT_KEY => $report]]);
@@ -201,7 +191,7 @@ final class SchemaSlugRename {
 		$refs = [];
 		foreach ($rewrites as $rewrite) {
 			$rewrite['schema']->setProperties($rewrite['properties']);
-			$this->schemaMapper->update($rewrite['schema']);
+			$this->runs->schemaMapper->update($rewrite['schema']);
 			$refs[] = ['schemaId' => (int)$rewrite['schema']->getId(), 'paths' => $rewrite['paths']];
 		}
 
@@ -225,7 +215,7 @@ final class SchemaSlugRename {
 			'processed' => $steps,
 		];
 
-		return $this->runMapper->createFromArray(array_merge(self::requestFields(request: $request), $run, $fields));
+		return $this->runs->runMapper->createFromArray(array_merge(self::requestFields(request: $request), $run, $fields));
 	}//end completedRun()
 
 	/**
@@ -259,43 +249,9 @@ final class SchemaSlugRename {
 	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
 	public function rollback(SchemaRun $run): array {
-		$recorded = (($run->getReport() ?? [])[self::REPORT_KEY] ?? null);
-		if (is_array($recorded) === false) {
-			throw new InvalidArgumentException('This run did not rename a schema.');
-		}
-
-		$tally = ['restored' => 0, 'conflicts' => 0];
-		foreach (($recorded['references'] ?? []) as $reference) {
-			foreach ($this->restoreReferences(reference: $reference) as $key => $count) {
-				$tally[$key] += $count;
-			}
-		}
-
-		$tally[$this->restoreSlug(run: $run, recorded: $recorded)]++;
-
-		return $tally;
+		return $this->rollbacks->rollback(run: $run);
 	}//end rollback()
 
-	/**
-	 * Put the old slug and former slugs back on the renamed schema, unless its slug changed since.
-	 *
-	 * @param SchemaRun            $run      The slug rename run.
-	 * @param array<string, mixed> $recorded The run's rename report.
-	 *
-	 * @return string The tally key: `restored`, or `conflicts` when the slug was left as it is.
-	 */
-	private function restoreSlug(SchemaRun $run, array $recorded): string {
-		$schema = $this->schemaMapper->find(id: $run->getSchemaId(), _rbac: false, _multitenancy: false);
-		if ($schema->getSlug() !== (string)$recorded['to']) {
-			return 'conflicts';
-		}
-
-		$schema->setSlug((string)$recorded['from']);
-		$schema->setFormerSlugs($recorded['formerSlugs'] ?? null);
-		$this->schemaMapper->update($schema);
-
-		return 'restored';
-	}//end restoreSlug()
 
 	/**
 	 * Rewrite the `$ref` and `items.$ref` of each property that names a slug.
@@ -315,11 +271,12 @@ final class SchemaSlugRename {
 	 */
 	public static function rewriteReferences(array $properties, string $from, string $to): array {
 		$changes = [];
+		$paths   = new SchemaPropertyPaths();
 		foreach (self::referencePaths(properties: $properties) as $path) {
-			$was = self::valueAt(properties: $properties, path: $path);
+			$was = $paths->valueAt(properties: $properties, path: $path);
 			$now = self::renamedReference(reference: $was, from: $from, to: $to);
 			if ($now !== null) {
-				self::setAt(properties: $properties, path: $path, value: $now);
+				$paths->setAt(properties: $properties, path: $path, value: $now);
 				$changes[] = ['path' => $path, 'was' => (string)$was, 'now' => $now];
 			}
 		}
@@ -409,12 +366,12 @@ final class SchemaSlugRename {
 	 */
 	private function checkedRename(MigrationRequest $request): array {
 		[$from, $to] = self::plannedSlugs(plan: $request->plan);
-		$schema      = $this->schemaMapper->find($request->schemaId);
+		$schema      = $this->runs->schemaMapper->find($request->schemaId);
 		if ($schema->getSlug() !== $from) {
 			throw new InvalidArgumentException(sprintf('renameSchema: "%s" is not the current slug of this schema.', $from));
 		}
 
-		if ($this->schemaMapper->countBySlug($to) > 0) {
+		if ($this->runs->schemaMapper->countBySlug($to) > 0) {
 			throw new InvalidArgumentException(sprintf('renameSchema: the slug "%s" is already taken.', $to));
 		}
 
@@ -456,7 +413,7 @@ final class SchemaSlugRename {
 	 */
 	private function referenceRewrites(Schema $schema, string $from, string $to): array {
 		$rewrites = [];
-		foreach ($this->schemaMapper->findAll(_rbac: false, _multitenancy: false) as $candidate) {
+		foreach ($this->runs->schemaMapper->findAll(_rbac: false, _multitenancy: false) as $candidate) {
 			if ((int)$candidate->getId() === (int)$schema->getId()) {
 				continue;
 			}
@@ -470,127 +427,11 @@ final class SchemaSlugRename {
 		return $rewrites;
 	}//end referenceRewrites()
 
-	/**
-	 * Put the old reference back on each recorded path that still holds the rewritten one.
-	 *
-	 * @param mixed $reference The recorded schema id and changes.
-	 *
-	 * @return array{restored: int, conflicts: int} What was restored and what was left.
-	 */
-	private function restoreReferences(mixed $reference): array {
-		if (is_array($reference) === false) {
-			return ['restored' => 0, 'conflicts' => 0];
-		}
 
-		$schema = $this->referencedSchema(reference: $reference);
-		if ($schema === null) {
-			return ['restored' => 0, 'conflicts' => 1];
-		}
 
-		[$properties, $tally] = self::restoredPaths(properties: $schema->getProperties(), reference: $reference);
-		if ($tally['restored'] > 0) {
-			$schema->setProperties($properties);
-			$this->schemaMapper->update($schema);
-		}
 
-		return $tally;
-	}//end restoreReferences()
 
-	/**
-	 * The schema a recorded reference was rewritten in; null when it was deleted since the rename.
-	 *
-	 * @param array<string, mixed> $reference The recorded schema id and changes.
-	 *
-	 * @return Schema|null The schema.
-	 */
-	private function referencedSchema(array $reference): ?Schema {
-		try {
-			return $this->schemaMapper->find(id: (int)($reference['schemaId'] ?? 0), _rbac: false, _multitenancy: false);
-		} catch (\Throwable $gone) {
-			// A schema deleted since the rename has no reference left to restore.
-			unset($gone);
-			return null;
-		}
-	}//end referencedSchema()
 
-	/**
-	 * The properties with the old reference back on each recorded path that still holds the rewritten one.
-	 *
-	 * @param array<int|string, mixed> $properties The schema's properties.
-	 * @param array<string, mixed>     $reference  The recorded schema id and changes: path, value before and after.
-	 *
-	 * @return array{0: array<int|string, mixed>, 1: array{restored: int, conflicts: int}} The properties and the counts.
-	 */
-	private static function restoredPaths(array $properties, array $reference): array {
-		$tally = ['restored' => 0, 'conflicts' => 0];
-		foreach (self::recordedPaths(reference: $reference) as $change) {
-			$path = ($change['path'] ?? null);
-			if (is_array($path) === true && self::valueAt(properties: $properties, path: $path) === ($change['now'] ?? null)) {
-				self::setAt(properties: $properties, path: $path, value: (string)($change['was'] ?? ''));
-				$tally['restored']++;
-				continue;
-			}
-
-			$tally['conflicts']++;
-		}
-
-		return [$properties, $tally];
-	}//end restoredPaths()
-
-	/**
-	 * The recorded changes of a reference; none when the record holds no list of them.
-	 *
-	 * @param array<string, mixed> $reference The recorded schema id and changes.
-	 *
-	 * @return array<int|string, mixed> The changes.
-	 */
-	private static function recordedPaths(array $reference): array {
-		$paths = ($reference['paths'] ?? []);
-		if (is_array($paths) === false) {
-			return [];
-		}
-
-		return $paths;
-	}//end recordedPaths()
-
-	/**
-	 * The value at a path in the properties, or null when the path is not there.
-	 *
-	 * @param array<int|string, mixed> $properties The properties.
-	 * @param array<int, mixed>        $path       The keys.
-	 *
-	 * @return mixed The value.
-	 */
-	private static function valueAt(array $properties, array $path): mixed {
-		$value = $properties;
-		foreach ($path as $key) {
-			if (is_array($value) === false || array_key_exists((string)$key, $value) === false) {
-				return null;
-			}
-
-			$value = $value[(string)$key];
-		}
-
-		return $value;
-	}//end valueAt()
-
-	/**
-	 * Set the value at a path that exists in the properties.
-	 *
-	 * @param array<int|string, mixed> $properties The properties (updated in place).
-	 * @param array<int, mixed>        $path       The keys.
-	 * @param string                   $value      The value.
-	 *
-	 * @return void
-	 */
-	private static function setAt(array &$properties, array $path, string $value): void {
-		$node = &$properties;
-		foreach ($path as $key) {
-			$node = &$node[(string)$key];
-		}
-
-		$node = $value;
-	}//end setAt()
 
 	/**
 	 * How many objects the renamed schema holds in its register; 0 when they cannot be counted.

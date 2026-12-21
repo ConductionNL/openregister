@@ -3736,6 +3736,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schema/SchemaPopulationRuns[.]php$'
         - type: directory
+          value: 'lib/Service/Schema/SchemaPropertyPaths[.]php$'
+        - type: directory
           value: 'lib/Service/Schema/SchemaRevalidationService[.]php$'
         - type: directory
           value: 'lib/Service/Schema/SchemaRevalidatorInterface[.]php$'
@@ -3749,6 +3751,8 @@ deptrac:
           value: 'lib/Service/Schema/SchemaSlugRename[.]php$'
         - type: directory
           value: 'lib/Service/Schema/SchemaSlugRenamePlan[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaSlugRollback[.]php$'
         - type: directory
           value: 'lib/Service/Schema/SchemaVersioningService[.]php$'
         - type: directory

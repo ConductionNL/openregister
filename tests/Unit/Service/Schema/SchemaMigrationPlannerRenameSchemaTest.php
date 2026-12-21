@@ -33,6 +33,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(SchemaSlugRename::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaPropertyPaths::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaSlugRollback::class)]
 #[CoversClass(SchemaMigrationService::class)]
 #[UsesClass(SchemaMigrationPlanner::class)]
 #[UsesClass(SchemaPopulationRuns::class)]

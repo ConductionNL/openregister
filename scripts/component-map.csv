@@ -6483,3 +6483,5 @@ Service/Schemas/RequiredWhenComparison.php,,Service,,,,,Core
 Service/Form/JourneyFieldNames.php,,Service,,,,,Kernel
 Service/PhotoAlbumPicker.php,,Service,,,,,Integrations
 Service/Schemas/UniqueConstraintDeclarations.php,,Service,,,,,Core
+Service/Schema/SchemaSlugRollback.php,,Service,,,,,Core
+Service/Schema/SchemaPropertyPaths.php,,Service,,,,,Core
