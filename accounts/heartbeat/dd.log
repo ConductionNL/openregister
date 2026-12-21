@@ -846,3 +846,4 @@
 2026-12-21T01:31:31Z dd-7 end or-phpmd-size-2 ExcessiveClassComplexity/TooManyMethods: 12 findings on 11 classes -> 0 (#16528)
 - 2026-12-21T01:31:31Z dd-7 run-end 35m reason:other: ended at 35m after 3 pushes to #16528 (the per-run push budget for that PR); the next free candidates (TaskSequenceService TMM 33, TaskInboxService) are multi-cluster splits that would not reach a 4th push in the time left lanes:or-phpmd-size-2
 2026-12-21T01:35:00Z dd-4 start
+2026-12-21T01:36:50Z dd-1 end portal-demo-seed-fix-1221 READY dossiq#10153 planninq#1705 opencatalogi#3813
