@@ -603,3 +603,9 @@
 ## 2026-12-21T03:15:16Z cb-6 (sonnet), app-dossiq
 - Goal 4: dossiq#10162 (feature/refactor-units-dossiq-1221-cb6 -> feature/refactoring, non-draft): AdviceRequestBoard board (coordinatorFigures) and teamRows (byLatestResponse). 12 tests green, phpcs/phpmd clean, mutant killed. Goals 1-2 not worked.
 - Next: AdviceRequestBoard::row, CaseTimeline::record/publicEntries/recordEntry, CaseMeetingPanel participantsLine/describe. Composer sandbox route ~8 min again.
+
+## 2026-12-21T03:36Z rn-7 (opus), app-dossiq
+- Goal 1: dossiq#10157 (packages fix) now passes the install and fails only one latency budget: 'tender chain: score the second bid' POST /api/cases/{id}/scoring took 705 ms against 690 (first evaluation of a bid = saveObject + submit patch, plus 5 reads: access, submissions, criteria, case, formula, evaluations). Not raised, not fixed here: needs a speed pass on ScoringSheet::score measured on a stack (candidates: the criteriaOf + formulaRecord + evaluationsBy reads, the second write for the `submit` transition). Rest of main red: release, mirror (retired).
+- Goal 4: dossiq#10163 (feature/refactor-units-dossiq-1221-rn7 -> feature/refactoring, non-draft): ~25 units in lib/Service/Email and lib/Service/Queue (list in the PR body), 3 new tests killing surviving mutants (QueueOrdering tie-break, QueueCaseTypeRows stranger row and re-prime).
+- TRAP: do not run mutation checks while a background full phpunit run is going; the run picks up the mutant (3 false failures here).
+- Next: Email still has BounceAction::forward/coveringNote, UnmatchedMailIntake::caseFor, SentMailRecorder::record, MailOutboxDelivery::saveToOutbox (catch, keep); Queue: EndOfDayRowMeta::readAhead/prime, MentionSource::itemsFor, QueueSourceCatalogue::resolve, DigestPreferences::forUser, PersonalAgendaItemService::planned.
