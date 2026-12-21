@@ -896,3 +896,5 @@
 2026-12-21T03:26:19Z dd-8 end cov-portaliq-a-m scenarios:673->669
 - 2026-12-21T03:26:19Z dd-8 run-end 27m reason:context-full (correction of the earlier run-end line: a coverage lane was free after all and was worked) lanes:env-portal-match-1220(portaliq#4835 READY),perf-dossiq(released, needs stack),perf-portaliq(new item),cov-portaliq-a-m(portaliq#4836)
 2026-12-21T03:28:00Z dd-3 start
+2026-12-21T03:32:24Z dd-7 end or-phpmd-size size(TMM/EC/TPM) touched: 6->1
+- 2026-12-21T03:32:24Z dd-7 run-end 40m reason:other: one lane worked to ~40m (3 classes pushed on #16491), not enough left for another class with its 5-10 min test/map cycle lanes:or-phpmd-size
