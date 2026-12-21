@@ -30324,3 +30324,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T00:27:09Z coordinator (apps-extra-49) launchpad-budget-red-1219: re-dispatch 50693349429 on #4563 (main merged) AGAIN skipped E2E: PHPUnit canary red on all 3 DBs, now 2 errors in Unit\Service\CalendarWidgetServiceSourcesTest (testInternalAndExternalEventsAreMergedAndSorted, testTheEventsOfAFetchedIcsBodyAreListed). #4563 only bumps nc-vue (no PHP), so this is main's or OR main's: fix it on launchpad main in its own small PR (MERGE PLEASE), merge main into #4563, re-dispatch, read the budget. Do not chase further canary reds one at a time if the canary keeps flapping: say so in a NOTE. [skip ci]
 - 2026-12-21T00:27:29Z or-unit-U08 HALTED [skip ci]
 - 2026-12-21T00:30Z or-unit-U13 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-21T00:33:10Z perf-decidiq-d1 HALTED
