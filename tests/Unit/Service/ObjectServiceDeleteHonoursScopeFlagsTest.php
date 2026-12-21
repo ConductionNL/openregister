@@ -74,7 +74,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
-use OCA\OpenRegister\Kernel\Contracts\Value\AccessScope;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
@@ -377,48 +376,4 @@ class ObjectServiceDeleteHonoursScopeFlagsTest extends TestCase {
 
 		$this->assertTrue($result);
 	}//end testADeleteWithoutMultitenancyIsNotRefusedAsShippedConfiguration()
-
-	/**
-	 * AccessScope::System reaches the object the way `_rbac: false, _multitenancy: false` does.
-	 *
-	 * @return void
-	 */
-	public function testTheSystemScopeActsAsBothFlagsOff(): void {
-		[$register, $schema] = $this->scope();
-		$calls = [];
-		$this->stubObjectInAnotherTenant(retention: [], calls: $calls);
-		$this->deleteHandler->expects($this->once())->method('deleteObject')->willReturn(true);
-
-		$result = $this->service->deleteObject(
-			deletion: new ObjectDeletion(uuid: 'activity-state-1', target: new ObjectFindTarget(register: $register, schema: $schema)),
-			scope: AccessScope::System
-		);
-
-		$this->assertTrue($result);
-		foreach ($calls as [$includeDeleted, $rbac, $multitenancy]) {
-			$this->assertFalse($rbac);
-			$this->assertFalse($multitenancy);
-		}
-	}//end testTheSystemScopeActsAsBothFlagsOff()
-
-	/**
-	 * A scope given next to the deprecated flags wins over them.
-	 *
-	 * @return void
-	 */
-	public function testAGivenScopeWinsOverTheFlags(): void {
-		[$register, $schema] = $this->scope();
-		$calls = [];
-		$this->stubObjectInAnotherTenant(retention: [], calls: $calls);
-		$this->deleteHandler->expects($this->never())->method('deleteObject');
-
-		$this->expectException(\OCP\AppFramework\Db\DoesNotExistException::class);
-
-		$this->service->deleteObject(
-			deletion: new ObjectDeletion(uuid: 'activity-state-1', target: new ObjectFindTarget(register: $register, schema: $schema)),
-			_rbac: false,
-			_multitenancy: false,
-			scope: AccessScope::Caller
-		);
-	}//end testAGivenScopeWinsOverTheFlags()
 }//end class

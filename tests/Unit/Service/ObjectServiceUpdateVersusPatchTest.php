@@ -381,9 +381,8 @@ class ObjectServiceUpdateVersusPatchTest extends TestCase {
 			'the contract names the same parameters the implementation does'
 		);
 
-		// The implementation adds only the trailing optional AccessScope of the Kernel contract.
 		$this->assertSame(
-			[...$names, 'scope'],
+			$names,
 			array_map(static fn ($parameter) => $parameter->getName(), $implementation->getParameters()),
 			'contract and implementation must not drift apart on parameter names'
 		);

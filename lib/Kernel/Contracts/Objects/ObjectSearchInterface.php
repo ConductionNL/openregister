@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Objects;
 
 use OCA\OpenRegister\Contract\SearchOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\AccessScope;
 
 /**
  * Searches objects with the search query language.
@@ -106,8 +105,8 @@ interface ObjectSearchInterface
      *                                   _ids: Array of
      *                                   IDs/UUIDs to filter by - _count: Return count instead
      *                                   of objects (boolean)
-     * @param bool          $_rbac         Whether to apply RBAC checks (default: true) Deprecated: pass $scope.
-     * @param bool          $_multitenancy Whether to apply multitenancy filtering (default: true) Deprecated: pass $scope.
+     * @param bool          $_rbac         Whether to apply RBAC checks (default: true)
+     * @param bool          $_multitenancy Whether to apply multitenancy filtering (default: true)
      * @param SearchOptions $options       The id and uses selection, the view ids, and whether the
      *                                     view filter is this caller's ONLY bound. A caller that
      *                                     switches `$_rbac` and `$_multitenancy` off because it
@@ -115,7 +114,6 @@ interface ObjectSearchInterface
      *                                     naming one view) MUST set `viewScopeRequired`: it makes an
      *                                     unresolvable or non-narrowing view throw instead of
      *                                     silently yielding an unbounded search.
-     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
      *
      * @psalm-param array<string, mixed> $query
      *
@@ -133,7 +131,7 @@ interface ObjectSearchInterface
      * @spec exclude One-line delegation to QueryHandler::searchObjects(); search behavior owned by zoeken-filteren.
      */
     public function searchObjects(
-    	array $query=[], bool $_rbac=true, bool $_multitenancy=true, SearchOptions $options=new SearchOptions(), ?AccessScope $scope=null
+    	array $query=[], bool $_rbac=true, bool $_multitenancy=true, SearchOptions $options=new SearchOptions()
     ): array|int;
 
 }//end interface

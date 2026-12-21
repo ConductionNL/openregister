@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Kernel\Contracts\Objects;
 
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Contract\SearchOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\AccessScope;
 use OCP\AppFramework\Db\DoesNotExistException as OcpDoesNotExistException;
 
 /**
@@ -61,9 +60,8 @@ interface ObjectPagedSearchInterface
      * @param array               $filters       Additional filters merged into the @self block.
      *                                           Direct keys like 'status' are merged at the top
      *                                           level.
-     * @param bool                $_rbac         Whether to apply RBAC checks (default: true). Deprecated: pass $scope.
-     * @param bool                $_multitenancy Whether to apply multi-tenancy filter (default: true). Deprecated: pass $scope.
-     * @param AccessScope|null    $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool                $_rbac         Whether to apply RBAC checks (default: true).
+     * @param bool                $_multitenancy Whether to apply multi-tenancy filter (default: true).
      *
      * @psalm-param array<string, mixed> $filters
      *
@@ -83,7 +81,7 @@ interface ObjectPagedSearchInterface
      * @spec exclude Slug-resolution bridge delegating to searchObjects(); search behavior owned by zoeken-filteren.
      */
     public function searchObjectsBySlug(
-    	RegisterSchemaSlugs $target, array $filters=[], bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null
+    	RegisterSchemaSlugs $target, array $filters=[], bool $_rbac=true, bool $_multitenancy=true
     ): array|int;
 
     /**
@@ -166,13 +164,12 @@ interface ObjectPagedSearchInterface
      *                                   `ChunkMapper::searchByKeyword()`; absent/false is
      *                                   byte-identical to pre-change behaviour (see
      *                                   openspec/specs/zoeken-filteren/spec.md)
-     * @param bool          $_rbac         Whether to apply RBAC checks (default: true) Deprecated: pass $scope.
-     * @param bool          $_multitenancy Whether to apply multitenancy filtering (default: true) Deprecated: pass $scope.
+     * @param bool          $_rbac         Whether to apply RBAC checks (default: true)
+     * @param bool          $_multitenancy Whether to apply multitenancy filtering (default: true)
      * @param SearchOptions $options       The id and uses selection, the view ids whose filters
      *                                     apply (refused when `viewScopeRequired` is set and no view
      *                                     narrows the query) and the deleted flag echoed as
      *                                     `@self.deleted`
-     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
      *
      * @psalm-param   array<string, mixed> $query
      * @phpstan-param array<string, mixed> $query
@@ -199,7 +196,7 @@ interface ObjectPagedSearchInterface
      *   behavior owned by zoeken-filteren / faceting-configuration.
      */
     public function searchObjectsPaginated(
-    	array $query=[], bool $_rbac=true, bool $_multitenancy=true, SearchOptions $options=new SearchOptions(), ?AccessScope $scope=null
+    	array $query=[], bool $_rbac=true, bool $_multitenancy=true, SearchOptions $options=new SearchOptions()
     ): array;
 
 }//end interface

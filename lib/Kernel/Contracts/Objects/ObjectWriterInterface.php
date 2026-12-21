@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Kernel\Contracts\Objects;
 
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Value\AccessScope;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
@@ -63,9 +62,8 @@ interface ObjectWriterInterface
      *                                          (events and audit, validation, insert-only, duplicate
      *                                          override) and the actor (explicit acting user, explicit or
      *                                          SYSTEM owner of a new row). See SavePolicy and SaveActor.
-     * @param bool               $_rbac         Whether to apply RBAC checks (default: true) Deprecated: pass $scope.
-     * @param bool               $_multitenancy Whether to apply multitenancy filtering (default: true) Deprecated: pass $scope.
-     * @param AccessScope|null   $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool               $_rbac         Whether to apply RBAC checks (default: true)
+     * @param bool               $_multitenancy Whether to apply multitenancy filtering (default: true)
      *
      * @return ObjectEntity The saved and rendered object
      *
@@ -79,20 +77,15 @@ interface ObjectWriterInterface
      * @spec openspec/specs/object-lifecycle/spec.md
      */
     public function saveObject(
-        array | ObjectEntity $object,
-        ObjectSaveOptions $options=new ObjectSaveOptions(),
-        bool $_rbac=true,
-        bool $_multitenancy=true,
-        ?AccessScope $scope=null
+    	array | ObjectEntity $object, ObjectSaveOptions $options=new ObjectSaveOptions(), bool $_rbac=true, bool $_multitenancy=true
     ): ObjectEntity;
 
     /**
      * Create new object
      *
      * @param array $data          Object data
-     * @param bool  $_rbac         Apply RBAC checks Deprecated: pass $scope.
-     * @param bool  $_multitenancy Apply multitenancy filtering Deprecated: pass $scope.
-     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool  $_rbac         Apply RBAC checks
+     * @param bool  $_multitenancy Apply multitenancy filtering
      *
      * @return ObjectEntity Created object entity
      *
@@ -100,7 +93,7 @@ interface ObjectWriterInterface
      *
      * @spec exclude Facade delegating to saveObject(); create behavior owned by object-interactions / object-lifecycle.
      */
-    public function createObject(array $data, bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null): ObjectEntity;
+    public function createObject(array $data, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity;
 
     /**
      * REPLACE an existing object's data wholesale. This does NOT merge.
@@ -121,9 +114,8 @@ interface ObjectWriterInterface
      *
      * @param string $objectId      Object ID or UUID
      * @param array  $data          The object's COMPLETE new data. Anything omitted is dropped.
-     * @param bool   $_rbac         Apply RBAC checks; passed to the save as saveObject() takes it Deprecated: pass $scope.
-     * @param bool   $_multitenancy Apply multitenancy filtering; passed to the save as saveObject() takes it Deprecated: pass $scope.
-     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool   $_rbac         Apply RBAC checks; passed to the save as saveObject() takes it
+     * @param bool   $_multitenancy Apply multitenancy filtering; passed to the save as saveObject() takes it
      *
      * @return ObjectEntity Replaced object entity
      *
@@ -133,6 +125,6 @@ interface ObjectWriterInterface
      *
      * @spec exclude Facade delegating to saveObject() with id; update behavior owned by object-interactions / object-lifecycle.
      */
-    public function updateObject(string $objectId, array $data, bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null): ObjectEntity;
+    public function updateObject(string $objectId, array $data, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity;
 
 }//end interface

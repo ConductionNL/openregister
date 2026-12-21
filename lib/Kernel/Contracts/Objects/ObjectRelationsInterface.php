@@ -22,8 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Objects;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\AccessScope;
-
 /**
  * An object's contracts, uses and users, and merging two objects.
  *
@@ -49,9 +47,8 @@ interface ObjectRelationsInterface
      *
      * @param string $objectId      Object ID or UUID
      * @param array  $query         Search query parameters
-     * @param bool   $_rbac         Apply RBAC filters Deprecated: pass $scope.
-     * @param bool   $_multitenancy Apply multitenancy filters Deprecated: pass $scope.
-     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool   $_rbac         Apply RBAC filters
+     * @param bool   $_multitenancy Apply multitenancy filters
      *
      * @return array Results with object entities and pagination info.
      *
@@ -59,16 +56,15 @@ interface ObjectRelationsInterface
      *
      * @spec exclude One-line delegation to RelationHandler::getUses(); outgoing-relation behavior owned by nextcloud-entity-relations.
      */
-    public function getObjectUses(string $objectId, array $query=[], bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null): array;
+    public function getObjectUses(string $objectId, array $query=[], bool $_rbac=true, bool $_multitenancy=true): array;
 
     /**
      * Get objects that use this object (incoming relations)
      *
      * @param string $objectId      Object ID or UUID
      * @param array  $query         Search query parameters
-     * @param bool   $_rbac         Apply RBAC filters Deprecated: pass $scope.
-     * @param bool   $_multitenancy Apply multitenancy filters Deprecated: pass $scope.
-     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool   $_rbac         Apply RBAC filters
+     * @param bool   $_multitenancy Apply multitenancy filters
      *
      * @return array Paginated results with referencing objects
      *
@@ -76,7 +72,7 @@ interface ObjectRelationsInterface
      *
      * @spec exclude One-line delegation to RelationHandler::getUsedBy(); incoming-relation behavior owned by nextcloud-entity-relations.
      */
-    public function getObjectUsedBy(string $objectId, array $query=[], bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null): array;
+    public function getObjectUsedBy(string $objectId, array $query=[], bool $_rbac=true, bool $_multitenancy=true): array;
 
     /**
      * Merge objects using MergeHandler.

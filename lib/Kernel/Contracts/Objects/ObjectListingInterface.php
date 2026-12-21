@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Objects;
 
 use OCA\OpenRegister\Contract\ObjectSelection;
-use OCA\OpenRegister\Kernel\Contracts\Value\AccessScope;
 
 /**
  * Lists and counts objects, plainly or by search query, and reads an object's logs.
@@ -54,9 +53,8 @@ interface ObjectListingInterface
      *                             Fields to include in results -
      *                             ids: Array of IDs or UUIDs to
      *                             filter by
-     * @param bool  $_rbac         Whether to apply RBAC checks (default: true). Deprecated: pass $scope.
-     * @param bool  $_multitenancy Whether to apply multitenancy filtering (default: true). Deprecated: pass $scope.
-     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool  $_rbac         Whether to apply RBAC checks (default: true).
+     * @param bool  $_multitenancy Whether to apply multitenancy filtering (default: true).
      *
      * @return array Array of objects matching the configuration
      *
@@ -66,7 +64,7 @@ interface ObjectListingInterface
      *
      * @spec exclude Facade preparing config then delegating to the GetObject handler; list/search behavior owned by zoeken-filteren.
      */
-    public function findAll(array $config=[], bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null): array;
+    public function findAll(array $config=[], bool $_rbac=true, bool $_multitenancy=true): array;
 
     /**
      * Counts the number of objects matching the given criteria.
@@ -106,10 +104,9 @@ interface ObjectListingInterface
      *                                            etc.) - Direct keys: Object field filters for JSON
      *                                            data - _includeDeleted: Include soft-deleted objects
      *                                            - _search: Full-text search term
-     * @param bool                 $_rbac         Whether to apply RBAC checks (default: true) Deprecated: pass $scope.
-     * @param bool                 $_multitenancy Whether to apply multitenancy filtering (default: true) Deprecated: pass $scope.
+     * @param bool                 $_rbac         Whether to apply RBAC checks (default: true)
+     * @param bool                 $_multitenancy Whether to apply multitenancy filtering (default: true)
      * @param ObjectSelection      $selection     The object ids and the uses filter the count is restricted to
-     * @param AccessScope|null     $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
      *
      * @psalm-param   array<string, mixed> $query
      * @phpstan-param array<string, mixed> $query
@@ -124,16 +121,15 @@ interface ObjectListingInterface
      * @spec exclude Resolves org context then delegates to ObjectMapper::countSearchObjects(); count behavior owned by zoeken-filteren.
      */
     public function countSearchObjects(
-    	array $query=[], bool $_rbac=true, bool $_multitenancy=true, ObjectSelection $selection=new ObjectSelection(), ?AccessScope $scope=null
+    	array $query=[], bool $_rbac=true, bool $_multitenancy=true, ObjectSelection $selection=new ObjectSelection()
     ): int;
 
     /**
      * List objects with filtering and pagination
      *
      * @param array $query         Search query parameters
-     * @param bool  $_rbac         Apply RBAC filters Deprecated: pass $scope.
-     * @param bool  $_multitenancy Apply multitenancy filters Deprecated: pass $scope.
-     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool  $_rbac         Apply RBAC filters
+     * @param bool  $_multitenancy Apply multitenancy filters
      *
      * @return \OCA\OpenRegister\Db\ObjectEntity[]|int
      *
@@ -143,16 +139,15 @@ interface ObjectListingInterface
      *
      * @spec exclude Facade alias delegating to searchObjects(); listing behavior owned by zoeken-filteren.
      */
-    public function listObjects(array $query=[], bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null): array|int;
+    public function listObjects(array $query=[], bool $_rbac=true, bool $_multitenancy=true): array|int;
 
     /**
      * Get logs for an object.
      *
      * @param string $uuid          The UUID of the object
      * @param array  $filters       Optional filters to apply
-     * @param bool   $_rbac         Whether to apply RBAC checks (default: true). Deprecated: pass $scope.
-     * @param bool   $_multitenancy Whether to apply multitenancy filtering (default: true). Deprecated: pass $scope.
-     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool   $_rbac         Whether to apply RBAC checks (default: true).
+     * @param bool   $_multitenancy Whether to apply multitenancy filtering (default: true).
      *
      * @return \OCA\OpenRegister\Db\AuditTrail[] Array of log entries
      *
@@ -162,6 +157,6 @@ interface ObjectListingInterface
      *
      * @spec exclude Find-then-delegate to GetObject::findLogs(); audit-log read owned by audit-trail-immutable.
      */
-    public function getLogs(string $uuid, array $filters=[], bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null): array;
+    public function getLogs(string $uuid, array $filters=[], bool $_rbac=true, bool $_multitenancy=true): array;
 
 }//end interface

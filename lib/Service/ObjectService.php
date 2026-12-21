@@ -35,7 +35,6 @@ use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\AccessScope;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Service\Object\ClientWrite;
 use OCA\OpenRegister\Service\Object\SystemOwnedProperties;
@@ -822,8 +821,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/rbac-scopes/spec.md
      *
-     * @SuppressWarnings(PHPMD.StaticAccess) AnonymousEvaluationContext is a request-wide nesting depth, shared by design. Nextcloud offers
-     * incognito mode only through OC_User; there is no public API for it.
+     * @SuppressWarnings(PHPMD.StaticAccess) Nextcloud offers incognito mode only through OC_User; there is no
+     * public API for it.
      */
     #[\Override]
     public function runAsAnonymous(callable $operation)
@@ -857,18 +856,16 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @param callable $operation The operation to execute.
      *
      * @return mixed Whatever the callable returns.
-     *
-     * @SuppressWarnings(PHPMD.StaticAccess) AnonymousEvaluationContext is a request-wide nesting depth, shared by design.
      */
     private function runWithoutTokenGrant(callable $operation): mixed
     {
         $grantSource = ($this->caller->tokenGrantSource ?? null);
         if ($grantSource === null) {
-            return AnonymousEvaluationContext::run($operation);
+            return (new AnonymousEvaluationContext())->run($operation);
         }
 
         return $grantSource->runWithoutGrant(
-            static fn () => AnonymousEvaluationContext::run($operation)
+            static fn () => (new AnonymousEvaluationContext())->run($operation)
         );
     }//end runWithoutTokenGrant()
 
@@ -901,8 +898,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @throws InvalidArgumentException When the organisation does not exist or is not active.
      *
      * @spec openspec/specs/rbac-scopes/spec.md
-     *
-     * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
      */
     public function runForOrganisation(string $organisationUuid, callable $operation)
     {
@@ -912,7 +907,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             );
         }
 
-        return OrganisationContext::run(
+        return (new OrganisationContext())->run(
             $organisationUuid,
             fn () => $this->runAsAnonymous(operation: $operation)
         );
@@ -1594,9 +1589,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *                                                       e.g. ObjectsController::show(); permission checks and
      *                                                       read logging still run) and `audit` (false for
      *                                                       machine-to-machine reads inside one operation).
-     * @param bool                            $_rbac         Whether to apply RBAC checks (default: true). Deprecated: pass $scope.
-     * @param bool                            $_multitenancy Whether to apply multitenancy filtering (default: true). Deprecated: pass $scope.
-     * @param AccessScope|null                $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool                            $_rbac         Whether to apply RBAC checks (default: true).
+     * @param bool                            $_multitenancy Whether to apply multitenancy filtering (default: true).
      *
      * @return ObjectEntity|null The rendered object (or the raw entity when `render` is false) or null.
      *
@@ -1616,12 +1610,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         int | string $id,
         ?PublishedObjectFindOptions $options=null,
         bool $_rbac=true,
-        bool $_multitenancy=true,
-        ?AccessScope $scope=null
+        bool $_multitenancy=true
     ): ?ObjectEntity {
-        $_rbac         = $scope?->appliesRbac() ?? $_rbac;
-        $_multitenancy = $scope?->appliesMultitenancy() ?? $_multitenancy;
-
         $options ??= new ObjectFindOptions();
         $request   = new ObjectFindRequest(
             id: $id,
@@ -2086,9 +2076,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param string                          $id            The ID of the object to get.
      * @param PublishedObjectFindOptions|null $options       Register, schema, extend and files; render and audit are ignored.
-     * @param bool                            $_rbac         Whether to apply RBAC checks (default: true). Deprecated: pass $scope.
-     * @param bool                            $_multitenancy Whether to apply multitenancy filtering (default: true). Deprecated: pass $scope.
-     * @param AccessScope|null                $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool                            $_rbac         Whether to apply RBAC checks (default: true).
+     * @param bool                            $_multitenancy Whether to apply multitenancy filtering (default: true).
      *
      * @return ObjectEntity The retrieved object.
      *
@@ -2105,12 +2094,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         string $id,
         ?PublishedObjectFindOptions $options=null,
         bool $_rbac=true,
-        bool $_multitenancy=true,
-        ?AccessScope $scope=null
+        bool $_multitenancy=true
     ): ObjectEntity {
-        $_rbac         = $scope?->appliesRbac() ?? $_rbac;
-        $_multitenancy = $scope?->appliesMultitenancy() ?? $_multitenancy;
-
         $options ??= new ObjectFindOptions();
         $request   = new ObjectFindRequest(
             id: $id,
@@ -2181,9 +2166,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *                             Fields to include in results -
      *                             ids: Array of IDs or UUIDs to
      *                             filter by
-     * @param bool  $_rbac         Whether to apply RBAC checks (default: true). Deprecated: pass $scope.
-     * @param bool  $_multitenancy Whether to apply multitenancy filtering (default: true). Deprecated: pass $scope.
-     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool  $_rbac         Whether to apply RBAC checks (default: true).
+     * @param bool  $_multitenancy Whether to apply multitenancy filtering (default: true).
      *
      * @return array Array of objects matching the configuration
      *
@@ -2194,11 +2178,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @spec exclude Facade preparing config then delegating to the GetObject handler; list/search behavior owned by zoeken-filteren.
      */
     #[\Override]
-    public function findAll(array $config=[], bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null): array
+    public function findAll(array $config=[], bool $_rbac=true, bool $_multitenancy=true): array
     {
-        $_rbac         = $scope?->appliesRbac() ?? $_rbac;
-        $_multitenancy = $scope?->appliesMultitenancy() ?? $_multitenancy;
-
         return $this->findAllRendered(config: $config, access: new AccessFlags(rbac: $_rbac, multitenancy: $_multitenancy));
     }//end findAll()
 
@@ -2449,9 +2430,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param string $uuid          The UUID of the object
      * @param array  $filters       Optional filters to apply
-     * @param bool   $_rbac         Whether to apply RBAC checks (default: true). Deprecated: pass $scope.
-     * @param bool   $_multitenancy Whether to apply multitenancy filtering (default: true). Deprecated: pass $scope.
-     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool   $_rbac         Whether to apply RBAC checks (default: true).
+     * @param bool   $_multitenancy Whether to apply multitenancy filtering (default: true).
      *
      * @return \OCA\OpenRegister\Db\AuditTrail[] Array of log entries
      *
@@ -2462,11 +2442,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @spec exclude Find-then-delegate to GetObject::findLogs(); audit-log read owned by audit-trail-immutable.
      */
     #[\Override]
-    public function getLogs(string $uuid, array $filters=[], bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null): array
+    public function getLogs(string $uuid, array $filters=[], bool $_rbac=true, bool $_multitenancy=true): array
     {
-        $_rbac         = $scope?->appliesRbac() ?? $_rbac;
-        $_multitenancy = $scope?->appliesMultitenancy() ?? $_multitenancy;
-
         return $this->read->getHandler->findLogs(object: $this->logsSubject(uuid: $uuid, filters: $filters), filters: $filters);
     }//end getLogs()
 
@@ -2565,9 +2542,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *                                                  (events and audit, validation, insert-only, duplicate
      *                                                  override) and the actor (explicit acting user, explicit or
      *                                                  SYSTEM owner of a new row). See SavePolicy and SaveActor.
-     * @param bool                       $_rbac         Whether to apply RBAC checks (default: true) Deprecated: pass $scope.
-     * @param bool                       $_multitenancy Whether to apply multitenancy filtering (default: true) Deprecated: pass $scope.
-     * @param AccessScope|null           $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool                       $_rbac         Whether to apply RBAC checks (default: true)
+     * @param bool                       $_multitenancy Whether to apply multitenancy filtering (default: true)
      *
      * @return ObjectEntity The saved and rendered object
      *
@@ -2585,12 +2561,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         array | ObjectEntity $object,
         PublishedObjectSaveOptions $options=new ObjectSaveOptions(),
         bool $_rbac=true,
-        bool $_multitenancy=true,
-        ?AccessScope $scope=null
+        bool $_multitenancy=true
     ): ObjectEntity {
-        $_rbac         = $scope?->appliesRbac() ?? $_rbac;
-        $_multitenancy = $scope?->appliesMultitenancy() ?? $_multitenancy;
-
         return $this->saveAtTransitionBoundary(
             object: $object,
             options: [
@@ -2710,12 +2682,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->discardPendingSchemaRef();
         $this->storage->fileService->resetFolderAccessRevalidationCache();
 
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('start');
+        (new WritePhaseProbe())->mark('start');
 
         $this->setContextFromParameters(register: $options['register'], schema: $options['schema']);
         [$object, $uuid] = $this->extractUuidAndNormalizeObject(object: $object, uuid: $options['uuid']);
 
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('pc:context+uuid');
+        (new WritePhaseProbe())->mark('pc:context+uuid');
 
         return new ObjectSaveRun(object: $object, uuid: $uuid, options: $options);
     }//end openSaveRun()
@@ -2739,7 +2711,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $this->bindSaveToCheckedRow(run: $run);
 
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('pc:permissions.check');
+        (new WritePhaseProbe())->mark('pc:permissions.check');
 
         $run->options['failIfExists'] = $this->guardWriteTarget(
             uuid: $run->uuid,
@@ -2749,7 +2721,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // A null identifier here is what tells a create from a user-provided UUID.
         $run->isCreate = ($run->uuid === null);
 
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('pc:permissions');
+        (new WritePhaseProbe())->mark('pc:permissions');
     }//end authoriseSaveTarget()
 
     /**
@@ -2809,15 +2781,15 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function settleSaveFolder(ObjectSaveRun $run): void
     {
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('folder.readonly');
+        (new WritePhaseProbe())->mark('folder.readonly');
         $this->ensureObjectFolder(
             uuid: $run->uuid,
             currentUser: $run->options['currentUser']
         );
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('folder.ensure');
+        (new WritePhaseProbe())->mark('folder.ensure');
 
         $this->saveHandler->clearAllCaches();
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('folder');
+        (new WritePhaseProbe())->mark('folder');
     }//end settleSaveFolder()
 
     /**
@@ -2871,7 +2843,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             )
         );
 
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('persist+events');
+        (new WritePhaseProbe())->mark('persist+events');
 
         return $savedObject;
     }//end persistSave()
@@ -2898,8 +2870,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             _rbac: $run->options['_rbac'],
             _multitenancy: $run->options['_multitenancy']
         );
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('render');
-        \OCA\OpenRegister\Service\WritePhaseProbe::flush();
+        (new WritePhaseProbe())->mark('render');
+        (new WritePhaseProbe())->flush();
 
         return $renderedObject;
     }//end renderSave()
@@ -2999,7 +2971,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->enforceSystemOwned(object: $object, write: $write);
         $object = $this->applySaveDefaults(object: $object, isCreate: $write['isCreate']);
 
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('prepare+cascade');
+        (new WritePhaseProbe())->mark('prepare+cascade');
         if ($write['isCreate'] === false) {
             $object = $this->restoreMaskedReveals(object: $object, uuid: $write['uuid']);
         }
@@ -3028,12 +3000,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @throws WriteRuleRefusedException When the client sets or changes a system-owned property.
      *
      * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-system-owned-property-is-written-only-by-the-backend
-     *
-     * @SuppressWarnings(PHPMD.StaticAccess) ClientWrite is the request-wide frame the object API opens, like WriteCause.
      */
     private function enforceSystemOwned(array $object, array $write): void
     {
-        if (ClientWrite::claim() === false) {
+        if ((new ClientWrite())->claim() === false) {
             return;
         }
 
@@ -3116,7 +3086,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         $this->validateObjectIfRequired(object: $object, uuid: $updateUuid);
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('validate');
+        (new WritePhaseProbe())->mark('validate');
 
         $this->enforceReadOnlyOnUpdate(object: $object, uuid: $write['uuid']);
         $this->enforceLensesAreReadOnly(object: $object);
@@ -4233,9 +4203,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-engine-may-stamp-the-readonly-fields-it-owns
-     *
-     * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyStamp is a request-wide frame stack of stamped fields, shared by design.
-     * SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by design.
      */
     private function readOnlyViolations(WriteConstraintCheck $check, ?string $uuid=null): array
     {
@@ -4254,7 +4221,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         return array_values(
             array_filter(
                 $violations,
-                static fn (array $violation): bool => ReadOnlyStamp::allows(uuid: $uuid, property: (string)($violation['property'] ?? '')) === false
+                static fn (array $row): bool => (new ReadOnlyStamp())->permits(uuid: $uuid, property: (string)($row['property'] ?? '')) === false
             )
         );
     }//end readOnlyViolations()
@@ -4669,13 +4636,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *                                                 reserve `permanent` for rows that are a CLAIM rather than a
      *                                                 record, see `DeleteObject::deleteObject()` and
      *                                                 openregister#2459.
-     * @param bool                    $_rbac           Whether to apply RBAC checks (default: true). Deprecated: pass $scope.
-     * @param bool                    $_multitenancy   Whether to apply multitenancy filtering (default: true). Deprecated: pass $scope.
+     * @param bool                    $_rbac           Whether to apply RBAC checks (default: true).
+     * @param bool                    $_multitenancy   Whether to apply multitenancy filtering (default: true).
      * @param bool                    $_retentionSweep Internal flag set by ArchivalRetentionTask
      *                                                 to bypass the archival-immutability gate.
      *                                                 Reachable only via PHP DI; no HTTP surface
      *                                                 exposes it. Defaults to false.
-     * @param AccessScope|null        $scope           Which access checks apply; wins over $_rbac and $_multitenancy when given.
      *
      * @return bool Whether the deletion was successful
      *
@@ -4694,12 +4660,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         PublishedObjectDeletion $deletion,
         bool $_rbac=true,
         bool $_multitenancy=true,
-        bool $_retentionSweep=false,
-        ?AccessScope $scope=null
+        bool $_retentionSweep=false
     ): bool {
-        $_rbac         = $scope?->appliesRbac() ?? $_rbac;
-        $_multitenancy = $scope?->appliesMultitenancy() ?? $_multitenancy;
-
         $request = new ObjectDeleteRequest(
             deletion: $deletion,
             access: new AccessFlags(rbac: $_rbac, multitenancy: $_multitenancy),
@@ -4860,7 +4822,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             $this->setSchema(schema: $schema);
         }
 
-        \OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.scope');
+        (new WritePhaseProbe())->stamp('del.scope');
     }//end applyDeleteScope()
 
     /**
@@ -4916,7 +4878,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             $this->rejectIfTransferred(uuid: $request->uuid, access: new AccessFlags(rbac: $request->rbac, multitenancy: $request->multitenancy));
         }
 
-        \OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.transferred');
+        (new WritePhaseProbe())->stamp('del.transferred');
     }//end rejectDeleteOfLeftObject()
 
     /**
@@ -4978,12 +4940,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @param bool $multitenancy The caller's multitenancy flag.
      *
      * @return bool
-     *
-     * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
      */
     private function deleteAnswersToOrganisation(bool $rbac, bool $multitenancy): bool
     {
-        return $rbac === true || OrganisationContext::multitenancy(requested: $multitenancy) === true;
+        return $rbac === true || (new OrganisationContext())->multitenancy(requested: $multitenancy) === true;
     }//end deleteAnswersToOrganisation()
 
     /**
@@ -5132,14 +5092,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @throws \Exception When the acting user may not delete.
      *
-     * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
      * WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
      */
     private function assertMayDeleteRow(ObjectDeleteRequest $request, ObjectEntity $row): void
     {
         // The read filter admits the Default Organisation's shipped configuration
         // from any organisation; deleting it stays with that organisation.
-        if (OrganisationContext::multitenancy(requested: $request->multitenancy) === true
+        if ((new OrganisationContext())->multitenancy(requested: $request->multitenancy) === true
             && $this->objectMapper->readsOnlyAsShippedConfiguration(row: $row) === true
         ) {
             throw new NotAuthorizedException(message: 'You may not delete this object.');
@@ -5156,7 +5115,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             _rbac: $request->rbac
         );
 
-        \OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.permitted');
+        (new WritePhaseProbe())->stamp('del.permitted');
     }//end assertMayDeleteRow()
 
     /**
@@ -5202,7 +5161,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $this->scopeUnscopedDeleteToRow(request: $request, row: $row);
 
-        \OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.found');
+        (new WritePhaseProbe())->stamp('del.found');
     }//end adoptDeleteRowScope()
 
     /**
@@ -5681,8 +5640,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *                                   _ids: Array of
      *                                   IDs/UUIDs to filter by - _count: Return count instead
      *                                   of objects (boolean)
-     * @param bool          $_rbac         Whether to apply RBAC checks (default: true) Deprecated: pass $scope.
-     * @param bool          $_multitenancy Whether to apply multitenancy filtering (default: true) Deprecated: pass $scope.
+     * @param bool          $_rbac         Whether to apply RBAC checks (default: true)
+     * @param bool          $_multitenancy Whether to apply multitenancy filtering (default: true)
      * @param SearchOptions $options       The id and uses selection, the view ids, and whether the
      *                                     view filter is this caller's ONLY bound. A caller that
      *                                     switches `$_rbac` and `$_multitenancy` off because it
@@ -5690,7 +5649,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *                                     naming one view) MUST set `viewScopeRequired`: it makes an
      *                                     unresolvable or non-narrowing view throw instead of
      *                                     silently yielding an unbounded search.
-     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
      *
      * @psalm-param array<string, mixed> $query
      *
@@ -5712,12 +5670,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         array $query=[],
         bool $_rbac=true,
         bool $_multitenancy=true,
-        SearchOptions $options=new SearchOptions(),
-        ?AccessScope $scope=null
+        SearchOptions $options=new SearchOptions()
     ): array|int {
-        $_rbac         = $scope?->appliesRbac() ?? $_rbac;
-        $_multitenancy = $scope?->appliesMultitenancy() ?? $_multitenancy;
-
         // ARCHITECTURAL DELEGATION: Delegate to QueryHandler for all search operations.
         return $this->search->queryHandler->searchObjects(
             query: $query,
@@ -5757,9 +5711,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @param array               $filters       Additional filters merged into the @self block.
      *                                           Direct keys like 'status' are merged at the top
      *                                           level.
-     * @param bool                $_rbac         Whether to apply RBAC checks (default: true). Deprecated: pass $scope.
-     * @param bool                $_multitenancy Whether to apply multi-tenancy filter (default: true). Deprecated: pass $scope.
-     * @param AccessScope|null    $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool                $_rbac         Whether to apply RBAC checks (default: true).
+     * @param bool                $_multitenancy Whether to apply multi-tenancy filter (default: true).
      *
      * @psalm-param array<string, mixed> $filters
      *
@@ -5783,12 +5736,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         RegisterSchemaSlugs $target,
         array $filters=[],
         bool $_rbac=true,
-        bool $_multitenancy=true,
-        ?AccessScope $scope=null
+        bool $_multitenancy=true
     ): array|int {
-        $_rbac         = $scope?->appliesRbac() ?? $_rbac;
-        $_multitenancy = $scope?->appliesMultitenancy() ?? $_multitenancy;
-
         $access   = new AccessFlags(rbac: $_rbac, multitenancy: $_multitenancy);
         $register = $this->registerForSlugSearch(slug: (string) $target->register, access: $access);
         $schema   = $this->schemaWithinRegister(slug: (string) $target->schema, register: $register);
@@ -5943,10 +5892,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *                                            etc.) - Direct keys: Object field filters for JSON
      *                                            data - _includeDeleted: Include soft-deleted objects
      *                                            - _search: Full-text search term
-     * @param bool                 $_rbac         Whether to apply RBAC checks (default: true) Deprecated: pass $scope.
-     * @param bool                 $_multitenancy Whether to apply multitenancy filtering (default: true) Deprecated: pass $scope.
+     * @param bool                 $_rbac         Whether to apply RBAC checks (default: true)
+     * @param bool                 $_multitenancy Whether to apply multitenancy filtering (default: true)
      * @param ObjectSelection      $selection     The object ids and the uses filter the count is restricted to
-     * @param AccessScope|null     $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
      *
      * @psalm-param   array<string, mixed> $query
      * @phpstan-param array<string, mixed> $query
@@ -5965,12 +5913,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         array $query=[],
         bool $_rbac=true,
         bool $_multitenancy=true,
-        ObjectSelection $selection=new ObjectSelection(),
-        ?AccessScope $scope=null
+        ObjectSelection $selection=new ObjectSelection()
     ): int {
-        $_rbac         = $scope?->appliesRbac() ?? $_rbac;
-        $_multitenancy = $scope?->appliesMultitenancy() ?? $_multitenancy;
-
         return $this->search->queryHandler->countSearchObjects(
             query: $query,
             _rbac: $_rbac,
@@ -6130,13 +6074,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *                                   `ChunkMapper::searchByKeyword()`; absent/false is
      *                                   byte-identical to pre-change behaviour (see
      *                                   openspec/specs/zoeken-filteren/spec.md)
-     * @param bool          $_rbac         Whether to apply RBAC checks (default: true) Deprecated: pass $scope.
-     * @param bool          $_multitenancy Whether to apply multitenancy filtering (default: true) Deprecated: pass $scope.
+     * @param bool          $_rbac         Whether to apply RBAC checks (default: true)
+     * @param bool          $_multitenancy Whether to apply multitenancy filtering (default: true)
      * @param SearchOptions $options       The id and uses selection, the view ids whose filters
      *                                     apply (refused when `viewScopeRequired` is set and no view
      *                                     narrows the query) and the deleted flag echoed as
      *                                     `@self.deleted`
-     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
      *
      * @psalm-param   array<string, mixed> $query
      * @phpstan-param array<string, mixed> $query
@@ -6169,12 +6112,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         array $query=[],
         bool $_rbac=true,
         bool $_multitenancy=true,
-        SearchOptions $options=new SearchOptions(),
-        ?AccessScope $scope=null
+        SearchOptions $options=new SearchOptions()
     ): array {
-        $_rbac         = $scope?->appliesRbac() ?? $_rbac;
-        $_multitenancy = $scope?->appliesMultitenancy() ?? $_multitenancy;
-
         // Object-source delegation: a schema served from an external source
         // (x-openregister-object-source) lists live from its provider, never the
         // search index or magic table. Returns the standard paginated shape.
@@ -6691,9 +6630,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param ObjectEntity         $entity        The entity to be rendered
      * @param RenderSelection|null $selection     The extend, filter, fields and unset lists; null renders the plain object
-     * @param bool                 $_rbac         Whether to apply RBAC checks (default: true) Deprecated: pass $scope.
-     * @param bool                 $_multitenancy Whether to apply multitenancy filtering (default: true) Deprecated: pass $scope.
-     * @param AccessScope|null     $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool                 $_rbac         Whether to apply RBAC checks (default: true)
+     * @param bool                 $_multitenancy Whether to apply multitenancy filtering (default: true)
      *
      * @return array Rendered entity data
      *
@@ -6703,17 +6641,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @SuppressWarnings(PHPMD.StaticAccess) RenderRequest is a stateless helper over its arguments; there is nothing to inject.
      */
     #[\Override]
-    public function renderEntity(
-        ObjectEntity $entity,
-        ?RenderSelection $selection=null,
-        bool $_rbac=true,
-        bool $_multitenancy=true,
-        ?AccessScope $scope=null
-    ): array
+    public function renderEntity(ObjectEntity $entity, ?RenderSelection $selection=null, bool $_rbac=true, bool $_multitenancy=true): array
     {
-        $_rbac         = $scope?->appliesRbac() ?? $_rbac;
-        $_multitenancy = $scope?->appliesMultitenancy() ?? $_multitenancy;
-
         $selection ??= new RenderSelection(extend: [], filter: [], fields: [], unset: []);
         return $this->read->renderHandler->render(
             entity: $entity,
@@ -6857,25 +6786,20 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * Locks an object to prevent concurrent modifications.
      *
-     * @param PublishedLockRequest $request  The object, process, duration and flow run step of the lock. A
-     *                                       run-scoped lock refuses every other caller including the run's
-     *                                       own runAs user.
-     * @param bool                 $advisory When true, treat the identifier as a synthetic
-     *                                       pre-creation key and take the appConfig-backed
-     *                                       advisory lock without scanning object tables
+     * @param PublishedLockRequest $request The object, process, duration, flow run step and advisory flag of
+     *                                      the lock. A run-scoped lock refuses every other caller including
+     *                                      the run's own runAs user.
      *
      * @return array Lock information
      *
      * @throws \Exception If lock operation fails
      *
-     * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The advisory flag mirrors the lock handler.
-     *
      * @spec exclude One-line delegation to lock handler; lock behavior owned by object-lifecycle.
      */
     #[\Override]
-    public function lockObject(PublishedLockRequest $request, bool $advisory=false): array
+    public function lockObject(PublishedLockRequest $request): array
     {
-        return $this->lockHandler->lock(request: $request, advisory: $advisory);
+        return $this->lockHandler->lock(request: $request);
     }//end lockObject()
 
     /**
@@ -6989,9 +6913,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *                                                against schema definitions, whether to dispatch object
      *                                                lifecycle events, and whether to write audit trail rows
      *                                                (bulk mirror of `silent`)
-     * @param bool                     $_rbac         Whether to apply RBAC filtering Deprecated: pass $scope.
-     * @param bool                     $_multitenancy Whether to apply multi-organization filtering Deprecated: pass $scope.
-     * @param AccessScope|null         $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool                     $_rbac         Whether to apply RBAC filtering
+     * @param bool                     $_multitenancy Whether to apply multi-organization filtering
      *
      * @throws \InvalidArgumentException If required fields are missing from any object
      * @throws \OCP\DB\Exception If a database error occurs during bulk operations
@@ -7010,12 +6933,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         array $objects,
         PublishedBulkSaveOptions $options=new BulkSaveOptions(),
         bool $_rbac=true,
-        bool $_multitenancy=true,
-        ?AccessScope $scope=null
+        bool $_multitenancy=true
     ): array {
-        $_rbac         = $scope?->appliesRbac() ?? $_rbac;
-        $_multitenancy = $scope?->appliesMultitenancy() ?? $_multitenancy;
-
         // A BULK SAVE SCOPES ITSELF; IT DOES NOT SCOPE THE NEXT CALLER.
         // Same contract as saveObject(); see restoreScopeContext().
         $access = new AccessFlags(rbac: $_rbac, multitenancy: $_multitenancy);
@@ -7618,9 +7537,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * told `requested 1, deleted 0, skipped 0` about a row that is still there.
      *
      * @param array $uuids         Array of object UUIDs to delete
-     * @param bool  $_rbac         Whether to apply RBAC filtering Deprecated: pass $scope.
-     * @param bool  $_multitenancy Whether to apply multi-organization filtering Deprecated: pass $scope.
-     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool  $_rbac         Whether to apply RBAC filtering
+     * @param bool  $_multitenancy Whether to apply multi-organization filtering
      *
      * @return array Associative array with 'deleted_uuids', 'skipped_uuids',
      *               'skipped_reasons' and 'cascade_count' keys.
@@ -7650,11 +7568,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @spec exclude Bulk-delete loop over deleteHandler->deleteObject(); per-object RESTRICT/CASCADE behavior owned by referential-integrity.
      */
     #[\Override]
-    public function deleteObjects(array $uuids=[], bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null): array
+    public function deleteObjects(array $uuids=[], bool $_rbac=true, bool $_multitenancy=true): array
     {
-        $_rbac         = $scope?->appliesRbac() ?? $_rbac;
-        $_multitenancy = $scope?->appliesMultitenancy() ?? $_multitenancy;
-
         return $this->deleteUuids(uuids: $uuids, flags: new AccessFlags(rbac: $_rbac, multitenancy: $_multitenancy));
     }//end deleteObjects()
 
@@ -7706,12 +7621,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @return array The uuids that stay in the delete.
      *
      * @spec exclude Private step of deleteObjects(); the delete rules live in the units it calls.
-     *
-     * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
      */
     private function uuidsPermittedForDelete(array $uuids, AccessFlags $flags): array
     {
-        if ($flags->rbac === false && OrganisationContext::multitenancy(requested: $flags->multitenancy) === false) {
+        if ($flags->rbac === false && (new OrganisationContext())->multitenancy(requested: $flags->multitenancy) === false) {
             return $uuids;
         }
 
@@ -8478,9 +8391,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param string $objectId      Object ID or UUID
      * @param array  $query         Search query parameters
-     * @param bool   $_rbac         Apply RBAC filters Deprecated: pass $scope.
-     * @param bool   $_multitenancy Apply multitenancy filters Deprecated: pass $scope.
-     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool   $_rbac         Apply RBAC filters
+     * @param bool   $_multitenancy Apply multitenancy filters
      *
      * @return array Results with object entities and pagination info.
      *
@@ -8493,12 +8405,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         string $objectId,
         array $query=[],
         bool $_rbac=true,
-        bool $_multitenancy=true,
-        ?AccessScope $scope=null
+        bool $_multitenancy=true
     ): array {
-        $_rbac         = $scope?->appliesRbac() ?? $_rbac;
-        $_multitenancy = $scope?->appliesMultitenancy() ?? $_multitenancy;
-
         $lookup = (new RelationLookup(objectId: $objectId, query: $query))
             ->filteredBy(rbac: $_rbac, multitenancy: $_multitenancy)
             ->pinnedTo(registerId: $this->currentRegister?->getId(), schemaId: $this->currentSchema?->getId());
@@ -8510,9 +8418,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param string $objectId      Object ID or UUID
      * @param array  $query         Search query parameters
-     * @param bool   $_rbac         Apply RBAC filters Deprecated: pass $scope.
-     * @param bool   $_multitenancy Apply multitenancy filters Deprecated: pass $scope.
-     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool   $_rbac         Apply RBAC filters
+     * @param bool   $_multitenancy Apply multitenancy filters
      *
      * @return array Paginated results with referencing objects
      *
@@ -8525,12 +8432,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         string $objectId,
         array $query=[],
         bool $_rbac=true,
-        bool $_multitenancy=true,
-        ?AccessScope $scope=null
+        bool $_multitenancy=true
     ): array {
-        $_rbac         = $scope?->appliesRbac() ?? $_rbac;
-        $_multitenancy = $scope?->appliesMultitenancy() ?? $_multitenancy;
-
         $lookup = (new RelationLookup(objectId: $objectId, query: $query))
             ->filteredBy(rbac: $_rbac, multitenancy: $_multitenancy)
             ->pinnedTo(registerId: $this->currentRegister?->getId(), schemaId: $this->currentSchema?->getId());
@@ -8545,9 +8448,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * List objects with filtering and pagination
      *
      * @param array $query         Search query parameters
-     * @param bool  $_rbac         Apply RBAC filters Deprecated: pass $scope.
-     * @param bool  $_multitenancy Apply multitenancy filters Deprecated: pass $scope.
-     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool  $_rbac         Apply RBAC filters
+     * @param bool  $_multitenancy Apply multitenancy filters
      *
      * @return \OCA\OpenRegister\Db\ObjectEntity[]|int
      *
@@ -8558,11 +8460,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @spec exclude Facade alias delegating to searchObjects(); listing behavior owned by zoeken-filteren.
      */
     #[\Override]
-    public function listObjects(array $query=[], bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null): array|int
+    public function listObjects(array $query=[], bool $_rbac=true, bool $_multitenancy=true): array|int
     {
-        $_rbac         = $scope?->appliesRbac() ?? $_rbac;
-        $_multitenancy = $scope?->appliesMultitenancy() ?? $_multitenancy;
-
         // REFACTORED: Removed CrudHandler (was unimplemented stub causing circular dependency).
         // Use searchObjects() for actual object listing.
         return $this->searchObjects(
@@ -8576,9 +8475,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * Create new object
      *
      * @param array $data          Object data
-     * @param bool  $_rbac         Apply RBAC checks Deprecated: pass $scope.
-     * @param bool  $_multitenancy Apply multitenancy filtering Deprecated: pass $scope.
-     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool  $_rbac         Apply RBAC checks
+     * @param bool  $_multitenancy Apply multitenancy filtering
      *
      * @return ObjectEntity Created object entity
      *
@@ -8587,11 +8485,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @spec exclude Facade delegating to saveObject(); create behavior owned by object-interactions / object-lifecycle.
      */
     #[\Override]
-    public function createObject(array $data, bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null): ObjectEntity
+    public function createObject(array $data, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity
     {
-        $_rbac         = $scope?->appliesRbac() ?? $_rbac;
-        $_multitenancy = $scope?->appliesMultitenancy() ?? $_multitenancy;
-
         // REFACTORED: Removed CrudHandler (was unimplemented stub). Use saveObject() instead.
         return $this->saveObject(object: $data, _rbac: $_rbac, _multitenancy: $_multitenancy);
     }//end createObject()
@@ -8615,9 +8510,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param string $objectId      Object ID or UUID
      * @param array  $data          The object's COMPLETE new data. Anything omitted is dropped.
-     * @param bool   $_rbac         Apply RBAC checks; passed to the save as saveObject() takes it Deprecated: pass $scope.
-     * @param bool   $_multitenancy Apply multitenancy filtering; passed to the save as saveObject() takes it Deprecated: pass $scope.
-     * @param AccessScope|null $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool   $_rbac         Apply RBAC checks; passed to the save as saveObject() takes it
+     * @param bool   $_multitenancy Apply multitenancy filtering; passed to the save as saveObject() takes it
      *
      * @return ObjectEntity Replaced object entity
      *
@@ -8633,12 +8527,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         string $objectId,
         array $data,
         bool $_rbac=true,
-        bool $_multitenancy=true,
-        ?AccessScope $scope=null
+        bool $_multitenancy=true
     ): ObjectEntity {
-        $_rbac         = $scope?->appliesRbac() ?? $_rbac;
-        $_multitenancy = $scope?->appliesMultitenancy() ?? $_multitenancy;
-
         // The save is addressed at the stored row's own register and schema, so it
         // neither inherits the service's last context nor turns into a create elsewhere.
         $stored = $this->objectMapper->find(identifier: $objectId, _rbac: $_rbac, _multitenancy: $_multitenancy);
@@ -8685,9 +8575,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *                                            user forwarded to `saveObject()`. Non-HTTP callers (cron, flow
      *                                            runs, import pipelines) MUST set one to avoid the default-deny
      *                                            fall-through.
-     * @param bool                 $_rbac         Whether to apply RBAC checks (default: true). Deprecated: pass $scope.
-     * @param bool                 $_multitenancy Whether to apply multitenancy filtering (default: true). Deprecated: pass $scope.
-     * @param AccessScope|null     $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool                 $_rbac         Whether to apply RBAC checks (default: true).
+     * @param bool                 $_multitenancy Whether to apply multitenancy filtering (default: true).
      *
      * @return ObjectEntity Patched object entity
      *
@@ -8696,11 +8585,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @spec openspec/specs/flow-object-write-node/spec.md
      */
     #[\Override]
-    public function patchObject(PublishedObjectPatch $patch, bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null): ObjectEntity
+    public function patchObject(PublishedObjectPatch $patch, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity
     {
-        $_rbac         = $scope?->appliesRbac() ?? $_rbac;
-        $_multitenancy = $scope?->appliesMultitenancy() ?? $_multitenancy;
-
         $access = new AccessFlags(rbac: $_rbac, multitenancy: $_multitenancy);
         return $this->preservingScope(operation: fn (): ObjectEntity => $this->patchWithinScope(patch: $patch, access: $access));
     }//end patchObject()

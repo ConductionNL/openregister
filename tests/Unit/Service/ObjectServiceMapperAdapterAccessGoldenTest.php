@@ -43,7 +43,7 @@ class ObjectServiceMapperAdapterAccessGoldenTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
-		WriteCause::reset();
+		(new WriteCause())->reset();
 	}//end tearDown()
 
 	/**
@@ -96,7 +96,6 @@ class ObjectServiceMapperAdapterAccessGoldenTest extends TestCase {
 				],
 				true,
 				true,
-				null,
 			],
 			$captured[0]
 		);
@@ -113,7 +112,7 @@ class ObjectServiceMapperAdapterAccessGoldenTest extends TestCase {
 
 		$adapter->findAll(['filters' => ['register' => 9, 'schema' => 8]]);
 
-		$this->assertSame([['filters' => ['register' => 9, 'schema' => 8]], true, true, null], $captured[0]);
+		$this->assertSame([['filters' => ['register' => 9, 'schema' => 8]], true, true], $captured[0]);
 	}//end testFindAllKeepsTheCallersScope()
 
 	/**
@@ -128,8 +127,8 @@ class ObjectServiceMapperAdapterAccessGoldenTest extends TestCase {
 		$adapter->findAll();
 		$adapter->findAll(['filters' => null, 'limit' => 5]);
 
-		$this->assertSame([['filters' => []], true, true, null], $captured[0]);
-		$this->assertSame([['filters' => [], 'limit' => 5], true, true, null], $captured[1]);
+		$this->assertSame([['filters' => []], true, true], $captured[0]);
+		$this->assertSame([['filters' => [], 'limit' => 5], true, true], $captured[1]);
 	}//end testFindAllUnboundOnlyAddsEmptyFilters()
 
 	/**
@@ -161,7 +160,7 @@ class ObjectServiceMapperAdapterAccessGoldenTest extends TestCase {
 		$service->expects($this->once())->method('find')->willReturnCallback(
 			static function (...$args) use (&$findArgs, &$cause, $existing): ObjectEntity {
 				$findArgs = FindCallShape::find(args: $args);
-				$cause = WriteCause::current()['cause'];
+				$cause = (new WriteCause())->current()['cause'];
 				return $existing;
 			}
 		);

@@ -26,7 +26,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
-use OCA\OpenRegister\Kernel\Contracts\Value\AccessScope;
 
 /**
  * Renders an object, its extended sub-objects, and a validation failure as a response.
@@ -43,22 +42,15 @@ interface ObjectRenderingInterface
      *
      * @param ObjectEntity         $entity        The entity to be rendered
      * @param RenderSelection|null $selection     The extend, filter, fields and unset lists; null renders the plain object
-     * @param bool                 $_rbac         Whether to apply RBAC checks (default: true) Deprecated: pass $scope.
-     * @param bool                 $_multitenancy Whether to apply multitenancy filtering (default: true) Deprecated: pass $scope.
-     * @param AccessScope|null     $scope         Which access checks apply; wins over $_rbac and $_multitenancy when given.
+     * @param bool                 $_rbac         Whether to apply RBAC checks (default: true)
+     * @param bool                 $_multitenancy Whether to apply multitenancy filtering (default: true)
      *
      * @return array Rendered entity data
      *
      * @spec exclude Facade delegating object rendering to the render handler;
      *   render contract owned by files-render-extension / schema-driven-read-coercion.
      */
-    public function renderEntity(
-        ObjectEntity $entity,
-        ?RenderSelection $selection=null,
-        bool $_rbac=true,
-        bool $_multitenancy=true,
-        ?AccessScope $scope=null
-    ): array;
+    public function renderEntity(ObjectEntity $entity, ?RenderSelection $selection=null, bool $_rbac=true, bool $_multitenancy=true): array;
 
     /**
      * Get the objects cache containing all extended/related objects indexed by UUID.

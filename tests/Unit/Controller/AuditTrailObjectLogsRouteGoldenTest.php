@@ -143,7 +143,6 @@ class AuditTrailObjectLogsRouteGoldenTest extends TestCase {
 			        ),
 			        2 => true,
 			        3 => true,
-			        4 => NULL,
 			      ),
 			      'masked' => true,
 			    ),
