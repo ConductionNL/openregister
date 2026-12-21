@@ -26,6 +26,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\ExactMultipleOfKeyword;
+use OCA\OpenRegister\Service\Object\RefLoopGuardParser;
+use Opis\JsonSchema\Validator;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,6 +35,11 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Object\ExactMultipleOfKeyword
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Service\Object\RefLoopGuard
+ * @uses \OCA\OpenRegister\Service\Object\RefLoopGuardParser
+ * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
+ * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
+ * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfParsers
  */
 class ExactMultipleOfKeywordEdgesTest extends TestCase {
 
@@ -70,7 +77,7 @@ class ExactMultipleOfKeywordEdgesTest extends TestCase {
 	}//end testANonFiniteValueIsNeverAMultiple()
 
 	/**
-	 * Without shortest round-trip floats, floats fall back to the approximation.
+	 * Without shortest round-trip floats there is no exact verdict; validation falls back to opis's approximation.
 	 *
 	 * @return void
 	 */
@@ -78,10 +85,26 @@ class ExactMultipleOfKeywordEdgesTest extends TestCase {
 		$previous = ini_get('serialize_precision');
 		ini_set('serialize_precision', '17');
 		try {
-			$this->assertTrue(ExactMultipleOfKeyword::isMultipleOf(10.0, 2.5));
-			$this->assertFalse(ExactMultipleOfKeyword::isMultipleOf(10.0, 3.0));
+			$this->assertNull(ExactMultipleOfKeyword::isMultipleOf(10.0, 2.5));
+			$this->assertTrue($this->accepts(value: 10.0, divisor: 2.5));
+			$this->assertFalse($this->accepts(value: 10.0, divisor: 3.0));
 		} finally {
 			ini_set('serialize_precision', (string)$previous);
 		}
 	}//end testAFloatWithoutRoundTripPrecisionFallsBack()
+
+	/**
+	 * Whether a number schema with this multipleOf accepts the value, through the parser object validation uses.
+	 *
+	 * @param float $value   The value.
+	 * @param float $divisor The multipleOf.
+	 *
+	 * @return boolean
+	 */
+	private function accepts(float $value, float $divisor): bool {
+		$validator = new Validator();
+		$validator->setParser((new RefLoopGuardParser(keyword: '$ref'))->schemaParser());
+
+		return $validator->validate($value, (object) ['type' => 'number', 'multipleOf' => $divisor])->isValid();
+	}//end accepts()
 }//end class

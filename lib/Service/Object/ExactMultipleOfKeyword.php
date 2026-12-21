@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use Opis\JsonSchema\Errors\ValidationError;
-use Opis\JsonSchema\Helper;
 use Opis\JsonSchema\Keywords\MultipleOfKeyword;
 use Opis\JsonSchema\Schema;
 use Opis\JsonSchema\ValidationContext;
@@ -32,7 +31,8 @@ use Opis\JsonSchema\ValidationContext;
  * Opis's own check formats both numbers at 14 decimals, where 1234.56 reads
  * as 1234.55999999999995 and is refused as a multiple of 0.01. This one takes
  * the shortest decimal that round-trips each float (the value as written in
- * the JSON) and compares those as integers.
+ * the JSON) and compares those as integers. Where no exact answer exists it
+ * leaves the verdict to opis's own check, the parent keyword.
  *
  * @spec openspec/specs/object-validation/spec.md
  */
@@ -66,8 +66,12 @@ final class ExactMultipleOfKeyword extends MultipleOfKeyword {
 	 */
 	#[\Override]
 	public function validate(ValidationContext $context, Schema $schema): ?ValidationError {
-		$value = $context->currentData();
-		if (self::isMultipleOf(value: $value, divisor: $this->divisor) === true) {
+		$verdict = self::isMultipleOf(value: $context->currentData(), divisor: $this->divisor);
+		if ($verdict === null) {
+			return parent::validate($context, $schema);
+		}
+
+		if ($verdict === true) {
 			return null;
 		}
 
@@ -84,22 +88,23 @@ final class ExactMultipleOfKeyword extends MultipleOfKeyword {
 	 * Whether a number is a whole multiple of a divisor, compared as exact decimals.
 	 *
 	 * A non-finite value or divisor (NAN, INF) is never a multiple; it is not handed to
-	 * opis, whose approximation casts it to bool. Falls back to opis's approximation for
-	 * a value with no plain decimal form, or one past 18 digits without bcmath.
+	 * opis, whose approximation casts it to bool. A value with no plain decimal form, or
+	 * one past 18 digits without bcmath, cannot be told exactly: validate() then asks
+	 * opis's approximation.
 	 *
 	 * @param integer|float $value   The number checked.
 	 * @param integer|float $divisor The divisor, greater than zero.
 	 *
-	 * @return boolean Whether the value is a multiple.
+	 * @return boolean|null Whether the value is a multiple, or null when it cannot be told exactly.
 	 *
 	 * @spec openspec/specs/object-validation/spec.md
 	 */
-	public static function isMultipleOf(int|float $value, int|float $divisor): bool {
+	public static function isMultipleOf(int|float $value, int|float $divisor): ?bool {
 		if (is_finite((float) $value) === false || is_finite((float) $divisor) === false) {
 			return false;
 		}
 
-		return self::exactly(value: $value, divisor: $divisor) ?? Helper::isMultipleOf(number: $value, divisor: $divisor);
+		return self::exactly(value: $value, divisor: $divisor);
 	}//end isMultipleOf()
 
 	/**
