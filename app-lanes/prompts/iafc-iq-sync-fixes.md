@@ -55,6 +55,12 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
     - Add a package test asserting a leave worklog reaches `tempo-leave`.
     - Check every package flow for this "sub-flow output instead of the source items" pattern.
 
+16. **GitHub package fixes found by the GitHub dry run** (local on `wp7/integration-iq`; bring them to #4995 with tests):
+    - On a first run `since` rendered empty, and GitHub answered 422. `since=epoch` returns nothing (a GitHub quirk). Use `2000-01-01T00:00:00Z` as the floor.
+    - Since #16594, `explode` drops the exploded list from the kept `settings`, so `settings.repositories` was gone and every issue was out of scope. The poll now explodes a copy (a set-fields step 'scope').
+    - **Ruben's decision on the token route:** the token is a `generic-bearer` credential (inject-only, like Jira and Tempo), with the package's own `Authorization: Bearer` header. Write that into the README; this replaces item 12's broker-call shape.
+    - The configuration import created a duplicate `github-api` next to the seeded source. That is fix 3 (F5) again.
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
