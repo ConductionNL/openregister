@@ -2731,7 +2731,9 @@ Service/Flow/FlowTriggerRenameCheck.php,214,Service,Flows,Flows/Service/Flow/Flo
 Service/Flow/FlowTriggerIndex.php,112,Service,Flows,Flows/Service/Flow/FlowTriggerIndex.php,0,,Processes
 Service/Flow/FlowTriggerService.php,96,Service,Flows,Flows/Service/Flow/FlowTriggerService.php,0,,Processes
 Service/Flow/FlowTriggerSlugs.php,54,Service,Flows,Flows/Service/Flow/FlowTriggerSlugs.php,0,,Processes
-Service/Flow/FlowTriggerValidator.php,132,Service,Flows,Flows/Service/Flow/FlowTriggerValidator.php,0,,Processes
+Service/Flow/FlowTriggerDelegation.php,242,Service,Flows,Flows/Service/Flow/FlowTriggerDelegation.php,0,,Processes
+Service/Flow/FlowTriggerNodeChecks.php,145,Service,Flows,Flows/Service/Flow/FlowTriggerNodeChecks.php,0,,Processes
+Service/Flow/FlowTriggerValidator.php,239,Service,Flows,Flows/Service/Flow/FlowTriggerValidator.php,239,,Processes
 Service/Flow/FlowUnattributed.php,27,Service,Flows,Flows/Service/Flow/FlowUnattributed.php,0,,Processes
 Service/Flow/FlowValueTemplate.php,89,Service,Flows,Flows/Service/Flow/FlowValueTemplate.php,5,294,Processes
 Service/Flow/FlowVersionService.php,233,Service,Flows,Flows/Service/Flow/FlowVersionService.php,19,96,Processes

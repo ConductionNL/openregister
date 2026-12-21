@@ -40,6 +40,8 @@ use RuntimeException;
 #[CoversClass(FlowTriggerValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerValidationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerDelegation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerNodeChecks::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWebhookResponse::class)]
 class FlowTriggerValidatorTailTest extends TestCase {
 

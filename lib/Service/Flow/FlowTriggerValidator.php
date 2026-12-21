@@ -54,18 +54,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use DateTime;
-use InvalidArgumentException;
 use OCA\OpenRegister\Db\Flow;
-use OCA\OpenRegister\Service\Delegation\DelegationRequest;
-use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
-use OCA\OpenRegister\Service\Delegation\DelegationService;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerScheduleNodeInterface;
-use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
-use UnexpectedValueException;
 
 /**
  * Asks every trigger node in a flow whether it accepts its own config.
@@ -85,6 +78,20 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 	public const CONFIG_DECLARED_BY = 'runAsDeclaredBy';
 
 	/**
+	 * Judges and stamps the delegation a schedule trigger asserts.
+	 *
+	 * @var FlowTriggerDelegation
+	 */
+	private readonly FlowTriggerDelegation $delegation;
+
+	/**
+	 * Asks the resolved trigger node to refuse its own config.
+	 *
+	 * @var FlowTriggerNodeChecks
+	 */
+	private readonly FlowTriggerNodeChecks $checks;
+
+	/**
 	 * Constructor.
 	 *
 	 * The registry is resolved lazily through the container rather than injected,
@@ -99,6 +106,8 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->delegation = new FlowTriggerDelegation(container: $this->container, logger: $this->logger);
+		$this->checks = new FlowTriggerNodeChecks();
 	}//end __construct()
 
 	/**
@@ -140,7 +149,7 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 		// the flow on is a save like any other and validates in full.
 		$run = new FlowTriggerValidationRun(
 			registry: $registry,
-			savedBy: $this->savingUid(),
+			savedBy: $this->delegation->savingUid(),
 			enabled: ($flow->getEnabled() === true)
 		);
 
@@ -158,40 +167,6 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 		}
 
 	}//end validate()
-
-	/**
-	 * The uid performing this save, or null when nothing is.
-	 *
-	 * Null means CODE-INITIATED — a migration, a repair step, an installation
-	 * seed. Those run with no session at all, and there is no principal for a
-	 * grant to be checked against, so the delegation check does not apply to
-	 * them. That is not a hole to be closed by falling back to the flow's owner:
-	 * `flow.owner` says who may edit the definition, and treating it as the
-	 * saver would let a code path assert a grant on behalf of a person who is
-	 * not present and did not ask.
-	 *
-	 * @return string|null The saving uid, or null when code-initiated.
-	 *
-	 * @spec openspec/specs/delegation-grants/spec.md
-	 */
-	private function savingUid(): ?string {
-		try {
-			$session = $this->container->get(IUserSession::class);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if (($session instanceof IUserSession) === false) {
-			return null;
-		}
-
-		$user = $session->getUser();
-		if ($user === null) {
-			return null;
-		}
-
-		return $user->getUID();
-	}//end savingUid()
 
 	/**
 	 * Ask one node to reject its config, when it is a trigger this instance knows.
@@ -212,116 +187,13 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 			return null;
 		}
 
-		$resolved = $this->triggerNodeFor(registry: $run->registry, node: $node);
-		if ($resolved === null) {
+		$config = $this->checks->checkedConfig(registry: $run->registry, node: $node, enabled: $run->enabled);
+		if ($config === null) {
 			return null;
 		}
 
-		$config = $this->checkedConfig(node: $node, resolved: $resolved, enabled: $run->enabled);
-
-		return $this->stampedNode(node: $node, stamped: $this->validateDelegation(config: $config, savedBy: $run->savedBy));
+		return $this->stampedNode(node: $node, stamped: $this->delegation->validateDelegation(config: $config, savedBy: $run->savedBy));
 	}//end validateNode()
-
-	/**
-	 * The trigger node a stored node's type resolves to, or null when it is not one.
-	 *
-	 * @param object               $registry The node registry.
-	 * @param array<string, mixed> $node     The stored node.
-	 *
-	 * @return IFlowNode|null The trigger node.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private function triggerNodeFor(object $registry, array $node): ?IFlowNode {
-		$type = trim((string)($node['type'] ?? ''));
-		if ($type === '') {
-			return null;
-		}
-
-		try {
-			$resolved = $registry->get($type);
-		} catch (UnexpectedValueException $e) {
-			// An unknown node type is not this class's verdict to give. It is a
-			// leaf app's node that is not installed here, or a typo the preflight
-			// already reports — either way refusing the save would make this
-			// instance unable to store a flow authored against a fuller one.
-			return null;
-		}
-
-		// BOTH interfaces, deliberately. `IFlowTriggerNode` is an empty MARKER —
-		// it says "this node is an entry point" and declares no methods — so
-		// narrowing on it alone leaves `validateConfig()` unproven, which is
-		// exactly what PHPStan flagged. `IFlowNode` is what declares the method.
-		return $this->asTriggerNode(resolved: $resolved);
-	}//end triggerNodeFor()
-
-	/**
-	 * A resolved node, when it is BOTH an entry point and a validating node.
-	 *
-	 * @param mixed $resolved What the registry returned.
-	 *
-	 * @return IFlowNode|null The node, or null for anything else.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private function asTriggerNode(mixed $resolved): ?IFlowNode {
-		if ($resolved instanceof IFlowTriggerNode && $resolved instanceof IFlowNode) {
-			return $resolved;
-		}
-
-		return null;
-	}//end asTriggerNode()
-
-	/**
-	 * A stored node's config, as an array.
-	 *
-	 * @param array<string, mixed> $node The stored node.
-	 *
-	 * @return array<string, mixed> The config, empty when absent or not an array.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private function configOf(array $node): array {
-		$config = ($node['config'] ?? []);
-		if (is_array($config) === false) {
-			return [];
-		}
-
-		return $config;
-	}//end configOf()
-
-	/**
-	 * Let the trigger refuse its config; the config when it passes.
-	 *
-	 * A schedule trigger on a DISABLED flow is asked through
-	 * {@see TriggerScheduleNodeInterface::validateConfigWhileDisabled()}, which
-	 * accepts an empty `runAs`. Every other trigger, and every enabled flow,
-	 * is asked through validateConfig() as before.
-	 *
-	 * @param array<string, mixed> $node     The stored node.
-	 * @param IFlowNode            $resolved The trigger node.
-	 * @param boolean              $enabled  Whether the flow is saved switched on.
-	 *
-	 * @return array<string, mixed> The config the node accepted.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private function checkedConfig(array $node, IFlowNode $resolved, bool $enabled): array {
-		$config = $this->configOf(node: $node);
-
-		// The node's own message goes through unchanged: it names the key and
-		// says why, which is the point of asking the node rather than
-		// re-implementing its rules out here.
-		if ($enabled === false && $resolved instanceof TriggerScheduleNodeInterface) {
-			$resolved->validateConfigWhileDisabled($config);
-
-			return $config;
-		}
-
-		$resolved->validateConfig($config);
-
-		return $config;
-	}//end checkedConfig()
 
 	/**
 	 * The node carrying its delegation-stamped config, or null when the stamp changed nothing.
@@ -334,7 +206,7 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
 	private function stampedNode(array $node, array $stamped): ?array {
-		if ($stamped === $this->configOf(node: $node)) {
+		if ($stamped === $this->checks->configOf(node: $node)) {
 			return null;
 		}
 
@@ -342,156 +214,6 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 
 		return $node;
 	}//end stampedNode()
-
-	/**
-	 * Refuse a trigger that names someone the saver holds no grant for.
-	 *
-	 * Naming YOURSELF stays free — that is not delegation, and requiring a grant
-	 * for it would make the ordinary case need a record nobody would ever answer.
-	 *
-	 * 🔴 A PASS HERE IS NOT STANDING AUTHORIZATION. It answers "may this be
-	 * saved", judged against the grants that exist at save time. The grant can be
-	 * revoked before the schedule ever fires, which is why the fire path resolves
-	 * again rather than trusting that the definition was once valid. Save-time
-	 * checking exists so an author is told at the keyboard instead of at 03:00 in
-	 * a log nobody reads — not so the fire path can skip the question.
-	 *
-	 * THE STAMP
-	 *
-	 * When the delegation is permitted the config is returned carrying
-	 * `runAsDeclaredBy: <saver>`. That field is what makes the fire-time re-check
-	 * possible at all: a schedule fires unattended, so at 03:00 there is no
-	 * principal in the room to check a grant against, and without a record of who
-	 * asserted the delegation the only candidate left is `flow.owner` — which
-	 * answers a different question and would quietly re-introduce the fallback
-	 * ADR-099 removed.
-	 *
-	 * 🔴 The stamp is SERVER-WRITTEN on every save and never read from the
-	 * request. A client can put any `runAsDeclaredBy` it likes in the POST body;
-	 * overwriting it unconditionally — and STRIPPING it when the trigger names
-	 * the saver — is what stops a forged value from standing in for a grant.
-	 *
-	 * @param array       $config  The trigger's config.
-	 * @param string|null $savedBy The uid performing the save, or null when code-initiated.
-	 *
-	 * @return array The config, with the delegation stamp corrected.
-	 *
-	 * @throws \InvalidArgumentException When the saver may not delegate to the named user.
-	 *
-	 * @spec openspec/specs/delegation-grants/spec.md
-	 */
-	private function validateDelegation(array $config, ?string $savedBy): array {
-		$runAs = trim((string)($config['runAs'] ?? ''));
-		if ($this->assertsDelegation(runAs: $runAs, savedBy: $savedBy) === false) {
-			// No delegation is being asserted, so no stamp may survive. A value
-			// left here from a previous save — or supplied by a client that
-			// noticed the field — would be read at fire time as an assertion
-			// nobody made.
-			unset($config[self::CONFIG_DECLARED_BY]);
-
-			return $config;
-		}
-
-		$request = new DelegationRequest(principal: $savedBy, actingAs: $runAs, scope: [], now: new DateTime());
-		$verdict = $this->delegationVerdict(request: $request);
-		if ($verdict->permitted === true) {
-			$config[self::CONFIG_DECLARED_BY] = $savedBy;
-
-			return $config;
-		}
-
-		throw $this->delegationRefusal(request: $request, verdict: $verdict);
-	}//end validateDelegation()
-
-	/**
-	 * Whether the saver may act as the trigger's identity.
-	 *
-	 * @param DelegationRequest $request The saver acting as the trigger's identity, now.
-	 *
-	 * @return DelegationVerdict The verdict.
-	 */
-	private function delegationVerdict(DelegationRequest $request): DelegationVerdict {
-		// Only NOW does the delegation service become load-bearing, and only now
-		// does a resolution failure have to fail closed. Refusing every flow save
-		// because a container could not build a service most saves never touch
-		// would turn an infrastructure fault into an editing outage — the same
-		// reasoning that makes registry() return null rather than throw.
-		$delegation = $this->delegationService(savedBy: $request->principal, runAs: $request->actingAs);
-
-		return $delegation->verdictFor(request: $request);
-	}//end delegationVerdict()
-
-	/**
-	 * The refusal of a schedule trigger whose saver may not act as its identity.
-	 *
-	 * @param DelegationRequest $request The refused delegation.
-	 * @param DelegationVerdict $verdict Why it was refused.
-	 *
-	 * @return InvalidArgumentException The refusal.
-	 */
-	private function delegationRefusal(DelegationRequest $request, DelegationVerdict $verdict): InvalidArgumentException {
-		// The reason is in the message because the four refusals send the author
-		// to four different places — ask, wait, give up, or find an
-		// administrator. "Not allowed" sends them to all four.
-		return new InvalidArgumentException(
-			sprintf(
-				'The schedule trigger names "%s", but "%s" may not act as them (%s). %s',
-				$request->actingAs,
-				$request->principal,
-				$verdict->reason,
-				$verdict->detail
-			)
-		);
-	}//end delegationRefusal()
-
-	/**
-	 * Whether a trigger asserts a delegation: it names someone other than the saving user.
-	 *
-	 * @param string      $runAs   The trimmed `runAs`.
-	 * @param string|null $savedBy The saving user, null for a code-initiated save.
-	 *
-	 * @return bool True when the delegation has to be checked.
-	 *
-	 * @phpstan-assert-if-true string $savedBy
-	 *
-	 * @spec openspec/specs/delegation-grants/spec.md
-	 */
-	private function assertsDelegation(string $runAs, ?string $savedBy): bool {
-		return $runAs !== '' && $savedBy !== null && $runAs !== $savedBy;
-	}//end assertsDelegation()
-
-	/**
-	 * The delegation service; failing to resolve it refuses the delegation (fail closed).
-	 *
-	 * @param string $savedBy The saving user.
-	 * @param string $runAs   The identity the trigger names.
-	 *
-	 * @return DelegationService The service.
-	 *
-	 * @throws InvalidArgumentException When the service cannot be resolved.
-	 *
-	 * @spec openspec/specs/delegation-grants/spec.md
-	 */
-	private function delegationService(string $savedBy, string $runAs): DelegationService {
-		try {
-			return $this->container->get(DelegationService::class);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[FlowTriggerValidator] Could not resolve the delegation service; refusing the delegation: '
-					. $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'savedBy' => $savedBy, 'runAs' => $runAs]
-			);
-
-			throw new InvalidArgumentException(
-				sprintf(
-					'Cannot verify that "%s" may schedule runs as "%s": the delegation store is unavailable. '
-					. 'The trigger has not been saved.',
-					$savedBy,
-					$runAs
-				)
-			);
-		}//end try
-	}//end delegationService()
 
 	/**
 	 * The node registry, or null when it cannot be built.
