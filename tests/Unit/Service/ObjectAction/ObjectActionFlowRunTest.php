@@ -76,7 +76,7 @@ class ObjectActionFlowRunTest extends TestCase {
 				$this->assertSame('steps-flow', $uuid);
 				$this->assertSame(['action' => 'sign', 'inputs' => []], array_diff_key($options->context, [ObjectActionSecrets::CONTEXT_KEY => true]));
 				$ref = $options->context[ObjectActionSecrets::CONTEXT_KEY];
-				$this->assertSame(['pin' => '1234'], ObjectActionSecrets::read($ref));
+				$this->assertSame(['pin' => '1234'], (new ObjectActionSecrets())->read($ref));
 				$run = new FlowRun();
 				$run->setUuid('run-1');
 				$run->setStatus(FlowRun::STATUS_COMPLETED);
@@ -87,7 +87,7 @@ class ObjectActionFlowRunTest extends TestCase {
 		$answer = $this->body()->run(new ObjectActionTarget(new ObjectEntity(), new Schema(), '', ''), new ObjectActionInvocation($this->sign(), ['pin' => '1234']));
 
 		$this->assertSame(200, $answer['status']);
-		$this->assertSame([], ObjectActionSecrets::read($ref));
+		$this->assertSame([], (new ObjectActionSecrets())->read($ref));
 	}//end testTheSecretIsHeldWhileTheRunStartsAndReleasedAfter()
 
 	public function testAFailedStartIsLoggedAndAnswered422(): void {

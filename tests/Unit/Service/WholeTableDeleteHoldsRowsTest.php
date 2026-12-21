@@ -181,16 +181,16 @@ final class WholeTableDeleteHoldsRowsTest extends TestCase {
 				return $this->rows[(int)$schema->getId()] ?? [];
 			}
 		);
-		$this->mapper->method('deleteAllIn')->willReturnCallback(
-			function (RegisterSchema $table, bool $hardDelete): int {
+		$deleteAllIn = function (RegisterSchema $table, bool $hardDelete): int {
 				$register = $table->register;
 				$schema   = $table->schema;
 $this->steps[] = 'delete ' . $schema->getId();
 				$this->hardDeletes[] = $hardDelete;
 
 				return count($this->rows[(int)$schema->getId()]);
-			}
-		);
+			};
+		$this->mapper->method('softDeleteAllIn')->willReturnCallback(static fn (RegisterSchema $table): int => $deleteAllIn($table, false));
+		$this->mapper->method('hardDeleteAllIn')->willReturnCallback(static fn (RegisterSchema $table): int => $deleteAllIn($table, true));
 		$this->audit->method('writeObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
 			function (): void {
 				$this->steps[] = 'audit';
@@ -269,7 +269,7 @@ $this->steps[] = 'delete ' . $schema->getId();
 		$mapper->method('tableExistsForRegisterSchema')->willReturn(true);
 		$mapper->method('getTableNameForRegisterSchema')->willReturn(self::TABLE);
 		$mapper->method('findAllInRegisterSchemaTable')->willReturn($this->rows[42]);
-		$mapper->method('deleteAllIn')->willThrowException(new RuntimeException('gone away'));
+		$mapper->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'))->willThrowException(new RuntimeException('gone away'));
 		$service = new SchemaDeletionService(
 			$this->db,
 			new SchemaDeletionStores(tables: $mapper, reader: $mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), registerMapper: $this->registers, schemaMapper: $this->schemas, auditTrailMapper: $this->audit),

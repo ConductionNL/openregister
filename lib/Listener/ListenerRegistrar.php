@@ -179,9 +179,7 @@ final class ListenerRegistrar {
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	private static function registerBindings(IRegistrationContext $context): void {
-		foreach (self::BINDINGS as $contract => $service) {
-			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
-		}
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 	}//end registerBindings()
 
 	/**
@@ -245,6 +243,7 @@ final class ListenerRegistrar {
 		$context->registerEventListener(ObjectUpdatedEvent::class, FlowTriggerListener::class);
 		$context->registerEventListener(ObjectDeletedEvent::class, FlowTriggerListener::class);
 		$context->registerEventListener(ObjectTransitionedEvent::class, FlowTriggerListener::class);
+		$context->registerEventListener(ObjectNoteAddedEvent::class, FlowTriggerListener::class);
 
 		// Calendar flow triggers (flow-calendar-and-webhook-triggers): a write
 		// places, moves or removes the record's moment on every calendar trigger

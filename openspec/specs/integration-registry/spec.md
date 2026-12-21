@@ -31,6 +31,7 @@ note updates while allowing cleanup-time bulk deletion.
 - **GIVEN** several objects with Deck links on board id `42`
 - **WHEN** `DeckCardService::getObjectsForBoard(42)` is called
 - **THEN** the method MUST return the serialized link rows for every object linked to a card on that board
+- @e2e exclude covered by tests/Unit/Service/DeckCardServiceAppPresentTest.php::testGetObjectsForBoardReturnsLinksWhenDeckGrantsBoardAccess (phpunit)
 
 #### Scenario: Object delete cascades Deck link cleanup
 - **GIVEN** an object with three Deck links

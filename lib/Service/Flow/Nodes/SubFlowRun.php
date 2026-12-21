@@ -110,6 +110,6 @@ final class SubFlowRun {
 			return $token;
 		}
 
-		return FlowToken::fromArray($token);
+		return (new FlowToken())->restore(stored: $token);
 	}//end parentToken()
 }//end class

@@ -310,7 +310,7 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 			$this->assertSame(['cause' => 'import', 'run' => 'example-set:demo'], $cause);
 		}
 
-		$this->assertSame('person', \OCA\OpenRegister\Service\WriteCause::current()['cause'], 'the cause ends with the run');
+		$this->assertSame('person', (new \OCA\OpenRegister\Service\WriteCause())->current()['cause'], 'the cause ends with the run');
 	}//end testEveryWriteOfAnInstallAndARefreshIsCausedByTheSet()
 
 	public function testARefreshRewritesTheDeclaredObjectsToTodaysValues(): void {

@@ -52,7 +52,7 @@ final class ClientWrite {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-system-owned-property-is-written-only-by-the-backend
 	 */
-	public static function run(callable $save): mixed {
+	public function run(callable $save): mixed {
 		self::$frames[] = true;
 		try {
 			return $save();
@@ -68,7 +68,7 @@ final class ClientWrite {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-system-owned-property-is-written-only-by-the-backend
 	 */
-	public static function claim(): bool {
+	public function claim(): bool {
 		$last = array_key_last(self::$frames);
 		if ($last === null || self::$frames[$last] === false) {
 			return false;

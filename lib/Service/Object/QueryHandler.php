@@ -251,7 +251,7 @@ class QueryHandler implements QueryHandlerInterface {
 		$query = $this->normaliseReferences(query: $query);
 
 		// Code acting for an organisation counts inside it, whatever the flag says.
-		$_multitenancy = OrganisationContext::multitenancy(requested: $_multitenancy);
+		$_multitenancy = (new OrganisationContext())->multitenancy(requested: $_multitenancy);
 
 		// Count uses the unified mapper's countSearchObjects for proper magic mapper routing.
 		return $this->objectMapper->countSearchObjects(

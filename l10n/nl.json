@@ -1,5 +1,6 @@
 {
     "translations": {
+        "View in OpenRegister": "Bekijk in OpenRegister",
         "The key needs a value for: %s.": "De sleutel heeft een waarde nodig voor: %s.",
         "Object created: %s": "Object aangemaakt: %s",
         "Object created: {title}": "Object aangemaakt: {title}",

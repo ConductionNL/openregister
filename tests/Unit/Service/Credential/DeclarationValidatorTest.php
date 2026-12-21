@@ -185,6 +185,20 @@ class DeclarationValidatorTest extends TestCase {
 		$this->assertSame(['valid' => true, 'reason' => '', 'lane' => DeclarationValidator::LANE_NARROWING], $outcome);
 	}
 
+	/**
+	 * A declaration reproducing its base's rule set exactly is admitted on the
+	 * narrowing lane: it grants nothing beyond the base.
+	 *
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#scenario-an-identical-to-base-declaration-is-admitted
+	 *
+	 * @return void
+	 */
+	public function testADeclarationIdenticalToItsBaseIsAdmitted(): void {
+		$outcome = $this->check($this->extendsGithub($this->catalogue['github']['allowRules']));
+
+		$this->assertSame(['valid' => true, 'reason' => '', 'lane' => DeclarationValidator::LANE_NARROWING], $outcome);
+	}
+
 	public function testAWiderPathUnderExtendsIsRejectedNotEscalated(): void {
 		$outcome = $this->check($this->extendsGithub([['method' => 'PUT', 'pathPattern' => '/repos/*']]));
 

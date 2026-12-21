@@ -424,7 +424,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	private static function causeNow(): ?CauseFrame {
-		$current = WriteCause::current();
+		$current = (new WriteCause())->current();
 		if ($current['cause'] === WriteCause::PERSON) {
 			return null;
 		}

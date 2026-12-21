@@ -138,6 +138,8 @@ final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 			'LockObjectNode' => ['serviceTask', 'objects'],
 			'UnlockObjectNode' => ['serviceTask', 'objects'],
 			'TagObjectNode' => ['serviceTask', 'objects'],
+			'ObjectNoteNode' => ['serviceTask', 'objects'],
+			'ObjectFollowNode' => ['serviceTask', 'objects'],
 			'WriteFileNode' => ['serviceTask', 'objects'],
 			'LoopNode' => ['serviceTask', 'objects'],
 
@@ -152,6 +154,8 @@ final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 			'FilterNode' => ['scriptTask', 'logic'],
 			'IterateNode' => ['scriptTask', 'logic'],
 			'ExplodeNode' => ['scriptTask', 'logic'],
+			'AggregateNode' => ['scriptTask', 'logic'],
+			'AntiJoinNode' => ['scriptTask', 'logic'],
 			'MapNode' => ['scriptTask', 'logic'],
 			'SetFieldsNode' => ['scriptTask', 'logic'],
 			'FlowStateNode' => ['scriptTask', 'logic'],

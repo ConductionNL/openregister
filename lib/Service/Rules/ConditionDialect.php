@@ -84,9 +84,6 @@ final class ConditionDialect {
 	 *
 	 * @return bool True when the node holds.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression is the engine's stateless
-	 *   JSONLogic facade; calling it statically IS the reuse.
-	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
@@ -104,7 +101,7 @@ final class ConditionDialect {
 
 		$node = $substituted['node'];
 		if ($this->isAst(op: (string)array_key_first($node)) === false) {
-			return FlowExpression::isTrue(logic: $node, data: $document);
+			return (new FlowExpression())->isTrue(logic: $node, data: $document);
 		}
 
 		return $this->astHolds(node: $node, document: $document);
@@ -199,9 +196,6 @@ final class ConditionDialect {
 	 *
 	 * @return bool True when the condition is a well-formed rule object.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression is the engine's stateless
-	 *   JSONLogic facade; calling it statically IS the reuse.
-	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function isValidCondition(mixed $node): bool {
@@ -210,7 +204,7 @@ final class ConditionDialect {
 		}
 
 		if (self::isAstOperator(op: (string)array_key_first($node)) === false) {
-			return FlowExpression::isValid(logic: $node);
+			return (new FlowExpression())->isValid(logic: $node);
 		}
 
 		return self::isWellFormedAst(node: $node);

@@ -330,7 +330,7 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 		}
 
 		try {
-			$result = WriteCause::runAs(
+			$result = (new WriteCause())->runAs(
 				frame: new CauseFrame(cause: WriteCause::SEED, run: 'seed-' . substr($digest, 0, 12)),
 				operation: fn (): array => $this->importer->importFromApp(
 					appId: self::APP_ID_PREFIX . $this->baseName(name: $entry['name']),
