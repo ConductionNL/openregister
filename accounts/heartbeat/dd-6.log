@@ -7,3 +7,5 @@
 2026-12-21T09:48:47Z dd-6 start
 2026-12-21T09:50:30Z dd-6 end launchpad-budget-red-1219 #4573 READY (budget RED->PASS, first-paint 304/300)
 2026-12-21T09:50:50Z dd-6 start cov-shillinq-n-z
+2026-12-21T10:00:08Z dd-6 end cov-shillinq-n-z scenarios:1727->1719 (shillinq#4096)
+- 2026-12-21T10:00:08Z dd-6 run-end 50m reason:other: about 50 minutes used (sandbox clock lags); launchpad-budget-red-1219 measured and #4573 READY, then cov-shillinq-n-z shillinq#4096 lanes:launchpad-budget-red-1219(#4573 READY),cov-shillinq-n-z(#4096)
