@@ -56,18 +56,16 @@ use OCA\OpenRegister\Controller\Support\AccessLinkHolderFile;
 use OCA\OpenRegister\Controller\Support\AccessLinkHolderRequest;
 use OCA\OpenRegister\Controller\Support\AccessLinkMintTerms;
 use OCA\OpenRegister\Controller\Support\AccessLinkOwnerLinks;
+use OCA\OpenRegister\Controller\Support\AccessLinkDomain;
 use OCA\OpenRegister\Controller\Support\AccessLinkPlatform;
 use OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\StoredEntity;
-use OCA\OpenRegister\Kernel\Contracts\AccessLinkReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\UploadRefusalInterface;
-use OCA\OpenRegister\Service\Sharing\AccessLinkActsInterface;
 use OCA\OpenRegister\Service\Sharing\LinkAct;
 use OCA\OpenRegister\Service\Sharing\LinkFile;
-use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuardInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUse;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
@@ -101,32 +99,11 @@ class AccessLinkController extends Controller {
 	public const THROTTLE_ACTION = AccessLinkServiceInterface::THROTTLE_ACTION;
 
 	/**
-	 * The link lifecycle.
+	 * The link domain: lifecycle, reader, mint guard and acts.
 	 *
-	 * @var AccessLinkServiceInterface
+	 * @var AccessLinkDomain
 	 */
-	private readonly AccessLinkServiceInterface $links;
-
-	/**
-	 * Serves what a link opens.
-	 *
-	 * @var AccessLinkReaderInterface
-	 */
-	private readonly AccessLinkReaderInterface $reader;
-
-	/**
-	 * Decides whether a caller may publish a subject.
-	 *
-	 * @var AccessLinkMintGuardInterface
-	 */
-	private readonly AccessLinkMintGuardInterface $mintGuard;
-
-	/**
-	 * Performs the comment and the upload, as the link.
-	 *
-	 * @var AccessLinkActsInterface
-	 */
-	private readonly AccessLinkActsInterface $acts;
+	private readonly AccessLinkDomain $domain;
 
 	/**
 	 * The session and logger of this surface.
@@ -189,10 +166,7 @@ class AccessLinkController extends Controller {
 		AccessLinkControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->links = $services->domain->links;
-		$this->reader = $services->domain->reader;
-		$this->mintGuard = $services->domain->mintGuard;
-		$this->acts = $services->domain->acts;
+		$this->domain = $services->domain;
 		$this->ownerLinks = new AccessLinkOwnerLinks(request: $request, domain: $services->domain);
 		$this->answers = new AccessLinkAnswers();
 		$this->platform = $services->platform;
@@ -241,14 +215,14 @@ class AccessLinkController extends Controller {
 
 		// Resolved once and threaded through: the reader needs it to serve the
 		// subject and the audit entry needs it to name what was read.
-		$object = StoredEntity::object(object: $this->reader->subjectObject(link: $link));
+		$object = StoredEntity::object(object: $this->domain->reader->subjectObject(link: $link));
 
-		$body = $this->reader->read(link: $link, object: $object);
+		$body = $this->domain->reader->read(link: $link, object: $object);
 		if ($body === null) {
 			return $this->rejected();
 		}
 
-		$this->links->recordUse(link: $link, use: $this->holderRequest->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $object));
+		$this->domain->links->recordUse(link: $link, use: $this->holderRequest->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $object));
 
 		return new JSONResponse(array_merge(['link' => $link->publicDescriptor()], $this->holderFile->withHolderFile(body: $body, anchor: $anchor)));
 	}//end open()
@@ -279,12 +253,12 @@ class AccessLinkController extends Controller {
 			return $act;
 		}
 
-		$response = $this->holderFile->attachmentOf(file: $this->reader->file(link: $act->link, object: $act->object));
+		$response = $this->holderFile->attachmentOf(file: $this->domain->reader->file(link: $act->link, object: $act->object));
 		if ($response === null) {
 			return $this->rejected();
 		}
 
-		$this->links->recordUse(link: $act->link, use: $this->holderRequest->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $act->object));
+		$this->domain->links->recordUse(link: $act->link, use: $this->holderRequest->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $act->object));
 
 		return $response;
 	}//end download()
@@ -332,14 +306,14 @@ class AccessLinkController extends Controller {
 	 */
 	private function postComment(LinkAct $act, string $message): JSONResponse {
 		try {
-			$note = $this->acts->comment(act: $act, message: $message);
+			$note = $this->domain->acts->comment(act: $act, message: $message);
 		} catch (Throwable $failure) {
 			$this->platform->logger->warning('[AccessLinkController] A link comment failed: ' . $failure->getMessage());
 
 			return $this->answers->badRequest(message: 'The comment could not be saved.');
 		}
 
-		$this->links->recordUse(link: $act->link, use: $this->holderRequest->useOf(act: AccessLinkServiceInterface::ACT_COMMENT, object: $act->object));
+		$this->domain->links->recordUse(link: $act->link, use: $this->holderRequest->useOf(act: AccessLinkServiceInterface::ACT_COMMENT, object: $act->object));
 
 		return new JSONResponse($note, Http::STATUS_CREATED);
 	}//end postComment()
@@ -387,7 +361,7 @@ class AccessLinkController extends Controller {
 	 */
 	private function storeUpload(LinkAct $act, LinkFile $file): JSONResponse {
 		try {
-			$stored = $this->acts->upload(act: $act, file: $file);
+			$stored = $this->domain->acts->upload(act: $act, file: $file);
 		} catch (UploadRefusalInterface $refusal) {
 			// REQ-UMS-001: infected, or no scan could be made; nothing was stored.
 			return new JSONResponse($refusal->body(), $refusal->status());
@@ -397,7 +371,7 @@ class AccessLinkController extends Controller {
 			return $this->answers->badRequest(message: 'The file could not be stored.');
 		}
 
-		$this->links->recordUse(link: $act->link, use: $this->holderRequest->uploadUse(object: $act->object, file: $file));
+		$this->domain->links->recordUse(link: $act->link, use: $this->holderRequest->uploadUse(object: $act->object, file: $file));
 
 		return new JSONResponse($stored, Http::STATUS_CREATED);
 	}//end storeUpload()
@@ -452,7 +426,7 @@ class AccessLinkController extends Controller {
 	private function mintRequestFor(IUser $user): ?LinkMintRequest {
 		$subjectType = (string)$this->request->getParam('subjectType', '');
 		$subjectId = (string)$this->request->getParam('subjectId', '');
-		if ($this->mintGuard->mayMint(subjectType: $subjectType, subjectId: $subjectId) === false) {
+		if ($this->domain->mintGuard->mayMint(subjectType: $subjectType, subjectId: $subjectId) === false) {
 			return null;
 		}
 
@@ -473,7 +447,7 @@ class AccessLinkController extends Controller {
 	 */
 	private function minted(LinkMintRequest $mintRequest): JSONResponse {
 		try {
-			$minted = $this->links->mint($mintRequest);
+			$minted = $this->domain->links->mint($mintRequest);
 		} catch (InvalidArgumentException $refused) {
 			return $this->answers->badRequest(message: $refused->getMessage());
 		}
@@ -558,7 +532,7 @@ class AccessLinkController extends Controller {
 			return $this->answers->notFound();
 		}
 
-		if ($this->links->revoke(id: $id, userId: $user->getUID()) === true || $this->ownerLinks->revokedOnSubject(id: $id) === true) {
+		if ($this->domain->links->revoke(id: $id, userId: $user->getUID()) === true || $this->ownerLinks->revokedOnSubject(id: $id) === true) {
 			return new JSONResponse([], Http::STATUS_OK);
 		}
 
@@ -582,12 +556,12 @@ class AccessLinkController extends Controller {
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
 	private function admit(string $anchor, string $capability): AccessLink | JSONResponse {
-		$link = $this->links->resolve(anchor: $anchor);
+		$link = $this->domain->links->resolve(anchor: $anchor);
 		if ($link === null) {
 			return $this->rejected();
 		}
 
-		if ($this->links->passwordAccepted(link: $link, password: $this->holderRequest->password()) === false) {
+		if ($this->domain->links->passwordAccepted(link: $link, password: $this->holderRequest->password()) === false) {
 			return $this->passwordRefused();
 		}
 
@@ -612,7 +586,7 @@ class AccessLinkController extends Controller {
 			return $link;
 		}
 
-		$object = StoredEntity::object(object: $this->reader->subjectObject(link: $link));
+		$object = StoredEntity::object(object: $this->domain->reader->subjectObject(link: $link));
 		if ($object === null) {
 			return $this->rejected();
 		}
