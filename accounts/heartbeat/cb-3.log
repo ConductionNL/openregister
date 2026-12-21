@@ -45,3 +45,4 @@
 2026-12-21T13:46:00Z cb-3 start
 2026-12-21T13:48:21Z cb-3 end perf-learniq learniq#3547
 - 2026-12-21T13:48:21Z cb-3 run-end 17m reason:other: learniq push needed add_repo; ran out of safe verifiable work without a live stack lanes:perf-learniq
+2026-12-21T14:50:58Z cb-3 start
