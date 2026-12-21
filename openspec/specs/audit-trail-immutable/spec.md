@@ -692,6 +692,7 @@ the grant.
 - **GIVEN** an emergency grant taken with a reason
 - **WHEN** the audit trail is verified
 - **THEN** the entry holding the reason is part of the chain
+- @e2e exclude covered by tests/Unit/Db/AuditTrailRegisterEventTest.php::testAnEmergencyGrantReasonIsSealedInTheChainAndCannotBeEditedLater (phpunit)
 
 #### Scenario: what was looked at is on the record
 
@@ -810,6 +811,7 @@ An entity edit row SHALL record a changed value under a key named `password`, `s
 - **WHEN** a functional administrator replaces the secret
 - **THEN** the row lists path `hooks.0.configuration.clientSecret` as changed
 - **AND** neither the old nor the new value appears in the row
+- @e2e exclude covered by tests/Unit/Service/Audit/EntityEditAuditorTest.php::testARotatedHookSecretIsRecordedWithoutItsValue (phpunit)
 
 ### Requirement: Administrators read an entity's change history
 
