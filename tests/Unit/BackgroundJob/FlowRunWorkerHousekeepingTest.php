@@ -52,6 +52,8 @@ use RuntimeException;
 #[CoversClass(FlowRunWorker::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowErrorPolicy::class)]
 #[UsesClass(FlowRunWorkerServices::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\FlowConsentSettlement::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\FlowQueuedExpiry::class)]
 #[UsesClass(FlowRunRecoveryServices::class)]
 #[UsesClass(AbandonedFlowClaim::class)]
 #[UsesClass(FlowReapRun::class)]
