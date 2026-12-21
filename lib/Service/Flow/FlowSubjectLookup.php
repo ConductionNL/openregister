@@ -101,11 +101,11 @@ final class FlowSubjectLookup {
 	 *
 	 * @return mixed What the object service returned, or null when it threw.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function findSubject(ObjectRef $ref): mixed {
 		try {
-			return WriteCause::asLookup(fn () => $this->objects()->find(
+			return (new WriteCause())->asLookup(fn () => $this->objects()->find(
 				id: $ref->id,
 				options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema),
 				_rbac: false,

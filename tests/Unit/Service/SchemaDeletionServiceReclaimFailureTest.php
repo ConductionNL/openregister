@@ -25,6 +25,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\SchemaDeletionService
+ * @covers \OCA\OpenRegister\Service\WholeTableRowLock
  * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Service\SchemaDeletionStores

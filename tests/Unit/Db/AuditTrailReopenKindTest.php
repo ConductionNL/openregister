@@ -77,7 +77,7 @@ final class AuditTrailReopenKindTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		WriteCause::reset();
+		(new WriteCause())->reset();
 		$this->actions = new LifecycleActionContext();
 	}//end setUp()
 
@@ -87,7 +87,7 @@ final class AuditTrailReopenKindTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
-		WriteCause::reset();
+		(new WriteCause())->reset();
 		parent::tearDown();
 	}//end tearDown()
 

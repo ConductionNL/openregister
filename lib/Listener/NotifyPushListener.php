@@ -81,35 +81,6 @@ use OCA\OpenRegister\Listener\Support\NotifyPushPlatform;
 class NotifyPushListener implements IEventListener, PresencePushInterface, ObjectWritePushInterface {
 
 	/**
-	 * Whether batch mode is active.
-	 *
-	 * In batch mode individual object pushes are suppressed; collection events
-	 * are accumulated and flushed once via flushBatch().
-	 *
-	 * @var boolean
-	 */
-	private static bool $batchMode = false;
-
-	/**
-	 * Accumulated (register-slug, schema-slug) pairs during batch mode.
-	 *
-	 * Keys are composite strings `"{registerSlug}|{schemaSlug}"` to deduplicate.
-	 *
-	 * @var array<string, array{register: string, schema: string}>
-	 */
-	private static array $batchedCollections = [];
-
-	/**
-	 * Per-request deduplication accumulator.
-	 *
-	 * Keys are `"{uuid}|{action}"` to prevent double-emitting when the same
-	 * object fires the same action more than once in a single request.
-	 *
-	 * @var array<string, true>
-	 */
-	private static array $seen = [];
-
-	/**
 	 * Whether the IQueue could not be resolved this request.
 	 *
 	 * Avoids logging the same DEBUG message multiple times per request.
@@ -117,6 +88,13 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 * @var boolean
 	 */
 	private static bool $queueUnavailable = false;
+
+	/**
+	 * The per-request batch state: batch mode, the accumulated pairs and the seen push keys.
+	 *
+	 * @var NotifyPushBatch
+	 */
+	private readonly NotifyPushBatch $batch;
 
 	/**
 	 * Constructor.
@@ -134,6 +112,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 		private readonly PushSlugResolver $slugs,
 		private readonly CollectionHint $hint=new CollectionHint(),
 	) {
+		$this->batch = new NotifyPushBatch(hint: $this->hint);
 
 	}//end __construct()
 
@@ -204,7 +183,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 * @return void
 	 */
 	private function route(NotifyPushRun $run): void {
-		if (self::$batchMode === true) {
+		if ($this->batch->isBatchMode() === true) {
 			$this->accumulateBatchEntry(object: $run->object);
 			return;
 		}
@@ -229,12 +208,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 		}
 
 		$dedupKey = $uuid . '|' . $action;
-		if (isset(self::$seen[$dedupKey]) === true) {
-			return false;
-		}
-
-		self::$seen[$dedupKey] = true;
-		return true;
+		return $this->batch->firstSighting(key: $dedupKey);
 	}//end firstSighting()
 
 	/**
@@ -274,11 +248,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 		$schemaSlug = $this->slugs->schemaSlug(schemaUuid: $object->getSchema());
 
 		if ($registerSlug !== null && $schemaSlug !== null) {
-			$collectionKey = $registerSlug . '|' . $schemaSlug;
-			self::$batchedCollections[$collectionKey] = [
-				'register' => $registerSlug,
-				'schema' => $schemaSlug,
-			];
+			$this->batch->addBatchedCollection(registerSlug: $registerSlug, schemaSlug: $schemaSlug);
 		}
 	}//end accumulateBatchEntry()
 
@@ -392,10 +362,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 * @spec openspec/changes/add-live-updates/tasks.md#task-4
 	 */
 	public static function setBatchMode(bool $enabled): void {
-		self::$batchMode = $enabled;
-		if ($enabled === false) {
-			self::$batchedCollections = [];
-		}
+		(new NotifyPushBatch())->setBatchMode(enabled: $enabled);
 	}//end setBatchMode()
 
 	/**
@@ -411,9 +378,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public static function resetStaticState(): void {
-		self::$batchMode = false;
-		self::$batchedCollections = [];
-		self::$seen = [];
+		(new NotifyPushBatch())->reset();
 		self::$queueUnavailable = false;
 	}//end resetStaticState()
 
@@ -429,7 +394,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public static function hasBatchedCollections(): bool {
-		return self::$batchedCollections !== [];
+		return (new NotifyPushBatch())->hasBatchedCollections();
 	}//end hasBatchedCollections()
 
 	/**
@@ -451,14 +416,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public static function addBatchedCollection(string $registerSlug, string $schemaSlug): void {
-		if ($registerSlug === '' || $schemaSlug === '') {
-			return;
-		}
-
-		self::$batchedCollections[$registerSlug . '|' . $schemaSlug] = [
-			'register' => $registerSlug,
-			'schema' => $schemaSlug,
-		];
+		(new NotifyPushBatch())->addBatchedCollection(registerSlug: $registerSlug, schemaSlug: $schemaSlug);
 	}//end addBatchedCollection()
 
 	/**
@@ -489,10 +447,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public static function flushBatch(object $queue, CollectionHint $hint=new CollectionHint()): void {
-		$hint->flush(queue: $queue, prefix: MessageChannelsInterface::PUSH_COLLECTION, entries: array_values(self::$batchedCollections));
-
-		self::$batchedCollections = [];
-		self::$seen = [];
+		(new NotifyPushBatch(hint: $hint))->flushBatch(queue: $queue);
 
 	}//end flushBatch()
 

@@ -55,8 +55,6 @@ class FilesSidebarListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess)
-	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
@@ -69,7 +67,7 @@ class FilesSidebarListener implements IEventListener {
 
 		$jsPath = __DIR__ . '/../../js/openregister-filesSidebar.js';
 		if (file_exists($jsPath) === true) {
-			EntryScripts::add(appId: 'openregister', entry: 'filesSidebar', fallbackScript: 'openregister-filesSidebar');
+			(new EntryScripts())->add(appId: 'openregister', entry: 'filesSidebar', fallbackScript: 'openregister-filesSidebar');
 		}
 	}//end handle()
 }//end class

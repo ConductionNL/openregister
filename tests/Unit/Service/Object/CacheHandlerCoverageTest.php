@@ -799,7 +799,7 @@ class CacheHandlerCoverageTest extends TestCase {
 		$this->organisationMapper->method('findAllWithUserCount')->willReturn([]);
 		$this->objectMapper->method('findAllListed')->willReturn([]);
 
-		$result = $handler->getAllObjectNames(true);
+		$result = $handler->getAllObjectNamesAfterWarmup();
 		$this->assertIsArray($result);
 		// The forced warmup rebuilds the cache from the sources, which hold nothing.
 		$this->assertSame([], $result);
