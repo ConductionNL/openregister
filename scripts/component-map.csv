@@ -67,6 +67,7 @@ AppHost/Settings/GenericAdminSettings.php,41,AppHost,Platform,Platform/AppHost/S
 AppHost/Settings/GenericSettingsSection.php,28,AppHost,Platform,Platform/AppHost/Settings/GenericSettingsSection.php,17,,Integrations
 AppHost/Store/FederatedStoreCatalog.php,202,AppHost,Platform,Platform/AppHost/Store/FederatedStoreCatalog.php,0,,Integrations
 AppHost/Store/GenericStoreInstaller.php,133,AppHost,Platform,Platform/AppHost/Store/GenericStoreInstaller.php,0,,Integrations
+AppHost/Store/StoreInstallReport.php,,AppHost,,,,,Integrations
 AppHost/Store/Source/GitHubStoreSource.php,143,AppHost,Platform,Platform/AppHost/Store/Source/GitHubStoreSource.php,0,,Integrations
 AppHost/Store/Source/StoreSourceInterface.php,8,AppHost,Platform,Platform/AppHost/Store/Source/StoreSourceInterface.php,0,,Integrations
 AppHost/Store/StoreActionAuthorizer.php,105,AppHost,Platform,Platform/AppHost/Store/StoreActionAuthorizer.php,24,,Integrations
