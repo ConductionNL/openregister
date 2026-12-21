@@ -694,6 +694,88 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	}//end rewriteInjectable()
 
 	/**
+	 * Set and unset top-level fields of an inject-only credential that stores a JSON document, atomically.
+	 *
+	 * Completing a credential (a provider-issued webhook secret, an installation id)
+	 * then needs no read and rewrite of the whole document by the caller, which a
+	 * concurrent writer could overwrite. Behind the same two guards as
+	 * {@see rewriteInjectable()}; the document is read and written under the
+	 * credential's lock ({@see InjectableSecretWriter::updateFields()}), and a
+	 * caller may pass the version it read for an optimistic check. A proxy
+	 * credential, a token set, a client secret and an outside-vault credential are
+	 * refused. Every update writes one audit line with the credential, the app, the
+	 * acting user, the field names and the result, never a value. TRUSTED
+	 * IN-PROCESS PATH only: not HTTP-routed and not on {@see CredentialBrokerInterface}.
+	 *
+	 * @param InjectableSecretRequest $request The credential, the calling app and the identities a sessionless caller asserts.
+	 * @param CredentialFieldChanges  $changes The fields to set and unset.
+	 *
+	 * @return string The version of the new document.
+	 *
+	 * @throws CredentialFieldConflictException When another write holds the lock or the document changed since it was read.
+	 * @throws CredentialAccessDeniedException  When a guard refuses or the credential does not hold a JSON object.
+	 *
+	 * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
+	 */
+	public function updateInjectableFields(InjectableSecretRequest $request, CredentialFieldChanges $changes): string {
+		$result = 'updated';
+		try {
+			return $this->applyFieldChanges(request: $request, changes: $changes);
+		} catch (Throwable $e) {
+			$result = 'refused: ' . get_class($e);
+			throw $e;
+		} finally {
+			$this->outbound->logger->info(
+				'[CredentialBroker] credential fields updated',
+				[
+					'credential' => $request->credentialId,
+					'app'        => $request->appId,
+					'actingUser' => $request->actingUserId,
+					'set'        => $changes->setNames(),
+					'unset'      => $changes->unset,
+					'result'     => $result,
+				]
+			);
+		}
+	}//end updateInjectableFields()
+
+	/**
+	 * Admit the caller and apply field changes to the stored document under the credential's lock.
+	 *
+	 * @param InjectableSecretRequest $request The credential, the calling app and the identities a sessionless caller asserts.
+	 * @param CredentialFieldChanges  $changes The fields to set and unset.
+	 *
+	 * @return string The version of the new document.
+	 *
+	 * @throws CredentialAccessDeniedException When a guard refuses, or the write does.
+	 */
+	private function applyFieldChanges(InjectableSecretRequest $request, CredentialFieldChanges $changes): string {
+		$credential = $this->loadAdmittedCredential(ask: self::admissionOf(request: $request));
+		$data = $credential->jsonSerialize();
+		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
+
+		$provider = $this->resolveProvider(data: $data, credentialId: $request->credentialId);
+		$kind     = $this->kindOf(provider: $provider);
+		$writer   = $this->outbound->tokens->secretWriter;
+		if ($writer === null
+			|| $this->isInjectOnly(provider: $provider) === false
+			|| $kind === self::KIND_OUTSIDE_VAULT || OutsideCustody::isOutside(data: $data) === true
+			|| $this->secretStaysInside(kind: $kind) === true
+		) {
+			$this->deny(reason: 'only an inject-only credential held here has its fields updated', credentialId: $request->credentialId);
+		}
+
+		$uuid  = (string)$credential->getUuid();
+		$scope = $this->scopeOf(data: $data);
+
+		return $writer->updateFields(
+			slot: new CredentialSlot(uuid: $uuid, scope: $scope, owner: (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''))),
+			changes: $changes,
+			read: fn (): ?string => $this->secretOf(credentialId: $uuid, scope: $scope, data: $data)
+		);
+	}//end applyFieldChanges()
+
+	/**
 	 * Resolve every field of an inject-only credential, each with its sensitivity (#4009).
 	 *
 	 * The field-aware sibling of {@see resolveInjectableFor()}, behind the same two guards
