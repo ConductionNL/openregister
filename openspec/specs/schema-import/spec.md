@@ -377,6 +377,7 @@ its parts are applied.
 - **GIVEN** an app importing its register descriptor on install
 - **WHEN** the schemas are read back
 - **THEN** each carries a baseline naming the app and the app version it shipped with
+- @e2e exclude an install-time import with no screen of its own; asserted by phpunit:Service\Configuration\ImportHandlerShippedBaselineTest::testTheShippedDefinitionIsKeptNamingTheAppAndItsVersion (the stored record is read back in ShippedBaseline\ShippedBaselineStoreRecordTest::testABaselineIsWrittenAtTheSubjectAddress)
 
 #### Scenario: an upgrade moves the baseline only for what it applied
 
