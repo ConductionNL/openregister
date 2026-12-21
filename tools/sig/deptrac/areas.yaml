@@ -3064,6 +3064,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/ChildrenRead[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/ClaimReach[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/ClassificationCaller[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/ClassificationDeclarationValidator[.]php$'
@@ -3341,8 +3343,6 @@ deptrac:
           value: 'lib/Service/Rbac/OrphanCleanupFlag[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/OrphanCleanupFlagInterface[.]php$'
-        - type: directory
-          value: 'lib/Service/Rbac/ClaimReach[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/OwnedRecord[.]php$'
         - type: directory
