@@ -30,6 +30,7 @@ read the schema or its objects.
 - **WHEN** it sends `PUT /api/schemas/{id}` with `"classification": "secret"`
 - **THEN** the response is 400 and names `classification`
 - **AND** the schema keeps its previous classification
+- @e2e exclude covered by tests/Unit/Controller/SchemasControllerCatalogueTest.php::testUpdatingToAnUnknownClassificationIsA400NamingItAndKeepsTheStoredOne (phpunit)
 
 ### Requirement: Schemas can be listed by classification
 
@@ -63,6 +64,7 @@ anonymous caller.
 - **WHEN** an anonymous client requests `GET /api/schemas/{id}`
 - **THEN** the response carries `classification` and `catalogue.sourceSystem`
 - **AND** the response carries no `catalogue.contact`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\SchemasControllerCatalogueTest::testAnAnonymousReaderSeesNoContactInTheListOrTheDetail
 
 ### Requirement: Catalogue metadata travels with the register
 

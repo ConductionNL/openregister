@@ -37,6 +37,7 @@ delivery-status reconciliation SHALL remain in the consuming app (pipelinq).
 - THEN it issues a `POST` to that path through `ExternalIntegrationRouter`
   against the `twilio-sms` source and returns
   `{ status: 'sent', source: 'twilio-sms', response }`
+- @e2e exclude an outbound call with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\MessageDispatchProviderTest::testDispatchDelegatesPostToRouterWithBodyAndPath and phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\MessageDispatchProviderTest::testTheRouterSeesThePerCallSourceDuringDispatch
 
 #### Scenario: an unknown source is rejected before the router
 
@@ -44,6 +45,7 @@ delivery-status reconciliation SHALL remain in the consuming app (pipelinq).
 - WHEN the leaf validates the source against the allow-list
 - THEN it returns `{ unavailable: true, cause: 'openconnector-source-missing' }`
   without invoking the router
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Integration\Providers\MessageDispatchProviderTest::testDispatchRejectsUnknownSourceBeforeRouter
 
 #### Scenario: a missing/down source degrades non-fatally
 
@@ -51,6 +53,7 @@ delivery-status reconciliation SHALL remain in the consuming app (pipelinq).
 - WHEN the leaf dispatches a message through it
 - THEN it returns `{ unavailable: true, cause }` (e.g. `upstream-service-down`)
   rather than throwing, so the consuming app never fatals (AD-23)
+- @e2e exclude integration provider behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Integration\Providers\MessageDispatchProviderTest::testDispatchDegradesOnSourceMissing and phpunit:Service\Integration\Providers\MessageDispatchProviderTest::testDispatchDegradesOnUpstreamDown
 
 ### Requirement: Outbound-messaging send endpoints
 
@@ -115,6 +118,7 @@ be capped per pass.
 - **GIVEN** one due message and two sweep passes started together
 - **WHEN** both run
 - **THEN** exactly one dispatch reaches the provider
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notifications\Service\Notification\ScheduledMessageSweepTest::testTwoPassesReadingTheSameRowSendOnce
 
 ### Requirement: E-mail is a channel of the dispatch leaf
 

@@ -20,6 +20,7 @@ at save time.
 - **WHEN** the step executes
 - **THEN** "child" runs seeded with the step's items
 - **AND** its output items become the step's output
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/SubFlowNodeTest.php::testWaitRunsTheSubFlowAndReturnsItsItems (phpunit)
 
 #### Scenario: A fired sub-flow does not feed back
 
@@ -27,6 +28,7 @@ at save time.
 - **WHEN** the step executes
 - **THEN** the named flow is queued
 - **AND** the step's input items pass through unchanged
+- @e2e exclude {a flow node with no screen of its own; asserted by phpunit:Service\Flow\Nodes\SubFlowNodeTest::testFireAndForgetQueuesAndPassesItemsThrough (wait off queues the named flow once, never executes it inline, and returns the input items unchanged)}
 
 ### Requirement: A waited sub-flow's failure reaches the parent (REQ-SF-002)
 
@@ -39,6 +41,7 @@ exactly as an inline step's failure.
 - **GIVEN** a waited sub-flow that ends failed
 - **WHEN** its result is read
 - **THEN** the sub-flow step raises
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes\SubFlowNodeTest::testAWaitedSubRunThatDidNotCompleteRaises
 
 ### Requirement: A flow cannot recurse without bound (REQ-SF-003)
 
@@ -51,11 +54,13 @@ process failures.
 - **GIVEN** a run already inside flow "A"
 - **WHEN** a step tries to run sub-flow "A"
 - **THEN** the step is refused
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/SubFlowNodeTest.php::testAFlowCannotCallItself (phpunit)
 
 #### Scenario: Nesting past the ceiling is refused
 
 - **GIVEN** sub-flows nested to the depth ceiling
 - **WHEN** one more sub-flow is entered
 - **THEN** the step is refused
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/SubFlowNodeTest.php::testNestingTooDeepIsRefused (phpunit)
 
 8080 (palette registration + DI graph); no user-facing page of its own yet

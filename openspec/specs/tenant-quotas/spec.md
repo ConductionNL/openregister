@@ -155,6 +155,7 @@ to measure it. Answers that are not JSON SHALL count nothing.
 - **GIVEN** the same user
 - **WHEN** an OpenRegister page (a template response) is rendered
 - **THEN** the bandwidth counter does not change
+- @e2e exclude covered by tests/Unit/Middleware/TenantQuotaMiddlewareCountersTest.php::testAPageIsNotCounted (phpunit, real APCu)
 
 ### Requirement: A schema MAY cap how many of its objects one organisation holds (REQ-OQP-001)
 

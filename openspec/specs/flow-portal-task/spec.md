@@ -47,6 +47,7 @@ of its own.
 - **WHEN** the worker wakes it on its heartbeat and the node fires again
 - **THEN** the task count for that run and node MUST still be one
 - **AND** the run MUST suspend again
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/PortalTaskNodeTest.php::testAHeartbeatWakeDoesNotAskTwice (phpunit)
 
 #### Scenario: An empty branch creates nothing
 
@@ -81,6 +82,7 @@ task. An unperformable ask parked in a suspended run buries the mistake.
 - **WHEN** the node fires
 - **THEN** the created task MUST store that party's reference
 - **AND** the audit MUST record the role and the resolved reference
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/PortalTaskNodeTest.php::testTheFirstFiringMatchesCreatesDeliversAndSuspends (phpunit)
 
 #### Scenario: A case with no initiator fails loudly
 
@@ -89,6 +91,7 @@ task. An unperformable ask parked in a suspended run buries the mistake.
 - **WHEN** the node fires with items
 - **THEN** the firing MUST fail with an error naming the role
 - **AND** no task MUST be created
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\PortalTaskNodeTest::testACaseWithNoPartyForTheRoleFailsTheFiringAndCreatesNothing
 
 #### Scenario: Editing the case does not move an open ask
 
@@ -96,6 +99,7 @@ task. An unperformable ask parked in a suspended run buries the mistake.
 - **WHEN** the case's initiator is changed to party B
 - **THEN** the task's stored party reference MUST still be party A
 - **AND** party B MUST NOT be able to complete it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Portal\PortalTaskServiceTest::testEditingTheCaseDoesNotMoveTheOpenAsk
 
 ### Requirement: The suspension is heartbeat-safe and continues on task terminality
 
@@ -122,6 +126,7 @@ distinguishable downstream from a completed one.
 - **GIVEN** a run suspended on a portal-task node
 - **WHEN** its persisted resume time is read
 - **THEN** it MUST NOT be null
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/PortalTaskNodeTest.php::testTheFirstFiringMatchesCreatesDeliversAndSuspends (phpunit)
 
 #### Scenario: Completing the task advances the run with the answer on the items
 
@@ -137,6 +142,7 @@ distinguishable downstream from a completed one.
 - **GIVEN** a portal task transitioned terminally by expiry enforcement
 - **WHEN** the run continues past the node
 - **THEN** the item payload MUST distinguish the expiry from a completion
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/PortalTaskNodeTest.php::testAnExpiredAskIsNotAnAnswer (phpunit)
 
 ### Requirement: Delivery rides the portal contribution surface and nothing else
 
@@ -183,6 +189,7 @@ delivery state is what makes the outage visible.
 - **WHEN** the firing finishes
 - **THEN** the task MUST exist and the run MUST be suspended
 - **AND** the delivery state MUST read as not delivered
+- @e2e exclude {a failure path with no screen of its own; asserted by phpunit:Service\Flow\Nodes\PortalTaskNodeTest::testAFailedDeliveryRequestLeavesTheAskStanding (the task is in the slot and the run suspends) and phpunit:Service\Portal\PortalTaskDeliveryServiceTest::testADeliveryThatCannotBeRecordedReadsAsNotDelivered (nothing written, no throw, state not-recorded with no deliveredAt)}
 
 ### Requirement: An upload completion lands as a file attachment on the case object
 
@@ -212,6 +219,7 @@ be written.
 - **WHEN** the matched party submits a completion with no file
 - **THEN** the completion MUST be refused naming the requirement
 - **AND** the task MUST remain open
+- @e2e exclude covered by tests/Unit/Service/Portal/PortalTaskServiceTest.php::testUploadConstraintsRefuseNamingTheConstraintBeforeAnythingIsStored (phpunit)
 
 #### Scenario: An oversized file is refused before anything is stored
 
@@ -219,6 +227,7 @@ be written.
 - **WHEN** the matched party submits a larger file
 - **THEN** the completion MUST be refused naming the limit
 - **AND** no file MUST be stored on the case
+- @e2e exclude {a portal API refusal with no screen of its own; asserted by phpunit:Service\Portal\PortalTaskServiceTest::testUploadConstraintsRefuseNamingTheConstraintBeforeAnythingIsStored (a file over maxSizeBytes is refused naming uploadMaxSizeMb, addFile and completeWithAnswer are never called and the task stays open)}
 
 ### Requirement: Only the matched party completes, fail-closed
 
@@ -243,6 +252,7 @@ the flow; there SHALL be no completion-on-behalf path for external tasks.
 - **THEN** the completion MUST be denied
 - **AND** the task state MUST be unchanged
 - @e2e another portal subject cannot complete a task that is not theirs
+- @e2e exclude the refusal is decided server-side before anything is stored; asserted by phpunit:Service\Portal\PortalTaskServiceTest::testAnotherSubjectIsDeniedBeforeAnythingIsStored
 
 #### Scenario: The resume endpoint cannot answer for the resident
 
@@ -293,6 +303,7 @@ not a reconstruction.
 - **WHEN** the node fires
 - **THEN** the firing MUST fail naming the missing reason
 - **AND** no new task MUST be created
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\PortalTaskNodeTest::testReEntryWithoutAReasonIsRefusedAndCreatesNothing
 
 ### Requirement: The overdue path is consumed from flow-business-timers, never rebuilt
 
@@ -362,12 +373,14 @@ its generic form.
 - **WHEN** subject `bsn-1` posts a completion to the portal seam
 - **THEN** the answer is 409 with code `complete-via-app` and `completeVia` = `{app: dossiq, action: completeChecklistTask}`
 - **AND** no file is stored and the task stays open
+- @e2e exclude covered by tests/Unit/Service/Portal/PortalTaskServiceTest.php::testATaskNamingItsAppIsCompletedByThatAppOnly and tests/Unit/Controller/PortalTaskControllerTest.php::testACompletionPastTheNamedAppNamesTheAction (phpunit)
 
 #### Scenario: The named app completes the task
 
 - **GIVEN** the same task
 - **WHEN** dossiq completes it in-process for subject `bsn-1` with `viaApp` = `dossiq`
 - **THEN** the task is completed
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Portal\PortalTaskServiceTest::testATaskNamingItsAppIsCompletedByThatAppOnly
 
 #### Scenario: Another app or a stranger cannot
 
@@ -376,9 +389,11 @@ its generic form.
 - **THEN** the completion is refused with `complete-via-app`
 - **WHEN** subject `bsn-2` completes it
 - **THEN** the completion is refused as an access denial, read as an absent task
+- @e2e exclude covered by tests/Unit/Service/Portal/PortalTaskServiceTest.php::testATaskNamingItsAppIsCompletedByThatAppOnly (phpunit)
 
 #### Scenario: Half a completeVia locks nothing
 
 - **GIVEN** a task whose `metadata.completeVia` names an app but no action
 - **WHEN** its party completes it through the portal seam
 - **THEN** the completion proceeds as for any portal task
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Portal\PortalTaskServiceTest::testOnlyAWholeCompleteViaCounts

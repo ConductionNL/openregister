@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\WriteCause;
 use Throwable;
 
@@ -193,12 +194,22 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function mayUpdate(ObjectEntity $object): bool {
-		$schema = $this->schemaOf(object: $object);
-		if ($schema === null) {
+		$schemaId = $object->getSchema();
+		if ($schemaId === null || $schemaId === '') {
 			return false;
 		}
 
-		return $this->allows(check: new FileVerbCheck(schema: $schema, object: $object, verb: 'update'));
+		try {
+			$schema = $this->schemaMapper->find(id: $schemaId, _rbac: false, _multitenancy: false);
+
+			return $this->permissionHandler->hasPermission(
+				ask: (new PermissionAsk(schema: $schema, action: 'update'))
+					->askedBy(userId: null, objectOwner: $object->getOwner())
+					->about(object: $object, register: null)
+			);
+		} catch (Throwable $e) {
+			return false;
+		}
 	}//end mayUpdate()
 
 	/**
@@ -287,103 +298,8 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 			return null;
 		}
 
-		return self::blockNamesFileVerbs(block: $authorization) === true
-			|| self::blockNamesFileVerbs(block: $declared) === true
-			|| self::matrixNamesFileVerbs(block: $declared) === true;
+		return $check->namedIn(authorization: $authorization, declared: $declared);
 	}//end namesFileVerbs()
-
-	/**
-	 * Whether an authorization block names a file verb as one of its actions.
-	 *
-	 * @param mixed $block The block.
-	 *
-	 * @return bool
-	 */
-	private static function blockNamesFileVerbs(mixed $block): bool {
-		return is_array($block) === true
-			&& array_intersect(self::FILE_VERBS, array_keys($block)) !== [];
-	}//end blockNamesFileVerbs()
-
-	/**
-	 * Whether a block's declared matrix opts into file verbs: an explicit
-	 * `fileVerbs: true`, or any declared row (expired or not) naming one.
-	 *
-	 * @param mixed $block The declared block.
-	 *
-	 * @return bool
-	 */
-	private static function matrixNamesFileVerbs(mixed $block): bool {
-		if (is_array($block) === false) {
-			return false;
-		}
-
-		$matrix = ($block[ObjectAccessInterface::MATRIX_KEY] ?? null);
-		if (is_array($matrix) === false) {
-			return false;
-		}
-
-		$declared = self::fileVerbsDeclared(matrix: $matrix);
-		if ($declared !== null) {
-			return $declared;
-		}
-
-		return self::rowsNameFileVerbs(rows: ($matrix['rows'] ?? []));
-	}//end matrixNamesFileVerbs()
-
-	/**
-	 * What the matrix itself declares about the file regime, or null to ask its rows.
-	 *
-	 * A provider's rows may carry file verbs, and a provider that fails
-	 * answers nothing: a `rowsFrom` matrix is therefore in the file regime
-	 * unless the schema opts out with `fileVerbs: false`. Any other value of
-	 * `fileVerbs` (true, "true", 1: the validator refuses the non-booleans)
-	 * opts in. Fail closed: a doubt is no file access.
-	 *
-	 * @param array<string, mixed> $matrix The declared matrix.
-	 *
-	 * @return bool|null True when in the regime; null when the rows decide.
-	 */
-	private static function fileVerbsDeclared(array $matrix): ?bool {
-		if (array_key_exists(self::MATRIX_FILE_VERBS, $matrix) === true) {
-			if ($matrix[self::MATRIX_FILE_VERBS] !== false) {
-				return true;
-			}
-
-			return null;
-		}
-
-		if (is_string($matrix[ObjectAccessInterface::MATRIX_ROWS_FROM_KEY] ?? null) === true) {
-			return true;
-		}
-
-		return null;
-	}//end fileVerbsDeclared()
-
-	/**
-	 * Whether any declared row (expired or not) names a file verb.
-	 *
-	 * @param mixed $rows The declared rows.
-	 *
-	 * @return bool
-	 */
-	private static function rowsNameFileVerbs(mixed $rows): bool {
-		if (is_array($rows) === false) {
-			return false;
-		}
-
-		foreach ($rows as $row) {
-			$actions = [];
-			if (is_array($row) === true) {
-				$actions = ($row['actions'] ?? []);
-			}
-
-			if (is_array($actions) === true && array_intersect(self::FILE_VERBS, $actions) !== []) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end rowsNameFileVerbs()
 
 	/**
 	 * The object's schema, or null when it cannot be found.
@@ -414,7 +330,11 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 */
 	private function allows(FileVerbCheck $check): bool {
 		try {
-			return $this->permissionHandler->hasPermission(ask: $check->ask());
+			return $this->permissionHandler->hasPermission(
+				ask: (new PermissionAsk(schema: $check->schema, action: $check->verb))
+					->askedBy(userId: null, objectOwner: $check->object->getOwner())
+					->about(object: $check->object, register: null)
+			);
 		} catch (Throwable $e) {
 			return false;
 		}

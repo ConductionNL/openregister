@@ -34,6 +34,7 @@ a remote source.
 - **GIVEN** a configuration-set bundle with no `info` block
 - **WHEN** it is installed
 - **THEN** it is tracked on a Configuration titled `Installed configuration set` at version `1.0.0`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Config\Types\ConfigSetShareableConfigTypeTest::testDeserialiseWithoutInfoUsesDefaults
 
 ### Requirement: An administrator can name the API base the store reads from
 
@@ -61,6 +62,7 @@ NOT use the configured base. Bundle signature checks SHALL apply unchanged.
 - **GIVEN** `federated_config_api_base` is `file:///etc/passwd`
 - **WHEN** the store searches anonymously
 - **THEN** the search goes to `https://api.github.com`
+- @e2e exclude covered by tests/Unit/Service/Config/GitHubApiBaseTest.php::testAnUnusableBaseFallsBackToGitHub (phpunit)
 
 #### Scenario: a brokered read keeps the broker's host
 

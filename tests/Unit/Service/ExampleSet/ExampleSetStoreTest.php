@@ -244,16 +244,16 @@ class ExampleSetStoreTest extends TestCase {
 		$seen = [];
 		$row  = RealObjectEntity::fromSerialised(['@self' => ['id' => 'p-1'], 'citizenServiceNumber' => '999994001']);
 		$objects = $this->createMock(ObjectService::class);
-		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => SystemOperationContext::run($operation));
+		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => (new SystemOperationContext())->run($operation));
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config) use (&$seen, $row): array {
-				$seen[] = ['findAll', SystemOperationContext::isActive(), $config['filters']];
+				$seen[] = ['findAll', (new SystemOperationContext())->isActive(), $config['filters']];
 				return [$row];
 			}
 		);
 		$objects->method('find')->willReturnCallback(
 			static function (mixed $id) use (&$seen, $row): ObjectEntity {
-				$seen[] = ['find', SystemOperationContext::isActive(), $id];
+				$seen[] = ['find', (new SystemOperationContext())->isActive(), $id];
 				return $row;
 			}
 		);
@@ -275,7 +275,7 @@ class ExampleSetStoreTest extends TestCase {
 			],
 			$seen
 		);
-		$this->assertFalse(SystemOperationContext::isActive(), 'the scope ends with the read');
+		$this->assertFalse((new SystemOperationContext())->isActive(), 'the scope ends with the read');
 	}
 
 	/**
@@ -290,10 +290,10 @@ class ExampleSetStoreTest extends TestCase {
 		$seen    = [];
 		$saved   = RealObjectEntity::fromSerialised(['@self' => ['id' => 'case-1']]);
 		$objects = $this->createMock(ObjectService::class);
-		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => SystemOperationContext::run($operation));
+		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => (new SystemOperationContext())->run($operation));
 		$objects->method('saveObject')->willReturnCallback(
 			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) use (&$seen, $actions, $saved): ObjectEntity {
-				$seen[] = ['system' => SystemOperationContext::isActive(), 'declared' => $actions->writesDeclaredState(uuid: 'case-1')];
+				$seen[] = ['system' => (new SystemOperationContext())->isActive(), 'declared' => $actions->writesDeclaredState(uuid: 'case-1')];
 				return $saved;
 			}
 		);
@@ -309,7 +309,7 @@ class ExampleSetStoreTest extends TestCase {
 
 		$this->assertSame([['system' => true, 'declared' => false], ['system' => true, 'declared' => true]], $seen);
 		$this->assertFalse($actions->writesDeclaredState(uuid: 'case-1'), 'released after the write');
-		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse((new SystemOperationContext())->isActive());
 	}
 
 	/**
@@ -347,7 +347,7 @@ class ExampleSetStoreTest extends TestCase {
 	public function testTheOwnerGoesToTheSaveAndAHandOverRunsAsTheSystem(): void {
 		$saved = RealObjectEntity::fromSerialised(['@self' => ['id' => 'besluit-1']]);
 		$objects = $this->createMock(ObjectService::class);
-		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => SystemOperationContext::run($operation));
+		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => (new SystemOperationContext())->run($operation));
 		$objects->expects($this->once())->method('saveObject')->with(
 			$this->anything(),
 			$this->callback(static fn (ObjectSaveOptions $options): bool => $options->target->register == 'besluiten' && $options->target->schema == 'decision' && $options->uuid === null && $options->policy->silent === false && $options->policy->validation === true && $options->uploadedFiles === null && $options->actor->currentUser === null && $options->policy->failIfExists === false && $options->actor->unowned === false && $options->policy->dedupOverride === false && $options->actor->owner == 'pieter'),
@@ -358,7 +358,7 @@ class ExampleSetStoreTest extends TestCase {
 		$ownership = $this->createMock(ObjectOwnershipService::class);
 		$ownership->method('reassign')->willReturnCallback(
 			static function (array $identifiers, OwnershipReassignment $reassignment) use (&$system): array {
-				$system[] = SystemOperationContext::isActive();
+				$system[] = (new SystemOperationContext())->isActive();
 				return ['failed' => ($identifiers === ['gone'] ? [['identifier' => 'gone', 'reason' => 'not found']] : [])];
 			}
 		);
@@ -385,7 +385,7 @@ class ExampleSetStoreTest extends TestCase {
 		$objects->method('setRegister')->willReturnSelf();
 		$objects->method('setSchema')->willReturnSelf();
 		$objects->method('getSchema')->willReturn(42);
-		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => SystemOperationContext::run($operation));
+		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => (new SystemOperationContext())->run($operation));
 		$saved = RealObjectEntity::fromSerialised(['@self' => ['id' => 'draft-1']]);
 		$sent = [];
 		$objects->expects($this->once())->method('saveObject')->willReturnCallback(

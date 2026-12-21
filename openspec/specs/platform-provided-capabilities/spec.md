@@ -63,6 +63,7 @@ OpenRegister SHALL decide whether a caller is an administrator through Nextcloud
 - **AND** a member of the `admin` group calling from `192.0.2.10`
 - **WHEN** the caller requests an OpenRegister administrator route, such as saving the RBAC settings
 - **THEN** the request is refused as for a non-administrator
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Kernel\Contracts\AdministratorCheckTest::testAnAdminGroupMemberOutsideTheAllowedRangeIsNotAnAdministrator
 
 ### Requirement: Files are written through Nextcloud's storage layer (REQ-PPC-006)
 

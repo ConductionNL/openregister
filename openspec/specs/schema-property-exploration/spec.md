@@ -134,3 +134,4 @@ SHALL see no change.
 - GIVEN a schema author setting `portal: "write"` on a property
 - WHEN the schema is saved
 - THEN the save is refused naming the property and the accepted values
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Schemas\PropertyValidatorHandlerTest::testAnUnknownPortalLevelIsRefusedNamingThePropertyAndTheValues

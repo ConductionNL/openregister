@@ -85,6 +85,8 @@ class ConfigurationSettingsControllerUpdatesTest extends TestCase {
 	 * @param string $method The settings method it calls.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#scenario-update-rbac-settings
 	 */
 	#[DataProvider('sections')]
 	public function testParamsReachTheSectionsOwnMethod(string $action, string $method): void {

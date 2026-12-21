@@ -257,6 +257,7 @@ class CasePlanStateMachineTest extends TestCase {
 	 * back and is refused naming the state.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-cases/spec.md#scenario-an-illegal-transition-names-all-four-facts
 	 */
 	public function testIllegalAndRacedTransitionsAreRefused(): void {
 		$milestone = CaseFixtures::row(id: 1, key: 'm', type: CaseItem::TYPE_MILESTONE, state: CaseItem::STATE_AVAILABLE);
@@ -267,8 +268,14 @@ class CasePlanStateMachineTest extends TestCase {
 		try {
 			$machine->commit(move: new CasePlanMove(item: $milestone, to: CaseItem::STATE_ACTIVE, why: new CaseTransitionCause(cause: CaseItemAudit::CAUSE_USER, causeRef: null, actor: 'a', reason: null), tree: null));
 			$this->fail('illegal');
-		} catch (CaseTransitionException) {
+		} catch (CaseTransitionException $illegal) {
+			$this->assertSame(
+				"Plan item 'item-1' (milestone) cannot move from 'available' to 'active': no such transition exists in the lifecycle table.",
+				$illegal->getMessage(),
+				'The refusal names the item, its type, the from-state and the to-state.'
+			);
 			$this->assertSame(0, $this->items->updates, 'Refused before any write.');
+			$this->assertSame(CaseItem::STATE_AVAILABLE, $milestone->getState(), 'The item keeps its state.');
 			$this->assertSame([], $this->audits->entries);
 		}
 

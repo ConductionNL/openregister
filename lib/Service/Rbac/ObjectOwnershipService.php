@@ -353,7 +353,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 */
 	#[\Override]
 	public function releaseToSystem(OwnedRecord $record): array {
-		if (SystemOperationContext::isActive() === false) {
+		if ((new SystemOperationContext())->isActive() === false) {
 			throw new NotAuthorizedException(message: 'Only a system operation can hand a record to the system');
 		}
 
@@ -966,13 +966,11 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @throws NotAuthorizedException When they do not.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::isActive is the static scope check every system guard reads.
 	 */
 	private function requireAdmin(): void {
 		// A trusted system operation (an install, a repair, an example set's
 		// seeding) has no session user and acts for the application itself.
-		if (SystemOperationContext::isActive() === true) {
+		if ((new SystemOperationContext())->isActive() === true) {
 			return;
 		}
 
@@ -1001,7 +999,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
 	 */
 	private function requireAssignRight(OwnedRecord $record, bool $cascade): void {
-		if (SystemOperationContext::isActive() === true
+		if ((new SystemOperationContext())->isActive() === true
 			|| $this->callerIsAdministrator() === true
 		) {
 			return;

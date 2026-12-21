@@ -22,12 +22,14 @@ testable without a live Nextcloud instance.
 - **GIVEN** a PDF whose Catalog carries `/StructTreeRoot` and `/MarkInfo << /Marked true >>` and 42 `/Type /StructElem` objects
 - **WHEN** the engine inspects it on the redaction path
 - **THEN** it MUST report the input as tagged with `tagCountBefore` equal to 42
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Files\Service\File\Pdf\PdfStructureInspectorTest::testTaggedPdfIsDetectedWithElementCount
 
 #### Scenario: An untagged PDF reports a zero element count
 
 - **GIVEN** a PDF with no `/StructTreeRoot` and no `/MarkInfo`
 - **WHEN** the engine inspects it
 - **THEN** it MUST report the input as not tagged with `tagCountBefore` equal to 0
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\File\Pdf\PdfStructureInspectorTest::testUntaggedPdfHasZeroTags
 
 ### Requirement: Redacting a tagged PDF MUST preserve the structure tree or degrade explicitly, never silently flatten (REQ-ORTPR-002)
 
@@ -53,18 +55,21 @@ concealed, and the caller decides how to act on it.
 - **GIVEN** a tagged PDF whose redaction does not alter marked content on any structured page and whose `/StructTreeRoot` and 42 `/StructElem` objects survive the rebuild
 - **WHEN** it is redacted with preservation in effect
 - **THEN** the result MUST report `preserved: true`, `tagCountBefore` and `tagCountAfter` both 42, and an empty `lossReasons`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\File\Pdf\PdfTextReplacerTest::testTaggedPreservationAttested
 
 #### Scenario: Tagged input, unavoidable loss reported explicitly
 
 - **GIVEN** a tagged PDF whose redaction mutates marked content on a tagged page so the tag→content correspondence can no longer be guaranteed by this engine
 - **WHEN** it is redacted with preservation in effect
 - **THEN** the redacted PDF MUST still be produced, `preserved` MUST be `false`, and `lossReasons` MUST contain `marked-content-correspondence-broken`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\File\Pdf\PdfTextReplacerTest::testTaggedLossIsReportedNotSilent
 
 #### Scenario: Structure tree dropped on rebuild is surfaced, not hidden
 
 - **GIVEN** a tagged PDF whose `/StructTreeRoot` does not survive the SAPP rebuild
 - **WHEN** the output is re-measured
 - **THEN** `preserved` MUST be `false` and `lossReasons` MUST contain `structtreeroot-dropped-on-rebuild`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\File\Pdf\PdfTextReplacerTest::testStructTreeDroppedIsReported
 
 ### Requirement: Every PDF redaction MUST return the `structurePreservation` result block with the exact contracted fields (REQ-ORTPR-003)
 
@@ -117,12 +122,14 @@ existing file-access authorization gate.
 - **GIVEN** a tagged PDF and an `anonymizeFile` call with no `preserveStructure` param
 - **WHEN** the redaction runs
 - **THEN** `structurePreservation.requested` MUST be true (auto resolved to preserve because the input is tagged)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\File\Pdf\PdfTextReplacerTest::testAutoPreservesTaggedByDefault
 
 #### Scenario: Explicit false skips preservation but still reports counts
 
 - **GIVEN** a tagged PDF and a redaction call with `preserveStructure` false
 - **WHEN** the redaction runs
 - **THEN** `requested` MUST be false, `preserved` MUST be false, `lossReasons` MUST be empty, and `tagCountBefore` MUST still be measured (> 0)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\File\Pdf\PdfTextReplacerTest::testExplicitFalseSkipsButMeasures
 
 ### Requirement: Untagged-PDF redaction output MUST remain byte-stable and report preservation as not applicable (REQ-ORTPR-005)
 
@@ -148,4 +155,5 @@ than that it failed.
 - **GIVEN** an untagged PDF redacted with preservation requested (default auto)
 - **WHEN** the result block is read
 - **THEN** `tagCountBefore` and `tagCountAfter` MUST both be 0, `preserved` MUST be false, and `lossReasons` MUST contain `input-not-tagged`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\File\Pdf\PdfTextReplacerTest::testUntaggedReportsNotApplicable
 

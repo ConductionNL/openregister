@@ -143,6 +143,7 @@ OpenRegister SHALL serve, per `originApp`, a cached PNG icon composed of the app
 
 - **WHEN** the same originApp icon is requested twice
 - **THEN** the second request is served from cache rather than recomposited
+- @e2e exclude {an icon endpoint with no screen of its own; asserted by phpunit:Notifications\Service\WebPush\HexIconServiceTest::testCachedIconIsServedAsPngUnderTheIconKey (a cached icon is served from the cache without reading or compositing the app icon again)}
 
 ### Requirement: Browser-support degradation
 

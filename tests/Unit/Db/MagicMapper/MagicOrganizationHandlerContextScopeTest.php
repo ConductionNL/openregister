@@ -115,7 +115,7 @@ class MagicOrganizationHandlerContextScopeTest extends TestCase {
 	}//end testAnAdminWithTheBypassStaysInsideTheContextsOrganisation()
 
 	public function testTheSystemScopeDoesNotWidenTheContext(): void {
-		$scope = SystemOperationContext::run(
+		$scope = (new SystemOperationContext())->run(
 			fn (): array => OrganisationContext::run(
 				'org-a',
 				fn (): array => $this->handler(null, ['org-a'])->resolveOrganizationScope()

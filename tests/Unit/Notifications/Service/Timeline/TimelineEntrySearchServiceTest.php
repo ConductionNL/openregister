@@ -133,6 +133,9 @@ class TimelineEntrySearchServiceTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-timeline-entries-are-searched-across-objects-req-ter-006
+	 */
 	public function testAWooRequestFindsEveryMentionOfASubject(): void {
 		$this->entries->method('searchEntries')->willReturn(
 			[
@@ -162,6 +165,9 @@ class TimelineEntrySearchServiceTest extends TestCase {
 		$this->assertSame('case-1', $rows[0]['object']['uuid']);
 	}
 
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-timeline-entries-are-searched-across-objects-req-ter-006
+	 */
 	public function testAnEntryOnAnUnreadableObjectIsAbsent(): void {
 		$this->entries->method('searchEntries')->willReturn(
 			[$this->entry('e1', 'case-1'), $this->entry('e2', 'forbidden')]
@@ -174,6 +180,9 @@ class TimelineEntrySearchServiceTest extends TestCase {
 		$this->assertSame('e1', $hits[0]['entry']->getUuid());
 	}
 
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-timeline-entries-are-searched-across-objects-req-ter-006
+	 */
 	public function testAnInternalEntryStaysOutOfAPublicReadersResults(): void {
 		// The assertion is on the ARGUMENT, not on the returned rows: the
 		// filter has to reach the statement. A service that fetched everything

@@ -68,6 +68,7 @@ use Psr\Log\AbstractLogger;
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\MessageChannels
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver
  * @uses \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\AlertRecipientReach
  * @uses \OCA\OpenRegister\Service\Rbac\ViewShareResolver
  * @uses \OCA\OpenRegister\Service\View\ViewAlert
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\RecipientSource
@@ -327,6 +328,7 @@ class ViewAlertCrossedListenerTest extends TestCase {
 
 	/**
 	 * A user named `user:<uid>` and the members of a group named by its id are each told once.
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-the-crossing-reaches-each-named-person-once
 	 */
 	public function testEachRecipientIsNotifiedOnceAboutTheView(): void {
 		$this->listener()->handle(

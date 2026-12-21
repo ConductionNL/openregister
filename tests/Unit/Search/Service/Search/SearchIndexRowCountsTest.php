@@ -138,6 +138,11 @@ class SearchIndexRowCountsTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-cases-and-documents
+	 *
+	 * @return void
+	 */
 	public function testRowsAreCountedInOneQueryAndSummedPerSlug(): void {
 		$counts = $this->service(
 			rows: ['oc_openregister_table_1_10' => 12000, 'oc_openregister_table_1_11' => 31902, 'oc_openregister_table_2_20' => 418]
@@ -151,6 +156,8 @@ class SearchIndexRowCountsTest extends TestCase {
 	 * A table that cannot be counted leaves its slug and the total out, and the other slugs stay.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-table-that-cannot-be-counted
 	 */
 	public function testATableThatCannotBeCountedLeavesItsSlugAndTheTotalOut(): void {
 		$counts = $this->service(

@@ -88,6 +88,19 @@ class TrgmProbeAndAppConfigurationsDirectTest extends TestCase
         $this->assertTrue($handler->hasPgTrgmExtension());
     }
 
+    public function testPostgresWithoutTheExtensionAnswersFalse(): void
+    {
+        $result = $this->createStub(IResult::class);
+        $result->method('fetchOne')->willReturn('0');
+        $statement = $this->createStub(IPreparedStatement::class);
+        $statement->method('execute')->willReturn($result);
+        $db = $this->createStub(IDBConnection::class);
+        $db->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
+        $db->method('prepare')->willReturn($statement);
+
+        $this->assertFalse($this->search($db, new NullLogger())->hasPgTrgmExtension());
+    }
+
     public function testAFailedProbeAnswersFalseWithAWarning(): void
     {
         $db = $this->createStub(IDBConnection::class);

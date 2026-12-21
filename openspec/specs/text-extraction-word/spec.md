@@ -19,18 +19,21 @@ The reader MUST descend tables row by row and cell by cell, for DOCX (`w:tbl`) a
 - **GIVEN** a DOCX document whose body contains a table with cells "Aanvrager", "BSN", "J. de Vries", "123456782"
 - **WHEN** `extractWord` runs
 - **THEN** the flat output contains the text of every cell ("Aanvrager", "BSN", "J. de Vries", "123456782")
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:Files\Service\TextExtraction\WordTextReaderScenarioTest::testEveryCellOfATableIsRead
 
 #### Scenario: Nested table cell text is extracted
 
 - **GIVEN** a DOCX document containing a table whose cell contains another (nested) table with cell text "Detail-A"
 - **WHEN** `extractWord` runs
 - **THEN** the flat output contains "Detail-A"
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:Files\Service\TextExtraction\WordTextReaderScenarioTest::testANestedTablesCellIsRead
 
 #### Scenario: TextRun and list-item text inside cells is extracted
 
 - **GIVEN** a DOCX document with a table cell containing a `TextRun` ("samengesteld blok") and a list item ("punt 1")
 - **WHEN** `extractWord` runs
 - **THEN** the flat output contains both "samengesteld blok" and "punt 1"
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:Files\Service\TextExtraction\WordTextReaderScenarioTest::testARunGroupAndAListItemInACellAreRead
 
 ### Requirement: Word extraction MUST capture section header and footer text
 
@@ -41,12 +44,14 @@ For DOCX the reader MUST read every header and footer part the main document ref
 - **GIVEN** a DOCX document with a section header containing "Gemeente Voorbeeld — Concept"
 - **WHEN** `extractWord` runs
 - **THEN** the flat output contains "Gemeente Voorbeeld — Concept"
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:Files\Service\TextExtraction\WordTextReaderScenarioTest::testTheHeaderIsRead
 
 #### Scenario: Footer text is extracted
 
 - **GIVEN** a DOCX document with a section footer containing "Pagina 1 van 3"
 - **WHEN** `extractWord` runs
 - **THEN** the flat output contains "Pagina 1 van 3"
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:Files\Service\TextExtraction\WordTextReaderScenarioTest::testTheFooterIsRead
 
 ### Requirement: Word extraction MUST capture footnote and endnote text
 
@@ -57,12 +62,14 @@ The reader MUST capture footnote and endnote text: for DOCX from the footnotes a
 - **GIVEN** a DOCX document with a footnote whose text is "Conform artikel 5.1 Woo"
 - **WHEN** `extractWord` runs
 - **THEN** the flat output contains "Conform artikel 5.1 Woo"
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:Files\Service\TextExtraction\WordTextReaderScenarioTest::testAFootnoteIsReadOnce
 
 #### Scenario: Endnote text is extracted
 
 - **GIVEN** a DOCX document with an endnote whose text is "Zie bijlage II"
 - **WHEN** `extractWord` runs
 - **THEN** the flat output contains "Zie bijlage II"
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:Files\Service\TextExtraction\WordTextReaderScenarioTest::testAnEndnoteIsReadOnce
 
 ### Requirement: Nesting depth MUST be bounded
 
@@ -73,6 +80,7 @@ The reader walks the parsed XML tree recursively, so nesting depth MUST be bound
 - **GIVEN** a DOCX document whose elements are nested beyond the parser's depth limit
 - **WHEN** `extractWord` runs
 - **THEN** extraction completes without an unhandled error and returns null
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:Files\Service\TextExtraction\WordTextReaderScenarioTest::testABodyNestedPastTheLimitGivesNull
 
 ### Requirement: Deleted tracked changes and comments MUST NOT be read as document text
 
@@ -84,6 +92,7 @@ Text a tracked change deleted (`w:delText` in DOCX, the `text:tracked-changes` r
 - **WHEN** `extractWord` runs
 - **THEN** the flat output contains "Het bedrag is 15.000 euro."
 - **AND** it does not contain "12.000"
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:Files\Service\TextExtraction\WordTextReaderScenarioTest::testOnlyTheCurrentTextOfATrackedChangeIsRead
 
 ### Requirement: The reader MUST be selected from the input MIME / extension
 
@@ -100,18 +109,21 @@ When the MIME is generic or ambiguous, the reader MAY be selected from the file 
 - **GIVEN** an input with MIME `application/vnd.openxmlformats-officedocument.wordprocessingml.document`
 - **WHEN** `extractWord` selects the reader
 - **THEN** the `Word2007` reader is used
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\WordExtractorTest::testResolveWordReaderDocxMime
 
 #### Scenario: DOC selects the MsDoc reader
 
 - **GIVEN** an input with MIME `application/msword`
 - **WHEN** `extractWord` selects the reader
 - **THEN** the `MsDoc` reader is used
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\WordExtractorTest::testResolveWordReaderDocMime
 
 #### Scenario: ODT selects the ODText reader
 
 - **GIVEN** an input with MIME `application/vnd.oasis.opendocument.text`
 - **WHEN** `extractWord` selects the reader
 - **THEN** the `ODText` reader is used
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\WordExtractorTest::testResolveWordReaderOdtMime
 
 ### Requirement: ODT and DOC MUST be routed through the Word branch
 
@@ -121,6 +133,7 @@ When the MIME is generic or ambiguous, the reader MAY be selected from the file 
 
 - **WHEN** `isWordDocument('application/vnd.oasis.opendocument.text')` is evaluated
 - **THEN** it returns true
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:Service\TextExtractionWordMimeTest::testAnOdtIsAWordDocument
 
 #### Scenario: ODT input is dispatched to Word extraction and produces text
 
@@ -133,12 +146,14 @@ When the MIME is generic or ambiguous, the reader MAY be selected from the file 
 - **GIVEN** a legacy `.doc` file (mime `application/msword`) containing "Oud document", and an office server that converts DOC to DOCX
 - **WHEN** `extractWord` runs
 - **THEN** the DOC is converted to DOCX and the returned text contains "Oud document"
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\WordExtractorTest::testLegacyDocIsConvertedToDocxAndRead and OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\WordExtractorTest::testLegacyDocIsConvertedToText
 
 #### Scenario: DOC input without an office server
 
 - **GIVEN** a legacy `.doc` file and no provider that converts DOC
 - **WHEN** `extractWord` runs
 - **THEN** it returns null and logs, without document content, that legacy DOC is not supported
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\WordExtractorTest::testLegacyDocWithoutProviderGivesNull
 
 ### Requirement: Reader / load failure MUST return null gracefully, not throw fatally
 
@@ -151,12 +166,14 @@ When a document cannot be read (a corrupt package, a failed DOC conversion, or a
 - **THEN** the method returns null
 - **AND** the failure is logged
 - **AND** no exception propagates to abort the extraction run
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\WordExtractorTest::testAnUnreadablePackageIsLoggedWithoutItsContent
 
 #### Scenario: Empty document returns null
 
 - **GIVEN** a valid but text-empty Word document
 - **WHEN** `extractWord` runs
 - **THEN** the method returns null
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Files\Service\TextExtraction\DocumentExtractorTest::testAnEmptyDocumentReturnsNull
 
 ### Requirement: Failure logs MUST NOT contain document content (ADR-005)
 
@@ -168,6 +185,7 @@ Per ADR-005 ("NO PII in logs, error responses, or debug output"), log lines and 
 - **WHEN** `extractWord` logs the failure
 - **THEN** the log entry MUST NOT contain "Vertrouwelijk", "J. de Vries", or "123456782"
 - **AND** the log entry MAY contain the file ID, the MIME type, the reader name, and the exception class name
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\WordExtractorTest::testAnUnreadablePackageIsLoggedWithoutItsContent and OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\WordExtractorTest::testLegacyDocConversionFailureGivesNull
 
 ### Requirement: The change MUST NOT reduce DOCX output content nor affect non-Word files
 

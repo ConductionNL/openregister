@@ -102,7 +102,7 @@ class ObjectServiceRunForOrganisationAsAppTest extends TestCase {
 				AppPrincipalContext::principal(),
 				OrganisationContext::current(),
 				AnonymousEvaluationContext::isActive(),
-				SystemOperationContext::isActive(),
+				(new SystemOperationContext())->isActive(),
 				$this->current,
 			]
 		);
@@ -115,8 +115,8 @@ class ObjectServiceRunForOrganisationAsAppTest extends TestCase {
 	}//end testTheCallableActsForTheOrganisationAsTheAppWithoutAUser()
 
 	public function testTheSystemScopeYieldsInsideTheContext(): void {
-		$inside = SystemOperationContext::run(
-			fn (): bool => $this->service->runForOrganisationAsApp('portaliq', 'org-a', static fn (): bool => SystemOperationContext::isActive())
+		$inside = (new SystemOperationContext())->run(
+			fn (): bool => $this->service->runForOrganisationAsApp('portaliq', 'org-a', static fn (): bool => (new SystemOperationContext())->isActive())
 		);
 
 		$this->assertFalse($inside);

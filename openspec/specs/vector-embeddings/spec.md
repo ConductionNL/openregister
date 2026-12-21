@@ -327,6 +327,7 @@ Any failure MUST be re-wrapped as `Vector storage failed: {message}` before bein
 - **GIVEN** input `"hello\x00world\t\t\nfoo"`
 - **WHEN** `VectorStorageHandler::sanitizeText(...)` is invoked
 - **THEN** the output MUST equal `"helloworld foo"` (NUL byte removed, tab+newline collapsed to single space, trimmed)
+- @e2e exclude covered by tests/Unit/Search/Service/Vectorization/Handlers/VectorStorageHandlerStoreBehaviourTest.php::testSanitizeTextOnTheSpecInput (phpunit)
 
 ### Requirement: The system MUST expose database vector statistics and surface embedding-model rotation needs over the LLM settings routes
 

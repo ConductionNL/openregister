@@ -51,6 +51,7 @@ A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?in
 - **GIVEN** anonymiq not installed
 - **WHEN** detection runs on an image
 - **THEN** the run records `objectDetection: not-run` with the reason `not-installed`
+- @e2e exclude the recorded detection outcome, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\ImageSeamValuesTest::testNoDetectorThatRanMeansObjectDetectionNotRun
 
 ### Requirement: Decided regions are burned into the pixels (REQ-AIS-003)
 
@@ -66,6 +67,7 @@ A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?in
 - **GIVEN** a scanned PDF with a decided region on page 1
 - **WHEN** it is anonymised
 - **THEN** the page's image XObject is replaced by a burned raster, the original image stream is absent from the output, and no annotation is added
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\ImageRedactionServiceTest::testAnImageOnlyPdfPageIsBurnedNotOverlaid
 
 ### Requirement: Every redaction path reaches the seam (REQ-AIS-004)
 
@@ -76,6 +78,7 @@ A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?in
 - **GIVEN** a PDF with a decided text entity and a decided image region
 - **WHEN** `FileService::anonymizeDocument()` is called the way `DocumentRedactor` calls it
 - **THEN** the text is replaced and the region is burned in one output file
+- @e2e exclude covered by tests/Unit/Service/FileServiceImageRouteTest.php::testADirectServiceCallBurnsImageRegions and tests/Unit/Service/FileServiceImageRouteTest.php::testTheReleasesPositionalEntityListBurnsTheRegionsToo (phpunit)
 
 ### Requirement: A born-digital PDF's embedded images reach the detectors (REQ-AIS-005)
 
@@ -99,18 +102,21 @@ Detection SHALL hand every installed detector the image of each PDF page that ho
 - **GIVEN** a PDF page image written as `/ColorSpace 7 0 R`, object 7 holding `[/ICCBased 6 0 R]` (as PyMuPDF and many other producers write it)
 - **WHEN** its page images are read and a region on it is burned
 - **THEN** the colour space is read through object 7, the page image reaches the detectors and the region is burned; a reference to a missing object is still refused
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\PdfImageBurnerTest::testAnIndirectIccColourSpaceIsReadThroughItsObject
 
 #### Scenario: a JPEG wrapped in ASCII85 is read
 
 - **GIVEN** a PDF page image whose filters are `[/ASCII85Decode /DCTDecode]` (reportlab's default for a JPEG)
 - **WHEN** its page images are read and a region on it is burned
 - **THEN** the ASCII85 text is decoded before the JPEG, the page image reaches the detectors and the region is burned; ASCII85 that does not decode is refused with that reason
+- @e2e exclude PDF processing on the server, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\PdfImageBurnerTest::testAnAscii85WrappedJpegIsReadAndBurned and phpunit:OCA\OpenRegister\Tests\Unit\Service\File\PdfImageBurnerTest::testAscii85DecodesTheReferenceForms
 
 #### Scenario: a page with several images is skipped with its reason
 
 - **GIVEN** a PDF page holding no image or more than one
 - **WHEN** its page images are read
 - **THEN** the page is listed as skipped with the number of images it holds, and no image of it is handed to a detector
+- @e2e exclude PDF processing on the server, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\PdfImageBurnerTest::testAPageWithTwoImagesIsSkippedWithItsCount and phpunit:OCA\OpenRegister\Tests\Unit\Service\File\PdfImageBurnerTest::testAPageWithoutAnImageIsSkippedWithItsReason
 
 ### Requirement: A scan's OCR text layer places its findings on the page image (REQ-AIS-006)
 
@@ -127,9 +133,11 @@ For a PDF without stored OCR words, locating the text findings SHALL read the te
 - **GIVEN** a scan whose OCR layer places a BSN one glyph to the right of where its first digit is drawn (Tesseract does this)
 - **WHEN** the BSN is burned
 - **THEN** the word's box reaches one character width left of the layer's start, so no digit stays readable
+- @e2e exclude covered by tests/Unit/Service/File/PdfTextLayerWordsTest.php::testAWordsBoxReachesOneCharacterBeforeWhereTheLayerPutsIt (phpunit)
 
 #### Scenario: a born-digital page gets no box
 
 - **GIVEN** a PDF page with text and no image, or with an image that does not cover the page
 - **WHEN** its text-layer words are read
 - **THEN** it gives no words, and its findings are only replaced as text
+- @e2e exclude PDF processing on the server, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\PdfScanPageDirectTest::testNoOrSeveralImagesIsNoScan and phpunit:OCA\OpenRegister\Tests\Unit\Service\File\PdfScanPageDirectTest::testAnImageNotCoveringThePageIsNoScan

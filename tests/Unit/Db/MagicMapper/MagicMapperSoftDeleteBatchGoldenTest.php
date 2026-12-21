@@ -133,7 +133,7 @@ class MagicMapperSoftDeleteBatchGoldenTest extends TestCase {
 		$actual = [];
 		foreach ($this->scenarios() as $name => $scenario) {
 			$actual[$name] = $this->run_($scenario);
-			$actual[$name . ' / system operation'] = SystemOperationContext::run(fn (): array => $this->run_($scenario));
+			$actual[$name . ' / system operation'] = (new SystemOperationContext())->run(fn (): array => $this->run_($scenario));
 		}
 
 		if (getenv('UPDATE_GOLDEN') === '1') {

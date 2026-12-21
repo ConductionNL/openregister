@@ -60,6 +60,9 @@ class OAuth2StateServiceTest extends TestCase {
 		$this->assertSame($issued['verifier'], $redeemed['verifier']);
 	}
 
+	/**
+	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-the-state-value-is-signed-single-use-and-short-lived
+	 */
 	public function testAReplayedStateIsRefused(): void {
 		$service = $this->makeService();
 		$issued = $service->issue(claims: ['u' => 'alice', 'p' => 'mastodon']);
@@ -68,6 +71,9 @@ class OAuth2StateServiceTest extends TestCase {
 		$this->assertNull($service->consume(state: $issued['state']), 'the second must be refused');
 	}
 
+	/**
+	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-the-state-value-is-signed-single-use-and-short-lived
+	 */
 	public function testATamperedStateIsRefused(): void {
 		$service = $this->makeService();
 		$issued = $service->issue(claims: ['u' => 'alice', 'p' => 'mastodon']);

@@ -208,7 +208,7 @@
       "id": "audit-trails",
       "route": "/audit-trails",
       "type": "custom",
-      "title": "Audit Trails",
+      "title": "Audit trails",
       "component": "AuditTrailIndex",
       "config": {
         "documentationUrl": "https://openregister.conduction.nl/docs/Features/observability/"
@@ -219,7 +219,7 @@
       "id": "search-trails",
       "route": "/search-trails",
       "type": "custom",
-      "title": "Search Trails",
+      "title": "Search trails",
       "component": "SearchTrailIndex",
       "_note": "Search-log viewer over OR's search-trail store; the built-in logs page is not adopted in this shell-swap change."
     },
@@ -826,14 +826,14 @@
         },
         {
           "id": "AuditTrails",
-          "label": "Audit Trails",
+          "label": "Audit trails",
           "icon": "History",
           "route": "audit-trails",
           "order": 97
         },
         {
           "id": "SearchTrails",
-          "label": "Search Trails",
+          "label": "Search trails",
           "icon": "Magnify",
           "route": "search-trails",
           "order": 98

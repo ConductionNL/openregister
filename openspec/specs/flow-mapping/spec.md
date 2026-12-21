@@ -49,6 +49,7 @@ nothing is indistinguishable from one that ran.
 #### Scenario: An unresolvable mapping fails the step
 - **WHEN** an `openregister.map` step names a mapping that does not exist
 - **THEN** the step is recorded as failed with the mapping's identifier in the message, and the items are NOT passed through unchanged.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\MapNodeTest::testAnUnresolvableMappingFailsRatherThanPassingThrough
 
 #### Scenario: Mapping is available to every app's flows
 - **WHEN** a flow owned by `openconnector` or `hermiq` uses `openregister.map`

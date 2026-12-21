@@ -27,6 +27,7 @@ bulk path does not have:
 - **GIVEN** an object-write step with `operation: "update"` and `bulk: true`
 - **WHEN** the flow is validated
 - **THEN** validation fails naming bulk's create/upsert-only support
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectWriteNodeTest.php::testBulkIsRefusedWhereItsSemanticsAreNarrower (phpunit)
 
 #### Scenario: A bulk upsert without replace is refused
 
@@ -34,6 +35,7 @@ bulk path does not have:
   a uuid match, and no `replace`
 - **WHEN** the flow is validated
 - **THEN** validation fails saying the bulk path cannot patch
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectWriteNodeTest.php::testBulkIsRefusedWhereItsSemanticsAreNarrower (phpunit)
 
 ### Requirement: Bulk row identity is decided client-side
 
@@ -50,6 +52,7 @@ without re-reading.
 - **WHEN** the step executes
 - **THEN** three rows are sent in one `saveObjects()` call, each with a
   distinct generated `id`, and each output item carries that id as `uuid`
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectWriteNodeTest.php::testABulkCreateIsOneCallWithOneOwnedRowPerItem (phpunit)
 
 ### Requirement: A bulk result with rejected rows fails the step loudly
 
@@ -65,3 +68,4 @@ against the page size before anything is written.
 - **WHEN** the step executes
 - **THEN** it fails before calling `saveObjects()` and says nothing was
   written
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectWriteNodeTest.php::testABulkPageOverTheCapWritesNothing (phpunit)

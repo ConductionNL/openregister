@@ -176,6 +176,9 @@ class FlowEngineTest extends TestCase {
 		$this->assertArrayNotHasKey('produced', $result['log'][1]);
 	}//end testAFailedStepRecordsNoDelta()
 
+	/**
+	 * @spec openspec/specs/flow-step-log-lines/spec.md#scenario-a-failed-step-still-says-when-it-started
+	 */
 	public function testEveryStepEntryCarriesWhenItStarted(): void {
 		$before = microtime(true);
 		$result = $this->runFlow($this->linearFlow(), new RecordingDispatcher(failOn: 'second'));
@@ -470,6 +473,9 @@ class FlowEngineTest extends TestCase {
 		$this->assertSame(FlowEngine::STATUS_COMPLETED, $result['status']);
 	}//end testAPinnedStepThatWouldHaveFailedStillSucceeds()
 
+	/**
+	 * @spec openspec/specs/flow-per-item-routing/spec.md#scenario-a-router-splits-its-items-across-branches
+	 */
 	public function testPerItemRoutingSendsEachItemDownItsTaggedBranch(): void {
 		// A router edge start -> [high, low], then a step off each. The router
 		// tags n>5 for 'high', the rest for 'low'. Each branch must see only its
@@ -533,8 +539,12 @@ class FlowEngineTest extends TestCase {
 		$this->assertSame([1, 3], array_map(static fn (array $i): int => $i['json']['n'], $router->seenItems['low']));
 		// The routing tag does not linger on the items the branch step sees.
 		$this->assertArrayNotHasKey('output', $router->seenItems['high'][0]);
+		$this->assertArrayNotHasKey('output', $router->seenItems['low'][0]);
 	}//end testPerItemRoutingSendsEachItemDownItsTaggedBranch()
 
+	/**
+	 * @spec openspec/specs/flow-per-item-routing/spec.md#requirement-a-step-can-route-each-item-to-its-own-output-req-pir-001
+	 */
 	public function testAnUntaggedSplitStillBroadcastsToEveryBranch(): void {
 		// The no-regression guarantee: a fork whose items carry no output tag
 		// delivers every item to every branch, exactly as before per-item routing.

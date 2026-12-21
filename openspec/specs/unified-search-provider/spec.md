@@ -106,16 +106,19 @@ return an empty result set.
 - AND an `internal-note` object matches the term `reorganisatie`
 - WHEN a user with full RBAC grants searches for `reorganisatie`
 - THEN no `internal-note` object is in the results
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testNonSearchableSchemasConstrainedToAllowList
 
 #### Scenario: Default schemas remain searchable
 - GIVEN a newly created schema with no explicit `searchable` value
 - WHEN its objects match a search term
 - THEN they appear in unified search (default is `true`)
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testDefaultSchemasRemainSearchable
 
 #### Scenario: Explicit schema filter cannot bypass opt-out
 - GIVEN schema `internal-note` (id 17) has `searchable = false`
 - WHEN a search is performed with the custom filter `schema=17`
 - THEN the provider returns an empty result set
+- @e2e exclude covered by tests/Unit/Search/ObjectsProviderTest.php::testExplicitSchemaFilterCannotBypassOptOut (phpunit)
 
 ### Requirement: The provider MUST bound the number of schemas one pipeline query spans
 
@@ -136,16 +139,19 @@ Raising the database setting is not the fix.
 - GIVEN 120 searchable schemas
 - WHEN a user searches for `Dakkapel`
 - THEN the provider issues three pipeline queries, none spanning more than 50 schemas, together covering every searchable schema exactly once
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testManySchemasAreSearchedInBoundedChunks
 
 #### Scenario: Chunk pages are merged in pipeline order
 - GIVEN two chunks answer rows in their own order and one row carries a higher relevance
 - WHEN the first page of three is handled
 - THEN the entries are the most relevant row first, then the rest by uuid, cut at three, with cursor `3`
+- @e2e exclude covered by tests/Unit/Search/ObjectsProviderTest.php::testChunkPagesAreMergedInPipelineOrderAndSliced (phpunit)
 
 #### Scenario: A failed chunk does not blank the section
 - GIVEN one chunk's query fails with `out of shared memory`
 - WHEN a user searches
 - THEN an error naming the chunk and its schema ids is logged and the other chunk's rows are returned
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testAFailedChunkIsLoggedAsAnErrorAndTheOthersStillAnswer
 
 ### Requirement: Results MUST be labeled per owning app and register
 
@@ -161,22 +167,26 @@ starts with `Open Register · {Register title} · {Schema title}`.
 - WHEN a search returns a client object
 - THEN the entry icon is pipelinq's registered icon (rounded)
 - AND the subline starts with `Pipelinq · `
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testClaimedResultCarriesAppLabelAndRoundedIcon
 
 #### Scenario: Display name defaults to the app id
 - GIVEN procest registered `case-management::case` without a `displayName`
 - WHEN a search returns a case object
 - THEN the subline starts with `procest · `
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testDisplayNameDefaultsAreOwnerLabel
 
 #### Scenario: Unclaimed result keeps the OpenRegister label
 - GIVEN no app has claimed `case-management::audit-log`
 - WHEN a search returns an `audit-log` object
 - THEN the entry icon is `icon-openregister`
 - AND the subline starts with `Open Register · `
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testUnclaimedResultKeepsOpenRegisterLabel
 
 #### Scenario: Mixed result page labels every entry by its own owner
 - GIVEN one matching object each from `pipelinq::client` (claimed), `case-management::case` (claimed), and `case-management::audit-log` (unclaimed)
 - WHEN a single search returns all three
 - THEN each entry carries its own owner's label and icon independently
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testMixedPageLabelsEachEntryByItsOwner
 
 ### Requirement: Result URLs MUST deep-link to the owning app's object detail route
 
@@ -193,11 +203,13 @@ second declaration mechanism.
 - GIVEN pipelinq registered `urlTemplate: '/apps/pipelinq/#/clients/{uuid}'` for `pipelinq::client`
 - WHEN a search returns the client object with UUID `abc-123`
 - THEN the entry URL is `/apps/pipelinq/#/clients/abc-123`
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ObjectsProviderTest::testAClaimedHitLinksToTheConsumingAppsPage
 
 #### Scenario: Unclaimed result links to OpenRegister's object view
 - GIVEN no registration exists for the matched object's (register, schema) pair
 - WHEN the entry is built
 - THEN its URL is the `openregister.ui.objectDetail` route for that register, schema, and UUID
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testUnclaimedResultUrlFallsBackToTheObjectPage
 
 ### Requirement: A deep-link template may name an object property
 
@@ -214,11 +226,13 @@ offered as a link value.
 - AND a matched object carries `case: "c-42"`
 - WHEN the entry is built
 - THEN its URL is `/apps/dossiq/cases/c-42`
+- @e2e exclude covered by tests/Unit/Service/Search/ObjectSearchResultFormatterTest.php::testADeepLinkTemplateCanNameAnOwnProperty (phpunit)
 
 #### Scenario: A property cannot override the metadata
 - GIVEN a matched object carries a property named `uuid` with another value
 - WHEN the entry is built
 - THEN `{uuid}` is filled from the object's `@self.id`
+- @e2e exclude covered by tests/Unit/Service/Search/ObjectSearchResultFormatterTest.php::testMetadataWinsOverAnOwnPropertyOfTheSameName (phpunit)
 
 ### Requirement: Result sublines MUST contain an excerpt of the matched content
 
@@ -237,11 +251,13 @@ security applies to excerpt content.
 - GIVEN an object whose `notes` field contains `…afspraak met mevrouw Jansen over de vergunning…`
 - WHEN a user searches for `Jansen`
 - THEN the entry subline ends with an ellipsised fragment containing the verbatim substring `Jansen`
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testExcerptAroundMatchedTerm
 
 #### Scenario: Fallback when the match is not in a string field
 - GIVEN an object matched on a numeric field and having `summary = 'Kapvergunning eik Kerkstraat'`
 - WHEN the entry is built
 - THEN the subline excerpt is `Kapvergunning eik Kerkstraat`
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testExcerptFallsBackToSummaryWhenMatchNotInString
 
 #### Scenario: Field-level security redacts excerpt sources
 - GIVEN a field hidden from the searching user by field-level security contains the matched term
@@ -282,6 +298,7 @@ never a bare chunk.
 - **AND** an entitled user searching the same term DOES get it — both in one
   test, because a content search that matched nothing at all would satisfy the
   refusal by itself
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ContentSearchFileHitsTest::testTheSameFileTextIsAHitForAReaderAndNoneForAnOutsider
 
 ### Requirement: Excerpts MUST continue to derive from the rendered object
 
@@ -331,16 +348,19 @@ the next-offset cursor when a full page was returned, or
 - GIVEN 60 objects match the term
 - WHEN the first search request (no cursor) is handled
 - THEN 25 entries are returned with a paginated result carrying cursor `25`
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testFullFirstPageReturnsCursor
 
 #### Scenario: Requesting the next page continues without duplicates
 - GIVEN the previous page returned cursor `25`
 - WHEN the search is repeated with cursor `25`
 - THEN entries 26–50 are returned and no UUID from the first page reappears
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testSecondPageUsesCursorOffset
 
 #### Scenario: Short page completes the result
 - GIVEN 10 objects match the term
 - WHEN the first page is handled
 - THEN all 10 entries are returned as a complete (non-paginated) result
+- @e2e exclude asserted on the provider the Nextcloud search bar calls; asserted by phpunit:Search\ObjectsProviderTest::testShortPageCompletesResult
 
 ### Requirement: Cross-schema search MUST resolve each schema's owning register correctly
 
@@ -392,12 +412,14 @@ tables when that would exceed a database limit.
 - WHEN a user with the right to read it searches for `bestemmingsplan`
 - THEN the object is returned
 - AND the query does not raise the 1664-column (`54011`) or >1000-expression `IN` errors
+- @e2e exclude asserted on the provider the Nextcloud search bar calls; asserted by phpunit:Search\ObjectsProviderTest::testManySchemasAreSearchedInBoundedChunks
 
 #### Scenario: Results are ordered and paginated across batches
 - GIVEN matching objects exist across schemas spread over multiple batches
 - WHEN the first page of results is requested
 - THEN the page contains the top-ranked matches across all batches in relevance order
 - AND requesting the next page continues without duplicating earlier entries
+- @e2e exclude asserted on the provider the Nextcloud search bar calls; asserted by phpunit:Search\ObjectsProviderTest::testChunkPagesAreMergedInPipelineOrderAndSliced and Search\ObjectsProviderTest::testSecondPageAcrossChunksSlicesTheMergedHead
 
 #### Scenario: Only searchable schemas with an existing table are queried
 - GIVEN schema `internal-note` has `searchable = false`
@@ -414,6 +436,7 @@ OpenRegister SHALL register a unified-search provider for flow tasks. For a term
 - **GIVEN** a task "Terugbellen mevrouw Jansen" assigned to the caseworker
 - **WHEN** the caseworker searches "terugbellen jansen" in Nextcloud's search bar
 - **THEN** the Tasks section lists the task, and the result opens its task page
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\FlowTasksProviderTest::testAMatchIsListedWithItsSublineAndPage
 
 ### Requirement: A flow task search result names the task and opens it
 
@@ -424,6 +447,7 @@ Each result SHALL carry the task title, a subline with state, due date and the s
 - **GIVEN** a task whose subject belongs to an app that registered a task route in the deep link registry
 - **WHEN** the task is found
 - **THEN** the result links to that app's route
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\FlowTasksProviderTest::testAnAppsOwnTaskRouteWins
 
 ### Requirement: Flow task search never shows more than the inbox
 
@@ -434,6 +458,7 @@ The provider SHALL NOT return a task the inbox would not show the user, an admin
 - **GIVEN** a task assigned to another user, not offered to any of the searcher's groups and not watched by the searcher
 - **WHEN** the searcher searches its exact title
 - **THEN** the Tasks section does not list it
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\FlowTasksProviderTest::testTheInboxQueryIsTheAccessRule
 
 ### Requirement: The provider searches file content beside object data
 
@@ -449,6 +474,7 @@ hits.
 - **GIVEN** an object of a searchable schema with an attached text file containing "waterschapsheffing" and no object field containing that word
 - **WHEN** the user searches "waterschapsheffing"
 - **THEN** the result list holds one hit of kind `file` naming the file and linking to the object
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ContentSearchFileHitsTest::testAWordOnlyInsideAnAttachedFileIsOneFileHitLinkingToTheObject
 
 #### Scenario: a file hit names its passage and its owning object apart
 
@@ -456,6 +482,7 @@ hits.
 - **WHEN** a client reads the hit's attributes
 - **THEN** `excerpt` holds the matching passage alone, without the owner's title
 - **AND** `object`, `register` and `schema` name the object the file is attached to, so an app listing its own records puts the passage on that record's row (dossiq#6607)
+- @e2e exclude a hit's attributes, no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ContentSearchFileHitsTest::testAWordOnlyInsideAnAttachedFileIsOneFileHitLinkingToTheObject
 
 ### Requirement: The provider accepts scopes and advertises them
 
@@ -469,6 +496,7 @@ advertise the scopes available to the current user in its OCS capability.
 - **GIVEN** two searchable schemas `case` and `contact` each holding an object titled "Vergunning"
 - **WHEN** the user searches "Vergunning" with scope `schema:case`
 - **THEN** only the `case` hit is returned
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Search\SearchScopesTest::testASchemaScopeHidesTheOtherSchemas
 
 ### Requirement: The same contract holds with and without a search backend
 
@@ -481,6 +509,7 @@ table when none is, and SHALL name the backend used in the response.
 - **GIVEN** an instance with no search backend configured and an object with an attached file containing "dijkgraaf"
 - **WHEN** the user searches "dijkgraaf"
 - **THEN** a file hit is returned and the response names the database backend
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ContentSearchFileHitsTest::testAWordOnlyInsideAnAttachedFileIsOneFileHitLinkingToTheObject (backend database)
 
 ### Requirement: Timeline entries are searched across objects (REQ-TER-006)
 
@@ -495,18 +524,21 @@ both the object and the entry.
 - **GIVEN** entries on three objects mentioning one subject
 - **WHEN** a user who may read all three searches for it
 - **THEN** three entry hits are returned, each naming its object
+- @e2e exclude covered by tests/Unit/Notifications/Service/Timeline/TimelineEntrySearchServiceTest.php::testAWooRequestFindsEveryMentionOfASubject (phpunit)
 
 #### Scenario: an internal entry stays out of a public reader's results
 
 - **GIVEN** an internal entry matching a term
 - **WHEN** a subject-scoped portal reader searches for it
 - **THEN** it is not returned
+- @e2e exclude covered by tests/Unit/Notifications/Service/Timeline/TimelineEntrySearchServiceTest.php::testAnInternalEntryStaysOutOfAPublicReadersResults (phpunit)
 
 #### Scenario: an entry on an unreadable object is absent
 
 - **GIVEN** an entry matching a term on an object the searcher may not read
 - **WHEN** they search
 - **THEN** it is not returned
+- @e2e exclude covered by tests/Unit/Notifications/Service/Timeline/TimelineEntrySearchServiceTest.php::testAnEntryOnAnUnreadableObjectIsAbsent (phpunit)
 
 ### Requirement: A claiming app has its own search provider identity (REQ-PSP-001)
 
@@ -521,12 +553,14 @@ An unclaimed pair SHALL keep the OpenRegister identity.
 - **GIVEN** two apps each claiming their own register and schema
 - **WHEN** a user searches within the first app's provider
 - **THEN** only objects of that app's claimed pairs are returned
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ObjectsProviderTest::testSearchingWithinOneIdentityReturnsOnlyThatAppsPairs
 
 #### Scenario: an unclaimed pair is unchanged
 
 - **GIVEN** a register and schema no app claims
 - **WHEN** a user searches everything
 - **THEN** its objects appear under the OpenRegister identity, as before
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ObjectsProviderTest::testAnUnclaimedPairKeepsTheOpenRegisterIdentity
 
 ### Requirement: A schema declares its result title, subline and ordering date (REQ-PSP-002)
 
@@ -539,12 +573,14 @@ a schema declares none, the provider SHALL keep its current derivation.
 - **GIVEN** a schema declaring a title property and a subline property
 - **WHEN** one of its objects matches a search
 - **THEN** the entry shows those values
+- @e2e exclude covered by tests/Unit/Service/Search/SearchResultDeclarationTest.php::testACaseReadsAsACaseInTheSearchBar (phpunit)
 
 #### Scenario: an undeclared schema behaves as today
 
 - **GIVEN** a schema declaring none of the three
 - **WHEN** one of its objects matches
 - **THEN** the entry is built exactly as before this change
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Search\SearchResultDeclarationTest::testAnUndeclaredSchemaBuildsTheEntryExactlyAsBefore
 
 ### Requirement: Unified search MUST ask a per-object index which schemas can hold a hit when it is enabled
 
@@ -568,16 +604,19 @@ returns less during rollout or backfill.
 - **WHEN** a user searches a term that only objects of one schema match
 - **THEN** the provider asks the index once and opens only that schema's table
 - **AND** the search of that table still runs with RBAC and tenant isolation on
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ObjectsProviderTest::testTheIndexNarrowsTheSchemasSearchedAndKeepsRbac
 
 #### Scenario: Provider falls back when the index is off or incomplete
 - **GIVEN** the search index is disabled, or a schema is not yet backfilled
 - **WHEN** a user searches a matching term
 - **THEN** the provider searches every searchable schema (or the uncovered one) via the magic-table path
+- @e2e exclude the narrowing has no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Search\SearchIndex\SearchIndexNarrowingTest::testFallsBackWithoutAskingTheIndex and OCA\OpenRegister\Tests\Unit\Service\Search\SearchIndex\SearchIndexNarrowingTest::testKeepsCandidatesAndUncoveredSchemasInOrder
 
 #### Scenario: A synonym the index cannot see keeps every schema
 - **GIVEN** the administered dictionary expands the term with a synonym
 - **WHEN** a user searches that term
 - **THEN** the provider does not narrow by the index
+- @e2e exclude the narrowing has no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Search\SearchIndex\SearchIndexNarrowingTest::testASynonymTermIsNotNarrowed
 
 ### Requirement: Unified search MUST return results on magic-table storage
 

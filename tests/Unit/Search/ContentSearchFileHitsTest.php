@@ -403,6 +403,27 @@ final class ContentSearchFileHitsTest extends TestCase {
 		$this->assertSame([], $this->entries(provider: $provider, filters: ['term' => 'geheim']));
 	}//end testAFileOfAnUnreadableOrUnsearchableObjectIsNotAHit()
 
+	/**
+	 * The same file text is a hit for a reader of its object and none for a user who may not read it.
+	 *
+	 * Both halves in one test: a content search that matched nothing at all would satisfy the refusal alone.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-unified-search-provider-must-search-extracted-file-text
+	 */
+	public function testTheSameFileTextIsAHitForAReaderAndNoneForAnOutsider(): void {
+		$chunks = [self::chunk(fileId: 70, text: 'waterschapsheffing')];
+		$owners = [70 => 'zaak-1'];
+
+		$entitled = $this->entries(
+			provider: $this->provider(chunks: $chunks, owners: $owners, readable: ['zaak-1' => self::object(uuid: 'zaak-1')]),
+			filters: ['term' => 'waterschapsheffing']
+		);
+		$this->assertSame(['aanslag-70.txt'], array_column($entitled, 'title'));
+
+		$outsider = $this->entries(provider: $this->provider(chunks: $chunks, owners: $owners, readable: []), filters: ['term' => 'waterschapsheffing']);
+		$this->assertSame([], $outsider);
+	}//end testTheSameFileTextIsAHitForAReaderAndNoneForAnOutsider()
+
 	public function testAFileOfATrashedObjectIsNotAHit(): void {
 		$trashed = self::object(uuid: 'zaak-1', schema: 5);
 		$trashed->setDeleted(['deletedBy' => 'lars', 'deleted' => '2026-12-01T10:00:00+00:00']);

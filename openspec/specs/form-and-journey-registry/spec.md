@@ -22,6 +22,7 @@ the journey writes to. The visitor SHALL see a confirmation, and SHALL NOT see o
 - **GIVEN** a form whose journey declares an access other than `anonymous`
 - **WHEN** a visitor without an account opens its public address
 - **THEN** the form is not shown and nothing is written
+- @e2e exclude covered by tests/Unit/Service/Form/PublicFormDefinitionTest.php::testAFormThatNeedsAnAccountStaysClosed (phpunit)
 
 ### Requirement: A form body MUST validate through the canonical manifest validator
 

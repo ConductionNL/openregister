@@ -184,7 +184,7 @@ class FolderManagementHandlerSystemContextTest extends TestCase {
 
 		$this->auditTrailMapper->expects($this->never())->method('insert');
 
-		$resolved = SystemOperationContext::run(
+		$resolved = (new SystemOperationContext())->run(
 			fn (): Folder => $this->handler->assertFolderIsAccessible(check: new FolderAccessCheck(folderId: '42'))
 		);
 
@@ -208,7 +208,7 @@ class FolderManagementHandlerSystemContextTest extends TestCase {
 		$this->auditTrailMapper->expects($this->once())->method('insert');
 		$this->expectException(FolderAccessDeniedException::class);
 
-		SystemOperationContext::run(
+		(new SystemOperationContext())->run(
 			fn (): Folder => $this->handler->assertFolderIsAccessible(check: new FolderAccessCheck(folderId: '77'))
 		);
 

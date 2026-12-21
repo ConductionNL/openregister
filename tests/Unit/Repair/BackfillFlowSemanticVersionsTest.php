@@ -180,6 +180,8 @@ final class BackfillFlowSemanticVersionsTest extends TestCase {
 	 * Published versions are numbered 1.0.0, 1.1.0, 1.2.0 in ordinal order.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#scenario-a-back-filled-version-says-it-was-back-filled
 	 */
 	public function testPublishedVersionsAreNumberedInOrdinalOrder(): void {
 		$this->flows = [$this->flow('flow-a')];

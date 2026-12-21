@@ -272,7 +272,7 @@ class PermissionHandlerDraftRuleTest extends TestCase {
 		$draft = $this->object(status: 'draft');
 		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $this->schema(), action: 'update'))->askedBy(userId: null, objectOwner: 'alice')->about(object: $draft, register: null), _rbac: false));
 		$this->assertTrue(
-			SystemOperationContext::run(fn (): bool => $handler->hasPermission(ask: (new PermissionAsk(schema: $this->schema(), action: 'update'))->askedBy(userId: null, objectOwner: 'alice')->about(object: $draft, register: null)))
+			(new SystemOperationContext())->run(fn (): bool => $handler->hasPermission(ask: (new PermissionAsk(schema: $this->schema(), action: 'update'))->askedBy(userId: null, objectOwner: 'alice')->about(object: $draft, register: null)))
 		);
 	}//end testRbacOffAndTheSystemContextPass()
 

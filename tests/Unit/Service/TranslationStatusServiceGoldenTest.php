@@ -18,6 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Db\Translation\LanguageCoverageCheck;
 use OCA\OpenRegister\Db\TranslationEdit;
 use OCA\OpenRegister\Db\TranslationFilter;
@@ -32,6 +33,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 /**
  * Pins the current observable behaviour of TranslationStatusService.
@@ -106,6 +108,9 @@ class TranslationStatusServiceGoldenTest extends TestCase {
 		$this->service->setStatus(new TranslationSlot('u1', 'title', 'en'), Translation::STATUS_APPROVED);
 	}//end testSetStatusRejectsMissingSlot()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-promote-a-translation-slot-s-status
+	 */
 	public function testSetStatusUpsertsExistingValueWithSessionTranslator(): void {
 		$existing = $this->row('u1', 'title', 'en', 'Hello');
 		$saved = $this->row('u1', 'title', 'en', 'Hello');
@@ -131,12 +136,18 @@ class TranslationStatusServiceGoldenTest extends TestCase {
 		$this->service->setStatus(new TranslationSlot('u1', 'title', 'en'), Translation::STATUS_DRAFT);
 	}//end testSetStatusWithoutUserPassesNullTranslator()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-per-object-completeness-ratio-per-language
+	 */
 	public function testCompletenessEmptyWhenNoTranslatableProperties(): void {
 		$this->handler->method('getTranslatableProperties')->willReturn([]);
 		$this->mapper->expects($this->never())->method('getCompletenessByObject');
 		$this->assertSame([], $this->service->completenessForObject('u1', new Schema()));
 	}//end testCompletenessEmptyWhenNoTranslatableProperties()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-per-object-completeness-ratio-per-language
+	 */
 	public function testCompletenessRatiosCapAndRound(): void {
 		$this->handler->method('getTranslatableProperties')->willReturn(['a', 'b', 'c']);
 		$this->mapper->method('getCompletenessByObject')->with('u1')->willReturn(['nl' => 3, 'en' => 1, 'de' => 5]);
@@ -150,6 +161,41 @@ class TranslationStatusServiceGoldenTest extends TestCase {
 			$this->service->completenessForObject('u1', new Schema())
 		);
 	}//end testCompletenessRatiosCapAndRound()
+
+	/**
+	 * Only the translatable properties count: five properties, three translatable, so the total is three.
+	 *
+	 * Uses the real TranslationHandler, so a non-translatable property counted into
+	 * the total would lower every ratio.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-completeness-excludes-non-translatable-properties
+	 *
+	 * @return void
+	 */
+	public function testCompletenessCountsOnlyTheTranslatableProperties(): void {
+		$schema = new Schema();
+		$schema->setProperties([
+			'titel' => ['type' => 'string', 'translatable' => true],
+			'omschrijving' => ['type' => 'string', 'translatable' => true],
+			'toelichting' => ['type' => 'string', 'translatable' => true],
+			'zaaknummer' => ['type' => 'string'],
+			'bedrag' => ['type' => 'number', 'translatable' => false],
+		]);
+		$service = new TranslationStatusService(
+			$this->mapper,
+			new TranslationHandler($this->createMock(RequestLanguagesInterface::class), $this->createMock(LoggerInterface::class)),
+			$this->session
+		);
+		$this->mapper->method('getCompletenessByObject')->with('u1')->willReturn(['nl' => 3, 'en' => 2]);
+
+		$this->assertSame(
+			[
+				'nl' => ['translated' => 3, 'total' => 3, 'ratio' => 1.0],
+				'en' => ['translated' => 2, 'total' => 3, 'ratio' => 0.67],
+			],
+			$service->completenessForObject('u1', $schema)
+		);
+	}//end testCompletenessCountsOnlyTheTranslatableProperties()
 
 	/**
 	 * @spec openspec/specs/register-i18n/spec.md
@@ -186,6 +232,9 @@ class TranslationStatusServiceGoldenTest extends TestCase {
 		$this->assertSame([], $this->service->completenessForObjects([], new Schema()));
 	}//end testCompletenessOfNoObjectsAsksNothing()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-search-and-missing-language-discovery
+	 */
 	public function testSearchForwardsEveryFilterAndSerialises(): void {
 		$rows = [$this->row('u1', 'title', 'en', 'Hi', 'nl')];
 		$this->mapper->expects($this->once())->method('search')
@@ -250,6 +299,9 @@ class TranslationStatusServiceGoldenTest extends TestCase {
 		$this->assertNull($result[1]['sourceValue']);
 	}//end testSearchWithSourceValuesRetriesNullLookups()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-search-and-missing-language-discovery
+	 */
 	public function testFindObjectsMissingLanguageUsesTranslatableProperties(): void {
 		$schema = new Schema();
 		$this->handler->method('getTranslatableProperties')->with($schema)->willReturn(['title']);

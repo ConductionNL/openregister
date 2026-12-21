@@ -257,6 +257,8 @@ class AbstractSchemaSearchProviderTest extends TestCase {
 	 * formatter is fed rows the pipeline already scoped, and the provider
 	 * applies no second access filter.
 	 *
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#scenario-search-results-are-confined-to-the-configured-schema
+	 *
 	 * @return void
 	 */
 	public function testSearchResultsAreScopedToConfiguredSchema(): void {

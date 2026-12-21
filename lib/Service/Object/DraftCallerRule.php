@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 use OCA\OpenRegister\Service\AnonymousEvaluationContext;
 use OCA\OpenRegister\Service\SystemOperationContext;
 
@@ -43,6 +44,24 @@ use OCA\OpenRegister\Service\SystemOperationContext;
 class DraftCallerRule {
 
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
+	 */
+	public function __construct(
+		?SystemOperationContextInterface $systemScope = null,
+	) {
+		$this->systemScope = $systemScope;
+	}//end __construct()
+
+	/**
 	 * Whether a stored draft is kept from this caller.
 	 *
 	 * @param DraftSubject $subject The stored object and its schema.
@@ -61,7 +80,7 @@ class DraftCallerRule {
 		}
 
 		if ($caller->userId === null) {
-			return self::keptFromNoUser(commandLine: $caller->commandLine);
+			return $this->keptFromNoUser(commandLine: $caller->commandLine);
 		}
 
 		return true;
@@ -79,9 +98,9 @@ class DraftCallerRule {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AnonymousEvaluationContext and SystemOperationContext are the request-scoped markers every guard reads.
+	 * @SuppressWarnings(PHPMD.StaticAccess) AnonymousEvaluationContext is the request-scoped marker every guard reads.
 	 */
-	private static function keptFromNoUser(?bool $commandLine): bool {
+	private function keptFromNoUser(?bool $commandLine): bool {
 		if (AnonymousEvaluationContext::isActive() === true) {
 			return true;
 		}
@@ -89,6 +108,6 @@ class DraftCallerRule {
 		$cli = ($commandLine ?? (PHP_SAPI === 'cli'));
 
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return $cli === false && SystemOperationContext::isActive() === false;
+		return $cli === false && ($this->systemScope ?? new SystemOperationContext())->isActive() === false;
 	}//end keptFromNoUser()
 }//end class

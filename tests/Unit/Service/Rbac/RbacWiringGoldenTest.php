@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\HierarchyDescender;
 use OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander;
@@ -39,6 +40,7 @@ use OCA\OpenRegister\Service\Rbac\RbacWiring;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCA\OpenRegister\Service\Rbac\TokenGrantNarrower;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
+use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
@@ -88,6 +90,7 @@ class RbacWiringGoldenTest extends TestCase {
 			SchemaMapperInterface::class => $this->createMock(SchemaMapperInterface::class),
 			RegisterMapperInterface::class => $this->createMock(RegisterMapperInterface::class),
 			LoggerInterface::class => new NullLogger(),
+			SystemOperationContextInterface::class => new SystemOperationContext(),
 		];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(

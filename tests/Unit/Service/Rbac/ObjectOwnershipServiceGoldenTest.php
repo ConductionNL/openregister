@@ -379,7 +379,7 @@ final class ObjectOwnershipServiceGoldenTest extends TestCase {
 
 		// No session: a system operation, the actor falls back to the new owner.
 		$this->userSession->method('getUser')->willReturn(null);
-		$outcome = SystemOperationContext::run(
+		$outcome = (new SystemOperationContext())->run(
 			fn () => $service->reassign(['unowned', 'empty-owner', 'departed', 'untitled'], new OwnershipReassignment('carol', true))
 		);
 

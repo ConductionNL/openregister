@@ -185,6 +185,9 @@ class ObjectResourceProviderTest extends TestCase {
 		$this->assertTrue($this->provider()->canAccessResource($this->resource('3/7/' . self::UUID), $this->user('anna')));
 	}//end testTheSignedInUserSeesWhatTheReadPathReturns()
 
+	/**
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
+	 */
 	public function testACollectionDoesNotWidenAccess(): void {
 		$this->session->method('getUser')->willReturn($this->user('anna'));
 		$this->objects->method('find')->willReturnOnConsecutiveCalls(null, $this->throwException(new RuntimeException('denied')));

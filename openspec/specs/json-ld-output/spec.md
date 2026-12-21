@@ -72,11 +72,13 @@ URN (per `urn-resource-addressing`) MUST be exposed as the
 - WHEN it is serialized as JSON-LD
 - THEN `@id` equals that URI
 - AND `or:urn` carries the object's URN
+- @e2e exclude a machine-readable representation with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\JsonLd\JsonLdSerializerTest::testSingleObjectHappyPath
 
 #### Scenario: Fallback @id from the show route
 - GIVEN an object whose `uri` field is empty
 - WHEN it is serialized as JSON-LD
 - THEN `@id` is the absolute `objects#show` URL for its register, schema, and UUID
+- @e2e exclude a machine-readable representation with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\JsonLd\JsonLdSerializerTest::testMissingUriFallsBackToShowRoute
 
 ### Requirement: `@context` MUST be derived from schema definitions with zero-config defaults
 
@@ -99,16 +101,19 @@ key itself MUST NOT appear in JSON-LD output.
 - WHEN one of its objects is serialized
 - THEN `@context` references the schema's context document
 - AND that context defines `name` as a fragment term of the context document and `birthDate` with `"@type": "xsd:date"`
+- @e2e exclude a machine-readable representation with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\JsonLd\JsonLdContextServiceTest::testZeroConfigDefaults and OCA\OpenRegister\Tests\Unit\Service\JsonLd\JsonLdSerializerTest::testSingleObjectHappyPath (@context is the schema context URL)
 
 #### Scenario: Relation properties serialize as node references
 - GIVEN a schema property holding a reference to another register object
 - WHEN the context is derived
 - THEN the term is declared with `"@type": "@id"` so the related object's URI/UUID reads as a node reference
+- @e2e exclude a machine-readable representation with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\JsonLd\JsonLdContextServiceTest::testRelationPropertyIsNodeReference
 
 #### Scenario: @self is lifted, not emitted
 - GIVEN any object serialized as JSON-LD
 - THEN the body contains no `@self` key
 - AND `or:register`, `or:schema`, and `or:urn` carry the corresponding metadata
+- @e2e exclude a machine-readable representation with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\JsonLd\JsonLdSerializerTest::testSingleObjectHappyPath
 
 ### Requirement: Schemas MUST support property-to-vocabulary mapping with sensible defaults
 
@@ -127,11 +132,13 @@ resolvable against `@vocab`; invalid mappings rejected with 400).
 - WHEN one of its objects is serialized
 - THEN `@type` resolves to `https://schema.org/Person`
 - AND the derived context maps `name` to `https://schema.org/name`
+- @e2e exclude a machine-readable representation with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\JsonLd\JsonLdContextServiceTest::testFullSchemaOrgMapping
 
 #### Scenario: Partial mapping mixes vocabularies
 - GIVEN the same schema also has an unmapped property `dossiernummer`
 - WHEN the context is derived
 - THEN `name` uses the Schema.org IRI while `dossiernummer` keeps its zero-config register-context term
+- @e2e exclude covered by tests/Unit/Service/JsonLd/JsonLdContextServiceTest.php::testPartialMappingMixesVocabularies (phpunit)
 
 #### Scenario: Invalid mapping is rejected on save
 - GIVEN a schema update whose `jsonld.properties` maps `name` to the non-IRI value `'just a label'`
@@ -157,27 +164,32 @@ serializations. Unknown register/schema slugs MUST return 404.
 - GIVEN an object serialized as JSON-LD with `@context` = the schema context URL
 - WHEN a client performs a GET on that URL
 - THEN it receives 200 with `Content-Type: application/ld+json` and a body of the form `{"@context": { … }}` containing the schema's terms
+- @e2e exclude a machine-readable representation with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\ContextsControllerTest::testSchemaContextShape
 
 #### Scenario: Conditional GET on a context document
 - GIVEN a client previously fetched a schema context and stored its `ETag`
 - WHEN it repeats the request with `If-None-Match` and the schema has not changed
 - THEN the response is 304 with no body
+- @e2e exclude a machine-readable representation with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\ContextsControllerTest::testConditionalGetReturns304
 
 #### Scenario: Anonymous dereference for published data
 - GIVEN a register containing a published schema
 - WHEN an unauthenticated client GETs that schema's context document
 - THEN it receives the context document (200)
+- @e2e exclude a machine-readable representation with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\ContextsControllerTest::testAnonymousCallerReadsAPublishedSchemaContext
 
 #### Scenario: Anonymous dereference of an unpublished schema
 - GIVEN a schema that an unauthenticated client may not read
 - WHEN an unauthenticated client GETs that schema's context document, or the context document of a register holding only such schemas
 - THEN the response is 404
 - AND a register context served to an unauthenticated client defines the terms of its published schemas only
+- @e2e exclude a machine-readable representation with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\ContextsControllerTest::testAnonymousCallerGetsNoContextOfAnUnpublishedSchema and OCA\OpenRegister\Tests\Unit\Controller\ContextsControllerTest::testAnonymousRegisterContextCoversOnlyPublishedSchemas
 
 #### Scenario: Unknown slug
 - GIVEN no register with slug `does-not-exist`
 - WHEN a client GETs `/api/contexts/does-not-exist`
 - THEN the response is 404
+- @e2e exclude a machine-readable representation with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\ContextsControllerTest::testUnknownRegisterReturns404
 
 ### Requirement: Collection responses MUST serialize as a `@graph` with shared context
 
@@ -193,11 +205,13 @@ JSON-LD.
 - WHEN the collection is requested with `Accept: application/ld+json`
 - THEN the body has one top-level `@context` and a `@graph` array of three nodes, each with `@id` and `@type`
 - AND `or:total` equals 3
+- @e2e exclude a machine-readable representation with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\JsonLd\JsonLdSerializerTest::testThreeObjectsAreOneGraphOfThreeNodes
 
 #### Scenario: Paginated graph links to the next page
 - GIVEN more objects than the page limit
 - WHEN the first page is requested as JSON-LD
 - THEN `or:next` carries the URL of the next page
+- @e2e exclude a machine-readable representation with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\JsonLd\JsonLdSerializerTest::testPaginatedNextLink
 
 ### Requirement: JSON-LD support MUST be read-side only
 

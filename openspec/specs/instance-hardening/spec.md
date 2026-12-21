@@ -66,6 +66,7 @@ name neither the allowlist nor its entries.
 - **GIVEN** a register declaring that a second factor is required
 - **WHEN** a user without a verified second factor reads it
 - **THEN** the read is refused, naming the requirement
+- @e2e exclude {a read gate with no screen of its own; asserted by phpunit:Service\Rbac\SecondFactorReadGateTest::testARegisterHoldingTheSchemaDeclaresIt (a single-factor reader is refused with "Reading register 'Register 2' requires a verified second factor") and ::testAVerifiedSecondFactorReads}
 
 #### Scenario: an address outside the allowlist is refused blankly
 
@@ -116,6 +117,7 @@ with a reason; what they wrote stays attributed.
 - **GIVEN** a register with one administrator
 - **WHEN** that grant is removed
 - **THEN** the removal is refused, naming the register
+- @e2e exclude covered by tests/Unit/Kernel/Contracts/LastAdministratorGuardTest.php::testRemovingTheOnlyAdministratorIsRefusedNamingTheRegister (phpunit)
 
 #### Scenario: a whole afdeling is a deliberate act
 

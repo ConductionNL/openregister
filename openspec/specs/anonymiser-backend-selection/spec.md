@@ -129,6 +129,7 @@ The system SHALL expose `POST /apps/openregister/api/admin/anonymisation/test-co
 #### Scenario: Test connection for `regex` is a trivial success
 - **WHEN** the admin posts `{method: "regex"}` to the test-connection endpoint
 - **THEN** the response is `{reachable: true, error: null, latencyMs: 0, probedAt: ...}`
+- @e2e exclude {an admin probe API asserted in unit tests; asserted by phpunit:Service\Anonymisation\AnonymisationBackendServiceTest::testTestConnectionForRegexIsATrivialSuccess (reachable true, error null, latencyMs 0, probedAt set)}
 
 ### Requirement: Probe results MUST be cached with a 60-second default TTL
 

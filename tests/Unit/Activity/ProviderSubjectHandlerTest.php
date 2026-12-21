@@ -49,6 +49,8 @@ class ProviderSubjectHandlerTest extends TestCase {
 
 	/**
 	 * Test: applySubjectText sets parsed and rich subjects for object_created.
+	 *
+	 * @spec openspec/specs/activity-provider/spec.md#scenario-provider-parses-object-created-event
 	 */
 	public function testApplySubjectTextObjectCreated(): void {
 		$l = $this->mockL10n();
@@ -95,6 +97,8 @@ class ProviderSubjectHandlerTest extends TestCase {
 
 	/**
 	 * Test: applySubjectText builds correct rich parameters.
+	 *
+	 * @spec openspec/specs/activity-provider/spec.md#scenario-provider-parses-object-created-event
 	 */
 	public function testApplySubjectTextBuildRichParams(): void {
 		$l = $this->mockL10n();
@@ -103,7 +107,7 @@ class ProviderSubjectHandlerTest extends TestCase {
 		$event->method('getObjectId')->willReturn(99);
 
 		$event->expects($this->once())->method('setRichSubject')->with(
-			$this->anything(),
+			'Object created: {title}',
 			[
 				'title' => [
 					'type' => 'highlight',

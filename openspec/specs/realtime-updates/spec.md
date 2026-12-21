@@ -599,6 +599,7 @@ the import.
 - **AND** when lifecycle events ARE enabled, listener accumulation and the
   result-derived hint MUST collapse onto the same accumulator key (no double
   emit)
+- @e2e exclude {a push side effect with no screen of its own; asserted by phpunit:Service\ImportServiceNotifyPushBatchTest::testDefaultImportFlushesCollectionEventDerivedFromSaveResult (events off: one collection event from the save result, none during the save), testImportFailurePathStillFlushesCollectionEvent (a throwing save still queues the pair), testAllUnchangedImportEmitsNoCollectionEvent (all unchanged emits none) and testEventsEnabledImportDoesNotDoubleEmit (events on: one event, no double emit)}
 
 #### Scenario: Flush soft-fails without notify_push
 @e2e exclude a background import rule (flushBatch() is a silent no-op without notify_push, at most one DEBUG) with no screen of its own; asserted by PHPUnit

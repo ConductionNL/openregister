@@ -86,7 +86,7 @@ class DraftCallerRuleTest extends TestCase {
 			caller: new DraftCaller(userId: null, isAdmin: false, commandLine: true)
 		));
 		// A system operation context passes a web request without a user, and a forced-anonymous evaluation does not.
-		\OCA\OpenRegister\Service\SystemOperationContext::run(function () use ($draft, $schema): void {
+		(new \OCA\OpenRegister\Service\SystemOperationContext())->run(function () use ($draft, $schema): void {
 			$this->assertFalse($this->rule->keptFromCaller(
 				subject: new DraftSubject(object: $draft, schema: $schema),
 				caller: new DraftCaller(userId: null, isAdmin: false, commandLine: false)

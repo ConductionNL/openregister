@@ -427,6 +427,33 @@ class TaskServiceTest extends TestCase {
 		$this->assertSame('in-process', $result['status']);
 	}
 
+	/**
+	 * The stored VTODO carries the object, register and schema properties and an
+	 * RFC 9253 related LINK to the object's API path.
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md#scenario-creating-a-task-links-it-back-to-the-object
+	 */
+	public function testACreatedTaskLinksBackToTheObject(): void {
+		[$service, $calDavBackend] = $this->createServiceWithBackend();
+		$this->mockUserWithCalendar('testuser', $calDavBackend);
+		$stored = null;
+		$calDavBackend->expects($this->once())->method('createCalendarObject')->willReturnCallback(
+			static function ($calendarId, string $uri, string $data) use (&$stored): string {
+				$stored = $data;
+				return '"etag"';
+			}
+		);
+
+		$service->createObjectTask(ref: new ObjectRef(register: 1, schema: 2, id: 'obj-1'), draft: new LinkedTaskDraft(objectTitle: 'Aanvraag X', data: ['summary' => 'Beoordelen']));
+
+		$vtodo = \Sabre\VObject\Reader::read((string)$stored)->VTODO;
+		$this->assertSame('obj-1', (string)$vtodo->{'X-OPENREGISTER-OBJECT'});
+		$this->assertSame('1', (string)$vtodo->{'X-OPENREGISTER-REGISTER'});
+		$this->assertSame('2', (string)$vtodo->{'X-OPENREGISTER-SCHEMA'});
+		$this->assertSame('related', (string)$vtodo->LINK['LINKREL']);
+		$this->assertSame('/apps/openregister/api/v1/objects/1/2/obj-1', (string)$vtodo->LINK);
+	}
+
 	// ── createObjectTask with special characters in summary ──
 
 	public function testCreateTaskEscapesSpecialCharacters(): void {

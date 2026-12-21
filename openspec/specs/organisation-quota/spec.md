@@ -16,6 +16,7 @@ limit, null when the count fails.
 - **GIVEN** Waterland with `objectQuota: 5000`, `objectQuotaSchema: "case"` and `userQuota: 50`
 - **WHEN** its usage is measured
 - **THEN** `quota.objects` is 5000, `quota.users` is 50 and `usage.objects` counts its live case objects
+- @e2e exclude covered by tests/Unit/Db/OrganisationTest.php::testJsonSerializeQuotaCarriesUsersAndObjects and tests/Unit/Service/OrganisationUsageServiceTest.php::testObjectsCountTheObjectsOfTheQuotaSchema (phpunit)
 
 ### Requirement: The edit dialog saves the quotas it shows
 

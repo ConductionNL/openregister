@@ -39,6 +39,7 @@ Nextcloud's Calendar Manager lazily loads calendars from registered providers. B
 - **THEN** the provider MUST return exactly 2 `ICalendar` instances (for "Zaken" and "Meldingen")
 - **AND** each calendar MUST have a unique key following the pattern `openregister-schema-{schemaId}`
 - **AND** each calendar MUST have the display name and color from the schema's calendar configuration
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Calendar\RegisterCalendarProviderTest::testGetCalendarsReturnsCalendarsForEnabledSchemas
 
 #### Scenario: Provider filters by calendar URIs when specified
 @e2e exclude a PHP service call (getCalendars() filtered by calendar URIs) with no screen of its own; asserted by PHPUnit

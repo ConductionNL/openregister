@@ -20,6 +20,8 @@ use PHPUnit\Framework\TestCase;
 class FolderAccessDeniedExceptionTest extends TestCase {
 	/**
 	 * Reflection-based parent-class assertion: must extend `\Exception` directly.
+	 *
+	 * @spec openspec/specs/self-folder-access-control/spec.md#scenario-exception-class-exists-and-extends-exception
 	 */
 	public function testExtendsExceptionDirectly(): void {
 		$reflection = new \ReflectionClass(FolderAccessDeniedException::class);
@@ -49,6 +51,8 @@ class FolderAccessDeniedExceptionTest extends TestCase {
 	 * cannot accidentally re-couple the two.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/self-folder-access-control/spec.md#scenario-exception-class-exists-and-extends-exception
 	 */
 	public function testCarriesAttemptedFolderId(): void {
 		$exception = new FolderAccessDeniedException(attemptedFolderId: '999');

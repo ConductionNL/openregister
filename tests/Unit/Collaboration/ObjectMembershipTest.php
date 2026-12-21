@@ -222,6 +222,8 @@ class ObjectMembershipTest extends TestCase {
 	 * A reader without update rights is refused: no collection is opened, nothing changes, nothing is audited.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
 	 */
 	public function testAReaderWithoutUpdateRightsCannotChangeMembership(): void {
 		$this->joinableAndRight(mayUpdate: false);

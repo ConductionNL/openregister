@@ -2274,8 +2274,6 @@ class ValidateObject implements ValidateObjectInterface {
 	 * @throws CustomValidationException
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::run is the process-wide system-operation scope
 	 */
 	private function validateUniqueFields(array $object, Schema $schema): void {
 		$uniqueFields = ($schema->getConfiguration()['unique'] ?? null);
@@ -2287,7 +2285,7 @@ class ValidateObject implements ValidateObjectInterface {
 		$unique  = self::uniqueFilters(object: $object, uniqueFields: $uniqueFields);
 		$filters = $scope->countFilters(object: $object, uniqueFilters: $unique);
 		// Counted as a system operation, so a property read or reveal rule cannot refuse the filter and count 0.
-		$existing = SystemOperationContext::run(
+		$existing = (new SystemOperationContext())->run(
 			function () use ($scope, $unique, $filters, $schema): int {
 				$count = $this->lookups->objectMapper->countAll(_filters: $filters, schema: $schema);
 				if ($count === 0 && $scope->countsOrganisationlessSeparately() === true) {
