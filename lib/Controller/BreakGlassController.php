@@ -26,7 +26,8 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Rbac\BreakGlassService;
-use OCA\OpenRegister\Service\Rbac\BreakGlassTargets;
+use OCA\OpenRegister\Service\Rbac\BreakGlassRecords;
+use OCA\OpenRegister\Service\Rbac\BreakGlassSchemas;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -56,13 +57,15 @@ class BreakGlassController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest                $request    The request.
-	 * @param BreakGlassTargets       $targets    Finds the schema and the record without the read check.
+	 * @param BreakGlassSchemas       $schemas    Finds the schema when it offers emergency access.
+	 * @param BreakGlassRecords       $records    Finds the record without the read check.
 	 * @param BreakGlassService       $breakGlass Takes the grant.
 	 * @param LoggerInterface         $logger     Logs an unexpected failure.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly BreakGlassTargets $targets,
+		private readonly BreakGlassSchemas $schemas,
+		private readonly BreakGlassRecords $records,
 		private readonly BreakGlassService $breakGlass,
 		private readonly LoggerInterface $logger,
 	) {
@@ -85,8 +88,8 @@ class BreakGlassController extends Controller {
 	#[NoAdminRequired]
 	public function take(string $register, string $schema, string $id): JSONResponse {
 		try {
-			$schemaEntity = $this->targets->offeredSchema(schema: $schema);
-			$object       = $this->targets->recordOf(register: $register, id: $id, schema: $schemaEntity);
+			$schemaEntity = $this->schemas->offered(schema: $schema);
+			$object       = $this->records->forSchema(schema: $schemaEntity)->find(register: $register, id: $id);
 
 			$grant = $this->breakGlass->take(object: $object, schema: $schemaEntity, reason: $this->request->getParam('reason'));
 

@@ -67,8 +67,8 @@ class RecentLensLookupCallSitesTest extends TestCase {
 	private const NOT_OBJECT_SERVICE = [
 		'lib/BackgroundJob/OriginalRetentionJob.php' => ['objectOf'],
 		'lib/BackgroundJob/SharerAccessSweepJob.php' => ['objectOf'],
-		// recordOf is the break-glass take's object read, split out of BreakGlassController.
-		'lib/Service/Rbac/BreakGlassTargets.php' => ['recordOf'],
+		// find is the break-glass take's object read, split out of BreakGlassController.
+		'lib/Service/Rbac/BreakGlassRecords.php' => ['find'],
 		// filingFor is create's object read (split out in #15066); $objects is the MagicObjectFinderInterface.
 		'lib/Controller/ContentReportController.php' => ['filingFor'],
 		'lib/Service/Portal/PortalPartyResolver.php' => ['resolveFromObject'],
