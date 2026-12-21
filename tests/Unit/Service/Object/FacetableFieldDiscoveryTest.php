@@ -96,6 +96,35 @@ final class FacetableFieldDiscoveryTest extends TestCase {
 	}//end testTheSearchProfileGivesTheSameAnswerAsBefore()
 
 	/**
+	 * One schema's facetable fields: a term facet, a monthly date histogram, and nothing for a plain property.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md#scenario-discover-facetable-fields-for-a-single-schema
+	 */
+	public function testDiscoverFacetableFieldsForASingleSchema(): void {
+		$meldingen = new Schema();
+		$meldingen->setId(1);
+		$meldingen->setProperties(
+			[
+				'status' => ['type' => 'string', 'facetable' => true],
+				'aanmaakdatum' => ['type' => 'string', 'format' => 'date', 'facetable' => true],
+				'description' => ['type' => 'string'],
+			]
+		);
+
+		$fields = (new FacetableFieldDiscovery(logger: new NullLogger(), searchProfile: new PropertySearchProfile(), propertyRbac: null))->fieldsOf(schemas: [$meldingen]);
+
+		$this->assertSame(['status', 'aanmaakdatum'], array_keys($fields['object_fields']));
+		$this->assertSame('terms', $fields['object_fields']['status']['type']);
+		$this->assertArrayNotHasKey('default_interval', $fields['object_fields']['status']);
+		$this->assertSame('date_histogram', $fields['object_fields']['aanmaakdatum']['type']);
+		$this->assertSame('month', $fields['object_fields']['aanmaakdatum']['default_interval']);
+		$this->assertArrayNotHasKey('description', $fields['object_fields']);
+		$this->assertSame([], $fields['non_aggregated_fields']);
+	}//end testDiscoverFacetableFieldsForASingleSchema()
+
+	/**
 	 * A schema that cannot be read is logged under its own id, not 'unknown'.
 	 *
 	 * @return void

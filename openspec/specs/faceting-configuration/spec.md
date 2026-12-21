@@ -261,6 +261,7 @@ The API MUST support a `_facetable=true` query parameter that returns the list o
 - **WHEN** the API receives `?_facetable=true&schema=1`
 - **THEN** the response MUST include `object_fields: { status: { type: 'terms' }, aanmaakdatum: { type: 'date_histogram', default_interval: 'month' } }`
 - **AND** `description` MUST NOT appear because it is not facetable
+- @e2e exclude covered by tests/Unit/Service/Object/FacetableFieldDiscoveryTest.php::testDiscoverFacetableFieldsForASingleSchema (phpunit)
 
 #### Scenario: Discover facetable fields across multiple schemas
 @e2e exclude non_aggregated_fields tracking in the _facetable REST response; the sidebar does not expose the split
