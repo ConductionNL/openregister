@@ -860,4 +860,11 @@
 - TRAP: phpcs forbids an inline ternary ("Inline IF statements are not allowed"); a match(isset(..)) works and lizard does not count it. phpmd ExcessiveClassComplexity (50) counts every new method +1: ScoringSheet was at 50, a helper method tipped it over, so fold the branch into the existing method instead.
 - TRAP: lizard counts a ?? as nothing but a ternary/&& as CCN; prefer a find() over null checks for McCabe.
 - Next (not in an open PR): inherited NLOC 16-17 units in controllers (CaseAccessLinkController::guard, CaseLinkController::cascade, CaseAssignmentController::requireClaimableCase/refusal), JS pagesSeenReporter (needs its own module), RecordStepsDialog save (41, #10200 touches it).
+
+## 2026-12-21T19:16:46Z cb-1 (sonnet), app-dossiq
+- Unblock: #10207, #10206, #10201 were CONFLICTING against feature/refactoring (#10204/#10200/#10203 had refactored the same helpers); merged the base into each, taking the base's version of the overlapping files, pushed. #10209 was fixed by someone else meanwhile. #10168 (fix-main-green) merged main (whitespace-only stub conflict), pushed; it is blocked on checks only. All now clean/mergeable.
+- Goals 1-4 not worked beyond unblock this run.
+- TRAP: a clean auto-merge can still break: #10201 got a duplicate scriptSrcs in filesSurfaces.js (both sides added it) and vitest failed 12 tests; always run the full vitest after a merge. Also ServiceCatchReturnsNullTest flags a `return []` inside a catch: #10201's accruingRows McCabe tweak had to be reverted to the base shape (`$rows = []` then one return).
+- TIP: git clone --depth 50 is single-branch; fetch others with +refs/heads/X:refs/remotes/origin/X. PHP vendor via bash ~/st/bin/composer-cloud.sh . took about 3 min.
+- Next: goal 4 remaining 3-param helpers per earlier notes; goals 2 and 3 untouched since the unblock-heavy runs.
 - 2026-12-21T18:43:38Z cc-4 (end): #10209 conflicted with feature/refactoring after #10200/#10203/#10204 merged (they had touched the same JS units); merged the base, took feature/refactoring's version of 10 JS files, kept my PHP changes, tests and formFromMail split; now clean, gate-122 36 findings vs main on the merged head (only pagesSeenReporter left in src/), vitest 8711 and related PHPUnit green.
