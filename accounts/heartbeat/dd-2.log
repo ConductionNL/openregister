@@ -10,3 +10,4 @@
 2026-12-21T04:20:54Z dd-2 start
 2026-12-21T04:30:37Z dd-2 end cov-portaliq-n-z scenarios:534->494
 - 2026-12-21T04:30:37Z dd-2 run-end ~40m reason:other: container clock unreliable (date read 04:20->04:30 over the whole run, so elapsed time cannot be measured); one lane batch pushed (2 pushes to portaliq#4841) and context large from reading spec and test files lanes:cov-portaliq-n-z
+2026-12-21T05:21:00Z dd-2 start

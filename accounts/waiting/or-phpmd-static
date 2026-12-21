@@ -1,1 +1,1 @@
-2026-12-21T02:35:50Z dd-4 or-phpmd-static: 6 StaticAccess left are design-bound (dd-7 00:22Z), BAF all Kernel contracts; #16494 CI queued after main merge; waits on Ruben design call + #16494 merge
+2026-12-21T05:11:36Z waits on openregister#16562 merge + coordinator answer on ObjectEventSubscription contract (QUESTION 2026-12-21T05:11:36Z)

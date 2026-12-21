@@ -931,3 +931,16 @@
 - 2026-12-21T04:45:01Z dd-1 run-end 31m reason:other: this session's GitHub scope is openregister/.github only; after the coordinator pass and openregister#16540 (all six main unit reds), the remaining free openregister lanes are externally blocked (build-dep-openregister-sparql), have no item (perf-openregister, or-n1) or need integriq (or-audit-writeonly-1220 step 5); every other free lane is in a repo this session cannot reach lanes:thematiq-new-menu-1220(waiting refreshed),conduction-boards-gap-1217(waiting),integriq-jira-tempo-sync-1220(waiting),coordinator,or-phpunit-failures(#16540 READY),build-dep-openregister-sparql(blocked)
 2026-12-21T04:48:57Z dd-6 start
 2026-12-21T04:56:04Z dd-7 start
+2026-12-21T05:13:25Z dd-4 end or-phpmd-coupling CouplingBetweenObjects: SchemaImportController 21->11 (#16563)
+- 2026-12-21T05:13:25Z dd-4 run-end 38m reason:other: 38m used; after resolving two conflicting PRs (already pushed identically by another worker) and one verified class with its PR, the next claimed classes (ViewsController 1043 lines, SchemaMigrationController, SourcesController) each need a split plus the wiring test and cannot finish in the ~7m left, and a second push would restart CI on #16563; claims released lanes:or-phpmd-coupling(#16563)
+2026-12-21T05:00:56Z dd-7 end portal-boards-conduction-1220 DRAFT portaliq#4844 SLA Plus chip (PHPUnit/render pending)
+- 2026-12-21T05:00:56Z dd-7 run-end 53m reason:other: time used (45+ min), lane work pushed as draft lanes:portal-boards-conduction-1220
+2026-12-21T05:09:17Z dd-6 end or-phpmd-static StaticAccess: 5->0 on touched (#16562)
+2026-12-21T05:09:45Z dd-5 end cov-integriq-a-m scenarios:231->202 integriq#4973
+2026-12-21T05:12:42Z dd-5 end cov-integriq-n-z scenarios:117->111 integriq#4974
+- 2026-12-21T05:12:42Z dd-5 run-end 30m reason:other: both integriq coverage lanes worked on one clone (29 a-m + 6 n-z scenarios); the cheap PHPUnit/vitest links in both ranges are used up (the rest need a Playwright stack or are spec gaps), and the next free lane (cov-dossiq-a-m) needs a fresh clone + composer --prefer-source (~15 min here), which would not finish before the 45-min mark lanes:cov-integriq-a-m,cov-integriq-n-z
+2026-12-21T05:14:04Z dd-1 start
+2026-12-21T05:15:07Z dd-1 end coordinator 4 decisions, health unchanged
+2026-12-21T05:16:58Z dd-3 end or-phpmd-size TMM/EC: touched 2->0 (MassValidationRun, #16491); conflicts resolved #16502 #16507
+- 2026-12-21T05:16:58Z dd-3 run-end 50m reason:goal-done-next-app-taken (run window used: perf-openregister item built, then or-phpmd-size conflict pass + one class) lanes:perf-openregister(openregister#16558),or-phpmd-size(#16502,#16507 unblocked; #16491 MassValidationRun)
+2026-12-21T05:27:50Z dd-3 start

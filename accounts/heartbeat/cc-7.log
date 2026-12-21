@@ -22,3 +22,5 @@
 2026-12-21T04:17:06Z cc-7 start
 2026-12-21T04:55:49Z cc-7 end app-dossiq green:1 fix open (#10168), packages run pending scenarios:+15 linked (#10169) perf:0 sig:0 unit:28 classes
 - 2026-12-21T04:56:25Z cc-7 run-end 39m reason:context-full (two PRs and a state-branch pull that fetched the full pack took the last 12 min) lanes:app-dossiq
+- 2026-12-21T04:55:49Z cc-7 run-end 27m reason:other: both app-dossiq goal-1 and goal-2 batches pushed; context large after 2 PRs, cheap goal-2 veins exhausted (rest are browser/UI-half), stopping before context-full lanes:app-dossiq
+2026-12-21T05:17:00Z cc-7 start

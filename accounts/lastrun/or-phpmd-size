@@ -1,1 +1,1 @@
-2026-12-21T04:28:55Z dd-5 #16491 batch 31: main merged; NoteService TMM 35 + EC 87 -> ok (NoteComments, NoteAuthorNames); size 3 -> 1 touched; head d2ff3eb5
+2026-12-21T05:16:58Z dd-3 conflict pass (#16502, #16507 unblocked) + #16491 MassValidationRun size 2 -> 0
