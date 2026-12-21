@@ -361,3 +361,6 @@
 ## 2026-12-21T01:41:37Z cb-1 (sonnet), app-keepiq, goal 1
 - Main c2155ff9 (after #2357 fixed format + risky tests): the remaining red from 0e209b79 was gate-122 on WalkthroughStateListener::userPreferences. keepiq#2359 (feature/fix-main-green-keepiq-20261221b -> main, non-draft) splits it; WalkthroughStateListenerTest 8 OK, ratchet 0 findings locally. Open: #2358 workflow-sync (unknown state), dependabot #2285/#2133. CI of c2155ff9 was still queued at 01:3xZ: check it first next run.
 - Goals 2-4: nothing small left (browser scenarios + drift, see earlier notes).
+
+## 2026-12-21T02:40:31Z rn-2 (sonnet), app-keepiq, measurement only
+- Main ef3483b3 (workflow-sync merge) CI all queued, no failures; #2359 blocked on CI only (10 queued, 6 success, none red); only dependabot PRs besides. Goals 2-4: nothing small left (see earlier notes). No push to keepiq.

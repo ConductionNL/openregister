@@ -295,3 +295,7 @@
 - Goal 4: buildiq#2534 (feature/refactor-buildiq-dd1-20261221 -> feature/refactoring, non-draft): GitHubCatalogService::fetchFileContents 3 params -> (RepoFile, actingUserId), new Kernel\Values\RepoFile; 172 GitHub tests OK, phpcs clean, no new phpmd finding.
 - Looked, not done: AutomationCompilerService::withInbound (4; flowUuid is already in $provenance['flowUuid'], so 3 is easy, 2 needs the prior inbound passed in as a value), ApplicationsController::resolveVersionBlob/draftBlob (application + applicationUuid always travel together: a ResolvedApplication value object would cut both).
 - 2026-12-21T01:41:08Z dd-1: tried ApplicationsController::resolveVersionBlob/draftBlob with a ScopedApplication value object (data + uuid): 132 controller tests green, BUT CouplingBetweenObjects of ApplicationsController 46 -> 47, so it was reverted (not pushed). Any value object for that controller must replace an existing dependency, or the units must move into a version-diff service first.
+
+## 2026-12-21T02:40:45Z cb-2 (sonnet) app-buildiq
+- Goal 1: main 488a4069 CI queued, all other workflows green, no conflicting lane PRs. Goal 4: buildiq#2535 (feature/refactor-buildiq-cb2-20261221 -> feature/refactoring, non-draft): AutomationCompilerService::withInbound 4 -> 3 params; 121 tests, phpcs, phpmd clean, mutation killed. Ratchet not run.
+- Left: CopilotService units, AutomationCompilerService (applyFlow, assertMatrix, applyLifecycleActions, applySchedules, mergeScheduleEntries, applyApprovalChain), ApplicationsController.
