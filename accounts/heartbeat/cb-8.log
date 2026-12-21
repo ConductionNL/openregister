@@ -24,3 +24,6 @@
 2026-12-21T07:58:58Z cb-8 end app-dossiq green:yes(only Codeberg mirror, external) scenarios:not worked perf:0 sig:47 units (#10182)
 - 2026-12-21T07:58:58Z cb-8 run-end 38m reason:other: two goal-4 batches pushed to #10182 and the full suite verified; the next batch would not fit before 45m lanes:app-dossiq
 2026-12-21T08:21:10Z cb-8 start
+2026-12-21T08:37:34Z cb-8 end perf-portaliq items 0/2 PR 4866 (promotion reds fixed)
+2026-12-21T08:43:35Z cb-8 end app-humaniq #1649 unconflicted (23c993c2), unit 6022 OK, waits on CI
+- 2026-12-21T08:43:35Z cb-8 run-end 22m reason:other: two lanes done (portaliq#4866 fixes promotion #4845's 3 reds; humaniq#1649 promotion unconflicted and green locally); a third lane would not fit before the 45-min mark lanes:perf-portaliq(portaliq#4866),app-humaniq(humaniq#1649)
