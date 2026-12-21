@@ -1396,7 +1396,7 @@ deptrac:
         - type: directory
           value: 'lib/Exception/(ActingHumanRefusedException|ArchiveNotOfferedException|AuthorizationBlockException|BreakingSchemaChangeException|BrokenReference|CircularReferenceException|CodedValueException|DraftActivationRefusedException|EncryptedFieldSortException|FieldDecryptionException|GrantExceedsGranterException|InvalidAuthorizationRuleException|OasValidationException|ObjectLookupFailedException|OrganisationSlugConflictException|ReadOnlyTypeException|ReferenceCycle|ReferenceValidationException|SchemaRunConcurrencyException|SearchTermSyntaxException|SharedMasterDataWriteException|SlugBackfillWriteException|TranslationTargetConflictException|ViewAlertRecipientException)[.]php$'
         - type: directory
-          value: 'lib/Listener/(CodedValueValidationListener|ConceptDeleteGuardListener|CoreListenerRegistrar|FacetCacheInvalidationListener|GeneratedIdentifierFreezeRun|GeneratedIdentifierIssueRun|GeneratedIdentifierListener|GrantableRightsInvalidationListener|IdentityClaimsLoginListener|IdentityGuardListener|ListenerClassesInterface|NotifyPushBatchInterface|ObjectCleanupListener|ObjectEventFilterRun|ObjectEventProxyListener|ObjectEventSlugMapRun|ObjectFolderReshareGuard|ObjectStateDeleteGuardListener|PersonalTokenGrantRevokedListener|PlatformShareRoutingListener|PresencePushInterface|RegisterFilesShareListener|SchemaFlowImportListenerInterface|SearchIndexListener|SemanticProviderCacheListener|ServiceAccountLoginListener|SlotOccupantAuditListener|StateDeleteGuardListener|StateHistoryProjectionListener|SurvivorshipRecomputeListener|SurvivorshipRecomputeRun|TeamResourcesDeclarationCheckListener|UniqueConstraintListener|UniqueConstraintListenerInterface|UniqueConstraintRun|ValidatesPreWriteObject)[.]php$'
+          value: 'lib/Listener/(CodedValueValidationListener|ConceptDeleteGuardListener|CoreListenerRegistrar|FacetCacheInvalidationListener|GeneratedIdentifierFreezeRun|GeneratedIdentifierIssueRun|GeneratedIdentifierListener|GrantableRightsInvalidationListener|IdentityClaimsLoginListener|IdentityGuardListener|ListenerClassesInterface|NotifyPushBatchInterface|ObjectCleanupListener|ObjectEventFilterRun|ObjectEventProxyListener|ObjectEventSlugMapRun|ObjectFolderReshareGuard|ObjectStateDeleteGuardListener|PersonalTokenGrantRevokedListener|PlatformShareRoutingListener|PresencePushInterface|RegisterFilesShareListener|SchemaFlowImportListenerInterface|SearchIndexListener|SemanticProviderCacheListener|ServiceAccountLoginListener|SlotOccupantAuditListener|SlotOccupantChange|StateDeleteGuardListener|StateHistoryProjectionListener|SurvivorshipRecomputeListener|SurvivorshipRecomputeRun|TeamResourcesDeclarationCheckListener|UniqueConstraintListener|UniqueConstraintListenerInterface|UniqueConstraintRun|ValidatesPreWriteObject)[.]php$'
         - type: directory
           value: 'lib/Listener/Support/ConflictVeto[.]php$'
         - type: directory
@@ -1493,6 +1493,8 @@ deptrac:
           value: 'lib/Service/Audit/ReadRuleCaller[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ReadRuleCallers[.]php$'
+        - type: directory
+          value: 'lib/Service/Audit/ReadRuleRequests[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ReadRuleResolver[.]php$'
         - type: directory
@@ -2242,6 +2244,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/ObjectSlugChangeSet[.]php$'
         - type: directory
+          value: 'lib/Service/Object/ObjectSlugFillPlan[.]php$'
+        - type: directory
           value: 'lib/Service/Object/ObjectSourceBinding[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectSourcePageReader[.]php$'
@@ -2738,6 +2742,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/SaveObject/ReferencePropertyRun[.]php$'
         - type: directory
+          value: 'lib/Service/Object/SaveObject/ReferenceRefusals[.]php$'
+        - type: directory
           value: 'lib/Service/Object/SaveObject/ReferenceStrictness[.]php$'
         - type: directory
           value: 'lib/Service/Object/SaveObject/ReferenceText[.]php$'
@@ -2809,6 +2815,8 @@ deptrac:
           value: 'lib/Service/Object/SaveObject/UuidReference[.]php$'
         - type: directory
           value: 'lib/Service/Object/SaveObject/WriteBackSettings[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/SaveObject/WriteBackTargets[.]php$'
         - type: directory
           value: 'lib/Service/Object/SaveObjects/[^/]*$'
         - type: directory
@@ -4186,7 +4194,7 @@ deptrac:
         - type: directory
           value: 'lib/Lifecycle/Action/[^/]*$'
         - type: directory
-          value: 'lib/Listener/(AdministeredValidationListener|AggregationCacheInvalidationListener|AnnotationNotificationListener|ApprovalChainAdvanceListener|ApprovalChainGateListener|AssigneeFollowListener|AssigneeFollowRun|AuthorizationCacheInvalidationListener|AutoTransitionRecordListener|BulkActionRegistrationListener|CalculationApplyRun|CalculationOnSaveListener|CaseItemTimerListener|CaseObjectEventListener|CaseRunTerminalListener|CaseTaskTerminalListener|ChainGateRun|ChangeGateListener|CommentsEntityListener|ConsentApplyRun|ConsentEnvelopeOnSaveListener|DecisionTableValidationListener|DecisionTableValidationListenerInterface|DeclaredFlowRun|DependentValueListener|FileChangeListener|FilesSidebarListener|FlowCalendarIndexListener|FlowEngineRegistrationListener|FlowNodePreflightListener|FlowNodeRegistrationListener|FlowOversightRegistrationListener|FlowRunLockReleaseListener|FlowTimerSubjectTerminalListener|FlowTriggerListener|FormBodyValidationListener|FormDestinationSchemaListener|FrozenNodeWriteListener|FrozenObjectDeleteGuardListener|HandoffLifecycleListener|IntegrationGlobalScriptListener|JourneyValidationListener|LifecycleActionListener|LifecycleActionRecordListener|LifecycleAttempt|LifecycleCreate|LifecycleDeclaration|LifecycleEdit|LifecycleEditReader|LifecycleInitialReference|LifecycleInitialStateListener|LifecycleMoveAnnounceListener|LifecycleValidationListener|ListenerRegistrar|MailAppScriptListener|NativeFlowTriggerListener|NotificationTrigger|ObjectChangeListener|ObjectExtractionRun|ObjectQuotaListener|OcmResourceTypeListener|PartyAddressUnionRun|PartyMergeListener|PartyTreeGuardListener|PortalTaskReminderListener|PrincipalResolverRegistrationListener|PushClientScriptListener|ReadStateInvalidationListener|ReadStatePruneListener|ReferencedCalculationListener|RequiredWhenListener|SchemaDeclarationChecksListener|SchemaFlowImportListener|SharerViewsEndWithUserListener|SourceRecordChangeListener|StateEntryFreezeListener|StateFieldRuleListener|StateFieldSaveRun|SurveyWriteListener|TablesTableDeletedListener|TalkAppScriptListener|TaskAbsenceListener|TaskBlockerReleaseListener|TaskCalendarProjectionListener|TaskDueSoonListener|TaskNotificationListener|TaskRunTerminalListener|TaskSequenceProgressListener|TaskTerminalProjectionListener|TaskVtodoWriteBackListener|TranslationProjectionListener|UserTaskTerminalListener|ViewAlertAudience|ViewAlertCrossedListener|ViewAlertDeliveryRun|ViewAlertMail|WatcherPruneListener|WorkingCalendarChangedListener|WorkingCalendarDeleteGuardListener|WorkingCalendarValidationListener)[.]php$'
+          value: 'lib/Listener/(AdministeredValidationListener|AggregationCacheInvalidationListener|AnnotationNotificationListener|ApprovalChainAdvanceListener|ApprovalChainGateListener|AssigneeFollowListener|AssigneeFollowRun|AuthorizationCacheInvalidationListener|AutoTransitionRecordListener|BulkActionRegistrationListener|CalculationApplyRun|CalculationOnSaveListener|CaseItemTimerListener|CaseObjectEventListener|CaseRunTerminalListener|CaseTaskTerminalListener|ChainGateRun|ChangeGateListener|CommentsEntityListener|ConsentApplyRun|ConsentEnvelopeOnSaveListener|DecisionTableValidationListener|DecisionTableValidationListenerInterface|DeclaredFlowRun|DependentValueListener|FileChangeListener|FilesSidebarListener|FlowCalendarIndexListener|FlowEngineRegistrationListener|FlowNodePreflightListener|FlowNodeRegistrationListener|FlowOversightRegistrationListener|FlowRunLockReleaseListener|FlowTimerSubjectTerminalListener|FlowTriggerListener|FormBodyValidationListener|FormDestinationSchemaListener|FrozenNodeWriteListener|FrozenObjectDeleteGuardListener|HandoffLifecycleListener|IntegrationGlobalScriptListener|JourneyValidationListener|LifecycleActionListener|LifecycleActionRecordListener|LifecycleAttempt|LifecycleCreate|LifecycleDeclaration|LifecycleEdit|LifecycleEditReader|LifecycleInitialReference|LifecycleInitialStateListener|LifecycleMoveAnnounceListener|LifecycleValidationListener|ListenerRegistrar|MailAppScriptListener|NativeFlowTriggerListener|NotificationTrigger|ObjectChangeListener|ObjectExtractionRun|ObjectQuotaListener|OcmResourceTypeListener|PartyAddressUnionRun|PartyMergeListener|PartyTreeGuardListener|PortalTaskReminderListener|PrincipalResolverRegistrationListener|PushClientScriptListener|ReadStateInvalidationListener|ReadStatePruneListener|ReferencedCalculationListener|RequiredWhenListener|SchemaDeclarationChecksListener|SchemaFlowImportListener|SharerViewsEndWithUserListener|SourceRecordChangeListener|StateEntryFreezeListener|StateFieldRuleListener|StateFieldSaveRun|SurveyWriteListener|TablesTableDeletedListener|TalkAppScriptListener|TaskAbsenceListener|TaskBlockerReleaseListener|TaskCalendarProjectionListener|TaskDueSoonListener|TaskNotificationListener|TaskRunTerminalListener|TaskSequenceProgressListener|TaskTerminalProjectionListener|TaskVtodoWriteBackListener|TranslationProjectionListener|UserTaskTerminalListener|ViewAlertAudience|ViewAlertCrossedListener|ViewAlertDeliveryRun|ViewAlertMail|ViewAlertMailer|ViewAlertNotifier|WatcherPruneListener|WorkingCalendarChangedListener|WorkingCalendarDeleteGuardListener|WorkingCalendarValidationListener)[.]php$'
         - type: directory
           value: 'lib/Listener/FlowNodes/[^/]*$'
         - type: directory
@@ -4252,7 +4260,7 @@ deptrac:
         - type: directory
           value: 'lib/Mcp/BuiltIn/FlowToolServices[.]php$'
         - type: directory
-          value: 'lib/Repair/(AdoptTransitionEventSlugContract|BackfillFlowSemanticVersions|BackfillFlowTriggerIndex|BackfillFlowVersions|BackfillTaskSubjectLocation|CheckFlowTimerInvariants|FillCalendarTimeZones|FlowNodeTypeRewrite|FlowTimerRegisterPathInterface|FlowVersionBackfillTally|FlowVersionNumbering|MigrateApprovalChainsToTasks|MigrateRenamedFlowNodeTypes|PerformerField|PerformerTyping|PhantomFlowPurgeRun|PurgePhantomMigratedFlows|ReportReferenceLoopSchemas|ReportUnpublishedSchedules|SeedCaseFixtures|SeedFlowRunTriggerSubject|SeedTaskFixtures|TaskSubjectLocationBackfill|TypePerformerReferences)[.]php$'
+          value: 'lib/Repair/(AdoptTransitionEventSlugContract|BackfillFlowSemanticVersions|BackfillFlowTriggerIndex|BackfillFlowVersions|BackfillTaskSubjectLocation|CheckFlowTimerInvariants|FillCalendarTimeZones|FlowNodeTypeRewrite|FlowTimerRegisterPathInterface|FlowVersionBackfillTally|FlowVersionNumbering|FlowVersionOneBackfill|MigrateApprovalChainsToTasks|MigrateRenamedFlowNodeTypes|PerformerField|PerformerTyping|PhantomFlowPurgeRun|PurgePhantomMigratedFlows|ReportReferenceLoopSchemas|ReportUnpublishedSchedules|SeedCaseFixtures|SeedFlowRunTriggerSubject|SeedTaskFixtures|TaskSubjectLocationBackfill|TypePerformerReferences)[.]php$'
         - type: directory
           value: 'lib/Repair/Support/ApprovalTaskStores[.]php$'
         - type: directory
@@ -5056,7 +5064,7 @@ deptrac:
         - type: directory
           value: 'lib/BackgroundJob/Support/ImportPreviewJobServices[.]php$'
         - type: directory
-          value: 'lib/BulkAction/(ExportSelectionAction|ExportWholeSetAction|WholeSetExportReads|WholeSetExportRun|WholeSetExportWrites)[.]php$'
+          value: 'lib/BulkAction/(ExportSelectionAction|ExportSelectionFile|ExportWholeSetAction|WholeSetExportReads|WholeSetExportRun|WholeSetExportWrites)[.]php$'
         - type: directory
           value: 'lib/Command/(ApplicationIdRename|BackfillSystemOwnerCommand|BackfillTranslationSourceLanguageCommand|DedupeConfigurationsCommand|DedupeSharedSchemasCommand|DescriptorImportTarget|DescriptorListCommand|ExampleSetAdminBusy|ExampleSetInstallCommand|ExampleSetListCommand|ExampleSetRemoveCommand|ImportFilinqPolicyCommand|ImportSkosCsvCommand|MetadataReconcileRun|MigrateSchemaApplicationCommand|MigrateStorageCommand|MigrateStorageRun|PlannedSchemaSplit|ReconcileMagicTablesCommand|ResetSchemaToShippedCommand|ResetToShippedRun|RotateTenantKeyCommand|SeedImportCommand|SharedSchemaSplitRun)[.]php$'
         - type: directory

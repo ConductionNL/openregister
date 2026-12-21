@@ -148,7 +148,7 @@ class FlowEngine {
 		private readonly ?FlowOversightRegistry $oversight = null,
 		private readonly FlowEngineServices $services=new FlowEngineServices(),
 	) {
-		$this->routing = new FlowHopRouting(router: $services->router, placement: $services->placement, mootness: $services->mootness);
+		$this->routing = new FlowHopRouting(services: $services);
 	}//end __construct()
 
 	/**
@@ -307,7 +307,7 @@ class FlowEngine {
 		}
 
 		$workflow = new Workflow(definition: $definition, markingStore: $start->store, name: (string)($start->flow['id'] ?? 'flow'));
-		$start->placeItems = $this->routing->seed(start: $start, workflow: $workflow);
+		$start->placeItems = $this->services->placement->seedRun(start: $start, workflow: $workflow);
 
 		if ($start->streams !== null) {
 			return $this->walkStreams(pass: $start->streamPass(workflow: $workflow, streams: $start->streams));

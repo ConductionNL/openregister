@@ -168,6 +168,7 @@ Controller/Support/ApplicationsControllerServices.php,,Controller,,,,,Configurat
 Controller/Support/ConnectionReporting.php,,Controller,,,,,Configuration
 Controller/Support/CrossTableTargets.php,,Controller,,,,,Core
 BulkAction/ExportSelectionAction.php,120,BulkAction,Configuration,Configuration/BulkAction/ExportSelectionAction.php,0,,Configuration
+BulkAction/ExportSelectionFile.php,189,BulkAction,Configuration,Configuration/BulkAction/ExportSelectionFile.php,0,,Configuration
 BulkAction/ExportWholeSetAction.php,158,BulkAction,Configuration,Configuration/BulkAction/ExportWholeSetAction.php,0,173,Configuration
 BulkAction/RestorePriorValuesAction.php,163,BulkAction,Flows,Flows/BulkAction/RestorePriorValuesAction.php,0,,Processes
 BulkAction/ReversibleBulkActionInterface.php,10,BulkAction,Flows,Flows/BulkAction/ReversibleBulkActionInterface.php,0,,Processes
@@ -1853,6 +1854,7 @@ Repair/AppRegisterDescriptor.php,,Repair,,,,,Platform
 Repair/BackfillFlowSemanticVersions.php,114,Repair,Flows,Flows/Repair/BackfillFlowSemanticVersions.php,0,,Processes
 Repair/BackfillFlowTriggerIndex.php,86,Repair,Flows,Flows/Repair/BackfillFlowTriggerIndex.php,0,,Processes
 Repair/BackfillFlowVersions.php,124,Repair,Flows,Flows/Repair/BackfillFlowVersions.php,0,,Processes
+Repair/FlowVersionOneBackfill.php,,Repair,Flows,,0,,Processes
 Repair/BackfillTaskSubjectLocation.php,92,Repair,Platform,Platform/Repair/BackfillTaskSubjectLocation.php,0,,Processes
 Repair/CheckFlowTimerInvariants.php,79,Repair,Platform,Platform/Repair/CheckFlowTimerInvariants.php,0,,Processes
 Repair/CreateMissingRegisterFolders.php,43,Repair,Platform,Platform/Repair/CreateMissingRegisterFolders.php,0,,Files
@@ -4409,6 +4411,8 @@ Listener/ValidatesPreWriteObject.php,,Listener,,,,,Core
 Listener/ViewAlertAudience.php,,Listener,,,,,Processes
 Listener/ViewAlertDeliveryRun.php,,Listener,,,,,Processes
 Listener/ViewAlertMail.php,,Listener,,,,,Processes
+Listener/ViewAlertMailer.php,,Listener,,,,,Processes
+Listener/ViewAlertNotifier.php,,Listener,,,,,Processes
 Repair/FlowNodeTypeRewrite.php,,Repair,,,,,Processes
 Repair/FlowTimerRegisterPathInterface.php,,Repair,,,,,Processes
 Repair/FlowVersionBackfillTally.php,,Repair,,,,,Processes
@@ -4994,6 +4998,7 @@ Controller/Support/EntityChangesPage.php,,Controller,,,,,Core
 Controller/Support/EncodedJsonResponse.php,,Controller,,,,,Core
 Controller/Support/RevalidatedJson.php,,Controller,,,,,Core
 Listener/SlotOccupantAuditListener.php,97,Listener,Access,Access/Listener/SlotOccupantAuditListener.php,0,,Core
+Listener/SlotOccupantChange.php,,Listener,Access,,0,,Core
 Service/Rbac/PartyRoleSlotResolver.php,87,Service,Access,Access/Service/Rbac/PartyRoleSlotResolver.php,0,,Core
 Service/Rbac/PartyRelationshipGrantResolver.php,,Service,,,,,Core
 Service/Rbac/PartyRelationship.php,,Service,,,,,Core
@@ -5711,6 +5716,7 @@ Kernel/Contracts/ReadRuleMatch.php,,Kernel,,,,,Kernel
 Kernel/Contracts/ReadRuleResolverInterface.php,,Kernel,,,,,Kernel
 Service/Audit/ReadRuleCaller.php,,Service,Core,,0,,Core
 Service/Audit/ReadRuleCallers.php,,Service,Core,,0,,Core
+Service/Audit/ReadRuleRequests.php,,Service,Core,,0,,Core
 Migration/Version1Date20261124210000.php,,Migration,,,,,Compliance
 Contract/FileTextReaderInterface.php,53,Contract,Contract,Contract/FileTextReaderInterface.php,0,,Kernel
 Files/Service/TextExtraction/FileTextReader.php,119,Files,Files,Files/Service/TextExtraction/FileTextReader.php,0,,Files
