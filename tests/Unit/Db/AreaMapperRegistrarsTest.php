@@ -16,6 +16,7 @@ use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Db\ProcessesMapperRegistrar
@@ -61,7 +62,11 @@ final class AreaMapperRegistrarsTest extends TestCase {
 	#[DataProvider('registrars')]
 	public function testTheRegistrarAliasesEveryBindingOfItsMap(string $registrar): void {
 		$context = new RecordingRegistrationContext();
-		$registrar::register(context: $context);
+		if ((new ReflectionMethod($registrar, 'register'))->isStatic() === true) {
+			$registrar::register(context: $context);
+		} else {
+			(new $registrar())->register(context: $context);
+		}
 
 		$bindings = constant($registrar . '::BINDINGS');
 		$this->assertNotSame([], $bindings);

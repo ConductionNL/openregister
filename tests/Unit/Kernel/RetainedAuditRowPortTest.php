@@ -61,7 +61,7 @@ final class RetainedAuditRowPortTest extends TestCase {
 
 		$this->assertStringNotContainsString('DbRegistrar::', $source);
 		$this->assertStringNotContainsString('AuditTrailMapperInterface', $source);
-		$this->assertStringContainsString('ServiceAliases::bind(', $source);
+		$this->assertStringContainsString('(new DirectServiceAliases())->aliasAll(', $source);
 	}
 
 	public function testServiceAliasesAliasesEveryEntryOfTheMap(): void {
