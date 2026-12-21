@@ -111,3 +111,4 @@
 - 2026-12-21T05:01:03Z rn-7 run-end 45m reason:other: ~42m used on one lane (stack build 13m); PRs pushed non-draft, notes in app-state/portaliq.md, too little left for another stack-bound gap lanes:portal-boards-commonground-1220
 2026-12-21T05:15:07Z rn-7 start
 2026-12-21T05:47:53Z rn-7 end or-phpmd-coupling CouplingBetweenObjects: 205->201 (openregister#16566)
+- 2026-12-21T05:48:02Z rn-7 run-end 37m reason:other: or-phpmd-coupling batch shipped as openregister#16566 (4 classes) at ~36m; the remaining unclaimed CBO classes are wiring/abstract-base redesigns that do not fit the ~8 min left, and the other free lanes need a stack set-up lanes:or-phpmd-coupling
