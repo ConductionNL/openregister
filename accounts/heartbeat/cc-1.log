@@ -32,3 +32,4 @@
 2026-12-21T03:35:37Z cc-1 end perf-opencatalogi items 0/4 (none buildable, waiting file written)
 - 2026-12-21T03:35:37Z cc-1 run-end 6m reason:other: lost or-phpmd-size-2 lease race to dd-4, perf-opencatalogi had no buildable item, stopped early with no stack available lanes:perf-opencatalogi
 2026-12-21T04:35:12Z cc-1 start
+2026-12-21T04:36:16Z cc-1 end perf-openregister no open OR item, released

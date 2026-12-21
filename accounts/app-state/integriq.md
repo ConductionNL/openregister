@@ -356,6 +356,7 @@
 - No claims held (released at run end).
 
 ## cov claims
+- 2026-12-21T04:46Z dd-5 cov-integriq-a-m: endpoint-runtime, api-product-gateway, connection-run-monitoring, dead-letter-replay, document-generation-vendor-adapter, idp-broker-configuration, events, integration-leaves, digital-post-adapter, live-payment-providers
 
 ## 2026-12-20T20:00:08Z dd-5 (opus) cov-integriq-n-z
 - integriq#4951 (feature/cov-integriq-n-z-dd5-20261220 -> feature/test-coverage, non-draft): 6 scenarios linked, gate-19 uncovered 961 -> 955 on feature/test-coverage. New tests: VerzuimloketServiceTest unresolved-kenmerk retour, ServiceFetchLockdownTest, EndpointsControllerHandlePathTest unknown ORI slug 404; FormsSyncAdapterTest pins the Forms message. Each mutation-checked; full tests/Unit 14314 OK (10 skipped).
@@ -414,3 +415,9 @@
 - NEXT n-z: synchronization-engine 'a failure in the after-rules does not lose the mapping' (needs an after rule that throws; SynchronizationContractFirstTest harness has no rule lookup yet), objecten-api-facade (reseed uuid, key never readable, burst throttle), outbound-message-log x3 + staff-timetable-sync x3 + rule-pipeline UI (Playwright on a stack), outbound-call-log 'digikoppeling schedule' (tests/e2e/outbound-call-retry-policy.spec.ts exists untagged: tag + run on a stack).
 - SETUP: composer-local route took ~12 min (--prefer-source); npm ci 25s.
 - 2026-12-21T04:18:24Z dd-6: integriq#4967 MERGED at head 5636658 (14 scenarios). The last 3 commits (zgw x3, sender identity x3, webhook-signing; 7 scenarios) landed after the merge and are re-opened as integriq#4968 (feature/cov-integriq-n-z-dd6-20261221b -> feature/test-coverage, non-draft).
+
+## 2026-12-21T04:49:36Z rn-3 (sonnet) app-integriq
+- Goal 1: main 6a0387fc CI in progress, no failures; open PRs not conflicting.
+- Goal 2: integriq#4970 (feature/cov-integriq-rn3-20261221 -> feature/test-coverage, non-draft): 3 tests for AddEndpointRuleModal.createRule (uuid/@self id, label fallbacks, no id, error fallbacks); mutants killed, prettier/eslint clean.
+- TRAP: /home/user/integriq and ~/integriq (/root) are different checkouts; edit the one you run vitest in.
+- NEXT: RuleDetailPage 7, RuleEditorModal 7, outlook/pane.js 6, JobFormFields 6, SaveObjectForm 5, office/pane.js 5.
