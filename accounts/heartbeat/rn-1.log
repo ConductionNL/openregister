@@ -104,3 +104,4 @@
 2026-12-21T07:33:15Z rn-1 start
 2026-12-21T07:35:51Z rn-1 end app-thematiq green:yes scenarios:covered 0 (1 test added, scenario unlinked) perf:0 sig:0
 - 2026-12-21T07:35:51Z rn-1 run-end 2m reason:other: time/context spent on one vitest batch for thematiq, no further lane taken lanes:app-thematiq
+- 2026-12-21T07:38:14Z rn-1 run-end 5m reason:context-full: ended by me after one thematiq batch (taken as ok by mistake; not a rule-compliant 45m run) lanes:app-thematiq
