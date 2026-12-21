@@ -7321,7 +7321,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return null;
 		}
 
-		if ($row === false || $row === null) {
+		if ($row === false) {
 			return null;
 		}
 
@@ -7336,9 +7336,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @param MagicCrossTableHit $hit The located hit.
 	 *
-	 * @return array<string, mixed>|false|null The row, or false when none.
+	 * @return array<string, mixed>|false The row, or false when none.
 	 */
-	private function readMagicRowById(MagicCrossTableHit $hit): array|false|null {
+	private function readMagicRowById(MagicCrossTableHit $hit): array|false {
 		$fetchQb = $this->db->getQueryBuilder();
 		$fetchQb->select('*')->from($hit->tableName);
 		$fetchQb->where($fetchQb->expr()->eq(self::METADATA_PREFIX . 'id', $fetchQb->createNamedParameter($hit->id, IQueryBuilder::PARAM_INT)));
