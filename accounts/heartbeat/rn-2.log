@@ -92,3 +92,5 @@
 2026-12-21T00:40:32Z rn-2 idle: all app-* lanes done; perf-* lanes done or waiting on owner decisions (rechecked waiting files, no visible change); other lanes leased/done
 - 2026-12-21T00:40:32Z rn-2 run-end 6m reason:other: every app-*/perf-* lane done, leased or waiting on a decision, nothing buildable lanes:none
 2026-12-21T01:40:13Z rn-2 start
+2026-12-21T01:50:09Z rn-2 end app-stackiq green:fix in #2902 scenarios:- perf:0 sig:0
+- 2026-12-21T01:50:09Z rn-2 run-end 25m reason:other: sandbox clock/tool limit, green fix pushed, coverage not started lanes:app-stackiq

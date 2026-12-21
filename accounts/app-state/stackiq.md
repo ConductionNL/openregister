@@ -293,3 +293,8 @@
 - Goal 2: stackiq#2900 (feature/cov-stackiq-cc4-1220b -> feature/test-coverage, non-draft, clean, 3 commits): 10 exclusions now name tests run green, each class mutation-checked: aangeboden-gebruik-api, archimate-export, archimate-import, gebruik-services, organisatie-service, organization-sync, repair-init, settings-service, sc-handlers, cronjob-context. Unverifiable 65 -> 55, unresolved 0.
 - Next: remaining single-block backend exclusions (settings-admin-controller, contract-expiry-warning, cmdb-export-import, dashboard-views-api, fe-stores, contactpersonen-api), then org-archimate-export, federated-catalog-sync, open-data-publishing, no_claim 30.
 - TRAP: a mutation of a private method survived because tests reach it via reflection on a different method (addUserToGroupWithCheck); mutate the method the test invokes.
+
+## 2026-12-21T01:50:09Z rn-2 (sonnet)
+- Goal 1: main bff7b40e CI red on 3 causes (PortalAssertionVerifierTest 'iat after exp' flaked: 20 s exp built in the data provider; gate-58 networkidle in dashboard-widgets-on-demand.spec.ts; gate-46 truncated @spec anchor in AangebodenGebruikServiceTest). Fixed in stackiq#2902 (feature/fix-main-green-stackiq-20261221 -> main, non-draft), touched tests green, anchor checker clean.
+- Next: goal 2 (remaining unverifiable exclusions, see earlier notes).
+- TRAP: gate logs are not in the job annotations; read the job log and run check_spec_anchors.py <logfile> <files> locally.
