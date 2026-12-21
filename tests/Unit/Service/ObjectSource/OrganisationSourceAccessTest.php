@@ -80,7 +80,9 @@ class OrganisationSourceAccessTest extends TestCase {
 	}
 
 	public function testOnlyASignedInOrganisationAdminMayWrite(): void {
-		$this->assertFalse($this->access(uid: null)->mayWrite($this->organisation()));
+		$anonymous = $this->access(uid: null);
+		$this->service->method('isOrganisationAdmin')->willReturn(true);
+		$this->assertFalse($anonymous->mayWrite($this->organisation()), 'nobody signed in is never a writer');
 
 		$access = $this->access(uid: 'anna');
 		$this->service->method('isOrganisationAdmin')->with('org-1')->willReturn(true);
