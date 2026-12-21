@@ -49,6 +49,9 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Service\Party\PartyLinkSeeds
  * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape
  * @uses \OCA\OpenRegister\Service\Party\PartyHolding
  * @uses \OCA\OpenRegister\Service\PersonLinkRef
