@@ -6534,3 +6534,5 @@ Service/AuditEntryRows.php,,Service,,,,,Compliance
 Service/Archival/RetentionDefaults.php,,Service,,,,,Compliance
 Service/Archival/DisposalStateRules.php,,Service,,,,,Compliance
 Service/Archival/RetentionActor.php,,Service,,,,,Compliance
+Service/Consumer/CorsOriginReflection.php,,Service,,,,,Integrations
+Service/Consumer/JwtCredentialReference.php,,Service,,,,,Integrations

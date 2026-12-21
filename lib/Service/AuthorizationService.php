@@ -18,7 +18,6 @@
 
 namespace OCA\OpenRegister\Service;
 
-use OC\AppFramework\Middleware\Security\Exceptions\SecurityException;
 use OCA\OpenRegister\Db\ConsumerMapperInterface;
 use OCA\OpenRegister\Exception\AuthenticationException;
 use OCA\OpenRegister\Kernel\Contracts\ConsumerCredentialCheckInterface;
@@ -27,6 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier;
 use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Service\Consumer\ConsumerMapperSource;
 use OCA\OpenRegister\Service\Consumer\ConsumerSource;
+use OCA\OpenRegister\Service\Consumer\CorsOriginReflection;
 use OCA\OpenRegister\Service\Consumer\EndpointAllowList;
 use OCA\OpenRegister\Service\Consumer\JwtValidator;
 use OCA\OpenRegister\Service\Consumer\ResolvedConsumer;
@@ -379,12 +379,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 		// revoked by name. The token itself is never passed on: the audit trail
 		// is shipped off the instance and retained for years, and a credential
 		// in it is a breach waiting for somebody to grep for it.
-		$jti = null;
-		if (isset($payload['jti']) === true && is_string($payload['jti']) === true && $payload['jti'] !== '') {
-			$jti = $payload['jti'];
-		}
-
-		$this->claimConsumerToken(consumer: $issuer, credential: ['mechanism' => 'jwt', 'reference' => ($jti ?? $issuer->uuid)]);
+		$this->claimConsumerToken(consumer: $issuer, credential: (new Consumer\JwtCredentialReference())->of(payload: $payload, issuer: $issuer));
 
 	}//end authorizeJwt()
 
@@ -585,26 +580,12 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @return Response The updated response.
 	 *
-	 * @throws SecurityException If CSRF-unsafe headers are detected.
+	 * @throws \OC\AppFramework\Middleware\Security\Exceptions\SecurityException If CSRF-unsafe headers are detected.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-3/tasks.md#task-5
 	 */
 	public function corsAfterController(IRequest $request, Response $response): Response {
-		$origin = $request->getHeader('Origin');
-		if (empty($origin) === false) {
-			foreach ($response->getHeaders() as $header => $value) {
-				if (strtolower(string: $header) === 'access-control-allow-credentials'
-					&& strtolower(string: trim(string: $value)) === 'true'
-				) {
-					$msg = 'Access-Control-Allow-Credentials must not be set to true in order to prevent CSRF';
-					throw new SecurityException($msg);
-				}
-			}
-
-			$response->addHeader('Access-Control-Allow-Origin', $origin);
-		}
-
-		return $response;
+		return (new CorsOriginReflection())->apply(request: $request, response: $response);
 	}//end corsAfterController()
 
 	/**
