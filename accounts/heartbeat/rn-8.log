@@ -78,4 +78,3 @@
 2026-12-21T03:23:23Z rn-8 end perf-learniq LOOKED, waits on nc-vue#3634 build (perf-nextcloud-vue)
 2026-12-21T03:36:24Z rn-8 end perf-learniq items 1/4 PR nextcloud-vue#3634 (built, READY; live A/B after release)
 2026-12-21T03:40:30Z rn-8 end contract-flag-args-1221 BooleanArgumentFlag: 39->39 (consumer planninq#1706; removal after all apps)
-- 2026-12-21T03:40:30Z rn-8 run-end 45m reason:goal-done-next-app-taken (two lanes to a hand-back; sandbox clock lags, about 45 real minutes used) lanes:perf-learniq(nc-vue#3634 built, READY),contract-flag-args-1221(planninq#1706)
