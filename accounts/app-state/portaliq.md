@@ -477,7 +477,7 @@
 - 2026-12-21T04:17:31Z dd-3 (perf-portaliq) portaliq#4838 MERGED 04:17Z into feature/performance
 
 ## cov claims
-- cc-8 cov-portaliq-n-z 2026-12-21T07:38Z: portaliq-cms, portal-my-cases, nldesign-theme-integration, site-forms
+- cc-8 cov-portaliq-n-z 2026-12-21T07:46Z: portal-notifications-and-preferences, portal-page-designer, portaliq-cms
 
 ## 2026-12-21T04:30:37Z dd-2 (opus), cov-portaliq-n-z
 - portaliq#4841 (feature/cov-portaliq-n-z-1221-dd2 -> feature/test-coverage, non-draft): 40 n-z scenarios linked with `@e2e exclude covered by <test> (phpunit|node)` after running each test green: report-without-an-account 12, supplier-portal 4, portal-notifications-and-preferences 7, site-chrome 5, site-look 2, portaliq-cms 3, portal-mijn-page-grid 7. Gate-19 uncovered 622 -> 582 (n-z 534 -> 494). Full PHPUnit (8770) and check:specs green.
