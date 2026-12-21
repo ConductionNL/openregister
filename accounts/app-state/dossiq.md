@@ -755,3 +755,12 @@
 - Tried and dropped (no unit crossed the bound, reverted): Sync/ConflictResolutionService (WMC 50, needs a split class). CaseTransferService is at 26 methods: split the class first.
 - Next (goal 4): ConflictResolutionService (8, split class), CaseTransferService (13, split class), ContractDecisionDelegationService 7, SearchesObjects 8, CitizenManifest 15, DeadlineReportingService 8, CaseSharingService 8, AanvullingsverzoekService 8, CaseSplitStore done. Goals 2 and 3 not worked.
 - 2026-12-21T10:27:10Z cc-4 (app-dossiq) #10191 merged before its last 2 commits (TenantAuditTrailService, CaseCustodyChain); those are in a follow-up PR from feature/refactor-units-dossiq-1221-cc4b
+
+## 2026-12-21T10:45Z dd-3 (opus), app-dossiq
+- Unblock: #10168 CONFLICTING but already WITHDRAWN by cc-7 (superseded by main 8194e9eb).
+- Goal 1: main 65dfba26 'Case definition packages' red only on two tender-chain budget overshoots (POST objects/dossiq/case 1510 vs 1506 ms; POST cases/<id>/scoring 692 vs 690 ms); CI.yml still queued. Needs a measured stack speed pass (ScoringSheet::score reads scorableSubmissions, criteriaOf, case (+ tender case), formulaRecord, evaluationsBy, then save + submit patch: two writes because the evaluation lifecycle starts in draft). Thresholds untouched.
+- Goal 4: dossiq#10194 (feature/refactor-units-dossiq-1221-dd3 -> feature/refactoring, non-draft, clean): 31 units to <=15 NLOC in DeadlineReportingService, CaseSharingService, AanvullingsverzoekService, ContractDecisionDelegationService, ProcessingTimeReportService, DeadlinePauseService (45 -> 14 over the bound on those files). 789 tests + Architecture 181 green; phpcs/phpmd/psalm clean; 32/38 mutants caught, survivors closed by 4 new tests (1 equivalent, 1 dead counter `withinTerm` in the reporting bucket).
+- TRAP: phpcs refuses inline IF (ternary) in lib; tabs count 4 for the 150 line limit; .php-cs-fixer diffs exist on the base files too (not enforced).
+- TRAP: DeadlinePauseService base WMC 49 (room for ONE new method), DeadlineReportingService now at 25 methods, ProcessingTimeReportService WMC 50: no more extractions there without a cut.
+- TRAP: SearchesObjects is a trait: a new private method there adds to every using class's method count/WMC. Leave it.
+- Skip: lib/Portal/CitizenManifest (15 units) is a declarative manifest; splitting it is churn.
