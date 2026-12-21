@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Flow\FlowWebhookResponse;
+use OCA\OpenRegister\Service\Flow\WebhookVerificationProfile;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCP\IUserManager;
 
@@ -63,9 +64,14 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	public const AUTH_NONE = 'none';
 
 	/**
+	 * The caller signs as the trigger's `verification` profile describes, with a secret held in the credential broker.
+	 */
+	public const AUTH_PROFILE = 'profile';
+
+	/**
 	 * The methods a trigger may declare.
 	 */
-	public const AUTH_METHODS = [self::AUTH_SIGNATURE, self::AUTH_SECRET, self::AUTH_NONE];
+	public const AUTH_METHODS = [self::AUTH_SIGNATURE, self::AUTH_SECRET, self::AUTH_NONE, self::AUTH_PROFILE];
 
 	/**
 	 * Constructor.
@@ -140,7 +146,16 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 */
 	#[\Override]
 	public function configKeys(): array {
-		return ['runAs', 'token', 'rotateSecret', 'authentication', FlowWebhookResponse::KEY];
+		return [
+			'runAs',
+			'token',
+			'rotateSecret',
+			'authentication',
+			FlowWebhookResponse::KEY,
+			WebhookVerificationProfile::KEY,
+			WebhookTriggerOptions::DELIVERY_ID,
+			WebhookTriggerOptions::CHALLENGE,
+		];
 	}//end configKeys()
 
 	/**
@@ -152,7 +167,32 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 */
 	#[\Override]
 	public function configForm(): array {
-		return [$this->runAsField(), $this->authenticationField(), $this->rotateSecretField()];
+		return [
+			$this->runAsField(),
+			$this->authenticationField(),
+			$this->rotateSecretField(),
+			$this->jsonField(
+				key: WebhookVerificationProfile::KEY,
+				label: $this->l10n->t('Signature profile'),
+				help: $this->l10n->t(
+					'Used when the caller signs as a profile describes. A JSON object: credentialRef, algorithm, header, prefix, encoding, '
+					. 'signedContent, timestampHeader, toleranceSeconds and secretSelector. The secret stays in the credential.'
+				)
+			),
+			$this->jsonField(
+				key: WebhookTriggerOptions::DELIVERY_ID,
+				label: $this->l10n->t('Delivery id'),
+				help: $this->l10n->t(
+					'Where the caller puts the id of a delivery, so a repeat starts no second run: {"header": "…"} or {"bodyPath": "…"}. '
+					. 'Empty reads X-Delivery-Id.'
+				)
+			),
+			$this->jsonField(
+				key: WebhookTriggerOptions::CHALLENGE,
+				label: $this->l10n->t('Challenge'),
+				help: $this->l10n->t('Answer a GET that checks the address by echoing one query parameter: {"queryParam": "…", "pattern": "…"}.')
+			),
+		];
 	}//end configForm()
 
 	/**
@@ -184,6 +224,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 				['value' => self::AUTH_SIGNATURE, 'label' => $this->l10n->t('Signs the body with the secret')],
 				['value' => self::AUTH_SECRET, 'label' => $this->l10n->t('Sends the secret in a header')],
 				['value' => self::AUTH_NONE, 'label' => $this->l10n->t('No proof: anyone with the address')],
+				['value' => self::AUTH_PROFILE, 'label' => $this->l10n->t('Signs as the signature profile describes')],
 			],
 			'help' => $this->l10n->t('Empty means the body is signed. A call that fails the check starts no run.'),
 		];
@@ -202,6 +243,19 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 			'help' => $this->l10n->t('A new secret is shown once; calls signed with the old one are refused straight away.'),
 		];
 	}//end rotateSecretField()
+
+	/**
+	 * A form field holding a JSON object.
+	 *
+	 * @param string $key   The config key.
+	 * @param string $label The label.
+	 * @param string $help  The help text.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function jsonField(string $key, string $label, string $help): array {
+		return ['key' => $key, 'label' => $label, 'type' => 'textarea', 'help' => $help];
+	}//end jsonField()
 
 	/**
 	 * The method a trigger's config declares: `signature` when it declares none,
@@ -225,7 +279,8 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When it names no existing acting identity, an unknown authentication method or a malformed response.
+	 * @throws InvalidArgumentException When it names no existing acting identity, an unknown authentication method, or a
+	 *                                  malformed response, verification profile, delivery-id rule or challenge.
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
 	 */
@@ -233,6 +288,11 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	public function validateConfig(array $config): void {
 		$runAs = $this->declaredRunAs(config: $config);
 		$this->assertKnownAuthentication(config: $config);
+		if (self::authenticationOf(config: $config) === self::AUTH_PROFILE) {
+			WebhookVerificationProfile::fromConfig(config: $config);
+		}
+
+		WebhookTriggerOptions::check(config: $config);
 
 		$response = FlowWebhookResponse::declared(config: $config);
 		if ($response !== null) {
