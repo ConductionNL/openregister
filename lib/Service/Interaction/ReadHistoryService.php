@@ -151,19 +151,18 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	 * with every other read row of the request (AuditTrailMapper::deferRead()).
 	 * A failed write is logged at error level.
 	 *
+	 * An internal load that must not be audited does not call this at all.
+	 *
 	 * @param ObjectEntity $object The object that was read.
-	 * @param bool         $audit  False for an internal load that must not be audited.
 	 *
 	 * @return AuditTrail|null The row, written when the request ends, or null when none was due.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors the `audit` flag of GetObject::find()'s request.
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-every-user-facing-read-of-an-object-is-logged-as-a-read
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	#[\Override]
-	public function registerAuditRead(ObjectEntity $object, bool $audit = true): ?AuditTrail {
-		if ($audit === false || $this->isAuditTrailEnabled() === false) {
+	public function registerAuditRead(ObjectEntity $object): ?AuditTrail {
+		if ($this->isAuditTrailEnabled() === false) {
 			return null;
 		}
 

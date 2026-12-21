@@ -119,10 +119,6 @@ class LeafScriptListener implements IEventListener, LeafScriptListenerInterface 
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) EntryScripts is static for
-	 *     the same reason \OCP\Util::addScript it wraps is: there is no
-	 *     injectable DI equivalent in the AppFramework.
-	 *
 	 * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages
 	 */
 	#[\Override]
@@ -133,7 +129,7 @@ class LeafScriptListener implements IEventListener, LeafScriptListenerInterface 
 
 		try {
 			foreach ($this->leafAppsForThisPage() as $providingApp) {
-				EntryScripts::add(appId: $providingApp, entry: self::LEAF_ENTRY, fallbackScript: $providingApp . '-' . self::LEAF_ENTRY);
+				(new EntryScripts())->add(appId: $providingApp, entry: self::LEAF_ENTRY, fallbackScript: $providingApp . '-' . self::LEAF_ENTRY);
 			}
 		} catch (Throwable $e) {
 			// A page must render even when the catalogue cannot be read. The

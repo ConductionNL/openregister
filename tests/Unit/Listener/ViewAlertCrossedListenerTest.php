@@ -61,6 +61,8 @@ use Psr\Log\AbstractLogger;
 
 /**
  * @covers \OCA\OpenRegister\Listener\ViewAlertCrossedListener
+ * @covers \OCA\OpenRegister\Listener\ViewAlertMailer
+ * @covers \OCA\OpenRegister\Listener\ViewAlertNotifier
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Event\ViewAlertCrossedEvent
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\EmailSender

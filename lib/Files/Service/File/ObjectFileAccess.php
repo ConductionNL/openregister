@@ -93,11 +93,11 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function readable(ObjectRef $ref): ObjectEntity {
 		try {
-			$object = WriteCause::asLookup(fn () => $this->objectService->find(
+			$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(
 				id: $ref->id,
 				options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema),
 				_rbac: true,
@@ -159,7 +159,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The same read with or without the organisation filter.
 	 */
 	#[\Override]
@@ -170,7 +170,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 		}
 
 		try {
-			$readable = WriteCause::asLookup(fn () => $this->objectService->find(
+			$readable = (new WriteCause())->asLookup(fn () => $this->objectService->find(
 				id: $identifier,
 				options: new ObjectFindOptions(register: $object->getRegister(), schema: $object->getSchema()),
 				_rbac: true,

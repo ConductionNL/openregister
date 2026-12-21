@@ -2373,24 +2373,46 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	}//end loadMagicTableNames()
 
 	/**
-	 * Get all object names with cache warmup
+	 * Get all object names, warming the name cache first when it is empty
 	 *
 	 * Returns all object names in the system. Triggers cache warmup
 	 * to ensure optimal performance for subsequent name lookups.
-	 *
-	 * @param bool $forceWarmup Whether to force cache warmup even if cache exists
 	 *
 	 * @return array<string, string> Array mapping identifier => name
 	 *
 	 * @phpstan-return array<string, string>
 	 * @psalm-return   array<string, string>
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	#[\Override]
+	public function getAllObjectNames(): array {
+		return $this->readAllObjectNames(forceWarmup: false);
+	}//end getAllObjectNames()
+
+	/**
+	 * Get all object names after re-warming the name cache, even when it is already filled
+	 *
+	 * @return array<string, string> Array mapping identifier => name
+	 *
+	 * @phpstan-return array<string, string>
+	 * @psalm-return   array<string, string>
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
-	public function getAllObjectNames(bool $forceWarmup = false): array {
+	public function getAllObjectNamesAfterWarmup(): array {
+		return $this->readAllObjectNames(forceWarmup: true);
+	}//end getAllObjectNamesAfterWarmup()
+
+	/**
+	 * Read all visible object names, warming the cache when asked or when it is empty.
+	 *
+	 * @param bool $forceWarmup Whether to warm the cache even if it is filled
+	 *
+	 * @return array<string, string> Array mapping identifier => name
+	 */
+	private function readAllObjectNames(bool $forceWarmup): array {
 		$this->beginNameScope();
 		$startTime = microtime(true);
 
@@ -2409,7 +2431,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		);
 
 		return $uuidNames;
-	}//end getAllObjectNames()
+	}//end readAllObjectNames()
 
 	/**
 	 * The UUID to name entries this caller may see.

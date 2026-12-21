@@ -95,7 +95,7 @@ class BulkControllerWholeTableDeleteTest extends TestCase {
 		$objects->method('setSchema')->willReturnSelf();
 		$objects->method('getRegister')->willReturn(1);
 		$objects->method('getSchema')->willReturn(2);
-		$objects->method('deleteObjectsOfTable')->willReturnCallback(
+		$objects->method($this->matchesRegularExpression('/^(hardD|d)eleteObjectsOfTable$/'))->willReturnCallback(
 			function (): array {
 				$this->deletes[] = 'schema';
 				return ['deleted_count' => 1, 'deleted_uuids' => ['u'], 'schema_id' => 2];
