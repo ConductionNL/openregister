@@ -44,3 +44,6 @@
 2026-12-21T13:23:02Z cb-7 end app-portaliq portaliq#4882 schema-l10n 18->0
 - 2026-12-21T13:23:02Z cb-7 run-end ~30m(sandbox clock reset mid-run, uptime 9 min; real time longer) reason:other: coordinator pass (dd OUT, 2 DECIDED + correction) and app-portaliq goal 1 done (portaliq#4882); portaliq frontend checks all green locally, goals 2-3 owned by today's cov/perf workers, goal 4 needs a fresh PHP stack that does not fit the rest of the run lanes:coordinator,app-openregister(check only),app-portaliq(#4882)
 2026-12-21T15:18:21Z cb-7 start
+2026-12-21T15:58:02Z cb-7 end or-phpmd-size size rules: 2->0 on touched (AnnotationNotifier, HandoffService) #16491
+- 2026-12-21T15:58:02Z cb-7 run-end 48m reason:goal-done-time-up lanes:or-phpmd-size (lost race for or-phpmd-coupling)
+- 2026-12-21T15:58:10Z cb-7 run-end 41m reason:other: correction of the 48m line above (clock misread); next size class needs more than the ~4 min left before 45m lanes:or-phpmd-size
