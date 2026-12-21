@@ -75,3 +75,5 @@
 2026-12-21T17:46:00Z rn-6 end app-openregister green:n/a scenarios:0 perf:0 sig:2 units (#16600)
 - 2026-12-21T17:46:00Z rn-6 run-end 38m reason:context-full lanes:app-openregister
 2026-12-21T17:40:08Z rn-2 start
+2026-12-21T18:13:48Z rn-2 end or-phpmd-size-2 TalkLinkService TMM 26->ok (#16613 draft)
+- 2026-12-21T18:13:48Z rn-2 run-end 41m reason:other: first lane took 12 min composer install + 6 min tests, no time for a second lane lanes:or-phpmd-size-2
