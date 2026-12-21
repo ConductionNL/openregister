@@ -517,6 +517,31 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 		$this->assertSame('form-7', $rows[0]['formBinding']);
 	}
 
+	/**
+	 * An object reference does not cross fragments: the `cases` fragment
+	 * declares case-1, and the `portal` fragment's object names
+	 * `{{object:case-1.id}}`. The check refuses the placeholder (the portal
+	 * fragment must look the case up on a business key instead), and a refused
+	 * set writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-an-object-reference-does-not-cross-fragments
+	 */
+	public function testAnObjectReferenceToAnotherFragmentIsRefused(): void {
+		$this->app(app: 'portal', fragment: ['objects' => [['key' => 'p-1', 'register' => 'cases', 'schema' => 'case', 'data' => ['case' => '{{object:case-1.id}}']]]]);
+		$plan = $this->catalogue->gather(set: 'demo');
+
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+
+		$this->assertCount(1, $check['refusals']);
+		$this->assertStringContainsString('{{object:case-1.id}}', $check['refusals'][0]);
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertNotSame([], $report['refusals']);
+		$this->assertSame(0, $this->store->creates, 'a refused set writes nothing');
+	}
+
 	public function testAChangeOnAnObjectNoFragmentDeclaresStillRefusesTheCheck(): void {
 		$this->app(app: 'portal', fragment: ['changes' => [
 			['key' => 'bind-form', 'register' => 'cases', 'schema' => 'case', 'where' => ['title' => 'Warmtenet Oost'], 'set' => ['formBinding' => 'form-7']],
