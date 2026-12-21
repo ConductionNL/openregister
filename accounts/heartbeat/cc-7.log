@@ -77,3 +77,4 @@
 - 2026-12-21T19:47:38Z cc-7 run-end 33m reason:other: or-phpmd-coupling-2 unit done (openregister#16617 non-draft, CasePlanItemTimers CBO 15->10); next free classes (TaskSeeds, SurveyInviteNode) need DI/interface changes not deliverable verified in the ~12 min left; coordinator not due (cb-8 19:26Z); app-* lanes need a cold stack lanes:or-phpmd-coupling-2
 2026-12-21T20:21:41Z cc-7 start
 2026-12-21T20:22:43Z cc-7 end coordinator decided iafc-wp11-mapping question; health line
+2026-12-21T20:49:14Z cc-7 end or-phpmd-coupling-2 CouplingBetweenObjects: touched 2->0 (#16619 READY, #16621 new)
