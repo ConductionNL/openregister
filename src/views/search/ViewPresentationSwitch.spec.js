@@ -117,7 +117,8 @@ describe('ViewPresentationSwitch', () => {
 			viewType: 'kanban',
 			kanban: { groupByField: 'status' },
 		})
-		expect(picker.props('value')).not.toBe(wrapper.props('presentation'))
+		wrapper.vm.draft.viewType = 'cards'
+		expect(wrapper.props('presentation').viewType).toBe('kanban')
 		expect(picker.props('schema')).toEqual({ id: 5 })
 	})
 
