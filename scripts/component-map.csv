@@ -4623,6 +4623,7 @@ Service/ScheduledReportStores.php,,Service,,,,,Configuration
 Service/SchemaApplicationMigratorInterface.php,,Service,,,,,Core
 Service/SchemaCascade.php,,Service,,,,,Compliance
 Service/SchemaDeletionStores.php,,Service,,,,,Compliance
+Service/SchemaMagicTables.php,,Service,,,,,Compliance
 Service/SchemaObjectTally.php,,Service,,,,,Core
 Service/SchemaProperty.php,,Service,,,,,Core
 Service/SchemaSplitRun.php,,Service,,,,,Configuration
