@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
@@ -87,7 +89,8 @@ final class FacetableFieldDiscoveryTest extends TestCase {
 	 */
 	public function testTheSearchProfileGivesTheSameAnswerAsBefore(): void {
 		$profile = new PropertySearchProfile();
-		$fields  = (new FacetableFieldDiscovery(logger: new NullLogger(), searchProfile: $profile, propertyRbac: null))->fieldsOf(schemas: [self::schema()]);
+		$fields  = (new FacetableFieldDiscovery(logger: new NullLogger(), searchProfile: $profile, propertyRbac: null))
+			->fieldsOf(schemas: [self::schema()]);
 
 		$this->assertSame(
 			$profile->declaredBy(property: ['type' => 'string', 'facetable' => true]) + ['title' => null],
@@ -113,7 +116,8 @@ final class FacetableFieldDiscoveryTest extends TestCase {
 			]
 		);
 
-		$fields = (new FacetableFieldDiscovery(logger: new NullLogger(), searchProfile: new PropertySearchProfile(), propertyRbac: null))->fieldsOf(schemas: [$meldingen]);
+		$discovery = new FacetableFieldDiscovery(logger: new NullLogger(), searchProfile: new PropertySearchProfile(), propertyRbac: null);
+		$fields    = $discovery->fieldsOf(schemas: [$meldingen]);
 
 		$this->assertSame(['status', 'aanmaakdatum'], array_keys($fields['object_fields']));
 		$this->assertSame('terms', $fields['object_fields']['status']['type']);
