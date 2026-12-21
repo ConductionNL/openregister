@@ -263,7 +263,6 @@
 - Next (grep 'private (static )?function \w+\((\s*[^,()]+,){3}'): InterestAllocationService::line, CbcrFileService::generateAndLink, CbcrFiguresService::ledgerEntry, ImportPostingPayloads::entry, AccrualBooking::reverse, ObligationTaskBridge::writeVtodo, SelfBilledInvoiceIntake::draftInvoice, BankfeedIntakeService::ingestBatch, FinancialDocumentFinder::linked.
 
 ## cov claims
-- 2026-12-21T10:35:26Z dd-1 (cov-shillinq-a-m): dba-compliance-marker (pass 2)
 
 ## 2026-12-20T19:58Z rn-8 (cov-shillinq-n-z)
 - shillinq#4071 (non-draft, into feature/test-coverage; branch feature/cov-shillinq-n-z-rn8-1220): 11 n-z scenarios proven (gate-19 1809 -> 1798 on the branch). Branch = feature/test-coverage + #4060's branch merged, so it shows #4060's commits until #4060 merges. Full PHPUnit 15827 OK.
@@ -380,3 +379,4 @@
 - shillinq#4100 (feature/cov-shillinq-a-m-dd1-1221 -> feature/test-coverage, non-draft): 4 a-m scenarios (gate-19 1668 -> 1664). New: DBAVbarMonitorServiceAssessTest::testOnderVbarGrensWarnsAndBlocksInHardMode, ::testBovenGrensWithAllInVergoedingRaisesNoFlag (mutation-checked). Linked: cashflow contract-window -> CashflowRecurringGuardTest::testBeforeContractStartIsDenied, CPI-without-rate -> KnownCostScheduleExpanderTest::testCpiWithoutRateNeedsOperatorInput. Full PHPUnit 15894 OK.
 - Drift (not linked): cashflow 'Schema validation accepts opening saldo breakdown' payload uses Dutch names (openingSaldo/horizonEind/zakelijkeRekening) vs schema openingBalance/businessAccount + required total/enterpriseId/rolledOn/lifecycleState. Other dba scenarios (soft/hard mode, opdracht beëindigd, verlopen modelovereenkomst) have multi-part THENs that existing tests only half assert.
 - Claims released. Composer: bash ~/st/bin/composer-cloud.sh ~2 min.
+- 2026-12-21T10:36:30Z dd-1 pass 2 on #4100: + DBAJobsCharacterisationTest::testNoFlagWithVariatie (gate-19 -> 1663). Drift seen in dba-compliance-marker: flag types renamed to English (LANGJARIGE_HOOFDRELATIE -> MULTI_YEAR_MAIN_RELATION etc., RenameDutchValueDecisions) while the spec still names the Dutch types and detail strings; the score scenarios (High gezagsverhouding, Low specialist) describe intake answers but the calculator takes numeric sub-scores, so a test would invent the mapping. Claims released.
