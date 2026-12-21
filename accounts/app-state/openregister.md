@@ -1080,3 +1080,9 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 ## 2026-12-21T05:41:54Z cc-7 (app-openregister) short pass
 - Unblock: no CONFLICTING non-draft PR outside the never-land list and fork #14459. Main 60fdcebf: Frontend Coverage and Object create p95 red, owned by #16564 / #16558; Newman and image jobs still running.
 - Goal 2 not started (picked up at minute 25 after thematiq-css-consolidation; this clone has no vendor/). Next owner: continue cc-1's batch (#16565).
+
+## 2026-12-21T05:45:04Z cc-2 (sonnet, app-openregister) run end
+- Goal 1: main reds still owned by #16564 / #16558; no CONFLICTING non-draft PR of this lane.
+- Goal 2: onto #16565 (feature/cov-app-openregister-1221-cc1), 1 push: AuditTrailRegisterEventTest::testAnEmergencyGrantReasonIsSealedInTheChainAndCannotBeEditedLater (mutant: drop 'changed' from the hashed data in AuditHashService::canonical -> red) + links for audit-trail-immutable 'the reason cannot be edited later', enhanced-audit-trail 'which integration changed this field' and 'no payload copy' (TokenAttributionTest). Gate report 1191 -> 1188.
+- TIP: phpunit 11 phar from https://phar.phpunit.de/phpunit-11.5.phar works through the proxy; temp vendor/autoload.php as cc-1 described, run with -c phpunit-unit-local.xml.
+- Next: remaining name-match candidates in deletion-audit-trail (hash-chained cascade entries, setLastLog) and faceting-configuration; goals 3-4 not worked.
