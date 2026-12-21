@@ -30,13 +30,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Case;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\OpenRegister\Db\CaseItem;
 use OCA\OpenRegister\Db\FlowTimer;
+use OCA\OpenRegister\Kernel\Contracts\TimerChange;
+use OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculatorInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -57,19 +57,51 @@ final class CaseItemTimerArming {
 	public const ON_EXPIRY = 'transition:terminate';
 
 	/**
+	 * The actor recorded on cancellations.
+	 */
+	private const ACTOR = 'case-plan';
+
+	/**
 	 * Constructor.
 	 *
-	 * @param FlowTimerService         $timers  The one clock.
-	 * @param LoggerInterface          $logger  Failure reporting.
-	 * @param UnarmedTimerMarkers|null $markers Where an item whose statutory expiry could not be armed is remembered.
+	 * @param FlowTimerService   $timers    The one clock.
+	 * @param CaseTimerReporting $reporting The log and the unarmed-timer markers.
 	 */
 	public function __construct(
 		private readonly FlowTimerService $timers,
-		private readonly LoggerInterface $logger,
-		private readonly ?UnarmedTimerMarkers $markers = null,
+		private readonly CaseTimerReporting $reporting,
 	) {
 
 	}//end __construct()
+
+	/**
+	 * Cancel the open timers of an item that reached a terminal state; a
+	 * refused cancel is logged, never thrown.
+	 *
+	 * @param CaseItem $item The item.
+	 *
+	 * @return int How many timers were cancelled.
+	 *
+	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-deadlines-run-on-the-shared-clock
+	 */
+	public function cancel(CaseItem $item): int {
+		$reason = sprintf("Plan item '%s' is %s.", (string)$item->getItemKey(), (string)$item->getState());
+		try {
+			$uuid = (string)$item->getUuid();
+
+			return $this->timers->cancelForSubject(
+				subject: new TimerSubjectRef(type: self::SUBJECT_TYPE, uuid: $uuid),
+				change: new TimerChange(reason: $reason, actor: self::ACTOR)
+			);
+		} catch (Throwable $failure) {
+			$this->reporting->logger->warning(
+				'[CasePlanItemTimers] Could not cancel a plan item\'s timers; the sweep will find them moot: ' . $failure->getMessage(),
+				['item' => $item->getUuid(), 'exception' => $failure]
+			);
+
+			return 0;
+		}
+	}//end cancel()
 
 	/**
 	 * Arm one timer whose deadline lands exactly on `$deadline`: the budget
@@ -110,7 +142,7 @@ final class CaseItemTimerArming {
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-deadlines-run-on-the-shared-clock
 	 */
 	private function passedBeforeEntry(CaseItem $item, string $purpose): void {
-		$this->logger->info(
+		$this->reporting->logger->info(
 			'[CasePlanItemTimers] A plan item became active after its deadline; no timer is armed.',
 			['item' => $item->getUuid(), 'purpose' => $purpose]
 		);
@@ -137,7 +169,7 @@ final class CaseItemTimerArming {
 			'purpose' => $due->purpose,
 			'legalEffect' => $this->legalEffect(item: $due->item, purpose: $due->purpose),
 		];
-		$config += self::timing(deadline: $due->deadline, seconds: $seconds);
+		$config += self::timing(due: $due, seconds: $seconds);
 		$config += self::labels(item: $due->item);
 		if ($config['legalEffect'] === FlowTimer::LEGAL_WETTELIJK) {
 			$config['onExpiry'] = self::ON_EXPIRY;
@@ -151,14 +183,14 @@ final class CaseItemTimerArming {
 	 * days past the hour bound), the anchor set back so anchor + budget is
 	 * the deadline.
 	 *
-	 * @param DateTimeInterface $deadline The moment.
+	 * @param CaseItemDeadline $due The item, `due` or `expiry`, and the moment.
 	 * @param int $seconds How far ahead it is.
 	 *
 	 * @return array{sla: array{value: int, unit: string}, anchorEvent: string, anchorEventAt: string} The timing keys.
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-deadlines-run-on-the-shared-clock
 	 */
-	private static function timing(DateTimeInterface $deadline, int $seconds): array {
+	private static function timing(CaseItemDeadline $due, int $seconds): array {
 		$unit = SlaCalculatorInterface::UNIT_HOURS;
 		$step = 3600;
 		if ((int)ceil($seconds / 3600) > SlaCalculatorInterface::MAX_VALUE) {
@@ -167,7 +199,7 @@ final class CaseItemTimerArming {
 		}
 
 		$value = max(SlaCalculatorInterface::MIN_VALUE, (int)ceil($seconds / $step));
-		$anchor = DateTimeImmutable::createFromInterface($deadline)->modify(sprintf('-%d seconds', $value * $step));
+		$anchor = DateTimeImmutable::createFromInterface($due->deadline)->modify(sprintf('-%d seconds', $value * $step));
 
 		return [
 			'sla' => ['value' => $value, 'unit' => $unit],
@@ -232,12 +264,12 @@ final class CaseItemTimerArming {
 	private function reportRefused(CaseTimerArmRun $run, Throwable $failure): void {
 		if ($run->config['legalEffect'] === FlowTimer::LEGAL_WETTELIJK) {
 			$this->mark(item: $run->item);
-			$this->logger->error(self::unarmedMessage(run: $run, failure: $failure), self::unarmedContext(run: $run, failure: $failure));
+			$this->reporting->logger->error(self::unarmedMessage(run: $run, failure: $failure), self::unarmedContext(run: $run, failure: $failure));
 
 			return;
 		}
 
-		$this->logger->warning(
+		$this->reporting->logger->warning(
 			'[CasePlanItemTimers] A plan-item timer was refused; the transition stands: ' . $failure->getMessage(),
 			['item' => $run->item->getUuid(), 'purpose' => $run->purpose(), 'exception' => $failure]
 		);
@@ -296,11 +328,11 @@ final class CaseItemTimerArming {
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-deadlines-run-on-the-shared-clock
 	 */
 	public function mark(CaseItem $item): void {
-		if ($this->markers === null || $this->markers->add(itemUuid: (string)$item->getUuid()) === true) {
+		if ($this->reporting->markers === null || $this->reporting->markers->add(itemUuid: (string)$item->getUuid()) === true) {
 			return;
 		}
 
-		$this->logger->error(
+		$this->reporting->logger->error(
 			'[CasePlanItemTimers] The marker of an item without its statutory timer could not be stored; nothing will arm it again.',
 			['item' => $item->getUuid(), 'case' => $item->getObjectUuid()]
 		);

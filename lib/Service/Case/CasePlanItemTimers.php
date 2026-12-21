@@ -38,12 +38,9 @@ namespace OCA\OpenRegister\Service\Case;
 use OCA\OpenRegister\Db\CaseItem;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Event\FlowTimerFiredEvent;
-use OCA\OpenRegister\Kernel\Contracts\TimerChange;
-use OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Arms, cancels and interprets the timers of plan items.
@@ -61,11 +58,6 @@ class CasePlanItemTimers implements CasePlanItemTimersInterface {
 	 * The enforcing outcome of a statutory item's expiry.
 	 */
 	public const ON_EXPIRY = CaseItemTimerArming::ON_EXPIRY;
-
-	/**
-	 * The actor recorded on cancellations.
-	 */
-	private const ACTOR = 'case-plan';
 
 	/**
 	 * What {@see rearmStatutoryExpiry()} did.
@@ -97,7 +89,7 @@ class CasePlanItemTimers implements CasePlanItemTimersInterface {
 		private readonly LoggerInterface $logger,
 		?UnarmedTimerMarkers $markers = null,
 	) {
-		$this->arming = new CaseItemTimerArming(timers: $timers, logger: $logger, markers: $markers);
+		$this->arming = new CaseItemTimerArming(timers: $timers, reporting: new CaseTimerReporting(logger: $logger, markers: $markers));
 	}//end __construct()
 
 	/**
@@ -203,22 +195,7 @@ class CasePlanItemTimers implements CasePlanItemTimersInterface {
 	 */
 	#[\Override]
 	public function onTerminal(CaseItem $item): int {
-		$reason = sprintf("Plan item '%s' is %s.", (string)$item->getItemKey(), (string)$item->getState());
-		try {
-			$uuid = (string)$item->getUuid();
-
-			return $this->timers->cancelForSubject(
-				subject: new TimerSubjectRef(type: self::SUBJECT_TYPE, uuid: $uuid),
-				change: new TimerChange(reason: $reason, actor: self::ACTOR)
-			);
-		} catch (Throwable $failure) {
-			$this->logger->warning(
-				'[CasePlanItemTimers] Could not cancel a plan item\'s timers; the sweep will find them moot: ' . $failure->getMessage(),
-				['item' => $item->getUuid(), 'exception' => $failure]
-			);
-
-			return 0;
-		}
+		return $this->arming->cancel(item: $item);
 	}//end onTerminal()
 
 	/**
