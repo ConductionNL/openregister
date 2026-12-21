@@ -40,4 +40,4 @@
 - 2026-12-21T08:41:09Z cc-7 run-end 24m reason:context-full (merge-conflict resolution + test env setup + 9 unit splits filled the context; state saved in app-state/opencatalogi.md) lanes:app-opencatalogi
 2026-12-21T09:16:47Z cc-7 start
 2026-12-21T09:53:41Z cc-7 end portal-boards-commonground-1220 portaliq#4868 rendered + 3 commits READY, #4863 conflict fixed READY, #4849 conflict fixed READY
-- 2026-12-21T09:53:41Z cc-7 run-end 36m reason:other: about 47m used on one lane, context large after the stack build and four render rounds; state saved in lastrun lanes:portal-boards-commonground-1220
+- 2026-12-21T09:53:41Z cc-7 run-end 36m reason:context-full (stack build, conflict merges and four render rounds with screenshots filled it; stack recipe and remaining PtInvoices gaps saved in lastrun) lanes:portal-boards-commonground-1220
