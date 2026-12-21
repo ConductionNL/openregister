@@ -1,1 +1,1 @@
-2026-12-21T03:19:47Z dd-6 #16549 CBO RecordPdfController 18, PersonalTokenGrantsController 18, MachineCredentialsController 20 -> under 13 (PermissionsAudit dropped: in #16544)
+2026-12-21T03:52:58Z dd-2 #16552 CBO 7 classes under 13 (Scopes, Versions, FileSettings, EntityEventPublisher, Emails, Duplicate, FlowRunAdvancer)
