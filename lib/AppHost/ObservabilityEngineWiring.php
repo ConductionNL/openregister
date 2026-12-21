@@ -37,6 +37,8 @@ use Psr\Container\ContainerInterface;
  * Registers the Prometheus renderer and the metrics engine.
  *
  * ObservabilityWiring builds it with new and calls registerRenderer() and registerEngine() once each.
+ *
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 final class ObservabilityEngineWiring {
 

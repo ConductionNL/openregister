@@ -35,6 +35,8 @@ use Psr\Container\ContainerInterface;
  * Registers the manifest loader, the health-check executor and the four metric sources.
  *
  * ObservabilityWiring builds it with new and calls register() once.
+ *
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 final class ObservabilitySourceWiring {
 

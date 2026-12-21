@@ -29,6 +29,8 @@ use Psr\Container\ContainerInterface;
  * Registers OpenRegister's own metrics and health-check providers under the aliases the sources look up.
  *
  * ObservabilityWiring builds it with new and calls register() once.
+ *
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 final class ObservabilityProviderWiring {
 

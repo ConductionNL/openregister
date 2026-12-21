@@ -29,6 +29,8 @@ use Psr\Container\ContainerInterface;
  * Builds the MagicMapper and its lookups, identity and runtime bundles.
  *
  * MapperWiring builds it with new and registers build() as the MagicMapper factory.
+ *
+ * @spec exclude Container wiring; the MagicMapper carries its own specs.
  */
 final class MagicMapperWiring {
 

@@ -27,6 +27,8 @@ use Psr\Container\ContainerInterface;
  * Builds the RegisterMapper with its tenancy and services bundles.
  *
  * MapperWiring builds it with new and registers build() as the RegisterMapper factory.
+ *
+ * @spec exclude Container wiring; the RegisterMapper carries its own specs.
  */
 final class RegisterMapperWiring {
 

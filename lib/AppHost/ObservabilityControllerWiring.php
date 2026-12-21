@@ -35,6 +35,8 @@ use Psr\Container\ContainerInterface;
  * Binds the generic health, metrics and readiness controllers of the hosting app.
  *
  * ObservabilityWiring builds it with new and calls register() once.
+ *
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 final class ObservabilityControllerWiring {
 

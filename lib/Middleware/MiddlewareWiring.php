@@ -226,6 +226,8 @@ final class MiddlewareWiring {
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
+	 *
+	 * @spec exclude Container wiring; the middlewares carry their own specs.
 	 */
 	public static function register(IRegistrationContext $context): void {
 		foreach (self::MIDDLEWARES as [$middleware, $global]) {
