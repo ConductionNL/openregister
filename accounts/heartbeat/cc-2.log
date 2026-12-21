@@ -56,3 +56,6 @@
 2026-12-21T19:46:23Z cc-2 start
 2026-12-21T20:20:00Z cc-2 end app-stackiq green:main-floor-fixed(#2919) scenarios:covered 156->154 perf:0 sig:24 units
 2026-12-21T20:26:41Z cc-2 end app-stackiq addendum: sig 29 units on #2921
+2026-12-21T20:47:29Z cc-2 start
+2026-12-21T20:48:44Z cc-2 end perf-dossiq items 0/2 (looked only, no stack)
+- 2026-12-21T20:48:44Z cc-2 run-end 17m reason:other: only perf-dossiq taken; its remaining item is library-side and needs a full stack build, ended early without taking another lane lanes:perf-dossiq
