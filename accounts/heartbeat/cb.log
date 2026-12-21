@@ -1974,6 +1974,8 @@
 2026-12-21T22:27:01Z cb-8 start
 2026-12-21T22:28:01Z cb-8 end coordinator HEALTH pass, nothing to decide
 2026-12-21T22:45:23Z cb-2 start
+2026-12-21T23:26:16Z cb-2 end app-buildiq green:yes scenarios:covered 122->120 perf:0 sig:0 units
+- 2026-12-21T23:26:16Z cb-2 run-end 41m reason:other: used the planned run on app-buildiq goal 2 (one PR per repo per run), context filling; lanes:app-buildiq
 2026-12-21T22:53:02Z cb-3 start
 2026-12-21T22:55:12Z cb-8 end or-phpmd-size-2 TooManyMethods: 3->0 (#16628)
 2026-12-21T23:10:27Z cb-3 end app-dossiq #10217 7 scenarios
