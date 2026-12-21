@@ -1887,3 +1887,8 @@
 2026-12-21T02:57:02Z cb-7 end or-phpmd-size-2 size: AuthorizationRulesValidator 1->0 (#16528)
 2026-12-21T03:13:51Z cb-7 start
 2026-12-21T04:31:47Z cb-1 start
+2026-12-21T04:33:55Z cb-1 end app-larpinq green:1 PR scenarios:none perf:0 sig:0
+- 2026-12-21T04:33:55Z cb-1 run-end 15m reason:other: only the larpinq format fix was found; the repo-add overhead and session budget made me stop early lanes:app-larpinq
+2026-12-21T04:46:04Z cb-3 start
+2026-12-21T04:55:25Z cb-3 end app-decidiq main green, decidiq#3136 proxy revoke test
+- 2026-12-21T04:55:25Z cb-3 run-end 12m reason:other: cb is the coordinating account with a reserve, goals 3-4 and stack-based coverage not started lanes:app-decidiq
