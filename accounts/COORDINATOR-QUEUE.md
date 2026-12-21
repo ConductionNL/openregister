@@ -33,4 +33,5 @@
 - 2026-12-21T14:48:42Z cc-2 NOTE widget-title-lines-1221: nextcloud-vue branch feature/widget-title-lines-1221 has the table.css fix (no PR, untested live); launchpad nc-widget header part still open
 - 2026-12-21T15:14:45Z app-shillinq (pool rn-2) QUESTION shillinq#4085 promotion feature/refactoring -> main is CONFLICTING in 27 files; both branches hold different refactors of the same units, a wholesale side breaks callers (see accounts/app-state/shillinq.md). Decide: hand-merge, or reset feature/refactoring onto main and re-apply only its unique units.
 - 2026-12-21T14:55:31Z cc-3 NOTE widget-title-lines-1221: read-only pass, see accounts/lastrun/widget-title-lines-1221; Mail line needs live measure (no launchpad change justified without it)
+2026-12-21T15:35:31Z cc-3 NOTE or-phpmd: a whole-lib phpmd run takes over 20 min in the cloud sandbox; run it per directory (phpmd lib/Service/<dir>) or reuse a line count from an earlier run end
 - 2026-12-21T15:12:03Z app-hermiq (pool cb-4) WITHDRAWN hermiq#2469 superseded by main 88b17782 (main's PHP Quality phpmd/phpstan/psalm/phpcs all success; PR CONFLICTING in 40 files)

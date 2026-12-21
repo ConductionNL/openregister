@@ -50,3 +50,5 @@
 2026-12-21T13:49:44Z cc-3 end conduction-boards-gap-1217 released, repos out of session scope
 2026-12-21T14:54:08Z cc-3 start
 2026-12-21T14:55:31Z cc-3 end widget-title-lines-1221 read-only, no live stack
+2026-12-21T15:35:31Z cc-3 end or-phpmd-coupling-2 conflict sweep clean, scan too slow
+- 2026-12-21T15:35:31Z cc-3 run-end 47m reason:other: phpmd whole-lib scan ran past the budget, widget lane needs live stack lanes:widget-title-lines-1221,or-phpmd-coupling-2

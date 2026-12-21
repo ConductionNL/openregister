@@ -1,1 +1,1 @@
-2026-12-21T14:51:45Z rn-7 #16602 CBO 2->0 (ObjectActionDefinition, DuplicateDetectionService); merged main into #16493/#16491
+2026-12-21T15:35:31Z cc-3 no code: conflict sweep of 29 open or-phpmd PRs found none CONFLICTING; full-lib phpmd CBO scan in the sandbox exceeded 20 min (composer-local install ok), no class claimed
