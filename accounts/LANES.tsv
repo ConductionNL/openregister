@@ -554,4 +554,4 @@ widget-title-lines-1221	1	app-lanes/prompts/widget-title-lines-1221.md	LANE=widg
 composer-advisories-1221	1	app-lanes/prompts/composer-advisories-1221.md	LANE=composer-advisories-1221	any
 vandaag-cloud-polish-1221	1	app-lanes/prompts/vandaag-cloud-polish-1221.md	LANE=vandaag-cloud-polish-1221	any
 gate67-contracts-sync-1221	1	app-lanes/prompts/gate67-contracts-sync-1221.md	LANE=gate67-contracts-sync-1221 REPO=.github	any
-stat-secondary-a11y-text-1221	10	app-lanes/prompts/stat-secondary-a11y-text-1221.md	LANE=stat-secondary-a11y-text-1221	any
+stat-secondary-a11y-text-1221	1	app-lanes/prompts/stat-secondary-a11y-text-1221.md	LANE=stat-secondary-a11y-text-1221	any
