@@ -115,3 +115,4 @@
 2026-12-21T13:47:11Z rn-3 start
 2026-12-21T13:47:44Z rn-3 end app-planninq done, no work
 2026-12-21T14:23:26Z rn-3 end app-opencatalogi green:n/a scenarios:n/a perf:0 sig:20 units (opencatalogi#3826)
+- 2026-12-21T14:23:38Z rn-3 run-end 38m reason:other: opencatalogi refactor batches pushed and state saved; remaining free app lanes would need a fresh stack set-up that does not fit the last 7 minutes lanes:app-planninq,app-opencatalogi
