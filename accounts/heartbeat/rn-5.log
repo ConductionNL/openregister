@@ -99,3 +99,4 @@
 - 2026-12-21T04:01:51Z rn-5 run-end 8m reason:other: only free work was the dossiq budget red, which needs a stack or Ruben's decision; lanes:app-dossiq
 2026-12-21T06:11:07Z rn-5 end app-integriq green:no integriq#4975 scenarios:0 perf:0 sig:0
 - 2026-12-21T06:11:07Z rn-5 run-end 20m reason:other: context budget, wrapped after one fix PR lanes:app-integriq
+2026-12-21T07:01:39Z rn-5 start
