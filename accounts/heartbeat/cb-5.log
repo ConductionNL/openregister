@@ -10,3 +10,4 @@
 2026-12-21T02:17:51Z cb-5 end app-hermiq refactor 2 units
 - 2026-12-21T02:17:51Z cb-5 run-end 33m reason:other: next lanes need >10 min composer setup each; stopped after 2 app lanes lanes:app-dossiq,app-hermiq
 - 2026-12-21T02:17:58Z cb-5 run-end 18m reason:other: correction of the line above (18m, not 33m); context budget used on two app lanes lanes:app-dossiq,app-hermiq
+2026-12-21T02:59:50Z cb-5 start
