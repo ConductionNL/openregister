@@ -598,3 +598,6 @@
 - Not linkable honestly: 'The admin sees the counter' (FormBindingCounterTest proves 41/500 data, the panel sentence has no assertion), 'A link works once' (service returns null; the screen text lives in src/shared/account.js, untested), 'An editor schedules a notice' (NoticeWriteGuardWindowTest only covers the window rule; needs the editor e2e). docusaurus-plugin-portaliq scenarios (9) have no code in this repo.
 - Next: Playwright-stack scenarios (render work), then goal 3 (closed-portal lever (b) needs a design choice) and goal 4.
 - TIP: vendor for portaliq tests is cached at ~/w/vendor-portaliq-* after bash ~/st/bin/composer-cloud.sh .
+
+## 2026-12-21T21:46:31Z cb-2 (sonnet), app-portaliq short pass
+- Conflict pass: no non-promotion non-draft PR is CONFLICTING (4843 dirty, #4756 withdrawn as superseded, promotions 4845-4847 dirty = coordinator). Main 7a6525cb: no failed check-runs (9 queued). Open: 4888/4879/4893 coverage PRs clean. Not started: goal 2 render scenarios need the Playwright stack.
