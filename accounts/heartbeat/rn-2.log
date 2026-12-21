@@ -97,3 +97,4 @@
 2026-12-21T01:53:48Z rn-2 end app-filinq green:fix in #2984 scenarios:- perf:0 sig:1
 - 2026-12-21T01:53:48Z rn-2 run-end 28m reason:other: two apps' main-green fixes pushed (stackiq#2902, filinq#2984); stopped before coverage work, context limits lanes:app-stackiq,app-filinq
 2026-12-21T02:39:57Z rn-2 start
+2026-12-21T02:40:31Z rn-2 end app-keepiq green:yes(pending CI) nothing actionable
