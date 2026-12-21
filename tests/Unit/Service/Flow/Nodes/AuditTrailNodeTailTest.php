@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * An audit-trail entry that is already a plain record is carried as it is.
  */
 #[CoversClass(AuditTrailNode::class)]
+#[CoversClass(AuditTrailReader::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
