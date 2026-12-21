@@ -128,6 +128,7 @@ class NoteComments {
 		}
 
 		$this->applyAudience(comment: $comment, groups: $audience);
+		(new NoteExternalId())->apply(comment: $comment, externalId: $draft->externalId());
 	}//end applyDraft()
 
 	/**

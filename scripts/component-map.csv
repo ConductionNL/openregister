@@ -6503,3 +6503,6 @@ Service/Schema/SchemaPropertyPaths.php,,Service,,,,,Core
 Service/Portal/PortalUploadConstraints.php,,Service,,,,,Processes
 Service/RedactionPolicy/FilinqPolicyRule.php,,Service,,,,,Configuration
 Service/Import/NocoDbPages.php,,Service,,,,,Configuration
+Files/Service/NoteExternalId.php,,Files,,,,,Files
+Listener/MappingUserFunctionsListener.php,,Listener,,,,,Integrations
+Service/MappingUserResolver.php,,Service,,,,,Integrations

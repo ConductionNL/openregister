@@ -1,0 +1,115 @@
+<?php
+
+/**
+ * The anti-join node: unmatched, matched and marked left items.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
+
+use OCA\OpenRegister\Service\Flow\FlowItems;
+use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use OCA\OpenRegister\Service\Flow\IFlowSideEffectFree;
+use OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNode;
+use OCP\IL10N;
+use OCP\IURLGenerator;
+use PHPUnit\Framework\TestCase;
+use UnexpectedValueException;
+
+/**
+ * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-item-aggregation/spec.md
+ */
+class AntiJoinNodeTest extends TestCase {
+
+	private AntiJoinNode $node;
+
+	protected function setUp(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $t, array $p = []): string => vsprintf($t, $p)
+		);
+		$this->node = new AntiJoinNode($l10n, $this->createMock(IURLGenerator::class));
+	}
+
+	/**
+	 * A register side and a source side, as two merged branches deliver them.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function items(): array {
+		$records = [
+			['side' => 'register', 'externalId' => 'A-1', 'uuid' => 'u-1'],
+			['side' => 'register', 'externalId' => 'A-2', 'uuid' => 'u-2'],
+			['side' => 'source', 'key' => 'A-1'],
+			['side' => 'register', 'externalId' => 'A-3', 'uuid' => 'u-3'],
+			['side' => 'register', 'uuid' => 'u-4'],
+			['side' => 'source', 'key' => 'A-3'],
+			['side' => 'source', 'key' => 'A-9'],
+		];
+
+		return array_map(static fn (array $r): array => FlowItems::item(json: $r), $records);
+	}
+
+	/**
+	 * @return list<array<string, mixed>>
+	 */
+	private function join(array $config): array {
+		$config += ['sideField' => 'side', 'rightValue' => 'source', 'leftKey' => 'externalId', 'rightKey' => 'key'];
+		$out     = $this->node->execute(new FlowNodeCall(items: self::items(), config: $config, context: []));
+
+		return array_map(static fn (array $i): array => $i[FlowItems::JSON], $out);
+	}
+
+	public function testRecordsTheSourceNoLongerHasAreFound(): void {
+		$this->assertSame(['u-2', 'u-4'], array_column($this->join([]), 'uuid'));
+	}
+
+	public function testMatchedEmitsTheLeftItemsWithAMatch(): void {
+		$this->assertSame(['u-1', 'u-3'], array_column($this->join(['emit' => 'matched']), 'uuid'));
+	}
+
+	public function testAllMarksEveryLeftItem(): void {
+		$out = $this->join(['emit' => 'all', 'matchedField' => 'inSource']);
+
+		$this->assertSame(['u-1' => true, 'u-2' => false, 'u-3' => true, 'u-4' => false], array_column($out, 'inSource', 'uuid'));
+	}
+
+	public function testTheRightKeyDefaultsToTheLeftKey(): void {
+		$items = array_map(
+			static fn (array $r): array => FlowItems::item(json: $r),
+			[['s' => 'l', 'id' => 1], ['s' => 'l', 'id' => 2], ['s' => 'r', 'id' => '1']]
+		);
+		$out = $this->node->execute(new FlowNodeCall(items: $items, config: ['sideField' => 's', 'rightValue' => 'r', 'leftKey' => 'id']));
+
+		$this->assertSame([2], array_map(static fn (array $i): mixed => $i[FlowItems::JSON]['id'], $out));
+	}
+
+	public function testTheNodeIsSideEffectFree(): void {
+		$this->assertInstanceOf(IFlowSideEffectFree::class, $this->node);
+		$this->assertSame('openregister.anti-join', $this->node->getId());
+	}
+
+	/**
+	 * @return array<string, array{0: array<string, mixed>}>
+	 */
+	public static function refusedConfigs(): array {
+		return [
+			'no side field' => [['rightValue' => 'r', 'leftKey' => 'id']],
+			'no right value' => [['sideField' => 's', 'leftKey' => 'id']],
+			'no left key' => [['sideField' => 's', 'rightValue' => 'r']],
+			'unknown emit' => [['sideField' => 's', 'rightValue' => 'r', 'leftKey' => 'id', 'emit' => 'right']],
+		];
+	}
+
+	/**
+	 * @dataProvider refusedConfigs
+	 */
+	public function testAStepThatCannotTellTheSidesApartIsRefused(array $config): void {
+		$this->expectException(UnexpectedValueException::class);
+		$this->node->validateConfig($config);
+	}
+}

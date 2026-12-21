@@ -693,7 +693,8 @@ class NoteService implements NoteServiceInterface {
 			'actorDisplayName' => $this->names->actorName(actorId: $actorId),
 			'createdAt' => $comment->getCreationDateTime()->format('c'),
 			'isCurrentUser' => $this->names->isCurrentUser(actorId: $actorId),
-		] + $this->accessFields(comment: $comment) + self::UNEDITED + $this->comments->replies()->fields(comment: $comment, knownIds: $knownIds);
+		] + $this->accessFields(comment: $comment) + self::UNEDITED + $this->comments->replies()->fields(comment: $comment, knownIds: $knownIds)
+			+ (new NoteExternalId())->field(comment: $comment);
 	}//end commentToArray()
 
 
