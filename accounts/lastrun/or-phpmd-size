@@ -1,1 +1,1 @@
-2026-12-21T00:38:59Z cb-7 #16491 head 725deaf7 batches 24-25: main merged, 5 classes (FlowNodeRegistry, FilterParams, CodeNode, DatabaseIntrospectionService, ExternalIntegrationRouter), size -5, none new
+2026-12-21T01:41:07Z cb-8 #16491 batch 27: FlowRunWorker + RegisterDescriptorService size -4 (TMM x2, EC x2), none new

@@ -1,0 +1,2 @@
+- 2026-12-21T01:18:53Z app-decidiq (pool cc-6) READY decidiq#3131 (psalm clean on DashboardController, tests/Unit/Controller 1067 OK, phpcs lib clean)
+- 2026-12-21T01:47:06Z portal-boards-commonground-1220 (pool rn-7) READY portaliq#4819 (overview headLink; Alle tickets now points at organisationRequests, rendered signed in at 1440/390)

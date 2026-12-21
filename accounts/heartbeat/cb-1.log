@@ -11,3 +11,6 @@
 2026-12-20T23:33:13Z cb-1 end app-dossiq unblocked #10138 conflict, no goals worked
 2026-12-20T23:33:13Z cb-1 run-end 12m reason:other: dossiq repo needed add_repo, session short on setup; only #10138 conflict fixed lanes:app-dossiq
 2026-12-21T00:32:06Z cb-1 start
+2026-12-21T01:32:02Z cb-1 start
+2026-12-21T01:41:37Z cb-1 end app-keepiq green:pending-CI (keepiq#2359 for gate-122) scenarios:none perf:0 sig:1 unit
+- 2026-12-21T01:41:37Z cb-1 run-end 12m reason:other: keepiq goals 2-4 need the Playwright stack or spec decisions; budget guard unreadable (USAGE stale); stopped after green fix lanes:app-keepiq

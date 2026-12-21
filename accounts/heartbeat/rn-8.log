@@ -70,3 +70,7 @@
 - 2026-12-20T23:57:48Z rn-8 run-end 35m reason:other: cov-decidiq-n-z pass done (decidiq#3130); the rest of its claimed specs is spec drift, and the time left (about 10 min) is shorter than the setup of another app lane lanes:or-sessionless-inject-resolve-1220(skipped, laptop owns #16509),cov-decidiq-n-z
 2026-12-21T00:22:20Z rn-8 start
 2026-12-21T00:53:51Z rn-8 end app-openregister green:n (main ratchet red, #16510 open; fix #16527 opened) scenarios:covered 1430->1383 (+2 in #16527) perf:0 sig:0
+2026-12-21T01:22:30Z rn-8 start
+2026-12-21T01:50:00Z rn-8 end app-learniq green:n (3 reds fixed in #3517, CI pending) scenarios:covered 1895->1931 (uncovered 329->293, #3518) perf:0 sig:0
+2026-12-21T01:52:00Z rn-8 end app-versioniq green:n (infra flake only, new run queued) scenarios:uncovered 57->55 (#1175) perf:0 sig:0
+- 2026-12-21T01:51:30Z rn-8 run-end 29m reason:context-full (two app lanes worked; all work pushed and noted in app-state) lanes:app-learniq,app-versioniq

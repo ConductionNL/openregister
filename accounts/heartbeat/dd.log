@@ -840,3 +840,21 @@
 2026-12-21T01:09:14Z dd-3 end contract-flag-args-1221 BooleanArgumentFlag: 51->41
 - 2026-12-21T01:09:22Z dd-3 run-end 44m reason:other: lane batch pushed at 43m, too little time left for another lane lanes:contract-flag-args-1221
 2026-12-21T01:14:10Z dd-1 start
+2026-12-21T01:20:44Z dd-2 start
+2026-12-21T01:27:14Z dd-8 end portal-boards-conduction-1220 READY pipelinq#5443 portaliq#4828 (client claim, P1-P4, one Nieuw ticket)
+2026-12-21T01:27:50Z dd-3 start
+2026-12-21T01:31:31Z dd-7 end or-phpmd-size-2 ExcessiveClassComplexity/TooManyMethods: 12 findings on 11 classes -> 0 (#16528)
+- 2026-12-21T01:31:31Z dd-7 run-end 35m reason:other: ended at 35m after 3 pushes to #16528 (the per-run push budget for that PR); the next free candidates (TaskSequenceService TMM 33, TaskInboxService) are multi-cluster splits that would not reach a 4th push in the time left lanes:or-phpmd-size-2
+2026-12-21T01:35:00Z dd-4 start
+2026-12-21T01:36:50Z dd-1 end portal-demo-seed-fix-1221 READY dossiq#10153 planninq#1705 opencatalogi#3813
+2026-12-21T01:40:02Z dd-1 end app-buildiq buildiq#2534 fetchFileContents -> RepoFile
+- 2026-12-21T01:40:02Z dd-1 run-end 26m reason:other: portal-demo-seed-fix-1221 finished (3 READY PRs) and one buildiq goal-4 refactor done; every priority-0/1/2 lane is waiting on Ruben or the laptop, and the next buildiq units need a value-object design that does not fit the time left lanes:portal-demo-seed-fix-1221,app-buildiq
+- 2026-12-21T01:41:08Z dd-1 run-end 27m reason:other: CORRECTS the 01:40 line (that was not the real end). Every priority-0/1/2 lane is done, waiting on Ruben or the laptop, or leased. app-buildiq's next units need a controller split before a value object can avoid raising coupling; I tried one and reverted it. Spent budget: 3 fleet PRs plus 1 refactor PR lanes:portal-demo-seed-fix-1221,app-buildiq
+2026-12-21T01:43:53Z dd-2 end app-openregister green:main red on phpmd only (or-phpmd lanes) scenarios:1435->1401 perf:0 sig:0
+- 2026-12-21T01:43:53Z dd-2 run-end 23m reason:other: one PR (#16533) carries 3 pushes already (push budget), the remaining openregister scenarios need unbuilt code or end-to-end setups, and a fresh app lane needs a ~12 min composer setup that would not finish usefully in this run lanes:app-openregister
+2026-12-21T01:49:13Z dd-6 start
+2026-12-21T01:49:34Z dd-3 end cov-pipelinq-a-m scenarios:1243->1223 PR 5444(merged),5445
+2026-12-21T01:56:09Z dd-7 start
+2026-12-21T01:57:05Z dd-3 end cov-pipelinq-n-z scenarios:964->961 PR 5445
+- 2026-12-21T01:57:05Z dd-3 run-end 29m reason:other: both pipelinq cov lanes worked through their high-yield candidates (title matching and the refusal filter ran dry, rest is UI or spec drift) and context is getting large lanes:cov-pipelinq-a-m,cov-pipelinq-n-z
+2026-12-21T02:03:02Z dd-8 start

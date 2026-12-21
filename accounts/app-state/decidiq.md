@@ -429,3 +429,7 @@
 ## 2026-12-21T00:54:26Z cb-4 (sonnet, app-decidiq)
 - Goal 1: main b53e9bb has two failing checks: psalm (DashboardController.php:143, lazy user_preferences closure returned ?array) and the Quality Report that follows from it. Fix on decidiq#3131 (feature/fix-main-green-decidiq-20261221 -> main, DRAFT: no vendor here, tests and psalm not run locally). Next owner: run psalm and DashboardControllerTest on it, then write READY decidiq#3131. No PR conflicts.
 - Goals 2-4 not started. Note: decidiq must be attached with add_repo (push) in this session.
+
+## 2026-12-21T01:18:53Z cc-6 (sonnet, app-decidiq)
+- Goal 1: verified decidiq#3131 locally: psalm no errors on DashboardController.php, tests/Unit/Controller 1067 tests OK, phpcs --standard=phpcs.xml (lib) clean. READY line written in COORDINATOR-QUEUE.md (draft, needs marking ready from the laptop).
+- Goals 2-4 not started: no Nextcloud stack built this run. Next: Playwright batches per dd-1/rn-8 notes, or the spec-drift QUESTION batch.

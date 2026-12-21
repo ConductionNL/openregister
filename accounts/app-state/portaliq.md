@@ -421,3 +421,10 @@
 - portaliq#4826 (feature/signin-foot-legal-column, READY): signInFootLinks() in src/site/lib/accessibilityStatement.js + App.vue signInLegalLinks for the closed full-page sign-in foot; SignInPage panel.logo "inverse" (PortalSignInText panelWords, schema, l10n), img/example-sites/commonground-logo-light.svg (navy->white of the shipped drawing).
 - Board commonground/PtSignIn has NO foot row; the row is the closed-portal legal-pages rule. Panel: white CG logo top (48px), "powered by" + Conduction wordmark image at the foot (we still render powered by as text: small remaining gap).
 - Setup: bash ~/st/bin/composer-cloud.sh . took ~1 min; npm ci --ignore-scripts 17 s; check:specs ~2 min.
+
+## 2026-12-21T01:47:06Z rn-7 (portal-boards-commonground-1220)
+- #4819 READY: the overview headLink must name a page the resident's menu offers; mijn-commonground's Tickets menu is pipelinq:organisationRequests, not clientRequests. headLinkEntry hides a link whose page is not in nav, silently.
+- Local render recipe worked in ~15 min: NC35 sqlite, symlink openregister (composer --no-dev --prefer-source ~4 min; do NOT git pull openregister in the sandbox, its fetch pulls 3.5M objects), thematiq/pipelinq dump-autoload, portaliq composer-local route; occ user:add + user:setting email + portaliq:account:provision; sign in with the NC uid. TRAP: composer-local.json/.lock are tracked; never cp over them.
+
+## 2026-12-21T02:04:56Z cc-5 (sonnet), app-portaliq
+- Goal 2: portaliq#4831 (non-draft, feature/cov-portaliq-cc5-1221 -> feature/test-coverage): tests for Cms/PortalFooterOverlay and Cms/ResidentMenuBadges, mutation-checked. Next untested: PortalBlockLayoutTyped, PortalBlockLayoutFacts, PortalNoteWidget, BlockNoteFigures, CmsRowShapes (thin delegator). Goals 1, 3, 4 not touched.
