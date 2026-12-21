@@ -426,14 +426,12 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	}//end stripWriteOnlyProperties()
 
 	/**
-	 * An audit change set without its writeOnly values, as every reader gets it.
+	 * An audit change set without its writeOnly values; see PropertyAccessInterface.
 	 *
 	 * @param Schema $schema  The schema of the audited object.
 	 * @param array  $changed The change set.
 	 *
 	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	#[\Override]
 	public function stripWriteOnlyChanges(Schema $schema, array $changed): array {
@@ -441,14 +439,12 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	}//end stripWriteOnlyChanges()
 
 	/**
-	 * An audit change set as it is stored: a marker in place of every writeOnly value.
+	 * An audit change set as stored; see PropertyAccessInterface.
 	 *
 	 * @param Schema $schema  The schema of the audited object.
 	 * @param array  $changed The change set.
 	 *
 	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	#[\Override]
 	public function storedWriteOnlyChanges(Schema $schema, array $changed): array {
