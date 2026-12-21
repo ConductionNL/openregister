@@ -32,3 +32,4 @@
 - 2026-12-21T09:22:00Z cc-6 run-end 25m reason:other: context budget, one lane built (learniq#3538 draft, unmeasured), no stack set up lanes:perf-learniq
 2026-12-21T10:10:04Z cc-6 start
 2026-12-21T10:10:46Z cc-6 end perf-dossiq released: re-measured today by dd-3, remaining levers outside dossiq
+2026-12-21T12:09:57Z cc-6 start

@@ -321,3 +321,9 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 ## 2026-12-21T10:46:37Z cb-1 (sonnet) app-filinq
 - Goal 1: main d67f0a4f green, no conflicting PRs. Goal 4: filinq#2996 (feature/refactor-filinq-cb1-1221b -> feature/refactoring, non-draft): FlowOperationRunRepository::fetchRows, BlockStyleCodec::assertKnownKeys split; 504 unit green, mutant killed.
 - Next: lizard nloc>15 units: FlowOperationJob::runAsOwner, EditSessionService::openListing, OdfBlockStyleCodec::applyOdfHeading. Composer-local route took ~12 min in background.
+
+## 2026-12-21T12:10Z rn-4 (sonnet) app-filinq
+- Goal 1: main 81ceb4ee green (CI, Release, image); no conflicting PRs of ours.
+- Goal 4: filinq#2997 (feature/refactor-filinq-rn4-1221 -> feature/refactoring, non-draft): latestOf, DownloadAgreementGate::check, OcrRunService::run, ExtractionDuplicateLookup::hasEarlier, FieldPlacements::normalise, PhotoNormaliser::heicToJpeg split; full unit 10010 green, psalm/phpcs/phpmd clean. Two survivors turned into tests; one equivalent (FieldPlacements empty early return).
+- Next: VeraPdfReportParser::failedRules, DateExtractor::normalise, MailArchiveImportService::start (try block to helper), DisclosureDecisionContextBuilder::build.
+- TIP: composer-local install ~9 min in background; phpcs on tests shows positional-arg errors that are inherited (CI checks lib).
