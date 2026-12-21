@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\AccessScope;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -158,7 +159,8 @@ class ValidationHandlerBySchemaGoldenTest extends TestCase {
 			array|ObjectEntity $object,
 			PublishedObjectSaveOptions $options=new ObjectSaveOptions(),
 			bool $_rbac=true,
-			bool $_multitenancy=true
+			bool $_multitenancy=true,
+			?AccessScope $scope=null
 		) use (&$received): ObjectEntity {
 			$received = [$options->uuid, $options->policy->silent, $_rbac, $_multitenancy];
 			return new ObjectEntity();

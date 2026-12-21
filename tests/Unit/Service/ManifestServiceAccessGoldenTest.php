@@ -261,7 +261,7 @@ class ManifestServiceAccessGoldenTest extends TestCase {
 		$this->enrich(service: $this->service(uid: 'alice', config: [], profile: $this->profile()));
 
 		$this->assertSame(
-			[[['limit' => 1, 'filters' => ['schema' => 'user-profile', 'ncUserId' => 'alice']], true, true]],
+			[[['limit' => 1, 'filters' => ['schema' => 'user-profile', 'ncUserId' => 'alice']], true, true, null]],
 			$this->findAllCalls
 		);
 		foreach ($this->findBySlugCalls as $call) {
