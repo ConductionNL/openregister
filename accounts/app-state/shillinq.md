@@ -369,3 +369,8 @@
 - Perf and SIG not started this run.
 ## 2026-12-21T10:06:48Z rn-4 (sonnet), app-shillinq
 - Goal 1: main c8fd529 had 3 reds. check:schema-l10n: a duration description from db908a24 had no catalogue key (ratchet 12005 vs 12004); fixed in shillinq#4097 (feature/fix-main-green-shillinq-rn4-20261221 -> main, non-draft; en + nl source, l10n:build, ratchet back at 12004). Security (composer) and Hydra Gates gate 4 composer-audit are the twig advisory, fixed by #4095 (open, non-draft). #4085 promotion is dirty vs main (coordinator owned).
+
+## 2026-12-21T10:19:55Z dd-6 (opus, cov-shillinq-n-z, second pass same run)
+- shillinq#4096 now 24 scenarios (gate-19 1727 -> 1703), two new tests (ReportingControllerTest::testANoGeneratorEntryFailsVisiblyWith422, FeeCalculationTest::testBuildingCostsArePercentagedWithAMinimum). Also linked: wbso cutover x2 + subject-cost x3 in the hours-to-humaniq delta (the gate reads open change deltas: link there too), time-intake x3, sms fallback phone, object-payment-requests x5, recognition x2, reporting x2, payment-control-guards x1. Full PHPUnit 15861 OK, all mutation-checked.
+- Drift (not linked): payment-control suspense close message (guard returns bool); portal-payment customer actions; accountant manifest omits FinancialStatement; object request 'invoice calculation does not run' not asserted; time-intake empty/missing batchId only service-level.
+- Next n-z candidates: shillinq-mcp-tool-surface (McpRequisitionToolsTest::testEveryActionAgreesWithTheController vs 'an action tool runs the same guards as its REST twin', heading not found by plain grep: check the delta), trees-on-the-felling-route (needs a variant test), rate-card user-over-role (no resolver tier test).
