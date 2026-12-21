@@ -49,3 +49,5 @@
 - 2026-12-21T15:58:10Z cb-7 run-end 41m reason:other: correction of the 48m line above (clock misread); next size class needs more than the ~4 min left before 45m lanes:or-phpmd-size
 2026-12-21T16:19:34Z cb-7 start
 2026-12-21T16:20:38Z cb-7 end coordinator decisions launchpad#4470 + OR unit ratchet
+2026-12-21T16:42:13Z cb-7 end app-openregister #16606 main-green (Modularity + 6 unit reds)
+- 2026-12-21T16:42:13Z cb-7 run-end ~50m reason:other: time used (coordinator pass + one app-openregister goal-1 PR; the next unit needs a fresh stack that does not fit) lanes:coordinator,app-openregister(#16606)
