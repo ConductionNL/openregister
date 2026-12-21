@@ -553,3 +553,4 @@ launchpad-main-green-moremenu-1221	1	app-lanes/prompts/launchpad-main-green-more
 widget-title-lines-1221	1	app-lanes/prompts/widget-title-lines-1221.md	LANE=widget-title-lines-1221	any
 composer-advisories-1221	1	app-lanes/prompts/composer-advisories-1221.md	LANE=composer-advisories-1221	any
 vandaag-cloud-polish-1221	1	app-lanes/prompts/vandaag-cloud-polish-1221.md	LANE=vandaag-cloud-polish-1221	any
+gate67-contracts-sync-1221	1	app-lanes/prompts/gate67-contracts-sync-1221.md	LANE=gate67-contracts-sync-1221 REPO=.github	any
