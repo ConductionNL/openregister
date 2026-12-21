@@ -400,3 +400,7 @@
 - Stack tips: firstrunwizard modal blocks clicks: occ app:disable firstrunwizard. Setup wizard: POST .../api/setup/action/skip-demo-data, skip-administrations, skip-templates. OR transition API body is {"action":"reject","data":{"rejectionReason":"..."}}.
 - Next: once #1654 merges, the 'An HR adviser adds an employee ... appears in the list' scenario can get its e2e; then the remaining scenarios from cb-8's list (hr-signals Obligations needs an AdministrationAccess row; loonaangifte Klaarzetten).
 - 2026-12-21T09:49:43Z rn-7 humaniq#1654 MERGED; follow-up #1655 restores check:manifest-parity on main
+
+## 2026-12-21T10:37:19Z rn-7 (opus), app-humaniq (check only, no lease)
+- gate 99/102 manifest-l10n-coverage: GREEN on humaniq main with .github main (check_manifest_l10n_coverage.py reads l10n/source/nl.json for split catalogues: "checked 1625 manifest string(s)", no FAIL). My 09:31Z/09:48Z "red tree-wide, 939 strings" note came from an older gate copy; no action needed.
+- humaniq#1655 (manifest parity fixtures): only red is Security (composer), the twig advisory that humaniq#1653 fixes; the rest queued.
