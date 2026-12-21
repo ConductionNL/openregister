@@ -897,3 +897,13 @@
 - Goal 4: dossiq#10215 (feature/refactor-units-dossiq-1221-cb6 -> feature/refactoring, non-draft): SearchesObjects::findStoredWithGuards 5 params -> 2; 858 related tests green, mutant caught.
 - Next: public multi-param units need interface+caller changes (TermService::recordEvent, AanvullingsverzoekService::ask, SubstitutionService::create, CaseSharingService::createTokenShare, 7+ test callers each): do one per PR with its callers.
 - 2026-12-21T22:20:00Z cb-6 run-end 2m reason:other: short run, start was late (7 min) and the vendor install was slow; one small unit split pushed lanes:app-dossiq
+
+## 2026-12-21T22:50:18Z cc-8 (opus), app-dossiq
+- Unblock: open PRs mergeable clean (not re-merged); goal 1 not re-checked beyond that.
+- Goal 2: dossiq#10216 (feature/cov-dossiq-1221-cc8 -> feature/test-coverage, non-draft, mergeable clean): 52 scenarios, check_e2e_coverage uncovered 2380 -> 2328. New tests (mutation-checked): TermTimerConfigsTest last-day timer (termijn-binding REQ-OTE-05), two KvkCompanyRecordDetailsTest cases, KvkRegistrationCaseTypeFieldsTest, tests/vitest/lastDayAgreesEverywhere.spec.js (my-work REQ-OTE-07). The rest are @e2e exclude links to existing phpunit/vitest tests, each run green first. Full vitest 1159/8618 green.
+- TIP (fast route): rank uncovered scenarios by tests whose @spec anchor names the scenario's requirement slug (requirement-<heading slugified>), and for anchor-less vitests list the it() names of every vitest citing the spec. Read scenario + test side by side and link only when the test asserts the Then. About 1 in 3 candidates is a real match. Scripts were in the session scratchpad; rebuild them from this description in a few minutes.
+- npm ci --ignore-scripts takes ~20 s; npx vitest run of one file < 2 s; full vitest ~3 min.
+- SPEC DRIFT found (needs a spec update, not a test): tenant-quotas tier defaults (spec: cases_per_month block, active_users warn; TenantQuotaService::TIER_DEFAULTS: the reverse; storage in MB), reassignment-bulk-action (caseIds endpoint with 400/500 + summary is gone, now an OpenRegister bulk job via ReassignCasesAction, already-assigned is SKIPPED not succeeded), document-access-exception detail/download (spec 403, DocumentAccessExceptionPathsTest asserts 404), mandaat-matrix escalation scenarios, document-compare 'no files URL' (Compare now gated by deliveredRef != originalRef).
+- Not linkable without a browser: task-list/task-page DqTask* board visuals, case-type-side-cards height, first-time-setup shell half (lives in nextcloud-vue).
+- Next: continue goal 2 with the same route on specs portal-contribution (83 left), woo-case-type (52), case-management (41), admin-settings (38).
+- 2026-12-21T22:50:18Z cc-8 run-end 21m reason:context-full lanes:app-dossiq

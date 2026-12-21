@@ -2090,3 +2090,4 @@
 2026-12-21T21:56:52Z cc-3 start
 2026-12-21T22:00:52Z cc-3 end app-humaniq green:yes scenarios:none perf:0 sig:2 units
 - 2026-12-21T22:00:52Z cc-3 run-end 28m reason:other: 5h budget unknown, ended after one app lane with 2 units split; context ok but stopping early lanes:app-humaniq
+2026-12-21T22:48:52Z cc-2 start
