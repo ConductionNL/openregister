@@ -55,6 +55,7 @@ use Psr\Log\NullLogger;
  * Tests for {@see PortalTaskService}.
  *
  * @covers \OCA\OpenRegister\Service\Portal\PortalTaskService
+ * @uses   \OCA\OpenRegister\Service\Portal\PortalUploadConstraints
  * @covers \OCA\OpenRegister\Service\Portal\PortalSubject
  * @covers \OCA\OpenRegister\Service\Task\TaskAuthorizationService
  * @covers \OCA\OpenRegister\Service\Task\TaskInboxService

@@ -6485,3 +6485,4 @@ Service/PhotoAlbumPicker.php,,Service,,,,,Integrations
 Service/Schemas/UniqueConstraintDeclarations.php,,Service,,,,,Core
 Service/Schema/SchemaSlugRollback.php,,Service,,,,,Core
 Service/Schema/SchemaPropertyPaths.php,,Service,,,,,Core
+Service/Portal/PortalUploadConstraints.php,,Service,,,,,Processes
