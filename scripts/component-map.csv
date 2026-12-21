@@ -2248,6 +2248,8 @@ Service/Calculation/RateSchedule.php,83,Service,Flows,Flows/Service/Calculation/
 Service/Calculation/ReferenceResolver.php,156,Service,Flows,Flows/Service/Calculation/ReferenceResolver.php,0,,Processes
 Service/Calculation/ReferenceTenantGuard.php,82,Service,Flows,Flows/Service/Calculation/ReferenceTenantGuard.php,0,,Processes
 Service/Calculation/ReferencedCalculationRefresher.php,182,Service,Flows,Flows/Service/Calculation/ReferencedCalculationRefresher.php,0,,Processes
+Service/Calculation/ReferencingSchemaLoader.php,,Service,,,,,Processes
+Service/Calculation/MaterialisedReferenceReads.php,,Service,,,,,Processes
 Service/Calculation/SequenceContext.php,19,Service,Flows,Flows/Service/Calculation/SequenceContext.php,0,,Processes
 Service/Calculation/TemporalCalculationSweepService.php,219,Service,Flows,Flows/Service/Calculation/TemporalCalculationSweepService.php,0,,Processes
 Service/Calendar/AppointmentAttendeeService.php,135,Service,Work,Work/Service/Calendar/AppointmentAttendeeService.php,0,,Processes

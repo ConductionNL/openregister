@@ -4476,6 +4476,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Calculation/ListPicking[.]php$'
         - type: directory
+          value: 'lib/Service/Calculation/MaterialisedReferenceReads[.]php$'
+        - type: directory
           value: 'lib/Service/Calculation/OperatorCatalogue[.]php$'
         - type: directory
           value: 'lib/Service/Calculation/OperatorCatalogueInterface[.]php$'
@@ -4513,6 +4515,8 @@ deptrac:
           value: 'lib/Service/Calculation/ReferencedCalculationRefresherInterface[.]php$'
         - type: directory
           value: 'lib/Service/Calculation/ReferencedChange[.]php$'
+        - type: directory
+          value: 'lib/Service/Calculation/ReferencingSchemaLoader[.]php$'
         - type: directory
           value: 'lib/Service/Calculation/ReferringObject[.]php$'
         - type: directory

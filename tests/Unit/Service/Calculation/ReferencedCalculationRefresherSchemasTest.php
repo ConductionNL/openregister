@@ -62,6 +62,9 @@ class ReferencedCalculationRefresherSchemasTest extends TestCase {
 
 		$refresher = new ReferencedCalculationRefresher($catalog, $this->createMock(ContainerInterface::class), $this->createMock(LoggerInterface::class));
 
-		$this->assertSame([$seven], (new ReflectionMethod(ReferencedCalculationRefresher::class, 'everyRegisterSchema'))->invoke($refresher, [7, 'missing']));
+		$loader = (new \ReflectionProperty(ReferencedCalculationRefresher::class, 'schemaLoader'))->getValue($refresher);
+		$every  = new ReflectionMethod(\OCA\OpenRegister\Service\Calculation\ReferencingSchemaLoader::class, 'everyRegisterSchema');
+
+		$this->assertSame([$seven], $every->invoke($loader, [7, 'missing']));
 	}//end testAFailingBulkReadFallsBackToOneByOne()
 }//end class
