@@ -426,3 +426,6 @@
 - Main a9d6c8c: no failed check runs. humaniq#1659 (feature/cov-humaniq-rn4-1221 -> feature/test-coverage, non-draft): 4 scenarios linked to existing unit tests, 3 mutation-checked (fresh-run verify, stored .pdf file name, no-template failed); retro 'prior-year stamp' linked to the approved-run refusal test.
 - Not linkable (spec requirement unbuilt): audit-trail-payroll REQ-AUDP-004 report scenarios (spec says build the requirement first).
 - Remaining unlinked: hours-leaf 22 (Jest/Playwright), asset-management 6, mijn-hr-self-service 5, i18n-form-surface 5, goals-okr 4, cao-library 4 (mostly browser).
+
+## 2026-12-21T14:40Z rn-1 (sonnet, app-humaniq), goal 1 unblock
+- Promotion humaniq#1649 (feature/refactoring -> main) was CONFLICTING in lib/AppInfo/Application.php only: refactoring moved the listener registrations out to ObjectListenerRegistrations.php, main (#1658) added the ActiveAdministrationStampListener registration inside registerAdministrationAccessGuard. Merged main (a9d6c8cc) into feature/refactoring as 7a0c5e26: kept the refactoring Application.php and ported main's registration + import + docblock into ObjectListenerRegistrations::registerAdministrationAccessGuard. phpcs clean, full unit suite 6030 OK. Not run: psalm/phpstan/phpmd, gate-122 on the new head; check them in the CI of #1649.

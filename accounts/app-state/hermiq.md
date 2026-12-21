@@ -390,3 +390,6 @@
 - Lizard quirk: every `?T` (param or return) counts as a branch; `T|null` drops it. Several CCN-6 units were only that.
 - Setup: composer-local.json without phpstan/roave/psalm/phpmetrics/cyclonedx/hydra-gates/phpqa + scripts, composer update --prefer-dist --no-scripts --no-plugins took ~8 min (slow proxy timeouts, no failure); phpcs/phpmd rulesets need hydra-gates, not run.
 - Left (CCN>=6): ScheduleWhenParser::date/daysField/once (class 29 methods: needs a collaborator), ScheduleService::isDueAt (class 100 methods), FacadeToolInvoker::defaultClassification, SessionSubject::writtenSubject, WebhookSecretService::verifyAndLoad, ApprovalTaskNotice::notifiedAssignee, ToolLayerKeeper others.
+
+## 2026-12-21T14:50Z rn-1 (sonnet, app-hermiq)
+- hermiq#2469 (feature/fix-main-green-hermiq-2026121809 -> main, opened 18 Dec, "clear every phpmd finding on lib (structural splits)") is CONFLICTING in 40 files (14 lib files, psalm-baseline.xml, 25 tests): main has since changed the same controllers/handlers. `git merge origin/main` in a depth-100 clone, aborted, not resolved. Probably superseded by main's own phpmd work: next owner checks whether main is phpmd-clean; if yes write `WITHDRAWN hermiq#2469 superseded by <main sha>`, otherwise re-cut the branch from main and re-apply only the splits main still lacks.
