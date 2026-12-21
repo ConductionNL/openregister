@@ -406,3 +406,13 @@
 - Goal 1: main CI last completed run green (6610970f); main churns every ~10 min so runs get cancelled. Merged main into #4808 (feature/invoices-table-foot) and #4800 (feature/inbox-split-search), both were CONFLICTING (l10n source en/nl.json union + l10n:build; #4800 also package.json check:specs line, now includes check:inbox-split). Not run: check:specs (no node_modules here), so CI is the first real check.
 - #4756 (fix-main-green 19 Dec) is CONFLICTING and its fixes are in main: WITHDRAWN queued.
 - Goals 2-4 not started this run. Goal 4 plan from dd-4 stands (extract via-join trio out of PortalObjectReader first).
+
+## 2026-12-21T00:36:50Z cc-1 (sonnet), app-portaliq
+- Goal 1: main red only on 'validate' (tests/client-portal-chrome.spec.mjs: mijn-conduction ticket list has heading:false so label is ''). Fixed in portaliq#4824 (feature/fix-main-green-portaliq-20261221, non-draft, test-only; node test 17 pass, prettier not run: no node_modules). Open PRs #4822 #4820 #4808 #4800 mergeable (blocked on merge routine only).
+- Goals 2-4 not started this run. Goal 4 plan from dd-4 stands.
+
+## 2026-12-21T00:50:04Z dd-4 (opus), app-portaliq
+- Goal 1: #4824 (cc-1 main-green fix) still open; nothing new to fix this run (no fresh main CI read).
+- Goal 2: portaliq#4825 (non-draft, feature/cov-portaliq-dd4-1221 -> feature/test-coverage): unit tests for MatchedFileName, CmsMenuShape, Messaging/ThreadSummary, each 100% lines under Xdebug and mutation-checked.
+- Classes with no test mentioning them (grep tests/ by class name), next batch candidates: Cms/PortalBlockLayoutTyped/Facts/Tabs, Cms/PortalFooterOverlay, Cms/PortalNoteWidget, Cms/ResidentMenuBadges, Cms/BlockNoteFigures, CmsPageLayout, CmsRowShapes, Identity/SignInReturn, Identity/OidcLoginRules, Identity/ClientLinkConfigReader, Intake/IntakeRefusals, Intake/FormRenderSettings, Intake/AddressQuery, EventFeedRun, RollupRun, DayRollup, ActionForward, NotificationTrigger, Proposals/ProposalViews. (Reports/RevealOutcome, RevealDecision, NoticeQuery are pure readonly value objects: skip.)
+- Recipe: bash ~/st/bin/composer-cloud.sh <checkout> (cached vendor ~/w/vendor-portaliq-e84e929f2042); tests are outside phpcs scope (phpcs.xml checks lib only).

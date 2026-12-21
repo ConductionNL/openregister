@@ -545,3 +545,21 @@
 - Session note: dossiq needed add_repo (push); composer sandbox route took ~10 min.
 - Next: DossiqFlowNodeListener::handle, AskPersonExchange (6 units), DossiqAskPersonNode::__construct, BelplanController::update, CaseAccessLinkController::pause/guard.
 - 2026-12-20T23:55Z cc-1: dossiq#10142 merged after only its first 2 commits; the other 4 commits (EnsureCommittee ... settle) are in the follow-up PR from the same branch.
+
+## 2026-12-21T00:19:53Z dd-8 (opus), app-dossiq
+- Goal 1: main's 'Case definition packages' red (20 Dec 22:42Z) was 'Non-static method SystemOperationContext::run()' after openregister#16497, thrown from integriq SystemWrite (integriq main now uses OpenRegisterScope, fixed). dossiq's own DeclaredLifecycleMoves::actions() still called it statically: fixed in dossiq#10145 (feature/fix-main-green-dossiq-1221 -> main, non-draft) via SystemOperation (contract first, static fallback), new contract-path test, mutation-checked; Support/DecisionMoves/Beschikking/Architecture suites green. Re-check the packages run on main after #10145 merges; the perf-budget draft #10037 is still open.
+- Goal 2: dossiq#10146 (feature/cov-dossiq-1221-dd8 -> feature/test-coverage, non-draft): 5 scenarios linked (termijn-pause-extension x4, termijn-binding x1), stale-trigger test strengthened; uncovered 2830 -> 2825.
+- Left in termijn-pause-extension (partial proof, see PR body): second-extension (no 4:14 citation), resume arithmetic (spec disagrees with itself), first-extension (count+event+notification), failed-task. Next: termijn-binding rest (Saturday roll, back-dated receipt, timer anchor), status-transition-engine (19), termijnbewaking-schemas (18).
+
+## 2026-12-21T00:39:40Z dd-2 (opus), app-dossiq
+- Goal 1: not worked this run (dd-8's dossiq#10145 for the SystemOperationContext static call still open; re-check 'Case definition packages' on main after it merges).
+- Goal 2: dossiq#10147 (feature/cov-dossiq-1221-dd2 -> feature/test-coverage, non-draft, 3 commits): 26 scenarios linked with `@e2e exclude covered by ... (phpunit)`: termijn-binding 5, termijnbewaking-schemas 4, zgw-brc 3, woo-case-type 3, termijn-pause-extension 3, status-transition-engine 2, werkvoorraad 2, woo-publication 2, woo-refusal-grounds 1, woo-request-intake 1. All 38 cited tests green; DeadlinePauseExtensionServiceTest::testResumeConsumesElapsedDays now asserts the hervat event; 3 mutation checks caught.
+- SPEC/CODE DISAGREE: werkvoorraad 'Warning below critical closes the Bijna band' says the 6-day item is `normal`; WorkQueueServiceTest::testWarningBelowCriticalClosesTheSoonBand asserts `inSight`. Not linked.
+- Partial proofs, not linked (one test or assertion each would finish them): termijn-pause-extension 'First extension with valid motivering' (verlengingsbrief trigger), zaaktype-versioning 'Only the current version is offered' (refusal sentence), termijn-reporting 'Annual dwangsom audit report' (columns), woo-publication 'A request without a dossier' (publication creation), termijnbewaking 'The zone is the calendar's' (start date), 'The work queue skips an administered closure day' (mocked calendar).
+- TIP: scenario-title vs test-method-name token match (Jaccard >= 0.5) over s..z specs plus the '@spec ...#requirement-' anchor list found these. TRAP: a plain 'git fetch' of the state branch in ~/st pulled a multi-million-object pack and hung; fetch it with --depth 50.
+
+## 2026-12-21T00:55:19Z cc-2 (sonnet), app-dossiq
+- Goal 1: no CONFLICTING PR of mine; dossiq#10145 (main-green) still open, perf-budget draft #10037 open.
+- Goal 4: dossiq#10148 (feature/refactor-units-dossiq-1221-cc2 -> feature/refactoring, non-draft): CaseAccessLinkController pause/guard (refusal() helper + const), BelplanController::update (configuredStore()). Controller tests 34 green, phpcs clean, mutant killed.
+- TIP: composer sandbox route ~12 min this run; dossiq needs add_repo (push) first.
+- Next: DossiqFlowNodeListener::handle (20), AskPersonExchange (6 units: run, readTask, createTask, answerFor, renderedAssignee, buildTask).

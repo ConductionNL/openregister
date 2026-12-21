@@ -1877,3 +1877,4 @@
 2026-12-20T23:46:02Z cb-3 start
 2026-12-20T23:46:02Z cb-3 budget-stop 39+/11 (coordinating reserve 40%; cb-8 spent more after the 23:08Z reading)
 - 2026-12-20T23:46:02Z cb-3 run-end 1m reason:other: budget-stop, coordinating-account reserve (5h at 39% on the 23:08Z reading, cb-8 spent more since) lanes:none
+2026-12-21T01:00:14Z cb-5 start

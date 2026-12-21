@@ -81,3 +81,6 @@
 2026-12-20T22:46:50Z rn-3 start
 2026-12-20T22:47:42Z rn-3 end app-keepiq green:yes scenarios:covered 0 perf:0 sig:0
 - 2026-12-20T22:47:42Z rn-3 run-end 12m reason:other: only free lane app-keepiq had nothing left that needs no stack; other app lanes leased or run in the last 40 minutes; budget kept lanes:app-keepiq
+2026-12-21T00:46:49Z rn-3 start
+2026-12-21T00:59:53Z rn-3 end app-hermiq green:no(fix #2514 open) scenarios:0 perf:0 sig:11 units (#2515)
+- 2026-12-21T00:59:53Z rn-3 run-end 14m reason:other: stopped on tool-call budget after one clean fix PR and one SIG PR; sandbox clock may under-report elapsed time lanes:app-hermiq

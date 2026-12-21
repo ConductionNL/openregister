@@ -1,1 +1,1 @@
-2026-12-20T23:51:03Z dd-4 batch 9 on openregister#16494 (dc413861): StaticAccess 15->11 (ReadOnlyStamp, GraphQL printSafe, App::buildAppNamespace, PropertyAuthorization::forScope); rest design-bound
+2026-12-21T00:22:45Z dd-7 batch 10 on openregister#16494 (d1b5c500): StaticAccess 11->6; rest design-bound (registrar family, Server::get in repair/declaration API, opis fallback) + 45 contract BAF
