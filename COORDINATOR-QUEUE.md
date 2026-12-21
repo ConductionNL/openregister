@@ -30713,3 +30713,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T10:33:07Z portal-boards-conduction-1220 (pool dd-7) READY portaliq#4872
 - 2026-12-21T10:33:10Z perf-decidiq-d1 HALTED
 - 2026-12-21T10:34:03Z or-phpmd-coupling (pool dd-6) NOTE openregister main: the two remaining unit reds (SearchPaginationScenarioTest 3.0 vs 3; ProcessingLogBsnReadScenarioTest ui vs background = \OC::$CLI true under a loaded NC, not order) are fixed test-side in ce36edff4 on #16493. 'PHPUnit shards' on PRs refuses its coverage ratchet while main's own base shards fail on these, so cherry-pick ce36edff4 to main if #16493 is not merging soon.
+- 2026-12-21T10:35:10Z dd-1 run-end 21m reason:goal-done-next-app-taken lanes:or-phpmd-static(waits on #16562),thematiq-css-consolidation(waits on #3674/#3671),cov-shillinq-a-m(shillinq#4100 1668->1664)
