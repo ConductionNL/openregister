@@ -9371,10 +9371,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$refusal = $this->creatingRefusal(insert: $insert);
 		$this->ensureTableForRegisterSchema(register: $table->register, schema: $table->schema);
 		$name = $this->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema);
-		$this->logger->debug(
-			message: '[MagicMapper] Inserting object entity into register+schema table',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $insert->entity->getUuid(), 'tableName' => $name]
-		);
+		$this->logInsertPlan(insert: $insert, tableName: $name);
 		return [
 			'register' => $table->register,
 			'schema' => $table->schema,
@@ -9383,6 +9380,21 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			'refusal' => $refusal,
 		];
 	}//end insertPlan()
+
+	/**
+	 * Log that an object is about to be inserted into its register+schema table.
+	 *
+	 * @param MagicObjectInsert $insert    The object and its dispatch flags.
+	 * @param string            $tableName The target table.
+	 *
+	 * @return void
+	 */
+	private function logInsertPlan(MagicObjectInsert $insert, string $tableName): void {
+		$this->logger->debug(
+			message: '[MagicMapper] Inserting object entity into register+schema table',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $insert->entity->getUuid(), 'tableName' => $tableName]
+		);
+	}//end logInsertPlan()
 
 	/**
 	 * The creating hooks' refusal, or null when events are not dispatched.
@@ -13227,48 +13239,93 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return false;
 		}
 
+		$add = $this->deferredCreatedAdder(entity: $entity, table: $table);
+		if ($add === null) {
+			return false;
+		}
+
+		$this->queueCreatedAfterCommit(entity: $entity, add: $add);
+
+		return true;
+	}//end dispatchCreatedDeferred()
+
+	/**
+	 * Build the closure that queues the deferred created-event job, or null when it cannot be deferred.
+	 *
+	 * @param ObjectEntity   $entity The object just inserted.
+	 * @param RegisterSchema $table  Its register and schema.
+	 *
+	 * @return \Closure|null The job adder, or null to dispatch inline.
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
+	 */
+	private function deferredCreatedAdder(ObjectEntity $entity, RegisterSchema $table): ?\Closure {
 		$uuid = (string)$entity->getUuid();
 		if ($uuid === '') {
-			// Without an identifier the job cannot re-read the object, so there
-			// is nothing to defer TO. Dispatch inline.
-			return false;
+			// Without an identifier the job cannot re-read the object, so there is nothing to defer TO.
+			return null;
 		}
 
 		try {
 			$jobList = $this->container->get(\OCP\BackgroundJob\IJobList::class);
 		} catch (\Throwable $e) {
 			$this->logDeferralFailure(error: $e, uuid: $uuid);
-			return false;
+			return null;
 		}
 
-		$argument = [
-			'uuid' => $uuid,
-			'registerId' => (int)($table->register->getId() ?? 0),
-			'schemaId' => (int)($table->schema->getId() ?? 0),
-			'action' => 'created',
-			// The acting user travels WITH the job. A background job has
-			// no session, and OpenRegister reads are organisation-filtered
-			// against the session user, so a listener that asks "are there
-			// active subscriptions?" from an unauthenticated context is
-			// told "no" and silently does nothing. Verified 2026-07-29:
-			// without this the deferred dispatch ran clean, logged nothing,
-			// and produced ZERO CloudEvents where the inline path produced
-			// one — a perfectly green no-op.
-			'user' => ($this->userSession->getUser()?->getUID() ?? ''),
-		];
+		$argument = $this->deferredCreatedArgument(uuid: $uuid, table: $table);
 
-		// Queued only once the write transaction commits; a rolled-back write queues nothing.
-		(new AfterCommitQueue())->defer(function () use ($jobList, $argument, $entity, $uuid): void {
+		return static function () use ($jobList, $argument): void {
+			$jobList->add(\OCA\OpenRegister\BackgroundJob\JobHandles::DEFERRED_OBJECT_EVENT, $argument);
+		};
+	}//end deferredCreatedAdder()
+
+	/**
+	 * The deferred created-event job argument; the acting user travels WITH the job.
+	 *
+	 * A background job has no session, and OpenRegister reads are organisation-filtered against the session
+	 * user, so without the user a listener asking for active subscriptions is told "no" and silently does
+	 * nothing (verified 2026-07-29: zero CloudEvents where the inline path produced one).
+	 *
+	 * @param string         $uuid  Object UUID.
+	 * @param RegisterSchema $table Its register and schema.
+	 *
+	 * @return array<string, mixed> The job argument.
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
+	 */
+	private function deferredCreatedArgument(string $uuid, RegisterSchema $table): array {
+		return [
+			'uuid'       => $uuid,
+			'registerId' => (int)($table->register->getId() ?? 0),
+			'schemaId'   => (int)($table->schema->getId() ?? 0),
+			'action'     => 'created',
+			'user'       => ($this->userSession->getUser()?->getUID() ?? ''),
+		];
+	}//end deferredCreatedArgument()
+
+	/**
+	 * Queue the job only once the write transaction commits; a rolled-back write queues nothing.
+	 *
+	 * @param ObjectEntity $entity The object just inserted.
+	 * @param \Closure     $add    Adds the job to the job list.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AfterCommitQueue is a request-wide frame stack every writer shares by design.
+	 */
+	private function queueCreatedAfterCommit(ObjectEntity $entity, \Closure $add): void {
+		(new AfterCommitQueue())->defer(function () use ($add, $entity): void {
 			try {
-				$jobList->add(\OCA\OpenRegister\BackgroundJob\JobHandles::DEFERRED_OBJECT_EVENT, $argument);
+				$add();
 			} catch (\Throwable $e) {
-				$this->logDeferralFailure(error: $e, uuid: $uuid);
+				$this->logDeferralFailure(error: $e, uuid: (string)$entity->getUuid());
 				(new ObjectEventGate(events: $this->eventDispatcher))->created(object: $entity);
 			}
 		});
-
-		return true;
-	}//end dispatchCreatedDeferred()
+	}//end queueCreatedAfterCommit()
 
 	/**
 	 * Log that a deferred object event could not be queued and is dispatched inline instead.
@@ -13536,6 +13593,23 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function delete(Entity $entity): Entity {
+		$table         = $this->deleteTable(entity: $entity);
+		$deletedEntity = $this->timedDelete(entity: $entity, table: $table);
+		$this->announceDeleted(object: $deletedEntity, table: $table);
+
+		return $deletedEntity;
+	}//end delete()
+
+	/**
+	 * Resolve the register and schema a delete runs against.
+	 *
+	 * @param Entity $entity Entity to delete.
+	 *
+	 * @return RegisterSchema Its register and schema.
+	 *
+	 * @throws Exception If the entity is no object or has no register and schema context.
+	 */
+	private function deleteTable(Entity $entity): RegisterSchema {
 		if ($entity instanceof ObjectEntity === false) {
 			throw new Exception('Entity must be an instance of ObjectEntity');
 		}
@@ -13546,30 +13620,49 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			throw new Exception('Cannot delete object without register and schema context');
 		}
 
-		$table         = new RegisterSchema(register: $register, schema: $schema);
-		$deletedEntity = $this->timedQuery(
+		return new RegisterSchema(register: $register, schema: $schema);
+	}//end deleteTable()
+
+	/**
+	 * Hard-delete the object inside the timed-query wrapper.
+	 *
+	 * @param Entity         $entity Entity to delete.
+	 * @param RegisterSchema $table  Its register and schema.
+	 *
+	 * @return ObjectEntity The deleted entity.
+	 */
+	private function timedDelete(Entity $entity, RegisterSchema $table): ObjectEntity {
+		return $this->timedQuery(
 			operation: 'delete',
 			run: fn () => $this->deleteObjectEntity(
 				entity: $entity,
-				register: $register,
-				schema: $schema,
+				register: $table->register,
+				schema: $table->schema,
 				hardDelete: true,
 				dispatchEvents: true
 			),
 			table: fn (): string => $this->timedTableName(table: $table)
 		);
+	}//end timedDelete()
 
+	/**
+	 * Dispatch the deleted event inline, or defer it and freshen facets after commit.
+	 *
+	 * @param ObjectEntity   $object The deleted object.
+	 * @param RegisterSchema $table  Its register and schema.
+	 *
+	 * @return void
+	 */
+	private function announceDeleted(ObjectEntity $object, RegisterSchema $table): void {
 		$gate   = new ObjectEventGate(events: $this->eventDispatcher);
-		$inline = static fn () => $gate->deleted(object: $deletedEntity);
-		if ($this->deferredChangeEvents()->deleted(object: $deletedEntity, table: $table, inline: $inline) === false) {
+		$inline = static fn () => $gate->deleted(object: $object);
+		if ($this->deferredChangeEvents()->deleted(object: $object, table: $table, inline: $inline) === false) {
 			$inline();
-			return $deletedEntity;
+			return;
 		}
 
-		$this->freshenFacetsAfterCommit(object: $deletedEntity);
-
-		return $deletedEntity;
-	}//end delete()
+		$this->freshenFacetsAfterCommit(object: $object);
+	}//end announceDeleted()
 
 	/**
 	 * Lock an object.
