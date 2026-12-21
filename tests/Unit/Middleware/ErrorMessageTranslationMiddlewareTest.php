@@ -32,6 +32,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Flow\FlowShares
  * @uses \OCA\OpenRegister\Exception\ObjectExistsException
  * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeNote
+ * @uses   \OCA\OpenRegister\Middleware\ErrorSummary
  */
 class ErrorMessageTranslationMiddlewareTest extends TestCase {
 

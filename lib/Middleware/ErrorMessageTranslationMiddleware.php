@@ -48,11 +48,11 @@ use Throwable;
 class ErrorMessageTranslationMiddleware extends Middleware {
 
 	/**
-	 * The response members that carry a sentence for the caller.
+	 * Rebuilds a summary sentence the controller joined from the findings.
 	 *
-	 * @var list<string>
+	 * @var ErrorSummary
 	 */
-	private const MESSAGE_MEMBERS = ['message', 'error', 'detail'];
+	private readonly ErrorSummary $summaries;
 
 	/**
 	 * Refusals thrown with values spliced into a fixed sentence. Each is a
@@ -431,6 +431,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	public function __construct(
 		private readonly IL10N $l10n,
 	) {
+		$this->summaries = new ErrorSummary();
 	}//end __construct()
 
 	/**
@@ -491,37 +492,8 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 
 		$data = $this->translatedFinding(finding: $data);
 
-		return $this->withRebuiltSummary(data: $data, original: $original);
+		return $this->summaries->rebuilt(data: $data, original: $original);
 	}//end translatedBody()
-
-	/**
-	 * The body with a guard's joined summary rebuilt from its translated findings,
-	 * wherever the original body carried that exact summary.
-	 *
-	 * @param array<mixed> $data     The translated body.
-	 * @param array<mixed> $original The body as the controller returned it.
-	 *
-	 * @return array<mixed>
-	 */
-	private function withRebuiltSummary(array $data, array $original): array {
-		$summary = $this->summaryOf(errors: ($original['errors'] ?? null));
-		if ($summary === null) {
-			return $data;
-		}
-
-		$rebuilt = $this->summaryOf(errors: ($data['errors'] ?? null));
-		foreach (self::MESSAGE_MEMBERS as $member) {
-			if (($original[$member] ?? null) === $summary) {
-				$data[$member] = $rebuilt;
-			}
-
-			if (($original['errors'][$member] ?? null) === $summary) {
-				$data['errors'][$member] = $rebuilt;
-			}
-		}
-
-		return $data;
-	}//end withRebuiltSummary()
 
 	/**
 	 * The `errors` member with its findings' sentences in the caller's language, one level deep.
@@ -592,7 +564,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	 * @return string
 	 */
 	private function translatedSentence(int|string $key, string $sentence): string {
-		if (in_array($key, self::MESSAGE_MEMBERS, true) === true) {
+		if (in_array($key, ErrorSummary::MESSAGE_MEMBERS, true) === true) {
 			if (self::isMachineCode(member: (string)$key, value: $sentence) === true) {
 				return $sentence;
 			}
@@ -611,7 +583,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	 * @return array<mixed>
 	 */
 	private function translatedFinding(array $finding): array {
-		foreach (self::MESSAGE_MEMBERS as $member) {
+		foreach (ErrorSummary::MESSAGE_MEMBERS as $member) {
 			if (is_string($finding[$member] ?? null) === true && self::isMachineCode(member: $member, value: $finding[$member]) === false) {
 				$finding[$member] = $this->translated(message: $finding[$member]);
 			}
@@ -635,85 +607,6 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	private static function isMachineCode(string $member, string $value): bool {
 		return $member === 'error' && preg_match('/^[a-z0-9]+(?:[_-][a-z0-9]+)*$/', $value) === 1;
 	}//end isMachineCode()
-
-	/**
-	 * The summary a guard joins from its findings ("property: message." each, space-separated), or null.
-	 *
-	 * The findings are the errors member itself when it is a list, else its own
-	 * `errors` list (a hook refusal). Null when there are none or one lacks a
-	 * string property or message, so no other sentence is ever rebuilt.
-	 *
-	 * @param mixed $errors The errors member.
-	 *
-	 * @return string|null
-	 *
-	 * @spec openspec/specs/i18n-backend-messages/spec.md#requirement-a-finding-inside-errors-answers-in-the-callers-language-too-req-i18n-be-003
-	 */
-	private function summaryOf(mixed $errors): ?string {
-		$findings = self::findingsOf(errors: $errors);
-		if ($findings === null) {
-			return null;
-		}
-
-		return self::joinedSentences(findings: $findings);
-	}//end summaryOf()
-
-	/**
-	 * The findings list of an errors member: the member itself when it is a
-	 * list, else its own `errors` list; null when there is no non-empty list.
-	 *
-	 * @param mixed $errors The errors member.
-	 *
-	 * @return list<mixed>|null
-	 */
-	private static function findingsOf(mixed $errors): ?array {
-		if (is_array($errors) === false) {
-			return null;
-		}
-
-		$findings = $errors;
-		if (array_is_list($errors) === false) {
-			$findings = ($errors['errors'] ?? null);
-		}
-
-		if (self::isFindingList(findings: $findings) === false) {
-			return null;
-		}
-
-		return $findings;
-	}//end findingsOf()
-
-	/**
-	 * Whether a value is a non-empty list.
-	 *
-	 * @param mixed $findings The value.
-	 *
-	 * @return bool
-	 */
-	private static function isFindingList(mixed $findings): bool {
-		return is_array($findings) === true && $findings !== [] && array_is_list($findings) === true;
-	}//end isFindingList()
-
-	/**
-	 * The findings joined as "property: message." each, space-separated; null
-	 * when one lacks a string property or message.
-	 *
-	 * @param list<mixed> $findings The findings.
-	 *
-	 * @return string|null
-	 */
-	private static function joinedSentences(array $findings): ?string {
-		$sentences = [];
-		foreach ($findings as $finding) {
-			if (is_string($finding['property'] ?? null) === false || is_string($finding['message'] ?? null) === false) {
-				return null;
-			}
-
-			$sentences[] = $finding['property'] . ': ' . $finding['message'] . '.';
-		}
-
-		return implode(' ', $sentences);
-	}//end joinedSentences()
 
 	/**
 	 * A message built from one of TEMPLATES, translated; the message itself when none matches or the translator fails.
