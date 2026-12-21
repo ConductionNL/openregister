@@ -321,6 +321,7 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - No PR opened this pass.
 - 2026-12-20T12:15:12Z cx-4: phpmd on main = 940 non-baselined findings, identical count over the last 4 completed main CI runs; baseline (63 entries) is applied. QUESTION written in COORDINATOR-QUEUE.md. Lane-sized next step regardless: the 151 StaticAccess findings (list: grep StaticAccess in the job 156180287756 log); 5 of them are RegistryStepDispatcher:112, AuditSettings:116, FederatedConfigService:614/640/755 (named constructors; the repo's convention is a reasoned @SuppressWarnings or an instance helper).
 ## or-phpmd claims
+- 2026-12-21T07:49:40Z dd-5 or-phpmd-coupling: also claiming CBO Service/Rbac/RbacWiring (16, done locally -> RbacHierarchyWiring) and Service/Audit/AuditTrailCollaborators (18). Same branch.
 - 2026-12-21T07:48:11Z dd-5 or-phpmd-coupling: also claiming CBO Listener/Registrar/IntegrationsListenerRegistrar (18): webhookDelivery slot -> instance-built IntegrationsWebhookListeners, static slot kept so the ordered list is unchanged. Same branch.
 - 2026-12-21T07:47:58Z dd-2 or-phpmd-size: claiming MagicTableHandler (TMM 31, EC 78); in no open phpmd PR file list (23 PRs, 663 files). Onto #16491.
 - 2026-12-21T07:45:44Z dd-2 or-phpmd-size: #16491 92b2662e: FlowRunMigrationService done (TMM 35/EC 84 -> FlowRunWaitingStateMove, FlowRunTimerSupersede, FlowRunAssignmentsMove; built in ctor, golden unchanged), size 2->0, released. Scanning lib for the next class.
