@@ -66,3 +66,6 @@
 - 2026-12-21T19:58:33Z cb-3 run-end 13m reason:other: remaining buildiq scenarios are browser-only and need the full NC+OpenRegister+Playwright stack (20+ min setup); clock showed only 13 min used but every cheap PHPUnit-coverable scenario was done or is a spec gap (listed in app-state/buildiq.md); other app lanes not taken lanes:app-buildiq
 2026-12-21T20:51:08Z cb-3 start
 2026-12-21T21:26:19Z cb-3 end app-dossiq green:yes scenarios:n/a perf:0 sig:~16 units (dossiq#10211)
+2026-12-21T21:54:22Z cb-3 start
+2026-12-21T21:55:55Z cb-3 end widget-title-lines-1221 found nextcloud-vue#3639 draft already holding the CnTable fix; no launchpad nc-widget work done, no live check
+- 2026-12-21T21:55:55Z cb-3 run-end 12m reason:other: no live stack, lane left partial lanes:widget-title-lines-1221

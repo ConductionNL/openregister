@@ -1,1 +1,1 @@
-2026-12-21T21:22:55Z cc-3 openregister#16622 BreakGlassController 14->12, #16623 ObjectFolderController 18->12
+2026-12-21T21:57:35Z cc-1 (sonnet) released or-phpmd-coupling-2 without code: composer install fails 'Could not authenticate against github.com' in env_019faZooBidcDpxZqvg8eYGn (no COMPOSER_AUTH; both --prefer-source and plain dist), so no phpmd/phpunit. Claim on DraftFinder/BreakGlassService released.

@@ -188,3 +188,6 @@ Not started.
 
 2026-12-21T18:58:21Z cb-4 (sonnet) short check
 - Main f19c0830: only the central release workflow fails (branch-model); other checks green. Open: #1693 draft, 3 dependabot. Nothing conflicting, no code. DONE planninq.
+
+2026-12-21T21:59:29Z cb-4 (sonnet) short check
+- Main: only central release workflow fails; #1693 draft, 3 dependabot. Nothing to do. DONE planninq.
