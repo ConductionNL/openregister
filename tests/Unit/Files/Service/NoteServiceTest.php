@@ -166,6 +166,49 @@ class NoteServiceTest extends TestCase {
 		$this->assertSame('New note', $result['message']);
 	}
 
+	/**
+	 * A copied note keeps its source id in its metadata and shows it as `externalId`.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-notes-and-follows/spec.md
+	 */
+	public function testANoteCopiedFromAnotherSystemKeepsItsSourceId(): void {
+		$user = $this->createUser('admin', 'Admin');
+		$comment = $this->createComment('1', 'Copied', 'admin');
+		$metaData = null;
+		$comment->method('setMetaData')->willReturnCallback(function (?array $data) use (&$metaData, $comment) {
+			$metaData = $data;
+			return $comment;
+		});
+		$comment->method('getMetaData')->willReturnCallback(function () use (&$metaData): ?array {
+			return $metaData;
+		});
+
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->commentsManager->method('create')->willReturn($comment);
+		$this->userManager->method('get')->willReturn($user);
+
+		$result = $this->service->createNote((new NoteDraft(objectUuid: 'obj-uuid', message: 'Copied'))->withExternalId(' c-1 '));
+
+		$this->assertSame('c-1', $metaData['externalId']);
+		$this->assertSame('c-1', $result['externalId']);
+	}
+
+	/**
+	 * A note written here has no `externalId` field.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-notes-and-follows/spec.md
+	 */
+	public function testANoteWrittenHereHasNoSourceId(): void {
+		$user = $this->createUser('admin', 'Admin');
+		$comment = $this->createComment('1', 'Mine', 'admin');
+
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->commentsManager->method('create')->willReturn($comment);
+		$this->userManager->method('get')->willReturn($user);
+
+		$this->assertArrayNotHasKey('externalId', $this->service->createNote(new NoteDraft(objectUuid: 'obj-uuid', message: 'Mine')));
+	}
+
 	public function testCreateNoteThrowsWhenNoUser(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 

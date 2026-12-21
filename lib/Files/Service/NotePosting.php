@@ -119,6 +119,7 @@ final class NotePosting {
 		}
 
 		$this->metaData()->applyAudience(comment: $comment, groups: $audience);
+		(new NoteExternalId())->apply(comment: $comment, externalId: $draft->externalId());
 	}//end applyDraft()
 
 	/**

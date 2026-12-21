@@ -662,7 +662,8 @@ class NoteService implements NoteServiceInterface {
 			'createdAt' => $comment->getCreationDateTime()->format('c'),
 			'isCurrentUser' => $this->accounts->isCurrentUser(actorId: $actorId),
 		] + $this->metaData()->fields(comment: $comment) + $this->lockService->lockFields(comment: $comment)
-			+ self::UNEDITED + $this->replies()->fields(comment: $comment, knownIds: $knownIds);
+			+ self::UNEDITED + $this->replies()->fields(comment: $comment, knownIds: $knownIds)
+			+ (new NoteExternalId())->field(comment: $comment);
 	}//end commentToArray()
 
 }//end class
