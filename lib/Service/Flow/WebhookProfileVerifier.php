@@ -62,51 +62,44 @@ class WebhookProfileVerifier {
 	/**
 	 * Whether a call passes the profile a trigger's config declares.
 	 *
-	 * @param array<string, mixed>  $config       The trigger node's config.
-	 * @param string                $raw          The raw body.
-	 * @param array<string, string> $headers      The request headers, names lower-cased.
-	 * @param string                $actingUserId The flow's credential identity.
+	 * @param array<string, mixed> $config The trigger node's config.
+	 * @param WebhookCall          $call   The call and the flow's credential identity.
 	 *
 	 * @return bool False for a malformed profile, no identity, and everything {@see verify()} refuses.
 	 *
 	 * @spec openspec/changes/credential-broker-webhook-verification/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-verifies-a-signature-by-a-profile
 	 */
-	public function admits(array $config, string $raw, array $headers, string $actingUserId): bool {
+	public function admits(array $config, WebhookCall $call): bool {
 		try {
 			$profile = WebhookVerificationProfile::fromConfig(config: $config);
 		} catch (InvalidArgumentException) {
 			return false;
 		}
 
-		return trim($actingUserId) !== '' && $this->verify(profile: $profile, raw: $raw, headers: $headers, actingUserId: $actingUserId);
+		return trim($call->actingUserId) !== '' && $this->verify(profile: $profile, call: $call);
 	}//end admits()
 
 	/**
 	 * Whether the call carries a valid signature under the profile.
 	 *
-	 * @param WebhookVerificationProfile $profile      The trigger's profile.
-	 * @param string                     $raw          The raw body.
-	 * @param array<string, string>      $headers      The request headers, names lower-cased.
-	 * @param string                     $actingUserId The flow's credential identity.
+	 * @param WebhookVerificationProfile $profile The trigger's profile.
+	 * @param WebhookCall                $call    The call and the flow's credential identity.
 	 *
 	 * @return bool False on a missing signed part, a stale timestamp, a wrong signature and every broker refusal.
 	 *
 	 * @spec openspec/changes/credential-broker-webhook-verification/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-verifies-a-signature-by-a-profile
 	 */
-	public function verify(WebhookVerificationProfile $profile, string $raw, array $headers, string $actingUserId): bool {
-		$message = $profile->messageOf(raw: $raw, headers: $headers);
-		$given   = $profile->givenOf(headers: $headers);
-		if ($message === null || $given === '' || $profile->isFresh(headers: $headers, now: $this->time->getTime()) === false) {
+	public function verify(WebhookVerificationProfile $profile, WebhookCall $call): bool {
+		$message = $profile->messageOf(raw: $call->raw, headers: $call->headers);
+		$given   = $profile->givenOf(headers: $call->headers);
+		if ($message === null || $given === '' || $profile->isFresh(headers: $call->headers, now: $this->time->getTime()) === false) {
 			return false;
 		}
 
+		$signature = new HmacSignature(scheme: $profile->rule->scheme, message: $message, given: $given);
+
 		return $this->broker->verifyHmac(
-			check: new HmacCheck(
-				credentialId: $profile->credentialRef,
-				appId: self::APP_ID,
-				actingUserId: $actingUserId,
-				signature: new HmacSignature(scheme: $profile->rule->scheme, message: $message, given: $given)
-			)
+			check: new HmacCheck(credentialId: $profile->credentialRef, appId: self::APP_ID, actingUserId: $call->actingUserId, signature: $signature)
 		);
 	}//end verify()
 }//end class

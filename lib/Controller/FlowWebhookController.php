@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowWebhookRequest;
 use OCA\OpenRegister\Service\Flow\FlowWebhookResponse;
 use OCA\OpenRegister\Service\Flow\IncomingRequestParts;
+use OCA\OpenRegister\Service\Flow\WebhookCall;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode;
 use OCA\OpenRegister\Service\Flow\Nodes\WebhookAuthentication;
 use OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions;
@@ -156,7 +157,7 @@ class FlowWebhookController extends Controller {
 			input: $input,
 			call: [
 				'request' => $this->boundRequest(path: $path, input: $input),
-				'delivery' => WebhookTriggerOptions::deliveryIdOf(config: $config, headers: $this->headers(), body: $input),
+				'delivery' => WebhookTriggerOptions::deliveryIdOf(config: $config, call: ['headers' => $this->headers(), 'body' => $input]),
 			]
 		);
 		if (($queued instanceof FlowRun) === false) {
@@ -587,24 +588,18 @@ class FlowWebhookController extends Controller {
 	 */
 	private function refusal(array $target, string $raw): ?JSONResponse {
 		$secret = $target['trigger']['secret'];
-		$method = WebhookAuthentication::of(config: (array)($target['node']['config'] ?? []));
-		if ($method === TriggerWebhookNode::AUTH_NONE) {
-			return null;
-		}
+		$config = (array)($target['node']['config'] ?? []);
 
-		if ($method === TriggerWebhookNode::AUTH_SECRET) {
-			return $this->secretRefusal(secret: $secret);
-		}
-
-		if ($method === TriggerWebhookNode::AUTH_SIGNATURE) {
-			return $this->signatureRefusal(secret: $secret, raw: $raw);
-		}
-
-		if ($method === TriggerWebhookNode::AUTH_PROFILE) {
-			return $this->profileRefusal(config: (array)($target['node']['config'] ?? []), identity: $target['identity'], raw: $raw);
-		}
-
-		return self::notFound();
+		return match (WebhookAuthentication::of(config: $config)) {
+			TriggerWebhookNode::AUTH_NONE => null,
+			TriggerWebhookNode::AUTH_SECRET => $this->secretRefusal(secret: $secret),
+			TriggerWebhookNode::AUTH_SIGNATURE => $this->signatureRefusal(secret: $secret, raw: $raw),
+			TriggerWebhookNode::AUTH_PROFILE => $this->profileRefusal(
+				config: $config,
+				call: new WebhookCall(raw: $raw, headers: $this->headers(), actingUserId: $target['identity'])
+			),
+			default => self::notFound(),
+		};
 	}//end refusal()
 
 	/**
@@ -612,17 +607,16 @@ class FlowWebhookController extends Controller {
 	 *
 	 * No verifier, a malformed profile, no credential identity and every broker refusal refuse.
 	 *
-	 * @param array<string, mixed> $config   The trigger node's config.
-	 * @param string               $identity The flow's credential identity.
-	 * @param string               $raw      The raw body.
+	 * @param array<string, mixed> $config The trigger node's config.
+	 * @param WebhookCall          $call   The call and the flow's credential identity.
 	 *
 	 * @return JSONResponse|null
 	 *
 	 * @spec openspec/changes/credential-broker-webhook-verification/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-verifies-a-signature-by-a-profile
 	 */
-	private function profileRefusal(array $config, string $identity, string $raw): ?JSONResponse {
+	private function profileRefusal(array $config, WebhookCall $call): ?JSONResponse {
 		$verifier = $this->services->targets->verifier;
-		if ($verifier !== null && $verifier->admits(config: $config, raw: $raw, headers: $this->headers(), actingUserId: $identity) === true) {
+		if ($verifier !== null && $verifier->admits(config: $config, call: $call) === true) {
 			return null;
 		}
 

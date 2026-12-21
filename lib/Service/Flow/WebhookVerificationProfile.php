@@ -61,6 +61,14 @@ final class WebhookVerificationProfile {
 	public const KEY = 'verification';
 
 	/**
+	 * The members restricted to a fixed list, with their allowed values and default.
+	 */
+	private const CHOICES = [
+		'algorithm' => [HmacSignature::ALGORITHMS, 'sha256'],
+		'encoding' => [HmacSignature::ENCODINGS, 'hex'],
+	];
+
+	/**
 	 * The signed-content part that stands for the raw body.
 	 */
 	public const PART_BODY = 'body';
@@ -103,25 +111,36 @@ final class WebhookVerificationProfile {
 			throw new InvalidArgumentException('A webhook trigger that verifies by profile must carry a "verification" object.');
 		}
 
-		$credentialRef = self::requiredText(profile: $profile, key: 'credentialRef');
-		$scheme = new HmacScheme(
-			algorithm: self::oneOf(profile: $profile, key: 'algorithm', allowed: HmacSignature::ALGORITHMS, default: 'sha256'),
-			encoding: self::oneOf(profile: $profile, key: 'encoding', allowed: HmacSignature::ENCODINGS, default: 'hex'),
-			secretSelector: self::selector(profile: $profile)
-		);
-		$rule   = new HmacSignatureRule(
-			scheme: $scheme,
-			header: self::requiredText(profile: $profile, key: 'header'),
-			prefix: (string)($profile['prefix'] ?? '')
-		);
-
 		return new self(
-			credentialRef: $credentialRef,
-			rule: $rule,
+			credentialRef: self::requiredText(profile: $profile, key: 'credentialRef'),
+			rule: self::ruleOf(profile: $profile),
 			signedContent: self::signedContent(profile: $profile),
 			window: self::window(profile: $profile)
 		);
 	}//end fromConfig()
+
+	/**
+	 * The scheme, header and prefix a profile declares.
+	 *
+	 * @param array<string, mixed> $profile The profile.
+	 *
+	 * @return HmacSignatureRule
+	 *
+	 * @throws InvalidArgumentException When a member is missing or not allowed.
+	 */
+	private static function ruleOf(array $profile): HmacSignatureRule {
+		$scheme = new HmacScheme(
+			algorithm: self::oneOf(profile: $profile, key: 'algorithm'),
+			encoding: self::oneOf(profile: $profile, key: 'encoding'),
+			secretSelector: self::selector(profile: $profile)
+		);
+
+		return new HmacSignatureRule(
+			scheme: $scheme,
+			header: self::requiredText(profile: $profile, key: 'header'),
+			prefix: (string)($profile['prefix'] ?? '')
+		);
+	}//end ruleOf()
 
 	/**
 	 * The signed message: the parts joined by the separator, or null when a signed header is missing.
@@ -170,16 +189,26 @@ final class WebhookVerificationProfile {
 			return true;
 		}
 
-		$stamp = self::headerOf(headers: $headers, name: $this->window['timestampHeader']);
-		$at = match (true) {
+		$at = self::unixTimeOf(stamp: self::headerOf(headers: $headers, name: $this->window['timestampHeader']));
+
+		return $at !== false && abs($now - $at) <= $this->window['toleranceSeconds'];
+	}//end isFresh()
+
+	/**
+	 * A timestamp as Unix seconds: milliseconds above 10^11, seconds for any other number, else a date string.
+	 *
+	 * @param string $stamp The header value.
+	 *
+	 * @return int|false False when it is empty or not a time.
+	 */
+	private static function unixTimeOf(string $stamp): int|false {
+		return match (true) {
 			$stamp === '' => false,
 			is_numeric($stamp) === true && (float)$stamp > 1.0E11 => intdiv((int)$stamp, 1000),
 			is_numeric($stamp) === true => (int)$stamp,
 			default => strtotime($stamp),
 		};
-
-		return $at !== false && abs($now - $at) <= $this->window['toleranceSeconds'];
-	}//end isFresh()
+	}//end unixTimeOf()
 
 	/**
 	 * The signature the call claims, without the profile's prefix; empty when absent or wrongly prefixed.
@@ -239,15 +268,14 @@ final class WebhookVerificationProfile {
 	 * A member that must be one of a fixed list, lower-cased; the default when absent.
 	 *
 	 * @param array<string, mixed> $profile The profile.
-	 * @param string               $key     The member.
-	 * @param list<string>         $allowed The allowed values.
-	 * @param string               $default The value when absent.
+	 * @param string               $key     A member listed in CHOICES.
 	 *
 	 * @return string
 	 *
 	 * @throws InvalidArgumentException When it is not one of the allowed values.
 	 */
-	private static function oneOf(array $profile, string $key, array $allowed, string $default): string {
+	private static function oneOf(array $profile, string $key): string {
+		[$allowed, $default] = self::CHOICES[$key];
 		$value = strtolower(trim((string)($profile[$key] ?? $default)));
 		if (in_array($value, $allowed, true) === false) {
 			throw new InvalidArgumentException(
@@ -293,19 +321,27 @@ final class WebhookVerificationProfile {
 			throw new InvalidArgumentException('The webhook verification profile\'s "signedContent" must be a non-empty list.');
 		}
 
-		$checked = [];
-		foreach (array_values($parts) as $part) {
-			$isHeader = is_string($part) === true && str_starts_with($part, self::PART_HEADER) === true
-				&& trim(substr($part, strlen(self::PART_HEADER))) !== '';
-			if ($part !== self::PART_BODY && $isHeader === false) {
-				throw new InvalidArgumentException('Each part of "signedContent" is "body" or "header:<name>".');
-			}
+		return array_map(static fn (mixed $part): string => self::partOf(part: $part), array_values($parts));
+	}//end signedContent()
 
-			$checked[] = (string)$part;
+	/**
+	 * One signed part, checked.
+	 *
+	 * @param mixed $part The part.
+	 *
+	 * @return string `body` or `header:<name>`.
+	 *
+	 * @throws InvalidArgumentException When it is neither.
+	 */
+	private static function partOf(mixed $part): string {
+		$isHeader = is_string($part) === true && str_starts_with($part, self::PART_HEADER) === true
+			&& trim(substr($part, strlen(self::PART_HEADER))) !== '';
+		if ($part !== self::PART_BODY && $isHeader === false) {
+			throw new InvalidArgumentException('Each part of "signedContent" is "body" or "header:<name>".');
 		}
 
-		return $checked;
-	}//end signedContent()
+		return (string)$part;
+	}//end partOf()
 
 	/**
 	 * The separator between signed parts and the timestamp window.

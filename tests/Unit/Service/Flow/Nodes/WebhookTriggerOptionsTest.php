@@ -26,13 +26,13 @@ class WebhookTriggerOptionsTest extends TestCase {
 		$headers = ['x-delivery-id' => 'D-default', 'x-request-id' => 'D-header'];
 		$body    = ['event' => ['id' => 'D-body', 'count' => 7, 'flag' => true]];
 
-		$this->assertSame('D-default', WebhookTriggerOptions::deliveryIdOf(config: [], headers: $headers, body: $body));
-		$this->assertSame('D-header', WebhookTriggerOptions::deliveryIdOf(config: ['deliveryId' => ['header' => 'X-Request-Id']], headers: $headers, body: $body));
-		$this->assertSame('D-body', WebhookTriggerOptions::deliveryIdOf(config: ['deliveryId' => '{"bodyPath": "event.id"}'], headers: $headers, body: $body));
-		$this->assertSame('7', WebhookTriggerOptions::deliveryIdOf(config: ['deliveryId' => ['bodyPath' => 'event.count']], headers: $headers, body: $body));
-		$this->assertSame('', WebhookTriggerOptions::deliveryIdOf(config: ['deliveryId' => ['bodyPath' => 'event.flag']], headers: $headers, body: $body));
-		$this->assertSame('', WebhookTriggerOptions::deliveryIdOf(config: ['deliveryId' => ['bodyPath' => 'event']], headers: $headers, body: $body));
-		$this->assertSame('', WebhookTriggerOptions::deliveryIdOf(config: ['deliveryId' => ['bodyPath' => 'missing.id']], headers: $headers, body: $body));
+		$this->assertSame('D-default', WebhookTriggerOptions::deliveryIdOf(config: [], call: ['headers' => $headers, 'body' => $body]));
+		$this->assertSame('D-header', WebhookTriggerOptions::deliveryIdOf(config: ['deliveryId' => ['header' => 'X-Request-Id']], call: ['headers' => $headers, 'body' => $body]));
+		$this->assertSame('D-body', WebhookTriggerOptions::deliveryIdOf(config: ['deliveryId' => '{"bodyPath": "event.id"}'], call: ['headers' => $headers, 'body' => $body]));
+		$this->assertSame('7', WebhookTriggerOptions::deliveryIdOf(config: ['deliveryId' => ['bodyPath' => 'event.count']], call: ['headers' => $headers, 'body' => $body]));
+		$this->assertSame('', WebhookTriggerOptions::deliveryIdOf(config: ['deliveryId' => ['bodyPath' => 'event.flag']], call: ['headers' => $headers, 'body' => $body]));
+		$this->assertSame('', WebhookTriggerOptions::deliveryIdOf(config: ['deliveryId' => ['bodyPath' => 'event']], call: ['headers' => $headers, 'body' => $body]));
+		$this->assertSame('', WebhookTriggerOptions::deliveryIdOf(config: ['deliveryId' => ['bodyPath' => 'missing.id']], call: ['headers' => $headers, 'body' => $body]));
 	}//end testTheDeliveryIdComesFromTheDeclaredPlace()
 
 	public function testAChallengeIsAnsweredOnlyWhenDeclaredAndMatching(): void {

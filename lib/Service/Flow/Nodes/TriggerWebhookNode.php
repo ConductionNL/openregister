@@ -171,29 +171,56 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 			$this->runAsField(),
 			$this->authenticationField(),
 			$this->rotateSecretField(),
-			$this->jsonField(
-				key: WebhookVerificationProfile::KEY,
-				label: $this->l10n->t('Signature profile'),
-				help: $this->l10n->t(
-					'Used when the caller signs as a profile describes. A JSON object: credentialRef, algorithm, header, prefix, encoding, '
-					. 'signedContent, timestampHeader, toleranceSeconds and secretSelector. The secret stays in the credential.'
-				)
-			),
-			$this->jsonField(
-				key: WebhookTriggerOptions::DELIVERY_ID,
-				label: $this->l10n->t('Delivery id'),
-				help: $this->l10n->t(
-					'Where the caller puts the id of a delivery, so a repeat starts no second run: {"header": "…"} or {"bodyPath": "…"}. '
-					. 'Empty reads X-Delivery-Id.'
-				)
-			),
-			$this->jsonField(
-				key: WebhookTriggerOptions::CHALLENGE,
-				label: $this->l10n->t('Challenge'),
-				help: $this->l10n->t('Answer a GET that checks the address by echoing one query parameter: {"queryParam": "…", "pattern": "…"}.')
-			),
+			$this->profileField(),
+			$this->deliveryIdField(),
+			$this->challengeField(),
 		];
 	}//end configForm()
+
+	/**
+	 * The form field holding the signature profile.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function profileField(): array {
+		return $this->jsonField(
+			key: WebhookVerificationProfile::KEY,
+			label: $this->l10n->t('Signature profile'),
+			help: $this->l10n->t(
+				'Used when the caller signs as a profile describes. A JSON object: credentialRef, algorithm, header, prefix, encoding, '
+				. 'signedContent, timestampHeader, toleranceSeconds and secretSelector. The secret stays in the credential.'
+			)
+		);
+	}//end profileField()
+
+	/**
+	 * The form field naming where the delivery id is.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function deliveryIdField(): array {
+		return $this->jsonField(
+			key: WebhookTriggerOptions::DELIVERY_ID,
+			label: $this->l10n->t('Delivery id'),
+			help: $this->l10n->t(
+				'Where the caller puts the id of a delivery, so a repeat starts no second run: {"header": "…"} or {"bodyPath": "…"}. '
+				. 'Empty reads X-Delivery-Id.'
+			)
+		);
+	}//end deliveryIdField()
+
+	/**
+	 * The form field declaring the GET challenge.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function challengeField(): array {
+		return $this->jsonField(
+			key: WebhookTriggerOptions::CHALLENGE,
+			label: $this->l10n->t('Challenge'),
+			help: $this->l10n->t('Answer a GET that checks the address by echoing one query parameter: {"queryParam": "…", "pattern": "…"}.')
+		);
+	}//end challengeField()
 
 	/**
 	 * The form field naming the account the runs act as.
@@ -288,11 +315,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	public function validateConfig(array $config): void {
 		$runAs = $this->declaredRunAs(config: $config);
 		$this->assertKnownAuthentication(config: $config);
-		if (self::authenticationOf(config: $config) === self::AUTH_PROFILE) {
-			WebhookVerificationProfile::fromConfig(config: $config);
-		}
-
-		WebhookTriggerOptions::check(config: $config);
+		self::assertWebhookOptions(config: $config);
 
 		$response = FlowWebhookResponse::declared(config: $config);
 		if ($response !== null) {
@@ -350,6 +373,23 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 			)
 		);
 	}//end assertKnownAuthentication()
+
+	/**
+	 * Refuse a malformed verification profile (when the trigger verifies by one), delivery-id rule or challenge.
+	 *
+	 * @param array<string, mixed> $config The node's config.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When one is malformed.
+	 */
+	private static function assertWebhookOptions(array $config): void {
+		if (self::authenticationOf(config: $config) === self::AUTH_PROFILE) {
+			WebhookVerificationProfile::fromConfig(config: $config);
+		}
+
+		WebhookTriggerOptions::check(config: $config);
+	}//end assertWebhookOptions()
 
 	/**
 	 * How a declared value is named in a refusal: itself when scalar, its type otherwise.

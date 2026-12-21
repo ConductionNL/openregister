@@ -19,6 +19,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowWebhookSecrets;
 use OCA\OpenRegister\Service\Flow\IncomingRequestParts;
+use OCA\OpenRegister\Service\Flow\WebhookCall;
 use OCA\OpenRegister\Service\Flow\WebhookProfileVerifier;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http;
@@ -627,9 +628,9 @@ class FlowWebhookControllerTest extends TestCase {
 		$verifier = $this->createMock(WebhookProfileVerifier::class);
 		$verifier->expects($this->once())->method('admits')->with(
 			$this->callback(static fn (array $c): bool => ($c['verification']['credentialRef'] ?? null) === 'cred-1'),
-			self::BODY,
-			$this->callback(static fn (array $h): bool => ($h['x-sig'] ?? null) === 'abc'),
-			'betalingen'
+			$this->callback(
+				static fn (WebhookCall $call): bool => $call->raw === self::BODY && ($call->headers['x-sig'] ?? null) === 'abc' && $call->actingUserId === 'betalingen'
+			)
 		)->willReturn(true);
 		$this->verifier = $verifier;
 		$this->runs->expects($this->once())->method('queueRun')->willReturn(self::queued(uuid: 'R1'));

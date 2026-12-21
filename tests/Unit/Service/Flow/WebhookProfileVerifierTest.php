@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\Flow\WebhookCall;
 use OCA\OpenRegister\Service\Flow\WebhookProfileVerifier;
 use OCA\OpenRegister\Service\Flow\WebhookVerificationProfile;
 use OCA\OpenRegister\Tests\Unit\Service\Credential\HmacBrokerFixture;
@@ -113,11 +114,11 @@ class WebhookProfileVerifierTest extends TestCase {
 		$config   = ['verification' => ['credentialRef' => HmacBrokerFixture::PLAIN, 'header' => 'X-Sig']];
 		$verifier = $this->verifier();
 
-		$this->assertTrue($verifier->admits(config: $config, raw: self::BODY, headers: $signed, actingUserId: 'alice'));
-		$this->assertFalse($verifier->admits(config: $config, raw: self::BODY, headers: $signed, actingUserId: ''));
-		$this->assertFalse($verifier->admits(config: $config, raw: self::BODY, headers: $signed, actingUserId: 'bob'));
-		$this->assertFalse($verifier->admits(config: ['verification' => ['header' => 'X-Sig']], raw: self::BODY, headers: $signed, actingUserId: 'alice'));
-		$this->assertFalse($verifier->admits(config: [], raw: self::BODY, headers: $signed, actingUserId: 'alice'));
+		$this->assertTrue($verifier->admits(config: $config, call: new WebhookCall(raw: self::BODY, headers: $signed, actingUserId: 'alice')));
+		$this->assertFalse($verifier->admits(config: $config, call: new WebhookCall(raw: self::BODY, headers: $signed, actingUserId: '')));
+		$this->assertFalse($verifier->admits(config: $config, call: new WebhookCall(raw: self::BODY, headers: $signed, actingUserId: 'bob')));
+		$this->assertFalse($verifier->admits(config: ['verification' => ['header' => 'X-Sig']], call: new WebhookCall(raw: self::BODY, headers: $signed, actingUserId: 'alice')));
+		$this->assertFalse($verifier->admits(config: [], call: new WebhookCall(raw: self::BODY, headers: $signed, actingUserId: 'alice')));
 	}//end testAdmitsReadsTheTriggerConfigAndFailsClosed()
 
 	public function testTheProfileIsReadFromAJsonString(): void {
@@ -182,7 +183,7 @@ class WebhookProfileVerifierTest extends TestCase {
 	 * @return bool
 	 */
 	private function verify(WebhookVerificationProfile $profile, string $raw, array $headers): bool {
-		return $this->verifier()->verify(profile: $profile, raw: $raw, headers: $headers, actingUserId: 'alice');
+		return $this->verifier()->verify(profile: $profile, call: new WebhookCall(raw: $raw, headers: $headers, actingUserId: 'alice'));
 	}//end verify()
 
 	/**

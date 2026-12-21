@@ -78,13 +78,9 @@ final class WebhookTriggerOptions {
 	 * @spec openspec/changes/credential-broker-webhook-verification/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-answers-a-get-challenge-and-reads-its-delivery-id-where-the-caller-puts-it
 	 */
 	public static function objectOf(array $config, string $key): ?array {
-		$value = ($config[$key] ?? null);
-		if ($value === null || (is_string($value) === true && trim($value) === '')) {
+		$value = self::decoded(value: ($config[$key] ?? null));
+		if ($value === null) {
 			return null;
-		}
-
-		if (is_string($value) === true) {
-			$value = json_decode($value, true);
 		}
 
 		if (is_array($value) === false || ($value !== [] && array_is_list($value) === true)) {
@@ -93,6 +89,25 @@ final class WebhookTriggerOptions {
 
 		return $value;
 	}//end objectOf()
+
+	/**
+	 * An option as given, a JSON string decoded; null when absent or blank, false when the JSON is malformed.
+	 *
+	 * @param mixed $value The option.
+	 *
+	 * @return mixed
+	 */
+	private static function decoded(mixed $value): mixed {
+		if (is_string($value) === false) {
+			return $value;
+		}
+
+		if (trim($value) === '') {
+			return null;
+		}
+
+		return (json_decode($value, true) ?? false);
+	}//end decoded()
 
 	/**
 	 * Refuse a delivery-id rule or challenge that could never work.
@@ -111,44 +126,51 @@ final class WebhookTriggerOptions {
 			throw new InvalidArgumentException('The webhook trigger\'s "deliveryId" names exactly one of "header" or "bodyPath".');
 		}
 
-		$challenge = self::objectOf(config: $config, key: self::CHALLENGE);
-		if ($challenge === null) {
-			return;
-		}
+		self::checkChallenge(challenge: self::objectOf(config: $config, key: self::CHALLENGE));
+	}//end check()
 
-		if (self::textOf(values: $challenge, key: 'queryParam') === '') {
+	/**
+	 * Refuse a challenge without a query parameter or with a pattern that does not compile.
+	 *
+	 * @param array<string, mixed>|null $challenge The challenge option, null when absent.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When it is malformed.
+	 */
+	private static function checkChallenge(?array $challenge): void {
+		if ($challenge !== null && self::textOf(values: $challenge, key: 'queryParam') === '') {
 			throw new InvalidArgumentException('The webhook trigger\'s "challenge" must name its "queryParam".');
 		}
 
-		if (self::wholeMatch(pattern: self::patternOf(challenge: $challenge), value: '') === false) {
+		if ($challenge !== null && self::wholeMatch(pattern: self::patternOf(challenge: $challenge), value: '') === false) {
 			throw new InvalidArgumentException('The webhook trigger\'s "challenge.pattern" is not a valid regular expression.');
 		}
-	}//end check()
+	}//end checkChallenge()
 
 	/**
 	 * The delivery id of a call: from the declared header or body path, else from `X-Delivery-Id`.
 	 *
-	 * @param array<string, mixed>  $config  The node's config.
-	 * @param array<string, string> $headers The request headers, names lower-cased.
-	 * @param mixed                 $body    The parsed body.
+	 * @param array<string, mixed>                                $config The node's config.
+	 * @param array{headers: array<string, string>, body: mixed} $call   The request headers (names lower-cased) and parsed body.
 	 *
 	 * @return string The id, empty when the call carries none.
 	 *
 	 * @spec openspec/changes/credential-broker-webhook-verification/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-answers-a-get-challenge-and-reads-its-delivery-id-where-the-caller-puts-it
 	 */
-	public static function deliveryIdOf(array $config, array $headers, mixed $body): string {
-		$rule = self::objectOf(config: $config, key: self::DELIVERY_ID);
-		$path = self::textOf(values: ($rule ?? []), key: 'bodyPath');
+	public static function deliveryIdOf(array $config, array $call): string {
+		$rule = (self::objectOf(config: $config, key: self::DELIVERY_ID) ?? []);
+		$path = self::textOf(values: $rule, key: 'bodyPath');
 		if ($path !== '') {
-			return self::scalarAt(body: $body, path: $path);
+			return self::scalarAt(body: $call['body'], path: $path);
 		}
 
-		$header = self::textOf(values: ($rule ?? []), key: 'header');
+		$header = self::textOf(values: $rule, key: 'header');
 		if ($header === '') {
 			$header = self::DEFAULT_DELIVERY_HEADER;
 		}
 
-		return trim((string)($headers[strtolower($header)] ?? ''));
+		return trim((string)($call['headers'][strtolower($header)] ?? ''));
 	}//end deliveryIdOf()
 
 	/**
@@ -167,17 +189,30 @@ final class WebhookTriggerOptions {
 			return null;
 		}
 
-		$value = ($query[self::textOf(values: $challenge, key: 'queryParam')] ?? null);
-		if (is_string($value) === false || $value === '' || strlen($value) > self::MAX_CHALLENGE) {
-			return null;
-		}
-
-		if (self::wholeMatch(pattern: self::patternOf(challenge: $challenge), value: $value) !== 1) {
+		$value = self::queryValue(challenge: $challenge, query: $query);
+		if ($value === null || self::wholeMatch(pattern: self::patternOf(challenge: $challenge), value: $value) !== 1) {
 			return null;
 		}
 
 		return $value;
 	}//end challengeAnswer()
+
+	/**
+	 * The challenge's query parameter: a non-empty string of at most MAX_CHALLENGE bytes, else null.
+	 *
+	 * @param array<string, mixed> $challenge The challenge option.
+	 * @param array<string, mixed> $query     The call's query parameters.
+	 *
+	 * @return string|null
+	 */
+	private static function queryValue(array $challenge, array $query): ?string {
+		$value = ($query[self::textOf(values: $challenge, key: 'queryParam')] ?? null);
+		if (is_string($value) === false || $value === '' || strlen($value) > self::MAX_CHALLENGE) {
+			return null;
+		}
+
+		return $value;
+	}//end queryValue()
 
 	/**
 	 * The challenge's pattern, the default when it declares none.
@@ -247,10 +282,21 @@ final class WebhookTriggerOptions {
 			$value = $value[$segment];
 		}
 
-		if (is_scalar($value) === false || is_bool($value) === true) {
+		return self::idText(value: $value);
+	}//end scalarAt()
+
+	/**
+	 * A string or number as trimmed text; empty for anything else.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string
+	 */
+	private static function idText(mixed $value): string {
+		if (is_string($value) === false && is_int($value) === false && is_float($value) === false) {
 			return '';
 		}
 
 		return trim((string)$value);
-	}//end scalarAt()
+	}//end idText()
 }//end class

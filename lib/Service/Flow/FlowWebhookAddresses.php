@@ -65,16 +65,9 @@ class FlowWebhookAddresses implements FlowWebhookAddressInterface {
 	 */
 	#[\Override]
 	public function webhookUrl(string $flowId, ?string $nodeId = null): ?string {
-		try {
-			$nodes = ($this->flows->findByUuid(uuid: $flowId)->getNodes() ?? []);
-		} catch (Throwable) {
-			return null;
-		}
-
-		foreach ($nodes as $node) {
-			$token = self::tokenOf(node: $node, nodeId: $nodeId);
-			if ($token !== null) {
-				return $this->urls->getAbsoluteURL(FlowWebhookSecrets::address(token: $token));
+		foreach ($this->nodesOf(flowId: $flowId) as $node) {
+			if (self::isWanted(node: $node, nodeId: $nodeId) === true) {
+				return $this->urls->getAbsoluteURL(FlowWebhookSecrets::address(token: trim((string)$node['config']['token'])));
 			}
 		}
 
@@ -82,27 +75,32 @@ class FlowWebhookAddresses implements FlowWebhookAddressInterface {
 	}//end webhookUrl()
 
 	/**
-	 * The token of a webhook trigger node that matches the wanted id, or null.
+	 * The flow's nodes, empty when it does not exist.
+	 *
+	 * @param string $flowId The flow uuid.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private function nodesOf(string $flowId): array {
+		try {
+			return ($this->flows->findByUuid(uuid: $flowId)->getNodes() ?? []);
+		} catch (Throwable) {
+			return [];
+		}
+	}//end nodesOf()
+
+	/**
+	 * Whether a node is a webhook trigger with a token, and the wanted one when an id is given.
 	 *
 	 * @param mixed       $node   A flow node.
 	 * @param string|null $nodeId The wanted node id, or null for any.
 	 *
-	 * @return string|null
+	 * @return bool
 	 */
-	private static function tokenOf(mixed $node, ?string $nodeId): ?string {
-		if (is_array($node) === false || ($node['type'] ?? null) !== TriggerWebhookNode::TYPE) {
-			return null;
-		}
-
-		if ($nodeId !== null && (string)($node['id'] ?? '') !== $nodeId) {
-			return null;
-		}
-
-		$token = trim((string)($node['config']['token'] ?? ''));
-		if ($token === '') {
-			return null;
-		}
-
-		return $token;
-	}//end tokenOf()
+	private static function isWanted(mixed $node, ?string $nodeId): bool {
+		return is_array($node) === true
+			&& ($node['type'] ?? null) === TriggerWebhookNode::TYPE
+			&& trim((string)($node['config']['token'] ?? '')) !== ''
+			&& ($nodeId === null || (string)($node['id'] ?? '') === $nodeId);
+	}//end isWanted()
 }//end class
