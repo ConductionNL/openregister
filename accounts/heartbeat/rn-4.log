@@ -93,3 +93,4 @@
 2026-12-21T04:24:33Z rn-4 end app-opencatalogi green:no-reds-seen scenarios:n/a perf:0 sig:17 units (#3816, lizard 213->196)
 - 2026-12-21T04:24:33Z rn-4 run-end 35m reason:other: remaining units need larger restructuring or are blocked by interface signatures; wall clock 03:49-04:24 lanes:app-opencatalogi
 2026-12-21T05:53:56Z rn-4 start
+2026-12-21T05:54:24Z rn-4 end perf-nextcloud-vue nothing buildable, waiting
