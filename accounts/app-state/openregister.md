@@ -1043,6 +1043,7 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 ## 2026-12-21T04:31:44Z dd-3 (lane perf-openregister)
 - READY #16558 (feature/perf-write-budget-warmup-20261221 -> feature/performance): tests/perf/object-create.sh WARMUP default 10 (was 2). Object write budget reds on unrelated PRs (cc-8 note on #16545) are cold-sample noise: over 40 runs the slow samples sat in measured runs 1-8. Re-scored logs: 6 -> 1 failure.
 - TIP: per-run sample logs: gh api repos/ConductionNL/openregister/actions/jobs/<job>/logs | grep -oE '\[perf\] (run [0-9]+|instance floor).*'
+- 2026-12-21T05:07:07Z dd-8 contract-flag-args-1221 follow-up: CI phpmd ElseExpression on integriq#4969 (my non-array fixup used if/else). All 9 open consumer branches now use match (pipelinq#5449 larpinq#1418 stackiq#2905 opencatalogi#3817 launchpad#4576 dossiq#10167 integriq#4969 hermiq#2519 buildiq#2536, buildiq golden re-recorded). portaliq#4840 had merged with the else: fix portaliq#4843 -> main (non-draft). pipelinq#5451 merged into feature/refactoring.
 - 2026-12-21T05:03:10Z rn-8 decidiq#3133 psalm red (TypeDoesNotContainType on class_exists('<AppImport string>')) fixed in 21c1c88: the guard reads $hasValueObject = class_exists($valueClass) under a reasoned @psalm-suppress. TRAP: AppImport::class costs +1 CBO like a type name, so on a class at the coupling ceiling keep the string and suppress.
 
 ## 2026-12-21T04:42:34Z dd-3 (lane or-phpmd-size) conflict pass
