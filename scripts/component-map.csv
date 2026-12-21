@@ -6247,8 +6247,5 @@ Controller/Support/PersonalTokenGrantView.php,,Controller,Access,Access/Controll
 Controller/Support/PersonalTokenPasswordResolver.php,,Controller,Access,Access/Controller/Support/PersonalTokenPasswordResolver.php,0,,Core
 Controller/Support/MachineCredentialAudit.php,,Controller,,,,,Core
 Controller/Support/MachineCredentialTokens.php,,Controller,,,,,Core
-Controller/Support/PermissionsAuditMatrixDownload.php,,Controller,Access,Access/Controller/Support/PermissionsAuditMatrixDownload.php,0,,Core
-Controller/Support/PermissionsDenyRuleReader.php,,Controller,Access,Access/Controller/Support/PermissionsDenyRuleReader.php,0,,Core
-Controller/Support/PermissionsRoleComparison.php,,Controller,Access,Access/Controller/Support/PermissionsRoleComparison.php,0,,Core
 Controller/Support/PersonalTokenGrantWriter.php,,Controller,Access,Access/Controller/Support/PersonalTokenGrantWriter.php,0,,Core
 Controller/Support/PersonalTokenGrantCeilingCheck.php,,Controller,Access,Access/Controller/Support/PersonalTokenGrantCeilingCheck.php,0,,Core

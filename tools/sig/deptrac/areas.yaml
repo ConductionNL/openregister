@@ -634,17 +634,11 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/PermissionsAuditMatrix[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/PermissionsAuditMatrixDownload[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/PermissionsAuditRules[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PermissionsAuditScope[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PermissionsControllerServices[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/PermissionsDenyRuleReader[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/PermissionsRoleComparison[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PersonalTokenGrantCallers[.]php$'
         - type: directory
