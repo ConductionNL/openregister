@@ -1,1 +1,1 @@
-2026-12-21T12:16:54Z dispatch 50798549898 (ci.yml on launchpad main 8ac5ef4e, after #4573) to finish; read budget + first-paint lines
+2026-12-21T14:42:28Z waits on launchpad#4594 (canary risky fix) merging, then a main dispatch to read the Workspace budget

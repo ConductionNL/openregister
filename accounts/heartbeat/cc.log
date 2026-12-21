@@ -2051,3 +2051,5 @@
 2026-12-21T12:42:17Z cc-2 start
 2026-12-21T13:02:58Z cc-2 end app-launchpad launchpad#4593 22 units split, mutants killed, goal 1: only composer-audit red on main (#4586 fixes)
 2026-12-21T14:17:00Z cc-7 start
+2026-12-21T15:00:20Z cc-7 end or-phpmd-size-2 size: 406 on main (scan only, no code)
+- 2026-12-21T15:00:20Z cc-7 run-end 46m reason:other: composer+phpmd scan used the run lanes:or-phpmd-size-2

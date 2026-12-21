@@ -20,7 +20,7 @@ The laptop runs the setup of each worker headless after its reset (systemd user 
 
 ## Rules
 - The coordinator account runs ONLY coordinator, merge and departed-prs, plus the laptop relays. No building, testing or measuring there: its tokens are for coordination.
-- Workers run 8 pool routines each, named `pool <short>-<n>` (n = 1..8).
+- Workers run 8 pool routines each, named `pool <short>-<n>` (n = 1..8). Each pool routine gets these 26 git sources, all under https://github.com/ConductionNL/ (a routine can only clone and push its sources; cb and cc idled for a week on openregister + .github only): .github, openregister, buildiq, decidiq, design-system, dossiq, filinq, hermiq, humaniq, hydra, integriq, jira-migration, keepiq, larpinq, launchpad, learniq, nextcloud-vue, opencatalogi, pipelinq, planninq, portaliq, shillinq, stackiq, thematiq, versioniq, workspace-demo.
 - Health: every worker run appends a heartbeat to accounts/heartbeat/<short>.log. The coordinator marks an account OUT when its last heartbeat is older than 2 hours, with its expected return (the reset above), and BACK when heartbeats resume. Its lanes need no action: their leases expire after 75 minutes and other accounts' workers take them over.
 - A new session on any account reads this file first. Only the coordinator account creates coordinator routines; a worker account only creates `pool` routines.
 

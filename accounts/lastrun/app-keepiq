@@ -1,1 +1,1 @@
-2026-12-21T13:53:53Z rn-1 (sonnet) keepiq#2368: guard fix tests + offboard split; #2360 red from coverage guard
+2026-12-21T14:55:51Z rn-4 (sonnet) keepiq#2369: phpstan match default + 2 coverage tests for promotion #2360

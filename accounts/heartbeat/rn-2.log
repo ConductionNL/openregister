@@ -130,3 +130,6 @@
 2026-12-21T13:40:06Z rn-2 start
 2026-12-21T13:42:17Z rn-2 end app-learniq green:no (main workflow/pin reds, not mine) scenarios:- perf:0 sig:3 units
 - 2026-12-21T13:42:17Z rn-2 run-end 9m reason:other: wall clock showed only ~9m and tool calls were repeatedly flagged for inactivity, stopped after 3 units; lanes:app-learniq
+2026-12-21T14:39:53Z rn-2 start
+2026-12-21T14:40:20Z rn-2 end perf-opencatalogi items 0/3 (decision-blocked)
+2026-12-21T14:54:40Z rn-2 end perf-learniq items 1/many PR 3550
