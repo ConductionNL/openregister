@@ -170,6 +170,12 @@ use OCA\OpenRegister\Service\Flow\Nodes\AggregateNode;
 use OCA\OpenRegister\Service\Flow\Nodes\AggregateNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNode;
 use OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\CollectNode;
+use OCA\OpenRegister\Service\Flow\Nodes\CollectNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\EntityReadNode;
+use OCA\OpenRegister\Service\Flow\Nodes\EntityReadNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\JoinNode;
+use OCA\OpenRegister\Service\Flow\Nodes\JoinNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectFollowNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectFollowNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNode;
@@ -431,6 +437,9 @@ final class ProcessesServiceBindings {
 		ExplodeNodeInterface::class                      => ExplodeNode::class,
 		AggregateNodeInterface::class                    => AggregateNode::class,
 		AntiJoinNodeInterface::class                     => AntiJoinNode::class,
+		JoinNodeInterface::class                         => JoinNode::class,
+		CollectNodeInterface::class                      => CollectNode::class,
+		EntityReadNodeInterface::class                   => EntityReadNode::class,
 		ObjectNoteNodeInterface::class                   => ObjectNoteNode::class,
 		ObjectFollowNodeInterface::class                 => ObjectFollowNode::class,
 		ReversibilityAnnotationValidatorInterface::class => ReversibilityAnnotationValidator::class,

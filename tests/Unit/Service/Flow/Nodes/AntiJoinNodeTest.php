@@ -18,6 +18,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use UnexpectedValueException;
 
 /**
@@ -102,6 +103,7 @@ class AntiJoinNodeTest extends TestCase {
 			'no right value' => [['sideField' => 's', 'leftKey' => 'id']],
 			'no left key' => [['sideField' => 's', 'rightValue' => 'r']],
 			'unknown emit' => [['sideField' => 's', 'rightValue' => 'r', 'leftKey' => 'id', 'emit' => 'right']],
+			'refuseEmptyRight as text' => [['sideField' => 's', 'rightValue' => 'r', 'leftKey' => 'id', 'refuseEmptyRight' => 'yes']],
 		];
 	}
 
@@ -111,5 +113,57 @@ class AntiJoinNodeTest extends TestCase {
 	public function testAStepThatCannotTellTheSidesApartIsRefused(array $config): void {
 		$this->expectException(UnexpectedValueException::class);
 		$this->node->validateConfig($config);
+	}
+
+	/**
+	 * Only left items: what a reconcile sees when the source read returned nothing.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function leftOnly(): array {
+		return array_map(
+			static fn (array $r): array => FlowItems::item(json: $r),
+			[['side' => 'register', 'externalId' => 'A-1'], ['side' => 'register', 'externalId' => 'A-2']]
+		);
+	}
+
+	public function testAnEmptyRightSideFailsTheStepWhenRefused(): void {
+		$config = ['sideField' => 'side', 'rightValue' => 'source', 'leftKey' => 'externalId', 'refuseEmptyRight' => true];
+
+		try {
+			$this->node->execute(new FlowNodeCall(items: self::leftOnly(), config: $config, context: []));
+			$this->fail('An empty right side must fail the step when refuseEmptyRight is true.');
+		} catch (RuntimeException $e) {
+			$this->assertStringContainsString('refused to run', $e->getMessage());
+			$this->assertStringContainsString('"side" = "source"', $e->getMessage());
+			$this->assertStringContainsString('all 2 left items', $e->getMessage());
+		}
+	}
+
+	public function testAnEmptyRightSideStillEmitsEveryLeftItemWithoutTheGuard(): void {
+		$config = ['sideField' => 'side', 'rightValue' => 'source', 'leftKey' => 'externalId'];
+		$out    = $this->node->execute(new FlowNodeCall(items: self::leftOnly(), config: $config, context: []));
+
+		$this->assertCount(2, $out);
+	}
+
+	public function testTheGuardLetsARightSideWithItemsThrough(): void {
+		$out = $this->join(['refuseEmptyRight' => true]);
+
+		$this->assertSame(['u-2', 'u-4'], array_column($out, 'uuid'));
+	}
+
+	public function testRightItemsWithoutAKeyStillCountAsARightSide(): void {
+		$items   = self::leftOnly();
+		$items[] = FlowItems::item(json: ['side' => 'source']);
+		$config  = ['sideField' => 'side', 'rightValue' => 'source', 'leftKey' => 'externalId', 'refuseEmptyRight' => true];
+		$out     = $this->node->execute(new FlowNodeCall(items: $items, config: $config, context: []));
+
+		$this->assertCount(2, $out);
+	}
+
+	public function testTheGuardIsPartOfTheConfigVocabulary(): void {
+		$this->assertContains('refuseEmptyRight', $this->node->configKeys());
+		$this->assertContains('refuseEmptyRight', array_column($this->node->configForm(), 'key'));
 	}
 }

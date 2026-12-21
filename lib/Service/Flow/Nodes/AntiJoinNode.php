@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Service\Flow\IFlowSideEffectFree;
+use RuntimeException;
 use UnexpectedValueException;
 
 /**
@@ -114,7 +115,7 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	 */
 	#[\Override]
 	public function configKeys(): array {
-		return ['sideField', 'rightValue', 'leftKey', 'rightKey', 'emit', 'matchedField'];
+		return ['sideField', 'rightValue', 'leftKey', 'rightKey', 'emit', 'matchedField', 'refuseEmptyRight'];
 	}//end configKeys()
 
 	/**
@@ -153,6 +154,14 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 				label: $this->l10n->t('Match field'),
 				help: $this->l10n->t('With "all": the field that is set to true or false on each item. Defaults to "matched".')
 			),
+			[
+				'key' => 'refuseEmptyRight',
+				'label' => $this->l10n->t('Refuse an empty right side'),
+				'type' => 'boolean',
+				'help' => $this->l10n->t(
+					'Fail the step when no right item arrives, so a source read that returned nothing never marks every left item as missing.'
+				),
+			],
 		];
 	}//end configForm()
 
@@ -210,6 +219,10 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 			throw new UnexpectedValueException($this->l10n->t('An anti-join step needs "rightValue": the side field value of the right items.'));
 		}
 
+		if (array_key_exists('refuseEmptyRight', $config) === true && is_bool($config['refuseEmptyRight']) === false) {
+			throw new UnexpectedValueException($this->l10n->t('"refuseEmptyRight" is true or false.'));
+		}
+
 		if (in_array((string)($config['emit'] ?? 'unmatched'), self::EMITS, true) === false) {
 			throw new UnexpectedValueException($this->l10n->t('"emit" is one of: %s.', [implode(', ', self::EMITS)]));
 		}
@@ -225,14 +238,17 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	 * @return array The emitted items.
 	 *
 	 * @throws UnexpectedValueException When the configuration cannot be run.
+	 * @throws RuntimeException         When the right side is empty and `refuseEmptyRight` is true.
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-item-aggregation/spec.md
+	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
 		$config = $call->config;
 		$this->validateConfig(config: $config);
 
-		[$left, $rightKeys] = $this->sides(items: $call->items, config: $config);
+		[$left, $rightKeys, $rightCount] = $this->sides(items: $call->items, config: $config);
+		$this->refuseEmptyRight(config: $config, rightCount: $rightCount, leftCount: count($left));
 		$emit    = (string)($config['emit'] ?? 'unmatched');
 		$mark    = self::orDefault(value: ($config['matchedField'] ?? ''), default: 'matched');
 		$leftKey = trim((string)$config['leftKey']);
@@ -252,12 +268,43 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	}//end execute()
 
 	/**
-	 * The left records by item index, and the set of right keys.
+	 * Fail the step when the right side is empty and the configuration refuses that.
+	 *
+	 * An empty right side makes every left item unmatched. When the right side is
+	 * what a source still has, that reads as "the source lost everything", which
+	 * is far more often a read that returned nothing than the truth.
+	 *
+	 * @param array $config     The validated configuration.
+	 * @param int   $rightCount The number of right items.
+	 * @param int   $leftCount  The number of left items.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the right side is empty and `refuseEmptyRight` is true.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 */
+	private function refuseEmptyRight(array $config, int $rightCount, int $leftCount): void {
+		if ($rightCount > 0 || ($config['refuseEmptyRight'] ?? false) !== true) {
+			return;
+		}
+
+		throw new RuntimeException(
+			$this->l10n->t(
+				'The anti-join refused to run: no right item (side field "%1$s" = "%2$s") arrived, '
+					. 'so all %3$d left items would count as missing. Check the step that reads the right side.',
+				[trim((string)$config['sideField']), (string)$config['rightValue'], $leftCount]
+			)
+		);
+	}//end refuseEmptyRight()
+
+	/**
+	 * The left records by item index, the set of right keys and the number of right items.
 	 *
 	 * @param array $items  The items.
 	 * @param array $config The validated configuration.
 	 *
-	 * @return array{0: array<int, array>, 1: array<string, true>} The left records and the right keys.
+	 * @return array{0: array<int, array>, 1: array<string, true>, 2: int} The left records, the right keys and the right count.
 	 */
 	private function sides(array $items, array $config): array {
 		$sideField  = trim((string)$config['sideField']);
@@ -265,10 +312,12 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 		$rightKey   = self::orDefault(value: ($config['rightKey'] ?? ''), default: trim((string)$config['leftKey']));
 		$left       = [];
 		$rightKeys  = [];
+		$rightCount = 0;
 		foreach (array_values($items) as $index => $item) {
 			$json = (array)($item[FlowItems::JSON] ?? []);
 			$side = FlowFieldPath::read(json: $json, path: $sideField);
 			if (is_scalar($side) === true && (string)$side === $rightValue) {
+				$rightCount++;
 				$key = self::keyOf(json: $json, path: $rightKey);
 				if ($key !== null) {
 					$rightKeys[$key] = true;
@@ -280,7 +329,7 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 			$left[$index] = $json;
 		}
 
-		return [$left, $rightKeys];
+		return [$left, $rightKeys, $rightCount];
 	}//end sides()
 
 	/**
