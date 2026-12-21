@@ -916,3 +916,4 @@
 2026-12-21T04:15:04Z dd-1 end coordinator main-red assigned, health unchanged
 2026-12-21T04:17:48Z dd-6 end cov-integriq-n-z scenarios:138->117
 - 2026-12-21T04:17:48Z dd-6 run-end 28m reason:context-full lanes:cov-integriq-n-z
+2026-12-21T04:27:52Z dd-3 start
