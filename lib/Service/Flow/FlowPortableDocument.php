@@ -192,7 +192,7 @@ final class FlowPortableDocument {
 	}//end writable()
 
 	/**
-	 * The graph signature of an imported flow, comparable with {@see self::storedGraphSignature()}.
+	 * The graph signature of an imported flow, webhook tokens left out.
 	 *
 	 * @param array<string, mixed> $entry The imported flow.
 	 *
@@ -206,17 +206,6 @@ final class FlowPortableDocument {
 			'executionMode' => (string)($entry['executionMode'] ?? Flow::MODE_ASYNC),
 		]);
 	}//end graphSignature()
-
-	/**
-	 * The graph signature of a stored flow, webhook tokens left out.
-	 *
-	 * @param Flow $flow The stored flow.
-	 *
-	 * @return string
-	 */
-	public static function storedGraphSignature(Flow $flow): string {
-		return self::graphSignature(entry: self::fromFlow(flow: $flow));
-	}//end storedGraphSignature()
 
 	/**
 	 * The metadata and identity fields an imported flow would change on the stored one.

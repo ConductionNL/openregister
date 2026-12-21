@@ -66,14 +66,16 @@ class FlowPortability {
 	 *
 	 * @param FlowService                 $flows    Reads and writes flows as the caller.
 	 * @param FlowVersionServiceInterface $versions Opens a draft version on a published flow.
-	 * @param FlowImportMatcher           $matcher  Matches an imported flow to one of the caller's flows.
-	 * @param LoggerInterface             $logger   Logs what an import did.
+	 * @param FlowImportMatcher           $matcher    Matches an imported flow to one of the caller's flows.
+	 * @param LoggerInterface             $logger     Logs what an import did.
+	 * @param FlowReferences              $references Writes the flows a step names as their slugs on export.
 	 */
 	public function __construct(
 		private readonly FlowService $flows,
 		private readonly FlowVersionServiceInterface $versions,
 		private readonly FlowImportMatcher $matcher,
 		private readonly LoggerInterface $logger,
+		private readonly FlowReferences $references,
 	) {
 	}//end __construct()
 
@@ -109,10 +111,12 @@ class FlowPortability {
 			}
 		}
 
-		$portable = array_map(
-			static fn (Flow $flow): array => FlowPortableDocument::fromFlow(flow: $flow),
-			array_values($selected)
-		);
+		$portable = [];
+		foreach ($selected as $flow) {
+			$entry = FlowPortableDocument::fromFlow(flow: $flow);
+			$entry['nodes'] = $this->references->asSlugs(nodes: (array)$entry['nodes'], from: $flow);
+			$portable[] = $entry;
+		}
 
 		return FlowPortableDocument::wrap(flows: $portable);
 	}//end export()
@@ -244,7 +248,8 @@ class FlowPortability {
 		$report['matchedBy'] = $matchedBy;
 		$report['lifecycleStatus'] = $flow->getLifecycleStatus();
 		$report['changes'] = FlowPortableDocument::changedMetadata(flow: $flow, entry: $entry);
-		$graphChanged = (FlowPortableDocument::graphSignature(entry: $entry) !== FlowPortableDocument::storedGraphSignature(flow: $flow));
+		$stored = $this->comparableSignature(entry: FlowPortableDocument::fromFlow(flow: $flow), flow: $flow);
+		$graphChanged = ($this->comparableSignature(entry: $entry, flow: $flow) !== $stored);
 		if ($graphChanged === true) {
 			array_unshift($report['changes'], 'graph');
 		}
@@ -272,6 +277,20 @@ class FlowPortability {
 
 		return $report;
 	}//end classified()
+
+	/**
+	 * The graph signature with every flow reference written as a slug, so a uuid and the slug of the same flow compare equal.
+	 *
+	 * @param array<string, mixed> $entry A flow in portable form.
+	 * @param Flow                 $flow  The matched flow, whose organisation the references are read in.
+	 *
+	 * @return string
+	 */
+	private function comparableSignature(array $entry, Flow $flow): string {
+		$entry['nodes'] = $this->references->asSlugs(nodes: (array)($entry['nodes'] ?? []), from: $flow);
+
+		return FlowPortableDocument::graphSignature(entry: $entry);
+	}//end comparableSignature()
 
 	/**
 	 * Carry out one planned entry.

@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Service\Flow\FlowIdentity;
 use OCA\OpenRegister\Service\Flow\FlowImportMatcher;
 use OCA\OpenRegister\Service\Flow\FlowPortability;
+use OCA\OpenRegister\Service\Flow\FlowReferences;
 use OCA\OpenRegister\Service\Flow\FlowPortableDocument;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
@@ -126,7 +127,8 @@ class FlowPortabilityTest extends TestCase {
 			flows: $this->flows,
 			versions: $this->versions,
 			matcher: new FlowImportMatcher(flows: $this->flows, identity: new FlowIdentity(mapper: $this->mapper)),
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			references: new FlowReferences(mapper: $this->mapper)
 		);
 	}//end portability()
 

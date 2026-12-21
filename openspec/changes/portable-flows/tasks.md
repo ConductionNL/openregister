@@ -16,6 +16,14 @@
 - [x] 2.4 PHPUnit: FlowPortabilityTest, FlowTransferControllerTest.
 - [x] 2.5 Newman: `openregister-portable-flows`, export in organisation A and import in organisation B, then a changed graph onto the published flow.
 
+## 2b. Flow references by slug
+
+- [x] 2b.1 `FlowReferences`: resolve a uuid or slug in an organisation (holder's app first), `refersTo()` for lists, `asSlugs()` for export.
+- [x] 2b.2 Sub-flow step resolves `flowId`/`flow` through it at run time, in the calling flow's organisation.
+- [x] 2b.3 Export writes sub-flow and `ignoreWritesFrom` uuids as slugs; the import comparison treats a uuid and its slug as equal.
+- [ ] 2b.4 `ignoreWritesFrom` matching calls `FlowReferences::refersTo()` (lives in the trigger filter of WP1b, not on main yet).
+- [x] 2b.5 PHPUnit: FlowReferencesTest, SubFlowNodeTest.
+
 ## 3. UI
 
 - [x] 3.1 `src/modals/flow/ImportFlows.vue`: choose a file, preview per flow (new, changed, unchanged, failed) with the version outcome, import.

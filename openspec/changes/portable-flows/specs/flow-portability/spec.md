@@ -89,3 +89,19 @@ When an import changes the graph of a flow whose head is published, the import S
 - **GIVEN** an imported flow published as version 1
 - **WHEN** a document with a changed node config is imported
 - **THEN** the answer is 200, the flow's head is draft version 2, and version 1 is still published
+
+### Requirement: A flow reference may be a slug
+
+Wherever a flow names another flow, the reference MAY be the other flow's uuid or its slug. A slug SHALL be resolved when it is used, in the organisation of the flow that holds the reference: the flow of the holder's app first, otherwise the only flow of the organisation with that slug; none or several answer nothing. Because a flow keeps its uuid and slug across a re-import and across new draft and published versions, a slug reference keeps naming it. An export SHALL write a uuid reference to a flow of the same organisation as that flow's slug, and the import comparison SHALL treat a uuid and the slug of the same flow as equal. The keys that take a reference are: a sub-flow step's `flowId` or `flow`, a trigger-object step's `ignoreWritesFrom` entries, and any flow reference an app resolves through `FlowReferences::resolve()` (integriq's source `webhook.flow`).
+
+#### Scenario: A sub-flow named by slug
+
+- **GIVEN** flow `jira-sync` in organisation A calls a sub-flow with `flow: jira-issue-upsert`
+- **WHEN** the step runs
+- **THEN** it calls the flow of organisation A whose slug is `jira-issue-upsert`, never a flow of another organisation with that slug
+
+#### Scenario: Exported references are slugs
+
+- **GIVEN** a trigger-object step lists the uuid of flow `github-issue-inbound` in `ignoreWritesFrom`
+- **WHEN** the flow is exported
+- **THEN** the step lists `github-issue-inbound`
