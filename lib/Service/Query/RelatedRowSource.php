@@ -58,7 +58,7 @@ final readonly class RelatedRowSource {
 	 */
 	public function textColumns(): array {
 		$text = [];
-		foreach (($this->schema->getProperties() ?? []) as $name => $property) {
+		foreach ($this->schema->getProperties() as $name => $property) {
 			if (is_array($property) === true
 				&& ($property['type'] ?? null) === 'string'
 				&& in_array(($property['format'] ?? null), ['date', 'date-time', 'datetime', 'time'], true) === false
