@@ -61,3 +61,5 @@
 2026-12-21T14:51:45Z rn-7 end or-phpmd-coupling-2 CouplingBetweenObjects: 2->0 on touched (#16602)
 - 2026-12-21T14:51:45Z rn-7 run-end 36m reason:other: lane PR opened at ~40m, remaining unclaimed CBO classes need multi-class rewiring that does not fit the run lanes:or-phpmd-coupling-2
 2026-12-21T15:40:18Z rn-2 start
+2026-12-21T15:51:25Z rn-2 end app-launchpad launchpad#4596 4 calendar scenarios linked (2 vitest, 2 phpunit)
+- 2026-12-21T15:51:25Z rn-2 run-end 33m reason:context-full lanes:app-launchpad
