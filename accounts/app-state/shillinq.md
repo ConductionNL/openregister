@@ -290,3 +290,7 @@
 
 ## 2026-12-20T23:02:25Z cc-3 (sonnet)
 - Goal 4: shillinq#4076 (feature/refactor-shillinq-params-cc3-1220 -> feature/refactoring, non-draft): 6 private 4-param units to 2-3 params (AccrualBooking::reverse, CbcrFiguresService::ledgerEntry, InvoiceGenerationService::loadExpenses, SelfBilledInvoiceIntake::draftInvoice, LoadSbrXbrlSeedsStep::persistSeed + slugExists). 2 mutation survivors closed with tests. Full tests/Unit 15665 OK before the last unit; phpcs 0 on lib. Next: php ~/tools/params.php lib 4 | grep private (about 58 left, mostly lib/Repair).
+
+## 2026-12-21T00:50:38Z cc-3 (sonnet)
+- Goal 1: main (1ef6b29) red on gate-122 only (WalkthroughStateListener handle McCabe 6, userPreferences NLOC 22 / McCabe 6). Fixed in shillinq#4077 (feature/fix-main-green-shillinq-20261221 -> main, non-draft): extracted isShillinqPage and carriedValue; listener test 8 OK, phpcs clean. Quality Report job failed too, likely the same cause; recheck after merge.
+- Open PRs of the app: only drafts #4001/#3991 and dependabot. Goals 2-4 not touched this run. Setup: composer-cloud.sh ok (vendor in /home/user/shillinq).
