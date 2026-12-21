@@ -30,3 +30,4 @@
 2026-12-21T08:33:05Z cb-1 end app-decidiq green:pending #3145 scenarios:untouched perf:0 sig:0
 - 2026-12-21T08:33:05Z cb-1 run-end 12m reason:other: session cut short, only goal-1 check done lanes:app-decidiq
 2026-12-21T09:32:01Z cb-1 start
+2026-12-21T09:32:50Z cb-1 end app-planninq green:pending scenarios:n/a perf:0 sig:0
