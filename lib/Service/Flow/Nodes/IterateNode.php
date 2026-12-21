@@ -21,6 +21,12 @@
  * end is empty. `context['iteration']` carries the index so the source can ask
  * for the right page.
  *
+ * With `paging: cursor` the source reads ONE page per pass from a cursor and
+ * says where the next page starts ({@see FlowPageCursor}); the loop then ends
+ * when the source says a page was the last, so it spends no request on an
+ * empty page past the end. Every pass is recorded as a sub-step of this step,
+ * with what the source and the body recorded during it as its children.
+ *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -42,6 +48,7 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use OCA\OpenRegister\Service\Flow\FlowPageCursor;
 use OCA\OpenRegister\Service\Flow\FlowStepDispatcher;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
@@ -76,6 +83,20 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 * @var string
 	 */
 	public const ON_LIMIT_STOP = 'stop';
+
+	/**
+	 * Each pass asks the source for the page at its iteration index (the default).
+	 *
+	 * @var string
+	 */
+	public const PAGING_INDEX = 'index';
+
+	/**
+	 * Each pass asks the source for the page at the cursor the previous page named.
+	 *
+	 * @var string
+	 */
+	public const PAGING_CURSOR = 'cursor';
 
 	/**
 	 * Constructor.
@@ -152,7 +173,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 */
 	#[\Override]
 	public function configKeys(): array {
-		return ['source', 'body', 'maxIterations', 'onLimit'];
+		return ['source', 'body', 'maxIterations', 'onLimit', 'paging'];
 	}//end configKeys()
 
 	/**
@@ -182,6 +203,16 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 				'label' => $this->l10n->t('When the limit is reached'),
 				'type' => 'text',
 				'help' => $this->l10n->t('"fail" (the default) ends the run as failed; "stop" ends the loop and carries on with what it collected.'),
+			],
+			[
+				'key' => 'paging',
+				'label' => $this->l10n->t('How the source pages'),
+				'type' => 'text',
+				'help' => $this->l10n->t(
+					'"index" (the default) tells the source which pass it is on and stops at an empty batch; '
+						. '"cursor" has the source read one page per pass and name where the next page starts, '
+						. 'and stops after the page the source calls the last.'
+				),
 			],
 		];
 	}//end configForm()
@@ -336,6 +367,13 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 			);
 		}
 
+		$paging = (string)($config['paging'] ?? self::PAGING_INDEX);
+		if (in_array($paging, [self::PAGING_INDEX, self::PAGING_CURSOR], true) === false) {
+			throw new UnexpectedValueException(
+				$this->l10n->t('A repeat step pages by "index" or by "cursor".')
+			);
+		}
+
 	}//end assertBounds()
 
 	/**
@@ -376,14 +414,27 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 		$run = new IterationRun(step: $step, dispatcher: $this->container->get(FlowStepDispatcher::class));
 		$max = (int)($step->config['maxIterations'] ?? self::DEFAULT_MAX_ITERATIONS);
 
+		$byCursor = ((string)($step->config['paging'] ?? self::PAGING_INDEX) === self::PAGING_CURSOR);
+
 		$gathered = [];
+		$next = null;
 		for ($index = 0; $index < $max; $index++) {
-			$batch = $this->pass(run: $run, index: $index);
+			$cursor = null;
+			if ($byCursor === true) {
+				$cursor = new FlowPageCursor(current: $next);
+			}
+
+			$batch = $this->pass(run: $run, index: $index, cursor: $cursor);
 			if ($batch === null) {
 				return $gathered;
 			}
 
 			$gathered = array_merge($gathered, $batch);
+			if ($cursor !== null && $cursor->hasNext() === false) {
+				return $gathered;
+			}
+
+			$next = $cursor?->nextCursor();
 		}
 
 		if ((string)($step->config['onLimit'] ?? self::ON_LIMIT_FAIL) === self::ON_LIMIT_STOP) {
@@ -394,38 +445,107 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	}//end repeat()
 
 	/**
-	 * One pass: the source produces a batch, the body runs over it.
+	 * One pass, recorded as a sub-step: the source produces a batch, the body runs over it.
 	 *
-	 * @param IterationRun $run   The repeat step's run.
-	 * @param int          $index The pass number.
+	 * @param IterationRun        $run    The repeat step's run.
+	 * @param int                 $index  The pass number.
+	 * @param FlowPageCursor|null $cursor The page this pass reads, when paging by cursor.
 	 *
 	 * @return array|null The batch the body produced, or null when the source ran dry.
 	 *
+	 * @throws RuntimeException What the source or the body threw, after the pass is recorded as failed.
+	 *
 	 * @spec openspec/specs/flow-iteration/spec.md
+	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
 	 */
-	private function pass(IterationRun $run, int $index): ?array {
+	private function pass(IterationRun $run, int $index, ?FlowPageCursor $cursor): ?array {
 		$scoped = $run->step->context;
 		$scoped['iteration'] = [
 			'index' => $index,
 			'first' => ($index === 0),
 		];
+		if ($cursor !== null) {
+			$scoped['iteration']['cursor'] = $cursor->current();
+		}
 
-		$seed  = $this->seedFor(upstream: $run->step->items, iteration: $scoped['iteration']);
-		$batch = $run->dispatcher->dispatch(step: $run->source(), items: $seed, context: $scoped);
+		$trace = new IterationPassTrace(context: $scoped);
 
-		// The one termination rule. A source with nothing left returns
-		// nothing, which is exactly what a page past the end looks like —
-		// so pagination needs no second concept to express "done".
-		if (empty($batch) === true) {
+		return $trace->record(
+			index: $index,
+			cursor: $cursor,
+			pass: function () use ($run, $scoped, $cursor, $trace): ?array {
+				$batch = $this->sourced(run: $run, scoped: $scoped, cursor: $cursor);
+				$sourced = count($batch);
+
+				// The one termination rule when paging by index. A source with
+				// nothing left returns nothing, which is exactly what a page past
+				// the end looks like. Paging by cursor, the source says so itself,
+				// and an empty page that names a next one does not end the loop.
+				if ($sourced === 0) {
+					$trace->close(sourced: 0, returned: null, cursor: $cursor);
+					return $this->emptyPass(cursor: $cursor);
+				}
+
+				foreach ($run->body() as $step) {
+					$batch = $run->dispatcher->dispatch(step: $step, items: $batch, context: $scoped);
+				}
+
+				$trace->close(sourced: $sourced, returned: count($batch), cursor: $cursor);
+
+				return $batch;
+			}
+		);
+	}//end pass()
+
+	/**
+	 * What an empty batch means: the source ran dry when paging by index, an empty page when paging by cursor.
+	 *
+	 * @param FlowPageCursor|null $cursor The page cursor, when paging by cursor.
+	 *
+	 * @return array|null Null when the loop ends, else no items.
+	 */
+	private function emptyPass(?FlowPageCursor $cursor): ?array {
+		if ($cursor === null) {
 			return null;
 		}
 
-		foreach ($run->body() as $step) {
-			$batch = $run->dispatcher->dispatch(step: $step, items: $batch, context: $scoped);
+		return [];
+	}//end emptyPass()
+
+	/**
+	 * Run the source of one pass; paging by cursor, the source alone gets the cursor and must answer it.
+	 *
+	 * @param IterationRun        $run    The repeat step's run.
+	 * @param array               $scoped The pass's context.
+	 * @param FlowPageCursor|null $cursor The page this pass reads, when paging by cursor.
+	 *
+	 * @return array The batch the source produced.
+	 *
+	 * @throws RuntimeException When a source paged by cursor says nothing about the next page.
+	 *
+	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+	 */
+	private function sourced(IterationRun $run, array $scoped, ?FlowPageCursor $cursor): array {
+		$seed = $this->seedFor(upstream: $run->step->items, iteration: $scoped['iteration']);
+		if ($cursor === null) {
+			return (array)$run->dispatcher->dispatch(step: $run->source(), items: $seed, context: $scoped);
+		}
+
+		$scoped[FlowPageCursor::CONTEXT_KEY] = $cursor;
+		$batch = (array)$run->dispatcher->dispatch(step: $run->source(), items: $seed, context: $scoped);
+		if ($cursor->answered() === false) {
+			// Without an answer the next pass would read this same page again, until the limit.
+			throw new RuntimeException(
+				sprintf(
+					'The source of this repeat step (%s) does not page by cursor: it read a page but did not say '
+					. 'where the next page starts or that this page was the last. Use "paging": "index" for this source.',
+					(string)($run->source()['type'] ?? '')
+				)
+			);
 		}
 
 		return $batch;
-	}//end pass()
+	}//end sourced()
 
 	/**
 	 * The failure of a loop that hit its limit while the source still produced.
