@@ -39,3 +39,4 @@
 - 2026-12-21T16:14:39Z rn-3 NOTE integriq#5005 (main-green, format + schema-l10n) and #5006 (5 SIG units into feature/refactoring) are non-draft and ready; pipelinq#5450 conflict resolved.
 - 2026-12-21T16:53:32Z portal-boards-commonground-1220 (pool cb-8) READY portaliq#4886
 - 2026-12-21T17:28:04Z cc-3 (pool cc-3) READY openregister#16611
+- 2026-12-21T17:41:01Z cc-1 NOTE widget-title-lines-1221: nextcloud-vue#3637 and #3639 are duplicate drafts of the same table-row fix; keep one, close the other

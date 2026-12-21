@@ -63,3 +63,7 @@
 2026-12-21T15:40:36Z cc-1 start
 - 2026-12-21T15:41:29Z cc-1 end thematiq-css-consolidation no new unit: items 1,7 merged, rest needs browser diff harness
 - 2026-12-21T15:41:29Z cc-1 run-end 12m reason:other: only lane taken had no unit provable without a core-apps browser stack, released it; budget ok (24% week) but stopped early, not retaking lanes lanes:thematiq-css-consolidation
+2026-12-21T17:40:07Z cc-1 start
+2026-12-21T17:41:01Z cc-1 end widget-title-lines-1221 waiting live measure
+2026-12-21T17:56:29Z cc-1 end or-phpmd-size-2 EntityRelationMapper TMM 42->35
+- 2026-12-21T17:56:29Z cc-1 run-end 42m reason:context-full lanes:widget-title-lines-1221(waiting),or-phpmd-size-2
