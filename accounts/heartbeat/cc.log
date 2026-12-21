@@ -2014,3 +2014,4 @@
 2026-12-21T00:03:39Z cc-5 end app-larpinq green:yes scenarios:none perf:0 sig:0
 - 2026-12-21T00:03:39Z cc-5 run-end 12m reason:other: sandbox scope limited to openregister (needs add_repo per repo); app-larpinq had nothing actionable, other lanes leased or waiting lanes:app-larpinq
 2026-12-21T02:03:01Z cc-5 start
+2026-12-21T02:03:30Z cc-5 release perf-nextcloud-vue (still waiting on fleet decisions)
