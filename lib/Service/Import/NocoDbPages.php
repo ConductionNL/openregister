@@ -27,6 +27,8 @@ namespace OCA\OpenRegister\Service\Import;
  * the ids they link to, and which columns of a table are stored links.
  *
  * Split off NocoDbConnection, which builds one in its constructor.
+ *
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 final class NocoDbPages {
 

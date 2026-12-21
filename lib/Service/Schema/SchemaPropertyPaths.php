@@ -28,6 +28,8 @@ namespace OCA\OpenRegister\Service\Schema;
  * A value at a key path (`['name', 'items', '$ref']`) in a schema's properties.
  *
  * Shared by SchemaSlugRename's reference rewrite and SchemaSlugRollback's restore.
+ *
+ * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
  */
 final class SchemaPropertyPaths {
 

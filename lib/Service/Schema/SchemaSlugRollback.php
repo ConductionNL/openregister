@@ -34,6 +34,8 @@ use OCA\OpenRegister\Db\SchemaRun;
  *
  * Split off SchemaSlugRename, which builds one in its constructor and hands it
  * its rollback.
+ *
+ * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
  */
 final class SchemaSlugRollback {
 

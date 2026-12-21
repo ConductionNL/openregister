@@ -32,6 +32,8 @@ use Throwable;
  *
  * @category Service
  * @package  OCA\OpenRegister\Service
+ *
+ * @spec openspec/specs/integration-photos/spec.md
  */
 final class PhotoAlbumPicker {
 

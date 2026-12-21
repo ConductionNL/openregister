@@ -27,6 +27,8 @@ namespace OCA\OpenRegister\Service\Schemas;
  *
  * Split off UniqueConstraintEvaluator, which builds one in its constructor.
  * A malformed entry is dropped rather than guessed at, as it was there.
+ *
+ * @spec openspec/specs/runtime-schema-api/spec.md
  */
 final class UniqueConstraintDeclarations {
 
@@ -114,7 +116,11 @@ final class UniqueConstraintDeclarations {
 	private function isWellFormed(mixed $entry): bool {
 		return is_array($entry) === true
 			&& $this->propertyList(value: ($entry['properties'] ?? null)) !== []
-			&& in_array($this->actionOf(entry: $entry), [UniqueConstraintEvaluatorInterface::ACTION_REFUSE, UniqueConstraintEvaluator::ACTION_REPORT], true) === true;
+			&& in_array(
+				$this->actionOf(entry: $entry),
+				[UniqueConstraintEvaluatorInterface::ACTION_REFUSE, UniqueConstraintEvaluator::ACTION_REPORT],
+				true
+			) === true;
 	}//end isWellFormed()
 
 	/**

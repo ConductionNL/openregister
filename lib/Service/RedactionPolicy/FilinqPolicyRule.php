@@ -29,6 +29,8 @@ namespace OCA\OpenRegister\Service\RedactionPolicy;
  * rules, reason, authority, bases and validity.
  *
  * Split off FilinqPolicyImporter, which builds one in its constructor.
+ *
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
  */
 final class FilinqPolicyRule {
 

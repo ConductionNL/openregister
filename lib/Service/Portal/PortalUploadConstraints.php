@@ -30,6 +30,8 @@ use OCA\OpenRegister\Exception\TaskValidationException;
  * constraints (count, name, size, accepted types), naming the constraint.
  *
  * Split off PortalTaskService, which builds one in its constructor.
+ *
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
  */
 final class PortalUploadConstraints {
 
