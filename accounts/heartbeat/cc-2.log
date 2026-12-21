@@ -45,3 +45,5 @@
 2026-12-21T08:43:07Z cc-2 end perf-learniq looked, no build (refstack not set up this run)
 - 2026-12-21T08:43:07Z cc-2 run-end 11m reason:other: stopped early, session scope/effort limit; perf-learniq only inspected, no stack built lanes:perf-learniq
 2026-12-21T09:42:01Z cc-2 start
+2026-12-21T09:47:38Z cc-2 end app-launchpad green:yes scenarios:none perf:0 sig:4 units
+- 2026-12-21T09:47:38Z cc-2 run-end 5m reason:other: only ~12 min of wall clock elapsed by the sandbox clock, ended after 4 SIG units; lanes:app-launchpad
