@@ -574,3 +574,7 @@
 - portaliq#4882 (feature/fix-schema-l10n-1221 -> main, non-draft): main's check:schema-l10n red (18 new portaliq_register.json strings without l10n/source keys) -> 0 uncovered; en identity + real nl, l10n/nl.js rebuilt; check:l10n-js and check:backend-l10n green. Other portaliq PRs merge main in after it lands.
 - TIP: l10n/source/*.json are written with JSON.stringify(j,null,4) and unescaped slashes; node scripts/check-schema-l10n.js --list prints each uncovered string under its path line.
 - 2026-12-21T14:37:07Z cb-7 portaliq#4882: main merged in, now covers the 11 strings #4874/#4881 added
+
+## 2026-12-21T14:39:17Z cb-1 (sonnet), app-portaliq, conflict pass
+- Merged main into #4877 (foot-year), #4849 (widget-head-link), #4800 (inbox-split-search): only package.json check:specs conflicts (union kept; #4800 also kept its check:inbox-split line; foot-line-year and inbox-split specs green). #4843 WITHDRAWN queued (main already fixed the phpmd else differently).
+- Still dirty: #4842 (record-head code conflicts, needs the record-head owner), #4847/#4846 (promotions, coordinator). Main has no failed check-runs.
