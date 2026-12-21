@@ -88,4 +88,17 @@ class ExampleSetLinkMint {
 			)
 		);
 	}//end mint()
+
+	/**
+	 * The public address of a link, from its anchor.
+	 *
+	 * @param string $anchor The link's anchor.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-change-may-quote-an-access-link-of-its-fragment
+	 */
+	public function linkUrl(string $anchor): string {
+		return $this->container->get(AccessLinkService::class)->linkUrl(anchor: $anchor);
+	}//end linkUrl()
 }//end class

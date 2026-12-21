@@ -185,7 +185,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	 * @return array<string, mixed> The minted link.
 	 */
 	private function mint(array $data): array {
-		return (new ExampleSetLinkMint(container: $this->container))->mint(data: $data, label: $this->labelOf(data: $data));
+		return $this->linkMint()->mint(data: $data, label: $this->labelOf(data: $data));
 	}//end mint()
 
 	/**
@@ -282,7 +282,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 		return [
 			'id'   => (int) $link->getId(),
 			'uuid' => (string) $link->getUuid(),
-			'url'  => $this->links()->linkUrl(anchor: (string) $link->getAnchor()),
+			'url'  => $this->linkMint()->linkUrl(anchor: (string) $link->getAnchor()),
 		];
 	}//end minted()
 
@@ -361,6 +361,15 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 
 		return '';
 	}//end capabilitiesRefusal()
+
+	/**
+	 * The mint step, which holds the link service and the mint guard.
+	 *
+	 * @return ExampleSetLinkMint
+	 */
+	private function linkMint(): ExampleSetLinkMint {
+		return new ExampleSetLinkMint(container: $this->container);
+	}//end linkMint()
 
 	/**
 	 * The link mapper.
