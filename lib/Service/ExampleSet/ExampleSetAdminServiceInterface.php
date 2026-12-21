@@ -55,17 +55,29 @@ interface ExampleSetAdminServiceInterface extends ExampleSetListingInterface {
 	/**
 	 * Queue one run of one set, unless a run of that set is queued or running.
 	 *
-	 * @param string             $action  One of ACTIONS.
-	 * @param string             $set     The set id.
-	 * @param array<int, string> $adopt   Existing account ids an install may use (install and check only).
-	 * @param bool               $refresh Rewrite objects the set already holds (install only).
+	 * @param string             $action One of ACTIONS.
+	 * @param string             $set    The set id.
+	 * @param array<int, string> $adopt  Existing account ids an install may use (install and check only).
 	 *
 	 * @return array{outcome: string, message: string, run: array<string, mixed>|null} outcome is
 	 *         `queued`, `busy`, `unknown-set` or `unknown-action`.
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
 	 */
-	public function start(string $action, string $set, array $adopt, bool $refresh): array;
+	public function start(string $action, string $set, array $adopt=[]): array;
+
+	/**
+	 * Queue an install of one set that rewrites the objects the set already holds, unless a run of that set is queued or running.
+	 *
+	 * @param string             $set   The set id.
+	 * @param array<int, string> $adopt Existing account ids the install may use.
+	 *
+	 * @return array{outcome: string, message: string, run: array<string, mixed>|null} outcome is
+	 *         `queued`, `busy` or `unknown-set`.
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
+	 */
+	public function startRefreshingInstall(string $set, array $adopt=[]): array;
 
 	/**
 	 * The last run of a set; the first read after an install hands out its new passwords and forgets them.

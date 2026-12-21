@@ -7186,15 +7186,42 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * schema and data. Anything that writes an object back, or decides on its owner, status
 	 * or retention, reads it here.
 	 *
-	 * @param array $uuids          The uuids to search for.
-	 * @param bool  $includeDeleted Whether to include soft-deleted objects.
+	 * Soft-deleted objects are left out; findStoredAcrossAllMagicTablesIncludingDeleted() reads them too.
+	 *
+	 * @param array $uuids The uuids to search for.
 	 *
 	 * @return array<int, \OCA\OpenRegister\Db\ObjectEntity> The found objects (may be fewer than requested).
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	#[\Override]
-	public function findStoredAcrossAllMagicTables(array $uuids, bool $includeDeleted = false): array {
+	public function findStoredAcrossAllMagicTables(array $uuids): array {
+		return $this->findStoredAcross(uuids: $uuids, includeDeleted: false);
+	}//end findStoredAcrossAllMagicTables()
+
+	/**
+	 * Find objects by uuid across all magic tables, each with every stored column, soft-deleted ones included.
+	 *
+	 * @param array $uuids The uuids to search for.
+	 *
+	 * @return array<int, \OCA\OpenRegister\Db\ObjectEntity> The found objects (may be fewer than requested).
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	#[\Override]
+	public function findStoredAcrossAllMagicTablesIncludingDeleted(array $uuids): array {
+		return $this->findStoredAcross(uuids: $uuids, includeDeleted: true);
+	}//end findStoredAcrossAllMagicTablesIncludingDeleted()
+
+	/**
+	 * Find objects by uuid across all magic tables, each with every stored column.
+	 *
+	 * @param array $uuids          The uuids to search for.
+	 * @param bool  $includeDeleted Whether to include soft-deleted objects.
+	 *
+	 * @return array<int, \OCA\OpenRegister\Db\ObjectEntity> The found objects (may be fewer than requested).
+	 */
+	private function findStoredAcross(array $uuids, bool $includeDeleted): array {
 		if (empty($uuids) === true) {
 			return [];
 		}
@@ -7212,7 +7239,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		return array_values(array_filter($this->fetchCrossTableMatches(scan: $scan, uuidsByTable: $uuidsByTable)));
-	}//end findStoredAcrossAllMagicTables()
+	}//end findStoredAcross()
 
 	/**
 	 * Discover every magic table name (oc_openregister_table_<reg>_<schema>).
@@ -9372,20 +9399,44 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		Schema $schema,
 		bool $hardDelete,
 	): int {
-		return $this->deleteAllIn(table: new RegisterSchema(register: $register, schema: $schema), hardDelete: $hardDelete);
+		return $this->emptyTable(table: new RegisterSchema(register: $register, schema: $schema), hardDelete: $hardDelete);
 	}//end deleteObjectsBySchema()
 
 	/**
-	 * Delete every object of a register+schema table (see deleteObjectsBySchema()).
+	 * Mark every not yet deleted object of a register+schema table deleted (see deleteObjectsBySchema()).
 	 *
-	 * @param RegisterSchema $table      The register and schema whose table to empty.
-	 * @param bool           $hardDelete Remove the rows instead of marking them deleted.
+	 * @param RegisterSchema $table The register and schema whose table to empty.
 	 *
 	 * @return int The number of objects deleted.
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
-	public function deleteAllIn(RegisterSchema $table, bool $hardDelete=false): int {
+	public function softDeleteAllIn(RegisterSchema $table): int {
+		return $this->emptyTable(table: $table, hardDelete: false);
+	}//end softDeleteAllIn()
+
+	/**
+	 * Remove every row of a register+schema table (see deleteObjectsBySchema()).
+	 *
+	 * @param RegisterSchema $table The register and schema whose table to empty.
+	 *
+	 * @return int The number of objects deleted.
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	#[\Override]
+	public function hardDeleteAllIn(RegisterSchema $table): int {
+		return $this->emptyTable(table: $table, hardDelete: true);
+	}//end hardDeleteAllIn()
+
+	/**
+	 * Delete every object of a register+schema table.
+	 *
+	 * @param RegisterSchema $table      The register and schema whose table to empty.
+	 * @param bool           $hardDelete Remove the rows instead of marking them deleted.
+	 *
+	 * @return int The number of objects deleted.
+	 */
+	private function emptyTable(RegisterSchema $table, bool $hardDelete): int {
 		$register = $table->register;
 		$schema   = $table->schema;
 
@@ -9434,7 +9485,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		);
 
 		return $deletedCount;
-	}//end deleteAllIn()
+	}//end emptyTable()
 
 	/**
 	 * Restrict a query to the rows of one register and schema.

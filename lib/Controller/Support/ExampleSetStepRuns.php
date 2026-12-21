@@ -86,7 +86,7 @@ final class ExampleSetStepRuns {
 		$runs	 = [];
 		$status   = Http::STATUS_ACCEPTED;
 		foreach ($sets as $set) {
-			$outcome	= $this->exampleSets->start(action: $action, set: $set, adopt: $adopt, refresh: false);
+			$outcome	= $this->exampleSets->start(action: $action, set: $set, adopt: $adopt);
 			$messages[] = $outcome['message'];
 			$runs[$set] = $outcome['run'];
 			if ($outcome['outcome'] !== 'queued' && $status === Http::STATUS_ACCEPTED) {

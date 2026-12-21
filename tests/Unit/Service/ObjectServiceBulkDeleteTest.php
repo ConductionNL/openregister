@@ -169,7 +169,7 @@ class ObjectServiceBulkDeleteTest extends TestCase {
 			);
 
 		$objectMapper = $this->createMock(MagicMapper::class);
-		$objectMapper->method('findStoredAcrossAllMagicTables')->willReturn($resolvable);
+		$objectMapper->method('findStoredAcrossAllMagicTablesIncludingDeleted')->willReturn($resolvable);
 
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturnCallback(

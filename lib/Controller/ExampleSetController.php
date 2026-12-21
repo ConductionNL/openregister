@@ -112,7 +112,7 @@ class ExampleSetController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function check(string $set): JSONResponse {
-		return $this->started(outcome: $this->sets->start(action: 'check', set: $set, adopt: $this->adopted(), refresh: false));
+		return $this->started(outcome: $this->sets->start(action: 'check', set: $set, adopt: $this->adopted()));
 	}//end check()
 
 	/**
@@ -126,8 +126,11 @@ class ExampleSetController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function install(string $set): JSONResponse {
-		$refresh = filter_var($this->request->getParam('refresh', false), FILTER_VALIDATE_BOOLEAN);
-		return $this->started(outcome: $this->sets->start(action: 'install', set: $set, adopt: $this->adopted(), refresh: $refresh));
+		if (filter_var($this->request->getParam('refresh', false), FILTER_VALIDATE_BOOLEAN) === true) {
+			return $this->started(outcome: $this->sets->startRefreshingInstall(set: $set, adopt: $this->adopted()));
+		}
+
+		return $this->started(outcome: $this->sets->start(action: 'install', set: $set, adopt: $this->adopted()));
 	}//end install()
 
 	/**
@@ -141,7 +144,7 @@ class ExampleSetController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function remove(string $set): JSONResponse {
-		return $this->started(outcome: $this->sets->start(action: 'remove', set: $set, adopt: [], refresh: false));
+		return $this->started(outcome: $this->sets->start(action: 'remove', set: $set, adopt: []));
 	}//end remove()
 
 	/**

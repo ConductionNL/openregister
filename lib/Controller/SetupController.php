@@ -375,7 +375,7 @@ class SetupController extends Controller {
 
 		$exampleSets = $this->exampleSets;
 
-		return static fn (string $set): array => $exampleSets->start(action: $action, set: $set, adopt: $adopt, refresh: false);
+		return static fn (string $set): array => $exampleSets->start(action: $action, set: $set, adopt: $adopt);
 
 	}//end exampleSetStarter()
 

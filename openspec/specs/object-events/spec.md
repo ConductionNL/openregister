@@ -19,6 +19,7 @@ The sixteen listeners on `ObjectCreatedEvent` that this holds for a draft: `Acti
 - **GIVEN** a webhook, a flow and a notification rule on "ticket created"
 - **WHEN** an agent's draft ticket is saved and autosaved
 - **THEN** none of the three runs
+- @e2e exclude covered by tests/Unit/Service/Object/ObjectEventGateTest.php::testADraftNeverReachesASideEffect (phpunit)
 
 #### Scenario: Leaving draft is the creation
 
@@ -33,6 +34,7 @@ The sixteen listeners on `ObjectCreatedEvent` that this holds for a draft: `Acti
 
 - **WHEN** an object is created in status `active`, or without a stored status
 - **THEN** `ObjectCreatedEvent` is dispatched at the save, as before
+- @e2e exclude covered by tests/Unit/Service/Object/ObjectEventGateTest.php::testAnObjectThatIsNoDraftIsUnchanged (phpunit)
 
 ### Requirement: A draft MUST have events of its own on a separate path
 
@@ -67,6 +69,7 @@ A save of an object that is still a draft SHALL dispatch `DraftUpdatedEvent` and
 - **GIVEN** a webhook on "ticket updated" and one on "ticket deleted"
 - **WHEN** a draft ticket is autosaved and then discarded
 - **THEN** neither webhook runs
+- @e2e exclude covered by tests/Unit/Service/Object/ObjectEventGateTest.php::testADraftNeverReachesASideEffect (phpunit)
 
 ### Requirement: A generated identifier MUST be issued when the object leaves draft
 
@@ -117,8 +120,10 @@ them.
 - **GIVEN** an object with notes and watchers
 - **WHEN** it is soft-deleted and then restored
 - **THEN** its notes and watchers SHALL still be there
+- @e2e exclude covered by tests/Unit/Listener/ObjectDeletePruneListenersTest.php::testASoftDeleteLeavesNotesWatchersAndReadState (phpunit)
 
 #### Scenario: a permanent delete prunes
 - **WHEN** an object is deleted permanently
 - **THEN** `ObjectDeletedEvent` SHALL be dispatched with `isSoft()` false
 - **AND** its notes, watchers and read state SHALL be removed
+- @e2e exclude covered by tests/Unit/Listener/ObjectDeletePruneListenersTest.php::testAPermanentDeletePrunesNotesWatchersAndReadState (phpunit)

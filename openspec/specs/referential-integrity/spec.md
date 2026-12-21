@@ -913,6 +913,7 @@ naming it would name an object the caller cannot open. A magic table without a
 - **GIVEN** user A's draft cites code `X` through a RESTRICT relation
 - **WHEN** user B deletes `X`
 - **THEN** the delete is not refused because of the draft
+- @e2e exclude covered by tests/Unit/Service/Object/ReferentialIntegrityDraftsTest.php::testDraftsAndDeletedObjectsAreNotLive (phpunit)
 
 #### Scenario: A CASCADE does not reach into a draft
 @e2e exclude a referential-integrity data rule (a CASCADE delete leaves a draft that cites the deleted object) with no screen of its own; asserted by PHPUnit
