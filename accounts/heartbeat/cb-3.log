@@ -57,3 +57,4 @@
 2026-12-21T16:51:23Z cb-3 start
 2026-12-21T16:55:44Z cb-3 end app-openregister green:not-touched scenarios:covered 1105->1103 perf:0 sig:0
 - 2026-12-21T16:55:44Z cb-3 run-end 9m reason:other: low-yield tail, remaining uncovered scenarios need new code-path tests; spec/code gap on computed-fields reduce noted in app-state lanes:app-openregister
+2026-12-21T17:51:35Z cb-3 start

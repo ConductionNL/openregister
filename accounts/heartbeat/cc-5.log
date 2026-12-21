@@ -56,3 +56,6 @@
 2026-12-21T17:07:06Z cc-5 start
 2026-12-21T17:22:53Z cc-5 end app-pipelinq green:n/a scenarios:drift-only sig:10 units (#5475)
 - 2026-12-21T17:23:01Z cc-5 run-end 16m reason:context-full lanes:app-pipelinq (pipelinq#5475: 10 units split, 9 tests tightened, ratchet 0 findings in 48 units)
+2026-12-21T18:07:47Z cc-5 start
+2026-12-21T18:08:19Z cc-5 end composer-advisories-1221 already complete, marked done
+- 2026-12-21T18:08:53Z cc-5 run-end 14m reason:other: composer lane already complete; app-buildiq main green and no conflicts, no budget left for a refactor this run lanes:composer-advisories-1221,app-buildiq
