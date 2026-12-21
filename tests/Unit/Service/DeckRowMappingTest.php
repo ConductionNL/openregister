@@ -16,7 +16,7 @@ use OCA\OpenRegister\Service\DeckCardService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Service\DeckPlatform;
-use OCA\OpenRegister\Service\DeckLinkService;
+use OCA\OpenRegister\Service\DeckCardFields;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
@@ -30,7 +30,7 @@ use RuntimeException;
  * including every getter that throws or returns something odd.
  *
  * @covers \OCA\OpenRegister\Service\DeckCardService
- * @covers \OCA\OpenRegister\Service\DeckLinkService
+ * @covers \OCA\OpenRegister\Service\DeckCardFields
  * @uses   \OCA\OpenRegister\Service\DeckRowMapper
  * @uses \OCA\OpenRegister\Service\DeckPlatform
  */
@@ -71,7 +71,7 @@ class DeckRowMappingTest extends TestCase {
 
 	#[DataProvider('labels')]
 	public function testLabel(array $values, array $expected): void {
-		foreach ([DeckCardService::class, DeckLinkService::class] as $class) {
+		foreach ([DeckCardService::class, DeckCardFields::class] as $class) {
 			$this->assertSame($expected, $this->call($class, 'mapLabel', self::entity($values)), $class);
 		}
 	}//end testLabel()
@@ -93,7 +93,7 @@ class DeckRowMappingTest extends TestCase {
 
 	#[DataProvider('assignees')]
 	public function testAssignee(array $values, array $expected): void {
-		foreach ([DeckCardService::class, DeckLinkService::class] as $class) {
+		foreach ([DeckCardService::class, DeckCardFields::class] as $class) {
 			$this->assertSame($expected, $this->call($class, 'mapAssignee', self::entity($values)), $class);
 		}
 	}//end testAssignee()

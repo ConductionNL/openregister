@@ -47,6 +47,8 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  * @uses \OCA\OpenRegister\Service\LinkTarget
  * @uses \OCA\OpenRegister\Service\DeckRowMapper
+ * @uses   \OCA\OpenRegister\Service\DeckCardFields
+ * @uses   \OCA\OpenRegister\Service\DeckPickerRows
  */
 class DeckLinkServiceTest extends TestCase {
 	private DeckLinkMapper&MockObject $mapper;
@@ -206,7 +208,7 @@ class DeckLinkServiceTest extends TestCase {
 			}
 		};
 
-		$fields = (new \ReflectionMethod(DeckLinkService::class, 'extractCardFields'))->invoke($this->service, $card);
+		$fields = (new \ReflectionProperty(DeckLinkService::class, 'cardFields'))->getValue($this->service)->extractCardFields($card);
 
 		$this->assertSame('Woo en informatie', $fields['boardTitle']);
 		$this->assertSame('Deze week', $fields['stackTitle']);
@@ -218,7 +220,7 @@ class DeckLinkServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testACardWithoutBoardOrListReadsEmptyTitles(): void {
-		$fields = (new \ReflectionMethod(DeckLinkService::class, 'extractCardFields'))->invoke($this->service, new \stdClass());
+		$fields = (new \ReflectionProperty(DeckLinkService::class, 'cardFields'))->getValue($this->service)->extractCardFields(new \stdClass());
 
 		$this->assertSame('', $fields['boardTitle']);
 		$this->assertSame('', $fields['stackTitle']);

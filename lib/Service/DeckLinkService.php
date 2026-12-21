@@ -38,7 +38,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\DeckLink;
 use OCA\OpenRegister\Db\DeckLinkMapperInterface;
@@ -64,6 +63,20 @@ use Throwable;
 class DeckLinkService implements DeckLinkServiceInterface {
 
 	/**
+	 * The fields a link row caches of a Deck card.
+	 *
+	 * @var DeckCardFields
+	 */
+	private readonly DeckCardFields $cardFields;
+
+	/**
+	 * Boards, stacks and cards as picker rows.
+	 *
+	 * @var DeckPickerRows
+	 */
+	private readonly DeckPickerRows $pickerRows;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DeckLinkMapperInterface $deckLinkMapper Persistence for link rows.
@@ -74,9 +87,11 @@ class DeckLinkService implements DeckLinkServiceInterface {
 	public function __construct(
 		private readonly DeckLinkMapperInterface $deckLinkMapper,
 		private readonly LinkServiceRuntime $runtime,
-		private readonly IUserManager $userManager,
+		IUserManager $userManager,
 		private readonly ContainerInterface $container,
 	) {
+		$this->cardFields = new DeckCardFields(runtime: $runtime, userManager: $userManager);
+		$this->pickerRows = new DeckPickerRows();
 	}//end __construct()
 
 	/**
@@ -167,7 +182,7 @@ class DeckLinkService implements DeckLinkServiceInterface {
 		$boardId = $this->resolveBoardId(cardId: $cardId);
 		$stackId = $this->cardStackId(card: $card);
 		$title = $this->cardTitle(card: $card);
-		$widened = $this->extractCardFields(card: $card);
+		$widened = $this->cardFields->extractCardFields(card: $card);
 
 		$link = new DeckLink();
 		$link->setBoardId($boardId);
@@ -351,7 +366,7 @@ class DeckLinkService implements DeckLinkServiceInterface {
 		try {
 			$card = $cardService->find($link->getCardId());
 			if (is_object($card) === true) {
-				return $this->extractCardFields(card: $card);
+				return $this->cardFields->extractCardFields(card: $card);
 			}
 		} catch (Throwable $e) {
 			// Stale link — keep cached row as-is.
@@ -510,7 +525,7 @@ class DeckLinkService implements DeckLinkServiceInterface {
 			return [];
 		}
 
-		return $this->idTitleRows(items: $this->boardsOf(boardService: $boardService));
+		return $this->pickerRows->idTitleRows(items: $this->boardsOf(boardService: $boardService));
 	}//end getAvailableBoards()
 
 	/**
@@ -560,49 +575,8 @@ class DeckLinkService implements DeckLinkServiceInterface {
 			return [];
 		}
 
-		return $this->stackRows(stacks: $stacks, boardId: $boardId);
+		return $this->pickerRows->stackRows(stacks: $stacks, boardId: $boardId);
 	}//end getStacksForBoard()
-
-	/**
-	 * The readable stacks of a board, each with its board id and cards.
-	 *
-	 * @param array<int|string, mixed> $stacks  The board's stacks.
-	 * @param int                      $boardId The board id.
-	 *
-	 * @return array<int,array{id:int,title:string,boardId:int,cards:list<array{id:int,title:string}>}>
-	 */
-	private function stackRows(array $stacks, int $boardId): array {
-		$result = [];
-		foreach ($stacks as $stack) {
-			$row = self::idTitleRow(item: $stack);
-			if ($row !== null) {
-				$result[] = $row + ['boardId' => $boardId, 'cards' => $this->stackCards(stack: $stack)];
-			}
-		}
-
-		return $result;
-	}//end stackRows()
-
-	/**
-	 * The id/title rows of the cards Deck put on a stack; none when it carries no card list.
-	 *
-	 * @param object $stack A Deck stack from StackService::findAll().
-	 *
-	 * @return list<array{id:int,title:string}>
-	 */
-	private function stackCards(object $stack): array {
-		try {
-			$cards = $stack->getCards();
-		} catch (Throwable $e) {
-			return [];
-		}
-
-		if (is_array($cards) === false) {
-			return [];
-		}
-
-		return $this->idTitleRows(items: $cards);
-	}//end stackCards()
 
 	/**
 	 * The stacks of a board as Deck returns them.
@@ -626,62 +600,6 @@ class DeckLinkService implements DeckLinkServiceInterface {
 
 		return $stacks;
 	}//end boardStacks()
-
-	/**
-	 * The id/title rows of Deck boards or stacks, skipping those whose id cannot be read or is 0.
-	 *
-	 * @param array<int,object> $items Deck Board or Stack entities.
-	 *
-	 * @return list<array{id:int,title:string}>
-	 */
-	private function idTitleRows(array $items): array {
-		$result = [];
-		foreach ($items as $item) {
-			$row = self::idTitleRow(item: $item);
-			if ($row !== null) {
-				$result[] = $row;
-			}
-		}
-
-		return $result;
-	}//end idTitleRows()
-
-	/**
-	 * The id and title of one Deck entity; its getters may be missing on some Deck versions.
-	 *
-	 * @param mixed $item A Deck board or stack.
-	 *
-	 * @return array{id: int, title: string}|null Null when the id cannot be read or is 0.
-	 */
-	private static function idTitleRow(mixed $item): ?array {
-		try {
-			$id = (int)$item->getId();
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		$title = self::titleOf(item: $item);
-		if ($id === 0) {
-			return null;
-		}
-
-		return ['id' => $id, 'title' => $title];
-	}//end idTitleRow()
-
-	/**
-	 * The title of a Deck entity; empty when its getter is missing or fails.
-	 *
-	 * @param mixed $item A Deck board or stack.
-	 *
-	 * @return string The title.
-	 */
-	private static function titleOf(mixed $item): string {
-		try {
-			return (string)$item->getTitle();
-		} catch (Throwable $e) {
-			return '';
-		}
-	}//end titleOf()
 
 	/**
 	 * Resolve Deck's CardService from the server container.
@@ -775,148 +693,4 @@ class DeckLinkService implements DeckLinkServiceInterface {
 			return 0;
 		}
 	}//end boardIdFromCardMapper()
-
-	/**
-	 * Extract `dueDate`/`labels`/`assignees` from a Deck card.
-	 *
-	 * Returns:
-	 *   - `dueDate`     — ISO 8601 string or null
-	 *   - `dueDateRaw`  — DateTime|null (for persistence)
-	 *   - `labels`      — list of {id,title,color}
-	 *   - `assignees`   — list of {uid,type,displayName}
-	 *
-	 * Each call is defensive: missing entity methods are swallowed.
-	 *
-	 * @param object $card Deck Card entity.
-	 *
-	 * @return array{dueDate:?string,dueDateRaw:?DateTime,labels:array,assignees:array,boardTitle:string,stackTitle:string}
-	 */
-	private function extractCardFields(object $card): array {
-		[$dueDate, $dueDateRaw] = $this->cardDueDates(card: $card);
-
-		return [
-			'dueDate' => $dueDate,
-			'dueDateRaw' => $dueDateRaw,
-			'labels' => $this->cardLabels(card: $card),
-			'assignees' => $this->cardAssignees(card: $card),
-			'boardTitle' => $this->relatedTitle(card: $card, getter: 'getRelatedBoard'),
-			'stackTitle' => $this->relatedTitle(card: $card, getter: 'getRelatedStack'),
-		];
-	}//end extractCardFields()
-
-	/**
-	 * The due date of a card as an ATOM string and as a DateTime; nulls when it has none.
-	 *
-	 * @param object $card Deck Card entity.
-	 *
-	 * @return array{0:?string,1:?DateTime}
-	 */
-	private function cardDueDates(object $card): array {
-		try {
-			$due = $card->getDuedate();
-			if ($due instanceof \DateTimeInterface) {
-				$dueDate = $due->format(DateTime::ATOM);
-				return [$dueDate, new DateTime($dueDate)];
-			}
-		} catch (Throwable $e) {
-			// Leave default null.
-			$this->runtime->logger()->debug('[DeckLinkService] Card due date not readable: ' . $e->getMessage());
-		}
-
-		return [null, null];
-	}//end cardDueDates()
-
-	/**
-	 * The mapped labels of a card; none when they cannot be read.
-	 *
-	 * @param object $card Deck Card entity.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function cardLabels(object $card): array {
-		$labels = [];
-		try {
-			$rawLabels = $card->getLabels();
-			if (is_array($rawLabels) === true) {
-				foreach ($rawLabels as $label) {
-					$labels[] = $this->mapLabel(label: $label);
-				}
-			}
-		} catch (Throwable $e) {
-			// Leave default empty.
-			$this->runtime->logger()->debug('[DeckLinkService] Card labels not readable: ' . $e->getMessage());
-		}
-
-		return $labels;
-	}//end cardLabels()
-
-	/**
-	 * The mapped assignees of a card; none when they cannot be read.
-	 *
-	 * @param object $card Deck Card entity.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function cardAssignees(object $card): array {
-		$assignees = [];
-		try {
-			$rawAssignees = $card->getAssignedUsers();
-			if (is_array($rawAssignees) === true) {
-				foreach ($rawAssignees as $assignment) {
-					$assignees[] = $this->mapAssignee(assignment: $assignment);
-				}
-			}
-		} catch (Throwable $e) {
-			// Leave default empty.
-			$this->runtime->logger()->debug('[DeckLinkService] Card assignees not readable: ' . $e->getMessage());
-		}
-
-		return $assignees;
-	}//end cardAssignees()
-
-	/**
-	 * The title of the board or list Deck's card lookup put on the card, or ''.
-	 *
-	 * @param object $card   The card as Deck's card service returned it.
-	 * @param string $getter `getRelatedBoard` or `getRelatedStack`.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/deck-integration/spec.md
-	 */
-	private function relatedTitle(object $card, string $getter): string {
-		try {
-			$related = $card->{$getter}();
-			if (is_object($related) === true) {
-				return (string)$related->getTitle();
-			}
-		} catch (Throwable $e) {
-			// Leave the title empty.
-			$this->runtime->logger()->debug('[DeckLinkService] Card relation title not readable via ' . $getter . ': ' . $e->getMessage());
-		}
-
-		return '';
-	}//end relatedTitle()
-
-	/**
-	 * Map a Deck Label entity to the leaf-row shape.
-	 *
-	 * @param object $label Deck Label.
-	 *
-	 * @return array{id:?int,title:string,color:string}
-	 */
-	private function mapLabel(object $label): array {
-		return (new DeckRowMapper(userManager: $this->userManager))->label(label: $label);
-	}//end mapLabel()
-
-	/**
-	 * Map a Deck Assignment entity to the leaf-row shape.
-	 *
-	 * @param object $assignment Deck Assignment.
-	 *
-	 * @return array{uid:string,type:string,displayName:string}
-	 */
-	private function mapAssignee(object $assignment): array {
-		return (new DeckRowMapper(userManager: $this->userManager))->assignee(assignment: $assignment);
-	}//end mapAssignee()
 }//end class
