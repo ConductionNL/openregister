@@ -6475,3 +6475,5 @@ Db/MagicMapper/MagicPairEntities.php,,Db,,,,,Core
 Service/Relation/ObjectTreeNodes.php,,Service,,,,,Core
 Command/LeafOrganisationRows.php,,Command,,,,,Core
 Command/AdoptionReportLines.php,,Command,,,,,Core
+Controller/Support/BulkJobParams.php,,Controller,,,,,Processes
+Controller/Support/BulkJobCsv.php,,Controller,,,,,Processes

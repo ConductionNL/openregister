@@ -33,6 +33,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Controller\Support\BulkJobCsv;
+use OCA\OpenRegister\Controller\Support\BulkJobParams;
 use OCA\OpenRegister\Controller\Support\BulkJobsControllerServices;
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\BulkJobMapperInterface;
@@ -53,8 +55,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
-use OCA\OpenRegister\Db\OutcomeFilter;
-use OCA\OpenRegister\Db\QueryPage;
 use OCA\OpenRegister\Service\Resilience\Sheddable;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 
@@ -125,6 +125,20 @@ class BulkJobsController extends Controller {
 	private readonly IGroupManager $groupManager;
 
 	/**
+	 * Reads the request parameters of the endpoints: pages, filters, ids and the justification.
+	 *
+	 * @var BulkJobParams
+	 */
+	private readonly BulkJobParams $params;
+
+	/**
+	 * Writes a job's members as CSV for download().
+	 *
+	 * @var BulkJobCsv
+	 */
+	private readonly BulkJobCsv $csv;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request HTTP request.
@@ -143,6 +157,8 @@ class BulkJobsController extends Controller {
 		$this->registry = $services->domain->registry;
 		$this->userSession = $services->platform->userSession;
 		$this->groupManager = $services->platform->groupManager;
+		$this->params = new BulkJobParams(request: $request, maxPage: self::MAX_PAGE);
+		$this->csv = new BulkJobCsv(service: $this->service, pageSize: self::MAX_PAGE);
 	}//end __construct()
 
 	/**
@@ -195,8 +211,8 @@ class BulkJobsController extends Controller {
 	 */
 	private function visibleJobs(string $uid): array {
 		$state = $this->request->getParam('state');
-		$limit = $this->pageSize(value: $this->request->getParam('limit'), fallback: 50);
-		$offset = $this->pageOffset(value: $this->request->getParam('offset'));
+		$limit = $this->params->pageSize(value: $this->request->getParam('limit'), fallback: 50);
+		$offset = $this->params->pageOffset(value: $this->request->getParam('offset'));
 
 		$wantsAll = filter_var($this->request->getParam('all', 'false'), FILTER_VALIDATE_BOOLEAN);
 
@@ -283,16 +299,16 @@ class BulkJobsController extends Controller {
 	 */
 	private function bulkJobRequest(string $uid): BulkJobRequest {
 		$action = (string)$this->request->getParam('action', '');
-		$parameters = $this->arrayParam(name: 'parameters');
-		$selection = $this->arrayParam(name: 'selection');
-		$register = $this->nullableInt(value: $this->request->getParam('register'));
-		$schema = $this->nullableInt(value: $this->request->getParam('schema'));
+		$parameters = $this->params->arrayParam(name: 'parameters');
+		$selection = $this->params->arrayParam(name: 'selection');
+		$register = $this->params->nullableInt(value: $this->request->getParam('register'));
+		$schema = $this->params->nullableInt(value: $this->request->getParam('schema'));
 
 		return new BulkJobRequest(
 			call: $this->service->actionCall(actionId: $action, parameters: $parameters),
 			selection: $this->service->selection(criteria: $selection, registerId: $register, schemaId: $schema),
 			actorUid: $uid,
-			justification: $this->justification()
+			justification: $this->params->justification()
 		);
 	}//end bulkJobRequest()
 
@@ -318,7 +334,7 @@ class BulkJobsController extends Controller {
 		}
 
 		try {
-			$committed = $this->service->commit(job: $job, justification: $this->justification());
+			$committed = $this->service->commit(job: $job, justification: $this->params->justification());
 		} catch (BulkJobRefusedException $exception) {
 			return $this->refusal(exception: $exception);
 		}
@@ -485,7 +501,7 @@ class BulkJobsController extends Controller {
 	 * @return JSONResponse 201 with the reversal job, 422 when refused, 400 when invalid.
 	 */
 	private function startReversal(BulkJob $job, string $uid): JSONResponse {
-		$justification = $this->justification();
+		$justification = $this->params->justification();
 
 		try {
 			$created = $this->reversal->reverse(request: new ReversalRequest(original: $job, actorUid: $uid, justification: $justification));
@@ -516,7 +532,7 @@ class BulkJobsController extends Controller {
 			return $job;
 		}
 
-		$members = $this->service->members(job: $job, filter: $this->memberFilter());
+		$members = $this->service->members(job: $job, filter: $this->params->memberFilter());
 
 		return new JSONResponse(
 			data: [
@@ -525,19 +541,6 @@ class BulkJobsController extends Controller {
 			]
 		);
 	}//end members()
-
-	/**
-	 * The outcome filter and page of the members request.
-	 *
-	 * @return OutcomeFilter The filter.
-	 */
-	private function memberFilter(): OutcomeFilter {
-		$outcome = $this->nullableString(value: $this->request->getParam('outcome'));
-		$limit = $this->pageSize(value: $this->request->getParam('limit'), fallback: 100);
-		$offset = $this->pageOffset(value: $this->request->getParam('offset'));
-
-		return new OutcomeFilter(outcome: $outcome, page: new QueryPage(limit: $limit, offset: $offset));
-	}//end memberFilter()
 
 	/**
 	 * The whole outcome as a file, skipped members and reasons included.
@@ -558,63 +561,11 @@ class BulkJobsController extends Controller {
 		}
 
 		return new DataDownloadResponse(
-			data: implode("\n", $this->csvRows(job: $job))."\n",
+			data: implode("\n", $this->csv->rows(job: $job))."\n",
 			filename: 'bulk-job-'.$job->getUuid().'.csv',
 			contentType: 'text/csv'
 		);
 	}//end download()
-
-	/**
-	 * The CSV lines of every member of a job, header first, read a page at a time.
-	 *
-	 * @param BulkJob $job The job.
-	 *
-	 * @return string[] The lines, without line endings.
-	 */
-	private function csvRows(BulkJob $job): array {
-		$rows = ["object,outcome,reason,schema version,added at commit"];
-		$offset = 0;
-		$more = true;
-
-		while ($more === true) {
-			$page = $this->service->members(job: $job, filter: new OutcomeFilter(outcome: null, page: new QueryPage(limit: self::MAX_PAGE, offset: $offset)));
-
-			// A short page is the last page, so the next request is not made.
-			$more = (count($page) === self::MAX_PAGE);
-
-			foreach ($page as $member) {
-				$rows[] = $this->csvRow(member: $member);
-			}
-
-			$offset += self::MAX_PAGE;
-		}//end while
-
-		return $rows;
-	}//end csvRows()
-
-	/**
-	 * One member as a CSV line.
-	 *
-	 * @param BulkJobMember $member The member.
-	 *
-	 * @return string The quoted cells, comma separated.
-	 */
-	private function csvRow(BulkJobMember $member): string {
-		$grown = 'no';
-		if ($member->getAddedAtCommit() === true) {
-			$grown = 'yes';
-		}
-
-		$cells = [
-			$member->getObjectUuid(),
-			$member->getOutcome(),
-			$member->getReason(),
-			$member->getSchemaVersion(),
-			$grown,
-		];
-
-		return implode(',', array_map(fn (?string $value): string => $this->csvCell(value: $value), $cells));
-	}//end csvRow()
 
 	/**
 	 * Load a job the caller may read, or the response that refuses them.
@@ -701,106 +652,4 @@ class BulkJobsController extends Controller {
 	private function authRequired(): JSONResponse {
 		return new JSONResponse(data: ['error' => 'Authentication required'], statusCode: 401);
 	}//end authRequired()
-
-	/**
-	 * Read an array-shaped request parameter.
-	 *
-	 * @param string $name The parameter name.
-	 *
-	 * @return array<string, mixed> The parameter, or an empty array.
-	 */
-	private function arrayParam(string $name): array {
-		$value = $this->request->getParam($name);
-
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		return $value;
-	}//end arrayParam()
-
-	/**
-	 * Read a page-size parameter, bounded by the largest page.
-	 *
-	 * @param mixed $value The raw parameter.
-	 * @param int $fallback The value to use when none was sent.
-	 *
-	 * @return int The page size.
-	 */
-	private function pageSize(mixed $value, int $fallback): int {
-		if ($value === null || is_numeric($value) === false) {
-			return $fallback;
-		}
-
-		return (int)max(1, min(self::MAX_PAGE, (int)$value));
-	}//end pageSize()
-
-	/**
-	 * Read an offset parameter.
-	 *
-	 * Deliberately NOT bounded by the page size: a job may carry a thousand
-	 * members, and capping the offset at one page would make the members
-	 * beyond it unreachable while the route still answered 200.
-	 *
-	 * @param mixed $value The raw parameter.
-	 *
-	 * @return int The offset.
-	 */
-	private function pageOffset(mixed $value): int {
-		if ($value === null || is_numeric($value) === false) {
-			return 0;
-		}
-
-		return (int)max(0, (int)$value);
-	}//end pageOffset()
-
-	/**
-	 * The optional justification parameter.
-	 *
-	 * @return string|null The justification, or null when none was sent.
-	 */
-	private function justification(): ?string {
-		return $this->nullableString(value: $this->request->getParam('justification'));
-	}//end justification()
-
-	/**
-	 * Read an optional string parameter.
-	 *
-	 * @param mixed $value The raw parameter.
-	 *
-	 * @return string|null The value, or null when none was sent.
-	 */
-	private function nullableString(mixed $value): ?string {
-		if ($value === null) {
-			return null;
-		}
-
-		return (string)$value;
-	}//end nullableString()
-
-	/**
-	 * Read an optional numeric parameter.
-	 *
-	 * @param mixed $value The raw parameter.
-	 *
-	 * @return int|null The value, or null.
-	 */
-	private function nullableInt(mixed $value): ?int {
-		if ($value === null || is_numeric($value) === false) {
-			return null;
-		}
-
-		return (int)$value;
-	}//end nullableInt()
-
-	/**
-	 * Quote one cell of the outcome file.
-	 *
-	 * @param string|null $value The cell value.
-	 *
-	 * @return string The quoted cell.
-	 */
-	private function csvCell(?string $value): string {
-		return '"'.str_replace('"', '""', (string)$value).'"';
-	}//end csvCell()
 }//end class

@@ -4068,6 +4068,10 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ActionParameters[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/BulkJobCsv[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/BulkJobParams[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/BulkJobsControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/BulkJobsDomain[.]php$'
