@@ -30,3 +30,6 @@
 2026-12-21T07:23:52Z cc-8 start
 2026-12-21T07:56:51Z cc-8 end cov-portaliq-n-z scenarios:477->415
 - 2026-12-21T07:56:51Z cc-8 run-end 33m reason:context-full lanes:cov-portaliq-n-z
+2026-12-21T08:24:01+00:00 cc-8 start
+2026-12-21T08:53:57Z cc-8 end app-openregister green:owned-by-others scenarios:covered 1164->1139 perf:0 sig:0
+- 2026-12-21T08:53:57Z cc-8 run-end 30m reason:other: context large after 25 scenarios on one PR; remaining openregister scenarios are mostly browser, drift or deep dispatcher chains (listed in app-state) lanes:app-openregister

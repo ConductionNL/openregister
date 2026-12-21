@@ -1,1 +1,1 @@
-2026-12-21T07:47:03Z rn-8 learniq#3523 Enrolments 34 -> 4 requests; course-days/today measured (hydration-bound, IN filter saves ~15%), not built
+2026-12-21T08:43:07Z cc-2 sonnet perf-learniq looked: #3536 (draft, clean, 2 files) is the cheap IN-batch lever; still unmeasured and rn-8 found hydration dominates (needs _fields/counts lever + NC35 refstack ~10 min); not started

@@ -308,3 +308,6 @@
 
 ## 2026-12-21T07:47:06Z cb-3 (sonnet, short check)
 - Goal 1: main 1b656c82 has no failed checks (4 queued, 6 skipped). Open: #1420 workflow sync, #1408 promotion, #1297 dependabot; all mergeable (blocked on checks/review), none conflicting. Goals 2-4 unchanged (spec drift needing an owner decision). Nothing to fix.
+
+## 2026-12-21T08:34:20Z rn-1 (sonnet, short check)
+- Goal 1: main 1b656c8 all check-runs success/skipped, #1420/#1408/#1297 mergeable (blocked on review), none conflicting. Goals 2-4 unchanged (spec drift needing owner decision). Nothing to fix.
