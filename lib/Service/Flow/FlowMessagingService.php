@@ -190,16 +190,14 @@ class FlowMessagingService {
 		private readonly FlowMessagingPlatform $platform,
 		FlowMessagingOverrides $overrides,
 	) {
-		$events          = $platform->eventDispatcher;
-		$logger          = $platform->logger;
-		$this->addresses = new FlowRecipientAddresses(recipientResolver: $recipients->audience);
-		$this->sendRecipients = new FlowSendRecipients(addresses: $this->addresses, logger: $logger);
+		$this->addresses      = new FlowRecipientAddresses(recipientResolver: $recipients->audience);
+		$this->sendRecipients = new FlowSendRecipients(addresses: $this->addresses, logger: $platform->logger);
 		$this->actingUser     = new FlowActingUser(userManager: $recipients->userManager);
 		$this->bound          = new FlowRecipientBound(appConfig: $platform->appConfig);
-		$this->announcer = new FlowEmailAnnouncer(eventDispatcher: $events, logger: $logger, runContext: $overrides->runContext);
+		$this->announcer      = new FlowEmailAnnouncer($platform->eventDispatcher, $platform->logger, $overrides->runContext);
 		// The container always resolves the bound MailOptOutInterface; a hand-built
 		// service without one could not ask integriq, so it is refused rather than guessed.
-		$this->optOut    = ($overrides->optOut ?? throw new LogicException('FlowMessagingService needs an opt-out authority.'));
+		$this->optOut         = ($overrides->optOut ?? throw new LogicException('FlowMessagingService needs an opt-out authority.'));
 		$this->gate           = new FlowSendGate(optOut: $this->optOut, audience: $recipients->audience);
 
 	}//end __construct()
