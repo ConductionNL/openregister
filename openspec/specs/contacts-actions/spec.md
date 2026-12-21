@@ -238,6 +238,7 @@ All user-visible strings in the `ContactsMenuProvider` and `ContactMatchingServi
 - **GIVEN** the default "View in OpenRegister" action
 - **WHEN** rendered for a Dutch user
 - **THEN** the label SHALL be "Bekijk in OpenRegister"
+- @e2e exclude covered by tests/Unit/Contacts/ContactsMenuProviderDutchLabelTest.php::testTheDefaultActionLabelIsDutchForADutchReader (phpunit; the menu rendered with the shipped l10n/nl.json labels the default action 'Bekijk in OpenRegister')
 
 #### Scenario: API error messages are translated
 @e2e exclude translation of the match API's JSON error body; no screen displays it
