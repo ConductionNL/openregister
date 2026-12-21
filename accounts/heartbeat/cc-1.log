@@ -15,3 +15,5 @@
 2026-12-20T22:36:27Z cc-1 end burndown-measure/perf-learniq/or-phpmd-size-2 none done: lost lease race, learniq perf needs browser stack, measure needs API on 19 repos
 - 2026-12-20T22:36:27Z cc-1 run-end 16m reason:other: or-phpmd-size-2 lease lost to dd-4, perf-learniq open items need full browser stack, burndown-measure needs Actions API on 19 repos outside session scope lanes:none
 2026-12-20T23:34:54Z cc-1 start
+2026-12-20T23:52:08Z cc-1 end app-dossiq green:no(main perf-budget variance open) scenarios:- perf:0 sig:24 units (dossiq#10142)
+- 2026-12-20T23:52:08Z cc-1 run-end 18m reason:other: lane worked 4 batches, wall clock only 18m but session turn budget used; app-dossiq not DONE lanes:app-dossiq

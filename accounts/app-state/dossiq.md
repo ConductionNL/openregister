@@ -521,6 +521,12 @@
 - Unblock: dossiq#10138 was CONFLICTING (AdminTabState::provide split twice: b23c7353 on feature/refactoring vs the settingsStates/structureStates version on the PR). Merged feature/refactoring into the PR branch, kept the PR's version, dropped the provideStored/Choices/Normalised duplicate. php -l clean; unit tests NOT run (no composer set up this run).
 - Goals 1-4 not worked: dossiq is not in the default session scope, needed add_repo (push) first. Goal 1 'Case definition packages' perf-budget variance still open.
 
+## 2026-12-20T23:52Z cc-1 (sonnet), app-dossiq
+- Goal 1: no CONFLICTING non-draft PR of my own; main unchanged, 'Case definition packages' perf-budget variance still open (speed pass on case POST + ScoringSheet::score).
+- Goal 4: dossiq#10142 (feature/refactor-units-dossiq-1220-cc1 -> feature/refactoring, non-draft, 6 commits, ~24 units): SetupCheck run() x3, hold/ending/approval/publication/incompleteness flow node execute (new FlowItemCaseId reader, tests/Unit/Flow/FlowItemCaseIdTest.php), EnsureCommittee execute/loadCommittee/recordMapping (new test for register-ok/schema-missing), OrganisationRoleMembers::resolve, DossiqFlowNodeBase::execute, MigrateCaseTeamsCommand::unmappedTable, AcknowledgementController::recordMetAs, CaseAssignmentController::claim, CaseLinkController::link, CaseRelationController::list, CaseAccessLinkController::preview, AppointmentController::timeslots, CaseIncidentController::settle. Unit Flow/Controller/Command/Architecture suites green, phpcs/phpmd/psalm clean, every batch mutation-checked.
+- TRAP: phpmd StaticAccess forbids a static helper: use a small instance class. A multi-line named-arg call counts every line in lizard NLOC; pass the array and unpack in the helper.
+- TIP: composer sandbox route took ~5 min this run; pip install lizard; `lizard lib -l php -w -T nloc=16` still lists ~2450 units (mostly 16-20 NLOC controller actions). Pattern that works: move a 3-5 line refusal/response literal or a loop body into a private helper.
+- Next: DossiqFlowNodeListener::handle (catch continue), AskPersonExchange (6 units), DossiqAskPersonNode::__construct, AppointmentController::index/create, BelplanController::update, CaseAccessLinkController::pause/guard, CaseAssignmentController::release.
 ## 2026-12-20T23:40:55Z dd-2 (opus), cov-dossiq-a-m
 - dossiq#10141 (feature/cov-dossiq-a-m-1220-dd2 -> feature/test-coverage, non-draft, head aad32752): 138 a-m scenarios linked with `@e2e exclude covered by <test> (phpunit)`, spec files only (57). Uncovered on its base 2911 -> 2773. All 154 cited test methods green; 2 mutation checks caught. Full tests/Unit: 23979, 22 failures = the known SiblingOpenRegister sandbox ones.
 - METHOD that worked: (1) uncovered siblings of requirements that already have a `covered by` line; (2) tests whose docblock carries `@spec .../spec.md#requirement-<x>` -> the missing scenarios of that requirement; (3) slug-vs-test-name Jaccard >= 0.5 over tests/Unit. Then read the Then and the asserts; skip when the test only proves part (UI half, log line, unchecked message).
@@ -532,3 +538,10 @@
 - 11 n-z scenarios linked on the SAME PR dossiq#10141 (one PR per repo per run; head 9c1072a4, now 149 links, retitled). n-z uncovered 1157 -> 1146; all cited tests green.
 - Done: people-on-the-case (seats kept, leaver preview, Awb second seat), nav-dedup full menu, pipelinq indicator refusal, portal-contribution (outcome, inbox case reference, public appointment, joint filing set), process-mining refusal sentence, related-case 'Subject already taken'.
 - Next owner: run the n-z candidate script (siblings of `covered by` requirements + `@spec ...#requirement-` anchored tests): 161 requirement groups were listed, roughly a third reviewed (nav..roles-decisions). Not yet looked at: s..z specs.
+
+## 2026-12-21T00:01:55Z cb-4 (sonnet), app-dossiq
+- Goal 1: no CONFLICTING PR of mine; main unchanged, 'Case definition packages' perf-budget variance still open.
+- Goal 4: dossiq#10144 (feature/refactor-units-dossiq-1220-cb4 -> feature/refactoring, non-draft): AppointmentController index/create (refuse() helper), CaseAssignmentController::release (forbidden() helper). Tests/Unit/Controller 3408 green, phpcs/phpmd clean, mutant killed.
+- Session note: dossiq needed add_repo (push); composer sandbox route took ~10 min.
+- Next: DossiqFlowNodeListener::handle, AskPersonExchange (6 units), DossiqAskPersonNode::__construct, BelplanController::update, CaseAccessLinkController::pause/guard.
+- 2026-12-20T23:55Z cc-1: dossiq#10142 merged after only its first 2 commits; the other 4 commits (EnsureCommittee ... settle) are in the follow-up PR from the same branch.
