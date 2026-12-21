@@ -326,6 +326,7 @@ components:
       - ".*/lib/Controller/Support/PermissionsAuditRules[.]php"
       - ".*/lib/Controller/Support/PermissionsAuditScope[.]php"
       - ".*/lib/Controller/Support/PermissionsControllerServices[.]php"
+      - ".*/lib/Controller/Support/PermissionsDenyPreview[.]php"
       - ".*/lib/Controller/Support/PersonalTokenGrantCallers[.]php"
       - ".*/lib/Controller/Support/PersonalTokenGrantIssuing[.]php"
       - ".*/lib/Controller/Support/PersonalTokenGrantPreviewing[.]php"

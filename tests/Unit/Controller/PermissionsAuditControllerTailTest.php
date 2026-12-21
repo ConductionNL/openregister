@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(PermissionsAuditController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PermissionsDenyPreview::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditRules::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditScope::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]

@@ -49,6 +49,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses \OCA\OpenRegister\Support\UnknownFilterKeys
  * @uses \OCA\OpenRegister\Search\Controller\Support\AggregationReportSpec
+ * @uses \OCA\OpenRegister\Search\Controller\Support\AggregationReportShape
+ * @uses \OCA\OpenRegister\Search\Controller\Support\AggregationPeriodComparison
  */
 class AggregationControllerReportTest extends TestCase {
 

@@ -640,6 +640,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/PermissionsControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/PermissionsDenyPreview[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/PersonalTokenGrantCallers[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PersonalTokenGrantIssuing[.]php$'

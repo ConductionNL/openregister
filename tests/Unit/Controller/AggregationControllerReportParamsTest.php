@@ -26,6 +26,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Search\Controller\AggregationController
  * @uses \OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices
  * @uses \OCA\OpenRegister\Search\Controller\Support\AggregationReportSpec
+ * @uses \OCA\OpenRegister\Search\Controller\Support\AggregationReportShape
+ * @uses \OCA\OpenRegister\Search\Controller\Support\AggregationPeriodComparison
  * @uses \OCA\OpenRegister\Search\Controller\Support\AggregationRun
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods

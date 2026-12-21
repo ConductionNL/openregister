@@ -1966,8 +1966,10 @@ Search/Controller/AggregationController.php,268,Search,Search,Search/Controller/
 Search/Controller/Support/AggregationBatch.php,110,Search,Search,Search/Controller/Support/AggregationBatch.php,0,,Search
 Search/Controller/Support/AggregationReadRequest.php,95,Search,Search,Search/Controller/Support/AggregationReadRequest.php,0,,Search
 Search/Controller/Support/AggregationRequestParams.php,,Search,,,,,Search
+Search/Controller/Support/AggregationPeriodComparison.php,,Search,,,,,Search
 Search/Controller/Support/AggregationReportQuery.php,,Search,,,,,Search
 Search/Controller/Support/AggregationReportSeries.php,,Search,,,,,Search
+Search/Controller/Support/AggregationReportShape.php,,Search,,,,,Search
 Search/Controller/Support/AggregationReportSpec.php,12,Search,Search,Search/Controller/Support/AggregationReportSpec.php,0,,Search
 Search/Controller/CrossRegisterReportController.php,79,Search,Search,Search/Controller/CrossRegisterReportController.php,0,,Search
 Search/Controller/ContactSearchController.php,40,Search,Search,Search/Controller/ContactSearchController.php,0,,Search
@@ -5817,6 +5819,7 @@ Service/Authorization/PermissionMatrixRequest.php,,Service,,,,,Core
 Service/Authorization/PermissionMatrixSubject.php,,Service,,,,,Core
 Controller/Support/StreamedTextResponse.php,,Controller,,,,,Core
 Controller/Support/PermissionsAuditMatrix.php,,Controller,,,,,Core
+Controller/Support/PermissionsDenyPreview.php,,Controller,,,,,Core
 Service/Authorization/PermissionMatrixSubjects.php,,Service,,,,,Core
 Event/TaskSequenceRejectedEvent.php,,Event,,,,,Processes
 Service/RedactionPolicy/DetectionPatternValidator.php,,Service,,,,,Configuration
