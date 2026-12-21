@@ -1,1 +1,1 @@
-2026-12-21T10:14:05Z rn-8 learniq#3538 READY: planner today 446->314 ms, exam today 382->310 ms (+500-cap fix), compliance departments 4.7->1.1-1.4 s and coverage-by-regulation 4.0->0.6-0.7 s, full unit 9332 green
+2026-12-21T10:46:46Z cb-8 learniq#3540 (feature/perf-learniq-compliance-owner-index -> feature/performance, non-draft, stacked on #3538): compliance roll-up owner index (synthetic ownership step 300/725/1500 rows 636->3 ms, 5000/15000/30000 295 s->101 ms; golden byte-identical) + CourseDayRows::many() pages past 500; full unit 9339 OK
