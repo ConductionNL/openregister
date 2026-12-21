@@ -559,3 +559,14 @@ portal-signin-1221	1	app-lanes/prompts/portal-signin-1221.md	LANE=portal-signin-
 # withdrawn 21 Dec (Ruben: no cutover; Jira and Tempo run in sync in January, then are switched off): jira-cutover-runbook-1221	1	app-lanes/prompts/jira-cutover-runbook-1221.md	LANE=jira-cutover-runbook-1221	opus
 dependabot-majors-1221	3	app-lanes/prompts/dependabot-majors-1221.md	LANE=dependabot-majors-1221	any
 launchpad-phpunit-attributes-1221	20	app-lanes/prompts/launchpad-phpunit-attributes-1221.md	LANE=launchpad-phpunit-attributes-1221 REPO=launchpad	any
+iafc-merge-train	2	app-lanes/prompts/iafc-merge-train.md	LANE=iafc-merge-train	opus
+iafc-wp1a-sync-run	3	app-lanes/prompts/iafc-wp1a-sync-run.md	LANE=iafc-wp1a-sync-run	opus
+iafc-wp2-webhook-verify	3	app-lanes/prompts/iafc-wp2-webhook-verify.md	LANE=iafc-wp2-webhook-verify	opus
+iafc-wp14-sync-nodes	3	app-lanes/prompts/iafc-wp14-sync-nodes.md	LANE=iafc-wp14-sync-nodes	opus
+iafc-wp15-tokens	3	app-lanes/prompts/iafc-wp15-tokens.md	LANE=iafc-wp15-tokens	opus
+iafc-wp8-substeps	3	app-lanes/prompts/iafc-wp8-substeps.md	LANE=iafc-wp8-substeps	opus
+iafc-wp11-mapping	3	app-lanes/prompts/iafc-wp11-mapping.md	LANE=iafc-wp11-mapping	opus
+iafc-iq-sync-fixes	3	app-lanes/prompts/iafc-iq-sync-fixes.md	LANE=iafc-iq-sync-fixes	opus
+iafc-wp18-flow-screens	3	app-lanes/prompts/iafc-wp18-flow-screens.md	LANE=iafc-wp18-flow-screens	opus
+iafc-or-hygiene	4	app-lanes/prompts/iafc-or-hygiene.md	LANE=iafc-or-hygiene	opus
+stat-region-name-1221	1	app-lanes/prompts/stat-region-name-1221.md	LANE=stat-region-name-1221	any

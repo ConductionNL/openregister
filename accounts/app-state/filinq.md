@@ -346,3 +346,9 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - Goal 4: filinq#3000 (feature/refactor-filinq-cb1-1221c -> feature/refactoring, non-draft, built on #2999): 11 units split (writesFor, signatureRefusal, pendingEntry, VeraPdfProcess::run, regenerate/render, checkFile, vendorSlug, matchRule, DocumentShareStore::find); full unit 10015 green. ChartCodec::buildChartXml not splittable without hitting the phpmd class cap (51 > 50).
 - Next (lizard -l php lib -T nloc=15 -w, <=2 params): ConformanceService::checkFile (16), OdsSpreadsheetCodec::rowCells/writeIntoRow, DocumentGuard::query, XmlBlockScanner::spans, VendorRenderSources::asSource/rows, VeraPdfService::validateBytes, EditorEditPlan:148, OoxmlBlockStyleCodec:259/305, PackageCodec:303/564.
 - TIP: home is /root but the repo is /home/user/filinq; composer-cloud.sh needs the absolute path (3 min, background). Goal 2 (Playwright) not started.
+
+## 2026-12-21T18:25Z cb-4 (sonnet) app-filinq goal 1
+- Promotion #2988 (feature/refactoring -> main, head 881c9a6) reds were phpstan (3), phpcs (1 line > 150), phpmd (PeriodicDocumentService CBO 14, MailArchiveSplitter complexity 51) and a risky test on the pgsql PHPUnit leg (AcrMappingAndProfileTest missing @uses AssuranceLevel). filinq#3002 (feature/fix-main-green-filinq-20261221-cb4 -> feature/refactoring, non-draft) fixes all; local phpstan/phpcs/phpmd clean, full unit 10013 green. Merge #3002 first, then re-read #2988.
+- #2999 and #3000 (refactor PRs, clean) still open; check their CI for the same classes of red once #3002 is in.
+- TRAP: phpmd locally can show stale numbers from ~/.cache/pdepend; `rm -rf ~/.pdepend ~/.cache/pdepend` before trusting a phpmd result. A full `lib` run and a single-file run can differ for that reason.
+- Not done: goal 2 (Playwright), goal 3.
