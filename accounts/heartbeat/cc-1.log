@@ -71,3 +71,4 @@
 - 2026-12-21T19:18:08Z cc-1 run-end 41m reason:other: goal-4 batches done and pushed, run stopped near the 45-minute mark lanes:app-opencatalogi
 2026-12-21T19:18:08Z cc-1 end app-opencatalogi green:yes scenarios:n/a perf:0 sig:~45 units (#3831)
 2026-12-21T22:40:33Z cc-1 start
+2026-12-21T22:55:57Z cc-1 end app-integriq green:n/a (main CI pending) scenarios:n/a perf:0 sig:0 (merged main into feature/refactoring, #4971)
