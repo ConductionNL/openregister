@@ -129,3 +129,5 @@
 - 2026-12-21T10:37:19Z rn-7 run-end 22m reason:other: coordinator pass + gate67 lane (.github#1155 READY) + or-phpmd-coupling batch (openregister#16586 READY, 3 classes); the only free priority-1 lane left is or-phpmd-coupling, whose next classes each need a cut that adds a StaticAccess finding, a 3+ param unit or a reorder in the break-glass security controller (plans in app-state/openregister.md), not reachable to a verified push in the ~15 min left; app-* lanes need a cold Nextcloud stack for their next goals lanes:coordinator,gate67-contracts-sync-1221,or-phpmd-coupling(x2),app-humaniq(check)
 2026-12-21T11:15:13Z rn-7 start
 2026-12-21T11:16:04Z rn-7 end coordinator decisions routed, health unchanged
+2026-12-21T11:39:59Z rn-7 end app-openregister green:#16590 fixes 5 unit reds (CI pending) scenarios:- perf:0 sig:0
+2026-12-21T11:41:08Z rn-7 end app-openregister second pass: nothing new to unblock; computed-fields scenarios already linked
