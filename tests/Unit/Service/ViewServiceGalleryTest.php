@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * Which gallery presentations a view save accepts, and why it refuses the others.
  *
  * @covers \OCA\OpenRegister\Search\Service\ViewService
+ * @uses \OCA\OpenRegister\Search\Service\ViewPresentationRules
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Search\Service\PresentationCheck
@@ -72,7 +73,7 @@ final class ViewServiceGalleryTest extends TestCase {
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
 
-		return new ViewService($mapper, $this->createMock(LoggerInterface::class), $schemas, objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess(), viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations());
+		return new ViewService($mapper, $this->createMock(LoggerInterface::class), presentations: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(new \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister($schemas), new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess()), viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations());
 	}//end service()
 
 	/**

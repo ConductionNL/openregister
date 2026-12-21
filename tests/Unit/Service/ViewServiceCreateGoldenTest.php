@@ -31,6 +31,7 @@ use Psr\Log\LoggerInterface;
  * The fields a created view carries, the default it takes over, and the refusals before the insert.
  *
  * @covers \OCA\OpenRegister\Search\Service\ViewService
+ * @uses \OCA\OpenRegister\Search\Service\ViewPresentationRules
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Search\Service\PresentationCheck
  * @uses \OCA\OpenRegister\Search\Service\ViewAudience
@@ -81,7 +82,7 @@ final class ViewServiceCreateGoldenTest extends TestCase {
 			}
 		);
 
-		return new ViewService($mapper, $this->createMock(LoggerInterface::class), $this->createMock(SchemaMapperInterface::class), objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess(), viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations());
+		return new ViewService($mapper, $this->createMock(LoggerInterface::class), presentations: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(new \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister($this->createMock(SchemaMapperInterface::class)), new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess()), viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations());
 	}//end service()
 
 	/**

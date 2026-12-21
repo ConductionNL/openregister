@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * Access control on find() and the default-view invariant on create().
  *
  * @covers \OCA\OpenRegister\Search\Service\ViewService
+ * @uses \OCA\OpenRegister\Search\Service\ViewPresentationRules
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Search\Service\ViewAudience
  * @uses \OCA\OpenRegister\Search\Service\ViewDefinition
@@ -98,8 +99,7 @@ final class ViewServiceAccessAndDefaultTest extends TestCase {
 		return new ViewService(
 			$mapper,
 			$this->createMock(LoggerInterface::class),
-			$this->createMock(SchemaMapperInterface::class),
-			objectAccess: new HierarchyOnlyAccess(),
+			presentations: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(new \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister($this->createMock(SchemaMapperInterface::class)), new HierarchyOnlyAccess()),
 			viewAlerts: new ViewAlertDeclarations()
 		);
 	}//end service()
