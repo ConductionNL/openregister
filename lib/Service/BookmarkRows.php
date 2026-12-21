@@ -97,8 +97,6 @@ final class BookmarkRows {
 	 * @param object $bookmark NC Bookmarks Bookmark entity.
 	 *
 	 * @return array{id:int,title:string,url:string,description:string,tags:array<int,string>,added:?int}
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
 	private function normaliseBookmark(object $bookmark): array {
 		$arr = $this->bookmarkFields(bookmark: $bookmark);

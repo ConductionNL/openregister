@@ -30,10 +30,9 @@ use Throwable;
 /**
  * Lazily resolves NC Bookmarks' BookmarkMapper and TagMapper behind a
  * class_exists guard; a failed resolve is logged at debug and yields null.
- *
- * @SuppressWarnings(PHPMD.MissingImport) NC Bookmarks classes are referenced
- *     FQN-only on purpose: importing them would break autoloading when
- *     Bookmarks is not installed.
+
+ * NC Bookmarks classes are named as strings only: importing them would
+ * break autoloading when Bookmarks is not installed.
  *
  * @spec openspec/specs/generic-integrations/spec.md
  */
