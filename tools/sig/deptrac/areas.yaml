@@ -4282,6 +4282,10 @@ deptrac:
         - type: directory
           value: 'lib/Repair/Support/SequenceMigrationRun[.]php$'
         - type: directory
+          value: 'lib/Search/FlowTaskEntries[.]php$'
+        - type: directory
+          value: 'lib/Search/FlowTaskInboxQuery[.]php$'
+        - type: directory
           value: 'lib/Search/FlowTasksProvider[.]php$'
         - type: directory
           value: 'lib/Service/(ApprovalChainAnnotationInstaller|AutomationOutcome|AutomationRecordDraft|AutomationRecordService|AutomationRecordWriter|BulkActionRegistry|BulkActionRegistryInterface|CommentsCollectionCatalog|ContactMatchQuery|ContactMatchingMappers|ContactMatchingService|OperationsConsoleJobs|OperationsConsoleRules|OperationsRuns|ProcessesServiceBindings|ProcessesServiceRegistrar|RunningNumbers|SequenceScope|SequenceService|SequenceServiceInterface|StoredTask|TaskService|TaskVtodoDocument)[.]php$'
@@ -7564,13 +7568,27 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Controller/Support/NoteAudienceCheck[.]php$'
         - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteCreation[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteEditing[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteFailures[.]php$'
+        - type: directory
           value: 'lib/Notifications/Controller/Support/NoteJournalDownload[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteObjectRoute[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/NotePath[.]php$'
         - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteReading[.]php$'
+        - type: directory
           value: 'lib/Notifications/Controller/Support/NoteStep[.]php$'
         - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteSteps[.]php$'
+        - type: directory
           value: 'lib/Notifications/Controller/Support/NoteUpdate[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteVisibilityGuard[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/NotesControllerServices[.]php$'
         - type: directory
@@ -7597,6 +7615,8 @@ deptrac:
           value: 'lib/Notifications/Controller/Support/ObjectWatchersControllerServices[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/QueryText[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/ScheduledReportFailures[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/ScheduledReportsControllerServices[.]php$'
         - type: directory
