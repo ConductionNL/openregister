@@ -46,6 +46,7 @@ use Psr\Container\ContainerInterface;
  * @uses   \OCA\OpenRegister\Service\File\ImageRegionNotBurnableException
  * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Service\File\PdfImageRaster
  */
 final class BurnersAndFeedRenderingDirectTest extends TestCase {
 

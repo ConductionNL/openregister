@@ -94,6 +94,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
  * @uses \OCA\OpenRegister\Service\File\PdfImageDecoder
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Service\File\PdfImageRaster
  */
 final class FileTextControllerImageTest extends TestCase {
 	use PdfAnonymiseHarness;

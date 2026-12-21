@@ -73,6 +73,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
  * @uses \OCA\OpenRegister\Service\File\PdfImageDecoder
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Service\File\PdfImageRaster
  */
 final class DocumentProcessingHandlerPdfImageTest extends TestCase {
 	use PdfAnonymiseHarness;

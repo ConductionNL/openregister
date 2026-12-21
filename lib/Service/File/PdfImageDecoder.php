@@ -27,7 +27,6 @@ use ddn\sapp\PDFDoc;
 use ddn\sapp\PDFObject;
 use ddn\sapp\pdfvalue\PDFValueObject;
 use GdImage;
-use RuntimeException;
 
 /**
  * One loaded PDF and its file name: finds the one image XObject of a page, and
@@ -50,6 +49,13 @@ final class PdfImageDecoder {
 	];
 
 	/**
+	 * Decodes an image's stream into a raster.
+	 *
+	 * @var PdfImageRaster
+	 */
+	private readonly PdfImageRaster $rasters;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PDFDoc $doc      The loaded document.
@@ -59,6 +65,7 @@ final class PdfImageDecoder {
 		public readonly PDFDoc $doc,
 		public readonly string $fileName,
 	) {
+		$this->rasters = new PdfImageRaster();
 	}//end __construct()
 
 	/**
@@ -171,7 +178,7 @@ final class PdfImageDecoder {
 		$components = $this->components(image: $image);
 		$size = [(int)(string)$image['Width'], (int)(string)$image['Height'], $components];
 
-		return [$this->decode(image: $image, size: $size), $components];
+		return [$this->rasters->decode(image: $image, size: $size), $components];
 	}//end raster()
 
 	/**
@@ -256,158 +263,6 @@ final class PdfImageDecoder {
 
 		return (int)(string)$profile['N'];
 	}//end iccComponents()
-
-	/**
-	 * Decode an image XObject of a known size into a truecolour raster.
-	 *
-	 * @param PDFObject                     $image The image XObject.
-	 * @param array{0: int, 1: int, 2: int} $size  Width, height and colour components.
-	 *
-	 * @throws PdfImageUnreadableException When the encoding is not JPEG, Flate or none, or the samples do not decode.
-	 *
-	 * @return GdImage The raster.
-	 */
-	private function decode(PDFObject $image, array $size): GdImage {
-		$filters = self::filters(image: $image);
-		$jpeg    = self::jpegBytes(image: $image, filters: $filters);
-		if ($jpeg !== null) {
-			return self::jpegRaster(bytes: $jpeg, size: $size);
-		}
-
-		return self::pixelRaster(samples: self::rawSamples(image: $image, filters: $filters, size: $size), size: $size);
-	}//end decode()
-
-	/**
-	 * The raw samples of an unencoded or Flate image, exactly as many as its size declares.
-	 *
-	 * @param PDFObject                     $image   The image XObject.
-	 * @param list<string>                  $filters Its filter names.
-	 * @param array{0: int, 1: int, 2: int} $size    Width, height and colour components.
-	 *
-	 * @throws PdfImageUnreadableException When the encoding is another, or the samples do not fit the size.
-	 *
-	 * @return string The samples.
-	 */
-	private static function rawSamples(PDFObject $image, array $filters, array $size): string {
-		[$width, $height, $components] = $size;
-		$samples = false;
-		if (in_array($filters, [[], ['FlateDecode']], true) === true) {
-			$samples = $image->get_stream(false);
-		}
-
-		if (is_string($samples) === false || strlen($samples) !== ($width * $height * $components) || $width < 1 || $height < 1) {
-			throw new PdfImageUnreadableException(
-				reason: sprintf('the image\'s encoding %s cannot be burned.', self::orNone(text: implode(', ', $filters)))
-			);
-		}
-
-		return $samples;
-	}//end rawSamples()
-
-	/**
-	 * The JPEG bytes of an image, bare or wrapped in ASCII85 (reportlab's default output).
-	 *
-	 * @param PDFObject    $image   The image XObject.
-	 * @param list<string> $filters Its filter names.
-	 *
-	 * @throws PdfImageUnreadableException When the ASCII85 encoding does not decode.
-	 *
-	 * @return string|null The JPEG, or null when the image is no JPEG.
-	 */
-	private static function jpegBytes(PDFObject $image, array $filters): ?string {
-		if ($filters === ['DCTDecode']) {
-			return (string)$image->get_stream(true);
-		}
-
-		if (in_array($filters, [['ASCII85Decode', 'DCTDecode'], ['A85', 'DCT']], true) === false) {
-			return null;
-		}
-
-		// Undo the text encoding, then read the JPEG.
-		return ((new Ascii85Decoder())->decode(data: (string)$image->get_stream(true))
-			?? throw new PdfImageUnreadableException(reason: 'the image\'s ASCII85 encoding does not decode.'));
-	}//end jpegBytes()
-
-	/**
-	 * Decode a JPEG image XObject into a truecolour raster of the declared size.
-	 *
-	 * @param string                        $bytes The JPEG bytes.
-	 * @param array{0: int, 1: int, 2: int} $size  The declared width and height (and components).
-	 *
-	 * @throws PdfImageUnreadableException When the JPEG does not decode or has another size.
-	 *
-	 * @return GdImage The raster.
-	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
-	 */
-	private static function jpegRaster(string $bytes, array $size): GdImage {
-		$raster = @imagecreatefromstring($bytes);
-		if (($raster instanceof GdImage) === false || imagesx($raster) !== $size[0] || imagesy($raster) !== $size[1]) {
-			throw new PdfImageUnreadableException(reason: 'the JPEG image of the page does not decode.');
-		}
-
-		imagepalettetotruecolor($raster);
-		return $raster;
-	}//end jpegRaster()
-
-	/**
-	 * A truecolour raster drawn from raw samples, one (grey) or three (RGB) components per pixel.
-	 *
-	 * @param string                        $samples The samples, row by row.
-	 * @param array{0: int, 1: int, 2: int} $size    Width, height and components (1 or 3).
-	 *
-	 * @return GdImage The raster.
-	 */
-	private static function pixelRaster(string $samples, array $size): GdImage {
-		[$width, $height, $components] = $size;
-		$raster = imagecreatetruecolor($width, $height);
-		if ($raster === false) {
-			throw new RuntimeException('Could not allocate the raster.');
-		}
-
-		$offset = 0;
-		for ($y = 0; $y < $height; $y++) {
-			for ($x = 0; $x < $width; $x++) {
-				imagesetpixel($raster, $x, $y, self::colourAt(samples: $samples, offset: $offset, components: $components));
-				$offset += $components;
-			}
-		}
-
-		return $raster;
-	}//end pixelRaster()
-
-	/**
-	 * The truecolour value of the pixel whose samples start at an offset: grey repeated, or red, green, blue.
-	 *
-	 * @param string $samples    The samples.
-	 * @param int    $offset     Where the pixel's first sample is.
-	 * @param int    $components 1 (grey) or 3 (RGB).
-	 *
-	 * @return int The colour, 0xRRGGBB.
-	 */
-	private static function colourAt(string $samples, int $offset, int $components): int {
-		$red   = ord($samples[$offset]);
-		$green = $red;
-		$blue  = $red;
-		if ($components === 3) {
-			$green = ord($samples[($offset + 1)]);
-			$blue  = ord($samples[($offset + 2)]);
-		}
-
-		return (($red << 16) | ($green << 8) | $blue);
-	}//end colourAt()
-
-	/**
-	 * The filter names of an image's stream, in order.
-	 *
-	 * @param PDFObject $image The image XObject.
-	 *
-	 * @return list<string> The names, without slashes.
-	 */
-	private static function filters(PDFObject $image): array {
-		preg_match_all('/\/([A-Za-z0-9]+)/', (string)($image['Filter'] ?? ''), $matches);
-
-		return $matches[1];
-	}//end filters()
 
 	/**
 	 * A dictionary value, inline or behind a reference.

@@ -7354,6 +7354,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/PdfImageDecoder[.]php$'
         - type: directory
+          value: 'lib/Service/File/PdfImageRaster[.]php$'
+        - type: directory
           value: 'lib/Service/File/PdfImageUnreadableException[.]php$'
         - type: directory
           value: 'lib/Service/File/PdfPageBlanker[.]php$'

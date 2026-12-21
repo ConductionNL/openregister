@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
+#[UsesClass(\OCA\OpenRegister\Service\File\PdfImageRaster::class)]
 #[CoversClass(PdfImageBurner::class)]
 #[UsesClass(ImageBurner::class)]
 #[UsesClass(ImageRegion::class)]
