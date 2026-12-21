@@ -374,6 +374,7 @@ enforced in the query, not by filtering a wider result afterwards.
 - **THEN** the response MUST contain four rows
 - **AND** each row MUST carry its subject object's register, schema, uuid
   and display title
+- @e2e exclude inbox read logic with no screen of its own; asserted by phpunit:Service\Task\TaskInboxServiceTest::testOneRequestListsFourTasksEachWithItsOwnSubject
 
 #### Scenario: A pooled task is visible to the pool and to nobody else
 
@@ -382,6 +383,7 @@ enforced in the query, not by filtering a wider result afterwards.
 - **THEN** the member's response MUST include it
 - **AND** the non-member's response MUST NOT include it, and MUST NOT
   reveal its existence through the total
+- @e2e exclude inbox query logic with no screen of its own; asserted by phpunit:Db\TaskMapperQueriesTest::testAPooledTaskIsVisibleToThePoolAndToNobodyElse
 
 #### Scenario: Filtering happens in the datastore
 

@@ -444,6 +444,42 @@ class TaskMapperQueriesTest extends TestCase {
 	}//end testCountInboxReadsTheTotal()
 
 	/**
+	 * A pooled task is visible to the pool and to nobody else: for a caller
+	 * who is not an administrator the list AND the total carry the same
+	 * candidate-membership predicate, bound to that caller's own uid and
+	 * groups. A group member matches the pooled task's group candidate row;
+	 * a non-member (other groups, or none) cannot, and because the count is
+	 * narrowed identically the total does not betray the task either.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-pooled-task-is-visible-to-the-pool-and-to-nobody-else
+	 */
+	public function testAPooledTaskIsVisibleToThePoolAndToNobodyElse(): void {
+		$membershipOf = function (): array {
+			return array_values(array_filter($this->functions, static fn (string $sql): bool => str_contains($sql, 'openregister_task_candidates')));
+		};
+
+		$mapper = new TaskMapper(db: $this->connectionWith(rows: []));
+		$member = new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'pat', groupIds: ['reviewers'], scope: TaskInboxCriteria::SCOPE_ALL));
+		$mapper->findInbox(criteria: $member);
+		$listed = $membershipOf();
+		$this->assertCount(1, $listed, 'the list is narrowed by candidate membership');
+		$this->assertStringContainsString("`tc`.`kind` = 'group' AND `tc`.`ref` IN (:p)", $listed[0]);
+
+		$this->functions = [];
+		$mapper->countInbox(criteria: $member);
+		$this->assertSame($listed, $membershipOf(), 'the total is narrowed by the same predicate as the list');
+
+		// A caller in no group can only match a candidate row naming them.
+		$this->functions = [];
+		$mapper->countInbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'nina', scope: TaskInboxCriteria::SCOPE_ALL)));
+		$outsider = $membershipOf();
+		$this->assertCount(1, $outsider);
+		$this->assertStringNotContainsString("'group'", $outsider[0]);
+	}//end testAPooledTaskIsVisibleToThePoolAndToNobodyElse()
+
+	/**
 	 * countOverdueOpen is the inbox's overdue comparison without the inbox:
 	 * the SAME COALESCE over the effective deadline, plus the openness guard,
 	 * and no visibility predicate because a metrics scrape has no user.
