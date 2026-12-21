@@ -3,6 +3,9 @@
 # app's .github/workflow-sync.yml, and the next sync rewrites this file.
 name: Release
 
+# A push to main publishes an unstable build. Beta, rc and stable start from a
+# published GitHub release on the tag of a merged version bump; the type follows
+# from the tag.
 on:
   push:
     branches: [main]
@@ -22,7 +25,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/release.yml@91ab05ac0927ffe27eb6f7b25946a4e232c987fe
+    uses: ConductionNL/.github/.github/workflows/release.yml@de24ffed406b25b1fb1d6ab06deb28672ab464d7
     with:
       release-type: unstable
       branch-model: main
@@ -30,18 +33,14 @@ jobs:
       verify-vendor-deps: true
       vendor-check-paths: openai-php/client/src,theodo-group/llphant/src
       extra-rsync-excludes: --exclude='/.mailmap' --exclude='/ARCHITECTURE.md'
-    secrets:
-      FLEET_DISPATCH_TOKEN: ${{ secrets.FLEET_DISPATCH_TOKEN }}
-      NEXTCLOUD_SIGNING_KEY: ${{ secrets.NEXTCLOUD_SIGNING_KEY }}
-      NEXTCLOUD_SIGNING_CERT: ${{ secrets.NEXTCLOUD_SIGNING_CERT }}
-      NEXTCLOUD_APPSTORE_TOKEN: ${{ secrets.NEXTCLOUD_APPSTORE_TOKEN }}
+    secrets: inherit
 
   release:
     if: github.event_name == 'release'
     permissions:
       contents: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/release.yml@91ab05ac0927ffe27eb6f7b25946a4e232c987fe
+    uses: ConductionNL/.github/.github/workflows/release.yml@de24ffed406b25b1fb1d6ab06deb28672ab464d7
     with:
       release-type: >-
         ${{ contains(github.event.release.tag_name, '-beta.') && 'beta'
@@ -52,8 +51,4 @@ jobs:
       verify-vendor-deps: true
       vendor-check-paths: openai-php/client/src,theodo-group/llphant/src
       extra-rsync-excludes: --exclude='/.mailmap' --exclude='/ARCHITECTURE.md'
-    secrets:
-      FLEET_DISPATCH_TOKEN: ${{ secrets.FLEET_DISPATCH_TOKEN }}
-      NEXTCLOUD_SIGNING_KEY: ${{ secrets.NEXTCLOUD_SIGNING_KEY }}
-      NEXTCLOUD_SIGNING_CERT: ${{ secrets.NEXTCLOUD_SIGNING_CERT }}
-      NEXTCLOUD_APPSTORE_TOKEN: ${{ secrets.NEXTCLOUD_APPSTORE_TOKEN }}
+    secrets: inherit
