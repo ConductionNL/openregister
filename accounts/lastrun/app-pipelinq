@@ -1,1 +1,1 @@
-2026-12-21T04:33:43Z dd-8 main red fixed in pipelinq#5450 (ObjectEventSilence static run + APCu TTL on CI); 2 SIG units in pipelinq#5451
+2026-12-21T21:36:08Z cb-7 #5450 phpmd fixed; #5476 clears promotion #5452 reds (phpmd x5, psalm, eslint); #5477 10 scenarios linked

@@ -14,3 +14,54 @@
 2026-12-21T03:30:06Z cb-7 end contract-flag-args-1221 BooleanArgumentFlag: 39->39 (#16550: contract + OR callers; removal after app PRs)
 - 2026-12-21T03:30:06Z cb-7 run-end 16m(sandbox clock; wall time longer: composer install + 3 wide PHPUnit runs) reason:context-full (lane batch closed at a clean point; next batch is 15 app PRs, better from a fresh context) lanes:contract-flag-args-1221
 2026-12-21T04:14:07Z cb-7 start
+2026-12-21T04:42:55Z cb-7 end portal-boards-conduction-1220 READY portaliq#4829; stackiq#2906 draft
+2026-12-21T05:14:20Z cb-7 start
+2026-12-21T05:41:08Z cb-7 end app-dossiq green:no (packages request-budget misses, QUESTION queued) scenarios:unchanged perf:0 sig:33 units (dossiq#10173)
+- 2026-12-21T05:41:08Z cb-7 run-end 27m(sandbox clock; wall time longer: composer install + 3 full unit-suite runs + ~45 mutation runs) reason:context-full (pushed and noted at a clean point after 4 batches) lanes:app-dossiq (lost the coordinator lease race to dd-1)
+2026-12-21T06:13:59Z cb-7 start
+2026-12-21T06:54:02Z cb-7 end or-phpmd-coupling CouplingBetweenObjects: 5->0 on 5 classes (main total 205 outside baseline before; #16570)
+- 2026-12-21T06:54:02Z cb-7 run-end 41m reason:other: lane PR #16570 opened at 37m; the remaining free CBO classes need ctor-level redesigns (FileFormattingHandler, FacetHandler released) that do not fit the last minutes lanes:or-phpmd-coupling (lost the coordinator lease race to dd-1)
+2026-12-21T07:14:02Z cb-7 start
+2026-12-21T07:45:37Z cb-7 end perf-openregister items 1/1 (OR half of portaliq Portals [M]) PR 16575
+2026-12-21T07:54:48Z cb-7 end app-openregister green:main reds owned by #16540/#16572 scenarios:n/a (unit +7 tests) perf:0 sig:0
+2026-12-21T08:14:08Z cb-7 start
+2026-12-21T08:37:25Z cb-7 end portal-boards-commonground-1220 portaliq#4864 PtCredentials notes+head, PtInvoices billing button
+2026-12-21T08:44:22Z cb-7 end cov-integriq-n-z scenarios:110->107
+2026-12-21T08:45:31Z cb-7 end cov-dossiq-n-z scenarios:1052->1052 (leads only)
+- 2026-12-21T08:45:31Z cb-7 run-end 32m reason:other: about 40 min used; a third lane's setup and verified links do not fit in the last minutes lanes:portal-boards-commonground-1220(portaliq#4864),cov-integriq-n-z(integriq#4984),cov-dossiq-n-z(leads only)
+2026-12-21T08:47:13Z cb-7 end cov-dossiq-n-z scenarios:1052->1051 PR dossiq#10187
+- 2026-12-21T08:47:13Z cb-7 run-end 33m reason:other: supersedes the 08:45 run-end line (that one said 'about 40 min' but was at 32m); after it one more cov-dossiq-n-z link (dossiq#10187); the rest of the hour is too short to set up and verify another lane lanes:portal-boards-commonground-1220(portaliq#4864),cov-integriq-n-z(integriq#4984),cov-dossiq-n-z(dossiq#10187)
+2026-12-21T11:13:56Z cb-7 start
+2026-12-21T12:00:35Z cb-7 end or-phpmd-size ExcessiveClassComplexity: 51->49 (#16491)
+- 2026-12-21T12:00:35Z cb-7 run-end 46m reason:other: about 50 min used (composer install + full phpmd scan took the first half); one or-phpmd-size batch pushed, no time to set up another lane lanes:or-phpmd-size(openregister#16491)
+2026-12-21T12:14:42Z cb-7 start
+2026-12-21T12:36:53Z cb-7 end or-phpmd-coupling CouplingBetweenObjects: 5->0 on touched classes (#16595)
+2026-12-21T12:41:09Z cb-7 end or-phpmd-coupling CouplingBetweenObjects: 6->0 on touched classes (#16595)
+- 2026-12-21T12:41:09Z cb-7 run-end 27m reason:other: two passes on or-phpmd-coupling (one PR, 3 pushes, 6 classes); every other free lane is waiting or was found exhausted by another worker within the last 10 min (app-openregister, thematiq-css-consolidation), and the remaining CBO classes need constructor redesigns that do not fit the time left before the push limit lanes:or-phpmd-coupling(openregister#16595)
+2026-12-21T13:14:00Z cb-7 start
+2026-12-21T13:15:14Z cb-7 end coordinator dd OUT; 2 DECIDED, 1 HANDLED
+2026-12-21T13:16:21Z cb-7 end app-openregister no change (#16572 audit clean)
+2026-12-21T13:23:02Z cb-7 end app-portaliq portaliq#4882 schema-l10n 18->0
+- 2026-12-21T13:23:02Z cb-7 run-end ~30m(sandbox clock reset mid-run, uptime 9 min; real time longer) reason:other: coordinator pass (dd OUT, 2 DECIDED + correction) and app-portaliq goal 1 done (portaliq#4882); portaliq frontend checks all green locally, goals 2-3 owned by today's cov/perf workers, goal 4 needs a fresh PHP stack that does not fit the rest of the run lanes:coordinator,app-openregister(check only),app-portaliq(#4882)
+2026-12-21T15:18:21Z cb-7 start
+2026-12-21T15:58:02Z cb-7 end or-phpmd-size size rules: 2->0 on touched (AnnotationNotifier, HandoffService) #16491
+- 2026-12-21T15:58:02Z cb-7 run-end 48m reason:goal-done-time-up lanes:or-phpmd-size (lost race for or-phpmd-coupling)
+- 2026-12-21T15:58:10Z cb-7 run-end 41m reason:other: correction of the 48m line above (clock misread); next size class needs more than the ~4 min left before 45m lanes:or-phpmd-size
+2026-12-21T16:19:34Z cb-7 start
+2026-12-21T16:20:38Z cb-7 end coordinator decisions launchpad#4470 + OR unit ratchet
+2026-12-21T16:42:13Z cb-7 end app-openregister #16606 main-green (Modularity + 6 unit reds)
+- 2026-12-21T16:42:13Z cb-7 run-end ~50m reason:other: time used (coordinator pass + one app-openregister goal-1 PR; the next unit needs a fresh stack that does not fit) lanes:coordinator,app-openregister(#16606)
+2026-12-21T19:18:16Z cb-7 start
+2026-12-21T19:41:20Z cb-7 end portal-signin-logo-1221 READY portaliq#4891 + design-system#1588
+2026-12-21T19:42:16Z cb-7 end perf-learniq items 0/1 (status only; waits on learniq#3556)
+2026-12-21T19:42:57Z cb-7 end iafc-run-log-size recon only (notes in iafc/RESULTS.md)
+- 2026-12-21T19:50:14Z cb-7 run-end 32m reason:other: portal-signin-logo-1221 is finished: READY portaliq#4891 and design-system#1588. Locally green: 52 hydra gates, check:strict, build:site. Its CI sits queued. Every other priority 1-2 lane waits on the laptop or is leased. perf-learniq waits on learniq#3556. iafc-run-log-size needs a measured Jira run and the unmerged WP1a branch, so it got recon notes only (iafc/RESULTS.md) lanes:portal-signin-logo-1221,perf-learniq,iafc-run-log-size(recon)
+2026-12-21T20:19:14Z cb-7 start
+2026-12-21T20:58:25Z cb-7 end or-phpmd-size size: 6->0 on touched (#16491 a2dca689b)
+- 2026-12-21T20:58:25Z cb-7 run-end 39m reason:other: lane batch pushed and recorded; the next size class (~15 min each incl. tests) would not finish inside the run lanes:or-phpmd-size
+2026-12-21T21:19:27Z cb-7 start
+2026-12-21T21:36:08Z cb-7 end app-pipelinq green:fixes in #5450 #5476 (await CI) scenarios:2072->2062 perf:0 sig:6 classes
+- 2026-12-21T21:36:08Z cb-7 run-end 17m reason:context-full lanes:app-pipelinq
+2026-12-21T22:19:19Z cb-7 start
+2026-12-21T22:54:13Z cb-7 end or-phpmd-coupling-2 CouplingBetweenObjects: ImageRedactionService 20->0 on draft #16626 (edge-test blocked); 17 conflicting or-phpmd PRs merged with main
+2026-12-21T23:19:04Z cb-7 start

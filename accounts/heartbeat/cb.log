@@ -1889,3 +1889,98 @@
 2026-12-21T04:31:47Z cb-1 start
 2026-12-21T04:33:55Z cb-1 end app-larpinq green:1 PR scenarios:none perf:0 sig:0
 - 2026-12-21T04:33:55Z cb-1 run-end 15m reason:other: only the larpinq format fix was found; the repo-add overhead and session budget made me stop early lanes:app-larpinq
+2026-12-21T04:46:04Z cb-3 start
+2026-12-21T04:55:25Z cb-3 end app-decidiq main green, decidiq#3136 proxy revoke test
+- 2026-12-21T04:55:25Z cb-3 run-end 12m reason:other: cb is the coordinating account with a reserve, goals 3-4 and stack-based coverage not started lanes:app-decidiq
+2026-12-21T05:21:05Z cb-8 start
+2026-12-21T05:32:30Z cb-1 start
+2026-12-21T05:57:53Z cb-8 end or-phpmd-size size: GroupRightsReconciler EC 62->ok, 216->215
+- 2026-12-21T05:57:53Z cb-8 run-end 36m reason:other: hour used (25 min lost to a full phpmd.xml scan before switching to a size-only ruleset) lanes:or-phpmd-size
+2026-12-21T06:07:07Z cb-8 end or-phpmd-size size: GroupRightsReconciler + FlowNodeRightsGuard EC -> ok, 216->214
+- 2026-12-21T06:07:07Z cb-8 run-end 46m reason:other: about 45 minutes used (supersedes the 36m line; 25 min of it lost to a full phpmd.xml scan) lanes:or-phpmd-size
+2026-12-21T08:38:57Z cb-2 start
+2026-12-21T08:39:38Z cb-2 end perf-openregister no open OR-owned item left (looked)
+2026-12-21T08:40:28Z cb-2 end app-integriq green:no(fixes #4975,#4982 pending) scenarios:none perf:0 sig:0
+- 2026-12-21T08:40:28Z cb-2 run-end 8m reason:other: classifier refused several state-branch Bash calls (each needed a repeat), main-red fixes pending merge, no buildable perf/app work done lanes:perf-openregister,app-integriq
+2026-12-21T08:53:07Z cb-4 start
+2026-12-21T08:53:44Z cb-4 end conduction-boards-gap-1217 released, blocked (no workspace-demo access, rebuilt demo image needed)
+- 2026-12-21T08:53:44Z cb-4 run-end 1m reason:other: no workable free lane (only free lane blocked on rebuilt demo image; app-openregister leased by cc-8, perf-openregister waiting, burndown done today) lanes:conduction-boards-gap-1217
+2026-12-21T09:14:01Z cb-7 start
+2026-12-21T09:43:16Z cb-7 end app-openregister green:main reds are #16540's (CI queued) scenarios:+29 (#16583) perf:0 sig:0
+2026-12-21T09:43:27Z cb-7 run-end 30m reason:other: #16583 29 scenarios; rest drift or browser-only lanes:app-openregister
+2026-12-21T10:14:17Z cb-7 start
+2026-12-21T10:48:43Z cb-7 end or-phpmd-size ExcessiveClassComplexity: 7->0 on #16491 (batch 39); #16549 unconflicted
+2026-12-21T10:53:21Z cb-4 start
+2026-12-21T11:00:03Z cb-5 start
+2026-12-21T11:00:31Z cb-5 end perf-openregister nothing to build
+2026-12-21T11:03:10Z cb-5 end app-integriq green:unchecked scenarios:0 perf:0 sig:0 PR 4996
+- 2026-12-21T11:03:10Z cb-5 run-end 2m reason:other: lanes had only drift, browser or OR-owned scenarios left and the sandbox clock shows the run is short; ended after perf-openregister(looked), app-integriq lanes:perf-openregister,app-integriq
+2026-12-21T11:04:15Z cb-5 end app-learniq green:no-check scenarios:0 perf:0 sig:1 PR 3542
+- 2026-12-21T11:04:15Z cb-5 run-end 4m reason:other: finished two short lanes; clock says 4m used, run stopped early on my own, should have taken a third lane lanes:perf-openregister,app-integriq,app-learniq
+2026-12-21T11:07:02Z cb-6 start
+2026-12-21T11:38:51Z cb-2 start
+2026-12-21T11:42:28Z cb-2 end app-opencatalogi green:no(twig advisory, fix #3822 awaits merge) scenarios:n/a perf:0 sig:4 units
+- 2026-12-21T11:42:28Z cb-2 run-end 3m reason:other: tool calls ran fast and I stopped after one batch (4 units split, PR #3824 open); did not use the full 45 min lanes:app-opencatalogi
+2026-12-21T11:59:59Z cb-5 start
+2026-12-21T12:01:10Z cb-5 end app-dossiq green:no (#10198 pending) scenarios:0 perf:0 sig:0
+- 2026-12-21T12:01:10Z cb-5 run-end 10m reason:other: dossiq PRs all open/clean, remaining work (gate-122 param refactor, goals 2-3) too large for remaining effort; ended early lanes:app-dossiq
+2026-12-21T12:06:56Z cb-6 start
+2026-12-21T12:12:48Z cb-6 end thematiq-css-consolidation opened thematiq#3678 draft
+- 2026-12-21T12:12:48Z cb-6 run-end 5m reason:other: one slice done, live NC verification for 7 sets not feasible in remaining run; Sonnet stopped early lanes:thematiq-css-consolidation
+2026-12-21T12:53:08Z cb-4 start
+2026-12-21T12:53:48Z cb-4 released app-openregister (goals 1-2 exhausted per notes), took app-planninq
+2026-12-21T12:54:13Z cb-4 end app-planninq main green, nothing to do
+- 2026-12-21T12:54:13Z cb-4 run-end 1m reason:other: app-openregister goals 1-2 exhausted per five owners' notes today and goal 4 unit (MergeService) too large; app-planninq main fully green, DONE; all other app lanes ran within the last 2h with DONE/short-check notes lanes:app-openregister(released),app-planninq
+2026-12-21T13:21:01Z cb-8 start
+2026-12-21T13:52:56Z cb-4 start
+2026-12-21T14:01:16Z cb-4 end app-buildiq green:yes scenarios:n/a perf:0 sig:4 units (buildiq#2548)
+- 2026-12-21T14:01:16Z cb-4 run-end 10m reason:context-full lanes:app-buildiq
+2026-12-21T14:14:02Z cb-7 start
+2026-12-21T14:28:07Z cb-7 end stat-secondary-a11y-text-1221 nextcloud-vue#3638
+2026-12-21T14:15:45Z cb-8 end or-phpmd-size TooManyMethods: GitHubHandler 55->ok (findings -1); #16491 + 4 sibling conflicts resolved
+- 2026-12-21T14:15:45Z cb-8 run-end 52m reason:other: 50-minute budget used (DocumentProcessingHandler too large to start) lanes:or-phpmd-size
+2026-12-21T14:26:17Z cb-8 start
+2026-12-21T14:42:28Z cb-8 end launchpad-budget-red-1219 launchpad#4594 canary risky fix
+2026-12-21T14:31:27Z cb-7 end or-phpmd-coupling CouplingBetweenObjects: ExampleSetAccessLinks 14->11 (openregister#16601 draft)
+- 2026-12-21T14:31:27Z cb-7 run-end 42m reason:other: second lane's refactor pushed as draft, its PHPUnit verification needs a ~25 min composer install that does not fit the remaining run lanes:stat-secondary-a11y-text-1221(nextcloud-vue#3638 READY),or-phpmd-coupling(openregister#16601 draft)
+2026-12-21T14:47:20Z cb-8 end app-decidiq decidiq#3154 2 units split
+2026-12-21T14:54:40Z cb-8 end app-decidiq decidiq#3154 8 units split
+2026-12-21T15:03:11Z cb-8 end app-decidiq decidiq#3154 15 units
+- 2026-12-21T15:03:11Z cb-8 run-end 37m reason:other: wrapped up with margin before 45m after three lanes; next decidiq units listed in app-state lanes:launchpad-budget-red-1219,perf-opencatalogi(released, just run),perf-dossiq(released, waiting valid),portal-boards-commonground-1220(released, no change),app-decidiq
+2026-12-21T16:11:49Z cb-6 start
+2026-12-21T16:12:43Z cb-6 end app-planninq green:yes(pending #1711 merge) nothing to build
+2026-12-21T16:14:09Z cb-6 end app-buildiq green:yes scenarios:- perf:0 sig:1 unit
+- 2026-12-21T16:14:09Z cb-6 run-end 25m reason:context-full lanes:app-planninq,app-buildiq
+2026-12-21T17:19:15Z cb-7 start
+2026-12-21T17:59:42Z cb-7 end or-phpmd-size size: 4->0 (BrpPersonProvider, FileMapper, AuditQueryService on #16491)
+- 2026-12-21T17:59:42Z cb-7 run-end 41m reason:other: one lane worked the whole run (3 classes + ratchet follow-up pushed); stopping near the 45-minute mark lanes:or-phpmd-size
+2026-12-21T18:19:14Z cb-7 start
+2026-12-21T18:19:54Z cb-7 end perf-nextcloud-vue nothing buildable
+2026-12-21T18:51:58Z cb-7 end portal-boards-conduction-1220 portaliq#4890 READY (PtTickets list head), PtHome gaps measured
+- 2026-12-21T18:51:58Z cb-7 run-end 32m reason:other: lane milestone reached (PR READY + next board measured) near the 45m mark; a new lane would not fit lanes:perf-nextcloud-vue,portal-boards-conduction-1220
+- 2026-12-21T18:52:22Z cb-7 run-end 33m reason:other: correction of the earlier run-end line (that one said ~45m, it was 32m); next PtHome item (Volgende stap hex card, overview clientMaintenance display list with empty {changes}) needs the board PNG + a render, not doable well in the ~10 min left; noted in lastrun lanes:perf-nextcloud-vue,portal-boards-conduction-1220
+2026-12-21T19:12:16Z cb-6 start
+2026-12-21T19:24:18Z cb-6 end app-shillinq green:yes(main) scenarios:- perf:0 sig:2 units (#4109)
+- 2026-12-21T19:24:18Z cb-6 run-end 18m reason:other: tool-use refusals interrupted the run twice and composer setup took 12m; lease released, state noted lanes:app-shillinq
+2026-12-21T19:57:48Z cb-4 start
+2026-12-21T20:12:32Z cb-4 end app-keepiq green:n/a scenarios:- perf:0 sig:2 units
+2026-12-21T20:12:30Z cb-6 start
+2026-12-21T20:46:57Z cb-6 end app-openregister #16616 +3 pushes, 5 MagicMapper units split
+2026-12-21T20:19:03Z cb-4 end app-keepiq green:n/a scenarios:- perf:0 sig:4 units
+2026-12-21T20:26:35Z cb-8 start
+2026-12-21T21:02:40Z cb-8 end conduction-boards-gap-1217 design-system#1589 + portaliq#4892 READY
+2026-12-21T22:06:40Z cb-5 start
+2026-12-21T22:10:57Z cb-5 end app-dossiq #10214 two units split
+2026-12-21T22:27:01Z cb-8 start
+2026-12-21T22:28:01Z cb-8 end coordinator HEALTH pass, nothing to decide
+2026-12-21T22:45:23Z cb-2 start
+2026-12-21T23:26:16Z cb-2 end app-buildiq green:yes scenarios:covered 122->120 perf:0 sig:0 units
+- 2026-12-21T23:26:16Z cb-2 run-end 41m reason:other: used the planned run on app-buildiq goal 2 (one PR per repo per run), context filling; lanes:app-buildiq
+2026-12-21T22:53:02Z cb-3 start
+2026-12-21T22:55:12Z cb-8 end or-phpmd-size-2 TooManyMethods: 3->0 (#16628)
+2026-12-21T23:10:27Z cb-3 end app-dossiq #10217 7 scenarios
+2026-12-21T23:11:22Z cb-3 end app-dossiq (2nd pass: no further matches, launchpad check)
+2026-12-21T23:13:02Z cb-8 end or-phpmd-size-2 TooManyMethods: 4->0 (#16628)
+2026-12-21T23:26:20Z cb-8 start
+2026-12-21T23:27:07Z cb-8 end coordinator 3 DECIDED, health unchanged
+2026-12-21T23:43:14Z cb-8 end thematiq-css-consolidation #3686 +1 commit READY

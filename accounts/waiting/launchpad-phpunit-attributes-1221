@@ -1,0 +1,1 @@
+2026-12-21T18:16:23Z rn-4 local PHPUnit on launchpad#4600: 8127 tests = main's; fixed 3 import/dup defects found (pushed). Waits on CI + merge, then step 3 (phpunit ^13); composer install works here via composer-local --prefer-source (~10 min)

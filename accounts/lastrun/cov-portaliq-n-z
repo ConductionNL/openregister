@@ -1,1 +1,1 @@
-2026-12-21T04:30:37Z dd-2 portaliq#4841 40 n-z scenarios linked (534->494), site-inbox-split + header-tools-actions wired into check:specs
+2026-12-21T20:48:06Z cb-2 portaliq#4893 (feature/cov-portaliq-n-z-1221-cb2 -> feature/test-coverage, non-draft): 6 portal-contribution-contract scenarios linked + new other-portal-layout-defaults spec (mutation-checked); gate-19 uncovered 460->455. Next: 'Another portal ...' remainder, 'A page the resident is not offered', site-look/site-chrome board renders.

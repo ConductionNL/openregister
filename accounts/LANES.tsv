@@ -520,8 +520,8 @@ integriq-google-oauth-app-help-1220	1	app-lanes/prompts/integriq-google-oauth-ap
 system-operation-contract-1220	1	app-lanes/prompts/system-operation-contract-1220.md	LANE=system-operation-contract-1220	opus
 widget-lines-1220	1	app-lanes/prompts/widget-lines-1220.md	LANE=widget-lines-1220 REPO=nextcloud-vue	opus
 tasks-order-by-due-1220	1	app-lanes/prompts/tasks-order-by-due-1220.md	LANE=tasks-order-by-due-1220 REPO=launchpad	opus
-# paused 21 Dec 03:50Z (10 conflicting OR phpmd PRs): or-phpmd-coupling-2	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-coupling-2 RULES=CouplingBetweenObjects	any
-# paused 21 Dec 03:50Z (10 conflicting OR phpmd PRs): or-phpmd-size-2	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-size-2 RULES=ExcessiveClassComplexity,TooManyMethods,TooManyPublicMethods	any
+or-phpmd-coupling-2	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-coupling-2 RULES=CouplingBetweenObjects	any
+or-phpmd-size-2	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-size-2 RULES=ExcessiveClassComplexity,TooManyMethods,TooManyPublicMethods	any
 thematiq-search-focus-1220	1	app-lanes/prompts/thematiq-search-focus-1220.md	LANE=thematiq-search-focus-1220 REPO=thematiq	opus
 cov-dossiq-a-m	3	app-lanes/prompts/cov-split.md	LANE=cov-dossiq-a-m REPO=dossiq RANGE=a-m	any
 cov-dossiq-n-z	3	app-lanes/prompts/cov-split.md	LANE=cov-dossiq-n-z REPO=dossiq RANGE=n-z	any
@@ -550,3 +550,27 @@ launchpad-widget-put-stale-1221	1	app-lanes/prompts/launchpad-widget-put-stale-1
 contract-flag-args-1221	1	app-lanes/prompts/contract-flag-args-1221.md	LANE=contract-flag-args-1221	opus
 release-template-published-1221	10	app-lanes/prompts/release-template-published-1221.md	LANE=release-template-published-1221	any
 launchpad-main-green-moremenu-1221	1	app-lanes/prompts/launchpad-main-green-moremenu-1221.md	LANE=launchpad-main-green-moremenu-1221	any
+widget-title-lines-1221	1	app-lanes/prompts/widget-title-lines-1221.md	LANE=widget-title-lines-1221	any
+composer-advisories-1221	1	app-lanes/prompts/composer-advisories-1221.md	LANE=composer-advisories-1221	any
+vandaag-cloud-polish-1221	1	app-lanes/prompts/vandaag-cloud-polish-1221.md	LANE=vandaag-cloud-polish-1221	any
+gate67-contracts-sync-1221	1	app-lanes/prompts/gate67-contracts-sync-1221.md	LANE=gate67-contracts-sync-1221 REPO=.github	any
+stat-secondary-a11y-text-1221	1	app-lanes/prompts/stat-secondary-a11y-text-1221.md	LANE=stat-secondary-a11y-text-1221	any
+portal-signin-1221	1	app-lanes/prompts/portal-signin-1221.md	LANE=portal-signin-1221	opus
+# withdrawn 21 Dec (Ruben: no cutover; Jira and Tempo run in sync in January, then are switched off): jira-cutover-runbook-1221	1	app-lanes/prompts/jira-cutover-runbook-1221.md	LANE=jira-cutover-runbook-1221	opus
+dependabot-majors-1221	3	app-lanes/prompts/dependabot-majors-1221.md	LANE=dependabot-majors-1221	any
+launchpad-phpunit-attributes-1221	20	app-lanes/prompts/launchpad-phpunit-attributes-1221.md	LANE=launchpad-phpunit-attributes-1221 REPO=launchpad	any
+iafc-merge-train	2	app-lanes/prompts/iafc-merge-train.md	LANE=iafc-merge-train	opus
+iafc-wp1a-sync-run	3	app-lanes/prompts/iafc-wp1a-sync-run.md	LANE=iafc-wp1a-sync-run	opus
+iafc-wp2-webhook-verify	3	app-lanes/prompts/iafc-wp2-webhook-verify.md	LANE=iafc-wp2-webhook-verify	opus
+iafc-wp14-sync-nodes	3	app-lanes/prompts/iafc-wp14-sync-nodes.md	LANE=iafc-wp14-sync-nodes	opus
+iafc-wp15-tokens	3	app-lanes/prompts/iafc-wp15-tokens.md	LANE=iafc-wp15-tokens	opus
+iafc-wp8-substeps	3	app-lanes/prompts/iafc-wp8-substeps.md	LANE=iafc-wp8-substeps	opus
+iafc-wp11-mapping	3	app-lanes/prompts/iafc-wp11-mapping.md	LANE=iafc-wp11-mapping	opus
+iafc-iq-sync-fixes	3	app-lanes/prompts/iafc-iq-sync-fixes.md	LANE=iafc-iq-sync-fixes	opus
+iafc-wp18-flow-screens	3	app-lanes/prompts/iafc-wp18-flow-screens.md	LANE=iafc-wp18-flow-screens	opus
+iafc-or-hygiene	4	app-lanes/prompts/iafc-or-hygiene.md	LANE=iafc-or-hygiene	opus
+stat-region-name-1221	1	app-lanes/prompts/stat-region-name-1221.md	LANE=stat-region-name-1221	any
+iafc-run-log-size	3	app-lanes/prompts/iafc-run-log-size.md	LANE=iafc-run-log-size	opus
+portal-signin-logo-1221	1	app-lanes/prompts/portal-signin-logo-1221.md	LANE=portal-signin-logo-1221	opus
+iafc-eboekhouden	3	app-lanes/prompts/iafc-eboekhouden.md	LANE=iafc-eboekhouden	opus
+iafc-synced-notes	3	app-lanes/prompts/iafc-synced-notes.md	LANE=iafc-synced-notes	opus

@@ -22,3 +22,54 @@
 2026-12-21T03:53:30Z cb-4 start
 2026-12-21T03:57:31Z cb-4 end app-openregister green:unknown scenarios:none perf:0 sig:0 (7 PRs unblocked, 5+ still dirty)
 - 2026-12-21T03:57:31Z cb-4 run-end 48m reason:other: scope is openregister only, rest of the dirty PRs need semantic conflict work that did not fit; notes in app-state lanes:app-openregister
+2026-12-21T04:52:58Z cb-4 start
+2026-12-21T05:01:30Z cb-4 end app-buildiq green:main CI queued scenarios:none perf:0 sig:2 units
+- 2026-12-21T05:01:30Z cb-4 run-end 25m reason:other: context budget of this session spent on setup; 2 units done, remaining need public-interface changes lanes:app-buildiq
+2026-12-21T05:53:30Z cb-4 start
+2026-12-21T05:55:51Z cb-4 end app-openregister short pass: drift notes only, no push
+- 2026-12-21T05:55:51Z cb-4 run-end 5m reason:other: sandbox clock shows 5 min; chosen specs (computed-fields, content-versioning, rbac-zaaktype) turned out to be spec drift with no code to test, noted in app-state; GitHub scope is openregister only, so other app lanes unreachable lanes:app-openregister
+2026-12-21T07:53:16Z cb-4 start
+2026-12-21T07:54:26Z cb-4 end perf-openregister items 0/0 docblock PR
+- 2026-12-21T07:54:26Z cb-4 run-end 8m reason:other: only OR-owned perf work was a stale docblock; remaining free lanes need a stack build, ended after one small PR lanes:perf-openregister
+2026-12-21T09:53:00Z cb-4 start
+- 2026-12-21T10:03Z cb-4 run-end 11m reason:other: remaining app-openregister coverage is spec drift or needs Jest/Playwright/PhpSpreadsheet (no free unit-testable scenario left worth linking); every other app-* lane leased or just run lanes:app-openregister
+2026-12-21T10:03:00Z cb-4 end app-openregister green:main CI unchanged scenarios:covered 1124->1119 perf:0 sig:0
+2026-12-21T11:18:47Z cb-4 end app-dossiq dossiq#10197 21 units to <=15 NLOC in 3 files
+- 2026-12-21T11:18:47Z cb-4 run-end 25m reason:other: stopped after one goal-4 batch on app-dossiq, effort limit of this sonnet run; no free lane left unworked deliberately lanes:app-dossiq
+2026-12-21T11:52:54Z cb-4 start
+2026-12-21T12:06:45Z cb-4 end app-versioniq green:yes scenarios:covered 90.0->91.9% perf:0 sig:0
+2026-12-21T12:19:23Z cb-4 end app-portaliq green:yes scenarios:covered 482->474 uncovered perf:0 sig:0
+- 2026-12-21T12:32:38Z cb-4 run-end 41m reason:other: second lane done at 40m, state-branch fetches stalled for ~10m (bad pack header, fixed by fetch --depth=30), no time left for a third app lanes:app-versioniq,app-portaliq
+2026-12-21T14:59:16Z cb-4 start
+2026-12-21T15:02:23Z cb-4 end app-humaniq green:fix PR #1660
+2026-12-21T15:08:40Z cb-4 end app-pipelinq green:fix PR #5473, promotion merged-main 51862e3c
+2026-12-21T15:11:06Z cb-4 end app-buildiq sig:1 unit (fromFlowRun)
+2026-12-21T15:20:00Z cb-4 end app-hermiq sig:6 units #2530; WITHDRAWN #2469
+2026-12-21T15:33:01Z cb-4 end app-opencatalogi sig:8 splits (#3827) green:n/a
+- 2026-12-21T15:33:01Z cb-4 run-end 33m reason:context-full lanes:app-versioniq(released),app-humaniq(#1660),app-pipelinq(#5473+promotion unblocked),app-planninq(#1711 already open),app-buildiq(#2548),app-hermiq(#2530),app-opencatalogi(#3827)
+2026-12-21T15:58:18Z cb-4 start
+2026-12-21T16:19:17Z cb-4 end app-shillinq green:n/a scenarios:n/a perf:0 sig:2 units (#4106)
+- 2026-12-21T16:19:17Z cb-4 run-end 33m reason:other: shillinq composer install took ~15 min of the run; budget used lanes:app-versioniq(released, nothing buildable),app-shillinq(#4106)
+2026-12-21T16:58:30Z cb-4 start
+2026-12-21T17:57:33Z cb-4 start
+2026-12-21T18:09:51Z cb-4 end app-keepiq green:promotion reds fixed by #2369 (open) scenarios:- perf:0 sig:6 units (#2374)
+2026-12-21T18:10:02Z cb-4 start app-filinq
+2026-12-21T18:30:15Z cb-4 end app-keepiq green:promotion reds fixed by #2369 (open) scenarios:- perf:0 sig:6 units (#2374)
+2026-12-21T18:30:15Z cb-4 end app-filinq green:promotion reds fixed in #3002 scenarios:- perf:0 sig:0
+- 2026-12-21T18:30:15Z cb-4 run-end 25m reason:other: state-branch fetch stalled (index-pack) for ~6 min, used a fresh shallow clone to push; filinq lane closed, remaining time left unused lanes:app-keepiq,app-filinq
+2026-12-21T18:57:45Z cb-4 start
+2026-12-21T18:58:21Z cb-4 end app-planninq main green except central release workflow, nothing to do
+2026-12-21T19:03:09Z cb-4 end app-portaliq green:yes (main no failed checks) scenarios:508->507 perf:0 sig:0
+- 2026-12-21T19:03:09Z cb-4 run-end 8m reason:context-full (big package.json/PERF-HANDOFF outputs); remaining portaliq work needs a Playwright stack or a design choice lanes:app-planninq,app-portaliq
+2026-12-21T20:57:25Z cb-4 start
+2026-12-21T20:57:56Z cb-4 end thematiq-css-consolidation waiting on thematiq#3681
+2026-12-21T21:16:44Z cb-4 end app-openregister green:n/a scenarios:n/a perf:0 sig:4 units
+- 2026-12-21T21:16:44Z cb-4 run-end 19m reason:other: first lane waiting on thematiq#3681, one openregister refactor batch pushed (#16616) lanes:thematiq-css-consolidation,app-openregister
+2026-12-21T21:40:43Z cb-4 end app-openregister green:n/a scenarios:n/a perf:0 sig:8 units
+- 2026-12-21T21:40:43Z cb-4 run-end 43m reason:other: thematiq lane waiting, 3 openregister MagicMapper batches pushed lanes:thematiq-css-consolidation,app-openregister
+2026-12-21T21:59:01Z cb-4 start
+2026-12-21T21:59:29Z cb-4 end app-planninq green:yes nothing
+2026-12-21T22:05:27Z cb-4 end app-filinq green:yes scenarios:n/a perf:0 sig:3 units
+- 2026-12-21T22:05:27Z cb-4 run-end 31m reason:other: free lanes taken were small (planninq done, filinq remaining units hard); PR opened lanes:app-planninq,app-filinq
+2026-12-21T22:59:51Z cb-4 start
+2026-12-21T23:32:53Z cb-4 end app-stackiq green:unknown(main CI queued) scenarios:none perf:0 sig:34 units

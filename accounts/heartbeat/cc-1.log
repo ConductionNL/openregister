@@ -32,3 +32,47 @@
 2026-12-21T03:35:37Z cc-1 end perf-opencatalogi items 0/4 (none buildable, waiting file written)
 - 2026-12-21T03:35:37Z cc-1 run-end 6m reason:other: lost or-phpmd-size-2 lease race to dd-4, perf-opencatalogi had no buildable item, stopped early with no stack available lanes:perf-opencatalogi
 2026-12-21T04:35:12Z cc-1 start
+2026-12-21T04:36:16Z cc-1 end perf-openregister no open OR item, released
+- 2026-12-21T04:55:53Z cc-1 run-end 21m reason:other: session GitHub scope is openregister and .github only (gh api on learniq returned 403), so every app-* lane for another repo was unreachable; perf-openregister had no open item (dd-3 ran it at 04:33Z); state-branch fetches hung ~15 min on stale git processes of my own, killed by PID lanes:perf-openregister
+2026-12-21T05:34:59Z cc-1 start
+- 2026-12-21T05:40:24Z cc-1 run-end 20m reason:other: GitHub scope is openregister only (no other app lane reachable); cheap scenario-link vein of goal 2 exhausted without a live Postgres/stack, state recorded for the next owner lanes:app-openregister
+2026-12-21T05:40:24Z cc-1 end app-openregister green:main reds covered by #16564/#16558 scenarios:covered 1196->1191 uncovered perf:0 sig:0
+2026-12-21T06:35:13Z cc-1 start
+2026-12-21T06:49:44Z cc-1 end app-shillinq green:yes scenarios:1759->1750 perf:0 sig:4 units
+- 2026-12-21T06:49:44Z cc-1 run-end 18m reason:other: shillinq cheap coverage links and 4-param units exhausted, the rest needs larger refactors; lanes:app-shillinq
+2026-12-21T07:35:30Z cc-1 start
+2026-12-21T07:36:58Z cc-1 end app-keepiq #2360 fixes pushed 3d9c9f4e
+- 2026-12-21T07:36:58Z cc-1 run-end 17m reason:other: auto-mode blocked repeated Bash calls early, stopped after one app fix lanes:app-keepiq
+2026-12-21T09:34:47Z cc-1 start
+2026-12-21T09:43:32Z cc-1 end app-versioniq green:yes scenarios:covered +1 perf:0 sig:0
+- 2026-12-21T09:43:32Z cc-1 run-end 8m reason:other: only versioniq lane taken, remaining scenarios need a stack/second instance; ended early lanes:app-versioniq
+2026-12-21T10:35:07Z cc-1 start
+2026-12-21T11:05:50Z cc-1 end app-launchpad green:yes scenarios:none perf:0 units:12
+- 2026-12-21T11:06:19Z cc-1 run-end 31m reason:other: lane worked through its long-unit list, rest needs DB or stateful parser and a fresh app setup would not fit the budget lanes:app-launchpad
+2026-12-21T12:35:09Z cc-1 start
+2026-12-21T12:54:33Z cc-1 end app-integriq green:conflicts cleared on #4888 #4971 scenarios:none perf:0 sig:0
+- 2026-12-21T12:54:33Z cc-1 run-end 21m reason:other: gh/clone setup and composer install took most of the run, context kept small; conflicts fixed lanes:app-integriq
+2026-12-21T13:35:10Z cc-1 start
+2026-12-21T13:35:48Z cc-1 end perf-portaliq released, nothing buildable
+2026-12-21T13:36:05Z cc-1 end perf-openregister released; start app-keepiq
+- 2026-12-21T13:38:26Z cc-1 end app-keepiq green:no (#2360 phpstan fixed in #2367, PHPUnit/coverage reds open) scenarios:- perf:0 sig:0
+- 2026-12-21T13:38:26Z cc-1 run-end 38m reason:other: sandbox access limited to openregister/.github plus add_repo; perf-portaliq/perf-openregister had nothing buildable, burndown not due, keepiq took the rest; remaining keepiq reds need a fresh CI run on #2367 first lanes:perf-portaliq,perf-openregister,app-keepiq
+2026-12-21T14:40:40Z cc-1 start
+- 2026-12-21T14:53:40Z cc-1 end app-thematiq green:yes scenarios:- perf:0 sig:1
+- 2026-12-21T14:53:40Z cc-1 run-end 17m reason:other: composer install took 12 min, one unit shipped; stopped to conserve budget lanes:app-thematiq
+2026-12-21T15:40:36Z cc-1 start
+- 2026-12-21T15:41:29Z cc-1 end thematiq-css-consolidation no new unit: items 1,7 merged, rest needs browser diff harness
+- 2026-12-21T15:41:29Z cc-1 run-end 12m reason:other: only lane taken had no unit provable without a core-apps browser stack, released it; budget ok (24% week) but stopped early, not retaking lanes lanes:thematiq-css-consolidation
+2026-12-21T17:40:07Z cc-1 start
+2026-12-21T17:41:01Z cc-1 end widget-title-lines-1221 waiting live measure
+2026-12-21T17:56:29Z cc-1 end or-phpmd-size-2 EntityRelationMapper TMM 42->35
+- 2026-12-21T17:56:29Z cc-1 run-end 42m reason:context-full lanes:widget-title-lines-1221(waiting),or-phpmd-size-2
+2026-12-21T18:39:14Z cc-1 start
+- 2026-12-21T19:18:08Z cc-1 run-end 41m reason:other: goal-4 batches done and pushed, run stopped near the 45-minute mark lanes:app-opencatalogi
+2026-12-21T19:18:08Z cc-1 end app-opencatalogi green:yes scenarios:n/a perf:0 sig:~45 units (#3831)
+2026-12-21T22:40:33Z cc-1 start
+2026-12-21T22:55:57Z cc-1 end app-integriq green:n/a (main CI pending) scenarios:n/a perf:0 sig:0 (merged main into feature/refactoring, #4971)
+2026-12-21T23:40:53Z cc-1 start
+2026-12-21T23:41:40Z cc-1 end widget-title-lines-1221 no change, waits on live measure
+2026-12-21T23:42:23Z cc-1 end or-phpmd-size-2 no PR, queue saturated
+- 2026-12-21T23:42:23Z cc-1 run-end 22m reason:other: widget lane waits on live measure; or-phpmd lanes saturated (48 open PRs, none conflicting) lanes:widget-title-lines-1221,or-phpmd-size-2

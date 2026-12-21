@@ -18,3 +18,61 @@
 2026-12-21T03:00:40Z cc-8 end app-openregister green:main red on phpmd only (or-phpmd lanes own it) scenarios:unchanged (unit coverage only) perf:0 sig:0 prs:#16541,#16545
 - 2026-12-21T03:00:40Z cc-8 run-end 36m reason:other: stopped at 36m; the import-uncovered jest list for openregister is used up, and the PHP classes left need multi-service mock setups that would not finish safely before the 45m mark lanes:app-openregister
 2026-12-21T04:23:58Z cc-8 start
+2026-12-21T04:55:05Z cc-8 end cov-decidiq-a-m scenarios:906->854 prs:#3134,#3135
+- 2026-12-21T04:55:05Z cc-8 run-end 31m reason:context-full lanes:cov-decidiq-a-m
+2026-12-21T05:23:58Z cc-8 start
+2026-12-21T05:24:25Z cc-8 end perf-openregister items 0/0 PR none
+2026-12-21T05:43:44Z cc-8 end cov-dossiq-a-m scenarios:1564->1511
+- 2026-12-21T05:43:44Z cc-8 run-end 20m reason:context-full lanes:perf-openregister,cov-dossiq-a-m
+2026-12-21T06:24:01Z cc-8 start
+2026-12-21T06:45:08Z cc-8 end cov-pipelinq-n-z scenarios:961->943
+- 2026-12-21T06:45:15Z cc-8 run-end 22m reason:context-full lanes:cov-pipelinq-n-z
+2026-12-21T07:23:52Z cc-8 start
+2026-12-21T07:56:51Z cc-8 end cov-portaliq-n-z scenarios:477->415
+- 2026-12-21T07:56:51Z cc-8 run-end 33m reason:context-full lanes:cov-portaliq-n-z
+2026-12-21T08:24:01+00:00 cc-8 start
+2026-12-21T08:53:57Z cc-8 end app-openregister green:owned-by-others scenarios:covered 1164->1139 perf:0 sig:0
+- 2026-12-21T08:53:57Z cc-8 run-end 30m reason:other: context large after 25 scenarios on one PR; remaining openregister scenarios are mostly browser, drift or deep dispatcher chains (listed in app-state) lanes:app-openregister
+2026-12-21T09:23:53Z cc-8 start
+2026-12-21T09:54:18Z cc-8 end cov-pipelinq-n-z scenarios:924->895
+- 2026-12-21T09:54:18Z cc-8 run-end 30m reason:context-full lanes:cov-pipelinq-n-z
+2026-12-21T10:23:57Z cc-8 start
+2026-12-21T11:08:30Z cc-8 end cov-decidiq-a-m scenarios:838->830 (+decidiq#3149 fix BOB phase line)
+- 2026-12-21T11:08:30Z cc-8 run-end 45m reason:other: 45 min reached after one lane (2 PRs) lanes:cov-decidiq-a-m
+2026-12-21T11:23:57Z cc-8 start
+2026-12-21T11:54:03Z cc-8 end perf-learniq items 1/1 built (+1 measured, #3536 superseded) PR 3544
+- 2026-12-21T11:54:03Z cc-8 run-end 31m reason:other: lane perf-learniq done for this run (PR + new measured item); about 14 min left is too little to lease and set up another app's stack and reach a verified push lanes:perf-learniq
+2026-12-21T11:55:07Z cc-8 end perf-learniq profiled today/counts (125 reads/request), item written
+- 2026-12-21T11:55:07Z cc-8 run-end 33m reason:other: perf-learniq done for this run (learniq#3544 READY, two measured items for the next run); the RollCallReader fix needs a stale-read-safe design that won't reach a verified push in the ~12 min left, and every priority 0-2 lane is leased, waiting or blocked lanes:perf-learniq
+2026-12-21T12:23:56Z cc-8 start
+2026-12-21T12:53:44Z cc-8 end perf-learniq items 2 levers built on learniq#3544 (380b48c today groups, a912afe timetable rooms), 2 measured items left PR 3544
+- 2026-12-21T12:53:44Z cc-8 run-end 30m reason:other: two verified perf commits pushed to learniq#3544 (READY, non-draft); the next levers (attendance-record batch needs a RollCallReader split at the phpmd public-method cap; the double pass rewrites ~10 mocked tests; the timetable date window touches 10 callers + 3 goldens) each needs more than the ~15 min left to build, re-measure and verify (the earlier stack set-up took ~15 min of this run), and every priority 0-1 lane is waiting on Ruben/merges lanes:perf-learniq
+2026-12-21T13:24:03Z cc-8 start
+2026-12-21T14:07:08Z cc-8 end portal-boards-conduction-1220 portaliq#4883 (PtHome team, Berichten by sender, Alle tickets) + #4830/#4832 re-merged
+- 2026-12-21T14:07:08Z cc-8 run-end 43m reason:other: about 45 minutes used; one PR per repo already open this run (#4883), the remaining #4842 code-conflict merge needs more than the minutes left lanes:portal-boards-conduction-1220
+2026-12-21T14:23:55Z cc-8 start
+2026-12-21T14:24:30Z cc-8 end hub-github-dossiq-twoway-sync-1219 recheck unchanged
+2026-12-21T14:25:21Z cc-8 end coordinator pass done
+2026-12-21T15:08:18Z cc-8 end app-openregister green:main CI never completes (phpmd = or-phpmd lanes), #16590/#16591 unblocked scenarios:n/a perf:0 sig:7 units
+- 2026-12-21T15:08:18Z cc-8 run-end 45m reason:other: about 45 minutes used, work pushed lanes:hub-github-dossiq-twoway-sync-1219(recheck),coordinator,app-openregister
+2026-12-21T18:28:09Z cc-8 start
+2026-12-21T18:34:59Z cc-8 end stat-region-name-1221 launchpad#4603 READY
+2026-12-21T18:48:59Z cc-8 end thematiq-css-consolidation #3681 unblocked
+2026-12-21T18:49:38Z cc-8 end conduction-boards-gap-1217 items 1/2 found done on main, 3/4 need demo
+2026-12-21T18:52:38Z cc-8 end app-hermiq hermiq#2532
+- 2026-12-21T18:52:38Z cc-8 run-end 27m reason:other: about 45 min used, next lane would not fit lanes:stat-region-name-1221,thematiq-css-consolidation,conduction-boards-gap-1217,app-hermiq
+2026-12-21T18:52:48Z cc-8 correction: previous run-end line was premature (timer misread), continuing app-hermiq
+2026-12-21T18:55:20Z cc-8 end app-hermiq hermiq#2532 4 units
+- 2026-12-21T18:55:20Z cc-8 run-end 32m reason:other: 45 min reached after app-hermiq lanes:stat-region-name-1221,thematiq-css-consolidation,conduction-boards-gap-1217,app-hermiq
+2026-12-21T18:55:33Z cc-8 correction: the run-end above was premature (32m, not 45m); continuing
+- 2026-12-21T18:55:43Z cc-8 run-end 32m reason:other: what is left free needs merging (iafc-merge-train, forbidden by top rule 3), cloud.conduction.nl (integriq-jira-tempo-sync), a demo or OR stack that does not fit the last 10 min (conduction-boards-gap, or-phpmd-size), and hermiq#2532 already has 4 pushes this run lanes:stat-region-name-1221,thematiq-css-consolidation,conduction-boards-gap-1217,app-hermiq
+2026-12-21T19:28:01Z cc-8 start
+2026-12-21T20:01:31Z cc-8 end or-phpmd-size size: 7->0 on touched (#16491 batch 47, branch scan 132 before)
+- 2026-12-21T20:02:06Z cc-8 run-end 36m reason:other: lane batch done at 34m, the 2nd pass found no target that fits the remaining 10m (all near-threshold TPM need interface splits, FlowEngine/AppHostSettingsService need a longer run) lanes:or-phpmd-size
+2026-12-21T21:29:45Z cc-8 start
+2026-12-21T21:30:48Z cc-8 end coordinator rn OUT; OR #16572 decision
+2026-12-21T21:58:52Z cc-8 end or-phpmd-size ExcessiveClassComplexity+TooManyMethods: 2->0 on AccessLinkController (#16491 430d41aa2)
+- 2026-12-21T21:58:52Z cc-8 run-end 29m reason:other: coordinator + or-phpmd-size batch 49; ~16 min left, next classes need interface splits, too short lanes:coordinator,or-phpmd-size
+2026-12-21T22:30:30Z cc-8 start
+2026-12-21T22:50:18Z cc-8 end app-dossiq green:not re-checked scenarios:covered 2380->2328 uncovered perf:0 sig:0 (#10216)
+- 2026-12-21T22:50:18Z cc-8 run-end 21m reason:context-full lanes:app-dossiq

@@ -107,3 +107,40 @@
 2026-12-21T02:42:32Z rn-7 contract-flag-args-1221 importFromApp design written to app-state (no code)
 - 2026-12-21T02:43:00Z rn-7 run-end 28m reason:other: contract-flag-args batch 2 shipped as 4 PRs at ~28m; burndown-measure was already done today; the next free lanes (cov-*-n-z) need a composer/stack setup of 10+ min, so no green test would fit in the time left lanes:contract-flag-args-1221
 2026-12-21T04:15:19Z rn-7 start
+2026-12-21T05:01:03Z rn-7 end portal-boards-commonground-1220 portaliq#4842 (record head link buttons + eyebrow, PtEnvironment), stackiq#2907, workspace-demo#362
+- 2026-12-21T05:01:03Z rn-7 run-end 45m reason:other: ~42m used on one lane (stack build 13m); PRs pushed non-draft, notes in app-state/portaliq.md, too little left for another stack-bound gap lanes:portal-boards-commonground-1220
+2026-12-21T05:15:07Z rn-7 start
+2026-12-21T05:47:53Z rn-7 end or-phpmd-coupling CouplingBetweenObjects: 205->201 (openregister#16566)
+- 2026-12-21T05:48:02Z rn-7 run-end 37m reason:other: or-phpmd-coupling batch shipped as openregister#16566 (4 classes) at ~36m; the remaining unclaimed CBO classes are wiring/abstract-base redesigns that do not fit the ~8 min left, and the other free lanes need a stack set-up lanes:or-phpmd-coupling
+2026-12-21T07:15:17Z rn-7 start
+2026-12-21T07:26:55Z rn-7 end env-portal-match-1220 portaliq#4856 + design-system#1585 ready (plain card, help on the left; logo = deploy lag of #4822)
+2026-12-21T07:27:19Z rn-7 start cov-decidiq-a-m
+2026-12-21T07:28:24Z rn-7 end cov-decidiq-a-m scenarios:430->430 (drift QUESTION filed)
+2026-12-21T07:28:38Z rn-7 start cov-shillinq-a-m
+2026-12-21T07:44:14Z rn-7 end cov-shillinq-a-m scenarios:1750->1743
+- 2026-12-21T07:44:43Z rn-7 run-end 31m reason:context-full (after 3 lanes; next free lanes thematiq-css-consolidation item 2+ / app-openregister / portal-boards each need a multi-set verified PR that cannot reach a safe push point in the remaining ~14m) lanes:env-portal-match-1220,cov-decidiq-a-m,cov-shillinq-a-m
+2026-12-21T08:14:53Z rn-7 start
+2026-12-21T08:54:57Z rn-7 end app-dossiq green:yes(only Codeberg mirror, external) scenarios:not worked perf:0 sig:36 units (#10186)
+- 2026-12-21T08:54:57Z rn-7 run-end 41m reason:other: a new verified batch (refactor, phpmd, tests, mutants, push) does not fit in the 4 minutes left; app-dossiq notes list the next units lanes:app-dossiq
+2026-12-21T10:15:19Z rn-7 start
+2026-12-21T10:18:23Z rn-7 end coordinator pass (1 new lane, 2 decisions, health unchanged)
+2026-12-21T10:20:18Z rn-7 end gate67-contracts-sync-1221 .github#1155 READY
+2026-12-21T10:35:20Z rn-7 end or-phpmd-coupling CouplingBetweenObjects: 3->0 on DraftPromoter/DraftService/CascadingHandler (openregister#16586)
+- 2026-12-21T10:37:19Z rn-7 run-end 22m reason:other: coordinator pass + gate67 lane (.github#1155 READY) + or-phpmd-coupling batch (openregister#16586 READY, 3 classes); the only free priority-1 lane left is or-phpmd-coupling, whose next classes each need a cut that adds a StaticAccess finding, a 3+ param unit or a reorder in the break-glass security controller (plans in app-state/openregister.md), not reachable to a verified push in the ~15 min left; app-* lanes need a cold Nextcloud stack for their next goals lanes:coordinator,gate67-contracts-sync-1221,or-phpmd-coupling(x2),app-humaniq(check)
+2026-12-21T11:15:13Z rn-7 start
+2026-12-21T11:16:04Z rn-7 end coordinator decisions routed, health unchanged
+2026-12-21T11:39:59Z rn-7 end app-openregister green:#16590 fixes 5 unit reds (CI pending) scenarios:- perf:0 sig:0
+2026-12-21T11:41:08Z rn-7 end app-openregister second pass: nothing new to unblock; computed-fields scenarios already linked
+2026-12-21T13:15:12Z rn-7 start
+2026-12-21T13:29:10Z rn-7 end thematiq-css-consolidation thematiq#3678 READY
+2026-12-21T14:01:42Z rn-7 end app-openregister green:n (phpmd 661 outside baseline, or-phpmd lanes) scenarios:- perf:0 sig:0
+2026-12-21T15:15:24Z rn-7 start
+2026-12-21T15:18:08Z rn-7 end jira-cutover-runbook-1221 runbook jira-migration#17 READY
+2026-12-21T15:42:37Z rn-7 end or-phpmd-coupling CouplingBetweenObjects: #16601 14->11 verified+fixed, READY
+2026-12-21T16:15:19Z rn-7 start
+2026-12-21T16:53:17Z rn-7 end or-phpmd-size-2 size: 4->0 on touched (openregister#16607 non-draft)
+- 2026-12-21T16:53:17Z rn-7 run-end 37m reason:other: ~6 min left after the PR batch; remaining free size classes are interface-bound TooManyPublicMethods (every public method implements an interface) or core FlowEngine/RetentionService splits that need a full run lanes:or-phpmd-size-2
+2026-12-21T16:55:58Z rn-7 #16607 head 7f70be25: unit_ratchet ctor NLOC 16 fixed (check --new-units with --base-ref origin/main, the default base passed locally); ratchet still red only on main's FlowTransferController component row
+2026-12-21T17:15:30Z rn-7 start
+2026-12-21T17:51:39Z rn-7 end app-openregister green:no(reds carried by #16606 + or-phpmd lanes, main CI queued) scenarios:+1 (on #16609) perf:0 sig:12 units (#16600)
+- 2026-12-21T17:51:39Z rn-7 run-end 37m reason:other: third push to #16600 this run (push cap per PR) with ~8 min left, too short for another verified batch; priority-1 lanes all wait on merges/Ruben, coordinator left to the coordinating account lanes:app-openregister

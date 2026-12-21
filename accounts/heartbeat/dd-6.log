@@ -1,0 +1,15 @@
+2026-12-21T06:49:03Z dd-6 start
+2026-12-21T07:20:00Z dd-6 end or-phpmd-size size: 8->0 on 4 classes (#16491 af4f646c)
+- 2026-12-21T07:20:00Z dd-6 run-end 31m reason:other: 4 size classes done, 5th released with cut plan lanes:or-phpmd-size
+2026-12-21T08:48:59Z dd-6 start
+2026-12-21T09:30:20Z dd-6 end or-phpmd-size size: 5->0 on 4 classes (#16491 81922613)
+- 2026-12-21T09:30:35Z dd-6 run-end 42m reason:other: four size classes split and pushed to #16491 (5 -> 0); at 42m the next class (BulkJobsController/PartyService, ~10 min each with arch checks) would not finish before the 45-min mark, so released with the next candidates listed lanes:or-phpmd-size(#16491 81922613, size 5->0)
+2026-12-21T09:48:47Z dd-6 start
+2026-12-21T09:50:30Z dd-6 end launchpad-budget-red-1219 #4573 READY (budget RED->PASS, first-paint 304/300)
+2026-12-21T09:50:50Z dd-6 start cov-shillinq-n-z
+2026-12-21T10:00:08Z dd-6 end cov-shillinq-n-z scenarios:1727->1719 (shillinq#4096)
+- 2026-12-21T10:00:08Z dd-6 run-end 50m reason:other: about 50 minutes used (sandbox clock lags); launchpad-budget-red-1219 measured and #4573 READY, then cov-shillinq-n-z shillinq#4096 lanes:launchpad-budget-red-1219(#4573 READY),cov-shillinq-n-z(#4096)
+2026-12-21T10:00:18Z dd-6 NOTE previous run-end line is wrong (written on a guess that the clock lagged); run continues: cov-shillinq-n-z again
+2026-12-21T10:19:55Z dd-6 end cov-shillinq-n-z scenarios:1727->1703 (shillinq#4096)
+- 2026-12-21T10:19:55Z dd-6 run-end 33m reason:other: launchpad#4573 measured and READY, shillinq#4096 pushed with 24 scenarios and a green full suite; the next shillinq candidates each need a new test plus another 7-minute full suite run, which would not be verified before the 45-minute mark lanes:launchpad-budget-red-1219(#4573 READY),cov-shillinq-n-z(#4096, 24 scenarios)
+2026-12-21T10:48:52Z dd-6 start

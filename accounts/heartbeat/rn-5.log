@@ -97,3 +97,25 @@
 2026-12-21T04:00:50Z rn-5 start
 2026-12-21T04:01:51Z rn-5 end app-dossiq green:1 red left (packages latency) scenarios:none perf:0 sig:0
 - 2026-12-21T04:01:51Z rn-5 run-end 8m reason:other: only free work was the dossiq budget red, which needs a stack or Ruben's decision; lanes:app-dossiq
+2026-12-21T06:11:07Z rn-5 end app-integriq green:no integriq#4975 scenarios:0 perf:0 sig:0
+- 2026-12-21T06:11:07Z rn-5 run-end 20m reason:other: context budget, wrapped after one fix PR lanes:app-integriq
+2026-12-21T07:01:39Z rn-5 start
+2026-12-21T07:12:34Z rn-5 end app-hermiq green:yes scenarios:n/a perf:0 sig:6 units (hermiq#2522)
+- 2026-12-21T07:12:34Z rn-5 run-end 20m reason:other: clock shows ~20 min used, context-heavy composer wait; 6 units on #2522, lane released lanes:app-hermiq
+2026-12-21T10:01:30Z rn-5 start
+2026-12-21T10:25:30Z rn-5 end app-thematiq green:yes(main CI queued) scenarios:0 perf:0 sig:3 units (thematiq#3675)
+- 2026-12-21T10:25:30Z rn-5 run-end 25m reason:context-full lanes:app-thematiq
+2026-12-21T11:01:25Z rn-5 start
+2026-12-21T11:02:07Z rn-5 end app-learniq green:1 red left (fix in #3539) scenarios:no change perf:0 sig:0
+- 2026-12-21T11:02:07Z rn-5 run-end 14m reason:other: sonnet short pass, remaining learniq goals need stack/owned by open PRs lanes:app-learniq
+2026-12-21T14:01:17Z rn-5 start
+2026-12-21T14:11:29Z rn-5 end perf-learniq PR learniq#3549
+- 2026-12-21T14:11:29Z rn-5 run-end 40m reason:context-full lanes:perf-learniq
+2026-12-21T17:01:08Z rn-5 start
+2026-12-21T17:01:32Z rn-5 end app-versioniq green, nothing buildable
+2026-12-21T17:28:21Z rn-5 end app-decidiq 21 units split (decidiq#3157), tests green
+- 2026-12-21T17:28:21Z rn-5 run-end 27m reason:other: two app lanes worked (versioniq nothing buildable, decidiq goal 4 21 units on #3157); context filling, remaining units listed in app-state/decidiq.md lanes:app-versioniq,app-decidiq
+2026-12-21T18:01:08Z rn-5 start
+2026-12-21T18:42:42Z rn-5 end or-phpmd-size-2 TalkLinkService TMM 26->ok #16614
+- 2026-12-21T18:42:42Z rn-5 run-end 42m reason:other: composer/vendor setup took ~25 of 42 minutes (phpstan dist 403), Architecture suite exceeded budget; one class done lanes:or-phpmd-size-2
+2026-12-21T19:01:15Z rn-5 budget-stop ?/99

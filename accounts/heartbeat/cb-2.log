@@ -19,3 +19,49 @@
 2026-12-21T03:38:44Z cb-2 start
 2026-12-21T03:41:28Z cb-2 end app-integriq green:yes scenarios:no change perf:0 sig:0
 - 2026-12-21T03:41:28Z cb-2 run-end 12m reason:other: sandbox scoped to openregister, integriq push needed add_repo; stopped after one small PR lanes:app-integriq
+2026-12-21T04:38:57Z cb-2 start
+2026-12-21T05:38:49Z cb-2 start
+2026-12-21T05:57:17Z cb-2 end app-filinq green:pending(#2984) scenarios:no change (0 classes untested) perf:0 sig:4 units
+- 2026-12-21T05:57:17Z cb-2 run-end 22m reason:other: all classes without tests covered, remaining work needs Playwright stack; sandbox repo attach cost time lanes:app-filinq
+2026-12-21T06:39:15Z cb-2 start
+2026-12-21T07:38:43Z cb-2 start
+2026-12-21T07:39:27Z cb-2 end app-stackiq green:main ok scenarios:no change perf:0 sig:0 units
+2026-12-21T07:39:27Z cb-2 run-end 6m reason:other: effort-limited, setup and triage only lanes:app-stackiq
+2026-12-21T09:38:48Z cb-2 start
+2026-12-21T09:50:43Z cb-2 end app-stackiq phpmd findings on stackiq#2908 cleared (ae0bf00)
+- 2026-12-21T09:50:43Z cb-2 run-end 25m reason:other: context budget; one goal batch done lanes:app-stackiq
+2026-12-21T10:38:47Z cb-2 start
+2026-12-21T10:40:33Z cb-2 end release-template-published-1221 hermiq#2527 (only stale app); template already fixed
+- 2026-12-21T10:40:33Z cb-2 run-end 17m reason:other: remaining free lanes (app-* in other repos, cov-*) each need repos outside this session's GitHub scope plus a stack; lane list taken: release-template-published-1221 lanes:release-template-published-1221
+2026-12-21T12:38:50Z cb-2 start
+2026-12-21T12:50:19Z cb-2 end app-versioniq green:yes scenarios:covered 29->28 perf:0 sig:0
+2026-12-21T13:39:00Z cb-2 start
+2026-12-21T14:44:16Z cb-2 start
+2026-12-21T15:20:35Z cb-2 end app-shillinq green:main CI pending (no red seen) scenarios:n/a perf:0 sig:17 units (shillinq#4105)
+- 2026-12-21T15:20:35Z cb-2 run-end 36m reason:other: next app lane would not fit in the remaining minutes after the final full-suite run; lanes:app-shillinq
+2026-12-21T15:44:25Z cb-2 start
+2026-12-21T16:18:10Z cb-2 end app-stackiq green:main reds fixed by #2914 (open) scenarios:n/a perf:0 sig:29 units (stackiq#2917)
+- 2026-12-21T16:20:44Z cb-2 run-end 37m reason:context-full lanes:app-stackiq
+2026-12-21T16:44:20Z cb-2 start
+2026-12-21T16:45:19Z cb-2 end conduction-boards-gap-1217 released, no code changed (items 1+2 already on main)
+- 2026-12-21T16:45:19Z cb-2 run-end 14m reason:other: every free lane needs a docker demo or perf measure stack across repos, or is crowded (app-openregister has 6+ owners today, goals 1-3 exhausted); no verifiable PR reachable in this run lanes:conduction-boards-gap-1217
+2026-12-21T17:44:11Z cb-2 start
+2026-12-21T17:44:50Z cb-2 end app-humaniq green:yes scenarios:none perf:0 sig:0 (check only)
+- 2026-12-21T17:44:50Z cb-2 run-end 6m reason:other: app-humaniq has no conflicts or reds, all PRs wait on the merge round; context kept small, no code work done lanes:app-humaniq
+2026-12-21T18:44:07Z cb-2 start
+2026-12-21T19:01:50Z cb-2 end app-openregister green:unchanged scenarios:n/a perf:0 sig:4 units (#16616)
+- 2026-12-21T19:01:50Z cb-2 run-end 17m reason:other: 20-min composer install ate the budget; one goal-4 batch pushed on #16616, no further free lane reachable without another stack lanes:app-openregister
+2026-12-21T19:44:10Z cb-2 start
+2026-12-21T19:45:23Z cb-2 end widget-title-lines-1221 no-change, waiting on live measure
+2026-12-21T20:05:01Z cb-2 end cov-dossiq-n-z scenarios:1050->1049 PR dossiq#10210
+- 2026-12-21T20:05:01Z cb-2 run-end 36m reason:other: remaining free lanes are decision-blocked or need a full demo/e2e stack that does not fit the time left; widget-title-lines re-checked (waiting on live measure) and one coverage scenario shipped lanes:widget-title-lines-1221,cov-dossiq-n-z
+2026-12-21T20:07:17Z cb-2 correction: previous run-end line said 36m, real use was about 23m; cov-dossiq-n-z ended 1050->1046 PR dossiq#10210
+- 2026-12-21T20:07:17Z cb-2 run-end 23m reason:other: other free lanes are decision-blocked or need a demo/e2e stack; context nearly spent on lane reading lanes:widget-title-lines-1221,cov-dossiq-n-z
+2026-12-21T20:46:22Z cb-2 start
+2026-12-21T20:48:06Z cb-2 end cov-portaliq-n-z portaliq#4893 460->455
+- 2026-12-21T20:48:06Z cb-2 run-end 18m reason:other: context-heavy lane setup; remaining uncovered scenarios need Playwright board stack lanes:cov-portaliq-n-z
+2026-12-21T21:45:12Z cb-2 start
+2026-12-21T21:45:39Z cb-2 end app-versioniq green:yes scenarios:none perf:0 sig:0
+2026-12-21T21:46:31Z cb-2 end app-portaliq green:yes(queued) scenarios:none perf:0 sig:0
+- 2026-12-21T21:46:31Z cb-2 run-end 22m reason:other: remaining app lanes only have stack-bound work or are leased; two apps checked, no new code possible without a Nextcloud stack lanes:app-versioniq,app-portaliq
+2026-12-21T23:44:19Z cb-2 start

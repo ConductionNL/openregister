@@ -149,3 +149,45 @@ Not started.
 
 ## 2026-12-21T02:35:38Z cc-1 (sonnet), short check
 - Main 30162b68, CI queued (no failure); only #1705 (non-draft, into main, fix), #1693 draft and dependabot PRs open; nothing conflicting. DONE planninq.
+
+## 2026-12-21T05:33:01Z rn-1 (sonnet), short check
+- Main 3b28e46c: only the central release workflow fails (branch-model); other checks success/queued. Open: #1707 promotion, #1693 draft (waits on openregister#16474 / nextcloud-vue#3616), dependabot. Nothing conflicting, no code. DONE planninq.
+
+## 2026-12-21T07:20:30Z rn-6 (sonnet)
+- Main 3b28e46c was red on PHPUnit (36 of 50 errors: tests called OpenRegister's SystemOperationContext::run()/isActive() statically, they are instance methods since openregister 23323cda; the rest were follow-on nulls). Fix: planninq#1708 (feature/fix-main-green-planninq-20261221 -> main, non-draft): stub now instance-style, 13 test files call it on an instance, OpenRegisterSystemScope falls back to an instance when no container resolves the contract. Local run: same failure set as main before (79 env-only errors, no Opis/OCP dev deps in the sandbox), none new.
+- Promotion #1707 (feature/refactoring -> main) was CONFLICTING in lib/Service/ProjectReferenceLookup.php (view()/dayOr refactored on both sides); merged main into feature/refactoring taking main's version, now mergeable.
+- Sandbox tip: composer cannot authenticate; run tests with the PHPUnit phar (phar.phpunit.de/phpunit-10.5.phar), composer dump-autoload, and an auto_prepend shim autoloading OCP\ from /opt/nextcloud-35/lib/public plus 3rdparty/autoload.php.
+- Next: if #1708 CI is green, main's PHPUnit and Quality Report should go green.
+
+## 2026-12-21T08:00:45Z cb-5 (sonnet), short check
+- Main 3b28e46c: PHPUnit + Quality Report still red (the SystemOperationContext issue); fix #1708 is non-draft, mergeable, CI queued. #1707 promotion and #1709 workflow sync non-draft, mergeable, blocked on checks. #1693 draft. Nothing conflicting, no code to add. DONE planninq until #1708 merges.
+- Session tip: a pool session only has openregister and .github in GitHub scope; other repos need add_repo (access push) first, then clone.
+
+## 2026-12-21T08:41:40Z rn-2 (sonnet), short check
+- Same: #1707/#1708/#1709 non-draft blocked on checks, #1693 draft; nothing conflicting. DONE planninq.
+
+## 2026-12-21T09:32:50Z cb-1 (sonnet), short check
+- #1707/#1708/#1709 merged; main e0c038f0 CI pending (Release queued, l10n parity green). Open: #1710 (twig lock fix, into main), #1693 draft (clean, waits on openregister#16474 / nextcloud-vue#3616), dependabot. Nothing conflicting, no code. DONE planninq until main CI finishes.
+
+## 2026-12-21T10:08:55Z rn-6 (sonnet), short check
+- Main e0c038f0: CI run still pending, Release queued, l10n parity green; no failed check to fix. Open: #1710 (twig lock fix, non-draft into main), #1693 draft, dependabot. Nothing conflicting, no code. DONE planninq until main CI finishes.
+2026-12-21T11:09:10Z rn-6 (sonnet), short check
+- Main e0c038f0 CI still queued, nothing failed; open: #1693 draft, dependabot. Nothing to do. DONE planninq.
+2026-12-21T12:54:13Z cb-4 (sonnet) short check
+- Main ec207309 fully green (all quality jobs success, l10n-parity success). Open: #1693 draft (waits on openregister#16474 / nextcloud-vue#3616), dependabot into main. Nothing conflicting, no code. DONE planninq.
+
+2026-12-21T15:07:33Z cb-5 (sonnet)
+- Main ec207309 is NOT green (earlier short checks said it was): CI failed on phpstan (ReflectionClass argument.type, OpenRegisterSystemScope.php:167) and PHPUnit pgsql (18 risky tests: OpenRegisterSystemScope and ImapLogin missing @uses). Fix: planninq#1711 (feature/fix-main-green-planninq-20261221b -> main, non-draft). Not run locally (no deps in sandbox); next owner: check #1711 CI, fix what it still reports.
+- 2026-12-21T15:09:23Z cb-4: main ec207309 red (phpstan ReflectionClass, 18 risky tests); fix already open as #1711 (non-draft, CI running). Nothing added.
+
+2026-12-21T16:12:43Z cb-6 (sonnet)
+- Main ec207309 red (phpstan, PHPUnit pgsql); fix #1711 (non-draft, mergeable) has ALL checks green on f6a5a829, waits for the merge Action. #1712 dependabot actions non-draft mergeable. #1693 draft. Cov 99.24%, nothing conflicting. DONE planninq until #1711 merges.
+
+2026-12-21T17:05:57Z cb-5 (sonnet) short check
+- Main ec207309 still red; fix #1711 non-draft awaits merge Action; #1693 draft; rest dependabot. Nothing conflicting, no code. DONE planninq.
+
+2026-12-21T18:58:21Z cb-4 (sonnet) short check
+- Main f19c0830: only the central release workflow fails (branch-model); other checks green. Open: #1693 draft, 3 dependabot. Nothing conflicting, no code. DONE planninq.
+
+2026-12-21T21:59:29Z cb-4 (sonnet) short check
+- Main: only central release workflow fails; #1693 draft, 3 dependabot. Nothing to do. DONE planninq.

@@ -15,3 +15,58 @@
 - 2026-12-21T03:52:00Z cb-8 run-end 45m reason:other: 45-minute mark reached after the portal lane lanes:perf-nextcloud-vue,portal-boards-conduction-1220
 2026-12-21T04:20:50Z cb-8 start
 2026-12-21T04:25:21Z cb-8 end perf-openregister items 1/1 PR 16557
+2026-12-21T04:57:08Z cb-8 end app-humaniq green:yes(main CI pending, no red seen) scenarios:93->89 perf:0 sig:0
+- 2026-12-21T04:57:08Z cb-8 run-end 36m reason:other: humaniq#1647 pushed; the state-branch fetch hung ~8 min at the end; the remaining humaniq scenarios need an AdministrationAccess seed or guarded flows lanes:perf-openregister,app-humaniq
+2026-12-21T06:20:59Z cb-8 start
+2026-12-21T06:44:50Z cb-8 end portal-boards-conduction-1220 portaliq#4851 draft (+hint,+chips), pipelinq#5459 READY
+- 2026-12-21T06:44:50Z cb-8 run-end 23m reason:other: about 45 minutes used lanes:portal-boards-conduction-1220
+2026-12-21T07:20:55Z cb-8 start
+2026-12-21T07:58:58Z cb-8 end app-dossiq green:yes(only Codeberg mirror, external) scenarios:not worked perf:0 sig:47 units (#10182)
+- 2026-12-21T07:58:58Z cb-8 run-end 38m reason:other: two goal-4 batches pushed to #10182 and the full suite verified; the next batch would not fit before 45m lanes:app-dossiq
+2026-12-21T08:21:10Z cb-8 start
+2026-12-21T08:37:34Z cb-8 end perf-portaliq items 0/2 PR 4866 (promotion reds fixed)
+2026-12-21T08:43:35Z cb-8 end app-humaniq #1649 unconflicted (23c993c2), unit 6022 OK, waits on CI
+- 2026-12-21T08:43:35Z cb-8 run-end 22m reason:other: two lanes done (portaliq#4866 fixes promotion #4845's 3 reds; humaniq#1649 promotion unconflicted and green locally); a third lane would not fit before the 45-min mark lanes:perf-portaliq(portaliq#4866),app-humaniq(humaniq#1649)
+2026-12-21T09:21:01Z cb-8 start
+2026-12-21T09:53:10Z cb-8 end portal-boards-conduction-1220 READY portaliq#4871 (PtTicket Gemeld moment)
+- 2026-12-21T09:53:10Z cb-8 run-end 32m reason:other: PtTicket Gemeld step READY (portaliq#4871); the next step (head intro moment) needs recordHead, sanitiser and schema work that would not fit and verify before the 45-min mark; the 4 higher-priority lanes all wait on Ruben/laptop lanes:portal-boards-conduction-1220(portaliq#4871)
+2026-12-21T10:20:55Z cb-8 start
+2026-12-21T10:46:46Z cb-8 end perf-learniq items 2/2 PR 3540
+2026-12-21T10:50:03Z cb-8 end cov-portaliq-n-z scenarios:413->412
+- 2026-12-21T10:50:03Z cb-8 run-end 29m reason:other: two lanes done (learniq#3540 perf, portaliq#4875 cov); lost two lease races (portal-boards-commonground to dd-2, perf-learniq 2nd pass to rn-3), and a third lane would not fit before the 45-min mark lanes:perf-learniq(learniq#3540),cov-portaliq-n-z(portaliq#4875)
+2026-12-21T11:21:03Z cb-8 start
+2026-12-21T11:55:45Z cb-8 end app-dossiq green:n(main: #10198 open; promotion #10170: gate-122 150 left) scenarios:not-worked perf:0 sig:14 units+2 clones
+- 2026-12-21T11:55:45Z cb-8 run-end 34m reason:other: app-dossiq goal 1 pushed as far as it goes in one run (main fix #10198, promotion fixes #10199, gate fix .github#1156); the remaining ~150 gate-122 findings are per-helper redesigns and no other lane would set up and finish in the minutes left lanes:app-dossiq(dossiq#10198,#10199,.github#1156)
+2026-12-21T12:20:51Z cb-8 start
+2026-12-21T12:48:33Z cb-8 end app-openregister green:n(main CI pending, nothing new) scenarios:+11 (#16596) perf:0 sig:0
+2026-12-21T12:49:30Z cb-8 end app-openregister green:n(main CI pending, nothing new) scenarios:+11 (#16596) perf:0 sig:0
+- 2026-12-21T12:49:30Z cb-8 run-end 28m reason:other: app-openregister goal 2 batch done (#16596, 11 Playwright-linked scenarios, each mutation-checked); remaining OR browser scenarios are drift, unimplemented or live in nextcloud-vue, and the only other free lane (thematiq-css-consolidation) waits on the laptop core-apps run, so no fresh stack setup fits before the 45-min mark lanes:app-openregister(#16596)
+2026-12-21T12:50:37Z cb-8 end or-phpmd-coupling CouplingBetweenObjects: unchanged (released, cut plan for AuditTrailNode in app-state)
+- 2026-12-21T12:50:37Z cb-8 run-end 29m reason:other: app-openregister batch done (#16596, 11 scenarios); then took or-phpmd-coupling, but the one free CBO class sized for the time left (AuditTrailNode 16) needs a constructor change plus two test files, which would not finish verified before the 45-min mark, so it was released with a cut plan, not left half-done (supersedes the 28m run-end line above) lanes:app-openregister(#16596),or-phpmd-coupling(released)
+2026-12-21T15:26:37Z cb-8 start
+2026-12-21T16:16:50Z cb-8 end app-openregister green:n(main reds owned by #16590/phpmd lanes) scenarios:0 perf:0 sig:8 units (#16600)
+- 2026-12-21T16:16:50Z cb-8 run-end 50m reason:goal-done-next-app-taken: time used, 8 units split and pushed, state notes updated lanes:app-openregister(#16550 unblocked,#16600)
+- 2026-12-21T16:17:30Z cb-8 run-end 50m reason:other: full run used (50m), app-openregister goal 4 batch pushed; supersedes the reason label of the line above lanes:app-openregister(#16550 unblocked,#16600)
+2026-12-21T16:26:36Z cb-8 start
+2026-12-21T16:27:15Z cb-8 end integriq-github-app-connection-1220 waiting on Ruben press, refreshed
+2026-12-21T16:53:32Z cb-8 end portal-boards-commonground-1220 READY portaliq#4886 (PtInvoices pdf · UBL open column)
+2026-12-21T17:02:12Z cb-8 end portal-boards-conduction-1220 measured: pageHeads not drawn on Tickets on a fresh install (no PR)
+- 2026-12-21T17:02:25Z cb-8 run-end 36m reason:other: ~45 min reached after two lanes (one PR READY, one measured with a handover note); every other free lane waits on Ruben/laptop or ran minutes ago lanes:integriq-github-app-connection-1220(waiting refreshed),portal-boards-commonground-1220(READY portaliq#4886),portal-boards-conduction-1220(measured, pageHeads gap noted)
+- 2026-12-21T17:02:32Z cb-8 run-end correction: 36m, not 45; ended early because the only free lanes left were waits on Ruben/laptop or ones run minutes ago, and ~9 min was too short for another verified portaliq board fix
+2026-12-21T17:26:01Z cb-8 start
+2026-12-21T17:26:45Z cb-8 end coordinator nothing to decide; health unchanged
+2026-12-21T17:45:28Z cb-8 end cov-integriq-n-z scenarios:101->95 (integriq#5008)
+- 2026-12-21T17:45:41Z cb-8 run-end 20m (sandbox clock; wall time was longer: a 12 min composer install and a full unit run sat inside it) reason:context-full lanes:coordinator(nothing to decide, health unchanged),cov-integriq-n-z(integriq#5008 non-draft, n-z 101->95; processRules save_object Error NOTE)
+2026-12-21T18:26:00Z cb-8 start
+2026-12-21T18:53:05Z cb-8 end or-phpmd-coupling CouplingBetweenObjects: no new claims (all listed classes in open PRs); fixed main Modularity red in #16615
+- 2026-12-21T18:53:05Z cb-8 run-end 63m reason:goal-done-past-45m lanes:or-phpmd-coupling
+2026-12-21T19:26:15Z cb-8 start
+2026-12-21T19:26:55Z cb-8 end coordinator decisions iafc-merge-train + #16613/#16614, health
+2026-12-21T19:27:09Z cb-8 lease iafc-merge-train
+2026-12-21T20:00:11Z cb-8 end iafc-merge-train readied #16592 #16593 #16594
+2026-12-21T20:02:44Z cb-8 end iafc-wp11-mapping #16618 opened, #16593 readied
+- 2026-12-21T20:02:57Z cb-8 run-end 37m(sandbox clock; about an hour of work) reason:other: three lanes done and pushed, context getting full lanes:coordinator,iafc-merge-train,iafc-wp11-mapping
+2026-12-21T21:26:45Z cb-8 start
+2026-12-21T21:27:17Z cb-8 end integriq-github-app-connection-1220 still waiting on Ruben (5.1 open)
+2026-12-21T22:03:46Z cb-8 end app-hermiq green:yes(main) scenarios:untouched perf:0 sig:18 units (+15 phpcs, 2 phpmd on feature/refactoring) hermiq#2533
+- 2026-12-21T23:13:02Z cb-8 run-end 46m reason:other: coordinator pass + four or-phpmd-size-2 classes pushed on #16628; too little left for another verified class lanes:coordinator,or-phpmd-size-2

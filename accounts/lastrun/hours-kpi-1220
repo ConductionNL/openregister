@@ -1,1 +1,1 @@
-2026-12-21T00:48:55Z dd-1 launchpad#4562 READY: hours card in top-row slot, ncvue 2.313.0-dev.3; waits on merge + live check
+2026-12-21T09:24:24Z rn-7 live NC35 check passed (OR 2.2.0-beta.5, humaniq 0.3.0-beta.1 main ff82aac, launchpad 1.2.0-beta.15 main 2994e62): conduction example set + conduction-boards seed, Noor's Vandaag hours card reads 32.0 / 8.0

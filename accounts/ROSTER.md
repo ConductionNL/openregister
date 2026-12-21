@@ -6,21 +6,21 @@ Reset = weekly usage reset, Europe/Amsterdam. Which account is which short id is
 
 | short | role | weekly reset | environment | status |
 |---|---|---|---|---|
-| gm | COORDINATOR (since Mon 14 Dec, main laptop profile); OUT until Mon 21 Dec 09:00 | Mon 05:00 |  | OUT since 2026-12-19 (98% of its week); coordination moved to rc (19 Dec 22:35 CET), then to cb (2026-12-20T20:24:43Z, Ruben) until Mon 21 Dec 09:00 |
-| dd | worker | Sat 19:00 | env_01HbHFeemLQ4fW6LujbcA5tj | active (BACK 2026-12-19T22:47Z: heartbeat dd-1 after the 19 Dec 19:00 reset) |
+| gm | COORDINATOR (main laptop profile; back since 2026-12-21T06:27:07Z) | Mon 05:00 |  | coordinating again since 2026-12-21T06:27:07Z (week reset Mon 21 Dec 05:00); cb coordinated 20 Dec 20:24Z to 2026-12-21T06:27:07Z |
+| dd | worker | Sat 19:00 | env_01HbHFeemLQ4fW6LujbcA5tj | OUT since 2026-12-21T10:56:47Z (last heartbeat dd-2 run-end; week 100% on the 11:07Z usage), back Sat 26 Dec 19:00 |
 | ag | worker | Tue 06:00 | env_019SSJUysNgTxqYoFhLBzNSK | OUT since 2026-12-17T18:28:10Z (last heartbeat; week at 96% on the 15:37Z usage), back Tue 22 Dec 06:00 |
 | jc | worker | Tue 13:00 | env_01YLHY8C83yhz6Fypux5C1nU | OUT since 2026-12-18T18:39:56Z (last heartbeat; week was 66% on 17 Dec, so likely its 5h window or the week), back at the latest Tue 22 Dec 13:00; set BACK when heartbeats resume |
 | rc | worker (coordinated 19 Dec 21:35Z to 2026-12-20T20:24:43Z) | Thu 22:00 | env_018TBEg7Eda5WJKWsRiQLpfM | OUT since 2026-12-20T20:41:04Z (last heartbeat rc-3; week at 100% on the 23:08Z usage), back Thu 24 Dec 22:00 |
 | cx | worker | Sat 04:00 | env_01WK6ZPKD9iWuGcFBHgpKmeN | OUT since 2026-12-20T18:31:12Z (last heartbeat cx-7; week at 97% on the 17:07Z usage), back Sat 26 Dec 04:00 |
-| rn | worker | Sat 10:00 | env_015GVpFusEhMrUFoCFYmFFV7 | active (pool rn-1..8 created 19 Dec 09:20-09:23Z; first heartbeat rn-1 09:25Z) |
-| cb | worker, and COORDINATING from the main laptop profile since 2026-12-20T20:24:43Z until Mon 21 Dec 09:00 (Ruben) | Sun 20:00 | env_01UJ7URiLvaWidXMWnqqSWK9 | coordinating (interim until Mon 21 Dec 09:00; BACK 2026-12-20T19:46Z); pool cb-1..8 keep the coordinating reserve (stop at 40% 5h or 85% week) |
+| rn | worker | Sat 10:00 | env_015GVpFusEhMrUFoCFYmFFV7 | OUT since 2026-12-21T21:30:43Z (last heartbeat rn-6 19:10Z, week at 99-100%), back Sat 26 Dec 10:00 |
+| cb | worker (coordinated 20 Dec 20:24Z to 2026-12-21T06:27:07Z) | Sun 20:00 | env_01UJ7URiLvaWidXMWnqqSWK9 | active worker (normal 98% week stop; no coordinating reserve since 2026-12-21T06:27:07Z) |
 | cc | worker | Sun 15:00 | env_019faZooBidcDpxZqvg8eYGn | active (BACK 2026-12-20T14:02:52Z: heartbeat cc-5 after the Sun 20 Dec 15:00 reset) |
 
 The laptop runs the setup of each worker headless after its reset (systemd user timers `worker-setup-<short>.timer`, script ~/.local/bin/worker-setup.sh, logs ~/.local/state/worker-setup/).
 
 ## Rules
 - The coordinator account runs ONLY coordinator, merge and departed-prs, plus the laptop relays. No building, testing or measuring there: its tokens are for coordination.
-- Workers run 8 pool routines each, named `pool <short>-<n>` (n = 1..8).
+- Workers run 8 pool routines each, named `pool <short>-<n>` (n = 1..8). Each pool routine gets these 26 git sources, all under https://github.com/ConductionNL/ (a routine can only clone and push its sources; cb and cc idled for a week on openregister + .github only): .github, openregister, buildiq, decidiq, design-system, dossiq, filinq, hermiq, humaniq, hydra, integriq, jira-migration, keepiq, larpinq, launchpad, learniq, nextcloud-vue, opencatalogi, pipelinq, planninq, portaliq, shillinq, stackiq, thematiq, versioniq, workspace-demo.
 - Health: every worker run appends a heartbeat to accounts/heartbeat/<short>.log. The coordinator marks an account OUT when its last heartbeat is older than 2 hours, with its expected return (the reset above), and BACK when heartbeats resume. Its lanes need no action: their leases expire after 75 minutes and other accounts' workers take them over.
 - A new session on any account reads this file first. Only the coordinator account creates coordinator routines; a worker account only creates `pool` routines.
 
