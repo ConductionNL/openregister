@@ -1092,15 +1092,20 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * CacheHandler and ICacheFactory are resolved lazily via container to
 	 * avoid circular DI: MagicMapper → CacheHandler → RegisterMapper → MagicMapper.
+	 * The handler checks columns through this mapper's column set, which is
+	 * shared across requests and reads SQLite's own catalogue on SQLite.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
 	private function initializeFacetHandler(): void {
 		$this->facetHandler = new MagicFacetHandler(
 			db: $this->db,
 			logger: $this->logger,
 			searchHandler: $this->searchHandler,
-			container: $this->container
+			container: $this->container,
+			tableColumns: fn (string $tableName): array => $this->tableColumnSet(tableName: $tableName)
 		);
 	}//end initializeFacetHandler()
 
