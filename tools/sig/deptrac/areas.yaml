@@ -3080,6 +3080,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/ChildrenRead[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/ClaimReach[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/ClassificationCaller[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/ClassificationDeclarationValidator[.]php$'

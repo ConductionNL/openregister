@@ -1556,6 +1556,7 @@ components:
       - ".*/lib/Service/Rbac/BreakGlassTake[.]php"
       - ".*/lib/Service/Rbac/CallerContext[.]php"
       - ".*/lib/Service/Rbac/ChildrenRead[.]php"
+      - ".*/lib/Service/Rbac/ClaimReach[.]php"
       - ".*/lib/Service/Rbac/ClassificationCaller[.]php"
       - ".*/lib/Service/Rbac/ClassificationDeclarationValidator[.]php"
       - ".*/lib/Service/Rbac/ClassificationLimits[.]php"
