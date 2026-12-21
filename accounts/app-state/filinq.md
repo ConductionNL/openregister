@@ -314,3 +314,6 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - Goal 1: main d67f0a4 green; no conflicting PRs of ours.
 - Goal 4: filinq#2994 (feature/refactor-filinq-rn1-1221 -> feature/refactoring, non-draft): 6 units split (FlowOperationTrigger::fileOf, InitializationGate::shippedVersion, EditorDeliveryRegistry::editors, PackagePartIo::listParts, FlowOperationRunRepository::search, AgentArtefactMarker::resolveTag); full unit 10009 green, phpcs/phpmd clean on touched lib files, mutants killed (2 new test assertions); PackagePartIo name!==false mutant is equivalent (loop index always valid).
 - Next: more lizard NLOC>15 units with <=2 params (FlowOperationJob::outcome, OdfBlockStyleCodec::applyOdfHeading, OdpPresentationCodec::rewritePage/rewriteFrame, XlsxSpreadsheetCodec::readCells, SpreadsheetCodec::staleDependents). pip install lizard; composer-local route took ~10 min (background it).
+
+## 2026-12-21T09:33:20Z cb-1 (sonnet) short check
+- Main d67f0a4f CI green (CI, Release, image success). Open non-draft PRs #2995 (twig lock fix), #2992 (workflow sync), #2988 (promotion): blocked on checks, none conflicting. No code added; goal 4 remaining units need the ~10 min composer-local setup and were skipped this pass.
