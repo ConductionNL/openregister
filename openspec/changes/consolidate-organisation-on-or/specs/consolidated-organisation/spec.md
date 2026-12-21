@@ -124,6 +124,7 @@ failing.
 - **WHEN** `storageQuota`, `bandwidthQuota` and `requestQuota` are updated on an
   organisation
 - **THEN** the write succeeds rather than returning a 500.
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by phpunit:Controller\OrganisationControllerTest::testUpdateSuccessWithQuotaFields (storageQuota, bandwidthQuota and requestQuota are written and the update answers 200, not 500) and ::testUpdateSavesTheNestedQuotaTheEditDialogSends}
 
 ### Requirement: The schema change is additive (REQ-ORG-105)
 
@@ -169,12 +170,14 @@ not.
 - **GIVEN** a leaf organisation object with uuid `abc`
 - **WHEN** it is adopted
 - **THEN** the resulting Organisation carries uuid `abc`.
+- @e2e exclude {an occ command contract with no screen of its own; asserted by phpunit:Command\AdoptLeafOrganisationsCommandTest::testApplyInsertsTheRowKeepingItsUuid and ::testTheUuidIsPreserved (the inserted Organisation carries the leaf row's uuid)}
 
 #### Scenario: A second run adopts nothing
 
 - **GIVEN** an instance where the adoption already ran
 - **WHEN** it runs again
 - **THEN** every row is skipped as already adopted and nothing is written.
+- @e2e exclude {an occ command contract with no screen of its own; asserted by phpunit:Command\AdoptLeafOrganisationsCommandTest::testAnAlreadyAdoptedRowIsSkipped (an adopted uuid is reported 'already adopted', skipped=1, and insert is never called)}
 
 #### Scenario: The same OIN records a merge rather than collapsing
 
@@ -183,12 +186,14 @@ not.
 - **WHEN** the leaf row is adopted
 - **THEN** it is created with its own uuid and `mergedInto` set to the existing
   organisation's uuid.
+- @e2e exclude {an occ command contract with no screen of its own; asserted by phpunit:Command\AdoptLeafOrganisationsCommandTest::testASharedOinFindsTheMergeTarget, ::testTheMergeIsRecordedOnTheAdoptedRow (own uuid kept, mergedInto the survivor's uuid) and ::testAMatchingIdentifierRecordsAMerge (the applied run reports the merge)}
 
 #### Scenario: Two organisations sharing only a name are not merged
 
 - **GIVEN** two organisations with the same name and no shared legal identifier
 - **WHEN** one is adopted
 - **THEN** no merge is recorded.
+- @e2e exclude {an occ command contract with no screen of its own; asserted by phpunit:Command\AdoptLeafOrganisationsCommandTest::testASharedNameNeverMerges (the same name with no shared OIN, RSIN or KvK finds no merge target)}
 
 #### Scenario: Properties with no column are named before the write
 
@@ -196,3 +201,4 @@ not.
   declare
 - **WHEN** the adoption runs
 - **THEN** that property is reported as one that will not be carried over.
+- @e2e exclude {an occ command contract with no screen of its own; asserted by phpunit:Command\AdoptLeafOrganisationsCommandTest::testUndeclaredPropertiesAreReportedBeforeTheWrite (the run names the two properties without a column before it writes)}

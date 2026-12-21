@@ -749,6 +749,7 @@ For every schema in a register, the system SHALL serve `/api/objects/{register}/
 - **WHEN** a client posts `{"soort": "eik"}` to `/api/objects/groen/boom`
 - **THEN** the response is 201 with the stored object and its uuid
 - **AND** `GET /api/objects/groen/boom/{uuid}` returns it
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-crud (tests/integration/openregister-crud.postman_collection.json, the first default run-all.sh domain; Newman API Test Suite green on main 51701139), requests '2. Create Schema' (201), '5. Create Object 1' (201 with a uuid, posted to the new schema at once) and '5. Read Object 1' (200 with the stored data)}
 
 #### Scenario: A patch changes only the named field
 - **GIVEN** an object with `soort: eik` and `hoogte: 12`
