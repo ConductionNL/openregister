@@ -1492,6 +1492,7 @@ components:
       - ".*/lib/Service/Operations/JobRunStart[.]php"
       - ".*/lib/Service/Operations/ReindexProgress[.]php"
       - ".*/lib/Service/Operations/ReindexRefusedException[.]php"
+      - ".*/lib/Service/Operations/ReindexRun[.]php"
       - ".*/lib/Service/Operations/ReindexSelection[.]php"
       - ".*/lib/Service/Operations/ReindexSelectionService[.]php"
       - ".*/lib/Service/Operations/ReindexSelectionServiceInterface[.]php"

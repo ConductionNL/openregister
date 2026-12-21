@@ -2972,6 +2972,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Operations/ReindexRefusedException[.]php$'
         - type: directory
+          value: 'lib/Service/Operations/ReindexRun[.]php$'
+        - type: directory
           value: 'lib/Service/Operations/ReindexSelection[.]php$'
         - type: directory
           value: 'lib/Service/Operations/ReindexSelectionService[.]php$'

@@ -25,18 +25,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Operations;
 
 use OCA\OpenRegister\BackgroundJob\JobHandles;
-use OCA\OpenRegister\Contract\ObjectSelection;
-use OCA\OpenRegister\Contract\SearchOptions;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUserManager;
 use RuntimeException;
-use Throwable;
 
 /**
  * Resolve, refuse or queue a selection, and run it object by object.
@@ -71,17 +65,15 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface      $objects   Resolves and loads the selection, as the administrator who started it.
-	 * @param TextExtractionServiceInterface $extractor Re-extracts an object's and a file's text.
-	 * @param ObjectFileRecordsInterface     $files     The files attached to an object.
-	 * @param IAppConfig                     $config    Holds the selection between start and run.
-	 * @param IJobList                       $jobs      Queues the run.
-	 * @param IUserManager                   $users     Finds the administrator when the run starts.
+	 * @param ObjectOperationsInterface $objects Runs the reindex as the administrator who started it.
+	 * @param ReindexRun                $reindex Resolves, loads and reindexes the selection.
+	 * @param IAppConfig                $config  Holds the selection between start and run.
+	 * @param IJobList                  $jobs    Queues the run.
+	 * @param IUserManager              $users   Finds the administrator when the run starts.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
-		private readonly TextExtractionServiceInterface $extractor,
-		private readonly ObjectFileRecordsInterface $files,
+		private readonly ReindexRun $reindex,
 		private readonly IAppConfig $config,
 		private readonly IJobList $jobs,
 		private readonly IUserManager $users,
@@ -103,7 +95,7 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 	#[\Override]
 	public function start(array $params, string $actor): array {
 		$selection = ReindexSelection::fromRequest(params: $params);
-		$total = count($this->uuidsOf(selection: $selection));
+		$total = count($this->reindex->uuids(selection: $selection));
 
 		if ($total > self::MAX_OBJECTS) {
 			throw new ReindexRefusedException(
@@ -156,177 +148,11 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 
 			return $this->objects->runAs(
 				$user,
-				fn (): ReindexProgress => $this->reindexAll(selection: $selection, onProgress: $onProgress)
+				fn (): ReindexProgress => $this->reindex->reindexAll(selection: $selection, onProgress: $onProgress)
 			);
 		} finally {
 			$this->config->deleteKey(app: AppIdentity::APP_ID, key: $key);
 		}
 
 	}//end run()
-
-	/**
-	 * Reindex every object the selection holds now, batch by batch, reporting after each batch.
-	 *
-	 * @param ReindexSelection $selection  The selection.
-	 * @param callable         $onProgress Called with the progress details.
-	 *
-	 * @return ReindexProgress The counts at the end.
-	 */
-	private function reindexAll(ReindexSelection $selection, callable $onProgress): ReindexProgress {
-		$uuids = array_slice($this->uuidsOf(selection: $selection), 0, self::MAX_OBJECTS);
-		$progress = new ReindexProgress(total: count($uuids));
-		$onProgress($progress->toArray());
-
-		foreach (array_chunk($uuids, self::PROGRESS_EVERY) as $batch) {
-			$this->reindexBatch(batch: $batch, selection: $selection, progress: $progress);
-			$onProgress($progress->toArray());
-		}
-
-		return $progress;
-
-	}//end reindexAll()
-
-	/**
-	 * Reindex one batch, counting each object as done or failed with its reason.
-	 *
-	 * @param array<int, string> $batch     The uuids of the batch.
-	 * @param ReindexSelection   $selection The selection, whose register and schema scope the read.
-	 * @param ReindexProgress    $progress  The counts.
-	 *
-	 * @return void
-	 */
-	private function reindexBatch(array $batch, ReindexSelection $selection, ReindexProgress $progress): void {
-		$objects = $this->load(uuids: $batch, selection: $selection);
-
-		foreach ($batch as $uuid) {
-			$object = ($objects[$uuid] ?? null);
-			if ($object === null) {
-				$progress->failedOn(id: $uuid, reason: 'The object was not found, or is no longer readable.');
-				continue;
-			}
-
-			try {
-				$this->reindexObject(object: $object);
-				$progress->succeeded();
-			} catch (Throwable $failure) {
-				$progress->failedOn(id: $uuid, reason: substr($failure->getMessage(), 0, 300));
-			}
-		}
-
-	}//end reindexBatch()
-
-	/**
-	 * Re-extract one object's text and the text of every file attached to it.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return void
-	 *
-	 * @throws Throwable Whatever an extraction threw.
-	 */
-	private function reindexObject(ObjectEntity $object): void {
-		$uuid = (string)$object->getUuid();
-		$this->extractor->extractObject(objectId: (int)$object->getId(), forceReExtract: true);
-
-		$fileIds = ($this->files->getFileIdsForObjects(uuids: [$uuid])[$uuid] ?? []);
-		foreach ($fileIds as $fileId) {
-			$this->extractor->reextractFile(fileId: (int)$fileId);
-		}
-
-	}//end reindexObject()
-
-	/**
-	 * The uuids a selection resolves to now, one more than the ceiling at most.
-	 *
-	 * @param ReindexSelection $selection The selection.
-	 *
-	 * @return array<int, string> The uuids.
-	 */
-	private function uuidsOf(ReindexSelection $selection): array {
-		if ($selection->kind === ReindexSelection::KIND_IDS) {
-			return $selection->ids;
-		}
-
-		$query = $selection->query();
-		$query['_limit'] = (self::MAX_OBJECTS + 1);
-
-		return array_keys($this->entitiesByUuid(found: $this->objects->searchObjects(query: $query)));
-
-	}//end uuidsOf()
-
-	/**
-	 * Load a batch of named objects, scoped to the selection's register and schema, keyed by uuid.
-	 *
-	 * An object the administrator may not read, or that is gone, does not come
-	 * back, and the batch counts it as failed.
-	 *
-	 * @param array<int, string> $uuids     The uuids of the batch.
-	 * @param ReindexSelection   $selection The selection.
-	 *
-	 * @return array<string, ObjectEntity> The objects, keyed by uuid.
-	 */
-	private function load(array $uuids, ReindexSelection $selection): array {
-		if ($selection->kind === ReindexSelection::KIND_IDS) {
-			return $this->loadByUuid(uuids: $uuids);
-		}
-
-		return $this->entitiesByUuid(
-			found: $this->objects->searchObjects(
-				query: $selection->scope(),
-				options: new SearchOptions(selection: new ObjectSelection(ids: $uuids))
-			)
-		);
-
-	}//end load()
-
-	/**
-	 * Load named objects one by one, wherever they are stored.
-	 *
-	 * An id selection names no register or schema, and a search without them
-	 * does not reach the per-schema tables, so every id came back missing. A
-	 * find by uuid resolves the object's own table; it runs as the
-	 * administrator, so what they may not read stays missing.
-	 *
-	 * @param array<int, string> $uuids The uuids of the batch.
-	 *
-	 * @return array<string, ObjectEntity> The objects, keyed by uuid.
-	 */
-	private function loadByUuid(array $uuids): array {
-		$objects = [];
-		foreach ($uuids as $uuid) {
-			try {
-				$object = $this->objects->findSilent(id: $uuid);
-			} catch (Throwable) {
-				continue;
-			}
-
-			$objects[$uuid] = $object;
-		}
-
-		return $objects;
-
-	}//end loadByUuid()
-
-	/**
-	 * The objects of a search answer keyed by uuid, skipping anything that is no object.
-	 *
-	 * @param array<int|string, mixed>|int $found The search answer; a count is no objects.
-	 *
-	 * @return array<string, ObjectEntity> The objects, keyed by uuid.
-	 */
-	private function entitiesByUuid(array|int $found): array {
-		if (is_array($found) === false) {
-			return [];
-		}
-
-		$objects = [];
-		foreach ($found as $object) {
-			if ($object instanceof ObjectEntity) {
-				$objects[(string)$object->getUuid()] = $object;
-			}
-		}
-
-		return $objects;
-
-	}//end entitiesByUuid()
 }//end class
