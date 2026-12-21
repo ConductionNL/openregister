@@ -41,3 +41,5 @@
 2026-12-21T08:21:36Z cc-4 end app-openregister green:main reds owned elsewhere scenarios:covered 1164->1161 perf:0 sig:0
 - 2026-12-21T08:21:36Z cc-4 run-end 47m reason:context-full-ish: setup (composer 9m, gate matcher 6m) used the hour, no more provable scenarios found lanes:app-openregister
 2026-12-21T08:56:08Z cc-4 start
+2026-12-21T08:59:01Z cc-4 end app-buildiq green:yes scenarios:none perf:0 sig:2 units
+- 2026-12-21T08:59:01Z cc-4 run-end 8m reason:other: tool/context budget used on one lane (clock shows <45m but session turn budget ending) lanes:app-buildiq
