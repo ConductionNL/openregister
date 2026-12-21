@@ -8999,13 +8999,46 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/changes/object-write-at-instance-floor/tasks.md
 	 */
 	private function locateUuidsThroughObjectIndex(MagicCrossTableScan $scan): ?array {
+		$index = $this->readableIndexFor(scan: $scan);
+		if ($index === null) {
+			return null;
+		}
+
+		$located = $this->probeObjectIndex(index: $index, scan: $scan);
+		if ($located === null) {
+			return null;
+		}
+
+		return $this->locatedInScan(located: $located, scan: $scan);
+	}//end locateUuidsThroughObjectIndex()
+
+	/**
+	 * The object index, when the scan is a uuid batch and the index is filled and switched on.
+	 *
+	 * @param MagicCrossTableScan $scan The scan.
+	 *
+	 * @return ObjectIndexMapper|null The readable index, or null to scan.
+	 */
+	private function readableIndexFor(MagicCrossTableScan $scan): ?ObjectIndexMapper {
 		$index = $this->objectIndex();
 		if ($scan->uuids === null || $index === null || $index->isReadable() === false) {
 			return null;
 		}
 
+		return $index;
+	}//end readableIndexFor()
+
+	/**
+	 * Ask the object index which tables hold a uuid batch; null when the probe failed.
+	 *
+	 * @param ObjectIndexMapper   $index The readable object index.
+	 * @param MagicCrossTableScan $scan  The scan, with its uuids.
+	 *
+	 * @return array|null The index's answer by unprefixed table name, or null.
+	 */
+	private function probeObjectIndex(ObjectIndexMapper $index, MagicCrossTableScan $scan): ?array {
 		try {
-			$located = $index->locateUuids(
+			return $index->locateUuids(
 				uuids: $scan->uuids,
 				includeDeleted: $scan->includeDeleted,
 				registerIdScope: $scan->registerIdScope,
@@ -9015,7 +9048,17 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			$this->logger->warning("[MagicMapper] {$scan->label}: object index probe failed, scanning instead: " . $e->getMessage());
 			return null;
 		}
+	}//end probeObjectIndex()
 
+	/**
+	 * Keep the index's tables that the scan would have read, by full table name.
+	 *
+	 * @param array               $located The index's answer by unprefixed table name.
+	 * @param MagicCrossTableScan $scan    The scan, with its tables listed.
+	 *
+	 * @return array<string, array<int, string>> The uuids by full table name.
+	 */
+	private function locatedInScan(array $located, MagicCrossTableScan $scan): array {
 		$prefix       = $this->getTablePrefix();
 		$uuidsByTable = [];
 		foreach ($located as $tableName => $uuids) {
@@ -9025,7 +9068,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		return $uuidsByTable;
-	}//end locateUuidsThroughObjectIndex()
+	}//end locatedInScan()
 
 	/**
 	 * Fetch the full rows of the matched uuids, one query per table, as objects.
@@ -15758,33 +15801,69 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array<string, mixed>
 	 */
 	private function searchWithoutSchema(array $request, array $scope): array {
-		$searchQuery = $request['search'];
-		$queryIds    = $searchQuery['_ids'] ?? null;
+		$queryIds = ($request['search']['_ids'] ?? null);
 		if (is_array($queryIds) === true && count($queryIds) > 0) {
-			$pairs = $this->tablesOfRows(rows: $this->findMultipleAcrossAllMagicTables(uuids: $queryIds, includeDeleted: false));
-			return $this->searchTables(pairs: $this->purposeReadableTables(pairs: $pairs, request: $request), request: $request);
+			return $this->searchByIds(request: $request, queryIds: $queryIds);
 		}
 
-		$unscoped = ($scope['registerId'] === null && $scope['schemaId'] === null);
-
-		$relationsContains = $searchQuery['_relations_contains'] ?? null;
-		if ($unscoped === true && is_string($relationsContains) === true && empty($relationsContains) === false) {
-			$relResults = $this->findByRelationAcrossAllMagicTables(uuid: $relationsContains, includeDeleted: false);
-			return $this->searchTables(pairs: $this->purposeBoundTables()->readable(pairs: $this->tablesOfRows(rows: $relResults)), request: $request);
+		if ($scope['registerId'] === null && $scope['schemaId'] === null) {
+			$answer = $this->searchUnscoped(request: $request);
+			if ($answer !== null) {
+				return $answer;
+			}
 		}
 
-		$searchTerm = $searchQuery['_search'] ?? null;
-		if ($unscoped === true && is_string($searchTerm) === true && trim($searchTerm) !== '') {
-			return $this->searchObjectsGloballyBySearch(request: $request);
-		}
+		return $this->emptySearchWithoutContext();
+	}//end searchWithoutSchema()
 
+	/**
+	 * The empty answer to a search that names no register, schema, ids, relation or term; logs a warning.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function emptySearchWithoutContext(): array {
 		$this->logger->warning(
 			message: '[MagicMapper] searchObjectsPaginated() called without register/schema context',
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
 
 		return ['results' => [], 'total' => 0, 'registers' => [], 'schemas' => []];
-	}//end searchWithoutSchema()
+	}//end emptySearchWithoutContext()
+
+	/**
+	 * Answer a search by object ids across every magic table the caller may read.
+	 *
+	 * @param array $request  The search request: queries and flags
+	 * @param array $queryIds The ids to look up
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function searchByIds(array $request, array $queryIds): array {
+		$pairs = $this->tablesOfRows(rows: $this->findMultipleAcrossAllMagicTables(uuids: $queryIds, includeDeleted: false));
+		return $this->searchTables(pairs: $this->purposeReadableTables(pairs: $pairs, request: $request), request: $request);
+	}//end searchByIds()
+
+	/**
+	 * Answer a search that has no register or schema scope: by relation, or by text across every table.
+	 *
+	 * @param array $request The search request: queries and flags
+	 *
+	 * @return array<string, mixed>|null The answer, or null when the request names neither a relation nor a term.
+	 */
+	private function searchUnscoped(array $request): ?array {
+		$relationsContains = ($request['search']['_relations_contains'] ?? null);
+		if (is_string($relationsContains) === true && empty($relationsContains) === false) {
+			$relResults = $this->findByRelationAcrossAllMagicTables(uuid: $relationsContains, includeDeleted: false);
+			return $this->searchTables(pairs: $this->purposeBoundTables()->readable(pairs: $this->tablesOfRows(rows: $relResults)), request: $request);
+		}
+
+		$searchTerm = ($request['search']['_search'] ?? null);
+		if (is_string($searchTerm) === true && trim($searchTerm) !== '') {
+			return $this->searchObjectsGloballyBySearch(request: $request);
+		}
+
+		return null;
+	}//end searchUnscoped()
 
 	/**
 	 * Extract integer schema ids from a register's `schemas` membership list.
