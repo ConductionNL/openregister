@@ -2168,6 +2168,7 @@ Service/BookmarkLinkService.php,293,Service,Integrations,Integrations/Service/Bo
 Service/BulkActionRegistry.php,75,Service,Flows,Flows/Service/BulkActionRegistry.php,0,328,Processes
 Service/BulkJob/BulkJobExecutor.php,277,Service,Flows,Flows/Service/BulkJob/BulkJobExecutor.php,0,,Processes
 Service/BulkJob/BulkJobGuards.php,75,Service,Flows,Flows/Service/BulkJob/BulkJobGuards.php,0,,Processes
+Service/BulkJob/BulkJobRules.php,248,Service,Flows,Flows/Service/BulkJob/BulkJobRules.php,0,,Processes
 Service/BulkJob/BulkJobReversal.php,104,Service,Flows,Flows/Service/BulkJob/BulkJobReversal.php,0,,Processes
 Service/BulkJob/BulkJobService.php,290,Service,Flows,Flows/Service/BulkJob/BulkJobService.php,2,,Processes
 Service/BulkJob/BulkJobControlInterface.php,,Service,,,,,Processes

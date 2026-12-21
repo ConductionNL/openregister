@@ -4316,6 +4316,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/BulkJob/BulkJobReversalInterface[.]php$'
         - type: directory
+          value: 'lib/Service/BulkJob/BulkJobRules[.]php$'
+        - type: directory
           value: 'lib/Service/BulkJob/BulkJobRunRecords[.]php$'
         - type: directory
           value: 'lib/Service/BulkJob/BulkJobSelection[.]php$'

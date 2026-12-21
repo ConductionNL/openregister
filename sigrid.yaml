@@ -2175,6 +2175,7 @@ components:
       - ".*/lib/Service/BulkJob/BulkJobRequest[.]php"
       - ".*/lib/Service/BulkJob/BulkJobReversal[.]php"
       - ".*/lib/Service/BulkJob/BulkJobReversalInterface[.]php"
+      - ".*/lib/Service/BulkJob/BulkJobRules[.]php"
       - ".*/lib/Service/BulkJob/BulkJobRunRecords[.]php"
       - ".*/lib/Service/BulkJob/BulkJobSelection[.]php"
       - ".*/lib/Service/BulkJob/BulkJobService[.]php"
