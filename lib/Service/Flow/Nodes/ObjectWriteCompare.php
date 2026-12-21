@@ -57,6 +57,11 @@ final class ObjectWriteCompare {
 		}
 
 		foreach ($fields as $name => $value) {
+			// The identity the write matched on is no change to the object.
+			if (in_array($name, ['uuid', 'id', '@self'], true) === true) {
+				continue;
+			}
+
 			if ($this->same(left: ($stored[$name] ?? null), right: $value) === false) {
 				return self::UPDATED;
 			}
