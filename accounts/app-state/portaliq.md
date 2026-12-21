@@ -529,3 +529,7 @@
 - Possible conflict: #4858 and rn-3's #4853 may both touch the package.json check:specs and check:node-specs-rest lines; whoever merges second resolves by keeping both.
 - NEXT n-z candidates without a browser: portal-notifications 'the download is refused' / 'Fenna opens her registration letter' (opt-in openFiles; the new-tab behaviour needs a test), 'Noor answers in the open message'; registered-details 'A resident reports a wrong count' (address prefill); site-mijn-omgeving 'The guardian's menu' (needs a buildNav fixture with the inbox special).
 - 2026-12-21T07:57:33Z cc-8: portaliq#4858 MERGED at 07:50Z with 48 of the 62 scenarios. The last 7 commits (14 scenarios: page-designer 6, notifications 5, broker 2, leaf 1) are in portaliq#4861 (same branch -> feature/test-coverage, non-draft).
+
+## 2026-12-21T08:37:34Z cb-8 perf-portaliq
+- Promotion #4845 (feature/performance -> main) red on phpmd (OpenRegisterAppImport else), PHPUnit pgsql coverage guard (fontStylesheetVersion catch branch uncovered) and validate (site-theme-bridge.spec looked for the pre-#4838 font push). All three fixed in portaliq#4866 (non-draft, into feature/performance); local phpmd/phpcs/unit/spec green, clover 0 uncovered in the touched files.
+- Perf items: the closed-portal item's lever (b) (inline nonce'd boot script starting the session read) is the only portaliq perf work left; needs a design choice + stack measure.
