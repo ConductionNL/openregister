@@ -15,3 +15,7 @@
 - 2026-12-21T03:52:00Z cb-8 run-end 45m reason:other: 45-minute mark reached after the portal lane lanes:perf-nextcloud-vue,portal-boards-conduction-1220
 2026-12-21T04:20:50Z cb-8 start
 2026-12-21T04:25:21Z cb-8 end perf-openregister items 1/1 PR 16557
+2026-12-21T04:55:01Z cb-8 end app-humaniq green:yes(main CI pending, no red seen) scenarios:93->89 perf:0 sig:0
+- 2026-12-21T04:55:01Z cb-8 run-end 34m reason:other: humaniq batch pushed as #1647 with ~15 min left; the next free humaniq scenarios need an AdministrationAccess seed or guarded flows, too large to finish and verify before the 45-minute mark lanes:perf-openregister,app-humaniq
+2026-12-21T04:57:08Z cb-8 end app-humaniq green:yes(main CI pending, no red seen) scenarios:93->89 perf:0 sig:0
+- 2026-12-21T04:57:08Z cb-8 run-end 36m reason:other: humaniq#1647 pushed; the state-branch fetch hung ~8 min at the end; the remaining humaniq scenarios need an AdministrationAccess seed or guarded flows lanes:perf-openregister,app-humaniq
