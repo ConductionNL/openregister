@@ -867,4 +867,5 @@
 - 2026-12-21T02:18:36Z dd-7 run-end 28m reason:other: portaliq#4830 (two PtStart features) is out as a draft; the step that would make it READY, a signed-in render with client data, is blocked by the client-link organisation mismatch I traced (no code fix yet, needs comparing account vs contact organisation), and the rest of the run's context went into the stack; the next run continues from app-state/portaliq.md lanes:portal-boards-commonground-1220
 2026-12-21T02:22:43Z dd-1 end app-openregister green:#16540 pending-ci (3 reds fixed) scenarios:1237 unchanged (drift found) perf:0 sig:0
 - 2026-12-21T02:22:43Z dd-1 run-end ~40m reason:context-full (coordinator pass + main-green PR + 3 conflict merges filled the context; sandbox clock moved only 02:13->02:22 during the run) lanes:coordinator,app-openregister
+2026-12-21T02:27:56Z dd-3 start
 2026-12-21T02:27:49Z dd-8 end portal-boards-conduction-1220 portaliq#4832 draft (figure states + greeting status line)
