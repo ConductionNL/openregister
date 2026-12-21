@@ -302,7 +302,6 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - 2026-12-20T23:00:34Z rn-8 addendum: #5437 merged 22:50Z with batches 1-2 (30 units); batch 3 (8 units) pushed after the merge is now pipelinq#5439 (same branch -> feature/refactoring, non-draft).
 
 ## cov claims
-- 2026-12-21T09:45Z cc-8 (cov-pipelinq-n-z): pos-payment-provider-adapter, pos-kassakoppeling-audit, pos-nl-btw-engine, register-i18n, record-locking, pipeline-stage-limits, product-vendor-master
 
 ## 2026-12-20T23:56:12Z cc-8 (opus, cov-pipelinq-n-z)
 - pipelinq#5440 (non-draft, feature/cov-pipelinq-n-z-cc8-20261220 -> feature/test-coverage): 48 n-z scenarios linked, n-z uncovered 1012 -> 964 (app 2255 -> 2207) on feature/test-coverage e2c0acc4. Each link mutation-checked; full tests/Unit 11850 OK, vitest 6299 OK.
@@ -383,3 +382,10 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - pipelinq#5463 (feature/cov-pipelinq-a-m-dd2-20261221b -> feature/test-coverage, non-draft): 11 a-m scenarios linked (marketing-compliance 7, marketing-api 2, loyalty-program 2). New: ComplianceServiceTest imported/soft-opt-in block log lines, TemplateControllerTest validate on requested channel; all mutation-checked. Full tests/Unit 11871 OK.
 - Drift: loyalty 'Gift card activation' (activateGiftCard records no issue transaction); marketing-api 'PATCH updates a Segment' lacks an unchanged-on-refusal assert (add a test next).
 - Next a-m: marketing-compliance 'Send blocked with missing consent list' (needs a BlastService send-refused-stays-draft assert), marketing-email-tracking 8, marketing-api blasts list/create/createdBy, loyalty REQ-LOY-002-05/005-04. composer --prefer-source took ~25 min this run.
+
+## 2026-12-21T09:54:18Z cc-8 (opus, cov-pipelinq-n-z)
+- pipelinq#5464 (feature/cov-pipelinq-n-z-cc8-20261221b -> feature/test-coverage, non-draft, 17 commits): 29 n-z scenarios, n-z uncovered 924 -> 895 (app 2115 -> 2086, gate-19 report on 800d96c5). Full tests/Unit 11873 OK, vitest 6317 OK; every new assert mutation-checked.
+- FOUND: e2e files cite specs by OLD change names, so they credit nothing. Fixed in n-z where the test asserts the Then (record-locking, web-chat-and-handover, pipeline-stage-limits, served-municipality). Still dangling, a-m range (for cov-pipelinq-a-m): clients-contact-capture -> client-contact-capture (2), contact-moments-phone-lookup -> contact-history-by-phone (2), pipeline-lead-rotation -> lead-rotation (2), platform-client-retention -> client-retention (1). Check each test asserts the scenario before repointing. List: grep -rhoE '@e2e [a-z0-9-]+::' tests | sort -u, keep names with no openspec/specs/<name>.
+- Drift (not linkable): pos-payment refund-not-settled 400 'Transaction payment not settled' (spec 422 + other text); product-catalog parent-category filter excludes child products; pipeline schema has no viewId/totalsLabel; skill-routing Assign keeps the panel open; no estimate reader for a retired scale; kassakoppeling action filter exact-match (no OR multi-select); ticketType enum has interaction, not contactmoment; notifications-activity deals setting mails by default (spec: all mail off); followers notifications are OR-runtime only (config test exists, no recipient test).
+- METHOD: hydra check_e2e_coverage.py --mode report . gives the uncovered list as JSON; requirement-anchor matching (tests whose @spec anchor names the scenario's requirement) found most hits.
+- Next n-z candidates: record-locking lock-won-lead (add a date assert to the e2e), pos-kassakoppeling-audit list filters (operator/date), social-posts adapters (AbstractSocialAdapterCoverageTest), report-periods others, sla-engine history.
