@@ -87,6 +87,12 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
 22. **CRM real run:** lead-write and ticket-write need `lifecycle: import`, as case-write has. Without it a new lead in state "won" is refused ("A new object starts in open"), and the failure aborted the poll. WP7's fix is on `wp7/integration-iq`.
 23. **A comments switch:** `settings.comments.enabled` (default true) with a filter before comments-route in `jira-issue-children` (WP7 is adding it). It lets the cases sync run before synced notes land, and lets an organisation opt out of comments.
 
+24. **SERIOUS: a replace write must never reset fields the target app owns** (found by the Tempo idempotence run).
+    - `tempo-worklog-upsert`'s entry-write uses `replace: true` without keeping humaniq's fields. Every run rewrote every entry, and a replace resets `approvalState` to draft: an approved time entry would go back to draft on the next sync and could lose its `timesheetId`.
+    - The fix: `keep.fields` [sourceStatus, approvalState, timesheetId, userId, breakMinutes, overtime] on entry-write (WP7 is adding it on `wp7/integration-iq`).
+    - Do the same for EVERY write in the packages: Jira case-write, CRM lead-write and ticket-write, and the GitHub writes. Every field the target app owns or derives (statuses, assignments, approvals, links set in the UI, defaults) is kept.
+    - Add a package test per write: an object edited in the target app (for example an approved time entry) is unchanged after a sync.
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
