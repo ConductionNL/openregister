@@ -39,6 +39,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  *
  * Each read goes to the flagged object contract with the flags the scope
  * stands for. {@see ScopedObjectOperations} adds the writes.
+ *
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class ScopedObjectReads implements ScopedObjectReadsInterface
 {

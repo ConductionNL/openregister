@@ -35,6 +35,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * Got from {@see ObjectScopingInterface::withScope()}. The same writes as the object
  * contracts, without the `bool $_rbac, bool $_multitenancy` pair: the scope decides.
+ *
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 interface ScopedObjectWritesInterface
 {

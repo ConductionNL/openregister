@@ -29,6 +29,8 @@ namespace OCA\OpenRegister\Kernel\Contracts\Objects;
  *
  * What {@see ObjectScopingInterface::withScope()} returns. A caller that needs one
  * role types against that role, not against this union.
+ *
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 interface ScopedObjectOperationsInterface extends ScopedObjectReadsInterface, ScopedObjectWritesInterface
 {

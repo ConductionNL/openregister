@@ -37,6 +37,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * What ObjectService::withScope() returns. The reads come from
  * {@see ScopedObjectReads}; the writes go to the flagged object contract
  * with the flags the scope stands for.
+ *
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 final class ScopedObjectOperations extends ScopedObjectReads implements ScopedObjectOperationsInterface
 {

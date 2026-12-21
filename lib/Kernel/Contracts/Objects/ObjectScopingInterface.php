@@ -34,6 +34,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\AccessScope;
  * signatures stay until every app has moved, then go in one release.
  *
  * A role of {@see \OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface}, which extends it.
+ *
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 interface ObjectScopingInterface
 {
