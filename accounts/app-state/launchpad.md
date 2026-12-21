@@ -334,3 +334,4 @@
 - Goal 1: main 203b2911 checks green/queued, no CONFLICTING PR. Goal 4: launchpad#4571 (feature/refactor-launchpad-cc1-20261221 -> feature/refactoring, non-draft, main merged in): MacroRenderer::renderCodeMacros split (codeLanguage/codeBody) and RoleFeaturePermissionService::resolveGroupOrderWidgets split (permissionsByGroupId/mergeUnique); 2 new tests, 3 mutants killed (2 initially survived, tests added).
 - Setup: git clone --depth 1 needs add_repo first (session scope); composer-cloud.sh reused/built vendor in ~1 min; vendor/bin/phpunit -c phpunit-stubs.xml.
 - Next long units: lizard lib list; goal 2 needs the Playwright stack.
+- 2026-12-21T01:40:36Z cc-1 addendum: launchpad#4571 +SettingDelegations::anyGiven (rowExists), existing SettingDelegationsTest kills 3 mutants. lizard -T nloc=15 lib remaining warnings are mostly DB query builders (need a DB to prove).

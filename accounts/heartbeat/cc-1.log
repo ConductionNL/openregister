@@ -23,4 +23,4 @@
 2026-12-21T01:34:50Z cc-1 start
 2026-12-21T01:35:31Z cc-1 end perf-opencatalogi nothing buildable
 2026-12-21T01:40:02Z cc-1 end app-launchpad green:yes scenarios:0 perf:0 sig:2 units PR 4571
-- 2026-12-21T01:40:02Z cc-1 run-end 20m reason:other: session GitHub scope limited to openregister, .github and the attached launchpad; most app lanes unreachable, perf lanes had nothing buildable lanes:perf-opencatalogi,app-versioniq,app-launchpad
+- 2026-12-21T01:40:36Z cc-1 run-end 5m reason:other: session GitHub scope covers only openregister, .github and the attached launchpad, other app lanes unreachable; perf lanes nothing buildable lanes:perf-opencatalogi,app-versioniq,app-launchpad
