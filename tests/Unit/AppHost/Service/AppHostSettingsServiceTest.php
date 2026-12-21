@@ -18,6 +18,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\AppHost\Service;
 
 use OCA\OpenRegister\AppHost\Service\AppHostSettingsServices;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
+use OCA\OpenRegister\Tests\Support\AppImportArgs;
 use OCA\OpenRegister\AppHost\Service\AppHostSettingsService;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCA\OpenRegister\Service\ConfigurationServiceInterface;
@@ -174,13 +176,13 @@ class AppHostSettingsServiceTest extends TestCase {
 
 		$configurationService = $this->createMock(AppConfigurationImporterInterface::class);
 		$configurationService->expects($this->once())
-			->method('importFromApp')
-			->with(
+			->method('importApp')
+			->with(AppImportArgs::matching(
 				'myapp',
 				['info' => ['version' => '1.2.3'], 'components' => ['schemas' => ['Widget' => ['type' => 'object']]]],
 				'1.2.3',
 				false
-			)
+			))
 			->willReturn(['version' => '1.2.3']);
 
 		$container = $this->createMock(ContainerInterface::class);
@@ -223,8 +225,9 @@ class AppHostSettingsServiceTest extends TestCase {
 		$capturedData = null;
 		$configurationService = $this->createMock(AppConfigurationImporterInterface::class);
 		$configurationService->expects($this->once())
-			->method('importFromApp')
-			->willReturnCallback(function ($appId, $data, $version, $force) use (&$capturedVersion, &$capturedData) {
+			->method('importApp')
+			->willReturnCallback(function (AppImport $import) use (&$capturedVersion, &$capturedData) {
+				[$appId, $data, $version, $force] = [$import->appId, $import->data, $import->version, $import->force];
 				$capturedVersion = $version;
 				$capturedData = $data;
 				return ['version' => $version];

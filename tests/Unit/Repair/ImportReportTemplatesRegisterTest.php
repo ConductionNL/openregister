@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\AbstractRegisterImportStep;
+use OCA\OpenRegister\Tests\Support\AppImportArgs;
 use OCA\OpenRegister\Repair\ImportReportTemplatesRegister;
 use OCA\OpenRegister\Repair\RegisterDescriptorImport;
 use OCA\OpenRegister\Service\ConfigurationService;
@@ -48,8 +49,8 @@ class ImportReportTemplatesRegisterTest extends TestCase {
 		$output = $this->createMock(IOutput::class);
 		$seen = null;
 		$configurationService->expects($this->once())
-			->method('importFromApp')
-			->with(
+			->method('importApp')
+			->with(AppImportArgs::matching(
 				$this->equalTo('openregister'),
 				$this->callback(
 					static function (array $data) use (&$seen): bool {
@@ -59,7 +60,7 @@ class ImportReportTemplatesRegisterTest extends TestCase {
 				),
 				$this->equalTo('1.1.0'),
 				$this->equalTo(false)
-			);
+			));
 		$output->expects($this->once())->method('info')->with($this->stringContains('Report-templates register imported'));
 
 		$step = new ImportReportTemplatesRegister(

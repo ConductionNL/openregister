@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -633,7 +634,7 @@ class AppHostSettingsService {
 
 		$configurationService = $this->container->get('OCA\OpenRegister\Service\AppConfigurationImporterInterface');
 		$before = $this->getSettings();
-		$result = $configurationService->importFromApp(appId: $this->appId, data: $data, version: $version, force: $force);
+		$result = $configurationService->importApp(import: new AppImport(appId: $this->appId, data: $data, version: $version, force: $force));
 
 		if (empty($result) === false) {
 			$this->auditImport(before: $before, forced: $force);

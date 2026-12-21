@@ -205,6 +205,10 @@ class DemoDataServiceGoldenTest extends TestCase {
 			public function __construct(private $test, private $result) {
 			}
 
+			public function importApp(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport $import): array {
+				return $this->importFromApp(appId: $import->appId, data: $import->data, version: $import->version, force: $import->force);
+			}
+
 			public function importFromApp(...$args) {
 				$this->test->record(['importer.importFromApp', $args]);
 				return $this->result;

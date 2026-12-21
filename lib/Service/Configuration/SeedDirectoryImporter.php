@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Configuration;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use DateTimeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Configuration\SeedDirectoryInterface;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
@@ -332,12 +333,12 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 		try {
 			$result = (new WriteCause())->runAs(
 				frame: new CauseFrame(cause: WriteCause::SEED, run: 'seed-' . substr($digest, 0, 12)),
-				operation: fn (): array => $this->importer->importFromApp(
+				operation: fn (): array => $this->importer->importApp(import: new AppImport(
 					appId: self::APP_ID_PREFIX . $this->baseName(name: $entry['name']),
 					data: $data,
 					version: $this->version(data: $data),
 					force: false
-				)
+				))
 			);
 		} catch (Throwable $e) {
 			return SeedReport::failedFile(file: $entry['name'], reason: $entry['name'] . ' could not be imported: ' . $e->getMessage());
