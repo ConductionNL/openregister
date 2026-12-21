@@ -40,7 +40,7 @@ use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
-use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
+use OCA\OpenRegister\Files\Service\Sharing\AccessLinkFiles;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkSubjectInterface;
@@ -258,20 +258,18 @@ class FileRestrictionRenderAndLinkTest extends TestCase {
 	public function testAnAccessLinkNeverDescribesARestrictedFile(): void {
 		$store = $this->createMock(FileRestrictionStore::class);
 		$store->method('find')->willReturnCallback(static fn (int $id): ?array => $id === self::RESTRICTED ? ['fileId' => $id] : null);
-		$reader = (new \ReflectionClass(AccessLinkReader::class))->newInstanceWithoutConstructor();
 		$sources = new AccessLinkReaderSources(
 			objects: $this->createMock(ObjectOperationsInterface::class),
 			subjects: $this->createMock(AccessLinkSubjectInterface::class),
 			restrictions: $store
 		);
-		$property = new \ReflectionProperty(AccessLinkReader::class, 'sources');
-		$property->setAccessible(true);
-		$property->setValue($reader, $sources);
+		// The file lookup moved from AccessLinkReader to its AccessLinkFiles collaborator.
+		$files = new AccessLinkFiles(sources: $sources, logger: new NullLogger());
 
 		$object = new ObjectEntity();
 		$object->setFiles([['id' => (string)self::RESTRICTED], ['id' => (string)self::OPEN]]);
 
-		$this->assertNull($this->call($reader, 'fileDescriptor', [$object, (string)self::RESTRICTED]));
-		$this->assertSame(['id' => (string)self::OPEN], $this->call($reader, 'fileDescriptor', [$object, (string)self::OPEN]));
+		$this->assertNull($files->fileDescriptor(object: $object, fileId: (string)self::RESTRICTED));
+		$this->assertSame(['id' => (string)self::OPEN], $files->fileDescriptor(object: $object, fileId: (string)self::OPEN));
 	}//end testAnAccessLinkNeverDescribesARestrictedFile()
 }//end class

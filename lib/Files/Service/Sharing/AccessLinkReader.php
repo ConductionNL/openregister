@@ -44,18 +44,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\Sharing;
 
-use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkReaderInterface;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
 use OCA\OpenRegister\Kernel\Contracts\ExplicitRevealMaskerInterface;
 use InvalidArgumentException;
 use OCP\Files\File;
-use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -74,48 +71,25 @@ use Throwable;
 class AccessLinkReader implements AccessLinkReaderInterface {
 
 	/**
-	 * Schema configuration keys that copy a property into a publishable `@self` key.
+	 * Projects objects into what a link publishes; built on first use.
 	 *
-	 * The publishable subset of RenderObject::METADATA_COPIES: a copy of a
-	 * property the reader may not see is withheld with it.
-	 *
-	 * @var array<string, string>
+	 * @var AccessLinkProjector|null
 	 */
-	private const METADATA_COPIES = [
-		'objectNameField'        => 'name',
-		'objectDescriptionField' => 'description',
-		'objectSummaryField'     => 'summary',
-	];
+	private ?AccessLinkProjector $projector = null;
 
 	/**
-	 * The `@self` keys a link may publish.
+	 * Finds the file a file link names; built on first use.
 	 *
-	 * An allow-list, never a deny-list. A key added to `@self` later is absent
-	 * from published output until somebody decides it belongs there, which is
-	 * the safe direction for a surface that answers without a session.
-	 *
-	 * @var array<int, string>
+	 * @var AccessLinkFiles|null
 	 */
-	private const PUBLISHABLE_SELF_KEYS = [
-		'id',
-		'uuid',
-		'name',
-		'description',
-		'summary',
-		'register',
-		'schema',
-		'published',
-		'depublished',
-		'created',
-		'updated',
-	];
+	private ?AccessLinkFiles $files = null;
 
 	/**
-	 * The most objects a view link serves in one answer.
+	 * Serves view links; built on first use.
 	 *
-	 * @var int
+	 * @var AccessLinkViewReader|null
 	 */
-	private const MAX_VIEW_OBJECTS = 200;
+	private ?AccessLinkViewReader $views = null;
 
 	/**
 	 * Constructor.
@@ -270,7 +244,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	#[\Override]
 	public function read(AccessLinkInterface $link, ?ObjectEntityInterface $object = null): ?array {
 		if ($link->getSubjectType() === AccessLinkInterface::SUBJECT_VIEW) {
-			return $this->readView(link: $link);
+			return $this->views()->readView(link: $link);
 		}
 
 		return $this->readSubject(link: $link, object: $object);
@@ -293,13 +267,13 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 			return null;
 		}
 
-		$body  = ['subject' => $this->project(object: $object)];
+		$body  = ['subject' => $this->projector()->project(object: $object)];
 		$extra = $this->subjectExtras(link: $link, object: $object);
 		if ($extra === null) {
 			return null;
 		}
 
-		return $body + $extra + ['timeline' => $this->publicTimeline(object: $object)];
+		return $body + $extra + ['timeline' => $this->projector()->publicTimeline(object: $object)];
 	}//end readSubject()
 
 	/**
@@ -334,7 +308,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 			// A file the object does not carry is a file that is not there.
 			return self::keyedOrNull(
 				key: 'file',
-				value: $this->fileDescriptor(
+				value: $this->files()->fileDescriptor(
 					object: $object,
 					fileId: (string)$this->sources->subjects->fileId(subjectId: (string)$link->getSubjectId())
 				)
@@ -426,141 +400,6 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	}//end draftVersionOf()
 
 	/**
-	 * The objects a view link serves, each filtered.
-	 *
-	 * @param AccessLinkInterface $link The link.
-	 *
-	 * @return array<string, mixed>|null The body, or null when the view is gone.
-	 *
-	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
-	 */
-	private function readView(AccessLinkInterface $link): ?array {
-		$results = $this->viewResultsOf(link: $link);
-		if ($results === null) {
-			return null;
-		}
-
-		$rows = $this->projectLive(candidates: $results);
-
-		return ['results' => $rows, 'total' => count($rows)];
-	}//end readView()
-
-	/**
-	 * The rows of a view link's view, or null when the view or its minter is gone.
-	 *
-	 * @param AccessLinkInterface $link The link.
-	 *
-	 * @return array<int|string, mixed>|null The search results, or null.
-	 */
-	private function viewResultsOf(AccessLinkInterface $link): ?array {
-		$viewId = trim((string)$link->getSubjectId());
-		if ($viewId === '') {
-			return null;
-		}
-
-		$minter = $this->minterOf(link: $link);
-		if ($minter === null) {
-			return null;
-		}
-
-		return $this->viewResults(minter: $minter, viewId: $viewId);
-	}//end viewResultsOf()
-
-	/**
-	 * The rows of a view, read as the account that minted the link, or null when it no longer resolves.
-	 *
-	 * @param IUser  $minter The account that minted the link.
-	 * @param string $viewId The view.
-	 *
-	 * @return array<int|string, mixed>|null The search results, or null.
-	 */
-	private function viewResults(IUser $minter, string $viewId): ?array {
-		try {
-			$results = $this->searchAsMinter(minter: $minter, viewId: $viewId);
-		} catch (Throwable $missing) {
-			$this->logger->info(
-				'[AccessLinkReader] Access-link view no longer resolves: ' . $missing->getMessage()
-			);
-			return null;
-		}
-
-		if (is_array($results) === false) {
-			return null;
-		}
-
-		return $results;
-	}//end viewResults()
-
-	/**
-	 * Search a view as the account that minted the link.
-	 *
-	 * The rows are resolved as the account that minted the link, with its own
-	 * read rules and organisation, so a link never serves more than its minter
-	 * may read. `viewScopeRequired: true` keeps the view a hard bound: every
-	 * way of failing to apply it throws, which the caller turns into "this
-	 * link no longer resolves".
-	 *
-	 * @param IUser  $minter The account that minted the link.
-	 * @param string $viewId The view.
-	 *
-	 * @return mixed The search results.
-	 */
-	private function searchAsMinter(IUser $minter, string $viewId): mixed {
-		return $this->sources->objects->runAs(
-			$minter,
-			fn () => $this->sources->objects->searchObjects(
-				query: ['_limit' => self::MAX_VIEW_OBJECTS],
-				_rbac: true,
-				_multitenancy: true,
-				options: new SearchOptions(views: [$viewId], viewScopeRequired: true)
-			)
-		);
-	}//end searchAsMinter()
-
-	/**
-	 * The published projection of every live object among the candidates.
-	 *
-	 * @param array<int|string, mixed> $candidates The search results.
-	 *
-	 * @return array<int, array<string, mixed>> The projections.
-	 */
-	private function projectLive(array $candidates): array {
-		$rows = [];
-		foreach ($candidates as $candidate) {
-			if ($candidate instanceof ObjectEntity === false || $candidate->isSoftDeleted() === true) {
-				continue;
-			}
-
-			$rows[] = $this->project(object: $candidate);
-		}
-
-		return $rows;
-	}//end projectLive()
-
-	/**
-	 * The enabled account that minted a link, or null when it no longer resolves.
-	 *
-	 * @param AccessLinkInterface $link The link.
-	 *
-	 * @return IUser|null
-	 */
-	private function minterOf(AccessLinkInterface $link): ?IUser {
-		$uid = trim((string)$link->getCreatedBy());
-
-		$minter = null;
-		if ($uid !== '') {
-			$minter = $this->sources->users?->get($uid);
-		}
-
-		if ($minter === null || $minter->isEnabled() === false) {
-			$this->logger->info('[AccessLinkReader] The account that minted a view link no longer resolves; serving nothing.');
-			return null;
-		}
-
-		return $minter;
-	}//end minterOf()
-
-	/**
 	 * One object, reduced to what an anonymous caller may read.
 	 *
 	 * Public because a link is not the only surface that answers without a
@@ -577,306 +416,8 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 */
 	#[\Override]
 	public function publish(ObjectEntityInterface $object): array {
-		return $this->project(object: self::storedRow(object: $object));
+		return $this->projector()->project(object: self::storedRow(object: $object));
 	}//end publish()
-
-	/**
-	 * One object, reduced to what a link may publish.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return array<string, mixed> The published projection.
-	 *
-	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
-	 */
-	private function project(ObjectEntity $object): array {
-		$data = $this->filteredProperties(object: $object);
-
-		$self = self::publishableSelf(serialised: $object->jsonSerialize());
-
-		foreach ($this->withheldCopies(object: $object, published: $data) as $field) {
-			unset($self[$field]);
-		}
-
-		$data['@self'] = $self;
-		$data['id'] = $object->getUuid();
-
-		return $data;
-	}//end project()
-
-	/**
-	 * The publishable keys of a serialised object's `@self`.
-	 *
-	 * @param array<string, mixed> $serialised The serialised object.
-	 *
-	 * @return array<string, mixed> The publishable `@self` keys.
-	 */
-	private static function publishableSelf(array $serialised): array {
-		$self = $serialised['@self'] ?? null;
-		if (is_array($self) === false) {
-			return [];
-		}
-
-		$publishable = [];
-		foreach (self::PUBLISHABLE_SELF_KEYS as $key) {
-			if (array_key_exists($key, $self) === true) {
-				$publishable[$key] = $self[$key];
-			}
-		}
-
-		return $publishable;
-	}//end publishableSelf()
-
-	/**
-	 * The `@self` keys that copy a property the published body left out.
-	 *
-	 * `objectDescriptionField` and its siblings copy a property into
-	 * `@self.description` at save time, so stripping the property alone still
-	 * served its value. An object without a schema has no configured copies; a
-	 * schema that cannot be resolved withholds every copy.
-	 *
-	 * @param ObjectEntity         $object    The object.
-	 * @param array<string, mixed> $published The filtered properties.
-	 *
-	 * @return array<int, string> The `@self` keys to leave out.
-	 *
-	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
-	 */
-	private function withheldCopies(ObjectEntity $object, array $published): array {
-		$schemaId = trim((string)$object->getSchema());
-		if ($schemaId === '') {
-			return [];
-		}
-
-		$schema = $this->resolveSchema(schemaId: $schemaId);
-		if ($schema instanceof Throwable) {
-			$this->logger->info('[AccessLinkReader] Withholding every @self copy, the schema does not resolve: ' . $schema->getMessage());
-			return array_values(self::METADATA_COPIES);
-		}
-
-		return self::copiesLeftOut(
-			configuration: ($schema->getConfiguration() ?? []),
-			unpublished: array_diff_key($object->getObject(), $published)
-		);
-	}//end withheldCopies()
-
-	/**
-	 * The `@self` keys whose configured source property is stored but not published.
-	 *
-	 * @param array<string, mixed> $configuration The schema configuration.
-	 * @param array<string, mixed> $unpublished   The stored properties the filtered body left out.
-	 *
-	 * @return array<int, string> The `@self` keys to leave out.
-	 */
-	private static function copiesLeftOut(array $configuration, array $unpublished): array {
-		$withheld = [];
-		foreach (self::METADATA_COPIES as $configKey => $field) {
-			$source = explode('.', trim((string)($configuration[$configKey] ?? '')))[0];
-			if ($source !== '' && array_key_exists($source, $unpublished) === true) {
-				$withheld[] = $field;
-			}
-		}
-
-		return $withheld;
-	}//end copiesLeftOut()
-
-	/**
-	 * An object's own properties, with everything a reader may not see removed.
-	 *
-	 * Runs as nobody, also when the holder has a session. An anonymous
-	 * reader is in no group, so a property-authorised property is dropped and a
-	 * write-only one is dropped for everybody. A schema that cannot be resolved
-	 * yields nothing rather than everything: failing open here would publish a
-	 * record whose rules could not be read.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return array<string, mixed> The readable properties.
-	 *
-	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
-	 */
-	private function filteredProperties(ObjectEntity $object): array {
-		$schemaId = trim((string)$object->getSchema());
-		if ($schemaId === '') {
-			return [];
-		}
-
-		$schema = $this->resolveSchema(schemaId: $schemaId);
-		if ($schema instanceof Throwable) {
-			$this->logger->warning(
-				'[AccessLinkReader] Refusing to publish an object whose schema does not resolve: '
-				. $schema->getMessage()
-			);
-			return [];
-		}
-
-		// A link never reveals an explicit-reveal value: it reads masked.
-		return $this->masks->masked(schema: $schema, object: $this->readableAsNobody(object: $object, schema: $schema));
-	}//end filteredProperties()
-
-	/**
-	 * The schema with this id, read without RBAC, or the failure that stopped the read.
-	 *
-	 * @param string $schemaId The schema id.
-	 *
-	 * @return Schema|Throwable The schema, or why it does not resolve.
-	 */
-	private function resolveSchema(string $schemaId): Schema|Throwable {
-		try {
-			return $this->filters->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
-		} catch (Throwable $missing) {
-			return $missing;
-		}
-	}//end resolveSchema()
-
-	/**
-	 * An object's properties a reader without a session may read.
-	 *
-	 * Judged as nobody even when the holder has a session: a signed-in
-	 * non-member opening the link must not get the people on a record.
-	 *
-	 * @param ObjectEntity $object The object.
-	 * @param Schema       $schema The object's schema.
-	 *
-	 * @return array<string, mixed> The readable properties.
-	 */
-	private function readableAsNobody(ObjectEntity $object, Schema $schema): array {
-		return $this->sources->objects->runAsAnonymous(
-			fn (): array => $object->filterAsRecord(
-				data: $object->getObject(),
-				filter: fn (array $probe): array => $this->filters->properties->filterReadableProperties(schema: $schema, object: $probe)
-			)
-		);
-	}//end readableAsNobody()
-
-	/**
-	 * The public half of an object's timeline.
-	 *
-	 * Fixed at `public`, never negotiated. `effectiveFilter()` would answer
-	 * `public` for an anonymous caller too, but it answers `null` for a caller
-	 * who may manage the object, and a link must publish the public half
-	 * whatever session happens to be around it.
-	 *
-	 * PROJECTED, NOT PASSED THROUGH. This used to hand the link holder each
-	 * public note exactly as the note service shapes it, which carries the
-	 * author's user id and display name: a stranger with a link learned who
-	 * at the organisation wrote every line. It also read notes only, so a
-	 * kinded entry that exists as a record and not as a comment never
-	 * appeared. {@see PublicTimeline} reads both and lets five keys out.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return array<int, array<string, mixed>> The published timeline entries.
-	 *
-	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
-	 */
-	private function publicTimeline(ObjectEntity $object): array {
-		return $this->filters->timeline->publicEntries(object: $object);
-	}//end publicTimeline()
-
-	/**
-	 * The descriptor of one file the object carries, or null.
-	 *
-	 * Asked of the object rather than of the filesystem, so a file id that
-	 * belongs to some other object cannot be served through this link.
-	 *
-	 * @param ObjectEntity $object The object.
-	 * @param string $fileId The file the link names.
-	 *
-	 * @return array<string, mixed>|null The file, or null when the object does not carry it.
-	 *
-	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
-	 */
-	private function fileDescriptor(ObjectEntity $object, string $fileId): ?array {
-		$wanted = $this->linkableFileId(fileId: $fileId);
-		if ($wanted === null) {
-			return null;
-		}
-
-		$recorded = $this->recordedFile(object: $object, wanted: $wanted);
-		if ($recorded !== null) {
-			return $recorded;
-		}
-
-		// An attached file lives in the object's folder and is not recorded on
-		// the object itself, so the folder is where most file links find theirs.
-		return $this->folderDescriptor(object: $object, fileId: $wanted);
-	}//end fileDescriptor()
-
-	/**
-	 * The descriptor of the file with this id in the object's own folder, or null.
-	 *
-	 * @param ObjectEntity $object The object.
-	 * @param string       $fileId The file id.
-	 *
-	 * @return array<string, mixed>|null The file, or null when the folder does not hold it.
-	 */
-	private function folderDescriptor(ObjectEntity $object, string $fileId): ?array {
-		$node = $this->folderFile(object: $object, fileId: $fileId);
-		if ($node === null || $this->sources->files === null) {
-			return null;
-		}
-
-		return $this->sources->files->formatFile(file: $node);
-	}//end folderDescriptor()
-
-	/**
-	 * The trimmed file id a link may serve, or null when it is empty or restricted.
-	 *
-	 * A link admits whoever holds it, and a restricted file admits only the people it names.
-	 *
-	 * @param string $fileId The file the link names.
-	 *
-	 * @return string|null The file id, or null.
-	 */
-	private function linkableFileId(string $fileId): ?string {
-		$wanted = trim($fileId);
-		if ($wanted === '' || $this->isRestricted(fileId: $wanted) === true) {
-			return null;
-		}
-
-		return $wanted;
-	}//end linkableFileId()
-
-	/**
-	 * The file the object itself records under the wanted id, or null.
-	 *
-	 * @param ObjectEntity $object The object.
-	 * @param string       $wanted The file the link names.
-	 *
-	 * @return array<string, mixed>|null The recorded file, or null.
-	 */
-	private function recordedFile(ObjectEntity $object, string $wanted): ?array {
-		foreach ($this->filesOf(object: $object) as $file) {
-			if (self::fileIs(file: $file, wanted: $wanted) === true) {
-				return $file;
-			}
-		}
-
-		return null;
-	}//end recordedFile()
-
-	/**
-	 * Whether a recorded file is the wanted one, by its id, fileId or uuid.
-	 *
-	 * @param mixed  $file   The recorded file.
-	 * @param string $wanted The file the link names.
-	 *
-	 * @return bool
-	 */
-	private static function fileIs(mixed $file, string $wanted): bool {
-		if (is_array($file) === false) {
-			return false;
-		}
-
-		foreach (['id', 'fileId', 'uuid'] as $key) {
-			if (isset($file[$key]) === true && (string)$file[$key] === $wanted) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end fileIs()
 
 	/**
 	 * The file a file link names, for its holder to download, or null.
@@ -911,82 +452,48 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 			return null;
 		}
 
-		$wanted = $this->linkableFileId(
+		$wanted = $this->files()->linkableFileId(
 			fileId: (string)$this->sources->subjects->fileId(subjectId: (string)$link->getSubjectId())
 		);
 		if ($wanted === null) {
 			return null;
 		}
 
-		return $this->folderFile(object: $object, fileId: $wanted);
+		return $this->files()->folderFile(object: $object, fileId: $wanted);
 	}//end subjectFile()
 
 	/**
-	 * Whether a file is restricted to named people, which a link never is.
+	 * The projector of published objects, built on first use.
 	 *
-	 * @param string $fileId The file id.
-	 *
-	 * @return bool True when the file carries a restriction.
+	 * @return AccessLinkProjector The projector.
 	 */
-	private function isRestricted(string $fileId): bool {
-		return ctype_digit($fileId) === true && $this->sources->restrictions?->find(fileId: (int)$fileId) !== null;
-	}//end isRestricted()
+	private function projector(): AccessLinkProjector {
+		$this->projector ??= new AccessLinkProjector(
+			sources: $this->sources,
+			filters: $this->filters,
+			logger: $this->logger,
+			masks: $this->masks
+		);
+		return $this->projector;
+	}//end projector()
 
 	/**
-	 * The file with this id in the object's own folder, or null.
+	 * The finder of linked files, built on first use.
 	 *
-	 * Listing the object's folder is the membership check: a file id of some
-	 * other object, or of no object, is not in it and is never served.
-	 *
-	 * @param ObjectEntity $object The object.
-	 * @param string       $fileId The file id.
-	 *
-	 * @return File|null The file, or null.
+	 * @return AccessLinkFiles The finder.
 	 */
-	private function folderFile(ObjectEntity $object, string $fileId): ?File {
-		foreach ($this->folderNodes(object: $object) as $node) {
-			if ($node instanceof File === true && (string)$node->getId() === $fileId) {
-				return $node;
-			}
-		}
-
-		return null;
-	}//end folderFile()
+	private function files(): AccessLinkFiles {
+		$this->files ??= new AccessLinkFiles(sources: $this->sources, logger: $this->logger);
+		return $this->files;
+	}//end files()
 
 	/**
-	 * The nodes in the object's own folder; none when there is no file service or it fails.
+	 * The reader of view links, built on first use.
 	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return iterable<mixed> The nodes.
+	 * @return AccessLinkViewReader The reader.
 	 */
-	private function folderNodes(ObjectEntity $object): iterable {
-		if ($this->sources->files === null) {
-			return [];
-		}
-
-		try {
-			return $this->sources->files->getFiles(object: $object);
-		} catch (Throwable $e) {
-			$this->logger->info('[AccessLinkReader] The files of a linked object could not be listed: ' . $e->getMessage());
-			return [];
-		}
-	}//end folderNodes()
-
-	/**
-	 * The files an object carries, as the object reports them.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return array<int|string, mixed> The files.
-	 */
-	private function filesOf(ObjectEntity $object): array {
-		$files = $object->getFiles();
-		if (is_array($files) === false) {
-			return [];
-		}
-
-		return $files;
-	}//end filesOf()
-
+	private function views(): AccessLinkViewReader {
+		$this->views ??= new AccessLinkViewReader(sources: $this->sources, logger: $this->logger, projector: $this->projector());
+		return $this->views;
+	}//end views()
 }//end class
