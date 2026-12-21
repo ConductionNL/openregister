@@ -219,13 +219,13 @@ class CodeNode extends LogicNodeBase implements
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
-		$checks = new CodeStepConfigChecks(l10n: $this->l10n);
-		$checks->program(config: $config);
-		$checks->mode(config: $config);
+		$checks = new CodeStepConfigChecks(l10n: $this->l10n, config: $config);
+		$checks->program();
+		$checks->mode();
 
-		$checks->limit(config: $config, key: 'timeoutMs', default: self::DEFAULT_TIMEOUT_MS, ceiling: $this->timeoutCeiling());
-		$checks->limit(config: $config, key: 'memoryMb', default: self::DEFAULT_MEMORY_MB, ceiling: $this->memoryCeiling());
-		$checks->egress(config: $config);
+		$checks->limit(key: 'timeoutMs', ceiling: $this->timeoutCeiling());
+		$checks->limit(key: 'memoryMb', ceiling: $this->memoryCeiling());
+		$checks->egress();
 
 		$checks->runnerAnswers(available: $this->runner->isAvailable());
 

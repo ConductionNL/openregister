@@ -40,19 +40,25 @@ class CodeStepConfigChecks {
 	private const PRIVATE_SUFFIXES = ['.local', '.localhost', '.internal', '.lan', '.home.arpa'];
 
 	/**
+	 * The limit a step gets when it names none, per limit key.
+	 */
+	private const DEFAULT_LIMITS = ['timeoutMs' => CodeNode::DEFAULT_TIMEOUT_MS, 'memoryMb' => CodeNode::DEFAULT_MEMORY_MB];
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IL10N $l10n Translations for the refusals.
+	 * @param IL10N $l10n   Translations for the refusals.
+	 * @param array $config The step configuration under check.
 	 */
 	public function __construct(
 		private readonly IL10N $l10n,
+		private readonly array $config,
 	) {
 	}//end __construct()
 
 	/**
 	 * Refuse a step whose program cannot run: another language than JavaScript, or no source.
 	 *
-	 * @param array $config The step configuration.
 	 *
 	 * @return void
 	 *
@@ -60,15 +66,15 @@ class CodeStepConfigChecks {
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
-	public function program(array $config): void {
-		$language = ($config['language'] ?? CodeNode::LANGUAGE);
+	public function program(): void {
+		$language = ($this->config['language'] ?? CodeNode::LANGUAGE);
 		if ($language !== CodeNode::LANGUAGE) {
 			throw new UnexpectedValueException(
 				$this->l10n->t('A code step runs JavaScript; "{language}" is not supported.', ['language' => (string)json_encode($language)])
 			);
 		}
 
-		$source = ($config['source'] ?? '');
+		$source = ($this->config['source'] ?? '');
 		if (is_string($source) === false || trim($source) === '') {
 			throw new UnexpectedValueException($this->l10n->t('A code step needs source code.'));
 		}
@@ -78,7 +84,6 @@ class CodeStepConfigChecks {
 	/**
 	 * Refuse a mode other than per item or on all items.
 	 *
-	 * @param array $config The step configuration.
 	 *
 	 * @return void
 	 *
@@ -86,8 +91,8 @@ class CodeStepConfigChecks {
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
-	public function mode(array $config): void {
-		if (in_array(($config['mode'] ?? 'perItem'), CodeNode::MODES, true) === false) {
+	public function mode(): void {
+		if (in_array(($this->config['mode'] ?? 'perItem'), CodeNode::MODES, true) === false) {
 			throw new UnexpectedValueException($this->l10n->t('A code step runs per item or on all items; mode must be perItem or allItems.'));
 		}
 
@@ -116,9 +121,7 @@ class CodeStepConfigChecks {
 	/**
 	 * Refuse a limit that is not a positive whole number or exceeds the instance ceiling.
 	 *
-	 * @param array  $config  The step configuration.
-	 * @param string $key     `timeoutMs` or `memoryMb`.
-	 * @param int    $default The limit when the step names none.
+	 * @param string $key     `timeoutMs` or `memoryMb`; a step naming none gets the default.
 	 * @param int    $ceiling The instance ceiling.
 	 *
 	 * @return void
@@ -127,8 +130,8 @@ class CodeStepConfigChecks {
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
-	public function limit(array $config, string $key, int $default, int $ceiling): void {
-		$value = ($config[$key] ?? $default);
+	public function limit(string $key, int $ceiling): void {
+		$value = ($this->config[$key] ?? self::DEFAULT_LIMITS[$key] ?? 0);
 		if (is_int($value) === false || $value < 1) {
 			throw new UnexpectedValueException($this->l10n->t('{key} must be a whole number above zero.', ['key' => $key]));
 		}
@@ -144,7 +147,6 @@ class CodeStepConfigChecks {
 	/**
 	 * Refuse an egress list that is not a list of public host names.
 	 *
-	 * @param array $config The step configuration.
 	 *
 	 * @return void
 	 *
@@ -152,8 +154,8 @@ class CodeStepConfigChecks {
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
-	public function egress(array $config): void {
-		$egress = ($config['egress'] ?? []);
+	public function egress(): void {
+		$egress = ($this->config['egress'] ?? []);
 		if (is_array($egress) === false || array_is_list($egress) === false) {
 			throw new UnexpectedValueException($this->l10n->t('egress must be a list of host names.'));
 		}

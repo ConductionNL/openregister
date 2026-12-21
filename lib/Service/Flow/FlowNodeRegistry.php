@@ -263,7 +263,9 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 		$palette = [];
 		foreach ($this->all(scope: $scope) as $id => $node) {
 			try {
-				$palette[] = $this->paletteEntries()->entry(node: $node, id: $id, aliases: $this->aliasesFor(type: $id));
+				$entry            = $this->paletteEntries()->entry(node: $node, id: $id);
+				$entry['aliases'] = $this->aliasesFor(type: $id);
+				$palette[]        = $entry;
 			} catch (\Throwable $e) {
 				// One node whose metadata throws must not blank the whole
 				// palette — the author would lose every node, not just the bad
@@ -306,11 +308,7 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	 * @return FlowPaletteEntries The builder.
 	 */
 	private function paletteEntries(): FlowPaletteEntries {
-		return $this->paletteEntries ??= new FlowPaletteEntries(
-			logger: $this->logger,
-			taxonomy: $this->taxonomy ?? new FlowNodeTaxonomyResolver($this->logger),
-			urls: $this->urls
-		);
+		return $this->paletteEntries ??= new FlowPaletteEntries(logger: $this->logger, urls: $this->urls);
 	}//end paletteEntries()
 
 	/**

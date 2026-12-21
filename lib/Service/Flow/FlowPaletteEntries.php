@@ -35,25 +35,34 @@ use Psr\Log\LoggerInterface;
 class FlowPaletteEntries {
 
 	/**
+	 * Reads role, kind and category of a node; built from the same logger, as
+	 * FlowNodeRegistry builds its own.
+	 *
+	 * @var FlowNodeTaxonomyResolver
+	 */
+	private readonly FlowNodeTaxonomyResolver $taxonomy;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param LoggerInterface          $logger   Says when a node's icon does not resolve.
-	 * @param FlowNodeTaxonomyResolver $taxonomy Reads role, kind and category of a node.
-	 * @param IURLGenerator|null       $urls     Resolves the app icon used as fallback.
+	 * @param LoggerInterface    $logger Says when a node's icon does not resolve.
+	 * @param IURLGenerator|null $urls   Resolves the app icon used as fallback.
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
-		private readonly FlowNodeTaxonomyResolver $taxonomy,
 		private readonly ?IURLGenerator $urls = null,
 	) {
+		$this->taxonomy = new FlowNodeTaxonomyResolver($this->logger);
 	}//end __construct()
 
 	/**
 	 * One palette entry: the node's metadata, role, taxonomy and config surface.
 	 *
-	 * @param IFlowNode          $node    The node.
-	 * @param int|string         $id      Its type id, as the catalogue keys it.
-	 * @param array<int, string> $aliases Ids that used to mean this node.
+	 * The `aliases` slot is left empty here: the rename map lives in
+	 * FlowNodeRegistry, which fills it in place so the key order stays.
+	 *
+	 * @param IFlowNode  $node The node.
+	 * @param int|string $id   Its type id, as the catalogue keys it.
 	 *
 	 * @return array<string, mixed> The entry.
 	 *
@@ -61,7 +70,7 @@ class FlowPaletteEntries {
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
-	public function entry(IFlowNode $node, int|string $id, array $aliases): array {
+	public function entry(IFlowNode $node, int|string $id): array {
 		$entry = [
 			'id' => $id,
 			'displayName' => $node->getDisplayName(),
@@ -91,7 +100,7 @@ class FlowPaletteEntries {
 			// display breaks, which is the sort of half-failure nobody
 			// files. Published rather than duplicated in each editor,
 			// so the map has one home.
-			'aliases' => $aliases,
+			'aliases' => [],
 			// The right an author needs to place this step, as the node
 			// declares it for a step with no configuration; null when it
 			// needs none. The administrator's map and the caller's `locked`
