@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\NoteIdSweep
+ * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class NoteIdSweepTest extends TestCase {
 
