@@ -1,1 +1,1 @@
-2026-12-21T10:35:20Z rn-7 openregister#16586 (non-draft): CBO DraftPromoter 15->11, DraftService 13->12, CascadingHandler 15->12; 45+ unclaimed CBO classes remain on main (list in app-state/openregister.md)
+2026-12-21T10:36:33Z rn-7 second pass: no new class (ObjectWrites/BreakGlassController/ObjectActionGate cut plans noted in app-state); openregister#16586 non-draft carries DraftPromoter/DraftService/CascadingHandler
