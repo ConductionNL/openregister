@@ -103,7 +103,13 @@ class ObjectFolderShares {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
-	public function shareOnFolder(ObjectEntity $object, int $shareType, int $permissions, ?string $uid, string $admittedAs = GrantManageGuard::AS_OWNER): IShare {
+	public function shareOnFolder(
+		ObjectEntity $object,
+		int $shareType,
+		int $permissions,
+		?string $uid,
+		string $admittedAs = GrantManageGuard::AS_OWNER
+	): IShare {
 		$folder = $this->folderToShare(object: $object);
 		$uid = $this->requireCallerUid(uid: $uid);
 		$sharer = $uid;

@@ -318,7 +318,13 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 
 		$permissions = $this->withoutReshare(permissions: $request->terms->permissions);
 		$shareType = self::GRANTABLE_TYPES[$request->type];
-		$share = $this->folderShares->shareOnFolder(object: $object, shareType: $shareType, permissions: $permissions, uid: $this->callerUid(), admittedAs: $admittedAs);
+		$share = $this->folderShares->shareOnFolder(
+			object: $object,
+			shareType: $shareType,
+			permissions: $permissions,
+			uid: $this->callerUid(),
+			admittedAs: $admittedAs
+		);
 		$share->setSharedWith(trim($request->shareWith));
 		$share->setPermissions($permissions);
 		$this->terms->applyTerms(share: $share, terms: $request->terms);
@@ -457,7 +463,12 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 		$this->requireOwnerOrAdmin(object: $object);
 
 		$permissions = $this->withoutReshare(permissions: $invitation->permissions);
-		$share = $this->folderShares->shareOnFolder(object: $object, shareType: $invitation->shareType(), permissions: $permissions, uid: $this->callerUid());
+		$share = $this->folderShares->shareOnFolder(
+			object: $object,
+			shareType: $invitation->shareType(),
+			permissions: $permissions,
+			uid: $this->callerUid()
+		);
 		$share->setPermissions($permissions);
 		if ($invitation->recipient !== null) {
 			$share->setSharedWith(trim($invitation->recipient));
