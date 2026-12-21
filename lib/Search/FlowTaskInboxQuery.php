@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\TaskInboxSelection;
 use OCA\OpenRegister\Service\Task\TaskInboxPage;
 use OCP\IGroupManager;
 use OCP\IUser;
+use OCP\Search\ISearchQuery;
 
 /**
  * The inbox read a flow task search makes: the searcher's own inbox, open tasks first, one page of it.
@@ -77,16 +78,21 @@ final class FlowTaskInboxQuery {
 	}//end criteria()
 
 	/**
-	 * One page of the inbox.
+	 * The page a search asks for: from its cursor, at most a provider page long.
 	 *
-	 * @param int $limit  The page size.
-	 * @param int $offset Where the page starts.
+	 * @param ISearchQuery $query The search.
 	 *
 	 * @return TaskInboxPage The page.
 	 *
-	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-flow-task-search-never-shows-more-than-the-inbox
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
-	public function page(int $limit, int $offset): TaskInboxPage {
-		return new TaskInboxPage(limit: $limit, offset: $offset);
+	public function page(ISearchQuery $query): TaskInboxPage {
+		$offset = 0;
+		$cursor = $query->getCursor();
+		if (is_numeric($cursor) === true) {
+			$offset = max(0, (int) $cursor);
+		}
+
+		return new TaskInboxPage(limit: max(1, min($query->getLimit(), FlowTasksProvider::PAGE_LIMIT)), offset: $offset);
 	}//end page()
 }//end class

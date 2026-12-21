@@ -211,28 +211,33 @@ class FlowTasksProvider implements IFilteringProvider {
 			return SearchResult::complete($this->getName(), []);
 		}
 
-		$offset = 0;
-		$cursor = $query->getCursor();
-		if (is_numeric($cursor) === true) {
-			$offset = max(0, (int) $cursor);
-		}
+		$page  = $this->query->page(query: $query);
+		$found = $this->inbox()->inbox(criteria: $this->query->criteria(user: $user, term: $term), page: $page);
 
-		$limit = max(1, min($query->getLimit(), self::PAGE_LIMIT));
-		$page  = $this->inbox()->inbox(
-			criteria: $this->query->criteria(user: $user, term: $term),
-			page: $this->query->page(limit: $limit, offset: $offset)
-		);
-
-		$entries = array_map(
-			fn (array $row) => $this->entries->entry(row: $row, link: $this->link(row: $row, uuid: (string) ($row['uuid'] ?? ''))),
-			$page['results']
-		);
-		if (($offset + count($entries)) < $page['total']) {
-			return SearchResult::paginated($this->getName(), $entries, $offset + count($entries));
+		$entries = $this->entriesOf(rows: $found['results']);
+		$next    = $page->offset + count($entries);
+		if ($next < $found['total']) {
+			return SearchResult::paginated($this->getName(), $entries, $next);
 		}
 
 		return SearchResult::complete($this->getName(), $entries);
 	}//end search()
+
+	/**
+	 * One result per inbox row, each opening where its task opens.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The inbox rows.
+	 *
+	 * @return array<int, \OCP\Search\SearchResultEntry> The results.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
+	 */
+	private function entriesOf(array $rows): array {
+		return array_map(
+			fn (array $row) => $this->entries->entry(row: $row, link: $this->link(row: $row, uuid: (string) ($row['uuid'] ?? ''))),
+			$rows
+		);
+	}//end entriesOf()
 
 	/**
 	 * The subject app's own task route when it registered one, else OpenRegister's task page (design D-3).

@@ -4262,6 +4262,10 @@ deptrac:
         - type: directory
           value: 'lib/Repair/Support/SequenceMigrationRun[.]php$'
         - type: directory
+          value: 'lib/Search/FlowTaskEntries[.]php$'
+        - type: directory
+          value: 'lib/Search/FlowTaskInboxQuery[.]php$'
+        - type: directory
           value: 'lib/Search/FlowTasksProvider[.]php$'
         - type: directory
           value: 'lib/Service/(ApprovalChainAnnotationInstaller|AutomationOutcome|AutomationRecordDraft|AutomationRecordService|AutomationRecordWriter|BulkActionRegistry|BulkActionRegistryInterface|CommentsCollectionCatalog|ContactMatchQuery|ContactMatchingMappers|ContactMatchingService|OperationsConsoleJobs|OperationsConsoleRules|OperationsRuns|ProcessesServiceBindings|ProcessesServiceRegistrar|RunningNumbers|SequenceScope|SequenceService|SequenceServiceInterface|StoredTask|TaskService|TaskVtodoDocument)[.]php$'
@@ -7205,10 +7209,6 @@ deptrac:
           value: 'lib/Listener/(UniqueHintDeclarationCheckListener)[.]php$'
         - type: directory
           value: 'lib/Search/FileHitSearch[.]php$'
-        - type: directory
-          value: 'lib/Search/FlowTaskEntries[.]php$'
-        - type: directory
-          value: 'lib/Search/FlowTaskInboxQuery[.]php$'
         - type: directory
           value: 'lib/Search/ObjectsChunkSearch[.]php$'
         - type: directory
