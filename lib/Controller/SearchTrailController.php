@@ -26,22 +26,13 @@
 namespace OCA\OpenRegister\Controller;
 
 use DateTime;
-use DateTimeInterface;
-use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
-use OCA\OpenRegister\Controller\Support\AuditorOrAdminGate;
-use OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface;
 use OCA\OpenRegister\Controller\Support\ResultWindow;
 use OCA\OpenRegister\Controller\Support\SearchTrailPageLinks;
 use OCA\OpenRegister\Db\SearchTrail;
-use OCA\OpenRegister\Db\SearchTrail\SearchTrailRowsInterface;
-use OCA\OpenRegister\Service\SearchPeriod;
-use OCA\OpenRegister\Service\SearchTrailServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUserSession;
 use OCA\OpenRegister\Controller\Support\SearchTrailControllerServices;
 use OCA\OpenRegister\Controller\Support\SearchTrailExportFile;
 use OCA\OpenRegister\Controller\Support\SearchTrailQueryParams;
@@ -58,69 +49,17 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
  */
 class SearchTrailController extends Controller {
 	/**
-	 * Export columns and the getter of the search trail that fills each one.
-	 */
-	private const EXPORT_COLUMNS = [
-		'id' => 'getId',
-		'search_term' => 'getSearchTerm',
-		'request_uri' => 'getRequestUri',
-		'result_count' => 'getResultCount',
-		'total_results' => 'getTotalResults',
-		'response_time' => 'getResponseTime',
-		'execution_type' => 'getExecutionType',
-		'user_id' => 'getUser',
-		'user_agent' => 'getUserAgent',
-		'ip_address' => 'getIpAddress',
-		'session_id' => 'getSession',
-		'created' => 'getCreated',
-	];
-
-	/**
-	 * Export columns added when metadata is requested.
-	 */
-	private const EXPORT_METADATA_COLUMNS = [
-		'search_parameters' => 'getQueryParameters',
-	];
-
-	/**
 	 * Request keys that shape the export file, never a column filter.
 	 */
 	private const EXPORT_KEYS = ['format', 'includeMetadata'];
 
 	/**
-	 * The search trail service
+	 * The search trail service, the mapper the admin clear-all path deletes through, and the gates on
+	 * administrators and the auditor group (#2001).
 	 *
-	 * @var SearchTrailServiceInterface
+	 * @var SearchTrailControllerServices
 	 */
-	private readonly SearchTrailServiceInterface $searchTrailService;
-
-	/**
-	 * Mapper the admin clear-all path deletes through
-	 *
-	 * @var SearchTrailRowsInterface
-	 */
-	private readonly SearchTrailRowsInterface $searchTrailMapper;
-
-	/**
-	 * Active user session for caller identity
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * Group manager for admin / role checks
-	 *
-	 * @var IGroupManager
-	 */
-	private readonly IGroupManager $groupManager;
-
-	/**
-	 * The auditor group that reads the instance-wide trails besides administrators (#2001).
-	 *
-	 * @var AuditorGroupInterface|null
-	 */
-	private readonly ?AuditorGroupInterface $auditorGroup;
+	private readonly SearchTrailControllerServices $services;
 
 	/**
 	 * Reads the pagination, filter, sort, search and date parameters of the request.
@@ -140,11 +79,7 @@ class SearchTrailController extends Controller {
 		SearchTrailControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->searchTrailService = $services->searchTrailService;
-		$this->searchTrailMapper = $services->searchTrailMapper;
-		$this->userSession = $services->userSession;
-		$this->groupManager = $services->groupManager;
-		$this->auditorGroup = $services->auditorGroup;
+		$this->services = $services;
 		$this->queryParams = new SearchTrailQueryParams(request: $request);
 	}//end __construct()
 
@@ -175,9 +110,7 @@ class SearchTrailController extends Controller {
 	 * @return JSONResponse|null 401/403 response when blocked, null when allowed.
 	 */
 	private function requireAdmin(): ?JSONResponse {
-		$gate = new AdministratorOnlyGate(userSession: $this->userSession, groupManager: $this->groupManager);
-
-		return $gate->refusal(forbidden: 'Forbidden: this search-trail operation is admin-only');
+		return $this->services->adminGate()->refusal(forbidden: 'Forbidden: this search-trail operation is admin-only');
 	}//end requireAdmin()
 
 	/**
@@ -193,9 +126,7 @@ class SearchTrailController extends Controller {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-administrator-can-name-one-auditor-group-that-reads-the-instance-wide-trails
 	 */
 	private function requireAuditorOrAdmin(): ?JSONResponse {
-		$gate = new AuditorOrAdminGate(userSession: $this->userSession, groupManager: $this->groupManager, auditors: $this->auditorGroup);
-
-		return $gate->refusal(forbidden: 'Forbidden: this search-trail read is for administrators and the auditor group');
+		return $this->services->auditorGate()->refusal(forbidden: 'Forbidden: this search-trail read is for administrators and the auditor group');
 	}//end requireAuditorOrAdmin()
 
 	/**
@@ -387,7 +318,7 @@ class SearchTrailController extends Controller {
 		// The raw request parameters are what the service expects, without the system parameters.
 		$rawParams = $this->request->getParams();
 		unset($rawParams['_route'], $rawParams['id']);
-		$serviceResult = $this->searchTrailService->getSearchTrails($rawParams);
+		$serviceResult = $this->services->searchTrailService->getSearchTrails($rawParams);
 
 		return $this->paginate(
 			results: $serviceResult['results'] ?? [],
@@ -427,7 +358,7 @@ class SearchTrailController extends Controller {
 		}
 
 		return $this->respondOrNotFound(
-			build: fn (): SearchTrail => $this->searchTrailService->getSearchTrail($id),
+			build: fn (): SearchTrail => $this->services->searchTrailService->getSearchTrail($id),
 			failure: 'Failed to retrieve search trail: '
 		);
 	}//end show()
@@ -502,7 +433,7 @@ class SearchTrailController extends Controller {
 		}
 
 		return $this->respond(
-			build: fn (): array => $this->searchTrailService->getSearchStatistics(...$this->period()),
+			build: fn (): array => $this->services->searchTrailService->getSearchStatistics(...$this->period()),
 			failure: 'Failed to get search statistics: '
 		);
 	}//end statistics()
@@ -538,8 +469,8 @@ class SearchTrailController extends Controller {
 	 * @return array<string, mixed> The paged terms.
 	 */
 	private function popularTermsPage(array $query): array {
-		$serviceResult = $this->searchTrailService->getPopularSearchTerms(
-			period: new SearchPeriod(from: $query['from'], to: $query['to']),
+		$serviceResult = $this->services->searchTrailService->getPopularSearchTerms(
+			period: $this->queryParams->period(),
 			limit: (int)$query['statsLimit']
 		);
 
@@ -578,10 +509,9 @@ class SearchTrailController extends Controller {
 	 * @return array<string, mixed> The search activity.
 	 */
 	private function activityResult(): array {
-		$period = $this->period();
 		$interval = $this->request->getParam(key: 'interval', default: 'day');
 
-		return $this->searchTrailService->getSearchActivity(period: new SearchPeriod(from: $period['from'], to: $period['to']), interval: $interval);
+		return $this->services->searchTrailService->getSearchActivity(period: $this->queryParams->period(), interval: $interval);
 	}//end activityResult()
 
 	/**
@@ -615,7 +545,7 @@ class SearchTrailController extends Controller {
 	 * @return array<string, mixed> The paged statistics.
 	 */
 	private function registerSchemaPage(array $query): array {
-		$serviceResult = $this->searchTrailService->getRegisterSchemaStatistics(from: $query['from'], to: $query['to']);
+		$serviceResult = $this->services->searchTrailService->getRegisterSchemaStatistics(from: $query['from'], to: $query['to']);
 
 		return $this->withSearchMeta(
 			envelope: $this->paginate(
@@ -657,8 +587,8 @@ class SearchTrailController extends Controller {
 	 * @return array<string, mixed> The paged user agents.
 	 */
 	private function userAgentPage(array $query): array {
-		$serviceResult = $this->searchTrailService->getUserAgentStatistics(
-			period: new SearchPeriod(from: $query['from'], to: $query['to']),
+		$serviceResult = $this->services->searchTrailService->getUserAgentStatistics(
+			period: $this->queryParams->period(),
 			limit: (int)$query['statsLimit']
 		);
 		if (($serviceResult['user_agents'] ?? null) !== null) {
@@ -747,7 +677,7 @@ class SearchTrailController extends Controller {
 			return $this->failure(message: 'Invalid date format for before parameter', status: 400);
 		}
 
-		return $this->respond(build: fn (): array => $this->searchTrailService->cleanupSearchTrails($beforeDate), failure: 'Cleanup failed: ');
+		return $this->respond(build: fn (): array => $this->services->searchTrailService->cleanupSearchTrails($beforeDate), failure: 'Cleanup failed: ');
 	}//end cleanup()
 
 	/**
@@ -784,10 +714,11 @@ class SearchTrailController extends Controller {
 		$includeMetadata = $this->request->getParam(key: 'includeMetadata', default: false);
 		$includeMetadata = filter_var($includeMetadata, FILTER_VALIDATE_BOOLEAN);
 
-		$searchTrails = $this->searchTrailService->getSearchTrails(config: $this->exportQuery(params: $params));
-		$exportData = $this->exportRows(trails: $searchTrails['results'], includeMetadata: $includeMetadata);
+		$searchTrails = $this->services->searchTrailService->getSearchTrails(config: $this->exportQuery(params: $params));
+		$file       = new SearchTrailExportFile();
+		$exportData = $file->rows(trails: $searchTrails['results'], includeMetadata: $includeMetadata);
 
-		return ['success' => true, 'data' => (new SearchTrailExportFile())->of(exportData: $exportData, format: $format)];
+		return ['success' => true, 'data' => $file->of(exportData: $exportData, format: $format)];
 	}//end exportPayload()
 
 	/**
@@ -807,48 +738,6 @@ class SearchTrailController extends Controller {
 			'offset' => null,
 		];
 	}//end exportQuery()
-
-	/**
-	 * The export rows of the search trails.
-	 *
-	 * @param mixed $trails          The search trails.
-	 * @param bool  $includeMetadata Whether to add the search parameters and result metadata.
-	 *
-	 * @return array<int, array<string, mixed>> The export rows.
-	 */
-	private function exportRows(mixed $trails, bool $includeMetadata): array {
-		$columns = self::EXPORT_COLUMNS;
-		if ($includeMetadata === true) {
-			$columns += self::EXPORT_METADATA_COLUMNS;
-		}
-
-		$exportData = [];
-		foreach ($trails as $trail) {
-			$row = [];
-			foreach ($columns as $column => $getter) {
-				$row[$column] = self::exportCell(value: $trail->$getter());
-			}
-
-			$exportData[] = $row;
-		}
-
-		return $exportData;
-	}//end exportRows()
-
-	/**
-	 * An export cell: a date as ISO 8601, anything else as it is.
-	 *
-	 * @param mixed $value The value the trail holds.
-	 *
-	 * @return mixed The cell.
-	 */
-	private static function exportCell(mixed $value): mixed {
-		if ($value instanceof DateTimeInterface) {
-			return $value->format(DateTimeInterface::ATOM);
-		}
-
-		return $value;
-	}//end exportCell()
 
 	/**
 	 * Delete a single search trail log
@@ -884,7 +773,7 @@ class SearchTrailController extends Controller {
 	 * @throws DoesNotExistException When the search trail does not exist.
 	 */
 	private function deletionOutcome(int $id): array {
-		$this->searchTrailMapper->delete($this->searchTrailMapper->find($id));
+		$this->services->searchTrailMapper->delete($this->services->searchTrailMapper->find($id));
 
 		return ['success' => true, 'message' => 'Search trail deleted'];
 	}//end deletionOutcome()
@@ -937,7 +826,7 @@ class SearchTrailController extends Controller {
 			}
 
 			try {
-				$this->searchTrailMapper->delete($this->searchTrailMapper->find((int)$id));
+				$this->services->searchTrailMapper->delete($this->services->searchTrailMapper->find((int)$id));
 				$deleted++;
 			} catch (DoesNotExistException $e) {
 				$failed++;
@@ -965,7 +854,7 @@ class SearchTrailController extends Controller {
 		}
 
 		return $this->respondUnsuccessful(
-			build: fn (): array => $this->clearAllOutcome(cleared: $this->searchTrailMapper->clearAllLogs() === true),
+			build: fn (): array => $this->clearAllOutcome(cleared: $this->services->searchTrailMapper->clearAllLogs() === true),
 			failure: 'Failed to clear search trails: '
 		);
 	}//end clearAll()
