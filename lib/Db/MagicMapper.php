@@ -3376,8 +3376,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			}
 
 			$quotedCol = $this->quoteIdentifier(name: $columnName, isPostgres: $arm->isPostgres);
-			$present         = isset($tableColumns[strtolower($columnName)]) === true;
-			$selectColumns[] = $present === true ? $arm->castAsText(column: $quotedCol) : $arm->nullAs(column: $quotedCol);
+			$selectColumns[] = $arm->nullAs(column: $quotedCol);
+			if (isset($tableColumns[strtolower($columnName)]) === true) {
+				$selectColumns[array_key_last($selectColumns)] = $arm->castAsText(column: $quotedCol);
+			}
 		}
 
 		return $selectColumns;
@@ -13352,38 +13354,63 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	public function insertWith(MagicObjectInsert $insert, ?RegisterSchema $table=null): ObjectEntity {
 		// Taken first: a refused insert must not leave the deferral for the next one.
-		$defer    = $this->takeDeferNextAnnouncement();
-		$register = $table?->register;
-		$schema   = $table?->schema;
-
-		if ($register === null || $schema === null) {
-			[$register, $schema] = $this->getResolvedRegisterAndSchema(entity: $insert->entity);
-		}
+		$defer = $this->takeDeferNextAnnouncement();
+		[$register, $schema] = $this->updateContext(entity: $insert->entity, table: $table);
 
 		if ($register === null || $schema === null) {
 			throw new Exception('Cannot insert object without register and schema context');
 		}
 
+		$insertedEntity = $this->insertMarked(insert: $insert, target: new RegisterSchema(register: $register, schema: $schema));
+		$this->holdThisInsert = $defer;
+		$this->announceKeepingAction(inserted: $insertedEntity, target: new RegisterSchema(register: $register, schema: $schema));
+
+		return $insertedEntity;
+	}//end insertWith()
+
+	/**
+	 * Insert the object into the table, with the write-phase marks around the database write.
+	 *
+	 * @param MagicObjectInsert $insert The object and how to insert it.
+	 * @param RegisterSchema    $target The register and schema table to write to.
+	 *
+	 * @return ObjectEntity The inserted object.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function insertMarked(MagicObjectInsert $insert, RegisterSchema $target): ObjectEntity {
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:pre');
 		$insertedEntity = $this->insertObjectEntity(
 			entity: $insert->entity,
-			register: $register,
-			schema: $schema,
+			register: $target->register,
+			schema: $target->schema,
 			dispatchEvents: true,
 			failIfExists: $insert->failIfExists
 		);
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:DB-INSERT');
 
-		// A created-event listener may write this same object (an on-create step),
-		// which sets lastWriteAction to 'update'; the caller asks about THIS insert.
+		return $insertedEntity;
+	}//end insertMarked()
+
+	/**
+	 * Announce (or hold) the created event without changing what the last write reports.
+	 *
+	 * A created-event listener may write this same object (an on-create step),
+	 * which sets lastWriteAction to 'update'; the caller asks about THIS insert.
+	 *
+	 * @param ObjectEntity   $inserted The inserted object.
+	 * @param RegisterSchema $target   The register and schema table it went to.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function announceKeepingAction(ObjectEntity $inserted, RegisterSchema $target): void {
 		$writeAction = $this->lastWriteAction;
-		$this->holdThisInsert = $defer;
-		$this->announceOrHold(inserted: $insertedEntity, target: new RegisterSchema(register: $register, schema: $schema));
+		$this->announceOrHold(inserted: $inserted, target: $target);
 		$this->lastWriteAction = $writeAction;
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:EVENT-DISPATCH');
-
-		return $insertedEntity;
-	}//end insertWith()
+	}//end announceKeepingAction()
 
 	/**
 	 * Hold back the created/updated event of the next insert until announceDeferredInsert() is called.
@@ -13776,12 +13803,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	public function updateChange(MagicObjectChange $change, ?RegisterSchema $table=null): ObjectEntity {
 		$entity    = $change->entity;
 		$oldEntity = $change->oldEntity;
-		$register  = $table?->register;
-		$schema    = $table?->schema;
-
-		if ($register === null || $schema === null) {
-			[$register, $schema] = $this->getResolvedRegisterAndSchema(entity: $entity);
-		}
+		[$register, $schema] = $this->updateContext(entity: $entity, table: $table);
 
 		if ($oldEntity === null) {
 			$oldEntity = $this->storedBeforeUpdate(entity: $entity, registerAndSchema: [$register, $schema]);
@@ -13791,20 +13813,55 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			throw new Exception('Cannot update object without register and schema context');
 		}
 
+		return $this->updateAndDispatch(
+			change: new MagicObjectChange(entity: $entity, oldEntity: $oldEntity),
+			table: new RegisterSchema(register: $register, schema: $schema)
+		);
+	}//end updateChange()
+
+	/**
+	 * Write the changed object to its table and announce the update.
+	 *
+	 * @param MagicObjectChange $change The object to write and the stored object it replaces.
+	 * @param RegisterSchema    $table  The register and schema table to write to.
+	 *
+	 * @return ObjectEntity The updated object.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function updateAndDispatch(MagicObjectChange $change, RegisterSchema $table): ObjectEntity {
 		$updatedEntity = $this->updateObjectEntity(
-			entity: $entity,
-			register: $register,
-			schema: $schema,
-			oldEntity: $oldEntity
+			entity: $change->entity,
+			register: $table->register,
+			schema: $table->schema,
+			oldEntity: $change->oldEntity
 		);
 
 		$this->dispatchUpdated(
-			written: new MagicObjectChange(entity: $updatedEntity, oldEntity: $oldEntity),
-			table: new RegisterSchema(register: $register, schema: $schema)
+			written: new MagicObjectChange(entity: $updatedEntity, oldEntity: $change->oldEntity),
+			table: $table
 		);
 
 		return $updatedEntity;
-	}//end updateChange()
+	}//end updateAndDispatch()
+
+	/**
+	 * The register and schema a write runs against: the given table, else the entity's own.
+	 *
+	 * @param ObjectEntity        $entity The object about to be written.
+	 * @param RegisterSchema|null $table  The table the caller already resolved.
+	 *
+	 * @return array The register and schema ([Register|null, Schema|null]).
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function updateContext(ObjectEntity $entity, ?RegisterSchema $table): array {
+		if ($table?->register !== null && $table?->schema !== null) {
+			return [$table->register, $table->schema];
+		}
+
+		return $this->getResolvedRegisterAndSchema(entity: $entity);
+	}//end updateContext()
 
 	/**
 	 * Read the object as stored before an update; an update without it is refused.
