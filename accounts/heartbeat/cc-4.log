@@ -46,3 +46,4 @@
 2026-12-21T09:55:49Z cc-4 start
 2026-12-21T10:26:40Z cc-4 end app-dossiq green:unchanged(not re-read) scenarios:n/a perf:0 sig:43 units
 - 2026-12-21T10:26:40Z cc-4 run-end 31m reason:context-full lanes:app-dossiq
+2026-12-21T10:55:52Z cc-4 start
