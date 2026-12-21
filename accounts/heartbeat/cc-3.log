@@ -56,3 +56,5 @@
 2026-12-21T17:28:04Z cc-3 end or-phpmd-size-2 EntityRelationMapper TMM: 60->42 (#16611)
 - 2026-12-21T17:28:04Z cc-3 run-end 38m reason:other: lane needed 20 min of composer/test setup; stopped with 7 min left before the 45 min mark, nothing else free at priority 1 lanes: or-phpmd-coupling-2 was just run by rn-8 lanes:or-phpmd-size-2
 2026-12-21T17:52:54Z cc-3 start
+2026-12-21T18:28:36Z cc-3 end app-openregister green:carried-by-others scenarios:n/a perf:0 sig:11 units
+- 2026-12-21T18:42:44Z cc-3 run-end 53m reason:goal-done-next-app-taken lanes:app-openregister

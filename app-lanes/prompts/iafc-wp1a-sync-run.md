@@ -1,0 +1,56 @@
+# Lane iafc-wp1a-sync-run: finish WP1a (flow dry run, sync writes), 21 Dec 2026
+
+First read `app-lanes/prompts/iafc/COMMON.md` on this branch, and follow it. **This is the critical path of the Jira/GitHub sync.**
+
+openregister branch `feat/flow-engine-sync-readiness-run`, head `c739509bc67`, with main merged in (WP1b's #16587 included). No PR yet. Openspec change `openspec/changes/flow-engine-sync-readiness/`, which holds the WP1a tasks and specs REQ-FESR-001..004, 010..013, 020 and 030.
+
+## Built
+- **G-OR1, dry run that reads and simulates:**
+  - The marker `IFlowReadOnly` (ObjectReadNode declares it) and the hook `IFlowWriteSimulation::simulate(FlowNodeCall): array`, generic for writer nodes in any app.
+  - `PreviewStepDispatcher` performs side-effect-free and read-only nodes through the run's dispatcher, and simulates writers through `FlowWriteSimulator`. If simulate() throws, the step falls back to a description with `notSimulated`.
+  - A stored dry run is `POST /api/flow-runs/test` with `dryRun: true`, which sets `context.mode = dry-run`.
+  - The dry-run flag is read only through `FlowRunMode::isDryRun()`. The old key `dryRun: true` counts as the same flag.
+- **G-OR2:** `keep` on object-write (fields, propertiesByName, tagPrefixes), applied on update only. It protects a frozen `identifier`.
+- **G-OR3:** `compare: semantic`, so an unchanged object is not written. `itemOutcomes: true` puts `_write` on each item. The step report carries `outcomes {created, updated, unchanged, kept, deleted, skipped, failed}`. `keep`, `compare` and `lifecycle` are refused in bulk mode and on a delete.
+- **G-OR4:** `lifecycle: import`. A create runs inside `keepingStates`, and an update's state move goes through `moveOffTheEdges`. It fails loudly if either service is missing.
+- **G-OR15:** a create over a soft-deleted row reuses the uuid and clears the leftover columns (`MagicTombstoneReuse`).
+- **Run summary:** `FlowRun::jsonSerialize` adds `mode` and `summary`. The listing leaves both out.
+- **Tests:**
+  - New: ObjectWriteKeepTest, ObjectWriteCompareTest, ObjectWriteNodeSyncTest, PreviewStepDispatcherSyncTest, FlowWriteOutcomesTest and MagicTombstoneReuseTest.
+  - Goldens updated.
+
+## Verified
+- Targeted phpunit: 3,776 tests OK.
+- Before the ratchet refactor:
+  - Flow, Db and Controller: 25,925 tests, 2 inherited errors.
+  - lint, migration-version, phpcs and phpstan: 0.
+- After the refactor, unit_ratchet, modularity and deptrac checks pass. phpcs, phpstan, psalm and phpmd have not run since.
+
+## What remains
+1. Merge origin/main.
+2. Bring in the sub-flow dry run from openregister branch `wp7/integration-or`, commit `d3e17f0c274`: "a dry run runs a sub-flow step, whose child inherits the dry-run mode". Cherry-pick it or re-implement it, with a test and a REQ in flow-sync-dry-run.
+3. Run the static stages on the head. Watch `ObjectWriteCompare::bothAre()`, which calls `$this->{$test}()` dynamically; if phpstan or psalm complain, make the calls explicit.
+4. Run `phpunit --no-coverage tests/Unit/Service/Flow tests/Unit/Db tests/Unit/Controller` with `XDEBUG_MODE=off`. Without that, the 50k-config grid in ObjectWriteConfigGoldenTest hangs.
+5. Open the PR against main. The body holds:
+   - the gap ids above;
+   - the behaviour notes:
+     - `_write` appears only with `itemOutcomes`;
+     - a failed delete counts as failed, and an unmatched delete with `onNoMatch: skip` counts as skipped;
+     - a re-created tombstone is announced as an update;
+   - the inherited reds.
+6. Optional: the 9 remaining `--new-units` findings (parameter counts, McCabe 6-7).
+
+## Also from the local integration (WP7), in this PR or a follow-up PR on main
+- **F10:** with a published version, a test run (and a dry run) judges and runs the published graph, not the draft the author is editing. It must run the draft.
+- **F11:** a dry run records skipped (preview pass-through) steps as 'completed' with no mark. Store the preview's `performed: false` and show it.
+- **F13:** the summary counts an inherited `_write` again on later steps (comments-call showed the case's created/updated). Count only the `_write` a step itself produced.
+- **F14:** sub-flow child runs have no `parentRunUuid`, so a run cannot be traced to its children and summaries don't roll up. Add the link, and roll the children's outcomes into the parent summary.
+
+## Traps
+- Don't run php-cs-fixer on existing files.
+- **Goldens:**
+  - `OBJECT_WRITE_GOLDEN_RECORD=1` re-records the ObjectWrite goldens.
+  - `OR_GOLDEN_RECORD=1` records NodeSurfaceSnapshot goldens only when the file is missing.
+- **New lib files:**
+  - list each in `sigrid.components.yaml`;
+  - run `python3 tools/sig/deptrac_areas.py`.
