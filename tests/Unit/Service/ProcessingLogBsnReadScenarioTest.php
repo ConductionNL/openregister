@@ -50,6 +50,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\ProcessingLogEntry
  * @uses \OCA\OpenRegister\Db\Verwerkingsactiviteit
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Service\ProcessingRead
  * @uses \OCA\OpenRegister\Service\ReadCaptureRun
@@ -132,7 +134,21 @@ class ProcessingLogBsnReadScenarioTest extends TestCase {
 		$object->setObject(['bsn' => '123456782', 'naam' => 'Aanvraag dakkapel']);
 
 		// The UI detail read: no channel or actor given, so both come from the request.
-		$service->recordRead(object: $object, read: new ProcessingRead(action: 'read'));
+		// Under a loaded Nextcloud the test runner itself is CLI, which the service
+		// rightly reads as `background`; this scenario is a web request, so CLI is off
+		// for the read and restored after.
+		$cli = (class_exists('\\OC', false) === true) ? \OC::$CLI : null;
+		if ($cli !== null) {
+			\OC::$CLI = false;
+		}
+
+		try {
+			$service->recordRead(object: $object, read: new ProcessingRead(action: 'read'));
+		} finally {
+			if ($cli !== null) {
+				\OC::$CLI = $cli;
+			}
+		}
 		$this->assertSame(1, $service->flush());
 
 		$this->assertCount(1, $written);
