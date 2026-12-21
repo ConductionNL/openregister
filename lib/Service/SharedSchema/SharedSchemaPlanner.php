@@ -127,14 +127,13 @@ final class SharedSchemaPlanner {
 	 * @return array<string, mixed> The plan entry.
 	 */
 	private function planEntry(Schema $entity, array $scope): array {
-		$schemaId = $scope['schemaId'];
-		$verdict  = $this->ownership->attribution->classify(candidates: $scope['candidates'], entity: $scope['content']);
-		$owner    = $this->ownerOf(verdict: $verdict, scope: $scope);
+		$verdict = $this->ownership->attribution->classify(candidates: $scope['candidates'], entity: $scope['content']);
+		$owner   = $this->ownerOf(verdict: $verdict, scope: $scope);
 
-		$shared = ['schemaId' => $schemaId, 'owner' => $owner['owner'], 'candidates' => $scope['candidates'], 'content' => $scope['content']];
+		$shared = ['schemaId' => $scope['schemaId'], 'owner' => $owner['owner'], 'candidates' => $scope['candidates'], 'content' => $scope['content']];
 
 		return [
-			'schemaId'    => $schemaId,
+			'schemaId'    => $scope['schemaId'],
 			'schemaSlug'  => (string)$entity->getSlug(),
 			'registerIds' => $scope['registerIds'],
 			'status'      => $verdict['status'],
