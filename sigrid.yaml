@@ -3438,6 +3438,7 @@ components:
       - ".*/lib/Files/Service/TextExtraction/AnalyzeResponse[.]php"
       - ".*/lib/Files/Service/TextExtraction/ArchiveContainers[.]php"
       - ".*/lib/Files/Service/TextExtraction/ArchiveExtraction[.]php"
+      - ".*/lib/Files/Service/TextExtraction/ArchiveMemberText[.]php"
       - ".*/lib/Files/Service/TextExtraction/ArchiveReading[.]php"
       - ".*/lib/Files/Service/TextExtraction/ArchiveTextExtractor[.]php"
       - ".*/lib/Files/Service/TextExtraction/BlockReadRun[.]php"

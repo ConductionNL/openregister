@@ -26,8 +26,6 @@ use OCA\OpenRegister\Service\File\ArchiveBounds;
 use OCA\OpenRegister\Service\File\ArchiveListing;
 use OCA\OpenRegister\Service\File\ArchiveMemberEnumerator;
 use OCP\Files\File;
-use Psr\Log\LoggerInterface;
-use Throwable;
 use ZipArchive;
 
 /**
@@ -64,42 +62,14 @@ class ArchiveTextExtractor {
 	];
 
 	/**
-	 * Office reader per member MIME type.
-	 *
-	 * @var array<string, string>
-	 */
-	private const WORD_READERS = [
-		'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'Word2007',
-		'application/vnd.oasis.opendocument.text'                                 => 'ODText',
-	];
-
-	/**
-	 * Spreadsheet member MIME types.
-	 *
-	 * @var array<int, string>
-	 */
-	private const SPREADSHEET_TYPES = [
-		'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-		'application/vnd.ms-excel',
-		'application/vnd.oasis.opendocument.spreadsheet',
-		'text/csv',
-	];
-
-	/**
 	 * Constructor.
 	 *
-	 * @param ArchiveMemberEnumerator $enumerator  Lists the members under the bounds.
-	 * @param PdfExtractor            $pdf         PDF text.
-	 * @param SpreadsheetExtractor    $spreadsheet Spreadsheet text.
-	 * @param EmlParser               $eml         E-mail text.
-	 * @param LoggerInterface         $logger      Logger; never given member text.
+	 * @param ArchiveMemberEnumerator $enumerator Lists the members under the bounds.
+	 * @param ArchiveMemberText       $members    Reads one member's text the way its type asks.
 	 */
 	public function __construct(
 		private readonly ArchiveMemberEnumerator $enumerator,
-		private readonly PdfExtractor $pdf,
-		private readonly SpreadsheetExtractor $spreadsheet,
-		private readonly EmlParser $eml,
-		private readonly LoggerInterface $logger,
+		private readonly ArchiveMemberText $members,
 	) {
 	}//end __construct()
 
@@ -302,7 +272,7 @@ class ArchiveTextExtractor {
 	 */
 	private function readLeaf(array $member, ArchiveReading $reading): void {
 		$path   = (string) $member['path'];
-		$text   = $this->safeMemberText(bytes: $reading->containers->read(path: $path), mimeType: (string) $member['mimeType']);
+		$text   = $this->members->safeText(bytes: $reading->containers->read(path: $path), mimeType: (string) $member['mimeType']);
 		$reason = $this->unreadReason(text: $text);
 		if ($reason !== null) {
 			$reading->extraction->addUnread(path: $path, reason: $reason);
@@ -318,7 +288,7 @@ class ArchiveTextExtractor {
 	 * Why a member's text is missing: `unreadable` when reading failed,
 	 * `unsupported` for a type without an extractor, null when there is text.
 	 *
-	 * @param string|null|false $text The member text, as safeMemberText() returns it.
+	 * @param string|null|false $text The member text, as ArchiveMemberText::safeText() returns it.
 	 *
 	 * @return string|null The reason, or null.
 	 */
@@ -335,30 +305,6 @@ class ArchiveTextExtractor {
 	}//end unreadReason()
 
 	/**
-	 * The text of a member's bytes, with a failing extractor logged.
-	 *
-	 * @param string|null $bytes    The member bytes, null when they could not be read.
-	 * @param string      $mimeType Its detected MIME type.
-	 *
-	 * @return string|null|false The text, null for a type without an extractor, false when reading failed.
-	 */
-	private function safeMemberText(?string $bytes, string $mimeType): string|null|false {
-		if ($bytes === null) {
-			return false;
-		}
-
-		try {
-			return $this->memberText(bytes: $bytes, mimeType: $mimeType);
-		} catch (Throwable $failure) {
-			$this->logger->warning(
-				'[ArchiveTextExtractor] An archive member could not be read',
-				['mimeType' => $mimeType, 'exception' => get_class($failure)]
-			);
-			return false;
-		}
-	}//end safeMemberText()
-
-	/**
 	 * The text of a member's bytes, read the way its type asks.
 	 *
 	 * @param string $bytes    The member bytes.
@@ -369,40 +315,8 @@ class ArchiveTextExtractor {
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function memberText(string $bytes, string $mimeType): ?string {
-		if (in_array($mimeType, self::SPREADSHEET_TYPES, true) === true) {
-			return $this->spreadsheet->readBytes(content: $bytes);
-		}
-
-		if (str_starts_with($mimeType, 'text/') === true || in_array($mimeType, ['application/json', 'application/xml'], true) === true) {
-			return $bytes;
-		}
-
-		return $this->documentText(bytes: $bytes, mimeType: $mimeType);
+		return $this->members->text(bytes: $bytes, mimeType: $mimeType);
 	}//end memberText()
-
-	/**
-	 * The text of a document member (PDF, word processor, e-mail).
-	 *
-	 * @param string $bytes    The member bytes.
-	 * @param string $mimeType Its detected MIME type.
-	 *
-	 * @return string|null The text, or null for a type without an extractor.
-	 */
-	private function documentText(string $bytes, string $mimeType): ?string {
-		if ($mimeType === 'application/pdf') {
-			return $this->pdf->extractText(pdfBytes: $bytes);
-		}
-
-		if (isset(self::WORD_READERS[$mimeType]) === true) {
-			return (new WordTextReader())->read(bytes: $bytes, format: self::WORD_READERS[$mimeType]);
-		}
-
-		if ($mimeType === 'message/rfc822') {
-			return $this->eml->flatten(structure: $this->eml->parseBytes(bytes: $bytes));
-		}
-
-		return null;
-	}//end documentText()
 
 	/**
 	 * An extraction that could not open the archive at all.

@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveContainers;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveExtraction;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveTextExtractor;
+use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveMemberText;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor;
@@ -73,10 +74,7 @@ class ArchiveTextExtractorFailureTest extends TestCase {
 		$this->logger     = $this->createMock(LoggerInterface::class);
 		$this->extractor  = new ArchiveTextExtractor(
 			$this->enumerator,
-			$this->pdf,
-			$this->createMock(SpreadsheetExtractor::class),
-			$this->createMock(EmlParser::class),
-			$this->logger
+			new ArchiveMemberText($this->pdf, $this->createMock(SpreadsheetExtractor::class), $this->createMock(EmlParser::class), $this->logger)
 		);
 	}//end setUp()
 
