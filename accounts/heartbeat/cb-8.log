@@ -9,3 +9,7 @@
 2026-12-21T02:27:48Z cb-8 start or-phpmd-size
 2026-12-21T02:55:48Z cb-8 end or-phpmd-size size: 6->0 (EntityRelationsController, TasksController, ObjectIntegrationsController on #16491)
 - 2026-12-21T02:55:48Z cb-8 run-end 35m reason:other: #16491 got 4 pushes this run (push budget; a 5th would cancel its fresh CI), next class left for the next run with a ranked candidate list in app-state lanes:burndown-measure,or-phpmd-size
+2026-12-21T03:20:59Z cb-8 start
+2026-12-21T03:22:14Z cb-8 end perf-nextcloud-vue items 0/5 (waits on #3634 answers)
+2026-12-21T03:52:00Z cb-8 end portal-boards-conduction-1220 PtHome status line rendered + READY (#4832), Berichten fixed (pipelinq#5448)
+- 2026-12-21T03:52:00Z cb-8 run-end 45m reason:other: 45-minute mark reached after the portal lane lanes:perf-nextcloud-vue,portal-boards-conduction-1220

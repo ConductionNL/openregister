@@ -356,6 +356,7 @@
 - No claims held (released at run end).
 
 ## cov claims
+- 2026-12-21T03:50:31Z dd-6 cov-integriq-n-z: synchronization-files, synchronization-engine
 
 ## 2026-12-20T20:00:08Z dd-5 (opus) cov-integriq-n-z
 - integriq#4951 (feature/cov-integriq-n-z-dd5-20261220 -> feature/test-coverage, non-draft): 6 scenarios linked, gate-19 uncovered 961 -> 955 on feature/test-coverage. New tests: VerzuimloketServiceTest unresolved-kenmerk retour, ServiceFetchLockdownTest, EndpointsControllerHandlePathTest unknown ORI slug 404; FormsSyncAdapterTest pins the Forms message. Each mutation-checked; full tests/Unit 14314 OK (10 skipped).
@@ -401,3 +402,8 @@
 - Goal 1: main 6a0387fc CI jobs all success/skipped. #4884 (0.6.0-dev chore) was CONFLICTING (info.xml, openapi.json version lines): merged main in, kept 0.6.0-dev, pushed.
 - Goal 2: integriq#4965 (feature/cov-integriq-cc6-20261221 -> feature/test-coverage, non-draft): rn-1 parked specs applied (promotePreviewModalTemplate, githubAppCreate, outlook sign-in); 28 tests green, prettier/eslint clean.
 - NEXT: EndpointFormFields 9, RuleDetailPage 7, RuleEditorModal 7, AddEndpointRuleModal 7, outlook/pane.js 6, JobFormFields 6, SaveObjectForm 5, office/pane.js 5.
+
+## 2026-12-21T03:41:28Z cb-2 (sonnet) app-integriq
+- Goal 1: main 6a0387fc CI queued, no failures; #4884/#4888 mergeable.
+- Goal 2: integriq#4966 (feature/cov-integriq-cb2-20261221 -> feature/test-coverage, non-draft): EndpointFormFields cache switches test, mutation-checked, vitest 3111 green. Remaining EndpointFormFields misses are prop defaults/watcher (low value).
+- NEXT: RuleDetailPage 7, RuleEditorModal 7, AddEndpointRuleModal 7, outlook/pane.js 6, JobFormFields 6, SaveObjectForm 5, office/pane.js 5.

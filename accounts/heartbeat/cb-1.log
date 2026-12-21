@@ -17,3 +17,6 @@
 2026-12-21T02:31:59Z cb-1 start
 2026-12-21T02:33:52Z cb-1 end app-decidiq green:pending-CI (decidiq#3131 draft, 3 reds fixed) scenarios:none perf:0 sig:0
 - 2026-12-21T02:33:52Z cb-1 run-end 3m reason:other: goals 2-4 need a ~15m Playwright stack build and the cb coordinating reserve was near its 40% stop; stopped after the green fix lanes:app-decidiq
+2026-12-21T03:31:58Z cb-1 start
+2026-12-21T03:34:12Z cb-1 end app-shillinq green:yes scenarios:none perf:0 sig:2 units
+- 2026-12-21T03:34:12Z cb-1 run-end 25m reason:other: stopped after one PR, effort budget lanes:app-shillinq

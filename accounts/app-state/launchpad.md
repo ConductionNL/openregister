@@ -339,3 +339,9 @@
 ## 2026-12-21T02:38:41Z cc-1 (sonnet) app-launchpad goal 4
 - launchpad#4572 (feature/refactor-launchpad-firstpaint-cc1-20261221 -> feature/refactoring, non-draft): Extension::getSubjectTemplates 60 -> 3 lines (+2 private catalogues), ExtensionTest 32/32, mutant killed. FirstPaintLayout::flowScaled already split on feature/refactoring (do not redo; lizard on main shows old sizes, run it on feature/refactoring). Next long units: PageController::index 71, AdminController::updateSettings 63, FirstPaintShell::build 59, DemoShowcasesService::doInstallShowcase 59, Registrations::registerCascadeListeners 59.
 - Setup: bash ~/st/bin/composer-cloud.sh (cwd = repo) ~1 min; pip install lizard.
+
+## 2026-12-21T03:50:55Z rn-3 (sonnet) app-launchpad goal 4
+- Goal 1: main deff91c0 Container/Release/l10n success, CI queued, nothing red, no CONFLICTING PR.
+- launchpad#4574 (feature/refactor-launchpad-rn3-1221 -> feature/refactoring, non-draft): FirstPaintShell::build split (visiblePlacements, layoutNodes), TemplateService::clonePlacement split (copyTileFields, copyAcknowledgementFields) + new copy test; mutants killed.
+- Next long units: ShippedTemplateService::install 52, DemoShowcasesService::doInstallShowcase 59, Registrations::registerCascadeListeners 59, DemoDataService::install 48. Migration table builders are DB-only (skip).
+- TRAP: do not 'git checkout' a file to undo a mutation before committing the real change; copy to /tmp first.

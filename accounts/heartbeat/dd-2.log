@@ -4,3 +4,6 @@
 2026-12-21T02:20:51Z dd-2 start
 2026-12-21T02:50:16Z dd-2 end app-dossiq green:not worked (#10151/#10157 by others open) scenarios:~3019->~2880 (141 linked, dossiq#10159) perf:0 sig:0
 - 2026-12-21T02:50:16Z dd-2 run-end 29m reason:context-full (context large after 141 scenario reviews; remaining dossiq scenarios are mostly UI and need a Playwright stack) lanes:app-dossiq
+2026-12-21T03:21:00Z dd-2 start
+2026-12-21T03:52:58Z dd-2 end or-phpmd-coupling CouplingBetweenObjects: 7 classes 24/25/24/34/18/20/16 -> <13 (#16552)
+- 2026-12-21T03:52:58Z dd-2 run-end 32m reason:context-full (seven classes refactored and pushed; context large from reading 1000-line classes) lanes:or-phpmd-coupling

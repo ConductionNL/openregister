@@ -299,3 +299,7 @@
 ## 2026-12-21T02:40:45Z cb-2 (sonnet) app-buildiq
 - Goal 1: main 488a4069 CI queued, all other workflows green, no conflicting lane PRs. Goal 4: buildiq#2535 (feature/refactor-buildiq-cb2-20261221 -> feature/refactoring, non-draft): AutomationCompilerService::withInbound 4 -> 3 params; 121 tests, phpcs, phpmd clean, mutation killed. Ratchet not run.
 - Left: CopilotService units, AutomationCompilerService (applyFlow, assertMatrix, applyLifecycleActions, applySchedules, mergeScheduleEntries, applyApprovalChain), ApplicationsController.
+
+## 2026-12-21T03:43:27Z cc-2 (sonnet) app-buildiq
+- Goal 1: main 488a4069 CI red on one job only: PHPUnit, 2 risky tests (ConditionActionRuleScenariosTest ran ExpressionEvaluator/FeelLexer/FeelParser without UsesClass). buildiq#2537 (feature/fix-main-green-buildiq-20261221 -> main, non-draft) adds the UsesClass attributes; not run locally (no composer stack this run), CI decides. Open: #2536 (lock refactor), #2482 still open (WITHDRAWN earlier), dependabot PRs.
+- Left: CopilotService / AutomationCompilerService / ApplicationsController SIG units; perf and coverage as before.

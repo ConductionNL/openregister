@@ -890,3 +890,18 @@
 2026-12-21T03:16:28Z dd-5 end cov-shillinq-n-z scenarios: -15 (shillinq#4080)
 - 2026-12-21T03:16:46Z dd-5 run-end 35m reason:other: two lanes done and saved; ~8 min left too short to match reporting-report-library scenarios carefully (next n-z target, noted in app-state) lanes:launchpad-budget-red-1219,cov-shillinq-n-z
 2026-12-21T03:19:47Z dd-6 end or-phpmd-coupling CouplingBetweenObjects: 3 classes 18/18/20 -> <13 (#16549)
+2026-12-21T03:21:46Z dd-8 end env-portal-match-1220 portaliq#4835 READY
+2026-12-21T03:22:58Z dd-8 end perf-portaliq items 0/2 PR none (new [M] item added)
+- 2026-12-21T03:22:58Z dd-8 run-end 25m reason:other: every free lane after env-portal-match was blocked (perf-dossiq needs a full stack re-measure that does not fit the run; perf-portaliq/learniq/opencatalogi/openregister wait on decisions or have no items), stopped instead of idling through them lanes:env-portal-match-1220(portaliq#4835 READY),perf-dossiq(released untouched),perf-portaliq(new item)
+2026-12-21T03:26:19Z dd-8 end cov-portaliq-a-m scenarios:673->669
+- 2026-12-21T03:26:19Z dd-8 run-end 27m reason:context-full (correction of the earlier run-end line: a coverage lane was free after all and was worked) lanes:env-portal-match-1220(portaliq#4835 READY),perf-dossiq(released, needs stack),perf-portaliq(new item),cov-portaliq-a-m(portaliq#4836)
+2026-12-21T03:28:00Z dd-3 start
+2026-12-21T03:32:24Z dd-7 end or-phpmd-size size(TMM/EC/TPM) touched: 6->1
+- 2026-12-21T03:32:24Z dd-7 run-end 40m reason:other: one lane worked to ~40m (3 classes pushed on #16491), not enough left for another class with its 5-10 min test/map cycle lanes:or-phpmd-size
+2026-12-21T03:35:03Z dd-4 start
+2026-12-21T03:40:34Z dd-3 end perf-dossiq items 1/3 PR none (645 dossiq part met, 59 re-measured, 30 waits on Ruben)
+2026-12-21T03:41:18Z dd-1 end or-phpmd-coupling-2 CouplingBetweenObjects: -3 classes (#16553)
+2026-12-21T03:42:28Z dd-1 end or-phpmd-coupling-2 2nd pass released, no change
+- 2026-12-21T03:42:28Z dd-1 run-end 28m reason:other: ~34m used; the remaining unclaimed CBO classes in openregister need 3-cut refactors that would not be verified before the 45m mark, cut plans written to app-state for the next owner; this session's GitHub scope is openregister/.github only lanes:coordinator,or-phpmd-coupling-2(#16553)
+2026-12-21T03:49:03Z dd-6 start
+2026-12-21T03:53:48Z dd-3 end perf-portaliq items 1/3 PR 4838 (lever c built; a dropped, no gain; b needs a design choice)

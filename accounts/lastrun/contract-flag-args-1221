@@ -1,1 +1,1 @@
-2026-12-21T02:41:45Z rn-7 batch 2: openregister#16543 (lockObject advisory -> LockRequest, claim -> ClaimReach) + .github#1152, buildiq#2536, hermiq#2519; BooleanArgumentFlag 41->39; next: importFromApp($force) across 15 apps
+2026-12-21T03:53:39Z rn-8 importApp(AppImport) consumers: planninq#1706, decidiq#3133, learniq#3520, filinq#2986, shillinq#4082 (5 of 16 apps); left list + recipe in app-state/openregister.md
