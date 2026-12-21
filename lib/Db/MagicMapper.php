@@ -14956,54 +14956,27 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	private function searchObjectsPaginatedMultiSchema(MultiSchemaSearch $search): array {
-		// When no register filter is given (unified search passes a searchable-schema
-		// set only) the register->schema membership is read with a DIRECT query, NOT
-		// registerMapper::findAll: findAll applies an organisation filter that can
-		// hide most schemas' owning registers and make cross-schema search return nothing.
-		$ownership = $this->resolveSchemaOwnership(registerIds: $search->registerIds);
-		$search->registers          = $ownership['registers'];
-		$search->registersCache     = $ownership['registersCache'];
-		$search->schemaToRegisterId = $ownership['schemaToRegisterId'];
+		$this->adoptSchemaOwnership(search: $search);
 
 		if (empty($search->schemaToRegisterId) === true) {
-			return [
-				'results' => [],
-				'total' => 0,
-				'registers' => [],
-				'schemas' => [],
-			];
+			return ['results' => [], 'total' => 0, 'registers' => [], 'schemas' => []];
 		}
 
-		// One query each for every register and schema the loop below finds by id.
-		$this->registerMapper->preloadUnfiltered(ids: array_values($search->schemaToRegisterId));
-		$this->schemaMapper->preloadUnfiltered(ids: $search->schemaIds);
+		$this->addSchemasToMultiSchemaSearch(search: $search);
+		$results = $this->runMultiSchemaSearch(search: $search);
 
-		foreach ($search->schemaIds as $schemaId) {
-			$this->addSchemaToMultiSchemaSearch(search: $search, schemaId: $schemaId);
-		}
+		return $this->multiSchemaResult(search: $search, results: $results);
+	}//end searchObjectsPaginatedMultiSchema()
 
-		// A query that filters on properties is counted per table first, as
-		// before: that count refuses a filter on an encrypted property before
-		// any search runs (see searchObjectsGloballyBySearch()).
-		$countedFirst = self::filtersOnProperties(query: $search->countQuery);
-		if ($countedFirst === true) {
-			$search->total = $this->countMultiSchemaTables(search: $search);
-		}
-
-		$results = [];
-		$this->unionRowTotal = null;
-		if (empty($search->pairs) === false) {
-			$results = $this->searchAcrossMultipleTables(
-				query: $search->withFlags(query: $search->searchQuery),
-				registerSchemaPairs: $search->pairs
-			);
-		}
-
-		// Otherwise the single-statement UNION counted its own total, or each table is counted now.
-		if ($countedFirst === false) {
-			$search->total = ($this->unionRowTotal ?? $this->countMultiSchemaTables(search: $search));
-		}
-
+	/**
+	 * Shape the result of a multi-schema search.
+	 *
+	 * @param MultiSchemaSearch $search  The finished search.
+	 * @param array             $results The result rows.
+	 *
+	 * @return array The result envelope.
+	 */
+	private function multiSchemaResult(MultiSchemaSearch $search, array $results): array {
 		return [
 			'results' => $results,
 			'total' => $search->total,
@@ -15012,7 +14985,89 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			'ignoredFilters' => [],
 			'source' => 'magic_mapper',
 		];
-	}//end searchObjectsPaginatedMultiSchema()
+	}//end multiSchemaResult()
+
+	/**
+	 * Preload and add every searched schema's table to a multi-schema search.
+	 *
+	 * @param MultiSchemaSearch $search The search.
+	 *
+	 * @return void
+	 */
+	private function addSchemasToMultiSchemaSearch(MultiSchemaSearch $search): void {
+		// One query each for every register and schema the loop below finds by id.
+		$this->registerMapper->preloadUnfiltered(ids: array_values($search->schemaToRegisterId));
+		$this->schemaMapper->preloadUnfiltered(ids: $search->schemaIds);
+
+		foreach ($search->schemaIds as $schemaId) {
+			$this->addSchemaToMultiSchemaSearch(search: $search, schemaId: $schemaId);
+		}
+	}//end addSchemasToMultiSchemaSearch()
+
+	/**
+	 * Read the register->schema membership into the search.
+	 *
+	 * With no register filter (unified search passes a searchable-schema set only)
+	 * it is read with a DIRECT query, NOT registerMapper::findAll: findAll applies
+	 * an organisation filter that can hide most schemas' owning registers and make
+	 * cross-schema search return nothing.
+	 *
+	 * @param MultiSchemaSearch $search The search to fill.
+	 *
+	 * @return void
+	 */
+	private function adoptSchemaOwnership(MultiSchemaSearch $search): void {
+		$ownership = $this->resolveSchemaOwnership(registerIds: $search->registerIds);
+		$search->registers          = $ownership['registers'];
+		$search->registersCache     = $ownership['registersCache'];
+		$search->schemaToRegisterId = $ownership['schemaToRegisterId'];
+	}//end adoptSchemaOwnership()
+
+	/**
+	 * Run the union search of a multi-schema search and record its total.
+	 *
+	 * A query that filters on properties is counted per table first: that count
+	 * refuses a filter on an encrypted property before any search runs (see
+	 * searchObjectsGloballyBySearch()). Otherwise the single-statement UNION
+	 * counted its own total, or each table is counted afterwards.
+	 *
+	 * @param MultiSchemaSearch $search The search.
+	 *
+	 * @return array The result rows.
+	 */
+	private function runMultiSchemaSearch(MultiSchemaSearch $search): array {
+		$countedFirst = self::filtersOnProperties(query: $search->countQuery);
+		if ($countedFirst === true) {
+			$search->total = $this->countMultiSchemaTables(search: $search);
+		}
+
+		$results = $this->unionMultiSchemaPairs(search: $search);
+
+		if ($countedFirst === false) {
+			$search->total = ($this->unionRowTotal ?? $this->countMultiSchemaTables(search: $search));
+		}
+
+		return $results;
+	}//end runMultiSchemaSearch()
+
+	/**
+	 * Run the UNION search over the register/schema pairs of a multi-schema search.
+	 *
+	 * @param MultiSchemaSearch $search The search.
+	 *
+	 * @return array The result rows.
+	 */
+	private function unionMultiSchemaPairs(MultiSchemaSearch $search): array {
+		$this->unionRowTotal = null;
+		if (empty($search->pairs) === true) {
+			return [];
+		}
+
+		return $this->searchAcrossMultipleTables(
+			query: $search->withFlags(query: $search->searchQuery),
+			registerSchemaPairs: $search->pairs
+		);
+	}//end unionMultiSchemaPairs()
 
 	/**
 	 * Add one schema's table to a multi-schema search.
