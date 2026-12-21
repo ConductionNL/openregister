@@ -71,35 +71,18 @@ final class TaskSubjectLocationBackfill {
 	/**
 	 * Start a pass: read the distinct subject uuids of the tasks without a location.
 	 *
-	 * @param IDBConnection               $db      The connection.
-	 * @param TaskSubjectLocatorInterface $locator Finds where each subject lives.
-	 *
-	 * @return self The pass.
+	 * @return self This pass, loaded.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md
 	 */
-	public static function load(IDBConnection $db, TaskSubjectLocatorInterface $locator): self {
-		$backfill = new self(db: $db, locator: $locator);
-		$backfill->loadUnlocatedSubjects();
-
-		return $backfill;
-	}//end load()
-
-	/**
-	 * Read the distinct subject uuids of tasks without a location.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called on another instance of this class.
-	 */
-	private function loadUnlocatedSubjects(): void {
+	public function loadUnlocated(): self {
 		$qb = $this->unlocated();
 		$qb->selectDistinct('object_uuid');
 
 		$this->uuids = array_map('strval', $qb->executeQuery()->fetchAll(\PDO::FETCH_COLUMN));
-	}//end loadUnlocatedSubjects()
+
+		return $this;
+	}//end loadUnlocated()
 
 	/**
 	 * The loaded uuids in batches.

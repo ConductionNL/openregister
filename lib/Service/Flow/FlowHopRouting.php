@@ -22,8 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use Symfony\Component\Workflow\Workflow;
-
 /**
  * What both walks of FlowEngine do around a step: the same plan, the same advance.
  *
@@ -33,43 +31,17 @@ final class FlowHopRouting {
 	/**
 	 * Set up the routing.
 	 *
-	 * @param FlowTokenRouter       $router    Decides which exit a token takes.
-	 * @param FlowItemPlacement     $placement Decides which items sit on which place.
-	 * @param FlowTaskMootness|null $mootness  Told which places a routing decision cleared.
+	 * Reads the router, the item placement and the optional mootness hook
+	 * through the engine's services bundle instead of copying them.
+	 *
+	 * @param FlowEngineServices $services The router, the placement and the mootness hook.
 	 *
 	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
 	 */
 	public function __construct(
-		private readonly FlowTokenRouter $router,
-		private readonly FlowItemPlacement $placement,
-		private readonly ?FlowTaskMootness $mootness,
+		private readonly FlowEngineServices $services,
 	) {
 	}//end __construct()
-
-	/**
-	 * The items per place a run starts with.
-	 *
-	 * Items belong to the PLACES a token sits on, not to the run globally. With
-	 * a stream walk the buffers persisted by the last commit win, so each
-	 * branch resumes with the items ITS branch produced.
-	 *
-	 * @param FlowRunStart $start    What the run starts from.
-	 * @param Workflow     $workflow The workflow of the run.
-	 *
-	 * @return array<string, array> The items per place.
-	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
-	 */
-	public function seed(FlowRunStart $start, Workflow $workflow): array {
-		return $this->placement->seed(
-			seed: new ItemSeed(
-				workflow: $workflow,
-				subject: $start->subject,
-				items: $start->items,
-				stored: $start->streams?->run()->getPlaceItems()
-			)
-		);
-	}//end seed()
 
 	/**
 	 * What a chosen transition fires: its step and the items on its input places.
@@ -84,8 +56,8 @@ final class FlowHopRouting {
 	public function plan(object $transition, FlowWalkPass|FlowStreamPass $pass): FlowHopPlan {
 		return new FlowHopPlan(
 			transition: $transition,
-			step: $this->router->stepFor(flow: $pass->flow, transitionName: $transition->getName()),
-			itemsIn: $this->placement->itemsForTransition(transition: $transition, placeItems: $pass->placeItems)
+			step: $this->services->router->stepFor(flow: $pass->flow, transitionName: $transition->getName()),
+			itemsIn: $this->services->placement->itemsForTransition(transition: $transition, placeItems: $pass->placeItems)
 		);
 	}//end plan()
 
@@ -101,14 +73,14 @@ final class FlowHopRouting {
 	public function advance(FlowWalkHop|FlowStreamHop $hop): FlowHopAdvance {
 		$pass = $hop->pass;
 		$transition = $hop->transition;
-		$exits = $this->router->exitsOf(flow: $pass->flow, transition: $transition);
-		$items = $this->router->resolveOutputTags(
+		$exits = $this->services->router->exitsOf(flow: $pass->flow, transition: $transition);
+		$items = $this->services->router->resolveOutputTags(
 			exits: $exits,
-			items: $this->router->keepSucceededOffTheErrorBranch(exits: $exits, items: $pass->items)
+			items: $this->services->router->keepSucceededOffTheErrorBranch(exits: $exits, items: $pass->items)
 		);
-		$taken = $this->router->takenExits(exits: $exits, output: new FlowStepOutput(items: $items, context: $pass->context));
+		$taken = $this->services->router->takenExits(exits: $exits, output: new FlowStepOutput(items: $items, context: $pass->context));
 		$firing = new ItemFiring(transition: $transition, items: $items, taken: $taken);
-		$placeItems = $this->placement->advance(firing: $firing, placeItems: $pass->placeItems);
+		$placeItems = $this->services->placement->advance(firing: $firing, placeItems: $pass->placeItems);
 		$pass->workflow->apply(subject: $pass->subject, transitionName: $hop->name());
 		$this->pruneUntakenExits(hop: $hop, taken: $taken);
 
@@ -138,12 +110,15 @@ final class FlowHopRouting {
 		$tos = array_map(static fn ($t): string => (string)$t, $transition->getTos());
 		$pruned = array_values(array_diff($tos, $taken));
 
-		$this->router->keepOnlyTakenExits(hop: $hop, taken: $taken);
+		$this->services->router->keepOnlyTakenExits(hop: $hop, taken: $taken);
 
 		if ($pruned === []) {
 			return;
 		}
 
-		$this->mootness?->placesPruned(context: $pass->context, pruning: new PlacesPruning(places: $pruned, byTransition: $transition->getName()));
+		$this->services->mootness?->placesPruned(
+			context: $pass->context,
+			pruning: new PlacesPruning(places: $pruned, byTransition: $transition->getName())
+		);
 	}//end pruneUntakenExits()
 }//end class

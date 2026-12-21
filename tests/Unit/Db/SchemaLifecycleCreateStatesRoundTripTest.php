@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphValidator
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleStateValidator
  * @uses \OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator
+ * @uses \OCA\OpenRegister\Db\Schema\AuthorizationMatchValidator
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\DeclaredActions

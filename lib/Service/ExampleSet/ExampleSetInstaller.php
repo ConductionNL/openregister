@@ -370,7 +370,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-install-proves-what-arrived-req-exs-006
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::runAs() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->runAs() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function installRequested(ExampleSetInstallRequest $request): array {
 		$report = self::EMPTY_REPORT;
@@ -404,7 +404,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$this->writers->files->setUpOwnAccountFirst();
 		// Every write of the run is the set's import, its run the set, so a history can leave the set's upkeep
 		// out and the trail can find one load. A row the set declares with its own cause keeps that cause.
-		return WriteCause::runAs(
+		return (new WriteCause())->runAs(
 			frame: new CauseFrame(cause: WriteCause::IMPORT, run: 'example-set:'.(string) $request->plan['set']),
 			operation: fn (): array => $this->installHeld(request: $request, report: $report)
 		);
@@ -820,8 +820,6 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * @return array{id: string, error: string} What the write answered.
 	 *
 	 * @spec openspec/changes/example-set-objects-in-the-set-organisation/specs/example-sets/spec.md#requirement-a-sets-objects-belong-to-the-organisation-named-after-the-set
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, opened statically by design.
 	 */
 	private function forSetOrganisation(ExampleSetInstallRun $run, callable $write): array {
 		$organisation = $this->setOrganisation(run: $run);
@@ -829,7 +827,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			return $write();
 		}
 
-		return OrganisationContext::run($organisation, $write);
+		return (new OrganisationContext())->run($organisation, $write);
 	}//end forSetOrganisation()
 
 	/**

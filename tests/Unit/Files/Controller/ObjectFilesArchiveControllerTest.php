@@ -86,7 +86,8 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 			new MultipleObjectsReturnedException('Identifier "hello-world" matches more than one object in this register and schema')
 		);
 		$archive = $this->createMock(ObjectFilesArchiveInterface::class);
-		$archive->expects($this->never())->method('createZip');
+		$archive->expects($this->never())->method('createPublishedFilesZip');
+		$archive->expects($this->never())->method('createAllFilesZip');
 		$this->archive = $archive;
 
 		$response = $this->controller()->downloadFiles('hello-world', 'zaken', 'persoon', $this->objectService);
@@ -122,10 +123,12 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 			return $object;
 		});
 		$archive = $this->createMock(ObjectFilesArchiveInterface::class);
-		$archive->method('createZip')->willReturnCallback(function () use (&$calls): array {
+		$stop = function () use (&$calls): array {
 			$calls[] = ['createZip', []];
 			throw new Exception('stop here');
-		});
+		};
+		$archive->method('createPublishedFilesZip')->willReturnCallback($stop);
+		$archive->method('createAllFilesZip')->willReturnCallback($stop);
 		$this->archive = $archive;
 
 		$response = $this->controller()->downloadFiles('obj-1', 'zaken', 'persoon', $this->objectService);
@@ -344,11 +347,11 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 	}
 
 	/**
-	 * The `publishedOnly` flag downloadFiles() hands the archive.
+	 * Whether downloadFiles() asked the archive for the published-files-only ZIP.
 	 *
 	 * @param IUser|null $user The signed-in user, or null.
 	 *
-	 * @return bool|null The flag, or null when the archive was not built.
+	 * @return bool|null True for the published-only ZIP, false for the full one, null when no archive was built.
 	 */
 	private function zipPublishedOnlyFor(?IUser $user): ?bool {
 		$objectEntity = new \OCA\OpenRegister\Db\ObjectEntity();
@@ -359,10 +362,16 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 
 		$captured = null;
 		$archive = $this->createMock(ObjectFilesArchiveInterface::class);
-		$archive->method('createZip')->willReturnCallback(
-			static function (...$args) use (&$captured): array {
-				$captured = ($args['publishedOnly'] ?? $args[2] ?? null);
-				throw new Exception('stop after the flag');
+		$archive->method('createPublishedFilesZip')->willReturnCallback(
+			static function () use (&$captured): array {
+				$captured = true;
+				throw new Exception('stop after the choice');
+			}
+		);
+		$archive->method('createAllFilesZip')->willReturnCallback(
+			static function () use (&$captured): array {
+				$captured = false;
+				throw new Exception('stop after the choice');
 			}
 		);
 		$this->archive = $archive;
@@ -409,7 +418,8 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 		);
 		$this->purposeGuard = $guard;
 		$archive = $this->createMock(ObjectFilesArchiveInterface::class);
-		$archive->expects($this->never())->method('createZip');
+		$archive->expects($this->never())->method('createPublishedFilesZip');
+		$archive->expects($this->never())->method('createAllFilesZip');
 		$this->archive = $archive;
 
 		$response = $this->controller()->downloadFiles('obj-1', 'zaken', 'persoon', $this->objectService);
@@ -440,7 +450,7 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 		$zip = (string) tempnam(sys_get_temp_dir(), 'purpose_zip_');
 		file_put_contents($zip, 'zip-bytes');
 		$archive = $this->createMock(ObjectFilesArchiveInterface::class);
-		$archive->expects($this->once())->method('createZip')
+		$archive->expects($this->once())->method('createPublishedFilesZip')
 			->willReturn(['path' => $zip, 'filename' => 'obj-1.zip', 'mimeType' => 'application/zip', 'size' => 9]);
 		$this->archive = $archive;
 
@@ -473,7 +483,8 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 			}
 		);
 		$archive = $this->createMock(originalClassName: ObjectFilesArchiveInterface::class);
-		$archive->method('createZip')->willReturn(['path' => $tempZip, 'filename' => 'files.zip', 'mimeType' => 'application/zip']);
+		$archive->method('createPublishedFilesZip')->willReturn(['path' => $tempZip, 'filename' => 'files.zip', 'mimeType' => 'application/zip']);
+		$archive->method('createAllFilesZip')->willReturn(['path' => $tempZip, 'filename' => 'files.zip', 'mimeType' => 'application/zip']);
 		$archive->expects($this->never())->method('recordDownload');
 		$this->archive = $archive;
 

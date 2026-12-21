@@ -39,7 +39,7 @@ use OCP\EventDispatcher\IEventListener;
  *
  * Listening at the mapper's events covers every door that changes a schema or
  * register: controllers, updateFromArray, tool providers, imports and repair
- * steps. The cause of the write comes from WriteCause::current().
+ * steps. The cause of the write comes from (new WriteCause())->current().
  *
  * @template-implements IEventListener<Event>
  *

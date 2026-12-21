@@ -23,16 +23,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\TranslationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\UnifiedSearchProviders;
-use OCA\OpenRegister\Service\OrganisationContext;
-use OCA\OpenRegister\Service\ReadOnlyStamp;
 use OCA\OpenRegister\Service\TranslationStores;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @covers \OCA\OpenRegister\Service\OrganisationContext
- * @covers \OCA\OpenRegister\Service\ReadOnlyStamp
  * @covers \OCA\OpenRegister\Kernel\Contracts\Search\UnifiedSearchProviders
  * @covers \OCA\OpenRegister\Service\TranslationStores
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
@@ -46,8 +42,6 @@ final class StaticHoldersNotInstantiableTest extends TestCase {
 	 */
 	public static function holders(): array {
 		return [
-			'organisation context'     => [OrganisationContext::class],
-			'read-only stamp'          => [ReadOnlyStamp::class],
 			'unified search providers' => [UnifiedSearchProviders::class],
 		];
 	}//end holders()

@@ -82,7 +82,7 @@ class MagicOrganizationHandlerAnonymousScopeTest extends TestCase {
 
 
 	public function testInsideTheScopeTheSameSessionIsNotTreatedAsTheSystem(): void {
-		$scope = AnonymousEvaluationContext::run(
+		$scope = (new AnonymousEvaluationContext())->run(
 			fn (): array => $this->handler->resolveOrganizationScope()
 		);
 

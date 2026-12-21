@@ -27,9 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rules;
 
-use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\BulkJob\BulkJobRequest;
 use OCA\OpenRegister\Service\BulkJob\BulkJobService;
 use Throwable;
 
@@ -177,29 +175,11 @@ final class RuleReplayService implements RuleReplayServiceInterface {
 		// that stops half way leaves a partial mutation. Nothing below this line
 		// runs when the ceiling refuses, including the preview rows.
 		(new RuleCeilingService())->assert(rule: $rule, count: $count);
-		$job = $this->createJob(run: $run);
+		$job = $this->jobs->createFromRequest(request: $run->bulkJobRequest());
 
 		return ['ok' => true, 'committed' => false, 'ruleId' => $rule->getId(), 'maxObjects' => $rule->getMaxObjects()]
 			+ ['count' => $count, 'job' => $job->jsonSerialize()];
 	}//end previewJob()
-
-	/**
-	 * Create the background job in its previewed state.
-	 *
-	 * @param RuleReplayRun $run The calculation, the selection, who asks and why.
-	 *
-	 * @return BulkJob The job.
-	 */
-	private function createJob(RuleReplayRun $run): BulkJob {
-		return $this->jobs->createFromRequest(
-			request: new BulkJobRequest(
-				call: $run->actionCall(),
-				selection: $run->selection->forBulkJob(),
-				actorUid: $run->actorUid,
-				justification: $run->justification
-			)
-		);
-	}//end createJob()
 
 	/**
 	 * How many objects the selection stands for, counted not sampled.

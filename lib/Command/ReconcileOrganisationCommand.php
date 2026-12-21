@@ -288,7 +288,7 @@ class ReconcileOrganisationCommand extends Command {
 	 *
 	 * @return bool True when the object was written.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::runAs() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->runAs() is the ambient audit-cause frame; there is no instance to inject.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
 	 */
@@ -296,7 +296,7 @@ class ReconcileOrganisationCommand extends Command {
 		$before = clone $object;
 		$object->setOrganisation($organisation);
 
-		return (bool)WriteCause::runAs(
+		return (bool)(new WriteCause())->runAs(
 			frame: new CauseFrame(cause: WriteCause::MIGRATION),
 			operation: fn (): bool => $this->writeRepair(object: $object, before: $before, table: $table)
 		);

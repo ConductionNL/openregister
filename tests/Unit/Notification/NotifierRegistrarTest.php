@@ -32,7 +32,7 @@ class NotifierRegistrarTest extends TestCase {
 		);
 		$context->expects($this->never())->method('registerService');
 
-		NotifierRegistrar::register(context: $context);
+		(new NotifierRegistrar())->register(context: $context);
 
 		$this->assertSame(
 			[
