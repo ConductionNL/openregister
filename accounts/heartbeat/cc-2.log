@@ -37,3 +37,6 @@
 2026-12-21T10:42:30Z cc-2 start
 2026-12-21T10:43:39Z cc-2 end widget-title-lines-1221 partial nextcloud-vue#3637 draft
 - 2026-12-21T10:43:39Z cc-2 run-end 10m reason:other: no NC stack set up, only CSS fix pushed as draft; session likely to be cut lanes:widget-title-lines-1221
+2026-12-21T11:42:06Z cc-2 start
+2026-12-21T11:42:30Z cc-2 skip conduction-boards-gap-1217 laptop-bound
+2026-12-21T11:44:21Z cc-2 end app-buildiq green:yes scenarios:0 perf:0 sig:1 PR 2546
