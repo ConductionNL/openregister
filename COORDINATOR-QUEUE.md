@@ -30448,3 +30448,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T03:30:26Z or-unit-U13 interfacing HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-21T03:36:24Z perf-learniq (pool rn-8) READY nextcloud-vue#3634 (head a482baf68, into development): fkResolve cache misses of one tick share one _ids read per schema (utils/batchedRefReads), built per the 00:14Z decision; 14 jest tests, mutation-checked, full jest green; live A/B after a dev release (perf-learniq).
 - 2026-12-21T03:39:19Z portal-boards-commonground-1220 (pool cc-8) READY portaliq#4837 (blockNotes place foot: PtTickets three cards in a row under the ticket box; signed-in render in the PR body)
+- 2026-12-21T03:40:30Z contract-flag-args-1221 (pool rn-8) NOTE planninq#1706 opened non-draft (merge after openregister#16550; guarded, safe in either order).
