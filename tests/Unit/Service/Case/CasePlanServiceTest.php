@@ -528,6 +528,40 @@ class CasePlanServiceTest extends TestCase {
 	}//end testACasePlanWithoutAnyFlowRunIsReadAndTransitioned()
 
 	/**
+	 * Spec scenario: deleting the plan leaves the status it mirrored onto the object as it was.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-cases/spec.md#scenario-removing-the-plan-does-not-rewrite-history
+	 */
+	public function testRemovingThePlanDoesNotRewriteTheMirroredStatus(): void {
+		$writes = [];
+		$this->writer->method('mirrorStatus')->willReturnCallback(
+			static function (CaseItem $milestone) use (&$writes): bool {
+				$writes[] = 'status:' . $milestone->getItemKey();
+
+				return true;
+			}
+		);
+		$this->writer->method('mirrorResult')->willReturnCallback(
+			static function (CaseItem $row, string $result) use (&$writes): bool {
+				$writes[] = 'result:' . $result;
+
+				return true;
+			}
+		);
+		$service = $this->service();
+		$service->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1), definition: CasePlanDefinitionTest::permitDefinition(), actor: 'alice'));
+		$service->transition(transition: new CaseItemTransition(itemUuid: 'item-3', to: CaseItem::STATE_COMPLETED, actor: 'alice', reason: 'compleet'));
+		$this->assertSame(['status:application-complete'], $writes, 'the milestone mirrored its status onto the object');
+
+		$service->deletePlan(objectUuid: CaseFixtures::OBJECT, uid: 'alice');
+
+		$this->assertSame(['status:application-complete'], $writes, 'deleting the plan writes nothing to the object');
+		$this->assertSame([], $this->items->findByObject(CaseFixtures::OBJECT), 'the plan items are gone');
+	}//end testRemovingThePlanDoesNotRewriteTheMirroredStatus()
+
+	/**
 	 * Two overlapping transitions on different items both succeed with their
 	 * own audit rows; a user transition is authorized; an illegal one is refused.
 	 *

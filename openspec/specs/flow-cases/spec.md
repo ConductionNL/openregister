@@ -368,6 +368,7 @@ business state already mirrored onto the object.
 - **GIVEN** a case whose plan items are deleted
 - **WHEN** the anchoring object is read
 - **THEN** its mirrored business status MUST be unchanged
+- @e2e exclude service behaviour with no screen of its own; asserted by phpunit:Service\Case\CasePlanServiceTest::testRemovingThePlanDoesNotRewriteTheMirroredStatus
 
 ### Requirement: A zaaktype maps to a case skeleton, and reports what it could not map
 
