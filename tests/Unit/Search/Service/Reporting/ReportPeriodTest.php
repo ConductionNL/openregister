@@ -91,4 +91,14 @@ final class ReportPeriodTest extends TestCase {
 			}
 		}
 	}
+
+	public function testALabelledSeriesHasEveryMonthOfThePeriodWithTheCountsKept(): void {
+		$series = (new ReportPeriod('2026-01-01', '2026-03-31'))->labelledSeries(
+			[['key' => '2026-02-01T00:00:00Z', 'value' => 4]],
+			'month'
+		);
+
+		$this->assertSame(['2026-01', '2026-02', '2026-03'], array_column($series, 'key'));
+		$this->assertSame(4, $series[1]['value']);
+	}
 }

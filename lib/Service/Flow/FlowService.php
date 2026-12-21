@@ -112,6 +112,17 @@ class FlowService implements FlowServiceInterface {
 	}//end caller()
 
 	/**
+	 * The caller's active organisation, or null when none resolves.
+	 *
+	 * @return string|null The organisation uuid.
+	 *
+	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-import-matches-a-flow-by-uuid-then-by-app-and-slug
+	 */
+	public function activeOrganisation(): ?string {
+		return $this->caller()->activeOrganisation();
+	}//end activeOrganisation()
+
+	/**
 	 * List the caller's flows, newest first.
 	 *
 	 * @param string|null $app Restrict to one owning app id.
@@ -157,7 +168,8 @@ class FlowService implements FlowServiceInterface {
 	/**
 	 * The selection a listing reads: the filters, the tenant and the caller as viewer.
 	 *
-	 * @param array<string, mixed> $filters      The `app`, `applicationSlug` and `enabled` filters (each null for any).
+	 * @param array<string, mixed> $filters      The `app`, `applicationSlug`, `enabled`, `slug` and `configuration`
+	 *                                           filters (each null for any).
 	 * @param string               $organisation The caller's active organisation.
 	 *
 	 * @return FlowSelection The selection.
@@ -168,7 +180,9 @@ class FlowService implements FlowServiceInterface {
 			applicationSlug: $filters['applicationSlug'] ?? null,
 			organisation: $organisation,
 			enabled: $filters['enabled'] ?? null,
-			viewer: $this->runAuthorization()->viewer()
+			viewer: $this->runAuthorization()->viewer(),
+			slug: $filters['slug'] ?? null,
+			configuration: $filters['configuration'] ?? null
 		);
 	}//end listSelection()
 
@@ -569,6 +583,7 @@ class FlowService implements FlowServiceInterface {
 		$before = $this->stateBeforeEdit(flow: $flow, uuid: $uuid);
 
 		$this->applyEditableFields(flow: $flow, data: $data);
+		$this->identity()->settleSlug(flow: $flow, requested: (trim((string)($data['slug'] ?? '')) !== ''));
 		(new FlowTriggerValidator($this->platform->container, $this->platform->logger))->validate(flow: $flow);
 		// Incoming-webhook triggers (flow-calendar-and-webhook-triggers): a
 		// token on every node, nothing secret in the document, and the
@@ -768,19 +783,32 @@ class FlowService implements FlowServiceInterface {
 			return $flow;
 		}
 
-		return $this->newFlowFor(app: (string)($data['app'] ?? self::DEFAULT_APP));
+		return $this->newFlowFor(
+			app: (string)($data['app'] ?? self::DEFAULT_APP),
+			uuid: $this->identity()->requestedUuid(data: $data)
+		);
 	}//end flowToSave()
+
+	/**
+	 * The uuid and slug rules of a flow's identity.
+	 *
+	 * @return FlowIdentity
+	 */
+	private function identity(): FlowIdentity {
+		return new FlowIdentity(mapper: $this->definitions->mapper);
+	}//end identity()
 
 	/**
 	 * A fresh flow stamped with the caller as owner and their active organisation.
 	 *
-	 * @param string $app The owning app id.
+	 * @param string      $app  The owning app id.
+	 * @param string|null $uuid The uuid the create asked for (checked free), or null to mint one.
 	 *
 	 * @return Flow The new, unsaved flow.
 	 *
 	 * @throws DoesNotExistException When the caller has no owner or organisation.
 	 */
-	private function newFlowFor(string $app): Flow {
+	private function newFlowFor(string $app, ?string $uuid=null): Flow {
 		['owner' => $owner, 'organisation' => $organisation] = $this->caller()->ownership();
 
 		// REFUSE rather than stamp nulls. `Flow::belongsTo()` is fail-closed on
@@ -801,7 +829,7 @@ class FlowService implements FlowServiceInterface {
 		}
 
 		$flow = new Flow();
-		$flow->setUuid($this->newUuid());
+		$flow->setUuid(($uuid ?? $this->newUuid()));
 		$flow->setCreated(new DateTime());
 		$flow->setApp($app);
 		$flow->setOwner($owner);

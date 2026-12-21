@@ -22,13 +22,9 @@
 
 namespace OCA\OpenRegister\Mcp\Db;
 
-use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\ConversationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim;
-use OCA\OpenRegister\Event\ConversationCreatedEvent;
-use OCA\OpenRegister\Event\ConversationDeletedEvent;
-use OCA\OpenRegister\Event\ConversationUpdatedEvent;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -76,9 +72,9 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 * Used to dispatch ConversationCreatedEvent, ConversationUpdatedEvent,
 	 * and ConversationDeletedEvent for event-driven architecture.
 	 *
-	 * @var IEventDispatcher Event dispatcher instance
+	 * @var ConversationEvents The conversation lifecycle events, on the injected dispatcher
 	 */
-	private readonly IEventDispatcher $eventDispatcher;
+	private readonly ConversationEvents $events;
 
 	/**
 	 * Constructor
@@ -99,7 +95,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 		parent::__construct(db: $db, tableName: 'openregister_conversations', entityClass: Conversation::class);
 
 		// Store event dispatcher for use in CRUD operations.
-		$this->eventDispatcher = $eventDispatcher;
+		$this->events = new ConversationEvents(dispatcher: $eventDispatcher);
 	}//end __construct()
 
 	/**
@@ -111,26 +107,14 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 * @param Conversation $entity The conversation entity to insert
 	 *
 	 * @return Conversation The inserted conversation entity with database-generated ID
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	#[\Override]
 	public function insert(Entity $entity): Conversation {
 		if ($entity instanceof Conversation) {
-			// Step 1: Ensure UUID is set (generate if missing or empty).
-			$uuid = $entity->getUuid();
-			if (($uuid === null || $uuid === '') || trim($uuid) === '') {
-				$newUuid = \Symfony\Component\Uid\Uuid::v4()->toRfc4122();
-				$entity->setUuid($newUuid);
-			}
-
-			// Step 2: Set created timestamp if not already set.
-			if ($entity->getCreated() === null) {
-				$entity->setCreated(new DateTime());
-			}
-
-			// Step 3: Set updated timestamp if not already set.
-			if ($entity->getUpdated() === null) {
-				$entity->setUpdated(new DateTime());
-			}
+			// Step 1-3: a uuid when missing, created and updated times when unset.
+			$entity->stampNew();
 		}
 
 		// Step 4: Insert entity into database using parent method.
@@ -138,7 +122,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 
 		// Step 5: Dispatch creation event for event-driven architecture.
 		// Listeners can react to conversation creation (e.g., notifications, logging).
-		$this->eventDispatcher->dispatchTyped(new ConversationCreatedEvent(conversation: $entity));
+		$this->events->created(conversation: $entity);
 
 		return $entity;
 	}//end insert()
@@ -183,6 +167,8 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 * @return Conversation The updated conversation entity
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If conversation not found
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	#[\Override]
 	public function update(Entity $entity): Conversation {
@@ -192,7 +178,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 
 		if ($entity instanceof Conversation) {
 			// Step 2: Always update the updated timestamp to current time.
-			$entity->setUpdated(new DateTime());
+			$entity->stampUpdated();
 		}
 
 		// Step 3: Update entity in database using parent method.
@@ -200,12 +186,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 
 		// Step 4: Dispatch update event with old and new entity states.
 		// Listeners can react to conversation updates (e.g., cache invalidation, notifications).
-		$this->eventDispatcher->dispatchTyped(
-			new ConversationUpdatedEvent(
-				newConversation: $entity,
-				oldConversation: $oldEntity
-			)
-		);
+		$this->events->updated(newConversation: $entity, oldConversation: $oldEntity);
 
 		return $entity;
 	}//end update()
@@ -218,13 +199,15 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 * @return Conversation The deleted conversation entity
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	#[\Override]
 	public function delete(Entity $entity): Conversation {
 		$entity = parent::delete(entity: $entity);
 
 		// Dispatch deletion event.
-		$this->eventDispatcher->dispatchTyped(new ConversationDeletedEvent(conversation: $entity));
+		$this->events->deleted(conversation: $entity);
 
 		return $entity;
 	}//end delete()
@@ -466,12 +449,14 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 * @throws MultipleObjectsReturnedException
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	#[\Override]
 	public function softDelete(int $id): Conversation {
 		$conversation = $this->find(id: $id);
 		$conversation->softDelete();
-		$conversation->setUpdated(new DateTime());
+		$conversation->stampUpdated();
 
 		return $this->update(entity: $conversation);
 	}//end softDelete()
@@ -485,12 +470,14 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 *
 	 * @throws DoesNotExistException
 	 * @throws MultipleObjectsReturnedException
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	#[\Override]
 	public function restore(int $id): Conversation {
 		$conversation = $this->find(id: $id);
 		$conversation->restore();
-		$conversation->setUpdated(new DateTime());
+		$conversation->stampUpdated();
 
 		return $this->update(entity: $conversation);
 	}//end restore()

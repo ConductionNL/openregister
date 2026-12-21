@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
+use OCA\OpenRegister\Service\Rbac\ClaimReach;
 use OCA\OpenRegister\Service\Rbac\OwnedRecord;
 use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
 
@@ -33,14 +34,14 @@ interface ObjectOwnershipInterface {
 	/**
 	 * Make the caller the owner of a record, and of its children when cascading.
 	 *
-	 * @param OwnedRecord $record  The record.
-	 * @param bool        $cascade Whether owned children follow.
+	 * @param OwnedRecord $record The record.
+	 * @param ClaimReach  $reach  The record alone, or the record and its owned children.
 	 *
 	 * @return array<string, mixed> What changed.
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
-	public function claim(OwnedRecord $record, bool $cascade=false): array;
+	public function claim(OwnedRecord $record, ClaimReach $reach=ClaimReach::Record): array;
 
 	/**
 	 * Hand the records over to another owner.
