@@ -86,13 +86,9 @@ final class CaseItemTimerArming {
 	 */
 	public function cancel(CaseItem $item): int {
 		$reason = sprintf("Plan item '%s' is %s.", (string)$item->getItemKey(), (string)$item->getState());
+		$subject = new TimerSubjectRef(type: self::SUBJECT_TYPE, uuid: (string)$item->getUuid());
 		try {
-			$uuid = (string)$item->getUuid();
-
-			return $this->timers->cancelForSubject(
-				subject: new TimerSubjectRef(type: self::SUBJECT_TYPE, uuid: $uuid),
-				change: new TimerChange(reason: $reason, actor: self::ACTOR)
-			);
+			return $this->timers->cancelForSubject(subject: $subject, change: new TimerChange(reason: $reason, actor: self::ACTOR));
 		} catch (Throwable $failure) {
 			$this->reporting->logger->warning(
 				'[CasePlanItemTimers] Could not cancel a plan item\'s timers; the sweep will find them moot: ' . $failure->getMessage(),
