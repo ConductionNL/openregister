@@ -45,5 +45,7 @@ First read `app-lanes/prompts/iafc/COMMON.md` and `iafc/ENGINE-FINDINGS.md` on t
 - **object-note needs a `metadata` config key,** so an import can keep the original author (`originalAuthor`, `originalAuthorId`) on the note.
 - **Setting `externalId` on an existing note** must be possible through the note API or object-note, for the one-off stamp of loaded notes. Check, and add it if missing.
 
+- **FlowTemplate leaves Twig syntax silently unrendered.** Step variables are rendered by FlowTemplate (plain `{{ path }}`), so a Twig ternary such as `{{ a ? 'x' : 'y' }}` stays as literal text, with no error. Refuse it at save time with a clear message, or support the expression.
+
 ## Checks
 Per PR: the static stages plus the touched areas' phpunit folders (COMMON.md).
