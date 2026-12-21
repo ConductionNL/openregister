@@ -104,7 +104,7 @@ final class ScheduledReportFailures {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 403);
 		}
 
-		if ($e instanceof DoesNotExistException || $e instanceof \RuntimeException) {
+		if ($this->isMissing(e: $e) === true) {
 			return $this->notFound();
 		}
 
@@ -114,6 +114,17 @@ final class ScheduledReportFailures {
 
 		return null;
 	}//end updateRefusal()
+
+	/**
+	 * Whether a failure says the report is missing or not the caller's: unknown and inaccessible reports answer the same 404.
+	 *
+	 * @param \Throwable $e The failure.
+	 *
+	 * @return bool True for a missing or inaccessible report.
+	 */
+	private function isMissing(\Throwable $e): bool {
+		return $e instanceof DoesNotExistException || $e instanceof \RuntimeException;
+	}//end isMissing()
 
 	/**
 	 * The answer for a report that does not exist or is not the caller's.
@@ -137,7 +148,7 @@ final class ScheduledReportFailures {
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
 	public function ofDelete(\Throwable $e, int $id): JSONResponse {
-		if ($e instanceof DoesNotExistException || $e instanceof \RuntimeException) {
+		if ($this->isMissing(e: $e) === true) {
 			return $this->notFound();
 		}
 
@@ -162,7 +173,7 @@ final class ScheduledReportFailures {
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
 	public function ofAccess(\Throwable $e): JSONResponse {
-		if ($e instanceof DoesNotExistException || $e instanceof \RuntimeException) {
+		if ($this->isMissing(e: $e) === true) {
 			return $this->notFound();
 		}
 
