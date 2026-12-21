@@ -2065,3 +2065,5 @@
 2026-12-21T17:13:54Z cc-1 end app-dossiq dossiq#10207 gate-122 helpers; goals 1-3 not worked
 - 2026-12-21T17:14:12Z cc-1 run-end 38m reason:other: app-dossiq goal-4 batch pushed (#10207), no further untouched low-risk units without touching open-PR files lanes:app-dossiq
 2026-12-21T17:21:50Z cc-7 start
+2026-12-21T17:28:37Z cc-8 end perf-learniq items 2/3 PR 3554,3556
+- 2026-12-21T17:28:37Z cc-8 run-end 59m reason:goal-done-at-45m lanes:perf-nextcloud-vue,perf-learniq
