@@ -31,11 +31,7 @@ namespace OCA\OpenRegister\Service;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\Core\SearchTrailRecorderInterface;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SearchTrail;
-use OCA\OpenRegister\Db\SearchTrailCriteria;
 use OCA\OpenRegister\Db\SearchTrailMapperInterface;
 use OCA\OpenRegister\Db\SearchTrailOutcome;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -68,39 +64,18 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	private int $retentionDays = 365;
 
 	/**
-	 * Turns request parameters into mapper arguments.
+	 * The paged and single read of trails, named after their register and schema.
 	 *
-	 * @var SearchTrailQueryConfig
+	 * @var SearchTrailListing
 	 */
-	private readonly SearchTrailQueryConfig $queryConfig;
+	private readonly SearchTrailListing $listing;
 
 	/**
-	 * Adds register and schema names to trails.
+	 * The analytics reports.
 	 *
-	 * @var SearchTrailNameEnricher
+	 * @var SearchTrailReports
 	 */
-	private readonly SearchTrailNameEnricher $nameEnricher;
-
-	/**
-	 * Calculates the derived statistics.
-	 *
-	 * @var SearchTrailStatistics
-	 */
-	private readonly SearchTrailStatistics $statistics;
-
-	/**
-	 * Calculates the activity insights.
-	 *
-	 * @var SearchTrailActivityInsights
-	 */
-	private readonly SearchTrailActivityInsights $activityInsights;
-
-	/**
-	 * Parses user agent strings.
-	 *
-	 * @var SearchTrailUserAgentParser
-	 */
-	private readonly SearchTrailUserAgentParser $userAgentParser;
+	private readonly SearchTrailReports $reports;
 
 	/**
 	 * Constructor for SearchTrailService
@@ -109,8 +84,7 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 * Sets retention period and self-clearing flag if provided.
 	 *
 	 * @param SearchTrailMapperInterface $searchTrailMapper Mapper for search trail database operations
-	 * @param RegisterMapperInterface $registerMapper Names the registers of the trails.
-	 * @param SchemaMapperInterface $schemaMapper Names the schemas of the trails.
+	 * @param SearchTrailNameEnricher $nameEnricher Names the registers and schemas of the trails.
 	 * @param int|null $retentionDays Optional retention period in days (default: 365)
 	 * @param bool|null $selfClearing Optional flag to enable/disable self-clearing
 	 *                                (default: false, use cron jobs instead)
@@ -119,18 +93,14 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 */
 	public function __construct(
 		private readonly SearchTrailMapperInterface $searchTrailMapper,
-		RegisterMapperInterface $registerMapper,
-		SchemaMapperInterface $schemaMapper,
+		SearchTrailNameEnricher $nameEnricher,
 		?int $retentionDays = null,
 		?bool $selfClearing = null,
 	) {
 		$this->retentionDays = $retentionDays ?? $this->retentionDays;
 		$this->selfClearingEnabled = $selfClearing ?? $this->selfClearingEnabled;
-		$this->queryConfig = new SearchTrailQueryConfig();
-		$this->nameEnricher = new SearchTrailNameEnricher(registerMapper: $registerMapper, schemaMapper: $schemaMapper);
-		$this->statistics = new SearchTrailStatistics();
-		$this->activityInsights = new SearchTrailActivityInsights();
-		$this->userAgentParser = new SearchTrailUserAgentParser();
+		$this->listing = new SearchTrailListing(mapper: $searchTrailMapper, nameEnricher: $nameEnricher);
+		$this->reports = new SearchTrailReports(mapper: $searchTrailMapper);
 	}//end __construct()
 
 	/**
@@ -238,18 +208,7 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 */
 	#[\Override]
 	public function getSearchTrails(array $config = []): array {
-		$query = $this->queryConfig->process(config: $config);
-		$enrichedTrails = $this->nameEnricher->enrich(trails: $this->findTrails(query: $query));
-		$total = $this->countTrails(query: $query);
-
-		return [
-			'results' => $enrichedTrails,
-			'total' => $total,
-			'page' => $query['page'],
-			'pages' => $this->calculatePages(total: $total, limit: $query['limit']),
-			'limit' => $query['limit'],
-			'offset' => $query['offset'],
-		];
+		return $this->listing->page(config: $config);
 	}//end getSearchTrails()
 
 	/**
@@ -265,12 +224,7 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 */
 	#[\Override]
 	public function getSearchTrail(int $id): SearchTrail {
-		$trail = $this->searchTrailMapper->find($id);
-
-		// Enrich single trail with register and schema names.
-		$enrichedTrails = $this->nameEnricher->enrich(trails: [$trail]);
-
-		return $enrichedTrails[0];
+		return $this->listing->one(id: $id);
 	}//end getSearchTrail()
 
 	/**
@@ -285,14 +239,7 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 */
 	#[\Override]
 	public function getSearchStatistics(?DateTime $from = null, ?DateTime $to = null): array {
-		$mapper = $this->searchTrailMapper;
-		$stats = $this->statistics->withOutcomeRates(stats: $mapper->getSearchStatistics(from: $from, to: $to));
-		$stats['unique_search_terms'] = $mapper->getUniqueSearchTermsCount(from: $from, to: $to);
-		$stats['unique_users'] = $mapper->getUniqueUsersCount(from: $from, to: $to);
-		$stats['avg_searches_per_session'] = $mapper->getAverageSearchesPerSession(from: $from, to: $to);
-		$stats['avg_object_views_per_session'] = $mapper->getAverageObjectViewsPerSession(from: $from, to: $to);
-
-		return $this->statistics->withPeriodMetrics(stats: $stats, period: new SearchPeriod(from: $from, to: $to));
+		return $this->reports->getSearchStatistics(from: $from, to: $to);
 	}//end getSearchStatistics()
 
 	/**
@@ -307,9 +254,7 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 */
 	#[\Override]
 	public function getPopularSearchTerms(SearchPeriod $period=new SearchPeriod(), int $limit=10): array {
-		$terms = $this->searchTrailMapper->getPopularSearchTerms(limit: $limit, from: $period->from, to: $period->to);
-
-		return $this->statistics->termsReport(terms: $terms, period: $period);
+		return $this->reports->getPopularSearchTerms(period: $period, limit: $limit);
 	}//end getPopularSearchTerms()
 
 	/**
@@ -324,14 +269,7 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 */
 	#[\Override]
 	public function getSearchActivity(SearchPeriod $period=new SearchPeriod(), string $interval='day'): array {
-		$activity = $this->searchTrailMapper->getSearchActivityByTime(interval: $interval, from: $period->from, to: $period->to);
-
-		return [
-			'activity' => $activity,
-			'insights' => $this->activityInsights->insights(activity: $activity),
-			'interval' => $interval,
-			'period' => $this->statistics->period(from: $period->from, to: $period->to),
-		];
+		return $this->reports->getSearchActivity(period: $period, interval: $interval);
 	}//end getSearchActivity()
 
 	/**
@@ -346,9 +284,7 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 */
 	#[\Override]
 	public function getRegisterSchemaStatistics(?DateTime $from = null, ?DateTime $to = null): array {
-		$stats = $this->searchTrailMapper->getSearchStatisticsByRegisterSchema(from: $from, to: $to);
-
-		return $this->statistics->combinationsReport(stats: $stats, period: new SearchPeriod(from: $from, to: $to));
+		return $this->reports->getRegisterSchemaStatistics(from: $from, to: $to);
 	}//end getRegisterSchemaStatistics()
 
 	/**
@@ -363,10 +299,7 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 */
 	#[\Override]
 	public function getUserAgentStatistics(SearchPeriod $period=new SearchPeriod(), int $limit=10): array {
-		$stats = $this->searchTrailMapper->getUserAgentStatistics(limit: $limit, from: $period->from, to: $period->to);
-		$enhancedStats = $this->userAgentParser->withBrowserInfo(stats: $stats);
-
-		return $this->statistics->userAgentReport(userAgentStats: $enhancedStats, period: $period);
+		return $this->reports->getUserAgentStatistics(period: $period, limit: $limit);
 	}//end getUserAgentStatistics()
 
 	/**
@@ -446,60 +379,7 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 		}
 	}//end clearExpiredLogs()
 
-	/**
-	 * Fetch one page of trails for processed query parameters.
-	 *
-	 * @param array $query Processed configuration
-	 *
-	 * @return SearchTrail[]
-	 */
-	private function findTrails(array $query): array {
-		return $this->searchTrailMapper->findAll(
-			query: new ListQuery(limit: ($query['limit'] ?? ListQuery::UNBOUNDED), offset: $query['offset'], sort: $query['sort']),
-			criteria: $this->criteria(query: $query)
-		);
-	}//end findTrails()
 
-	/**
-	 * The filters, search term and created window of processed query parameters.
-	 *
-	 * @param array $query Processed configuration
-	 *
-	 * @return SearchTrailCriteria
-	 */
-	private function criteria(array $query): SearchTrailCriteria {
-		return new SearchTrailCriteria(
-			filters: $query['filters'],
-			search: $query['search'],
-			from: $query['from'],
-			to: $query['to']
-		);
-	}//end criteria()
 
-	/**
-	 * Count all trails matching processed query parameters.
-	 *
-	 * @param array $query Processed configuration
-	 *
-	 * @return int
-	 */
-	private function countTrails(array $query): int {
-		return $this->searchTrailMapper->count(criteria: $this->criteria(query: $query));
-	}//end countTrails()
 
-	/**
-	 * Calculate total number of pages
-	 *
-	 * @param int $total Total number of items
-	 * @param int $limit Items per page
-	 *
-	 * @return int Total number of pages
-	 */
-	private function calculatePages(int $total, int $limit): int {
-		if ($limit <= 0) {
-			return 0;
-		}
-
-		return (int)ceil($total / $limit);
-	}//end calculatePages()
 }//end class

@@ -4652,6 +4652,8 @@ Service/SchemaTeardownOverride.php,,Service,,,,,Kernel
 Service/SearchMeasurement.php,,Service,,,,,Kernel
 Service/SearchPeriod.php,,Service,,,,,Compliance
 Service/SearchTrailActivityInsights.php,,Service,,,,,Compliance
+Service/SearchTrailListing.php,,Service,,,,,Compliance
+Service/SearchTrailReports.php,,Service,,,,,Compliance
 Service/SearchTrailNameEnricher.php,,Service,,,,,Compliance
 Service/SearchTrailQueryConfig.php,,Service,,,,,Compliance
 Service/SearchTrailServiceInterface.php,,Service,,,,,Compliance
