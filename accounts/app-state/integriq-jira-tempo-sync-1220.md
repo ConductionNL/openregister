@@ -111,3 +111,4 @@
   - Open after #4964 merges: 3.4g (Tempo subscription secrets written without a session: prove on cloud, else a system-operation write in OR), 3.4d-5 (webhooks on cloud, after Ruben's cloud test), first live check of the cf[10028] JQL on the Tempo Account field, then 4.3 archive. Live strippenkaart writes need shillinq prepaid-hour-bundles installed.
 - 2026-12-21T01:52:26Z rn-7: openregister#16508 phpmd + Hydra Gates cancelled at exactly 20 min (job time limit, no verdict); one rerun-failed-jobs requested on run 50682400525. ratchet red is main's (commented).
 - 2026-12-21T01:59:45Z cc-8: integriq#4964 MERGED (2.6 strippenkaart + 4.1 docs). Open: 3.4g, 3.4d-5 (cloud test), live check of cf[10028] JQL, then 4.3 archive.
+- 2026-12-21T03:24:00Z rn-7: openregister#16508 phpmd re-run red on main debt (880 findings vs 63 baseline entries; only FlowWiring CBO 33 in a touched file, pre-existing rule); commented. No more re-runs from this session.

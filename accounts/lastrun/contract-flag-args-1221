@@ -1,1 +1,1 @@
-2026-12-21T02:41:45Z rn-7 batch 2: openregister#16543 (lockObject advisory -> LockRequest, claim -> ClaimReach) + .github#1152, buildiq#2536, hermiq#2519; BooleanArgumentFlag 41->39; next: importFromApp($force) across 15 apps
+2026-12-21T03:26:16Z cb-7 batch 3: openregister#16550 importApp(AppImport) additive, importFromApp($force) deprecated; BooleanArgumentFlag 39->39; next: OR lib callers + app PRs after release

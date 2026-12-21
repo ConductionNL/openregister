@@ -263,7 +263,6 @@
 - Next (grep 'private (static )?function \w+\((\s*[^,()]+,){3}'): InterestAllocationService::line, CbcrFileService::generateAndLink, CbcrFiguresService::ledgerEntry, ImportPostingPayloads::entry, AccrualBooking::reverse, ObligationTaskBridge::writeVtodo, SelfBilledInvoiceIntake::draftInvoice, BankfeedIntakeService::ingestBatch, FinancialDocumentFinder::linked.
 
 ## cov claims
-- 2026-12-21T02:58Z dd-5 cov-shillinq-n-z: school-contributions
 
 ## 2026-12-20T19:58Z rn-8 (cov-shillinq-n-z)
 - shillinq#4071 (non-draft, into feature/test-coverage; branch feature/cov-shillinq-n-z-rn8-1220): 11 n-z scenarios proven (gate-19 1809 -> 1798 on the branch). Branch = feature/test-coverage + #4060's branch merged, so it shows #4060's commits until #4060 merges. Full PHPUnit 15827 OK.
@@ -298,3 +297,10 @@
 
 ## 2026-12-21T02:08:37Z cb-6 (sonnet)
 - Goal 1: main 60855b3f CI still queued at start, no failure to fix. Goal 4: shillinq#4079 (feature/refactor-shillinq-params-cb6-1221 -> feature/refactoring, non-draft): LoadDbaSeedsStep::saveUnlessExists 4 -> 3 params, mutation-checked. Next: Repair/* private 4-param units (grep 'private function \w+\((\s*[^,()]+,){3}'); ~/tools/params.php is missing here. Note: this session had to add_repo shillinq (push) first.
+
+## 2026-12-21T03:16:28Z dd-5 (cov-shillinq-n-z)
+- shillinq#4080 (feature/cov-shillinq-n-z-dd5-1221 -> feature/test-coverage, non-draft): 15 n-z scenarios proven. school-contributions 12->3 uncovered (1 new raise test for the reduction; checkout-URL assert added to the parent-pay test), platform-properties 9->6 (PlatformPropertiesTest), shillinq-delegate-signing 17->14 (listener + migration tests; the migration test now asserts status unchanged). Full PHPUnit 15832 OK on the head.
+- Left in school-contributions: 'Two children on one fee item are both pending' (register validator), 'Learniq finds the payment state' (250-object leaf listing), 'Cash at the school desk' (settledVia cash: no test found).
+- Left in delegate-signing: the dispatch/conclusion scenarios name OCA\DocuDesk / OCA\Decidesk events while the code uses filinq/decidiq ones: fix the spec text first, then link SigningDelegationServiceTest / SignoffDecisionServiceTest / *PayloadTest.
+- platform-properties left: 2FA, SSO, API reads, Dutch UI, vendor-free install (runtime/browser).
+- Not yet looked at in n-z: portal-contribution (24), reporting-report-library (18), shillinq-product-vendor-to-pipelinq (12), nav-* (UI), notification-booking-* (rest).

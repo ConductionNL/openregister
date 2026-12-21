@@ -1,1 +1,1 @@
-2026-12-21T02:44:34Z cc-7 #16542 CBO 6 classes -> under 13 (NotesController 30, FlowTasksProvider 18, ScheduledReportsController 17, AbstractTool 17, ConversationMapper 16, EndpointMapper 15), none new
+2026-12-21T03:19:47Z dd-6 #16549 CBO RecordPdfController 18, PersonalTokenGrantsController 18, MachineCredentialsController 20 -> under 13 (PermissionsAudit dropped: in #16544)
