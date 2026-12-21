@@ -3816,7 +3816,10 @@ Service/UrnService.php,214,Service,Service,Service/UrnService.php,0,106,Core
 Service/UserLinkWriter.php,50,Service,Integrations,Integrations/Service/UserLinkWriter.php,0,,Integrations
 Service/UserMigration/ImportReport.php,20,Service,Service,Service/UserMigration/ImportReport.php,0,,Platform
 Service/UserMigration/ImportTarget.php,43,Service,Service,Service/UserMigration/ImportTarget.php,0,,Platform
+Service/UserMigration/PersonalStateExport.php,226,Service,Service,Service/UserMigration/PersonalStateExport.php,0,,Platform
 Service/UserMigration/PersonalStateMigrator.php,177,Service,Service,Service/UserMigration/PersonalStateMigrator.php,0,,Platform
+Service/UserMigration/PersonalStatePreferenceImport.php,145,Service,Service,Service/UserMigration/PersonalStatePreferenceImport.php,0,,Platform
+Service/UserMigration/PersonalStateWatchImport.php,101,Service,Service,Service/UserMigration/PersonalStateWatchImport.php,0,,Platform
 Service/UserMigration/PersonalStateReader.php,40,Service,Service,Service/UserMigration/PersonalStateReader.php,0,,Platform
 Service/UserMigration/PersonalStateStores.php,47,Service,Service,Service/UserMigration/PersonalStateStores.php,0,,Platform
 Service/UserMigration/PreferenceKey.php,76,Service,Service,Service/UserMigration/PreferenceKey.php,0,,Platform
