@@ -411,3 +411,17 @@
 - Note: bin/composer-cloud.sh is not in hermiq main; the composer-local route takes ~8 min (background).
 - Next: AgentDraftController::check, AgentTemplateController::update/export/import, BackupTask::run, GraphExtract::execute.
 - 2026-12-21T18:55:20Z cc-8 addendum: hermiq#2532 now also splits BackupTask::run (dueDate), GraphExtract::execute (sources) and LearnerSignalRegister::slugOrReason (registerSlugOrReason, new LearnerSignalRegisterTest closes a surviving mutant); head 61bddca8, mergeable clean. TRAPS: AgentTemplateController at 24 methods (phpmd limit); AgentTemplateOwnership::mayWrite is an auth guard, leave for a security-reviewed change. Next: ServiceRegistrar::register 27, StageResultMapper::map 23, PublicChatTurn::run 20, ActingUserScope::run 19.
+
+## 2026-12-21T21:39Z cb-8 (opus) goal 4
+- main 88b17782 green; nothing conflicting (#2469 already WITHDRAWN). hermiq#2533 (feature/sig-units-hermiq-1221-cb8 -> feature/refactoring, non-draft): 9 units split (ManualRunController::run, AssistantPromptController::save, ToolSearchService::rankBySimilarity, ApprovalPreviewBuilder::grantedTools, RefreshAgentTalkBots::run, ApiPathAliases::withVersionedAliases, SeedComplianceControls::seedPacks, OrganisationModelPolicyService::update, AssistantPromptLibrary::disableAll); 4 surviving mutants closed with tests; ratchet 0 findings in 31 units.
+- TRAPS: phpmd on a LIST of files reports a false ExcessiveClassComplexity (51 on AssistantPromptLibrary); run `phpmd lib` and diff against the base instead. feature/refactoring already has 5 phpmd findings (AgentTemplateService/AnswerCacheService/ComplianceService TooManyMethods, OpenAiResponsesLoop 54, SkillLearningsPromotionService 51), worth one fix PR. Full unit suite needs `ln -s /home/user/openregister ~/openregister` (else 199 stub errors); then only the 4 sandbox reds. phpcs line limit is 150.
+- 2026-12-21T22:03:46Z cb-8 addendum: hermiq#2533 head ac655ca43, now 18 units split plus promotion unblockers on feature/refactoring:
+  - phpcs: all 15 errors in lib cleared (7 inline IFs, 2 positional calls, 3 helper docblocks). CI phpcs red on #2521 came from these; `phpcs lib` is 0 errors on #2533.
+  - phpmd: AgentTemplateService and ComplianceService TooManyMethods 26 -> 25.
+  - Still open phpmd on feature/refactoring: AnswerCacheService TooManyMethods 26, OpenAiResponsesLoop complexity 54, SkillLearningsPromotionService complexity 51 (fold a once-used helper back, or move to a collaborator).
+  - Ratchet: 0 findings in 63 units.
+  - Classes at the complexity limit (any split goes over): SkillBundleSerializer, IntakeService.
+  - lib has no inline IFs allowed (phpcs); use if/return, or `match` to keep a unit's NLOC.
+  - Left on purpose (auth, gates): EvalRunController::run, ToolCatalogView::catalogEntry, FlowAgentRunService::dispatch, LlmSettingsController::refusalFor, AgentVersionController::publishBuild.
+  - #2521 also shows psalm/phpstan/eslint/composer/lint-check red: not looked at this run.
+  - Next candidates: SkillMergeService::proposeMerges, Engine.php:445, ContextRetrievalHandler:510, McpRunController:593.

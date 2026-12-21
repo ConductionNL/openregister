@@ -25,7 +25,8 @@ If a PR is red on its own code, or conflicts: fix it on its branch when that is 
 4. The WP8 PR (`feature/flow-run-substeps-and-paging`).
 5. The WP11 PR (`feature/wp11-structured-mapping-results`), then #16593.
 6. #16594.
-7. The iafc-or-hygiene PRs.
+7. The iafc-synced-notes PRs (after the WP1a PR).
+8. The iafc-or-hygiene PRs.
 
 Several PRs bump `appinfo/info.xml` versions: resolve to the highest, plus one beta.
 
