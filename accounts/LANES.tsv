@@ -520,8 +520,8 @@ integriq-google-oauth-app-help-1220	1	app-lanes/prompts/integriq-google-oauth-ap
 system-operation-contract-1220	1	app-lanes/prompts/system-operation-contract-1220.md	LANE=system-operation-contract-1220	opus
 widget-lines-1220	1	app-lanes/prompts/widget-lines-1220.md	LANE=widget-lines-1220 REPO=nextcloud-vue	opus
 tasks-order-by-due-1220	1	app-lanes/prompts/tasks-order-by-due-1220.md	LANE=tasks-order-by-due-1220 REPO=launchpad	opus
-or-phpmd-coupling-2	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-coupling-2 RULES=CouplingBetweenObjects	any
-or-phpmd-size-2	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-size-2 RULES=ExcessiveClassComplexity,TooManyMethods,TooManyPublicMethods	any
+# paused 21 Dec 03:50Z (10 conflicting OR phpmd PRs): or-phpmd-coupling-2	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-coupling-2 RULES=CouplingBetweenObjects	any
+# paused 21 Dec 03:50Z (10 conflicting OR phpmd PRs): or-phpmd-size-2	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-size-2 RULES=ExcessiveClassComplexity,TooManyMethods,TooManyPublicMethods	any
 thematiq-search-focus-1220	1	app-lanes/prompts/thematiq-search-focus-1220.md	LANE=thematiq-search-focus-1220 REPO=thematiq	opus
 cov-dossiq-a-m	3	app-lanes/prompts/cov-split.md	LANE=cov-dossiq-a-m REPO=dossiq RANGE=a-m	any
 cov-dossiq-n-z	3	app-lanes/prompts/cov-split.md	LANE=cov-dossiq-n-z REPO=dossiq RANGE=n-z	any
