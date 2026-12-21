@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * Exact values and /patterns/ are reserved; a bad list or a broken pattern is refused at schema save.
  *
  * @covers \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
+ * @uses \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierChecks
  * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException
  * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
  */

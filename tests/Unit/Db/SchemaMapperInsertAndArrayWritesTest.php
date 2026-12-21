@@ -92,6 +92,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Schemas\ErrorMessagesDeclaration
  * @uses   \OCA\OpenRegister\Service\Schemas\ExtendingFormDeclaration
  * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
+ * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierChecks
  * @uses   \OCA\OpenRegister\Service\Schemas\PropertySourceDeclaration
  * @uses   \OCA\OpenRegister\Service\Schemas\PropertyTitles
  * @uses   \OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler

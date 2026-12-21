@@ -60,17 +60,6 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	public const RESET_YEAR = 'year';
 
 	/**
-	 * The keys the annotation may carry.
-	 *
-	 * Checked rather than ignored, because a misspelled `reset` next to a
-	 * working `format` is a counter that never resets and a year of case
-	 * numbers that look right until the first of January.
-	 *
-	 * @var array<int, string>
-	 */
-	private const KNOWN_KEYS = ['sequence', 'format', 'resetOn', 'reserved', 'kind', 'length', 'alphabet', 'partitionBy'];
-
-	/**
 	 * What a `partitionBy` value must look like: one plain property name.
 	 *
 	 * @var string
@@ -155,9 +144,10 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 			throw self::refusal(message: sprintf('%s at \'%s\' must be an object with a sequence and a format.', self::ANNOTATION, $path), path: $path);
 		}
 
-		self::assertStringProperty(property: $property, path: $path);
-		self::assertNoUnknownKeys(raw: $raw, path: $path);
-		return self::fromAnnotation(raw: $raw, path: $path);
+		$checks = new GeneratedIdentifierChecks(path: $path);
+		$checks->assertStringProperty(property: $property);
+		$checks->assertNoUnknownKeys(raw: $raw);
+		return self::fromAnnotation(raw: $raw, checks: $checks);
 	}//end fromProperty()
 
 	/**
@@ -166,25 +156,19 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 * The sequence and format are required first, then the reset period, then
 	 * whether the format can produce a unique value.
 	 *
-	 * @param array<string, mixed> $raw  The annotation block.
-	 * @param string               $path The property's path, for the error message.
+	 * @param array<string, mixed>      $raw    The annotation block.
+	 * @param GeneratedIdentifierChecks $checks The parse-time checks, bound to the property's path.
 	 *
 	 * @throws GeneratedIdentifierException When the declaration is malformed.
 	 *
 	 * @return self The validated declaration.
 	 */
-	private static function fromAnnotation(array $raw, string $path): self {
-		$sequence = (self::required(raw: $raw, key: 'sequence') ?? throw self::missing(key: 'sequence', path: $path));
-		$format = (self::required(raw: $raw, key: 'format') ?? throw self::missing(key: 'format', path: $path));
-		$resetOn = (string)($raw['resetOn'] ?? self::RESET_NEVER);
-		if (in_array($resetOn, [self::RESET_NEVER, self::RESET_YEAR], true) === false) {
-			throw self::unknownReset(resetOn: $resetOn, path: $path);
-		}
-
+	private static function fromAnnotation(array $raw, GeneratedIdentifierChecks $checks): self {
+		$path = $checks->path;
 		$declaration = new self(
-			sequence: $sequence,
-			format: $format,
-			resetOn: $resetOn,
+			sequence: $checks->required(raw: $raw, key: 'sequence'),
+			format: $checks->required(raw: $raw, key: 'format'),
+			resetOn: $checks->resetOn(raw: $raw),
 			reserved: self::reservedOf(raw: $raw, path: $path),
 			random: self::randomOf(raw: $raw, path: $path)
 		);
@@ -199,7 +183,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 		}
 
 		$declaration->partitionBy = $partitionBy;
-		self::assertRenderable(declaration: $declaration, path: $path);
+		$checks->assertRenderable(format: $declaration->format, resetOn: $declaration->resetOn);
 		return $declaration;
 	}//end fromAnnotation()
 
@@ -668,109 +652,6 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	}//end padOf()
 
 	/**
-	 * Refuse a declaration on a property that is not a string.
-	 *
-	 * @param array<string, mixed> $property The property definition.
-	 * @param string $path The property's path.
-	 *
-	 * @throws GeneratedIdentifierException When the property is not a string.
-	 *
-	 * @return void
-	 */
-	private static function assertStringProperty(array $property, string $path): void {
-		$type = ($property['type'] ?? null);
-		if ($type === 'string') {
-			return;
-		}
-
-		$label = $type;
-		if (is_string($label) === false) {
-			$label = (string)json_encode($label);
-		}
-
-		$message = sprintf('%s at \'%s\' is declared on a \'%s\' property. A generated identifier is a string.', self::ANNOTATION, $path, $label);
-		throw self::refusal(message: $message, path: $path);
-	}//end assertStringProperty()
-
-	/**
-	 * Refuse a key the annotation does not define.
-	 *
-	 * @param array<string, mixed> $raw The annotation block.
-	 * @param string $path The property's path.
-	 *
-	 * @throws GeneratedIdentifierException When an unknown key is present.
-	 *
-	 * @return void
-	 */
-	private static function assertNoUnknownKeys(array $raw, string $path): void {
-		$unknown = array_diff(array_map('strval', array_keys($raw)), self::KNOWN_KEYS);
-		if ($unknown === []) {
-			return;
-		}
-
-		$message = sprintf(
-			'%s at \'%s\' carries unknown key(s) \'%s\'. It accepts %s.',
-			self::ANNOTATION,
-			$path,
-			implode(', ', $unknown),
-			implode(', ', self::KNOWN_KEYS)
-		);
-		throw self::refusal(message: $message, path: $path);
-	}//end assertNoUnknownKeys()
-
-	/**
-	 * A required key's value when it is a non-empty string, else null.
-	 *
-	 * @param array<string, mixed> $raw The annotation block.
-	 * @param string               $key The key to read.
-	 *
-	 * @return string|null The value, or null when it is missing, blank or not a string.
-	 */
-	private static function required(array $raw, string $key): ?string {
-		$value = ($raw[$key] ?? null);
-		if (is_string($value) === true && trim($value) !== '') {
-			return $value;
-		}
-
-		return null;
-	}//end required()
-
-	/**
-	 * The refusal for a required key that is missing or empty.
-	 *
-	 * @param string $key  The key.
-	 * @param string $path The property's path.
-	 *
-	 * @return GeneratedIdentifierException The refusal.
-	 */
-	private static function missing(string $key, string $path): GeneratedIdentifierException {
-		return self::refusal(
-			message: sprintf('%s.%s at \'%s\' is required and must be a non-empty string.', self::ANNOTATION, $key, $path),
-			path: $path
-		);
-	}//end missing()
-
-	/**
-	 * The refusal for a reset period other than never or year.
-	 *
-	 * @param string $resetOn The declared reset period.
-	 * @param string $path    The property's path.
-	 *
-	 * @return GeneratedIdentifierException The refusal.
-	 */
-	private static function unknownReset(string $resetOn, string $path): GeneratedIdentifierException {
-		$message = sprintf(
-			'%s.resetOn at \'%s\' is \'%s\'. It must be \'%s\' or \'%s\'.',
-			self::ANNOTATION,
-			$path,
-			$resetOn,
-			self::RESET_NEVER,
-			self::RESET_YEAR
-		);
-		return self::refusal(message: $message, path: $path);
-	}//end unknownReset()
-
-	/**
 	 * A refusal naming the property's path.
 	 *
 	 * @param string $message The refusal.
@@ -781,59 +662,4 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	private static function refusal(string $message, string $path): GeneratedIdentifierException {
 		return new GeneratedIdentifierException($message, path: $path);
 	}//end refusal()
-
-	/**
-	 * Refuse a format that cannot produce a unique value.
-	 *
-	 * Three refusals, each for a value that would look right and collide:
-	 *
-	 * - An unknown placeholder renders as itself, so every object gets the
-	 *   same literal text where its number should be.
-	 * - A format with no `{seq}` has nothing that varies, so every object gets
-	 *   the same identifier.
-	 * - `resetOn: year` without `{year}` restarts the counter each January
-	 *   while rendering the same strings as last year, which is the worst of
-	 *   the three: it works for a year.
-	 *
-	 * @param self   $declaration The declaration, built but not yet handed out.
-	 * @param string $path        The property's path.
-	 *
-	 * @throws GeneratedIdentifierException When the format cannot produce a unique value.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
-	 */
-	private static function assertRenderable(self $declaration, string $path): void {
-		self::assertKnownPlaceholders(format: $declaration->format, path: $path);
-		if (preg_match('/\{seq(?::\d+)?\}/', $declaration->format) !== 1) {
-			$message = '%s.format at \'%s\' has no {seq} placeholder, so every object would get the same identifier.';
-			throw self::refusal(message: sprintf($message, self::ANNOTATION, $path), path: $path);
-		}
-
-		if ($declaration->resetOn === self::RESET_YEAR && str_contains($declaration->format, '{year}') === false) {
-			$message = '%s.format at \'%s\' resets each year but does not render {year}, so next year repeats this year\'s identifiers.';
-			throw self::refusal(message: sprintf($message, self::ANNOTATION, $path), path: $path);
-		}
-	}//end assertRenderable()
-
-	/**
-	 * Refuse a placeholder the format cannot render.
-	 *
-	 * @param string $format The declared format.
-	 * @param string $path   The property's path.
-	 *
-	 * @throws GeneratedIdentifierException When the format uses an unknown placeholder.
-	 *
-	 * @return void
-	 */
-	private static function assertKnownPlaceholders(string $format, string $path): void {
-		preg_match_all('/\{([^}]*)\}/', $format, $matches);
-		foreach ($matches[1] as $placeholder) {
-			if (preg_match('/^(seq(?::\d+)?|year|month)$/D', $placeholder) !== 1) {
-				$message = '%s.format at \'%s\' uses unknown placeholder \'{%s}\'. It accepts {seq}, {seq:n}, {year} and {month}.';
-				throw self::refusal(message: sprintf($message, self::ANNOTATION, $path, $placeholder), path: $path);
-			}
-		}
-	}//end assertKnownPlaceholders()
 }//end class

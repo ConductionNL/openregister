@@ -40,14 +40,13 @@ final class TaskSequenceDraft {
 	 *
 	 * @param ResolvedChain  $chain  The compiled template and the resolved amount tier, or null.
 	 * @param SequenceAnchor $anchor The object the approval is about, who asked, its register, and optional flow provenance.
-	 * @param string         $uuid   The new sequence's uuid.
 	 *
-	 * @return TaskSequence The unsaved, open row.
+	 * @return TaskSequence The unsaved, open row; the caller gives it its uuid.
 	 *
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-is-an-ordered-task-sequence-with-one-position-enabled-at-a-time
 	 */
-	public function sequence(ResolvedChain $chain, SequenceAnchor $anchor, string $uuid): TaskSequence {
-		$sequence = $this->newSequence(chain: $chain, uuid: $uuid);
+	public function sequence(ResolvedChain $chain, SequenceAnchor $anchor): TaskSequence {
+		$sequence = $this->newSequence(chain: $chain);
 		$this->anchor(sequence: $sequence, anchor: $anchor);
 		$this->open(sequence: $sequence, provenance: $anchor->provenance);
 
@@ -58,14 +57,12 @@ final class TaskSequenceDraft {
 	 * A new sequence row carrying the frozen template and, when given, the resolved tier.
 	 *
 	 * @param ResolvedChain $chain The compiled template, its positions and the resolved tier, or null.
-	 * @param string        $uuid  The new sequence's uuid.
 	 *
 	 * @return TaskSequence The unsaved row.
 	 */
-	private function newSequence(ResolvedChain $chain, string $uuid): TaskSequence {
+	private function newSequence(ResolvedChain $chain): TaskSequence {
 		$template = $chain->template;
 		$sequence = new TaskSequence();
-		$sequence->setUuid($uuid);
 		$sequence->setTemplateId((string)($template['templateId'] ?? ''));
 		$sequence->setTemplateVersion((int)($template['templateVersion'] ?? 1));
 		$sequence->setTemplateSnapshot($template);

@@ -94,7 +94,8 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 	 */
 	#[\Override]
 	public function provision(ResolvedChain $chain, SequenceAnchor $anchor): TaskSequence {
-		$sequence = (new TaskSequenceDraft())->sequence(chain: $chain, anchor: $anchor, uuid: Uuid::v4()->toRfc4122());
+		$sequence = (new TaskSequenceDraft())->sequence(chain: $chain, anchor: $anchor);
+		$sequence->setUuid(Uuid::v4()->toRfc4122());
 
 		return $this->insertWithPositions(sequence: $sequence, chain: $chain);
 	}//end provision()
@@ -146,13 +147,12 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 		$positions = $chain->positions();
 		$sequence = $this->services->sequences->insert($sequence);
 		$creator = ($sequence->getRequesterId() ?? self::ACTOR_PREFIX . (string)$sequence->getUuid());
-		$draft = new TaskSequenceDraft();
 		$index = 0;
 		foreach ($positions as $position) {
 			$index++;
 			$snapshot = $this->positionSnapshot(position: $position, template: $chain->template);
 			$this->services->tasks->import(
-				data: $draft->positionTask(sequence: $sequence, position: new ChainPosition(snapshot: $snapshot, index: $index, count: count($positions))),
+				data: (new TaskSequenceDraft())->positionTask(sequence: $sequence, position: new ChainPosition(snapshot: $snapshot, index: $index, count: count($positions))),
 				actor: $creator
 			);
 		}

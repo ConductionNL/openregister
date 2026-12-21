@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * REQ-GID-004: a sequence declared random renders `{seq}` as a code.
  *
  * @covers \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
+ * @uses \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierChecks
  * @uses   \OCA\OpenRegister\Service\Schemas\RandomSequenceCode
  * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException
  * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
