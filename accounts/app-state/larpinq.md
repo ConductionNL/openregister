@@ -320,3 +320,6 @@
 
 ## 2026-12-21T10:54:51Z rn-4 (sonnet, short check)
 - Goal 1: main 518141a: no failed checks (#1421 merged; 5 queued/running). #1408/#1297 open, none conflicting. Goals 2-4 unchanged (spec drift).
+
+## 2026-12-21T11:54:59Z cb-3 (sonnet, short check)
+- Goal 1: main 518141a: no failed check-runs (35 success, 17 skipped). Open: #1408 promotion (blocked on review), #1297 dependabot; none conflicting. Goals 2-4 unchanged (spec drift needing owner decision). Session needed add_repo access:push for larpinq.

@@ -35,3 +35,5 @@
 2026-12-21T10:50:03Z cb-8 end cov-portaliq-n-z scenarios:413->412
 - 2026-12-21T10:50:03Z cb-8 run-end 29m reason:other: two lanes done (learniq#3540 perf, portaliq#4875 cov); lost two lease races (portal-boards-commonground to dd-2, perf-learniq 2nd pass to rn-3), and a third lane would not fit before the 45-min mark lanes:perf-learniq(learniq#3540),cov-portaliq-n-z(portaliq#4875)
 2026-12-21T11:21:03Z cb-8 start
+2026-12-21T11:55:45Z cb-8 end app-dossiq green:n(main: #10198 open; promotion #10170: gate-122 150 left) scenarios:not-worked perf:0 sig:14 units+2 clones
+- 2026-12-21T11:55:45Z cb-8 run-end 34m reason:other: app-dossiq goal 1 pushed as far as it goes in one run (main fix #10198, promotion fixes #10199, gate fix .github#1156); the remaining ~150 gate-122 findings are per-helper redesigns and no other lane would set up and finish in the minutes left lanes:app-dossiq(dossiq#10198,#10199,.github#1156)

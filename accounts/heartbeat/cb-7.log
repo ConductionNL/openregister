@@ -32,3 +32,5 @@
 2026-12-21T08:47:13Z cb-7 end cov-dossiq-n-z scenarios:1052->1051 PR dossiq#10187
 - 2026-12-21T08:47:13Z cb-7 run-end 33m reason:other: supersedes the 08:45 run-end line (that one said 'about 40 min' but was at 32m); after it one more cov-dossiq-n-z link (dossiq#10187); the rest of the hour is too short to set up and verify another lane lanes:portal-boards-commonground-1220(portaliq#4864),cov-integriq-n-z(integriq#4984),cov-dossiq-n-z(dossiq#10187)
 2026-12-21T11:13:56Z cb-7 start
+2026-12-21T12:00:35Z cb-7 end or-phpmd-size ExcessiveClassComplexity: 51->49 (#16491)
+- 2026-12-21T12:00:35Z cb-7 run-end 46m reason:other: about 50 min used (composer install + full phpmd scan took the first half); one or-phpmd-size batch pushed, no time to set up another lane lanes:or-phpmd-size(openregister#16491)
