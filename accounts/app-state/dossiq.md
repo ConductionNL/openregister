@@ -914,3 +914,4 @@
 - TIP: composer install with --prefer-source took ~10 min in the cloud (composer-cloud.sh does not exist); start it in the background first, do spec reading meanwhile.
 - Next: portal-contribution (78 left), woo-case-type, supplier-portal (46), case-management, roles-decisions (39).
 - 2026-12-21T23:10:27Z cb-3 run-end 25m reason:other: sandbox slow (composer 10m), one coverage PR pushed lanes:app-dossiq
+- 2026-12-21T23:11:22Z cb-3 run-end 30m reason:other: coverage matching yield low after first PR, sandbox composer took 10m; 7 scenarios on dossiq#10217 lanes:app-dossiq
