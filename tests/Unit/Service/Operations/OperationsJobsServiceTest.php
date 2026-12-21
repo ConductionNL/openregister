@@ -154,6 +154,7 @@ final class OperationsJobsServiceTest extends TestCase {
 	 * refusal names the run that holds it.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-run-is-started-again-from-the-console-once-req-aoc-002
+	 * @spec openspec/specs/operations-console/spec.md#scenario-a-running-job-is-not-started-twice
 	 *
 	 * @return void
 	 */

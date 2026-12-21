@@ -45,6 +45,7 @@ holds it.
 - **GIVEN** a job that is currently running
 - **WHEN** an administrator starts it
 - **THEN** the attempt is refused, naming the running run
+- @e2e exclude service behaviour with no screen of its own; asserted by phpunit:Service\Operations\OperationsJobsServiceTest::testARunningJobIsNotStartedASecondTimeAndTheRefusalNamesTheRun
 
 ### Requirement: A recurring job's schedule is administered and failures raise an alert (REQ-AOC-003)
 
@@ -94,6 +95,7 @@ the audit trail.
 - **GIVEN** a register holding a known inconsistency
 - **WHEN** the check runs
 - **THEN** the inconsistency is reported and no object is written
+- @e2e exclude service behaviour with no screen of its own; asserted by phpunit:Service\Operations\ConsistencyCheckServiceTest::testAReadingProbeNamesTheObjectsItFound and phpunit:Service\Operations\ConsistencyCheckServiceTest::testAProbeThatWouldWriteIsRefusedBeforeItRuns
 
 #### Scenario: the repair is authorised and recorded
 
