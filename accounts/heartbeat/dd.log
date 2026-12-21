@@ -917,3 +917,4 @@
 2026-12-21T04:17:48Z dd-6 end cov-integriq-n-z scenarios:138->117
 - 2026-12-21T04:17:48Z dd-6 run-end 28m reason:context-full lanes:cov-integriq-n-z
 2026-12-21T04:27:52Z dd-3 start
+2026-12-21T04:29:34Z dd-8 end contract-flag-args-1221 BooleanArgumentFlag: 39->39 (10 consumer PRs; removal after merges)
