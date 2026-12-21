@@ -71,3 +71,6 @@
 - 2026-12-21T16:36:18Z rn-5 run-end 36m reason:other: 9 minutes left, too short to set up another app (composer vendor alone takes about 4) lanes:app-humaniq
 2026-12-21T16:55:14Z rn-8 end or-phpmd-coupling-2 CouplingBetweenObjects: 4 classes 73->43 on touched (27->11,16->10,16->11,14->11), openregister#16608
 - 2026-12-21T16:55:47Z rn-8 run-end 33m reason:other: or-phpmd-coupling-2 PR openregister#16608 done (4 classes, 3 pushes); the remaining free CBO classes each need a ctor redesign and the free prio-1 lanes wait on laptop/Ruben steps (rechecked 3, waiting refreshed); too little run left to set up a perf/portal lane lanes:or-phpmd-coupling-2
+2026-12-21T17:08:30Z rn-6 start
+2026-12-21T17:46:00Z rn-6 end app-openregister green:n/a scenarios:0 perf:0 sig:2 units (#16600)
+- 2026-12-21T17:46:00Z rn-6 run-end 38m reason:context-full lanes:app-openregister

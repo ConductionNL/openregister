@@ -345,3 +345,7 @@
 
 2026-12-21T16:14:09Z cb-6 (sonnet) app-buildiq
 - Goal 1: main 8c8e82d green, no CONFLICTING PRs. Goal 4: buildiq#2549 (feature/refactor-buildiq-cb6-20261221 -> feature/refactoring, non-draft): ReleaseTestGate::record 5 -> 3 params; 13 tests green, phpcs clean, mutation killed. Left: CopilotTextTask::run, CopilotService::plan/requestPlanFromLlm (6), AppOverrideService::upsert, ApplicationConnectionsService::row, AgentChannelProvisioner::applyOne, AppChannelApplier::applyOneConnector, AutomationFlowBuilder::build. Tip: lizard is not installed, pip install lizard.
+
+## 2026-12-21T17:04:07Z cc-4 (sonnet) app-buildiq, goal 4
+- buildiq#2550 (feature/refactor-buildiq-cc4c-20261221 -> feature/refactoring, non-draft): AppChannelApplier::applyOneConnector 5 -> 4 params (ObjectFindTarget replaces kind+registerSlug); 379 channel tests green, mutation killed. Left: AutomationFlowBuilder::build, CopilotTextTask::run, CopilotService::plan/requestPlanFromLlm, AppOverrideService::upsert, ApplicationConnectionsService::row, AgentChannelProvisioner::applyOne.
+- 2026-12-21T17:04:07Z cc-4 run-end 14m reason:other: one small refactor done, stopping early to avoid cost-blind overlap; lanes:app-openregister,app-buildiq

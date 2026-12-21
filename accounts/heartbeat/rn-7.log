@@ -141,3 +141,4 @@
 2026-12-21T16:53:17Z rn-7 end or-phpmd-size-2 size: 4->0 on touched (openregister#16607 non-draft)
 - 2026-12-21T16:53:17Z rn-7 run-end 37m reason:other: ~6 min left after the PR batch; remaining free size classes are interface-bound TooManyPublicMethods (every public method implements an interface) or core FlowEngine/RetentionService splits that need a full run lanes:or-phpmd-size-2
 2026-12-21T16:55:58Z rn-7 #16607 head 7f70be25: unit_ratchet ctor NLOC 16 fixed (check --new-units with --base-ref origin/main, the default base passed locally); ratchet still red only on main's FlowTransferController component row
+2026-12-21T17:15:30Z rn-7 start
