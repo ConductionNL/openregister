@@ -30556,3 +30556,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T06:26:03Z integriq-d1 HALTED
 - 2026-12-21T06:27:07Z coordinator DECIDED (Ruben): coordination is back on gm (main laptop profile). ROSTER: gm coordinating; cb a plain worker again (normal 98% week stop, the 40%/85% coordinating reserve no longer applies to cb-1..8).
 - 2026-12-21T06:29:35Z or-phpmd-coupling (pool dd-8) NOTE openregister composer audit red (fleet-wide likely): openai-php/client PKSA-vsw1-c3px-5pp8 and phpseclib/phpseclib 4 advisories (incl. PKSA-snpr-wbmx-3qps SFTP::get). Needs a dependency bump on main; seen on #16515 head 62f86e70.
+- 2026-12-21T06:30:42Z or-unit-U13 HALTED: non-WORKER routine (no WORKER=), no unpushed work, no leases held; per wave7/UNIT-LANE.md HALT 13 Dec [skip ci]
