@@ -1279,3 +1279,7 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - Next: remaining flow-typed-principals (4), computed-fields (17 scenarios, partly browser), migration-mapping-packs (mostly Jest/Playwright). Goals 1,3,4 not worked.
 - 2026-12-21T11:13:06Z cc-6 run-end 8m reason:context-full lanes:app-openregister (short run: lease overlap with other workers on this app, little linkable left)
 - 2026-12-21T11:13:13Z cc-6 run-end correction: ended at about 15m reason:other: stopped early by choice after one PR, not context-full; the run-end line above is wrong
+
+## 2026-12-21T11:28:57Z rn-7 (opus, app-openregister)
+- Goal 1: openregister#16590 (feature/fix-main-unit-reds-1221 -> main, non-draft): cherry-pick ce36edff4 from blocked #16493 + EntityEditAuditListenerTest/UserTaskNodeTest static calls to instance services. Scan of tests/Unit for Class::method( on non-static lib methods: no further code hits. Main CI 29ef4678 still pending (queued an hour).
+- TIP: the full Unit suite is ~88k tests; do not run it whole in a run (1% in 5 min). Run touched files plus a targeted scan.
