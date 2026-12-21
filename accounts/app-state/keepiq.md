@@ -417,3 +417,13 @@
 ## 2026-12-21T14:55:51Z rn-4 (sonnet, app-keepiq)
 - #2360 (head c762bc13) reds now: phpstan match.unhandled at HandoverSubjects::texts (from #2366) plus the coverage guard (base 11359/11388 -> head 10792/10821). keepiq#2369 (feature/fix-main-green-keepiq-20261221-rn4 -> feature/refactoring, non-draft): default arm on the match, plus 2 PHPUnit tests for DirectShareRegistrar::sharedNotificationParams (unreadable source, missing copy id; one mutant killed). Guard needs uncovered <= 27 of 10821: this covers about 2; if still red re-read the guard after #2369 merges and cover more (PortalRequestGate 205/226/227, ExampleSetLoader 110-123, SetupController 235-242).
 - Sandbox: no vendor/; PHPUnit via phar (phar.phpunit.de works) + bootstrap shim (3rdparty autoload + OCA\Keepiq/OCP/NCU spl_autoload); some other tests error under the shim, run only the file you touch.
+
+## 2026-12-21T16:00:12Z cc-3 (sonnet, app-keepiq)
+- Goal 1: promotion #2360 (head c762bc13) reds are phpstan (HandoverSubjects match) and the coverage guard; both are fixed by #2369 (open, non-draft, clean, into feature/refactoring). Merge #2369 first, then re-read #2360.
+- Goal 4: keepiq#2370 (feature/refactor-keepiq-cc3-1221 -> feature/refactoring, non-draft): AdminSuiteRevocationService::revokeAsCompromise 47 -> 33 NLOC, alreadyContained 38 -> 22 via containmentEntry, containmentComplete, compromiseEnd, cascadeBody. gate-122 ratchet 0 findings, 16 mutants killed, Controller+Service unit 4878 green.
+- NEXT units (lizard -T nloc=31): FederatedShareService::create 50, ShareSaveService::write 55 / save 48, HoneyTripwireListener::trip, KeyGeneratorService::generateFromRegex 45 (needs class split), PortalHandoverService::confirm 41. Helpers: at most 2 parameters (an array parameter still counts as one; 3 named params is a finding).
+- SETUP: bash ~/st/bin/composer-cloud.sh . then vendor/bin/phpunit works (vendor cached in ~/w). No git stash.
+
+## 2026-12-21T16:05:11Z cc-3 addendum
+- keepiq#2371 (feature/refactor-keepiq-cc3b-1221): FederatedShareService::create 50 -> 36 NLOC (resolveRecipient, shareableSource, newRow, withCiphertext), 27 mutants killed. keepiq#2372-ish (feature/refactor-keepiq-cc3c-1221, carries #2371): ShareSaveService::save 48 -> 40, write 55 -> 47, 9 mutants killed. All gate-122 ratchet 0 findings.
+- NEXT: ShareSaveService::write still 47 (history block needs a 3-param-free split), FederatedShareService::create 36, KeyGeneratorService::generateFromRegex (class split), PortalHandoverService::confirm 41, HoneyTripwireListener::trip.

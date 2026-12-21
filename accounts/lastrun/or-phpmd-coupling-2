@@ -1,1 +1,1 @@
-2026-12-21T15:35:31Z cc-3 no code: conflict sweep of 29 open or-phpmd PRs found none CONFLICTING; full-lib phpmd CBO scan in the sandbox exceeded 20 min (composer-local install ok), no class claimed
+2026-12-21T16:18:51Z cb-3 CBO FlowTriggerValidator 18->0, OperationsJobsService 15->0, guard TMM cleared; openregister#16605

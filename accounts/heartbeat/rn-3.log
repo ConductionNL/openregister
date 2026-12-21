@@ -118,3 +118,5 @@
 - 2026-12-21T14:23:38Z rn-3 run-end 38m reason:other: opencatalogi refactor batches pushed and state saved; remaining free app lanes would need a fresh stack set-up that does not fit the last 7 minutes lanes:app-planninq,app-opencatalogi
 2026-12-21T14:47:09Z rn-3 start
 2026-12-21T15:47:22Z rn-3 start
+2026-12-21T16:14:39Z rn-3 end app-integriq green:fix PR #5005 scenarios:n/a perf:0 sig:6 units (#5006)
+- 2026-12-21T16:14:39Z rn-3 run-end 28m reason:context-full lanes:app-portaliq(check),app-integriq,pipelinq#5450

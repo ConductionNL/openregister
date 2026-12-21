@@ -50,3 +50,6 @@
 2026-12-21T14:10:43Z cc-5 end app-openregister green:n/a scenarios:n/a perf:0 sig:5 units (openregister#16600)
 2026-12-21T15:08:29Z cc-5 start
 2026-12-21T15:25:00Z cc-5 end app-openregister 3 more MagicMapper units split on #16600
+2026-12-21T16:08:15Z cc-5 start
+2026-12-21T16:11:33Z cc-5 end app-decidiq green:unchanged scenarios:n/a perf:0 sig:3 units
+- 2026-12-21T16:11:33Z cc-5 run-end 10m reason:other: app-versioniq nothing buildable, app-decidiq one SIG batch pushed (#3156); stopping early, context budget for this scheduled run lanes:app-versioniq,app-decidiq
