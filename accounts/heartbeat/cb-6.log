@@ -7,3 +7,4 @@
 2026-12-21T00:06:55Z cb-6 start
 2026-12-21T00:09:02Z cb-6 end app-openregister green:main ratchet #16510 open scenarios:1433->1432 perf:0 sig:0
 - 2026-12-21T00:09:02Z cb-6 run-end 15m reason:other: coordinating reserve account (5h 39%, stop at 40%), one small verified batch then stop lanes:app-openregister
+2026-12-21T01:07:09Z cb-6 start
