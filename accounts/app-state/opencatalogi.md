@@ -332,3 +332,10 @@
 - Goal 4: opencatalogi#3815 (feature/refactor-oc-rn2-20261221 -> feature/refactoring, non-draft): PublicationService::buildDownloadZip 31 -> createAttachmentsZip split; PublicationServiceTest 192 OK, mutation killed, phpcs 0 errors.
 - Setup: composer-local route (phpstan removed) works; tests need OPENREGISTER_PATH=/home/user/openregister (SettingsService/Vocabulary tests fail without full OR, unrelated).
 - Next: OfficeTitleUpdate::registerCustomPart 30, WooService::createBatch 30/getBatch 29, SettingsService::manualImport 29, ListingsController::destroy 28.
+
+## 2026-12-21T04:01:17Z rn-4 (sonnet) app-opencatalogi
+- Goal 1: no conflicting PRs of ours (#3166 old, not ours; #3791/#3154 drafts).
+- Goal 4: opencatalogi#3816 (feature/refactor-oc-rn4-20261221 -> feature/refactoring, non-draft): OfficeTitleUpdate::registerCustomPart 30 -> withCustomOverride/withCustomRelationship/freeRelationshipId; ListingsController::destroy 28 -> scopelessDeleteRefusal/deleteInScope/listingScope. Mutation survivors fixed with new tests (rId numbering, refusal log context). gate-122 ratchet 0 findings.
+- Skipped: WooService::createBatch (helper only gets 30 -> 26, class already 1300+ lines); a 3-parameter private helper trips the gate-122 ratchet ('3 or more parameters'), pass a value object instead.
+- Setup: composer-cloud.sh 20 s; OPENREGISTER_PATH=/home/user/openregister; full unit has 11E/17F in SettingsReadGolden/SettingsService/AttachmentReadingJob/OpenRegisterVocabulary (OR checkout drift, unrelated).
+- Next: WooService::getBatch 29, SettingsService::manualImport 29, ListingsController::create/update 24, listing 18, synchroniseListing 21, listingQuery 22.
