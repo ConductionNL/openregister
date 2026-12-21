@@ -591,6 +591,7 @@ Administrators MUST be able to perform archival operations (set nominatie, updat
 - **WHEN** the admin selects the 30 objects and extends their `archiefactiedatum` by `P2Y`
 - **THEN** all 30 objects MUST have their `archiefactiedatum` extended by 2 years
 - **AND** each object MUST retain its original `archiefactiedatum` in `retention.originalArchiefactiedatum`
+- @e2e exclude no screen: the extension is an API-only operation (RetentionController, no bulk-select UI); asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\RetentionServiceTest::testThirtyRecordsExtendedByTwoYearsEachKeepTheirOriginalDate
 
 #### Scenario: Bulk set from selectielijst mapping
 @e2e exclude no screen exists yet for applying a selectielijst mapping to existing objects; the behaviour is reachable only through the API
