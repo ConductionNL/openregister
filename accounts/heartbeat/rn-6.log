@@ -67,3 +67,5 @@
 2026-12-21T00:16:25Z rn-6 end or-phpmd-size-2 size: -3 (#16525)
 - 2026-12-21T00:16:25Z rn-6 run-end 45m reason:other: no PHPUnit possible (composer too slow), remaining size classes need tests; context filling lanes:or-phpmd-size-2
 2026-12-21T02:07:57Z rn-6 start
+2026-12-21T02:21:32Z rn-6 end app-hermiq green:yes scenarios:none perf:0 sig:21 units (hermiq#2517)
+- 2026-12-21T02:21:32Z rn-6 run-end 19m reason:context-full lanes:app-hermiq
