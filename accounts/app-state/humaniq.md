@@ -421,3 +421,8 @@
 ## 2026-12-21T13:10:01Z rn-6 (sonnet), app-humaniq
 - Main a2be4ac reds: psalm MissingOverrideAttribute on ActiveAdministrationStampListener::handle (fixed in humaniq#1658, non-draft); manifest-parity fixed by #1655; composer by #1653; image = Docker curl 403 infra. #1649 promotion not re-checked.
 - Next: goal 2 candidates from cc-4 notes.
+
+## 2026-12-21T14:05Z rn-4 (sonnet), app-humaniq
+- Main a9d6c8c: no failed check runs. humaniq#1659 (feature/cov-humaniq-rn4-1221 -> feature/test-coverage, non-draft): 4 scenarios linked to existing unit tests, 3 mutation-checked (fresh-run verify, stored .pdf file name, no-template failed); retro 'prior-year stamp' linked to the approved-run refusal test.
+- Not linkable (spec requirement unbuilt): audit-trail-payroll REQ-AUDP-004 report scenarios (spec says build the requirement first).
+- Remaining unlinked: hours-leaf 22 (Jest/Playwright), asset-management 6, mijn-hr-self-service 5, i18n-form-surface 5, goals-okr 4, cao-library 4 (mostly browser).
