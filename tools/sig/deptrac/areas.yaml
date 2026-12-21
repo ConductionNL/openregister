@@ -5750,6 +5750,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Operations/OperationsJobsServiceInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Operations/OperationsRunNow[.]php$'
+        - type: directory
           value: 'lib/Service/Operations/OperationsRunNowServices[.]php$'
         - type: directory
           value: 'lib/Service/Operations/OperatorAct[.]php$'
