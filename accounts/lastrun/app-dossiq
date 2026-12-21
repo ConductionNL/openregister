@@ -1,1 +1,1 @@
-2026-12-21T06:24:14Z cb-5 (sonnet) dossiq#10177 5 queue units split; main red = #10168 pending
+2026-12-21T07:06:36Z dd-3 #10180 refactoring: 31 Queue + 27 Email units <=15 NLOC, EndOfDayReadStates/IntakeLogStore split out; main packages green on 43bdff7
