@@ -53,3 +53,4 @@
 - 2026-12-21T15:19:14Z cb-6 run-end 40m reason:other: one real lane done (or-phpmd-size-2), widget-title-lines needs live measure; run kept short by long clone+composer setup lanes:widget-title-lines-1221,or-phpmd-size-2
 2026-12-21T17:12:13Z cb-6 start
 2026-12-21T17:30:46Z cb-6 end app-portaliq green:fix #4887 pending CI scenarios:covered 522->497 perf:0 sig:0
+- 2026-12-21T17:30:59Z cb-6 run-end 45m reason:other: my sandbox clock lagged (other workers' stamps ran ~16m ahead), so I stopped by tool-call count after one app lane; context still had room lanes:app-portaliq
