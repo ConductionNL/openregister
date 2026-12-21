@@ -9438,48 +9438,45 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function deleteObjectIn(RegisterSchema $table, MagicObjectDelete $delete): ObjectEntity {
-		$register = $table->register;
-		$schema   = $table->schema;
-		$entity         = $delete->entity;
-		$hardDelete     = $delete->hardDelete;
-		$dispatchEvents = $delete->dispatchEvents;
-
-		if ($dispatchEvents === true) {
-			$this->assertDeletable(entity: $entity);
+		if ($delete->dispatchEvents === true) {
+			$this->assertDeletable(entity: $delete->entity);
 		}
 
-		$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
-		$uuid = $entity->getUuid();
-
-		if ($uuid === null) {
+		$target = new MagicTableTarget(register: $table->register, schema: $table->schema);
+		$target->tableName = $this->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema);
+		if ($delete->entity->getUuid() === null) {
 			throw new Exception('Cannot delete object entity without UUID');
 		}
 
-		$this->logger->debug(
-			message: '[MagicMapper] Deleting object entity from register+schema table',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'uuid' => $uuid,
-				'tableName' => $tableName,
-				'hardDelete' => $hardDelete,
-			]
-		);
-
-		$target = new MagicTableTarget(register: $register, schema: $schema);
-		$target->tableName = $tableName;
-		if ($hardDelete === true) {
-			$this->hardDeleteRow(target: $target, uuid: $uuid);
-		}
-
-		if ($hardDelete === false) {
-			$this->softDeleteRow(target: $target, entity: $entity);
-		}
+		$this->removeObjectRow(target: $target, delete: $delete);
 
 		// NOTE: Event dispatching is handled by the public insert/update/delete methods to avoid duplicate events.
 		// Do NOT dispatch ObjectDeletedEvent here.
-		return $entity;
+		return $delete->entity;
 	}//end deleteObjectIn()
+
+	/**
+	 * Remove an object's row from its table: delete it outright, or mark it soft-deleted.
+	 *
+	 * @param MagicTableTarget  $target The table holding the object.
+	 * @param MagicObjectDelete $delete The object (with a uuid), and whether the delete is hard.
+	 *
+	 * @return void
+	 */
+	private function removeObjectRow(MagicTableTarget $target, MagicObjectDelete $delete): void {
+		$uuid = (string) $delete->entity->getUuid();
+		$this->logger->debug(
+			message: '[MagicMapper] Deleting object entity from register+schema table',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'tableName' => $target->tableName, 'hardDelete' => $delete->hardDelete]
+		);
+
+		if ($delete->hardDelete === true) {
+			$this->hardDeleteRow(target: $target, uuid: $uuid);
+			return;
+		}
+
+		$this->softDeleteRow(target: $target, entity: $delete->entity);
+	}//end removeObjectRow()
 
 	/**
 	 * Hard delete: remove the row with this uuid from the table.
