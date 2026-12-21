@@ -23,13 +23,11 @@ use OCA\OpenRegister\Kernel\Contracts\BackendStatement;
 
 use OCA\OpenRegister\Exception\AnalyzeRequestRejectedException;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\ConnectionStatusReporterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
 use OCP\App\IAppManager;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
-use OCP\Server;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -68,11 +66,6 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 * App id of the light OpenAnonymiser ExApp.
 	 */
 	private const EXAPP_LIGHT = 'openanonymiser_light';
-
-	/**
-	 * AppAPI's PublicFunctions class, named as a string: AppAPI is an optional app.
-	 */
-	private const APPAPI_PUBLIC_FUNCTIONS = 'OCA\\AppAPI\\PublicFunctions';
 
 	/**
 	 * Probe errors under which an installed OpenAnonymiser ExApp still counts as configured.
@@ -138,20 +131,17 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	/**
 	 * Reports an OpenAnonymiser connection test to integriq's connection registry.
 	 *
-	 * @var ConnectionStatusReporterInterface
+	 * @var OpenAnonymiserConnectionReport
 	 */
-	private readonly ConnectionStatusReporterInterface $connectionReporter;
+	private readonly OpenAnonymiserConnectionReport $connectionReport;
 
 	/**
-	 * The next step an unconfigured OpenAnonymiser connection reports, by probe error.
+	 * Signed requests to the active OpenAnonymiser ExApp.
 	 *
-	 * @var array<string, string>
+	 * @var OpenAnonymiserExAppClient
 	 */
-	private const OPENANONYMISER_NEXT_STEPS = [
-		ProbeResult::ERROR_APPAPI_MISSING => 'AppAPI is not installed. Install AppAPI, then the OpenAnonymiser ExApp.',
-		ProbeResult::ERROR_EXAPP_NOT_INSTALLED => 'The OpenAnonymiser ExApp is not installed. Install it through AppAPI.',
-		ProbeResult::ERROR_EXAPP_DISABLED => 'The OpenAnonymiser ExApp is installed and disabled. Enable it through AppAPI.',
-	];
+	private readonly OpenAnonymiserExAppClient $exAppClient;
+
 
 	/**
 	 * Constructor.
@@ -168,7 +158,8 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 		$this->clientService       = $platform->clientService;
 		$this->fileSettingsHandler = $collaborators->fileSettingsHandler;
 		$this->logger              = $collaborators->logger;
-		$this->connectionReporter  = $collaborators->connectionReporter;
+		$this->connectionReport    = new OpenAnonymiserConnectionReport(connectionReporter: $collaborators->connectionReporter);
+		$this->exAppClient         = new OpenAnonymiserExAppClient(appManager: $this->appManager, logger: $this->logger);
 
 		$cache = null;
 		try {
@@ -275,69 +266,11 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 		$this->probeCache->write(method: $method, result: $result);
 
 		if ($method === BackendState::METHOD_OPENANONYMISER) {
-			$this->reportOpenAnonymiser(result: $result);
+			$this->connectionReport->report(result: $result);
 		}
 
 		return $result;
 	}//end testConnection()
-
-	/**
-	 * Tell integriq what an OpenAnonymiser connection test found.
-	 *
-	 * Only the explicit test reports. The cached probe behind getState() runs on
-	 * page loads, and a report there would write integriq's row on every one.
-	 *
-	 * @param ProbeResult $result The fresh probe result.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/app-connections/spec.md
-	 */
-	private function reportOpenAnonymiser(ProbeResult $result): void {
-		$this->connectionReporter->report(
-			key: 'anonymiser',
-			status: $this->openAnonymiserStatus(result: $result),
-			message: $this->openAnonymiserMessage(result: $result)
-		);
-	}//end reportOpenAnonymiser()
-
-	/**
-	 * The connection status an OpenAnonymiser test found: configured, unconfigured (a next step is known) or error.
-	 *
-	 * @param ProbeResult $result The fresh probe result.
-	 *
-	 * @return string The connection status.
-	 */
-	private function openAnonymiserStatus(ProbeResult $result): string {
-		if ($result->reachable === true) {
-			return 'configured';
-		}
-
-		if ($result->error !== null && isset(self::OPENANONYMISER_NEXT_STEPS[$result->error]) === true) {
-			return 'unconfigured';
-		}
-
-		return 'error';
-	}//end openAnonymiserStatus()
-
-	/**
-	 * What an OpenAnonymiser test found, and the next step when one is known.
-	 *
-	 * @param ProbeResult $result The fresh probe result.
-	 *
-	 * @return string The message.
-	 */
-	private function openAnonymiserMessage(ProbeResult $result): string {
-		if ($result->reachable === true) {
-			return 'The OpenAnonymiser ExApp is enabled and detected through AppAPI.';
-		}
-
-		if ($result->error !== null && isset(self::OPENANONYMISER_NEXT_STEPS[$result->error]) === true) {
-			return self::OPENANONYMISER_NEXT_STEPS[$result->error];
-		}
-
-		return 'The OpenAnonymiser connection test failed: ' . ($result->error ?? 'unknown error') . '.';
-	}//end openAnonymiserMessage()
 
 	/**
 	 * Probe a method, consuming the cache when a fresh-enough entry exists.
@@ -456,19 +389,7 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 * @return string|null The ExApp app id, or null.
 	 */
 	public function resolveActiveExAppId(): ?string {
-		if ($this->appManager->isEnabledForUser(self::APP_API) === false) {
-			return null;
-		}
-
-		if ($this->appManager->isEnabledForUser(self::EXAPP_FULL) === true) {
-			return self::EXAPP_FULL;
-		}
-
-		if ($this->appManager->isEnabledForUser(self::EXAPP_LIGHT) === true) {
-			return self::EXAPP_LIGHT;
-		}
-
-		return null;
+		return $this->exAppClient->activeId();
 	}//end resolveActiveExAppId()
 
 	/**
@@ -489,157 +410,8 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 */
 	#[\Override]
 	public function requestOpenAnonymiser(AnonymiserCall $call): ?array {
-		return $this->sendToExApp(call: $call);
+		return $this->exAppClient->request(call: $call);
 	}//end requestOpenAnonymiser()
-
-	/**
-	 * Issue one signed request to the active OpenAnonymiser ExApp via AppAPI.
-	 *
-	 * @param AnonymiserCall $call The route, body parameters and HTTP method.
-	 *
-	 * @return array<string, mixed>|null Decoded JSON response, or null on failure.
-	 *
-	 * @throws AnalyzeRequestRejectedException When the ExApp answers 4xx: it was reached and refused the request.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AppAPI's PublicFunctions is an optional app's class, resolved at call time
-	 * only after class_exists(); constructor injection would fail on every instance without AppAPI.
-	 */
-	private function sendToExApp(AnonymiserCall $call): ?array {
-		$appId = $this->reachableExAppId();
-		if ($appId === null) {
-			return null;
-		}
-
-		try {
-			return $this->requestExApp(appId: $appId, call: $call);
-		} catch (AnalyzeRequestRejectedException $e) {
-			throw $e;
-		} catch (Throwable $e) {
-			$this->logger->error('[AnonymisationBackendService] ExApp request to ' . $appId . ' failed: ' . $e->getMessage());
-			return null;
-		}//end try
-	}//end sendToExApp()
-
-	/**
-	 * The active ExApp id when AppAPI can reach it, else null.
-	 *
-	 * @return string|null The ExApp id, or null without an enabled ExApp or without AppAPI's PublicFunctions.
-	 */
-	private function reachableExAppId(): ?string {
-		$appId = $this->resolveActiveExAppId();
-		if ($appId === null || $this->publicFunctionsAvailable() === false) {
-			return null;
-		}
-
-		return $appId;
-	}//end reachableExAppId()
-
-	/**
-	 * Whether AppAPI's PublicFunctions class exists; logs a warning when it does not.
-	 *
-	 * Checked by name to avoid a compile-time dependency on the optional AppAPI app.
-	 *
-	 * @return bool True when the ExApp can be reached through AppAPI.
-	 */
-	private function publicFunctionsAvailable(): bool {
-		if (class_exists(self::APPAPI_PUBLIC_FUNCTIONS) === false) {
-			$this->logger->warning('[AnonymisationBackendService] AppAPI PublicFunctions unavailable; cannot reach ExApp');
-			return false;
-		}
-
-		return true;
-	}//end publicFunctionsAvailable()
-
-	/**
-	 * Ask the ExApp through AppAPI's PublicFunctions and decode what it answers.
-	 *
-	 * @param string         $appId The active ExApp id.
-	 * @param AnonymiserCall $call  The route, body parameters and HTTP method.
-	 *
-	 * @return array<string, mixed>|null Decoded JSON response, or null on an error answer.
-	 *
-	 * @throws AnalyzeRequestRejectedException When the ExApp answers 4xx.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AppAPI's PublicFunctions is resolved at call time, see sendToExApp().
-	 */
-	private function requestExApp(string $appId, AnonymiserCall $call): ?array {
-		// phpcs:ignore CustomSniffs.Nextcloud.NoServiceLocator.GlobalContainerLookup -- Optional AppAPI PublicFunctions: guarded by class_exists and try/catch, absent unless the ExApp stack is installed.
-		$publicFunctions = Server::get(self::APPAPI_PUBLIC_FUNCTIONS);
-		$response = $publicFunctions->exAppRequest($appId, $call->route, null, $call->method, $call->params);
-
-		if (is_array($response) === true) {
-			// ExAppRequest returns an array only to signal an error.
-			$this->logger->error('[AnonymisationBackendService] ExApp request error: ' . ($response['error'] ?? 'unknown'));
-			return null;
-		}
-
-		if (($response instanceof IResponse) === false) {
-			return null;
-		}
-
-		return $this->decodeExAppResponse(response: $response, appId: $appId);
-	}//end requestExApp()
-
-	/**
-	 * Decode an ExApp response, or refuse it when the ExApp rejected the request.
-	 *
-	 * A 4xx means the ExApp was reached and refused the request (or#4115), so it
-	 * is thrown rather than read as an unreachable ExApp: the caller must neither
-	 * retry another transport nor fall back to regex.
-	 *
-	 * @param IResponse $response The ExApp response.
-	 * @param string    $appId    The ExApp id, for the log line.
-	 *
-	 * @return array<string, mixed>|null The decoded body, or null on a non-2xx or non-JSON answer.
-	 *
-	 * @throws AnalyzeRequestRejectedException When the ExApp answers 4xx.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) The exception's own status predicate.
-	 *
-	 * @spec openspec/specs/app-connections/spec.md
-	 */
-	private function decodeExAppResponse(IResponse $response, string $appId): ?array {
-		$this->refuseRequestError(response: $response);
-
-		$status = $response->getStatusCode();
-		if ($status < 200 || $status >= 300) {
-			$this->logger->error('[AnonymisationBackendService] ExApp ' . $appId . ' returned HTTP ' . $status);
-			return null;
-		}
-
-		$decoded = json_decode((string)$response->getBody(), true);
-		if (is_array($decoded) === true) {
-			return $decoded;
-		}
-
-		return null;
-	}//end decodeExAppResponse()
-
-	/**
-	 * Throw when the ExApp answered 4xx: it was reached and refused the request.
-	 *
-	 * @param IResponse $response The ExApp response.
-	 *
-	 * @return void
-	 *
-	 * @throws AnalyzeRequestRejectedException When the ExApp answers 4xx.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) The exception's own status predicate.
-	 */
-	private function refuseRequestError(IResponse $response): void {
-		$status = $response->getStatusCode();
-		if (AnalyzeRequestRejectedException::isRequestError(status: $status) === false) {
-			return;
-		}
-
-		$body = $response->getBody();
-		$detail = '';
-		if (is_string($body) === true) {
-			$detail = $body;
-		}
-
-		throw new AnalyzeRequestRejectedException(service: 'OpenAnonymiser', status: $status, detail: $detail);
-	}//end refuseRequestError()
 
 	/**
 	 * Probe the configured Presidio endpoint over HTTP.

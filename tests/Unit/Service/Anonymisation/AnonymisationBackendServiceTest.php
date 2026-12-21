@@ -477,7 +477,8 @@ class AnonymisationBackendServiceTest extends TestCase {
 		$this->withSettings();
 		$reports = [];
 		$service = $this->serviceReportingTo(reports: $reports);
-		$report  = new \ReflectionMethod($service, 'reportOpenAnonymiser');
+		$property = new \ReflectionProperty($service, 'connectionReport');
+		$report   = $property->getValue($service);
 
 		$outcomes = [
 			new ProbeResult(reachable: true, latencyMs: 0, error: null, probedAt: 'now'),
@@ -488,7 +489,7 @@ class AnonymisationBackendServiceTest extends TestCase {
 			new ProbeResult(reachable: false, latencyMs: null, error: null, probedAt: 'now'),
 		];
 		foreach ($outcomes as $outcome) {
-			$report->invoke($service, $outcome);
+			$report->report(result: $outcome);
 		}
 
 		$this->assertSame(
