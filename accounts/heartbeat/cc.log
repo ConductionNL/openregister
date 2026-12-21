@@ -2084,3 +2084,4 @@
 2026-12-21T20:40:24Z cc-1 start
 2026-12-21T21:06:30Z cc-1 end or-phpmd-size-2 EntityRelationMapper TMM 35->ok (#16611)
 - 2026-12-21T21:06:30Z cc-1 run-end 35m reason:context-full-ish composer install 15m; one push lanes:or-phpmd-size-2
+2026-12-21T21:41:05Z cc-1 start
