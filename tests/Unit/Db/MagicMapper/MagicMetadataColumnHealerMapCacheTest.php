@@ -83,6 +83,17 @@ class MagicMetadataColumnHealerMapCacheTest extends TestCase {
 	}//end healer()
 
 	/**
+	 * The healer's healthy-table map.
+	 *
+	 * @param MagicMetadataColumnHealer $healer The healer.
+	 *
+	 * @return \OCA\OpenRegister\Db\MagicMapper\MagicHealthyTableMap
+	 */
+	private function mapOf(MagicMetadataColumnHealer $healer): \OCA\OpenRegister\Db\MagicMapper\MagicHealthyTableMap {
+		return (new \ReflectionProperty(MagicMetadataColumnHealer::class, 'map'))->getValue($healer);
+	}//end mapOf()
+
+	/**
 	 * Without a cache the map is empty and nothing is stored.
 	 *
 	 * @return void
@@ -90,9 +101,9 @@ class MagicMetadataColumnHealerMapCacheTest extends TestCase {
 	public function testWithoutACacheTheMapIsEmptyAndNothingIsStored(): void {
 		$healer = $this->healer(cache: null);
 
-		$this->assertSame([], (new ReflectionMethod(MagicMetadataColumnHealer::class, 'readHealthyMap'))->invoke($healer));
-		(new ReflectionMethod(MagicMetadataColumnHealer::class, 'storeInMap'))->invoke($healer, 'openregister_table_1_2', time() + 60);
-		$this->assertFalse((new ReflectionMethod(MagicMetadataColumnHealer::class, 'healthyInMap'))->invoke($healer, 'openregister_table_1_2'));
+		$this->assertSame([], $this->mapOf($healer)->readHealthyMap());
+		$this->mapOf($healer)->storeInMap('openregister_table_1_2', time() + 60);
+		$this->assertFalse($this->mapOf($healer)->healthyInMap('openregister_table_1_2'));
 	}//end testWithoutACacheTheMapIsEmptyAndNothingIsStored()
 
 	/**
@@ -108,9 +119,9 @@ class MagicMetadataColumnHealerMapCacheTest extends TestCase {
 			->willThrowException(new RuntimeException('cache down'));
 		$healer = $this->healer(cache: $cache);
 
-		(new ReflectionMethod(MagicMetadataColumnHealer::class, 'storeInMap'))->invoke($healer, 'openregister_table_1_2', time() + 60);
+		$this->mapOf($healer)->storeInMap('openregister_table_1_2', time() + 60);
 
-		$this->assertTrue((new ReflectionMethod(MagicMetadataColumnHealer::class, 'healthyInMap'))->invoke($healer, 'openregister_table_1_2'));
+		$this->assertTrue($this->mapOf($healer)->healthyInMap('openregister_table_1_2'));
 	}//end testACacheThatRefusesTheWriteIsTolerated()
 
 	/**

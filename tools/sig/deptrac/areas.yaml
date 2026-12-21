@@ -970,6 +970,10 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicFolderLookupInterface[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicHealerCacheKeys[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicHealthyTableMap[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicIdentifierFind[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicIdentifierLookupInterface[.]php$'
@@ -993,6 +997,8 @@ deptrac:
           value: 'lib/Db/MagicMapper/MagicMapperRuntime[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicMetadataColumn[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicMetadataColumnAdder[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicMetadataColumnHealer[.]php$'
         - type: directory

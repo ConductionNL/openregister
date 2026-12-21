@@ -874,6 +874,9 @@ Db/MagicMapper/MagicIdentifierProbe.php,16,Db,Service,Service/Db/MagicMapper/Mag
 Db/MagicMapper/MagicLockClaim.php,60,Db,Service,Service/Db/MagicMapper/MagicLockClaim.php,0,,Core
 Db/MagicMapper/MagicMetadataColumn.php,49,Db,Service,Service/Db/MagicMapper/MagicMetadataColumn.php,0,,Core
 Db/MagicMapper/MagicMetadataColumnHealer.php,206,Db,Service,Service/Db/MagicMapper/MagicMetadataColumnHealer.php,0,,Core
+Db/MagicMapper/MagicHealerCacheKeys.php,,Db,,,,,Core
+Db/MagicMapper/MagicHealthyTableMap.php,,Db,,,,,Core
+Db/MagicMapper/MagicMetadataColumnAdder.php,,Db,,,,,Core
 Db/MagicMapper/MagicMetadataColumns.php,210,Db,Service,Service/Db/MagicMapper/MagicMetadataColumns.php,0,,Core
 Db/MagicMapper/MagicNumberColumn.php,106,Db,Service,Service/Db/MagicMapper/MagicNumberColumn.php,0,,Core
 Db/MagicMapper/MagicNumberColumnSizes.php,34,Db,Service,Service/Db/MagicMapper/MagicNumberColumnSizes.php,0,,Core
