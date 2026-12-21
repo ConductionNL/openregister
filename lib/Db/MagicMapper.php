@@ -3855,60 +3855,65 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function createTableForRegisterSchema(Register $register, Schema $schema): bool {
-		$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
-		$registerId = $register->getId();
-		$schemaId = $schema->getId();
-		$cacheKey = $this->getCacheKey(registerId: $registerId, schemaId: $schemaId);
+		$target            = new MagicTableTarget(register: $register, schema: $schema);
+		$target->tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
+		$target->cacheKey  = $this->getCacheKey(registerId: $register->getId(), schemaId: $schema->getId());
 
 		// Info, not debug: creating a table is a schema change. It happens once
 		// per register+schema, not per operation, and it is the sort of thing
 		// you want in the record when explaining what a system did.
-		$this->logger->info(
-			message: '[MagicMapper] Creating new register+schema table',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'registerId' => $registerId,
-				'schemaId' => $schemaId,
-				'tableName' => $tableName,
-			]
-		);
+		$this->logger->info(message: '[MagicMapper] Creating new register+schema table', context: $target->logContext(file: __FILE__, line: __LINE__));
 
-		// Get table structure from schema.
 		$columns = $this->buildTableColumnsFromSchema(schema: $schema);
-
-		// Create table with columns.
-		$this->createTable(tableName: $tableName, columns: $columns);
+		$this->createTable(tableName: $target->tableName, columns: $columns);
 		$this->catalogue()->bump();
 
 		// A new table invalidates both request-scoped memos: the existence memo
 		// may hold a stale "no" for this name, and the live-table enumeration no
 		// longer lists everything.
 		$this->invalidateTableMemos();
+		$this->finishCreatedTable(target: $target, columnCount: count($columns));
 
-		// Create indexes for performance.
-		$this->createNewTableIndexes(tableName: $tableName, schema: $schema);
+		return true;
+	}//end createTableForRegisterSchema()
 
-		// Store schema version for change detection.
-		$this->storeRegisterSchemaVersion(register: $register, schema: $schema);
+	/**
+	 * Index a just-created table, store its schema version, remember it in the table cache and log it.
+	 *
+	 * @param MagicTableTarget $target      The created table: register, schema, name and cache key.
+	 * @param int              $columnCount The number of columns it was created with.
+	 *
+	 * @return void
+	 */
+	private function finishCreatedTable(MagicTableTarget $target, int $columnCount): void {
+		$this->createNewTableIndexes(tableName: $target->tableName, schema: $target->schema);
+		$this->storeRegisterSchemaVersion(register: $target->register, schema: $target->schema);
 
-		// Update cache with current timestamp.
-		(new MagicTableCache())->markExists(key: $cacheKey, value: time());
-		(new MagicTableCache())->rememberTableName(key: $cacheKey, value: $tableName);
+		$this->rememberCreatedTable(target: $target);
 
 		$this->logger->debug(
 			message: '[MagicMapper] Successfully created register+schema table',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'tableName' => $tableName,
-				'columnCount' => count($columns),
-				'cacheKey' => $cacheKey,
+				'tableName' => $target->tableName,
+				'columnCount' => $columnCount,
+				'cacheKey' => $target->cacheKey,
 			]
 		);
+	}//end finishCreatedTable()
 
-		return true;
-	}//end createTableForRegisterSchema()
+	/**
+	 * Mark a just-created table as existing now and remember its name in the table cache.
+	 *
+	 * @param MagicTableTarget $target The created table and its cache key.
+	 *
+	 * @return void
+	 */
+	private function rememberCreatedTable(MagicTableTarget $target): void {
+		(new MagicTableCache())->markExists(key: $target->cacheKey, value: time());
+		(new MagicTableCache())->rememberTableName(key: $target->cacheKey, value: $target->tableName);
+	}//end rememberCreatedTable()
 
 	/**
 	 * Synchronize table structure with schema definition.
@@ -7083,11 +7088,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function locateIdentifierInMagicTables(array $tables, MagicIdentifierProbe $probe): ?array {
-		if (empty($tables) === true) {
-			return null;
-		}
-
-		$branches = $this->identifierUnionBranches(tables: $tables, probe: $probe);
+		$branches = $this->unionBranchesFor(tables: $tables, probe: $probe);
 		if (empty($branches) === true) {
 			return null;
 		}
@@ -7098,35 +7099,69 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			// One structurally broken table fails the whole chunk query. Degrade to a
 			// per-table probe for THIS chunk only, so a single bad table cannot hide the
 			// other live tables in the chunk.
-			$this->logger->debug(
-				message: '[MagicMapper] findAcrossAllMagicTables: UNION locate failed, probing chunk per table',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'tables' => count($branches),
-					'error' => $e->getMessage(),
-				]
-			);
-
+			$this->logLocateUnionFailure(branchCount: count($branches), error: $e);
 			return $this->locateIdentifierPerTable(tables: $tables, probe: $probe);
-		}//end try
+		}
 
-		if ($row === false || $row === null) {
+		return self::identifierHit(row: $row);
+	}//end locateIdentifierInMagicTables()
+
+	/**
+	 * The locate UNION branches for a chunk of tables; none for an empty chunk.
+	 *
+	 * @param array<int, string>   $tables The chunk's magic tables.
+	 * @param MagicIdentifierProbe $probe  What to look for.
+	 *
+	 * @return array<int, string> The branches.
+	 */
+	private function unionBranchesFor(array $tables, MagicIdentifierProbe $probe): array {
+		if (empty($tables) === true) {
+			return [];
+		}
+
+		return $this->identifierUnionBranches(tables: $tables, probe: $probe);
+	}//end unionBranchesFor()
+
+	/**
+	 * Log that the locate UNION failed and the chunk falls back to a per-table probe.
+	 *
+	 * @param int        $branchCount The number of tables in the chunk.
+	 * @param \Exception $error       The failure.
+	 *
+	 * @return void
+	 */
+	private function logLocateUnionFailure(int $branchCount, \Exception $error): void {
+		$this->logger->debug(
+			message: '[MagicMapper] findAcrossAllMagicTables: UNION locate failed, probing chunk per table',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'tables' => $branchCount,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logLocateUnionFailure()
+
+	/**
+	 * The table and id a locate row names, or null when the row is empty or incomplete.
+	 *
+	 * @param mixed $row The locate row (false or null when nothing matched).
+	 *
+	 * @return array{table: string, id: int}|null
+	 */
+	private static function identifierHit(mixed $row): ?array {
+		if (is_array($row) === false) {
 			return null;
 		}
 
 		$hitTable = ($row['src_table'] ?? $row['SRC_TABLE'] ?? null);
-		$hitId = ($row['hit_id'] ?? $row['HIT_ID'] ?? null);
-
+		$hitId    = ($row['hit_id'] ?? $row['HIT_ID'] ?? null);
 		if ($hitTable === null || $hitId === null) {
 			return null;
 		}
 
-		return [
-			'table' => (string)$hitTable,
-			'id' => (int)$hitId,
-		];
-	}//end locateIdentifierInMagicTables()
+		return ['table' => (string)$hitTable, 'id' => (int)$hitId];
+	}//end identifierHit()
 
 	/**
 	 * Build one `UNION ALL` branch per magic table for the locate query.
@@ -10446,49 +10481,80 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function bulkUpsert(BulkUpsertCommand $command): array {
-		$register  = $command->table->register;
-		$schema    = $command->table->schema;
-		$tableName = $command->tableName;
+		$this->logBulkUpsertDelegation(command: $command);
 
+		$prepared = new BulkUpsertCommand(
+			objects: $this->bulkRowsReadyToWrite(command: $command),
+			table: $command->table,
+			tableName: $command->tableName,
+			needsPreUpdateState: $command->needsPreUpdateState
+		);
+
+		try {
+			return $this->bulkHandler->upsert(command: $prepared);
+		} catch (\Exception $e) {
+			return $this->retryBulkUpsertAfterCreatingTable(command: $prepared, error: $e);
+		}
+	}//end bulkUpsert()
+
+	/**
+	 * Log that a bulk upsert is handed to the bulk handler: register, schema, table and row count.
+	 *
+	 * @param BulkUpsertCommand $command The upsert.
+	 *
+	 * @return void
+	 */
+	private function logBulkUpsertDelegation(BulkUpsertCommand $command): void {
 		$this->logger->debug(
 			message: '[MagicMapper] Delegating bulk upsert to MagicBulkHandler',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'register' => $register->getId(),
-				'schema' => $schema->getId(),
-				'table' => $tableName,
+				'register' => $command->table->register->getId(),
+				'schema' => $command->table->schema->getId(),
+				'table' => $command->tableName,
 				'object_count' => count($command->objects),
 			]
 		);
+	}//end logBulkUpsertDelegation()
 
-		// The bulk path never went through SaveObject's encryption step. An
-		// encrypted property used to have no column, so bulk dropped its value;
-		// now that it has one, encrypt here so it can only ever hold an envelope.
-		// Nor through the share endpoints: recompute the derived principal lists here too.
+	/**
+	 * The bulk rows with their derived share principals and encrypted flagged properties.
+	 *
+	 * The bulk path never went through SaveObject's encryption step. An encrypted
+	 * property used to have no column, so bulk dropped its value; now that it has
+	 * one, encrypt here so it can only ever hold an envelope. Nor through the share
+	 * endpoints: recompute the derived principal lists here too.
+	 *
+	 * @param BulkUpsertCommand $command The upsert.
+	 *
+	 * @return array The rows to write.
+	 */
+	private function bulkRowsReadyToWrite(BulkUpsertCommand $command): array {
+		$schema  = $command->table->schema;
 		$objects = (new MagicSharePrincipals(container: $this->container))->forRows(objects: $command->objects, schema: $schema);
-		$objects = (new MagicFlaggedEncryption(container: $this->container))->forRows(objects: $objects, schema: $schema);
+		return (new MagicFlaggedEncryption(container: $this->container))->forRows(objects: $objects, schema: $schema);
+	}//end bulkRowsReadyToWrite()
 
-		try {
-			return $this->bulkHandler->upsert(
-				command: new BulkUpsertCommand(
-					objects: $objects,
-					table: $command->table,
-					tableName: $tableName,
-					needsPreUpdateState: $command->needsPreUpdateState
-				)
-			);
-		} catch (\Exception $e) {
-			$target = new MagicTableTarget(register: $register, schema: $schema);
-			$target->tableName = $tableName;
-			$this->createMissingBulkTable(error: $e, target: $target);
+	/**
+	 * Create the table a failed bulk upsert found missing (or rethrow) and retry the upsert once.
+	 *
+	 * The retry runs without the pre-update-state flag, as it always has.
+	 *
+	 * @param BulkUpsertCommand $command The prepared upsert.
+	 * @param \Exception        $error   The failure of the first attempt.
+	 *
+	 * @return array The upsert result.
+	 */
+	private function retryBulkUpsertAfterCreatingTable(BulkUpsertCommand $command, \Exception $error): array {
+		$target = new MagicTableTarget(register: $command->table->register, schema: $command->table->schema);
+		$target->tableName = $command->tableName;
+		$this->createMissingBulkTable(error: $error, target: $target);
 
-			// Retry the bulk upsert.
-			return $this->bulkHandler->upsert(
-				command: new BulkUpsertCommand(objects: $objects, table: $command->table, tableName: $tableName)
-			);
-		}//end try
-	}//end bulkUpsert()
+		return $this->bulkHandler->upsert(
+			command: new BulkUpsertCommand(objects: $command->objects, table: $command->table, tableName: $command->tableName)
+		);
+	}//end retryBulkUpsertAfterCreatingTable()
 
 	/**
 	 * Create the table a failed bulk upsert found missing, or rethrow the failure.
@@ -13380,51 +13446,65 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	public function ultraFastBulkSaveGroup(MagicBulkSaveGroup $group): array {
-		$insertObjects       = $group->insertObjects;
-		$needsPreUpdateState = $group->needsPreUpdateState;
-		$register            = $group->register;
-		$schema              = $group->schema;
+		$this->logBulkSaveCall(group: $group);
 
+		// MIXED SCHEMA SUPPORT: without a schema, objects of different schemas are saved per register+schema.
+		if ($group->schema === null && count($group->insertObjects) > 0) {
+			$schemaGroups = $this->groupBulkInsertsBySchema(insertObjects: $group->insertObjects, register: $group->register);
+			if (count($schemaGroups) > 1) {
+				return $this->bulkSaveEachSchemaGroup(group: $group, schemaGroups: $schemaGroups);
+			}
+		}
+
+		$single = new MagicBulkSaveGroup(insertObjects: $group->insertObjects, needsPreUpdateState: $group->needsPreUpdateState);
+		$single->register = $group->register;
+		$single->schema   = $group->schema;
+		return $this->ultraFastBulkSaveSingleSchema(group: $single);
+	}//end ultraFastBulkSaveGroup()
+
+	/**
+	 * Log a bulk save call: how many inserts, and whether the register and schema are known.
+	 *
+	 * @param MagicBulkSaveGroup $group The objects and the register and schema, if known.
+	 *
+	 * @return void
+	 */
+	private function logBulkSaveCall(MagicBulkSaveGroup $group): void {
 		$this->logger->debug(
 			message: '[MagicMapper] ultraFastBulkSave called',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'insertCount' => count($insertObjects),
+				'insertCount' => count($group->insertObjects),
 				// This path only inserts: update rows were never written, only counted here.
 				'updateCount' => 0,
-				'hasRegister' => $register !== null,
-				'hasSchema' => $schema !== null,
+				'hasRegister' => $group->register !== null,
+				'hasSchema' => $group->schema !== null,
 			]
 		);
+	}//end logBulkSaveCall()
 
-		// MIXED SCHEMA SUPPORT: If schema is null and we have objects with different schemas,
-		// group them by register+schema and process each group separately.
-		if ($schema === null && count($insertObjects) > 0) {
-			$schemaGroups = $this->groupBulkInsertsBySchema(insertObjects: $insertObjects, register: $register);
+	/**
+	 * Save each register+schema group of a mixed batch on its own and return all saved rows in group order.
+	 *
+	 * @param MagicBulkSaveGroup                 $group        The mixed batch; its register and pre-update-state flag carry over.
+	 * @param array<string, array<int, mixed>>   $schemaGroups The objects keyed by `<registerId>_<schemaId>`.
+	 *
+	 * @return array The saved rows.
+	 */
+	private function bulkSaveEachSchemaGroup(MagicBulkSaveGroup $group, array $schemaGroups): array {
+		$allResults = [];
+		foreach ($schemaGroups as $groupKey => $groupObjects) {
+			[$groupRegisterId, $groupSchemaId] = explode('_', $groupKey);
 
-			if (count($schemaGroups) > 1) {
-				$allResults = [];
-				foreach ($schemaGroups as $groupKey => $groupObjects) {
-					[$groupRegisterId, $groupSchemaId] = explode('_', $groupKey);
+			$part = new MagicBulkSaveGroup(insertObjects: $groupObjects, needsPreUpdateState: $group->needsPreUpdateState);
+			$part->register = $this->bulkGroupRegister(register: $group->register, registerId: $groupRegisterId);
+			$part->schema   = $this->bulkGroupSchema(schemaId: $groupSchemaId);
+			$allResults     = array_merge($allResults, $this->ultraFastBulkSaveSingleSchema(group: $part));
+		}
 
-					$group = new MagicBulkSaveGroup(insertObjects: $groupObjects, needsPreUpdateState: $needsPreUpdateState);
-					$group->register = $this->bulkGroupRegister(register: $register, registerId: $groupRegisterId);
-					$group->schema   = $this->bulkGroupSchema(schemaId: $groupSchemaId);
-					$groupResults    = $this->ultraFastBulkSaveSingleSchema(group: $group);
-
-					$allResults = array_merge($allResults, $groupResults);
-				}
-
-				return $allResults;
-			}//end if
-		}//end if
-
-		$group = new MagicBulkSaveGroup(insertObjects: $insertObjects, needsPreUpdateState: $needsPreUpdateState);
-		$group->register = $register;
-		$group->schema   = $schema;
-		return $this->ultraFastBulkSaveSingleSchema(group: $group);
-	}//end ultraFastBulkSaveGroup()
+		return $allResults;
+	}//end bulkSaveEachSchemaGroup()
 
 	/**
 	 * Group bulk inserts by their register and schema; objects without a schema are left out.
@@ -14167,9 +14247,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @param array<string,mixed> $query The search query, with its `_rbac` and `_multitenancy` flags.
 	 *
-	 * @return array|int|null The result, or null when no single table is named or resolvable.
+	 * @return array|null The result, or null when no single table is named or resolvable.
 	 */
-	private function searchSoleTable(array $query): array|int|null {
+	private function searchSoleTable(array $query): ?array {
 		$refs = $this->soleRefs(query: $query);
 		if ($refs === null) {
 			return null;
@@ -14395,44 +14475,57 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return 0;
 		}
 
-		$registerRaw = $this->namedInQuery(query: $query, key: 'register');
-		$schemaRaw = $this->namedInQuery(query: $query, key: 'schema');
-
 		// Same array collapse as searchObjects(): a count that silently answered
 		// for register 1 is the same defect wearing a different return type.
+		$registerRaw = $this->namedInQuery(query: $query, key: 'register');
+		$schemaRaw   = $this->namedInQuery(query: $query, key: 'schema');
 		if ($this->namesSeveral(registerRaw: $registerRaw, schemaRaw: $schemaRaw) === true) {
 			return (int)($this->severalTablesPage(query: $query, _rbac: $_rbac, _multitenancy: $_multitenancy)['total'] ?? 0);
 		}
 
-		$registerId = $this->soleIdentifier(value: $registerRaw);
-		$schemaId = $this->soleIdentifier(value: $schemaRaw);
-
-		if ($registerId !== null && $schemaId !== null) {
-			try {
-				$register = $this->registerMapper->find($registerId, _multitenancy: false, _rbac: false);
-				// Inside that register first: a slug two apps share names its schema.
-				$schema = (new SchemaRefInRegister(schemas: $this->schemaMapper))
-					->find(schemaRef: $schemaId, register: $register, _rbac: false, _multitenancy: false);
-
-				return $this->countObjectsInRegisterSchemaTable(
-					query: $query,
-					register: $register,
-					schema: $schema
-				);
-			} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
-				// Fail loud (design intent): never degrade a filter on an encrypted
-				// property, or a refused `_where` tree, to a silent count of 0.
-				throw $e;
-			} catch (\Exception $e) {
-				$this->logger->warning(
-					message: '[MagicMapper] Failed to resolve register/schema for count',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-				);
-			}
-		}//end if
-
-		return 0;
+		return $this->countSoleTable(query: $query);
 	}//end countBy()
+
+	/**
+	 * Count in the one register+schema table a query names; 0 when it names none or cannot be resolved.
+	 *
+	 * Fail loud (design intent): a filter on an encrypted property, or a refused
+	 * `_where` tree, is rethrown, never degraded to a silent count of 0.
+	 *
+	 * @param array<string,mixed> $query The search query.
+	 *
+	 * @return int The count.
+	 */
+	private function countSoleTable(array $query): int {
+		$refs = $this->soleRefs(query: $query);
+		if ($refs === null) {
+			return 0;
+		}
+
+		try {
+			$table = $this->soleTable(registerId: $refs[0], schemaId: $refs[1]);
+			return $this->countObjectsInRegisterSchemaTable(query: $query, register: $table->register, schema: $table->schema);
+		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+			throw $e;
+		} catch (\Exception $e) {
+			return $this->unresolvedCount(error: $e);
+		}
+	}//end countSoleTable()
+
+	/**
+	 * Log that a count's register/schema could not be resolved and answer 0.
+	 *
+	 * @param \Exception $error The resolution failure.
+	 *
+	 * @return int Always 0.
+	 */
+	private function unresolvedCount(\Exception $error): int {
+		$this->logger->warning(
+			message: '[MagicMapper] Failed to resolve register/schema for count',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		);
+		return 0;
+	}//end unresolvedCount()
 
 	/**
 	 * Count all objects with optional filtering.
