@@ -119,11 +119,8 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		$this->ruleCheck   = new PropertyRuleCheck(caller: $caller, rules: $rules, logger: $logger);
 		$this->readFilter  = new PropertyReadFilter(
 			ruleCheck: $this->ruleCheck,
-			paths: $this->paths,
 			revealRecorder: new PropertyRevealRecorder(userSession: $caller->userSession, logger: $logger, reveals: $reveals),
-			reveals: $reveals,
-			stateFieldRules: $rules->stateFieldRules,
-			logger: $logger
+			reveals: $reveals
 		);
 		$this->writeChecks = new PropertyWriteChecks(ruleCheck: $this->ruleCheck, stateFieldRules: $rules->stateFieldRules);
 	}//end __construct()

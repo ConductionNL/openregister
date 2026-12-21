@@ -43,8 +43,8 @@ class PropertyRuleCheck {
 	 */
 	public function __construct(
 		private readonly PropertyRbacCaller $caller,
-		private readonly PropertyRbacRules $rules,
-		private readonly LoggerInterface $logger,
+		public readonly PropertyRbacRules $rules,
+		public readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 

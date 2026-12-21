@@ -138,7 +138,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 		private readonly GrantManageGuard $grantManage,
 	) {
 		$this->terms        = new GrantShareTerms();
-		$this->folderShares = new ObjectFolderShares(shares: $shares, logger: $context->logger);
+		$this->folderShares = new ObjectFolderShares(shares: $shares, context: $context);
 	}//end __construct()
 
 	/**
@@ -322,7 +322,6 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 			object: $object,
 			shareType: $shareType,
 			permissions: $permissions,
-			uid: $this->callerUid(),
 			admittedAs: $admittedAs
 		);
 		$share->setSharedWith(trim($request->shareWith));
@@ -466,8 +465,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 		$share = $this->folderShares->shareOnFolder(
 			object: $object,
 			shareType: $invitation->shareType(),
-			permissions: $permissions,
-			uid: $this->callerUid()
+			permissions: $permissions
 		);
 		$share->setPermissions($permissions);
 		if ($invitation->recipient !== null) {

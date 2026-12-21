@@ -30,7 +30,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCP\Files\Folder;
 use OCP\Share\IShare;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -43,12 +42,12 @@ class ObjectFolderShares {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectShareSurface $shares The object folder, core's share manager and the share-time writer.
-	 * @param LoggerInterface    $logger Logs a folder that cannot be resolved.
+	 * @param ObjectShareSurface   $shares  The object folder, core's share manager and the share-time writer.
+	 * @param ObjectSharingContext $context The session that names the sharer, and the logger.
 	 */
 	public function __construct(
 		private readonly ObjectShareSurface $shares,
-		private readonly LoggerInterface $logger,
+		private readonly ObjectSharingContext $context,
 	) {
 	}//end __construct()
 
@@ -93,7 +92,6 @@ class ObjectFolderShares {
 	 * @param ObjectEntity $object      The object, which the caller may share.
 	 * @param int          $shareType   Core share type.
 	 * @param int          $permissions The core permissions the share will carry.
-	 * @param string|null  $uid         The caller, or null without a user session.
 	 * @param string       $admittedAs  How the caller was admitted (GrantManageGuard::AS_OWNER or AS_HOLDER).
 	 *
 	 * @throws InvalidArgumentException When the folder cannot be resolved.
@@ -103,15 +101,9 @@ class ObjectFolderShares {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
-	public function shareOnFolder(
-		ObjectEntity $object,
-		int $shareType,
-		int $permissions,
-		?string $uid,
-		string $admittedAs = GrantManageGuard::AS_OWNER
-	): IShare {
+	public function shareOnFolder(ObjectEntity $object, int $shareType, int $permissions, string $admittedAs = GrantManageGuard::AS_OWNER): IShare {
 		$folder = $this->folderToShare(object: $object);
-		$uid = $this->requireCallerUid(uid: $uid);
+		$uid = $this->requireCallerUid();
 		$sharer = $uid;
 		if ($admittedAs === GrantManageGuard::AS_HOLDER) {
 			$sharer = $this->holderSharer(object: $object, folder: $folder, uid: $uid, permissions: $permissions);
@@ -160,7 +152,7 @@ class ObjectFolderShares {
 
 			return null;
 		} catch (Throwable $e) {
-			$this->logger->warning(
+			$this->context->logger->warning(
 				message: '[ObjectSharingService] Could not resolve an object folder',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
 			);
@@ -226,13 +218,11 @@ class ObjectFolderShares {
 	/**
 	 * The caller's uid, which a share needs as its sharer.
 	 *
-	 * @param string|null $uid The caller, or null without a user session.
-	 *
 	 * @throws NotAuthorizedException When there is no user session.
 	 *
 	 * @return string The uid.
 	 */
-	private function requireCallerUid(?string $uid): string {
-		return ($uid ?? throw new NotAuthorizedException(message: 'No user session'));
+	private function requireCallerUid(): string {
+		return ($this->context->userSession->getUser()?->getUID() ?? throw new NotAuthorizedException(message: 'No user session'));
 	}//end requireCallerUid()
 }//end class

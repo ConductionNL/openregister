@@ -24,10 +24,8 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
-use OCA\OpenRegister\Kernel\Contracts\Core\FieldRulesSourceInterface;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker;
-use Psr\Log\LoggerInterface;
 
 /**
  * Strips an object's write-only properties, the properties its lifecycle state hides and the properties the caller may not read.
@@ -37,23 +35,25 @@ use Psr\Log\LoggerInterface;
 class PropertyReadFilter {
 
 	/**
+	 * Walks one declared write-only dot-path through a body.
+	 *
+	 * @var WriteOnlyPathWalker
+	 */
+	private readonly WriteOnlyPathWalker $paths;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param PropertyRuleCheck         $ruleCheck       Whether the caller may read a property.
-	 * @param WriteOnlyPathWalker       $paths           Walks one declared write-only dot-path through a body.
-	 * @param PropertyRevealRecorder    $revealRecorder  Records the reveals of audited properties.
-	 * @param RevealCollector|null      $reveals         Counts the reveals an administrator bypasses, when present.
-	 * @param FieldRulesSourceInterface $stateFieldRules The lifecycle state's field rules.
-	 * @param LoggerInterface           $logger          Logs each stripped property.
+	 * @param PropertyRuleCheck      $ruleCheck      Whether the caller may read a property; carries the rules and the logger.
+	 * @param PropertyRevealRecorder $revealRecorder Records the reveals of audited properties.
+	 * @param RevealCollector|null   $reveals        Counts the reveals an administrator bypasses, when present.
 	 */
 	public function __construct(
 		private readonly PropertyRuleCheck $ruleCheck,
-		private readonly WriteOnlyPathWalker $paths,
 		private readonly PropertyRevealRecorder $revealRecorder,
-		private readonly ?RevealCollector $reveals,
-		private readonly FieldRulesSourceInterface $stateFieldRules,
-		private readonly LoggerInterface $logger,
+		private readonly ?RevealCollector $reveals = null,
 	) {
+		$this->paths = new WriteOnlyPathWalker(logger: $ruleCheck->logger);
 	}//end __construct()
 
 	/**
@@ -95,7 +95,7 @@ class PropertyReadFilter {
 		foreach ($schema->getWriteOnlyProperties() as $propertyName) {
 			if (array_key_exists($propertyName, $object) === true) {
 				unset($object[$propertyName]);
-				$this->logger->debug(
+				$this->ruleCheck->logger->debug(
 					message: '[PropertyRbacHandler] Stripped write-only property',
 					context: ['file' => __FILE__, 'line' => __LINE__, 'property' => $propertyName]
 				);
@@ -121,14 +121,14 @@ class PropertyReadFilter {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function stripStateHiddenProperties(Schema $schema, array $object): array {
-		$rules = $this->stateFieldRules->resolve(schema: $schema, data: $object);
+		$rules = $this->ruleCheck->rules->stateFieldRules->resolve(schema: $schema, data: $object);
 		foreach ($rules->getHidden() as $property) {
 			if (array_key_exists($property, $object) === false) {
 				continue;
 			}
 
 			unset($object[$property]);
-			$this->logger->debug(
+			$this->ruleCheck->logger->debug(
 				message: '[PropertyRbacHandler] Filtered property hidden by lifecycle state',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'property' => $property, 'state' => $rules->getState()]
 			);
@@ -225,7 +225,7 @@ class PropertyReadFilter {
 	 */
 	private function withoutUnreadable(array $object, string $property): array {
 		unset($object[$property]);
-		$this->logger->debug(
+		$this->ruleCheck->logger->debug(
 			message: '[PropertyRbacHandler] Filtered unreadable property',
 			context: ['file' => __FILE__, 'line' => __LINE__, 'property' => $property]
 		);
