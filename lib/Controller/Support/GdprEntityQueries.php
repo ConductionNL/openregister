@@ -77,15 +77,7 @@ class GdprEntityQueries {
 		$qb    = $this->db->getQueryBuilder();
 		$subQb = $this->relationCountQuery();
 
-		$qb->select(
-			'e.id',
-			'e.uuid',
-			'e.type',
-			'e.value',
-			'e.category',
-			'e.detected_at',
-			'e.updated_at'
-		)
+		$qb->select('e.id', 'e.uuid', 'e.type', 'e.value', 'e.category', 'e.detected_at', 'e.updated_at')
 			->selectAlias($qb->createFunction('(' . $subQb->getSQL() . ')'), 'relation_count')
 			->from('openregister_entities', 'e');
 
@@ -140,22 +132,33 @@ class GdprEntityQueries {
 		$entities = [];
 
 		while (($row = $result->fetch()) !== false) {
-			$entities[] = [
-				'id' => (int)$row['id'],
-				'uuid' => $row['uuid'],
-				'type' => $row['type'],
-				'value' => $row['value'],
-				'category' => $row['category'],
-				'detectedAt' => $row['detected_at'],
-				'updatedAt' => $row['updated_at'],
-				'relationCount' => (int)$row['relation_count'],
-			];
+			$entities[] = $this->entityRow(row: $row);
 		}
 
 		$result->closeCursor();
 
 		return $entities;
 	}//end fetchEntityRows()
+
+	/**
+	 * One entity row as the list endpoint returns it.
+	 *
+	 * @param array<string, mixed> $row The database row.
+	 *
+	 * @return array<string, mixed> The entity.
+	 */
+	private function entityRow(array $row): array {
+		return [
+			'id' => (int)$row['id'],
+			'uuid' => $row['uuid'],
+			'type' => $row['type'],
+			'value' => $row['value'],
+			'category' => $row['category'],
+			'detectedAt' => $row['detected_at'],
+			'updatedAt' => $row['updated_at'],
+			'relationCount' => (int)$row['relation_count'],
+		];
+	}//end entityRow()
 
 	/**
 	 * Order the entity list newest detection first and limit it to the requested page.
@@ -208,6 +211,18 @@ class GdprEntityQueries {
 			->orderBy('count', 'DESC');
 		(new OrganisationScopeFilter(uuids: $orgUuids))->narrow(qb: $qb, column: 'organisation');
 
+		return $this->groupCounts(qb: $qb, column: $column);
+	}//end countBy()
+
+	/**
+	 * Run a grouped count query into a value => count map.
+	 *
+	 * @param IQueryBuilder $qb     The grouped count query.
+	 * @param string        $column The grouped column.
+	 *
+	 * @return array<string, int> Count per value.
+	 */
+	private function groupCounts(IQueryBuilder $qb, string $column): array {
 		$result = $qb->executeQuery();
 		$counts = [];
 
@@ -218,7 +233,7 @@ class GdprEntityQueries {
 		$result->closeCursor();
 
 		return $counts;
-	}//end countBy()
+	}//end groupCounts()
 
 	/**
 	 * Count the entity relations whose entity is in the organisation scope.
@@ -234,12 +249,7 @@ class GdprEntityQueries {
 		$relQb->select($relQb->func()->count('*', 'total'))
 			->from('openregister_entity_relations', 'r');
 		if ($orgUuids !== null) {
-			$relQb->innerJoin(
-				'r',
-				'openregister_entities',
-				'e',
-				$relQb->expr()->eq('r.entity_id', 'e.id')
-			)
+			$relQb->innerJoin('r', 'openregister_entities', 'e', $relQb->expr()->eq('r.entity_id', 'e.id'))
 				->andWhere(
 					$relQb->expr()->in('e.organisation', $relQb->createNamedParameter($orgUuids, IQueryBuilder::PARAM_STR_ARRAY))
 				);
@@ -281,16 +291,10 @@ class GdprEntityQueries {
 			);
 		}
 
-		if ($filters['type'] !== '') {
-			$qb->andWhere(
-				$qb->expr()->eq('e.type', $qb->createNamedParameter($filters['type']))
-			);
-		}
-
-		if ($filters['category'] !== '') {
-			$qb->andWhere(
-				$qb->expr()->eq('e.category', $qb->createNamedParameter($filters['category']))
-			);
+		foreach (['type', 'category'] as $field) {
+			if ($filters[$field] !== '') {
+				$qb->andWhere($qb->expr()->eq('e.' . $field, $qb->createNamedParameter($filters[$field])));
+			}
 		}
 	}//end applySearchFilters()
 }//end class
