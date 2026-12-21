@@ -378,9 +378,7 @@ final class ChunkKeywordSearch {
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private static function memberOf(mixed $positionReference): ?string {
-		if (is_string($positionReference) === true) {
-			$positionReference = json_decode($positionReference, true);
-		}
+		$positionReference = self::decodedReference(positionReference: $positionReference);
 
 		$member = null;
 		if (is_array($positionReference) === true) {
@@ -393,6 +391,21 @@ final class ChunkKeywordSearch {
 
 		return $member;
 	}//end memberOf()
+
+	/**
+	 * A stored position reference as data: JSON text decoded, anything else as it is.
+	 *
+	 * @param mixed $positionReference The `position_reference` column.
+	 *
+	 * @return mixed The decoded reference.
+	 */
+	private static function decodedReference(mixed $positionReference): mixed {
+		if (is_string($positionReference) === true) {
+			return json_decode($positionReference, true);
+		}
+
+		return $positionReference;
+	}//end decodedReference()
 
 	/**
 	 * Unranked `LIKE` fallback for platforms without a `tsvector` index (e.g. MariaDB).
