@@ -39,6 +39,8 @@ use Psr\Log\AbstractLogger;
 
 /**
  * @covers \OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter
+ * @uses \OCA\OpenRegister\Service\Integration\IntegrationMockResponse
+ * @uses \OCA\OpenRegister\Service\Integration\IntegrationSourceConfiguration
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Exception\ProviderUnavailableException
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions

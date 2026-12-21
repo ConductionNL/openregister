@@ -18,25 +18,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
 
 use JsonSerializable;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
-use OCP\App\IAppManager;
+use OCA\OpenRegister\Service\Integration\IntegrationSourceConfiguration;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
-use ReflectionMethod;
 use stdClass;
 
 final class ExternalIntegrationRouterSourceShapesTest extends TestCase {
 
 	private function configurationOf(mixed $source): array {
-		$router = new ExternalIntegrationRouter(
-			$this->createMock(IAppManager::class),
-			$this->createMock(ContainerInterface::class),
-			$this->createMock(LoggerInterface::class)
-		);
-
-		return (new ReflectionMethod($router, 'readSourceConfiguration'))->invoke($router, $source);
+		return (new IntegrationSourceConfiguration())->read(source: $source);
 	}//end configurationOf()
 
 	public static function shapes(): array {

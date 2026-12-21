@@ -3002,6 +3002,8 @@ Service/Integration/ContactCasesResolver.php,71,Service,Integrations,Integration
 Service/Integration/DeclaresListExtraKeys.php,13,Service,Integrations,Integrations/Service/Integration/DeclaresListExtraKeys.php,0,,Integrations
 Service/Integration/ExternalIntegrationRouter.php,465,Service,Integrations,Integrations/Service/Integration/ExternalIntegrationRouter.php,0,19,Integrations
 Service/Integration/ExternalIntegrationRouterInterface.php,10,Service,Integrations,Integrations/Service/Integration/ExternalIntegrationRouterInterface.php,0,,Integrations
+Service/Integration/IntegrationSourceConfiguration.php,60,Service,Integrations,Integrations/Service/Integration/IntegrationSourceConfiguration.php,0,,Integrations
+Service/Integration/IntegrationMockResponse.php,70,Service,Integrations,Integrations/Service/Integration/IntegrationMockResponse.php,0,,Integrations
 Service/Integration/ExternalRegisterDegrade.php,70,Service,Integrations,Integrations/Service/Integration/ExternalRegisterDegrade.php,0,,Integrations
 Service/Integration/IntegrationProvider.php,21,Service,Integrations,Integrations/Service/Integration/IntegrationProvider.php,45,,Integrations
 Service/Integration/IntegrationRegistrar.php,194,Service,Integrations,Integrations/Service/Integration/IntegrationRegistrar.php,0,,Integrations
