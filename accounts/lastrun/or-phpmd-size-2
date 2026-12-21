@@ -1,1 +1,1 @@
-2026-12-20T23:15:03Z dd-4 #16499 head 2920ba7d: de-duplicated vs #16491 + 11 classes off the size rules (touched-file phpmd 17->2, none new)
+2026-12-21T00:05:05Z cc-7 #16499 9b97f68f: 3 classes off size rules (ValidationHandler, CollectiveLinkService, LinkedEntityService), touched phpmd 4->0, modularity red fixed
