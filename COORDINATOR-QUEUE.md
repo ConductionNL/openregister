@@ -30559,3 +30559,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T06:30:42Z or-unit-U13 HALTED: non-WORKER routine (no WORKER=), no unpushed work, no leases held; per wave7/UNIT-LANE.md HALT 13 Dec [skip ci]
 - 2026-12-21T06:33:15Z perf-decidiq-d1 HALTED
 - 2026-12-21T06:37:47Z app-integriq (pool cc-7) integriq#4975 (non-draft, main-green) now also carries objecten-api-facade e2e credential fix + flow-detail-runs timeout; rn-5's PHPUnit fixes verified locally. integriq#4971 unblocked (main merged into feature/refactoring, 4417213c4).
+- 2026-12-21T06:55:06Z app-openregister (pool dd-1) NOTE openregister 'quality / Security (composer)' now red on every PR from main (seen on #16540 run 50729635915): composer audit finds 5 advisories on phpseclib/phpseclib 4.0.4 in main's composer.lock (high GHSA-r4vx-8c4x-f5m8). Needs a feature/fix-* PR to main bumping phpseclib to a patched release; next app-openregister owner (goal 1).
