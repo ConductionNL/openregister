@@ -975,6 +975,7 @@ components:
       - ".*/lib/Service/Object/CacheNameScopeSources[.]php"
       - ".*/lib/Service/Object/CachedName[.]php"
       - ".*/lib/Service/Object/CascadeChild[.]php"
+      - ".*/lib/Service/Object/CascadeCreator[.]php"
       - ".*/lib/Service/Object/CascadeDeleteOrigin[.]php"
       - ".*/lib/Service/Object/CascadeProperty[.]php"
       - ".*/lib/Service/Object/CascadeTarget[.]php"

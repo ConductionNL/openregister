@@ -1918,6 +1918,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/CascadeChild[.]php$'
         - type: directory
+          value: 'lib/Service/Object/CascadeCreator[.]php$'
+        - type: directory
           value: 'lib/Service/Object/CascadeDeleteOrigin[.]php$'
         - type: directory
           value: 'lib/Service/Object/CascadeProperty[.]php$'
