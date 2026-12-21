@@ -74,6 +74,13 @@ class FlowFiring {
 	private array $consumedStreamIds = [];
 
 	/**
+	 * Tokens this firing takes off each input place, when more than one.
+	 *
+	 * @var array<string, int>
+	 */
+	private array $tokensTaken = [];
+
+	/**
 	 * The engine's log entry for the step row.
 	 *
 	 * @var array
@@ -176,6 +183,35 @@ class FlowFiring {
 		$copy->consumedStreamIds = $consumedStreamIds;
 		return $copy;
 	}//end withConsumedStreamIds()
+
+	/**
+	 * A copy that takes this many tokens off each input place: every token
+	 * whose items the firing received, so none is left to fire again empty.
+	 *
+	 * @param array<string, int> $tokensTaken Place => tokens.
+	 *
+	 * @return self The copy.
+	 *
+	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 */
+	public function withTokensTaken(array $tokensTaken): self {
+		$copy = clone $this;
+		$copy->tokensTaken = $tokensTaken;
+		return $copy;
+	}//end withTokensTaken()
+
+	/**
+	 * The tokens this firing takes off an input place; at least one.
+	 *
+	 * @param string $place The input place.
+	 *
+	 * @return int The tokens.
+	 *
+	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 */
+	public function tokensTakenFrom(string $place): int {
+		return max(1, (int)($this->tokensTaken[$place] ?? 1));
+	}//end tokensTakenFrom()
 
 	/**
 	 * A copy recording the given log entry and whether work remains after it.

@@ -1129,7 +1129,8 @@
         "configKeys": {
             "returned": [
                 "mode",
-                "key"
+                "key",
+                "branchField"
             ]
         },
         "configForm": {
@@ -1145,6 +1146,12 @@
                     "label": "Key field",
                     "type": "text",
                     "help": "The field items are matched on. Needed for \"mergeByKey\" and \"unique\"; when two branches set the same field, the later branch wins."
+                },
+                {
+                    "key": "branchField",
+                    "label": "Branch field",
+                    "type": "text",
+                    "help": "Optional. A field each record gets with the branch it arrived over: the branch label of its edge, or the id of the step before. A record merged from several branches gets the list. Empty: the branch stays with the item only, where an anti-join reads it."
                 }
             ]
         },

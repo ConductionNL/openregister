@@ -203,6 +203,7 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 			'merge' => [$nodes . 'MergeNode', [
 				'mode' => ['text', false, null],
 				'key' => ['text', false, null],
+				'branchField' => ['text', false, null],
 			]],
 			'explode' => [$nodes . 'ExplodeNode', [
 				'path' => ['text', true, null],

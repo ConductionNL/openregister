@@ -86,7 +86,7 @@ class JoinNodeTest extends TestCase {
 		$this->assertSame(FlowInclusiveJoin::NODE_TYPE, $this->node->getId());
 		$this->assertSame(IFlowNodeTaxonomy::KIND_GATEWAY, $this->node->getKind());
 		$this->assertInstanceOf(IFlowSideEffectFree::class, $this->node);
-		$this->assertSame(['key'], $this->node->configKeys());
+		$this->assertSame(['key', 'branchField'], $this->node->configKeys());
 		$this->node->validateConfig([]);
 	}
 }

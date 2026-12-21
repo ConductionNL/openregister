@@ -235,10 +235,7 @@ class FlowItemPlacement {
 			// always backed by an unconsumed token (a firing clears its input
 			// places below), so what is already there is pending work, never a
 			// stale copy.
-			$placeItems[(string)$to] = array_merge(
-				($placeItems[(string)$to] ?? []),
-				$this->itemsForOutput(items: $firing->items, output: (string)$to)
-			);
+			$placeItems[(string)$to] = array_merge(($placeItems[(string)$to] ?? []), $this->landing(firing: $firing, place: (string)$to));
 		}
 
 		return $placeItems;
@@ -281,6 +278,28 @@ class FlowItemPlacement {
 
 		return $out;
 	}//end itemsForOutput()
+
+	/**
+	 * The items a firing lands on one output place, each recording the branch
+	 * it arrived over when the place belongs to a merge.
+	 *
+	 * @param ItemFiring $firing The firing.
+	 * @param string     $place  The output place.
+	 *
+	 * @return array The items.
+	 *
+	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function landing(ItemFiring $firing, string $place): array {
+		$branch = ($firing->branches[self::nodeOfPlace(place: $place)] ?? null);
+
+		return array_map(
+			static fn (array $item): array => FlowItems::onBranch(item: $item, branch: $branch),
+			$this->itemsForOutput(items: $firing->items, output: $place)
+		);
+	}//end landing()
 
 	/**
 	 * The node a place belongs to: the place itself, or the part before `#` for a join's edge place.
