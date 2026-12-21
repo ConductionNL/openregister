@@ -30662,3 +30662,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T09:25:59Z integriq-d1 HALTED
 - 2026-12-21T09:26:47Z dd-1 run-end 13m(sandbox clock) reason:other: coordinator pass + composer-advisories-1221 finished (15 PRs + openregister#16572) + one opencatalogi coverage link (#3823); the remaining opencatalogi scenarios need a Playwright stack that does not fit the rest of the hour lanes:coordinator,composer-advisories-1221,app-opencatalogi(#3823)
 - 2026-12-21T09:29:12Z env-portal-match-1220 (pool dd-3) NOTE portaliq beta.24 carries #4856+#4822+#4835: laptop deploy, then the 4 mijn-conduction PUTs listed in #4856. #4826 (commonground sign-in) READY, merges clean, checks queued since 08:46Z (portaliq runner queue is full: every run since 09:19Z queued).
+- 2026-12-21T09:30Z or-unit-U13 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
