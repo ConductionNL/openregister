@@ -2455,32 +2455,39 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$this->primeTableCatalogueForPairs(registerSchemaPairs: $registerSchemaPairs);
 
 		$batches = array_chunk($registerSchemaPairs, self::UNION_ARM_BATCH_SIZE);
+		$search  = new MagicUnionBatch(
+			query: $query,
+			registerSchemaPairs: $registerSchemaPairs,
+			textColumns: $textColumns,
+			withTotal: true,
+			pageKeysOnly: true
+		);
 
-		// One batch: the single-statement path, its page then read in full.
 		if (count($batches) <= 1) {
-			$rows = $this->runUnionBatch(
-				batch: new MagicUnionBatch(
-					query: $query,
-					registerSchemaPairs: $registerSchemaPairs,
-					textColumns: $textColumns,
-					withTotal: true,
-					pageKeysOnly: true
-				)
-			);
-			return $this->convertUnionRowsToEntities(rows: $this->unionPageInFull(rows: $rows, batches: $batches, query: $query));
+			return $this->convertUnionRowsToEntities(rows: $this->unionPageInFull(rows: $this->runUnionBatch(batch: $search), batches: $batches, query: $query));
 		}
 
-		// Many batches: each one answers the same question over its own arms,
-		// so each must over-fetch far enough that the merged set can serve the
-		// requested page. A batch that only fetched `limit` rows could not
-		// contribute row `offset + limit - 1` even when it owns it.
-		// Each batch's first statement carries the batch's total (a window
-		// count), so the search's total is their sum and no count pass runs;
-		// one batch that cannot tell its total leaves it to the caller.
+		return $this->convertUnionRowsToEntities(rows: $this->unionAcrossBatches(search: $search, batches: $batches));
+	}//end searchAcrossMultipleTablesWithUnion()
+
+	/**
+	 * The merged page of a search that spans several UNION batches.
+	 *
+	 * Each batch answers the same question over its own arms, so each must
+	 * over-fetch far enough that the merged set can serve the requested page.
+	 * Each batch's first statement carries the batch's total, so the search's
+	 * total is their sum; one batch that cannot tell its total leaves it to the caller.
+	 *
+	 * @param MagicUnionBatch $search  The query, every pair and the text columns of the search.
+	 * @param array           $batches The pairs split into batches.
+	 *
+	 * @return array Raw rows of the requested page.
+	 */
+	private function unionAcrossBatches(MagicUnionBatch $search, array $batches): array {
 		$rows  = [];
 		$total = 0;
 		foreach ($batches as $batch) {
-			foreach ($this->unionBatchRows(query: $query, registerSchemaPairs: $batch, textColumns: $textColumns) as $row) {
+			foreach ($this->unionBatchRows(query: $search->query, registerSchemaPairs: $batch, textColumns: $search->textColumns) as $row) {
 				$rows[] = $row;
 			}
 
@@ -2490,24 +2497,36 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$this->unionRowTotal = $total;
 
 		$rows = $this->unionPageInFull(
-			rows: $this->mergeUnionBatchRows(rows: $rows, query: $query, textColumns: $textColumns),
+			rows: $this->mergeUnionBatchRows(rows: $rows, query: $search->query, textColumns: $search->textColumns),
 			batches: $batches,
-			query: $query
+			query: $search->query
 		);
+		$this->logUnionMerged(search: $search, batchCount: count($batches), pageSize: count($rows));
 
+		return $rows;
+	}//end unionAcrossBatches()
+
+	/**
+	 * Log that a cross-batch union search was merged.
+	 *
+	 * @param MagicUnionBatch $search     The search.
+	 * @param int             $batchCount Number of batches.
+	 * @param int             $pageSize   Rows in the merged page.
+	 *
+	 * @return void
+	 */
+	private function logUnionMerged(MagicUnionBatch $search, int $batchCount, int $pageSize): void {
 		$this->logger->debug(
 			message: '[MagicMapper] Cross-batch union search merged',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'batchCount' => count($batches),
-				'pairCount' => count($registerSchemaPairs),
-				'pageSize' => count($rows),
+				'batchCount' => $batchCount,
+				'pairCount' => count($search->registerSchemaPairs),
+				'pageSize' => $pageSize,
 			]
 		);
-
-		return $this->convertUnionRowsToEntities(rows: $rows);
-	}//end searchAcrossMultipleTablesWithUnion()
+	}//end logUnionMerged()
 
 	/**
 	 * Run one UNION ALL batch and return its raw rows.
@@ -9822,7 +9841,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$deletedCount = $qb->executeStatement();
 		$this->objectIndex()?->resync(tableName: $tableName);
-		$this->logEmptied(context: array_merge($context, ['deletedCount' => $deletedCount]), hardDelete: $hardDelete);
+		$this->logEmptied(context: array_merge(['deletedCount' => $deletedCount], $context), hardDelete: $hardDelete);
 
 		return $deletedCount;
 	}//end emptyTable()
