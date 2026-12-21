@@ -320,3 +320,5 @@
 2026-12-21T04:49:36Z rn-3 end app-integriq green:main-ci-pending scenarios:n/a perf:0 sig:0 (integriq#4970)
 - 2026-12-21T04:49:36Z rn-3 run-end 25m reason:other: short run, one small PR; session stopped early lanes:app-integriq
 2026-12-21T04:54:26Z rn-4 start
+2026-12-21T04:54:57Z rn-4 end app-keepiq green:yes scenarios:n/a perf:0 sig:0
+- 2026-12-21T04:54:57Z rn-4 run-end 8m reason:other: only free app lanes had nothing small left (keepiq main green, no PRs to fix); stopped without taking another lane to avoid duplicate measurement-only passes lanes:app-keepiq
