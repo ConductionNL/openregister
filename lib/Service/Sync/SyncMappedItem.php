@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
  *
  * It is computed when asked, so it follows a mapping edited after the item was queued.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class SyncMappedItem {
 
@@ -60,7 +60,7 @@ class SyncMappedItem {
 	 *
 	 * @return array{mappedData: array<string, mixed>|null, mappingError?: string}
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function of(Source $source, SyncRecord $record): array {
 		try {
@@ -101,7 +101,7 @@ class SyncMappedItem {
 	 *
 	 * @throws ResolutionRefused 422 when the mapping fails.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function orRefused(ConflictCase $conflict): array {
 		$result = $this->of(source: $conflict->source, record: $conflict->record);

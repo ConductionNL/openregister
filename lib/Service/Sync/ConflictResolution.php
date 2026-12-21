@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use DateTime;
  *
  * A resolution writes as the caller, so the audit trail names the person who decided.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class ConflictResolution {
 
@@ -59,7 +59,7 @@ class ConflictResolution {
 	 *
 	 * @throws ResolutionRefused 409 when the record is no conflict, 422 for a bad action, 403 when the caller may not change the object.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function settle(ConflictCase $conflict, ResolutionAsk $ask): string {
 		$record = $conflict->record;
@@ -173,7 +173,11 @@ class ConflictResolution {
 	 * @return string|null
 	 */
 	private static function sideName(string|int|float|bool|array|null $side): ?string {
-		return is_string($side) === true ? $side : null;
+		if (is_string($side) === false) {
+			return null;
+		}
+
+		return $side;
 	}//end sideName()
 
 	/**

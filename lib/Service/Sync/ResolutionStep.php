@@ -55,6 +55,8 @@ final readonly class ResolutionStep {
 	 * @param array<string, mixed> $payload The object to write.
 	 *
 	 * @return HarvestedWrite
+	 *
+	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
 	public function writing(array $payload): HarvestedWrite {
 		return new HarvestedWrite(payload: $payload, local: $this->local);

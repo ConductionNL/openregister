@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
 /**
  * The local object behind a sync record: found without an audit entry, checked against the caller's rights, written as the caller.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class SyncLocalObjects {
 
@@ -61,7 +61,7 @@ class SyncLocalObjects {
 	 *
 	 * @return ObjectEntity|null
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function of(Source $source, SyncRecord $record): ?ObjectEntity {
 		$uuid = trim((string)$record->getObjectUuid());
@@ -87,7 +87,7 @@ class SyncLocalObjects {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function mayChange(Source $source, ?ObjectEntity $local): bool {
 		return $this->rights->mayChange(source: $source, local: $local);
@@ -101,7 +101,7 @@ class SyncLocalObjects {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function mayUpdateLinked(Source $source, SyncRecord $record): bool {
 		$local = $this->of(source: $source, record: $record);
@@ -117,7 +117,7 @@ class SyncLocalObjects {
 	 *
 	 * @return string The written object's uuid.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function write(Source $source, HarvestedWrite $write): string {
 		$saved = $this->import->objectService->saveObject(
