@@ -1130,3 +1130,9 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - TIP: unit runs here: phpunit-11 phar + temp vendor/autoload.php that BUILDS ITS OWN Composer ClassLoader (NC's 3rdparty loader is classmap-authoritative and never finds OCA\OpenRegister\*); `php ~/phpunit.phar --no-configuration --bootstrap tests/bootstrap-unit-local.php <file>`; whole tests/Unit/Service/Case errors for want of vendor JWadhams\JsonLogic (not a regression). A scenario-title grep over tests/ finds only 10 linkable-but-unlinked cases; classes-without-a-test (token not in any test file) was the better source: 16 left (7 *FieldTypes, ObjectSlugFillPlan, ChatProviderConfig needs LLPhant, CredentialsSharedWithCaller, ExampleSetPeoplePlan).
 - 2026-12-21T06:45:10Z rn-8 learniq#3520 MERGED (head eca2cd6, CI green incl. PHPUnit 9332/9332).
 - 2026-12-21T06:45:38Z rn-8 shillinq#4082 MERGED (head 2846a8b, CI green incl. PHPUnit 15827/15827). Left open of this run: decidiq#3133.
+
+## 2026-12-21T06:52:42Z rn-2 (sonnet, app-openregister) short pass
+- Goal 2: onto #16567 (feature/cov-app-openregister-1221-cc4), 1 push (3ed5ae05): EntityFieldTypeRegistrationTest covers the six untested *FieldTypes tables (Application, BulkJob, ExportRun, Flow, FlowTimer, FlowVersion): full-table registration, literal pins for the columns that matter (mutant rowCount integer->string -> red).
+- TRAP: a cast test through the setter proves nothing here: the entities use typed properties, so PHP coerces '42' to 42 whatever the registered type. Pin getFieldTypes() against literals instead.
+- TRAP: a full 'git fetch' of this state branch can hang for minutes (index-pack of a huge pack); use 'git fetch --depth=5 origin sig-pipeline/state' then 'git reset --hard FETCH_HEAD' before appending.
+- Left in the no-test list: CascadeProperty (readonly value object), ~30 *Interface files (nothing to test).
