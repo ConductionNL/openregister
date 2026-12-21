@@ -6150,6 +6150,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Quality/QualityAuditRefusedException[.]php$'
         - type: directory
+          value: 'lib/Service/Quality/QualityAuditRunner[.]php$'
+        - type: directory
           value: 'lib/Service/Quality/QualityAuditService[.]php$'
         - type: directory
           value: 'lib/Service/Quality/QualityAuditStores[.]php$'
@@ -7981,6 +7983,10 @@ deptrac:
           value: 'lib/Notifications/Service/Notification/ScheduledMessageStoreInterface[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/ScheduledMessageSweep[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/Notification/ScheduledMessageTrail[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/Notification/ScheduledSendMoment[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/SystemEntityChange[.]php$'
         - type: directory
