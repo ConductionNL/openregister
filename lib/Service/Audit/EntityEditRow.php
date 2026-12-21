@@ -65,7 +65,7 @@ final class EntityEditRow {
 	 * @psalm-param array{verb: string, changed: array<string, mixed>, organisation: string|null} $edit
 	 */
 	public function of(Schema|Register|OrganisationInterface $entity, array $edit): AuditTrail {
-		$cause = WriteCause::current();
+		$cause = (new WriteCause())->current();
 
 		$row = new AuditTrail();
 		$row->setUuid(Uuid::v4()->toRfc4122());

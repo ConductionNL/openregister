@@ -152,7 +152,7 @@ class SchemaTeardownKeptRowsTest extends TestCase {
 		$this->magicMapper->method('findAllInRegisterSchemaTable')->willReturnCallback(
 			fn (): array => [$this->plainRow, $this->otherRow]
 		);
-		$this->magicMapper->method('deleteAllIn')->willReturn(2);
+		$this->magicMapper->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'))->willReturn(2);
 
 	}//end setUp()
 
@@ -228,7 +228,7 @@ class SchemaTeardownKeptRowsTest extends TestCase {
 	 */
 	private function expectNothingTouched(): void {
 		$this->db->expects($this->never())->method('commit');
-		$this->magicMapper->expects($this->never())->method('deleteAllIn');
+		$this->magicMapper->expects($this->never())->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'));
 		$this->magicMapper->expects($this->never())->method('dropTable');
 		$this->schemaMapper->expects($this->never())->method('delete');
 		$this->auditTrailMapper->expects($this->never())->method('writeObjectEvent');

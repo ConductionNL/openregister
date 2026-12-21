@@ -20,11 +20,16 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Survivorship;
 
+use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Survivorship\MasterRecord;
+use OCA\OpenRegister\Service\Survivorship\GoldenRecordRequest;
 use OCA\OpenRegister\Service\Survivorship\SourceRecordResolver;
+use OCA\OpenRegister\Service\Survivorship\SurvivorshipResolver;
+use OCA\OpenRegister\Service\Survivorship\SurvivorshipTrustLookup;
+use OCA\OpenRegister\Service\Survivorship\TrustTierResolver;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -188,4 +193,75 @@ class SourceRecordResolverTest extends TestCase {
 		$this->assertSame('mdm', $descriptor['sourceRegister']);
 		$this->assertNull($this->resolver->reverseFkDescriptor([]));
 	}//end testReverseFkDescriptorExposesValidatedShape()
+
+	/**
+	 * The golden record of a reverse-FK master, recomputed from the source
+	 * objects that point at it: the source query feeds the survivorship
+	 * resolver, which picks the winner per attribute and cites it.
+	 *
+	 * @param array $pointing The source objects the reverse-FK query answers.
+	 *
+	 * @return array{goldenRecord: array, attributeProvenance: array}
+	 */
+	private function recompute(array $pointing): array {
+		$config = [
+			'sourceLink' => ['mode' => 'reverseFk', 'sourceSchema' => 'sourceRecord', 'referenceField' => 'currentMasterEntity'],
+			'sourceLinkField' => 'sources',
+			'goldenRecordField' => 'goldenRecord',
+			'provenanceField' => 'attributeProvenance',
+			'tierOrder' => ['discard', 'bronze', 'silver', 'gold'],
+			'defaultTier' => 'bronze',
+			'discardTier' => 'discard',
+			'freshnessAnchorField' => 'lastUpdated',
+		];
+		$this->objectService->method('findAll')->willReturn($pointing);
+		$trustRows = [
+			['entityType' => 'organisation', 'attribute' => 'name', 'sourceSystem' => 'crm', 'trustTier' => 'silver', 'effectiveFrom' => '2026-01-01'],
+			['entityType' => 'organisation', 'attribute' => 'name', 'sourceSystem' => 'kvk', 'trustTier' => 'gold', 'effectiveFrom' => '2026-01-01'],
+		];
+
+		return (new SurvivorshipResolver())->resolve(
+			request: new GoldenRecordRequest(
+				sourceRecords: $this->resolver->resolveSources(master: new MasterRecord(data: [], uuid: 'master-1'), config: $config),
+				config: $config,
+				trust: new SurvivorshipTrustLookup('organisation', $trustRows, new TrustTierResolver(), new DateTimeImmutable('2026-06-01'))
+			)
+		);
+	}//end recompute()
+
+	/**
+	 * Two source objects pointing at the master compete; the gold one wins
+	 * and the provenance names its source system and tier.
+	 *
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md#scenario-golden-record-is-projected-from-reverse-fk-sources
+	 *
+	 * @return void
+	 */
+	public function testAGoldenRecordIsProjectedFromItsReverseFkSources(): void {
+		$result = $this->recompute(
+			[
+				$this->entity(['currentMasterEntity' => 'master-1', 'sourceSystem' => 'crm', 'lastUpdated' => '2026-05-01', 'mappedAttributes' => ['name' => 'Acme']]),
+				$this->entity(['currentMasterEntity' => 'master-1', 'sourceSystem' => 'kvk', 'lastUpdated' => '2026-05-01', 'mappedAttributes' => ['name' => 'Acme BV']]),
+			]
+		);
+
+		$this->assertSame(['name' => 'Acme BV'], $result['goldenRecord']);
+		$this->assertSame(
+			['kvk', 'gold'],
+			[$result['attributeProvenance']['name']['sourceSystem'], $result['attributeProvenance']['name']['trustTier']]
+		);
+	}//end testAGoldenRecordIsProjectedFromItsReverseFkSources()
+
+	/**
+	 * A master no source object points at recomputes to an empty golden record, without an error.
+	 *
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md#scenario-master-with-no-linked-sources-yields-an-empty-golden-record
+	 *
+	 * @return void
+	 */
+	public function testAMasterNobodyPointsAtHasAnEmptyGoldenRecord(): void {
+		$result = $this->recompute([]);
+
+		$this->assertSame([[], []], [$result['goldenRecord'], $result['attributeProvenance']]);
+	}//end testAMasterNobodyPointsAtHasAnEmptyGoldenRecord()
 }//end class

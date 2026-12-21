@@ -38,20 +38,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use DateTime;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
-use OCA\OpenRegister\Db\FlowRunMapperInterface;
-use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Db\FlowVersionMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Repair\Support\EveryFlow;
-use OCA\OpenRegister\Service\Flow\FlowDefinitionPinInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -160,7 +155,7 @@ class BackfillFlowVersions implements IRepairStep {
 	 */
 	private function backfillOrWarn(Flow $flow, IOutput $output): ?array {
 		try {
-			return $this->backfillOne(flow: $flow);
+			return (new FlowVersionOneBackfill(container: $this->container))->backfill(flow: $flow);
 		} catch (Throwable $e) {
 			// One flow's failure must not cost the other flows their
 			// versions — an aborted loop here is the difference between
@@ -194,88 +189,4 @@ class BackfillFlowVersions implements IRepairStep {
 		}
 
 	}//end sweepOrphanedVersions()
-
-	/**
-	 * Version one flow and pin its in-flight runs.
-	 *
-	 * @param Flow $flow The flow.
-	 *
-	 * @return array{published: boolean, pinned: integer} What was done.
-	 *
-	 * @spec openspec/specs/flow-definition-versioning/spec.md
-	 */
-	private function backfillOne(Flow $flow): array {
-		$flowId = (string)$flow->getUuid();
-		$versions = $this->container->get(FlowVersionMapperInterface::class);
-
-		// Already versioned. Not "already run once" — the check is for any
-		// version row at all, so a flow that was drafted but never published
-		// is left as the draft its author made it.
-		if ($versions->highestVersion(flowUuid: $flowId) > 0) {
-			return ['published' => false, 'pinned' => 0];
-		}
-
-		$versions->insert($this->publishedVersionOne(flow: $flow, hash: $this->pinnedDefinition(flow: $flow)));
-
-		$flow->setVersion(1);
-		$flow->setLifecycleStatus(FlowVersion::STATUS_PUBLISHED);
-		$this->container->get(FlowMapperInterface::class)->update($flow);
-
-		$pinned = $this->container->get(FlowRunMapperInterface::class)
-			->pinUnversionedActive(flowUuid: $flowId, version: 1);
-
-		return ['published' => true, 'pinned' => $pinned];
-
-	}//end backfillOne()
-
-	/**
-	 * Store the flow's graph as a pinned definition.
-	 *
-	 * @param Flow $flow The flow.
-	 *
-	 * @return string The definition hash.
-	 *
-	 * @throws RuntimeException When the definition could not be stored.
-	 */
-	private function pinnedDefinition(Flow $flow): string {
-		$graph = [
-			'nodes' => ($flow->getNodes() ?? []),
-			'edges' => ($flow->getEdges() ?? []),
-			'limits' => ($flow->getLimits() ?? []),
-			'executionMode' => (string)($flow->getExecutionMode() ?? Flow::MODE_ASYNC),
-		];
-
-		$hash = $this->container->get(FlowDefinitionPinInterface::class)->pin(flow: $graph, flowId: (string)$flow->getUuid());
-		if ($hash === null) {
-			throw new RuntimeException('the definition could not be stored');
-		}
-
-		return $hash;
-	}//end pinnedDefinition()
-
-	/**
-	 * Version 1 of the flow, published, with the flow's ownership.
-	 *
-	 * @param Flow   $flow The flow.
-	 * @param string $hash The pinned definition's hash.
-	 *
-	 * @return FlowVersion The unsaved version row.
-	 */
-	private function publishedVersionOne(Flow $flow, string $hash): FlowVersion {
-		$version = new FlowVersion();
-		$version->setFlowUuid((string)$flow->getUuid());
-		$version->setVersion(1);
-		// PUBLISHED, not draft. Every one of these flows was live before the
-		// upgrade; delivering them as drafts would silently switch off every
-		// automation on the instance, which is the outage this step exists to
-		// prevent.
-		$version->setStatus(FlowVersion::STATUS_PUBLISHED);
-		$version->setDefinitionHash($hash);
-		$version->setOwner($flow->getOwner());
-		$version->setOrganisation($flow->getOrganisation());
-		$version->setPublishedAt(new DateTime());
-		$version->setCreated(new DateTime());
-
-		return $version;
-	}//end publishedVersionOne()
 }//end class

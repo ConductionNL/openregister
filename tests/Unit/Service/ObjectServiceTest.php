@@ -867,8 +867,8 @@ class ObjectServiceTest extends TestCase {
 
 		$this->objectEntityMapper
 			->expects($this->once())
-			->method('findStoredAcrossAllMagicTables')
-			->with(['uuid-a', 'uuid-b'], true)
+			->method('findStoredAcrossAllMagicTablesIncludingDeleted')
+			->with(['uuid-a', 'uuid-b'])
 			->willReturn([$entityA, $entityB]);
 
 		// The legacy per-uuid pre-delete find must NOT run for batch-resolved uuids.
@@ -934,7 +934,7 @@ class ObjectServiceTest extends TestCase {
 		$stored->setVersion('0.0.3');
 
 		$this->objectEntityMapper->method('findMultipleAcrossAllMagicTables')->willReturn([$slim]);
-		$this->objectEntityMapper->method('findStoredAcrossAllMagicTables')->willReturn([$stored]);
+		$this->objectEntityMapper->method('findStoredAcrossAllMagicTablesIncludingDeleted')->willReturn([$stored]);
 		$this->registerMapper->method('find')->willReturn($this->register);
 		$this->schemaMapper->method('find')->willReturn($this->schema);
 
@@ -958,7 +958,7 @@ class ObjectServiceTest extends TestCase {
 	 */
 	public function testDeleteObjectsFallsBackToPerUuidLookupWhenBatchMisses(): void {
 		$this->objectEntityMapper
-			->method('findStoredAcrossAllMagicTables')
+			->method('findStoredAcrossAllMagicTablesIncludingDeleted')
 			->willReturn([]);
 
 		$legacyEntity = new ObjectEntity();
@@ -1012,7 +1012,7 @@ class ObjectServiceTest extends TestCase {
 		$entityB->setSchema('2');
 
 		$this->objectEntityMapper
-			->method('findStoredAcrossAllMagicTables')
+			->method('findStoredAcrossAllMagicTablesIncludingDeleted')
 			->willReturn([$entityA, $entityB]);
 
 		$this->registerMapper->method('find')->willReturn($this->register);
