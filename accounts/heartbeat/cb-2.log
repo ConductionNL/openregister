@@ -37,3 +37,5 @@
 2026-12-21T12:50:19Z cb-2 end app-versioniq green:yes scenarios:covered 29->28 perf:0 sig:0
 2026-12-21T13:39:00Z cb-2 start
 2026-12-21T14:44:16Z cb-2 start
+2026-12-21T15:20:35Z cb-2 end app-shillinq green:main CI pending (no red seen) scenarios:n/a perf:0 sig:17 units (shillinq#4105)
+- 2026-12-21T15:20:35Z cb-2 run-end 36m reason:other: next app lane would not fit in the remaining minutes after the final full-suite run; lanes:app-shillinq
