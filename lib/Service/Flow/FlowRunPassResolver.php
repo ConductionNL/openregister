@@ -1,16 +1,7 @@
 <?php
 
 /**
- * Advance one queued run to wherever it can get to.
- *
- * Extracted from FlowRunWorker so the SAME code path serves both ways a run is
- * driven: the background worker draining the queue, and a synchronous run that
- * executes inline and answers with the finished run.
- *
- * That sharing is the point. A separate inline implementation would be a second
- * engine entry point that drifts — it would resolve the flow, the subject and
- * the payload seed slightly differently, and a flow would behave one way when a
- * human pressed Run and another way when cron picked it up.
+ * OpenRegister flow run pass resolver
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -113,13 +104,8 @@ final class FlowRunPassResolver {
 			return new stdClass();
 		}
 
-		$subject = $this->resolvers->resolveObject(
-			ref: new ObjectRef(
-				register: (string)$run->getSubjectRegister(),
-				schema: (string)$run->getSubjectSchema(),
-				id: (string)$run->getSubjectUuid()
-			)
-		);
+		$ref     = new ObjectRef(register: (string)$run->getSubjectRegister(), schema: (string)$run->getSubjectSchema(), id: (string)$run->getSubjectUuid());
+		$subject = $this->resolvers->resolveObject(ref: $ref);
 
 		// An object.deleted run can never re-resolve its subject; it walks
 		// the snapshot under `payload` instead (see FlowRun::hasDeletedSubjectSnapshot()).
