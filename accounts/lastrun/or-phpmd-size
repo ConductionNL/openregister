@@ -1,1 +1,1 @@
-2026-12-21T16:41:24Z cc-7 #16491 head 1d5938928 (batch 44, 2 pushes, non-draft): SourceService EC 57, DashboardService EC 64, MagicOrganizationHandler EC 62, ClassAliasMap EC 50, ContactService TMM 38, MigrateApprovalChainsToTasks TMM 43 -> ok; size 6 -> 0 on touched, phpmd 0; ApprovalRetirementSurfaceTest red fixed
+2026-12-21T18:48:46Z rn-7 #16491 batch 46: size 7->0 on RetentionService, CascadeRestoreService, AuthorizationService, AggregateReportPeriods, BaseImportRun, Search DashboardController

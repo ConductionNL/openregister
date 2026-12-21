@@ -52,3 +52,8 @@
 - 2026-12-21T16:19:17Z cb-4 run-end 33m reason:other: shillinq composer install took ~15 min of the run; budget used lanes:app-versioniq(released, nothing buildable),app-shillinq(#4106)
 2026-12-21T16:58:30Z cb-4 start
 2026-12-21T17:57:33Z cb-4 start
+2026-12-21T18:09:51Z cb-4 end app-keepiq green:promotion reds fixed by #2369 (open) scenarios:- perf:0 sig:6 units (#2374)
+2026-12-21T18:10:02Z cb-4 start app-filinq
+2026-12-21T18:30:15Z cb-4 end app-keepiq green:promotion reds fixed by #2369 (open) scenarios:- perf:0 sig:6 units (#2374)
+2026-12-21T18:30:15Z cb-4 end app-filinq green:promotion reds fixed in #3002 scenarios:- perf:0 sig:0
+- 2026-12-21T18:30:15Z cb-4 run-end 25m reason:other: state-branch fetch stalled (index-pack) for ~6 min, used a fresh shallow clone to push; filinq lane closed, remaining time left unused lanes:app-keepiq,app-filinq

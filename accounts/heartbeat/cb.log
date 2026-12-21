@@ -1952,3 +1952,10 @@
 2026-12-21T16:14:09Z cb-6 end app-buildiq green:yes scenarios:- perf:0 sig:1 unit
 - 2026-12-21T16:14:09Z cb-6 run-end 25m reason:context-full lanes:app-planninq,app-buildiq
 2026-12-21T17:19:15Z cb-7 start
+2026-12-21T17:59:42Z cb-7 end or-phpmd-size size: 4->0 (BrpPersonProvider, FileMapper, AuditQueryService on #16491)
+- 2026-12-21T17:59:42Z cb-7 run-end 41m reason:other: one lane worked the whole run (3 classes + ratchet follow-up pushed); stopping near the 45-minute mark lanes:or-phpmd-size
+2026-12-21T18:19:14Z cb-7 start
+2026-12-21T18:19:54Z cb-7 end perf-nextcloud-vue nothing buildable
+2026-12-21T18:51:58Z cb-7 end portal-boards-conduction-1220 portaliq#4890 READY (PtTickets list head), PtHome gaps measured
+- 2026-12-21T18:51:58Z cb-7 run-end 32m reason:other: lane milestone reached (PR READY + next board measured) near the 45m mark; a new lane would not fit lanes:perf-nextcloud-vue,portal-boards-conduction-1220
+- 2026-12-21T18:52:22Z cb-7 run-end 33m reason:other: correction of the earlier run-end line (that one said ~45m, it was 32m); next PtHome item (Volgende stap hex card, overview clientMaintenance display list with empty {changes}) needs the board PNG + a render, not doable well in the ~10 min left; noted in lastrun lanes:perf-nextcloud-vue,portal-boards-conduction-1220

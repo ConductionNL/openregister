@@ -427,3 +427,14 @@
 ## 2026-12-21T16:05:11Z cc-3 addendum
 - keepiq#2371 (feature/refactor-keepiq-cc3b-1221): FederatedShareService::create 50 -> 36 NLOC (resolveRecipient, shareableSource, newRow, withCiphertext), 27 mutants killed. keepiq#2372-ish (feature/refactor-keepiq-cc3c-1221, carries #2371): ShareSaveService::save 48 -> 40, write 55 -> 47, 9 mutants killed. All gate-122 ratchet 0 findings.
 - NEXT: ShareSaveService::write still 47 (history block needs a 3-param-free split), FederatedShareService::create 36, KeyGeneratorService::generateFromRegex (class split), PortalHandoverService::confirm 41, HoneyTripwireListener::trip.
+
+## 2026-12-21T18:10Z cb-4 (sonnet, app-keepiq)
+- Goal 1: main/promotion reds unchanged (#2360 reds phpstan + coverage guard are fixed by #2369, still open non-draft clean; #2370-#2373 also open clean). Nothing CONFLICTING.
+- Goal 4: keepiq#2374 (feature/refactor-keepiq-cb4b-1221 -> feature/refactoring, non-draft): HoneyTripwireListener::trip 46 -> routed match + tripSecretRead/tripLinkAccess/raise, AuditEntryMapper::applyFilters (EQUALITY_FILTERS table + applyDateRange), PrivilegedAccessService::approve 34 -> 11 (approvedWindow/storeApproval/approvalMetadata; reuse AccessWindow::rangeStrings or phpmd TooManyMethods trips at 26), DecryptService::rsaDecrypt (rsaBlocks, rawPrivateDecrypt), PortalHandoverService::confirm (assertConfirmable, announceConfirmed), DashboardService::set (encodeValue, persist, newSetting). All mutation-checked, gate-122 ratchet 0 findings vs origin/feature/refactoring.
+- NEXT (lizard nloc>31): CertificateAuthorityService::renewRoot 35 (class at 24 methods, phpmd limit 25: needs a collaborator), SecretService::fuzzyMatch 37 (class is huge), KeyGeneratorService::generateFromCharset 34 / generateFromRegex 45 (class split). Everything else is <= 31 NLOC now; next target is the NLOC>15 band (gate-122 counts NEW helpers only).
+- Tip: shallow clone has no merge base with origin/main; run the ratchet with --base-ref origin/feature/refactoring after committing.
+
+## 2026-12-21T18:10Z cb-4 (sonnet, app-keepiq)
+- keepiq#2374 (feature/refactor-keepiq-cb4b-1221 -> feature/refactoring, non-draft): HoneyTripwireListener::trip, AuditEntryMapper::applyFilters, PrivilegedAccessService::approve (reuse AccessWindow::rangeStrings or phpmd TooManyMethods trips at 26), DecryptService::rsaDecrypt, PortalHandoverService::confirm, DashboardService::set split; every split mutation-checked, gate-122 ratchet 0 findings vs origin/feature/refactoring. Promotion #2360 reds are fixed by #2369 (open, clean): merge it first.
+- NEXT (nloc>31): CertificateAuthorityService::renewRoot 35 (class at 24 methods, phpmd cap 25), SecretService::fuzzyMatch 37, KeyGeneratorService::generateFromCharset 34 / generateFromRegex 45 (need a class split).
+- Tip: a shallow clone has no merge base with origin/main; run the ratchet with --base-ref origin/feature/refactoring after committing.

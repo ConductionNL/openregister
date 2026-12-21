@@ -1,1 +1,1 @@
-2026-12-21T16:45:19Z cb-2 released conduction-boards-gap-1217: items 1+2 already on workspace-demo main; items 3/4 need a docker demo measure run, not started
+2026-12-21T18:49:38Z cc-8 no code: item 1 already on workspace-demo main (Shell -> /apps/dossiq/cases, PqCustomer/PtTicket have click steps), item 2 already in demos/conduction/snapshot/seed.sh:228-235 (menu.pinned launchpad,files,dossiq,pipelinq,calendar + topBarTitles); items 3/4 need ./demo up conduction + measure (start it in the background at run start; ~15 min)
