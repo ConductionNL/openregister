@@ -55,20 +55,24 @@ The endpoint `GET /api/objects/aggregations/{register}/{schema}/timeseries` SHAL
 - **WHEN** the client requests `?field=__totally_made_up`
 - **THEN** the response status SHALL be `400`
 - **AND** the response body SHALL include `{ error: "<message containing the field name>" }`
+- @e2e exclude a REST contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\AggregationTimeseriesRefusalScenarioTest::testAnUnknownFieldIsRefusedNamingIt
 
 #### Scenario: Sub-day interval against date-only field is rejected
 - **GIVEN** schema `meetings` with property `meetingDate: { type: string, format: date }`
 - **WHEN** the client requests `?field=meetingDate&interval=HOUR&from=...&to=...`
 - **THEN** the response status SHALL be `400`
 - **AND** the response body SHALL state that sub-day intervals require a `date-time` field
+- @e2e exclude a REST contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\AggregationTimeseriesRefusalScenarioTest::testASubDayIntervalOnADateOnlyFieldIsRefused
 
 #### Scenario: Missing `from`/`to` when `interval` is set
 - **WHEN** the client requests `?field=created&interval=DAY` with no `from` or `to`
 - **THEN** the response status SHALL be `400`
+- @e2e exclude a REST contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\AggregationTimeseriesRefusalScenarioTest::testAnIntervalWithoutItsBoundsIsRefused
 
 #### Scenario: Non-count metric without metricField
 - **WHEN** the client requests `?field=status&metric=sum`
 - **THEN** the response status SHALL be `400`
+- @e2e exclude a REST contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\AggregationTimeseriesRefusalScenarioTest::testANonCountMetricWithoutAMetricFieldIsRefused
 
 ### Requirement: The system SHALL apply row-level RBAC and multi-tenant filtering before bucketing
 
@@ -85,11 +89,13 @@ Every ad-hoc aggregation request SHALL execute against a row set that has alread
 - **WHEN** the client requests `?field=created&interval=DAY&from=...&to=...`
 - **THEN** the sum of `groups[*].value` SHALL be `10` (only tenant-a rows)
 - **AND** no tenant-b row SHALL be counted
+- @e2e exclude a REST contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationRunnerReadPermissionTest::testARegisterCascadeGrantCountsOrganisationlessRowsButNotAnotherOrganisation (strict: only the own organisation's row counts)
 
 #### Scenario: Forbidden schema returns 403
 - **GIVEN** the authenticated user lacks read permission on schema `applications`
 - **WHEN** the client requests `?field=status`
 - **THEN** the response status SHALL be `403`
+- @e2e exclude a REST contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationRunnerReadPermissionTest::testACallerWithoutReadIsRefused and OCA\OpenRegister\Tests\Unit\Controller\AggregationControllerTimeseriesTest::testReturns403WhenRunnerDeniesAccess
 
 ### Requirement: The system SHALL use a native time-bucket expression on every supported database and fall back to PHP only on unrecognised engines
 
@@ -105,6 +111,7 @@ When the database is none of the above (an engine OpenRegister does not natively
 - **GIVEN** the database is PostgreSQL
 - **WHEN** the client requests a DAY-bucketed series
 - **THEN** the response SHALL include `backend: "postgres"`
+- @e2e exclude SQL dialect output asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerNativeBucketTest::testPostgresPlatformStillEmitsDateTrunc
 
 #### Scenario: MySQL path annotates `backend: "mysql"` and emits DATE_FORMAT
 - **GIVEN** the database is MySQL
@@ -112,6 +119,7 @@ When the database is none of the above (an engine OpenRegister does not natively
 - **THEN** the response SHALL include `backend: "mysql"`
 - **AND** the emitted SQL SHALL contain `DATE_FORMAT` against the bucketed field with the matching format string
 - **AND** the bucket keys SHALL be ISO-8601-UTC strings matching what Postgres would have returned
+- @e2e exclude SQL dialect output asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerNativeBucketTest::testMysqlPlatformEmitsDateFormatWithBackticks
 
 #### Scenario: SQLite path annotates `backend: "sqlite"` and emits strftime
 - **GIVEN** the database is SQLite
@@ -119,12 +127,14 @@ When the database is none of the above (an engine OpenRegister does not natively
 - **THEN** the response SHALL include `backend: "sqlite"`
 - **AND** the emitted SQL SHALL contain `strftime` against the bucketed field with the matching format string
 - **AND** the bucket keys SHALL be ISO-8601-UTC strings matching what Postgres would have returned
+- @e2e exclude SQL dialect output asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerNativeBucketTest::testSqlitePlatformEmitsStrftimeWithDoubleQuotes
 
 #### Scenario: Unrecognised engine falls back to PHP
 - **GIVEN** the database is neither PostgreSQL nor MySQL nor SQLite (i.e. a hypothetical custom backend)
 - **WHEN** the client requests a DAY-bucketed series
 - **THEN** the response SHALL include `backend: "php-fallback"`
 - **AND** the bucket keys SHALL be ISO-8601-UTC strings matching what the native paths would have returned
+- @e2e exclude SQL dialect output asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerNativeBucketTest::testUnknownPlatformFallsBackToPhp
 
 ### Requirement: The aggregation primitive SHALL share a single execution helper across REST and GraphQL
 
@@ -175,16 +185,19 @@ The TTL SHALL be the existing 60-second class constant `AggregationCache::TTL`. 
 - **THEN** the response SHALL include `cached: true`
 - **AND** the underlying SQL SHALL NOT be executed
 - **AND** the `groups` (or `value`) field SHALL equal the first response's groups (or value)
+- @e2e exclude backend cache behaviour with no screen of its own; asserted by phpunit:Aggregation\AggregationRunnerAdhocCacheTest::testCacheHitFlipsCachedFlagAndSkipsDispatch and ::testCacheMissPopulatesCacheWithEnvelope
 
 #### Scenario: Differing query is a different cache entry
 - **GIVEN** the cache contains a result for `{field: 'created', interval: 'DAY', from: '2026-05-01', to: '2026-05-22'}`
 - **WHEN** the client issues a different request `{field: 'created', interval: 'HOUR', from: '2026-05-21', to: '2026-05-22'}`
 - **THEN** the response SHALL include `cached: false` and the underlying SQL SHALL be executed
+- @e2e exclude backend cache behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Aggregation\AggregationCacheTest::testDifferentAdhocQueriesProduceDifferentKeys
 
 #### Scenario: Filter-key reordering hits the same cache entry
 - **GIVEN** the cache contains a result for filter `{status: 'open', priority: 'high'}`
 - **WHEN** the client issues an otherwise-identical request with filter `{priority: 'high', status: 'open'}`
 - **THEN** the response SHALL include `cached: true`
+- @e2e exclude backend cache behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Aggregation\AggregationCacheTest::testAdhocKeyIsStableUnderQueryFilterReordering
 
 ### Requirement: The ad-hoc aggregation cache SHALL be invalidated on every object lifecycle event for the affected schema
 
@@ -197,11 +210,13 @@ The eviction granularity SHALL match the existing coarse-but-bounded approach: a
 - **WHEN** a new `applications` row is inserted (firing `ObjectCreatedEvent`)
 - **THEN** the next ad-hoc request for `(softwarecatalogus, applications, query=X)` SHALL include `cached: false`
 - **AND** the underlying SQL SHALL be re-executed against the now-updated row set
+- @e2e exclude backend cache behaviour with no screen of its own; asserted by phpunit:Listener\AggregationCacheEvictionBySlugTest::testInsertingARowEvictsTheAdhocCacheForTheSchema
 
 #### Scenario: Transitioning an object evicts the ad-hoc cache
 - **GIVEN** the cache contains an ad-hoc result for `(softwarecatalogus, applications, query=Y)`
 - **WHEN** an `applications` row transitions state (firing `ObjectTransitionedEvent`)
 - **THEN** the next ad-hoc request for `(softwarecatalogus, applications, query=Y)` SHALL include `cached: false`
+- @e2e exclude backend cache behaviour with no screen of its own; asserted by phpunit:Listener\AggregationCacheEvictionBySlugTest::testTransitioningAnObjectEvictsTheAdhocCache
 
 ### Requirement: The ad-hoc aggregation primitive SHALL be reachable in-process by a consuming PHP service
 
@@ -364,17 +379,20 @@ On PostgreSQL, MySQL and SQLite the categorical groupBy SHALL execute natively a
 - **THEN** the native path SHALL emit SQL containing `GROUP BY "vendor_id", "due_date_bucket"`
 - **AND** the result SHALL contain exactly the tuples `(V1,current)=150`, `(V1,30days)=200`, `(V2,current)=300`, `(V2,30days)=100`
 - **AND** each group row SHALL carry `keys: { vendorId: ..., dueDateBucket: ... }` and a numeric `value`
+- @e2e exclude aggregation runner behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerMultiFieldGroupByTest::testNativeTwoFieldGroupBySum
 
 #### Scenario: Single-field groupBy stays backward compatible
 - **GIVEN** the same dataset
 - **WHEN** an aggregation runs with `groupBy: { field: "vendorId" }`
 - **THEN** each group row SHALL carry a scalar `key` and a `value`
 - **AND** no group row SHALL carry a composite `keys` map
+- @e2e exclude aggregation runner behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerMultiFieldGroupByTest::testNativeSingleFieldGroupByIsBackwardCompatible
 
 #### Scenario: Native and PHP-fallback paths agree
 - **GIVEN** the same dataset and `groupBy: { fields: ["vendorId", "dueDateBucket"] }` with metric `sum(amount)`
 - **WHEN** the aggregation is computed once via the native-SQL path (`backend: "sqlite"`) and once via the PHP fallback (`backend: "php-fallback"`)
 - **THEN** the two grouped result sets SHALL contain the same tuples with the same values
+- @e2e exclude aggregation runner behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerMultiFieldGroupByTest::testNativeAndPhpFallbackAgree
 
 #### Scenario: Malformed multi-field groupBy is rejected
 - **WHEN** an `AggregationQuery` is built with `groupBy: ["vendorId", ""]` or `groupBy: ["vendorId", "vendorId"]`
@@ -399,11 +417,13 @@ interpolated raw into SQL.
 - **WHEN** a client requests `groupBy=status,type` with `metric=count`
 - **THEN** each returned group is keyed by both `status` and `type` and carries
   the count of objects in that combination.
+- @e2e exclude data-layer aggregation with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationRunnerMultiFieldGroupByTest::testNativeTwoFieldGroupByCount
 
 #### Scenario: Single-field shape is unchanged
 
 - **WHEN** a client requests `groupBy=status`
 - **THEN** the response shape is identical to the pre-change single-field shape.
+- @e2e exclude aggregation runner behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerMultiValueFilterTest::testGroupedSingleFieldSingleMetricResponseShapeIsByteIdentical
 
 ### Requirement: Multi-metric responses (REQ-AGG-102)
 
@@ -417,6 +437,7 @@ params MUST remain valid and map to a one-element metrics list.
 
 - **WHEN** a client requests `metrics=[{count},{sum,price}]` grouped by `status`
 - **THEN** each group carries both the count and the summed `price`.
+- @e2e exclude aggregation runner behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerMultiMetricTest::testNativeGroupedMultiMetricCarriesValuesMap
 
 ### Requirement: Cumulative time-bucket aggregates (REQ-AGG-103)
 
@@ -431,6 +452,7 @@ whether computed by a SQL window function or a PHP post-pass.
 - **WHEN** a client requests it with `cumulative=true`
 - **THEN** each bucket carries its own value and the running total up to and
   including that bucket.
+- @e2e exclude aggregation runner behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerCumulativeTest::testPhpFallbackComputesRunningTotal
 
 ### Requirement: Cross-dialect native time-bucket (REQ-AGG-104)
 
@@ -445,6 +467,7 @@ rather than emit incorrect SQL.
 - **GIVEN** the same objects loaded on Postgres, MySQL and SQLite
 - **WHEN** a monthly time-bucket aggregation runs on each
 - **THEN** the bucket boundaries and per-bucket counts are identical.
+- @e2e exclude aggregation runner behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationDateBucketAgreementTest::testThePhpPolyfillNamesTheBucket and Service\Aggregation\AggregationDateBucketAgreementTest::testSqliteNamesTheSameBucket
 
 ### Requirement: Timeseries result caching (REQ-AGG-105)
 
@@ -459,6 +482,7 @@ register+schema is written.
 - **WHEN** the same timeseries request is issued twice with no intervening write
 - **THEN** the first responds `X-OR-Cache: miss` and the second
   `X-OR-Cache: hit` with an identical body.
+- @e2e exclude a REST header with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\AggregationControllerTimeseriesTest::testASecondIdenticalRequestAnswersAHitWithTheSameBody and OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationRunnerAdhocCacheTest::testCacheHitFlipsCachedFlagAndSkipsDispatch
 
 ### Requirement: Multi-value and in-operator filters on the value path (REQ-AGG-106)
 
@@ -476,6 +500,7 @@ semantics.
 - **THEN** objects whose tags include `a` or `b` are counted (not a raw
   array-equality that matches none), and the `in` operator over a scalar field
   returns the any-of count rather than `0`.
+- @e2e exclude aggregation runner behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerMultiValueFilterTest::testNativeBareArrayFilterEmitsInPredicateAndCountsAnyOf and Service\Aggregation\AggregationRunnerMultiValueFilterTest::testPhpFallbackBareArrayFilterCountsAnyOfNotAllRows
 
 ### Requirement: Grouping on an array property counts each element
 
@@ -491,6 +516,7 @@ whose row cap applies.
 - **GIVEN** characters whose `items` property holds `[sword, rope]`, `[rope]` and `[]`
 - **WHEN** a client counts characters grouped by `items`
 - **THEN** the groups SHALL be `sword: 1`, `rope: 2` and `null: 1`, each key an element, never a JSON array
+- @e2e exclude aggregation runner behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationRunnerArrayGroupByTest::testGroupingOnAnArrayCountsEachDistinctElement
 
 ### Requirement: Aggregation filters accept the list endpoint's empty and filled syntax
 
@@ -505,10 +531,12 @@ reader's row-level access rules SHALL apply as for any other filter.
 - GIVEN five cases, two of them without an assignee
 - WHEN the grouped count runs with `assignee=IS NULL` (or `assignee[isnull]=true`)
 - THEN it counts the two unassigned cases, grouped as asked
+- @e2e exclude aggregation runner behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationRunnerMultiValueFilterTest::testPhpFallbackCountsEmptyAndFilledFieldsInEverySpelling and OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationRunnerMultiValueFilterTest::testNativeGroupedCountOverEmptyFieldsEmitsIsNull
 
 #### Scenario: the filled form
 - WHEN the count runs with `assignee=IS NOT NULL` (or `assignee[isnull]=false`)
 - THEN it counts the three assigned cases
+- @e2e exclude aggregation runner behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationRunnerMultiValueFilterTest::testPhpFallbackCountsEmptyAndFilledFieldsInEverySpelling and OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationRunnerMultiValueFilterTest::testNativeGroupedCountWithTheIsnullOperatorEmitsIsNotNull
 
 ### Requirement: A boolean filter counts what the list endpoint counts
 
@@ -531,6 +559,7 @@ properties, other text and the null checks SHALL be left as they came.
 - **GIVEN** a MySQL install where 4 of 19 objects have `isFinalStatus` true
 - **WHEN** a client asks the count with `filter[isFinalStatus]=true`
 - **THEN** the value is 4
+- @e2e exclude aggregation runner behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerMultiMetricTest::testABooleanFilterCountsWhatTheListCounts
 
 ### Requirement: An ungrouped figure runs as SQL on every supported database
 
@@ -557,18 +586,21 @@ otherwise the declaring schema. A field on a related schema MUST NOT be rejected
   schema `meeting` has a relation to (not a property of `meeting` itself)
 - **WHEN** the schema is saved
 - **THEN** the aggregation MUST be accepted with no `aggregation-filter-field-unknown` error
+- @e2e exclude schema validation with no screen of its own; asserted by phpunit:Search\Service\Aggregation\CrossSchemaTargetTest::testMeetingsOwnAggregationsValidate (the meeting schema's aggregations over Participant and ActionItem fields give no error)
 
 #### Scenario: A genuinely unknown field is still rejected
 - **GIVEN** schema `meeting` declares an aggregation whose filter references a field that is neither
   a property of `meeting` nor of any schema `meeting` relates to (a typo)
 - **WHEN** the schema is saved
 - **THEN** the aggregation MUST be rejected with an `aggregation-filter-field-unknown` error
+- @e2e exclude covered by tests/Unit/Search/Service/Aggregation/CrossSchemaTargetTest.php::testAGenuinelyUnknownFieldIsStillRejected (phpunit)
 
 #### Scenario: An explicit cross-schema `from` spec continues to validate as before
 - **GIVEN** an aggregation spec carrying a top-level `from` key naming a foreign schema slug
 - **WHEN** the schema is saved
 - **THEN** field-existence checks MUST continue to be skipped for that spec's filter/groupBy fields,
   unchanged from current behavior
+- @e2e exclude schema validation with no screen of its own; asserted by phpunit:Search\Service\Aggregation\CrossSchemaTargetTest::testAnExplicitFromIsUnaffected and Search\Service\Aggregation\AggregationAnnotationValidatorTest::testCrossSchemaSkipsFieldExistenceChecks
 
 #### Scenario: A previously-silently-discarded aggregation now runs
 - **GIVEN** schema `meeting` declares `quorumPercentage`/`actionItemCount` aggregations referencing
@@ -592,11 +624,13 @@ SHALL run on the PHP path.
 - **WHEN** an aggregation asks `max` of `deliveredAt`
 - **THEN** the value MUST be `2026-11-27T10:00:00+01:00`
 - **AND** `min` MUST be `2026-02-14`
+- @e2e exclude covered by tests/Unit/Service/Aggregation/AggregationRunnerDateExtremumTest.php::testMaxOfADateColumnIsTheLatestDateAsStored and tests/Unit/Service/Aggregation/AggregationRunnerDateExtremumTest.php::testMinOfADateColumnIsTheEarliestDateAsStored (phpunit)
 
 #### Scenario: Offsets count, text order does not
 - **GIVEN** values `2026-11-27T23:30:00-02:00` and `2026-11-28T00:30:00Z`
 - **WHEN** `max` is asked
 - **THEN** the value MUST be `2026-11-27T23:30:00-02:00` (01:30Z on the 28th)
+- @e2e exclude covered by tests/Unit/Service/Aggregation/AggregationRunnerDateExtremumTest.php::testDatesCompareAsPointsInTimeNotAsText (phpunit)
 
 ### Requirement: Aggregation reads can be asked in one request
 
@@ -627,6 +661,7 @@ sheddable under database pressure, like the reads it carries.
 - **GIVEN** a caller who may not aggregate schema `secret`
 - **WHEN** the batch carries a read of `secret` and a read of `lead`
 - **THEN** the first result SHALL be 403 and the second SHALL answer its value
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:Controller\AggregationControllerBatchTest::testAReadThatIsRefusedAnswersItsGetsRefusalAndTheOthersStillAnswer
 
 ### Requirement: A client can tell whether the batch is served
 
@@ -637,6 +672,7 @@ a client never posts it to one that does not.
 #### Scenario: the capability names the batch
 - **WHEN** a client reads the capabilities
 - **THEN** `openregister.platform.aggregationBatch` SHALL be true
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Capabilities\PlatformCapabilityTest::testTheAggregationBatchIsAdvertised
 
 ### Requirement: A shipped report SHALL be able to rely on a stable count-by aggregation
 
@@ -649,12 +685,14 @@ field. Objects with no value for the group field SHALL be one group with key `nu
 - **WHEN** a consuming app runs `count` grouped by `assignee` with filter `{ isFinalStatus: false }`
 - **THEN** the groups SHALL be `anna: 3` and `bart: 1`
 - **AND** the 2 cases without an assignee SHALL be one group with key `null`, not dropped
+- @e2e exclude aggregation runner behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationReportContractTest::testOpenCasesPerHandlerKeepTheUnassignedAsOneNullGroupNatively and OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationReportContractTest::testOpenCasesPerHandlerKeepTheUnassignedAsOneNullGroupInPhp
 
 #### Scenario: cases per area in a period
 - **GIVEN** register `dossiq`, schema `case`, with `district` and `startDate`
 - **WHEN** a consuming app runs `count` grouped by `district` with `from` and `to` on `startDate`
 - **THEN** only cases whose `startDate` falls in `[from, to)` SHALL be counted
 - **AND** cases without a `district` SHALL be one group with key `null`
+- @e2e exclude aggregation runner behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationReportContractTest::testCasesPerAreaInAPeriodCountOnlyTheHalfOpenPeriodNatively and OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationReportContractTest::testCasesPerAreaInAPeriodCountOnlyTheHalfOpenPeriodInPhp
 
 ### Requirement: The report contract SHALL keep its shape across releases
 
@@ -677,6 +715,7 @@ caller could not list.
 - **GIVEN** a user who may list only the cases of their own organisation
 - **WHEN** a report counts cases grouped by `assignee`
 - **THEN** the counts SHALL include only that organisation's cases
+- @e2e exclude aggregation runner behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationReportContractTest::testAnotherOrganisationsCaseIsNotCounted
 
 ### Requirement: The PHP fallback row cap is an administered setting
 
@@ -690,7 +729,9 @@ can force by varying a filter past the aggregation cache.
 - **GIVEN** `occ config:app:set openregister aggregationFallbackRowCap --value=50000 --type=integer`
 - **WHEN** a fallback read runs over 30 000 objects
 - **THEN** it SHALL read all 30 000 and SHALL NOT mark the answer `truncated`
+- @e2e exclude covered by tests/Unit/Service/Aggregation/AggregationJoinAndCompositeGroupByTest.php::testARaisedCapReadsPastTheDefaultWithoutTruncating (phpunit)
 
 #### Scenario: no setting
 - **WHEN** the setting is absent or below 1
 - **THEN** the cap SHALL be 10 000, or 1 for a value below 1
+- @e2e exclude aggregation runner behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationSourcesTest::testWithoutAppConfigTheCapIsTenThousand and OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationSourcesTest::testACapBelowOneReadsAsOne

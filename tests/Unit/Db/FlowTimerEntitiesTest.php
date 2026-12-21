@@ -103,6 +103,36 @@ class FlowTimerEntitiesTest extends TestCase {
 		self::assertNull($event->jsonSerialize()['created']);
 	}//end testSerialisationCarriesNoOverdueField()
 
+	/**
+	 * Neither the timer nor its subject (the task) has a column or setter that
+	 * could take overdue-ness, and a timer row that carries one is refused.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-no-writable-overdue-field-is-exposed
+	 *
+	 * @return void
+	 */
+	public function testNoWriteSurfaceAcceptsOverdueness(): void {
+		foreach ([new FlowTimer(), new \OCA\OpenRegister\Db\Task()] as $entity) {
+			foreach (array_keys($entity->getFieldTypes()) as $field) {
+				self::assertStringNotContainsStringIgnoringCase('overdue', (string)$field, $entity::class . ' stores ' . $field);
+			}
+
+			foreach (get_class_methods($entity) as $method) {
+				if (str_starts_with($method, 'set') === true) {
+					self::assertStringNotContainsStringIgnoringCase('overdue', $method, $entity::class . '::' . $method);
+				}
+			}
+		}
+
+		// A row or write that tries to carry it is refused, not silently kept.
+		try {
+			FlowTimer::fromRow(['uuid' => 't-1', 'state' => FlowTimer::STATE_ARMED, 'overdue' => 1]);
+			self::fail('a timer row carrying overdue must be refused');
+		} catch (\BadFunctionCallException $refused) {
+			self::assertSame('overdue is not a valid attribute', $refused->getMessage());
+		}
+	}//end testNoWriteSurfaceAcceptsOverdueness()
+
 	public function testTheFireLedgerClaimLosesQuietlyOnTheUniqueIndexAndRethrowsAnythingElse(): void {
 		$unique = $this->createMock(DbException::class);
 		$unique->method('getReason')->willReturn(DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION);

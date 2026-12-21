@@ -22,7 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Controller\Support;
 
+use DateTime;
 use OCA\OpenRegister\Search\Service\ActivityWindow;
+use OCA\OpenRegister\Search\Service\DashboardPeriod;
 
 /**
  * What one combined dashboard panels read covers: the register/schema scope with
@@ -44,4 +46,34 @@ final readonly class DashboardPanelRequest {
 		public ?string $till=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The window's scope over the chart's date range; an absent bound stays open.
+	 *
+	 * @return DashboardPeriod The period.
+	 *
+	 * @throws \Exception When a bound is not a date.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md
+	 */
+	public function period(): DashboardPeriod {
+		return $this->window->scope->during(from: $this->dateOrNull(value: $this->from), till: $this->dateOrNull(value: $this->till));
+	}//end period()
+
+	/**
+	 * A date from a Y-m-d bound, or null when there is none.
+	 *
+	 * @param string|null $value The Y-m-d bound.
+	 *
+	 * @return DateTime|null
+	 *
+	 * @throws \Exception When the value is not a date.
+	 */
+	private function dateOrNull(?string $value): ?DateTime {
+		if ($value === null) {
+			return null;
+		}
+
+		return new DateTime($value);
+	}//end dateOrNull()
 }//end class

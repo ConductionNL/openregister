@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Rbac\AnonymousEnvelope
  * @covers \OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware
  * @uses \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\AlertRecipientReach
  * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */

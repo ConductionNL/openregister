@@ -89,6 +89,9 @@ final class ExportProfileWriterTest extends TestCase {
 		return $schema;
 	}//end schema()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-the-monthly-aanlevering-has-a-fixed-shape
+	 */
 	public function testTheMonthlyAanleveringHasTheProfilesShapeNotTheSchemas(): void {
 		// The profile names four fields in an order the schema does not use, and
 		// omits two the object carries. The file follows the profile.

@@ -47,6 +47,11 @@ class SnippetSafetyTest extends TestCase {
 		return new ContentSnippetSource(fileId: 7, text: self::TEXT, anonymisedCopy: $anonymised, verdict: $verdict, published: $published, readableByCaller: $readable);
 	}
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-content-hit-quotes-only-a-clean-published-readable-anonymised-copy
+	 *
+	 * @return void
+	 */
 	public function testAPublishedCleanCopyIsQuotedWithTheTermMarked(): void {
 		$this->assertSame(
 			['source' => 'content', 'fileId' => 7, 'text' => 'de aanvraag voor de omgevings<mark>vergunning</mark> is afgewezen'],
@@ -54,24 +59,50 @@ class SnippetSafetyTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-content-hit-quotes-only-a-clean-published-readable-anonymised-copy
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-the-originals-text-never-appears
+	 *
+	 * @return void
+	 */
 	public function testAContentHitOnAnOriginalHasNoSnippet(): void {
 		$this->assertNull((new SnippetBuilder())->forContent(search: 'vergunning', source: $this->copy(anonymised: false)));
 	}
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-an-unpublished-or-unverified-copy-gives-no-snippet
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-content-hit-quotes-only-a-clean-published-readable-anonymised-copy
+	 */
 	public function testAnUnpublishedCopyHasNoSnippet(): void {
 		$this->assertNull((new SnippetBuilder())->forContent(search: 'vergunning', source: $this->copy(published: false)));
 		$this->assertNull((new SnippetBuilder())->forContent(search: 'vergunning', source: $this->copy(readable: false)));
 	}
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-content-hit-quotes-only-a-clean-published-readable-anonymised-copy
+	 *
+	 * @return void
+	 */
 	public function testALeakingVerdictHasNoSnippet(): void {
 		$this->assertNull((new SnippetBuilder())->forContent(search: 'vergunning', source: $this->copy(verdict: 'leaking')));
 		$this->assertNull((new SnippetBuilder())->forContent(search: 'vergunning', source: $this->copy(verdict: 'unverifiable')));
 	}
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-content-hit-quotes-only-a-clean-published-readable-anonymised-copy
+	 *
+	 * @return void
+	 */
 	public function testWithoutAVerdictNoContentSnippet(): void {
 		$this->assertNull((new SnippetBuilder())->forContent(search: 'vergunning', source: $this->copy(verdict: null)));
 	}
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-property-hit-quotes-that-property
+	 *
+	 * @return void
+	 */
 	public function testAPropertyHitIsQuoted(): void {
 		$snippet = (new SnippetBuilder())->forProperty(
 			search: 'Omgevingsvergunning',
@@ -82,6 +113,11 @@ class SnippetSafetyTest extends TestCase {
 		$this->assertSame(['source' => 'property', 'property' => 'titel', 'text' => '<mark>Omgevingsvergunning</mark> bouwen'], $snippet);
 	}
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-property-hit-quotes-that-property
+	 */
 	public function testAWriteOnlyPropertyIsNeverQuoted(): void {
 		$builder = new SnippetBuilder();
 		$object = ['bsn' => '999990019', 'geheim' => '999990019', 'naam' => 'Jan', 'notitie' => 'bsn 999990019'];

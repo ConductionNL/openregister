@@ -46,6 +46,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetExternalTask
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLock

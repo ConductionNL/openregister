@@ -94,6 +94,9 @@ class FlowTimerSweepTest extends TestCase {
 		return $this->mapper->insert($timer);
 	}//end seed()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-sweep-is-bounded-to-due-work-by-index-not-by-a-page-of-candidates
+	 */
 	public function testADueTimerBeyondTheBatchSizeIsStillReached(): void {
 		// 250 armed expiry timers that are NOT due, and one that is, with a batch of 200.
 		for ($i = 0; $i < 250; $i++) {
@@ -108,6 +111,9 @@ class FlowTimerSweepTest extends TestCase {
 		self::assertSame(['expiriesFired' => 1, 'rungsFired' => 0, 'taskTimeouts' => 0, 'truncated' => false, 'errors' => 0], $result);
 	}//end testADueTimerBeyondTheBatchSizeIsStillReached()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-counts-report-work-not-reads
+	 */
 	public function testCountsReportWorkNotReadsAndTruncationIsVisible(): void {
 		foreach (['a', 'b', 'c'] as $name) {
 			$this->seed('exp-' . $name, 'expiry', '2026-08-30 00:00:00');
@@ -127,6 +133,10 @@ class FlowTimerSweepTest extends TestCase {
 		self::assertSame(0, $result['errors']);
 	}//end testCountsReportWorkNotReadsAndTruncationIsVisible()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-suspended-term-is-not-overdue
+	 * @e2e flow-business-timers::a-suspended-term-is-not-overdue
+	 */
 	public function testASuspendedTimerIsNeverSelected(): void {
 		$this->seed('s-1', 'expiry', '2026-08-30 00:00:00', '2026-08-30 00:00:00', FlowTimer::STATE_SUSPENDED);
 		$this->service->expects(self::never())->method('fireExpiry');

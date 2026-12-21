@@ -374,6 +374,7 @@
   "lib/Kernel/Contracts/AgentMapperInterface.php",
   "lib/Kernel/Contracts/AlwaysMatchOverrideInterface.php",
   "lib/Kernel/Contracts/AnonymisationMethodsInterface.php",
+  "lib/Kernel/Contracts/AnonymousEvaluationContextInterface.php",
   "lib/Kernel/Contracts/AppContainerFinderInterface.php",
   "lib/Kernel/Contracts/AppEventWebhookListenerInterface.php",
   "lib/Kernel/Contracts/AppIdentity.php",
@@ -1303,14 +1304,14 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17900,
-  "Files": 266,
-  "Integrations": 1964,
-  "Kernel": 14032,
+  "Core": 17897,
+  "Files": 264,
+  "Integrations": 1960,
+  "Kernel": 14047,
   "Notifications": 888,
   "Platform": 0,
-  "Processes": 678,
-  "Search": 343
+  "Processes": 676,
+  "Search": 346
  },
  "kernel_files": [
   "lib/AppHost/Observability/MetricSample.php",
@@ -1645,6 +1646,7 @@
   "lib/Kernel/Contracts/AgentMapperInterface.php",
   "lib/Kernel/Contracts/AlwaysMatchOverrideInterface.php",
   "lib/Kernel/Contracts/AnonymisationMethodsInterface.php",
+  "lib/Kernel/Contracts/AnonymousEvaluationContextInterface.php",
   "lib/Kernel/Contracts/AppContainerFinderInterface.php",
   "lib/Kernel/Contracts/AppEventWebhookListenerInterface.php",
   "lib/Kernel/Contracts/AppIdentity.php",
@@ -2104,7 +2106,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16776,
- "total_loc": 577590,
+ "kernel_loc": 16791,
+ "total_loc": 577628,
  "violation_degree": 0.0019
 }

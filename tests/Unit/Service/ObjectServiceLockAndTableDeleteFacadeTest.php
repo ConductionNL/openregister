@@ -57,19 +57,17 @@ class ObjectServiceLockAndTableDeleteFacadeTest extends TestCase {
 		return $service;
 	}
 
-	public function testLockObjectForwardsTheRequestAndTheAdvisoryFlag(): void {
+	public function testLockObjectForwardsTheRequestWithItsAdvisoryFlag(): void {
 		$lock = $this->createMock(LockHandler::class);
 		$lock->expects($this->once())->method('lock')
 			->with(
-				new LockRequest(identifier: 'obj-1', process: 'import', duration: 600, runStep: new LockRunStep(runUuid: 'run-1', nodeId: 'node-1')),
-				advisory: true
+				new LockRequest(identifier: 'obj-1', process: 'import', duration: 600, runStep: new LockRunStep(runUuid: 'run-1', nodeId: 'node-1'), advisory: true)
 			)
 			->willReturn(['locked' => true]);
 
 		$result = $this->service($lock, $this->createMock(IAppContainer::class))
 			->lockObject(
-				request: new LockRequest(identifier: 'obj-1', process: 'import', duration: 600, runStep: new LockRunStep(runUuid: 'run-1', nodeId: 'node-1')),
-				advisory: true
+				request: new LockRequest(identifier: 'obj-1', process: 'import', duration: 600, runStep: new LockRunStep(runUuid: 'run-1', nodeId: 'node-1'), advisory: true)
 			);
 
 		$this->assertSame(['locked' => true], $result);
@@ -79,8 +77,7 @@ class ObjectServiceLockAndTableDeleteFacadeTest extends TestCase {
 		$lock = $this->createMock(LockHandler::class);
 		$lock->expects($this->once())->method('lock')
 			->with(
-				new LockRequest(identifier: 'obj-1', process: null, duration: null, runStep: new LockRunStep(runUuid: null, nodeId: null)),
-				advisory: false
+				new LockRequest(identifier: 'obj-1', process: null, duration: null, runStep: new LockRunStep(runUuid: null, nodeId: null), advisory: false)
 			)
 			->willReturn([]);
 
@@ -95,7 +92,7 @@ class ObjectServiceLockAndTableDeleteFacadeTest extends TestCase {
 		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->with(SchemaTeardownInterface::class)->willReturn($deletion);
 
-		$result = $this->service($this->createMock(LockHandler::class), $container)->deleteObjectsOfTable(new RegisterSchemaRef(7, 42), true);
+		$result = $this->service($this->createMock(LockHandler::class), $container)->hardDeleteObjectsOfTable(new RegisterSchemaRef(7, 42));
 
 		$this->assertSame(['deleted_count' => 1, 'deleted_uuids' => ['u'], 'schema_id' => 42], $result);
 	}

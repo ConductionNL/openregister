@@ -236,6 +236,28 @@ class ResetSchemaToShippedCommandTest extends TestCase {
 	}//end testTheRefusalNamesWhatIsNeeded()
 
 	/**
+	 * An empty part is refused with a reason even as an administrator, and
+	 * nothing is written; with no administrator named, likewise.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#scenario-no-part-named-or-no-administrator-named-means-no-reset
+	 *
+	 * @return void
+	 */
+	public function testNoPartNamedOrNoAdministratorNamedMeansNoReset(): void {
+		$tester = $this->tester();
+
+		$this->assertSame(1, $tester->execute(['schema' => 'learner-profile', 'part' => '', '--apply' => true, '--actor' => 'admin']));
+		$this->assertStringContainsString('name one part to reset', $tester->getDisplay());
+
+		$this->assertSame(1, $tester->execute(['schema' => 'learner-profile', 'part' => 'authorization.read', '--apply' => true]));
+		$this->assertStringContainsString('--apply needs --actor=UID of an administrator', $tester->getDisplay());
+
+		$this->assertSame(0, $this->writes);
+		$this->assertSame([], $this->actions);
+		$this->assertNull($this->active);
+	}//end testNoPartNamedOrNoAdministratorNamedMeansNoReset()
+
+	/**
 	 * A successful reset prints both values and the closing line naming the part, schema and actor.
 	 *
 	 * @return void

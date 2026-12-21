@@ -426,22 +426,42 @@ class ReferentialIntegrityService {
 	}//end logRestrictBlock()
 
 	/**
-	 * What a RESTRICT block records: how many blockers, the first blocker's schema and property, and why.
+	 * What a RESTRICT block records: how many blockers, the first blocker's schema and property, every
+	 * blocking schema with its count, and why.
 	 *
 	 * @param DeletionAnalysis $analysis The analysis containing blocker information.
 	 *
-	 * @return array{blockerCount: int, blockerSchema: mixed, blockerProperty: mixed, reason: string}
+	 * @return array{blockerCount: int, blockerSchema: mixed, blockerProperty: mixed, blockerSchemas: array<string, int>, reason: string}
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-restrict-block-with-multiple-blocking-schemas
 	 */
 	private static function restrictBlockChange(DeletionAnalysis $analysis): array {
 		return [
 			'blockerCount' => count($analysis->blockers),
 			'blockerSchema' => self::firstBlockerValue(blockers: $analysis->blockers, key: 'schema'),
 			'blockerProperty' => self::firstBlockerValue(blockers: $analysis->blockers, key: 'property'),
+			'blockerSchemas' => self::blockersPerSchema(blockers: $analysis->blockers),
 			'reason' => 'RESTRICT constraint prevents deletion',
 		];
 	}//end restrictBlockChange()
+
+	/**
+	 * How many blockers each blocking schema holds, by schema id ('unknown' for a blocker without one).
+	 *
+	 * @param array<int, array<string, mixed>> $blockers The blockers.
+	 *
+	 * @return array<string, int> Schema id to blocker count, in first-seen order.
+	 */
+	private static function blockersPerSchema(array $blockers): array {
+		$counts = [];
+		foreach ($blockers as $blocker) {
+			$schema          = (string)($blocker['schema'] ?? 'unknown');
+			$counts[$schema] = (($counts[$schema] ?? 0) + 1);
+		}
+
+		return $counts;
+	}//end blockersPerSchema()
 
 	/**
 	 * The value the first blocker holds under a key, or 'unknown'.
@@ -2140,7 +2160,7 @@ class ReferentialIntegrityService {
 	private function resolveCascadeTargets(array $cascadeTargets): array {
 		$uuids = array_values(array_unique(array_map(static fn (array $target): string => (string) $target['objectUuid'], $cascadeTargets)));
 		try {
-			return $this->storage->objectEntityMapper->findStoredAcrossAllMagicTables(uuids: $uuids, includeDeleted: false);
+			return $this->storage->objectEntityMapper->findStoredAcrossAllMagicTables(uuids: $uuids);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[ReferentialIntegrity] Batched cascade lookup failed; falling back to per-object deletes',

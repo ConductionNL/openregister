@@ -318,13 +318,14 @@ A retry that omits a field does not touch the persisted value — supports retry
 - **WHEN** an authorized caller PATCHes `{ "bases": null }`
 - **THEN** the row's `bases` MUST be `null`
 - **AND** `changedFields.bases` MUST be `{ "previous": ["uuid-a"], "new": null }`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\EntityRelationMapperUpdateDecisionMetadataTest::testAnExplicitNullClearsTheBasesAndAuditsBothValues
 
 #### Scenario: Explicit `bases: []` sets empty array
 
 - **GIVEN** an EntityRelation row with `bases: ["uuid-a"]`
 - **WHEN** an authorized caller PATCHes `{ "bases": [] }`
 - **THEN** the row's `bases` MUST be `[]` (empty array, not null)
-- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationMapperUpdateDecisionMetadataTest::testNullVsEmptyArrayBasesAreNotEqual; gap: starts from null not ["uuid-a"]; resulting [] not asserted
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationMapperUpdateDecisionMetadataTest::testNullVsEmptyArrayBasesAreNotEqual and phpunit:OCA\OpenRegister\Tests\Unit\Db\EntityRelationMapperUpdateDecisionMetadataTest::testAnExplicitEmptyListReplacesTheBasesWithAnEmptyList
 
 ### Requirement: The anonymise flow MUST honour `skipAnonymization`
 
@@ -369,6 +370,7 @@ The system MUST filter out relations where `skip_anonymization = true` from both
 - **THEN** R1's `skipAnonymization` MUST be `true`
 - **AND** R1's `anonymized` MUST remain `true` (the prior redaction is not undone)
 - **AND** the audit-trail records the skip flip but no un-redact event is fabricated
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\EntityRelationMapperUpdateDecisionMetadataTest::testSkippingAnAlreadyRedactedRelationKeepsItRedacted
 
 ### Requirement: OpenRegister MUST NOT validate that `bases` UUIDs resolve
 
@@ -662,6 +664,7 @@ The implementation MUST NOT concatenate chunk text into a single string for matc
 - **WHEN** the caller POSTs `{ "value": "s-Gravenhage", "type": "LOCATION", "wholeWord": true }`
 - **THEN** the regex engine MUST handle the boundary correctly per Unicode word-character semantics
 - **AND** no internal-server-error occurs from regex compilation
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\File\ChunkTextMatcherTest::testAPlaceNameWithApostropheAndHyphenIsAWholeWord
 
 ### Requirement: Catalogue lookup-or-create MUST use `(value, type)` as the dedup key
 
@@ -820,18 +823,21 @@ When ownership is `decider` for the relation's schema (from `x-openregister-revi
 - **GIVEN** a schema with ownership `decider` and supervisors `woo-coordinator`, and a name `j.devries` decided to redact under `5.1.2e`
 - **WHEN** reviewer `p.bakker`, who may write the document, changes it to release
 - **THEN** the change is refused, naming `j.devries` and the moment of the decision, and the relation is unchanged
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Decision\DecisionOwnershipTest::testASecondReviewerIsRefused and OCA\OpenRegister\Tests\Unit\Service\Decision\RelationDecisionServiceBehaviourTest::testAnOwnershipRefusalStopsBeforeAnyWrite
 
 #### Scenario: the coordinator may change it
 
 - **GIVEN** the same decision
 - **WHEN** a member of `woo-coordinator` changes it
 - **THEN** a new decision is stored with the coordinator as `decidedBy`, superseding the first, and the audit row of the relation records the change
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Decision\RelationDecisionServiceBehaviourTest::testACoordinatorChangingTheDecisionSupersedesItInTheirNameThroughTheAuditedWrite and OCA\OpenRegister\Tests\Unit\Db\EntityRelationMapperUpdateDecisionMetadataTest::testFlippingSkipEmitsAuditEntry
 
 #### Scenario: an undecided occurrence is open to any reviewer
 
 - **GIVEN** a relation with no decision
 - **WHEN** `p.bakker` decides it
 - **THEN** a decision object is stored with `p.bakker` as `decidedBy` and linked from the relation
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Decision\RelationDecisionServiceBehaviourTest::testAFirstDecisionRecordsARedactVerdictWithTrimmedNoteAndLinksItGuarded
 
 ### Requirement: A schema can hide one reviewer's decisions from another (REQ-ROD-002)
 
@@ -841,18 +847,22 @@ When `hideOthers` is on, every endpoint that returns entity relations (`gdprEnti
 - **GIVEN** `hideOthers` on and ten occurrences, four decided by `j.devries`
 - **WHEN** `p.bakker` opens the document's detections
 - **THEN** all ten are listed, the four show as already decided without the decision or its ground, and the other six are open
+- @e2e exclude an HTTP contract with no screen of its own (every relation read goes through DecisionVisibility::presentAll); asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Decision\DecisionVisibilityTest::testABlindSecondReviewListsAllTenAndHidesTheFourDecidedByAnother
+- @e2e exclude {a detections read with no screen of its own; asserted by phpunit:Service\Anonymisation\HiddenDecisionTest::testAnotherReviewersDecisionIsHidden (another reviewer's decided relation is listed with position but without decision or ground), testOnlyADecidedRelationUnderHideOthersIsMasked (undecided relations stay open) and testPresentAllMasksEachRelation (every listed relation is presented)}
 
 #### Scenario: hidden fields do not leak through another endpoint
 
 - **GIVEN** `hideOthers` on
 - **WHEN** a reviewer reads relations through any endpoint that returns them
 - **THEN** no response carries another reviewer's `decidedBy`, `decisionNote` or `bases`
+- @e2e exclude an HTTP contract with no screen of its own; every endpoint that returns relations presents them through DecisionVisibility (GdprEntitiesController show, FileEntityRelationsController index, EntityRelationsController update); asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\FileEntityRelationsControllerTest::testTheFileListingCarriesNoneOfAnotherReviewersDecision and OCA\OpenRegister\Tests\Unit\Service\Decision\DecisionVisibilityTest::testABlindSecondReviewListsAllTenAndHidesTheFourDecidedByAnother
 
 #### Scenario: a refused change under hideOthers names no one
 
 - **GIVEN** ownership `decider` with `hideOthers` on, and `j.devries` decided an occurrence
 - **WHEN** `p.bakker` tries to change that decision
 - **THEN** the answer is 403 `{error: "decision-owned", decision}` without `decidedBy` or `decidedAt`
+- @e2e exclude an HTTP contract (403 body) with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Decision\DecisionOwnershipTest::testUnderHideOthersTheRefusalNamesNoDecider
 
 ### Requirement: An assessment record can be limited to its author and a supervisor (REQ-ROD-003)
 
@@ -863,6 +873,7 @@ An object schema whose authorization block holds `update: ["@creator", "<group>"
 - **GIVEN** a fixture schema shaped like `wooAssessment` with `update: ["@creator", "woo-coordinator"]` and an assessment created by `j.devries`
 - **WHEN** `p.bakker` updates it
 - **THEN** the update is refused
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Authorization\AssessmentOwnershipTest::testASecondReviewerCannotEditTheFirstsAssessment
 
 ### Requirement: The placeholder TYPE label MUST be localized to the acting user's language
 
@@ -991,18 +1002,21 @@ The substitution map SHALL allow, per entity type, either the placeholder (the d
 - **GIVEN** `anonymisation.maskForms` sets IBAN to `last` with n 4
 - **WHEN** a PDF containing `NL91ABNA0417164300` is anonymised
 - **THEN** the output text reads `**************4300` at that place
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\File\MaskFormTest::testLastFourOfAnIban and phpunit:Service\File\PlaceholderGroundTest::testAMaskedValueCarriesItsGroundAfterIt
 
 #### Scenario: an e-mail address keeps its domain
 
 - **GIVEN** EMAIL set to `email-local`
 - **WHEN** `j.jansen@gemeente.nl` is anonymised
 - **THEN** the output reads `********@gemeente.nl`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\File\MaskFormTest::testEmailLocalPartIsMasked
 
 #### Scenario: a short value is never half shown
 
 - **GIVEN** PHONE set to `last` with n 4
 - **WHEN** a detected value of six characters is anonymised
 - **THEN** the placeholder is emitted instead of a mask
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\File\MaskFormTest::testAMaskThatWouldRevealTooMuchFallsBack and phpunit:Service\File\PlaceholderGroundTest::testAMaskThatShowsTooMuchKeepsThePlaceholder
 
 #### Scenario: a mask form is set from the file configuration page
 - **GIVEN** an administrator on the file configuration page
@@ -1024,9 +1038,11 @@ When an occurrence's `EntityRelation::$bases` holds one or more grounds, the emi
 - **GIVEN** a relation with `bases` null
 - **WHEN** it is anonymised
 - **THEN** the placeholder is `[PERSOON: 1]`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\PlaceholderGroundTest::testNoBasesKeepsThePlaceholder
 
 #### Scenario: the residual check still sees a leak
 
 - **GIVEN** an output holding `[PERSOON: 1; 5.1.2e]` and one unreplaced occurrence of the name
 - **WHEN** the residual check runs
 - **THEN** the unreplaced occurrence is reported and the placeholder is not
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\PlaceholderGroundTest::testTheResidualCheckParsesTheExtendedForm

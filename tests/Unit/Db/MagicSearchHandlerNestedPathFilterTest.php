@@ -205,6 +205,8 @@ class MagicSearchHandlerNestedPathFilterTest extends TestCase {
 	/**
 	 * The dotted key and the nested map the request layer rebuilds read the same path.
 	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-the-same-filter-from-php
+	 *
 	 * @return void
 	 */
 	public function testTheDottedAndTheNestedSpellingReadTheSamePath(): void {
@@ -355,4 +357,42 @@ class MagicSearchHandlerNestedPathFilterTest extends TestCase {
 		$this->assertSame(['1 = 0'], $this->applyObject(["dunning.current\nStage" => 'a']));
 		$this->assertSame(['1 = 0'], $this->applyObject(['dunning' => ["currentStage\n" => 'a']]));
 	}//end testASegmentWithATrailingNewlineIsRefused()
+	/**
+	 * `dunning.current'Stage=1` matches nothing and is reported as an ignored filter.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-path-segment-that-is-not-a-name
+	 *
+	 * @return void
+	 */
+	public function testANonNameSegmentMatchesNothingAndIsReportedIgnored(): void {
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
+		$this->captured = [];
+		$handler = $this->handler();
+
+		$method = new ReflectionMethod(MagicSearchHandler::class, 'applyObjectFilters');
+		$method->invoke($handler, new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $schema)), ["dunning.current'Stage" => '1']);
+
+		$this->assertSame(['1 = 0'], $this->captured);
+		$this->assertSame(["dunning.current'Stage"], $handler->getIgnoredFilters());
+	}//end testANonNameSegmentMatchesNothingAndIsReportedIgnored()
+	/**
+	 * A filter on a property the schema does not declare adds `1 = 0` and is reported as ignored.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-filter-on-non-existent-property-returns-empty-results
+	 *
+	 * @return void
+	 */
+	public function testAnUndeclaredPropertyMatchesNothingAndIsReportedIgnored(): void {
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
+		$this->captured = [];
+		$handler = $this->handler();
+
+		$method = new ReflectionMethod(MagicSearchHandler::class, 'applyObjectFilters');
+		$method->invoke($handler, new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $schema)), ['nonexistent' => 'somevalue']);
+
+		$this->assertSame(['1 = 0'], $this->captured);
+		$this->assertSame(['nonexistent'], $handler->getIgnoredFilters());
+	}//end testAnUndeclaredPropertyMatchesNothingAndIsReportedIgnored()
 }//end class

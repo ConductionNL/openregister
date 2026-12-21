@@ -54,6 +54,7 @@ The canonical form covers the flow attribution fields — the run, node and step
 - **WHEN** computing the hash for an audit trail entry
 - **THEN** the canonical JSON MUST include all entry fields except `hash` and `previousHash`
 - **AND** the JSON MUST use sorted keys and no whitespace (compact canonical form)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\AuditHashServiceTest::testGetCanonicalJsonExcludesHashFields
 
 #### Scenario: Flow attribution is covered by the hash
 @e2e exclude a tamper property needing a direct database edit of run/node/step that a browser cannot make; asserted by PHPUnit

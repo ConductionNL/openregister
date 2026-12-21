@@ -19,11 +19,13 @@ carries it without a second mechanism.
 - **WHEN** a flow with no `executionMode` property is triggered
 - **THEN** the run is queued
 - **AND** the triggering call returns without executing it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowTriggerExecutionModeTest::testAFlowWithoutAModeIsOnlyQueued
 
 #### Scenario: An invalid execution mode falls back to async
 
 - **WHEN** a flow declares an `executionMode` that is neither `async` nor `sync`
 - **THEN** the run is queued rather than refused
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowTriggerExecutionModeTest::testAnInvalidModeFallsBackToQueueing
 
 ### Requirement: An async flow queues
 
@@ -35,6 +37,7 @@ drain, which is the default and the behaviour of every flow before this change.
 - **WHEN** an `async` flow is triggered
 - **THEN** a run is persisted with status `queued`
 - **AND** the flow's steps have not been dispatched when the trigger returns
+- @e2e exclude {a trigger with no screen of its own; asserted by phpunit:Service\Flow\FlowTriggerExecutionModeTest::testAnAsyncFlowIsOnlyQueued (an async flow's run is queued and counted while executePass is never called) and phpunit:Service\Flow\FlowRunServiceTest::testAQueuedRunIsNotExecuted (a queued run is persisted with status queued and nothing of it runs)}
 
 ### Requirement: A sync flow executes inline
 

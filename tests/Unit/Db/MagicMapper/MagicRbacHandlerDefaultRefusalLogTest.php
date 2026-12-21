@@ -61,7 +61,7 @@ class MagicRbacHandlerDefaultRefusalLogTest extends TestCase {
 		$qb->method('createNamedParameter')->willReturn(':p');
 		$qb->method('createFunction')->willReturnArgument(0);
 
-		AnonymousEvaluationContext::run(
+		(new AnonymousEvaluationContext())->run(
 			static function () use ($handler, $qb, $schema): void {
 				$handler->applyRbacFilters((new RbacFilterCall(qb: $qb, schema: $schema))->forAction('read'));
 				$handler->applyRbacFilters((new RbacFilterCall(qb: $qb, schema: $schema))->forAction('read'));

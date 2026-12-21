@@ -33,7 +33,7 @@ class SearchProviderRegistrarTest extends TestCase {
 		);
 		$context->expects($this->never())->method('registerService');
 
-		SearchProviderRegistrar::register(context: $context);
+		(new SearchProviderRegistrar())->register(context: $context);
 
 		$this->assertSame(
 			[

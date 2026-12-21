@@ -248,9 +248,7 @@ final class FlowWiring {
 		self::registerRunContext(context: $context);
 		self::registerStepDispatcher(context: $context);
 		self::registerFieldRulesSource(context: $context);
-		foreach (self::BINDINGS as $contract => $service) {
-			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
-		}
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 
 		self::registerLifecycleState(context: $context);
 		self::registerTaskServices(context: $context);
@@ -383,7 +381,7 @@ final class FlowWiring {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private static function registerFieldRulesSource(IRegistrationContext $context): void {
-		DirectServiceAliases::alias(context: $context, alias: FieldRulesSourceInterface::class, target: StateFieldRuleResolver::class);
+		(new DirectServiceAliases())->alias(context: $context, alias: FieldRulesSourceInterface::class, target: StateFieldRuleResolver::class);
 	}//end registerFieldRulesSource()
 
 	/**

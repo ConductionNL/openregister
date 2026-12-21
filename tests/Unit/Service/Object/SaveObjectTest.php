@@ -1881,6 +1881,8 @@ class SaveObjectTest extends TestCase {
 	 * This is the case the guard exists for and could never express: before
 	 * run-scoped locking, ownership was the user alone, so a run executing as
 	 * `alice` was no obstacle to alice.
+	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#scenario-a-person-is-refused-while-a-run-holds-the-lock
 	 */
 	public function testFindAndValidateExistingObjectRefusesAPersonWhileARunHoldsTheLock(): void {
 		$runUuid = 'run-aaaaaaaa-0000-0000-0000-000000000001';

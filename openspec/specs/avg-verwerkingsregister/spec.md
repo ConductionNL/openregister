@@ -126,6 +126,7 @@ Every read, write, update, or delete operation on objects in schemas marked as c
 - **THEN** a single processing log entry MUST be created recording the bulk access
 - **AND** the entry MUST include `objectCount: 50` and the query parameters used
 - **AND** individual object UUIDs MUST be recorded if the result set is 100 or fewer objects
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ProcessingLogServiceTest::testALargeListReadNamesNoIndividualObjects and OCA\OpenRegister\Tests\Unit\Service\ProcessingLogServiceTest::testListReadCollapsesToOneEntry
 
 #### Scenario: Reject access without valid processing purpose (purpose-bound access control)
 - **GIVEN** schema `inwoners` has `requirePurposeBinding: true` enabled
@@ -579,11 +580,13 @@ Routes move accordingly: `/api/avg/inzage` → `/api/avg/access`, `/api/avg/port
 - **GIVEN** a non-admin authenticated user
 - **WHEN** they call any of `access`, `portability`, `erasure`, `rectification`, or `compliance`
 - **THEN** the response MUST be HTTP 403 with `{error}` and no DSAR work MUST be performed
+- @e2e exclude an admin API with no screen of its own; asserted by phpunit:Controller\DsarControllerBehaviourTest::testANonAdminIsRefused and Controller\DsarControllerBehaviourTest::testAGuestIsRefused
 
 #### Scenario: Inzage requires a subject
 - **GIVEN** an admin calls `access` (renamed from `inzage`) with no `subject`
 - **THEN** the response MUST be HTTP 422 with `{error: "`subject` query parameter is required"}`
 - **AND** a valid call MUST return `{subject, type, count, results}` from `DsarService::findObjectsForSubject()`
+- @e2e exclude an admin API with no screen of its own; asserted by phpunit:Controller\DsarControllerBehaviourTest::testASubjectIsRequired and Controller\DsarControllerBehaviourTest::testAccessDefaultsToExactModeWithoutAType
 
 #### Scenario: Erasure supports dry-run
 - **GIVEN** an admin calls `erasure` with `dryRun=true` for a subject with matches
@@ -595,6 +598,7 @@ Routes move accordingly: `/api/avg/inzage` → `/api/avg/access`, `/api/avg/port
 - **GIVEN** an admin calls `rectification` with `objectId=0` or empty `changes`
 - **THEN** the response MUST be HTTP 422
 - **AND** a valid call against a non-existent object MUST return HTTP 404 with `{error, objectId}`
+- @e2e exclude an admin API with no screen of its own; asserted by phpunit:Controller\DsarControllerBehaviourTest::testRectificationNeedsAnObjectId, Controller\DsarControllerBehaviourTest::testRectificationNeedsNonEmptyChanges and Controller\DsarControllerBehaviourTest::testRectificationReportsAMissingObject
 
 ### Requirement: The system MUST provide a detected-PII entity registry API
 
@@ -650,12 +654,14 @@ in the erase path, delete) every PII row.
 - **WHEN** `eraseObjectsForSubject($subject, dryRun: true)` is called
 - **THEN** the summary MUST report `matchedCount: 3` and an empty `erased` list
 - **AND** no object MUST be soft-deleted
+- @e2e exclude a service result with no screen of its own; asserted by phpunit:Service\DsarServiceGoldenTest::testDsarMatchesGolden (case 'erase dry run')
 
 #### Scenario: Erase soft-deletes with vergetelheid metadata
 - **GIVEN** an object referencing the subject and a non-dry-run erase
 - **WHEN** `eraseObjectsForSubject($subject)` runs
 - **THEN** each erased object MUST have its `deleted` metadata set with `reason: avg-vergetelheid` and the subject recorded
 - **AND** the erased entry MUST report the object's uuid, register, and schema
+- @e2e exclude a service result with no screen of its own; asserted by phpunit:Service\DsarServiceGoldenTest::testDsarMatchesGolden (case 'erase all')
 
 ### Requirement: DSAR write operations MUST attribute the audit trail to the configured processing activity
 
@@ -675,17 +681,20 @@ object payload and persist them under this attribution (Art 16 rectificatie).
 - **WHEN** `rectifyObjectForSubject($objectId, ['adres' => 'Nieuwstraat 1'])` is called
 - **THEN** the object payload MUST be merged with the new `adres` value (other fields preserved)
 - **AND** `setProcessingActivityId()` MUST be called with the resolved DSAR activity uuid before `update()`
+- @e2e exclude a service result with no screen of its own; asserted by phpunit:Service\DsarServiceGoldenTest::testDsarMatchesGolden (case 'rectify')
 
 #### Scenario: Unresolved activity does not block the write
 - **GIVEN** no `dsar_processing_activity` is configured and no `dsar`-coded activity exists
 - **WHEN** a DSAR erase or rectification runs
 - **THEN** `getDsarProcessingActivityUuid()` MUST return `null`
 - **AND** the write MUST still proceed (audit falls back to the schema/register annotation)
+- @e2e exclude a service result with no screen of its own; asserted by phpunit:Service\DsarServiceGoldenTest::testDsarMatchesGolden (cases 'erase no activity' and 'erase activity unresolved')
 
 #### Scenario: A missing object yields a null result, not an error
 - **GIVEN** an object id that does not exist
 - **WHEN** `rectifyObjectForSubject($missingId, $changes)` is called
 - **THEN** the method MUST return `null` rather than throwing
+- @e2e exclude a service result with no screen of its own; asserted by phpunit:Service\DsarServiceGoldenTest::testDsarMatchesGolden (case 'rectify missing')
 
 ### Requirement: Processing activities MUST be Art. 30(1)-complete, lifecycle-governed, and versioned via the audit trail (OR-PA-1)
 
@@ -713,16 +722,19 @@ log and audit entries but MUST NOT accept new attribution.
 - **GIVEN** an activity being saved with `rechtsgrond: "because-we-want-to"`
 - **WHEN** the save is processed
 - **THEN** the response MUST be HTTP 422 with a structured error naming `rechtsgrond` and listing the six permitted grounds
+- @e2e exclude a register save refusal with no screen of its own (the field is stored as legalBasis); asserted by phpunit:Db\VerwerkingsactiviteitMapperMigratedTest::testALegalBasisOutsideArticleSixIsRefusedListingTheSixGrounds and Controller\VerwerkingsactiviteitenControllerA24GoldenTest::testAnInvalidArgumentIsRefusedWith422AndOtherFailuresPropagate (a refusal is a 422 carrying its message)
 
 #### Scenario: Special-category processing requires an Art. 9 basis
 - **GIVEN** an activity being saved with `specialCategories: true` and an empty `specialCategoriesBasis`
 - **WHEN** the save is processed
 - **THEN** the save MUST be rejected with HTTP 422 naming the missing Art. 9 basis
+- @e2e exclude a register save refusal with no screen of its own; asserted by phpunit:Db\VerwerkingsactiviteitMapperMigratedTest::testBasisDocumentsAreRequiredAndStored and Controller\VerwerkingsactiviteitenControllerA24GoldenTest::testAnInvalidArgumentIsRefusedWith422AndOtherFailuresPropagate (a refusal is a 422 carrying its message)
 
 #### Scenario: Legitimate interest requires an assessment
 - **GIVEN** an activity being saved with `rechtsgrond: legitimate-interest` and no `legitimateInterestAssessment`
 - **WHEN** the save is processed
 - **THEN** the save MUST be rejected with HTTP 422
+- @e2e exclude a register save refusal with no screen of its own; asserted by phpunit:Db\VerwerkingsactiviteitMapperMigratedTest::testBasisDocumentsAreRequiredAndStored and Controller\VerwerkingsactiviteitenControllerA24GoldenTest::testAnInvalidArgumentIsRefusedWith422AndOtherFailuresPropagate (a refusal is a 422 carrying its message)
 
 #### Scenario: Mutating an active activity leaves a retrievable version trail
 - **GIVEN** an `active` activity with `bewaartermijn: P5Y`
@@ -771,11 +783,13 @@ fallback for dynamic attribution.
 - **WHEN** the register import runs on a fresh organisation
 - **THEN** the activity MUST exist in the platform verwerkingsregister in lifecycle `draft`, organisation-scoped
 - **AND** activation MUST require an explicit lifecycle transition by an authorised user
+- @e2e exclude a backend import path with no screen of its own; asserted by phpunit:Service\Gdpr\ProcessingCatalogueSeederTest::testASchemaBlockWithACodeIsSeededAsADraft and Service\Gdpr\ProcessingCatalogueSeederTest::testEveryCodeIsWrittenOnceFromEveryPlaceItCanBeDeclared
 
 #### Scenario: Re-import never overwrites privacy-officer edits
 - **GIVEN** a seeded activity whose `doelbinding` was amended and which was activated by the privacy officer
 - **WHEN** the app's register import runs again with the original catalogue text
 - **THEN** the existing activity MUST be left unmodified (matched by `code`, no field overwritten, no duplicate created)
+- @e2e exclude a backend import path with no screen of its own; asserted by phpunit:Service\Gdpr\ProcessingCatalogueSeederTest::testAnExistingActivityIsKeptAsItIs
 
 #### Scenario: Schema attribution stamps write audit entries
 - **GIVEN** a schema whose annotation sets `attribution.default` to a resolvable activity
@@ -787,6 +801,7 @@ fallback for dynamic attribution.
 - **WHEN** an object is read and then exported
 - **THEN** the read's processing-log entry MUST reference `act-a`
 - **AND** the export's entry MUST reference `act-b`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ProcessingLogServiceTest::testReadOnOptedInSchemaIsBuffered and Service\ProcessingLogServiceTest::testPerOperationExportAttribution
 
 #### Scenario: Malformed annotation rejected at save time
 - **GIVEN** a schema annotation whose catalogue entry has `rechtsgrond: "marketing"` or whose `logReads` is the string `"yes"`
@@ -798,6 +813,7 @@ fallback for dynamic attribution.
 - **WHEN** objects in that schema are mutated
 - **THEN** attribution MUST resolve exactly as before this change
 - **AND** the compliance check (`findUnannotatedSchemasWithPii`) MUST accept either annotation form as satisfying the attribution requirement
+- @e2e exclude {attribution with no screen of its own; asserted by phpunit:Db\AuditTrailMapperReadPathGoldenTest::testOutcomesMatchGolden (the write audit row of a mutation resolves the schema's, then the register's, legacy `x-openregister-processing-activity` to the activity uuid), Service\Gdpr\ProcessingAnnotationReaderTest::testTheLegacyShorthandAndItsPrecedence (the legacy key reads as attribution.default) and Service\AvgComplianceServiceGoldenTest::testASchemaCarryingTheAnnotationIsLeftOut plus testOnlyRowsWithoutAnyAttributionAreReported (the compliance check accepts the legacy key and the dialect's attribution.default alike)}
 
 ### Requirement: Reads of objects on opted-in schemas MUST produce processing-log entries (OR-PA-3)
 
@@ -823,17 +839,20 @@ Schemas without the opt-in MUST produce no read entries.
 - **WHEN** handler `jan` opens an object's detail via the UI
 - **THEN** a processing-log entry MUST be recorded with `action: read`, `actor: jan`, `channel: ui`, the object reference, and subject identifier `{idType: BSN, idValue: <bsn>}`
 - **AND** the entry MUST resolve to the activity's doelbinding and rechtsgrond
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ProcessingLogBsnReadScenarioTest::testReadingABsnBearingObjectIsLoggedAgainstTheAttributedActivity
 
 #### Scenario: No read logging without the opt-in
 - **GIVEN** a schema without `logReads`
 - **WHEN** objects in it are read and updated
 - **THEN** no processing-log entry MUST be created for the read
 - **AND** the update MUST still produce its attributed audit-trail entry
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ProcessingLogServiceTest::testNoLoggingWithoutOptIn (logReads false with an attribution: no entry is buffered or flushed) and Db\AuditTrailMapperAttributionTailTest::testAResolvedProcessingActivityIsStampedOnTheRow (the write's audit row carries the resolved processing activity)
 
 #### Scenario: Bulk list collapses to one entry
 - **GIVEN** an opted-in schema and a list query returning 50 objects
 - **WHEN** the query executes
 - **THEN** exactly one processing-log entry MUST be recorded with `objectCount: 50` and the per-object subject identifiers (result set ≤ 100)
+- @e2e exclude no screen of its own; asserted by phpunit:Service\ProcessingLogServiceTest::testListReadCollapsesToOneEntry
 
 #### Scenario: API-client access is logged with the client identity
 - **GIVEN** an external system reading an opted-in object with a bearer token
@@ -843,6 +862,7 @@ Schemas without the opt-in MUST produce no read entries.
 #### Scenario: Export is a distinct logged action
 - **WHEN** a user exports objects from an opted-in schema
 - **THEN** a processing-log entry with `action: export` MUST be recorded under the schema's export attribution
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ProcessingLogServiceTest::testPerOperationExportAttribution
 
 ### Requirement: Unattributed processing on logged schemas MUST fall back to a flagged fallback activity (OR-PA-4)
 
@@ -861,6 +881,7 @@ opted-in schema is ever silently unlogged.
 - **WHEN** a user reads an object in it
 - **THEN** the processing-log entry MUST reference the seeded fallback activity
 - **AND** the entry MUST NOT be dropped
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ProcessingLogServiceTest::testUnresolvedAttributionFallsBackAndIsNotDropped
 
 #### Scenario: The compliance surface shows the unclassified gap
 - **GIVEN** 17 fallback-attributed entries exist for register `procest`
@@ -882,6 +903,7 @@ list rendering.
 - **WHEN** a handler opens an opted-in object
 - **THEN** the object MUST load normally
 - **AND** the pending entries MUST be spooled and flushed when the backend recovers
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ProcessingLogServiceTest::testFlushIsFailSoft
 
 #### Scenario: Persistent flush failure is surfaced, not swallowed
 - **GIVEN** the spool retry has failed beyond the configured threshold
@@ -908,12 +930,14 @@ result, including the per-subject extract.
 #### Scenario: Entries cannot be modified or deleted via the app
 - **WHEN** any user, including an administrator, attempts to update or delete a processing-log entry through any API surface
 - **THEN** the request MUST be rejected (no such route / RBAC denial)
+- @e2e exclude the absence of a write route, no screen of its own; asserted by phpunit:Architecture\ProcessingLogIsReadOnlyOverHttpTest::testEveryProcessingLogRouteOnlyReads and Architecture\ProcessingLogIsReadOnlyOverHttpTest::testTheControllerHasNoWritingAction
 
 #### Scenario: Retention prune removes expired entries and logs its run
 - **GIVEN** retention configured at 3 years and entries older than that
 - **WHEN** the prune job runs
 - **THEN** the expired entries MUST be permanently removed
 - **AND** a record of the purge (period, count) MUST be produced
+- @e2e exclude {a background job with no screen of its own; asserted by phpunit:BackgroundJob\ProcessingLogRetentionJobTest::testTheDefaultKeepsThreeYears (cutoff three years back), BackgroundJob\ProcessingLogRetentionJobTest::testAPurgeIsRecordedWithPeriodAndCount (the purge record carries retention P3Y, cutoff and count 42) and Db\ProcessingLogMapperWritesAndCountsTest::testDeleteCreatedBeforeUsesAStrictCutoff (a hard delete on created < cutoff)}
 
 #### Scenario: Confidential-activity entries are FG-only
 - **GIVEN** entries attributed to an activity flagged `confidential` (e.g. fraud investigation)
@@ -969,6 +993,7 @@ HTTP 400; a period exceeding `processing_export_max_range_days`
 #### Scenario: Range and format validation
 - **WHEN** an export is requested with `format=docx`, or a per-subject extract spans 500 days against a 366-day maximum
 - **THEN** the responses MUST be HTTP 400 (unknown format) and HTTP 422 (range, naming the configured maximum) respectively
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Controller\VerwerkingsactiviteitenControllerA24GoldenTest::testTheAccountabilityReportRefusesAnUnknownOrUnbuiltFormat (docx 400) and Controller\ProcessingLogControllerA24GoldenTest::testTheExtractRefusesATooWideRangeWith422 (422 naming maxDays)
 
 ### Requirement: Register, log, and export surfaces MUST be admin-only by default with FG delegation and tenant isolation (OR-PA-8)
 
@@ -992,27 +1017,32 @@ own slice.
 - **GIVEN** an authenticated user in neither `admin` nor the privacy-officer group
 - **WHEN** they call a register write, the log-inquiry, or the per-subject export endpoint
 - **THEN** the request MUST be rejected with no data disclosed
+- @e2e exclude {an access rule with no screen of its own; asserted by phpunit:Controller\VerwerkingsactiviteitenControllerA24GoldenTest::testAnonymousAndNonAdminWritesAreRefusedWith403 (create, update and destroy answer 403 and nothing is written) and Controller\ProcessingLogControllerA24GoldenTest::testNeitherAdminNorPrivacyOfficerIsRefusedWith403 (the log inquiry and the per-subject extract answer 403 and the log is never read)}
 
 #### Scenario: Non-privileged user reads their organisation's activity catalog only
 - **GIVEN** an authenticated user in neither `admin` nor the privacy-officer group, whose active organisation is `A`
 - **WHEN** they list the processing activities, read one, or request the accountability report
 - **THEN** only the activities whose `organisationId` is `A` MUST be returned, with no log entry and no data of a data subject
 - **AND** without an active organisation they MUST be given an empty list and HTTP 404 on a single read
+- @e2e exclude {tenant scoping with no screen of its own; asserted by phpunit:Controller\ProcessingActivitiesScopeTest::testANonAdminListsTheActivitiesOfTheirActiveOrganisationOnly, Controller\ProcessingActivitiesScopeTest::testANonAdminReadsAnActivityOfTheirActiveOrganisation, Controller\ProcessingActivitiesScopeTest::testANonAdminWithoutAnActiveOrganisationIsGivenNothing (empty list, 404 on a read) and Controller\VerwerkingsactiviteitenControllerA24GoldenTest::testTheAccountabilityReportIsTenantScoped (the report for a member holds only their organisation's activity)}
 
 #### Scenario: Privacy-officer delegation
 - **GIVEN** a user in the configured privacy-officer group who is not an admin
 - **WHEN** they open the log inquiry and generate a per-subject extract
 - **THEN** both MUST succeed
+- @e2e exclude {an access rule with no screen of its own; asserted by phpunit:Controller\ProcessingLogControllerA24GoldenTest::testAPrivacyOfficerIsScopedToTheirFirstOrganisation (a non-admin in the FG group gets the log inquiry) and Controller\ProcessingLogControllerA24GoldenTest::testTheExtractWithinRange (the same user gets the per-subject extract, 200)}
 
 #### Scenario: App slice via register filter
 - **GIVEN** log entries from the procest and scholiq registers in one organisation
 - **WHEN** the inquiry is called with the procest register filter
 - **THEN** only entries from that register MUST be returned
+- @e2e exclude {a query filter with no screen of its own; asserted by phpunit:Controller\ProcessingLogControllerA24GoldenTest::testAPrivacyOfficerIsScopedToTheirFirstOrganisation (the register parameter reaches the mapper as the register_id filter) and Db\ProcessingLogMapperScopeGoldenTest::testEveryReadBuildsThePinnedQuery (a register_id filter is the eq(register_id) predicate of the query)}
 
 #### Scenario: Organisations are isolated
 - **GIVEN** two organisations sharing an instance
 - **WHEN** organisation A's privacy officer lists activities or log entries
 - **THEN** only organisation A's records MUST be returned, with no indication of organisation B's data
+- @e2e exclude {tenant scoping with no screen of its own; asserted by phpunit:Controller\ProcessingLogControllerA24GoldenTest::testAPrivacyOfficerIsScopedToTheirFirstOrganisation (the inquiry is scoped to the officer's organisation), Db\ProcessingLogMapperScopeGoldenTest::testAScopedReadRefusesOtherTenantsAndConfidentialEntries (the query carries organisation_id = that organisation) and Controller\ProcessingActivitiesScopeTest::testANonAdminListsTheActivitiesOfTheirActiveOrganisationOnly plus testANonAdminCannotReadAnActivityOfAnotherOrganisationTheyBelongTo (activities of another organisation are neither listed nor readable, 404)}
 
 ### Requirement: A bearer-gated VNG Logging Verwerkingen-shaped API MUST be exposed (OR-PA-9)
 
@@ -1051,12 +1081,14 @@ A read of an object whose schema opts in with `x-openregister-processing.logRead
 - **WHEN** user `medewerker-1` reads object `inwoner-123`
 - **THEN** a processing-log entry with action `read` and actor `medewerker-1` MUST be written
 - **AND** no audit `read` row is written
+- @e2e exclude {a read registration with no screen of its own; asserted by phpunit:Service\Interaction\ReadHistoryServiceTest::testAProcessingReadIsLoggedEvenWithAuditOff (audit off: the read is recorded and flushed to the processing log, no audit read row deferred) and Service\ProcessingLogServiceTest::testReadOnOptedInSchemaIsBuffered (the opted-in read becomes an entry with action read and the reading user as actor)}
 
 #### Scenario: the recent lens never reads the processing log
 
 - **GIVEN** a user whose reads are recorded only in the processing log because the audit trail is off
 - **WHEN** the user queries `_recent=true`
 - **THEN** the page is empty and `@self.lenses.recent.reason` is `audit-trail-disabled`
+- @e2e exclude {a query lens with no screen of its own; asserted by phpunit:Service\Interaction\ReadHistoryServiceTest::testAuditOffIsAnEmptyLensWithAReason (audit off: empty lens with reason audit-trail-disabled, neither the audit history nor the processing log touched) and Service\Object\SearchQueryHandlerPersonalLensesTest::testRecentLensWithAuditOffIsEmptyAndSaysWhy (the page is empty and carries the reason)}
 
 ### Requirement: A register import seeds every processing activity its schemas declare (REQ-PCS-001)
 
@@ -1068,12 +1100,14 @@ On register import the system SHALL write to the record of processing every acti
 - **WHEN** the register is imported
 - **THEN** the record of processing holds the 23 activities, each in status `concept`
 - **AND** the import result reports 23 created
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Gdpr\ProcessingCatalogueSeederTest::testASchemaBlockWithACodeIsSeededAsADraft and phpunit:Service\Gdpr\ProcessingCatalogueSeederTest::testEveryCodeIsWrittenOnceFromEveryPlaceItCanBeDeclared and phpunit:Service\Configuration\ImportHandlerProcessingCatalogueTest::testTheDeclaredActivitiesReachTheSeederAndItsCountsTheResult
 
 #### Scenario: A re-import leaves a privacy officer's edits alone
 
 - **GIVEN** a seeded activity the privacy officer renamed and published
 - **WHEN** the same register is imported again
 - **THEN** the activity keeps the officer's name and status, no duplicate is made, and the result reports it kept
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Gdpr\ProcessingCatalogueSeederTest::testAnExistingActivityIsKeptAsItIs
 
 ### Requirement: Processing-log entries MUST NOT be erased on request and MUST stay available to subject access until retention ends (OR-PA-10)
 
@@ -1094,6 +1128,7 @@ Legal MUST confirm it before this change is archived.
 - **GIVEN** processing-log entries exist for a data subject and their retention period has not ended
 - **WHEN** an erasure request for that subject is carried out
 - **THEN** those entries MUST stay stored, unchanged
+- @e2e exclude {a structural guarantee with no screen of its own; asserted by phpunit:Architecture\ProcessingLogLeavesOnlyByRetentionTest::testTheStoreRemovesEntriesByAgeOnly (the store offers no update and no per-subject removal) and Architecture\ProcessingLogLeavesOnlyByRetentionTest::testOnlyTheRetentionJobRemovesEntries (only the retention job removes entries; no other code touches the table)}
 
 #### Scenario: Subject access still returns the entries after an erasure request
 - **GIVEN** an erasure request for a data subject has been carried out and their entries are within retention
@@ -1104,6 +1139,7 @@ Legal MUST confirm it before this change is archived.
 - **GIVEN** an entry of a data subject whose erasure request was carried out earlier
 - **WHEN** the retention prune job runs after the retention period of that entry has ended
 - **THEN** the entry MUST be permanently removed, like any other expired entry
+- @e2e exclude {a background job with no screen of its own; asserted by phpunit:Architecture\ProcessingLogLeavesOnlyByRetentionTest::testTheStoreRemovesEntriesByAgeOnly (the one removal takes a cutoff only), Db\ProcessingLogMapperWritesAndCountsTest::testDeleteCreatedBeforeUsesAStrictCutoff (the delete has no subject condition, so an erased subject's entry goes like any other) and BackgroundJob\ProcessingLogRetentionJobTest::testTheDefaultKeepsThreeYears}
 
 ## Current Implementation Status
 - **Partial foundations:**

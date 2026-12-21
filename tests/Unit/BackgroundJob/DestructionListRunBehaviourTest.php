@@ -731,6 +731,7 @@ class DestructionListRunBehaviourTest extends TestCase {
 	 * warning names the location (REQ-IPC-004).
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#requirement-a-destruction-writes-a-restorable-copy-first-req-ipc-004
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-no-copy-no-destruction
 	 */
 	public function testNoCopyNoDestruction(): void {
 		$this->listObject('approved', [['uuid' => 'a']]);

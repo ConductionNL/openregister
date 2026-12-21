@@ -36,6 +36,8 @@ class DeletedMarkerTallyTest extends TestCase {
 	 * Two users emptied part of a register; one older row names no deleter.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-name-the-top-deleters-and-the-oldest-deletion-from-the-same-walk
 	 */
 	public function testMarkersAreCountedPerDeleterAndTheOldestIsKept(): void {
 		$tally = new DeletedMarkerTally(windows: ['week' => new DeletedFilter(deletedSince: new DateTimeImmutable('2026-10-05T00:00:00+00:00'))]);

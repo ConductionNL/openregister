@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\TwigFunctionsInstallerInterface;
 use OCA\OpenRegister\Kernel\Contracts\TwigSandboxFilters;
 use OCA\OpenRegister\Service\Vocabulary\CodedValueGuard;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Uid\UuidV4;
 use Twig\Environment;
 use Twig\Extension\SandboxExtension;
 use Twig\Loader\ArrayLoader;
@@ -213,7 +214,8 @@ class ComputedFieldHandler {
 		$policy = new SecurityPolicy(
 			allowedTags: [],
 			allowedFilters: self::SANDBOX_FILTERS,
-			allowedMethods: [],
+			// The UUID that generateUuid() returns is an object, so the sandbox must let it be printed.
+			allowedMethods: [UuidV4::class => ['__toString']],
 			allowedProperties: [],
 			allowedFunctions: self::SANDBOX_FUNCTIONS
 		);

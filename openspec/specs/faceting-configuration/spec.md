@@ -184,6 +184,7 @@ Facets MUST be calculated on the complete filtered dataset, ignoring pagination 
 - **WHEN** `getFacetsForObjects()` calculates facets
 - **THEN** it MUST remove `_limit`, `_offset`, `_page`, and `_facetable` from `$facetQuery` before calling `calculateFacetsWithFallback()`
 - **AND** facet bucket counts MUST reflect all 150 matching objects, not just the 30 on the current page
+- @e2e exclude covered by tests/Unit/Service/Object/FacetHandlerPagingStrippedTest.php::testFacetCountsReflectTheFullDatasetNotTheCurrentPage (phpunit)
 
 #### Scenario: Changing page does not alter facet counts
 - **GIVEN** a user navigates from page 1 to page 3
@@ -665,11 +666,13 @@ scope's cached facet responses reachable, and SHALL NOT clear the facet cache.
 - **THEN** the next facet read for that register and schema reports a bucket for
   that value
 - **AND** no administrator action and no TTL expiry is required first
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\FacetFreshnessTest::testAnObjectWriteIsVisibleInTheNextFacetRead
 
 #### Scenario: An emptied value loses its bucket
 
 - **WHEN** the last object carrying a facetable value is deleted
 - **THEN** the next facet read no longer offers that value as a bucket
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Object\FacetFreshnessTest::testAnEmptiedValueLosesItsBucket
 
 #### Scenario: A write to another schema costs no recomputation
 @e2e exclude whether schema A's facets were recomputed is internal; the page sees identical buckets either way

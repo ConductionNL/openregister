@@ -118,6 +118,7 @@ Every AppHost generic class SHALL be subclassable (no `final`, protected hook me
 - **WHEN** an authenticated user calls `setPreference('support-dialog-seen', '1')` then `getPreference('support-dialog-seen')` on a leaf app that adopted AppHost
 - **THEN** the value `'1'` is stored under the leaf app's `IConfig` user namespace with key `pref_support-dialog-seen` and returned as `{value: '1'}`
 - **AND** a subsequent `setPreference('support-dialog-seen', '')` clears it and returns `{value: null}`
+- @e2e exclude covered by tests/Unit/AppHost/BootstrapFactoryChainTest.php::testPreferencesControllerRoundTripsPerUserValue (phpunit)
 
 #### Scenario: User-scoped, no cross-user access
 
@@ -128,6 +129,7 @@ Every AppHost generic class SHALL be subclassable (no `final`, protected hook me
 
 - **WHEN** `Bootstrap::register($context, new LeafAdoption($appId, $options))` is called with all standard options enabled and every aliased factory is resolved through a container
 - **THEN** each factory produces a real generic instance — including `Controller\PreferencesController` → `GenericPreferencesController` — with no dangling reference to a non-existent class
+- @e2e exclude covered by tests/Unit/AppHost/BootstrapFactoryChainTest.php::testAllFactoriesResolveToRealClassesWithFullOptions (phpunit)
 
 ### Requirement: The app shell's boot reads ride along with the page
 
@@ -175,9 +177,11 @@ exceed 32768 bytes the key SHALL be left out. A guest page SHALL carry nothing.
 - **GIVEN** the reader stored no `pref_*` value
 - **WHEN** an OpenRegister page renders
 - **THEN** `user_preferences` is `{ values: {} }`
+- @e2e exclude {page boot data with no screen of its own; asserted by phpunit:Controller\Support\ShellBootReadsTest::testAReaderWithoutPreferencesGetsAnEmptyObjectSoEveryKeyReadsAsUnset (user_preferences is {"values":{}})}
 
 #### Scenario: Preferences past the size cap
 
 - **GIVEN** the reader's `pref_*` values exceed 32768 bytes together
 - **WHEN** an OpenRegister page renders
 - **THEN** the page carries no `user_preferences`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\Support\ShellBootReadsTest::testPreferencesPastTheSizeCapAreLeftOutSoTheAppAsksForEach

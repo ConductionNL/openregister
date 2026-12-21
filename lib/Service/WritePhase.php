@@ -43,7 +43,7 @@ final class WritePhase {
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md
 	 */
 	public static function count(string $event): void {
-		WritePhaseProbe::count(event: $event);
+		(new WritePhaseProbe())->count(event: $event);
 	}//end count()
 
 	/**
@@ -56,7 +56,7 @@ final class WritePhase {
 	 * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
 	 */
 	public static function stamp(string $label): void {
-		WritePhaseProbe::stamp(label: $label);
+		(new WritePhaseProbe())->stamp(label: $label);
 	}//end stamp()
 
 	/**
@@ -69,6 +69,6 @@ final class WritePhase {
 	 * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
 	 */
 	public static function mark(string $phase): void {
-		WritePhaseProbe::mark(phase: $phase);
+		(new WritePhaseProbe())->mark(phase: $phase);
 	}//end mark()
 }//end class

@@ -36,6 +36,8 @@ class SetFieldsNodeTest extends TestCase {
 	/**
 	 * The property the item model exists for: one configuration, applied to
 	 * every item, with no loop drawn by the author.
+	 *
+	 * @spec openspec/specs/flow-nodes/spec.md#scenario-one-configuration-reshapes-every-item
 	 */
 	public function testOneConfigurationIsAppliedToEveryItem(): void {
 		$out = $this->node->execute(new FlowNodeCall(

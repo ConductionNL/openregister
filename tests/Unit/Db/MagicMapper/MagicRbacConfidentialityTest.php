@@ -259,6 +259,8 @@ class MagicRbacConfidentialityTest extends TestCase {
 	/**
 	 * On a schema that declares no authorization, an anonymous caller sees nothing (rbac-default-authenticated).
 	 *
+	 * @spec openspec/specs/rbac-default-authenticated/spec.md#scenario-an-anonymous-caller-reads-nothing-from-an-unmarked-schema
+	 *
 	 * @return void
 	 */
 	public function testAnAnonymousCallerSeesNothingOnAnUnmarkedSchema(): void {

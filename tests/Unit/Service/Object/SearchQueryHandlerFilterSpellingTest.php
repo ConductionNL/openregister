@@ -170,4 +170,28 @@ class SearchQueryHandlerFilterSpellingTest extends TestCase {
 
 		$this->assertSame(['city' => 'Utrecht'], ($query['address'] ?? null));
 	}//end testANestedBracketFilterKeepsItsShape()
+	/**
+	 * PHP turns `@self.register` into `@self_register`; the query rebuilds the
+	 * nested `@self` block and a nested property path, and keeps `_` system
+	 * parameters as they are.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-query-parameter-deduplication-via-php-dot-to-underscore-fix
+	 *
+	 * @return void
+	 */
+	public function testUnderscoredDotKeysAreRebuiltAndSystemParametersKept(): void {
+		$query = $this->makeHandler(['address' => ['type' => 'object'], 'origin' => ['type' => 'string']])
+			->buildSearchQuery(
+				['@self_register' => '5', '@self_owner' => 'bob', '_limit' => '10', '_search' => 'x', 'address_city' => 'Utrecht'],
+				1,
+				777
+			);
+
+		$this->assertSame(['register' => '5', 'owner' => 'bob'], ($query['@self'] ?? null));
+		$this->assertSame(['city' => 'Utrecht'], ($query['address'] ?? null));
+		$this->assertSame('10', ($query['_limit'] ?? null));
+		$this->assertSame('x', ($query['_search'] ?? null));
+		$this->assertArrayNotHasKey('@self_register', $query);
+		$this->assertArrayNotHasKey('address_city', $query);
+	}//end testUnderscoredDotKeysAreRebuiltAndSystemParametersKept()
 }//end class
