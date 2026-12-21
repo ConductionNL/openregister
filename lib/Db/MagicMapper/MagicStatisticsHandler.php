@@ -98,18 +98,11 @@ class MagicStatisticsHandler {
 	private EmptyTables $emptyTables;
 
 	/**
-	 * Registers already fetched this request, keyed by id.
+	 * The registers and schemas behind the counted pairs, read once per request.
 	 *
-	 * @var array<int, Register>
+	 * @var MagicPairEntities
 	 */
-	private array $registerCache = [];
-
-	/**
-	 * Schemas already fetched this request, keyed by id.
-	 *
-	 * @var array<int, Schema>
-	 */
-	private array $schemaCache = [];
+	private MagicPairEntities $entities;
 
 	/**
 	 * Converts magic-table rows to ObjectEntity instances.
@@ -155,6 +148,7 @@ class MagicStatisticsHandler {
 			schemaTypeConverter: $schemaTypeConverter,
 		);
 		$this->emptyTables = new EmptyTables(db: $sql->db);
+		$this->entities    = new MagicPairEntities(catalog: $catalog, logger: $sql->logger);
 	}//end __construct()
 
 	/**
@@ -238,7 +232,7 @@ class MagicStatisticsHandler {
 				continue;
 			}
 
-			$table = $this->pairTable(ids: $ids);
+			$table = $this->entities->pairTable(ids: $ids);
 			if ($table !== null) {
 				$tables[$key] = $table;
 			}
@@ -246,21 +240,6 @@ class MagicStatisticsHandler {
 
 		return $tables;
 	}//end prefetchTables()
-
-	/**
-	 * One pair's register and schema through the request cache, or null when either cannot be read.
-	 *
-	 * @param array{0: int, 1: int} $ids The register id and the schema id.
-	 *
-	 * @return RegisterSchema|null
-	 */
-	private function pairTable(array $ids): ?RegisterSchema {
-		try {
-			return new RegisterSchema(register: $this->findRegisterCached(registerId: $ids[0]), schema: $this->findSchemaCached(schemaId: $ids[1]));
-		} catch (Exception $e) {
-			return null;
-		}
-	}//end pairTable()
 
 	/**
 	 * Run read-only statistics work that counts each register/schema pair at most once.
@@ -312,127 +291,6 @@ class MagicStatisticsHandler {
 		$this->magicTablesCache = null;
 		$this->pairIndex = null;
 	}//end forgetMagicTableList()
-
-	/**
-	 * Find a Register, reusing the entity within this request.
-	 *
-	 * Statistics walk every register/schema pair, and a caller that wants stats for N
-	 * registers calls getStatistics() N times — so the SAME register and schema rows were
-	 * re-fetched from the database over and over. On a dev instance with 76 registers and
-	 * 1,231 schemas that was ~2,500 redundant SELECTs to render one list.
-	 *
-	 * Registers and schemas do not change mid-request, so hold on to them.
-	 *
-	 * @param int $registerId The register id.
-	 *
-	 * @return Register The register entity.
-	 *
-	 * @spec exclude request-scoped identity cache; no behaviour change
-	 */
-	private function findRegisterCached(int $registerId): Register {
-		if (isset($this->registerCache[$registerId]) === false) {
-			$this->registerCache[$registerId] = $this->catalog->registers()->find(
-				$registerId,
-				_multitenancy: false,
-				_rbac: false
-			);
-		}
-
-		return $this->registerCache[$registerId];
-	}//end findRegisterCached()
-
-	/**
-	 * Load the registers of the given pairs that are not cached yet, in one query.
-	 *
-	 * Before, findRegisterCached() read them one by one (one query per register
-	 * of a pair walk). The rows are those find() returns with RBAC and multi-tenancy
-	 * off; a register the bulk read misses is still read on its own later.
-	 *
-	 * @param array<int, array{registerId: int|string, schemaId: int|string}> $pairs The register/schema pairs.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
-	 */
-	private function preloadRegisters(array $pairs): void {
-		$missing = $this->uncachedRegisterIds(pairs: $pairs);
-		if (count($missing) < 2) {
-			return;
-		}
-
-		try {
-			foreach ($this->catalog->registers()->findMultipleOptimized(array_values($missing)) as $id => $register) {
-				$this->registerCache[(int) $id] = $register;
-			}
-		} catch (Exception $e) {
-			// Each register is then read on its own, as before.
-			return;
-		}
-	}//end preloadRegisters()
-
-	/**
-	 * The register ids of the pairs that are not in the request cache yet.
-	 *
-	 * @param array<int, array{registerId: int|string, schemaId: int|string}> $pairs The register/schema pairs.
-	 *
-	 * @return array<int, int> The ids, keyed by themselves.
-	 */
-	private function uncachedRegisterIds(array $pairs): array {
-		$missing = [];
-		foreach ($pairs as $pair) {
-			$registerId = (int) $pair['registerId'];
-			if (isset($this->registerCache[$registerId]) === false) {
-				$missing[$registerId] = $registerId;
-			}
-		}
-
-		return $missing;
-	}//end uncachedRegisterIds()
-
-	/**
-	 * Read the schemas of the given pairs in one query.
-	 *
-	 * A walk over every pair otherwise reads each schema on its own (43 single
-	 * reads on the bundled registers, ~12 ms of GET /api/dashboard). A schema the
-	 * bulk read misses is read on its own, and a failed bulk read leaves every
-	 * schema to its own read.
-	 *
-	 * @param array<int, array{registerId: int|string, schemaId: int|string}> $pairs The register-schema pairs.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
-	 */
-	private function preloadSchemas(array $pairs): void {
-		try {
-			$this->catalog->schemas()->preloadUnfiltered(ids: array_values(array_unique(array_map('intval', array_column($pairs, 'schemaId')))));
-		} catch (Exception $e) {
-			$this->sql->logger->debug(message: '[MagicStatisticsHandler] Schema bulk read failed: '.$e->getMessage());
-		}
-	}//end preloadSchemas()
-
-	/**
-	 * Find a Schema, reusing the entity within this request.
-	 *
-	 * @param int $schemaId The schema id.
-	 *
-	 * @return Schema The schema entity.
-	 *
-	 * @see self::findRegisterCached() for why this cache exists.
-	 *
-	 * @spec exclude request-scoped identity cache; no behaviour change
-	 */
-	private function findSchemaCached(int $schemaId): Schema {
-		if (isset($this->schemaCache[$schemaId]) === false) {
-			$this->schemaCache[$schemaId] = $this->catalog->schemas()->find(
-				$schemaId,
-				_multitenancy: false,
-				_rbac: false
-			);
-		}
-
-		return $this->schemaCache[$schemaId];
-	}//end findSchemaCached()
 
 	/**
 	 * Count all objects in a register-schema table via the injected callback.
@@ -693,8 +551,7 @@ class MagicStatisticsHandler {
 	 * @return int
 	 */
 	private function countedTotal(array $pairs, array $matching): int {
-		$this->preloadRegisters(pairs: $pairs);
-		$this->preloadSchemas(pairs: $pairs);
+		$this->entities->preload(pairs: $pairs);
 		$prefetched = $this->walkPrefetch(matching: $matching, prefix: '');
 		$total      = 0;
 		foreach ($matching as $ids) {
@@ -836,8 +693,8 @@ class MagicStatisticsHandler {
 	 */
 	private function freshPairCount(array $ids): int {
 		try {
-			$register = $this->findRegisterCached(registerId: $ids[0]);
-			$schema = $this->findSchemaCached(schemaId: $ids[1]);
+			$register = $this->entities->findRegisterCached(registerId: $ids[0]);
+			$schema = $this->entities->findSchemaCached(schemaId: $ids[1]);
 
 			return $this->countObjectsInRegisterSchemaTable(register: $register, schema: $schema);
 		} catch (Exception $e) {
@@ -861,7 +718,7 @@ class MagicStatisticsHandler {
 			return [];
 		}
 
-		$statsMap = $this->emptySchemaStats(schemaIds: $schemaIds);
+		$statsMap = array_fill_keys($schemaIds, ['total' => 0, 'size' => 0]);
 
 		// Iterate all register-schema pairs and accumulate counts per schema.
 		foreach ($this->getAllRegisterSchemaPairs() as $pair) {
@@ -873,22 +730,6 @@ class MagicStatisticsHandler {
 
 		return $statsMap;
 	}//end getStatisticsGroupedBySchema()
-
-	/**
-	 * Every requested schema with empty stats.
-	 *
-	 * @param int[] $schemaIds The requested schema ids.
-	 *
-	 * @return array<int, array{total: int, size: int}> Map of schemaId => zero statistics.
-	 */
-	private function emptySchemaStats(array $schemaIds): array {
-		$statsMap = [];
-		foreach ($schemaIds as $schemaId) {
-			$statsMap[$schemaId] = ['total' => 0, 'size' => 0];
-		}
-
-		return $statsMap;
-	}//end emptySchemaStats()
 
 	/**
 	 * Count a pair whose schema is one of the requested ones.
@@ -925,7 +766,7 @@ class MagicStatisticsHandler {
 			$counts[$name] = ($counts[$name] ?? 0) + $pair['count'];
 		}
 
-		return $this->chartOf(counts: $counts);
+		return ['labels' => array_keys($counts), 'series' => array_values($counts)];
 	}//end getRegisterChartData()
 
 	/**
@@ -945,7 +786,7 @@ class MagicStatisticsHandler {
 			$counts[$name] = ($counts[$name] ?? 0) + $pair['count'];
 		}
 
-		return $this->chartOf(counts: $counts);
+		return ['labels' => array_keys($counts), 'series' => array_values($counts)];
 	}//end getSchemaChartData()
 
 	/**
@@ -965,8 +806,7 @@ class MagicStatisticsHandler {
 	private function countedPairs(RegisterSchemaFilter $filter): array {
 		$counted = [];
 		$pairs = $this->getAllRegisterSchemaPairs();
-		$this->preloadRegisters(pairs: $pairs);
-		$this->preloadSchemas(pairs: $pairs);
+		$this->entities->preload(pairs: $pairs);
 
 		// A chart still names an empty table's register and schema; it only skips the filtered count.
 		$matching = $this->matchingIds(pairs: $pairs, filter: $filter);
@@ -1013,17 +853,6 @@ class MagicStatisticsHandler {
 
 		return ['registerId' => $ids[0], 'schemaId' => $ids[1], 'register' => $register, 'schema' => $schema, 'count' => $count];
 	}//end countedPair()
-
-	/**
-	 * Chart data from counts by label, in label order of first appearance.
-	 *
-	 * @param array<string, int> $counts Count per label.
-	 *
-	 * @return array{labels: array<int, int|string>, series: array<int, int>}
-	 */
-	private function chartOf(array $counts): array {
-		return ['labels' => array_keys($counts), 'series' => array_values($counts)];
-	}//end chartOf()
 
 	/**
 	 * Convert a row of a magic table to an ObjectEntity; a row that fails is logged and skipped.

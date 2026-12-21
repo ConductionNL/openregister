@@ -6469,3 +6469,6 @@ Db/MagicMapper/MagicColumnVerification.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableSync.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableCacheState.php,,Db,,,,,Core
 Service/Task/TaskFieldValues.php,,Service,,,,,Processes
+Service/MappingCasts.php,,Service,,,,,Integrations
+Service/MappingDocumentCasts.php,,Service,,,,,Integrations
+Db/MagicMapper/MagicPairEntities.php,,Db,,,,,Core
