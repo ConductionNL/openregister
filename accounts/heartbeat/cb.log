@@ -1938,3 +1938,4 @@
 2026-12-21T14:14:02Z cb-7 start
 2026-12-21T14:15:45Z cb-8 end or-phpmd-size TooManyMethods: GitHubHandler 55->ok (findings -1); #16491 + 4 sibling conflicts resolved
 - 2026-12-21T14:15:45Z cb-8 run-end 52m reason:other: 50-minute budget used (DocumentProcessingHandler too large to start) lanes:or-phpmd-size
+2026-12-21T14:26:17Z cb-8 start
