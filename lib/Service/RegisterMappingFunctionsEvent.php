@@ -20,6 +20,13 @@
  * that failure surfaces as "unknown function" inside a mapping, far from the
  * registration site.
  *
+ * Every function has an OWNER: the app that contributes it, `openregister` for
+ * the engine's own. Function names share one namespace, so a second
+ * registration of a name is refused, its owners are recorded as a clash, and
+ * MappingService logs a warning naming them. The first registration is kept,
+ * and the engine's own names are reserved before any app contributes, so no
+ * app can replace a built-in function or another app's function by accident.
+ *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -39,13 +46,29 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use Closure;
 use OCP\EventDispatcher\Event;
+use ReflectionFunction;
 use Twig\TwigFunction;
 
 /**
- * Collects Twig functions contributed by other apps.
+ * Collects Twig functions contributed by other apps, each with its owner.
  */
 class RegisterMappingFunctionsEvent extends Event {
+
+	/**
+	 * The owner of OpenRegister's and Twig's own functions.
+	 *
+	 * @var string
+	 */
+	public const BUILT_IN_OWNER = 'openregister';
+
+	/**
+	 * The owner recorded when it cannot be read from the function's callable.
+	 *
+	 * @var string
+	 */
+	public const UNKNOWN_OWNER = 'unknown';
 
 	/**
 	 * The contributed functions.
@@ -62,17 +85,61 @@ class RegisterMappingFunctionsEvent extends Event {
 	private array $allowedNames = [];
 
 	/**
+	 * The owner of every known name: reserved and contributed.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $owners = [];
+
+	/**
+	 * Names registered more than once: name => every owner, the kept one first.
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	private array $clashes = [];
+
+	/**
+	 * Start the collection with the engine's own names reserved.
+	 *
+	 * @param array<int, string> $reservedNames The names the engine already has.
+	 *
+	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
+	 */
+	public function __construct(array $reservedNames = []) {
+		parent::__construct();
+		foreach ($reservedNames as $name) {
+			$this->owners[$name] = self::BUILT_IN_OWNER;
+		}
+	}//end __construct()
+
+	/**
 	 * Contribute one Twig function, and allowlist it for the sandbox.
 	 *
+	 * A name that is already known is not registered again: the clash and its
+	 * owners are recorded instead.
+	 *
 	 * @param TwigFunction $function The function to expose to mapping templates.
+	 * @param string|null  $owner    The contributing app; read from the callable's
+	 *                               `OCA\<App>\` namespace when omitted.
 	 *
-	 * @return void
+	 * @return bool True when the function was registered, false on a clash.
 	 *
-	 * @spec openspec/specs/flow-mapping/spec.md
+	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
 	 */
-	public function registerFunction(TwigFunction $function): void {
-		$this->functions[] = $function;
-		$this->allowedNames[] = $function->getName();
+	public function registerFunction(TwigFunction $function, ?string $owner = null): bool {
+		$name  = $function->getName();
+		$owner = $owner ?? self::ownerOf(function: $function);
+
+		if (isset($this->owners[$name]) === true) {
+			$this->clashes[$name]   = $this->clashes[$name] ?? [$this->owners[$name]];
+			$this->clashes[$name][] = $owner;
+			return false;
+		}
+
+		$this->owners[$name]  = $owner;
+		$this->functions[]    = $function;
+		$this->allowedNames[] = $name;
+		return true;
 
 	}//end registerFunction()
 
@@ -97,4 +164,73 @@ class RegisterMappingFunctionsEvent extends Event {
 	public function getAllowedNames(): array {
 		return $this->allowedNames;
 	}//end getAllowedNames()
+
+	/**
+	 * The owner of every known function name.
+	 *
+	 * @return array<string, string> Name => owner.
+	 *
+	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
+	 */
+	public function getOwners(): array {
+		return $this->owners;
+	}//end getOwners()
+
+	/**
+	 * The names registered more than once.
+	 *
+	 * @return array<string, array<int, string>> Name => every owner that registered it, the kept one first.
+	 *
+	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
+	 */
+	public function getClashes(): array {
+		return $this->clashes;
+	}//end getClashes()
+
+	/**
+	 * The app a function belongs to, read from its callable's class namespace.
+	 *
+	 * @param TwigFunction $function The function.
+	 *
+	 * @return string The app id in lower case, or `unknown`.
+	 */
+	private static function ownerOf(TwigFunction $function): string {
+		$parts = explode('\\', ltrim((string)self::callableClass(callable: $function->getCallable()), '\\'));
+		if (count($parts) > 2 && $parts[0] === 'OCA') {
+			return strtolower($parts[1]);
+		}
+
+		return self::UNKNOWN_OWNER;
+	}//end ownerOf()
+
+	/**
+	 * The class a callable belongs to.
+	 *
+	 * @param mixed $callable The function's callable.
+	 *
+	 * @return string|null The class name, or null for a plain function.
+	 */
+	private static function callableClass(mixed $callable): ?string {
+		if (is_array($callable) === true && isset($callable[0]) === true) {
+			if (is_object($callable[0]) === true) {
+				return $callable[0]::class;
+			}
+
+			return (string)$callable[0];
+		}
+
+		if ($callable instanceof Closure) {
+			return (new ReflectionFunction($callable))->getClosureScopeClass()?->getName();
+		}
+
+		if (is_string($callable) === true && str_contains($callable, '::') === true) {
+			return explode('::', $callable)[0];
+		}
+
+		if (is_object($callable) === true) {
+			return $callable::class;
+		}
+
+		return null;
+	}//end callableClass()
 }//end class
