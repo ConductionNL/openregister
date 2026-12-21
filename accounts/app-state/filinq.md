@@ -327,3 +327,9 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - Goal 4: filinq#2997 (feature/refactor-filinq-rn4-1221 -> feature/refactoring, non-draft): latestOf, DownloadAgreementGate::check, OcrRunService::run, ExtractionDuplicateLookup::hasEarlier, FieldPlacements::normalise, PhotoNormaliser::heicToJpeg split; full unit 10010 green, psalm/phpcs/phpmd clean. Two survivors turned into tests; one equivalent (FieldPlacements empty early return).
 - Next: VeraPdfReportParser::failedRules, DateExtractor::normalise, MailArchiveImportService::start (try block to helper), DisclosureDecisionContextBuilder::build.
 - TIP: composer-local install ~9 min in background; phpcs on tests shows positional-arg errors that are inherited (CI checks lib).
+
+## 2026-12-21T12:23:49Z rn-4 (sonnet) app-filinq, second part
+- filinq#2997 now holds 18 split units (list in the PR body); full unit 10013 green, psalm/phpcs/phpmd clean, all mutants killed (survivors turned into tests: SpreadsheetCodec stale-dependent boundaries, CvProfileParser word boundaries, MergeTagClassifier nested items, OcrRunService reason, RedactionReviewMarkRepository no-checkedAt).
+- Left on purpose: MailArchiveWorkspace::remove (a helper takes class complexity to 51, phpmd cap 50), SigningDelegationService::forUser empty-user guard is an equivalent mutant.
+- Next candidates: VeraPdfReportParser::failedRules, VeraPdfService::validateBytes (timing around the run), DocumentGuard::formatRefusal, DetectionProviderConfig::writesFor, DisclosureDecisionContextBuilder::build, MailArchiveImportService::start (try block to helper), FieldPlacements::box, NativeSigningProvider::assertionFor, OoxmlBlockStyleCodec::mergeRunProperties.
+- TIP: composer-local install ~9 min in the background; run unit with vendor/bin/phpunit -c phpunit-unit.xml (about 90 s full).
