@@ -544,3 +544,4 @@
 - Goal 4: dossiq#10144 (feature/refactor-units-dossiq-1220-cb4 -> feature/refactoring, non-draft): AppointmentController index/create (refuse() helper), CaseAssignmentController::release (forbidden() helper). Tests/Unit/Controller 3408 green, phpcs/phpmd clean, mutant killed.
 - Session note: dossiq needed add_repo (push); composer sandbox route took ~10 min.
 - Next: DossiqFlowNodeListener::handle, AskPersonExchange (6 units), DossiqAskPersonNode::__construct, BelplanController::update, CaseAccessLinkController::pause/guard.
+- 2026-12-20T23:55Z cc-1: dossiq#10142 merged after only its first 2 commits; the other 4 commits (EnsureCommittee ... settle) are in the follow-up PR from the same branch.
