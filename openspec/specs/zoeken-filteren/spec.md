@@ -1238,6 +1238,7 @@ SHALL be refused, never ignored.
 - GIVEN A1 is not readable for the caller under its schema's authorization
 - WHEN the same search runs
 - THEN B1 is not returned through A1
+- @e2e exclude query building with no screen of its own; asserted by phpunit:Service\Query\ReferencedRowFilterTest::testTheApplierAddsForwardBlocksWithTheReferencedSchemasOwnAccessPredicate (the referenced schema's own read predicate is inside the subquery) and Service\Query\RelatedRowAccessGoldenTest::testRenderRefusesAMissingAccessPredicate (no predicate, no subquery)
 
 ### Requirement: A camel-case property reads its snake-case column
 
@@ -1265,6 +1266,7 @@ The object query SHALL accept `_ref[<property>][<field>]` with a value, or with 
 - **GIVEN** a request whose applicant the caller may not read, living in Zuiddrecht
 - **WHEN** the caller lists requests with `_ref[aanvrager][woonplaats]=Zuiddrecht`
 - **THEN** that request is not returned
+- @e2e exclude query building with no screen of its own; asserted by phpunit:Service\Query\ReferenceFilterApplyTest::testARefBlockRunsAsTheForwardClauseOnTheReferencedSchema (the EXISTS subquery on the applicant carries the applicant schema's own read predicate, so an applicant the caller may not read matches nothing)
 
 #### Scenario: a misspelt field is refused
 

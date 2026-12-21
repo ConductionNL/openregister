@@ -94,6 +94,7 @@ assignee-addressed notification.
 - **WHEN** the offer verb succeeds
 - **THEN** all four members MUST receive the offer notification
 - **AND** no notification MUST name an assignee, because there is none
+- @e2e exclude recipient resolution with no screen of its own; asserted by phpunit:Notifications\Service\Notification\TaskPoolRecipientResolverTest::testAllFourMembersAndNobodyElse and Notifications\Service\Notification\TaskNotificationRulesTest::testTheOfferRuleGoesToThePoolAndNamesNoAssignee
 
 #### Scenario: Two outcomes on one state are separately addressable
 
@@ -101,6 +102,7 @@ assignee-addressed notification.
   action, both of which leave the task in the same terminal state
 - **WHEN** each action is performed on a different task
 - **THEN** each task MUST trigger only its own rule
+- @e2e exclude rule selection with no screen of its own; asserted by phpunit:Notifications\Service\Notification\NotificationTriggerMatcherTypeAwareTest::testTwoOutcomesOnOneStateAreSeparatelyAddressable
 
 ### Requirement: A binary decision is decidable from the notification
 
@@ -142,6 +144,7 @@ At most two decision actions SHALL be offered on one notification.
 - **THEN** the call MUST be denied
 - **AND** the task state MUST be unchanged
 - **AND** the denial MUST be recorded in the task audit
+- @e2e exclude a notification action replayed after a pool change, no screen of its own; asserted by phpunit:Service\Task\TaskDecisionActionAuthorityTest::testACallerRemovedFromThePoolIsDeniedAndAudited (control: testAPoolMemberMayStillClaim)
 
 #### Scenario: A rejection collects its mandatory comment
 
@@ -172,6 +175,7 @@ approve and reject buttons standing in anyone's notification list.
 - **WHEN** one member claims it
 - **THEN** the other three members' notifications MUST be withdrawn
 - **AND** the claiming member MUST retain an actionable notification
+- @e2e exclude notification bookkeeping with no screen of its own; asserted by phpunit:Listener\TaskNotificationListenerTest::testAClaimWithdrawsThePoolsNotificationsAndCarriesThePreviousHolder (the claim withdraws the task's notifications, then dispatches the claim) and Notifications\Service\Notification\TaskNotificationRulesTest::testTheAssignedRuleOffersExactlyApproveAndReject (the claim is one of the assigned rule's actions, addressed to the assignee with approve and reject)
 
 #### Scenario: A stale decision button loses to the recorded outcome
 
@@ -458,6 +462,7 @@ approval chain.
 - **THEN** the assignment MUST succeed and MUST be recorded in the audit
 - **AND** the task MUST appear in the assignee's inbox
 - **AND** the calendar failure MUST be logged naming the task
+- @e2e exclude needs a CalDAV backend that fails every write, which a browser cannot cause; asserted by phpunit:Service\Task\TaskCalendarOutageTest::testACalendarOutageDoesNotStopTheAssignment
 
 #### Scenario: A user with no task-capable calendar still gets tasks
 
@@ -522,6 +527,7 @@ interface is unreliable, and it leaks who else can act.
 - **WHEN** it is listed
 - **THEN** it MUST be shown with no assignee
 - **AND** a claim action MUST be offered
+- @e2e exclude inbox row shape asserted on the service; asserted by phpunit:Service\Task\TaskInboxServiceCanTest::testAPooledTaskIsListedAsClaimableNotAsAssigned
 
 #### Scenario: A verb the user cannot perform is not offered
 

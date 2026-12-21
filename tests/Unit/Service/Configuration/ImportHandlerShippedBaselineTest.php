@@ -31,7 +31,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use Exception;
-use GuzzleHttp\Client;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -42,7 +41,6 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ImportedSchemaLookup;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\SchemaImportOptions;
-use OCA\OpenRegister\Service\Configuration\UploadHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts;
 use OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator;
@@ -71,6 +69,13 @@ class ImportHandlerShippedBaselineTest extends TestCase {
 	 * @var array<int, array<string, mixed>>
 	 */
 	private array $recorded = [];
+
+	/**
+	 * Who each recorded baseline names: subject, app and app version.
+	 *
+	 * @var array<int, array{subject: string, app: string, appVersion: string}>
+	 */
+	private array $recordedBy = [];
 
 	/**
 	 * The live 0.3.0 portalPage: one kind.
@@ -133,6 +138,7 @@ class ImportHandlerShippedBaselineTest extends TestCase {
 			function (string $subject, ShippedDefinition $shipped): bool {
 				$definition = $shipped->definition;
 				$this->recorded[] = $definition;
+				$this->recordedBy[] = ['subject' => $subject, 'app' => $shipped->app, 'appVersion' => $shipped->appVersion];
 				return true;
 			}
 		);
@@ -240,4 +246,27 @@ class ImportHandlerShippedBaselineTest extends TestCase {
 		$this->assertCount(1, $this->recorded, 'the baseline is recorded once the write succeeded');
 		$this->assertSame(self::SHIPPED['kind']['enum'], $this->recorded[0]['properties']['kind']['enum']);
 	}//end testASuccessfulWriteRecordsTheBaselineAfterIt()
+	/**
+	 * Spec scenario: an app's import keeps the shipped definition, naming the app and the app version it shipped with.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#scenario-the-shipped-definition-is-kept
+	 *
+	 * @return void
+	 */
+	public function testTheShippedDefinitionIsKeptNamingTheAppAndItsVersion(): void {
+		$this->schemaMapper->method('updateFromArray')->willReturnCallback(
+			fn (int $id, array $object): Schema => $this->stored()
+		);
+
+		$this->handler(baseline: null)->importSchema(
+			definition: new ImportedSchemaLookup(
+				data: $this->incoming(version: '0.4.1'),
+				options: new SchemaImportOptions(appId: 'portaliq', version: '0.56.1')
+			),
+			slugsAndIdsMap: []
+		);
+
+		$this->assertSame([['subject' => 'schema:portalPage', 'app' => 'portaliq', 'appVersion' => '0.56.1']], $this->recordedBy);
+		$this->assertSame(self::SHIPPED['kind']['enum'], $this->recorded[0]['properties']['kind']['enum'], 'the baseline is the shipped definition');
+	}//end testTheShippedDefinitionIsKeptNamingTheAppAndItsVersion()
 }//end class
