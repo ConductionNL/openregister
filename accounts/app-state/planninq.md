@@ -158,3 +158,7 @@ Not started.
 - Promotion #1707 (feature/refactoring -> main) was CONFLICTING in lib/Service/ProjectReferenceLookup.php (view()/dayOr refactored on both sides); merged main into feature/refactoring taking main's version, now mergeable.
 - Sandbox tip: composer cannot authenticate; run tests with the PHPUnit phar (phar.phpunit.de/phpunit-10.5.phar), composer dump-autoload, and an auto_prepend shim autoloading OCP\ from /opt/nextcloud-35/lib/public plus 3rdparty/autoload.php.
 - Next: if #1708 CI is green, main's PHPUnit and Quality Report should go green.
+
+## 2026-12-21T08:00:45Z cb-5 (sonnet), short check
+- Main 3b28e46c: PHPUnit + Quality Report still red (the SystemOperationContext issue); fix #1708 is non-draft, mergeable, CI queued. #1707 promotion and #1709 workflow sync non-draft, mergeable, blocked on checks. #1693 draft. Nothing conflicting, no code to add. DONE planninq until #1708 merges.
+- Session tip: a pool session only has openregister and .github in GitHub scope; other repos need add_repo (access push) first, then clone.

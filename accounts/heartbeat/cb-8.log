@@ -21,3 +21,5 @@
 2026-12-21T06:44:50Z cb-8 end portal-boards-conduction-1220 portaliq#4851 draft (+hint,+chips), pipelinq#5459 READY
 - 2026-12-21T06:44:50Z cb-8 run-end 23m reason:other: about 45 minutes used lanes:portal-boards-conduction-1220
 2026-12-21T07:20:55Z cb-8 start
+2026-12-21T07:58:58Z cb-8 end app-dossiq green:yes(only Codeberg mirror, external) scenarios:not worked perf:0 sig:47 units (#10182)
+- 2026-12-21T07:58:58Z cb-8 run-end 38m reason:other: two goal-4 batches pushed to #10182 and the full suite verified; the next batch would not fit before 45m lanes:app-dossiq
