@@ -243,6 +243,7 @@ final class ListenerRegistrar {
 		$context->registerEventListener(ObjectUpdatedEvent::class, FlowTriggerListener::class);
 		$context->registerEventListener(ObjectDeletedEvent::class, FlowTriggerListener::class);
 		$context->registerEventListener(ObjectTransitionedEvent::class, FlowTriggerListener::class);
+		$context->registerEventListener(ObjectNoteAddedEvent::class, FlowTriggerListener::class);
 
 		// Calendar flow triggers (flow-calendar-and-webhook-triggers): a write
 		// places, moves or removes the record's moment on every calendar trigger

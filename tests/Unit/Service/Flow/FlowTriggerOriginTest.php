@@ -1,0 +1,229 @@
+<?php
+
+/**
+ * `object.noteAdded` and `ignoreWritesFrom`: validation, filtering, the writing
+ * flow's name on the firing, and the note event reaching the trigger service.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
+
+use InvalidArgumentException;
+use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
+use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
+use OCA\OpenRegister\Listener\FlowTriggerListener;
+use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
+use OCA\OpenRegister\Service\Flow\FlowTriggerFilter;
+use OCA\OpenRegister\Service\Flow\FlowTriggerServiceInterface;
+use OCA\OpenRegister\Service\Flow\FlowTriggerSlugsInterface;
+use OCA\OpenRegister\Service\Flow\FlowFiringOrigin;
+use OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IL10N;
+use OCP\IURLGenerator;
+use OCP\IUserSession;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-trigger-origin/spec.md
+ */
+final class FlowTriggerOriginTest extends TestCase {
+
+	private const INBOUND = '0b6e3c1a-1111-4b2a-9c1d-000000000001';
+
+	private function node(): TriggerObjectNode {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+
+		return new TriggerObjectNode($l10n, $this->createMock(IURLGenerator::class));
+	}
+
+	private static function config(string $event, array $extra = []): array {
+		return ['event' => $event, 'register' => 'zaken', 'schema' => 'zaak'] + $extra;
+	}
+
+	private static function graph(array $config): array {
+		return ['nodes' => [['id' => 't', 'type' => 'openregister.trigger-object', 'config' => $config]]];
+	}
+
+	public function testANoteTriggerWithAVisibilityFilterIsValid(): void {
+		$this->node()->validateConfig(self::config('object.noteAdded', ['visibility' => ['public']]));
+		$this->node()->validateConfig(self::config('object.updated', ['ignoreWritesFrom' => [self::INBOUND]]));
+		$this->addToAssertionCount(2);
+	}
+
+	/**
+	 * @return array<string, array{0: array<string, mixed>}>
+	 */
+	public static function refusedConfigs(): array {
+		return [
+			'visibility on another event' => [self::config('object.updated', ['visibility' => ['public']])],
+			'unknown visibility' => [self::config('object.noteAdded', ['visibility' => ['secret']])],
+			'empty ignore list' => [self::config('object.updated', ['ignoreWritesFrom' => []])],
+			'ignore list of non-names' => [self::config('object.updated', ['ignoreWritesFrom' => [42]])],
+		];
+	}
+
+	/**
+	 * @dataProvider refusedConfigs
+	 */
+	public function testAMalformedFilterIsRefused(array $config): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->node()->validateConfig($config);
+	}
+
+	public function testAWriteByAnIgnoredFlowDoesNotStartTheFlow(): void {
+		$graph = self::graph(self::config('object.updated', ['ignoreWritesFrom' => [self::INBOUND]]));
+		$filter = new FlowTriggerFilter();
+
+		$this->assertFalse($filter->accepts($graph, 'object.updated', [FlowFiringOrigin::FLOW => self::INBOUND]));
+		$this->assertTrue($filter->accepts($graph, 'object.updated', [FlowFiringOrigin::FLOW => 'another-flow']));
+		$this->assertTrue($filter->accepts($graph, 'object.updated', []));
+	}
+
+	public function testTheIgnoreListCombinesWithChangedFields(): void {
+		$graph = self::graph(self::config('object.updated', ['ignoreWritesFrom' => [self::INBOUND], 'changedFields' => ['title']]));
+		$filter = new FlowTriggerFilter();
+
+		$this->assertTrue($filter->accepts($graph, 'object.updated', ['changedFields' => ['title']]));
+		$this->assertFalse($filter->accepts($graph, 'object.updated', ['changedFields' => ['title'], FlowFiringOrigin::FLOW => self::INBOUND]));
+	}
+
+	public function testANoteTriggerNarrowsOnVisibility(): void {
+		$graph = self::graph(self::config('object.noteAdded', ['visibility' => ['public']]));
+		$filter = new FlowTriggerFilter();
+
+		$this->assertTrue($filter->accepts($graph, 'object.noteAdded', ['visibility' => 'public']));
+		$this->assertFalse($filter->accepts($graph, 'object.noteAdded', ['visibility' => 'internal']));
+	}
+
+	public function testTheOriginNamesTheWritingRunAndItsFlow(): void {
+		$current = $this->createMock(CurrentFlowRunInterface::class);
+		$current->method('currentRunUuid')->willReturn('run-1');
+		$run = new FlowRun();
+		$run->setFlowId(self::INBOUND);
+		$runs = $this->createMock(FlowRunMapperInterface::class);
+		$runs->method('findByUuid')->with('run-1')->willReturn($run);
+
+		$this->assertSame(
+			[FlowFiringOrigin::RUN => 'run-1', FlowFiringOrigin::FLOW => self::INBOUND],
+			(new FlowFiringOrigin($current, $runs))->context()
+		);
+	}
+
+	public function testOutsideARunThereIsNoOrigin(): void {
+		$current = $this->createMock(CurrentFlowRunInterface::class);
+		$current->method('currentRunUuid')->willReturn(null);
+
+		$this->assertSame([], (new FlowFiringOrigin($current, $this->createMock(FlowRunMapperInterface::class)))->context());
+	}
+
+	public function testAnUnreadableRunNamesOnlyTheRun(): void {
+		$current = $this->createMock(CurrentFlowRunInterface::class);
+		$current->method('currentRunUuid')->willReturn('run-2');
+		$runs = $this->createMock(FlowRunMapperInterface::class);
+		$runs->method('findByUuid')->willThrowException(new DoesNotExistException('gone'));
+
+		$this->assertSame([FlowFiringOrigin::RUN => 'run-2'], (new FlowFiringOrigin($current, $runs))->context());
+	}
+
+	private static function object(): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setUuid('obj-1');
+		$object->setRegister('7');
+		$object->setSchema('9');
+
+		return $object;
+	}
+
+	/**
+	 * A listener whose trigger service records what it was asked to fire.
+	 *
+	 * @param array<int, array<string, mixed>> $fired Receives each firing.
+	 */
+	private function listener(array &$fired, ?FlowFiringOrigin $origin): FlowTriggerListener {
+		$triggers = $this->createMock(FlowTriggerServiceInterface::class);
+		$triggers->method('fire')->willReturnCallback(
+			static function (string $event, array $subject = [], ?string $user = null, array $context = []) use (&$fired): int {
+				$fired[] = ['event' => $event, 'subject' => $subject, 'context' => $context];
+				return 1;
+			}
+		);
+		$slugs = $this->createMock(FlowTriggerSlugsInterface::class);
+		$slugs->method('registerSlug')->willReturn('zaken');
+		$slugs->method('schemaSlug')->willReturn('zaak');
+
+		return new FlowTriggerListener($triggers, $this->createMock(IUserSession::class), $slugs, $origin);
+	}
+
+	/**
+	 * A run of the inbound flow writing, with the note objects the resolver can find.
+	 *
+	 * @param ObjectEntity|null $noteObject What the resolver answers for a note's object.
+	 */
+	private function origin(?ObjectEntity $noteObject = null): FlowFiringOrigin {
+		$current = $this->createMock(CurrentFlowRunInterface::class);
+		$current->method('currentRunUuid')->willReturn('run-1');
+		$run = new FlowRun();
+		$run->setFlowId(self::INBOUND);
+		$runs = $this->createMock(FlowRunMapperInterface::class);
+		$runs->method('findByUuid')->willReturn($run);
+		$objects = $this->createMock(DeferredEntryObjectResolverInterface::class);
+		$objects->method('resolve')->willReturn($noteObject);
+
+		return new FlowFiringOrigin($current, $runs, $objects);
+	}
+
+	public function testANoteFiresNoteAddedOnItsObject(): void {
+		$fired = [];
+
+		$this->listener($fired, $this->origin(noteObject: self::object()))->handle(new ObjectNoteAddedEvent('obj-1', '12', 'users', 'anna', 'public'));
+
+		$this->assertSame([[
+			'event' => 'object.noteAdded',
+			'subject' => ['uuid' => 'obj-1', 'register' => 'zaken', 'schema' => 'zaak'],
+			'context' => [
+				'noteId' => '12',
+				'actorType' => 'users',
+				'actorId' => 'anna',
+				'visibility' => 'public',
+				FlowFiringOrigin::RUN => 'run-1',
+				FlowFiringOrigin::FLOW => self::INBOUND,
+			],
+		]], $fired);
+	}
+
+	public function testANoteOnAnObjectThatCannotBeFoundFiresNothing(): void {
+		$fired = [];
+
+		$this->listener($fired, $this->origin(noteObject: null))->handle(new ObjectNoteAddedEvent('obj-x', '1', 'users', 'anna', 'internal'));
+		$this->listener($fired, null)->handle(new ObjectNoteAddedEvent('obj-x', '1', 'users', 'anna', 'internal'));
+
+		$this->assertSame([], $fired);
+	}
+
+	public function testAnObjectChangeCarriesTheWritingFlow(): void {
+		$fired = [];
+		$old   = self::object();
+		$new   = self::object();
+		$new->setObject(['title' => 'new']);
+
+		$this->listener($fired, $this->origin())->handle(new ObjectUpdatedEvent($new, $old));
+
+		$this->assertSame('object.updated', $fired[0]['event']);
+		$this->assertSame(self::INBOUND, $fired[0]['context'][FlowFiringOrigin::FLOW]);
+		$this->assertSame(['title'], $fired[0]['context']['changedFields']);
+	}
+
+	public function testTheEventCatalogAndTheTriggerNodeKnowNoteAdded(): void {
+		$this->assertContains('object.noteAdded', TriggerObjectNode::EVENTS);
+	}
+}

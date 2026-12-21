@@ -137,7 +137,9 @@
                 "schema",
                 "scope",
                 "transition",
-                "changedFields"
+                "changedFields",
+                "visibility",
+                "ignoreWritesFrom"
             ]
         },
         "configForm": {
@@ -171,23 +173,23 @@
         "validate": {
             "empty": {
                 "threw": "InvalidArgumentException",
-                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned"
+                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned, object.noteAdded"
             },
             "next-null": {
                 "threw": "InvalidArgumentException",
-                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned"
+                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned, object.noteAdded"
             },
             "next-good": {
                 "threw": "InvalidArgumentException",
-                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned"
+                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned, object.noteAdded"
             },
             "next-bad": {
                 "threw": "InvalidArgumentException",
-                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned"
+                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned, object.noteAdded"
             },
             "event-unknown": {
                 "threw": "InvalidArgumentException",
-                "message": "Unknown trigger event \"object.moved\". The engine fires: object.created, object.updated, object.deleted, object.transitioned."
+                "message": "Unknown trigger event \"object.moved\". The engine fires: object.created, object.updated, object.deleted, object.transitioned, object.noteAdded."
             },
             "no-register": {
                 "threw": "InvalidArgumentException",
@@ -209,19 +211,19 @@
             },
             "cron-short": {
                 "threw": "InvalidArgumentException",
-                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned"
+                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned, object.noteAdded"
             },
             "cron-no-runas": {
                 "threw": "InvalidArgumentException",
-                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned"
+                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned, object.noteAdded"
             },
             "cron-unknown-user": {
                 "threw": "InvalidArgumentException",
-                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned"
+                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned, object.noteAdded"
             },
             "cron-good": {
                 "threw": "InvalidArgumentException",
-                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned"
+                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned, object.noteAdded"
             }
         },
         "execute": [
@@ -235,7 +237,8 @@
             "object.created",
             "object.updated",
             "object.deleted",
-            "object.transitioned"
+            "object.transitioned",
+            "object.noteAdded"
         ]
     },
     {

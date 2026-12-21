@@ -125,7 +125,7 @@ class ActionAndBoundaryFlowNodeBundleOrderTest extends TestCase {
 	private function dataShaping(): DataShapingFlowNodes {
 		return new DataShapingFlowNodes(
 			new FieldFlowNodes($this->node('setFields', SetFieldsNodeInterface::class), $this->node('actionInputs', ActionInputsNodeInterface::class)),
-			new ItemListFlowNodes($this->node('explode', ExplodeNodeInterface::class), $this->node('filter', FilterNodeInterface::class)),
+			new ItemListFlowNodes($this->node('explode', ExplodeNodeInterface::class), $this->node('filter', FilterNodeInterface::class), $this->node('aggregate', \OCA\OpenRegister\Service\Flow\Nodes\AggregateNodeInterface::class), $this->node('antiJoin', \OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNodeInterface::class)),
 		);
 	}
 
@@ -147,6 +147,7 @@ class ActionAndBoundaryFlowNodeBundleOrderTest extends TestCase {
 		return new ObjectFlowNodes(
 			new ObjectChangeFlowNodes($this->node('objectWrite', ObjectWriteNodeInterface::class), $this->node('transition', TransitionNodeInterface::class), $this->node('tagObject', TagObjectNodeInterface::class)),
 			new ObjectLookupFlowNodes($this->node('linkObject', LinkObjectNodeInterface::class), $this->node('objectRead', ObjectReadNodeInterface::class), $this->node('auditTrail', AuditTrailNodeInterface::class), $this->node('extendInput', ExtendInputNodeInterface::class)),
+			new \OCA\OpenRegister\Listener\FlowNodes\ObjectInteractionFlowNodes($this->node('objectNote', \OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNodeInterface::class), $this->node('objectFollow', \OCA\OpenRegister\Service\Flow\Nodes\ObjectFollowNodeInterface::class)),
 		);
 	}
 

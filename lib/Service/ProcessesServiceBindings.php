@@ -164,6 +164,14 @@ use OCA\OpenRegister\Service\Flow\Nodes\EndNode;
 use OCA\OpenRegister\Service\Flow\Nodes\EndNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\ExplodeNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ExplodeNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\AggregateNode;
+use OCA\OpenRegister\Service\Flow\Nodes\AggregateNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNode;
+use OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectFollowNode;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectFollowNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNode;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\FilterNode;
 use OCA\OpenRegister\Service\Flow\Nodes\FilterNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowStateNode;
@@ -419,6 +427,10 @@ final class ProcessesServiceBindings {
 		DependentValueTableInterface::class              => DependentValueTable::class,
 		EndNodeInterface::class                          => EndNode::class,
 		ExplodeNodeInterface::class                      => ExplodeNode::class,
+		AggregateNodeInterface::class                    => AggregateNode::class,
+		AntiJoinNodeInterface::class                     => AntiJoinNode::class,
+		ObjectNoteNodeInterface::class                   => ObjectNoteNode::class,
+		ObjectFollowNodeInterface::class                 => ObjectFollowNode::class,
 		ReversibilityAnnotationValidatorInterface::class => ReversibilityAnnotationValidator::class,
 		CalculationAnnotationValidatorInterface::class   => CalculationAnnotationValidator::class,
 		PropertyCalculationsInterface::class             => PropertyCalculations::class,
