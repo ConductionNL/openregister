@@ -198,7 +198,7 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 	 * @return Endpoint
 	 * @throws \Exception
 	 *
-	 * @spec openspec/specs/api-endpoints/spec.md
+	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	#[\Override]
 	public function createFromArray(array $data): Endpoint {
@@ -231,7 +231,7 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 	 * @throws MultipleObjectsReturnedException
 	 * @throws \Exception
 	 *
-	 * @spec openspec/specs/api-endpoints/spec.md
+	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	#[\Override]
 	public function updateFromArray(int $id, array $data): Endpoint {

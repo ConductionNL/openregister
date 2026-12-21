@@ -232,7 +232,7 @@ class Endpoint extends Entity implements JsonSerializable {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/api-endpoints/spec.md
+	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	public function stampNew(): void {
 		if (empty($this->uuid) === true) {
@@ -249,7 +249,7 @@ class Endpoint extends Entity implements JsonSerializable {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/api-endpoints/spec.md
+	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	public function stampUpdated(): void {
 		$this->setUpdated(new DateTime());
