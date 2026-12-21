@@ -24,3 +24,4 @@
 2026-12-21T05:45:45Z cb-6 end app-portaliq green:main-fix-in-open-PRs(#4824,#4843) scenarios:covered 582->563 uncovered perf:0 sig:0
 - 2026-12-21T05:45:45Z cb-6 run-end 38m reason:other: no further high-value coverage left that a unit test can reach (remaining uncovered lines are dead or unreachable branches; rest of gate-19 needs Playwright), perf/SIG not started because goal 2 stayed productive lanes:perf-openregister(released,no item),app-portaliq
 2026-12-21T06:07:04Z cb-6 start
+2026-12-21T06:07:29Z cb-6 end perf-openregister no open item
