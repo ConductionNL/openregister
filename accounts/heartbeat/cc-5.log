@@ -54,3 +54,4 @@
 2026-12-21T16:11:33Z cc-5 end app-decidiq green:unchanged scenarios:n/a perf:0 sig:3 units
 - 2026-12-21T16:11:33Z cc-5 run-end 10m reason:other: app-versioniq nothing buildable, app-decidiq one SIG batch pushed (#3156); stopping early, context budget for this scheduled run lanes:app-versioniq,app-decidiq
 2026-12-21T17:07:06Z cc-5 start
+2026-12-21T17:22:53Z cc-5 end app-pipelinq green:n/a scenarios:drift-only sig:10 units (#5475)
