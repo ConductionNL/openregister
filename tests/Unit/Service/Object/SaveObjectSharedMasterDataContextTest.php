@@ -188,7 +188,7 @@ class SaveObjectSharedMasterDataContextTest extends TestCase {
 		$handler = $this->handler();
 
 		$this->expectException(SharedMasterDataWriteException::class);
-		OrganisationContext::run(
+		(new OrganisationContext())->run(
 			'org-consumer',
 			fn () => $handler->saveObject(data: ['name' => 'x'], options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: $this->schema())), guards: new ObjectSaveGuards(multitenancy: false))
 		);

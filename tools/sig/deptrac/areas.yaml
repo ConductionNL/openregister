@@ -4536,6 +4536,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Form/AppDataFolder[.]php$'
         - type: directory
+          value: 'lib/Service/Form/ContextDataInfo[.]php$'
+        - type: directory
           value: 'lib/Service/Form/ExtendingFormValues[.]php$'
         - type: directory
           value: 'lib/Service/Form/FixedValue[.]php$'
@@ -5949,6 +5951,8 @@ deptrac:
           value: 'lib/Service/Anonymisation/DetectorVersionReader[.]php$'
         - type: directory
           value: 'lib/Service/Anonymisation/EvaluationCorpus[.]php$'
+        - type: directory
+          value: 'lib/Service/Anonymisation/EvaluationCorpusReader[.]php$'
         - type: directory
           value: 'lib/Service/Anonymisation/PipelineSteps[.]php$'
         - type: directory

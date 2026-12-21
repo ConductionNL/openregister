@@ -1321,7 +1321,7 @@ class WebhooksController extends Controller {
 	#[NoCSRFRequired]
 	public function events(): JSONResponse {
 		// Built-in events first, then the events other apps declared.
-		$events = array_merge(self::EVENT_CATALOGUE, AppWebhookEvents::catalogue());
+		$events = array_merge(self::EVENT_CATALOGUE, (new AppWebhookEvents())->entries());
 
 		return new JSONResponse(
 			data: [

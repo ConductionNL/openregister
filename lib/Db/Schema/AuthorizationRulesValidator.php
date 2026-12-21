@@ -134,7 +134,7 @@ final class AuthorizationRulesValidator {
 	 */
 	private function validateActionRules(AuthorizationEntry $entry): void {
 		if (in_array($entry->key, $this->validActions) === false
-			&& in_array($entry->key, AppDeclaredVerbs::names(), true) === false
+			&& in_array($entry->key, (new AppDeclaredVerbs())->names(), true) === false
 		) {
 			$validList = implode(', ', $this->validActions);
 			$msg = "Invalid authorization action '{$entry->key}' in {$entry->context}. Must be one of: {$validList}";

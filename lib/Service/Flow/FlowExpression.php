@@ -78,7 +78,7 @@ class FlowExpression {
 	 *
 	 * @spec openspec/specs/flow-expressions/spec.md
 	 */
-	public static function documentFor(array $item, FlowExpressionDataOptions $options): array {
+	public function documentFor(array $item, FlowExpressionDataOptions $options): array {
 		return [
 			'json' => (array)($item[FlowItems::JSON] ?? []),
 			'binary' => (array)($item[FlowItems::BINARY] ?? []),
@@ -106,7 +106,7 @@ class FlowExpression {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) json-logic-php only offers a static API.
 	 */
-	public static function evaluate(mixed $logic, array $data) {
+	public function evaluate(mixed $logic, array $data) {
 		self::registerOperators();
 
 		try {
@@ -131,8 +131,8 @@ class FlowExpression {
 	 *
 	 * @spec openspec/specs/flow-expressions/spec.md
 	 */
-	public static function isTrue(mixed $logic, array $data): bool {
-		$result = self::evaluate(logic: $logic, data: $data);
+	public function isTrue(mixed $logic, array $data): bool {
+		$result = $this->evaluate(logic: $logic, data: $data);
 		if ($result === null) {
 			return false;
 		}
@@ -159,7 +159,7 @@ class FlowExpression {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) json-logic-php only offers a static API.
 	 */
-	public static function isValid(mixed $logic): bool {
+	public function isValid(mixed $logic): bool {
 		self::registerOperators();
 
 		// Scalars are literals and always valid; only a rule object can be
@@ -169,7 +169,7 @@ class FlowExpression {
 		}
 
 		try {
-			JsonLogic::apply($logic, self::documentFor(item: [], options: new FlowExpressionDataOptions()));
+			JsonLogic::apply($logic, $this->documentFor(item: [], options: new FlowExpressionDataOptions()));
 			return true;
 		} catch (Throwable $e) {
 			return false;
