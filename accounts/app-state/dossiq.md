@@ -885,3 +885,9 @@
 - Unblock: all open PRs (10201/10206/10207/10209/10210/10211/10212) mergeable clean; main green per earlier notes.
 - Goal 4: dossiq#10213 (feature/refactor-units-dossiq-1221-cb1b -> feature/refactoring, non-draft): CaseApprovalRoute::action and RelatedCaseStarter::required 5 params -> 2 (array). 135 related tests green, phpcs/psalm clean, mutants caught.
 - Next: TermService::recordEvent (10), AanvullingsverzoekService::ask (9), SubstitutionService::create (9), AppointmentTools::scheduleAppointment (9), ZgwResourceOperations::*, AiAuditService::recordUserAction (8), CaseSharingService::createTokenShare, SearchesObjects trait helpers, MoveObjectionTriggersOntoRemedyTerms::settle, TermijnDefinitieController::persist.
+
+## 2026-12-21T22:10:57Z cb-5 (sonnet), app-dossiq
+- Unblock: all open PRs mergeable clean; main 82b097f0 green.
+- Goal 4: dossiq#10214 (feature/refactor-units-dossiq-1221-cb5b -> feature/refactoring, non-draft): TermijnDefinitieController::persist (saveFailure split), MoveObjectionTriggersOntoRemedyTerms::settle -> warnUnbound/switchOff. Tests + phpcs green, mutants caught.
+- Next: TermService::recordEvent (10 params, 12 callers), AanvullingsverzoekService::ask, SubstitutionService::create, CaseSharingService::createTokenShare, SearchesObjects trait helpers.
+- 2026-12-21T22:10:57Z cb-5 run-end 20m reason:other: context budget kept short after slow vendor install; lanes:app-dossiq
