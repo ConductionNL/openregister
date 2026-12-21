@@ -49,9 +49,8 @@ class ObjectFolderUploads {
 	/**
 	 * Store a batch of uploads in a folder of an object the caller may change.
 	 *
-	 * @param ObjectEntity                                              $object  The object, already known to be changeable.
-	 * @param string                                                    $path    The target folder, relative to the object folder.
-	 * @param list<array{name: string, tmp_name: string, error: int}> $uploads The uploads, as PHP received them.
+	 * @param ObjectEntity                                                                                $object The object, already known to be changeable.
+	 * @param array{path: string, uploads: list<array{name: string, tmp_name: string, error: int}>} $batch  The target folder (relative to the object folder) and the uploads, as PHP received them.
 	 *
 	 * @return array{stored: list<array<string, mixed>>, rejected: list<array{name: string, error: string, conflict: bool}>} The outcome.
 	 *
@@ -60,8 +59,8 @@ class ObjectFolderUploads {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function uploadInto(ObjectEntity $object, string $path, array $uploads): array {
-		return $this->uploadAll(folder: new ObjectFolderPath(object: $object, path: $path), uploads: $uploads);
+	public function uploadInto(ObjectEntity $object, array $batch): array {
+		return $this->uploadAll(folder: new ObjectFolderPath(object: $object, path: $batch['path']), uploads: $batch['uploads']);
 	}//end uploadInto()
 
 	/**

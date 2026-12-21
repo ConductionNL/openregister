@@ -154,9 +154,8 @@ class ObjectFolderBrowser {
 	/**
 	 * Create a folder inside the object folder, from the request's path and name.
 	 *
-	 * @param ObjectEntity $object The object, already known to be changeable.
-	 * @param string       $path   The parent folder, relative to the object folder.
-	 * @param string       $name   The new folder's name.
+	 * @param ObjectEntity                     $object The object, already known to be changeable.
+	 * @param array{path: string, name: string} $fields The parent folder (relative to the object folder) and the new folder's name.
 	 *
 	 * @return array<string, mixed> The new folder, described like a listing entry.
 	 *
@@ -166,16 +165,15 @@ class ObjectFolderBrowser {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function createFolderNamed(ObjectEntity $object, string $path, string $name): array {
-		return $this->createFolder(object: $object, creation: new FolderCreation(path: $path, name: $name));
+	public function createFolderNamed(ObjectEntity $object, array $fields): array {
+		return $this->createFolder(object: $object, creation: new FolderCreation(path: $fields['path'], name: $fields['name']));
 	}//end createFolderNamed()
 
 	/**
 	 * Rename a node of the object folder, from the request's node id and name.
 	 *
-	 * @param ObjectEntity $object The object, already known to be changeable.
-	 * @param int          $nodeId The file or folder.
-	 * @param string       $name   The new name.
+	 * @param ObjectEntity                       $object The object, already known to be changeable.
+	 * @param array{nodeId: int, name: string} $fields The file or folder, and its new name.
 	 *
 	 * @return array<string, mixed> The renamed node, described like a listing entry.
 	 *
@@ -186,8 +184,8 @@ class ObjectFolderBrowser {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function renameNode(ObjectEntity $object, int $nodeId, string $name): array {
-		return $this->rename(object: $object, instruction: new RenameInstruction(nodeId: $nodeId, name: $name));
+	public function renameNode(ObjectEntity $object, array $fields): array {
+		return $this->rename(object: $object, instruction: new RenameInstruction(nodeId: $fields['nodeId'], name: $fields['name']));
 	}//end renameNode()
 
 	/**
