@@ -79,7 +79,7 @@ class ScriptManifestLoaderAddScriptsDirectTest extends TestCase {
 	public function testAddEntryScriptsQueuesTheEntrysChunksInManifestOrder(): void {
 		$this->seed('entrypoints', ['main' => ['vendors-a.js', 'orprobescripts-main.js'], 'other' => ['x.js']]);
 
-		ScriptManifestLoader::addEntryScripts(appId: self::APP, entry: 'main', fallbackScript: 'legacy');
+		(new ScriptManifestLoader())->addEntryScripts(appId: self::APP, entry: 'main', fallbackScript: 'legacy');
 
 		$this->assertSame([self::APP.'/js/vendors-a', self::APP.'/js/orprobescripts-main'], $this->queued());
 	}//end testAddEntryScriptsQueuesTheEntrysChunksInManifestOrder()
@@ -87,7 +87,7 @@ class ScriptManifestLoaderAddScriptsDirectTest extends TestCase {
 	public function testAddEntryScriptsFallsBackWhenTheManifestDoesNotListTheEntry(): void {
 		$this->seed('entrypoints', ['other' => ['x.js']]);
 
-		ScriptManifestLoader::addEntryScripts(appId: self::APP, entry: 'main', fallbackScript: 'legacy');
+		(new ScriptManifestLoader())->addEntryScripts(appId: self::APP, entry: 'main', fallbackScript: 'legacy');
 
 		$this->assertSame([self::APP.'/js/legacy'], $this->queued());
 	}//end testAddEntryScriptsFallsBackWhenTheManifestDoesNotListTheEntry()
@@ -95,8 +95,8 @@ class ScriptManifestLoaderAddScriptsDirectTest extends TestCase {
 	public function testEntryScriptsAddDelegatesToTheLoader(): void {
 		$this->seed('entrypoints', ['dash' => ['d1.js', 'd2.js']]);
 
-		EntryScripts::add(appId: self::APP, entry: 'dash', fallbackScript: 'legacy');
-		EntryScripts::add(appId: self::APP, entry: 'missing', fallbackScript: 'legacy');
+		(new EntryScripts())->add(appId: self::APP, entry: 'dash', fallbackScript: 'legacy');
+		(new EntryScripts())->add(appId: self::APP, entry: 'missing', fallbackScript: 'legacy');
 
 		$this->assertSame([self::APP.'/js/d1', self::APP.'/js/d2', self::APP.'/js/legacy'], $this->queued());
 	}//end testEntryScriptsAddDelegatesToTheLoader()
@@ -104,7 +104,7 @@ class ScriptManifestLoaderAddScriptsDirectTest extends TestCase {
 	public function testAddPageScriptsQueuesTheChunksOfTheMatchingRoute(): void {
 		$this->seed('page-chunks', ['/registers' => ['list.js'], '/registers/:id' => ['detail.js', 'bad name.js', 7, 'detail-extra.js']]);
 
-		ScriptManifestLoader::addPageScripts(appId: self::APP, pathInfo: '/index.php/apps/'.self::APP.'/registers/12');
+		(new ScriptManifestLoader())->addPageScripts(appId: self::APP, pathInfo: '/index.php/apps/'.self::APP.'/registers/12');
 
 		$this->assertSame([self::APP.'/js/detail', self::APP.'/js/detail-extra'], $this->queued());
 	}//end testAddPageScriptsQueuesTheChunksOfTheMatchingRoute()
@@ -112,8 +112,8 @@ class ScriptManifestLoaderAddScriptsDirectTest extends TestCase {
 	public function testAddPageScriptsQueuesNothingWithoutAMatchingRoute(): void {
 		$this->seed('page-chunks', ['/registers' => ['list.js']]);
 
-		ScriptManifestLoader::addPageScripts(appId: self::APP, pathInfo: '/index.php/apps/'.self::APP.'/schemas');
-		ScriptManifestLoader::addPageScripts(appId: self::APP, pathInfo: '/index.php/apps/files/registers');
+		(new ScriptManifestLoader())->addPageScripts(appId: self::APP, pathInfo: '/index.php/apps/'.self::APP.'/schemas');
+		(new ScriptManifestLoader())->addPageScripts(appId: self::APP, pathInfo: '/index.php/apps/files/registers');
 
 		$this->assertSame([], $this->queued());
 	}//end testAddPageScriptsQueuesNothingWithoutAMatchingRoute()

@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  * @uses   \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
  * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator
+ * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationMatchValidator
  * @uses   \OCA\OpenRegister\Db\Schema\DeclaredActions
  * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */

@@ -42,7 +42,7 @@ final class ObjectActionSecretsRedactionGoldenTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->ref = ObjectActionSecrets::hold(['token' => 'sk-123', 'pin' => 47110815]);
+		$this->ref = (new ObjectActionSecrets())->hold(['token' => 'sk-123', 'pin' => 47110815]);
 	}//end setUp()
 
 	/**
@@ -51,7 +51,7 @@ final class ObjectActionSecretsRedactionGoldenTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
-		ObjectActionSecrets::release($this->ref);
+		(new ObjectActionSecrets())->release($this->ref);
 		parent::tearDown();
 	}//end tearDown()
 
@@ -73,9 +73,9 @@ final class ObjectActionSecretsRedactionGoldenTest extends TestCase {
 				'not an item',
 				['json' => ['other' => 1]],
 			],
-			ObjectActionSecrets::redactItems($items, $this->ref)
+			(new ObjectActionSecrets())->redactItems($items, $this->ref)
 		);
-		$this->assertSame($items, ObjectActionSecrets::redactItems($items, null));
+		$this->assertSame($items, (new ObjectActionSecrets())->redactItems($items, null));
 	}//end testSecretInputsOfEachItemAreRedacted()
 
 	/**
@@ -84,7 +84,7 @@ final class ObjectActionSecretsRedactionGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testCopiesOfASecretAreRedacted(): void {
-		$redacted = ObjectActionSecrets::redactCopies(['a' => 'sk-123', 'b' => ['c' => 47110815], 'd' => 'fine'], $this->ref);
+		$redacted = (new ObjectActionSecrets())->redactCopies(['a' => 'sk-123', 'b' => ['c' => 47110815], 'd' => 'fine'], $this->ref);
 
 		$this->assertSame(ObjectActionSecrets::REDACTED, $redacted['a']);
 		$this->assertSame(ObjectActionSecrets::REDACTED, $redacted['b']['c']);

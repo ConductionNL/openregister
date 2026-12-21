@@ -33,8 +33,6 @@ use OCA\OpenRegister\Kernel\Contracts\ScheduledReportUpdate;
 use OCA\OpenRegister\Notifications\Controller\Support\ScheduledReportFailures;
 use OCA\OpenRegister\Notifications\Controller\Support\ScheduledReportsControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledReportRunNowJob;
-use OCA\OpenRegister\Notifications\Db\ScheduledReport;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -195,7 +193,7 @@ class ScheduledReportsController extends Controller {
 
 		$data = $this->reportFields();
 
-		if (($data['kind'] ?? null) === ScheduledReport::KIND_CONNECTION_HEALTH && $this->isCurrentUserAdmin() === false) {
+		if (($data['kind'] ?? null) === ScheduledReportInterface::KIND_CONNECTION_HEALTH && $this->isCurrentUserAdmin() === false) {
 			return $this->failures->connectionReportForbidden();
 		}
 
@@ -289,7 +287,7 @@ class ScheduledReportsController extends Controller {
 			return $report;
 		}
 
-		$this->services->jobList->add(ScheduledReportRunNowJob::class, ['scheduledReportId' => $report->getId()]);
+		$this->services->queueRunNow(reportId: $report->getId());
 
 		$this->services->session->logger->info(
 			message: '[ScheduledReportsController] Queued run-now for scheduled report',

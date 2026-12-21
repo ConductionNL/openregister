@@ -30,61 +30,61 @@ use RuntimeException;
 class OrganisationContextTest extends TestCase {
 
 	public function testNoContextIsActiveOutsideRun(): void {
-		$this->assertFalse(OrganisationContext::isActive());
-		$this->assertNull(OrganisationContext::current());
+		$this->assertFalse((new OrganisationContext())->isActive());
+		$this->assertNull((new OrganisationContext())->current());
 	}//end testNoContextIsActiveOutsideRun()
 
 	public function testTheContextNamesItsOrganisationInsideRun(): void {
-		$seen = OrganisationContext::run('org-a', static fn (): array => [OrganisationContext::isActive(), OrganisationContext::current()]);
+		$seen = (new OrganisationContext())->run('org-a', static fn (): array => [(new OrganisationContext())->isActive(), (new OrganisationContext())->current()]);
 
 		$this->assertSame([true, 'org-a'], $seen);
-		$this->assertFalse(OrganisationContext::isActive());
+		$this->assertFalse((new OrganisationContext())->isActive());
 	}//end testTheContextNamesItsOrganisationInsideRun()
 
 	public function testTheInnermostContextWinsAndTheOuterComesBack(): void {
 		$seen = [];
-		OrganisationContext::run(
+		(new OrganisationContext())->run(
 			'org-a',
 			static function () use (&$seen): void {
-				OrganisationContext::run(
+				(new OrganisationContext())->run(
 					'org-b',
 					static function () use (&$seen): void {
-						$seen[] = OrganisationContext::current();
+						$seen[] = (new OrganisationContext())->current();
 					}
 				);
-				$seen[] = OrganisationContext::current();
+				$seen[] = (new OrganisationContext())->current();
 			}
 		);
 
 		$this->assertSame(['org-b', 'org-a'], $seen);
-		$this->assertNull(OrganisationContext::current());
+		$this->assertNull((new OrganisationContext())->current());
 	}//end testTheInnermostContextWinsAndTheOuterComesBack()
 
 	public function testAThrowRestoresTheOuterContext(): void {
 		$after = 'unset';
-		OrganisationContext::run(
+		(new OrganisationContext())->run(
 			'org-a',
 			static function () use (&$after): void {
 				try {
-					OrganisationContext::run(
+					(new OrganisationContext())->run(
 						'org-b',
 						static function (): void {
 							throw new RuntimeException('read failed');
 						}
 					);
 				} catch (RuntimeException $e) {
-					$after = OrganisationContext::current();
+					$after = (new OrganisationContext())->current();
 				}
 			}
 		);
 
 		$this->assertSame('org-a', $after);
-		$this->assertFalse(OrganisationContext::isActive());
+		$this->assertFalse((new OrganisationContext())->isActive());
 	}//end testAThrowRestoresTheOuterContext()
 
 	public function testAThrowOutOfTheOuterContextLeavesNoContext(): void {
 		try {
-			OrganisationContext::run(
+			(new OrganisationContext())->run(
 				'org-a',
 				static function (): void {
 					throw new RuntimeException('read failed');
@@ -95,19 +95,19 @@ class OrganisationContextTest extends TestCase {
 			$this->assertSame('read failed', $e->getMessage());
 		}
 
-		$this->assertFalse(OrganisationContext::isActive());
+		$this->assertFalse((new OrganisationContext())->isActive());
 	}//end testAThrowOutOfTheOuterContextLeavesNoContext()
 
 	public function testMultitenancyCannotBeSwitchedOffInsideAContext(): void {
-		$this->assertSame([false, true], [OrganisationContext::multitenancy(false), OrganisationContext::multitenancy(true)]);
+		$this->assertSame([false, true], [(new OrganisationContext())->multitenancy(false), (new OrganisationContext())->multitenancy(true)]);
 		$this->assertSame(
 			[true, true],
-			OrganisationContext::run('org-a', static fn (): array => [OrganisationContext::multitenancy(false), OrganisationContext::multitenancy(true)])
+			(new OrganisationContext())->run('org-a', static fn (): array => [(new OrganisationContext())->multitenancy(false), (new OrganisationContext())->multitenancy(true)])
 		);
 	}//end testMultitenancyCannotBeSwitchedOffInsideAContext()
 
 	public function testTheReturnValueIsPassedThrough(): void {
-		$this->assertSame('answer', OrganisationContext::run('org-a', static fn (): string => 'answer'));
+		$this->assertSame('answer', (new OrganisationContext())->run('org-a', static fn (): string => 'answer'));
 	}//end testTheReturnValueIsPassedThrough()
 
 	/**
@@ -121,7 +121,7 @@ class OrganisationContextTest extends TestCase {
 	public function testAnEmptyOrganisationIsRefusedBeforeTheCallableRuns(string $uuid): void {
 		$ran = false;
 		try {
-			OrganisationContext::run(
+			(new OrganisationContext())->run(
 				$uuid,
 				static function () use (&$ran): void {
 					$ran = true;
@@ -132,6 +132,23 @@ class OrganisationContextTest extends TestCase {
 			$this->assertFalse($ran);
 		}
 
-		$this->assertFalse(OrganisationContext::isActive());
+		$this->assertFalse((new OrganisationContext())->isActive());
 	}//end testAnEmptyOrganisationIsRefusedBeforeTheCallableRuns()
+
+	/**
+	 * The stack belongs to the request, not to an instance: a scope opened
+	 * through one instance is what any other instance reads, and it closes for all.
+	 *
+	 * @return void
+	 */
+	public function testTwoInstancesShareTheRequestScope(): void {
+		$opener = new OrganisationContext();
+		$reader = new OrganisationContext();
+
+		$inside = $opener->run('org-shared', static fn (): ?string => $reader->current());
+
+		$this->assertSame('org-shared', $inside);
+		$this->assertFalse($reader->isActive());
+		$this->assertNull($reader->current());
+	}//end testTwoInstancesShareTheRequestScope()
 }//end class

@@ -57,6 +57,6 @@ final class SearchRegistrar {
 	 */
 	public static function register(IRegistrationContext $context): void {
 		SearchWiring::register(context: $context);
-		SearchProviderRegistrar::register(context: $context);
+		(new SearchProviderRegistrar())->register(context: $context);
 	}//end register()
 }//end class

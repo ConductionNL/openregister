@@ -65,7 +65,7 @@ class RepairRunCarriersTest extends TestCase
         $registers->expects(self::once())->method('find')->with('directory', false, false)->willReturn($existing);
         $registers->expects(self::never())->method('createFromArray');
 
-        $seed = VirtualRegisterSeed::findOrCreate($this->catalog($registers), ['slug' => 'directory']);
+        $seed = new VirtualRegisterSeed($this->catalog($registers), ['slug' => 'directory']);
         self::assertSame($existing, $seed->register);
     }
 
@@ -77,7 +77,7 @@ class RepairRunCarriersTest extends TestCase
         $registers->expects(self::once())->method('createFromArray')
             ->with(['slug' => 'directory', 'title' => 'Directory'])->willReturn($created);
 
-        $seed = VirtualRegisterSeed::findOrCreate($this->catalog($registers), ['slug' => 'directory', 'title' => 'Directory']);
+        $seed = new VirtualRegisterSeed($this->catalog($registers), ['slug' => 'directory', 'title' => 'Directory']);
         self::assertSame($created, $seed->register);
     }
 
@@ -87,7 +87,8 @@ class RepairRunCarriersTest extends TestCase
         $registers = $this->createMock(RegisterMapperInterface::class);
         $registers->expects(self::once())->method('update')->with($register)->willReturn($register);
 
-        $seed = new VirtualRegisterSeed($register);
+        $registers->method('find')->willReturn($register);
+        $seed = new VirtualRegisterSeed($this->catalog($registers), ['slug' => 'directory']);
         $seed->attach($this->schema(2));
         $seed->attach($this->schema(3));
         $seed->attach($this->schema(3));
@@ -102,7 +103,8 @@ class RepairRunCarriersTest extends TestCase
         $registers = $this->createMock(RegisterMapperInterface::class);
         $registers->expects(self::never())->method('update');
 
-        $seed = new VirtualRegisterSeed($register);
+        $registers->method('find')->willReturn($register);
+        $seed = new VirtualRegisterSeed($this->catalog($registers), ['slug' => 'directory']);
         $seed->attach($this->schema(1));
         $seed->save($this->catalog($registers));
 

@@ -588,9 +588,9 @@ class FlowRunCommit {
 
 		foreach ($placeItems as $place => $items) {
 			if (is_array($items) === true) {
-				$items = ObjectActionSecrets::redactItems(items: $items, ref: $ref);
+				$items = (new ObjectActionSecrets())->redactItems(items: $items, ref: $ref);
 				// A whole-string copy a later step made, e.g. `json.code`.
-				$placeItems[$place] = ObjectActionSecrets::redactCopies(data: $items, ref: $ref);
+				$placeItems[$place] = (new ObjectActionSecrets())->redactCopies(data: $items, ref: $ref);
 			}
 		}
 
