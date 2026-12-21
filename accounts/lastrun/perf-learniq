@@ -1,1 +1,1 @@
-2026-12-21T10:46:46Z cb-8 learniq#3540 (feature/perf-learniq-compliance-owner-index -> feature/performance, non-draft, stacked on #3538): compliance roll-up owner index (synthetic ownership step 300/725/1500 rows 636->3 ms, 5000/15000/30000 295 s->101 ms; golden byte-identical) + CourseDayRows::many() pages past 500; full unit 9339 OK
+2026-12-21T10:53:09Z rn-3 learniq#3541 (paging employer-booking projection + report-period lookup past 500 rows; mutation-checked) -> feature/performance
