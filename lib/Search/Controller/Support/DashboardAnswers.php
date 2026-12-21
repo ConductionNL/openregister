@@ -65,11 +65,7 @@ final class DashboardAnswers {
 		$wrapper = null;
 		for ($cause = $error; $cause !== null; $cause = $cause->getPrevious()) {
 			if ($cause instanceof DoesNotExistException) {
-				if ($wrapper !== null && str_starts_with($wrapper->getMessage(), 'Register not found') === true) {
-					return 'Register not found';
-				}
-
-				return 'Schema not found';
+				return $this->notFoundLabel(wrapper: $wrapper);
 			}
 
 			$wrapper = $cause;
@@ -77,6 +73,21 @@ final class DashboardAnswers {
 
 		return null;
 	}//end missingEntity()
+
+	/**
+	 * Which entity a DoesNotExistException means: the register when the exception wrapping it says so, else the schema.
+	 *
+	 * @param \Throwable|null $wrapper The exception that wrapped the DoesNotExistException, if any.
+	 *
+	 * @return string 'Register not found' or 'Schema not found'.
+	 */
+	private function notFoundLabel(?\Throwable $wrapper): string {
+		if ($wrapper !== null && str_starts_with($wrapper->getMessage(), 'Register not found') === true) {
+			return 'Register not found';
+		}
+
+		return 'Schema not found';
+	}//end notFoundLabel()
 
 	/**
 	 * The 500 answer of a failed size calculation, with a timestamp for debugging.
