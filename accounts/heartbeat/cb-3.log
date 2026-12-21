@@ -35,3 +35,4 @@
 2026-12-21T10:46:09Z cb-3 start
 2026-12-21T11:02:57Z cb-3 end app-stackiq green:yes scenarios:exclusions-verified 607->608+1 perf:0 sig:0
 2026-12-21T11:46:08Z cb-3 start
+2026-12-21T11:54:26Z cb-3 end app-openregister green:not-owned scenarios:linked 4 perf:0 sig:0
