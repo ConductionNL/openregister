@@ -182,9 +182,9 @@ abstract class ExampleSetEngineRows {
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	protected function dateRefusal(string $field, mixed $value, array $context, bool $isEnd): string {
-		$dates = new ExampleSetDateRefusals();
+		$dates = new ExampleSetDateRefusals(today: ($context['today'] ?? null));
 		if ($isEnd === true) {
-			return $dates->endRefusal(field: $field, value: $value, today: ($context['today'] ?? null));
+			return $dates->endRefusal(field: $field, value: $value);
 		}
 
 		return $dates->startRefusal(field: $field, value: $value);
@@ -329,7 +329,7 @@ abstract class ExampleSetEngineRows {
 	 *
 	 */
 	public function installFragment(ExampleSetFragmentWrite $write, RecordLedger $ledger): bool {
-		$install = new ExampleSetFragmentInstall(refusal: $this->refusalIn(...), fill: $this->fillContext(...));
-		return $install->install(rows: $this, write: $write, ledger: $ledger);
+		$install = new ExampleSetFragmentInstall(rows: $this, steps: ['refusal' => $this->refusalIn(...), 'fill' => $this->fillContext(...)]);
+		return $install->install(write: $write, ledger: $ledger);
 	}//end installFragment()
 }//end class

@@ -39,21 +39,20 @@ final class ExampleSetFragmentInstall {
 	/**
 	 * Constructor.
 	 *
-	 * @param Closure $refusal The part's refusalIn(): why a filled row cannot be written in this run, or ''.
-	 * @param Closure $fill    The part's fillContext(): the context its rows are filled in.
+	 * @param ExampleSetEngineRows                       $rows  The part the rows belong to.
+	 * @param array{refusal: Closure, fill: Closure} $steps The part's refusalIn() (why a filled row cannot be
+	 *                                                      written in this run, or '') and fillContext() (the
+	 *                                                      context its rows are filled in).
 	 */
 	public function __construct(
-		/** @var Closure(FilledRow, array<string, mixed>): string */
-		private readonly Closure $refusal,
-		/** @var Closure(array<string, mixed>): array<string, mixed> */
-		private readonly Closure $fill,
+		private readonly ExampleSetEngineRows $rows,
+		private readonly array $steps,
 	) {
 	}//end __construct()
 
 	/**
 	 * Write the rows of one fragment that the record does not hold, and let go of the held ones it no longer declares.
 	 *
-	 * @param ExampleSetEngineRows    $rows   The part the rows belong to.
 	 * @param ExampleSetFragmentWrite $write  The fragment, the context placeholders draw on and their filler.
 	 * @param RecordLedger            $ledger The report and the record, held by reference.
 	 *
@@ -63,11 +62,11 @@ final class ExampleSetFragmentInstall {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-record-lets-go-of-a-held-entry-the-set-no-longer-declares
 	 */
-	public function install(ExampleSetEngineRows $rows, ExampleSetFragmentWrite $write, RecordLedger $ledger): bool {
+	public function install(ExampleSetFragmentWrite $write, RecordLedger $ledger): bool {
 		$fragment = $write->fragment;
-		$install  = new ExampleSetRowInstall(rows: $rows, refusal: $this->refusal, fill: $this->fill, values: $write->values);
+		$install  = new ExampleSetRowInstall(rows: $this->rows, refusal: $this->steps['refusal'], fill: $this->steps['fill'], values: $write->values);
 		$changed  = $install->fragment(write: $write, ledger: $ledger);
-		$part     = new ExampleSetRecordPart(part: $rows->part(), noun: $rows->noun());
+		$part     = new ExampleSetRecordPart(part: $this->rows->part(), noun: $this->rows->noun());
 		if (ExampleSetRecord::letGoUndeclared(declaring: new FragmentPart(fragment: $fragment, part: $part), ledger: $ledger) === true) {
 			$changed = true;
 		}

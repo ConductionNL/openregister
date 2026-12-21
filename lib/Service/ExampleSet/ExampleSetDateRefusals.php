@@ -37,6 +37,16 @@ use Throwable;
 final class ExampleSetDateRefusals {
 
 	/**
+	 * Constructor.
+	 *
+	 * @param mixed $today The install day, or null.
+	 */
+	public function __construct(
+		private readonly mixed $today,
+	) {
+	}//end __construct()
+
+	/**
 	 * Why a start date cannot be used, or '': it is not a date.
 	 *
 	 * @param string $field The field name.
@@ -59,19 +69,18 @@ final class ExampleSetDateRefusals {
 	 *
 	 * @param string $field The field name.
 	 * @param mixed  $value The filled value.
-	 * @param mixed  $today The install day, or null.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
-	public function endRefusal(string $field, mixed $value, mixed $today): string {
+	public function endRefusal(string $field, mixed $value): string {
 		$moment = $this->momentOf(value: $value);
 		if ($moment === null) {
 			return $this->notADate(field: $field, value: $value);
 		}
 
-		if ($this->beforeDay(moment: $moment, today: $today) === true) {
+		if ($this->beforeDay(moment: $moment, today: $this->today) === true) {
 			return $field.' "'.$value.'" lies before the install day';
 		}
 
