@@ -5690,37 +5690,59 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function singleRow(array $rows, MagicObjectLookup $lookup): array {
 		$identifier = $lookup->identifier;
-		$register   = $lookup->register;
-		$schema     = $lookup->schema;
 		$row        = $this->rowForIdentifier(rows: $rows, identifier: $identifier);
 		if ($row !== null) {
 			return $row;
 		}
 
-		$this->logger->warning(
-			message: sprintf(
-				'[ObjectSlug] Identifier "%s" is ambiguous in register %s (%s) / schema %s (%s): matches objects %s, %s',
-				(string)$identifier,
-				(string)$register->getSlug(),
-				(string)$register->getId(),
-				(string)$schema->getSlug(),
-				(string)$schema->getId(),
-				(string)($rows[0][self::METADATA_PREFIX . 'uuid'] ?? '?'),
-				(string)($rows[1][self::METADATA_PREFIX . 'uuid'] ?? '?')
-			),
-			context: [
-				'app' => 'openregister',
-				'path' => 'lookup',
-				'registerId' => $register->getId(),
-				'schemaId' => $schema->getId(),
-				'slug' => (string)$identifier,
-				'uuids' => array_map(static fn (array $match) => ($match[self::METADATA_PREFIX . 'uuid'] ?? null), $rows),
-			]
-		);
+		$this->logAmbiguousIdentifier(rows: $rows, lookup: $lookup);
 		throw new MultipleObjectsReturnedException(
 			sprintf('Identifier "%s" matches more than one object in this register and schema', (string)$identifier)
 		);
 	}//end singleRow()
+
+	/**
+	 * Log that an identifier matched more than one object, naming the register, schema and the first two uuids.
+	 *
+	 * @param array<int, array<string, mixed>> $rows   The matching rows.
+	 * @param MagicObjectLookup                $lookup The identifier and its register and schema.
+	 *
+	 * @return void
+	 */
+	private function logAmbiguousIdentifier(array $rows, MagicObjectLookup $lookup): void {
+		$this->logger->warning(
+			message: self::ambiguousIdentifierMessage(rows: $rows, lookup: $lookup),
+			context: [
+				'app' => 'openregister',
+				'path' => 'lookup',
+				'registerId' => $lookup->register->getId(),
+				'schemaId' => $lookup->schema->getId(),
+				'slug' => (string)$lookup->identifier,
+				'uuids' => array_map(static fn (array $match) => ($match[self::METADATA_PREFIX . 'uuid'] ?? null), $rows),
+			]
+		);
+	}//end logAmbiguousIdentifier()
+
+	/**
+	 * The warning text for an ambiguous identifier: register and schema by slug and id, and the first two uuids.
+	 *
+	 * @param array<int, array<string, mixed>> $rows   The matching rows.
+	 * @param MagicObjectLookup                $lookup The identifier and its register and schema.
+	 *
+	 * @return string The message.
+	 */
+	private static function ambiguousIdentifierMessage(array $rows, MagicObjectLookup $lookup): string {
+		return sprintf(
+			'[ObjectSlug] Identifier "%s" is ambiguous in register %s (%s) / schema %s (%s): matches objects %s, %s',
+			(string)$lookup->identifier,
+			(string)$lookup->register->getSlug(),
+			(string)$lookup->register->getId(),
+			(string)$lookup->schema->getSlug(),
+			(string)$lookup->schema->getId(),
+			(string)($rows[0][self::METADATA_PREFIX . 'uuid'] ?? '?'),
+			(string)($rows[1][self::METADATA_PREFIX . 'uuid'] ?? '?')
+		);
+	}//end ambiguousIdentifierMessage()
 
 	/**
 	 * Sort the rows an identifier matched by its id or uuid first, then by id, and cap them.
@@ -7315,24 +7337,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$searchQb = $this->db->getQueryBuilder();
 		$searchQb->select($idCol)->from($tableName);
 
-		$matches = [];
-		$columns = ['id', 'uuid', 'slug', 'uri'];
-		if ($probe->uuidOnly === true) {
-			$columns = ['uuid'];
-		}
-
-		foreach ($columns as $column) {
-			$value = $probe->identifier;
-			$type = IQueryBuilder::PARAM_STR;
-			if ($column === 'id') {
-				$value = $probe->idParam;
-				$type = IQueryBuilder::PARAM_INT;
-			}
-
-			$matches[] = $searchQb->expr()->eq(self::METADATA_PREFIX . $column, $searchQb->createNamedParameter($value, $type));
-		}
-
-		$searchQb->where($searchQb->expr()->orX(...$matches));
+		$searchQb->where($searchQb->expr()->orX(...self::identifierMatches(qb: $searchQb, probe: $probe)));
 
 		if ($probe->includeDeleted === false) {
 			$searchQb->andWhere($searchQb->expr()->isNull(self::METADATA_PREFIX . 'deleted'));
@@ -7340,16 +7345,67 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$searchQb->setMaxResults(1);
 
-		$searchResult = $searchQb->executeQuery();
+		return self::probedId(qb: $searchQb, idCol: $idCol);
+	}//end probeTableForIdentifier()
+
+	/**
+	 * Run a probe query and return the id of its row, or null when nothing matched.
+	 *
+	 * @param IQueryBuilder $qb    The probe query.
+	 * @param string        $idCol The id column.
+	 *
+	 * @return int|null The id.
+	 */
+	private static function probedId(IQueryBuilder $qb, string $idCol): ?int {
+		$searchResult = $qb->executeQuery();
 		$row = $searchResult->fetch();
 		$searchResult->closeCursor();
 
-		if ($row !== false && $row !== null && isset($row[$idCol]) === true) {
+		if (is_array($row) === true && isset($row[$idCol]) === true) {
 			return (int)$row[$idCol];
 		}
 
 		return null;
-	}//end probeTableForIdentifier()
+	}//end probedId()
+
+	/**
+	 * The equality conditions an identifier probe matches on: id, uuid, slug and uri, or only uuid.
+	 *
+	 * @param IQueryBuilder        $qb    The probe query; it receives the named parameters.
+	 * @param MagicIdentifierProbe $probe What to look for.
+	 *
+	 * @return array The conditions, in column order.
+	 */
+	private static function identifierMatches(IQueryBuilder $qb, MagicIdentifierProbe $probe): array {
+		$matches = [];
+		foreach (self::probeColumns(probe: $probe) as $column) {
+			$value = $probe->identifier;
+			$type  = IQueryBuilder::PARAM_STR;
+			if ($column === 'id') {
+				$value = $probe->idParam;
+				$type  = IQueryBuilder::PARAM_INT;
+			}
+
+			$matches[] = $qb->expr()->eq(self::METADATA_PREFIX . $column, $qb->createNamedParameter($value, $type));
+		}
+
+		return $matches;
+	}//end identifierMatches()
+
+	/**
+	 * The metadata columns an identifier probe compares: id, uuid, slug and uri, or only uuid.
+	 *
+	 * @param MagicIdentifierProbe $probe What to look for.
+	 *
+	 * @return array<int, string> The column names without prefix.
+	 */
+	private static function probeColumns(MagicIdentifierProbe $probe): array {
+		if ($probe->uuidOnly === true) {
+			return ['uuid'];
+		}
+
+		return ['id', 'uuid', 'slug', 'uri'];
+	}//end probeColumns()
 
 	/**
 	 * Fetch one full magic-table row by its primary key (phase 2 of the scan).
@@ -8315,18 +8371,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return [];
 		}
 
-		$relations = 'CAST(_relations AS CHAR)';
-		if (stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false) {
-			$relations = '_relations::text';
-		}
-
-		// Relations are stored as JSON like {"fieldName": "uuid"}, so the quoted
-		// uuid anywhere in the text is a reference to it.
-		$scan = new MagicCrossTableScan(label: 'findByRelationAcrossAllMagicTables');
-		$scan->includeDeleted = $includeDeleted;
-		$scan->predicate = "{$relations} LIKE ?";
-		$scan->parameters = ['%"' . $uuid . '"%'];
-
+		$scan         = $this->relationMentionScan(uuid: $uuid, includeDeleted: $includeDeleted);
 		$uuidsByTable = $this->locateCrossTableMatches(scan: $scan);
 		if ($uuidsByTable === null) {
 			return [];
@@ -8334,19 +8379,38 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$foundObjects = $this->fetchCrossTableMatches(scan: $scan, uuidsByTable: $uuidsByTable);
 
+		$counts = ['foundCount' => count($foundObjects), 'tablesWithMatches' => count($uuidsByTable)];
 		$this->logger->debug(
 			message: '[MagicMapper] findByRelationAcrossAllMagicTables: Search complete',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'uuid' => $uuid,
-				'foundCount' => count($foundObjects),
-				'tablesWithMatches' => count($uuidsByTable),
-			]
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid] + $counts
 		);
 
 		return $foundObjects;
 	}//end findByRelationAcrossAllMagicTables()
+
+	/**
+	 * The cross-table scan for rows whose relations mention a uuid anywhere.
+	 *
+	 * Relations are stored as JSON like {"fieldName": "uuid"}, so the quoted
+	 * uuid anywhere in the text is a reference to it.
+	 *
+	 * @param string $uuid           The referenced uuid.
+	 * @param bool   $includeDeleted Whether soft-deleted rows count.
+	 *
+	 * @return MagicCrossTableScan The scan.
+	 */
+	private function relationMentionScan(string $uuid, bool $includeDeleted): MagicCrossTableScan {
+		$relations = 'CAST(_relations AS CHAR)';
+		if (stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false) {
+			$relations = '_relations::text';
+		}
+
+		$scan = new MagicCrossTableScan(label: 'findByRelationAcrossAllMagicTables');
+		$scan->includeDeleted = $includeDeleted;
+		$scan->predicate      = "{$relations} LIKE ?";
+		$scan->parameters     = ['%"' . $uuid . '"%'];
+		return $scan;
+	}//end relationMentionScan()
 
 	/**
 	 * The magic tables with a live row whose relations mention the uuid anywhere, in one query.
@@ -10874,15 +10938,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function findByRelationBatchIn(RegisterSchemaRef $ref, RelationBatchLookup $lookup): array {
-		$uuids                = $lookup->uuids;
-		$schemaId             = (int)$ref->schema;
-		$registerId           = (int)$ref->register;
-		$fieldName            = $lookup->fieldName;
-		$additionalFieldNames = $lookup->additionalFieldNames;
-
-		if (empty($uuids) === true) {
+		if (empty($lookup->uuids) === true) {
 			return [];
 		}
+
+		$schemaId   = (int)$ref->schema;
+		$registerId = (int)$ref->register;
 
 		// Construct the magic table name directly: openregister_table_{registerId}_{schemaId}.
 		$tableName  = self::TABLE_PREFIX . $registerId . '_' . $schemaId;
@@ -10893,26 +10954,30 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return [];
 		}
 
-		$fullTableName = $logContext['tableName'];
-		$logContext += ['fieldName' => $fieldName, 'uuidCount' => count($uuids)];
+		return $this->relationBatchRows(lookup: $lookup, logContext: $logContext);
+	}//end findByRelationBatchIn()
+
+	/**
+	 * The objects of one existing magic table that reference any of a batch of uuids (at most 1000).
+	 *
+	 * @param RelationBatchLookup  $lookup     The uuids and the field names to look in.
+	 * @param array<string, mixed> $logContext The table's log context; `tableName` is its full name.
+	 *
+	 * @return array The objects, or none when the query fails.
+	 */
+	private function relationBatchRows(RelationBatchLookup $lookup, array $logContext): array {
+		$logContext += ['fieldName' => $lookup->fieldName, 'uuidCount' => count($lookup->uuids)];
 		try {
-			[$where, $params] = $this->relationSql()->batchWhere(uuids: $uuids, extraFields: $additionalFieldNames);
-			$results = $this->objectsOfStatement(sql: "SELECT * FROM {$fullTableName} WHERE {$where} LIMIT 1000", params: $params);
+			[$where, $params] = $this->relationSql()->batchWhere(uuids: $lookup->uuids, extraFields: $lookup->additionalFieldNames);
+			$results = $this->objectsOfStatement(sql: "SELECT * FROM {$logContext['tableName']} WHERE {$where} LIMIT 1000", params: $params);
 		} catch (Exception $e) {
-			$this->logger->warning(
-				message: '[MagicMapper] findByRelationBatchInSchema failed',
-				context: array_merge($logContext, ['error' => $e->getMessage()])
-			);
+			$this->logger->warning(message: '[MagicMapper] findByRelationBatchInSchema failed', context: $logContext + ['error' => $e->getMessage()]);
 			return [];
 		}
 
-		$this->logger->debug(
-			message: '[MagicMapper] findByRelationBatchInSchema completed',
-			context: array_merge($logContext, ['resultCount' => count($results)])
-		);
-
+		$this->logger->debug(message: '[MagicMapper] findByRelationBatchInSchema completed', context: $logContext + ['resultCount' => count($results)]);
 		return $results;
-	}//end findByRelationBatchIn()
+	}//end relationBatchRows()
 
 	/**
 	 * The objects a statement selects.
@@ -14256,10 +14321,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		try {
-			return $this->searchObjectsInRegisterSchemaTable(
-				table: $this->soleTable(registerId: $refs[0], schemaId: $refs[1]),
-				query: $query
-			);
+			return $this->searchObjectsInRegisterSchemaTable(table: $this->soleTable(registerId: $refs[0], schemaId: $refs[1]), query: $query);
 		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
 			throw $e;
 		} catch (\Exception $e) {
