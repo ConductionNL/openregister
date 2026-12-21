@@ -79,6 +79,27 @@ final class ScheduledReportFailures {
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
 	public function ofUpdate(\Throwable $e, int $id): JSONResponse {
+		$refusal = $this->updateRefusal(e: $e);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$this->logger->error(
+			message: '[ScheduledReportsController] Error updating scheduled report: ' . $e->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $id, 'trace' => $e->getTraceAsString()]
+		);
+		return new JSONResponse(data: ['error' => 'Failed to update scheduled report'], statusCode: 500);
+	}//end ofUpdate()
+
+	/**
+	 * The refusal an update failure stands for, checked in this order: not found, forbidden (403),
+	 * any other runtime failure as not found, invalid input (422); null for an unexpected failure.
+	 *
+	 * @param \Throwable $e The failure.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 */
+	private function updateRefusal(\Throwable $e): ?JSONResponse {
 		if ($e instanceof DoesNotExistException) {
 			return $this->notFound();
 		}
@@ -95,12 +116,8 @@ final class ScheduledReportFailures {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 422);
 		}
 
-		$this->logger->error(
-			message: '[ScheduledReportsController] Error updating scheduled report: ' . $e->getMessage(),
-			context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $id, 'trace' => $e->getTraceAsString()]
-		);
-		return new JSONResponse(data: ['error' => 'Failed to update scheduled report'], statusCode: 500);
-	}//end ofUpdate()
+		return null;
+	}//end updateRefusal()
 
 	/**
 	 * The answer for a report that does not exist or is not the caller's.
