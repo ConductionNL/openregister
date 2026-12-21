@@ -3810,6 +3810,8 @@ Service/Translation/TranslationCsvCodec.php,90,Service,Configuration,Configurati
 Service/Translation/TranslationProviderInterface.php,7,Service,Configuration,Configuration/Service/Translation/TranslationProviderInterface.php,0,,Configuration
 Service/TranslationProjectionService.php,183,Service,Configuration,Configuration/Service/TranslationProjectionService.php,0,114,Core
 Service/TranslationStatusService.php,143,Service,Configuration,Configuration/Service/TranslationStatusService.php,0,200,Core
+Service/UrnInstanceSlug.php,94,Service,Service,Service/UrnInstanceSlug.php,0,,Core
+Service/UrnMoveTrail.php,118,Service,Service,Service/UrnMoveTrail.php,0,,Core
 Service/UrnService.php,214,Service,Service,Service/UrnService.php,0,106,Core
 Service/UserLinkWriter.php,50,Service,Integrations,Integrations/Service/UserLinkWriter.php,0,,Integrations
 Service/UserMigration/ImportReport.php,20,Service,Service,Service/UserMigration/ImportReport.php,0,,Platform

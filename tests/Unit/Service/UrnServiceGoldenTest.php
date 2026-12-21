@@ -42,6 +42,8 @@ use Throwable;
 
 /**
  * @covers \OCA\OpenRegister\Service\UrnService
+ * @covers \OCA\OpenRegister\Service\UrnInstanceSlug
+ * @uses \OCA\OpenRegister\Service\UrnMoveTrail
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema

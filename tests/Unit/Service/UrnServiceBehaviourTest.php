@@ -44,6 +44,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\UrnService
+ * @uses \OCA\OpenRegister\Service\UrnInstanceSlug
+ * @uses \OCA\OpenRegister\Service\UrnMoveTrail
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
