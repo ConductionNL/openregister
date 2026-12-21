@@ -72,7 +72,7 @@ final class TextDisclosureRecorderTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const NO_TEXT_SENT = [
-		'OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService::requestPresidioHealth' => 'a GET of /health, no body',
+		'OCA\OpenRegister\Service\Anonymisation\PresidioHealthProbe::requestHealth' => 'a GET of /health, no body',
 		'OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler::getOpenAnonymiserJson' => 'a GET of /api/v1/entity-types, no body, no document text',
 	];
 

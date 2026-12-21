@@ -6204,7 +6204,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/Anonymisation/EvaluationCorpusReader[.]php$'
         - type: directory
+          value: 'lib/Service/Anonymisation/OpenAnonymiserExAppTransport[.]php$'
+        - type: directory
           value: 'lib/Service/Anonymisation/PipelineSteps[.]php$'
+        - type: directory
+          value: 'lib/Service/Anonymisation/PresidioHealthProbe[.]php$'
         - type: directory
           value: 'lib/Service/Anonymisation/ProbeResult[.]php$'
         - type: directory
