@@ -416,3 +416,8 @@
 - Goal 2: portaliq#4825 (non-draft, feature/cov-portaliq-dd4-1221 -> feature/test-coverage): unit tests for MatchedFileName, CmsMenuShape, Messaging/ThreadSummary, each 100% lines under Xdebug and mutation-checked.
 - Classes with no test mentioning them (grep tests/ by class name), next batch candidates: Cms/PortalBlockLayoutTyped/Facts/Tabs, Cms/PortalFooterOverlay, Cms/PortalNoteWidget, Cms/ResidentMenuBadges, Cms/BlockNoteFigures, CmsPageLayout, CmsRowShapes, Identity/SignInReturn, Identity/OidcLoginRules, Identity/ClientLinkConfigReader, Intake/IntakeRefusals, Intake/FormRenderSettings, Intake/AddressQuery, EventFeedRun, RollupRun, DayRollup, ActionForward, NotificationTrigger, Proposals/ProposalViews. (Reports/RevealOutcome, RevealDecision, NoticeQuery are pure readonly value objects: skip.)
 - Recipe: bash ~/st/bin/composer-cloud.sh <checkout> (cached vendor ~/w/vendor-portaliq-e84e929f2042); tests are outside phpcs scope (phpcs.xml checks lib only).
+
+## 2026-12-21T01:02:03Z dd-6 (opus), env-portal-match-1220
+- portaliq#4826 (feature/signin-foot-legal-column, READY): signInFootLinks() in src/site/lib/accessibilityStatement.js + App.vue signInLegalLinks for the closed full-page sign-in foot; SignInPage panel.logo "inverse" (PortalSignInText panelWords, schema, l10n), img/example-sites/commonground-logo-light.svg (navy->white of the shipped drawing).
+- Board commonground/PtSignIn has NO foot row; the row is the closed-portal legal-pages rule. Panel: white CG logo top (48px), "powered by" + Conduction wordmark image at the foot (we still render powered by as text: small remaining gap).
+- Setup: bash ~/st/bin/composer-cloud.sh . took ~1 min; npm ci --ignore-scripts 17 s; check:specs ~2 min.
