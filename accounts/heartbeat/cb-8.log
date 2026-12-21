@@ -38,3 +38,6 @@
 2026-12-21T11:55:45Z cb-8 end app-dossiq green:n(main: #10198 open; promotion #10170: gate-122 150 left) scenarios:not-worked perf:0 sig:14 units+2 clones
 - 2026-12-21T11:55:45Z cb-8 run-end 34m reason:other: app-dossiq goal 1 pushed as far as it goes in one run (main fix #10198, promotion fixes #10199, gate fix .github#1156); the remaining ~150 gate-122 findings are per-helper redesigns and no other lane would set up and finish in the minutes left lanes:app-dossiq(dossiq#10198,#10199,.github#1156)
 2026-12-21T12:20:51Z cb-8 start
+2026-12-21T12:48:33Z cb-8 end app-openregister green:n(main CI pending, nothing new) scenarios:+11 (#16596) perf:0 sig:0
+2026-12-21T12:49:30Z cb-8 end app-openregister green:n(main CI pending, nothing new) scenarios:+11 (#16596) perf:0 sig:0
+- 2026-12-21T12:49:30Z cb-8 run-end 28m reason:other: app-openregister goal 2 batch done (#16596, 11 Playwright-linked scenarios, each mutation-checked); remaining OR browser scenarios are drift, unimplemented or live in nextcloud-vue, and the only other free lane (thematiq-css-consolidation) waits on the laptop core-apps run, so no fresh stack setup fits before the 45-min mark lanes:app-openregister(#16596)
