@@ -437,3 +437,6 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - Goal 3 (perf): PERF-HANDOFF has no open pipelinq item (lean bundles, linked stylesheet, aggregates done).
 - 2026-12-21T13:32:04Z cc-5 also split on #5472: WebhookProcessorJob::processRow, IngestProductVendorMaster::run (17 php units total, ratchet 0 findings in 87 changed units). Left list above still stands.
 - 2026-12-21T13:32:04Z cc-5 run-end 29m reason:context-full lanes:app-openregister(exhausted),app-pipelinq
+
+## 2026-12-21T14:45Z rn-1 (sonnet, app-pipelinq)
+- Promotion pipelinq#5452 (feature/refactoring b8132d93 -> main 641bd4d7) is CONFLICTING in ~130 files (lib, src, l10n, tests, workflows, package-lock, openspec specs): both sides changed the same units and files since the merge base. Tried `git merge origin/main` in a depth-100 clone: aborted, not resolved (too big for one pass). Suggested route: a dedicated owner run that merges main in, takes main's side for l10n/*, package-lock.json, workflows and specs (regenerate l10n with `npm run l10n:build`, package-lock with npm install), then per code file takes main's version when main already split the unit, runs the full vitest + PHPUnit suites and gate-122 ratchet vs main. Alternative: re-cut feature/refactoring from main and cherry-pick only the units not yet on main.
