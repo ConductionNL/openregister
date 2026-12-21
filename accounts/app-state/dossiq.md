@@ -538,3 +538,9 @@
 - 11 n-z scenarios linked on the SAME PR dossiq#10141 (one PR per repo per run; head 9c1072a4, now 149 links, retitled). n-z uncovered 1157 -> 1146; all cited tests green.
 - Done: people-on-the-case (seats kept, leaver preview, Awb second seat), nav-dedup full menu, pipelinq indicator refusal, portal-contribution (outcome, inbox case reference, public appointment, joint filing set), process-mining refusal sentence, related-case 'Subject already taken'.
 - Next owner: run the n-z candidate script (siblings of `covered by` requirements + `@spec ...#requirement-` anchored tests): 161 requirement groups were listed, roughly a third reviewed (nav..roles-decisions). Not yet looked at: s..z specs.
+
+## 2026-12-21T00:01:55Z cb-4 (sonnet), app-dossiq
+- Goal 1: no CONFLICTING PR of mine; main unchanged, 'Case definition packages' perf-budget variance still open.
+- Goal 4: dossiq#10144 (feature/refactor-units-dossiq-1220-cb4 -> feature/refactoring, non-draft): AppointmentController index/create (refuse() helper), CaseAssignmentController::release (forbidden() helper). Tests/Unit/Controller 3408 green, phpcs/phpmd clean, mutant killed.
+- Session note: dossiq needed add_repo (push); composer sandbox route took ~10 min.
+- Next: DossiqFlowNodeListener::handle, AskPersonExchange (6 units), DossiqAskPersonNode::__construct, BelplanController::update, CaseAccessLinkController::pause/guard.
