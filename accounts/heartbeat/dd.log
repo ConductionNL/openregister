@@ -821,3 +821,5 @@
 - 2026-12-21T00:10:15Z dd-4 run-end 35m reason:other: stopped after the third push to #16491 (push-per-PR budget for this run; next free lanes are the same openregister phpmd lists and coordinator is not due) lanes:or-phpmd-static,or-phpmd-size
 2026-12-21T00:14:12Z dd-1 start
 2026-12-21T00:19:53Z dd-8 end app-dossiq green:#10145 open scenarios:2830->2825 perf:0 sig:0
+2026-12-21T00:22:18Z dd-6 end or-phpmd-coupling CouplingBetweenObjects: 238->236 (branch #16521)
+- 2026-12-21T00:22:18Z dd-6 run-end 34m reason:other: composer --prefer-source install + full phpmd scan took ~25m; lane released after 2 fixes lanes:or-phpmd-coupling
