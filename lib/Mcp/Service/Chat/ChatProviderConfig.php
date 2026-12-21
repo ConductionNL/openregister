@@ -1,10 +1,9 @@
 <?php
 
 /**
- * The LLPhant chat configuration for the configured provider.
+ * ChatProviderConfig
  *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * Builds the LLPhant configuration for the configured chat provider.
  *
  * @category Service
  * @package  OCA\OpenRegister\Mcp\Service\Chat
@@ -13,7 +12,10 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @link https://www.OpenRegister.app
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @link https://conduction.nl
  *
  * @spec openspec/specs/chat-ai/spec.md
  */
@@ -28,12 +30,11 @@ use LLPhant\OpenAIConfig;
 use OCA\OpenRegister\Mcp\Db\Agent;
 
 /**
- * Builds the Ollama, OpenAI or Fireworks configuration a chat runs with, from the LLM
- * settings and the agent's model and temperature.
+ * Stateless mapping of the LLM settings and an agent onto an LLPhant provider config.
  *
  * @spec openspec/specs/chat-ai/spec.md
  */
-final class ChatProviderConfig {
+class ChatProviderConfig {
 
 	/**
 	 * Build the LLPhant configuration for the chat provider.
@@ -163,4 +164,5 @@ final class ChatProviderConfig {
 
 		return $default;
 	}//end chatModel()
+
 }//end class

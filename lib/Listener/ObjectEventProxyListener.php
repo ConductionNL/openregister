@@ -25,10 +25,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use OCP\ICache;
 use OCP\ICacheFactory;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -70,14 +74,13 @@ final class ObjectEventProxyListener implements IEventListener {
 	 */
 	private const KILL_SWITCH = 'objectEventFilter';
 
-
 	/**
-	 * Layout of one trace log line.
+	 * Seconds a resolved slug-to-id map stays in the local cache.
 	 *
-	 * @var string
+	 * @var integer
 	 */
-	private const TRACE_FORMAT = "%s proxy subscriptions=%d dispatches=%d invoked=%d skipped=%d"
-		. " proxyUs=%.1f mapUs=%.1f steadyPerDispatchUs=%.1f listenerUs=%.1f\n";
+	private const MAP_TTL = 60;
+
 
 	/**
 	 * Memoised listener instances, keyed by class name.
@@ -113,48 +116,15 @@ final class ObjectEventProxyListener implements IEventListener {
 	 */
 	private ?bool $filterOn = null;
 
-	/**
-	 * Whether the overhead trace is armed; null until resolved once per request.
-	 *
-	 * @var boolean|null
-	 */
-	private ?bool $traceOn = null;
+
+
 
 	/**
-	 * Resolves declared register and schema slugs to ids.
+	 * The overhead trace of this request.
 	 *
-	 * @var ObjectEventSlugLookup
+	 * @var ObjectEventTrace
 	 */
-	private readonly ObjectEventSlugLookup $slugs;
-
-	/**
-	 * Reads the written object's register and schema ids off an event.
-	 *
-	 * @var ObjectEventTarget
-	 */
-	private readonly ObjectEventTarget $target;
-
-	/**
-	 * Whether the trace flush has been registered for this request.
-	 *
-	 * @var boolean
-	 */
-	private bool $traceArmed = false;
-
-	/**
-	 * Trace counters: dispatches, invoked, skipped, proxy microseconds,
-	 * listener microseconds.
-	 *
-	 * @var array<string, float>
-	 */
-	private array $trace = [
-		'dispatch' => 0.0,
-		'invoked' => 0.0,
-		'skipped' => 0.0,
-		'proxyUs' => 0.0,
-		'listenerUs' => 0.0,
-		'mapUs' => 0.0,
-	];
+	private readonly ObjectEventTrace $tracer;
 
 	/**
 	 * Constructor.
@@ -170,9 +140,7 @@ final class ObjectEventProxyListener implements IEventListener {
 		private readonly ICacheFactory $cacheFactory,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->slugs  = new ObjectEventSlugLookup(container: $container, logger: $logger);
-		$this->target = new ObjectEventTarget();
-
+		$this->tracer = new ObjectEventTrace();
 	}//end __construct()
 
 	/**
@@ -228,13 +196,13 @@ final class ObjectEventProxyListener implements IEventListener {
 			return;
 		}
 
-		$start = $this->traceDispatch();
-		$target = $this->target->identify(event: $event);
+		$start = $this->tracer->dispatch();
+		$target = $this->identify(event: $event);
 
 		$listenerNs = 0.0;
 		foreach ($subscriptions as $subscription) {
 			if ($this->wants(subscription: $subscription, target: $target) === false) {
-				$this->traceCount(counter: 'skipped');
+				$this->tracer->skipped();
 				continue;
 			}
 
@@ -246,7 +214,7 @@ final class ObjectEventProxyListener implements IEventListener {
 			}
 		}
 
-		$this->traceTotals(start: $start, listenerNs: $listenerNs);
+		$this->tracer->totals(start: $start, listenerNs: $listenerNs);
 
 	}//end route()
 
@@ -264,74 +232,73 @@ final class ObjectEventProxyListener implements IEventListener {
 			return 0.0;
 		}
 
-		if ($this->traceOn !== true) {
+		if ($this->tracer->isOn() === false) {
 			$listener->handle($event);
 			return 0.0;
 		}
 
-		return $this->timedHandle(listener: $listener, event: $event);
+		return $this->tracer->timedHandle(listener: $listener, event: $event);
 	}//end invoke()
 
 	/**
-	 * Run one listener while tracing and count it.
+	 * Read the written object's register and schema ids off the event.
 	 *
-	 * @param IEventListener<Event> $listener The listener.
-	 * @param Event                 $event    The dispatched event.
+	 * The third element says whether the event carries an `ObjectEntity` at
+	 * all. Without one (a merge) the caller cannot apply a filter and invokes.
+	 * With one, a null id means the object has no register or schema, which a
+	 * filtered subscription reads as "not mine" and skips (fail closed).
 	 *
-	 * @return float Nanoseconds spent inside the listener.
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return array{0: string|null, 1: string|null, 2: bool}
 	 */
-	private function timedHandle(IEventListener $listener, Event $event): float {
-		$this->trace['invoked'] += 1.0;
-		$handlerStart = (float)hrtime(true);
-		$listener->handle($event);
-		return ((float)hrtime(true) - $handlerStart);
-	}//end timedHandle()
-
-	/**
-	 * Start the trace of one dispatch.
-	 *
-	 * @return float hrtime at the start of the dispatch, or 0 when not tracing.
-	 */
-	private function traceDispatch(): float {
-		if ($this->traceEnabled() === false) {
-			return 0.0;
+	private function identify(Event $event): array {
+		$object = $this->writtenObject(event: $event);
+		if (($object instanceof ObjectEntity) === false) {
+			return [null, null, false];
 		}
 
-		$this->trace['dispatch'] += 1.0;
-		return (float)hrtime(true);
-	}//end traceDispatch()
+		return [$this->idOf(value: $object->getRegister()), $this->idOf(value: $object->getSchema()), true];
+	}//end identify()
 
 	/**
-	 * Count one trace event while tracing.
+	 * The object an event carries, whichever accessor it uses.
 	 *
-	 * @param string $counter The trace counter to raise.
+	 * ObjectUpdatingEvent carries the written object as getNewObject() and
+	 * has no getObject(). Reading only getObject() left every pre-update
+	 * event undecidable, so every ObjectUpdatingEvent subscriber ran on
+	 * every update in every register, whatever it declared.
 	 *
-	 * @return void
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return mixed The carried object, or null.
 	 */
-	private function traceCount(string $counter): void {
-		if ($this->traceOn === true) {
-			$this->trace[$counter] += 1.0;
+	private function writtenObject(Event $event): mixed {
+		if (method_exists($event, 'getObject') === true) {
+			return $event->getObject();
 		}
-	}//end traceCount()
+
+		if (method_exists($event, 'getNewObject') === true) {
+			return $event->getNewObject();
+		}
+
+		return null;
+	}//end writtenObject()
 
 	/**
-	 * Add one dispatch's proxy and listener time to the trace.
+	 * A register or schema reference as a string id.
 	 *
-	 * @param float $start      hrtime at the start of the dispatch.
-	 * @param float $listenerNs Nanoseconds spent inside listeners.
+	 * @param mixed $value The reference the object carries.
 	 *
-	 * @return void
+	 * @return string|null Null when the object carries none.
 	 */
-	private function traceTotals(float $start, float $listenerNs): void {
-		if ($this->traceOn !== true) {
-			return;
+	private function idOf(mixed $value): ?string {
+		if ($value === null) {
+			return null;
 		}
 
-		$total = ((float)hrtime(true) - $start);
-		$this->trace['proxyUs'] += (($total - $listenerNs) / 1000.0);
-		$this->trace['listenerUs'] += ($listenerNs / 1000.0);
-	}//end traceTotals()
-
+		return (string)$value;
+	}//end idOf()
 
 	/**
 	 * Decide whether one subscription wants this object.
@@ -439,7 +406,7 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * @return boolean
 	 */
 	private function slugsMatch(array $slugs, ObjectEventFilterRun $run): bool {
-		$map = ($this->knownMap(isSchema: $run->isSchema) ?? $this->tokenMap(isSchema: $run->isSchema));
+		$map = $this->tokenMap(isSchema: $run->isSchema);
 		foreach ($slugs as $slug) {
 			if (in_array($run->id, ($map[strtolower($slug)] ?? []), true) === true) {
 				return true;
@@ -450,10 +417,10 @@ final class ObjectEventProxyListener implements IEventListener {
 	}//end slugsMatch()
 
 	/**
-	 * Build the per-request map of declared slug to the ids it resolves to.
+	 * Per-request map of declared slug to the ids it resolves to.
 	 *
-	 * Built ONCE per request (callers answer a map already built from knownMap()) for every slug declared by every app, and cached
-	 * in the local (APCu) cache for {@see ObjectEventSlugLookup::MAP_TTL} seconds on top of
+	 * Built ONCE per request for every slug declared by every app, and cached
+	 * in the local (APCu) cache for {@see self::MAP_TTL} seconds on top of
 	 * that. This is the load-bearing part of the mechanism: a per-dispatch slug
 	 * lookup would be a database read per object write, which would cost more
 	 * than the handlers it skips.
@@ -475,15 +442,19 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * @return array<string, array<int, string>>
 	 */
 	private function tokenMap(bool $isSchema): array {
+		$known = $this->knownMap(isSchema: $isSchema);
+		if ($known !== null) {
+			return $known;
+		}
+
 		$run = new ObjectEventSlugMapRun();
 		$run->isSchema = $isSchema;
 		$run->mapStart = (float)hrtime(true);
-		$run->tokens = $this->slugs->declaredTokens(isSchema: $isSchema);
+		$run->tokens = $this->declaredTokens(isSchema: $isSchema);
 		$map = array_fill_keys(array_map('strtolower', $run->tokens), []);
 
 		if ($run->tokens !== []) {
-			$run->cache = $this->cacheFactory->createLocal('openregister_event_interest');
-			$map        = $this->slugs->resolveMap(run: $run, fallback: $map);
+			$map = $this->resolveMap(run: $run, fallback: $map);
 		}
 
 		return $this->rememberMap(run: $run, map: $map);
@@ -504,6 +475,100 @@ final class ObjectEventProxyListener implements IEventListener {
 		return $this->registerIds;
 	}//end knownMap()
 
+	/**
+	 * The slug tokens every app declared for registers or schemas.
+	 *
+	 * @param boolean $isSchema True for schemas, false for registers.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventSubscription is the request-wide subscription table every listener shares by design.
+	 */
+	private function declaredTokens(bool $isSchema): array {
+		if ($isSchema === true) {
+			return ObjectEventSubscription::declaredSchemaTokens();
+		}
+
+		return ObjectEventSubscription::declaredRegisterTokens();
+	}//end declaredTokens()
+
+	/**
+	 * Answer a slug map from the local cache, else from the mapper.
+	 *
+	 * Sorts the run's tokens and sets its cache and cache key.
+	 *
+	 * @param ObjectEventSlugMapRun             $run      The resolution in progress.
+	 * @param array<string, array<int, string>> $fallback The empty-but-built map kept when resolution fails.
+	 *
+	 * @return array<string, array<int, string>>
+	 */
+	private function resolveMap(ObjectEventSlugMapRun $run, array $fallback): array {
+		sort($run->tokens);
+
+		$prefix = 'r:';
+		if ($run->isSchema === true) {
+			$prefix = 's:';
+		}
+
+		$run->cacheKey = $prefix . hash(algo: 'xxh128', data: implode(',', $run->tokens));
+		$run->cache = $this->cacheFactory->createLocal('openregister_event_interest');
+		$cached = $this->cachedMap(cache: $run->cache, cacheKey: $run->cacheKey);
+		if ($cached !== null) {
+			return $cached;
+		}
+
+		return ($this->fetchMap(run: $run) ?? $fallback);
+	}//end resolveMap()
+
+	/**
+	 * A slug map from the local cache.
+	 *
+	 * @param ICache $cache    The local cache.
+	 * @param string $cacheKey The map's key.
+	 *
+	 * @return array<string, array<int, string>>|null Null on a miss or an undecodable entry.
+	 */
+	private function cachedMap(ICache $cache, string $cacheKey): ?array {
+		$cached = $cache->get($cacheKey);
+		if (is_string($cached) === false) {
+			return null;
+		}
+
+		$decoded = json_decode($cached, true);
+		if (is_array($decoded) === false) {
+			return null;
+		}
+
+		return $decoded;
+	}//end cachedMap()
+
+	/**
+	 * A slug map from the register or schema mapper, stored in the local cache.
+	 *
+	 * A resolution failure must not swallow the listener: the caller keeps the
+	 * map empty-but-built and every declaration falls through to the id
+	 * comparison. Logged, never silent.
+	 *
+	 * @param ObjectEventSlugMapRun $run The resolution, with sorted tokens, cache and cache key set.
+	 *
+	 * @return array<string, array<int, string>>|null Null when the lookup failed.
+	 */
+	private function fetchMap(ObjectEventSlugMapRun $run): ?array {
+		$mapperClass = RegisterMapperInterface::class;
+		if ($run->isSchema === true) {
+			$mapperClass = SchemaMapperInterface::class;
+		}
+
+		$map = null;
+		try {
+			$map = $this->container->get($mapperClass)->findIdsBySlugs($run->tokens);
+			$run->cache->set($run->cacheKey, json_encode($map), self::MAP_TTL);
+		} catch (\Throwable $e) {
+			$this->logger->warning('Filtered object-event subscription could not resolve slugs: ' . $e->getMessage(), ['exception' => $e]);
+		}
+
+		return $map;
+	}//end fetchMap()
 
 	/**
 	 * Memoise a resolved token map for the rest of the request.
@@ -522,7 +587,7 @@ final class ObjectEventProxyListener implements IEventListener {
 			$this->registerIds = $map;
 		}
 
-		$this->trace['mapUs'] += (((float)hrtime(true) - $run->mapStart) / 1000.0);
+		$this->tracer->mapTime(start: $run->mapStart);
 
 		return $map;
 	}//end rememberMap()
@@ -583,75 +648,4 @@ final class ObjectEventProxyListener implements IEventListener {
 
 		return $this->filterOn;
 	}//end filterEnabled()
-
-	/**
-	 * Whether the overhead trace is armed.
-	 *
-	 * Shares the write-path probe's flag file so one `touch` arms both, and
-	 * costs a single `file_exists` per process when off.
-	 *
-	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A diagnostics flag; a path outside open_basedir reads as off without a warning.
-	 *
-	 * @return boolean
-	 */
-	private function traceEnabled(): bool {
-		if ($this->traceOn === null) {
-			$this->traceOn = @file_exists('/tmp/or-trace-write-phases');
-		}
-
-		if ($this->traceOn === true && $this->traceArmed === false) {
-			$this->traceArmed = true;
-			register_shutdown_function(
-				function (): void {
-					$this->flushTrace();
-				}
-			);
-		}
-
-		return $this->traceOn;
-	}//end traceEnabled()
-
-	/**
-	 * Append this request's proxy overhead to the trace log.
-	 *
-	 * `proxyUs` is the proxy's OWN cost: total time inside handle() minus the
-	 * time spent inside the listener handlers it invoked. That is the number
-	 * the mechanism has to beat, since a filter that costs more than the
-	 * handlers it skips is a net loss.
-	 *
-	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A best-effort diagnostics write; a failed write must not break the request.
-	 *
-	 * @return void
-	 */
-	private function flushTrace(): void {
-		if ($this->trace['dispatch'] <= 0.0) {
-			return;
-		}
-
-		@file_put_contents('/tmp/or-event-proxy.log', $this->traceLine(), (FILE_APPEND | LOCK_EX));
-
-	}//end flushTrace()
-
-	/**
-	 * This request's trace counters as one log line.
-	 *
-	 * @return string
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventSubscription is the request-wide subscription table every listener shares by design.
-	 */
-	private function traceLine(): string {
-		$trace = $this->trace;
-		return sprintf(
-			self::TRACE_FORMAT,
-			date('H:i:s'),
-			ObjectEventSubscription::subscriptionCount(),
-			(int)$trace['dispatch'],
-			(int)$trace['invoked'],
-			(int)$trace['skipped'],
-			$trace['proxyUs'],
-			$trace['mapUs'],
-			(($trace['proxyUs'] - $trace['mapUs']) / $trace['dispatch']),
-			$trace['listenerUs']
-		);
-	}//end traceLine()
 }//end class

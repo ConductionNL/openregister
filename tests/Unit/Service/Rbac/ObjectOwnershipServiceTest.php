@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
 use OCA\OpenRegister\Service\Rbac\OwnershipHandover;
+use OCA\OpenRegister\Service\Rbac\ClaimReach;
 use OCA\OpenRegister\Service\Rbac\OwnedRecord;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -591,7 +592,7 @@ class ObjectOwnershipServiceTest extends TestCase {
 		$this->expectException(NotAuthorizedException::class);
 		$this->service->claim(
 			record: new OwnedRecord(register: new Register(), schema: new Schema(), object: $this->record(uuid: 'uuid-1', owner: 'alice')),
-			cascade: true
+			reach: ClaimReach::Family
 		);
 	}//end testAClaimCascadeIsRefusedWhenTheCallerMayNotEditAChild()
 
@@ -616,7 +617,7 @@ class ObjectOwnershipServiceTest extends TestCase {
 
 		$this->service->claim(
 			record: new OwnedRecord(register: new Register(), schema: new Schema(), object: $this->record(uuid: 'uuid-1', owner: 'alice')),
-			cascade: true
+			reach: ClaimReach::Family
 		);
 
 		$this->assertSame(['uuid-1' => 'bob', 'uuid-child' => 'bob', 'uuid-grandchild' => 'bob'], $written);

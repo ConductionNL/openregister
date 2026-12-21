@@ -63,7 +63,8 @@ use Throwable;
  * (NC core sharing is always available), storage='query-time'.
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Provider exposes list/delete/health plus the
- * share-walk; each serves a distinct phase of the query-time share-walk and cannot be combined.
+ * share-walk helpers (sharesOf, serviceRows); each serves a distinct phase of the
+ * query-time share-walk and cannot be combined.
  */
 class SharesProvider extends CoreIntegrationProvider {
 
@@ -94,13 +95,6 @@ class SharesProvider extends CoreIntegrationProvider {
 	private readonly ObjectShareLookup $shares;
 
 	/**
-	 * Turns a share, or a ShareLinkService row, into the leaf-row contract.
-	 *
-	 * @var ShareLeafRows
-	 */
-	private readonly ShareLeafRows $rows;
-
-	/**
 	 * Constructor.
 	 *
 	 * The optional container argument is for unit tests only; production uses
@@ -117,7 +111,6 @@ class SharesProvider extends CoreIntegrationProvider {
 		?ContainerInterface $container = null,
 	) {
 		$this->shares = new ObjectShareLookup(container: $container);
-		$this->rows   = new ShareLeafRows();
 	}//end __construct()
 
 	#[\Override]
@@ -236,7 +229,7 @@ class SharesProvider extends CoreIntegrationProvider {
 
 		try {
 			$serviceRows = $service->getLinkedShares($objectId);
-			return array_map([$this->rows, 'mapServiceRow'], $serviceRows);
+			return array_map([new ShareRow(), 'fromServiceRow'], $serviceRows);
 		} catch (Throwable $e) {
 			// Fall through to the local walk.
 			return null;
@@ -316,7 +309,7 @@ class SharesProvider extends CoreIntegrationProvider {
 		$rows = [];
 		foreach (self::SHARE_TYPES as $type) {
 			foreach ($this->sharesOfType(run: $run, type: $type) as $share) {
-				$row = $this->rows->normaliseShare(share: $share, userId: $run->userId);
+				$row = (new ShareRow())->normalise(share: $share, userId: $run->userId);
 				if ($row !== null) {
 					$rows[] = $row;
 				}
@@ -344,7 +337,6 @@ class SharesProvider extends CoreIntegrationProvider {
 			return [];
 		}
 	}//end sharesOfType()
-
 
 	/**
 	 * Mint a public token-based "track your case" link to the object.
@@ -585,6 +577,5 @@ class SharesProvider extends CoreIntegrationProvider {
 			'message' => $message,
 		];
 	}//end healthOf()
-
 
 }//end class
