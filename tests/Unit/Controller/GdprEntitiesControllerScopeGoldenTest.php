@@ -44,6 +44,7 @@ use RuntimeException;
  *
  * @uses \OCA\OpenRegister\Event\AbstractDecisionRequestEvent
  * @covers \OCA\OpenRegister\Controller\GdprEntitiesController
+ * @uses   \OCA\OpenRegister\Controller\Support\GdprEntityQueries
  * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesMappers
  * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesDomain
  * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesPlatform

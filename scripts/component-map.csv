@@ -542,6 +542,7 @@ Controller/Support/GdprEntitiesControllerServices.php,12,Controller,Flows,Flows/
 Controller/Support/GdprEntitiesDomain.php,12,Controller,Flows,Flows/Controller/Support/GdprEntitiesDomain.php,0,,Processes
 Controller/Support/GdprEntitiesMappers.php,12,Controller,Flows,Flows/Controller/Support/GdprEntitiesMappers.php,0,,Processes
 Controller/Support/GdprEntitiesPlatform.php,10,Controller,Flows,Flows/Controller/Support/GdprEntitiesPlatform.php,0,,Processes
+Controller/Support/GdprEntityQueries.php,10,Controller,Flows,Flows/Controller/Support/GdprEntityQueries.php,0,,Processes
 Controller/Support/GeoServices.php,16,Controller,Service,Service/Controller/Support/GeoServices.php,0,,Core
 Controller/Support/GitHubIssuesControllerServices.php,10,Controller,Configuration,Configuration/Controller/Support/GitHubIssuesControllerServices.php,0,,Configuration
 Controller/Support/GitHubIssuesDomain.php,16,Controller,Configuration,Configuration/Controller/Support/GitHubIssuesDomain.php,0,,Configuration

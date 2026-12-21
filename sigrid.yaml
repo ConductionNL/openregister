@@ -2055,6 +2055,7 @@ components:
       - ".*/lib/Controller/Support/GdprEntitiesDomain[.]php"
       - ".*/lib/Controller/Support/GdprEntitiesMappers[.]php"
       - ".*/lib/Controller/Support/GdprEntitiesPlatform[.]php"
+      - ".*/lib/Controller/Support/GdprEntityQueries[.]php"
       - ".*/lib/Controller/Support/ObjectActionsCatalogue[.]php"
       - ".*/lib/Controller/Support/ObjectActionsControllerServices[.]php"
       - ".*/lib/Controller/Support/ObjectActionsExecution[.]php"

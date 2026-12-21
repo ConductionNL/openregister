@@ -30,7 +30,7 @@ use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Controller\Support\GdprEntitiesControllerServices;
-use OCA\OpenRegister\Controller\Support\OrganisationScopeFilter;
+use OCA\OpenRegister\Controller\Support\GdprEntityQueries;
 use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapperInterface;
@@ -39,7 +39,6 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
@@ -83,11 +82,11 @@ class GdprEntitiesController extends Controller {
 	private readonly EntityMentionDecisionsInterface $entityRelationMapper;
 
 	/**
-	 * Database connection
+	 * The entity list, distinct-value and statistics queries
 	 *
-	 * @var IDBConnection
+	 * @var GdprEntityQueries
 	 */
-	private readonly IDBConnection $db;
+	private readonly GdprEntityQueries $queries;
 
 	/**
 	 * Logger
@@ -137,7 +136,7 @@ class GdprEntitiesController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->entityMapper = $services->mappers->entityMapper;
 		$this->entityRelationMapper = $services->mappers->entityRelationMapper;
-		$this->db = $services->platform->db;
+		$this->queries = new GdprEntityQueries(db: $services->platform->db);
 		$this->logger = $services->session->logger;
 		$this->userSession = $services->session->userSession;
 		$this->groupManager = $services->session->groupManager;
@@ -350,14 +349,14 @@ class GdprEntitiesController extends Controller {
 	 */
 	private function entityPage(?array $orgUuids): JSONResponse {
 		$filters = $this->listFilters();
-		$qb = $this->entityListQuery(orgUuids: $orgUuids, filters: $filters);
-		$total = $this->countListedEntities(orgUuids: $orgUuids, filters: $filters);
+		$qb = $this->queries->entityListQuery(orgUuids: $orgUuids, filters: $filters);
+		$total = $this->queries->countListedEntities(orgUuids: $orgUuids, filters: $filters);
 		$this->orderAndPage(qb: $qb, filters: $filters);
 
 		return new JSONResponse(
 			data: [
 				'success' => true,
-				'data' => $this->fetchEntityRows(qb: $qb),
+				'data' => $this->queries->fetchEntityRows(qb: $qb),
 				'count' => $total,
 				'limit' => $filters['limit'],
 				'offset' => $filters['offset'],
@@ -548,39 +547,10 @@ class GdprEntitiesController extends Controller {
 		return new JSONResponse(
 			data: [
 				'success' => true,
-				'data' => $this->distinctValues(column: $column, orgUuids: $orgUuids),
+				'data' => $this->queries->distinctValues(column: $column, orgUuids: $orgUuids),
 			]
 		);
 	}//end distinctValuesResponse()
-
-	/**
-	 * Query the sorted distinct values of one entity column.
-	 *
-	 * @param string                  $column   The column
-	 * @param array<int, string>|null $orgUuids Organisation scope (null = admin, unscoped)
-	 *
-	 * @return array<int, mixed> The values
-	 */
-	private function distinctValues(string $column, ?array $orgUuids): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->selectDistinct($column)
-			->from('openregister_entities')
-			->orderBy($column, 'ASC');
-
-		// Tenant scoping for non-admins (#1825).
-		(new OrganisationScopeFilter(uuids: $orgUuids))->narrow(qb: $qb, column: 'organisation');
-
-		$result = $qb->executeQuery();
-		$values = [];
-
-		while (($row = $result->fetch()) !== false) {
-			$values[] = $row[$column];
-		}
-
-		$result->closeCursor();
-
-		return $values;
-	}//end distinctValues()
 
 	/**
 	 * Answer the entity statistics within the caller's organisation scope.
@@ -616,10 +586,10 @@ class GdprEntitiesController extends Controller {
 			'byCategory' => [],
 		];
 		if ($orgUuids !== []) {
-			$stats['totalEntities'] = $this->countAllEntities(orgUuids: $orgUuids);
-			$stats['byType'] = $this->countEntitiesBy(column: 'type', orgUuids: $orgUuids);
-			$stats['byCategory'] = $this->countEntitiesBy(column: 'category', orgUuids: $orgUuids);
-			$stats['totalRelations'] = $this->countRelations(orgUuids: $orgUuids);
+			$stats['totalEntities'] = $this->queries->countAllEntities(orgUuids: $orgUuids);
+			$stats['byType'] = $this->queries->countEntitiesBy(column: 'type', orgUuids: $orgUuids);
+			$stats['byCategory'] = $this->queries->countEntitiesBy(column: 'category', orgUuids: $orgUuids);
+			$stats['totalRelations'] = $this->queries->countRelations(orgUuids: $orgUuids);
 		}
 
 		return $stats;
@@ -725,215 +695,6 @@ class GdprEntitiesController extends Controller {
 	private function textParam(string $key): string {
 		return $this->request->getParam($key, '');
 	}//end textParam()
-
-	/**
-	 * Build the scoped and filtered entity list query with its relation count.
-	 *
-	 * @param array<int, string>|null $orgUuids Organisation scope, null for admins.
-	 * @param array<string, mixed>    $filters  The list filters.
-	 *
-	 * @return IQueryBuilder The unpaginated list query.
-	 */
-	private function entityListQuery(?array $orgUuids, array $filters): IQueryBuilder {
-		$qb    = $this->db->getQueryBuilder();
-		$subQb = $this->relationCountQuery();
-
-		$qb->select(
-			'e.id',
-			'e.uuid',
-			'e.type',
-			'e.value',
-			'e.category',
-			'e.detected_at',
-			'e.updated_at'
-		)
-			->selectAlias($qb->createFunction('(' . $subQb->getSQL() . ')'), 'relation_count')
-			->from('openregister_entities', 'e');
-
-		(new OrganisationScopeFilter(uuids: $orgUuids))->narrow(qb: $qb, column: 'e.organisation');
-		$this->applySearchFilters(qb: $qb, filters: $filters);
-
-		return $qb;
-	}//end entityListQuery()
-
-	/**
-	 * The correlated sub-query counting an entity's relations (`e.id` is the outer entity).
-	 *
-	 * @return IQueryBuilder The relation count sub-query.
-	 */
-	private function relationCountQuery(): IQueryBuilder {
-		$subQb = $this->db->getQueryBuilder();
-		$subQb->select($subQb->func()->count('*'))
-			->from('openregister_entity_relations', 'r')
-			->where($subQb->expr()->eq('r.entity_id', 'e.id'));
-
-		return $subQb;
-	}//end relationCountQuery()
-
-	/**
-	 * Count the entities matching the list scope and filters.
-	 *
-	 * @param array<int, string>|null $orgUuids Organisation scope, null for admins.
-	 * @param array<string, mixed>    $filters  The list filters.
-	 *
-	 * @return int The total number of matching entities.
-	 */
-	private function countListedEntities(?array $orgUuids, array $filters): int {
-		$countQb = $this->db->getQueryBuilder();
-		$countQb->select($countQb->func()->count('*', 'total'))
-			->from('openregister_entities', 'e');
-
-		(new OrganisationScopeFilter(uuids: $orgUuids))->narrow(qb: $countQb, column: 'e.organisation');
-		$this->applySearchFilters(qb: $countQb, filters: $filters);
-
-		return $this->fetchCount(qb: $countQb);
-	}//end countListedEntities()
-
-	/**
-	 * Run the list query and map its rows to the response shape.
-	 *
-	 * @param IQueryBuilder $qb The paginated list query.
-	 *
-	 * @return array<int, array<string, mixed>> The entity rows.
-	 */
-	private function fetchEntityRows(IQueryBuilder $qb): array {
-		$result = $qb->executeQuery();
-		$entities = [];
-
-		while (($row = $result->fetch()) !== false) {
-			$entities[] = [
-				'id' => (int)$row['id'],
-				'uuid' => $row['uuid'],
-				'type' => $row['type'],
-				'value' => $row['value'],
-				'category' => $row['category'],
-				'detectedAt' => $row['detected_at'],
-				'updatedAt' => $row['updated_at'],
-				'relationCount' => (int)$row['relation_count'],
-			];
-		}
-
-		$result->closeCursor();
-
-		return $entities;
-	}//end fetchEntityRows()
-
-	/**
-	 * Count all entities in the organisation scope.
-	 *
-	 * @param array<int, string>|null $orgUuids Organisation scope, null for admins.
-	 *
-	 * @return int The number of entities.
-	 */
-	private function countAllEntities(?array $orgUuids): int {
-		$totalQb = $this->db->getQueryBuilder();
-		$totalQb->select($totalQb->func()->count('*', 'total'))
-			->from('openregister_entities');
-		(new OrganisationScopeFilter(uuids: $orgUuids))->narrow(qb: $totalQb, column: 'organisation');
-
-		return $this->fetchCount(qb: $totalQb);
-	}//end countAllEntities()
-
-	/**
-	 * Count the scoped entities per value of a column, largest first.
-	 *
-	 * @param string                  $column   The column to group by (`type` or `category`).
-	 * @param array<int, string>|null $orgUuids Organisation scope, null for admins.
-	 *
-	 * @return array<string, int> Counts keyed by column value.
-	 */
-	private function countEntitiesBy(string $column, ?array $orgUuids): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select($column)
-			->selectAlias($qb->func()->count('*'), 'count')
-			->from('openregister_entities')
-			->groupBy($column)
-			->orderBy('count', 'DESC');
-		(new OrganisationScopeFilter(uuids: $orgUuids))->narrow(qb: $qb, column: 'organisation');
-
-		$result = $qb->executeQuery();
-		$counts = [];
-
-		while (($row = $result->fetch()) !== false) {
-			$counts[$row[$column]] = (int)$row['count'];
-		}
-
-		$result->closeCursor();
-
-		return $counts;
-	}//end countEntitiesBy()
-
-	/**
-	 * Count the entity relations whose entity is in the organisation scope.
-	 *
-	 * @param array<int, string>|null $orgUuids Organisation scope, null for admins.
-	 *
-	 * @return int The number of relations.
-	 */
-	private function countRelations(?array $orgUuids): int {
-		$relQb = $this->db->getQueryBuilder();
-		$relQb->select($relQb->func()->count('*', 'total'))
-			->from('openregister_entity_relations', 'r');
-		if ($orgUuids !== null) {
-			$relQb->innerJoin(
-				'r',
-				'openregister_entities',
-				'e',
-				$relQb->expr()->eq('r.entity_id', 'e.id')
-			)
-				->andWhere(
-					$relQb->expr()->in('e.organisation', $relQb->createNamedParameter($orgUuids, IQueryBuilder::PARAM_STR_ARRAY))
-				);
-		}
-
-		return $this->fetchCount(qb: $relQb);
-	}//end countRelations()
-
-	/**
-	 * Run a single-value count query.
-	 *
-	 * @param IQueryBuilder $qb The count query.
-	 *
-	 * @return int The count.
-	 */
-	private function fetchCount(IQueryBuilder $qb): int {
-		$result = $qb->executeQuery();
-		$count = (int)$result->fetchOne();
-		$result->closeCursor();
-
-		return $count;
-	}//end fetchCount()
-
-	/**
-	 * Apply the optional search / type / category filters to a query.
-	 *
-	 * Shared between the list query and its count query so both stay in
-	 * lock-step. Empty values are treated as "no filter".
-	 *
-	 * @param IQueryBuilder        $qb      Query builder to constrain.
-	 * @param array<string, mixed> $filters The list filters (`search` matches `value` as a substring).
-	 *
-	 * @return void
-	 */
-	private function applySearchFilters(IQueryBuilder $qb, array $filters): void {
-		if ($filters['search'] !== '') {
-			$qb->andWhere(
-				$qb->expr()->iLike('e.value', $qb->createNamedParameter('%' . $filters['search'] . '%'))
-			);
-		}
-
-		if ($filters['type'] !== '') {
-			$qb->andWhere(
-				$qb->expr()->eq('e.type', $qb->createNamedParameter($filters['type']))
-			);
-		}
-
-		if ($filters['category'] !== '') {
-			$qb->andWhere(
-				$qb->expr()->eq('e.category', $qb->createNamedParameter($filters['category']))
-			);
-		}
-	}//end applySearchFilters()
 
 	/**
 	 * Whether the active user is in the `admin` group.
