@@ -263,7 +263,6 @@
 - Next (grep 'private (static )?function \w+\((\s*[^,()]+,){3}'): InterestAllocationService::line, CbcrFileService::generateAndLink, CbcrFiguresService::ledgerEntry, ImportPostingPayloads::entry, AccrualBooking::reverse, ObligationTaskBridge::writeVtodo, SelfBilledInvoiceIntake::draftInvoice, BankfeedIntakeService::ingestBatch, FinancialDocumentFinder::linked.
 
 ## cov claims
-- dd-6 cov-shillinq-n-z 2026-12-21T10:10Z: subject-cost-aggregation, security-endpoint-guards
 
 ## 2026-12-20T19:58Z rn-8 (cov-shillinq-n-z)
 - shillinq#4071 (non-draft, into feature/test-coverage; branch feature/cov-shillinq-n-z-rn8-1220): 11 n-z scenarios proven (gate-19 1809 -> 1798 on the branch). Branch = feature/test-coverage + #4060's branch merged, so it shows #4060's commits until #4060 merges. Full PHPUnit 15827 OK.
@@ -356,3 +355,8 @@
 - Drift found (do not link, spec and code differ): the 'schema validator accepts a minimal X' payloads for Service, FixedAsset, FiscalPeriod (fiscalYear is integer), SisaReport (reportDate is date-time), Barcode/InventoryLot (productId required), StockMove (draftedAt required), InventoryValuation (administrationId required); ENSIA menu entries do not exist (one page only); gov-gr / mkb-r-d-subsidies / mkb-detachering feature flags are not in the manifest; Kor* has two services (spec allows one); lib/Service has Audit*.php (rekenkamer 'no audit service'); document-attachment: PaymentRun has no sourceDocumentUri, T2 registers lack sourceDocumentApp, a statement upload controller exists; app min-version is 32 (spec says 31); nl 'Cancellation' is 'Opzegging' (spec 'Annulering'); 98.5 score arithmetic gives 97.5.
 - Setup: no bin/composer-cloud.sh in this clone; composer-local route from WORKER.md works (about 10 min); gate: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py ~/shillinq.
 - Next candidates for shillinq: bookings-availability-rules lunch break / SMB constraint (defaults status active, isRecurring true are declared; detail-view AND is UI), bookkeeping-cbcr-pillar2 valid/invalid file (scenarios live in openspec/changes/tax-cbcr-and-pillar2-returns), icp-opgaaf VIES revalidation (ViesOutageRetryJobTest exists), kor crossing 80/100 (KorThresholdGuard). Goal 4 (SIG) and goal 3 (perf) not started this run.
+
+## 2026-12-21T10:00:08Z dd-6 (opus, cov-shillinq-n-z)
+- shillinq#4096 (feature/cov-shillinq-n-z-dd6-1221 -> feature/test-coverage, non-draft): 10 scenarios linked, gate-19 1727 -> 1719. subject-cost-aggregation now fully covered (incl. the hours-to-humaniq change delta, which the gate reads for 3 scenarios: link both files); security-endpoint-guards CBS delete 403/200. All mutation-checked; full PHPUnit 15859 OK.
+- Drift: no 'cbs-submission-delete-failed' slug in CBSSubmissionController (spec scenario). Remaining security-endpoint-guards scenarios are meta/static (guard classification, 16-controller scan) and need a source-scan test.
+- Setup: bash ~/st/bin/composer-cloud.sh /home/user/shillinq (~3 min).

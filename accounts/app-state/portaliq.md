@@ -547,3 +547,6 @@
 - DRIFT: admin-ui 'editor outside the staff group' WHEN names a register re-import; no code re-applies editor read rules on import. cms-content-model glossary relation 'other website rejected': nothing enforces it.
 - a-m left (70) is mostly render: example-site 16, docusaurus-plugin 9, citizen-writes 7, change-proposal-queue 4 -> Playwright stack.
 - TRAP: phpcs.xml scans lib/ only; npm ci --ignore-scripts is needed for node specs (loadSfc).
+
+## 2026-12-21T09:55:30Z rn-4 (sonnet), app-portaliq, conflict pass
+- Goal 1: main 51242f1 has no failed check-runs. #4830 and #4832 are mergeable again. Still dirty: #4842, #4837, #4829 (record-head code conflicts, need the record-head owner) and #4756, which I queued as WITHDRAWN (its cache-to ignore-error line is already on main). #4869 (twig advisories) is open and non-draft.
