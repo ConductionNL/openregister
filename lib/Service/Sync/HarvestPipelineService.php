@@ -979,11 +979,11 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-only-a-person-opening-an-object-counts-as-recently-opened
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function localObject(Source $source, string $uuid): mixed {
 		try {
-			return WriteCause::asLookup(fn () => $this->importServices->objectService->find(
+			return (new WriteCause())->asLookup(fn () => $this->importServices->objectService->find(
 				id: $uuid,
 				options: new ObjectFindOptions(
 					register: $source->getTargetRegister(),

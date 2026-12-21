@@ -124,7 +124,7 @@ class MagicOrganizationHandlerShippedConfigurationTest extends TestCase {
 	}
 
 	public function testCodeActingForAnOrganisationReadsTheDefaultOrganisationsRows(): void {
-		$scope = OrganisationContext::run(
+		$scope = (new OrganisationContext())->run(
 			'org-a',
 			fn (): array => $this->handler(['org-a'], 'org-default')->resolveOrganizationScope()
 		);

@@ -63,7 +63,7 @@ class ObjectActionSecretsTest extends TestCase {
 	 * @return void
 	 */
 	public function testStoredPlaceItemsRedactTheInputAndKeepTheSubject(): void {
-		$ref = ObjectActionSecrets::hold(values: ['pin' => '2026']);
+		$ref = (new ObjectActionSecrets())->hold(values: ['pin' => '2026']);
 		try {
 			$run = new \OCA\OpenRegister\Db\FlowRun();
 			$run->setContext([ObjectActionSecrets::CONTEXT_KEY => $ref]);
@@ -73,7 +73,7 @@ class ObjectActionSecretsTest extends TestCase {
 			$method = new \ReflectionMethod(objectOrMethod: FlowRunCommit::class, method: 'storedPlaceItems');
 			$stored = $method->invoke($commit, $run, $items);
 		} finally {
-			ObjectActionSecrets::release(ref: $ref);
+			(new ObjectActionSecrets())->release(ref: $ref);
 		}
 
 		$json = $stored['hop'][0]['json'];
@@ -90,11 +90,11 @@ class ObjectActionSecretsTest extends TestCase {
 	 * @return void
 	 */
 	public function testErrorTextReplacesWholeTokensOnly(): void {
-		$ref = ObjectActionSecrets::hold(values: ['pin' => '2026']);
+		$ref = (new ObjectActionSecrets())->hold(values: ['pin' => '2026']);
 		try {
-			$text = ObjectActionSecrets::redactText(text: 'PIN-2026 for user_2026 refused, ref ' . self::UUID, ref: $ref);
+			$text = (new ObjectActionSecrets())->redactText(text: 'PIN-2026 for user_2026 refused, ref ' . self::UUID, ref: $ref);
 		} finally {
-			ObjectActionSecrets::release(ref: $ref);
+			(new ObjectActionSecrets())->release(ref: $ref);
 		}
 
 		$this->assertSame('PIN-[redacted] for user_[redacted] refused, ref ' . self::UUID, $text);
@@ -106,14 +106,14 @@ class ObjectActionSecretsTest extends TestCase {
 	 * @return void
 	 */
 	public function testCopiesAreRedactedWholeStringsOnly(): void {
-		$ref = ObjectActionSecrets::hold(values: ['pin' => '2026', 'digit' => '1']);
+		$ref = (new ObjectActionSecrets())->hold(values: ['pin' => '2026', 'digit' => '1']);
 		try {
-			$data = ObjectActionSecrets::redactCopies(
+			$data = (new ObjectActionSecrets())->redactCopies(
 				data: ['json' => ['code' => '2026', 'created' => '2026-10-30T10:00:00+00:00', 'uuid' => self::UUID, 'n' => '1', 'count' => 2026]],
 				ref: $ref
 			);
 		} finally {
-			ObjectActionSecrets::release(ref: $ref);
+			(new ObjectActionSecrets())->release(ref: $ref);
 		}
 
 		$this->assertSame(
@@ -128,11 +128,11 @@ class ObjectActionSecretsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNumericCopiesAreRedacted(): void {
-		$ref = ObjectActionSecrets::hold(values: ['n' => 123456, 'digit' => 1]);
+		$ref = (new ObjectActionSecrets())->hold(values: ['n' => 123456, 'digit' => 1]);
 		try {
-			$data = ObjectActionSecrets::redactCopies(data: ['num' => 123456, 'float' => 123456.0, 'count' => 1, 'text' => '123456'], ref: $ref);
+			$data = (new ObjectActionSecrets())->redactCopies(data: ['num' => 123456, 'float' => 123456.0, 'count' => 1, 'text' => '123456'], ref: $ref);
 		} finally {
-			ObjectActionSecrets::release(ref: $ref);
+			(new ObjectActionSecrets())->release(ref: $ref);
 		}
 
 		$this->assertSame(['num' => '[redacted]', 'float' => '[redacted]', 'count' => 1, 'text' => '[redacted]'], $data);
@@ -168,7 +168,7 @@ class ObjectActionSecretsTest extends TestCase {
 		$run = new \OCA\OpenRegister\Db\FlowRun();
 		$run->setFlowId('f1');
 
-		$ref = ObjectActionSecrets::hold(values: ['pin' => '2026', 'digit' => '1']);
+		$ref = (new ObjectActionSecrets())->hold(values: ['pin' => '2026', 'digit' => '1']);
 		try {
 			$method = new \ReflectionMethod(objectOrMethod: \OCA\OpenRegister\Service\Flow\FlowRunService::class, method: 'persistResult');
 			$result = [
@@ -179,7 +179,7 @@ class ObjectActionSecretsTest extends TestCase {
 			];
 			$method->invoke($service, $run, $result);
 		} finally {
-			ObjectActionSecrets::release(ref: $ref);
+			(new ObjectActionSecrets())->release(ref: $ref);
 		}
 
 		$this->assertSame(
@@ -205,7 +205,7 @@ class ObjectActionSecretsTest extends TestCase {
 		$run = new \OCA\OpenRegister\Db\FlowRun();
 		$run->setFlowId('f1');
 
-		$ref = ObjectActionSecrets::hold(values: ['pin' => '4321']);
+		$ref = (new ObjectActionSecrets())->hold(values: ['pin' => '4321']);
 		try {
 			$result = [
 				'status' => \OCA\OpenRegister\Db\FlowRun::STATUS_SUSPENDED,
@@ -221,7 +221,7 @@ class ObjectActionSecretsTest extends TestCase {
 			$method = new \ReflectionMethod(objectOrMethod: \OCA\OpenRegister\Service\Flow\FlowRunService::class, method: 'persistResult');
 			$stored = $method->invoke($service, $run, $result);
 		} finally {
-			ObjectActionSecrets::release(ref: $ref);
+			(new ObjectActionSecrets())->release(ref: $ref);
 		}
 
 		$this->assertSame(ObjectActionSecrets::REDACTED, $stored->getCorrelationKey());
@@ -235,9 +235,9 @@ class ObjectActionSecretsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEngineNumbersSurviveAStringPin(): void {
-		$ref = ObjectActionSecrets::hold(values: ['pin' => '1234']);
+		$ref = (new ObjectActionSecrets())->hold(values: ['pin' => '1234']);
 		try {
-			$data = ObjectActionSecrets::redactCopies(
+			$data = (new ObjectActionSecrets())->redactCopies(
 				data: [
 					'log' => [['durationMs' => 1234, 'itemsIn' => 1234]],
 					'resumeState' => ['wait' => ['taskId' => 1234, 'note' => '1234']],
@@ -246,7 +246,7 @@ class ObjectActionSecretsTest extends TestCase {
 				ref: $ref
 			);
 		} finally {
-			ObjectActionSecrets::release(ref: $ref);
+			(new ObjectActionSecrets())->release(ref: $ref);
 		}
 
 		$this->assertSame([['durationMs' => 1234, 'itemsIn' => 1234]], $data['log']);
@@ -260,14 +260,14 @@ class ObjectActionSecretsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnIntPinCopyIsRedactedAndTheResumeSlotSurvives(): void {
-		$ref = ObjectActionSecrets::hold(values: ['pin' => 123456]);
+		$ref = (new ObjectActionSecrets())->hold(values: ['pin' => 123456]);
 		try {
-			$data = ObjectActionSecrets::redactCopies(
+			$data = (new ObjectActionSecrets())->redactCopies(
 				data: ['json' => ['num' => 123456], 'resumeState' => ['wait' => ['taskId' => 123456]]],
 				ref: $ref
 			);
 		} finally {
-			ObjectActionSecrets::release(ref: $ref);
+			(new ObjectActionSecrets())->release(ref: $ref);
 		}
 
 		$this->assertSame('[redacted]', $data['json']['num']);

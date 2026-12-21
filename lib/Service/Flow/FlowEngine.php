@@ -148,7 +148,7 @@ class FlowEngine {
 		private readonly ?FlowOversightRegistry $oversight = null,
 		private readonly FlowEngineServices $services=new FlowEngineServices(),
 	) {
-		$this->routing = new FlowHopRouting(router: $services->router, placement: $services->placement, mootness: $services->mootness);
+		$this->routing = new FlowHopRouting(services: $services);
 	}//end __construct()
 
 	/**
@@ -307,7 +307,7 @@ class FlowEngine {
 		}
 
 		$workflow = new Workflow(definition: $definition, markingStore: $start->store, name: (string)($start->flow['id'] ?? 'flow'));
-		$start->placeItems = $this->routing->seed(start: $start, workflow: $workflow);
+		$start->placeItems = $this->services->placement->seedRun(start: $start, workflow: $workflow);
 
 		if ($start->streams !== null) {
 			return $this->walkStreams(pass: $start->streamPass(workflow: $workflow, streams: $start->streams));
@@ -1013,8 +1013,6 @@ class FlowEngine {
 	 * @return object|null The transition to fire, or null when none is eligible.
 	 *
 	 * @spec openspec/specs/flow-logic/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function selectTransition(array $enabled, FlowWalkPass|FlowStreamPass $pass): ?object {
 		$fallback = null;
@@ -1028,7 +1026,7 @@ class FlowEngine {
 				continue;
 			}
 
-			if (FlowExpression::isTrue(logic: $condition, data: $this->conditionData(transition: $transition, pass: $pass)) === true) {
+			if ((new FlowExpression())->isTrue(logic: $condition, data: $this->conditionData(transition: $transition, pass: $pass)) === true) {
 				return $transition;
 			}
 		}
@@ -1045,13 +1043,11 @@ class FlowEngine {
 	 * @return array<string, mixed> The expression data.
 	 *
 	 * @spec openspec/specs/flow-logic/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function conditionData(object $transition, FlowWalkPass|FlowStreamPass $pass): array {
 		$items = $this->services->placement->itemsForTransition(transition: $transition, placeItems: $pass->placeItems);
 
-		return FlowExpression::documentFor(
+		return (new FlowExpression())->documentFor(
 			item: ($items[0] ?? []),
 			options: new FlowExpressionDataOptions(itemCount: count($items), context: $pass->context)
 		);

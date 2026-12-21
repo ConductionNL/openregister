@@ -128,7 +128,7 @@ final class ObjectServiceSmallPathsTest extends TestCase {
 		$schema->setProperties(['title' => ['type' => 'string']]);
 		$service = $this->service(['currentSchema' => $schema]);
 
-		$result = ClientWrite::run(
+		$result = (new ClientWrite())->run(
 			fn (): mixed => $this->call($service, 'enforceSystemOwned', [['title' => 'a'], ['uuid' => null, 'isCreate' => false]])
 		);
 
