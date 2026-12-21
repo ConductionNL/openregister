@@ -883,6 +883,70 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 	}//end testCanDeleteChainedCascade()
 
 	/**
+	 * Chain cascade deletion across multiple levels: person -> order
+	 * (CASCADE) -> order-line (CASCADE). Deleting person-1 analyses the order
+	 * AND both of its lines as cascade targets, every one of them gets its
+	 * own cascade_delete audit entry, and each entry's trigger traces back to
+	 * the ROOT person-1, not to the order that pulled the lines in. The count
+	 * DeleteObject::getLastCascadeCount() reports is these targets
+	 * (DeleteObjectCascadeCountingTest pins cascadeCount over the analysis).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-chain-cascade-deletion-across-multiple-levels
+	 */
+	public function testAChainCascadeAuditsEveryLevelAgainstTheRootTrigger(): void {
+		$personSchema = $this->createTestSchema(1, 'person');
+		$orderSchema  = $this->createTestSchema(
+			id: 2,
+			slug: 'order',
+			properties: ['assignee' => ['type' => 'string', '$ref' => '1', 'onDelete' => 'CASCADE']]
+		);
+		$lineSchema   = $this->createTestSchema(
+			id: 3,
+			slug: 'order-line',
+			properties: ['order' => ['type' => 'string', '$ref' => '2', 'onDelete' => 'CASCADE']]
+		);
+		$this->setupSchemas([$personSchema, $orderSchema, $lineSchema]);
+
+		$person = $this->createTestObject('person-1', '1');
+		$order  = $this->createTestObject('order-1', '2', ['assignee' => 'person-1']);
+		$lineA  = $this->createTestObject('line-1', '3', ['order' => 'order-1']);
+		$lineB  = $this->createTestObject('line-2', '3', ['order' => 'order-1']);
+		$this->objectMapper->method('findByRelation')->willReturnCallback(
+			static fn (string $search): array => ['person-1' => [$order], 'order-1' => [$lineA, $lineB]][$search] ?? []
+		);
+
+		$analysis = $this->service->canDelete($person);
+		$this->assertTrue($analysis->deletable);
+		$this->assertEqualsCanonicalizing(['order-1', 'line-1', 'line-2'], array_column($analysis->cascadeTargets, 'objectUuid'));
+
+		$this->registerMapper->method('find')->willReturn(new Register());
+		$this->schemaMapper->method('find')->willReturn(new Schema());
+		$this->objectMapper->method('deleteObjects')->willReturnCallback(static fn (array $uuids): array => ['deleted' => $uuids]);
+		$this->objectMapper->method('findAcrossAllSources')->willReturn([]);
+		$entries = [];
+		$this->auditTrailMapper->method('recordIntegrityAction')->willReturnCallback(
+			function (IntegrityAuditEntry $entry) use (&$entries): AuditTrail {
+				$entries[] = $entry;
+				return new AuditTrail();
+			}
+		);
+
+		$this->service->applyDeletionActions(
+			analysis: $analysis,
+			origin: new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'person-1', triggerSchemaSlug: 'person', organisationId: null)
+		);
+
+		$this->assertEqualsCanonicalizing(['order-1', 'line-1', 'line-2'], array_map(static fn (IntegrityAuditEntry $e): string => $e->objectUuid, $entries));
+		foreach ($entries as $entry) {
+			$this->assertSame('referential_integrity.cascade_delete', $entry->action);
+			$this->assertSame('person-1', $entry->changed['triggerObject']);
+			$this->assertSame('person', $entry->changed['triggerSchema']);
+		}
+	}//end testAChainCascadeAuditsEveryLevelAgainstTheRootTrigger()
+
+	/**
 	 * Test chained CASCADE into RESTRICT blocks deletion.
 	 *
 	 * @return void

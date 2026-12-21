@@ -250,6 +250,7 @@ Each object deleted via CASCADE referential integrity MUST produce its own Audit
 - **THEN** AuditTrail entries MUST be created for both the order deletion AND each order-line deletion
 - **AND** each entry's `cascadeContext.triggerObject` MUST trace back to the root trigger: `person-1`
 - **AND** `DeleteObject::getLastCascadeCount()` MUST return the total count of cascade-affected objects
+- @e2e exclude cascade and audit logic with no screen of its own; asserted by phpunit:Service\Object\ReferentialIntegrityOnDeleteActionsTest::testAChainCascadeAuditsEveryLevelAgainstTheRootTrigger and phpunit:Service\Object\DeleteObjectCascadeCountingTest::testCascadeCountLeavesRetainedRecordsOut
 
 #### Scenario: Cascade deletion within database transaction
 - **GIVEN** person `person-1` has 5 related orders with CASCADE
