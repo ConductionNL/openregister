@@ -21,9 +21,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
-use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
-use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
@@ -53,8 +50,8 @@ final class MapperWiring {
 	 */
 	public static function register(IRegistrationContext $context): void {
 		$context->registerService(SchemaMapper::class, self::schemaMapper(...));
-		$context->registerService(RegisterMapper::class, self::registerMapper(...));
-		$context->registerService(MagicMapper::class, self::magicMapper(...));
+		$context->registerService(RegisterMapper::class, (new RegisterMapperWiring())->build(...));
+		$context->registerService(MagicMapper::class, (new MagicMapperWiring())->build(...));
 	}//end register()
 
 	/**
@@ -89,102 +86,4 @@ final class MapperWiring {
 			)
 		);
 	}//end schemaMapper()
-
-	/**
-	 * Build the RegisterMapper.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return RegisterMapper The mapper.
-	 */
-	private static function registerMapper(ContainerInterface $container): RegisterMapper {
-		// Resolved in constructor order: the registrar test pins the order the container is asked.
-		$db              = $container->get('OCP\IDBConnection');
-		$schemaMapper    = $container->get(SchemaMapperInterface::class);
-		$eventDispatcher = $container->get('OCP\EventDispatcher\IEventDispatcher');
-		$tenancy         = new TenancyServices(
-			organisationMapper: $container->get(OrganisationMapperInterface::class),
-			userSession: $container->get('OCP\IUserSession'),
-			groupManager: $container->get('OCP\IGroupManager')
-		);
-		$appConfig       = $container->get('OCP\IAppConfig');
-
-		return new RegisterMapper(
-			db: $db,
-			tenancy: $tenancy,
-			appConfig: $appConfig,
-			services: new RegisterMapperServices(
-				schemaMapper: $schemaMapper,
-				container: $container,
-				eventDispatcher: $eventDispatcher,
-				// Explicitly wired: this factory overrides autowiring, so an
-				// argument omitted here is never supplied at all. That is how
-				// RegisterMapper ran with four dead logging branches
-				// (openregister#2820).
-				logger: $container->get('Psr\Log\LoggerInterface')
-			)
-		);
-	}//end registerMapper()
-
-	/**
-	 * Build the MagicMapper.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return MagicMapper The mapper.
-	 */
-	private static function magicMapper(ContainerInterface $container): MagicMapper {
-		return new MagicMapper(
-			db: $container->get('OCP\IDBConnection'),
-			lookups: self::magicLookups(container: $container),
-			identity: self::magicIdentity(container: $container),
-			runtime: self::magicRuntime(container: $container)
-		);
-	}//end magicMapper()
-
-	/**
-	 * The MagicMapper's schema and register lookups.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return MagicMapperLookups The lookups.
-	 */
-	private static function magicLookups(ContainerInterface $container): MagicMapperLookups {
-		return new MagicMapperLookups(
-			schemaMapper: $container->get(SchemaMapperInterface::class),
-			registerMapper: $container->get(RegisterMapperInterface::class),
-			container: $container
-		);
-	}//end magicLookups()
-
-	/**
-	 * The MagicMapper's user and group services.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return MagicMapperIdentity The identity services.
-	 */
-	private static function magicIdentity(ContainerInterface $container): MagicMapperIdentity {
-		return new MagicMapperIdentity(
-			userSession: $container->get('OCP\IUserSession'),
-			groupManager: $container->get('OCP\IGroupManager'),
-			userManager: $container->get('OCP\IUserManager')
-		);
-	}//end magicIdentity()
-
-	/**
-	 * The MagicMapper's configuration, events and logging.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return MagicMapperRuntime The runtime services.
-	 */
-	private static function magicRuntime(ContainerInterface $container): MagicMapperRuntime {
-		return new MagicMapperRuntime(
-			config: $container->get('OCP\IConfig'),
-			appConfig: $container->get('OCP\IAppConfig'),
-			eventDispatcher: $container->get('OCP\EventDispatcher\IEventDispatcher'),
-			logger: $container->get('Psr\Log\LoggerInterface')
-		);
-	}//end magicRuntime()
 }//end class
