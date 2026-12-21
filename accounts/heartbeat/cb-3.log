@@ -38,3 +38,4 @@
 2026-12-21T11:54:26Z cb-3 end app-openregister green:not-owned scenarios:linked 4 perf:0 sig:0
 2026-12-21T11:54:59Z cb-3 end app-larpinq green:yes scenarios:- perf:0 sig:0
 2026-12-21T12:14:42Z cb-3 end app-keepiq green:main-not-checked scenarios:- perf:0 sig:12 units (keepiq#2366)
+- 2026-12-21T12:24:48Z cb-3 run-end 41m reason:other: about 45 min reached after a state-branch fetch stalled ~8 min lanes:app-openregister,app-larpinq,app-keepiq
