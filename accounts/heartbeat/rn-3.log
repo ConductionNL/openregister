@@ -107,3 +107,5 @@
 2026-12-21T10:53:09Z rn-3 end perf-learniq items 0/0 (no open item buildable without stack) PR 3541
 - 2026-12-21T10:53:09Z rn-3 run-end 8m reason:other: only perf-learniq was free at its band, its remaining open items need a full browser stack and the next-perf code reads were done; other free lanes were leased or waiting lanes:perf-learniq
 2026-12-21T11:47:20Z rn-3 start
+- 2026-12-21T11:59:37Z rn-3 end app-thematiq green:2 reds fixed by #3674 pending scenarios:covered +3 perf:0 sig:3 units
+- 2026-12-21T11:59:37Z rn-3 run-end 20m reason:other: session budget, context mostly spent on a slow composer install; stopped after one app lane lanes:app-thematiq
