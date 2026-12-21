@@ -410,7 +410,6 @@
 - Next PHP candidates (3+ params or complex, not in #10120): CaseDeadlineMirror::followInstance/followIncoming/write, CaseTypeListColumns::setShown (3 params), RepointFieldInspectionTemplates::repointAll (3 params), PortalStarts::action, DisclosureSources::ask, StatusTypeUniqueNameListener::inspect, ApplicantTermNoteListener::translations, ExternalInspectionRunController::assign, TermijnController::create, FileRestrictionAdmitListener::handle (needs a typed event first), DocumentJoinHomingListener::homeRecordWithNewFile. Check open PRs' files first (gh api pulls/<n>/files).
 
 ## cov claims
-- 2026-12-21T05:45Z dd-3 cov-dossiq-n-z: zgw-api-mapping, woo-case-type, zaaktype-versioning, stuf-zkn-outbound
 - 2026-12-20T21:05Z cb-5 cov-dossiq-a-m: starting (specs to be listed)
 - 2026-12-20T19:35Z cc-8 cov-dossiq-a-m: case-search-via-or-unified-search, case-page, dossiq-app-scaffold, dossiq-sociaal-domein-wmo, besluitvorming-workflow
 
@@ -657,4 +656,12 @@
 - Method that found most of them (reuse it): list missing scenarios (check_e2e_coverage.py), then (1) test methods whose name words equal the scenario slug, (2) tests citing the same spec with >=50% name-word overlap, (3) quoted strings / backticked identifiers of the THEN found in a test. Read each THEN beside the test's assertions; link only full matches. The gate also reads openspec/changes/*/specs (starter-content-and-templates had 9 tests named after its scenarios, never linked).
 - Traps: the gate slug drops '.' (leaflet.markercluster -> leafletmarkercluster); AskPersonHeartbeatRecoveryTest SKIPS without ../openregister, so do not cite it from a sandbox; a pre-existing identical @e2e line can sit on another scenario, so never delete link lines by sed pattern.
 - Left alone on purpose: mandaat-matrix escalation notification / decision execution / MandaatGebruik logging on approval are NOT implemented in MandaatEscalatieService; milestone-tracking dependencies, n8n triggers and the public endpoint are not implemented; spec texts with Dutch status names vs English-renamed stored values (e.g. sociaal-domein) need reading case by case.
+
+- 2026-12-21T05:48:44Z cb-7 (app-dossiq) dossiq#10173 MERGED into feature/refactoring (33 units)
+
+## 2026-12-21T05:52:17Z dd-3 (opus), cov-dossiq-n-z
+- dossiq#10175 (feature/cov-dossiq-n-z-1221-dd3 -> feature/test-coverage, non-draft, mergeable clean): 18 n-z scenarios linked with `@e2e exclude covered by ... (phpunit)`: zaaktype-versioning 11 (duplicate/version, initial status, version-move preview, rebind re-arm, reader language via CaseRebindServiceTest + LanguageMapTextTest, Evenementenvergunning picker), termijnbewaking-op-engine-timers 4, security-hardening 1, werkvoorraad 1, woo-request-scoped-access 1. New tests: Settings/CaseTypePickerOffersCurrentVersionTest, MandaatCheckServiceEdgesTest::testAFailingRoleLookupDeniesTheMandateCheck, UrgencyScorerTest::testUrgencyDoesNotFollowTheDeadlineAlone; each mutation-checked. n-z uncovered (no @e2e line, no e2e anchor) 1288 -> 1270. Full tests/Unit 24064, 22 failures = the known sibling-openregister ones.
+- Spec and code disagree (NOT linked, coordinator call): werkvoorraad 'Warning below critical closes the Bijna band' (6 days reads inSight: UrgencyProfile keeps inSight >= 10); security-hardening 'The claim matches the class' (CitizenLookupGuard now redacts fields by group); zgw-business-rules-compliance 'Reject besluit Create without required beslissingstype' (no such check). Retired code, specs still live: wms-wfs-layers REQ-001/002 (no WmsWfsController/Service), stuf-zkn-outbound (StufMessageBuilder is not in dossiq), most of supplier-portal, sla-charts-via-analytics-leaf (no computeSlaCompliance), zgw-api-mapping (describes OpenRegister's MappingService/Endpoint, not dossiq code).
+- TRAP: pushing to dossiq from a pool session needs `add_repo` (ConductionNL/dossiq, push) first; the plain clone pushes 403.
+- Next: termijn-binding DSO scenarios, woo-case-type backend halves (stage order, bezwaar 6 weeks via ObjectionTermDatesTest) have UI AND-clauses; termijn-reporting penalty rows are frontend strings (vitest candidates).
 
