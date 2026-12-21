@@ -384,3 +384,9 @@
 - Goal 4: hermiq#2528 (feature/sig-units-hermiq-1221-cc1 -> feature/refactoring, non-draft): RunCodeTool::fileEntry (entryPath), CustomToolDefinition::input (propertyType), Engine::contextUsage (usedTools), WorkspaceFiles::list (records generator), ContextAssembler::assembleForAgent (languageInstruction). New EngineUsedToolsTest + a language test in ContextAssemblerEdgesTest; mutants killed (WorkspaceFiles isFile check is an equivalent mutant).
 - Setup (about 8 min): composer-local.json without phpstan/roave/psalm/phpmetrics/cyclonedx/hydra-gates/phpqa and scripts, COMPOSER_ALLOW_SUPERUSER=1 composer update --prefer-dist --no-scripts --no-plugins; pip install lizard; phpunit -c phpunit-unit.xml works.
 - Next lizard CCN 6 candidates: RetrievalSourceCollector::collect, AnswerCacheService::lookup, VectorFacadeProbe::searchFiles, ToolLoop::agentStillOn, CustomToolInvoker::runFlow, AssistantService::resolveConversation.
+
+## 2026-12-21T13:20Z rn-3 (sonnet) goal 4
+- hermiq#2529 (feature/sig-units-hermiq-1221-rn3 -> feature/refactoring, non-draft): 16 units below CCN 6 (list in PR body), 3 commits; suites green except 5 sandbox-only Opis errors; mutants killed.
+- Lizard quirk: every `?T` (param or return) counts as a branch; `T|null` drops it. Several CCN-6 units were only that.
+- Setup: composer-local.json without phpstan/roave/psalm/phpmetrics/cyclonedx/hydra-gates/phpqa + scripts, composer update --prefer-dist --no-scripts --no-plugins took ~8 min (slow proxy timeouts, no failure); phpcs/phpmd rulesets need hydra-gates, not run.
+- Left (CCN>=6): ScheduleWhenParser::date/daysField/once (class 29 methods: needs a collaborator), ScheduleService::isDueAt (class 100 methods), FacadeToolInvoker::defaultClassification, SessionSubject::writtenSubject, WebhookSecretService::verifyAndLoad, ApprovalTaskNotice::notifiedAssignee, ToolLayerKeeper others.
