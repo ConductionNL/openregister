@@ -42,6 +42,11 @@ class EntityRelationMapperSplitHelpersTest extends TestCase
 			return $method->invoke(new DecisionFieldEdits(), ...$args);
 		}
 
+		if ($name === 'entityIdsByValue') {
+			$method = new ReflectionMethod(\OCA\OpenRegister\Db\EntityRelation\EntityRelationRows::class, $name);
+			return $method->invoke(new \OCA\OpenRegister\Db\EntityRelation\EntityRelationRows(), ...$args);
+		}
+
 		$method = new ReflectionMethod(EntityRelationMapper::class, $name);
 		return $method->invoke(null, ...$args);
 	}//end call()

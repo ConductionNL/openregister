@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\EntityRelation\DecisionFieldEdits;
+use OCA\OpenRegister\Db\EntityRelation\EntityRelationRows;
 use InvalidArgumentException;
 use DateTime;
 use OCA\OpenRegister\Exception\CustomValidationException;
@@ -89,28 +90,6 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	];
 
 	/**
-	 * The optional fields buildRelationFromRow() sets from a row, in order:
-	 * [setter, cast, whether a null value leaves the field unset].
-	 */
-	private const ROW_FIELDS = [
-		'fileId' => ['setFileId', 'int', true],
-		'chunkId' => ['setChunkId', 'int', true],
-		'objectId' => ['setObjectId', 'int', true],
-		'emailId' => ['setEmailId', 'int', true],
-		'positionStart' => ['setPositionStart', 'int', false],
-		'positionEnd' => ['setPositionEnd', 'int', false],
-		'confidence' => ['setConfidence', 'float', false],
-		'detectionMethod' => ['setDetectionMethod', 'string', true],
-		'context' => ['setContext', '?string', false],
-		'role' => ['setRole', '?string', false],
-		'anonymized' => ['setAnonymized', 'bool', false],
-		'skipAnonymization' => ['setSkipAnonymization', 'bool', false],
-		'bases' => ['setBases', 'raw', false],
-		'capacity' => ['setCapacity', '?string', true],
-		'capacitySource' => ['setCapacitySource', '?string', true],
-	];
-
-	/**
 	 * Maximum number of expressions allowed in a single SQL IN() list.
 	 *
 	 * Nextcloud's QueryBuilder refuses more than 1000 expressions in an IN()
@@ -127,6 +106,13 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * @var DecisionFieldEdits
 	 */
 	private readonly DecisionFieldEdits $decisionFields;
+
+	/**
+	 * The row hydration and normalisation helpers.
+	 *
+	 * @var EntityRelationRows
+	 */
+	private readonly EntityRelationRows $rows;
 
 	/**
 	 * Constructor.
@@ -147,6 +133,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_entity_relations', entityClass: EntityRelation::class);
 		$this->decisionFields = new DecisionFieldEdits();
+		$this->rows = new EntityRelationRows();
 	}//end __construct()
 
 	/**
@@ -334,7 +321,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	#[\Override]
 	public function findAnonymisedEntitiesWithBasesForFile(int $fileId): array {
 		return array_map(
-			fn (array $row): array => $this->normaliseAnonymisedRow(row: $row),
+			fn (array $row): array => $this->rows->normaliseAnonymisedRow(row: $row),
 			$this->fetchAllRows(qb: $this->anonymisedEntitiesQuery(fileId: $fileId))
 		);
 	}//end findAnonymisedEntitiesWithBasesForFile()
@@ -378,48 +365,6 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	}//end fetchAllRows()
 
 	/**
-	 * Decode the `bases` column and the boolean flags of one anonymised-entity row.
-	 *
-	 * Doctrine returns `bases` as a JSON string; callers expect an array, or null
-	 * when no bases were recorded or the value does not decode to an array. Some
-	 * DB drivers return the flags as integers or strings.
-	 *
-	 * @param array<string, mixed> $row The raw row.
-	 *
-	 * @return array<string, mixed> The normalised row.
-	 */
-	private function normaliseAnonymisedRow(array $row): array {
-		if (isset($row['bases']) === true && is_string($row['bases']) === true) {
-			$row['bases'] = $this->decodeBasesColumn(json: $row['bases']);
-		}
-
-		// Normalise boolean-as-int values returned by some DB drivers.
-		foreach (['skip_anonymization', 'anonymized'] as $flag) {
-			if (isset($row[$flag]) === true) {
-				$row[$flag] = (bool)$row[$flag];
-			}
-		}
-
-		return $row;
-	}//end normaliseAnonymisedRow()
-
-	/**
-	 * The decoded `bases` column, or null when it is not a JSON array or object.
-	 *
-	 * @param string $json The stored column value.
-	 *
-	 * @return array|null The decoded bases.
-	 */
-	private function decodeBasesColumn(string $json): ?array {
-		$decoded = json_decode($json, associative: true);
-		if (is_array($decoded) === true) {
-			return $decoded;
-		}
-
-		return null;
-	}//end decodeBasesColumn()
-
-	/**
 	 * Build a `(entity_value → {id, type})` map for every entity relation on a file.
 	 *
 	 * Used by `DocumentProcessingHandler::anonymizeDocument` to look up the
@@ -447,33 +392,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			->innerJoin('r', 'openregister_entities', 'e', $qb->expr()->eq('r.entity_id', 'e.id'))
 			->where($qb->expr()->eq('r.file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)));
 
-		return self::entityIdsByValue(rows: $this->fetchAllRows(qb: $qb));
+		return $this->rows->entityIdsByValue(rows: $this->fetchAllRows(qb: $qb));
 	}//end findEntityIdsByValueForFile()
-
-	/**
-	 * Map entity rows by value to their id and type; the first row of a value wins
-	 * and rows without a value are left out.
-	 *
-	 * @param array<int, array<string, mixed>> $rows The `e.id`, `e.type`, `e.value` rows.
-	 *
-	 * @return array<string, array{id: int, type: string}> Map keyed by entity value.
-	 */
-	private static function entityIdsByValue(array $rows): array {
-		$map = [];
-		foreach ($rows as $row) {
-			$value = (string)($row['value'] ?? '');
-			if ($value === '' || isset($map[$value]) === true) {
-				continue;
-			}
-
-			$map[$value] = [
-				'id' => (int)($row['id'] ?? 0),
-				'type' => (string)($row['type'] ?? ''),
-			];
-		}
-
-		return $map;
-	}//end entityIdsByValue()
 
 	/**
 	 * Load the entity-relation rows for several files in one query — the
@@ -510,23 +430,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			$rows = array_merge($rows, $this->relationPositionRows(fileIds: $chunk));
 		}
 
-		return array_map(self::positionRecord(...), $rows);
+		return array_map($this->rows->positionRecord(...), $rows);
 	}//end findEntityIdsByValueForFiles()
-
-	/**
-	 * One relation position row as integers.
-	 *
-	 * @param array<string, mixed> $row The row.
-	 *
-	 * @return array{entity_id: int, file_id: int, position_start: int}
-	 */
-	private static function positionRecord(array $row): array {
-		return [
-			'entity_id' => (int)($row['entity_id'] ?? 0),
-			'file_id' => (int)($row['file_id'] ?? 0),
-			'position_start' => (int)($row['position_start'] ?? 0),
-		];
-	}//end positionRecord()
 
 	/**
 	 * The `(entity_id, file_id, position_start)` rows of the relations on at most
@@ -661,84 +566,12 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	public function insertBatch(array $rows): array {
 		$inserted = [];
 		foreach ($rows as $row) {
-			$relation = $this->buildRelationFromRow(row: $row);
+			$relation = $this->rows->buildRelationFromRow(row: $row);
 			$inserted[] = $this->insert(entity: $relation);
 		}
 
 		return $inserted;
 	}//end insertBatch()
-
-	/**
-	 * Materialise an EntityRelation entity from a raw row array.
-	 *
-	 * Pulled out of `insertBatch` so the field-by-field setter mapping
-	 * lives in one place. Unknown keys are silently ignored; missing
-	 * required key (`entityId`) trigger an exception via the setter
-	 * type-hint. The `openregister_entity_relations` table has no uuid
-	 * column — relations are identified by their auto-increment `id`.
-	 *
-	 * @param array<string, mixed> $row Field values keyed by camelCase setter name.
-	 *
-	 * @return EntityRelation Populated, ready to insert.
-	 */
-	private function buildRelationFromRow(array $row): EntityRelation {
-		$relation = new EntityRelation();
-		$relation->setEntityId((int)$row['entityId']);
-		// phpcs:disable CustomSniffs.Functions.NamedParameters -- Entity __call breaks with named args.
-		foreach (self::ROW_FIELDS as $field => [$setter, $cast]) {
-			if ($this->rowFieldIsSkipped(row: $row, field: $field) === true) {
-				continue;
-			}
-
-			$relation->$setter($this->castRowValue(value: $row[$field], cast: $cast));
-		}
-
-		// phpcs:enable
-		$relation->setCreatedAt(new DateTime());
-		if (($row['createdAt'] ?? null) !== null) {
-			$relation->setCreatedAt($row['createdAt']);
-		}
-
-		return $relation;
-	}//end buildRelationFromRow()
-
-	/**
-	 * Whether a row field is left unset: it is absent, or null where ROW_FIELDS says null means "skip".
-	 *
-	 * @param array<string, mixed> $row Field values keyed by camelCase setter name.
-	 * @param string $field A ROW_FIELDS key.
-	 *
-	 * @return bool True when the setter is not called.
-	 */
-	private function rowFieldIsSkipped(array $row, string $field): bool {
-		return array_key_exists($field, $row) === false || (self::ROW_FIELDS[$field][2] === true && $row[$field] === null);
-	}//end rowFieldIsSkipped()
-
-	/**
-	 * A row value cast for its field.
-	 *
-	 * @param mixed $value The value.
-	 * @param string $cast One of int, float, string, ?string, bool or raw.
-	 *
-	 * @return mixed
-	 */
-	private function castRowValue(mixed $value, string $cast): mixed {
-		if ($value === null && $cast === '?string') {
-			return null;
-		}
-
-		if ($cast === '?string') {
-			return (string)$value;
-		}
-
-		return match ($cast) {
-			'int' => (int)$value,
-			'float' => (float)$value,
-			'string' => (string)$value,
-			'bool' => (bool)$value,
-			default => $value,
-		};
-	}//end castRowValue()
 
 	/**
 	 * Mark entity relations as anonymized, persisting each entity's EXACT
