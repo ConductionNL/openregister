@@ -154,6 +154,7 @@ At most two decision actions SHALL be offered on one notification.
 - **THEN** the task MUST NOT be completed by that invocation alone
 - **AND** the recipient MUST be taken to the surface that collects the
   comment
+- @e2e exclude covered by tests/Unit/Service/Notification/TaskVerbActionTest.php::testApproveIsAPostToTheVerbRouteAndRejectAGetToTheForm (phpunit)
 
 ### Requirement: A notification for an answered task is withdrawn
 
