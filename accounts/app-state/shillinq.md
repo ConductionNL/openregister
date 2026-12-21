@@ -391,3 +391,12 @@
 - shillinq#4102 (feature/cov-shillinq-n-z-rn7-1221 -> feature/test-coverage, non-draft): 7 n-z links, whole-block uncovered 364 -> 357 (rate-card x2, usage-metered-billing x3, procurement call-off, pos-stock unmatched line). Spec-only.
 - Drift: recurring-invoicing ended profile still gets a nextRunDate; purchase-requisition cross-tenant 404 has no Requisition test; object-payment-requests 'invoice calculation does not run' unasserted.
 - METHOD: scenario title vs test method name (>=3 words, >=75% overlap) gave 16 candidates in n-z, 7 held. Tests in tests/ (not only tests/Unit). PHPUnit with COMPOSER=composer-rn.json (phpunit + ocp) runs these classes.
+
+## 2026-12-21T12:48:54Z rn-7 (opus), cov-shillinq-a-m
+- shillinq#4103 (feature/cov-shillinq-a-m-rn7-1221 -> feature/test-coverage, non-draft): 19 a-m links, whole-block uncovered 1728 -> 1709. Spec-only; 16 referenced classes green.
+- Drift: journal-entries expense-claim refusal does not name ExpenseClaimEntry; purchase-order-3way no-mail-channel button text untested.
+- The title matcher (>=75%) listed ~100 a-m candidates; I read about 30 (exact-name ones first) and 19 held. Unread candidates remain in that list (icp-opgaaf VatNumberCheckTest x2, purchase-order-3way approval hand-over, vat-btw-filing KOR/reverse charge, period-close audit lock, inventory NRV/moving average, contract renewal successor, fees-payments contract leaf x2).
+- Sandbox: add opis/json-schema 2.6.3 to the reduced dev install, several register-schema tests need it.
+
+## 2026-12-21T12:55:50Z rn-7 CORRECTION to the two rn-7 entries above
+- gate-19 showed the linked scenarios already cited by running Playwright tests: #4103 now 1 link (1663->1662), #4102 has no net change (WITHDRAWN, draft). Use the gate's '— missing @e2e' list as candidates.
