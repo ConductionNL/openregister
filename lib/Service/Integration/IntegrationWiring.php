@@ -69,12 +69,13 @@ use OCA\OpenRegister\Service\Credential\OAuth2InstanceHostInterface;
 use OCA\OpenRegister\Service\Integration\Providers\CompanySearchFactory;
 use OCA\OpenRegister\Service\Integration\Providers\CompanySearchFactoryInterface;
 use OCA\OpenRegister\Service\SearchedPartyRelationshipRecords;
-use OCA\OpenRegister\Calendar\RegisterCalendarProvider;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Service\FlowLinkService;
 use OCA\OpenRegister\Service\FlowLinkServiceInterface;
 use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
+use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
 
 /**
  * The wiring behind IntegrationRegistrar.
@@ -240,6 +241,16 @@ final class IntegrationWiring {
 		CompanySearchFactoryInterface::class => CompanySearchFactory::class,
 	];
 
+	/**
+	 * The object-source providers of this component bootObjectSources() adds to the object source registry, in order.
+	 *
+	 * @var list<class-string>
+	 */
+	private const OBJECT_SOURCE_PROVIDERS = [
+		// An external register (BAG, BRK, WOZ, ...) through a configured OpenConnector source.
+		OpenConnectorHttpProvider::class,
+	];
+
 
 
 	/**
@@ -271,7 +282,7 @@ final class IntegrationWiring {
 
 		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 
-		$context->registerCalendarProvider(RegisterCalendarProvider::class);
+		$services->registerCalendarProvider(context: $context);
 	}//end register()
 
 
@@ -334,6 +345,7 @@ final class IntegrationWiring {
 	public static function registerOutboundClient(IRegistrationContext $context): void {
 		(new IntegrationOutboundWiring())->registerOutboundClient(context: $context);
 	}//end registerOutboundClient()
+
 	/**
 	 * Install the loader that resolves every built-in provider and adds it
 	 * to the shared IntegrationRegistry on the registry's first read.
@@ -352,6 +364,7 @@ final class IntegrationWiring {
 	public static function boot($server): void {
 		(new IntegrationBootWiring())->boot(server: $server);
 	}//end boot()
+
 	/**
 	 * Add this component's object-source providers to the shared ObjectSourceRegistry.
 	 *
@@ -368,8 +381,38 @@ final class IntegrationWiring {
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
 	public static function bootObjectSources($server): void {
-		(new IntegrationBootWiring())->bootObjectSources(server: $server);
+		try {
+			$registry = $server->get(ObjectSourceRegistry::class);
+		} catch (\Throwable $e) {
+			return;
+		}
+
+		$registry->addLoader(
+			static function (ObjectSourceRegistry $registry) use ($server): void {
+				self::addObjectSourceProviders(server: $server, registry: $registry);
+			}
+		);
 	}//end bootObjectSources()
+
+	/**
+	 * Resolve this component's object-source providers and add them to the registry; one that cannot be resolved is logged and skipped.
+	 *
+	 * @param mixed                $server   Server container.
+	 * @param ObjectSourceRegistry $registry The shared object source registry.
+	 *
+	 * @return void
+	 */
+	private static function addObjectSourceProviders($server, ObjectSourceRegistry $registry): void {
+		foreach (self::OBJECT_SOURCE_PROVIDERS as $providerClass) {
+			try {
+				$registry->addProvider($server->get($providerClass));
+			} catch (\Throwable $e) {
+				$logger = (new IntegrationBootWiring())->bootLogger(server: $server);
+				$logger?->warning('[ObjectSource] could not register ' . $providerClass . ': ' . $e->getMessage());
+			}
+		}
+	}//end addObjectSourceProviders()
+
 	/**
 	 * Install the lazy leaf loader on the shared IntegrationRegistry.
 	 *
@@ -389,6 +432,7 @@ final class IntegrationWiring {
 	public static function bootLeafRegistry($server): void {
 		(new IntegrationBootWiring())->bootLeafRegistry(server: $server);
 	}//end bootLeafRegistry()
+
 	/**
 	 * Register OpenRegister's OCM cloud-federation provider so cross-instance
 	 * shares of registers/schemas/objects ride Nextcloud's Open Cloud Mesh

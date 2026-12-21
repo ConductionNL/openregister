@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Integration;
 
+use OCA\OpenRegister\Calendar\RegisterCalendarProvider;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 
@@ -56,6 +57,7 @@ final class IntegrationServiceWiring {
 			)
 		);
 	}//end registerRegistryAndRouter()
+
 	/**
 	 * Register the two property-reference validators.
 	 *
@@ -86,6 +88,7 @@ final class IntegrationServiceWiring {
 			)
 		);
 	}//end registerValidators()
+
 	/**
 	 * Register the LeafRegistry, the cross-app leaf catalogue (ADR-066).
 	 *
@@ -111,4 +114,17 @@ final class IntegrationServiceWiring {
 			)
 		);
 	}//end registerLeafRegistry()
+
+	/**
+	 * Register OpenRegister's calendar provider, which shows objects with calendar dates in the Calendar app.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md
+	 */
+	public function registerCalendarProvider(IRegistrationContext $context): void {
+		$context->registerCalendarProvider(RegisterCalendarProvider::class);
+	}//end registerCalendarProvider()
 }//end class

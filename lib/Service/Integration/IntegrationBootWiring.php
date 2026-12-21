@@ -38,8 +38,6 @@ use OCA\OpenRegister\Service\Integration\Providers\PollsProvider;
 use OCA\OpenRegister\Service\Integration\Providers\SharesProvider;
 use OCA\OpenRegister\Service\Integration\Providers\TalkProvider;
 use OCA\OpenRegister\Service\Integration\Providers\XwikiProvider;
-use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
-use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
 use OCA\OpenRegister\Federation\OpenRegisterCloudFederationProvider;
 use OCP\Federation\ICloudFederationProviderManager;
 
@@ -113,15 +111,7 @@ final class IntegrationBootWiring {
 		// @spec openspec/specs/integration-time-tracker/spec.md (canonical spec).
 		\OCA\OpenRegister\Service\Integration\Providers\TimeProvider::class,
 	];
-	/**
-	 * The object-source providers of this component bootObjectSources() adds to the object source registry, in order.
-	 *
-	 * @var list<class-string>
-	 */
-	private const OBJECT_SOURCE_PROVIDERS = [
-		// An external register (BAG, BRK, WOZ, ...) through a configured OpenConnector source.
-		OpenConnectorHttpProvider::class,
-	];
+
 	/**
 	 * Install the loader that resolves every built-in provider and adds it
 	 * to the shared IntegrationRegistry on the registry's first read.
@@ -145,6 +135,7 @@ final class IntegrationBootWiring {
 			}
 		);
 	}//end boot()
+
 	/**
 	 * The shared IntegrationRegistry, or null when its binding is not available.
 	 *
@@ -161,6 +152,7 @@ final class IntegrationBootWiring {
 			return null;
 		}
 	}//end sharedRegistry()
+
 	/**
 	 * Resolve a logger up-front so a mis-wired factory closure or an absent
 	 * wrapped service is visible in the logs instead of a silently-missing tab.
@@ -169,14 +161,17 @@ final class IntegrationBootWiring {
 	 * @param mixed $server Server container.
 	 *
 	 * @return \Psr\Log\LoggerInterface|null
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md
 	 */
-	private function bootLogger($server): ?\Psr\Log\LoggerInterface {
+	public function bootLogger($server): ?\Psr\Log\LoggerInterface {
 		try {
 			return $server->get(\Psr\Log\LoggerInterface::class);
 		} catch (\Throwable $e) {
 			return null;
 		}
 	}//end bootLogger()
+
 	/**
 	 * Resolve every built-in provider and add it to the registry.
 	 *
@@ -203,51 +198,7 @@ final class IntegrationBootWiring {
 			}
 		}
 	}//end addBuiltinProviders()
-	/**
-	 * Add this component's object-source providers to the shared ObjectSourceRegistry.
-	 *
-	 * Runs in boot() after ObjectSourceRegistrar::boot(), so these providers follow
-	 * the built-in ones in the registry. Like that step it installs a loader that
-	 * runs on the registry's first read, so boot() builds no provider. Guarded:
-	 * without a registry nothing is added, and a provider that cannot be resolved
-	 * is logged and skipped.
-	 *
-	 * @param mixed $server Server container (passed in from boot()).
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
-	 */
-	public function bootObjectSources($server): void {
-		try {
-			$registry = $server->get(ObjectSourceRegistry::class);
-		} catch (\Throwable $e) {
-			return;
-		}
 
-		$registry->addLoader(
-			function (ObjectSourceRegistry $registry) use ($server): void {
-				$this->addObjectSourceProviders(server: $server, registry: $registry);
-			}
-		);
-	}//end bootObjectSources()
-	/**
-	 * Resolve this component's object-source providers and add them to the registry; one that cannot be resolved is logged and skipped.
-	 *
-	 * @param mixed                $server   Server container.
-	 * @param ObjectSourceRegistry $registry The shared object source registry.
-	 *
-	 * @return void
-	 */
-	private function addObjectSourceProviders($server, ObjectSourceRegistry $registry): void {
-		foreach (self::OBJECT_SOURCE_PROVIDERS as $providerClass) {
-			try {
-				$registry->addProvider($server->get($providerClass));
-			} catch (\Throwable $e) {
-				$this->bootLogger(server: $server)?->warning('[ObjectSource] could not register ' . $providerClass . ': ' . $e->getMessage());
-			}
-		}
-	}//end addObjectSourceProviders()
 	/**
 	 * Install the lazy leaf loader on the shared IntegrationRegistry.
 	 *
@@ -275,6 +226,7 @@ final class IntegrationBootWiring {
 			}
 		);
 	}//end bootLeafRegistry()
+
 	/**
 	 * Register OpenRegister's OCM cloud-federation provider so cross-instance
 	 * shares of registers/schemas/objects ride Nextcloud's Open Cloud Mesh
