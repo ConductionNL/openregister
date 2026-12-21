@@ -3,7 +3,7 @@
 /**
  * OpenRegister Harvest Collisions
  *
- * Detects whether a harvested record collides with local data (a pre-existing claim, a local edit, a local delete) and asks the resolver what to do.
+ * Detects whether a harvested record collides with local data: a pre-existing claim, a local edit or a local delete.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -34,7 +34,7 @@ use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
- * The D-7 collision check of one harvested record, and the resolver's decision on it.
+ * The D-7 collision check of one harvested record.
  *
  * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-collisions-are-detected-by-edit-time-and-carry-a-reason-req-haf-006
  */
@@ -43,7 +43,7 @@ final class HarvestCollisions {
 	/**
 	 * Constructor.
 	 *
-	 * @param HarvestImportServices $services    Object reads and conflict resolution.
+	 * @param HarvestImportServices $services    Object reads.
 	 * @param Closure               $contentHash The pipeline's content hash: array<string, mixed> -> string.
 	 */
 	public function __construct(
@@ -59,6 +59,8 @@ final class HarvestCollisions {
 	 * @param HarvestedRecord $item   The record being imported.
 	 *
 	 * @return array{0: string|null, 1: string|null} The reason (null: no collision) and the local object uuid (null: create).
+	 *
+	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
 	public function collisionOf(Source $source, HarvestedRecord $item): array {
 		$trackedUuid = $item->trackedUuid();
@@ -78,25 +80,6 @@ final class HarvestCollisions {
 		return [null, $trackedUuid];
 	}//end collisionOf()
 
-	/**
-	 * The resolver's decision for a collided item, by the strategy the source names for its conflict reason.
-	 *
-	 * @param Source          $source The source.
-	 * @param HarvestedRecord $item   The collided record, its conflict reason already set.
-	 *
-	 * @return string The decision.
-	 */
-	public function collisionDecision(Source $source, HarvestedRecord $item): string {
-		$resolver = $this->services->conflictResolver;
-		$strategy = $resolver->strategyFor(
-			source: $source,
-			reason: (string)$item->record->getConflictReason(),
-			externalId: (string)$item->record->getExternalId(),
-			mapped: $item->mapped
-		);
-
-		return $resolver->resolve(strategy: $strategy, conflict: new SyncConflict(localChanged: true));
-	}//end collisionDecision()
 
 	/**
 	 * The collision of a first sight: a pre-existing claim on its external id, or none (create).
@@ -123,8 +106,8 @@ final class HarvestCollisions {
 	 * written before lastAppliedAt existed falls back to the content hash of
 	 * the whole local object, once (the next write sets lastAppliedAt).
 	 *
-	 * @param SyncRecord|null                   $previous The tracked record.
-	 * @param \OCA\OpenRegister\Db\ObjectEntity $local    The local object.
+	 * @param SyncRecord|null $previous The tracked record.
+	 * @param mixed           $local    The local object (an ObjectEntity).
 	 *
 	 * @return bool
 	 */
@@ -135,8 +118,7 @@ final class HarvestCollisions {
 
 		$appliedAt = $previous->getLastAppliedAt();
 		if ($appliedAt !== null) {
-			$updated = $local->getUpdated();
-			return ($updated instanceof \DateTimeInterface && $updated->getTimestamp() > $appliedAt->getTimestamp());
+			return $this->updatedAfter(local: $local, appliedAt: $appliedAt);
 		}
 
 		if ($previous->getContentHash() === null) {
@@ -145,6 +127,19 @@ final class HarvestCollisions {
 
 		return ($this->contentHash)($local->getObject()) !== $previous->getContentHash();
 	}//end editedLocally()
+
+	/**
+	 * Whether the local object's updated time lies after the harvest's last write.
+	 *
+	 * @param mixed              $local     The local object (an ObjectEntity).
+	 * @param \DateTimeInterface $appliedAt When the harvest last wrote it.
+	 *
+	 * @return bool
+	 */
+	private function updatedAfter(mixed $local, \DateTimeInterface $appliedAt): bool {
+		$updated = $local->getUpdated();
+		return ($updated instanceof \DateTimeInterface && $updated->getTimestamp() > $appliedAt->getTimestamp());
+	}//end updatedAfter()
 
 	/**
 	 * The local object a sync record links, read without an audit entry, or
@@ -156,7 +151,7 @@ final class HarvestCollisions {
 	 * @param Source $source The source, for the target register and schema.
 	 * @param string $uuid   The object uuid.
 	 *
-	 * @return \OCA\OpenRegister\Db\ObjectEntity|null The object, or null.
+	 * @return mixed The object (an ObjectEntity), or null.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-only-a-person-opening-an-object-counts-as-recently-opened
 	 */

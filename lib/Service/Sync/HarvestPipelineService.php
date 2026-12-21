@@ -99,16 +99,22 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 
 	/**
 	 * Records the run's per-item errors.
+	 *
+	 * @var HarvestBatchErrors
 	 */
 	private readonly HarvestBatchErrors $errors;
 
 	/**
-	 * Detects collisions with local data and asks the resolver about them.
+	 * Detects collisions with local data.
+	 *
+	 * @var HarvestCollisions
 	 */
 	private readonly HarvestCollisions $collisions;
 
 	/**
 	 * Finds the tracked row and settles a record's status.
+	 *
+	 * @var HarvestRecordSettle
 	 */
 	private readonly HarvestRecordSettle $settle;
 
@@ -457,9 +463,29 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 		}
 
 		$item->record->setConflictReason($reason);
-		$decision = $this->collisions->collisionDecision(source: $target->source, item: $item);
+		$decision = $this->collisionDecision(source: $target->source, item: $item);
 		return $this->settleCollision(source: $target->source, item: $item, decision: $decision, objectUuid: $localUuid);
 	}//end importRecord()
+
+	/**
+	 * The resolver's decision for a collided item, by the strategy the source names for its conflict reason.
+	 *
+	 * @param Source          $source The source.
+	 * @param HarvestedRecord $item   The collided record, its conflict reason already set.
+	 *
+	 * @return string The decision.
+	 */
+	private function collisionDecision(Source $source, HarvestedRecord $item): string {
+		$resolver = $this->importServices->conflictResolver;
+		$strategy = $resolver->strategyFor(
+			source: $source,
+			reason: (string)$item->record->getConflictReason(),
+			externalId: (string)$item->record->getExternalId(),
+			mapped: $item->mapped
+		);
+
+		return $resolver->resolve(strategy: $strategy, conflict: new SyncConflict(localChanged: true));
+	}//end collisionDecision()
 
 
 	/**

@@ -63,6 +63,8 @@ final class HarvestBatchErrors {
 	 * @param HarvestBatch $batch   The batch.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
 	public function recordBatchErrors(HarvestRun $harvest, HarvestBatch $batch): void {
 		foreach ($batch->errorsById() as $externalId => $message) {
@@ -77,6 +79,8 @@ final class HarvestBatchErrors {
 	 * @param Throwable  $error  Why it failed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
 	public function markFetchFailed(SyncRecord $record, Throwable $error): void {
 		$record->setAttempts((int)$record->getAttempts() + 1);
@@ -95,6 +99,8 @@ final class HarvestBatchErrors {
 	 * @param HarvestBatch $batch The batch.
 	 *
 	 * @return list<array{externalId: string|null, message: string}> The errors.
+	 *
+	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
 	public function errorList(HarvestBatch $batch): array {
 		$list = [];

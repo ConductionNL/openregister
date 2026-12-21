@@ -61,6 +61,8 @@ final class HarvestRecordSettle {
 	 * @param SyncRecord    $record The fetched record
 	 *
 	 * @return SyncRecord|null
+	 *
+	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
 	public function trackedFor(SourceMapping $target, SyncRecord $record): ?SyncRecord {
 		$previous = $this->records->findByExternalId(
@@ -83,6 +85,8 @@ final class HarvestRecordSettle {
 	 * @param string|null     $objectUuid The local object to update (null: create).
 	 *
 	 * @return string created or updated.
+	 *
+	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
 	public function writeAndSettle(Source $source, HarvestedRecord $item, ?string $objectUuid): string {
 		$savedUuid = $this->writeObject(source: $source, item: $item, objectUuid: $objectUuid);
@@ -149,6 +153,8 @@ final class HarvestRecordSettle {
 	 * @param string|null     $objectUuid The local object the record names (null: none).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
 	public function settleUnwritten(HarvestedRecord $item, string $status, ?string $objectUuid): void {
 		$item->record->setContentHash($item->hash);
