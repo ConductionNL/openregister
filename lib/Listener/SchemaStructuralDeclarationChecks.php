@@ -51,6 +51,8 @@ final class SchemaStructuralDeclarationChecks {
 	 * The checks by slot, in slot order.
 	 *
 	 * @return array<int, Closure>
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function checks(): array {
 		$time     = $this->relativeTime();

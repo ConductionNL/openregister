@@ -42,6 +42,8 @@ use Throwable;
  * Fills evidence and enforces append-only on every `x-openregister-consent` property.
  *
  * @template-implements IEventListener<ObjectCreatingEvent|ObjectUpdatingEvent>
+ *
+ * @spec openspec/specs/consent-evidence-envelope/spec.md
  */
 class ConsentEnvelopeOnSaveListener implements IEventListener {
 

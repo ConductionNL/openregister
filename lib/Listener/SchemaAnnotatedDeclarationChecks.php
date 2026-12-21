@@ -48,6 +48,8 @@ final class SchemaAnnotatedDeclarationChecks {
 	 * The lifecycle annotation check.
 	 *
 	 * @return Closure
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function lifecycle(): Closure {
 		$logger = $this->logger;
@@ -61,6 +63,8 @@ final class SchemaAnnotatedDeclarationChecks {
 	 * The calculation annotation check.
 	 *
 	 * @return Closure
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function calculations(): Closure {
 		$logger = $this->logger;
@@ -74,6 +78,8 @@ final class SchemaAnnotatedDeclarationChecks {
 	 * The advisory party annotation check.
 	 *
 	 * @return Closure
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
 	public function party(): Closure {
 		$logger = $this->logger;

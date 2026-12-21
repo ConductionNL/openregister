@@ -55,6 +55,8 @@ class ConsentSchemaProperties {
 	 * @param ObjectEntity $object The object being saved.
 	 *
 	 * @return array<string, array<string, mixed>> Each consent property's annotation, by name.
+	 *
+	 * @spec openspec/specs/consent-evidence-envelope/spec.md#requirement-a-schema-may-declare-a-property-as-consent-shaped-via-x-openregister-consent
 	 */
 	public function of(ObjectEntity $object): array {
 		$reference = (string)$object->getSchema();

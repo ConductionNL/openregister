@@ -41,7 +41,8 @@ final class SchemaActionStepDeclarationCheck {
 	 * Constructor.
 	 *
 	 * @param LoggerInterface    $logger    Logger the declared-action check reports to.
-	 * @param ContainerInterface $container Resolves the action validator and the node-rights guard on first use, which breaks the construction cycle through the flow services.
+	 * @param ContainerInterface $container Resolves the action validator and the node-rights guard on first use,
+	 *                                      which breaks the construction cycle through the flow services.
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -55,6 +56,8 @@ final class SchemaActionStepDeclarationCheck {
 	 * @param SchemaDeclarationChecksEvent|null $event The collection event, which answers the stored row when the check runs.
 	 *
 	 * @return Closure
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	public function check(?SchemaDeclarationChecksEvent $event): Closure {
 		$container = $this->container;

@@ -57,6 +57,8 @@ class ConsentPropertyEvaluation {
 	 *                             (for the value and `subjectProperty` resolution).
 	 *
 	 * @return array{refused: bool, value: array<int, array<string, mixed>>, message: string|null} The evaluator's answer.
+	 *
+	 * @spec openspec/specs/consent-evidence-envelope/spec.md#requirement-the-system-must-fill-evidentiary-fields-on-a-new-consent-entry
 	 */
 	public function evaluate(ConsentApplyRun $run): array {
 		$context = $run->context;
