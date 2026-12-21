@@ -891,3 +891,5 @@
 - 2026-12-21T03:16:46Z dd-5 run-end 35m reason:other: two lanes done and saved; ~8 min left too short to match reporting-report-library scenarios carefully (next n-z target, noted in app-state) lanes:launchpad-budget-red-1219,cov-shillinq-n-z
 2026-12-21T03:19:47Z dd-6 end or-phpmd-coupling CouplingBetweenObjects: 3 classes 18/18/20 -> <13 (#16549)
 2026-12-21T03:21:46Z dd-8 end env-portal-match-1220 portaliq#4835 READY
+2026-12-21T03:22:58Z dd-8 end perf-portaliq items 0/2 PR none (new [M] item added)
+- 2026-12-21T03:22:58Z dd-8 run-end 25m reason:other: every free lane after env-portal-match was blocked (perf-dossiq needs a full stack re-measure that does not fit the run; perf-portaliq/learniq/opencatalogi/openregister wait on decisions or have no items), stopped instead of idling through them lanes:env-portal-match-1220(portaliq#4835 READY),perf-dossiq(released untouched),perf-portaliq(new item)
