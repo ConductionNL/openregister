@@ -303,3 +303,8 @@
 ## 2026-12-21T03:43:27Z cc-2 (sonnet) app-buildiq
 - Goal 1: main 488a4069 CI red on one job only: PHPUnit, 2 risky tests (ConditionActionRuleScenariosTest ran ExpressionEvaluator/FeelLexer/FeelParser without UsesClass). buildiq#2537 (feature/fix-main-green-buildiq-20261221 -> main, non-draft) adds the UsesClass attributes; not run locally (no composer stack this run), CI decides. Open: #2536 (lock refactor), #2482 still open (WITHDRAWN earlier), dependabot PRs.
 - Left: CopilotService / AutomationCompilerService / ApplicationsController SIG units; perf and coverage as before.
+
+## 2026-12-21T05:01:30Z cb-4 (sonnet) app-buildiq
+- Goal 1: main 128f9a6 (#2537 merged), CI queued, no conflicting lane PRs. Goal 4: buildiq#2538 (feature/refactor-buildiq-cb4-20261221 -> feature/refactoring, non-draft): CopilotService::planWithinContext 5 -> 2 params (request array), normaliseStepArguments 4 -> 2 (step, plan arrays). 243 Copilot tests green, phpcs/phpmd clean. Ratchet not run.
+- Setup: add_repo(push), clone depth 50; composer needs the composer-local route (COMPOSER_AUTH empty).
+- Left: CopilotService::discard (5), execute (5), resolveAgentForExecute (4), runPlanAttempt (4), runTextToTextTask (5), logRejectedExecutePlan (4); AutomationCompilerService units; ApplicationsController.

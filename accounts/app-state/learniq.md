@@ -329,3 +329,6 @@
 - 2026-12-21T01:55Z rn-8: #3518 merged at 01:47Z before its last 2 commits; follow-up learniq#3519 (same branch -> feature/test-coverage, non-draft) carries them (Tom's certificate, later-load date shift). #3517 CI still running at 01:55Z.
 - 2026-12-21T02:40Z rn-8: learniq#3517 CI green on a2b0b0e (format, Hydra gates, PHPUnit 9330/9330 all pass); REUSE shows ❌ in the report but is reuse-blocking:false and its check run succeeds (repo-wide, no new files in the PR). Ready for the merge round.
 - 2026-12-21T02:58:48Z rn-3 (sonnet) short check: main ab107b77 Release/Spec/Container success, CI queued (not red); only #3393 chore + draft #1888 open, nothing conflicting. Remaining 293 uncovered need new tests (stack/composer setup ~7 min), not started.
+
+## 2026-12-21T04:42:59Z cc-2 (sonnet, short run)
+- Goal 1: main ab107b77 CI success (Release, Spec, Container, CI all green). #3520 (contract-flag-args) blocked on merge-after-openregister#16550, none conflicting. No code change; goals 2-4 still need the mini composer setup (see rn-8 and cc-3 notes). Session scoped to openregister, learniq attached via add_repo.

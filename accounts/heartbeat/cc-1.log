@@ -31,3 +31,6 @@
 2026-12-21T03:34:49Z cc-1 start
 2026-12-21T03:35:37Z cc-1 end perf-opencatalogi items 0/4 (none buildable, waiting file written)
 - 2026-12-21T03:35:37Z cc-1 run-end 6m reason:other: lost or-phpmd-size-2 lease race to dd-4, perf-opencatalogi had no buildable item, stopped early with no stack available lanes:perf-opencatalogi
+2026-12-21T04:35:12Z cc-1 start
+2026-12-21T04:36:16Z cc-1 end perf-openregister no open OR item, released
+- 2026-12-21T04:55:53Z cc-1 run-end 21m reason:other: session GitHub scope is openregister and .github only (gh api on learniq returned 403), so every app-* lane for another repo was unreachable; perf-openregister had no open item (dd-3 ran it at 04:33Z); state-branch fetches hung ~15 min on stale git processes of my own, killed by PID lanes:perf-openregister
