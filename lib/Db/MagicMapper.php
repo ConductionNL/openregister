@@ -2451,14 +2451,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-limit-supports-an-explicit-unlimited-value
 	 */
 	private function countUnionBatch(array $query, array $registerSchemaPairs): int {
-		$arms = [];
-		foreach ($registerSchemaPairs as $pair) {
-			$arm = $this->unionCountArm(query: $query, pair: $pair);
-			if ($arm !== null) {
-				$arms[] = $this->unionCountSql(arm: $arm);
-			}
-		}
-
+		$arms = $this->unionCountArms(query: $query, registerSchemaPairs: $registerSchemaPairs);
 		if ($arms === []) {
 			return 0;
 		}
@@ -2471,6 +2464,26 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return (int) ($row['total'] ?? 0);
 	}//end countUnionBatch()
+
+	/**
+	 * The count SQL of each pair of a batch that has a table to read.
+	 *
+	 * @param array $query               Search parameters.
+	 * @param array $registerSchemaPairs The pairs of this batch.
+	 *
+	 * @return string[]
+	 */
+	private function unionCountArms(array $query, array $registerSchemaPairs): array {
+		$arms = [];
+		foreach ($registerSchemaPairs as $pair) {
+			$arm = $this->unionCountArm(query: $query, pair: $pair);
+			if ($arm !== null) {
+				$arms[] = $this->unionCountSql(arm: $arm);
+			}
+		}
+
+		return $arms;
+	}//end unionCountArms()
 
 	/**
 	 * The arm a count reads for one pair, or null without a pair or a table.
@@ -3161,33 +3174,54 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-cross-table-searches-honour-the-recent-lens-like-one-schema
 	 */
 	private function unionTableForPair(array $pair): ?string {
-		$register = $pair['register'] ?? null;
-		$schema = $pair['schema'] ?? null;
+		['register' => $register, 'schema' => $schema] = ($pair + ['register' => null, 'schema' => null]);
 
 		if ($register === null || $schema === null) {
 			return null;
 		}
 
-		if ($this->existsTableForRegisterSchema(register: $register, schema: $schema) === false) {
-			$isMagicEnabled = $register->isMagicMappingEnabledForSchema(
-				schemaId: $schema->getId(),
-				schemaSlug: $schema->getSlug()
-			);
-			if ($isMagicEnabled !== true) {
-				return null;
-			}
-
-			$msg = '[MagicMapper] Register+schema table does not exist';
-			$msg .= ' but magic mapping enabled, creating table for cross-search';
-			$this->logger->debug(
-				message: $msg,
-				context: ['file' => __FILE__, 'line' => __LINE__, ...$this->tableIds(register: $register, schema: $schema)]
-			);
-			$this->ensureTableForRegisterSchema(register: $register, schema: $schema);
-		}//end if
+		if ($this->tableAvailableForCrossSearch(register: $register, schema: $schema) === false) {
+			return null;
+		}
 
 		return $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
 	}//end unionTableForPair()
+
+	/**
+	 * Create the missing table of a pair for a cross-table search when magic mapping is enabled for its schema.
+	 *
+	 * @param Register $register The register
+	 * @param Schema   $schema   The schema
+	 *
+	 * @return bool Whether the table was created; false when magic mapping is not enabled.
+	 */
+	private function createdForCrossSearch(Register $register, Schema $schema): bool {
+		$isMagicEnabled = $register->isMagicMappingEnabledForSchema(schemaId: $schema->getId(), schemaSlug: $schema->getSlug());
+		if ($isMagicEnabled !== true) {
+			return false;
+		}
+
+		$this->logger->debug(
+			message: '[MagicMapper] Register+schema table does not exist but magic mapping enabled, creating table for cross-search',
+			context: ['file' => __FILE__, 'line' => __LINE__, ...$this->tableIds(register: $register, schema: $schema)]
+		);
+		$this->ensureTableForRegisterSchema(register: $register, schema: $schema);
+
+		return true;
+	}//end createdForCrossSearch()
+
+	/**
+	 * Whether the table of a pair exists, or was created because magic mapping is enabled for its schema.
+	 *
+	 * @param Register $register The register
+	 * @param Schema   $schema   The schema
+	 *
+	 * @return bool
+	 */
+	private function tableAvailableForCrossSearch(Register $register, Schema $schema): bool {
+		return $this->existsTableForRegisterSchema(register: $register, schema: $schema) === true
+			|| $this->createdForCrossSearch(register: $register, schema: $schema) === true;
+	}//end tableAvailableForCrossSearch()
 
 	/**
 	 * The ORDER BY clause of a union: the _order parameter, or search score.
@@ -3284,17 +3318,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function convertUnionRowsToEntities(array $rows): array {
 		$results = [];
 		foreach ($rows as $row) {
-			try {
-				$entity = $this->convertUnionRowToObjectEntity(row: $row);
-				if ($entity !== null) {
-					$results[] = $entity;
-				}
-			} catch (\Exception $e) {
-				$this->logger->warning(
-					message: '[MagicMapper] Failed to convert union row to entity',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-				);
-				continue;
+			$entity = $this->entityOfUnionRow(row: $row);
+			if ($entity !== null) {
+				$results[] = $entity;
 			}
 		}
 
@@ -3305,6 +3331,26 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $results;
 	}//end convertUnionRowsToEntities()
+
+	/**
+	 * The entity of one raw UNION row, or null when it cannot be converted (a warning is logged).
+	 *
+	 * @param array $row The raw row
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private function entityOfUnionRow(array $row): ?ObjectEntity {
+		try {
+			return $this->convertUnionRowToObjectEntity(row: $row);
+		} catch (\Exception $e) {
+			$this->logger->warning(
+				message: '[MagicMapper] Failed to convert union row to entity',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+		}
+
+		return null;
+	}//end entityOfUnionRow()
 
 	/**
 	 * Build the SELECT of one UNION ALL arm.
@@ -4920,34 +4966,55 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	protected function findObjectInRegisterSchemaTable(string $uuid, string $tableName): ?array {
 		try {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('*')
-				->from($tableName)
-				->where($qb->expr()->eq(self::METADATA_PREFIX . 'uuid', $qb->createNamedParameter($uuid)));
-
-			$result = $qb->executeQuery();
-			$row = $result->fetch();
-
+			$row = $this->selectRowByUuid(uuid: $uuid, tableName: $tableName);
 			if (is_array($row) === false) {
 				return null;
 			}
 
 			return $row;
 		} catch (Exception $e) {
-			$this->logger->warning(
-				message: '[MagicMapper] Failed to find object in register+schema table',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $uuid,
-					'tableName' => $tableName,
-					'error' => $e->getMessage(),
-				]
-			);
-
+			$this->logFindObjectFailure(where: ['uuid' => $uuid, 'tableName' => $tableName], error: $e);
 			return null;
 		}//end try
 	}//end findObjectInRegisterSchemaTable()
+
+	/**
+	 * Select the row of a uuid from a register+schema table.
+	 *
+	 * @param string $uuid      The object UUID
+	 * @param string $tableName The table name
+	 *
+	 * @return mixed The row, or false when there is none
+	 */
+	private function selectRowByUuid(string $uuid, string $tableName): mixed {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($tableName)
+			->where($qb->expr()->eq(self::METADATA_PREFIX . 'uuid', $qb->createNamedParameter($uuid)));
+
+		return $qb->executeQuery()->fetch();
+	}//end selectRowByUuid()
+
+	/**
+	 * Warn that a single-object lookup in a register+schema table failed.
+	 *
+	 * @param array      $where The uuid and table name
+	 * @param \Exception $error The failure
+	 *
+	 * @return void
+	 */
+	private function logFindObjectFailure(array $where, \Exception $error): void {
+		$this->logger->warning(
+			message: '[MagicMapper] Failed to find object in register+schema table',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'uuid' => $where['uuid'],
+				'tableName' => $where['tableName'],
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logFindObjectFailure()
 
 	/**
 	 * Insert object into register+schema table
