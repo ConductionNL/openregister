@@ -55,12 +55,13 @@ class NocoDbConnection {
 	 */
 	private const PAGE = 1000;
 
+
 	/**
-	 * NocoDB's link column types.
+	 * Reads NocoDB's pages, records and link columns.
 	 *
-	 * @var array<int, string>
+	 * @var NocoDbPages
 	 */
-	private const LINKS = ['LinkToAnotherRecord', 'Links'];
+	private readonly NocoDbPages $pages;
 
 	/**
 	 * Constructor.
@@ -74,6 +75,7 @@ class NocoDbConnection {
 	public function __construct(
 		private readonly IClientService $clients,
 	) {
+		$this->pages = new NocoDbPages();
 	}//end __construct()
 
 	/**
@@ -196,13 +198,13 @@ class NocoDbConnection {
 		do {
 			$page    = $this->get(session: $session, path: '/api/v2/tables/'.rawurlencode($tableId).'/records'.self::pageQuery(offset: $offset));
 			$list    = (array) ($page['list'] ?? []);
-			$records = [...$records, ...self::arrayRows(list: $list)];
+			$records = [...$records, ...$this->pages->arrayRows(list: $list)];
 			if (count($records) > $budget) {
 				throw self::tooManyRows(baseId: $session->baseId);
 			}
 
 			$offset += count($list);
-		} while (self::isLastPage(page: $page, list: $list) === false);
+		} while ($this->pages->isLastPage(page: $page, list: $list) === false);
 
 		return $records;
 	}//end records()
@@ -244,7 +246,7 @@ class NocoDbConnection {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	private function withLinks(NocoDbSession $session, string $tableId, array $meta, array $records): array {
-		foreach (self::linkColumns(meta: $meta) as $columnId => $title) {
+		foreach ($this->pages->linkColumns(meta: $meta) as $columnId => $title) {
 			$links = '/api/v2/tables/'.rawurlencode($tableId).'/links/'.rawurlencode((string) $columnId).'/records/';
 			foreach ($records as $index => $record) {
 				$records[$index][$title] = $this->linked(session: $session, links: $links, record: $record, title: $title);
@@ -267,7 +269,7 @@ class NocoDbConnection {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	private function linked(NocoDbSession $session, string $links, array $record, string $title): array {
-		if (self::hasLinks(record: $record, title: $title) === false) {
+		if ($this->pages->hasLinks(record: $record, title: $title) === false) {
 			return [];
 		}
 
@@ -275,127 +277,21 @@ class NocoDbConnection {
 		$offset = 0;
 		do {
 			$page   = $this->get(session: $session, path: $links.rawurlencode((string) $record['Id']).self::pageQuery(offset: $offset));
-			$list   = self::pageList(page: $page);
-			$linked = [...$linked, ...self::idsOf(list: $list)];
+			$list   = $this->pages->pageList(page: $page);
+			$linked = [...$linked, ...$this->pages->idsOf(list: $list)];
 
 			$offset += count($list);
-		} while (self::isLastPage(page: $page, list: $list) === false);
+		} while ($this->pages->isLastPage(page: $page, list: $list) === false);
 
 		return $linked;
 	}//end linked()
 
-	/**
-	 * Whether a listed record has an id and a link field that names any link.
-	 *
-	 * @param array<string, mixed> $record The record as listed.
-	 * @param string               $title  The link column's title.
-	 *
-	 * @return bool
-	 */
-	private static function hasLinks(array $record, string $title): bool {
-		return isset($record['Id']) === true && in_array(($record[$title] ?? null), [null, 0, []], true) === false;
-	}//end hasLinks()
 
-	/**
-	 * Whether a page is the last: NocoDB says so, or it came back empty.
-	 *
-	 * @param array<string, mixed> $page The decoded page.
-	 * @param array<int, mixed>    $list The page's records.
-	 *
-	 * @return bool
-	 */
-	private static function isLastPage(array $page, array $list): bool {
-		return ($page['pageInfo']['isLastPage'] ?? true) === true || $list === [];
-	}//end isLastPage()
 
-	/**
-	 * The records of a list that are records (arrays).
-	 *
-	 * @param array<mixed> $list The listed entries.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private static function arrayRows(array $list): array {
-		$rows = [];
-		foreach ($list as $record) {
-			if (is_array($record) === true) {
-				$rows[] = $record;
-			}
-		}
 
-		return $rows;
-	}//end arrayRows()
 
-	/**
-	 * A page's records as a list; a single record answered on its own is wrapped.
-	 *
-	 * @param array<string, mixed> $page The decoded page.
-	 *
-	 * @return array<int, mixed>
-	 */
-	private static function pageList(array $page): array {
-		$list = (array) ($page['list'] ?? []);
-		if (array_is_list($list) === false) {
-			return [$list];
-		}
 
-		return $list;
-	}//end pageList()
 
-	/**
-	 * The ids of the records in a list that carry one.
-	 *
-	 * @param array<int, mixed> $list The records.
-	 *
-	 * @return array<int, array{Id: mixed}>
-	 */
-	private static function idsOf(array $list): array {
-		$ids = [];
-		foreach ($list as $target) {
-			if (is_array($target) === true && isset($target['Id']) === true) {
-				$ids[] = ['Id' => $target['Id']];
-			}
-		}
-
-		return $ids;
-	}//end idsOf()
-
-	/**
-	 * The stored link columns of a table, by column id.
-	 *
-	 * @param array<string, mixed> $meta The table's meta.
-	 *
-	 * @return array<string, string> Column id => title.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
-	 */
-	private static function linkColumns(array $meta): array {
-		$links = [];
-		foreach ((array) ($meta['columns'] ?? []) as $column) {
-			if (self::isStoredLink(column: $column) === true) {
-				$links[(string) ($column['id'] ?? '')] = (string) ($column['title'] ?? '');
-			}
-		}
-
-		unset($links['']);
-		return $links;
-	}//end linkColumns()
-
-	/**
-	 * Whether a column is a link the records store: a link type, not a system
-	 * column and not the has-many side of a relation.
-	 *
-	 * @param mixed $column The column as listed.
-	 *
-	 * @return bool
-	 */
-	private static function isStoredLink(mixed $column): bool {
-		if (is_array($column) === false || in_array(($column['uidt'] ?? ''), self::LINKS, true) === false) {
-			return false;
-		}
-
-		return in_array(($column['system'] ?? false), [true, 1, '1'], true) === false && ($column['colOptions']['type'] ?? '') !== 'hm';
-	}//end isStoredLink()
 
 	/**
 	 * One GET on the NocoDB API, decoded.

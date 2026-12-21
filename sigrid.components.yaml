@@ -2918,6 +2918,7 @@ components:
       - ".*/lib/Service/Import/NocoDbBaseReader[.]php"
       - ".*/lib/Service/Import/NocoDbCellValue[.]php"
       - ".*/lib/Service/Import/NocoDbConnection[.]php"
+      - ".*/lib/Service/Import/NocoDbPages[.]php"
       - ".*/lib/Service/Import/NocoDbSession[.]php"
       - ".*/lib/Service/Import/Provenance[.]php"
       - ".*/lib/Service/Import/RefusedRowNumbers[.]php"

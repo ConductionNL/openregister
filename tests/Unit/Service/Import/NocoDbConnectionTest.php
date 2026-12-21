@@ -40,6 +40,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(NocoDbConnection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\NocoDbPages::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseExportDocuments::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]

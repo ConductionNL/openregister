@@ -5820,6 +5820,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/NocoDbConnection[.]php$'
         - type: directory
+          value: 'lib/Service/Import/NocoDbPages[.]php$'
+        - type: directory
           value: 'lib/Service/Import/NocoDbSession[.]php$'
         - type: directory
           value: 'lib/Service/Import/Provenance[.]php$'
