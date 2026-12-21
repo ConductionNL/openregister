@@ -468,6 +468,39 @@ class TaskServiceTest extends TestCase {
 	}//end testCandidateJsonAndCandidateIndexAgree()
 
 	/**
+	 * A group task has no assignee until someone claims it (create half): a
+	 * task created with performer type group and a candidate group is stored
+	 * with an empty assignee and the group in the candidate index, which is
+	 * what the pooled inbox reads (TaskMapperQueriesTest::
+	 * testAGroupMembersUnclaimedInboxAsksForNoAssigneeAndTheirGroup).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-group-task-has-no-assignee-until-someone-claims-it
+	 */
+	public function testAGroupTaskIsCreatedWithoutAnAssignee(): void {
+		$captured = null;
+		$this->candidates->expects($this->once())->method('replaceForTask')->willReturnCallback(
+			static function (int $taskId, array $candidates) use (&$captured): void {
+				$captured = $candidates;
+			}
+		);
+
+		$created = $this->service()->create(
+			data: [
+				'title' => 'Beoordeel het bezwaar',
+				'performerType' => Task::PERFORMER_GROUP,
+				'candidateGroups' => ['reviewers'],
+			],
+			actor: 'rita'
+		);
+
+		$this->assertSame(Task::PERFORMER_GROUP, $created->getPerformerType());
+		$this->assertSame('', (string)$created->getAssignee());
+		$this->assertSame([['kind' => 'group', 'ref' => 'reviewers']], $captured);
+	}//end testAGroupTaskIsCreatedWithoutAnAssignee()
+
+	/**
 	 * A non-string candidate group entry is never indexed as a group name:
 	 * casting it would write the literal group "Array" to the index.
 	 *

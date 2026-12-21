@@ -294,6 +294,30 @@ class TaskMapperQueriesTest extends TestCase {
 	}//end testFindInboxScopesForAnAdmin()
 
 	/**
+	 * A group task's unclaimed inbox, the read half of "a group task has no
+	 * assignee until someone claims it": for a group member (not an admin)
+	 * the pooled scope asks for an EMPTY assignee (null or '') AND a
+	 * candidate row of kind group naming one of the caller's groups, so
+	 * every member of the candidate group finds the unclaimed task there.
+	 * The create half is TaskServiceTest::testAGroupTaskIsCreatedWithoutAnAssignee.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-group-task-has-no-assignee-until-someone-claims-it
+	 */
+	public function testAGroupMembersUnclaimedInboxAsksForNoAssigneeAndTheirGroup(): void {
+		$mapper = new TaskMapper(db: $this->connectionWith());
+
+		$mapper->findInbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'pat', groupIds: ['reviewers'], scope: TaskInboxCriteria::SCOPE_POOLED)));
+
+		$this->assertTrue($this->saw('expr.isNull', 'assignee'));
+		$this->assertTrue($this->saw('expr.eq', 'assignee'));
+		$membership = array_values(array_filter($this->functions, static fn (string $sql): bool => str_contains($sql, 'openregister_task_candidates')));
+		$this->assertNotSame([], $membership);
+		$this->assertStringContainsString("`tc`.`kind` = 'group' AND `tc`.`ref` IN (:p)", $membership[0]);
+	}//end testAGroupMembersUnclaimedInboxAsksForNoAssigneeAndTheirGroup()
+
+	/**
 	 * Every filter lands in the WHERE clause, the overdue filter as the
 	 * COALESCE comparison, and every sort key has its ORDER BY.
 	 *
@@ -338,6 +362,27 @@ class TaskMapperQueriesTest extends TestCase {
 		$this->assertFalse($this->saw('orderBy', 'is_terminal'));
 		$this->assertTrue($this->saw('orderBy', 'due_at'));
 	}//end testFindInboxCanPutOpenTasksFirst()
+
+	/**
+	 * A month's tasks by deadline: with `sort=dueAt&openFirst=true` the first
+	 * order key is terminality ASCENDING (false before true, so the open task
+	 * due 7 October precedes the finished one due 6 October), then the
+	 * deadline, then the id tiebreak.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-months-tasks-by-deadline
+	 */
+	public function testAMonthsTasksByDeadlineListTheOpenTaskFirst(): void {
+		$mapper = new TaskMapper(db: $this->connectionWith());
+
+		$mapper->findInbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'root', isAdmin: true), selection: new TaskInboxSelection(order: new TaskInboxOrder(sort: TaskInboxCriteria::SORT_DUE, openFirst: true))));
+
+		$this->assertSame(['orderBy', 'is_terminal', 'ASC'], $this->orderings[0]);
+		$this->assertSame('addOrderBy', $this->orderings[1][0]);
+		$this->assertSame('ASC', $this->orderings[1][2]);
+		$this->assertSame(['addOrderBy', 'id', 'ASC'], $this->orderings[array_key_last($this->orderings)]);
+	}//end testAMonthsTasksByDeadlineListTheOpenTaskFirst()
 
 	/**
 	 * A due WINDOW becomes two comparisons over the SAME effective deadline

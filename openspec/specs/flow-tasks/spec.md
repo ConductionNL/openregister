@@ -201,6 +201,7 @@ lifecycle rights whatsoever.
 - **WHEN** it is created
 - **THEN** its assignee MUST be empty
 - **AND** it MUST appear in the unclaimed inbox of every group member
+- @e2e exclude create and inbox query logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testAGroupTaskIsCreatedWithoutAnAssignee and phpunit:Db\TaskMapperQueriesTest::testAGroupMembersUnclaimedInboxAsksForNoAssigneeAndTheirGroup
 
 #### Scenario: An agent completes a task exactly as a person does
 
@@ -808,6 +809,7 @@ inbox row.
 - **GIVEN** a task on case 2026-0074
 - **WHEN** the task page reads `GET /api/flow-tasks/{uuid}`
 - **THEN** the response's `subject.identifier` is "2026-0074"
+- @e2e exclude API read with no screen of its own; asserted by phpunit:Service\Task\TaskInboxServiceTest::testATaskPageReadsItsCasesIdentifier and phpunit:Controller\TaskControllerTest::testShowCarriesTheSubjectContext
 
 ### Requirement: The inbox can list open tasks before finished ones
 
@@ -819,6 +821,7 @@ order `sort` asks. Without `openFirst` the order SHALL be as before.
 - **GIVEN** a finished task due 6 October and an open task due 7 October
 - **WHEN** the inbox is read with `sort=dueAt&openFirst=true`
 - **THEN** the open task comes first
+- @e2e exclude datastore ordering with no screen of its own; asserted by phpunit:Db\TaskMapperQueriesTest::testAMonthsTasksByDeadlineListTheOpenTaskFirst
 
 ### Requirement: The external performer type is portal-scoped and never pooled
 
