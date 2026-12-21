@@ -93,7 +93,7 @@ class CascadeRestoreService {
 	 * still count as the same act: the cascade runs before the root is stamped,
 	 * and a large cascade takes longer than a second.
 	 */
-	public const CASCADE_SPAN_SECONDS = 300;
+	public const CASCADE_SPAN_SECONDS = CascadeRestoreContext::CASCADE_SPAN_SECONDS;
 
 	/**
 	 * Constructor.
@@ -379,7 +379,7 @@ class CascadeRestoreService {
 			return $this->item(object: $object, verdict: new CascadeVerdict(class: self::CLASS_ALREADY, reason: 'restored or recreated since'));
 		}
 
-		if (self::deletedWith(object: $object, root: $context->root) === false) {
+		if ($context->deletedWithRoot(object: $object) === false) {
 			return $this->item(object: $object, verdict: new CascadeVerdict(class: self::CLASS_ALREADY, reason: 'deleted again later, by another act'));
 		}
 
@@ -447,36 +447,8 @@ class CascadeRestoreService {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public static function deletedWith(ObjectEntity $object, ObjectEntity $root): bool {
-		$dependantAt = self::deletedAt(object: $object);
-		$rootAt      = self::deletedAt(object: $root);
-		if ($dependantAt === null || $rootAt === null) {
-			return true;
-		}
-
-		$offset = ($rootAt->getTimestamp() - $dependantAt->getTimestamp());
-
-		return $offset >= -1 && $offset <= self::CASCADE_SPAN_SECONDS;
+		return (new CascadeRestoreContext(root: $root, now: new DateTimeImmutable(), found: []))->deletedWithRoot(object: $object);
 	}//end deletedWith()
-
-	/**
-	 * The moment an object was soft-deleted, as its deletion metadata records it.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return DateTimeImmutable|null The moment, or null when unrecorded or unreadable.
-	 */
-	private static function deletedAt(ObjectEntity $object): ?DateTimeImmutable {
-		$value = (($object->getDeleted() ?? [])['deletedAt'] ?? null);
-		if (is_string($value) === false || $value === '') {
-			return null;
-		}
-
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end deletedAt()
 
 	/**
 	 * An item for an object that exists, named the way the caller may see it.
