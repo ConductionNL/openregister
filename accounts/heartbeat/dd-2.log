@@ -20,3 +20,5 @@
 2026-12-21T09:32:08Z dd-2 end cov-pipelinq-a-m pipelinq#5463 non-draft, 11 scenarios linked
 - 2026-12-21T09:32:08Z dd-2 run-end 43m reason:other: one lane batch done and PR opened at the 43-min mark (portal-boards lease lost to cb-8; composer --prefer-source took ~25 min) lanes:cov-pipelinq-a-m(pipelinq#5463)
 2026-12-21T10:20:56Z dd-2 start
+2026-12-21T10:56:47Z dd-2 end portal-boards-commonground-1220 shillinq#4099 workspace-demo#364 portaliq#4873 READY (contract lines, tinted billing address, zonder btw)
+- 2026-12-21T10:56:47Z dd-2 run-end 36m reason:other: lane step done and PR at its push limit for this run (3 pushes on portaliq#4873); next PtInvoices items need a new board gap each lanes:portal-boards-commonground-1220(shillinq#4099,workspace-demo#364,portaliq#4873)

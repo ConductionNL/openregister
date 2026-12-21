@@ -408,3 +408,7 @@
 ## 2026-12-21T10:41:40Z rn-2 (sonnet), app-humaniq (short stint)
 - Main a2be4ac: only red is 'image' (Docker build: curl 403 fetching the OpenRegister release in the Dockerfile, infra/rate limit, not app code) plus central 'unstable / release'; rest queued. Open non-draft PRs #1655 #1653 #1651 #1649 wait on CI, none conflicting.
 - Goal 2 (unit): re-checked classes without a test and over 60 lines: RenderLeafListener, AnswersCommand, StampsProcessFields are the only logic ones; CompProposalRun/ThirdPartyReportRun/WpmReportRun/LeaveCoverageCheck/CostAllocationSplit/ExpenseFold are DTOs (public props only). Unit goal is effectively exhausted; the rest is the scenario list from the dd-3/cb-8 notes, which needs the local stack.
+
+## 2026-12-21T10:55:18Z rn-1 (sonnet), app-humaniq
+- humaniq#1656 (feature/cov-humaniq-rn1-1221 -> feature/test-coverage, non-draft): 4 declaration tests (DsrRequest required fields, KeyResult source values, afwijzen + retention dates, Shift requiredCompetences), mutation-checked, 4 scenarios linked; gate 61.0 -> 62.1 pct. Sandbox: composer needs the composer-local route without phpstan, phpunit via auto_prepend OCP shim, phpcs needs @return void on tests.
+- Not linkable honestly: statutory deadline derived (no code computes deadlineDate). Candidates left: payroll-core-schema unenforced gap, comp-cycles band/CAO scale, hris-api-public docs match, hrm-rule-engine seeder idempotence.

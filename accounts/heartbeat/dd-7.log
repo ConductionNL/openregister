@@ -4,3 +4,4 @@
 2026-12-21T08:55:50Z dd-7 start
 2026-12-21T09:32:11Z dd-7 end app-dossiq green:no-new-reds(main red only on external Codeberg mirror) scenarios:not-worked perf:0 sig:73 units (#10188)
 - 2026-12-21T09:32:11Z dd-7 run-end 36m reason:other: app-dossiq pass done near the 45-min mark (73 units in #10188, non-draft); the next Advice units sit in a fail-closed path or a class at complexity 50 and need a fresh run lanes:app-dossiq(#10188 17e50e6a)
+2026-12-21T10:56:08Z dd-7 start
