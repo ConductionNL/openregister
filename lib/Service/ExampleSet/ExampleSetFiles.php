@@ -31,13 +31,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
-use OCP\Files\IRootFolder;
-use OCP\Files\ISetupManager;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Throwable;
@@ -89,18 +86,7 @@ class ExampleSetFiles {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
 	 */
 	public function setUpOwnAccountFirst(): void {
-		try {
-			$account = $this->container->get(FileAccountInterface::class)->getUser();
-			if (interface_exists(ISetupManager::class) === true) {
-				$this->container->get(ISetupManager::class)->setupForUser($account);
-				return;
-			}
-
-			// Before Nextcloud 34: the user folder is set up on its first real use.
-			$this->container->get(IRootFolder::class)->getUserFolder($account->getUID())->getStorage();
-		} catch (Throwable) {
-			return;
-		}
+		(new ExampleSetOwnFilesAccount(container: $this->container))->setUp();
 	}//end setUpOwnAccountFirst()
 
 	/**

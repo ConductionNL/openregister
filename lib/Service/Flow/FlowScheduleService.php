@@ -66,11 +66,11 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	private const LAST_FIRE_KEY = 'flow_sched_last_';
 
 	/**
-	 * Reads a candidate's cron and finds its next occurrence.
+	 * Reads a candidate's cron and timezone and finds its next occurrence.
 	 *
-	 * @var FlowScheduleClock
+	 * @var FlowScheduleCron
 	 */
-	private readonly FlowScheduleClock $clock;
+	private readonly FlowScheduleCron $crons;
 
 	/**
 	 * Constructor.
@@ -86,7 +86,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->clock = new FlowScheduleClock();
+		$this->crons = new FlowScheduleCron();
 	}//end __construct()
 
 	/**
@@ -145,7 +145,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 
 		$next = [];
 		foreach ($candidates as $candidate) {
-			$cron = $this->scheduleOf(candidate: $candidate);
+			$cron = $this->crons->cronOf(candidate: $candidate);
 			if ($cron === null) {
 				continue;
 			}
@@ -160,7 +160,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 				$baseline = $now->format(DATE_ATOM);
 			}
 
-			$run = $this->clock->nextRunAfter(candidate: $candidate, baseline: $baseline);
+			$run = $this->crons->nextAfter(candidate: $candidate, baseline: $baseline);
 			if ($run !== null) {
 				$next[$uuid] = $run;
 			}
@@ -234,7 +234,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 * @return bool True when the flow is due.
 	 */
 	private function isDue(array $candidate, DateTimeInterface $now): bool {
-		$cron = $this->scheduleOf(candidate: $candidate);
+		$cron = $this->crons->cronOf(candidate: $candidate);
 		if ($cron === null) {
 			return false;
 		}
@@ -244,7 +244,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 			return false;
 		}
 
-		$next = $this->clock->nextRunAfter(candidate: $candidate, baseline: $baseline);
+		$next = $this->crons->nextAfter(candidate: $candidate, baseline: $baseline);
 		if ($next === null || $next > $now) {
 			return false;
 		}
@@ -378,42 +378,6 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 		);
 
 	}//end reportRefusedDelegation()
-
-	/**
-	 * The cron expression of a candidate that is an enabled schedule, or null.
-	 *
-	 * Every gate a scheduled flow has to pass is here, in the scheduler, and
-	 * NOT in the app that contributed the candidate. A source is trusted to say
-	 * which flows it owns; it is not trusted to decide which of them may run.
-	 * That matters most for `enabled`: a leaf app that got its own filtering
-	 * wrong would otherwise be able to run a flow an admin had switched off.
-	 *
-	 * @param array $candidate The candidate flow reported by a source, shaped
-	 *                         `{id, enabled, trigger, cron, owner}`.
-	 *
-	 * @return string|null The cron expression, or null when the candidate is not
-	 *                     a valid enabled schedule.
-	 */
-	private function scheduleOf(array $candidate): ?string {
-		if ($this->isScheduleCandidate(candidate: $candidate) === false) {
-			return null;
-		}
-
-		return $this->clock->cronOf(candidate: $candidate);
-	}//end scheduleOf()
-
-	/**
-	 * Whether a candidate is an enabled flow on the schedule trigger.
-	 *
-	 * @param array<string, mixed> $candidate The candidate.
-	 *
-	 * @return bool True for an enabled schedule.
-	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
-	 */
-	private function isScheduleCandidate(array $candidate): bool {
-		return ($candidate['enabled'] ?? false) === true && (string)($candidate['trigger'] ?? '') === 'schedule';
-	}//end isScheduleCandidate()
 
 	/**
 	 * The moment a flow's next occurrence is measured from.

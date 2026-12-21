@@ -1,7 +1,8 @@
 <?php
 
 /**
- * FlowScheduleClock — reads a scheduled flow's cron and finds its next occurrence.
+ * The cron side of the flow schedule: which candidates carry a valid cron on
+ * an enabled schedule trigger, and when their next occurrence falls.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,25 +30,35 @@ use DateTimeZone;
 use Throwable;
 
 /**
- * The cron arithmetic of the flow scheduler: whether a candidate's cron reads,
- * and the first occurrence after a baseline in the candidate's timezone.
+ * Reads a scheduled-flow candidate's cron and timezone for FlowScheduleService.
  *
- * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
-final class FlowScheduleClock {
-
+final class FlowScheduleCron {
 	/**
-	 * A candidate's cron expression, trimmed, or null when it is empty or does not parse.
+	 * The cron expression of a candidate that is an enabled schedule, or null.
 	 *
-	 * @param array<string, mixed> $candidate The candidate flow.
+	 * Every gate a scheduled flow has to pass is here, in the scheduler, and
+	 * NOT in the app that contributed the candidate. A source is trusted to say
+	 * which flows it owns; it is not trusted to decide which of them may run.
+	 * That matters most for `enabled`: a leaf app that got its own filtering
+	 * wrong would otherwise be able to run a flow an admin had switched off.
 	 *
-	 * @return string|null The cron expression, or null.
+	 * @param array $candidate The candidate flow reported by a source, shaped
+	 *                         `{id, enabled, trigger, cron, owner}`.
+	 *
+	 * @return string|null The cron expression, or null when the candidate is not
+	 *                     a valid enabled schedule.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) cron-expression only offers parsing as a static factory.
 	 *
 	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
 	 */
 	public function cronOf(array $candidate): ?string {
+		if ($this->isScheduleCandidate(candidate: $candidate) === false) {
+			return null;
+		}
+
 		$cron = trim((string)($candidate['cron'] ?? ''));
 		if ($cron === '' || CronExpression::isValidExpression($cron) === false) {
 			return null;
@@ -57,21 +68,33 @@ final class FlowScheduleClock {
 	}//end cronOf()
 
 	/**
+	 * Whether a candidate is an enabled flow on the schedule trigger.
+	 *
+	 * @param array<string, mixed> $candidate The candidate.
+	 *
+	 * @return bool True for an enabled schedule.
+	 *
+	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 */
+	private function isScheduleCandidate(array $candidate): bool {
+		return ($candidate['enabled'] ?? false) === true && (string)($candidate['trigger'] ?? '') === 'schedule';
+	}//end isScheduleCandidate()
+
+	/**
 	 * The first cron occurrence after a flow's baseline, or null when the cron or the baseline cannot be read.
 	 *
 	 * With a timezone on the candidate the cron's fields are read in it ("0 7 * * *"
 	 * is 07:00 in Europe/Amsterdam, summer and winter); without one, in the server's.
 	 *
-	 * @param array<string, mixed> $candidate The candidate flow, for its cron and timezone.
+	 * @param array<string, mixed> $candidate The candidate flow, its cron already read by cronOf().
 	 * @param string               $baseline  The last fire, or the moment the flow was scheduled from.
 	 *
 	 * @return DateTimeInterface|null The next run date.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
-	public function nextRunAfter(array $candidate, string $baseline): ?DateTimeInterface {
-		// An unreadable cron is '', which the expression refuses below: no next run.
-		$cron     = (string)$this->cronOf(candidate: $candidate);
+	public function nextAfter(array $candidate, string $baseline): ?DateTimeInterface {
+		$cron = trim((string)($candidate['cron'] ?? ''));
 		$timezone = $this->timezoneOf(candidate: $candidate);
 		try {
 			$from = new DateTimeImmutable($baseline);
@@ -83,7 +106,7 @@ final class FlowScheduleClock {
 		} catch (Throwable $e) {
 			return null;
 		}
-	}//end nextRunAfter()
+	}//end nextAfter()
 
 	/**
 	 * The timezone a candidate's cron is read in, or null for the server's.

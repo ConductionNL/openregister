@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\BackgroundJob\ArchivalSweep
  * @uses   \OCA\OpenRegister\Service\Archival\RetentionEvaluatorFactory
  * @uses   \OCA\OpenRegister\Service\Archival\RetentionEvaluator
+ * @uses   \OCA\OpenRegister\Service\Archival\RetentionClock
  * @uses   \OCA\OpenRegister\Service\Archival\RetentionConditionEvaluator
  * @uses   \OCA\OpenRegister\Service\Archival\AnnotatedRow
  * @uses   \OCA\OpenRegister\Service\Archival\IndexedRule

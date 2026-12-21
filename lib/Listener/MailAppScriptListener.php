@@ -141,12 +141,12 @@ class MailAppScriptListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess)
+	 * @SuppressWarnings(PHPMD.StaticAccess) \OCP\Util::addStyle has no injectable equivalent.
 	 */
 	private function injectSidebar(IUser $user): void {
 		$jsPath = __DIR__ . '/../../js/openregister-mail-sidebar.js';
 		if (file_exists($jsPath) === true) {
-			EntryScripts::add(appId: 'openregister', entry: 'mailSidebar', fallbackScript: 'openregister-mail-sidebar');
+			(new EntryScripts())->add(appId: 'openregister', entry: 'mailSidebar', fallbackScript: 'openregister-mail-sidebar');
 			Util::addStyle('openregister', 'mail-sidebar');
 		}
 

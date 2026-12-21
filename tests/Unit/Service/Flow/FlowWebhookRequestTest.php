@@ -41,7 +41,7 @@ class FlowWebhookRequestTest extends TestCase {
 		$this->assertSame('POST', $bound['method']);
 		$this->assertSame(
 			'A-1042',
-			FlowExpression::evaluate(self::ID_FROM_PATH, FlowExpression::documentFor(item: [], options: new FlowExpressionDataOptions(context: ['request' => $bound])))
+			(new FlowExpression())->evaluate(self::ID_FROM_PATH, (new FlowExpression())->documentFor(item: [], options: new FlowExpressionDataOptions(context: ['request' => $bound])))
 		);
 	}//end testAnIdInThePathIsReadableFromTheBoundRequest()
 
@@ -55,9 +55,9 @@ class FlowWebhookRequestTest extends TestCase {
 		// What a person passes to POST /api/flows/{id}/run as `context`, after a JSON round trip.
 		$manual = json_decode((string)json_encode($triggered), true);
 
-		$read = static fn (array $context): mixed => FlowExpression::evaluate(
+		$read = static fn (array $context): mixed => (new FlowExpression())->evaluate(
 			self::ID_FROM_PATH,
-			FlowExpression::documentFor(item: [], options: new FlowExpressionDataOptions(context: $context))
+			(new FlowExpression())->documentFor(item: [], options: new FlowExpressionDataOptions(context: $context))
 		);
 
 		$this->assertSame($read($triggered), $read($manual));

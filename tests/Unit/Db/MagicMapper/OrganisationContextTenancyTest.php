@@ -212,12 +212,12 @@ class OrganisationContextTenancyTest extends TestCase {
 
 		$organisationService = $this->createMock(OrganisationService::class);
 		$organisationService->method('getUserActiveOrganisations')->willReturnCallback(
-			static fn (): array => [OrganisationContext::current() ?? 'org-home']
+			static fn (): array => [(new OrganisationContext())->current() ?? 'org-home']
 		);
 		$organisationService->method('getActiveOrganisation')->willReturnCallback(
 			static function (): Organisation {
 				$organisation = new Organisation();
-				$organisation->setUuid(OrganisationContext::current() ?? 'org-home');
+				$organisation->setUuid((new OrganisationContext())->current() ?? 'org-home');
 				return $organisation;
 			}
 		);
@@ -487,7 +487,7 @@ class OrganisationContextTenancyTest extends TestCase {
 	 * @return void
 	 */
 	public function testOutsideAContextAPublicRuleReadsEveryOrganisation(): void {
-		$rows = AnonymousEvaluationContext::run(fn (): array => $this->unionRows(schema: $this->schema(read: ['public']), query: []));
+		$rows = (new AnonymousEvaluationContext())->run(fn (): array => $this->unionRows(schema: $this->schema(read: ['public']), query: []));
 
 		$this->assertContains('other-plain', $rows);
 	}//end testOutsideAContextAPublicRuleReadsEveryOrganisation()
@@ -511,10 +511,10 @@ class OrganisationContextTenancyTest extends TestCase {
 		}
 
 		if ($anonymous === true) {
-			return OrganisationContext::run('org-home', static fn () => AnonymousEvaluationContext::run($read));
+			return (new OrganisationContext())->run('org-home', static fn () => (new AnonymousEvaluationContext())->run($read));
 		}
 
-		return OrganisationContext::run('org-home', $read);
+		return (new OrganisationContext())->run('org-home', $read);
 	}//end inContext()
 
 	/**

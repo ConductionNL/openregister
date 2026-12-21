@@ -60,7 +60,6 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunVersionPin
  * @uses   \OCA\OpenRegister\Service\Flow\FlowStateBinding
  * @uses   \OCA\OpenRegister\Service\Flow\FlowScheduleService
- * @uses   \OCA\OpenRegister\Service\Flow\FlowScheduleClock
  * @uses   \OCA\OpenRegister\Service\Flow\FlowTriggerValidator
  * @uses   \OCA\OpenRegister\Service\Flow\FlowUnattributed
  * @uses   \OCA\OpenRegister\Service\WriteCause

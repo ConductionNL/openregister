@@ -40,6 +40,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Command;
 
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -74,11 +75,18 @@ class PurgeObjectCommand extends Command {
 	];
 
 	/**
-	 * Finds and destroys the named rows.
+	 * Magic-table object lookup and delete.
 	 *
-	 * @var PurgeCandidateFinder
+	 * @var MagicMapperInterface
 	 */
-	private readonly PurgeCandidateFinder $finder;
+	private readonly MagicMapperInterface $objectMapper;
+
+	/**
+	 * Finds a named object, deleted or not, with the schema that says whether it is archival.
+	 *
+	 * @var PurgeCandidates
+	 */
+	private readonly PurgeCandidates $candidates;
 
 	/**
 	 * Wire the mappers.
@@ -92,7 +100,8 @@ class PurgeObjectCommand extends Command {
 		SchemaCatalogInterface $catalog,
 		private readonly AuditTrailMapperInterface $auditTrailMapper,
 	) {
-		$this->finder = new PurgeCandidateFinder(catalog: $catalog);
+		$this->objectMapper = $catalog->tables();
+		$this->candidates = new PurgeCandidates(catalog: $catalog);
 		parent::__construct();
 	}//end __construct()
 
@@ -258,7 +267,7 @@ class PurgeObjectCommand extends Command {
 	 */
 	private function purgeNamed(PurgeRun $run, string $uuid): int {
 		try {
-			$candidate = $this->finder->find(uuid: $uuid);
+			$candidate = $this->candidates->find(uuid: $uuid);
 		} catch (\Throwable $e) {
 			$run->output->writeln(sprintf('<error>%s: not found (%s)</error>', $uuid, $e->getMessage()));
 			return 1;
@@ -277,7 +286,7 @@ class PurgeObjectCommand extends Command {
 	 */
 	private function purgeFromJob(PurgeRun $run, string $uuid): int {
 		try {
-			$candidate = $this->finder->find(uuid: $uuid);
+			$candidate = $this->candidates->find(uuid: $uuid);
 		} catch (\Throwable $e) {
 			$run->output->writeln(sprintf('%s: already gone', $uuid));
 			return 0;
@@ -322,7 +331,7 @@ class PurgeObjectCommand extends Command {
 	 */
 	private function destroy(PurgeRun $run, PurgeCandidate $candidate): int {
 		try {
-			$this->finder->destroy(candidate: $candidate);
+			$this->objectMapper->delete($candidate->object);
 		} catch (\Throwable $e) {
 			$run->output->writeln(sprintf('<error>%s: purge failed (%s)</error>', $candidate->uuid, $e->getMessage()));
 			return 1;
@@ -381,4 +390,5 @@ class PurgeObjectCommand extends Command {
 
 		return null;
 	}//end refusalReason()
+
 }//end class

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * PurgeCandidateFinder — finds and destroys the rows the purge command names.
+ * PurgeCandidates — finds the object a purge names, with its schema.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -29,15 +29,15 @@ use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 
 /**
- * The purge command's reach into the tables: find a row by UUID outside RBAC
- * and tenancy (trashed rows included) with its schema, and destroy it.
+ * Finds the objects PurgeObjectCommand is asked to purge: by UUID, trashed
+ * ones included, outside RBAC and tenancy, each with the schema whose
+ * archival annotation decides whether it may go.
  *
  * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
-final class PurgeCandidateFinder {
-
+final class PurgeCandidates {
 	/**
-	 * Magic-table object lookup and delete.
+	 * Magic-table object lookup.
 	 *
 	 * @var MagicMapperInterface
 	 */
@@ -51,11 +51,9 @@ final class PurgeCandidateFinder {
 	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
-	 * Take the object and schema mappers from the catalog.
+	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface $catalog Magic-table object lookup and delete, and the schema lookup.
-	 *
-	 * @return void
+	 * @param SchemaCatalogInterface $catalog The magic-table object lookup and the schema lookup.
 	 */
 	public function __construct(SchemaCatalogInterface $catalog) {
 		$this->objectMapper = $catalog->tables();
@@ -63,9 +61,9 @@ final class PurgeCandidateFinder {
 	}//end __construct()
 
 	/**
-	 * The candidate a UUID resolves to, trashed objects included, with its schema.
+	 * The candidate a named UUID makes, with its schema resolved.
 	 *
-	 * @param string $uuid The object UUID.
+	 * @param string $uuid The object UUID as named.
 	 *
 	 * @return PurgeCandidate The candidate.
 	 *
@@ -74,7 +72,21 @@ final class PurgeCandidateFinder {
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
 	public function find(string $uuid): PurgeCandidate {
-		$object = $this->objectMapper->find(
+		$object = $this->findIncludingDeleted(uuid: $uuid);
+		return new PurgeCandidate(uuid: $uuid, object: $object, schema: $this->resolveSchema(object: $object));
+	}//end find()
+
+	/**
+	 * Find an object by UUID, trashed ones included, outside RBAC and tenancy.
+	 *
+	 * @param string $uuid The object UUID.
+	 *
+	 * @return ObjectEntity The object.
+	 *
+	 * @throws \Throwable When no object matches.
+	 */
+	private function findIncludingDeleted(string $uuid): ObjectEntity {
+		return $this->objectMapper->find(
 			identifier: $uuid,
 			register: null,
 			schema: null,
@@ -82,24 +94,7 @@ final class PurgeCandidateFinder {
 			_rbac: false,
 			_multitenancy: false
 		);
-
-		return new PurgeCandidate(uuid: $uuid, object: $object, schema: $this->resolveSchema(object: $object));
-	}//end find()
-
-	/**
-	 * Permanently delete a candidate's row.
-	 *
-	 * @param PurgeCandidate $candidate The object, cleared for purging.
-	 *
-	 * @return void
-	 *
-	 * @throws \Throwable When the delete fails.
-	 *
-	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
-	 */
-	public function destroy(PurgeCandidate $candidate): void {
-		$this->objectMapper->delete($candidate->object);
-	}//end destroy()
+	}//end findIncludingDeleted()
 
 	/**
 	 * Resolve an object's schema, or null when it cannot be found.

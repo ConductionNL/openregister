@@ -42,6 +42,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Audit\HistoryEntryRedactor;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
+use OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryServices;
 use OCA\OpenRegister\Service\Audit\PurposeContext;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
@@ -67,6 +68,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister
+ * @covers \OCA\OpenRegister\Service\Audit\ReadableTrailBatchReader
  * @covers \OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders
  * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldRules
  * @uses \OCA\OpenRegister\Db\AuditTrail
@@ -102,6 +104,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailQuery
  * @uses \OCA\OpenRegister\Service\Audit\HistoryRedactionRun
  * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryServices
+ * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose
  * @uses \OCA\OpenRegister\Service\Audit\ReadableObject
  * @uses \OCA\OpenRegister\Service\Audit\ReadableTrailPageRequest
  * @uses \OCA\OpenRegister\Service\Audit\ReadableTrailRun
@@ -347,9 +350,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 			new ObjectHistoryServices(
 				$this->createMock(AuditTrailMapper::class),
 				new HistoryEntryRedactor($properties, new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()),
-				$registerMapper
+				new ObjectHistoryPurpose($registerMapper, $purposeGuard)
 			),
-			$purposeGuard,
 			($reads ?? $this->readsShown())
 		);
 	}//end history()
@@ -512,9 +514,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 			new ObjectHistoryServices(
 				$this->createMock(AuditTrailMapper::class),
 				$redactor,
-				$this->createMock(RegisterMapper::class)
+				new ObjectHistoryPurpose($this->createMock(RegisterMapper::class), $this->createMock(PurposeGuard::class))
 			),
-			$this->createMock(PurposeGuard::class),
 			$this->readsShown()
 		);
 
@@ -554,9 +555,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 			new ObjectHistoryServices(
 				$auditMapper,
 				$redactor,
-				$registerMapper
+				new ObjectHistoryPurpose($registerMapper, $this->createMock(PurposeGuard::class))
 			),
-			$this->createMock(PurposeGuard::class),
 			$this->readsShown()
 		);
 
@@ -775,9 +775,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 			new ObjectHistoryServices(
 				$auditMapper,
 				$this->createMock(HistoryEntryRedactor::class),
-				$this->createMock(RegisterMapper::class)
+				new ObjectHistoryPurpose($this->createMock(RegisterMapper::class), $this->createMock(PurposeGuard::class))
 			),
-			$this->createMock(PurposeGuard::class),
 			$this->readsShown()
 		);
 
@@ -1245,9 +1244,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 					new PropertyRbacHandler(caller: new \OCA\OpenRegister\Service\PropertyRbacCaller($session, $groupManager), rules: new \OCA\OpenRegister\Service\PropertyRbacRules($this->createMock(ConditionMatcher::class), self::stateFieldRuleResolver($session, $groupManager)), logger: $this->createMock(LoggerInterface::class)),
 					new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()
 				),
-				$registerMapper
+				new ObjectHistoryPurpose($registerMapper, new PurposeGuard($registry, new PurposeContext($request), $trail, new NullLogger()))
 			),
-			new PurposeGuard($registry, new PurposeContext($request), $trail, new NullLogger()),
 			$this->readsShown()
 		);
 	}//end historyWithRealGuard()
