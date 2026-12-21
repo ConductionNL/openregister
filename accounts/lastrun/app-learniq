@@ -1,1 +1,1 @@
-2026-12-21T07:52:06Z rn-8 green: fix PR #3525; perf PR #3523; finding: learner page Enrolments tab empty for corporate (learnerRef vs learnerId)
+2026-12-21T08:02:44Z rn-8 learniq#3525 (main): learner page enrolments via learnerRef + js-unit stub fix; learniq#3523 perf; coverage not started
