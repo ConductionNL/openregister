@@ -570,3 +570,4 @@ iafc-iq-sync-fixes	3	app-lanes/prompts/iafc-iq-sync-fixes.md	LANE=iafc-iq-sync-f
 iafc-wp18-flow-screens	3	app-lanes/prompts/iafc-wp18-flow-screens.md	LANE=iafc-wp18-flow-screens	opus
 iafc-or-hygiene	4	app-lanes/prompts/iafc-or-hygiene.md	LANE=iafc-or-hygiene	opus
 stat-region-name-1221	1	app-lanes/prompts/stat-region-name-1221.md	LANE=stat-region-name-1221	any
+iafc-run-log-size	3	app-lanes/prompts/iafc-run-log-size.md	LANE=iafc-run-log-size	opus
