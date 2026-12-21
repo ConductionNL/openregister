@@ -417,3 +417,7 @@
 - humaniq#1657 (feature/cov-humaniq-cc4-1221 -> feature/test-coverage, non-draft): 3 scenarios linked, run green, mutation-checked: comp-cycles 'A band may reference a CAO scale' (SalaryBandCaoScaleTest), payroll-reservation-payouts 'An employee buys extra leave with the budget' (leave-only test in ReservationPayoutApprovalServiceTest), wkr-administration 'A new tax year is a data-only change' (TaxYearIsDataOnlyTest). Unit Settings+Payroll 862 OK.
 - Set-up: bash ~/st/bin/composer-cloud.sh ~/hq works (cached vendor), phpunit via vendor/bin/phpunit -c phpunit.xml. humaniq needs add_repo access:push before a push or PR works from a cloud session.
 - Spec-side unlinked scan (88 left): hours-leaf 10 (Jest/Playwright, dossiq side), beta-alignment 4, humaniq-manifest-pipeline 4, asset-management 3, others 1-2 each. Candidates: payroll-core-engine 'A freshly generated run verifies clean', retro-adjustments 'A stamped prior-year run keeps its engineVersion after the roll', audit-trail-payroll 'Absent docudesk degrades'.
+
+## 2026-12-21T13:10:01Z rn-6 (sonnet), app-humaniq
+- Main a2be4ac reds: psalm MissingOverrideAttribute on ActiveAdministrationStampListener::handle (fixed in humaniq#1658, non-draft); manifest-parity fixed by #1655; composer by #1653; image = Docker curl 403 infra. #1649 promotion not re-checked.
+- Next: goal 2 candidates from cc-4 notes.

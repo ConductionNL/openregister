@@ -53,3 +53,7 @@
 2026-12-21T13:01:14Z rn-5 released app-openregister (goals exhausted per notes), taking app-thematiq
 2026-12-21T13:12:30Z rn-5 end app-thematiq green:yes scenarios:n/a perf:0 sig:+4 units
 - 2026-12-21T13:12:30Z rn-5 run-end 11m reason:other: tool-limit, a hung foreground test run cost the rest of the budget; lanes:app-openregister(released, exhausted),app-thematiq
+2026-12-21T13:08:39Z rn-6 start
+2026-12-21T13:09:13Z rn-6 end app-larpinq nothing to do
+2026-12-21T13:10:01Z rn-6 end app-humaniq humaniq#1658 psalm fix
+- 2026-12-21T13:10:01Z rn-6 run-end 17m reason:other: larpinq had nothing to do, humaniq main red fixed in #1658; stopped early (sonnet, wrapping up) lanes:app-larpinq,app-humaniq
