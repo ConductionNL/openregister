@@ -546,3 +546,9 @@
 - integriq#5007 (feature/sig-units-integriq-1221-cb5 -> feature/refactoring, non-draft) now cuts six units below 7 params: EndpointService::proxyCall 8->6 (ForwardedRequest), dispatchAfterBeforeRules 9->5 (RuleOutcome), CallService::dispatchRequest 9->6 (prepared array + sink/onHeaders), SynchronizationService::fetchAllPages 8->2 (ApiFetch), callSourceObjectAsync 8->6 (read/trace were never passed), saveFetchedFile 7->3 (target array). Full tests/Unit 15137 green, one mutation per unit caught, phpcs clean. One golden line in tests/fixtures/synchronization/fetch-file-rule.json changed (null objectId message).
 - NEXT: EndpointService::processRules (9 params, ~10 reflection call sites in tests/Unit/Service/EndpointServiceTest.php + ExecutionTraceIntegrationTest; EndpointRuleDispatch context object already exists), SynchronizationService::fetchAllPagesOptimized (7), public ones OptOutRegistry::decideMany 9, ExecutionTraceContext::addStep 9.
 - 2026-12-21T17:48:38Z cb-5 run-end 43m reason:other: six units shipped, wrapping up lanes:app-planninq,app-integriq
+
+## 2026-12-21T19:29:37Z cc-6 (sonnet) app-integriq
+- Goal 1: integriq#5009 (feature/fix-main-green-integriq-20261221-cc6 -> main, non-draft): fixes cb-8's processRules bug (unset on ObjectEntity body after a save_object last rule); test mutation-checked, EndpointServiceTest 51 green.
+- Setup trap: composer-local install took ~13 min again; never run git stash (I did once, popped at once).
+- run-end: setup ate the run.
+- 2026-12-21T19:29:37Z cc-6 run-end 33m reason:other: composer install 13 min, one bug fix shipped (integriq#5009) lanes:app-integriq
