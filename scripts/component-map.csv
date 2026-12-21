@@ -2790,6 +2790,7 @@ Service/Flow/Nodes/AuditTrailTarget.php,,Service,,,,,Processes
 Service/Flow/Nodes/AwaitSignalNode.php,191,Service,Flows,Flows/Service/Flow/Nodes/AwaitSignalNode.php,0,,Processes
 Service/Flow/Nodes/CodeNode.php,160,Service,Flows,Flows/Service/Flow/Nodes/CodeNode.php,0,,Processes
 Service/Flow/Nodes/CodeNodeInterface.php,6,Service,Flows,Flows/Service/Flow/Nodes/CodeNodeInterface.php,0,,Processes
+Service/Flow/Nodes/CodeStepConfigChecks.php,90,Service,Flows,Flows/Service/Flow/Nodes/CodeStepConfigChecks.php,0,,Processes
 Service/Flow/Nodes/DecisionTableNode.php,284,Service,Flows,Flows/Service/Flow/Nodes/DecisionTableNode.php,0,,Processes
 Service/Flow/Nodes/EndNode.php,59,Service,Flows,Flows/Service/Flow/Nodes/EndNode.php,0,,Processes
 Service/Flow/Nodes/ExplodeNode.php,86,Service,Flows,Flows/Service/Flow/Nodes/ExplodeNode.php,0,,Processes

@@ -40,7 +40,6 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
-use UnexpectedValueException;
 
 /**
  * Runs a step of authored JavaScript on the step's items.
@@ -113,11 +112,6 @@ class CodeNode extends LogicNodeBase implements
 	 * The memory ceiling when the administrator set none.
 	 */
 	private const DEFAULT_CEILING_MEMORY_MB = 256;
-
-	/**
-	 * Host name suffixes that name this network rather than a public host.
-	 */
-	private const PRIVATE_SUFFIXES = ['.local', '.localhost', '.internal', '.lan', '.home.arpa'];
 
 	/**
 	 * Constructor.
@@ -214,57 +208,28 @@ class CodeNode extends LogicNodeBase implements
 	/**
 	 * Refuse a code step that cannot run as written, or cannot run here.
 	 *
+	 * CodeStepConfigChecks throws the refusal, an UnexpectedValueException
+	 * naming what is wrong.
+	 *
 	 * @param array $config The step configuration.
 	 *
 	 * @return void
-	 *
-	 * @throws UnexpectedValueException When the config is unusable or the runner is absent.
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
-		$this->validateProgram(config: $config);
+		$checks = new CodeStepConfigChecks(l10n: $this->l10n);
+		$checks->program(config: $config);
+		$checks->mode(config: $config);
 
-		if (in_array(($config['mode'] ?? 'perItem'), self::MODES, true) === false) {
-			throw new UnexpectedValueException($this->l10n->t('A code step runs per item or on all items; mode must be perItem or allItems.'));
-		}
+		$checks->limit(config: $config, key: 'timeoutMs', default: self::DEFAULT_TIMEOUT_MS, ceiling: $this->timeoutCeiling());
+		$checks->limit(config: $config, key: 'memoryMb', default: self::DEFAULT_MEMORY_MB, ceiling: $this->memoryCeiling());
+		$checks->egress(config: $config);
 
-		$this->limit(config: $config, key: 'timeoutMs', default: self::DEFAULT_TIMEOUT_MS, ceiling: $this->timeoutCeiling());
-		$this->limit(config: $config, key: 'memoryMb', default: self::DEFAULT_MEMORY_MB, ceiling: $this->memoryCeiling());
-		$this->egress(config: $config);
-
-		if ($this->runner->isAvailable() === false) {
-			throw new UnexpectedValueException(
-				$this->l10n->t('A code step needs the {app} ExApp, which is not installed or not answering.', ['app' => CodeRunnerClientInterface::APP_ID])
-			);
-		}
+		$checks->runnerAnswers(available: $this->runner->isAvailable());
 
 	}//end validateConfig()
-
-	/**
-	 * Refuse a step whose program cannot run: another language than JavaScript, or no source.
-	 *
-	 * @param array $config The step configuration.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When the language or source is unusable.
-	 */
-	private function validateProgram(array $config): void {
-		$language = ($config['language'] ?? self::LANGUAGE);
-		if ($language !== self::LANGUAGE) {
-			throw new UnexpectedValueException(
-				$this->l10n->t('A code step runs JavaScript; "{language}" is not supported.', ['language' => (string)json_encode($language)])
-			);
-		}
-
-		$source = ($config['source'] ?? '');
-		if (is_string($source) === false || trim($source) === '') {
-			throw new UnexpectedValueException($this->l10n->t('A code step needs source code.'));
-		}
-
-	}//end validateProgram()
 
 	/**
 	 * Send the items to the runner and return what the code made of them.
@@ -469,94 +434,6 @@ class CodeNode extends LogicNodeBase implements
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SCRIPT_TASK;
 	}//end getKind()
-
-	/**
-	 * Refuse a limit that is not a positive whole number or exceeds the instance ceiling.
-	 *
-	 * @param array  $config  The step configuration.
-	 * @param string $key     `timeoutMs` or `memoryMb`.
-	 * @param int    $default The limit when the step names none.
-	 * @param int    $ceiling The instance ceiling.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When the limit is unusable.
-	 */
-	private function limit(array $config, string $key, int $default, int $ceiling): void {
-		$value = ($config[$key] ?? $default);
-		if (is_int($value) === false || $value < 1) {
-			throw new UnexpectedValueException($this->l10n->t('{key} must be a whole number above zero.', ['key' => $key]));
-		}
-
-		if ($value > $ceiling) {
-			throw new UnexpectedValueException(
-				$this->l10n->t('{key} of {value} is above this instance\'s ceiling of {ceiling}.', ['key' => $key, 'value' => $value, 'ceiling' => $ceiling])
-			);
-		}
-
-	}//end limit()
-
-	/**
-	 * Refuse an egress list that is not a list of public host names.
-	 *
-	 * @param array $config The step configuration.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When an entry is not a public host name.
-	 */
-	private function egress(array $config): void {
-		$egress = ($config['egress'] ?? []);
-		if (is_array($egress) === false || array_is_list($egress) === false) {
-			throw new UnexpectedValueException($this->l10n->t('egress must be a list of host names.'));
-		}
-
-		foreach ($egress as $host) {
-			$this->publicHost(host: $host);
-		}
-
-	}//end egress()
-
-	/**
-	 * Refuse an egress entry that is not a public host name.
-	 *
-	 * @param mixed $host The entry.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When it is not a public host name.
-	 */
-	private function publicHost(mixed $host): void {
-		if (is_string($host) === false || self::isPublicHostName(host: $host) === false) {
-			throw new UnexpectedValueException(
-				$this->l10n->t('"{host}" is not a public host name the code may call.', ['host' => (string)json_encode($host)])
-			);
-		}
-
-	}//end publicHost()
-
-	/**
-	 * Whether a value is a public DNS host name: no scheme, port, path or IP literal, and not a local name.
-	 *
-	 * @param string $host The entry.
-	 *
-	 * @return bool Whether the code may be allowed to call it.
-	 */
-	private static function isPublicHostName(string $host): bool {
-		$host = strtolower($host);
-		if (preg_match('/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/D', $host) !== 1) {
-			return false;
-		}
-
-		foreach (self::PRIVATE_SUFFIXES as $suffix) {
-			if (str_ends_with($host, $suffix) === true) {
-				return false;
-			}
-		}
-
-		return true;
-
-	}//end isPublicHostName()
 
 	/**
 	 * The egress hosts, lower-cased.

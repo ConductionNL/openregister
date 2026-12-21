@@ -42,6 +42,7 @@ use UnexpectedValueException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\CodeNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\CodeStepConfigChecks
  * @covers \OCA\OpenRegister\Service\Flow\FlowNodePreflight
  * @covers \OCA\OpenRegister\Service\Flow\FlowDocumentShape
  * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard

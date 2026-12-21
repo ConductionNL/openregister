@@ -55,6 +55,7 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\TransitionNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\AwaitSignalNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\CodeNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\CodeStepConfigChecks
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\DecisionTableNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\EndNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\ExplodeNode

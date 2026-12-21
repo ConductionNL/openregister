@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Flow\CodeRun
  * @uses \OCA\OpenRegister\Service\Flow\CodeRunAnswer
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\CodeNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\CodeStepConfigChecks
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
  * @uses \OCA\OpenRegister\Service\Flow\CodeRunFailedException
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
