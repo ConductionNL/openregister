@@ -120,9 +120,7 @@ final class AggregationPeriodComparison {
 				return $result;
 			}
 
-			$row          = $query->periodHeader(period: $period);
-			$row[$column] = ($result['value'] ?? null);
-			$out[$name]   = $row;
+			$out[$name] = array_merge($query->periodHeader(period: $period), [$column => ($result['value'] ?? null)]);
 		}
 
 		return $out;

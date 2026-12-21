@@ -168,9 +168,10 @@ class PermissionsAuditController extends Controller {
 		}
 
 		$registers = $this->services->rules->scope->registers(filter: $register);
-		$rows = $this->services->scope->audit->rows(
+		$within    = (new PermissionsDenyPreview(rules: $this->services->rules))->narrowedTo(filter: $register, registers: $registers);
+		$rows      = $this->services->scope->audit->rows(
 			registers: $registers,
-			schemas: (new PermissionsDenyPreview(rules: $this->services->rules))->schemas(register: $register, schema: $schema, registers: $registers)
+			schemas: $this->services->rules->scope->schemas(filter: $schema, within: $within)
 		);
 
 		return new JSONResponse(

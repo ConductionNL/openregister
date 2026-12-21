@@ -615,8 +615,7 @@ class AggregationController extends Controller {
 	 * AggregateReportPeriods is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function report(string $register, string $schema): JSONResponse {
-		$shape = new AggregationReportShape(request: $this->request);
-		$spec  = $shape->spec();
+		$spec = (new AggregationReportShape(request: $this->request))->spec();
 		if ($spec instanceof JSONResponse) {
 			return $spec;
 		}
@@ -626,12 +625,12 @@ class AggregationController extends Controller {
 			return $run;
 		}
 
-		$result = $this->reportResult(run: $run, spec: $spec, interval: $shape->seriesInterval());
+		$result = $this->reportResult(run: $run, spec: $spec, interval: (new AggregationReportShape(request: $this->request))->seriesInterval());
 		if ($result instanceof JSONResponse) {
 			return $result;
 		}
 
-		return $this->withCacheHeader(result: $shape->envelope(spec: $spec, result: $result));
+		return $this->withCacheHeader(result: (new AggregationReportShape(request: $this->request))->envelope(spec: $spec, result: $result));
 	}//end report()
 
 	/**

@@ -68,26 +68,11 @@ final class PermissionsDenyPreview {
 		return array_merge(
 			$this->rulesOf(entities: $registers, level: 'register'),
 			$this->rulesOf(
-				entities: $this->schemas(register: $register, schema: $schema, registers: $registers),
+				entities: $this->rules->scope->schemas(filter: $schema, within: $this->narrowedTo(filter: $register, registers: $registers)),
 				level: 'schema'
 			)
 		);
 	}//end rules()
-
-	/**
-	 * The schemas a report covers, a schema slug looked up inside the one register the register filter narrowed to.
-	 *
-	 * @param string|null $register  The register filter.
-	 * @param string|null $schema    The schema filter.
-	 * @param array       $registers What the register filter resolved to.
-	 *
-	 * @return array The schemas the report covers.
-	 *
-	 * @spec openspec/specs/schema-slug-resolution/spec.md
-	 */
-	public function schemas(?string $register, ?string $schema, array $registers): array {
-		return $this->rules->scope->schemas(filter: $schema, within: $this->narrowedTo(filter: $register, registers: $registers));
-	}//end schemas()
 
 	/**
 	 * The one register a register filter narrowed the report to, or null.
@@ -99,17 +84,13 @@ final class PermissionsDenyPreview {
 	 *
 	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
-	private function narrowedTo(?string $filter, array $registers): ?Register {
-		if ($filter === null || $filter === '' || count($registers) !== 1) {
+	public function narrowedTo(?string $filter, array $registers): ?Register {
+		$only = array_values(array_filter($registers, static fn (mixed $entry): bool => $entry instanceof Register));
+		if ((string)$filter === '' || [count($registers), count($only)] !== [1, 1]) {
 			return null;
 		}
 
-		$only = reset($registers);
-		if (($only instanceof Register) === false) {
-			return null;
-		}
-
-		return $only;
+		return $only[0];
 	}//end narrowedTo()
 
 	/**
