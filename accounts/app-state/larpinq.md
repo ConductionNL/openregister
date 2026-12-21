@@ -295,3 +295,31 @@
 
 ## 2026-12-21T00:03:39Z cc-5 (sonnet, short check)
 - Goal 1: main e6ad3928 has no failed checks (13 still running); open: #1408 draft promotion (dirty vs main, coordinator owned), #1297 dependabot. Earlier #1403/#1413/#1414 are merged. Nothing to fix; goals 2-4 stay spec drift needing owner decision. Note: session needed add_repo for larpinq before gh worked.
+
+## 2026-12-21T04:33:55Z cb-1 (sonnet)
+- Goal 1: main 8aa44df failed Frontend Check (format) on 6 vitest specs (+ Quality Report). Fixed with prettier on larpinq#1419 (feature/fix-main-green-larpinq-20261221, non-draft). #1418 blocked (draft false), #1408 draft dirty, #1297 dependabot. Goals 2-4 unchanged (spec drift). Session needed add_repo access:push.
+
+## 2026-12-21T06:07:55Z cb-6 (sonnet, short check)
+- Goal 1: main fdcb0b9a (includes #1419 format fix) has no failed checks (10 still queued); open: #1408 promotion dirty vs main (coordinator owned), #1418, #1297 dependabot. Nothing to fix. Goals 2-4 remain spec drift needing owner decision.
+
+## 2026-12-21T06:54:25Z cc-3 (sonnet)
+- Goal 1: main fdcb0b9a has no failed checks. #1408 (promotion feature/refactoring -> main) was dirty: merged main into feature/refactoring (2bcc656f), kept both DashboardController helpers (preference() and userPreferences(), both used) and both skillTreeGraph spec blocks. Vitest 1071 green, prettier/eslint clean, php -l clean; PHP unit not run locally (no vendor). PR now mergeable, CI running on the new head. #1418 has no failing checks; #1297 dependabot.
+- Goals 2-4 unchanged (spec drift needing an owner decision). Session needed add_repo access:push for larpinq.
+
+## 2026-12-21T07:47:06Z cb-3 (sonnet, short check)
+- Goal 1: main 1b656c82 has no failed checks (4 queued, 6 skipped). Open: #1420 workflow sync, #1408 promotion, #1297 dependabot; all mergeable (blocked on checks/review), none conflicting. Goals 2-4 unchanged (spec drift needing an owner decision). Nothing to fix.
+
+## 2026-12-21T08:34:20Z rn-1 (sonnet, short check)
+- Goal 1: main 1b656c8 all check-runs success/skipped, #1420/#1408/#1297 mergeable (blocked on review), none conflicting. Goals 2-4 unchanged (spec drift needing owner decision). Nothing to fix.
+
+## 2026-12-21T09:15:46Z rn-6 (sonnet, short check)
+- Goal 1: main has no failed checks (one release job queued); #1408/#1297 mergeable, none conflicting. Goals 2-4 unchanged (spec drift needing owner decision). Nothing to fix.
+
+## 2026-12-21T09:54:55Z rn-4 (sonnet, short check)
+- Goal 1: main 8692c70 (#1420 workflow sync) has one failed check, quality / Security (composer): twig advisories; fix is larpinq#1421 (lock only, non-draft, open). #1408 and #1297 still open. Goals 2-4 unchanged (spec drift needing owner decision).
+
+## 2026-12-21T10:54:51Z rn-4 (sonnet, short check)
+- Goal 1: main 518141a: no failed checks (#1421 merged; 5 queued/running). #1408/#1297 open, none conflicting. Goals 2-4 unchanged (spec drift).
+
+## 2026-12-21T11:54:59Z cb-3 (sonnet, short check)
+- Goal 1: main 518141a: no failed check-runs (35 success, 17 skipped). Open: #1408 promotion (blocked on review), #1297 dependabot; none conflicting. Goals 2-4 unchanged (spec drift needing owner decision). Session needed add_repo access:push for larpinq.

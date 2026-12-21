@@ -291,3 +291,39 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - Goal 1: main af31d74f CI red (8 risky tests under strict phpunit.xml; gate-122 PreferencesController::storedPreferences McCabe 8). Fixed in filinq#2984 (feature/fix-main-green-filinq-20261221 -> main, non-draft); touched tests green.
 - Next: goal 2 coverage, goal 4 units per earlier notes.
 - TRAP: CI phpunit.xml is strict about coverage metadata and failOnRisky; phpunit-unit.xml is not. Run phpunit.xml with a coverage driver to see risky tests.
+
+## 2026-12-21T05:57:17Z cb-2 (sonnet) app-filinq
+- Goal 1: main 1d0c40b6 CI red only on PHPUnit (strict risky tests); the fix filinq#2984 is open, non-draft, mergeable, its CI was queued. No conflicting PRs of ours.
+- Goal 2: filinq#2989 (feature/cov-filinq-cb2-1221 -> feature/test-coverage, non-draft): tests for the last 19 lib classes with no test referencing them (value carriers, BasisMappingReader, SubfolderPlacement, SettingsSaveRules, PublicationRecordRules, DossierFileIndex, ActingPersonResolver, UnattendedThresholdSetting, SyncBulkGeneration, PdfOcrRun, EmlRenderRun, FeatureToggleReader, EnrichedMetadataStore). Classes without a test: 0 left by grep. Full unit 9968 green. Mutations killed on each.
+- Goal 4: filinq#2990 (feature/refactor-filinq-cb2-1221 -> feature/refactoring, non-draft): SignerAuthSettings::acrMapping, WooProfileService::getProfile, BatchStateService::listBatches, ObjectTypeBindingProvisioner::findRegister split; full unit 10007 green. Survivor: dropping the empty-id check in isOurRegister is not pinned by a test.
+- Remaining: 700+ uncovered scenarios are browser ones (need the Playwright stack); more NLOC 16-17 units (lizard -l php lib -T nloc=15 -w, <=2 params).
+- Setup: composer-local route works (phpstan removed); sandbox needs add_repo for filinq. TRAP: git checkout lib reverts uncommitted refactors; commit before a mutation check and restore from a cp backup.
+
+## 2026-12-21T06:15:25Z cc-5 (sonnet) app-filinq short pass
+- Goal 1: main still red only on PHPUnit; fix filinq#2984 open, blocked on checks.
+- Goal 4: filinq#2991 (feature/refactor-filinq-cc5-1221 -> feature/refactoring, non-draft): IbanExtractor::extract, PseudonymPairs::reverse, ClassificationSources::entitiesFor split; full unit 10003 green, 3 mutants killed.
+- Next candidates: RedactionReviewMarkRepository::latestOf, PhotoNormaliser::heicToJpeg, OcrRunService::run, EmailFiling::file.
+- TIP: sandbox needs add_repo for filinq; phpmd syntax is 'phpmd analyze <files> --format text --ruleset phpmd.xml' (comma list fails).
+
+## 2026-12-21T07:47:48Z cb-1 (sonnet) app-filinq short pass
+- Goal 1: main d67f0a4f CI green; no CONFLICTING PR of ours (only #2992 workflow sync, #2988 promotion, both blocked not conflicting).
+- Goal 4: filinq#2993 (feature/refactor-filinq-cb1-1221 -> feature/refactoring, non-draft): IntakeNotificationReach::unstaffedWarning (templates to constants) plus a test pinning both texts (survivor killed). Most remaining <=2-param units are comment-heavy or at phpmd caps (RegistrationBootstrap::register is a composition root, skipped).
+- TIP: composer-local route took ~10 min here; background it. Next: OcrRunService::run, DownloadAgreementGate::check, IntakeNotificationReach siblings.
+
+## 2026-12-21T08:50:52Z rn-1 (sonnet) app-filinq
+- Goal 1: main d67f0a4 green; no conflicting PRs of ours.
+- Goal 4: filinq#2994 (feature/refactor-filinq-rn1-1221 -> feature/refactoring, non-draft): 6 units split (FlowOperationTrigger::fileOf, InitializationGate::shippedVersion, EditorDeliveryRegistry::editors, PackagePartIo::listParts, FlowOperationRunRepository::search, AgentArtefactMarker::resolveTag); full unit 10009 green, phpcs/phpmd clean on touched lib files, mutants killed (2 new test assertions); PackagePartIo name!==false mutant is equivalent (loop index always valid).
+- Next: more lizard NLOC>15 units with <=2 params (FlowOperationJob::outcome, OdfBlockStyleCodec::applyOdfHeading, OdpPresentationCodec::rewritePage/rewriteFrame, XlsxSpreadsheetCodec::readCells, SpreadsheetCodec::staleDependents). pip install lizard; composer-local route took ~10 min (background it).
+
+## 2026-12-21T09:33:20Z cb-1 (sonnet) short check
+- Main d67f0a4f CI green (CI, Release, image success). Open non-draft PRs #2995 (twig lock fix), #2992 (workflow sync), #2988 (promotion): blocked on checks, none conflicting. No code added; goal 4 remaining units need the ~10 min composer-local setup and were skipped this pass.
+
+## 2026-12-21T10:46:37Z cb-1 (sonnet) app-filinq
+- Goal 1: main d67f0a4f green, no conflicting PRs. Goal 4: filinq#2996 (feature/refactor-filinq-cb1-1221b -> feature/refactoring, non-draft): FlowOperationRunRepository::fetchRows, BlockStyleCodec::assertKnownKeys split; 504 unit green, mutant killed.
+- Next: lizard nloc>15 units: FlowOperationJob::runAsOwner, EditSessionService::openListing, OdfBlockStyleCodec::applyOdfHeading. Composer-local route took ~12 min in background.
+
+## 2026-12-21T12:10Z rn-4 (sonnet) app-filinq
+- Goal 1: main 81ceb4ee green (CI, Release, image); no conflicting PRs of ours.
+- Goal 4: filinq#2997 (feature/refactor-filinq-rn4-1221 -> feature/refactoring, non-draft): latestOf, DownloadAgreementGate::check, OcrRunService::run, ExtractionDuplicateLookup::hasEarlier, FieldPlacements::normalise, PhotoNormaliser::heicToJpeg split; full unit 10010 green, psalm/phpcs/phpmd clean. Two survivors turned into tests; one equivalent (FieldPlacements empty early return).
+- Next: VeraPdfReportParser::failedRules, DateExtractor::normalise, MailArchiveImportService::start (try block to helper), DisclosureDecisionContextBuilder::build.
+- TIP: composer-local install ~9 min in background; phpcs on tests shows positional-arg errors that are inherited (CI checks lib).

@@ -18,3 +18,17 @@
 2026-12-21T01:10:52Z cc-6 end app-planninq short check, nothing actionable
 2026-12-21T01:18:53Z cc-6 end app-decidiq #3131 verified ready; goals 2-4 not started
 - 2026-12-21T01:18:53Z cc-6 run-end 31m reason:other: PR is draft and cloud cannot mark ready; remaining app goals need a full NC stack build (10+ min) and other free lanes are leased, waiting or opus-only; lanes:app-planninq,app-decidiq
+2026-12-21T02:10:17Z cc-6 start
+2026-12-21T02:12:41Z cc-6 end app-integriq green:yes (#4884 unblocked, #4965 opened)
+- 2026-12-21T02:12:41Z cc-6 run-end 13m reason:other: ended after one batch, tool calls were repeatedly held by auto mode; next run continues integriq vitest gaps lanes:app-integriq
+2026-12-21T03:10:09Z cc-6 start
+2026-12-21T04:10:00Z cc-6 start
+2026-12-21T05:10:19Z cc-6 start
+2026-12-21T05:10:49Z cc-6 idle: app-openregister leased by cb-5 until ~05:15Z, perf-openregister empty (cb-6 05:12Z), remaining free sonnet lanes need repos outside session scope (only openregister/.github reachable), openregister or-* lanes opus-only
+- 2026-12-21T05:10:49Z cc-6 run-end 2m reason:other: all in-scope lanes leased/empty/opus-only; out-of-scope repos unreachable lanes:none
+2026-12-21T08:10:12Z cc-6 start
+2026-12-21T09:10:05Z cc-6 start
+2026-12-21T09:22:00Z cc-6 end perf-learniq items 0/1 PR learniq#3538 draft
+- 2026-12-21T09:22:00Z cc-6 run-end 25m reason:other: context budget, one lane built (learniq#3538 draft, unmeasured), no stack set up lanes:perf-learniq
+2026-12-21T10:10:04Z cc-6 start
+2026-12-21T10:10:46Z cc-6 end perf-dossiq released: re-measured today by dd-3, remaining levers outside dossiq

@@ -14,3 +14,28 @@
 2026-12-21T01:32:02Z cb-1 start
 2026-12-21T01:41:37Z cb-1 end app-keepiq green:pending-CI (keepiq#2359 for gate-122) scenarios:none perf:0 sig:1 unit
 - 2026-12-21T01:41:37Z cb-1 run-end 12m reason:other: keepiq goals 2-4 need the Playwright stack or spec decisions; budget guard unreadable (USAGE stale); stopped after green fix lanes:app-keepiq
+2026-12-21T02:31:59Z cb-1 start
+2026-12-21T02:33:52Z cb-1 end app-decidiq green:pending-CI (decidiq#3131 draft, 3 reds fixed) scenarios:none perf:0 sig:0
+- 2026-12-21T02:33:52Z cb-1 run-end 3m reason:other: goals 2-4 need a ~15m Playwright stack build and the cb coordinating reserve was near its 40% stop; stopped after the green fix lanes:app-decidiq
+2026-12-21T03:31:58Z cb-1 start
+2026-12-21T03:34:12Z cb-1 end app-shillinq green:yes scenarios:none perf:0 sig:2 units
+- 2026-12-21T03:34:12Z cb-1 run-end 25m reason:other: stopped after one PR, effort budget lanes:app-shillinq
+2026-12-21T06:31:59Z cb-1 start
+2026-12-21T06:32:52Z cb-1 end app-humaniq no open PRs, main red on env step only, notes written
+- 2026-12-21T06:32:52Z cb-1 run-end 15m reason:other: tool/effort limit, only one lane unblock-check done, no code produced lanes:app-humaniq
+2026-12-21T07:32:06Z cb-1 start
+2026-12-21T07:47:48Z cb-1 end app-filinq filinq#2993 1 unit split, main green
+- 2026-12-21T07:47:48Z cb-1 run-end 15m reason:other: effort limit after one unit; composer install took 10m lanes:app-filinq
+2026-12-21T08:32:07Z cb-1 start
+2026-12-21T08:33:05Z cb-1 end app-decidiq green:pending #3145 scenarios:untouched perf:0 sig:0
+- 2026-12-21T08:33:05Z cb-1 run-end 12m reason:other: session cut short, only goal-1 check done lanes:app-decidiq
+2026-12-21T09:32:01Z cb-1 start
+2026-12-21T09:32:50Z cb-1 end app-planninq green:pending scenarios:n/a perf:0 sig:0
+2026-12-21T09:33:20Z cb-1 end app-filinq green:yes scenarios:n/a perf:0 sig:0
+- 2026-12-21T09:33:20Z cb-1 run-end 1m reason:other: both owned apps (planninq, filinq) were only waiting on CI/merges, no conflicting PRs, remaining SIG work needs a ~10 min composer setup the pass did not start; no code written lanes:app-planninq,app-filinq
+2026-12-21T10:32:13Z cb-1 start
+2026-12-21T10:46:37Z cb-1 end app-filinq green:yes scenarios:n/a perf:0 sig:2 units
+- 2026-12-21T10:46:37Z cb-1 run-end 25m reason:other: sandbox composer setup consumed most of the run, ended after one PR lanes:app-filinq
+2026-12-21T11:31:59Z cb-1 start
+2026-12-21T11:32:34Z cb-1 idle: free lanes need repos this session cannot reach (GitHub scope is openregister and .github only; gh 403 on opencatalogi); app-openregister leased by rn-7, remaining OR work is drift/browser scenarios or stack-bound perf
+- 2026-12-21T11:32:34Z cb-1 run-end 0m reason:other: session GitHub scope only openregister/.github, app-openregister leased (rn-7), perf-openregister has no OR-owned buildable item lanes:none

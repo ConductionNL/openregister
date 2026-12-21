@@ -10,3 +10,27 @@
 2026-12-21T01:15:12Z cb-7 end coordinator 3 decisions (or-phpmd claims, AccessScope enum, beta.5 order A), health unchanged
 2026-12-21T01:47:24Z cb-7 end or-phpmd-coupling-2 CouplingBetweenObjects: 3 classes over -> 0 on #16534 (15/15/14 -> 11/12/12)
 - 2026-12-21T01:47:24Z cb-7 run-end 33m reason:context-full lanes:coordinator,or-phpmd-coupling-2
+2026-12-21T03:26:16Z cb-7 end contract-flag-args-1221 BooleanArgumentFlag: 39->39 (#16550 additive step)
+2026-12-21T03:30:06Z cb-7 end contract-flag-args-1221 BooleanArgumentFlag: 39->39 (#16550: contract + OR callers; removal after app PRs)
+- 2026-12-21T03:30:06Z cb-7 run-end 16m(sandbox clock; wall time longer: composer install + 3 wide PHPUnit runs) reason:context-full (lane batch closed at a clean point; next batch is 15 app PRs, better from a fresh context) lanes:contract-flag-args-1221
+2026-12-21T04:14:07Z cb-7 start
+2026-12-21T04:42:55Z cb-7 end portal-boards-conduction-1220 READY portaliq#4829; stackiq#2906 draft
+2026-12-21T05:14:20Z cb-7 start
+2026-12-21T05:41:08Z cb-7 end app-dossiq green:no (packages request-budget misses, QUESTION queued) scenarios:unchanged perf:0 sig:33 units (dossiq#10173)
+- 2026-12-21T05:41:08Z cb-7 run-end 27m(sandbox clock; wall time longer: composer install + 3 full unit-suite runs + ~45 mutation runs) reason:context-full (pushed and noted at a clean point after 4 batches) lanes:app-dossiq (lost the coordinator lease race to dd-1)
+2026-12-21T06:13:59Z cb-7 start
+2026-12-21T06:54:02Z cb-7 end or-phpmd-coupling CouplingBetweenObjects: 5->0 on 5 classes (main total 205 outside baseline before; #16570)
+- 2026-12-21T06:54:02Z cb-7 run-end 41m reason:other: lane PR #16570 opened at 37m; the remaining free CBO classes need ctor-level redesigns (FileFormattingHandler, FacetHandler released) that do not fit the last minutes lanes:or-phpmd-coupling (lost the coordinator lease race to dd-1)
+2026-12-21T07:14:02Z cb-7 start
+2026-12-21T07:45:37Z cb-7 end perf-openregister items 1/1 (OR half of portaliq Portals [M]) PR 16575
+2026-12-21T07:54:48Z cb-7 end app-openregister green:main reds owned by #16540/#16572 scenarios:n/a (unit +7 tests) perf:0 sig:0
+2026-12-21T08:14:08Z cb-7 start
+2026-12-21T08:37:25Z cb-7 end portal-boards-commonground-1220 portaliq#4864 PtCredentials notes+head, PtInvoices billing button
+2026-12-21T08:44:22Z cb-7 end cov-integriq-n-z scenarios:110->107
+2026-12-21T08:45:31Z cb-7 end cov-dossiq-n-z scenarios:1052->1052 (leads only)
+- 2026-12-21T08:45:31Z cb-7 run-end 32m reason:other: about 40 min used; a third lane's setup and verified links do not fit in the last minutes lanes:portal-boards-commonground-1220(portaliq#4864),cov-integriq-n-z(integriq#4984),cov-dossiq-n-z(leads only)
+2026-12-21T08:47:13Z cb-7 end cov-dossiq-n-z scenarios:1052->1051 PR dossiq#10187
+- 2026-12-21T08:47:13Z cb-7 run-end 33m reason:other: supersedes the 08:45 run-end line (that one said 'about 40 min' but was at 32m); after it one more cov-dossiq-n-z link (dossiq#10187); the rest of the hour is too short to set up and verify another lane lanes:portal-boards-commonground-1220(portaliq#4864),cov-integriq-n-z(integriq#4984),cov-dossiq-n-z(dossiq#10187)
+2026-12-21T11:13:56Z cb-7 start
+2026-12-21T12:00:35Z cb-7 end or-phpmd-size ExcessiveClassComplexity: 51->49 (#16491)
+- 2026-12-21T12:00:35Z cb-7 run-end 46m reason:other: about 50 min used (composer install + full phpmd scan took the first half); one or-phpmd-size batch pushed, no time to set up another lane lanes:or-phpmd-size(openregister#16491)

@@ -1,1 +1,1 @@
-2026-12-20T23:23:14Z cb-8 nextcloud-vue#3634 draft proposal for fkResolve per-tick batching (Enrolments lever); build waits on Ruben's answers
+2026-12-21T11:55:07Z cc-8 learniq#3544 READY; today/counts profiled (125 reads, RollCallReader N+1 x2), not built

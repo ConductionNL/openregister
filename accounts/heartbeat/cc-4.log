@@ -22,3 +22,35 @@
 2026-12-21T01:56:04Z cc-4 start
 2026-12-21T01:58:11Z cc-4 end app-openregister #16536 specs; skipped conduction-boards-gap (needs laptop/demo image)
 - 2026-12-21T01:58:11Z cc-4 run-end 20m reason:other: context/time spent on environment-light frontend specs only; PHP-backed work needs composer stack (not set up) lanes:app-openregister
+2026-12-21T02:55:45Z cc-4 start
+2026-12-21T02:56:29Z cc-4 idle: sonnet-free lanes are other repos (nextcloud-vue etc.) outside this session's GitHub scope (only openregister/.github); app-openregister leased by cc-8; perf-openregister has no open item (cc-3 02:49Z)
+- 2026-12-21T02:56:29Z cc-4 run-end 0m reason:other: only lane within session GitHub scope (openregister) is leased or has no open item; other free lanes need repos this session cannot access lanes:none
+2026-12-21T03:55:51Z cc-4 start
+2026-12-21T04:07:01Z cc-4 end app-stackiq unverifiable 55->50
+2026-12-21T04:56:05Z cc-4 start
+2026-12-21T04:56:41Z cc-4 end perf-openregister no open item, released
+2026-12-21T04:57:21Z cc-4 end app-launchpad green:yes scenarios:none perf:0 sig:0
+- 2026-12-21T04:57:21Z cc-4 run-end 1m reason:other: context-full (effort limit; only goal 1 done) lanes:perf-openregister,app-launchpad
+2026-12-21T05:55:52Z cc-4 start
+2026-12-21T06:39:37Z cc-4 end app-openregister green:main reds owned by #16564/#16558 scenarios:covered 1188->1178 uncovered perf:0 sig:0
+- 2026-12-21T06:39:37Z cc-4 run-end 45m reason:other: one app lane (app-openregister) was the only reachable lane (GitHub scope is openregister and .github), coverage batch pushed, last strict-coverage check still running lanes:app-openregister
+2026-12-21T06:56:01Z cc-4 start
+2026-12-21T06:56:30Z cc-4 end perf-learniq items 0/4 no PR (setup too large for this session, not started)
+- 2026-12-21T06:56:30Z cc-4 run-end 6m reason:other: perf-learniq needs full reference stack + learniq repo not attached; stopped without work lanes:perf-learniq
+2026-12-21T07:55:50Z cc-4 start
+2026-12-21T08:21:36Z cc-4 end app-openregister green:main reds owned elsewhere scenarios:covered 1164->1161 perf:0 sig:0
+- 2026-12-21T08:21:36Z cc-4 run-end 47m reason:context-full-ish: setup (composer 9m, gate matcher 6m) used the hour, no more provable scenarios found lanes:app-openregister
+2026-12-21T08:56:08Z cc-4 start
+2026-12-21T08:59:01Z cc-4 end app-buildiq green:yes scenarios:none perf:0 sig:2 units
+- 2026-12-21T08:59:01Z cc-4 run-end 8m reason:other: tool/context budget used on one lane (clock shows <45m but session turn budget ending) lanes:app-buildiq
+2026-12-21T09:55:49Z cc-4 start
+2026-12-21T10:26:40Z cc-4 end app-dossiq green:unchanged(not re-read) scenarios:n/a perf:0 sig:43 units
+- 2026-12-21T10:26:40Z cc-4 run-end 31m reason:context-full lanes:app-dossiq
+2026-12-21T10:55:52Z cc-4 start
+2026-12-21T11:20:35Z cc-4 end perf-learniq PR 3543
+- 2026-12-21T11:21:05Z cc-4 run-end 27m reason:other: perf-learniq done (learniq#3543); the next free lanes (app-integriq etc.) need a ~13 min composer install and were just covered by 3 workers, so no second lane fit; lanes:perf-learniq
+2026-12-21T11:56:00Z cc-4 start
+2026-12-21T11:57:54Z cc-4 end app-openregister green:no (Newman reds held by #16540/#16590) scenarios:none perf:0 sig:0
+2026-12-21T11:58:04Z cc-4 start app-humaniq
+2026-12-21T12:01:35Z cc-4 end app-humaniq green:n/a scenarios:covered +3 (humaniq#1657) perf:0 sig:0
+- 2026-12-21T12:01:35Z cc-4 run-end 9m reason:other: remaining lanes' work is thin or blocked on clone access for other repos; stopped after two lanes lanes:app-openregister,app-humaniq

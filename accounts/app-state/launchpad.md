@@ -335,3 +335,55 @@
 - Setup: git clone --depth 1 needs add_repo first (session scope); composer-cloud.sh reused/built vendor in ~1 min; vendor/bin/phpunit -c phpunit-stubs.xml.
 - Next long units: lizard lib list; goal 2 needs the Playwright stack.
 - 2026-12-21T01:40:36Z cc-1 addendum: launchpad#4571 +SettingDelegations::anyGiven (rowExists), existing SettingDelegationsTest kills 3 mutants. lizard -T nloc=15 lib remaining warnings are mostly DB query builders (need a DB to prove).
+
+## 2026-12-21T02:38:41Z cc-1 (sonnet) app-launchpad goal 4
+- launchpad#4572 (feature/refactor-launchpad-firstpaint-cc1-20261221 -> feature/refactoring, non-draft): Extension::getSubjectTemplates 60 -> 3 lines (+2 private catalogues), ExtensionTest 32/32, mutant killed. FirstPaintLayout::flowScaled already split on feature/refactoring (do not redo; lizard on main shows old sizes, run it on feature/refactoring). Next long units: PageController::index 71, AdminController::updateSettings 63, FirstPaintShell::build 59, DemoShowcasesService::doInstallShowcase 59, Registrations::registerCascadeListeners 59.
+- Setup: bash ~/st/bin/composer-cloud.sh (cwd = repo) ~1 min; pip install lizard.
+
+## 2026-12-21T03:50:55Z rn-3 (sonnet) app-launchpad goal 4
+- Goal 1: main deff91c0 Container/Release/l10n success, CI queued, nothing red, no CONFLICTING PR.
+- launchpad#4574 (feature/refactor-launchpad-rn3-1221 -> feature/refactoring, non-draft): FirstPaintShell::build split (visiblePlacements, layoutNodes), TemplateService::clonePlacement split (copyTileFields, copyAcknowledgementFields) + new copy test; mutants killed.
+- Next long units: ShippedTemplateService::install 52, DemoShowcasesService::doInstallShowcase 59, Registrations::registerCascadeListeners 59, DemoDataService::install 48. Migration table builders are DB-only (skip).
+- TRAP: do not 'git checkout' a file to undo a mutation before committing the real change; copy to /tmp first.
+
+## 2026-12-21T04:57:21Z cc-4 (sonnet) app-launchpad goal 1 only
+- Goal 1: main 53dc8f03: 13 success, 10 skipped, 4 queued, none failed. Non-draft #4576 and #4531 mergeable (blocked on checks); no CONFLICTING PR.
+- No code this pass (context/time). Next: goal 4 long units listed above (ShippedTemplateService::install, DemoShowcasesService::doInstallShowcase, Registrations::registerCascadeListeners). Clone needs add_repo first.
+
+## 2026-12-21T06:10:55Z rn-6 (sonnet) app-launchpad goal 4
+- launchpad#4578 (feature/refactor-launchpad-rn6-1221 -> feature/refactoring, non-draft): Registrations::registerCascadeListeners 59 -> 4 lines (cascadeListeners() table, new RegistrationsCascadeListenersTest, mutant caught) and DemoShowcasesService::persistShowcase extracted from doInstallShowcase (+ rollback test; the rollback mutant survived before the test, killed after).
+- Next long units: ShippedTemplateService::install 52, DemoDataService::install 48, PageController::index 71, AdminController::updateSettings 63.
+- Setup: bash ~/st/bin/composer-cloud.sh in the repo (~1 min); vendor/bin/phpunit -c phpunit-stubs.xml. Run phpcs with --standard=phpcs.xml.
+
+## 2026-12-21T07:12:35Z cc-6 (sonnet) app-launchpad goal 4
+- launchpad#4579 (feature/refactor-launchpad-cc6-1221 -> feature/refactoring, non-draft): PageController::index 71 -> shorter (loadDashboards extracted); mutant killed. Controller tests show the same 6 pre-existing ControllerIoFailureArmsTest errors before and after.
+- Next long units: AdminController::updateSettings 63, ShippedTemplateService::install 52, DemoDataService::install 48.
+
+## 2026-12-21T08:11Z rn-3 (sonnet) app-launchpad goal 1 + 4 (+1 scenario)
+- Goal 1: main 99d56a9e no failed check; `composer audit --locked` clean (no phpseclib); no CONFLICTING PR.
+- Goal 4: launchpad#4581 (feature/refactor-launchpad-rn3-1221b -> feature/refactoring, non-draft): ShippedTemplateService::install 52->29, DemoDataService::install 48->21, DashboardVersionService::restoreVersion 43->23, ActivityReportService::report 39->30, AcknowledgementService::getPending 38->21 + acknowledge split, StorageReportService::report 36->28, StatusReportService::figures 35->28, EmbedGate::authenticate 33->26, EmbedTokenService::issue claims split, SnapshotChangeDescriber::describe 34->15, IframeService::checkFramable 33->19. Surviving mutants led to 6 added assertions/tests (services series, ack race, percent rounding/negative days, challenge header, signed claims, probe options).
+- Goal 2: launchpad#4582 (feature/cov-launchpad-rn3-1221 -> feature/test-coverage): demo-data-showcases Dutch case-handler scenario excluded with its test; gate-19 uncovered 149 -> 148.
+- SPEC DRIFT (admin-templates, do not link): DashboardMapper::findDefaultTemplate has no caller in lib/, first-access template distribution scenarios (first-time user receives default / group-targeted, multiple templates, target group removed/non-existent) describe a path that is not in the code; check TemplateService/DashboardService before writing tests. demo-data-showcases left are mostly visual (board look) scenarios needing the Playwright stack.
+- NEXT long units (lizard -T nloc=31 -w lib): ConnectionReporter::reportObserved 36 (its tests error in the sandbox), ExportFire::fire 36, ActivityPublisher::publish 35, LiveTileService::valueFor 33, StatusReportService::subject 34, DashboardAudienceDeriver::derive 33, LinkRewriter::rewrite 33, CustomCssSanitiser::readRules 32 (CCN 9), AdminController::updateSettings 63 (25 bound params, array literal: needs a different shape, not a split).
+- TRAP: sandbox shows ~110 pre-existing errors in the full suite (FilesWidgetAccessGoldenTest 56, ConnectionReporterTest, FunctionShadow not found, ControllerIoFailureArmsTest); compare per touched class, not the total.
+- 2026-12-21T08:15Z rn-3 addendum: launchpad#4581 now also holds ActivityPublisher::publish, LiveTileService::valueFor, DashboardAudienceDeriver::derive, LinkRewriter::rewrite, ExportFire::fire, StatusReportService::subject, SnapshotChangeDescriber::describe, IframeService::checkFramable (16 units in all). Remaining >30 NLOC: ConnectionReporter::reportObserved 36, CustomCssSanitiser::readRules 32 (CCN 9), Extension::collaborationTemplates 36 (data list), DB-bound mappers (pruneOldVersions 40, findByDashboardInRange 32), AdminController::updateSettings 63.
+
+## 2026-12-21T09:09:17Z rn-5 (sonnet) app-launchpad goal 1 + 4
+- Goal 1: main 2994e629 CI pending, no failed check; PRs #4581/#4582 mergeable clean; no CONFLICTING PR.
+- Goal 4: launchpad#4585 (feature/refactor-launchpad-rn5-1221 -> feature/refactoring, non-draft): TabularWriter::package, RetentionJanitor::sweep (sweepRun), ArchiveParser::extractBody (+classifyEntry condensed), MacroRenderer::renderExpandMacros, UsageTelemetryService::report, SftpUploader::upload (transfer now protected as test seam), ExportCalculatedValues::values, SubjectTables::withCalculatedTables. Every split has a killed mutant; 10 new tests (package parts, refused run delete, expand title/escape/body, report sort order + window edge, sftp options/size/key file, cross-widget calculated, now()).
+- Sandbox baseline: ScheduledExport/Confluence/Embed suites show 4 pre-existing errors (FunctionShadow missing x3, EmbedUsageEvent::build TypeError in testTheScenarioAgentsKeepFamilyAndMajorOnly = stale test); full tests/Unit: 83 errors, 22 failures, all outside touched classes.
+- Next long units (lizard -T nloc=28 -w lib, run on feature/refactoring after #4581 merges): ConnectionReporter::reportObserved 36, MacroRenderer::renderImages 29, ArchiveParser::archiveOf 29, DB mappers (DB-only), AdminController::updateSettings 63, Extension::collaborationTemplates (data list).
+
+## 2026-12-21T09:47:38Z cc-2 (sonnet) app-launchpad goal 1 + 4
+- Goal 1: main 2994e629 no failed check run; no CONFLICTING PR (#4586, #4580, #4577 open non-draft into main).
+- Goal 4: launchpad#4587 (feature/refactor-launchpad-cc2-1221 -> feature/refactoring, non-draft): MacroRenderer::renderImages (imageTag, escapeAttribute), ArchiveParser::archiveOf (parsePages), KioskService::validateAndNormaliseEntries (entryUuid, authoriseEntry), ObjectRows::search (toRows). Suites green, mutant killed in each. phpcs/phpmd not run (hydra-gates absent).
+- Setup: bin/composer-cloud.sh fails (roave vs php 8.4.28); copy composer.json to composer-local.json minus roave/phpstan/hydra/cyclonedx, COMPOSER_ALLOW_SUPERUSER=1 COMPOSER=composer-local.json composer update --prefer-dist --no-scripts --no-plugins (~1 min); vendor/bin/phpunit -c phpunit-stubs.xml. pip install lizard works: python3 -m lizard -l php -T nloc=27 -w lib.
+- Next: CalculatedFieldMaterialiser::properties (38 NLOC, 4 params), ::plan, CalculatedFieldTypeChecker::unify, EmbedRenderService::page, FilesWidgetService::buildFileMetadata, ConnectionReporter::reportObserved (tests error in sandbox), CustomCssSanitiser::readRules (CCN 9).
+- 2026-12-21T09:48:23Z cc-2 addendum: #4587 also holds CalculatedFieldMaterialiser::properties (dependencyOrder) + testAFieldComesAfterTheFieldItDependsOn (mutant survived before the test). Avoid those files.
+
+## 2026-12-21T10:59:11Z cc-1 (sonnet) app-launchpad goal 4
+- launchpad#4589 (feature/refactor-launchpad-cc1-1221b -> feature/refactoring, non-draft): CalculatedFieldTypeChecker::unify (knownTypes), CalculatedFieldFunctions::parsePattern (patternRegex, strictSeconds; +rolled-over date test, the day check is an equivalent mutant), ShareNotifier::sharedAll (recordSharedActivity), AcknowledgementService::report (reportPayload), AnalyticsService::generateCsvExport (csvDataLines), ActivityPublisher::publishGlobal (fanOutToUsers) and buildEvent (eventParams), ShippedTemplateService::listTemplates (describeTemplate). Mutant killed in each. Full tests/Unit baseline unchanged (86 errors, 22 failures).
+- Next long units: CalculatedFieldMaterialiser::plan 29, FilesWidgetService::buildFileMetadata 32, ConfluenceImportService::createDashboardForPage 29, CustomCssSanitiser::readRules/readRule, DashboardVersionService::applySnapshotPayload 34, DashboardService::getDashboardForUser 37, AdminSettingsService::updateSettings 37, ConnectionReporter::reportObserved 36.
+- Setup: strip roave/phpstan/hydra/cyclonedx from composer.json into composer-local.json, COMPOSER_ALLOW_SUPERUSER=1 COMPOSER=composer-local.json composer update --prefer-dist --no-scripts --no-plugins (about 10 min here: it clones from source); pip install lizard; phpcs config needs hydra-gates, not available.
+- 2026-12-21T11:05:50Z cc-1 addendum: launchpad#4589 also holds FilesWidgetService::buildFileMetadata (thumbnailUrl), CalculatedFieldMaterialiser::plan (serverCandidates), DashboardService::getDashboardForUser (envelopeFor), DashboardVersionService::applySnapshotPayload (replacePlacements); mutants killed. Avoid those. Left: CustomCssSanitiser::readRules (stateful parser), AdminSettingsService::updateSettings/persist*, ConnectionReporter::reportObserved, ConfluenceImportService::createDashboardForPage (transaction), DB mappers.
+- 2026-12-21T11:06:19Z cc-1: #4589 merged after batch 1 of 3; the rest is launchpad#4590 (feature/refactor-launchpad-cc1-1221b -> feature/refactoring, non-draft).

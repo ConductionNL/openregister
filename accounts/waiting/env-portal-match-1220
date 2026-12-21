@@ -1,1 +1,1 @@
-2026-12-21T01:02:03Z laptop release of portaliq#4826 (+ PUT mijn-commonground authentication.signInPage.panel.logo/wordmark and logoInverse, see PR body), then T05 signed-out renders of both portals
+2026-12-21T09:29:12Z portaliq#4826 CI (3 checks queued since 08:46Z, fleet runner backlog) then laptop release+deploy; #4856/#4822/#4835 merged and in beta.24

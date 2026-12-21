@@ -1,3 +1,24 @@
 2026-12-20T22:21:04Z dd-2 start
 2026-12-21T00:20:46Z dd-2 start
 2026-12-21T00:39:40Z dd-2 end app-dossiq green:1 red open (#10145 pending) scenarios:+26 linked perf:0 sig:0
+2026-12-21T02:20:51Z dd-2 start
+2026-12-21T02:50:16Z dd-2 end app-dossiq green:not worked (#10151/#10157 by others open) scenarios:~3019->~2880 (141 linked, dossiq#10159) perf:0 sig:0
+- 2026-12-21T02:50:16Z dd-2 run-end 29m reason:context-full (context large after 141 scenario reviews; remaining dossiq scenarios are mostly UI and need a Playwright stack) lanes:app-dossiq
+2026-12-21T03:21:00Z dd-2 start
+2026-12-21T03:52:58Z dd-2 end or-phpmd-coupling CouplingBetweenObjects: 7 classes 24/25/24/34/18/20/16 -> <13 (#16552)
+- 2026-12-21T03:52:58Z dd-2 run-end 32m reason:context-full (seven classes refactored and pushed; context large from reading 1000-line classes) lanes:or-phpmd-coupling
+2026-12-21T04:20:54Z dd-2 start
+2026-12-21T04:30:37Z dd-2 end cov-portaliq-n-z scenarios:534->494
+- 2026-12-21T04:30:37Z dd-2 run-end ~40m reason:other: container clock unreliable (date read 04:20->04:30 over the whole run, so elapsed time cannot be measured); one lane batch pushed (2 pushes to portaliq#4841) and context large from reading spec and test files lanes:cov-portaliq-n-z
+2026-12-21T05:21:00Z dd-2 start
+2026-12-21T06:14:34Z dd-2 end or-phpmd-size TMM/EC: touched 2->0 (XlsxSanitizer, #16491)
+- 2026-12-21T06:14:34Z dd-2 run-end 53m reason:goal-done-next-app-taken (one class split and pushed; run window used up: 7-min phpmd scan + composer install) lanes:or-phpmd-size(#16491)
+2026-12-21T08:21:03Z dd-2 start
+2026-12-21T08:55:10Z dd-2 end portal-boards-conduction-1220 portaliq#4865 READY (PtTicket Zet op opgelost in the head)
+- 2026-12-21T08:55:10Z dd-2 run-end 41m reason:other: lane step done (portaliq#4865 rendered + READY); the next PtTicket gap needs a two-repo format change that does not fit the few minutes left, analysis written to app-state for the next run lanes:portal-boards-conduction-1220
+2026-12-21T09:21:08Z dd-2 start
+2026-12-21T09:32:08Z dd-2 end cov-pipelinq-a-m pipelinq#5463 non-draft, 11 scenarios linked
+- 2026-12-21T09:32:08Z dd-2 run-end 43m reason:other: one lane batch done and PR opened at the 43-min mark (portal-boards lease lost to cb-8; composer --prefer-source took ~25 min) lanes:cov-pipelinq-a-m(pipelinq#5463)
+2026-12-21T10:20:56Z dd-2 start
+2026-12-21T10:56:47Z dd-2 end portal-boards-commonground-1220 shillinq#4099 workspace-demo#364 portaliq#4873 READY (contract lines, tinted billing address, zonder btw)
+- 2026-12-21T10:56:47Z dd-2 run-end 36m reason:other: lane step done and PR at its push limit for this run (3 pushes on portaliq#4873); next PtInvoices items need a new board gap each lanes:portal-boards-commonground-1220(shillinq#4099,workspace-demo#364,portaliq#4873)

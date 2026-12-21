@@ -1,0 +1,15 @@
+2026-12-21T05:35:01Z dd-4 start
+2026-12-21T05:37:13Z dd-4 end launchpad-budget-red-1219 #4563 closed (superseded), #4573 re-measure dispatched
+2026-12-21T06:11:07Z dd-4 end portal-boards-conduction-1220 portaliq#4851 draft (PtTicket two columns, new-row with list, card omit)
+2026-12-21T06:35:22Z dd-4 start
+2026-12-21T06:51:02Z dd-4 end contract-flag-args-1221 BooleanArgumentFlag: 39->39 (#16537 withScope facade READY, additive step)
+2026-12-21T06:52:08Z dd-4 start cov-portaliq-a-m
+2026-12-21T06:53:39Z dd-4 end cov-portaliq-a-m scenarios:610->609
+2026-12-21T08:35:02Z dd-4 start
+2026-12-21T08:57:51Z dd-4 end app-pipelinq green:yes scenarios:2441->2379 perf:0 sig:0 (pipelinq#5462)
+2026-12-21T08:58:55Z dd-4 end app-pipelinq green:yes scenarios:2441->2374 perf:0 sig:0 (pipelinq#5462 batch 2)
+- 2026-12-21T08:58:55Z dd-4 run-end 23m reason:context-full lanes:app-pipelinq (app-portaliq lease lost to cc-1)
+2026-12-21T10:35:09Z dd-4 start
+2026-12-21T10:43:04Z dd-4 end portal-boards-conduction-1220 portaliq#4874 DRAFT conversation display (not rendered)
+- 2026-12-21T10:43:04Z dd-4 run-end 46m reason:other: lane step pushed as draft at 46m, no time left for a stack render lanes:portal-boards-conduction-1220
+2026-12-21T10:43:15Z dd-4 correction: previous run-end line wrong (9m used, not 46m); continuing portal-boards-conduction-1220 (render #4874)

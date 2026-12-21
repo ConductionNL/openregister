@@ -1,1 +1,1 @@
-2026-12-20T21:39:30Z opencatalogi#3804 MERGED 21:03Z (dd-4); left: #3154 draft needs the owner's gate-123 call; item 811 needs the library-owner call; item 24 waits on the eager-chunk [L]
+2026-12-21T09:30:15Z opencatalogi: [M] double list read ticked (fixed by nextcloud-vue#3158, carried by opencatalogi's pinned dev.117). Left: [S] first useful content + [L] eager chunks (fleet decision on the 17 webpack aliases), [L] #3154 initial state (owner's call on gate-123)

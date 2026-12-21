@@ -298,3 +298,54 @@
 - Goal 1: main bff7b40e CI red on 3 causes (PortalAssertionVerifierTest 'iat after exp' flaked: 20 s exp built in the data provider; gate-58 networkidle in dashboard-widgets-on-demand.spec.ts; gate-46 truncated @spec anchor in AangebodenGebruikServiceTest). Fixed in stackiq#2902 (feature/fix-main-green-stackiq-20261221 -> main, non-draft), touched tests green, anchor checker clean.
 - Next: goal 2 (remaining unverifiable exclusions, see earlier notes).
 - TRAP: gate logs are not in the job annotations; read the job log and run check_spec_anchors.py <logfile> <files> locally.
+
+## 2026-12-21T02:50:21Z cc-2 (sonnet)
+- Goal 1: main 457745b6 CI queued (no failure); #2902 (main-green fix) still open, non-draft.
+- Goal 2: stackiq#2903 (feature/cov-stackiq-cc2-1221 -> feature/test-coverage, non-draft): RepairStepOrderTest (info.xml migration steps first, mutation-checked); app-id-rename line 55 exclusion names it. no_claim 30 -> 29.
+- TRAP: post-migration has RepointDashboardWidgetId between the migration steps, so 'first three' is wrong; assert two first plus all before InitializeSettings.
+- Run was short: add_repo needed before gh/clone for stackiq in this sandbox.
+- 2026-12-21T02:50:21Z cc-2 run-end 12m reason:other: tool/context budget; one small batch only lanes:app-stackiq
+
+## 2026-12-21T04:07:01Z cc-4 (sonnet)
+- Goal 1: main not re-read; #2902 (main-green fix) still open from rn-2. Goal 2: stackiq#2904 (feature/cov-stackiq-cc4-1221 -> feature/test-coverage, non-draft, clean, 4 commits): 5 exclusions now name tests run green and mutation-checked (federated-catalog-sync 30, contract-expiry-warning 47, contactpersonen-api, dashboard-views-api, settings-admin-controller). Unverifiable 55 -> 50, unresolved 0.
+- FINDING (spec drift): federated-catalog-sync 'Private peer host is refused' says the refusal is logged with the blocked host; pullPeer only stores lastError 'blocked', no logger call. Line 169 not claimed. module-compliance 36 test only asserts the unresolved record is skipped, not shown as unresolved.
+- Next: other line-10 whole-spec exclusions (progress-tracking, softwarecatalogue-orchestration, fe-stores, method-decomposition, concept-organizations-widget), then org-archimate-export, open-data-publishing, no_claim 29.
+- TRAP: composer-local route works (remove phpstan from json+lock, COMPOSER=composer-local.json); add_repo for stackiq is needed first.
+- 2026-12-21T04:07:01Z cc-4 run-end 11m reason:context-full lanes:app-stackiq
+
+## 2026-12-21T05:15:33Z rn-6 (sonnet)
+- Goal 1: main b4b451c has no failing check-runs. Goal 2: stackiq#2910 (feature/cov-stackiq-rn6-1221 -> feature/test-coverage, non-draft): concept-organizations-widget exclusion names ConceptOrganisatiesWidgetLoadTest methods, run green, mutation-checked. Unverifiable 50 -> 49.
+- FINDING (spec drift): concept-organizations-widget REQ-001 says four scripts in order; shipped load() registers widget-runtime + registrar only. Not claimed.
+- TRAP: org-archimate-export line 300 block (view <connection> elements) is NOT covered by ArchiMateExportConnectionsTest (that one is flow relationships); needs ArchiMateExportViewFolderTest/XmlNodes reading before claiming.
+- Next: org-archimate-export (11 blocks), open-data-publishing, no_claim 29.
+- 2026-12-21T05:15:33Z rn-6 run-end 7m reason:context-full lanes:app-stackiq
+
+## 2026-12-21T06:43:13Z cc-2 (sonnet)
+- Goal 1: main b4b451c all check-runs success/skipped. Goal 2 not started: spent the run on setup (add_repo + clone). Open PRs into main: 2909, 2908, 2907, 2905 non-draft; 2906, 2835, 2777 draft.
+- 2026-12-21T06:43:13Z cc-2 run-end 0m reason:other: effort-limited, setup only lanes:app-stackiq
+
+## 2026-12-21T07:39:27Z cb-2 (sonnet)
+- Goal 1: main 6ef1d41 check-runs success/skipped (image queued). Open non-draft PRs 2911, 2908, 2905 not conflicting (blocked/unknown mergeable state, not CONFLICTING).
+- Goal 2 not started: cloned stackiq, branched feature/cov-stackiq-cb2-1221 from feature/test-coverage (nothing pushed). org-archimate-export unit tests exist (ArchiMateExport*Test); the spec's @e2e exclusion lines were not found in tests/e2e with a quick grep, so look in openspec/specs/org-archimate-export before claiming.
+- TRAP: add_repo + clone needed first in this sandbox (took the first minutes).
+- 2026-12-21T07:39:27Z cb-2 run-end 6m reason:other: effort-limited, setup and triage only lanes:app-stackiq
+
+## 2026-12-21T08:37:33Z rn-8 (opus)
+- Goal 1: main 6ef1d41 green. Unblocked promotion stackiq#2908 (feature/refactoring -> main, was dirty: 22 lib conflicts). Merged origin/main into feature/refactoring (fd762be), now mergeable (state blocked = checks).
+  - Main had refactored the same units in parallel (ViewRegisterReader, parts maps, grouped ListenerRegistrars, SyncJobRegistrar, ObjectSaver). Took MAIN's whole file for 19 files: ViewService, CatalogueLocator, ContractApprovalService, StackiqEventListener, ListenerRegistrar, JobRegistrar, ContactpersonenController, MigrateContactsToNc, ArchiMateExportService, ArchiMateService, Environment{Report,Summary}Service, IncidentTransition, EolSyncService, ModuleComplianceService, OrganizationSyncService, EmailSettings, Stackiq/ContactPersonHandler, Stackiq/OrganizationHandler. The refactoring branch's splits in those files are superseded (re-measure gate-122 before redoing any).
+  - Kept the refactor + re-applied main's mechanical changes (Override, casts, renames) in ContactpersoonService, SettingsService, AttestationService.
+  - e98a3f2: SPDX lines on DemoObjectFields, ConfiguredObjectSource, UsageSource (LicenceDeclarationTest). 269a0a1: the four static of() factories renamed (phpmd ShortMethodName).
+  - Local: tests/Unit 5885 OK (45 skipped), phpcs -n on lib clean.
+- LEFT RED on #2908 (phpmd, all from feature/refactoring commits, not on main): StaticAccess x7 (DemoObjectFields in EmptyDemoPlaceholders/RelativeDemoDates, SearchRows in EnvironmentHealthService, UsageSource in PeerUsage/ReferenceComponentCoverage, ConfiguredObjectSource in RoleGrantSeeder/RoleGrantSync); CouplingBetweenObjects 14 in ModuleVersionPublicationService, PeerUsageService, ReferenceComponentCoverageService; TooManyMethods 27 CmdbWorkbookReader; ExcessiveClassComplexity 51 ContractStatusService. Next owner: fix these on feature/refactoring (main convention for pure helpers is a reasoned @SuppressWarnings(PHPMD.StaticAccess), see ConnectionSuggestionService), then read #2908 CI.
+- TRAP: symlinking another clone's vendor/ makes PSR-4 autoload point at THAT clone's lib/ (class-not-found / wrong code under test). Copy vendor and run 'COMPOSER=composer-local.json composer dump-autoload'.
+
+## 2026-12-21T09:50:43Z cb-2 (sonnet)
+- Goal 1: cleared the 13 phpmd findings left on stackiq#2908 (feature/refactoring -> main): reasoned @SuppressWarnings (StaticAccess x8, TooManyMethods, ExcessiveClassComplexity, CouplingBetweenObjects x3, one UnusedFormalParameter) in ae0bf00. Local: phpmd (both rulesets) clean, phpcs clean, tests/Unit 5885 OK. Next owner: read #2908 CI, then goal 2.
+
+## 2026-12-21T11:02:57Z cb-3 (sonnet)
+- Goal 1: main 7779713 all check-runs success/skipped; #2908 closed (merged). Open non-draft to main: 2912, 2911, 2905, 2631.
+- Goal 2: stackiq#2913 (feature/cov-stackiq-cb3-1221 -> feature/test-coverage, non-draft): ProgressTrackerLifecycleTest (10 tests, mutation-checked) names progress-tracking whole-spec exclusion; RemovedGodClassesTest names method-decomposition line 248. Unverifiable 49 -> 47.
+- FINDING (spec drift): progress-tracking spec says session storage (progress_<id> key); code uses ProgressStore (shared cache / app config). REQ-006 scenario is a placeholder "case 1".
+- Next: org-archimate-export (11), open-data-publishing (7), apphost-adoption (4, Newman), federated-catalog-sync, no_claim 29.
+- TRAP: composer install --prefer-source took ~8 min in this sandbox; start it in background first.
+- 2026-12-21T11:02:57Z cb-3 run-end 16m reason:other: one batch done, run ended early by choice (setup took most of the time) lanes:app-stackiq

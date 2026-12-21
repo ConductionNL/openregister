@@ -1,1 +1,1 @@
-2026-12-20T20:00:47Z dd-3 portaliq#4801 7 a-m scenarios linked (198->191 uncovered in range)
+2026-12-21T09:41:15Z dd-3 portaliq#4870 15 a-m scenarios (new: DashboardController boot state x2, theme without products, CmsContentModel portal props; 11 links), a-m 85->70, non-draft into feature/test-coverage

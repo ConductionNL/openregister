@@ -1,1 +1,1 @@
-2026-12-20T23:42:50Z dd-2 11 n-z scenarios linked on dossiq#10141 (n-z 1157->1146); s-z not yet reviewed
+2026-12-21T10:51:37Z cc-3 dossiq#10195 1 n-z link termijn-binding 'Eight weeks from the start' (new CaseEnricherTest); 1051->1050. Leads: status-transition-engine 'guard fails server-side too' needs an Enforcement-style execute() test with a failing statusChecklist guard (StatusTransitionServiceEnforcementTest setUp is the template); termijn-pause-extension 'First extension' misses the verlengingsbrief notification half
