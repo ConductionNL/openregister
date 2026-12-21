@@ -815,6 +815,7 @@
 2026-12-20T23:48:54Z dd-6 start
 2026-12-20T23:51:03Z dd-4 end or-phpmd-static StaticAccess: 15->11, BooleanArgumentFlag: 43->43 (openregister#16494)
 2026-12-20T23:56:26Z dd-7 start
+2026-12-21T00:22:45Z dd-7 end or-phpmd-static StaticAccess: 11->6
 2026-12-21T00:03:06Z dd-8 start
 2026-12-21T00:09:59Z dd-5 end or-phpmd-coupling-2 CouplingBetweenObjects: 295->293 (#16524)
 2026-12-21T00:10:15Z dd-4 end or-phpmd-size size rules: -8 on #16491 (59a3ec95), none new
@@ -823,3 +824,7 @@
 2026-12-21T00:19:53Z dd-8 end app-dossiq green:#10145 open scenarios:2830->2825 perf:0 sig:0
 2026-12-21T00:22:18Z dd-6 end or-phpmd-coupling CouplingBetweenObjects: 238->236 (branch #16521)
 - 2026-12-21T00:22:18Z dd-6 run-end 34m reason:other: composer --prefer-source install + full phpmd scan took ~25m; lane released after 2 fixes lanes:or-phpmd-coupling
+2026-12-21T00:25:18Z dd-7 start or-phpmd-coupling
+2026-12-21T00:28:14Z dd-7 end or-phpmd-coupling CouplingBetweenObjects: 1->0 on MigrationPackService
+2026-12-21T00:27:53Z dd-3 start
+2026-12-21T00:35:05Z dd-4 start
