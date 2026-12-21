@@ -287,3 +287,9 @@
 - Goal 1: main db3ada50 green. Goal 2: stackiq#2898 (feature/cov-stackiq-rn2-1220 -> feature/test-coverage, non-draft): mcp-tool-surface 184/199 exclusions name McpFragmentTest methods (green, mutation-checked). Unverifiable 73 -> 65 per checker.
 - Next: remaining unverifiable (org-archimate-export, federated-catalog-sync, open-data-publishing) and no_claim ones.
 - TRAP: composer-local route needs a local composer.lock edit; plain 'composer install' with the local json works (phpunit in vendor/bin).
+
+## 2026-12-21T00:05:44Z cc-4 (sonnet)
+- Goal 1: main bff7b40e checks 12 success, 6 skipped, 4 pending; no open lane PR into feature/test-coverage at start.
+- Goal 2: stackiq#2900 (feature/cov-stackiq-cc4-1220b -> feature/test-coverage, non-draft, clean, 3 commits): 10 exclusions now name tests run green, each class mutation-checked: aangeboden-gebruik-api, archimate-export, archimate-import, gebruik-services, organisatie-service, organization-sync, repair-init, settings-service, sc-handlers, cronjob-context. Unverifiable 65 -> 55, unresolved 0.
+- Next: remaining single-block backend exclusions (settings-admin-controller, contract-expiry-warning, cmdb-export-import, dashboard-views-api, fe-stores, contactpersonen-api), then org-archimate-export, federated-catalog-sync, open-data-publishing, no_claim 30.
+- TRAP: a mutation of a private method survived because tests reach it via reflection on a different method (addUserToGroupWithCheck); mutate the method the test invokes.

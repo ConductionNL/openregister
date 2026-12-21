@@ -5,3 +5,6 @@
 2026-12-20T23:02:44Z cc-7 end or-phpmd-coupling-2 CouplingBetweenObjects: 4 touched classes 13->11/12/11/12, none new; #16498 6ddab7ec: CBO 4 classes 13->=<12 (RetentionEvaluator, ReadableAuditTrailLister, ExampleSetFiles, ViewerReachResolver), branch ratchet/gate16/gate122 reds fixed, main merged
 - 2026-12-20T23:02:44Z cc-7 run-end 46m reason:other: worked or-phpmd-coupling-2 to ~45m (4 classes + 6 inherited ratchet reds + gates 16/122 on #16498, pushed once); too little left for another lane lanes:jira-data-completeness-1220(still waiting),or-phpmd-coupling-2
 2026-12-20T23:17:02Z cc-7 start
+2026-12-21T00:05:05Z cc-7 end or-phpmd-size-2 TooManyMethods/ExcessiveClassComplexity: 4 findings in 3 classes -> 0, none new; #16499 9b97f68f
+- 2026-12-21T00:05:05Z cc-7 run-end 48m reason:other: worked or-phpmd-size-2 to ~48m (3 classes + inherited modularity red on #16499, pushed once); too little left for another lane lanes:or-phpmd-size-2
+2026-12-21T00:17:01Z cc-7 start

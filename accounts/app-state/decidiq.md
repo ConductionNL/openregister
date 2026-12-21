@@ -369,7 +369,6 @@
 - Blocked: composer install fails in this sandbox ("Could not authenticate against github.com", with and without --prefer-source / use-github-api false; COMPOSER_AUTH unset), so no vendor/ and no tests could run. No code changed. Needs COMPOSER_AUTH in the cb environment.
 
 ## cov claims
-- 2026-12-20T23:24Z rn-8 (cov-decidiq-n-z): p2-minutes-and-decisions-core-t3, p3-citizen-participation, p2-minutes-and-decisions
 
 ## 2026-12-20T19:41Z rn-8 (cov-decidiq-n-z)
 - decidiq#3122 (non-draft, clean, into feature/test-coverage; branch feature/cov-decidiq-n-z-rn8-1220): 35 n-z scenarios proven (gate-19 1023 -> 988 on the branch). Branch = feature/test-coverage + #3103's branch merged, so it shows #3103's commits until #3103 merges. #3121 (cx5) CONFLICTS with #3103 on shared spec lines (both marked the same scenarios); whichever merges second needs a conflict fix.
@@ -418,3 +417,11 @@
 - Goal 1: main head b53e9bb1 (merge of #3128 into main): its check runs were still 3 success / 2 skipped, none failing at read time. No CONFLICTING PRs; #3129 (feature/test-coverage) is clean and non-draft. Nothing to unblock.
 - Goals 2-4 not started: the cb account is the coordinating account with a reserve (5h window at 39% against a stop at 40%), so this run stayed short and built no stack. Next owner: dd-1's note above lists Playwright batches or a QUESTION batch for the spec drift.
 - NOTE for workers: the session only has openregister and .github in scope; other app repos need add_repo (access push) first, then gh api works.
+
+## 2026-12-20T23:57:48Z rn-8 (opus, cov-decidiq-n-z)
+- decidiq#3130 (non-draft, feature/cov-decidiq-n-z-rn8-1221 -> feature/test-coverage): gate-19 uncovered 917 -> 909 (n-z 431 -> 423). Full tests/Unit 6931 OK.
+- New Playwright (green on local NC35 + OR + ci-seed.sh): reports-voting-and-attendance.spec.ts (footer -> Voting card; round tiles 3/2/1 + "How votes fell" donut 6/3/2; Recorded absences + Attendance donut), dashboard-minutes-awaiting-approval.spec.ts.
+- New PHPUnit: ParticipatoryBudgetResultsRegisterTest, MinutesWorkflowServiceTest::testExtractionPreviewOnSubmittedMinutesWritesNothing, CitizenParticipationRefusalScenariosTest (strengthens already-covered refusals, adds no count). Marked from existing tests: p3 non-public/pre-upgrade meetings hidden (OriMeetingVisibilityTest, OriControllerTest).
+- FACT: report tiles are `getByRole('region', {name: <label>}).getByRole('link')` ("Rounds held 0"); donut slices are `.apexcharts-legend-text` + `[data\\:value]` inside `.cn-widget-wrapper` filtered by title; the stats-block on the dashboard reads 0 until loaded, so compute the expected count from the API and wait for toHaveText.
+- FACT: ci-seed.sh must run with cwd = the NC server root (it needs ./occ for htaccess.IgnoreFrontController) and APP_DIR=<decidiq>; otherwise modRewriteWorking stays false and every UI spec times out. The footer "Advanced" group is collapsed outside its own pages: click it before "Reports".
+- Drift left in my specs (needs spec decisions, not tests): p2-minutes-and-decisions-core-t3 (states draft/submitted vs review/signed, CalDAV VTODOs, ORI minutes `date` from approvedAt not mapped, decision_text not in ORI motion output), p3-citizen-participation (/api/citizens/* routes, deliberation threads, QR/PDF forms, notification prefs do not exist; per-proposal allocatedAmount absent), voting-round-management (quorum message without counts, no one-open-round guard message), overdue-actions-kpi counts overdue only while p2 REQ-DASH-003 says all open/in-progress, verordeningenregister (regeling now governing documents).

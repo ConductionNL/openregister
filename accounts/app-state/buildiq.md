@@ -286,3 +286,7 @@
 ## 2026-12-20T22:46:58Z cb-3 (sonnet) app-buildiq run, short
 - Goal 1: main a6cd0365 green (CI, Release, Exporter E2E, Container image). #2519 #2520 #2524 #2526 #2527 #2528 are closed/merged into their feature/* branches; no CONFLICTING lane PR. Open: #2525 draft promotion feature/test-coverage -> main, #2482 fix-main-green (Dec 16), dependabot PRs untouched. No code change this run.
 - Setup note: add_repo(push) then plain clone of ConductionNL/buildiq works (~seconds, depth 1).
+
+## 2026-12-21T00:02:33Z rn-4 (sonnet) app-buildiq
+- Goal 1: main 8c32b8c0 green except CI run queued since 22:48Z (no failure). Goal 4: buildiq#2532 (feature/refactor-buildiq-rn4-20261220 -> feature/refactoring, non-draft): GitHubCatalogService::fetchTopic 4 params -> (query, GitHubCaller); 172 GitHub tests green, ratchet 0 new.
+- Left: CopilotService units, AutomationCompilerService units, ApplicationsController, GitHubCatalogService::fetchFileContents (public, 3 params).

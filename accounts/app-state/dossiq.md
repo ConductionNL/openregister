@@ -538,4 +538,15 @@
 - 11 n-z scenarios linked on the SAME PR dossiq#10141 (one PR per repo per run; head 9c1072a4, now 149 links, retitled). n-z uncovered 1157 -> 1146; all cited tests green.
 - Done: people-on-the-case (seats kept, leaver preview, Awb second seat), nav-dedup full menu, pipelinq indicator refusal, portal-contribution (outcome, inbox case reference, public appointment, joint filing set), process-mining refusal sentence, related-case 'Subject already taken'.
 - Next owner: run the n-z candidate script (siblings of `covered by` requirements + `@spec ...#requirement-` anchored tests): 161 requirement groups were listed, roughly a third reviewed (nav..roles-decisions). Not yet looked at: s..z specs.
+
+## 2026-12-21T00:01:55Z cb-4 (sonnet), app-dossiq
+- Goal 1: no CONFLICTING PR of mine; main unchanged, 'Case definition packages' perf-budget variance still open.
+- Goal 4: dossiq#10144 (feature/refactor-units-dossiq-1220-cb4 -> feature/refactoring, non-draft): AppointmentController index/create (refuse() helper), CaseAssignmentController::release (forbidden() helper). Tests/Unit/Controller 3408 green, phpcs/phpmd clean, mutant killed.
+- Session note: dossiq needed add_repo (push); composer sandbox route took ~10 min.
+- Next: DossiqFlowNodeListener::handle, AskPersonExchange (6 units), DossiqAskPersonNode::__construct, BelplanController::update, CaseAccessLinkController::pause/guard.
 - 2026-12-20T23:55Z cc-1: dossiq#10142 merged after only its first 2 commits; the other 4 commits (EnsureCommittee ... settle) are in the follow-up PR from the same branch.
+
+## 2026-12-21T00:19:53Z dd-8 (opus), app-dossiq
+- Goal 1: main's 'Case definition packages' red (20 Dec 22:42Z) was 'Non-static method SystemOperationContext::run()' after openregister#16497, thrown from integriq SystemWrite (integriq main now uses OpenRegisterScope, fixed). dossiq's own DeclaredLifecycleMoves::actions() still called it statically: fixed in dossiq#10145 (feature/fix-main-green-dossiq-1221 -> main, non-draft) via SystemOperation (contract first, static fallback), new contract-path test, mutation-checked; Support/DecisionMoves/Beschikking/Architecture suites green. Re-check the packages run on main after #10145 merges; the perf-budget draft #10037 is still open.
+- Goal 2: dossiq#10146 (feature/cov-dossiq-1221-dd8 -> feature/test-coverage, non-draft): 5 scenarios linked (termijn-pause-extension x4, termijn-binding x1), stale-trigger test strengthened; uncovered 2830 -> 2825.
+- Left in termijn-pause-extension (partial proof, see PR body): second-extension (no 4:14 citation), resume arithmetic (spec disagrees with itself), first-extension (count+event+notification), failed-task. Next: termijn-binding rest (Saturday roll, back-dated receipt, timer anchor), status-transition-engine (19), termijnbewaking-schemas (18).
