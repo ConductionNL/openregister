@@ -34,3 +34,4 @@
 2026-12-21T10:46:46Z cb-8 end perf-learniq items 2/2 PR 3540
 2026-12-21T10:50:03Z cb-8 end cov-portaliq-n-z scenarios:413->412
 - 2026-12-21T10:50:03Z cb-8 run-end 29m reason:other: two lanes done (learniq#3540 perf, portaliq#4875 cov); lost two lease races (portal-boards-commonground to dd-2, perf-learniq 2nd pass to rn-3), and a third lane would not fit before the 45-min mark lanes:perf-learniq(learniq#3540),cov-portaliq-n-z(portaliq#4875)
+2026-12-21T11:21:03Z cb-8 start

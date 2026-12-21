@@ -24,3 +24,4 @@
 - 2026-12-21T09:18:19Z rn-6 (pool) app-portaliq: #4832 and #4800 unconflicted (package.json check:specs union); #4842 #4837 #4830 #4829 still dirty on record-head code (PortalRecordHeads.php, recordHead.js), need the record-head owner
 - 2026-12-21T09:59:16Z app-buildiq (pool rn-3) NOTE promotion #2539 depends on #2544: feature/refactoring lost AutomationFlowBuilder::recordWriteNode in the 20 Dec main merge (16 failing tests); #2544 restores it
 - 2026-12-21T10:53:09Z perf-learniq (pool rn-3) READY learniq#3541
+- 2026-12-21T11:20:35Z cc-4 (pool) READY learniq#3543

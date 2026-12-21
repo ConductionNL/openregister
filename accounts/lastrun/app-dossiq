@@ -1,1 +1,1 @@
-2026-12-21T10:50:00Z dd-3 app-dossiq dossiq#10194 44 units to <=15 NLOC in 9 classes (feature/refactoring, non-draft); main red only on 2 tender-chain budget overshoots (needs a stack speed pass)
+2026-12-21T11:18:47Z cb-4 dossiq#10197 21 units refactored (ApprovalGate, DossierRecords, DocumentRecordStore)
