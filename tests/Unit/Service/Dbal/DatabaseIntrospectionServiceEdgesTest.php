@@ -28,7 +28,9 @@ use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
 use OCA\OpenRegister\Service\Dbal\ForeignKeyRelations;
 use OCA\OpenRegister\Service\Dbal\TableRef;
+use OCA\OpenRegister\Service\Dbal\ViewColumnSample;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 use ReflectionClass;
 use ReflectionMethod;
 use RuntimeException;
@@ -38,6 +40,9 @@ use RuntimeException;
  * built without its collaborators.
  *
  * @covers \OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService
+ * @uses \OCA\OpenRegister\Service\Dbal\ViewColumnSample
+ * @uses \OCA\OpenRegister\Service\Dbal\IntrospectionNames
+ * @uses \OCA\OpenRegister\Service\Dbal\IntrospectedSchemaDefinition
  * @uses   \OCA\OpenRegister\Db\Source
  * @uses   \OCA\OpenRegister\Service\Dbal\TableRef
  */
@@ -101,8 +106,8 @@ class DatabaseIntrospectionServiceEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testASampledBooleanIsABoolean(): void {
-		$this->assertSame(['type' => 'boolean'], self::call('sampledValueType', [true]));
-		$this->assertSame(['type' => 'number'], self::call('sampledValueType', [1.5]));
+		$this->assertSame(['type' => 'boolean'], (new ViewColumnSample(logger: new NullLogger()))->sampledValueType(value: true));
+		$this->assertSame(['type' => 'number'], (new ViewColumnSample(logger: new NullLogger()))->sampledValueType(value: 1.5));
 	}//end testASampledBooleanIsABoolean()
 
 	/**

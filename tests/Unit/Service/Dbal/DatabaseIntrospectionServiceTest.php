@@ -39,6 +39,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
+use OCA\OpenRegister\Service\Dbal\IntrospectionNames;
 use OCA\OpenRegister\Service\Dbal\IntrospectionTools;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\Dbal\SqlTypeMapper;
@@ -306,9 +307,7 @@ class DatabaseIntrospectionServiceTest extends TestCase {
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testSystemCatalogObjectsAreFiltered(): void {
-		$service = $this->service();
-		$reflection = new \ReflectionMethod($service, 'isSystemObject');
-		$reflection->setAccessible(true);
+		$names = new IntrospectionNames();
 
 		$system = [
 			'pg_catalog.pg_user_mappings',
@@ -321,12 +320,12 @@ class DatabaseIntrospectionServiceTest extends TestCase {
 			'sqlite_sequence',
 		];
 		foreach ($system as $name) {
-			$this->assertTrue($reflection->invoke($service, $name), $name . ' must be filtered as a system object');
+			$this->assertTrue($names->isSystemObject(name: $name), $name . ' must be filtered as a system object');
 		}
 
 		$userData = ['permits', 'public.applicants', 'active_permits', 'pgadmin_notes'];
 		foreach ($userData as $name) {
-			$this->assertFalse($reflection->invoke($service, $name), $name . ' must NOT be filtered');
+			$this->assertFalse($names->isSystemObject(name: $name), $name . ' must NOT be filtered');
 		}
 	}//end testSystemCatalogObjectsAreFiltered()
 

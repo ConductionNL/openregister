@@ -44,6 +44,9 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Service\Dbal\DbalConnectionFactory
  * @uses   \OCA\OpenRegister\Service\Dbal\SqlTypeMapper
  * @uses   \OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService
+ * @uses   \OCA\OpenRegister\Service\Dbal\ViewColumnSample
+ * @uses   \OCA\OpenRegister\Service\Dbal\IntrospectionNames
+ * @uses   \OCA\OpenRegister\Service\Dbal\IntrospectedSchemaDefinition
  * @uses \OCA\OpenRegister\Service\Dbal\IntrospectionTools
  * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
  * @uses \OCA\OpenRegister\Service\ObjectSource\DbalAggregator

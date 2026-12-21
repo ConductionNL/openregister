@@ -55,6 +55,9 @@ use ReflectionClass;
  * Introspect, read and follow a relation over the permits fixture.
  *
  * @covers \OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService
+ * @uses \OCA\OpenRegister\Service\Dbal\ViewColumnSample
+ * @uses \OCA\OpenRegister\Service\Dbal\IntrospectionNames
+ * @uses \OCA\OpenRegister\Service\Dbal\IntrospectedSchemaDefinition
  * @covers \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Register

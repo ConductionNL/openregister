@@ -32,7 +32,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Dbal;
 
-use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Schema\AbstractSchemaManager;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Table;
@@ -55,20 +54,6 @@ use Throwable;
  *   objects plus the OR mapper/diff seams the design names explicitly.
  */
 class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterface {
-	/**
-	 * The engine namespaces whose objects are never user tables.
-	 *
-	 * @var array<int, string>
-	 */
-	private const SYSTEM_NAMESPACES = [
-		'pg_catalog.',
-		'information_schema.',
-		'pg_toast.',
-		'mysql.',
-		'performance_schema.',
-		'sys.',
-	];
-
 	/**
 	 * The object-source provider id every introspected schema is bound to.
 	 *
@@ -125,7 +110,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 
 		$schemas = [];
 		foreach ($tables as $record) {
-			$schemas[] = $this->toSchemaDefinition(record: $record, writable: $writable);
+			$schemas[] = (new IntrospectedSchemaDefinition())->definition(record: $record, writable: $writable);
 		}
 
 		return [
@@ -189,7 +174,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	private function registerBlueprint(SourceInterface $source, string $sourceId): array {
 		return [
 			'title' => (string)($source->getTitle() ?? ('Database ' . $sourceId)),
-			'slug' => $this->slugify(value: 'db-' . $sourceId),
+			'slug' => (new IntrospectionNames())->slugify(value: 'db-' . $sourceId),
 			'source' => $sourceId,
 			'description' => 'Virtual register introspected from database source ' . $sourceId . '.',
 		];
@@ -269,7 +254,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 		$tableNames = array_values(
 			array_filter(
 				$schemaManager->listTableNames(),
-				fn (string $name): bool => $this->isSystemObject(name: $name) === false
+				fn (string $name): bool => (new IntrospectionNames())->isSystemObject(name: $name) === false
 			)
 		);
 		sort($tableNames);
@@ -289,11 +274,11 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	private function userViewNames(AbstractSchemaManager $schemaManager): array {
 		$viewNames = [];
 		foreach ($schemaManager->listViews() as $view) {
-			if ($this->isSystemObject(name: $view->getName()) === true) {
+			if ((new IntrospectionNames())->isSystemObject(name: $view->getName()) === true) {
 				continue;
 			}
 
-			$short = $this->shortName(name: $view->getName());
+			$short = (new IntrospectionNames())->shortName(name: $view->getName());
 			if (in_array($short, $viewNames, true) === false) {
 				$viewNames[] = $short;
 			}
@@ -323,7 +308,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 		$record = $this->introspectTable(pass: $pass, table: new TableRef(name: $viewName, isView: true));
 
 		if ($record['properties'] === []) {
-			$record['properties'] = $this->viewColumnsFromSample(connection: $pass->connection, viewName: $viewName);
+			$record['properties'] = (new ViewColumnSample(logger: $this->logger))->columns(connection: $pass->connection, viewName: $viewName);
 		}
 
 		return $record;
@@ -473,7 +458,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 
 		return [
 			'table' => $tableName,
-			'slug' => $this->slugify(value: $tableName),
+			'slug' => (new IntrospectionNames())->slugify(value: $tableName),
 			'title' => $tableName,
 			'isView' => $isView,
 			'idColumn' => $idColumn,
@@ -550,77 +535,6 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 
 		return $properties;
 	}//end withStringPrimaryKeys()
-
-	/**
-	 * Derive a view's properties from a single sample row.
-	 *
-	 * DBAL 3.x schema managers only introspect columns of real tables, so a
-	 * view's shape is read from `SELECT * … LIMIT 1` and typed from the PHP
-	 * value types. An empty view yields no properties (list-only via SELECT *).
-	 *
-	 * @param Connection $connection The open connection.
-	 * @param string $viewName The view name.
-	 *
-	 * @return array<string, array<string, mixed>> Property name → JSON-Schema fragment.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function viewColumnsFromSample(Connection $connection, string $viewName): array {
-		$row = $this->sampleViewRow(connection: $connection, viewName: $viewName);
-		if (is_array($row) === false) {
-			return [];
-		}
-
-		$properties = [];
-		foreach ($row as $column => $value) {
-			$properties[(string)$column] = $this->sampledValueType(value: $value);
-		}
-
-		return $properties;
-	}//end viewColumnsFromSample()
-
-	/**
-	 * Read one row of a view with `SELECT * … LIMIT 1`, logging a warning when the view cannot be sampled.
-	 *
-	 * @param Connection $connection The open connection.
-	 * @param string     $viewName   The view name.
-	 *
-	 * @return array<string, mixed>|false The sample row; false when the view is empty or could not be sampled.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function sampleViewRow(Connection $connection, string $viewName): array|false {
-		try {
-			$qb = $connection->createQueryBuilder();
-			$qb->select('*')
-				->from($connection->getDatabasePlatform()->quoteIdentifier($viewName))
-				->setMaxResults(1);
-			return $qb->executeQuery()->fetchAssociative();
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				sprintf('[DbalIntrospection] could not sample view "%s": %s', $viewName, $e->getMessage())
-			);
-			return false;
-		}
-	}//end sampleViewRow()
-
-	/**
-	 * Type a sampled view value from its PHP type.
-	 *
-	 * @param mixed $value The sampled value.
-	 *
-	 * @return array<string, string> The JSON-Schema type fragment.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function sampledValueType(mixed $value): array {
-		return match (gettype($value)) {
-			'integer' => ['type' => 'integer'],
-			'double' => ['type' => 'number'],
-			'boolean' => ['type' => 'boolean'],
-			default => ['type' => 'string'],
-		};
-	}//end sampledValueType()
 
 	/**
 	 * Resolve the ordered primary-key column names for a table.
@@ -719,96 +633,6 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	}//end isRequired()
 
 	/**
-	 * Serialise a working record into a Schema definition array.
-	 *
-	 * @param array<string, mixed> $record The working table record.
-	 * @param bool $writable Whether the backing source currently allows writes.
-	 *
-	 * @return array<string, mixed> The schema definition for the mapper.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function toSchemaDefinition(array $record, bool $writable): array {
-		return [
-			'title' => $record['title'],
-			'slug' => $record['slug'],
-			'properties' => $record['properties'],
-			'required' => $record['required'],
-			'configuration' => [
-				'x-openregister-object-source' => [
-					'provider' => self::PROVIDER_ID,
-					'readOnly' => $this->isReadOnlySchema(record: $record, writable: $writable),
-					'config' => $this->objectSourceConfig(record: $record),
-				],
-			],
-		];
-	}//end toSchemaDefinition()
-
-	/**
-	 * The provider config of a working record: source, table and id column, then the optional keys it carries.
-	 *
-	 * @param array<string, mixed> $record The working table record.
-	 *
-	 * @return array<string, mixed> The `config` block of the object-source annotation.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function objectSourceConfig(array $record): array {
-		$config = [
-			'sourceId' => $record['sourceId'],
-			'table' => $record['table'],
-			'idColumn' => $record['idColumn'],
-		];
-
-		return array_merge($config, $this->optionalSourceConfig(record: $record));
-	}//end objectSourceConfig()
-
-	/**
-	 * The optional provider config keys of a working record: composite id columns, non-filterable columns, view flag.
-	 *
-	 * @param array<string, mixed> $record The working table record.
-	 *
-	 * @return array<string, mixed> The keys the record carries, in that order.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function optionalSourceConfig(array $record): array {
-		$config = [];
-		if ($record['idColumns'] !== null) {
-			$config['idColumns'] = $record['idColumns'];
-		}
-
-		if (empty($record['nonFilterable']) === false) {
-			$config['nonFilterable'] = $record['nonFilterable'];
-		}
-
-		if ($record['isView'] === true) {
-			$config['isView'] = true;
-		}
-
-		return $config;
-	}//end optionalSourceConfig()
-
-	/**
-	 * Whether the schema of a working record is read-only.
-	 *
-	 * Opt-in writes (design D2): tables of a writable source get
-	 * `readOnly: false`; views are read-only ALWAYS. The write dispatch
-	 * additionally re-verifies the Source's writable flag live, so a stale
-	 * annotation can never authorize a write on its own.
-	 *
-	 * @param array<string, mixed> $record   The working table record.
-	 * @param bool                 $writable Whether the backing source currently allows writes.
-	 *
-	 * @return bool True unless the source is writable and the record is a table.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function isReadOnlySchema(array $record, bool $writable): bool {
-		return ($writable === true && $record['isView'] !== true) === false;
-	}//end isReadOnlySchema()
-
-	/**
 	 * Find or create the register for a source and return it.
 	 *
 	 * @param array<string, mixed> $definition The register blueprint.
@@ -872,69 +696,4 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 		return (string)$source->getId();
 	}//end sourceId()
 
-	/**
-	 * Reduce a possibly-qualified identifier (`schema.table`) to its short name.
-	 *
-	 * @param string $name The identifier.
-	 *
-	 * @return string The unqualified name.
-	 *
-	 * @spec exclude Private identifier helper; no behavioural contract.
-	 */
-	private function shortName(string $name): string {
-		$pos = strrpos($name, '.');
-		if ($pos === false) {
-			return $name;
-		}
-
-		return substr($name, ($pos + 1));
-	}//end shortName()
-
-	/**
-	 * Whether a table/view name belongs to a database system catalog.
-	 *
-	 * DBAL's schema manager can surface engine-internal objects — on
-	 * PostgreSQL `listViews()` returns `pg_catalog.*` and
-	 * `information_schema.*` views (observed live: `pg_user_mappings`
-	 * appears in BOTH namespaces, colliding on one slug); MySQL exposes
-	 * `mysql`/`performance_schema`/`sys`, SQLite reserves the `sqlite_`
-	 * prefix. None of these are user data — a virtual register must never
-	 * contain them.
-	 *
-	 * @param string $name The (possibly namespace-qualified) object name.
-	 *
-	 * @return bool True when the object is engine-internal.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function isSystemObject(string $name): bool {
-		$lower = strtolower($name);
-		$short = strtolower($this->shortName(name: $name));
-
-		foreach (self::SYSTEM_NAMESPACES as $prefix) {
-			if (str_starts_with($lower, $prefix) === true) {
-				return true;
-			}
-		}
-
-		// Unqualified engine-internal names: SQLite reserved tables and
-		// PostgreSQL catalog objects surfaced without their namespace.
-		return str_starts_with($short, 'sqlite_') === true
-			|| str_starts_with($short, 'pg_') === true;
-	}//end isSystemObject()
-
-	/**
-	 * Build a lowercase hyphenated slug from an arbitrary identifier.
-	 *
-	 * @param string $value The raw value.
-	 *
-	 * @return string The slug.
-	 *
-	 * @spec exclude Private slug helper; no behavioural contract.
-	 */
-	private function slugify(string $value): string {
-		$slug = strtolower($value);
-		$slug = (string)preg_replace('/[^a-z0-9]+/', '-', $slug);
-		return trim($slug, '-');
-	}//end slugify()
 }//end class

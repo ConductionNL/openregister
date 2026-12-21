@@ -41,6 +41,9 @@ use Stringable;
  * that cannot be sampled, and a source without a uuid.
  *
  * @covers \OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService
+ * @uses \OCA\OpenRegister\Service\Dbal\ViewColumnSample
+ * @uses \OCA\OpenRegister\Service\Dbal\IntrospectionNames
+ * @uses \OCA\OpenRegister\Service\Dbal\IntrospectedSchemaDefinition
  * @uses   \OCA\OpenRegister\Db\Source
  * @uses   \OCA\OpenRegister\Service\Dbal\DbalConnectionFactory
  * @uses   \OCA\OpenRegister\Service\Dbal\IntrospectionTools
