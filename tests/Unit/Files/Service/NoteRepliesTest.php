@@ -56,6 +56,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft
  * @uses \OCA\OpenRegister\Files\Service\NoteAccounts
  * @uses \OCA\OpenRegister\Files\Service\NoteLockService
+ * @uses \OCA\OpenRegister\Files\Service\NoteComments
+ * @uses \OCA\OpenRegister\Files\Service\NoteAuthorNames
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery

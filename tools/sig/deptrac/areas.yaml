@@ -3746,8 +3746,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schemas/GeneratedIdentifierChecks[.]php$'
         - type: directory
-          value: 'lib/Service/Schemas/ReservedIdentifiers[.]php$'
-        - type: directory
           value: 'lib/Service/Schemas/GeneratedIdentifierDeclaration[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/GeneratedIdentifierDeclarationInterface[.]php$'
@@ -3760,8 +3758,9 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schemas/IdentityRewriteScope[.]php$'
         - type: directory
-          value: 'lib/Service/Schemas/OnDeleteDeclaration[.]php$'
           value: 'lib/Service/Schemas/ModelEdgeMatches[.]php$'
+        - type: directory
+          value: 'lib/Service/Schemas/OnDeleteDeclaration[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/PortalPropertyPolicy[.]php$'
         - type: directory
@@ -3800,6 +3799,8 @@ deptrac:
           value: 'lib/Service/Schemas/RepeatingGroupDeclarationValidator[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/RequiredWhenDeclaration[.]php$'
+        - type: directory
+          value: 'lib/Service/Schemas/ReservedIdentifiers[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/RetentionAnnotationValidator[.]php$'
         - type: directory
@@ -4181,6 +4182,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/TaskEventsControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/TaskFailureResponses[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/TaskInboxQueryReader[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TaskInboxRequest[.]php$'
@@ -4193,15 +4196,13 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/TaskWork[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/TaskFailureResponses[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/TasksControllerServices[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/UserTaskInboxQuery[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TasksDomain[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TermExplanationRequest[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/UserTaskInboxQuery[.]php$'
         - type: directory
           value: 'lib/Controller/Support/WorkingCalendarControllerServices[.]php$'
         - type: directory
@@ -6938,6 +6939,10 @@ deptrac:
           value: 'lib/Files/Service/FileTextFacade[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteAccounts[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NoteAuthorNames[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NoteComments[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteLockService[.]php$'
         - type: directory

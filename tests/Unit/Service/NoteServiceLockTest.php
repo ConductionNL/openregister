@@ -57,6 +57,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Exception\NoteWriteRefusedException
  * @uses \OCA\OpenRegister\Files\Service\NoteAccounts
  * @uses \OCA\OpenRegister\Files\Service\NoteLockService
+ * @uses \OCA\OpenRegister\Files\Service\NoteComments
+ * @uses \OCA\OpenRegister\Files\Service\NoteAuthorNames
  * @uses \OCA\OpenRegister\Files\Service\NoteReplies
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit
  * @uses \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform
