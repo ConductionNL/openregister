@@ -1947,3 +1947,7 @@
 2026-12-21T14:54:40Z cb-8 end app-decidiq decidiq#3154 8 units split
 2026-12-21T15:03:11Z cb-8 end app-decidiq decidiq#3154 15 units
 - 2026-12-21T15:03:11Z cb-8 run-end 37m reason:other: wrapped up with margin before 45m after three lanes; next decidiq units listed in app-state lanes:launchpad-budget-red-1219,perf-opencatalogi(released, just run),perf-dossiq(released, waiting valid),portal-boards-commonground-1220(released, no change),app-decidiq
+2026-12-21T16:11:49Z cb-6 start
+2026-12-21T16:12:43Z cb-6 end app-planninq green:yes(pending #1711 merge) nothing to build
+2026-12-21T16:14:09Z cb-6 end app-buildiq green:yes scenarios:- perf:0 sig:1 unit
+- 2026-12-21T16:14:09Z cb-6 run-end 25m reason:context-full lanes:app-planninq,app-buildiq

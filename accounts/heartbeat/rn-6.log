@@ -94,3 +94,6 @@
 2026-12-21T15:08:42Z rn-6 start
 2026-12-21T15:44:50Z rn-6 end app-filinq green:yes scenarios:n/a perf:0 sig:24 units (filinq#2999)
 - 2026-12-21T15:44:50Z rn-6 run-end 37m reason:other: app-filinq goal 4 batch done, remaining units need 3-param helpers; stopped near 45 min budget lanes:app-filinq (app-openregister lost lease race to cc-5)
+2026-12-21T16:08:24Z rn-6 start
+2026-12-21T16:24:40Z rn-6 end app-pipelinq green:fixes-pending(#5450,#5473) scenarios:covered 2067->2053 uncovered perf:0 sig:0
+2026-12-21T16:24:40Z rn-6 run-end 16m reason:context-full lanes:app-pipelinq

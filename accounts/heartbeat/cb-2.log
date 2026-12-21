@@ -40,3 +40,5 @@
 2026-12-21T15:20:35Z cb-2 end app-shillinq green:main CI pending (no red seen) scenarios:n/a perf:0 sig:17 units (shillinq#4105)
 - 2026-12-21T15:20:35Z cb-2 run-end 36m reason:other: next app lane would not fit in the remaining minutes after the final full-suite run; lanes:app-shillinq
 2026-12-21T15:44:25Z cb-2 start
+2026-12-21T16:18:10Z cb-2 end app-stackiq green:main reds fixed by #2914 (open) scenarios:n/a perf:0 sig:29 units (stackiq#2917)
+- 2026-12-21T16:20:44Z cb-2 run-end 37m reason:context-full lanes:app-stackiq

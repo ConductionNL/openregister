@@ -578,3 +578,7 @@
 ## 2026-12-21T14:39:17Z cb-1 (sonnet), app-portaliq, conflict pass
 - Merged main into #4877 (foot-year), #4849 (widget-head-link), #4800 (inbox-split-search): only package.json check:specs conflicts (union kept; #4800 also kept its check:inbox-split line; foot-line-year and inbox-split specs green). #4843 WITHDRAWN queued (main already fixed the phpmd else differently).
 - Still dirty: #4842 (record-head code conflicts, needs the record-head owner), #4847/#4846 (promotions, coordinator). Main has no failed check-runs.
+- 2026-12-21T16:13:39Z cb-7 portaliq#4882 +register version assertions (main PHPUnit red after #4874). TIP: bash ~/st/bin/composer-cloud.sh . installs portaliq vendor in ~8 min (cached as ~/w/vendor-portaliq-821108ba2e11).
+
+## 2026-12-21T16:14:39Z rn-3 (sonnet), app-portaliq, short check
+- Main 6d1dfe45: no failed check-runs. Dirty: #4843 and #4756 (both WITHDRAWN queued), #4847/#4846/#4845 are promotions; the rest mergeable, blocked on checks/review. Nothing to fix.
