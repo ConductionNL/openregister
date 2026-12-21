@@ -52,3 +52,5 @@
 2026-12-21T11:50:54Z cc-7 end cov-portaliq-n-z scenarios:412->406 (portaliq#4878)
 - 2026-12-21T11:50:54Z cc-7 run-end 33m reason:goal-done-next-app-taken (time used up after two lanes; sandbox clock may lag) lanes:portal-boards-commonground-1220(portaliq#4877),cov-portaliq-n-z(portaliq#4878)
 2026-12-21T12:17:01Z cc-7 start
+2026-12-21T12:53:02Z cc-7 end or-phpmd-size ExcessiveClassComplexity,TooManyMethods: 2->0 on touched (ContentSearchHandler, CasePlanService; #16491)
+- 2026-12-21T12:53:02Z cc-7 run-end 37m reason:other: batch 41 pushed to openregister#16491 at 37m; the next unclaimed size classes (TMM 55-104, 1700-2600 lines) do not fit the remaining minutes and a third push would restart CI; coordinator lane lost to rn-7 at start lanes:or-phpmd-size(openregister#16491)

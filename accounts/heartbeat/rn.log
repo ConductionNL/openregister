@@ -43,3 +43,7 @@
 2026-12-21T12:34:19Z rn-7 end cov-pipelinq-a-m scenarios:1744->1724 (pipelinq#5469)
 2026-12-21T12:41:21Z rn-7 end cov-pipelinq-n-z scenarios:1303->1288 (pipelinq#5470)
 2026-12-21T12:44:43Z rn-7 end cov-portaliq-a-m scenarios:529->528 (portaliq#4880)
+2026-12-21T12:46:41Z rn-7 end cov-shillinq-n-z scenarios:364->357 (shillinq#4102)
+2026-12-21T12:48:54Z rn-7 end cov-shillinq-a-m scenarios:1728->1709 (shillinq#4103)
+2026-12-21T12:55:50Z rn-7 end cov-integriq-a-m scenarios:322->322 (no PR, already credited)
+- 2026-12-21T12:55:50Z rn-7 run-end 41m reason:other: stopping near the 45-minute mark after six lanes; last step corrected my own coverage PRs against gate-19 lanes:launchpad-budget-red-1219,coordinator,contract-flag-args-1221,portal-boards-conduction-1220,cov-pipelinq-a-m,cov-pipelinq-n-z,cov-portaliq-a-m,cov-shillinq-n-z,cov-shillinq-a-m,cov-integriq-a-m
