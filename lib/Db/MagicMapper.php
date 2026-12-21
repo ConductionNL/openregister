@@ -2591,6 +2591,23 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// below, for the tables that get an arm only.
 		$this->primeTableExistenceForPairs(registerSchemaPairs: $registerSchemaPairs);
 		$this->unionRowTotal = null;
+		$search = $this->unionSearchOf(query: $query, registerSchemaPairs: $registerSchemaPairs);
+		if ($search === null) {
+			return [];
+		}
+
+		return $this->convertUnionRowsToEntities(rows: $this->unionPageOfSearch(search: $search));
+	}//end searchAcrossMultipleTablesWithUnion()
+
+	/**
+	 * The union search over the pairs that have rows, or null when none has (the total is then 0).
+	 *
+	 * @param array $query               Search parameters.
+	 * @param array $registerSchemaPairs Array of register+schema pairs.
+	 *
+	 * @return MagicUnionBatch|null The search, or null when no table holds rows.
+	 */
+	private function unionSearchOf(array $query, array $registerSchemaPairs): ?MagicUnionBatch {
 		// Which columns order as text is decided over every schema of the
 		// search, so each batch and the merge of the batches agree (REQ-CIO-001).
 		$textColumns = $this->unionTextColumns(registerSchemaPairs: $registerSchemaPairs);
@@ -2598,27 +2615,37 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$registerSchemaPairs = $this->pairsWithRows(query: $query, registerSchemaPairs: $registerSchemaPairs);
 		if ($registerSchemaPairs === []) {
 			$this->unionRowTotal = 0;
-			return [];
+			return null;
 		}
 
-		$this->primeTableCatalogueForPairs(registerSchemaPairs: $registerSchemaPairs);
-
-		$batches = array_chunk($registerSchemaPairs, self::UNION_ARM_BATCH_SIZE);
-		$search  = new MagicUnionBatch(
+		return new MagicUnionBatch(
 			query: $query,
 			registerSchemaPairs: $registerSchemaPairs,
 			textColumns: $textColumns,
 			withTotal: true,
 			pageKeysOnly: true
 		);
+	}//end unionSearchOf()
 
-		if (count($batches) <= 1) {
-			$rows = $this->runUnionBatch(batch: $search);
-			return $this->convertUnionRowsToEntities(rows: $this->unionPageInFull(rows: $rows, batches: $batches, query: $query));
+	/**
+	 * The raw rows of the requested page of a union search.
+	 *
+	 * One batch is a single statement; several are over-fetched and merged.
+	 *
+	 * @param MagicUnionBatch $search The query, the pairs with rows and the text columns.
+	 *
+	 * @return array Raw rows of the page.
+	 */
+	private function unionPageOfSearch(MagicUnionBatch $search): array {
+		$this->primeTableCatalogueForPairs(registerSchemaPairs: $search->registerSchemaPairs);
+
+		$batches = array_chunk($search->registerSchemaPairs, self::UNION_ARM_BATCH_SIZE);
+		if (count($batches) > 1) {
+			return $this->unionAcrossBatches(search: $search, batches: $batches);
 		}
 
-		return $this->convertUnionRowsToEntities(rows: $this->unionAcrossBatches(search: $search, batches: $batches));
-	}//end searchAcrossMultipleTablesWithUnion()
+		return $this->unionPageInFull(rows: $this->runUnionBatch(batch: $search), batches: $batches, query: $search->query);
+	}//end unionPageOfSearch()
 
 	/**
 	 * The merged page of a search that spans several UNION batches.
@@ -2726,18 +2753,30 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			. $this->unionBatchOrderAndPage(batch: $batch, columns: $allPropertyColumns);
 		$rows     = $this->executeUnionBatch(batch: $batch, unionSql: $unionSql);
 
+		$this->logUnionBatchDone(armCount: count($parts), rowCount: count($rows));
+
+		return $rows;
+	}//end runUnionBatch()
+
+	/**
+	 * Log that one UNION batch ran.
+	 *
+	 * @param int $armCount Arms in the statement.
+	 * @param int $rowCount Rows it returned.
+	 *
+	 * @return void
+	 */
+	private function logUnionBatchDone(int $armCount, int $rowCount): void {
 		$this->logger->debug(
 			message: '[MagicMapper] Union batch completed',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'armCount' => count($parts),
-				'rowCount' => count($rows),
+				'armCount' => $armCount,
+				'rowCount' => $rowCount,
 			]
 		);
-
-		return $rows;
-	}//end runUnionBatch()
+	}//end logUnionBatchDone()
 
 	/**
 	 * The SELECT of every register+schema pair of a batch that has a table, with metadata and property columns.
@@ -3370,16 +3409,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function buildUnionSelectPart(MagicUnionArm $arm): string {
 		$arm->isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 
-		$selectColumns = array_merge(
-			$this->unionMetadataSelect(arm: $arm),
-			$this->unionPropertySelect(arm: $arm)
-		);
-		$selectColumns[] = "'{$arm->register->getId()}' AS _union_register_id";
-		$selectColumns[] = "'{$arm->schema->getId()}' AS _union_schema_id";
-		$selectColumns[] = $this->unionSearchScore(arm: $arm);
-
 		$fullTableName = $this->getFullTableName(tableName: $arm->tableName);
-		$selectSql = 'SELECT ' . implode(', ', $selectColumns) . " FROM {$fullTableName}";
+		$selectSql     = 'SELECT ' . implode(', ', $this->unionSelectColumns(arm: $arm)) . " FROM {$fullTableName}";
 
 		$whereClauses = $this->unionArmWhereClauses(arm: $arm);
 		if ($arm->onlyIds !== null) {
@@ -3392,6 +3423,25 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $selectSql;
 	}//end buildUnionSelectPart()
+
+	/**
+	 * The select list of one UNION arm: metadata, properties, the ids of the pair and the search score.
+	 *
+	 * @param MagicUnionArm $arm The arm.
+	 *
+	 * @return array<int, string> The select expressions, in column order.
+	 */
+	private function unionSelectColumns(MagicUnionArm $arm): array {
+		return array_merge(
+			$this->unionMetadataSelect(arm: $arm),
+			$this->unionPropertySelect(arm: $arm),
+			[
+				"'{$arm->register->getId()}' AS _union_register_id",
+				"'{$arm->schema->getId()}' AS _union_schema_id",
+				$this->unionSearchScore(arm: $arm),
+			]
+		);
+	}//end unionSelectColumns()
 
 	/**
 	 * The metadata columns of a UNION arm, as text, or as typed NULLs for the
@@ -3548,20 +3598,32 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return '0 AS _search_score';
 		}
 
+		$score = $this->unionScorer(arm: $arm, searchTerm: $searchTerm);
+
+		$scores = array_map(
+			fn (string $columnName): string => $score->ofColumn(column: $this->quoteIdentifier(name: $columnName, isPostgres: $arm->isPostgres)),
+			array_values($this->unionScorableColumns(arm: $arm))
+		);
+
+		return $score->greatest(scores: $scores);
+	}//end unionSearchScore()
+
+	/**
+	 * The scorer of one UNION arm for a search term.
+	 *
+	 * @param MagicUnionArm $arm        The arm.
+	 * @param mixed         $searchTerm The raw search term.
+	 *
+	 * @return MagicUnionScore The scorer.
+	 */
+	private function unionScorer(MagicUnionArm $arm, mixed $searchTerm): MagicUnionScore {
 		// The connection quote() adds the quotes itself.
-		$score = new MagicUnionScore(
+		return new MagicUnionScore(
 			quotedTerm: $this->db->getQueryBuilder()->getConnection()->quote($searchTerm),
 			isPostgres: $arm->isPostgres,
 			hasTrgm: $this->hasPgTrgmExtension()
 		);
-
-		$scores = [];
-		foreach ($this->unionScorableColumns(arm: $arm) as $columnName) {
-			$scores[] = $score->ofColumn(column: $this->quoteIdentifier(name: $columnName, isPostgres: $arm->isPostgres));
-		}
-
-		return $score->greatest(scores: $scores);
-	}//end unionSearchScore()
+	}//end unionScorer()
 
 	/**
 	 * The string and text columns of the arm's schema that its table has.
@@ -3696,16 +3758,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function unionTextColumns(array $registerSchemaPairs): array {
 		$isText = [];
 		foreach ($registerSchemaPairs as $pair) {
-			$properties = ($pair['schema'] ?? null)?->getProperties();
-			if (is_array($properties) === false) {
-				continue;
-			}
-
-			foreach ($properties as $propertyName => $propertyConfig) {
-				if (is_array($propertyConfig) === false || MagicSchemaColumns::isConfigurationEntry(name: $propertyName, config: $propertyConfig) === true) {
-					continue;
-				}
-
+			foreach ($this->unionPropertyConfigs(schema: ($pair['schema'] ?? null)) as $propertyName => $propertyConfig) {
 				$column = $this->sanitizeColumnName(name: (string) $propertyName);
 				$isText[$column] = (($isText[$column] ?? true) && self::isUnionTextProperty(propertyConfig: $propertyConfig));
 			}
@@ -3713,6 +3766,27 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return array_keys(array_filter($isText));
 	}//end unionTextColumns()
+
+	/**
+	 * The real property definitions of a schema, without configuration entries.
+	 *
+	 * @param mixed $schema The schema, or null when the pair has none.
+	 *
+	 * @return array The property definitions keyed by property name.
+	 */
+	private function unionPropertyConfigs(mixed $schema): array {
+		$properties = $schema?->getProperties();
+		if (is_array($properties) === false) {
+			return [];
+		}
+
+		return array_filter(
+			$properties,
+			static fn ($config, $name): bool => is_array($config) === true
+				&& MagicSchemaColumns::isConfigurationEntry(name: $name, config: $config) === false,
+			ARRAY_FILTER_USE_BOTH
+		);
+	}//end unionPropertyConfigs()
 
 	/**
 	 * Whether a property orders as text: a string that is not a date and not translatable.
@@ -5117,10 +5191,44 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/declared-actions/spec.md
 	 */
 	private function updateClaimedObject(string $uuid, array $write): void {
+		$qb = $this->claimedUpdateQuery(uuid: $uuid, write: $write);
+		if ((int)$qb->executeStatement() === 0) {
+			throw new PropertyAlreadySetException(message: 'This object is already assigned.');
+		}
+
+		$this->objectIndex()?->record(tableName: $write['table'], row: array_merge($write['data'], [self::METADATA_PREFIX . 'uuid' => $uuid]));
+	}//end updateClaimedObject()
+
+	/**
+	 * The UPDATE that claims a row: it matches only while the claimed property is still empty.
+	 *
+	 * @param string $uuid  UUID of the row.
+	 * @param array  $write The planned write: table, property and data.
+	 *
+	 * @return IQueryBuilder The query, not yet executed.
+	 */
+	private function claimedUpdateQuery(string $uuid, array $write): IQueryBuilder {
 		$column = $this->sanitizeColumnName(name: $write['property']);
-		$qb = $this->db->getQueryBuilder();
+		$qb     = $this->db->getQueryBuilder();
 		$qb->update($write['table']);
-		foreach ($write['data'] as $name => $value) {
+		$this->setClaimedValues(qb: $qb, data: $write['data']);
+
+		$qb->where($qb->expr()->eq(self::METADATA_PREFIX . 'uuid', $qb->createNamedParameter($uuid)));
+		$qb->andWhere($qb->expr()->orX($qb->expr()->isNull($column), $qb->expr()->eq($column, $qb->createNamedParameter(''))));
+
+		return $qb;
+	}//end claimedUpdateQuery()
+
+	/**
+	 * Set every column of a claimed row except its UUID; an empty string becomes NULL.
+	 *
+	 * @param IQueryBuilder $qb   The UPDATE query.
+	 * @param array         $data Column values keyed by column name.
+	 *
+	 * @return void
+	 */
+	private function setClaimedValues(IQueryBuilder $qb, array $data): void {
+		foreach ($data as $name => $value) {
 			if ($name === self::METADATA_PREFIX . 'uuid') {
 				continue;
 			}
@@ -5131,16 +5239,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 			$qb->set($name, $qb->createNamedParameter($value));
 		}
-
-		$qb->where($qb->expr()->eq(self::METADATA_PREFIX . 'uuid', $qb->createNamedParameter($uuid)));
-		$qb->andWhere($qb->expr()->orX($qb->expr()->isNull($column), $qb->expr()->eq($column, $qb->createNamedParameter(''))));
-
-		if ((int)$qb->executeStatement() === 0) {
-			throw new PropertyAlreadySetException(message: 'This object is already assigned.');
-		}
-
-		$this->objectIndex()?->record(tableName: $write['table'], row: array_merge($write['data'], [self::METADATA_PREFIX . 'uuid' => $uuid]));
-	}//end updateClaimedObject()
+	}//end setClaimedValues()
 
 	/**
 	 * Update object in register+schema table
@@ -5970,31 +6069,55 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return IQueryBuilder The query.
 	 */
 	private function identifierLookupQuery(MagicObjectLookup $lookup): IQueryBuilder {
-		$identifier = $lookup->identifier;
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')->from($lookup->tableName, 't');
 
-		$idParam = ($this->identifierAsId(identifier: $identifier) ?? -1);
-
-		$idCol = 't.' . self::METADATA_PREFIX . 'id';
-		$uuidCol = 't.' . self::METADATA_PREFIX . 'uuid';
-		$slugCol = 't.' . self::METADATA_PREFIX . 'slug';
-		$uriCol = 't.' . self::METADATA_PREFIX . 'uri';
-		$idNamed = $qb->createNamedParameter($idParam, IQueryBuilder::PARAM_INT);
-		$uuidNamed = $qb->createNamedParameter($identifier, IQueryBuilder::PARAM_STR);
+		$keys = $this->identifierKeyParams(qb: $qb, identifier: $lookup->identifier);
 		$qb->where(
 			$qb->expr()->orX(
-				$qb->expr()->eq($idCol, $idNamed),
-				$qb->expr()->eq($uuidCol, $uuidNamed),
-				$qb->expr()->eq($slugCol, $qb->createNamedParameter($identifier, IQueryBuilder::PARAM_STR)),
-				$qb->expr()->eq($uriCol, $qb->createNamedParameter($identifier, IQueryBuilder::PARAM_STR))
+				...array_map(static fn (string $column, string $named): string => $qb->expr()->eq($column, $named), array_keys($keys), $keys),
+				...$this->identifierTextMatches(qb: $qb, identifier: $lookup->identifier)
 			)
 		);
 
-		$this->orderKeyMatchesFirst(qb: $qb, keys: [$idCol => $idNamed, $uuidCol => $uuidNamed]);
+		$this->orderKeyMatchesFirst(qb: $qb, keys: $keys);
 
 		return $qb;
 	}//end identifierLookupQuery()
+
+	/**
+	 * The id and uuid columns of a lookup with their bound parameters, id first.
+	 *
+	 * @param IQueryBuilder $qb         The query the parameters bind to.
+	 * @param string|int    $identifier The identifier to look up.
+	 *
+	 * @return array<string, string> Named parameter per qualified column name.
+	 */
+	private function identifierKeyParams(IQueryBuilder $qb, string|int $identifier): array {
+		$prefix = 't.' . self::METADATA_PREFIX;
+
+		return [
+			$prefix . 'id' => $qb->createNamedParameter(($this->identifierAsId(identifier: $identifier) ?? -1), IQueryBuilder::PARAM_INT),
+			$prefix . 'uuid' => $qb->createNamedParameter($identifier, IQueryBuilder::PARAM_STR),
+		];
+	}//end identifierKeyParams()
+
+	/**
+	 * The slug and uri matches of a lookup, each binding its own parameter, in matching order.
+	 *
+	 * @param IQueryBuilder $qb         The query the parameters bind to.
+	 * @param string|int    $identifier The identifier to look up.
+	 *
+	 * @return array<int, string> One equality expression per text column.
+	 */
+	private function identifierTextMatches(IQueryBuilder $qb, string|int $identifier): array {
+		$prefix = 't.' . self::METADATA_PREFIX;
+
+		return [
+			$qb->expr()->eq($prefix . 'slug', $qb->createNamedParameter($identifier, IQueryBuilder::PARAM_STR)),
+			$qb->expr()->eq($prefix . 'uri', $qb->createNamedParameter($identifier, IQueryBuilder::PARAM_STR)),
+		];
+	}//end identifierTextMatches()
 
 	/**
 	 * Run the lookup query and convert its single row to an object.
@@ -8192,27 +8315,16 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function discoverMagicTables(): array {
 		$prefix = $this->getTablePrefix();
-		$tablePattern = $prefix . 'openregister_table_%';
-
-		$tables = $this->magicTableRows(pattern: $tablePattern);
+		$tables = $this->magicTableRows(pattern: $prefix . 'openregister_table_%');
 
 		$map = [];
 		foreach ($tables as $tableRow) {
 			$fullTableName = ($tableRow['table_name'] ?? $tableRow['TABLE_NAME'] ?? null);
-			if ($fullTableName === null) {
-				continue;
+			$ids           = $this->magicTableIds(fullTableName: $fullTableName, prefix: $prefix);
+			if ($ids !== null) {
+				$map[$fullTableName] = $ids;
 			}
-
-			$bareName = str_replace($prefix, '', $fullTableName);
-			if (preg_match('/^openregister_table_(\d+)_(\d+)$/', $bareName, $matches) !== 1) {
-				continue;
-			}
-
-			$map[$fullTableName] = [
-				'registerId' => (int)$matches[1],
-				'schemaId' => (int)$matches[2],
-			];
-		}//end foreach
+		}
 
 		return $map;
 	}//end discoverMagicTables()
