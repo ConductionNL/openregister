@@ -91,6 +91,21 @@ final class AuthorizationMatchValidator {
 			return;
 		}
 
+		$this->assertListOperand(operator: $operator);
+	}//end validateMatchOperator()
+
+	/**
+	 * Refuse a `$in`/`$nin` operand that is no list and no dynamic token.
+	 *
+	 * @param AuthorizationEntry $operator The operator, its operand and where it sits, for the refusal message.
+	 *
+	 * @throws InvalidAuthorizationRuleException If the operand must be a list and is none
+	 *
+	 * @return void
+	 */
+	private function assertListOperand(AuthorizationEntry $operator): void {
+		$name    = (string)$operator->key;
+		$operand = $operator->value;
 		if ($this->needsListOperand(operator: $name, operand: $operand) === false) {
 			return;
 		}
@@ -100,7 +115,7 @@ final class AuthorizationMatchValidator {
 				message: "Authorization match for {$operator->context} needs a list as the '{$name}' operand"
 			);
 		}
-	}//end validateMatchOperator()
+	}//end assertListOperand()
 
 	/**
 	 * Refuse a `$memberOf` operand without the membership schema and the property whose values form the set.
@@ -118,19 +133,39 @@ final class AuthorizationMatchValidator {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function validateMemberOfOperand(mixed $operand, string $where): void {
-		$valid = is_array($operand) === true && array_is_list($operand) === false;
-		foreach (['schema', 'property'] as $key) {
-			if ($valid === true && (is_string($operand[$key] ?? null) === false || trim($operand[$key]) === '')) {
-				$valid = false;
-			}
-		}
-
-		if ($valid === false) {
+		if ($this->namesSchemaAndProperty(operand: $operand) === false) {
 			throw new InvalidAuthorizationRuleException(
 				message: "Authorization match for {$where} needs an object naming 'schema' and 'property' as the '\$memberOf' operand"
 			);
 		}
 	}//end validateMemberOfOperand()
+
+	/**
+	 * Whether a `$memberOf` operand is an object with a non-empty string `schema` and `property`.
+	 *
+	 * @param mixed $operand The operand.
+	 *
+	 * @return bool
+	 */
+	private function namesSchemaAndProperty(mixed $operand): bool {
+		if (is_array($operand) === false || array_is_list($operand) === true) {
+			return false;
+		}
+
+		return $this->isNonEmptyString(value: $operand['schema'] ?? null) === true
+			&& $this->isNonEmptyString(value: $operand['property'] ?? null) === true;
+	}//end namesSchemaAndProperty()
+
+	/**
+	 * Whether a value is a string with more than whitespace in it.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private function isNonEmptyString(mixed $value): bool {
+		return is_string($value) === true && trim($value) !== '';
+	}//end isNonEmptyString()
 
 	/**
 	 * Refuse an operator outside Schema::MATCH_OPERATORS.
