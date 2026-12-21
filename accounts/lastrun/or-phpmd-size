@@ -1,1 +1,1 @@
-2026-12-21T00:38:59Z cb-7 #16491 head 725deaf7 batches 24-25: main merged, 5 classes (FlowNodeRegistry, FilterParams, CodeNode, DatabaseIntrospectionService, ExternalIntegrationRouter), size -5, none new
+2026-12-21T01:20:16Z dd-5 #16491 head 9e484b03 batch 26: FlowVersionService, SharesProvider, ObjectEventProxyListener split, size -3 (CBO -2), none new

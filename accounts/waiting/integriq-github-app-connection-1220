@@ -1,2 +1,1 @@
-2026-12-20T23:42:26Z waits on Ruben: integriq#4959 merged 23:42Z. Cloud needs an OR release containing openregister#16509 plus the next integriq beta (laptop releases it); occ upgrade at the console; then press Create GitHub App on a personal account first, delete that App, then ConductionNL. After that: tick 5.1, archive github-app-manifest-flow, create done.
-2026-12-20T23:42:21Z waits on Ruben's cloud test at 06:00 (betas: OR after #16509, integriq after #4959)
+2026-12-20T23:42:26Z Ruben: OR with openregister#16509 released + integriq beta on cloud, occ upgrade, personal-account trial App, delete it, then ConductionNL; then tick 5.1, archive github-app-manifest-flow

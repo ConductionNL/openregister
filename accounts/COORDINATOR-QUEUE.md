@@ -1,0 +1,1 @@
+- 2026-12-21T01:18:53Z app-decidiq (pool cc-6) READY decidiq#3131 (psalm clean on DashboardController, tests/Unit/Controller 1067 OK, phpcs lib clean)
