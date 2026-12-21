@@ -867,7 +867,8 @@
                 "source",
                 "body",
                 "maxIterations",
-                "onLimit"
+                "onLimit",
+                "paging"
             ]
         },
         "configForm": {
@@ -883,6 +884,12 @@
                     "label": "When the limit is reached",
                     "type": "text",
                     "help": "\"fail\" (the default) ends the run as failed; \"stop\" ends the loop and carries on with what it collected."
+                },
+                {
+                    "key": "paging",
+                    "label": "How the source pages",
+                    "type": "text",
+                    "help": "\"index\" (the default) tells the source which pass it is on and stops at an empty batch; \"cursor\" has the source read one page per pass and name where the next page starts, and stops after the page the source calls the last."
                 }
             ]
         },

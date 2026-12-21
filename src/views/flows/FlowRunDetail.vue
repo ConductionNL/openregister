@@ -311,6 +311,22 @@
 											</template>
 										</div>
 									</div>
+									<details
+										v-if="subStepsOf(step).substeps.length > 0"
+										class="runSteps__more"
+										data-testid="run-step-substeps"
+										:open="subStepsOf(step).failed">
+										<summary>
+											{{
+												t('openregister', 'Sub-steps: {count}', {
+													count: subStepsOf(step).substeps.length,
+												})
+											}}
+										</summary>
+										<FlowRunSubSteps
+											:substeps="subStepsOf(step).substeps"
+											:omitted="subStepsOf(step).omitted" />
+									</details>
 									<div
 										v-if="step.status === 'failed'"
 										class="runSteps__io">
@@ -470,6 +486,7 @@ import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import PlayCircleOutline from 'vue-material-design-icons/PlayCircleOutline.vue'
+import FlowRunSubSteps from './FlowRunSubSteps.vue'
 import { pageShellComponents } from '../pageShell.js'
 import {
 	catalogNames,
@@ -488,6 +505,7 @@ import {
 	flowVersionRetiredStatus,
 } from './flowPageHelpers.js'
 import { flowPageMethods } from './flowPageMethods.js'
+import { anySubStepFailed, subStepsByNode } from './flowRunSubSteps.js'
 
 /**
  * The failure alert's title for the step a run stopped at: with its position
@@ -532,6 +550,7 @@ export default {
 
 	components: {
 		CnStatusBadge,
+		FlowRunSubSteps,
 		...pageShellComponents,
 		PlayCircleOutline,
 	},
@@ -574,6 +593,13 @@ export default {
 		 */
 		steps() {
 			return stepRows(this.run, { ordered: this.ordered, names: this.names })
+		},
+
+		/**
+		 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+		 */
+		subSteps() {
+			return subStepsByNode(this.run)
 		},
 
 		/**
@@ -752,6 +778,21 @@ export default {
 	methods: {
 		...flowPageMethods,
 		...flowPageHelpers,
+
+		/**
+		 * The sub-steps a step recorded, and whether one of them failed.
+		 *
+		 * @param {object} step The step row.
+		 * @return {{substeps: Array<object>, omitted: object|null, failed: boolean}} The sub-steps.
+		 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+		 */
+		subStepsOf(step) {
+			const recorded = this.subSteps.get(step.nodeId) ?? { substeps: [], omitted: null }
+			return {
+				...recorded,
+				failed: anySubStepFailed(recorded.substeps) || (recorded.omitted?.failed ?? 0) > 0,
+			}
+		},
 
 		/**
 		 * Read the run, then its flow, version names, objects and tasks.
