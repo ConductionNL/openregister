@@ -89,5 +89,4 @@
 2026-12-21T03:03:42Z rn-4 end app-dossiq green:main red only #10157 pending scenarios:- perf:0 sig:2 units
 - 2026-12-21T03:03:42Z rn-4 run-end 30m reason:context-full lanes:app-dossiq
 2026-12-21T03:54:22Z rn-4 start
-2026-12-21T04:01:17Z rn-4 end app-opencatalogi green:no-reds-seen scenarios:n/a perf:0 sig:2 units (#3816)
-- 2026-12-21T04:01:17Z rn-4 run-end 33m reason:other: context budget kept short, one PR (#3816) pushed, remaining units need larger restructuring lanes:app-opencatalogi
+2026-12-21T04:01:30Z rn-4 continue app-opencatalogi (ended early by mistake)
