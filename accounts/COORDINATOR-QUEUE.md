@@ -18,3 +18,4 @@
 - 2026-12-21T08:19:42Z thematiq-css-consolidation (pool dd-7) READY thematiq#3671
 - 2026-12-21T08:37:12Z app-portaliq (pool cc-1) WITHDRAWN portaliq#4756 superseded: main already has cache-to ignore-error=true in container-image.yml
 - 2026-12-21T08:37:12Z app-portaliq (pool cc-1) WITHDRAWN portaliq#4824 superseded: PR has 0 changed files
+- 2026-12-21T09:21:09Z rn-3 run-end 39m reason:other: context budget, one app owned, next goals need a stack lanes:app-learniq
