@@ -31,3 +31,5 @@
 2026-12-21T09:50:43Z cb-2 end app-stackiq phpmd findings on stackiq#2908 cleared (ae0bf00)
 - 2026-12-21T09:50:43Z cb-2 run-end 25m reason:other: context budget; one goal batch done lanes:app-stackiq
 2026-12-21T10:38:47Z cb-2 start
+2026-12-21T10:40:33Z cb-2 end release-template-published-1221 hermiq#2527 (only stale app); template already fixed
+- 2026-12-21T10:40:33Z cb-2 run-end 17m reason:other: remaining free lanes (app-* in other repos, cov-*) each need repos outside this session's GitHub scope plus a stack; lane list taken: release-template-published-1221 lanes:release-template-published-1221
