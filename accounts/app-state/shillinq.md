@@ -360,3 +360,6 @@
 - shillinq#4096 (feature/cov-shillinq-n-z-dd6-1221 -> feature/test-coverage, non-draft): 10 scenarios linked, gate-19 1727 -> 1719. subject-cost-aggregation now fully covered (incl. the hours-to-humaniq change delta, which the gate reads for 3 scenarios: link both files); security-endpoint-guards CBS delete 403/200. All mutation-checked; full PHPUnit 15859 OK.
 - Drift: no 'cbs-submission-delete-failed' slug in CBSSubmissionController (spec scenario). Remaining security-endpoint-guards scenarios are meta/static (guard classification, 16-controller scan) and need a source-scan test.
 - Setup: bash ~/st/bin/composer-cloud.sh /home/user/shillinq (~3 min).
+
+## 2026-12-21T10:06:48Z rn-4 (sonnet), app-shillinq
+- Goal 1: main c8fd529 had 3 reds. check:schema-l10n: a duration description from db908a24 had no catalogue key (ratchet 12005 vs 12004); fixed in shillinq#4097 (feature/fix-main-green-shillinq-rn4-20261221 -> main, non-draft; en + nl source, l10n:build, ratchet back at 12004). Security (composer) and Hydra Gates gate 4 composer-audit are the twig advisory, fixed by #4095 (open, non-draft). #4085 promotion is dirty vs main (coordinator owned).
