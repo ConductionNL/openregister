@@ -31,6 +31,9 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingRunnerInterface;
+use OCA\OpenRegister\Twig\MappingLanguageExtension;
+use OCA\OpenRegister\Twig\MappingLexer;
+use OCA\OpenRegister\Twig\MappingRejected;
 use OCA\OpenRegister\Twig\MappingTwigInstaller;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\ICache;
@@ -60,6 +63,14 @@ use Twig\TemplateWrapper;
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)      $list parameter clearly indicates list processing mode
  */
 class MappingService implements MappingServiceInterface, MappingRunnerInterface {
+
+	/**
+	 * The output key of an item the mapping rejected with `fail(reason)`.
+	 *
+	 * A rejected mapping returns only `{_rejected: {reason, mapping}}`, so a
+	 * caller can tell a refused item from a mapped one without catching.
+	 */
+	public const REJECTED = '_rejected';
 
 	/**
 	 * Casts that carry an argument: prefix as written => cast type.
@@ -195,6 +206,8 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	private function createTwig(): Environment {
 		$twig = new Environment(new ArrayLoader([]), ['autoescape' => false]);
 		(new MappingTwigInstaller(mappingService: $this, mappingMapper: $this->mappingMapper))->installOn(twig: $twig);
+		$twig->addExtension(new MappingLanguageExtension());
+		$twig->setLexer(new MappingLexer(env: $twig));
 		$twig->addFunction($this->nativeValue->captureFunction());
 
 		$contributed = $this->contributedFunctions();
@@ -267,7 +280,13 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	public function executeMapping(Mapping $mapping, array $input): array {
 		$run      = new MappingRun(mapping: $mapping, input: $input);
 		$dotArray = $this->startOutput(run: $run);
-		foreach ($this->mappedValues(run: $run) as $key => $value) {
+		try {
+			$values = $this->mappedValues(run: $run);
+		} catch (MappingRejected $rejected) {
+			return [self::REJECTED => ['reason' => $rejected->reason, 'mapping' => $this->mappingLabel(mapping: $mapping)]];
+		}
+
+		foreach ($values as $key => $value) {
 			$dotArray->set($key, $value);
 		}
 
@@ -302,6 +321,38 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	}//end runMapping()
 
 	/**
+	 * Whether a rule value can name a path in the input.
+	 *
+	 * Only a string or an integer can. A list or object literal is a value, and
+	 * handing a nested one to `Dot::has()`, which reads an array as a list of
+	 * paths, threw a TypeError.
+	 *
+	 * @param mixed $value The rule value.
+	 *
+	 * @return bool True when the value may be a path.
+	 */
+	private function isInputPath(mixed $value): bool {
+		return (is_string($value) === true && $value !== '') || is_int($value) === true;
+	}//end isInputPath()
+
+	/**
+	 * The name a rejection reports for its mapping: slug, else name, else id.
+	 *
+	 * @param Mapping $mapping The mapping.
+	 *
+	 * @return string The label.
+	 */
+	private function mappingLabel(Mapping $mapping): string {
+		foreach ([$mapping->getSlug(), $mapping->getName(), (string)$mapping->getId()] as $label) {
+			if (is_string($label) === true && $label !== '') {
+				return $label;
+			}
+		}
+
+		return '';
+	}//end mappingLabel()
+
+	/**
 	 * The output a mapping starts from: empty, or for pass-through the input with dots in keys encoded.
 	 *
 	 * @param MappingRun $run The mapping recipe and its input.
@@ -317,7 +368,9 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	}//end startOutput()
 
 	/**
-	 * Render one Twig template string against a context, HTML entities decoded.
+	 * Render one Twig template string against a context.
+	 *
+	 * The text is returned as rendered: an `&amp;` in the data stays `&amp;`.
 	 *
 	 * Ported from Integriq's copy (the former OpenConnector), which renders
 	 * synchronisation endpoints with it; here it shares the mapping rules'
@@ -334,7 +387,7 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	 */
 	#[\Override]
 	public function renderTemplateString(string $template, array $context = []): string {
-		return html_entity_decode($this->getCachedTemplate(templateString: $template)->render($context));
+		return $this->getCachedTemplate(templateString: $template)->render($context);
 	}//end renderTemplateString()
 
 	/**
@@ -406,7 +459,7 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 		$values   = [];
 
 		foreach ($run->mapping->getMapping() as $key => $value) {
-			if ($dotInput->has($value) === true) {
+			if ($this->isInputPath(value: $value) === true && $dotInput->has($value) === true) {
 				$values[$key] = $dotInput->get($value);
 				continue;
 			}
@@ -435,11 +488,15 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	 * as it is, and every type under `structured()` ({@see MappingNativeValue});
 	 * any other value renders to a string.
 	 *
-	 * @return mixed The value, or the rendered text with HTML entities decoded.
+	 * @return mixed The value, or the rendered text as rendered.
 	 *
-	 * @throws Exception When the template fails to render
+	 * @throws MappingRejected When the template calls `fail(reason)`.
+	 * @throws Exception       When the template fails to render
 	 *
 	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MappingRejected::foundIn() is a stateless lookup over the error chain.
 	 */
 	private function renderRule(MappingRun $run, int|string $key): mixed {
 		$template = (string)$run->mapping->getMapping()[$key];
@@ -453,8 +510,13 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 				);
 			}
 
-			return html_entity_decode($this->getCachedTemplate(templateString: $template)->render($run->input));
+			return $this->getCachedTemplate(templateString: $template)->render($run->input);
 		} catch (Throwable $e) {
+			$rejected = MappingRejected::foundIn(error: $e);
+			if ($rejected !== null) {
+				throw $rejected;
+			}
+
 			$mappingName = $run->mapping->getName() ?? 'Unknown';
 			throw new Exception(
 				"Error for mapping: {$mappingName}, key: $key, value: $template and message: {$e->getMessage()}"
@@ -642,7 +704,11 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	}//end castToNullableBool()
 
 	/**
-	 * Decode a JSON string (HTML entities decoded first); an array passes unchanged.
+	 * Decode a JSON string; an array passes unchanged.
+	 *
+	 * The text is decoded as it is. Only text that is not JSON as it stands is
+	 * tried again with HTML entities decoded, for JSON that arrives entity-encoded
+	 * (`{&quot;a&quot;:1}`); an `&amp;` inside valid JSON stays `&amp;`.
 	 *
 	 * @param mixed $value The value.
 	 *
@@ -653,7 +719,12 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 			return $value;
 		}
 
-		return json_decode(html_entity_decode((string)$value), true);
+		$decoded = json_decode((string)$value, true);
+		if ($decoded === null && json_last_error() !== JSON_ERROR_NONE) {
+			$decoded = json_decode(html_entity_decode((string)$value), true);
+		}
+
+		return $decoded;
 	}//end castJsonToArray()
 
 	/**
@@ -988,7 +1059,8 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 		$event = new RegisterMappingFunctionsEvent(
 			reservedNames: array_merge(
 				[MappingNativeValue::CAPTURE_FUNCTION],
-				(new MappingTwigInstaller(mappingService: $this, mappingMapper: $this->mappingMapper))->functionNames()
+				(new MappingTwigInstaller(mappingService: $this, mappingMapper: $this->mappingMapper))->functionNames(),
+				array_map(static fn ($function): string => $function->getName(), (new MappingLanguageExtension())->getFunctions())
 			)
 		);
 		$events->dispatchTyped($event);
