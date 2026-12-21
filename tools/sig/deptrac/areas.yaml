@@ -7554,6 +7554,8 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/DashboardAuditReads[.]php$'
         - type: directory
+          value: 'lib/Search/Service/DashboardAuditTotals[.]php$'
+        - type: directory
           value: 'lib/Search/Service/DashboardErrorLog[.]php$'
         - type: directory
           value: 'lib/Search/Service/DashboardMappers[.]php$'

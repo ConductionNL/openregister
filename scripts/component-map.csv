@@ -2014,6 +2014,7 @@ Search/Service/Aggregation/ThresholdEvaluationService.php,131,Search,Search,Sear
 Search/Service/Aggregation/TimeseriesDateBucketValidator.php,93,Search,Search,Search/Service/Aggregation/TimeseriesDateBucketValidator.php,0,,Search
 Search/Service/Aggregation/TimeseriesRequestValidator.php,139,Search,Search,Search/Service/Aggregation/TimeseriesRequestValidator.php,0,192,Search
 Search/Service/DashboardAuditReads.php,64,Search,Search,Search/Service/DashboardAuditReads.php,0,,Search
+Search/Service/DashboardAuditTotals.php,,Search,,,,,Search
 Search/Service/DashboardErrorLog.php,11,Search,Search,Search/Service/DashboardErrorLog.php,0,,Search
 Search/Service/DashboardPeriod.php,12,Search,Search,Search/Service/DashboardPeriod.php,0,,Search
 Search/Service/DashboardScope.php,37,Search,Search,Search/Service/DashboardScope.php,0,,Search
@@ -5198,6 +5199,7 @@ Service/Sync/HarvestBatchErrors.php,,Service,,,,,Integrations
 Service/Sync/HarvestCollisions.php,,Service,,,,,Integrations
 Service/Sync/HarvestRecordSettle.php,,Service,,,,,Integrations
 Service/Sync/SourceService.php,,Service,,,,,Integrations
+Service/Sync/SourceFieldRules.php,,Service,,,,,Integrations
 Service/Sync/SourceRefused.php,,Service,,,,,Integrations
 Service/Sync/SourceHarvestFlow.php,,Service,,,,,Integrations
 Service/Sync/SyncRecordResolver.php,,Service,,,,,Integrations

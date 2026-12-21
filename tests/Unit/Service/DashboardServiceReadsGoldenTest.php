@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
  * Pins what the dashboard reads return and log, success and failure, against a recorded golden.
  *
  * @covers \OCA\OpenRegister\Search\Service\DashboardService
+ * @covers \OCA\OpenRegister\Search\Service\DashboardAuditTotals
  * @uses   \OCA\OpenRegister\Search\Service\DashboardAuditReads
  * @uses   \OCA\OpenRegister\Search\Service\DashboardErrorLog
  * @uses   \OCA\OpenRegister\Search\Service\DashboardSizes

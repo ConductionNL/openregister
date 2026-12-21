@@ -3789,6 +3789,7 @@ components:
       - ".*/lib/Search/Service/ActivityWindow[.]php"
       - ".*/lib/Search/Service/CalendarRange[.]php"
       - ".*/lib/Search/Service/DashboardAuditReads[.]php"
+      - ".*/lib/Search/Service/DashboardAuditTotals[.]php"
       - ".*/lib/Search/Service/DashboardErrorLog[.]php"
       - ".*/lib/Search/Service/DashboardMappers[.]php"
       - ".*/lib/Search/Service/DashboardPeriod[.]php"
