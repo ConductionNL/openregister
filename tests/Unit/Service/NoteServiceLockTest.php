@@ -49,6 +49,9 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\NoteService
+ * @uses \OCA\OpenRegister\Files\Service\NoteIdSweep
+ * @uses \OCA\OpenRegister\Files\Service\NotePosting
+ * @uses \OCA\OpenRegister\Files\Service\NoteMetaData
  * @uses   \OCA\OpenRegister\Files\Service\NoteTimeline
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\StoredEntity

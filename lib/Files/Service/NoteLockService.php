@@ -178,4 +178,24 @@ class NoteLockService {
 
 		return ['by' => (string)($lock['by'] ?? ''), 'at' => (string)($lock['at'] ?? '')];
 	}//end lockedBy()
+
+	/**
+	 * The lock fields a note row carries: whether it is locked, by whom (and their display name) and when.
+	 *
+	 * @param IComment $comment The comment.
+	 *
+	 * @return array{locked: bool, lockedBy: string|null, lockedByDisplayName: string|null, lockedAt: string|null}
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 */
+	public function lockFields(IComment $comment): array {
+		$lock = $this->lockedBy(comment: $comment);
+
+		return [
+			'locked' => $this->isLocked(comment: $comment),
+			'lockedBy' => $lock['by'],
+			'lockedByDisplayName' => $this->accounts?->displayNameOf(userId: $lock['by']),
+			'lockedAt' => $lock['at'],
+		];
+	}//end lockFields()
 }//end class

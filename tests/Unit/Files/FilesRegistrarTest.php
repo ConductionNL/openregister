@@ -76,6 +76,9 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 /**
  * @covers \OCA\OpenRegister\Files\FilesRegistrar
  * @uses \OCA\OpenRegister\Files\Service\NoteService
+ * @uses \OCA\OpenRegister\Files\Service\NoteIdSweep
+ * @uses \OCA\OpenRegister\Files\Service\NotePosting
+ * @uses \OCA\OpenRegister\Files\Service\NoteMetaData
  * @uses \OCA\OpenRegister\Files\Service\NoteAccounts
  * @uses \OCA\OpenRegister\Files\Service\NoteLockService
  * @uses \OCA\OpenRegister\Service\FilesServiceBindings

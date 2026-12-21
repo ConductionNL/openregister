@@ -6804,7 +6804,13 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/NoteAccounts[.]php$'
         - type: directory
+          value: 'lib/Files/Service/NoteIdSweep[.]php$'
+        - type: directory
           value: 'lib/Files/Service/NoteLockService[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NoteMetaData[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NotePosting[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteReplies[.]php$'
         - type: directory

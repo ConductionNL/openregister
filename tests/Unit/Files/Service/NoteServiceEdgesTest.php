@@ -43,6 +43,9 @@ use PHPUnit\Framework\TestCase;
  * The NoteService paths the reply, lock and version tests do not walk.
  *
  * @covers \OCA\OpenRegister\Files\Service\NoteService
+ * @uses \OCA\OpenRegister\Files\Service\NoteIdSweep
+ * @uses \OCA\OpenRegister\Files\Service\NotePosting
+ * @uses \OCA\OpenRegister\Files\Service\NoteMetaData
  * @uses   \OCA\OpenRegister\Files\Service\NoteTimeline
  * @uses   \OCA\OpenRegister\Files\Service\NoteAccounts
  * @uses   \OCA\OpenRegister\Files\Service\NoteLockService

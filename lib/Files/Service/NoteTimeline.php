@@ -54,4 +54,26 @@ final class NoteTimeline {
 		public readonly ?AudienceGroupCheckInterface $audience=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Whether the current reader may read a note, given the groups it is restricted to.
+	 *
+	 * A note without groups is everyone's who may read the object's notes.
+	 * Without the audience service nobody is a member, so a restricted note
+	 * is read by nobody rather than by everybody.
+	 *
+	 * @param array<string, mixed> $note The note as NoteService::commentToArray() returned it.
+	 *
+	 * @return boolean True when the reader may read it.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function mayReadNote(array $note): bool {
+		$groups = ($note['audienceGroups'] ?? []);
+		if ($groups === []) {
+			return true;
+		}
+
+		return $this->audience?->mayReadGroups(audience: $groups) === true;
+	}//end mayReadNote()
 }//end class
