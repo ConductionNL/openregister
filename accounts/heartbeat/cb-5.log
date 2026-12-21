@@ -30,3 +30,5 @@
 2026-12-21T09:01:33Z cb-5 end cov-decidiq-n-z looked only, remaining scenarios drift/browser-only
 - 2026-12-21T09:01:33Z cb-5 run-end 26m reason:other: free sonnet lanes checked (conduction-boards-gap needs laptop image rebuild; perf-nextcloud-vue/perf-portaliq only design-choice items; cov-decidiq-n-z only drift/browser scenarios needing a Playwright stack); remaining lanes leased or waiting lanes:conduction-boards-gap-1217,perf-nextcloud-vue,perf-portaliq,cov-decidiq-n-z
 2026-12-21T10:00:00Z cb-5 start
+2026-12-21T10:17:28Z cb-5 end app-shillinq green:main CI not red, #4085 conflict left scenarios:covered 1727->1712 perf:0 sig:0
+- 2026-12-21T10:17:28Z cb-5 run-end 25m reason:other: remaining sampled coverage specs are spec/code drift or orphan services, no safe link; PR #4098 awaits CI lanes:app-shillinq
