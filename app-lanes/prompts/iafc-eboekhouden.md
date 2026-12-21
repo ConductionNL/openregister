@@ -44,6 +44,12 @@ Ruben's only token is for Conduction's LIVE e-Boekhouden administration. A singl
 - Your PRs never contain a real token or real data. The cloud never gets the token: it is stored only on Ruben's local :8080, as the organisation credential `eboekhouden-api-token` (provider `generic-apikey`, allowedApps integriq). Use that name as the package's `credentialRef`.
 - The first live read happens on the laptop only, after the guard has merged and Ruben has said go. Write that order into the README and the PR bodies.
 
+## Overnight, 21 Dec (Ruben: "make very sure e-boekhouden is read only")
+- Open the read-only source guard as its OWN small integriq PR, first, ahead of the package.
+- Its body says exactly which methods and paths pass, and how a refusal looks.
+- Its tests include a flow edited after import that tries POST, PUT, PATCH and DELETE.
+- The coordinator merges it only after reading the guard code itself.
+
 ## Ruben's token (never handle it yourself)
 Ruben has stored the token locally (see above); there is no separate test administration. Real answers need it. Write under `## iafc-eboekhouden` in `accounts/FOR-RUBEN.md`:
 - exactly what is needed: the token, which administration, and whether a test administration exists;
