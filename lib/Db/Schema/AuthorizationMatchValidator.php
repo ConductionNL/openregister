@@ -44,6 +44,8 @@ final class AuthorizationMatchValidator {
 	 * @throws InvalidAuthorizationRuleException If an operator is unsupported or its operand malformed
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
 	public function validate(array $match, string $where): void {
 		foreach ($match as $property => $value) {
