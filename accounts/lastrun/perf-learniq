@@ -1,1 +1,1 @@
-2026-12-21T12:53:44Z cc-8 learniq#3544 +2 commits: today groups batched (counts 476->~200 ms, 196->70 queries) + timetable rooms batched (mine 362->~320 ms); both byte-identical
+2026-12-21T13:57:47Z cc-4  perf-learniq PR learniq#3548

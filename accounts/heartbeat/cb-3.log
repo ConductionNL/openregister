@@ -42,3 +42,6 @@
 2026-12-21T12:46:00Z cb-3 start
 2026-12-21T12:47:49Z cb-3 end widget-title-lines-1221 no code change, waiting on live verify
 - 2026-12-21T12:47:49Z cb-3 run-end 16m reason:other: only free sonnet lanes were laptop/live-measure bound (conduction-boards-gap, widget-title-lines) or exhausted (app-openregister, cb-1 note); no code pushed lanes:widget-title-lines-1221
+2026-12-21T13:46:00Z cb-3 start
+2026-12-21T13:48:21Z cb-3 end perf-learniq learniq#3547
+- 2026-12-21T13:48:21Z cb-3 run-end 17m reason:other: learniq push needed add_repo; ran out of safe verifiable work without a live stack lanes:perf-learniq

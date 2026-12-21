@@ -132,3 +132,5 @@
 2026-12-21T11:39:59Z rn-7 end app-openregister green:#16590 fixes 5 unit reds (CI pending) scenarios:- perf:0 sig:0
 2026-12-21T11:41:08Z rn-7 end app-openregister second pass: nothing new to unblock; computed-fields scenarios already linked
 2026-12-21T13:15:12Z rn-7 start
+2026-12-21T13:29:10Z rn-7 end thematiq-css-consolidation thematiq#3678 READY
+2026-12-21T14:01:42Z rn-7 end app-openregister green:n (phpmd 661 outside baseline, or-phpmd lanes) scenarios:- perf:0 sig:0

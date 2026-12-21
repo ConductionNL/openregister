@@ -41,3 +41,5 @@
 2026-12-21T13:14:00Z cb-7 start
 2026-12-21T13:15:14Z cb-7 end coordinator dd OUT; 2 DECIDED, 1 HANDLED
 2026-12-21T13:16:21Z cb-7 end app-openregister no change (#16572 audit clean)
+2026-12-21T13:23:02Z cb-7 end app-portaliq portaliq#4882 schema-l10n 18->0
+- 2026-12-21T13:23:02Z cb-7 run-end ~30m(sandbox clock reset mid-run, uptime 9 min; real time longer) reason:other: coordinator pass (dd OUT, 2 DECIDED + correction) and app-portaliq goal 1 done (portaliq#4882); portaliq frontend checks all green locally, goals 2-3 owned by today's cov/perf workers, goal 4 needs a fresh PHP stack that does not fit the rest of the run lanes:coordinator,app-openregister(check only),app-portaliq(#4882)

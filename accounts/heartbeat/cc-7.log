@@ -55,3 +55,5 @@
 2026-12-21T12:53:02Z cc-7 end or-phpmd-size ExcessiveClassComplexity,TooManyMethods: 2->0 on touched (ContentSearchHandler, CasePlanService; #16491)
 - 2026-12-21T12:53:02Z cc-7 run-end 37m reason:other: batch 41 pushed to openregister#16491 at 37m; the next unclaimed size classes (TMM 55-104, 1700-2600 lines) do not fit the remaining minutes and a third push would restart CI; coordinator lane lost to rn-7 at start lanes:or-phpmd-size(openregister#16491)
 2026-12-21T13:17:03Z cc-7 start
+2026-12-21T13:55:12Z cc-7 end or-phpmd-coupling CouplingBetweenObjects: 204->203 on main (AuditTrailNode 16->11, openregister#16599)
+- 2026-12-21T13:55:12Z cc-7 run-end 38m reason:other: one class pushed as #16599 at ~43m; the conflict sweep (5 PRs) was duplicated by another worker that pushed first, which cost ~10 min, and a next CBO class does not fit the minutes left lanes:or-phpmd-coupling(openregister#16599)
