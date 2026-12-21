@@ -74,3 +74,5 @@
 2026-12-21T22:55:57Z cc-1 end app-integriq green:n/a (main CI pending) scenarios:n/a perf:0 sig:0 (merged main into feature/refactoring, #4971)
 2026-12-21T23:40:53Z cc-1 start
 2026-12-21T23:41:40Z cc-1 end widget-title-lines-1221 no change, waits on live measure
+2026-12-21T23:42:23Z cc-1 end or-phpmd-size-2 no PR, queue saturated
+- 2026-12-21T23:42:23Z cc-1 run-end 22m reason:other: widget lane waits on live measure; or-phpmd lanes saturated (48 open PRs, none conflicting) lanes:widget-title-lines-1221,or-phpmd-size-2
