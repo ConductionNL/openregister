@@ -1,1 +1,1 @@
-2026-12-21T07:28:24Z rn-7 cov-decidiq-a-m: no unit-provable a-m scenario left (430 uncovered = browser + drift); drift for motion-forwarding-controls and meeting-quorum filed as QUESTION; next: Playwright stack (dd-2 recipe in app-state/decidiq.md)
+2026-12-21T11:08:30Z cc-8 decidiq#3148 8 a-m browser scenarios (838->830) + #3149 BOB phase line fix to main
