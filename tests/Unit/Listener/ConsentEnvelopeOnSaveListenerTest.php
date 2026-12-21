@@ -31,6 +31,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\ConsentEnvelopeOnSaveListener;
 use OCA\OpenRegister\Listener\ConsentPropertyEvaluation;
 use OCA\OpenRegister\Listener\ConsentSchemaProperties;
+use OCA\OpenRegister\Listener\ConsentWriteOrigin;
 use OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluator;
 use OCP\IRequest;
 use OCP\IUser;
@@ -64,7 +65,7 @@ class ConsentEnvelopeOnSaveListenerTest extends TestCase {
 
 		$this->listener = new ConsentEnvelopeOnSaveListener(
 			new ConsentSchemaProperties($this->schemaMapper),
-			new ConsentPropertyEvaluation(new ConsentEnvelopeEvaluator(), $this->userSession, $this->request),
+			new ConsentPropertyEvaluation(new ConsentEnvelopeEvaluator(), new ConsentWriteOrigin($this->userSession, $this->request)),
 			$this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Listener\ConsentEnvelopeOnSaveListener;
 use OCA\OpenRegister\Listener\ConsentPropertyEvaluation;
 use OCA\OpenRegister\Listener\ConsentSchemaProperties;
+use OCA\OpenRegister\Listener\ConsentWriteOrigin;
 use OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluator;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -58,7 +59,7 @@ class ConsentEnvelopeOnSaveOutcomesTest extends TestCase {
 		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 
-		return new ConsentEnvelopeOnSaveListener(new ConsentSchemaProperties($schemas), new ConsentPropertyEvaluation(new ConsentEnvelopeEvaluator(), $session, $request), ($logger ?? $this->createStub(LoggerInterface::class)));
+		return new ConsentEnvelopeOnSaveListener(new ConsentSchemaProperties($schemas), new ConsentPropertyEvaluation(new ConsentEnvelopeEvaluator(), new ConsentWriteOrigin($session, $request)), ($logger ?? $this->createStub(LoggerInterface::class)));
 	}//end listener()
 
 	/**
