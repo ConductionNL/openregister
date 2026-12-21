@@ -316,3 +316,6 @@
 2026-12-21T03:14:52Z rn-7 start
 2026-12-21T03:50:53Z rn-7 end app-dossiq green:no (1 red: #10157 scoring budget 705>690ms; release, mirror) scenarios:not worked perf:0 sig:~46 units
 - 2026-12-21T03:50:53Z rn-7 run-end 37m reason:other: dossiq#10163 merged mid-run, follow-up #10164 opened; stopped to keep context headroom after ~46 units in four directories lanes:app-dossiq
+2026-12-21T04:47:11Z rn-3 start
+2026-12-21T04:49:36Z rn-3 end app-integriq green:main-ci-pending scenarios:n/a perf:0 sig:0 (integriq#4970)
+- 2026-12-21T04:49:36Z rn-3 run-end 25m reason:other: short run, one small PR; session stopped early lanes:app-integriq
