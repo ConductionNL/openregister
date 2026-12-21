@@ -1026,6 +1026,7 @@ components:
       - ".*/lib/Service/Object/DraftLiveData[.]php"
       - ".*/lib/Service/Object/DraftPromoter[.]php"
       - ".*/lib/Service/Object/DraftPromotion[.]php"
+      - ".*/lib/Service/Object/DraftPromotionStore[.]php"
       - ".*/lib/Service/Object/DraftPromotionWrites[.]php"
       - ".*/lib/Service/Object/DraftRemovalFrame[.]php"
       - ".*/lib/Service/Object/DraftRemovalFrameInterface[.]php"

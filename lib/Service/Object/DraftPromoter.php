@@ -30,15 +30,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\DraftConflictException;
-use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IGroupManager;
 use Throwable;
 
@@ -57,6 +52,13 @@ class DraftPromoter {
 	public const AUDIT_ACTION = 'draft.promoted';
 
 	/**
+	 * The writes and reads of a promotion.
+	 *
+	 * @var DraftPromotionStore
+	 */
+	private readonly DraftPromotionStore $store;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DraftService         $drafts Who may touch a draft, and the merged data.
@@ -65,9 +67,10 @@ class DraftPromoter {
 	 */
 	public function __construct(
 		private readonly DraftService $drafts,
-		private readonly DraftPromotionWrites $writes,
+		DraftPromotionWrites $writes,
 		private readonly IGroupManager $groups,
 	) {
+		$this->store = new DraftPromotionStore(writes: $writes);
 	}//end __construct()
 
 	/**
@@ -90,7 +93,6 @@ class DraftPromoter {
 	public function promote(DraftVersion $draft, DraftAccess $access, bool $force=false): ObjectEntity {
 		$this->requireMayPromote(access: $access, force: $force);
 		$object = $access->object;
-		$schema = $access->schema;
 
 		$live      = self::dataOf(object: $object);
 		$conflicts = self::conflicts(delta: ($draft->getDelta() ?? []), base: $this->baseData(object: $object, draft: $draft), live: $live);
@@ -98,23 +100,11 @@ class DraftPromoter {
 			throw new DraftConflictException(conflicts: $conflicts);
 		}
 
-		return $this->inTransaction(
-			work: function () use ($draft, $object, $schema, $live, $conflicts): ObjectEntity {
-				$saved = $this->writes->objects->saveObject(
-					object: $this->drafts->merged(object: $object, draft: $draft),
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: $object->getRegister(), schema: $schema),
-						uuid: (string)$object->getUuid()
-					)
-				);
-				$this->writes->auditTrails->recordObjectEvent(
-					event: new ObjectAuditEvent(
-						object: $saved,
-						action: self::AUDIT_ACTION,
-						context: self::auditContext(draft: $draft, live: $live, conflicts: $conflicts)
-					)
-				);
-				$this->writes->draftVersions->delete(entity: $draft);
+		return $this->store->inTransaction(
+			work: function () use ($draft, $access, $live, $conflicts): ObjectEntity {
+				$saved = $this->store->save(access: $access, merged: $this->drafts->merged(object: $access->object, draft: $draft));
+				$this->store->recordPromotion(saved: $saved, context: self::auditContext(draft: $draft, live: $live, conflicts: $conflicts));
+				$this->store->deleteDraft(draft: $draft);
 				return $saved;
 			}
 		);
@@ -140,35 +130,6 @@ class DraftPromoter {
 			throw new NotAuthorizedException(message: 'Only an administrator may promote a draft over conflicting changes.');
 		}
 	}//end requireMayPromote()
-
-	/**
-	 * Run the promotion's writes in one transaction.
-	 *
-	 * A hook refuses before the object is written; what the refusing hook
-	 * stored itself (a held change) is kept, so that refusal commits. The
-	 * draft stays then. Any other failure rolls everything back.
-	 *
-	 * @param callable(): ObjectEntity $work The writes.
-	 *
-	 * @return ObjectEntity The saved object.
-	 *
-	 * @throws Throwable What the writes refuse with.
-	 */
-	private function inTransaction(callable $work): ObjectEntity {
-		$this->writes->db->beginTransaction();
-		try {
-			$saved = $work();
-			$this->writes->db->commit();
-		} catch (HookStoppedException $stopped) {
-			$this->writes->db->commit();
-			throw $stopped;
-		} catch (Throwable $failure) {
-			$this->writes->db->rollBack();
-			throw $failure;
-		}
-
-		return $saved;
-	}//end inTransaction()
 
 	/**
 	 * The fields the draft and the published object both changed, to different values.
@@ -258,12 +219,8 @@ class DraftPromoter {
 	 * @return array<string, mixed>|null
 	 */
 	private function dataAtVersion(ObjectEntity $object, string $version): ?array {
-		try {
-			$atBase = $this->writes->auditTrails->revertObjectWith(
-				identifier: clone $object,
-				options: new RevertOptions(until: $version, overwriteVersion: true)
-			);
-		} catch (Throwable) {
+		$atBase = $this->store->objectAtVersion(object: $object, version: $version);
+		if ($atBase === null) {
 			return null;
 		}
 

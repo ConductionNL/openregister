@@ -2020,6 +2020,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/DraftPromotion[.]php$'
         - type: directory
+          value: 'lib/Service/Object/DraftPromotionStore[.]php$'
+        - type: directory
           value: 'lib/Service/Object/DraftPromotionWrites[.]php$'
         - type: directory
           value: 'lib/Service/Object/DraftRemovalFrame[.]php$'
