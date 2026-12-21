@@ -16,41 +16,43 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\AnonymousEvaluationContextInterface;
 use OCA\OpenRegister\Service\AnonymousEvaluationContext;
+use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use RuntimeException;
 
 /**
- * The scope is a static marker: active inside run(), released after, and it
+ * The scope is a request-wide marker: active inside run(), released after, and it
  * outranks the system-operation scope while it is active (WOO-578).
  */
 class AnonymousEvaluationContextTest extends TestCase {
 
 
 	public function testInactiveByDefault(): void {
-		$this->assertFalse(AnonymousEvaluationContext::isActive());
+		$this->assertFalse((new AnonymousEvaluationContext())->isActive());
 	}//end testInactiveByDefault()
 
 
 	public function testActiveInsideRunAndReleasedAfter(): void {
 		$observed = null;
-		$result = AnonymousEvaluationContext::run(
+		$result = (new AnonymousEvaluationContext())->run(
 			function () use (&$observed) {
-				$observed = AnonymousEvaluationContext::isActive();
+				$observed = (new AnonymousEvaluationContext())->isActive();
 				return 'done';
 			}
 		);
 		$this->assertTrue($observed);
 		$this->assertSame('done', $result);
-		$this->assertFalse(AnonymousEvaluationContext::isActive());
+		$this->assertFalse((new AnonymousEvaluationContext())->isActive());
 	}//end testActiveInsideRunAndReleasedAfter()
 
 
 	public function testScopeReleasedOnException(): void {
 		try {
-			AnonymousEvaluationContext::run(
+			(new AnonymousEvaluationContext())->run(
 				function (): void {
 					throw new RuntimeException('boom');
 				}
@@ -59,20 +61,20 @@ class AnonymousEvaluationContextTest extends TestCase {
 		} catch (RuntimeException $e) {
 			$this->assertSame('boom', $e->getMessage());
 		}
-		$this->assertFalse(AnonymousEvaluationContext::isActive());
+		$this->assertFalse((new AnonymousEvaluationContext())->isActive());
 	}//end testScopeReleasedOnException()
 
 
 	public function testNestedScopesCompose(): void {
 		$afterInner = null;
-		AnonymousEvaluationContext::run(
+		(new AnonymousEvaluationContext())->run(
 			function () use (&$afterInner): void {
-				AnonymousEvaluationContext::run(static fn (): bool => true);
-				$afterInner = AnonymousEvaluationContext::isActive();
+				(new AnonymousEvaluationContext())->run(static fn (): bool => true);
+				$afterInner = (new AnonymousEvaluationContext())->isActive();
 			}
 		);
 		$this->assertTrue($afterInner, 'the outer scope must survive the inner one');
-		$this->assertFalse(AnonymousEvaluationContext::isActive());
+		$this->assertFalse((new AnonymousEvaluationContext())->isActive());
 	}//end testNestedScopesCompose()
 
 
@@ -86,7 +88,7 @@ class AnonymousEvaluationContextTest extends TestCase {
 		$afterAnonymous = null;
 		(new SystemOperationContext())->run(
 			function () use (&$insideBoth, &$afterAnonymous): void {
-				AnonymousEvaluationContext::run(
+				(new AnonymousEvaluationContext())->run(
 					function () use (&$insideBoth): void {
 						$insideBoth = (new SystemOperationContext())->isActive();
 					}
@@ -101,8 +103,11 @@ class AnonymousEvaluationContextTest extends TestCase {
 
 	/**
 	 * The hard requirement of WOO-578: nothing in a request can switch this on
-	 * or off. The scope has exactly two public entry points, both static, and
-	 * neither takes a value — there is no setter a query key could be mapped to.
+	 * or off. The scope has exactly two public entry points and neither takes a
+	 * value, and the constructor takes none either: there is no setter a query
+	 * key could be mapped to.
+	 *
+	 * @return void
 	 */
 	public function testTheScopeHasNoSettableSurface(): void {
 		$reflection = new ReflectionClass(AnonymousEvaluationContext::class);
@@ -112,24 +117,40 @@ class AnonymousEvaluationContextTest extends TestCase {
 		);
 		sort($public);
 		$this->assertSame(['isActive', 'run'], $public);
-		$this->assertFalse($reflection->getConstructor()?->isPublic() ?? true, 'not instantiable');
+		$this->assertSame(0, ($reflection->getConstructor()?->getNumberOfParameters() ?? 0), 'nothing to configure');
+		$this->assertSame([], $reflection->getProperties(\ReflectionProperty::IS_PUBLIC));
 	}//end testTheScopeHasNoSettableSurface()
 
 	/**
-	 * A static scope: its constructor is private, so it cannot be built from
-	 * outside, and running it on a bare instance does nothing.
+	 * Callers read the scope through the instance API only, and the class is
+	 * bound to its Kernel contract.
 	 *
 	 * @return void
 	 */
-	public function testItIsAStaticScopeThatCannotBeConstructed(): void {
+	public function testItIsAnInstanceApiBoundToItsContract(): void {
 		$reflection = new ReflectionClass(AnonymousEvaluationContext::class);
-		$constructor = $reflection->getConstructor();
-		$this->assertNotNull($constructor);
-		$this->assertTrue($constructor->isPrivate());
-		$this->assertNull($constructor->invoke($reflection->newInstanceWithoutConstructor()));
+		$this->assertFalse($reflection->getMethod('run')->isStatic());
+		$this->assertFalse($reflection->getMethod('isActive')->isStatic());
+		$this->assertTrue($reflection->implementsInterface(AnonymousEvaluationContextInterface::class));
+		$this->assertSame(
+			AnonymousEvaluationContext::class,
+			ContractBindings::BINDINGS[AnonymousEvaluationContextInterface::class] ?? null
+		);
+	}//end testItIsAnInstanceApiBoundToItsContract()
 
-		$this->expectException(\Error::class);
-		$this->expectExceptionMessage('private OCA\OpenRegister\Service\AnonymousEvaluationContext::__construct()');
-		new AnonymousEvaluationContext();
-	}//end testItIsAStaticScopeThatCannotBeConstructed()
+	/**
+	 * The depth belongs to the request, not to an instance: a scope opened
+	 * through one instance is visible through any other, and closes for all.
+	 *
+	 * @return void
+	 */
+	public function testTwoInstancesShareTheRequestScope(): void {
+		$opener = new AnonymousEvaluationContext();
+		$reader = new AnonymousEvaluationContext();
+
+		$inside = $opener->run(static fn (): bool => $reader->isActive());
+
+		$this->assertTrue($inside);
+		$this->assertFalse($reader->isActive());
+	}//end testTwoInstancesShareTheRequestScope()
 }//end class

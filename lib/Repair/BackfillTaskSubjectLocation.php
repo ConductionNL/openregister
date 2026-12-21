@@ -143,7 +143,7 @@ class BackfillTaskSubjectLocation implements IRepairStep {
 				return null;
 			}
 
-			$backfill = TaskSubjectLocationBackfill::load(db: $db, locator: $locator);
+			$backfill = (new TaskSubjectLocationBackfill(db: $db, locator: $locator))->loadUnlocated();
 		} catch (Throwable $e) {
 			$output->info('Task subject location backfill skipped: ' . $e->getMessage());
 			return null;

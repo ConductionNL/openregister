@@ -310,10 +310,10 @@ class ObjectsTool extends AbstractTool {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function getObject(string $id): array {
-		$object = WriteCause::asLookup(fn () => $this->objectService->find(id: $id));
+		$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $id));
 		if ($object === null) {
 			throw new RuntimeException("Object with id {$id} not found.");
 		}
@@ -413,11 +413,11 @@ class ObjectsTool extends AbstractTool {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function updateObject(string $id, array $data): array {
 		// Get existing object.
-		$existingObject = WriteCause::asLookup(fn () => $this->objectService->find($id));
+		$existingObject = (new WriteCause())->asLookup(fn () => $this->objectService->find($id));
 
 		// Merge new data with existing data.
 		$mergedData = array_merge(
@@ -459,10 +459,10 @@ class ObjectsTool extends AbstractTool {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function deleteObject(string $id): array {
-		$object = WriteCause::asLookup(fn () => $this->objectService->find(id: $id));
+		$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $id));
 		if ($object === null) {
 			throw new RuntimeException("Object with id {$id} not found.");
 		}

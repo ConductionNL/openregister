@@ -393,6 +393,21 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 	}//end jsonSerialize()
 
 	/**
+	 * A new entity of this class hydrated from one database row, reached through an instance.
+	 *
+	 * Same as Nextcloud's Entity::fromRow(), for callers that should not reach the class statically.
+	 *
+	 * @param array<string, mixed> $row The row, keyed by column.
+	 *
+	 * @return static A new entity holding the row.
+	 *
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 */
+	public function withRow(array $row): static {
+		return static::fromRow(row: $row);
+	}//end withRow()
+
+	/**
 	 * Who the view is and who holds it.
 	 *
 	 * @return array<string, mixed> The identity part of the serialised view.

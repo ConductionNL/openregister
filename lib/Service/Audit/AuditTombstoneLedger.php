@@ -64,7 +64,7 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	private const AUDIT_TABLE = 'openregister_audit_trails';
 
 	/**
-	 * The ledger's genesis seed; versioned together with the entry form in entryJson().
+	 * The ledger's genesis seed; versioned together with the entry form in TombstoneEntryLinks::entryJson().
 	 */
 	private const GENESIS_SEED = 'openregister-tombstone-ledger-v1';
 
@@ -89,6 +89,13 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	private const WINDOW = 500;
 
 	/**
+	 * Links ledger entries onto each other and reads them back from rows.
+	 *
+	 * @var TombstoneEntryLinks
+	 */
+	private readonly TombstoneEntryLinks $links;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection    $db              The database connection.
@@ -100,8 +107,9 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 		private readonly IDBConnection $db,
 		private readonly ILockingProvider $lockingProvider,
 		private readonly IAppConfig $appConfig,
-		private readonly ?AuditChainKey $chainKey = null,
+		?AuditChainKey $chainKey = null,
 	) {
+		$this->links = new TombstoneEntryLinks(chainKey: $chainKey);
 	}//end __construct()
 
 	/**
@@ -321,7 +329,7 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 * @return array{previousHash: string, seenKeyed: bool, verified: int, unkeyed: int, brokenAt: int|null}
 	 */
 	private function verifyEntry(array $walk, array $row): array {
-		$keyed = self::isTrue(value: ($row['keyed'] ?? false));
+		$keyed = $this->links->isKeyed(row: $row);
 		if ($this->breaksChain(walk: $walk, row: $row, keyed: $keyed) === true) {
 			$walk['brokenAt'] = (int)$row['id'];
 			return $walk;
@@ -349,10 +357,10 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 */
 	private function breaksChain(array $walk, array $row, bool $keyed): bool {
 		$downgraded = ($keyed === false && $walk['seenKeyed'] === true);
-		$unverifiable = ($keyed === true && $this->canKey() === false);
+		$unverifiable = ($keyed === true && $this->links->canKey() === false);
 		return $downgraded === true || $unverifiable === true
 			|| (string)$row['previous_hash'] !== $walk['previousHash']
-			|| $this->link(previousHash: $walk['previousHash'], entry: self::entryOf(row: $row), keyed: $keyed) !== (string)$row['hash'];
+			|| $this->links->link(previousHash: $walk['previousHash'], entry: $this->links->entryOf(row: $row), keyed: $keyed) !== (string)$row['hash'];
 	}//end breaksChain()
 
 	/**
@@ -386,13 +394,13 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 */
 	private function chain(array $fresh, string $reason): int {
 		$previousHash = $this->headHash();
-		$keyed = $this->canKey();
+		$keyed = $this->links->canKey();
 		$purgedAt = gmdate('Y-m-d H:i:s');
 		$appended = 0;
 
 		foreach ($fresh as $auditId => $auditHash) {
 			$entry = ['auditHash' => $auditHash, 'auditId' => (int)$auditId, 'purgedAt' => $purgedAt, 'reason' => $reason];
-			$hash = $this->link(previousHash: $previousHash, entry: $entry, keyed: $keyed);
+			$hash = $this->links->link(previousHash: $previousHash, entry: $entry, keyed: $keyed);
 			$this->insertEntry(entry: $entry, keyed: $keyed, previousHash: $previousHash, hash: $hash);
 			$previousHash = $hash;
 			$appended++;
@@ -424,93 +432,6 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 		]);
 		$qb->executeStatement();
 	}//end insertEntry()
-
-	/**
-	 * The link of one entry onto the one before it.
-	 *
-	 * @param string               $previousHash The previous entry's link, or the genesis hash.
-	 * @param array<string, mixed> $entry        The entry.
-	 * @param bool                 $keyed        Whether to HMAC under the chain key.
-	 *
-	 * @return string The hex digest.
-	 */
-	private function link(string $previousHash, array $entry, bool $keyed): string {
-		$data = $previousHash . self::entryJson(entry: $entry);
-		if ($keyed === true && $this->chainKey !== null) {
-			return $this->chainKey->hmac(data: $data);
-		}
-
-		return hash('sha256', $data);
-	}//end link()
-
-	/**
-	 * The canonical form of an entry: sorted keys, no whitespace.
-	 *
-	 * @param array<string, mixed> $entry The entry.
-	 *
-	 * @return string
-	 */
-	private static function entryJson(array $entry): string {
-		$canonical = [
-			'auditHash' => (string)$entry['auditHash'],
-			'auditId' => (int)$entry['auditId'],
-			'purgedAt' => (string)$entry['purgedAt'],
-			'reason' => (string)$entry['reason'],
-		];
-
-		return (string)json_encode($canonical, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-	}//end entryJson()
-
-	/**
-	 * The entry a ledger row records.
-	 *
-	 * @param array<string, mixed> $row The ledger row.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function entryOf(array $row): array {
-		return [
-			'auditHash' => $row['audit_hash'],
-			'auditId' => $row['audit_id'],
-			'purgedAt' => self::dateText(value: $row['purged_at']),
-			'reason' => $row['reason'],
-		];
-	}//end entryOf()
-
-	/**
-	 * A stored datetime as `Y-m-d H:i:s`, whatever shape the driver returns.
-	 *
-	 * @param mixed $value The column value.
-	 *
-	 * @return string
-	 */
-	private static function dateText(mixed $value): string {
-		if ($value instanceof \DateTimeInterface) {
-			return $value->format('Y-m-d H:i:s');
-		}
-
-		return substr((string)$value, 0, 19);
-	}//end dateText()
-
-	/**
-	 * Whether a boolean column value is true, whatever shape the driver returns.
-	 *
-	 * @param mixed $value The column value.
-	 *
-	 * @return bool
-	 */
-	private static function isTrue(mixed $value): bool {
-		return in_array($value, [true, 1, '1', 't', 'true'], true);
-	}//end isTrue()
-
-	/**
-	 * Whether new links are keyed: the audit chain is keyed.
-	 *
-	 * @return bool
-	 */
-	private function canKey(): bool {
-		return $this->chainKey !== null && $this->chainKey->keyedFrom() !== null;
-	}//end canKey()
 
 	/**
 	 * The ledger's genesis hash.
