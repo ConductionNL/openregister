@@ -410,7 +410,6 @@
 - Next PHP candidates (3+ params or complex, not in #10120): CaseDeadlineMirror::followInstance/followIncoming/write, CaseTypeListColumns::setShown (3 params), RepointFieldInspectionTemplates::repointAll (3 params), PortalStarts::action, DisclosureSources::ask, StatusTypeUniqueNameListener::inspect, ApplicantTermNoteListener::translations, ExternalInspectionRunController::assign, TermijnController::create, FileRestrictionAdmitListener::handle (needs a typed event first), DocumentJoinHomingListener::homeRecordWithNewFile. Check open PRs' files first (gh api pulls/<n>/files).
 
 ## cov claims
-- 2026-12-21T07:28Z dd-3 cov-dossiq-a-m: beschikking-generatie, consultation-management, case-types, kcc-klantcontact-integratie, document-zaakdossier
 - 2026-12-20T21:05Z cb-5 cov-dossiq-a-m: starting (specs to be listed)
 - 2026-12-20T19:35Z cc-8 cov-dossiq-a-m: case-search-via-or-unified-search, case-page, dossiq-app-scaffold, dossiq-sociaal-domein-wmo, besluitvorming-workflow
 
@@ -700,3 +699,9 @@
 - Goal 4: dossiq#10182 (feature/refactor-units-dossiq-1221-cb8 -> feature/refactoring, non-draft): 21 more Email units to <=15 NLOC (MailEntityValues x3, ConnectedMailFiling x3, OutboundCaseMail x2, SavedMailImport x2, SentMailRecorder, MailMessageSource x2, MessageThreadReader, InboundMessage, CaseEmailMatchPreferences, MailServices, OwnNotificationLoopFilter, CaseNumberRecognizer, NextcloudMailGateway::draftRow, MailSourceReader, InboundMailIntake x3). No overlap with #10181. Email now has only NextcloudMailGateway::__construct over the bound. 25 mutants, 23 caught after 4 new assertions. Full unit 24097, 19 sandbox failures.
 - TRAP: InboundMailIntake is at PHPMD CouplingBetweenObjects 13 (the limit): a `Generator` return type made it 14; use `iterable`.
 - TRAP: processBatch's skip check must stay lazy (generator), or a uid twice in one batch is logged twice (pinned by testAUidTwiceInOneBatchIsLoggedOnce).
+
+## 2026-12-21T07:47Z dd-3 (opus), cov-dossiq-a-m
+- dossiq#10183 (feature/cov-dossiq-a-m-1221-dd3 -> feature/test-coverage, non-draft, head 8c51c781): 71 a-m scenarios, a-m uncovered 1511 -> 1440 (app 2578 -> 2507). 7 new mutation-checked tests (transfer reject 403, beschikking draft/approved not frozen, dispatch writable when frozen, signed->archived refused, unlink keeps doc + other join, setup load without body, triage custodian+text rule). Full tests/Unit 24080, 19 sandbox failures (known set).
+- NEW CHEAP PASSES (not exhausted yet): (a) Playwright tests that carry `@spec ...#slug` but no `// @e2e` anchor (found 4); (b) vitest: quoted THEN strings ("...") found in tests/vitest/*.spec.js -- about 230 hits over a-m, roughly 1 in 3 is a full match (declaration reads, board labels); (c) vitest it() names vs slug overlap. npm ci --ignore-scripts takes 20 s here, so vitest is cheap to run.
+- Spec/code disagree (not linked): beschikking invalid-transition 409 lists no allowed states; substantive-edit 409 message names no correction; lhs-decision-table expects enabled:false but migrator writes none; case-hours layout position stale; case-management KPI/demo-seed task scenarios declared false in the spec itself.
+- 2026-12-21T07:50:04Z dd-3 (app-dossiq) dossiq#10181 MERGED into feature/refactoring (Queue remainder + 27 Email units)

@@ -477,7 +477,7 @@
 - 2026-12-21T04:17:31Z dd-3 (perf-portaliq) portaliq#4838 MERGED 04:17Z into feature/performance
 
 ## cov claims
-- cc-8 cov-portaliq-n-z 2026-12-21T07:46Z: portal-notifications-and-preferences, portal-page-designer, portaliq-cms
+- cc-8 cov-portaliq-n-z 2026-12-21T07:50Z: portal-broker-envelope-login, portaliq-leaf-integrations, portal-notifications-and-preferences
 
 ## 2026-12-21T04:30:37Z dd-2 (opus), cov-portaliq-n-z
 - portaliq#4841 (feature/cov-portaliq-n-z-1221-dd2 -> feature/test-coverage, non-draft): 40 n-z scenarios linked with `@e2e exclude covered by <test> (phpunit|node)` after running each test green: report-without-an-account 12, supplier-portal 4, portal-notifications-and-preferences 7, site-chrome 5, site-look 2, portaliq-cms 3, portal-mijn-page-grid 7. Gate-19 uncovered 622 -> 582 (n-z 534 -> 494). Full PHPUnit (8770) and check:specs green.
@@ -520,3 +520,6 @@
 - Goal 2: portaliq#4860 (feature/cov-portaliq-1221-cc7 -> feature/test-coverage, non-draft): portal-form-data 4 scenarios: Someone else's installation (new AccountRecordChoicesTest case through PortalFormValidator), The connection is down + Ownership from the Kadaster (new tests/form-step-fetch-down.spec.mjs mounting IntakeFormBlock, in check:form-step-fetch), A new housing type (PortalReferenceListsTest TTL <= 1 h). All mutation-checked; full PHPUnit 8865 green; gate-113 0 unresolved.
 - TRAP: before tagging, grep tests/e2e for '// @e2e <spec>::<slug>' anchors; a BSN elfproef + forged person were already anchored (I tagged then untagged them).
 - portal-form-data left: 'Moving with the family' (Then 'names the three': submissions store BRP refs, the summary withholds familyMembers; needs Playwright or a spec reading). Also portaliq#4859 (PtOrder config) from portal-boards-commonground-1220.
+- 2026-12-21T07:48:00Z cc-7 addendum: #4860 grew to 8 scenarios: + A federated row names its peer (new tests/search-row-source.spec.mjs in check:node-specs-rest), A backend without ranking (linked to federated-search.spec.mjs), A resident signed in at substantial (ContentControllerTest), The switch offers only the portal's languages (language-nav.spec.mjs). Full PHPUnit 8866 + check:specs green.
+- DRIFT (not linked): portaliq-cms 'An anonymous caller on a DigiD portal' says the answer 'says the trust is insufficient'; PublicContentGate deliberately answers no-session with 401 authentication_required (403 insufficient_trust only for a real session below the floor). Spec text should change.
+- Uncovered remainder is mostly browser-only (board renders, KVK/school/Den Haag looks, PDF/CSV preview, subject count search) -> Playwright stack.

@@ -981,3 +981,9 @@
 2026-12-21T07:36:27Z dd-8 end portal-boards-conduction-1220 released (next step written in lastrun)
 2026-12-21T07:40:07Z dd-1 end app-openregister green:n (main reds owned by open PRs) scenarios:1178->1164 perf:0 sig:0 (#16573)
 - 2026-12-21T07:43:24Z dd-1 run-end 28m reason:context-full (one long app-openregister coverage pass: 3 pushes on #16573, 14 scenarios, notes in app-state; remaining OR scenarios mostly drift/browser) lanes:app-openregister(#16573),5 waiting files refreshed
+2026-12-21T07:48:11Z dd-4 end cov-integriq-a-m scenarios:197->187
+- 2026-12-21T07:48:29Z dd-4 run-end 14m reason:context-full (lane pushed and recorded; three test batches, a second lane would start a fresh setup on a nearly full context) lanes:cov-integriq-a-m
+2026-12-21T07:48:58Z dd-6 start
+2026-12-21T07:50:13Z dd-3 end cov-dossiq-a-m scenarios:1511->1440 dossiq#10183
+- 2026-12-21T07:50:13Z dd-3 run-end 23m reason:context-full lanes:cov-dossiq-a-m
+2026-12-21T07:56:06Z dd-7 start

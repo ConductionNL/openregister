@@ -365,3 +365,7 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - pipelinq#5460 (feature/refactor-units-pipelinq-1221-cb3 -> feature/refactoring, non-draft): ChatAssistant::ask and WebChatAssistantTurn::answer split. 103 WebChat tests, phpcs/phpmd clean.
 - NEXT units: WebChatStore::rows/save, JourneyActionNode::subjectsOf (probably under limit), Application::boot.
 - 2026-12-21T07:04:34Z cb-3: also WebChatStore::rows/save split, pushed onto #5460 (103 tests, phpcs/phpmd clean). NEXT: Application::boot.
+
+## 2026-12-21T07:48:11Z cb-3 (sonnet, app-pipelinq), goal 4
+- Goal 1: main 4e9e2627 no failed checks; #5452 promotion dirty (coordinator owned, held), rest mergeable.
+- pipelinq#5460: Application::boot initial-state block moved to provideInitialStates (e4246aa). php -l only; no vendor in this run, CI runs the tests. The units list from earlier notes is now empty except 3-param/interface-bound ones.
