@@ -76,3 +76,4 @@
 - 2026-12-21T01:51:30Z rn-8 run-end 29m reason:context-full (two app lanes worked; all work pushed and noted in app-state) lanes:app-learniq,app-versioniq
 2026-12-21T03:22:06Z rn-8 start
 2026-12-21T03:23:23Z rn-8 end perf-learniq LOOKED, waits on nc-vue#3634 build (perf-nextcloud-vue)
+2026-12-21T03:36:24Z rn-8 end perf-learniq items 1/4 PR nextcloud-vue#3634 (built, READY; live A/B after release)

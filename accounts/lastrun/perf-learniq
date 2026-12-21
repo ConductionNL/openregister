@@ -1,1 +1,1 @@
-2026-12-21T03:23:23Z rn-8 LOOKED: only open lever is nc-vue#3634, left to perf-nextcloud-vue (cb-8 leased 03:20Z) to avoid double build
+2026-12-21T03:36:24Z rn-8 BUILT nc-vue#3634 a482baf68 (fkResolve batched per tick), READY queued; live seeded A/B of Enrolments waits on a dev release carrying it
