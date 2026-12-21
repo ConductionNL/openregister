@@ -64,6 +64,9 @@ use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\SharedMasterDataHolders
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MultitenancySettings
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\DefaultOrganisationLookup
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler

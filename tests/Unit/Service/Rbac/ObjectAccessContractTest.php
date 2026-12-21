@@ -104,6 +104,9 @@ use Stringable;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\SharedMasterDataHolders
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MultitenancySettings
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\DefaultOrganisationLookup
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicReadTable

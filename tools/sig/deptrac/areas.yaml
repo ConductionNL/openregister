@@ -860,6 +860,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/DateHistogramUnion[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/DefaultOrganisationLookup[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/DeferredChange[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/DeferredChangeEvents[.]php$'
@@ -1196,6 +1198,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MultiSchemaSearch[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MultitenancySettings[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/NestedPathFilter[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/NestedPathTarget[.]php$'
@@ -1273,6 +1277,8 @@ deptrac:
           value: 'lib/Db/MagicMapper/SearchTermRun[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/SearchedProperty[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/SharedMasterDataHolders[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/SlugBackfillCursor[.]php$'
         - type: directory

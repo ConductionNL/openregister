@@ -61,6 +61,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
+ * @uses \OCA\OpenRegister\Db\MagicMapper\SharedMasterDataHolders
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MultitenancySettings
+ * @uses \OCA\OpenRegister\Db\MagicMapper\DefaultOrganisationLookup
  * @uses \OCA\OpenRegister\Service\Query\PropertyReadGuard
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowAccess
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilter

@@ -57,6 +57,9 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
+ * @uses \OCA\OpenRegister\Db\MagicMapper\SharedMasterDataHolders
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MultitenancySettings
+ * @uses \OCA\OpenRegister\Db\MagicMapper\DefaultOrganisationLookup
  * @covers \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeCondition
  * @covers \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeMembership
  * @covers \OCA\OpenRegister\Db\MagicMapper\DeletedLens

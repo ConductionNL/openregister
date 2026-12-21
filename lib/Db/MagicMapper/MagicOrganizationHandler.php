@@ -39,13 +39,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Service\AnonymousEvaluationContext;
 use OCA\OpenRegister\Service\OrganisationContext;
-use OCA\OpenRegister\Service\DeclaredPair;
-use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
-use OCA\OpenRegister\Service\TenancyCollaborators;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -64,18 +60,25 @@ use OCA\OpenRegister\Service\SystemOperationContext;
 class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 
 	/**
-	 * Whether the Default Organisation was looked up already (once per instance).
+	 * The configured Default Organisation, read once.
 	 *
-	 * @var bool
+	 * @var DefaultOrganisationLookup
 	 */
-	private bool $defaultOrgRead = false;
+	private readonly DefaultOrganisationLookup $defaultOrganisation;
 
 	/**
-	 * The Default Organisation's UUID, once looked up.
+	 * The instance's multitenancy settings: admin override and SaaS mode.
 	 *
-	 * @var string|null
+	 * @var MultitenancySettings
 	 */
-	private ?string $defaultOrgUuid = null;
+	private readonly MultitenancySettings $settings;
+
+	/**
+	 * The shared master data holders a caller's organisations are widened by.
+	 *
+	 * @var SharedMasterDataHolders
+	 */
+	private readonly SharedMasterDataHolders $sharedHolders;
 
 	/**
 	 * Constructor for MagicOrganizationHandler.
@@ -87,10 +90,13 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 */
 	public function __construct(
 		private readonly MagicMapperIdentity $identity,
-		private readonly IAppConfig $appConfig,
+		IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->defaultOrganisation = new DefaultOrganisationLookup(container: $container, logger: $logger);
+		$this->settings            = new MultitenancySettings(appConfig: $appConfig, logger: $logger);
+		$this->sharedHolders       = new SharedMasterDataHolders(container: $container, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -265,27 +271,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
 	public function defaultOrganisation(): ?string {
-		if ($this->defaultOrgRead === true) {
-			return $this->defaultOrgUuid;
-		}
-
-		$this->defaultOrgRead = true;
-		try {
-			$organisations = $this->container->get(OrganisationMapperInterface::class);
-			if (($organisations instanceof OrganisationMapperInterface) === true) {
-				$uuid = $organisations->getDefaultOrganisationFromConfig();
-				if (is_string($uuid) === true && $uuid !== '') {
-					$this->defaultOrgUuid = $uuid;
-				}
-			}
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: '[MagicOrganizationHandler] Default Organisation unreadable; shipped configuration not admitted',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-		}
-
-		return $this->defaultOrgUuid;
+		return $this->defaultOrganisation->uuid();
 	}//end defaultOrganisation()
 
 	/**
@@ -362,7 +348,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 * @return bool True when every row is visible.
 	 */
 	private function bypassesBoundary(bool $adminBypassEnabled, bool $isAdmin): bool {
-		return $adminBypassEnabled === true && $isAdmin === true && $this->adminBypassAllowed() === true;
+		return $adminBypassEnabled === true && $isAdmin === true && $this->settings->adminBypassAllowed() === true;
 	}//end bypassesBoundary()
 
 	/**
@@ -399,7 +385,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 
 		return [
 			'mode' => $this->scopedMode(isAdmin: $isAdmin),
-			'uuids' => $this->withSharedHolders(orgUuids: $activeOrgUuids, table: $table),
+			'uuids' => $this->sharedHolders->widen(orgUuids: $activeOrgUuids, table: $table),
 		];
 	}//end activeOrganizationScope()
 
@@ -434,20 +420,6 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	}//end scopedMode()
 
 	/**
-	 * The caller's organisations widened by the shared master data holders of the table.
-	 *
-	 * @param array<int, string>     $orgUuids The caller's organisation and its parents.
-	 * @param OrganisationScopeTable $table    The table being read.
-	 *
-	 * @return array<int, string> The organisation UUIDs, without duplicates.
-	 */
-	private function withSharedHolders(array $orgUuids, OrganisationScopeTable $table): array {
-		$sharedHolders = $this->sharedHolders(table: $table, consumerOrgUuids: $orgUuids);
-
-		return array_values(array_unique(array_merge($orgUuids, $sharedHolders)));
-	}//end withSharedHolders()
-
-	/**
 	 * The organisation scope inside an organisation context.
 	 *
 	 * @param OrganisationScopeTable $table The table being read, for shared master data.
@@ -464,83 +436,9 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 
 		return [
 			'mode' => self::SCOPE_IN,
-			'uuids' => $this->withSharedHolders(orgUuids: $orgUuids, table: $table),
+			'uuids' => $this->sharedHolders->widen(orgUuids: $orgUuids, table: $table),
 		];
 	}//end contextOrganizationScope()
-
-	/**
-	 * Whether an admin with the bypass enabled may read every organisation.
-	 *
-	 * In SaaS mode the organisation boundary is never bypassed.
-	 *
-	 * @return bool True outside SaaS mode.
-	 */
-	private function adminBypassAllowed(): bool {
-		if ($this->isSaasModeEnabled() === true) {
-			$this->logger->debug(
-				message: '[MagicOrganizationHandler] SaaS mode active — admin bypass disabled for org boundary',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return false;
-		}
-
-		return true;
-	}//end adminBypassAllowed()
-
-	/**
-	 * The holder organisations whose rows in ONE register+schema pair the caller may read.
-	 *
-	 * Resolved lazily through the container, the same way this class already
-	 * reaches OrganisationService, and failing to an empty list: a resolver
-	 * that cannot answer must cost a consumer its shared rows, never hand
-	 * anybody a row nobody declared them a consumer of.
-	 *
-	 * @param OrganisationScopeTable $table            The register+schema pair being read.
-	 * @param array<int, string>     $consumerOrgUuids The caller's organisation and its parents.
-	 *
-	 * @return array<int, string> The holder UUIDs to widen by.
-	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
-	 */
-	private function sharedHolders(OrganisationScopeTable $table, array $consumerOrgUuids): array {
-		if ($table->isNamed() === false) {
-			return [];
-		}
-
-		$resolver = $this->sharedMasterDataResolver();
-		if ($resolver === null) {
-			return [];
-		}
-
-		return $resolver->holdersForResource(
-			pair: new DeclaredPair(registerId: $table->registerId, schemaId: $table->schemaId),
-			consumerOrgUuids: $consumerOrgUuids
-		);
-
-	}//end sharedHolders()
-
-	/**
-	 * The shared master data resolver, or null when the container cannot hand one out.
-	 *
-	 * @return SharedMasterDataServiceInterface|null The resolver.
-	 */
-	private function sharedMasterDataResolver(): ?SharedMasterDataServiceInterface {
-		try {
-			$resolver = TenancyCollaborators::sharedMasterDataFrom(container: $this->container);
-		} catch (\Throwable $e) {
-			$this->logger->debug(
-				message: '[MagicOrganizationHandler] Shared master data resolver unavailable',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return null;
-		}
-
-		if (($resolver instanceof SharedMasterDataServiceInterface) === false) {
-			return null;
-		}
-
-		return $resolver;
-	}//end sharedMasterDataResolver()
 
 	/**
 	 * Determine whether the current call is a trusted system (CLI/no-session)
@@ -559,7 +457,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function isSystemContext(?\OCP\IUser $user): bool {
-		if ($user !== null || $this->isSaasModeEnabled() === true) {
+		if ($user !== null || $this->settings->saasModeEnabled() === true) {
 			return false;
 		}
 
@@ -663,37 +561,6 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 * @return bool True if admin users can bypass organization filtering
 	 */
 	public function isAdminOverrideEnabled(): bool {
-		$multitenancyConfig = $this->appConfig->getValueString('openregister', 'multitenancy', '');
-
-		// Default to true when no config exists (matches ConfigurationSettingsHandler defaults).
-		if (empty($multitenancyConfig) === true) {
-			return true;
-		}
-
-		$multitenancyData = json_decode($multitenancyConfig, true);
-		if ($multitenancyData === null) {
-			return true;
-		}
-
-		// Default to true if not explicitly set (matches ConfigurationSettingsHandler).
-		return $multitenancyData['adminOverride'] ?? true;
+		return $this->settings->adminOverrideEnabled();
 	}//end isAdminOverrideEnabled()
-
-	/**
-	 * Check if SaaS mode is enabled in multitenancy configuration.
-	 *
-	 * When SaaS mode is enabled, organisation boundaries cannot be bypassed
-	 * even with admin override.
-	 *
-	 * @return bool True if SaaS mode is enabled
-	 */
-	private function isSaasModeEnabled(): bool {
-		$multitenancyConfig = $this->appConfig->getValueString('openregister', 'multitenancy', '');
-		if (empty($multitenancyConfig) === true) {
-			return false;
-		}
-
-		$multitenancyData = json_decode($multitenancyConfig, true);
-		return ($multitenancyData['saasMode'] ?? false) === true;
-	}//end isSaasModeEnabled()
 }//end class

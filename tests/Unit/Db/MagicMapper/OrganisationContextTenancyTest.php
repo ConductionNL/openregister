@@ -75,6 +75,9 @@ use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
+ * @uses \OCA\OpenRegister\Db\MagicMapper\SharedMasterDataHolders
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MultitenancySettings
+ * @uses \OCA\OpenRegister\Db\MagicMapper\DefaultOrganisationLookup
  * @uses   \OCA\OpenRegister\Service\OrganisationContext
  * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext

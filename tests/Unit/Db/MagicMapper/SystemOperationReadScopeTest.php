@@ -55,6 +55,9 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 
 #[CoversClass(MagicRbacHandler::class)]
 #[CoversClass(MagicOrganizationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SharedMasterDataHolders::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MultitenancySettings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DefaultOrganisationLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]

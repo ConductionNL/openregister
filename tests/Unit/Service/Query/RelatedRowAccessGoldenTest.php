@@ -59,6 +59,9 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Service\Query\RelatedRowQueryApplier
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
+ * @uses \OCA\OpenRegister\Db\MagicMapper\SharedMasterDataHolders
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MultitenancySettings
+ * @uses \OCA\OpenRegister\Db\MagicMapper\DefaultOrganisationLookup
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Query\PropertyReadGuard
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilter

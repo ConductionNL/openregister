@@ -79,6 +79,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicObjectChange
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
+ * @uses \OCA\OpenRegister\Db\MagicMapper\SharedMasterDataHolders
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MultitenancySettings
+ * @uses \OCA\OpenRegister\Db\MagicMapper\DefaultOrganisationLookup
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport

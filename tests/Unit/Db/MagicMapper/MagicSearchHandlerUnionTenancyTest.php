@@ -66,6 +66,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
+ * @uses \OCA\OpenRegister\Db\MagicMapper\SharedMasterDataHolders
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MultitenancySettings
+ * @uses \OCA\OpenRegister\Db\MagicMapper\DefaultOrganisationLookup
  * @uses \OCA\OpenRegister\Db\MagicMapper\OrganisationlessAdmission
  */
 final class MagicSearchHandlerUnionTenancyTest extends TestCase {
