@@ -565,6 +565,16 @@ Controller/Support/ObjectDraftControllerServices.php,10,Controller,Service,Servi
 Controller/Support/ObjectDraftDomain.php,16,Controller,Service,Service/Controller/Support/ObjectDraftDomain.php,0,,Core
 Controller/Support/ObjectDraftPlatform.php,14,Controller,Service,Service/Controller/Support/ObjectDraftPlatform.php,0,,Core
 Controller/Support/ObjectExport.php,,Controller,,,,,Configuration
+Controller/Support/ExportCall.php,,Controller,,,,,Configuration
+Controller/Support/ExportRowCount.php,,Controller,,,,,Configuration
+Controller/Support/ExportRunLog.php,,Controller,,,,,Configuration
+Controller/Support/ExportServiceLookup.php,,Controller,,,,,Configuration
+Controller/Support/ObjectExportBookkeeping.php,,Controller,,,,,Configuration
+Controller/Support/ObjectExportDesk.php,,Controller,,,,,Configuration
+Controller/Support/ObjectExportFormats.php,,Controller,,,,,Configuration
+Controller/Support/ObjectExportGate.php,,Controller,,,,,Configuration
+Controller/Support/PublicObjectExport.php,,Controller,,,,,Configuration
+Controller/Support/SpreadsheetExportFormats.php,,Controller,,,,,Configuration
 Controller/Support/ObjectGovernanceServices.php,16,Controller,Service,Service/Controller/Support/ObjectGovernanceServices.php,0,,Core
 Controller/Support/ObjectIntegrationRoute.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsAccess.php,,Controller,,,,,Integrations

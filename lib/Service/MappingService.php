@@ -31,7 +31,6 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingRunnerInterface;
-use OCA\OpenRegister\Twig\MappingExtension;
 use OCA\OpenRegister\Twig\MappingLanguageExtension;
 use OCA\OpenRegister\Twig\MappingLexer;
 use OCA\OpenRegister\Twig\MappingRejected;
@@ -42,7 +41,6 @@ use OCP\ICacheFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use Twig\Environment;
-use Twig\Extension\CoreExtension;
 use Twig\Loader\ArrayLoader;
 use Twig\TemplateWrapper;
 
@@ -1058,24 +1056,14 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	 * @return RegisterMappingFunctionsEvent The event, holding the functions and any clashes.
 	 */
 	private function dispatchContributedFunctions(IEventDispatcher $events): RegisterMappingFunctionsEvent {
-		$event = new RegisterMappingFunctionsEvent(reservedNames: $this->builtInFunctionNames());
+		$event = new RegisterMappingFunctionsEvent(
+			reservedNames: array_merge(
+				[MappingNativeValue::CAPTURE_FUNCTION],
+				(new MappingTwigInstaller(mappingService: $this, mappingMapper: $this->mappingMapper))->functionNames()
+			)
+		);
 		$events->dispatchTyped($event);
 
 		return $event;
 	}//end dispatchContributedFunctions()
-
-	/**
-	 * The function names the mapping environment has before any app contributes.
-	 *
-	 * @return array<int, string> Twig's core functions, OpenRegister's mapping functions and the capture function.
-	 */
-	private function builtInFunctionNames(): array {
-		$names = [MappingNativeValue::CAPTURE_FUNCTION];
-		$extensions = [new CoreExtension(), new MappingExtension(), new MappingLanguageExtension()];
-		foreach (array_merge(...array_map(static fn ($extension): array => $extension->getFunctions(), $extensions)) as $function) {
-			$names[] = $function->getName();
-		}
-
-		return $names;
-	}//end builtInFunctionNames()
 }//end class
