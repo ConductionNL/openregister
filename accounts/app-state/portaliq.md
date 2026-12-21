@@ -471,4 +471,4 @@
 - 2026-12-21T04:17:31Z dd-3 (perf-portaliq) portaliq#4838 MERGED 04:17Z into feature/performance
 
 ## cov claims
-- 2026-12-21T04:35Z dd-2 cov-portaliq-n-z: report-without-an-account, supplier-portal, portal-notifications-and-preferences
+- 2026-12-21T04:29Z dd-2 cov-portaliq-n-z: site-chrome, site-look, portaliq-cms, portal-mijn-page-grid, portal-intake-form (report-without-an-account, supplier-portal, portal-notifications-and-preferences done in portaliq#4841)
