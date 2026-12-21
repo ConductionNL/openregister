@@ -50,6 +50,28 @@ class MappingEngineTest extends TestCase {
 		);
 	}
 
+	/**
+	 * One legacy row through trim, bool-map and date at once gives exactly the scenario's mapped data.
+	 *
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-transforms-map-a-legacy-row-onto-schema-properties
+	 *
+	 * @return void
+	 */
+	public function testALegacyRowIsMappedThroughThreeTransformsAtOnce(): void {
+		$pack = $this->pack(
+			[
+				['source' => 'Naam', 'target' => 'title', 'transform' => ['type' => 'trim']],
+				['source' => 'Actief', 'target' => 'active', 'transform' => ['type' => 'bool-map', 'map' => ['J' => true, 'N' => false]]],
+				['source' => 'Start', 'target' => 'startDate', 'transform' => ['type' => 'date', 'sourceFormat' => 'd-m-Y', 'targetFormat' => 'Y-m-d']],
+			]
+		);
+
+		$result = $this->engine->mapRow($pack, ['Naam' => '  Acme  ', 'Actief' => 'J', 'Start' => '05-01-2024'], 1);
+
+		$this->assertSame([], $result['errors']);
+		$this->assertSame(['title' => 'Acme', 'active' => true, 'startDate' => '2024-01-05'], $result['data']);
+	}//end testALegacyRowIsMappedThroughThreeTransformsAtOnce()
+
 	public function testIdentityMappingWithoutTransform(): void {
 		$pack = $this->pack([['source' => 'Name', 'target' => 'title']]);
 		$result = $this->engine->mapRow($pack, ['Name' => 'Acme'], 1);
@@ -82,6 +104,9 @@ class MappingEngineTest extends TestCase {
 		$this->assertSame('2024-01-05', $result['data']['startDate']);
 	}
 
+	/**
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-unparseable-date-errors-the-row
+	 */
 	public function testDateTransformErrorsOnUnparseableValue(): void {
 		$pack = $this->pack(
 			[
@@ -96,6 +121,8 @@ class MappingEngineTest extends TestCase {
 
 		$this->assertCount(1, $result['errors']);
 		$this->assertSame(3, $result['errors'][0]['row']);
+		$this->assertStringContainsString('not-a-date', $result['errors'][0]['message'], 'the error names the value');
+		$this->assertStringContainsString('d-m-Y', $result['errors'][0]['message'], 'the error names the format');
 		$this->assertArrayNotHasKey('startDate', $result['data']);
 	}
 
@@ -179,6 +206,7 @@ class MappingEngineTest extends TestCase {
 	 * Literal-leak guard: an unresolved lookup key (source value present,
 	 * no matching map entry, no default configured) must ERROR the row —
 	 * never pass the raw source value through as the target's value.
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-unresolved-lookup-value-errors-the-row-instead-of-leaking-the-literal
 	 */
 	public function testLookupTransformErrorsOnUnresolvedKeyWithNoDefault(): void {
 		$pack = $this->pack(
@@ -232,6 +260,9 @@ class MappingEngineTest extends TestCase {
 		$this->assertSame('UNKNOWN', $result['data']['zaakTypeCode']);
 	}
 
+	/**
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-required-source-field-missing-errors-the-row
+	 */
 	public function testRequiredFieldMissingIsAnError(): void {
 		$pack = $this->pack([['source' => 'Name', 'target' => 'title', 'required' => true]]);
 
@@ -260,6 +291,9 @@ class MappingEngineTest extends TestCase {
 		$this->assertSame('n/a', $result['data']['nickname']);
 	}
 
+	/**
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-idstrategy-sourcefield-supplies-the-upsert-id
+	 */
 	public function testIdStrategyGenerateLeavesIdUnset(): void {
 		$pack = $this->pack([['source' => 'Name', 'target' => 'title']], ['idStrategy' => ['type' => 'generate']]);
 		$result = $this->engine->mapRow($pack, ['Name' => 'Acme'], 1);
@@ -267,6 +301,9 @@ class MappingEngineTest extends TestCase {
 		$this->assertArrayNotHasKey('id', $result['data']);
 	}
 
+	/**
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-idstrategy-sourcefield-supplies-the-upsert-id
+	 */
 	public function testIdStrategySourceFieldSetsId(): void {
 		$pack = $this->pack(
 			[['source' => 'Name', 'target' => 'title']],
@@ -277,6 +314,9 @@ class MappingEngineTest extends TestCase {
 		$this->assertSame('abc-123', $result['data']['id']);
 	}
 
+	/**
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-json-pointer-sources-resolve-nested-values
+	 */
 	public function testJsonPointerSourceResolvesNestedValue(): void {
 		$pack = $this->pack([['source' => '/zaak/status', 'target' => 'status']]);
 		$result = $this->engine->mapRow($pack, ['zaak' => ['status' => 'open']], 1);
@@ -285,6 +325,9 @@ class MappingEngineTest extends TestCase {
 		$this->assertSame('open', $result['data']['status']);
 	}
 
+	/**
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-json-pointer-sources-resolve-nested-values
+	 */
 	public function testJsonPointerSourceMissingResolvesToNull(): void {
 		$pack = $this->pack([['source' => '/zaak/missing', 'target' => 'status']]);
 		$result = $this->engine->mapRow($pack, ['zaak' => ['status' => 'open']], 1);

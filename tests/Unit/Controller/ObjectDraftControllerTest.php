@@ -365,6 +365,8 @@ class ObjectDraftControllerTest extends TestCase {
 	 * Spec scenario: every refusal keeps its error status and its body.
 	 *
 	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-somebody-else-is-refused-with-a-real-error-status
+	 *
 	 * @param array<int, array<string, string>> $findings The findings.
 	 */
 	#[DataProvider('refusals')]

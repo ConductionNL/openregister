@@ -92,6 +92,7 @@ identically.
 - **WHEN** the completed-runs read is requested without a subject
 - **THEN** the request MUST be refused with an error naming the missing
   parameter
+- @e2e exclude covered by tests/Unit/Controller/FlowRunControllerTest.php::testCompletedForSubjectWithoutASubjectIsRefusedNamingTheParameter (phpunit)
 
 #### Scenario: A failed run is history too
 

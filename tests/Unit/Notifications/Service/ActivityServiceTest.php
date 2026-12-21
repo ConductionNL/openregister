@@ -212,7 +212,48 @@ class ActivityServiceTest extends TestCase {
 	}
 
 	/**
+	 * The actor sees their own action and the owner is told of it: two events, one per recipient, authored by the actor.
+	 *
+	 * @spec openspec/specs/activity-provider/spec.md#scenario-object-owner-receives-notification-when-another-user-modifies-their-object
+	 */
+	public function testTheActorAndTheOwnerEachGetTheirOwnEvent(): void {
+		$this->userSession->method('getUser')->willReturn($this->mockUser('editor'));
+		$this->urlGenerator->method('linkToRouteAbsolute')->willReturn('https://example.com/apps/openregister/');
+
+		$affected = [];
+		$authors  = [];
+		$subjects = [];
+		$event    = $this->createMock(IEvent::class);
+		foreach (['setApp', 'setType', 'setTimestamp', 'setObject', 'setLink'] as $setter) {
+			$event->method($setter)->willReturnSelf();
+		}
+
+		$event->method('setAuthor')->willReturnCallback(function (string $a) use (&$authors, $event) {
+			$authors[] = $a;
+			return $event;
+		});
+		$event->method('setAffectedUser')->willReturnCallback(function (string $u) use (&$affected, $event) {
+			$affected[] = $u;
+			return $event;
+		});
+		$event->method('setSubject')->willReturnCallback(function (string $subject) use (&$subjects, $event) {
+			$subjects[] = $subject;
+			return $event;
+		});
+		$this->activityManager->method('generateEvent')->willReturn($event);
+		$this->activityManager->expects($this->exactly(2))->method('publish');
+
+		$this->service->publishObjectUpdated($this->createObjectEntity(owner: 'owner1'));
+
+		$this->assertSame(['editor', 'owner1'], $affected);
+		$this->assertSame(['editor', 'editor'], $authors);
+		$this->assertSame(['object_updated', 'object_updated'], $subjects);
+	}//end testTheActorAndTheOwnerEachGetTheirOwnEvent()
+
+	/**
 	 * Test: When IManager::publish() throws, the exception is caught and logged.
+	 *
+	 * @spec openspec/specs/activity-provider/spec.md#scenario-activity-publishing-failure-does-not-break-object-operations
 	 */
 	public function testExceptionIsCaughtAndLogged(): void {
 		$this->userSession->method('getUser')->willReturn($this->mockUser('admin'));
@@ -384,5 +425,131 @@ class ActivityServiceTest extends TestCase {
 			'https://example.com/apps/openregister/#/registers/5/schemas/12/objects/abc-123',
 			$this->objectActivityLink(registered: null)
 		);
+	}
+
+	/**
+	 * Publish through a recording event and return what was set on it, per setter.
+	 *
+	 * @param callable $publish Calls the service.
+	 * @param string   $actor   The acting user.
+	 *
+	 * @return array<string, list<array<int, mixed>>> Setter name => the argument lists it got, in order.
+	 */
+	private function recordedActivity(callable $publish, string $actor='admin'): array {
+		$this->userSession->method('getUser')->willReturn($this->mockUser($actor));
+		$this->urlGenerator->method('linkToRouteAbsolute')->willReturn('https://example.com/apps/openregister/');
+
+		$calls = [];
+		$event = $this->createMock(IEvent::class);
+		foreach (['setApp', 'setType', 'setAuthor', 'setTimestamp', 'setSubject', 'setObject', 'setAffectedUser', 'setLink'] as $setter) {
+			$event->method($setter)->willReturnCallback(
+				static function (mixed ...$args) use (&$calls, $setter, $event): IEvent {
+					$calls[$setter][] = $args;
+					return $event;
+				}
+			);
+		}
+
+		$this->activityManager->method('generateEvent')->willReturn($event);
+		$this->activityManager->expects($this->once())->method('publish')->with($event);
+
+		$publish($this->service);
+
+		return $calls;
+	}
+
+	/**
+	 * A register's creation is published as a register activity naming it and linking to it.
+	 *
+	 * @spec openspec/specs/activity-provider/spec.md#requirement-openregister-must-publish-activity-events-for-register-crud-operations
+	 */
+	public function testARegisterCreationIsPublishedWithItsTitleObjectAndLink(): void {
+		$register = $this->createRegister(title: 'Gemeente Tilburg');
+		$register->setId(7);
+
+		$calls = $this->recordedActivity(static fn (ActivityService $service) => $service->publishRegisterCreated($register));
+
+		self::assertSame([['openregister']], $calls['setApp']);
+		self::assertSame([['openregister_registers']], $calls['setType']);
+		self::assertSame([['register_created', ['title' => 'Gemeente Tilburg']]], $calls['setSubject']);
+		self::assertSame([['register', 7, 'Gemeente Tilburg']], $calls['setObject']);
+		self::assertSame([['https://example.com/apps/openregister/#/registers/7']], $calls['setLink']);
+		self::assertSame([['admin']], $calls['setAuthor']);
+	}
+
+	/**
+	 * A register's update is published as register_updated.
+	 *
+	 * @spec openspec/specs/activity-provider/spec.md#requirement-openregister-must-publish-activity-events-for-register-crud-operations
+	 */
+	public function testARegisterUpdateIsPublishedAsRegisterUpdated(): void {
+		$register = $this->createRegister(title: 'Gemeente Tilburg');
+		$register->setId(7);
+
+		$calls = $this->recordedActivity(static fn (ActivityService $service) => $service->publishRegisterUpdated($register));
+
+		self::assertSame([['openregister_registers']], $calls['setType']);
+		self::assertSame([['register_updated', ['title' => 'Gemeente Tilburg']]], $calls['setSubject']);
+	}
+
+	/**
+	 * A register's deletion is published as register_deleted, without a link to the gone register.
+	 *
+	 * @spec openspec/specs/activity-provider/spec.md#requirement-openregister-must-publish-activity-events-for-register-crud-operations
+	 */
+	public function testARegisterDeletionIsPublishedWithoutALink(): void {
+		$register = $this->createRegister(title: 'Gemeente Tilburg');
+		$register->setId(7);
+
+		$calls = $this->recordedActivity(static fn (ActivityService $service) => $service->publishRegisterDeleted($register));
+
+		self::assertSame([['register_deleted', ['title' => 'Gemeente Tilburg']]], $calls['setSubject']);
+		self::assertArrayNotHasKey('setLink', $calls);
+	}
+
+	/**
+	 * A schema's creation is published as a schema activity naming it.
+	 *
+	 * @spec openspec/specs/activity-provider/spec.md#requirement-openregister-must-publish-activity-events-for-schema-crud-operations
+	 */
+	public function testASchemaCreationIsPublishedWithItsTitleAndObject(): void {
+		$schema = $this->createSchema(title: 'Producten');
+		$schema->setId(12);
+
+		$calls = $this->recordedActivity(static fn (ActivityService $service) => $service->publishSchemaCreated($schema));
+
+		self::assertSame([['openregister_schemas']], $calls['setType']);
+		self::assertSame([['schema_created', ['title' => 'Producten']]], $calls['setSubject']);
+		self::assertSame([['schema', 12, 'Producten']], $calls['setObject']);
+	}
+
+	/**
+	 * A schema's update is published as schema_updated.
+	 *
+	 * @spec openspec/specs/activity-provider/spec.md#requirement-openregister-must-publish-activity-events-for-schema-crud-operations
+	 */
+	public function testASchemaUpdateIsPublishedAsSchemaUpdated(): void {
+		$schema = $this->createSchema(title: 'Producten');
+		$schema->setId(12);
+
+		$calls = $this->recordedActivity(static fn (ActivityService $service) => $service->publishSchemaUpdated($schema));
+
+		self::assertSame([['openregister_schemas']], $calls['setType']);
+		self::assertSame([['schema_updated', ['title' => 'Producten']]], $calls['setSubject']);
+	}
+
+	/**
+	 * An object's deletion is published as object_deleted, without a link to the gone object.
+	 *
+	 * @spec openspec/specs/activity-provider/spec.md#requirement-openregister-must-publish-activity-events-for-object-crud-operations
+	 */
+	public function testAnObjectDeletionIsPublishedWithoutALink(): void {
+		$calls = $this->recordedActivity(
+			fn (ActivityService $service) => $service->publishObjectDeleted($this->createObjectEntity(name: 'Omgevingsvergunning'))
+		);
+
+		self::assertSame([['openregister_objects']], $calls['setType']);
+		self::assertSame([['object_deleted', ['title' => 'Omgevingsvergunning']]], $calls['setSubject']);
+		self::assertArrayNotHasKey('setLink', $calls);
 	}
 }

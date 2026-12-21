@@ -279,7 +279,7 @@ class SystemOperationReadScopeTest extends TestCase {
 		$handler = $this->webRbacHandler();
 
 		(new SystemOperationContext())->run(
-			fn () => AnonymousEvaluationContext::run(
+			fn () => (new AnonymousEvaluationContext())->run(
 				fn () => $handler->applyRbacFilters((new RbacFilterCall(qb: $qb, schema: $this->staffOnlySchema()))->forAction('read'))
 			)
 		);
@@ -294,7 +294,7 @@ class SystemOperationReadScopeTest extends TestCase {
 		$inside = (new SystemOperationContext())->run(fn (): array => $handler->resolveOrganizationScope());
 		$outside = $handler->resolveOrganizationScope();
 		$anonymous = (new SystemOperationContext())->run(
-			fn (): array => AnonymousEvaluationContext::run(fn (): array => $handler->resolveOrganizationScope())
+			fn (): array => (new AnonymousEvaluationContext())->run(fn (): array => $handler->resolveOrganizationScope())
 		);
 
 		$this->assertSame(MagicOrganizationHandler::SCOPE_ALL, $inside['mode']);

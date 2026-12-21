@@ -126,6 +126,8 @@ class FlowSemanticVersionTest extends TestCase {
 	 * went. Evidence can be added to, never argued down.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-an-author-may-raise-the-verdict-and-never-lower-it
 	 */
 	public function testAnAuthorCannotTalkARemovalDown(): void {
 		$this->expectException(UnexpectedValueException::class);

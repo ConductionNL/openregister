@@ -9,8 +9,9 @@
  * decision: the organisation filter, the `$organisation` token in read rules,
  * and the organisation stamped on new objects.
  *
- * Like SystemOperationContext and AnonymousEvaluationContext it is a static
- * scope with no request-side representation: only PHP code can open it, never
+ * Like SystemOperationContext and AnonymousEvaluationContext it is a request-wide
+ * scope (a static stack read through instance methods, so every instance
+ * answers the same) with no request-side representation: only PHP code can open it, never
  * a query parameter or header. Apps open it through
  * {@see \OCA\OpenRegister\Service\ObjectService::runForOrganisation()}, which
  * checks that the organisation exists and evaluates the callable as an
@@ -40,7 +41,7 @@ namespace OCA\OpenRegister\Service;
 use InvalidArgumentException;
 
 /**
- * Static scope holder naming the organisation code acts for.
+ * Request-wide scope naming the organisation code acts for.
  */
 final class OrganisationContext {
 
@@ -51,11 +52,6 @@ final class OrganisationContext {
 	 */
 	private static array $stack = [];
 
-	/**
-	 * This class is a static scope holder and must not be instantiated.
-	 */
-	private function __construct() {
-	}//end __construct()
 
 	/**
 	 * Run a callable acting for one organisation.
@@ -72,7 +68,7 @@ final class OrganisationContext {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	public static function run(string $organisationUuid, callable $operation) {
+	public function run(string $organisationUuid, callable $operation) {
 		if (trim($organisationUuid) === '') {
 			throw new InvalidArgumentException(message: 'An organisation context needs an organisation uuid.');
 		}
@@ -93,7 +89,7 @@ final class OrganisationContext {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	public static function isActive(): bool {
+	public function isActive(): bool {
 		return self::$stack !== [];
 	}//end isActive()
 
@@ -109,7 +105,7 @@ final class OrganisationContext {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	public static function multitenancy(bool $requested): bool {
+	public function multitenancy(bool $requested): bool {
 		return $requested === true || self::$stack !== [];
 	}//end multitenancy()
 
@@ -120,7 +116,7 @@ final class OrganisationContext {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	public static function current(): ?string {
+	public function current(): ?string {
 		if (self::$stack === []) {
 			return null;
 		}

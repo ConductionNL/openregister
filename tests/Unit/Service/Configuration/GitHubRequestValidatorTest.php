@@ -52,6 +52,8 @@ class GitHubRequestValidatorTest extends TestCase {
 	}//end testValidRepoSlugPasses()
 
 	/**
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-invalid-repo-format
+	 *
 	 * @return void
 	 */
 	public function testInvalidRepoFormatReturns400(): void {
@@ -70,6 +72,8 @@ class GitHubRequestValidatorTest extends TestCase {
 	}//end testPerPageWithinRangePasses()
 
 	/**
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-per-page-out-of-range
+	 *
 	 * @return void
 	 */
 	public function testPerPageOutOfRangeReturns400(): void {
@@ -113,6 +117,8 @@ class GitHubRequestValidatorTest extends TestCase {
 	}//end testBodyAtMinimumPasses()
 
 	/**
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-body-too-short
+	 *
 	 * @return void
 	 */
 	public function testBodyTooShortReturns400(): void {
@@ -185,6 +191,8 @@ class GitHubRequestValidatorTest extends TestCase {
 	}//end testValidTwoLabelsPasses()
 
 	/**
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-too-many-labels
+	 *
 	 * @return void
 	 */
 	public function testLabelsTooManyReturns400(): void {

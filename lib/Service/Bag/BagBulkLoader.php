@@ -21,11 +21,8 @@ namespace OCA\OpenRegister\Service\Bag;
 
 use Generator;
 use InvalidArgumentException;
-use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\SystemAuditLineInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
-use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 
@@ -90,6 +87,13 @@ class BagBulkLoader {
 	];
 
 	/**
+	 * Reads and writes the bag register's rows.
+	 *
+	 * @var BagRegisterStore
+	 */
+	private readonly BagRegisterStore $store;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectOperationsInterface $objects The bag register.
@@ -107,6 +111,7 @@ class BagBulkLoader {
 		private readonly SystemAuditLineInterface $audit,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->store = new BagRegisterStore(objects: $objects);
 	}//end __construct()
 
 	/**
@@ -301,7 +306,7 @@ class BagBulkLoader {
 			return;
 		}
 
-		$failed = $this->save(objects: $save);
+		$failed = $this->store->save(objects: $save);
 		if ($failed > 0) {
 			$counts['failed'] += $failed;
 			$this->logger->warning(
@@ -335,29 +340,6 @@ class BagBulkLoader {
 
 		return $save;
 	}//end changed()
-
-	/**
-	 * Save objects into the bag register without validation, events, audit or access checks.
-	 *
-	 * @param list<array<string, mixed>> $objects The objects.
-	 *
-	 * @return int How many could not be saved.
-	 */
-	private function save(array $objects): int {
-		$result = $this->objects->saveObjects(
-			objects: $objects,
-			options: new BulkSaveOptions(
-				defaults: new BulkBatchDefaults(register: BagAddressRecord::REGISTER, schema: BagAddressRecord::SCHEMA),
-				validation: false,
-				events: false,
-				audit: false
-			),
-			_rbac: false,
-			_multitenancy: false
-		);
-
-		return (int) (($result['statistics']['invalid'] ?? 0) + ($result['statistics']['errors'] ?? 0));
-	}//end save()
 
 	/**
 	 * Which count an address falls in against its stored copy: unchanged, withdrawn (newly), created or updated.
@@ -414,14 +396,7 @@ class BagBulkLoader {
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	private function existingAmong(array $identificaties): array {
-		$rows = $this->objects->searchObjectsBySlug(
-			target: new RegisterSchemaSlugs(register: BagAddressRecord::REGISTER, schema: BagAddressRecord::SCHEMA),
-			filters: ['identificatie' => $identificaties, '_limit' => count($identificaties)],
-			_rbac: false,
-			_multitenancy: false
-		);
-
-		return self::wantedAmong(rows: (array) $rows, wanted: array_flip($identificaties));
+		return self::wantedAmong(rows: $this->store->rowsAmong(identificaties: $identificaties), wanted: array_flip($identificaties));
 	}//end existingAmong()
 
 	/**

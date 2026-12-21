@@ -20,3 +20,4 @@ A list read of objects SHALL carry every lens the schema declares, resolved as o
 - GIVEN a schema that declares no lens
 - WHEN its objects are listed
 - THEN no referenced object is looked up
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\RenderObjectLensRowsTest::testARowOfASchemaWithoutLensesIsLeftAlone

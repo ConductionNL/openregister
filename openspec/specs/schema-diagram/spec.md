@@ -32,6 +32,7 @@ MUST NOT read objects.
 - **GIVEN** a ref to a schema in a register the caller may not read
 - **WHEN** the caller requests the model
 - **THEN** the external node carries no title and no properties
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Schemas\RegisterModelServiceTest::testExternalNodesAndAnUnreadableOne
 
 ### Requirement: Relations declared in the schema are edges of the model
 

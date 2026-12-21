@@ -99,6 +99,7 @@ class TaskBlockedByTest extends TestCase {
 	 * An ordinary inbox read leaves out tasks whose blocker is still open.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-blocked-task-stays-out-of-the-due-list
 	 */
 	public function testTheInboxLeavesBlockedTasksOut(): void {
 		$mapper = new TaskMapper(db: $this->connectionWith());
@@ -113,6 +114,7 @@ class TaskBlockedByTest extends TestCase {
 	 * The total uses the same predicate, so the badge never counts a waiting task.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-blocked-task-stays-out-of-the-due-list
 	 */
 	public function testTheTotalLeavesBlockedTasksOut(): void {
 		$mapper = new TaskMapper(db: $this->connectionWith(rows: [['total' => 0]]));
@@ -126,6 +128,7 @@ class TaskBlockedByTest extends TestCase {
 	 * A read anchored to the case lists blocked tasks: the case shows what waits.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-case-shows-what-waits-and-on-what
 	 */
 	public function testAnObjectAnchoredReadKeepsBlockedTasks(): void {
 		$mapper = new TaskMapper(db: $this->connectionWith());
@@ -192,6 +195,7 @@ class TaskBlockedByTest extends TestCase {
 	 * The inbox row carries the derived flag, from ONE lookup for the page.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-case-shows-what-waits-and-on-what
 	 */
 	public function testEveryRowCarriesTheDerivedFlagFromOneLookup(): void {
 		$waiting = new Task();

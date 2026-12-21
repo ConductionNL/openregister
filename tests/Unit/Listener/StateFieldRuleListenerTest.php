@@ -154,6 +154,8 @@ class StateFieldRuleListenerTest extends TestCase {
 
 	/**
 	 * @return void
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-field-rules-by-state-are-enforced-on-save-and-published-on-read
 	 */
 	public function testClosingWithoutAnOutcomeIsRefused(): void {
 		$listener = $this->listenerFor($this->annotation());

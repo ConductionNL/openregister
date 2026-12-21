@@ -27,6 +27,7 @@ reproduces the table exactly.
 - **WHEN** a user with read access requests its DMN export
 - **THEN** the response MUST be DMN 1.3 XML with `hitPolicy="UNIQUE"`, two `input` and one `output` elements, one `rule` per stored rule
 - **AND** it MUST validate against the DMN 1.3 XSD
+- @e2e exclude covered by tests/Unit/Service/Dmn/Interchange/DmnExportSchemaTest.php::testAUniqueTableWithTwoInputsAndOneOutputExportsAndValidates (phpunit)
 
 ### Requirement: DMN import takes the subset the evaluator runs and refuses the rest by name (REQ-DMNX-002)
 
@@ -40,11 +41,13 @@ SHALL NOT fetch over the network or resolve external entities.
 - **GIVEN** a table exported by REQ-DMNX-001
 - **WHEN** it is imported into an empty `decision-tables` register
 - **THEN** the stored table MUST equal the original in key, name, hit policy, inputs, outputs and rules
+- @e2e exclude covered by tests/Unit/Service/Dmn/Interchange/DmnImportTest.php::testAnExportImportsBackExactly (phpunit)
 
 #### Scenario: An aggregation is refused by name
 - **GIVEN** a DMN file whose decision table declares `hitPolicy="COLLECT" aggregation="SUM"`
 - **WHEN** it is imported
 - **THEN** the import MUST be refused naming `aggregation` on that decision table, and nothing MUST be stored
+- @e2e exclude covered by tests/Unit/Service/Dmn/Interchange/DmnImportTest.php::testAnAggregationIsRefusedByName (phpunit)
 
 ### Requirement: A case type's plan exports to CMMN 1.1 XML (REQ-DMNX-003)
 
@@ -65,3 +68,4 @@ interchange only; CMMN import is out of scope.
 - **WHEN** its CMMN export is requested by a user who may read the plan
 - **THEN** the document MUST hold one `casePlanModel` with one `stage`, two task plan items and one milestone
 - **AND** it MUST validate against the CMMN 1.1 XSD
+- @e2e exclude covered by tests/Unit/Service/Case/Interchange/CmmnExportTest.php::testOneStageWithTwoTaskPlanItemsAndAMilestone and ::testTheExportValidatesAgainstTheCmmnSchema (phpunit)

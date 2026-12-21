@@ -135,6 +135,7 @@ administrator, or to no identity at all.
   resolves to an enabled user
 - **THEN** the work fails with a reason naming the unresolvable identity
 - **AND** no step of it executes
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testADisabledActingIdentityFailsClosed
 
 #### Scenario: A dead identity under a registered schedule is surfaced, not skipped
 

@@ -41,6 +41,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Listener\SlotOccupantAuditListener
+ * @covers \OCA\OpenRegister\Listener\SlotOccupantChange
  * @uses   \OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor

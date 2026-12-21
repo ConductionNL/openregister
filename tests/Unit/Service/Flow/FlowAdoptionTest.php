@@ -109,7 +109,7 @@ class FlowAdoptionTest extends TestCase {
 	/**
 	 * A FlowService whose session answers $uid (or nobody when null).
 	 */
-	private function service(?string $uid): FlowService {
+	private function service(?string $uid, ?LoggerInterface $logger = null): FlowService {
 		$mapper = $this->createMock(FlowMapper::class);
 		$mapper->method('update')->willReturnCallback(
 			function (Flow $flow): Flow {
@@ -146,7 +146,7 @@ class FlowAdoptionTest extends TestCase {
 			),
 			new FlowServicePlatform(
 				$session,
-				$this->createMock(LoggerInterface::class),
+				$logger ?? $this->createMock(LoggerInterface::class),
 				$this->createMock(ContainerInterface::class)
 			)
 		);
@@ -174,6 +174,32 @@ class FlowAdoptionTest extends TestCase {
 		$this->assertFalse((bool)$adopted->getEnabled(), 'adoption must NOT enable: whose flow and may-it-run are separate acts');
 	}
 
+	/**
+	 * The adoption is audited: one log line names the flow, the adopter and that there was no owner before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-storage/spec.md
+	 */
+	public function testTheAdoptionIsAudited(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('info')
+			->with(
+				$this->stringContains('was ADOPTED by "alice"'),
+				$this->callback(
+					static fn (array $context): bool => $context['flow'] === 'flow-imported'
+						&& $context['adoptedBy'] === 'alice'
+						&& array_key_exists('previousOwner', $context) === true
+						&& $context['previousOwner'] === null
+				)
+			);
+
+		$adopted = $this->service('alice', $logger)->adopt(flow: $this->importedFlow());
+
+		$this->assertSame('alice', $adopted->getOwner());
+	}
+
 	public function testAdoptionWithNoSessionIsRefused(): void {
 		$service = $this->service(null);
 
@@ -187,6 +213,9 @@ class FlowAdoptionTest extends TestCase {
 		$this->assertCount(0, $this->updated, 'nothing may be written on a refusal');
 	}
 
+	/**
+	 * @spec openspec/specs/flow-storage/spec.md#requirement-adopting-a-flow-is-a-deliberate-caller-bound-act
+	 */
 	public function testAdoptionIsNotATakeover(): void {
 		$flow = $this->importedFlow();
 		$flow->setOwner('bob');

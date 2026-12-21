@@ -84,6 +84,7 @@ grants no host and no path the reviewed catalogue does not already permit.
 
 - **WHEN** an app declares `extends: gitlab` reproducing GitLab's rule set exactly
 - **THEN** the provider is admitted, granting nothing beyond the base
+- @e2e exclude covered by tests/Unit/Service/Credential/DeclarationValidatorTest.php::testADeclarationIdenticalToItsBaseIsAdmitted (phpunit)
 
 ### Requirement: A declaration that widens beyond its base is rejected, never escalated
 
@@ -141,6 +142,7 @@ MUST deny every call and every secret resolution for a `pending`, `rejected`, or
 - **WHEN** an administrator rejects a pending declaration
 - **THEN** the provider does not resolve and re-discovery does not re-open it as
   pending while the same digest is on record as rejected
+- @e2e exclude {declaration resolution with no screen of its own; asserted by phpunit:Service\Credential\DeclaredProviderDecisionsTest::testARejectedDeclarationStaysUnusable (no admitted entry) and ::testRediscoveryDoesNotReopenARejectedDigest (services built afresh read the same digest as rejected, not pending; a changed declaration is pending)}
 
 ### Requirement: Approval is pinned to a digest of the approved declaration
 
@@ -210,6 +212,7 @@ add another app to that credential's `allowedApps`.
 - **WHEN** the credential owner submits an update adding `beta` to the
   `allowedApps` of a credential minted against `alpha:codeberg`
 - **THEN** the update is refused and `allowedApps` remains `["alpha"]`
+- @e2e exclude covered by tests/Unit/Controller/CredentialControllerDeclaredProviderTest.php::testAnUpdateCannotAddAnotherAppToADeclaredProvidersCredential (phpunit)
 
 ### Requirement: A declaration MUST be a host-locked proxy entry
 
@@ -229,6 +232,7 @@ declared provider and `request()` remains the only path for a declared credentia
 - **WHEN** an app declares an entry with no `baseUrl` or with an empty
   `allowRules[]`
 - **THEN** the declaration is rejected as invalid
+- @e2e exclude {declaration validation with no screen of its own; asserted by phpunit:Service\Credential\DeclarationValidatorTest::testAnUnsoundEntryIsRefusedWithItsReason (cases no baseUrl and empty allowRules: valid false, reason named)}
 
 #### Scenario: resolveInjectable refuses a declared credential
 
@@ -267,6 +271,7 @@ provider or make an unbounded call.
 - **WHEN** the declaring app is re-enabled with its declaration unchanged
 - **THEN** the kept approval applies again and the provider resolves
 - **AND** if the declaration changed, the provider is `pending` instead
+- @e2e exclude {declaration resolution with no screen of its own; asserted by phpunit:Service\Credential\DeclaredProviderDecisionsTest::testReEnablingTheAppAppliesTheKeptApprovalOnlyToTheSameDigest (disabled: not admitted; re-enabled unchanged: admitted; changed: pending)}
 
 ### Requirement: The provider listing exposes origin and status but never allow-rules
 

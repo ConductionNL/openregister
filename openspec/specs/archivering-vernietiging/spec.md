@@ -376,6 +376,7 @@ Destruction of objects MUST NOT occur automatically. A destruction list MUST be 
 - **AND** the destruction list status MUST change to `rejected`
 - **AND** the archivist MUST provide a reason for rejection
 - **AND** all objects on the list MUST have their `archiefactiedatum` extended by a configurable period
+- @e2e exclude a service call with no screen of its own (rejecting a list: nothing deleted or queued, status rejected, reason kept, every date extended); asserted by phpunit:Service\Archival\DestructionServiceTest::testRejectList
 
 #### Scenario: Two-step approval for sensitive schemas
 - **GIVEN** schema `bezwaarschriften` is configured to require two-step destruction approval
@@ -383,6 +384,7 @@ Destruction of objects MUST NOT occur automatically. A destruction list MUST be 
 - **WHEN** the first archivist approves the list
 - **THEN** the status MUST change to `awaiting_second_approval`
 - **AND** a second archivist (different from the first) MUST approve before destruction proceeds
+- @e2e exclude a service call with no screen of its own (the dual-approval gate: first approval awaits, the same archivist twice is refused, a second one queues destruction); asserted by phpunit:Service\Archival\DestructionGoldenTest::testDualApprovalNeedsTwoDistinctArchivists
 
 #### Scenario: Destruction certificate generation (verklaring van vernietiging)
 @e2e exclude a server-side rule (destruction certificate generation) with no screen of its own; asserted by PHPUnit
@@ -421,6 +423,7 @@ Objects under legal hold MUST be exempt from all destruction processes, regardle
 - **AND** the hold history MUST be preserved in `legalHold.history[]`
 - **AND** the object MUST become eligible for destruction again if `archiefactiedatum` has passed
 - **AND** an audit trail entry MUST be created with action `archival.legal_hold_released`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests (release and history, eligibility, the audit action); asserted by phpunit:Service\RetentionServiceTest::testReleaseLegalHold and Service\RetentionServiceRulesGoldenTest::testAReleasedHoldMakesADueRecordEligibleAgain and Controller\RetentionControllerLegalHoldTest::testReleasingAHoldSavesAndAudits
 
 #### Scenario: Bulk legal hold on schema
 @e2e exclude no screen exists yet for placing a bulk legal hold on a schema; the Archival page's Legal holds tab only lists and releases holds

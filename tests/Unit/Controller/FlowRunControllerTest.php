@@ -526,6 +526,45 @@ class FlowRunControllerTest extends TestCase {
 		$this->assertSame(3, $data['results']->{'flow-a'}['runsSince']);
 	}
 
+	/**
+	 * The summary a flow list carries and `GET /api/flow-runs/summary` ask the
+	 * same mapper the same question for the same caller, so they cannot disagree.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-run-summary/spec.md
+	 */
+	public function testTheListSummaryAndTheSummaryRouteAgree(): void {
+		$since = new \DateTime('2026-12-07T00:00:00Z');
+		$this->params(['flowIds' => 'A,B', 'since' => '2026-12-07T00:00:00Z']);
+		$this->flowOwnership->method('idsOwnedByCaller')->willReturn(['A']);
+
+		$seen = [];
+		$this->mapper->expects($this->exactly(2))
+			->method('summarizeByFlow')
+			->willReturnCallback(function (FlowActivityWindow $window, FlowRunViewer $viewer) use (&$seen): array {
+				$seen[] = [$window->flowIds, $window->since->getTimestamp(), $viewer->requesterUid, $viewer->ownedFlowIds];
+				return [
+					'A' => ['lastRun' => '2026-12-07T09:00:00+00:00', 'runsSince' => 3],
+					'B' => ['lastRun' => null, 'runsSince' => 0],
+				];
+			});
+
+		$reader    = new \OCA\OpenRegister\Service\Flow\FlowRunSummaryReader(
+			$this->mapper,
+			$this->userSession,
+			$this->createMock(IGroupManager::class),
+			$this->flowOwnership
+		);
+		$fromList  = $reader->summarize(['A', 'B'], $since);
+		$fromRoute = (array) $this->controller->summary()->getData()['results'];
+
+		$this->assertSame(3, $fromList['A']['runsSince']);
+		$this->assertSame(['lastRun' => null, 'runsSince' => 0], $fromList['B']);
+		$this->assertSame($fromList, $fromRoute);
+		$this->assertSame($seen[0], $seen[1]);
+	}//end testTheListSummaryAndTheSummaryRouteAgree()
+
 	public function testTheSummaryReadsNothingWithoutASession(): void {
 		$this->params(['flowIds' => 'flow-a']);
 

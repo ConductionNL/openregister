@@ -20,12 +20,14 @@ items land on the place that holds the token.
 - **GIVEN** a split to two branches from one seed item
 - **WHEN** each branch runs
 - **THEN** each receives the seed item, not the other branch's output
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowMergeTest.php::testParallelBranchesDoNotSeeEachOther (phpunit)
 
 #### Scenario: A join reads every branch
 
 - **GIVEN** two branches that each stamp a distinct marker, converging on a join
 - **WHEN** the join fires
 - **THEN** it receives one item from each branch
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowMergeTest::testAJoinReadsTheItemsFromEveryBranch
 
 ### Requirement: Merge combines branch items (REQ-FM-002)
 
@@ -41,6 +43,7 @@ A keyed mode with no `key`, or an unknown mode, SHALL be refused at save time.
 - **GIVEN** two items with the same key carrying different fields
 - **WHEN** merged by that key
 - **THEN** one item results, carrying both fields
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/MergeNodeTest.php::testMergeByKeyGroupsAndEnriches (phpunit)
 
 ### Requirement: Loop batches an item list (REQ-FM-003)
 
@@ -54,6 +57,7 @@ at save time.
 - **GIVEN** seven items and a batch size of three
 - **WHEN** the loop runs
 - **THEN** three batch-items result, sized 3, 3 and 1
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\LoopNodeTest::testItSplitsIntoBatchesOfTheConfiguredSize
 
 
 ### Requirement: An OR-merge place keeps every firing's items
@@ -69,6 +73,7 @@ When the node fires it SHALL read every item on its input place and clear it.
   leads to one `hits` node without `join`
 - **WHEN** the run walks the flow
 - **THEN** the `hits` node receives the item of every shard exactly once
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowOrMergeTest::testEveryShardReachesTheConvergingNode
 
 #### Scenario: Two firings onto an occupied place
 
@@ -76,3 +81,4 @@ When the node fires it SHALL read every item on its input place and clear it.
 - **WHEN** step `s2` fires one item onto the same place
 - **THEN** the place holds both items, `s1`'s first
 - **AND** the input places of `s1` and `s2` are cleared
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowOrMergeTest::testASecondFiringOntoAnOccupiedPlaceAppends

@@ -239,6 +239,7 @@ The system SHALL provide `CalendarLinkMapper::findByEventUid(string $eventUid, ?
 - **WHEN** the VEVENT is stored
 - **THEN** it SHALL contain a `VALARM` with `TRIGGER:-PT30M`
 - **AND** the user's calendar clients SHALL raise the reminder through their native alarm handling
+- @e2e exclude covered by tests/Unit/Service/CalendarEvent/VeventCodecTest.php::testAReminderWritesADisplayAlarmThatReadsBack (phpunit)
 
 
 #### Scenario: No reminder requested, no alarm written
@@ -246,4 +247,5 @@ The system SHALL provide `CalendarLinkMapper::findByEventUid(string $eventUid, ?
 - **GIVEN** `createEvent` is called without `reminderMinutesBefore`
 - **WHEN** the VEVENT is stored
 - **THEN** it SHALL contain no `VALARM` component
+- @e2e exclude covered by tests/Unit/Service/CalendarEvent/VeventCodecTest.php::testNoReminderWritesNoAlarmAndReadsBackNull (phpunit)
 

@@ -47,6 +47,7 @@ legitimately half-connected, and refusing a draft would make the editor unusable
 - **GIVEN** a flow edge whose type is `explode`
 - **WHEN** the flow is saved
 - **THEN** the save is refused, because no app can own an unnamespaced type
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowNodePreflightTest.php::testAnUnnamespacedTypeIsRefused (phpunit)
 
 #### Scenario: An ordinary object is not treated as a flow
 
@@ -82,6 +83,7 @@ optional app stays a warning.
 - **GIVEN** an edge of type `openregister.route` whose config declares `routes[]`
 - **WHEN** the flow is saved
 - **THEN** the save is refused, naming the edge and the node's own message
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowNodeConfigDialectTest::testTheWrongDialectIsRefusedEvenThoughTheTypeResolves
 
 #### Scenario: The same edge in the correct dialect saves
 
@@ -97,6 +99,7 @@ which replays or#2247 (the `hydra-file-findings` graph verbatim against a regist
 holding every node an or#2244 instance had) through the real FlowNodeRegistry,
 the real preflight and the real ObjectCreatingEvent, with a positive control
 proving the same document saves once the node exists
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowNodeConfigDialectTest::testTheCorrectDialectPasses
 
 ### Requirement: A node declares the config keys it reads, and stray keys are refused (REQ-PF-004)
 
@@ -159,6 +162,7 @@ repository's flow lint, in place of a hand-maintained table per repository.
 - **GIVEN** an edge of type `openregister.stop` whose config declares `status` and `reason`
 - **WHEN** the flow is saved
 - **THEN** the save is refused, naming both keys and the keys the node does read
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowNodeConfigVocabularyTest::testAStopStepInTheWrongDialectIsRefused
 
 #### Scenario: The same step in the node's own dialect saves
 
@@ -179,18 +183,21 @@ repository's flow lint, in place of a hand-maintained table per repository.
 - **GIVEN** an edge whose config carries `$why` and `$comment` beside valid keys
 - **WHEN** the flow is saved
 - **THEN** nothing blocks and nothing warns
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowNodeConfigVocabularyTest.php::testAnnotationKeysAreTolerated (phpunit)
 
 #### Scenario: A node that declares no vocabulary is not checked
 
 - **GIVEN** a registered node that does not implement `IFlowNodeConfigKeys`
 - **WHEN** a flow gives one of its edges arbitrary config keys
 - **THEN** nothing blocks, because OpenRegister cannot know that node's vocabulary
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowNodeConfigVocabularyTest::testANodeThatDeclaresNoVocabularyIsSkipped
 
 #### Scenario: A buried non-default onError policy is refused
 
 - **GIVEN** an edge whose config declares `onError: "continue"`
 - **WHEN** the flow is saved
 - **THEN** the save is refused, saying the policy belongs on the edge beside `type`
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowNodeConfigVocabularyTest.php::testABuriedNonDefaultOnErrorPolicyIsRefused (phpunit)
 
 #### Scenario: A buried default onError policy only warns
 
@@ -203,6 +210,7 @@ directions: the four bogus configs measured in hydra#489 are refused, and every
 one of the ten live hydra flow documents still saves. It additionally ratchets
 that every in-tree node declares a vocabulary and that every declared key appears
 in that node's own source
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowNodeConfigVocabularyTest.php::testABuriedDefaultOnErrorPolicyOnlyWarns (phpunit)
 
 ### Requirement: A flow document can be preflighted without being saved (REQ-PF-002)
 
@@ -225,6 +233,7 @@ when the body does not describe a flow graph at all. It SHALL use the same
 - **GIVEN** a body with no nodes or edges
 - **WHEN** it is posted to the validate endpoint
 - **THEN** the response is 400
+- @e2e exclude covered by tests/Unit/Controller/FlowControllerTest.php::testValidateRejectsABodyWithNoNodesOrEdges (phpunit)
 
 
 ### Requirement: A condition written on an edge is reported, because no router reads it (REQ-PF-005)
@@ -242,4 +251,5 @@ sequence-flow conditions on its edges.
 - **WHEN** the flow is preflighted
 - **THEN** the report has no blocking finding for it
 - **AND** its warnings include `edge-condition-unread` for step `e2`, naming node `check`
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowEdgeConditionsTest.php::testThePreflightWarnsAndLogsButDoesNotBlock (phpunit)
 

@@ -168,6 +168,9 @@ class OpenCorporatesProviderTest extends TestCase {
 		$this->assertSame(0, $result['total']);
 	}//end testSearchPassesJurisdictionAndClampsLimit()
 
+	/**
+	 * @spec openspec/specs/integration-company-lookup/spec.md#scenario-opencorporates-search-degrades-on-a-missing-down-source
+	 */
 	public function testSearchDegradesOnSourceMissing(): void {
 		$this->router->method('call')->willThrowException(
 			new ProviderUnavailableException(

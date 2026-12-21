@@ -26,12 +26,14 @@ as duration unknown, not averaged as zero.
 - **WHEN** the lead calls `GET /api/flows/{id}/progress`
 - **THEN** the response is 200 and the "Legal review" step reads open 2, overdue 1
 - **AND** the step carries a `tasksHref` that lists exactly that overdue task for an administrator
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\FlowProgressServiceTest::testATeamLeadSeesWhereWorkIsStuck
 
 #### Scenario: a window that is too long is refused
 
 - **GIVEN** the same lead
 - **WHEN** they call `GET /api/flows/{id}/progress?from=2025-01-01&to=2026-09-01`
 - **THEN** the response is 400 and its message names `from`
+- @e2e exclude {a report API contract; asserted by phpunit:Controller\FlowProgressControllerTest::testAWindowThatIsTooLongIs400NamingFrom (400 whose error names "from", for one flow and for the comparison)}
 
 ### Requirement: The report respects organisations and shows no content
 
@@ -46,6 +48,7 @@ only, never task titles, assignees or subjects.
 - **GIVEN** a user in organisation A and a flow owned by organisation B
 - **WHEN** the user calls `GET /api/flows/{id}/progress` for that flow
 - **THEN** the response is 404
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\FlowProgressControllerTest::testAnotherOrganisationsFlowIs404
 
 ### Requirement: All flows can be compared on one list
 
@@ -58,6 +61,7 @@ counts by status and the open and overdue task totals, paginated with
 - **GIVEN** a manager in an organisation with 60 flows
 - **WHEN** they call `GET /api/flows/progress?_limit=50`
 - **THEN** the response lists 50 flows with their totals and `total` 60
+- @e2e exclude {a report API contract; asserted by phpunit:Controller\FlowProgressControllerTest::testAManagerComparesFlowsFiftyAPage (50 flows with their totals, total 60)}
 
 ### Requirement: A person sees the report on the flow
 
@@ -81,3 +85,4 @@ flow, for at most 100 flows, with the remainder summed under one label.
 - **GIVEN** an instance with open tasks in 120 flows
 - **WHEN** an administrator reads `GET /api/metrics`
 - **THEN** `openregister_tasks_open_by_flow` has 101 series, the last labelled `flow="other"`
+- @e2e exclude covered by tests/Unit/Service/Task/TaskMetricsProviderTest.php::testLabelCardinalityStaysBounded (phpunit)

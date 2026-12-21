@@ -276,6 +276,14 @@ class AggregationCacheTest extends TestCase {
 		$this->assertStringNotContainsString('adhoc:', $captured[0]);
 	}
 
+	/**
+	 * The same filter in another key order is the same cache entry, so the second request hits.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-filter-key-reordering-hits-the-same-cache-entry
+	 * @e2e aggregation-api::filter-key-reordering-hits-the-same-cache-entry
+	 *
+	 * @return void
+	 */
 	public function testAdhocKeyIsStableUnderQueryFilterReordering(): void {
 		$captured = [];
 		$this->cache->method('set')->willReturnCallback(function (string $key) use (&$captured) {
@@ -299,6 +307,14 @@ class AggregationCacheTest extends TestCase {
 		$this->assertSame($captured[0], $captured[1], 'ad-hoc keys MUST be stable under filter key reordering');
 	}
 
+	/**
+	 * A query that differs (a DAY and an HOUR gap) is another cache entry, so the second request misses.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-differing-query-is-a-different-cache-entry
+	 * @e2e aggregation-api::differing-query-is-a-different-cache-entry
+	 *
+	 * @return void
+	 */
 	public function testDifferentAdhocQueriesProduceDifferentKeys(): void {
 		$captured = [];
 		$this->cache->method('set')->willReturnCallback(function (string $key) use (&$captured) {

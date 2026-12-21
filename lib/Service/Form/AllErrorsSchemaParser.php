@@ -36,7 +36,7 @@ use Opis\JsonSchema\Schemas\ObjectSchema;
  * that tries every branch and an object schema that runs every group, so the
  * PHP path reports what the manifest validator of nextcloud-vue reports.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
  */
 final class AllErrorsSchemaParser extends SchemaParser {
 
@@ -67,6 +67,8 @@ final class AllErrorsSchemaParser extends SchemaParser {
 	 * @return Schema The schema.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Overrides opis/json-schema SchemaParser::parseSchemaKeywords; the signature is the library's.
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
 	#[\Override]
 	protected function parseSchemaKeywords(
@@ -78,7 +80,7 @@ final class AllErrorsSchemaParser extends SchemaParser {
 	): Schema {
 		$schema = parent::parseSchemaKeywords(info: $info, keywordValidator: $keywordValidator, parsers: $parsers, shared: $shared, hasRef: $hasRef);
 		if ($keywordValidator === null && get_class($schema) === ObjectSchema::class) {
-			return AllErrorsObjectSchema::of(schema: $schema);
+			return new AllErrorsObjectSchema(schema: $schema);
 		}
 
 		return $schema;

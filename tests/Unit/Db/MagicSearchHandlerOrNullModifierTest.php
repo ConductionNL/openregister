@@ -235,6 +235,9 @@ class MagicSearchHandlerOrNullModifierTest extends TestCase {
 		$this->assertStringEndsWith(') OR t.title IS NULL)', $captured[0]);
 	}//end testQueryBuilderPathKeepsTheBagsOperatorsAndedInsideTheGroup()
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-filter-can-also-admit-empty-values-with-ornull
+	 */
 	public function testNeWithoutOrNullKeepsItsMeaning(): void {
 		$this->assertSame(['neq(t.is_final_status,1)'], $this->qbObject(['isFinalStatus' => ['ne' => true]]));
 	}//end testNeWithoutOrNullKeepsItsMeaning()
@@ -309,6 +312,8 @@ class MagicSearchHandlerOrNullModifierTest extends TestCase {
 	/**
 	 * The condition run against a real database: the row whose flag was never
 	 * written is the one `ne` alone loses and `orNull` brings back.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-ne-with-ornull-returns-the-unwritten-row
 	 *
 	 * @return void
 	 */

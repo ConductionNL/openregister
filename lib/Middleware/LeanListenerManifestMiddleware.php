@@ -26,7 +26,6 @@ use OCA\OpenRegister\Middleware\Support\LeanGate;
 use OCA\OpenRegister\Middleware\Support\LeanListenerManifest;
 use OCA\OpenRegister\Middleware\Support\LeanMinimalPlan;
 use OCP\App\IAppManager;
-use OCP\AppFramework\App;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Middleware;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -143,7 +142,9 @@ class LeanListenerManifestMiddleware extends Middleware {
 	}//end namespaceApps()
 
 	/**
-	 * An app's namespace: IAppManager::getAppNamespace() from NC 34, App::buildAppNamespace() (which it wraps) before.
+	 * An app's namespace: IAppManager::getAppNamespace() from NC 34; before that the same
+	 * lookup App::buildAppNamespace() does, read through the app manager: the info.xml
+	 * `namespace`, else the app id with its first letter upper-cased.
 	 *
 	 * @param IAppManager $appManager The app manager.
 	 * @param string      $appId      The app id.
@@ -155,6 +156,8 @@ class LeanListenerManifestMiddleware extends Middleware {
 			return $appManager->getAppNamespace($appId);
 		}
 
-		return App::buildAppNamespace($appId);
+		$namespace = ($appManager->getAppInfo($appId)['namespace'] ?? ucfirst($appId));
+
+		return 'OCA\\'.trim((string) $namespace);
 	}//end appNamespace()
 }//end class

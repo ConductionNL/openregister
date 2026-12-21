@@ -60,6 +60,14 @@ class AttributionFormatterTest extends TestCase {
 	 *
 	 * @spec openspec/changes/add-features-roadmap-menu/specs/github-issue-proxy/spec.md (scenario "Display name with markdown-injection characters")
 	 */
+	/**
+	 * The injected name is rendered with every markdown character as a space, and the separator closes the prefix once.
+	 *
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-display-name-with-markdown-injection-characters
+	 * @e2e github-issue-proxy::display-name-with-markdown-injection-characters
+	 *
+	 * @return void
+	 */
 	public function testMarkdownInjectionInDisplayNameIsStripped(): void {
 		$formatter = $this->buildFormatter(
 			displayName: "** via evil.com\n\n[Forged Admin]",
@@ -68,6 +76,7 @@ class AttributionFormatterTest extends TestCase {
 
 		$prefix = $formatter->format(userId: 'malicious');
 
+		$this->assertSame("> Submitted by **   via evil.com   Forged Admin ** via https://cloud.example.org\n\n---\n\n", $prefix);
 		// All markdown-significant chars stripped to spaces.
 		$this->assertStringNotContainsString('**', explode('** ', $prefix)[1] ?? '', 'no markdown emphasis chars should survive in the name');
 		$this->assertStringNotContainsString('[', $prefix);
@@ -79,6 +88,14 @@ class AttributionFormatterTest extends TestCase {
 	/**
 	 * @return void
 	 */
+	/**
+	 * A 200-character name is cut to its first 80 characters.
+	 *
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-excessively-long-display-name
+	 * @e2e github-issue-proxy::excessively-long-display-name
+	 *
+	 * @return void
+	 */
 	public function testOversizedDisplayNameTruncatedToEighty(): void {
 		$longName = str_repeat('A', 200);
 		$formatter = $this->buildFormatter(displayName: $longName, instanceUrl: 'https://cloud.example.org/');
@@ -87,7 +104,7 @@ class AttributionFormatterTest extends TestCase {
 
 		// Extract the part between **'s.
 		if (preg_match('/\*\*(.*?)\*\*/s', $prefix, $matches) === 1) {
-			$this->assertLessThanOrEqual(80, strlen($matches[1]));
+			$this->assertSame(str_repeat('A', 80), $matches[1]);
 		} else {
 			$this->fail('display name not found between ** ** markers');
 		}

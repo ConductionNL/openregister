@@ -133,7 +133,7 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
 	 *   (Scenario: Show returns a persisted transfer list)
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	#[\Override]
 	public function loadTransferList(string $uuid): ?array {
@@ -292,7 +292,7 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 	 */
 	private function lookup(string $uuid): ?ObjectEntity {
 		try {
-			return WriteCause::asLookup(fn () => $this->objectService->find(
+			return (new WriteCause())->asLookup(fn () => $this->objectService->find(
 				id: $uuid,
 				options: new ObjectFindOptions(register: self::REGISTER_SLUG, schema: self::TRANSFER_SCHEMA_SLUG)
 			));

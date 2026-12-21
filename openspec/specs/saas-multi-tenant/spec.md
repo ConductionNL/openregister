@@ -28,6 +28,7 @@ single read path used by both the get-current and rotate flows.
   "active" ORDER BY id DESC LIMIT 1`
 - **AND** the service SHALL pass the resulting `encrypted_key` through
   `ICrypto::decrypt()` and return the plaintext
+- @e2e exclude a key-store read with no screen of its own; asserted by phpunit:Service\TenantKeyActiveRowQueryTest::testTheActiveRowIsReadNewestFirstAndDecrypted
 
 #### Scenario: No active key exists for tenant
 
@@ -36,6 +37,7 @@ single read path used by both the get-current and rotate flows.
 - **WHEN** `TenantKeyService::getCurrentTenantKey("org-B")` runs
 - **THEN** the active-row lookup SHALL return `null` and the service
   SHALL bootstrap a fresh key (see Requirement 2)
+- @e2e exclude a key-store read with no screen of its own; asserted by phpunit:Service\TenantKeyServiceTest::testBootstrapCreatesKeyOnFirstCall and Service\TenantKeyServiceTest::testBootstrapInsertsExactlyOneActiveRow
 
 #### Scenario: Multiple active rows exist (defensive)
 
@@ -46,6 +48,7 @@ single read path used by both the get-current and rotate flows.
 - **THEN** the row with the highest `id` SHALL be returned
 - **AND** lower-`id` rows SHALL be ignored for this read (cleanup is
   out of scope for this REQ)
+- @e2e exclude a key-store read with no screen of its own; asserted by phpunit:Service\TenantKeyActiveRowQueryTest::testOfSeveralActiveRowsTheHighestIdIsUsed
 
 ### Requirement: New active keys MUST be stored encrypted with status='active'
 
@@ -67,6 +70,7 @@ to the row, the audit log, or any HTTP response.
   <ciphertext>, "active", <iso8601>)`
 - **AND** the service SHALL return the plaintext (caller-side use)
   while the row stores only the ciphertext
+- @e2e exclude a server-side key service with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\TenantKeyServiceTest::testBootstrapCreatesKeyOnFirstCall, OCA\OpenRegister\Tests\Unit\Service\TenantKeyServiceTest::testBootstrapInsertsExactlyOneActiveRow, OCA\OpenRegister\Tests\Unit\Service\TenantKeyServiceTest::testEncryptedKeyIsStoredEncrypted and OCA\OpenRegister\Tests\Unit\Service\TenantKeyServiceTest::testReturnedKeyIsPlaintext
 
 #### Scenario: Rotation insert after retiring previous active row
 
@@ -77,6 +81,7 @@ to the row, the audit log, or any HTTP response.
   path with `status = 'active'` and a fresh `created_at` timestamp
 - **AND** the rotation SHALL return metadata only (`tenant_id`,
   `rotated_at`, `retired_key_id`) — never the plaintext key material
+- @e2e exclude a server-side key service with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\TenantKeyServiceTest::testStoreStateAfterRotation and OCA\OpenRegister\Tests\Unit\Service\TenantKeyServiceTest::testRotationReturnsMetadataOnlyAndNewKeyDiffers
 
 #### Scenario: Encryption failure aborts the write
 
@@ -85,6 +90,7 @@ to the row, the audit log, or any HTTP response.
 - **WHEN** an insert is attempted
 - **THEN** no row SHALL be written to `openregister_tenant_keys`
 - **AND** the exception SHALL propagate to the caller
+- @e2e exclude a server-side key service with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\TenantKeyServiceTest::testAnEncryptionFailureWritesNoRowAndPropagates
 
 ### Requirement: TenantKeyService MUST be DI-registered as a server-side internal API
 
@@ -160,6 +166,7 @@ to the audit trail of both organisations under one correlation.
 - **GIVEN** a preview that has not been approved
 - **WHEN** the move endpoint is called
 - **THEN** it is refused and nothing is written
+- @e2e exclude covered by tests/Unit/Service/Organisation/ObjectGraphTransferTest.php::testAnUnapprovedTransferDoesNotRun (phpunit)
 
 ### Requirement: A schema can derive an object's organisation from a property (REQ-OOP-001)
 
@@ -182,12 +189,14 @@ to the audit trail of both organisations under one correlation.
 - **GIVEN** a body whose property names unit A and whose `@self.organisation` names unit B
 - **WHEN** it is saved
 - **THEN** the response is 422 naming both values
+- @e2e exclude covered by tests/Unit/Service/Organisation/OrganisationFromPropertyTest.php::testAContradictingSelfOrganisationIsRefused (phpunit)
 
 #### Scenario: an empty property is filled
 
 - **GIVEN** a body with no value for the property
 - **WHEN** it is saved by a member of the active organisation
 - **THEN** the property and `@self.organisation` both hold the active organisation
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Organisation\OrganisationFromPropertyTest::testAnEmptyPropertyIsFilledWithTheStampedOrganisation
 
 ### Requirement: Existing disagreements are reported and reconciled (REQ-OOP-002)
 

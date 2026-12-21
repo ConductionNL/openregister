@@ -86,6 +86,8 @@ class ExportServiceSelectedIdsTest extends TestCase {
 	/**
 	 * A list of ids narrows the export to them.
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-two-selected-case-types
+	 *
 	 * @return void
 	 */
 	public function testAListOfIdsNarrowsTheExport(): void {
@@ -94,6 +96,8 @@ class ExportServiceSelectedIdsTest extends TestCase {
 
 	/**
 	 * A comma-separated string of ids narrows it too.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-comma-separated-selection
 	 *
 	 * @return void
 	 */

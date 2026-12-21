@@ -292,6 +292,9 @@ class AccessLinkControllerTest extends TestCase {
 
 	// ---- upload(): the refusal the spec names. -----------------------------
 
+	/**
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
+	 */
 	public function testAnAdviserWhoMayReadAndCommentMayNotUpload(): void {
 		$this->links->method('resolve')->willReturn($this->link(capabilities: 'read,comment'));
 		$this->links->method('passwordAccepted')->willReturn(true);

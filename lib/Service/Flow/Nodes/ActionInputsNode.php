@@ -44,8 +44,8 @@ use OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets;
 /**
  * Copies the run's action inputs onto each item.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) FlowItems::item() and ObjectActionSecrets::read() are the
- *   stateless item builder and the request-scoped holder every reader shares.
+ * @SuppressWarnings(PHPMD.StaticAccess) FlowItems::item() is the
+ *   stateless item builder every reader shares.
  *
  * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
@@ -178,7 +178,7 @@ class ActionInputsNode extends LogicNodeBase implements IFlowNode, IFlowNodeConf
 	private function inputsOf(array $context): array {
 		return array_merge(
 			(array)($context['inputs'] ?? []),
-			ObjectActionSecrets::read(ref: ($context[ObjectActionSecrets::CONTEXT_KEY] ?? null))
+			(new ObjectActionSecrets())->read(ref: ($context[ObjectActionSecrets::CONTEXT_KEY] ?? null))
 		);
 	}//end inputsOf()
 
