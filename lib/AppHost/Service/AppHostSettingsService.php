@@ -339,11 +339,14 @@ class AppHostSettingsService {
 	/**
 	 * A setting value as the text it is stored as; non-scalars as JSON.
 	 *
-	 * @param mixed $value The value.
+	 * Settings arrive as decoded JSON or `IAppConfig` text, so a value is a
+	 * scalar, a list or map, or absent.
+	 *
+	 * @param string|int|float|bool|array<array-key, mixed>|null $value The value.
 	 *
 	 * @return string|null The text, or null when absent.
 	 */
-	private static function settingText(mixed $value): ?string {
+	private static function settingText(string|int|float|bool|array|null $value): ?string {
 		if ($value === null) {
 			return null;
 		}
