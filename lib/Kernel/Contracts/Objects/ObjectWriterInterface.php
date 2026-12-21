@@ -79,7 +79,11 @@ interface ObjectWriterInterface
      * @spec openspec/specs/object-lifecycle/spec.md
      */
     public function saveObject(
-    	array | ObjectEntity $object, ObjectSaveOptions $options=new ObjectSaveOptions(), bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null
+        array | ObjectEntity $object,
+        ObjectSaveOptions $options=new ObjectSaveOptions(),
+        bool $_rbac=true,
+        bool $_multitenancy=true,
+        ?AccessScope $scope=null
     ): ObjectEntity;
 
     /**

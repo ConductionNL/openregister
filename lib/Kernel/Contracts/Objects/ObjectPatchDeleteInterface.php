@@ -127,6 +127,12 @@ interface ObjectPatchDeleteInterface
      * @spec openspec/specs/archival-annotation-vocabulary/spec.md
      * @spec openspec/specs/flow-object-write-node/spec.md
      */
-    public function deleteObject(ObjectDeletion $deletion, bool $_rbac=true, bool $_multitenancy=true, bool $_retentionSweep=false, ?AccessScope $scope=null): bool;
+    public function deleteObject(
+        ObjectDeletion $deletion,
+        bool $_rbac=true,
+        bool $_multitenancy=true,
+        bool $_retentionSweep=false,
+        ?AccessScope $scope=null
+    ): bool;
 
 }//end interface

@@ -52,7 +52,13 @@ interface ObjectRenderingInterface
      * @spec exclude Facade delegating object rendering to the render handler;
      *   render contract owned by files-render-extension / schema-driven-read-coercion.
      */
-    public function renderEntity(ObjectEntity $entity, ?RenderSelection $selection=null, bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null): array;
+    public function renderEntity(
+        ObjectEntity $entity,
+        ?RenderSelection $selection=null,
+        bool $_rbac=true,
+        bool $_multitenancy=true,
+        ?AccessScope $scope=null
+    ): array;
 
     /**
      * Get the objects cache containing all extended/related objects indexed by UUID.

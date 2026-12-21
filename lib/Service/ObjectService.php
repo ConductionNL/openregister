@@ -6703,7 +6703,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @SuppressWarnings(PHPMD.StaticAccess) RenderRequest is a stateless helper over its arguments; there is nothing to inject.
      */
     #[\Override]
-    public function renderEntity(ObjectEntity $entity, ?RenderSelection $selection=null, bool $_rbac=true, bool $_multitenancy=true, ?AccessScope $scope=null): array
+    public function renderEntity(
+        ObjectEntity $entity,
+        ?RenderSelection $selection=null,
+        bool $_rbac=true,
+        bool $_multitenancy=true,
+        ?AccessScope $scope=null
+    ): array
     {
         $_rbac         = $scope?->appliesRbac() ?? $_rbac;
         $_multitenancy = $scope?->appliesMultitenancy() ?? $_multitenancy;

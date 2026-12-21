@@ -96,6 +96,7 @@ class ObjectServiceMapperAdapterAccessGoldenTest extends TestCase {
 				],
 				true,
 				true,
+				null,
 			],
 			$captured[0]
 		);
@@ -112,7 +113,7 @@ class ObjectServiceMapperAdapterAccessGoldenTest extends TestCase {
 
 		$adapter->findAll(['filters' => ['register' => 9, 'schema' => 8]]);
 
-		$this->assertSame([['filters' => ['register' => 9, 'schema' => 8]], true, true], $captured[0]);
+		$this->assertSame([['filters' => ['register' => 9, 'schema' => 8]], true, true, null], $captured[0]);
 	}//end testFindAllKeepsTheCallersScope()
 
 	/**
@@ -127,8 +128,8 @@ class ObjectServiceMapperAdapterAccessGoldenTest extends TestCase {
 		$adapter->findAll();
 		$adapter->findAll(['filters' => null, 'limit' => 5]);
 
-		$this->assertSame([['filters' => []], true, true], $captured[0]);
-		$this->assertSame([['filters' => [], 'limit' => 5], true, true], $captured[1]);
+		$this->assertSame([['filters' => []], true, true, null], $captured[0]);
+		$this->assertSame([['filters' => [], 'limit' => 5], true, true, null], $captured[1]);
 	}//end testFindAllUnboundOnlyAddsEmptyFilters()
 
 	/**
