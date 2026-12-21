@@ -382,3 +382,7 @@
 ## 2026-12-21T06:32:52Z cb-1 (sonnet), app-humaniq (short stint)
 - Unblock: no open PRs in humaniq. Main dfce78d: CI failed on 'PHPUnit pgsql' (sibling-app composer install / env step in the log, no test failure line found) and Quality Report; Release is the central failure. No code change this run.
 - Next owner: re-run goal 1 on a newer main; then goal 2 from the rn-1 / dd-3 / cb-8 notes above.
+
+## 2026-12-21T08:09:05Z rn-6 (sonnet), app-humaniq (short stint)
+- Main 84d6c8c: no failed check runs (9 queued, 1 running at 08:10Z). Open non-draft PRs: #1651 workflow-sync (blocked on CI), #1649 promotion feature/refactoring -> main CONFLICTING (dirty; 9 files listed in COORDINATOR-QUEUE.md), dependabot only otherwise.
+- Next owner: merge origin/main into feature/refactoring (never rebase), resolve the 9 files (l10n via npm run l10n:build after fixing source/*.json), run composer check:strict, push; then goal 2.

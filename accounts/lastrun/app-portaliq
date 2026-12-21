@@ -1,1 +1,1 @@
-2026-12-21T07:01:23Z rn-3 sonnet app-portaliq: #4800 unblocked, #4853 15 scenarios linked, uncovered 563->547
+2026-12-21T07:48:00Z cc-7 app-portaliq: #4860 8 scenarios covered (portal-form-data 4, federated search 2, cms 2), new tests mutation-checked; 1 spec drift noted

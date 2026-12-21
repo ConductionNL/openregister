@@ -1,1 +1,1 @@
-2026-12-21T06:54:02Z cb-7 openregister#16570 (non-draft): CBO 5 classes -> under 13 (SchemaFlowImportListener 20->11, PersonLinkService 17->12, ObjectActionFlowRun 17->12, SearchTrailService 17->11, TasksProvider 13->9), none new
+2026-12-21T08:19:12Z dd-5 openregister#16578 head 69c9a9a6 (non-draft): CBO IntegrationWiring 48, IntegrationsListenerRegistrar 18, RbacWiring 16, AuditTrailCollaborators 18, ExampleSetEngineRows 17 -> none; no unclaimed CBO class left outside open PRs

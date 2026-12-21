@@ -1,1 +1,1 @@
-2026-12-21T06:04:48Z perf-dossiq: line 30 waits on Ruben's remedy choice, line 59 levers left are shell/nextcloud-vue or need a core multi-uid endpoint (dd-7 look, no build)
+2026-12-21T08:08:39Z perf-dossiq: only library-side levers left (CnObjectDataWidget axios read vs store fetch, dev.156 already carries #3624); line 30 waits on Ruben's choice; line 59 shell/core endpoint (cb-6 look, no build)

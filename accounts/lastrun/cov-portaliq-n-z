@@ -1,1 +1,1 @@
-2026-12-21T04:30:37Z dd-2 portaliq#4841 40 n-z scenarios linked (534->494), site-inbox-split + header-tools-actions wired into check:specs
+2026-12-21T07:56:51Z cc-8 portaliq#4858 62 n-z scenarios linked (563->501, n-z 477->415), 6 new tests + 2 new node specs, drift listed in PR; 14 of them in follow-up #4861 (#4858 merged before the last push)

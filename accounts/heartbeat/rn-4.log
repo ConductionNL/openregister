@@ -99,3 +99,6 @@
 2026-12-21T06:53:23Z rn-4 start
 2026-12-21T07:11:43Z rn-4 end app-openregister green:n/a(no CONFLICTING PR, main reds owned by #16564/#16558) scenarios:0 perf:0 sig:0 tests:+15 (#16571)
 - 2026-12-21T07:11:43Z rn-4 run-end 34m reason:other: openregister class and scenario hunt exhausted for cheap wins (remaining uncovered scenarios are spec drift, logged in app-state), other app lanes not reachable cheaply lanes:app-openregister
+2026-12-21T07:54:42Z rn-4 start
+2026-12-21T08:08:19Z rn-4 end app-buildiq green:yes scenarios:n/a perf:0 sig:merge-only
+- 2026-12-21T08:08:19Z rn-4 run-end 15m reason:other: long merge work, stopped early, lease released lanes:app-buildiq
