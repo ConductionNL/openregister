@@ -2423,6 +2423,8 @@ Service/Decision/ReviewPolicyResolver.php,89,Service,Flows,Flows/Service/Decisio
 Service/DeckCardService.php,280,Service,Integrations,Integrations/Service/DeckCardService.php,3,,Integrations
 Service/DeckLinkService.php,331,Service,Integrations,Integrations/Service/DeckLinkService.php,0,,Integrations
 Service/DeckRowMapper.php,47,Service,Integrations,Integrations/Service/DeckRowMapper.php,0,,Integrations
+Service/DeckPickerRows.php,,Service,,,,,Integrations
+Service/DeckCardFields.php,,Service,,,,,Integrations
 Service/DeepLinkRegistryService.php,186,Service,Integrations,Integrations/Service/DeepLinkRegistryService.php,0,134,Integrations
 Service/Deferral/DeferredEntryObjectResolver.php,55,Service,Flows,Flows/Service/Deferral/DeferredEntryObjectResolver.php,0,363,Core
 Service/Deferral/DeferredListenerContext.php,50,Service,Flows,Flows/Service/Deferral/DeferredListenerContext.php,73,391,Core
@@ -4481,6 +4483,8 @@ Service/AvgRetentionErasureRun.php,,Service,,,,,Compliance
 Service/AvgRetentionPassInterface.php,,Service,,,,,Compliance
 Service/BookmarkLinkServiceInterface.php,,Service,,,,,Integrations
 Service/BookmarkSearch.php,,Service,,,,,Integrations
+Service/BookmarkRows.php,,Service,,,,,Integrations
+Service/BookmarkPeerMappers.php,,Service,,,,,Integrations
 Service/BulkActionRegistryInterface.php,,Service,,,,,Processes
 Service/BulkTranslationServiceInterface.php,,Service,,,,,Core
 Service/CalculationRun.php,,Service,,,,,Configuration
@@ -4507,6 +4511,7 @@ Service/ContactServiceInterface.php,,Service,,,,,Integrations
 Service/ContractBindingsRegistrar.php,,Service,,,,,Configuration
 Service/CospendLinkServiceInterface.php,,Service,,,,,Integrations
 Service/CospendProjectDraft.php,,Service,,,,,Integrations
+Service/CospendTables.php,,Service,,,,,Integrations
 Service/DateTimeNormalizerInterface.php,,Service,,,,,Core
 Service/DeckCardRun.php,,Service,,,,,Integrations
 Service/DeckCardServiceInterface.php,,Service,,,,,Integrations
