@@ -10733,22 +10733,34 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				);
 				$completed = array_merge($completed, $group['items']);
 			} catch (Exception $e) {
-				$this->logger->error(
-					message: '[MagicMapper] Batched soft delete UPDATE failed for magic table',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'registerId' => $group['registerId'],
-						'schemaId' => $group['schemaId'],
-						'count' => count($group['items']),
-						'error' => $e->getMessage(),
-					]
-				);
+				$this->logSoftDeleteGroupFailed(group: $group, error: $e);
 			}//end try
 		}//end foreach
 
 		return $completed;
 	}//end executeSoftDeleteGroups()
+
+	/**
+	 * Log that the batched soft delete of one magic table failed.
+	 *
+	 * @param array     $group The group: registerId, schemaId and items.
+	 * @param Exception $error The failure.
+	 *
+	 * @return void
+	 */
+	private function logSoftDeleteGroupFailed(array $group, Exception $error): void {
+		$this->logger->error(
+			message: '[MagicMapper] Batched soft delete UPDATE failed for magic table',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'registerId' => $group['registerId'],
+				'schemaId' => $group['schemaId'],
+				'count' => count($group['items']),
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logSoftDeleteGroupFailed()
 
 	/**
 	 * Dispatch the updated event for every soft-deleted entity, unless lifecycle events are withheld.
@@ -10785,26 +10797,49 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function softDeleteSingleFullRow(ObjectEntity $entity): bool {
 		try {
 			$this->refusePartialRead(entity: $entity);
-			$register = $this->registerMapper->find((int)$entity->getRegister(), _rbac: false, _multitenancy: false);
-			$schema = $this->schemaMapper->find((int)$entity->getSchema(), _rbac: false, _multitenancy: false);
-			$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
-			$this->saveObjectToRegisterSchemaTable(
-				write: new MagicRowWrite(objectData: $this->withStoredExpiry(entity: $entity), register: $register, schema: $schema, tableName: $tableName)
-			);
+			$this->saveFullRow(entity: $entity);
 			return true;
 		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[MagicMapper] Full-row soft delete failed for hook-modified entity',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $entity->getUuid(),
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logFullRowSoftDeleteFailed(entity: $entity, error: $e);
 			return false;
 		}//end try
 	}//end softDeleteSingleFullRow()
+
+	/**
+	 * Write the whole row of an entity to the table of its register and schema.
+	 *
+	 * @param ObjectEntity $entity The entity, with its stored expiry applied.
+	 *
+	 * @return void
+	 */
+	private function saveFullRow(ObjectEntity $entity): void {
+		$register  = $this->registerMapper->find((int)$entity->getRegister(), _rbac: false, _multitenancy: false);
+		$schema    = $this->schemaMapper->find((int)$entity->getSchema(), _rbac: false, _multitenancy: false);
+		$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
+		$this->saveObjectToRegisterSchemaTable(
+			write: new MagicRowWrite(objectData: $this->withStoredExpiry(entity: $entity), register: $register, schema: $schema, tableName: $tableName)
+		);
+	}//end saveFullRow()
+
+	/**
+	 * Log that the full-row soft delete of a hook-modified entity failed.
+	 *
+	 * @param ObjectEntity $entity The entity.
+	 * @param Exception    $error  The failure.
+	 *
+	 * @return void
+	 */
+	private function logFullRowSoftDeleteFailed(ObjectEntity $entity, Exception $error): void {
+		$this->logger->error(
+			message: '[MagicMapper] Full-row soft delete failed for hook-modified entity',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'uuid' => $entity->getUuid(),
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logFullRowSoftDeleteFailed()
 
 	/**
 	 * Execute one batched soft-delete UPDATE against a single magic table.
@@ -11197,20 +11232,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		$uuidCol = self::METADATA_PREFIX . 'uuid';
-		$qb = $this->db->getQueryBuilder();
+		$qb      = $this->db->getQueryBuilder();
 
 		// Soft delete — set _deleted metadata in a single UPDATE.
-		$deletedMetadata = json_encode(
-			[
-				'time' => (new DateTime())->format('Y-m-d H:i:s'),
-				'user' => $this->userSession->getUser()?->getUID() ?? 'system',
-				'reason' => 'Bulk soft delete via deleteObjectsByUuids',
-				'retention' => 30,
-			]
-		);
-
 		$qb->update($tableName)
-			->set(self::METADATA_PREFIX . 'deleted', $qb->createNamedParameter($deletedMetadata, \PDO::PARAM_STR))
+			->set(self::METADATA_PREFIX . 'deleted', $qb->createNamedParameter($this->uuidsSoftDeleteMetadata(), \PDO::PARAM_STR))
 			->where($qb->expr()->in($uuidCol, $qb->createNamedParameter($uuids, IQueryBuilder::PARAM_STR_ARRAY)))
 			->andWhere($qb->expr()->isNull(self::METADATA_PREFIX . 'deleted'));
 
@@ -11219,6 +11245,22 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $deleted;
 	}//end softDeleteByUuidsIn()
+
+	/**
+	 * The _deleted metadata a bulk soft delete stamps on every row, as JSON.
+	 *
+	 * @return string The JSON document.
+	 */
+	private function uuidsSoftDeleteMetadata(): string {
+		return (string) json_encode(
+			[
+				'time' => (new DateTime())->format('Y-m-d H:i:s'),
+				'user' => ($this->userSession->getUser()?->getUID() ?? 'system'),
+				'reason' => 'Bulk soft delete via deleteObjectsByUuids',
+				'retention' => 30,
+			]
+		);
+	}//end uuidsSoftDeleteMetadata()
 
 	/**
 	 * Lock object in register+schema table.
@@ -14112,19 +14154,31 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				_multitenancy: false
 			);
 		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[MagicMapper] Could not read the stored object before an update; the update is refused',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'entityId' => $entity->getId(),
-					'entityUuid' => $entity->getUuid(),
-					'exception' => get_class($e),
-				]
-			);
+			$this->logStoredReadFailed(entity: $entity, error: $e);
 			throw new ObjectLookupFailedException(message: 'The stored object could not be read, so it was not updated.', previous: $e);
 		}//end try
 	}//end storedBeforeUpdate()
+
+	/**
+	 * Log that the stored object could not be read before an update.
+	 *
+	 * @param ObjectEntity $entity The entity being updated.
+	 * @param \Exception   $error  The failure.
+	 *
+	 * @return void
+	 */
+	private function logStoredReadFailed(ObjectEntity $entity, \Exception $error): void {
+		$this->logger->warning(
+			message: '[MagicMapper] Could not read the stored object before an update; the update is refused',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'entityId' => $entity->getId(),
+				'entityUuid' => $entity->getUuid(),
+				'exception' => get_class($error),
+			]
+		);
+	}//end logStoredReadFailed()
 
 	/**
 	 * Dispatch ObjectUpdatedEvent for a written object, inline or deferred to the commit.
