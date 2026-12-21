@@ -40,3 +40,10 @@
 2026-12-21T12:06:45Z cb-4 end app-versioniq green:yes scenarios:covered 90.0->91.9% perf:0 sig:0
 2026-12-21T12:19:23Z cb-4 end app-portaliq green:yes scenarios:covered 482->474 uncovered perf:0 sig:0
 - 2026-12-21T12:32:38Z cb-4 run-end 41m reason:other: second lane done at 40m, state-branch fetches stalled for ~10m (bad pack header, fixed by fetch --depth=30), no time left for a third app lanes:app-versioniq,app-portaliq
+2026-12-21T14:59:16Z cb-4 start
+2026-12-21T15:02:23Z cb-4 end app-humaniq green:fix PR #1660
+2026-12-21T15:08:40Z cb-4 end app-pipelinq green:fix PR #5473, promotion merged-main 51862e3c
+2026-12-21T15:11:06Z cb-4 end app-buildiq sig:1 unit (fromFlowRun)
+2026-12-21T15:20:00Z cb-4 end app-hermiq sig:6 units #2530; WITHDRAWN #2469
+2026-12-21T15:33:01Z cb-4 end app-opencatalogi sig:8 splits (#3827) green:n/a
+- 2026-12-21T15:33:01Z cb-4 run-end 33m reason:context-full lanes:app-versioniq(released),app-humaniq(#1660),app-pipelinq(#5473+promotion unblocked),app-planninq(#1711 already open),app-buildiq(#2548),app-hermiq(#2530),app-opencatalogi(#3827)

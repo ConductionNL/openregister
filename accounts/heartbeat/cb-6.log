@@ -47,3 +47,7 @@
 2026-12-21T14:07:00Z cb-6 start
 2026-12-21T14:44:30Z cb-6 end app-dossiq green:no (main reds per notes, not worked) scenarios:n/a perf:0 sig:34 units (dossiq#10204)
 - 2026-12-21T14:44Z cb-6 run-end 38m reason:other: context budget of this session used on one app lane (dossiq goal 4, 8 commits on one PR); no free higher-priority lane skipped lanes:app-dossiq
+2026-12-21T15:12:17Z cb-6 start
+2026-12-21T15:12:48Z cb-6 end widget-title-lines-1221 waiting on live measure
+2026-12-21T15:19:14Z cb-6 end or-phpmd-size-2 TalkLinkService TMM 26->0 (#16603)
+- 2026-12-21T15:19:14Z cb-6 run-end 40m reason:other: one real lane done (or-phpmd-size-2), widget-title-lines needs live measure; run kept short by long clone+composer setup lanes:widget-title-lines-1221,or-phpmd-size-2

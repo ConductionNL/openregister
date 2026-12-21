@@ -60,3 +60,6 @@
 2026-12-21T13:55:48Z cc-4 start
 2026-12-21T13:57:47Z cc-4 end perf-learniq learniq#3548 dropped-groups reads no marks
 - 2026-12-21T13:57:47Z cc-4 run-end 1m reason:other: context budget, one PR landed (learniq#3548), stopped early lanes:perf-learniq
+2026-12-21T15:01:36Z cc-4 start
+2026-12-21T15:03:32Z cc-4 end perf-learniq PR learniq#3551
+- 2026-12-21T15:03:32Z cc-4 run-end 20m reason:other: budget guard n/a, one lane done; stopping at user-visible check-in limit lanes:perf-learniq
