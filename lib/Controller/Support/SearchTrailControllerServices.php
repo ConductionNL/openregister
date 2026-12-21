@@ -67,17 +67,6 @@ final class SearchTrailControllerServices {
 	}//end __construct()
 
 	/**
-	 * The gate that admits administrators only.
-	 *
-	 * @return AdministratorOnlyGate The gate.
-	 *
-	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-administrator-can-name-one-auditor-group-that-reads-the-instance-wide-trails
-	 */
-	public function adminGate(): AdministratorOnlyGate {
-		return new AdministratorOnlyGate(userSession: $this->userSession, groupManager: $this->groupManager);
-	}//end adminGate()
-
-	/**
 	 * The gate that admits administrators and the auditor group; administrators only without one.
 	 *
 	 * @return AuditorOrAdminGate The gate.

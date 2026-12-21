@@ -26,8 +26,8 @@
 namespace OCA\OpenRegister\Controller;
 
 use DateTime;
+use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
 use OCA\OpenRegister\Controller\Support\ResultWindow;
-use OCA\OpenRegister\Controller\Support\SearchTrailPageLinks;
 use OCA\OpenRegister\Db\SearchTrail;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -110,7 +110,9 @@ class SearchTrailController extends Controller {
 	 * @return JSONResponse|null 401/403 response when blocked, null when allowed.
 	 */
 	private function requireAdmin(): ?JSONResponse {
-		return $this->services->adminGate()->refusal(forbidden: 'Forbidden: this search-trail operation is admin-only');
+		$gate = new AdministratorOnlyGate(userSession: $this->services->userSession, groupManager: $this->services->groupManager);
+
+		return $gate->refusal(forbidden: 'Forbidden: this search-trail operation is admin-only');
 	}//end requireAdmin()
 
 	/**
@@ -249,9 +251,8 @@ class SearchTrailController extends Controller {
 	 */
 	private function paginate(array $results, ResultWindow $window): array {
 		$envelope = $window->over(results: $results);
-		$links = new SearchTrailPageLinks(currentUrl: $this->request->getRequestUri());
 
-		return $envelope + $links->around(page: $envelope['page'], pages: $envelope['pages']);
+		return $envelope + $this->queryParams->pageLinks()->around(page: $envelope['page'], pages: $envelope['pages']);
 	}//end paginate()
 
 	/**

@@ -88,6 +88,17 @@ final class SearchTrailQueryParams {
 	}//end period()
 
 	/**
+	 * The next and previous page links of a listing, rewritten from the URI of the request.
+	 *
+	 * @return SearchTrailPageLinks The links.
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-3
+	 */
+	public function pageLinks(): SearchTrailPageLinks {
+		return new SearchTrailPageLinks(currentUrl: $this->request->getRequestUri());
+	}//end pageLinks()
+
+	/**
 	 * The limit, offset and page of the request; a page without an offset sets the offset.
 	 *
 	 * @param array<string, mixed> $params The request parameters.
