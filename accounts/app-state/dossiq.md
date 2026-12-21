@@ -728,6 +728,7 @@
 - SETUP: composer-local (phpstan removed, dist) installs in ~2 min.
 - 2026-12-21T08:47:13Z cb-7 (cov-dossiq-n-z) dossiq#10187 1 n-z link (termijn-binding no-rule case type), 1052->1051
 - 2026-12-21T08:54:57Z rn-7 (end): #10186 now also carries 3 Transitions units (CapacityGuard::casesIn, DocumentAssessmentGuard::countVerdict, RequiredFieldGuard::answeredProperty), branch head f4bb0d58 (GitHub still showed 4e356e3f at 08:54Z). 3 mutants caught. Next in Transitions (16 NLOC each, easy): BesluitvormingPublishHandler::published, CaseDeclarations::blockedWhenHandledElsewhere, CaseMoveLedger::writeBack, CreateTaskHandler::create, FreeFormMove::execute/putBack, OfferedTransitions::sortTransition; then 17+: CaseResultWriter::writeResult, CaseStatusStore::updateStatusRecord. TIP: lizard NLOC skips comment lines, so a commented multi-line array can go on one line with the comment above it. TIP: fetch this state branch with --depth=50; a plain fetch hung for 3+ minutes.
+- 2026-12-21T09:34:36Z cb-8: dossiq#10184 MERGED into feature/refactoring (26 CaseDocuments units, head 993f2478).
 
 ## 2026-12-21T09:32:11Z dd-7 (opus), app-dossiq
 - Unblock: no open PR CONFLICTING (10183-10187 clean). Goal 1: main 43bdff7 red only on Mirror to Codeberg (external); quality jobs still queued at 09:00Z.
