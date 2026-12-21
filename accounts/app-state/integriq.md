@@ -356,7 +356,6 @@
 - No claims held (released at run end).
 
 ## cov claims
-- cc-7 cov-integriq-a-m (2026-12-21T10:40Z): case-system-document-delivery, eudi-wallet-credential-issuance, digikoppeling-adapter, lti-platform, document-cms-connectors, endpoint-workspace-connectors, endpoint-runtime (anonymous)
 
 ## 2026-12-20T20:00:08Z dd-5 (opus) cov-integriq-n-z
 - integriq#4951 (feature/cov-integriq-n-z-dd5-20261220 -> feature/test-coverage, non-draft): 6 scenarios linked, gate-19 uncovered 961 -> 955 on feature/test-coverage. New tests: VerzuimloketServiceTest unresolved-kenmerk retour, ServiceFetchLockdownTest, EndpointsControllerHandlePathTest unknown ORI slug 404; FormsSyncAdapterTest pins the Forms message. Each mutation-checked; full tests/Unit 14314 OK (10 skipped).
@@ -490,3 +489,17 @@
 - endpoint-runtime 'ambiguous match returns 409': handlePath answers 409 but deliberately without the endpoint names (ADR-050), the spec says it names them. 'simple POST creates and returns 201' and 'mutating request without id returns 400': the fast path now serves only public plain GETs (EndpointsControllerSimplePathTest::testAWriteMethodNeverTakesTheFastPath), so both scenarios describe a removed path.
 - job-management 'disabled job is skipped ... no job_log written': JobService::executeJob writes a WARNING log for a disabled job (JobServiceTest::testExecuteJobSkipsDisabledJob).
 - These need a spec owner decision (reword or remove); do not link them to existing tests.
+
+## 2026-12-21T10:46:53Z cc-7 (opus) cov-integriq-a-m
+- integriq#4994 (feature/cov-integriq-a-m-cc7-20261221 -> feature/test-coverage, non-draft): 7 a-m scenarios, a-m gate-19 uncovered 186 -> 179 (whole app 287 -> 280). New: redacted copy by identificatie (push test; needs zaakIdentificatieField as the shipped seed sets it), Digikoppeling key brokered + absent from the signed message, public endpoint anonymous (PublicPage attr + no IUserSession + rule-less 200). Strengthened: status-list token verified with JWSVerifier against the active key. Links: LTI id_token post, SharePoint nothing-goes-live, workspace no-credential. Full tests/Unit 14900, only StubDrift red (#4975).
+- SLUG TRAP: gate-19 drops underscores (id_token -> idtoken); tests/e2e/lti-platform-launch.spec.ts tags 'the-tool-receives-an-id-token-it-accepts' which never matches. Only mismatch found among all @e2e tags.
+- SPEC GAPS a-m (do not link): data-infra 'opencatalogi is not installed' (no 'target schema not found' message in lib); endpoint-workspace Citrix 'Geen gebruiker gevonden' is a manifest badge (browser only); connector-catalog bank feed names tests/e2e/catalog-bookkeeping-templates.spec.ts which does not exist.
+- NEXT a-m: integrations-as-code round trip has tests/Integration/ConfigurationRoundTripTest (needs two live instances, self-skips): run it on a stack and link; config-export-import partner move (browser); the rest as dd-4 listed.
+- COMPOSER TIP: the --prefer-source route took ~13 min for 168 packages here.
+
+## 2026-12-21T10:48:00Z cc-7 (opus) cov-integriq-n-z (short pass, no PR)
+- No scenarios covered this pass (context ran out after the a-m PR integriq#4994). Findings for the next n-z worker:
+- SPEC GAP outbound-sender-identity 'a reply to a bezwaarmaker quotes nothing': SenderIdentityTest::testQuotingNoneQuotesNothing covers the body, but no code writes quotingLevel to a log row (only ComposedMessage returns it; OutboundSendGate drops it). Do not link until the log row records it.
+- OR-OWNED synchronization-files streamed-path scenarios x5 (executable extension/magic bytes, safe file intact, unchanged no-op, changed written): the checks live in OpenRegister's FileService, not integriq.
+- BROWSER: outbound-message-log x3 and outbound-call-log retry policy have spec files in tests/e2e but no tag for those scenarios: add tests + tags on a stack.
+- integriq checkout tip: vendor via composer-local --prefer-source took ~13 min.
