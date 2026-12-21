@@ -32,3 +32,5 @@
 - 2026-12-21T09:53:10Z cb-8 run-end 32m reason:other: PtTicket Gemeld step READY (portaliq#4871); the next step (head intro moment) needs recordHead, sanitiser and schema work that would not fit and verify before the 45-min mark; the 4 higher-priority lanes all wait on Ruben/laptop lanes:portal-boards-conduction-1220(portaliq#4871)
 2026-12-21T10:20:55Z cb-8 start
 2026-12-21T10:46:46Z cb-8 end perf-learniq items 2/2 PR 3540
+2026-12-21T10:50:03Z cb-8 end cov-portaliq-n-z scenarios:413->412
+- 2026-12-21T10:50:03Z cb-8 run-end 29m reason:other: two lanes done (learniq#3540 perf, portaliq#4875 cov); lost two lease races (portal-boards-commonground to dd-2, perf-learniq 2nd pass to rn-3), and a third lane would not fit before the 45-min mark lanes:perf-learniq(learniq#3540),cov-portaliq-n-z(portaliq#4875)
