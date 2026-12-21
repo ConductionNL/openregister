@@ -579,6 +579,7 @@ components:
       - ".*/lib/Db/MagicMapper/MagicTableRowWriterInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicTableSql[.]php"
       - ".*/lib/Db/MagicMapper/MagicTableTarget[.]php"
+      - ".*/lib/Db/MagicMapper/MagicTombstoneReuse[.]php"
       - ".*/lib/Db/MagicMapper/MagicTrashListingInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicTrashPageInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicUnaccentProbe[.]php"

@@ -1146,6 +1146,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableTarget[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicTombstoneReuse[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicTrashListingInterface[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTrashPageInterface[.]php$'
