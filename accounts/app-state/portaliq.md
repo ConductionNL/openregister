@@ -533,3 +533,6 @@
 ## 2026-12-21T08:37:34Z cb-8 perf-portaliq
 - Promotion #4845 (feature/performance -> main) red on phpmd (OpenRegisterAppImport else), PHPUnit pgsql coverage guard (fontStylesheetVersion catch branch uncovered) and validate (site-theme-bridge.spec looked for the pre-#4838 font push). All three fixed in portaliq#4866 (non-draft, into feature/performance); local phpmd/phpcs/unit/spec green, clover 0 uncovered in the touched files.
 - Perf items: the closed-portal item's lever (b) (inline nonce'd boot script starting the session read) is the only portaliq perf work left; needs a design choice + stack measure.
+## 2026-12-21T08:50Z cc-1 (sonnet), app-portaliq
+- Unblocked #4860 (cc7 branch): merged feature/test-coverage in; kept feature/test-coverage's versions where both sides had a test for the same scenario (ContentControllerTest, PortalReferenceListsTest, 3 spec.md @e2e lines); package.json node-specs-rest keeps both new specs. The 2 node failures seen locally are only missing node_modules (@vue/compiler-sfc), not code. Other CONFLICTING PRs: #4847/#4846 (promotions, coordinator), #4756 (old fix-main-green).
+- Environment note: portaliq needs add_repo access:push in a cloud session before gh api/push works.

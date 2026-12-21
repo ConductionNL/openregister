@@ -1189,3 +1189,8 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - Goal 2: openregister#16576 (feature/cov-app-openregister-1221-dd1 recreated after #16573 merged -> feature/test-coverage, non-draft): ChatProviderConfigTest (7 tests, 2 mutants red). CaseItemFieldTypes is already pinned by dd-1 in #16573 (merged).
 - Classes with no direct test left from rn-4's list: CascadeProperty, ToolOperation (nothing to test). Next owner: back to the gate report's uncovered scenarios (dd-1 left 1164).
 - TRAP: a lane PR merged mid-run deletes its branch; pushing to the old name recreates it with no PR. Check `pulls/<n>` state before pushing onto another worker's branch.
+
+## 2026-12-21T08:21:36Z cc-4 (sonnet, app-openregister) run end
+- Unblock: no CONFLICTING non-draft PR checked beyond the known never-land list. Goal 2: openregister#16579 (feature/cov-app-openregister-1221-cc4b -> feature/test-coverage, non-draft, 1 push): 3 register-i18n scenarios linked to passing existing tests (gate 1164 -> 1161).
+- TRAP: composer install via the composer-local route took about 9 min here (run it in the background). The gate script is /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py <repo dir> --mode report; the word-overlap matcher over all unit tests takes ~6 min, run it in the background.
+- Drift seen, not fixed: register-i18n 'Translation status stored in object metadata' wants a _translationMeta key in the object JSON; code stores statuses in the translations table. Word-matches that do NOT prove their Then (do not link): archivering-vernietiging 'Approve destruction list' (ArchivalControllerTest::testApproveDestructionListOk), integration-calendar 'Provider hidden when Calendar app is missing' (health() only).
