@@ -432,3 +432,7 @@
 
 ## 2026-12-21T15:02:23Z cb-4 (sonnet, app-humaniq), goal 1
 - Main a9d6c8cc red on psalm (MissingOverrideAttribute, ActiveAdministrationStampListener::handle) and check:manifest-parity (snapshot stale after d0fe0f1). humaniq#1660 (feature/fix-main-green-humaniq-20261221-cb4 -> main, non-draft): #[Override] + parity --update; parity passes locally, psalm not run locally.
+
+## 2026-12-21T16:12:58Z rn-5 (sonnet), app-humaniq
+- Goal 1: main a9d6c8cc CI: #1660 (psalm Override + parity) green and waiting; #1658 duplicate of it. Promotion #1649 (feature/refactoring -> main) was red on psalm, phpstan and 51 risky tests: humaniq#1661 (feature/fix-refactoring-types-humaniq-rn5-1221 -> feature/refactoring, non-draft) fixes all three (ContractChainService return types, 13 #[Override], listener/ManagerChainWalk/ManagerDeputies types, @uses for the extracted classes, psalm baseline shrunk). Local: tests/Unit 6030 OK --fail-on-risky, psalm + phpstan whole project clean.
+- Next: once #1661 is in feature/refactoring, check #1649's CI (Quality Report, PHPUnit); then goal 2 from the notes above.
