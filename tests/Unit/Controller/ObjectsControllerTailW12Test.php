@@ -172,7 +172,7 @@ class ObjectsControllerTailW12Test extends TestCase {
 	}
 
 	protected function tearDown(): void {
-		WriteCause::reset();
+		(new WriteCause())->reset();
 	}
 
 	private function controller(?JsonLdSerializer $serializer = null, ?PurposeGuard $guard = null): ObjectsController {

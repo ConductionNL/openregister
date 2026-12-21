@@ -132,11 +132,11 @@ class SurvivorshipController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function sources(string $id): JSONResponse {
 		try {
-			$object = WriteCause::asLookup(fn () => $this->objectService->find(id: $id, _rbac: true, _multitenancy: true));
+			$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $id, _rbac: true, _multitenancy: true));
 			if ($object === null) {
 				return $this->objectNotFound();
 			}
@@ -168,7 +168,7 @@ class SurvivorshipController extends Controller {
 	 *
 	 * @spec openspec/changes/mdm-survivorship-override/tasks.md#1.4
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function override(string $id): JSONResponse {
 		$attribute = (string)$this->request->getParam('attribute', '');
@@ -179,7 +179,7 @@ class SurvivorshipController extends Controller {
 		try {
 			// RBAC/tenant scoped read — an unreadable object never reaches the
 			// write path below.
-			$object = WriteCause::asLookup(fn () => $this->objectService->find(id: $id, _rbac: true, _multitenancy: true));
+			$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $id, _rbac: true, _multitenancy: true));
 			if ($object === null) {
 				return $this->objectNotFound();
 			}

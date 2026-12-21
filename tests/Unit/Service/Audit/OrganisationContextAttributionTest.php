@@ -32,7 +32,7 @@ class OrganisationContextAttributionTest extends TestCase {
 		$row = new AuditTrail();
 		$row->setResultSummary(['token' => ['id' => 't1']]);
 
-		OrganisationContext::run('org-a', static fn () => (new OrganisationContextAttribution())->apply(auditTrail: $row));
+		(new OrganisationContext())->run('org-a', static fn () => (new OrganisationContextAttribution())->apply(auditTrail: $row));
 
 		$this->assertSame(['token' => ['id' => 't1'], 'organisationContext' => 'org-a'], $row->getResultSummary());
 	}//end testARowInsideAContextNamesTheOrganisation()
@@ -40,7 +40,7 @@ class OrganisationContextAttributionTest extends TestCase {
 	public function testARowOnItsOwnGetsASummary(): void {
 		$row = new AuditTrail();
 
-		OrganisationContext::run('org-b', static fn () => (new OrganisationContextAttribution())->apply(auditTrail: $row));
+		(new OrganisationContext())->run('org-b', static fn () => (new OrganisationContextAttribution())->apply(auditTrail: $row));
 
 		$this->assertSame(['organisationContext' => 'org-b'], $row->getResultSummary());
 	}//end testARowOnItsOwnGetsASummary()

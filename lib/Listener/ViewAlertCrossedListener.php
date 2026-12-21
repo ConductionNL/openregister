@@ -36,18 +36,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use DateTime;
 use OCA\OpenRegister\Event\ViewAlertCrossedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ViewAlertInterface;
-use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientSource;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\IL10N;
 use OCP\Notification\IManager as INotificationManager;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Delivers a view alert's crossing to its recipients on its declared channels.
@@ -157,12 +153,12 @@ class ViewAlertCrossedListener implements IEventListener {
 	 */
 	private function deliver(ViewAlertDeliveryRun $run, string $channel): void {
 		if ($channel === self::CHANNEL_NOTIFICATION) {
-			$this->notifyAll(run: $run);
+			(new ViewAlertNotifier(notifications: $this->notifications, logger: $this->logger))->notifyAll(run: $run);
 			return;
 		}
 
 		if ($channel === self::CHANNEL_EMAIL) {
-			$this->mailAll(run: $run);
+			(new ViewAlertMailer(mail: $this->mail, logger: $this->logger))->mailAll(run: $run);
 			return;
 		}
 
@@ -312,82 +308,4 @@ class ViewAlertCrossedListener implements IEventListener {
 			);
 		}
 	}//end nameUnresolved()
-
-	/**
-	 * Put the crossing in each recipient's Nextcloud notifications.
-	 *
-	 * @param ViewAlertDeliveryRun $run The delivery: recipients and the subject parameters Notifier renders.
-	 *
-	 * @return void
-	 */
-	private function notifyAll(ViewAlertDeliveryRun $run): void {
-		$parameters = $run->parameters;
-		foreach ($run->uids as $uid) {
-			try {
-				$this->notifyOne(uid: $uid, parameters: $parameters);
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'[ViewAlertCrossedListener] View {view} alert could not notify {uid}: {error}',
-					['view' => $parameters['viewId'], 'uid' => $uid, 'error' => $e->getMessage()]
-				);
-			}
-		}
-	}//end notifyAll()
-
-	/**
-	 * Raise the notification for one recipient.
-	 *
-	 * @param string               $uid        The recipient.
-	 * @param array<string, mixed> $parameters The subject parameters Notifier renders.
-	 *
-	 * @return void
-	 */
-	private function notifyOne(string $uid, array $parameters): void {
-		$notification = $this->notifications->createNotification();
-		$notification->setApp('openregister')
-			->setUser($uid)
-			->setDateTime(new DateTime())
-			->setObject('view', (string)$parameters['viewId'])
-			->setSubject(self::SUBJECT, $parameters);
-		$this->notifications->notify($notification);
-	}//end notifyOne()
-
-	/**
-	 * Mail the crossing to each recipient, in their own language.
-	 *
-	 * @param ViewAlertDeliveryRun $run The delivery: recipients and the view, count and threshold.
-	 *
-	 * @return void
-	 */
-	private function mailAll(ViewAlertDeliveryRun $run): void {
-		$parameters = $run->parameters;
-		foreach ($run->uids as $uid) {
-			$l = $this->mail->l10nFactory->get('openregister', $this->mail->l10nFactory->getUserLanguage($this->mail->userManager->get($uid)));
-			$subject = $l->t('%1$s is at %2$s', [$parameters['view'], $parameters['count']]);
-			$outcome = $this->mail->email->send(uid: $uid, subject: $subject, body: self::mailBody(l: $l, parameters: $parameters));
-			if ($outcome !== MessageChannelsInterface::OUTCOME_DISPATCHED) {
-				$this->logger->warning(
-					'[ViewAlertCrossedListener] View {view} alert email to {uid} was not sent: {outcome}',
-					['view' => $parameters['viewId'], 'uid' => $uid, 'outcome' => $outcome]
-				);
-			}
-		}
-	}//end mailAll()
-
-	/**
-	 * The mail body: the count against the threshold, above or below as the alert reads.
-	 *
-	 * @param IL10N                $l          The recipient's translations.
-	 * @param array<string, mixed> $parameters The view, count, operator and threshold.
-	 *
-	 * @return string The body.
-	 */
-	private static function mailBody(IL10N $l, array $parameters): string {
-		$values = [$parameters['view'], $parameters['count'], $parameters['threshold']];
-		if ($parameters['operator'] === ViewAlertsInterface::GTE) {
-			return $l->t('The view %1$s counts %2$s, at or above its threshold of %3$s.', $values);
-		}
-
-		return $l->t('The view %1$s counts %2$s, at or below its threshold of %3$s.', $values);
-	}//end mailBody()
 }//end class
