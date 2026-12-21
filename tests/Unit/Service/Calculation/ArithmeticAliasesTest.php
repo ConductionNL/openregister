@@ -104,6 +104,24 @@ class ArithmeticAliasesTest extends TestCase {
 	}//end testTheWordsComputeTheExpectedValues()
 
 	/**
+	 * The spec's own literals: add [2, 3], sub [5, 2] and div [10, 2] give 5, 3 and 5, as + - / do.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-add-sub-div-aliases-dispatch-identically-to-their-symbol-forms
+	 * @e2e computed-fields::add-sub-div-aliases-dispatch-identically-to-their-symbol-forms
+	 *
+	 * @return void
+	 */
+	public function testAddSubAndDivGiveFiveThreeAndFiveLikeTheirSymbols(): void {
+		$evaluator = $this->evaluator();
+		$cases     = [['add', '+', [2, 3], 5], ['sub', '-', [5, 2], 3], ['div', '/', [10, 2], 5]];
+		foreach ($cases as [$word, $symbol, $operands, $expected]) {
+			$value = $evaluator->evaluate([], [$word => $operands]);
+			$this->assertEquals($expected, $value, $word);
+			$this->assertSame($evaluator->evaluate([], [$symbol => $operands]), $value, $word . ' equals ' . $symbol);
+		}
+	}//end testAddSubAndDivGiveFiveThreeAndFiveLikeTheirSymbols()
+
+	/**
 	 * `div` refuses a zero divisor as `/` does.
 	 *
 	 * @return void

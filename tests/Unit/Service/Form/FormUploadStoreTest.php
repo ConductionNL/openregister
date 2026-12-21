@@ -108,6 +108,8 @@ class FormUploadStoreTest extends TestCase {
 
 	/**
 	 * Spec scenario: an oversized file is refused at upload and no token is issued.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-an-oversized-file-is-refused-at-upload
 	 */
 	public function testAnOversizedFileIsRefused(): void {
 		$rule = ['type' => 'file', 'fileConfiguration' => ['maxSize' => 10]];

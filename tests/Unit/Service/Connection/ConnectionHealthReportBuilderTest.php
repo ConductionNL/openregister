@@ -99,6 +99,8 @@ final class ConnectionHealthReportBuilderTest extends TestCase {
 	 * The spec's morning: 24 runs, 2 failed with 401, and an unavailable llm connection.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#scenario-administrators-read-a-morning-with-one-failing-pull
 	 */
 	public function testAMorningWithOneFailingPull(): void {
 		$runs = [];

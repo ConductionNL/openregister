@@ -99,6 +99,8 @@ class SearchTrailMapperMigratedTest extends TestCase {
 	/**
 	 * A recorded search keeps its parameters, the request and the signed-in user.
 	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-save-a-search-trail-entry
+	 *
 	 * @return void
 	 */
 	public function testCreateSearchTrailRecordsQueryRequestAndUser(): void {

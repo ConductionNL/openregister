@@ -15,6 +15,7 @@ The system SHALL register `BookmarksProvider` with id='bookmarks', group='docs',
 
 - **WHEN** the integration registry is enumerated
 - **THEN** the system MUST include a provider with id='bookmarks', group='docs', requiredApp='bookmarks', and storage='link-table'
+- @e2e exclude integration provider behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Integration\Providers\BookmarksProviderTest::testMetadataGetters
 
 ### Requirement: Add URL Flow Delegates Scraping
 

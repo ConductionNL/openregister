@@ -48,6 +48,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Search\Controller\ViewsController
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewPatch
  * @covers \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
+ * @covers \OCA\OpenRegister\Service\Rbac\AlertRecipientReach
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Exception\InvalidViewAlertException
  * @uses \OCA\OpenRegister\Exception\ViewAlertRecipientException
@@ -255,6 +256,9 @@ class ViewAlertRecipientsTest extends TestCase {
 		$this->assertNull($this->written);
 	}
 
+	/**
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-write-member-changes-the-owner-s-threshold
+	 */
 	public function testAWriteMemberMayChangeTheThresholdOfTheOwnersRecipients(): void {
 		$this->stored(['user:owner', 'finance']);
 		$this->request->method('getParams')->willReturn($this->alertBody(['user:owner', 'finance'], threshold: 10));

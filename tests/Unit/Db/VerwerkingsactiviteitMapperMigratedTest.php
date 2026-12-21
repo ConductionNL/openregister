@@ -158,6 +158,31 @@ class VerwerkingsactiviteitMapperMigratedTest extends TestCase {
 	}//end testInsertRefusesInvalidRecords()
 
 	/**
+	 * A legal basis outside Art 6 is refused naming the field and listing all six permitted grounds.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-legal-basis-outside-the-art-6-grounds-is-rejected
+	 *
+	 * @return void
+	 */
+	public function testALegalBasisOutsideArticleSixIsRefusedListingTheSixGrounds(): void {
+		$activity = self::activity(name: 'Wmo-aanvraag');
+		$activity->setLegalBasis('because-we-want-to');
+
+		try {
+			$this->mapper->insert($activity);
+			$this->fail('A legal basis outside Art 6 was stored.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('legalBasis', $e->getMessage());
+			$this->assertStringContainsString('because-we-want-to', $e->getMessage());
+			foreach (['consent', 'contract', 'legal_obligation', 'vital_interests', 'public_task', 'legitimate_interest'] as $ground) {
+				$this->assertStringContainsString($ground, $e->getMessage());
+			}
+		}
+
+		$this->assertSame([], $this->mapper->findAll());
+	}//end testALegalBasisOutsideArticleSixIsRefusedListingTheSixGrounds()
+
+	/**
 	 * OR-PA-1: special categories need their Art 9 basis, legitimate interest its assessment;
 	 * with them the activity is stored and reads back with both.
 	 *

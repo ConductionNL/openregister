@@ -62,6 +62,7 @@ is no browser path in this repo's Playwright suite that can reach it.
 - **AND** an object carrying `confidentialityLevel: zeer_geheim` and no `confidentiality`
 - **WHEN** the share's visibility filter runs over it
 - **THEN** the object MUST NOT be served
+- @e2e exclude {the share visibility filter has no screen of its own; asserted by phpunit:Controller\FederationControllerConfidentialityTest::testConfidentialityIsHonouredUnderEveryName (case 'ZGW pack target, secret': withheld)}
 
 #### Scenario: A level stored under the ZGW schema property is honoured
 
@@ -69,6 +70,7 @@ is no browser path in this repo's Playwright suite that can reach it.
 - **AND** an object carrying `vertrouwelijkheidaanduiding: vertrouwelijk`
 - **WHEN** the share's visibility filter runs over it
 - **THEN** the object MUST NOT be served
+- @e2e exclude {the share visibility filter has no screen of its own; asserted by phpunit:Controller\FederationControllerConfidentialityTest::testConfidentialityIsHonouredUnderEveryName (case 'ZGW schema property, restricted': withheld)}
 
 #### Scenario: An empty canonical name does not shadow a populated alias
 
@@ -76,6 +78,7 @@ is no browser path in this repo's Playwright suite that can reach it.
 - **AND** an object carrying `confidentiality: ''` AND `confidentialityLevel: zeer_geheim`
 - **WHEN** the share's visibility filter runs over it
 - **THEN** the object MUST NOT be served
+- @e2e exclude {the share visibility filter has no screen of its own; asserted by phpunit:Controller\FederationControllerConfidentialityTest::testConfidentialityIsHonouredUnderEveryName (case 'empty canonical, secret alias': withheld)}
 
 #### Scenario: The value is compared case-insensitively
 
@@ -83,6 +86,7 @@ is no browser path in this repo's Playwright suite that can reach it.
 - **AND** an object carrying `confidentialityLevel: ZEER_GEHEIM`
 - **WHEN** the share's visibility filter runs over it
 - **THEN** the object MUST NOT be served
+- @e2e exclude {the share visibility filter has no screen of its own; asserted by phpunit:Controller\FederationControllerConfidentialityTest::testConfidentialityIsHonouredUnderEveryName (case 'uppercase is normalised': withheld)}
 
 #### Scenario: A public level is still served
 
@@ -90,6 +94,7 @@ is no browser path in this repo's Playwright suite that can reach it.
 - **AND** an object carrying `confidentiality: openbaar`
 - **WHEN** the share's visibility filter runs over it
 - **THEN** the object MUST be served
+- @e2e exclude {the share visibility filter has no screen of its own; asserted by phpunit:Controller\FederationControllerConfidentialityTest::testConfidentialityIsHonouredUnderEveryName (case 'canonical name, openbaar': served)}
 
 #### Scenario: An object with no level set at all is public
 
@@ -97,6 +102,7 @@ is no browser path in this repo's Playwright suite that can reach it.
 - **AND** an object carrying none of the confidentiality property names
 - **WHEN** the share's visibility filter runs over it
 - **THEN** the object MUST be served
+- @e2e exclude {the share visibility filter has no screen of its own; asserted by phpunit:Controller\FederationControllerConfidentialityTest::testConfidentialityIsHonouredUnderEveryName (case 'no level set at all': served)}
 
 ---
 
@@ -120,6 +126,7 @@ share token, not a browser session.
 - **AND** that object carries a non-public confidentiality level
 - **WHEN** the share's visibility filter runs over it
 - **THEN** the object MUST be served
+- @e2e exclude {the share visibility filter has no screen of its own; asserted by phpunit:Controller\FederationControllerConfidentialityTest::testObjectScopeShareStillBypassesTheGuard (an object-scope share serves a zeer_geheim object)}
 
 ### Requirement: An object is shared with a principal at another instance, with a two-sided lifecycle (REQ-PCF-001)
 
@@ -167,3 +174,4 @@ not.
 - **GIVEN** a schema declaring nothing
 - **WHEN** a user tries to share one of its objects with a remote principal
 - **THEN** it is refused
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\FederationShareServiceTest::testAShareOfAnUndeclaredSchemaIsRefusedAndNotStored

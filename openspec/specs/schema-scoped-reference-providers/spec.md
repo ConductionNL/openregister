@@ -60,6 +60,7 @@ Lets a consuming Nextcloud app expose a single OpenRegister (register, schema) p
 - **WHEN** an administrator renames the schema to "Sales Lead" via the Schema settings UI
 - **THEN** the Smart Picker entry's title SHALL show "Sales Lead" on the next request, without any change to the consuming app's code
 - **AND** `getTitle()` SHALL NOT be overridable by the subclass
+- @e2e exclude covered by tests/Unit/AppHost/Reference/AbstractSchemaReferenceProviderTest.php::testARenamedSchemaRetitlesTheNextRequest (phpunit)
 
 #### Scenario: Icon is resolved from the schema's configured icon
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -112,11 +113,13 @@ Lets a consuming Nextcloud app expose a single OpenRegister (register, schema) p
 - **WHEN** a user searches via the Smart Picker
 - **THEN** every returned result SHALL belong to schema 12, regardless of the search term
 - **AND** objects from other schemas SHALL never appear in the results
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:AppHost\Search\AbstractSchemaSearchProviderTest::testSearchResultsAreScopedToConfiguredSchema
 
 #### Scenario: RBAC and multitenancy are enforced identically to the generic provider
 - **GIVEN** a schema-scoped search provider configured for schema 12, and a caller who lacks read access to some objects in schema 12
 - **WHEN** the caller searches via the Smart Picker
 - **THEN** the result set SHALL exclude objects the caller is not authorized to read, and SHALL exclude objects outside the caller's active organisation, exactly as the generic `openregister_objects` provider would for the same caller and schema
+- @e2e exclude covered by tests/Unit/AppHost/Search/AbstractSchemaSearchProviderTest.php::testSearchAlwaysDelegatesWithRbacAndMultitenancyTrue (phpunit)
 
 ### Requirement: A `smartPickerEnabled` schema flag MUST gate schema-scoped provider functionality, but not the registered picker entry's list-visibility
 
@@ -134,11 +137,13 @@ Lets a consuming Nextcloud app expose a single OpenRegister (register, schema) p
 - **THEN** the schema's entry SHALL still appear in the list, because its class remains registered from app boot
 - **BUT WHEN** the admin selects that entry and searches, or pastes a matching object URL
 - **THEN** `search()` SHALL return zero results, and `matchReference()`/`resolveReference()` SHALL fail to match or resolve the URL, so the provider is functionally inert while still listed
+- @e2e exclude covered by tests/Unit/AppHost/Reference/AbstractSchemaReferenceProviderTest.php::testProviderRemainsDiscoverableWhileDisabled, tests/Unit/AppHost/Search/AbstractSchemaSearchProviderTest.php::testDisabledFlagReturnsEmptyCompletedResult and tests/Unit/AppHost/Reference/AbstractSchemaReferenceProviderTest.php::testDisabledFlagMakesProviderInert (phpunit)
 
 #### Scenario: Toggling the flag back on restores functionality without any redeployment
 - **GIVEN** a schema-scoped provider pair for a schema with `smartPickerEnabled = false`
 - **WHEN** an administrator sets `smartPickerEnabled` back to `true` for that schema
 - **THEN** the next search or reference resolution through that provider SHALL behave normally again, with no code change or app restart required
+- @e2e exclude covered by tests/Unit/AppHost/Reference/AbstractSchemaReferenceProviderTest.php::testSwitchingTheFlagBackOnRestoresTheProvider (phpunit)
 
 ### Requirement: Existing generic providers MUST remain unaffected by the introduction of schema-scoped providers
 
@@ -167,12 +172,14 @@ read the object SHALL receive the plain link with no metadata.
 - **GIVEN** a conversation member who may read an object
 - **WHEN** its URL is posted
 - **THEN** a card is rendered for that object
+- @e2e exclude covered by tests/Unit/Reference/ObjectReferenceProviderTest.php::testResolveReferenceSuccess (phpunit)
 
 #### Scenario: a reader without access sees only the link
 
 - **GIVEN** a conversation member who may not read the object
 - **WHEN** the same URL is posted
 - **THEN** they see the plain link and no metadata
+- @e2e exclude covered by tests/Unit/Reference/ObjectReferenceProviderTest.php::testResolveReferenceAuthorizationException (phpunit)
 
 ### Requirement: A schema declares what its reference card shows (REQ-PRP-002)
 
@@ -185,12 +192,14 @@ none SHALL render the object's title and its schema name.
 - **GIVEN** a schema declaring a title and two summary properties
 - **WHEN** one of its objects is referenced
 - **THEN** the card shows those three values
+- @e2e exclude covered by tests/Unit/Service/Reference/ReferenceCardFormattingTest.php::testADeclaredCardShowsTheDeclaredFields (phpunit)
 
 #### Scenario: an undeclared schema is dull, not wrong
 
 - **GIVEN** a schema declaring no card
 - **WHEN** one of its objects is referenced
 - **THEN** the card shows the object's title and its schema name
+- @e2e exclude covered by tests/Unit/Service/Reference/ReferenceCardFormattingTest.php::testAnUndeclaredSchemaIsDullNotWrong (phpunit)
 
 ## Cross-References
 - `mail-smart-picker` — the generic `ObjectReferenceProvider` this change's abstract base classes reuse and delegate to.

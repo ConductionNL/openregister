@@ -53,11 +53,13 @@ ignored.
 - **WHEN** a consumer requests `GET /api/deleted?deletedSince=yesterday`
 - **THEN** the response is HTTP 400
 - **AND** the error names `deletedSince`
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerSyncFilterTest.php::testAMalformedDeletedSinceIsRefusedByName (phpunit)
 
 #### Scenario: an unknown schema is refused
 
 - **WHEN** a consumer requests `GET /api/deleted?schema=does-not-exist`
 - **THEN** the response is HTTP 404
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerSyncFilterTest.php::testAnUnknownSchemaOrRegisterIsNotFound (phpunit)
 
 ### Requirement: Destroyed objects are reported as tombstones (REQ-SYNC-003)
 
@@ -90,6 +92,7 @@ with HTTP 400.
 
 - **WHEN** a consumer requests `GET /api/deleted?_includeDestroyed=true` without `deletedSince`
 - **THEN** the response is HTTP 400 naming `deletedSince`
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerSyncFilterTest.php::testDestroyedTombstonesWithoutDeletedSinceAreRefusedByName (phpunit)
 
 ### Requirement: List responses carry a server-side sync watermark (REQ-SYNC-004)
 

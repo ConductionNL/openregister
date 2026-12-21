@@ -90,7 +90,7 @@ class BulkCallerTest extends TestCase {
 		$this->assertFalse((new BulkCaller(userId: null, commandLine: true))->keptFromDraft($draft, new Schema()));
 		$this->assertTrue((new BulkCaller(userId: null, commandLine: false))->keptFromDraft($draft, new Schema()));
 		$this->assertFalse(
-			SystemOperationContext::run(
+			(new SystemOperationContext())->run(
 				fn () => (new BulkCaller(userId: null, commandLine: false))->keptFromDraft($draft, new Schema())
 			)
 		);

@@ -75,6 +75,19 @@ final class RegisteredRelease {
 	}//end version()
 
 	/**
+	 * The version recorded by register() in this process, reached through an instance.
+	 *
+	 * Same value as {@see RegisteredRelease::version()}, for callers that should not reach the class statically.
+	 *
+	 * @return string|null The version, or null when nothing was recorded.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-an-update-that-runs-on-the-previous-releases-registrations-stops-before-it-changes-anything
+	 */
+	public function recorded(): ?string {
+		return self::$version;
+	}//end recorded()
+
+	/**
 	 * Forget the recorded version (tests only).
 	 *
 	 * @return void

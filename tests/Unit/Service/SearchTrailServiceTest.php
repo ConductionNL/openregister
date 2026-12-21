@@ -184,6 +184,9 @@ class SearchTrailServiceTest extends TestCase {
 
 	// ── getSearchStatistics ──
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-aggregate-statistics-include-success-rate-and-uniqueness-counts
+	 */
 	public function testGetSearchStatisticsReturnsEnhancedStats(): void {
 		$baseStats = [
 			'total_searches' => 100,
@@ -203,6 +206,8 @@ class SearchTrailServiceTest extends TestCase {
 		$this->assertSame(80.0, $result['success_rate']);
 		$this->assertSame(50, $result['unique_search_terms']);
 		$this->assertSame(10, $result['unique_users']);
+		$this->assertSame(3.5, $result['avg_searches_per_session']);
+		$this->assertSame(2.0, $result['avg_object_views_per_session']);
 	}
 
 	public function testGetSearchStatisticsWithZeroSearches(): void {
@@ -246,6 +251,9 @@ class SearchTrailServiceTest extends TestCase {
 
 	// ── getPopularSearchTerms ──
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-popular-terms-include-percentage-and-effectiveness
+	 */
 	public function testGetPopularSearchTermsReturnsEnhancedTerms(): void {
 		$this->searchTrailMapper->method('getPopularSearchTerms')->willReturn([
 			['term' => 'test', 'count' => 10, 'avg_results' => 5.0],
@@ -258,6 +266,8 @@ class SearchTrailServiceTest extends TestCase {
 		$this->assertSame(15, $result['total_searches']);
 		$this->assertSame('high', $result['terms'][0]['effectiveness']);
 		$this->assertSame('low', $result['terms'][1]['effectiveness']);
+		$this->assertEqualsWithDelta(66.67, $result['terms'][0]['percentage'], 0.01);
+		$this->assertEqualsWithDelta(33.33, $result['terms'][1]['percentage'], 0.01);
 	}
 
 	// ── getSearchActivity ──
@@ -300,6 +310,9 @@ class SearchTrailServiceTest extends TestCase {
 
 	// ── getUserAgentStatistics ──
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-user-agent-statistics-aggregate-by-browser
+	 */
 	public function testGetUserAgentStatisticsReturnsEnhancedStats(): void {
 		$this->searchTrailMapper->method('getUserAgentStatistics')->willReturn([
 			['user_agent' => 'Mozilla/5.0 Chrome/120.0.0.0', 'count' => 50],
@@ -377,6 +390,9 @@ class SearchTrailServiceTest extends TestCase {
 		$this->assertSame(0, $result['total_user_agents']);
 	}
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-user-agent-statistics-aggregate-by-browser
+	 */
 	public function testGetUserAgentStatisticsBrowserDistribution(): void {
 		$this->searchTrailMapper->method('getUserAgentStatistics')->willReturn([
 			['user_agent' => 'Mozilla/5.0 Chrome/120.0', 'count' => 60],

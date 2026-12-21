@@ -48,4 +48,25 @@ final readonly class RelatedRowSource {
 		public array $scope,
 	) {
 	}//end __construct()
+
+	/**
+	 * The properties a magic table stores as text: `string` without a date format.
+	 *
+	 * @return array<int, string> The property names.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-the-object-query-filters-on-rows-of-a-related-schema
+	 */
+	public function textColumns(): array {
+		$text = [];
+		foreach ($this->schema->getProperties() as $name => $property) {
+			if (is_array($property) === true
+				&& ($property['type'] ?? null) === 'string'
+				&& in_array(($property['format'] ?? null), ['date', 'date-time', 'datetime', 'time'], true) === false
+			) {
+				$text[] = (string) $name;
+			}
+		}
+
+		return $text;
+	}//end textColumns()
 }//end class

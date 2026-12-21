@@ -22,7 +22,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Archival;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\MagicTableResaveInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 
 /**
  * The two Core ports a record category write goes through: one loads the record, one stores it.
@@ -33,13 +32,13 @@ final class RecordCategoryStores {
 	/**
 	 * Bundle the ports.
 	 *
-	 * @param ObjectReaderInterface     $reader Loads the record.
-	 * @param MagicTableResaveInterface $store  Stores the record.
+	 * @param RecordWithSchemaReader    $records Loads the record and its schema.
+	 * @param MagicTableResaveInterface $store   Stores the record.
 	 *
 	 * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
 	 */
 	public function __construct(
-		public readonly ObjectReaderInterface $reader,
+		public readonly RecordWithSchemaReader $records,
 		public readonly MagicTableResaveInterface $store,
 	) {
 	}//end __construct()

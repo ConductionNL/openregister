@@ -35,6 +35,9 @@ class MergeNodeTest extends TestCase {
 		$this->assertSame([1, 2], array_column(array_column($out, 'json'), 'n'));
 	}
 
+	/**
+	 * @spec openspec/specs/flow-merge/spec.md#requirement-merge-combines-branch-items-req-fm-002
+	 */
 	public function testMergeByKeyGroupsAndEnriches(): void {
 		$out = $this->node->execute(new FlowNodeCall(
 			items: $this->items([

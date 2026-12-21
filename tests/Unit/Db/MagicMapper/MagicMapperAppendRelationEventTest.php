@@ -256,7 +256,7 @@ class MagicMapperAppendRelationEventTest extends TestCase {
 	public function testASystemOperationWithholdsTheEvent(): void {
 		$mapper = $this->mapper(rows: 1, read: $this->stored());
 
-		$rows = SystemOperationContext::run(
+		$rows = (new SystemOperationContext())->run(
 			fn (): int => $mapper->appendRelation(table: $this->table(), uuid: self::UUID, relatedUuid: self::SAVED)
 		);
 

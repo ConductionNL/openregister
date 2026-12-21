@@ -267,6 +267,26 @@ final class VerwerkingsactiviteitenControllerA24GoldenTest extends TestCase {
 		$this->assertSame($notFound(''), $this->outcome($this->controller('root', true)->show('')));
 	}//end testShowHidesOtherTenantsBehind404()
 
+	/**
+	 * The numeric id, the uuid and the readable code all open the same activity.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	public function testShowResolvesTheSameActivityByIdUuidOrCode(): void {
+		$expected = [200, $this->catalog[3]->jsonSerialize()];
+
+		foreach (['3', 'va-none', 'VA-3'] as $identifier) {
+			$this->assertSame($expected, $this->outcome($this->controller('root', true)->show($identifier)), $identifier);
+		}
+
+		$this->assertSame(
+			[404, ['error' => 'Verwerkingsactiviteit not found', 'identifier' => 'VA-404']],
+			$this->outcome($this->controller('root', true)->show('VA-404'))
+		);
+	}//end testShowResolvesTheSameActivityByIdUuidOrCode()
+
 	public function testAnAdminCreatesFromThePayload(): void {
 		$this->mapper->expects($this->once())->method('insert')->willReturnArgument(0);
 		$payload = [

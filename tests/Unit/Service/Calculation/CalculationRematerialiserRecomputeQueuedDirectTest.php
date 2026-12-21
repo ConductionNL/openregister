@@ -103,6 +103,8 @@ final class CalculationRematerialiserRecomputeQueuedDirectTest extends TestCase 
 	 * A dry run counts what it would touch and writes nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-computed-fields-are-re-derived-on-demand-over-a-selection-req-rrd-001
 	 */
 	public function testADryRunCountsAndWritesNothing(): void {
 		$fixture = RecomputeFixture::fourCases();

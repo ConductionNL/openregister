@@ -28,6 +28,7 @@ use JsonSerializable;
 use OCA\OpenRegister\Db\Endpoint\EndpointFieldTypes;
 use OCP\AppFramework\Db\Entity;
 use RuntimeException;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * Class Endpoint
@@ -225,6 +226,34 @@ class Endpoint extends Entity implements JsonSerializable {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
+
+	/**
+	 * Give a new endpoint a uuid when it has none, and set its created and updated times to now.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md
+	 */
+	public function stampNew(): void {
+		if (empty($this->uuid) === true) {
+			$this->setUuid(Uuid::v4()->toRfc4122());
+		}
+
+		$now = new DateTime();
+		$this->setCreated($now);
+		$this->setUpdated($now);
+	}//end stampNew()
+
+	/**
+	 * Mark the endpoint as changed now.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md
+	 */
+	public function stampUpdated(): void {
+		$this->setUpdated(new DateTime());
+	}//end stampUpdated()
 
 	/**
 	 * Get the endpoint path

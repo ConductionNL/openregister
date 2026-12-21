@@ -53,6 +53,7 @@ capability.
 - **WHEN** the `denialGround` property is defined in the schema
 - **THEN** its allowed values MUST be generic ground keys declared as schema config
 - **AND** no jurisdiction-specific statutory wording MUST be baked into the schema
+- @e2e exclude covered by tests/Unit/Settings/DsarRegisterJsonTest.php::testDenialGroundIsAGenericKeyEnum (phpunit, the shipped register JSON)
 
 ### Requirement: Evidence and redaction sub-collections declared on the case
 The case SHALL declare an `evidence` sub-collection and a `redactions` sub-collection as schema

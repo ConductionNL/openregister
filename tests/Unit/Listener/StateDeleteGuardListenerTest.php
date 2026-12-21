@@ -125,6 +125,11 @@ final class StateDeleteGuardListenerTest extends TestCase {
 		return new ObjectDeletingEvent(object: $object);
 	}
 
+	/**
+	 * @spec openspec/specs/object-lifecycle/spec.md#scenario-a-signed-decision-cannot-be-deleted
+	 *
+	 * @return void
+	 */
 	public function testAStateThatRefusesDeleteStopsItWithA409AndTheAuthorsWords(): void {
 		$this->schemaMapper->method('find')->with('9')->willReturn(
 			$this->schemaWithStates(['signed' => ['refusesDelete' => true, 'refusesDeleteMessage' => 'Issue a successor instead.']])
@@ -145,7 +150,7 @@ final class StateDeleteGuardListenerTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($this->schemaWithStates(['signed' => ['refusesDelete' => true]]));
 
 		$event = $this->deleting('signed');
-		SystemOperationContext::run(fn () => $this->listener->handle($event));
+		(new SystemOperationContext())->run(fn () => $this->listener->handle($event));
 
 		$this->assertTrue($event->isPropagationStopped());
 		$this->assertSame('An object in state "signed" cannot be deleted.', $event->getErrors()['message']);

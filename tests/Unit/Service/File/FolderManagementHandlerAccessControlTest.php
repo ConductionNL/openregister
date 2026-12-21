@@ -386,6 +386,8 @@ class FolderManagementHandlerAccessControlTest extends TestCase {
 	/**
 	 * (j) Audit-trail entry is written on denial — and a mapper failure does
 	 * NOT swallow the denial.
+	 *
+	 * @spec openspec/specs/self-folder-access-control/spec.md#scenario-audit-write-failure-does-not-swallow-denial
 	 */
 	public function testAuditFailureDoesNotSwallowDenial(): void {
 		$this->mockSessionUser(uid: 'alice');

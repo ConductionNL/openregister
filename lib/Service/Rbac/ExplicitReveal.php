@@ -41,6 +41,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
@@ -50,7 +51,7 @@ use OCA\OpenRegister\Support\OrderParameter;
 /**
  * The request's reveal grants, and the pure rules of explicit reveal.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::isActive() is the process-wide system flag.
+ * @SuppressWarnings(PHPMD.StaticAccess) ExplicitRevealRules holds the pure, stateless rules of explicit reveal.
  *
  * @spec openspec/specs/row-field-level-security/spec.md
  */
@@ -70,6 +71,24 @@ class ExplicitReveal implements ExplicitRevealInterface, RevealInterface {
 	 * @var int
 	 */
 	private int $trusted = 0;
+
+	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
+	 */
+	public function __construct(
+		?SystemOperationContextInterface $systemScope = null,
+	) {
+		$this->systemScope = $systemScope;
+	}//end __construct()
 
 	/**
 	 * Let the read of one object see the named properties.
@@ -145,7 +164,7 @@ class ExplicitReveal implements ExplicitRevealInterface, RevealInterface {
 	 */
 	public function isTrusted(): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return $this->trusted > 0 || SystemOperationContext::isActive() === true;
+		return $this->trusted > 0 || ($this->systemScope ?? new SystemOperationContext())->isActive() === true;
 	}//end isTrusted()
 
 	/**

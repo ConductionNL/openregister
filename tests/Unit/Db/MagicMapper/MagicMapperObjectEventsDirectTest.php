@@ -523,7 +523,7 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$mapper = $this->mapper();
 		(new ReflectionProperty(MagicMapper::class, 'replacedByLastInsert'))->setValue($mapper, $this->object());
 
-		SystemOperationContext::run(fn () => $this->call($mapper, 'announceInsert', inserted: $this->object(), target: $this->table()));
+		(new SystemOperationContext())->run(fn () => $this->call($mapper, 'announceInsert', inserted: $this->object(), target: $this->table()));
 
 		$this->assertSame([], $this->dispatched);
 		$this->assertSame([], $this->queued);
@@ -545,7 +545,7 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$object->setSchema('8');
 
 		(new AfterCommitQueue())->open();
-		SystemOperationContext::run(fn () => $this->call($mapper, 'announceInsert', inserted: $object, target: $this->table()));
+		(new SystemOperationContext())->run(fn () => $this->call($mapper, 'announceInsert', inserted: $object, target: $this->table()));
 		$this->assertSame([], $this->facetBumps);
 		(new AfterCommitQueue())->commit();
 
@@ -562,7 +562,7 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$mapper = $this->mapper();
 
 		(new AfterCommitQueue())->open();
-		SystemOperationContext::run(fn () => $this->call($mapper, 'announceInsert', inserted: $this->object(), target: $this->table()));
+		(new SystemOperationContext())->run(fn () => $this->call($mapper, 'announceInsert', inserted: $this->object(), target: $this->table()));
 		(new AfterCommitQueue())->rollBack();
 
 		$this->assertSame([], $this->facetBumps);
@@ -603,7 +603,7 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$written = $this->object();
 		$mapper->method('updateObjectEntity')->willReturn($written);
 
-		$result = SystemOperationContext::run(
+		$result = (new SystemOperationContext())->run(
 			fn () => $mapper->updateChange(new MagicObjectChange(entity: $this->object(), oldEntity: $this->object()), $this->table())
 		);
 
@@ -624,7 +624,7 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$written->setSchema('9');
 		$mapper->method('updateObjectEntity')->willReturn($written);
 
-		SystemOperationContext::run(
+		(new SystemOperationContext())->run(
 			fn () => $mapper->updateChange(new MagicObjectChange(entity: $this->object(), oldEntity: $this->object()), $this->table())
 		);
 
@@ -664,7 +664,7 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$second->setSchema('9');
 		$completed = [['entity' => $first, 'old' => $this->object()], ['entity' => $second, 'old' => $this->object()]];
 
-		$result = SystemOperationContext::run(fn () => $this->call($mapper, 'announceSoftDeleted', completed: $completed));
+		$result = (new SystemOperationContext())->run(fn () => $this->call($mapper, 'announceSoftDeleted', completed: $completed));
 
 		$this->assertSame([$first, $second], $result);
 		$this->assertSame([['3', '8'], ['3', '9']], $this->facetBumps);

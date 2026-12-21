@@ -256,6 +256,9 @@ class AggregationRunnerCumulativeTest extends TestCase {
 	// PHP fallback (unrecognised engine).
 	// -----------------------------------------------------------------------
 
+	/**
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-running-total-over-months
+	 */
 	public function testPhpFallbackComputesRunningTotal(): void {
 		$this->wirePlatform(platform: $this->createMock(AbstractPlatform::class));
 		$this->db->expects($this->never())->method('prepare');

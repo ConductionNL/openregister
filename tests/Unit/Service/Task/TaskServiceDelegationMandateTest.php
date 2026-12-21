@@ -161,6 +161,8 @@ class TaskServiceDelegationMandateTest extends TestCase {
 			$this->fail('The delegation went through.');
 		} catch (TaskMandateRefusedException $refused) {
 			$this->assertSame('decide', $refused->getVerb());
+			$this->assertStringContainsString('decide', $refused->getMessage(), 'the refusal names the mandate');
+			$this->assertStringContainsString('bram', $refused->getMessage(), 'and the colleague who lacks it');
 		}
 
 		$this->assertSame('anna', $this->task->getAssignee());
@@ -172,6 +174,7 @@ class TaskServiceDelegationMandateTest extends TestCase {
 	 * A mandated delegate takes over, and the evidence lands on the task and the delegate audit entry.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-delegation-to-a-mandated-colleague-records-the-evidence
 	 */
 	public function testAMandatedDelegationRecordsTheEvidence(): void {
 		$evidence = ['verb' => 'decide', 'source' => 'schema', 'rule' => ['principal' => 'chris', 'until' => '2026-12-31'], 'until' => '2026-12-31'];

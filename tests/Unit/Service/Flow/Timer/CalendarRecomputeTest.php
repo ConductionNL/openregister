@@ -207,6 +207,8 @@ class CalendarRecomputeTest extends TestCase {
 	 * 🔴 The spec's first scenario: a new closure day moves the deadlines that
 	 * cross it, and leaves the one that ends before it alone.
 	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-new-closure-day-moves-the-deadlines-that-cross-it
+	 *
 	 * @return void
 	 */
 	public function testANewClosureDayMovesOnlyTheDeadlinesThatCrossIt(): void {
@@ -287,6 +289,9 @@ class CalendarRecomputeTest extends TestCase {
 	 * 🔴 The spec's second scenario: a timer that INHERITS the default calendar
 	 * is examined, and moved when its moment changed.
 	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-timer-that-inherits-the-default-calendar-is-included
+	 * @e2e flow-business-timers::a-timer-that-inherits-the-default-calendar-is-included
+	 *
 	 * @return void
 	 */
 	public function testATimerInheritingTheDefaultCalendarIsIncluded(): void {
@@ -316,6 +321,8 @@ class CalendarRecomputeTest extends TestCase {
 	 * 🔴 The same calendar version is not recomputed twice.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-recompute-is-bounded-and-idempotent
 	 */
 	public function testTheSameVersionIsNotRecomputedTwice(): void {
 		$service = $this->recompute(calendar: $this->withClosure);

@@ -176,10 +176,19 @@ class ApiCallersControllerTest extends TestCase {
 		$this->assertFalse($response->getData()['administered']);
 	}
 
+	/**
+	 * Both suppliers are listed with their call counts and their last call.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/api-surface-governance/spec.md#scenario-a-deprecation-becomes-a-conversation
+	 */
 	public function testADeprecationBecomesAConversation(): void {
-		[$controller] = $this->build(
-			rows: [self::record('leverancier-a', 4821), self::record('leverancier-b', 17)]
-		);
+		$first = self::record('leverancier-a', 4821);
+		$first->setLastSeen(new \DateTime('2026-12-18T09:15:00+00:00'));
+		$second = self::record('leverancier-b', 17);
+		$second->setLastSeen(new \DateTime('2026-12-02T14:00:00+00:00'));
+		[$controller] = $this->build(rows: [$first, $second]);
 
 		$response = $controller->index();
 
@@ -189,7 +198,10 @@ class ApiCallersControllerTest extends TestCase {
 			array_column($response->getData()['callers'], 'principal'),
 			'Both suppliers calling the deprecated endpoint are named, with their counts.'
 		);
-		$this->assertSame(4821, $response->getData()['callers'][0]['calls']);
+		$callers = $response->getData()['callers'];
+		$this->assertSame([4821, 17], array_column($callers, 'calls'));
+		$this->assertStringStartsWith('2026-12-18T09:15:00', (string)$callers[0]['lastSeen']);
+		$this->assertStringStartsWith('2026-12-02T14:00:00', (string)$callers[1]['lastSeen']);
 	}//end testADeprecationBecomesAConversation()
 
 	public function testTheRecordCarriesNoBody(): void {

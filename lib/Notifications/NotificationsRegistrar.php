@@ -54,6 +54,6 @@ final class NotificationsRegistrar {
 		NotificationsWiring::register(context: $context);
 
 		// The notifiers that render this component's notifications, in their own order.
-		NotifierRegistrar::register(context: $context);
+		(new NotifierRegistrar())->register(context: $context);
 	}//end register()
 }//end class

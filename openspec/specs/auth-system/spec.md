@@ -720,6 +720,7 @@ For other users, system-owned rows MUST remain subject to the usual RBAC rule ev
 - **AND** a row exists with `_owner = '__system__'` in carol's active organisation
 - **WHEN** `carol` lists the schema
 - **THEN** the system row MUST be visible
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicRbacHandlerSystemOwnerTest::testReaderGroupGetsSystemOwnerCondition
 
 #### Scenario: Cross-organisation isolation still holds
 @e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own

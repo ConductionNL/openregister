@@ -1908,8 +1908,6 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is the request-scoped frame a system operation opens.
-	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function stampActorAndObject(AuditTrail $auditTrail, ObjectEntity $objectEntity): void {
@@ -1917,7 +1915,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		$auditTrail->setUser('System');
 		$auditTrail->setUserName('System');
 		// A write inside a system operation is the system's, whoever's request started it.
-		if ($user !== null && SystemOperationContext::isActive() === false) {
+		if ($user !== null && (new SystemOperationContext())->isActive() === false) {
 			$auditTrail->setUser($user->getUID());
 			$auditTrail->setUserName($user->getDisplayName());
 		}
@@ -1947,7 +1945,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	private function markClientSuppliedCause(array $changed, ObjectEntity $objectEntity): array {
-		if (WriteCause::clientAttemptedFor(objectUuid: (string)$objectEntity->getUuid()) === true) {
+		if ((new WriteCause())->clientAttemptedFor(objectUuid: (string)$objectEntity->getUuid()) === true) {
 			$changed['clientSuppliedCause'] = true;
 		}
 
@@ -1985,7 +1983,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			$auditTrail->setImportJobId($importJobId);
 		}
 
-		$frame = \OCA\OpenRegister\Service\WriteCause::current();
+		$frame = (new WriteCause())->current();
 		$auditTrail->setCause($frame['cause']);
 		$auditTrail->setCauseRun($frame['run']);
 
@@ -2116,16 +2114,44 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * @return AuditTrail The stored row.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-audittrail-entries-for-all-referential-integrity-actions-must-include-the-initiating-user-context
 	 */
 	#[\Override]
 	public function recordIntegrityAction(IntegrityAuditEntry $entry): AuditTrail {
 		$auditTrail = self::integrityRow(entry: $entry);
+		$this->stampIntegrityContext(auditTrail: $auditTrail, userId: $entry->userId);
 		$this->applyRetentionExpiry(auditTrail: $auditTrail, objectEntity: $entry->object);
 		self::keepUntil(auditTrail: $auditTrail, until: $entry->expiresNoEarlierThan);
 		$this->insert(entity: $auditTrail);
 
 		return $auditTrail;
 	}//end recordIntegrityAction()
+
+	/**
+	 * Stamp an integrity row with the deleting user's display name and the request it ran in.
+	 *
+	 * Every row of one cascade chain carries the same user, name, session, request and
+	 * address as the delete that started it. The display name is the session user's
+	 * when that user is the one the entry names; otherwise the entry's user id stands in.
+	 *
+	 * @param AuditTrail $auditTrail The row.
+	 * @param string     $userId     The user the entry names.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-audittrail-entries-for-all-referential-integrity-actions-must-include-the-initiating-user-context
+	 */
+	private function stampIntegrityContext(AuditTrail $auditTrail, string $userId): void {
+		$auditTrail->setUserName($userId);
+		$user = $this->userSession->getUser();
+		if ($user !== null && $user->getUID() === $userId) {
+			$auditTrail->setUserName($user->getDisplayName());
+		}
+
+		$auditTrail->setSession(session_id());
+		$auditTrail->setRequest($this->request->getId());
+		$auditTrail->setIpAddress($this->request->getRemoteAddress());
+	}//end stampIntegrityContext()
 
 	/**
 	 * The unsealed row of an integrity action, scoped to the schema and register the entry names.

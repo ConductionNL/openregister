@@ -327,6 +327,11 @@ class DestructionGoldenTest extends TestCase {
 		);
 	}//end testPartialActionWithoutExclusionsAndBadExcludedKeyBehaveAsBefore()
 
+	/**
+	 * Two-step approval: the first archivist leaves the list awaiting a second, the same one cannot approve twice, a different one releases the job.
+	 *
+	 * @spec openspec/specs/archivering-vernietiging/spec.md#scenario-two-step-approval-for-sensitive-schemas
+	 */
 	public function testDualApprovalNeedsTwoDistinctArchivists(): void {
 		$service = $this->destruction();
 

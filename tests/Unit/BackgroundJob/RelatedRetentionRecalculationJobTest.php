@@ -163,7 +163,7 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 	private function systemScope(): ObjectOperationsInterface {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('runAsSystem')->willReturnCallback(
-			static fn (callable $operation): mixed => SystemOperationContext::run($operation)
+			static fn (callable $operation): mixed => (new SystemOperationContext())->run($operation)
 		);
 		return $objects;
 	}//end systemScope()
@@ -286,21 +286,21 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 		$scopes = [];
 		$this->objectMapper->method('findByRelationBatchInSchema')->willReturnCallback(
 			function () use (&$scopes, $contact): array {
-				$scopes['lookup'] = SystemOperationContext::isActive();
+				$scopes['lookup'] = (new SystemOperationContext())->isActive();
 				return [$this->slim(row: $contact)];
 			}
 		);
 		$this->objectMapper->method('update')->willReturnCallback(
 			static function (ObjectEntity $entity) use (&$scopes): ObjectEntity {
-				$scopes['store'] = SystemOperationContext::isActive();
+				$scopes['store'] = (new SystemOperationContext())->isActive();
 				return $entity;
 			}
 		);
 
-		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse((new SystemOperationContext())->isActive());
 		$this->assertSame(1, $this->job->recalculateDependantsOf(uuid: self::CLIENT));
 		$this->assertSame(['lookup' => true, 'store' => true], $scopes);
-		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse((new SystemOperationContext())->isActive());
 	}//end testTheDependantsAreReadAndStoredAsTheSystem()
 
 	/**

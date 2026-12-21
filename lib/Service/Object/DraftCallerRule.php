@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 use OCA\OpenRegister\Service\AnonymousEvaluationContext;
 use OCA\OpenRegister\Service\SystemOperationContext;
 
@@ -43,14 +44,30 @@ use OCA\OpenRegister\Service\SystemOperationContext;
 class DraftCallerRule {
 
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
+	 */
+	public function __construct(
+		?SystemOperationContextInterface $systemScope = null,
+	) {
+		$this->systemScope = $systemScope;
+	}//end __construct()
+
+	/**
 	 * Whether a stored draft is kept from this caller.
 	 *
 	 * @param DraftSubject $subject The stored object and its schema.
 	 * @param DraftCaller  $caller  Who asks, whether they administer and whether PHP runs on the command line.
 	 *
 	 * @return bool True when the caller may not touch it.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Both contexts are ambient static markers by design.
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
 	 */
@@ -61,7 +78,7 @@ class DraftCallerRule {
 		}
 
 		if ($caller->userId === null) {
-			return self::keptFromNoUser(commandLine: $caller->commandLine);
+			return $this->keptFromNoUser(commandLine: $caller->commandLine);
 		}
 
 		return true;
@@ -78,17 +95,15 @@ class DraftCallerRule {
 	 * @return bool True when the draft is kept from the caller
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AnonymousEvaluationContext and SystemOperationContext are the request-scoped markers every guard reads.
 	 */
-	private static function keptFromNoUser(?bool $commandLine): bool {
-		if (AnonymousEvaluationContext::isActive() === true) {
+	private function keptFromNoUser(?bool $commandLine): bool {
+		if ((new AnonymousEvaluationContext())->isActive() === true) {
 			return true;
 		}
 
 		$cli = ($commandLine ?? (PHP_SAPI === 'cli'));
 
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return $cli === false && SystemOperationContext::isActive() === false;
+		return $cli === false && ($this->systemScope ?? new SystemOperationContext())->isActive() === false;
 	}//end keptFromNoUser()
 }//end class

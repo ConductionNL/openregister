@@ -10,23 +10,28 @@ A migration pack definition SHALL be a JSON document with a slug `id` (lowercase
 - **GIVEN** an admin submits a pack with a slug id, name, `sourceFormat: "csv"`, `version: "1.0.0"`, one field mapping with source and target, and `idStrategy: {type: "generate"}`
 - **WHEN** they call `POST /api/migration-packs`
 - **THEN** the pack is stored and returned with HTTP 201
+- @e2e exclude a pack API answer with no screen of its own; asserted by phpunit:Service\MigrationPackServiceTest::testCreatePersistsAValidDefinition and Controller\MigrationPacksControllerTest::testCreateSucceedsForAdmin (201)
 
 #### Scenario: Unknown transform type is rejected
 - **WHEN** an admin submits a pack whose field mapping declares `transform: {type: "reverse"}`
 - **THEN** the system returns HTTP 422 naming the allowed transform set
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\MigrationPack\PackDefinitionValidatorTest::testUnknownTransformTypeIsRejected
 
 #### Scenario: Field mapping without a target is rejected
 - **WHEN** an admin submits a pack whose field mapping has a `source` but no `target`
 - **THEN** the system returns HTTP 422 identifying the offending mapping index
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\MigrationPack\PackDefinitionValidatorTest::testFieldMappingWithoutTargetIsRejected
 
 #### Scenario: Non-semver version is rejected
 - **WHEN** an admin submits a pack with `version: "v1"` (or any non-`MAJOR.MINOR.PATCH` value)
 - **THEN** the system returns HTTP 422
+- @e2e exclude a pack API answer with no screen of its own; asserted by phpunit:Service\MigrationPack\PackDefinitionValidatorTest::testBadVersionIsRejected and Controller\MigrationPacksControllerTest::testEveryWriteAnswersAnInvalidPackInTheSharedShape (422)
 
 #### Scenario: Duplicate pack slug is rejected
 - **GIVEN** a pack with id `zgw-zaken-json` already exists
 - **WHEN** an admin creates another pack with the same id
 - **THEN** the system returns HTTP 422 stating the id already exists
+- @e2e exclude a pack API answer with no screen of its own; asserted by phpunit:Service\MigrationPackServiceTest::testCreateRejectsDuplicateSlug and Controller\MigrationPacksControllerTest::testATakenSlugAnswersItsOwnCodeWithoutEnglishDetails (422, 'already exists')
 
 ### Requirement: The mapping engine MUST apply pack transforms per row and never leak unresolved references
 `MappingEngine::mapRow()` SHALL map one parsed source row (flat column names for CSV/Excel; JSON-Pointer `/a/b` paths for JSON, with `~0`/`~1` unescaping) onto target schema properties, applying the mapping's transform: `trim` (whitespace), `date` (strict `sourceFormat` parse re-emitted as `targetFormat`, default `Y-m-d`), `bool-map`/`lookup` (map resolution with optional `default`), `concat` (primary + extra fields joined by `separator`), `const` (fixed value, applied even for empty sources). Pack `defaults` SHALL seed the mapped row and survive when an optional mapping resolves to nothing. A `required` mapping whose source is missing/empty SHALL error the row. A `lookup` or `bool-map` whose source value has no map entry and no configured `default` SHALL ERROR the row — the unresolved source value SHALL never pass through as the target property's literal value. An unparseable `date` SHALL error the row. Every mapping error SHALL carry the row number, source column/pointer, target property, and transform type.
@@ -35,32 +40,38 @@ A migration pack definition SHALL be a JSON document with a slug `id` (lowercase
 - **GIVEN** a pack mapping `Naam→title (trim)`, `Actief→active (bool-map {"J": true, "N": false})`, and `Start→startDate (date d-m-Y → Y-m-d)`
 - **WHEN** the engine maps the row `{Naam: "  Acme  ", Actief: "J", Start: "05-01-2024"}`
 - **THEN** the mapped data is `{title: "Acme", active: true, startDate: "2024-01-05"}` with no errors
+- @e2e exclude a mapping engine result with no screen of its own; asserted by phpunit:Service\MigrationPack\MappingEngineTest::testALegacyRowIsMappedThroughThreeTransformsAtOnce
 
 #### Scenario: Unresolved lookup value errors the row instead of leaking the literal
 - **GIVEN** a pack mapping `ZaakType→zaakTypeCode` with `lookup` map `{"https://cat/known": "KNOWN"}` and no default
 - **WHEN** the engine maps a row whose `ZaakType` is `https://cat/unmapped`
 - **THEN** the row is reported as an error naming row number, source `ZaakType`, and transform `lookup`
 - **AND** `zaakTypeCode` is absent from the mapped data — the raw URL is never written through
+- @e2e exclude a mapping engine result with no screen of its own; asserted by phpunit:Service\MigrationPack\MappingEngineTest::testLookupTransformErrorsOnUnresolvedKeyWithNoDefault
 
 #### Scenario: Required source field missing errors the row
 - **GIVEN** a pack where the `Naam→title` mapping is `required`
 - **WHEN** the engine maps a row with an empty `Naam`
 - **THEN** the row errors with a message naming the missing required source field
+- @e2e exclude a mapping engine result with no screen of its own; asserted by phpunit:Service\MigrationPack\MappingEngineTest::testRequiredFieldMissingIsAnError
 
 #### Scenario: Unparseable date errors the row
 - **GIVEN** a `date` transform with `sourceFormat: "d-m-Y"`
 - **WHEN** the source value is `not-a-date`
 - **THEN** the row errors naming the value and format, and the target property is not set
+- @e2e exclude a mapping engine result with no screen of its own; asserted by phpunit:Service\MigrationPack\MappingEngineTest::testDateTransformErrorsOnUnparseableValue
 
 #### Scenario: idStrategy sourceField supplies the upsert id
 - **GIVEN** a pack with `idStrategy: {type: "sourceField", field: "Uuid"}`
 - **WHEN** the engine maps a row containing `Uuid: "abc-123"`
 - **THEN** the mapped data carries `id: "abc-123"`; with `{type: "generate"}` no id is set and the import pipeline creates a new object
+- @e2e exclude a mapping engine result with no screen of its own; asserted by phpunit:Service\MigrationPack\MappingEngineTest::testIdStrategySourceFieldSetsId and Service\MigrationPack\MappingEngineTest::testIdStrategyGenerateLeavesIdUnset
 
 #### Scenario: JSON-Pointer sources resolve nested values
 - **GIVEN** a mapping with source `/zaak/status`
 - **WHEN** the engine maps the decoded object `{zaak: {status: "open"}}`
 - **THEN** the target receives `"open"`; a pointer that resolves to nothing on an optional mapping is silently skipped
+- @e2e exclude a mapping engine result with no screen of its own; asserted by phpunit:Service\MigrationPack\MappingEngineTest::testJsonPointerSourceResolvesNestedValue and Service\MigrationPack\MappingEngineTest::testJsonPointerSourceMissingResolvesToNull
 
 ### Requirement: Migration packs MUST be manageable via admin-gated REST CRUD with JSON file import/export
 The system SHALL expose `/api/migration-packs` REST routes: `index`/`show`/`export` available to any authenticated user (packs are shared instance assets the import flow must browse), `create`/`update`/`destroy`/`import`/`preview` restricted to Nextcloud administrators (HTTP 403 otherwise; HTTP 401 for anonymous callers on all routes). The write routes (`create`, `update`, `destroy`, `import`, `preview`) SHALL require Nextcloud's CSRF request token; a client outside a browser session sends `OCS-APIRequest: true` or authenticates with an app password. `create` and `update` SHALL take the definition from a `{"definition": {...}}` envelope or, without one, from the raw body; on `update` the route `{id}` SHALL name the row. `export` SHALL download the pack's definition as a standalone JSON file named `<packSlug>.json`; `import` SHALL accept an uploaded pack JSON file and upsert by the document's own `id` (create when absent, update the existing row when present), so packs round-trip between instances. A pack that `create`, `import` or a rename stores under the slug of a deleted built-in pack SHALL be built-in, and the slug of a built-in pack SHALL NOT change through `update` or `import`. Every error answer the controller gives SHALL be `{"message": <localised text>, "error": <kebab-case code>, "details"?: {...}}`, where the message never carries an exception's text: 422 `invalid-pack` with the validator's findings in `details.errors`, 422 `builtin-slug-locked`, 422 `pack-slug-exists` for a create or rename to a slug another pack has, 409 `pack-changed` for an update whose `expectedUpdatedAt` the pack no longer has, 404 `pack-not-found`, 400 `invalid-request` or `too-many-rows`, 401 `not-authenticated`, 403 `admin-required`, and 500 `migration-pack-error` for an unexpected failure, which is logged with the exception. A refusal Nextcloud gives before the controller runs (not signed in, not an administrator, no request token) carries Nextcloud's own body.
@@ -69,21 +80,25 @@ The system SHALL expose `/api/migration-packs` REST routes: `index`/`show`/`expo
 - **GIVEN** an authenticated non-admin user
 - **WHEN** they call `POST /api/migration-packs`, `PUT /api/migration-packs/{id}`, `DELETE /api/migration-packs/{id}`, `POST /api/migration-packs/import` or `POST /api/migration-packs/preview`
 - **THEN** each call returns HTTP 403 and no pack is created, changed or deleted
+- @e2e exclude a pack API answer with no screen of its own; asserted by phpunit:Controller\MigrationPacksControllerTest::testANonAdministratorChangesNoPackOnAnyWriteRoute
 
 #### Scenario: Any authenticated user can browse and export packs
 - **GIVEN** an authenticated non-admin user
 - **WHEN** they call `GET /api/migration-packs` and `GET /api/migration-packs/{id}/export`
 - **THEN** the list returns HTTP 200 and the export downloads the pack definition as JSON
+- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testIndexSucceedsForAnyAuthenticatedUser and tests/Unit/Controller/MigrationPacksControllerTest.php::testExportDownloadsThePackDefinitionUnderItsSlug (phpunit)
 
 #### Scenario: Pack JSON export/import round-trips between instances
 - **GIVEN** a pack exported as `<packSlug>.json`
 - **WHEN** an admin uploads that file, with a changed description, to `POST /api/migration-packs/import`
 - **THEN** the existing row with that slug is updated instead of erroring or creating a second pack
+- @e2e exclude a pack import with no screen of its own; asserted by phpunit:Service\MigrationPackServiceTest::testImportDefinitionUpdatesWhenSlugAlreadyExists (updated in place, no insert)
 
 #### Scenario: Anonymous callers are rejected everywhere
 - **GIVEN** a caller without a session, app password or basic auth
 - **WHEN** they call any `/api/migration-packs` route
 - **THEN** the system returns HTTP 401
+- @e2e exclude a pack API answer with no screen of its own; asserted by phpunit:Controller\MigrationPacksControllerTest::testAnAnonymousCallerIsRefusedOnEveryRoute
 
 ### Requirement: The import endpoint MUST execute migration packs inside the existing row pipeline
 `POST /api/registers/{id}/import` SHALL accept an optional `packId` parameter naming a stored pack by its slug. When present on a CSV or JSON import, every source row SHALL be mapped through the pack's field mappings before the existing schema-driven validate/save pipeline; the single write path (`ObjectService::saveObjects()` for CSV, `ObjectService::saveObject()` for JSON) SHALL be preserved unchanged. Rows listed in the pack's `skipRows` SHALL be skipped. A row with mapping errors SHALL be excluded from the save batch (never partially mapped) and reported in the existing per-row error format with `type: MigrationPackMappingError` and a message labeled with the source column and transform. An unknown `packId` SHALL return HTTP 400 before any file processing. `packId` on an Excel or configuration-bundle import SHALL return HTTP 400 with guidance rather than being silently ignored. That guidance SHALL come before the pack is looked up, so an unknown `packId` on such an import is answered with the import-type guidance, not with pack-not-found.
@@ -301,6 +316,7 @@ they are dropped.
 - **GIVEN** a signed-in non-admin and a stored pack
 - **WHEN** they call `PUT /api/migration-packs/{id}` for it directly
 - **THEN** the server answers 403 and the pack is unchanged
+- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testANonAdministratorChangesNoPackOnAnyWriteRoute (phpunit)
 
 ### Requirement: Create and update MUST accept a definition envelope and keep the route id
 
@@ -328,12 +344,14 @@ every save.
 - **WHEN** they send `PUT /api/migration-packs/{id}` with `{"definition": {"id": "e2e-pack", ...}}`
 - **THEN** the answer is HTTP 200, not 404
 - **AND** row `{id}` is updated and keeps slug `e2e-pack`
+- @e2e exclude no screen of its own; asserted by phpunit:Controller\MigrationPacksControllerTest::testUpdateEnvelopeKeepsRouteIdAndBodySlug
 
 #### Scenario: A raw body still creates a pack
 
 - **GIVEN** an administrator
 - **WHEN** they send `POST /api/migration-packs` with the pack document itself as the body
 - **THEN** the pack is created with HTTP 201, as before this change
+- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testCreateRawBodyDropsRouterKeysAndKeepsTheSlug (phpunit)
 
 #### Scenario: A definition the validator refuses is answered with its findings
 
@@ -341,12 +359,14 @@ every save.
 - **WHEN** they send `POST /api/migration-packs` with `{"definition": {...}}` whose definition has no `name`
 - **THEN** the server answers 422 with `error` `invalid-pack` and a finding about `name` in `details.errors`
 - **AND** no pack is stored
+- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testCreateAnswersARefusedDefinitionWithItsReasons (phpunit)
 
 #### Scenario: An update of a pack that does not exist is answered 404
 
 - **GIVEN** an administrator
 - **WHEN** they send `PUT /api/migration-packs/{id}` for a row id that is not stored
 - **THEN** the server answers 404 with `error` `pack-not-found`
+- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testAnUnknownRowIdAnswersPackNotFound (phpunit)
 
 #### Scenario: An update based on an older read is refused
 
@@ -355,6 +375,7 @@ every save.
 - **THEN** the server answers 409 with `error` `pack-changed`
 - **AND** the pack is unchanged
 - **AND** the same update naming the pack's current `updatedAt` is answered 200
+- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testUpdateBasedOnAnOutdatedReadAnswersPackChanged and tests/Unit/Controller/MigrationPacksControllerTest.php::testUpdatePassesTheReadUpdateTimeToTheService (phpunit)
 
 ### Requirement: The slug of a built-in pack MUST NOT change
 
@@ -426,30 +447,35 @@ shows the fields the import would write and the row's errors.
 - **GIVEN** an administrator
 - **WHEN** they send a preview whose definition has no `name`
 - **THEN** the server answers 422 with `error` `invalid-pack` and the finding in `details.errors`
+- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testPreviewOfADefinitionWithoutANameIsRefusedWithTheNameFinding (phpunit)
 
 #### Scenario: Too many sample rows are refused
 
 - **GIVEN** an administrator and a valid definition
 - **WHEN** they send a preview with 21 rows
 - **THEN** the server answers 400 with `error` `too-many-rows` and maps nothing
+- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testPreviewRejectsMoreThanTheMaximumRows (phpunit)
 
 #### Scenario: A malformed preview request is refused
 
 - **GIVEN** an administrator
 - **WHEN** they send a preview without a `definition` object, or with `rows` that are not a list of objects
 - **THEN** the server answers 400 with `error` `invalid-request` and maps nothing
+- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testPreviewRejectsAMalformedRequest (phpunit)
 
 #### Scenario: An oversized preview request is refused
 
 - **GIVEN** an administrator and a valid definition
 - **WHEN** they send a preview with 20 rows that take more than 1 MiB as JSON together
 - **THEN** the server answers 400 with `error` `invalid-request` and maps nothing
+- @e2e exclude no screen of its own; asserted by phpunit:Controller\MigrationPacksControllerTest::testPreviewRejectsAnOversizedRequest
 
 #### Scenario: A non-admin cannot run a preview
 
 - **GIVEN** a signed-in non-admin and a valid definition
 - **WHEN** they send a preview
 - **THEN** the server answers 403 and maps nothing
+- @e2e exclude no screen of its own; asserted by phpunit:Controller\MigrationPacksControllerTest::testPreviewRejectsNonAdmin
 
 ### Requirement: Migration pack writes MUST require a CSRF token
 
@@ -465,6 +491,7 @@ token.
 - **GIVEN** an administrator signed in to Nextcloud in a browser, and a stored pack
 - **WHEN** the browser sends `DELETE /apps/openregister/api/migration-packs/{id}` with the session cookie but without the request token
 - **THEN** Nextcloud refuses the request and the pack is not deleted
+- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testWriteMethodsRequireCsrfAndAdmin (phpunit)
 
 #### Scenario: The editor's own writes pass
 

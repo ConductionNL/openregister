@@ -140,7 +140,7 @@ final class SearchDictionarySchemeSeedTest extends TestCase {
 		$importer->method('ensureScheme')->willReturnCallback(
 			static function (array $scheme) use (&$asked, &$system): array {
 				$asked[] = $scheme['uri'];
-				$system[] = SystemOperationContext::isActive();
+				$system[] = (new SystemOperationContext())->isActive();
 				if ($scheme['uri'] === SearchDictionaryProvider::SYNONYM_SCHEME) {
 					throw new RuntimeException('register not imported yet');
 				}
@@ -164,7 +164,7 @@ final class SearchDictionarySchemeSeedTest extends TestCase {
 
 		$this->assertSame([SearchDictionaryProvider::SYNONYM_SCHEME, SearchDictionaryProvider::STOPWORD_SCHEME], $asked);
 		$this->assertSame([true, true], $system, 'each scheme is ensured inside the trusted system scope');
-		$this->assertFalse(SystemOperationContext::isActive(), 'the scope is closed again after the step');
+		$this->assertFalse((new SystemOperationContext())->isActive(), 'the scope is closed again after the step');
 		$this->assertContains('Search dictionary scheme skipped ('.SearchDictionaryProvider::SYNONYM_SCHEME.'): register not imported yet', $warnings);
 		$this->assertContains('Created empty search dictionary scheme '.SearchDictionaryProvider::STOPWORD_SCHEME, $infos);
 	}

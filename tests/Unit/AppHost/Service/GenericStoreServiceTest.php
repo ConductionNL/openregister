@@ -457,6 +457,10 @@ class GenericStoreServiceTest extends TestCase {
 	 * SSRF negative control: a private-address registry is rejected before any
 	 * request is issued.
 	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#scenario-private-address-registry-is-rejected-before-the-request
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#scenario-a-private-address-registry-is-rejected-before-the-request
+	 *
 	 * @return void
 	 */
 	public function testPrivateAddressRegistryIsRejected(): void {
@@ -494,6 +498,8 @@ class GenericStoreServiceTest extends TestCase {
 	 * pass for the wrong reason (proving only that everything is rejected).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-every-outbound-registry-url-must-be-ssrf-guarded-and-must-not-follow-redirects
 	 */
 	public function testUnresolvableRegistryHostIsRejectedFailClosed(): void {
 		$this->configure(url: 'https://registry.invalid/');

@@ -95,6 +95,9 @@ final class TaskVerbListTest extends TestCase {
 		$this->assertContains('claim', $this->verbs()->for(self::task('  '), 'alice'));
 	}//end testABlankAssigneeCountsAsUnassigned()
 
+	/**
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-verb-the-user-may-not-run-is-not-offered
+	 */
 	public function testADeniedVerbIsLeftOutAndTheCallerIsTheActor(): void {
 		$verbs = $this->verbs(['cancel', 'assign'])->for(self::task(), 'alice');
 
@@ -111,6 +114,9 @@ final class TaskVerbListTest extends TestCase {
 		$this->assertSame([], $this->asked);
 	}//end testNoCallerGetsNothingWithoutAsking()
 
+	/**
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-finished-task-offers-nothing
+	 */
 	public function testATerminalTaskOffersNothing(): void {
 		foreach (Task::TERMINAL_STATES as $state) {
 			$this->assertSame([], $this->verbs()->for(self::task(null, $state), 'alice'), $state);

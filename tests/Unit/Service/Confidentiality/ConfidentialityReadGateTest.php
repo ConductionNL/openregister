@@ -114,6 +114,9 @@ final class ConfidentialityReadGateTest extends TestCase {
 		return $this->gate()->refuses(ask: (new ConfidentialityReadAsk(schema: ($schema ?? self::schema()), action: 'read'))->about(envelope: $object, owner: 'someone-else')->askedBy(userId: $userId, groups: $groups));
 	}
 
+	/**
+	 * @spec openspec/specs/confidentiality-classification/spec.md#scenario-read-denied-below-clearance-and-before-release
+	 */
 	public function testReadIsRefusedBelowClearanceAndBeforeRelease(): void {
 		$this->assertTrue($this->refused(['confidentialityTier' => 'confidential']));
 	}
@@ -133,6 +136,9 @@ final class ConfidentialityReadGateTest extends TestCase {
 		$this->assertTrue($this->refused($besluit));
 	}
 
+	/**
+	 * @spec openspec/specs/confidentiality-classification/spec.md#scenario-an-unset-or-unknown-tier-reads-as-the-least-restrictive-tier
+	 */
 	public function testTheLeastRestrictiveTierAnUnsetTierAndAnUnknownTierAreOpen(): void {
 		$this->assertFalse($this->refused(['confidentialityTier' => 'public']));
 		$this->assertFalse($this->refused([]));

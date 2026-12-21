@@ -364,6 +364,32 @@ class GenericStoreControllerTest extends TestCase {
 	}
 
 	/**
+	 * A GitHub store the API rate-limits answers 200 with the rate_limited
+	 * outcome and no cards, so the page can say so instead of failing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md
+	 */
+	public function testARateLimitedGithubSearchAnswers200WithItsOutcomeAndNoCards(): void {
+		$this->signIn();
+		$this->manifestLoader->method('loadStore')->willReturn(
+			StoreManifest::fromManifest('demo', [
+				'store' => ['source' => 'github', 'topics' => ['demo-app']],
+			])
+		);
+		$this->gitHubSource->expects($this->once())
+			->method('search')
+			->willReturn(['outcome' => GenericStoreService::OUTCOME_RATE_LIMITED, 'cards' => []]);
+
+		$response = $this->controller('demo')->search();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(GenericStoreService::OUTCOME_RATE_LIMITED, $response->getData()['outcome']);
+		$this->assertSame([], $response->getData()['cards']);
+	}
+
+	/**
 	 * An app declaring types is searched against the configuration catalogue.
 	 *
 	 * @return void
@@ -753,6 +779,8 @@ class GenericStoreControllerTest extends TestCase {
 	 * an admin-only install, so it is asserted rather than assumed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-a-store-must-declare-who-may-install-defaulting-to-admin
 	 */
 	public function testAnAuthenticatedStoreAdmitsANonAdministrator(): void {
 		$this->signIn(isAdmin: false);

@@ -248,6 +248,8 @@ class TaskBuilderGoldenTest extends TestCase {
 	/**
 	 *
 	 * @param array<string, mixed> $data
+	 *
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#scenario-a-timeout-behaviour-with-no-deadline-is-refused
 	 */
 	#[DataProvider('refused')]
 	public function testRefusals(array $data, string $message): void {

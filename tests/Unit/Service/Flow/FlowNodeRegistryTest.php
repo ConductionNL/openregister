@@ -158,6 +158,8 @@ class FlowNodeRegistryTest extends TestCase {
 	 * Two apps claiming one type must not resolve by load order — whichever
 	 * app's code ran would then depend on install order, which is a bug that
 	 * only appears on someone else's instance.
+	 *
+	 * @spec openspec/specs/flow-nodes/spec.md#scenario-a-duplicate-registration-is-refused
 	 */
 	public function testADuplicateTypeIsRefusedRatherThanOverwriting(): void {
 		$logger = $this->createMock(LoggerInterface::class);
@@ -262,6 +264,9 @@ class FlowNodeRegistryTest extends TestCase {
 		$registry->get('ghost.step');
 	}
 
+	/**
+	 * @spec openspec/specs/flow-nodes/spec.md#scenario-the-palette-respects-scope
+	 */
 	public function testThePaletteIsNarrowedToTheRequestedScope(): void {
 		$registry = $this->registryWith([
 			new TaggingNode('admin.only', IManager::SCOPE_ADMIN),

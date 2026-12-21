@@ -8,6 +8,6 @@
 use OCA\OpenRegister\Service\ScriptManifestLoader;
 
 $appId = OCA\OpenRegister\AppInfo\Application::APP_ID;
-ScriptManifestLoader::addEntryScripts($appId, 'publicForm', $appId.'-public-form');
+(new ScriptManifestLoader())->addEntryScripts($appId, 'publicForm', $appId.'-public-form');
 ?>
 <div id="openregister-public-form"></div>

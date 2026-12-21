@@ -404,4 +404,42 @@ class ConfigurationsControllerTest extends TestCase {
 		$this->assertEquals(400, $result->getStatus());
 		$this->assertStringContainsString('Failed to import', $result->getData()['error']);
 	}
+
+	/**
+	 * A known id answers 200 with the entity's JSON, an unknown one 404 with an error body,
+	 * and PATCH writes through the same update path.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-crud-over-configuration-entities
+	 *
+	 * @return void
+	 */
+	public function testShowAnswersTheEntityOrA404AndPatchUpdates(): void {
+		$config = new \OCA\OpenRegister\Db\Configuration();
+		$config->setTitle('Woo-publicaties');
+		$this->configurationMapper->method('find')->willReturnCallback(
+			static function (int $id) use ($config) {
+				if ($id === 1) {
+					return $config;
+				}
+
+				throw new \OCP\AppFramework\Db\DoesNotExistException('not found');
+			}
+		);
+
+		$shown = $this->controller->show(1);
+		$this->assertSame(200, $shown->getStatus());
+		$this->assertSame($config, $shown->getData(), 'the response serialises the entity itself');
+		$this->assertSame('Woo-publicaties', json_decode(json_encode($shown->getData()), true)['title']);
+
+		$missing = $this->controller->show(999);
+		$this->assertSame(404, $missing->getStatus());
+		$this->assertSame(['error' => 'Configuration not found'], $missing->getData());
+
+		$this->request->method('getParams')->willReturn(['title' => 'Patched']);
+		$this->configurationMapper->expects($this->once())
+			->method('updateFromArray')
+			->with(1, $this->callback(static fn (array $data): bool => ($data['title'] ?? null) === 'Patched'))
+			->willReturn($config);
+		$this->assertSame(200, $this->controller->patch(1)->getStatus());
+	}
 }

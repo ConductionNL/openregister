@@ -30,6 +30,7 @@ OpenRegister MUST store postcode, house number, letter and addition normalised, 
 #### Scenario: a number with several additions
 - **WHEN** the lookup is asked for a postcode and number that has additions A and B
 - **THEN** both addresses are returned so the form can ask which one
+- @e2e exclude {a lookup API answer; asserted by phpunit:Service\Bag\BagAddressLookupTest::testANumberWithSeveralAdditionsAnswersEveryOneInOrder (every addition of the number is returned, in order)}
 
 #### Scenario: an address that does not exist
 - **WHEN** the endpoint is asked for a postcode and number with no match

@@ -114,6 +114,8 @@ class SearchTrailDeferralTest extends TestCase {
 	 * regardless of how many times it is consulted (mode gate in
 	 * recordSearchTrail + enabled gate in logSearchTrail).
 	 *
+	 * @spec openspec/specs/search-trail-recording/spec.md#scenario-repeated-mode-checks-read-settings-once
+	 *
 	 * @return void
 	 */
 	public function testRecordingModeIsMemoizedAcrossCalls(): void {

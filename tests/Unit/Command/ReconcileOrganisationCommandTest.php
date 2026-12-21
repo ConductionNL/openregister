@@ -77,7 +77,7 @@ class ReconcileOrganisationCommandTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
-		WriteCause::reset();
+		(new WriteCause())->reset();
 		parent::tearDown();
 	}//end tearDown()
 
@@ -218,7 +218,7 @@ class ReconcileOrganisationCommandTest extends TestCase {
 		$audit = $this->createMock(AuditTrailMapperInterface::class);
 		$audit->expects($this->exactly(2))->method('createAuditTrail')->willReturnCallback(
 			function (mixed $old, mixed $new, mixed $action) use (&$causes): AuditTrail {
-				$causes[] = [WriteCause::current()['cause'], $action, (string)$new->getOrganisation()];
+				$causes[] = [(new WriteCause())->current()['cause'], $action, (string)$new->getOrganisation()];
 
 				return new AuditTrail();
 			}
@@ -245,7 +245,7 @@ class ReconcileOrganisationCommandTest extends TestCase {
 			$causes
 		);
 		$this->assertSame(self::NAMED, $objects[0]->getOrganisation());
-		$this->assertSame(WriteCause::PERSON, WriteCause::current()['cause']);
+		$this->assertSame(WriteCause::PERSON, (new WriteCause())->current()['cause']);
 	}//end testApplyWritesAnAuditRowPerObject()
 
 	/**

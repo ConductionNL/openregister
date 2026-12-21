@@ -15,12 +15,14 @@ The system SHALL support a `tmloEnabled` boolean in the Register entity's `confi
 - **WHEN** a register is updated with `configuration.tmloEnabled = true`
 - **THEN** the register's configuration SHALL persist tmloEnabled=true
 - **THEN** new objects in that register SHALL receive TMLO default metadata
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\TmloServiceTest::testIsTmloEnabledTrue and Service\TmloServiceTest::testPopulateDefaultsSetsArchiefstatusActief
 
 #### Scenario: Disable TMLO on a register
 
 - **WHEN** a register is updated with `configuration.tmloEnabled = false`
 - **THEN** the register's configuration SHALL persist tmloEnabled=false
 - **THEN** new objects in that register SHALL NOT receive TMLO default metadata
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\TmloServiceTest::testIsTmloEnabledExplicitlyFalse and Service\TmloServiceTest::testPopulateDefaultsSkipsWhenDisabled
 
 ### Requirement: Schema-level TMLO defaults
 
@@ -37,9 +39,11 @@ Supported defaults:
 - **WHEN** a new object is created in a TMLO-enabled register with a schema that has tmloDefaults configured
 - **THEN** the object's `tmlo` field SHALL be populated with the schema's default values
 - **THEN** the `archiefstatus` SHALL default to `actief`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\TmloServiceTest::testPopulateDefaultsMergesSchemaDefaults
 
 #### Scenario: Schema without TMLO defaults in TMLO-enabled register
 
 - **WHEN** a new object is created in a TMLO-enabled register with a schema that has no tmloDefaults
 - **THEN** the object's `tmlo` field SHALL be an object with all sub-fields set to null except `archiefstatus` which SHALL be `actief`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\TmloServiceTest::testPopulateDefaultsSetsArchiefstatusActief
 

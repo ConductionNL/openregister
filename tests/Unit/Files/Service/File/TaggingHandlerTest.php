@@ -124,6 +124,9 @@ class TaggingHandlerTest extends TestCase {
 		$this->handler->addObjectTag(self::LEAD, 'Large deal', 'd94c3d');
 	}//end testAnExistingUncolouredTagIsColoured()
 
+	/**
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-tag-step-changes-nothing-that-is-already-so
+	 */
 	public function testAnAdministratorsColourIsKept(): void {
 		$this->tagManager->method('getAllTags')->willReturn([$this->tag('7', 'Large deal', '2d7b3f')]);
 		$this->tagManager->expects($this->never())->method('updateTag');

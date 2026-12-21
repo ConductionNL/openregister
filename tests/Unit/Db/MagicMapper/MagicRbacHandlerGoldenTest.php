@@ -303,12 +303,12 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 	private function inMode(string $mode, ?string $uid, callable $run): array {
 		$inner = $run;
 		if ($uid === '@anonymous') {
-			$inner = static fn () => AnonymousEvaluationContext::run($run);
+			$inner = static fn () => (new AnonymousEvaluationContext())->run($run);
 		}
 
 		return match ($mode) {
-			'system operation' => SystemOperationContext::run($inner),
-			'organisation context' => OrganisationContext::run('org-ctx', $inner),
+			'system operation' => (new SystemOperationContext())->run($inner),
+			'organisation context' => (new OrganisationContext())->run('org-ctx', $inner),
 			default => $inner(),
 		};
 	}//end inMode()

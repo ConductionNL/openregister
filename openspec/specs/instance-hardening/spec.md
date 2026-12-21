@@ -66,6 +66,7 @@ name neither the allowlist nor its entries.
 - **GIVEN** a register declaring that a second factor is required
 - **WHEN** a user without a verified second factor reads it
 - **THEN** the read is refused, naming the requirement
+- @e2e exclude {a read gate with no screen of its own; asserted by phpunit:Service\Rbac\SecondFactorReadGateTest::testARegisterHoldingTheSchemaDeclaresIt (a single-factor reader is refused with "Reading register 'Register 2' requires a verified second factor") and ::testAVerifiedSecondFactorReads}
 
 #### Scenario: an address outside the allowlist is refused blankly
 
@@ -116,12 +117,14 @@ with a reason; what they wrote stays attributed.
 - **GIVEN** a register with one administrator
 - **WHEN** that grant is removed
 - **THEN** the removal is refused, naming the register
+- @e2e exclude covered by tests/Unit/Kernel/Contracts/LastAdministratorGuardTest.php::testRemovingTheOnlyAdministratorIsRefusedNamingTheRegister (phpunit)
 
 #### Scenario: a whole afdeling is a deliberate act
 
 - **GIVEN** a share threshold of ten per cent and a grant covering forty
 - **WHEN** an administrator makes the grant
 - **THEN** it is held pending a second administrator's confirmation, and the attempt is recorded
+- @e2e exclude covered by tests/Unit/Service/Hardening/GrantHoldTest.php::testAGrantOverTheThresholdIsHeldAndRecorded (phpunit)
 
 #### Scenario: an unallowlisted variable is absent, not an error
 
@@ -165,6 +168,7 @@ and refusal SHALL be audited.
 - **GIVEN** a shipped baseline of at most 20 failed attempts per identity
 - **WHEN** an administrator declares a floor of 200 for that control
 - **THEN** the declaration is refused, naming the baseline
+- @e2e exclude covered by tests/Unit/Service/Hardening/HardeningSettingsServiceTest.php::testAFloorWeakerThanTheBaselineIsRefusedAndAudited (phpunit)
 
 #### Scenario: the published number is the enforced number
 

@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ReferenceValidationException;
+use OCA\OpenRegister\Service\Object\SaveObject\ReferenceCheck;
 use OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents;
 use OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence;
 use OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard;
@@ -57,6 +58,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(ValidationException::class)]
 #[UsesClass(ReferenceValidationException::class)]
 #[UsesClass(BrokenReference::class)]
+#[UsesClass(ReferenceCheck::class)]
 #[UsesClass(AbstractReferenceValidationEvent::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(StatisticsScope::class)]

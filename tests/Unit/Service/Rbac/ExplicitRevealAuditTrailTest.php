@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Audit\AuditTrailPageService;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
+use OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryServices;
 use OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister;
 use OCA\OpenRegister\Service\Audit\ReadEventVisibility;
@@ -68,6 +69,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Controller\Support\AuditTrailPlatform
  * @uses \OCA\OpenRegister\Controller\Support\AuditTrailControllerServices
  * @covers \OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister
+ * @covers \OCA\OpenRegister\Service\Audit\ReadableTrailBatchReader
  * @covers \OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\Schema
@@ -97,6 +99,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\Audit\HistoryRedactionRun
  * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryServices
+ * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose
  * @uses \OCA\OpenRegister\Service\Audit\ReadableObject
  * @uses \OCA\OpenRegister\Service\Audit\ReadableTrailPageRequest
  * @uses \OCA\OpenRegister\Service\Audit\ReadableTrailRun
@@ -118,6 +121,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Service\Audit\HistoryRedactionRun
  * @uses   \OCA\OpenRegister\Service\Audit\ObjectHistoryServices
+ * @uses   \OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose
  * @uses   \OCA\OpenRegister\Service\Audit\ReadableObject
  * @uses   \OCA\OpenRegister\Service\Audit\ReadableTrailPageRequest
  * @uses   \OCA\OpenRegister\Service\Audit\ReadableTrailRun
@@ -343,9 +347,8 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 				new ObjectHistoryServices(
 					$trails,
 					new HistoryEntryRedactor($properties, new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()),
-					$registers
+					new ObjectHistoryPurpose($registers, $this->createMock(PurposeGuard::class))
 				),
-				$this->createMock(PurposeGuard::class),
 				$reads
 			),
 			cursors: $this->auditCursors()
