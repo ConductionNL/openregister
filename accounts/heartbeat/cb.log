@@ -1883,3 +1883,4 @@
 2026-12-21T01:39:01Z cb-2 start
 2026-12-21T01:47:57Z cb-2 end app-dossiq green:unchecked scenarios:0 perf:0 sig:3 units
 - 2026-12-21T01:47:57Z cb-2 run-end 55m reason:context-full lanes:app-dossiq
+2026-12-21T02:14:05Z cb-7 start
