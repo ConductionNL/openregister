@@ -477,7 +477,7 @@
 - 2026-12-21T04:17:31Z dd-3 (perf-portaliq) portaliq#4838 MERGED 04:17Z into feature/performance
 
 ## cov claims
-- cc-8 cov-portaliq-n-z 2026-12-21T07:30Z: site-mijn-omgeving, portal-federated-search, portal-form-data, portaliq-mcp-surface, registered-details
+- cc-8 cov-portaliq-n-z 2026-12-21T07:38Z: portaliq-cms, portal-my-cases, nldesign-theme-integration, site-forms
 
 ## 2026-12-21T04:30:37Z dd-2 (opus), cov-portaliq-n-z
 - portaliq#4841 (feature/cov-portaliq-n-z-1221-dd2 -> feature/test-coverage, non-draft): 40 n-z scenarios linked with `@e2e exclude covered by <test> (phpunit|node)` after running each test green: report-without-an-account 12, supplier-portal 4, portal-notifications-and-preferences 7, site-chrome 5, site-look 2, portaliq-cms 3, portal-mijn-page-grid 7. Gate-19 uncovered 622 -> 582 (n-z 534 -> 494). Full PHPUnit (8770) and check:specs green.
@@ -508,3 +508,9 @@
 - TRAP: composer-local.json/.lock are TRACKED in portaliq; do not copy over them. Use bash ~/st/bin/composer-cloud.sh /home/user/portaliq (vendor in ~1 min).
 - Drift (not linked): portal-scoping 'A malformed configuration grants no session' - PortalSessionScope admits a low session on a malformed authentication block (test says so); portal-inbox-reply photo scenario says "Uw reactie is verstuurd." but code says "Uw antwoord is verstuurd."; 'A declared embedder' is per form (PortalEmbedController), the site shell never frames.
 - NEXT: portal-contribution-contract 59 (Playwright), site-mijn-omgeving 28, portaliq-cms 27, portal-intake-form remaining (Woo request, drafts via Playwright), portal-form-data 5, portal-federated-search 10.
+
+## 2026-12-21T07:38Z cc-8 (opus), cov-portaliq-n-z
+- portaliq#4858 (feature/cov-portaliq-n-z-1221-cc8 -> feature/test-coverage, non-draft): 33 n-z scenarios linked, gate-19 uncovered 563 -> 530 (n-z 477 -> 444). New tests: PortaliqToolProviderTest publication audit, AccountRecordChoicesTest foreign installation refused, PortalSubmissionChecksTest family members carried, PortalReferenceListsTest one-hour list cache, tests/own-area-token-fallbacks.spec.mjs (in check:node-specs-rest), details-own-person-record empty contact row. All mutation-checked. Full PHPUnit 8867 + check:specs green.
+- Done specs: portal-form-data (all 5). Left in my claimed specs: federated-search 'Zuiddrecht's publications' (label tested, the sent organization= not), 'A redacted word finds nothing', 'A visitor searches from the home page' (browser); mcp 'A write without a grant is refused' (OpenRegister's governor); registered-details 'A resident reports a wrong count' (address prefill untested), three CSS look scenarios (browser); site-mijn-omgeving: the Mijn KVK pixel scenarios (Playwright), 'The guardian's menu' (inbox item comes from buildNav specials, needs a fixture), 'A paper for another group' (OR object permissions), 'The entry does not grow' (site-edit-mode test checks size, not react chunks).
+- TOOL: a tiny linker /tmp script inserts '- @e2e exclude covered by ...' after a scenario's last bullet; a test name with an apostrophe must not be backslash-escaped in the spec.
+- TRAP: the static CSS style (read site-theme.css text, assert var(token, fallback)) is accepted in this repo (sign-in-edge-and-full-bleed-band.spec.mjs) and is a cheap honest cover for 'a theme without the tokens is unchanged' scenarios.
