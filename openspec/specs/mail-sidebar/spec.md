@@ -618,16 +618,19 @@ An app that owns a schema MAY replace the panel's generic "New … from this mai
 - **WHEN** the person presses "+ New case from this mail"
 - **THEN** the app's `open` MUST be called with the filled template, and the generic dialog MUST NOT open
 - **AND** when `open` resolves with an object, the panel MUST connect the mail to it
+- @e2e exclude {a component contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar/components/ActionsTab.spec.js 'opens the dialog the schema's app offers with the filled template, and connects what it created' (open called once with the filled template, the generic dialog stays shut, the created object is connected)}
 
 #### Scenario: The app's dialog is cancelled or fails
 - **GIVEN** an offered dialog whose `open` resolves with null, or rejects
 - **WHEN** the person presses "+ New case from this mail"
 - **THEN** nothing MUST be connected, and a rejection MUST be reported as a failed create
+- @e2e exclude {a component contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar/components/ActionsTab.spec.js 'connects nothing when the app's dialog is cancelled, and reports one that fails' (null connects nothing; a rejection shows the failed-create error and connects nothing)}
 
 #### Scenario: No app offers a dialog
 - **GIVEN** no entry for the schema
 - **WHEN** the person presses "+ New … from this mail"
 - **THEN** the panel's generic create dialog MUST open as before
+- @e2e exclude {a component contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar/components/ActionsTab.spec.js 'prefills the dialog from the template and the email' (without an offered entry the generic CreateConnectedObjectDialog opens, filled)}
 
 ---
 
@@ -645,6 +648,7 @@ Each section of the Link tab SHALL be titled with the schema's name in the reade
 - **GIVEN** a schema `Lead` with `configuration.titles` `{ "nl": "Verkoopkans" }` and no offered dialog
 - **WHEN** a reader with language `nl_NL` opens the Link tab
 - **THEN** its section MUST be titled `Verkoopkans`; a reader in a language the map lacks MUST see `Lead`
+- @e2e exclude {a component contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar/schemaTitles.spec.js 'reads configuration.titles in the reader language', 'falls back from a regional tag to its base language' (nl_NL reads nl) and 'keeps the stored title without a translation'}
 
 ---
 
