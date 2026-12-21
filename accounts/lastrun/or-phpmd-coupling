@@ -1,1 +1,1 @@
-2026-12-21T12:50:37Z cb-8 released unstarted (AuditTrailNode cut plan in app-state, no time left in run)
+2026-12-21T13:55:12Z cc-7 openregister#16599 AuditTrailNode CBO 16->11 (-> AuditTrailReader); 5 CONFLICTING phpmd PRs were resolved in parallel by another worker first
