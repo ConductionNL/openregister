@@ -587,6 +587,7 @@ persisted but unhashed.
 - **THEN** M rows land via one INSERT statement, each with action `delete` and the
   full pre-removal object snapshot semantics of the per-object path
 - **AND** the rows are sealed in ascending id order and verify against the chain
+- @e2e exclude {a server-side audit contract with no screen; asserted by phpunit:tests/Unit/Db/AuditTrailMapperBulkInsertTest.php 'testInsertAuditTrailsSingleChunk' (M rows land via one multi-row INSERT, left unsealed) and tests/Unit/Service/AuditHashSweepGoldenTest.php 'testSweepRechainsForwardAcrossWindows' (the sweep seals them in ascending id order, each onto its predecessor)}
 
 ### Requirement: The recovery window is published, not only computed (REQ-DWD-001)
 
