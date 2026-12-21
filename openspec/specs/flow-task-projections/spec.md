@@ -142,6 +142,7 @@ At most two decision actions SHALL be offered on one notification.
 - **THEN** the call MUST be denied
 - **AND** the task state MUST be unchanged
 - **AND** the denial MUST be recorded in the task audit
+- @e2e exclude a notification action replayed after a pool change, no screen of its own; asserted by phpunit:Service\Task\TaskDecisionActionAuthorityTest::testACallerRemovedFromThePoolIsDeniedAndAudited (control: testAPoolMemberMayStillClaim)
 
 #### Scenario: A rejection collects its mandatory comment
 
