@@ -178,3 +178,4 @@ Not started.
 
 2026-12-21T15:07:33Z cb-5 (sonnet)
 - Main ec207309 is NOT green (earlier short checks said it was): CI failed on phpstan (ReflectionClass argument.type, OpenRegisterSystemScope.php:167) and PHPUnit pgsql (18 risky tests: OpenRegisterSystemScope and ImapLogin missing @uses). Fix: planninq#1711 (feature/fix-main-green-planninq-20261221b -> main, non-draft). Not run locally (no deps in sandbox); next owner: check #1711 CI, fix what it still reports.
+- 2026-12-21T15:09:23Z cb-4: main ec207309 red (phpstan ReflectionClass, 18 risky tests); fix already open as #1711 (non-draft, CI running). Nothing added.

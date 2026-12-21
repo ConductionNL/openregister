@@ -1,1 +1,1 @@
-2026-12-21T12:47:49Z waiting on live verify (needs NC35 + conduction templates) + launchpad Mail part: nextcloud-vue#3637 draft holds first-row border fix; launchpad seeds with showHeader:false (lib/Service/StartPageWidgetSeeds.php:229, data/demo-seed/zuiddrecht-boards.json) are where the Mail card loses its wrapper header line; not changed without live measurement
+2026-12-21T15:12:48Z drafts nextcloud-vue#3637 and #3639 still open; launchpad Mail part needs live NC35 measure with conduction templates; nobody can finish without it
