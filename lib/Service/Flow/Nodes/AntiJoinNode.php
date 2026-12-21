@@ -158,7 +158,9 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 				'key' => 'refuseEmptyRight',
 				'label' => $this->l10n->t('Refuse an empty right side'),
 				'type' => 'boolean',
-				'help' => $this->l10n->t('Fail the step when no right item arrives, so a source read that returned nothing never marks every left item as missing.'),
+				'help' => $this->l10n->t(
+					'Fail the step when no right item arrives, so a source read that returned nothing never marks every left item as missing.'
+				),
 			],
 		];
 	}//end configForm()
@@ -289,7 +291,8 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 
 		throw new RuntimeException(
 			$this->l10n->t(
-				'The anti-join refused to run: no right item (side field "%1$s" = "%2$s") arrived, so all %3$d left items would count as missing. Check the step that reads the right side.',
+				'The anti-join refused to run: no right item (side field "%1$s" = "%2$s") arrived, '
+					. 'so all %3$d left items would count as missing. Check the step that reads the right side.',
 				[trim((string)$config['sideField']), (string)$config['rightValue'], $leftCount]
 			)
 		);

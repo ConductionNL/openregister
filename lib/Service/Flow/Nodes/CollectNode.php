@@ -134,8 +134,20 @@ class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterfa
 	#[\Override]
 	public function configForm(): array {
 		return [
-			['key' => 'into', 'label' => $this->l10n->t('List field'), 'type' => 'text', 'help' => $this->l10n->t('The field of the new item that holds the list. Defaults to "items".')],
-			['key' => 'groupBy', 'label' => $this->l10n->t('Group by'), 'type' => 'text', 'help' => $this->l10n->t('Optional. One item per value of this field, like "project.key"; the value is in "key". Items without a value are left out.')],
+			[
+				'key' => 'into',
+				'label' => $this->l10n->t('List field'),
+				'type' => 'text',
+				'help' => $this->l10n->t('The field of the new item that holds the list. Defaults to "items".'),
+			],
+			[
+				'key' => 'groupBy',
+				'label' => $this->l10n->t('Group by'),
+				'type' => 'text',
+				'help' => $this->l10n->t(
+					'Optional. One item per value of this field, like "project.key"; the value is in "key". Items without a value are left out.'
+				),
+			],
 			['key' => 'cap', 'label' => $this->l10n->t('Cap'), 'type' => 'number', 'help' => $this->l10n->t('Optional. The most records one list may hold.')],
 			[
 				'key' => 'onCap',
@@ -146,7 +158,14 @@ class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterfa
 					['value' => 'truncate', 'label' => $this->l10n->t('Keep the first records and mark the list as truncated')],
 				],
 			],
-			['key' => 'emitEmpty', 'label' => $this->l10n->t('Emit an empty list'), 'type' => 'boolean', 'help' => $this->l10n->t('Without groups: when no item arrives, still emit one item with an empty list. Off by default, so nothing arriving runs nothing.')],
+			[
+				'key' => 'emitEmpty',
+				'label' => $this->l10n->t('Emit an empty list'),
+				'type' => 'boolean',
+				'help' => $this->l10n->t(
+					'Without groups: when no item arrives, still emit one item with an empty list. Off by default, so nothing arriving runs nothing.'
+				),
+			],
 		];
 	}//end configForm()
 
@@ -252,7 +271,10 @@ class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterfa
 	 */
 	private function collected(array $records, array $config): array {
 		$into  = trim((string)($config['into'] ?? ''));
-		$into  = ($into === '') ? self::DEFAULT_INTO : $into;
+		if ($into === '') {
+			$into = self::DEFAULT_INTO;
+		}
+
 		$total = count($records);
 		$cap   = $this->cap(config: $config);
 		$json  = [$into => $records, 'count' => $total];

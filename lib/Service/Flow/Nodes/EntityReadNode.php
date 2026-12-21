@@ -37,7 +37,6 @@ use OCA\OpenRegister\Service\Flow\FlowFieldPath;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
-use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
@@ -51,7 +50,7 @@ use UnexpectedValueException;
 /**
  * Puts an entity's state on every item, under the output field.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) FlowItems, FlowFieldPath and FlowValueTemplate are stateless helpers over their arguments.
+ * @SuppressWarnings(PHPMD.StaticAccess) FlowItems, FlowFieldPath and FlowEntityReadRequest::forItem() are stateless helpers over their arguments.
  *
  * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
  */
@@ -159,8 +158,19 @@ class EntityReadNode extends LogicNodeBase implements IFlowNode, EntityReadNodeI
 				'options' => array_map(static fn (string $type): array => ['value' => $type, 'label' => $type], $this->readers->types()),
 				'help' => $this->l10n->t('The kind of entity, offered by the app that owns it, like "integriq.source".'),
 			],
-			['key' => 'reference', 'label' => $this->l10n->t('Reference'), 'type' => 'text', 'required' => true, 'help' => $this->l10n->t('The entity\'s slug or id; may use the item, like "{{source}}".')],
-			['key' => 'output', 'label' => $this->l10n->t('Output field'), 'type' => 'text', 'help' => $this->l10n->t('Where the state goes on each item. Defaults to "entity".')],
+			[
+				'key' => 'reference',
+				'label' => $this->l10n->t('Reference'),
+				'type' => 'text',
+				'required' => true,
+				'help' => $this->l10n->t('The entity\'s slug or id; may use the item, like "{{source}}".'),
+			],
+			[
+				'key' => 'output',
+				'label' => $this->l10n->t('Output field'),
+				'type' => 'text',
+				'help' => $this->l10n->t('Where the state goes on each item. Defaults to "entity".'),
+			],
 			[
 				'key' => 'onMissing',
 				'label' => $this->l10n->t('When it does not exist'),
@@ -219,18 +229,29 @@ class EntityReadNode extends LogicNodeBase implements IFlowNode, EntityReadNodeI
 		$this->validateConfig(config: $config);
 
 		$output = trim((string)($config['output'] ?? ''));
-		$output = ($output === '') ? 'entity' : $output;
-		$actor  = $this->actor(context: $call->context);
-		$read   = [];
-		$out    = [];
+		if ($output === '') {
+			$output = 'entity';
+		}
+
+		$read = [];
+		$out  = [];
 		foreach (array_values($call->items) as $index => $item) {
-			$json      = (array)($item[FlowItems::JSON] ?? []);
-			$reference = $this->reference(template: (string)$config['reference'], json: $json, index: $index);
-			$read[$reference] ??= ['state' => $this->readers->read(
-				request: new FlowEntityReadRequest(entityType: trim((string)$config['entity']), reference: $reference, actor: $actor)
-			)];
-			$state = $read[$reference]['state'];
-			if ($state === null && $this->missing(config: $config, reference: $reference) === false) {
+			$json    = (array)($item[FlowItems::JSON] ?? []);
+			$request = FlowEntityReadRequest::forItem(
+				entityType: trim((string)$config['entity']),
+				template: (string)$config['reference'],
+				json: $json,
+				context: $call->context
+			);
+			if ($request === null) {
+				throw new RuntimeException(
+					$this->l10n->t('Item %1$d names no entity: the reference "%2$s" rendered empty.', [$index, (string)$config['reference']])
+				);
+			}
+
+			$read[$request->reference] ??= ['state' => $this->readers->read(request: $request)];
+			$state = $read[$request->reference]['state'];
+			if ($state === null && $this->missing(config: $config, reference: $request->reference) === false) {
 				continue;
 			}
 
@@ -240,29 +261,6 @@ class EntityReadNode extends LogicNodeBase implements IFlowNode, EntityReadNodeI
 
 		return $out;
 	}//end execute()
-
-	/**
-	 * The reference an item names, refused when the template left it empty.
-	 *
-	 * @param string $template The configured reference.
-	 * @param array  $json     The item's record.
-	 * @param int    $index    The item's position, named in the refusal.
-	 *
-	 * @return string The reference.
-	 *
-	 * @throws RuntimeException When the reference renders empty.
-	 */
-	private function reference(string $template, array $json, int $index): string {
-		$rendered  = FlowValueTemplate::renderTracked(value: $template, json: $json);
-		$reference = trim((string)(is_scalar($rendered['value']) === true ? $rendered['value'] : ''));
-		if ($reference === '' || $rendered['unresolved'] !== []) {
-			throw new RuntimeException(
-				$this->l10n->t('Item %1$d names no entity: the reference "%2$s" rendered empty.', [$index, $template])
-			);
-		}
-
-		return $reference;
-	}//end reference()
 
 	/**
 	 * What a missing entity does: keep the item with null, drop it, or fail.
@@ -284,22 +282,6 @@ class EntityReadNode extends LogicNodeBase implements IFlowNode, EntityReadNodeI
 
 		return $policy === 'null';
 	}//end missing()
-
-	/**
-	 * The account the run acts as: `runAs`, else who triggered it, else nobody.
-	 *
-	 * @param array $context The run context.
-	 *
-	 * @return string The account id, or empty.
-	 */
-	private function actor(array $context): string {
-		$actor = trim((string)($context['runAs'] ?? ''));
-		if ($actor === '') {
-			$actor = trim((string)($context['triggeredBy'] ?? ''));
-		}
-
-		return $actor;
-	}//end actor()
 
 	/**
 	 * What kind of step this is. It asks another app's service, and changes nothing.

@@ -90,7 +90,9 @@ class JoinNode extends LogicNodeBase implements IFlowNode, JoinNodeInterface, IF
 	 */
 	#[\Override]
 	public function getDescription(): string {
-		return $this->l10n->t('Bring the branches of a route back together: waits for every branch that is still running, then continues once with all their items.');
+		return $this->l10n->t(
+			'Bring the branches of a route back together: waits for every branch that is still running, then continues once with all their items.'
+		);
 	}//end getDescription()
 
 	/**
@@ -131,7 +133,10 @@ class JoinNode extends LogicNodeBase implements IFlowNode, JoinNodeInterface, IF
 				'key' => 'key',
 				'label' => $this->l10n->t('Same item field'),
 				'type' => 'text',
-				'help' => $this->l10n->t('Optional. Records that arrive over several branches with the same value here, like "case.uuid", become one record; the later branch wins a field both set. Empty: every item is passed on as it arrived.'),
+				'help' => $this->l10n->t(
+					'Optional. Records that arrive over several branches with the same value here, like "case.uuid", become one record; '
+						. 'the later branch wins a field both set. Empty: every item is passed on as it arrived.'
+				),
 			],
 		];
 	}//end configForm()

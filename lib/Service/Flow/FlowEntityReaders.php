@@ -89,9 +89,11 @@ class FlowEntityReaders {
 		$reader = ($this->readers()[$request->entityType] ?? null);
 		if ($reader === null) {
 			$known = implode(', ', $this->types());
-			throw new UnexpectedValueException(
-				sprintf('No app reads entities of type "%s". Known types: %s.', $request->entityType, ($known === '') ? 'none' : $known)
-			);
+			if ($known === '') {
+				$known = 'none';
+			}
+
+			throw new UnexpectedValueException(sprintf('No app reads entities of type "%s". Known types: %s.', $request->entityType, $known));
 		}
 
 		try {
