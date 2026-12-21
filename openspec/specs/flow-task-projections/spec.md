@@ -523,6 +523,7 @@ interface is unreliable, and it leaks who else can act.
 - **WHEN** it is listed
 - **THEN** it MUST be shown with no assignee
 - **AND** a claim action MUST be offered
+- @e2e exclude inbox row contract with no screen of its own; asserted by tests/Unit/Service/Task/TaskInboxServiceCanTest.php::testAnUnclaimedPooledTaskIsListedWithNoAssigneeAndAClaimAction (phpunit)
 
 #### Scenario: A verb the user cannot perform is not offered
 
