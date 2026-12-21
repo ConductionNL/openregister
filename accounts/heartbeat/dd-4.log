@@ -6,3 +6,4 @@
 2026-12-21T06:52:08Z dd-4 start cov-portaliq-a-m
 2026-12-21T06:53:39Z dd-4 end cov-portaliq-a-m scenarios:610->609
 2026-12-21T08:35:02Z dd-4 start
+2026-12-21T08:57:51Z dd-4 end app-pipelinq green:yes scenarios:2441->2379 perf:0 sig:0 (pipelinq#5462)
