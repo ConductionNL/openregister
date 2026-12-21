@@ -71,6 +71,13 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
     - Test with a run where every item and where some items are left out. This touches #4998 (cursor advance in flows): fix it there or right after it.
 19. **Contract claims over soft-deleted contracts.** Soft-deleted contracts leave tombstones under their derived uuid, and a new claim then fails with "not found in the object index". The claim path must reuse the tombstone. This needs openregister's G-OR15 tombstone reuse (WP1a, `MagicTombstoneReuse`) on the save path the contract nodes use. Coordinate with lane iafc-wp1a-sync-run.
 
+20. **Note authors (Ruben's decision, 21 Dec).** Match a Jira comment author to an account with `resolveUser`: account id, then a unique email, then a unique display name. If nobody is found:
+    - file the note as the run user;
+    - put the Jira author's display name in the note text ("<Name> via Jira:");
+    - put the original author in the note metadata.
+
+    Never create or invent an account. WP7 has this on `wp7/integration-iq` (`jira-comment-to-note`). Bring it to #4995 with a test for a matched author and an unmatched one.
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
