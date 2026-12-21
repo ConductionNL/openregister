@@ -61,6 +61,9 @@ use RuntimeException;
  */
 #[CoversClass(IdentifierSchemeMigrationService::class)]
 #[UsesClass(IdentifierSchemeMigrationRunningException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\IdentifierSchemeBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\IdentifierObjectRewrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\IdentifierSchemeDeclarations::class)]
 #[UsesClass(IdentifierSchemePass::class)]
 #[UsesClass(IdentifierSchemeMigrationRequest::class)]
 #[UsesClass(IdentifierSchemeMigrationStores::class)]
