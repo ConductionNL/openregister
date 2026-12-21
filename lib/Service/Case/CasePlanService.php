@@ -75,6 +75,41 @@ class CasePlanService implements CasePlanServiceInterface {
 	private ?CasePlanEnsurer $ensurer = null;
 
 	/**
+	 * The move path: authorize or record, commit, settle.
+	 *
+	 * @var CasePlanMoves
+	 */
+	private readonly CasePlanMoves $moves;
+
+	/**
+	 * Plan insertion and the transaction wrapper.
+	 *
+	 * @var CasePlanWrites
+	 */
+	private readonly CasePlanWrites $writes;
+
+	/**
+	 * The ad-hoc attach verb.
+	 *
+	 * @var CasePlanAdHoc
+	 */
+	private readonly CasePlanAdHoc $adHoc;
+
+	/**
+	 * The verbs' preconditions.
+	 *
+	 * @var CasePlanChecks
+	 */
+	private readonly CasePlanChecks $checks;
+
+	/**
+	 * The plan reads.
+	 *
+	 * @var CasePlanReads
+	 */
+	private readonly CasePlanReads $reads;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CasePlanStore $store The plan-item table, the audit, the transaction and the failure log.
@@ -88,6 +123,16 @@ class CasePlanService implements CasePlanServiceInterface {
 		private readonly CasePlanAnchorAccess $anchorAccess,
 		private readonly CasePlanBringOver $bringOver,
 	) {
+		$this->moves  = new CasePlanMoves(store: $store, mechanics: $mechanics, anchorAccess: $anchorAccess);
+		$this->writes = new CasePlanWrites(store: $store, mechanics: $mechanics);
+		$this->adHoc  = new CasePlanAdHoc(
+			mechanics: $mechanics,
+			anchorAccess: $anchorAccess,
+			moves: $this->moves,
+			inserter: new CasePlanAdHocInsert(store: $store, mechanics: $mechanics, writes: $this->writes)
+		);
+		$this->checks = new CasePlanChecks(mechanics: $mechanics, anchorAccess: $anchorAccess);
+		$this->reads  = new CasePlanReads(store: $store, anchorAccess: $anchorAccess);
 	}//end __construct()
 
 	/**
@@ -105,7 +150,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 */
 	#[\Override]
 	public function getPlan(string $objectUuid, ?string $uid): array {
-		return $this->planOf(objectUuid: $objectUuid, rows: $this->visibleRows(objectUuid: $objectUuid, uid: $uid));
+		return $this->reads->planOf(objectUuid: $objectUuid, rows: $this->reads->visibleRows(objectUuid: $objectUuid, uid: $uid));
 	}//end getPlan()
 
 	/**
@@ -147,28 +192,8 @@ class CasePlanService implements CasePlanServiceInterface {
 		$normalised = $this->mechanics->definitions->validate(definition: $creation->definition);
 		$act = new CasePlanAct(verb: 'create-plan', actor: $creation->actor);
 		$this->anchorAccess->authorization->assertMayAdminister(act: $act, settings: $normalised['settings']);
-		$this->insertNormalised(creation: $creation, normalised: $normalised);
+		$this->writes->insertNormalised(creation: $creation, normalised: $normalised);
 	}//end createAdministered()
-
-	/**
-	 * Insert and evaluate a validated definition.
-	 *
-	 * @param CasePlanCreation $creation The anchor, the creator and the provenance.
-	 * @param array{settings: array<string, mixed>, items: array<int, array<string, mixed>>} $normalised The validated definition.
-	 *
-	 * @return void
-	 *
-	 * @throws CasePlanExistsException When the object already has a plan.
-	 */
-	private function insertNormalised(CasePlanCreation $creation, array $normalised): void {
-		$insertion = new CasePlanInsertion(
-			anchor: $creation->anchor,
-			settings: $normalised['settings'],
-			actor: $creation->actor,
-			provenance: $creation->provenance
-		);
-		$this->insertPlan(insertion: $insertion, items: $normalised['items']);
-	}//end insertNormalised()
 
 	/**
 	 * Create a plan as an app's own in-process code, without a user session
@@ -189,7 +214,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 */
 	public function createPlanAsSystem(AppPlanWrite $write): array {
 		$creation = new CasePlanCreation(anchor: $write->anchor, definition: $write->definition, actor: $this->systemActor(app: $write->app));
-		$this->insertNormalised(creation: $creation, normalised: $this->mechanics->definitions->validate(definition: $write->definition));
+		$this->writes->insertNormalised(creation: $creation, normalised: $this->mechanics->definitions->validate(definition: $write->definition));
 
 		return $this->getPlanAsSystem(objectUuid: $write->anchor->objectUuid, app: $write->app);
 	}//end createPlanAsSystem()
@@ -211,7 +236,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	public function getPlanAsSystem(string $objectUuid, string $app): array {
 		$this->systemActor(app: $app);
 
-		return $this->planOf(objectUuid: $objectUuid, rows: $this->rowsOf(objectUuid: $objectUuid));
+		return $this->reads->planOf(objectUuid: $objectUuid, rows: $this->reads->rowsOf(objectUuid: $objectUuid));
 	}//end getPlanAsSystem()
 
 	/**
@@ -257,7 +282,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	public function transition(CaseItemTransition $transition): CaseItem {
 		$item = $this->store->items->findByUuid(uuid: $transition->itemUuid);
 		$why = new CaseTransitionCause(cause: CaseItemAudit::CAUSE_USER, causeRef: null, actor: $transition->actor, reason: $transition->reason);
-		$this->moveByHand(move: new CaseItemMove(item: $item, to: $transition->to, tree: $this->treeFor(item: $item)), why: $why);
+		$this->moveByHand(move: new CaseItemMove(item: $item, to: $transition->to, tree: $this->moves->treeFor(item: $item)), why: $why);
 
 		return $this->store->items->findByUuid(uuid: (string)$item->getUuid());
 	}//end transition()
@@ -275,13 +300,13 @@ class CasePlanService implements CasePlanServiceInterface {
 	 * @throws CaseValidationException When the target is not a plan-item state.
 	 */
 	private function moveByHand(CaseItemMove $move, CaseTransitionCause $why): void {
-		$this->authorizeOrRecord(act: new CasePlanAct(verb: 'transition', actor: $why->actor), move: $move);
+		$this->moves->authorizeOrRecord(act: new CasePlanAct(verb: 'transition', actor: $why->actor), move: $move);
 
 		if (in_array($move->to, CaseItem::STATES, true) === false) {
 			throw new CaseValidationException(message: sprintf("'%s' is not a plan-item state.", $move->to));
 		}
 
-		$this->moveAndSettle(move: $move, why: $why);
+		$this->moves->moveAndSettle(move: $move, why: $why);
 	}//end moveByHand()
 
 	/**
@@ -304,13 +329,13 @@ class CasePlanService implements CasePlanServiceInterface {
 	#[\Override]
 	public function enableDiscretionary(string $itemUuid, ?string $uid): CaseItem {
 		$item = $this->store->items->findByUuid(uuid: $itemUuid);
-		$tree = $this->treeFor(item: $item);
+		$tree = $this->moves->treeFor(item: $item);
 		$move = new CaseItemMove(item: $item, to: CaseItem::STATE_ENABLED, tree: $tree);
-		$this->authorizeOrRecord(act: new CasePlanAct(verb: 'enable', actor: $uid), move: $move);
-		$this->assertEnableable(item: $item, tree: $tree);
+		$this->moves->authorizeOrRecord(act: new CasePlanAct(verb: 'enable', actor: $uid), move: $move);
+		$this->checks->assertEnableable(item: $item, tree: $tree);
 
 		$why = new CaseTransitionCause(cause: CaseItemAudit::CAUSE_USER, causeRef: 'enable', actor: $uid, reason: null);
-		$this->moveAndSettle(move: $move, why: $why);
+		$this->moves->moveAndSettle(move: $move, why: $why);
 
 		return $this->store->items->findByUuid(uuid: $itemUuid);
 	}//end enableDiscretionary()
@@ -333,39 +358,12 @@ class CasePlanService implements CasePlanServiceInterface {
 	 */
 	#[\Override]
 	public function attachAdHoc(CaseAdHocRequest $request): CaseItem {
-		$tree = new CasePlanTree(items: $this->rowsOf(objectUuid: $request->objectUuid, missing: 'Object %s has no case plan to attach to.'));
-		$inserted = $this->attach(attachment: new CaseAdHocAttachment(tree: $tree, data: $request->data, actor: $request->actor));
+		$tree = new CasePlanTree(items: $this->reads->rowsOf(objectUuid: $request->objectUuid, missing: 'Object %s has no case plan to attach to.'));
+		$inserted = $this->adHoc->attach(attachment: new CaseAdHocAttachment(tree: $tree, data: $request->data, actor: $request->actor));
 		$this->mechanics->cascade->evaluate(objectUuid: $request->objectUuid, actor: $request->actor);
 
 		return $this->store->items->findByUuid(uuid: (string)$inserted->getUuid());
 	}//end attachAdHoc()
-
-	/**
-	 * Authorize an ad-hoc attachment against its parent (or the plan root),
-	 * refuse a bad item, and insert it under its parent.
-	 *
-	 * @param CaseAdHocAttachment $attachment The plan, the item and the acting identity.
-	 *
-	 * @return CaseItem The inserted row.
-	 *
-	 * @throws CaseAccessDeniedException When denied (audited on the parent, when any).
-	 * @throws CaseValidationException When the item is refused.
-	 */
-	private function attach(CaseAdHocAttachment $attachment): CaseItem {
-		$tree = $attachment->tree;
-		$parent = $this->parentFor(data: $attachment->data, tree: $tree);
-		$this->authorizeAttach(parent: $parent, attachment: $attachment);
-
-		$node = $this->mechanics->definitions->validateAdHoc(node: $attachment->data);
-		$this->assertNewKey(key: (string)$node['key'], tree: $tree);
-		$this->assertLiveParent(parent: $parent);
-
-		$parentId = $parent?->getId();
-		$placed = new CasePlanPlacement(node: $node, parentId: $parentId, position: count($tree->children(parentId: $parentId)));
-		$insertion = $this->adHocInsertion(tree: $tree, uid: $attachment->actor);
-
-		return $this->transactional(mutation: fn (): CaseItem => $this->insertAdHoc(placed: $placed, insertion: $insertion));
-	}//end attach()
 
 	/**
 	 * Which discretionary items may be enabled right now: discretionary,
@@ -382,11 +380,11 @@ class CasePlanService implements CasePlanServiceInterface {
 	 */
 	#[\Override]
 	public function enableableItems(string $objectUuid, ?string $uid): array {
-		$rows = $this->visibleRows(objectUuid: $objectUuid, uid: $uid);
+		$rows = $this->reads->visibleRows(objectUuid: $objectUuid, uid: $uid);
 		$tree = new CasePlanTree(items: $rows);
 		$enableable = [];
 		foreach ($rows as $row) {
-			if ($this->isEnableable(item: $row, tree: $tree) === true) {
+			if ($this->checks->isEnableable(item: $row, tree: $tree) === true) {
 				$enableable[] = $row->jsonSerialize();
 			}
 		}
@@ -409,47 +407,10 @@ class CasePlanService implements CasePlanServiceInterface {
 	 */
 	#[\Override]
 	public function findStuck(ListQuery $query, ?string $uid): array {
-		$this->assertListsAcrossCases(uid: $uid);
+		$this->checks->assertListsAcrossCases(uid: $uid);
 
-		return $this->stuckPage(query: $query);
+		return $this->reads->stuckPage(query: $query);
 	}//end findStuck()
-
-	/**
-	 * Refuse a caller who is not an administrator: listing plan items across cases is an administrator's read.
-	 *
-	 * @param string|null $uid The reading identity.
-	 *
-	 * @return void
-	 *
-	 * @throws CaseAccessDeniedException For an anonymous caller or a non-administrator.
-	 */
-	private function assertListsAcrossCases(?string $uid): void {
-		$identity = $this->anchorAccess->authorization->assertIdentified(uid: $uid, verb: 'list-items');
-		if ($this->anchorAccess->authorization->isAdministrator(uid: $identity) === false) {
-			throw new CaseAccessDeniedException(message: "Verb 'list-items' denied: listing plan items across cases is an administrator's read.");
-		}
-	}//end assertListsAcrossCases()
-
-	/**
-	 * One page of items by type and state, with the total computed in the datastore.
-	 *
-	 * @param ListQuery $query The page, and the `type` and `state` filters (either null for any).
-	 *
-	 * @return array<string, mixed> results, total, limit, offset.
-	 */
-	private function stuckPage(ListQuery $query): array {
-		$type = ($query->filters['type'] ?? null);
-		$state = ($query->filters['state'] ?? null);
-		$offset = (int)$query->offset;
-		$rows = $this->store->items->findByTypeAndState(query: $query);
-
-		return [
-			'results' => array_map(static fn (CaseItem $row): array => $row->jsonSerialize(), $rows),
-			'total' => $this->store->items->countByTypeAndState(type: $type, state: $state),
-			'limit' => $query->limit,
-			'offset' => $offset,
-		];
-	}//end stuckPage()
 
 	/**
 	 * Re-evaluate a plan: idempotent, derives only from facts already
@@ -465,7 +426,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 */
 	#[\Override]
 	public function evaluate(string $objectUuid, ?string $uid): array {
-		$this->visibleRows(objectUuid: $objectUuid, uid: $uid);
+		$this->reads->visibleRows(objectUuid: $objectUuid, uid: $uid);
 
 		return $this->mechanics->cascade->evaluate(objectUuid: $objectUuid, actor: $uid);
 	}//end evaluate()
@@ -501,13 +462,13 @@ class CasePlanService implements CasePlanServiceInterface {
 	 * @throws CaseAccessDeniedException When the caller may not administer the plan.
 	 */
 	private function finish(CaseCompletion $completion): array {
-		$rows = $this->rowsOf(objectUuid: $completion->objectUuid);
+		$rows = $this->reads->rowsOf(objectUuid: $completion->objectUuid);
 		$tree = new CasePlanTree(items: $rows);
 		$settings = $tree->settings();
 		$act = new CasePlanAct(verb: 'complete-case', actor: $completion->actor);
 		$this->anchorAccess->authorization->assertMayAdminister(act: $act, settings: $settings);
-		$this->assertAllowedResult(result: $completion->result, settings: $settings);
-		$this->assertFinished(tree: $tree);
+		$this->checks->assertAllowedResult(result: $completion->result, settings: $settings);
+		$this->checks->assertFinished(tree: $tree);
 
 		$this->anchorAccess->writer->mirrorResult(anyRow: $rows[0], result: $completion->result);
 		$plan = $this->getPlan(objectUuid: $completion->objectUuid, uid: $completion->actor);
@@ -531,7 +492,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 */
 	#[\Override]
 	public function deletePlan(string $objectUuid, ?string $uid): int {
-		$rows = $this->rowsOf(objectUuid: $objectUuid);
+		$rows = $this->reads->rowsOf(objectUuid: $objectUuid);
 		$act = new CasePlanAct(verb: 'delete-plan', actor: $uid);
 		$this->anchorAccess->authorization->assertMayAdminister(act: $act, settings: (new CasePlanTree(items: $rows))->settings());
 
@@ -580,7 +541,7 @@ class CasePlanService implements CasePlanServiceInterface {
 			return false;
 		}
 
-		if ($item->isInTerminalState() === true || $this->terminateExpired(item: $item, timerUuid: $timerUuid) === false) {
+		if ($item->isInTerminalState() === true || $this->moves->terminateExpired(item: $item, timerUuid: $timerUuid) === false) {
 			return false;
 		}
 
@@ -620,84 +581,6 @@ class CasePlanService implements CasePlanServiceInterface {
 	}//end evaluateWhileOpen()
 
 	/**
-	 * Whether an item is enableable now.
-	 *
-	 * @param CaseItem $item The item.
-	 * @param CasePlanTree $tree The plan.
-	 *
-	 * @return boolean True when discretionary, available, parent active, entry satisfied.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-caseworker-may-attach-work-no-author-drew
-	 */
-	private function isEnableable(CaseItem $item, CasePlanTree $tree): bool {
-		if ($item->getDiscretionary() !== true || $item->getState() !== CaseItem::STATE_AVAILABLE) {
-			return false;
-		}
-
-		if ($tree->isParentActive(item: $item) === false) {
-			return false;
-		}
-
-		$anchor = new CaseAnchor(objectUuid: (string)$item->getObjectUuid(), registerId: $item->getRegisterId(), schemaId: $item->getSchemaId());
-		$object = $this->anchorAccess->anchor->read(anchor: $anchor);
-
-		return $this->mechanics->sentries->entrySentryOn(item: $item, occasion: new CaseSentryOccasion(tree: $tree, object: $object)) !== null;
-	}//end isEnableable()
-
-	/**
-	 * The read shape of a plan: settings, rows and their audit.
-	 *
-	 * @param string $objectUuid The object.
-	 * @param array<int, CaseItem> $rows Its rows.
-	 *
-	 * @return array<string, mixed> objectUuid, settings, items, audit.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-the-case-is-the-openregister-object
-	 */
-	private function planOf(string $objectUuid, array $rows): array {
-		$ids = [];
-		foreach ($rows as $row) {
-			$ids[] = (int)$row->getId();
-		}
-
-		return [
-			'objectUuid' => $objectUuid,
-			'settings' => (new CasePlanTree(items: $rows))->settings(),
-			'items' => array_map(static fn (CaseItem $row): array => $row->jsonSerialize(), $rows),
-			'audit' => array_map(static fn (CaseItemAudit $entry): array => $entry->jsonSerialize(), $this->store->audits->findForItems(caseItemIds: $ids)),
-		];
-	}//end planOf()
-
-/**
-	 * Insert a validated plan in one transaction, then evaluate it.
-	 *
-	 * @param CasePlanInsertion $insertion The anchor, settings, creating identity and provenance.
-	 * @param array<int, array<string, mixed>> $items The validated top-level nodes.
-	 *
-	 * @return void
-	 *
-	 * @throws CasePlanExistsException When the object already has a plan.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-state-is-stored-as-rows-never-as-an-encoded-blob
-	 */
-	private function insertPlan(CasePlanInsertion $insertion, array $items): void {
-		$objectUuid = $insertion->anchor->objectUuid;
-		if ($this->store->items->findByObject(objectUuid: $objectUuid) !== []) {
-			throw new CasePlanExistsException(message: sprintf('Object %s already has a case plan; delete it before creating another.', $objectUuid));
-		}
-
-		$this->transactional(
-			mutation: function () use ($items, $insertion): void {
-				foreach ($items as $position => $node) {
-					$this->insertNode(placed: new CasePlanPlacement(node: $node, parentId: null, position: (int)$position), insertion: $insertion);
-				}
-			}
-		);
-
-		$this->mechanics->cascade->evaluate(objectUuid: $objectUuid, actor: $insertion->actor);
-	}//end insertPlan()
-
-	/**
 	 * The audit identity of an app's in-process code. A Nextcloud uid cannot
 	 * contain `:`, so it never collides with a user.
 	 *
@@ -718,189 +601,6 @@ class CasePlanService implements CasePlanServiceInterface {
 
 		return self::SYSTEM_ACTOR_PREFIX . $app;
 	}//end systemActor()
-
-	/**
-	 * The plan's rows, only if the caller may read the anchoring object.
-	 *
-	 * @param string $objectUuid The object.
-	 * @param string|null $uid The reading identity.
-	 *
-	 * @return array<int, CaseItem> The rows.
-	 *
-	 * @throws DoesNotExistException When there is no plan, or it is invisible (same answer, deliberately).
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-the-case-is-the-openregister-object
-	 */
-	private function visibleRows(string $objectUuid, string|null $uid): array {
-		$rows = $this->store->items->findByObject(objectUuid: $objectUuid);
-		if ($rows === []) {
-			throw new DoesNotExistException(sprintf('Object %s has no case plan.', $objectUuid));
-		}
-
-		$first = $rows[0];
-		$visible = $this->anchorAccess->authorization->isAdministrator(uid: $uid)
-			|| ($uid !== null && $this->anchorAccess->anchor->mayRead(
-				anchor: new CaseAnchor(objectUuid: $objectUuid, registerId: $first->getRegisterId(), schemaId: $first->getSchemaId())
-			) === true);
-		if ($visible === false) {
-			throw new DoesNotExistException(sprintf('Object %s has no case plan.', $objectUuid));
-		}
-
-		return $rows;
-	}//end visibleRows()
-
-	/**
-	 * The plan an item belongs to.
-	 *
-	 * @param CaseItem $item The item.
-	 *
-	 * @return CasePlanTree The tree.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-stages-nest-and-complete-by-a-written-rule
-	 */
-	private function treeFor(CaseItem $item): CasePlanTree {
-		return new CasePlanTree(items: $this->store->items->findByObject(objectUuid: (string)$item->getObjectUuid()));
-	}//end treeFor()
-
-	/**
-	 * The parent stage an ad-hoc item names, or null for the plan root.
-	 *
-	 * @param array<string, mixed> $data The submitted item.
-	 * @param CasePlanTree $tree The plan.
-	 *
-	 * @return CaseItem|null The parent stage.
-	 *
-	 * @throws CaseValidationException When the named parent is not a stage of this plan.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-caseworker-may-attach-work-no-author-drew
-	 */
-	private function parentFor(array $data, CasePlanTree $tree): ?CaseItem {
-		$ref = trim((string)($data['parent'] ?? ''));
-		if ($ref === '') {
-			return null;
-		}
-
-		$row = $this->rowNamed(ref: $ref, tree: $tree);
-		if ($row === null) {
-			throw new CaseValidationException(message: sprintf("No stage '%s' exists in this plan.", $ref));
-		}
-
-		if ($row->getPlanItemType() !== CaseItem::TYPE_STAGE) {
-			throw new CaseValidationException(message: sprintf("'%s' is not a stage; an ad-hoc item is attached to a stage or to the plan root.", $ref));
-		}
-
-		return $row;
-	}//end parentFor()
-
-	/**
-	 * Authorize a verb on an item, and AUDIT a denial before rethrowing it.
-	 *
-	 * @param CasePlanAct  $act  The verb and the acting identity.
-	 * @param CaseItemMove $move The item, the requested state (for the audit row) and the plan.
-	 *
-	 * @return void
-	 *
-	 * @throws CaseAccessDeniedException The original denial, always rethrown.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-caseworker-may-attach-work-no-author-drew
-	 */
-	private function authorizeOrRecord(CasePlanAct $act, CaseItemMove $move): void {
-		$uid = $act->actor;
-		try {
-			$this->anchorAccess->authorization->assertMayAct(act: $act, item: $move->item, tree: $move->tree);
-		} catch (CaseAccessDeniedException $denial) {
-			$refusal = new CaseTransitionCause(cause: CaseItemAudit::CAUSE_USER, causeRef: null, actor: $uid, reason: $denial->getMessage());
-			$this->mechanics->machine->recordRefusal(attempt: new CasePlanMove(item: $move->item, to: $move->to, why: $refusal, tree: null));
-
-			throw $denial;
-		}
-	}//end authorizeOrRecord()
-
-	/**
-	 * Authorize attaching under a parent stage, auditing a denial on it; at the
-	 * root there is no item to audit the denial on, so it is only rethrown.
-	 *
-	 * @param CaseItem|null       $parent     The parent stage, or null for the root.
-	 * @param CaseAdHocAttachment $attachment The plan and the acting identity.
-	 *
-	 * @return void
-	 *
-	 * @throws CaseAccessDeniedException When denied.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-caseworker-may-attach-work-no-author-drew
-	 */
-	private function authorizeAttach(?CaseItem $parent, CaseAdHocAttachment $attachment): void {
-		$tree = $attachment->tree;
-		if ($parent === null) {
-			$act = new CasePlanAct(verb: 'attach', actor: $attachment->actor);
-			$this->anchorAccess->authorization->assertMayAct(act: $act, item: null, tree: $tree);
-			return;
-		}
-
-		$move = new CaseItemMove(item: $parent, to: CaseItem::STATE_AVAILABLE, tree: $tree);
-		$this->authorizeOrRecord(act: new CasePlanAct(verb: 'attach', actor: $attachment->actor), move: $move);
-	}//end authorizeAttach()
-
-/**
-	 * Insert one placed normalised node, audit its creation, and recurse into a stage's children.
-	 *
-	 * @param CasePlanPlacement $placed    The node, its containing stage's row id and its position.
-	 * @param CasePlanInsertion $insertion The anchor, settings, creating identity and provenance.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-state-is-stored-as-rows-never-as-an-encoded-blob
-	 */
-	private function insertNode(CasePlanPlacement $placed, CasePlanInsertion $insertion): void {
-		$persisted = $this->store->items->insert($this->mechanics->definitions->rowFrom(placed: $placed, insertion: $insertion));
-		$flowUuid = $insertion->provenance->flowUuid;
-		$why = new CaseTransitionCause(cause: CaseItemAudit::CAUSE_IMPORT, causeRef: $flowUuid, actor: $insertion->actor, reason: null);
-		$this->mechanics->machine->recordCreationOf(item: $persisted, why: $why);
-
-		$parentId = (int)$persisted->getId();
-		foreach (($placed->node['children'] ?? []) as $position => $child) {
-			$this->insertNode(placed: new CasePlanPlacement(node: $child, parentId: $parentId, position: (int)$position), insertion: $insertion);
-		}
-	}//end insertNode()
-
-	/**
-	 * What an ad-hoc row shares with its plan: the anchor of the plan's first
-	 * row, the plan's settings, the attaching identity and the `adhoc` origin.
-	 *
-	 * @param CasePlanTree $tree The plan, its first row the anchor.
-	 * @param string|null $uid The attaching identity.
-	 *
-	 * @return CasePlanInsertion The shared part of the insertion.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-caseworker-may-attach-work-no-author-drew
-	 */
-	private function adHocInsertion(CasePlanTree $tree, ?string $uid): CasePlanInsertion {
-		$first = array_values($tree->all())[0];
-		$anchor = new CaseAnchor(objectUuid: (string)$first->getObjectUuid(), registerId: $first->getRegisterId(), schemaId: $first->getSchemaId());
-
-		$provenance = new CasePlanProvenance(origin: CaseItem::ORIGIN_ADHOC);
-
-		return new CasePlanInsertion(anchor: $anchor, settings: $tree->settings(), actor: $uid, provenance: $provenance);
-	}//end adHocInsertion()
-
-	/**
-	 * Insert one ad-hoc row under its parent (or the root) and audit its creation by the attaching actor.
-	 *
-	 * @param CasePlanPlacement $placed The validated ad-hoc node, its parent's row id and its position after its siblings.
-	 * @param CasePlanInsertion $insertion The anchor, the plan's settings, the attaching identity and the `adhoc` origin.
-	 *
-	 * @return CaseItem The inserted row.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-caseworker-may-attach-work-no-author-drew
-	 */
-	private function insertAdHoc(CasePlanPlacement $placed, CasePlanInsertion $insertion): CaseItem {
-		$row = $this->mechanics->definitions->rowFrom(placed: $placed, insertion: $insertion);
-		$persisted = $this->store->items->insert($row);
-		$why = new CaseTransitionCause(cause: CaseItemAudit::CAUSE_USER, causeRef: 'attach', actor: $insertion->actor, reason: null);
-		$this->mechanics->machine->recordCreationOf(item: $persisted, why: $why);
-
-		return $persisted;
-	}//end insertAdHoc()
 
 	/**
 	 * Evaluate from a listener: a failure is logged, never rethrown into the
@@ -924,30 +624,6 @@ class CasePlanService implements CasePlanServiceInterface {
 	}//end evaluateQuietly()
 
 	/**
-	 * Run a mutation in one transaction.
-	 *
-	 * @param callable $mutation The mutation.
-	 *
-	 * @return mixed The mutation's result.
-	 *
-	 * @throws Throwable Whatever the mutation threw, after rollback.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-state-is-stored-as-rows-never-as-an-encoded-blob
-	 */
-	private function transactional(callable $mutation): mixed {
-		$this->store->db->beginTransaction();
-		try {
-			$result = $mutation();
-			$this->store->db->commit();
-
-			return $result;
-		} catch (Throwable $failure) {
-			$this->store->db->rollBack();
-			throw $failure;
-		}
-	}//end transactional()
-
-	/**
 	 * The ensurer, built from the plan's own collaborators on first use when it was not injected.
 	 *
 	 * @return CasePlanEnsurer The ensurer.
@@ -966,226 +642,4 @@ class CasePlanService implements CasePlanServiceInterface {
 
 		return $this->ensurer;
 	}//end ensurer()
-
-	/**
-	 * The rows of a plan, which must exist.
-	 *
-	 * @param string $objectUuid The anchoring object.
-	 * @param string $missing The message when it has none (`%s` is the object).
-	 *
-	 * @return array<int, CaseItem> The rows.
-	 *
-	 * @throws DoesNotExistException When the object has no plan.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-the-case-is-the-openregister-object
-	 */
-	private function rowsOf(string $objectUuid, string $missing = 'Object %s has no case plan.'): array {
-		$rows = $this->store->items->findByObject(objectUuid: $objectUuid);
-		if ($rows === []) {
-			throw new DoesNotExistException(sprintf($missing, $objectUuid));
-		}
-
-		return $rows;
-	}//end rowsOf()
-
-	/**
-	 * Move one item, then evaluate its plan.
-	 *
-	 * @param CaseItemMove $move The item, its target state and its plan.
-	 * @param CaseTransitionCause $why The cause, its reference, the acting identity and the reason.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-one-lifecycle-table-governs-every-plan-item
-	 */
-	private function moveAndSettle(CaseItemMove $move, CaseTransitionCause $why): void {
-		$this->move(move: $move, why: $why);
-		$this->mechanics->cascade->evaluate(objectUuid: (string)$move->item->getObjectUuid(), actor: $why->actor);
-	}//end moveAndSettle()
-
-	/**
-	 * Move one item through the one transition path.
-	 *
-	 * @param CaseItemMove $move The item, its target state and its plan.
-	 * @param CaseTransitionCause $why The cause, its reference, the acting identity and the reason.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-one-lifecycle-table-governs-every-plan-item
-	 */
-	private function move(CaseItemMove $move, CaseTransitionCause $why): void {
-		$this->mechanics->machine->commit(move: new CasePlanMove(item: $move->item, to: $move->to, why: $why, tree: $move->tree));
-	}//end move()
-
-	/**
-	 * Terminate an item whose enforcing expiry fired; a failure is logged, never rethrown into the sweep.
-	 *
-	 * @param CaseItem $item The open item, found by the uuid the timer named.
-	 * @param string $timerUuid The timer that fired.
-	 *
-	 * @return bool True when the item was terminated.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-deadlines-run-on-the-shared-clock
-	 */
-	private function terminateExpired(CaseItem $item, string $timerUuid): bool {
-		$why = self::expiryCause(timerUuid: $timerUuid);
-		try {
-			$this->move(move: new CaseItemMove(item: $item, to: CaseItem::STATE_TERMINATED, tree: $this->treeFor(item: $item)), why: $why);
-		} catch (Throwable $failure) {
-			$this->store->logger->error(
-				'[CasePlanService] An expired term could not terminate its plan item: ' . $failure->getMessage(),
-				['item' => (string)$item->getUuid(), 'timer' => $timerUuid, 'exception' => $failure]
-			);
-
-			return false;
-		}
-
-		return true;
-	}//end terminateExpired()
-
-	/**
-	 * The cause an enforcing expiry terminates its item with: the realisation, the timer as reference, no actor.
-	 *
-	 * @param string $timerUuid The timer that fired.
-	 *
-	 * @return CaseTransitionCause The cause.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-deadlines-run-on-the-shared-clock
-	 */
-	private static function expiryCause(string $timerUuid): CaseTransitionCause {
-		return new CaseTransitionCause(
-			cause: CaseItemAudit::CAUSE_REALISATION,
-			causeRef: 'flow-timer:' . $timerUuid,
-			actor: null,
-			reason: 'Its statutory term expired.'
-		);
-	}//end expiryCause()
-
-	/**
-	 * Refuse to enable an item that is not enableable now.
-	 *
-	 * @param CaseItem $item The item.
-	 * @param CasePlanTree $tree The plan.
-	 *
-	 * @return void
-	 *
-	 * @throws CaseValidationException When it is not discretionary, available, under an active parent and admitted.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-caseworker-may-attach-work-no-author-drew
-	 */
-	private function assertEnableable(CaseItem $item, CasePlanTree $tree): void {
-		if ($this->isEnableable(item: $item, tree: $tree) === false) {
-			throw new CaseValidationException(
-				message: sprintf(
-					"Plan item '%s' is not enableable: it must be discretionary, available, under an active parent, with its entry criteria satisfied.",
-					(string)$item->getItemKey()
-				)
-			);
-		}
-	}//end assertEnableable()
-
-	/**
-	 * An ad-hoc item's key must be new to the plan.
-	 *
-	 * @param string $key The key.
-	 * @param CasePlanTree $tree The plan.
-	 *
-	 * @return void
-	 *
-	 * @throws CaseValidationException When a row already carries it.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-caseworker-may-attach-work-no-author-drew
-	 */
-	private function assertNewKey(string $key, CasePlanTree $tree): void {
-		foreach ($tree->rowsForKey(key: $key) as $existing) {
-			if ($existing !== null) {
-				throw new CaseValidationException(message: sprintf("Item key '%s' already exists in this plan.", $key));
-			}
-		}
-	}//end assertNewKey()
-
-	/**
-	 * An ad-hoc item is attached to a live stage, or to the root.
-	 *
-	 * @param CaseItem|null $parent The parent stage, or null for the root.
-	 *
-	 * @return void
-	 *
-	 * @throws CaseValidationException When the stage is not active.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-caseworker-may-attach-work-no-author-drew
-	 */
-	private function assertLiveParent(?CaseItem $parent): void {
-		if ($parent !== null && $parent->getState() !== CaseItem::STATE_ACTIVE) {
-			throw new CaseValidationException(
-				message: sprintf("Stage '%s' is not active; an ad-hoc item is attached to a live stage.", (string)$parent->getItemKey())
-			);
-		}
-	}//end assertLiveParent()
-
-	/**
-	 * A case finishes only with a result in its constrained end-state set.
-	 *
-	 * @param string $result The result.
-	 * @param array<string, mixed> $settings The plan settings.
-	 *
-	 * @return void
-	 *
-	 * @throws CaseValidationException Naming the set.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-zaaktype-maps-to-a-case-skeleton-and-reports-what-it-could-not-map
-	 */
-	private function assertAllowedResult(string $result, array $settings): void {
-		$allowed = ($settings['results'] ?? []);
-		if (is_array($allowed) === false) {
-			$allowed = [];
-		}
-
-		if (in_array($result, $allowed, true) === false) {
-			throw new CaseValidationException(
-				message: sprintf("Result '%s' is not in the case's allowed set [%s].", $result, implode(', ', $allowed))
-			);
-		}
-	}//end assertAllowedResult()
-
-	/**
-	 * A case finishes only when no required root item is still open.
-	 *
-	 * @param CasePlanTree $tree The plan.
-	 *
-	 * @return void
-	 *
-	 * @throws CaseValidationException Naming the first open required item.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-zaaktype-maps-to-a-case-skeleton-and-reports-what-it-could-not-map
-	 */
-	private function assertFinished(CasePlanTree $tree): void {
-		foreach ($tree->children(parentId: null) as $root) {
-			if ($root->getRequired() === true && $tree->isItemTerminal(item: $root) === false) {
-				throw new CaseValidationException(
-					message: sprintf("The case cannot finish while required item '%s' is '%s'.", (string)$root->getItemKey(), (string)$root->getState())
-				);
-			}
-		}
-	}//end assertFinished()
-
-	/**
-	 * The first row whose uuid or key is the reference.
-	 *
-	 * @param string $ref The uuid or key.
-	 * @param CasePlanTree $tree The plan.
-	 *
-	 * @return CaseItem|null The row, or null when none matches.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-caseworker-may-attach-work-no-author-drew
-	 */
-	private function rowNamed(string $ref, CasePlanTree $tree): ?CaseItem {
-		foreach ($tree->all() as $row) {
-			if ($row->getUuid() === $ref || $row->getItemKey() === $ref) {
-				return $row;
-			}
-		}
-
-		return null;
-	}//end rowNamed()
 }//end class
