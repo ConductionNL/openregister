@@ -28,3 +28,5 @@
 2026-12-21T07:39:27Z cb-2 end app-stackiq green:main ok scenarios:no change perf:0 sig:0 units
 2026-12-21T07:39:27Z cb-2 run-end 6m reason:other: effort-limited, setup and triage only lanes:app-stackiq
 2026-12-21T09:38:48Z cb-2 start
+2026-12-21T09:50:43Z cb-2 end app-stackiq phpmd findings on stackiq#2908 cleared (ae0bf00)
+- 2026-12-21T09:50:43Z cb-2 run-end 25m reason:other: context budget; one goal batch done lanes:app-stackiq
