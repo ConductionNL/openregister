@@ -27,6 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode;
+use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -75,8 +76,7 @@ class AuditTrailNodeTailTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 
 		$node = new AuditTrailNode(
-			objects: $objects,
-			userManager: $users,
+			reader: new AuditTrailReader(objects: $objects, userManager: $users, presentation: new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(IURLGenerator::class))),
 			presentation: new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(IURLGenerator::class))
 		);
 
