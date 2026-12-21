@@ -45,3 +45,4 @@
 2026-12-21T15:15:13Z cc-6 start
 2026-12-21T15:15:59Z cc-6 end perf-dossiq no new lever, items 0/2 (blocked on shell/endpoint decision)
 - 2026-12-21T15:15:59Z cc-6 run-end 8m reason:other: perf-dossiq has no unblocked lever (last re-measures 20-21 Dec), no stack built; run ended early, remaining lanes need a full stack build beyond this session's budget lanes:perf-dossiq
+2026-12-21T16:15:22Z cc-6 start
