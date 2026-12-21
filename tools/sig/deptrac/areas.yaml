@@ -402,9 +402,17 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/AccessLinkDomain[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/AccessLinkHolderFiles[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/AccessLinkHolderRequest[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/AccessLinkMintReader[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/AccessLinkPageControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AccessLinkPlatform[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/AccessLinkRefusals[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AdministratorOnlyGate[.]php$'
         - type: directory
