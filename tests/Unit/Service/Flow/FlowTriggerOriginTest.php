@@ -30,6 +30,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -72,9 +73,7 @@ final class FlowTriggerOriginTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedConfigs
-	 */
+	#[DataProvider('refusedConfigs')]
 	public function testAMalformedFilterIsRefused(array $config): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->node()->validateConfig($config);

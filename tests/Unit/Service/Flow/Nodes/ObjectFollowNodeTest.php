@@ -29,6 +29,7 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use UnexpectedValueException;
@@ -179,9 +180,7 @@ final class ObjectFollowNodeTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedConfigs
-	 */
+	#[DataProvider('refusedConfigs')]
 	public function testAConfigTheStepCannotRunIsRefused(array $config): void {
 		$this->expectException(UnexpectedValueException::class);
 		$this->node()->validateConfig($config);
