@@ -599,3 +599,7 @@
 - Goal 1: main's only red is 'Install packages on a clean instance' (integriq static SystemOperationContext::run); fix is open dossiq#10157, nothing new to do.
 - Goal 4: dossiq#10161 (feature/refactor-units-dossiq-1221-rn4 -> feature/refactoring, non-draft): DecisionDocumentValidator::problems (fieldProblems/ruleProblems), CaseEmailService::substituteVariables (resolveVariable). 445 tests green, phpcs/phpmd clean, mutant killed.
 - TRAP: composer sandbox route took ~12 min again. Next: AdviceRequestBoard::board/teamRows, CaseTimeline::record/publicEntries, CaseMeetingPanel::participantsLine.
+
+## 2026-12-21T03:15:16Z cb-6 (sonnet), app-dossiq
+- Goal 4: dossiq#10162 (feature/refactor-units-dossiq-1221-cb6 -> feature/refactoring, non-draft): AdviceRequestBoard board (coordinatorFigures) and teamRows (byLatestResponse). 12 tests green, phpcs/phpmd clean, mutant killed. Goals 1-2 not worked.
+- Next: AdviceRequestBoard::row, CaseTimeline::record/publicEntries/recordEntry, CaseMeetingPanel participantsLine/describe. Composer sandbox route ~8 min again.
