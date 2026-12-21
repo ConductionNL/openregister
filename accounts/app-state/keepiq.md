@@ -395,3 +395,7 @@
 - Coverage guard locally: run phpunit with -d pcov.enabled=1 -d pcov.directory=<abs>/lib --coverage-clover on head and on main copies, then diff uncovered statements per method for files in git diff origin/main..head -- lib.
 - 2026-12-21T10:55:31Z rn-8 addendum: keepiq#2365 also carries LinkShareStatusReader::status 48 -> 26 (FIRST_OF, auditChain, logLine; 4 mutants killed, gate-122 0). Tried KeyGeneratorService::generateFromRegex: the split pushes phpmd ExcessiveClassComplexity 50 -> 52 on that class, reverted; it needs a class split (e.g. a RegexPolicyGate collaborator), not more private methods. NEXT owner: check #2365 and #2363 merged, then #2360 CI (expect green on gate-122, coverage guard, Security).
 - 2026-12-21T10:56:08Z rn-8 correction: #2365 merged at head 503e6299 (badcd82a), so the LinkShareStatusReader::status split (207a11c8) is NOT in feature/refactoring; it sits alone on feature/refactor-keepiq-rn8-1221. Next owner: open a PR from that branch into feature/refactoring (gate-122 0, tests and mutants were green).
+
+## 2026-12-21T11:55:39Z cb-3 (sonnet, app-keepiq)
+- keepiq#2366 (feature/refactor-keepiq-rn8-1221 -> feature/refactoring, non-draft, mergeable clean): the LinkShareStatusReader::status split (207a11c8) that was left alone on its branch after #2365 merged. Not re-verified locally this run (rn8: gate-122 0, 4 mutants killed). Main CI/PR list otherwise unchanged: #2360 promotion, #2361 workflow sync, two dependabot.
+- Session needed add_repo access:push for keepiq.
