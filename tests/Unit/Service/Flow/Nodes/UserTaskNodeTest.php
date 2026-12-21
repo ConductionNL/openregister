@@ -508,9 +508,10 @@ class UserTaskNodeTest extends TestCase {
 
 		// A Switch downstream routes on the answer: its exit condition reads
 		// `json.task.answers.reason` off the item this node emitted.
-		$document = (new FlowExpression())->documentFor($out[0], new FlowExpressionDataOptions(0, 1, []));
-		$this->assertTrue((new FlowExpression())->isTrue(['==' => [['var' => 'json.task.answers.reason'], 'binnen mandaat']], $document));
-		$this->assertFalse((new FlowExpression())->isTrue(['==' => [['var' => 'json.task.answers.reason'], 'buiten mandaat']], $document));
+		$expression = new FlowExpression();
+		$document   = $expression->documentFor($out[0], new FlowExpressionDataOptions(0, 1, []));
+		$this->assertTrue($expression->isTrue(['==' => [['var' => 'json.task.answers.reason'], 'binnen mandaat']], $document));
+		$this->assertFalse($expression->isTrue(['==' => [['var' => 'json.task.answers.reason'], 'buiten mandaat']], $document));
 	}//end testWhatThePerformerFilledInReachesTheFollowingStep()
 
 	/**

@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Flow\FlowUnattributed;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -463,7 +464,7 @@ class FlowRunAttributionTest extends TestCase {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-run-records-both-values
 	 */
-	#[\PHPUnit\Framework\Attributes\DataProvider('dispatchPaths')]
+	#[DataProvider('dispatchPaths')]
 	public function testARunRecordsBothValuesOnEveryDispatchPath(string $trigger, ?string $user, ?string $declared, string $nodeType): void {
 		$flow = $this->ownedFlow('alice', 'org-a');
 		$flow->setNodes([
