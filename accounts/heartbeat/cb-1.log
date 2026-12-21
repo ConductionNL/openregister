@@ -43,4 +43,5 @@
 2026-12-21T12:32:33Z cb-1 end app-openregister no new work, goals exhausted per state notes
 2026-12-21T13:31:56Z cb-1 start
 2026-12-21T13:34:42Z cb-1 end perf-learniq learniq#3546 sessionsForCohorts end-window cut
-- 2026-12-21T13:34:42Z cb-1 run-end 20m reason:other: remaining free lanes are leased, waiting, done, or need a live stack I could not build in the time; perf-learniq worked lanes:perf-learniq
+2026-12-21T13:42:10Z cb-1 end perf-learniq+app-decidiq learniq#3546 + decidiq#3152 15 units
+- 2026-12-21T13:42:10Z cb-1 run-end 10m reason:context-full (wall clock shows 10m, context is large after two repos and 16 mutation-checked refactors; state and PRs pushed) lanes:perf-learniq,app-decidiq
