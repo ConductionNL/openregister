@@ -1,1 +1,1 @@
-2026-12-21T01:42:47Z cc-2 perf-openregister: no open OR-side item left (all looked/met/dropped by dd-7, dd-8, cx-3); nothing built
+2026-12-21T08:12:32Z cb-6 LOOKED perf-openregister: only OR item (line 640 facet _limit) already built as openregister#16575 + nextcloud-vue#3636 draft; line 1594 [L] was LOOKED by dd-3 with a queued QUESTION; nothing new buildable

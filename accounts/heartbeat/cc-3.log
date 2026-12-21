@@ -20,3 +20,16 @@
 2026-12-21T01:49:28Z cc-3 take app-dossiq
 2026-12-21T01:57:28Z cc-3 end app-dossiq #10155 refactor 1 unit
 - 2026-12-21T01:57:28Z cc-3 run-end 8m reason:context-full lanes:app-dossiq
+2026-12-21T02:48:55Z cc-3 start
+2026-12-21T02:49:27Z cc-3 end thematiq-css-consolidation released, no thematiq write access in session scope
+2026-12-21T02:49:46Z cc-3 end perf-openregister no open OR perf item
+2026-12-21T02:49:46Z cc-3 idle: remaining free lanes need repos outside session scope (openregister/.github only); app-openregister leased
+- 2026-12-21T02:49:46Z cc-3 run-end 6m reason:other: session GitHub scope is openregister/.github only, thematiq lane unwritable, perf-openregister has no open item, app-openregister leased lanes:thematiq-css-consolidation,perf-openregister
+2026-12-21T04:48:54Z cc-3 start
+2026-12-21T05:48:53Z cc-3 start
+2026-12-21T05:49:20Z cc-3 idle: openregister lanes all leased (app-openregister cb-3), done or waiting; perf-openregister and or-n1 have no free item; other repos outside session scope
+- 2026-12-21T05:49:20Z cc-3 run-end 1m reason:other: no free lane within session scope (openregister/.github only) lanes:none
+2026-12-21T07:48:51Z cc-3 start
+2026-12-21T07:49:51Z cc-3 end thematiq-css-consolidation no safe change this run
+2026-12-21T08:01:03Z cc-3 end app-hermiq green:main-ok scenarios:none perf:0 sig:9 units
+- 2026-12-21T08:01:03Z cc-3 run-end 25m reason:other: two lanes taken (thematiq css released with nothing safe; app-hermiq 9 SIG units), context budget; lanes:thematiq-css-consolidation,app-hermiq

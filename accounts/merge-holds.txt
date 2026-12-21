@@ -1,9 +1,16 @@
-# PRs the pool merge held at 2026-12-21T02:15:21Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-dossiq#10150 new red: PHP Quality (phpcs);
-hermiq#2516 new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, pgsql);
-launchpad#4531 new red: E2E Tests (Playwright, shard 1 of 8) E2E Tests (Playwright, shard 2 of 8) E2E Tests (Playwright, shard 3 of 8) E2E Tests (Playwright, shard 4 of 8) E2E Tests (Playwright, shard 5 of 8) E2E Tests (Playwright, shard 6 of 8) E2E Tests (Playwright, shard 7 of 8) E2E Tests (Playwright, shard 8 of 8);
-openregister#16502 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4);
-portaliq#4800 not mergeable (CONFLICTING)
-portaliq#4824 not mergeable (CONFLICTING)
-portaliq#4827 new red: Hydra Gates;
-thematiq#3664 new red: PHPUnit shards;
+# PRs the pool merge held at 2026-12-21T07:45:46Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+buildiq#2539 not mergeable (CONFLICTING)
+filinq#2988 new red: PHP Quality (phpcs) PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, pgsql);
+hermiq#2521 not mergeable (CONFLICTING)
+humaniq#1649 not mergeable (CONFLICTING)
+learniq#3521 not mergeable (CONFLICTING)
+opencatalogi#3818 not mergeable (CONFLICTING)
+openregister#16517 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) ratchet;
+openregister#16524 new red: Frontend Coverage PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4);
+openregister#16561 new red: ratchet;
+pipelinq#5452 not mergeable (CONFLICTING)
+portaliq#4845 new red: PHPUnit (PHP 8.4, NC stable35, pgsql) validate;
+portaliq#4846 not mergeable (CONFLICTING)
+portaliq#4847 not mergeable (CONFLICTING)
+shillinq#4085 not mergeable (CONFLICTING)
+stackiq#2908 not mergeable (CONFLICTING)

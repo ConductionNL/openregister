@@ -2,3 +2,17 @@
 2026-12-21T01:20:16Z dd-5 end or-phpmd-size TooManyMethods: 3 classes 28-30 -> <=24 (touched-file findings 5->0)
 - 2026-12-21T01:20:16Z dd-5 run-end 38m reason:other: batch verified and pushed at 38m; another class split plus its ~10m verification (touched suites, ratchet, architecture tests) would not fit before the lease/run window lanes:or-phpmd-size
 2026-12-21T01:41:56Z dd-5 start
+2026-12-21T02:26:47Z dd-5 end or-phpmd-size size: touched 5->1 (#16491 batch 28)
+- 2026-12-21T02:26:47Z dd-5 run-end 44m reason:other: 45-minute mark passed after lane wrap-up lanes:or-phpmd-size
+2026-12-21T03:41:42Z dd-5 start
+2026-12-21T04:28:55Z dd-5 end or-phpmd-size size: touched 3->1 (#16491 batch 31)
+- 2026-12-21T04:28:55Z dd-5 run-end 47m reason:other: 45-minute mark passed after the NoteService batch was verified and pushed lanes:or-phpmd-size
+2026-12-21T06:42:12Z dd-5 start
+2026-12-21T06:42:31Z dd-5 end perf-openregister items 0/0 PR none
+2026-12-21T06:54:55Z dd-5 end cov-shillinq-n-z scenarios:1759->1748 (shillinq#4090)
+- 2026-12-21T06:54:55Z dd-5 run-end 13m(sandbox clock, unreliable) reason:other: one full cov batch pushed and PR opened; this account's week usage was 84% at the last reading, so the budget went to that one batch lanes:perf-openregister(no open item),cov-shillinq-n-z(#4090)
+2026-12-21T07:41:45Z dd-5 start
+2026-12-21T07:42:35Z dd-5 end launchpad-budget-red-1219 dispatches still queued, waiting refreshed
+2026-12-21T08:11:38Z dd-5 end or-phpmd-coupling CouplingBetweenObjects: 4->0 (IntegrationWiring, IntegrationsListenerRegistrar, RbacWiring, AuditTrailCollaborators; #16578)
+2026-12-21T08:19:12Z dd-5 end or-phpmd-coupling CouplingBetweenObjects: 5->0 (+ExampleSetEngineRows; #16578)
+2026-12-21T08:19:28Z dd-5 run-end 38m

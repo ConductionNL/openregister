@@ -298,3 +298,34 @@
 - Goal 1: main bff7b40e CI red on 3 causes (PortalAssertionVerifierTest 'iat after exp' flaked: 20 s exp built in the data provider; gate-58 networkidle in dashboard-widgets-on-demand.spec.ts; gate-46 truncated @spec anchor in AangebodenGebruikServiceTest). Fixed in stackiq#2902 (feature/fix-main-green-stackiq-20261221 -> main, non-draft), touched tests green, anchor checker clean.
 - Next: goal 2 (remaining unverifiable exclusions, see earlier notes).
 - TRAP: gate logs are not in the job annotations; read the job log and run check_spec_anchors.py <logfile> <files> locally.
+
+## 2026-12-21T02:50:21Z cc-2 (sonnet)
+- Goal 1: main 457745b6 CI queued (no failure); #2902 (main-green fix) still open, non-draft.
+- Goal 2: stackiq#2903 (feature/cov-stackiq-cc2-1221 -> feature/test-coverage, non-draft): RepairStepOrderTest (info.xml migration steps first, mutation-checked); app-id-rename line 55 exclusion names it. no_claim 30 -> 29.
+- TRAP: post-migration has RepointDashboardWidgetId between the migration steps, so 'first three' is wrong; assert two first plus all before InitializeSettings.
+- Run was short: add_repo needed before gh/clone for stackiq in this sandbox.
+- 2026-12-21T02:50:21Z cc-2 run-end 12m reason:other: tool/context budget; one small batch only lanes:app-stackiq
+
+## 2026-12-21T04:07:01Z cc-4 (sonnet)
+- Goal 1: main not re-read; #2902 (main-green fix) still open from rn-2. Goal 2: stackiq#2904 (feature/cov-stackiq-cc4-1221 -> feature/test-coverage, non-draft, clean, 4 commits): 5 exclusions now name tests run green and mutation-checked (federated-catalog-sync 30, contract-expiry-warning 47, contactpersonen-api, dashboard-views-api, settings-admin-controller). Unverifiable 55 -> 50, unresolved 0.
+- FINDING (spec drift): federated-catalog-sync 'Private peer host is refused' says the refusal is logged with the blocked host; pullPeer only stores lastError 'blocked', no logger call. Line 169 not claimed. module-compliance 36 test only asserts the unresolved record is skipped, not shown as unresolved.
+- Next: other line-10 whole-spec exclusions (progress-tracking, softwarecatalogue-orchestration, fe-stores, method-decomposition, concept-organizations-widget), then org-archimate-export, open-data-publishing, no_claim 29.
+- TRAP: composer-local route works (remove phpstan from json+lock, COMPOSER=composer-local.json); add_repo for stackiq is needed first.
+- 2026-12-21T04:07:01Z cc-4 run-end 11m reason:context-full lanes:app-stackiq
+
+## 2026-12-21T05:15:33Z rn-6 (sonnet)
+- Goal 1: main b4b451c has no failing check-runs. Goal 2: stackiq#2910 (feature/cov-stackiq-rn6-1221 -> feature/test-coverage, non-draft): concept-organizations-widget exclusion names ConceptOrganisatiesWidgetLoadTest methods, run green, mutation-checked. Unverifiable 50 -> 49.
+- FINDING (spec drift): concept-organizations-widget REQ-001 says four scripts in order; shipped load() registers widget-runtime + registrar only. Not claimed.
+- TRAP: org-archimate-export line 300 block (view <connection> elements) is NOT covered by ArchiMateExportConnectionsTest (that one is flow relationships); needs ArchiMateExportViewFolderTest/XmlNodes reading before claiming.
+- Next: org-archimate-export (11 blocks), open-data-publishing, no_claim 29.
+- 2026-12-21T05:15:33Z rn-6 run-end 7m reason:context-full lanes:app-stackiq
+
+## 2026-12-21T06:43:13Z cc-2 (sonnet)
+- Goal 1: main b4b451c all check-runs success/skipped. Goal 2 not started: spent the run on setup (add_repo + clone). Open PRs into main: 2909, 2908, 2907, 2905 non-draft; 2906, 2835, 2777 draft.
+- 2026-12-21T06:43:13Z cc-2 run-end 0m reason:other: effort-limited, setup only lanes:app-stackiq
+
+## 2026-12-21T07:39:27Z cb-2 (sonnet)
+- Goal 1: main 6ef1d41 check-runs success/skipped (image queued). Open non-draft PRs 2911, 2908, 2905 not conflicting (blocked/unknown mergeable state, not CONFLICTING).
+- Goal 2 not started: cloned stackiq, branched feature/cov-stackiq-cb2-1221 from feature/test-coverage (nothing pushed). org-archimate-export unit tests exist (ArchiMateExport*Test); the spec's @e2e exclusion lines were not found in tests/e2e with a quick grep, so look in openspec/specs/org-archimate-export before claiming.
+- TRAP: add_repo + clone needed first in this sandbox (took the first minutes).
+- 2026-12-21T07:39:27Z cb-2 run-end 6m reason:other: effort-limited, setup and triage only lanes:app-stackiq

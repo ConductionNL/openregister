@@ -2017,3 +2017,23 @@
 2026-12-21T02:03:30Z cc-5 release perf-nextcloud-vue (still waiting on fleet decisions)
 2026-12-21T02:04:56Z cc-5 end app-portaliq green:unchecked scenarios:n/a perf:0 sig:0 (2 classes tested, #4831)
 - 2026-12-21T02:04:56Z cc-5 run-end 25m reason:other: context and per-step overhead of cold setup; only one batch of tests fit, next owner continues from app-state lanes:app-portaliq
+2026-12-21T03:24:00Z cc-8 start
+2026-12-21T03:49:01Z cc-3 start
+2026-12-21T03:49:59Z cc-3 end or-n1 nothing free, no code
+- 2026-12-21T03:49:59Z cc-3 run-end 14m reason:other: this session is scoped to openregister only; remaining free lanes are other repos (add_repo not used), leased, waiting or need a live stack lanes:app-keepiq(released),or-n1
+2026-12-21T03:53:26Z cc-8 end portal-boards-commonground-1220 portaliq#4837 READY (PtTickets row of cards, diamond tab counts, card tokens)
+2026-12-21T04:01:02Z cc-8 end app-portaliq portaliq#4839 (11 classes unit-tested, -> feature/test-coverage)
+- 2026-12-21T04:01:02Z cc-8 run-end 38m reason:context-full lanes:portal-boards-commonground-1220,app-portaliq
+2026-12-21T06:09:56Z cc-6 start
+2026-12-21T06:29:38Z cc-6 end app-keepiq green:promotion-fix-pushed scenarios:0 perf:0 sig:0 units
+- 2026-12-21T06:29:38Z cc-6 run-end 40m reason:other: one app fixed, remaining app lanes leased/recent lanes:app-keepiq
+2026-12-21T06:31:43Z cc-6 end app-decidiq green:partial scenarios:0 perf:0 sig:0 units
+- 2026-12-21T06:31:43Z cc-6 run-end 45m reason:other: two apps' promotion PRs fixed as far as possible without psalm/phpmd locally; next lanes need their own long composer installs lanes:app-keepiq,app-decidiq
+2026-12-21T06:50:30Z cc-3 start
+2026-12-21T06:51:18Z cc-3 end perf-openregister no open item, released
+2026-12-21T06:54:25Z cc-3 end app-larpinq green:yes scenarios:unchanged perf:0 sig:0 (#1408 conflicts resolved)
+- 2026-12-21T06:54:25Z cc-3 run-end 28m reason:other: remaining goals are spec drift needing owner decisions; other free lanes had fresh waiting files or no open items lanes:perf-openregister,app-larpinq
+2026-12-21T07:09:54Z cc-6 start
+2026-12-21T07:10:15Z cc-6 end perf-openregister nothing open
+2026-12-21T07:12:35Z cc-6 end app-launchpad green:yes scenarios:n/a perf:0 sig:1 unit
+- 2026-12-21T07:12:35Z cc-6 run-end 20m reason:other: context/effort budget spent after one SIG unit; app-launchpad, perf-openregister (nothing open) lanes:perf-openregister,app-launchpad

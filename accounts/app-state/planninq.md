@@ -146,3 +146,19 @@ Not started.
 
 ## 2026-12-20T23:03:39Z cc-5 (sonnet), short check
 - Main 2689e1e5 (CI still running). All feature/* PRs (#1692-#1702) are gone from the open list (merged); only #1693 (draft, waits on openregister#16474 / nextcloud-vue#3616) and dependabot PRs into main remain. Nothing conflicting, no code. DONE planninq.
+
+## 2026-12-21T02:35:38Z cc-1 (sonnet), short check
+- Main 30162b68, CI queued (no failure); only #1705 (non-draft, into main, fix), #1693 draft and dependabot PRs open; nothing conflicting. DONE planninq.
+
+## 2026-12-21T05:33:01Z rn-1 (sonnet), short check
+- Main 3b28e46c: only the central release workflow fails (branch-model); other checks success/queued. Open: #1707 promotion, #1693 draft (waits on openregister#16474 / nextcloud-vue#3616), dependabot. Nothing conflicting, no code. DONE planninq.
+
+## 2026-12-21T07:20:30Z rn-6 (sonnet)
+- Main 3b28e46c was red on PHPUnit (36 of 50 errors: tests called OpenRegister's SystemOperationContext::run()/isActive() statically, they are instance methods since openregister 23323cda; the rest were follow-on nulls). Fix: planninq#1708 (feature/fix-main-green-planninq-20261221 -> main, non-draft): stub now instance-style, 13 test files call it on an instance, OpenRegisterSystemScope falls back to an instance when no container resolves the contract. Local run: same failure set as main before (79 env-only errors, no Opis/OCP dev deps in the sandbox), none new.
+- Promotion #1707 (feature/refactoring -> main) was CONFLICTING in lib/Service/ProjectReferenceLookup.php (view()/dayOr refactored on both sides); merged main into feature/refactoring taking main's version, now mergeable.
+- Sandbox tip: composer cannot authenticate; run tests with the PHPUnit phar (phar.phpunit.de/phpunit-10.5.phar), composer dump-autoload, and an auto_prepend shim autoloading OCP\ from /opt/nextcloud-35/lib/public plus 3rdparty/autoload.php.
+- Next: if #1708 CI is green, main's PHPUnit and Quality Report should go green.
+
+## 2026-12-21T08:00:45Z cb-5 (sonnet), short check
+- Main 3b28e46c: PHPUnit + Quality Report still red (the SystemOperationContext issue); fix #1708 is non-draft, mergeable, CI queued. #1707 promotion and #1709 workflow sync non-draft, mergeable, blocked on checks. #1693 draft. Nothing conflicting, no code to add. DONE planninq until #1708 merges.
+- Session tip: a pool session only has openregister and .github in GitHub scope; other repos need add_repo (access push) first, then clone.

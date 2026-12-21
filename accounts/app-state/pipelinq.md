@@ -330,3 +330,42 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - 3 n-z scenarios pushed onto pipelinq#5445 (one PR per run; non-draft, clean): project-portfolio admin-only routes (new EstimationScaleControllerAccessTest), social-accounts colleague refusal, notifications-activity deal lost. n-z uncovered 964 -> 961 (app 2187 -> 2184). Full tests/Unit 11854 OK, vitest 6302 OK.
 - Drift (n-z, not linkable): pos-barcode-scan lookup shape (no variant/status keys); pos-payment refund of an unsettled sale is 400, not 422; whatsapp/sms invalid signature is 400, not 401; request-management has no 'Referenced client not found'; pipeline-insights weighted value is only proven on the MCP forecast tool, not the widget.
 - Next n-z candidates worth a read: pipeline-insights 'Win/loss analysis' (RapportageServiceTest::testGetWinLossAnalysisComputesWinRate covers the figures; period comparison not checked), pos-refund-return, platform-properties 'A public route' (needs a test over every PublicPage route).
+
+## 2026-12-21T03:17:51Z cc-5 (sonnet, app-pipelinq), goal 4
+- Goal 1: main f849cf44 CI 37 success, 1 in progress, 0 failed; open PRs only dependabot; none conflicting.
+- pipelinq#5447 (feature/refactor-pipelinq-lizard-units-cc5-20261221 -> feature/refactoring, non-draft): 4 units split (TimeBillingHandoffService::fetchClient, SlaPolicyStore::serialise, ContactCaptureController::photoBytes, WeeklyReviewNumbers::mail). Ratchet 9 units 0 findings; phpcs/phpmd clean; tests/Unit/Service + touched controller tests green.
+- TRAP: the 3-param bound counts helpers too (a 3-param extracted helper trips it); phpmd analyze takes space-separated paths. Composer: plain install fails (dist 403), composer-local route works (~5 min); never commit composer-local.*.
+- NEXT units: BlastService::resolveAudience, ProvisionContactIdentityNode::field, JourneyActionNode::subjectsOf, WebChat ChatAssistant::sources/normalise, WebChatStore::one, Application::boot.
+
+## 2026-12-21T04:33:43Z dd-8 (opus, app-pipelinq)
+- Goal 1: main f849cf44 was RED (PHPUnit job 156503070324: 3 errors + 2 failures; Quality Report only aggregates it). pipelinq#5450 (feature/fix-main-green-pipelinq-20261221 -> main, non-draft): ObjectEventSilenceTest called OR's SystemOperationContext::run() statically, but OR made it an instance service and CI loads the real class -> the pre-contract class is now a property contextClass (like mapperClass), tests point it at a local static PreContractScopeStandIn. ProspectCacheAndSourcesScenarioTest TTL: CI has apcu loaded with apc.enable_cli=0, so no stubs and real apcu_store stores nothing -> stubs now defined in OCA\Pipelinq\Service in that case. Reproduced with PHP_INI_SCAN_DIR=<scan dir>:<dir with apc.enable_cli=0> (a -d flag does not reach @runInSeparateProcess children).
+- Goal 4: pipelinq#5451 (feature/refactor-pipelinq-units-dd8-20261221 -> feature/refactoring, non-draft): BlastService::resolveAudience 22 -> 6 NLOC (+ resolveSegmentAudience 14, withUnsubscribeLink 6), ProvisionContactIdentityNode::field 17 -> 11 (+ valueAt 10). --filter Blast 217 OK, ProvisionContactIdentity 16 OK, phpcs/phpmd clean.
+- Also open: pipelinq#5449 (contract-flag-args importApp consumer, merge after openregister#16550).
+- NEXT units (cc-5 list minus these two): JourneyActionNode::subjectsOf, WebChat ChatAssistant::sources/normalise, WebChatStore::one, Application::boot.
+
+## 2026-12-21T05:57:26Z rn-3 (sonnet, app-pipelinq), goal 4
+- Goal 1: main 61b6051b has no failed checks; #5450 #5449 open non-draft, promotions #5452/#5453 held, rest dependabot.
+- pipelinq#5456 (feature/refactor-units-pipelinq-1221-rn3 -> feature/refactoring, non-draft): ChatAssistant::normalise/sources and WebChatStore::one split. 103 WebChat tests, phpcs/phpmd clean, mutant caught.
+- NEXT units: ChatAssistant::ask, WebChatStore::rows/save, WebChatAssistantTurn::answer (27 NLOC), JourneyActionNode::subjectsOf, Application::boot. phpcs here forbids inline ternaries.
+
+## 2026-12-21T06:39:19Z dd-2 (opus, cov-pipelinq-a-m)
+- pipelinq#5457 (feature/cov-pipelinq-a-m-dd2-20261221 -> feature/test-coverage, non-draft, clean): 23 a-m scenarios, a-m uncovered 1223 -> 1200 (app 2184 -> 2161). New: AvgLocalSurfaceRetirementTest (3), MdmLocalSurfaceRetirementTest (2), ExportSourceCredentialsScenarioTest (2), 3 TagManager vitest cases (6 admin-settings-duplicate-prevention). Linked: client-registry-numbers 3, client-bulk-changes 5, marketing-mail-transports 2. All mutation-checked. Full tests/Unit 11858 OK, vitest 6305 OK.
+- Drift (spec revision, not linked): avg-local-surface-retirement names BrpController/BrpRetentionJob as removed (both still exist, BRP kept for non-AVG consumers), says six jobs unregistered (RemoveRetiredAvgJobs does four AVG), and _settingsSectionNote has no OR AVG deep-link text; master-data-management: no read API projects dataQualityScore from qualityScore; trust 'no local seed rows' ambiguous next to SeedTrustConfigurationRows (seeds into OR).
+- Next a-m candidates: example-data (zuiddrecht fragment needs the OR cast file), marketing-lists, campaign-events, mail-to-ticket-or-lead (mostly UI), kvk-example-set (UI). Setup: add_repo pipelinq (push) first; composer-local route ~10 min.
+
+## 2026-12-21T06:45:08Z cc-8 (opus, cov-pipelinq-n-z)
+- pipelinq#5458 (feature/cov-pipelinq-n-z-cc8-20261221 -> feature/test-coverage, non-draft, 3 commits): 18 n-z scenarios linked, n-z uncovered 961 -> 943 (app 2184 -> 2166). Full tests/Unit 11856 OK, vitest 6307 OK, gate-113 0 unresolved; new asserts mutation-checked.
+- New tests: SlaEngineServiceTest business-hours pause 12-14 moves 13:00 to 15:00; PosRefundServiceTest reversal event per payment method; vitest storeSurfaceGlyph.spec.js and partyKindRegisterNoCaseType.spec.js; strengthened PosStockMovedEventTest (logged dispatch failure), posLineItemRow (free-text line, rate options), invoiceBreakdown 21% row, party kinds Woo set, Unassigned lens statuses.
+- Drift (not linkable): zgw-api-bridge has no createZaak/updateZaak/attachDocument/createBesluit, addStatus caches nothing on the mapping, ClockSkewException message has no timestamps (all 12 zgw scenarios blocked on a build or spec change); sla weekend scenario arithmetic wrong (13:00 vs 12:00) and closure ranges unsupported; skill-routing category-less request returns no agents; request-management reassignment/terminal notifications + Prometheus metrics absent; portal-contribution client create actions are six (spec: two), customer DSAR action gone (moved to OR), wave-1 'create only' no longer true; pos-customer-link consent PATCH to contact not how the app links consent.
+- Looked at, UI-only or partial: product-service-catalog publish window (OR public API), unify-ticket-supertype bulk assign (OR job), pos-receipt-engine, portal news e-mail (portaliq side).
+- Next n-z candidates: pos-transaction-core 'Search by reference', pos-customer-link 'Consent Without Customer' (checkbox disabled; tooltip text differs), notifications-activity, omnichannel-registratie, prospect-discovery non-UI.
+
+## 2026-12-21T07:03:53Z cb-3 (sonnet, app-pipelinq), goal 4
+- Goal 1: main 4e9e2627 no failed checks; open PRs none conflicting (#5452 promotion dirty, held).
+- pipelinq#5460 (feature/refactor-units-pipelinq-1221-cb3 -> feature/refactoring, non-draft): ChatAssistant::ask and WebChatAssistantTurn::answer split. 103 WebChat tests, phpcs/phpmd clean.
+- NEXT units: WebChatStore::rows/save, JourneyActionNode::subjectsOf (probably under limit), Application::boot.
+- 2026-12-21T07:04:34Z cb-3: also WebChatStore::rows/save split, pushed onto #5460 (103 tests, phpcs/phpmd clean). NEXT: Application::boot.
+
+## 2026-12-21T07:48:11Z cb-3 (sonnet, app-pipelinq), goal 4
+- Goal 1: main 4e9e2627 no failed checks; #5452 promotion dirty (coordinator owned, held), rest mergeable.
+- pipelinq#5460: Application::boot initial-state block moved to provideInitialStates (e4246aa). php -l only; no vendor in this run, CI runs the tests. The units list from earlier notes is now empty except 3-param/interface-bound ones.

@@ -10,3 +10,19 @@
 2026-12-21T02:17:51Z cb-5 end app-hermiq refactor 2 units
 - 2026-12-21T02:17:51Z cb-5 run-end 33m reason:other: next lanes need >10 min composer setup each; stopped after 2 app lanes lanes:app-dossiq,app-hermiq
 - 2026-12-21T02:17:58Z cb-5 run-end 18m reason:other: correction of the line above (18m, not 33m); context budget used on two app lanes lanes:app-dossiq,app-hermiq
+2026-12-21T02:59:50Z cb-5 start
+2026-12-21T03:29:13Z cb-5 end or-phpmd-size-2 size: 4 findings fixed (#16528)
+- 2026-12-21T03:29:13Z cb-5 run-end 33m reason:other: context budget used on two phpmd size classes with full gates; no 45m left for another class lanes:or-phpmd-size-2
+2026-12-21T03:59:57Z cb-5 start
+2026-12-21T05:00:03Z cb-5 start
+2026-12-21T05:12:28Z cb-5 end app-dossiq refactor units #10172 (6 units, 2 tests)
+- 2026-12-21T05:12:28Z cb-5 run-end 13m reason:other: session ended early, conserving context after an accidental git stash (restored, nothing lost) lanes:app-dossiq
+2026-12-21T06:00:05Z cb-5 start
+2026-12-21T06:20:08Z cb-5 end app-thematiq thematiq#3669 14 units split
+2026-12-21T06:24:14Z cb-5 end app-dossiq dossiq#10177 5 units split
+- 2026-12-21T06:24:24Z cb-5 run-end 24m reason:other: worked thematiq and dossiq lanes; remaining units need value-object splits and goals 2/3 need a Playwright stack lanes:app-thematiq,app-dossiq
+2026-12-21T06:59:51Z cb-5 start
+2026-12-21T07:59:57Z cb-5 start
+2026-12-21T08:00:45Z cb-5 end app-planninq short check, awaiting #1708
+2026-12-21T08:02:16Z cb-5 end app-versioniq green:yes scenarios:covered 37->36 perf:0 sig:0
+- 2026-12-21T08:02:16Z cb-5 run-end 10m reason:other: session scope forces add_repo per repo and repeated tool-review stalls; only one scenario linked lanes:app-planninq,app-versioniq

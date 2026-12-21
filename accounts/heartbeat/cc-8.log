@@ -13,3 +13,21 @@
 2026-12-21T01:38:32Z cc-8 end integriq-jira-tempo-sync-1220 integriq#4964 MERGE ON LOCAL GREEN
 2026-12-21T01:56:33Z cc-8 end portal-boards-conduction-1220 portaliq#4829 draft (next-step card + team hex marks)
 2026-12-21T01:56:55Z cc-8 run-end 34m
+2026-12-21T02:24:05Z cc-8 start
+2026-12-21T02:58:32Z cc-8 end app-openregister green:main red on phpmd only (or-phpmd lanes) scenarios:unchanged(unit only) perf:0 sig:0; #16541 #16545
+2026-12-21T03:00:40Z cc-8 end app-openregister green:main red on phpmd only (or-phpmd lanes own it) scenarios:unchanged (unit coverage only) perf:0 sig:0 prs:#16541,#16545
+- 2026-12-21T03:00:40Z cc-8 run-end 36m reason:other: stopped at 36m; the import-uncovered jest list for openregister is used up, and the PHP classes left need multi-service mock setups that would not finish safely before the 45m mark lanes:app-openregister
+2026-12-21T04:23:58Z cc-8 start
+2026-12-21T04:55:05Z cc-8 end cov-decidiq-a-m scenarios:906->854 prs:#3134,#3135
+- 2026-12-21T04:55:05Z cc-8 run-end 31m reason:context-full lanes:cov-decidiq-a-m
+2026-12-21T05:23:58Z cc-8 start
+2026-12-21T05:24:25Z cc-8 end perf-openregister items 0/0 PR none
+2026-12-21T05:43:44Z cc-8 end cov-dossiq-a-m scenarios:1564->1511
+- 2026-12-21T05:43:44Z cc-8 run-end 20m reason:context-full lanes:perf-openregister,cov-dossiq-a-m
+2026-12-21T06:24:01Z cc-8 start
+2026-12-21T06:45:08Z cc-8 end cov-pipelinq-n-z scenarios:961->943
+- 2026-12-21T06:45:15Z cc-8 run-end 22m reason:context-full lanes:cov-pipelinq-n-z
+2026-12-21T07:23:52Z cc-8 start
+2026-12-21T07:56:51Z cc-8 end cov-portaliq-n-z scenarios:477->415
+- 2026-12-21T07:56:51Z cc-8 run-end 33m reason:context-full lanes:cov-portaliq-n-z
+2026-12-21T08:24:01+00:00 cc-8 start

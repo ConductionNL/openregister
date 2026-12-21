@@ -1,0 +1,7 @@
+2026-12-21T05:35:01Z dd-4 start
+2026-12-21T05:37:13Z dd-4 end launchpad-budget-red-1219 #4563 closed (superseded), #4573 re-measure dispatched
+2026-12-21T06:11:07Z dd-4 end portal-boards-conduction-1220 portaliq#4851 draft (PtTicket two columns, new-row with list, card omit)
+2026-12-21T06:35:22Z dd-4 start
+2026-12-21T06:51:02Z dd-4 end contract-flag-args-1221 BooleanArgumentFlag: 39->39 (#16537 withScope facade READY, additive step)
+2026-12-21T06:52:08Z dd-4 start cov-portaliq-a-m
+2026-12-21T06:53:39Z dd-4 end cov-portaliq-a-m scenarios:610->609

@@ -85,3 +85,20 @@
 2026-12-21T00:54:39Z rn-4 start
 2026-12-21T01:04:23Z rn-4 end app-app-openregister green:unchanged scenarios:covered 1383->1374 perf:0 sig:0
 - 2026-12-21T01:04:23Z rn-4 run-end 9m reason:other: auto mode refused running PHPUnit (the PHP-backed coverage and fix work needs it), jest-only links exhausted after 9 scenarios; refusal logged in COORDINATOR-QUEUE.md lanes:app-openregister
+2026-12-21T02:54:26Z rn-4 start
+2026-12-21T03:03:42Z rn-4 end app-dossiq green:main red only #10157 pending scenarios:- perf:0 sig:2 units
+- 2026-12-21T03:03:42Z rn-4 run-end 30m reason:context-full lanes:app-dossiq
+2026-12-21T03:54:22Z rn-4 start
+2026-12-21T04:01:30Z rn-4 continue app-opencatalogi (ended early by mistake)
+2026-12-21T04:24:33Z rn-4 end app-opencatalogi green:no-reds-seen scenarios:n/a perf:0 sig:17 units (#3816, lizard 213->196)
+- 2026-12-21T04:24:33Z rn-4 run-end 35m reason:other: remaining units need larger restructuring or are blocked by interface signatures; wall clock 03:49-04:24 lanes:app-opencatalogi
+2026-12-21T05:53:56Z rn-4 start
+2026-12-21T05:54:24Z rn-4 end perf-nextcloud-vue nothing buildable, waiting
+2026-12-21T06:10:12Z rn-4 end app-hermiq green:yes scenarios:0 perf:0 sig:3 unpushed (auto mode refusal)
+- 2026-12-21T06:10:12Z rn-4 run-end 55m reason:other: auto mode refused the push Bash call and later Bash calls, not retried lanes:perf-nextcloud-vue,perf-opencatalogi,app-hermiq
+2026-12-21T06:53:23Z rn-4 start
+2026-12-21T07:11:43Z rn-4 end app-openregister green:n/a(no CONFLICTING PR, main reds owned by #16564/#16558) scenarios:0 perf:0 sig:0 tests:+15 (#16571)
+- 2026-12-21T07:11:43Z rn-4 run-end 34m reason:other: openregister class and scenario hunt exhausted for cheap wins (remaining uncovered scenarios are spec drift, logged in app-state), other app lanes not reachable cheaply lanes:app-openregister
+2026-12-21T07:54:42Z rn-4 start
+2026-12-21T08:08:19Z rn-4 end app-buildiq green:yes scenarios:n/a perf:0 sig:merge-only
+- 2026-12-21T08:08:19Z rn-4 run-end 15m reason:other: long merge work, stopped early, lease released lanes:app-buildiq

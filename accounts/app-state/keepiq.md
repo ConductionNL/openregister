@@ -361,3 +361,22 @@
 ## 2026-12-21T01:41:37Z cb-1 (sonnet), app-keepiq, goal 1
 - Main c2155ff9 (after #2357 fixed format + risky tests): the remaining red from 0e209b79 was gate-122 on WalkthroughStateListener::userPreferences. keepiq#2359 (feature/fix-main-green-keepiq-20261221b -> main, non-draft) splits it; WalkthroughStateListenerTest 8 OK, ratchet 0 findings locally. Open: #2358 workflow-sync (unknown state), dependabot #2285/#2133. CI of c2155ff9 was still queued at 01:3xZ: check it first next run.
 - Goals 2-4: nothing small left (browser scenarios + drift, see earlier notes).
+
+## 2026-12-21T02:40:31Z rn-2 (sonnet), app-keepiq, measurement only
+- Main ef3483b3 (workflow-sync merge) CI all queued, no failures; #2359 blocked on CI only (10 queued, 6 success, none red); only dependabot PRs besides. Goals 2-4: nothing small left (see earlier notes). No push to keepiq.
+
+## 2026-12-21T04:54:57Z rn-4 (sonnet), app-keepiq, measurement only
+- Main b3fa8a46 all checks success (41 success, 17 skipped); only dependabot #2285/#2133 open, none conflicting. Goals 2-4: nothing small left (browser scenarios + drift per earlier notes). No push to keepiq.
+
+## 2026-12-21T06:29:38Z cc-6 (sonnet), app-keepiq, goal 1
+- Main b3fa8a46 green. Promotion PR keepiq#2360 (feature/refactoring -> main) was red: PHPUnit (6 errors + 1 failure + 68 risky) and Hydra gate 16 (4 methods without @spec). Pushed dcf51646e to feature/refactoring: tests follow the refactored signatures (findByOwner/countByOwner take SecretListFilter, writeCopyBlobs takes CopyBlobWrite, revokeSuite takes SuiteRevocation), UsesClass attributes on 33 test classes (risky list reproduced locally with pcov), @spec on 4 methods. Local: full Unit suite 7284 ok with pcov (0 risky after the fix), the 5 DB-backed tests green on an installed NC (sqlite), gate 16 count=0.
+- Next owner: check CI of #2360 on dcf51646e (pgsql/mysql legs, Quality Report). Goals 2-4: nothing small left. Stack trick: set apps_paths with apps-extra FIRST in config.php, else /opt/nextcloud-35/apps/keepiq is loaded; run occ upgrade after enabling.
+
+## 2026-12-21T07:36:58Z cc-1 (sonnet), app-keepiq, goal 1
+- Promotion keepiq#2360 was still red on dcf51646: PHPUnit 1 risky (ScanExpiringSecretsJobSequenceTest ran SecretRowWindow unlisted), Security (composer) + Hydra gate 4 (new phpseclib 4.0.4 advisories reported today). Pushed 3d9c9f4e to feature/refactoring: @uses SecretRowWindow, composer.lock phpseclib 4.0.4 -> 4.0.5 (composer audit: no advisories). Not run locally: full PHPUnit (no vendor). Next owner: check CI of #2360 on 3d9c9f4e.
+
+## 2026-12-21T08:25Z rn-3 (sonnet) app-keepiq goal 1 + 4
+- Goal 1: #2360 (promotion, 3d9c9f4e) has only queued checks, none failed; open: #2361 workflow-sync, dependabot #2285/#2133, no CONFLICTING PR.
+- Goal 4: keepiq#2362 (feature/refactor-keepiq-rn3-1221 -> feature/refactoring, non-draft): HandoverListService::csv 48 -> 11 (CSV_COLUMNS + csvRow), HandoverAudit::item 44 -> 4 (itemMetadata, itemEvent), HandoverService::revoke 35 -> 25 (revokedFields). Mutants killed; the old tests let 7 of them live (CSV field order and header, portal event with an empty id, actor name, the wiped ciphertext/nonce/wrapped_key), now pinned. PR body lists only csv (editing a PR body was refused by auto mode once, not retried).
+- NEXT long units (lizard -T nloc=31 -w lib, 70+ left): PrivilegedAccessService::request 55, PortalHandoverService::confirm 52 / reveal 42, AdminSuiteRevocationService::revokeAsCompromise 47 / alreadyContained 38 (CCN 10), MigrationWorkService::dropVersionsBeyondWindow 43, HandoverExpiry::expire 37, RotationRequestService::create 37, ShareSaveRestore::split 38 (CCN 9), FederatedShareReceiver::receive 37, AuditEntryMapper::applyFilters 34 (CCN 8).
+- SETUP: bash ~/st/bin/composer-cloud.sh . (cwd keepiq) takes seconds when ~/w has vendor-keepiq-*; vendor/bin/phpunit tests/Unit/Service/Handover is 134 tests in a few seconds. PHP named arguments after a spread (...$array) are a parse error; put the spread first.

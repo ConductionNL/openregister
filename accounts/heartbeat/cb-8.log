@@ -4,3 +4,23 @@
 2026-12-21T01:34:27Z cb-8 end or-phpmd-coupling released without work (time spent on #16528 coverage metadata)
 - 2026-12-21T01:34:27Z cb-8 run-end 79m reason:other: past 45m; second lane (or-phpmd-coupling) released after fixing #16528's strict-coverage risk lanes:or-phpmd-size-2,or-phpmd-coupling
 2026-12-21T01:41:07Z cb-8 end or-phpmd-size size: -4 (FlowRunWorker, RegisterDescriptorService) on #16491; also done/dossiq-docs-connect-jira-github-1220 (dossiq#10103 merged)
+2026-12-21T02:21:28Z cb-8 start
+2026-12-21T02:26:06Z cb-8 end burndown-measure 2/20 green, 174 open changes, e2e 45715/57624
+2026-12-21T02:27:48Z cb-8 start or-phpmd-size
+2026-12-21T02:55:48Z cb-8 end or-phpmd-size size: 6->0 (EntityRelationsController, TasksController, ObjectIntegrationsController on #16491)
+- 2026-12-21T02:55:48Z cb-8 run-end 35m reason:other: #16491 got 4 pushes this run (push budget; a 5th would cancel its fresh CI), next class left for the next run with a ranked candidate list in app-state lanes:burndown-measure,or-phpmd-size
+2026-12-21T03:20:59Z cb-8 start
+2026-12-21T03:22:14Z cb-8 end perf-nextcloud-vue items 0/5 (waits on #3634 answers)
+2026-12-21T03:52:00Z cb-8 end portal-boards-conduction-1220 PtHome status line rendered + READY (#4832), Berichten fixed (pipelinq#5448)
+- 2026-12-21T03:52:00Z cb-8 run-end 45m reason:other: 45-minute mark reached after the portal lane lanes:perf-nextcloud-vue,portal-boards-conduction-1220
+2026-12-21T04:20:50Z cb-8 start
+2026-12-21T04:25:21Z cb-8 end perf-openregister items 1/1 PR 16557
+2026-12-21T04:57:08Z cb-8 end app-humaniq green:yes(main CI pending, no red seen) scenarios:93->89 perf:0 sig:0
+- 2026-12-21T04:57:08Z cb-8 run-end 36m reason:other: humaniq#1647 pushed; the state-branch fetch hung ~8 min at the end; the remaining humaniq scenarios need an AdministrationAccess seed or guarded flows lanes:perf-openregister,app-humaniq
+2026-12-21T06:20:59Z cb-8 start
+2026-12-21T06:44:50Z cb-8 end portal-boards-conduction-1220 portaliq#4851 draft (+hint,+chips), pipelinq#5459 READY
+- 2026-12-21T06:44:50Z cb-8 run-end 23m reason:other: about 45 minutes used lanes:portal-boards-conduction-1220
+2026-12-21T07:20:55Z cb-8 start
+2026-12-21T07:58:58Z cb-8 end app-dossiq green:yes(only Codeberg mirror, external) scenarios:not worked perf:0 sig:47 units (#10182)
+- 2026-12-21T07:58:58Z cb-8 run-end 38m reason:other: two goal-4 batches pushed to #10182 and the full suite verified; the next batch would not fit before 45m lanes:app-dossiq
+2026-12-21T08:21:10Z cb-8 start

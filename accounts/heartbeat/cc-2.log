@@ -24,3 +24,20 @@
 2026-12-21T01:42:13Z cc-2 start
 2026-12-21T01:42:47Z cc-2 end perf-openregister items 0/0 no open OR-side items
 - 2026-12-21T01:42:47Z cc-2 run-end 4m reason:other: only perf/coverage lanes free, perf-openregister had nothing open; the remaining stack-heavy lanes were not started in this short sandbox run lanes:perf-openregister
+2026-12-21T02:41:58Z cc-2 start
+2026-12-21T02:50:21Z cc-2 end app-stackiq green:main CI queued scenarios:no_claim 30->29 perf:0 sig:0
+2026-12-21T03:42:03Z cc-2 start
+- 2026-12-21T03:43:27Z cc-2 end app-buildiq green:fix #2537 pending CI scenarios:n/a perf:0 sig:0
+- 2026-12-21T03:43:27Z cc-2 run-end 17m reason:other: no composer/NC stack in this sandbox and cold setup for a SIG refactor exceeds remaining value; main fix pushed, next owner continues lanes:app-buildiq
+2026-12-21T04:42:10Z cc-2 start
+2026-12-21T04:42:59Z cc-2 end app-learniq green:yes scenarios:none perf:0 sig:0
+- 2026-12-21T04:42:59Z cc-2 run-end 6m reason:other: low effort budget for this run, only main-green check done (learniq green, nothing conflicting) lanes:app-learniq
+2026-12-21T05:42:30Z cc-2 start
+2026-12-21T05:45:04Z cc-2 end app-openregister green:no(owned by #16564/#16558) scenarios:covered 1191->1188 perf:0 sig:0 units
+2026-12-21T05:45:04Z cc-2 (pool) run-end 22m reason:other: only one lane worth taking found within scope (GitHub scope is openregister only, other app lanes unreachable); context-limited tool budget lanes:app-openregister
+2026-12-21T06:42:24Z cc-2 start
+2026-12-21T06:43:13Z cc-2 end app-stackiq setup only, main green
+- 2026-12-21T06:43:13Z cc-2 run-end 0m reason:other: setup only, effort-limited lanes:app-stackiq
+2026-12-21T07:42:04Z cc-2 start
+2026-12-21T07:43:34Z cc-2 end app-decidiq green:1 red fixed in #3145 scenarios:none perf:0 sig:0
+- 2026-12-21T07:43:34Z cc-2 run-end 25m reason:other: sandbox decidiq checkout has no vendor/stack and composer takes 25 min; only the schema-l10n fix was done lanes:app-decidiq

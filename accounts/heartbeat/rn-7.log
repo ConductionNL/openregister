@@ -103,3 +103,20 @@
 2026-12-21T01:47:06Z rn-7 end portal-boards-commonground-1220 portaliq#4819 READY (render done, headLink page fixed)
 - 2026-12-21T01:47:06Z rn-7 run-end 32m reason:context-full (many full-page render images read; everything pushed and noted in app-state/portaliq.md) lanes:portal-boards-commonground-1220(portaliq#4819 READY)
 2026-12-21T02:15:01Z rn-7 start
+2026-12-21T02:41:45Z rn-7 end contract-flag-args-1221 BooleanArgumentFlag: 41->39 (#16543, .github#1152, buildiq#2536, hermiq#2519)
+2026-12-21T02:42:32Z rn-7 contract-flag-args-1221 importFromApp design written to app-state (no code)
+- 2026-12-21T02:43:00Z rn-7 run-end 28m reason:other: contract-flag-args batch 2 shipped as 4 PRs at ~28m; burndown-measure was already done today; the next free lanes (cov-*-n-z) need a composer/stack setup of 10+ min, so no green test would fit in the time left lanes:contract-flag-args-1221
+2026-12-21T04:15:19Z rn-7 start
+2026-12-21T05:01:03Z rn-7 end portal-boards-commonground-1220 portaliq#4842 (record head link buttons + eyebrow, PtEnvironment), stackiq#2907, workspace-demo#362
+- 2026-12-21T05:01:03Z rn-7 run-end 45m reason:other: ~42m used on one lane (stack build 13m); PRs pushed non-draft, notes in app-state/portaliq.md, too little left for another stack-bound gap lanes:portal-boards-commonground-1220
+2026-12-21T05:15:07Z rn-7 start
+2026-12-21T05:47:53Z rn-7 end or-phpmd-coupling CouplingBetweenObjects: 205->201 (openregister#16566)
+- 2026-12-21T05:48:02Z rn-7 run-end 37m reason:other: or-phpmd-coupling batch shipped as openregister#16566 (4 classes) at ~36m; the remaining unclaimed CBO classes are wiring/abstract-base redesigns that do not fit the ~8 min left, and the other free lanes need a stack set-up lanes:or-phpmd-coupling
+2026-12-21T07:15:17Z rn-7 start
+2026-12-21T07:26:55Z rn-7 end env-portal-match-1220 portaliq#4856 + design-system#1585 ready (plain card, help on the left; logo = deploy lag of #4822)
+2026-12-21T07:27:19Z rn-7 start cov-decidiq-a-m
+2026-12-21T07:28:24Z rn-7 end cov-decidiq-a-m scenarios:430->430 (drift QUESTION filed)
+2026-12-21T07:28:38Z rn-7 start cov-shillinq-a-m
+2026-12-21T07:44:14Z rn-7 end cov-shillinq-a-m scenarios:1750->1743
+- 2026-12-21T07:44:43Z rn-7 run-end 31m reason:context-full (after 3 lanes; next free lanes thematiq-css-consolidation item 2+ / app-openregister / portal-boards each need a multi-set verified PR that cannot reach a safe push point in the remaining ~14m) lanes:env-portal-match-1220,cov-decidiq-a-m,cov-shillinq-a-m
+2026-12-21T08:14:53Z rn-7 start

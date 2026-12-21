@@ -90,3 +90,15 @@
 2026-12-21T02:01:18Z rn-5 start
 2026-12-21T02:12:18Z rn-5 end app-openregister green:main-red-phpmd-owned-by-other-lanes scenarios:n/a (unit-only, gate unchanged) perf:0 sig:0 units; #16538 40 specs
 - 2026-12-21T02:12:18Z rn-5 run-end 11m reason:context-full lanes:app-openregister
+2026-12-21T03:00:50Z rn-5 start
+2026-12-21T03:06:58Z rn-5 end app-openregister green:unchanged scenarios:n/a (unit specs only) perf:0 sig:0 units; #16547
+2026-12-21T03:17:27Z rn-5 end app-thematiq green:yes scenarios:n/a perf:0 sig:8 units (#3665)
+- 2026-12-21T03:17:27Z rn-5 run-end 17m reason:other: openregister jest vein exhausted, thematiq coverage needs an NC stack, next sig units need value objects; context large lanes:app-openregister,app-thematiq
+2026-12-21T04:00:50Z rn-5 start
+2026-12-21T04:01:51Z rn-5 end app-dossiq green:1 red left (packages latency) scenarios:none perf:0 sig:0
+- 2026-12-21T04:01:51Z rn-5 run-end 8m reason:other: only free work was the dossiq budget red, which needs a stack or Ruben's decision; lanes:app-dossiq
+2026-12-21T06:11:07Z rn-5 end app-integriq green:no integriq#4975 scenarios:0 perf:0 sig:0
+- 2026-12-21T06:11:07Z rn-5 run-end 20m reason:other: context budget, wrapped after one fix PR lanes:app-integriq
+2026-12-21T07:01:39Z rn-5 start
+2026-12-21T07:12:34Z rn-5 end app-hermiq green:yes scenarios:n/a perf:0 sig:6 units (hermiq#2522)
+- 2026-12-21T07:12:34Z rn-5 run-end 20m reason:other: clock shows ~20 min used, context-heavy composer wait; 6 units on #2522, lane released lanes:app-hermiq

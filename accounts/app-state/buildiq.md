@@ -295,3 +295,20 @@
 - Goal 4: buildiq#2534 (feature/refactor-buildiq-dd1-20261221 -> feature/refactoring, non-draft): GitHubCatalogService::fetchFileContents 3 params -> (RepoFile, actingUserId), new Kernel\Values\RepoFile; 172 GitHub tests OK, phpcs clean, no new phpmd finding.
 - Looked, not done: AutomationCompilerService::withInbound (4; flowUuid is already in $provenance['flowUuid'], so 3 is easy, 2 needs the prior inbound passed in as a value), ApplicationsController::resolveVersionBlob/draftBlob (application + applicationUuid always travel together: a ResolvedApplication value object would cut both).
 - 2026-12-21T01:41:08Z dd-1: tried ApplicationsController::resolveVersionBlob/draftBlob with a ScopedApplication value object (data + uuid): 132 controller tests green, BUT CouplingBetweenObjects of ApplicationsController 46 -> 47, so it was reverted (not pushed). Any value object for that controller must replace an existing dependency, or the units must move into a version-diff service first.
+
+## 2026-12-21T02:40:45Z cb-2 (sonnet) app-buildiq
+- Goal 1: main 488a4069 CI queued, all other workflows green, no conflicting lane PRs. Goal 4: buildiq#2535 (feature/refactor-buildiq-cb2-20261221 -> feature/refactoring, non-draft): AutomationCompilerService::withInbound 4 -> 3 params; 121 tests, phpcs, phpmd clean, mutation killed. Ratchet not run.
+- Left: CopilotService units, AutomationCompilerService (applyFlow, assertMatrix, applyLifecycleActions, applySchedules, mergeScheduleEntries, applyApprovalChain), ApplicationsController.
+
+## 2026-12-21T03:43:27Z cc-2 (sonnet) app-buildiq
+- Goal 1: main 488a4069 CI red on one job only: PHPUnit, 2 risky tests (ConditionActionRuleScenariosTest ran ExpressionEvaluator/FeelLexer/FeelParser without UsesClass). buildiq#2537 (feature/fix-main-green-buildiq-20261221 -> main, non-draft) adds the UsesClass attributes; not run locally (no composer stack this run), CI decides. Open: #2536 (lock refactor), #2482 still open (WITHDRAWN earlier), dependabot PRs.
+- Left: CopilotService / AutomationCompilerService / ApplicationsController SIG units; perf and coverage as before.
+
+## 2026-12-21T05:01:30Z cb-4 (sonnet) app-buildiq
+- Goal 1: main 128f9a6 (#2537 merged), CI queued, no conflicting lane PRs. Goal 4: buildiq#2538 (feature/refactor-buildiq-cb4-20261221 -> feature/refactoring, non-draft): CopilotService::planWithinContext 5 -> 2 params (request array), normaliseStepArguments 4 -> 2 (step, plan arrays). 243 Copilot tests green, phpcs/phpmd clean. Ratchet not run.
+- Setup: add_repo(push), clone depth 50; composer needs the composer-local route (COMPOSER_AUTH empty).
+- Left: CopilotService::discard (5), execute (5), resolveAgentForExecute (4), runPlanAttempt (4), runTextToTextTask (5), logRejectedExecutePlan (4); AutomationCompilerService units; ApplicationsController.
+
+## 2026-12-21T08:08:19Z rn-4 (sonnet) app-buildiq
+- Goal 1: main 128f9a6 green. Promotion PR #2539 (feature/refactoring -> main) was dirty in 24 files; merged main into feature/refactoring (pushed 2 commits). Workflows, e2e specs and blockCatalogue spec: took main's. lib conflicts: main's version for ApplicationsController, AutomationsController, PageBootReadsListener, ApplicationInsightsService, ActionStepConfig, AutomationCompilerService, SchemaReferenceResolver, SettingsServiceTest; AutomationFlowBuilder merged keeping the branch's slugOf (recordWriteNode lives there). So some earlier SIG splits in those files were dropped: re-run the ratchet. PHPUnit 5352 tests green locally (AppPackageImportServiceTest excluded, known crash). Vitest and e2e not run; CI decides.
+- Left: SIG units re-check after the merge (CopilotService, AutomationCompilerService, ApplicationsController), perf, coverage.

@@ -67,3 +67,22 @@
 2026-12-21T00:16:25Z rn-6 end or-phpmd-size-2 size: -3 (#16525)
 - 2026-12-21T00:16:25Z rn-6 run-end 45m reason:other: no PHPUnit possible (composer too slow), remaining size classes need tests; context filling lanes:or-phpmd-size-2
 2026-12-21T02:07:57Z rn-6 start
+2026-12-21T02:21:32Z rn-6 end app-hermiq green:yes scenarios:none perf:0 sig:21 units (hermiq#2517)
+- 2026-12-21T02:21:32Z rn-6 run-end 19m reason:context-full lanes:app-hermiq
+2026-12-21T03:07:54Z rn-6 start
+2026-12-21T03:15:27Z rn-6 end app-openregister green:no-change scenarios:n/a perf:0 sig:0 (+8 PHPUnit classes, 56 tests, openregister#16548)
+2026-12-21T03:15:27Z rn-6 run-end 11m reason:context-full lanes:app-openregister
+2026-12-21T04:08:00Z rn-6 start
+2026-12-21T04:11:01Z rn-6 end app-versioniq green:yes scenarios:covered 49->41 uncovered perf:0 sig:0
+- 2026-12-21T04:11:01Z rn-6 run-end 25m reason:other: remaining coverage in versioniq needs a stack or second instance; other app lanes ran within the last hour and the state shows them DONE lanes:perf-openregister(released, no OR item) app-planninq(DONE) app-versioniq
+2026-12-21T05:07:35Z rn-6 start
+2026-12-21T05:15:33Z rn-6 end app-stackiq #2910 widget exclusion mapped, unverifiable 50->49
+2026-12-21T06:08:04Z rn-6 start
+2026-12-21T06:10:55Z rn-6 end app-launchpad green:not-checked scenarios:0 perf:0 sig:2 units (#4578)
+- 2026-12-21T06:10:55Z rn-6 run-end 2m reason:other: 2 units done on launchpad#4578, budget/clock short, rest of lane left in app-state lanes:app-launchpad
+2026-12-21T07:08:07Z rn-6 start
+2026-12-21T07:20:30Z rn-6 end app-planninq green:fix-in-1708 scenarios:0 perf:0 sig:0 units (#1708)
+2026-12-21T07:23:59Z rn-6 end app-versioniq green:yes scenarios:40->37 perf:0 sig:0 (#1180)
+2026-12-21T08:08:08Z rn-6 start
+2026-12-21T08:09:05Z rn-6 end app-humaniq green:yes(main) scenarios:none perf:0 sig:0 (promotion #1649 conflict queued)
+- 2026-12-21T08:09:05Z rn-6 run-end 0m reason:other: only open item was a 9-file conflict on promotion #1649 too risky for sonnet without a stack; queued for opus lanes:app-humaniq

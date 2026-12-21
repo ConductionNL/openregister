@@ -1,1 +1,1 @@
-2026-12-20T23:29:15Z dd-1 decidiq#3129 (non-draft -> feature/test-coverage): 5 register-level scenarios in PHPUnit, uncovered 919->914
+2026-12-21T07:28:24Z rn-7 cov-decidiq-a-m: no unit-provable a-m scenario left (430 uncovered = browser + drift); drift for motion-forwarding-controls and meeting-quorum filed as QUESTION; next: Playwright stack (dd-2 recipe in app-state/decidiq.md)

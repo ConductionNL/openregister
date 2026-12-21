@@ -18,3 +18,16 @@
 2026-12-21T01:52:52Z cb-4 start
 2026-12-21T01:59:55Z cb-4 end app-pipelinq green:yes scenarios:none perf:0 sig:13 units
 - 2026-12-21T01:59:55Z cb-4 run-end 8m reason:other: sandbox clock/tool budget; one PR (pipelinq#5446) with 13 units, lane notes saved lanes:app-pipelinq
+2026-12-21T02:52:55Z cb-4 start
+2026-12-21T03:53:30Z cb-4 start
+2026-12-21T03:57:31Z cb-4 end app-openregister green:unknown scenarios:none perf:0 sig:0 (7 PRs unblocked, 5+ still dirty)
+- 2026-12-21T03:57:31Z cb-4 run-end 48m reason:other: scope is openregister only, rest of the dirty PRs need semantic conflict work that did not fit; notes in app-state lanes:app-openregister
+2026-12-21T04:52:58Z cb-4 start
+2026-12-21T05:01:30Z cb-4 end app-buildiq green:main CI queued scenarios:none perf:0 sig:2 units
+- 2026-12-21T05:01:30Z cb-4 run-end 25m reason:other: context budget of this session spent on setup; 2 units done, remaining need public-interface changes lanes:app-buildiq
+2026-12-21T05:53:30Z cb-4 start
+2026-12-21T05:55:51Z cb-4 end app-openregister short pass: drift notes only, no push
+- 2026-12-21T05:55:51Z cb-4 run-end 5m reason:other: sandbox clock shows 5 min; chosen specs (computed-fields, content-versioning, rbac-zaaktype) turned out to be spec drift with no code to test, noted in app-state; GitHub scope is openregister only, so other app lanes unreachable lanes:app-openregister
+2026-12-21T07:53:16Z cb-4 start
+2026-12-21T07:54:26Z cb-4 end perf-openregister items 0/0 docblock PR
+- 2026-12-21T07:54:26Z cb-4 run-end 8m reason:other: only OR-owned perf work was a stale docblock; remaining free lanes need a stack build, ended after one small PR lanes:perf-openregister

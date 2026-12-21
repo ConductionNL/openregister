@@ -1,1 +1,1 @@
-2026-12-21T00:22:45Z waits on Ruben's design call: 6 StaticAccess left are design-bound (static registrar family, Server::get in TargetedSchemaChange/ObjectEventSubscription, opis Helper fallback), 51 BAF are Kernel-contract signatures; #16494 open non-draft
+2026-12-21T08:11:58Z waits on openregister#16562 merging (fix pushed 69aa9e46); BooleanArgumentFlag left = 39, all Kernel/Contracts (contract-flag-args-1221); dd-5 recheck 2026-12-21T08:11:58Z: #16562 still open, blocked

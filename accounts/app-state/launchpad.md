@@ -335,3 +335,35 @@
 - Setup: git clone --depth 1 needs add_repo first (session scope); composer-cloud.sh reused/built vendor in ~1 min; vendor/bin/phpunit -c phpunit-stubs.xml.
 - Next long units: lizard lib list; goal 2 needs the Playwright stack.
 - 2026-12-21T01:40:36Z cc-1 addendum: launchpad#4571 +SettingDelegations::anyGiven (rowExists), existing SettingDelegationsTest kills 3 mutants. lizard -T nloc=15 lib remaining warnings are mostly DB query builders (need a DB to prove).
+
+## 2026-12-21T02:38:41Z cc-1 (sonnet) app-launchpad goal 4
+- launchpad#4572 (feature/refactor-launchpad-firstpaint-cc1-20261221 -> feature/refactoring, non-draft): Extension::getSubjectTemplates 60 -> 3 lines (+2 private catalogues), ExtensionTest 32/32, mutant killed. FirstPaintLayout::flowScaled already split on feature/refactoring (do not redo; lizard on main shows old sizes, run it on feature/refactoring). Next long units: PageController::index 71, AdminController::updateSettings 63, FirstPaintShell::build 59, DemoShowcasesService::doInstallShowcase 59, Registrations::registerCascadeListeners 59.
+- Setup: bash ~/st/bin/composer-cloud.sh (cwd = repo) ~1 min; pip install lizard.
+
+## 2026-12-21T03:50:55Z rn-3 (sonnet) app-launchpad goal 4
+- Goal 1: main deff91c0 Container/Release/l10n success, CI queued, nothing red, no CONFLICTING PR.
+- launchpad#4574 (feature/refactor-launchpad-rn3-1221 -> feature/refactoring, non-draft): FirstPaintShell::build split (visiblePlacements, layoutNodes), TemplateService::clonePlacement split (copyTileFields, copyAcknowledgementFields) + new copy test; mutants killed.
+- Next long units: ShippedTemplateService::install 52, DemoShowcasesService::doInstallShowcase 59, Registrations::registerCascadeListeners 59, DemoDataService::install 48. Migration table builders are DB-only (skip).
+- TRAP: do not 'git checkout' a file to undo a mutation before committing the real change; copy to /tmp first.
+
+## 2026-12-21T04:57:21Z cc-4 (sonnet) app-launchpad goal 1 only
+- Goal 1: main 53dc8f03: 13 success, 10 skipped, 4 queued, none failed. Non-draft #4576 and #4531 mergeable (blocked on checks); no CONFLICTING PR.
+- No code this pass (context/time). Next: goal 4 long units listed above (ShippedTemplateService::install, DemoShowcasesService::doInstallShowcase, Registrations::registerCascadeListeners). Clone needs add_repo first.
+
+## 2026-12-21T06:10:55Z rn-6 (sonnet) app-launchpad goal 4
+- launchpad#4578 (feature/refactor-launchpad-rn6-1221 -> feature/refactoring, non-draft): Registrations::registerCascadeListeners 59 -> 4 lines (cascadeListeners() table, new RegistrationsCascadeListenersTest, mutant caught) and DemoShowcasesService::persistShowcase extracted from doInstallShowcase (+ rollback test; the rollback mutant survived before the test, killed after).
+- Next long units: ShippedTemplateService::install 52, DemoDataService::install 48, PageController::index 71, AdminController::updateSettings 63.
+- Setup: bash ~/st/bin/composer-cloud.sh in the repo (~1 min); vendor/bin/phpunit -c phpunit-stubs.xml. Run phpcs with --standard=phpcs.xml.
+
+## 2026-12-21T07:12:35Z cc-6 (sonnet) app-launchpad goal 4
+- launchpad#4579 (feature/refactor-launchpad-cc6-1221 -> feature/refactoring, non-draft): PageController::index 71 -> shorter (loadDashboards extracted); mutant killed. Controller tests show the same 6 pre-existing ControllerIoFailureArmsTest errors before and after.
+- Next long units: AdminController::updateSettings 63, ShippedTemplateService::install 52, DemoDataService::install 48.
+
+## 2026-12-21T08:11Z rn-3 (sonnet) app-launchpad goal 1 + 4 (+1 scenario)
+- Goal 1: main 99d56a9e no failed check; `composer audit --locked` clean (no phpseclib); no CONFLICTING PR.
+- Goal 4: launchpad#4581 (feature/refactor-launchpad-rn3-1221b -> feature/refactoring, non-draft): ShippedTemplateService::install 52->29, DemoDataService::install 48->21, DashboardVersionService::restoreVersion 43->23, ActivityReportService::report 39->30, AcknowledgementService::getPending 38->21 + acknowledge split, StorageReportService::report 36->28, StatusReportService::figures 35->28, EmbedGate::authenticate 33->26, EmbedTokenService::issue claims split, SnapshotChangeDescriber::describe 34->15, IframeService::checkFramable 33->19. Surviving mutants led to 6 added assertions/tests (services series, ack race, percent rounding/negative days, challenge header, signed claims, probe options).
+- Goal 2: launchpad#4582 (feature/cov-launchpad-rn3-1221 -> feature/test-coverage): demo-data-showcases Dutch case-handler scenario excluded with its test; gate-19 uncovered 149 -> 148.
+- SPEC DRIFT (admin-templates, do not link): DashboardMapper::findDefaultTemplate has no caller in lib/, first-access template distribution scenarios (first-time user receives default / group-targeted, multiple templates, target group removed/non-existent) describe a path that is not in the code; check TemplateService/DashboardService before writing tests. demo-data-showcases left are mostly visual (board look) scenarios needing the Playwright stack.
+- NEXT long units (lizard -T nloc=31 -w lib): ConnectionReporter::reportObserved 36 (its tests error in the sandbox), ExportFire::fire 36, ActivityPublisher::publish 35, LiveTileService::valueFor 33, StatusReportService::subject 34, DashboardAudienceDeriver::derive 33, LinkRewriter::rewrite 33, CustomCssSanitiser::readRules 32 (CCN 9), AdminController::updateSettings 63 (25 bound params, array literal: needs a different shape, not a split).
+- TRAP: sandbox shows ~110 pre-existing errors in the full suite (FilesWidgetAccessGoldenTest 56, ConnectionReporterTest, FunctionShadow not found, ControllerIoFailureArmsTest); compare per touched class, not the total.
+- 2026-12-21T08:15Z rn-3 addendum: launchpad#4581 now also holds ActivityPublisher::publish, LiveTileService::valueFor, DashboardAudienceDeriver::derive, LinkRewriter::rewrite, ExportFire::fire, StatusReportService::subject, SnapshotChangeDescriber::describe, IframeService::checkFramable (16 units in all). Remaining >30 NLOC: ConnectionReporter::reportObserved 36, CustomCssSanitiser::readRules 32 (CCN 9), Extension::collaborationTemplates 36 (data list), DB-bound mappers (pruneOldVersions 40, findByDashboardInRange 32), AdminController::updateSettings 63.

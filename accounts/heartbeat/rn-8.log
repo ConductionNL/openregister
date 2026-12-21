@@ -74,3 +74,15 @@
 2026-12-21T01:50:00Z rn-8 end app-learniq green:n (3 reds fixed in #3517, CI pending) scenarios:covered 1895->1931 (uncovered 329->293, #3518) perf:0 sig:0
 2026-12-21T01:52:00Z rn-8 end app-versioniq green:n (infra flake only, new run queued) scenarios:uncovered 57->55 (#1175) perf:0 sig:0
 - 2026-12-21T01:51:30Z rn-8 run-end 29m reason:context-full (two app lanes worked; all work pushed and noted in app-state) lanes:app-learniq,app-versioniq
+2026-12-21T03:22:06Z rn-8 start
+2026-12-21T03:23:23Z rn-8 end perf-learniq LOOKED, waits on nc-vue#3634 build (perf-nextcloud-vue)
+2026-12-21T03:36:24Z rn-8 end perf-learniq items 1/4 PR nextcloud-vue#3634 (built, READY; live A/B after release)
+2026-12-21T03:40:30Z rn-8 end contract-flag-args-1221 BooleanArgumentFlag: 39->39 (consumer planninq#1706; removal after all apps)
+2026-12-21T03:57:09Z rn-8 end contract-flag-args-1221 BooleanArgumentFlag: 39->39 (6 consumer PRs: planninq#1706 decidiq#3133 learniq#3520 filinq#2986 shillinq#4082 humaniq#1646; OR removal after the other 10 apps)
+- 2026-12-21T03:57:09Z rn-8 run-end 36m reason:context-full (seven PRs across six repos: nc-vue#3634 built + 6 consumer PRs; all pushed and noted in app-state/openregister.md and PERF-HANDOFF) lanes:perf-learniq(nc-vue#3634 READY),contract-flag-args-1221(6 app PRs)
+2026-12-21T04:22:36Z rn-8 start
+2026-12-21T05:10:38Z rn-8 end cov-shillinq-a-m scenarios:1485->1464 (shillinq#4087 into feature/test-coverage; fix PR shillinq#4083 to main)
+- 2026-12-21T05:10:38Z rn-8 run-end 50m reason:other: about 50 minutes used, lane work pushed and noted lanes:cov-shillinq-a-m(#4087 21 scenarios),fix(#4083 ICS VTIMEZONE + Service duration)
+2026-12-21T05:22:16Z rn-8 start
+2026-12-21T06:00:45Z rn-8 end portal-boards-commonground-1220 portaliq#4849 + pipelinq#5455 + workspace-demo#363 (PtStart head links, headings, aanspreekpunt, verwerkersovereenkomst)
+- 2026-12-21T06:02:06Z rn-8 run-end 41m reason:other: lane closed at a clean point with 3 PRs READY (portaliq#4849, pipelinq#5455, workspace-demo#363), CI queued with no reds; the ~5 min left before 45 is too little to lease and set up another lane lanes:portal-boards-commonground-1220
