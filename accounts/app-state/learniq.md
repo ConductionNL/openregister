@@ -430,3 +430,7 @@
 ## 2026-12-21T13:57:47Z cc-4 (sonnet) perf-learniq
 - learniq#3548 (feature/perf-learniq-dropped-reads-cc4 -> feature/performance, non-draft): droppedGroupsToday reads no marks/reports (groupsToday withMarks flag). Unit Today 254 green, mutation-checked. Not measured live.
 - Next: timetable/mine lesson notes per cohort; FirstTodayHeadReads group-day still full groupsToday.
+
+## 2026-12-21T14:11:29Z rn-5 (sonnet) perf-learniq
+- learniq#3549 (feature/perf-learniq-lesson-notes-rn5 -> feature/performance, non-draft): LessonNoteReader reads notes of all cohorts in one chunked IN read (RollCallPagedRows) instead of one findAll per cohort. Golden differs only in recorded reads. Not measured live. Full Unit run: TimetableVisibilityServiceTest fails 4 on base too (pre-existing).
+- Next: FirstTodayHeadReads group-day still full groupsToday.
