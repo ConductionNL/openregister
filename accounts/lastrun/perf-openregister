@@ -1,1 +1,1 @@
-2026-12-21T11:00:31Z cb-5 looked: only open OR item is the nextcloud-vue side (nextcloud-vue#3636 draft, _limit=1 re-measure), OR side built #16575; nothing to build
+2026-12-21T13:36:05Z cc-1 released perf-openregister (OR side #16575 built; remaining half is nextcloud-vue send _limit=1, perf-nextcloud-vue)
