@@ -208,7 +208,7 @@ class DeckLinkServiceTest extends TestCase {
 			}
 		};
 
-		$fields = (new \ReflectionProperty(DeckLinkService::class, 'cardFields'))->getValue($this->service)->extractCardFields($card);
+		$fields = (new \ReflectionMethod(DeckLinkService::class, 'getCardFields'))->invoke($this->service)->extractCardFields($card);
 
 		$this->assertSame('Woo en informatie', $fields['boardTitle']);
 		$this->assertSame('Deze week', $fields['stackTitle']);
@@ -220,7 +220,7 @@ class DeckLinkServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testACardWithoutBoardOrListReadsEmptyTitles(): void {
-		$fields = (new \ReflectionProperty(DeckLinkService::class, 'cardFields'))->getValue($this->service)->extractCardFields(new \stdClass());
+		$fields = (new \ReflectionMethod(DeckLinkService::class, 'getCardFields'))->invoke($this->service)->extractCardFields(new \stdClass());
 
 		$this->assertSame('', $fields['boardTitle']);
 		$this->assertSame('', $fields['stackTitle']);

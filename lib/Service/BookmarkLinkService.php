@@ -85,16 +85,16 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 	/**
 	 * Bookmarks' own mappers, resolved lazily.
 	 *
-	 * @var BookmarkPeerMappers
+	 * @var BookmarkPeerMappers|null
 	 */
-	private readonly BookmarkPeerMappers $mappers;
+	private ?BookmarkPeerMappers $mappers = null;
 
 	/**
 	 * Picker rows and link-cache details read from Bookmarks entities.
 	 *
-	 * @var BookmarkRows
+	 * @var BookmarkRows|null
 	 */
-	private readonly BookmarkRows $rows;
+	private ?BookmarkRows $rows = null;
 
 	/**
 	 * Constructor.
@@ -106,10 +106,8 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 	public function __construct(
 		private readonly BookmarkLinkMapperInterface $bookmarkLinkMapper,
 		private readonly LinkServiceRuntime $runtime,
-		ContainerInterface $container,
+		private readonly ContainerInterface $container,
 	) {
-		$this->mappers = new BookmarkPeerMappers(container: $container, runtime: $runtime);
-		$this->rows    = new BookmarkRows(mappers: $this->mappers);
 	}//end __construct()
 
 	/**
@@ -278,7 +276,7 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 			return [];
 		}
 
-		$mapper = $this->mappers->bookmarkMapper();
+		$mapper = $this->getMappers()->bookmarkMapper();
 		if ($mapper === null) {
 			return [];
 		}
@@ -297,7 +295,7 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 	 * @return array<int,array{id:int,title:string,url:string,description:string,tags:array<int,string>,added:?int}>
 	 */
 	private function pickerRows(object $mapper, BookmarkSearch $query): array {
-		return $this->rows->normaliseAll(
+		return $this->getRows()->normaliseAll(
 			bookmarks: $this->findBookmarks(mapper: $mapper, search: $query)
 		);
 	}//end pickerRows()
@@ -323,7 +321,7 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 		$user = $this->requireUser();
 		$mapper = $this->requireCreatableMapper(draft: $draft);
 
-		$cleaned = $draft->withDetails(description: $draft->description(), tags: $this->rows->cleanTags(tags: $draft->tags()));
+		$cleaned = $draft->withDetails(description: $draft->description(), tags: $this->getRows()->cleanTags(tags: $draft->tags()));
 		$bookmarkId = $this->createBookmark(mapper: $mapper, draft: $cleaned->ownedBy(ownerId: $user->getUID()));
 
 		$existing = $this->bookmarkLinkMapper->findByObjectAndBookmark($target->objectUuid, $bookmarkId);
@@ -478,7 +476,7 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 
 		$this->assertDraftComplete(draft: $draft);
 
-		$mapper = $this->mappers->bookmarkMapper();
+		$mapper = $this->getMappers()->bookmarkMapper();
 		if ($mapper === null) {
 			throw new Exception('Bookmarks is not available', 503);
 		}
@@ -569,7 +567,7 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 			return;
 		}
 
-		$tagMapper = $this->mappers->tagMapper();
+		$tagMapper = $this->getMappers()->tagMapper();
 		if ($tagMapper !== null) {
 			$tagMapper->addTo($cleanTags, $bookmarkId);
 		}
@@ -607,7 +605,7 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 			return null;
 		}
 
-		return $this->rows->cachedDetails(bookmark: $bookmark);
+		return $this->getRows()->cachedDetails(bookmark: $bookmark);
 	}//end fetchBookmarkDetails()
 
 	/**
@@ -619,7 +617,7 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 	 * @return object|null The NC Bookmarks entity, or null when Bookmarks is unavailable, it cannot be found, or another user owns it.
 	 */
 	private function ownedBookmark(int $bookmarkId, string $userId): ?object {
-		$mapper = $this->mappers->bookmarkMapper();
+		$mapper = $this->getMappers()->bookmarkMapper();
 		if ($mapper === null) {
 			return null;
 		}
@@ -648,4 +646,22 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 			return null;
 		}
 	}//end findBookmark()
+
+	/**
+	 * Bookmarks' own mappers, built on first use.
+	 *
+	 * @return BookmarkPeerMappers
+	 */
+	private function getMappers(): BookmarkPeerMappers {
+		return $this->mappers ??= new BookmarkPeerMappers(container: $this->container, runtime: $this->runtime);
+	}//end getMappers()
+
+	/**
+	 * The Bookmarks row reader, built on first use.
+	 *
+	 * @return BookmarkRows
+	 */
+	private function getRows(): BookmarkRows {
+		return $this->rows ??= new BookmarkRows(mappers: $this->getMappers());
+	}//end getRows()
 }//end class

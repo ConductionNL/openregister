@@ -65,16 +65,16 @@ class DeckLinkService implements DeckLinkServiceInterface {
 	/**
 	 * The fields a link row caches of a Deck card.
 	 *
-	 * @var DeckCardFields
+	 * @var DeckCardFields|null
 	 */
-	private readonly DeckCardFields $cardFields;
+	private ?DeckCardFields $cardFields = null;
 
 	/**
 	 * Boards, stacks and cards as picker rows.
 	 *
-	 * @var DeckPickerRows
+	 * @var DeckPickerRows|null
 	 */
-	private readonly DeckPickerRows $pickerRows;
+	private ?DeckPickerRows $pickerRows = null;
 
 	/**
 	 * Constructor.
@@ -87,11 +87,9 @@ class DeckLinkService implements DeckLinkServiceInterface {
 	public function __construct(
 		private readonly DeckLinkMapperInterface $deckLinkMapper,
 		private readonly LinkServiceRuntime $runtime,
-		IUserManager $userManager,
+		private readonly IUserManager $userManager,
 		private readonly ContainerInterface $container,
 	) {
-		$this->cardFields = new DeckCardFields(runtime: $runtime, userManager: $userManager);
-		$this->pickerRows = new DeckPickerRows();
 	}//end __construct()
 
 	/**
@@ -182,7 +180,7 @@ class DeckLinkService implements DeckLinkServiceInterface {
 		$boardId = $this->resolveBoardId(cardId: $cardId);
 		$stackId = $this->cardStackId(card: $card);
 		$title = $this->cardTitle(card: $card);
-		$widened = $this->cardFields->extractCardFields(card: $card);
+		$widened = $this->getCardFields()->extractCardFields(card: $card);
 
 		$link = new DeckLink();
 		$link->setBoardId($boardId);
@@ -366,7 +364,7 @@ class DeckLinkService implements DeckLinkServiceInterface {
 		try {
 			$card = $cardService->find($link->getCardId());
 			if (is_object($card) === true) {
-				return $this->cardFields->extractCardFields(card: $card);
+				return $this->getCardFields()->extractCardFields(card: $card);
 			}
 		} catch (Throwable $e) {
 			// Stale link — keep cached row as-is.
@@ -525,7 +523,7 @@ class DeckLinkService implements DeckLinkServiceInterface {
 			return [];
 		}
 
-		return $this->pickerRows->idTitleRows(items: $this->boardsOf(boardService: $boardService));
+		return $this->getPickerRows()->idTitleRows(items: $this->boardsOf(boardService: $boardService));
 	}//end getAvailableBoards()
 
 	/**
@@ -575,7 +573,7 @@ class DeckLinkService implements DeckLinkServiceInterface {
 			return [];
 		}
 
-		return $this->pickerRows->stackRows(stacks: $stacks, boardId: $boardId);
+		return $this->getPickerRows()->stackRows(stacks: $stacks, boardId: $boardId);
 	}//end getStacksForBoard()
 
 	/**
@@ -693,4 +691,22 @@ class DeckLinkService implements DeckLinkServiceInterface {
 			return 0;
 		}
 	}//end boardIdFromCardMapper()
+
+	/**
+	 * The card-field reader, built on first use.
+	 *
+	 * @return DeckCardFields
+	 */
+	private function getCardFields(): DeckCardFields {
+		return $this->cardFields ??= new DeckCardFields(runtime: $this->runtime, userManager: $this->userManager);
+	}//end getCardFields()
+
+	/**
+	 * The picker-row builder, built on first use.
+	 *
+	 * @return DeckPickerRows
+	 */
+	private function getPickerRows(): DeckPickerRows {
+		return $this->pickerRows ??= new DeckPickerRows();
+	}//end getPickerRows()
 }//end class

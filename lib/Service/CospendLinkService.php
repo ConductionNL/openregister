@@ -87,9 +87,9 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	/**
 	 * NC Cospend's project and bill tables.
 	 *
-	 * @var CospendTables
+	 * @var CospendTables|null
 	 */
-	private readonly CospendTables $tables;
+	private ?CospendTables $tables = null;
 
 	/**
 	 * Constructor.
@@ -103,9 +103,8 @@ class CospendLinkService implements CospendLinkServiceInterface {
 		private readonly CospendLinkMapperInterface $cospendLinkMapper,
 		private readonly ContainerInterface $container,
 		private readonly LinkServiceRuntime $runtime,
-		IDBConnection $db,
+		private readonly IDBConnection $db,
 	) {
-		$this->tables = new CospendTables(db: $db, runtime: $runtime);
 	}//end __construct()
 
 	/**
@@ -160,7 +159,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 		$uid = $this->runtime->requireUid();
 		$this->assertProjectLinkable(target: $target, projectId: $projectId);
 
-		$project = $this->tables->fetchProject(projectId: $projectId, ownerUid: $uid);
+		$project = $this->getTables()->fetchProject(projectId: $projectId, ownerUid: $uid);
 		if ($project === null) {
 			throw new Exception('Cospend project not found', 404);
 		}
@@ -257,8 +256,8 @@ class CospendLinkService implements CospendLinkServiceInterface {
 
 		// A bill is linkable only inside a project the caller owns, as the picker lists them.
 		$bill = null;
-		if ($this->tables->fetchProject(projectId: $entry->projectId, ownerUid: $uid) !== null) {
-			$bill = $this->tables->fetchBill(projectId: $entry->projectId, billId: (int)$entry->billId());
+		if ($this->getTables()->fetchProject(projectId: $entry->projectId, ownerUid: $uid) !== null) {
+			$bill = $this->getTables()->fetchBill(projectId: $entry->projectId, billId: (int)$entry->billId());
 		}
 
 		if ($bill === null) {
@@ -302,7 +301,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 */
 	private function billLinkFields(CospendEntryKey $entry, array $bill): array {
 		$projectId = $entry->projectId;
-		$project = $this->tables->fetchProject(projectId: $projectId);
+		$project = $this->getTables()->fetchProject(projectId: $projectId);
 
 		return [
 			'entryType' => self::ENTRY_BILL,
@@ -410,7 +409,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	private function resolveCurrency(string $projectId, string $currency): ?string {
 		$cleanCurrency = trim($currency);
 		if ($cleanCurrency === '') {
-			$project = $this->tables->fetchProject(projectId: $projectId);
+			$project = $this->getTables()->fetchProject(projectId: $projectId);
 			$cleanCurrency = (string)($project['currency'] ?? '');
 		}
 
@@ -689,7 +688,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 			return [];
 		}
 
-		return $this->tables->queryProjects(uid: $uid, search: $search ?? '');
+		return $this->getTables()->queryProjects(uid: $uid, search: $search ?? '');
 	}//end getAvailableProjects()
 
 	/**
@@ -720,7 +719,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 */
 	private function refreshLink(CospendLink $link): CospendLink {
 		$projectId = (string)$link->getProjectId();
-		$project = $this->tables->fetchProject(projectId: $projectId);
+		$project = $this->getTables()->fetchProject(projectId: $projectId);
 		if ($project === null) {
 			return $link;
 		}
@@ -749,7 +748,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 * @return void
 	 */
 	private function refreshBillFields(CospendLink $link, string $projectId): void {
-		$bill = $this->tables->fetchBill(projectId: $projectId, billId: (int)$link->getBillId());
+		$bill = $this->getTables()->fetchBill(projectId: $projectId, billId: (int)$link->getBillId());
 		if ($bill !== null) {
 			$link->setName((string)($bill['what'] ?? $link->getName()));
 			$link->setAmount($bill['amount'] ?? $link->getAmount());
@@ -771,4 +770,13 @@ class CospendLinkService implements CospendLinkServiceInterface {
 			return $link;
 		}
 	}//end saveRefreshed()
+
+	/**
+	 * NC Cospend's project and bill tables, built on first use.
+	 *
+	 * @return CospendTables
+	 */
+	private function getTables(): CospendTables {
+		return $this->tables ??= new CospendTables(db: $this->db, runtime: $this->runtime);
+	}//end getTables()
 }//end class
