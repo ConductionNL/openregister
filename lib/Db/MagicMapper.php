@@ -7264,12 +7264,24 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		// Orphaned table (register or schema row deleted) cannot hold a
 		// resolvable object; skip without querying it.
-		if (isset($valid['registers'][$ids['registerId']]) === false || isset($valid['schemas'][$ids['schemaId']]) === false) {
+		if ($this->hasLiveOwners(ids: $ids, valid: $valid) === false) {
 			return null;
 		}
 
 		return ['name' => $tableName, 'ids' => $ids];
 	}//end liveTableEntry()
+
+	/**
+	 * Whether both the register and the schema of a magic table still exist.
+	 *
+	 * @param array $ids   The table's registerId and schemaId.
+	 * @param array $valid The existing register and schema ids, flipped, under 'registers' and 'schemas'.
+	 *
+	 * @return bool True when neither owner was deleted.
+	 */
+	private function hasLiveOwners(array $ids, array $valid): bool {
+		return isset($valid['registers'][$ids['registerId']]) === true && isset($valid['schemas'][$ids['schemaId']]) === true;
+	}//end hasLiveOwners()
 
 	/**
 	 * Locate which magic table in a chunk holds an identifier (phase 1 of the scan).
