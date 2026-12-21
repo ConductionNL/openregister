@@ -502,6 +502,32 @@ class CasePlanServiceTest extends TestCase {
 	}//end testAttachAdHocDerivesAuthorizationAndEntersAtOnce()
 
 	/**
+	 * Spec scenario: a plan whose items carry no run reference is read and transitioned like any other.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-cases/spec.md#scenario-a-case-plan-exists-without-any-flow-run
+	 */
+	public function testACasePlanWithoutAnyFlowRunIsReadAndTransitioned(): void {
+		$service = $this->service();
+		$service->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1), definition: CasePlanDefinitionTest::permitDefinition(), actor: 'alice'));
+
+		$plan = $service->getPlan(objectUuid: CaseFixtures::OBJECT, uid: 'alice');
+		foreach ($this->items->findByObject(CaseFixtures::OBJECT) as $item) {
+			$this->assertNull($item->getFlowUuid(), 'the items carry no run reference');
+		}
+
+		$this->assertSame('available', self::states($plan)['application-complete']);
+
+		$done = $service->transition(transition: new CaseItemTransition(itemUuid: 'item-3', to: CaseItem::STATE_COMPLETED, actor: 'alice', reason: 'compleet'));
+
+		$this->assertSame(CaseItem::STATE_COMPLETED, $done->getState());
+		$this->assertSame('completed', self::states($service->getPlan(objectUuid: CaseFixtures::OBJECT, uid: 'alice'))['application-complete'], 'the read after the transition is whole');
+		$trail = $this->audits->trail(3);
+		$this->assertSame('available->completed (user)', end($trail));
+	}//end testACasePlanWithoutAnyFlowRunIsReadAndTransitioned()
+
+	/**
 	 * Two overlapping transitions on different items both succeed with their
 	 * own audit rows; a user transition is authorized; an illegal one is refused.
 	 *

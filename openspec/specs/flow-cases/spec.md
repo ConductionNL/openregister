@@ -43,6 +43,7 @@ what they are about without translation.
 - **THEN** both MUST succeed
 - **AND** no code path MUST treat the absence of a run as an error or as a
   degraded case
+- @e2e exclude service behaviour with no screen of its own; asserted by phpunit:Service\Case\CasePlanServiceTest::testACasePlanWithoutAnyFlowRunIsReadAndTransitioned
 
 ### Requirement: Plan-item state is stored as rows, never as an encoded blob
 
