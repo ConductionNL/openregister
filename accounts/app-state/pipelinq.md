@@ -359,3 +359,8 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - Drift (not linkable): zgw-api-bridge has no createZaak/updateZaak/attachDocument/createBesluit, addStatus caches nothing on the mapping, ClockSkewException message has no timestamps (all 12 zgw scenarios blocked on a build or spec change); sla weekend scenario arithmetic wrong (13:00 vs 12:00) and closure ranges unsupported; skill-routing category-less request returns no agents; request-management reassignment/terminal notifications + Prometheus metrics absent; portal-contribution client create actions are six (spec: two), customer DSAR action gone (moved to OR), wave-1 'create only' no longer true; pos-customer-link consent PATCH to contact not how the app links consent.
 - Looked at, UI-only or partial: product-service-catalog publish window (OR public API), unify-ticket-supertype bulk assign (OR job), pos-receipt-engine, portal news e-mail (portaliq side).
 - Next n-z candidates: pos-transaction-core 'Search by reference', pos-customer-link 'Consent Without Customer' (checkbox disabled; tooltip text differs), notifications-activity, omnichannel-registratie, prospect-discovery non-UI.
+
+## 2026-12-21T07:03:53Z cb-3 (sonnet, app-pipelinq), goal 4
+- Goal 1: main 4e9e2627 no failed checks; open PRs none conflicting (#5452 promotion dirty, held).
+- pipelinq#5460 (feature/refactor-units-pipelinq-1221-cb3 -> feature/refactoring, non-draft): ChatAssistant::ask and WebChatAssistantTurn::answer split. 103 WebChat tests, phpcs/phpmd clean.
+- NEXT units: WebChatStore::rows/save, JourneyActionNode::subjectsOf (probably under limit), Application::boot.
