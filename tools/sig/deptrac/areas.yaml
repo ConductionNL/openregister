@@ -3702,6 +3702,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schemas/IdentityRewriteScope[.]php$'
         - type: directory
+          value: 'lib/Service/Schemas/ModelEdgeMatches[.]php$'
+        - type: directory
           value: 'lib/Service/Schemas/PortalPropertyPolicy[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/PropertySourceDeclaration[.]php$'

@@ -1857,6 +1857,7 @@ components:
       - ".*/lib/Service/Schemas/GeneratedIdentifierException[.]php"
       - ".*/lib/Service/Schemas/IdentityBreachCounter[.]php"
       - ".*/lib/Service/Schemas/IdentityRewriteScope[.]php"
+      - ".*/lib/Service/Schemas/ModelEdgeMatches[.]php"
       - ".*/lib/Service/Schemas/PortalPropertyPolicy[.]php"
       - ".*/lib/Service/Schemas/PropertySourceDeclaration[.]php"
       - ".*/lib/Service/Schemas/PropertySourceException[.]php"
