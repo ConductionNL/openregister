@@ -2005,56 +2005,84 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function getSimpleFacetsFromRegisterSchemaTable(RegisterSchema $table, array $query): array {
-		$register = $table->register;
-		$schema   = $table->schema;
+		if ($this->facetTableIsReady(table: $table) === false) {
+			return [];
+		}
 
-		// Use fast cached existence check.
-		if ($this->existsTableForRegisterSchema(register: $register, schema: $schema) === false) {
-			// Check if magic mapping is enabled for this schema - if so, create the table.
-			$isMagicEnabled = $register->isMagicMappingEnabledForSchema(
-				schemaId: $schema->getId(),
-				schemaSlug: $schema->getSlug()
-			);
-			if ($isMagicEnabled !== true) {
-				$this->logger->debug(
-					message: '[MagicMapper] Register+schema table does not exist for facets, returning empty',
-					context: ['file' => __FILE__, 'line' => __LINE__, ...$this->tableIds(register: $register, schema: $schema)]
-				);
-				return [];
-			}
-
-			$msg = '[MagicMapper] Register+schema table does not exist';
-			$msg .= ' but magic mapping enabled, creating table for facets';
-			$this->logger->debug(
-				message: $msg,
-				context: ['file' => __FILE__, 'line' => __LINE__, ...$this->tableIds(register: $register, schema: $schema)]
-			);
-			$this->ensureTableForRegisterSchema(register: $register, schema: $schema);
-		}//end if
-
-		$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
-
+		$tableName = $this->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema);
 		try {
 			// Initialize facet handler if not already done.
 			$this->initializeHandlers();
-
-			$target            = new MagicTableTarget(register: $register, schema: $schema);
+			$target            = new MagicTableTarget(register: $table->register, schema: $table->schema);
 			$target->tableName = $tableName;
 			return $this->facetHandler->getSimpleFacets(target: $target, query: $query);
 		} catch (\Exception $e) {
-			$this->logger->error(
-				message: '[MagicMapper] Failed to get facets from register+schema table',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'tableName' => $tableName,
-					'error' => $e->getMessage(),
-				]
-			);
-
+			$this->logFacetFailure(tableName: $tableName, error: $e);
 			return [];
-		}//end try
+		}
 	}//end getSimpleFacetsFromRegisterSchemaTable()
+
+	/**
+	 * Whether a register+schema table can be faceted: it exists, or magic mapping is enabled and it is created now.
+	 *
+	 * @param RegisterSchema $table The register and schema whose table to use.
+	 *
+	 * @return bool False when the table does not exist and magic mapping is off for the schema.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function facetTableIsReady(RegisterSchema $table): bool {
+		// Use fast cached existence check.
+		if ($this->existsTableForRegisterSchema(register: $table->register, schema: $table->schema) === true) {
+			return true;
+		}
+
+		if ($table->register->isMagicMappingEnabledForSchema(schemaId: $table->schema->getId(), schemaSlug: $table->schema->getSlug()) !== true) {
+			$this->logFacetTable(message: '[MagicMapper] Register+schema table does not exist for facets, returning empty', table: $table);
+			return false;
+		}
+
+		$this->logFacetTable(
+			message: '[MagicMapper] Register+schema table does not exist but magic mapping enabled, creating table for facets',
+			table: $table
+		);
+		$this->ensureTableForRegisterSchema(register: $table->register, schema: $table->schema);
+		return true;
+	}//end facetTableIsReady()
+
+	/**
+	 * Log a facet table decision with the table's register and schema ids.
+	 *
+	 * @param string         $message The message.
+	 * @param RegisterSchema $table   The register and schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function logFacetTable(string $message, RegisterSchema $table): void {
+		$this->logger->debug(
+			message: $message,
+			context: ['file' => __FILE__, 'line' => __LINE__, ...$this->tableIds(register: $table->register, schema: $table->schema)]
+		);
+	}//end logFacetTable()
+
+	/**
+	 * Log a facet read that failed and is answered with no facets.
+	 *
+	 * @param string     $tableName The table faceted.
+	 * @param \Exception $error     The failure.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function logFacetFailure(string $tableName, \Exception $error): void {
+		$this->logger->error(
+			message: '[MagicMapper] Failed to get facets from register+schema table',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'tableName' => $tableName, 'error' => $error->getMessage()]
+		);
+	}//end logFacetFailure()
 
 	/**
 	 * Get facets using UNION ALL across multiple register+schema tables.
