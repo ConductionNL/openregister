@@ -22,6 +22,8 @@ namespace OCA\OpenRegister\Db;
 
 /**
  * Loads the schemas a register links, in link order, skipping the ones that no longer exist.
+ *
+ * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
  */
 final class RegisterLinkedSchemas {
 

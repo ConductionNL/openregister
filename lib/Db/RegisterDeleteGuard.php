@@ -30,6 +30,8 @@ use Psr\Container\ContainerInterface;
  *
  * The object statistics come from the magic mapper, read from the container
  * at delete time only.
+ *
+ * @spec exclude moved unchanged out of RegisterMapper::delete(), which predates spec traceability
  */
 final class RegisterDeleteGuard {
 
