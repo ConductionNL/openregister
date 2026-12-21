@@ -3345,21 +3345,38 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return [];
 		}
 
-		$tableColumns  = $this->tableColumnSet(tableName: $arm->tableName);
+		$tableColumns = $this->tableColumnSet(tableName: $arm->tableName);
+		foreach (array_keys($arm->allPropertyColumns) as $columnName) {
+			if (isset($tableColumns[strtolower((string) $columnName)]) === true) {
+				$arm->existingColumns[] = (string) $columnName;
+			}
+		}
+
+		return $this->unionProjectedSelect(arm: $arm, tableColumns: $tableColumns);
+	}//end unionPropertySelect()
+
+	/**
+	 * The select expression of every projected property column of a UNION arm.
+	 *
+	 * A column the table has is cast to text; one it lacks is selected as NULL.
+	 *
+	 * @param MagicUnionArm       $arm          The arm.
+	 * @param array<string, bool> $tableColumns The lower-cased columns the arm's table has.
+	 *
+	 * @return array<int, string> The select expressions.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-multi-schema-search-orders-the-same-on-every-path
+	 */
+	private function unionProjectedSelect(MagicUnionArm $arm, array $tableColumns): array {
 		$selectColumns = [];
 		foreach (array_keys($arm->allPropertyColumns) as $columnName) {
 			$columnName = (string) $columnName;
-			$exists     = isset($tableColumns[strtolower($columnName)]);
-			if ($exists === true) {
-				$arm->existingColumns[] = $columnName;
-			}
-
 			if ($arm->projectedColumns !== null && isset($arm->projectedColumns[$columnName]) === false) {
 				continue;
 			}
 
 			$quotedCol = $this->quoteIdentifier(name: $columnName, isPostgres: $arm->isPostgres);
-			if ($exists === true) {
+			if (isset($tableColumns[strtolower($columnName)]) === true) {
 				$selectColumns[] = $arm->castAsText(column: $quotedCol);
 				continue;
 			}
@@ -3368,7 +3385,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		return $selectColumns;
-	}//end unionPropertySelect()
+	}//end unionProjectedSelect()
 
 	/**
 	 * The columns a table has, lower-cased, as a set; empty when the catalogue cannot be read.
