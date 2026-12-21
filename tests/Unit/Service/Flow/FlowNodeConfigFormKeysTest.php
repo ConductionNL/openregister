@@ -47,6 +47,7 @@ use ReflectionNamedType;
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\EndNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\ExplodeNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\ExtendNodeFields
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\FilterNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\FlowStateNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode

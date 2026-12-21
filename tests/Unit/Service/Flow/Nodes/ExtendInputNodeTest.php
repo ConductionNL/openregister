@@ -48,6 +48,7 @@ use UnexpectedValueException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\ExtendNodeFields
  * @uses \OCA\OpenRegister\Service\Flow\FieldAssignment
  * @uses \OCA\OpenRegister\Service\Flow\FlowFieldPath
  * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape

@@ -193,7 +193,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
-		$this->requireFields(properties: $this->namedProperties(config: $config));
+		(new ExtendNodeFields(l10n: $this->presentation->l10n))->required(config: $config);
 	}//end validateConfig()
 
 	/**
@@ -236,7 +236,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 * @throws RuntimeException         When the run has no usable acting identity.
 	 */
 	private function scope(FlowNodeCall $call): ExtendReferenceScope {
-		$properties = $this->properties(config: $call->config);
+		$properties = (new ExtendNodeFields(l10n: $this->presentation->l10n))->required(config: $call->config);
 
 		return new ExtendReferenceScope(properties: $properties, owner: $this->resolveOwner(context: $call->context));
 	}//end scope()
@@ -278,97 +278,6 @@ class ExtendInputNode extends ObjectNodeBase implements
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SERVICE_TASK;
 	}//end getKind()
-
-	/**
-	 * The configured fields, from a list or a comma-separated text.
-	 *
-	 * @param array $config The step configuration.
-	 *
-	 * @return array<int, string> The field paths.
-	 *
-	 * @throws UnexpectedValueException When no field, or a field that is not text, is named.
-	 */
-	private function properties(array $config): array {
-		$properties = $this->namedProperties(config: $config);
-		$this->requireFields(properties: $properties);
-
-		return $properties;
-	}//end properties()
-
-	/**
-	 * The field paths the configuration names, trimmed and without duplicates; none when it names none.
-	 *
-	 * @param array $config The step configuration.
-	 *
-	 * @return array<int, string> The field paths.
-	 *
-	 * @throws UnexpectedValueException When a field that is not text is named.
-	 */
-	private function namedProperties(array $config): array {
-		$properties = [];
-		foreach ($this->rawProperties(config: $config) as $property) {
-			$property = $this->trimmedProperty(property: $property);
-			if ($property !== '') {
-				$properties[] = $property;
-			}
-		}
-
-		return array_values(array_unique($properties));
-	}//end namedProperties()
-
-	/**
-	 * Refuse a configuration that names no field.
-	 *
-	 * @param array<int, string> $properties The field paths named.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When no field is named.
-	 */
-	private function requireFields(array $properties): void {
-		if ($properties === []) {
-			throw new UnexpectedValueException($this->presentation->l10n->t('An extend-references step needs the fields to extend.'));
-		}
-	}//end requireFields()
-
-	/**
-	 * The configured fields as given: a list, or a comma-separated text split into one.
-	 *
-	 * @param array $config The step configuration.
-	 *
-	 * @return array The untrimmed fields.
-	 *
-	 * @throws UnexpectedValueException When the fields are neither a list nor a text.
-	 */
-	private function rawProperties(array $config): array {
-		$raw = ($config['properties'] ?? null);
-		if (is_string($raw) === true) {
-			$raw = explode(',', $raw);
-		}
-
-		if (is_array($raw) === false) {
-			throw new UnexpectedValueException($this->presentation->l10n->t('An extend-references step needs the fields to extend.'));
-		}
-
-		return $raw;
-	}//end rawProperties()
-
-	/**
-	 * One configured field, trimmed.
-	 *
-	 * @param mixed $property The configured field.
-	 *
-	 * @return string The trimmed field path, '' for a blank one.
-	 *
-	 * @throws UnexpectedValueException When the field is not text.
-	 */
-	private function trimmedProperty(mixed $property): string {
-		if (is_string($property) === false) {
-			throw new UnexpectedValueException($this->presentation->l10n->t('An extend-references step\'s fields must be text.'));
-		}
-
-		return trim($property);
-	}//end trimmedProperty()
 
 	/**
 	 * The value at a dotted path, or null when any segment is missing.

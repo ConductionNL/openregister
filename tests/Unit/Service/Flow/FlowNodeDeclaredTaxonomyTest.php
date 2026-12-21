@@ -65,6 +65,7 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\LoopNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\ExtendNodeFields
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\MapNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\MergeNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNode
