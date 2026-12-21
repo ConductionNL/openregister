@@ -189,6 +189,7 @@ Provenance MUST be visible via the schemas API.
 - WHEN update-from-source is requested
 - THEN a diff preview lists the added property
 - AND nothing is applied until the update is confirmed
+- @e2e exclude covered by tests/Unit/Service/SchemaImport/SchemaImportServiceTest.php::testPreviewUpdateFromSourcePreviewsAddedProperty (phpunit)
 
 #### Scenario: Local additions survive re-import
 - GIVEN an imported schema to which a local property `internalNote` was added

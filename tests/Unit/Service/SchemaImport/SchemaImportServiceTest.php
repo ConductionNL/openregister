@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Exception\SchemaImportException;
 use OCA\OpenRegister\Service\SchemaImport\GgmUpload;
 use OCA\OpenRegister\Service\SchemaImport\SourceUpdate;
@@ -115,6 +117,13 @@ class SchemaImportServiceTest extends TestCase {
 		}
 	}
 
+	/**
+	 * The preview lists the added property and changes nothing: the service holds no store, and the schema's own properties are as they were.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#scenario-update-from-source-previews-the-diff
+	 *
+	 * @return void
+	 */
 	public function testPreviewUpdateFromSourcePreviewsAddedProperty(): void {
 		// Import Person with a subset, then simulate a local schema that lacks
 		// a property the (full) source has → update-from-source should add it.
@@ -126,6 +135,8 @@ class SchemaImportServiceTest extends TestCase {
 		$this->assertNotEmpty($diff['added']);
 		$this->assertContains('givenName', $diff['added']);
 		$this->assertTrue($diff['applied']);
+		$this->assertArrayHasKey('givenName', $diff['merged']);
+		$this->assertArrayNotHasKey('givenName', $imported->properties);
 	}
 
 	public function testPreviewUpdateFromSourceKeepsLocalAddition(): void {
