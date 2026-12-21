@@ -1,1 +1,1 @@
-2026-12-21T16:45:19Z cb-2 released conduction-boards-gap-1217: items 1+2 already on workspace-demo main; items 3/4 need a docker demo measure run, not started
+2026-12-21T18:15:20Z cc-6 (sonnet) released conduction-boards-gap-1217 without code: items 3/4 need ./demo up + measure (docker, ~15 min) and are multi-run; dossiq cases Status column already uses formatter statusTypeName in src/manifest.json (~2651), so the raw-UUID render seen on the demo is a lookup/data issue to check on a running demo, not a manifest gap.
