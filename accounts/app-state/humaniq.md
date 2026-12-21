@@ -378,3 +378,7 @@
 - Not done: hr-signals Obligations (GET /api/analytics/obligations answers 403 for admin when the Administraties step was skipped; needs an AdministrationAccess row), loonaangifte detail lifecycle (Klaarzetten guarded by LoonaangifteMessageGuard).
 - BUG still open (QUESTION in queue): a new employee from the create dialog gets no administrationId.
 - TRAP: on this state clone a plain 'git fetch origin sig-pipeline/state' hung for 4+ min; 'git fetch --depth 50' answered at once.
+
+## 2026-12-21T06:32:52Z cb-1 (sonnet), app-humaniq (short stint)
+- Unblock: no open PRs in humaniq. Main dfce78d: CI failed on 'PHPUnit pgsql' (sibling-app composer install / env step in the log, no test failure line found) and Quality Report; Release is the central failure. No code change this run.
+- Next owner: re-run goal 1 on a newer main; then goal 2 from the rn-1 / dd-3 / cb-8 notes above.
