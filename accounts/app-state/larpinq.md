@@ -311,3 +311,6 @@
 
 ## 2026-12-21T08:34:20Z rn-1 (sonnet, short check)
 - Goal 1: main 1b656c8 all check-runs success/skipped, #1420/#1408/#1297 mergeable (blocked on review), none conflicting. Goals 2-4 unchanged (spec drift needing owner decision). Nothing to fix.
+
+## 2026-12-21T09:15:46Z rn-6 (sonnet, short check)
+- Goal 1: main has no failed checks (one release job queued); #1408/#1297 mergeable, none conflicting. Goals 2-4 unchanged (spec drift needing owner decision). Nothing to fix.

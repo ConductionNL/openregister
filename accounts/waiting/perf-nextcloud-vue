@@ -1,1 +1,1 @@
-2026-12-21T05:54:24Z rn-4: looked again, no open nextcloud-vue item buildable library-side (PERF-HANDOFF line 24 says so); waits on dialogs-alias / l10n-contract decisions
+2026-12-21T09:00:40Z cb-5 all open nextcloud-vue perf items are LOOKED/need a decision or contract choice; nextcloud-vue#3636 draft by cb-6 awaits Portals re-measure
