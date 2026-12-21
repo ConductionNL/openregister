@@ -50,6 +50,21 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
     - Make the relations step take the issues from 'tidy' (one item per issue), or dedupe on the issue key.
     - Add a package test asserting one item per issue reaches the relations.
 
+15. **Tempo leave never reaches its flow** (same pattern as item 14). `tempo-worklogs-poll` feeds 'leave' with the 'upsert' sub-flow's output (3,167 work entries after the 'work' filter) instead of the worklogs, so the 43 leave worklogs never reach `tempo-leave`. The reference has leave 7 created / 4 updated.
+    - Add an edge from 'tidy' to 'leave'.
+    - Add a package test asserting a leave worklog reaches `tempo-leave`.
+    - Check every package flow for this "sub-flow output instead of the source items" pattern.
+
+16. **GitHub package fixes found by the GitHub dry run** (local on `wp7/integration-iq`; bring them to #4995 with tests):
+    - On a first run `since` rendered empty, and GitHub answered 422. `since=epoch` returns nothing (a GitHub quirk). Use `2000-01-01T00:00:00Z` as the floor.
+    - Since #16594, `explode` drops the exploded list from the kept `settings`, so `settings.repositories` was gone and every issue was out of scope. The poll now explodes a copy (a set-fields step 'scope').
+    - **Ruben's decision on the token route:** the token is a `generic-bearer` credential (inject-only, like Jira and Tempo), with the package's own `Authorization: Bearer` header. Write that into the README; this replaces item 12's broker-call shape.
+    - The configuration import created a duplicate `github-api` next to the seeded source. That is fix 3 (F5) again.
+
+17. **CRM package (found by the CRM dry run).**
+    - `crm-poll`'s sla-read and sla-write used register 'sla', but the SLA policy lives in 'pipelinq'. Schema slaPolicy 98 sits in both registers 18 (pipelinq) and 20 (sla); the reference load and the tickets use pipelinq. The read found nothing and would have created a second policy. WP7's fix on `wp7/integration-iq` uses register 'pipelinq'. Bring it to #4995 with a test.
+    - The content-scrub step reports no scrub count; the reference counted 41. Make the step report how many values it scrubbed (counts only, never the values).
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
