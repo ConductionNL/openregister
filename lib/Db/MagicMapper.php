@@ -7720,17 +7720,29 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			->where($qb->expr()->eq($organisationCol, $qb->createNamedParameter($organisationUuid)))
 			->andWhere($qb->expr()->isNotNull($folderCol))
 			->andWhere($qb->expr()->isNull('t.' . self::METADATA_PREFIX . 'deleted'));
-		$result = $qb->executeQuery();
-		$ids    = [];
-		while (($folder = $result->fetchOne()) !== false) {
-			if (is_numeric($folder) === true) {
-				$ids[] = (int)$folder;
+		return $this->numericFirstColumn(result: $qb->executeQuery());
+	}//end queryOrganisationFolderIds()
+
+	/**
+	 * Read a result's first column, keep its numeric values as ints, and close the result.
+	 *
+	 * @param IResult $result The query result.
+	 *
+	 * @return list<int> The numeric values.
+	 *
+	 * @spec openspec/specs/organisation-usage-measured/spec.md
+	 */
+	private function numericFirstColumn(IResult $result): array {
+		$ids = [];
+		while (($value = $result->fetchOne()) !== false) {
+			if (is_numeric($value) === true) {
+				$ids[] = (int)$value;
 			}
 		}
 
 		$result->closeCursor();
 		return $ids;
-	}//end queryOrganisationFolderIds()
+	}//end numericFirstColumn()
 
 	/**
 	 * Log a magic table whose organisation folders could not be read.
@@ -8326,62 +8338,131 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function fetchCrossTableMatches(MagicCrossTableScan $scan, array $uuidsByTable): array {
-		$prefix = $this->getTablePrefix();
-		$foundObjects = [];
+		return iterator_to_array($this->crossTableMatches(scan: $scan, uuidsByTable: $uuidsByTable), false);
+	}//end fetchCrossTableMatches()
+
+	/**
+	 * Yield the objects of the matched uuids table by table.
+	 *
+	 * A table that is not part of the scan is skipped. A table whose register,
+	 * schema or rows cannot be loaded is logged and skipped; objects it yielded
+	 * before the failure are kept.
+	 *
+	 * @param MagicCrossTableScan               $scan         The scan.
+	 * @param array<string, array<int, string>> $uuidsByTable The matching uuids by full table name.
+	 *
+	 * @return \Generator<int, ObjectEntity|null> The found objects.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function crossTableMatches(MagicCrossTableScan $scan, array $uuidsByTable): \Generator {
 		foreach ($uuidsByTable as $fullTableName => $tableUuids) {
-			$tableInfo = $scan->tables[$fullTableName] ?? null;
-			if ($tableInfo === null) {
+			if (isset($scan->tables[$fullTableName]) === false) {
 				continue;
 			}
 
-			$registerId = $tableInfo['registerId'];
-			$schemaId = $tableInfo['schemaId'];
 			try {
-				self::$crossTableRegisterCache[$scan->label][$registerId] ??= $this->registerMapper->find(id: $registerId, _multitenancy: false);
-				self::$crossTableSchemaCache[$scan->label][$schemaId] ??= $this->schemaMapper->find(id: $schemaId, _multitenancy: false);
-
-				$searchQb = $this->db->getQueryBuilder();
-				$searchQb->select('*')->from(str_replace($prefix, '', $fullTableName));
-				$searchQb->where(
-					$searchQb->expr()->in('_uuid', $searchQb->createNamedParameter($tableUuids, IQueryBuilder::PARAM_STR_ARRAY))
-				);
-				if ($scan->includeDeleted === false) {
-					$searchQb->andWhere($searchQb->expr()->isNull('_deleted'));
-				}
-
-				$searchResult = $searchQb->executeQuery();
-				$rows = $searchResult->fetchAll();
-				$searchResult->closeCursor();
-
-				foreach ($rows as $row) {
-					$row['_register'] = (string)$registerId;
-					$row['_schema'] = (string)$schemaId;
-					if ($scan->storedRows === true) {
-						$foundObjects[] = $this->convertRowToObjectEntity(
-							row: $row,
-							_register: self::$crossTableRegisterCache[$scan->label][$registerId],
-							_schema: self::$crossTableSchemaCache[$scan->label][$schemaId]
-						);
-						continue;
-					}
-
-					$foundObjects[] = $this->rowToObjectEntity(row: $row);
-				}
+				yield from $this->crossTableObjectsIn(scan: $scan, match: [$fullTableName => $tableUuids]);
 			} catch (\Exception $e) {
-				$this->logger->debug(
-					message: "[MagicMapper] {$scan->label}: Error fetching from table",
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'table' => $fullTableName,
-						'error' => $e->getMessage(),
-					]
-				);
-			}//end try
-		}//end foreach
+				$this->logCrossTableFetchError(scan: $scan, failure: ['table' => $fullTableName, 'error' => $e->getMessage()]);
+			}
+		}
+	}//end crossTableMatches()
 
-		return $foundObjects;
-	}//end fetchCrossTableMatches()
+	/**
+	 * Yield the objects of one table's matched uuids.
+	 *
+	 * The register and schema lookups are cached for the process, per scan kind.
+	 *
+	 * @param MagicCrossTableScan                $scan  The scan.
+	 * @param array<string, array<int, string>> $match One full table name with its matching uuids.
+	 *
+	 * @return \Generator<int, ObjectEntity|null> The objects of that table.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function crossTableObjectsIn(MagicCrossTableScan $scan, array $match): \Generator {
+		$tableInfo  = $scan->tables[(string) array_key_first($match)];
+		$registerId = $tableInfo['registerId'];
+		$schemaId   = $tableInfo['schemaId'];
+		self::$crossTableRegisterCache[$scan->label][$registerId] ??= $this->registerMapper->find(id: $registerId, _multitenancy: false);
+		self::$crossTableSchemaCache[$scan->label][$schemaId]     ??= $this->schemaMapper->find(id: $schemaId, _multitenancy: false);
+
+		foreach ($this->selectCrossTableRows(scan: $scan, match: $match) as $row) {
+			$row['_register'] = (string) $registerId;
+			$row['_schema']   = (string) $schemaId;
+			yield $this->crossTableRowToObject(scan: $scan, row: $row);
+		}
+	}//end crossTableObjectsIn()
+
+	/**
+	 * Select the rows of one table's matched uuids, without deleted rows unless the scan includes them.
+	 *
+	 * @param MagicCrossTableScan                $scan  The scan.
+	 * @param array<string, array<int, string>> $match One full table name with its matching uuids.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function selectCrossTableRows(MagicCrossTableScan $scan, array $match): array {
+		$fullTableName = (string) array_key_first($match);
+		$searchQb      = $this->db->getQueryBuilder();
+		$searchQb->select('*')->from(str_replace($this->getTablePrefix(), '', $fullTableName));
+		$searchQb->where(
+			$searchQb->expr()->in('_uuid', $searchQb->createNamedParameter($match[$fullTableName], IQueryBuilder::PARAM_STR_ARRAY))
+		);
+		if ($scan->includeDeleted === false) {
+			$searchQb->andWhere($searchQb->expr()->isNull('_deleted'));
+		}
+
+		$searchResult = $searchQb->executeQuery();
+		$rows         = $searchResult->fetchAll();
+		$searchResult->closeCursor();
+		return $rows;
+	}//end selectCrossTableRows()
+
+	/**
+	 * Turn one matched row (with _register and _schema set) into an object.
+	 *
+	 * A stored-rows scan converts through the cached register and schema; any
+	 * other scan hydrates the row directly.
+	 *
+	 * @param MagicCrossTableScan  $scan The scan.
+	 * @param array<string, mixed> $row  The row.
+	 *
+	 * @return ObjectEntity|null The object.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function crossTableRowToObject(MagicCrossTableScan $scan, array $row): ?ObjectEntity {
+		if ($scan->storedRows === true) {
+			return $this->convertRowToObjectEntity(
+				row: $row,
+				_register: self::$crossTableRegisterCache[$scan->label][$row['_register']],
+				_schema: self::$crossTableSchemaCache[$scan->label][$row['_schema']]
+			);
+		}
+
+		return $this->rowToObjectEntity(row: $row);
+	}//end crossTableRowToObject()
+
+	/**
+	 * Log a table the cross-table fetch had to skip.
+	 *
+	 * @param MagicCrossTableScan   $scan    The scan.
+	 * @param array<string, string> $failure The table ('table') and the error message ('error').
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function logCrossTableFetchError(MagicCrossTableScan $scan, array $failure): void {
+		$this->logger->debug(
+			message: "[MagicMapper] {$scan->label}: Error fetching from table",
+			context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $failure['table'], 'error' => $failure['error']]
+		);
+	}//end logCrossTableFetchError()
 
 	/**
 	 * Find all objects in a register+schema table with filtering and pagination.

@@ -232,6 +232,17 @@ class MagicMapperFolderIdsTest extends TestCase {
 	}//end testEveryReadableTableContributesItsFolders()
 
 	/**
+	 * A folder value that is not numeric (a legacy path or an empty string) is not a folder id.
+	 *
+	 * @return void
+	 */
+	public function testANonNumericFolderValueIsLeftOut(): void {
+		$this->discoverTwoTables($this->folderQuery(['/Open Registers/legacy', 11]), $this->folderQuery(['', '13']));
+
+		$this->assertSame([11, 13], $this->makeMapper()->findFolderIdsByOrganisation(organisationUuid: 'org-1'));
+	}//end testANonNumericFolderValueIsLeftOut()
+
+	/**
 	 * 🔴 A TABLE THAT FAILS MAKES THE MEASUREMENT FAIL, AND IS LOGGED BY NAME.
 	 *
 	 * Skipping it returned a plain int that was too low, which the service then
