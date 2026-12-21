@@ -887,31 +887,63 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			catalogue: $this->catalogue()
 		);
 
-		$this->rbacHandler = new MagicRbacHandler(
-			identity: new MagicMapperIdentity(
-				userSession: $this->userSession,
-				groupManager: $this->groupManager,
-				userManager: $this->userManager
-			),
-			settings: new MagicRbacSettings(
-				appConfig: $this->appConfig,
-				metadataColumns: $this->metadataColumnHealer
-			),
-			support: new MagicRbacSupport(
-				conditionMatcher: $this->container->get(\OCA\OpenRegister\Service\ConditionMatcher::class),
-				container: $this->container,
-				logger: $this->logger
-			),
+		$this->rbacHandler         = $this->buildRbacHandler();
+		$this->organizationHandler = $this->buildOrganizationHandler();
+	}//end initializeAccessHandlers()
+
+	/**
+	 * The identity lookup shared by the RBAC and organisation handlers.
+	 *
+	 * @return MagicMapperIdentity
+	 */
+	private function accessIdentity(): MagicMapperIdentity {
+		return new MagicMapperIdentity(
+			userSession: $this->userSession,
+			groupManager: $this->groupManager,
+			userManager: $this->userManager
+		);
+	}//end accessIdentity()
+
+	/**
+	 * The collaborators the RBAC handler reads settings and conditions from.
+	 *
+	 * @return MagicRbacSupport
+	 */
+	private function rbacSupport(): MagicRbacSupport {
+		return new MagicRbacSupport(
+			conditionMatcher: $this->container->get(\OCA\OpenRegister\Service\ConditionMatcher::class),
+			container: $this->container,
+			logger: $this->logger
+		);
+	}//end rbacSupport()
+
+	/**
+	 * Build the RBAC handler over the metadata column healer.
+	 *
+	 * @return MagicRbacHandler
+	 */
+	private function buildRbacHandler(): MagicRbacHandler {
+		return new MagicRbacHandler(
+			identity: $this->accessIdentity(),
+			settings: new MagicRbacSettings(appConfig: $this->appConfig, metadataColumns: $this->metadataColumnHealer),
+			support: $this->rbacSupport(),
 			resolvers: new RbacResolvers(tokenGrantSource: $this->tokenGrantSource())
 		);
+	}//end buildRbacHandler()
 
-		$this->organizationHandler = new MagicOrganizationHandler(
-			identity: new MagicMapperIdentity(userSession: $this->userSession, groupManager: $this->groupManager, userManager: $this->userManager),
+	/**
+	 * Build the organisation handler.
+	 *
+	 * @return MagicOrganizationHandler
+	 */
+	private function buildOrganizationHandler(): MagicOrganizationHandler {
+		return new MagicOrganizationHandler(
+			identity: $this->accessIdentity(),
 			appConfig: $this->appConfig,
 			container: $this->container,
 			logger: $this->logger
 		);
-	}//end initializeAccessHandlers()
+	}//end buildOrganizationHandler()
 
 	/**
 	 * The request's token grant source, for the RBAC handler's token ceiling.
@@ -3784,39 +3816,62 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				return (new SqliteCatalogue(db: $this->db))->tableExists(fullTableName: $fullTableName);
 			}
 
-			// Get database platform to use correct schema check.
-			// MySQL/MariaDB: table_schema = DATABASE().
-			// PostgreSQL: table_schema = current_schema().
-			$platform = $this->db->getDatabasePlatform();
-			$isPostgres = stripos($platform::class, 'PostgreSQL') !== false;
-
-			// MySQL/MariaDB/SQLite.
-			$sql = 'SELECT 1 FROM information_schema.tables WHERE table_name = ? AND table_schema = DATABASE() LIMIT 1';
-			if ($isPostgres === true) {
-				$sql = 'SELECT 1 FROM information_schema.tables';
-				$sql .= ' WHERE table_name = ? AND table_schema = current_schema() LIMIT 1';
-			}
-
-			$stmt = $this->db->prepare($sql);
-			$stmt->execute([$fullTableName]);
-			$result = $stmt->fetch();
-
-			return $result !== false;
+			return $this->informationSchemaHasTable(fullTableName: $fullTableName);
 		} catch (Exception $e) {
 			// Table doesn't exist or query failed.
-			$this->logger->debug(
-				message: '[MagicMapper] Table does not exist in database',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'tableName' => $tableName,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logTableProbeFailure(tableName: $tableName, error: $e);
 
 			return false;
 		}//end try
 	}//end probeTableExistsInDatabase()
+
+	/**
+	 * Ask information_schema whether the fully qualified table exists.
+	 *
+	 * @param string $fullTableName The prefixed table name.
+	 *
+	 * @return boolean True if the table exists.
+	 */
+	private function informationSchemaHasTable(string $fullTableName): bool {
+		// Get database platform to use correct schema check.
+		// MySQL/MariaDB: table_schema = DATABASE().
+		// PostgreSQL: table_schema = current_schema().
+		$platform = $this->db->getDatabasePlatform();
+		$isPostgres = stripos($platform::class, 'PostgreSQL') !== false;
+
+		// MySQL/MariaDB/SQLite.
+		$sql = 'SELECT 1 FROM information_schema.tables WHERE table_name = ? AND table_schema = DATABASE() LIMIT 1';
+		if ($isPostgres === true) {
+			$sql = 'SELECT 1 FROM information_schema.tables';
+			$sql .= ' WHERE table_name = ? AND table_schema = current_schema() LIMIT 1';
+		}
+
+		$stmt = $this->db->prepare($sql);
+		$stmt->execute([$fullTableName]);
+		$result = $stmt->fetch();
+
+		return $result !== false;
+	}//end informationSchemaHasTable()
+
+	/**
+	 * Log that the existence probe failed.
+	 *
+	 * @param string    $tableName The table that was probed.
+	 * @param Exception $error     The failure.
+	 *
+	 * @return void
+	 */
+	private function logTableProbeFailure(string $tableName, Exception $error): void {
+		$this->logger->debug(
+			message: '[MagicMapper] Table does not exist in database',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'tableName' => $tableName,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logTableProbeFailure()
 
 	/**
 	 * Invalidate table cache for specific register+schema
@@ -10348,8 +10403,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$schema   = $table->schema;
 		$entity       = $lock->entity;
 		$lockDuration = $lock->duration;
-		$process      = $lock->process;
-		$runUuid      = $lock->runUuid;
 
 		// Lock using entity method.
 		//
@@ -10363,14 +10416,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// The refusals (no user, held by someone else) are the entity's own,
 		// as before. The lock is then stored atomically (see claimLockIn()), so
 		// two callers that both read the object unlocked cannot both hold it.
-		$acquire = function (ObjectEntity $object) use ($process, $lockDuration, $runUuid): void {
-			$object->lock(
-				userSession: $this->userSession,
-				process: $process,
-				duration: $lockDuration,
-				runUuid: $runUuid
-			);
-		};
+		$acquire = $this->lockAcquirer(lock: $lock);
 		if ($this->claimLockIn(table: $table, entity: $entity, acquire: $acquire) === false) {
 			throw new Exception(sprintf('Object is locked by %s', (string)($entity->describeLockHolder() ?? 'another holder')));
 		}
@@ -10378,21 +10424,51 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// Update entity in table with locked field set.
 		$this->updateObjectEntity(entity: $entity, register: $register, schema: $schema);
 
-		$this->logger->debug(
-			message: '[MagicMapper] Locked object in register+schema table',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'uuid' => $entity->getUuid(),
-				'duration' => $lockDuration,
-			]
-		);
+		$this->logLocked(entity: $entity, duration: $lockDuration);
 
 		// Dispatch locked event for audit trails.
 		$this->eventDispatcher->dispatchTyped(new ObjectLockedEvent(object: $entity));
 
 		return $entity;
 	}//end lockIn()
+
+	/**
+	 * The callable that stamps the lock onto the object once the claim is attempted.
+	 *
+	 * @param MagicObjectLock $lock The object and the lock terms.
+	 *
+	 * @return \Closure
+	 */
+	private function lockAcquirer(MagicObjectLock $lock): \Closure {
+		return function (ObjectEntity $object) use ($lock): void {
+			$object->lock(
+				userSession: $this->userSession,
+				process: $lock->process,
+				duration: $lock->duration,
+				runUuid: $lock->runUuid
+			);
+		};
+	}//end lockAcquirer()
+
+	/**
+	 * Log that an object was locked.
+	 *
+	 * @param ObjectEntity $entity   The locked object.
+	 * @param ?int         $duration The lock duration.
+	 *
+	 * @return void
+	 */
+	private function logLocked(ObjectEntity $entity, ?int $duration): void {
+		$this->logger->debug(
+			message: '[MagicMapper] Locked object in register+schema table',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'uuid' => $entity->getUuid(),
+				'duration' => $duration,
+			]
+		);
+	}//end logLocked()
 
 	/**
 	 * Claim a lock on an object for an explicit owner, atomically, without a session.
