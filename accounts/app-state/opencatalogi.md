@@ -327,3 +327,8 @@
 - Goal 1: main CI on fa5242e0 queued at the time (no red seen); no conflicting PRs of ours (#3166 old, not ours).
 - Goal 4: #3814 (feature/refactor-oc-rn3-20261221 -> feature/refactoring, non-draft): ErrorReportIntake::submit 33 -> store + newReport; 20 tests green, mutation on 201 killed, phpcs/psalm clean.
 - Next: PublicationService::buildDownloadZip 31, OfficeTitleUpdate::registerCustomPart 30, WooService::createBatch 30/getBatch 29, SettingsService::manualImport 29, ListingsController::destroy 28.
+
+## 2026-12-21T02:49:12Z rn-2 (sonnet) app-opencatalogi
+- Goal 4: opencatalogi#3815 (feature/refactor-oc-rn2-20261221 -> feature/refactoring, non-draft): PublicationService::buildDownloadZip 31 -> createAttachmentsZip split; PublicationServiceTest 192 OK, mutation killed, phpcs 0 errors.
+- Setup: composer-local route (phpstan removed) works; tests need OPENREGISTER_PATH=/home/user/openregister (SettingsService/Vocabulary tests fail without full OR, unrelated).
+- Next: OfficeTitleUpdate::registerCustomPart 30, WooService::createBatch 30/getBatch 29, SettingsService::manualImport 29, ListingsController::destroy 28.
