@@ -548,4 +548,3 @@ vng-demo-env	20	app-lanes/prompts/vng-demo-env.md	LANE=vng-demo-env	opus
 portal-demo-seed-fix-1221	1	app-lanes/prompts/portal-demo-seed-fix-1221.md	LANE=portal-demo-seed-fix-1221	opus
 launchpad-widget-put-stale-1221	1	app-lanes/prompts/launchpad-widget-put-stale-1221.md	LANE=launchpad-widget-put-stale-1221	opus
 contract-flag-args-1221	1	app-lanes/prompts/contract-flag-args-1221.md	LANE=contract-flag-args-1221	opus
-or-static-systemoperation-compat-1221	0	app-lanes/prompts/or-static-systemoperation-compat-1221.md	LANE=or-static-systemoperation-compat-1221 REPO=openregister	opus

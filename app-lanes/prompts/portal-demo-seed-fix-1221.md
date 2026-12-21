@@ -28,3 +28,9 @@ DO (replaces DO 1-4 above):
 2. Search the whole fleet (every app in ConductionNL with appinfo/info.xml, `gh search code --owner ConductionNL "SystemOperationContext::"`) for static calls into openregister classes that 23323cda or the phpmd "instance instead of static" refactors in 4d20a17c..main changed (AfterCommitQueue, IdentityRewriteScope, MagicTableCache, FilterValueComparison, PlaceholderIdTranslator, ...). List every caller in the PR body; open a small PR per app still calling statically (dossiq main is already fixed: confirm it).
 3. portaliq: the installer must report the refusal and exit non-zero instead of "0 created" (already in this lane).
 Name the fixed openregister commit and the dossiq release cloud needs, so the laptop can tell b8 (demo pin) and Ruben (cloud order: dossiq current first, then openregister).
+
+UPDATE 21 Dec 04:00 CORRECTION (coordinator; replaces item 1 of UPDATE 03:45): NO static shim in openregister. Ruben ruled on 20 Dec that static calls into openregister classes become an injected Kernel\Contracts interface in openregister AND every consuming app at the same time, and that the static API is deleted, not kept as deprecated (he explicitly overruled "keep the static API for now"). So: do not restore `SystemOperationContext::isActive()` as a static. Instead:
+1. Fleet scan (as in 03:45 item 2): every static caller of the openregister classes refactored in 4d20a17c..main, per app. Fix each on that app's main by injecting the contract (dossiq main already does: confirm). One PR per app.
+2. portaliq: the installer reports the refusal and exits non-zero (unchanged).
+3. Name the dossiq release (and any other app release) that must be on an instance before openregister past 23323cda, so the laptop can tell b8 and Ruben the upgrade order.
+If you conclude a static shim is unavoidable, do NOT merge it: write it as a QUESTION in accounts/FOR-RUBEN.md and stop on that item.

@@ -1,1 +1,1 @@
-2026-12-21T01:04:23Z rn-4 app-openregister jest-only: #16529 +3 commits, gate missing 1383->1374; PHPUnit run refused by auto mode, not retried
+2026-12-21T01:10:21Z app-openregister cb-6 4 scenarios linked 1374->1370 on #16529
