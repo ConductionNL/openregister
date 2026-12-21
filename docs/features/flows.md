@@ -344,6 +344,7 @@ These are the events the engine fires into flows, from
 | `object.unlocked` | An object is unlocked | Object |
 | `object.reverted` | An object is reverted | Object |
 | `object.transitioned` | An object changes lifecycle state | Object |
+| `object.noteAdded` | A note is added to an object | Object |
 | `file.created` | A file is created | File |
 | `file.updated` | A file is written | File |
 | `file.deleted` | A file is deleted | File |
@@ -424,6 +425,20 @@ Keys: `mode` and `key`. `append` (default) keeps all, in order. `mergeByKey`
 merges items that share the `key` value; the later branch wins a collision.
 `unique` drops later items whose `key` value was already seen. Put
 `"join": true` on the merge node when it must wait for every branch.
+
+**`openregister.aggregate`** (Aggregate). Groups the items by one or more fields and
+reduces each group to one item. Keys: `groupBy` (a list of fields; empty means one
+group of all items) and `reducers` (required: output field => `{"op", "path"}`, with
+`op` one of `sum`, `min`, `max`, `count`, `collect` or `ranges`). `ranges` takes
+`dateField`, an optional `valueField` and `gapDays`, and merges days at most
+`gapDays` apart, so per-day bookings become periods without a code step.
+
+**`openregister.anti-join`** (Anti-join). Compares two sets that arrive as one list,
+for example after a merge of two branches. Keys: `sideField` and `rightValue`
+(required: items whose side field holds that value are the right side, the rest the
+left), `leftKey` (required), `rightKey` (defaults to `leftKey`), `emit` (`unmatched`,
+the default: left items with no right match; `matched`; or `all`, every left item
+marked) and `matchedField` (the mark for `all`, default `matched`).
 
 **`openregister.decision-table`** (Evaluate a decision table). Applies a table of
 rules to each item and writes the outcome onto it. Keys: `table` (inline) or
@@ -651,6 +666,20 @@ A lead of 25000 gets the tag "Large deal" in red; a lead of 4000 gets nothing.
 the flow editor:
 
 ![The "Tag an object" step's form: action, tag, colour, object and the create switch](flow-tag-object-step-form.png)
+
+**`openregister.object-note`** (Add a note). Writes a note on the object of each
+item and needs the right to update it. Keys: `uuid` (empty means the item's object),
+`message`, `visibility`, `externalId`, `dedupe` (`externalId` or `message` skips a
+note already there) and `author` (file the note under another account; only when
+the run acts as an administrator). Each item leaves with `_note.outcome` `created`
+or `present`.
+
+**`openregister.object-follow`** (Follow an object). Makes a user follow the object
+of each item. Keys: `uuid` (empty means the item's object), `userId` (can use item
+fields such as `{{watcher}}`) and `notify`. The run needs the right to update the
+object, and the follower must be an enabled account that may read it; otherwise the
+item leaves with `_follow.outcome: refused` and the reason, not an error. An
+existing follow is kept (`present`).
 
 **`openregister.unlock-object`** (Unlock an object). Keys: `uuid`. Releases a
 lock this run holds. Optional: a run releases all its locks when it ends,
