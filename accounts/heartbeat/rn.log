@@ -338,3 +338,4 @@
 2026-12-21T06:59:12Z rn-8 end app-decidiq green:yes(main CI running at start) scenarios:851->840 uncovered perf:0(no item) sig:11 units
 - 2026-12-21T06:59:22Z rn-8 run-end 37m reason:other: context large after two decidiq PRs (#3141 coverage, #3142 eleven-unit refactor); the ~8 min left would not cover a new app lane's clone+setup lanes:perf-openregister(no item),app-decidiq(#3141,#3142)
 2026-12-21T07:22:11Z rn-8 start
+2026-12-21T07:39:54Z rn-2 start
