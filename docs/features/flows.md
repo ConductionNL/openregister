@@ -404,6 +404,34 @@ true, keeps the rest of the record on each new item).
 { "path": "findings", "as": "finding" }
 ```
 
+**`openregister.collect`** (Collect). Gathers the items into one item that holds
+them as a list. Keys: `into` (default `items`), `groupBy` (optional: one item
+per value of this field, the value under `key`; items without a value are left
+out), `cap` (optional, the most records one list may hold), `onCap` (`fail`,
+the default, or `truncate`) and `emitEmpty` (also send an item with an empty
+list when nothing arrives).
+
+```json
+{ "into": "issues", "groupBy": "project.key", "cap": 500, "onCap": "fail" }
+```
+
+**`openregister.join`** (Join). Waits for the branches before it and passes
+their items on once. A branch a route did not take is not waited for, so the
+step after the join runs once. Keys: `key` (optional): records that arrive over
+several branches with the same value here become one record, and the later
+branch wins a field both set.
+
+**`openregister.entity-read`** (Read entity). Reads the state of an entity that
+another app owns, such as an `integriq.source`, onto every item. Apps register
+a reader per entity type; a reader never returns secrets. Keys: `entity`
+(required, the entity type), `reference` (required, slug or id, placeholders
+allowed), `output` (default `entity`) and `onMissing` (`null`, the default,
+`fail` or `skip`).
+
+```json
+{ "entity": "integriq.source", "reference": "{{ source }}", "output": "source" }
+```
+
 **`openregister.filter`** (Filter). Keeps the items whose `condition` holds.
 Keys: `condition` (required, a JSONLogic expression, not a constant). Keeping
 none is a valid result, not an error.
