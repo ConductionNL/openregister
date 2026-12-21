@@ -2,3 +2,5 @@
 2026-12-21T01:20:16Z dd-5 end or-phpmd-size TooManyMethods: 3 classes 28-30 -> <=24 (touched-file findings 5->0)
 - 2026-12-21T01:20:16Z dd-5 run-end 38m reason:other: batch verified and pushed at 38m; another class split plus its ~10m verification (touched suites, ratchet, architecture tests) would not fit before the lease/run window lanes:or-phpmd-size
 2026-12-21T01:41:56Z dd-5 start
+2026-12-21T02:26:47Z dd-5 end or-phpmd-size size: touched 5->1 (#16491 batch 28)
+- 2026-12-21T02:26:47Z dd-5 run-end 44m reason:other: 45-minute mark passed after lane wrap-up lanes:or-phpmd-size
