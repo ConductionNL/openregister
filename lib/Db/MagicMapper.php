@@ -9711,14 +9711,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			throw $refusal;
 		}
 
-		// A write of the same uuid can run nested inside another's events: each
-		// write carries only its own refusal, and hands back the outer one after.
-		$uuid = (string)$entity->getUuid();
-		$outerRefusal = ($this->liveRowOnlyWrites[$uuid] ?? null);
-		unset($this->liveRowOnlyWrites[$uuid]);
-		if ($refusal !== null) {
-			$this->liveRowOnlyWrites[$uuid] = $refusal;
-		}
+		$uuid         = (string)$entity->getUuid();
+		$outerRefusal = $this->enterLiveRowOnly(uuid: $uuid, refusal: $refusal);
 
 		try {
 			$updated = $this->updateObjectEntity(
@@ -9728,15 +9722,33 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				oldEntity: $stored
 			);
 		} finally {
-			unset($this->liveRowOnlyWrites[$uuid]);
-			if ($outerRefusal !== null) {
-				$this->liveRowOnlyWrites[$uuid] = $outerRefusal;
-			}
+			$this->enterLiveRowOnly(uuid: $uuid, refusal: $outerRefusal);
 		}
 
 		$this->replacedByLastInsert = ($stored ?? clone $entity);
 		return (string)$updated->getUuid();
 	}//end updateTakenIdentifier()
+
+	/**
+	 * Make a refusal the only live-row-only write of a uuid, and hand back the one it replaces.
+	 *
+	 * A write of the same uuid can run nested inside another's events: each write
+	 * carries only its own refusal, and hands back the outer one after.
+	 *
+	 * @param string          $uuid    The uuid being written.
+	 * @param \Throwable|null $refusal The refusal this write carries, or null for none.
+	 *
+	 * @return \Throwable|null The refusal that was in place before.
+	 */
+	private function enterLiveRowOnly(string $uuid, ?\Throwable $refusal): ?\Throwable {
+		$outerRefusal = ($this->liveRowOnlyWrites[$uuid] ?? null);
+		unset($this->liveRowOnlyWrites[$uuid]);
+		if ($refusal !== null) {
+			$this->liveRowOnlyWrites[$uuid] = $refusal;
+		}
+
+		return $outerRefusal;
+	}//end enterLiveRowOnly()
 
 	/**
 	 * Update ObjectEntity in register+schema table.
@@ -10138,7 +10150,23 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return [];
 		}
 
-		$groups = [];
+		[$groups, $completed] = $this->partitionSoftDeletes(entities: $entities, oldEntities: $oldEntities);
+
+		$completed = array_merge($completed, $this->executeSoftDeleteGroups(groups: $groups));
+
+		return $this->announceSoftDeleted(completed: $completed);
+	}//end softDeleteMultipleObjectEntities()
+
+	/**
+	 * Split a batched soft delete into the entities the hook changed and the ones to delete per table.
+	 *
+	 * @param array                       $entities    The entities to soft-delete.
+	 * @param array<string, ObjectEntity> $oldEntities Pre-delete snapshots keyed by uuid.
+	 *
+	 * @return array{0: array, 1: array} The groups still to be batched, and the deletes already done.
+	 */
+	private function partitionSoftDeletes(array $entities, array $oldEntities): array {
+		$groups    = [];
 		$completed = [];
 		foreach ($entities as $entity) {
 			$item = $this->softDeleteItem(entity: $entity, oldEntities: $oldEntities);
@@ -10146,29 +10174,59 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				continue;
 			}
 
-			if (empty($item['modified']) === false) {
-				// Hook modified the payload — persist via the full-row save so
-				// the modification is not lost by the marker-only batched UPDATE.
-				$entity->setObject(array_merge(($entity->getObject() ?? []), $item['modified']));
-				if ($this->softDeleteSingleFullRow(entity: $entity) === true) {
-					$completed[] = ['entity' => $entity, 'old' => $item['old']];
-				}
-
+			$done = $this->softDeleteModified(entity: $entity, item: $item);
+			if ($done !== null) {
+				$completed = array_merge($completed, $done);
 				continue;
 			}
 
-			$registerId = (int)$entity->getRegister();
-			$schemaId = (int)$entity->getSchema();
-			$groupKey = $registerId . '_' . $schemaId;
-			$groups[$groupKey]['registerId'] = $registerId;
-			$groups[$groupKey]['schemaId'] = $schemaId;
-			$groups[$groupKey]['items'][] = ['entity' => $entity, 'old' => $item['old']];
-		}//end foreach
+			$groups = $this->addToSoftDeleteGroups(groups: $groups, entry: ['entity' => $entity, 'old' => $item['old']]);
+		}
 
-		$completed = array_merge($completed, $this->executeSoftDeleteGroups(groups: $groups));
+		return [$groups, $completed];
+	}//end partitionSoftDeletes()
 
-		return $this->announceSoftDeleted(completed: $completed);
-	}//end softDeleteMultipleObjectEntities()
+	/**
+	 * Persist a soft delete whose hook modified the payload through the full-row save.
+	 *
+	 * The marker-only batched UPDATE would lose the modification.
+	 *
+	 * @param ObjectEntity $entity The entity being soft-deleted.
+	 * @param array        $item   The prepared item (`modified`, `old`).
+	 *
+	 * @return array|null Null when the hook changed nothing, else the completed deletes (none when the save failed).
+	 */
+	private function softDeleteModified(ObjectEntity $entity, array $item): ?array {
+		if (empty($item['modified']) === true) {
+			return null;
+		}
+
+		$entity->setObject(array_merge(($entity->getObject() ?? []), $item['modified']));
+		if ($this->softDeleteSingleFullRow(entity: $entity) === true) {
+			return [['entity' => $entity, 'old' => $item['old']]];
+		}
+
+		return [];
+	}//end softDeleteModified()
+
+	/**
+	 * Add one entity to the per-register+schema groups of a batched soft delete.
+	 *
+	 * @param array $groups The groups so far, keyed by `<register>_<schema>`.
+	 * @param array $entry  The `entity` and its `old` snapshot.
+	 *
+	 * @return array The groups with the entry added.
+	 */
+	private function addToSoftDeleteGroups(array $groups, array $entry): array {
+		$registerId = (int)$entry['entity']->getRegister();
+		$schemaId   = (int)$entry['entity']->getSchema();
+		$groupKey   = $registerId . '_' . $schemaId;
+
+		$groups[$groupKey]['registerId'] = $registerId;
+		$groups[$groupKey]['schemaId']   = $schemaId;
+		$groups[$groupKey]['items'][]    = $entry;
+		return $groups;
+	}//end addToSoftDeleteGroups()
 
 	/**
 	 * Prepare one entity of a batched soft delete and run its pre-save hook.
