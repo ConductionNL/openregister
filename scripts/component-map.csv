@@ -654,7 +654,9 @@ Controller/Support/TaskControllerServices.php,11,Controller,Work,Work/Controller
 Controller/Support/TaskEventsControllerServices.php,16,Controller,Work,Work/Controller/Support/TaskEventsControllerServices.php,0,,Processes
 Controller/Support/TaskPlatform.php,14,Controller,Work,Work/Controller/Support/TaskPlatform.php,0,,Processes
 Controller/Support/TaskWork.php,16,Controller,Work,Work/Controller/Support/TaskWork.php,0,,Processes
+Controller/Support/TaskFailureResponses.php,,Controller,,,0,,Processes
 Controller/Support/TasksControllerServices.php,10,Controller,Work,Work/Controller/Support/TasksControllerServices.php,0,,Processes
+Controller/Support/UserTaskInboxQuery.php,,Controller,,,0,,Processes
 Controller/Support/TasksDomain.php,16,Controller,Work,Work/Controller/Support/TasksDomain.php,0,,Processes
 Controller/Support/TasksPlatform.php,12,Controller,Work,Work/Controller/Support/TasksPlatform.php,0,,Kernel
 Controller/Support/TmloControllerServices.php,10,Controller,Compliance,Compliance/Controller/Support/TmloControllerServices.php,0,,Core

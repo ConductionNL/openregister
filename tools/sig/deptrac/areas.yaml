@@ -4174,7 +4174,11 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/TaskWork[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/TaskFailureResponses[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/TasksControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/UserTaskInboxQuery[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TasksDomain[.]php$'
         - type: directory

@@ -35,6 +35,8 @@ use PHPUnit\Framework\TestCase;
 
 use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(TasksController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\UserTaskInboxQuery::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\TaskFailureResponses::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\TasksControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\TasksDomain::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\TasksPlatform::class)]
