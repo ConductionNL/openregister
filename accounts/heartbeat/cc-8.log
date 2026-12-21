@@ -47,3 +47,4 @@
 2026-12-21T12:23:56Z cc-8 start
 2026-12-21T12:53:44Z cc-8 end perf-learniq items 2 levers built on learniq#3544 (380b48c today groups, a912afe timetable rooms), 2 measured items left PR 3544
 - 2026-12-21T12:53:44Z cc-8 run-end 30m reason:other: two verified perf commits pushed to learniq#3544 (READY, non-draft); the next levers (attendance-record batch needs a RollCallReader split at the phpmd public-method cap; the double pass rewrites ~10 mocked tests; the timetable date window touches 10 callers + 3 goldens) each needs more than the ~15 min left to build, re-measure and verify (the earlier stack set-up took ~15 min of this run), and every priority 0-1 lane is waiting on Ruben/merges lanes:perf-learniq
+2026-12-21T13:24:03Z cc-8 start
