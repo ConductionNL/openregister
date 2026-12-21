@@ -23,3 +23,5 @@
 2026-12-21T03:57:31Z cb-4 end app-openregister green:unknown scenarios:none perf:0 sig:0 (7 PRs unblocked, 5+ still dirty)
 - 2026-12-21T03:57:31Z cb-4 run-end 48m reason:other: scope is openregister only, rest of the dirty PRs need semantic conflict work that did not fit; notes in app-state lanes:app-openregister
 2026-12-21T04:52:58Z cb-4 start
+2026-12-21T05:01:30Z cb-4 end app-buildiq green:main CI queued scenarios:none perf:0 sig:2 units
+- 2026-12-21T05:01:30Z cb-4 run-end 25m reason:other: context budget of this session spent on setup; 2 units done, remaining need public-interface changes lanes:app-buildiq
