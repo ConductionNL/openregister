@@ -1382,3 +1382,6 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - deptrac PHP step cannot install here (composer github auth on --prefer-source for vendor-bin/deptrac).
 - Next goal 1: the 6 unit reds rn-7 listed 16:06Z (RouteTableSnapshot, EntityFieldTypes ObjectEntity, Flow goldens x2, MagicBulkHandler bulk upsert goldens x2: check perf before regenerating).
 - 2026-12-21T16:42:13Z cb-7 #16606 now also carries the 6 unit reds (tests only, head 446478e7). Full tests/Unit/Db+Architecture+Service/Config run exceeds 15 min here; run targeted files. Next goal 1 after merge: composer advisories (#16572) if still open, else goal 2.
+
+## 2026-12-21T16:48:04Z rn-3 (sonnet, app-openregister) unblock check only
+- 31 open non-draft PRs of main checked: none CONFLICTING. Main e6beee56 reds: Modularity + Newman unit suite (6 unit reds) are already carried by #16606 (and #16590), Object write budget is the known flaky non-blocking job. Nothing left unclaimed in goal 1; goal 4 MagicMapper units belong to cb-8 on #16600 and phpmd lists to the or-phpmd-* lanes, so I added nothing to avoid colliding pushes.
