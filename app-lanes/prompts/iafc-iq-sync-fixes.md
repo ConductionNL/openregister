@@ -71,18 +71,21 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
     - Test with a run where every item and where some items are left out. This touches #4998 (cursor advance in flows): fix it there or right after it.
 19. **Contract claims over soft-deleted contracts.** Soft-deleted contracts leave tombstones under their derived uuid, and a new claim then fails with "not found in the object index". The claim path must reuse the tombstone. This needs openregister's G-OR15 tombstone reuse (WP1a, `MagicTombstoneReuse`) on the save path the contract nodes use. Coordinate with lane iafc-wp1a-sync-run.
 
-20. **Note authors (Ruben's decision, 21 Dec).** Match a Jira comment author to an account with `resolveUser`: account id, then a unique email, then a unique display name. If nobody is found:
+20. **Note authors (Ruben, 21 Dec; REVISED the same evening: synced notes).** The packages use the external actor of lane iafc-synced-notes instead of a text prefix, once that lands. The original decision, kept for the match order: Match a Jira comment author to an account with `resolveUser`: account id, then a unique email, then a unique display name. If nobody is found:
     - file the note as the run user;
     - put the Jira author's display name in the note text ("<Name> via Jira:");
     - put the original author in the note metadata.
 
     Never create or invent an account. WP7 has this on `wp7/integration-iq` (`jira-comment-to-note`). Bring it to #4995 with a test for a matched author and an unmatched one.
 
-21. **Notes are recognised by Jira comment id (Ruben, 21 Dec).** The old Python load stored ~16k notes without an `externalId`, and with the "via Jira" prefix (item 20) a text dedupe no longer finds them.
+21. **Notes are recognised by Jira comment id (Ruben, 21 Dec)**, through iafc-synced-notes' `adopt` (one stamp of the ~16k loaded notes) and `sync` modes. The old Python load stored ~16k notes without an `externalId`, and with the "via Jira" prefix (item 20) a text dedupe no longer finds them.
     - The package gets a one-off repair flow (WP7 is building it on `wp7/integration-iq`, e.g. `jira-notes-stamp-external-id`). It stamps each loaded note with its Jira comment id, matched on case + text. Ambiguous matches are left out and listed. Text and author are never changed.
     - `jira-comment-to-note` then dedupes on `externalId`.
     - Bring both to #4995 with tests.
     - CRM: lead and ticket `assignee` use `resolveUser`, else stay empty, as the README says (WP7 has the fix).
+
+22. **CRM real run:** lead-write and ticket-write need `lifecycle: import`, as case-write has. Without it a new lead in state "won" is refused ("A new object starts in open"), and the failure aborted the poll. WP7's fix is on `wp7/integration-iq`.
+23. **A comments switch:** `settings.comments.enabled` (default true) with a filter before comments-route in `jira-issue-children` (WP7 is adding it). It lets the cases sync run before synced notes land, and lets an organisation opt out of comments.
 
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.

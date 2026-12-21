@@ -60,3 +60,5 @@
 2026-12-21T20:58:25Z cb-7 end or-phpmd-size size: 6->0 on touched (#16491 a2dca689b)
 - 2026-12-21T20:58:25Z cb-7 run-end 39m reason:other: lane batch pushed and recorded; the next size class (~15 min each incl. tests) would not finish inside the run lanes:or-phpmd-size
 2026-12-21T21:19:27Z cb-7 start
+2026-12-21T21:36:08Z cb-7 end app-pipelinq green:fixes in #5450 #5476 (await CI) scenarios:2072->2062 perf:0 sig:6 classes
+- 2026-12-21T21:36:08Z cb-7 run-end 17m reason:context-full lanes:app-pipelinq

@@ -51,6 +51,8 @@ openregister branch `feat/flow-engine-sync-readiness-run`, head `c739509bc67`, w
 
 - **G-OR15 on the contract path:** a create over a soft-deleted row failed on integriq's contract save path ("not found in the object index"), so the tombstone reuse does not cover every save path. Make it cover the path `ObjectService`/`saveObject` uses from apps, and test it from an app-style call.
 
+- **A write simulation must validate like the real write** (schema formats such as `user`, lifecycle rules such as "a new object starts in open"). The CRM dry run reported would-create for writes the real run then refused. Run the same validation in `simulate()`, and report a refused write as `failed` with its reason.
+
 ## Traps
 - Don't run php-cs-fixer on existing files.
 - **Goldens:**
