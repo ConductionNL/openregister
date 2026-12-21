@@ -259,6 +259,8 @@ class MagicMapperFolderIdsTest extends TestCase {
 
 		$this->assertCount(1, $logged);
 		$this->assertSame('oc_openregister_table_1_2', $logged[0]['table']);
+		$this->assertSame('org-1', $logged[0]['organisation']);
+		$this->assertSame('Unknown column _folder', $logged[0]['error']);
 	}//end testAFailingTableFailsTheMeasurementAndIsLogged()
 
 	/**

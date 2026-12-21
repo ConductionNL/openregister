@@ -7649,49 +7649,18 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function findFolderIdsByOrganisation(string $organisationUuid): array {
-		$organisationCol = 't.' . self::METADATA_PREFIX . 'organisation';
-		$folderCol = 't.' . self::METADATA_PREFIX . 'folder';
-		$deletedCol = 't.' . self::METADATA_PREFIX . 'deleted';
 		$folderIds = [];
 		$failed    = [];
 
 		foreach (array_keys($this->discoverMagicTables()) as $fullTableName) {
-			$bareTableName = substr($fullTableName, strlen($this->getTablePrefix()));
-			try {
-				$qb = $this->db->getQueryBuilder();
-				$qb->selectDistinct($folderCol)
-					->from($bareTableName, 't')
-					->where($qb->expr()->eq($organisationCol, $qb->createNamedParameter($organisationUuid)))
-					->andWhere($qb->expr()->isNotNull($folderCol))
-					->andWhere($qb->expr()->isNull($deletedCol));
-				$result = $qb->executeQuery();
-				while (($folder = $result->fetchOne()) !== false) {
-					if (is_numeric($folder) === true) {
-						$folderIds[(int)$folder] = true;
-					}
-				}
-
-				$result->closeCursor();
-			} catch (\Exception $e) {
-				// 🔴 NEVER SKIPPED IN SILENCE. A table that fails (a missing
-				// _folder/_organisation column, a lock, a timeout) drops its folders
-				// from the sum, and the caller would show a measured-looking number
-				// that is too low. The service contract is "a figure that cannot be
-				// measured is null, never 0", so this fails after the scan, naming
-				// every table it could not read.
-				$this->logger->warning(
-					message: '[MagicMapper] findFolderIdsByOrganisation: could not read a table',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'table' => $fullTableName,
-						'organisation' => $organisationUuid,
-						'error' => $e->getMessage(),
-					]
-				);
+			$found = $this->organisationFolderIdsOfTable(fullTableName: $fullTableName, organisationUuid: $organisationUuid);
+			if ($found === null) {
 				$failed[] = $fullTableName;
-			}//end try
-		}//end foreach
+				continue;
+			}
+
+			$folderIds += array_fill_keys($found, true);
+		}
 
 		if ($failed !== []) {
 			throw new RuntimeException(
@@ -7701,6 +7670,83 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return array_keys($folderIds);
 	}//end findFolderIdsByOrganisation()
+
+	/**
+	 * The numeric folder ids of one organisation's live rows in one magic table.
+	 *
+	 * NEVER SKIPPED IN SILENCE. A table that fails (a missing _folder/_organisation
+	 * column, a lock, a timeout) drops its folders from the sum, and the caller
+	 * would show a measured-looking number that is too low. The service contract
+	 * is "a figure that cannot be measured is null, never 0", so the caller fails
+	 * after the scan, naming every table this returned null for.
+	 *
+	 * @param string $fullTableName    The magic table, with prefix.
+	 * @param string $organisationUuid The organisation uuid.
+	 *
+	 * @return list<int>|null The folder ids, or null when the table could not be read (logged).
+	 *
+	 * @spec openspec/specs/organisation-usage-measured/spec.md
+	 */
+	private function organisationFolderIdsOfTable(string $fullTableName, string $organisationUuid): ?array {
+		try {
+			return $this->queryOrganisationFolderIds(
+				bareTableName: substr($fullTableName, strlen($this->getTablePrefix())),
+				organisationUuid: $organisationUuid
+			);
+		} catch (\Exception $e) {
+			$this->logUnreadableFolderTable(
+				context: ['table' => $fullTableName, 'organisation' => $organisationUuid, 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end organisationFolderIdsOfTable()
+
+	/**
+	 * Read the distinct numeric folder ids of an organisation's live rows in one table.
+	 *
+	 * @param string $bareTableName    The magic table, without prefix.
+	 * @param string $organisationUuid The organisation uuid.
+	 *
+	 * @return list<int> The folder ids.
+	 *
+	 * @spec openspec/specs/organisation-usage-measured/spec.md
+	 */
+	private function queryOrganisationFolderIds(string $bareTableName, string $organisationUuid): array {
+		$organisationCol = 't.' . self::METADATA_PREFIX . 'organisation';
+		$folderCol       = 't.' . self::METADATA_PREFIX . 'folder';
+		$qb              = $this->db->getQueryBuilder();
+		$qb->selectDistinct($folderCol)
+			->from($bareTableName, 't')
+			->where($qb->expr()->eq($organisationCol, $qb->createNamedParameter($organisationUuid)))
+			->andWhere($qb->expr()->isNotNull($folderCol))
+			->andWhere($qb->expr()->isNull('t.' . self::METADATA_PREFIX . 'deleted'));
+		$result = $qb->executeQuery();
+		$ids    = [];
+		while (($folder = $result->fetchOne()) !== false) {
+			if (is_numeric($folder) === true) {
+				$ids[] = (int)$folder;
+			}
+		}
+
+		$result->closeCursor();
+		return $ids;
+	}//end queryOrganisationFolderIds()
+
+	/**
+	 * Log a magic table whose organisation folders could not be read.
+	 *
+	 * @param array $context The table, organisation and error.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/organisation-usage-measured/spec.md
+	 */
+	private function logUnreadableFolderTable(array $context): void {
+		$this->logger->warning(
+			message: '[MagicMapper] findFolderIdsByOrganisation: could not read a table',
+			context: ['file' => __FILE__, 'line' => __LINE__] + $context
+		);
+	}//end logUnreadableFolderTable()
 
 	/**
 	 * The stored folder file id of each live object, by uuid, across the live magic tables.
