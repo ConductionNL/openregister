@@ -334,3 +334,4 @@
 - Goal 1: main has no failed checks (35 success, 17 skipped); open PRs #1408 promotion, #1297 dependabot, none conflicting.
 - Goal 4: floor check on feature/test-coverage PASS (all dimensions at or above floor).
 - Goal 2: gate-19 lists 37 uncovered scenarios. Checked setting-management, notifications and hermiq-ai-tooling ones: each needs a live stack, OpenRegister calculations or another app's runtime (or is spec drift), so no honest phpunit link exists. No code changed.
+2026-12-21T16:40:54Z rn-2 (sonnet) larpinq no-op, main green, spec drift only; moved to thematiq
