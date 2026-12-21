@@ -410,7 +410,8 @@
             "returned": [
                 "path",
                 "as",
-                "keepRecord"
+                "keepRecord",
+                "keep"
             ]
         },
         "configForm": {
@@ -432,7 +433,7 @@
                     "key": "keepRecord",
                     "label": "Keep the rest of the item",
                     "type": "boolean",
-                    "help": "On by default: each new item also carries the fields of the item it came from."
+                    "help": "On by default: each new item also carries the fields of the item it came from, without the list itself."
                 }
             ]
         },
