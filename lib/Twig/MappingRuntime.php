@@ -152,6 +152,19 @@ class MappingRuntime implements RuntimeExtensionInterface {
 	}//end b64dec()
 
 	/**
+	 * Returns its argument, so a rule that is one `structured()` call keeps the value's native type.
+	 *
+	 * @param mixed $value Any value.
+	 *
+	 * @return mixed The same value.
+	 *
+	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+	 */
+	public function structured(mixed $value): mixed {
+		return $value;
+	}//end structured()
+
+	/**
 	 * Decodes a JSON string to an array.
 	 *
 	 * @param string $input The JSON string input.
