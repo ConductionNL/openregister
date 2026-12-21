@@ -1318,6 +1318,7 @@ Files/Service/File/ManualEntityContext.php,14,Files,Files,Files/Service/File/Man
 Files/Service/File/ManualEntityRequest.php,27,Files,Files,Files/Service/File/ManualEntityRequest.php,0,,Files
 Files/Service/File/ManualEntityResult.php,15,Files,Files,Files/Service/File/ManualEntityResult.php,0,477,Files
 Files/Service/File/ManualEntityService.php,288,Files,Files,Files/Service/File/ManualEntityService.php,0,71,Files
+Files/Service/File/ManualEntityFileAccess.php,,Files,,,,,Files
 Files/Service/File/ObjectFileAccess.php,197,Files,Files,Files/Service/File/ObjectFileAccess.php,0,,Files
 Files/Service/File/ObjectFileMigration.php,226,Files,Files,Files/Service/File/ObjectFileMigration.php,0,,Files
 Files/Service/File/ObjectFileShareReowner.php,24,Files,Files,Files/Service/File/ObjectFileShareReowner.php,0,,Files

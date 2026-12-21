@@ -46,8 +46,6 @@ use OCA\OpenRegister\Exception\ChunkMatcherException;
 use OCA\OpenRegister\Exception\ManualEntityException;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Service\Anonymisation\PersonCapacity;
-use OCP\Files\File as NcFile;
-use OCP\Files\IRootFolder;
 use OCP\IDBConnection;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
@@ -127,11 +125,11 @@ class ManualEntityService {
 	private readonly AuditRowInsertInterface $auditTrailMapper;
 
 	/**
-	 * Nextcloud root folder (for file-write access check).
+	 * Decides whether the actor may write the file.
 	 *
-	 * @var IRootFolder
+	 * @var ManualEntityFileAccess
 	 */
-	private readonly IRootFolder $rootFolder;
+	private readonly ManualEntityFileAccess $fileAccess;
 
 	/**
 	 * Connection for explicit transaction control.
@@ -185,12 +183,12 @@ class ManualEntityService {
 		$this->chunkMapper = $catalogue->chunkMapper;
 		$this->matcher = $catalogue->matcher;
 		$this->auditTrailMapper = $recording->auditTrailMapper;
-		$this->rootFolder = $recording->rootFolder;
 		$this->db = $recording->db;
 		$this->recording = $recording;
 		$this->logger = $context->logger;
 		$this->entityOrganisation = $context->entityOrganisation;
 		$this->personCapacity = $context->personCapacity;
+		$this->fileAccess = new ManualEntityFileAccess(recording: $recording, logger: $context->logger);
 	}//end __construct()
 
 	/**
@@ -220,7 +218,7 @@ class ManualEntityService {
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function addManualEntity(ManualEntityRequest $request): ManualEntityResult {
-		$this->assertFileWriteAccess(request: $request);
+		$this->fileAccess->assertFileWriteAccess(request: $request);
 
 		// Run the matcher BEFORE opening the transaction: a regex compile
 		// failure aborts the operation without any DB writes to roll back.
@@ -397,7 +395,7 @@ class ManualEntityService {
 	private function transactionFailure(ManualEntityRequest $request, Throwable $error): ManualEntityException {
 		$this->logger->error(
 			'[ManualEntityService] Transactional manual-entity write failed; rolled back',
-			['file' => __FILE__, 'line' => __LINE__] + $this->actorFields(request: $request) + self::errorFields(error: $error)
+			['file' => __FILE__, 'line' => __LINE__] + $this->fileAccess->actorFields(request: $request) + self::errorFields(error: $error)
 		);
 
 		return new ManualEntityException(
@@ -424,226 +422,15 @@ class ManualEntityService {
 
 	}//end errorFields()
 
-	/**
-	 * Whether the file belongs to an object the actor may read and update.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 *
-	 * @return bool True when the object's rules let the actor change it.
-	 *
-	 * @throws ManualEntityException When the object may be read but not updated.
-	 */
-	private function objectFileWritable(ManualEntityRequest $request): bool {
-		$object = $this->readableOwningObject(request: $request);
-		if ($object === null) {
-			return false;
-		}
 
-		if ($this->recording->objectFileAccess->mayUpdate(object: $object) === false) {
-			throw $this->writeDenied(request: $request, node: null);
-		}
 
-		return true;
-	}//end objectFileWritable()
 
-	/**
-	 * The object the file belongs to, when the actor may read it.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 *
-	 * @return object|null The owning object; null when there is none, the actor may not read it,
-	 *                     or the owner lookup is not wired.
-	 *
-	 * @throws ManualEntityException When the owner lookup fails.
-	 */
-	private function readableOwningObject(ManualEntityRequest $request): ?object {
-		$object = $this->owningObject(request: $request);
-		if ($object === null || $this->recording->objectFileAccess->mayRead(object: $object) === false) {
-			return null;
-		}
 
-		return $object;
-	}//end readableOwningObject()
 
-	/**
-	 * The object the file belongs to.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 *
-	 * @return object|null The owning object; null when there is none or the owner lookup or
-	 *                     the object's access rule is not wired.
-	 *
-	 * @throws ManualEntityException When the owner lookup fails.
-	 */
-	private function owningObject(ManualEntityRequest $request): ?object {
-		$owners = $this->recording->fileOwners;
-		if ($owners === null || $this->recording->objectFileAccess === null) {
-			return null;
-		}
 
-		try {
-			return $owners->objectOwningFile(fileId: $request->fileId);
-		} catch (Throwable $e) {
-			throw $this->lookupFailure(request: $request, error: $e);
-		}
-	}//end owningObject()
 
-	/**
-	 * Verify the acting user can write the target file.
-	 *
-	 * Mirrors `EntityRelationsController::canWriteFile`: the file MUST
-	 * be reachable in the actor's user-folder and `isUpdateable()`
-	 * MUST return true, or belong to an object the actor may update.
-	 * Denial is reported as a 403 by the controller.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input: the Nextcloud file id and the acting user.
-	 *
-	 * @return void
-	 *
-	 * @throws ManualEntityException When the file does not exist for the actor or is read-only.
-	 */
-	private function assertFileWriteAccess(ManualEntityRequest $request): void {
-		$nodes = $this->actorNodes(request: $request);
 
-		// An object's file sits in the openregister account's home, never in
-		// the actor's tree: the object's read and update rules decide it.
-		if (empty($nodes) === true && $this->objectFileWritable(request: $request) === true) {
-			return;
-		}
 
-		if (empty($nodes) === true) {
-			// No node visible to the actor. Per the spec a write-blocked
-			// actor and a missing file are indistinguishable from the
-			// operator's perspective (no oracle); the FILE_NOT_EXTRACTED
-			// reason is the closest semantic match because either way
-			// there's nothing the operator can do without write access
-			// / re-extraction.
-			throw $this->notVisible(request: $request);
-		}
-
-		$node = $nodes[0];
-		if (($node instanceof NcFile) === false || $node->isUpdateable() === false) {
-			// Read-only access. REASON_FORBIDDEN is the type-checked signal
-			// the controller maps to HTTP 403 (vs the default 500 for
-			// REASON_INTERNAL_ERROR).
-			throw $this->writeDenied(request: $request, node: $node);
-		}
-
-	}//end assertFileWriteAccess()
-
-	/**
-	 * The nodes with the file's id in the actor's user folder.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 *
-	 * @return array The nodes found; empty when the actor cannot see the file.
-	 *
-	 * @throws ManualEntityException When the lookup itself fails.
-	 */
-	private function actorNodes(ManualEntityRequest $request): array {
-		try {
-			$userFolder = $this->rootFolder->getUserFolder($request->actor->getUID());
-			return $userFolder->getById($request->fileId);
-		} catch (Throwable $e) {
-			throw $this->lookupFailure(request: $request, error: $e);
-		}
-
-	}//end actorNodes()
-
-	/**
-	 * Log a failed file lookup and wrap it as an internal error.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 * @param Throwable           $error   The lookup failure.
-	 *
-	 * @return ManualEntityException The exception to throw.
-	 */
-	private function lookupFailure(ManualEntityRequest $request, Throwable $error): ManualEntityException {
-		$this->logger->warning(
-			'[ManualEntityService] File lookup raised exception',
-			['file' => __FILE__, 'line' => __LINE__] + $this->actorFields(request: $request) + ['error' => $error->getMessage()]
-		);
-		return new ManualEntityException(
-			reason: ManualEntityException::REASON_INTERNAL_ERROR,
-			message: 'File lookup failed: ' . $error->getMessage(),
-			previous: $error
-		);
-
-	}//end lookupFailure()
-
-	/**
-	 * Log a file the actor cannot see and refuse it as not extracted.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 *
-	 * @return ManualEntityException The exception to throw.
-	 */
-	private function notVisible(ManualEntityRequest $request): ManualEntityException {
-		$this->logger->info(
-			'[ManualEntityService] File not visible to actor',
-			['file' => __FILE__, 'line' => __LINE__] + $this->actorFields(request: $request)
-		);
-		return new ManualEntityException(
-			reason: ManualEntityException::REASON_FILE_NOT_EXTRACTED,
-			message: sprintf('File %d is not accessible to the acting user.', $request->fileId)
-		);
-
-	}//end notVisible()
-
-	/**
-	 * Log a node the actor may not write and refuse it as forbidden.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 * @param mixed               $node    The first node found: not a file, or a read-only file.
-	 *
-	 * @return ManualEntityException The exception to throw.
-	 */
-	private function writeDenied(ManualEntityRequest $request, mixed $node): ManualEntityException {
-		$this->logger->info(
-			'[ManualEntityService] Write-access denied on target file',
-			['file' => __FILE__, 'line' => __LINE__] + $this->actorFields(request: $request) + [
-				'isFile' => ($node instanceof NcFile),
-				'isUpdateable' => self::isUpdateableFile(node: $node),
-			]
-		);
-		return new ManualEntityException(
-			reason: ManualEntityException::REASON_FORBIDDEN,
-			message: 'write access to file required'
-		);
-
-	}//end writeDenied()
-
-	/**
-	 * Whether the node is a file the actor may update.
-	 *
-	 * @param mixed $node The node.
-	 *
-	 * @return bool
-	 */
-	private static function isUpdateableFile(mixed $node): bool {
-		$isUpdateable = false;
-		if ($node instanceof NcFile) {
-			$isUpdateable = $node->isUpdateable();
-		}
-
-		return $isUpdateable;
-
-	}//end isUpdateableFile()
-
-	/**
-	 * The file id and acting user the access log lines carry.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 *
-	 * @return array{fileId: int, actor: string}
-	 */
-	private function actorFields(ManualEntityRequest $request): array {
-		return [
-			'fileId' => $request->fileId,
-			'actor' => $request->actor->getUID(),
-		];
-
-	}//end actorFields()
 
 	/**
 	 * Find an existing catalogue row by (value, type) or create a new one.
