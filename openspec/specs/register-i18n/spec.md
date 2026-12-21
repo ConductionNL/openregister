@@ -345,6 +345,7 @@ Data import and export operations (CSV, Excel, JSON, XML) MUST handle translatab
 - **WHEN** the user exports to CSV format
 - **THEN** the CSV SHALL contain separate columns: `omschrijving_nl`, `omschrijving_en`
 - **AND** each column SHALL contain the respective language's value
+- @e2e exclude engine behaviour with no screen of its own (CSV codec); asserted by tests/Unit/Service/Translation/TranslationCsvCodecGoldenTest.php::testCsvExportFlattensTranslationsToColumns (phpunit)
 
 #### Scenario: JSON import with translations
 - **GIVEN** a JSON file containing `[{"omschrijving": {"nl": "Paspoort aanvragen", "en": "Passport application"}}]`
@@ -357,6 +358,7 @@ Data import and export operations (CSV, Excel, JSON, XML) MUST handle translatab
 - **WHEN** the user imports this file into a schema where `naam` is translatable
 - **THEN** the importer SHALL detect the `_nl` and `_en` suffixes and construct the language-keyed object `{"naam": {"nl": "...", "en": "..."}}`
 - **AND** `code` (non-translatable) SHALL be imported as a simple value
+- @e2e exclude engine behaviour with no screen of its own (CSV codec); asserted by tests/Unit/Service/Translation/TranslationCsvCodecGoldenTest.php::testCsvImportWithLanguageColumns (phpunit)
 
 #### Scenario: Export in single language
 - **GIVEN** an export request with header `Accept-Language: en`
