@@ -6038,7 +6038,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/AuditTombstoneLedgerInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/AuditTrailAttributionFactories[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/AuditTrailCollaborators[.]php$'
+        - type: directory
+          value: 'lib/Service/Audit/AuditTrailContainerReads[.]php$'
         - type: directory
           value: 'lib/Service/Audit/AuditTrailExport[.]php$'
         - type: directory

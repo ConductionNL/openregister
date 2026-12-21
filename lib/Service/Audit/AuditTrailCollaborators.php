@@ -23,12 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\ElevationAttributionInterface;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\TransitionInFlightInterface;
-use OCA\OpenRegister\Service\AuditRetentionResolver;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
-use Throwable;
 
 /**
  * Builds the helpers the audit-trail mapper runs on every row it writes.
@@ -45,6 +41,9 @@ use Throwable;
  * shared instance; the others under the same container id as before.
  *
  * Types only: what is attributed, merged or recorded stays with the caller.
+ *
+ * The fresh builds sit in AuditTrailAttributionFactories and the container
+ * reads in AuditTrailContainerReads; both are built here with new.
  */
 final class AuditTrailCollaborators {
 
@@ -56,7 +55,7 @@ final class AuditTrailCollaborators {
 	 * @return PurposeAttributionInterface
 	 */
 	public static function purposeAttribution(ContainerInterface $container): PurposeAttributionInterface {
-		return new PurposeAttribution(container: $container);
+		return (new AuditTrailAttributionFactories())->purposeAttribution(container: $container);
 	}//end purposeAttribution()
 
 	/**
@@ -67,7 +66,7 @@ final class AuditTrailCollaborators {
 	 * @return TokenAttributionInterface
 	 */
 	public static function tokenAttribution(ContainerInterface $container): TokenAttributionInterface {
-		return new TokenAttribution(container: $container);
+		return (new AuditTrailAttributionFactories())->tokenAttribution(container: $container);
 	}//end tokenAttribution()
 
 	/**
@@ -76,7 +75,7 @@ final class AuditTrailCollaborators {
 	 * @return OrganisationContextAttributionInterface
 	 */
 	public static function organisationContextAttribution(): OrganisationContextAttributionInterface {
-		return new OrganisationContextAttribution();
+		return (new AuditTrailAttributionFactories())->organisationContextAttribution();
 	}//end organisationContextAttribution()
 
 	/**
@@ -96,7 +95,7 @@ final class AuditTrailCollaborators {
 	 * @return AuditAggregationServiceInterface
 	 */
 	public static function aggregation(IAppConfig $appConfig): AuditAggregationServiceInterface {
-		return new AuditAggregationService(appConfig: $appConfig);
+		return (new AuditTrailAttributionFactories())->aggregation(appConfig: $appConfig);
 	}//end aggregation()
 
 	/**
@@ -112,11 +111,7 @@ final class AuditTrailCollaborators {
 	 * @return array{elevatedBy: string, triggeredBy: string|null, runAs: string}|null The attribution.
 	 */
 	public static function elevationAttribution(ContainerInterface $container, AuditTrail $row): ?array {
-		try {
-			return $container->get(ElevationAttributionInterface::class)->attributionFor(row: $row);
-		} catch (Throwable) {
-			return null;
-		}
+		return (new AuditTrailContainerReads())->elevationAttribution(container: $container, row: $row);
 	}//end elevationAttribution()
 
 	/**
@@ -127,7 +122,7 @@ final class AuditTrailCollaborators {
 	 * @return mixed The shared AuditRetentionResolverInterface instance.
 	 */
 	public static function retentionResolverFrom(ContainerInterface $container): mixed {
-		return $container->get(AuditRetentionResolver::class);
+		return (new AuditTrailContainerReads())->retentionResolverFrom(container: $container);
 	}//end retentionResolverFrom()
 
 	/**
@@ -138,7 +133,7 @@ final class AuditTrailCollaborators {
 	 * @return mixed The shared TransitionInFlightInterface instance (the lifecycle action context).
 	 */
 	public static function lifecycleActionContextFrom(ContainerInterface $container): mixed {
-		return $container->get(TransitionInFlightInterface::class);
+		return (new AuditTrailContainerReads())->lifecycleActionContextFrom(container: $container);
 	}//end lifecycleActionContextFrom()
 
 	/**
@@ -151,6 +146,6 @@ final class AuditTrailCollaborators {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public static function offEdgeMarksFrom(ContainerInterface $container): mixed {
-		return $container->get(\OCA\OpenRegister\Kernel\Contracts\LifecycleOffEdgeMarksInterface::class);
+		return (new AuditTrailContainerReads())->offEdgeMarksFrom(container: $container);
 	}//end offEdgeMarksFrom()
 }//end class

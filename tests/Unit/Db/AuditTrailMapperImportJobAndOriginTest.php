@@ -47,6 +47,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AuditCategory
  * @uses   \OCA\OpenRegister\Service\Audit\AuditRowAttribution
  * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
+ * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories
+ * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailContainerReads
  * @uses   \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
  * @uses   \OCA\OpenRegister\Service\Audit\PurposeAttribution
  * @uses   \OCA\OpenRegister\Service\Audit\TokenAttribution
