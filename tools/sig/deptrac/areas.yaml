@@ -2896,6 +2896,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/ObjectSource/OrganisationPublication[.]php$'
         - type: directory
+          value: 'lib/Service/ObjectSource/OrganisationSourceAccess[.]php$'
+        - type: directory
           value: 'lib/Service/ObjectSource/ReadsRowsById[.]php$'
         - type: directory
           value: 'lib/Service/ObjectSource/TablesCatalogueInterface[.]php$'

@@ -1464,6 +1464,7 @@ components:
       - ".*/lib/Service/ObjectSource/OrganisationActingUser[.]php"
       - ".*/lib/Service/ObjectSource/OrganisationObjectSourceProvider[.]php"
       - ".*/lib/Service/ObjectSource/OrganisationPublication[.]php"
+      - ".*/lib/Service/ObjectSource/OrganisationSourceAccess[.]php"
       - ".*/lib/Service/ObjectSource/ReadsRowsById[.]php"
       - ".*/lib/Service/ObjectSource/TablesCatalogueInterface[.]php"
       - ".*/lib/Service/ObjectSource/TablesCell[.]php"

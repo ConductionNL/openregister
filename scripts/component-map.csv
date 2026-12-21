@@ -3327,6 +3327,7 @@ Service/ObjectSource/ObjectSourceRegistry.php,40,Service,Service,Service/ObjectS
 Service/ObjectSource/SourcedObjectBinding.php,,Service,,,,,Kernel
 Service/ObjectSource/SourcedTable.php,,Service,,,,,Kernel
 Service/ObjectSource/OrganisationObjectSourceProvider.php,220,Service,Service,Service/ObjectSource/OrganisationObjectSourceProvider.php,0,,Core
+Service/ObjectSource/OrganisationSourceAccess.php,,Service,,,,,Core
 Service/ObjectSource/OrganisationPublication.php,45,Service,Service,Service/ObjectSource/OrganisationPublication.php,0,,Core
 Service/ObjectSource/TablesColumnMapper.php,217,Service,Service,Service/ObjectSource/TablesColumnMapper.php,0,,Core
 Service/ObjectSource/TablesObjectSourceProvider.php,162,Service,Service,Service/ObjectSource/TablesObjectSourceProvider.php,0,,Core
