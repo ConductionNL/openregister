@@ -54,3 +54,5 @@
 2026-12-21T19:18:03Z cb-5 end app-openregister green:n/a scenarios:- perf:0 sig:3 units
 - 2026-12-21T19:18:10Z cb-5 run-end 13m reason:other: openregister composer install took ~20 min, one batch pushed; remaining units need value objects lanes:app-openregister
 2026-12-21T20:07:23Z cb-5 start
+2026-12-21T20:10:49Z cb-5 end app-decidiq green:unchecked scenarios:- perf:0 sig:4 units (#3158)
+- 2026-12-21T20:10:49Z cb-5 run-end 33m reason:other: bookkeeping stop, one batch pushed (#3158) lanes:app-decidiq
