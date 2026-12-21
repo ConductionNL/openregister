@@ -6,3 +6,4 @@
 - 2026-12-21T09:30:35Z dd-6 run-end 42m reason:other: four size classes split and pushed to #16491 (5 -> 0); at 42m the next class (BulkJobsController/PartyService, ~10 min each with arch checks) would not finish before the 45-min mark, so released with the next candidates listed lanes:or-phpmd-size(#16491 81922613, size 5->0)
 2026-12-21T09:48:47Z dd-6 start
 2026-12-21T09:50:30Z dd-6 end launchpad-budget-red-1219 #4573 READY (budget RED->PASS, first-paint 304/300)
+2026-12-21T09:50:50Z dd-6 start cov-shillinq-n-z
