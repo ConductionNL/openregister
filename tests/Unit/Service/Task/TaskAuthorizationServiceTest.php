@@ -410,4 +410,48 @@ class TaskAuthorizationServiceTest extends TestCase {
 		$this->assertSame('admitted', $decisions['callback']['complete/alice']);
 		$this->assertSame('refused', $decisions['callback']['complete/mallory']);
 	}//end testAKindRefusesTheSameCallers()
+	/**
+	 * A decision action confers no authority (authorization half): greta was
+	 * notified while in the candidate group, then removed from it. Invoking
+	 * the decision (complete, the verb the notification's POST names) or
+	 * claiming is then refused by the same rule any other surface meets;
+	 * holding the notification changes nothing. That the refused verb leaves
+	 * the task unchanged and audits the denial is
+	 * TaskServiceTest::testADenialIsAuditedAndStillDenies.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-a-decision-action-confers-no-authority
+	 */
+	public function testARemovedPoolMemberIsRefusedTheDecision(): void {
+		$member  = true;
+		$manager = $this->createMock(IGroupManager::class);
+		$manager->method('isAdmin')->willReturn(false);
+		$manager->method('groupExists')->willReturn(true);
+		$manager->method('isInGroup')->willReturnCallback(
+			static function (string $uid, string $gid) use (&$member): bool {
+				return $member === true && $uid === 'greta' && $gid === 'reviewers';
+			}
+		);
+		$service = new TaskAuthorizationService(groupManager: $manager);
+
+		$task = new Task();
+		$task->setUuid('t-pool');
+		$task->setState(Task::STATE_ACTIVE);
+		$task->setPerformerType(Task::PERFORMER_GROUP);
+		$task->setCandidateGroups(['reviewers']);
+		$service->assertMay(act: new TaskAct(verb: 'claim', actor: 'greta'), task: $task);
+
+		$member  = false;
+		$refused = [];
+		foreach (['complete', 'claim'] as $verb) {
+			try {
+				$service->assertMay(act: new TaskAct(verb: $verb, actor: 'greta'), task: $task);
+			} catch (TaskAccessDeniedException) {
+				$refused[] = $verb;
+			}
+		}
+
+		$this->assertSame(['complete', 'claim'], $refused);
+	}//end testARemovedPoolMemberIsRefusedTheDecision()
 }//end class

@@ -142,6 +142,7 @@ At most two decision actions SHALL be offered on one notification.
 - **THEN** the call MUST be denied
 - **AND** the task state MUST be unchanged
 - **AND** the denial MUST be recorded in the task audit
+- @e2e exclude authorization and audit logic with no screen of its own; asserted by phpunit:Service\Task\TaskAuthorizationServiceTest::testARemovedPoolMemberIsRefusedTheDecision, phpunit:Service\Task\TaskServiceTest::testADenialIsAuditedAndStillDenies and phpunit:Service\Notification\TaskVerbActionTest::testApproveIsAPostToTheVerbRouteAndRejectAGetToTheForm
 
 #### Scenario: A rejection collects its mandatory comment
 
@@ -151,6 +152,7 @@ At most two decision actions SHALL be offered on one notification.
 - **THEN** the task MUST NOT be completed by that invocation alone
 - **AND** the recipient MUST be taken to the surface that collects the
   comment
+- @e2e exclude notification action contract with no screen of its own; asserted by phpunit:Service\Notification\TaskVerbActionTest::testApproveIsAPostToTheVerbRouteAndRejectAGetToTheForm
 
 ### Requirement: A notification for an answered task is withdrawn
 
