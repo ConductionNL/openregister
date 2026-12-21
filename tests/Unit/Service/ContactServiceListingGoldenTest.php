@@ -36,6 +36,8 @@ use Throwable;
  * Run with UPDATE_GOLDEN=1 to re-record.
  *
  * @covers \OCA\OpenRegister\Service\ContactService
+ * @covers \OCA\OpenRegister\Service\ContactLinkRows
+ * @covers \OCA\OpenRegister\Service\ContactCardCreation
  * @uses   \OCA\OpenRegister\Db\ContactLink
  * @uses \OCA\OpenRegister\Db\ContactLink\ContactLinkJson
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson

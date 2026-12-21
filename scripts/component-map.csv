@@ -2417,6 +2417,8 @@ Service/Consumer/RsaJwsVerifier.php,65,Service,Integrations,Integrations/Service
 Service/ContactMatchQuery.php,66,Service,Work,Work/Service/ContactMatchQuery.php,0,,Processes
 Service/ContactMatchingService.php,388,Service,Work,Work/Service/ContactMatchingService.php,0,41,Processes
 Service/ContactService.php,480,Service,Integrations,Integrations/Service/ContactService.php,2,,Integrations
+Service/ContactLinkRows.php,,Service,,,,,Integrations
+Service/ContactCardCreation.php,,Service,,,,,Integrations
 Service/ContentScanService.php,198,Service,Compliance,Compliance/Service/ContentScanService.php,58,,Compliance
 Service/ContractBindings.php,96,Service,Configuration,Configuration/Service/ContractBindings.php,0,,Configuration
 Service/CospendLinkService.php,365,Service,Integrations,Integrations/Service/CospendLinkService.php,0,,Integrations

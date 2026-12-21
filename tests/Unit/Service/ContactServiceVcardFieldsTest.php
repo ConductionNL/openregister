@@ -17,7 +17,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use ReflectionMethod;
+use ReflectionProperty;
 use RuntimeException;
 
 /**
@@ -28,6 +28,8 @@ use RuntimeException;
  * service derives from it are pinned exactly.
  *
  * @covers \OCA\OpenRegister\Service\ContactService
+ * @covers \OCA\OpenRegister\Service\ContactLinkRows
+ * @covers \OCA\OpenRegister\Service\ContactCardCreation
  * @uses \OCA\OpenRegister\Db\ContactLink
  * @uses \OCA\OpenRegister\Service\ContactCardRef
  * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
@@ -100,9 +102,9 @@ class ContactServiceVcardFieldsTest extends TestCase {
 			$link->setContactUri($contactUri);
 		}
 
-		$card = (new ReflectionMethod(ContactService::class, 'cardRefOf'))->invoke($service, $link);
-		$method = new ReflectionMethod(ContactService::class, 'extractVcardFields');
-		$actual = $method->invoke($service, $card, $contactUid);
+		$rows = (new ReflectionProperty(ContactService::class, 'rows'))->getValue($service);
+		$card = $rows->cardRefOf($link);
+		$actual = $rows->extractVcardFields($card, $contactUid);
 
 		$this->assertSame($expected, $actual);
 	}//end testExtractVcardFields()

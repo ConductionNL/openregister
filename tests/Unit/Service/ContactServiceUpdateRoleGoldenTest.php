@@ -26,6 +26,8 @@ use Throwable;
  * warning, the mapper update and what escapes, in call order.
  *
  * @covers \OCA\OpenRegister\Service\ContactService
+ * @covers \OCA\OpenRegister\Service\ContactLinkRows
+ * @covers \OCA\OpenRegister\Service\ContactCardCreation
  * @uses   \OCA\OpenRegister\Db\ContactLink
  * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
  */

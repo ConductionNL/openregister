@@ -26,6 +26,8 @@ use Throwable;
  * logged warning with its context, and the link-row delete, in call order.
  *
  * @covers \OCA\OpenRegister\Service\ContactService
+ * @covers \OCA\OpenRegister\Service\ContactLinkRows
+ * @covers \OCA\OpenRegister\Service\ContactCardCreation
  * @uses   \OCA\OpenRegister\Db\ContactLink
  * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
  */

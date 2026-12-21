@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\ContactPlacement;
  * The linkedAt timestamp is replaced by a fixed marker before comparing.
  *
  * @covers \OCA\OpenRegister\Service\ContactService
+ * @covers \OCA\OpenRegister\Service\ContactLinkRows
+ * @covers \OCA\OpenRegister\Service\ContactCardCreation
  * @uses   \OCA\OpenRegister\Db\ContactLink
  * @uses \OCA\OpenRegister\Db\ContactLink\ContactLinkJson
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
