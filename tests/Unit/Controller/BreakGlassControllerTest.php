@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
+use OCA\OpenRegister\Service\Rbac\BreakGlassRecordFinder;
 use OCA\OpenRegister\Service\Rbac\BreakGlassService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
@@ -45,6 +46,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Controller\BreakGlassController
  * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+ * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassRecordFinder
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
@@ -112,9 +114,7 @@ class BreakGlassControllerTest extends TestCase {
 
 		return new BreakGlassController(
 			request: $request,
-			registers: $registers,
-			schemas: $schemas,
-			objects: $this->objects,
+			records: new BreakGlassRecordFinder(registers: $registers, schemas: $schemas, objects: $this->objects),
 			breakGlass: $this->service,
 			logger: new NullLogger()
 		);
