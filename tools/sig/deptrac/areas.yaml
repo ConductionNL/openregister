@@ -5744,6 +5744,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/BaseImportHistory[.]php$'
         - type: directory
+          value: 'lib/Service/Import/BaseImportJobRecord[.]php$'
+        - type: directory
           value: 'lib/Service/Import/BaseImportOptions[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseImportPass[.]php$'
@@ -5752,11 +5754,7 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/BaseImportRollback[.]php$'
         - type: directory
-          value: 'lib/Service/Import/BaseImportJobRecord[.]php$'
-        - type: directory
           value: 'lib/Service/Import/BaseImportRun[.]php$'
-        - type: directory
-          value: 'lib/Service/Import/BaseSchemaWriter[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseImportRunServices[.]php$'
         - type: directory
@@ -5767,6 +5765,8 @@ deptrac:
           value: 'lib/Service/Import/BaseImportWriters[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseSchemaProposer[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/BaseSchemaWriter[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseSet[.]php$'
         - type: directory
