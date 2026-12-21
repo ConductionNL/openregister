@@ -164,20 +164,6 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	private readonly BundleVetting $vetting;
 
 	/**
-	 * Writes a signed bundle file through the broker.
-	 *
-	 * @var BundleContentsWriter
-	 */
-	private readonly BundleContentsWriter $contentsWriter;
-
-	/**
-	 * Reads and decodes a published bundle file.
-	 *
-	 * @var PublishedBundleReader
-	 */
-	private readonly PublishedBundleReader $bundleReader;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param FederatedConfigTransport      $transport The credential, signing and HTTP collaborators federated config sharing talks through.
@@ -199,8 +185,6 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		$this->repoSetup     = new BrokeredRepoSetup(transport: $transport, logger: $runtime->logger);
 		$this->discovery     = new GitHubDiscovery(transport: $transport, runtime: $runtime);
 		$this->vetting       = new BundleVetting(transport: $transport, appConfig: $runtime->appConfig);
-		$this->contentsWriter = new BundleContentsWriter(transport: $transport);
-		$this->bundleReader   = new PublishedBundleReader(discovery: $this->discovery);
 	}//end __construct()
 
 	/**
@@ -366,7 +350,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		$this->repoSetup->setTopics(destination: $request->destination, topics: [$type->getTopic()]);
 
 		$bundle = $this->transport->signer->sign(bundle: $type->serialise(selection: $request->selection));
-		$status = $this->contentsWriter->write(request: $request, bundle: $bundle);
+		$status = (new BundleContentsWriter(transport: $this->transport))->write(request: $request, bundle: $bundle);
 		$target = $request->destination->target;
 
 		return ['published' => true, 'repo' => $target->repo, 'path' => $target->path, 'topic' => $type->getTopic(), 'status' => $status];
@@ -531,7 +515,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		?string $appId = null,
 		?string $actingUserId = null
 	): array {
-		return $this->bundleReader->read(
+		return (new PublishedBundleReader(discovery: $this->discovery))->read(
 			request: new BundleFetchRequest(
 				repo: trim($repo),
 				path: ltrim(trim($path), '/'),
