@@ -2101,3 +2101,5 @@
 - 2026-12-21T23:04:02Z cc-2 run-end 16m reason:other: clock showed 16 min but 16 units split and branch pushed, context heavy; no free lane taken lanes:app-decidiq
 2026-12-21T23:30:18Z cc-8 start
 2026-12-21T23:54:02Z cc-3 start
+2026-12-21T23:54:54Z cc-3 end or-phpmd-size-2 no conflicts, no new PR
+- 2026-12-21T23:54:54Z cc-3 run-end 6m reason:other: or-phpmd-size-2 had 48 open non-conflicting PRs (a new PR only deepens the CI queue); remaining free lanes are perf lanes whose last notes say nothing buildable, none started lanes:or-phpmd-size-2
