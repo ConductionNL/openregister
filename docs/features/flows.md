@@ -398,7 +398,9 @@ an action.
 
 **`openregister.explode`** (Explode). Turns a list on the item into one item per
 entry. Keys: `path` (required), `as` (default `item`), `keepRecord` (default
-true, keeps the rest of the record on each new item).
+true, keeps the rest of the record on each new item, without the exploded list
+itself) and `keep` (optional, a list of field paths such as `facts.caseUuid`:
+only those fields come along).
 
 ```json
 { "path": "findings", "as": "finding" }
