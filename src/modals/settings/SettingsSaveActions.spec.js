@@ -56,6 +56,7 @@ describe('SettingsSaveActions', () => {
 	it('offers Cancel and a primary Save configuration button', () => {
 		const buttons = mount(SettingsSaveActions, {
 			props: { saving: false },
+			global,
 		}).findAll('button')
 		expect(buttons.map((button) => button.find('.label').text())).toEqual([
 			'Cancel',
