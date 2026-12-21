@@ -520,6 +520,7 @@ Tab responsibilities (`ContactsTab` component, props: `register`, `schema`, `obj
 - **WHEN** the user clicks the unlink button on the `ABC` row
 - **THEN** the store SHALL `DELETE /…/contacts/ABC` and, on success, prune the local list to two items
 - **AND** the tab SHALL emit `contacts-changed` with the value `2`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/store/modules/object-relations/contacts.scenarios.spec.js 'unlinking one of three contacts deletes it and keeps the other two' (DELETE to .../ABC, the cached list drops from three to two; with the prune removed the test fails)}
 
 #### Scenario: Network error during fetch
 
@@ -527,6 +528,7 @@ Tab responsibilities (`ContactsTab` component, props: `register`, `schema`, `obj
 - **WHEN** the store catches it
 - **THEN** the error message SHALL be stored under `errors[k]` and re-thrown
 - **AND** the tab's `fetchContacts()` SHALL set `error=true` and surface the error message in an empty-state
+- @e2e exclude {a component contract below the screen; asserted by jest:src/store/modules/object-relations/contacts.scenarios.spec.js 'a network error is stored under the object key and re-thrown' (errors[key] holds the message and the same error is re-thrown; with the store write removed the test fails)}
 
 **Notes**:
 - The store's spec-link comment points to `openspec/changes/nextcloud-entity-relations/specs/contact-relations/spec.md` (a different change). Once this retrofit lands, the canonical spec for these endpoints is the merged `contacts-actions/spec.md` and the comment SHOULD be updated — left out of scope here.
