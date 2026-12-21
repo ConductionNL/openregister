@@ -251,7 +251,11 @@ class FlowReferences {
 
 		$slug = self::slugIn(target: $this->flow(uuid: trim($value)), from: $from);
 
-		return ($slug === '') ? $value : $slug;
+		if ($slug === '') {
+			return $value;
+		}
+
+		return $slug;
 	}//end slugged()
 
 	/**

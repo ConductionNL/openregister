@@ -62,32 +62,6 @@ class FlowPortability {
 	private const EXPORT_LIMIT = 1000;
 
 	/**
-	 * The report fields an entry starts with after its index, name, app and slug.
-	 */
-	private const BLANK_REPORT = [
-		'uuid' => null,
-		'matchedBy' => null,
-		'action' => self::ACTION_CREATE,
-		'changes' => [],
-		'lifecycleStatus' => null,
-		'draft' => null,
-		'draftVersion' => null,
-		'needsPublish' => true,
-		'message' => null,
-	];
-
-	/**
-	 * The summary before any flow is counted.
-	 */
-	private const EMPTY_SUMMARY = [
-		self::ACTION_CREATE => 0,
-		self::ACTION_UPDATE => 0,
-		self::ACTION_UNCHANGED => 0,
-		self::ACTION_FAILED => 0,
-		'needsPublish' => 0,
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param FlowService                 $flows    Reads and writes flows as the caller.
@@ -206,7 +180,7 @@ class FlowPortability {
 			$report[] = $this->planned(index: $index, entry: $entry)['report'];
 		}
 
-		return ['flows' => $report, 'summary' => self::summary(report: $report)];
+		return ['flows' => $report, 'summary' => FlowImportReport::summary(report: $report)];
 	}//end preview()
 
 	/**
@@ -231,7 +205,7 @@ class FlowPortability {
 			$report[] = $this->applied(plan: $plan, entry: $entry);
 		}
 
-		return ['flows' => $report, 'summary' => self::summary(report: $report)];
+		return ['flows' => $report, 'summary' => FlowImportReport::summary(report: $report)];
 	}//end import()
 
 	/**
@@ -265,7 +239,7 @@ class FlowPortability {
 		try {
 			[$flow, $matchedBy] = $this->matched(report: $report, entry: $entry);
 		} catch (InvalidArgumentException $e) {
-			return ['report' => self::failed(report: $report, message: $e->getMessage()), 'flow' => null];
+			return ['report' => FlowImportReport::failed(report: $report, message: $e->getMessage()), 'flow' => null];
 		}
 
 		if ($flow === null) {
@@ -294,7 +268,7 @@ class FlowPortability {
 			'slug' => $this->matcher->slugOf(entry: $entry),
 		];
 
-		return array_merge($head, self::BLANK_REPORT);
+		return array_merge($head, FlowImportReport::BLANK_REPORT);
 	}//end initialReport()
 
 	/**
@@ -308,7 +282,7 @@ class FlowPortability {
 	 * @throws InvalidArgumentException When the entry cannot be imported or matches ambiguously.
 	 */
 	private function matched(array $report, array $entry): array {
-		$problem = self::invalid(entry: $entry);
+		$problem = FlowImportReport::invalid(entry: $entry);
 		if ($problem !== null) {
 			throw new InvalidArgumentException($problem);
 		}
@@ -432,10 +406,10 @@ class FlowPortability {
 			$stored = $this->written(plan: $plan, data: $data);
 		} catch (Throwable $e) {
 			$this->logFailure(report: $report, error: $e);
-			return self::failed(report: $report, message: $e->getMessage());
+			return FlowImportReport::failed(report: $report, message: $e->getMessage());
 		}
 
-		return self::storedReport(report: $report, stored: $stored);
+		return FlowImportReport::storedReport(report: $report, stored: $stored);
 	}//end applied()
 
 	/**
@@ -466,25 +440,6 @@ class FlowPortability {
 			context: ['file' => __FILE__, 'line' => __LINE__, 'index' => $report['index']]
 		);
 	}//end logFailure()
-
-	/**
-	 * The report with what was stored: the uuid, slug, status and, on a draft, its version.
-	 *
-	 * @param array<string, mixed> $report The report.
-	 * @param Flow                 $stored The stored flow.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function storedReport(array $report, Flow $stored): array {
-		$report['uuid'] = (string)$stored->getUuid();
-		$report['slug'] = (string)$stored->getSlug();
-		$report['lifecycleStatus'] = $stored->getLifecycleStatus();
-		if ($report['draft'] !== null) {
-			$report['draftVersion'] = (int)$stored->getVersion();
-		}
-
-		return $report;
-	}//end storedReport()
 
 	/**
 	 * Write one entry: create it disabled, or update the matched flow, on a new draft when its graph changes while published.
@@ -558,73 +513,4 @@ class FlowPortability {
 		return $highest;
 	}//end highestVersion()
 
-	/**
-	 * Why an entry cannot be imported at all, or null.
-	 *
-	 * @param array<string, mixed> $entry The imported flow.
-	 *
-	 * @return string|null
-	 */
-	private static function invalid(array $entry): ?string {
-		if (trim((string)($entry['name'] ?? '')) === '') {
-			return 'A flow needs a name.';
-		}
-
-		foreach (['nodes', 'edges'] as $list) {
-			if (self::notAList(entry: $entry, key: $list) === true) {
-				return 'A flow\'s ' . $list . ' must be a list.';
-			}
-		}
-
-		return null;
-	}//end invalid()
-
-	/**
-	 * Whether the entry holds the key with a value that is not a list.
-	 *
-	 * @param array<string, mixed> $entry The imported flow.
-	 * @param string               $key   The key.
-	 *
-	 * @return bool
-	 */
-	private static function notAList(array $entry, string $key): bool {
-		return array_key_exists($key, $entry) === true && is_array($entry[$key]) === false;
-	}//end notAList()
-
-	/**
-	 * The report marked failed with a reason.
-	 *
-	 * @param array<string, mixed> $report  The report.
-	 * @param string               $message Why.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function failed(array $report, string $message): array {
-		$report['action'] = self::ACTION_FAILED;
-		$report['message'] = $message;
-		$report['needsPublish'] = false;
-		$report['draft'] = null;
-		$report['draftVersion'] = null;
-
-		return $report;
-	}//end failed()
-
-	/**
-	 * The counts per action, and how many flows wait on a publish.
-	 *
-	 * @param list<array<string, mixed>> $report The per-flow reports.
-	 *
-	 * @return array<string, int>
-	 */
-	private static function summary(array $report): array {
-		$summary = self::EMPTY_SUMMARY;
-		foreach ($report as $flow) {
-			$summary[$flow['action']]++;
-			if ($flow['needsPublish'] === true) {
-				$summary['needsPublish']++;
-			}
-		}
-
-		return $summary;
-	}//end summary()
 }//end class
