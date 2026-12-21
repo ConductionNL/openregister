@@ -5960,6 +5960,10 @@ deptrac:
         - type: directory
           value: 'lib/Service/Anonymisation/AnonymisationBackendCollaborators[.]php$'
         - type: directory
+          value: 'lib/Service/Anonymisation/OpenAnonymiserConnectionReport[.]php$'
+        - type: directory
+          value: 'lib/Service/Anonymisation/OpenAnonymiserExAppClient[.]php$'
+        - type: directory
           value: 'lib/Service/Anonymisation/AnonymisationBackendPlatform[.]php$'
         - type: directory
           value: 'lib/Service/Anonymisation/AnonymisationBackendService[.]php$'
