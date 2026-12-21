@@ -410,6 +410,8 @@
 - Next PHP candidates (3+ params or complex, not in #10120): CaseDeadlineMirror::followInstance/followIncoming/write, CaseTypeListColumns::setShown (3 params), RepointFieldInspectionTemplates::repointAll (3 params), PortalStarts::action, DisclosureSources::ask, StatusTypeUniqueNameListener::inspect, ApplicantTermNoteListener::translations, ExternalInspectionRunController::assign, TermijnController::create, FileRestrictionAdmitListener::handle (needs a typed event first), DocumentJoinHomingListener::homeRecordWithNewFile. Check open PRs' files first (gh api pulls/<n>/files).
 
 ## cov claims
+- 2026-12-21T05:45Z dd-3 cov-dossiq-n-z: zgw-api-mapping, woo-case-type, zaaktype-versioning, stuf-zkn-outbound
+- 2026-12-21T05:35Z cc-8 cov-dossiq-a-m: mandaat-matrix, milestone-tracking, doorlooptijd-dashboard
 - 2026-12-20T21:05Z cb-5 cov-dossiq-a-m: starting (specs to be listed)
 - 2026-12-20T19:35Z cc-8 cov-dossiq-a-m: case-search-via-or-unified-search, case-page, dossiq-app-scaffold, dossiq-sociaal-domein-wmo, besluitvorming-workflow
 
@@ -637,6 +639,7 @@
 - Spec and code disagree, so these are NOT linked (coordinator call): werkvoorraad 'Warning tier boundary' (8 days reads inSight, not normal); four procurement 'Reviewer scans for forbidden HTTP' (lib has curl_init in Ai/AiModelRequest and Guzzle in ZgwRulesBase); case-type-navigation 'Standalone Case Map menu retired' (no /map route in the manifest).
 - METHOD: exact scenario-title == test-method-name matches are exhausted; "X is gone" scenarios are the cheap vein (one architecture test pins several). TRAP: Doctrine Table is not in the unit suite (no stub), so a migration's createTable path cannot be mocked.
 - Next: goal 1 still needs a measured stack run for the scoring latency (if main's packages run on dfbb5114 is red); goal 2: remaining uncovered are mostly browser/UI-half scenarios.
+- 2026-12-21T05:28:30Z cc-7 (follow-up): #10168's PHPUnit also failed StubApiDriftTest (ObjectServiceInterface::lockObject, LockRequest): OpenRegister main moved the advisory flag into LockRequest. Stubs fixed on the same branch (43b418d1); main hits this too until #10168 merges. #10169 merged 04:47Z.
 
 ## 2026-12-21T05:12:28Z cb-5 (sonnet), app-dossiq
 - Goal 4: dossiq#10172 (feature/refactor-units-dossiq-1221-cb5b -> feature/refactoring, non-draft): CaseTypeProperties::forAnswers, IntakeRequirements::declarationFor, PortalReportCase::caseFor/existingCase, ClassificationSchemes::administered, IntakeTermStart::receiptAnswerOf, JointFilingDeclarations::filingOf (filingOf keeps its key order: caseType, identifier, then words). Intake unit suite 276 green (2 Settings failures need the sibling openregister checkout = sandbox baseline), phpcs/phpmd clean, mutants caught; 2 new tests (declared non-list; missing receipt start date). Two equivalent mutants left (json_decode('') already reads empty; caseIdFor ref check is guarded by the search filter).

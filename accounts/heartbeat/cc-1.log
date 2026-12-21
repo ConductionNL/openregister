@@ -34,3 +34,4 @@
 2026-12-21T04:35:12Z cc-1 start
 2026-12-21T04:36:16Z cc-1 end perf-openregister no open OR item, released
 - 2026-12-21T04:55:53Z cc-1 run-end 21m reason:other: session GitHub scope is openregister and .github only (gh api on learniq returned 403), so every app-* lane for another repo was unreachable; perf-openregister had no open item (dd-3 ran it at 04:33Z); state-branch fetches hung ~15 min on stale git processes of my own, killed by PID lanes:perf-openregister
+2026-12-21T05:34:59Z cc-1 start
