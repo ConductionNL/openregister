@@ -6506,3 +6506,9 @@ Service/Import/NocoDbPages.php,,Service,,,,,Configuration
 Files/Service/NoteExternalId.php,,Files,,,,,Files
 Listener/MappingUserFunctionsListener.php,,Listener,,,,,Integrations
 Service/MappingUserResolver.php,,Service,,,,,Integrations
+Service/Configuration/GitHubRequests.php,,Service,,,,,Configuration
+Service/Configuration/GitHubTokens.php,,Service,,,,,Configuration
+Service/Configuration/GitHubIssueTracker.php,,Service,,,,,Configuration
+Service/Configuration/GitHubIssueReader.php,,Service,,,,,Configuration
+Service/Configuration/GitHubPublisher.php,,Service,,,,,Configuration
+Service/Configuration/GitHubConfigurationSearch.php,,Service,,,,,Configuration

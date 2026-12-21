@@ -5478,6 +5478,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Configuration/ForeignSeedSchema[.]php$'
         - type: directory
+          value: 'lib/Service/Configuration/GitHubConfigurationSearch[.]php$'
+        - type: directory
           value: 'lib/Service/Configuration/GitHubGuards[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/GitHubGuardsInterface[.]php$'
@@ -5488,9 +5490,19 @@ deptrac:
         - type: directory
           value: 'lib/Service/Configuration/GitHubIssueQuery[.]php$'
         - type: directory
+          value: 'lib/Service/Configuration/GitHubIssueReader[.]php$'
+        - type: directory
+          value: 'lib/Service/Configuration/GitHubIssueTracker[.]php$'
+        - type: directory
+          value: 'lib/Service/Configuration/GitHubPublisher[.]php$'
+        - type: directory
           value: 'lib/Service/Configuration/GitHubRequestValidator[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/GitHubRequestValidatorInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Configuration/GitHubRequests[.]php$'
+        - type: directory
+          value: 'lib/Service/Configuration/GitHubTokens[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/GitLabApiClient[.]php$'
         - type: directory
