@@ -6060,8 +6060,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/HistoryEntryRedactor[.]php$'
         - type: directory
-          value: 'lib/Service/Audit/StoredWriteOnlyRedaction[.]php$'
-        - type: directory
           value: 'lib/Service/Audit/HistoryRedactionRun[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ObjectHistoryForReaders[.]php$'
@@ -6127,6 +6125,8 @@ deptrac:
           value: 'lib/Service/Audit/SinkAppendRun[.]php$'
         - type: directory
           value: 'lib/Service/Audit/StoredGroupIds[.]php$'
+        - type: directory
+          value: 'lib/Service/Audit/StoredWriteOnlyRedaction[.]php$'
         - type: directory
           value: 'lib/Service/Audit/TokenAttribution[.]php$'
         - type: directory
