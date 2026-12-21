@@ -3,7 +3,8 @@
 /**
  * IdentifierObjectRewrite — rewrite one object's issued identifier into the current format.
  *
- * Reads the value back through the previous format, keeps it as a foreign identifier issued by this instance, writes the new value and moves the counter past it.
+ * Reads the value back through the previous format, keeps it as a foreign identifier issued by this
+ * instance, writes the new value and moves the counter past it.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service
@@ -60,6 +61,8 @@ final class IdentifierObjectRewrite {
 	 * @param ObjectEntity         $object The object.
 	 *
 	 * @return string `rewritten`, `skipped` or `failed`.
+	 *
+	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function rewrite(IdentifierSchemePass $pass, ObjectEntity $object): string {
 		$plan = self::planRewrite(pass: $pass, object: $object);
@@ -84,7 +87,7 @@ final class IdentifierObjectRewrite {
 	 * @param IdentifierSchemePass $pass   The run and its two declarations.
 	 * @param ObjectEntity         $object The object.
 	 *
-	 * @return array{old: string, new: string, moment: DateTimeImmutable, sequence: int}|null The plan.
+	 * @return array{object: ObjectEntity, old: string, new: string, moment: DateTimeImmutable, sequence: int}|null The plan.
 	 */
 	private static function planRewrite(IdentifierSchemePass $pass, ObjectEntity $object): ?array {
 		$old    = (string)($object->getObject()[(string)$pass->run->getProperty()] ?? '');
@@ -121,9 +124,8 @@ final class IdentifierObjectRewrite {
 	/**
 	 * Keep the old identifier as a foreign id, save the new one and move the sequence past it.
 	 *
-	 * @param IdentifierSchemePass                                                        $pass   The run and its two declarations.
-	 * @param ObjectEntity                                                                $object The object.
-	 * @param array{old: string, new: string, moment: DateTimeImmutable, sequence: int} $plan   What planRewrite() decided.
+	 * @param IdentifierSchemePass                                                                          $pass The run and its two declarations.
+	 * @param array{object: ObjectEntity, old: string, new: string, moment: DateTimeImmutable, sequence: int} $plan What planRewrite() decided.
 	 *
 	 * @return void
 	 *
@@ -142,9 +144,8 @@ final class IdentifierObjectRewrite {
 	/**
 	 * Save the rewritten object; the rewrite scope lets the frozen value change.
 	 *
-	 * @param IdentifierSchemePass $pass   The run and its schema.
-	 * @param ObjectEntity         $object The object.
-	 * @param array<string, mixed> $data   The object data with the new value.
+	 * @param IdentifierSchemePass $pass The run and its schema.
+	 * @param array<string, mixed> $plan The plan: the object and its new value.
 	 *
 	 * @return void
 	 */

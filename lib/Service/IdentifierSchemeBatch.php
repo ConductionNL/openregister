@@ -105,6 +105,8 @@ final class IdentifierSchemeBatch {
 	 * @param IdentifierSchemeRun $run The run.
 	 *
 	 * @return int
+	 *
+	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function population(IdentifierSchemeRun $run): int {
 		try {

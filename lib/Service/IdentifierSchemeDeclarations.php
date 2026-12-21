@@ -58,6 +58,8 @@ final class IdentifierSchemeDeclarations {
 	 * @return GeneratedIdentifierDeclarationInterface
 	 *
 	 * @throws InvalidArgumentException When the property is not a counter-generated identifier.
+	 *
+	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function current(): GeneratedIdentifierDeclarationInterface {
 		$definition = $this->propertyOf();
@@ -77,6 +79,8 @@ final class IdentifierSchemeDeclarations {
 	 * @return GeneratedIdentifierDeclarationInterface
 	 *
 	 * @throws InvalidArgumentException When the previous format is empty, unchanged or unusable.
+	 *
+	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function previous(string $previousFormat): GeneratedIdentifierDeclarationInterface {
 		$definition = $this->propertyOf();
