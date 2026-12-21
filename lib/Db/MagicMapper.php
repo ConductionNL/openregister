@@ -4807,36 +4807,61 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @psalm-return array<string, false|mixed|null|string>
 	 */
 	private function prepareObjectDataForTable(array $objectData, RegisterSchema $table): array {
-		$now    = new DateTime();
 		$schema = $table->schema;
+		$data   = $this->storedPropertyData(objectData: $objectData, schema: $schema);
 
-		$data = $objectData;
-		unset($data['@self']);
-
-		// An encrypted property is written only as an envelope, whichever path
-		// got here (see MagicFlaggedEncryption).
-		// A share list's derived principal lists are recomputed, whichever path
-		// got here (see MagicSharePrincipals); before encryption, on plaintext.
-		$data = (new MagicSharePrincipals(container: $this->container))->forObject(data: $data, schema: $schema);
-		$data = (new MagicFlaggedEncryption(container: $this->container))->forObject(data: $data, schema: $schema);
-
-		$rowMetadata = new MagicRowMetadata(container: $this->container);
-		$metadata = $rowMetadata->authoritative(
-			objectData: $objectData,
-			ids: ['register' => $table->register->getId(), 'schema' => $schema->getId()]
-		);
-		$metadata['created'] ??= $now;
-		$metadata['updated'] ??= $now;
-
-		$preparedData = $rowMetadata->columns(metadata: $metadata, schema: $schema);
 		$propertyColumns = new MagicPropertyColumns(container: $this->container, logger: $this->logger);
-		$preparedData = array_replace($preparedData, $propertyColumns->forObject(data: $data, schema: $schema));
+		$preparedData    = array_replace(
+			$this->rowMetadataColumns(objectData: $objectData, table: $table),
+			$propertyColumns->forObject(data: $data, schema: $schema)
+		);
 
 		$this->droppedProperties ??= new MagicDroppedProperties(logger: $this->logger);
 		$this->droppedProperties->report(data: $data, schema: $schema);
 
 		return $preparedData;
 	}//end prepareObjectDataForTable()
+
+	/**
+	 * The property data of an object as it is stored: share principals recomputed, flagged properties enveloped.
+	 *
+	 * An encrypted property is written only as an envelope, whichever path got here
+	 * (see MagicFlaggedEncryption). A share list's derived principal lists are
+	 * recomputed (see MagicSharePrincipals), before encryption, on plaintext.
+	 *
+	 * @param array                          $objectData The object data, with its @self block.
+	 * @param \OCA\OpenRegister\Db\Schema $schema     The schema of the table.
+	 *
+	 * @return array The data to turn into property columns.
+	 */
+	private function storedPropertyData(array $objectData, \OCA\OpenRegister\Db\Schema $schema): array {
+		unset($objectData['@self']);
+
+		$data = (new MagicSharePrincipals(container: $this->container))->forObject(data: $objectData, schema: $schema);
+
+		return (new MagicFlaggedEncryption(container: $this->container))->forObject(data: $data, schema: $schema);
+	}//end storedPropertyData()
+
+	/**
+	 * The metadata columns of a row: the authoritative metadata, with created and updated defaulted to now.
+	 *
+	 * @param array          $objectData The object data, with its @self block.
+	 * @param RegisterSchema $table      The register+schema the row belongs to.
+	 *
+	 * @return array The metadata columns keyed by column name.
+	 */
+	private function rowMetadataColumns(array $objectData, RegisterSchema $table): array {
+		$now         = new DateTime();
+		$rowMetadata = new MagicRowMetadata(container: $this->container);
+		$metadata    = $rowMetadata->authoritative(
+			objectData: $objectData,
+			ids: ['register' => $table->register->getId(), 'schema' => $table->schema->getId()]
+		);
+		$metadata['created'] ??= $now;
+		$metadata['updated'] ??= $now;
+
+		return $rowMetadata->columns(metadata: $metadata, schema: $table->schema);
+	}//end rowMetadataColumns()
 
 	/**
 	 * Convert database row to ObjectEntity.
@@ -7394,20 +7419,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return null;
 		}
 
-		$object = $this->convertRowToObjectEntity(
-			row: $hit->row,
-			_register: $hit->register,
-			_schema: $hit->schema
-		);
-
-		// The converter returns null for a row it cannot hydrate. Skip that row
-		// and keep searching: one unreadable row must not fail the lookup.
+		$object = $this->hydratedCrossTableHit(hit: $hit);
 		if ($object === null) {
-			$this->logUnhydratedCrossTableHit(hit: $hit);
 			return null;
 		}
-
-		$this->logFoundCrossTableHit(hit: $hit, uuid: $object->getUuid());
 
 		return [
 			'object' => $object,
@@ -7415,6 +7430,28 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			'schema' => $hit->schema,
 		];
 	}//end resolveCrossTableHit()
+
+	/**
+	 * The object a cross-table hit's row hydrates to, or null when it cannot be hydrated; logs which.
+	 *
+	 * The converter returns null for a row it cannot hydrate. That row is skipped
+	 * and the search goes on: one unreadable row must not fail the lookup.
+	 *
+	 * @param MagicCrossTableHit $hit The hit.
+	 *
+	 * @return ObjectEntity|null The object, or null.
+	 */
+	private function hydratedCrossTableHit(MagicCrossTableHit $hit): ?ObjectEntity {
+		$object = $this->convertRowToObjectEntity(row: $hit->row, _register: $hit->register, _schema: $hit->schema);
+		if ($object === null) {
+			$this->logUnhydratedCrossTableHit(hit: $hit);
+			return null;
+		}
+
+		$this->logFoundCrossTableHit(hit: $hit, uuid: $object->getUuid());
+
+		return $object;
+	}//end hydratedCrossTableHit()
 
 	/**
 	 * Load the register and schema of a located row onto the hit, logging a
@@ -12926,28 +12963,48 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		try {
 			$fullTableNameLower = $this->loadTableColumnCache(tableName: $tableName);
 		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[MagicMapper] Failed to read column types',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'tableName' => $tableName,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logColumnTypesFailed(tableName: $tableName, error: $e);
 			return [];
 		}
 
-		$columns = [];
-		foreach (self::$columnTypeCache[$fullTableNameLower] ?? [] as $column => $type) {
-			$type = strtolower($type);
-			if ($type === 'date' || $type === 'datetime' || str_starts_with($type, 'timestamp') === true) {
-				$columns[] = (string)$column;
-			}
-		}
+		$types = array_filter(
+			(self::$columnTypeCache[$fullTableNameLower] ?? []),
+			static fn ($type): bool => self::isDateTimeType(type: strtolower($type))
+		);
 
-		return $columns;
+		return array_map('strval', array_keys($types));
 	}//end getDateTimeColumns()
+
+	/**
+	 * Whether a database column type holds a date or a time.
+	 *
+	 * @param string $type The lower-case column type.
+	 *
+	 * @return bool True for date, datetime and timestamp types.
+	 */
+	private static function isDateTimeType(string $type): bool {
+		return $type === 'date' || $type === 'datetime' || str_starts_with($type, 'timestamp') === true;
+	}//end isDateTimeType()
+
+	/**
+	 * Log that the column types of a table could not be read.
+	 *
+	 * @param string     $tableName The table.
+	 * @param \Exception $error     The failure.
+	 *
+	 * @return void
+	 */
+	private function logColumnTypesFailed(string $tableName, \Exception $error): void {
+		$this->logger->warning(
+			message: '[MagicMapper] Failed to read column types',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'tableName' => $tableName,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logColumnTypesFailed()
 
 	// ==================================================================================
 	// ABSTRACT OBJECT MAPPER IMPLEMENTATION (public API facade methods)
@@ -14616,9 +14673,19 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	public function recordFolderOf(ObjectEntity $entity, FolderRecord $record): bool {
-		$expected = $record->expected;
-		$folderId = $record->folderId;
+		return $this->folderRecordQuery(target: $this->folderRecordTarget(entity: $entity), record: $record)->executeStatement() > 0;
+	}//end recordFolderOf()
 
+	/**
+	 * The uuid and table of the row a folder is recorded on.
+	 *
+	 * @param ObjectEntity $entity The object.
+	 *
+	 * @return array{0: string, 1: string} The uuid and the table name.
+	 *
+	 * @throws Exception When the object has no uuid, or no register and schema context.
+	 */
+	private function folderRecordTarget(ObjectEntity $entity): array {
 		$uuid = $entity->getUuid();
 		if ($uuid === null || $uuid === '') {
 			throw new Exception('Cannot record an object folder without the object uuid');
@@ -14629,20 +14696,32 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			throw new Exception('Cannot record an object folder without register and schema context');
 		}
 
+		return [$uuid, $this->getTableNameForRegisterSchema(register: $register, schema: $schema)];
+	}//end folderRecordTarget()
+
+	/**
+	 * The UPDATE that records a folder id while the folder is still the expected one (or unset).
+	 *
+	 * @param array{0: string, 1: string} $target The uuid and the table name.
+	 * @param FolderRecord                $record The folder id and the folder it is expected to replace.
+	 *
+	 * @return IQueryBuilder The query, not yet executed.
+	 */
+	private function folderRecordQuery(array $target, FolderRecord $record): IQueryBuilder {
 		$folderCol = self::METADATA_PREFIX . 'folder';
-		$qb = $this->db->getQueryBuilder();
-		$qb->update($this->getTableNameForRegisterSchema(register: $register, schema: $schema))
-			->set($folderCol, $qb->createNamedParameter($folderId))
-			->where($qb->expr()->eq(self::METADATA_PREFIX . 'uuid', $qb->createNamedParameter($uuid)))
+		$qb        = $this->db->getQueryBuilder();
+		$qb->update($target[1])
+			->set($folderCol, $qb->createNamedParameter($record->folderId))
+			->where($qb->expr()->eq(self::METADATA_PREFIX . 'uuid', $qb->createNamedParameter($target[0])))
 			->andWhere(
 				$qb->expr()->orX(
 					$qb->expr()->isNull($folderCol),
-					$qb->expr()->eq($folderCol, $qb->createNamedParameter((string)$expected))
+					$qb->expr()->eq($folderCol, $qb->createNamedParameter((string)$record->expected))
 				)
 			);
 
-		return $qb->executeStatement() > 0;
-	}//end recordFolderOf()
+		return $qb;
+	}//end folderRecordQuery()
 
 	/**
 	 * Ultra-fast bulk save operation with automatic routing.

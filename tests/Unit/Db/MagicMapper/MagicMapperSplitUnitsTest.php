@@ -183,4 +183,50 @@ class MagicMapperSplitUnitsTest extends TestCase {
 		$this->assertSame(['t._slug=:p1', 't._uri=:p2'], $matches);
 		$this->assertSame([['my-slug', IQueryBuilder::PARAM_STR], ['my-slug', IQueryBuilder::PARAM_STR]], $bound);
 	}//end testIdentifierTextMatchesBindSlugThenUri()
+
+	/**
+	 * Date, datetime and timestamp types are date-time columns; nothing else is.
+	 *
+	 * @return void
+	 */
+	public function testIsDateTimeTypeAcceptsOnlyDateAndTimeTypes(): void {
+		$mapper = $this->mapper([]);
+
+		foreach (['date', 'datetime', 'timestamp', 'timestamp without time zone'] as $type) {
+			$this->assertTrue($this->call($mapper, 'isDateTimeType', [$type]), $type);
+		}
+
+		foreach (['varchar', 'text', 'bigint', 'time', ''] as $type) {
+			$this->assertFalse($this->call($mapper, 'isDateTimeType', [$type]), $type);
+		}
+	}//end testIsDateTimeTypeAcceptsOnlyDateAndTimeTypes()
+
+	/**
+	 * A failed column-type read is logged as a warning naming the table.
+	 *
+	 * @return void
+	 */
+	public function testColumnTypeFailureIsLoggedAsAWarning(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('Failed to read column types'),
+			$this->callback(static fn (array $context): bool => $context['tableName'] === 'oc_t' && $context['error'] === 'gone')
+		);
+
+		$this->call($this->mapper(['logger' => $logger]), 'logColumnTypesFailed', ['oc_t', new Exception('gone')]);
+	}//end testColumnTypeFailureIsLoggedAsAWarning()
+
+	/**
+	 * Recording a folder needs the object's uuid.
+	 *
+	 * @return void
+	 */
+	public function testFolderRecordTargetRefusesAnObjectWithoutUuid(): void {
+		$entity = new ObjectEntity();
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('without the object uuid');
+
+		$this->call($this->mapper([]), 'folderRecordTarget', [$entity]);
+	}//end testFolderRecordTargetRefusesAnObjectWithoutUuid()
 }//end class
