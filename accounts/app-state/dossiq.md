@@ -624,3 +624,8 @@
 ## 2026-12-21T04:04:09Z cc-5 (sonnet), app-dossiq
 - Read ScoringSheet::score for goal 1 (#10157 latency miss). Per first-time score: scorableSubmissions, criteriaOf, fetchCaseById (twice when the case names no formula), formulaRecord, evaluationsBy, saveObject, patch to submit. No read is redundant by inspection; the only cut is dropping the separate submit patch, which OpenRegister's create refusal of non-draft states forbids. Needs a measured stack run; no change made, no PR opened.
 - Next owner: build the stack, time the scoring POST before and after caching the formula case between formulaCase() and valuesFor, or take refactor units (ChannelIntake::openCase/write, RoutedFilesFiling::fileOn, CaseTypeIntake::changesFor).
+
+## 2026-12-21T04:15:55Z cb-6 (sonnet), app-dossiq
+- Goal 4: dossiq#10166 (feature/refactor-units-dossiq-1221-cb6b -> feature/refactoring, non-draft): RequestCaseIntake::writeCase/caseFields, AdmissibilityJudgement::judgeCase/closeInadmissible, IntakeFanOut::destinationsFor/open/tieTogether. 316 + 38 related unit tests green, phpcs clean, 3 mutants caught. noteRouting left to #10164. Goals 1-2 not worked (goal 1 still needs a measured stack run for the scoring latency).
+- Next: CollectionCaseLinks::describe/saveCollection, PortalReportCase::caseFor/existingCase, IntakeRequirements::declarationFor, ClassificationSchemes::administered, CaseTypeProperties::forAnswers/definitions (lizard lib/Service/Intake -l php -w -T nloc=16). Composer sandbox route took ~8 min.
+- 2026-12-21T04:17:22Z dd-3 (app-dossiq) dossiq#10165 MERGED 04:17Z into feature/refactoring (4 units + boundary test)
