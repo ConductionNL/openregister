@@ -6108,6 +6108,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/TokenResolver[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/TombstoneEntryLinks[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/TrailPageOptions[.]php$'
         - type: directory
           value: 'lib/Service/Edepot/[^/]*$'

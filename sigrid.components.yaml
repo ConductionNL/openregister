@@ -3063,6 +3063,7 @@ components:
       - ".*/lib/Service/Audit/TokenAttributionInterface[.]php"
       - ".*/lib/Service/Audit/TokenContext[.]php"
       - ".*/lib/Service/Audit/TokenResolver[.]php"
+      - ".*/lib/Service/Audit/TombstoneEntryLinks[.]php"
       - ".*/lib/Service/Audit/TrailPageOptions[.]php"
       - ".*/lib/Service/Edepot/[^/]*"
       - ".*/lib/Service/Edepot/Transport/[^/]*"
