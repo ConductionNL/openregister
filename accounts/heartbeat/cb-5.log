@@ -19,3 +19,4 @@
 - 2026-12-21T05:12:28Z cb-5 run-end 13m reason:other: session ended early, conserving context after an accidental git stash (restored, nothing lost) lanes:app-dossiq
 2026-12-21T06:00:05Z cb-5 start
 2026-12-21T06:20:08Z cb-5 end app-thematiq thematiq#3669 14 units split
+2026-12-21T06:24:14Z cb-5 end app-dossiq dossiq#10177 5 units split
