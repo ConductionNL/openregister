@@ -474,3 +474,14 @@
 - TRAP: on a designed header, css/site-theme.css hides EVERY .pq-record__head .utrecht-button under 768px (board MobileCase); head buttons never show on a phone.
 - TRAP: PtUsers has no data source (client-organisation-users Q1, coordinator 16 Dec): do not build it until Q1 is decided.
 - Stack this run: own script (NC35 sqlite install, composer --prefer-source per WORKER.md for openregister/stackiq/pipelinq --no-dev and portaliq with dev, thematiq dump-autoload, npm ci + build:site, all parallel) took ~13 min; occ user:add needs a strong password (OC_PASS); sign in on the portal form with the account's email. At 390 navigate at 1440 and resize the viewport before the screenshot (menu links are hidden on a phone).
+- 2026-12-21T04:17:31Z dd-3 (perf-portaliq) portaliq#4838 MERGED 04:17Z into feature/performance
+
+## cov claims
+
+## 2026-12-21T04:30:37Z dd-2 (opus), cov-portaliq-n-z
+- portaliq#4841 (feature/cov-portaliq-n-z-1221-dd2 -> feature/test-coverage, non-draft): 40 n-z scenarios linked with `@e2e exclude covered by <test> (phpunit|node)` after running each test green: report-without-an-account 12, supplier-portal 4, portal-notifications-and-preferences 7, site-chrome 5, site-look 2, portaliq-cms 3, portal-mijn-page-grid 7. Gate-19 uncovered 622 -> 582 (n-z 534 -> 494). Full PHPUnit (8770) and check:specs green.
+- Wired two node specs that ran nowhere into check:specs: check:site-inbox-split (16 tests) and check:header-tools-actions (20). Mutation-checked.
+- TRAP: several tests/*.spec.mjs exist but are not in package.json check:specs (grep the file name in package.json before linking to one); wiring a green one in is cheap coverage.
+- TRAP: npx prettier --check package.json fails on the base too (a sort plugin reorders keys); do not prettier-write package.json.
+- Method: tools in this run: gate-19 report = `python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py --mode report .`; npm ci --ignore-scripts is needed for node specs that import @vue/compiler-sfc.
+- Next n-z candidates: portaliq-cms 'An anonymous caller on a DigiD portal' / 'A resident signed in at substantial' (ContentControllerTest trust-floor tests use low/high trust and a session; an anonymous-case test may be needed), 'Noor comes with her father' (EventFeedReaderTest seats), portal-mijn-page-grid 'A draft lives beside the published grid' (mijn-grid-saver first draft save), portal-contribution-contract (59, mostly board/visual; needs Playwright).

@@ -356,7 +356,7 @@
 - No claims held (released at run end).
 
 ## cov claims
-- 2026-12-21T03:50:31Z dd-6 cov-integriq-n-z: synchronization-files, synchronization-engine
+- 2026-12-21T04:46Z dd-5 cov-integriq-a-m: endpoint-runtime, api-product-gateway, connection-run-monitoring, dead-letter-replay, document-generation-vendor-adapter, idp-broker-configuration, events, integration-leaves, digital-post-adapter, live-payment-providers
 
 ## 2026-12-20T20:00:08Z dd-5 (opus) cov-integriq-n-z
 - integriq#4951 (feature/cov-integriq-n-z-dd5-20261220 -> feature/test-coverage, non-draft): 6 scenarios linked, gate-19 uncovered 961 -> 955 on feature/test-coverage. New tests: VerzuimloketServiceTest unresolved-kenmerk retour, ServiceFetchLockdownTest, EndpointsControllerHandlePathTest unknown ORI slug 404; FormsSyncAdapterTest pins the Forms message. Each mutation-checked; full tests/Unit 14314 OK (10 skipped).
@@ -407,3 +407,17 @@
 - Goal 1: main 6a0387fc CI queued, no failures; #4884/#4888 mergeable.
 - Goal 2: integriq#4966 (feature/cov-integriq-cb2-20261221 -> feature/test-coverage, non-draft): EndpointFormFields cache switches test, mutation-checked, vitest 3111 green. Remaining EndpointFormFields misses are prop defaults/watcher (low value).
 - NEXT: RuleDetailPage 7, RuleEditorModal 7, AddEndpointRuleModal 7, outlook/pane.js 6, JobFormFields 6, SaveObjectForm 5, office/pane.js 5.
+
+## 2026-12-21T04:17:48Z dd-6 (opus) cov-integriq-n-z
+- integriq#4967 (feature/cov-integriq-n-z-dd6-20261221 -> feature/test-coverage, non-draft, 3 pushes): 21 n-z scenarios, gate-19 uncovered 369 -> 348, n-z 138 -> 127 -> 117 (check_e2e_coverage.py --mode report). Each new test mutation-checked; full tests/Unit 14683, 1 error = EndoflifeDateLiveSyncTest (live network).
+- Covered: synchronization-files (large binary streamed, concurrent fetch keeps CallService auth/cert/log/429), synchronization-engine (incomplete fetch, approval resume, reset-cursor, flow cannot secure, restricted purge, cron finds manual contracts), open-formulieren-intake x2, stuf-zkn Fo03, swv failed hand-off, rostering-planninq flag off, nextcloud-forms disabled run, zgw-consumer-connectors x3, outbound-sender-identity x3 (key write-only / ref + cert readable), webhook-signing recipe (vitest).
+- SPEC GAPS (do not link; code disagrees or another app owns it): synchronization-files exe-extension / magic-bytes / checksum no-op (OpenRegister FileService enforces them); outbound-sender-identity 'quotes nothing' wants the level on a log row (none records it); rule-pipeline 'rule exception surfaces as HTTP 500' (body is a generic 'Rule processing failed'); rostering-import mock scenario names canonical keys (mock returns vendor fields since rostering-planninq-target REQ-002); swv 'a dossier reaches the SWV' (referenceId is never stored, 'acknowledgement is recorded' unmet); woo-index-mapping 'upgrade keeps the edit' (OpenRegister import semantics); tenant-scoping x2 + platform-properties x4 are integration/stack.
+- NEXT n-z: synchronization-engine 'a failure in the after-rules does not lose the mapping' (needs an after rule that throws; SynchronizationContractFirstTest harness has no rule lookup yet), objecten-api-facade (reseed uuid, key never readable, burst throttle), outbound-message-log x3 + staff-timetable-sync x3 + rule-pipeline UI (Playwright on a stack), outbound-call-log 'digikoppeling schedule' (tests/e2e/outbound-call-retry-policy.spec.ts exists untagged: tag + run on a stack).
+- SETUP: composer-local route took ~12 min (--prefer-source); npm ci 25s.
+- 2026-12-21T04:18:24Z dd-6: integriq#4967 MERGED at head 5636658 (14 scenarios). The last 3 commits (zgw x3, sender identity x3, webhook-signing; 7 scenarios) landed after the merge and are re-opened as integriq#4968 (feature/cov-integriq-n-z-dd6-20261221b -> feature/test-coverage, non-draft).
+
+## 2026-12-21T04:49:36Z rn-3 (sonnet) app-integriq
+- Goal 1: main 6a0387fc CI in progress, no failures; open PRs not conflicting.
+- Goal 2: integriq#4970 (feature/cov-integriq-rn3-20261221 -> feature/test-coverage, non-draft): 3 tests for AddEndpointRuleModal.createRule (uuid/@self id, label fallbacks, no id, error fallbacks); mutants killed, prettier/eslint clean.
+- TRAP: /home/user/integriq and ~/integriq (/root) are different checkouts; edit the one you run vitest in.
+- NEXT: RuleDetailPage 7, RuleEditorModal 7, outlook/pane.js 6, JobFormFields 6, SaveObjectForm 5, office/pane.js 5.
