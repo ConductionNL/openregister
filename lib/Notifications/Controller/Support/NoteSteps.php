@@ -119,7 +119,7 @@ final class NoteSteps {
 	 */
 	public function update(int $noteId, array $data): NoteStep {
 		return new NoteStep(
-			action: fn (ObjectEntity $object): JSONResponse => $this->editing->update(object: $object, noteId: $noteId, data: $data),
+			action: fn (ObjectEntity $object): JSONResponse => $this->editing->update(target: new ObjectNote(object: $object, noteId: $noteId), data: $data),
 			failure: $this->failures->ofWrite()
 		);
 	}//end update()

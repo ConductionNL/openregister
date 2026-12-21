@@ -51,18 +51,16 @@ final class NoteEditing {
 	/**
 	 * Update one of the object's notes.
 	 *
-	 * @param ObjectEntity $object The object.
-	 * @param int          $noteId The note.
-	 * @param array<string, mixed> $data The request parameters.
+	 * @param ObjectNote           $target The object and the note on it.
+	 * @param array<string, mixed> $data   The request parameters.
 	 *
 	 * @return JSONResponse The updated note, or the refusal.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	public function update(ObjectEntity $object, int $noteId, array $data): JSONResponse {
-		$this->services->noteService->requireNoteOf(objectUuid: (string)$object->getUuid(), noteId: $noteId);
+	public function update(ObjectNote $target, array $data): JSONResponse {
+		$this->services->noteService->requireNoteOf(objectUuid: (string)$target->object->getUuid(), noteId: $target->noteId);
 
-		$target = new ObjectNote(object: $object, noteId: $noteId);
 		$write = $this->resolveNoteWrite(target: $target, data: $data);
 		if ($write['refusal'] !== null) {
 			return $write['refusal'];
