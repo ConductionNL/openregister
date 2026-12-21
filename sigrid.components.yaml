@@ -1871,6 +1871,7 @@ components:
       - ".*/lib/Service/Schemas/FacetResultCacheClearerInterface[.]php"
       - ".*/lib/Service/Schemas/FilePropertyOptionsValidator[.]php"
       - ".*/lib/Service/Schemas/GeneratedIdentifierChecks[.]php"
+      - ".*/lib/Service/Schemas/ReservedIdentifiers[.]php"
       - ".*/lib/Service/Schemas/GeneratedIdentifierDeclaration[.]php"
       - ".*/lib/Service/Schemas/GeneratedIdentifierDeclarationInterface[.]php"
       - ".*/lib/Service/Schemas/GeneratedIdentifierDeclarationReader[.]php"

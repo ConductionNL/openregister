@@ -3730,6 +3730,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schemas/GeneratedIdentifierChecks[.]php$'
         - type: directory
+          value: 'lib/Service/Schemas/ReservedIdentifiers[.]php$'
+        - type: directory
           value: 'lib/Service/Schemas/GeneratedIdentifierDeclaration[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/GeneratedIdentifierDeclarationInterface[.]php$'

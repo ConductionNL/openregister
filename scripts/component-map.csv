@@ -3693,6 +3693,7 @@ Service/Schemas/CodedChoiceException.php,23,Service,Service,Service/Schemas/Code
 Service/Schemas/ExtendingFormDeclaration.php,200,Service,Service,Service/Schemas/ExtendingFormDeclaration.php,0,,Core
 Service/Schemas/FacetResultCacheClearer.php,33,Service,Service,Service/Schemas/FacetResultCacheClearer.php,0,,Core
 Service/Schemas/GeneratedIdentifierChecks.php,,Service,,,0,,Core
+Service/Schemas/ReservedIdentifiers.php,,Service,,,0,,Core
 Service/Schemas/GeneratedIdentifierDeclaration.php,214,Service,Service,Service/Schemas/GeneratedIdentifierDeclaration.php,0,,Core
 Service/Schemas/GeneratedIdentifierException.php,18,Service,Service,Service/Schemas/GeneratedIdentifierException.php,0,,Core
 Service/Schemas/IdentityBreachCounter.php,62,Service,Service,Service/Schemas/IdentityBreachCounter.php,0,,Core
@@ -6382,3 +6383,4 @@ Service/JsonLd/JsonLdMappingValidator.php,,Service,,,,,Core
 Service/Rbac/MagicTableColumns.php,,Service,,,,,Core
 Service/Task/TaskSequenceDraft.php,,Service,,,,,Processes
 Service/Schemas/GeneratedIdentifierChecks.php,,Service,,,,,Core
+Service/Schemas/ReservedIdentifiers.php,,Service,,,,,Core

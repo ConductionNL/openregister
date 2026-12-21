@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Schemas\CodedChoiceDeclaration
  * @uses \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
  * @uses \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierChecks
+ * @uses \OCA\OpenRegister\Service\Schemas\ReservedIdentifiers
  * @uses \OCA\OpenRegister\Service\Schemas\PropertySourceDeclaration
  * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
  * @uses \OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration

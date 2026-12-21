@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Listener\GeneratedIdentifierListener
  * @uses   \OCA\OpenRegister\Service\RunningNumbers
  * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
+ * @uses   \OCA\OpenRegister\Service\Schemas\ReservedIdentifiers
  * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader
  * @uses   \OCA\OpenRegister\Service\Schemas\RandomSequenceCode
  * @uses   \OCA\OpenRegister\Service\Object\ObjectEventGate

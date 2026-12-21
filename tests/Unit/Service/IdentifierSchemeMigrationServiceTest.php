@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\IdentifierSchemeMigrationService;
 use OCA\OpenRegister\Service\IdentifierSchemeMigrationStores;
 use OCA\OpenRegister\Service\IdentifierSchemePass;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierChecks;
+use OCA\OpenRegister\Service\Schemas\ReservedIdentifiers;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader;
 use OCA\OpenRegister\Service\Schemas\IdentityRewriteScope;
@@ -73,6 +74,7 @@ use RuntimeException;
 #[UsesClass(ForeignIdentifierRegistry::class)]
 #[UsesClass(GeneratedIdentifierDeclaration::class)]
 #[UsesClass(GeneratedIdentifierChecks::class)]
+#[UsesClass(ReservedIdentifiers::class)]
 #[UsesClass(GeneratedIdentifierDeclarationReader::class)]
 #[UsesClass(IdentityRewriteScope::class)]
 #[UsesClass(ObjectEntity::class)]

@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
  * @uses \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierChecks
+ * @uses \OCA\OpenRegister\Service\Schemas\ReservedIdentifiers
  * @uses   \OCA\OpenRegister\Service\Schemas\RandomSequenceCode
  * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException
  * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
