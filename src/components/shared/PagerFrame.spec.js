@@ -119,6 +119,13 @@ describe('PagerFrame', () => {
 		expect(last[1].attributes('disabled')).toBeDefined()
 	})
 
+	it('disables Next on the last page when the total is an exact multiple of the limit', () => {
+		const buttons = mount(PagerFrame, {
+			props: { offset: 10, limit: 10, total: 20 },
+		}).findAll('button')
+		expect(buttons[1].attributes('disabled')).toBeDefined()
+	})
+
 	it('emits previous and next from its buttons', async () => {
 		const wrapper = mount(PagerFrame, {
 			props: { offset: 10, limit: 10, total: 30 },
