@@ -146,6 +146,9 @@ class ArchiveMembersAndDeleteRulesDirectTest extends TestCase
         $rules->assertDeletable($this->row('overgebracht'), $this->table(false), new DeleteCaller('anna', false, false));
     }
 
+    /**
+     * @spec openspec/specs/flow-object-write-node/spec.md#requirement-deletion-is-offered-and-guarded-req-own-012
+     */
     public function testAnAppendOnlySchemaRefusesTheDelete(): void
     {
         $permissions = $this->createMock(PermissionHandlerInterface::class);

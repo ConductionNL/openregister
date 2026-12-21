@@ -88,6 +88,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * The permission handler and the condition matcher here are the REAL ones.
  *
  * @covers \OCA\OpenRegister\Service\ObjectService
+ * @uses \OCA\OpenRegister\Service\ConditionUserTokens
  * @uses   \OCA\OpenRegister\Service\Object\SaveAccessRequest
  * @uses \OCA\OpenRegister\Service\WritePhaseProbe
  * @uses \OCA\OpenRegister\Service\Object\ObjectSaveRun

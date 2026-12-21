@@ -239,7 +239,7 @@ class MagicOrganizationHandlerGoldenTest extends TestCase {
 
 		if (($call['system'] ?? false) === true) {
 			$innerSys = $read;
-			$read = static fn () => SystemOperationContext::run($innerSys);
+			$read = static fn () => (new SystemOperationContext())->run($innerSys);
 		}
 
 		return $read();

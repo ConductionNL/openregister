@@ -150,7 +150,7 @@ class ObjectServiceRunAsInsideSystemScopeGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSystemScopeAloneIsAllowed(): void {
-		$this->assertTrue(SystemOperationContext::run(fn (): bool => $this->mayCreate()));
+		$this->assertTrue((new SystemOperationContext())->run(fn (): bool => $this->mayCreate()));
 	}//end testTheSystemScopeAloneIsAllowed()
 
 	/**
@@ -159,7 +159,7 @@ class ObjectServiceRunAsInsideSystemScopeGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testANamedUserWithoutTheRightIsRefusedInsideASystemScope(): void {
-		$answer = SystemOperationContext::run(
+		$answer = (new SystemOperationContext())->run(
 			fn (): bool => $this->service->runAs($this->user(uid: 'alice'), fn (): bool => $this->mayCreate())
 		);
 
@@ -172,7 +172,7 @@ class ObjectServiceRunAsInsideSystemScopeGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testANamedUserWithTheRightIsAllowedInsideASystemScope(): void {
-		$answer = SystemOperationContext::run(
+		$answer = (new SystemOperationContext())->run(
 			fn (): bool => $this->service->runAs($this->user(uid: 'editor'), fn (): bool => $this->mayCreate())
 		);
 
@@ -195,10 +195,10 @@ class ObjectServiceRunAsInsideSystemScopeGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSystemScopeIsRestoredAfterRunAs(): void {
-		$after = SystemOperationContext::run(
+		$after = (new SystemOperationContext())->run(
 			function (): array {
 				$this->service->runAs($this->user(uid: 'alice'), static fn (): bool => true);
-				$afterReturn = SystemOperationContext::isActive();
+				$afterReturn = (new SystemOperationContext())->isActive();
 
 				try {
 					$this->service->runAs(
@@ -211,11 +211,11 @@ class ObjectServiceRunAsInsideSystemScopeGoldenTest extends TestCase {
 					// Expected.
 				}
 
-				return [$afterReturn, SystemOperationContext::isActive()];
+				return [$afterReturn, (new SystemOperationContext())->isActive()];
 			}
 		);
 
 		$this->assertSame([true, true], $after);
-		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse((new SystemOperationContext())->isActive());
 	}//end testTheSystemScopeIsRestoredAfterRunAs()
 }//end class

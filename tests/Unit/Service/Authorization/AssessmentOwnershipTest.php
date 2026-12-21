@@ -71,6 +71,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * assessment shape this change hands to the lane that ships `wooAssessment`.
  *
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
+ * @uses \OCA\OpenRegister\Service\ConditionUserTokens
  * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
  * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun
  * @uses   \OCA\OpenRegister\Db\MagicMapper\DeletedLens

@@ -43,7 +43,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\WholeTableRows
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @covers \OCA\OpenRegister\Service\WholeTableRowLock
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register

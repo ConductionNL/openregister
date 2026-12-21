@@ -43,7 +43,7 @@ use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\PhotoLinkServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -56,13 +56,6 @@ use OCP\IRequest;
  */
 class PhotoLinksController extends Controller {
 	use ObjectLinkActionsTrait;
-
-	/**
-	 * Backing service.
-	 *
-	 * @var PhotoLinkServiceInterface
-	 */
-	private readonly PhotoLinkServiceInterface $photoLinkService;
 
 	/**
 	 * OR object resolver.
@@ -79,10 +72,9 @@ class PhotoLinksController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		PhotoLinksControllerServices $services,
+		private readonly PhotoLinksControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->photoLinkService = $services->photoLinkService;
 		$this->objectService = $services->objectService;
 	}//end __construct()
 
@@ -104,21 +96,21 @@ class PhotoLinksController extends Controller {
 	 *   multitenancy and answers 404 when the caller cannot read it; the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
-		return $this->indexForObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
+		return $this->indexForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
 	}//end index()
 
 	/**
 	 * index() for the object the route names.
 	 *
-	 * @param ObjectLinkRoute $route The object the route names.
+	 * @param ObjectRef $ref The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function indexForObject(ObjectLinkRoute $route): JSONResponse {
+	private function indexForObject(ObjectRef $ref): JSONResponse {
 		return $this->whenPhotosInstalled(
 			answer: fn (): JSONResponse => $this->listLinkedObject(
-				route: $route,
-				action: $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->photoLinkService->getLinkedAlbums($object->getUuid()))
+				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
+				action: $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->services->photoLinkService->getLinkedAlbums($object->getUuid()))
 			)
 		);
 	}//end indexForObject()
@@ -142,23 +134,23 @@ class PhotoLinksController extends Controller {
 	 *   RBAC + multitenancy); PhotoLinkService::linkAlbum links only an album whose getUserId() is the caller (#15200).
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
-		return $this->linkForObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
+		return $this->linkForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
 	}//end link()
 
 	/**
 	 * link() for the object the route names.
 	 *
-	 * @param ObjectLinkRoute $route The object the route names.
+	 * @param ObjectRef $ref The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function linkForObject(ObjectLinkRoute $route): JSONResponse {
+	private function linkForObject(ObjectRef $ref): JSONResponse {
 		return $this->whenPhotosInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
-				route: $route,
+				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
 				action: (new LinkedSourceActions(request: $this->request))->linkById(
 					param: 'albumId',
-					link: fn (ObjectEntity $object, int $albumId) => $this->photoLinkService->linkAlbum($this->linkTargetOf(object: $object), $albumId)
+					link: fn (ObjectEntity $object, int $albumId) => $this->services->photoLinkService->linkAlbum($this->linkTargetOf(object: $object), $albumId)
 				)
 			)
 		);
@@ -183,21 +175,21 @@ class PhotoLinksController extends Controller {
 	 *   RBAC + multitenancy); the album is created in Photos as the session user.
 	 */
 	public function createAndLink(string $register, string $schema, string $id): JSONResponse {
-		return $this->createAndLinkForObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
+		return $this->createAndLinkForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
 	}//end createAndLink()
 
 	/**
 	 * createAndLink() for the object the route names.
 	 *
-	 * @param ObjectLinkRoute $route The object the route names.
+	 * @param ObjectRef $ref The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function createAndLinkForObject(ObjectLinkRoute $route): JSONResponse {
+	private function createAndLinkForObject(ObjectRef $ref): JSONResponse {
 		return $this->whenPhotosInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
-				route: $route,
-				action: $this->namedLinkOf(create: $this->photoLinkService->createAndLinkAlbum(...))
+				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
+				action: $this->namedLinkOf(create: $this->services->photoLinkService->createAndLinkAlbum(...))
 			)
 		);
 	}//end createAndLinkForObject()
@@ -220,23 +212,23 @@ class PhotoLinksController extends Controller {
 	 *   RBAC + multitenancy); the delete is scoped to that object's uuid (ObjectKeyLinkTrait::deleteObjectLinks).
 	 */
 	public function destroy(string $register, string $schema, string $id, string $albumId): JSONResponse {
-		return $this->destroyForObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), albumId: $albumId);
+		return $this->destroyForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id), albumId: $albumId);
 	}//end destroy()
 
 	/**
 	 * destroy() for the object the route names.
 	 *
-	 * @param ObjectLinkRoute $route   The object the route names.
-	 * @param string          $albumId Album id (numeric).
+	 * @param ObjectRef $ref     The object the route names.
+	 * @param string    $albumId Album id (numeric).
 	 *
 	 * @return JSONResponse
 	 */
-	private function destroyForObject(ObjectLinkRoute $route, string $albumId): JSONResponse {
+	private function destroyForObject(ObjectRef $ref, string $albumId): JSONResponse {
 		return $this->whenPhotosInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
-				route: $route,
+				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
 				action: (new LinkedSourceActions(request: $this->request))->unlink(
-					unlink: fn (string $uuid) => $this->photoLinkService->unlinkAlbum($uuid, (int)$albumId)
+					unlink: fn (string $uuid) => $this->services->photoLinkService->unlinkAlbum($uuid, (int)$albumId)
 				)
 			)
 		);
@@ -258,7 +250,7 @@ class PhotoLinksController extends Controller {
 	public function available(): JSONResponse {
 		return $this->whenPhotosInstalled(
 			answer: fn (): JSONResponse => LinkedSourceResponses::listed(
-				items: $this->photoLinkService->getAvailableAlbums((new LinkedSourceActions(request: $this->request))->search())
+				items: $this->services->photoLinkService->getAvailableAlbums((new LinkedSourceActions(request: $this->request))->search())
 			)
 		);
 	}//end available()
@@ -273,7 +265,7 @@ class PhotoLinksController extends Controller {
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	private function whenPhotosInstalled(Closure $answer): JSONResponse {
-		if ($this->photoLinkService->isPhotosAvailable() === false) {
+		if ($this->services->photoLinkService->isPhotosAvailable() === false) {
 			return $this->appNotInstalled(appName: 'NC Photos');
 		}
 

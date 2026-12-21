@@ -685,8 +685,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return mixed Whatever the callable returns.
      *
-     * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::run is the canonical scoped-elevation API
-     *
      * @spec openspec/specs/delegated-identity/spec.md
      * @spec openspec/specs/rbac-scopes/spec.md
      */
@@ -694,7 +692,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     public function runAsSystem(callable $operation)
     {
         // NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-        return SystemOperationContext::run($operation);
+        return (new SystemOperationContext())->run($operation);
     }//end runAsSystem()
 
     /**
@@ -746,8 +744,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return mixed Whatever the callable returns.
      *
-     * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::suspend is the static scope helper.
-     *
      * @spec openspec/specs/delegated-identity/spec.md
      * @spec openspec/specs/rbac-scopes/spec.md
      */
@@ -759,7 +755,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         try {
             // A system scope would otherwise answer every check for the named user.
-            return SystemOperationContext::suspend($operation);
+            return (new SystemOperationContext())->suspend($operation);
         } finally {
             // ALWAYS restore, including on a throw, so a long-lived process
             // (cron worker, queue runner) never leaks this identity forward.
@@ -4222,7 +4218,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // `readOnly` means a client may not write the field; a trusted system
         // operation is what stamps it, so it is not refused there. `immutable`
         // below still holds for everyone.
-        if (SystemOperationContext::isActive() === true) {
+        if ((new SystemOperationContext())->isActive() === true) {
             return [];
         }
 

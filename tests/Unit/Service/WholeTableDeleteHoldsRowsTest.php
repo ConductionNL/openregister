@@ -48,9 +48,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\SchemaDeletionService
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @covers \OCA\OpenRegister\Service\WholeTableRows
  * @covers \OCA\OpenRegister\Service\WholeTableRowLock
+ * @covers \OCA\OpenRegister\Service\WholeTableRows
  * @covers \OCA\OpenRegister\Service\SchemaTeardownGuard
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor

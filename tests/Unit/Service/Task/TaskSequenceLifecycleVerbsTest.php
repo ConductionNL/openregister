@@ -163,13 +163,35 @@ class TaskSequenceLifecycleVerbsTest extends TestCase {
 		$this->service()->enable(uuid: 't-7', trigger: new TaskTrigger(source: 's', reason: 'r'));
 	}//end testEnableRefusesATerminalTaskNamingItsState()
 
+	/**
+	 * A task already completed with an approving outcome (as a migrated
+	 * approval is) cannot be decided again: the refusal names the terminal
+	 * state, and the recorded decision, actor and time stay as they were.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-a-migrated-approval-decided-once-cannot-be-decided-again
+	 */
 	public function testDecidingAnAlreadyTerminalTaskIsRefusedNamingTheState(): void {
 		$this->sequenceRequestedBy(requester: null);
-		$this->tasks->method('findByUuid')->willReturn($this->task(Task::STATE_COMPLETED, 'approved'));
+		$task = $this->task(Task::STATE_COMPLETED, 'approved');
+		$decidedAt = new \DateTime('2026-11-03T10:00:00+00:00');
+		$task->setCompletedBy('carol');
+		$task->setCompletedAt($decidedAt);
+		$this->tasks->method('findByUuid')->willReturn($task);
+		$this->tasks->expects(self::never())->method('updateIfOpen');
+		$this->tasks->expects(self::never())->method('update');
 
-		$this->expectException(TaskConflictException::class);
-		$this->expectExceptionMessage("terminal state 'completed'");
-		$this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'approved'), actor: 'bob');
+		try {
+			$this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'rejected', comment: 'again'), actor: 'bob');
+			self::fail('a terminal task must not be decided again');
+		} catch (TaskConflictException $refusal) {
+			self::assertStringContainsString("terminal state 'completed'", $refusal->getMessage());
+		}
+
+		self::assertSame('approved', $task->getOutcome());
+		self::assertSame('carol', $task->getCompletedBy());
+		self::assertEquals($decidedAt, $task->getCompletedAt());
 	}//end testDecidingAnAlreadyTerminalTaskIsRefusedNamingTheState()
 
 	public function testTheRequesterIsRefusedBeforeThePerformerCheck(): void {
@@ -194,9 +216,20 @@ class TaskSequenceLifecycleVerbsTest extends TestCase {
 		self::assertSame('approved', $completed->getOutcome());
 	}//end testANonRequesterPassesTheGuardAndCompletes()
 
+	/**
+	 * A rejecting outcome with a blank comment is refused, and the task stays
+	 * enabled: nothing is written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-a-rejection-without-a-comment-is-refused
+	 */
 	public function testARejectionWithoutACommentIsRefused(): void {
 		$this->sequenceRequestedBy(requester: 'alice');
-		$this->tasks->method('findByUuid')->willReturn($this->task(Task::STATE_ENABLED));
+		$task = $this->task(Task::STATE_ENABLED);
+		$this->tasks->method('findByUuid')->willReturn($task);
+		$this->tasks->expects(self::never())->method('updateIfOpen');
+		$this->tasks->expects(self::never())->method('update');
 
 		try {
 			$this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'rejected', comment: '  '), actor: 'bob');
@@ -204,6 +237,9 @@ class TaskSequenceLifecycleVerbsTest extends TestCase {
 		} catch (\OCA\OpenRegister\Exception\TaskValidationException $refusal) {
 			self::assertStringContainsString('comment is mandatory', $refusal->getMessage());
 		}
+
+		self::assertSame(Task::STATE_ENABLED, $task->getState());
+		self::assertNull($task->getOutcome());
 	}//end testARejectionWithoutACommentIsRefused()
 
 	public function testConsumeRecordsTheConsumptionOnce(): void {
@@ -215,6 +251,9 @@ class TaskSequenceLifecycleVerbsTest extends TestCase {
 		self::assertNotSame('', (string)$consumed->getMetadata()['consumedAt']);
 	}//end testConsumeRecordsTheConsumptionOnce()
 
+	/**
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-a-human-in-the-loop-semantic-is-not-retired-until-it-has-a-named-home
+	 */
 	public function testAConsumedApprovalCannotAuthorizeTwice(): void {
 		$this->tasks->method('findByUuid')->willReturn(
 			$this->task(Task::STATE_COMPLETED, 'approved', metadata: ['consumedAt' => '2026-09-01T10:00:00+02:00', 'consumedBy' => 'sync-run:s-1'])
@@ -262,6 +301,16 @@ class TaskSequenceLifecycleVerbsTest extends TestCase {
 		];
 	}//end undecidedOutcomes()
 
+	/**
+	 * Consuming an empty, unknown or `resolved` completion is refused as
+	 * undecided, naming the outcome, and records no consumption.
+	 *
+	 * @param string|null $outcome The completed outcome.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-an-undecided-completion-cannot-be-consumed
+	 */
 	#[DataProvider('undecidedOutcomes')]
 	public function testConsumeRefusesAnUndecidedCompletion(?string $outcome): void {
 		$task = $this->task(Task::STATE_COMPLETED, $outcome);
@@ -269,7 +318,7 @@ class TaskSequenceLifecycleVerbsTest extends TestCase {
 		$this->tasks->expects(self::never())->method('update');
 
 		$this->expectException(TaskConflictException::class);
-		$this->expectExceptionMessage('is undecided');
+		$this->expectExceptionMessageMatches('/is undecided: outcome \'' . preg_quote((string)$outcome, '/') . '\'/');
 		$this->service()->consume(uuid: 't-7', trigger: new TaskTrigger(source: 'sync-run:s-1', reason: 'r'));
 	}//end testConsumeRefusesAnUndecidedCompletion()
 
@@ -281,6 +330,9 @@ class TaskSequenceLifecycleVerbsTest extends TestCase {
 		self::assertSame('sync-run:s-1', $consumed->getMetadata()['consumedBy']);
 	}//end testConsumeAcceptsDoneUnderTheDefaultSet()
 
+	/**
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-a-human-in-the-loop-semantic-is-not-retired-until-it-has-a-named-home
+	 */
 	public function testADeclaredSetOnTheTaskReplacesTheDefault(): void {
 		$task = $this->task(Task::STATE_COMPLETED, 'done');
 		$task->setTemplateSnapshot(['order' => 1, 'role' => 'signers', 'approvingOutcomes' => ['approved']]);

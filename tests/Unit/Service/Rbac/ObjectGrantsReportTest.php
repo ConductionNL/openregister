@@ -64,6 +64,7 @@ use Psr\Log\NullLogger;
  * Task 4.1.
  *
  * @covers \OCA\OpenRegister\Service\Rbac\ObjectGrantsReport
+ * @uses \OCA\OpenRegister\Service\ConditionUserTokens
  * @covers \OCA\OpenRegister\Service\Rbac\GrantRuleFit
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Register

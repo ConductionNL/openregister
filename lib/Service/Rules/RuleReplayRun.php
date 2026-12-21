@@ -67,9 +67,9 @@ final readonly class RuleReplayRun {
 	}//end actionCall()
 
 	/**
-	 * The request that creates the background job of this replay in its previewed state.
+	 * The request that creates this replay's background job in its previewed state.
 	 *
-	 * @return BulkJobRequest The action, the selection, who asks and why.
+	 * @return BulkJobRequest The calculation, the selection, who asks and why.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */

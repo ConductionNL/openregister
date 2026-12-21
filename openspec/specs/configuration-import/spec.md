@@ -20,6 +20,7 @@ malformed descriptor from a crash.
 
 - **WHEN** the import handler raises an `Error`
 - **THEN** the response is JSON carrying the message, not an HTML error page.
+- @e2e exclude covered by tests/Unit/Controller/ConfigurationsControllerWriteCharacterisationTest.php::testImportAnswersAnErrorWith400 (phpunit)
 
 ### Requirement: The import result's ids are read from either shape (REQ-CIM-002)
 

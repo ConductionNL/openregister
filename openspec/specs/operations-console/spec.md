@@ -18,12 +18,14 @@ SHALL be named on the console as unobserved rather than silently omitted.
 - **GIVEN** a background job that failed on its last run
 - **WHEN** an administrator opens the operations console
 - **THEN** the run is listed with outcome failed and the failure message
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Operations\JobRunRecorderTest::testAFailedRunIsRecordedWithItsReasonAndStillThrows
 
 #### Scenario: an unobserved job is named as such
 
 - **GIVEN** a job registered outside the recorded path
 - **WHEN** the console is read
 - **THEN** the job is listed as unobserved, with no runs
+- @e2e exclude {an admin console read with no screen of its own; asserted by phpunit:Service\OperationsConsoleServiceTest::testAJobWhoseRunsAreRecordedNowhereIsListedAsUnobserved (a job whose runs are recorded nowhere is listed with observed false and named under unobserved)}
 
 ### Requirement: A run is started again from the console, once (REQ-AOC-002)
 
@@ -131,8 +133,10 @@ versions, and the licence.
 - **GIVEN** an instance with configured credentials
 - **WHEN** the support bundle is produced
 - **THEN** it holds the configuration keys and no credential value
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Operations\SupportBundleServiceTest::testTheBundleCarriesTheKeysAndNoneOfTheCredentialValues
 
 #### Scenario: a support call opens with the version
 
 - **GIVEN** an administrator on the instance facts page
 - **THEN** the running version and build are named
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\OperationsConsoleControllerTest::testTheFactsEndpointAnswersTheVersionAndTheBuild

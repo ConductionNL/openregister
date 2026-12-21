@@ -88,6 +88,8 @@ class ExtendingFormDeclarationTest extends TestCase {
 	 * A narrower editor is a stated narrowing, and the difference is countable.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-an-apps-property-form-declares-what-it-forwards-req-pvp-003
 	 */
 	public function testANarrowerEditorIsAStatedNarrowing(): void {
 		$declaration = $this->shippedForm();
@@ -114,6 +116,8 @@ class ExtendingFormDeclarationTest extends TestCase {
 	 * Forwarding a key nobody defines is refused naming the key.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-an-apps-property-form-declares-what-it-forwards-req-pvp-003
 	 */
 	public function testForwardingAKeyNobodyDefinesIsRefused(): void {
 		$declaration = [

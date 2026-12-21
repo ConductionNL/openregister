@@ -95,6 +95,8 @@ class StoreManifestSourceTest extends TestCase {
 	 * 🔴 The negative control that matters: an unknown source must DISABLE the
 	 * store, never fall back to the default.
 	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#scenario-an-unknown-source-disables-the-store
+	 *
 	 * @return void
 	 */
 	public function testUnknownSourceDisablesTheStore(): void {

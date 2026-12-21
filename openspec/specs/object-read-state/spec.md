@@ -26,12 +26,14 @@ non-computed property SHALL count.
 - **GIVEN** an object whose computed field is re-evaluated on a schedule
 - **WHEN** the recalculation writes a new computed value
 - **THEN** the object stays read for every user who had seen it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Interaction\SubstantiveChangeEvaluatorTest::testARecalculatedComputedFieldIsNotSubstantive
 
 #### Scenario: a re-save that only changes how values are stored changes nothing
 
 - **GIVEN** an object a user has seen
 - **WHEN** a background save writes it again with an empty value as '' instead of null, a list as its JSON text, 11 instead of 11.0, or a map's keys in another order
 - **THEN** the object stays read for that user
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Interaction\SubstantiveChangeEvaluatorTest::testARepresentationOnlySaveIsNotSubstantive
 
 #### Scenario: marking back to unread works
 
@@ -60,6 +62,7 @@ map, so a page renders its tab badges without a call per tab.
 - **GIVEN** an object with two unread files and one unread message for this user
 - **WHEN** the object is read
 - **THEN** the response carries counts of 2 for files and 1 for messages
+- @e2e exclude covered by tests/Unit/Service/Interaction/ReadStateServiceTest.php::testTheTabsBadgeFromOneRead (phpunit)
 
 ### Requirement: Opening a record's page marks it read and badges its tabs (REQ-ORS-005)
 

@@ -58,6 +58,7 @@ use ReflectionMethod;
  * read finds org-a rows only.
  *
  * @covers \OCA\OpenRegister\Service\Object\SaveObjects
+ * @uses \OCA\OpenRegister\Service\ConditionUserTokens
  * @covers \OCA\OpenRegister\Service\Object\BulkSafeguardRun
  * @uses   \OCA\OpenRegister\Service\Object\PermissionHandler
  * @uses   \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions

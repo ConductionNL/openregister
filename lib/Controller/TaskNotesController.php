@@ -66,11 +66,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Controller\Support\TaskLeafGuard;
-use OCA\OpenRegister\Controller\Support\TaskNoteParams;
-use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -78,7 +78,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 use OCA\OpenRegister\Controller\Support\TaskNotesControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 
@@ -100,13 +99,6 @@ class TaskNotesController extends Controller {
 	private readonly TaskLeafGuard $guard;
 
 	/**
-	 * The same note storage the object leaf uses.
-	 *
-	 * @var NoteServiceInterface
-	 */
-	private readonly NoteServiceInterface $notes;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
@@ -116,10 +108,9 @@ class TaskNotesController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		TaskNotesControllerServices $services,
+		private readonly TaskNotesControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->notes = $services->notes;
 		$this->guard = new TaskLeafGuard(tasks: $services->tasks, authorization: $services->authorization, userSession: $services->userSession);
 
 	}//end __construct()
@@ -207,8 +198,10 @@ class TaskNotesController extends Controller {
 	 * @return JSONResponse The notes and their count.
 	 */
 	private function listNotes(TaskInterface $task): JSONResponse {
-		$params = new TaskNoteParams(params: $this->request->getParams());
-		$notes  = $this->notes->listNotes(query: $params->notesQuery(objectUuid: (string)$task->getUuid()));
+		$params = $this->request->getParams();
+		$page = new ListQuery(limit: (int)($params['limit'] ?? 50), offset: (int)($params['offset'] ?? 0));
+
+		$notes = $this->services->notes->listNotes(query: new ObjectNotesQuery(objectUuid: (string)$task->getUuid(), page: $page));
 
 		return new JSONResponse(['results' => $notes, 'total' => count($notes)]);
 	}//end listNotes()
@@ -227,7 +220,7 @@ class TaskNotesController extends Controller {
 		}
 
 		return new JSONResponse(
-			$this->notes->createNote(draft: new NoteDraft(objectUuid: (string)$task->getUuid(), message: $message)),
+			$this->services->notes->createNote(draft: new NoteDraft(objectUuid: (string)$task->getUuid(), message: $message)),
 			Http::STATUS_CREATED
 		);
 	}//end writeNote()
@@ -250,7 +243,7 @@ class TaskNotesController extends Controller {
 			return $this->guard->notFound();
 		}
 
-		return new JSONResponse($this->notes->editNote(noteId: $noteId, edit: new NoteEdit(message: $message)));
+		return new JSONResponse($this->services->notes->editNote(noteId: $noteId, edit: new NoteEdit(message: $message)));
 	}//end rewriteNote()
 
 	/**
@@ -266,7 +259,7 @@ class TaskNotesController extends Controller {
 			return $this->guard->notFound();
 		}
 
-		$this->notes->deleteNote($noteId);
+		$this->services->notes->deleteNote($noteId);
 
 		return new JSONResponse(['success' => true]);
 	}//end removeNote()
@@ -290,7 +283,7 @@ class TaskNotesController extends Controller {
 	 */
 	private function isNoteOfTask(string $uuid, int $noteId): bool {
 		try {
-			$this->notes->requireNoteOf(objectUuid: $uuid, noteId: $noteId);
+			$this->services->notes->requireNoteOf(objectUuid: $uuid, noteId: $noteId);
 		} catch (\Exception $e) {
 			return false;
 		}
@@ -308,6 +301,11 @@ class TaskNotesController extends Controller {
 	 * @return string|null The message, or null.
 	 */
 	private function message(): ?string {
-		return (new TaskNoteParams(params: $this->request->getParams()))->message();
+		$message = trim((string)($this->request->getParams()['message'] ?? ''));
+		if ($message === '') {
+			return null;
+		}
+
+		return $message;
 	}//end message()
 }//end class

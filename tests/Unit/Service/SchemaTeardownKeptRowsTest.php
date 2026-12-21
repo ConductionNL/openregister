@@ -51,11 +51,10 @@ use RuntimeException;
  * The cascade reads its rows first and refuses, unless the operator forces it.
  *
  * @covers \OCA\OpenRegister\Service\SchemaDeletionService
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @covers \OCA\OpenRegister\Service\WholeTableRowLock
  * @covers \OCA\OpenRegister\Service\SchemaTeardownGuard
  * @covers \OCA\OpenRegister\Service\SchemaTeardownOverride
  * @covers \OCA\OpenRegister\Service\WholeTableRows
- * @covers \OCA\OpenRegister\Service\WholeTableRowLock
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema

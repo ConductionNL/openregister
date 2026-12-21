@@ -44,7 +44,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\EmailLinkServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectPermissionCheckInterface;
-use OCA\OpenRegister\Service\EmailMessageRef;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
@@ -83,6 +82,13 @@ class EmailLinksController extends Controller {
 	private readonly ObjectPermissionCheckInterface $permissions;
 
 	/**
+	 * The controller's collaborators; read the requested message.
+	 *
+	 * @var EmailLinksControllerServices
+	 */
+	private readonly EmailLinksControllerServices $services;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request HTTP request.
@@ -93,6 +99,7 @@ class EmailLinksController extends Controller {
 		EmailLinksControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->services = $services;
 		$this->emailLinkService = $services->emailLinkService;
 		$this->objectService = $services->objectService;
 		$this->permissions = $services->permissions;
@@ -119,19 +126,19 @@ class EmailLinksController extends Controller {
 	 *   multitenancy); the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
-		return $this->indexFor(ref: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
+		return $this->indexFor(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end index()
 
 	/**
 	 * List linked Mail messages for an object — paginated: the body of index() for the object its route names.
 	 *
-	 * @param ObjectLinkRoute $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function indexFor(ObjectLinkRoute $ref): JSONResponse {
+	private function indexFor(ObjectLinkRoute $route): JSONResponse {
 		return $this->onLinkedObject(
-			route: $ref,
+			route: $route,
 			action: function (ObjectEntity $object): JSONResponse {
 				$cursorStr = $this->requestedCursor();
 				$limit     = (int)$this->request->getParam('limit', 50);
@@ -163,23 +170,23 @@ class EmailLinksController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
-		return $this->linkFor(ref: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
+		return $this->linkFor(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end link()
 
 	/**
 	 * Link a Mail message to an object: the body of link() for the object its route names.
 	 *
-	 * @param ObjectLinkRoute $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function linkFor(ObjectLinkRoute $ref): JSONResponse {
+	private function linkFor(ObjectLinkRoute $route): JSONResponse {
 		if ($this->emailLinkService->isMailAvailable() === false) {
 			return $this->appNotInstalled(appName: 'Nextcloud Mail');
 		}
 
 		return $this->onLinkedObject(
-			route: $ref,
+			route: $route,
 			action: fn (ObjectEntity $object): JSONResponse => $this->linkEmailTo(object: $object)
 		);
 	}//end linkFor()
@@ -196,38 +203,16 @@ class EmailLinksController extends Controller {
 			return $this->updateRefused();
 		}
 
-		$message = $this->requestedMessage();
-		if ($message instanceof JSONResponse) {
-			return $message;
+		$message = $this->services->messageFrom(request: $this->request);
+		if ($message === null) {
+			return new JSONResponse(['error' => 'mailAccountId and messageId are required'], 400);
 		}
 
-		$link = $this->emailLinkService->linkEmail(
-			target: $this->linkTargetOf(object: $object),
-			message: $message
-		);
+		$link = $this->emailLinkService->linkEmail(target: $this->linkTargetOf(object: $object), message: $message);
 
 		return new JSONResponse($link->jsonSerialize(), 201);
 	}//end linkEmailTo()
 
-	/**
-	 * The mail message the request names.
-	 *
-	 * @return EmailMessageRef|JSONResponse The message with its uid, or a 400 when the account or message id is missing.
-	 */
-	private function requestedMessage(): EmailMessageRef|JSONResponse {
-		$mailAccountId = (int)$this->request->getParam('mailAccountId', 0);
-		$messageId = (string)$this->request->getParam('messageId', '');
-		$messageUid = (string)$this->request->getParam('messageUid', '');
-
-		if ($mailAccountId === 0 || $messageId === '') {
-			return new JSONResponse(
-				['error' => 'mailAccountId and messageId are required'],
-				400
-			);
-		}
-
-		return (new EmailMessageRef(mailAccountId: $mailAccountId, messageId: $messageId))->withUid(uid: $messageUid);
-	}//end requestedMessage()
 
 	/**
 	 * Unlink a Mail message from an object.
@@ -244,20 +229,20 @@ class EmailLinksController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 */
 	public function destroy(string $register, string $schema, string $id, string $linkId): JSONResponse {
-		return $this->destroyFor(ref: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), linkId: $linkId);
+		return $this->destroyFor(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), linkId: $linkId);
 	}//end destroy()
 
 	/**
 	 * Unlink a Mail message from an object: the body of destroy() for the object its route names.
 	 *
-	 * @param ObjectLinkRoute $ref    The object the route names.
-	 * @param string          $linkId Link primary key (numeric).
+	 * @param ObjectLinkRoute $route The object the route names.
+	 * @param string $linkId Link primary key (numeric).
 	 *
 	 * @return JSONResponse
 	 */
-	private function destroyFor(ObjectLinkRoute $ref, string $linkId): JSONResponse {
+	private function destroyFor(ObjectLinkRoute $route, string $linkId): JSONResponse {
 		return $this->onLinkedObject(
-			route: $ref,
+			route: $route,
 			action: function (ObjectEntity $object) use ($linkId): JSONResponse {
 				if ($this->mayUpdate(object: $object) === false) {
 					return $this->updateRefused();
@@ -399,4 +384,5 @@ class EmailLinksController extends Controller {
 	protected function mapException(Exception $exception): JSONResponse {
 		return LinkedSourceResponses::failure(exception: $exception, passThrough: [401, 403, 404, 409, 503]);
 	}//end mapException()
+
 }//end class

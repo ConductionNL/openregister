@@ -176,6 +176,8 @@ final class FlowRunSubjectsTest extends TestCase {
 	 * is the whole reason no role vocabulary has to be registered anywhere.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-run-subjects/spec.md#scenario-an-unknown-role-fails-loudly-and-says-what-is-available
 	 */
 	public function testAnUnheldRoleFailsNamingWhatIsHeld(): void {
 		$run = $this->newRun();

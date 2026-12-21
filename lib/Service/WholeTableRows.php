@@ -50,7 +50,7 @@ final class WholeTableRows {
 	 * @param ObjectReaderInterface $reader Reads the rows of the magic table.
 	 * @param ObjectTablesInterface $tables Names the magic table and says whether it exists.
 	 * @param ObjectAccessInterface $access Refuses a file write on an archived or frozen object.
-	 * @param WholeTableRowLock     $lock   Holds the rows of the table.
+	 * @param WholeTableRowLock     $lock   Holds the rows of the table until the transaction ends.
 	 */
 	public function __construct(
 		private readonly ObjectReaderInterface $reader,

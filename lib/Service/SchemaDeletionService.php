@@ -637,7 +637,13 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 * @return SchemaTeardownGuard
 	 */
 	private function teardownGuard(): SchemaTeardownGuard {
-		return $this->stores->teardownGuard(db: $this->db);
+		$rows = new WholeTableRows(
+			reader: $this->stores->reader,
+			tables: $this->stores->tables,
+			access: $this->stores->access,
+			lock: new WholeTableRowLock(tables: $this->stores->tables, db: $this->db)
+		);
+		return new SchemaTeardownGuard(rows: $rows, db: $this->db, audit: $this->stores->auditTrailMapper);
 	}//end teardownGuard()
 
 	/**

@@ -281,6 +281,7 @@ class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 	 * A dotted key outside the archival blocks is still named back as unknown.
 	 *
 	 * @return void
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-path-into-an-access-column-is-refused
 	 */
 	public function testAPathIntoAnAccessColumnIsStillRefused(): void {
 		$this->on(platform: MySQLPlatform::class);

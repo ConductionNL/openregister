@@ -182,6 +182,9 @@ final class ErasureRunnerTest extends TestCase {
 		return new ErasureRunner($previewService, $store, $subjects, $destroyer);
 	}//end runner()
 
+	/**
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-an-erasure-runs-from-an-approved-preview-through-the-recorded-destruction-req-dsr-002
+	 */
 	public function testOneDestructionPathOneRecord(): void {
 		$runner = $this->runner(
 			items: [

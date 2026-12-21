@@ -270,6 +270,7 @@ final class ContractBindings {
 		\OCA\OpenRegister\Kernel\Contracts\AlwaysMatchOverrideInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\AlwaysMatchOverride::class,
 		RedactionPolicy\RedactionProfileSourceInterface::class => RedactionPolicy\ObjectTermRuleSource::class,
 		\OCA\OpenRegister\Kernel\Contracts\RedactionProfileApplierInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\ProfileApplier::class,
+		\OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface::class => \OCA\OpenRegister\Service\SystemOperationContext::class,
 	];
 
 	/**

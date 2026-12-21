@@ -107,8 +107,8 @@ class ObjectServiceRunForOrganisationTest extends TestCase {
 	}//end testTheCallableActsForTheOrganisationAsAnAnonymousCaller()
 
 	public function testTheSystemScopeYieldsInsideTheContext(): void {
-		$inside = SystemOperationContext::run(
-			fn (): bool => $this->service->runForOrganisation('org-a', static fn (): bool => SystemOperationContext::isActive())
+		$inside = (new SystemOperationContext())->run(
+			fn (): bool => $this->service->runForOrganisation('org-a', static fn (): bool => (new SystemOperationContext())->isActive())
 		);
 
 		$this->assertFalse($inside);

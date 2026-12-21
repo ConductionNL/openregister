@@ -119,4 +119,20 @@ final class StoreManifestIsConfigurableTest extends TestCase {
 		$this->assertSame([], $plain->declaredTypes());
 		$this->assertFalse($plain->isFederated());
 	}
+
+	/**
+	 * A github source with no topics is malformed, so the store reports itself
+	 * disabled; one topic enables it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#scenario-a-github-source-with-no-topics-is-malformed
+	 */
+	public function testAGithubSourceWithNoTopicsIsDisabled(): void {
+		$empty = StoreManifest::fromManifest('myapp', ['store' => ['source' => 'github', 'topics' => []]]);
+		$named = StoreManifest::fromManifest('myapp', ['store' => ['source' => 'github', 'topics' => ['myapp-store']]]);
+
+		$this->assertFalse($empty->enabled);
+		$this->assertTrue($named->enabled);
+	}//end testAGithubSourceWithNoTopicsIsDisabled()
 }//end class

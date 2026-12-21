@@ -201,6 +201,8 @@ class ReadHistoryServiceTest extends TestCase {
 	 * The AVG log must not follow the instance audit switch: this is the
 	 * property that kept its storage separate.
 	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-the-audit-trail-is-off-and-personal-data-is-read
+	 *
 	 * @return void
 	 */
 	public function testAProcessingReadIsLoggedEvenWithAuditOff(): void {
@@ -243,12 +245,16 @@ class ReadHistoryServiceTest extends TestCase {
 	}//end testTheLensAnswersTheHistory()
 
 	/**
-	 * Audit off: an empty lens that says why, and no history is read.
+	 * Audit off: an empty lens that says why, and no history is read, the
+	 * processing log included.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-the-recent-lens-never-reads-the-processing-log
 	 *
 	 * @return void
 	 */
 	public function testAuditOffIsAnEmptyLensWithAReason(): void {
 		$this->auditTrails->expects($this->never())->method('findLatestReadsByUser');
+		$this->processingLog->expects($this->never())->method($this->anything());
 
 		$this->assertSame(
 			['available' => false, 'reason' => 'audit-trail-disabled', 'views' => []],

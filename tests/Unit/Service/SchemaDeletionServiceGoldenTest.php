@@ -53,8 +53,8 @@ use Throwable;
 
 /**
  * @covers \OCA\OpenRegister\Service\SchemaDeletionService
- * @uses \OCA\OpenRegister\Service\WholeTableRowLock
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @covers \OCA\OpenRegister\Service\WholeTableRowLock
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry

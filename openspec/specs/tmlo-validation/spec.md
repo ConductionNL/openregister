@@ -21,21 +21,25 @@ The system SHALL validate archival status transitions to ensure required fields 
 
 - **WHEN** an object's archiefstatus is changed from `actief` to `semi_statisch`
 - **THEN** the transition SHALL be accepted without additional validation
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\TmloServiceTest::testValidateTransitionActiefToSemiStatisch
 
 #### Scenario: Transition to overgebracht with missing fields
 
 - **WHEN** an object's archiefstatus is changed from `semi_statisch` to `overgebracht` but `classificatie` is null
 - **THEN** the system SHALL reject the update with a 422 error listing the missing required fields
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\TmloServiceTest::testValidateTransitionToOvergebrachtRequiresFields
 
 #### Scenario: Transition to vernietigd with wrong archiefnominatie
 
 - **WHEN** an object's archiefstatus is changed to `vernietigd` but `archiefnominatie` is `blijvend_bewaren`
 - **THEN** the system SHALL reject the update with a 422 error indicating archiefnominatie must be `vernietigen`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\TmloServiceTest::testValidateTransitionToVernietigdRequiresVernietiginNominatie
 
 #### Scenario: Invalid direct transition from actief to overgebracht
 
 - **WHEN** an object's archiefstatus is changed directly from `actief` to `overgebracht`
 - **THEN** the system SHALL reject the update with a 422 error indicating the transition is not allowed
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\TmloServiceTest::testValidateTransitionActiefToOvergebrachtRejected
 
 ### Requirement: TMLO field value validation
 
@@ -50,9 +54,11 @@ The system SHALL validate TMLO field values to ensure they conform to allowed va
 
 - **WHEN** an object is saved with `tmlo.archiefnominatie = "invalid_value"`
 - **THEN** the system SHALL reject the save with a 422 error listing valid values
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\TmloServiceTest::testValidateFieldValuesRejectsInvalidArchiefnominatie
 
 #### Scenario: Valid ISO-8601 duration accepted
 
 - **WHEN** an object is saved with `tmlo.bewaarTermijn = "P10Y"`
 - **THEN** the value SHALL be accepted and stored
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\TmloServiceTest::testValidateFieldValuesAcceptsValidDuration
 

@@ -21,7 +21,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\BackgroundJob;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\BusinessCalendarInterface;
 use OCA\OpenRegister\Notifications\Db\NotificationDedupeKey;
 use OCA\OpenRegister\Notifications\Db\ReminderProgress;
 use OCA\OpenRegister\Notifications\Service\Notification\ReminderDecision;
@@ -69,13 +68,13 @@ final class ScheduledReminders {
 			return;
 		}
 
-		$plan = new ReminderPlan(reminder: $fire->reminder, time: $this->sources->requiredBusinessTime());
+		$plan = new ReminderPlan(reminder: $fire->reminder, time: $this->sources->requireBusinessTime());
 		$key  = new NotificationDedupeKey(schemaId: $fire->schemaId, ruleKey: $fire->name, objectUuid: $uuid);
 		$data = (array)($object->getObject());
 
 		try {
 			$stored   = ReminderProgress::fromState(state: $this->delivery->dedupeMapper->findByKey(key: $key));
-			$calendar = $this->calendar(plan: $plan, object: $object);
+			$calendar = $this->sources->calendarForPlan(plan: $plan, organisation: $object->getOrganisation());
 			$decision = $plan->decide(anchorValue: ($data[$plan->anchor()] ?? null), stored: $stored, now: $fire->nowDt, calendar: $calendar);
 		} catch (\Throwable $e) {
 			$this->delivery->logger->warning(
@@ -159,20 +158,4 @@ final class ScheduledReminders {
 			);
 		}
 	}//end record()
-
-	/**
-	 * The working calendar business units are counted on, when the plan needs one.
-	 *
-	 * @param ReminderPlan $plan   The plan.
-	 * @param ObjectEntity $object The object, whose organisation picks the calendar.
-	 *
-	 * @return BusinessCalendarInterface|null The calendar.
-	 */
-	private function calendar(ReminderPlan $plan, ObjectEntity $object): ?BusinessCalendarInterface {
-		if ($plan->needsCalendar() === false) {
-			return null;
-		}
-
-		return $this->sources->requiredBusinessTime()->calendarFor(organisation: $object->getOrganisation());
-	}//end calendar()
 }//end class

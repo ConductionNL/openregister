@@ -177,6 +177,9 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 		);
 	}//end plan()
 
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-a-restore-brings-back-what-the-delete-cascaded-as-one-act
+	 */
 	public function testARestoreReportsTheCascadeCountsAndRecordsEveryDependant(): void {
 		$this->mayUpdate(may: true);
 		$this->cascade->expects($this->once())->method('restore')
@@ -218,6 +221,9 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 		self::assertFalse($data['cascade']);
 	}//end testCascadeFalseIsPassedOn()
 
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-a-restore-brings-back-what-the-delete-cascaded-as-one-act
+	 */
 	public function testAForbiddenDependantAnswers403AndRecordsNothing(): void {
 		$this->mayUpdate(may: true);
 		$plan = new CascadeRestorePlan(

@@ -116,11 +116,13 @@ created with, and the capability would reach fresh installs only.
 - **WHEN** an object is created on `nc-organisation` with a name
 - **THEN** an organisation exists carrying that name, a generated slug, the
   acting user as owner, and the admin-group RBAC grant.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\ObjectSource\OrganisationObjectSourceWriteTest::testACreateGoesThroughTheLifecycle
 
 #### Scenario: A create without a name is refused
 
 - **WHEN** an object is created on `nc-organisation` with no name, or an empty one
 - **THEN** the create is refused.
+- @e2e exclude covered by tests/Unit/Service/ObjectSource/OrganisationObjectSourceWriteTest.php::testACreateWithoutANameIsRefused (phpunit)
 
 #### Scenario: An already-seeded schema is flipped, not skipped
 
@@ -151,12 +153,14 @@ refused.
 - **GIVEN** an organisation the acting user belongs to but does not own
 - **WHEN** they update it through the projection
 - **THEN** the write is refused.
+- @e2e exclude a write refusal of the object source, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectSource\OrganisationObjectSourceWriteTest::testAMemberWhoIsNotTheAdministratorCannotWrite
 
 #### Scenario: A write on a merged-away organisation is refused
 
 - **GIVEN** an organisation that was merged into another
 - **WHEN** it is updated by its own uuid
 - **THEN** the write is refused rather than applied to the survivor.
+- @e2e exclude covered by tests/Unit/Service/ObjectSource/OrganisationObjectSourceWriteTest.php::testAWriteOnAMergedAwayOrganisationIsRefused (phpunit)
 
 ### Requirement: An organisation cannot be deleted through the projection (REQ-ORP-106)
 
@@ -182,6 +186,7 @@ lookup learns about virtual objects.
 - **WHEN** the provider is asked to remove an organisation
 - **THEN** the delete is refused, and the refusal names merging as the operation
   that retires an organisation.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ObjectSource\OrganisationObjectSourceWriteTest::testDeleteIsRefusedAndPointsAtMerging
 
 #### Scenario: A delete over HTTP does not remove the organisation
 
@@ -202,6 +207,7 @@ would fail a request over a field the caller cannot see in the first place.
 
 - **WHEN** an organisation is updated with a `quota` property
 - **THEN** the update succeeds and the organisation's quota is unchanged.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ObjectSource\OrganisationObjectSourceWriteTest::testAnUnprojectedPropertyIsIgnoredRatherThanWritten
 
 ### Requirement: An organisation an app has published is readable by anyone (REQ-ORP-108)
 

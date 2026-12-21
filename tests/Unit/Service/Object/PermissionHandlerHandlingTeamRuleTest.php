@@ -57,6 +57,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @uses   \OCA\OpenRegister\Service\Rbac\RoleBlockExpander
+ * @uses \OCA\OpenRegister\Service\ConditionUserTokens
  * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
  * @covers \OCA\OpenRegister\Files\Service\File\ObjectFileAccess
  *

@@ -70,6 +70,9 @@ class TaskSequenceDecisionGuardTest extends TestCase {
 		return $task;
 	}//end task()
 
+	/**
+	 * @spec openspec/specs/approval-workflow/spec.md#scenario-requester-cannot-decide-their-own-sequence
+	 */
 	public function testTheRequesterMayNotDecideTheirOwnSequence(): void {
 		$this->sequenceWith(requester: 'alice');
 

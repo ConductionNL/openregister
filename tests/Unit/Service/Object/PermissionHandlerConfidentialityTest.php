@@ -50,6 +50,7 @@ use Psr\Log\NullLogger;
 /**
  *
  * @uses   \OCA\OpenRegister\Service\Rbac\RoleBlockExpander
+ * @uses \OCA\OpenRegister\Service\ConditionUserTokens
  * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
  * @uses   \OCA\OpenRegister\Service\Object\DenialQuestion
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheck

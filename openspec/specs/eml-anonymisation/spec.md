@@ -24,6 +24,7 @@ When `DocumentProcessingHandler::anonymize` or `replaceDocument` (and through it
 
 - **WHEN** an `.eml` whose body part is `Content-Transfer-Encoding: quoted-printable` and contains an entity value is anonymised
 - **THEN** the entity value does NOT survive in the redacted decoded body
+- @e2e exclude covered by tests/Unit/Files/Service/File/EmlAnonymisationScenariosTest.php::testAQuotedPrintableBodyPartIsRedacted (phpunit)
 
 ### Requirement: Both body parts and the display headers MUST be redacted with the shared replacement map
 
@@ -109,6 +110,7 @@ For any attachment whose MIME type has no matching redactor (e.g. xlsx, ods, arc
 - **GIVEN** an EML carrying a `image/png` attachment that is not an inline body image
 - **WHEN** the EML is anonymised
 - **THEN** the result attachment entry has `unsupported: true` and carries no content
+- @e2e exclude covered by tests/Unit/Files/Service/File/EmlAnonymisationScenariosTest.php::testANonInlineImageAttachmentIsFlaggedAndItsContentDropped (phpunit)
 
 ### Requirement: The redacted result MUST be exposed as an `AnonymisedEmlStructure` cross-app contract
 
@@ -161,3 +163,4 @@ Header values, body content, and attachment filenames are PII. The EML anonymisa
 - **WHEN** the EML is anonymised and the attachment redaction is logged
 - **THEN** the log entry does NOT contain `Jan de Vries`, `Confidential`, or `paspoort-de_vries.pdf`
 - **AND** the log entry contains at most the file id, MIME type, attachment index, redactor class, and depth
+- @e2e exclude covered by tests/Unit/Files/Service/File/EmlAnonymisationScenariosTest.php::testTheAttachmentRedactionLogContainsNoPii (phpunit)

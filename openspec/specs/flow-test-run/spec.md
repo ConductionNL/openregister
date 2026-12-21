@@ -32,6 +32,7 @@ flow SHALL be a 404. The run SHALL be persisted with trigger `test`.
 
 - **WHEN** a test run names a flow no resolver owns
 - **THEN** the response is 404
+- @e2e exclude covered by tests/Unit/Controller/FlowTestRunControllerTest.php::testTestWithAnUnknownFlowIsNotFound (phpunit)
 
 live-verified on 8080 (DI + real queue/execute/persist through the service);
 the builder button that calls it is a separate change

@@ -163,6 +163,7 @@ class MagicSearchHandlerMetadataOperatorTest extends TestCase {
 	 * fix, including cutoffs far in the future.
 	 *
 	 * @return void
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-date-cutoff-selects-objects-created-before-a-moment
 	 */
 	public function testCreatedLteEmitsALessThanOrEqualComparison(): void {
 		$captured = $this->invokeApply(['created' => ['lte' => '2026-01-01T00:00:00Z']]);
@@ -184,6 +185,7 @@ class MagicSearchHandlerMetadataOperatorTest extends TestCase {
 	 * than matching a literal timestamp string.
 	 *
 	 * @return void
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-cutoff-in-the-future-selects-every-object
 	 */
 	public function testAFutureCutoffProducesTheSameComparisonShape(): void {
 		$captured = $this->invokeApply(['created' => ['lte' => '2030-01-01T00:00:00Z']]);
@@ -220,6 +222,7 @@ class MagicSearchHandlerMetadataOperatorTest extends TestCase {
 	 * `gte` plus `lte` AND together into a bounded range.
 	 *
 	 * @return void
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-two-operators-bound-a-range
 	 */
 	public function testGteAndLteCombineIntoARange(): void {
 		$captured = $this->invokeApply(['updated' => ['gte' => '2026-01-01', 'lte' => '2026-02-01']]);
@@ -260,6 +263,8 @@ class MagicSearchHandlerMetadataOperatorTest extends TestCase {
 	 * and a cast error on a timestamp one.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-self-metadata-filters-support-comparison-operators
 	 */
 	public function testANullCheckDoesNotAlsoCompareAgainstTheSentinel(): void {
 		$captured = $this->invokeApply(['owner' => 'IS NOT NULL']);
@@ -285,6 +290,8 @@ class MagicSearchHandlerMetadataOperatorTest extends TestCase {
 	 * died as an opaque HTTP 500; the real column is `_schema_version`.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-self-metadata-filters-support-comparison-operators
 	 */
 	public function testACamelCaseFieldResolvesToItsSnakeCaseColumn(): void {
 		$captured = $this->invokeApply(['schemaVersion' => '1.0']);
@@ -296,6 +303,7 @@ class MagicSearchHandlerMetadataOperatorTest extends TestCase {
 	 * An unknown metadata field fails loud instead of reaching SQL.
 	 *
 	 * @return void
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-an-unknown-metadata-field-is-refused-by-name
 	 */
 	public function testAnUnknownMetadataFieldIsRefusedByName(): void {
 		$this->expectException(UnknownMetadataFieldException::class);
@@ -308,6 +316,7 @@ class MagicSearchHandlerMetadataOperatorTest extends TestCase {
 	 * The rejection message lists what IS filterable, so it is correctable.
 	 *
 	 * @return void
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-an-unknown-metadata-field-is-refused-by-name
 	 */
 	public function testTheRejectionNamesTheFilterableFields(): void {
 		try {
@@ -331,6 +340,7 @@ class MagicSearchHandlerMetadataOperatorTest extends TestCase {
 	 * caller's explicit exclusion silently did nothing.
 	 *
 	 * @return void
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-metadata-filter-is-honoured-on-the-multi-table-union-path
 	 */
 	public function testTheUnionPathNoLongerDropsMetadataFilters(): void {
 		$conditions = $this->invokeUnion(['@self' => ['created' => ['lte' => '2026-01-01']]]);

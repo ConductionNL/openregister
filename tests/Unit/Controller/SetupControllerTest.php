@@ -389,7 +389,9 @@ class SetupControllerTest extends TestCase {
 	public function testClosingTheWizardIsRememberedOnTheServer(): void {
 		$store = [];
 		$this->appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => ($store[$key] ?? $default)
+			static function (string $app, string $key, string $default = '') use (&$store): string {
+				return ($store[$key] ?? $default);
+			}
 		);
 		$this->appConfig->method('setValueString')->willReturnCallback(
 			static function (string $app, string $key, string $value) use (&$store): bool {
@@ -406,6 +408,8 @@ class SetupControllerTest extends TestCase {
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame('dismissed', ($store['demo_data_decided'] ?? null));
 		$this->assertArrayNotHasKey('demo_dataset', $store);
+		// Every later status read, in any browser, now reports the step done.
+		$this->assertTrue($this->controller->status()->getData()['steps']['demo-data']['done']);
 	}
 
 	/**

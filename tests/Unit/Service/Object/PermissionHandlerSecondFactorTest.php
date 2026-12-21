@@ -54,6 +54,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
+ * @uses \OCA\OpenRegister\Service\ConditionUserTokens
  * @uses   \OCA\OpenRegister\Service\Rbac\SecondFactorReadGate
  * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock

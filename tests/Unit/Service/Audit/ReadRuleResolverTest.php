@@ -48,6 +48,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Service\Audit\ReadRuleResolver
+ * @uses \OCA\OpenRegister\Service\ConditionUserTokens
  * @covers \OCA\OpenRegister\Service\Audit\ReadRuleCaller
  * @covers \OCA\OpenRegister\Service\Audit\RuleDigest
  * @uses \OCA\OpenRegister\Service\ConditionMatcher

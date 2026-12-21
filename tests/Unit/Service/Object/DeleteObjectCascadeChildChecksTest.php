@@ -466,4 +466,27 @@ class DeleteObjectCascadeChildChecksTest extends TestCase {
 		$this->expectExceptionMessage('write failed');
 		$this->deleteParent();
 	}//end testTheChildrenRollBackWhenTheRootDeleteFails()
+
+	/**
+	 * When a cascade operation fails, the transaction rolls back before the root is written.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-cascade-deletion-within-database-transaction
+	 * @e2e deletion-audit-trail::cascade-deletion-within-database-transaction
+	 *
+	 * @return void
+	 */
+	public function testAFailingCascadeRollsBackAndLeavesTheRootUnwritten(): void {
+		$this->integrity = $this->createMock(ReferentialIntegrityService::class);
+		$this->integrity->method('hasIncomingOnDeleteReferences')->willReturn(false);
+		$this->integrity->expects($this->once())->method('applyDeletionActions')
+			->willThrowException(new RuntimeException('cascade failed'));
+		$this->childIs($this->entity(uuid: 'child-uuid', schema: '20'));
+		$this->objectMapper->expects($this->never())->method('update');
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->db->expects($this->once())->method('rollBack');
+		$this->db->expects($this->never())->method('commit');
+
+		$this->expectExceptionMessage('cascade failed');
+		$this->deleteParent();
+	}//end testAFailingCascadeRollsBackAndLeavesTheRootUnwritten()
 }//end class

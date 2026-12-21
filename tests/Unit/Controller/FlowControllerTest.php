@@ -654,6 +654,43 @@ class FlowControllerTest extends TestCase {
 	}//end testValidateRejectsANonFlowBody()
 
 	/**
+	 * A body with no nodes or edges is answered 400 by the REAL preflight's graph test.
+	 *
+	 * The test above mocks `looksLikeFlow()`; this one runs the controller over
+	 * the real FlowNodePreflight, so the 400 follows from the body itself.
+	 *
+	 * @spec openspec/specs/flow-preflight/spec.md#scenario-a-body-that-is-not-a-graph-is-rejected
+	 *
+	 * @return void
+	 */
+	public function testValidateRejectsABodyWithNoNodesOrEdges(): void {
+		$this->request->method('getParam')->willReturn(['name' => 'no graph', 'title' => 'not a flow']);
+		$preflight  = new FlowNodePreflight(
+			$this->createMock(\OCA\OpenRegister\Service\Flow\FlowNodeCatalogueInterface::class),
+			$this->createMock(\OCP\App\IAppManager::class),
+			$this->createMock(\Psr\Log\LoggerInterface::class)
+		);
+		$controller = FlowControllerFactory::create(
+			'openregister',
+			$this->request,
+			$this->eventCatalog,
+			$this->nodes,
+			$this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class),
+			$preflight,
+			$this->flows,
+			$this->access($this->userSession, $this->groupManager, $this->actionAuth),
+			$this->createMock(\OCA\OpenRegister\Service\Flow\FlowVersionService::class)
+		);
+
+		$response = $controller->validate();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertFalse($response->getData()['valid']);
+		$this->assertStringContainsString('does not describe a flow graph', $response->getData()['message']);
+
+	}//end testValidateRejectsABodyWithNoNodesOrEdges()
+
+	/**
 	 * A non-administrator must never receive the admin palette.
 	 *
 	 * This is the regression test for the actual defect. The scope used to come

@@ -27,6 +27,7 @@ required-app installed state.
 - **GIVEN** a registered leaf whose required app is installed but disabled
 - **WHEN** the capabilities surface is read
 - **THEN** the leaf is reported as present but not currently usable
+- @e2e exclude covered by tests/Unit/Service/Integration/LeafRegistryTest.php::testLeafWithDisabledRequiredAppReportsUnusable (phpunit)
 
 ### Requirement: A render-surface leaf keeps tab and widget parity across layers
 
@@ -66,10 +67,12 @@ apps.
 - **GIVEN** two apps registering a leaf under the same id
 - **WHEN** the catalogue is built
 - **THEN** the first registration is kept and the second is ignored with a logged warning
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Integration\LeafRegistryTest::testDuplicateIdFirstWins
 
 #### Scenario: Namespaced ids do not collide
 
 - **GIVEN** two apps registering leaves under app-prefixed ids
 - **WHEN** the catalogue is built
 - **THEN** both leaves are present because their ids differ
+- @e2e exclude covered by tests/Unit/Service/Integration/LeafRegistryTest.php::testNamespacedIdsDoNotCollide (phpunit)
 

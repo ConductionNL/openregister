@@ -188,6 +188,41 @@ class WordExtractorTest extends TestCase {
 	}
 
 	/**
+	 * An unreadable DOCX holding personal data is null, is logged, and the log names only the file, reader and type.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-word/spec.md#requirement-failure-logs-must-not-contain-document-content-adr-005
+	 */
+	public function testAnUnreadablePackageIsLoggedWithoutItsContent(): void {
+		$logged = [];
+		foreach (['info', 'warning', 'error'] as $level) {
+			$this->logger->method($level)->willReturnCallback(
+				static function (string $message, array $context = []) use (&$logged, $level): void {
+					$logged[] = [$level, $message, $context];
+				}
+			);
+		}
+
+		$result = $this->extractor->extract(
+			file: $this->mockFile(
+				content: 'Vertrouwelijk: J. de Vries, BSN 123456782',
+				mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+				name: 'besluit.docx'
+			)
+		);
+
+		$this->assertNull($result);
+		$this->assertCount(1, $logged, 'the failure is logged once');
+		$this->assertSame(303, $logged[0][2]['fileId']);
+		$this->assertSame('Word2007', $logged[0][2]['reader']);
+		$serialised = json_encode($logged, JSON_THROW_ON_ERROR);
+		foreach (['Vertrouwelijk', 'J. de Vries', '123456782'] as $content) {
+			$this->assertStringNotContainsString($content, $serialised);
+		}
+	}
+
+	/**
 	 * A converter double for legacy .doc that converts to the given target.
 	 *
 	 * @param string|null $target `docx`, `txt`, or null when no provider converts .doc.

@@ -145,6 +145,13 @@ class FlowEngineRetryTest extends TestCase {
 		return array_values(array_filter($result['log'], static fn (array $entry): bool => ($entry['transition'] ?? '') === $step));
 	}//end entriesOf()
 
+	/**
+	 * A step that fails twice and answers the third time completes the run; the trace shows each attempt.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-flaky-service-answers-on-the-third-try
+	 */
 	public function testAStepThatFailsTwiceThenAnswersCompletesTheRun(): void {
 		$flow       = self::flow(retry: ['attempts' => 3, 'delaySeconds' => 60, 'backoff' => 'fixed']);
 		$dispatcher = new FlakyDispatcher(failuresLeft: 2);

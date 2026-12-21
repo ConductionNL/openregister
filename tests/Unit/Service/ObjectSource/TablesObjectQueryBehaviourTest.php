@@ -82,6 +82,32 @@ class TablesObjectQueryBehaviourTest extends TestCase {
 	}//end testAPlainTextSortIsAscendingAndADashDescending()
 
 	/**
+	 * A row without a value for the sort field comes after the rows that have
+	 * one, ascending and descending alike (tasks-order-by-due: undated last).
+	 *
+	 * @return void
+	 */
+	public function testARowWithoutTheSortValueComesLastInEitherDirection(): void {
+		$rows = [
+			self::row('undated', ['due' => null]),
+			self::row('next-week', ['due' => '2026-12-27T09:00:00+01:00']),
+			self::row('blank', ['due' => '']),
+			self::row('tomorrow', ['due' => '2026-12-21T13:00:00+01:00']),
+			self::row('missing', []),
+			self::row('past', ['due' => '2026-12-19T08:00:00+01:00']),
+		];
+
+		$this->assertSame(
+			['past', 'tomorrow', 'next-week', 'undated', 'blank', 'missing'],
+			self::uuids((new TablesObjectQuery(query: ['sort' => 'due']))->matching(objects: $rows))
+		);
+		$this->assertSame(
+			['next-week', 'tomorrow', 'past', 'undated', 'blank', 'missing'],
+			self::uuids((new TablesObjectQuery(query: ['sort' => '-due']))->matching(objects: $rows))
+		);
+	}//end testARowWithoutTheSortValueComesLastInEitherDirection()
+
+	/**
 	 * Rows equal on the first sort field are ordered by the next; rows equal
 	 * on every field keep their order.
 	 *

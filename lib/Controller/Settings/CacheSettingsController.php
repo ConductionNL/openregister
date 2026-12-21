@@ -20,18 +20,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Settings;
 
 use Exception;
+use OCA\OpenRegister\Controller\Support\AppStoreCacheFiles;
 use OCA\OpenRegister\Controller\Support\CacheSettingsControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\Files\AppData\IAppDataFactory;
-use OCP\Files\GenericFileException;
 use OCP\Files\NotFoundException;
-use OCP\Files\SimpleFS\ISimpleFolder;
-use OCP\IAppConfig;
 use OCP\IRequest;
-use Psr\Log\LoggerInterface;
 
 /**
  * Controller for cache management.
@@ -46,33 +41,13 @@ use Psr\Log\LoggerInterface;
  * @package  OCA\OpenRegister\Controller\Settings
  */
 class CacheSettingsController extends Controller {
-	/**
-	 * Settings service.
-	 *
-	 * @var AppSettingsInterface
-	 */
-	private readonly AppSettingsInterface $settingsService;
 
 	/**
-	 * Logger.
+	 * Expires the app store's cached catalogue files.
 	 *
-	 * @var LoggerInterface
+	 * @var AppStoreCacheFiles
 	 */
-	private readonly LoggerInterface $logger;
-
-	/**
-	 * App configuration.
-	 *
-	 * @var IAppConfig
-	 */
-	private readonly IAppConfig $appConfig;
-
-	/**
-	 * App data factory.
-	 *
-	 * @var IAppDataFactory
-	 */
-	private readonly IAppDataFactory $appDataFactory;
+	private readonly AppStoreCacheFiles $appStoreCache;
 
 	/**
 	 * Constructor.
@@ -82,13 +57,10 @@ class CacheSettingsController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		CacheSettingsControllerServices $services,
+		private readonly CacheSettingsControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->settingsService = $services->settingsService;
-		$this->logger = $services->logger;
-		$this->appConfig = $services->appConfig;
-		$this->appDataFactory = $services->appDataFactory;
+		$this->appStoreCache = new AppStoreCacheFiles(appDataFactory: $services->appDataFactory);
 	}//end __construct()
 
 	/**
@@ -105,7 +77,7 @@ class CacheSettingsController extends Controller {
 	 */
 	public function getCacheStats(): JSONResponse {
 		try {
-			$result = $this->settingsService->getCacheStats();
+			$result = $this->services->settingsService->getCacheStats();
 			return new JSONResponse(data: $result);
 		} catch (Exception $e) {
 			return $this->failure(e: $e, statusCode: 500);
@@ -130,7 +102,7 @@ class CacheSettingsController extends Controller {
 			$data = $this->request->getParams();
 			$type = $data['type'] ?? 'all';
 
-			$result = $this->settingsService->clearCache($type);
+			$result = $this->services->settingsService->clearCache($type);
 			return new JSONResponse(data: $result);
 		} catch (Exception $e) {
 			return $this->failure(e: $e, statusCode: 500);
@@ -152,7 +124,7 @@ class CacheSettingsController extends Controller {
 	 */
 	public function warmupNamesCache(): JSONResponse {
 		try {
-			$result = $this->settingsService->warmupNamesCache();
+			$result = $this->services->settingsService->warmupNamesCache();
 			return new JSONResponse(data: $result);
 		} catch (Exception $e) {
 			return $this->failure(e: $e, statusCode: 422);
@@ -172,8 +144,8 @@ class CacheSettingsController extends Controller {
 	 */
 	public function getWarmupInterval(): JSONResponse {
 		try {
-			$interval = (int)$this->appConfig->getValueString(app: 'openregister', key: 'cache_warmup_interval', default: '3600');
-			$lastRun = $this->appConfig->getValueString(app: 'openregister', key: 'cache_warmup_last_run', default: '');
+			$interval = (int)$this->services->appConfig->getValueString(app: 'openregister', key: 'cache_warmup_interval', default: '3600');
+			$lastRun = $this->services->appConfig->getValueString(app: 'openregister', key: 'cache_warmup_last_run', default: '');
 
 			$lastRun = $this->lastRunOrNull(lastRun: $lastRun);
 
@@ -237,8 +209,8 @@ class CacheSettingsController extends Controller {
 	 * @return JSONResponse The saved interval.
 	 */
 	private function saveWarmupInterval(int $interval): JSONResponse {
-		$this->appConfig->setValueString(app: 'openregister', key: 'cache_warmup_interval', value: (string)$interval);
-		$this->logger->info(
+		$this->services->appConfig->setValueString(app: 'openregister', key: 'cache_warmup_interval', value: (string)$interval);
+		$this->services->logger->info(
 			message: '[CacheSettingsController] Cache warmup interval updated to ' . $interval . ' seconds',
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
@@ -304,11 +276,7 @@ class CacheSettingsController extends Controller {
 	public function clearAppStoreCache(): JSONResponse {
 		try {
 			$type = $this->request->getParams()['type'] ?? 'apps';
-			$folder = $this->appDataFactory->get('appstore')->getFolder('/');
-			$result = $this->invalidateCacheFiles(
-				folder: $folder,
-				fileNames: $this->appStoreCacheFiles(type: $type)
-			);
+			$result = $this->appStoreCache->invalidate(type: $type);
 
 			return $this->appStoreCacheInvalidated(result: $result);
 		} catch (NotFoundException $e) {
@@ -359,7 +327,7 @@ class CacheSettingsController extends Controller {
 	 * @return JSONResponse The 500 answer.
 	 */
 	private function appStoreCacheFailure(Exception $e): JSONResponse {
-		$this->logger->error(
+		$this->services->logger->error(
 			message: '[CacheSettingsController] Failed to invalidate app store cache: ' . $e->getMessage(),
 			context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e]
 		);
@@ -370,66 +338,4 @@ class CacheSettingsController extends Controller {
 		);
 	}//end appStoreCacheFailure()
 
-	/**
-	 * The app store cache files that a cache type covers.
-	 *
-	 * @param mixed $type The requested cache type: apps, categories, discover or all.
-	 *
-	 * @return list<string> The file names; apps.json for an unknown type.
-	 */
-	private function appStoreCacheFiles(mixed $type): array {
-		return match ($type) {
-			'apps' => ['apps.json'],
-			'categories' => ['categories.json'],
-			'discover' => ['discover.json'],
-			'all' => ['apps.json', 'categories.json', 'discover.json'],
-			default => ['apps.json'],
-		};
-	}//end appStoreCacheFiles()
-
-	/**
-	 * Expire app store cache files by setting their timestamp to 0.
-	 *
-	 * @param ISimpleFolder $folder The app store app data folder.
-	 * @param list<string> $fileNames The cache files to expire.
-	 *
-	 * @return array{invalidated: list<string>, skipped: list<string>} The expired files, and the skipped ones with the reason.
-	 */
-	private function invalidateCacheFiles(ISimpleFolder $folder, array $fileNames): array {
-		$result = ['invalidated' => [], 'skipped' => []];
-		foreach ($fileNames as $fileName) {
-			[$outcome, $entry] = $this->invalidateCacheFile(folder: $folder, fileName: $fileName);
-			$result[$outcome][] = $entry;
-		}
-
-		return $result;
-	}//end invalidateCacheFiles()
-
-	/**
-	 * Expire one app store cache file by setting its timestamp to 0.
-	 *
-	 * The Fetcher checks: timestamp > (now - TTL). With timestamp=0 that is
-	 * always false, so the next request refreshes the cache.
-	 *
-	 * @param ISimpleFolder $folder The app store app data folder.
-	 * @param string $fileName The cache file to expire.
-	 *
-	 * @return array{0: 'invalidated'|'skipped', 1: string} The outcome and its entry: the file name, with the reason when skipped.
-	 */
-	private function invalidateCacheFile(ISimpleFolder $folder, string $fileName): array {
-		try {
-			$file = $folder->getFile($fileName);
-			$json = json_decode($file->getContent(), true);
-			if (is_array($json) !== true || isset($json['timestamp']) !== true) {
-				return ['skipped', $fileName . ' (invalid format)'];
-			}
-
-			$json['timestamp'] = 0;
-			$file->putContent(json_encode($json));
-			return ['invalidated', $fileName];
-		} catch (NotFoundException|GenericFileException $e) {
-			// File doesn't exist, nothing to invalidate.
-			return ['skipped', $fileName . ' (not found)'];
-		}
-	}//end invalidateCacheFile()
 }//end class

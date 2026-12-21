@@ -87,6 +87,7 @@ use Stringable;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
+ * @uses \OCA\OpenRegister\Service\ConditionUserTokens
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
  * @uses   \OCA\OpenRegister\Db\AbstractObjectMapper
  * @uses   \OCA\OpenRegister\Db\ColumnFiltersTrait

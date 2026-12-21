@@ -206,6 +206,8 @@ class TaskEditTest extends TestCase {
 	/**
 	 * The assignee's edit is written and audited, naming the changed fields.
 	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-assignee-moves-the-due-date
+	 *
 	 * @return void
 	 */
 	public function testAnEditIsWrittenAndAudited(): void {
@@ -229,6 +231,7 @@ class TaskEditTest extends TestCase {
 		$this->assertSame('alice', $this->written[0]->getActor());
 		$this->assertStringContainsString('title', (string)$this->written[0]->getReason());
 		$this->assertStringContainsString('priority', (string)$this->written[0]->getReason());
+		$this->assertStringContainsString('dueAt', (string)$this->written[0]->getReason());
 	}//end testAnEditIsWrittenAndAudited()
 
 	/**

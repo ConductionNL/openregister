@@ -27,7 +27,6 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry
  * @uses   \OCA\OpenRegister\Service\ObjectSource\FederatedObjectSourceProvider
  * @uses   \OCA\OpenRegister\Service\ObjectSource\CalDavVtodoObjectSourceProvider
- * @uses   \OCA\OpenRegister\Service\ObjectSource\VtodoTaskReader
  * @uses   \OCA\OpenRegister\Service\ObjectSource\UserDirectoryObjectSourceProvider
  * @uses   \OCA\OpenRegister\Service\ObjectSource\GroupObjectSourceProvider
  * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider

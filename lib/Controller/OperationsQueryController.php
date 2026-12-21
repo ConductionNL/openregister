@@ -33,7 +33,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Exception\NoTabularResultException;
 use OCA\OpenRegister\Exception\ReadOnlyQueryException;
@@ -213,12 +212,11 @@ class OperationsQueryController extends Controller {
 	 * @return DataDownloadResponse The download.
 	 */
 	private function download(array $table, string $format): DataDownloadResponse {
-		$stamp = (new DateTime())->format('Ymd-Hi');
 		if ($format === 'json') {
-			return new DataDownloadResponse($this->export->toJson(table: $table), 'query-' . $stamp . '.json', 'application/json');
+			return new DataDownloadResponse($this->export->toJson(table: $table), $this->export->fileName(format: 'json'), 'application/json');
 		}
 
-		return new DataDownloadResponse($this->export->toCsv(table: $table), 'query-' . $stamp . '.csv', 'text/csv');
+		return new DataDownloadResponse($this->export->toCsv(table: $table), $this->export->fileName(format: 'csv'), 'text/csv');
 	}//end download()
 
 	/**

@@ -157,14 +157,17 @@ every controller method returning a Response MUST be routed (ADR-029 reachabilit
 #### Scenario: Preview is reachable and read-only
 - **WHEN** a client calls the merge preview route for two readable objects
 - **THEN** the controller MUST return the preview payload from `MergeService::previewMerge` with no writes
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\MergeControllerTest::testPreviewDelegatesToPreviewMerge (200 with MergeService::previewMerge's payload) and Controller\MergeControllerTest::testPreviewNeverWrites (neither merge nor reverseMerge is called)
 
 #### Scenario: Execute enforces RBAC
 - **WHEN** a client without write access to the target objects calls the execute route
 - **THEN** the controller MUST return a forbidden/not-found response and MUST NOT perform the merge
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\MergeControllerTest::testExecuteEnforcesRbacViaNotAuthorized (the service's refusal answers 403, no merge result) and Controller\MergeControllerTest::testExecuteMapsRuntimeExceptionToNotFound (an unreadable object answers 404)
 
 #### Scenario: Reverse route reverses a merge
 - **WHEN** a client calls the reverse route with a reversible `mergeOperation` id
 - **THEN** the controller MUST return the updated operation from `MergeService::reverseMerge`
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\MergeControllerTest::testReverseDelegatesToReverseMergeWithActingUser
 
 ### Requirement: A merge preview offers the choice per property, and execution applies the choice (REQ-DMD-001)
 
@@ -182,6 +185,7 @@ resolver's proposal SHALL apply, so the existing behaviour is unchanged.
 - **GIVEN** two party records, one with the correct address and the other with the correct phone number
 - **WHEN** the merge is previewed and executed with a decision map naming the first for `address` and the second for `phone`
 - **THEN** the survivor holds that address and that phone number
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Merge\MergeFieldDecisionTest::testExecutionAppliesExactlyTheApprovedMap
 
 #### Scenario: a decision map that does not match the preview is refused
 
@@ -196,6 +200,7 @@ resolver's proposal SHALL apply, so the existing behaviour is unchanged.
 - **GIVEN** two readable objects and a merge requested with no decision map
 - **WHEN** it executes
 - **THEN** the survivor is the one `SurvivorshipResolver` computes, unchanged from before this change
+- @e2e exclude covered by tests/Unit/Service/Merge/MergeFieldDecisionTest.php::testNoMapLeavesThePayloadPropertiesAlone (phpunit)
 
 ### Requirement: A merge is refused when the merger cannot read everything being merged (REQ-DMD-002)
 
@@ -230,6 +235,7 @@ object, and the reversal window SHALL restore both parties and their roles.
 - **GIVEN** the merge above, inside the reversal window
 - **WHEN** the merge is reversed
 - **THEN** both parties exist again and each holds the roles it held before
+- @e2e exclude covered by tests/Unit/Listener/PartyMergeListenerTest.php::testAReversalPutsAMovedRoleBack and tests/Unit/Listener/PartyMergeListenerTest.php::testAReversalRestoresAnAbsorbedRow (phpunit)
 
 ### Requirement: A merge relinks every reference to the losing record
 
@@ -253,6 +259,7 @@ reference whose field still holds the survivor.
 - **GIVEN** the merge above, still inside the reversal window
 - **WHEN** the steward reverses it through `POST /api/objects/merge/{id}/reverse`
 - **THEN** suite "Basis" lists both modules again, and each connection points where it pointed before
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Merge\MergeServiceReferenceRelinkTest::testReversingTheMergePutsEveryReferenceBack
 
 ### Requirement: The duplicates page opens on a register and schema from a link
 

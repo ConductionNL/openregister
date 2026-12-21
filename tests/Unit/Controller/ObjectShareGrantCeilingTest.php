@@ -50,6 +50,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Controller\ObjectSharingController
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectSharingTarget
  * @covers \OCA\OpenRegister\Service\Authorization\GrantCeiling
  * @covers \OCA\OpenRegister\Service\Authorization\GrantedRight
  * @uses   \OCA\OpenRegister\Exception\GrantExceedsGranterException

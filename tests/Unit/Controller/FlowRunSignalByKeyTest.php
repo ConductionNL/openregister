@@ -105,6 +105,11 @@ class FlowRunSignalByKeyTest extends TestCase {
 		return $run;
 	}//end suspendedRun()
 
+	/**
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-an-unmatched-key-is-refused-not-held
+	 *
+	 * @return void
+	 */
 	public function testAnUnmatchedKeyIs404AndNothingIsBuffered(): void {
 		$this->mapper->method('findSuspendedByCorrelationKey')->willReturn([]);
 		$this->runner->expects(self::never())->method('signal');
@@ -115,6 +120,9 @@ class FlowRunSignalByKeyTest extends TestCase {
 		self::assertSame('No suspended run is waiting for this key. The signal was not stored.', $response->getData()['error']);
 	}//end testAnUnmatchedKeyIs404AndNothingIsBuffered()
 
+	/**
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-the-signal-node-keeps-machine-to-machine-work-and-gains-a-correlation-key
+	 */
 	public function testAnAmbiguousKeyIs409AndWakesNothing(): void {
 		$this->mapper->method('findSuspendedByCorrelationKey')->willReturn(
 			[$this->suspendedRun('run-1'), $this->suspendedRun('run-2')]
@@ -130,6 +138,11 @@ class FlowRunSignalByKeyTest extends TestCase {
 		);
 	}//end testAnAmbiguousKeyIs409AndWakesNothing()
 
+	/**
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-a-signal-addressed-by-business-key-wakes-the-right-run
+	 *
+	 * @return void
+	 */
 	public function testExactlyOneMatchIsSignalledWithThePayload(): void {
 		$run = $this->suspendedRun('run-1');
 		$this->mapper->method('findSuspendedByCorrelationKey')->willReturn([$run]);

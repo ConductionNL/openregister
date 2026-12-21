@@ -115,4 +115,5 @@ The provider SHALL conform to the umbrella's Error-Handling Contract. When the u
 - **WHEN** `SharesProvider::list()` is invoked
 - **THEN** the method MUST return `[]`
 - **AND** `health()` MUST surface the documented degraded shape rather than throwing
+- @e2e exclude integration provider behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Integration\Providers\SharesProviderTest::testListReturnsEmptyWhenShareManagerUnreachable and phpunit:Service\Integration\Providers\SharesProviderTest::testHealthReportsDegradedWhenShareManagerUnreachable
 

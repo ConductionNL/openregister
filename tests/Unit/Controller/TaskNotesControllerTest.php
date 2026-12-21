@@ -61,7 +61,6 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\TaskNotesControllerFactory;
  * Authorization and HTTP translation for /api/flow-tasks/{uuid}/notes.
  *
  * @covers \OCA\OpenRegister\Controller\TaskNotesController
- * @covers \OCA\OpenRegister\Controller\Support\TaskNoteParams
  * @uses \OCA\OpenRegister\Db\Task
  * @uses \OCA\OpenRegister\Controller\Support\TaskLeafGuard
  * @uses \OCA\OpenRegister\Controller\Support\TaskNotesControllerServices

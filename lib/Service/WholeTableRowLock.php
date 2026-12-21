@@ -29,7 +29,7 @@ use OCP\IDBConnection;
 use PDO;
 
 /**
- * Holds every row of a register/schema table until the transaction of a whole-table delete ends.
+ * Holds every row of one magic table for a whole-table delete, until its transaction ends.
  *
  * @spec openspec/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
  */
@@ -44,8 +44,6 @@ final class WholeTableRowLock {
 	public const LOCK_TIMEOUT = '50s';
 
 	/**
-	 * Constructor.
-	 *
 	 * @param ObjectTablesInterface $tables Names the magic table.
 	 * @param IDBConnection         $db     Holds the rows of the table.
 	 */

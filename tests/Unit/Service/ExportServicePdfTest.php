@@ -257,6 +257,9 @@ class ExportServicePdfTest extends TestCase {
 		$this->assertStringStartsWith('%PDF', $pdf);
 	}
 
+	/**
+	 * @spec openspec/specs/export-pdf-format/spec.md#scenario-empty-result-set-still-yields-a-valid-pdf
+	 */
 	public function testExportToPdfEmptyResultSetStillYieldsValidPdf(): void {
 		$schema = new Schema();
 		$schema->setSlug('empty-schema');

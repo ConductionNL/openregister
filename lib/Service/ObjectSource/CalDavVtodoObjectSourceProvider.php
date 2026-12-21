@@ -30,9 +30,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ObjectSource;
 
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\UserTaskListInterface;
 use OCP\App\IAppManager;
+use Throwable;
 
 /**
  * Read-only object-source provider backed by CalDAV VTODOs.
@@ -51,6 +53,21 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 * @var list<string>
 	 */
 	private const ENABLING_APPS = ['dav', 'tasks', 'calendar'];
+
+	/**
+	 * The page size when the query names none.
+	 *
+	 * @var int
+	 */
+	private const DEFAULT_LIMIT = 200;
+
+	/**
+	 * How many tasks a filtered, searched or sorted read looks through: the
+	 * filter runs in PHP, so it reads past the page before narrowing.
+	 *
+	 * @var int
+	 */
+	private const READ_CAP = 1000;
 
 	/**
 	 * The core object fields: field => [VTODO key, default when absent].
@@ -74,13 +91,6 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	private readonly IAppManager $appManager;
 
 	/**
-	 * Reads the acting user's VTODOs, failing closed.
-	 *
-	 * @var VtodoTaskReader
-	 */
-	private readonly VtodoTaskReader $reader;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param UserTaskListInterface $taskService The CalDAV VTODO read/list service.
@@ -89,11 +99,10 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 * @return void
 	 */
 	public function __construct(
-		UserTaskListInterface $taskService,
-		OptionalAppBridge $app,
+		private readonly UserTaskListInterface $taskService,
+		private readonly OptionalAppBridge $app,
 	) {
 		$this->appManager = $app->appManager;
-		$this->reader = new VtodoTaskReader(taskService: $taskService, logger: $app->logger);
 	}//end __construct()
 
 	/**
@@ -134,7 +143,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 * @return ObjectEntity|null The task, or null when absent or out of scope.
 	 */
 	private function findTask(VtodoSelection $selection, string $id): ?ObjectEntity {
-		foreach ($this->reader->read(query: ['limit' => VtodoTaskReader::READ_CAP]) as $task) {
+		foreach ($this->readTasks(query: ['limit' => self::READ_CAP]) as $task) {
 			if ($selection->scope->admits(task: $task) === true && $this->hasId(task: $task, id: $id) === true) {
 				return $this->toObjectEntity(binding: $selection->binding, task: $task);
 			}
@@ -172,10 +181,10 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	private function listTasks(VtodoSelection $selection, array $query): array {
 		$objectQuery = new TablesObjectQuery(query: $this->withoutStatusFilter(query: $query));
 		if ($objectQuery->isNarrowing() === true) {
-			$read    = ['limit' => VtodoTaskReader::READ_CAP, 'offset' => 0, 'filters' => ['status' => $this->statusFilter(query: $query)]];
+			$read    = ['limit' => self::READ_CAP, 'offset' => 0, 'filters' => ['status' => $this->statusFilter(query: $query)]];
 			$matches = $objectQuery->matching(objects: $this->scopedTasks(selection: $selection, query: $read));
 
-			return $objectQuery->page(objects: $matches, defaultLimit: VtodoTaskReader::DEFAULT_LIMIT);
+			return $objectQuery->page(objects: $matches, defaultLimit: self::DEFAULT_LIMIT);
 		}
 
 		return $this->scopedTasks(selection: $selection, query: $query);
@@ -191,7 +200,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 */
 	private function scopedTasks(VtodoSelection $selection, array $query): array {
 		$objects = [];
-		foreach ($this->reader->read(query: $query) as $task) {
+		foreach ($this->readTasks(query: $query) as $task) {
 			if ($selection->scope->admits(task: $task) === true) {
 				$objects[] = $this->toObjectEntity(binding: $selection->binding, task: $task);
 			}
@@ -229,6 +238,40 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	}//end hasId()
 
 	/**
+	 * Read VTODO task arrays for the acting user, failing closed to an empty list.
+	 *
+	 * @param array<string, mixed> $query Query: `limit` (200), `offset` (0), `filters.status`.
+	 *
+	 * @return array<int, array<string, mixed>> The task arrays.
+	 *
+	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+	 */
+	private function readTasks(array $query): array {
+		$statuses = $this->statusList(query: $query);
+		$limit    = (int)($query['limit'] ?? self::DEFAULT_LIMIT);
+		$offset   = (int)($query['offset'] ?? 0);
+		try {
+			if (count($statuses) > 1) {
+				// A list of statuses cannot go to the single-status CalDAV read: read every
+				// task and keep the ones whose status is in the list, then cut the page.
+				$result = $this->taskService->listUserTasks(status: null, query: new ListQuery(limit: self::READ_CAP, offset: 0));
+				$lower  = array_map('strtolower', $statuses);
+				$kept   = array_filter(
+					$result['results'],
+					static fn (array $task): bool => in_array(strtolower((string)($task['status'] ?? '')), $lower, true)
+				);
+				return array_slice(array_values($kept), $offset, $limit);
+			}
+
+			$result = $this->taskService->listUserTasks(status: ($statuses[0] ?? null), query: new ListQuery(limit: $limit, offset: $offset));
+			return array_values($result['results']);
+		} catch (Throwable $e) {
+			$this->app->logger->warning('[ObjectSource:caldav-vtodo] could not read VTODOs: ' . $e->getMessage());
+			return [];
+		}
+	}//end readTasks()
+
+	/**
 	 * The query's status filter.
 	 *
 	 * @param array<string, mixed> $query The findAll() query.
@@ -238,6 +281,29 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	private function statusFilter(array $query): mixed {
 		return ($query['filters']['status'] ?? null);
 	}//end statusFilter()
+
+	/**
+	 * The statuses the query asks for, as sent: one for `status=x`, several for `status[]=x&status[]=y`.
+	 *
+	 * @param array<string, mixed> $query The findAll() query.
+	 *
+	 * @return string[] The statuses, empty for every status.
+	 */
+	private function statusList(array $query): array {
+		$wanted   = $this->statusFilter(query: $query);
+		$statuses = [];
+		if (is_array($wanted) === false) {
+			$wanted = [$wanted];
+		}
+
+		foreach ($wanted as $status) {
+			if (is_string($status) === true && trim($status) !== '') {
+				$statuses[] = trim($status);
+			}
+		}
+
+		return array_values(array_unique($statuses));
+	}//end statusList()
 
 	/**
 	 * Map a VTODO task array onto a non-persisted virtual ObjectEntity.

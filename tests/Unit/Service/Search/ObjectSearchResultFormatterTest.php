@@ -86,6 +86,13 @@ class ObjectSearchResultFormatterTest extends TestCase {
 	private SchemaMapper $schemaMapper;
 
 	/**
+	 * Every route the URL generator was asked for, with its parameters.
+	 *
+	 * @var list<array{0: string, 1: array<string, mixed>}>
+	 */
+	private array $routes = [];
+
+	/**
 	 * Set up test fixtures.
 	 *
 	 * @return void
@@ -94,6 +101,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		$this->urlGenerator = $this->createMock(IURLGenerator::class);
 		$this->urlGenerator->method('getAbsoluteURL')->willReturnCallback(fn (string $url) => 'https://cloud.example.com' . ($url === '/' ? '/' : $url));
 		$this->urlGenerator->method('linkToRoute')->willReturnCallback(function (string $route, array $params) {
+			$this->routes[] = [$route, $params];
 			if ($route === 'openregister.icon.mdi') {
 				return '/apps/openregister/api/icon/mdi/' . $params['name'];
 			}
@@ -192,6 +200,25 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		$this->assertSame('icon-openregister', $serialised['icon']);
 		$this->assertFalse($serialised['rounded']);
 	}//end testFormatFallsBackToGenericIconWhenUnclaimed()
+
+	/**
+	 * Without a registered deep link a hit links to OpenRegister's own object page.
+	 *
+	 * @spec openspec/specs/deep-link-registry/spec.md#scenario-search-result-without-registered-deep-link
+	 *
+	 * @return void
+	 */
+	public function testWithoutARegisteredDeepLinkTheHitLinksToTheObjectPage(): void {
+		$this->schemaMapper->method('find')->willReturn(new Schema());
+		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
+		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
+		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+
+		$entry = $this->formatter->format(['title' => 'Audit', '@self' => ['id' => 'u1', 'register' => 1, 'schema' => 5]], null);
+
+		$this->assertSame('/objects/u1', $entry->jsonSerialize()['resourceUrl']);
+		$this->assertContains(['openregister.ui.objectDetail', ['register' => 1, 'schema' => 5, 'id' => 'u1']], $this->routes);
+	}//end testWithoutARegisteredDeepLinkTheHitLinksToTheObjectPage()
 
 	// --- ObjectEntity normalisation -------------------------------------------
 

@@ -23,6 +23,7 @@ The extractor SHALL return the slides in the order the deck presents them, which
 - **GIVEN** a deck whose third slide is hidden
 - **WHEN** the deck is extracted
 - **THEN** the third returned slide has `hidden` true and its content is still returned
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Files\Service\TextExtraction\PresentationExtractorTest::testAHiddenSlideIsReturnedAndFlagged
 
 ### Requirement: Each slide carries its title and its body text in shape order (REQ-PPTX-002)
 
@@ -35,18 +36,21 @@ Each slide SHALL carry `title`: the text of its title or centred-title placehold
 - **THEN** the slide's `title` is "Fotosynthese"
 - **AND** its `body` is `["Planten maken voedsel", "Licht, water en CO2"]`
 - **AND** a slide-number placeholder on the same slide does not appear in `body`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Files\Service\TextExtraction\PresentationExtractorTest::testTitleAndBodyAreSeparatedAndRunsJoined
 
 #### Scenario: Grouped shapes and table cells keep their place
 
 - **GIVEN** a slide with a text box "Eerst", then a group holding a text box "In de groep", then a table with cells "Cel A" and "Cel B"
 - **WHEN** the deck is extracted
 - **THEN** the slide's `body` is `["Eerst", "In de groep", "Cel A", "Cel B"]`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Files\Service\TextExtraction\PresentationExtractorTest::testGroupsTablesAndCompatibilityBlocksKeepTheirPlace
 
 #### Scenario: A paragraph split into runs is one string
 
 - **GIVEN** a paragraph made of the runs "Water " and "kookt"
 - **WHEN** the deck is extracted
 - **THEN** the body holds the single entry "Water kookt"
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testAParagraphSplitIntoRunsIsOneString (phpunit)
 
 ### Requirement: Each slide carries its speaker notes (REQ-PPTX-003)
 
@@ -63,12 +67,14 @@ Each slide SHALL carry `notes`: the text of every text shape on that slide's not
 - **GIVEN** a slide whose notes page holds its notes in a text box that is not a placeholder
 - **WHEN** the deck is extracted
 - **THEN** the slide's `notes` holds that text
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Files\Service\TextExtraction\PresentationExtractorTest::testNotesWrittenAsAPlainTextBoxAreRead
 
 #### Scenario: A slide without a notes page has empty notes
 
 - **GIVEN** a slide with no notes page
 - **WHEN** the deck is extracted
 - **THEN** the slide's `notes` is an empty string
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Files\Service\TextExtraction\PresentationExtractorTest::testASlideWithoutNotesHasEmptyNotes
 
 ### Requirement: Each slide carries its image references in shape order (REQ-PPTX-004)
 
@@ -79,6 +85,7 @@ Each slide SHALL carry `images`: one entry per picture on the slide, in shape or
 - **GIVEN** a slide with a picture named "Blad" whose alt text is "Een blad in de zon", embedded as `../media/image1.png`
 - **WHEN** the deck is extracted
 - **THEN** the slide's `images` is `[{target: "ppt/media/image1.png", external: false, name: "Blad", description: "Een blad in de zon"}]`
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testAnEmbeddedPictureIsReferencedByItsPackagePathAndAltText (phpunit)
 
 ### Requirement: A deck that cannot be read degrades to no result (REQ-PPTX-005)
 
@@ -90,12 +97,14 @@ The extractor SHALL return `null`, not throw, when the input is not a readable d
 - **WHEN** it is extracted
 - **THEN** the result is `null`
 - **AND** the logged error carries no part of the file's bytes
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Files\Service\TextExtraction\DocumentExtractorTest::testGarbageBytesReturnNullWithoutLeakingContent
 
 #### Scenario: A legacy binary deck is not read
 
 - **GIVEN** a file with MIME type `application/vnd.ms-powerpoint`
 - **WHEN** it is extracted
 - **THEN** the result is `null`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Files\Service\TextExtraction\PresentationExtractorTest::testALegacyPptIsNotRead
 
 ### Requirement: Hostile input is bounded (REQ-PPTX-006)
 
@@ -106,12 +115,14 @@ The extractor SHALL refuse any XML part that declares a DOCTYPE. It SHALL read e
 - **GIVEN** a deck whose slide part declares a DOCTYPE with an entity
 - **WHEN** the deck is extracted
 - **THEN** that slide's text is not read and no entity is expanded
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Files\Service\TextExtraction\PresentationExtractorTest::testADoctypeInASlidePartIsRefused
 
 #### Scenario: A deck within the limits is not truncated
 
 - **GIVEN** a deck with three slides
 - **WHEN** the deck is extracted
 - **THEN** `truncated` is false
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Files\Service\TextExtraction\PresentationExtractorTest::testADeckWithinTheLimitsIsNotTruncated
 
 ### Requirement: The supported formats can be asked for (REQ-PPTX-007)
 
@@ -122,9 +133,11 @@ A caller SHALL be able to ask, before extracting, whether a file is a format the
 - **GIVEN** MIME type `application/octet-stream` and file name `les-3.pptx`
 - **WHEN** support is asked for
 - **THEN** the answer is yes
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/PresentationExtractorTest.php::testSupportedFormats (phpunit)
 
 #### Scenario: A legacy ppt is not supported
 
 - **GIVEN** MIME type `application/vnd.ms-powerpoint` and file name `les-3.ppt`
 - **WHEN** support is asked for
 - **THEN** the answer is no
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/PresentationExtractorTest.php::testSupportedFormats (phpunit)

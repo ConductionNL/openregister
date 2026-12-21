@@ -165,6 +165,11 @@ class AppWebhookEventsTest extends TestCase {
 		];
 	}
 
+	/**
+	 * Every refused declaration subscribes nothing; the openregister-namespace rows are a built-in event an app may not shadow.
+	 *
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#scenario-a-built-in-event-cannot-be-shadowed
+	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('refusedDeclarations')]
 	public function testARefusedDeclarationSubscribesNothing(string $event, string $payload): void {
 		$dispatcher = $this->createMock(IEventDispatcher::class);

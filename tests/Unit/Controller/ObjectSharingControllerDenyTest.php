@@ -54,6 +54,7 @@ use Psr\Log\NullLogger;
  * Who may replace an object's own deny list, and what the endpoint answers.
  *
  * @covers \OCA\OpenRegister\Controller\ObjectSharingController
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectSharingTarget
  * @uses   \OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices
  * @uses   \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint
  * @uses   \OCA\OpenRegister\Db\ObjectEntity

@@ -36,6 +36,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Controller\ObjectFavouriteController
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectSharingTarget
  * @uses \OCA\OpenRegister\Notifications\Db\Watcher
  * @uses \OCA\OpenRegister\Exception\NotAuthorizedException
  * @uses \OCA\OpenRegister\Controller\Support\ObjectFavouriteControllerServices

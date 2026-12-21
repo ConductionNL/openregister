@@ -37,6 +37,7 @@ use Psr\Log\NullLogger;
  * The match envelope carries `expires`, so a delegation that ends on `_expires` works on a record.
  *
  * @covers \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\ConditionUserTokens
  * @uses   \OCA\OpenRegister\Service\ConditionMatcher
  * @uses   \OCA\OpenRegister\Service\OperatorEvaluator
  * @uses   \OCA\OpenRegister\Service\ComparableInstants

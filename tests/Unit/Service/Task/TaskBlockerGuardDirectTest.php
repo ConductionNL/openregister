@@ -51,6 +51,9 @@ final class TaskBlockerGuardDirectTest extends TestCase {
 		return $task;
 	}//end task()
 
+	/**
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-blocked-state-cannot-be-set-by-hand
+	 */
 	public function testTheBlockedStateCannotBeHandWritten(): void {
 		$guard = $this->guard([]);
 		$guard->refuseHandWrittenState([]);

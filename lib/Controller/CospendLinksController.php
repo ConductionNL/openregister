@@ -36,7 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Service\CospendProjectDraft;
+use Closure;
 use Exception;
 use OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait;
 use OCA\OpenRegister\Controller\Support\CospendLinksControllerServices;
@@ -75,6 +75,13 @@ class CospendLinksController extends Controller {
 	private readonly ObjectOperationsInterface $objectService;
 
 	/**
+	 * The controller's collaborators; read the draft from the request.
+	 *
+	 * @var CospendLinksControllerServices
+	 */
+	private readonly CospendLinksControllerServices $services;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request HTTP request.
@@ -85,6 +92,7 @@ class CospendLinksController extends Controller {
 		CospendLinksControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->services = $services;
 		$this->cospendLinkService = $services->cospendLinkService;
 		$this->objectService = $services->objectService;
 	}//end __construct()
@@ -109,20 +117,20 @@ class CospendLinksController extends Controller {
 	 *   multitenancy and answers 404 when the caller cannot read it; the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
-		return $this->indexFor(ref: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
+		return $this->indexFor(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end index()
 
 	/**
 	 * List linked Cospend entries for an object: the body of index() for the object its route names.
 	 *
-	 * @param ObjectLinkRoute $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function indexFor(ObjectLinkRoute $ref): JSONResponse {
+	private function indexFor(ObjectLinkRoute $route): JSONResponse {
 		return $this->whenCospendInstalled(
 			answer: fn (): JSONResponse => $this->listLinkedObject(
-				route: $ref,
+				route: $route,
 				action: $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->cospendLinkService->getLinkedEntries($object->getUuid()))
 			)
 		);
@@ -152,20 +160,20 @@ class CospendLinksController extends Controller {
 	 *   (#15200).
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
-		return $this->linkFor(ref: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
+		return $this->linkFor(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end link()
 
 	/**
 	 * Link an existing Cospend project or bill: the body of link() for the object its route names.
 	 *
-	 * @param ObjectLinkRoute $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function linkFor(ObjectLinkRoute $ref): JSONResponse {
+	private function linkFor(ObjectLinkRoute $route): JSONResponse {
 		return $this->whenCospendInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
-				route: $ref,
+				route: $route,
 				action: fn (ObjectEntity $object): JSONResponse => $this->linkEntryFor(object: $object)
 			)
 		);
@@ -220,20 +228,20 @@ class CospendLinksController extends Controller {
 	 *   RBAC + multitenancy); the project is created in Cospend as the session user.
 	 */
 	public function createAndLink(string $register, string $schema, string $id): JSONResponse {
-		return $this->createAndLinkFor(ref: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
+		return $this->createAndLinkFor(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end createAndLink()
 
 	/**
 	 * Create a new Cospend project and link it: the body of createAndLink() for the object its route names.
 	 *
-	 * @param ObjectLinkRoute $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function createAndLinkFor(ObjectLinkRoute $ref): JSONResponse {
+	private function createAndLinkFor(ObjectLinkRoute $route): JSONResponse {
 		return $this->whenCospendInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
-				route: $ref,
+				route: $route,
 				action: fn (ObjectEntity $object): JSONResponse => $this->createProjectFor(object: $object)
 			)
 		);
@@ -247,16 +255,14 @@ class CospendLinksController extends Controller {
 	 * @return JSONResponse 201 with the link, or 400 when the name is missing.
 	 */
 	private function createProjectFor(ObjectEntity $object): JSONResponse {
-		$name = (string)$this->request->getParam('name', '');
-		if (trim($name) === '') {
+		$draft = $this->services->projectDraftFrom(request: $this->request);
+		if (trim($draft->name) === '') {
 			return LinkedSourceResponses::required(param: 'name');
 		}
 
-		$currency = (string)$this->request->getParam('currency', '');
-
 		$link = $this->cospendLinkService->createAndLinkProject(
 			target: $this->linkTargetOf(object: $object),
-			draft: new CospendProjectDraft(name: $name, currency: $currency)
+			draft: $draft
 		);
 
 		return LinkedSourceResponses::created(link: $link);
@@ -282,21 +288,21 @@ class CospendLinksController extends Controller {
 	 *   RBAC + multitenancy); the delete is scoped to that object's uuid (ObjectKeyLinkTrait::deleteObjectLinks).
 	 */
 	public function destroy(string $register, string $schema, string $id, string $entryId): JSONResponse {
-		return $this->destroyFor(ref: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), entryId: $entryId);
+		return $this->destroyFor(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), entryId: $entryId);
 	}//end destroy()
 
 	/**
 	 * Unlink a Cospend entry: the body of destroy() for the object its route names.
 	 *
-	 * @param ObjectLinkRoute $ref     The object the route names.
-	 * @param string          $entryId Link row id (numeric).
+	 * @param ObjectLinkRoute $route The object the route names.
+	 * @param string $entryId Link row id (numeric).
 	 *
 	 * @return JSONResponse
 	 */
-	private function destroyFor(ObjectLinkRoute $ref, string $entryId): JSONResponse {
+	private function destroyFor(ObjectLinkRoute $route, string $entryId): JSONResponse {
 		return $this->whenCospendInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
-				route: $ref,
+				route: $route,
 				action: (new LinkedSourceActions(request: $this->request))->unlink(
 					unlink: fn (string $uuid) => $this->cospendLinkService->unlink($uuid, (int)$entryId)
 				)
@@ -328,11 +334,11 @@ class CospendLinksController extends Controller {
 	/**
 	 * Answer only when NC Cospend is installed; 501 otherwise.
 	 *
-	 * @param callable $answer Produces the answer when the app is installed.
+	 * @param Closure $answer Produces the answer when the app is installed.
 	 *
 	 * @return JSONResponse The answer, or the 501.
 	 */
-	private function whenCospendInstalled(callable $answer): JSONResponse {
+	private function whenCospendInstalled(Closure $answer): JSONResponse {
 		if ($this->cospendLinkService->isCospendAvailable() === false) {
 			return $this->appNotInstalled(appName: 'NC Cospend');
 		}
@@ -358,4 +364,5 @@ class CospendLinksController extends Controller {
 	protected function mapException(Exception $exception): JSONResponse {
 		return LinkedSourceResponses::failure(exception: $exception, passThrough: [400, 401, 404, 409, 503]);
 	}//end mapException()
+
 }//end class
