@@ -47,6 +47,9 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\AccessScope;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ScopedObjectOperationsInterface;
+use OCA\OpenRegister\Service\Object\ScopedObjectOperations;
 use OCA\OpenRegister\Contract\BulkSaveOptions as PublishedBulkSaveOptions;
 use OCA\OpenRegister\Contract\LockRequest as PublishedLockRequest;
 use OCA\OpenRegister\Contract\ObjectDeletion as PublishedObjectDeletion;
@@ -2446,6 +2449,24 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         return $this->read->getHandler->findLogs(object: $this->logsSubject(uuid: $uuid, filters: $filters), filters: $filters);
     }//end getLogs()
+
+    /**
+     * The object operations with the access checks of one scope.
+     *
+     * `withScope(AccessScope::System)->find($id)` replaces
+     * `find($id, _rbac: false, _multitenancy: false)`.
+     *
+     * @param AccessScope $scope Which access checks the scoped calls apply.
+     *
+     * @return ScopedObjectOperationsInterface Reads and writes bound to that scope.
+     *
+     * @spec openspec/specs/rbac-scopes/spec.md
+     */
+    #[\Override]
+    public function withScope(AccessScope $scope): ScopedObjectOperationsInterface
+    {
+        return new ScopedObjectOperations(objects: $this, scope: $scope);
+    }//end withScope()
 
     /**
      * The object whose trail getLogs() reads.

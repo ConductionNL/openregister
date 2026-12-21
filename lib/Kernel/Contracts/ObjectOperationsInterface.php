@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts;
 
 use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectReadOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectScopingInterface;
 use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectWriteOperationsInterface;
 
 /**
@@ -31,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectWriteOperationsInterface;
  *
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The signatures are ObjectService's, which carries the same flags
  */
-interface ObjectOperationsInterface extends ObjectReadOperationsInterface, ObjectWriteOperationsInterface
+interface ObjectOperationsInterface extends
+	ObjectReadOperationsInterface, ObjectWriteOperationsInterface, ObjectScopingInterface
 {
 }//end interface

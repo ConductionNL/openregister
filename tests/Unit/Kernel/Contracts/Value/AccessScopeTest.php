@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * AccessScope: the four combinations of RBAC and multitenancy, and the contracts that take it.
+ * AccessScope: the four combinations of RBAC and multitenancy, and the scoped object contracts.
  *
  * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Value
@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Value;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Objects\BulkObjectsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectFinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectListingInterface;
@@ -28,10 +29,12 @@ use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectRelationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectRenderingInterface;
 use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectSearchInterface;
 use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ScopedObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\AccessScope;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use ReflectionMethod;
 use ReflectionNamedType;
 
 /**
@@ -69,11 +72,14 @@ class AccessScopeTest extends TestCase {
 	}//end testAScopeSaysWhichChecksApply()
 
 	/**
-	 * Every object contract method that takes the flag pair also takes a trailing optional scope.
+	 * Every object contract method that takes the flag pair has a scoped twin without flags.
+	 *
+	 * The twin keeps the other parameters, in order, so a call site moves by
+	 * dropping the two flags and prefixing withScope().
 	 *
 	 * @return void
 	 */
-	public function testEveryObjectContractWithTheFlagsTakesAScope(): void {
+	public function testEveryObjectContractWithTheFlagsHasAScopedTwin(): void {
 		$interfaces = [
 			BulkObjectsInterface::class,
 			ObjectFinderInterface::class,
@@ -85,6 +91,8 @@ class AccessScopeTest extends TestCase {
 			ObjectSearchInterface::class,
 			ObjectWriterInterface::class,
 		];
+		$flags      = ['_rbac', '_multitenancy', '_retentionSweep'];
+		$scoped     = new ReflectionClass(ScopedObjectOperationsInterface::class);
 		$checked    = 0;
 		foreach ($interfaces as $interface) {
 			foreach ((new ReflectionClass($interface))->getMethods() as $method) {
@@ -93,19 +101,29 @@ class AccessScopeTest extends TestCase {
 					continue;
 				}
 
-				$params = $method->getParameters();
-				$last   = end($params);
-				$label  = $interface.'::'.$method->getName();
-				$this->assertSame('scope', $last->getName(), $label.' has no trailing $scope');
-				$type = $last->getType();
-				$this->assertInstanceOf(ReflectionNamedType::class, $type, $label);
-				$this->assertSame(AccessScope::class, $type->getName(), $label);
-				$this->assertTrue($type->allowsNull(), $label);
-				$this->assertNull($last->getDefaultValue(), $label);
+				$label = $interface.'::'.$method->getName();
+				$this->assertTrue($scoped->hasMethod($method->getName()), $label.' has no scoped twin');
+				$twin = array_map(static fn ($param) => $param->getName(), $scoped->getMethod($method->getName())->getParameters());
+				$this->assertSame(array_values(array_diff($names, $flags)), $twin, $label);
 				$checked++;
 			}
 		}
 
 		$this->assertSame(19, $checked);
-	}//end testEveryObjectContractWithTheFlagsTakesAScope()
+	}//end testEveryObjectContractWithTheFlagsHasAScopedTwin()
+
+	/**
+	 * The object operations hand out the scoped twin.
+	 *
+	 * @return void
+	 */
+	public function testTheObjectOperationsHandOutTheScopedTwin(): void {
+		$method = new ReflectionMethod(ObjectOperationsInterface::class, 'withScope');
+		$type   = $method->getReturnType();
+		$this->assertInstanceOf(ReflectionNamedType::class, $type);
+		$this->assertSame(ScopedObjectOperationsInterface::class, $type->getName());
+		$param = $method->getParameters()[0]->getType();
+		$this->assertInstanceOf(ReflectionNamedType::class, $param);
+		$this->assertSame(AccessScope::class, $param->getName());
+	}//end testTheObjectOperationsHandOutTheScopedTwin()
 }//end class
