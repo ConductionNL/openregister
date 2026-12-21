@@ -369,6 +369,7 @@ In multi-tenant deployments, reports MUST only include objects belonging to the 
 - **WHEN** the `ScheduledReportJob` runs in the Nextcloud cron context
 - **THEN** the job MUST execute with the report owner's tenant context
 - **AND** the generated report MUST contain only `gemeente-utrecht` data
+- @e2e exclude {a background cron job with no screen of its own; asserted by phpunit:Service\ScheduledReportServiceRunOneTest::testSessionIsSwappedToOwnerAndRestoredAfterRun (the export runs inside the report owner's session, so the owner's organisation scope filters it, and the previous session is restored after the run)}
 
 #### Scenario: Admin can request cross-tenant report
 - **GIVEN** a system administrator (instance admin, not tenant admin)
