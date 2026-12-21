@@ -15,6 +15,7 @@ A row written outside any flow run SHALL carry no attribution: the three values 
 #### Scenario: A node's own write is attributed
 - **WHEN** a flow run executes a node that writes an object
 - **THEN** the resulting audit-trail row names the run uuid, that node's id, and that step's sequence number
+- @e2e exclude engine and audit logic with no screen of its own; asserted by phpunit:Service\Flow\FlowEngineAttributionTest::testEachStepSeesItsOwnFrame and phpunit:Db\AuditFlowAttributionTest::testAnExecutingStepIsStampedOntoTheRow
 
 #### Scenario: A write made by another app during the step is attributed
 - **WHEN** a node calls into another app, and that app writes an object during the step
@@ -31,11 +32,13 @@ A row written outside any flow run SHALL carry no attribution: the three values 
 - **AND** any object is subsequently written in the same process
 - **THEN** that write is unattributed
 - **AND** this holds when the step ended by throwing, not only when it ended normally
+- @e2e exclude engine and audit logic with no screen of its own; asserted by phpunit:Service\Flow\FlowEngineAttributionTest::testNothingIsAttributedAfterASuccessfulRun, ::testAThrowingStepStillClearsItsFrame and ::testASuspendedRunClearsItsFrame, with phpunit:Db\AuditFlowAttributionTest::testARowWrittenOutsideAnyRunIsUnattributed
 
 #### Scenario: Two runs writing the same object are separately attributed
 - **WHEN** two different flow runs each write the same object
 - **THEN** each write produces its own audit-trail row naming its own run and node
 - **AND** neither row's attribution is overwritten by the other
+- @e2e exclude engine and audit logic with no screen of its own; asserted by phpunit:Db\AuditFlowAttributionTest::testTwoRunsWritingTheSameObjectAreSeparatelyAttributed and phpunit:Service\Flow\FlowEngineAttributionTest::testASecondRunIsNotAttributedToTheFirst
 
 ### Requirement: A run reports the objects it touched, grouped by node
 
