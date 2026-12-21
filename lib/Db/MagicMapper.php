@@ -9806,55 +9806,103 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return int The number of objects deleted.
 	 */
 	private function emptyTable(RegisterSchema $table, bool $hardDelete): int {
-		$register = $table->register;
-		$schema   = $table->schema;
-
+		$register  = $table->register;
+		$schema    = $table->schema;
 		$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
 		$scope     = [$register->getId(), $schema->getId()];
 		$context   = ['registerId' => $scope[0], 'schemaId' => $scope[1], 'tableName' => $tableName];
 
+		$this->logEmptying(context: $context, hardDelete: $hardDelete);
+		if ($this->tableExistsForRegisterSchema(register: $register, schema: $schema) === false) {
+			$this->logEmptyingMissingTable(context: $context);
+			return 0;
+		}
+
+		$qb = $this->emptyingStatement(context: $context, hardDelete: $hardDelete);
+
+		$deletedCount = $qb->executeStatement();
+		$this->objectIndex()?->resync(tableName: $tableName);
+		$this->logEmptied(context: array_merge($context, ['deletedCount' => $deletedCount]), hardDelete: $hardDelete);
+
+		return $deletedCount;
+	}//end emptyTable()
+
+	/**
+	 * Log the start of a bulk destruction of a magic table.
+	 *
+	 * @param array $context    The register, schema and table to log.
+	 * @param bool  $hardDelete Whether rows are removed instead of marked deleted.
+	 *
+	 * @return void
+	 */
+	private function logEmptying(array $context, bool $hardDelete): void {
 		// Info: bulk destruction. Never routine, always worth explaining later.
 		$this->logger->info(
 			message: '[MagicMapper] Deleting all objects from magic table for schema',
 			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context, ['hardDelete' => $hardDelete])
 		);
+	}//end logEmptying()
 
-		if ($this->tableExistsForRegisterSchema(register: $register, schema: $schema) === false) {
-			$this->logger->warning(
-				message: '[MagicMapper] Cannot delete from magic table - table does not exist',
-				context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context)
-			);
-			return 0;
-		}
+	/**
+	 * Warn that a table to empty does not exist.
+	 *
+	 * @param array $context The register, schema and table to log.
+	 *
+	 * @return void
+	 */
+	private function logEmptyingMissingTable(array $context): void {
+		$this->logger->warning(
+			message: '[MagicMapper] Cannot delete from magic table - table does not exist',
+			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context)
+		);
+	}//end logEmptyingMissingTable()
 
-		$qb      = $this->db->getQueryBuilder();
-		$message = '[MagicMapper] Hard deleted objects from magic table';
+	/**
+	 * Log the outcome of a bulk destruction.
+	 *
+	 * @param array $context    The register, schema, table and deleted count.
+	 * @param bool  $hardDelete Whether rows were removed instead of marked deleted.
+	 *
+	 * @return void
+	 */
+	private function logEmptied(array $context, bool $hardDelete): void {
+		$message = '[MagicMapper] Soft deleted objects in magic table';
 		if ($hardDelete === true) {
-			$qb->delete($tableName);
-			$this->whereRegisterAndSchema(qb: $qb, scope: $scope);
+			$message = '[MagicMapper] Hard deleted objects from magic table';
 		}
-
-		if ($hardDelete === false) {
-			$message = '[MagicMapper] Soft deleted objects in magic table';
-			$qb->update($tableName)->set(
-				self::METADATA_PREFIX . 'deleted',
-				$qb->createNamedParameter($this->bulkSoftDeleteMetadata(), \PDO::PARAM_STR)
-			);
-			$this->whereRegisterAndSchema(qb: $qb, scope: $scope);
-			// Only soft-delete objects that aren't already soft-deleted.
-			$qb->andWhere($qb->expr()->isNull(self::METADATA_PREFIX . 'deleted'));
-		}
-
-		$deletedCount = $qb->executeStatement();
-		$this->objectIndex()?->resync(tableName: $tableName);
 
 		$this->logger->debug(
 			message: $message,
-			context: array_merge(['file' => __FILE__, 'line' => __LINE__, 'deletedCount' => $deletedCount], $context)
+			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context)
 		);
+	}//end logEmptied()
 
-		return $deletedCount;
-	}//end emptyTable()
+	/**
+	 * The statement that empties one register+schema table.
+	 *
+	 * @param array $context    The registerId, schemaId and tableName.
+	 * @param bool  $hardDelete Remove the rows instead of marking them deleted.
+	 *
+	 * @return IQueryBuilder The statement, ready to execute.
+	 */
+	private function emptyingStatement(array $context, bool $hardDelete): IQueryBuilder {
+		$tableName = $context['tableName'];
+		$scope     = [$context['registerId'], $context['schemaId']];
+		$qb        = $this->db->getQueryBuilder();
+		if ($hardDelete === true) {
+			$qb->delete($tableName);
+			$this->whereRegisterAndSchema(qb: $qb, scope: $scope);
+			return $qb;
+		}
+
+		$qb->update($tableName)->set(
+			self::METADATA_PREFIX . 'deleted',
+			$qb->createNamedParameter($this->bulkSoftDeleteMetadata(), \PDO::PARAM_STR)
+		);
+		$this->whereRegisterAndSchema(qb: $qb, scope: $scope);
+		// Only soft-delete objects that aren't already soft-deleted.
+		return $qb->andWhere($qb->expr()->isNull(self::METADATA_PREFIX . 'deleted'));
+	}//end emptyingStatement()
 
 	/**
 	 * Restrict a query to the rows of one register and schema.

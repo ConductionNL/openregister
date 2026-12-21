@@ -29,6 +29,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectUnlockedEvent;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\DB\QueryBuilder\IExpressionBuilder;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IUserSession;
@@ -48,17 +50,22 @@ class MagicMapperCarrierEntriesDirectTest extends TestCase {
 	 *
 	 * @param string[]             $methods Methods to double.
 	 * @param LoggerInterface|null $logger  Logger to inject.
+	 * @param IDBConnection|null   $database Database to inject; by default one that must not be asked.
 	 *
 	 * @return MagicMapper&MockObject
 	 */
-	private function mapper(array $methods, ?LoggerInterface $logger=null): MagicMapper {
+	private function mapper(array $methods, ?LoggerInterface $logger=null, ?IDBConnection $database=null): MagicMapper {
 		$mapper = $this->getMockBuilder(MagicMapper::class)
 			->disableOriginalConstructor()
 			->onlyMethods($methods)
 			->getMock();
 
-		$db = $this->createMock(IDBConnection::class);
-		$db->expects($this->never())->method('getQueryBuilder');
+		$db = $database;
+		if ($db === null) {
+			$db = $this->createMock(IDBConnection::class);
+			$db->expects($this->never())->method('getQueryBuilder');
+		}
+
 		$this->inject($mapper, 'db', $db);
 		$this->inject($mapper, 'logger', ($logger ?? new NullLogger()));
 
@@ -172,6 +179,83 @@ class MagicMapperCarrierEntriesDirectTest extends TestCase {
 
 		$this->assertSame([], $found);
 	}//end testARelationBatchLooksInThePairsOwnTableAndFindsNothingWhenItIsMissing()
+
+	/**
+	 * A mapper over an existing table whose emptying statement is the given query builder.
+	 *
+	 * @param IQueryBuilder $qb The builder the mapper gets from the database.
+	 *
+	 * @return MagicMapper
+	 */
+	private function emptyingMapper(IQueryBuilder $qb): MagicMapper {
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getQueryBuilder')->willReturn($qb);
+		$mapper = $this->mapper(['tableExistsForRegisterSchema', 'getTableNameForRegisterSchema'], null, $db);
+		$mapper->method('getTableNameForRegisterSchema')->willReturn('openregister_table_3_7');
+		$mapper->method('tableExistsForRegisterSchema')->willReturn(true);
+		$this->inject($mapper, 'objectIndex', null);
+		$this->inject($mapper, 'userSession', $this->createMock(IUserSession::class));
+
+		return $mapper;
+	}//end emptyingMapper()
+
+	/**
+	 * A query builder that records which tables it deletes from and updates and which conditions it gets.
+	 *
+	 * @param string[] $log Receives one entry per call, in order.
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function recordingBuilder(array &$log): IQueryBuilder {
+		$expr = $this->createMock(IExpressionBuilder::class);
+		$expr->method('eq')->willReturnCallback(static fn (string $column): string => 'eq:'.$column);
+		$expr->method('isNull')->willReturnCallback(static fn (string $column): string => 'isNull:'.$column);
+		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('expr')->willReturn($expr);
+		$qb->method('createNamedParameter')->willReturn(':p');
+		$qb->method('delete')->willReturnCallback(function (string $table) use (&$log, $qb) {
+			$log[] = 'delete:'.$table;
+			return $qb;
+		});
+		$qb->method('update')->willReturnCallback(function (string $table) use (&$log, $qb) {
+			$log[] = 'update:'.$table;
+			return $qb;
+		});
+		$qb->method('set')->willReturnCallback(function (string $column) use (&$log, $qb) {
+			$log[] = 'set:'.$column;
+			return $qb;
+		});
+		$qb->method('where')->willReturnCallback(function (string $condition) use (&$log, $qb) {
+			$log[] = $condition;
+			return $qb;
+		});
+		$qb->method('andWhere')->willReturnCallback(function (string $condition) use (&$log, $qb) {
+			$log[] = $condition;
+			return $qb;
+		});
+		$qb->method('executeStatement')->willReturn(4);
+
+		return $qb;
+	}//end recordingBuilder()
+
+	public function testHardDeletingAllRemovesTheRowsOfThePairOnly(): void {
+		$log    = [];
+		$mapper = $this->emptyingMapper($this->recordingBuilder($log));
+
+		$this->assertSame(4, $mapper->hardDeleteAllIn($this->table()));
+		$this->assertSame(['delete:openregister_table_3_7', 'eq:_register', 'eq:_schema'], $log);
+	}//end testHardDeletingAllRemovesTheRowsOfThePairOnly()
+
+	public function testSoftDeletingAllMarksOnlyRowsThatAreNotDeletedYet(): void {
+		$log    = [];
+		$mapper = $this->emptyingMapper($this->recordingBuilder($log));
+
+		$this->assertSame(4, $mapper->softDeleteAllIn($this->table()));
+		$this->assertSame(
+			['update:openregister_table_3_7', 'set:_deleted', 'eq:_register', 'eq:_schema', 'isNull:_deleted'],
+			$log
+		);
+	}//end testSoftDeletingAllMarksOnlyRowsThatAreNotDeletedYet()
 
 	public function testUnlockInBreaksTheLockWritesThePairAndAnnouncesIt(): void {
 		$table  = $this->table();
