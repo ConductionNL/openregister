@@ -17,10 +17,12 @@ queryable without loading or parsing a run's aggregate log.
 #### Scenario: A failing node is queryable by node and type
 - **WHEN** one node of a run throws
 - **THEN** its step row records status failed with the error message, the surrounding steps keep their own statuses, and the failed step is findable by querying on node id or node type without reading the run's log.
+- @e2e exclude {a persistence contract with no screen of its own; asserted by phpunit:Service\Flow\FlowStepHistoryTest::testAFailedNodeKeepsItsOwnStatusErrorAndType (the failed row carries status failed, its error, node id and node type; its neighbours keep completed) and phpunit:Db\FlowRunStepMapperSequenceTest::testFindByNodeTypeReadsTheNewestStepsOfThatTypeAndStatus (steps are read by node type and status without the run log)}
 
 #### Scenario: A resumed run keeps its earlier steps
 - **WHEN** a run suspends on a wait node and later resumes
 - **THEN** the steps recorded before the suspension are still present, and the steps after it are appended rather than replacing them.
+- @e2e exclude {a persistence contract with no screen of its own; asserted by phpunit:Service\Flow\FlowStepHistoryTest::testAResumedRunAppendsAfterItsEarlierStepsAndRemovesNone (after steps 0-2 the resumed walk records sequences 3 and 4 by insert; no step is deleted or updated)}
 
 ### Requirement: Flow log retention is an administrator setting
 
