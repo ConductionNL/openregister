@@ -1512,6 +1512,7 @@ Listener/NotifyPushListener.php,251,Listener,Platform,Platform/Listener/NotifyPu
 Listener/ObjectChangeListener.php,162,Listener,Flows,Flows/Listener/ObjectChangeListener.php,0,,Processes
 Listener/ObjectCleanupListener.php,39,Listener,Service,Service/Listener/ObjectCleanupListener.php,0,412,Core
 Listener/ObjectEventProxyListener.php,263,Listener,Service,Service/Listener/ObjectEventProxyListener.php,1,80,Core
+Listener/ObjectEventTrace.php,150,Listener,Service,Service/Listener/ObjectEventTrace.php,0,,Core
 Listener/ObjectQuotaListener.php,83,Listener,Flows,Flows/Listener/ObjectQuotaListener.php,0,,Processes
 Listener/OcmResourceTypeListener.php,18,Listener,Flows,Flows/Listener/OcmResourceTypeListener.php,0,,Processes
 Listener/PartyMergeListener.php,265,Listener,Flows,Flows/Listener/PartyMergeListener.php,0,,Processes
@@ -2988,6 +2989,7 @@ Service/Integration/Providers/OpenProjectProvider.php,150,Service,Integrations,I
 Service/Integration/Providers/PhotosProvider.php,62,Service,Integrations,Integrations/Service/Integration/Providers/PhotosProvider.php,0,,Integrations
 Service/Integration/Providers/PollsProvider.php,135,Service,Integrations,Integrations/Service/Integration/Providers/PollsProvider.php,0,,Integrations
 Service/Integration/Providers/SharesProvider.php,336,Service,Integrations,Integrations/Service/Integration/Providers/SharesProvider.php,0,,Integrations
+Service/Integration/Providers/ShareRow.php,120,Service,Integrations,Integrations/Service/Integration/Providers/ShareRow.php,0,,Integrations
 Service/Integration/Providers/TalkProvider.php,231,Service,Integrations,Integrations/Service/Integration/Providers/TalkProvider.php,0,,Integrations
 Service/Integration/Providers/TalkRoomScope.php,9,Service,Integrations,Integrations/Service/Integration/Providers/TalkRoomScope.php,0,,Integrations
 Service/Integration/Providers/TimeProvider.php,145,Service,Integrations,Integrations/Service/Integration/Providers/TimeProvider.php,0,,Integrations
