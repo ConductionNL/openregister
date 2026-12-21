@@ -49,6 +49,8 @@ openregister branch `feat/flow-engine-sync-readiness-run`, head `c739509bc67`, w
 - **`compare: semantic` must treat absent and null as equal** (finding from the Tempo dry run). 413 of 873 "updates" differed only by `allocationKey: null` against an absent field, where the reference called them unchanged. Add a test.
 - **A would-update's `_write` names the fields that changed** (`changed: [...]`, capped), so a dry run can be checked without diffing by hand.
 
+- **G-OR15 on the contract path:** a create over a soft-deleted row failed on integriq's contract save path ("not found in the object index"), so the tombstone reuse does not cover every save path. Make it cover the path `ObjectService`/`saveObject` uses from apps, and test it from an app-style call.
+
 ## Traps
 - Don't run php-cs-fixer on existing files.
 - **Goldens:**

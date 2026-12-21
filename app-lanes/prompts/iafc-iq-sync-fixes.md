@@ -65,6 +65,12 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
     - `crm-poll`'s sla-read and sla-write used register 'sla', but the SLA policy lives in 'pipelinq'. Schema slaPolicy 98 sits in both registers 18 (pipelinq) and 20 (sla); the reference load and the tickets use pipelinq. The read found nothing and would have created a second policy. WP7's fix on `wp7/integration-iq` uses register 'pipelinq'. Bring it to #4995 with a test.
     - The content-scrub step reports no scrub count; the reference counted 41. Make the step report how many values it scrubbed (counts only, never the values).
 
+18. **SERIOUS: the cursor moves on even when every item was left out** (found by the real Jira run).
+    - All 445 items were left out at the contract step, yet the run "completed" and advanced the incremental cursor, so the next poll would have skipped those issues for good.
+    - Rule: a left-out or failed item holds the cursor back to before itself, or is recorded in `retryOriginIds`/`lastError` so the next run retries it. The cursor only moves past items that were written or are unchanged.
+    - Test with a run where every item and where some items are left out. This touches #4998 (cursor advance in flows): fix it there or right after it.
+19. **Contract claims over soft-deleted contracts.** Soft-deleted contracts leave tombstones under their derived uuid, and a new claim then fails with "not found in the object index". The claim path must reuse the tombstone. This needs openregister's G-OR15 tombstone reuse (WP1a, `MagicTombstoneReuse`) on the save path the contract nodes use. Coordinate with lane iafc-wp1a-sync-run.
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
