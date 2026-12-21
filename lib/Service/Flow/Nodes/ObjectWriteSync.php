@@ -106,98 +106,17 @@ final class ObjectWriteSync {
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md
 	 */
-	public function __construct(
-		private readonly array $config = [],
-	) {
-		$compare = self::COMPARE_NONE;
-		if (($config['compare'] ?? null) === self::COMPARE_SEMANTIC) {
-			$compare = self::COMPARE_SEMANTIC;
+	public function __construct(array $config = []) {
+		$keep = ($config['keep'] ?? []);
+		if (is_array($keep) === false) {
+			$keep = [];
 		}
 
-		$lifecycle = self::LIFECYCLE_VALIDATE;
-		if (($config['lifecycle'] ?? null) === self::LIFECYCLE_IMPORT) {
-			$lifecycle = self::LIFECYCLE_IMPORT;
-		}
-
-		$keep = [];
-		if (is_array($config['keep'] ?? null) === true) {
-			$keep = $config['keep'];
-		}
-
-		$this->compare = $compare;
-		$this->lifecycle = $lifecycle;
+		$this->compare = $this->chosen(value: ($config['compare'] ?? null), allowed: self::COMPARES);
+		$this->lifecycle = $this->chosen(value: ($config['lifecycle'] ?? null), allowed: self::LIFECYCLES);
 		$this->keep = new ObjectWriteKeep(rule: $keep);
 		$this->itemOutcomes = (($config['itemOutcomes'] ?? false) === true);
 	}//end __construct()
-
-	/**
-	 * Count an item's outcome, and put it on the output item under `_write` when the step asks for item outcomes.
-	 *
-	 * @param array $output The output item.
-	 * @param ObjectWriteItem $item The item, its outcome decided.
-	 * @param string|null $error Why the write failed, when it did.
-	 *
-	 * @return array The output item.
-	 *
-	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-reports-an-outcome-per-item-and-per-step-req-fesr-012
-	 */
-	public function withOutcome(array $output, ObjectWriteItem $item, ?string $error = null): array {
-		$outcomes = new FlowWriteOutcomes();
-		$record = $outcomes->record(outcome: $item->outcome, uuid: $this->uuidOf(output: $output, item: $item), error: $error);
-		if ($item->kept === true) {
-			$record = $outcomes->kept(record: $record);
-		}
-
-		$this->counts = $outcomes->add(counts: $this->counts, record: $record);
-		if ($this->itemOutcomes === true) {
-			$output[FlowItems::JSON][FlowWriteOutcomes::ITEM_KEY] = $record;
-		}
-
-		return $output;
-	}//end withOutcome()
-
-	/**
-	 * Write the outcome counts onto the run log under `outcomes`, via the context's report handle.
-	 *
-	 * @param array $context The run context.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-reports-an-outcome-per-item-and-per-step-req-fesr-012
-	 */
-	public function report(array $context): void {
-		$handle = ($context[FlowStepReport::CONTEXT_KEY] ?? null);
-		if (($handle instanceof FlowStepReport) === true) {
-			$outcomes = new FlowWriteOutcomes();
-			$handle->put(key: FlowWriteOutcomes::REPORT_KEY, value: $outcomes->sum(left: $outcomes->zero(), right: $this->counts));
-		}
-	}//end report()
-
-	/**
-	 * The uuid of the object an output item wrote, or the one it matched.
-	 *
-	 * @param array $output The output item.
-	 * @param ObjectWriteItem $item The item.
-	 *
-	 * @return string|null
-	 */
-	private function uuidOf(array $output, ObjectWriteItem $item): ?string {
-		$written = (array)($output[FlowItems::JSON] ?? []);
-		$key = trim((string)($this->config['output'] ?? ''));
-		if ($key !== '') {
-			$written = (array)($written[$key] ?? []);
-		}
-
-		if (is_string($written['uuid'] ?? null) === true && $written['uuid'] !== '') {
-			return $written['uuid'];
-		}
-
-		if ($item->matched !== null) {
-			return (string)$item->matched->getUuid();
-		}
-
-		return null;
-	}//end uuidOf()
 
 	/**
 	 * Whether the step imports lifecycle states.
@@ -224,26 +143,109 @@ final class ObjectWriteSync {
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-detects-an-unchanged-object-semantically-req-fesr-011
 	 */
 	public function prepare(ObjectWriteItem $item): string {
+		$item->outcome = FlowWriteOutcomes::CREATED;
 		if ($item->matched === null) {
-			$item->outcome = FlowWriteOutcomes::CREATED;
 			return $item->outcome;
 		}
 
 		$stored = $item->matched->getObject();
 		$mapped = $item->payload;
-		$payload = $this->keep->apply(stored: $stored, fields: $mapped);
-		$compare = new ObjectWriteCompare();
-		$item->payload = $payload;
-		$item->kept = $compare->change(stored: $mapped, fields: $payload) !== ObjectWriteCompare::UNCHANGED
-			|| $compare->change(stored: $payload, fields: $mapped) !== ObjectWriteCompare::UNCHANGED;
+		$item->payload = $this->keep->apply(stored: $stored, fields: $mapped);
+		$item->kept = $this->differs(left: $mapped, right: $item->payload);
 
 		$item->outcome = FlowWriteOutcomes::UPDATED;
-		if ($this->compare === self::COMPARE_SEMANTIC
-			&& $compare->change(stored: $stored, fields: $payload) === ObjectWriteCompare::UNCHANGED
-		) {
+		$change = (new ObjectWriteCompare())->change(stored: $stored, fields: $item->payload);
+		if ($this->compare === self::COMPARE_SEMANTIC && $change === ObjectWriteCompare::UNCHANGED) {
 			$item->outcome = FlowWriteOutcomes::UNCHANGED;
 		}
 
 		return $item->outcome;
 	}//end prepare()
+
+	/**
+	 * The `_write` record of an item whose outcome is decided.
+	 *
+	 * @param ObjectWriteItem $item The item.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-reports-an-outcome-per-item-and-per-step-req-fesr-012
+	 */
+	public function recordOf(ObjectWriteItem $item): array {
+		$outcomes = new FlowWriteOutcomes();
+		$record = $outcomes->record(outcome: $item->outcome, uuid: $item->uuid(), error: $item->error);
+		if ($item->kept === true) {
+			$record = $outcomes->kept(record: $record);
+		}
+
+		return $record;
+	}//end recordOf()
+
+	/**
+	 * Count an item's outcome, and put it on the output item under `_write` when the step asks for item outcomes.
+	 *
+	 * @param array $output The output item.
+	 * @param ObjectWriteItem $item The item, its outcome decided.
+	 *
+	 * @return array The output item.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-reports-an-outcome-per-item-and-per-step-req-fesr-012
+	 */
+	public function withOutcome(array $output, ObjectWriteItem $item): array {
+		$record = $this->recordOf(item: $item);
+		$this->counts = (new FlowWriteOutcomes())->add(counts: $this->counts, record: $record);
+		if ($this->itemOutcomes === true) {
+			$output[FlowItems::JSON][FlowWriteOutcomes::ITEM_KEY] = $record;
+		}
+
+		return $output;
+	}//end withOutcome()
+
+	/**
+	 * Write the outcome counts onto the run log under `outcomes`, via the context's report handle.
+	 *
+	 * @param array $context The run context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-reports-an-outcome-per-item-and-per-step-req-fesr-012
+	 */
+	public function report(array $context): void {
+		$handle = ($context[FlowStepReport::CONTEXT_KEY] ?? null);
+		if (($handle instanceof FlowStepReport) === true) {
+			$outcomes = new FlowWriteOutcomes();
+			$handle->put(key: FlowWriteOutcomes::REPORT_KEY, value: $outcomes->sum(left: $outcomes->zero(), right: $this->counts));
+		}
+	}//end report()
+
+	/**
+	 * Whether two payloads differ in either direction under the semantic compare.
+	 *
+	 * @param array $left One payload.
+	 * @param array $right The other.
+	 *
+	 * @return bool
+	 */
+	private function differs(array $left, array $right): bool {
+		$compare = new ObjectWriteCompare();
+
+		return $compare->change(stored: $left, fields: $right) !== ObjectWriteCompare::UNCHANGED
+			|| $compare->change(stored: $right, fields: $left) !== ObjectWriteCompare::UNCHANGED;
+	}//end differs()
+
+	/**
+	 * A configured value when it is one of the allowed ones, the first allowed one otherwise.
+	 *
+	 * @param mixed $value The configured value.
+	 * @param list<string> $allowed The allowed values, the default first.
+	 *
+	 * @return string
+	 */
+	private function chosen(mixed $value, array $allowed): string {
+		if (is_string($value) === true && in_array($value, $allowed, true) === true) {
+			return $value;
+		}
+
+		return $allowed[0];
+	}//end chosen()
 }//end class

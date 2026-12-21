@@ -83,24 +83,64 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 		}
 
 		$node = $this->registry->get(type: $type);
-		$nodeId = (string)($step['id'] ?? $type);
-
-		$pinned = (new PinnedStepOutput())->itemsOf(step: $step);
+		$pinned = $this->pinnedItems(node: $node, step: $step);
 		if ($pinned !== null) {
-			// Pinned output stands in for the step, but a configuration the
-			// real run refuses still fails here.
-			$node->validateConfig((array)($step['config'] ?? []));
-			$this->previews[$nodeId] = [
-				'performed' => false,
-				'pinned' => true,
-				'summary' => sprintf('%s uses its pinned output (%d item(s))', $node->getDisplayName(), count($pinned)),
-			];
 			return $pinned;
 		}
 
-		$dryRunStep = new DryRunStep(nodeId: $nodeId, config: (array)($step['config'] ?? []), items: $items, context: $context);
+		$nodeId = (string)($step['id'] ?? $type);
+
+		return $this->route(
+			node: $node,
+			step: $step,
+			dryRunStep: new DryRunStep(nodeId: $nodeId, config: (array)($step['config'] ?? []), items: $items, context: $context)
+		);
+	}//end dispatch()
+
+	/**
+	 * The pinned records of a pinned step, its configuration checked; null for a step without a pin.
+	 *
+	 * Pinned output stands in for the step, but a configuration the real run refuses still fails here.
+	 *
+	 * @param IFlowNode $node The step's node.
+	 * @param array     $step The step as the engine hands it.
+	 *
+	 * @return array|null
+	 *
+	 * @throws \UnexpectedValueException When the step refuses its configuration or its pin is malformed.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
+	 */
+	private function pinnedItems(IFlowNode $node, array $step): ?array {
+		$pinned = (new PinnedStepOutput())->itemsOf(step: $step);
+		if ($pinned === null) {
+			return null;
+		}
+
+		$node->validateConfig((array)($step['config'] ?? []));
+		$this->previews[(string)($step['id'] ?? $step['type'])] = [
+			'performed' => false,
+			'pinned' => true,
+			'summary' => sprintf('%s uses its pinned output (%d item(s))', $node->getDisplayName(), count($pinned)),
+		];
+
+		return $pinned;
+	}//end pinnedItems()
+
+	/**
+	 * Perform a step that only reads, simulate a writer, describe any other.
+	 *
+	 * @param IFlowNode  $node       The step's node.
+	 * @param array      $step       The step as the engine hands it.
+	 * @param DryRunStep $dryRunStep The node id, configuration, input items and run context.
+	 *
+	 * @return array The output items.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-performs-the-steps-that-only-read-req-fesr-001
+	 */
+	private function route(IFlowNode $node, array $step, DryRunStep $dryRunStep): array {
 		if ($node instanceof IFlowSideEffectFree || $node instanceof IFlowReadOnly) {
-			$this->previews[$nodeId] = ['performed' => true, 'summary' => $node->getDisplayName()];
+			$this->previews[$dryRunStep->nodeId] = ['performed' => true, 'summary' => $node->getDisplayName()];
 			return $this->perform(node: $node, step: $step, dryRunStep: $dryRunStep);
 		}
 
@@ -109,7 +149,7 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 		}
 
 		return $this->previewStep(node: $node, step: $dryRunStep);
-	}//end dispatch()
+	}//end route()
 
 	/**
 	 * Perform a step that has no effect or only reads.

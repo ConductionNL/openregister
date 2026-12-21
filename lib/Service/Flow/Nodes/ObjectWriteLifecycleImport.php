@@ -23,8 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCP\IL10N;
 use RuntimeException;
@@ -49,13 +47,11 @@ final class ObjectWriteLifecycleImport {
 	/**
 	 * Constructor.
 	 *
-	 * @param LifecycleStatesKeeperInterface|null $keeper Lets a create keep the state it carries.
-	 * @param LifecycleOffEdgeMoveInterface|null $offEdge Moves a state off the lifecycle's transitions.
+	 * @param ObjectWritePlatform $platform Holds the historic-import scope and the off-edge move, when this OpenRegister has them.
 	 * @param IL10N $l10n Translations.
 	 */
 	public function __construct(
-		private readonly ?LifecycleStatesKeeperInterface $keeper,
-		private readonly ?LifecycleOffEdgeMoveInterface $offEdge,
+		private readonly ObjectWritePlatform $platform,
 		private readonly IL10N $l10n,
 	) {
 	}//end __construct()
@@ -72,11 +68,11 @@ final class ObjectWriteLifecycleImport {
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-can-import-a-lifecycle-state-req-fesr-013
 	 */
 	public function create(callable $insert): ObjectEntity {
-		if ($this->keeper === null) {
+		if ($this->platform->lifecycleKeeper === null) {
 			throw new RuntimeException($this->l10n->t('This object-write step imports lifecycle states, and this OpenRegister cannot.'));
 		}
 
-		return $this->keeper->keepingStates(operation: $insert);
+		return $this->platform->lifecycleKeeper->keepingStates(operation: $insert);
 	}//end create()
 
 	/**
@@ -92,29 +88,45 @@ final class ObjectWriteLifecycleImport {
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-can-import-a-lifecycle-state-req-fesr-013
 	 */
 	public function beforeUpdate(ObjectWritePlan $plan, ObjectWriteItem $item): void {
-		$annotation = (($plan->schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
-		if (is_array($annotation) === false || $item->matched === null) {
+		$target = $this->targetState(plan: $plan, item: $item);
+		if ($target === null || $item->matched === null) {
 			return;
 		}
 
-		$field = (string)($annotation['field'] ?? 'status');
-		$to = ($item->payload[$field] ?? null);
-		$from = ($item->matched->getObject()[$field] ?? null);
-		if (is_string($to) === false || trim($to) === '' || $to === $from) {
-			return;
-		}
-
-		if ($this->offEdge === null) {
+		if ($this->platform->lifecycleMove === null) {
 			throw new RuntimeException($this->l10n->t('This object-write step imports lifecycle states, and this OpenRegister cannot.'));
 		}
 
-		$this->offEdge->moveOffTheEdges(
+		$this->platform->lifecycleMove->moveOffTheEdges(
 			objectId: (string)$item->matched->getUuid(),
-			toState: $to,
+			toState: $target,
 			app: self::APP,
 			reason: $this->reason(context: $plan->context)
 		);
 	}//end beforeUpdate()
+
+	/**
+	 * The state the payload moves the matched object to, or null when the schema has no lifecycle or the state stays.
+	 *
+	 * @param ObjectWritePlan $plan The step's plan: its schema.
+	 * @param ObjectWriteItem $item The item: its payload and the matched object.
+	 *
+	 * @return string|null
+	 */
+	private function targetState(ObjectWritePlan $plan, ObjectWriteItem $item): ?string {
+		$annotation = (($plan->schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
+		if (is_array($annotation) === false || $item->matched === null) {
+			return null;
+		}
+
+		$field = (string)($annotation['field'] ?? 'status');
+		$target = ($item->payload[$field] ?? null);
+		if (is_string($target) === false || trim($target) === '' || $target === ($item->matched->getObject()[$field] ?? null)) {
+			return null;
+		}
+
+		return $target;
+	}//end targetState()
 
 	/**
 	 * The reason recorded on the audit row: the flow and the run that imported the state.

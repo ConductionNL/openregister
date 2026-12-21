@@ -231,23 +231,26 @@ final class ObjectWriteKeep {
 	 * @return array<string, mixed>
 	 */
 	private function keepProperties(array $stored, array $fields): array {
-		$names = $this->propertyNames();
 		$path = $this->propertiesPath();
-		if ($names === [] || isset($fields[$path]) === false) {
+		if ($this->propertyNames() === [] || isset($fields[$path]) === false) {
 			return $fields;
 		}
 
-		$mapped = array_filter(
-			(array)$fields[$path],
-			static fn (mixed $entry): bool => is_array($entry) === false || in_array(($entry['name'] ?? null), $names, true) === false
-		);
-		$kept = array_filter(
-			(array)($stored[$path] ?? []),
-			static fn (mixed $entry): bool => is_array($entry) === true && in_array(($entry['name'] ?? null), $names, true) === true
-		);
-
+		$mapped = array_filter((array)$fields[$path], fn (mixed $entry): bool => $this->keptEntry(entry: $entry) === false);
+		$kept = array_filter((array)($stored[$path] ?? []), fn (mixed $entry): bool => $this->keptEntry(entry: $entry) === true);
 		$fields[$path] = [...array_values($mapped), ...array_values($kept)];
 
 		return $fields;
 	}//end keepProperties()
+
+	/**
+	 * Whether a list entry is a property entry whose name is kept.
+	 *
+	 * @param mixed $entry The entry.
+	 *
+	 * @return bool
+	 */
+	private function keptEntry(mixed $entry): bool {
+		return is_array($entry) === true && in_array(($entry['name'] ?? null), $this->propertyNames(), true) === true;
+	}//end keptEntry()
 }//end class

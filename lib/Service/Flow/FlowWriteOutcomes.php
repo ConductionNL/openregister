@@ -69,9 +69,9 @@ final class FlowWriteOutcomes {
 	/**
 	 * The `_write` record of one item.
 	 *
-	 * @param string      $outcome The outcome.
-	 * @param string|null $uuid    The object's uuid, when there is one.
-	 * @param string|null $error   Why the write failed, when it did.
+	 * @param string $outcome The outcome.
+	 * @param string|null $uuid The object's uuid, when there is one.
+	 * @param string|null $error Why the write failed, when it did.
 	 *
 	 * @return array<string, mixed>
 	 *

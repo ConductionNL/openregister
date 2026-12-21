@@ -335,11 +335,11 @@ final class ObjectWritePlan
 		];
 
 		$item->outcome = FlowWriteOutcomes::FAILED;
+		$item->error = $exception->getMessage();
 
 		return $this->sync->withOutcome(
 			output: FlowItems::item(json: $json, options: new FlowItemOptions(binary: $item->binary, fromItemIndex: $item->index)),
-			item: $item,
-			error: $exception->getMessage()
+			item: $item
 		);
 	}//end failedItem()
 

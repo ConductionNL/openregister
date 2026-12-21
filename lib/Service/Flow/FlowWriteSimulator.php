@@ -56,15 +56,23 @@ final class FlowWriteSimulator {
 			$report->put(key: FlowWriteOutcomes::REPORT_KEY, value: $counts);
 		}
 
-		return [
-			'items' => $items,
-			'preview' => [
-				'performed' => false,
-				'simulated' => true,
-				'summary' => $node->getDisplayName() . ' was simulated',
-				FlowWriteOutcomes::REPORT_KEY => $counts,
-			],
-			'error' => null,
-		];
+		return ['items' => $items, 'preview' => $this->preview(node: $node, counts: $counts), 'error' => null];
 	}//end simulate()
+
+	/**
+	 * The preview of a simulated step.
+	 *
+	 * @param IFlowNode $node The writer.
+	 * @param array<string, int> $counts The outcome counts.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function preview(IFlowNode $node, array $counts): array {
+		return [
+			'performed' => false,
+			'simulated' => true,
+			'summary' => $node->getDisplayName() . ' was simulated',
+			FlowWriteOutcomes::REPORT_KEY => $counts,
+		];
+	}//end preview()
 }//end class

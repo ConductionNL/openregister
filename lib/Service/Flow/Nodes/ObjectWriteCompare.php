@@ -74,15 +74,15 @@ final class ObjectWriteCompare {
 	 * @return bool
 	 */
 	private function same(mixed $left, mixed $right): bool {
-		if ($this->isEmpty(value: $left) === true && $this->isEmpty(value: $right) === true) {
+		if ($this->bothAre(test: 'isEmpty', pair: [$left, $right]) === true) {
 			return true;
 		}
 
-		if ($this->isDateTime(value: $left) === true && $this->isDateTime(value: $right) === true) {
+		if ($this->bothAre(test: 'isDateTime', pair: [$left, $right]) === true) {
 			return (new DateTimeImmutable($left))->getTimestamp() === (new DateTimeImmutable($right))->getTimestamp();
 		}
 
-		if ($this->isNumber(value: $left) === true && $this->isNumber(value: $right) === true) {
+		if ($this->bothAre(test: 'isNumber', pair: [$left, $right]) === true) {
 			return abs((float)$left - (float)$right) < 0.000001;
 		}
 
@@ -92,6 +92,18 @@ final class ObjectWriteCompare {
 
 		return $left === $right;
 	}//end same()
+
+	/**
+	 * Whether both values of a pair pass one of this class's value tests.
+	 *
+	 * @param string $test The test: `isEmpty`, `isDateTime` or `isNumber`.
+	 * @param array{0: mixed, 1: mixed} $pair The stored and the written value.
+	 *
+	 * @return bool
+	 */
+	private function bothAre(string $test, array $pair): bool {
+		return $this->{$test}(value: $pair[0]) === true && $this->{$test}(value: $pair[1]) === true;
+	}//end bothAre()
 
 	/**
 	 * Whether two arrays hold the same keys and values; two lists of plain values compare as sets.
@@ -111,6 +123,18 @@ final class ObjectWriteCompare {
 			sort($right);
 		}
 
+		return $this->sameEntries(left: $left, right: $right);
+	}//end sameArray()
+
+	/**
+	 * Whether every entry of the written array is in the stored one with an equal value.
+	 *
+	 * @param array<array-key, mixed> $left The stored array.
+	 * @param array<array-key, mixed> $right The written array.
+	 *
+	 * @return bool
+	 */
+	private function sameEntries(array $left, array $right): bool {
 		foreach ($right as $key => $value) {
 			if (array_key_exists($key, $left) === false || $this->same(left: $left[$key], right: $value) === false) {
 				return false;
@@ -118,7 +142,7 @@ final class ObjectWriteCompare {
 		}
 
 		return true;
-	}//end sameArray()
+	}//end sameEntries()
 
 	/**
 	 * Whether a value is an ISO 8601 date-time with a time of day; a bare date compares as text.

@@ -52,9 +52,9 @@ final class MagicTombstoneReuse {
 			return $row;
 		}
 
-		foreach (array_keys($stored) as $column) {
-			$column = (string)$column;
-			if (str_starts_with($column, self::METADATA_PREFIX) === false && array_key_exists($column, $row) === false) {
+		$leftovers = array_diff(array_map('strval', array_keys($stored)), array_map('strval', array_keys($row)));
+		foreach ($leftovers as $column) {
+			if (str_starts_with($column, self::METADATA_PREFIX) === false) {
 				$row[$column] = null;
 			}
 		}

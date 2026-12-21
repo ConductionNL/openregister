@@ -41,24 +41,36 @@ final class FlowRunOutcomeSummary {
 	 */
 	public function summarize(array $log): array {
 		$outcomes = new FlowWriteOutcomes();
-		$total = $outcomes->zero();
-		$steps = [];
+		$summary = ['outcomes' => $outcomes->zero(), 'steps' => []];
 		foreach ($log as $entry) {
-			$counts = $this->outcomesOf(entry: $entry);
-			if ($counts === null) {
-				continue;
+			if ($this->outcomesOf(entry: $entry) !== null) {
+				$summary = $this->withStep(summary: $summary, entry: $entry);
 			}
-
-			$nodeId = (string)($entry['transition'] ?? '');
-			$total = $outcomes->sum(left: $total, right: $counts);
-			$steps[$nodeId] = [
-				'type' => (string)($entry['type'] ?? ''),
-				'outcomes' => $outcomes->sum(left: ($steps[$nodeId]['outcomes'] ?? []), right: $counts),
-			];
 		}
 
-		return ['outcomes' => $total, 'steps' => $steps];
+		return $summary;
 	}//end summarize()
+
+	/**
+	 * The summary with one step entry's outcome counts added, in total and under its node id.
+	 *
+	 * @param array $summary The summary so far.
+	 * @param array $entry The step entry; its `report.outcomes` holds the counts.
+	 *
+	 * @return array The summary.
+	 */
+	private function withStep(array $summary, array $entry): array {
+		$outcomes = new FlowWriteOutcomes();
+		$counts = (array)$entry['report']['outcomes'];
+		$nodeId = (string)($entry['transition'] ?? '');
+		$summary['outcomes'] = $outcomes->sum(left: $summary['outcomes'], right: $counts);
+		$summary['steps'][$nodeId] = [
+			'type' => (string)($entry['type'] ?? ''),
+			'outcomes' => $outcomes->sum(left: ($summary['steps'][$nodeId]['outcomes'] ?? []), right: $counts),
+		];
+
+		return $summary;
+	}//end withStep()
 
 	/**
 	 * The mode and summary a payload dry run answers with, its simulated steps' outcomes read from their previews.

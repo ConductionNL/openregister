@@ -84,6 +84,20 @@ final class ObjectWriteItem
 	public bool $kept = false;
 
 	/**
+	 * Why the write failed, when it did.
+	 *
+	 * @var string|null
+	 */
+	public ?string $error = null;
+
+	/**
+	 * The uuid the write landed on, once it is written or deleted; '' before.
+	 *
+	 * @var string
+	 */
+	public string $writtenUuid = '';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array $item  The flow item.
@@ -94,4 +108,28 @@ final class ObjectWriteItem
 		$this->binary = (array)($item[FlowItems::BINARY] ?? []);
 	}//end __construct()
 
+
+	/**
+	 * The uuid of the object this item's write concerns: written, matched or to be inserted under; null when none is known.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-reports-an-outcome-per-item-and-per-step-req-fesr-012
+	 */
+	public function uuid(): ?string {
+		$uuid = $this->writtenUuid;
+		if ($uuid === '' && $this->matched !== null) {
+			$uuid = (string)$this->matched->getUuid();
+		}
+
+		if ($uuid === '') {
+			$uuid = $this->insertUuid;
+		}
+
+		if ($uuid === '') {
+			return null;
+		}
+
+		return $uuid;
+	}//end uuid()
 }//end class
