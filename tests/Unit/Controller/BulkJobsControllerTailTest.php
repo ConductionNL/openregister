@@ -27,6 +27,8 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\BulkJobsController;
+use OCA\OpenRegister\Controller\Support\BulkJobCsv;
+use OCA\OpenRegister\Controller\Support\BulkJobParams;
 use OCA\OpenRegister\Controller\Support\BulkJobsControllerServices;
 use OCA\OpenRegister\Controller\Support\BulkJobsDomain;
 use OCA\OpenRegister\Controller\Support\BulkJobsPlatform;
@@ -46,6 +48,8 @@ use PHPUnit\Framework\TestCase;
 
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(BulkJobsController::class)]
+#[UsesClass(BulkJobCsv::class)]
+#[UsesClass(BulkJobParams::class)]
 #[UsesClass(BulkJobsControllerServices::class)]
 #[UsesClass(BulkJobsDomain::class)]
 #[UsesClass(BulkJobsPlatform::class)]
