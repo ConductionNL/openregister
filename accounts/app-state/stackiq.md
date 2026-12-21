@@ -400,3 +400,11 @@
 ## 2026-12-21T20:26:41Z cc-2 addendum
 - CORRECTION to the run-end line above: the run used about 40 minutes, not 45. stackiq#2921 grew to 29 units (also ShellState::forUser, ClearDisallowedDependentValues::refuses, BackfillRecordStatus::backfillSchema, CmdbExportImportService::unreadableKeyRows/itemsOf; tests added for the Cmdb helpers). Left out of NEXT list now: those. Still open: flattenSectionProperties, resolveManufacturer, EnvironmentAvailabilityListener::handle, createCardInNamedAddressBook.
 - 2026-12-21T20:26:41Z cc-2 run-end 40m reason:other: sandbox setup (composer 8 min) cost the start; stopped slightly before 45 min after the last verified batch, no second app lane taken lanes:app-stackiq
+
+## 2026-12-21T23:32:53Z cb-4 (sonnet)
+- Goal 1: main fef3596e CI still queued at start; Release and Container image success; no CONFLICTING PRs (open: 2911, 2631 non-draft; 2906, 2835, 2777 draft). Not touched.
+- Goal 4: stackiq#2922 (feature/sig-units-stackiq-cb4-1221 -> feature/refactoring, non-draft): 34 changed units compacted to at most 15 NLOC, ratchet 0 findings, tests/Unit 5899 OK, phpcs 0 errors, mutation checks on ViewEnricher, AvailabilityRollup, resolveManufacturer caught.
+- Technique: collapse multi-line array/call literals onto fewer lines, table-driven array_filter for repeated if-append, merge null-coalescing guards. No new params.
+- NEXT units (lizard nloc>=16, <=2 params): RenameDutchShardTables::wireSchemaIds, ViewGebruikLoader::loadOwnedGebruik, McpReadTools::getSbomImportStatus, ReviewService::buildSubmissionObject, AttestationService::objectService, LegacyCatalogueImportController::preview, ReferenceComponentCoverageController::index, AttestationController::confirm, EnvironmentSummaryController::isStaff, GebruikController::getSharedConnections, ArchiMateModelReader::organizations, GemmaStandardLinker::index, ProbeAddressGuard::resolve, RoleGroupMap::sourceGroups, CmdbWorkbookReader::cellValue, ArchiMateImportService::flattenSectionProperties/findItemsOnPaths. Composer-local install took ~13 min.
+- Goals 2 and 3 not started this run.
+- 2026-12-21T23:32:53Z cb-4 run-end 38m reason:other: context-full-ish after three verified batches, one app lane only because setup cost 13 min lanes:app-stackiq
