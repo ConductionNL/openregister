@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerFactory
+ * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerAnchors
  * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct
  * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerScope
  * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerValues

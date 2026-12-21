@@ -32,21 +32,17 @@ use OCA\OpenRegister\Controller\Support\RegistrySubscriptionControllerServices;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionLifecycleInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -55,41 +51,6 @@ use Psr\Log\LoggerInterface;
 class RegistrySubscriptionController extends Controller {
 
 	use HandlesExceptionsTrait;
-
-	/**
-	 * Resolves the target object.
-	 *
-	 * @var ObjectOperationsInterface
-	 */
-	private readonly ObjectOperationsInterface $objectService;
-
-	/**
-	 * Resolves the object's schema.
-	 *
-	 * @var SchemaMapperInterface
-	 */
-	private readonly SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * The per-object `update` guard.
-	 *
-	 * @var PermissionCheckInterface
-	 */
-	private readonly PermissionCheckInterface $permissionHandler;
-
-	/**
-	 * The session user.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * Owns the subscription lifecycle.
-	 *
-	 * @var RegistrySubscriptionLifecycleInterface
-	 */
-	private readonly RegistrySubscriptionLifecycleInterface $subscriptions;
 
 	/**
 	 * Consumed by HandlesExceptionsTrait for server-side 500 logging.
@@ -106,14 +67,9 @@ class RegistrySubscriptionController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		RegistrySubscriptionControllerServices $services,
+		private readonly RegistrySubscriptionControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->objectService = $services->domain->objectService;
-		$this->schemaMapper = $services->domain->schemaMapper;
-		$this->permissionHandler = $services->domain->permissionHandler;
-		$this->userSession = $services->platform->userSession;
-		$this->subscriptions = $services->domain->subscriptions;
 		$this->logger = $services->platform->logger;
 	}//end __construct()
 
@@ -162,7 +118,7 @@ class RegistrySubscriptionController extends Controller {
 		try {
 			[$object, $resolvedSchema] = $this->resolveObjectAndGuardUpdate(ref: $ref);
 
-			$row = $this->subscriptions->requestSubscription(object: $object, schema: $resolvedSchema);
+			$row = $this->services->domain->subscriptions->requestSubscription(object: $object, schema: $resolvedSchema);
 
 			$this->logger?->info(
 				'[OpenRegister.RegistrySubscriptionController] Subscription requested for object '
@@ -188,7 +144,7 @@ class RegistrySubscriptionController extends Controller {
 		try {
 			[$object] = $this->resolveObjectAndGuardUpdate(ref: $ref);
 
-			$row = $this->subscriptions->endSubscription(object: $object);
+			$row = $this->services->domain->subscriptions->endSubscription(object: $object);
 
 			$this->logger?->info(
 				'[OpenRegister.RegistrySubscriptionController] Subscription ended for object '
@@ -217,36 +173,19 @@ class RegistrySubscriptionController extends Controller {
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function resolveObjectAndGuardUpdate(ObjectRef $ref): array {
-		$object = WriteCause::asLookup(fn () => $this->objectService->find(
+		$object = WriteCause::asLookup(fn () => $this->services->domain->objectService->find(
 			id: $ref->id,
 			options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema, render: false)
 		));
-		$resolvedSchema = $this->schemaMapper->find(id: (string)$object->getSchema());
+		$resolvedSchema = $this->services->domain->schemaMapper->find(id: (string)$object->getSchema());
 
-		if ($this->mayUpdate(schema: $resolvedSchema, object: $object) === false) {
+		$ask = (new PermissionAsk(schema: $resolvedSchema, action: 'update'))
+			->askedBy(userId: $this->services->platform->userSession->getUser()?->getUID(), objectOwner: $object->getOwner())
+			->about(object: $object, register: null);
+		if ($this->services->domain->permissionHandler->hasPermission(ask: $ask) === false) {
 			throw new NotAuthorizedException(message: 'You do not have permission to update this object.');
 		}
 
 		return [$object, $resolvedSchema];
 	}//end resolveObjectAndGuardUpdate()
-
-	/**
-	 * Whether the caller holds `update` on the object.
-	 *
-	 * @param Schema       $schema The object's schema.
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return bool The permission handler's verdict.
-	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
-	 */
-	private function mayUpdate(Schema $schema, ObjectEntity $object): bool {
-		$user = $this->userSession->getUser();
-
-		return $this->permissionHandler->hasPermission(
-			ask: (new PermissionAsk(schema: $schema, action: 'update'))
-				->askedBy(userId: $user?->getUID(), objectOwner: $object->getOwner())
-				->about(object: $object, register: null)
-		);
-	}//end mayUpdate()
 }//end class
