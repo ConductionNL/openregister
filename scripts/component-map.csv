@@ -6285,3 +6285,9 @@ Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes
 Controller/FlowTransferController.php,,Controller,,,,,Processes
 Listener/MappingUserFunctionsListener.php,,Listener,,,,,Integrations
 Service/MappingUserResolver.php,,Service,,,,,Integrations
+Controller/Support/AccessLinkAnswers.php,80,Controller,Access,Access/Controller/Support/AccessLinkAnswers.php,0,,Core
+Controller/Support/AccessLinkHolderFile.php,149,Controller,Access,Access/Controller/Support/AccessLinkHolderFile.php,0,,Core
+Controller/Support/AccessLinkHolderRequest.php,111,Controller,Access,Access/Controller/Support/AccessLinkHolderRequest.php,0,,Core
+Controller/Support/AccessLinkMintTerms.php,123,Controller,Access,Access/Controller/Support/AccessLinkMintTerms.php,0,,Core
+Controller/Support/AccessLinkOwnerLinks.php,101,Controller,Access,Access/Controller/Support/AccessLinkOwnerLinks.php,0,,Core
+Controller/Support/AccessLinkUploadInput.php,83,Controller,Access,Access/Controller/Support/AccessLinkUploadInput.php,0,,Core
