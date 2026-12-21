@@ -33,3 +33,4 @@
 - 2026-12-21T07:19:19Z cb-6 run-end 14m reason:other: only one conflict to fix; the SIG refactor batch needs the long composer check:strict plus the sibling openregister stack and dd-3 had just pushed #10181 on the same files, so I stopped rather than collide lanes:app-dossiq
 2026-12-21T08:07:04Z cb-6 start
 2026-12-21T08:08:39Z cb-6 end perf-dossiq looked, no app-side item (library-side left)
+2026-12-21T08:12:06Z cb-6 end perf-nextcloud-vue PR 3636 draft
