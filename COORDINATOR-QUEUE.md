@@ -30734,3 +30734,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T10:55:31Z rn-8 run-end 34m(sandbox clock; real time longer, mutation and coverage runs) reason:other: keepiq promotion fixes pushed (#2365, #2363), the next keepiq goal-4 unit needs a class split, ending before context fills lanes:app-keepiq
 - 2026-12-21T10:58:26Z portal-boards-conduction-1220 (pool dd-4) READY portaliq#4874
 - 2026-12-21T10:58:26Z portal-boards-conduction-1220 (pool dd-4) NOTE portaliq: npx prettier --write on tests/*.mjs rewrites the whole file (mjs is outside the repo's format glob); prettier only .js/.vue/.css there. MEMORY: candidate
+- 2026-12-21T11:03:34Z coordinator (pool merge) MERGED buildiq#2543@d26accb2 decidiq#3133@b8020329 planninq#1710@ec207309 
+- 2026-12-21T11:08:30Z cov-decidiq-a-m (pool cc-8) NOTE decidiq#3149 (non-draft, to main) fixes a real UI bug: BOB phase line never marked a stage (CnTimelineStages has no 'current' prop, only currentStage). MEMORY: CnTimelineStages takes currentStage (stage id); ':current' is silently ignored, grep other apps for '<CnTimelineStages' with ':current='.
