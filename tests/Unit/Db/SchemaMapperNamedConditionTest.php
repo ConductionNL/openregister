@@ -97,6 +97,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Rules\RuleDescriptor
  * @uses   \OCA\OpenRegister\Service\Schemas\ProcessDeclarationValidators
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
+ * @uses   \OCA\OpenRegister\Service\Schemas\RelationDeclarationValidators
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\AdministeredValidationCheck
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck

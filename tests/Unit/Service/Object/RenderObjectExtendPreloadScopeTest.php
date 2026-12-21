@@ -96,6 +96,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
+ * @uses \OCA\OpenRegister\Service\Schemas\RelationDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  * @uses \OCA\OpenRegister\Service\Object\InverseRelationRender
  * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape

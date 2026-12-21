@@ -101,6 +101,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationValidator
  * @uses   \OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
+ * @uses   \OCA\OpenRegister\Service\Schemas\RelationDeclarationValidators
  * @uses   \OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration
  * @uses   \OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance
  * @uses   \OCA\OpenRegister\Service\Schemas\SemanticReferenceDeclaration

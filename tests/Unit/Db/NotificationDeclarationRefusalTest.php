@@ -69,6 +69,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration
  * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
+ * @uses \OCA\OpenRegister\Service\Schemas\RelationDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  * @uses \OCA\OpenRegister\Service\Search\SearchResultDeclaration
  */

@@ -28,12 +28,6 @@ use OCA\OpenRegister\Service\ExternalLink\ExternalLinkAnnotationValidator;
 use OCA\OpenRegister\Service\ExternalLink\ExternalLinkAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Registry\RegistryAnnotationValidator;
 use OCA\OpenRegister\Service\Registry\RegistryAnnotationValidatorInterface;
-use OCA\OpenRegister\Service\Relation\LinkExposure;
-use OCA\OpenRegister\Service\Relation\LinkExposureInterface;
-use OCA\OpenRegister\Service\Relation\RelationAnnotationValidator;
-use OCA\OpenRegister\Service\Relation\RelationAnnotationValidatorInterface;
-use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
-use OCA\OpenRegister\Service\Relation\RelationTypeResolverInterface;
 
 /**
  * Builds the annotation validators the schema save path runs.
@@ -47,31 +41,13 @@ use OCA\OpenRegister\Service\Relation\RelationTypeResolverInterface;
 final class SchemaDeclarationValidators {
 
 	/**
-	 * A fresh relation annotation validator.
+	 * The relation-declaration validators: annotation, exposure and type readers.
 	 *
-	 * @return RelationAnnotationValidatorInterface
+	 * @return RelationDeclarationValidators
 	 */
-	public static function relation(): RelationAnnotationValidatorInterface {
-		return new RelationAnnotationValidator();
-	}//end relation()
-
-	/**
-	 * A fresh reader of what a relation exposes.
-	 *
-	 * @return LinkExposureInterface
-	 */
-	public static function linkExposure(): LinkExposureInterface {
-		return new LinkExposure();
-	}//end linkExposure()
-
-	/**
-	 * A fresh relation type resolver.
-	 *
-	 * @return RelationTypeResolverInterface
-	 */
-	public static function relationTypes(): RelationTypeResolverInterface {
-		return new RelationTypeResolver();
-	}//end relationTypes()
+	public static function relations(): RelationDeclarationValidators {
+		return new RelationDeclarationValidators();
+	}//end relations()
 
 	/**
 	 * A fresh external-link annotation validator.

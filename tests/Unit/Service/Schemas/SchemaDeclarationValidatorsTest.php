@@ -41,15 +41,16 @@ use PHPUnit\Framework\TestCase;
  * SchemaDeclarationValidators.
  *
  * @covers \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
+ * @covers \OCA\OpenRegister\Service\Schemas\RelationDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Relation\RelationTypeResolver
  * @uses \OCA\OpenRegister\Service\Schemas\ExtendingFormDeclaration
  */
 class SchemaDeclarationValidatorsTest extends TestCase {
 
 	public function testEachFactoryAnswersItsOwnValidator(): void {
-		$this->assertInstanceOf(RelationAnnotationValidator::class, SchemaDeclarationValidators::relation());
-		$this->assertInstanceOf(LinkExposure::class, SchemaDeclarationValidators::linkExposure());
-		$this->assertInstanceOf(RelationTypeResolver::class, SchemaDeclarationValidators::relationTypes());
+		$this->assertInstanceOf(RelationAnnotationValidator::class, SchemaDeclarationValidators::relations()->relation());
+		$this->assertInstanceOf(LinkExposure::class, SchemaDeclarationValidators::relations()->linkExposure());
+		$this->assertInstanceOf(RelationTypeResolver::class, SchemaDeclarationValidators::relations()->relationTypes());
 		$this->assertInstanceOf(ExternalLinkAnnotationValidator::class, SchemaDeclarationValidators::externalLinks());
 		$this->assertInstanceOf(RegistryAnnotationValidator::class, SchemaDeclarationValidators::registry());
 		$this->assertInstanceOf(ConsentAnnotationValidator::class, SchemaDeclarationValidators::consent());
@@ -58,9 +59,9 @@ class SchemaDeclarationValidatorsTest extends TestCase {
 	}//end testEachFactoryAnswersItsOwnValidator()
 
 	public function testEveryCallAnswersAFreshInstance(): void {
-		$this->assertNotSame(SchemaDeclarationValidators::relation(), SchemaDeclarationValidators::relation());
-		$this->assertNotSame(SchemaDeclarationValidators::linkExposure(), SchemaDeclarationValidators::linkExposure());
-		$this->assertNotSame(SchemaDeclarationValidators::relationTypes(), SchemaDeclarationValidators::relationTypes());
+		$this->assertNotSame(SchemaDeclarationValidators::relations()->relation(), SchemaDeclarationValidators::relations()->relation());
+		$this->assertNotSame(SchemaDeclarationValidators::relations()->linkExposure(), SchemaDeclarationValidators::relations()->linkExposure());
+		$this->assertNotSame(SchemaDeclarationValidators::relations()->relationTypes(), SchemaDeclarationValidators::relations()->relationTypes());
 		$this->assertNotSame(SchemaDeclarationValidators::externalLinks(), SchemaDeclarationValidators::externalLinks());
 		$this->assertNotSame(SchemaDeclarationValidators::registry(), SchemaDeclarationValidators::registry());
 		$this->assertNotSame(SchemaDeclarationValidators::consent(), SchemaDeclarationValidators::consent());

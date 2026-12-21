@@ -126,6 +126,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Schemas\ExtendingFormDeclaration
  * @uses   \OCA\OpenRegister\Service\Schemas\ProcessDeclarationValidators
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
+ * @uses   \OCA\OpenRegister\Service\Schemas\RelationDeclarationValidators
  * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  * @uses   \OCA\OpenRegister\Service\Search\SearchResultDeclaration
  * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape

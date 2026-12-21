@@ -109,6 +109,7 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
  * @uses \OCA\OpenRegister\Service\Relation\DeclaredProperty
  * @uses \OCA\OpenRegister\Service\Rules\ExpressionDefaultDeclarations
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
+ * @uses \OCA\OpenRegister\Service\Schemas\RelationDeclarationValidators
  * @uses \OCA\OpenRegister\Db\IdentifierArms
  * @uses \OCA\OpenRegister\Db\RequestIdentityMap
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
