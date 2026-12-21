@@ -95,3 +95,5 @@
 2026-12-21T03:17:27Z rn-5 end app-thematiq green:yes scenarios:n/a perf:0 sig:8 units (#3665)
 - 2026-12-21T03:17:27Z rn-5 run-end 17m reason:other: openregister jest vein exhausted, thematiq coverage needs an NC stack, next sig units need value objects; context large lanes:app-openregister,app-thematiq
 2026-12-21T04:00:50Z rn-5 start
+2026-12-21T04:01:51Z rn-5 end app-dossiq green:1 red left (packages latency) scenarios:none perf:0 sig:0
+- 2026-12-21T04:01:51Z rn-5 run-end 8m reason:other: only free work was the dossiq budget red, which needs a stack or Ruben's decision; lanes:app-dossiq
