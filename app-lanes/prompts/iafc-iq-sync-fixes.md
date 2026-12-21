@@ -61,6 +61,10 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
     - **Ruben's decision on the token route:** the token is a `generic-bearer` credential (inject-only, like Jira and Tempo), with the package's own `Authorization: Bearer` header. Write that into the README; this replaces item 12's broker-call shape.
     - The configuration import created a duplicate `github-api` next to the seeded source. That is fix 3 (F5) again.
 
+17. **CRM package (found by the CRM dry run).**
+    - `crm-poll`'s sla-read and sla-write used register 'sla', but the SLA policy lives in 'pipelinq'. Schema slaPolicy 98 sits in both registers 18 (pipelinq) and 20 (sla); the reference load and the tickets use pipelinq. The read found nothing and would have created a second policy. WP7's fix on `wp7/integration-iq` uses register 'pipelinq'. Bring it to #4995 with a test.
+    - The content-scrub step reports no scrub count; the reference counted 41. Make the step report how many values it scrubbed (counts only, never the values).
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
