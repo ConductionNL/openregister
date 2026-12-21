@@ -32,9 +32,15 @@
 2026-12-21T11:09:10Z rn-6 end app-planninq green:yes scenarios:none perf:0 sig:0
 - 2026-12-21T11:09:10Z rn-6 run-end 9m reason:other: planninq main CI queued with no failure; decidiq, pipelinq, shillinq, hermiq, thematiq, versioniq main have no failing check-runs and their open non-draft PRs belong to other workers lanes (fix, coverage, refactoring, composer advisories); no free lane with unowned work lanes:app-planninq
 2026-12-21T11:54:07Z rn-4 start
+2026-12-21T12:23:49Z rn-4 end app-filinq green:yes scenarios:0 perf:0 sig:18 units
+- 2026-12-21T12:23:49Z rn-4 run-end 29m reason:context-full lanes:app-filinq
 2026-12-21T12:15:30Z rn-7 start
 2026-12-21T12:16:54Z rn-7 end launchpad-budget-red-1219 main re-measure dispatched 50798549898
 2026-12-21T12:17:50Z rn-7 end coordinator 2 decisions, 2 FOR-RUBEN, health unchanged
 2026-12-21T12:20:01Z rn-7 end contract-flag-args-1221 BooleanArgumentFlag: 39->39 (recheck, all in flight)
 2026-12-21T12:22:13Z rn-8 start
 2026-12-21T12:24:42Z rn-7 end portal-boards-conduction-1220 #4863 #4865 main merged in, READY; #4871 current
+2026-12-21T12:34:19Z rn-7 end cov-pipelinq-a-m scenarios:1744->1724 (pipelinq#5469)
+2026-12-21T12:41:21Z rn-7 end cov-pipelinq-n-z scenarios:1303->1288 (pipelinq#5470)
+2026-12-21T12:44:43Z rn-7 end cov-portaliq-a-m scenarios:529->528 (portaliq#4880)
+2026-12-21T12:46:41Z rn-7 end cov-shillinq-n-z scenarios:364->357 (shillinq#4102)

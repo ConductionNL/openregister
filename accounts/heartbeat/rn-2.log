@@ -124,3 +124,6 @@
 2026-12-21T11:40:13Z rn-2 start
 2026-12-21T11:45:21Z rn-2 end app-shillinq green:yes scenarios:1663->1654 perf:0 sig:0
 - 2026-12-21T11:45:21Z rn-2 run-end 17m reason:other: shillinq coverage vein exhausted for single-call-assertable scenarios (rest are drift or multi-part THENs); no other lane taken, context kept small lanes:app-shillinq
+2026-12-21T12:40:35Z rn-2 start
+2026-12-21T12:45:48Z rn-2 end app-learniq green:unchanged scenarios:- perf:0 sig:4 units
+- 2026-12-21T12:45:48Z rn-2 run-end 14m reason:other: stopped early, tool/context pressure after one PR; app-learniq next units listed in app-state lanes:app-learniq

@@ -39,3 +39,6 @@
 2026-12-21T11:54:59Z cb-3 end app-larpinq green:yes scenarios:- perf:0 sig:0
 2026-12-21T12:14:42Z cb-3 end app-keepiq green:main-not-checked scenarios:- perf:0 sig:12 units (keepiq#2366)
 - 2026-12-21T12:24:48Z cb-3 run-end 41m reason:other: about 45 min reached after a state-branch fetch stalled ~8 min lanes:app-openregister,app-larpinq,app-keepiq
+2026-12-21T12:46:00Z cb-3 start
+2026-12-21T12:47:49Z cb-3 end widget-title-lines-1221 no code change, waiting on live verify
+- 2026-12-21T12:47:49Z cb-3 run-end 16m reason:other: only free sonnet lanes were laptop/live-measure bound (conduction-boards-gap, widget-title-lines) or exhausted (app-openregister, cb-1 note); no code pushed lanes:widget-title-lines-1221
