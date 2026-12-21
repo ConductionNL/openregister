@@ -98,9 +98,8 @@ final class ScopeProbe {
 	 * @return array<string, mixed>|null The scope entry, or null.
 	 */
 	private function scopeFor(array $pair, ScopeCaller $caller): ?array {
-		$register = $pair['register'];
 		$schema = $pair['schema'];
-		if (in_array($schema->getId(), ($register->getSchemas() ?? []), false) === false) {
+		if (in_array($schema->getId(), ($pair['register']->getSchemas() ?? []), false) === false) {
 			return null;
 		}
 
@@ -109,12 +108,8 @@ final class ScopeProbe {
 			return null;
 		}
 
-		return [
-			'register' => $register->getSlug(),
-			'schema' => $schema->getSlug(),
-			'actions' => $actions,
-			'provenance' => $this->provenanceFor(schema: $schema, caller: $caller),
-		];
+		$provenance = $this->provenanceFor(schema: $schema, caller: $caller);
+		return ['register' => $pair['register']->getSlug(), 'schema' => $schema->getSlug(), 'actions' => $actions, 'provenance' => $provenance];
 	}//end scopeFor()
 
 	/**
@@ -184,22 +179,28 @@ final class ScopeProbe {
 	private function grantedActions(Schema $schema, ?string $userId): array {
 		$granted = [];
 		foreach (self::ACTIONS as $action) {
-			try {
-				// The owner and object stay at their null defaults: this is a schema-level probe.
-				$allowed = $this->permissionHandler->hasPermission(
-					ask: (new PermissionAsk(schema: $schema, action: $action))
-						->askedBy(userId: $userId, objectOwner: null),
-					_rbac: true
-				);
-			} catch (\Throwable $e) {
-				$allowed = false;
-			}
-
-			if ($allowed === true) {
+			// The owner and object stay at their null defaults: this is a schema-level probe.
+			$ask = (new PermissionAsk(schema: $schema, action: $action))->askedBy(userId: $userId, objectOwner: null);
+			if ($this->allows(ask: $ask) === true) {
 				$granted[] = $action;
 			}
 		}
 
 		return $granted;
 	}//end grantedActions()
+
+	/**
+	 * Whether the RBAC chain grants one schema-level ask; a failing probe grants nothing.
+	 *
+	 * @param PermissionAsk $ask The schema, action and asking user.
+	 *
+	 * @return bool True when granted.
+	 */
+	private function allows(PermissionAsk $ask): bool {
+		try {
+			return $this->permissionHandler->hasPermission(ask: $ask, _rbac: true) === true;
+		} catch (\Throwable $e) {
+			return false;
+		}
+	}//end allows()
 }//end class

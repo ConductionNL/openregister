@@ -65,7 +65,12 @@ final class ScopeCatalogue {
 	 */
 	public function forFilters(?string $register, ?string $schema): array {
 		$registers = $this->resolveRegisters(filter: $register);
-		$schemas = $this->resolveSchemas(filter: $schema, within: $this->narrowedTo(filter: $register, registers: $registers));
+		$within = null;
+		if ($this->isFilter(filter: $register) === true) {
+			$within = $this->narrowedTo(registers: $registers);
+		}
+
+		$schemas = $this->resolveSchemas(filter: $schema, within: $within);
 
 		return ['registers' => $registers, 'schemas' => $schemas];
 	}//end forFilters()
@@ -113,15 +118,14 @@ final class ScopeCatalogue {
 	/**
 	 * The one register a register filter narrowed the scopes to, or null.
 	 *
-	 * @param string|null $filter    The register filter.
-	 * @param array       $registers What the filter resolved to.
+	 * @param array $registers What the register filter resolved to.
 	 *
-	 * @return Register|null The register, or null without a filter.
+	 * @return Register|null The register, or null unless exactly one register resolved.
 	 *
 	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
-	private function narrowedTo(?string $filter, array $registers): ?Register {
-		if ($this->isFilter(filter: $filter) === false || count($registers) !== 1) {
+	private function narrowedTo(array $registers): ?Register {
+		if (count($registers) !== 1) {
 			return null;
 		}
 

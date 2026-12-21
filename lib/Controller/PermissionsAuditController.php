@@ -33,7 +33,7 @@
  * routes that somebody will eventually script against.
  *
  * If per-caller scoping is wanted later, the pattern is
- * `ScopeCatalogue::resolveRegisters()`: read with `_rbac: false`, keep
+ * `ScopesController::resolveRegisters()`: read with `_rbac: false`, keep
  * multitenancy ON, and compute the verdict per entity downstream.
  *
  * SPDX-License-Identifier: EUPL-1.2
