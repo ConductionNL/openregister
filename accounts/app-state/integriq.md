@@ -433,3 +433,7 @@
 - integriq#4974 (feature/cov-integriq-n-z-dd5-20261221 -> feature/test-coverage, non-draft, 2 pushes): 6 n-z scenarios, n-z gate-19 uncovered 117 -> 111. New: RodProviderRegistryTest future transport, UwlrEduVNavigationTest (both mutation-checked). Linked: BAG binding via PDOK, or-integration-provider visibility, sync-editor-ui run + test.
 - SPEC GAP: zgw-version-translation 'single seam' (ZgwVersionTranslationService's constructor names the 7 translators, so an 8th needs a constructor change).
 - NEXT n-z: rule-editor-ui auto-append / prune rows (find the dynamic-list helper of EditRule's successor and vitest it), objecten-api-facade x4, outbound-message-log x3, staff-timetable-sync x3, source-management seeds (OpenRegister import semantics), synchronization-files x5 (OpenRegister FileService), Playwright: rule-pipeline / openconnector-* pages.
+
+## 2026-12-21T06:11:07Z rn-5 (sonnet) app-integriq
+- Goal 1: main 6a0387fc red. integriq#4975 (feature/fix-main-green-integriq-20261221b -> main, non-draft): OpenRegisterStubDriftTest (stubs lacked real signature: removed extra advisory param), SynchronizationTenantScopingTest (IUser mock getUID null), gate 46 (stub @spec -> @spec exclude). Not run locally (no vendor).
+- STILL RED on main: gate 123 sig-floor (javascript unit_complexity >5 not 5-star; floor miss named in the CI sig-floor.md), Newman, Playwright shards 1/2, NC stable32/33/34 PHPUnit may share the two fixed causes; not investigated.
