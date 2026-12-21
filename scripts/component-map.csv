@@ -1685,6 +1685,7 @@ Middleware/TenantStatusException.php,16,Middleware,Access,Access/Middleware/Tena
 Middleware/UnknownMetadataFieldMiddleware.php,38,Middleware,Platform,Platform/Middleware/UnknownMetadataFieldMiddleware.php,0,,Platform
 Migration/Version1Date20261114113000.php,21,Migration,,,,,Platform
 Notification/AnnotationNotifier.php,172,Notification,Platform,Platform/Notification/AnnotationNotifier.php,0,,Notifications
+Notification/NotificationObjectLink.php,100,Notification,Platform,Platform/Notification/NotificationObjectLink.php,0,,Notifications
 Notification/Notifier.php,427,Notification,Platform,Platform/Notification/Notifier.php,0,,Notifications
 Notification/NotifierRegistrar.php,10,Notification,Platform,Platform/Notification/NotifierRegistrar.php,0,,Notifications
 Notifications/BackgroundJob/NotificationQueueFlushJob.php,112,Notifications,Notifications,Notifications/BackgroundJob/NotificationQueueFlushJob.php,0,,Notifications
@@ -6227,6 +6228,7 @@ Controller/Support/LinkedSourceActions.php,,Controller,,,,,Kernel
 Controller/Support/LinkedSourceResponses.php,,Controller,,,,,Kernel
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
+Controller/FlowTransferController.php,100,Controller,Flows,Flows/Controller/FlowTransferController.php,0,,Processes
 Kernel/Contracts/Core/RetainedAuditRowInterface.php,,Kernel,,,,,Core
 Db/ServiceAliases.php,,Db,,,,,Kernel
 Controller/Support/DraftTarget.php,,Controller,,,,,Core
