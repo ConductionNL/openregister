@@ -1296,6 +1296,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/Schema/AuthorizationEntry[.]php$'
         - type: directory
+          value: 'lib/Db/Schema/AuthorizationMatchValidator[.]php$'
+        - type: directory
           value: 'lib/Db/Schema/AuthorizationRulesValidator[.]php$'
         - type: directory
           value: 'lib/Db/Schema/ConfigurationCheck[.]php$'

@@ -18,7 +18,6 @@
 
 namespace OCA\OpenRegister\Db\Schema;
 
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\InvalidAuthorizationRuleException;
 use OCA\OpenRegister\Service\Rbac\AppDeclaredVerbs;
 use OCA\OpenRegister\Service\Rbac\PermissionVocabularyInterface;
@@ -55,6 +54,13 @@ final class AuthorizationRulesValidator {
 	private readonly AuthorizationControlKeys $controls;
 
 	/**
+	 * The check of a conditional rule's match operators.
+	 *
+	 * @var AuthorizationMatchValidator
+	 */
+	private readonly AuthorizationMatchValidator $matches;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<int, string> $declaredActions The actions the schema declares.
@@ -62,6 +68,7 @@ final class AuthorizationRulesValidator {
 	public function __construct(array $declaredActions) {
 		$this->validActions = array_merge(array_keys(PermissionVocabularyInterface::CANONICAL), $declaredActions);
 		$this->controls = new AuthorizationControlKeys();
+		$this->matches  = new AuthorizationMatchValidator();
 	}//end __construct()
 
 	/**
@@ -270,7 +277,7 @@ final class AuthorizationRulesValidator {
 				);
 			}
 
-			$this->validateMatchOperators(match: $rule['match'], where: $where);
+			$this->matches->validate(match: $rule['match'], where: $where);
 		}
 
 		$this->validateCrossOrganisationMarker(rule: $rule, where: "for {$where}");
@@ -321,136 +328,4 @@ final class AuthorizationRulesValidator {
 			);
 		}
 	}//end validateCrossOrganisationMarker()
-
-	/**
-	 * Validate the `$` operators of a match, property by property.
-	 *
-	 * @param array  $match The match block.
-	 * @param string $where The action and context, for the refusal message.
-	 *
-	 * @throws InvalidAuthorizationRuleException If an operator is unsupported or its operand malformed
-	 *
-	 * @return void
-	 */
-	private function validateMatchOperators(array $match, string $where): void {
-		foreach ($match as $property => $value) {
-			if (is_array($value) === true) {
-				$this->validatePropertyOperators(operators: $value, where: "{$where}, property '{$property}'");
-			}
-		}
-	}//end validateMatchOperators()
-
-	/**
-	 * Validate the `$` operators matched on one property.
-	 *
-	 * @param array  $operators The operator map of one property.
-	 * @param string $where     The action, context and property, for the refusal message.
-	 *
-	 * @throws InvalidAuthorizationRuleException If an operator is unsupported or its operand malformed
-	 *
-	 * @return void
-	 */
-	private function validatePropertyOperators(array $operators, string $where): void {
-		foreach ($operators as $operator => $operand) {
-			if (is_string($operator) === true && str_starts_with($operator, '$') === true) {
-				$this->validateMatchOperator(operator: new AuthorizationEntry(key: $operator, value: $operand, context: $where));
-			}
-		}
-	}//end validatePropertyOperators()
-
-	/**
-	 * Refuse an operator outside Schema::MATCH_OPERATORS, and a `$in`/`$nin` operand that is no list.
-	 *
-	 * @param AuthorizationEntry $operator The operator, its operand and where it sits, for the refusal message.
-	 *
-	 * @throws InvalidAuthorizationRuleException If the operator is unsupported or its operand malformed
-	 *
-	 * @return void
-	 */
-	private function validateMatchOperator(AuthorizationEntry $operator): void {
-		$name    = (string)$operator->key;
-		$operand = $operator->value;
-		$this->assertSupportedOperator(operator: $name, where: $operator->context);
-		if ($name === '$memberOf') {
-			$this->validateMemberOfOperand(operand: $operand, where: $operator->context);
-			return;
-		}
-
-		if ($this->needsListOperand(operator: $name, operand: $operand) === false) {
-			return;
-		}
-
-		if (is_array($operand) === false || array_is_list($operand) === false) {
-			throw new InvalidAuthorizationRuleException(
-				message: "Authorization match for {$operator->context} needs a list as the '{$name}' operand"
-			);
-		}
-	}//end validateMatchOperator()
-
-	/**
-	 * Refuse a `$memberOf` operand without the membership schema and the property whose values form the set.
-	 *
-	 * The other keys (`register`, `match`, `where`, `current`) are optional and read by MemberOfResolver,
-	 * which denies on anything malformed at evaluation time.
-	 *
-	 * @param mixed  $operand The operand.
-	 * @param string $where   Where it sits, for the refusal message.
-	 *
-	 * @throws InvalidAuthorizationRuleException If the operand is no object naming a schema and a property
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/rbac-scopes/spec.md
-	 */
-	private function validateMemberOfOperand(mixed $operand, string $where): void {
-		$valid = is_array($operand) === true && array_is_list($operand) === false;
-		foreach (['schema', 'property'] as $key) {
-			if ($valid === true && (is_string($operand[$key] ?? null) === false || trim($operand[$key]) === '')) {
-				$valid = false;
-			}
-		}
-
-		if ($valid === false) {
-			throw new InvalidAuthorizationRuleException(
-				message: "Authorization match for {$where} needs an object naming 'schema' and 'property' as the '\$memberOf' operand"
-			);
-		}
-	}//end validateMemberOfOperand()
-
-	/**
-	 * Refuse an operator outside Schema::MATCH_OPERATORS.
-	 *
-	 * @param string $operator The operator.
-	 * @param string $where    Where it sits, for the refusal message.
-	 *
-	 * @throws InvalidAuthorizationRuleException If the operator is unsupported
-	 *
-	 * @return void
-	 */
-	private function assertSupportedOperator(string $operator, string $where): void {
-		if (in_array($operator, Schema::MATCH_OPERATORS, true) === false) {
-			throw new InvalidAuthorizationRuleException(
-				message: "Authorization match for {$where} uses the unsupported operator '{$operator}'; supported are "
-				.implode(', ', Schema::MATCH_OPERATORS)
-			);
-		}
-	}//end assertSupportedOperator()
-
-	/**
-	 * Whether the operand must be a list: a `$in` or `$nin` that is no dynamic token.
-	 *
-	 * A dynamic token such as `$user.groups` resolves to a list at runtime.
-	 *
-	 * @param string $operator The operator.
-	 * @param mixed  $operand  Its operand.
-	 *
-	 * @return bool
-	 */
-	private function needsListOperand(string $operator, mixed $operand): bool {
-		if ($operator !== '$in' && $operator !== '$nin') {
-			return false;
-		}
-
-		return (is_string($operand) === true && str_starts_with($operand, '$') === true) === false;
-	}//end needsListOperand()
 }//end class

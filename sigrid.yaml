@@ -664,6 +664,7 @@ components:
       - ".*/lib/Db/Organisation/[^/]*"
       - ".*/lib/Db/Schema/AuthorizationControlKeys[.]php"
       - ".*/lib/Db/Schema/AuthorizationEntry[.]php"
+      - ".*/lib/Db/Schema/AuthorizationMatchValidator[.]php"
       - ".*/lib/Db/Schema/AuthorizationRulesValidator[.]php"
       - ".*/lib/Db/Schema/ConfigurationCheck[.]php"
       - ".*/lib/Db/Schema/ConfigurationEntryRules[.]php"
