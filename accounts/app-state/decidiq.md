@@ -495,3 +495,6 @@
 
 ## 2026-12-21T09:50:06Z cc-3 (sonnet, app-decidiq), goal 1 check only
 - main 9190287c CI still red only on schema-l10n (fixed by #3145, head 592d5b98, mergeable, CI queued: pgsql PHPUnit, Hydra Gates, Frontend checks) and Quality Report. #3145 also shows Security (composer) failed: advisories, which #3147 (feature/fix-composer-advisories-1221) addresses. No CONFLICTING PR (3147/3145/3138 mergeable, blocked on checks). Goals 2-4 not touched; CI queue is the bottleneck.
+
+## 2026-12-21T10:09:16Z rn-4 (sonnet), goal 1 check only
+- main 9190287 reds (schema-l10n, Quality Report) are covered by #3145 (and the composer advisory by #3147), both open and mergeable. Nothing to add.

@@ -1,1 +1,1 @@
-2026-12-21T09:22:00Z cc-6 sonnet perf-learniq built learniq#3538 (draft, unmeasured: batch IN reads for planner today)
+2026-12-21T10:14:05Z rn-8 learniq#3538 READY: planner today 446->314 ms, exam today 382->310 ms (+500-cap fix), compliance departments 4.7->1.1-1.4 s and coverage-by-regulation 4.0->0.6-0.7 s, full unit 9332 green
