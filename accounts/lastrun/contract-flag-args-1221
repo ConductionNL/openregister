@@ -1,1 +1,1 @@
-2026-12-21T03:30:06Z cb-7 batch 3: openregister#16550 (2 pushes) importApp(AppImport) + all OR lib callers moved; BooleanArgumentFlag 39->39; next: app PRs (class_exists guard), then removal PR
+2026-12-21T03:40:30Z rn-8 planninq#1706 importApp(AppImport) consumer (guarded, merge after openregister#16550); 14 apps left, recipe in app-state/openregister.md
