@@ -30,8 +30,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Controller;
 
-use DateTimeImmutable;
-use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Search\Controller\Support\ReportGenerationFailures;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
@@ -105,19 +103,17 @@ class WooReportController extends Controller {
 		$year = trim((string)$this->request->getParam('year', ''));
 		$format = strtolower(trim((string)$this->request->getParam('format', 'json')));
 
+		if ($register === '' || preg_match('/^\d{4}$/', $year) !== 1) {
+			return $this->failures->badRequest(message: '`register` and `year` (YYYY) are required');
+		}
+
 		try {
-			if ($register === '' || preg_match('/^\d{4}$/', $year) !== 1) {
-				throw new InvalidArgumentException('`register` and `year` (YYYY) are required');
+			$fields = WooReportFields::fromParams(params: $this->request->getParams());
+			$report = new WooReportRequest(registerRef: $register, schemaRef: $schema, year: (int)$year, fields: $fields);
+			if (in_array($format, ['json', 'plooi', ...self::REPORT_FORMATS], true) === false) {
+				return $this->failures->badRequest(message: '`format` must be one of json, plooi, '.implode(', ', self::REPORT_FORMATS));
 			}
 
-			$fields = WooReportFields::fromParams(params: $this->request->getParams());
-			$report = new WooReportRequest(
-				registerRef: $register,
-				schemaRef: $schema,
-				year: (int)$year,
-				fields: $fields,
-				today: new DateTimeImmutable('now')
-			);
 			return $this->answer(request: $report, format: $format);
 		} catch (\Throwable $e) {
 			return $this->failures->response(templateId: 'woo-compliance', error: $e);
@@ -125,14 +121,12 @@ class WooReportController extends Controller {
 	}//end compliance()
 
 	/**
-	 * The answer in the asked format.
+	 * The answer in the asked format, already checked to be a known one.
 	 *
 	 * @param WooReportRequest $request The register, schema, year, field names and today.
 	 * @param string           $format  The format.
 	 *
 	 * @return JSONResponse|DataDownloadResponse
-	 *
-	 * @throws InvalidArgumentException On an unknown format.
 	 */
 	private function answer(WooReportRequest $request, string $format): JSONResponse|DataDownloadResponse {
 		if ($format === 'json') {
@@ -153,10 +147,6 @@ class WooReportController extends Controller {
 				filename: sprintf('woo-publicatie_%s_%d.json', $package['register'], $request->year),
 				contentType: 'application/json'
 			);
-		}
-
-		if (in_array($format, self::REPORT_FORMATS, true) === false) {
-			throw new InvalidArgumentException('`format` must be one of json, plooi, '.implode(', ', self::REPORT_FORMATS));
 		}
 
 		$content = $this->report->annualContent(request: $request);
