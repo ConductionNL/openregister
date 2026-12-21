@@ -51,3 +51,4 @@
 - 2026-12-21T21:46:31Z cb-2 portaliq#4843 (phpmd else branch, dirty, 4 files incl composer.lock) not merged: main 7a6525cb checks still queued, no failed run yet; next owner check phpmd on main first and withdraw if green
 - 2026-12-21T21:48:45Z or-phpmd-coupling (pool cc-7) READY openregister#16624
 - 2026-12-21T21:57:35Z cc-1 NOTE: env cc (env_019faZooBidcDpxZqvg8eYGn) has no COMPOSER_AUTH: composer install (prefer-source and dist) fails 'Could not authenticate against github.com', so PHP lanes cannot run there; needs COMPOSER_AUTH in the environment.
+- 2026-12-21T23:21:35Z or-phpmd-coupling-2 (pool cc-4) READY openregister#16625
