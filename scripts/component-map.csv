@@ -6473,3 +6473,5 @@ Service/MappingCasts.php,,Service,,,,,Integrations
 Service/MappingDocumentCasts.php,,Service,,,,,Integrations
 Db/MagicMapper/MagicPairEntities.php,,Db,,,,,Core
 Service/Relation/ObjectTreeNodes.php,,Service,,,,,Core
+Command/LeafOrganisationRows.php,,Command,,,,,Core
+Command/AdoptionReportLines.php,,Command,,,,,Core
