@@ -40,6 +40,7 @@ class ApprovalRetirementSurfaceTest extends TestCase {
 	 */
 	private const LEGACY_TABLE_READERS = [
 		'lib/Repair/MigrateApprovalChainsToTasks.php',
+		'lib/Repair/Support/ApprovalMigrationCheck.php',
 		'lib/Command/RollbackApprovalMigrationCommand.php',
 		'lib/Migration/Version1Date20260325000003.php',
 		'lib/Migration/Version1Date20260714010000.php',

@@ -47,9 +47,6 @@ namespace OCA\OpenRegister\Repair;
 
 use DateTime;
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskAudit;
-use OCA\OpenRegister\Db\TaskAuditMapperInterface;
-use OCA\OpenRegister\Db\TaskCandidateMapperInterface;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Db\TaskSequence;
 use OCA\OpenRegister\Db\TaskSequenceMapperInterface;
@@ -66,6 +63,9 @@ use OCA\OpenRegister\Repair\Support\RepairPlatform;
 use OCA\OpenRegister\Repair\Support\ApprovalTaskStores;
 use OCA\OpenRegister\Repair\Support\ChainMigrationRun;
 use OCA\OpenRegister\Repair\Support\SequenceMigrationRun;
+use OCA\OpenRegister\Repair\Support\ApprovalMigrationCheck;
+use OCA\OpenRegister\Repair\Support\ChainTaskTemplate;
+use OCA\OpenRegister\Repair\Support\MigratedTaskRecords;
 
 /**
  * Converts chains to templates, step sets to sequences and steps to tasks.
@@ -95,15 +95,6 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 	public const CUTOVER_CONFIG_KEY = 'approval_consolidation_cutover';
 
 	/**
-	 * Deterministic template-id namespace. MUST equal the one
-	 * {@see \OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller}
-	 * derives from, so the gate finds the sequences this step opens.
-	 *
-	 * @var string
-	 */
-	private const TEMPLATE_ID_NS = 'or-approval-template';
-
-	/**
 	 * The task state a legacy step status migrates to.
 	 *
 	 * @var array<string, string>
@@ -128,20 +119,6 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 	 * @var TaskMapper
 	 */
 	private readonly TaskMapper $tasks;
-
-	/**
-	 * Maintains the candidate index.
-	 *
-	 * @var TaskCandidateMapperInterface
-	 */
-	private readonly TaskCandidateMapperInterface $candidates;
-
-	/**
-	 * Appends the migrated decision history.
-	 *
-	 * @var TaskAuditMapperInterface
-	 */
-	private readonly TaskAuditMapperInterface $audits;
 
 	/**
 	 * Inserts one sequence per (chain, object).
@@ -173,6 +150,27 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 	private readonly TaskBuilder $builder;
 
 	/**
+	 * Checks the migrated tasks against the approval steps after the run.
+	 *
+	 * @var ApprovalMigrationCheck
+	 */
+	private readonly ApprovalMigrationCheck $check;
+
+	/**
+	 * Builds the task template of an approval chain.
+	 *
+	 * @var ChainTaskTemplate
+	 */
+	private readonly ChainTaskTemplate $template;
+
+	/**
+	 * Indexes a migrated task's candidates and writes its audit entries.
+	 *
+	 * @var MigratedTaskRecords
+	 */
+	private readonly MigratedTaskRecords $records;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RepairPlatform     $platform Database connection, app config and logger.
@@ -185,11 +183,12 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 		$this->builder = new TaskBuilder();
 		$this->db = $platform->db;
 		$this->tasks = $stores->tasks;
-		$this->candidates = $stores->candidates;
-		$this->audits = $stores->audits;
 		$this->sequences = $stores->sequences;
 		$this->config = $platform->config;
 		$this->logger = $platform->logger;
+		$this->check = new ApprovalMigrationCheck(db: $platform->db, tasks: $stores->tasks);
+		$this->template = new ChainTaskTemplate();
+		$this->records = new MigratedTaskRecords(candidates: $stores->candidates, audits: $stores->audits);
 
 	}//end __construct()
 
@@ -230,7 +229,7 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 			$migrated += $this->migrateChain(chain: $chain);
 		}
 
-		$this->verify();
+		$this->check->run();
 		$this->recordCutover(migrated: $migrated);
 
 		$output->info(sprintf('Approval migration verified; %d step(s) migrated onto tasks this run.', $migrated));
@@ -260,7 +259,7 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 	 */
 	private function migrateChain(array $chain): int {
 		$byObject = $this->stepsByObject(chain: $chain);
-		$run = new ChainMigrationRun(chain: $chain, template: $this->templateFor(chain: $chain));
+		$run = new ChainMigrationRun(chain: $chain, template: $this->template->of(chain: $chain, schemaId: self::schemaIdOf(chain: $chain)));
 		$migrated = 0;
 		foreach ($byObject as $objectSteps) {
 			$migrated += $this->migrateStepSet(run: $run, steps: $objectSteps);
@@ -498,11 +497,11 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 	 */
 	private function migrateStep(SequenceMigrationRun $run, array $step): void {
 		$persisted = $this->tasks->insert($this->taskFor(run: $run, step: $step));
-		$this->indexCandidates(task: $persisted);
-		$this->auditMigration(task: $persisted, step: $step);
+		$this->records->indexCandidates(task: $persisted);
+		$this->records->auditMigration(task: $persisted, step: $step);
 
 		if ($persisted->isInTerminalState() === true) {
-			$this->auditDecision(task: $persisted, step: $step);
+			$this->records->auditDecision(task: $persisted, step: $step);
 		}
 
 		$update = $this->db->getQueryBuilder();
@@ -606,392 +605,6 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 			(string)$step['object_uuid']
 		);
 	}//end taskDescription()
-
-	/**
-	 * Verify the migration reconciles, or STOP naming the failure.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException Naming the chain, the object and the step.
-	 *
-	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-every-in-flight-approval-survives-the-migration-at-the-same-position
-	 */
-	private function verify(): void {
-		$steps = $this->rows(sql: 'SELECT * FROM `*PREFIX*openregister_approval_steps`');
-
-		$enabledExpected = 0;
-		foreach ($steps as $step) {
-			$enabledExpected += $this->verifyStep(step: $step);
-		}
-
-		$this->verifySingleRunningSequences();
-		$this->verifyEnabledCount(expected: $enabledExpected);
-	}//end verify()
-
-	/**
-	 * Verify ONE step's reconciliation, or STOP naming it.
-	 *
-	 * @param array<string, mixed> $step The legacy step row.
-	 *
-	 * @return int One when the step was `pending` (it must be the enabled
-	 *             task), zero otherwise.
-	 *
-	 * @throws RuntimeException Naming the chain, the object and the step.
-	 */
-	private function verifyStep(array $step): int {
-		$task = $this->migratedTask(step: $step);
-		self::assertSameOrdinal(task: $task, step: $step);
-		self::assertOpenStepIsNotTerminal(task: $task, step: $step);
-
-		if ((string)$step['status'] !== 'pending') {
-			return 0;
-		}
-
-		self::assertPendingStepIsEnabled(task: $task, step: $step);
-
-		return 1;
-	}//end verifyStep()
-
-	/**
-	 * The step's place, as every reconciliation failure names it.
-	 *
-	 * @param array<string, mixed> $step The legacy step row.
-	 *
-	 * @return string The chain, object and step.
-	 */
-	private static function stepLabel(array $step): string {
-		return sprintf(
-			'chain %d, object %s, step %d',
-			(int)$step['chain_id'],
-			(string)$step['object_uuid'],
-			(int)$step['id']
-		);
-	}//end stepLabel()
-
-	/**
-	 * The task the step was migrated onto, or STOP when none is recorded or it is gone.
-	 *
-	 * @param array<string, mixed> $step The legacy step row.
-	 *
-	 * @return Task The migrated task.
-	 *
-	 * @throws RuntimeException Naming the chain, the object and the step.
-	 */
-	private function migratedTask(array $step): Task {
-		$taskUuid = self::migratedTaskUuid(step: $step);
-
-		try {
-			return $this->tasks->findByUuid(uuid: $taskUuid);
-		} catch (Throwable $gone) {
-			throw new RuntimeException(
-				'Approval migration failed: migrated task ' . $taskUuid . ' for ' . self::stepLabel(step: $step)
-				. ' does not exist. The migration did NOT succeed.'
-			);
-		}
-	}//end migratedTask()
-
-	/**
-	 * The uuid of the task a step was migrated into.
-	 *
-	 * @param array $step The approval_steps row.
-	 *
-	 * @return string The recorded task uuid.
-	 *
-	 * @throws RuntimeException When the step records no migrated task.
-	 */
-	private static function migratedTaskUuid(array $step): string {
-		$taskUuid = trim((string)($step['migrated_task_uuid'] ?? ''));
-		if ($taskUuid === '') {
-			throw new RuntimeException(
-				'Approval migration failed: no migrated task recorded for ' . self::stepLabel(step: $step) . '. The migration did NOT succeed.'
-			);
-		}
-
-		return $taskUuid;
-	}//end migratedTaskUuid()
-
-	/**
-	 * STOP when the task does not sit at its step's ordinal.
-	 *
-	 * @param Task                 $task The migrated task.
-	 * @param array<string, mixed> $step The legacy step row.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException Naming the task, both ordinals and the step.
-	 */
-	private static function assertSameOrdinal(Task $task, array $step): void {
-		if ((int)$task->getSequencePosition() === (int)$step['step_order']) {
-			return;
-		}
-
-		throw new RuntimeException(sprintf(
-			'Approval migration failed: task %s sits at ordinal %d while its step holds %d (%s). The migration did NOT succeed.',
-			trim((string)($step['migrated_task_uuid'] ?? '')),
-			(int)$task->getSequencePosition(),
-			(int)$step['step_order'],
-			self::stepLabel(step: $step)
-		));
-	}//end assertSameOrdinal()
-
-	/**
-	 * STOP when a pending or waiting step maps to a terminal task.
-	 *
-	 * @param Task                 $task The migrated task.
-	 * @param array<string, mixed> $step The legacy step row.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException Naming the step and the task.
-	 */
-	private static function assertOpenStepIsNotTerminal(Task $task, array $step): void {
-		$status = (string)$step['status'];
-		$openStep = ($status === 'pending' || $status === 'waiting');
-		if ($openStep === true && $task->isInTerminalState() === true) {
-			throw new RuntimeException(
-				'Approval migration failed: non-terminal ' . self::stepLabel(step: $step) . ' maps to terminal task '
-				. trim((string)($step['migrated_task_uuid'] ?? '')) . '. The migration did NOT succeed.'
-			);
-		}
-	}//end assertOpenStepIsNotTerminal()
-
-	/**
-	 * STOP when a pending step's task is not the enabled one.
-	 *
-	 * @param Task                 $task The migrated task.
-	 * @param array<string, mixed> $step The legacy step row.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException Naming the step.
-	 */
-	private static function assertPendingStepIsEnabled(Task $task, array $step): void {
-		if ((string)$task->getState() !== Task::STATE_ENABLED) {
-			throw new RuntimeException(
-				'Approval migration failed: pending ' . self::stepLabel(step: $step) . ' maps to a task that is not enabled. The migration did NOT succeed.'
-			);
-		}
-	}//end assertPendingStepIsEnabled()
-
-	/**
-	 * No (anchor, template) may hold two running sequences.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException Naming the anchor and template.
-	 */
-	private function verifySingleRunningSequences(): void {
-		$rows = $this->rows(
-			sql: 'SELECT `anchor_object_uuid`, `template_id`, COUNT(*) AS `n` FROM `*PREFIX*openregister_task_sequences`'
-				. " WHERE `status` = 'running' GROUP BY `anchor_object_uuid`, `template_id` HAVING COUNT(*) > 1"
-		);
-		if ($rows !== []) {
-			throw new RuntimeException(sprintf(
-				'Approval migration failed: object %s holds %d running sequences for template %s. The migration did NOT succeed.',
-				(string)$rows[0]['anchor_object_uuid'],
-				(int)$rows[0]['n'],
-				(string)$rows[0]['template_id']
-			));
-		}
-	}//end verifySingleRunningSequences()
-
-	/**
-	 * The enabled migrated-task count must equal the pending step count.
-	 *
-	 * @param int $expected The number of steps that were `pending`.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException Naming both counts.
-	 */
-	private function verifyEnabledCount(int $expected): void {
-		$rows = $this->rows(
-			sql: 'SELECT COUNT(*) AS `n` FROM `*PREFIX*openregister_tasks`'
-				. " WHERE `legacy_step_id` IS NOT NULL AND `state` = 'enabled'"
-		);
-		$actual = (int)($rows[0]['n'] ?? 0);
-		if ($actual !== $expected) {
-			throw new RuntimeException(sprintf(
-				'Approval migration failed: %d enabled migrated task(s) against %d pending step(s). The migration did NOT succeed.',
-				$actual,
-				$expected
-			));
-		}
-	}//end verifyEnabledCount()
-
-	/**
-	 * The derived template for a chain row.
-	 *
-	 * Deterministic and identical to what the annotation compiler derives
-	 * for the same (schema, chain key), so gate lookups and migrated
-	 * sequences meet on one template id. Separation of duties is recorded as
-	 * OFF for a chain the migration cannot see a declaration for, which is
-	 * exactly the retired engine's behaviour for pure-CRUD chains.
-	 *
-	 * @param array<string, mixed> $chain The legacy chain row.
-	 *
-	 * @return array<string, mixed> The template.
-	 */
-	private function templateFor(array $chain): array {
-		return [
-			'templateId' => self::templateIdOf(chain: $chain),
-			'templateVersion' => 1,
-			'name' => (string)$chain['name'],
-			'schemaId' => self::schemaIdOf(chain: $chain),
-			'separationOfDuties' => false,
-			'migratedFromChainId' => (int)$chain['id'],
-			'positions' => self::templatePositions(chain: $chain),
-		];
-	}//end templateFor()
-
-	/**
-	 * The positions a chain declares: every declared step with a role, numbered in order.
-	 *
-	 * @param array $chain The legacy chain row
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private static function templatePositions(array $chain): array {
-		$declared = json_decode((string)($chain['steps'] ?? '[]'), true);
-		if (is_array($declared) === false) {
-			return [];
-		}
-
-		$entries = array_filter($declared, static fn (mixed $entry): bool => self::declaresPosition(entry: $entry));
-		$positions = [];
-		foreach (array_values($entries) as $index => $entry) {
-			$positions[] = self::positionOf(entry: $entry, order: $index + 1);
-		}
-
-		return $positions;
-	}//end templatePositions()
-
-	/**
-	 * Whether a declared chain entry is a position: an entry that names a role.
-	 *
-	 * @param mixed $entry The declared entry
-	 *
-	 * @return bool
-	 */
-	private static function declaresPosition(mixed $entry): bool {
-		return is_array($entry) === true && trim((string)($entry['role'] ?? '')) !== '';
-	}//end declaresPosition()
-
-	/**
-	 * One template position from a declared entry; the entry's own order wins over its place.
-	 *
-	 * @param array $entry The declared entry
-	 * @param int   $order Its place among the declared positions, from 1
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function positionOf(array $entry, int $order): array {
-		return [
-			'order' => (int)($entry['order'] ?? $order),
-			'role' => trim((string)$entry['role']),
-			'statusOnApprove' => ($entry['statusOnApprove'] ?? null),
-			'statusOnReject' => ($entry['statusOnReject'] ?? null),
-		];
-	}//end positionOf()
-
-	/**
-	 * A stable uuid-shaped template id per schema (or per legacy chain without one) and chain name.
-	 *
-	 * @param array $chain The legacy chain row
-	 *
-	 * @return string
-	 */
-	private static function templateIdOf(array $chain): string {
-		$schemaId = self::schemaIdOf(chain: $chain);
-		$schemaPart = 'legacy:' . (string)$chain['id'];
-		if ($schemaId !== null) {
-			$schemaPart = (string)$schemaId;
-		}
-
-		// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only derives a stable identifier, not a security value.
-		$hash = md5(self::TEMPLATE_ID_NS . ':' . $schemaPart . ':' . (string)$chain['name']);
-
-		return implode('-', [substr($hash, 0, 8), substr($hash, 8, 4), substr($hash, 12, 4), substr($hash, 16, 4), substr($hash, 20, 12)]);
-	}//end templateIdOf()
-
-	/**
-	 * Rebuild the candidate index rows for a migrated task.
-	 *
-	 * @param Task $task The persisted task.
-	 *
-	 * @return void
-	 */
-	private function indexCandidates(Task $task): void {
-		$rows = [];
-		foreach (($task->getCandidateGroups() ?? []) as $groupId) {
-			$rows[] = [
-				'kind' => 'group',
-				'ref' => (string)$groupId,
-			];
-		}
-
-		if ($rows !== []) {
-			$this->candidates->replaceForTask(taskId: (int)$task->getId(), candidates: $rows);
-		}
-	}//end indexCandidates()
-
-	/**
-	 * Append the audit entry recording that a step was migrated onto a task.
-	 *
-	 * @param Task                 $task The persisted task.
-	 * @param array<string, mixed> $step The legacy step row.
-	 *
-	 * @return void
-	 */
-	private function auditMigration(Task $task, array $step): void {
-		$entry = $this->auditEntry(task: $task, action: 'create');
-		$entry->setActor(self::ACTOR);
-		$entry->setReason(sprintf('Migrated from approval step %d.', (int)$step['id']));
-		$entry->setCreated($task->getCreated());
-		$this->audits->insert($entry);
-	}//end auditMigration()
-
-	/**
-	 * Append the audit entry carrying a decided step's original decision.
-	 *
-	 * The decider is the actor when one was recorded, the migration otherwise.
-	 *
-	 * @param Task                 $task The persisted, terminal task.
-	 * @param array<string, mixed> $step The legacy step row.
-	 *
-	 * @return void
-	 */
-	private function auditDecision(Task $task, array $step): void {
-		$actor = self::ACTOR;
-		if ((string)($step['decided_by'] ?? '') !== '') {
-			$actor = (string)$step['decided_by'];
-		}
-
-		$entry = $this->auditEntry(task: $task, action: 'complete');
-		$entry->setActor($actor);
-		$entry->setReason(trim(sprintf('[migrated decision] %s', (string)($step['comment'] ?? ''))));
-		$entry->setCreated($task->getCompletedAt());
-		$this->audits->insert($entry);
-	}//end auditDecision()
-
-	/**
-	 * An authorised group-performer audit entry for a task, before actor, reason and time.
-	 *
-	 * @param Task   $task   The persisted task.
-	 * @param string $action The audited action.
-	 *
-	 * @return TaskAudit The entry.
-	 */
-	private function auditEntry(Task $task, string $action): TaskAudit {
-		$entry = new TaskAudit();
-		$entry->setTaskId((int)$task->getId());
-		$entry->setAction($action);
-		$entry->setStateAfter((string)$task->getState());
-		$entry->setPerformerType(Task::PERFORMER_GROUP);
-		$entry->setAuthorized(true);
-
-		return $entry;
-	}//end auditEntry()
 
 	/**
 	 * The lowest ordinal among a set of step rows, or null.

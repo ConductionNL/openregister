@@ -34,12 +34,16 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
+use ReflectionProperty;
 use RuntimeException;
 
 /**
  * Pins verifyStep() outcome by outcome, and templateFor() for declared and undeclared chains.
  *
  * @covers \OCA\OpenRegister\Repair\MigrateApprovalChainsToTasks
+ * @covers \OCA\OpenRegister\Repair\Support\ApprovalMigrationCheck
+ * @covers \OCA\OpenRegister\Repair\Support\ChainTaskTemplate
+ * @covers \OCA\OpenRegister\Repair\Support\MigratedTaskRecords
  * @uses \OCA\OpenRegister\Db\Task
  * @uses \OCA\OpenRegister\Repair\Support\ApprovalTaskStores
  * @uses \OCA\OpenRegister\Repair\Support\RepairPlatform
@@ -129,14 +133,14 @@ class MigrateApprovalChainsVerifyStepTest extends TestCase {
 		}
 
 		$step = ['id' => 11, 'chain_id' => 7, 'object_uuid' => 'obj-1', 'status' => $status, 'step_order' => 2, 'migrated_task_uuid' => $taskUuid];
-		$verify = new ReflectionMethod(MigrateApprovalChainsToTasks::class, 'verifyStep');
+		$check = (new ReflectionProperty(MigrateApprovalChainsToTasks::class, 'check'))->getValue($this->step($task));
 
 		if (is_string($expected) === true) {
 			$this->expectException(RuntimeException::class);
 			$this->expectExceptionMessage($expected);
 		}
 
-		$this->assertSame($expected, $verify->invoke($this->step($task), $step));
+		$this->assertSame($expected, $check->verifyStep($step));
 	}//end testVerifyStep()
 
 	/**
@@ -156,7 +160,7 @@ class MigrateApprovalChainsVerifyStepTest extends TestCase {
 				['role' => 'director', 'statusOnReject' => 'no'],
 			]),
 		];
-		$template = (new ReflectionMethod(MigrateApprovalChainsToTasks::class, 'templateFor'))->invoke($this->step(null), $chain);
+		$template = $this->templateFor($chain);
 
 		$hash = md5('or-approval-template:12:Inkoop');
 		$this->assertSame(
@@ -182,14 +186,25 @@ class MigrateApprovalChainsVerifyStepTest extends TestCase {
 	 * @return void
 	 */
 	public function testTemplateForAChainWithoutSchema(): void {
-		$template = (new ReflectionMethod(MigrateApprovalChainsToTasks::class, 'templateFor'))->invoke(
-			$this->step(null),
-			['id' => 9, 'name' => 'Losse keten', 'steps' => '{not json']
-		);
+		$template = $this->templateFor(['id' => 9, 'name' => 'Losse keten', 'steps' => '{not json']);
 
 		$hash = md5('or-approval-template:legacy:9:Losse keten');
 		$this->assertSame(substr($hash, 0, 8) . '-' . substr($hash, 8, 4) . '-' . substr($hash, 12, 4) . '-' . substr($hash, 16, 4) . '-' . substr($hash, 20, 12), $template['templateId']);
 		$this->assertNull($template['schemaId']);
 		$this->assertSame([], $template['positions']);
 	}//end testTemplateForAChainWithoutSchema()
+
+	/**
+	 * The template the step builds for a chain, with the schema id the step reads from it.
+	 *
+	 * @param array<string, mixed> $chain The chain row.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function templateFor(array $chain): array {
+		$step     = $this->step(null);
+		$schemaId = (new ReflectionMethod(MigrateApprovalChainsToTasks::class, 'schemaIdOf'))->invoke(null, $chain);
+
+		return (new ReflectionProperty(MigrateApprovalChainsToTasks::class, 'template'))->getValue($step)->of($chain, $schemaId);
+	}//end templateFor()
 }//end class

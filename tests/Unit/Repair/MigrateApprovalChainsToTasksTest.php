@@ -47,6 +47,9 @@ use OCA\OpenRegister\Repair\Support\ApprovalTaskStores;
 
 /**
  * @covers \OCA\OpenRegister\Repair\MigrateApprovalChainsToTasks
+ * @covers \OCA\OpenRegister\Repair\Support\ApprovalMigrationCheck
+ * @covers \OCA\OpenRegister\Repair\Support\ChainTaskTemplate
+ * @covers \OCA\OpenRegister\Repair\Support\MigratedTaskRecords
  * @uses \OCA\OpenRegister\Db\Task
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Db\TaskAudit

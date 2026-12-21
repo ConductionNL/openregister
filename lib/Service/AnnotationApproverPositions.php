@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ApprovalChainPositions
+ * AnnotationApproverPositions
  *
  * Compiles a declared approval chain's `approvers` tiers into the ordered
  * positions of its approval template.
@@ -34,7 +34,7 @@ use OCA\OpenRegister\Service\Task\ApprovalPositionForm;
  *
  * @spec openspec/specs/approval-workflow/spec.md#req-006
  */
-final class ApprovalChainPositions {
+final class AnnotationApproverPositions {
 	/**
 	 * Build the compiler for one schema's chain.
 	 *
