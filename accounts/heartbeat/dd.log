@@ -993,3 +993,5 @@
 2026-12-21T08:04:59Z dd-6 end portal-boards-conduction-1220 portaliq#4862 draft (detail valueLabels), render pending
 2026-12-21T08:13:38Z dd-1 start
 2026-12-21T08:14:43Z dd-1 end coordinator decidiq decided, health unchanged
+2026-12-21T08:17:35Z dd-6 end portal-boards-conduction-1220 portaliq#4862 READY (detail + filter words, rendered)
+- 2026-12-21T08:17:35Z dd-6 run-end 28m reason:other: one lane finished with render and READY; too little time left for another lane's stack setup lanes:portal-boards-conduction-1220 (thematiq-css-consolidation lost to cc-3)
