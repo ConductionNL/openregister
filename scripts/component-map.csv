@@ -4896,6 +4896,9 @@ Service/File/PdfImageBurner.php,,Service,,,,,Files
 Service/File/PdfPageBlanker.php,,Service,,,,,Files
 Service/File/TiffBytes.php,,Service,,,,,Files
 Service/File/TiffCodec.php,,Service,,,,,Files
+Service/File/TiffColourModel.php,,Service,,,,,Files
+Service/File/TiffEncoder.php,,Service,,,,,Files
+Service/File/TiffLayoutCheck.php,,Service,,,,,Files
 Service/File/TiffLzwDecoder.php,,Service,,,,,Files
 Service/File/TiffPageRows.php,,Service,,,,,Files
 Service/File/TiffPageShape.php,,Service,,,,,Files
