@@ -19,26 +19,17 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Controller\Settings;
 
-use OCA\OpenRegister\Service\File\MalwareScanGate;
-use OCA\OpenRegister\Service\File\MalwareScanState;
-use OCA\OpenRegister\Exception\ConfidenceThresholdOutOfRangeException;
-use OCA\OpenRegister\Exception\UploadPartSizeOutOfRangeException;
-use OCA\OpenRegister\Exception\PersonRegisterPurposeMissingException;
-use OCA\OpenRegister\Exception\UnknownMaskFormException;
-use OCA\OpenRegister\Exception\UnknownPatternSetException;
+use OCA\OpenRegister\Files\Controller\Support\FileExtractionStats;
 use OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices;
+use OCA\OpenRegister\Files\Controller\Support\FileSettingsDocument;
 use OCA\OpenRegister\Files\Controller\Support\ServiceHealthProbe;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use Exception;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendServiceInterface;
 use OCA\OpenRegister\Service\Anonymisation\BackendMethodsInterface;
-use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 
 /**
  * Controller for file processing settings.
@@ -71,62 +62,25 @@ class FileSettingsController extends Controller {
 	];
 
 	/**
-	 * The file extraction statistics served when nothing could be measured, in response order.
+	 * The container, the settings service and the logger.
 	 *
-	 * Extraction keeps no per-file queue state, so pendingFiles, failed and processing stay 0
-	 * and extractedTextStorageMB is not measured.
-	 *
-	 * @var array<string, bool|int|string>
+	 * @var FileSettingsControllerServices
 	 */
-	private const EMPTY_EXTRACTION_STATS = [
-		'success' => true,
-		'totalFiles' => 0,
-		'processedFiles' => 0,
-		'pendingFiles' => 0,
-		'untrackedFiles' => 0,
-		'extractedTextStorageMB' => '0.00',
-		'totalFilesStorageMB' => '0.00',
-		'completed' => 0,
-		'failed' => 0,
-		'indexed' => 0,
-		'processing' => 0,
-		'vectorized' => 0,
-	];
+	private readonly FileSettingsControllerServices $services;
 
 	/**
-	 * DI container, for the optional extraction backends.
+	 * Reads and writes the file settings.
 	 *
-	 * @var ContainerInterface
+	 * @var FileSettingsDocument
 	 */
-	private readonly ContainerInterface $container;
+	private readonly FileSettingsDocument $settingsDocument;
 
 	/**
-	 * Settings service.
+	 * The file extraction statistics.
 	 *
-	 * @var AppSettingsInterface
+	 * @var FileExtractionStats
 	 */
-	private readonly AppSettingsInterface $settingsService;
-
-	/**
-	 * Logger.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
-	 * Where the documents live; null leaves `documentStore` out of the file settings.
-	 *
-	 * @var DocumentStoreInterface|null
-	 */
-	private readonly ?DocumentStoreInterface $documentStore;
-
-	/**
-	 * Whether uploads can be scanned for malware; null leaves the state out.
-	 *
-	 * @var MalwareScanState|null
-	 */
-	private readonly ?MalwareScanState $malwareScanState;
+	private readonly FileExtractionStats $extractionStats;
 
 	/**
 	 * Constructor.
@@ -139,11 +93,9 @@ class FileSettingsController extends Controller {
 		FileSettingsControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->container = $services->container;
-		$this->settingsService = $services->settingsService;
-		$this->logger = $services->logger;
-		$this->documentStore = $services->documentStore;
-		$this->malwareScanState = $services->malwareScanState;
+		$this->services = $services;
+		$this->settingsDocument = new FileSettingsDocument(services: $services);
+		$this->extractionStats = new FileExtractionStats(container: $services->container);
 	}//end __construct()
 
 	/**
@@ -162,45 +114,8 @@ class FileSettingsController extends Controller {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function getFileSettings(): JSONResponse {
-		try {
-			$data = $this->settingsService->getFileSettingsOnly();
-			if ($this->documentStore !== null) {
-				$data['documentStore'] = $this->describeDocumentStore();
-			}
-
-			if ($this->malwareScanState !== null) {
-				// Whether uploads can be scanned for malware (upload-malware-scan REQ-UMS-001).
-				$data[MalwareScanGate::METADATA_KEY] = $this->malwareScanState->state();
-			}
-
-			return new JSONResponse(data: $data);
-		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
-		}
+		return $this->settingsDocument->read();
 	}//end getFileSettings()
-
-	/**
-	 * Where the documents live, or null when the storage cannot be read.
-	 *
-	 * A store that cannot be described does not keep the rest of the file
-	 * settings from loading; the reason is logged.
-	 *
-	 * @return array<string, mixed>|null The description, or null.
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 */
-	private function describeDocumentStore(): ?array {
-		try {
-			return $this->documentStore?->describe();
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: '[FileSettingsController] The document store cannot be described: {error}',
-				context: ['error' => $e->getMessage()]
-			);
-
-			return null;
-		}
-	}//end describeDocumentStore()
 
 	/**
 	 * Update File Management settings
@@ -213,53 +128,8 @@ class FileSettingsController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateFileSettings(): JSONResponse {
-		try {
-			$data = self::withSelectedIds(data: $this->request->getParams());
-
-			return self::updatedResponse(result: $this->settingsService->updateFileSettingsOnly($data));
-		} catch (ConfidenceThresholdOutOfRangeException | UnknownPatternSetException | UnknownMaskFormException
-			| UploadPartSizeOutOfRangeException | PersonRegisterPurposeMissingException $e
-		) {
-			// A rejected setting value: the client's mistake.
-			return $this->error(message: $e->getMessage(), status: 400);
-		} catch (Exception $e) {
-			return $this->error(message: $e->getMessage());
-		}//end try
+		return $this->settingsDocument->update(params: $this->request->getParams());
 	}//end updateFileSettings()
-
-	/**
-	 * The answer to a successful settings update.
-	 *
-	 * @param array $result The saved file settings.
-	 *
-	 * @return JSONResponse The answer.
-	 */
-	private static function updatedResponse(array $result): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'success' => true,
-				'message' => 'File settings updated successfully',
-				'data' => $result,
-			]
-		);
-	}//end updatedResponse()
-
-	/**
-	 * The request data with `provider` and `chunkingStrategy` reduced to the id of the object the frontend sent.
-	 *
-	 * @param array<string, mixed> $data The request parameters.
-	 *
-	 * @return array<string, mixed> The data to save.
-	 */
-	private static function withSelectedIds(array $data): array {
-		foreach (['provider', 'chunkingStrategy'] as $key) {
-			if (($data[$key] ?? null) !== null && is_array($data[$key]) === true) {
-				$data[$key] = $data[$key]['id'] ?? null;
-			}
-		}
-
-		return $data;
-	}//end withSelectedIds()
 
 	/**
 	 * Test Dolphin API connection
@@ -389,7 +259,7 @@ class FileSettingsController extends Controller {
 			 * @var AnonymisationBackendServiceInterface $service
 			 */
 
-			$service = $this->container->get(AnonymisationBackendServiceInterface::class);
+			$service = $this->services->container->get(AnonymisationBackendServiceInterface::class);
 			$probe = $service->testConnection(method: BackendMethodsInterface::METHOD_OPENANONYMISER);
 
 			return new JSONResponse(data: self::openAnonymiserResult(reachable: $probe->reachable, error: $probe->error));
@@ -445,75 +315,8 @@ class FileSettingsController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
 	 */
 	public function getFileExtractionStats(): JSONResponse {
-		try {
-			$stats = array_merge(self::EMPTY_EXTRACTION_STATS, $this->measureFileExtraction());
-		} catch (Exception $e) {
-			// Return zeros instead of error to avoid breaking UI.
-			$stats = array_merge(self::EMPTY_EXTRACTION_STATS, ['error' => $e->getMessage()]);
-		}
-
-		return new JSONResponse(data: $stats);
+		return $this->extractionStats->answer();
 	}//end getFileExtractionStats()
-
-	/**
-	 * Measure the file cache, the chunk table and the extraction totals.
-	 *
-	 * @return array<string, int|string> The measured statistics, keyed as in EMPTY_EXTRACTION_STATS
-	 *                                   plus totalChunks and totalEntities.
-	 *
-	 * @spec exclude Private helper of getFileExtractionStats();
-	 *              the file-index HTTP surface is owned by retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2.
-	 */
-	private function measureFileExtraction(): array {
-		$fileMapper = $this->container->get(\OCA\OpenRegister\Files\Db\FileMapperInterface::class);
-		$chunkMapper = $this->container->get(\OCA\OpenRegister\Files\Db\ChunkIndexOverviewInterface::class);
-		$extractionStats = $this->container->get(\OCA\OpenRegister\Files\Service\TextExtractionService::class)->getStats();
-
-		$processedFiles = $chunkMapper->countFileSourceSummaries();
-		$totalFilesStorageMB = round($fileMapper->getTotalFilesSize() / 1024 / 1024, 2);
-
-		return [
-			'totalFiles' => $fileMapper->countAllFiles(),
-			'processedFiles' => $processedFiles,
-			'untrackedFiles' => $extractionStats['untrackedFiles'],
-			'totalFilesStorageMB' => number_format($totalFilesStorageMB, 2),
-			'completed' => $processedFiles,
-		] + $this->chunkIndexCounts(chunkMapper: $chunkMapper) + $this->extractionTotals(extractionStats: $extractionStats);
-	}//end measureFileExtraction()
-
-	/**
-	 * The indexed and vectorized chunk counts.
-	 *
-	 * @param \OCA\OpenRegister\Files\Db\ChunkIndexOverviewInterface $chunkMapper The chunk table overview.
-	 *
-	 * @return array{indexed: int, vectorized: int}
-	 *
-	 * @spec exclude Private helper of getFileExtractionStats();
-	 *              the file-index HTTP surface is owned by retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2.
-	 */
-	private function chunkIndexCounts(\OCA\OpenRegister\Files\Db\ChunkIndexOverviewInterface $chunkMapper): array {
-		return [
-			'indexed' => $chunkMapper->countIndexed(),
-			'vectorized' => $chunkMapper->countVectorized(),
-		];
-	}//end chunkIndexCounts()
-
-	/**
-	 * The chunk and entity totals from the text extraction statistics.
-	 *
-	 * @param array<string, mixed> $extractionStats The TextExtractionService statistics.
-	 *
-	 * @return array{totalChunks: mixed, totalEntities: mixed}
-	 *
-	 * @spec exclude Private helper of getFileExtractionStats();
-	 *              the file-index HTTP surface is owned by retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2.
-	 */
-	private function extractionTotals(array $extractionStats): array {
-		return [
-			'totalChunks' => $extractionStats['totalChunks'],
-			'totalEntities' => $extractionStats['totalEntities'],
-		];
-	}//end extractionTotals()
 
 	/**
 	 * Perform a health check HTTP request against a service endpoint.
