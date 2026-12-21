@@ -1552,6 +1552,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Authorization/GroupRightsReconciler[.]php$'
         - type: directory
+          value: 'lib/Service/Authorization/GroupRightsTargets[.]php$'
+        - type: directory
           value: 'lib/Service/Authorization/MachineCredentialService[.]php$'
         - type: directory
           value: 'lib/Service/Authorization/NextcloudAppPasswordIssuer[.]php$'
