@@ -6553,8 +6553,32 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function findAcross(MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true): array {
-		$identifier = $find->identifier;
+		$this->logAcrossStart(identifier: $find->identifier);
 
+		$scope = [
+			'candidates' => $this->liveMagicTablesInScope(registerIdScope: $find->registerIdScope),
+			'template'   => $this->crossTableTemplate(find: $find, access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy]),
+		];
+
+		// A uuid-shaped identifier is first looked for in the _uuid column of every
+		// table, so a row whose slug or uri merely equals another row's uuid can
+		// never answer for it, whichever chunk it sits in.
+		$hinted = $this->hintedHit(find: $find, scope: $scope);
+		if ($hinted !== null) {
+			return $hinted;
+		}
+
+		return $this->indexedOrScanned(find: $find, scope: $scope);
+	}//end findAcross()
+
+	/**
+	 * Log the start of a cross-table find.
+	 *
+	 * @param string|int $identifier The identifier being looked for.
+	 *
+	 * @return void
+	 */
+	private function logAcrossStart(string|int $identifier): void {
 		$this->logger->debug(
 			message: '[MagicMapper] findAcrossAllMagicTables: Starting search',
 			context: [
@@ -6563,42 +6587,51 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				'identifier' => $identifier,
 			]
 		);
+	}//end logAcrossStart()
 
-		$template = $this->crossTableTemplate(find: $find, access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy]);
-
-		// Two phases instead of one `SELECT *` per magic table (an N+1 of ~1,000
-		// queries on a live instance). LOCATE: one UNION ALL per chunk of
-		// MAGIC_TABLE_SCAN_CHUNK_SIZE tables selecting only (table, _id). FETCH:
-		// one `SELECT *` from the table that holds the row. The shared metadata
-		// columns are what make the union across heterogeneous tables well-typed.
-		//
-		// A uuid-shaped identifier is first looked for in the _uuid column of every
-		// table, so a row whose slug or uri merely equals another row's uuid can
-		// never answer for it, whichever chunk it sits in.
-		$candidates = $this->liveMagicTablesInScope(registerIdScope: $find->registerIdScope);
-		if (Uuid::isValid((string)$identifier) === true) {
-			$hinted = $this->findAtRememberedTable(identifier: (string)$identifier, candidates: $candidates, template: $template);
-			if ($hinted !== null) {
-				return $hinted;
-			}
+	/**
+	 * The hit at the table remembered for a uuid-shaped identifier, if any.
+	 *
+	 * @param MagicIdentifierFind                                          $find  The lookup.
+	 * @param array{candidates: array, template: MagicCrossTableHit}       $scope The tables in scope and the hit template.
+	 *
+	 * @return array|null The hit, or null when the identifier is no uuid or no remembered table holds it.
+	 */
+	private function hintedHit(MagicIdentifierFind $find, array $scope): ?array {
+		if (Uuid::isValid((string)$find->identifier) === false) {
+			return null;
 		}
 
-		// The object index answers in one probe once it is complete; the scan
-		// only runs while it is still being filled (or is switched off).
-		$indexed = $this->findThroughObjectIndex(candidates: $candidates, template: $template, registerIdScope: $find->registerIdScope);
+		return $this->findAtRememberedTable(identifier: (string)$find->identifier, candidates: $scope['candidates'], template: $scope['template']);
+	}//end hintedHit()
+
+	/**
+	 * Answer from the object index while it is complete, else scan the magic tables.
+	 *
+	 * The index answers in one probe; the scan runs only while it is still being
+	 * filled (or is switched off). Two phases instead of one `SELECT *` per table.
+	 *
+	 * @param MagicIdentifierFind                                          $find  The lookup.
+	 * @param array{candidates: array, template: MagicCrossTableHit}       $scope The tables in scope and the hit template.
+	 *
+	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null}
+	 * @throws DoesNotExistException If the object is in no magic table.
+	 */
+	private function indexedOrScanned(MagicIdentifierFind $find, array $scope): array {
+		$indexed = $this->findThroughObjectIndex(candidates: $scope['candidates'], template: $scope['template'], registerIdScope: $find->registerIdScope);
 		$found   = ($indexed['found'] ?? null);
 		$where   = 'the object index';
 		if ($indexed['answered'] === false) {
-			$found = $this->scanMagicTables(candidates: $candidates, template: $template);
+			$found = $this->scanMagicTables(candidates: $scope['candidates'], template: $scope['template']);
 			$where = 'any magic table';
 		}
 
 		if ($found === null) {
-			throw new DoesNotExistException("Object with identifier '$identifier' not found in $where");
+			throw new DoesNotExistException("Object with identifier '{$find->identifier}' not found in $where");
 		}
 
-		return $this->rememberUuidHit(identifier: (string)$identifier, found: $found);
-	}//end findAcross()
+		return $this->rememberUuidHit(identifier: (string)$find->identifier, found: $found);
+	}//end indexedOrScanned()
 
 	/**
 	 * The lookup template of a cross-table find: its identifier and flags, no hit yet.
