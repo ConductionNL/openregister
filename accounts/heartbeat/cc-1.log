@@ -43,3 +43,6 @@
 2026-12-21T07:35:30Z cc-1 start
 2026-12-21T07:36:58Z cc-1 end app-keepiq #2360 fixes pushed 3d9c9f4e
 - 2026-12-21T07:36:58Z cc-1 run-end 17m reason:other: auto-mode blocked repeated Bash calls early, stopped after one app fix lanes:app-keepiq
+2026-12-21T09:34:47Z cc-1 start
+2026-12-21T09:43:32Z cc-1 end app-versioniq green:yes scenarios:covered +1 perf:0 sig:0
+- 2026-12-21T09:43:32Z cc-1 run-end 8m reason:other: only versioniq lane taken, remaining scenarios need a stack/second instance; ended early lanes:app-versioniq
