@@ -6449,3 +6449,7 @@ Service/PropertyWriteChecks.php,62,Service,Flows,Flows/Service/PropertyWriteChec
 Service/Flow/FlowRunWaitingStateMove.php,,Service,,,,,Processes
 Service/Flow/FlowRunTimerSupersede.php,,Service,,,,,Processes
 Service/Flow/FlowRunAssignmentsMove.php,,Service,,,,,Processes
+Db/MagicMapper/MagicRegisterSchemaTables.php,,Db,,,,,Core
+Db/MagicMapper/MagicColumnVerification.php,,Db,,,,,Core
+Db/MagicMapper/MagicTableSync.php,,Db,,,,,Core
+Db/MagicMapper/MagicTableCacheState.php,,Db,,,,,Core

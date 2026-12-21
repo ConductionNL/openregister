@@ -940,6 +940,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicColumnSql[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicColumnVerification[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicCrossTableHit[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicCrossTableReaderInterface[.]php$'
@@ -1070,6 +1072,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicReadTable[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicRegisterSchemaTables[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicRelationReaderInterface[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicRelationSql[.]php$'
@@ -1122,6 +1126,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableCacheInterface[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicTableCacheState[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicTableColumnReader[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableCreator[.]php$'
@@ -1157,6 +1163,8 @@ deptrac:
           value: 'lib/Db/MagicMapper/MagicTableRowWriterInterface[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableSql[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicTableSync[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableTarget[.]php$'
         - type: directory
