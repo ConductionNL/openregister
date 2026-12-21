@@ -1898,3 +1898,4 @@
 - 2026-12-21T05:57:53Z cb-8 run-end 36m reason:other: hour used (25 min lost to a full phpmd.xml scan before switching to a size-only ruleset) lanes:or-phpmd-size
 2026-12-21T06:07:07Z cb-8 end or-phpmd-size size: GroupRightsReconciler + FlowNodeRightsGuard EC -> ok, 216->214
 - 2026-12-21T06:07:07Z cb-8 run-end 46m reason:other: about 45 minutes used (supersedes the 36m line; 25 min of it lost to a full phpmd.xml scan) lanes:or-phpmd-size
+2026-12-21T08:38:57Z cb-2 start
