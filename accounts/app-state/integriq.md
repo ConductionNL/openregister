@@ -496,3 +496,10 @@
 - SPEC GAPS a-m (do not link): data-infra 'opencatalogi is not installed' (no 'target schema not found' message in lib); endpoint-workspace Citrix 'Geen gebruiker gevonden' is a manifest badge (browser only); connector-catalog bank feed names tests/e2e/catalog-bookkeeping-templates.spec.ts which does not exist.
 - NEXT a-m: integrations-as-code round trip has tests/Integration/ConfigurationRoundTripTest (needs two live instances, self-skips): run it on a stack and link; config-export-import partner move (browser); the rest as dd-4 listed.
 - COMPOSER TIP: the --prefer-source route took ~13 min for 168 packages here.
+
+## 2026-12-21T10:48:00Z cc-7 (opus) cov-integriq-n-z (short pass, no PR)
+- No scenarios covered this pass (context ran out after the a-m PR integriq#4994). Findings for the next n-z worker:
+- SPEC GAP outbound-sender-identity 'a reply to a bezwaarmaker quotes nothing': SenderIdentityTest::testQuotingNoneQuotesNothing covers the body, but no code writes quotingLevel to a log row (only ComposedMessage returns it; OutboundSendGate drops it). Do not link until the log row records it.
+- OR-OWNED synchronization-files streamed-path scenarios x5 (executable extension/magic bytes, safe file intact, unchanged no-op, changed written): the checks live in OpenRegister's FileService, not integriq.
+- BROWSER: outbound-message-log x3 and outbound-call-log retry policy have spec files in tests/e2e but no tag for those scenarios: add tests + tags on a stack.
+- integriq checkout tip: vendor via composer-local --prefer-source took ~13 min.
