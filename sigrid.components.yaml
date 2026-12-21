@@ -1010,6 +1010,7 @@ components:
       - ".*/lib/Service/Object/DraftFinder[.]php"
       - ".*/lib/Service/Object/DraftListLens[.]php"
       - ".*/lib/Service/Object/DraftListing[.]php"
+      - ".*/lib/Service/Object/DraftLiveData[.]php"
       - ".*/lib/Service/Object/DraftPromoter[.]php"
       - ".*/lib/Service/Object/DraftPromotion[.]php"
       - ".*/lib/Service/Object/DraftPromotionWrites[.]php"
