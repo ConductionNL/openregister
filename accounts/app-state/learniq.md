@@ -361,3 +361,7 @@
 - Route scan (79 parameterless GETs, NC 35 refstack, corporate example set): only the two compliance routes were far over the api/settings baseline; the rest within ~100 ms.
 - Next perf: ComplianceRollupService::learnerFigures() scans every credential per learner; index by owner key. Many CourseDayRows::many() reads cap at 500 without paging (correctness risk on big schemas).
 - SETUP: refstack from tar of /opt/nextcloud-35 (~3 min incl. tar), OR release asset via gh api, learniq rsync (no js needed for API timing), occ learniq:setup --segment=corporate + example-set:load corporate (4.5 min). /tmp/mini composer with phpcs/phpmd/coding-standard 6 min, + hydra-gates 10 s.
+
+## 2026-12-21T10:07:48Z rn-4 (sonnet), app-learniq short pass
+- Goal 1: main 8ca920d no failed check (9 queued); only #3521 promotion dirty (coordinator owned).
+- Goal 2 (293 uncovered, mostly portal-contribution 64 and dashboard 32, Playwright): checked the non-browser looking ones, none linkable: nextcloud-app 'All menu icons are monochrome' is drift (menu icons are now MDI names such as Sitemap, not icon-* classes); 'The known list shrinks with the fix' is drift (KNOWN_UNDECLARED is empty, spec says six remaining); example-sets 'A theme an administrator chose is kept' is only partly asserted by ExamplePortalProvisionerTest::testAnExistingPortalKeepsItsChoicesAndGetsWhatIsEmpty (theme kept; the 'nothing is written' half is not). Needs a spec owner decision or a stack.

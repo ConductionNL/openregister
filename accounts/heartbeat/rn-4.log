@@ -109,3 +109,4 @@
 - 2026-12-21T10:05:19Z rn-4 run-end 11m reason:other: no stack to build for the remaining coverage work, remaining app lanes were short checks with nothing to fix lanes:app-larpinq,app-portaliq,app-integriq
 2026-12-21T10:06:48Z rn-4 end app-shillinq green:1 PR open (#4097; #4095 twig) scenarios:- perf:0 sig:0
 - 2026-12-21T10:06:48Z rn-4 run-end 12m reason:context-full (the earlier run-end line at 10:05Z was written too early and is void) lanes:app-larpinq,app-portaliq,app-integriq,app-shillinq
+2026-12-21T10:07:48Z rn-4 end app-learniq green:yes scenarios:- perf:0 sig:0
