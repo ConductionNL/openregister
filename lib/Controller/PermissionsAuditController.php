@@ -256,21 +256,20 @@ class PermissionsAuditController extends Controller {
 			return new JSONResponse(['error' => 'format must be csv or json, and level group or user'], 400);
 		}
 
-		$matrix = $this->services->matrix;
-		if ($matrix === null) {
+		if ($this->services->matrix === null) {
 			return new JSONResponse(['error' => 'The matrix export is not available.'], 503);
 		}
 
-		$export = $matrix->exporter->export(
+		$export = $this->services->matrix->exporter->export(
 			request: new PermissionMatrixRequest(
 				registers: $this->services->rules->scope->registers(filter: null),
 				schemas: $this->services->rules->scope->schemas(filter: null),
-				subjects: $matrix->subjects->of(level: $level),
+				subjects: $this->services->matrix->subjects->of(level: $level),
 				denyEnforcing: $this->services->rules->enforcement->enforces()
 			),
-			provenance: $matrix->provenance(level: $level, denyEnforcement: $this->services->rules->enforcement->current())
+			provenance: $this->services->matrix->provenance(level: $level, denyEnforcement: $this->services->rules->enforcement->current())
 		);
-		$matrix->recordExport(export: $export, format: $format);
+		$this->services->matrix->recordExport(export: $export, format: $format);
 
 		return new StreamedTextResponse(chunks: $export->chunks(format: $format), headers: $this->downloadHeaders(export: $export, format: $format));
 	}//end matrix()
