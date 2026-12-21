@@ -910,3 +910,5 @@
 2026-12-21T04:00:44Z dd-3 perf-dossiq addendum: line 59 lever (c) confirmed (1 autocomplete per distinct assignee, after the usable point)
 - 2026-12-21T04:00:44Z dd-3 run-end 32m reason:other: dossiq#10165 reached the 3-push cap and the free lanes left (Ruben-gated hub lanes, perf lanes waiting on decisions, app lanes needing a fresh composer/stack setup of ~10 min) would not fit before 45m lanes:perf-dossiq(645 dossiq part met, 59 re-measured incl. lever c),perf-portaliq(portaliq#4838),app-dossiq(dossiq#10165)
 2026-12-21T04:02:48Z dd-8 start
+2026-12-21T04:08:46Z dd-4 end or-phpmd-size-2 size(TMM/EC/TPM) touched: 18->4
+- 2026-12-21T04:08:46Z dd-4 run-end 37m reason:other: lane worked to 37m (6 classes on #16555, 3 pushes); the next free size classes need 15+ min each (EC 92) and a 4th push of the same PR mid-CI was not worth it lanes:or-phpmd-size-2(openregister#16555)
