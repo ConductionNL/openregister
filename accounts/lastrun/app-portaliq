@@ -1,1 +1,1 @@
-2026-12-21T17:30:46Z cb-6 (sonnet) portaliq#4887 phpcs fix (main red), #4879 #4861 unblocked, #4888 gate-19 522->497 (25 scenarios, 8 new tests)
+2026-12-21T19:03:09Z cb-4 (sonnet) portaliq conflicts 4888/4879/4829/4837 resolved, 1 scenario linked (gate 508->507)
