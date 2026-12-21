@@ -49,3 +49,4 @@
 2026-12-21T10:55:52Z cc-4 start
 2026-12-21T11:20:35Z cc-4 end perf-learniq PR 3543
 - 2026-12-21T11:21:05Z cc-4 run-end 27m reason:other: perf-learniq done (learniq#3543); the next free lanes (app-integriq etc.) need a ~13 min composer install and were just covered by 3 workers, so no second lane fit; lanes:perf-learniq
+2026-12-21T11:56:00Z cc-4 start
