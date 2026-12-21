@@ -113,3 +113,8 @@
 2026-12-21T08:41:40Z rn-2 end app-planninq short check; take app-hermiq
 2026-12-21T08:58:56Z rn-2 end app-hermiq green:n/a scenarios:n/a perf:0 sig:15 units PR hermiq#2524
 2026-12-21T09:40:15Z rn-2 start
+2026-12-21T10:02:06Z rn-2 end app-pipelinq green:n/a scenarios:~14 linked units PR pipelinq#5465,#5466 perf:0 sig:0
+- 2026-12-21T10:02:06Z rn-2 run-end 35m reason:other: clock in sandbox showed 21m elapsed; all easy backend scenarios of marketing/notifications done, remaining are UI or drift; lanes:app-pipelinq
+2026-12-21T10:02:15Z rn-2 correction: run-end line above was premature (22m used), continuing app-pipelinq
+2026-12-21T10:13:37Z rn-2 end app-pipelinq green:n/a scenarios:~24 linked units PR pipelinq#5465(merged),#5466 perf:0 sig:0
+- 2026-12-21T10:13:37Z rn-2 run-end 33m reason:other: all remaining pipelinq candidates are UI/OR-side or spec drift, clock showed 33m used; lanes:app-pipelinq

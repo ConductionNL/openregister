@@ -1,1 +1,1 @@
-2026-12-21T09:19:00Z cc-3 app-shillinq shillinq#4094 37 scenarios linked (gate-19 1733->1696), mutation-checked; #4085 conflict still open
+2026-12-21T10:17:28Z app-shillinq cb-5 sonnet: #4094 conflict fixed, #4098 15 scenarios linked (gate-19 1727->1712), perf/SIG not started

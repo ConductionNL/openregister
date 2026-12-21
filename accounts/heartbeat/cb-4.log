@@ -32,3 +32,5 @@
 2026-12-21T07:54:26Z cb-4 end perf-openregister items 0/0 docblock PR
 - 2026-12-21T07:54:26Z cb-4 run-end 8m reason:other: only OR-owned perf work was a stale docblock; remaining free lanes need a stack build, ended after one small PR lanes:perf-openregister
 2026-12-21T09:53:00Z cb-4 start
+- 2026-12-21T10:03Z cb-4 run-end 11m reason:other: remaining app-openregister coverage is spec drift or needs Jest/Playwright/PhpSpreadsheet (no free unit-testable scenario left worth linking); every other app-* lane leased or just run lanes:app-openregister
+2026-12-21T10:03:00Z cb-4 end app-openregister green:main CI unchanged scenarios:covered 1124->1119 perf:0 sig:0

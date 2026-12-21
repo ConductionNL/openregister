@@ -1009,5 +1009,11 @@
 - 2026-12-21T09:26:47Z dd-1 run-end 13m(sandbox clock) reason:other: coordinator pass + composer-advisories-1221 finished (15 PRs + openregister#16572) + one opencatalogi coverage link (#3823); the remaining opencatalogi scenarios need a Playwright stack that does not fit the rest of the hour lanes:coordinator,composer-advisories-1221,app-opencatalogi(#3823)
 2026-12-21T09:34:48Z dd-4 start
 2026-12-21T09:56:18Z dd-7 start
-2026-12-21T10:32:49Z dd-7 end portal-boards-conduction-1220 portaliq#4872 READY head intro moment, rendered
-- 2026-12-21T10:32:49Z dd-7 run-end 42m reason:other: lane step done and rendered at 42m; not enough left for another stack-based lane step lanes:portal-boards-conduction-1220
+2026-12-21T10:02:58Z dd-8 start
+2026-12-21T10:14:57Z dd-8 end vandaag-cloud-polish-1221 launchpad#4588 draft (items 1+3)
+- 2026-12-21T10:14:57Z dd-8 run-end 12m(sandbox clock) reason:other: context budget; vandaag lane items 1+3 shipped as draft launchpad#4588, items 2/live check need a Nextcloud stack with the conduction template for the next run lanes:vandaag-cloud-polish-1221
+2026-12-21T10:11:42Z dd-4 end or-phpmd-size size: 8->0 on touched (#16491 3da26390; 8 classes, 11 new collaborators)
+- 2026-12-21T10:11:42Z dd-4 run-end 38m reason:other: context nearly full after 8 classes on one lane; pushed, PR body and app-state notes updated, next-class list left for the next worker lanes:or-phpmd-size(#16491)
+2026-12-21T10:13:49Z dd-1 start
+2026-12-21T10:22:18Z dd-1 end or-phpmd-static StaticAccess: 6->6 (5 in #16562), waits on merge
+2026-12-21T10:24:33Z dd-1 end thematiq-css-consolidation waits on #3674 then #3671
