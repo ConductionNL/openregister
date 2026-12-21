@@ -68,8 +68,8 @@ final class ScheduledReportFailures {
 	}//end ofCreate()
 
 	/**
-	 * The answer to an update that threw, checked in this order: not found, forbidden (403),
-	 * any other runtime failure as not found, invalid input (422), else a logged 500.
+	 * The answer to an update that threw, checked in this order: forbidden (403),
+	 * a missing report or any other runtime failure as not found, invalid input (422), else a logged 500.
 	 *
 	 * @param \Throwable $e  What the service threw.
 	 * @param int        $id The scheduled report id.
@@ -92,23 +92,19 @@ final class ScheduledReportFailures {
 	}//end ofUpdate()
 
 	/**
-	 * The refusal an update failure stands for, checked in this order: not found, forbidden (403),
-	 * any other runtime failure as not found, invalid input (422); null for an unexpected failure.
+	 * The refusal an update failure stands for, checked in this order: forbidden (403),
+	 * a missing report or any other runtime failure as not found, invalid input (422); null for an unexpected failure.
 	 *
 	 * @param \Throwable $e The failure.
 	 *
 	 * @return JSONResponse|null The refusal, or null.
 	 */
 	private function updateRefusal(\Throwable $e): ?JSONResponse {
-		if ($e instanceof DoesNotExistException) {
-			return $this->notFound();
-		}
-
 		if ($e instanceof ConnectionReportForbiddenException) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 403);
 		}
 
-		if ($e instanceof \RuntimeException) {
+		if ($e instanceof DoesNotExistException || $e instanceof \RuntimeException) {
 			return $this->notFound();
 		}
 
