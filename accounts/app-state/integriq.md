@@ -503,3 +503,9 @@
 - OR-OWNED synchronization-files streamed-path scenarios x5 (executable extension/magic bytes, safe file intact, unchanged no-op, changed written): the checks live in OpenRegister's FileService, not integriq.
 - BROWSER: outbound-message-log x3 and outbound-call-log retry policy have spec files in tests/e2e but no tag for those scenarios: add tests + tags on a stack.
 - integriq checkout tip: vendor via composer-local --prefer-source took ~13 min.
+
+## 2026-12-21T11:03:10Z cb-5 (sonnet), app-integriq short pass
+- Goal 1: no check run possible beyond PR list (open non-draft PRs all feature branches, none checked CONFLICTING by me). Goal 2: integriq#4996 (feature/cov-app-integriq-cb5-20261221 -> feature/test-coverage, non-draft): unit tests for GuardVerdict and Twig AuthenticationExtension (mutation-checked); no scenario linked.
+- DRIFT (spec says X, code does Y): tables-bridge REQ-006 'permission denied on first write aborts the run' (exception propagates from synchronizeContract, but processExternObject catches Throwable per item and continues, so the other rows are attempted); zgw-version-translation 'interface is the single seam' (service constructor lists the seven translators); woo-index-mapping 'an upgrade keeps the edit' depends on OpenRegister's ImportHandler, no integriq seam.
+- Setup that worked in 2 min: phpunit-10.5.phar from phar.phpunit.de, twig via 'composer require twig/twig' in a scratch dir, tiny PSR-4 bootstrap (OCA\\Integriq -> lib, Tests -> tests).
+- Unreferenced lib classes left are almost all value objects (RowWriteRun, S3Location, PartUpload ...); real scenario work needs a stack (Playwright) or spec-owner decisions.

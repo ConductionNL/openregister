@@ -1912,3 +1912,6 @@
 2026-12-21T10:48:43Z cb-7 end or-phpmd-size ExcessiveClassComplexity: 7->0 on #16491 (batch 39); #16549 unconflicted
 2026-12-21T10:53:21Z cb-4 start
 2026-12-21T11:00:03Z cb-5 start
+2026-12-21T11:00:31Z cb-5 end perf-openregister nothing to build
+2026-12-21T11:03:10Z cb-5 end app-integriq green:unchecked scenarios:0 perf:0 sig:0 PR 4996
+- 2026-12-21T11:03:10Z cb-5 run-end 2m reason:other: lanes had only drift, browser or OR-owned scenarios left and the sandbox clock shows the run is short; ended after perf-openregister(looked), app-integriq lanes:perf-openregister,app-integriq

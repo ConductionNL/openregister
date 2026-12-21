@@ -341,3 +341,11 @@
 
 ## 2026-12-21T09:50:43Z cb-2 (sonnet)
 - Goal 1: cleared the 13 phpmd findings left on stackiq#2908 (feature/refactoring -> main): reasoned @SuppressWarnings (StaticAccess x8, TooManyMethods, ExcessiveClassComplexity, CouplingBetweenObjects x3, one UnusedFormalParameter) in ae0bf00. Local: phpmd (both rulesets) clean, phpcs clean, tests/Unit 5885 OK. Next owner: read #2908 CI, then goal 2.
+
+## 2026-12-21T11:02:57Z cb-3 (sonnet)
+- Goal 1: main 7779713 all check-runs success/skipped; #2908 closed (merged). Open non-draft to main: 2912, 2911, 2905, 2631.
+- Goal 2: stackiq#2913 (feature/cov-stackiq-cb3-1221 -> feature/test-coverage, non-draft): ProgressTrackerLifecycleTest (10 tests, mutation-checked) names progress-tracking whole-spec exclusion; RemovedGodClassesTest names method-decomposition line 248. Unverifiable 49 -> 47.
+- FINDING (spec drift): progress-tracking spec says session storage (progress_<id> key); code uses ProgressStore (shared cache / app config). REQ-006 scenario is a placeholder "case 1".
+- Next: org-archimate-export (11), open-data-publishing (7), apphost-adoption (4, Newman), federated-catalog-sync, no_claim 29.
+- TRAP: composer install --prefer-source took ~8 min in this sandbox; start it in background first.
+- 2026-12-21T11:02:57Z cb-3 run-end 16m reason:other: one batch done, run ended early by choice (setup took most of the time) lanes:app-stackiq
