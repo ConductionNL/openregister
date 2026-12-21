@@ -369,7 +369,6 @@
 - Blocked: composer install fails in this sandbox ("Could not authenticate against github.com", with and without --prefer-source / use-github-api false; COMPOSER_AUTH unset), so no vendor/ and no tests could run. No code changed. Needs COMPOSER_AUTH in the cb environment.
 
 ## cov claims
-- 2026-12-21T04:30Z cc-8 cov-decidiq-a-m: decision-route, meeting-series, conflict-of-interest, configurable-types-domain-model, approval-route-events
 
 ## 2026-12-20T19:41Z rn-8 (cov-decidiq-n-z)
 - decidiq#3122 (non-draft, clean, into feature/test-coverage; branch feature/cov-decidiq-n-z-rn8-1220): 35 n-z scenarios proven (gate-19 1023 -> 988 on the branch). Branch = feature/test-coverage + #3103's branch merged, so it shows #3103's commits until #3103 merges. #3121 (cx5) CONFLICTS with #3103 on shared spec lines (both marked the same scenarios); whichever merges second needs a conflict fix.
@@ -442,3 +441,9 @@
 ## 2026-12-21T03:41:18Z rn-2 (sonnet, app-decidiq)
 - Goal 1: main 0e5c52c still red (psalm, PHPUnit InfoXmlLicenceTest, Quality Report); decidiq#3131 fixes all three, is now NON-DRAFT and mergeable, its CI ran (lint-check, hydra gates green, heavy jobs skipped on paths). Waits on merge. Other PRs to main not conflicting.
 - Goals 2-4 not started this run (no stack built). Next: Playwright batches or the spec-drift QUESTION batch per the dd-1/rn-8 notes.
+
+## 2026-12-21T04:42Z cc-8 (opus, cov-decidiq-a-m)
+- decidiq#3134 (feature/cov-decidiq-am-cc8-1221 -> feature/test-coverage, NON-DRAFT): gate-19 906 -> 874 (32 a-m scenarios). Full tests/Unit 7001 OK, vitest 3476 OK before the last two pushes (touched tests re-run green after). All new tests mutation-checked.
+- Covered: decision-route (currentStage, routeComplete, Pieter/Anna substitute, substitute signs), meeting-series REQ-MSR-001 S1-S3, configurable-types (rename updates schedule, both end dates), decision-methods x3, amendment non-overlap, accessibility quarterly report, decision hub (drafter, template grouping, unsubscribed decision), meeting-workflow legislative pause, fold-regulations x4, configuration-surface menu-layout guards x2, beta-alignment info.xml dependency, governance-bodies (last term, export dates, fees newest first), live-voting projection identity, deck board (lanes, lane move, single write store).
+- Drift found (needs a spec decision, not tests): meeting-workflow refusals answer 422 not 409, no `cancel` action, X-DECIDESK-LIFECYCLE VEVENT; meeting-series 002-005 (reschedule one/regenerate/groupBy=series/delete series) not implemented; approval-route-events remaining 4 describe the retired stage engine and the conclusion's correlationId is the externalReference, not the request's; motion-forwarding (always lifecycle proposed, notifies the actor, no role list); amendment-workflow conflict writes a note instead of notifying secretaries; motion-status absolute majority not implemented; app-navigation removals/nav.includePersonalSettings do not exist; decidesk-manifest-v1 entirely superseded (36 pages, v2.1.0, register decidiq); configurable-types allowedHoldTypes / body-membership hold guard not enforced in code; agenda-publication empty-agenda wording differs from spec.
+- Left in a-m: mostly browser scenarios (agenda-*, meeting-core/agenda API (Newman), global-search, leaf integrations, governance-bodies UI). Next run: build the stack (dd-2 recipe) for Playwright batches.
