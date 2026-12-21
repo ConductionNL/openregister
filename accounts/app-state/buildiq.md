@@ -342,3 +342,6 @@
 ## 2026-12-21T15:11:06Z cb-4 (sonnet) app-buildiq, goal 4
 - Pushed onto buildiq#2548 (feature/refactor-buildiq-cb4-20261221): FlowRunOutcome::fromFlowRun 5 -> 4 params (plan array carries actions+condition, the shape ManualRunReconciler already had) and the verdict split into verdictOf; 189 Automation tests green, mutation (skipped->succeeded) killed 6, lizard clean, phpcs clean for the file.
 - Do NOT touch PermissionResolver::matchesCaller (5 params): ~60 call sites incl. the interface and ~40 tests. Left: CopilotTextTask::run, ReleaseTestGate::record, CopilotService::plan/requestPlanFromLlm (6), AppOverrideService::upsert, ApplicationConnectionsService::row, AgentChannelProvisioner::applyOne, AppChannelApplier::applyOneConnector, AutomationFlowBuilder::build.
+
+2026-12-21T16:14:09Z cb-6 (sonnet) app-buildiq
+- Goal 1: main 8c8e82d green, no CONFLICTING PRs. Goal 4: buildiq#2549 (feature/refactor-buildiq-cb6-20261221 -> feature/refactoring, non-draft): ReleaseTestGate::record 5 -> 3 params; 13 tests green, phpcs clean, mutation killed. Left: CopilotTextTask::run, CopilotService::plan/requestPlanFromLlm (6), AppOverrideService::upsert, ApplicationConnectionsService::row, AgentChannelProvisioner::applyOne, AppChannelApplier::applyOneConnector, AutomationFlowBuilder::build. Tip: lizard is not installed, pip install lizard.
