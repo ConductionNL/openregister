@@ -41,23 +41,6 @@ final class PersonLinkContactWriter {
 	}//end __construct()
 
 	/**
-	 * Write the link of the person a payload names, on the object, in the role.
-	 *
-	 * @param PersonLinkTarget     $target  The object: its uuid, register and schema.
-	 * @param string|null          $role    The role, already checked.
-	 * @param array<string, mixed> $payload `userId`, or `addressbookId` and `contactUri`.
-	 *
-	 * @return ContactLink The link.
-	 *
-	 * @throws Exception 400 when the payload names no person.
-	 *
-	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
-	 */
-	public function write(PersonLinkTarget $target, ?string $role, array $payload): ContactLink {
-		return $this->linkContact(placement: new PersonLinkPlacement(target: $target, role: $role), payload: $payload);
-	}//end write()
-
-	/**
 	 * Write the link: a user link when a user id is given, else a contact link
 	 * through ContactService, which keeps the vCard in step.
 	 *
@@ -67,8 +50,10 @@ final class PersonLinkContactWriter {
 	 * @return ContactLink The link.
 	 *
 	 * @throws Exception 400 when the payload names no contact.
+	 *
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
-	private function linkContact(PersonLinkPlacement $placement, array $payload): ContactLink {
+	public function linkContact(PersonLinkPlacement $placement, array $payload): ContactLink {
 		$target = $placement->target;
 		$role   = $placement->role;
 		$userId = trim((string)($payload['userId'] ?? ''));
