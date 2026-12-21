@@ -68,7 +68,7 @@ final class ExactMultipleOfKeyword extends MultipleOfKeyword {
 	public function validate(ValidationContext $context, Schema $schema): ?ValidationError {
 		$verdict = self::isMultipleOf(value: $context->currentData(), divisor: $this->divisor);
 		if ($verdict === null) {
-			return parent::validate($context, $schema);
+			return parent::validate(context: $context, schema: $schema);
 		}
 
 		if ($verdict === true) {
