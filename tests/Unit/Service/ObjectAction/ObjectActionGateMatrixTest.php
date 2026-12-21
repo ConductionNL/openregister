@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationEntries;
+use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevator;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionGate;
 use OCA\OpenRegister\Service\ObjectAction\RightCheck;
 use OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator;
@@ -84,7 +85,7 @@ class ObjectActionGateMatrixTest extends TestCase {
 			permissions: $this->permissions,
 			userSession: $session,
 			l10n: $this->l10n,
-			elevation: $this->createMock(ObjectActionElevationEntries::class)
+			elevator: new ObjectActionElevator($this->createMock(ObjectActionElevationEntries::class), $session)
 		);
 	}//end setUp()
 

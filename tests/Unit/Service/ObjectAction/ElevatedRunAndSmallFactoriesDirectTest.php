@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\ObjectAction\ElevatedWrite;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationEntries;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope;
+use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevator;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionGate;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolvers;
@@ -71,7 +72,7 @@ final class ElevatedRunAndSmallFactoriesDirectTest extends TestCase {
 			$this->createMock(ObjectAccessInterface::class),
 			$session,
 			$this->createMock(IL10N::class),
-			new ObjectActionElevationEntries($registers, $schemas)
+			new ObjectActionElevator(new ObjectActionElevationEntries($registers, $schemas), $session)
 		);
 	}
 

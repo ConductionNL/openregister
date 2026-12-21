@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\ObjectAction\ObjectActionRequest;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionAudit;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinitions;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationEntries;
+use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevator;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionGate;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionInputs;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionRunner;
@@ -136,7 +137,7 @@ class ObjectActionRunnerGoldenTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 		$l10n->method('getLanguageCode')->willReturn('en');
 
-		$checks   = new ObjectActionRunnerChecks(new ObjectActionDefinitions($this->createMock(RegisterMapper::class)), new ObjectActionGate($this->permissions, $session, $l10n, $this->createMock(ObjectActionElevationEntries::class)), new ObjectActionInputs(new OasRequestValidator()));
+		$checks   = new ObjectActionRunnerChecks(new ObjectActionDefinitions($this->createMock(RegisterMapper::class)), new ObjectActionGate($this->permissions, $session, $l10n, new ObjectActionElevator($this->createMock(ObjectActionElevationEntries::class), $session)), new ObjectActionInputs(new OasRequestValidator()));
 		$recorder = new ObjectActionRunRecorder($checks->inputs, new ObjectActionAudit($this->trail, $this->createMock(LoggerInterface::class), $checks->gate));
 
 		return new ObjectActionRunner(

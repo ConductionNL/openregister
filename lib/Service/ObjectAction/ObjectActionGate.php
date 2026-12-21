@@ -40,8 +40,6 @@ use OCP\IUserSession;
 /**
  * The right and the precondition of an action.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionElevationScope is the request-scoped elevation frame.
- *
  * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 class ObjectActionGate {
@@ -52,13 +50,13 @@ class ObjectActionGate {
 	 * @param ObjectAccessInterface $permissions The authorization block's judge, and its app matrix rows.
 	 * @param IUserSession      $userSession The acting user.
 	 * @param IL10N             $l10n        Picks the reason's language.
-	 * @param ObjectActionElevationEntries $elevation Resolves an action's `elevate` entries.
+	 * @param ObjectActionElevator         $elevator    Runs an action's body with its declared elevation open.
 	 */
 	public function __construct(
 		private readonly ObjectAccessInterface $permissions,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
-		private readonly ObjectActionElevationEntries $elevation,
+		private readonly ObjectActionElevator $elevator,
 	) {
 	}//end __construct()
 
@@ -257,13 +255,7 @@ class ObjectActionGate {
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	public function elevated(ObjectActionDefinition $definition, callable $operation): mixed {
-		$elevation = new ActionElevation(
-			action: $definition->key,
-			person: $this->userId(),
-			entries: $this->elevation->resolve(entries: $definition->elevate)
-		);
-
-		return ObjectActionElevationScope::run(elevation: $elevation, operation: $operation);
+		return $this->elevator->run(definition: $definition, operation: $operation);
 	}//end elevated()
 
 	/**

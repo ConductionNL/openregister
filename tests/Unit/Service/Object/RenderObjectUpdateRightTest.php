@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Oas\OasRequestValidator;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionCatalogue;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinitions;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationEntries;
+use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevator;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionGate;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionInputs;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunnableActionsInterface;
@@ -108,7 +109,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 		$actionList = new ObjectActionList(
 			new ObjectActionCatalogue(new ObjectActionDefinitions($this->createMock(RegisterMapper::class)), new ObjectActionInputs(new OasRequestValidator())),
-			new ObjectActionGate($permissions, $userSession, $l10n, $this->createMock(ObjectActionElevationEntries::class)),
+			new ObjectActionGate($permissions, $userSession, $l10n, new ObjectActionElevator($this->createMock(ObjectActionElevationEntries::class), $userSession)),
 			$this->createMock(TransitionEngine::class),
 			$l10n
 		);

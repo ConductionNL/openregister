@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionCatalogue;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinitions;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationEntries;
+use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevator;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionGate;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionInputs;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionList;
@@ -310,7 +311,7 @@ class ObjectActionSelfAssignTest extends TestCase {
 			}
 		);
 
-		$checks   = new ObjectActionRunnerChecks(new ObjectActionDefinitions($this->createMock(RegisterMapper::class)), new ObjectActionGate($permissions, $session, $l10n, $this->createMock(ObjectActionElevationEntries::class)), new ObjectActionInputs(new OasRequestValidator()));
+		$checks   = new ObjectActionRunnerChecks(new ObjectActionDefinitions($this->createMock(RegisterMapper::class)), new ObjectActionGate($permissions, $session, $l10n, new ObjectActionElevator($this->createMock(ObjectActionElevationEntries::class), $session)), new ObjectActionInputs(new OasRequestValidator()));
 		$recorder = new ObjectActionRunRecorder($checks->inputs, new ObjectActionAudit($trail, new NullLogger(), $checks->gate));
 
 		return new ObjectActionRunner(
@@ -500,7 +501,7 @@ class ObjectActionSelfAssignTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 		$list = new ObjectActionList(
 			new ObjectActionCatalogue(new ObjectActionDefinitions($this->createMock(RegisterMapper::class)), new ObjectActionInputs(new OasRequestValidator())),
-			new ObjectActionGate($permissions, $session, $l10n, $this->createMock(ObjectActionElevationEntries::class)),
+			new ObjectActionGate($permissions, $session, $l10n, new ObjectActionElevator($this->createMock(ObjectActionElevationEntries::class), $session)),
 			$this->createMock(TransitionEngine::class),
 			$l10n
 		);
@@ -614,7 +615,7 @@ class ObjectActionSelfAssignTest extends TestCase {
 			$l10n->method('t')->willReturnArgument(0);
 			$list = new ObjectActionList(
 				new ObjectActionCatalogue(new ObjectActionDefinitions($this->createMock(RegisterMapper::class)), new ObjectActionInputs(new OasRequestValidator())),
-				new ObjectActionGate($permissions, $session, $l10n, $this->createMock(ObjectActionElevationEntries::class)),
+				new ObjectActionGate($permissions, $session, $l10n, new ObjectActionElevator($this->createMock(ObjectActionElevationEntries::class), $session)),
 				$this->createMock(TransitionEngine::class),
 				$l10n
 			);
@@ -900,7 +901,7 @@ class ObjectActionSelfAssignTest extends TestCase {
 			$l10n->method('t')->willReturnArgument(0);
 			$list = new ObjectActionList(
 				new ObjectActionCatalogue(new ObjectActionDefinitions($this->createMock(RegisterMapper::class)), new ObjectActionInputs(new OasRequestValidator())),
-				new ObjectActionGate($permissions, $session, $l10n, $this->createMock(ObjectActionElevationEntries::class)),
+				new ObjectActionGate($permissions, $session, $l10n, new ObjectActionElevator($this->createMock(ObjectActionElevationEntries::class), $session)),
 				$this->createMock(TransitionEngine::class),
 				$l10n
 			);
