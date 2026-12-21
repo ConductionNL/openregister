@@ -12693,56 +12693,126 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function restoreObject(string $uuid): ObjectEntity {
-		$result = $this->findAcrossAllSources(
-			identifier: $uuid,
-			includeDeleted: true,
-			_rbac: false,
-			_multitenancy: false
-		);
-		$entity = $result['object'];
+		$target     = $this->resolveRestoreTarget(uuid: $uuid);
+		$restoredAt = new DateTime();
+
+		$this->executeRestoreUpdate(target: $target, restoredAt: $restoredAt);
+		$this->finishRestore(target: $target, restoredAt: $restoredAt);
+
+		return $target['object'];
+	}//end restoreObject()
+
+	/**
+	 * Find the deleted object to restore, its owning magic table and the slug
+	 * it gets back.
+	 *
+	 * The slug it held may have been given to another object since the delete
+	 * (#4037). Resolved lazily: the handler needs this mapper.
+	 *
+	 * @param string $uuid The UUID (or id/slug) of the deleted object.
+	 *
+	 * @return array{object: ObjectEntity, tableName: string, slug: string|null} The restore target.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException If the object is not found.
+	 * @throws Exception If register/schema context cannot be resolved.
+	 *
+	 * @spec openspec/specs/incremental-sync/spec.md
+	 */
+	private function resolveRestoreTarget(string $uuid): array {
+		$result   = $this->findAcrossAllSources(identifier: $uuid, includeDeleted: true, _rbac: false, _multitenancy: false);
 		$register = $result['register'];
-		$schema = $result['schema'];
+		$schema   = $result['schema'];
 
 		if ($register === null || $schema === null) {
 			throw new Exception('Cannot restore object without resolvable register and schema context');
 		}
 
-		$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
+		return [
+			'object'    => $result['object'],
+			'tableName' => $this->getTableNameForRegisterSchema(register: $register, schema: $schema),
+			'slug'      => $this->restoredSlugFor(result: $result),
+		];
+	}//end resolveRestoreTarget()
 
-		// The slug it held may have been given to another object since the delete
-		// (#4037). Resolved lazily: the handler needs this mapper.
-		$restoredSlug = $this->container->get(ObjectSlugTargetInterface::class)->slugForRestore(
-			entity: $entity,
-			table: new RegisterSchema(register: $register, schema: $schema)
+	/**
+	 * The slug a restored object gets back (it may have been given away since the delete).
+	 *
+	 * @param array $result The located object with its register and schema.
+	 *
+	 * @return string|null The slug to restore.
+	 *
+	 * @spec openspec/specs/incremental-sync/spec.md
+	 */
+	private function restoredSlugFor(array $result): ?string {
+		return $this->container->get(ObjectSlugTargetInterface::class)->slugForRestore(
+			entity: $result['object'],
+			table: new RegisterSchema(register: $result['register'], schema: $result['schema'])
 		);
+	}//end restoredSlugFor()
 
-		// Clear the soft-delete marker directly on the owning magic table.
-		// A native UPDATE avoids the Entity-layer array->null serialisation
-		// quirk for JSON columns.
-		// A restore is a change: `updated` moves to the restore moment
-		// (incremental-sync-for-api-consumers, REQ-SYNC-001).
-		$restoredAt = new DateTime();
+	/**
+	 * Clear the soft-delete marker directly on the owning magic table.
+	 *
+	 * A native UPDATE avoids the Entity-layer array->null serialisation quirk
+	 * for JSON columns. A restore is a change: `updated` moves to the restore
+	 * moment (incremental-sync-for-api-consumers, REQ-SYNC-001).
+	 *
+	 * @param array    $target     The restore target.
+	 * @param DateTime $restoredAt The restore moment.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/incremental-sync/spec.md
+	 */
+	private function executeRestoreUpdate(array $target, DateTime $restoredAt): void {
 		$qb = $this->db->getQueryBuilder();
-		$qb->update($tableName)
+		$qb->update($target['tableName'])
 			->set(self::METADATA_PREFIX . 'deleted', $qb->createNamedParameter(null, \PDO::PARAM_NULL))
 			->set(self::METADATA_PREFIX . 'updated', $qb->createNamedParameter($restoredAt, IQueryBuilder::PARAM_DATETIME_MUTABLE))
-			->where(
-				$qb->expr()->eq(
-					self::METADATA_PREFIX . 'uuid',
-					$qb->createNamedParameter($entity->getUuid())
-				)
-			);
-		if ($restoredSlug !== $entity->getSlug()) {
-			$slugType = \PDO::PARAM_STR;
-			if ($restoredSlug === null) {
-				$slugType = \PDO::PARAM_NULL;
-			}
-
-			$qb->set(self::METADATA_PREFIX . 'slug', $qb->createNamedParameter($restoredSlug, $slugType));
-			$entity->setSlug($restoredSlug);
-		}
+			->where($qb->expr()->eq(self::METADATA_PREFIX . 'uuid', $qb->createNamedParameter($target['object']->getUuid())));
+		$this->setRestoredSlug(qb: $qb, target: $target);
 
 		$qb->executeStatement();
+	}//end executeRestoreUpdate()
+
+	/**
+	 * Give the restored object its (possibly re-issued) slug on the update.
+	 *
+	 * @param IQueryBuilder $qb     The restore update.
+	 * @param array         $target The restore target.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/incremental-sync/spec.md
+	 */
+	private function setRestoredSlug(IQueryBuilder $qb, array $target): void {
+		$entity = $target['object'];
+		if ($target['slug'] === $entity->getSlug()) {
+			return;
+		}
+
+		$slugType = \PDO::PARAM_STR;
+		if ($target['slug'] === null) {
+			$slugType = \PDO::PARAM_NULL;
+		}
+
+		$qb->set(self::METADATA_PREFIX . 'slug', $qb->createNamedParameter($target['slug'], $slugType));
+		$entity->setSlug($target['slug']);
+	}//end setRestoredSlug()
+
+	/**
+	 * Refresh the object index and the entity after a restore, and log it.
+	 *
+	 * @param array    $target     The restore target.
+	 * @param DateTime $restoredAt The restore moment.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/incremental-sync/spec.md
+	 */
+	private function finishRestore(array $target, DateTime $restoredAt): void {
+		$entity    = $target['object'];
+		$tableName = $target['tableName'];
 		$this->objectIndex()?->markDeleted(tableName: $tableName, uuids: [$entity->getUuid()], deleted: false);
 		$this->objectIndex()?->setSlug(tableName: $tableName, uuid: (string)$entity->getUuid(), slug: $entity->getSlug());
 
@@ -12751,16 +12821,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$this->logger->debug(
 			message: '[MagicMapper] Restored soft-deleted object in register+schema table',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'uuid' => $entity->getUuid(),
-				'tableName' => $tableName,
-			]
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $entity->getUuid(), 'tableName' => $tableName]
 		);
-
-		return $entity;
-	}//end restoreObject()
+	}//end finishRestore()
 
 	/**
 	 * Record the node id of an object's files folder as bookkeeping, not as an edit of the object.

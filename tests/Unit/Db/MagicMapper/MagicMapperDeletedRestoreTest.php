@@ -988,4 +988,45 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 
 		return $config;
 	}//end systemDefaults()
+
+	/**
+	 * A restore tells the object index the row is live again, under its slug.
+	 *
+	 * @return void
+	 */
+	public function testARestoreMarksTheIndexRowLiveAgainUnderItsSlug(): void {
+		$mapper = $this->getMockBuilder(MagicMapper::class)
+			->setConstructorArgs($this->constructorArgs())
+			->onlyMethods(['findAcrossAllSources', 'getTableNameForRegisterSchema'])
+			->getMock();
+
+		$entity = new ObjectEntity();
+		$entity->setUuid('indexed-uuid');
+		$entity->setSlug('indexed-slug');
+		$entity->setDeleted('2024-01-01T00:00:00Z');
+		$register = new Register();
+		$register->setId(1);
+		$schema = new Schema();
+		$schema->setId(2);
+		$mapper->method('findAcrossAllSources')->willReturn(['object' => $entity, 'register' => $register, 'schema' => $schema]);
+		$mapper->method('getTableNameForRegisterSchema')->willReturn('openregister_table_1_2');
+
+		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('expr')->willReturn($this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class));
+		foreach (['update', 'set', 'where'] as $chain) {
+			$qb->method($chain)->willReturnSelf();
+		}
+
+		$qb->method('executeStatement')->willReturn(1);
+		$this->db->method('getQueryBuilder')->willReturn($qb);
+
+		$index = $this->createMock(\OCA\OpenRegister\Db\ObjectIndexMapper::class);
+		$index->expects($this->once())->method('markDeleted')
+			->with('openregister_table_1_2', ['indexed-uuid'], false);
+		$index->expects($this->once())->method('setSlug')
+			->with('openregister_table_1_2', 'indexed-uuid', 'indexed-slug');
+		(new \ReflectionProperty(MagicMapper::class, 'objectIndex'))->setValue($mapper, $index);
+
+		$mapper->restoreObject('indexed-uuid');
+	}//end testARestoreMarksTheIndexRowLiveAgainUnderItsSlug()
 }//end class
