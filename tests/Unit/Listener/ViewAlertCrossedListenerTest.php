@@ -68,6 +68,7 @@ use Psr\Log\AbstractLogger;
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\MessageChannels
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver
  * @uses \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\AlertRecipientReach
  * @uses \OCA\OpenRegister\Service\Rbac\ViewShareResolver
  * @uses \OCA\OpenRegister\Service\View\ViewAlert
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\RecipientSource
