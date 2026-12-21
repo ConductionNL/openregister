@@ -55,3 +55,5 @@
 - 2026-12-21T17:02:32Z cb-8 run-end correction: 36m, not 45; ended early because the only free lanes left were waits on Ruben/laptop or ones run minutes ago, and ~9 min was too short for another verified portaliq board fix
 2026-12-21T17:26:01Z cb-8 start
 2026-12-21T17:26:45Z cb-8 end coordinator nothing to decide; health unchanged
+2026-12-21T17:45:28Z cb-8 end cov-integriq-n-z scenarios:101->95 (integriq#5008)
+- 2026-12-21T17:45:41Z cb-8 run-end 20m (sandbox clock; wall time was longer: a 12 min composer install and a full unit run sat inside it) reason:context-full lanes:coordinator(nothing to decide, health unchanged),cov-integriq-n-z(integriq#5008 non-draft, n-z 101->95; processRules save_object Error NOTE)
