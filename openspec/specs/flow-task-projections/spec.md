@@ -94,6 +94,7 @@ assignee-addressed notification.
 - **WHEN** the offer verb succeeds
 - **THEN** all four members MUST receive the offer notification
 - **AND** no notification MUST name an assignee, because there is none
+- @e2e exclude covered by tests/Unit/Notifications/Service/Notification/TaskPoolRecipientResolverTest.php::testAllFourMembersAndNobodyElse and tests/Unit/Notifications/Service/Notification/TaskPoolRecipientResolverTest.php::testAnOfferedPoolTaskNamesNoAssigneeAndNotifiesOnlyThePool (phpunit)
 
 #### Scenario: Two outcomes on one state are separately addressable
 
