@@ -792,3 +792,8 @@
 - TRAP: ConflictResolutionService is at WMC 50; extracting its duplicated patch call (lines 228/371) hits ExcessiveClassComplexity 51. Needs a class split.
 - TRAP: a vendor/ symlinked from another checkout autoloads THAT checkout's lib (composer baseDir resolves through the symlink); copy vendor and dump-autoload per worktree.
 - Next: (1) gate-122 parameter findings on feature/refactoring, starting with the $context helpers (pass a store-context value object); (2) refactor lanes must run gate-122 against origin/main before their PR into feature/refactoring: no CI runs there, so #10194/#10197-style PRs add findings unseen.
+- 2026-12-21T11:55:45Z cb-8 (end): dossiq#10199 head now also carries CaseSplitStore deletes taking the store pair (2 units) with a register assertion in CaseSplitStatusTest (mutant caught). Local gate-122 vs origin/main: 150 findings (7 duplicated fragments). Open PRs of this run: #10198 (main), #10199 (feature/refactoring), .github#1156 (gate fix).
+
+## 2026-12-21T12:01:10Z cb-5 (sonnet), app-dossiq (short)
+- Unblock: no open non-draft PR conflicts except #10168 (dirty, already WITHDRAWN by cc-7). #10197/#10199 clean; #10198/#10170/#10150/#10192 blocked on required checks only.
+- Nothing new worked: no goal-1 fix beyond #10198, goal 4 gate-122 parameter work (see cb-8 notes) not started.
