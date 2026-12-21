@@ -409,3 +409,21 @@
 - Unit tests without composer: phpunit-10.5.phar + bootstrap (NC 3rdparty/autoload.php + PSR-4 OCP/NCU/OCA\OpenRegister->/home/user/openregister/lib/OCA\Learniq). phpcs/phpmd: mini composer in a scratch dir (coding-standard, hydra-gates, phpcsextra, phpcs ^4, phpmd; --prefer-source ~3 min), symlink vendor/conduction/hydra-gates into the clone for phpcs.xml, remove after.
 - Next perf: lever (a) (the pass runs twice per counts request), then timetable/mine (292 ms, teacher).
 - 2026-12-21T12:53Z cc-8: pushed a912afe onto learniq#3544: timetable rooms in one ids read (TimetableRoomReads), timetable/mine 362 -> ~320 ms, 103 -> 73 queries, byte-identical. PR body has sections 3 and 4. Open timetable item in PERF-HANDOFF: sessionsForCohorts has no date window (the big one, ~200 ms), lesson notes per cohort.
+
+## 2026-12-21T13:34:42Z cb-1 (sonnet) perf-learniq
+- learniq#3546 (feature/perf-learniq-timetable-window-cb1 -> feature/performance, non-draft): LocalSessionTimetableSource::sessionsForCohorts adds startsAt lt <window end> to the query (start side left to callers: overlap rule). Timetabling unit tests 98 green, mutation-checked. Not measured live.
+- Setup in 30 s: bash ~/st/bin/composer-cloud.sh /home/user/learniq (absolute path), then vendor/bin/phpunit -c phpunit.xml --no-coverage tests/Unit/Timetabling.
+- Next: today/counts pass runs twice per request (lever a); lesson notes per cohort in timetable/mine.
+
+## 2026-12-21T13:42:17Z rn-2 (sonnet) app-learniq, goal 4
+- learniq#3545 (feature/sig-units-learniq-rn2-1221, non-draft): +3 units split: ReportSubjectGradeRows::rowsFor (mutation-checked), TodayCountFacts::insufficientPerYear (found an untested first-group-wins rule, test added, mutation-checked), CourseEvaluationAnswerService::openEntry (mutant on instrumentKind survived: existing test does not assert it). Stray branch feature/sig-units-learniq-rn2-1221b equals the same head, delete it.
+- Main reds seen: Hydra Gates (hydra-gates-ref pin lacks a path, workflow-sync #3524), Quality Report, Security composer (#3539). Not touched.
+- Next ccn-17 units: ContactHoursService::given, ParentMessages::row, FollowUpFacts::mentorTalksClosing, ExamFacts::resultsPerSitting.
+
+## 2026-12-21T13:48:21Z cb-3 (sonnet) perf-learniq
+- learniq#3547 (feature/perf-learniq-counts-once-cb3 -> feature/performance, non-draft): lessons-cancelled-today tile reads cohorts+lessons only via FirstTodayReader::sessionsTodayWithCancelled (no second recordsOf/reportsOn pass for head/team-lead counts). Unit 253 green, mutation-checked. Not measured live. Note: learniq is not in the routine's repo scope; add_repo(push) was needed.
+- Next: droppedGroupsToday and FirstTodayHeadReads still use full groupsToday(withCancelled) (marks/reports read); timetable/mine lesson notes per cohort.
+
+## 2026-12-21T13:57:47Z cc-4 (sonnet) perf-learniq
+- learniq#3548 (feature/perf-learniq-dropped-reads-cc4 -> feature/performance, non-draft): droppedGroupsToday reads no marks/reports (groupsToday withMarks flag). Unit Today 254 green, mutation-checked. Not measured live.
+- Next: timetable/mine lesson notes per cohort; FirstTodayHeadReads group-day still full groupsToday.
