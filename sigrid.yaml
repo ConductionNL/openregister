@@ -3625,6 +3625,8 @@ components:
       - ".*/lib/Controller/Support/HybridSearchDiagnostics[.]php"
       - ".*/lib/Listener/(UniqueHintDeclarationCheckListener)[.]php"
       - ".*/lib/Search/FileHitSearch[.]php"
+      - ".*/lib/Search/FlowTaskEntries[.]php"
+      - ".*/lib/Search/FlowTaskInboxQuery[.]php"
       - ".*/lib/Search/ObjectsChunkSearch[.]php"
       - ".*/lib/Search/ObjectsFileArm[.]php"
       - ".*/lib/Search/ObjectsProvider[.]php"

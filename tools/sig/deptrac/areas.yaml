@@ -7206,6 +7206,10 @@ deptrac:
         - type: directory
           value: 'lib/Search/FileHitSearch[.]php$'
         - type: directory
+          value: 'lib/Search/FlowTaskEntries[.]php$'
+        - type: directory
+          value: 'lib/Search/FlowTaskInboxQuery[.]php$'
+        - type: directory
           value: 'lib/Search/ObjectsChunkSearch[.]php$'
         - type: directory
           value: 'lib/Search/ObjectsFileArm[.]php$'
