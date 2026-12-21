@@ -142,6 +142,7 @@ process that worked, and SHALL be reported as such to every caller.
 - **WHEN** a new sequence is opened for the same object and template
 - **THEN** the rejected sequence and its decisions MUST still be readable
 - **AND** the two sequences MUST be distinguishable by their open time
+- @e2e exclude sequence state with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testANewAttemptDoesNotEraseTheRejectedOne
 
 ### Requirement: The role performer survives as a group performer with single-role routing
 
@@ -181,6 +182,7 @@ system identity, and the sequence SHALL NOT auto-advance past it.
 - **WHEN** the sequence is inspected
 - **THEN** the task MUST be unassigned in the pool
 - **AND** the sequence MUST NOT advance past that position
+- @e2e exclude sequence state with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testAnEmptyRoleAssignsNobodyAndAdvancesNothing
 
 ### Requirement: The chain and step runtime is removed, and a migrated approval cannot be decided twice
 
