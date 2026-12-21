@@ -95,7 +95,7 @@ class ObjectServiceLockAndTableDeleteFacadeTest extends TestCase {
 		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->with(SchemaTeardownInterface::class)->willReturn($deletion);
 
-		$result = $this->service($this->createMock(LockHandler::class), $container)->deleteObjectsOfTable(new RegisterSchemaRef(7, 42), true);
+		$result = $this->service($this->createMock(LockHandler::class), $container)->hardDeleteObjectsOfTable(new RegisterSchemaRef(7, 42));
 
 		$this->assertSame(['deleted_count' => 1, 'deleted_uuids' => ['u'], 'schema_id' => 42], $result);
 	}

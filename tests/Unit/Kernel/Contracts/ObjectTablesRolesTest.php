@@ -61,7 +61,7 @@ final class ObjectTablesRolesTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(15, $declared);
+		$this->assertCount(16, $declared);
 		$this->assertSame($declared, array_values(array_unique($declared)));
 	}
 }

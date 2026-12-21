@@ -698,10 +698,26 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 		// Snapshot BEFORE deleting: the mapper primitive returns only a count, so the
 		// pre-deletion state has to be captured here or it is unrecoverable.
 		$deletedUuids = $this->auditObjectsBeforeDeletion(run: $run, schema: $schema);
-		$deletedCount = $this->stores->tables->deleteAllIn(table: new RegisterSchema(register: $register, schema: $schema), hardDelete: $run->hardDelete);
+		$deletedCount = $this->emptyTable(table: new RegisterSchema(register: $register, schema: $schema), hardDelete: $run->hardDelete);
 
 		return ['deleted_count' => $deletedCount, 'deleted_uuids' => $deletedUuids];
 	}//end deleteObjectsOfPair()
+
+	/**
+	 * Empty one table the way the run asks: remove its rows, or mark them deleted.
+	 *
+	 * @param RegisterSchema $table      The register and schema whose table to empty.
+	 * @param bool           $hardDelete Remove the rows instead of marking them deleted.
+	 *
+	 * @return int The number of objects deleted.
+	 */
+	private function emptyTable(RegisterSchema $table, bool $hardDelete): int {
+		if ($hardDelete === true) {
+			return $this->stores->tables->hardDeleteAllIn(table: $table);
+		}
+
+		return $this->stores->tables->softDeleteAllIn(table: $table);
+	}//end emptyTable()
 
 	/**
 	 * Write one hash-chained audit entry per object, capturing its full pre-delete state.

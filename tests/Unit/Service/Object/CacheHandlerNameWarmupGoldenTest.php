@@ -184,7 +184,7 @@ class CacheHandlerNameWarmupGoldenTest extends TestCase {
 				$handler = $this->handler(['findAll' => $objects, 'noMagic' => true, 'readable' => [self::UUID_A]]);
 				$first = $handler->getAllObjectNames();
 				$second = $handler->getAllObjectNames();
-				$forced = $handler->getAllObjectNames(true);
+				$forced = $handler->getAllObjectNamesAfterWarmup();
 				return [$first, $second, $forced, $handler->getStats()['name_warmups']];
 			},
 		];
