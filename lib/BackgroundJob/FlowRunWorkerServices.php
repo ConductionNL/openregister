@@ -57,6 +57,8 @@ final class FlowRunWorkerServices {
 	 * @param int    $default The value when the key is unset.
 	 *
 	 * @return int
+	 *
+	 * @spec openspec/specs/flow-runs/spec.md
 	 */
 	public function intSetting(string $key, int $default): int {
 		return (int)$this->appConfig->getValueString(

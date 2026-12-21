@@ -69,6 +69,8 @@ final class ShippedDescriptorFiles {
 	 * @param string $appId The app to scan.
 	 *
 	 * @return array<int, array{file: string, data: array<string, mixed>, registers: array<string, mixed>}> Descriptors found.
+	 *
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function forApp(string $appId): array {
 		$found = [];
@@ -89,6 +91,8 @@ final class ShippedDescriptorFiles {
 	 * @param bool            $mock     True for the mock descriptor, false for the real one.
 	 *
 	 * @return array<string, mixed>|null The descriptor, or null when none declares the slug.
+	 *
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function declaring(ShippedRegister $register, bool $mock): ?array {
 		foreach ($this->forApp(appId: $register->appId) as $descriptor) {
