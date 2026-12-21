@@ -315,4 +315,19 @@ class FilinqPolicyImporter {
 
 		return true;
 	}//end sameRule()
+	/**
+	 * The term rule a filinq object becomes, or null when it has no usable match rule.
+	 *
+	 * Delegates to {@see FilinqPolicyRule::ruleFor()}.
+	 *
+	 * @param array<string, mixed> $row  The filinq object.
+	 * @param string               $list 'always' for a prohibition, 'never' for a standing consent.
+	 *
+	 * @return array<string, mixed>|null The rule.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
+	 */
+	public static function ruleFor(array $row, string $list): ?array {
+		return (new FilinqPolicyRule())->ruleFor(row: $row, list: $list);
+	}//end ruleFor()
 }//end class
