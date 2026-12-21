@@ -48,7 +48,8 @@ final class TimeTrackerLinkServiceResolveMapperTest extends TestCase {
 			new LinkServiceRuntime($apps, $this->createMock(IUserSession::class), $logger)
 		);
 
-		return (new \ReflectionMethod(TimeTrackerLinkService::class, 'resolveMapper'))->invoke($service, $class);
+		$entries = (new \ReflectionProperty(TimeTrackerLinkService::class, 'entries'))->getValue($service);
+		return $entries->mapper($class);
 	}//end resolve()
 
 	/**
