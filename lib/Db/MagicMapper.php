@@ -12246,32 +12246,58 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		foreach (array_chunk($wanted, self::CATALOGUE_PRIME_CHUNK, true) as $chunk) {
-			try {
-				if ($this->db->getDatabasePlatform() instanceof SqlitePlatform) {
-					return;
-				}
-
-				$columns = $this->readCatalogueColumns(fullTableNames: array_keys($chunk));
-			} catch (\Throwable $e) {
-				// The one-table path still answers every question; it only costs more queries.
-				$this->logger->debug(
-					message: '[MagicMapper] Batched catalogue read failed, reading tables one by one',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-				);
+			if ($this->primeCatalogueChunk(chunk: $chunk) === false) {
 				return;
-			}
-
-			foreach ($columns as $fullTableNameLower => $tableColumns) {
-				if (isset($chunk[$fullTableNameLower]) === false) {
-					continue;
-				}
-
-				self::$columnExistsCache[$fullTableNameLower] = $tableColumns['names'];
-				self::$columnTypeCache[$fullTableNameLower]   = $tableColumns['types'];
-				$this->tableExistsMemo[$chunk[$fullTableNameLower]] = true;
 			}
 		}
 	}//end primeTableCatalogue()
+
+	/**
+	 * Read one chunk of tables from the catalogue and record what it returns.
+	 *
+	 * @param array<string, string> $chunk Lower-cased full table name => unprefixed name.
+	 *
+	 * @return bool False when priming should stop (SQLite, or the batched read failed).
+	 */
+	private function primeCatalogueChunk(array $chunk): bool {
+		try {
+			if ($this->db->getDatabasePlatform() instanceof SqlitePlatform) {
+				return false;
+			}
+
+			$columns = $this->readCatalogueColumns(fullTableNames: array_keys($chunk));
+		} catch (\Throwable $e) {
+			// The one-table path still answers every question; it only costs more queries.
+			$this->logger->debug(
+				message: '[MagicMapper] Batched catalogue read failed, reading tables one by one',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+			return false;
+		}
+
+		$this->recordCatalogueColumns(columns: $columns, chunk: $chunk);
+		return true;
+	}//end primeCatalogueChunk()
+
+	/**
+	 * Cache the columns of every chunk table the catalogue read returned.
+	 *
+	 * @param array<string, array{names: array, types: array}> $columns The read result per table.
+	 * @param array<string, string>                            $chunk   Lower-cased full table name => unprefixed name.
+	 *
+	 * @return void
+	 */
+	private function recordCatalogueColumns(array $columns, array $chunk): void {
+		foreach ($columns as $fullTableNameLower => $tableColumns) {
+			if (isset($chunk[$fullTableNameLower]) === false) {
+				continue;
+			}
+
+			self::$columnExistsCache[$fullTableNameLower]       = $tableColumns['names'];
+			self::$columnTypeCache[$fullTableNameLower]         = $tableColumns['types'];
+			$this->tableExistsMemo[$chunk[$fullTableNameLower]] = true;
+		}
+	}//end recordCatalogueColumns()
 
 	/**
 	 * The tables whose columns or existence this request has not read yet.
@@ -13003,39 +13029,59 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function findBySchemaListed(int $schemaId, ListQuery $listing): array {
-		$limit  = $listing->limitOrNull();
-		$offset = $listing->offset;
-		$filter = $listing->filters;
-
 		// The register+schema pairs of this schema, filtered by the catalog query.
 		$results = [];
 
 		foreach ($this->getRegisterSchemaPairsForSchema(schemaId: $schemaId) as $pair) {
-			try {
-				$register = $this->registerMapper->find($pair['registerId'], _multitenancy: false, _rbac: false);
-				$schema = $this->schemaMapper->find($pair['schemaId'], _multitenancy: false, _rbac: false);
-
-				$entities = $this->findAllInRegisterSchemaTable(
-					table: new RegisterSchema(register: $register, schema: $schema),
-					listing: new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: $filter)
-				);
-				$results = array_merge($results, $entities);
-			} catch (\Exception $e) {
-				$this->logger->warning(
-					message: '[MagicMapper] Failed to search table for findBySchema',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'registerId' => $pair['registerId'],
-						'schemaId' => $pair['schemaId'],
-						'error' => $e->getMessage(),
-					]
-				);
-			}//end try
-		}//end foreach
+			$results = array_merge($results, $this->entitiesOfPair(pair: $pair, listing: $listing));
+		}
 
 		return $results;
 	}//end findBySchemaListed()
+
+	/**
+	 * The objects of one register+schema pair, or none when its table cannot be read.
+	 *
+	 * @param array{registerId: int, schemaId: int} $pair    The register and schema ids.
+	 * @param ListQuery                              $listing The limit, offset and filters.
+	 *
+	 * @return array<int, \OCA\OpenRegister\Db\ObjectEntity> The objects.
+	 */
+	private function entitiesOfPair(array $pair, ListQuery $listing): array {
+		try {
+			$register = $this->registerMapper->find($pair['registerId'], _multitenancy: false, _rbac: false);
+			$schema   = $this->schemaMapper->find($pair['schemaId'], _multitenancy: false, _rbac: false);
+
+			return $this->findAllInRegisterSchemaTable(
+				table: new RegisterSchema(register: $register, schema: $schema),
+				listing: new ListQuery(limit: ($listing->limitOrNull() ?? ListQuery::UNBOUNDED), offset: $listing->offset, filters: $listing->filters)
+			);
+		} catch (\Exception $e) {
+			$this->logPairFailure(pair: $pair, error: $e->getMessage());
+			return [];
+		}
+	}//end entitiesOfPair()
+
+	/**
+	 * Log a register+schema pair whose table could not be searched.
+	 *
+	 * @param array{registerId: int, schemaId: int} $pair  The register and schema ids.
+	 * @param string                                 $error The failure message.
+	 *
+	 * @return void
+	 */
+	private function logPairFailure(array $pair, string $error): void {
+		$this->logger->warning(
+			message: '[MagicMapper] Failed to search table for findBySchema',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'registerId' => $pair['registerId'],
+				'schemaId' => $pair['schemaId'],
+				'error' => $error,
+			]
+		);
+	}//end logPairFailure()
 
 	/**
 	 * Insert a new object entity with event dispatching.
