@@ -20,18 +20,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
-use DateTime;
-use Exception;
-use OCA\OpenRegister\Files\Db\File as OrFile;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Service\FileHandlerSupportInterface;
 use OCP\Files\InvalidPathException;
 use OCP\Files\Lock\ILockManager;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;
-use OCP\IUserSession;
 use OCP\Lock\LockedException;
-use Psr\Log\LoggerInterface;
 
 /**
  * Handles file formatting and filtering operations.
@@ -80,18 +75,18 @@ class FileFormattingHandler {
 	private readonly FileListFilter $listFilter;
 
 	/**
-	 * Session used to gate lock fields for authenticated callers only.
+	 * The user session and logger.
 	 *
-	 * @var IUserSession
+	 * @var FileSession
 	 */
-	private readonly IUserSession $userSession;
+	private readonly FileSession $session;
 
 	/**
-	 * Logger for logging operations.
+	 * Adds the OpenRegister-side file row (description, publication, labels, download count, lock).
 	 *
-	 * @var LoggerInterface
+	 * @var FileOrMetadata
 	 */
-	private readonly LoggerInterface $logger;
+	private readonly FileOrMetadata $orMetadata;
 
 	/**
 	 * Constructor for FileFormattingHandler.
@@ -110,8 +105,8 @@ class FileFormattingHandler {
 		private readonly ?FileMapperInterface $fileMapper = null,
 		private readonly ?PublishedDigestReader $publishedDigests = null,
 	) {
-		$this->userSession = $session->userSession;
-		$this->logger = $session->logger;
+		$this->session = $session;
+		$this->orMetadata = new FileOrMetadata(fileMapper: $fileMapper, session: $session);
 		$this->lockEnvelope = new FileLockEnvelope(lockManager: $lockManager, logger: $session->logger);
 		$this->listFilter = new FileListFilter();
 	}//end __construct()
@@ -148,19 +143,20 @@ class FileFormattingHandler {
 	 *
 	 * @return (float|int|null|string[])[]
 	 *
-	 * @throws Exception If formatting fails.
+	 * @throws InvalidPathException If the file path is invalid.
+	 * @throws NotFoundException If the file is not found.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function formatFile(Node $file): array {
 		$metadata = $this->baseMetadata(file: $file);
-		if ($this->userSession->getUser() !== null) {
+		if ($this->session->userSession->getUser() !== null) {
 			$metadata = $this->withLock(fileId: (int)$file->getId(), metadata: $metadata);
 		}
 
 		if ($this->fileMapper !== null) {
-			$metadata = $this->withOrMetadata(file: $file, metadata: $metadata);
+			$metadata = $this->orMetadata->withOrMetadata(file: $file, metadata: $metadata);
 		}
 
 		$metadata = $this->withLabelFields(metadata: $metadata);
@@ -221,7 +217,7 @@ class FileFormattingHandler {
 	 * @return list<array<string, mixed>> The formatted files and stubs.
 	 */
 	private function formatEach(array $files): array {
-		$isAuthenticated = $this->userSession->getUser() !== null;
+		$isAuthenticated = $this->session->userSession->getUser() !== null;
 		$formattedFiles = [];
 		foreach ($files as $file) {
 			$formattedFiles[] = $this->formatOrStub(file: $file, isAuthenticated: $isAuthenticated);
@@ -265,8 +261,8 @@ class FileFormattingHandler {
 		$identity = ['id' => $file->getId(), 'path' => $file->getPath(), 'title' => $file->getName()];
 
 		return $identity + $this->shareUrls(file: $file) + $this->nodeProperties(file: $file) + self::UNPUBLISHED + [
-			'created' => (new DateTime())->setTimestamp($file->getCreationTime())->format('c'),
-			'modified' => (new DateTime())->setTimestamp($file->getUploadTime())->format('c'),
+			'created' => date('c', $file->getCreationTime()),
+			'modified' => date('c', $file->getUploadTime()),
 			'labels' => $this->fileService->getFileTags((string)$file->getId()),
 		];
 	}//end baseMetadata()
@@ -327,114 +323,6 @@ class FileFormattingHandler {
 
 		return $metadata;
 	}//end withLock()
-
-	/**
-	 * Add the OR-side row's metadata, when a row exists for the file. A failed
-	 * lookup is logged and leaves the metadata as it was.
-	 *
-	 * @param Node                 $file     The file node.
-	 * @param array<string, mixed> $metadata The metadata so far.
-	 *
-	 * @return array<string, mixed> The metadata, enriched from the row.
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 */
-	private function withOrMetadata(Node $file, array $metadata): array {
-		try {
-			$orFile = $this->fileMapper?->findByFileId(fileId: (int)$file->getId());
-			if ($orFile !== null) {
-				$metadata = $this->applyOrFile(orFile: $orFile, metadata: $metadata);
-			}
-		} catch (\Throwable $e) {
-			$this->logOrLookupFailure(fileId: (int)$file->getId(), error: $e);
-		}
-
-		return $metadata;
-	}//end withOrMetadata()
-
-	/**
-	 * Log a failed OR-side metadata lookup.
-	 *
-	 * @param int        $fileId The file id.
-	 * @param \Throwable $error  The failure.
-	 *
-	 * @return void
-	 */
-	private function logOrLookupFailure(int $fileId, \Throwable $error): void {
-		$this->logger->warning(
-			message: '[FileFormattingHandler] OR-side metadata lookup failed; continuing without enrichment',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId, 'error' => $error->getMessage()]
-		);
-	}//end logOrLookupFailure()
-
-	/**
-	 * Copy an OR-side row onto the metadata.
-	 *
-	 * Description, category, OR-managed labels and the publication window are
-	 * public-safe. The download count and the OR-side lock, which operators can
-	 * persist beside the NC lock state, are for authenticated callers only.
-	 *
-	 * @param OrFile               $orFile   The OR-side row.
-	 * @param array<string, mixed> $metadata The metadata so far.
-	 *
-	 * @return array<string, mixed> The metadata with the row's fields.
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 */
-	private function applyOrFile(OrFile $orFile, array $metadata): array {
-		$metadata = $this->withPublicOrFields(orFile: $orFile, metadata: $metadata);
-		if ($this->userSession->getUser() === null) {
-			return $metadata;
-		}
-
-		return $this->withAuthenticatedOrFields(orFile: $orFile, metadata: $metadata);
-	}//end applyOrFile()
-
-	/**
-	 * The row's public-safe fields: description, category, publication window,
-	 * and the OR-managed labels joined to the tag-backed labels, de-duplicated.
-	 *
-	 * @param OrFile               $orFile   The OR-side row.
-	 * @param array<string, mixed> $metadata The metadata so far.
-	 *
-	 * @return array<string, mixed> The metadata with the public fields.
-	 */
-	private function withPublicOrFields(OrFile $orFile, array $metadata): array {
-		$metadata['description'] = $orFile->getDescription();
-		$metadata['category'] = $orFile->getCategory();
-		$metadata['published'] = $orFile->getPublished()?->format('c');
-		$metadata['depublished'] = $orFile->getDepublished()?->format('c');
-		$metadata['isPublished'] = $orFile->isPublishedAt();
-
-		$orLabels = ($orFile->getLabels() ?? []);
-		if (empty($orLabels) === false) {
-			$metadata['labels'] = array_values(array_unique(array_merge($metadata['labels'], $orLabels)));
-		}
-
-		return $metadata;
-	}//end withPublicOrFields()
-
-	/**
-	 * The row's fields for authenticated callers: the download count and the
-	 * OR-side lock.
-	 *
-	 * @param OrFile               $orFile   The OR-side row.
-	 * @param array<string, mixed> $metadata The metadata so far.
-	 *
-	 * @return array<string, mixed> The metadata with those fields.
-	 */
-	private function withAuthenticatedOrFields(OrFile $orFile, array $metadata): array {
-		$metadata['downloadCount'] = $orFile->getDownloadCount();
-		if ($orFile->getLockedBy() !== null) {
-			$metadata['orLock'] = [
-				'lockedBy' => $orFile->getLockedBy(),
-				'lockedAt' => $orFile->getLockedAt()?->format('c'),
-				'lockExpires' => $orFile->getLockExpires()?->format('c'),
-			];
-		}
-
-		return $metadata;
-	}//end withAuthenticatedOrFields()
 
 	/**
 	 * Turn `key:value` labels into metadata fields.
@@ -542,7 +430,7 @@ class FileFormattingHandler {
 		$fileId = $stub['id'];
 		$name = $stub['title'];
 		$lock = ($stub['lock'] ?? null);
-		$this->logger->info(
+		$this->session->logger->info(
 			message: "[FileFormattingHandler] formatFiles: file {$name} (ID: {$fileId}) is locked, emitting stub entry",
 			context: [
 				'file' => __FILE__, 'line' => __LINE__, 'app' => 'openregister',

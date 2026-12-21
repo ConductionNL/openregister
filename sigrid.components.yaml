@@ -3562,6 +3562,7 @@ components:
       - ".*/lib/Service/File/FileContentHandlers[.]php"
       - ".*/lib/Service/File/FileFolderHandlers[.]php"
       - ".*/lib/Service/File/FileFormattingHandler[.]php"
+      - ".*/lib/Service/File/FileOrMetadata[.]php"
       - ".*/lib/Service/File/FileHistoryHandlers[.]php"
       - ".*/lib/Service/File/FileLifecycleHandlers[.]php"
       - ".*/lib/Service/File/FileListFilter[.]php"

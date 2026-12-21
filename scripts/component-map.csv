@@ -2594,6 +2594,7 @@ Service/File/ExecutableContentDetector.php,141,Service,Service,Service/File/Exec
 Service/File/FileBatchHandler.php,102,Service,Service,Service/File/FileBatchHandler.php,0,274,Files
 Service/File/FileChecksum.php,,Service,,,,,Files
 Service/File/FileFormattingHandler.php,346,Service,Service,Service/File/FileFormattingHandler.php,0,61,Files
+Service/File/FileOrMetadata.php,60,Service,Service,Service/File/FileOrMetadata.php,0,,Files
 Service/File/FileLockHandler.php,162,Service,Service,Service/File/FileLockHandler.php,0,166,Files
 Service/File/FilePreviewHandler.php,39,Service,Service,Service/File/FilePreviewHandler.php,0,386,Files
 Service/File/FilePropertyRules.php,44,Service,Service,Service/File/FilePropertyRules.php,0,407,Kernel
