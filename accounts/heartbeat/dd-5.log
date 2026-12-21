@@ -20,3 +20,5 @@
 2026-12-21T08:52:25Z dd-5 end portal-boards-commonground-1220 portaliq#4868 draft (PtInvoices own columns)
 - 2026-12-21T08:52:25Z dd-5 run-end ~45m reason:other: see COORDINATOR-QUEUE lanes:portal-boards-commonground-1220
 2026-12-21T09:41:49Z dd-5 start
+2026-12-21T10:16:25Z dd-5 end app-hermiq green:yes scenarios:n/a perf:0 sig:31 units (hermiq#2526); promo #2521 unblocked
+- 2026-12-21T10:16:25Z dd-5 run-end 37m reason:context-full lanes:app-hermiq

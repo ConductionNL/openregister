@@ -355,3 +355,13 @@
 - NOTE: feature/refactoring and main differ in SupportRequestSubmitHandler (refactoring already split it): branch SIG work from feature/refactoring, not main.
 - SETUP: /tmp/mini composer (phpunit, ocp, vobject, opis, console, phpcs, phpmd) with autoload OCA\Learniq -> the clone's lib (check which clone: ~ is /root here); ln -s /tmp/mini/vendor vendor; phpunit -c phpunit-unit.xml; then require conduction/coding-standard conduction/hydra-gates for phpcs.xml/phpmd.xml.
 - Next: units left NLOC>33 in classes at the ceiling: GroupDayToday::row, GradeRollupHandler (3), ReviewToday::rows (class 61), EmployerBookingFacts::derive (7 params), FirstTodayService::reviewFor. Goal 2 (293 uncovered) still needs a stack.
+
+## 2026-12-21T10:06:20Z rn-8 (opus) perf-learniq
+- learniq#3538 (cc-6's branch feature/perf-learniq-planner-today-batch -> feature/performance) now carries 3 perf fixes, READY in the queue: planner today batch (measured 446/453 -> 314/334 ms), exam-registrations/today expiresAt range + paging (382/371 -> 310/307 ms; also fixes a certificate past the 500 cap missing from the expiring list), compliance roll-up coverage evidence read once (departments 4.7 s -> ~1.1-1.4 s, coverage-by-regulation 4.0 s -> ~0.6-0.7 s, byte-identical).
+- Route scan (79 parameterless GETs, NC 35 refstack, corporate example set): only the two compliance routes were far over the api/settings baseline; the rest within ~100 ms.
+- Next perf: ComplianceRollupService::learnerFigures() scans every credential per learner; index by owner key. Many CourseDayRows::many() reads cap at 500 without paging (correctness risk on big schemas).
+- SETUP: refstack from tar of /opt/nextcloud-35 (~3 min incl. tar), OR release asset via gh api, learniq rsync (no js needed for API timing), occ learniq:setup --segment=corporate + example-set:load corporate (4.5 min). /tmp/mini composer with phpcs/phpmd/coding-standard 6 min, + hydra-gates 10 s.
+
+## 2026-12-21T10:07:48Z rn-4 (sonnet), app-learniq short pass
+- Goal 1: main 8ca920d no failed check (9 queued); only #3521 promotion dirty (coordinator owned).
+- Goal 2 (293 uncovered, mostly portal-contribution 64 and dashboard 32, Playwright): checked the non-browser looking ones, none linkable: nextcloud-app 'All menu icons are monochrome' is drift (menu icons are now MDI names such as Sitemap, not icon-* classes); 'The known list shrinks with the fix' is drift (KNOWN_UNDECLARED is empty, spec says six remaining); example-sets 'A theme an administrator chose is kept' is only partly asserted by ExamplePortalProvisionerTest::testAnExistingPortalKeepsItsChoicesAndGetsWhatIsEmpty (theme kept; the 'nothing is written' half is not). Needs a spec owner decision or a stack.
