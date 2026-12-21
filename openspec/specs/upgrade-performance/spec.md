@@ -131,6 +131,7 @@ on an encrypted property is refused as before.
 - **GIVEN** a schema with an encrypted property `title` among the searched tables
 - **WHEN** a caller searches `GET /api/objects?_search=e&title=x`
 - **THEN** the per-table count SHALL run first and refuse the filter, as before
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperSearchObjectsPaginatedTest.php::testAFilterOnAnEncryptedPropertyIsStillRefusedBeforeTheSearch (phpunit)
 
 #### Scenario: the total of a search over 32 tables
 - **GIVEN** 32 magic tables a caller may read
