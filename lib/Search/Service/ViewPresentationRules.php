@@ -242,30 +242,31 @@ final class ViewPresentationRules {
 			throw new InvalidArgumentException('Presentation ' . $path . ' must be a list of property names');
 		}
 
-		$properties = $this->viewSchema(check: $check, label: $path)->getProperties();
-		foreach ($fields as $field) {
-			self::assertListedProperty(field: $field, properties: $properties, path: $path);
+		$unknown = self::firstUnknown(fields: $fields, properties: $this->viewSchema(check: $check, label: $path)->getProperties());
+		if ($unknown !== []) {
+			throw new InvalidArgumentException(
+				'Presentation ' . $path . ' "' . (string)json_encode($unknown[0]) . '" is not a property of the view\'s schema'
+			);
 		}
 	}//end assertOptionalPropertyList()
 
 	/**
-	 * One entry of a field list must name a property of the view's schema.
+	 * The first listed entry that does not name one of the schema's properties.
 	 *
-	 * @param mixed                $field      The listed entry
+	 * @param array<int, mixed>    $fields     The listed entries
 	 * @param array<string, mixed> $properties The schema's properties
-	 * @param string               $path       The list's dotted path, also its label in the error message
 	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException If the entry is not one of the properties
+	 * @return array<int, mixed> That entry alone, or an empty list when every entry is a property
 	 */
-	private static function assertListedProperty(mixed $field, array $properties, string $path): void {
-		if (is_string($field) === false || array_key_exists($field, $properties) === false) {
-			throw new InvalidArgumentException(
-				'Presentation ' . $path . ' "' . (string)json_encode($field) . '" is not a property of the view\'s schema'
-			);
+	private static function firstUnknown(array $fields, array $properties): array {
+		foreach ($fields as $field) {
+			if (is_string($field) === false || array_key_exists($field, $properties) === false) {
+				return [$field];
+			}
 		}
-	}//end assertListedProperty()
+
+		return [];
+	}//end firstUnknown()
 
 	/**
 	 * Whether a schema property holds a file or an image: type `file`, a list of files, or format `image`.
