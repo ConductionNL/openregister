@@ -243,6 +243,7 @@ Each object deleted via CASCADE referential integrity MUST produce its own Audit
   - `changed.cascadeContext.triggerSchema`: slug of the `person` schema
   - `changed.cascadeContext.property`: `assignee`
   - `user`: the user who initiated the original person deletion
+- @e2e exclude audit-row logic with no screen of its own; asserted by phpunit:Db\AuditTrailMapperBulkTest::testASingleCascadeRowNamesTheTriggerThePropertyAndTheDeleter and phpunit:Service\Object\ReferentialIntegrityBatchCascadeTest::testBatchedCascadeResolvesSoftDeletesAndAuditsOnce
 
 #### Scenario: Chain cascade deletion across multiple levels
 - **GIVEN** person -> order (CASCADE) -> order-line (CASCADE)

@@ -204,6 +204,55 @@ class AuditTrailMapperBulkTest extends TestCase {
 		);
 	}//end testBuildAuditTrailFoldsCascadeContextIntoChangedColumn()
 
+	/**
+	 * Single cascade deletion: the row written for order-1 when person-1 is
+	 * deleted carries action cascade_delete, order-1's uuid, triggeredBy
+	 * referential_integrity, the cascade context naming person-1, the person
+	 * schema slug and the assignee property, and the user who started the
+	 * person deletion (the session user of that request). The service half,
+	 * that a cascade hands exactly this action and context to buildEntry, is
+	 * ReferentialIntegrityBatchCascadeTest::testBatchedCascadeResolvesSoftDeletesAndAuditsOnce.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-single-cascade-deletion
+	 */
+	public function testASingleCascadeRowNamesTheTriggerThePropertyAndTheDeleter(): void {
+		$alice = $this->createMock(\OCP\IUser::class);
+		$alice->method('getUID')->willReturn('alice');
+		$alice->method('getDisplayName')->willReturn('Alice de Vries');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($alice);
+		$request = $this->createMock(IRequest::class);
+		$request->method('getId')->willReturn('req-1');
+		$mapper = new AuditTrailMapper(
+			$this->db,
+			new AuditTrailMapperServices($this->container, $this->createMock(LoggerInterface::class), $session, $request)
+		);
+
+		$trail = $mapper->buildEntry(change: new AuditedChange(
+			old: $this->makeObject('order-1'),
+			new: null,
+			action: 'referential_integrity.cascade_delete',
+			details: new AuditedChangeDetails(cascadeContext: [
+				'triggerObject' => 'person-1',
+				'triggerSchema' => 'person',
+				'action_type' => 'referential_integrity.cascade_delete',
+				'property' => 'assignee',
+			])
+		));
+
+		$this->assertSame('referential_integrity.cascade_delete', $trail->getAction());
+		$this->assertSame('order-1', $trail->getObjectUuid());
+		$changed = $trail->getChanged();
+		$this->assertSame('referential_integrity', $changed['triggeredBy']);
+		$this->assertSame('person-1', $changed['cascadeContext']['triggerObject']);
+		$this->assertSame('person', $changed['cascadeContext']['triggerSchema']);
+		$this->assertSame('assignee', $changed['cascadeContext']['property']);
+		$this->assertSame('alice', $trail->getUser());
+		$this->assertSame('Alice de Vries', $trail->getUserName());
+	}//end testASingleCascadeRowNamesTheTriggerThePropertyAndTheDeleter()
+
 	public function testBuildAuditTrailCascadeContextDefaultsMissingKeys(): void {
 		$trail = $this->mapper->buildEntry(change: new AuditedChange(
 			old: $this->makeObject('obj-3'),
