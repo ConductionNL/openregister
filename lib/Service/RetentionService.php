@@ -42,10 +42,12 @@ use OCA\OpenRegister\Service\Archival\CategoryChange;
 use OCA\OpenRegister\Service\Archival\DestructionListDraft;
 use OCA\OpenRegister\Service\Archival\DestructionListTally;
 use OCA\OpenRegister\Service\Archival\RetentionBlockRules;
+use OCA\OpenRegister\Service\Archival\RetentionDefaults;
+use OCA\OpenRegister\Service\Archival\DisposalStateRules;
+use OCA\OpenRegister\Service\Archival\RetentionActor;
 use OCA\OpenRegister\Service\Archival\PendingDestructionLists;
 use DateTime;
 use Exception;
-use OCA\OpenRegister\Service\Archival\HoldStamp;
 use OCA\OpenRegister\Service\Archival\LegalHoldLedger;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -56,7 +58,6 @@ use OCA\OpenRegister\Service\Archival\ActionDateFollower;
 use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
 use OCA\OpenRegister\Service\Archival\CategoryDeclaration;
 use OCA\OpenRegister\Service\Archival\ClassificationOverride;
-use OCA\OpenRegister\Service\Archival\RecordState;
 use OCA\OpenRegister\Service\Archival\RetentionRowScanner;
 use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
 use OCP\IUserSession;
@@ -84,17 +85,11 @@ class RetentionService implements RetentionServiceInterface {
 	public const REFUSAL_NOT_NOMINATED = RetentionBlockRules::REFUSAL_NOT_NOMINATED;
 	public const REFUSAL_NOT_LIVE = RetentionBlockRules::REFUSAL_NOT_LIVE;
 	public const REFUSAL_NOT_DUE = RetentionBlockRules::REFUSAL_NOT_DUE;
-	public const REFUSAL_FROZEN = 'record_frozen';
-	public const REFUSAL_LEGAL_HOLD = 'legal_hold';
-	public const REFUSAL_ALREADY_LISTED = 'already_on_a_list';
+	public const REFUSAL_FROZEN = DisposalStateRules::REFUSAL_FROZEN;
+	public const REFUSAL_LEGAL_HOLD = DisposalStateRules::REFUSAL_LEGAL_HOLD;
+	public const REFUSAL_ALREADY_LISTED = DisposalStateRules::REFUSAL_ALREADY_LISTED;
 	public const REFUSAL_NOT_NOMINATED_FOR_ANONYMISING = 'not_nominated_for_anonymising';
 
-	/**
-	 * Immutable archival statuses (no further updates allowed).
-	 *
-	 * @var string[]
-	 */
-	private const IMMUTABLE_STATUSES = RecordState::IMMUTABLE_ALIASES;
 
 	/**
 	 * Reads the destruction lists still pending.
@@ -132,6 +127,27 @@ class RetentionService implements RetentionServiceInterface {
 	private readonly RetentionBlockRules $blockRules;
 
 	/**
+	 * The schema's (or the selection list's) defaults for a record without a nomination.
+	 *
+	 * @var RetentionDefaults
+	 */
+	private readonly RetentionDefaults $defaults;
+
+	/**
+	 * The disposal rules read from a record's state.
+	 *
+	 * @var DisposalStateRules
+	 */
+	private readonly DisposalStateRules $stateRules;
+
+	/**
+	 * Who a hold or a destruction list is recorded under.
+	 *
+	 * @var RetentionActor
+	 */
+	private readonly RetentionActor $actor;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RetentionStores $stores The object, schema, register and audit trail mappers.
@@ -159,6 +175,9 @@ class RetentionService implements RetentionServiceInterface {
 		$this->categoryChange = new CategoryChange();
 		$this->tally          = new DestructionListTally();
 		$this->blockRules     = new RetentionBlockRules();
+		$this->defaults       = new RetentionDefaults(rules: $rules);
+		$this->stateRules     = new DisposalStateRules(blockRules: $this->blockRules);
+		$this->actor          = new RetentionActor(userSession: $userSession);
 	}//end __construct()
 
 	/**
@@ -191,147 +210,10 @@ class RetentionService implements RetentionServiceInterface {
 			return $object;
 		}
 
-		$object->setRetention($this->archivalRetention(object: $object, schema: $schema));
+		$object->setRetention($this->defaults->retentionFor(object: $object, schema: $schema));
 
 		return $object;
 	}//end applyArchivalMetadata()
-
-	/**
-	 * The retention block of a record that has no nomination yet: the schema's (or the
-	 * selection list's) defaults, and the action date when a bewaartermijn applies.
-	 *
-	 * @param ObjectEntity $object The record, archiving enabled on its schema.
-	 * @param Schema       $schema The record's schema.
-	 *
-	 * @return array<string, mixed> The retention block.
-	 */
-	private function archivalRetention(ObjectEntity $object, Schema $schema): array {
-		$archiveConfig = $schema->getArchive();
-
-		$classification = self::effectiveCategory(object: $object, archiveConfig: $archiveConfig);
-		$applied = $this->resolveArchivalDefaults(archiveConfig: $archiveConfig, classification: $classification);
-		$retentionPeriod = $applied['bewaartermijn'];
-
-		$retention = $this->withArchivalDefaults(retention: ($object->getRetention() ?? []), applied: $applied);
-
-		// Calculate archiefactiedatum if bewaartermijn is set.
-		if ($retentionPeriod !== null) {
-			$retention['archiefactiedatum'] = $this->calculateArchiveActionDate(
-				clock: new RetentionClock(object: $object, schema: $schema, retentionPeriod: $retentionPeriod)
-			);
-		}
-
-		return $retention;
-	}//end archivalRetention()
-
-	/**
-	 * The schema's category, unless an archivist assigned this record its own
-	 * (openregister#2030) or it names its own through the property the schema
-	 * declares for that (DECISIONS row 48).
-	 *
-	 * @param ObjectEntity $object        The record.
-	 * @param array        $archiveConfig The schema's archive block.
-	 *
-	 * @return string|null
-	 */
-	private static function effectiveCategory(ObjectEntity $object, array $archiveConfig): ?string {
-		return (new ClassificationOverride())->effectiveForRecord(
-			declaration: new CategoryDeclaration(archive: $archiveConfig),
-			data: $object->getObject(),
-			retention: $object->getRetention()
-		);
-	}//end effectiveCategory()
-
-	/**
-	 * Write the decided nominatie, period, source and provenance into a retention block.
-	 *
-	 * @param array $retention The record's retention block
-	 * @param array $applied   The decision from resolveArchivalDefaults(), naming the effective category
-	 *
-	 * @return array The retention block with the archival metadata set
-	 */
-	private function withArchivalDefaults(array $retention, array $applied): array {
-		// Build archival metadata.
-		$retention['archiefnominatie'] = $applied['archiefnominatie'];
-		$retention['archiefstatus'] = RecordState::ACTIVE;
-		$retention['classification'] = $applied['classification'];
-		$retention['bewaartermijn'] = $applied['bewaartermijn'];
-		$retention['selectielijstBron'] = $applied['selectielijstBron'];
-
-		// GAP B1. WHICH list is not WHICH VERSION OF THAT LIST. The same
-		// category carries different retention periods across revisions, so a
-		// decision recorded with only the list's name cannot be justified once
-		// the list moves. These are English keys beside a Dutch one on purpose:
-		// `selectielijstBron` predates the vocabulary decision and existing
-		// consumers read it, while everything new speaks the abstract layer's
-		// language.
-		foreach ($applied['provenance'] as $key => $value) {
-			$retention[$key] = $value;
-		}
-
-		return $retention;
-	}//end withArchivalDefaults()
-
-	/**
-	 * Decide the nominatie, the retention period and where they came from.
-	 *
-	 * Three sources in precedence order: the selectielijst entry the schema's
-	 * classification points at, then the schema's own defaults, then the
-	 * schema's explicit `bewaartermijnOverride`, which wins over both because
-	 * it is a deliberate local decision rather than a fallback.
-	 *
-	 * @param array       $archiveConfig  The schema's archive block
-	 * @param string|null $classification The record's effective category
-	 *
-	 * @return array{archiefnominatie: string, bewaartermijn: string|null, selectielijstBron: string|null, provenance: array<string, string>,
-	 *                                 classification: string|null}
-	 *
-	 * @spec openspec/specs/archival-destruction-workflow/spec.md
-	 */
-	private function resolveArchivalDefaults(array $archiveConfig, ?string $classification): array {
-		$applied = [
-			'archiefnominatie' => ($archiveConfig['defaultNominatie'] ?? 'nog_niet_bepaald'),
-			'bewaartermijn' => ($archiveConfig['defaultBewaartermijn'] ?? null),
-			'selectielijstBron' => null,
-			'provenance' => [],
-			'classification' => $classification,
-		];
-
-		$applied = $this->withSelectionListEntry(applied: $applied, classification: $classification);
-
-		if (empty($archiveConfig['bewaartermijnOverride']) === false) {
-			$applied['bewaartermijn'] = $archiveConfig['bewaartermijnOverride'];
-		}
-
-		return $applied;
-	}//end resolveArchivalDefaults()
-
-	/**
-	 * The defaults overwritten by the selection-list entry of the record's category, when it has one.
-	 *
-	 * @param array<string, mixed> $applied        The schema's defaults.
-	 * @param string|null          $classification The record's category.
-	 *
-	 * @return array<string, mixed> The defaults.
-	 */
-	private function withSelectionListEntry(array $applied, ?string $classification): array {
-		$entry = null;
-		if ($classification !== null) {
-			$entry = $this->rules->listResolver->entryFor(category: $classification);
-		}
-
-		if ($entry === null) {
-			return $applied;
-		}
-
-		$data = $entry->getObject();
-		$applied['archiefnominatie'] = ($data['archiefnominatie'] ?? 'nog_niet_bepaald');
-		$applied['bewaartermijn'] = ($data['bewaartermijn'] ?? null);
-		$applied['selectielijstBron'] = ($data['bron'] ?? null);
-		$applied['provenance'] = $this->rules->listResolver->provenanceOf(entry: $entry);
-
-		return $applied;
-	}//end withSelectionListEntry()
 
 	/**
 	 * Refuse a record whose category override names no selectielijst row.
@@ -553,22 +435,7 @@ class RetentionService implements RetentionServiceInterface {
 	 */
 	#[\Override]
 	public function validateNotImmutable(ObjectEntity $object): ?string {
-		$retention = $object->getRetention() ?? [];
-		$status = $retention['archiefstatus'] ?? null;
-
-		// Both spellings of both states. An install that has not written a
-		// record since the vocabulary landed still holds the Dutch one, and a
-		// guard that stopped recognising `overgebracht` would unlock every
-		// transferred record it has.
-		if (in_array($status, RecordState::DESTROYED_ALIASES, true) === true) {
-			return 'OBJECT_DESTROYED';
-		}
-
-		if (in_array($status, RecordState::TRANSFERRED_ALIASES, true) === true) {
-			return 'OBJECT_TRANSFERRED';
-		}
-
-		return null;
+		return $this->stateRules->immutableCode(object: $object);
 	}//end validateNotImmutable()
 
 	/**
@@ -587,7 +454,7 @@ class RetentionService implements RetentionServiceInterface {
 		$object->setRetention(
 			(new LegalHoldLedger())->placeAction(
 				retention: ($object->getRetention() ?? []),
-				action: new HoldAction(ownerKey: $order->ownerKey, reason: $order->reason, stamp: $this->holdStamp())
+				action: new HoldAction(ownerKey: $order->ownerKey, reason: $order->reason, stamp: $this->actor->holdStamp())
 			)
 		);
 
@@ -615,21 +482,12 @@ class RetentionService implements RetentionServiceInterface {
 		$object->setRetention(
 			$ledger->releaseAction(
 				retention: $retention,
-				action: new HoldAction(ownerKey: $order->ownerKey, reason: $order->reason, stamp: $this->holdStamp())
+				action: new HoldAction(ownerKey: $order->ownerKey, reason: $order->reason, stamp: $this->actor->holdStamp())
 			)
 		);
 
 		return $object;
 	}//end releaseHold()
-
-	/**
-	 * Who places or releases a hold, and when: the current user, or 'system'.
-	 *
-	 * @return HoldStamp The stamp
-	 */
-	private function holdStamp(): HoldStamp {
-		return new HoldStamp(userId: $this->currentUserIdOrSystem(), now: (new DateTime())->format('c'));
-	}//end holdStamp()
 
 	/**
 	 * Check if an object has an active legal hold.
@@ -667,7 +525,7 @@ class RetentionService implements RetentionServiceInterface {
 			return $object;
 		}
 
-		$extensionPeriod ??= $this->defaultExtensionPeriod();
+		$extensionPeriod ??= $this->defaults->defaultExtensionPeriod();
 
 		try {
 			$retention = $this->blockRules->withExtendedActionDate(retention: $retention, extensionPeriod: $extensionPeriod);
@@ -691,17 +549,6 @@ class RetentionService implements RetentionServiceInterface {
 			'[RetentionService] Failed to extend archiefactiedatum: ' . $error->getMessage()
 		);
 	}//end logExtensionFailure()
-
-	/**
-	 * The extension the archival settings give an action date when the caller names none.
-	 *
-	 * @return mixed The ISO 8601 duration, P1Y when the settings give none.
-	 */
-	private function defaultExtensionPeriod(): mixed {
-		$settings = $this->rules->settingsHandler->getArchivalSettingsOnly();
-
-		return $settings['defaultExtensionPeriod'] ?? 'P1Y';
-	}//end defaultExtensionPeriod()
 
 	/**
 	 * Visit every object carrying a retention decision, wherever it lives.
@@ -745,7 +592,7 @@ class RetentionService implements RetentionServiceInterface {
 		$sweep = new DisposalSweep(today: (new DateTime())->format('Y-m-d'), excludeUuids: $excludeUuids);
 
 		$scan = $this->scanObjectsWithRetention(
-			accept: fn (ObjectEntity $object): bool => $this->isEligibleForDestruction(object: $object, sweep: $sweep)
+			accept: fn (ObjectEntity $object): bool => $this->destructionRefusalIn(object: $object, sweep: $sweep) === null
 		);
 
 		return $scan['objects'];
@@ -798,21 +645,9 @@ class RetentionService implements RetentionServiceInterface {
 		}
 
 		return ($this->blockRules->dueAndLiveRefusal(retention: $retention, today: $sweep->today)
-			?? $this->objectDestructionRefusal(object: $object, excludeUuids: $sweep->excludeUuids)
+			?? $this->stateRules->destructionRefusal(object: $object, excludeUuids: $sweep->excludeUuids)
 			?? $this->heldBackByAncestor(object: $object));
 	}//end anonymisationRefusalIn()
-
-	/**
-	 * Decide whether one object is eligible for destruction today.
-	 *
-	 * @param ObjectEntity  $object The object to judge.
-	 * @param DisposalSweep $sweep  Today, and the UUIDs already on a pending destruction list.
-	 *
-	 * @return bool True when every destruction rule is satisfied.
-	 */
-	private function isEligibleForDestruction(ObjectEntity $object, DisposalSweep $sweep): bool {
-		return $this->destructionRefusalIn(object: $object, sweep: $sweep) === null;
-	}//end isEligibleForDestruction()
 
 	/**
 	 * The first destruction rule that refuses one object in a sweep, or null when none does.
@@ -836,7 +671,7 @@ class RetentionService implements RetentionServiceInterface {
 		// walk reads other objects, so it runs only for an object that would
 		// otherwise go.
 		return ($this->blockRules->destructionRefusal(retention: ($object->getRetention() ?? []), today: $sweep->today)
-			?? $this->objectDestructionRefusal(object: $object, excludeUuids: $sweep->excludeUuids)
+			?? $this->stateRules->destructionRefusal(object: $object, excludeUuids: $sweep->excludeUuids)
 			?? $this->heldBackByAncestor(object: $object));
 	}//end destructionRefusalIn()
 
@@ -853,39 +688,6 @@ class RetentionService implements RetentionServiceInterface {
 	public function heldBackByAncestor(ObjectEntity $object): ?string {
 		return $this->inherited?->holdBack(object: $object);
 	}//end heldBackByAncestor()
-
-	/**
-	 * The first rule on the object's state that refuses destruction.
-	 *
-	 * @param ObjectEntity $object       The object to judge.
-	 * @param array        $excludeUuids UUIDs already on a pending destruction list.
-	 *
-	 * @return string|null REFUSAL_FROZEN, REFUSAL_LEGAL_HOLD, REFUSAL_ALREADY_LISTED, or null.
-	 */
-	private function objectDestructionRefusal(ObjectEntity $object, array $excludeUuids): ?string {
-		// Skip objects in an immutable archival status (destroyed, transferred).
-		//
-		// ⚠️ THIS IS A BELT OVER BRACES AND NO TEST CAN REDDEN ON IT ALONE: every
-		// spelling {@see validateNotImmutable()} rejects is already outside
-		// ACTIVE_ALIASES, so the check above has excluded the object first. It
-		// is kept, and its redundancy named rather than quietly relied on,
-		// because the live-state list is the thing most likely to grow: the day
-		// a new state counts as live, this line is what stops a transferred
-		// record being swept while nobody is looking at this method.
-		if ($this->validateNotImmutable(object: $object) !== null) {
-			return self::REFUSAL_FROZEN;
-		}
-
-		if (((($object->getRetention() ?? [])['legalHold'] ?? [])['active'] ?? false) === true) {
-			return self::REFUSAL_LEGAL_HOLD;
-		}
-
-		if (in_array($object->getUuid(), $excludeUuids, true) === true) {
-			return self::REFUSAL_ALREADY_LISTED;
-		}
-
-		return null;
-	}//end objectDestructionRefusal()
 
 	/**
 	 * Find objects eligible for transfer to an e-Depot.
@@ -906,48 +708,11 @@ class RetentionService implements RetentionServiceInterface {
 		$sweep = new DisposalSweep(today: (new DateTime())->format('Y-m-d'), excludeUuids: $excludeUuids);
 
 		$scan = $this->scanObjectsWithRetention(
-			accept: fn (ObjectEntity $object): bool => $this->isEligibleForTransfer(object: $object, sweep: $sweep)
+			accept: fn (ObjectEntity $object): bool => $this->stateRules->transferable(object: $object, sweep: $sweep)
 		);
 
 		return $scan['objects'];
 	}//end findEligibleForTransfer()
-
-	/**
-	 * Decide whether one object is eligible for e-Depot transfer today.
-	 *
-	 * A record already transferred has nothing left to hand over and a
-	 * destroyed one no longer exists, so both are excluded by state rather than
-	 * by requiring the state to be live: a semi-static record is exactly the one
-	 * an archivist expects to see on a transfer list.
-	 *
-	 * @param ObjectEntity  $object The object to judge.
-	 * @param DisposalSweep $sweep  Today, and the UUIDs already on an active transfer list.
-	 *
-	 * @return bool True when every transfer rule is satisfied.
-	 */
-	private function isEligibleForTransfer(ObjectEntity $object, DisposalSweep $sweep): bool {
-		$retention = ($object->getRetention() ?? []);
-
-		// Every spelling that means keep forever: `bewaren` from a ZGW
-		// resultaattype, `blijvend_bewaren` from MDTO and the selectielijst.
-		if (in_array(($retention['archiefnominatie'] ?? ''), Appraisal::RETAIN_PERMANENTLY_ALIASES, true) === false) {
-			return false;
-		}
-
-		// Only an EXPLICIT transferred or destroyed state excludes. An absent,
-		// null or empty state means nothing has happened to this record yet,
-		// which is exactly the record an archivist expects to see on a transfer
-		// list; see {@see RetentionBlockRules::isLive()} for the measurement behind that.
-		if (in_array(($retention['archiefstatus'] ?? ''), self::IMMUTABLE_STATUSES, true) === true) {
-			return false;
-		}
-
-		if ($this->blockRules->isDueAndNotHeld(retention: $retention, today: $sweep->today) === false) {
-			return false;
-		}
-
-		return (in_array($object->getUuid(), $sweep->excludeUuids, true) === false);
-	}//end isEligibleForTransfer()
 
 	/**
 	 * Get UUIDs of objects already on pending destruction lists.
@@ -992,7 +757,7 @@ class RetentionService implements RetentionServiceInterface {
 			return null;
 		}
 
-		$userId = $this->currentUserIdOrSystem();
+		$userId = $this->actor->userIdOrSystem();
 
 		// Once for the whole list: the finder queries each referencing
 		// schema once for every entry together, never once per entry.
@@ -1014,20 +779,6 @@ class RetentionService implements RetentionServiceInterface {
 
 		return $list;
 	}//end createDestructionList()
-
-	/**
-	 * The current user's ID, or 'system' when no user is logged in.
-	 *
-	 * @return string The user ID
-	 */
-	private function currentUserIdOrSystem(): string {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return 'system';
-		}
-
-		return $user->getUID();
-	}//end currentUserIdOrSystem()
 
 	/**
 	 * The archival action a list entry carries: anonymise for an anonymise nomination, destroy otherwise.

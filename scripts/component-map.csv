@@ -6531,3 +6531,6 @@ Service/Configuration/GitHubConfigurationSearch.php,,Service,,,,,Configuration
 Files/Db/FilePublicShares.php,,Files,,,,,Files
 Files/Db/FilecacheReads.php,,Files,,,,,Files
 Service/AuditEntryRows.php,,Service,,,,,Compliance
+Service/Archival/RetentionDefaults.php,,Service,,,,,Compliance
+Service/Archival/DisposalStateRules.php,,Service,,,,,Compliance
+Service/Archival/RetentionActor.php,,Service,,,,,Compliance
