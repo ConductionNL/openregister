@@ -78,6 +78,12 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
 
     Never create or invent an account. WP7 has this on `wp7/integration-iq` (`jira-comment-to-note`). Bring it to #4995 with a test for a matched author and an unmatched one.
 
+21. **Notes are recognised by Jira comment id (Ruben, 21 Dec).** The old Python load stored ~16k notes without an `externalId`, and with the "via Jira" prefix (item 20) a text dedupe no longer finds them.
+    - The package gets a one-off repair flow (WP7 is building it on `wp7/integration-iq`, e.g. `jira-notes-stamp-external-id`). It stamps each loaded note with its Jira comment id, matched on case + text. Ambiguous matches are left out and listed. Text and author are never changed.
+    - `jira-comment-to-note` then dedupes on `externalId`.
+    - Bring both to #4995 with tests.
+    - CRM: lead and ticket `assignee` use `resolveUser`, else stay empty, as the README says (WP7 has the fix).
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
