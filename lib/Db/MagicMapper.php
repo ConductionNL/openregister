@@ -3491,37 +3491,54 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function collectAllPropertyColumns(array $registerSchemaPairs): array {
 		$allColumns = [];
-
 		foreach ($registerSchemaPairs as $pair) {
-			$schema = $pair['schema'] ?? null;
-			if ($schema === null) {
-				continue;
-			}
-
-			$properties = $schema->getProperties() ?? [];
-			if (is_array($properties) === false) {
-				continue;
-			}
-
-			foreach ($properties as $propertyName => $propertyConfig) {
-				if (MagicSchemaColumns::isConfigurationEntry(name: $propertyName, config: $propertyConfig) === true) {
-					continue;
-				}
-
-				if (is_array($propertyConfig) === false) {
-					continue;
-				}
-
-				$columnName = $this->sanitizeColumnName(name: $propertyName);
-				// Only store the first mapping for each column name.
-				if (isset($allColumns[$columnName]) === false) {
-					$allColumns[$columnName] = $propertyName;
-				}
-			}//end foreach
-		}//end foreach
+			// Only the first mapping for each column name is kept.
+			$allColumns += $this->pairPropertyColumns(pair: $pair);
+		}
 
 		return $allColumns;
 	}//end collectAllPropertyColumns()
+
+	/**
+	 * The sanitized property column names one register+schema pair declares.
+	 *
+	 * @param array $pair A register+schema pair.
+	 *
+	 * @return array Associative array of sanitized_column_name => original_property_name.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MagicSchemaColumns is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function pairPropertyColumns(array $pair): array {
+		$columns = [];
+		foreach ($this->schemaProperties(pair: $pair) as $propertyName => $propertyConfig) {
+			if (MagicSchemaColumns::isConfigurationEntry(name: $propertyName, config: $propertyConfig) === false && is_array($propertyConfig) === true) {
+				$columns += [$this->sanitizeColumnName(name: $propertyName) => $propertyName];
+			}
+		}
+
+		return $columns;
+	}//end pairPropertyColumns()
+
+	/**
+	 * The property map of a pair's schema; empty when the pair has no schema or its properties are not a map.
+	 *
+	 * @param array $pair A register+schema pair.
+	 *
+	 * @return array The schema's properties.
+	 */
+	private function schemaProperties(array $pair): array {
+		$schema = ($pair['schema'] ?? null);
+		if ($schema === null) {
+			return [];
+		}
+
+		$properties = ($schema->getProperties() ?? []);
+		if (is_array($properties) === false) {
+			return [];
+		}
+
+		return $properties;
+	}//end schemaProperties()
 
 	/**
 	 * The property columns of a cross-schema search that hold text in every schema declaring them.
@@ -15852,18 +15869,40 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function searchUnscoped(array $request): ?array {
 		$relationsContains = ($request['search']['_relations_contains'] ?? null);
-		if (is_string($relationsContains) === true && empty($relationsContains) === false) {
+		if ($this->isNonEmptyKey(value: $relationsContains) === true) {
 			$relResults = $this->findByRelationAcrossAllMagicTables(uuid: $relationsContains, includeDeleted: false);
 			return $this->searchTables(pairs: $this->purposeBoundTables()->readable(pairs: $this->tablesOfRows(rows: $relResults)), request: $request);
 		}
 
 		$searchTerm = ($request['search']['_search'] ?? null);
-		if (is_string($searchTerm) === true && trim($searchTerm) !== '') {
+		if ($this->isNonBlankTerm(value: $searchTerm) === true) {
 			return $this->searchObjectsGloballyBySearch(request: $request);
 		}
 
 		return null;
 	}//end searchUnscoped()
+
+	/**
+	 * Whether a search value is a usable relation uuid: a non-empty string.
+	 *
+	 * @param mixed $value The `_relations_contains` value.
+	 *
+	 * @return bool True when it is a string that is not empty.
+	 */
+	private function isNonEmptyKey(mixed $value): bool {
+		return is_string($value) === true && empty($value) === false;
+	}//end isNonEmptyKey()
+
+	/**
+	 * Whether a search value is a usable text term: a string with something other than whitespace.
+	 *
+	 * @param mixed $value The `_search` value.
+	 *
+	 * @return bool True when it is a non-blank string.
+	 */
+	private function isNonBlankTerm(mixed $value): bool {
+		return is_string($value) === true && trim($value) !== '';
+	}//end isNonBlankTerm()
 
 	/**
 	 * Extract integer schema ids from a register's `schemas` membership list.
