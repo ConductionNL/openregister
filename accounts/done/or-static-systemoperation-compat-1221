@@ -1,0 +1,1 @@
+2026-12-21T01:11:29Z WITHDRAWN by apps-extra-3f: this contradicts Ruben's ruling of 20 Dec (memory cross-app-static-calls-become-injected-contracts-in-every-app-at-once: delete the static API, migrate every app). Do not build it.
