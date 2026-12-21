@@ -75,6 +75,7 @@ The audit-trail query SHALL accept a run uuid as a filter, and audit-trail recor
 #### Scenario: An object's history names the responsible node
 - **WHEN** an object's audit history is read after a flow run changed it
 - **THEN** each row caused by the run names that run, the node, and the step
+- @e2e exclude audit read logic with no screen of its own; asserted by phpunit:Db\AuditTrailFlowRunFilterTest::testAnObjectsHistoryNamesTheRunNodeAndStepOfEachChange
 
 #### Scenario: Filtering by run returns only that run's writes
 - **WHEN** the audit trail is queried filtered by a run uuid
@@ -94,6 +95,7 @@ The attribution SHALL be stored as a plain identifier stamp rather than a refere
 - **WHEN** flow-run retention deletes a run and its steps
 - **THEN** audit rows attributed to that run keep their run, node and step values
 - **AND** the hash chain over those rows still verifies
+- @e2e exclude audit read logic with no screen of its own; asserted by phpunit:Db\AuditTrailFlowRunFilterTest::testAPrunedRunsRowsStillReadWithTheirStamp and phpunit:Service\AuditHashFlowAttributionTest::testAFreshV2ChainVerifiesEndToEnd
 
 #### Scenario: A dangling run reference reads as history, not as an error
 - **WHEN** an object's history names a run that has since been pruned
