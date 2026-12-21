@@ -1413,6 +1413,31 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 	}//end testApplyDeletionActionsSetNullOnArrayProperty()
 
 	/**
+	 * SET_NULL on an array property removes only the deleted uuid from the array and keeps the rest.
+	 *
+	 * @return void
+	 */
+	public function testSetNullOnAnArrayPropertyRemovesOnlyTheDeletedUuid(): void {
+		$team = $this->createTestObject('team-1', '2', ['members' => ['person-1', 'person-2', 'person-3']]);
+		$this->objectMapper->method('findAcrossAllSources')->willReturn(['object' => $team, 'register' => new Register(), 'schema' => new Schema()]);
+		$this->objectMapper->method('update')->willReturnArgument(0);
+
+		$this->service->applyDeletionActions(
+			analysis: new DeletionAnalysis(
+				deletable: true,
+				effects: new DeletionEffects(
+					cascadeTargets: [],
+					nullifyTargets: [['objectUuid' => 'team-1', 'schema' => '2', 'property' => 'members', 'isArray' => true, 'sourceUuid' => 'person-2']],
+					defaultTargets: []
+				)
+			),
+			origin: new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'person-2', triggerSchemaSlug: 'person', organisationId: null)
+		);
+
+		$this->assertSame(['person-1', 'person-3'], $team->getObject()['members']);
+	}//end testSetNullOnAnArrayPropertyRemovesOnlyTheDeletedUuid()
+
+	/**
 	 * Test that the schemaRegisterMap cache is rebuilt with relation index.
 	 *
 	 * @return void
