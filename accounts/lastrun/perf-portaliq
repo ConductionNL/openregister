@@ -1,1 +1,1 @@
-2026-12-21T08:37:34Z cb-8 portaliq#4866 (non-draft, into feature/performance): clears promotion #4845's 3 reds (phpmd else, coverage guard 2 stmts, site-theme-bridge spec); PERF items: only lever (b) design choice left
+2026-12-21T09:01:33Z cb-5 released perf-portaliq (waiting: blocked/needs decision)
