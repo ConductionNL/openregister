@@ -43,6 +43,7 @@ what they are about without translation.
 - **THEN** both MUST succeed
 - **AND** no code path MUST treat the absence of a run as an error or as a
   degraded case
+- @e2e exclude service behaviour with no screen of its own; asserted by phpunit:Service\Case\CasePlanServiceTest::testACasePlanWithoutAnyFlowRunIsReadAndTransitioned
 
 ### Requirement: Plan-item state is stored as rows, never as an encoded blob
 
@@ -277,7 +278,7 @@ and the plan item that produced it are mutually resolvable.
 - **WHEN** every plan item that can transition has transitioned
 - **THEN** the run's marking, status and log MUST be byte-identical to what
   they were before
-  case-plan evaluation
+- @e2e exclude a run's internals with no screen of their own; asserted by phpunit:Service\Case\CaseRealisationServiceDecisionsTest::testTheCaseLayerTouchesNoMarking (CaseRealisationService is the case layer's only path to a run: it reads the suspended run and terminates its stage, and the run row is never written)
 
 ### Requirement: A caseworker may attach work no author drew
 
@@ -361,12 +362,14 @@ business state already mirrored onto the object.
   consumer that knows nothing about plan items
 - **THEN** the object MUST carry the current business status and the moment
   it was reached
+- @e2e exclude write-through with no screen of its own; asserted by phpunit:Service\Case\CaseAnchorAndWriterTest::testTheObjectCarriesTheCurrentStatusAndItsMomentInItsOwnFields
 
 #### Scenario: Removing the plan does not rewrite history
 
 - **GIVEN** a case whose plan items are deleted
 - **WHEN** the anchoring object is read
 - **THEN** its mirrored business status MUST be unchanged
+- @e2e exclude service behaviour with no screen of its own; asserted by phpunit:Service\Case\CasePlanServiceTest::testRemovingThePlanDoesNotRewriteTheMirroredStatus
 
 ### Requirement: A zaaktype maps to a case skeleton, and reports what it could not map
 
@@ -507,6 +510,7 @@ row of the key that is not terminal), never an earlier, finished one.
 - **GIVEN** a case plan on object O with milestone `besluit-genomen` in `available`
 - **WHEN** a run on O executes `case-advance` with item `besluit-genomen` and `to: completed`
 - **THEN** the milestone MUST be completed with the run's identity in the audit
+- @e2e exclude a flow step with no screen of its own; asserted by phpunit:Service\Case\Nodes\CaseAdvanceNodeRealisationTest::testAFlowCompletesAMilestoneAsTheRunsIdentity (the transition acts as the run-as identity) and Service\Case\CasePlanStateMachineTest::testActivationRealisesAuditsAndAnnouncesAfterCommit (the transition's actor is the audit row's actor)
 
 #### Scenario: A repeating item advances its live realisation
 

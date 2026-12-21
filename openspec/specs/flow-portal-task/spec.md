@@ -270,7 +270,7 @@ the flow; there SHALL be no completion-on-behalf path for external tasks.
 - **WHEN** completion is attempted
 - **THEN** it MUST be denied with a reason
 - **AND** the denial MUST be recorded in the task audit
-- @e2e exclude denial contract with no screen of its own; asserted by tests/Unit/Service/Task/TaskAuthorizationExternalTest.php::testAnUnresolvableSubjectIsDeniedWithAReason (denied, with a reason naming the verb) and tests/Unit/Service/Task/TaskServicePortalWindowsTest.php::testOpenForAuditsADenialBeforeRethrowingIt (the denial is audited as unauthorized, naming the performer type and actor) (phpunit)
+- @e2e exclude a denied completion with no screen of its own (a subject that resolves to nobody has no portal session to drive); asserted by phpunit:Service\Task\TaskPortalUnresolvedSubjectTest::testAnUnresolvableSubjectIsDeniedAndTheDenialIsAudited
 
 ### Requirement: A re-ask creates a new task carrying a mandatory reason
 

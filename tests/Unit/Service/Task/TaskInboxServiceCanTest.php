@@ -156,20 +156,21 @@ final class TaskInboxServiceCanTest extends TestCase {
 	}
 
 	/**
-	 * An unclaimed pooled task listed for a pool member carries no assignee and offers a claim.
+	 * Spec scenario: an unclaimed task in the reader's candidate group is listed with no assignee and a claim action.
 	 *
 	 * @return void
 	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-a-pooled-task-is-shown-as-claimable-not-as-assigned
 	 */
-	public function testAnUnclaimedPooledTaskIsListedWithNoAssigneeAndAClaimAction(): void {
+	public function testAPooledTaskIsListedAsClaimableNotAsAssigned(): void {
 		$this->tasks->method('findInbox')->willReturn([self::task(assignee: null, state: Task::STATE_AVAILABLE)]);
 		$this->tasks->method('countInbox')->willReturn(1);
 		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), flags: new TaskInboxRowFlags(verbs: $this->verbs));
 
 		$row = $inbox->inbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'bob')))['results'][0];
 
-		$this->assertNull($row['assignee']);
-		$this->assertSame(['claim'], $row['can']);
+		$this->assertArrayHasKey('assignee', $row);
+		$this->assertNull($row['assignee'], 'nobody is shown as holding it');
+		$this->assertSame(['claim'], $row['can'], 'the pool member is offered the claim');
 	}
 
 	public function testTheRequesterMayOfferOnlyATaskNobodyHolds(): void {
