@@ -467,14 +467,11 @@ class RetentionService implements RetentionServiceInterface {
 			return $object;
 		}
 
+		$stamp = (new RetentionActor(userSession: $this->userSession))->holdStamp();
 		$object->setRetention(
 			$ledger->releaseAction(
 				retention: $retention,
-				action: new HoldAction(
-					ownerKey: $order->ownerKey,
-					reason: $order->reason,
-					stamp: (new RetentionActor(userSession: $this->userSession))->holdStamp()
-				)
+				action: new HoldAction(ownerKey: $order->ownerKey, reason: $order->reason, stamp: $stamp)
 			)
 		);
 
