@@ -83,3 +83,6 @@
 2026-12-21T07:08:07Z rn-6 start
 2026-12-21T07:20:30Z rn-6 end app-planninq green:fix-in-1708 scenarios:0 perf:0 sig:0 units (#1708)
 2026-12-21T07:23:59Z rn-6 end app-versioniq green:yes scenarios:40->37 perf:0 sig:0 (#1180)
+2026-12-21T08:08:08Z rn-6 start
+2026-12-21T08:09:05Z rn-6 end app-humaniq green:yes(main) scenarios:none perf:0 sig:0 (promotion #1649 conflict queued)
+- 2026-12-21T08:09:05Z rn-6 run-end 0m reason:other: only open item was a 9-file conflict on promotion #1649 too risky for sonnet without a stack; queued for opus lanes:app-humaniq

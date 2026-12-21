@@ -1,1 +1,1 @@
-2026-12-21T07:54:26Z cb-4 perf-openregister: SearchPaging docblock fix (comment only); no OR-owned perf item open, rest is nextcloud-vue side
+2026-12-21T08:12:32Z cb-6 LOOKED perf-openregister: only OR item (line 640 facet _limit) already built as openregister#16575 + nextcloud-vue#3636 draft; line 1594 [L] was LOOKED by dd-3 with a queued QUESTION; nothing new buildable
