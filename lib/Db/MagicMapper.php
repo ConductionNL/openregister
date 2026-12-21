@@ -10185,31 +10185,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$deletedCol = self::METADATA_PREFIX . 'deleted';
 
 		$qb = $this->db->getQueryBuilder();
-
-		// PostgreSQL's CASE type-resolution infers the expression's overall
-		// type from its WHEN/THEN literals (here: text), so assigning the
-		// result straight into a jsonb column fails with SQLSTATE 42804
-		// ("column is of type jsonb but expression is of type text"). An
-		// explicit `::jsonb` cast on the whole CASE result fixes the
-		// mismatch; MySQL's JSON column accepts the string form as-is and
-		// does not need (nor understand) a Postgres-style cast.
-		$platform = $this->db->getDatabasePlatform();
-		$isPostgres = stripos($platform::class, 'PostgreSQL') !== false;
-
-		$caseSql = '(CASE ' . $uuidCol;
-		$uuids = [];
-		foreach ($items as $item) {
-			$entity = $item['entity'];
-			$uuids[] = $entity->getUuid();
-
-			$caseSql .= ' WHEN ' . (string) $qb->createNamedParameter($entity->getUuid());
-			$caseSql .= ' THEN ' . (string) $qb->createNamedParameter(json_encode($entity->getDeleted()));
-		}
-
-		$caseSql .= ' END)';
-		if ($isPostgres === true) {
-			$caseSql .= '::jsonb';
-		}
+		[$caseSql, $uuids] = $this->softDeleteCase(qb: $qb, items: $items);
 
 		$qb->update($tableName)
 			->set($deletedCol, $qb->createFunction($caseSql))
@@ -10222,6 +10198,40 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$qb->executeStatement();
 		$this->objectIndex()?->markDeleted(tableName: $tableName, uuids: $uuids);
 	}//end executeBatchSoftDeleteUpdate()
+
+	/**
+	 * Build the CASE expression that writes each object's deleted marker, and the uuids it covers.
+	 *
+	 * @param IQueryBuilder $qb    The update's query builder, which owns the named parameters.
+	 * @param array         $items The entities to soft delete, each under 'entity'.
+	 *
+	 * @return array{0: string, 1: list<string>} The CASE SQL and the uuids.
+	 */
+	private function softDeleteCase(IQueryBuilder $qb, array $items): array {
+		// PostgreSQL's CASE type-resolution infers the expression's overall
+		// type from its WHEN/THEN literals (here: text), so assigning the
+		// result straight into a jsonb column fails with SQLSTATE 42804
+		// ("column is of type jsonb but expression is of type text"). An
+		// explicit `::jsonb` cast on the whole CASE result fixes the
+		// mismatch; MySQL's JSON column accepts the string form as-is and
+		// does not need (nor understand) a Postgres-style cast.
+		$caseSql = '(CASE ' . self::METADATA_PREFIX . 'uuid';
+		$uuids = [];
+		foreach ($items as $item) {
+			$entity = $item['entity'];
+			$uuids[] = $entity->getUuid();
+
+			$caseSql .= ' WHEN ' . (string) $qb->createNamedParameter($entity->getUuid());
+			$caseSql .= ' THEN ' . (string) $qb->createNamedParameter(json_encode($entity->getDeleted()));
+		}
+
+		$caseSql .= ' END)';
+		if ($this->onPostgres() === true) {
+			$caseSql .= '::jsonb';
+		}
+
+		return [$caseSql, $uuids];
+	}//end softDeleteCase()
 
 	/**
 	 * Delete all objects belonging to a specific schema from the magic table.
