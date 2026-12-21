@@ -36,3 +36,5 @@
 2026-12-21T13:41:47Z cb-5 end app-shillinq green:main reds have open fix PRs (#4095,#4097) scenarios:n/a perf:0 sig:27 units (shillinq#4104)
 - 2026-12-21T13:41:47Z cb-5 run-end 41m reason:other: SIG pass on shillinq finished at about 40 minutes; PR #4104 awaits CI, remaining candidates listed in app-state lanes:app-shillinq
 2026-12-21T13:59:51Z cb-5 start
+2026-12-21T14:00:12Z cb-5 idle (in-scope lanes: app-openregister leased by rn-7 to 1797864265, perf-openregister waiting on nextcloud-vue, gate67 done; every other free sonnet/any lane needs repos outside this session's GitHub scope: openregister and .github only)
+- 2026-12-21T14:00:12Z cb-5 run-end 3m reason:other: no in-scope free lane (session GitHub scope is openregister+.github; app-openregister leased by rn-7, perf-openregister waiting) lanes:none
