@@ -310,3 +310,6 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - METHOD that worked: list uncovered n-z scenarios with their bodies (non-UI first), grep test method names per spec's service, read Then against asserts, add the missing assert when a test covers most of it.
 - Next n-z candidates: pipelinq-store-surface glyph/manifest (vitest on effective manifest), party-kind-registry retired kind, ticket-call-screen note on case, record-documents quote PDF, request-management notifications.
 - 2026-12-20T23:57:02Z cc-8 addendum: #5440 merged 23:47Z with batch 1 (32 scenarios); batch 2 (16 scenarios) pushed after the merge is now pipelinq#5441 (same branch -> feature/test-coverage, non-draft, base merged in).
+
+## 2026-12-21T00:39:58Z cb-2 (sonnet, app-pipelinq), short check
+- Goal 1: main fd318859 release/container-image runs green; open PRs only dependabot bumps, none conflicting. No code this run; next: dd-3/rn-8 lizard units list above, fetch feature/refactoring first.

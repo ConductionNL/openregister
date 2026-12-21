@@ -1,1 +1,1 @@
-2026-12-21T00:10:15Z dd-4 #16491 head 59a3ec95 batches 21-23: 8 classes (RelationshipGrantDeclaration, RelationCascadeHandler, TaskCalendarProjector, CredentialOauth2Controller, ExtendInputNode, FlowLocator, UpdateFileHandler, ResponseGenerationHandler), size -8, none new
+2026-12-21T00:38:59Z cb-7 #16491 head 725deaf7 batches 24-25: main merged, 5 classes (FlowNodeRegistry, FilterParams, CodeNode, DatabaseIntrospectionService, ExternalIntegrationRouter), size -5, none new
