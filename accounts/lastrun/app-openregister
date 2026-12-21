@@ -1,1 +1,1 @@
-2026-12-21T15:08:18Z cc-8 unblocked #16590/#16591; #16600 +5 MagicMapper units split (fetchCrossTableMatches, saveObjectsToRegisterSchemaTable, findInTable, countIn, getSimpleFacetsFromRegisterSchemaTable) + 2 tests
+2026-12-21T15:25:00Z cc-5 app-openregister: #16600 +3 MagicMapper unit splits + 2 tests
