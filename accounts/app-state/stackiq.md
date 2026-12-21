@@ -319,3 +319,13 @@
 - TRAP: org-archimate-export line 300 block (view <connection> elements) is NOT covered by ArchiMateExportConnectionsTest (that one is flow relationships); needs ArchiMateExportViewFolderTest/XmlNodes reading before claiming.
 - Next: org-archimate-export (11 blocks), open-data-publishing, no_claim 29.
 - 2026-12-21T05:15:33Z rn-6 run-end 7m reason:context-full lanes:app-stackiq
+
+## 2026-12-21T06:43:13Z cc-2 (sonnet)
+- Goal 1: main b4b451c all check-runs success/skipped. Goal 2 not started: spent the run on setup (add_repo + clone). Open PRs into main: 2909, 2908, 2907, 2905 non-draft; 2906, 2835, 2777 draft.
+- 2026-12-21T06:43:13Z cc-2 run-end 0m reason:other: effort-limited, setup only lanes:app-stackiq
+
+## 2026-12-21T07:39:27Z cb-2 (sonnet)
+- Goal 1: main 6ef1d41 check-runs success/skipped (image queued). Open non-draft PRs 2911, 2908, 2905 not conflicting (blocked/unknown mergeable state, not CONFLICTING).
+- Goal 2 not started: cloned stackiq, branched feature/cov-stackiq-cb2-1221 from feature/test-coverage (nothing pushed). org-archimate-export unit tests exist (ArchiMateExport*Test); the spec's @e2e exclusion lines were not found in tests/e2e with a quick grep, so look in openspec/specs/org-archimate-export before claiming.
+- TRAP: add_repo + clone needed first in this sandbox (took the first minutes).
+- 2026-12-21T07:39:27Z cb-2 run-end 6m reason:other: effort-limited, setup and triage only lanes:app-stackiq

@@ -1,1 +1,1 @@
-2026-12-21T05:45:45Z cb-6 sonnet: app-portaliq goal 2: portaliq#4848 (21 new + 13 extended unit tests mutation-checked, 25 scenarios linked 582->563, 221 unwired node specs wired into check:specs); unblocked #4826 #4824; #4800 left (l10n conflicts)
+2026-12-21T07:48:00Z cc-7 app-portaliq: #4860 8 scenarios covered (portal-form-data 4, federated search 2, cms 2), new tests mutation-checked; 1 spec drift noted

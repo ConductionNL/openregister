@@ -969,3 +969,20 @@
 2026-12-21T06:20:51Z dd-2 start
 2026-12-21T06:39:19Z dd-2 end cov-pipelinq-a-m scenarios:1223->1200 (pipelinq#5457)
 - 2026-12-21T06:39:29Z dd-2 run-end 18m(sandbox clock, unreliable) reason:context-full (one full cov batch: composer+full unit+vitest, 23 scenarios on pipelinq#5457) lanes:thematiq-new-menu-1220(waiting refreshed),conduction-boards-gap-1217(waiting refreshed),integriq-jira-tempo-sync-1220(waiting refreshed),perf-portaliq(waiting refreshed),or-n1(nothing open),cov-pipelinq-a-m(#5457)
+2026-12-21T06:43:45Z dd-1 end or-phpmd-size size(TMM+EC on 3 classes): 6->0 (#16491 4de6eb6c)
+2026-12-21T06:44:30Z dd-8 end or-phpmd-size TooManyMethods+ExcessiveClassComplexity+TooManyPublicMethods: 10->1 on 5 classes (#16491)
+- 2026-12-21T06:44:30Z dd-8 run-end 42m reason:other: lane batch pushed at 42m, too little left for another class plus its test pass lanes:or-phpmd-size
+2026-12-21T07:02:47Z dd-8 start
+2026-12-21T07:13:59Z dd-1 start
+2026-12-21T07:20:58Z dd-2 start
+2026-12-21T07:27:54Z dd-3 start
+2026-12-21T07:34:56Z dd-4 start
+2026-12-21T07:35:48Z dd-8 end portal-boards-conduction-1220 portaliq#4851 + pipelinq#5454 READY (PtTicket Gesprek)
+2026-12-21T07:36:27Z dd-8 end portal-boards-conduction-1220 released (next step written in lastrun)
+2026-12-21T07:40:07Z dd-1 end app-openregister green:n (main reds owned by open PRs) scenarios:1178->1164 perf:0 sig:0 (#16573)
+- 2026-12-21T07:43:24Z dd-1 run-end 28m reason:context-full (one long app-openregister coverage pass: 3 pushes on #16573, 14 scenarios, notes in app-state; remaining OR scenarios mostly drift/browser) lanes:app-openregister(#16573),5 waiting files refreshed
+2026-12-21T07:48:11Z dd-4 end cov-integriq-a-m scenarios:197->187
+- 2026-12-21T07:48:29Z dd-4 run-end 14m reason:context-full (lane pushed and recorded; three test batches, a second lane would start a fresh setup on a nearly full context) lanes:cov-integriq-a-m
+2026-12-21T07:48:58Z dd-6 start
+2026-12-21T07:50:13Z dd-3 end cov-dossiq-a-m scenarios:1511->1440 dossiq#10183
+- 2026-12-21T07:50:13Z dd-3 run-end 23m reason:context-full lanes:cov-dossiq-a-m

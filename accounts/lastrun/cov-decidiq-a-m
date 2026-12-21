@@ -1,1 +1,1 @@
-2026-12-21T04:55:40Z cc-8 decidiq#3134 merged (42), remainder decidiq#3137 (10, 864->854); decidiq#3135 fix migratedFromObject -> main
+2026-12-21T07:28:24Z rn-7 cov-decidiq-a-m: no unit-provable a-m scenario left (430 uncovered = browser + drift); drift for motion-forwarding-controls and meeting-quorum filed as QUESTION; next: Playwright stack (dd-2 recipe in app-state/decidiq.md)

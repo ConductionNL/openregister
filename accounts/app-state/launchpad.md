@@ -354,3 +354,7 @@
 - launchpad#4578 (feature/refactor-launchpad-rn6-1221 -> feature/refactoring, non-draft): Registrations::registerCascadeListeners 59 -> 4 lines (cascadeListeners() table, new RegistrationsCascadeListenersTest, mutant caught) and DemoShowcasesService::persistShowcase extracted from doInstallShowcase (+ rollback test; the rollback mutant survived before the test, killed after).
 - Next long units: ShippedTemplateService::install 52, DemoDataService::install 48, PageController::index 71, AdminController::updateSettings 63.
 - Setup: bash ~/st/bin/composer-cloud.sh in the repo (~1 min); vendor/bin/phpunit -c phpunit-stubs.xml. Run phpcs with --standard=phpcs.xml.
+
+## 2026-12-21T07:12:35Z cc-6 (sonnet) app-launchpad goal 4
+- launchpad#4579 (feature/refactor-launchpad-cc6-1221 -> feature/refactoring, non-draft): PageController::index 71 -> shorter (loadDashboards extracted); mutant killed. Controller tests show the same 6 pre-existing ControllerIoFailureArmsTest errors before and after.
+- Next long units: AdminController::updateSettings 63, ShippedTemplateService::install 52, DemoDataService::install 48.

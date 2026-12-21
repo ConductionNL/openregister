@@ -1,1 +1,16 @@
-# PRs the pool merge held at 2026-12-21T06:14:11Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-21T07:45:46Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+buildiq#2539 not mergeable (CONFLICTING)
+filinq#2988 new red: PHP Quality (phpcs) PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, pgsql);
+hermiq#2521 not mergeable (CONFLICTING)
+humaniq#1649 not mergeable (CONFLICTING)
+learniq#3521 not mergeable (CONFLICTING)
+opencatalogi#3818 not mergeable (CONFLICTING)
+openregister#16517 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) ratchet;
+openregister#16524 new red: Frontend Coverage PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4);
+openregister#16561 new red: ratchet;
+pipelinq#5452 not mergeable (CONFLICTING)
+portaliq#4845 new red: PHPUnit (PHP 8.4, NC stable35, pgsql) validate;
+portaliq#4846 not mergeable (CONFLICTING)
+portaliq#4847 not mergeable (CONFLICTING)
+shillinq#4085 not mergeable (CONFLICTING)
+stackiq#2908 not mergeable (CONFLICTING)

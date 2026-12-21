@@ -19,3 +19,7 @@
 2026-12-21T05:41:08Z cb-7 end app-dossiq green:no (packages request-budget misses, QUESTION queued) scenarios:unchanged perf:0 sig:33 units (dossiq#10173)
 - 2026-12-21T05:41:08Z cb-7 run-end 27m(sandbox clock; wall time longer: composer install + 3 full unit-suite runs + ~45 mutation runs) reason:context-full (pushed and noted at a clean point after 4 batches) lanes:app-dossiq (lost the coordinator lease race to dd-1)
 2026-12-21T06:13:59Z cb-7 start
+2026-12-21T06:54:02Z cb-7 end or-phpmd-coupling CouplingBetweenObjects: 5->0 on 5 classes (main total 205 outside baseline before; #16570)
+- 2026-12-21T06:54:02Z cb-7 run-end 41m reason:other: lane PR #16570 opened at 37m; the remaining free CBO classes need ctor-level redesigns (FileFormattingHandler, FacetHandler released) that do not fit the last minutes lanes:or-phpmd-coupling (lost the coordinator lease race to dd-1)
+2026-12-21T07:14:02Z cb-7 start
+2026-12-21T07:45:37Z cb-7 end perf-openregister items 1/1 (OR half of portaliq Portals [M]) PR 16575
