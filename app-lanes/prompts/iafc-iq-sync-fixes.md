@@ -84,6 +84,9 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
     - Bring both to #4995 with tests.
     - CRM: lead and ticket `assignee` use `resolveUser`, else stay empty, as the README says (WP7 has the fix).
 
+22. **CRM real run:** lead-write and ticket-write need `lifecycle: import`, as case-write has. Without it a new lead in state "won" is refused ("A new object starts in open"), and the failure aborted the poll. WP7's fix is on `wp7/integration-iq`.
+23. **A comments switch:** `settings.comments.enabled` (default true) with a filter before comments-route in `jira-issue-children` (WP7 is adding it). It lets the cases sync run before synced notes land, and lets an organisation opt out of comments.
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
