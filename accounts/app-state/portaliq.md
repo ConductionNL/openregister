@@ -447,3 +447,6 @@
 - TRAP (own mistake, fixed in the next commit): tests/widget-tokens.spec.mjs refuses a two-value var() fallback (`0.75rem 0.5rem`) and any widget with its own <style> not in its allowed list. Run check:widget-tokens before pushing widget CSS.
 - Screenshots for PR bodies: committed under pixel/portal-boards-commonground/<date>-<Board>/ on this branch and linked as raw.githubusercontent URLs (fictional demo data only).
 - 2026-12-21T02:55:32Z rn-8 (app-portaliq, short second lane): goal 2 portaliq#4834 (non-draft, -> feature/test-coverage): tests for Cms/BlockNoteFigures and Cms/PortalBlockLayoutTyped (100% lines, mutation-checked). Next untested from dd-4's list: CmsPageLayout, Identity/SignInReturn, Identity/OidcLoginRules, Identity/ClientLinkConfigReader, Intake/IntakeRefusals, Intake/FormRenderSettings, Intake/AddressQuery, EventFeedRun, RollupRun, DayRollup, ActionForward, NotificationTrigger, Proposals/ProposalViews. A git worktree off origin/feature/test-coverage plus composer-cloud.sh (cached vendor) is ready in ~1 min.
+
+## cov claims
+- 2026-12-21T03:27Z dd-8 cov-portaliq-a-m: example-site, guardian-message-translation, cms-content-model
