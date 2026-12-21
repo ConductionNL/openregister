@@ -48,6 +48,7 @@ schema would refuse, so it can never be used to widen.
 - **THEN** the user may read that object, in a list and on its own
 - **AND** a deny that reaches the user still refuses it, the tenant edge, classification and confidentiality still narrow it, and a draft stays with its owner
 - **AND** a grant for any other action (update, delete) still admits only within the schema's rules
+- @e2e exclude covered by tests/Unit/Service/Object/PermissionHandlerReadGrantAdmitsTest.php::testAReadGrantAdmitsTheObjectOnItsOwn, ::testADenyBeatsAReadGrant and ::testAnUpdateGrantStaysWithinTheSchemaRules (phpunit; a read grant admits an object the schema rules refuse, a deny still refuses, an update grant admits only within the rules)
 
 ### Requirement: Owner and administrator admits are evaluated first and unconditionally
 
