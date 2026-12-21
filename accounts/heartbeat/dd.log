@@ -913,3 +913,7 @@
 2026-12-21T04:08:46Z dd-4 end or-phpmd-size-2 size(TMM/EC/TPM) touched: 18->4
 - 2026-12-21T04:08:46Z dd-4 run-end 37m reason:other: lane worked to 37m (6 classes on #16555, 3 pushes); the next free size classes need 15+ min each (EC 92) and a 4th push of the same PR mid-CI was not worth it lanes:or-phpmd-size-2(openregister#16555)
 2026-12-21T04:14:03Z dd-1 start
+2026-12-21T04:15:04Z dd-1 end coordinator main-red assigned, health unchanged
+2026-12-21T04:17:48Z dd-6 end cov-integriq-n-z scenarios:138->117
+- 2026-12-21T04:17:48Z dd-6 run-end 28m reason:context-full lanes:cov-integriq-n-z
+2026-12-21T04:27:52Z dd-3 start
