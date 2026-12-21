@@ -433,3 +433,7 @@
 ## 2026-12-21T01:18:53Z cc-6 (sonnet, app-decidiq)
 - Goal 1: verified decidiq#3131 locally: psalm no errors on DashboardController.php, tests/Unit/Controller 1067 tests OK, phpcs --standard=phpcs.xml (lib) clean. READY line written in COORDINATOR-QUEUE.md (draft, needs marking ready from the laptop).
 - Goals 2-4 not started: no Nextcloud stack built this run. Next: Playwright batches per dd-1/rn-8 notes, or the spec-drift QUESTION batch.
+
+## 2026-12-21T02:33:52Z cb-1 (sonnet, app-decidiq)
+- Goal 1: main 0e5c52c had two reds: psalm (fixed by #3131) and PHPUnit InfoXmlLicenceTest x2 (simplexml_load_file returns false under the NC bootstrap's libxml entity loader; same trap as ConnectionReportJobTest). Fixed on #3131's branch (feature/fix-main-green-decidiq-20261221, merged main in, commit 4c512ad): info.xml parsed from a string. Not run locally (no vendor); parse and assertions checked with plain php. #3131 is still a DRAFT, needs READY.
+- Goals 2-4 not started (no stack). Other PRs to main (#3069 #3068 #3026 #2764 #2761 #2759) not conflicting.
