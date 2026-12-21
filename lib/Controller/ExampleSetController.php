@@ -144,7 +144,7 @@ class ExampleSetController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function remove(string $set): JSONResponse {
-		return $this->started(outcome: $this->sets->start(action: 'remove', set: $set));
+		return $this->started(outcome: $this->sets->start(action: 'remove', set: $set, adopt: []));
 	}//end remove()
 
 	/**

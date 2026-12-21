@@ -281,7 +281,8 @@ final class RelatedRowExistsClause {
 			left: $this->fieldExpression(target: $subquery->target, field: $subquery->innerField(name: $condition['field'])),
 			placeholder: $subquery->placeholderFor(index: $index),
 			operator: $condition['operator'],
-			value: $condition['value']
+			value: $condition['value'],
+			field: (string) $condition['field']
 		);
 	}//end boundCondition()
 
@@ -501,6 +502,11 @@ final class RelatedRowExistsClause {
 	 * exists solely because the JSON operator erases the type and hands back
 	 * text. Equality, and a bound that is not a number, are plain too.
 	 *
+	 * A typed column that holds TEXT is the exception: a `string` property
+	 * stores its numbers as text (dossiq's `caseProperty.value`), and
+	 * `'80' >= '100'` is true there just as it was on the JSON path. Such a
+	 * column, named in the target's `textColumns`, takes the numeric guard.
+	 *
 	 * Only called once `comparison()` has checked the operator has SQL, so
 	 * `eq` and `ne` are exactly the operators that render as `=` and `!=`.
 	 *
@@ -510,7 +516,7 @@ final class RelatedRowExistsClause {
 	 * @return bool True when the comparison is plain.
 	 */
 	private function isPlainComparison(RelatedRowSqlTarget $target, RelatedRowBoundCondition $bound): bool {
-		return $target->storage === self::STORAGE_COLUMNS
+		return $target->ordersAsTyped(field: $bound->field) === true
 			|| in_array($bound->operator, ['eq', 'ne'], true) === true
 			|| is_scalar($bound->value) === false
 			|| preg_match('/' . self::NUMERIC_PATTERN . '/', (string)$bound->value) !== 1;

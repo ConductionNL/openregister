@@ -253,12 +253,10 @@ class FlowTokenRouter {
 	 * @return array<string> The output places that receive the token.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function normalExitsTaken(FlowNodeExits $exits, FlowStepOutput $output): array {
 		$items = $output->items;
-		$data  = FlowExpression::documentFor(
+		$data  = (new FlowExpression())->documentFor(
 			item: ($items[0] ?? []),
 			options: new FlowExpressionDataOptions(itemCount: count($items), context: $output->context)
 		);
@@ -316,8 +314,6 @@ class FlowTokenRouter {
 	 * @return array<string> The output places that receive the token.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function chooseExit(FlowExitChoice $choice, array $exits): array {
 		$unconditioned = [];
@@ -334,7 +330,7 @@ class FlowTokenRouter {
 				continue;
 			}
 
-			if (FlowExpression::isTrue(logic: $condition, data: $choice->data) === true) {
+			if ((new FlowExpression())->isTrue(logic: $condition, data: $choice->data) === true) {
 				return $targets;
 			}
 		}//end foreach

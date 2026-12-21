@@ -94,7 +94,7 @@ class AuditTrailToolInvocationInsertTest extends TestCase {
 	 * A row written inside an organisation context names the organisation in its sealed summary.
 	 */
 	public function testARowInsideAnOrganisationContextNamesTheOrganisation(): void {
-		$entry = \OCA\OpenRegister\Service\OrganisationContext::run(
+		$entry = (new \OCA\OpenRegister\Service\OrganisationContext())->run(
 			'org-a',
 			fn () => $this->mapper->recordToolInvocation(
 				invocation: new ToolInvocation(toolId: 'keepiq.listEntries', paramsDigest: hash('sha256', '{}'), resultSummary: ['count' => 3])

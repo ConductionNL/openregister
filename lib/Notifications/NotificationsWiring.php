@@ -179,9 +179,7 @@ final class NotificationsWiring {
 		// list of entries, each naming the case it sits on.
 		$context->registerSearchProvider(TimelineEntriesProvider::class);
 
-		foreach (self::BINDINGS as $contract => $service) {
-			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
-		}
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 	}//end register()
 
 	/**

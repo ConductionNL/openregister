@@ -3388,7 +3388,7 @@ class ObjectsController extends Controller implements
 	 * would split it.
 	 */
 	private function storedForOptions(ReferenceOptionsAsk $ask): ?ObjectEntity {
-		return WriteCause::asLookup(fn () => $this->objectService->find(
+		return (new WriteCause())->asLookup(fn () => $this->objectService->find(
 			id: $ask->id,
 			options: new ObjectFindOptions(register: $ask->register, schema: $ask->schema, render: false)
 		));
@@ -5900,7 +5900,7 @@ class ObjectsController extends Controller implements
 		// object the caller may not read is a 404, not an analysis of what
 		// refers to it.
 		$scoped = ($this->isCurrentUserAdmin() === false);
-		$objectEntity = WriteCause::asLookup(fn () => $objectService->find(
+		$objectEntity = (new WriteCause())->asLookup(fn () => $objectService->find(
 			id: $route->id,
 			options: new ObjectFindOptions(register: $route->register, schema: $route->schema),
 			_rbac: $scoped,
@@ -6976,7 +6976,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function noteClientSuppliedCause(ObjectEntity $object): void {
 		if ($this->requestNamesItsCause() === true) {
-			\OCA\OpenRegister\Service\WriteCause::noteClientAttempt(objectUuid: (string)$object->getUuid());
+			(new WriteCause())->noteClientAttempt(objectUuid: (string)$object->getUuid());
 		}
 	}//end noteClientSuppliedCause()
 
@@ -7244,7 +7244,7 @@ class ObjectsController extends Controller implements
 		try {
 			$this->objectService->setRegister(register: $ref->register);
 			$this->objectService->setSchema(schema: $ref->schema);
-			$found = WriteCause::asLookup(fn () => $this->objectService->find($ref->id));
+			$found = (new WriteCause())->asLookup(fn () => $this->objectService->find($ref->id));
 		} catch (MultipleObjectsReturnedException $e) {
 			// Not "cannot be read": the caller can act on it, by asking with the uuid.
 			throw $e;
@@ -8256,7 +8256,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function readableObject(ObjectRef $ref, ObjectOperationsInterface $objectService, bool $rbac): ObjectEntity|JSONResponse {
 		try {
-			$objectEntity = WriteCause::asLookup(fn () => $objectService->find(
+			$objectEntity = (new WriteCause())->asLookup(fn () => $objectService->find(
 				id: $ref->id,
 				options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema, render: false),
 				_rbac: $rbac,

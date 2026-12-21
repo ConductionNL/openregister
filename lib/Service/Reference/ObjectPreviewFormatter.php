@@ -344,10 +344,10 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return mixed The object, or null when it is not found.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function findObject(array $parsed): mixed {
-		return WriteCause::asLookup(fn () => $this->sources->objectService()->find(
+		return (new WriteCause())->asLookup(fn () => $this->sources->objectService()->find(
 			id: $parsed['uuid'],
 			options: new ObjectFindOptions(register: $parsed['registerId'], schema: $parsed['schemaId'])
 		));

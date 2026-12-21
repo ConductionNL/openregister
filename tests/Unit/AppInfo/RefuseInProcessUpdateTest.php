@@ -65,6 +65,7 @@ class RefuseInProcessUpdateTest extends TestCase
 
         $this->step('2.2.0-dev.74')->run($output);
         self::assertSame('2.2.0-dev.74', RegisteredRelease::version());
+        self::assertSame('2.2.0-dev.74', (new RegisteredRelease())->recorded());
     }
 
     public function testAnotherRecordedReleaseStopsTheUpdate(): void
@@ -89,6 +90,7 @@ class RefuseInProcessUpdateTest extends TestCase
     {
         $this->step('2.2.0', loaded: false)->run($this->createMock(IOutput::class));
         self::assertNull(RegisteredRelease::version());
+        self::assertNull((new RegisteredRelease())->recorded());
     }
 
     public function testTheRefusalIsNotAnExceptionTheRepairRunnerWouldSwallow(): void

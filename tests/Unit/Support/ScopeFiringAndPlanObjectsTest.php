@@ -108,7 +108,7 @@ final class ScopeFiringAndPlanObjectsTest extends TestCase {
 		$organisations->expects($this->never())->method('getOrganisationForNewEntity');
 		$scope = new UniqueFieldScope($organisations);
 
-		OrganisationContext::run('org-ctx', function () use ($scope): void {
+		(new OrganisationContext())->run('org-ctx', function () use ($scope): void {
 			$this->assertTrue($scope->countsOrganisationlessSeparately());
 			$this->assertSame(
 				['organisation' => ['in' => ['org-ctx'], 'orNull' => true]],
