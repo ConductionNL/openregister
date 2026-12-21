@@ -278,7 +278,7 @@ and the plan item that produced it are mutually resolvable.
 - **WHEN** every plan item that can transition has transitioned
 - **THEN** the run's marking, status and log MUST be byte-identical to what
   they were before
-  case-plan evaluation
+- @e2e exclude a run's internals with no screen of their own; asserted by phpunit:Service\Case\CaseRealisationServiceDecisionsTest::testTheCaseLayerTouchesNoMarking (CaseRealisationService is the case layer's only path to a run: it reads the suspended run and terminates its stage, and the run row is never written)
 
 ### Requirement: A caseworker may attach work no author drew
 
