@@ -454,6 +454,30 @@ class FlowRunServiceTest extends TestCase {
 	}
 
 	/**
+	 * A start node is a fresh-run concern: on resume the stored marking says
+	 * where to continue, so even an undeclared start node (which fails a fresh
+	 * run) changes nothing.
+	 *
+	 * @spec openspec/specs/flow-partial-run/spec.md#scenario-a-resume-ignores-a-start-node
+	 * @e2e flow-partial-run::a-resume-ignores-a-start-node
+	 *
+	 * @return void
+	 */
+	public function testAResumeIgnoresAStartNode(): void {
+		$run = $this->service->queueRun(flowId: 'f1', options: new FlowRunQueueOptions(user: 'alice'));
+		$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $this->waitFlow(), subject: new RunSubject()), origin: new FlowRunOrigin());
+		$this->assertSame(FlowRun::STATUS_SUSPENDED, $run->getStatus());
+
+		$run = $this->service->executePass(
+			pass: new FlowRunPass(run: $run, flow: $this->waitFlow(), subject: new RunSubject()),
+			origin: new FlowRunOrigin(startAt: 'no-such-node')
+		);
+
+		$this->assertSame(FlowRun::STATUS_COMPLETED, $run->getStatus());
+		$this->assertSame(2, $this->waiter->calls);
+	}//end testAResumeIgnoresAStartNode()
+
+	/**
 	 * 🔴 D2 REGRESSION: a suspended run whose SUBJECT changed while it waited
 	 * resumes and branches on the NEW value, not the trigger-time snapshot.
 	 *
