@@ -1943,3 +1943,4 @@
 2026-12-21T14:42:28Z cb-8 end launchpad-budget-red-1219 launchpad#4594 canary risky fix
 2026-12-21T14:31:27Z cb-7 end or-phpmd-coupling CouplingBetweenObjects: ExampleSetAccessLinks 14->11 (openregister#16601 draft)
 - 2026-12-21T14:31:27Z cb-7 run-end 42m reason:other: second lane's refactor pushed as draft, its PHPUnit verification needs a ~25 min composer install that does not fit the remaining run lanes:stat-secondary-a11y-text-1221(nextcloud-vue#3638 READY),or-phpmd-coupling(openregister#16601 draft)
+2026-12-21T14:47:20Z cb-8 end app-decidiq decidiq#3154 2 units split
