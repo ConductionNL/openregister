@@ -230,6 +230,7 @@
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeConfigForm",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeConfigKeys",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeTaxonomy",
+            "OCA\\OpenRegister\\Service\\Flow\\IFlowReadOnly",
             "OCA\\OpenRegister\\Service\\Flow\\Nodes\\ObjectReadNodeInterface"
         ],
         "id": "openregister.object-read",
@@ -357,6 +358,7 @@
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodePreview",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeRequiresRight",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeTaxonomy",
+            "OCA\\OpenRegister\\Service\\Flow\\IFlowWriteSimulation",
             "OCA\\OpenRegister\\Service\\Flow\\Nodes\\ObjectWriteNodeInterface"
         ],
         "id": "openregister.object-write",
@@ -393,7 +395,11 @@
                 "onConflict",
                 "onMissing",
                 "onNoMatch",
-                "subjectRole"
+                "subjectRole",
+                "keep",
+                "compare",
+                "lifecycle",
+                "itemOutcomes"
             ]
         },
         "configForm": {

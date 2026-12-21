@@ -1,0 +1,249 @@
+<?php
+
+/**
+ * The sync options of an object-write step: keep, compare and the item outcomes.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Flow\Nodes
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://www.OpenRegister.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Flow\Nodes;
+
+use OCA\OpenRegister\Service\Flow\FlowItems;
+use OCA\OpenRegister\Service\Flow\FlowStepReport;
+use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
+
+/**
+ * Decides, per item, what a write does to the object it matched.
+ *
+ * - `keep` ({@see ObjectWriteKeep}) holds what another process owns once the object exists;
+ * - `compare: semantic` ({@see ObjectWriteCompare}) leaves an object the payload would not change unwritten;
+ * - `lifecycle: import` writes the state the payload carries without judging it against the transitions;
+ * - `itemOutcomes: true` puts the outcome on every output item under `_write`.
+ *
+ * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md
+ */
+final class ObjectWriteSync {
+	public const COMPARE_NONE = 'none';
+	public const COMPARE_SEMANTIC = 'semantic';
+
+	/**
+	 * The `compare` values.
+	 *
+	 * @var list<string>
+	 */
+	public const COMPARES = [self::COMPARE_NONE, self::COMPARE_SEMANTIC];
+
+	public const LIFECYCLE_VALIDATE = 'validate';
+	public const LIFECYCLE_IMPORT = 'import';
+
+	/**
+	 * The `lifecycle` values.
+	 *
+	 * @var list<string>
+	 */
+	public const LIFECYCLES = [self::LIFECYCLE_VALIDATE, self::LIFECYCLE_IMPORT];
+
+	/**
+	 * The config keys this class reads.
+	 *
+	 * @var list<string>
+	 */
+	public const CONFIG_KEYS = ['keep', 'compare', 'lifecycle', 'itemOutcomes'];
+
+	/**
+	 * The keep rule.
+	 *
+	 * @var ObjectWriteKeep
+	 */
+	public readonly ObjectWriteKeep $keep;
+
+	/**
+	 * `none` or `semantic`.
+	 *
+	 * @var string
+	 */
+	public readonly string $compare;
+
+	/**
+	 * `validate` or `import`.
+	 *
+	 * @var string
+	 */
+	public readonly string $lifecycle;
+
+	/**
+	 * Whether every output item carries `_write`.
+	 *
+	 * @var boolean
+	 */
+	public readonly bool $itemOutcomes;
+
+	/**
+	 * The step's outcome counts so far.
+	 *
+	 * @var array<string, int>
+	 */
+	private array $counts = [];
+
+	/**
+	 * The sync options a step configuration declares; a value it does not know counts as the default.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md
+	 */
+	public function __construct(
+		private readonly array $config = [],
+	) {
+		$compare = self::COMPARE_NONE;
+		if (($config['compare'] ?? null) === self::COMPARE_SEMANTIC) {
+			$compare = self::COMPARE_SEMANTIC;
+		}
+
+		$lifecycle = self::LIFECYCLE_VALIDATE;
+		if (($config['lifecycle'] ?? null) === self::LIFECYCLE_IMPORT) {
+			$lifecycle = self::LIFECYCLE_IMPORT;
+		}
+
+		$keep = [];
+		if (is_array($config['keep'] ?? null) === true) {
+			$keep = $config['keep'];
+		}
+
+		$this->compare = $compare;
+		$this->lifecycle = $lifecycle;
+		$this->keep = new ObjectWriteKeep(rule: $keep);
+		$this->itemOutcomes = (($config['itemOutcomes'] ?? false) === true);
+	}//end __construct()
+
+	/**
+	 * Count an item's outcome, and put it on the output item under `_write` when the step asks for item outcomes.
+	 *
+	 * @param array $output The output item.
+	 * @param ObjectWriteItem $item The item, its outcome decided.
+	 * @param string|null $error Why the write failed, when it did.
+	 *
+	 * @return array The output item.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-reports-an-outcome-per-item-and-per-step-req-fesr-012
+	 */
+	public function withOutcome(array $output, ObjectWriteItem $item, ?string $error = null): array {
+		$outcomes = new FlowWriteOutcomes();
+		$record = $outcomes->record(outcome: $item->outcome, uuid: $this->uuidOf(output: $output, item: $item), error: $error);
+		if ($item->kept === true) {
+			$record = $outcomes->kept(record: $record);
+		}
+
+		$this->counts = $outcomes->add(counts: $this->counts, record: $record);
+		if ($this->itemOutcomes === true) {
+			$output[FlowItems::JSON][FlowWriteOutcomes::ITEM_KEY] = $record;
+		}
+
+		return $output;
+	}//end withOutcome()
+
+	/**
+	 * Write the outcome counts onto the run log under `outcomes`, via the context's report handle.
+	 *
+	 * @param array $context The run context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-reports-an-outcome-per-item-and-per-step-req-fesr-012
+	 */
+	public function report(array $context): void {
+		$handle = ($context[FlowStepReport::CONTEXT_KEY] ?? null);
+		if (($handle instanceof FlowStepReport) === true) {
+			$outcomes = new FlowWriteOutcomes();
+			$handle->put(key: FlowWriteOutcomes::REPORT_KEY, value: $outcomes->sum(left: $outcomes->zero(), right: $this->counts));
+		}
+	}//end report()
+
+	/**
+	 * The uuid of the object an output item wrote, or the one it matched.
+	 *
+	 * @param array $output The output item.
+	 * @param ObjectWriteItem $item The item.
+	 *
+	 * @return string|null
+	 */
+	private function uuidOf(array $output, ObjectWriteItem $item): ?string {
+		$written = (array)($output[FlowItems::JSON] ?? []);
+		$key = trim((string)($this->config['output'] ?? ''));
+		if ($key !== '') {
+			$written = (array)($written[$key] ?? []);
+		}
+
+		if (is_string($written['uuid'] ?? null) === true && $written['uuid'] !== '') {
+			return $written['uuid'];
+		}
+
+		if ($item->matched !== null) {
+			return (string)$item->matched->getUuid();
+		}
+
+		return null;
+	}//end uuidOf()
+
+	/**
+	 * Whether the step imports lifecycle states.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-can-import-a-lifecycle-state-req-fesr-013
+	 */
+	public function importsLifecycle(): bool {
+		return $this->lifecycle === self::LIFECYCLE_IMPORT;
+	}//end importsLifecycle()
+
+	/**
+	 * Apply the keep rule to the item's payload and decide its outcome.
+	 *
+	 * Sets the item's payload, its `kept` flag and its outcome: `created` when it
+	 * matched nothing, `unchanged` when `compare` is semantic and the payload would
+	 * change nothing, `updated` otherwise.
+	 *
+	 * @param ObjectWriteItem $item The item; its payload is built and its match is resolved.
+	 *
+	 * @return string The outcome.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-detects-an-unchanged-object-semantically-req-fesr-011
+	 */
+	public function prepare(ObjectWriteItem $item): string {
+		if ($item->matched === null) {
+			$item->outcome = FlowWriteOutcomes::CREATED;
+			return $item->outcome;
+		}
+
+		$stored = $item->matched->getObject();
+		$mapped = $item->payload;
+		$payload = $this->keep->apply(stored: $stored, fields: $mapped);
+		$compare = new ObjectWriteCompare();
+		$item->payload = $payload;
+		$item->kept = $compare->change(stored: $mapped, fields: $payload) !== ObjectWriteCompare::UNCHANGED
+			|| $compare->change(stored: $payload, fields: $mapped) !== ObjectWriteCompare::UNCHANGED;
+
+		$item->outcome = FlowWriteOutcomes::UPDATED;
+		if ($this->compare === self::COMPARE_SEMANTIC
+			&& $compare->change(stored: $stored, fields: $payload) === ObjectWriteCompare::UNCHANGED
+		) {
+			$item->outcome = FlowWriteOutcomes::UNCHANGED;
+		}
+
+		return $item->outcome;
+	}//end prepare()
+}//end class

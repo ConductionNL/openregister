@@ -108,6 +108,7 @@ final class ObjectWriteConfigValidator {
 		$this->validateMatch(config: $config, operation: $operation);
 		$this->validateOperationKeys(config: $config, operation: $operation);
 		$this->validateOptionKeys(config: $config);
+		(new ObjectWriteSyncValidator(l10n: $this->l10n))->validate(config: $config, operation: $operation);
 
 		if (array_key_exists('bulk', $config) === true) {
 			$this->validateBulkKeys(config: $config, operation: $operation);

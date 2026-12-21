@@ -70,6 +70,20 @@ final class ObjectWriteItem
 	public string $insertUuid = '';
 
 	/**
+	 * What the write did or would do: created, updated or unchanged; '' until decided.
+	 *
+	 * @var string
+	 */
+	public string $outcome = '';
+
+	/**
+	 * Whether a keep rule held a stored value against the mapped one.
+	 *
+	 * @var boolean
+	 */
+	public bool $kept = false;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array $item  The flow item.

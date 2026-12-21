@@ -174,10 +174,11 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 		$start = new FlowRunStart(flow: $document, store: new FlowRunMarkingStore(run: new FlowRun()), subject: $object, dispatcher: $dispatcher);
 		$result = $this->walk->engine->run(start: $start->withContext(context: ['dryRun' => true, 'pins' => $pins]));
 
+		$log = (array)($result['log'] ?? []);
 		$answer = [
 			'status' => (string)($result['status'] ?? ''),
-			'steps' => $this->steps(log: ($result['log'] ?? []), nodes: $this->nodeReports(document: $document, previews: $dispatcher->previews())),
-		];
+			'steps' => $this->steps(log: $log, nodes: $this->nodeReports(document: $document, previews: $dispatcher->previews())),
+		] + (new FlowRunOutcomeSummary())->dryRunAnswer(log: $log, previews: $dispatcher->previews());
 		if (isset($result['error']) === true) {
 			$answer['error'] = (string)$result['error'];
 		}

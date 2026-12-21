@@ -1,0 +1,363 @@
+<?php
+
+/**
+ * Tests for the sync options of the object-write step: keep, compare, outcomes, lifecycle import and simulation.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
+
+use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder;
+use OCA\OpenRegister\Service\Flow\FlowEngine;
+use OCA\OpenRegister\Service\Flow\FlowItems;
+use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
+use OCA\OpenRegister\Service\Flow\FlowRunMarkingStore;
+use OCA\OpenRegister\Service\Flow\FlowRunOutcomeSummary;
+use OCA\OpenRegister\Service\Flow\FlowRunStart;
+use OCA\OpenRegister\Service\Flow\FlowStepReport;
+use OCA\OpenRegister\Service\Flow\IFlowNode;
+use OCA\OpenRegister\Service\Flow\IFlowReadOnly;
+use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores;
+use OCA\OpenRegister\Service\Flow\PreviewStepDispatcher;
+use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Tests\Unit\Service\Flow\DryRunCountingNode;
+use OCP\IAppConfig;
+use OCP\IL10N;
+use OCP\IURLGenerator;
+use OCP\IUser;
+use OCP\IUserManager;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
+use UnexpectedValueException;
+
+require_once __DIR__ . '/../PreviewStepDispatcherTest.php';
+
+/**
+ * A source read that hands the flow the items it was built with.
+ */
+class SyncSourceReadNode extends DryRunCountingNode implements IFlowReadOnly {
+	public array $records = [];
+
+	public function execute(FlowNodeCall $call): array {
+		$this->runs++;
+		return $this->records;
+	}
+}
+
+/**
+ * An upsert keyed on a source id against a small in-memory table.
+ */
+class ObjectWriteNodeSyncTest extends TestCase {
+	private ObjectService&MockObject $objects;
+	private Schema $schema;
+
+	/**
+	 * Stored rows: uuid to data.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private array $table = [];
+
+	/**
+	 * What was written: [kind, uuid, data].
+	 *
+	 * @var list<array{0: string, 1: string, 2: array}>
+	 */
+	private array $writes = [];
+
+	private ?LifecycleStatesKeeperInterface $keeper = null;
+	private ?LifecycleOffEdgeMoveInterface $move = null;
+
+	protected function setUp(): void {
+		parent::setUp();
+
+		$this->schema = new Schema();
+		$this->schema->setId(2);
+		$this->schema->setSlug('case');
+
+		$this->objects = $this->createMock(ObjectService::class);
+		$this->objects->method('runAs')->willReturnCallback(static fn (IUser $user, callable $operation) => $operation());
+		$this->objects->method('findAll')->willReturnCallback(function (array $config = []): array {
+			$sourceId = ($config['filters']['sourceId'] ?? null);
+			$hits = [];
+			foreach ($this->table as $uuid => $data) {
+				if (($data['sourceId'] ?? null) === $sourceId) {
+					$hits[] = $this->entity(uuid: $uuid, data: $data);
+				}
+			}
+
+			return $hits;
+		});
+		$this->objects->method('patchObject')->willReturnCallback(function (ObjectPatch $patch): ObjectEntity {
+			$this->writes[] = ['patch', $patch->objectId, $patch->data];
+			return $this->entity(uuid: $patch->objectId, data: array_replace($this->table[$patch->objectId] ?? [], $patch->data));
+		});
+		$this->objects->method('saveObject')->willReturnCallback(function (array $object, ObjectSaveOptions $options): ObjectEntity {
+			$uuid = (string)($options->uuid ?? 'new');
+			$this->writes[] = ['save', $uuid, $object];
+			return $this->entity(uuid: $uuid, data: $object);
+		});
+	}//end setUp()
+
+	private function node(): ObjectWriteNode {
+		$register = new Register();
+		$register->setId(1);
+		$register->setSlug('cases');
+
+		$registers = $this->createMock(RegisterMapper::class);
+		$registers->method('find')->willReturn($register);
+		$schemas = $this->createMock(SchemaMapper::class);
+		$schemas->method('findBySlugInIds')->willReturn($this->schema);
+		$schemas->method('find')->willReturn($this->schema);
+
+		$users = $this->createMock(IUserManager::class);
+		$users->method('get')->willReturnCallback(function (string $uid): IUser {
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn($uid);
+			$user->method('isEnabled')->willReturn(true);
+			return $user;
+		});
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueInt')->willReturnCallback(static fn (string $app, string $key, int $default = 0): int => $default);
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
+
+		return new ObjectWriteNode(
+			new ObjectWriteStores($this->objects, $registers, $schemas),
+			new ObjectWritePlatform($users, $appConfig, $this->keeper, $this->move),
+			new FlowNodePresentation($l10n, $this->createMock(IURLGenerator::class))
+		);
+	}//end node()
+
+	private function entity(string $uuid, array $data): ObjectEntity {
+		$entity = new ObjectEntity();
+		$entity->setUuid($uuid);
+		$entity->setObject($data);
+
+		return $entity;
+	}//end entity()
+
+	private function config(array $overrides = []): array {
+		return array_merge(
+			[
+				'register' => 'cases',
+				'schema' => 'case',
+				'operation' => 'upsert',
+				'match' => [['property' => 'sourceId', 'value' => '{{key}}']],
+				'fields' => ['sourceId' => '{{key}}', 'title' => '{{title}}', 'identifier' => '{{key}}', 'tags' => '{{tags}}'],
+			],
+			$overrides
+		);
+	}//end config()
+
+	/**
+	 * Three source records: one new, one changed, one as stored.
+	 *
+	 * @return array The items.
+	 */
+	private function items(): array {
+		$this->table = [
+			'u-changed' => ['sourceId' => 'AQ-2', 'title' => 'Old title', 'identifier' => 'ZAAK-2', 'tags' => ['klant']],
+			'u-same' => ['sourceId' => 'AQ-3', 'title' => 'Same', 'identifier' => 'ZAAK-3', 'tags' => ['b', 'a']],
+		];
+
+		return [
+			FlowItems::item(json: ['key' => 'AQ-1', 'title' => 'New', 'tags' => ['x']]),
+			FlowItems::item(json: ['key' => 'AQ-2', 'title' => 'New title', 'tags' => ['klant']]),
+			FlowItems::item(json: ['key' => 'AQ-3', 'title' => 'Same', 'tags' => ['a', 'b']]),
+		];
+	}//end items()
+
+	private function executeStep(array $config, array $items): array {
+		$report = new FlowStepReport();
+		$out = $this->node()->execute(new FlowNodeCall(items: $items, config: $config, context: ['runAs' => 'alice', FlowStepReport::CONTEXT_KEY => $report]));
+
+		return [$out, $report->take()];
+	}//end run()
+
+	public function testSemanticCompareLeavesAnUnchangedObjectUnwrittenAndKeepHoldsTheFrozenIdentifier(): void {
+		[$out, $report] = $this->executeStep(
+			config: $this->config(['keep' => ['fields' => ['identifier']], 'compare' => 'semantic', 'itemOutcomes' => true]),
+			items: $this->items()
+		);
+
+		self::assertSame(['save', 'patch'], array_column($this->writes, 0));
+		self::assertSame('ZAAK-2', $this->writes[1][2]['identifier']);
+		self::assertSame(['created', 'updated', 'unchanged'], array_map(static fn (array $item): string => $item['json']['_write']['outcome'], $out));
+		self::assertSame('u-same', $out[2]['json']['_write']['uuid']);
+		self::assertTrue($out[1]['json']['_write']['kept']);
+		self::assertSame(['created' => 1, 'updated' => 1, 'unchanged' => 1, 'kept' => 2, 'deleted' => 0, 'skipped' => 0, 'failed' => 0], $report['outcomes']);
+		self::assertSame(1, $report['write']['updated']['count']);
+	}//end testSemanticCompareLeavesAnUnchangedObjectUnwrittenAndKeepHoldsTheFrozenIdentifier()
+
+	public function testWithoutCompareEveryMatchIsWrittenAndNoItemCarriesAnOutcome(): void {
+		[$out, $report] = $this->executeStep(config: $this->config(), items: $this->items());
+
+		self::assertSame(['save', 'patch', 'patch'], array_column($this->writes, 0));
+		self::assertArrayNotHasKey('_write', $out[0]['json']);
+		self::assertSame(2, $report['outcomes']['updated']);
+	}//end testWithoutCompareEveryMatchIsWrittenAndNoItemCarriesAnOutcome()
+
+	public function testAFailedItemCarriesItsOutcomeUnderContinue(): void {
+		$this->table = [];
+		$this->objects = $this->createMock(ObjectService::class);
+		$this->objects->method('runAs')->willReturnCallback(static fn (IUser $user, callable $operation) => $operation());
+		$this->objects->method('findAll')->willReturn([]);
+		$this->objects->method('saveObject')->willThrowException(new RuntimeException('refused'));
+
+		$report = new FlowStepReport();
+		$out = $this->node()->execute(new FlowNodeCall(
+			items: [FlowItems::item(json: ['key' => 'AQ-9', 'title' => 't', 'tags' => []])],
+			config: $this->config(['itemOutcomes' => true]),
+			context: ['runAs' => 'alice', 'stepOnError' => 'continue', FlowStepReport::CONTEXT_KEY => $report]
+		));
+
+		self::assertSame(['outcome' => 'failed', 'uuid' => null, 'error' => 'refused'], $out[0]['json']['_write']);
+		self::assertSame(1, $report->take()['outcomes']['failed']);
+	}//end testAFailedItemCarriesItsOutcomeUnderContinue()
+
+	public function testSimulateDecidesEveryOutcomeAndWritesNothing(): void {
+		$out = $this->node()->simulate(new FlowNodeCall(
+			items: $this->items(),
+			config: $this->config(['compare' => 'semantic', 'keep' => ['fields' => ['identifier']]]),
+			context: ['runAs' => 'alice']
+		));
+
+		self::assertSame([], $this->writes);
+		self::assertSame(['created', 'updated', 'unchanged'], array_map(static fn (array $item): string => $item['json']['_write']['outcome'], $out));
+		self::assertSame('u-changed', $out[1]['json']['_write']['uuid']);
+	}//end testSimulateDecidesEveryOutcomeAndWritesNothing()
+
+	public function testSimulateReportsAnItemThatWouldFail(): void {
+		$out = $this->node()->simulate(new FlowNodeCall(
+			items: [FlowItems::item(json: ['key' => 'AQ-404'])],
+			config: $this->config(['operation' => 'update']),
+			context: ['runAs' => 'alice']
+		));
+
+		self::assertSame('failed', $out[0]['json']['_write']['outcome']);
+		self::assertNotNull($out[0]['json']['_write']['error']);
+	}//end testSimulateReportsAnItemThatWouldFail()
+
+	public function testLifecycleImportCreatesInTheImportScopeAndMovesAChangedStateOffTheEdges(): void {
+		$this->schema->setConfiguration(['x-openregister-lifecycle' => ['field' => 'status']]);
+		$this->table = ['u-1' => ['sourceId' => 'AQ-1', 'status' => 'open']];
+
+		$this->keeper = $this->createMock(LifecycleStatesKeeperInterface::class);
+		$this->keeper->expects($this->once())->method('keepingStates')->willReturnCallback(static fn (callable $operation): mixed => $operation());
+		$this->move = $this->createMock(LifecycleOffEdgeMoveInterface::class);
+		$this->move->expects($this->once())->method('moveOffTheEdges')
+			->with('u-1', 'closed', 'openregister', 'Imported by flow f-1, run r-1.')
+			->willReturn($this->entity(uuid: 'u-1', data: []));
+
+		$this->node()->execute(new FlowNodeCall(
+			items: [FlowItems::item(json: ['key' => 'AQ-1', 'status' => 'closed']), FlowItems::item(json: ['key' => 'AQ-2', 'status' => 'closed'])],
+			config: $this->config(['fields' => ['sourceId' => '{{key}}', 'status' => '{{status}}'], 'lifecycle' => 'import']),
+			context: ['runAs' => 'alice', 'flowId' => 'f-1', 'runUuid' => 'r-1']
+		));
+
+		self::assertSame(['patch', 'save'], array_column($this->writes, 0));
+	}//end testLifecycleImportCreatesInTheImportScopeAndMovesAChangedStateOffTheEdges()
+
+	public function testLifecycleImportWithoutTheImportScopeFailsLoudly(): void {
+		$this->table = [];
+		$this->expectException(RuntimeException::class);
+
+		$this->node()->execute(new FlowNodeCall(
+			items: [FlowItems::item(json: ['key' => 'AQ-1'])],
+			config: $this->config(['fields' => ['sourceId' => '{{key}}'], 'lifecycle' => 'import']),
+			context: ['runAs' => 'alice']
+		));
+	}//end testLifecycleImportWithoutTheImportScopeFailsLoudly()
+
+	/**
+	 * @return array<string, array{0: array}>
+	 */
+	public static function refusedSyncConfigurations(): array {
+		return [
+			'compare out of vocabulary' => [['compare' => 'strict']],
+			'lifecycle out of vocabulary' => [['lifecycle' => 'force']],
+			'keep fields not a list' => [['keep' => ['fields' => 'identifier']]],
+			'keep propertiesByName names not a list' => [['keep' => ['propertiesByName' => ['path' => 'properties', 'names' => 'x']]]],
+			'itemOutcomes not a boolean' => [['itemOutcomes' => 'yes']],
+			'keep in bulk mode' => [['keep' => ['fields' => ['identifier']], 'bulk' => true, 'match' => [['property' => 'uuid', 'value' => '{{key}}']]]],
+		];
+	}//end refusedSyncConfigurations()
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('refusedSyncConfigurations')]
+	public function testAMalformedSyncOptionIsRefused(array $overrides): void {
+		$this->expectException(UnexpectedValueException::class);
+
+		$this->node()->validateConfig($this->config($overrides));
+	}//end testAMalformedSyncOptionIsRefused()
+
+	public function testSyncOptionsHaveNoMeaningForADelete(): void {
+		$this->expectException(UnexpectedValueException::class);
+
+		$this->node()->validateConfig(['register' => 'r', 'schema' => 's', 'operation' => 'delete', 'confirmDelete' => true, 'match' => [['property' => 'a', 'value' => 'b']], 'compare' => 'semantic']);
+	}//end testSyncOptionsHaveNoMeaningForADelete()
+	public function testADryRunOfAReadThenWriteFlowReadsTheSourceAndCountsWouldCreateUpdateUnchanged(): void {
+		$source = new SyncSourceReadNode('source');
+		$source->records = $this->items();
+		$write = $this->node();
+		$nodes = ['source' => $source, 'openregister.object-write' => $write];
+		$registry = $this->createMock(FlowNodeRegistry::class);
+		$registry->method('get')->willReturnCallback(static fn (string $type): IFlowNode => $nodes[$type]);
+
+		$flow = [
+			'id' => 'sync',
+			'nodes' => [
+				['id' => 'read', 'type' => 'source'],
+				['id' => 'write', 'type' => 'openregister.object-write', 'config' => $this->config(['compare' => 'semantic', 'keep' => ['fields' => ['identifier']]])],
+			],
+			'edges' => [['id' => 'e1', 'from' => 'read', 'to' => 'write']],
+		];
+		$start = new FlowRunStart(
+			flow: $flow,
+			store: new FlowRunMarkingStore(run: new FlowRun()),
+			subject: new ObjectEntity(),
+			dispatcher: new PreviewStepDispatcher(registry: $registry)
+		);
+
+		$result = (new FlowEngine(new FlowDefinitionBuilder(), $this->createMock(LoggerInterface::class)))
+			->run(start: $start->withContext(context: ['runAs' => 'alice', FlowStepReport::CONTEXT_KEY => new FlowStepReport()]));
+		$summary = (new FlowRunOutcomeSummary())->summarize(log: $result['log']);
+
+		self::assertSame('completed', $result['status']);
+		self::assertSame(1, $source->runs, 'the dry run reads the source');
+		self::assertSame([], $this->writes, 'the dry run writes nothing');
+		self::assertSame(1, $summary['outcomes']['created']);
+		self::assertSame(1, $summary['outcomes']['updated']);
+		self::assertSame(1, $summary['outcomes']['unchanged']);
+		self::assertSame(1, $summary['steps']['write']['outcomes']['unchanged']);
+	}//end testADryRunOfAReadThenWriteFlowReadsTheSourceAndCountsWouldCreateUpdateUnchanged()
+}//end class
