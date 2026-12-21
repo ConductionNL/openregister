@@ -454,3 +454,13 @@
 - Coverage: portaliq#4836 (-> feature/test-coverage): 4 a-m scenarios (stackiq page, default-org warning, cms page without portal, grid entry without gridWidth). New node spec tests/cms-content-model.spec.mjs is in check:specs. Uncovered 673 -> 669.
 - Next a-m candidates: cms-content-model menu/term scenarios (term relation across websites: check whether the register enforces it at all before linking), example-site 'the-portal-takes-the-default-organisation' (needs the clerk account part).
 - Perf: added a measured [M] item in PERF-HANDOFF (closed-portal site: chunk chain after the main bundle, dynamic thematiq fonts css blocks first paint).
+
+## 2026-12-21T03:53:26Z cc-8 (opus), portal-boards-commonground-1220
+- portaliq#4837 READY (PtTickets): blockNotes `place: foot` (OpenSpec notes-in-a-row-under-the-page, also holds tab-count tone and note-aside token requirements), tab count tokens + `tabs.items[].tone: warning`, note-aside padding/gap/radius/title/text tokens, mijn-commonground heading:false on the ticket list.
+- TRAP: after a register enum change, a site reload refuses the new value ('should be one of') until the register is re-imported: `occ maintenance:repair` runs portaliq's register import, then reload.
+- Pre-existing red on main: tests/block-layout.spec.mjs 'the page draws the search field over its table and filters the rows it shows' (regex no longer matches ContributionPage); check:specs still exits 0 (that spec is not in check:specs).
+- Stack recipe of rn-8/dd-7 worked in ~8 min as one background script (NC35 sqlite, openregister/stackiq/pipelinq composer --no-dev --prefer-source in parallel, thematiq dump-autoload, portaliq composer-cloud.sh + npm ci + build:site). Seed needs PORTAL_SEED_PASSWORD=admin.
+
+## 2026-12-21T03:53:48Z dd-3 perf-portaliq (closed-portal sign-in item)
+- Stack: /srv/nc reference stack, portaliq feature/performance a617f57 + thematiq main, closed portal 'gesloten' created via OR API (status published, closed true); measure with a signed-out context, selector .pq-account.
+- BUILT portaliq#4838 (non-draft, into feature/performance): font sheet linked only with a font, ?v=revision. Lever (a) chunk preload built, measured, dropped (no draw gain). Lever (b) needs a design choice (bearer-carrying read cannot be preloaded from HTML).

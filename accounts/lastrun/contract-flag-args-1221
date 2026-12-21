@@ -1,1 +1,1 @@
-2026-12-21T03:40:30Z rn-8 planninq#1706 importApp(AppImport) consumer (guarded, merge after openregister#16550); 14 apps left, recipe in app-state/openregister.md
+2026-12-21T03:57:09Z rn-8 importApp(AppImport) consumers: planninq#1706 decidiq#3133 learniq#3520 filinq#2986 shillinq#4082 humaniq#1646 (6 apps); 10 left, listed in app-state/openregister.md
