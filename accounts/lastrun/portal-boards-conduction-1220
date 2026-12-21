@@ -1,1 +1,1 @@
-2026-12-21T05:00:56Z dd-7 DRAFT portaliq#4844 (PtTickets 'SLA Plus' chip beside Je afspraken from stackiq clientEnvironments.supportTier); PHPUnit + signed-in render pending. Left: P1/P2/Beschikbaarheid measured bars, PtHome after stackiq#2906, PtTicket, PtMessages, PtEnvironment, PtDocuments, PtTeam.
+2026-12-21T06:11:07Z dd-4 portaliq#4851 draft: PtTicket two columns + trail (CSS columns fix), new-row button with the list, card omit; next chips/hint/seed messages

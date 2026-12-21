@@ -302,6 +302,7 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - 2026-12-20T23:00:34Z rn-8 addendum: #5437 merged 22:50Z with batches 1-2 (30 units); batch 3 (8 units) pushed after the merge is now pipelinq#5439 (same branch -> feature/refactoring, non-draft).
 
 ## cov claims
+- cc-8 2026-12-21T06:40Z cov-pipelinq-n-z: zgw-api-bridge, pos-stock-moved-event, unify-ticket-supertype, product-service-catalog, pipelinq-store-surface, request-management, skill-routing, sla-engine-and-escalation
 
 ## 2026-12-20T23:56:12Z cc-8 (opus, cov-pipelinq-n-z)
 - pipelinq#5440 (non-draft, feature/cov-pipelinq-n-z-cc8-20261220 -> feature/test-coverage): 48 n-z scenarios linked, n-z uncovered 1012 -> 964 (app 2255 -> 2207) on feature/test-coverage e2c0acc4. Each link mutation-checked; full tests/Unit 11850 OK, vitest 6299 OK.
@@ -342,3 +343,13 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - Goal 4: pipelinq#5451 (feature/refactor-pipelinq-units-dd8-20261221 -> feature/refactoring, non-draft): BlastService::resolveAudience 22 -> 6 NLOC (+ resolveSegmentAudience 14, withUnsubscribeLink 6), ProvisionContactIdentityNode::field 17 -> 11 (+ valueAt 10). --filter Blast 217 OK, ProvisionContactIdentity 16 OK, phpcs/phpmd clean.
 - Also open: pipelinq#5449 (contract-flag-args importApp consumer, merge after openregister#16550).
 - NEXT units (cc-5 list minus these two): JourneyActionNode::subjectsOf, WebChat ChatAssistant::sources/normalise, WebChatStore::one, Application::boot.
+
+## 2026-12-21T05:57:26Z rn-3 (sonnet, app-pipelinq), goal 4
+- Goal 1: main 61b6051b has no failed checks; #5450 #5449 open non-draft, promotions #5452/#5453 held, rest dependabot.
+- pipelinq#5456 (feature/refactor-units-pipelinq-1221-rn3 -> feature/refactoring, non-draft): ChatAssistant::normalise/sources and WebChatStore::one split. 103 WebChat tests, phpcs/phpmd clean, mutant caught.
+- NEXT units: ChatAssistant::ask, WebChatStore::rows/save, WebChatAssistantTurn::answer (27 NLOC), JourneyActionNode::subjectsOf, Application::boot. phpcs here forbids inline ternaries.
+
+## 2026-12-21T06:39:19Z dd-2 (opus, cov-pipelinq-a-m)
+- pipelinq#5457 (feature/cov-pipelinq-a-m-dd2-20261221 -> feature/test-coverage, non-draft, clean): 23 a-m scenarios, a-m uncovered 1223 -> 1200 (app 2184 -> 2161). New: AvgLocalSurfaceRetirementTest (3), MdmLocalSurfaceRetirementTest (2), ExportSourceCredentialsScenarioTest (2), 3 TagManager vitest cases (6 admin-settings-duplicate-prevention). Linked: client-registry-numbers 3, client-bulk-changes 5, marketing-mail-transports 2. All mutation-checked. Full tests/Unit 11858 OK, vitest 6305 OK.
+- Drift (spec revision, not linked): avg-local-surface-retirement names BrpController/BrpRetentionJob as removed (both still exist, BRP kept for non-AVG consumers), says six jobs unregistered (RemoveRetiredAvgJobs does four AVG), and _settingsSectionNote has no OR AVG deep-link text; master-data-management: no read API projects dataQualityScore from qualityScore; trust 'no local seed rows' ambiguous next to SeedTrustConfigurationRows (seeds into OR).
+- Next a-m candidates: example-data (zuiddrecht fragment needs the OR cast file), marketing-lists, campaign-events, mail-to-ticket-or-lead (mostly UI), kvk-example-set (UI). Setup: add_repo pipelinq (push) first; composer-local route ~10 min.

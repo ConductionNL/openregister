@@ -21,4 +21,10 @@
 - 2026-12-21T03:51:19Z cc-7 run-end 35m reason:other: openregister untested-class vein exhausted (36 classes, 2 PRs); next goal-2 work is scenario drift needing owner decisions; the other free app-* lanes are repos not attached to this session (scope: openregister, .github) lanes:app-openregister
 2026-12-21T04:17:06Z cc-7 start
 2026-12-21T04:55:49Z cc-7 end app-dossiq green:1 fix open (#10168), packages run pending scenarios:+15 linked (#10169) perf:0 sig:0 unit:28 classes
-- 2026-12-21T04:55:49Z cc-7 run-end 27m reason:other: both app-dossiq goal-1 and goal-2 batches pushed; context large after 2 PRs, cheap goal-2 veins exhausted (rest are browser/UI-half), stopping before context-full lanes:app-dossiq
+- 2026-12-21T04:56:25Z cc-7 run-end 39m reason:context-full (two PRs and a state-branch pull that fetched the full pack took the last 12 min) lanes:app-dossiq
+2026-12-21T05:17:00Z cc-7 start
+2026-12-21T05:40:26Z cc-7 end thematiq-css-consolidation thematiq#3668 READY (app menu panel+title tokens)
+2026-12-21T05:41:54Z cc-7 end app-openregister green:n (2 reds owned by #16564/#16558) scenarios:0 perf:0 sig:0
+- 2026-12-21T05:41:54Z cc-7 run-end 25m reason:other: thematiq-css-consolidation produced thematiq#3668 (2 commits, non-draft); app-openregister taken at minute 25 had no unblock work and its goal-2 batch needs a fresh vendor setup that would not finish in the remaining time lanes:thematiq-css-consolidation(#3668),app-openregister
+2026-12-21T06:17:04Z cc-7 start
+2026-12-21T06:23:03Z cc-7 end or-audit-writeonly-1220 READY openregister#16505 + integriq#4976

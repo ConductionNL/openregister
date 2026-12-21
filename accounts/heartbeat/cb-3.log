@@ -14,3 +14,6 @@
 2026-12-21T03:46:10Z cb-3 start
 2026-12-21T04:07:31Z cb-3 end or-phpmd-coupling-2 CouplingBetweenObjects: 2 classes below 13 (#16556)
 - 2026-12-21T04:07:31Z cb-3 run-end 21m reason:other: sandbox clock shows 21 min used; the remaining CBO classes each need a real extraction that did not fit the time left, and the full phpmd scan takes over 9 min lanes:or-phpmd-coupling-2
+2026-12-21T05:46:02Z cb-3 start
+2026-12-21T05:49:59Z cb-3 end app-openregister green:main reds owned by #16564/#16558 scenarios:covered 1188->1187 perf:0 sig:0
+- 2026-12-21T05:49:59Z cb-3 run-end 5m reason:other: sandbox clock shows 5 min used; context filled by a phpunit stack dump, local phpunit cannot run Opis-based tests, so no further scenario could be linked honestly lanes:app-openregister

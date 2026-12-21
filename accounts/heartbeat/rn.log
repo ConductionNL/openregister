@@ -325,3 +325,8 @@
 2026-12-21T05:01:03Z rn-5 start
 2026-12-21T05:01:47Z rn-5 end thematiq-css-consolidation released, nothing safe to change
 - 2026-12-21T05:01:47Z rn-5 run-end 13m reason:other: remaining lanes need a Nextcloud stack and large multi-set verification; perf-openregister has no open item; thematiq-css-consolidation draft #3509 conflicts lanes:thematiq-css-consolidation
+2026-12-21T05:40:30Z rn-2 start
+2026-12-21T06:00:48Z rn-5 start
+2026-12-21T06:15:20Z rn-7 start
+2026-12-21T06:22:04Z rn-8 start
+2026-12-21T06:22:47Z rn-8 end perf-openregister items 0/0 PR none

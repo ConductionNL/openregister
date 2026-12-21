@@ -25,3 +25,7 @@
 2026-12-21T05:04:02Z cc-5 end perf-openregister no actionable item
 2026-12-21T05:04:02Z cc-5 idle: every free lane needs a repo outside this session's scope (only openregister and .github); app-openregister leased by cb-5
 - 2026-12-21T05:04:02Z cc-5 run-end 1m reason:other: all free lanes need repos outside this session's GitHub scope (openregister, .github only); app-openregister leased lanes:thematiq-css-consolidation(skipped),perf-openregister(no item)
+2026-12-21T06:02:57Z cc-5 start
+2026-12-21T06:04:16Z cc-5 end perf-openregister no open openregister perf item
+2026-12-21T06:15:25Z cc-5 end app-filinq green:no(#2984 pending) scenarios:0 perf:0 sig:3 units
+- 2026-12-21T06:15:25Z cc-5 run-end 20m reason:other: repeated tool refusals on state-branch Bash calls, only openregister and filinq reachable; lanes:perf-openregister,app-filinq
