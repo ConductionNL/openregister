@@ -2068,3 +2068,5 @@
 2026-12-21T17:28:37Z cc-8 end perf-learniq items 2/3 PR 3554,3556
 - 2026-12-21T17:28:37Z cc-8 run-end 59m reason:goal-done-at-45m lanes:perf-nextcloud-vue,perf-learniq
 2026-12-21T17:29:00Z cc-8 start
+2026-12-21T17:59:11Z cc-8 end app-dossiq green:yes scenarios:covered+excluded 4105->4214 (uncovered 2442->2385, #10208) perf:0 sig:0 (2 conflicting refactor PRs unblocked)
+- 2026-12-21T17:59:11Z cc-8 run-end 36m reason:other: goal-2 batch done and pushed (#10208); remaining uncovered dossiq scenarios checked were browser-only or describe code the app no longer ships, no free higher lane worth a fresh setup in the 9 min left lanes:app-dossiq
