@@ -840,6 +840,7 @@ that clears `deleted`) as a `create`, so a list or a scoped dashboard follows th
 default delete.
 
 #### Scenario: A soft delete leaves the collection
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/dashboard/DashboardIndex.live.golden.spec.js 'refetches the totals and panels once after a live collection event, so a soft delete shows without a reload' (a collection hint, whatever its action, schedules one debounced refetch of the totals the Objects card reads; the delete hint itself is the broker's)}
 - **GIVEN** a scoped dashboard holds the `or-collection-zaken-meldingen` subscription
 - **WHEN** another session deletes a melding (soft delete)
 - **THEN** the subscribers receive the collection hint with action `delete`
