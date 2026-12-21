@@ -555,3 +555,4 @@ composer-advisories-1221	1	app-lanes/prompts/composer-advisories-1221.md	LANE=co
 vandaag-cloud-polish-1221	1	app-lanes/prompts/vandaag-cloud-polish-1221.md	LANE=vandaag-cloud-polish-1221	any
 gate67-contracts-sync-1221	1	app-lanes/prompts/gate67-contracts-sync-1221.md	LANE=gate67-contracts-sync-1221 REPO=.github	any
 stat-secondary-a11y-text-1221	1	app-lanes/prompts/stat-secondary-a11y-text-1221.md	LANE=stat-secondary-a11y-text-1221	any
+portal-signin-1221	1	app-lanes/prompts/portal-signin-1221.md	LANE=portal-signin-1221	opus
