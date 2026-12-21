@@ -6280,3 +6280,7 @@ Service/ContactCardReader.php,,Service,,,,,Integrations
 Service/Flow/FlowEditableFields.php,,Service,,,,,Processes
 Service/Flow/FlowHistorySweep.php,,Service,,,,,Processes
 Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes
+Listener/PartyAnnotationRule.php,,Listener,,,,,Processes
+Listener/SchemaAnnotatedDeclarationChecks.php,,Listener,,,,,Processes
+Listener/SchemaActionStepDeclarationCheck.php,,Listener,,,,,Processes
+Listener/SchemaStructuralDeclarationChecks.php,,Listener,,,,,Processes
