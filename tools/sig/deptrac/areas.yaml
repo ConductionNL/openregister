@@ -1400,7 +1400,7 @@ deptrac:
         - type: directory
           value: 'lib/Exception/(ActingHumanRefusedException|ArchiveNotOfferedException|AuthorizationBlockException|BreakingSchemaChangeException|BrokenReference|CircularReferenceException|CodedValueException|DraftActivationRefusedException|EncryptedFieldSortException|FieldDecryptionException|GrantExceedsGranterException|InvalidAuthorizationRuleException|OasValidationException|ObjectLookupFailedException|OrganisationSlugConflictException|ReadOnlyTypeException|ReferenceCycle|ReferenceValidationException|SchemaRunConcurrencyException|SearchTermSyntaxException|SharedMasterDataWriteException|SlugBackfillWriteException|TranslationTargetConflictException|ViewAlertRecipientException)[.]php$'
         - type: directory
-          value: 'lib/Listener/(CodedValueValidationListener|ConceptDeleteGuardListener|CoreListenerRegistrar|FacetCacheInvalidationListener|GeneratedIdentifierFreezeRun|GeneratedIdentifierIssueRun|GeneratedIdentifierListener|GrantableRightsInvalidationListener|IdentityClaimsLoginListener|IdentityGuardListener|ListenerClassesInterface|NotifyPushBatchInterface|ObjectCleanupListener|ObjectEventFilterRun|ObjectEventProxyListener|ObjectEventSlugMapRun|ObjectFolderReshareGuard|ObjectStateDeleteGuardListener|PersonalTokenGrantRevokedListener|PlatformShareRoutingListener|PresencePushInterface|RegisterFilesShareListener|SchemaFlowImportListenerInterface|SearchIndexListener|SemanticProviderCacheListener|ServiceAccountLoginListener|SlotOccupantAuditListener|SlotOccupantChange|StateDeleteGuardListener|StateHistoryProjectionListener|SurvivorshipRecomputeListener|SurvivorshipRecomputeRun|TeamResourcesDeclarationCheckListener|UniqueConstraintListener|UniqueConstraintListenerInterface|UniqueConstraintRun|ValidatesPreWriteObject)[.]php$'
+          value: 'lib/Listener/(CodedValueValidationListener|ConceptDeleteGuardListener|CoreListenerRegistrar|FacetCacheInvalidationListener|GeneratedIdentifierFreezeRun|GeneratedIdentifierIssueRun|GeneratedIdentifierListener|GrantableRightsInvalidationListener|IdentityClaimsLoginListener|IdentityGuardListener|ListenerClassesInterface|NotifyPushBatchInterface|ObjectCleanupListener|ObjectEventFilterRun|ObjectEventProxyListener|ObjectEventSlugMapRun|ObjectEventTrace|ObjectFolderReshareGuard|ObjectStateDeleteGuardListener|PersonalTokenGrantRevokedListener|PlatformShareRoutingListener|PresencePushInterface|RegisterFilesShareListener|SchemaFlowImportListenerInterface|SearchIndexListener|SemanticProviderCacheListener|ServiceAccountLoginListener|SlotOccupantAuditListener|SlotOccupantChange|StateDeleteGuardListener|StateHistoryProjectionListener|SurvivorshipRecomputeListener|SurvivorshipRecomputeRun|TeamResourcesDeclarationCheckListener|UniqueConstraintListener|UniqueConstraintListenerInterface|UniqueConstraintRun|ValidatesPreWriteObject)[.]php$'
         - type: directory
           value: 'lib/Listener/Support/ConflictVeto[.]php$'
         - type: directory
@@ -6577,6 +6577,8 @@ deptrac:
           value: 'lib/Mcp/Listener/Registrar/[^/]*$'
         - type: directory
           value: 'lib/Mcp/Service/[^/]*$'
+        - type: directory
+          value: 'lib/Mcp/Service/Chat/ChatProviderConfig[.]php$'
         - type: directory
           value: 'lib/Mcp/Service/Chat/ChatReply[.]php$'
         - type: directory
