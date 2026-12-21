@@ -2115,6 +2115,7 @@ components:
       - ".*/lib/Controller/Support/FormsDomain[.]php"
       - ".*/lib/Controller/Support/FormsPlatform[.]php"
       - ".*/lib/Controller/Support/GdprEntitiesControllerServices[.]php"
+      - ".*/lib/Controller/Support/GdprEntityQueries[.]php"
       - ".*/lib/Controller/Support/GdprEntitiesDomain[.]php"
       - ".*/lib/Controller/Support/GdprEntitiesMappers[.]php"
       - ".*/lib/Controller/Support/GdprEntitiesPlatform[.]php"

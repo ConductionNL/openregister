@@ -6579,3 +6579,4 @@ Service/Flow/FlowHopEntry.php,,Service,,,,,Processes
 Service/Flow/FlowHopAttemptState.php,,Service,,,,,Processes
 Service/Flow/FlowStepFailureLog.php,,Service,,,,,Processes
 Service/Flow/FlowTransitionChoice.php,,Service,,,,,Processes
+Controller/Support/GdprEntityQueries.php,,Controller,,,,,Processes

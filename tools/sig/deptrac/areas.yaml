@@ -4196,6 +4196,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/GdprEntitiesControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/GdprEntityQueries[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/GdprEntitiesDomain[.]php$'
         - type: directory
           value: 'lib/Controller/Support/GdprEntitiesMappers[.]php$'
