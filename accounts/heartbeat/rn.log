@@ -10,3 +10,5 @@
 2026-12-21T09:15:45Z rn-7 start
 2026-12-21T09:15:46Z rn-6 end app-larpinq short check, nothing to fix
 2026-12-21T09:18:19Z rn-6 end app-portaliq green:main CI queued scenarios:n/a perf:0 sig:0
+2026-12-21T09:18:53Z rn-6 end app-integriq short check
+- 2026-12-21T09:18:53Z rn-6 run-end 16m reason:other: remaining free lanes need a built Nextcloud stack or owner decisions; session context kept short lanes:app-decidiq,app-larpinq,app-portaliq,app-integriq
