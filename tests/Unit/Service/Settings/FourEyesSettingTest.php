@@ -34,6 +34,9 @@ use PHPUnit\Framework\TestCase;
  * The four-eyes setting is off unless an administrator stored `true`, and a save that does not name it keeps it.
  *
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
+ * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
+ * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
  * @uses \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
  * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
  * @uses \OCA\OpenRegister\Service\File\ArchiveBounds

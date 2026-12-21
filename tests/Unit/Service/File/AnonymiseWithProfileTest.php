@@ -50,6 +50,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
  * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
  * @uses \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
+ * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
+ * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Db\TypedFieldsJsonTrait
  * @uses \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform

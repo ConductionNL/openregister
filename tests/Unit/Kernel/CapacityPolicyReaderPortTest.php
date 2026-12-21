@@ -38,6 +38,9 @@ use ReflectionNamedType;
  * The port is bound to the settings handler that holds the policy, and the decision service types against it.
  *
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
+ * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
+ * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
  * @uses   \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
  */
 final class CapacityPolicyReaderPortTest extends TestCase {
