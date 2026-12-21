@@ -6812,6 +6812,8 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/NoteReplies[.]php$'
         - type: directory
+          value: 'lib/Files/Service/NoteExternalId[.]php$'
+        - type: directory
           value: 'lib/Files/Service/NoteService[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteTimeline[.]php$'
