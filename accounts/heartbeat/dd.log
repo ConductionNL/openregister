@@ -899,3 +899,5 @@
 2026-12-21T03:32:24Z dd-7 end or-phpmd-size size(TMM/EC/TPM) touched: 6->1
 - 2026-12-21T03:32:24Z dd-7 run-end 40m reason:other: one lane worked to ~40m (3 classes pushed on #16491), not enough left for another class with its 5-10 min test/map cycle lanes:or-phpmd-size
 2026-12-21T03:35:03Z dd-4 start
+2026-12-21T03:40:34Z dd-3 end perf-dossiq items 1/3 PR none (645 dossiq part met, 59 re-measured, 30 waits on Ruben)
+2026-12-21T03:41:18Z dd-1 end or-phpmd-coupling-2 CouplingBetweenObjects: -3 classes (#16553)

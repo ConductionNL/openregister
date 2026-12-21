@@ -437,3 +437,7 @@
 ## 2026-12-21T02:33:52Z cb-1 (sonnet, app-decidiq)
 - Goal 1: main 0e5c52c had two reds: psalm (fixed by #3131) and PHPUnit InfoXmlLicenceTest x2 (simplexml_load_file returns false under the NC bootstrap's libxml entity loader; same trap as ConnectionReportJobTest). Fixed on #3131's branch (feature/fix-main-green-decidiq-20261221, merged main in, commit 4c512ad): info.xml parsed from a string. Not run locally (no vendor); parse and assertions checked with plain php. #3131 is still a DRAFT, needs READY.
 - Goals 2-4 not started (no stack). Other PRs to main (#3069 #3068 #3026 #2764 #2761 #2759) not conflicting.
+
+## 2026-12-21T03:41:18Z rn-2 (sonnet, app-decidiq)
+- Goal 1: main 0e5c52c still red (psalm, PHPUnit InfoXmlLicenceTest, Quality Report); decidiq#3131 fixes all three, is now NON-DRAFT and mergeable, its CI ran (lint-check, hydra gates green, heavy jobs skipped on paths). Waits on merge. Other PRs to main not conflicting.
+- Goals 2-4 not started this run (no stack built). Next: Playwright batches or the spec-drift QUESTION batch per the dd-1/rn-8 notes.
