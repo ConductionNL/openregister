@@ -136,3 +136,4 @@
 2026-12-21T14:01:42Z rn-7 end app-openregister green:n (phpmd 661 outside baseline, or-phpmd lanes) scenarios:- perf:0 sig:0
 2026-12-21T15:15:24Z rn-7 start
 2026-12-21T15:18:08Z rn-7 end jira-cutover-runbook-1221 runbook jira-migration#17 READY
+2026-12-21T15:42:37Z rn-7 end or-phpmd-coupling CouplingBetweenObjects: #16601 14->11 verified+fixed, READY

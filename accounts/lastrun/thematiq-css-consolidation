@@ -1,1 +1,1 @@
-2026-12-21T13:29:10Z rn-7 thematiq#3678 READY (golden re-recorded, computed-style diff 0 across 8 sets)
+2026-12-21T15:41:29Z cc-1 (sonnet) item1 login-logo tokens and item7 shared-selector baseline gate already merged; remaining duplicate pairs across overrides are token declarations only; further upstreaming needs a browser computed-style diff harness, not set up this run

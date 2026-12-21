@@ -556,5 +556,5 @@ vandaag-cloud-polish-1221	1	app-lanes/prompts/vandaag-cloud-polish-1221.md	LANE=
 gate67-contracts-sync-1221	1	app-lanes/prompts/gate67-contracts-sync-1221.md	LANE=gate67-contracts-sync-1221 REPO=.github	any
 stat-secondary-a11y-text-1221	1	app-lanes/prompts/stat-secondary-a11y-text-1221.md	LANE=stat-secondary-a11y-text-1221	any
 portal-signin-1221	1	app-lanes/prompts/portal-signin-1221.md	LANE=portal-signin-1221	opus
-jira-cutover-runbook-1221	1	app-lanes/prompts/jira-cutover-runbook-1221.md	LANE=jira-cutover-runbook-1221	opus
+# withdrawn 21 Dec (Ruben: no cutover; Jira and Tempo run in sync in January, then are switched off): jira-cutover-runbook-1221	1	app-lanes/prompts/jira-cutover-runbook-1221.md	LANE=jira-cutover-runbook-1221	opus
 dependabot-majors-1221	3	app-lanes/prompts/dependabot-majors-1221.md	LANE=dependabot-majors-1221	any
