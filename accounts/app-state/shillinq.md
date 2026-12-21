@@ -263,6 +263,7 @@
 - Next (grep 'private (static )?function \w+\((\s*[^,()]+,){3}'): InterestAllocationService::line, CbcrFileService::generateAndLink, CbcrFiguresService::ledgerEntry, ImportPostingPayloads::entry, AccrualBooking::reverse, ObligationTaskBridge::writeVtodo, SelfBilledInvoiceIntake::draftInvoice, BankfeedIntakeService::ingestBatch, FinancialDocumentFinder::linked.
 
 ## cov claims
+- 2026-12-21T10:35:26Z dd-1 (cov-shillinq-a-m): dba-compliance-marker (pass 2)
 
 ## 2026-12-20T19:58Z rn-8 (cov-shillinq-n-z)
 - shillinq#4071 (non-draft, into feature/test-coverage; branch feature/cov-shillinq-n-z-rn8-1220): 11 n-z scenarios proven (gate-19 1809 -> 1798 on the branch). Branch = feature/test-coverage + #4060's branch merged, so it shows #4060's commits until #4060 merges. Full PHPUnit 15827 OK.
