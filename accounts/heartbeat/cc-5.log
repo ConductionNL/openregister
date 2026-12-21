@@ -33,3 +33,5 @@
 2026-12-21T07:05:25Z cc-5 end app-integriq green:no(#4975 pending) scenarios:0 perf:0 sig:0 units
 - 2026-12-21T07:05:25Z cc-5 run-end 20m reason:other: low-yield lane (RuleDetailPage already covered, stack setup too heavy for remaining budget), repo scope needed add_repo; lanes:app-integriq
 2026-12-21T08:02:54Z cc-5 start
+2026-12-21T08:22:16Z cc-5 end perf-learniq items 0/1 PR learniq#3536 (draft, unmeasured)
+- 2026-12-21T08:22:16Z cc-5 run-end 35m reason:other: Dec21 08:02 start; one lane built (perf-learniq), no stack set up for live measurement, context nearly spent lanes:perf-learniq
