@@ -469,3 +469,6 @@
 - Goal 2: portaliq#4839 (non-draft, -> feature/test-coverage): 11 untested classes covered (see lastrun). dd-4's untested list is DONE (rest are readonly value objects). Still without any test on feature/test-coverage: Traffic/Geo/GeoDatabaseProvider, CmsRowShapes (thin delegator), Intake/IntakeFormCompanions, Intake/PortalFormLookup, Identity/NextcloudSignIn. Scan used: for each lib/Service class with >=3 functions, grep -rqw <ClassName> tests.
 - Vendor from main's composer-cloud.sh works for running tests on a feature/test-coverage checkout.
 - 2026-12-21T04:17:31Z dd-3 (perf-portaliq) portaliq#4838 MERGED 04:17Z into feature/performance
+
+## cov claims
+- 2026-12-21T04:35Z dd-2 cov-portaliq-n-z: report-without-an-account, supplier-portal, portal-notifications-and-preferences
