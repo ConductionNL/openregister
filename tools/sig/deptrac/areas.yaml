@@ -1622,6 +1622,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Delegation/DelegationVerdict[.]php$'
         - type: directory
+          value: 'lib/Service/Deletion/ApprovedDestructionDelete[.]php$'
+        - type: directory
           value: 'lib/Service/Deletion/CascadeRelink[.]php$'
         - type: directory
           value: 'lib/Service/Deletion/CascadeRestoreContext[.]php$'

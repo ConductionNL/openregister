@@ -817,6 +817,7 @@ components:
       - ".*/lib/Service/Delegation/DelegationResolver[.]php"
       - ".*/lib/Service/Delegation/DelegationService[.]php"
       - ".*/lib/Service/Delegation/DelegationVerdict[.]php"
+      - ".*/lib/Service/Deletion/ApprovedDestructionDelete[.]php"
       - ".*/lib/Service/Deletion/CascadeRelink[.]php"
       - ".*/lib/Service/Deletion/CascadeRestoreContext[.]php"
       - ".*/lib/Service/Deletion/CascadeRestoreItem[.]php"

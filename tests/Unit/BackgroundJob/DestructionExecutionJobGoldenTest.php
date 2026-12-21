@@ -80,6 +80,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
  * @uses \OCA\OpenRegister\Service\Archival\DestructionCopies
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  * @uses \OCA\OpenRegister\Service\Deletion\DestructionServices
+ * @uses \OCA\OpenRegister\Service\Deletion\ApprovedDestructionDelete
  * @uses \OCA\OpenRegister\Service\Object\ObjectWrites
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
@@ -177,8 +178,7 @@ class DestructionExecutionJobGoldenTest extends TestCase
                 recorder: $this->createMock(DestructionRecorder::class),
                 destroyRight: $this->createMock(DestroyRightService::class),
                 clocks: $this->createMock(RetentionClockService::class),
-                deleter: $this->deleter(),
-                retentionDestruction: new RetentionDestruction()
+                approvedDelete: new \OCA\OpenRegister\Service\Deletion\ApprovedDestructionDelete(deleter: $this->deleter(), retentionDestruction: new RetentionDestruction())
             ),
             ObjectWriterInterface::class     => new ObjectWrites(
                 mapper: $this->updater(),

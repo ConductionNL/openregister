@@ -65,6 +65,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Deletion\DeletionServiceBundle
  * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindowQuery
  * @uses \OCA\OpenRegister\Service\Deletion\DestructionServices
+ * @uses \OCA\OpenRegister\Service\Deletion\ApprovedDestructionDelete
  * @uses \OCA\OpenRegister\Db\LockTerms
  * @uses \OCA\OpenRegister\Db\SoftDeletion
  * @uses \OCA\OpenRegister\Service\Deletion\CascadeRelink

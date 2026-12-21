@@ -60,6 +60,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizer
  * @uses \OCA\OpenRegister\Service\Deletion\DeletionServiceBundle
  * @uses \OCA\OpenRegister\Service\Deletion\DestructionServices
+ * @uses \OCA\OpenRegister\Service\Deletion\ApprovedDestructionDelete
  * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions

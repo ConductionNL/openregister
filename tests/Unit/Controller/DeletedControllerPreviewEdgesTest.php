@@ -59,6 +59,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizer
  * @uses \OCA\OpenRegister\Service\Deletion\DeletionServiceBundle
  * @uses \OCA\OpenRegister\Service\Deletion\DestructionServices
+ * @uses \OCA\OpenRegister\Service\Deletion\ApprovedDestructionDelete
  * @uses \OCA\OpenRegister\Service\Deletion\DestructionRefusedException
  * @uses \OCA\OpenRegister\Exception\RuleRefusedException
  * @uses \OCA\OpenRegister\Service\Rbac\CallerContext

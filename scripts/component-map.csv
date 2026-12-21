@@ -6282,3 +6282,4 @@ Service/Flow/FlowHistorySweep.php,,Service,,,,,Processes
 Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes
 Db/MagicMapperWiring.php,,Db,,,,,Core
 Db/RegisterMapperWiring.php,,Db,,,,,Core
+Service/Deletion/ApprovedDestructionDelete.php,,Service,,,,,Core

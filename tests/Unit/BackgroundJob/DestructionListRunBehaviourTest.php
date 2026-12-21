@@ -334,8 +334,7 @@ class DestructionListRunBehaviourTest extends TestCase {
 			recorder: $this->createMock(DestructionRecorder::class),
 			destroyRight: $this->createMock(DestroyRightService::class),
 			clocks: $this->createMock(RetentionClockService::class),
-			deleter: $delete,
-			retentionDestruction: $frame
+			approvedDelete: new \OCA\OpenRegister\Service\Deletion\ApprovedDestructionDelete(deleter: $delete, retentionDestruction: $frame)
 		);
 
 		$services = [
