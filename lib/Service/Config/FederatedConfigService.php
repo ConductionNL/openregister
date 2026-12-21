@@ -55,15 +55,9 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	private const APP_ID = 'openregister';
 
 	/**
-	 * App-config key holding the org's comma-separated source allowlist.
+	 * App-config key: `true` lets a bundle in that no trusted key vouches for (see BundleVetting).
 	 */
-	private const ALLOWLIST_KEY = 'federated_config_source_allowlist';
-
-	/**
-	 * App-config key: `true` lets a bundle in that no trusted key vouches for,
-	 * while the trusted-keys list is empty. Only an administrator can set it.
-	 */
-	private const ALLOW_UNVERIFIED_KEY = 'federated_config_allow_unverified_bundles';
+	private const ALLOW_UNVERIFIED_KEY = BundleVetting::ALLOW_UNVERIFIED_KEY;
 
 	/**
 	 * Trust-configuration fields → their app-config keys (for the governance API).
@@ -163,6 +157,27 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	private readonly GitHubDiscovery $discovery;
 
 	/**
+	 * Refuses a bundle whose source or provenance does not hold.
+	 *
+	 * @var BundleVetting
+	 */
+	private readonly BundleVetting $vetting;
+
+	/**
+	 * Writes a signed bundle file through the broker.
+	 *
+	 * @var BundleContentsWriter
+	 */
+	private readonly BundleContentsWriter $contentsWriter;
+
+	/**
+	 * Reads and decodes a published bundle file.
+	 *
+	 * @var PublishedBundleReader
+	 */
+	private readonly PublishedBundleReader $bundleReader;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FederatedConfigTransport      $transport The credential, signing and HTTP collaborators federated config sharing talks through.
@@ -183,6 +198,9 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		$this->treeCommitter = $repoTools?->treeCommitter;
 		$this->repoSetup     = new BrokeredRepoSetup(transport: $transport, logger: $runtime->logger);
 		$this->discovery     = new GitHubDiscovery(transport: $transport, runtime: $runtime);
+		$this->vetting       = new BundleVetting(transport: $transport, appConfig: $runtime->appConfig);
+		$this->contentsWriter = new BundleContentsWriter(transport: $transport);
+		$this->bundleReader   = new PublishedBundleReader(discovery: $this->discovery);
 	}//end __construct()
 
 	/**
@@ -246,7 +264,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		// so who installed what, from where, is logged whether it lands or not.
 		$context = $this->installContext(typeId: $typeId, source: $source);
 		try {
-			$prepared = self::prepared(bundle: $this->vouchedBundle(bundle: $bundle, source: $source), prepare: $prepare);
+			$prepared = self::prepared(bundle: $this->vetting->vouched(bundle: $bundle, source: $source), prepare: $prepare);
 			$result   = $this->typeOrFail(typeId: $typeId)->deserialise(bundle: $prepared);
 		} catch (Throwable $e) {
 			$this->logger->warning(message: '[FederatedConfig] Refused a bundle install: ' . $e->getMessage(), context: $context);
@@ -275,23 +293,6 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	}//end installContext()
 
 	/**
-	 * The bundle, once its source is allowlisted and its signature and publisher are vouched for.
-	 *
-	 * @param array  $bundle The bundle.
-	 * @param string $source Where the bundle came from.
-	 *
-	 * @return array The same bundle.
-	 *
-	 * @throws RuntimeException When the source, signature or trust refuses the bundle.
-	 */
-	private function vouchedBundle(array $bundle, string $source): array {
-		$this->assertSourceAllowed(source: $source);
-		$this->assertBundleVouchedFor(bundle: $bundle);
-
-		return $bundle;
-	}//end vouchedBundle()
-
-	/**
 	 * The vouched-for bundle after the caller's preparation, if any.
 	 *
 	 * Preparation runs AFTER the signature check: the publisher signed
@@ -309,78 +310,6 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 
 		return $prepare($bundle);
 	}//end prepared()
-
-	/**
-	 * Refuse a bundle from a source outside the org's allowlist.
-	 *
-	 * @param string $source Where the bundle came from (a repo/source id).
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the source is not allowlisted.
-	 */
-	private function assertSourceAllowed(string $source): void {
-		if ($this->isSourceAllowed(source: $source) === false) {
-			throw new RuntimeException(sprintf('Source "%s" is not on this organisation\'s allowlist.', $source));
-		}
-	}//end assertSourceAllowed()
-
-	/**
-	 * Refuse a bundle whose provenance does not hold.
-	 *
-	 * Provenance: a tampered signature is always refused. Anyone can sign with
-	 * a key of their own, so a bundle counts as verified only against a
-	 * non-empty trusted-keys allowlist; without one, an administrator has to
-	 * allow unverified bundles explicitly.
-	 *
-	 * @param array $bundle The bundle to install.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the bundle is tampered, untrusted or unverifiable.
-	 */
-	private function assertBundleVouchedFor(array $bundle): void {
-		$this->assertSignatureAccepted(verdict: $this->transport->signer->verify(bundle: $bundle));
-		$this->assertVerifiableOrAllowed();
-	}//end assertBundleVouchedFor()
-
-	/**
-	 * Refuse a tampered signature, then a publisher key nothing trusts.
-	 *
-	 * @param array<string, mixed> $verdict The signer's verdict on the bundle.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the bundle is tampered or its publisher untrusted.
-	 */
-	private function assertSignatureAccepted(array $verdict): void {
-		if ($verdict['signed'] === true && $verdict['valid'] === false) {
-			throw new RuntimeException('Bundle signature is invalid — refusing to install a tampered bundle.');
-		}
-
-		if ($verdict['trusted'] === false) {
-			throw new RuntimeException('Bundle publisher key is not trusted by this organisation.');
-		}
-	}//end assertSignatureAccepted()
-
-	/**
-	 * Refuse when no trusted-keys allowlist can verify the bundle and an
-	 * administrator has not allowed unverified bundles.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the bundle cannot be verified and that is not allowed.
-	 */
-	private function assertVerifiableOrAllowed(): void {
-		if ($this->transport->signer->enforced() === false
-			&& $this->appConfig->getValueString(self::APP_ID, self::ALLOW_UNVERIFIED_KEY, '') !== 'true'
-		) {
-			throw new RuntimeException(
-				'This organisation has no trusted publisher keys, so this bundle cannot be verified. '
-				.'An administrator can add a trusted key or allow unverified bundles.'
-			);
-		}
-	}//end assertVerifiableOrAllowed()
 
 	/**
 	 * Publish a bundle to a GitHub repository, with the token supplied by the
@@ -437,60 +366,11 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		$this->repoSetup->setTopics(destination: $request->destination, topics: [$type->getTopic()]);
 
 		$bundle = $this->transport->signer->sign(bundle: $type->serialise(selection: $request->selection));
-		$status = $this->writeBundle(request: $request, bundle: $bundle);
+		$status = $this->contentsWriter->write(request: $request, bundle: $bundle);
 		$target = $request->destination->target;
 
 		return ['published' => true, 'repo' => $target->repo, 'path' => $target->path, 'topic' => $type->getTopic(), 'status' => $status];
 	}//end publishBundle()
-
-	/**
-	 * Write the signed bundle into the target repo through the broker.
-	 *
-	 * The broker makes the call with the token it custodies (Doriath/NC
-	 * vault); this service never sees the token. A path, never a full URL.
-	 *
-	 * @param ConfigPublishRequest $request The type and the brokered target.
-	 * @param array                $bundle  The signed bundle.
-	 *
-	 * @return int The HTTP status of the write.
-	 *
-	 * @throws RuntimeException When the push fails.
-	 */
-	private function writeBundle(ConfigPublishRequest $request, array $bundle): int {
-		$target = $request->destination->target;
-		$result = $this->brokerCall(
-			destination: $request->destination,
-			call: GitHubApiCall::put(
-				path: sprintf('/repos/%s/contents/%s', $target->repo, ltrim($target->path, '/')),
-				body: $this->contentsBody(request: $request, bundle: $bundle)
-			)
-		);
-
-		$status = (int)($result['status'] ?? 0);
-		if ($status < 200 || $status >= 300) {
-			throw new RuntimeException(sprintf('GitHub publish failed (%d).', $status));
-		}
-
-		return $status;
-	}//end writeBundle()
-
-	/**
-	 * The contents-API request body that commits the bundle file.
-	 *
-	 * @param ConfigPublishRequest $request The type and the brokered target.
-	 * @param array                $bundle  The signed bundle.
-	 *
-	 * @return string The JSON body.
-	 */
-	private function contentsBody(ConfigPublishRequest $request, array $bundle): string {
-		return (string)json_encode(
-			[
-				'message' => sprintf('Publish %s configuration', $request->typeId),
-				'content' => base64_encode((string)json_encode($bundle, JSON_PRETTY_PRINT)),
-				'branch' => $request->destination->target->branch,
-			]
-		);
-	}//end contentsBody()
 
 	/**
 	 * Publish many files into a GitHub repository as ONE commit (G4).
@@ -556,26 +436,6 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 			throw new RuntimeException(sprintf('The repository %s could not be created.', $repo));
 		}
 	}//end prepareRepository()
-
-	/**
-	 * One GitHub call through the credential broker, as the destination's app and user.
-	 *
-	 * @param BrokeredPublishTarget $destination The broker credential and the identity to call as.
-	 * @param GitHubApiCall         $call        The method, path and body of the request.
-	 *
-	 * @return array{status: int, headers: array<string, mixed>, body: string} The broker's answer.
-	 */
-	private function brokerCall(BrokeredPublishTarget $destination, GitHubApiCall $call): array {
-		return $this->transport->broker->request(
-			credentialId: $destination->credentialId,
-			appId: $destination->identity->appId,
-			method: $call->method,
-			path: $call->path,
-			headers: ['Accept' => 'application/vnd.github+json'],
-			body: $call->body,
-			actingUserId: $destination->identity->actingUserId
-		);
-	}//end brokerCall()
 
 	/**
 	 * The tree committer: the injected one, else one over this service's transport.
@@ -671,7 +531,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		?string $appId = null,
 		?string $actingUserId = null
 	): array {
-		return $this->fetchPublishedBundle(
+		return $this->bundleReader->read(
 			request: new BundleFetchRequest(
 				repo: trim($repo),
 				path: ltrim(trim($path), '/'),
@@ -737,59 +597,6 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 			appConfig: $this->appConfig
 		));
 	}//end repoReader()
-
-	/**
-	 * Read and decode the bundle file a fetch request names.
-	 *
-	 * @param BundleFetchRequest $request The repo, the file path and the optional credential.
-	 *
-	 * @return array The decoded bundle.
-	 *
-	 * @throws RuntimeException When the file cannot be fetched or decoded.
-	 */
-	private function fetchPublishedBundle(BundleFetchRequest $request): array {
-		if ($request->repo === '' || $request->path === '') {
-			throw new RuntimeException('Fetching a bundle needs a repo and a path.');
-		}
-
-		$access = new GitHubReadAccess(credentialId: $request->credentialId, identity: $request->identity());
-		try {
-			$body = $this->discovery->get(path: $request->contentsPath(), access: $access);
-		} catch (Throwable $e) {
-			throw new RuntimeException(sprintf('Could not fetch %s from %s: %s', $request->path, $request->repo, $e->getMessage()));
-		}
-
-		return $this->decodeBundle(body: $body, where: $request->where());
-	}//end fetchPublishedBundle()
-
-	/**
-	 * Decode a contents-API response body into the bundle it carries.
-	 *
-	 * @param string $body  The response body.
-	 * @param string $where The file path and repo, as `<path> in <repo>` (for messages).
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws RuntimeException When there is no content, or it is not base64 JSON.
-	 */
-	private function decodeBundle(string $body, string $where): array {
-		$meta = json_decode($body, true);
-		if (is_array($meta) === false || isset($meta['content']) === false) {
-			throw new RuntimeException(sprintf('No bundle at %s.', $where));
-		}
-
-		$decoded = base64_decode((string)$meta['content'], true);
-		if ($decoded === false) {
-			throw new RuntimeException(sprintf('Bundle at %s is not valid base64.', $where));
-		}
-
-		$bundle = json_decode($decoded, true);
-		if (is_array($bundle) === false) {
-			throw new RuntimeException(sprintf('Bundle at %s is not valid JSON.', $where));
-		}
-
-		return $bundle;
-	}//end decodeBundle()
 
 	/**
 	 * This instance's signing public key (base64) for others to trust.
@@ -905,21 +712,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function isSourceAllowed(string $source): bool {
-		$raw = trim($this->appConfig->getValueString(self::APP_ID, self::ALLOWLIST_KEY, ''));
-		if ($raw === '' || $source === '') {
-			return false;
-		}
-
-		$allow = array_filter(array_map('trim', explode(',', $raw)));
-		foreach ($allow as $entry) {
-			// Exact match, or a prefix match so an org entry covers its repos
-			// (e.g. `ConductionNL` allows `ConductionNL/anything`).
-			if ($source === $entry || str_starts_with($source, $entry . '/') === true) {
-				return true;
-			}
-		}
-
-		return false;
+		return $this->vetting->isSourceAllowed(source: $source);
 	}//end isSourceAllowed()
 
 	/**

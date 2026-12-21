@@ -2333,7 +2333,9 @@ Service/Confidentiality/ConfidentialityReadGate.php,188,Service,Access,Access/Se
 Service/Confidentiality/ConfidentialityRule.php,369,Service,Access,Access/Service/Confidentiality/ConfidentialityRule.php,0,,Core
 Service/Config/BrokerIdentity.php,22,Service,Integrations,Integrations/Service/Config/BrokerIdentity.php,0,,Configuration
 Service/Config/BundleCrossingGuard.php,36,Service,Configuration,Configuration/Service/Config/BundleCrossingGuard.php,0,,Configuration
+Service/Config/BundleContentsWriter.php,,Service,,,,,Configuration
 Service/Config/BundleSigner.php,94,Service,Integrations,Integrations/Service/Config/BundleSigner.php,0,,Configuration
+Service/Config/BundleVetting.php,,Service,,,,,Configuration
 Service/Config/FederatedConfigAccess.php,41,Service,Configuration,Configuration/Service/Config/FederatedConfigAccess.php,0,,Configuration
 Service/Config/FederatedConfigService.php,318,Service,Integrations,Integrations/Service/Config/FederatedConfigService.php,0,67,Configuration
 Service/Config/GitHubApiCall.php,20,Service,Integrations,Integrations/Service/Config/GitHubApiCall.php,0,,Configuration
@@ -2344,6 +2346,7 @@ Service/Config/GitHubRepoReader.php,161,Service,Integrations,Integrations/Servic
 Service/Config/GitHubRepoPaths.php,60,Service,Integrations,Integrations/Service/Config/GitHubRepoPaths.php,0,,Configuration
 Service/Config/GitHubTreeCommitter.php,122,Service,Integrations,Integrations/Service/Config/GitHubTreeCommitter.php,0,,Configuration
 Service/Config/IShareableConfigType.php,10,Service,Configuration,Configuration/Service/Config/IShareableConfigType.php,5,,Configuration
+Service/Config/PublishedBundleReader.php,,Service,,,,,Configuration
 Service/Config/RegisterShareableConfigTypesEvent.php,13,Service,Service,Service/Config/RegisterShareableConfigTypesEvent.php,11,,Configuration
 Service/Config/RepoFilesPublish.php,26,Service,Integrations,Integrations/Service/Config/RepoFilesPublish.php,0,,Configuration
 Service/Config/SchemaShareableConfigScanner.php,77,Service,Configuration,Configuration/Service/Config/SchemaShareableConfigScanner.php,0,,Configuration
