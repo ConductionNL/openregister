@@ -102,6 +102,9 @@ class CalendarVeventReaderTest extends TestCase {
 		$this->assertTrue(condition: $reader->hasUid(vevent: self::vevent(), expectedUid: 'ev-1'));
 		$this->assertFalse(condition: $reader->hasUid(vevent: self::vevent(), expectedUid: 'ev-2'));
 		$this->assertFalse(condition: $reader->hasUid(vevent: null, expectedUid: 'ev-1'));
+
+		$noUid = $reader->firstVevent(document: Reader::read(data: str_replace(search: "UID:ev-1\r\n", replace: '', subject: self::ICS)));
+		$this->assertFalse(condition: $reader->hasUid(vevent: $noUid, expectedUid: ''));
 	}//end testHasUid()
 
 	/**
