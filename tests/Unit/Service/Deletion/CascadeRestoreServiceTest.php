@@ -232,7 +232,7 @@ final class CascadeRestoreServiceTest extends TestCase {
 				return $rows;
 			}
 		);
-		$this->objects->method('findStoredAcrossAllMagicTables')->willReturn($objects);
+		$this->objects->method('findStoredAcrossAllMagicTablesIncludingDeleted')->willReturn($objects);
 		// The plain lookup fills only name, register, schema and data, as the real one does: a service that
 		// classified from it would read every dependant as never deleted.
 		$this->objects->method('findMultipleAcrossAllMagicTables')->willReturn(
@@ -493,7 +493,7 @@ final class CascadeRestoreServiceTest extends TestCase {
 
 	public function testADeleteWithoutEvidenceSaysTheCascadeIsNotKnown(): void {
 		$this->given(rows: [], objects: []);
-		$this->objects->expects($this->never())->method('findStoredAcrossAllMagicTables');
+		$this->objects->expects($this->never())->method('findStoredAcrossAllMagicTablesIncludingDeleted');
 
 		$plan = $this->service->preview(root: self::root(), now: self::now());
 

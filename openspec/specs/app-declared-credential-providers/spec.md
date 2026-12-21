@@ -84,6 +84,7 @@ grants no host and no path the reviewed catalogue does not already permit.
 
 - **WHEN** an app declares `extends: gitlab` reproducing GitLab's rule set exactly
 - **THEN** the provider is admitted, granting nothing beyond the base
+- @e2e exclude covered by tests/Unit/Service/Credential/DeclarationValidatorTest.php::testADeclarationIdenticalToItsBaseIsAdmitted (phpunit)
 
 ### Requirement: A declaration that widens beyond its base is rejected, never escalated
 

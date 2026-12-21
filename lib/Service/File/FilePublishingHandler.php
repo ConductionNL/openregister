@@ -509,17 +509,13 @@ class FilePublishingHandler {
 	}//end fileFinder()
 
 	/**
-	 * Create a ZIP archive of all files for an object.
+	 * Create a ZIP archive of the object's published (shared) files.
 	 *
-	 * This method collects all files associated with an object and creates a ZIP
+	 * This method collects the object's published files and creates a ZIP
 	 * archive containing them. The archive is stored in the system temporary directory.
 	 *
-	 * @param ObjectEntity|string $object        The object entity or ID.
-	 * @param string|null         $zipName       Optional custom name for the ZIP file.
-	 * @param bool                $publishedOnly Only the object's published (shared) files. Defaults to
-	 *                                           true; a caller that may see the object's unpublished
-	 *                                           files (a signed-in reader of the object, as in the file
-	 *                                           listing) passes false.
+	 * @param ObjectEntity|string $object  The object entity or ID.
+	 * @param string|null         $zipName Optional custom name for the ZIP file.
 	 *
 	 * @return (int|string)[]
 	 *
@@ -531,7 +527,47 @@ class FilePublishingHandler {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function createObjectFilesZip(ObjectEntity|string $object, ?string $zipName = null, bool $publishedOnly = true): array {
+	public function createObjectFilesZip(ObjectEntity|string $object, ?string $zipName = null): array {
+		return $this->buildObjectFilesZip(object: $object, zipName: $zipName, publishedOnly: true);
+	}//end createObjectFilesZip()
+
+	/**
+	 * Create a ZIP archive of every file of the object the caller is admitted to, published or not,
+	 * for a signed-in reader of the object, as in the file listing.
+	 *
+	 * @param ObjectEntity|string $object  The object entity or ID.
+	 * @param string|null         $zipName Optional custom name for the ZIP file.
+	 *
+	 * @return (int|string)[]
+	 *
+	 * @throws Exception If ZIP creation fails.
+	 *
+	 * @phpstan-return array{path: string, filename: string, size: int, mimeType: string}
+	 *
+	 * @psalm-return array{path: string, filename: string, size: int, mimeType: 'application/zip'}
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public function createObjectAllFilesZip(ObjectEntity|string $object, ?string $zipName = null): array {
+		return $this->buildObjectFilesZip(object: $object, zipName: $zipName, publishedOnly: false);
+	}//end createObjectAllFilesZip()
+
+	/**
+	 * Build the object's ZIP in the system temporary directory.
+	 *
+	 * @param ObjectEntity|string $object        The object entity or ID.
+	 * @param string|null         $zipName       Optional custom name for the ZIP file.
+	 * @param bool                $publishedOnly Only the object's published (shared) files.
+	 *
+	 * @return (int|string)[]
+	 *
+	 * @throws Exception If ZIP creation fails.
+	 *
+	 * @phpstan-return array{path: string, filename: string, size: int, mimeType: string}
+	 *
+	 * @psalm-return array{path: string, filename: string, size: int, mimeType: 'application/zip'}
+	 */
+	private function buildObjectFilesZip(ObjectEntity|string $object, ?string $zipName, bool $publishedOnly): array {
 		$object = $this->zipSubject(object: $object);
 		$this->debug(message: '[FilePublishingHandler] Creating ZIP archive for object: ' . $object->getId());
 
@@ -549,7 +585,7 @@ class FilePublishingHandler {
 		$this->debug(message: "[FilePublishingHandler] ZIP creation completed. Added: $addedFiles files, Skipped: $skippedFiles files");
 
 		return $zip->describe(path: $tempZipPath, zipName: $zipName);
-	}//end createObjectFilesZip()
+	}//end buildObjectFilesZip()
 
 	/**
 	 * The object's files the caller is admitted to; restricted ones are left out.

@@ -311,7 +311,7 @@ class CascadeRestoreService {
 		}
 
 		$found = [];
-		foreach ($this->store->objects->findStoredAcrossAllMagicTables(uuids: $uuids, includeDeleted: true) as $object) {
+		foreach ($this->store->objects->findStoredAcrossAllMagicTablesIncludingDeleted(uuids: $uuids) as $object) {
 			$found[(string)$object->getUuid()] = $object;
 		}
 

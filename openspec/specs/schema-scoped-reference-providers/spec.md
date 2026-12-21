@@ -60,6 +60,7 @@ Lets a consuming Nextcloud app expose a single OpenRegister (register, schema) p
 - **WHEN** an administrator renames the schema to "Sales Lead" via the Schema settings UI
 - **THEN** the Smart Picker entry's title SHALL show "Sales Lead" on the next request, without any change to the consuming app's code
 - **AND** `getTitle()` SHALL NOT be overridable by the subclass
+- @e2e exclude covered by tests/Unit/AppHost/Reference/AbstractSchemaReferenceProviderTest.php::testARenamedSchemaRetitlesTheNextRequest (phpunit)
 
 #### Scenario: Icon is resolved from the schema's configured icon
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -142,6 +143,7 @@ Lets a consuming Nextcloud app expose a single OpenRegister (register, schema) p
 - **GIVEN** a schema-scoped provider pair for a schema with `smartPickerEnabled = false`
 - **WHEN** an administrator sets `smartPickerEnabled` back to `true` for that schema
 - **THEN** the next search or reference resolution through that provider SHALL behave normally again, with no code change or app restart required
+- @e2e exclude covered by tests/Unit/AppHost/Reference/AbstractSchemaReferenceProviderTest.php::testSwitchingTheFlagBackOnRestoresTheProvider (phpunit)
 
 ### Requirement: Existing generic providers MUST remain unaffected by the introduction of schema-scoped providers
 
@@ -170,12 +172,14 @@ read the object SHALL receive the plain link with no metadata.
 - **GIVEN** a conversation member who may read an object
 - **WHEN** its URL is posted
 - **THEN** a card is rendered for that object
+- @e2e exclude covered by tests/Unit/Reference/ObjectReferenceProviderTest.php::testResolveReferenceSuccess (phpunit)
 
 #### Scenario: a reader without access sees only the link
 
 - **GIVEN** a conversation member who may not read the object
 - **WHEN** the same URL is posted
 - **THEN** they see the plain link and no metadata
+- @e2e exclude covered by tests/Unit/Reference/ObjectReferenceProviderTest.php::testResolveReferenceAuthorizationException (phpunit)
 
 ### Requirement: A schema declares what its reference card shows (REQ-PRP-002)
 
