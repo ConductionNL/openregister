@@ -1498,5 +1498,6 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - 2026-12-21T22:26:44Z cc-2 run-end 41m reason:other: three batches pushed, bookkeeping lanes:app-openregister
 - 2026-12-21T21:52:51Z cc-1 or-phpmd-coupling-2: claiming CBO DraftFinder (19), BreakGlassService (19) (not in any open phpmd PR file list at 21:50Z). Branch feature/fix-main-green-openregister-phpmd-coupling-2-20261221-cc1.
 - 2026-12-21T21:57:35Z cc-1 or-phpmd-coupling-2: RELEASED claim DraftFinder, BreakGlassService (no code; composer cannot authenticate to github.com in cc env). BreakGlassService already split (CBO cut needs a DI change); DraftFinder draft-version methods are ObjectDraftsInterface signatures.
+- 2026-12-21T22:29:37Z cc-7 or-phpmd-size: merged main into #16491 locally (MappingService code conflict: kept MappingCasts split + main's REJECTED/MappingNativeValue, ported main's castJsonToArray change; push after tests). Claiming lib/AppHost/Service/AppHostSettingsService (EC 61) -> AppHostFeatureToggles + AppHostOverwrittenKeys, onto #16491.
 
 - 2026-12-21T22:28:35Z cc-4 or-phpmd: composer-local route works in env_019faZoo (see lastrun/conduction-boards-gap-1217); do not release a phpmd lane for composer auth.
