@@ -1,1 +1,1 @@
-2026-12-21T06:11:07Z dd-4 portaliq#4851 draft: PtTicket two columns + trail (CSS columns fix), new-row button with the list, card omit; next chips/hint/seed messages
+2026-12-21T06:44:50Z cb-8 portaliq#4851 draft +hint:false +several chips over the title (badgeFields/badgeLabels); pipelinq#5459 READY (T-0871 conversation via parentTicket); next: render chips 1440/390, regenerate workspace-demo seed, move Omschrijving out of the card

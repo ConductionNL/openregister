@@ -106,3 +106,6 @@
 2026-12-21T04:40:02Z rn-2 start
 2026-12-21T04:58:17Z rn-2 end app-shillinq green:yes scenarios:covered 1808->1780 perf:0 sig:0
 - 2026-12-21T04:58:17Z rn-2 run-end 18m reason:context-full lanes:app-shillinq
+2026-12-21T06:40:50Z rn-2 start
+2026-12-21T06:52:42Z rn-2 end app-openregister green:no change scenarios:n/a perf:0 sig:0
+- 2026-12-21T06:52:42Z rn-2 run-end 13m reason:other: remaining app-openregister no-test units are interfaces or trivial value objects; a hung state-branch fetch cost 9 minutes; ending before another lane lanes:app-openregister
