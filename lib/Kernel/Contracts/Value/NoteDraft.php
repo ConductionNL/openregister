@@ -38,6 +38,13 @@ final class NoteDraft {
 	public const PUBLIC_VISIBILITY = 'public';
 
 	/**
+	 * The id the note has in the system it was copied from; null for a note written here.
+	 *
+	 * @var string|null
+	 */
+	private ?string $externalId = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string      $objectUuid The object the note is written on.
@@ -59,4 +66,31 @@ final class NoteDraft {
 		public readonly array $audienceGroups = [],
 	) {
 	}//end __construct()
+
+	/**
+	 * The same note, copied from another system where it has this id.
+	 *
+	 * @param string $externalId The id in the source system.
+	 *
+	 * @return self The note with its source id.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-notes-and-follows/spec.md
+	 */
+	public function withExternalId(string $externalId): self {
+		$copy = clone $this;
+		$copy->externalId = $externalId;
+
+		return $copy;
+	}//end withExternalId()
+
+	/**
+	 * The id the note has in the system it was copied from, or null for a note written here.
+	 *
+	 * @return string|null The source id.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-notes-and-follows/spec.md
+	 */
+	public function externalId(): ?string {
+		return $this->externalId;
+	}//end externalId()
 }//end class
