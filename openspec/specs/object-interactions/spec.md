@@ -584,6 +584,7 @@ All interaction endpoints (notes, tasks, files, tags) SHALL enforce the same rol
 - **WHEN** any authenticated user with object access calls DELETE on a note
 - **THEN** the note is deleted regardless of whether the user authored it
 - **AND** this is a documented known limitation — future versions SHOULD enforce author-or-admin authorization
+- @e2e exclude covered by tests/Unit/Service/NoteServiceLockTest.php::testAnotherUsersUnlockedNoteIsDeletedRegardlessOfItsAuthor (phpunit)
 
 #### Scenario: Admin can delete any interaction
 - **GIVEN** an admin user

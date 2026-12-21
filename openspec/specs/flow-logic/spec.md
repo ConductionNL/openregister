@@ -47,7 +47,9 @@ rather than re-evaluating the same un-fireable transitions until the ceiling.
 
 - **GIVEN** a switch whose only edge is a condition that cannot match
 - **WHEN** the run reaches it
-- **THEN** the run ends `completed` and no further node runs
+- **THEN** the run ends `failed` with an error saying the switch declares no else, and no node runs
+- **AND** the run does not report `completed`, which would be indistinguishable from a flow that did its work
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowLogicTest.php::testASwitchWithNoElseIsRefusedRatherThanSilentlyStranding (phpunit)
 
 ### Requirement: A step can end the run deliberately (REQ-FL-004)
 

@@ -221,6 +221,8 @@ class FlowLogicTest extends TestCase {
 	 *
 	 * A token is unique and exclusive, so it must always have somewhere to go:
 	 * a node that conditions its exits must declare an else.
+	 *
+	 * @spec openspec/specs/flow-logic/spec.md#scenario-no-matching-case-and-no-default
 	 */
 	public function testASwitchWithNoElseIsRefusedRatherThanSilentlyStranding(): void {
 		$flow = [

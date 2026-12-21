@@ -16,6 +16,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Db\RegisterSchema;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
@@ -192,6 +194,30 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 	}//end testATextSearchTakesTheTotalItsStatementCounted()
 
 	/**
+	 * A text search no table holds answers from its one UNION statement with total 0 and runs no count.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#scenario-a-search-without-hits-runs-no-count-statement
+	 *
+	 * @return void
+	 */
+	public function testASearchWithoutHitsRunsNoCountStatement(): void {
+		$case = [
+			'search'     => ['_search' => 'case', '_limit' => 20],
+			'count'      => ['_search' => 'case'],
+			'pairs'      => [['registerId' => 1, 'schemaId' => 2], ['registerId' => 1, 'schemaId' => 3]],
+			'unionTotal' => 0,
+			'noRows'     => true,
+		];
+		$result = $this->runCase(case: $case);
+
+		$this->assertSame(0, $result['response']['total']);
+		$this->assertSame([], $result['response']['results']);
+		$this->assertCount(1, array_filter($this->calls, static fn (string $call): bool => str_starts_with($call, 'searchAcross ')));
+		$this->assertSame([], array_filter($this->calls, static fn (string $call): bool => str_starts_with($call, 'countAcross ')));
+		$this->assertSame([], array_filter($this->calls, static fn (string $call): bool => str_starts_with($call, 'countTable ')));
+	}//end testASearchWithoutHitsRunsNoCountStatement()
+
+	/**
 	 * A text search that filters on a property is counted per table, before the search, whatever its statement counted.
 	 *
 	 * The per-table count is what refuses a filter on an encrypted property;
@@ -213,6 +239,33 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 		$order = array_values(array_map(static fn (string $call): string => strtok($call, ' '), array_filter($this->calls, static fn (string $call): bool => preg_match('/^(countTable|searchAcross) /', $call) === 1)));
 		$this->assertSame(['countTable', 'countTable', 'searchAcross'], $order);
 	}//end testAFilteredTextSearchIsCountedPerTableFirst()
+
+	/**
+	 * A text search filtering on an encrypted property is refused by the per-table count, before any search runs.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#scenario-a-filter-on-an-encrypted-property-is-still-refused
+	 *
+	 * @return void
+	 */
+	public function testAFilterOnAnEncryptedPropertyIsStillRefusedBeforeTheSearch(): void {
+		$case = [
+			'search'     => ['_search' => 'e', 'title' => 'x', '_limit' => 1],
+			'count'      => ['_search' => 'e', 'title' => 'x'],
+			'pairs'      => [['registerId' => 1, 'schemaId' => 2], ['registerId' => 1, 'schemaId' => 3]],
+			'unionTotal' => 41,
+			'encrypted'  => 'title',
+		];
+
+		try {
+			$this->runCase(case: $case);
+			$this->fail('A filter on an encrypted property was not refused');
+		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException $refusal) {
+			$this->assertSame('title', $refusal->getProperty());
+		}
+
+		$this->assertNotSame([], array_filter($this->calls, static fn (string $call): bool => str_starts_with($call, 'countTable ')));
+		$this->assertSame([], array_filter($this->calls, static fn (string $call): bool => str_starts_with($call, 'searchAcross ')));
+	}//end testAFilterOnAnEncryptedPropertyIsStillRefusedBeforeTheSearch()
 
 	/**
 	 * A `_where` tree counts as a property filter; metadata and `_`-prefixed keys do not.
@@ -328,7 +381,14 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 			)
 		);
 		$mapper->method('countObjectsInRegisterSchemaTable')->willReturnCallback(
-			fn (...$args): int => $this->record(name: 'countTable', args: $args, answer: (10 + (int)$args[2]->getId()))
+			function (...$args) use ($case): int {
+				if (isset($case['encrypted']) === true && array_key_exists($case['encrypted'], $args[0]) === true) {
+					$this->record(name: 'countTable', args: $args, answer: 0);
+					throw new \OCA\OpenRegister\Exception\EncryptedFieldFilterException(property: $case['encrypted']);
+				}
+
+				return $this->record(name: 'countTable', args: $args, answer: (10 + (int)$args[2]->getId()));
+			}
 		);
 		$mapper->method('getIgnoredFilters')->willReturnCallback(
 			fn (): array => $this->record(name: 'getIgnoredFilters', args: [], answer: ['colour'])
@@ -346,7 +406,12 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 					(new \ReflectionProperty(MagicMapper::class, 'unionRowTotal'))->setValue($mapper, $case['unionTotal']);
 				}
 
-				return $this->record(name: 'searchAcross', args: $args, answer: $this->acrossRows(pairs: $args[1], stored: $stored));
+				$rows = $this->acrossRows(pairs: $args[1], stored: $stored);
+				if (($case['noRows'] ?? false) === true) {
+					$rows = [];
+				}
+
+				return $this->record(name: 'searchAcross', args: $args, answer: $rows);
 			}
 		);
 		$mapper->method('countAcrossMultipleTables')->willReturnCallback(

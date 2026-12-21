@@ -23,6 +23,8 @@ use OCA\OpenRegister\Db\Application;
 use OCA\OpenRegister\Db\Application\ApplicationFieldTypes;
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\BulkJob\BulkJobFieldTypes;
+use OCA\OpenRegister\Db\CaseItem;
+use OCA\OpenRegister\Db\CaseItem\CaseItemFieldTypes;
 use OCA\OpenRegister\Db\ExportRun;
 use OCA\OpenRegister\Db\ExportRun\ExportRunFieldTypes;
 use OCA\OpenRegister\Db\Flow;
@@ -38,12 +40,14 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ApplicationFieldTypes::class)]
 #[CoversClass(BulkJobFieldTypes::class)]
+#[CoversClass(CaseItemFieldTypes::class)]
 #[CoversClass(ExportRunFieldTypes::class)]
 #[CoversClass(FlowFieldTypes::class)]
 #[CoversClass(FlowTimerFieldTypes::class)]
 #[CoversClass(FlowVersionFieldTypes::class)]
 #[UsesClass(Application::class)]
 #[UsesClass(BulkJob::class)]
+#[UsesClass(CaseItem::class)]
 #[UsesClass(ExportRun::class)]
 #[UsesClass(Flow::class)]
 #[UsesClass(FlowTimer::class)]
@@ -59,6 +63,7 @@ final class EntityFieldTypeRegistrationTest extends TestCase {
 		return [
 			'application' => [Application::class, ApplicationFieldTypes::TYPES],
 			'bulk job' => [BulkJob::class, BulkJobFieldTypes::TYPES],
+			'case item' => [CaseItem::class, CaseItemFieldTypes::TYPES],
 			'export run' => [ExportRun::class, ExportRunFieldTypes::TYPES],
 			'flow' => [Flow::class, FlowFieldTypes::TYPES],
 			'flow timer' => [FlowTimer::class, FlowTimerFieldTypes::TYPES],
@@ -75,6 +80,7 @@ final class EntityFieldTypeRegistrationTest extends TestCase {
 		return [
 			'application' => [Application::class, ['storageQuota' => 'integer', 'active' => 'boolean', 'configurations' => 'json', 'created' => 'datetime']],
 			'bulk job' => [BulkJob::class, ['total' => 'integer', 'report' => 'json', 'reversibleUntil' => 'datetime', 'cursor' => 'integer']],
+			'case item' => [CaseItem::class, ['registerId' => 'integer', 'isTerminal' => 'boolean', 'entryCriteria' => 'json', 'dueAt' => 'datetime', 'realisationCount' => 'integer']],
 			'export run' => [ExportRun::class, ['rowCount' => 'integer', 'downloadCount' => 'integer', 'producedAt' => 'datetime', 'status' => 'string']],
 			'flow' => [Flow::class, ['enabled' => 'boolean', 'version' => 'integer', 'nodes' => 'json', 'lastRunAt' => 'datetime']],
 			'flow timer' => [FlowTimer::class, ['budgetValue' => 'float', 'breached' => 'boolean', 'fireAt' => 'datetime', 'escalationRules' => 'json']],

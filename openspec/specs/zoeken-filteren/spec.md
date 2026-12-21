@@ -723,10 +723,11 @@ Every aggregation response MUST include a `backend` field with one of `"postgres
 - @e2e exclude covered by tests/Unit/Service/ViewServiceSaveGoldenTest.php::testUpdateGivenFieldsReplace (phpunit)
 
 #### Scenario: Delete is access-controlled
-- **GIVEN** a view the caller does not own and that is not public
-- **WHEN** `delete(id, owner)` is called
-- **THEN** the access-controlled `find()` MUST throw before any deletion occurs
-- **AND** an owned-or-public view MUST be deleted via `ViewMapper::delete()`
+- **GIVEN** a view the caller does not own, whether private or public
+- **WHEN** `delete(id, reach)` is called by a non-administrator
+- **THEN** the service MUST throw `DoesNotExistException` before any deletion occurs
+- **AND** a view the caller owns, or any view when the caller is an administrator, MUST be deleted via `ViewMapper::delete()` (owner-only delete, archived change 2026-10-30-saved-view-delete-owner-only)
+- @e2e exclude covered by tests/Unit/Search/Service/ViewServiceTest.php::testDeleteThrowsForPublicViewOfOtherUser (phpunit)
 
 ### Requirement: `_content_search` opt-in flag widens `searchObjectsPaginated` to include document body text (ZKN-CONTENT-001)
 
