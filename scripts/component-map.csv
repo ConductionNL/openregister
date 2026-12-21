@@ -3524,6 +3524,8 @@ Service/PhotoLinkService.php,228,Service,Integrations,Integrations/Service/Photo
 Service/PoiDraft.php,37,Service,Integrations,Integrations/Service/PoiDraft.php,0,,Integrations
 Service/PollDraft.php,73,Service,Integrations,Integrations/Service/PollDraft.php,0,,Integrations
 Service/PollLinkService.php,284,Service,Integrations,Integrations/Service/PollLinkService.php,0,,Integrations
+Service/PollRecordWriter.php,,Service,,,,,Integrations
+Service/PollVoteTally.php,,Service,,,,,Integrations
 Service/Portal/PortalPartyResolver.php,104,Service,Work,Work/Service/Portal/PortalPartyResolver.php,0,266,Processes
 Service/Portal/PortalSubject.php,23,Service,Work,Work/Service/Portal/PortalSubject.php,0,,Processes
 Service/Portal/PortalSubjectAssertion.php,97,Service,Work,Work/Service/Portal/PortalSubjectAssertion.php,0,,Processes
