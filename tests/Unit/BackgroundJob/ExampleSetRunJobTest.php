@@ -20,12 +20,12 @@ class ExampleSetRunJobTest extends TestCase {
 		$service = $this->createMock(ExampleSetAdminServiceInterface::class);
 		$service->expects($this->once())->method('runQueued')->with('conduction')
 			->willReturnCallback(function (): void {
-				$this->assertTrue(ExampleSetBackgroundRun::isOpen());
+				$this->assertTrue((new ExampleSetBackgroundRun())->isOpen());
 			});
 
 		$this->invoke(service: $service, argument: ['set' => 'conduction']);
 
-		$this->assertFalse(ExampleSetBackgroundRun::isOpen());
+		$this->assertFalse((new ExampleSetBackgroundRun())->isOpen());
 	}
 
 	public function testRunSkipsAnArgumentWithoutASet(): void {

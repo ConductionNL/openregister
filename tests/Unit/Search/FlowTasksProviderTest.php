@@ -13,6 +13,8 @@ namespace OCA\OpenRegister\Tests\Unit\Search;
 
 use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
+use OCA\OpenRegister\Search\FlowTaskEntries;
+use OCA\OpenRegister\Search\FlowTaskInboxQuery;
 use OCA\OpenRegister\Search\FlowTasksProvider;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Service\Task\TaskInboxPage;
@@ -73,7 +75,14 @@ class FlowTasksProviderTest extends TestCase {
 		$dates = $this->createMock(IDateTimeFormatter::class);
 		$dates->method('formatDate')->willReturnCallback(static fn (int $timestamp): string => gmdate('j M Y', $timestamp));
 
-		return new FlowTasksProvider(new OneServiceContainer(TaskInboxServiceInterface::class, $inbox), $groups, $l10n, $urls, $dates, $deepLinks);
+		return new FlowTasksProvider(
+			new OneServiceContainer(TaskInboxServiceInterface::class, $inbox),
+			$l10n,
+			$urls,
+			new FlowTaskInboxQuery($groups),
+			new FlowTaskEntries($l10n, $dates),
+			$deepLinks
+		);
 	}//end provider()
 
 	/**
@@ -87,7 +96,13 @@ class FlowTasksProviderTest extends TestCase {
 		$container->expects($this->never())->method('get');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$provider = new FlowTasksProvider($container, $this->createMock(IGroupManager::class), $l10n, $this->createMock(IURLGenerator::class), $this->createMock(IDateTimeFormatter::class));
+		$provider = new FlowTasksProvider(
+			$container,
+			$l10n,
+			$this->createMock(IURLGenerator::class),
+			new FlowTaskInboxQuery($this->createMock(IGroupManager::class)),
+			new FlowTaskEntries($l10n, $this->createMock(IDateTimeFormatter::class))
+		);
 
 		$this->assertSame('openregister_flow_tasks', $provider->getId());
 		$this->assertSame('Tasks', $provider->getName());

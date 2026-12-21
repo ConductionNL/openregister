@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\ContentReportControllerServices;
 use OCA\OpenRegister\Db\ContentReport;
-use OCA\OpenRegister\Db\ContentReportMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
@@ -33,7 +32,6 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Throwable;
 use OCA\OpenRegister\Service\Audit\ContentReportFiling;
 
@@ -50,34 +48,6 @@ use OCA\OpenRegister\Service\Audit\ContentReportFiling;
  */
 class ContentReportController extends Controller {
 	/**
-	 * The reports and their copies.
-	 *
-	 * @var ContentReportMapperInterface
-	 */
-	private readonly ContentReportMapperInterface $reports;
-
-	/**
-	 * Files a report and resolves reviewer access.
-	 *
-	 * @var ContentReportServiceInterface
-	 */
-	private readonly ContentReportServiceInterface $service;
-
-	/**
-	 * Resolves the content being reported.
-	 *
-	 * @var MagicObjectFinderInterface
-	 */
-	private readonly MagicObjectFinderInterface $objects;
-
-	/**
-	 * Current user session.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest            $request     Active request.
@@ -85,13 +55,9 @@ class ContentReportController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		ContentReportControllerServices $services,
+		private readonly ContentReportControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->reports = $services->reports;
-		$this->service = $services->service;
-		$this->objects = $services->objects;
-		$this->userSession = $services->userSession;
 	}//end __construct()
 
 	/**
@@ -111,7 +77,7 @@ class ContentReportController extends Controller {
 	 *   otherwise); the report is filed as the session user and only names that readable object.
 	 */
 	public function create(): JSONResponse {
-		$user = $this->userSession->getUser();
+		$user = $this->services->userSession->getUser();
 		if ($user === null) {
 			return $this->unauthorized();
 		}
@@ -142,7 +108,7 @@ class ContentReportController extends Controller {
 		}
 
 		try {
-			$object = $this->objects->find($objectId);
+			$object = $this->services->objects->find($objectId);
 		} catch (Throwable $notFound) {
 			return $this->objectNotFound(objectId: $objectId);
 		}
@@ -181,7 +147,7 @@ class ContentReportController extends Controller {
 	 */
 	private function fileReport(ContentReportFiling $filing): JSONResponse {
 		try {
-			$report = $this->service->file(filing: $filing);
+			$report = $this->services->service->file(filing: $filing);
 		} catch (Throwable $writeFailed) {
 			return $this->unprocessable(error: $writeFailed->getMessage());
 		}
@@ -202,7 +168,7 @@ class ContentReportController extends Controller {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	public function index(): JSONResponse {
-		$user = $this->userSession->getUser();
+		$user = $this->services->userSession->getUser();
 		if ($user === null) {
 			return $this->unauthorized();
 		}
@@ -212,7 +178,7 @@ class ContentReportController extends Controller {
 		}
 
 		$filters = ['status' => $this->optionalParam(key: 'status'), 'organisation_id' => $this->optionalParam(key: 'organisation')];
-		$rows = $this->reports->findAll(query: ListQuery::unbounded(filters: $filters));
+		$rows = $this->services->reports->findAll(query: ListQuery::unbounded(filters: $filters));
 
 		return new JSONResponse(data: self::listEnvelope(rows: $rows));
 	}//end index()
@@ -250,7 +216,7 @@ class ContentReportController extends Controller {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	public function show(string $id): JSONResponse {
-		if ($this->userSession->getUser() === null) {
+		if ($this->services->userSession->getUser() === null) {
 			return $this->unauthorized();
 		}
 
@@ -286,7 +252,7 @@ class ContentReportController extends Controller {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	public function copy(string $id): JSONResponse {
-		$user = $this->userSession->getUser();
+		$user = $this->services->userSession->getUser();
 		if ($user === null) {
 			return $this->unauthorized();
 		}
@@ -300,7 +266,7 @@ class ContentReportController extends Controller {
 		// being repeated in the controller: the report pins the group it was
 		// filed under, so a later configuration change cannot widen access to a
 		// copy already taken, and only one place knows that rule.
-		$copy = $this->service->readCopy(report: $report, user: $user);
+		$copy = $this->services->service->readCopy(report: $report, user: $user);
 		if ($copy === null) {
 			return $this->forbidden();
 		}
@@ -367,7 +333,7 @@ class ContentReportController extends Controller {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	private function reviewRefusal(): ?JSONResponse {
-		if ($this->userSession->getUser() === null) {
+		if ($this->services->userSession->getUser() === null) {
 			return $this->unauthorized();
 		}
 
@@ -416,7 +382,7 @@ class ContentReportController extends Controller {
 	 */
 	private function persistReview(ContentReport $report): JSONResponse {
 		try {
-			$persisted = $this->reports->update($report);
+			$persisted = $this->services->reports->update($report);
 		} catch (Throwable $writeFailed) {
 			return new JSONResponse(
 				data: ['error' => $writeFailed->getMessage()],
@@ -439,13 +405,13 @@ class ContentReportController extends Controller {
 	private function resolve(string $identifier): ?ContentReport {
 		if (ctype_digit($identifier) === true) {
 			try {
-				return $this->reports->find((int)$identifier);
+				return $this->services->reports->find((int)$identifier);
 			} catch (Throwable $notFound) {
 				return null;
 			}
 		}
 
-		return $this->reports->findByUuid(uuid: $identifier);
+		return $this->services->reports->findByUuid(uuid: $identifier);
 	}//end resolve()
 
 	/**
@@ -457,9 +423,9 @@ class ContentReportController extends Controller {
 	 */
 	private function isReviewer(): bool {
 		$probe = new ContentReport();
-		$probe->setReviewerGroup($this->service->reviewerGroup());
+		$probe->setReviewerGroup($this->services->service->reviewerGroup());
 
-		return $this->service->mayReadCopy(report: $probe, user: $this->userSession->getUser());
+		return $this->services->service->mayReadCopy(report: $probe, user: $this->services->userSession->getUser());
 	}//end isReviewer()
 
 	/**
@@ -544,7 +510,7 @@ class ContentReportController extends Controller {
 		return new JSONResponse(
 			data: [
 				'error' => 'Reading reported content requires the reviewer group',
-				'reviewerGroup' => $this->service->reviewerGroup(),
+				'reviewerGroup' => $this->services->service->reviewerGroup(),
 			],
 			statusCode: Http::STATUS_FORBIDDEN
 		);

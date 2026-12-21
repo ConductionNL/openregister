@@ -27,13 +27,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Audit\AuditTombstoneLedger;
+use OCA\OpenRegister\Service\Audit\TombstoneEntryLinks;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 use RuntimeException;
 
 /**
@@ -127,9 +127,10 @@ class AuditTombstoneLedgerLockTest extends TestCase {
 	 * @return void
 	 */
 	public function testADateObjectIsWrittenAsText(): void {
-		$dateText = new ReflectionMethod(AuditTombstoneLedger::class, 'dateText');
+		$links = new TombstoneEntryLinks();
+		$row = ['audit_hash' => 'abc', 'audit_id' => 4, 'reason' => 'purge'];
 
-		$this->assertSame('2026-12-10 09:08:07', $dateText->invoke(null, new DateTimeImmutable('2026-12-10 09:08:07.123456')));
-		$this->assertSame('2026-12-10 09:08:07', $dateText->invoke(null, '2026-12-10 09:08:07.123456'));
+		$this->assertSame('2026-12-10 09:08:07', $links->entryOf(row: $row + ['purged_at' => new DateTimeImmutable('2026-12-10 09:08:07.123456')])['purgedAt']);
+		$this->assertSame('2026-12-10 09:08:07', $links->entryOf(row: $row + ['purged_at' => '2026-12-10 09:08:07.123456'])['purgedAt']);
 	}//end testADateObjectIsWrittenAsText()
 }//end class

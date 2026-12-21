@@ -198,7 +198,7 @@ class SchemaDeletionServiceTest extends TestCase {
 		$this->stubOneMagicTable();
 
 		$this->magicMapper->method('findAllInRegisterSchemaTable')->willReturn($objects);
-		$this->magicMapper->method('deleteAllIn')->willReturn(count($objects));
+		$this->magicMapper->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'))->willReturn(count($objects));
 
 	}//end stubOneTableWith()
 
@@ -219,8 +219,8 @@ class SchemaDeletionServiceTest extends TestCase {
 		// Rows are HARD-deleted (not soft-deleted): the table is about to be dropped.
 		$this->magicMapper
 			->expects($this->once())
-			->method('deleteAllIn')
-			->with(new RegisterSchema(register: $this->register, schema: $this->schema), true)
+			->method('hardDeleteAllIn')
+			->with(new RegisterSchema(register: $this->register, schema: $this->schema))
 			->willReturn(2);
 
 		// The schema entity itself is deleted — without a force bypass, because the
@@ -384,7 +384,7 @@ class SchemaDeletionServiceTest extends TestCase {
 			));
 
 		$this->magicMapper
-			->method('deleteAllIn')
+			->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'))
 			->willReturnCallback(
 				function () use (&$callOrder): int {
 					$callOrder[] = 'delete-rows';
@@ -420,7 +420,7 @@ class SchemaDeletionServiceTest extends TestCase {
 	 */
 	public function testCascadeReadsEveryRowIncludingSoftDeletedOnes(): void {
 		$this->stubOneMagicTable();
-		$this->magicMapper->method('deleteAllIn')->willReturn(1);
+		$this->magicMapper->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'))->willReturn(1);
 
 		$this->magicMapper
 			->expects($this->atLeastOnce())
@@ -484,7 +484,7 @@ class SchemaDeletionServiceTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($this->schema);
 		$this->magicMapper->method('tableExistsForRegisterSchema')->willReturn(false);
 
-		$this->magicMapper->expects($this->never())->method('deleteAllIn');
+		$this->magicMapper->expects($this->never())->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'));
 		$this->auditTrailMapper->expects($this->never())->method('writeObjectEvent');
 
 		$result = $this->service->deleteObjectsBySchema(table: new RegisterSchemaRef(register: self::REGISTER_ID, schema: self::SCHEMA_ID));

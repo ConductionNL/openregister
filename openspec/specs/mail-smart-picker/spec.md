@@ -23,6 +23,7 @@ The app MUST register a PHP class extending `ADiscoverableReferenceProvider` and
 - **THEN** an entry titled `t('openregister', 'Register Objects')` SHALL appear in the provider list
 - **AND** the entry SHALL display the OpenRegister app icon via `IURLGenerator::imagePath('openregister', 'app-dark.svg')`
 - **AND** the provider's `getOrder()` SHALL return `10` to place it in a reasonable position
+- @e2e exclude covered by tests/Unit/Reference/ObjectReferenceProviderTest.php::testTheProviderOffersItselfToTheSmartPicker (phpunit)
 
 #### Scenario: Provider declares supported search provider IDs
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -184,6 +185,7 @@ For objects in schemas/registers that allow public (unauthenticated) access, the
 - **WHEN** an unauthenticated viewer encounters the reference
 - **THEN** `resolveReference()` SHALL return `null`
 - **AND** the URL SHALL render as a plain link
+- @e2e exclude covered by tests/Unit/Reference/ObjectReferenceProviderTest.php::testAPrivateObjectShowsAnAnonymousViewerNoPreview (phpunit)
 
 ### Requirement: The reference provider MUST integrate with the Deep Link Registry for URL resolution
 
@@ -201,6 +203,7 @@ When resolving references, the provider MUST use `DeepLinkRegistryService::resol
 - **WHEN** an object from schema 20 is resolved as a reference
 - **THEN** the `url` SHALL point to `openregister.objects.show` route
 - **AND** the `icon_url` SHALL use `imagePath('openregister', 'app-dark.svg')`
+- @e2e exclude covered by tests/Unit/Service/Reference/ObjectPreviewFormatterBehaviourTest.php::testWithoutADeepLinkTheDefaultRouteAndAppIconAreUsed (phpunit)
 
 ### Requirement: i18n MUST be applied to all user-visible strings
 
@@ -210,6 +213,7 @@ All user-visible strings in both the PHP reference provider and the Vue widget M
 - **GIVEN** a user with Nextcloud locale set to `nl`
 - **WHEN** the Smart Picker displays the OpenRegister provider
 - **THEN** the title SHALL be the Dutch translation of `'Register Objects'` (e.g., `'Register Objecten'`)
+- @e2e exclude covered by tests/Unit/Reference/ObjectReferenceProviderTest.php::testTheTitleIsDutchForADutchReader (phpunit)
 
 #### Scenario: Widget labels are translated
 - **GIVEN** the reference widget rendering an object card

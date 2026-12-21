@@ -28,23 +28,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\ConfigPublishRequest;
-use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Config\ConfigPublishTarget;
-use OCA\OpenRegister\Service\Config\FederatedConfigAccessInterface;
-use OCA\OpenRegister\Service\Config\FederatedConfigServiceInterface;
-use OCA\OpenRegister\Service\Settings\SettingsAuditTrail;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
-use OCP\IUserSession;
 use Throwable;
 use UnexpectedValueException;
 
@@ -77,48 +71,6 @@ class FederatedConfigController extends Controller {
 	private const FORBIDDEN_INSTALL_MARKERS = ['allowlist', 'trusted', 'signature', 'crossOrganisation'];
 
 	/**
-	 * The user session.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * The federation engine.
-	 *
-	 * @var FederatedConfigServiceInterface
-	 */
-	private readonly FederatedConfigServiceInterface $service;
-
-	/**
-	 * Per-org publish/install gating.
-	 *
-	 * @var FederatedConfigAccessInterface
-	 */
-	private readonly FederatedConfigAccessInterface $access;
-
-	/**
-	 * Reads the user's chosen store credential.
-	 *
-	 * @var IConfig
-	 */
-	private readonly IConfig $config;
-
-	/**
-	 * The session bundle; the user session and the admin check come from it.
-	 *
-	 * @var ControllerSession
-	 */
-	private readonly ControllerSession $session;
-
-	/**
-	 * Puts a trust-configuration change on the audit trail, when wired.
-	 *
-	 * @var SettingsAuditTrail|null
-	 */
-	private readonly ?SettingsAuditTrail $auditTrail;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                        $request The request.
@@ -126,16 +78,9 @@ class FederatedConfigController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		FederatedConfigControllerServices $services,
+		private readonly FederatedConfigControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->service = $services->service;
-		$this->access = $services->access;
-		$this->config = $services->config;
-		$this->auditTrail = $services->auditTrail;
-
-		$this->session = $services->session;
-		$this->userSession = $services->session->userSession;
 	}//end __construct()
 
 	/**
@@ -149,7 +94,7 @@ class FederatedConfigController extends Controller {
 	 */
 	#[NoCSRFRequired]
 	public function types(): JSONResponse {
-		return new JSONResponse(['types' => $this->service->types()]);
+		return new JSONResponse(['types' => $this->services->service->types()]);
 	}//end types()
 
 	/**
@@ -169,7 +114,7 @@ class FederatedConfigController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function bundle(): JSONResponse {
-		if ($this->access->canPublish(user: $this->userSession->getUser()) === false) {
+		if ($this->services->access->canPublish(user: $this->services->session->userSession->getUser()) === false) {
 			return new JSONResponse(['error' => 'You are not allowed to package configuration for sharing.'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -190,7 +135,7 @@ class FederatedConfigController extends Controller {
 	 */
 	private function bundleOf(string $type): JSONResponse {
 		try {
-			$bundle = $this->service->bundle(typeId: $type, selection: (array)$this->request->getParam('selection', []));
+			$bundle = $this->services->service->bundle(typeId: $type, selection: (array)$this->request->getParam('selection', []));
 		} catch (UnexpectedValueException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (Throwable $e) {
@@ -218,7 +163,7 @@ class FederatedConfigController extends Controller {
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
 	public function install(): JSONResponse {
-		if ($this->access->canInstall(user: $this->userSession->getUser()) === false) {
+		if ($this->services->access->canInstall(user: $this->services->session->userSession->getUser()) === false) {
 			return $this->refusedInstall();
 		}
 
@@ -239,7 +184,7 @@ class FederatedConfigController extends Controller {
 	 * @return JSONResponse 403.
 	 */
 	private function refusedInstall(): JSONResponse {
-		$this->session->logger->warning(
+		$this->services->session->logger->warning(
 			'[FederatedConfig] Refused a bundle install: caller is not in the install groups',
 			['actor' => $this->actor(), 'type' => (string)$this->request->getParam('type', '')]
 		);
@@ -285,7 +230,7 @@ class FederatedConfigController extends Controller {
 	 */
 	private function installFrom(string $type, string $repo, string $path): JSONResponse {
 		try {
-			$bundle = $this->service->fetchBundle(repo: $repo, path: $path, credentialId: $this->optionalStoredCredential());
+			$bundle = $this->services->service->fetchBundle(repo: $repo, path: $path, credentialId: $this->optionalStoredCredential());
 		} catch (Throwable $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
@@ -346,7 +291,7 @@ class FederatedConfigController extends Controller {
 	 */
 	private function runInstall(string $type, array $bundle, string $source): JSONResponse {
 		try {
-			$result = $this->service->install(typeId: $type, bundle: $bundle, source: $source);
+			$result = $this->services->service->install(typeId: $type, bundle: $bundle, source: $source);
 		} catch (UnexpectedValueException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (NotAuthorizedException $e) {
@@ -396,8 +341,8 @@ class FederatedConfigController extends Controller {
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
 	public function publish(): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($this->access->canPublish(user: $user) === false) {
+		$user = $this->services->session->userSession->getUser();
+		if ($this->services->access->canPublish(user: $user) === false) {
 			return new JSONResponse(['error' => 'You are not allowed to publish configuration.'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -433,7 +378,7 @@ class FederatedConfigController extends Controller {
 	 * @return JSONResponse The publish result, or a 4xx/5xx.
 	 */
 	private function publishWithStoredCredential(?IUser $user, ConfigPublishRequest $publish): JSONResponse {
-		$credentialId = $this->config->getUserValue($user->getUID(), self::APP_ID, self::CREDENTIAL_PREF, '');
+		$credentialId = $this->services->config->getUserValue($user->getUID(), self::APP_ID, self::CREDENTIAL_PREF, '');
 		if ($credentialId === '') {
 			return new JSONResponse(
 				['error' => 'No store credential selected. Choose a GitHub credential in the Configuration store settings.'],
@@ -475,7 +420,7 @@ class FederatedConfigController extends Controller {
 	 */
 	private function runPublish(ConfigPublishRequest $publish, string $credentialId): JSONResponse {
 		try {
-			$result = $this->service->publish(
+			$result = $this->services->service->publish(
 				typeId: $publish->type,
 				selection: (array)$this->request->getParam('selection', []),
 				target: $publish->target,
@@ -510,7 +455,7 @@ class FederatedConfigController extends Controller {
 			return new JSONResponse(['error' => 'Only an administrator may read the trust configuration.'], Http::STATUS_FORBIDDEN);
 		}
 
-		return new JSONResponse($this->service->getTrustConfig());
+		return new JSONResponse($this->services->service->getTrustConfig());
 	}//end trust()
 
 	/**
@@ -531,14 +476,14 @@ class FederatedConfigController extends Controller {
 	 */
 	public function setTrust(): JSONResponse {
 		if ($this->isAdmin() === false) {
-			$this->session->logger->warning(
+			$this->services->session->logger->warning(
 				'[FederatedConfig] Refused a trust-configuration change: not an administrator',
 				['actor' => $this->actor()]
 			);
 			return new JSONResponse(['error' => 'Only an administrator may change the trust configuration.'], Http::STATUS_FORBIDDEN);
 		}
 
-		$before = $this->service->getTrustConfig();
+		$before = $this->services->service->getTrustConfig();
 		$error  = $this->applyTrustUpdate();
 		if ($error !== null) {
 			return $error;
@@ -559,7 +504,7 @@ class FederatedConfigController extends Controller {
 				return new JSONResponse(['error' => 'Invalid key'], Http::STATUS_BAD_REQUEST);
 			}
 
-			$this->service->trustPublisherKey(publicKey: $trustKey);
+			$this->services->service->trustPublisherKey(publicKey: $trustKey);
 			return null;
 		}
 
@@ -578,7 +523,7 @@ class FederatedConfigController extends Controller {
 		}
 
 		try {
-			$this->service->setTrustValue(field: $field, value: (string)$this->request->getParam('value', ''));
+			$this->services->service->setTrustValue(field: $field, value: (string)$this->request->getParam('value', ''));
 		} catch (Throwable $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
@@ -615,13 +560,13 @@ class FederatedConfigController extends Controller {
 	 * @return array<string, string> The trust configuration after it.
 	 */
 	private function recordTrustChange(array $before): array {
-		$after   = $this->service->getTrustConfig();
+		$after   = $this->services->service->getTrustConfig();
 		$changes = self::trustChanges(before: $before, after: $after);
 		if ($changes === []) {
 			return $after;
 		}
 
-		$this->session->logger->info(
+		$this->services->session->logger->info(
 			'[FederatedConfig] Trust configuration changed',
 			['actor' => $this->actor(), 'changes' => $changes]
 		);
@@ -662,9 +607,9 @@ class FederatedConfigController extends Controller {
 	 */
 	private function auditTrustChange(array $before, array $after): void {
 		try {
-			$this->auditTrail?->auditor->recordUpdate(app: self::AUDIT_APP, before: $before, after: $after);
+			$this->services->auditTrail?->auditor->recordUpdate(app: self::AUDIT_APP, before: $before, after: $after);
 		} catch (Throwable $e) {
-			$this->session->logger->error('[FederatedConfig] Could not record a trust change on the audit trail: ' . $e->getMessage());
+			$this->services->session->logger->error('[FederatedConfig] Could not record a trust change on the audit trail: ' . $e->getMessage());
 		}
 	}//end auditTrustChange()
 
@@ -674,7 +619,7 @@ class FederatedConfigController extends Controller {
 	 * @return string The uid, or "(no user)".
 	 */
 	private function actor(): string {
-		return ($this->userSession->getUser()?->getUID() ?? '(no user)');
+		return ($this->services->session->userSession->getUser()?->getUID() ?? '(no user)');
 	}//end actor()
 
 	/**
@@ -683,7 +628,7 @@ class FederatedConfigController extends Controller {
 	 * @return boolean Whether the caller is an admin.
 	 */
 	private function isAdmin(): bool {
-		return $this->session->isAdmin();
+		return $this->services->session->isAdmin();
 	}//end isAdmin()
 
 	/**
@@ -708,7 +653,7 @@ class FederatedConfigController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function discover(): JSONResponse {
-		if ($this->access->canInstall(user: $this->userSession->getUser()) === false) {
+		if ($this->services->access->canInstall(user: $this->services->session->userSession->getUser()) === false) {
 			return new JSONResponse(['error' => 'You are not allowed to browse shared configuration.'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -721,7 +666,7 @@ class FederatedConfigController extends Controller {
 		// store credential when they have one; otherwise it is anonymous.
 		$credentialId = $this->optionalStoredCredential();
 
-		return new JSONResponse(['results' => $this->service->discover(topic: $topic, credentialId: $credentialId)]);
+		return new JSONResponse(['results' => $this->services->service->discover(topic: $topic, credentialId: $credentialId)]);
 	}//end discover()
 
 	/**
@@ -743,7 +688,7 @@ class FederatedConfigController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function fetch(): JSONResponse {
-		if ($this->access->canInstall(user: $this->userSession->getUser()) === false) {
+		if ($this->services->access->canInstall(user: $this->services->session->userSession->getUser()) === false) {
 			return new JSONResponse(['error' => 'You are not allowed to fetch shared configuration.'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -768,7 +713,7 @@ class FederatedConfigController extends Controller {
 		$credentialId = $this->optionalStoredCredential();
 
 		try {
-			$bundle = $this->service->fetchBundle(repo: $repo, path: $path, credentialId: $credentialId);
+			$bundle = $this->services->service->fetchBundle(repo: $repo, path: $path, credentialId: $credentialId);
 		} catch (Throwable $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
@@ -782,12 +727,12 @@ class FederatedConfigController extends Controller {
 	 * @return string|null The credential id, or null.
 	 */
 	private function optionalStoredCredential(): ?string {
-		$user = $this->userSession->getUser();
+		$user = $this->services->session->userSession->getUser();
 		if ($user === null) {
 			return null;
 		}
 
-		$stored = $this->config->getUserValue($user->getUID(), self::APP_ID, self::CREDENTIAL_PREF, '');
+		$stored = $this->services->config->getUserValue($user->getUID(), self::APP_ID, self::CREDENTIAL_PREF, '');
 		if ($stored === '') {
 			return null;
 		}
@@ -808,6 +753,6 @@ class FederatedConfigController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function publicKey(): JSONResponse {
-		return new JSONResponse(['publicKey' => $this->service->publicKey()]);
+		return new JSONResponse(['publicKey' => $this->services->service->publicKey()]);
 	}//end publicKey()
 }//end class

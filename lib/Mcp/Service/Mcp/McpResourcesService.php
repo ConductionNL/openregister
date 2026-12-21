@@ -415,7 +415,7 @@ class McpResourcesService {
 	 * @return array Object data (single or list)
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-only-a-person-opening-an-object-counts-as-recently-opened
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject;
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject;
 	 * RevealInterface::maskAll() is a pure function, called on the injected port.
 	 */
 	private function readObjects(RegisterSchemaRef $table, ?string $objectId = null): array {
@@ -426,7 +426,7 @@ class McpResourcesService {
 		$schema = $this->catalog->schemas()->find($table->schema);
 
 		if ($objectId !== null) {
-			$object = WriteCause::asLookup(fn () => $this->objectService->find($objectId));
+			$object = (new WriteCause())->asLookup(fn () => $this->objectService->find($objectId));
 			return $this->reveal::maskAll(schema: $schema, object: $object->jsonSerialize());
 		}
 

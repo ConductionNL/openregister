@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Reference\ObjectReferenceProvider;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
 use OCA\OpenRegister\Service\ObjectService;
@@ -520,4 +521,60 @@ class ObjectReferenceProviderTest extends TestCase {
 		$key = $this->provider->getCacheKeyPublic('any-url', 'token-123');
 		$this->assertSame('token-123', $key);
 	}//end testGetCacheKeyPublicReturnsSharingToken()
+
+	/**
+	 * The Smart Picker lists the provider as "Register objects" with the
+	 * OpenRegister app icon, at order 10.
+	 *
+	 * @spec openspec/specs/mail-smart-picker/spec.md#scenario-provider-appears-in-smart-picker
+	 *
+	 * @return void
+	 */
+	public function testTheProviderOffersItselfToTheSmartPicker(): void {
+		$this->urlGenerator->expects($this->once())->method('imagePath')
+			->with('openregister', 'app-dark.svg')
+			->willReturn('/apps/openregister/img/app-dark.svg');
+
+		$this->assertSame(
+			['Register objects', '/apps/openregister/img/app-dark.svg', 10],
+			[$this->provider->getTitle(), $this->provider->getIconUrl(), $this->provider->getOrder()]
+		);
+	}//end testTheProviderOffersItselfToTheSmartPicker()
+
+	/**
+	 * For a Dutch reader the Smart Picker entry carries the shipped Dutch title
+	 * from l10n/nl.json.
+	 *
+	 * @spec openspec/specs/mail-smart-picker/spec.md#scenario-provider-title-is-translated
+	 *
+	 * @return void
+	 */
+	public function testTheTitleIsDutchForADutchReader(): void {
+		$translations = json_decode((string) file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$dutch = $this->createMock(IL10N::class);
+		$dutch->method('t')->willReturnCallback(static fn (string $text): string => ($translations[$text] ?? $text));
+
+		$provider = new ObjectReferenceProvider($this->urlGenerator, $dutch, $this->formatterContainer(), 'test-user');
+
+		$this->assertSame('Register-objecten', $provider->getTitle());
+	}//end testTheTitleIsDutchForADutchReader()
+
+	/**
+	 * An anonymous viewer of a public share gets no preview of an object the
+	 * access check refuses: the object is looked up (not bypassed), the refusal
+	 * gives no reference, so the URL stays a plain link.
+	 *
+	 * @spec openspec/specs/mail-smart-picker/spec.md#scenario-private-object-shows-no-preview-for-anonymous-viewer
+	 *
+	 * @return void
+	 */
+	public function testAPrivateObjectShowsAnAnonymousViewerNoPreview(): void {
+		$url = 'https://cloud.example.com/apps/openregister/#/registers/5/schemas/12/objects/550e8400-e29b-41d4-a716-446655440000';
+		$this->objectService->expects($this->once())->method('find')
+			->willThrowException(new NotAuthorizedException('Not allowed to read this object'));
+
+		$anonymous = new ObjectReferenceProvider($this->urlGenerator, $this->l10n, $this->formatterContainer(), null);
+
+		$this->assertNull($anonymous->resolveReferencePublic($url, 'share-token'));
+	}//end testAPrivateObjectShowsAnAnonymousViewerNoPreview()
 }//end class

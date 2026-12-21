@@ -51,9 +51,6 @@ use OCA\OpenRegister\Service\Flow\FlowItems;
 /**
  * Evaluates and validates entry and exit criteria.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression is the engine's
- * stateless expression facade; calling it statically IS the reuse.
- *
  * @spec openspec/specs/flow-cases/spec.md#requirement-sentries-are-entry-and-exit-criteria-over-existing-engine-primitives
  */
 class CaseSentryEvaluator {
@@ -141,7 +138,7 @@ class CaseSentryEvaluator {
 			$this->onParts->validate(onPart: $sentry['on'], label: $label);
 		}
 
-		if (array_key_exists('if', $sentry) === true && FlowExpression::isValid(logic: $sentry['if']) === false) {
+		if (array_key_exists('if', $sentry) === true && (new FlowExpression())->isValid(logic: $sentry['if']) === false) {
 			throw new CaseValidationException(message: sprintf('%s has an if-part that is not a valid expression.', $label));
 		}
 	}//end validateSentry()
@@ -224,7 +221,7 @@ class CaseSentryEvaluator {
 	public function dataOn(CaseSentryOccasion $occasion): array {
 		$object = $occasion->object;
 		$context = ['event' => $occasion->event, 'payload' => $occasion->payload];
-		$data = FlowExpression::documentFor(item: [FlowItems::JSON => $object], options: new FlowExpressionDataOptions(context: $context));
+		$data = (new FlowExpression())->documentFor(item: [FlowItems::JSON => $object], options: new FlowExpressionDataOptions(context: $context));
 		$data['subject'] = $object;
 		$data['case'] = ['items' => $occasion->tree->stateMap(), 'object' => $object] + $context;
 
@@ -305,7 +302,7 @@ class CaseSentryEvaluator {
 			return false;
 		}
 
-		return FlowExpression::isTrue(logic: $sentry['if'], data: $data);
+		return (new FlowExpression())->isTrue(logic: $sentry['if'], data: $data);
 	}//end ifPartHolds()
 
 	/**

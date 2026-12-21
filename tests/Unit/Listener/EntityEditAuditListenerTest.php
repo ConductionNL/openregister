@@ -69,7 +69,7 @@ final class EntityEditAuditListenerTest extends TestCase {
 	private array $written = [];
 
 	protected function tearDown(): void {
-		WriteCause::reset();
+		(new WriteCause())->reset();
 	}
 
 	/**
@@ -166,7 +166,7 @@ final class EntityEditAuditListenerTest extends TestCase {
 
 	public function testTheRowNamesTheCauseOfTheWrite(): void {
 		$listener = $this->listener();
-		WriteCause::runAs(
+		(new WriteCause())->runAs(
 			new CauseFrame(cause: WriteCause::IMPORT, run: 'run-42'),
 			fn () => $listener->handle(new RegisterDeletedEvent(self::register('A')))
 		);
@@ -245,7 +245,7 @@ final class EntityEditAuditListenerTest extends TestCase {
 	 */
 	public function testAnOrganisationCreatedByRepairNamesItsCause(): void {
 		$listener = $this->listener();
-		WriteCause::runAs(
+		(new WriteCause())->runAs(
 			new CauseFrame(cause: WriteCause::MIGRATION, run: 'repair-7'),
 			fn () => $listener->handle(new OrganisationCreatedEvent(self::organisation('Gemeente Noord')))
 		);

@@ -131,6 +131,7 @@ The `ContactsMenuProvider` MUST query the action registry for actions with `cont
 - **WHEN** the contacts menu is rendered
 - **THEN** only the entity count badge SHALL be shown (if matches exist)
 - **AND** a default "View in OpenRegister" action SHALL be added linking to the matched entity's detail page
+- @e2e exclude covered by tests/Unit/Contacts/ContactsMenuProviderActionGoldenTest.php::testActionsArePinned (phpunit)
 
 #### Scenario: Multiple matched entities produce multiple action sets
 - **GIVEN** a contact matches 2 OpenRegister entities (one person, one organization)
@@ -138,6 +139,7 @@ The `ContactsMenuProvider` MUST query the action registry for actions with `cont
 - **WHEN** actions are injected
 - **THEN** each action SHALL be resolved for each matched entity separately
 - **AND** the action label SHALL include the entity context (e.g., "Bekijk zaken (Jan de Vries)" and "Bekijk zaken (Gemeente Tilburg)")
+- @e2e exclude covered by tests/Unit/Contacts/ContactsMenuProviderActionGoldenTest.php::testActionsArePinned (phpunit)
 
 ### Requirement: Entity count badges MUST be shown in the contacts menu
 
@@ -149,6 +151,7 @@ When a contact matches OpenRegister entities, the provider MUST add a summary ac
 - **THEN** an `ILinkAction` SHALL be added with a summary label like `"3 zaken, 1 lead, 5 documenten"`
 - **AND** the action SHALL link to an OpenRegister search filtered by the contact's email
 - **AND** the action's priority SHALL be higher than individual action links (renders first)
+- @e2e exclude covered by tests/Unit/Contacts/ContactsMenuProviderActionGoldenTest.php::testTheCountBadgeRendersAboveTheEntityLinks (phpunit)
 
 #### Scenario: No matches produce no badge
 - **GIVEN** a contact has no matching OpenRegister entities
@@ -240,6 +243,7 @@ All user-visible strings in the `ContactsMenuProvider` and `ContactMatchingServi
 - **GIVEN** the default "View in OpenRegister" action
 - **WHEN** rendered for a Dutch user
 - **THEN** the label SHALL be "Bekijk in OpenRegister"
+- @e2e exclude covered by tests/Unit/Contacts/ContactsMenuProviderDutchLabelTest.php::testTheDefaultActionLabelIsDutchForADutchReader (phpunit; the menu rendered with the shipped l10n/nl.json labels the default action 'Bekijk in OpenRegister')
 
 #### Scenario: API error messages are translated
 @e2e exclude translation of the match API's JSON error body; no screen displays it
