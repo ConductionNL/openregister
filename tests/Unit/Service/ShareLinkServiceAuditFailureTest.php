@@ -80,7 +80,8 @@ class ShareLinkServiceAuditFailureTest extends TestCase {
 	 * @return void
 	 */
 	private function invoke(ShareLinkService $service, string $method, ObjectEntity $entity, IShare $share): void {
-		(new \ReflectionMethod(ShareLinkService::class, $method))->invoke($service, $entity, $share);
+		$audit = (new \ReflectionProperty(ShareLinkService::class, 'audit'))->getValue($service);
+		$audit->$method(entity: $entity, share: $share);
 	}//end invoke()
 
 	/**

@@ -3474,6 +3474,8 @@ components:
       - ".*/lib/Service/Rbac/TokenGrantRenewals[.]php"
       - ".*/lib/Service/Schemas/HandoffDeclarationValidators[.]php"
       - ".*/lib/Service/Sharing/ObjectShareLookup[.]php"
+      - ".*/lib/Service/Sharing/ShareChangeAudit[.]php"
+      - ".*/lib/Service/Sharing/ShareLeafRows[.]php"
       - ".*/lib/Service/Sync/[^/]*"
       - ".*/lib/Service/TalkLink/[^/]*"
       - ".*/lib/Service/TimeTracker/[^/]*"

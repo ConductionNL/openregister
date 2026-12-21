@@ -6159,6 +6159,8 @@ Controller/Support/ValidationSettingsControllerServices.php,,Controller,,,,,Conf
 Db/SchemaMapper/ReferenceLoops.php,,Db,,,,,Processes
 Service/Object/SaveObject/RevealRelations.php,,Service,,,,,Platform
 Service/Sharing/ObjectShareLookup.php,,Service,,,,,Integrations
+Service/Sharing/ShareChangeAudit.php,,Service,,,,,Integrations
+Service/Sharing/ShareLeafRows.php,,Service,,,,,Integrations
 Service/TimeTracker/ClientSearch.php,,Service,,,,,Integrations
 Service/TimeTracker/EntryRowLookup.php,,Service,,,,,Integrations
 Service/TimeTracker/TimeTrackerEntryInfo.php,,Service,,,,,Integrations

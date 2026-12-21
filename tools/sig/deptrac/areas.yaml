@@ -6908,6 +6908,10 @@ deptrac:
         - type: directory
           value: 'lib/Service/Sharing/ObjectShareLookup[.]php$'
         - type: directory
+          value: 'lib/Service/Sharing/ShareChangeAudit[.]php$'
+        - type: directory
+          value: 'lib/Service/Sharing/ShareLeafRows[.]php$'
+        - type: directory
           value: 'lib/Service/Sync/[^/]*$'
         - type: directory
           value: 'lib/Service/TalkLink/[^/]*$'

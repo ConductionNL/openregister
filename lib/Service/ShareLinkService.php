@@ -49,13 +49,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use DateTimeInterface;
 use Exception;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
-use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Sharing\ObjectShareLookup;
+use OCA\OpenRegister\Service\Sharing\ShareChangeAudit;
+use OCA\OpenRegister\Service\Sharing\ShareLeafRows;
 use OCP\Files\Folder;
 use OCP\Files\Node;
 use OCP\IL10N;
@@ -107,6 +106,20 @@ class ShareLinkService implements ShareLinkServiceInterface {
 	private readonly ObjectShareLookup $shares;
 
 	/**
+	 * The update-right check and the audit-trail entries of a share change.
+	 *
+	 * @var ShareChangeAudit
+	 */
+	private readonly ShareChangeAudit $audit;
+
+	/**
+	 * Normalises shares into leaf rows.
+	 *
+	 * @var ShareLeafRows
+	 */
+	private readonly ShareLeafRows $leafRows;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param LoggerInterface $logger Logger.
@@ -118,7 +131,9 @@ class ShareLinkService implements ShareLinkServiceInterface {
 		private readonly LoggerInterface $logger,
 		?ContainerInterface $container = null,
 	) {
-		$this->shares = new ObjectShareLookup(container: $container);
+		$this->shares   = new ObjectShareLookup(container: $container);
+		$this->audit    = new ShareChangeAudit(shares: $this->shares, logger: $logger);
+		$this->leafRows = new ShareLeafRows();
 	}//end __construct()
 
 	/**
@@ -212,7 +227,7 @@ class ShareLinkService implements ShareLinkServiceInterface {
 	private function sharersOf(string $userId, string $objectUuid): array {
 		$sharers = [$userId];
 		$systemUserId = $this->systemUserId();
-		if ($systemUserId !== null && $this->mayUpdateObject(entity: $this->shares->objectEntity(objectUuid: $objectUuid)) === true) {
+		if ($systemUserId !== null && $this->audit->mayUpdateObject(entity: $this->shares->objectEntity(objectUuid: $objectUuid)) === true) {
 			$sharers[] = $systemUserId;
 		}
 
@@ -230,7 +245,7 @@ class ShareLinkService implements ShareLinkServiceInterface {
 	private function newRowsForNode(ShareListingRun $run, Node $node): array {
 		$rows = [];
 		foreach ($this->sharesOn(run: $run, node: $node) as [$sharer, $share]) {
-			$row = $this->normaliseShare(share: $share, userId: $sharer);
+			$row = $this->leafRows->normalise(share: $share, userId: $sharer);
 			if ($row === null || isset($run->seen[$row['shareId']]) === true) {
 				continue;
 			}
@@ -294,132 +309,6 @@ class ShareLinkService implements ShareLinkServiceInterface {
 	}//end systemUserId()
 
 	/**
-	 * Whether the caller holds the `update` right editing the object requires.
-	 *
-	 * @param object|null $entity The object.
-	 *
-	 * @return bool True when they do; false too when it cannot be asked.
-	 */
-	private function mayUpdateObject(?object $entity): bool {
-		$permissions = $this->shares->lookup(serviceName: 'OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface');
-		if (($entity instanceof ObjectEntity) === false || $permissions === null) {
-			return false;
-		}
-
-		return $this->askUpdateRight(permissions: $permissions, entity: $entity);
-	}//end mayUpdateObject()
-
-	/**
-	 * Ask the permission handler for the update right on the object; false when it cannot answer.
-	 *
-	 * False too when the schema mapper cannot be reached.
-	 *
-	 * @param object       $permissions The permission handler.
-	 * @param ObjectEntity $entity      The object.
-	 *
-	 * @return bool True when the caller holds the right.
-	 */
-	private function askUpdateRight(object $permissions, ObjectEntity $entity): bool {
-		$schemas = $this->shares->lookup(serviceName: 'OCA\\OpenRegister\\Db\\SchemaMapper');
-		if ($schemas === null) {
-			return false;
-		}
-
-		try {
-			return $permissions->hasPermission(
-				ask: (new PermissionAsk(schema: $schemas->find((int)$entity->getSchema()), action: 'update'))
-					->askedBy(userId: null, objectOwner: $entity->getOwner())
-					->about(object: $entity, register: null)
-			);
-		} catch (Throwable $e) {
-			return false;
-		}
-	}//end askUpdateRight()
-
-	/**
-	 * Put a share on the object's audit trail under the session user.
-	 *
-	 * The share itself is made by the app's account, so this is the only record of who asked.
-	 * A failed entry is logged: the share has already changed.
-	 *
-	 * @param object|null $entity The object.
-	 * @param IShare      $share  The created share.
-	 *
-	 * @return void
-	 */
-	private function auditGrant(?object $entity, IShare $share): void {
-		try {
-			$this->auditorFor(entity: $entity)?->recordGrant(object: $entity, grant: $this->grantOf(share: $share), admittedAs: 'update');
-		} catch (Throwable $e) {
-			$this->logUnaudited(error: $e);
-		}
-	}//end auditGrant()
-
-	/**
-	 * Put a revoked share on the object's audit trail under the session user.
-	 *
-	 * A failed entry is logged: the share has already been deleted.
-	 *
-	 * @param object|null $entity The object.
-	 * @param IShare      $share  The revoked share.
-	 *
-	 * @return void
-	 */
-	private function auditRevoke(?object $entity, IShare $share): void {
-		try {
-			$this->auditorFor(entity: $entity)?->recordRevoke(object: $entity, grant: $this->grantOf(share: $share), admittedAs: 'update');
-		} catch (Throwable $e) {
-			$this->logUnaudited(error: $e);
-		}
-	}//end auditRevoke()
-
-	/**
-	 * The grant-change auditor, or null when there is nothing to audit against or no auditor.
-	 *
-	 * @param object|null $entity The object.
-	 *
-	 * @return object|null The auditor, only for an ObjectEntity.
-	 */
-	private function auditorFor(?object $entity): ?object {
-		$auditor = $this->shares->lookup(serviceName: 'OCA\\OpenRegister\\Service\\Rbac\\GrantChangeAuditor');
-		if (($entity instanceof ObjectEntity) === false) {
-			return null;
-		}
-
-		return $auditor;
-	}//end auditorFor()
-
-	/**
-	 * The grant the audit trail records for a share.
-	 *
-	 * @param IShare $share The share.
-	 *
-	 * @return array{id: string, type: string, sharedWith: string|null, permissions: int}
-	 */
-	private function grantOf(IShare $share): array {
-		return [
-			'id' => $share->getId(),
-			'type' => (string)$share->getShareType(),
-			'sharedWith' => $share->getSharedWith(),
-			'permissions' => $share->getPermissions(),
-		];
-	}//end grantOf()
-
-	/**
-	 * Log a share change the audit trail did not take.
-	 *
-	 * @param Throwable $error Why the entry failed.
-	 *
-	 * @return void
-	 */
-	private function logUnaudited(Throwable $error): void {
-		$this->logger->error(
-			'ShareLinkService: a share change was not audited: ' . $error->getMessage(),
-			['app' => 'openregister']
-		);
-	}//end logUnaudited()
-
-	/**
 	 * Create a share on a file inside the object's folder.
 	 *
 	 * The target `fileId` MUST resolve to a node within the object's
@@ -451,7 +340,7 @@ class ShareLinkService implements ShareLinkServiceInterface {
 
 		try {
 			$created = $shareManager->createShare($share);
-			$this->auditGrant(entity: $entity, share: $created);
+			$this->audit->auditGrant(entity: $entity, share: $created);
 			return $created;
 		} catch (Throwable $e) {
 			throw $this->shareCreationFailed(error: $e);
@@ -469,7 +358,7 @@ class ShareLinkService implements ShareLinkServiceInterface {
 	 */
 	private function updatableEntity(string $objectUuid): ?object {
 		$entity = $this->shares->objectEntity(objectUuid: $objectUuid);
-		if ($this->mayUpdateObject(entity: $entity) === false) {
+		if ($this->audit->mayUpdateObject(entity: $entity) === false) {
 			throw new Exception('You may not change this object, so you cannot share its files.', 403);
 		}
 
@@ -630,7 +519,7 @@ class ShareLinkService implements ShareLinkServiceInterface {
 		}
 
 		$shareManager->deleteShare($share);
-		$this->auditRevoke(entity: $entity, share: $share);
+		$this->audit->auditRevoke(entity: $entity, share: $share);
 	}//end revokeShare()
 
 	/**
@@ -671,7 +560,7 @@ class ShareLinkService implements ShareLinkServiceInterface {
 	private function mayRevoke(IShare $share, ?object $entity): bool {
 		$userId    = $this->shares->currentUserId();
 		$isCallers = ($share->getSharedBy() === $userId || $share->getShareOwner() === $userId);
-		$isManaged = ($share->getSharedBy() === $this->systemUserId() && $this->mayUpdateObject(entity: $entity) === true);
+		$isManaged = ($share->getSharedBy() === $this->systemUserId() && $this->audit->mayUpdateObject(entity: $entity) === true);
 
 		return $isCallers === true || $isManaged === true;
 	}//end mayRevoke()
@@ -815,83 +704,5 @@ class ShareLinkService implements ShareLinkServiceInterface {
 		$nodeId = (int)$node->getId();
 		return $this->firstNodeWithId(nodes: $folder->getDirectoryListing(), nodeId: $nodeId) !== null;
 	}//end shareIsInFolder()
-
-	/**
-	 * Normalise an `IShare` into the leaf-row contract.
-	 *
-	 * @param IShare $share Share to normalise.
-	 * @param string $userId Current user uid (drives `canRevoke`).
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function normaliseShare(IShare $share, string $userId): ?array {
-		try {
-			return array_merge(
-				[
-					'shareId' => (string)$share->getId(),
-					'shareType' => (int)$share->getShareType(),
-				],
-				$this->recipientFields(share: $share),
-				$this->fileFields(share: $share),
-				['canRevoke' => (string)($share->getSharedBy() ?? '') === $userId]
-			);
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end normaliseShare()
-
-	/**
-	 * Who a share is with, what it allows and when it runs, in leaf-row form.
-	 *
-	 * @param IShare $share The share.
-	 *
-	 * @return array<string, mixed> shareWith, shareWithDisplayName, permissions, passwordProtected, expiration, createdAt.
-	 */
-	private function recipientFields(IShare $share): array {
-		$sharedWith = (string)($share->getSharedWith() ?? '');
-
-		return [
-			'shareWith' => $sharedWith,
-			'shareWithDisplayName' => (string)($share->getSharedWithDisplayName() ?? $sharedWith),
-			'permissions' => (int)$share->getPermissions(),
-			'passwordProtected' => $share->getPassword() !== null && $share->getPassword() !== '',
-			'expiration' => $this->atomOrNull(date: $share->getExpirationDate()),
-			'createdAt' => $this->atomOrNull(date: $share->getShareTime()),
-		];
-	}//end recipientFields()
-
-	/**
-	 * The shared file's id and name, in leaf-row form.
-	 *
-	 * IShare::getNode() is declared to return Node and throws when the node
-	 * is gone; the caller turns that into "no row".
-	 *
-	 * @param IShare $share The share.
-	 *
-	 * @return array{fileId: int, fileName: string} The fields.
-	 */
-	private function fileFields(IShare $share): array {
-		$node = $share->getNode();
-
-		return [
-			'fileId' => (int)$node->getId(),
-			'fileName' => (string)$node->getName(),
-		];
-	}//end fileFields()
-
-	/**
-	 * A date as an ATOM string, or null.
-	 *
-	 * @param DateTimeInterface|null $date The date.
-	 *
-	 * @return string|null The formatted date.
-	 */
-	private function atomOrNull(?DateTimeInterface $date): ?string {
-		if ($date === null) {
-			return null;
-		}
-
-		return $date->format(DateTimeInterface::ATOM);
-	}//end atomOrNull()
 
 }//end class
