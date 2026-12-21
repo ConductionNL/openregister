@@ -1076,3 +1076,7 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - Drift seen, not fixed: aggregation 'Backend attribution' scenario says postgres|php-fallback but the runner also returns 'sqlite'; notificatie-engine nl scenario wants request type GET, code uses TYPE_WEB; MagicSearchDutchTest inflected-form tests skip without OPENREGISTER_TEST_PGSQL_DSN (a live Postgres would cover 'an inflected form finds its base form').
 - TIP: fast unit route: phpunit-11 phar + temp vendor/autoload.php (NC 3rdparty autoload + PSR-4 OCA\OpenRegister\ lib/, Tests\ tests/; vendor/nextcloud/ocp/{OCP,NCU} symlinks to /opt/nextcloud-35/lib/{public,unstable}); vendor is gitignored; run with -c phpunit-unit-local.xml. Name-match heuristic (scenario words vs test method names) finds linkable existing tests; most hits are partial, read the test before linking.
 - This session's GitHub scope is openregister and .github only, so other app-* lanes are unreachable.
+
+## 2026-12-21T05:41:54Z cc-7 (app-openregister) short pass
+- Unblock: no CONFLICTING non-draft PR outside the never-land list and fork #14459. Main 60fdcebf: Frontend Coverage and Object create p95 red, owned by #16564 / #16558; Newman and image jobs still running.
+- Goal 2 not started (picked up at minute 25 after thematiq-css-consolidation; this clone has no vendor/). Next owner: continue cc-1's batch (#16565).
