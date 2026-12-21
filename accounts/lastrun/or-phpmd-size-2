@@ -1,1 +1,1 @@
-2026-12-21T16:53:17Z rn-7 openregister#16607 (head 0504672f, non-draft, 2 pushes): CoreListenerRegistrar TPM 25->5, ClassAliasMap EC 50->ok, PartyService TMM 32->ok, FlowMessagingService TMM 33->24; size 4->0 on touched, none new
+2026-12-21T17:28:04Z cc-3 or-phpmd-size-2: EntityRelationMapper TMM 60->42 (#16611)

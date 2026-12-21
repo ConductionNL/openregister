@@ -38,3 +38,4 @@
 - 2026-12-21T16:11:26Z or-phpmd-coupling-2 (pool cb-3) READY openregister#16605
 - 2026-12-21T16:14:39Z rn-3 NOTE integriq#5005 (main-green, format + schema-l10n) and #5006 (5 SIG units into feature/refactoring) are non-draft and ready; pipelinq#5450 conflict resolved.
 - 2026-12-21T16:53:32Z portal-boards-commonground-1220 (pool cb-8) READY portaliq#4886
+- 2026-12-21T17:28:04Z cc-3 (pool cc-3) READY openregister#16611
