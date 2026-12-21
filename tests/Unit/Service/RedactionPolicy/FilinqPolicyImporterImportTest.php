@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyImporter
+ * @uses   \OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyRule
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\LockTerms
  * @uses \OCA\OpenRegister\Db\SoftDeletion

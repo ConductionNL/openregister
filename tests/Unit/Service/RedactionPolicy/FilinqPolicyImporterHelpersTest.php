@@ -16,6 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyImporter
+ * @uses   \OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyRule
  */
 final class FilinqPolicyImporterHelpersTest extends TestCase {
 

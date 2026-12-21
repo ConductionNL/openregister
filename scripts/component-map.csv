@@ -6486,3 +6486,4 @@ Service/Schemas/UniqueConstraintDeclarations.php,,Service,,,,,Core
 Service/Schema/SchemaSlugRollback.php,,Service,,,,,Core
 Service/Schema/SchemaPropertyPaths.php,,Service,,,,,Core
 Service/Portal/PortalUploadConstraints.php,,Service,,,,,Processes
+Service/RedactionPolicy/FilinqPolicyRule.php,,Service,,,,,Configuration

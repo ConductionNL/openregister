@@ -69,20 +69,6 @@ class FilinqPolicyImporter {
 	public const CONSENT = 'publicationConsent';
 
 	/**
-	 * The match types a term rule accepts.
-	 *
-	 * @var array<int, string>
-	 */
-	private const MATCH_TYPES = ['exact', 'normalized', 'bsn', 'kvk'];
-
-	/**
-	 * The longest match value a term rule stores.
-	 *
-	 * @var int
-	 */
-	private const MAX_VALUE = 500;
-
-	/**
 	 * The objects read per page.
 	 *
 	 * @var int
@@ -90,14 +76,11 @@ class FilinqPolicyImporter {
 	private const PAGE = 500;
 
 	/**
-	 * Per list, the filinq fields that hold the name, the legal authority and the reason.
+	 * Turns a filinq object into the term rule it becomes.
 	 *
-	 * @var array<string, array{name: string, authority: string, reason: string}>
+	 * @var FilinqPolicyRule
 	 */
-	private const LIST_FIELDS = [
-		'always' => ['name' => 'primaryName', 'authority' => 'legalAuthority', 'reason' => 'reason'],
-		'never'  => ['name' => 'entityText', 'authority' => 'legalBasis', 'reason' => 'notes'],
-	];
+	private readonly FilinqPolicyRule $rules;
 
 	/**
 	 * Constructor.
@@ -105,6 +88,7 @@ class FilinqPolicyImporter {
 	 * @param ObjectOperationsInterface $objectService Reads filinq's objects and writes the term rules.
 	 */
 	public function __construct(private readonly ObjectOperationsInterface $objectService) {
+		$this->rules = new FilinqPolicyRule();
 	}//end __construct()
 
 	/**
@@ -145,9 +129,9 @@ class FilinqPolicyImporter {
 	private function importCandidates(array $result): array {
 		$existing = $this->rulesBySource();
 		foreach ($this->candidates() as [$row, $list]) {
-			$rule = self::ruleFor(row: $row, list: $list);
+			$rule = $this->rules->ruleFor(row: $row, list: $list);
 			if ($rule === null) {
-				$result['skipped'][] = self::uuidOf(row: $row);
+				$result['skipped'][] = $this->rules->sourceOf(row: $row);
 				continue;
 			}
 
@@ -290,7 +274,7 @@ class FilinqPolicyImporter {
 			return 'unchanged';
 		}
 
-		$this->save(rule: $rule, uuid: self::uuidOf(row: $existing));
+		$this->save(rule: $rule, uuid: $this->rules->sourceOf(row: $existing));
 		return 'updated';
 	}//end write()
 
@@ -331,208 +315,4 @@ class FilinqPolicyImporter {
 
 		return true;
 	}//end sameRule()
-
-	/**
-	 * The term rule a filinq object becomes, or null when it has no usable match rule.
-	 *
-	 * @param array<string, mixed> $row  The filinq object.
-	 * @param string               $list 'always' for a prohibition, 'never' for a standing consent.
-	 *
-	 * @return array<string, mixed>|null The rule.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
-	 */
-	public static function ruleFor(array $row, string $list): ?array {
-		$head   = self::ruleHead(row: $row, list: $list);
-		$source = self::uuidOf(row: $row);
-		if ($head['matchRules'] === [] || $source === '') {
-			return null;
-		}
-
-		$rule = $head + self::ruleValidity(row: $row) + ['scope' => 'organisation', 'layer' => 'local', 'source' => $source];
-
-		return array_filter($rule, static fn (mixed $value): bool => $value !== null);
-	}//end ruleFor()
-
-	/**
-	 * What a filinq object's rule is: its list, entity type, match rules, reason and legal authority.
-	 *
-	 * @param array<string, mixed> $row  The filinq object.
-	 * @param string               $list 'always' for a prohibition, 'never' for a standing consent.
-	 *
-	 * @return array<string, mixed> The fields, match rules possibly empty.
-	 */
-	private static function ruleHead(array $row, string $list): array {
-		$fields = self::listFields(list: $list);
-
-		return [
-			'list'       => $list,
-			'entityType' => self::stringOrNull(value: ($row['entityType'] ?? null)),
-			'matchRules' => self::matchRules(rules: ($row['matchRules'] ?? null), name: ($row[$fields['name']] ?? null)),
-			'reason'     => self::stringOrNull(value: ($row[$fields['reason']] ?? null)),
-			'legalAuthority' => self::stringOrNull(value: ($row[$fields['authority']] ?? null)),
-		];
-	}//end ruleHead()
-
-	/**
-	 * When a filinq object's rule holds: its bases, its validity window and whether it is active.
-	 *
-	 * @param array<string, mixed> $row The filinq object.
-	 *
-	 * @return array<string, mixed> The fields.
-	 */
-	private static function ruleValidity(array $row): array {
-		return [
-			'bases'      => self::bases(bases: ($row['bases'] ?? null)),
-			'validFrom'  => self::stringOrNull(value: ($row['validFrom'] ?? null)),
-			'validUntil' => self::stringOrNull(value: ($row['validUntil'] ?? null)),
-			'active'     => (($row['active'] ?? true) !== false),
-		];
-	}//end ruleValidity()
-
-	/**
-	 * The filinq fields a list reads its name, authority and reason from; any list but `always` reads a consent's.
-	 *
-	 * @param string $list The list.
-	 *
-	 * @return array{name: string, authority: string, reason: string} The field names.
-	 */
-	private static function listFields(string $list): array {
-		if ($list === 'always') {
-			return self::LIST_FIELDS['always'];
-		}
-
-		return self::LIST_FIELDS['never'];
-	}//end listFields()
-
-	/**
-	 * The object's match rules of the four types, or an exact match on its name when it has none.
-	 *
-	 * A prohibition that arrives without a usable match rule would otherwise be
-	 * lost from the always list; its name is what filinq shows the officer.
-	 *
-	 * @param mixed $rules The object's matchRules.
-	 * @param mixed $name  Its primary name (prohibition) or entity text (consent).
-	 *
-	 * @return array<int, array{type: string, value: string}> The match rules.
-	 */
-	private static function matchRules(mixed $rules, mixed $name): array {
-		$kept = [];
-		if (is_array($rules) === true) {
-			foreach ($rules as $rule) {
-				$usable = self::usableMatchRule(rule: $rule);
-				if ($usable !== null) {
-					$kept[] = $usable;
-				}
-			}
-		}
-
-		if ($kept === []) {
-			return self::nameMatchRule(name: $name);
-		}
-
-		return $kept;
-	}//end matchRules()
-
-	/**
-	 * One match rule of the four types with a text value (cut to the stored length), or null.
-	 *
-	 * @param mixed $rule One entry of the object's matchRules.
-	 *
-	 * @return array{type: string, value: string}|null The match rule.
-	 */
-	private static function usableMatchRule(mixed $rule): ?array {
-		if (is_array($rule) === false) {
-			return null;
-		}
-
-		$type  = ($rule['type'] ?? null);
-		$value = ($rule['value'] ?? null);
-		if (in_array($type, self::MATCH_TYPES, true) === false || self::isText(value: $value) === false) {
-			return null;
-		}
-
-		return ['type' => $type, 'value' => mb_substr($value, 0, self::MAX_VALUE)];
-	}//end usableMatchRule()
-
-	/**
-	 * The exact match on the object's name that stands in for missing match rules; none without a name.
-	 *
-	 * @param mixed $name Its primary name (prohibition) or entity text (consent).
-	 *
-	 * @return array<int, array{type: string, value: string}> The match rule, or none.
-	 */
-	private static function nameMatchRule(mixed $name): array {
-		if (self::isText(value: $name) === false) {
-			return [];
-		}
-
-		return [['type' => 'exact', 'value' => mb_substr($name, 0, self::MAX_VALUE)]];
-	}//end nameMatchRule()
-
-	/**
-	 * Whether a value is a string with more than whitespace.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool
-	 *
-	 * @phpstan-assert-if-true string $value
-	 * @psalm-assert-if-true string $value
-	 */
-	private static function isText(mixed $value): bool {
-		return is_string($value) === true && trim($value) !== '';
-	}//end isText()
-
-	/**
-	 * The grounds as a list of strings, or null when the object carries none.
-	 *
-	 * @param mixed $bases The object's bases.
-	 *
-	 * @return array<int, string>|null The grounds.
-	 */
-	private static function bases(mixed $bases): ?array {
-		if (is_array($bases) === false) {
-			return null;
-		}
-
-		$kept = array_values(array_filter($bases, static fn (mixed $basis): bool => is_string($basis) === true && $basis !== ''));
-		if ($kept === []) {
-			return null;
-		}
-
-		return $kept;
-	}//end bases()
-
-	/**
-	 * A non-empty string, or null.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string|null The string.
-	 */
-	private static function stringOrNull(mixed $value): ?string {
-		if (is_string($value) === true && $value !== '') {
-			return $value;
-		}
-
-		return null;
-	}//end stringOrNull()
-
-	/**
-	 * The uuid of an object array.
-	 *
-	 * @param array<string, mixed> $row The object.
-	 *
-	 * @return string The uuid, '' when it has none.
-	 */
-	private static function uuidOf(array $row): string {
-		$uuid = ($row['@self']['id'] ?? ($row['id'] ?? ''));
-
-		if (is_string($uuid) === false) {
-			return '';
-		}
-
-		return $uuid;
-	}//end uuidOf()
 }//end class

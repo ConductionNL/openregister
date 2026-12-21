@@ -39,6 +39,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 #[CoversClass(ImportFilinqPolicyCommand::class)]
 #[CoversClass(FilinqPolicyImporter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyRule::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]

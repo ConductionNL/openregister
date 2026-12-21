@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ImportFilinqPolicyCommand::class)]
 #[CoversClass(FilinqPolicyImporter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyRule::class)]
 #[CoversClass(ProfileResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler::class)]
 class RedactionPolicyContractTest extends TestCase {
