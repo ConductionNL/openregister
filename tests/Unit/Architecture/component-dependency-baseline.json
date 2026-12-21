@@ -1286,6 +1286,7 @@
   "lib/Service/LogService.php -> lib/Service/LogExportFormatter.php",
   "lib/Service/LogService.php -> lib/Service/Rbac/ExplicitRevealTrailMasker.php",
   "lib/Service/MassValidationRun.php -> lib/Db/MagicMapperInterface.php",
+  "lib/Service/MassValidationResave.php -> lib/Db/MagicMapperInterface.php",
   "lib/Service/McpCatalogSummaries.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/McpDiscoveryService.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/MigrationService.php -> lib/Db/SchemaCatalogInterface.php",

@@ -3117,6 +3117,8 @@ Service/MailboxPage.php,30,Service,Integrations,Integrations/Service/MailboxPage
 Service/ManifestService.php,241,Service,Configuration,Configuration/Service/ManifestService.php,0,,Configuration
 Service/MapLinkService.php,198,Service,Integrations,Integrations/Service/MapLinkService.php,0,,Integrations
 Service/MappingService.php,428,Service,Integrations,Integrations/Service/MappingService.php,5,50,Integrations
+Service/MassValidationOutcome.php,,Service,,,0,,Configuration
+Service/MassValidationResave.php,,Service,,,0,,Configuration
 Service/MassValidationRun.php,300,Service,Configuration,Configuration/Service/MassValidationRun.php,0,,Configuration
 Service/Mcp/McpAgentScope.php,111,Service,Configuration,Configuration/Service/Mcp/McpAgentScope.php,0,257,Integrations
 Service/Mcp/McpAgentScopeServices.php,60,Service,Configuration,Configuration/Service/Mcp/McpAgentScopeServices.php,60,,Integrations
