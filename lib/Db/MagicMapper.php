@@ -6575,18 +6575,32 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			$hit->register = $this->registerMapper->find(id: $hit->registerId, _multitenancy: false);
 			$hit->schema = $this->schemaMapper->find(id: $hit->schemaId, _multitenancy: false);
 		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[MagicMapper] findAcrossAllMagicTables: Could not load register/schema',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'registerId' => $hit->registerId,
-					'schemaId' => $hit->schemaId,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logCrossTableHitContextFailure(hit: $hit, error: $e->getMessage());
 		}
 	}//end loadCrossTableHitContext()
+
+	/**
+	 * Log that the register or schema of a located row could not be loaded.
+	 *
+	 * @param MagicCrossTableHit $hit   The located row.
+	 * @param string             $error The load failure message.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function logCrossTableHitContextFailure(MagicCrossTableHit $hit, string $error): void {
+		$this->logger->warning(
+			message: '[MagicMapper] findAcrossAllMagicTables: Could not load register/schema',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'registerId' => $hit->registerId,
+				'schemaId' => $hit->schemaId,
+				'error' => $error,
+			]
+		);
+	}//end logCrossTableHitContextFailure()
 
 	/**
 	 * Log a located row that matched but could not be hydrated and is skipped.
