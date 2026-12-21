@@ -138,7 +138,7 @@ class FlowNodeRegistrationListenerTest extends TestCase {
 			core: new CoreFlowNodes(
 				itemHandling: new ItemHandlingFlowNodes(dataShaping: new DataShapingFlowNodes(
 					fields: new FieldFlowNodes(setFields: $mock(SetFieldsNode::class), actionInputs: $mock(ActionInputsNode::class)),
-					itemList: new ItemListFlowNodes(explode: $mock(ExplodeNode::class), filter: $mock(FilterNode::class), aggregate: $mock(\OCA\OpenRegister\Service\Flow\Nodes\AggregateNode::class), antiJoin: $mock(\OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNode::class)),
+					itemList: new ItemListFlowNodes(explode: $mock(ExplodeNode::class), filter: $mock(FilterNode::class), aggregate: $mock(\OCA\OpenRegister\Service\Flow\Nodes\AggregateNode::class), antiJoin: $mock(\OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNode::class), join: $mock(\OCA\OpenRegister\Service\Flow\Nodes\JoinNode::class), collect: $mock(\OCA\OpenRegister\Service\Flow\Nodes\CollectNode::class)),
 				), waitAndBranch: new WaitAndBranchFlowNodes(
 					wait: new WaitFlowNodes(wait: $mock(WaitNode::class), awaitSignal: $mock(AwaitSignalNode::class)),
 					branch: new BranchFlowNodes(switch: $mock(SwitchNode::class), end: $mock(EndNode::class)),
@@ -149,7 +149,7 @@ class FlowNodeRegistrationListenerTest extends TestCase {
 				), objects: new ObjectFlowNodes(
 					objectChange: new ObjectChangeFlowNodes(objectWrite: $mock(ObjectWriteNode::class), transition: $mock(TransitionNode::class), tagObject: $mock(TagObjectNode::class)),
 					objectInteraction: new \OCA\OpenRegister\Listener\FlowNodes\ObjectInteractionFlowNodes(objectNote: $mock(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNode::class), objectFollow: $mock(\OCA\OpenRegister\Service\Flow\Nodes\ObjectFollowNode::class)),
-					objectLookup: new ObjectLookupFlowNodes(linkObject: $mock(LinkObjectNode::class), objectRead: $mock(ObjectReadNode::class), auditTrail: $mock(AuditTrailNode::class), extendInput: $mock(ExtendInputNode::class)),
+					objectLookup: new ObjectLookupFlowNodes(linkObject: $mock(LinkObjectNode::class), objectRead: $mock(ObjectReadNode::class), auditTrail: $mock(AuditTrailNode::class), extendInput: $mock(ExtendInputNode::class), entityRead: $mock(\OCA\OpenRegister\Service\Flow\Nodes\EntityReadNode::class)),
 				)),
 			),
 			actions: new ActionFlowNodes(
@@ -207,7 +207,7 @@ class FlowNodeRegistrationListenerTest extends TestCase {
 
 		$listener->handle(new RegisterFlowNodesEvent(registry: $registry));
 
-		$this->assertCount(42, $registered, 'all forty-two built-ins are registered');
+		$this->assertCount(45, $registered, 'all forty-five built-ins are registered');
 		$classes = array_map(static fn (IFlowNode $node): string => get_parent_class($node) ?: get_class($node), $registered);
 		foreach ([PortalTaskNode::class, UserTaskNode::class, AwaitSignalNode::class, CaseOpenNode::class, CaseAdvanceNode::class, ActionInputsNode::class, TransitionNode::class, LinkObjectNode::class] as $waiter) {
 			$this->assertContains($waiter, $classes, "$waiter is registered");
