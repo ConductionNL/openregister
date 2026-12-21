@@ -23,7 +23,7 @@ First read `app-lanes/prompts/iafc/COMMON.md` and `iafc/ENGINE-FINDINGS.md` on t
 - **F4:** the trigger-webhook runAs check runs at import, even for a disabled draft. Move it to enable and publish (covers Group A item 2).
 - **Import atomicity (F3):** a package import partly succeeded when two flows were refused. Make the import report per flow and leave nothing half-applied, or document clearly that it is per flow.
 - **F12:** object-note and object-follow implement `IFlowWriteSimulation` with dry-run outcomes. This needs `IFlowWriteSimulation` from the WP1a PR; branch after it merges.
-- **F15:** the run log stores every step's full items: a parent run is 75 MB and each child 1.25 MB. The run page took about 60 s, and Chrome crashed on it. Store bounded samples plus counts per step, with the full items only on demand and paged, and keep old runs readable.
+- **F15 moved to its own lane, iafc-run-log-size (priority 3):** the run log stores every step's full items: a parent run is 75 MB and each child 1.25 MB. The run page took about 60 s, and Chrome crashed on it. Store bounded samples plus counts per step, with the full items only on demand and paged, and keep old runs readable.
 - **F16:** the run page must say clearly that a run is a dry run (today it shows only "Een testuitvoering").
 - **F18:** the End node throws `FlowStop`, so in a multi-branch flow it ends every branch; only `exit: true` ends one path. Decide and spec it (End ends its own path, or a documented `scope`), and keep `stopped` as a success outcome.
 
