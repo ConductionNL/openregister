@@ -112,7 +112,7 @@ class FlowNodeRightsCatalogue {
 	 *
 	 * @return IFlowNode|null
 	 */
-	private function node(string $type): ?IFlowNode {
+	public function node(string $type): ?IFlowNode {
 		try {
 			return $this->nodes->get(type: $type);
 		} catch (Throwable $e) {

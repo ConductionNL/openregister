@@ -25,7 +25,6 @@ namespace OCA\OpenRegister\Service\Flow;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition;
 use OCP\IAppConfig;
 use OCP\IUser;
-use Throwable;
 
 /**
  * Resolves the right a step needs and refuses an author who lacks it.
@@ -101,7 +100,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 			return $map[$type];
 		}
 
-		$node = $this->node(type: $type);
+		$node = $this->catalogue->node(type: $type);
 		if (($node instanceof IFlowNodeRequiresRight) === false) {
 			return null;
 		}
@@ -360,20 +359,4 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	public function setAdminMap(array $map): void {
 		$this->appConfig->setValueString(self::APP_ID, self::CONFIG_KEY, (string) json_encode((object) $map, JSON_UNESCAPED_SLASHES));
 	}//end setAdminMap()
-
-	/**
-	 * The registered node of a type, or null when none is.
-	 *
-	 * @param string $type The step type.
-	 *
-	 * @return IFlowNode|null
-	 */
-	private function node(string $type): ?IFlowNode {
-		try {
-			return $this->nodes->get(type: $type);
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end node()
-
 }//end class
