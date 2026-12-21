@@ -1,1 +1,1 @@
-2026-12-21T07:42:35Z dd-5 dispatches 50736556647/50736559847 still queued (CI queue), nothing to read yet
+2026-12-21T09:50:30Z dd-6 #4573 measured: ADR-124 Workspace budget RED->PASS, first-paint 406->304 ms (limit 300), no new E2E red; READY

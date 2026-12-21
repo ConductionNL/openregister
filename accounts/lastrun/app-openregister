@@ -1,1 +1,1 @@
-2026-12-21T09:10:58Z cc-5 app-openregister 9 scenarios linked via openregister#16582 (gate not re-run)
+2026-12-21T09:43:16Z cb-7 openregister#16583 (non-draft -> feature/test-coverage): 29 scenarios linked (flow-tasks 9, cascade audit 2, flow attribution 5, task projections 3, JSON-LD 3, operations 5, shares 1, example sets 2), drift list in app-state

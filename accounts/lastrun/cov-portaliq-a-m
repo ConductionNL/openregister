@@ -1,1 +1,1 @@
-2026-12-21T09:37:45Z dd-3 portaliq#4870 13 a-m scenarios (2 new DashboardController tests, CmsContentModel portal props, 11 links), a-m 85->72, non-draft into feature/test-coverage
+2026-12-21T09:41:15Z dd-3 portaliq#4870 15 a-m scenarios (new: DashboardController boot state x2, theme without products, CmsContentModel portal props; 11 links), a-m 85->70, non-draft into feature/test-coverage
