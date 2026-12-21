@@ -73,6 +73,27 @@ class NamedConditionEvaluator {
 	}//end holds()
 
 	/**
+	 * Whether a condition holds, counting an unresolvable named reference as holding.
+	 *
+	 * For a restriction (a hidden, frozen or required field) an unresolvable
+	 * condition keeps the restriction on rather than quietly lifting it.
+	 *
+	 * @param mixed               $node       The condition node.
+	 * @param ConditionEvaluation $evaluation The document, the named conditions in scope and the composition depth so far.
+	 *
+	 * @return bool True when it holds, or when a named condition in it cannot be resolved.
+	 *
+	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 */
+	public function holdsOrUnresolved(mixed $node, ConditionEvaluation $evaluation): bool {
+		try {
+			return $this->evaluate(node: $node, evaluation: $evaluation);
+		} catch (ConditionRefusedException) {
+			return true;
+		}
+	}//end holdsOrUnresolved()
+
+	/**
 	 * Whether a condition holds within one evaluation.
 	 *
 	 * @param mixed               $node       The condition node.
