@@ -66,22 +66,17 @@ final class ExactMultipleOfKeyword extends MultipleOfKeyword {
 	 */
 	#[\Override]
 	public function validate(ValidationContext $context, Schema $schema): ?ValidationError {
-		$verdict = self::isMultipleOf(value: $context->currentData(), divisor: $this->divisor);
-		if ($verdict === null) {
-			return parent::validate(context: $context, schema: $schema);
-		}
-
-		if ($verdict === true) {
-			return null;
-		}
-
-		return $this->error(
-			schema: $schema,
-			context: $context,
-			keyword: 'multipleOf',
-			message: 'Number must be a multiple of {divisor}',
-			args: ['divisor' => $this->divisor]
-		);
+		return match (self::isMultipleOf(value: $context->currentData(), divisor: $this->divisor)) {
+			null => parent::validate(context: $context, schema: $schema),
+			true => null,
+			false => $this->error(
+				schema: $schema,
+				context: $context,
+				keyword: 'multipleOf',
+				message: 'Number must be a multiple of {divisor}',
+				args: ['divisor' => $this->divisor]
+			),
+		};
 	}//end validate()
 
 	/**
