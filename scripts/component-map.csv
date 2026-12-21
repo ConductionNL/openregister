@@ -6446,3 +6446,6 @@ Service/Query/RelatedRowFilterReader.php,68,Service,Service,Service/Query/Relate
 Service/PropertyRuleCheck.php,115,Service,Flows,Flows/Service/PropertyRuleCheck.php,0,,Core
 Service/PropertyReadFilter.php,99,Service,Flows,Flows/Service/PropertyReadFilter.php,0,,Core
 Service/PropertyWriteChecks.php,62,Service,Flows,Flows/Service/PropertyWriteChecks.php,0,,Core
+Service/Flow/FlowRunWaitingStateMove.php,,Service,,,,,Processes
+Service/Flow/FlowRunTimerSupersede.php,,Service,,,,,Processes
+Service/Flow/FlowRunAssignmentsMove.php,,Service,,,,,Processes
