@@ -1,1 +1,1 @@
-2026-12-21T14:15:45Z cb-8 #16491 b8a2e2a8 batch 42: GitHubHandler TMM 55->ok; main merged into 5 CONFLICTING or-phpmd PRs
+2026-12-21T14:43:30Z rn-8 conflict sweep: all 29 open or-phpmd PRs mergeable (none CONFLICTING); no new class claimed (too little run left for clone+phpmd+ratchets)
