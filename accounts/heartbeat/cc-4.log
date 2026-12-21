@@ -37,3 +37,4 @@
 2026-12-21T06:56:01Z cc-4 start
 2026-12-21T06:56:30Z cc-4 end perf-learniq items 0/4 no PR (setup too large for this session, not started)
 - 2026-12-21T06:56:30Z cc-4 run-end 6m reason:other: perf-learniq needs full reference stack + learniq repo not attached; stopped without work lanes:perf-learniq
+2026-12-21T07:55:50Z cc-4 start

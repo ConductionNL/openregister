@@ -1,1 +1,1 @@
-2026-12-21T07:45:37Z cb-7 openregister#16575 (facet columns via shared column set; _limit=0 facet lever noted for nextcloud-vue)
+2026-12-21T07:54:26Z cb-4 perf-openregister: SearchPaging docblock fix (comment only); no OR-owned perf item open, rest is nextcloud-vue side

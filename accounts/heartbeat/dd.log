@@ -984,3 +984,8 @@
 2026-12-21T07:48:11Z dd-4 end cov-integriq-a-m scenarios:197->187
 - 2026-12-21T07:48:29Z dd-4 run-end 14m reason:context-full (lane pushed and recorded; three test batches, a second lane would start a fresh setup on a nearly full context) lanes:cov-integriq-a-m
 2026-12-21T07:48:58Z dd-6 start
+2026-12-21T07:50:13Z dd-3 end cov-dossiq-a-m scenarios:1511->1440 dossiq#10183
+- 2026-12-21T07:50:13Z dd-3 run-end 23m reason:context-full lanes:cov-dossiq-a-m
+2026-12-21T07:56:06Z dd-7 start
+2026-12-21T07:58:55Z dd-2 end or-phpmd-size size(TMM+EC on 3 classes): 5->0 (#16491 14f4f082)
+- 2026-12-21T07:58:55Z dd-2 run-end 38m reason:other: 3 size classes split and pushed to #16491; the next candidates (XwikiLinkService TMM 32 and up) need more than the minutes left before the 45-min mark, so none was half-started on the shared non-draft branch lanes:or-phpmd-size(#16491 14f4f082, size 5->0)
