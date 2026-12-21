@@ -35,6 +35,8 @@ use PHPUnit\Framework\TestCase;
  * FileMapper metadata-row and filecache aggregate queries.
  *
  * @covers \OCA\OpenRegister\Files\Db\FileMapper
+ * @uses \OCA\OpenRegister\Files\Db\FilePublicShares
+ * @uses \OCA\OpenRegister\Files\Db\FilecacheReads
  * @uses \OCA\OpenRegister\Files\Db\File
  */
 final class FileMapperMetadataRowTest extends TestCase {

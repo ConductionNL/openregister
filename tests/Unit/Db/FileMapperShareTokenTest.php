@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
-use OCA\OpenRegister\Files\Db\FileMapper;
+use OCA\OpenRegister\Files\Db\FilePublicShares;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilder;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -88,9 +88,9 @@ class FileMapperShareTokenTest extends TestCase {
 		$db = $this->createMock(originalClassName: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
-		$mapper = new FileMapper(db: $db, shareUrls: $this->createMock(originalClassName: ShareUrlBuilder::class));
-		$method = new ReflectionMethod(objectOrMethod: $mapper, method: 'generateShareToken');
+		$shares = new FilePublicShares(db: $db, shareUrls: $this->createMock(originalClassName: ShareUrlBuilder::class));
+		$method = new ReflectionMethod(objectOrMethod: $shares, method: 'generateShareToken');
 
-		return $method->invoke($mapper);
+		return $method->invoke($shares);
 	}//end generate()
 }//end class

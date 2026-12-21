@@ -6528,3 +6528,5 @@ Service/Configuration/GitHubIssueTracker.php,,Service,,,,,Configuration
 Service/Configuration/GitHubIssueReader.php,,Service,,,,,Configuration
 Service/Configuration/GitHubPublisher.php,,Service,,,,,Configuration
 Service/Configuration/GitHubConfigurationSearch.php,,Service,,,,,Configuration
+Files/Db/FilePublicShares.php,,Files,,,,,Files
+Files/Db/FilecacheReads.php,,Files,,,,,Files

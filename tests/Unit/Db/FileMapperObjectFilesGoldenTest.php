@@ -35,6 +35,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Files\Db\FileMapper
+ * @uses \OCA\OpenRegister\Files\Db\FilePublicShares
+ * @uses \OCA\OpenRegister\Files\Db\FilecacheReads
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class FileMapperObjectFilesGoldenTest extends TestCase {

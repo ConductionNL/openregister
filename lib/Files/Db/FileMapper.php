@@ -22,7 +22,6 @@
 namespace OCA\OpenRegister\Files\Db;
 
 use DateTime;
-use Exception;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilder;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
@@ -86,25 +85,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 class FileMapper extends QBMapper implements FileMapperInterface {
 
 	/**
-	 * The permissions of a public share: read only.
-	 */
-	private const PUBLIC_SHARE_PERMISSIONS = 1;
-
-	/**
-	 * The text patterns of the untracked-file filter, in the order they are bound.
-	 */
-	private const UNTRACKED_FILE_PATTERNS = [
-		'dirType'     => 'httpd/unix-directory',
-		'homePattern' => 'home::%',
-		'trashPat'    => '%files_trashbin%',
-		'appdataPat'  => 'appdata_%',
-		'versionPat'  => '%files_versions%',
-		'cachePat'    => '%cache%',
-		'thumbPat'    => '%thumbnails%',
-		'filesPat'    => 'files/%',
-	];
-
-	/**
 	 * The filecache, mimetype, share and storage columns a file read returns.
 	 */
 	private const FILECACHE_COLUMNS = [
@@ -137,6 +117,20 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	private readonly ShareUrlBuilder $shareUrls;
 
 	/**
+	 * Publishes and depublishes files as public link shares.
+	 *
+	 * @var FilePublicShares
+	 */
+	private readonly FilePublicShares $shares;
+
+	/**
+	 * Reads folders, child files and untracked user files from the filecache.
+	 *
+	 * @var FilecacheReads
+	 */
+	private readonly FilecacheReads $filecache;
+
+	/**
 	 * Constructor
 	 *
 	 * @param IDBConnection $db Database connection
@@ -148,6 +142,8 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_files', entityClass: File::class);
 		$this->shareUrls = $shareUrls;
+		$this->shares    = new FilePublicShares(db: $db, shareUrls: $shareUrls);
+		$this->filecache = new FilecacheReads(db: $db);
 	}//end __construct()
 
 	/**
@@ -159,11 +155,13 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 */
 	#[\Override]
 	public function findByFileId(int $fileId): ?File {
-		try {
+		$files = $this->findEntities(query: $this->fileIdQuery(fileId: $fileId));
+		if (count($files) > 1) {
+			// Several rows for one file id: findEntity() refuses them, as it always did here.
 			return $this->findEntity(query: $this->fileIdQuery(fileId: $fileId));
-		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-			return null;
 		}
+
+		return ($files[0] ?? null);
 	}//end findByFileId()
 
 	/**
@@ -384,7 +382,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 		$this->whereParentNode(qb: $qb, node: $node);
 		$this->whereFileIdIn(qb: $qb, ids: $ids);
 
-		return array_map(fn (array $row): array => $this->withLinksAndOwner(row: $row), $this->fetchRows(qb: $qb));
+		return array_map(fn (array $row): array => $this->withLinksAndOwner(row: $row), $this->filecache->rows(qb: $qb));
 	}//end getFiles()
 
 	/**
@@ -571,13 +569,11 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	/**
 	 * Get all files for a given ObjectEntity by using its folder property as the node id.
 	 * If the folder property is empty, search oc_filecache for a row where name matches the object's uuid.
-	 * If one result, use its fileid as node id; if more than one, throw an error; if zero, return empty array.
+	 * When several folders carry that name the oldest one (lowest fileid) is used; without one the answer is empty.
 	 *
 	 * @param ObjectEntity $object The object entity whose folder property is used as node id
 	 *
 	 * @return array<int, array> List of files as associative arrays with share information
-	 *
-	 * @throws \RuntimeException If more than one node is found for the object's uuid
 	 *
 	 * @phpstan-param  ObjectEntity $object
 	 * @phpstan-return list<FilecacheRow>
@@ -591,52 +587,13 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 		}
 
 		// Otherwise the folder named after the object's uuid, if there is one.
-		$nodeId = $this->folderIdForUuid(uuid: $object->getUuid());
+		$nodeId = $this->filecache->folderIdForUuid(uuid: $object->getUuid());
 		if ($nodeId === null) {
 			return [];
 		}
 
 		return $this->getFiles(node: $nodeId);
 	}//end getFilesForObject()
-
-	/**
-	 * The folder named after an object's uuid.
-	 *
-	 * Several folders may share the uuid name: the oldest one (lowest fileid) wins.
-	 * TODO: Add nightly cron job to cleanup orphaned folders and logs.
-	 *
-	 * @param string|null $uuid The object's uuid, or null when it has none.
-	 *
-	 * @return int|null The folder's fileid, or null when there is no uuid or no such folder.
-	 */
-	private function folderIdForUuid(?string $uuid): ?int {
-		if ($uuid === null) {
-			return null;
-		}
-
-		return $this->oldestFolderNamed(uuid: $uuid);
-	}//end folderIdForUuid()
-
-	/**
-	 * The fileid of the oldest filecache node named after an object uuid.
-	 *
-	 * @param string $uuid The object uuid.
-	 *
-	 * @return int|null The lowest matching fileid, or null when no node has that name.
-	 */
-	private function oldestFolderNamed(string $uuid): ?int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('fileid')
-			->from('filecache')
-			->where($qb->expr()->eq('name', $qb->createNamedParameter($uuid)));
-
-		$fileIds = array_map(fn (array $row): int => (int)$row['fileid'], $this->fetchRows(qb: $qb));
-		if ($fileIds === []) {
-			return null;
-		}
-
-		return min($fileIds);
-	}//end oldestFolderNamed()
 
 	/**
 	 * Batched lookup: file IDs for a list of object UUIDs.
@@ -655,124 +612,8 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 */
 	#[\Override]
 	public function getFileIdsForObjects(array $uuids): array {
-		$result = $this->emptyFileIdsPerUuid(uuids: $uuids);
-		if (empty($result) === true) {
-			return [];
-		}
-
-		// Step 1: resolve UUIDs to folder node IDs via filecache.name.
-		$uuidToNodeId = $this->oldestFolderPerName(names: array_keys($result));
-		if (empty($uuidToNodeId) === true) {
-			return $result;
-		}
-
-		// Step 2: fetch child file IDs for each folder node in one query.
-		$nodeIdToFileIds = $this->childFileIdsPerParent(nodeIds: array_values($uuidToNodeId));
-
-		// Step 3: project node IDs back to UUIDs.
-		foreach ($uuidToNodeId as $uuid => $nodeId) {
-			$result[$uuid] = $nodeIdToFileIds[$nodeId] ?? [];
-		}
-
-		return $result;
+		return $this->filecache->fileIdsPerUuid(uuids: $uuids);
 	}//end getFileIdsForObjects()
-
-	/**
-	 * An empty file-ID list for every usable uuid; non-strings and empty strings are dropped.
-	 *
-	 * @param array<mixed> $uuids The requested uuids.
-	 *
-	 * @return array<string, int[]> Map of UUID -> empty list.
-	 */
-	private function emptyFileIdsPerUuid(array $uuids): array {
-		$result = [];
-		foreach ($uuids as $uuid) {
-			if (is_string($uuid) === true && $uuid !== '') {
-				$result[$uuid] = [];
-			}
-		}
-
-		return $result;
-	}//end emptyFileIdsPerUuid()
-
-	/**
-	 * The folder node ID per name; when several folders share a name the oldest
-	 * (lowest fileid) wins, matching the resolution rule in getFilesForObject.
-	 *
-	 * @param array<string> $names The folder names (object uuids).
-	 *
-	 * @return array<string, int> Map of name -> folder fileid, for names that have a folder.
-	 */
-	private function oldestFolderPerName(array $names): array {
-		$uuidToNodeId = [];
-		foreach ($this->fetchRows(qb: $this->foldersNamedOldestFirst(names: $names)) as $row) {
-			$name = (string)$row['name'];
-			if (isset($uuidToNodeId[$name]) === false) {
-				$uuidToNodeId[$name] = (int)$row['fileid'];
-			}
-		}
-
-		return $uuidToNodeId;
-	}//end oldestFolderPerName()
-
-	/**
-	 * The select of the filecache nodes with one of the given names, oldest first.
-	 *
-	 * @param array<string> $names The folder names (object uuids).
-	 *
-	 * @return IQueryBuilder The select.
-	 */
-	private function foldersNamedOldestFirst(array $names): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('fileid', 'name')
-			->from('filecache')
-			->where(
-				$qb->expr()->in(
-					'name',
-					$qb->createNamedParameter($names, IQueryBuilder::PARAM_STR_ARRAY)
-				)
-			)
-			->orderBy('fileid', 'ASC');
-
-		return $qb;
-	}//end foldersNamedOldestFirst()
-
-	/**
-	 * The child file IDs of the given folder nodes, in one query.
-	 *
-	 * @param array<int> $nodeIds The folder node IDs.
-	 *
-	 * @return array<int, int[]> Map of folder node ID -> child file IDs.
-	 */
-	private function childFileIdsPerParent(array $nodeIds): array {
-		$nodeIdToFileIds = [];
-		foreach ($this->fetchRows(qb: $this->childrenOfFolders(nodeIds: $nodeIds)) as $childRow) {
-			$nodeIdToFileIds[(int)$childRow['parent']][] = (int)$childRow['fileid'];
-		}
-
-		return $nodeIdToFileIds;
-	}//end childFileIdsPerParent()
-
-	/**
-	 * The select of the filecache children of the given folder nodes.
-	 *
-	 * @param array<int> $nodeIds The folder node IDs.
-	 *
-	 * @return IQueryBuilder The select.
-	 */
-	private function childrenOfFolders(array $nodeIds): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('fileid', 'parent')
-			->from('filecache')
-			->where(
-				$qb->expr()->in(
-					'parent',
-					$qb->createNamedParameter($nodeIds, IQueryBuilder::PARAM_INT_ARRAY)
-				)
-			);
-
-		return $qb;
-	}//end childrenOfFolders()
 
 	/**
 	 * Resolve the owning object's UUID for a Nextcloud `filecache.fileid`.
@@ -908,135 +749,8 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 */
 	#[\Override]
 	public function publishFile(PublicShareRequest $request): array {
-		// Check if a public share already exists for this file.
-		$existingShare = $this->getPublicShare(fileId: $request->fileId);
-		if ($existingShare !== null) {
-			return $this->shareInfo(share: $existingShare);
-		}
-
-		return $this->createPublicShare(request: $request);
+		return $this->shares->publish(request: $request);
 	}//end publishFile()
-
-	/**
-	 * Create the public link share and answer what was created.
-	 *
-	 * @param PublicShareRequest $request The file, the sharer, the owner and the end of the window.
-	 *
-	 * @return array{id: int, token: string, accessUrl: string, downloadUrl: string, published: string}
-	 *
-	 * @throws \Exception If the share creation fails
-	 */
-	private function createPublicShare(PublicShareRequest $request): array {
-		// Generate a unique token for the share, then insert it.
-		$row     = self::shareRow(request: $request, token: $this->generateShareToken());
-		$shareId = $this->insertShare(row: $row);
-
-		return $this->shareInfo(share: ['id' => $shareId, 'token' => $row['token'][0], 'stime' => $row['stime'][0]]);
-	}//end createPublicShare()
-
-	/**
-	 * The share row, column by column, as `[value, parameter type]`, in insert order.
-	 *
-	 * @param PublicShareRequest $request The file, the sharer, the owner and the end of the window.
-	 * @param string             $token   The new share's token.
-	 *
-	 * @return array<string, array{0: mixed, 1: int|string}> The row.
-	 */
-	private static function shareRow(PublicShareRequest $request, string $token): array {
-		return [
-			// 3 = public link.
-			'share_type' => [3, IQueryBuilder::PARAM_INT],
-			'share_with' => [null, IQueryBuilder::PARAM_STR],
-			'password' => [null, IQueryBuilder::PARAM_STR],
-		] + self::shareSourceColumns(request: $request) + self::sharePublicationColumns(request: $request, token: $token);
-	}//end shareRow()
-
-	/**
-	 * Who shares what: the owner, the initiator and the file.
-	 *
-	 * @param PublicShareRequest $request The file, the sharer and the owner.
-	 *
-	 * @return array<string, array{0: mixed, 1: int|string}> The columns.
-	 */
-	private static function shareSourceColumns(PublicShareRequest $request): array {
-		return [
-			'uid_owner' => [$request->shareOwner, IQueryBuilder::PARAM_STR],
-			'uid_initiator' => [$request->sharedBy, IQueryBuilder::PARAM_STR],
-			'parent' => [null, IQueryBuilder::PARAM_STR],
-			'item_type' => ['file', IQueryBuilder::PARAM_STR],
-			'item_source' => [$request->fileId, IQueryBuilder::PARAM_INT],
-			'item_target' => ['/' . $request->fileId, IQueryBuilder::PARAM_STR],
-			'file_source' => [$request->fileId, IQueryBuilder::PARAM_INT],
-			'file_target' => ['/' . $request->fileId, IQueryBuilder::PARAM_STR],
-		];
-	}//end shareSourceColumns()
-
-	/**
-	 * How the link is published: read only, from now, until the end of the window.
-	 *
-	 * @param PublicShareRequest $request The end of the window.
-	 * @param string             $token   The new share's token.
-	 *
-	 * @return array<string, array{0: mixed, 1: int|string}> The columns.
-	 */
-	private static function sharePublicationColumns(PublicShareRequest $request, string $token): array {
-		return [
-			'permissions' => [self::PUBLIC_SHARE_PERMISSIONS, IQueryBuilder::PARAM_INT],
-			'stime' => [time(), IQueryBuilder::PARAM_INT],
-			'accepted' => [0, IQueryBuilder::PARAM_INT],
-			// The share carries the end of the window, so Nextcloud stops
-			// serving the link on the date with nothing having to run.
-			// An OR-side flag alone would leave a public URL that still
-			// works, which is not a depublication.
-			'expiration' => [$request->depublished?->format('Y-m-d H:i:s'), IQueryBuilder::PARAM_STR],
-			'token' => [$token, IQueryBuilder::PARAM_STR],
-			'mail_send' => [0, IQueryBuilder::PARAM_INT],
-			'hide_download' => [0, IQueryBuilder::PARAM_INT],
-		];
-	}//end sharePublicationColumns()
-
-	/**
-	 * Insert one share row.
-	 *
-	 * @param array<string, array{0: mixed, 1: int|string}> $row The row, column by column.
-	 *
-	 * @return int The new share's id.
-	 *
-	 * @throws \Exception If the share creation fails
-	 */
-	private function insertShare(array $row): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->insert('share');
-		$values = [];
-		foreach ($row as $column => $cell) {
-			$values[$column] = $qb->createNamedParameter($cell[0], $cell[1]);
-		}
-
-		$qb->values(values: $values);
-		if ($qb->executeStatement() !== 1) {
-			throw new Exception('Failed to create public share in database');
-		}
-
-		// Get the ID of the newly created share.
-		return $qb->getLastInsertId();
-	}//end insertShare()
-
-	/**
-	 * What a publication answers: the share id and token, its links and when it was published.
-	 *
-	 * @param array{id: int, token: string, stime: int|string} $share The share row.
-	 *
-	 * @return array{id: int, token: string, accessUrl: string, downloadUrl: string, published: string}
-	 */
-	private function shareInfo(array $share): array {
-		return [
-			'id' => $share['id'],
-			'token' => $share['token'],
-			'accessUrl' => $this->generateShareUrl(token: $share['token']),
-			'downloadUrl' => $this->generateShareUrl(token: $share['token']) . '/download',
-			'published' => (new DateTime())->setTimestamp((int) $share['stime'])->format('c'),
-		];
-	}//end shareInfo()
 
 	/**
 	 * Depublish a file by removing all public shares directly from the database.
@@ -1052,18 +766,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 */
 	#[\Override]
 	public function depublishFile(int $fileId): array {
-		// Delete all public shares for this file.
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete('share')
-			->where($qb->expr()->eq('file_source', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->eq('share_type', $qb->createNamedParameter(3, IQueryBuilder::PARAM_INT)));
-		// 3 = public link.
-		$deletedCount = $qb->executeStatement();
-
-		return [
-			'deleted_shares' => $deletedCount,
-			'file_id' => $fileId,
-		];
+		return $this->shares->depublish(fileId: $fileId);
 	}//end depublishFile()
 
 	/**
@@ -1082,92 +785,8 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 */
 	#[\Override]
 	public function isFilePublished(int $fileId): bool {
-		return $this->getPublicShare(fileId: $fileId) !== null;
+		return $this->shares->isPublished(fileId: $fileId);
 	}//end isFilePublished()
-
-	/**
-	 * Get an existing public share for a file.
-	 *
-	 * @param int $fileId The file ID
-	 *
-	 * @return array|null The share information or null if not found
-	 *
-	 * @phpstan-param  int $fileId
-	 * @phpstan-return array{id: int, token: string, stime: int}|null
-	 */
-	private function getPublicShare(int $fileId): ?array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('id', 'token', 'stime')
-			->from('share')
-			->where($qb->expr()->eq('file_source', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->eq('share_type', $qb->createNamedParameter(3, IQueryBuilder::PARAM_INT)))
-			->setMaxResults(1);
-
-		$result = $qb->executeQuery();
-		$share = $result->fetch();
-		$result->closeCursor();
-
-		if ($share === false) {
-			return null;
-		}
-
-		return $share;
-	}//end getPublicShare()
-
-	/**
-	 * Generate a unique share token.
-	 *
-	 * @return string A unique share token
-	 *
-	 * @phpstan-return string
-	 */
-	private function generateShareToken(): string {
-		$token = $this->randomShareToken();
-
-		// If token exists, generate a new one recursively.
-		if ($this->shareTokenExists(token: $token) === true) {
-			return $this->generateShareToken();
-		}
-
-		return $token;
-	}//end generateShareToken()
-
-	/**
-	 * A random token like Nextcloud's own: 15 letters and digits.
-	 *
-	 * @return string The token.
-	 */
-	private function randomShareToken(): string {
-		$characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-		$token = '';
-		$max = strlen($characters) - 1;
-
-		for ($i = 0; $i < 15; $i++) {
-			$token .= $characters[random_int(0, $max)];
-		}
-
-		return $token;
-	}//end randomShareToken()
-
-	/**
-	 * Whether a share already uses the token.
-	 *
-	 * @param string $token The token.
-	 *
-	 * @return bool True when a share row carries it.
-	 */
-	private function shareTokenExists(string $token): bool {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('id')
-			->from('share')
-			->where($qb->expr()->eq('token', $qb->createNamedParameter($token)));
-
-		$result = $qb->executeQuery();
-		$exists = $result->fetch();
-		$result->closeCursor();
-
-		return $exists !== false;
-	}//end shareTokenExists()
 
 	/**
 	 * Count all files in the Nextcloud installation
@@ -1281,36 +900,16 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	public function findUntrackedFiles(int $limit = 100, int $offset = 0): array {
 		$qb = $this->db->getQueryBuilder();
 
-		$params = $this->untrackedFileParameters(qb: $qb);
-		$qb->select('fc.fileid', 'fc.path', 'fc.name', 'mt.mimetype', 'fc.size', 'fc.mtime', 'fc.checksum');
-		$this->joinFilesWithoutChunks(qb: $qb);
-		$this->whereUntrackedUserFile(qb: $qb, params: $params);
+		$this->filecache->untrackedUserFiles(
+			qb: $qb,
+			select: static fn (IQueryBuilder $qb) => $qb->select('fc.fileid', 'fc.path', 'fc.name', 'mt.mimetype', 'fc.size', 'fc.mtime', 'fc.checksum')
+		);
 		$qb->setMaxResults($limit)
 			->setFirstResult($offset)
 			->orderBy('fc.fileid', 'ASC');
 
-		return $this->fetchRows(qb: $qb);
+		return $this->filecache->rows(qb: $qb);
 	}//end findUntrackedFiles()
-
-	/**
-	 * Run a select and return all of its rows.
-	 *
-	 * @param IQueryBuilder $qb The select.
-	 *
-	 * @return array<int, array<string, mixed>> The rows, in order.
-	 */
-	private function fetchRows(IQueryBuilder $qb): array {
-		$result = $qb->executeQuery();
-		$rows = [];
-		$row = $result->fetch();
-		while ($row !== false) {
-			$rows[] = $row;
-			$row = $result->fetch();
-		}
-
-		$result->closeCursor();
-		return $rows;
-	}//end fetchRows()
 
 	/**
 	 * Count untracked files
@@ -1323,10 +922,10 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	public function countUntrackedFiles(): int {
 		$qb = $this->db->getQueryBuilder();
 
-		$params = $this->untrackedFileParameters(qb: $qb);
-		$qb->select($qb->createFunction('COUNT(DISTINCT fc.fileid) as count'));
-		$this->joinFilesWithoutChunks(qb: $qb);
-		$this->whereUntrackedUserFile(qb: $qb, params: $params);
+		$this->filecache->untrackedUserFiles(
+			qb: $qb,
+			select: static fn (IQueryBuilder $qb) => $qb->select($qb->createFunction('COUNT(DISTINCT fc.fileid) as count'))
+		);
 
 		$result = $qb->executeQuery();
 		$count = (int)$result->fetchOne();
@@ -1335,59 +934,4 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 		return $count;
 	}//end countUntrackedFiles()
 
-	/**
-	 * The bound values of the untracked-file filter, created in a fixed order.
-	 *
-	 * @param IQueryBuilder $qb The builder the parameters belong to.
-	 *
-	 * @return array<string, mixed> The parameters by name.
-	 */
-	private function untrackedFileParameters(IQueryBuilder $qb): array {
-		$params = [];
-		foreach (self::UNTRACKED_FILE_PATTERNS as $name => $pattern) {
-			$params[$name] = $qb->createNamedParameter($pattern, IQueryBuilder::PARAM_STR);
-		}
-
-		$params['zeroSize'] = $qb->createNamedParameter(0, IQueryBuilder::PARAM_INT);
-		return $params;
-	}//end untrackedFileParameters()
-
-	/**
-	 * Read filecache rows with their mimetype and storage, keeping only files without a chunk.
-	 *
-	 * @param IQueryBuilder $qb The builder to add the source and joins to.
-	 *
-	 * @return void
-	 */
-	private function joinFilesWithoutChunks(IQueryBuilder $qb): void {
-		$qb->from('filecache', 'fc')
-			->leftJoin('fc', 'mimetypes', 'mt', $qb->expr()->eq('fc.mimetype', 'mt.id'))
-			->leftJoin('fc', 'storages', 'st', $qb->expr()->eq('fc.storage', 'st.numeric_id'));
-		$fileChunk = $qb->expr()->andX(
-			$qb->expr()->eq('fc.fileid', 'ch.source_id'),
-			$qb->expr()->eq('ch.source_type', $qb->createNamedParameter('file', IQueryBuilder::PARAM_STR))
-		);
-		$qb->leftJoin('fc', 'openregister_chunks', 'ch', $fileChunk)
-			->where($qb->expr()->isNull('ch.id'));
-	}//end joinFilesWithoutChunks()
-
-	/**
-	 * Keep non-empty files under a user's `files/` folder, outside trash, appdata,
-	 * versions, caches and thumbnails, and never directories.
-	 *
-	 * @param IQueryBuilder $qb The builder to filter.
-	 * @param array<string, mixed> $params The parameters from untrackedFileParameters().
-	 *
-	 * @return void
-	 */
-	private function whereUntrackedUserFile(IQueryBuilder $qb, array $params): void {
-		$qb->andWhere($qb->expr()->neq('mt.mimetype', $params['dirType']))
-			->andWhere($qb->expr()->like('st.id', $params['homePattern']));
-		foreach (['trashPat', 'appdataPat', 'versionPat', 'cachePat', 'thumbPat'] as $excluded) {
-			$qb->andWhere($qb->expr()->notLike('fc.path', $params[$excluded]));
-		}
-
-		$qb->andWhere($qb->expr()->like('fc.path', $params['filesPat']))
-			->andWhere($qb->expr()->gt('fc.size', $params['zeroSize']));
-	}//end whereUntrackedUserFile()
 }//end class
