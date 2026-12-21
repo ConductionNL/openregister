@@ -34,7 +34,7 @@ use OCA\OpenRegister\Db\ConfigurationMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Configuration\AppImport;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
 use OCA\OpenRegister\Service\Configuration\CacheHandler;
 use OCA\OpenRegister\Service\Configuration\ConfigurationGitHosts;
@@ -480,6 +480,8 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Force flag to override version checks
 	 *
+	 * @deprecated Use importApp(new AppImport(...)); the force flag goes once no app passes it.
+	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
 	 */
 	#[\Override]
@@ -524,6 +526,22 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 */
 	#[\Override]
 	public function importFromApp(string $appId, array $data, string $version, bool $force = false): array {
+		return $this->importApp(import: new AppImport(appId: $appId, data: $data, version: $version, force: $force));
+	}//end importFromApp()
+
+	/**
+	 * Import the configuration an app ships, version-checked unless the import says it is forced.
+	 *
+	 * @param AppImport $import The app, its decoded configuration, its version and whether it is forced.
+	 *
+	 * @return array The import results
+	 *
+	 * @throws Exception If import fails
+	 *
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
+	 */
+	#[\Override]
+	public function importApp(AppImport $import): array {
 		// App config imports are code-initiated (the data is the app's own
 		// shipped register config) but frequently run without a user session:
 		// app boot happens before session resolution and webcron never has
@@ -531,11 +549,9 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		// the CLI cron path instead of denying them as anonymous every boot.
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
 		return (new SystemOperationContext())->run(
-			fn (): array => $this->getImportHandler()->importApp(
-				import: new AppImport(appId: $appId, data: $data, version: $version, force: $force)
-			)
+			fn (): array => $this->getImportHandler()->importApp(import: $import)
 		);
-	}//end importFromApp()
+	}//end importApp()
 
 	/**
 	 * The recorded import jobs of an app id, oldest first.

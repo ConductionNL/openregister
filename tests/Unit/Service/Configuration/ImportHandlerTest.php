@@ -1088,7 +1088,7 @@ class ImportHandlerTest extends TestCase {
 			'info' => ['title' => 'Test Config', 'description' => 'A test'],
 		];
 
-		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(
 			appId:   'myapp',
 			data:    $data,
 			version: '1.0.0',
@@ -1120,7 +1120,7 @@ class ImportHandlerTest extends TestCase {
 			'x-openregister' => ['sourceUrl' => 'https://example.com/config.json'],
 		];
 
-		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(
 			appId:   'myapp',
 			data:    $data,
 			version: '1.0.0',
@@ -1151,7 +1151,7 @@ class ImportHandlerTest extends TestCase {
 		$this->appConfig->method('setValueString')->willReturn(true);
 		$this->schemaMapper->method('getSlugToIdMap')->willReturn([]);
 
-		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(
 			appId:   'myapp',
 			data:    [],
 			version: '2.0.0',
@@ -1193,7 +1193,7 @@ class ImportHandlerTest extends TestCase {
 			],
 		];
 
-		$this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(appId: 'myapp', data: $data, version: '1.0.0', force: false));
+		$this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(appId: 'myapp', data: $data, version: '1.0.0', force: false));
 
 		$this->assertSame('org/repo', $capturedConfig->getGithubRepo());
 		$this->assertSame('main', $capturedConfig->getGithubBranch());
@@ -1230,7 +1230,7 @@ class ImportHandlerTest extends TestCase {
 			],
 		];
 
-		$this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(appId: 'myapp', data: $data, version: '1.0.0', force: false));
+		$this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(appId: 'myapp', data: $data, version: '1.0.0', force: false));
 
 		$this->assertSame('org/legacy-repo', $capturedConfig->getGithubRepo());
 		$this->assertSame('develop', $capturedConfig->getGithubBranch());
@@ -1256,7 +1256,7 @@ class ImportHandlerTest extends TestCase {
 		$this->expectExceptionMessageMatches('/Failed to import configuration for app myapp/');
 
 		// Include 'description' to avoid PHP undefined array key warning at line 2188.
-		$this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(appId: 'myapp', data: ['description' => 'test'], version: '1.0.0', force: false));
+		$this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(appId: 'myapp', data: ['description' => 'test'], version: '1.0.0', force: false));
 
 	}//end testImportFromAppWrapsException()
 
@@ -2775,7 +2775,7 @@ class ImportHandlerTest extends TestCase {
 		$this->schemaMapper->method('getSlugToIdMap')->willReturn([]);
 
 		// importFromJson will do version check and return empty — but importFromApp should not throw.
-		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(
 			appId:   'myapp',
 			data:    ['description' => 'test'],
 			version: '1.0.0',
@@ -2800,7 +2800,7 @@ class ImportHandlerTest extends TestCase {
 		$this->appConfig->method('setValueString')->willReturn(true);
 		$this->schemaMapper->method('getSlugToIdMap')->willReturn([]);
 
-		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(
 			appId:   'myapp',
 			data:    ['description' => 'test'],
 			version: '1.0.0',
@@ -2839,7 +2839,7 @@ class ImportHandlerTest extends TestCase {
 			],
 		];
 
-		$this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(appId: 'myapp', data: $data, version: '1.0.0', force: false));
+		$this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(appId: 'myapp', data: $data, version: '1.0.0', force: false));
 
 		$this->assertSame('>=2.0.0', $capturedConfig->getOpenregister());
 
@@ -2870,7 +2870,7 @@ class ImportHandlerTest extends TestCase {
 			'x-openregister' => ['type' => 'plugin'],
 		];
 
-		$this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(appId: 'myapp', data: $data, version: '1.0.0', force: false));
+		$this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(appId: 'myapp', data: $data, version: '1.0.0', force: false));
 
 		$this->assertSame('plugin', $capturedConfig->getType());
 
@@ -4816,7 +4816,7 @@ class ImportHandlerTest extends TestCase {
 			],
 		];
 
-		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(
 			appId:   'myapp',
 			data:    $data,
 			version: '2.0.0',
