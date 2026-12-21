@@ -63,3 +63,5 @@
 2026-12-21T21:36:08Z cb-7 end app-pipelinq green:fixes in #5450 #5476 (await CI) scenarios:2072->2062 perf:0 sig:6 classes
 - 2026-12-21T21:36:08Z cb-7 run-end 17m reason:context-full lanes:app-pipelinq
 2026-12-21T22:19:19Z cb-7 start
+2026-12-21T22:54:13Z cb-7 end or-phpmd-coupling-2 CouplingBetweenObjects: ImageRedactionService 20->0 on draft #16626 (edge-test blocked); 17 conflicting or-phpmd PRs merged with main
+2026-12-21T23:19:04Z cb-7 start
