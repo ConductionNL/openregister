@@ -141,9 +141,6 @@ final class MagicDroppedProperties {
 	/**
 	 * The user data keys the schema does not declare.
 	 *
-	 * An empty declaration answers none: it more often means properties that
-	 * were not loaded than a schema that stores nothing.
-	 *
 	 * @param array $data     The caller's data.
 	 * @param array $declared The schema's properties.
 	 *
@@ -152,10 +149,6 @@ final class MagicDroppedProperties {
 	 * @spec openspec/changes/portable-flows/specs/object-save-semantics/spec.md#requirement-a-save-says-which-undeclared-properties-it-dropped
 	 */
 	public static function undeclaredIn(array $data, array $declared): array {
-		if ($declared === []) {
-			return [];
-		}
-
 		$dropped = [];
 		foreach (array_keys($data) as $key) {
 			$name = (string)$key;
