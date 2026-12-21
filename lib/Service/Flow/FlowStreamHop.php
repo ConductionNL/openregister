@@ -167,7 +167,7 @@ final class FlowStreamHop extends FlowHop {
 	 * End the failed stream and the run, per the step's terminal policy.
 	 *
 	 * `failed`, not `stopped`: the same distinction
-	 * {@see FlowEngine::outcomeForFailedStep()} explains for the single-stream walk,
+	 * {@see FlowStepFailureLog::outcome()} explains for the single-stream walk,
 	 * and it has to be made in BOTH places or which walk happened to run
 	 * decides whether a wreck is queryable. The stream row already carries the
 	 * message; the RUN row is what a query reads, so the envelope carries it
