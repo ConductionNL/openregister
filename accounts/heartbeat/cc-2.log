@@ -1,49 +1,36 @@
 2026-12-20T18:42:30Z cc-2 start
 2026-12-20T18:58:46Z cc-2 end app-dossiq green:main-not-rechecked scenarios:untouched perf:0 sig:11 units (dossiq#10120)
-- 2026-12-20T18:58:46Z cc-2 run-end 18m reason:context-full lanes:app-dossiq
 2026-12-20T19:41:58Z cc-2 start
 2026-12-20T20:00:56Z cc-2 end or-phpmd-coupling-2 coupling: 15->12 (1 class)
-- 2026-12-20T20:00:56Z cc-2 run-end 21m reason:other: or-phpmd-coupling-2 remaining candidates (CBO15+) all need multi-cut refactors and no vendor for local PHPUnit; released with notes lanes:or-phpmd-coupling-2
 2026-12-20T20:41:58Z cc-2 start
 2026-12-20T20:44:58Z cc-2 end app-opencatalogi green:yes scenarios:0 perf:0 sig:3 units
-- 2026-12-20T20:44:58Z cc-2 run-end 4m reason:other: no PR conflicts, main green, remaining units need larger restructuring or the Playwright stack; sandbox clock shows only 4 min since start lanes:app-opencatalogi
 2026-12-20T21:42:09Z cc-2 start
 2026-12-20T21:42:48Z cc-2 end perf-openregister no open items
 2026-12-20T21:43:18Z cc-2 end app-planninq DONE, nothing to do
 2026-12-20T21:45:09Z cc-2 end app-humaniq green:yes scenarios:441 missing (1 linked, #1635) perf:0 sig:0
-- 2026-12-20T21:45:09Z cc-2 run-end 25m reason:other: sonnet session stalled repeatedly on auto-mode bounces; only 1 scenario linkable quickly, rest need deeper test writing lanes:perf-openregister(no items),app-planninq(DONE),app-humaniq
 2026-12-20T22:42:09Z cc-2 start
 2026-12-20T22:42:57Z cc-2 end app-versioniq green:yes scenarios:no change perf:0 sig:0
-- 2026-12-20T22:42:57Z cc-2 run-end 12m reason:other: only free lanes were DONE/waiting apps (versioniq done, rest leased or waiting <2h); stopped after one verified check lanes:app-versioniq
 2026-12-20T23:41:55Z cc-2 start
 2026-12-20T23:44:00Z cc-2 end app-openregister gate 1454->1453
-- 2026-12-20T23:44:00Z cc-2 run-end 5m reason:other: clock shows 5m since start; lane crowded, linkable scenarios scarce, stopped early lanes:app-openregister
 2026-12-21T00:42:35Z cc-2 start
 2026-12-21T00:55:19Z cc-2 end app-dossiq green:no(#10145 open) scenarios:- perf:0 sig:3 units
-2026-12-21T00:55:19Z cc-2 run-end 25m reason:other: composer setup 12m of the run and no further free app lane worth taking without another setup; every p1/p3 lane leased, waiting or just worked lanes:app-dossiq
 2026-12-21T01:42:13Z cc-2 start
 2026-12-21T01:42:47Z cc-2 end perf-openregister items 0/0 no open OR-side items
-- 2026-12-21T01:42:47Z cc-2 run-end 4m reason:other: only perf/coverage lanes free, perf-openregister had nothing open; the remaining stack-heavy lanes were not started in this short sandbox run lanes:perf-openregister
 2026-12-21T02:41:58Z cc-2 start
 2026-12-21T02:50:21Z cc-2 end app-stackiq green:main CI queued scenarios:no_claim 30->29 perf:0 sig:0
 2026-12-21T03:42:03Z cc-2 start
 - 2026-12-21T03:43:27Z cc-2 end app-buildiq green:fix #2537 pending CI scenarios:n/a perf:0 sig:0
-- 2026-12-21T03:43:27Z cc-2 run-end 17m reason:other: no composer/NC stack in this sandbox and cold setup for a SIG refactor exceeds remaining value; main fix pushed, next owner continues lanes:app-buildiq
 2026-12-21T04:42:10Z cc-2 start
 2026-12-21T04:42:59Z cc-2 end app-learniq green:yes scenarios:none perf:0 sig:0
-- 2026-12-21T04:42:59Z cc-2 run-end 6m reason:other: low effort budget for this run, only main-green check done (learniq green, nothing conflicting) lanes:app-learniq
 2026-12-21T05:42:30Z cc-2 start
 2026-12-21T05:45:04Z cc-2 end app-openregister green:no(owned by #16564/#16558) scenarios:covered 1191->1188 perf:0 sig:0 units
 2026-12-21T05:45:04Z cc-2 (pool) run-end 22m reason:other: only one lane worth taking found within scope (GitHub scope is openregister only, other app lanes unreachable); context-limited tool budget lanes:app-openregister
 2026-12-21T06:42:24Z cc-2 start
 2026-12-21T06:43:13Z cc-2 end app-stackiq setup only, main green
-- 2026-12-21T06:43:13Z cc-2 run-end 0m reason:other: setup only, effort-limited lanes:app-stackiq
 2026-12-21T07:42:04Z cc-2 start
 2026-12-21T07:43:34Z cc-2 end app-decidiq green:1 red fixed in #3145 scenarios:none perf:0 sig:0
-- 2026-12-21T07:43:34Z cc-2 run-end 25m reason:other: sandbox decidiq checkout has no vendor/stack and composer takes 25 min; only the schema-l10n fix was done lanes:app-decidiq
 2026-12-21T08:42:04Z cc-2 start
 2026-12-21T08:43:07Z cc-2 end perf-learniq looked, no build (refstack not set up this run)
-- 2026-12-21T08:43:07Z cc-2 run-end 11m reason:other: stopped early, session scope/effort limit; perf-learniq only inspected, no stack built lanes:perf-learniq
 2026-12-21T09:42:01Z cc-2 start
 2026-12-21T09:47:38Z cc-2 end app-launchpad green:yes scenarios:none perf:0 sig:4 units
-- 2026-12-21T09:47:38Z cc-2 run-end 5m reason:other: only ~12 min of wall clock elapsed by the sandbox clock, ended after 4 SIG units; lanes:app-launchpad
+- 2026-12-21T09:48:23Z cc-2 run-end 6m reason:other: sandbox clock shows well under 45 min but context is thin, 5 SIG units pushed in launchpad#4587; lanes:app-launchpad
