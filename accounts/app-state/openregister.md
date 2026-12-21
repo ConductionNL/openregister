@@ -1418,3 +1418,8 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - TRAP: unit_ratchet --new-units also bounds McCabe at 5 on a new helper (liveTableEntry hit 6); and piping it through tail hides the failure in an && chain, check its last line before commit. phpcs forbids inline ternaries; MagicMapper already has onPostgres().
 - Next MagicMapper units: updateObjectInRegisterSchemaTable 29 (2 params), insertObjectIn 29, findAllListed 29, delete 29, searchObjectsGloballyBySearch 29, unionRowsById 38 (4 params, value object), dispatchCreatedDeferred 31, findAcross 30 (override, 3 params).
 - 2026-12-21T18:28:36Z cc-3 run-end 33m reason:other: goal 4 batches done on #16600, 5 pushes; session budget kept short of 45m for bookkeeping lanes:app-openregister
+
+## 2026-12-21T19:01:50Z cb-2 (sonnet, app-openregister) goal 4
+- #16600 merged. New PR openregister#16616 (feature/refactor-app-openregister-1221-cb2 -> feature/refactoring, non-draft): MagicMapper searchObjectsGloballyBySearch (29), insertObjectIn (29), updateObjectInRegisterSchemaTable (29), findAllListed (29) split into <=15-line, <=2-param helpers. Mutation-checked (3 mutants, 33 failures); tests/Unit/Db/MagicMapper only the 13 real-DB errors; phpcs 0 errors, psalm clean, unit_ratchet --check and --new-units pass.
+- Next MagicMapper units: dispatchCreatedDeferred 31 (needs a 2-param shape: pass [entity, argument] or move jobList lookup into the queue helper), unionRowsById 38 (value object), delete 29.
+- TRAP: composer-local install took ~20 min here; start it first in the background. Inline ternaries are forbidden by phpcs, use a helper like nullIfEmpty.
