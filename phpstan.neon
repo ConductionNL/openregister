@@ -78,12 +78,15 @@ parameters:
         # on, and `OC\DB\SchemaWrapper`, the wrapper every migration step is
         # written against. Neither is in nextcloud/ocp; both are in every
         # Nextcloud the app supports, and tests/Db/TargetedMigrationIntegrationTest
-        # runs against the real ones.
+        # runs against the real ones. The task-key repair step builds its
+        # targeted change on the same connection, unwrapped from the
+        # IDBConnection it is injected with.
         -
             message: '#OC\\DB\\(Connection|SchemaWrapper)#'
             paths:
                 - lib/Migration/TargetedMigrationStep.php
                 - lib/Migration/TargetedSchemaChange.php
+                - lib/Repair/EnsureTaskKeyUniqueIndex.php
         # AuthorizationService::corsAfterController() refuses a response that sets
         # Access-Control-Allow-Credentials with Nextcloud's own CORS exception,
         # `OC\AppFramework\Middleware\Security\Exceptions\SecurityException`, the
