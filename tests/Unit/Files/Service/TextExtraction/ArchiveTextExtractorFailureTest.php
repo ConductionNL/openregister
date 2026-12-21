@@ -45,6 +45,7 @@ use RuntimeException;
 use ZipArchive;
 
 #[CoversClass(ArchiveTextExtractor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveMemberReader::class)]
 #[UsesClass(ArchiveExtraction::class)]
 #[UsesClass(ArchiveContainers::class)]
 #[UsesClass(ArchiveListing::class)]

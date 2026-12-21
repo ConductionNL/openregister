@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * Pins ArchiveTextExtractor::opens and ::handles against the static type checks they answer for.
  */
 #[CoversClass(ArchiveTextExtractor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveMemberReader::class)]
 final class ArchiveTextExtractorTypesTest extends TestCase {
 
 	/**
