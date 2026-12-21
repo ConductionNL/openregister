@@ -31,3 +31,4 @@
 - 2026-12-21T13:03:52Z rn-1 NOTE MEMORY: running 'git checkout lib' to undo a mutation also throws away your uncommitted real change; commit the change first, mutate, restore. And the Write tool path /home/user/<repo> is not ~/<repo> when ~ is /root.
 - 2026-12-21T14:39:17Z app-portaliq (pool cb-1) WITHDRAWN portaliq#4843 superseded by main (phpmd else removed via asArray refactor, 0f37b8b1 lineage)
 - 2026-12-21T14:48:42Z cc-2 NOTE widget-title-lines-1221: nextcloud-vue branch feature/widget-title-lines-1221 has the table.css fix (no PR, untested live); launchpad nc-widget header part still open
+- 2026-12-21T14:55:31Z cc-3 NOTE widget-title-lines-1221: read-only pass, see accounts/lastrun/widget-title-lines-1221; Mail line needs live measure (no launchpad change justified without it)
