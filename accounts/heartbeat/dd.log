@@ -914,6 +914,7 @@
 - 2026-12-21T04:08:46Z dd-4 run-end 37m reason:other: lane worked to 37m (6 classes on #16555, 3 pushes); the next free size classes need 15+ min each (EC 92) and a 4th push of the same PR mid-CI was not worth it lanes:or-phpmd-size-2(openregister#16555)
 2026-12-21T04:14:03Z dd-1 start
 2026-12-21T04:15:04Z dd-1 end coordinator main-red assigned, health unchanged
+2026-12-21T04:39:43Z dd-1 end or-phpunit-failures openregister#16540 READY (6 main unit reds)
 2026-12-21T04:17:48Z dd-6 end cov-integriq-n-z scenarios:138->117
 - 2026-12-21T04:17:48Z dd-6 run-end 28m reason:context-full lanes:cov-integriq-n-z
 2026-12-21T04:27:52Z dd-3 start
@@ -926,3 +927,7 @@
 2026-12-21T04:33:55Z dd-3 end perf-openregister items 1/1 PR 16558 (+1 LOOKED, question queued)
 2026-12-21T04:35:18Z dd-4 start
 2026-12-21T04:42:01Z dd-5 start
+2026-12-21T04:45:01Z dd-1 end build-dep-openregister-sparql externally blocked
+- 2026-12-21T04:45:01Z dd-1 run-end 31m reason:other: this session's GitHub scope is openregister/.github only; after the coordinator pass and openregister#16540 (all six main unit reds), the remaining free openregister lanes are externally blocked (build-dep-openregister-sparql), have no item (perf-openregister, or-n1) or need integriq (or-audit-writeonly-1220 step 5); every other free lane is in a repo this session cannot reach lanes:thematiq-new-menu-1220(waiting refreshed),conduction-boards-gap-1217(waiting),integriq-jira-tempo-sync-1220(waiting),coordinator,or-phpunit-failures(#16540 READY),build-dep-openregister-sparql(blocked)
+2026-12-21T04:48:57Z dd-6 start
+2026-12-21T04:56:04Z dd-7 start
