@@ -41,4 +41,20 @@ final class FlowTrigger {
 		public readonly array $context = [],
 	) {
 	}//end __construct()
+
+	/**
+	 * The options this firing queues a run with.
+	 *
+	 * @return FlowRunQueueOptions
+	 *
+	 * @spec openspec/specs/flow-triggers/spec.md
+	 */
+	public function queueOptions(): FlowRunQueueOptions {
+		return new FlowRunQueueOptions(
+			subject: $this->subject,
+			trigger: $this->event,
+			context: $this->context,
+			user: $this->user
+		);
+	}//end queueOptions()
 }//end class
