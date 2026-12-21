@@ -52,6 +52,57 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 final class NotificationsListenerRegistrar {
 
 	/**
+	 * The [event, listener] pairs of systemEntities(), in registration order.
+	 *
+	 * @var list<array{0: class-string, 1: class-string}>
+	 */
+	private const SYSTEM_ENTITIES = [
+		[RegisterCreatedEvent::class, SystemEntityNotificationListener::class],
+		[RegisterUpdatedEvent::class, SystemEntityNotificationListener::class],
+		[SchemaCreatedEvent::class, SystemEntityNotificationListener::class],
+		[SchemaUpdatedEvent::class, SystemEntityNotificationListener::class],
+	];
+
+	/**
+	 * The [event, listener] pairs of dedupe(), in registration order.
+	 *
+	 * @var list<array{0: class-string, 1: class-string}>
+	 */
+	private const DEDUPE = [
+		[ObjectDeletedEvent::class, NotificationDedupePruneListener::class],
+		[SchemaCreatedEvent::class, NotificationDedupeAnnotationSyncListener::class],
+		[SchemaUpdatedEvent::class, NotificationDedupeAnnotationSyncListener::class],
+	];
+
+	/**
+	 * The [event, listener] pairs of graphQlSubscriptions(), in registration order.
+	 *
+	 * @var list<array{0: class-string, 1: class-string}>
+	 */
+	private const GRAPHQL_SUBSCRIPTIONS = [
+		[ObjectCreatedEvent::class, GraphQLSubscriptionListener::class],
+		[ObjectUpdatedEvent::class, GraphQLSubscriptionListener::class],
+		[ObjectDeletedEvent::class, GraphQLSubscriptionListener::class],
+	];
+
+	/**
+	 * The [event, listener] pairs of activity(), in registration order.
+	 *
+	 * @var list<array{0: class-string, 1: class-string}>
+	 */
+	private const ACTIVITY = [
+		[ObjectCreatedEvent::class, ActivityEventListener::class],
+		[ObjectUpdatedEvent::class, ActivityEventListener::class],
+		[ObjectDeletedEvent::class, ActivityEventListener::class],
+		[RegisterCreatedEvent::class, ActivityEventListener::class],
+		[RegisterUpdatedEvent::class, ActivityEventListener::class],
+		[RegisterDeletedEvent::class, ActivityEventListener::class],
+		[SchemaCreatedEvent::class, ActivityEventListener::class],
+		[SchemaUpdatedEvent::class, ActivityEventListener::class],
+		[SchemaDeletedEvent::class, ActivityEventListener::class],
+	];
+
+	/**
 	 * Register the listeners.
 	 *
 	 * @param IRegistrationContext $context The registration context.
@@ -94,10 +145,7 @@ final class NotificationsListenerRegistrar {
 	 * @spec exclude Container wiring; the listener carries its own spec.
 	 */
 	public static function systemEntities(IRegistrationContext $context): void {
-		$context->registerEventListener(RegisterCreatedEvent::class, SystemEntityNotificationListener::class);
-		$context->registerEventListener(RegisterUpdatedEvent::class, SystemEntityNotificationListener::class);
-		$context->registerEventListener(SchemaCreatedEvent::class, SystemEntityNotificationListener::class);
-		$context->registerEventListener(SchemaUpdatedEvent::class, SystemEntityNotificationListener::class);
+		self::registerAll(context: $context, pairs: self::SYSTEM_ENTITIES);
 	}//end systemEntities()
 
 	/**
@@ -114,9 +162,7 @@ final class NotificationsListenerRegistrar {
 	 * @spec exclude Container wiring; the listeners carry their own specs.
 	 */
 	public static function dedupe(IRegistrationContext $context): void {
-		$context->registerEventListener(ObjectDeletedEvent::class, NotificationDedupePruneListener::class);
-		$context->registerEventListener(SchemaCreatedEvent::class, NotificationDedupeAnnotationSyncListener::class);
-		$context->registerEventListener(SchemaUpdatedEvent::class, NotificationDedupeAnnotationSyncListener::class);
+		self::registerAll(context: $context, pairs: self::DEDUPE);
 	}//end dedupe()
 
 	/**
@@ -143,9 +189,7 @@ final class NotificationsListenerRegistrar {
 	 * @spec exclude Container wiring; the listener carries its own spec.
 	 */
 	public static function graphQlSubscriptions(IRegistrationContext $context): void {
-		$context->registerEventListener(ObjectCreatedEvent::class, GraphQLSubscriptionListener::class);
-		$context->registerEventListener(ObjectUpdatedEvent::class, GraphQLSubscriptionListener::class);
-		$context->registerEventListener(ObjectDeletedEvent::class, GraphQLSubscriptionListener::class);
+		self::registerAll(context: $context, pairs: self::GRAPHQL_SUBSCRIPTIONS);
 	}//end graphQlSubscriptions()
 
 	/**
@@ -158,14 +202,22 @@ final class NotificationsListenerRegistrar {
 	 * @spec exclude Container wiring; the listener carries its own spec.
 	 */
 	public static function activity(IRegistrationContext $context): void {
-		$context->registerEventListener(ObjectCreatedEvent::class, ActivityEventListener::class);
-		$context->registerEventListener(ObjectUpdatedEvent::class, ActivityEventListener::class);
-		$context->registerEventListener(ObjectDeletedEvent::class, ActivityEventListener::class);
-		$context->registerEventListener(RegisterCreatedEvent::class, ActivityEventListener::class);
-		$context->registerEventListener(RegisterUpdatedEvent::class, ActivityEventListener::class);
-		$context->registerEventListener(RegisterDeletedEvent::class, ActivityEventListener::class);
-		$context->registerEventListener(SchemaCreatedEvent::class, ActivityEventListener::class);
-		$context->registerEventListener(SchemaUpdatedEvent::class, ActivityEventListener::class);
-		$context->registerEventListener(SchemaDeletedEvent::class, ActivityEventListener::class);
+		self::registerAll(context: $context, pairs: self::ACTIVITY);
 	}//end activity()
+
+	/**
+	 * Register each [event, listener] pair, in the order given.
+	 *
+	 * @param IRegistrationContext                          $context The registration context.
+	 * @param list<array{0: class-string, 1: class-string}> $pairs   The pairs to register.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listeners carry their own specs.
+	 */
+	private static function registerAll(IRegistrationContext $context, array $pairs): void {
+		foreach ($pairs as [$event, $listener]) {
+			$context->registerEventListener($event, $listener);
+		}
+	}//end registerAll()
 }//end class
