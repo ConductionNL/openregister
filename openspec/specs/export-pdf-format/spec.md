@@ -37,6 +37,7 @@ A PDF is laid out by the office server from one document holding every row, unli
 - **GIVEN** a schema with 4,000 matching objects
 - **WHEN** the user requests `format=pdf`
 - **THEN** the export proceeds and returns a valid PDF
+- @e2e exclude an export under the cap has no screen of its own and rendering needs an office server; asserted by phpunit:Service\ExportServicePdfTest::testGuardPdfRowCapAllowsExactlyAtCap (even exactly the cap is not refused) and ::testExportToPdfProducesValidPdfMagicBytes (the bytes start with %PDF)
 
 #### Scenario: Export request over the cap is rejected with 400
 - **GIVEN** a schema with 6,000 matching objects
