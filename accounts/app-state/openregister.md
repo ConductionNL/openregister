@@ -1451,3 +1451,5 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - Next MagicMapper unit: findAcross 30 (override, 3 params).
 - TRAP: unit_ratchet --new-units needs --base-ref origin/feature/refactoring (fetch it first); composer-local install took ~12 min in the background.
 - 2026-12-21T20:01:59Z cc-1 run-end 38m reason:other: one batch pushed, bookkeeping lanes:app-openregister
+2026-12-21T20:32:35Z cc-5 or-phpmd-size-2: openregister#16620 (non-draft, cc5 branch): AnonymisationBackendService TMM 34 -> ok. Remaining arch-test reds are main's 3 missing rows (#16615). Claim released. TIP: composer-local took ~20 min again.
+- 2026-12-21T20:32:35Z cc-5 run-end 45m reason:other: composer install took 20 min; one PR opened lanes:or-phpmd-size-2
