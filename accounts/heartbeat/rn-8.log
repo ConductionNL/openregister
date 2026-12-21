@@ -106,3 +106,4 @@
 2026-12-21T15:22:26Z rn-8 start
 2026-12-21T15:49:59Z rn-8 end or-phpmd-size-2 TooManyPublicMethods: 2->0 on touched (#16604)
 - 2026-12-21T15:49:59Z rn-8 run-end 27m reason:other: PR opened at ~35m after a 20-min source-only composer install; no other lane fits the remaining minutes on openregister (phpmd/Architecture suite >8 min each) lanes:or-phpmd-size-2
+- 2026-12-21T15:50:38Z rn-8 run-end 28m reason:other: (supersedes the 15:49Z line) #16604 done; re-leased and checked OrganisationService, but its only uncalled publics are interface methods and the TMM-85 split does not fit the ~10 min left lanes:or-phpmd-size-2
