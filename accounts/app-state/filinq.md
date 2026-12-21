@@ -304,3 +304,8 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - Goal 4: filinq#2991 (feature/refactor-filinq-cc5-1221 -> feature/refactoring, non-draft): IbanExtractor::extract, PseudonymPairs::reverse, ClassificationSources::entitiesFor split; full unit 10003 green, 3 mutants killed.
 - Next candidates: RedactionReviewMarkRepository::latestOf, PhotoNormaliser::heicToJpeg, OcrRunService::run, EmailFiling::file.
 - TIP: sandbox needs add_repo for filinq; phpmd syntax is 'phpmd analyze <files> --format text --ruleset phpmd.xml' (comma list fails).
+
+## 2026-12-21T07:47:48Z cb-1 (sonnet) app-filinq short pass
+- Goal 1: main d67f0a4f CI green; no CONFLICTING PR of ours (only #2992 workflow sync, #2988 promotion, both blocked not conflicting).
+- Goal 4: filinq#2993 (feature/refactor-filinq-cb1-1221 -> feature/refactoring, non-draft): IntakeNotificationReach::unstaffedWarning (templates to constants) plus a test pinning both texts (survivor killed). Most remaining <=2-param units are comment-heavy or at phpmd caps (RegistrationBootstrap::register is a composition root, skipped).
+- TIP: composer-local route took ~10 min here; background it. Next: OcrRunService::run, DownloadAgreementGate::check, IntakeNotificationReach siblings.
