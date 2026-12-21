@@ -89,9 +89,9 @@ class AggregatePathsAskPermissionTest extends TestCase {
 		'lib/Service/Object/UniqueUuidIndex.php' => 'counts duplicate uuids for the unique-index repair, reads no schema property',
 
 		// Validate or persist a CONFIGURATION that names a property. They never
-		// read a value. `ViewService` checks a kanban groupByField exists;
+		// read a value. `ViewPresentationRules` checks a kanban groupByField exists;
 		// `TimeseriesRequestValidator` checks a request's shape.
-		'lib/Search/Service/ViewService.php' => 'validates config naming a property, reads no value',
+		'lib/Search/Service/ViewPresentationRules.php' => 'validates config naming a property, reads no value',
 		'lib/Search/Service/Aggregation/TimeseriesRequestValidator.php' => 'validates request shape, reads no value',
 
 		// The entity and its persistence. They hold property definitions; they
