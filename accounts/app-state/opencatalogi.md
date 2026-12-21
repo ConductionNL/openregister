@@ -365,3 +365,9 @@
 
 ## 2026-12-21T10:09:16Z rn-4 (sonnet), conflict check
 - main ce7f261 has no failed check. opencatalogi#3166 (SudoThijn, fix/live-test-issues -> main, non-draft) is dirty: merging main in conflicts in about 40 files (all l10n bundles, PublicationStateController, EventService, Dashboard.vue, publicationStatusCounts.js and its specs, two spec.md files), because main already carries the same publication-status-count work. Not resolved blind and not pushed to someone else's branch: the author or the dashboard owner should rebase onto main or close it as superseded.
+
+## 2026-12-21T11:42:28Z cb-2 (sonnet) app-opencatalogi
+- Goal 1: main ce7f261 CI red only on composer audit (twig advisory, Hydra gate-4 + Security composer); fix is #3822 (non-draft, mergeable_state blocked on checks): merge it first. No conflicting PRs of ours.
+- Goal 4: opencatalogi#3824 (feature/refactor-oc-cb2-20261221 -> feature/refactoring, non-draft) head 537bb3c0: SettingsService::manualImport 29 -> 17 (alreadyUpToDateResult, importFailedResult), MetadataSuggestionService::hermiqFields 29 -> 20 (summaryField), CatalogAccessService::recomputeWith 26 -> 19 (readSchema, writeAuthorization; pair carries the schema id), DirectoryService::updateDirectoryStatusOnError (failureStamp). Mutations killed; full tests/Unit/Service 4834 OK; phpcs clean.
+- SETUP: pip install lizard; /root/prep.php PSR-4 prepend (OCP/NCU -> vendor/nextcloud/ocp, OCA\OpenRegister -> /home/user/openregister/lib, Tests\Support) with phpunit -c phpunit-unit.xml. Needs add_repo for opencatalogi before gh api works.
+- Next: WooService::createBatch 30/getBatch 29, PublicationService::getLocalPublicationsUltraFast 28/searchPublications 27/download 27, PublicationQueryService::scanPublicationSlugs 27, WooCategoryRegistry::bundled 26, ServiceCatalogueController::resyncTarget 26, PublicationAgentTools::createDraft 26.

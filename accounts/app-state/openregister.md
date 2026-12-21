@@ -1283,3 +1283,4 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 ## 2026-12-21T11:28:57Z rn-7 (opus, app-openregister)
 - Goal 1: openregister#16590 (feature/fix-main-unit-reds-1221 -> main, non-draft): cherry-pick ce36edff4 from blocked #16493 + EntityEditAuditListenerTest/UserTaskNodeTest static calls to instance services. Scan of tests/Unit for Class::method( on non-static lib methods: no further code hits. Main CI 29ef4678 still pending (queued an hour).
 - TIP: the full Unit suite is ~88k tests; do not run it whole in a run (1% in 5 min). Run touched files plus a targeted scan.
+- 2026-12-21T11:39:59Z rn-7: #16590 extended with the CoverageMetadataListsBuiltClassesTest fix (ArchiveTextExtractorFailureTest/TypesTest UsesClass ArchiveMemberReader). Shard logs of #16556 showed exactly these five reds. tests/Unit/Architecture as a folder takes >8 min locally: run single files. Goals 2-4 not worked this run.
