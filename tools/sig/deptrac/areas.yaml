@@ -5164,11 +5164,19 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ExampleSetStepRuns[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ExportCall[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ExportKeysAccessServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ExportKeysServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ExportProfilesControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ExportRowCount[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ExportRunLog[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ExportServiceLookup[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FederatedConfigControllerServices[.]php$'
         - type: directory
@@ -5208,6 +5216,14 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ObjectExport[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ObjectExportBookkeeping[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ObjectExportDesk[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ObjectExportFormats[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ObjectExportGate[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/OperationsActingRequest[.]php$'
         - type: directory
           value: 'lib/Controller/Support/OperationsConsistencyControllerServices[.]php$'
@@ -5215,6 +5231,8 @@ deptrac:
           value: 'lib/Controller/Support/OperationsConsoleControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/OperationsMaintenanceControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/PublicObjectExport[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RecordPdfDownload[.]php$'
         - type: directory
@@ -5225,6 +5243,8 @@ deptrac:
           value: 'lib/Controller/Support/RepositoryCallFailure[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ServedExport[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/SpreadsheetExportFormats[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TranslationFilter[.]php$'
         - type: directory
