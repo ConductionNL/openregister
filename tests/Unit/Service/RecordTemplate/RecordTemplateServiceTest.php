@@ -61,6 +61,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\ViewShareResolver
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
  * @uses \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\AlertRecipientReach
  * @uses \OCA\OpenRegister\Service\RecordTemplate\RecordTemplateInput
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery

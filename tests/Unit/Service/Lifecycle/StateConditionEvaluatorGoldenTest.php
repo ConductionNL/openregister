@@ -43,6 +43,8 @@ use PHPUnit\Framework\TestCase;
  * Set UPDATE_GOLDEN=1 to rewrite the fixture.
  *
  * @covers \OCA\OpenRegister\Service\Lifecycle\StateConditionEvaluator
+ * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionOperators
+ * @covers \OCA\OpenRegister\Service\Lifecycle\StateRefusalOperand
  * @uses \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
  * @uses \OCA\OpenRegister\Service\Calculation\CalculationEvaluator
  * @uses \OCA\OpenRegister\Service\Flow\FlowExpression

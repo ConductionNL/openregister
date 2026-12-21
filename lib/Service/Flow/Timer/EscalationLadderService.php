@@ -36,7 +36,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Timer;
 
-use Closure;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Db\FlowTimer;
@@ -287,8 +286,7 @@ class EscalationLadderService {
 	 */
 	private function unfired(RungTimeline $timeline): array {
 		$entries = [];
-		$instantOf = $this->instantOf(timeline: $timeline);
-		foreach ($this->ordered(rungs: $timeline->rungs, instantOf: $instantOf) as $entry) {
+		foreach ($this->ordered(timeline: $timeline) as $entry) {
 			if (in_array((string)$entry['rung']['key'], $timeline->firedKeys, true) === false) {
 				$entries[] = $entry;
 			}
@@ -384,15 +382,14 @@ class EscalationLadderService {
 	/**
 	 * Rungs paired with their instants, earliest first (declared order breaks ties).
 	 *
-	 * @param array<int, array<string, mixed>>                          $rungs     The normalised rungs.
-	 * @param Closure(array<string, mixed>): DateTimeImmutable $instantOf The instant a rung falls on.
+	 * @param RungTimeline $timeline The normalised rungs, the fire moment and the calendar each rung is placed by.
 	 *
 	 * @return array<int, array{rung: array<string, mixed>, at: DateTimeImmutable}> The ordered rungs.
 	 */
-	private function ordered(array $rungs, Closure $instantOf): array {
+	private function ordered(RungTimeline $timeline): array {
 		$entries = [];
-		foreach (array_values($rungs) as $index => $rung) {
-			$entries[] = ['rung' => $rung, 'at' => $instantOf($rung), 'index' => $index];
+		foreach (array_values($timeline->rungs) as $index => $rung) {
+			$entries[] = ['rung' => $rung, 'at' => $this->rungInstant(rung: $rung, timeline: $timeline), 'index' => $index];
 		}
 
 		usort($entries, self::byInstantThenIndex(...));
@@ -403,16 +400,6 @@ class EscalationLadderService {
 		);
 	}//end ordered()
 
-	/**
-	 * The function that places a rung on the timeline of one fire moment.
-	 *
-	 * @param RungTimeline $timeline The fire moment and the calendar.
-	 *
-	 * @return Closure(array<string, mixed>): DateTimeImmutable The rung's instant.
-	 */
-	private function instantOf(RungTimeline $timeline): Closure {
-		return fn (array $rung): DateTimeImmutable => $this->rungInstant(rung: $rung, timeline: $timeline);
-	}//end instantOf()
 
 	/**
 	 * Order two entries by instant, declared position breaking a tie.

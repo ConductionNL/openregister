@@ -34,7 +34,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Service\AnalyticsReportDraft;
 use Closure;
 use Exception;
 use OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait;
@@ -46,7 +45,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\AnalyticsLinkServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -75,6 +73,13 @@ class AnalyticsLinksController extends Controller {
 	private readonly ObjectOperationsInterface $objectService;
 
 	/**
+	 * The controller's collaborators; read the draft from the request.
+	 *
+	 * @var AnalyticsLinksControllerServices
+	 */
+	private readonly AnalyticsLinksControllerServices $services;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request HTTP request.
@@ -85,6 +90,7 @@ class AnalyticsLinksController extends Controller {
 		AnalyticsLinksControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->services = $services;
 		$this->analyticsLinkService = $services->analyticsLinkService;
 		$this->objectService = $services->objectService;
 	}//end __construct()
@@ -107,20 +113,20 @@ class AnalyticsLinksController extends Controller {
 	 *   multitenancy); the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
-		return $this->indexFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->indexFor(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end index()
 
 	/**
 	 * List linked Analytics reports for an object: the body of index() for the object its route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function indexFor(ObjectRef $ref): JSONResponse {
+	private function indexFor(ObjectLinkRoute $route): JSONResponse {
 		return $this->whenAnalyticsInstalled(
 			answer: fn (): JSONResponse => $this->listLinkedObject(
-				route: $this->routeOf(ref: $ref),
+				route: $route,
 				action: $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->analyticsLinkService->getLinkedReports($object->getUuid()))
 			)
 		);
@@ -146,20 +152,20 @@ class AnalyticsLinksController extends Controller {
 	 *   session user's own report (ReportMapper::readOwn user_id), so another user's report id answers 404.
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
-		return $this->linkFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->linkFor(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end link()
 
 	/**
 	 * Link an existing Analytics report: the body of link() for the object its route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function linkFor(ObjectRef $ref): JSONResponse {
+	private function linkFor(ObjectLinkRoute $route): JSONResponse {
 		return $this->whenAnalyticsInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
-				route: $this->routeOf(ref: $ref),
+				route: $route,
 				action: (new LinkedSourceActions(request: $this->request))->linkById(
 					param: 'reportId',
 					link: fn (ObjectEntity $object, int $reportId) => $this->analyticsLinkService->linkReport($this->linkTargetOf(object: $object), $reportId)
@@ -187,20 +193,20 @@ class AnalyticsLinksController extends Controller {
 	 *   multitenancy); the report is created in Analytics as the session user.
 	 */
 	public function createAndLink(string $register, string $schema, string $id): JSONResponse {
-		return $this->createAndLinkFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->createAndLinkFor(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end createAndLink()
 
 	/**
 	 * Create a new Analytics report and link it: the body of createAndLink() for the object its route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function createAndLinkFor(ObjectRef $ref): JSONResponse {
+	private function createAndLinkFor(ObjectLinkRoute $route): JSONResponse {
 		return $this->whenAnalyticsInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
-				route: $this->routeOf(ref: $ref),
+				route: $route,
 				action: fn (ObjectEntity $object): JSONResponse => $this->createReportFor(object: $object)
 			)
 		);
@@ -214,32 +220,19 @@ class AnalyticsLinksController extends Controller {
 	 * @return JSONResponse 201 with the link, or 400 when the name is missing.
 	 */
 	private function createReportFor(ObjectEntity $object): JSONResponse {
-		$name = (string)$this->request->getParam('name', '');
-		if (trim($name) === '') {
+		$draft = $this->services->reportDraftFrom(request: $this->request);
+		if (trim($draft->name) === '') {
 			return LinkedSourceResponses::required(param: 'name');
 		}
 
 		$link = $this->analyticsLinkService->createAndLinkReport(
 			target: $this->linkTargetOf(object: $object),
-			draft: new AnalyticsReportDraft(name: $name, type: $this->requestedReportType())
+			draft: $draft
 		);
 
 		return LinkedSourceResponses::created(link: $link);
 	}//end createReportFor()
 
-	/**
-	 * The report type the request asks for: null when absent or empty.
-	 *
-	 * @return int|null The type.
-	 */
-	private function requestedReportType(): ?int {
-		$type = $this->request->getParam('type');
-		if ($type === null || $type === '') {
-			return null;
-		}
-
-		return (int)$type;
-	}//end requestedReportType()
 
 	/**
 	 * Unlink an Analytics report.
@@ -259,21 +252,21 @@ class AnalyticsLinksController extends Controller {
 	 *   multitenancy); the delete is scoped to that object's uuid and the report id.
 	 */
 	public function destroy(string $register, string $schema, string $id, string $reportId): JSONResponse {
-		return $this->destroyFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id), reportId: $reportId);
+		return $this->destroyFor(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), reportId: $reportId);
 	}//end destroy()
 
 	/**
 	 * Unlink an Analytics report: the body of destroy() for the object its route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 * @param string $reportId Report id (numeric).
 	 *
 	 * @return JSONResponse
 	 */
-	private function destroyFor(ObjectRef $ref, string $reportId): JSONResponse {
+	private function destroyFor(ObjectLinkRoute $route, string $reportId): JSONResponse {
 		return $this->whenAnalyticsInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
-				route: $this->routeOf(ref: $ref),
+				route: $route,
 				action: (new LinkedSourceActions(request: $this->request))->unlink(
 					unlink: fn (string $uuid) => $this->analyticsLinkService->unlinkReport($uuid, (int)$reportId)
 				)
@@ -340,14 +333,4 @@ class AnalyticsLinksController extends Controller {
 		return LinkedSourceResponses::failure(exception: $exception, passThrough: [400, 401, 404, 409, 503]);
 	}//end mapException()
 
-	/**
-	 * The link route of the object a route names.
-	 *
-	 * @param ObjectRef $ref The object the route names.
-	 *
-	 * @return ObjectLinkRoute The route the link traits resolve.
-	 */
-	private function routeOf(ObjectRef $ref): ObjectLinkRoute {
-		return new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id);
-	}//end routeOf()
 }//end class

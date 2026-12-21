@@ -44,9 +44,7 @@ namespace OCA\OpenRegister\Notifications\Controller;
 use DateTime;
 use OCA\OpenRegister\Notifications\Db\BroadcastMessage;
 use OCA\OpenRegister\Notifications\Db\BroadcastWindow;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationBroadcastService;
 use OCA\OpenRegister\Notifications\Controller\Support\NotificationBroadcastControllerServices;
-use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
@@ -58,21 +56,7 @@ class NotificationBroadcastController extends Controller {
 	use NotificationRequestTrait;
 
 	/**
-	 * Stores, lists and acknowledges broadcasts.
-	 *
-	 * @var NotificationBroadcastService
-	 */
-	private readonly NotificationBroadcastService $broadcastService;
-
-	/**
-	 * The user session and the authority on who is an administrator.
-	 *
-	 * @var ControllerSession
-	 */
-	private readonly ControllerSession $session;
-
-	/**
-	 * Current-user session.
+	 * Current-user session, read by NotificationRequestTrait.
 	 *
 	 * @var IUserSession
 	 */
@@ -86,12 +70,9 @@ class NotificationBroadcastController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		NotificationBroadcastControllerServices $services,
+		private readonly NotificationBroadcastControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-
-		$this->broadcastService = $services->broadcastService;
-		$this->session = $services->session;
 		$this->userSession = $services->session->userSession;
 	}//end __construct()
 
@@ -112,7 +93,7 @@ class NotificationBroadcastController extends Controller {
 
 		$limit = $this->intParam(name: 'limit');
 		$offset = $this->intParam(name: 'offset');
-		$rows = $this->broadcastService->listAll(limit: $limit, offset: $offset);
+		$rows = $this->services->broadcastService->listAll(limit: $limit, offset: $offset);
 
 		return new JSONResponse(data: ['results' => $rows, 'total' => count($rows)]);
 	}//end index()
@@ -194,7 +175,7 @@ class NotificationBroadcastController extends Controller {
 	 */
 	private function sendBroadcast(BroadcastMessage $message, BroadcastWindow $window): JSONResponse {
 		try {
-			$broadcast = $this->broadcastService->send(message: $message, sender: (string)$this->resolveUserId(), window: $window);
+			$broadcast = $this->services->broadcastService->send(message: $message, sender: (string)$this->resolveUserId(), window: $window);
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 422);
 		}
@@ -220,7 +201,7 @@ class NotificationBroadcastController extends Controller {
 			return $refusal;
 		}
 
-		if ($this->broadcastService->withdraw(broadcastUuid: $uuid) === false) {
+		if ($this->services->broadcastService->withdraw(broadcastUuid: $uuid) === false) {
 			return new JSONResponse(data: ['error' => 'Unknown broadcast'], statusCode: 404);
 		}
 
@@ -244,7 +225,7 @@ class NotificationBroadcastController extends Controller {
 		}
 
 		$rows = [];
-		foreach ($this->broadcastService->activeFor(userId: $userId) as $broadcast) {
+		foreach ($this->services->broadcastService->activeFor(userId: $userId) as $broadcast) {
 			$rows[] = $broadcast->jsonSerialize();
 		}
 
@@ -270,7 +251,7 @@ class NotificationBroadcastController extends Controller {
 
 		// Scoped to the caller's own uid, never a uid from the request: a
 		// receipt is a statement about the person making it.
-		if ($this->broadcastService->acknowledge(broadcastUuid: $uuid, userId: $userId) === false) {
+		if ($this->services->broadcastService->acknowledge(broadcastUuid: $uuid, userId: $userId) === false) {
 			return new JSONResponse(data: ['error' => 'Unknown broadcast'], statusCode: 404);
 		}
 
@@ -288,7 +269,7 @@ class NotificationBroadcastController extends Controller {
 			return $this->authenticationRequired();
 		}
 
-		if ($this->session->groupManager->isAdmin($userId) === false) {
+		if ($this->services->session->groupManager->isAdmin($userId) === false) {
 			return new JSONResponse(data: ['error' => 'Administrator required'], statusCode: 403);
 		}
 

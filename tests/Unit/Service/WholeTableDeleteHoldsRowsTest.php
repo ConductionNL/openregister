@@ -48,6 +48,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\SchemaDeletionService
+ * @covers \OCA\OpenRegister\Service\WholeTableRowLock
  * @covers \OCA\OpenRegister\Service\WholeTableRows
  * @covers \OCA\OpenRegister\Service\SchemaTeardownGuard
  * @uses \OCA\OpenRegister\Db\AuditTrail
@@ -326,7 +327,7 @@ $this->steps[] = 'delete ' . $schema->getId();
 	 */
 	public function testTheTeardownGuardHoldsTheRowsItChecks(): void {
 		$schema = $this->givenTable(schemaId: 42);
-		$guard = new SchemaTeardownGuard(rows: new WholeTableRows(reader: $this->mapper, tables: $this->mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), db: $this->db), db: $this->db, audit: $this->audit);
+		$guard = new SchemaTeardownGuard(rows: new WholeTableRows(reader: $this->mapper, tables: $this->mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), lock: new \OCA\OpenRegister\Service\WholeTableRowLock(tables: $this->mapper, db: $this->db)), db: $this->db, audit: $this->audit);
 
 		$guard->assertNoneKept(
 			tables: [['registerId' => self::REGISTER_ID, 'register' => $this->register(), 'tableName' => self::TABLE]],
@@ -347,7 +348,7 @@ $this->steps[] = 'delete ' . $schema->getId();
 		$db->expects(self::never())->method('executeQuery');
 		$schema = $this->givenTable(schemaId: 42);
 
-		$guard = new SchemaTeardownGuard(rows: new WholeTableRows(reader: $this->mapper, tables: $this->mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), db: $db), db: $db, audit: $this->audit);
+		$guard = new SchemaTeardownGuard(rows: new WholeTableRows(reader: $this->mapper, tables: $this->mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), lock: new \OCA\OpenRegister\Service\WholeTableRowLock(tables: $this->mapper, db: $db)), db: $db, audit: $this->audit);
 		$guard->rows->assertNoneKept(register: $this->register(), schema: $schema);
 
 		self::assertSame(['read 42'], $this->steps);
@@ -376,7 +377,7 @@ $this->steps[] = 'delete ' . $schema->getId();
 		);
 		$schema = $this->givenTable(schemaId: 42);
 
-		$guard = new SchemaTeardownGuard(rows: new WholeTableRows(reader: $this->mapper, tables: $this->mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), db: $db), db: $db, audit: $this->audit);
+		$guard = new SchemaTeardownGuard(rows: new WholeTableRows(reader: $this->mapper, tables: $this->mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), lock: new \OCA\OpenRegister\Service\WholeTableRowLock(tables: $this->mapper, db: $db)), db: $db, audit: $this->audit);
 		$guard->rows->assertNoneKept(register: $this->register(), schema: $schema);
 
 		self::assertSame(
