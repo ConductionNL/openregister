@@ -29,7 +29,6 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Exception\ActionParameterTypeException;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCA\OpenRegister\Service\Task\TaskInboxPage;
 use OCP\AppFramework\Http;
@@ -74,16 +73,17 @@ final class TaskInboxReads {
 	 * The listing's filters carry the raw query strings of the route; its
 	 * sort is the one sort key with its direction.
 	 *
-	 * @param string    $uid   The caller.
-	 * @param string    $scope The audience scope.
-	 * @param ListQuery $query The page, filters and sort.
+	 * @param string           $uid     The caller.
+	 * @param TaskInboxRequest $request The audience scope and the page, filters and sort.
 	 *
 	 * @return JSONResponse The page: results, total, limit, offset.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
-	public function page(string $uid, string $scope, ListQuery $query): JSONResponse {
-		$criteria = $this->criteria->of(uid: $uid, scope: $scope, query: $query);
+	public function page(string $uid, TaskInboxRequest $request): JSONResponse {
+		$query = $request->query;
+
+		$criteria = $this->criteria->of(uid: $uid, request: $request);
 		if (is_string($criteria) === true) {
 			return new JSONResponse(['error' => $criteria], Http::STATUS_BAD_REQUEST);
 		}
@@ -143,6 +143,18 @@ final class TaskInboxReads {
 			return new JSONResponse(['results' => []]);
 		}
 
+		return $this->countsOfList(entries: $entries, uid: $uid);
+	}//end counts()
+
+	/**
+	 * The totals of a non-empty counts() body: 400 for a malformed list, 401 without a session.
+	 *
+	 * @param mixed       $entries The `counts` parameter, not empty.
+	 * @param string|null $uid     The caller, null without a session.
+	 *
+	 * @return JSONResponse The totals, or the refusal.
+	 */
+	private function countsOfList(mixed $entries, ?string $uid): JSONResponse {
 		if ($this->isCountsList(entries: $entries) === false) {
 			return self::malformedCounts();
 		}
@@ -152,7 +164,7 @@ final class TaskInboxReads {
 		}
 
 		return new JSONResponse(['results' => $this->countEach(uid: $uid, entries: $entries)]);
-	}//end counts()
+	}//end countsOfList()
 
 	/**
 	 * The 400 for a counts() body that is not a list of at most MAX_COUNTS entries.
@@ -227,7 +239,7 @@ final class TaskInboxReads {
 			return ['count' => null, 'error' => $e->getMessage()];
 		}
 
-		$criteria = $this->criteria->of(uid: $uid, scope: $request->scope, query: $request->query);
+		$criteria = $this->criteria->of(uid: $uid, request: $request);
 		if (is_string($criteria) === true) {
 			return ['count' => null, 'error' => $criteria];
 		}

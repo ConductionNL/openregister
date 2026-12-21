@@ -31,7 +31,6 @@ use DateTime;
 use OCA\OpenRegister\Db\TaskInboxAudience;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Db\TaskInboxDueWindow;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use Throwable;
 
 /**
@@ -56,15 +55,17 @@ final class TaskInboxCriteriaReader {
 	 * One builder for the inbox page and for counts(), so a count is the
 	 * inbox's `total` for the same query by construction.
 	 *
-	 * @param string    $uid   The session user.
-	 * @param string    $scope The audience scope.
-	 * @param ListQuery $query The page, filters and sort.
+	 * @param string           $uid     The session user.
+	 * @param TaskInboxRequest $request The audience scope and the page, filters and sort.
 	 *
 	 * @return TaskInboxCriteria|string The criteria, or the message for an unparseable due instant.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
-	public function of(string $uid, string $scope, ListQuery $query): TaskInboxCriteria|string {
+	public function of(string $uid, TaskInboxRequest $request): TaskInboxCriteria|string {
+		$scope = $request->scope;
+		$query = $request->query;
+
 		// The derived-overdue filter takes its clock instant from the one
 		// derivation class, so filter and projection cannot disagree.
 		$overdueAt = $this->overdueAt(overdue: $query->filters['overdue']);

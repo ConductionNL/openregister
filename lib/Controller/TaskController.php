@@ -261,7 +261,7 @@ class TaskController extends Controller {
 			return new JSONResponse(['error' => 'No session'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		return $this->reads->page(uid: $uid, scope: $request->scope, query: $request->query);
+		return $this->reads->page(uid: $uid, request: $request);
 	}//end index()
 
 
