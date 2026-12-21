@@ -109,8 +109,8 @@ final class PropertyRbacHandlerRevealAndHiddenTest extends TestCase {
 		$rules   = new StateFieldRules(fields: new StateFieldLists(hidden: ['absent', 'notes']));
 		$handler = $this->handler(rules: $rules, logger: $this->createMock(LoggerInterface::class));
 
-		$stripped = (new \ReflectionMethod(PropertyRbacHandler::class, 'stripStateHiddenProperties'))
-			->invoke($handler, new Schema(), ['title' => 'a', 'notes' => 'secret']);
+		$readFilter = (new \ReflectionProperty(PropertyRbacHandler::class, 'readFilter'))->getValue($handler);
+		$stripped   = $readFilter->stripStateHiddenProperties(schema: new Schema(), object: ['title' => 'a', 'notes' => 'secret']);
 
 		$this->assertSame(['title' => 'a'], $stripped);
 	}//end testStateHiddenPropertiesAreStrippedAndAbsentOnesSkipped()

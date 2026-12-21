@@ -49,7 +49,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyWrite;
 use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Service\Rbac\WriteOnlyValue;
 use OCA\OpenRegister\Service\Rbac\OmittedWriteOnly;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
@@ -80,11 +79,25 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	private readonly WriteOnlyPathWalker $paths;
 
 	/**
-	 * Records the reveals of audited properties.
+	 * Judges the caller against a property's read and update rules.
 	 *
-	 * @var PropertyRevealRecorder
+	 * @var PropertyRuleCheck
 	 */
-	private readonly PropertyRevealRecorder $revealRecorder;
+	private readonly PropertyRuleCheck $ruleCheck;
+
+	/**
+	 * Strips the write-only, state-hidden and unreadable properties from an object.
+	 *
+	 * @var PropertyReadFilter
+	 */
+	private readonly PropertyReadFilter $readFilter;
+
+	/**
+	 * Finds the properties a write may not change or must carry forward.
+	 *
+	 * @var PropertyWriteChecks
+	 */
+	private readonly PropertyWriteChecks $writeChecks;
 
 	/**
 	 * Constructor for PropertyRbacHandler
@@ -97,13 +110,22 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 *                                      verdict is unchanged
 	 */
 	public function __construct(
-		private readonly PropertyRbacCaller $caller,
+		PropertyRbacCaller $caller,
 		private readonly PropertyRbacRules $rules,
 		private readonly LoggerInterface $logger,
-		private readonly ?RevealCollector $reveals = null,
+		?RevealCollector $reveals = null,
 	) {
-		$this->paths = new WriteOnlyPathWalker(logger: $logger);
-		$this->revealRecorder = new PropertyRevealRecorder(userSession: $caller->userSession, logger: $logger, reveals: $reveals);
+		$this->paths       = new WriteOnlyPathWalker(logger: $logger);
+		$this->ruleCheck   = new PropertyRuleCheck(caller: $caller, rules: $rules, logger: $logger);
+		$this->readFilter  = new PropertyReadFilter(
+			ruleCheck: $this->ruleCheck,
+			paths: $this->paths,
+			revealRecorder: new PropertyRevealRecorder(userSession: $caller->userSession, logger: $logger, reveals: $reveals),
+			reveals: $reveals,
+			stateFieldRules: $rules->stateFieldRules,
+			logger: $logger
+		);
+		$this->writeChecks = new PropertyWriteChecks(ruleCheck: $this->ruleCheck, stateFieldRules: $rules->stateFieldRules);
 	}//end __construct()
 
 	/**
@@ -119,10 +141,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 */
 	#[\Override]
 	public function canReadProperty(SchemaProperty $property, PropertyAccessRequest $request): bool {
-		return $this->checkPropertyAccess(
-			rules: $this->actionRules(schema: $property->schema, property: $property->name)['read'] ?? [],
-			request: $request
-		);
+		return $this->ruleCheck->mayRead(property: $property, request: $request);
 	}//end canReadProperty()
 
 	/**
@@ -141,35 +160,8 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 */
 	#[\Override]
 	public function couldReadProperty(Schema $schema, string $property): bool {
-		$rules = $this->actionRules(schema: $schema, property: $property)['read'] ?? [];
-		if (empty($rules) === true) {
-			return true;
-		}
-
-		$request = $this->forCurrentUser(request: new PropertyAccessRequest(object: []));
-		if ($request->isAdmin() === true) {
-			return true;
-		}
-
-		$groups = array_filter(array_map($this->ruleGroup(...), $rules), is_string(...));
-
-		return array_filter($groups, $request->qualifiesFor(...)) !== [];
+		return $this->ruleCheck->couldRead(schema: $schema, property: $property);
 	}//end couldReadProperty()
-
-	/**
-	 * The group a read rule names.
-	 *
-	 * @param mixed $rule Authorization rule
-	 *
-	 * @return mixed The group, or null for a rule without one
-	 */
-	private function ruleGroup(mixed $rule): mixed {
-		if (is_array($rule) === true) {
-			return ($rule['group'] ?? null);
-		}
-
-		return $rule;
-	}//end ruleGroup()
 
 	/**
 	 * Check if the current user can update a specific property
@@ -184,10 +176,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 */
 	#[\Override]
 	public function canUpdateProperty(SchemaProperty $property, PropertyAccessRequest $request): bool {
-		return $this->checkPropertyAccess(
-			rules: $this->actionRules(schema: $property->schema, property: $property->name)['update'] ?? [],
-			request: $request
-		);
+		return $this->ruleCheck->mayUpdate(property: $property, request: $request);
 	}//end canUpdateProperty()
 
 	/**
@@ -267,7 +256,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		// type says the field is not part of this state's record, and an
 		// administrator reading it back would see a field no form can write.
 		// An author who wants a role spared says so with `groups`.
-		$object = $this->stripStateHiddenProperties(schema: $schema, object: $object);
+		$object = $this->readFilter->stripStateHiddenProperties(schema: $schema, object: $object);
 
 		// An admin skips the group read rules (writeOnly and state rules were
 		// applied above). Explicit-reveal masking is not done here: the
@@ -278,108 +267,12 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		}
 
 		if ($this->isAdmin() === true) {
-			$this->countBypassedReveals(schema: $schema, object: $object);
+			$this->readFilter->countBypassedReveals(schema: $schema, object: $object);
 			return $object;
 		}
 
-		return $this->filterProtectedProperties(schema: $schema, object: $object);
+		return $this->readFilter->filterProtectedProperties(schema: $schema, object: $object);
 	}//end filterReadableProperties()
-
-	/**
-	 * Drop every property with a read rule the caller does not pass.
-	 *
-	 * @param Schema               $schema The schema.
-	 * @param array<string, mixed> $object The object being returned.
-	 *
-	 * @return array<string, mixed> The object without the unreadable properties.
-	 */
-	private function filterProtectedProperties(Schema $schema, array $object): array {
-		// Returns associative array: propertyName => authorizationConfig.
-		foreach ((new PropertyAuthorization())->all(properties: $schema->getProperties()) as $propertyName => $authorization) {
-			// Only filter if the property exists in the object.
-			if (array_key_exists($propertyName, $object) === true) {
-				$read = new ProtectedPropertyRead(schema: $schema, property: $propertyName, authorization: $authorization, object: $object);
-				$object = $this->keepIfReadable(read: $read);
-			}
-		}
-
-		return $object;
-	}//end filterProtectedProperties()
-
-	/**
-	 * Count, for an internal run in progress, the audited values an administrator's read passes unfiltered.
-	 *
-	 * The filtered path counts through recordReveal(); this covers the bypass, so
-	 * an export or job run by an administrator is recorded too.
-	 *
-	 * @param Schema               $schema The schema.
-	 * @param array<string, mixed> $object The object as returned.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
-	 */
-	private function countBypassedReveals(Schema $schema, array $object): void {
-		if ($this->reveals?->inProcess() !== true) {
-			return;
-		}
-
-		$revealed = 0;
-		foreach ((new PropertyAuthorization())->all(properties: $schema->getProperties()) as $propertyName => $authorization) {
-			if (array_key_exists($propertyName, $object) === true && $this->revealRecorder->isAudited(authorization: $authorization) === true) {
-				$revealed++;
-			}
-		}
-
-		$this->reveals->countProcessReveals(revealed: $revealed);
-	}//end countBypassedReveals()
-
-	/**
-	 * Drop one property the user cannot read; record the reveal of one they can.
-	 *
-	 * @param ProtectedPropertyRead $read The schema, property, its authorization block and the object.
-	 *
-	 * @return array<string, mixed> The object, without the property when it is unreadable.
-	 */
-	private function keepIfReadable(ProtectedPropertyRead $read): array {
-		if ($this->canReadProperty(
-			property: new SchemaProperty(schema: $read->schema, name: $read->property),
-			request: new PropertyAccessRequest(object: $read->object)
-		) === false) {
-			return $this->withoutUnreadable(object: $read->object, property: $read->property);
-		}
-
-		// 🔴 THE REVEAL IS RECORDED HERE, WHERE THE VALUE SURVIVES THE
-		// FILTER, and not where the check runs (ledger row 5.6, D-1). Those
-		// are the same line today and will not always be, and only one of
-		// them is the fact being recorded: a denial is already logged, and
-		// what a data protection officer asks is who SAW the BSN.
-		//
-		// A stripped property reaches the `continue` above and writes
-		// nothing, which is the spec's third scenario and the one an
-		// implementation that recorded before the check would get backwards.
-		$this->revealRecorder->record(read: $read);
-
-		return $read->object;
-	}//end keepIfReadable()
-
-	/**
-	 * The object without a property the caller may not read, logged at debug level.
-	 *
-	 * @param array<string, mixed> $object   The object being returned.
-	 * @param string               $property The unreadable property.
-	 *
-	 * @return array<string, mixed> The object without that property.
-	 */
-	private function withoutUnreadable(array $object, string $property): array {
-		unset($object[$property]);
-		$this->logger->debug(
-			message: '[PropertyRbacHandler] Filtered unreadable property',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'property' => $property]
-		);
-
-		return $object;
-	}//end withoutUnreadable()
 
 	/**
 	 * Strip write-only properties from outgoing object data.
@@ -406,45 +299,8 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 */
 	#[\Override]
 	public function stripWriteOnlyProperties(Schema $schema, array $object): array {
-		$hasProperties = $schema->hasWriteOnlyProperties();
-		$paths = $schema->getWriteOnlyPaths();
-
-		if ($hasProperties === false && empty($paths) === true) {
-			return $object;
-		}
-
-		if ($hasProperties === true) {
-			$object = $this->stripWriteOnlyTopLevel(schema: $schema, object: $object);
-		}
-
-		foreach ($paths as $path) {
-			$object = $this->paths->strip(path: $path, object: $object);
-		}
-
-		return $this->paths->withoutFlatPathsUnder(object: $object, roots: array_merge($schema->getWriteOnlyProperties(), $paths));
+		return $this->readFilter->stripWriteOnlyProperties(schema: $schema, object: $object);
 	}//end stripWriteOnlyProperties()
-
-	/**
-	 * Remove the top-level `writeOnly: true` properties from outgoing object data.
-	 *
-	 * @param Schema $schema Schema containing property definitions
-	 * @param array  $object Object data to filter
-	 *
-	 * @return array Object data without its write-only properties
-	 */
-	private function stripWriteOnlyTopLevel(Schema $schema, array $object): array {
-		foreach ($schema->getWriteOnlyProperties() as $propertyName) {
-			if (array_key_exists($propertyName, $object) === true) {
-				unset($object[$propertyName]);
-				$this->logger->debug(
-					message: '[PropertyRbacHandler] Stripped write-only property',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'property' => $propertyName]
-				);
-			}
-		}
-
-		return $object;
-	}//end stripWriteOnlyTopLevel()
 
 	/**
 	 * Collect the declared write-only locations that an incoming update payload OMITS.
@@ -542,37 +398,13 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		$omitted = [];
 		foreach (array_keys((new PropertyAuthorization())->all(properties: $update->schema->getProperties())) as $propertyName) {
 			$propertyName = (string) $propertyName;
-			if ($this->carriesForward(update: $update, property: $propertyName) === true) {
+			if ($this->writeChecks->carriesForward(update: $update, property: $propertyName) === true) {
 				$omitted[] = $propertyName;
 			}
 		}
 
 		return $omitted;
 	}//end collectOmittedProtectedProperties()
-
-	/**
-	 * Whether a stored property the payload omits is one the writer may not read, or may not update.
-	 *
-	 * @param ProtectedCarryForward $update   The schema, the incoming payload and the stored object.
-	 * @param string                $property The protected property.
-	 *
-	 * @return bool True when its omission must be carried forward.
-	 */
-	private function carriesForward(ProtectedCarryForward $update, string $property): bool {
-		$stored = $update->stored;
-		if (array_key_exists($property, $update->incoming) === true || array_key_exists($property, $stored) === false) {
-			return false;
-		}
-
-		return $this->canReadProperty(
-			property: new SchemaProperty(schema: $update->schema, name: $property),
-			request: new PropertyAccessRequest(object: $stored)
-		) === false
-			|| $this->canUpdateProperty(
-				property: new SchemaProperty(schema: $update->schema, name: $property),
-				request: new PropertyAccessRequest(object: $stored)
-			) === false;
-	}//end carriesForward()
 
 	/**
 	 * Carry stored write-only values forward onto an update payload that omitted them.
@@ -653,14 +485,14 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		// sentence for a field the user can see and normally edit.
 		// StateFieldRuleListener refuses that one with 422 naming the field and
 		// the state, which is what the requirement's scenario reads.
-		$unauthorizedProps = $this->stateHiddenWrites(write: $write);
+		$unauthorizedProps = $this->writeChecks->stateHiddenWrites(write: $write);
 
 		// An admin, or a schema without property-level authorization, has no further restrictions.
 		if ($this->isAdmin() === true || (new PropertyAuthorization())->hasAny(properties: $write->schema->getProperties()) === false) {
 			return $unauthorizedProps;
 		}
 
-		$refused = $this->refusedWrites(write: $write);
+		$refused = $this->writeChecks->refusedWrites(write: $write);
 
 		return array_values(array_unique([...$unauthorizedProps, ...$refused]));
 	}//end getUnauthorizedProperties()
@@ -687,56 +519,6 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	}//end unauthorizedWrites()
 
 	/**
-	 * The submitted governed properties the user may not write.
-	 *
-	 * @param PropertyWriteCheck $write The schema, the stored object with the create flag, and the incoming data.
-	 *
-	 * @return array<int, int|string> The refused property names, in schema order
-	 */
-	private function refusedWrites(PropertyWriteCheck $write): array {
-		$refused = [];
-		// Check each incoming property that has authorization rules; only submitted ones.
-		foreach (array_keys((new PropertyAuthorization())->all(properties: $write->schema->getProperties())) as $name) {
-			if (array_key_exists($name, $write->incoming) === true
-				&& $this->refusesChange(write: $write, property: $name) === true
-			) {
-				$refused[] = $name;
-			}
-		}
-
-		return $refused;
-	}//end refusedWrites()
-
-	/**
-	 * Whether the user may not write a submitted value to one property.
-	 *
-	 * @param PropertyWriteCheck $write    The schema, the stored object with the create flag, and the incoming data.
-	 * @param int|string         $property The submitted property.
-	 *
-	 * @return bool True when the write is refused
-	 */
-	private function refusesChange(PropertyWriteCheck $write, int|string $property): bool {
-		$request = $write->request;
-
-		// Skip authorization check if the value hasn't actually changed.
-		// This allows PATCH operations to include unchanged protected fields
-		// without triggering authorization errors. Kept by decision (#1795, 8 Dec
-		// 2026): resubmitting the stored value is no write, so it is neither
-		// refused nor audited (auth-system, unchanged protected values).
-		if ($request->isCreate === false
-			&& array_key_exists($property, $request->object) === true
-			&& $write->incoming[$property] === $request->object[$property]
-		) {
-			return false;
-		}
-
-		return $this->canUpdateProperty(
-			property: new SchemaProperty(schema: $write->schema, name: $property),
-			request: new PropertyAccessRequest(object: $request->object, isCreate: $request->isCreate)
-		) === false;
-	}//end refusesChange()
-
-	/**
 	 * The lifecycle state's field rules for one object, already decided.
 	 *
 	 * The render path publishes these as `@self.fieldRules`. It asks through
@@ -757,70 +539,6 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	}//end stateFieldRulesFor()
 
 	/**
-	 * Remove the properties the object's lifecycle state hides.
-	 *
-	 * The state is read off the object's own data, so one call answers for
-	 * whichever state it is in. A schema with no `states` block resolves to
-	 * nothing and the object is returned untouched, which is why this costs
-	 * a map lookup on every render rather than a rule walk.
-	 *
-	 * @param Schema $schema Schema containing the lifecycle annotation
-	 * @param array $object Object data to filter
-	 *
-	 * @return array Object data with state-hidden properties removed
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md
-	 */
-	private function stripStateHiddenProperties(Schema $schema, array $object): array {
-		$rules = $this->rules->stateFieldRules->resolve(schema: $schema, data: $object);
-		foreach ($rules->getHidden() as $property) {
-			if (array_key_exists($property, $object) === false) {
-				continue;
-			}
-
-			unset($object[$property]);
-			$this->logger->debug(
-				message: '[PropertyRbacHandler] Filtered property hidden by lifecycle state',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'property' => $property, 'state' => $rules->getState()]
-			);
-		}
-
-		return $object;
-	}//end stripStateHiddenProperties()
-
-	/**
-	 * The incoming properties the object's current lifecycle state hides.
-	 *
-	 * Only `hidden` answers here. `readOnly` and `required` are refusals ABOUT
-	 * the write rather than about a property the caller may not touch, and both
-	 * name the state in their message, so both live in StateFieldRuleListener.
-	 *
-	 * @param PropertyWriteCheck $write The schema, the stored object and the incoming data.
-	 *
-	 * @return array Array of property names the state hides
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md
-	 */
-	private function stateHiddenWrites(PropertyWriteCheck $write): array {
-		$object = $write->request->object;
-		$incomingData = $write->incoming;
-		$source = $object;
-		if ($source === []) {
-			$source = $incomingData;
-		}
-
-		$hidden = $this->rules->stateFieldRules->resolve(schema: $write->schema, data: $source)->getHidden();
-
-		// Resubmitting the stored value is not a change, exactly as the
-		// property-authorization loop below allows, so a PATCH may carry
-		// the whole object back without tripping over its frozen fields.
-		$changed = static fn ($property): bool => array_key_exists($property, $incomingData) === true
-			&& ($object[$property] ?? null) !== $incomingData[$property];
-
-		return array_values(array_filter($hidden, $changed));
-	}//end stateHiddenWrites()
-
-	/**
 	 * Every property of the schema that declares an authorization block, by name.
 	 *
 	 * @param Schema $schema The schema whose properties are read.
@@ -835,189 +553,15 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	}//end propertyAuthorizations()
 
 	/**
-	 * A property's authorization block, by action; empty when none is defined,
-	 * in which case the property follows the object-level rules.
-	 *
-	 * @param Schema $schema   Schema containing property definition
-	 * @param string $property Property name
-	 *
-	 * @return array<string, mixed> Rules per action.
-	 */
-	private function actionRules(Schema $schema, string $property): array {
-		return (new PropertyAuthorization())->forProperty(properties: $schema->getProperties(), propertyName: $property) ?? [];
-	}//end actionRules()
-
-	/**
-	 * Check if the current user has access under a property's rules for one action
-	 *
-	 * @param mixed                 $rules   The rules for the action; empty means no opinion.
-	 * @param PropertyAccessRequest $request The object and create flag.
-	 *
-	 * @return bool True if user has access
-	 */
-	private function checkPropertyAccess(mixed $rules, PropertyAccessRequest $request): bool {
-
-		// 🔴 "ACCESSIBLE" WAS THE WRONG WORD, AND IT READ AS A FAIL-OPEN.
-		//
-		// This returns true meaning "this layer has no opinion", NOT "anyone may
-		// do it". A property block is a NARROWING on top of the object cascade,
-		// so an action it does not name falls through to the object's own rules,
-		// which still have to pass. The schema cascade is the opposite kind of
-		// declaration: it is the last word, so `MagicRbacHandler::hasPermission()`
-		// returns FALSE on an empty list, denied, because there is nothing left
-		// to fall through to.
-		//
-		// 🔑 SO THE SAME LITERAL MEANS DIFFERENT THINGS IN THE TWO LAYERS, AND
-		// THAT IS CORRECT RATHER THAN A BUG TO HARMONISE. Making this one
-		// fail-closed would not tighten a leak; it would make every action a
-		// property block does not name UNWRITABLE, and measured across the
-		// installed fleet on 2026-09-18 there are 8 property-level blocks and
-		// ALL 8 ARE PARTIAL. Not one names all four actions. A naive
-		// harmonisation would break every one of them, in decidiq and stackiq.
-		//
-		// 🔴 WHAT IS GENUINELY SHARP HERE, and is NOT fixed by this comment: a
-		// property that restricts `read` and says nothing about `update` can be
-		// WRITTEN by anyone who may write the object, including somebody who may
-		// not read it. `stackiq organization.contactpersonen` is exactly that
-		// shape today. That is a blind write, not a disclosure, so it is left as
-		// a declaration each schema author must make deliberately rather than
-		// something this layer guesses at.
-		if (empty($rules) === true) {
-			return true;
-		}
-
-		$request = $this->forCurrentUser(request: $request);
-
-		// Admin users bypass all checks.
-		if ($request->isAdmin() === true) {
-			return true;
-		}
-
-		foreach ($rules as $rule) {
-			if ($this->checkRule(rule: $rule, request: $request) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end checkPropertyAccess()
-
-	/**
-	 * The request for the user of this session.
-	 *
-	 * @param PropertyAccessRequest $request The object and create flag.
-	 *
-	 * @return PropertyAccessRequest The request with the user, their groups and Nextcloud's administrator verdict
-	 *
-	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
-	 */
-	private function forCurrentUser(PropertyAccessRequest $request): PropertyAccessRequest {
-		$user = $this->caller->userSession->getUser();
-		$userGroups = [];
-		if ($user !== null) {
-			$userGroups = $this->caller->groupManager->getUserGroupIds($user);
-		}
-
-		return $request->withUser(
-			userId: $user?->getUID(),
-			userGroups: $userGroups,
-			administrator: AdministratorCheck::isAdministrator(groupManager: $this->caller->groupManager, user: $user)
-		);
-	}//end forCurrentUser()
-
-	/**
-	 * Check if a single rule grants access
-	 *
-	 * @param mixed                 $rule    Authorization rule
-	 * @param PropertyAccessRequest $request The user, object and create flag
-	 *
-	 * @return bool True if rule grants access
-	 */
-	private function checkRule(mixed $rule, PropertyAccessRequest $request): bool {
-		// Simple rule: just a group name string.
-		if (is_string($rule) === true) {
-			return $request->qualifiesFor(group: $rule);
-		}
-
-		// Conditional rule: object with 'group' and optional 'match'.
-		if (is_array($rule) === true && isset($rule['group']) === true) {
-			return $this->checkConditionalRule(rule: $rule, request: $request);
-		}
-
-		// Invalid rule format.
-		$this->logger->warning(
-			message: '[PropertyRbacHandler] Invalid rule format',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'rule' => $rule]
-		);
-		return false;
-	}//end checkRule()
-
-	/**
-	 * Check a conditional rule with match criteria
-	 *
-	 * @param array                 $rule    Rule with 'group' and optional 'match'
-	 * @param PropertyAccessRequest $request The user, object and create flag
-	 *
-	 * @return bool True if rule grants access
-	 */
-	private function checkConditionalRule(array $rule, PropertyAccessRequest $request): bool {
-		$group = $rule['group'];
-		$match = $rule['match'] ?? null;
-
-		// If user doesn't qualify for the group, this rule doesn't apply.
-		if ($request->qualifiesFor(group: $group) === false) {
-			return false;
-		}
-
-		// If no match conditions, user has access via this rule.
-		if ($match === null || empty($match) === true) {
-			return true;
-		}
-
-		return $this->objectMatches(match: $match, request: $request);
-	}//end checkConditionalRule()
-
-	/**
-	 * Whether the object meets a rule's match conditions.
-	 *
-	 * @param mixed                 $match   The rule's non-empty match conditions
-	 * @param PropertyAccessRequest $request The user, object and create flag
-	 *
-	 * @return bool True if the conditions hold
-	 */
-	private function objectMatches(mixed $match, PropertyAccessRequest $request): bool {
-		// For creates, skip organisation matching since there's no existing object.
-		// Other match conditions still apply.
-		if ($request->isCreate === true) {
-			$match = $this->rules->conditionMatcher->filterOrganisationMatchForCreate(match: $match);
-			if (empty($match) === true) {
-				return true;
-			}
-		}
-
-		// Check if object matches all conditions.
-		return $this->rules->conditionMatcher->objectMatchesConditions(object: $request->object, match: $match);
-	}//end objectMatches()
-
-	/**
 	 * Check if current user is admin
 	 *
 	 * @return bool True if user is in admin group
 	 *
 	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	#[\Override]
 	public function isAdmin(): bool {
-		$user = $this->caller->userSession->getUser();
-		if ($user === null) {
-			return false;
-		}
-
-		return AdministratorCheck::isAdministrator(groupManager: $this->caller->groupManager, user: $user);
+		return $this->ruleCheck->isAdmin();
 	}//end isAdmin()
 
 	/**
