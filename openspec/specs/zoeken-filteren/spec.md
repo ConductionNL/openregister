@@ -1144,6 +1144,7 @@ The search system MUST operate exclusively on the database (Magic-Tables) backen
 - **WHEN** the save completes
 - **THEN** the object MUST be persisted to its magic table only
 - **AND** no external search index call (`indexObject`/`bulkIndexObjects`) MUST occur, because none exists
+- @e2e exclude covered by tests/Unit/Search/DatabaseOnlySearchTest.php::testNoClassDeclaresAnExternalIndexingStep (phpunit)
 
 #### Scenario: Search backend report names the database
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -1160,6 +1161,7 @@ Matching terms in search results MUST be visually highlightable. The database ba
 - **WHEN** search results are returned
 - **THEN** the `_highlights` field MUST be absent or empty
 - **AND** the frontend MUST perform client-side highlighting using the `_search` term from the query
+- @e2e exclude covered by tests/Unit/Search/DatabaseOnlySearchTest.php::testNothingEmitsAHighlightsKey (phpunit)
 
 #### Scenario: Multiple field highlighting
 - **GIVEN** a search term matches in both `title` and `description` of an object
@@ -1519,6 +1521,7 @@ The system MUST recognise a `searchable: true` boolean on schema string properti
 - **THEN** no trgm index MUST be created (the `gin_trgm_ops` operator class doesn't exist on MariaDB)
 - **AND** table creation MUST succeed without error
 - **AND** `_search` over that property MUST continue to work via the existing `ILIKE`/`CAST` path already used on non-Postgres platforms
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperSearchableIndexTest.php::testSearchableIsNoOpOnMariaDb and tests/Unit/Db/MagicMapper/SearchLeafNullSafeMatchTest.php::testMysqlPlainMatchCastsTheBareColumn (phpunit)
 
 ### Requirement: The object query filters on values a record used to hold (REQ-SHD-001)
 
