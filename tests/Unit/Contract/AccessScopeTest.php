@@ -17,7 +17,7 @@ declare(strict_types=1);
  * @link https://OpenRegister.app
  */
 
-namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Value;
+namespace OCA\OpenRegister\Tests\Unit\Contract;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Objects\BulkObjectsInterface;
@@ -30,7 +30,11 @@ use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectRenderingInterface;
 use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectSearchInterface;
 use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Objects\ScopedObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\AccessScope;
+use OCA\OpenRegister\Contract\AccessScope;
+use OCA\OpenRegister\Contract\ObjectScopingInterface as PublishedObjectScopingInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Contract\ScopedObjectServiceInterface;
+use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -126,4 +130,44 @@ class AccessScopeTest extends TestCase {
 		$this->assertInstanceOf(ReflectionNamedType::class, $param);
 		$this->assertSame(AccessScope::class, $param->getName());
 	}//end testTheObjectOperationsHandOutTheScopedTwin()
+	/**
+	 * Every flagged call of the published contract has a scoped twin on the published scoped contract.
+	 *
+	 * A consuming app types against {@see ObjectServiceInterface}, so its call
+	 * sites move only when the published side has the twin too.
+	 *
+	 * @return void
+	 */
+	public function testEveryFlaggedPublishedCallHasAPublishedScopedTwin(): void {
+		$flags   = ['_rbac', '_multitenancy', '_retentionSweep'];
+		$scoped  = new ReflectionClass(ScopedObjectServiceInterface::class);
+		$checked = 0;
+		foreach ((new ReflectionClass(ObjectServiceInterface::class))->getMethods() as $method) {
+			$names = array_map(static fn ($param) => $param->getName(), $method->getParameters());
+			if (in_array('_rbac', $names, true) === false) {
+				continue;
+			}
+
+			$label = ObjectServiceInterface::class.'::'.$method->getName();
+			$this->assertTrue($scoped->hasMethod($method->getName()), $label.' has no published scoped twin');
+			$twin = array_map(static fn ($param) => $param->getName(), $scoped->getMethod($method->getName())->getParameters());
+			$this->assertSame(array_values(array_diff($names, $flags)), $twin, $label);
+			$checked++;
+		}
+
+		$this->assertSame(count($scoped->getMethods()), $checked, 'the published scoped contract has a method without a flagged namesake');
+	}//end testEveryFlaggedPublishedCallHasAPublishedScopedTwin()
+
+	/**
+	 * ObjectService hands the published scoped contract out, and the Kernel twin is that contract.
+	 *
+	 * @return void
+	 */
+	public function testObjectServicePublishesWithScope(): void {
+		$this->assertTrue(is_subclass_of(ObjectService::class, PublishedObjectScopingInterface::class));
+		$this->assertTrue(is_subclass_of(ScopedObjectOperationsInterface::class, ScopedObjectServiceInterface::class));
+		$type = (new ReflectionMethod(PublishedObjectScopingInterface::class, 'withScope'))->getReturnType();
+		$this->assertInstanceOf(ReflectionNamedType::class, $type);
+		$this->assertSame(ScopedObjectServiceInterface::class, $type->getName());
+	}//end testObjectServicePublishesWithScope()
 }//end class

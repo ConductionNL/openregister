@@ -38,6 +38,7 @@ class ContractIsALeafTest extends TestCase {
 	 * @var array<int, string>
 	 */
 	private const PUBLISHED = [
+		'AccessScope.php',
 		'ActingAgentContextInterface.php',
 		'BulkBatchDefaults.php',
 		'BulkSaveOptions.php',
@@ -53,6 +54,7 @@ class ContractIsALeafTest extends TestCase {
 		'ObjectFindTarget.php',
 		'ObjectPatch.php',
 		'ObjectSaveOptions.php',
+		'ObjectScopingInterface.php',
 		'ObjectSelection.php',
 		'ObjectServiceInterface.php',
 		'ObjectTaskFields.php',
@@ -65,6 +67,7 @@ class ContractIsALeafTest extends TestCase {
 		'ReplyThreadResolutionInterface.php',
 		'SaveActor.php',
 		'SavePolicy.php',
+		'ScopedObjectServiceInterface.php',
 		'SearchOptions.php',
 		'ToolInvocationRecorderInterface.php',
 		'UnlockRequest.php',
@@ -86,6 +89,9 @@ class ContractIsALeafTest extends TestCase {
 		'Objects/ObjectRenderingInterface.php',
 		'Objects/ObjectValidationInterface.php',
 		'Objects/ObjectWriterInterface.php',
+		// The flag-free twins of the roles above (contract-flag-args): they leave with them.
+		'Objects/ScopedObjectReadsInterface.php',
+		'Objects/ScopedObjectWritesInterface.php',
 	];
 
 	/**

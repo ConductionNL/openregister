@@ -47,7 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\AccessScope;
+use OCA\OpenRegister\Contract\AccessScope;
 use OCA\OpenRegister\Kernel\Contracts\Objects\ScopedObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\ScopedObjectOperations;
 use OCA\OpenRegister\Contract\BulkSaveOptions as PublishedBulkSaveOptions;

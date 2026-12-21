@@ -26,13 +26,13 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Objects\ScopedObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Contract\BulkSaveOptions;
+use OCA\OpenRegister\Contract\ObjectDeletion;
+use OCA\OpenRegister\Contract\ObjectPatch;
+use OCA\OpenRegister\Contract\ObjectSaveOptions;
 
 /**
- * Object reads and writes that apply the checks of one {@see \OCA\OpenRegister\Kernel\Contracts\Value\AccessScope}.
+ * Object reads and writes that apply the checks of one {@see \OCA\OpenRegister\Contract\AccessScope}.
  *
  * What ObjectService::withScope() returns. The reads come from
  * {@see ScopedObjectReads}; the writes go to the flagged object contract

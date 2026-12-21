@@ -29,10 +29,10 @@ use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Contract\ObjectFindOptions;
 
 /**
- * Object reads bound to one {@see \OCA\OpenRegister\Kernel\Contracts\Value\AccessScope}.
+ * Object reads bound to one {@see \OCA\OpenRegister\Contract\AccessScope}.
  *
  * Got from {@see ObjectScopingInterface::withScope()}. The same reads as the object
  * contracts, without the `bool $_rbac, bool $_multitenancy` pair: the scope decides.

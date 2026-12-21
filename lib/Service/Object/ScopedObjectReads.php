@@ -31,8 +31,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Objects\ScopedObjectReadsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
-use OCA\OpenRegister\Kernel\Contracts\Value\AccessScope;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Contract\AccessScope;
+use OCA\OpenRegister\Contract\ObjectFindOptions;
 
 /**
  * Object reads that apply the checks of one {@see AccessScope}.

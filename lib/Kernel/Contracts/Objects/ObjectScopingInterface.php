@@ -24,7 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Objects;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\AccessScope;
+use OCA\OpenRegister\Contract\AccessScope;
+use OCA\OpenRegister\Contract\ObjectScopingInterface as PublishedObjectScopingInterface;
 
 /**
  * Binds the object operations to one access scope.
@@ -33,11 +34,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\AccessScope;
  * `$objects->find($id, _rbac: false, _multitenancy: false)`. The flagged
  * signatures stay until every app has moved, then go in one release.
  *
- * A role of {@see \OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface}, which extends it.
+ * The Kernel side of {@see PublishedObjectScopingInterface}, narrowing its
+ * return to the Kernel scoped operations. A role of {@see \OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface}, which extends it.
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
-interface ObjectScopingInterface
+interface ObjectScopingInterface extends PublishedObjectScopingInterface
 {
 
     /**

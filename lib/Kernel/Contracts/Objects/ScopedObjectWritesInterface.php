@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Objects;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Contract\BulkSaveOptions;
+use OCA\OpenRegister\Contract\ObjectDeletion;
+use OCA\OpenRegister\Contract\ObjectPatch;
+use OCA\OpenRegister\Contract\ObjectSaveOptions;
 
 /**
- * Object writes bound to one {@see \OCA\OpenRegister\Kernel\Contracts\Value\AccessScope}.
+ * Object writes bound to one {@see \OCA\OpenRegister\Contract\AccessScope}.
  *
  * Got from {@see ObjectScopingInterface::withScope()}. The same writes as the object
  * contracts, without the `bool $_rbac, bool $_multitenancy` pair: the scope decides.

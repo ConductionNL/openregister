@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Kernel
- * @package  OCA\OpenRegister\Kernel\Contracts\Value
+ * @category Contract
+ * @package  OCA\OpenRegister\Contract
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Kernel\Contracts\Value;
+namespace OCA\OpenRegister\Contract;
 
 /**
  * Which access checks an object read or write applies.

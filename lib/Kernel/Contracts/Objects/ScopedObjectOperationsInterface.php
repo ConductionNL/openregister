@@ -24,14 +24,17 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Objects;
 
+use OCA\OpenRegister\Contract\ScopedObjectServiceInterface;
+
 /**
- * Object reads and writes bound to one {@see \OCA\OpenRegister\Kernel\Contracts\Value\AccessScope}.
+ * Object reads and writes bound to one {@see \OCA\OpenRegister\Contract\AccessScope}.
  *
  * What {@see ObjectScopingInterface::withScope()} returns. A caller that needs one
- * role types against that role, not against this union.
+ * role types against that role, not against this union. A consuming app types
+ * against the published {@see ScopedObjectServiceInterface}.
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
-interface ScopedObjectOperationsInterface extends ScopedObjectReadsInterface, ScopedObjectWritesInterface
+interface ScopedObjectOperationsInterface extends ScopedObjectReadsInterface, ScopedObjectWritesInterface, ScopedObjectServiceInterface
 {
 }//end interface
