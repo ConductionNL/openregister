@@ -5472,6 +5472,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Configuration/ConfigurationTransferHandlers[.]php$'
         - type: directory
+          value: 'lib/Service/Configuration/ConfiguredAppVersions[.]php$'
+        - type: directory
           value: 'lib/Service/Configuration/DescriptorConfigIds[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/DescriptorConfigIdsInterface[.]php$'
@@ -5548,6 +5550,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Configuration/ImportedConfigurationUpdate[.]php$'
         - type: directory
+          value: 'lib/Service/Configuration/ImportedEntityIds[.]php$'
+        - type: directory
           value: 'lib/Service/Configuration/ImportedSchemaChangeLog[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/ImportedSchemaComparison[.]php$'
@@ -5589,6 +5593,8 @@ deptrac:
           value: 'lib/Service/Configuration/RegisterBundles[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/RejectedSchemaReport[.]php$'
+        - type: directory
+          value: 'lib/Service/Configuration/RemoteConfigurationVersion[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/RepositoryApiCall[.]php$'
         - type: directory
