@@ -3711,6 +3711,7 @@ Service/SharedSchemaDedupeService.php,225,Service,Configuration,Configuration/Se
 Service/Sharing/AccessLinkActs.php,36,Service,Access,Access/Service/Sharing/AccessLinkActs.php,1,,Core
 Service/Sharing/AccessLinkMintGuard.php,85,Service,Access,Access/Service/Sharing/AccessLinkMintGuard.php,0,,Core
 Service/Sharing/AccessLinkService.php,266,Service,Access,Access/Service/Sharing/AccessLinkService.php,1,,Core
+Service/Sharing/AccessLinkTermsValidator.php,263,Service,Access,Access/Service/Sharing/AccessLinkTermsValidator.php,0,,Core
 Service/Sharing/AccessLinkManagementInterface.php,,Service,,,,,Core
 Service/Sharing/AccessLinkReaderInterface.php,,Service,,,,,Core
 Service/Sharing/AccessLinkUsageInterface.php,,Service,,,,,Core

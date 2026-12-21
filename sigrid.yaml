@@ -1959,6 +1959,7 @@ components:
       - ".*/lib/Service/Sharing/AccessLinkSubject[.]php"
       - ".*/lib/Service/Sharing/AccessLinkSubjectLinks[.]php"
       - ".*/lib/Service/Sharing/AccessLinkTerms[.]php"
+      - ".*/lib/Service/Sharing/AccessLinkTermsValidator[.]php"
       - ".*/lib/Service/Sharing/AccessLinkUsageInterface[.]php"
       - ".*/lib/Service/Sharing/AccessLinkUseLog[.]php"
       - ".*/lib/Service/Sharing/AccessLinkViewReaders[.]php"
