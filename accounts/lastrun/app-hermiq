@@ -1,1 +1,1 @@
-app-hermiq: 2026-12-21T17:36:49Z rn-1 sonnet hermiq#2531 two units split
+2026-12-21T18:55:20Z cc-8 goal 4: hermiq#2532 (4 units: ReportSubscriptionJob::sendIfDue, BackupTask::run, GraphExtract::execute, LearnerSignalRegister::slugOrReason; 2 gap tests)
