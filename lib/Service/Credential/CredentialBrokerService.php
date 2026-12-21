@@ -832,6 +832,79 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	}//end resolveInjectableFields()
 
 	/**
+	 * Check an inbound HMAC against the secret held under a credential; the secret never leaves this method.
+	 *
+	 * Runs Guard 1 (access) and Guard 2 (allowed app) with the check's acting user as the
+	 * identity and any user session ignored, exactly as {@see requestForBackgroundUser()}.
+	 * Only an inject-only credential is used; a token set, a client secret and a proxy
+	 * credential answer false. Every check writes one audit line with the credential, the
+	 * app, the acting user and the result, never the secret. Not HTTP-routed and not on
+	 * {@see CredentialBrokerInterface}: its caller is OpenRegister's own webhook trigger.
+	 *
+	 * @param HmacCheck $check The credential, app, acting user and the signature to check.
+	 *
+	 * @return bool True only when the signature matches; false on a mismatch and on every refusal.
+	 *
+	 * @spec openspec/changes/credential-broker-webhook-verification/specs/credential-broker/spec.md#requirement-the-broker-verifies-an-inbound-hmac-without-the-secret-leaving-openregister
+	 */
+	public function verifyHmac(HmacCheck $check): bool {
+		$previous = $this->ignoreSession;
+		$this->ignoreSession = true;
+		try {
+			$result = $this->hmacResult(check: $check);
+		} catch (Throwable $e) {
+			$result = 'refused: ' . get_class($e);
+		} finally {
+			$this->ignoreSession = $previous;
+		}
+
+		$this->outbound->logger->info(
+			'[CredentialBroker] hmac verification',
+			[
+				'credential' => $check->credentialId,
+				'app'        => $check->appId,
+				'actingUser' => $check->actingUserId,
+				'result'     => $result,
+			]
+		);
+
+		return $result === 'valid';
+	}//end verifyHmac()
+
+	/**
+	 * The outcome of one HMAC check behind the access and allowed-app guards.
+	 *
+	 * @param HmacCheck $check The check.
+	 *
+	 * @return string `valid`, `invalid` or the refusal.
+	 *
+	 * @throws CredentialAccessDeniedException When a guard refuses.
+	 */
+	private function hmacResult(HmacCheck $check): string {
+		if (trim($check->actingUserId) === '') {
+			$this->deny(reason: 'an HMAC check must name the identity it acts as', credentialId: $check->credentialId);
+		}
+
+		$credential = $this->loadAdmittedCredential(
+			ask: new CredentialAdmissionRequest(credentialId: $check->credentialId, actingUserId: $check->actingUserId)
+		);
+		$data = $credential->jsonSerialize();
+		$this->assertAppAllowed(data: $data, appId: $check->appId, credentialId: $check->credentialId);
+
+		$provider = $this->resolveProvider(data: $data, credentialId: $check->credentialId);
+		if ($this->isInjectOnly(provider: $provider) === false || $this->secretStaysInside(kind: $this->kindOf(provider: $provider)) === true) {
+			return 'refused: not an inject-only credential';
+		}
+
+		$stored = $this->storedSecret(data: $data, credentialId: $check->credentialId);
+		if ($stored !== null && $check->signature->matches(stored: $stored) === true) {
+			return 'valid';
+		}
+
+		return 'invalid';
+	}//end hmacResult()
+
+	/**
 	 * Whether a credential answers the single `key` field: a single-value store, an outside
 	 * credential, or a GitHub App credential (which answers its minted token, never the key document).
 	 *

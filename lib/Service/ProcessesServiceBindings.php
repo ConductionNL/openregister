@@ -145,6 +145,8 @@ use OCA\OpenRegister\Service\Flow\FlowTaskBridgeInterface;
 use OCA\OpenRegister\Service\Flow\FlowTenantMembership;
 use OCA\OpenRegister\Service\Flow\FlowTenantMembershipInterface;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
+use OCA\OpenRegister\Service\Flow\FlowWebhookAddresses;
+use OCA\OpenRegister\Service\Flow\FlowWebhookAddressInterface;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndexInterface;
 use OCA\OpenRegister\Service\Flow\FlowTriggerService;
 use OCA\OpenRegister\Service\Flow\FlowTriggerServiceInterface;
@@ -449,6 +451,7 @@ final class ProcessesServiceBindings {
 		FlowTimerSweepInterface::class                   => FlowTimerSweep::class,
 		FlowTriggerValidatorInterface::class             => FlowTriggerValidator::class,
 		FlowVersionServiceInterface::class               => FlowVersionService::class,
+		FlowWebhookAddressInterface::class               => FlowWebhookAddresses::class,
 		FormDefinitionResolverInterface::class           => FormDefinitionResolver::class,
 		FormDestinationValidatorInterface::class         => FormDestinationValidator::class,
 		FormIdempotencyStoreInterface::class             => FormIdempotencyStore::class,

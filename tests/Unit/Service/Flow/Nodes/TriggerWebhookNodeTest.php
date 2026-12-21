@@ -47,7 +47,10 @@ class TriggerWebhookNodeTest extends TestCase {
 
 	public function testItIsTheWebhookTriggerType(): void {
 		$this->assertSame('openregister.trigger-webhook', $this->node()->getId());
-		$this->assertSame(['runAs', 'token', 'rotateSecret', 'authentication', 'response'], $this->node()->configKeys());
+		$this->assertSame(
+			['runAs', 'token', 'rotateSecret', 'authentication', 'response', 'verification', 'deliveryId', 'challenge'],
+			$this->node()->configKeys()
+		);
 	}//end testItIsTheWebhookTriggerType()
 
 	public function testAnExistingActingIdentityIsAccepted(): void {
@@ -72,8 +75,25 @@ class TriggerWebhookNodeTest extends TestCase {
 	public function testTheFormNeverAsksForTheSecret(): void {
 		$keys = array_column($this->node()->configForm(), 'key');
 
-		$this->assertSame(['runAs', 'authentication', 'rotateSecret'], $keys);
+		$this->assertSame(['runAs', 'authentication', 'rotateSecret', 'verification', 'deliveryId', 'challenge'], $keys);
 	}//end testTheFormNeverAsksForTheSecret()
+
+	public function testAProfileTriggerNeedsAWellFormedProfile(): void {
+		$profile = ['credentialRef' => 'cred-1', 'header' => 'X-Hub-Signature-256', 'prefix' => 'sha256='];
+		$this->node()->validateConfig(['runAs' => 'betalingen', 'authentication' => 'profile', 'verification' => $profile]);
+		$this->node()->validateConfig(['runAs' => 'betalingen', 'authentication' => 'profile', 'verification' => json_encode($profile)]);
+		$this->addToAssertionCount(2);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('"verification" object');
+		$this->node()->validateConfig(['runAs' => 'betalingen', 'authentication' => 'profile']);
+	}//end testAProfileTriggerNeedsAWellFormedProfile()
+
+	public function testAMalformedChallengeIsRefusedAtSave(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('"challenge" must name its "queryParam"');
+		$this->node()->validateConfig(['runAs' => 'betalingen', 'challenge' => ['pattern' => '[a-z]+']]);
+	}//end testAMalformedChallengeIsRefusedAtSave()
 
 	public function testEachDeclaredMethodIsAccepted(): void {
 		foreach (['signature', 'secret', 'none', ''] as $method) {

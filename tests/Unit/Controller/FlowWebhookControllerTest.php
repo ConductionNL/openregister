@@ -19,6 +19,8 @@ use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowWebhookSecrets;
 use OCA\OpenRegister\Service\Flow\IncomingRequestParts;
+use OCA\OpenRegister\Service\Flow\WebhookProfileVerifier;
+use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http;
 use OCP\ICache;
 use OCA\OpenRegister\Kernel\Contracts\IdempotentAnswerStoreInterface;
@@ -123,6 +125,20 @@ class FlowWebhookControllerTest extends TestCase {
 	 */
 	private bool $distributed = false;
 
+	/**
+	 * The profile verifier, or null when none is wired.
+	 *
+	 * @var WebhookProfileVerifier|null
+	 */
+	private ?WebhookProfileVerifier $verifier = null;
+
+	/**
+	 * The call's query parameters.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $query = ['expand' => 'owner'];
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->headers = [];
@@ -135,6 +151,8 @@ class FlowWebhookControllerTest extends TestCase {
 		$this->deliveries = null;
 		$this->distributed = false;
 		$this->nodes = null;
+		$this->verifier = null;
+		$this->query = ['expand' => 'owner'];
 	}//end setUp()
 
 	/**
@@ -182,7 +200,7 @@ class FlowWebhookControllerTest extends TestCase {
 
 		$parts = $this->createMock(IncomingRequestParts::class);
 		$parts->method('httpMethod')->willReturn('POST');
-		$parts->method('query')->willReturn(['expand' => 'owner']);
+		$parts->method('query')->willReturnCallback(fn (): array => $this->query);
 		$parts->method('headers')->willReturnCallback(
 			fn (): array => (array_change_key_case($this->headers, CASE_LOWER) + ['content-type' => 'application/json'])
 		);
@@ -193,7 +211,7 @@ class FlowWebhookControllerTest extends TestCase {
 			new \OCA\OpenRegister\Controller\Support\FlowWebhookControllerServices(
 				call: new \OCA\OpenRegister\Controller\Support\FlowWebhookCallReaders(body: $raw, parts: $parts),
 				deliveries: new \OCA\OpenRegister\Controller\Support\FlowWebhookDeliveryStores(caches: $caches, durable: $this->deliveries),
-				targets: new \OCA\OpenRegister\Controller\Support\FlowWebhookTargets(secrets: $secrets, flows: $flows),
+				targets: new \OCA\OpenRegister\Controller\Support\FlowWebhookTargets(secrets: $secrets, flows: $flows, verifier: $this->verifier),
 				running: new \OCA\OpenRegister\Controller\Support\FlowWebhookRunning(runs: $this->runs, logger: new NullLogger(), advancer: $this->advancer)
 			)
 		);
@@ -602,4 +620,92 @@ class FlowWebhookControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->receive(token: self::TOKEN)->getStatus());
 	}//end testASignatureTriggerWithoutAStoredSecretRejectsEvenAMatchingSignature()
+
+	public function testAProfileTriggerAdmitsWhatTheVerifierAdmitsAsTheRunAsIdentity(): void {
+		$this->config = ['authentication' => 'profile', 'verification' => ['credentialRef' => 'cred-1', 'header' => 'X-Sig']];
+		$this->headers = ['X-Sig' => 'abc'];
+		$verifier = $this->createMock(WebhookProfileVerifier::class);
+		$verifier->expects($this->once())->method('admits')->with(
+			$this->callback(static fn (array $c): bool => ($c['verification']['credentialRef'] ?? null) === 'cred-1'),
+			self::BODY,
+			$this->callback(static fn (array $h): bool => ($h['x-sig'] ?? null) === 'abc'),
+			'betalingen'
+		)->willReturn(true);
+		$this->verifier = $verifier;
+		$this->runs->expects($this->once())->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+
+		$this->assertSame(Http::STATUS_ACCEPTED, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testAProfileTriggerAdmitsWhatTheVerifierAdmitsAsTheRunAsIdentity()
+
+	public function testAProfileTriggerRefusesWhatTheVerifierRefuses(): void {
+		$this->config = ['authentication' => 'profile', 'verification' => ['credentialRef' => 'cred-1', 'header' => 'X-Sig']];
+		$this->sign();
+		$verifier = $this->createMock(WebhookProfileVerifier::class);
+		$verifier->method('admits')->willReturn(false);
+		$this->verifier = $verifier;
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testAProfileTriggerRefusesWhatTheVerifierRefuses()
+
+	public function testAProfileTriggerWithoutAVerifierRefuses(): void {
+		$this->config = ['authentication' => 'profile', 'verification' => ['credentialRef' => 'cred-1', 'header' => 'X-Sig']];
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testAProfileTriggerWithoutAVerifierRefuses()
+
+	public function testADeliveryIdFromTheBodyDropsARepeat(): void {
+		$body = '{"event": {"id": "E-77"}}';
+		$this->config = ['authentication' => 'none', 'deliveryId' => ['bodyPath' => 'event.id']];
+		$this->runs->expects($this->once())->method('queueRun')->with(
+			'flow-1',
+			$this->callback(static fn (FlowRunQueueOptions $o): bool => $o->context['webhook']['deliveryId'] === 'E-77')
+		)->willReturn(self::queued(uuid: 'R1'));
+
+		$first  = $this->controller(body: $body)->receive(token: self::TOKEN);
+		$second = $this->controller(body: $body)->receive(token: self::TOKEN);
+
+		$this->assertSame(['runId' => 'R1'], $first->getData());
+		$this->assertSame(['runId' => 'R1'], $second->getData());
+	}//end testADeliveryIdFromTheBodyDropsARepeat()
+
+	public function testADeliveryIdFromADeclaredHeader(): void {
+		$this->config = ['authentication' => 'none', 'deliveryId' => ['header' => 'X-Request-Id']];
+		$this->headers = ['X-Request-Id' => 'H-1', 'X-Delivery-Id' => 'ignored'];
+		$this->runs->expects($this->once())->method('queueRun')->with(
+			'flow-1',
+			$this->callback(static fn (FlowRunQueueOptions $o): bool => $o->context['webhook']['deliveryId'] === 'H-1')
+		)->willReturn(self::queued(uuid: 'R1'));
+
+		$this->controller()->receive(token: self::TOKEN);
+	}//end testADeliveryIdFromADeclaredHeader()
+
+	public function testADeclaredChallengeIsEchoedWithoutARun(): void {
+		$this->config = ['challenge' => ['queryParam' => 'randomString']];
+		$this->query = ['randomString' => 'abc123'];
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$response = $this->controller()->challenge(token: self::TOKEN);
+
+		$this->assertInstanceOf(DataDisplayResponse::class, $response);
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('abc123', $response->getData());
+		$this->assertStringStartsWith('text/plain', $response->getHeaders()['Content-Type']);
+	}//end testADeclaredChallengeIsEchoedWithoutARun()
+
+	public function testAGetWithoutAMatchingChallengeIsNotFound(): void {
+		$this->query = ['randomString' => 'abc123'];
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->challenge(token: self::TOKEN)->getStatus(), 'no challenge declared');
+
+		$this->config = ['challenge' => ['queryParam' => 'randomString']];
+		$this->query = ['randomString' => '<b>'];
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->challenge(token: self::TOKEN)->getStatus(), 'outside the pattern');
+
+		$this->query = ['randomString' => 'abc123'];
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->challenge(token: str_repeat('cd', 16))->getStatus(), 'unknown address');
+
+		$this->enabled = false;
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->challenge(token: self::TOKEN)->getStatus(), 'disabled flow');
+	}//end testAGetWithoutAMatchingChallengeIsNotFound()
 }
