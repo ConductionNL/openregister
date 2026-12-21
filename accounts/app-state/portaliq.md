@@ -464,3 +464,7 @@
 ## 2026-12-21T03:53:48Z dd-3 perf-portaliq (closed-portal sign-in item)
 - Stack: /srv/nc reference stack, portaliq feature/performance a617f57 + thematiq main, closed portal 'gesloten' created via OR API (status published, closed true); measure with a signed-out context, selector .pq-account.
 - BUILT portaliq#4838 (non-draft, into feature/performance): font sheet linked only with a font, ?v=revision. Lever (a) chunk preload built, measured, dropped (no draw gain). Lever (b) needs a design choice (bearer-carrying read cannot be preloaded from HTML).
+
+## 2026-12-21T04:01:02Z cc-8 (opus), app-portaliq (second lane of the run)
+- Goal 2: portaliq#4839 (non-draft, -> feature/test-coverage): 11 untested classes covered (see lastrun). dd-4's untested list is DONE (rest are readonly value objects). Still without any test on feature/test-coverage: Traffic/Geo/GeoDatabaseProvider, CmsRowShapes (thin delegator), Intake/IntakeFormCompanions, Intake/PortalFormLookup, Identity/NextcloudSignIn. Scan used: for each lib/Service class with >=3 functions, grep -rqw <ClassName> tests.
+- Vendor from main's composer-cloud.sh works for running tests on a feature/test-coverage checkout.
