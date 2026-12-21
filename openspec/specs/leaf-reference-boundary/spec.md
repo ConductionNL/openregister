@@ -26,6 +26,7 @@ IReferenceProvider resolves one read-only preview from a string.
 - **GIVEN** this decision change
 - **WHEN** its deliverable is inspected
 - **THEN** no code is added that surfaces an IReferenceProvider as a leaf or a leaf as an IReferenceProvider
+- @e2e exclude no screen: an architecture rule over the source; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Architecture\LeafReferenceBoundaryTest::testNoFileBridgesAReferenceProviderAndALeaf
 
 ### Requirement: Stateless URL and text previews use IReferenceProvider
 

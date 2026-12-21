@@ -1993,6 +1993,7 @@ OpenRegister SHALL ship a set `wilgenboom` ("Basisschool De Wilgenboom", Europe/
 - **GIVEN** OpenRegister and portaliq are enabled, each shipping a wilgenboom file, and learniq is not
 - **WHEN** the set is gathered
 - **THEN** its cast SHALL hold no entries, the fragments SHALL be openregister then portaliq, and learniq SHALL be named as skipped
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove; asserted by ExampleSetCatalogueTest::testTheShippedWilgenboomSetCreatesNoAccounts}
 
 ### Requirement: An administrator can run an example set over HTTP
 
