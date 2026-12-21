@@ -49,6 +49,7 @@ use OCA\OpenRegister\Service\TalkLink\RoomCreation;
 use OCA\OpenRegister\Service\TalkLink\RoomPickerQuery;
 use OCA\OpenRegister\Service\TalkLink\RoomRefreshRun;
 use OCA\OpenRegister\Service\TalkLink\TalkGateway;
+use OCA\OpenRegister\Service\TalkLink\TalkInviter;
 use OCA\OpenRegister\Service\TalkLink\TalkLinkFactory;
 use OCA\OpenRegister\Service\TalkLink\TalkRoomFields;
 use OCA\OpenRegister\Service\TalkLink\TalkSession;
@@ -102,6 +103,13 @@ class TalkLinkService implements TalkLinkServiceInterface {
 	private readonly TalkLinkFactory $linkFactory;
 
 	/**
+	 * Adds e-mail guests to a room.
+	 *
+	 * @var TalkInviter
+	 */
+	private readonly TalkInviter $inviter;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TalkLinkMapperInterface $talkLinkMapper Persistence for link rows.
@@ -120,6 +128,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 		$this->talk = new TalkGateway(container: $container, runtime: $runtime);
 		$this->roomFields = new TalkRoomFields(l10n: $l10n);
 		$this->linkFactory = new TalkLinkFactory();
+		$this->inviter     = new TalkInviter(talk: $this->talk, runtime: $runtime);
 	}//end __construct()
 
 	/**
@@ -264,12 +273,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 		$link = $this->invitedRoomLink(invitation: $invitation);
 		$this->assertInviteAllowed(link: $link, email: $invitation->email);
 
-		$targets = $this->resolveInviteTargets(roomToken: $invitation->roomToken, userUid: $this->requireUserUid());
-		if ($targets['degraded'] === true) {
-			return ['invited' => false, 'unavailable' => true, 'cause' => $targets['cause']];
-		}
-
-		return $this->sendInvite(targets: $targets, invitation: $invitation);
+		return $this->inviter->invite(invitation: $invitation, userUid: $this->requireUserUid());
 	}//end invite()
 
 	/**
@@ -309,90 +313,6 @@ class TalkLinkService implements TalkLinkServiceInterface {
 			throw new Exception('Invalid email address', 400);
 		}
 	}//end assertInviteAllowed()
-
-	/**
-	 * Resolve the Talk room and participant service an invite needs, or a degrade descriptor.
-	 *
-	 * @param string $roomToken Talk room token.
-	 * @param string $userUid Current user id (for room lookup).
-	 *
-	 * @return array{degraded: bool, cause?: string, room?: object, participantService?: object}
-	 */
-	private function resolveInviteTargets(string $roomToken, string $userUid): array {
-		$room = $this->inviteRoom(roomToken: $roomToken, userUid: $userUid);
-		if (is_string($room) === true) {
-			return ['degraded' => true, 'cause' => $room];
-		}
-
-		$participantService = $this->talk->participantService();
-		if ($participantService === null || method_exists($participantService, 'addUsers') === false) {
-			return ['degraded' => true, 'cause' => 'participant-service-unavailable'];
-		}
-
-		return ['degraded' => false, 'room' => $room, 'participantService' => $participantService];
-	}//end resolveInviteTargets()
-
-	/**
-	 * The room an invite goes to, or why it cannot be found.
-	 *
-	 * @param string $roomToken Talk room token.
-	 * @param string $userUid   Current user id (for room lookup).
-	 *
-	 * @return object|string The Talk room, or the degrade cause.
-	 */
-	private function inviteRoom(string $roomToken, string $userUid): object|string {
-		$manager = $this->talk->manager();
-		if ($manager === null) {
-			return 'talk-not-available';
-		}
-
-		$room = $this->talk->findRoom(session: new TalkSession(manager: $manager, userUid: $userUid), roomToken: $roomToken);
-		if ($room === null) {
-			return 'room-not-found';
-		}
-
-		return $room;
-	}//end inviteRoom()
-
-	/**
-	 * Add the e-mail guest to the room and shape the result.
-	 *
-	 * @param array<string, mixed> $targets    The resolved room and participant service.
-	 * @param ExternalInvitation   $invitation Who is invited.
-	 *
-	 * @return array<string, mixed> The invite result, or the degraded shape on failure.
-	 */
-	private function sendInvite(array $targets, ExternalInvitation $invitation): array {
-		$email = $invitation->email;
-		$resolvedDisplayName = $this->inviteeDisplayName(invitation: $invitation);
-
-		try {
-			$targets['participantService']->addUsers($targets['room'], [
-				['actorType' => 'emails', 'actorId' => $email, 'displayName' => $resolvedDisplayName],
-			]);
-		} catch (Throwable $e) {
-			$this->runtime->logger()->warning('Failed to invite external Talk participant: ' . $e->getMessage());
-			return ['invited' => false, 'unavailable' => true, 'cause' => $e->getMessage()];
-		}
-
-		return ['invited' => true, 'actorType' => 'emails', 'actorId' => $email];
-	}//end sendInvite()
-
-	/**
-	 * The name an invitee is shown under: the given display name, else the email address.
-	 *
-	 * @param ExternalInvitation $invitation The object, room and invitee.
-	 *
-	 * @return string
-	 */
-	private function inviteeDisplayName(ExternalInvitation $invitation): string {
-		$resolvedDisplayName = $invitation->displayName;
-		if ($resolvedDisplayName === null || $resolvedDisplayName === '') {
-			$resolvedDisplayName = $invitation->email;
-		}
-
-		return $resolvedDisplayName;
-	}//end inviteeDisplayName()
 
 	/**
 	 * Whether a schema opts into external (non-Nextcloud-user) Talk participants.
