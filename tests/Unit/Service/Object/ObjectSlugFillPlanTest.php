@@ -34,6 +34,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ObjectSlugDecision::class)]
 #[UsesClass(ObjectSlugScope::class)]
 #[UsesClass(ObjectSlugWant::class)]
+#[UsesClass(Register::class)]
+#[UsesClass(Schema::class)]
 final class ObjectSlugFillPlanTest extends TestCase {
 
 	/** @var ObjectSlugHandler&MockObject */
