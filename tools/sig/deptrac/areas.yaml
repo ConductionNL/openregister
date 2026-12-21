@@ -7014,6 +7014,8 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/FileExtractionOptions[.]php$'
         - type: directory
+          value: 'lib/Files/Service/FileExtractionStatus[.]php$'
+        - type: directory
           value: 'lib/Files/Service/FileReferenceSearch[.]php$'
         - type: directory
           value: 'lib/Files/Service/FileSettingRules[.]php$'

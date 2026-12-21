@@ -1,10 +1,10 @@
 {
-    "chunkMapper": "chunkMapper",
     "db": "db",
-    "entityRelationMapper": "entityRelationMapper",
-    "gdprEntityMapper": "gdprEntityMapper",
+    "extraction.chunkMapper": "chunkMapper",
+    "extraction.entityRelationMapper": "entityRelationMapper",
+    "extraction.gdprEntityMapper": "gdprEntityMapper",
+    "extraction.riskLevelService": "riskLevelService",
     "logger": "logger",
     "registerMapper": "registerMapper",
-    "riskLevelService": "riskLevelService",
     "schemaMapper": "schemaMapper"
 }

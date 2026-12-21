@@ -26,13 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service;
 
-use OCA\OpenRegister\Files\Db\Chunk;
-use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
-use OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling;
-use OCA\OpenRegister\Files\Service\TextExtraction\TextSearchedMarker;
-use OCA\OpenRegister\Db\GdprEntity;
-use OCA\OpenRegister\Db\GdprEntityMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
@@ -53,24 +46,6 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 class FileSidebarService {
-
-	/**
-	 * The extraction status of a file that has no chunks, after its fileId.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const NOT_EXTRACTED = [
-		'extractionStatus' => 'none',
-		'chunkCount' => 0,
-		'entityCount' => 0,
-		'riskLevel' => 'none',
-		'extractedAt' => null,
-		'entities' => [],
-		'anonymized' => false,
-		'anonymizedAt' => null,
-		'anonymizedFileId' => null,
-		'textSearched' => false,
-	];
 
 	/**
 	 * System columns that should not be searched for file references.
@@ -116,32 +91,11 @@ class FileSidebarService {
 	private readonly IDBConnection $db;
 
 	/**
-	 * Chunk mapper for extraction data.
+	 * Reads a file's extraction status: its chunks, entities and risk level.
 	 *
-	 * @var ChunkSourceReaderInterface
+	 * @var FileExtractionStatus
 	 */
-	private readonly ChunkSourceReaderInterface $chunkMapper;
-
-	/**
-	 * Entity relation mapper for PII data.
-	 *
-	 * @var EntityRelationMapperInterface
-	 */
-	private readonly EntityRelationMapperInterface $entityRelationMapper;
-
-	/**
-	 * GDPR entity mapper for entity type lookups.
-	 *
-	 * @var GdprEntityMapperInterface
-	 */
-	private readonly GdprEntityMapperInterface $gdprEntityMapper;
-
-	/**
-	 * Risk level computation service.
-	 *
-	 * @var RiskLevelService
-	 */
-	private readonly RiskLevelService $riskLevelService;
+	private readonly FileExtractionStatus $extraction;
 
 	/**
 	 * Logger.
@@ -167,10 +121,7 @@ class FileSidebarService {
 		$this->registerMapper = $schemas->registerMapper;
 		$this->schemaMapper = $schemas->schemaMapper;
 		$this->db = $entities->db;
-		$this->chunkMapper = $entities->chunkMapper;
-		$this->entityRelationMapper = $entities->entityRelationMapper;
-		$this->gdprEntityMapper = $entities->gdprEntityMapper;
-		$this->riskLevelService = $riskLevelService;
+		$this->extraction = new FileExtractionStatus(entities: $entities, riskLevelService: $riskLevelService);
 		$this->logger = $logger;
 	}//end __construct()
 
@@ -562,200 +513,8 @@ class FileSidebarService {
 	 * @spec openspec/specs/files-sidebar-tabs/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
 	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-3
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchedMarker reads a stored summary; it has no state to inject.
 	 */
 	public function getExtractionStatus(int $fileId): array {
-		// Get chunks for this file.
-		$chunks     = $this->chunkMapper->findBySource('file', $fileId);
-		$chunkCount = count($chunks);
-
-		// If no chunks exist, this file has not been extracted.
-		if ($chunkCount === 0) {
-			return ['fileId' => $fileId] + self::NOT_EXTRACTED;
-		}
-
-		$status = $this->completedStatus(fileId: $fileId, chunkCount: $chunkCount);
-
-		return $this->withArchive(status: self::withCeiling(status: $status, chunks: $chunks), chunks: $chunks);
+		return $this->extraction->getExtractionStatus(fileId: $fileId);
 	}//end getExtractionStatus()
-
-	/**
-	 * The status of an extracted file: the extraction timestamp from the chunk mapper, then the
-	 * file's entity relations, their types, the risk level and whether any is anonymized.
-	 *
-	 * @param int $fileId     The Nextcloud file ID.
-	 * @param int $chunkCount The number of the file's chunks.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function completedStatus(int $fileId, int $chunkCount): array {
-		$extractedAt     = $this->extractedAt(fileId: $fileId);
-		$entityRelations = $this->entityRelationMapper->findByFileId($fileId);
-		$entities        = $this->entitiesByType(entityRelations: $entityRelations);
-
-		return [
-			'fileId' => $fileId, 'extractionStatus' => 'completed', 'chunkCount' => $chunkCount, 'entityCount' => count($entityRelations),
-			'riskLevel' => $this->riskLevelService->getRiskLevel($fileId), 'extractedAt' => $extractedAt, 'entities' => $entities,
-			'anonymized' => $this->anyAnonymized(entityRelations: $entityRelations), 'anonymizedAt' => null, 'anonymizedFileId' => null,
-		];
-	}//end completedStatus()
-
-	/**
-	 * The status with textSearched set: a file above the extraction ceiling has its metadata
-	 * chunk only, found by name and metadata, its content never read (REQ-LFH-001).
-	 *
-	 * @param array<string, mixed> $status The extraction status so far.
-	 * @param array<int, mixed>    $chunks The file's chunks.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchedMarker reads a stored summary; it has no state to inject.
-	 */
-	private static function withCeiling(array $status, array $chunks): array {
-		$status['textSearched'] = true;
-		$ceiling = TextSearchedMarker::skippedCeiling(chunks: $chunks);
-		if ($ceiling !== null) {
-			$status['extractionStatus'] = ExtractionCeiling::SKIPPED_TOO_LARGE;
-			$status['textSearched'] = false;
-			$status['ceilingBytes'] = $ceiling;
-		}
-
-		return $status;
-	}//end withCeiling()
-
-	/**
-	 * The status with the archive report, if the file is an archive: an archive any member
-	 * of which was not read is only partly indexed (REQ-AMS-003).
-	 *
-	 * @param array<string, mixed> $status The extraction status so far.
-	 * @param array<int, mixed>    $chunks The file's chunks.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function withArchive(array $status, array $chunks): array {
-		$archive = $this->archiveReport(chunks: $chunks);
-		if ($archive === null) {
-			return $status;
-		}
-
-		$status['archive'] = $archive;
-		if (($archive['status'] ?? 'complete') !== 'complete') {
-			$status['extractionStatus'] = 'partial';
-		}
-
-		return $status;
-	}//end withArchive()
-
-	/**
-	 * The archive report an archive's metadata chunk keeps, if the file is one.
-	 *
-	 * @param array<int, mixed> $chunks The file's chunks.
-	 *
-	 * @return array<string, mixed>|null The report: type, status, members read and the members not read with the reason.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
-	 */
-	private function archiveReport(array $chunks): ?array {
-		foreach ($chunks as $chunk) {
-			$report = self::archiveOf(chunk: $chunk);
-			if ($report !== null) {
-				return $report;
-			}
-		}
-
-		return null;
-	}//end archiveReport()
-
-	/**
-	 * The archive report an archive-summary chunk (index -1) carries, else null.
-	 *
-	 * @param mixed $chunk A chunk of the file.
-	 *
-	 * @return array|null The report.
-	 */
-	private static function archiveOf(mixed $chunk): ?array {
-		if (($chunk instanceof Chunk) === false || $chunk->getChunkIndex() !== -1) {
-			return null;
-		}
-
-		$reference = ($chunk->getPositionReference() ?? []);
-		if (is_array($reference['archive'] ?? null) === true) {
-			return $reference['archive'];
-		}
-
-		return null;
-	}//end archiveOf()
-
-	/**
-	 * When the file's chunks were last updated, as ISO 8601, or null.
-	 *
-	 * @param int $fileId The Nextcloud file ID.
-	 *
-	 * @return string|null
-	 */
-	private function extractedAt(int $fileId): ?string {
-		$timestamp = $this->chunkMapper->getLatestUpdatedTimestamp('file', $fileId);
-		if ($timestamp === null) {
-			return null;
-		}
-
-		return date('c', $timestamp);
-	}//end extractedAt()
-
-	/**
-	 * Count the file's entities by their GDPR entity type; a relation whose entity is gone is skipped.
-	 *
-	 * @param array $entityRelations The file's entity relations.
-	 *
-	 * @return array<int, array{type: string, count: int}>
-	 */
-	private function entitiesByType(array $entityRelations): array {
-		$entities = [];
-		foreach ($this->entityTypeCounts(entityRelations: $entityRelations) as $type => $count) {
-			$entities[] = ['type' => $type, 'count' => $count];
-		}
-
-		return $entities;
-	}//end entitiesByType()
-
-	/**
-	 * The number of the file's entities per GDPR entity type; a relation whose entity is gone is skipped.
-	 *
-	 * @param array $entityRelations The file's entity relations.
-	 *
-	 * @return array<string, int>
-	 */
-	private function entityTypeCounts(array $entityRelations): array {
-		$entityTypeCounts = [];
-		foreach ($entityRelations as $relation) {
-			// Look up entity type from GdprEntity.
-			try {
-				$type = $this->gdprEntityMapper->find($relation->getEntityId())->getType();
-				$entityTypeCounts[$type] = ($entityTypeCounts[$type] ?? 0) + 1;
-			} catch (\Exception $e) {
-				// Entity not found — skip.
-				continue;
-			}
-		}
-
-		return $entityTypeCounts;
-	}//end entityTypeCounts()
-
-	/**
-	 * Whether any of the file's entity relations is anonymized.
-	 *
-	 * @param array $entityRelations The file's entity relations.
-	 *
-	 * @return bool
-	 */
-	private function anyAnonymized(array $entityRelations): bool {
-		foreach ($entityRelations as $relation) {
-			if ($relation->getAnonymized() === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end anyAnonymized()
 }//end class

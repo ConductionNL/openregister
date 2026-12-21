@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Service;
 
 use OCA\OpenRegister\Files\Db\Chunk;
+use OCA\OpenRegister\Files\Service\FileExtractionStatus;
 use OCA\OpenRegister\Files\Service\FileSidebarService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -35,11 +36,12 @@ class FileSidebarServiceHelpersTest extends TestCase {
 	 *
 	 * @param string $name The helper.
 	 * @param array  $args Its named arguments.
+	 * @param string $class The class that holds it.
 	 *
 	 * @return mixed
 	 */
-	private static function call(string $name, array $args): mixed {
-		$method = new ReflectionMethod(FileSidebarService::class, $name);
+	private static function call(string $name, array $args, string $class = FileSidebarService::class): mixed {
+		$method = new ReflectionMethod($class, $name);
 
 		return $method->invoke(null, ...$args);
 	}
@@ -105,17 +107,17 @@ class FileSidebarServiceHelpersTest extends TestCase {
 		$summary = new Chunk();
 		$summary->setChunkIndex(-1);
 		$summary->setPositionReference(['archive' => ['members' => 2]]);
-		$this->assertSame(['members' => 2], self::call('archiveOf', ['chunk' => $summary]));
+		$this->assertSame(['members' => 2], self::call('archiveOf', ['chunk' => $summary], FileExtractionStatus::class));
 
 		$text = new Chunk();
 		$text->setChunkIndex(0);
 		$text->setPositionReference(['archive' => ['members' => 2]]);
-		$this->assertNull(self::call('archiveOf', ['chunk' => $text]));
+		$this->assertNull(self::call('archiveOf', ['chunk' => $text], FileExtractionStatus::class));
 
 		$plain = new Chunk();
 		$plain->setChunkIndex(-1);
 		$plain->setPositionReference(['archive' => 'x']);
-		$this->assertNull(self::call('archiveOf', ['chunk' => $plain]));
-		$this->assertNull(self::call('archiveOf', ['chunk' => 'not a chunk']));
+		$this->assertNull(self::call('archiveOf', ['chunk' => $plain], FileExtractionStatus::class));
+		$this->assertNull(self::call('archiveOf', ['chunk' => 'not a chunk'], FileExtractionStatus::class));
 	}
 }

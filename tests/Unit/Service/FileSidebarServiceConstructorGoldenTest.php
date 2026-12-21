@@ -33,17 +33,7 @@ class FileSidebarServiceConstructorGoldenTest extends TestCase {
 	public function testEveryDependencyLandsInTheSameProperty(): void {
 		$service = new FileSidebarService(...$this->argumentsFor(FileSidebarService::class));
 
-		$landed = [];
-		foreach ((new ReflectionClass(FileSidebarService::class))->getProperties() as $property) {
-			if ($property->isStatic() === true || $property->isInitialized($service) === false) {
-				continue;
-			}
-
-			$source = array_search($property->getValue($service), $this->doubles, true);
-			if ($source !== false) {
-				$landed[$property->getName()] = $source;
-			}
-		}
+		$landed = $this->landedIn(object: $service, prefix: '');
 
 		ksort($landed);
 		if (getenv('UPDATE_GOLDEN') === '1') {
@@ -54,6 +44,37 @@ class FileSidebarServiceConstructorGoldenTest extends TestCase {
 
 		$this->assertSame(json_decode((string)file_get_contents(self::FIXTURE), true), $landed);
 	}//end testEveryDependencyLandsInTheSameProperty()
+
+	/**
+	 * Where each double landed in an object: its property name, or `collaborator.property` for a double that
+	 * landed in a collaborator the object built itself (one level deep).
+	 *
+	 * @param object $object The object.
+	 * @param string $prefix The path to the object, '' for the service itself.
+	 *
+	 * @return array<string, string>
+	 */
+	private function landedIn(object $object, string $prefix): array {
+		$landed = [];
+		foreach ((new ReflectionClass($object))->getProperties() as $property) {
+			if ($property->isStatic() === true || $property->isInitialized($object) === false) {
+				continue;
+			}
+
+			$value  = $property->getValue($object);
+			$source = array_search($value, $this->doubles, true);
+			if ($source !== false) {
+				$landed[$prefix.$property->getName()] = $source;
+				continue;
+			}
+
+			if ($prefix === '' && is_object($value) === true) {
+				$landed += $this->landedIn(object: $value, prefix: $property->getName().'.');
+			}
+		}
+
+		return $landed;
+	}//end landedIn()
 
 	/**
 	 * The constructor arguments of a class, bundles built for real and the rest doubled.
