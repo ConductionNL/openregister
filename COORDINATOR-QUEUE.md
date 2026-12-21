@@ -30560,3 +30560,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T06:30:42Z or-unit-U13 HALTED: non-WORKER routine (no WORKER=), no unpushed work, no leases held; per wave7/UNIT-LANE.md HALT 13 Dec [skip ci]
 - 2026-12-21T06:33:15Z perf-decidiq-d1 HALTED
 - 2026-12-21T06:37:47Z app-integriq (pool cc-7) integriq#4975 (non-draft, main-green) now also carries objecten-api-facade e2e credential fix + flow-detail-runs timeout; rn-5's PHPUnit fixes verified locally. integriq#4971 unblocked (main merged into feature/refactoring, 4417213c4).
+- 2026-12-21T07:52:10Z or-phpmd-coupling (pool dd-4) NOTE openregister main phpstan red: 4 method.notFound in lib/Db/Endpoint.php (setUuid/setCreated/setUpdated in the new stampNew/stampUpdated); every PR on main >= 311833c4 fails 'quality / PHP Quality (phpstan)'. Needs @method tags on Endpoint.
