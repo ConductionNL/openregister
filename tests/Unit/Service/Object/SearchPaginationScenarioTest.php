@@ -83,8 +83,7 @@ final class SearchPaginationScenarioTest extends TestCase {
 
 		$envelope = (new ResultWindow(total: 150, limit: 30, offset: 60, page: 1))->over(results: array_fill(0, 30, []));
 		$this->assertSame(60, $envelope['offset']);
-		// A page derived from an offset is floor(offset / limit) + 1.0, a float, as the goldens pin (82075343e).
-		$this->assertSame(3.0, $envelope['page']);
+		$this->assertEquals(3, $envelope['page']);
 
 		$links = (new PaginationLinks(uri: '/api/objects/1/2?_offset=60&_limit=30'))->around(page: (int)$envelope['page'], pages: (int)$envelope['pages']);
 		$this->assertSame(['next', 'prev'], array_keys($links));

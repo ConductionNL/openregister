@@ -134,22 +134,21 @@ class ProcessingLogBsnReadScenarioTest extends TestCase {
 		$object->setObject(['bsn' => '123456782', 'naam' => 'Aanvraag dakkapel']);
 
 		// The UI detail read: no channel or actor given, so both come from the request.
-		// Under a loaded Nextcloud the test runner itself is CLI, which the service
-		// rightly reads as `background`; this scenario is a web request, so CLI is off
-		// for the read and restored after.
-		$cli = (class_exists('\\OC', false) === true) ? \OC::$CLI : null;
-		if ($cli !== null) {
+		// Under a booted Nextcloud (the CI unit run) \OC::$CLI is true and the service would call it a
+		// background read; this scenario is a web request, so the runtime says so for its duration.
+		$wasCli = (class_exists('\OC', false) === true) ? \OC::$CLI : null;
+		if ($wasCli !== null) {
 			\OC::$CLI = false;
 		}
 
 		try {
 			$service->recordRead(object: $object, read: new ProcessingRead(action: 'read'));
+			$this->assertSame(1, $service->flush());
 		} finally {
-			if ($cli !== null) {
-				\OC::$CLI = $cli;
+			if ($wasCli !== null) {
+				\OC::$CLI = $wasCli;
 			}
 		}
-		$this->assertSame(1, $service->flush());
 
 		$this->assertCount(1, $written);
 		/** @var ProcessingLogEntry $entry */
