@@ -121,24 +121,12 @@ final class AuditEntryRows {
 	 * @spec openspec/specs/public-audit-query-endpoint/spec.md#requirement-unified-audit-query-endpoint
 	 */
 	public function sortRows(array $rows, array $filters): array {
-		$sort = (string)($filters['sort'] ?? 'created:desc');
-		[$field, $order] = array_pad(explode(':', $sort, 2), 2, 'desc');
-
-		if ($field !== 'created') {
-			$field = 'created';
-		}
-
-		$direction = 1;
-		if (strtolower($order) === 'desc') {
-			$direction = -1;
-		}
-
+		$direction = $this->direction(filters: $filters);
 		usort(
 			$rows,
-			function (array $a, array $b) use ($direction): int {
+			static function (array $a, array $b) use ($direction): int {
 				$aCreated = $a['entity']->getCreated();
 				$bCreated = $b['entity']->getCreated();
-
 				if ($aCreated === null || $bCreated === null) {
 					return 0;
 				}
@@ -149,6 +137,24 @@ final class AuditEntryRows {
 
 		return $rows;
 	}//end sortRows()
+
+	/**
+	 * The sort direction of `sort` (`created:asc` or `created:desc`, the default); any other
+	 * field sorts on `created` too.
+	 *
+	 * @param array<string,mixed> $filters The query filters.
+	 *
+	 * @return int 1 ascending, -1 descending.
+	 */
+	private function direction(array $filters): int {
+		$sort = (string)($filters['sort'] ?? 'created:desc');
+		[, $order] = array_pad(explode(':', $sort, 2), 2, 'desc');
+		if (strtolower($order) === 'desc') {
+			return -1;
+		}
+
+		return 1;
+	}//end direction()
 
 	/**
 	 * Map a collected row to the public response shape.
@@ -165,12 +171,7 @@ final class AuditEntryRows {
 	public function mapEntry(array $row): array {
 		$entity = $row['entity'];
 		$data = $entity->getObject() ?? [];
-		$created = $entity->getCreated();
-
-		$createdIso = null;
-		if ($created !== null) {
-			$createdIso = $created->format(DateTime::ATOM);
-		}
+		$createdIso = $entity->getCreated()?->format(DateTime::ATOM);
 
 		return [
 			'id' => $entity->getUuid(),
