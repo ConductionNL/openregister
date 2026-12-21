@@ -1,1 +1,1 @@
-2026-12-21T18:48:46Z rn-7 #16491 batch 46: size 7->0 on RetentionService, CascadeRestoreService, AuthorizationService, AggregateReportPeriods, BaseImportRun, Search DashboardController
+2026-12-21T20:01:31Z cc-8 #16491 batch 47 f103fac67: size 7->0 (AggregationController, PermissionsAuditController, AnonymisationBackendService, ConfigurationService, SchemaMigrationController, FederatedStoreCatalog)

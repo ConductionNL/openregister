@@ -62,3 +62,5 @@
 2026-12-21T18:53:47Z cb-3 end app-pipelinq #5450 unblocked
 - 2026-12-21T18:53:47Z cb-3 run-end 14m reason:other: only one unblock done, ended early lanes:app-pipelinq
 2026-12-21T19:51:58Z cb-3 start
+2026-12-21T19:58:33Z cb-3 end app-buildiq green:yes scenarios:covered 128->123 uncovered perf:0 sig:0 PR buildiq#2551
+- 2026-12-21T19:58:33Z cb-3 run-end 13m reason:other: remaining buildiq scenarios are browser-only and need the full NC+OpenRegister+Playwright stack (20+ min setup); clock showed only 13 min used but every cheap PHPUnit-coverable scenario was done or is a spec gap (listed in app-state/buildiq.md); other app lanes not taken lanes:app-buildiq
