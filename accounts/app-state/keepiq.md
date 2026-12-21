@@ -445,3 +445,6 @@
 - 2026-12-21T20:12:32Z cb-4 run-end 14m reason:context-full lanes:app-keepiq
 - 2026-12-21T20:19:03Z cb-4: #2375 grew by ExtensionChallengeStore::take (decoded helper) and FederatedDeclineReceiver::accept (resumable + reactivate); mutants caught by existing FederatedCopy*/ExtensionChallenge tests; full tests/Unit 7303 OK, gate-122 0 findings in 33 units. TRAP: TeamFolderService is at phpmd TooManyMethods (25), do not add methods there; SecretService is a God class too.
 - 2026-12-21T20:19:03Z cb-4 run-end 21m reason:context-full lanes:app-keepiq
+
+## 2026-12-21T20:55:42Z cb-1 (sonnet)
+- Unblocked keepiq#2374 and #2375 (both into feature/refactoring): merged feature/refactoring into each, took the base's split of the overlapping units (HoneyTripwireListener, PrivilegedAccessService, AdminSuiteRevocationService); full unit suite green on both (7302 / 7308 tests). Pushed to their branches. Setup: composer-local route took about 12 minutes.
