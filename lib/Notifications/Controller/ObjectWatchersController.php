@@ -43,18 +43,16 @@ namespace OCA\OpenRegister\Notifications\Controller;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Controller\Support\ObjectWatchersControllerServices;
 use OCA\OpenRegister\Notifications\Controller\Support\ReadableObject;
+use OCA\OpenRegister\Notifications\Controller\Support\WatcherResponses;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Interaction\AddressedObject;
 use OCA\OpenRegister\Service\Interaction\WatcherServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserManager;
-use Psr\Log\LoggerInterface;
 
 /**
  * Follow an object, stop following it, and read the audience.
@@ -64,9 +62,9 @@ class ObjectWatchersController extends Controller {
 	/**
 	 * Resolves an object through the RBAC boundary.
 	 *
-	 * @var ObjectOperationsInterface
+	 * @var ReadableObject
 	 */
-	private readonly ObjectOperationsInterface $objectService;
+	private readonly ReadableObject $readable;
 
 	/**
 	 * The subscription primitive.
@@ -83,11 +81,11 @@ class ObjectWatchersController extends Controller {
 	private readonly IUserManager $userManager;
 
 	/**
-	 * Logger.
+	 * The empty success, refusals and logged generic failure.
 	 *
-	 * @var LoggerInterface
+	 * @var WatcherResponses
 	 */
-	private readonly LoggerInterface $logger;
+	private readonly WatcherResponses $responses;
 
 	/**
 	 * Constructor.
@@ -101,10 +99,10 @@ class ObjectWatchersController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
-		$this->objectService = $services->objectService;
+		$this->readable = new ReadableObject(objects: $services->objectService);
 		$this->watchers = $services->watchers;
 		$this->userManager = $services->userManager;
-		$this->logger = $services->logger;
+		$this->responses = new WatcherResponses(logger: $services->logger);
 	}//end __construct()
 
 	/**
@@ -162,9 +160,9 @@ class ObjectWatchersController extends Controller {
 				notify: $this->notifyParam()
 			);
 		} catch (NotAuthorizedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+			return $this->responses->forbidden(exception: $e);
 		} catch (\Throwable $e) {
-			return $this->unexpected(exception: $e, context: 'watch');
+			return $this->responses->unexpected(exception: $e, context: 'watch');
 		}
 
 		return new JSONResponse($watcher->jsonSerialize());
@@ -215,12 +213,12 @@ class ObjectWatchersController extends Controller {
 		try {
 			$this->watchers->unwatch(object: $object);
 		} catch (NotAuthorizedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+			return $this->responses->forbidden(exception: $e);
 		} catch (\Throwable $e) {
-			return $this->unexpected(exception: $e, context: 'unwatch');
+			return $this->responses->unexpected(exception: $e, context: 'unwatch');
 		}
 
-		return new JSONResponse([], Http::STATUS_NO_CONTENT);
+		return $this->responses->noContent();
 	}//end unwatchObject()
 
 	/**
@@ -268,9 +266,9 @@ class ObjectWatchersController extends Controller {
 		try {
 			$rows = $this->watchers->listWatchers(object: $object);
 		} catch (NotAuthorizedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+			return $this->responses->forbidden(exception: $e);
 		} catch (\Throwable $e) {
-			return $this->unexpected(exception: $e, context: 'index');
+			return $this->responses->unexpected(exception: $e, context: 'index');
 		}
 
 		$results = [];
@@ -334,7 +332,7 @@ class ObjectWatchersController extends Controller {
 		// name nothing answers to would put a row in the table that no dispatch
 		// can ever resolve, and the list would show a person who does not exist.
 		if ($this->userManager->userExists($watcher['userId']) === false) {
-			return new JSONResponse(['message' => 'Unknown user'], Http::STATUS_BAD_REQUEST);
+			return $this->responses->unknownUser();
 		}
 
 		try {
@@ -343,9 +341,9 @@ class ObjectWatchersController extends Controller {
 				userId: $watcher['userId']
 			);
 		} catch (NotAuthorizedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+			return $this->responses->forbidden(exception: $e);
 		} catch (\Throwable $e) {
-			return $this->unexpected(exception: $e, context: 'add');
+			return $this->responses->unexpected(exception: $e, context: 'add');
 		}
 
 		return new JSONResponse($added->jsonSerialize());
@@ -402,12 +400,12 @@ class ObjectWatchersController extends Controller {
 		try {
 			$this->watchers->removeWatcher(object: $object, userId: $userId);
 		} catch (NotAuthorizedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+			return $this->responses->forbidden(exception: $e);
 		} catch (\Throwable $e) {
-			return $this->unexpected(exception: $e, context: 'remove');
+			return $this->responses->unexpected(exception: $e, context: 'remove');
 		}
 
-		return new JSONResponse([], Http::STATUS_NO_CONTENT);
+		return $this->responses->noContent();
 	}//end removeFrom()
 
 	/**
@@ -439,26 +437,6 @@ class ObjectWatchersController extends Controller {
 	 * @return ObjectEntity|JSONResponse The object, or the response to return.
 	 */
 	private function resolveObject(array $path): ObjectEntity|JSONResponse {
-		return (new ReadableObject(objects: $this->objectService))->resolve(path: $path);
+		return $this->readable->resolve(path: $path);
 	}//end resolveObject()
-
-	/**
-	 * Log an unexpected failure and return a generic error.
-	 *
-	 * @param \Throwable $exception The failure.
-	 * @param string $context Short label for the log line.
-	 *
-	 * @return JSONResponse A generic 500.
-	 */
-	private function unexpected(\Throwable $exception, string $context): JSONResponse {
-		$this->logger->error(
-			message: '[ObjectWatchersController] ' . $context . ': ' . $exception->getMessage(),
-			context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $exception]
-		);
-
-		return new JSONResponse(
-			['message' => 'Could not complete the watcher request'],
-			Http::STATUS_INTERNAL_SERVER_ERROR
-		);
-	}//end unexpected()
 }//end class

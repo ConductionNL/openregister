@@ -3800,6 +3800,7 @@ components:
       - ".*/lib/Notifications/Controller/Support/TimelineEntriesControllerServices[.]php"
       - ".*/lib/Notifications/Controller/Support/TimelineEntriesDomain[.]php"
       - ".*/lib/Notifications/Controller/Support/TimelineEntriesVisibility[.]php"
+      - ".*/lib/Notifications/Controller/Support/WatcherResponses[.]php"
       - ".*/lib/Notifications/Controller/Support/WebPushControllerServices[.]php"
       - ".*/lib/Notifications/Db/AdministeredDeclaration[.]php"
       - ".*/lib/Notifications/Db/BroadcastMessage[.]php"
