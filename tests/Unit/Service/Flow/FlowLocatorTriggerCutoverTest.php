@@ -48,6 +48,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowLocator
+ * @covers \OCA\OpenRegister\Service\Flow\FlowScheduleCandidate
  * @uses \OCA\OpenRegister\Db\Flow
  * @uses \OCA\OpenRegister\Db\FlowVersion
  * @uses \OCA\OpenRegister\Db\Flow\TriggerLookup

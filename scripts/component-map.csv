@@ -2682,6 +2682,7 @@ Service/Flow/FlowItems.php,117,Service,Flows,Flows/Service/Flow/FlowItems.php,26
 Service/Flow/FlowLifecycleGuard.php,63,Service,Flows,Flows/Service/Flow/FlowLifecycleGuard.php,0,,Processes
 Service/Flow/FlowLifecycleRefused.php,51,Service,Flows,Flows/Service/Flow/FlowLifecycleRefused.php,0,,Processes
 Service/Flow/FlowLocator.php,201,Service,Flows,Flows/Service/Flow/FlowLocator.php,1,,Processes
+Service/Flow/FlowScheduleCandidate.php,,Service,Flows,Flows/Service/Flow/FlowScheduleCandidate.php,0,,Processes
 Service/Flow/FlowMessagePreview.php,48,Service,Flows,Flows/Service/Flow/FlowMessagePreview.php,0,,Processes
 Service/Flow/FlowMessagingService.php,370,Service,Flows,Flows/Service/Flow/FlowMessagingService.php,0,,Processes
 Service/Flow/FlowNextHint.php,42,Service,Flows,Flows/Service/Flow/FlowNextHint.php,0,,Processes
