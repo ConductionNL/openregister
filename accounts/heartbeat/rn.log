@@ -78,3 +78,5 @@
 2026-12-21T17:47:15Z rn-3 start
 2026-12-21T17:54:09Z rn-4 start
 2026-12-21T17:54:43Z rn-4 end perf-portaliq nothing buildable (lever b design choice)
+2026-12-21T18:27:19Z rn-3 end app-learniq #3557: 15 units split, 14 mutants covered, ccn<10 across lib except #3555 units
+- 2026-12-21T18:27:19Z rn-3 run-end 40m reason:goal-done-next-app-taken lanes:app-learniq
