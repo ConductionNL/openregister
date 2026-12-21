@@ -469,11 +469,6 @@ final class EntityRelationWriteAccess {
 			return null;
 		}
 
-		// Defensively coerce via empty(): the register id may be null or 0 when the link names no register.
-		if ($parent !== null && empty($parent['registerId']) === true) {
-			$parent['registerId'] = null;
-		}
-
 		return $parent;
 	}//end loadEmailParentWithObject()
 
@@ -504,7 +499,7 @@ final class EntityRelationWriteAccess {
 	 */
 	private function loadEmailParent(int $emailId): ?array {
 		try {
-			return $this->emailLinkParents->parentOf(emailLinkId: $emailId);
+			$parent = $this->emailLinkParents->parentOf(emailLinkId: $emailId);
 		} catch (\Throwable $e) {
 			$this->warnDenial(
 				message: '[EntityRelationsController] Email-bound auth check could not load EmailLink, denying',
@@ -512,6 +507,13 @@ final class EntityRelationWriteAccess {
 			);
 			return null;
 		}
+
+		// Defensively coerce via empty(): the register id may be null or 0 when the link names no register.
+		if ($parent !== null && empty($parent['registerId']) === true) {
+			$parent['registerId'] = null;
+		}
+
+		return $parent;
 	}//end loadEmailParent()
 
 	/**
