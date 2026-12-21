@@ -226,7 +226,11 @@ class MappingCasts {
 	}//end castToNullableBool()
 
 	/**
-	 * Decode a JSON string (HTML entities decoded first); an array passes unchanged.
+	 * Decode a JSON string; an array passes unchanged.
+	 *
+	 * The text is decoded as it is. Only text that is not JSON as it stands is
+	 * tried again with HTML entities decoded, for JSON that arrives entity-encoded
+	 * (`{&quot;a&quot;:1}`); an `&amp;` inside valid JSON stays `&amp;`.
 	 *
 	 * @param mixed $value The value.
 	 *
@@ -237,7 +241,12 @@ class MappingCasts {
 			return $value;
 		}
 
-		return json_decode(html_entity_decode((string)$value), true);
+		$decoded = json_decode((string)$value, true);
+		if ($decoded === null && json_last_error() !== JSON_ERROR_NONE) {
+			$decoded = json_decode(html_entity_decode((string)$value), true);
+		}
+
+		return $decoded;
 	}//end castJsonToArray()
 
 	/**
