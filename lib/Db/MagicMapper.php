@@ -11758,42 +11758,54 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array{Register|null, Schema|null} Array with [register, schema].
 	 */
 	private function getResolvedRegisterAndSchema(ObjectEntity $entity): array {
-		$register = null;
-		$schema   = null;
-		if ($entity->getRegister() !== null) {
-			try {
-				$register = $this->registerMapper->find(id: (int)$entity->getRegister(), _rbac: false, _multitenancy: false);
-			} catch (Exception $e) {
-				$this->logger->warning(
-					message: '[MagicMapper] Failed to resolve register from entity',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'registerId' => $entity->getRegister(),
-						'error' => $e->getMessage(),
-					]
-				);
-			}
-		}
-
-		if ($entity->getSchema() !== null) {
-			try {
-				$schema = $this->schemaMapper->find(id: (int)$entity->getSchema(), _rbac: false, _multitenancy: false);
-			} catch (Exception $e) {
-				$this->logger->warning(
-					message: '[MagicMapper] Failed to resolve schema from entity',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'schemaId' => $entity->getSchema(),
-						'error' => $e->getMessage(),
-					]
-				);
-			}
-		}
-
-		return [$register, $schema];
+		return [$this->resolvedEntityRegister(entity: $entity), $this->resolvedEntitySchema(entity: $entity)];
 	}//end getResolvedRegisterAndSchema()
+
+	/**
+	 * The register of an entity, read without RBAC or multitenancy; null when it has none or it cannot be read.
+	 *
+	 * @param ObjectEntity $entity The object entity.
+	 *
+	 * @return Register|null The register.
+	 */
+	private function resolvedEntityRegister(ObjectEntity $entity): ?Register {
+		if ($entity->getRegister() === null) {
+			return null;
+		}
+
+		try {
+			return $this->registerMapper->find(id: (int)$entity->getRegister(), _rbac: false, _multitenancy: false);
+		} catch (Exception $e) {
+			$this->logger->warning(
+				message: '[MagicMapper] Failed to resolve register from entity',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'registerId' => $entity->getRegister(), 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end resolvedEntityRegister()
+
+	/**
+	 * The schema of an entity, read without RBAC or multitenancy; null when it has none or it cannot be read.
+	 *
+	 * @param ObjectEntity $entity The object entity.
+	 *
+	 * @return Schema|null The schema.
+	 */
+	private function resolvedEntitySchema(ObjectEntity $entity): ?Schema {
+		if ($entity->getSchema() === null) {
+			return null;
+		}
+
+		try {
+			return $this->schemaMapper->find(id: (int)$entity->getSchema(), _rbac: false, _multitenancy: false);
+		} catch (Exception $e) {
+			$this->logger->warning(
+				message: '[MagicMapper] Failed to resolve schema from entity',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $entity->getSchema(), 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end resolvedEntitySchema()
 
 	/**
 	 * Find an object entity by identifier (ID, UUID, slug, or URI).
