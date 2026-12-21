@@ -185,3 +185,6 @@ Not started.
 
 2026-12-21T17:05:57Z cb-5 (sonnet) short check
 - Main ec207309 still red; fix #1711 non-draft awaits merge Action; #1693 draft; rest dependabot. Nothing conflicting, no code. DONE planninq.
+
+2026-12-21T18:58:21Z cb-4 (sonnet) short check
+- Main f19c0830: only the central release workflow fails (branch-model); other checks green. Open: #1693 draft, 3 dependabot. Nothing conflicting, no code. DONE planninq.
