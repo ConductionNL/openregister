@@ -313,3 +313,4 @@
 2026-12-21T02:58:32Z rn-3 start app-learniq
 2026-12-21T02:58:48Z rn-3 end app-learniq short check, nothing red
 - 2026-12-21T02:58:48Z rn-3 run-end 16m reason:other: versioniq anchors PR #1176 done, learniq main not red and its remaining coverage needs a new-test stack setup that did not fit a tested batch with push; no free lane taken lanes:app-versioniq,app-learniq
+2026-12-21T03:14:52Z rn-7 start
