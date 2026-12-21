@@ -666,6 +666,7 @@ SHALL warn with their count and leave the table unchanged. Because a migration r
 - **GIVEN** an instance whose upgrade left the index out because keys were shared, and those keys are now distinct
 - **WHEN** the next upgrade or `occ maintenance:repair` runs
 - **THEN** the unique index is added, and later runs do not inspect the table again
+- @e2e exclude repair step with no screen of its own; asserted by phpunit:Repair\EnsureTaskKeyUniqueIndexTest::testTheIndexIsAddedOnceTheKeysAreDistinct and phpunit:Repair\EnsureTaskKeyUniqueIndexTest::testADoneInstanceIsNotIntrospected
 
 ### Requirement: A task may wait on another task, and waits out of sight
 
