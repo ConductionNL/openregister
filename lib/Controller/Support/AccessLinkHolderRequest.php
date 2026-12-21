@@ -48,6 +48,15 @@ final class AccessLinkHolderRequest {
 	}//end __construct()
 
 	/**
+	 * The upload the holder sent, or why it cannot be taken.
+	 *
+	 * @return LinkFile|string The file, or the refusal message
+	 */
+	public function upload(): LinkFile | string {
+		return (new AccessLinkUploadInput(request: $this->request))->read();
+	}//end upload()
+
+	/**
 	 * The password the holder gave, from the header or else the request.
 	 *
 	 * @return string|null The password, or null when none was given.

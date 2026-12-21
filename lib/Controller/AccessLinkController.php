@@ -56,7 +56,6 @@ use OCA\OpenRegister\Controller\Support\AccessLinkHolderFile;
 use OCA\OpenRegister\Controller\Support\AccessLinkHolderRequest;
 use OCA\OpenRegister\Controller\Support\AccessLinkMintTerms;
 use OCA\OpenRegister\Controller\Support\AccessLinkOwnerLinks;
-use OCA\OpenRegister\Controller\Support\AccessLinkUploadInput;
 use OCA\OpenRegister\Controller\Support\AccessLinkPlatform;
 use OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle;
 use OCA\OpenRegister\Db\AccessLink;
@@ -83,8 +82,6 @@ use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -132,11 +129,11 @@ class AccessLinkController extends Controller {
 	private readonly AccessLinkActsInterface $acts;
 
 	/**
-	 * The current session, on the owner endpoints.
+	 * The session and logger of this surface.
 	 *
-	 * @var IUserSession
+	 * @var AccessLinkPlatform
 	 */
-	private readonly IUserSession $userSession;
+	private readonly AccessLinkPlatform $platform;
 
 	/**
 	 * Counts rejected anchors and passwords against the brute-force throttler.
@@ -180,19 +177,6 @@ class AccessLinkController extends Controller {
 	 */
 	private readonly AccessLinkHolderRequest $holderRequest;
 
-	/**
-	 * Reads an upload out of the request.
-	 *
-	 * @var AccessLinkUploadInput
-	 */
-	private readonly AccessLinkUploadInput $uploadInput;
-
-	/**
-	 * PSR logger.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
 
 	/**
 	 * Constructor.
@@ -211,12 +195,10 @@ class AccessLinkController extends Controller {
 		$this->acts = $services->domain->acts;
 		$this->ownerLinks = new AccessLinkOwnerLinks(request: $request, domain: $services->domain);
 		$this->answers = new AccessLinkAnswers();
-		$this->userSession = $services->platform->userSession;
-		$this->logger = $services->platform->logger;
+		$this->platform = $services->platform;
 		$this->holderFile = new AccessLinkHolderFile(logger: $services->platform->logger, urls: $services->urls);
 		$this->mintTerms = new AccessLinkMintTerms(request: $request, journeys: $services->domain->journeys);
 		$this->holderRequest = new AccessLinkHolderRequest(request: $request);
-		$this->uploadInput = new AccessLinkUploadInput(request: $request);
 		$this->rejections = self::rejectionCounter(platform: $services->platform);
 	}//end __construct()
 
@@ -352,7 +334,7 @@ class AccessLinkController extends Controller {
 		try {
 			$note = $this->acts->comment(act: $act, message: $message);
 		} catch (Throwable $failure) {
-			$this->logger->warning('[AccessLinkController] A link comment failed: ' . $failure->getMessage());
+			$this->platform->logger->warning('[AccessLinkController] A link comment failed: ' . $failure->getMessage());
 
 			return $this->answers->badRequest(message: 'The comment could not be saved.');
 		}
@@ -387,7 +369,7 @@ class AccessLinkController extends Controller {
 			return $act;
 		}
 
-		$file = $this->uploadInput->read();
+		$file = $this->holderRequest->upload();
 		if ($file instanceof LinkFile === false) {
 			return $this->answers->badRequest(message: $file);
 		}
@@ -410,7 +392,7 @@ class AccessLinkController extends Controller {
 			// REQ-UMS-001: infected, or no scan could be made; nothing was stored.
 			return new JSONResponse($refusal->body(), $refusal->status());
 		} catch (Throwable $failure) {
-			$this->logger->warning('[AccessLinkController] A link upload failed: ' . $failure->getMessage());
+			$this->platform->logger->warning('[AccessLinkController] A link upload failed: ' . $failure->getMessage());
 
 			return $this->answers->badRequest(message: 'The file could not be stored.');
 		}
@@ -442,7 +424,7 @@ class AccessLinkController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function mint(): JSONResponse {
-		$user = $this->userSession->getUser();
+		$user = $this->platform->userSession->getUser();
 		if ($user === null) {
 			return $this->answers->notFound();
 		}
@@ -514,7 +496,7 @@ class AccessLinkController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
-		$user = $this->userSession->getUser();
+		$user = $this->platform->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(['results' => []]);
 		}
@@ -540,7 +522,7 @@ class AccessLinkController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function update(int $id): JSONResponse {
-		$user = $this->userSession->getUser();
+		$user = $this->platform->userSession->getUser();
 		if ($user === null) {
 			return $this->answers->notFound();
 		}
@@ -571,7 +553,7 @@ class AccessLinkController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function revoke(int $id): JSONResponse {
-		$user = $this->userSession->getUser();
+		$user = $this->platform->userSession->getUser();
 		if ($user === null) {
 			return $this->answers->notFound();
 		}

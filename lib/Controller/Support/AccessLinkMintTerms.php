@@ -76,10 +76,7 @@ final class AccessLinkMintTerms {
 	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function journeyRefusal(LinkMintRequest $mintRequest): ?string {
-		$journey = trim((string)$mintRequest->terms->journey);
-		$names = array_map(static fn (string $name): string => strtolower(trim($name)), $mintRequest->terms->capabilities);
-		$edits = in_array(AccessLink::CAP_EDIT, $names, true);
-		if ($journey === '' || $edits === false || $mintRequest->subjectType !== AccessLink::SUBJECT_OBJECT) {
+		if ($this->editsJourney(mintRequest: $mintRequest) === false) {
 			return null;
 		}
 
@@ -87,8 +84,23 @@ final class AccessLinkMintTerms {
 			return 'Links that change a record are not available.';
 		}
 
-		return $this->journeys->mintRefusal(objectUuid: trim($mintRequest->subjectId), journeyId: $journey);
+		return $this->journeys->mintRefusal(objectUuid: trim($mintRequest->subjectId), journeyId: trim((string)$mintRequest->terms->journey));
 	}//end journeyRefusal()
+
+	/**
+	 * Whether the request opens a journey on an `edit` link for an object.
+	 *
+	 * @param LinkMintRequest $mintRequest The request to mint.
+	 *
+	 * @return bool True when a journey is asked on an object edit link
+	 */
+	private function editsJourney(LinkMintRequest $mintRequest): bool {
+		$names = array_map(static fn (string $name): string => strtolower(trim($name)), $mintRequest->terms->capabilities);
+
+		return trim((string)$mintRequest->terms->journey) !== ''
+			&& in_array(AccessLink::CAP_EDIT, $names, true) === true
+			&& $mintRequest->subjectType === AccessLink::SUBJECT_OBJECT;
+	}//end editsJourney()
 
 	/**
 	 * The requested capability names, as a list of strings.
