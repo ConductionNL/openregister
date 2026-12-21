@@ -311,6 +311,7 @@ new row. It SHALL NOT reuse another app's row.
 - **GIVEN** dossiq's `workDigest` 1.0.0 in no register
 - **WHEN** dossiq imports `workDigest` 1.0.1 into its register
 - **THEN** that row is updated and linked, and no second `workDigest` row is created
+- @e2e exclude import-time row choice with no screen; asserted by phpunit:Service\Configuration\ImportHandlerPerRegisterSlugUniquenessTest::testAnAppsOwnUnlinkedSchemaIsAdoptedNotForked
 
 #### Scenario: Another app's row
 
@@ -362,6 +363,7 @@ An import an administrator asked for (the occ re-import, the register descriptor
 
 - **WHEN** the re-import finishes, or throws
 - **THEN** a later unattended import keeps local authorization again
+- @e2e exclude import-time merge state with no screen of its own; asserted by phpunit:Service\ShippedBaseline\GuardedDescriptorMergeTest::testTheDecisionEndsWithTheImport
 
 ### Requirement: An app-shipped descriptor keeps the definition it shipped (REQ-LCA-001)
 
