@@ -79,19 +79,32 @@ final class ImportedEntityIds {
 	 */
 	private function mergeIds(?array $existing, array $entities): array {
 		$ids = array_values($existing ?? []);
-		foreach ($entities as $entity) {
-			if (($entity instanceof Entity) === false) {
-				continue;
-			}
-
-			$id = $entity->getId();
-			if ($id !== null && in_array($id, $ids, true) === false) {
+		foreach ($this->idsOf(entities: $entities) as $id) {
+			if (in_array($id, $ids, true) === false) {
 				$ids[] = $id;
 			}
 		}
 
 		return $ids;
 	}//end mergeIds()
+
+	/**
+	 * The ids of the entities an import returned, skipping anything that is not an entity or has no id.
+	 *
+	 * @param array $entities Entities the import returned.
+	 *
+	 * @return array<int, int>
+	 */
+	private function idsOf(array $entities): array {
+		$ids = [];
+		foreach ($entities as $entity) {
+			if ($entity instanceof Entity && $entity->getId() !== null) {
+				$ids[] = $entity->getId();
+			}
+		}
+
+		return $ids;
+	}//end idsOf()
 
 	/**
 	 * Add every register, schema and object an import returned to what the configuration tracks.

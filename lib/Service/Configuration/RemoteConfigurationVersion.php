@@ -33,6 +33,20 @@ use Psr\Log\LoggerInterface;
  */
 final class RemoteConfigurationVersion {
 	/**
+	 * Logged when a configuration is not from a remote source.
+	 *
+	 * @var string
+	 */
+	private const NOT_REMOTE = '[ConfigurationService] Configuration is not from a remote source, skipping version check';
+
+	/**
+	 * Logged when a remote configuration has no source URL.
+	 *
+	 * @var string
+	 */
+	private const NO_SOURCE_URL = '[ConfigurationService] Configuration has no source URL, cannot check remote version';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FetchHandler $fetch Fetches the remote document.
@@ -55,19 +69,13 @@ final class RemoteConfigurationVersion {
 	 */
 	public function sourceUrl(Configuration $configuration): ?string {
 		if ($configuration->isRemoteSource() === false) {
-			$this->logger->info(
-				message: '[ConfigurationService] Configuration is not from a remote source, skipping version check',
-				context: $this->logContext()
-			);
+			$this->logger->info(message: self::NOT_REMOTE, context: $this->logContext());
 			return null;
 		}
 
 		$sourceUrl = $configuration->getSourceUrl();
 		if (empty($sourceUrl) === true) {
-			$this->logger->warning(
-				message: '[ConfigurationService] Configuration has no source URL, cannot check remote version',
-				context: $this->logContext()
-			);
+			$this->logger->warning(message: self::NO_SOURCE_URL, context: $this->logContext());
 			return null;
 		}
 
