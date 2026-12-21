@@ -574,3 +574,4 @@ iafc-run-log-size	3	app-lanes/prompts/iafc-run-log-size.md	LANE=iafc-run-log-siz
 portal-signin-logo-1221	1	app-lanes/prompts/portal-signin-logo-1221.md	LANE=portal-signin-logo-1221	opus
 iafc-eboekhouden	3	app-lanes/prompts/iafc-eboekhouden.md	LANE=iafc-eboekhouden	opus
 iafc-synced-notes	3	app-lanes/prompts/iafc-synced-notes.md	LANE=iafc-synced-notes	opus
+dossiq-autoclose-memory	10	app-lanes/prompts/dossiq-autoclose-memory.md	LANE=dossiq-autoclose-memory	opus
