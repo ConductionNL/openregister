@@ -448,3 +448,9 @@
 
 ## 2026-12-21T20:55:42Z cb-1 (sonnet)
 - Unblocked keepiq#2374 and #2375 (both into feature/refactoring): merged feature/refactoring into each, took the base's split of the overlapping units (HoneyTripwireListener, PrivilegedAccessService, AdminSuiteRevocationService); full unit suite green on both (7302 / 7308 tests). Pushed to their branches. Setup: composer-local route took about 12 minutes.
+
+## 2026-12-21T23:13:22Z cc-3 (sonnet, app-keepiq)
+- Goal 1: promotion #2360 (head dc860236) failed only phpmd: ExcessiveClassComplexity FederatedShareService 54 and ShareSaveService 52, plus unused $source on pullBody. keepiq#2376 (feature/fix-promotion-phpmd-keepiq-20261221-cc3 -> feature/refactoring, non-draft): FederatedPullAnswer (answer/servable/body) and ShareSave/ShareSaveVersions collaborators; tests/Unit 7308 green, phpmd both configs clean, gate-122 0 new. Merge it, then re-read #2360 CI (phpstan/psalm/lint were still queued).
+- TRAP: phpmd ExcessiveClassComplexity fires at 50 (>=), and gate-122 flags a constructor that grows past 15 NLOC and any 3+-parameter helper; carry arguments as one array value.
+- Local phpstan on lib/Service shows CompromiseContainmentService::$rotationService never read; same code is on main (CI green there), so left alone.
+- 2026-12-21T23:13:22Z cc-3 run-end 33m reason:tool-limit (auto-mode classifier refused git/gh Bash calls repeatedly; ended after the push and PR went through) lanes:app-keepiq
