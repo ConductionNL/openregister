@@ -1,1 +1,1 @@
-2026-12-21T06:43:45Z dd-1 #16491 4de6eb6c: ChangeGateListener, ConnectionHealthReportBuilder, ChunkMapper size 6 -> 0; HarvestPipelineService released with cut plan
+2026-12-21T06:44:30Z dd-8 #16491 batch 33: 5 classes (ObjectSharingService, RegisterService, ObjectSearchResultFormatter, RelatedRowQueryApplier, PropertyRbacHandler) size 10->1, none new
