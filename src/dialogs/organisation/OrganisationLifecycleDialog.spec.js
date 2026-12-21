@@ -1,46 +1,66 @@
 /**
- * OrganisationLifecycleDialog names the action in its heading, text and
- * confirm button, runs it on confirm and hands the answer on, shows a refusal
- * under the text, and closes without running when cancelled or dismissed.
- *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec exclude Unit test of a confirm dialog's wiring.
+ * @spec exclude Unit test of client-side plumbing.
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import OrganisationLifecycleDialog from './OrganisationLifecycleDialog.vue'
 import { runLifecycleAction } from '../../services/organisationLifecycle.js'
 
+jest.mock('@conduction/nextcloud-vue', () => {
+	const { h: render } = require('vue')
+	return {
+		CnDialog: {
+			name: 'CnDialog',
+			props: ['name', 'open', 'size'],
+			emits: ['update:open'],
+			render() {
+				return render('section', { 'data-name': this.name }, [
+					this.$slots.default?.(),
+					render('footer', this.$slots.actions?.()),
+				])
+			},
+		},
+	}
+})
+jest.mock('@nextcloud/vue', () => {
+	const { h: render } = require('vue')
+	return {
+		NcButton: {
+			name: 'NcButton',
+			props: ['variant', 'disabled'],
+			emits: ['click'],
+			render() {
+				return render(
+					'button',
+					{
+						'data-variant': this.variant,
+						disabled: this.disabled,
+						onClick: (e) => this.$emit('click', e),
+					},
+					this.$slots.default?.(),
+				)
+			},
+		},
+		NcNoteCard: {
+			name: 'NcNoteCard',
+			props: ['type'],
+			render() {
+				return render(
+					'div',
+					{ class: 'note', 'data-type': this.type },
+					this.$slots.default?.(),
+				)
+			},
+		},
+	}
+})
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars = {}) =>
-		Object.entries(vars).reduce(
-			(out, [key, value]) => out.replace(`{${key}}`, value),
-			text,
+	translate: (app, text, vars) =>
+		text.replace(/{(\w+)}/g, (m, k) =>
+			vars && k in vars ? String(vars[k]) : m,
 		),
-}))
-jest.mock('@conduction/nextcloud-vue', () => ({
-	CnDialog: {
-		name: 'CnDialog',
-		props: ['name', 'size', 'open'],
-		emits: ['update:open'],
-		template:
-			'<div class="dialog" :data-name="name"><slot /><slot name="actions" /></div>',
-	},
-}))
-jest.mock('@nextcloud/vue', () => ({
-	NcButton: {
-		name: 'NcButton',
-		inheritAttrs: false,
-		emits: ['click'],
-		template:
-			'<button :disabled="$attrs.disabled" :data-variant="$attrs.variant" :data-testid="$attrs[\'data-testid\']" @click="$emit(\'click\')"><slot /></button>',
-	},
-	NcNoteCard: {
-		name: 'NcNoteCard',
-		props: ['type'],
-		template: '<div class="note" :data-type="type"><slot /></div>',
-	},
 }))
 jest.mock('../../services/organisationLifecycle.js', () => ({
 	runLifecycleAction: jest.fn(),
@@ -48,97 +68,91 @@ jest.mock('../../services/organisationLifecycle.js', () => ({
 
 const organisation = { uuid: 'org-1', name: 'Acme' }
 
-function open(action) {
-	return mount(OrganisationLifecycleDialog, {
-		props: { organisation, action },
-	})
+function mountFor(action) {
+	return mount(OrganisationLifecycleDialog, { props: { organisation, action } })
 }
 
 describe('OrganisationLifecycleDialog', () => {
 	beforeEach(() => runLifecycleAction.mockReset())
 
 	it.each([
-		['suspend', 'Suspend Acme?', 'Suspend', /reactivated later/],
-		['activate', 'Reactivate Acme?', 'Reactivate', /API again/],
-		['deprovision', 'Remove Acme?', 'Remove organisation', /cannot be undone/],
+		['suspend', 'Suspend Acme?', 'Suspend', 'primary', 'Its data stays'],
+		[
+			'activate',
+			'Reactivate Acme?',
+			'Reactivate',
+			'primary',
+			'can use this organisation and its API again',
+		],
+		[
+			'deprovision',
+			'Remove Acme?',
+			'Remove organisation',
+			'error',
+			'This cannot be undone.',
+		],
 	])(
-		'words %s in heading, text and confirm button',
-		(action, heading, label, text) => {
-			const wrapper = open(action)
-
-			expect(wrapper.find('.dialog').attributes('data-name')).toBe(heading)
+		'words the %s action and its confirm button',
+		(action, title, label, variant, text) => {
+			const wrapper = mountFor(action)
+			expect(wrapper.find('section').attributes('data-name')).toBe(title)
 			expect(
 				wrapper.find('[data-testid="organisation-lifecycle-text"]').text(),
-			).toMatch(text)
-			expect(
-				wrapper
-					.find('[data-testid="organisation-lifecycle-confirm"]')
-					.text(),
-			).toBe(label)
+			).toContain(text)
+			const confirm = wrapper.findAll('button')[1]
+			expect(confirm.text()).toBe(label)
+			expect(confirm.attributes('data-variant')).toBe(variant)
 		},
 	)
 
-	it('marks only the removal as a destructive button', () => {
-		const variant = (action) =>
-			open(action)
-				.find('[data-testid="organisation-lifecycle-confirm"]')
-				.attributes('data-variant')
-
-		expect(variant('deprovision')).toBe('error')
-		expect(variant('suspend')).toBe('primary')
-		expect(variant('activate')).toBe('primary')
-	})
-
-	it('runs the action on the organisation and emits the answer', async () => {
-		runLifecycleAction.mockResolvedValue({ status: 'suspended' })
-		const wrapper = open('suspend')
-
-		await wrapper
-			.find('[data-testid="organisation-lifecycle-confirm"]')
-			.trigger('click')
-		await flushPromises()
-
-		expect(runLifecycleAction).toHaveBeenCalledWith('org-1', 'suspend')
-		expect(wrapper.emitted('done')).toEqual([[{ status: 'suspended' }]])
-		expect(wrapper.find('.note').exists()).toBe(false)
-	})
-
-	it('shows the refusal and does not emit done when the action fails', async () => {
-		runLifecycleAction.mockRejectedValue(new Error('Not allowed'))
-		const wrapper = open('deprovision')
-
-		await wrapper
-			.find('[data-testid="organisation-lifecycle-confirm"]')
-			.trigger('click')
-		await flushPromises()
-
-		expect(wrapper.find('.note').attributes('data-type')).toBe('error')
-		expect(wrapper.find('.note').text()).toBe('Not allowed')
-		expect(wrapper.emitted('done')).toBeUndefined()
+	it('runs the action on the organisation and hands the answer on', async () => {
+		let answer
+		runLifecycleAction.mockReturnValue(
+			new Promise((resolve) => {
+				answer = resolve
+			}),
+		)
+		const wrapper = mountFor('suspend')
+		await wrapper.findAll('button')[1].trigger('click')
 		expect(
 			wrapper
-				.find('[data-testid="organisation-lifecycle-confirm"]')
-				.attributes('disabled'),
-		).toBeUndefined()
+				.findAll('button')
+				.every((b) => b.attributes('disabled') !== undefined),
+		).toBe(true)
+		answer({ status: 'suspended' })
+		await flushPromises()
+		expect(runLifecycleAction).toHaveBeenCalledWith('org-1', 'suspend')
+		expect(wrapper.emitted('done')).toEqual([[{ status: 'suspended' }]])
+		expect(wrapper.findAll('button')[1].attributes('disabled')).toBeUndefined()
 	})
 
-	it('closes without running when cancelled', async () => {
-		const wrapper = open('suspend')
+	it('shows a failure in the dialog and stays open', async () => {
+		runLifecycleAction.mockRejectedValue(
+			new Error('Only an admin can remove an organisation'),
+		)
+		const wrapper = mountFor('deprovision')
+		await wrapper.findAll('button')[1].trigger('click')
+		await flushPromises()
+		expect(wrapper.find('.note').attributes('data-type')).toBe('error')
+		expect(wrapper.find('.note').text()).toBe(
+			'Only an admin can remove an organisation',
+		)
+		expect(wrapper.emitted('done')).toBeUndefined()
+		expect(wrapper.emitted('close')).toBeUndefined()
+	})
 
+	it('closes on Cancel and on the dialog close control, without running anything', async () => {
+		const wrapper = mountFor('activate')
 		await wrapper.findAll('button')[0].trigger('click')
-
-		expect(wrapper.emitted('close')).toHaveLength(1)
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', true)
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', false)
+		expect(wrapper.emitted('close')).toHaveLength(2)
 		expect(runLifecycleAction).not.toHaveBeenCalled()
 	})
 
-	it('closes when the dialog is dismissed, and ignores staying open', () => {
-		const wrapper = open('suspend')
-		const dialog = wrapper.findComponent({ name: 'CnDialog' })
-
-		dialog.vm.$emit('update:open', true)
-		expect(wrapper.emitted('close')).toBeUndefined()
-
-		dialog.vm.$emit('update:open', false)
-		expect(wrapper.emitted('close')).toHaveLength(1)
+	it('accepts only the three lifecycle actions', () => {
+		const { validator } = OrganisationLifecycleDialog.props.action
+		expect(['suspend', 'activate', 'deprovision'].every(validator)).toBe(true)
+		expect(validator('delete')).toBe(false)
 	})
 })
