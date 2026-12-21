@@ -42,3 +42,5 @@
 2026-12-21T11:23:57Z cc-8 start
 2026-12-21T11:54:03Z cc-8 end perf-learniq items 1/1 built (+1 measured, #3536 superseded) PR 3544
 - 2026-12-21T11:54:03Z cc-8 run-end 31m reason:other: lane perf-learniq done for this run (PR + new measured item); about 14 min left is too little to lease and set up another app's stack and reach a verified push lanes:perf-learniq
+2026-12-21T11:55:07Z cc-8 end perf-learniq profiled today/counts (125 reads/request), item written
+- 2026-12-21T11:55:07Z cc-8 run-end 33m reason:other: perf-learniq done for this run (learniq#3544 READY, two measured items for the next run); the RollCallReader fix needs a stale-read-safe design that won't reach a verified push in the ~12 min left, and every priority 0-2 lane is leased, waiting or blocked lanes:perf-learniq
