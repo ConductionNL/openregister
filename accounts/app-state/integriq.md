@@ -466,3 +466,6 @@
 - FINDING: ConfigurationService::exportConfiguration() lists each bucket per variant ('default' => [..]) while importConfiguration() reads slug-keyed maps, so an export does not re-import as is (configuration-export-import 'a partner's connector moves ... as a file' is likely a real bug, not only a missing test).
 - NEXT a-m: execution-trace 'one traceId shared by every downstream step' (handleRequest + CallService sessionId), endpoint-workspace-connectors tabs x3, connection-run-monitoring keepiq certificate card, idp-broker-yivi admin adds Yivi (all browser: Playwright on a stack); mapping-and-search 'sync and flow share a mapping'.
 
+
+## 2026-12-21T08:40:28Z cb-2 (sonnet) app-integriq short pass
+- Goal 1: no open integriq PR is CONFLICTING (checked #4969-#4983); main 6a0387fc CI red since 03:32Z, fixes waiting on checks/merge: #4975, #4982. Nothing to add. Goal 2 not started (stack setup not done this pass).
