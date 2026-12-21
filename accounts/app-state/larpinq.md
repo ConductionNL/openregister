@@ -335,3 +335,6 @@
 - Goal 4: floor check on feature/test-coverage PASS (all dimensions at or above floor).
 - Goal 2: gate-19 lists 37 uncovered scenarios. Checked setting-management, notifications and hermiq-ai-tooling ones: each needs a live stack, OpenRegister calculations or another app's runtime (or is spec drift), so no honest phpunit link exists. No code changed.
 2026-12-21T16:40:54Z rn-2 (sonnet) larpinq no-op, main green, spec drift only; moved to thematiq
+
+## 2026-12-21T20:37:05Z cb-1 (sonnet, short check)
+- Main 518141a: 35 success 17 skipped; only #1408 and #1297 open. Nothing to fix; goals 2-4 spec drift.
