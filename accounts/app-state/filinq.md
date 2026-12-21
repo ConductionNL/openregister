@@ -291,3 +291,10 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - Goal 1: main af31d74f CI red (8 risky tests under strict phpunit.xml; gate-122 PreferencesController::storedPreferences McCabe 8). Fixed in filinq#2984 (feature/fix-main-green-filinq-20261221 -> main, non-draft); touched tests green.
 - Next: goal 2 coverage, goal 4 units per earlier notes.
 - TRAP: CI phpunit.xml is strict about coverage metadata and failOnRisky; phpunit-unit.xml is not. Run phpunit.xml with a coverage driver to see risky tests.
+
+## 2026-12-21T05:57:17Z cb-2 (sonnet) app-filinq
+- Goal 1: main 1d0c40b6 CI red only on PHPUnit (strict risky tests); the fix filinq#2984 is open, non-draft, mergeable, its CI was queued. No conflicting PRs of ours.
+- Goal 2: filinq#2989 (feature/cov-filinq-cb2-1221 -> feature/test-coverage, non-draft): tests for the last 19 lib classes with no test referencing them (value carriers, BasisMappingReader, SubfolderPlacement, SettingsSaveRules, PublicationRecordRules, DossierFileIndex, ActingPersonResolver, UnattendedThresholdSetting, SyncBulkGeneration, PdfOcrRun, EmlRenderRun, FeatureToggleReader, EnrichedMetadataStore). Classes without a test: 0 left by grep. Full unit 9968 green. Mutations killed on each.
+- Goal 4: filinq#2990 (feature/refactor-filinq-cb2-1221 -> feature/refactoring, non-draft): SignerAuthSettings::acrMapping, WooProfileService::getProfile, BatchStateService::listBatches, ObjectTypeBindingProvisioner::findRegister split; full unit 10007 green. Survivor: dropping the empty-id check in isOurRegister is not pinned by a test.
+- Remaining: 700+ uncovered scenarios are browser ones (need the Playwright stack); more NLOC 16-17 units (lizard -l php lib -T nloc=15 -w, <=2 params).
+- Setup: composer-local route works (phpstan removed); sandbox needs add_repo for filinq. TRAP: git checkout lib reverts uncommitted refactors; commit before a mutation check and restore from a cp backup.
