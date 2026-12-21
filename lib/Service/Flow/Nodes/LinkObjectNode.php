@@ -99,7 +99,10 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 		private readonly IURLGenerator $urls,
 		LookupReadInterface $lookups,
 	) {
-		$this->linking = new ObjectLinking(subjects: new LinkSubjects(l10n: $l10n, lookups: $lookups), ports: new LinkPorts(objects: $objects, handoffs: $handoffs));
+		$this->linking = new ObjectLinking(
+			subjects: new LinkSubjects(l10n: $l10n, lookups: $lookups),
+			ports: new LinkPorts(objects: $objects, handoffs: $handoffs)
+		);
 	}//end __construct()
 
 	/**
