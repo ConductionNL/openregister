@@ -152,3 +152,9 @@ Not started.
 
 ## 2026-12-21T05:33:01Z rn-1 (sonnet), short check
 - Main 3b28e46c: only the central release workflow fails (branch-model); other checks success/queued. Open: #1707 promotion, #1693 draft (waits on openregister#16474 / nextcloud-vue#3616), dependabot. Nothing conflicting, no code. DONE planninq.
+
+## 2026-12-21T07:20:30Z rn-6 (sonnet)
+- Main 3b28e46c was red on PHPUnit (36 of 50 errors: tests called OpenRegister's SystemOperationContext::run()/isActive() statically, they are instance methods since openregister 23323cda; the rest were follow-on nulls). Fix: planninq#1708 (feature/fix-main-green-planninq-20261221 -> main, non-draft): stub now instance-style, 13 test files call it on an instance, OpenRegisterSystemScope falls back to an instance when no container resolves the contract. Local run: same failure set as main before (79 env-only errors, no Opis/OCP dev deps in the sandbox), none new.
+- Promotion #1707 (feature/refactoring -> main) was CONFLICTING in lib/Service/ProjectReferenceLookup.php (view()/dayOr refactored on both sides); merged main into feature/refactoring taking main's version, now mergeable.
+- Sandbox tip: composer cannot authenticate; run tests with the PHPUnit phar (phar.phpunit.de/phpunit-10.5.phar), composer dump-autoload, and an auto_prepend shim autoloading OCP\ from /opt/nextcloud-35/lib/public plus 3rdparty/autoload.php.
+- Next: if #1708 CI is green, main's PHPUnit and Quality Report should go green.

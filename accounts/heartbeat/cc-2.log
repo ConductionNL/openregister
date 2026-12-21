@@ -38,3 +38,6 @@
 2026-12-21T06:42:24Z cc-2 start
 2026-12-21T06:43:13Z cc-2 end app-stackiq setup only, main green
 - 2026-12-21T06:43:13Z cc-2 run-end 0m reason:other: setup only, effort-limited lanes:app-stackiq
+2026-12-21T07:42:04Z cc-2 start
+2026-12-21T07:43:34Z cc-2 end app-decidiq green:1 red fixed in #3145 scenarios:none perf:0 sig:0
+- 2026-12-21T07:43:34Z cc-2 run-end 25m reason:other: sandbox decidiq checkout has no vendor/stack and composer takes 25 min; only the schema-l10n fix was done lanes:app-decidiq

@@ -974,3 +974,10 @@
 - 2026-12-21T06:44:30Z dd-8 run-end 42m reason:other: lane batch pushed at 42m, too little left for another class plus its test pass lanes:or-phpmd-size
 2026-12-21T07:02:47Z dd-8 start
 2026-12-21T07:13:59Z dd-1 start
+2026-12-21T07:20:58Z dd-2 start
+2026-12-21T07:27:54Z dd-3 start
+2026-12-21T07:34:56Z dd-4 start
+2026-12-21T07:35:48Z dd-8 end portal-boards-conduction-1220 portaliq#4851 + pipelinq#5454 READY (PtTicket Gesprek)
+2026-12-21T07:36:27Z dd-8 end portal-boards-conduction-1220 released (next step written in lastrun)
+2026-12-21T07:40:07Z dd-1 end app-openregister green:n (main reds owned by open PRs) scenarios:1178->1164 perf:0 sig:0 (#16573)
+- 2026-12-21T07:43:24Z dd-1 run-end 28m reason:context-full (one long app-openregister coverage pass: 3 pushes on #16573, 14 scenarios, notes in app-state; remaining OR scenarios mostly drift/browser) lanes:app-openregister(#16573),5 waiting files refreshed

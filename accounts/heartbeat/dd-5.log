@@ -11,3 +11,5 @@
 2026-12-21T06:42:31Z dd-5 end perf-openregister items 0/0 PR none
 2026-12-21T06:54:55Z dd-5 end cov-shillinq-n-z scenarios:1759->1748 (shillinq#4090)
 - 2026-12-21T06:54:55Z dd-5 run-end 13m(sandbox clock, unreliable) reason:other: one full cov batch pushed and PR opened; this account's week usage was 84% at the last reading, so the budget went to that one batch lanes:perf-openregister(no open item),cov-shillinq-n-z(#4090)
+2026-12-21T07:41:45Z dd-5 start
+2026-12-21T07:42:35Z dd-5 end launchpad-budget-red-1219 dispatches still queued, waiting refreshed

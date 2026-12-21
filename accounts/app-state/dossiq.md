@@ -410,6 +410,7 @@
 - Next PHP candidates (3+ params or complex, not in #10120): CaseDeadlineMirror::followInstance/followIncoming/write, CaseTypeListColumns::setShown (3 params), RepointFieldInspectionTemplates::repointAll (3 params), PortalStarts::action, DisclosureSources::ask, StatusTypeUniqueNameListener::inspect, ApplicantTermNoteListener::translations, ExternalInspectionRunController::assign, TermijnController::create, FileRestrictionAdmitListener::handle (needs a typed event first), DocumentJoinHomingListener::homeRecordWithNewFile. Check open PRs' files first (gh api pulls/<n>/files).
 
 ## cov claims
+- 2026-12-21T07:28Z dd-3 cov-dossiq-a-m: beschikking-generatie, consultation-management, case-types, kcc-klantcontact-integratie, document-zaakdossier
 - 2026-12-20T21:05Z cb-5 cov-dossiq-a-m: starting (specs to be listed)
 - 2026-12-20T19:35Z cc-8 cov-dossiq-a-m: case-search-via-or-unified-search, case-page, dossiq-app-scaffold, dossiq-sociaal-domein-wmo, besluitvorming-workflow
 
@@ -691,4 +692,11 @@
 - GitHub had not synced #10180's head at 07:06Z (PR shows 7d9bdd99 and 1 commit; the branch is 662916e8). Check before you merge or review.
 - Goal 1: main is now 43bdff7 (release v0.5.0-beta.2 merge). "Install packages on a clean instance" is GREEN there, so the 06:14Z re-run decision is moot. The only red on main is Mirror to Codeberg (external). #10168 is still open (StubApiDrift + FlowExpression fixes).
 - Next (goal 4, Email, 26 left): InboundMailIntake::processBatch (its try/catch cannot move without adding a catch-return-null site), IntakeLog is at 22 methods, MailEntityValues x3, MailServices::service, MailSourceReader::read, MessageThreadReader::headerFields, NextcloudMailGateway::__construct 31/draftRow, OutboundCaseMail x2, SavedMailImport x2, SentMailRecorder::record, CompoundFileStreams::readFat, CaseNumberRecognizer::exactMatches, CaseEmailMatchPreferences::statusOf, OwnNotificationLoopFilter::senderVerdict, InboundMessage::headersOf, ConnectedMailFiling x3. Other dirs: Zgw 70, CaseDocuments 58, Transitions/Term/Cases 51.
+- 2026-12-21T07:19:19Z cb-6: merged main into #10167 (feature/contract-flag-args-20261221; was CONFLICTING in CaseConditionEvaluator, took main's container-based isTrue); push done. StatusEntryRequirementsGuardTest fails in sandbox only (needs sibling openregister checkout). Main red: only Mirror to Codeberg (external). #10181 clean.
 - 2026-12-21T07:08:10Z dd-3: #10180 merged at 06:49Z with its first commit. The later commits are in dossiq#10181 (non-draft). Ignore the 'not synced' line above.
+
+## 2026-12-21T07:40Z cb-8 (opus), app-dossiq
+- Unblock: no open PR CONFLICTING. Goal 1: main 43bdff7 red only on Mirror to Codeberg (external), per dd-3/cb-6.
+- Goal 4: dossiq#10182 (feature/refactor-units-dossiq-1221-cb8 -> feature/refactoring, non-draft): 21 more Email units to <=15 NLOC (MailEntityValues x3, ConnectedMailFiling x3, OutboundCaseMail x2, SavedMailImport x2, SentMailRecorder, MailMessageSource x2, MessageThreadReader, InboundMessage, CaseEmailMatchPreferences, MailServices, OwnNotificationLoopFilter, CaseNumberRecognizer, NextcloudMailGateway::draftRow, MailSourceReader, InboundMailIntake x3). No overlap with #10181. Email now has only NextcloudMailGateway::__construct over the bound. 25 mutants, 23 caught after 4 new assertions. Full unit 24097, 19 sandbox failures.
+- TRAP: InboundMailIntake is at PHPMD CouplingBetweenObjects 13 (the limit): a `Generator` return type made it 14; use `iterable`.
+- TRAP: processBatch's skip check must stay lazy (generator), or a uid twice in one batch is logged twice (pinned by testAUidTwiceInOneBatchIsLoggedOnce).
