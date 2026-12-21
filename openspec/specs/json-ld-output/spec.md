@@ -43,11 +43,13 @@ data path.
 - WHEN the user requests it with `Accept: application/ld+json`
 - THEN the response status is 200 with `Content-Type: application/ld+json` and `Vary: Accept`
 - AND the body contains `@context`, `@id`, and `@type` alongside the object's data properties
+- @e2e exclude content negotiation with no screen of its own; asserted by phpunit:Controller\ObjectsControllerJsonLdTest::testShowEmitsJsonLdWhenNegotiatedAndEntitiesResolve
 
 #### Scenario: Default representation is unchanged
 - GIVEN the same object
 - WHEN it is requested without an `Accept` header or with `Accept: application/json`
 - THEN the response is byte-for-byte the existing plain-JSON representation (including the `@self` envelope)
+- @e2e exclude content negotiation with no screen of its own; asserted by phpunit:Controller\ObjectsControllerJsonLdTest::testThePlainJsonRepresentationIsUnchanged
 
 #### Scenario: Access control is representation-independent
 - GIVEN an object the user may NOT read under RBAC
