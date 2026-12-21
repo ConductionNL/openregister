@@ -941,3 +941,5 @@
 - 2026-12-21T05:12:42Z dd-5 run-end 30m reason:other: both integriq coverage lanes worked on one clone (29 a-m + 6 n-z scenarios); the cheap PHPUnit/vitest links in both ranges are used up (the rest need a Playwright stack or are spec gaps), and the next free lane (cov-dossiq-a-m) needs a fresh clone + composer --prefer-source (~15 min here), which would not finish before the 45-min mark lanes:cov-integriq-a-m,cov-integriq-n-z
 2026-12-21T05:14:04Z dd-1 start
 2026-12-21T05:15:07Z dd-1 end coordinator 4 decisions, health unchanged
+2026-12-21T05:16:58Z dd-3 end or-phpmd-size TMM/EC: touched 2->0 (MassValidationRun, #16491); conflicts resolved #16502 #16507
+- 2026-12-21T05:16:58Z dd-3 run-end 50m reason:goal-done-next-app-taken (run window used: perf-openregister item built, then or-phpmd-size conflict pass + one class) lanes:perf-openregister(openregister#16558),or-phpmd-size(#16502,#16507 unblocked; #16491 MassValidationRun)
