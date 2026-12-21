@@ -1357,6 +1357,7 @@ Files/Service/File/Sanitizer/OoxmlCommonParts.php,70,Files,Files,Files/Service/F
 Files/Service/File/Sanitizer/OoxmlPackage.php,179,Files,Files,Files/Service/File/Sanitizer/OoxmlPackage.php,0,,Files
 Files/Service/File/Sanitizer/PptxSanitizer.php,123,Files,Files,Files/Service/File/Sanitizer/PptxSanitizer.php,0,,Files
 Files/Service/File/Sanitizer/SanitizerInterface.php,9,Files,Files,Files/Service/File/Sanitizer/SanitizerInterface.php,0,,Files
+Files/Service/File/Sanitizer/XlsxHiddenContent.php,261,Files,Files,Files/Service/File/Sanitizer/XlsxHiddenContent.php,0,,Files
 Files/Service/File/Sanitizer/XlsxSanitizer.php,261,Files,Files,Files/Service/File/Sanitizer/XlsxSanitizer.php,0,,Files
 Files/Service/File/ShareUrlBuilder.php,28,Files,Files,Files/Service/File/ShareUrlBuilder.php,0,455,Files
 Files/Service/File/TagCaller.php,147,Files,Files,Files/Service/File/TagCaller.php,0,,Files
@@ -4863,6 +4864,7 @@ Controller/ActionRightsController.php,163,Controller,Access,Access/Controller/Ac
 Service/ActionRightsCatalogue.php,144,Service,Platform,Platform/Service/ActionRightsCatalogue.php,0,,Platform
 Service/ActionRightsCatalogueInterface.php,62,Service,Platform,Platform/Service/ActionRightsCatalogueInterface.php,0,,Platform
 Service/Flow/FlowNodeRightsGuard.php,302,Service,Flows,Flows/Service/Flow/FlowNodeRightsGuard.php,0,,Processes
+Service/Flow/FlowDocumentSteps.php,,Service,Flows,Flows/Service/Flow/FlowDocumentSteps.php,0,,Processes
 Service/Flow/FlowNodeRightsGuardInterface.php,101,Service,Flows,Flows/Service/Flow/FlowNodeRightsGuardInterface.php,0,,Processes
 Service/Flow/FlowNodeRightRefused.php,66,Service,Flows,Flows/Service/Flow/FlowNodeRightRefused.php,0,,Processes
 Service/Flow/IFlowNodeRequiresRight.php,69,Service,Flows,Flows/Service/Flow/IFlowNodeRequiresRight.php,0,,Processes
@@ -6416,8 +6418,6 @@ Service/Rbac/MagicTableColumns.php,,Service,,,,,Core
 Service/Task/TaskSequenceDraft.php,,Service,,,,,Processes
 Service/Schemas/GeneratedIdentifierChecks.php,,Service,,,,,Core
 Service/Schemas/ReservedIdentifiers.php,,Service,,,,,Core
-Service/Flow/FlowNodeRightsCatalogue.php,57,Service,Flows,Flows/Service/Flow/FlowNodeRightsCatalogue.php,0,,Processes
-Service/Flow/FlowStepList.php,37,Service,Flows,Flows/Service/Flow/FlowStepList.php,0,,Processes
 Service/Rbac/GrantShareTerms.php,78,Service,Access,Access/Service/Rbac/GrantShareTerms.php,0,,Core
 Service/Rbac/ObjectFolderShares.php,89,Service,Access,Access/Service/Rbac/ObjectFolderShares.php,0,,Core
 Service/RegisterSchemaObjectCounts.php,176,Service,Service,Service/RegisterSchemaObjectCounts.php,0,,Core

@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Flow;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition;
 use OCP\IAppConfig;
 use OCP\IUser;
+use Throwable;
 
 /**
  * Resolves the right a step needs and refuses an author who lacks it.
@@ -38,6 +39,13 @@ use OCP\IUser;
  * answers yes for them.
  */
 class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
+
+	/**
+	 * Reads the typed steps of a flow document.
+	 *
+	 * @var FlowDocumentSteps
+	 */
+	private readonly FlowDocumentSteps $documentSteps;
 
 	/**
 	 * The app id the map is stored under.
@@ -54,20 +62,6 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	public const CONFIG_KEY = 'flow_node_rights';
 
 	/**
-	 * Reads the typed steps of a document.
-	 *
-	 * @var FlowStepList
-	 */
-	private readonly FlowStepList $stepList;
-
-	/**
-	 * Lists the node rights in use.
-	 *
-	 * @var FlowNodeRightsCatalogue
-	 */
-	private readonly FlowNodeRightsCatalogue $catalogue;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param FlowNodeRegistryInterface $nodes     The registered step types.
@@ -79,8 +73,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 		private readonly FlowAccessInterface $access,
 		private readonly IAppConfig $appConfig,
 	) {
-		$this->stepList  = new FlowStepList();
-		$this->catalogue = new FlowNodeRightsCatalogue(nodes: $nodes);
+		$this->documentSteps = new FlowDocumentSteps();
 	}//end __construct()
 
 	/**
@@ -100,7 +93,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 			return $map[$type];
 		}
 
-		$node = $this->catalogue->node(type: $type);
+		$node = $this->node(type: $type);
 		if (($node instanceof IFlowNodeRequiresRight) === false) {
 			return null;
 		}
@@ -223,7 +216,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 */
 	private function guardedSteps(array $document, ?array $stored): array {
 		$guarded = [];
-		foreach ([...$this->stepList->steps(document: $document), ...$this->stepList->steps(document: ($stored ?? []))] as $step) {
+		foreach ([...$this->documentSteps->steps(document: $document), ...$this->documentSteps->steps(document: ($stored ?? []))] as $step) {
 			$right = $this->rightFor(type: $step['type'], config: $step['config']);
 			if ($right !== null) {
 				$guarded[] = $step + ['right' => $right];
@@ -290,11 +283,75 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	#[\Override]
 	public function nodeRights(): array {
 		$map    = $this->adminMap();
-		$rights = $this->catalogue->withMappedRights(rights: $this->catalogue->declaredRights(map: $map), map: $map);
+		$rights = self::withMappedRights(rights: $this->declaredRights(map: $map), map: $map);
 
 		ksort($rights);
 		return $rights;
 	}//end nodeRights()
+
+	/**
+	 * The rights the registered nodes declare, skipping the node types the administrator's map overrides.
+	 *
+	 * @param array<string, string|null> $map The administrator's map.
+	 *
+	 * @return array<string, array{description: string, nodeTypes: array<int, string>}> Keyed by right.
+	 */
+	private function declaredRights(array $map): array {
+		$rights = [];
+		foreach ($this->nodes->palette() as $entry) {
+			$type = (string) ($entry['id'] ?? '');
+			$node = $this->requiringNode(type: $type, map: $map);
+			if ($node === null) {
+				continue;
+			}
+
+			foreach ($node->declaredRights() as $right => $description) {
+				$rights = self::withRight(rights: $rights, right: (string) $right, description: (string) $description, type: $type);
+			}
+		}
+
+		return $rights;
+	}//end declaredRights()
+
+	/**
+	 * The registered node of a type when it declares its own right and the map does not override it.
+	 *
+	 * @param string                     $type The step type.
+	 * @param array<string, string|null> $map  The administrator's map.
+	 *
+	 * @return IFlowNodeRequiresRight|null The node, or null.
+	 */
+	private function requiringNode(string $type, array $map): ?IFlowNodeRequiresRight {
+		if (array_key_exists($type, $map) === true) {
+			return null;
+		}
+
+		$node = $this->node(type: $type);
+		if (($node instanceof IFlowNodeRequiresRight) === false) {
+			return null;
+		}
+
+		return $node;
+	}//end requiringNode()
+
+	/**
+	 * The rights list with every right the administrator's map names.
+	 *
+	 * @param array<string, array{description: string, nodeTypes: array<int, string>}> $rights The list so far.
+	 * @param array<string, string|null>                                               $map    The administrator's map.
+	 *
+	 * @return array<string, array{description: string, nodeTypes: array<int, string>}> Keyed by right.
+	 */
+	private static function withMappedRights(array $rights, array $map): array {
+		foreach ($map as $type => $right) {
+			if ($right !== null) {
+				$description = sprintf('Use the step "%s" in a flow (set by an administrator).', $type);
+				$rights      = self::withRight(rights: $rights, right: $right, description: $description, type: (string) $type);
+			}
+		}
+
+		return $rights;
+	}//end withMappedRights()
 
 	/**
 	 * The administrator's map of node type to right (null lifts a node's own right).
@@ -313,38 +370,8 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 			return [];
 		}
 
-		$map = [];
-		foreach ($decoded as $type => $right) {
-			if (self::isMapEntry(type: $type, right: $right) === true) {
-				$map[$type] = $right;
-			}
-		}
-
-		return $map;
+		return $this->documentSteps->wellFormedMap(decoded: $decoded);
 	}//end adminMap()
-
-	/**
-	 * Whether a stored map entry is a non-empty node type with a non-empty right or null.
-	 *
-	 * @param mixed $type  The stored key.
-	 * @param mixed $right The stored value.
-	 *
-	 * @return bool True when the entry is well-formed.
-	 */
-	private static function isMapEntry(mixed $type, mixed $right): bool {
-		return is_string($type) === true && $type !== '' && self::isRightValue(right: $right) === true;
-	}//end isMapEntry()
-
-	/**
-	 * Whether a stored right is a non-empty string or null (null lifts a node's own right).
-	 *
-	 * @param mixed $right The stored value.
-	 *
-	 * @return bool True when well-formed.
-	 */
-	private static function isRightValue(mixed $right): bool {
-		return $right === null || (is_string($right) === true && $right !== '');
-	}//end isRightValue()
 
 	/**
 	 * Store the administrator's map of node type to right.
@@ -359,4 +386,38 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	public function setAdminMap(array $map): void {
 		$this->appConfig->setValueString(self::APP_ID, self::CONFIG_KEY, (string) json_encode((object) $map, JSON_UNESCAPED_SLASHES));
 	}//end setAdminMap()
+
+	/**
+	 * The registered node of a type, or null when none is.
+	 *
+	 * @param string $type The step type.
+	 *
+	 * @return IFlowNode|null
+	 */
+	private function node(string $type): ?IFlowNode {
+		try {
+			return $this->nodes->get(type: $type);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end node()
+
+	/**
+	 * The rights list with one more node type requiring a right.
+	 *
+	 * @param array<string, array{description: string, nodeTypes: array<int, string>}> $rights      The list so far.
+	 * @param string                                                                   $right       The right.
+	 * @param string                                                                   $description Its description.
+	 * @param string                                                                   $type        The node type.
+	 *
+	 * @return array<string, array{description: string, nodeTypes: array<int, string>}>
+	 */
+	private static function withRight(array $rights, string $right, string $description, string $type): array {
+		$rights[$right] ??= ['description' => $description, 'nodeTypes' => []];
+		if (in_array($type, $rights[$right]['nodeTypes'], true) === false) {
+			$rights[$right]['nodeTypes'][] = $type;
+		}
+
+		return $rights;
+	}//end withRight()
 }//end class
