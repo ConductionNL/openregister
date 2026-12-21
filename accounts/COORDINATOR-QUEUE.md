@@ -2,5 +2,6 @@
 - 2026-12-21T01:47:06Z portal-boards-commonground-1220 (pool rn-7) READY portaliq#4819 (overview headLink; Alle tickets now points at organisationRequests, rendered signed in at 1440/390)
 - 2026-12-21T02:13:24Z app-dossiq (pool cb-5) dossiq#10156, dossiq#10157 non-draft, ready
 - 2026-12-21T03:16:28Z cov-shillinq-n-z (pool dd-5) READY shillinq#4080
+- 2026-12-21T03:47:34Z or-phpmd-coupling-2 (pool cb-3) NOTE: auto mode refused running a downloaded phpmd phar with a hand-written CBO ruleset on openregister lib/ (same as cb-7's 02:34 trap); not retried, waiting for composer install and using vendor/bin/phpmd with the repo ruleset instead.
 - 2026-12-21T03:50:53Z app-dossiq (pool rn-7) NOTE dossiq#10157 'Install packages on a clean instance' now fails only the latency budget of 'tender chain: score the second bid' (POST /api/cases/{id}/scoring, 705 ms vs 690, first evaluation = save + submit patch + 5 reads). Needs a speed pass on ScoringSheet::score measured on a stack; threshold not touched.
 - 2026-12-21T04:01:51Z app-dossiq (pool rn-5) QUESTION dossiq#10157 stays red on the tender-chain scoring latency budget (705 vs 690 ms). Fix needs a stack-measured speed pass on ScoringSheet::score, or a budget exception (a raised threshold, so Ruben decides).
