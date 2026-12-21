@@ -1,1 +1,1 @@
-2026-12-21T02:41:45Z rn-7 batch 2: openregister#16543 (lockObject advisory -> LockRequest, claim -> ClaimReach) + .github#1152, buildiq#2536, hermiq#2519; BooleanArgumentFlag 41->39; next: importFromApp($force) across 15 apps
+2026-12-21T03:30:06Z cb-7 batch 3: openregister#16550 (2 pushes) importApp(AppImport) + all OR lib callers moved; BooleanArgumentFlag 39->39; next: app PRs (class_exists guard), then removal PR

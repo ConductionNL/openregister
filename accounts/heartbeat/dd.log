@@ -893,3 +893,9 @@
 2026-12-21T03:21:46Z dd-8 end env-portal-match-1220 portaliq#4835 READY
 2026-12-21T03:22:58Z dd-8 end perf-portaliq items 0/2 PR none (new [M] item added)
 - 2026-12-21T03:22:58Z dd-8 run-end 25m reason:other: every free lane after env-portal-match was blocked (perf-dossiq needs a full stack re-measure that does not fit the run; perf-portaliq/learniq/opencatalogi/openregister wait on decisions or have no items), stopped instead of idling through them lanes:env-portal-match-1220(portaliq#4835 READY),perf-dossiq(released untouched),perf-portaliq(new item)
+2026-12-21T03:26:19Z dd-8 end cov-portaliq-a-m scenarios:673->669
+- 2026-12-21T03:26:19Z dd-8 run-end 27m reason:context-full (correction of the earlier run-end line: a coverage lane was free after all and was worked) lanes:env-portal-match-1220(portaliq#4835 READY),perf-dossiq(released, needs stack),perf-portaliq(new item),cov-portaliq-a-m(portaliq#4836)
+2026-12-21T03:28:00Z dd-3 start
+2026-12-21T03:32:24Z dd-7 end or-phpmd-size size(TMM/EC/TPM) touched: 6->1
+- 2026-12-21T03:32:24Z dd-7 run-end 40m reason:other: one lane worked to ~40m (3 classes pushed on #16491), not enough left for another class with its 5-10 min test/map cycle lanes:or-phpmd-size
+2026-12-21T03:35:03Z dd-4 start

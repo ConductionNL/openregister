@@ -10,3 +10,6 @@
 2026-12-21T01:15:12Z cb-7 end coordinator 3 decisions (or-phpmd claims, AccessScope enum, beta.5 order A), health unchanged
 2026-12-21T01:47:24Z cb-7 end or-phpmd-coupling-2 CouplingBetweenObjects: 3 classes over -> 0 on #16534 (15/15/14 -> 11/12/12)
 - 2026-12-21T01:47:24Z cb-7 run-end 33m reason:context-full lanes:coordinator,or-phpmd-coupling-2
+2026-12-21T03:26:16Z cb-7 end contract-flag-args-1221 BooleanArgumentFlag: 39->39 (#16550 additive step)
+2026-12-21T03:30:06Z cb-7 end contract-flag-args-1221 BooleanArgumentFlag: 39->39 (#16550: contract + OR callers; removal after app PRs)
+- 2026-12-21T03:30:06Z cb-7 run-end 16m(sandbox clock; wall time longer: composer install + 3 wide PHPUnit runs) reason:context-full (lane batch closed at a clean point; next batch is 15 app PRs, better from a fresh context) lanes:contract-flag-args-1221

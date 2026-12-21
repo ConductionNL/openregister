@@ -448,5 +448,9 @@
 - Screenshots for PR bodies: committed under pixel/portal-boards-commonground/<date>-<Board>/ on this branch and linked as raw.githubusercontent URLs (fictional demo data only).
 - 2026-12-21T02:55:32Z rn-8 (app-portaliq, short second lane): goal 2 portaliq#4834 (non-draft, -> feature/test-coverage): tests for Cms/BlockNoteFigures and Cms/PortalBlockLayoutTyped (100% lines, mutation-checked). Next untested from dd-4's list: CmsPageLayout, Identity/SignInReturn, Identity/OidcLoginRules, Identity/ClientLinkConfigReader, Intake/IntakeRefusals, Intake/FormRenderSettings, Intake/AddressQuery, EventFeedRun, RollupRun, DayRollup, ActionForward, NotificationTrigger, Proposals/ProposalViews. A git worktree off origin/feature/test-coverage plus composer-cloud.sh (cached vendor) is ready in ~1 min.
 
-## cov claims
-- 2026-12-21T03:27Z dd-8 cov-portaliq-a-m: example-site, guardian-message-translation, cms-content-model
+
+## 2026-12-21T03:26:19Z dd-8 (opus), env-portal-match-1220 + cov-portaliq-a-m
+- A5 follow-up: portaliq#4835 (non-draft -> main). Live beta.21 CDP screencast showed white frame + bare skip link, then lavender hold, then cobalt; now <html class="pq-closed-boot--panel|ground"> from SiteShell::siteClosedGround + CSS, skip link off screen pre-CSS. TRAP: Playwright page.screenshot during load shows frames that are not real paints; use CDP Page.startScreencast for filmstrips.
+- Coverage: portaliq#4836 (-> feature/test-coverage): 4 a-m scenarios (stackiq page, default-org warning, cms page without portal, grid entry without gridWidth). New node spec tests/cms-content-model.spec.mjs is in check:specs. Uncovered 673 -> 669.
+- Next a-m candidates: cms-content-model menu/term scenarios (term relation across websites: check whether the register enforces it at all before linking), example-site 'the-portal-takes-the-default-organisation' (needs the clerk account part).
+- Perf: added a measured [M] item in PERF-HANDOFF (closed-portal site: chunk chain after the main bundle, dynamic thematiq fonts css blocks first paint).
