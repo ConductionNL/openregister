@@ -7596,10 +7596,58 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function identifierUnionBranches(array $tables, MagicIdentifierProbe $probe): array {
-		$prefix = $this->getTablePrefix();
-		$isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
-		$quote = fn (string $name): string => $this->quoteIdentifier(name: $name, isPostgres: $isPostgres);
+		$where  = $this->identifierWhere(probe: $probe, quote: $this->identifierQuoter());
+		$tables = array_filter($tables, fn (string $name): bool => preg_match('/^openregister_table_(\d+)_(\d+)$/', $name) === 1);
 
+		return array_values(array_map(fn (string $name): string => $this->identifierBranch(name: $name, where: $where), $tables));
+	}//end identifierUnionBranches()
+
+	/**
+	 * A closure that quotes one identifier for the connected database platform.
+	 *
+	 * @return callable The quoting closure.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	private function identifierQuoter(): callable {
+		$isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
+
+		return fn (string $name): string => $this->quoteIdentifier(name: $name, isPostgres: $isPostgres);
+	}//end identifierQuoter()
+
+	/**
+	 * One arm of the identifier locate union: the table name and the id of each row that matches.
+	 *
+	 * @param string $name  The magic table name, without the prefix.
+	 * @param string $where The match clause of identifierWhere().
+	 *
+	 * @return string The SELECT arm.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	private function identifierBranch(string $name, string $where): string {
+		$quote = $this->identifierQuoter();
+
+		return sprintf(
+			"(SELECT '%s' AS src_table, %s AS hit_id FROM %s WHERE %s)",
+			$name,
+			$quote(self::METADATA_PREFIX . 'id'),
+			$quote($this->getTablePrefix() . $name),
+			$where
+		);
+	}//end identifierBranch()
+
+	/**
+	 * The WHERE clause that matches an identifier on id, uuid, slug or uri, and on live rows unless trash is asked for.
+	 *
+	 * @param MagicIdentifierProbe $probe The identifier and whether trashed rows count.
+	 * @param callable             $quote Quotes one column name for the database platform.
+	 *
+	 * @return string The clause, with four `?` placeholders.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	private function identifierWhere(MagicIdentifierProbe $probe, callable $quote): string {
 		[$idCol, $uuidCol, $slugCol, $uriCol, $deletedCol] = array_map(
 			fn (string $column): string => $quote(self::METADATA_PREFIX . $column),
 			['id', 'uuid', 'slug', 'uri', 'deleted']
@@ -7610,25 +7658,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			$deletedCondition = '';
 		}
 
-		$where = sprintf('(%s = ? OR %s = ? OR %s = ? OR %s = ?)%s', $idCol, $uuidCol, $slugCol, $uriCol, $deletedCondition);
-
-		$branches = [];
-		foreach ($tables as $tableName) {
-			if (preg_match('/^openregister_table_(\d+)_(\d+)$/', $tableName) !== 1) {
-				continue;
-			}
-
-			$branches[] = sprintf(
-				"(SELECT '%s' AS src_table, %s AS hit_id FROM %s WHERE %s)",
-				$tableName,
-				$idCol,
-				$quote($prefix . $tableName),
-				$where
-			);
-		}
-
-		return $branches;
-	}//end identifierUnionBranches()
+		return sprintf('(%s = ? OR %s = ? OR %s = ? OR %s = ?)%s', $idCol, $uuidCol, $slugCol, $uriCol, $deletedCondition);
+	}//end identifierWhere()
 
 	/**
 	 * Run the locate union and return its single row.
@@ -8748,7 +8779,20 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return 0;
 		}
 
-		$res = $qb->executeQuery();
+		return $this->deletedCountOf(res: $qb->executeQuery(), filter: $filter);
+	}//end countDeletedInTable()
+
+	/**
+	 * Read the trash count off an executed scan: the COUNT row, or the markers the filter admits.
+	 *
+	 * @param IResult        $res    The executed scan.
+	 * @param DeletedFilter $filter The deleted filter.
+	 *
+	 * @return int The number of trashed rows.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	private function deletedCountOf(IResult $res, DeletedFilter $filter): int {
 		if ($filter->readsMarkers() === false) {
 			$row = $res->fetch();
 			$res->closeCursor();
@@ -8764,7 +8808,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$res->closeCursor();
 		return $count;
-	}//end countDeletedInTable()
+	}//end deletedCountOf()
 
 	/**
 	 * Narrow one magic table's trash scan to the rows the caller may read.
