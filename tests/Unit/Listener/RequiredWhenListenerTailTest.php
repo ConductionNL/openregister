@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 use PHPUnit\Framework\Attributes\UsesClass;
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RequiredWhenComparison::class)]
 #[CoversClass(RequiredWhenListener::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]

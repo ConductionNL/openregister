@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -24,6 +25,7 @@ use stdClass;
  *
  * @spec openspec/specs/object-lifecycle/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RequiredWhenComparison::class)]
 #[CoversClass(RequiredWhenDeclaration::class)]
 final class RequiredWhenEmptyValueTest extends TestCase {
 

@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration
  * @uses   \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
+ * @uses   \OCA\OpenRegister\Service\Schemas\RequiredWhenComparison
  *
  * @spec openspec/specs/object-lifecycle/spec.md
  */

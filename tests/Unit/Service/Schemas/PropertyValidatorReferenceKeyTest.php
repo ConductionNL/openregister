@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Schemas\PropertyTitles
  * @uses \OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration
  * @uses \OCA\OpenRegister\Service\Schemas\SemanticReferenceDeclaration
+ * @uses   \OCA\OpenRegister\Service\Schemas\RequiredWhenComparison
  */
 class PropertyValidatorReferenceKeyTest extends TestCase {
 

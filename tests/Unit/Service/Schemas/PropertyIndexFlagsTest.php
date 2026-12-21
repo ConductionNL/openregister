@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Schemas\SemanticReferenceDeclaration
  * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory
  * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
+ * @uses   \OCA\OpenRegister\Service\Schemas\RequiredWhenComparison
  */
 final class PropertyIndexFlagsTest extends TestCase {
 

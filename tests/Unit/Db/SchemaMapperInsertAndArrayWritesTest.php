@@ -117,6 +117,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Service\Schemas\RequiredWhenComparison
  */
 final class SchemaMapperInsertAndArrayWritesTest extends TestCase {
 	use RecordingQueryBuilderTrait;

@@ -3822,6 +3822,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schemas/RepeatingGroupDeclarationValidator[.]php$'
         - type: directory
+          value: 'lib/Service/Schemas/RequiredWhenComparison[.]php$'
+        - type: directory
           value: 'lib/Service/Schemas/RequiredWhenDeclaration[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/ReservedIdentifiers[.]php$'

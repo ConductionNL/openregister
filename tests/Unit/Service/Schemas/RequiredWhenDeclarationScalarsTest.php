@@ -11,16 +11,18 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
+use OCA\OpenRegister\Service\Schemas\RequiredWhenComparison;
 use OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration
+ * @uses   \OCA\OpenRegister\Service\Schemas\RequiredWhenComparison
  */
 final class RequiredWhenDeclarationScalarsTest extends TestCase {
 
 	/**
-	 * Invoke a private static reading.
+	 * Invoke a private reading of RequiredWhenComparison (split from RequiredWhenDeclaration).
 	 *
 	 * @param string $method The method
 	 * @param mixed  $value  The value
@@ -28,7 +30,7 @@ final class RequiredWhenDeclarationScalarsTest extends TestCase {
 	 * @return mixed
 	 */
 	private static function read(string $method, mixed $value): mixed {
-		return (new \ReflectionMethod(RequiredWhenDeclaration::class, $method))->invoke(null, $value);
+		return (new \ReflectionMethod(RequiredWhenComparison::class, $method))->invoke(new RequiredWhenComparison(), $value);
 	}//end read()
 
 	/**

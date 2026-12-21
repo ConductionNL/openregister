@@ -6479,3 +6479,4 @@ Controller/Support/BulkJobParams.php,,Controller,,,,,Processes
 Controller/Support/BulkJobCsv.php,,Controller,,,,,Processes
 Service/File/PdfImageRaster.php,,Service,,,,,Files
 Middleware/ErrorSummary.php,,Middleware,,,,,Platform
+Service/Schemas/RequiredWhenComparison.php,,Service,,,,,Core
