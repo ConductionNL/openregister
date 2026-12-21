@@ -1322,3 +1322,10 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - Recipe: git clone --depth 30 main ~/or; bash ~/st/bin/composer-cloud.sh ~/or (~5 min first time, cached in ~/w/vendor-openregister-4578b97f7c3c).
 - 2026-12-21T13:44:30Z rn-7 buildiq#2536 MERGED (lockObject advisory on LockRequest + dd-8's importApp consumer; CI green at c89500a9). Still open: hermiq#2519 (draft, waits on an openregister release carrying #16543).
 - 2026-12-21T13:49:44Z cc-3 run-end 4m reason:other: openregister goals exhausted (7 owners today), app-dossiq leased by rn-8, remaining free lanes need repos outside this session's GitHub scope lanes:conduction-boards-gap-1217
+
+## 2026-12-21T14:10:43Z cc-5 (sonnet, app-openregister) goal 4
+- Goal 4: openregister#16600 (feature/refactor-app-openregister-1221-cc5 -> feature/refactoring, non-draft): 5 oversized units split (ObjectService::paginateObjectSource; MagicMapper::resolveCrossTableHit, restoreObject, updateObjectIn, findFolderIdsByOrganisation), each helper <=15 lines and <=2 params, 4 tests added/tightened after surviving mutations.
+- Method: lizard 1.24.3 (pip install) lists units; baseline rows in tools/sig/unit-baseline.json (files -> s/c/i arrays) show which files hold units above the bounds: only lib/Db/MagicMapper.php (many), ObjectService (done), TransitionEngine::__construct (31 lines of promoted params, left). Gate: python3 tools/sig/unit_ratchet.py --check and --new-units --base-ref origin/feature/refactoring (new helpers must be <=15 lines AND <=2 params).
+- Next MagicMapper units by size: fetchCrossTableMatches 51 (CC7), searchAcrossMultipleTablesWithUnion 49, saveObjectsToRegisterSchemaTable 48, getSimpleFacetsUnion 43 (CC9), findInTable 43, getSimpleFacetsFromRegisterSchemaTable 42. Param-heavy: MagicMapper 178 lines in 5+ params bands, FileService 64, FederatedConfigService 45.
+- phpmd on main is the or-phpmd-* lanes' work (see rn-7 note), not touched.
+- 2026-12-21T14:10:43Z cc-5 run-end 7m reason:other: only openregister is in this session's GitHub scope and its goals 1-3 are exhausted per notes; other app/perf lanes need repos I cannot reach lanes:app-openregister
