@@ -6475,41 +6475,67 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return null;
         }
 
-        $source = $schema->getObjectSource();
-        if ($source === null) {
+        if ($schema->getObjectSource() === null) {
             return null;
         }
 
-        // Read-access parity (no enumeration oracle): enforce the schema-level
-        // read authorization BEFORE the provider — and therefore the external
-        // database — is consulted. A denied user receives the same
-        // NotAuthorizedException a native schema raises, whether or not any
-        // matching external rows exist.
-        $this->permissionHandler->checkPermission(
-            schema: $schema,
-            action: 'read',
-            _rbac: $_rbac
-        );
+        $page = $this->readPermittedObjectSourcePage(query: $query, _rbac: $_rbac);
 
-        $page = $this->readObjectSourcePage(schema: $schema, source: $source, query: $query);
-
-        return $this->extendObjectSourcePage(page: $page, query: $query, _rbac: $_rbac);
+        return $page;
     }//end paginateObjectSource()
+
+    /**
+     * Read one page of the current source-backed schema through its provider,
+     * after the schema-level read authorization check.
+     *
+     * Read-access parity (no enumeration oracle): the check runs BEFORE the
+     * provider, and therefore the external database, is consulted. A denied
+     * user receives the same NotAuthorizedException a native schema raises,
+     * whether or not any matching external rows exist.
+     *
+     * @param array $query The search query (filters/limit/offset).
+     * @param bool  $_rbac Whether to enforce RBAC checks.
+     *
+     * @return array The paginated result.
+     *
+     * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the acting user lacks read access to the schema.
+     *
+     * @spec openspec/specs/dbal-virtual-registers/spec.md
+     */
+    private function readPermittedObjectSourcePage(array $query, bool $_rbac): array
+    {
+        $schema = $this->currentSchema;
+        $this->permissionHandler->checkPermission(schema: $schema, action: 'read', _rbac: $_rbac);
+
+        $page = $this->readObjectSourcePage(schema: $schema, query: $query);
+
+        // An explicit `_extend` is honoured on a sourced list as on a native one:
+        // the rows go through the same render pass, which resolves a `$ref` to
+        // another sourced schema through that schema's provider. Without it the
+        // list answered the raw keys while a single read answered the objects.
+        $extend = ($query['_extend'] ?? []);
+        if (empty($extend) === false) {
+            $selection       = RenderSelection::fromQuery(query: [], extend: $extend);
+            $page['results'] = $this->read->renderHandler->renderRows(entities: $page['results'], selection: $selection, _rbac: $_rbac);
+        }
+
+        return $page;
+    }//end readPermittedObjectSourcePage()
 
     /**
      * Read one page of a source-backed schema through its object-source provider.
      *
      * @param Schema $schema The source-backed schema.
-     * @param array                         $source The schema's object-source declaration.
-     * @param array                         $query  The search query (filters/limit/offset).
+     * @param array  $query  The search query (filters/limit/offset).
      *
      * @return array The paginated result.
      *
      * @spec openspec/specs/dbal-virtual-registers/spec.md
      */
-    private function readObjectSourcePage(Schema $schema, array $source, array $query): array
+    private function readObjectSourcePage(Schema $schema, array $query): array
     {
-        $read = new ObjectSourceRead(
+        $source = $schema->getObjectSource();
+        $read   = new ObjectSourceRead(
             schema: $schema,
             query: (new ObjectSourceQuery())->forProvider(query: $query),
             config: ($source['config'] ?? []),
@@ -6518,35 +6544,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return (new ObjectSourcePageReader(logger: $this->logger))->read(read: $read, register: $this->currentRegister);
     }//end readObjectSourcePage()
-
-    /**
-     * Honour an explicit `_extend` on a sourced list as on a native one.
-     *
-     * The rows go through the same render pass, which resolves a `$ref` to
-     * another sourced schema through that schema's provider. Without it the
-     * list answered the raw keys while a single read answered the objects.
-     *
-     * @param array $page  The paginated result.
-     * @param array $query The search query.
-     * @param bool  $_rbac Whether to enforce RBAC checks.
-     *
-     * @return array The paginated result with extended rows.
-     *
-     * @spec openspec/specs/dbal-virtual-registers/spec.md
-     */
-    private function extendObjectSourcePage(array $page, array $query, bool $_rbac): array
-    {
-        $extend = ($query['_extend'] ?? []);
-        if (empty($extend) === false) {
-            $page['results'] = $this->read->renderHandler->renderRows(
-                entities: $page['results'],
-                selection: RenderSelection::fromQuery(query: [], extend: $extend),
-                _rbac: $_rbac
-            );
-        }
-
-        return $page;
-    }//end extendObjectSourcePage()
 
     /**
      * Original database search logic - extracted to avoid code duplication.

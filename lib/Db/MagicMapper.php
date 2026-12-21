@@ -6532,6 +6532,45 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function resolveCrossTableHit(MagicCrossTableHit $hit): ?array {
+		$this->loadCrossTableHitContext(hit: $hit);
+
+		if ($this->crossTableHitIsReadable(hit: $hit) === false) {
+			return null;
+		}
+
+		$object = $this->convertRowToObjectEntity(
+			row: $hit->row,
+			_register: $hit->register,
+			_schema: $hit->schema
+		);
+
+		// The converter returns null for a row it cannot hydrate. Skip that row
+		// and keep searching: one unreadable row must not fail the lookup.
+		if ($object === null) {
+			$this->logUnhydratedCrossTableHit(hit: $hit);
+			return null;
+		}
+
+		$this->logFoundCrossTableHit(hit: $hit, uuid: $object->getUuid());
+
+		return [
+			'object' => $object,
+			'register' => $hit->register,
+			'schema' => $hit->schema,
+		];
+	}//end resolveCrossTableHit()
+
+	/**
+	 * Load the register and schema of a located row onto the hit, logging a
+	 * warning (and leaving them null) when either cannot be loaded.
+	 *
+	 * @param MagicCrossTableHit $hit The located row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function loadCrossTableHitContext(MagicCrossTableHit $hit): void {
 		try {
 			$hit->register = $this->registerMapper->find(id: $hit->registerId, _multitenancy: false);
 			$hit->schema = $this->schemaMapper->find(id: $hit->schemaId, _multitenancy: false);
@@ -6547,50 +6586,52 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				]
 			);
 		}
+	}//end loadCrossTableHitContext()
 
-		if ($this->crossTableHitIsReadable(hit: $hit) === false) {
-			return null;
-		}
-
-		$object = $this->convertRowToObjectEntity(
-			row: $hit->row,
-			_register: $hit->register,
-			_schema: $hit->schema
+	/**
+	 * Log a located row that matched but could not be hydrated and is skipped.
+	 *
+	 * @param MagicCrossTableHit $hit The located row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function logUnhydratedCrossTableHit(MagicCrossTableHit $hit): void {
+		$this->logger->warning(
+			message: '[MagicMapper] findAcrossAllMagicTables: row matched but could not be hydrated; skipping it',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'identifier' => $hit->identifier,
+				'registerId' => $hit->registerId,
+				'schemaId' => $hit->schemaId,
+			]
 		);
+	}//end logUnhydratedCrossTableHit()
 
-		// The converter returns null for a row it cannot hydrate. Skip that row
-		// and keep searching: one unreadable row must not fail the lookup.
-		if ($object === null) {
-			$this->logger->warning(
-				message: '[MagicMapper] findAcrossAllMagicTables: row matched but could not be hydrated; skipping it',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'identifier' => $hit->identifier,
-					'registerId' => $hit->registerId,
-					'schemaId' => $hit->schemaId,
-				]
-			);
-			return null;
-		}
-
+	/**
+	 * Log a located row that was hydrated into the lookup's answer.
+	 *
+	 * @param MagicCrossTableHit $hit  The located row.
+	 * @param string|null        $uuid The found object's uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function logFoundCrossTableHit(MagicCrossTableHit $hit, ?string $uuid): void {
 		$this->logger->debug(
 			message: '[MagicMapper] findAcrossAllMagicTables: Found object',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'uuid' => $object->getUuid(),
+				'uuid' => $uuid,
 				'registerId' => $hit->registerId,
 				'schemaId' => $hit->schemaId,
 			]
 		);
-
-		return [
-			'object' => $object,
-			'register' => $hit->register,
-			'schema' => $hit->schema,
-		];
-	}//end resolveCrossTableHit()
+	}//end logFoundCrossTableHit()
 
 	/**
 	 * Whether the caller may read a located row.

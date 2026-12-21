@@ -1251,4 +1251,29 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		$this->assertStringContainsString('openregister_table_1_2', $context['table']);
 		$this->assertSame('row fetch failed', $context['error']);
 	}//end testALocatedRowWhoseFetchFailsIsLoggedAndNotFound()
+
+	/**
+	 * A found object is logged with its uuid, register and schema.
+	 *
+	 * @return void
+	 */
+	public function testAFoundObjectIsLoggedWithItsUuidRegisterAndSchema(): void {
+		$this->givenLiveTable(registerId: 3, schemaId: 4, rows: [$this->row(id: 42, uuid: 'uuid-log', slug: 'log-slug', uri: 'u')]);
+
+		$logged = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('debug')->willReturnCallback(
+			static function (string $message, array $context=[]) use (&$logged): void {
+				$logged[$message] = $context;
+			}
+		);
+
+		$this->makeMapper(logger: $logger)->findAcross(find: new MagicIdentifierFind(identifier: 'uuid-log'));
+
+		$this->assertArrayHasKey('[MagicMapper] findAcrossAllMagicTables: Found object', $logged);
+		$context = $logged['[MagicMapper] findAcrossAllMagicTables: Found object'];
+		$this->assertSame('uuid-log', $context['uuid']);
+		$this->assertSame(3, $context['registerId']);
+		$this->assertSame(4, $context['schemaId']);
+	}//end testAFoundObjectIsLoggedWithItsUuidRegisterAndSchema()
 }//end class
