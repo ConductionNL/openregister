@@ -124,6 +124,7 @@ A Vue component SHALL be registered as a widget to render `openregister-object` 
   - Up to 4 key properties displayed as label-value pairs
   - The last-updated timestamp
   - The entire card SHALL be clickable, navigating to the object URL
+- @e2e exclude {a component contract below the screen; asserted by jest:src/reference/ObjectReferenceWidget.card.spec.js 'renders icon, heading, subtitle, properties and the updated stamp as one link' (icon, heading, subtitle Schema|Register, property rows, updated line, whole card one link to the object URL; the 4-property cap is applied by the PHP provider, not the card; with the Register label removed the test fails)}
 
 #### Scenario: Widget renders in Nextcloud Text
 - **GIVEN** a user has pasted an OpenRegister object URL in a Text document
@@ -215,6 +216,7 @@ All user-visible strings in both the PHP reference provider and the Vue widget M
 - **WHEN** labels like "Schema", "Register", "Updated" are displayed
 - **THEN** they SHALL use `t('openregister', 'Schema')`, `t('openregister', 'Register')`, `t('openregister', 'Updated')` respectively
 - **AND** Dutch translations SHALL be present in `l10n/nl.json`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/reference/ObjectReferenceWidget.card.spec.js 'takes every visible label from the translation function' (Schema, Register and Updated are each looked up through translate; the Dutch values live in l10n/nl.js)}
 
 ## Current Implementation Status
 

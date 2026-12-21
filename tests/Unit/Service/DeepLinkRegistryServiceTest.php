@@ -188,6 +188,30 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$this->assertSame('/apps/procest/#/cases/abc-123', $result);
 	}
 
+	/**
+	 * A history-mode route of a consuming app is filled as registered.
+	 *
+	 * @return void
+	 */
+	public function testResolveUrlFillsAHistoryModeRoute(): void {
+		$this->knowCasesAndCaseSchema();
+		$this->service->add(new DeepLinkRegistration('myapp', 'cases', 'case-schema', '/apps/myapp/objects/{uuid}'));
+
+		$this->assertSame('/apps/myapp/objects/abc-123', $this->service->resolveUrl(1, 10, ['uuid' => 'abc-123']));
+	}//end testResolveUrlFillsAHistoryModeRoute()
+
+	/**
+	 * A template carrying a query keeps it, so the app can pre-select a tab.
+	 *
+	 * @return void
+	 */
+	public function testResolveUrlKeepsTheQueryThatPreSelectsATab(): void {
+		$this->knowCasesAndCaseSchema();
+		$this->service->add(new DeepLinkRegistration('myapp', 'cases', 'case-schema', '/apps/myapp/#/cases/{uuid}?tab=documents'));
+
+		$this->assertSame('/apps/myapp/#/cases/abc-123?tab=documents', $this->service->resolveUrl(1, 10, ['uuid' => 'abc-123']));
+	}//end testResolveUrlKeepsTheQueryThatPreSelectsATab()
+
 	// --- resolveTaskUrl ---
 
 	/**

@@ -18,6 +18,7 @@ schema would refuse, so it can never be used to widen.
 - **WHEN** an object declares the `private` scope and a member of its organisation who is neither its owner nor invited requests it
 - **THEN** the request is denied
 - **AND** the object is absent from that user's list results
+- @e2e exclude {an access contract with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerDenyOverGrantChainTest::testAPrivateObjectRefusesACallerTheSchemaAdmits (a member the schema admits is refused the private object without a grant) and Service\Rbac\ObjectScopeReachableRowGoldenTest::testWithoutGrantsTheNotPrivateTermStandsAlone (the list predicate admits only rows that are not private when the caller holds no grant)}
 
 #### Scenario: The owner always reaches their own private object
 
@@ -88,3 +89,4 @@ leak when under-filtering.
 - **WHEN** an invited principal requests a private object directly and then lists objects of its schema
 - **THEN** the direct request succeeds
 - **AND** the object is present in the list result
+- @e2e exclude {an access contract with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerDenyOverGrantChainTest::testAPerObjectGrantOpensAPrivateObject (the direct read is admitted) and Service\Rbac\ObjectScopeReachableRowGoldenTest::testGrantsAreOrEdBesideTheNotPrivateTerm (the list predicate ORs the granted uuids beside the not-private term, so the object is listed)}

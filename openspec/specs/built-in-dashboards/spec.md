@@ -175,6 +175,7 @@ settled.
 - **GIVEN** the statistics read fails and the popular-terms read is still running
 - **WHEN** the popular-terms read answers
 - **THEN** the widgets SHALL show the empty search-trail defaults
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/dashboard/DashboardIndex.methods.spec.js 'falls back to empty search data only after both reads settled' (a rejected statistics read sets nothing while the popular terms still run, then the empty defaults)}
 
 ### Requirement: A view that shows only the dashboard totals reads only the totals
 
@@ -277,6 +278,7 @@ not hold, or a read fails, it SHALL read the full answer.
 - **GIVEN** a register lists a schema id that the schema list does not hold
 - **WHEN** the dashboard store loads its registers
 - **THEN** it SHALL read the full answer and hold it as before
+- @e2e exclude {the store state has no screen of its own; asserted by jest:src/store/modules/dashboard.watchers.spec.js 'reads the full answer and holds it as before when a register lists a schema the schema list does not hold' (the _schemas=stats read, then a second read without it, and the store holds the full registers) and src/store/modules/dashboardSchemaJoin.spec.js 'answers null when an entry names a schema the list does not hold'}
 
 <!-- Added by change or-dashboard-schema-rows-in-batches (archived 2026-12-06). -->
 

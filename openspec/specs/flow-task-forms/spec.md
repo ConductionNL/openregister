@@ -235,6 +235,7 @@ The task SHALL NOT complete. Specifically, after a failed completion:
 - **GIVEN** a form filled with several values, one of which fails validation
 - **WHEN** the failure is shown
 - **THEN** the other values MUST still be present in the form
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/task/FlowTaskDetail.spec.js 'flags the fields a refusal names and keeps what was typed' (a 400 naming one field flags that row, the other typed value stays in its row, and typing in the flagged field clears the flag)}
 
 #### Scenario: A refused completion is not an audited completion
 
@@ -313,6 +314,7 @@ does not complete and the run does not advance.
 - **WHEN** a performer checks one checklist item
 - **THEN** only that item's state MUST change
 - **AND** the subject object MUST be unchanged
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/task/FlowTaskDetail.spec.js 'checks a checklist item through the task verb, never as a form value' (one PATCH to the item route, no other write, no form value)}
 
 #### Scenario: An unchecked mandatory item refuses the completion
 
