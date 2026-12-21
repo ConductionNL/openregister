@@ -51,16 +51,10 @@ class BulkJobRules {
 		$hasIds = $this->holdsList(selection: $selection, key: 'ids');
 		$hasQuery = $this->holdsList(selection: $selection, key: 'query');
 
-		if ($hasIds === true && $hasQuery === true) {
-			throw $this->ambiguousSelection();
-		}
-
-		if ($hasIds === false && $hasQuery === false) {
-			throw $this->emptySelection();
-		}
-
-		return match ($hasIds) {
-			true => BulkJob::SELECTION_IDS,
+		return match ([$hasIds, $hasQuery]) {
+			[true, true] => throw $this->ambiguousSelection(),
+			[false, false] => throw $this->emptySelection(),
+			[true, false] => BulkJob::SELECTION_IDS,
 			default => BulkJob::SELECTION_QUERY,
 		};
 	}//end selectionTypeOf()
