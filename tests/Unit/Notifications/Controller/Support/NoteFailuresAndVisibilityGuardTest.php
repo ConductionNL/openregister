@@ -38,6 +38,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(NoteFailures::class)]
+#[UsesClass(ObjectEntity::class)]
 #[CoversClass(NoteVisibilityGuard::class)]
 #[UsesClass(NotesControllerServices::class)]
 #[UsesClass(NoteLockedException::class)]

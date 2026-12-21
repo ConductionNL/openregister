@@ -39,6 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(NoteObjectRoute::class)]
+#[UsesClass(ObjectEntity::class)]
 #[UsesClass(NotesControllerServices::class)]
 #[UsesClass(NotePath::class)]
 #[UsesClass(NoteStep::class)]

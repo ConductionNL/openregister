@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(ReferenceOptionsSources::class)]
+#[UsesClass(ObjectEntity::class)]
 #[UsesClass(ReferenceOptionsAsk::class)]
 #[UsesClass(ListQuery::class)]
 class ReferenceOptionsSourcesTest extends TestCase {

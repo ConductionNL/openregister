@@ -36,6 +36,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(PurgeCandidates::class)]
+#[UsesClass(Schema::class)]
 #[UsesClass(PurgeCandidate::class)]
 #[UsesClass(ObjectEntity::class)]
 class PurgeCandidatesTest extends TestCase {

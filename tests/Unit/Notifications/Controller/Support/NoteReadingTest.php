@@ -37,6 +37,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(NoteReading::class)]
+#[UsesClass(ObjectEntity::class)]
 #[UsesClass(NotesControllerServices::class)]
 #[UsesClass(ObjectNotesQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
