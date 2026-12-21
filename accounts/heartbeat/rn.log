@@ -21,3 +21,5 @@
 2026-12-21T10:08:55Z rn-6 end app-planninq main CI pending, nothing to fix
 - 2026-12-21T10:08:55Z rn-6 run-end 6m reason:other: every free app-*/perf-* lane was a recent short-check, leased, waiting or done; only planninq was free and its main CI is still pending lanes:app-planninq
 2026-12-21T10:33:10Z rn-1 start
+2026-12-21T10:44:22Z rn-1 end app-versioniq green:yes scenarios:covered 88.4->90.0% perf:0 sig:0
+- 2026-12-21T10:44:22Z rn-1 run-end 11m reason:other: one app lane done (versioniq coverage tail now needs a stack/second instance); remaining free lanes were leased or recent short checks lanes:app-versioniq
