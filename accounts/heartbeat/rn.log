@@ -32,3 +32,5 @@
 2026-12-21T11:09:10Z rn-6 end app-planninq green:yes scenarios:none perf:0 sig:0
 - 2026-12-21T11:09:10Z rn-6 run-end 9m reason:other: planninq main CI queued with no failure; decidiq, pipelinq, shillinq, hermiq, thematiq, versioniq main have no failing check-runs and their open non-draft PRs belong to other workers lanes (fix, coverage, refactoring, composer advisories); no free lane with unowned work lanes:app-planninq
 2026-12-21T11:54:07Z rn-4 start
+2026-12-21T12:23:49Z rn-4 end app-filinq green:yes scenarios:0 perf:0 sig:18 units
+- 2026-12-21T12:23:49Z rn-4 run-end 29m reason:context-full lanes:app-filinq
