@@ -59,6 +59,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * chain. A row that IS sealed is never touched: the fallback writes a separate
  * correction entry instead, because rewriting a sealed row is tampering
  * whoever does it and for whatever reason.
+ *
+ * @spec openspec/specs/enhanced-audit-trail/spec.md
  */
 class CorrectionService implements CorrectionServiceInterface {
 
