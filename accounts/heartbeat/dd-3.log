@@ -4,3 +4,9 @@
 2026-12-21T08:27:54Z dd-3 start
 2026-12-21T08:37:38Z dd-3 end widget-title-lines-1221 launchpad#4583 draft, live measure pending
 - 2026-12-21T08:37:38Z dd-3 run-end 12m reason:other: lane fix shipped as draft launchpad#4583; the remaining live NC35 + launchpad + template-seed check is a full stack build that does not fit this run's remaining context, handed on via waiting file lanes:widget-title-lines-1221
+2026-12-21T09:27:55Z dd-3 start
+2026-12-21T09:29:12Z dd-3 end env-portal-match-1220 waiting on portaliq#4826 CI (runner backlog) + release
+2026-12-21T09:30:15Z dd-3 end perf-opencatalogi items 1/4 PR none
+2026-12-21T09:37:45Z dd-3 end cov-portaliq-a-m scenarios:85->72 portaliq#4870
+2026-12-21T09:41:15Z dd-3 end cov-portaliq-a-m scenarios:72->70 (same PR #4870)
+- 2026-12-21T09:41:30Z dd-3 run-end 45m reason:other: real time ~45 min (sandbox clock lags; composer + npm ci + full PHPUnit + check:specs twice), three lanes worked; remaining a-m portaliq scenarios need a Playwright stack lanes:env-portal-match-1220(waiting #4826 CI),perf-opencatalogi(1 item ticked),cov-portaliq-a-m(portaliq#4870 READY 85->70)

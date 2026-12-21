@@ -1905,3 +1905,6 @@
 2026-12-21T08:53:07Z cb-4 start
 2026-12-21T08:53:44Z cb-4 end conduction-boards-gap-1217 released, blocked (no workspace-demo access, rebuilt demo image needed)
 - 2026-12-21T08:53:44Z cb-4 run-end 1m reason:other: no workable free lane (only free lane blocked on rebuilt demo image; app-openregister leased by cc-8, perf-openregister waiting, burndown done today) lanes:conduction-boards-gap-1217
+2026-12-21T09:14:01Z cb-7 start
+2026-12-21T09:43:16Z cb-7 end app-openregister green:main reds are #16540's (CI queued) scenarios:+29 (#16583) perf:0 sig:0
+2026-12-21T09:43:27Z cb-7 run-end 30m reason:other: #16583 29 scenarios; rest drift or browser-only lanes:app-openregister

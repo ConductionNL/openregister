@@ -35,3 +35,6 @@
 2026-12-21T08:08:39Z cb-6 end perf-dossiq looked, no app-side item (library-side left)
 2026-12-21T08:12:06Z cb-6 end perf-nextcloud-vue PR 3636 draft
 2026-12-21T08:12:32Z cb-6 end perf-openregister looked, nothing new
+2026-12-21T09:07:02Z cb-6 start
+2026-12-21T09:22:39Z cb-6 end app-thematiq green:yes scenarios:covered 20 more (thematiq#3673) perf:0 sig:0
+- 2026-12-21T09:22:39Z cb-6 run-end 30m reason:other: context kept short, wrapped after one app batch (clock unreliable) lanes:app-thematiq
