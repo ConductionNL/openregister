@@ -7983,26 +7983,31 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function countObjectsByOrganisation(string $organisationUuid, array $schemaIds=[]): int {
-		$organisationCol = 't.'.self::METADATA_PREFIX.'organisation';
-		$deletedCol      = 't.'.self::METADATA_PREFIX.'deleted';
-		$count           = 0;
-		$failed          = [];
+		$tables = array_filter(
+			$this->discoverMagicTables(),
+			static fn (array $table): bool => $schemaIds === [] || in_array($table['schemaId'], $schemaIds, true) === true
+		);
+		[$count, $failed] = $this->organisationObjectsAcross(fullTableNames: array_keys($tables), organisationUuid: $organisationUuid);
+		if ($failed !== []) {
+			throw new RuntimeException('The objects of organisation '.$organisationUuid.' could not be counted in: '.implode(', ', $failed));
+		}
 
-		foreach ($this->discoverMagicTables() as $fullTableName => $table) {
-			if ($schemaIds !== [] && in_array($table['schemaId'], $schemaIds, true) === false) {
-				continue;
-			}
+		return $count;
+	}//end countObjectsByOrganisation()
 
-			$bareTableName = substr($fullTableName, strlen($this->getTablePrefix()));
+	/**
+	 * The live objects of an organisation summed over tables, and the tables that could not be read.
+	 *
+	 * @param list<string> $fullTableNames   The prefixed table names.
+	 * @param string       $organisationUuid The organisation.
+	 *
+	 * @return array{0: int, 1: list<string>} The count and the unreadable tables.
+	 */
+	private function organisationObjectsAcross(array $fullTableNames, string $organisationUuid): array {
+		[$count, $failed] = [0, []];
+		foreach ($fullTableNames as $fullTableName) {
 			try {
-				$qb = $this->db->getQueryBuilder();
-				$qb->select($qb->func()->count('*', 'n'))
-					->from($bareTableName, 't')
-					->where($qb->expr()->eq($organisationCol, $qb->createNamedParameter($organisationUuid)))
-					->andWhere($qb->expr()->isNull($deletedCol));
-				$result = $qb->executeQuery();
-				$count += (int) $result->fetchOne();
-				$result->closeCursor();
+				$count += $this->organisationObjectsIn(fullTableName: $fullTableName, organisationUuid: $organisationUuid);
 			} catch (\Exception $e) {
 				$this->logger->warning(
 					message: '[MagicMapper] countObjectsByOrganisation: could not read a table',
@@ -8010,16 +8015,30 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				);
 				$failed[] = $fullTableName;
 			}
-		}//end foreach
-
-		if ($failed !== []) {
-			throw new RuntimeException(
-				'The objects of organisation '.$organisationUuid.' could not be counted in: '.implode(', ', $failed)
-			);
 		}
 
+		return [$count, $failed];
+	}//end organisationObjectsAcross()
+
+	/**
+	 * The number of live objects of an organisation in one magic table.
+	 *
+	 * @param string $fullTableName    The prefixed table name.
+	 * @param string $organisationUuid The organisation.
+	 *
+	 * @return int The count.
+	 */
+	private function organisationObjectsIn(string $fullTableName, string $organisationUuid): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->func()->count('*', 'n'))
+			->from(substr($fullTableName, strlen($this->getTablePrefix())), 't')
+			->where($qb->expr()->eq('t.'.self::METADATA_PREFIX.'organisation', $qb->createNamedParameter($organisationUuid)))
+			->andWhere($qb->expr()->isNull('t.'.self::METADATA_PREFIX.'deleted'));
+		$result = $qb->executeQuery();
+		$count  = (int) $result->fetchOne();
+		$result->closeCursor();
 		return $count;
-	}//end countObjectsByOrganisation()
+	}//end organisationObjectsIn()
 
 	/**
 	 * Count all soft-deleted objects across ALL magic tables.
