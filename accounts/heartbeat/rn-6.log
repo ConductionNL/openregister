@@ -83,3 +83,5 @@
 2026-12-21T07:08:07Z rn-6 start
 2026-12-21T07:20:30Z rn-6 end app-planninq green:fix-in-1708 scenarios:0 perf:0 sig:0 units (#1708)
 2026-12-21T07:23:59Z rn-6 end app-versioniq green:yes scenarios:40->37 perf:0 sig:0 (#1180)
+2026-12-21T08:21:36Z rn-6 end app-humaniq green:fix-unpushed(refused) scenarios:0 perf:0 sig:0
+- 2026-12-21T08:21:36Z rn-6 run-end 75m reason:other: auto mode refused the humaniq push, session parked; planninq#1708 psalm fixed in 7d35817 lanes:app-planninq,app-versioniq,app-learniq,app-humaniq
