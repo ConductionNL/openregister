@@ -12,9 +12,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Webhook;
+use OCA\OpenRegister\Db\WebhookLogMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface;
+use OCA\OpenRegister\Service\WebhookReceiverBreaker;
 use OCA\OpenRegister\Service\WebhookService;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\WebhookService
@@ -62,7 +65,13 @@ final class WebhookServiceUrlEdgesTest extends TestCase {
 		$webhook = new Webhook();
 		$webhook->setUrl('/relative/path');
 
-		$key = (new \ReflectionMethod(WebhookService::class, 'receiverBreakerKey'))->invoke($this->service($breakers), $webhook);
+		// The breaker key moved from WebhookService to its WebhookReceiverBreaker collaborator.
+		$breaker = new WebhookReceiverBreaker(
+			breakers: $breakers,
+			logMapper: $this->createMock(WebhookLogMapperInterface::class),
+			logger: $this->createMock(LoggerInterface::class)
+		);
+		$key = $breaker->receiverBreakerKey(webhook: $webhook);
 
 		$this->assertNull($key);
 	}//end testAHostlessUrlHasNoBreakerKey()

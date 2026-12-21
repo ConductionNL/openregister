@@ -299,7 +299,20 @@ class WebhookServiceTest extends TestCase {
 			'applyMappingTransformation' => ['runner', 'apply'],
 			'getShortEventName' => ['runner', 'getShortEventName'],
 		];
+		// Filters and interception moved to collaborators the service holds in properties.
+		$collaborators = [
+			'passesFilters' => ['filter', 'passes'],
+			'getNestedValue' => ['filter', 'nestedValue'],
+			'findWebhooksForInterception' => ['interceptor', 'findWebhooksForInterception'],
+			'shouldProcessResponse' => ['interceptor', 'shouldProcessResponse'],
+			'eventTypeToEventClass' => ['interceptor', 'eventTypeToEventClass'],
+		];
 		$target = $object;
+		if (isset($collaborators[$methodName]) === true) {
+			$target = (new \ReflectionProperty(class: $object, property: $collaborators[$methodName][0]))->getValue($object);
+			$methodName = $collaborators[$methodName][1];
+		}
+
 		if (isset($moved[$methodName]) === true) {
 			$builder = (new \ReflectionMethod(objectOrMethod: $object, method: 'payloadBuilder'))->invoke($object);
 			$target = $builder;

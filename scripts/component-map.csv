@@ -3927,6 +3927,11 @@ Service/Vocabulary/VocabularyDeclarationResolver.php,60,Service,Service,Service/
 Service/VocabularyImportService.php,486,Service,Configuration,Configuration/Service/VocabularyImportService.php,0,42,Configuration
 Service/WebhookDeliveryAttempt.php,12,Service,Service,Service/WebhookDeliveryAttempt.php,0,,Integrations
 Service/WebhookDeliveryRecorder.php,204,Service,Service,Service/WebhookDeliveryRecorder.php,0,,Integrations
+Service/WebhookFilter.php,,Service,,,,,Integrations
+Service/WebhookInterceptor.php,,Service,,,,,Integrations
+Service/WebhookJobQueue.php,,Service,,,,,Integrations
+Service/WebhookReceiverBreaker.php,,Service,,,,,Integrations
+Service/WebhookRequestBuilder.php,,Service,,,,,Integrations
 Service/WebhookRequestOptions.php,56,Service,Service,Service/WebhookRequestOptions.php,0,,Integrations
 Service/WebhookService.php,611,Service,Service,Service/WebhookService.php,40,27,Integrations
 Service/WebhookSubscriptions.php,39,Service,Integrations,Integrations/Service/WebhookSubscriptions.php,0,,Integrations

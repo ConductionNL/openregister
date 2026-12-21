@@ -329,9 +329,10 @@ class WebhookInterceptRequestCharacterisationTest extends TestCase {
 		$webhook->setFilters(json_encode($filters));
 		$payload = ['action' => 'create', 'count' => 3, 'object' => ['schema' => 7]];
 
-		$method = new \ReflectionMethod(WebhookService::class, 'passesFilters');
+		// The filter moved from WebhookService to its WebhookFilter collaborator.
+		$filter = (new \ReflectionProperty(WebhookService::class, 'filter'))->getValue($this->service());
 
-		$this->assertSame($expected, $method->invoke($this->service(), $webhook, $payload));
+		$this->assertSame($expected, $filter->passes($webhook, $payload));
 	}//end testPassesFilters()
 
 	/**

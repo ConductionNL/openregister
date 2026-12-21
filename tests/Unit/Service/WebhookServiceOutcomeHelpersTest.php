@@ -28,6 +28,7 @@ use GuzzleHttp\Psr7\Request as GuzzleRequest;
 use GuzzleHttp\Psr7\Response as GuzzleResponse;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\WebhookEvent;
+use OCA\OpenRegister\Service\WebhookReceiverBreaker;
 use OCA\OpenRegister\Service\WebhookService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -39,7 +40,7 @@ use ReflectionMethod;
 class WebhookServiceOutcomeHelpersTest extends TestCase {
 
 	/**
-	 * Call one private static helper of WebhookService.
+	 * Call one private static helper of WebhookService or its WebhookReceiverBreaker.
 	 *
 	 * @param string $method    The helper.
 	 * @param array  $arguments Its named arguments.
@@ -47,7 +48,13 @@ class WebhookServiceOutcomeHelpersTest extends TestCase {
 	 * @return mixed What it returned.
 	 */
 	private static function call(string $method, array $arguments): mixed {
-		$reflection = new ReflectionMethod(WebhookService::class, $method);
+		// The breaker's outcome helpers moved to WebhookReceiverBreaker; eventFrom stays on WebhookService.
+		$class = WebhookService::class;
+		if ($method !== 'eventFrom') {
+			$class = WebhookReceiverBreaker::class;
+		}
+
+		$reflection = new ReflectionMethod($class, $method);
 		return $reflection->invokeArgs(null, $arguments);
 	}//end call()
 
