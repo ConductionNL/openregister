@@ -28,33 +28,20 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use DateTime;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\AccessLink;
+use OCA\OpenRegister\Controller\Support\DraftPreviewLink;
+use OCA\OpenRegister\Controller\Support\DraftPromotion;
 use OCA\OpenRegister\Controller\Support\DraftTarget;
 use OCA\OpenRegister\Controller\Support\VersionsControllerServices;
 use OCA\OpenRegister\Controller\Support\VersionsObjectLookup;
 use OCA\OpenRegister\Controller\Support\VersionsTarget;
-use OCA\OpenRegister\Db\DraftVersion;
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema\PreviewUrlTemplate;
-use OCA\OpenRegister\Exception\CustomValidationException;
-use OCA\OpenRegister\Exception\DraftConflictException;
-use OCA\OpenRegister\Exception\HookStoppedException;
-use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\Core\HeldChangeCodes;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Object\NewDraft;
-use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
-use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use Throwable;
 
 /**
  * The versions endpoints. A record the caller may not read, and a draft the
@@ -66,11 +53,18 @@ use Throwable;
 class VersionsController extends Controller {
 
 	/**
-	 * How long a preview link lives when the request names no expiry.
+	 * Promotes a draft and answers every way that can end.
 	 *
-	 * @var string
+	 * @var DraftPromotion
 	 */
-	private const PREVIEW_LIFETIME = '+24 hours';
+	private readonly DraftPromotion $promotion;
+
+	/**
+	 * Mints a draft's preview link.
+	 *
+	 * @var DraftPreviewLink
+	 */
+	private readonly DraftPreviewLink $previewLink;
 
 	/**
 	 * Constructor.
@@ -85,6 +79,9 @@ class VersionsController extends Controller {
 		private readonly VersionsControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+
+		$this->promotion   = new DraftPromotion(promoter: $services->promoter, objects: $lookup->objects);
+		$this->previewLink = new DraftPreviewLink(links: $services->links);
 	}//end __construct()
 
 	/**
@@ -220,9 +217,12 @@ class VersionsController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function listDrafts(VersionsTarget $target): JSONResponse {
-		$drafts = $this->services->drafts->visibleDrafts(access: $target->access());
+		$results = [];
+		foreach ($this->services->drafts->visibleDrafts(access: $target->access()) as $draft) {
+			$results[] = $draft->summary();
+		}
 
-		return new JSONResponse(['results' => array_map([self::class, 'summary'], $drafts)]);
+		return new JSONResponse(['results' => $results]);
 	}//end listDrafts()
 
 	/**
@@ -243,7 +243,7 @@ class VersionsController extends Controller {
 			return self::error(message: $e->getMessage(), status: Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
-		return new JSONResponse(self::summary(draft: $draft), Http::STATUS_CREATED);
+		return new JSONResponse($draft->summary(), Http::STATUS_CREATED);
 	}//end createDraft()
 
 	/**
@@ -271,7 +271,7 @@ class VersionsController extends Controller {
 	private function updateDraft(DraftTarget $found): JSONResponse {
 		$saved = $this->services->drafts->update(draft: $found->draft, access: $found->target->access(), changes: $this->changes());
 
-		return new JSONResponse(self::summary(draft: $saved));
+		return new JSONResponse($saved->summary());
 	}//end updateDraft()
 
 	/**
@@ -295,24 +295,7 @@ class VersionsController extends Controller {
 	 * @return JSONResponse 200 with the saved object; 403 without the right; 409 with the conflicting fields; 422 when the save refuses.
 	 */
 	private function promoteDraft(DraftTarget $found): JSONResponse {
-		$target = $found->target;
-		try {
-			$saved = $this->services->promoter->promote(
-				draft: $found->draft,
-				access: $target->access(),
-				force: filter_var($this->request->getParam('force', false), FILTER_VALIDATE_BOOLEAN)
-			);
-		} catch (NotAuthorizedException $e) {
-			return self::error(message: $e->getMessage(), status: Http::STATUS_FORBIDDEN);
-		} catch (DraftConflictException $e) {
-			return new JSONResponse(['error' => $e->getMessage(), 'conflicts' => $e->getConflicts()], Http::STATUS_CONFLICT);
-		} catch (ValidationException | CustomValidationException $e) {
-			return $this->lookup->objects->handleValidationException(exception: $e);
-		} catch (HookStoppedException $e) {
-			return self::stopped(exception: $e);
-		}
-
-		return new JSONResponse($saved->jsonSerialize());
+		return $this->promotion->answer(found: $found, request: $this->request);
 	}//end promoteDraft()
 
 	/**
@@ -323,80 +306,8 @@ class VersionsController extends Controller {
 	 * @return JSONResponse 201 with the link; 400 for an unusable expiry.
 	 */
 	private function previewDraft(DraftTarget $found): JSONResponse {
-		try {
-			$link = $this->services->links->mint($this->previewRequest(found: $found));
-		} catch (InvalidArgumentException $e) {
-			return self::error(message: $e->getMessage(), status: Http::STATUS_BAD_REQUEST);
-		}
-
-		$link['previewUrl'] = self::previewUrl(found: $found, token: (string)($link['anchor'] ?? ''));
-
-		return new JSONResponse($link, Http::STATUS_CREATED);
+		return $this->previewLink->answer(found: $found, expiresAt: (string)$this->request->getParam('expiresAt', ''));
 	}//end previewDraft()
-
-	/**
-	 * The read-only link a preview mints: this draft, expiring at `expiresAt` or after the default lifetime.
-	 *
-	 * @param DraftTarget $found The draft and its object.
-	 *
-	 * @return LinkMintRequest
-	 */
-	private function previewRequest(DraftTarget $found): LinkMintRequest {
-		$expiresAt = trim((string)$this->request->getParam('expiresAt', ''));
-		if ($expiresAt === '') {
-			$expiresAt = (new DateTime(self::PREVIEW_LIFETIME))->format(DateTime::ATOM);
-		}
-
-		$draft = $found->draft;
-
-		return new LinkMintRequest(
-			minter: $found->target->caller,
-			subjectType: AccessLink::SUBJECT_OBJECT_DRAFT,
-			subjectId: (string)$draft->getUuid(),
-			terms: new AccessLinkTerms(capabilities: [AccessLink::CAP_READ], expiresAt: $expiresAt, label: 'Preview ' . (string)$draft->getDraftKey())
-		);
-	}//end previewRequest()
-
-	/**
-	 * The schema's preview URL filled for this draft and link, or null when the schema declares none.
-	 *
-	 * @param DraftTarget $found The draft and its object.
-	 * @param string      $token The minted link's anchor.
-	 *
-	 * @return string|null
-	 */
-	private static function previewUrl(DraftTarget $found, string $token): ?string {
-		$template = $found->target->schema->getPreviewUrl();
-		if ($template === null) {
-			return null;
-		}
-
-		return PreviewUrlTemplate::fill(
-			template: $template,
-			uuid: (string)$found->target->object->getUuid(),
-			version: (string)$found->draft->getDraftKey(),
-			token: $token
-		);
-	}//end previewUrl()
-
-	/**
-	 * The answer to a promotion a hook stopped: 202 when a change gate holds it for approval, 422 otherwise.
-	 *
-	 * @param HookStoppedException $exception The refusal.
-	 *
-	 * @return JSONResponse
-	 */
-	private static function stopped(HookStoppedException $exception): JSONResponse {
-		$errors = $exception->getErrors();
-		if (($errors['code'] ?? null) === HeldChangeCodes::PENDING) {
-			return new JSONResponse(
-				['message' => $exception->getMessage(), 'pendingChange' => (string)($errors['pendingChange'] ?? '')],
-				Http::STATUS_ACCEPTED
-			);
-		}
-
-		return new JSONResponse(['error' => $exception->getMessage(), 'errors' => $errors], Http::STATUS_UNPROCESSABLE_ENTITY);
-	}//end stopped()
 
 	/**
 	 * Run an action on a draft the caller may see; 404 otherwise.
@@ -434,23 +345,12 @@ class VersionsController extends Controller {
 			return self::error(message: 'Please sign in.', status: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$schemaEntity = null;
-		try {
-			$registerEntity = $this->lookup->registers->find(id: $route[0], _rbac: false, _multitenancy: false);
-			$schemaEntity   = $this->lookup->schemas->find(id: $route[1], _rbac: false, _multitenancy: false);
-			$object         = $this->lookup->objects->find(
-				id: $route[2],
-				options: new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false)
-			);
-		} catch (Throwable) {
-			$object = null;
-		}
-
-		if (($object instanceof ObjectEntity) === false || $schemaEntity === null) {
+		$target = $this->lookup->target(route: $route, caller: $user->getUID());
+		if ($target === null) {
 			return self::error(message: 'This object does not exist.', status: Http::STATUS_NOT_FOUND);
 		}
 
-		return $action(new VersionsTarget(object: $object, schema: $schemaEntity, caller: $user->getUID()));
+		return $action($target);
 	}//end withObject()
 
 	/**
@@ -482,25 +382,6 @@ class VersionsController extends Controller {
 
 		return $changes;
 	}//end changes()
-
-	/**
-	 * A draft as listed: no delta, only what identifies it and the names of the fields it changes.
-	 *
-	 * @param DraftVersion $draft The draft.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function summary(DraftVersion $draft): array {
-		return [
-			'key' => $draft->getDraftKey(),
-			'name' => $draft->getName(),
-			'createdBy' => $draft->getCreatedBy(),
-			'baseVersion' => $draft->getBaseVersion(),
-			'created' => $draft->getCreated()?->format('c'),
-			'updated' => $draft->getUpdated()?->format('c'),
-			'changedFields' => array_map('strval', array_keys($draft->getDelta() ?? [])),
-		];
-	}//end summary()
 
 	/**
 	 * An error answer.

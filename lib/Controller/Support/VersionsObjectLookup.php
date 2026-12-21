@@ -25,7 +25,10 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IUserSession;
+use Throwable;
 
 /**
  * How VersionsController finds the caller and the object a route names, wired by DI autowiring.
@@ -48,4 +51,32 @@ final class VersionsObjectLookup {
 		public readonly IUserSession $userSession,
 	) {
 	}//end __construct()
+
+	/**
+	 * The object a versions route names, with its schema and the caller; null when it does not resolve.
+	 *
+	 * @param array{0: string, 1: string, 2: string} $route  Register, schema and object id.
+	 * @param string                                 $caller The signed-in caller's user id.
+	 *
+	 * @return VersionsTarget|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+	 */
+	public function target(array $route, string $caller): ?VersionsTarget {
+		$schemaEntity = null;
+		try {
+			$registerEntity = $this->registers->find(id: $route[0], _rbac: false, _multitenancy: false);
+			$schemaEntity   = $this->schemas->find(id: $route[1], _rbac: false, _multitenancy: false);
+			$options        = new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false);
+			$object         = $this->objects->find(id: $route[2], options: $options);
+		} catch (Throwable) {
+			$object = null;
+		}
+
+		if (($object instanceof ObjectEntity) === false || $schemaEntity === null) {
+			return null;
+		}
+
+		return new VersionsTarget(object: $object, schema: $schemaEntity, caller: $caller);
+	}//end target()
 }//end class

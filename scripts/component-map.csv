@@ -6268,3 +6268,5 @@ Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Controller/Support/ScopeProbe.php,,Controller,,,,,Core
 Controller/Support/DepartmentMatrixPreview.php,,Controller,,,,,Core
+Controller/Support/DraftPromotion.php,,Controller,,,,,Core
+Controller/Support/DraftPreviewLink.php,,Controller,,,,,Core
