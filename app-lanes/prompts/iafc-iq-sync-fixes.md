@@ -93,6 +93,11 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
     - Do the same for EVERY write in the packages: Jira case-write, CRM lead-write and ticket-write, and the GitHub writes. Every field the target app owns or derives (statuses, assignments, approvals, links set in the UI, defaults) is kept.
     - Add a package test per write: an object edited in the target app (for example an approved time entry) is unchanged after a sync.
 
+25. **The keep lists WP7 added** (`wp7/integration-iq` `d1c9adb03`, full list in its logs): entry-write +14, case-write +230, lead-write +30, ticket-write +68.
+    - Bring them to #4995 now.
+    - Replace them with `keep: {unmapped: true}` once iafc-wp1a-sync-run ships it.
+    - Fields the template sets conditionally (closedAt, wonAt, resolvedAt) stay out of keep.
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
