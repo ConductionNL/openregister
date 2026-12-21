@@ -51,3 +51,4 @@
 - 2026-12-21T11:21:05Z cc-4 run-end 27m reason:other: perf-learniq done (learniq#3543); the next free lanes (app-integriq etc.) need a ~13 min composer install and were just covered by 3 workers, so no second lane fit; lanes:perf-learniq
 2026-12-21T11:56:00Z cc-4 start
 2026-12-21T11:57:54Z cc-4 end app-openregister green:no (Newman reds held by #16540/#16590) scenarios:none perf:0 sig:0
+2026-12-21T11:58:04Z cc-4 start app-humaniq
