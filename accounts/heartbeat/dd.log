@@ -946,3 +946,12 @@
 2026-12-21T05:27:50Z dd-3 start
 2026-12-21T05:32:46Z dd-1 end app-openregister green:#16564+#16540 pending scenarios:+1 linked perf:0 sig:0
 2026-12-21T05:33:32Z dd-1 end or-phpmd-static StaticAccess: 1->1 (decision corrected, no suppression)
+2026-12-21T05:41:41Z dd-5 start
+2026-12-21T05:49:08Z dd-6 start
+2026-12-21T05:49:21Z dd-1 end or-phpmd-static BooleanArgumentFlag: not started (scan too slow)
+- 2026-12-21T05:49:21Z dd-1 run-end 35m reason:other: after coordinator + app-openregister (#16564), the or-phpmd-static BooleanArgumentFlag pass could not pick a target (phpmd scans of lib >10 min, killed); under 10 min left for a verified refactor lanes:coordinator,app-openregister(#16564; 3 dirty branches unblocked),or-phpmd-static(decision corrected)
+2026-12-21T05:52:17Z dd-3 end cov-dossiq-n-z scenarios:1288->1270 PR dossiq#10175
+2026-12-21T05:52:46Z dd-3 start (2nd lane)
+2026-12-21T05:53:05Z dd-3 end app-openregister released: setup refused by auto mode
+- 2026-12-21T05:53:05Z dd-3 run-end 26m reason:other: cov-dossiq-n-z done for this run (dossiq#10175, 18 links + 3 tests); the next lane's (app-openregister) setup command was refused by auto mode, not retried per top rule 3 lanes:perf-openregister(nothing open),cov-dossiq-n-z(dossiq#10175),app-openregister(refused)
+2026-12-21T05:56:13Z dd-7 start
