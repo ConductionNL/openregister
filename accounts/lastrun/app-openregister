@@ -1,1 +1,1 @@
-2026-12-21T12:32:33Z cb-1 sonnet found app-openregister exhausted per notes of cb-3/cb-4/cb-7/cc-4/cc-5/cc-6 (linkable scenarios used up, perf waits on waiting file, SIG items need contract decision); no new PR
+2026-12-21T12:48:33Z cb-8 #16596 11 scenarios linked via Playwright (mutation-checked); stack recipe in app-state
