@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\EntityRelation\DecisionFieldEdits;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -34,10 +35,10 @@ use OCP\IDBConnection;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
-use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Db\EntityRelationMapper
+ * @covers \OCA\OpenRegister\Db\EntityRelation\DecisionFieldEdits
  * @uses \OCA\OpenRegister\Service\Registers\EntityEventPublisher
  */
 final class EntityRelationAnonymisedReadGoldenTest extends TestCase {
@@ -112,7 +113,7 @@ final class EntityRelationAnonymisedReadGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testBasesAreEqual(): void {
-		$equal = new ReflectionMethod(EntityRelationMapper::class, 'basesAreEqual');
+		$edits = new DecisionFieldEdits();
 		$cases = [
 			[null, null, true],
 			[null, [], false],
@@ -128,7 +129,7 @@ final class EntityRelationAnonymisedReadGoldenTest extends TestCase {
 			[['a', 'B'], ['b', 'A'], false],
 		];
 		foreach ($cases as $i => [$a, $b, $expected]) {
-			$this->assertSame($expected, $equal->invoke(null, $a, $b), 'case ' . $i);
+			$this->assertSame($expected, $edits->basesAreEqual(a: $a, b: $b), 'case ' . $i);
 		}
 	}//end testBasesAreEqual()
 
