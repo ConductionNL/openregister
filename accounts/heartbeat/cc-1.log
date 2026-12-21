@@ -17,3 +17,6 @@
 2026-12-20T23:34:54Z cc-1 start
 2026-12-20T23:52:08Z cc-1 end app-dossiq green:no(main perf-budget variance open) scenarios:- perf:0 sig:24 units (dossiq#10142)
 - 2026-12-20T23:52:08Z cc-1 run-end 18m reason:other: lane worked 4 batches, wall clock only 18m but session turn budget used; app-dossiq not DONE lanes:app-dossiq
+2026-12-21T00:35:10Z cc-1 start
+2026-12-21T00:36:50Z cc-1 end app-portaliq green:yes(pending #4824) scenarios:- perf:0 sig:0
+- 2026-12-21T00:36:50Z cc-1 run-end 17m reason:other: main-green fix pushed (#4824); stopped early, the session was repeatedly interrupted by tool refusals lanes:app-portaliq
