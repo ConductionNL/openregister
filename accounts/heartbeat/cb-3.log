@@ -30,3 +30,5 @@
 2026-12-21T09:29:09Z cb-3 end app-keepiq green:yes(2360 pending) scenarios:n/a perf:0 sig:9 units
 - 2026-12-21T09:29:09Z cb-3 run-end 44m reason:other: about 45 minutes used, versioniq and keepiq lanes worked lanes:app-versioniq,app-keepiq
 2026-12-21T09:46:02Z cb-3 start
+2026-12-21T09:51:07Z cb-3 end app-openregister green:main-reds-owned-by-others scenarios:1135->1134 perf:0 sig:0
+- 2026-12-21T09:51:07Z cb-3 run-end 5m reason:other: tool/context effort limit; no new PRs left worth the setup cost after one scenario and one conflict fix lanes:app-openregister

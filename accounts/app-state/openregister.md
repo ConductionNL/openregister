@@ -1234,3 +1234,10 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - TIP: a spec-side unlinked count that also drops scenarios tagged test-side ('@e2e <spec>::<slug>' in tests/) reads ~1480 on feature/test-coverage 8cb7badc; without that it overcounts by ~600.
 - TIP: composer-local --prefer-source took ~25 min here (sync of every VCS repo); only needed for php-cs-fixer/phpcs. php-cs-fixer on tests flags much pre-existing style: compare only the lines you added (grep -Fxf of the added lines against the fixer's '-' lines).
 - Next: avg-verwerkingsregister (66, mostly drift per earlier notes), zoeken-filteren/saved-search-views need Jest/Playwright; flow-task-projections 'Claiming a pooled task clears...' needs code; goals 3-4 not worked.
+
+## 2026-12-21T09:51:07Z cb-3 (sonnet, app-openregister) run end
+- Unblock: #16582 (cc-5) was CONFLICTING with feature/test-coverage (three duplicate links of scenarios already merged); merged base into it, kept the base side, php -l clean, now mergeable (clean). Other CONFLICTING: only the never-land list plus #14459.
+- Goal 2: openregister#16584 (feature/cov-app-openregister-1221-cb3 -> feature/test-coverage, non-draft): flow-stale-runs 'a pass does not reap its own work' linked to a new FlowRunWorkerPassOwnWorkTest (mutation-checked: reap after advance = red). Gate report on test-coverage 8cb7badc-ish: 1135 uncovered.
+- Set-up in 4 minutes (no composer): ~/scr/autoload.php per cc-8 TIP; bootstrap-unit-local.php copied with sed (__DIR__ . '/x' -> absolute '/root/or/tests/x', vendor require -> scratch autoload); phpunit-10.5 phar.
+- Candidates seen, not done: flow-partial-run 'A resume ignores a start node' (FlowEngineResumeScopeTest area), flow-scheduled-trigger 'Flows wired to an event are found' (FlowLocatorScheduleEdgeTest area), action-registry 'Tenant isolation', actions 'Filtered list', data-quality-scoring 'the failures are workable', dsar-retention-sweep hard delete.
+- Next: the candidates above; goals 3-4 not worked.
