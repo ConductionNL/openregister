@@ -92,7 +92,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 		$this->lock->expects($this->once())->method('release')->with('zuiddrecht');
 		$this->jobs->expects($this->once())->method('add')->with(ExampleSetRunJob::class, ['set' => 'zuiddrecht']);
 
-		$outcome = $this->service->start(action: 'install', set: 'zuiddrecht', adopt: ['admin', ''], refresh: true);
+		$outcome = $this->service->startRefreshingInstall(set: 'zuiddrecht', adopt: ['admin', '']);
 
 		$this->assertSame('queued', $outcome['outcome']);
 		$this->assertSame('queued', $outcome['run']['state']);
