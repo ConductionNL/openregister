@@ -320,6 +320,7 @@ class Application extends App implements IBootstrap {
 			->registerResourceProvider(\OCA\OpenRegister\Collaboration\ObjectResourceProvider::class);
 		IntegrationRegistrar::bootFederation(server: $server);
 		RbacRegistrar::bootDeclaredVerbs(server: $server);
+		FlowRegistrar::boot(server: $server);
 	}//end bootRegistries()
 
 	/**

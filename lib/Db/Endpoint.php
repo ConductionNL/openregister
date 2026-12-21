@@ -51,6 +51,9 @@ use Symfony\Component\Uid\Uuid;
  * @method void setTargetType(?string $targetType)
  * @method string|null getTargetId()
  * @method void setTargetId(?string $targetId)
+ * @method void setUuid(?string $uuid)
+ * @method void setCreated(?DateTime $created)
+ * @method void setUpdated(?DateTime $updated)
  *
  * @SuppressWarnings(PHPMD.TooManyFields) Domain entity requires many fields for complete endpoint configuration
  *
