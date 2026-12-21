@@ -25,6 +25,7 @@ A flow document consists of `nodes[]` and `edges[]`. Each node MUST carry the `t
 - **WHEN** the run reaches the transition named `find-work`
 - **THEN** the dispatcher MUST execute `openregister.object-read` with that node's `config`
 - **AND** the edge MUST contribute only the target place
+- @e2e exclude engine-internal behaviour with no screen of its own; asserted by phpunit:Service\Flow\FlowEngineTest::testAStepIsReadFromTheNodeAndTheEdgeOnlyNamesTheTarget
 
 ### Requirement: A pre-inversion document MUST be refused, never reinterpreted @e2e exclude engine-internal refusal — covered by FlowDefinitionBuilder unit tests
 
