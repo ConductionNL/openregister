@@ -678,6 +678,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ReferenceOptionsAsk[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ReferenceOptionsSources[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/RegisterDescriptorControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RegisterDownloads[.]php$'
@@ -6833,6 +6835,8 @@ deptrac:
           value: 'lib/Files/Service/TextExtraction/ArchiveContainers[.]php$'
         - type: directory
           value: 'lib/Files/Service/TextExtraction/ArchiveExtraction[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/TextExtraction/ArchiveMemberReader[.]php$'
         - type: directory
           value: 'lib/Files/Service/TextExtraction/ArchiveReading[.]php$'
         - type: directory
