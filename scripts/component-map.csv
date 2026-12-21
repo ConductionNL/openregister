@@ -5166,6 +5166,9 @@ Service/IdentifierSchemePass.php,,Service,,,,,Core
 Service/IdentifierSchemeCarryOver.php,,Service,,,,,Core
 Service/IdentifierSchemeMigrationRequest.php,,Service,,,,,Core
 Service/IdentifierSchemeMigrationStores.php,,Service,,,,,Core
+Service/IdentifierSchemeBatch.php,,Service,,,,,Core
+Service/IdentifierSchemeDeclarations.php,,Service,,,,,Core
+Service/IdentifierObjectRewrite.php,,Service,,,,,Core
 Controller/PersonalTokenGrantsController.php,,Controller,Access,Access/Controller/PersonalTokenGrantsController.php,0,,Core
 Controller/Support/PersonalTokenGrantsServices.php,,Controller,Access,Access/Controller/Support/PersonalTokenGrantsServices.php,0,,Core
 Controller/Support/PersonalTokenGrantCallers.php,,Controller,Access,Access/Controller/Support/PersonalTokenGrantCallers.php,0,,Core
