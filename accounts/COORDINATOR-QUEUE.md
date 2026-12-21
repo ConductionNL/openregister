@@ -46,3 +46,4 @@
 - 2026-12-21T19:45:23Z cb-2 NOTE widget-title-lines-1221: re-read both drafts: nextcloud-vue#3639 (table.css, thead+first-row top border off) is the more complete one, #3637 (wrapper :deep first-row) is redundant with it; closing #3637 is Ruben's/laptop's call. nc-widget rows are already edge to edge on development; Mail (showHeader:false) line needs a live measure on a Nextcloud with launchpad, no code change justified without it
 - 2026-12-21T20:37:57Z app-launchpad (pool cb-1) WITHDRAWN launchpad#4601 superseded by 24f3fd1b0 (main already carries the @uses fix; merge of main leaves no diff)
 - 2026-12-21T20:38:45Z cb-8 NOTE openregister Security (composer) red fleet-wide: phpseclib/phpseclib advisories reported 21 Dec 10:19Z, affected <=4.0.4 (lock has 4.0.4); needs a bump (lane composer-advisories-1221?).
+- 2026-12-21T22:03:52Z or-phpmd-size-2 (pool cc-6) NOTE openregister#16625 draft awaiting architecture/psalm verification
