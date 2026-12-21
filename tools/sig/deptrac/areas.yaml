@@ -3444,6 +3444,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/RbacFallbacks[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/RbacHierarchyWiring[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/RbacRegistrar[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RbacRuleChecks[.]php$'

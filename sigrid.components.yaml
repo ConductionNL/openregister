@@ -1728,6 +1728,7 @@ components:
       - ".*/lib/Service/Rbac/RbacChecks[.]php"
       - ".*/lib/Service/Rbac/RbacCollaborators[.]php"
       - ".*/lib/Service/Rbac/RbacFallbacks[.]php"
+      - ".*/lib/Service/Rbac/RbacHierarchyWiring[.]php"
       - ".*/lib/Service/Rbac/RbacRegistrar[.]php"
       - ".*/lib/Service/Rbac/RbacRuleChecks[.]php"
       - ".*/lib/Service/Rbac/RbacWiring[.]php"

@@ -105,6 +105,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\ComplianceServiceBindings
  * @uses \OCA\OpenRegister\Service\Rbac\RbacRegistrar
  * @uses \OCA\OpenRegister\Service\Rbac\RbacWiring
+ * @uses \OCA\OpenRegister\Service\Rbac\RbacHierarchyWiring
  * @uses \OCA\OpenRegister\Service\ServiceBootstrap
  * @uses \OCA\OpenRegister\Service\ServiceRegistrar
  * @uses \OCA\OpenRegister\Service\WritePhase
