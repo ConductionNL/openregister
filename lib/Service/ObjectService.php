@@ -6491,6 +6491,24 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             _rbac: $_rbac
         );
 
+        $page = $this->readObjectSourcePage(schema: $schema, source: $source, query: $query);
+
+        return $this->extendObjectSourcePage(page: $page, query: $query, _rbac: $_rbac);
+    }//end paginateObjectSource()
+
+    /**
+     * Read one page of a source-backed schema through its object-source provider.
+     *
+     * @param Schema $schema The source-backed schema.
+     * @param array                         $source The schema's object-source declaration.
+     * @param array                         $query  The search query (filters/limit/offset).
+     *
+     * @return array The paginated result.
+     *
+     * @spec openspec/specs/dbal-virtual-registers/spec.md
+     */
+    private function readObjectSourcePage(Schema $schema, array $source, array $query): array
+    {
         $read = new ObjectSourceRead(
             schema: $schema,
             query: (new ObjectSourceQuery())->forProvider(query: $query),
@@ -6498,12 +6516,26 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             provider: $this->storage->objectSourceRegistry->get($source['provider'])
         );
 
-        $page = (new ObjectSourcePageReader(logger: $this->logger))->read(read: $read, register: $this->currentRegister);
+        return (new ObjectSourcePageReader(logger: $this->logger))->read(read: $read, register: $this->currentRegister);
+    }//end readObjectSourcePage()
 
-        // An explicit `_extend` is honoured on a sourced list as on a native one:
-        // the rows go through the same render pass, which resolves a `$ref` to
-        // another sourced schema through that schema's provider. Without it the
-        // list answered the raw keys while a single read answered the objects.
+    /**
+     * Honour an explicit `_extend` on a sourced list as on a native one.
+     *
+     * The rows go through the same render pass, which resolves a `$ref` to
+     * another sourced schema through that schema's provider. Without it the
+     * list answered the raw keys while a single read answered the objects.
+     *
+     * @param array $page  The paginated result.
+     * @param array $query The search query.
+     * @param bool  $_rbac Whether to enforce RBAC checks.
+     *
+     * @return array The paginated result with extended rows.
+     *
+     * @spec openspec/specs/dbal-virtual-registers/spec.md
+     */
+    private function extendObjectSourcePage(array $page, array $query, bool $_rbac): array
+    {
         $extend = ($query['_extend'] ?? []);
         if (empty($extend) === false) {
             $page['results'] = $this->read->renderHandler->renderRows(
@@ -6514,7 +6546,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         return $page;
-    }//end paginateObjectSource()
+    }//end extendObjectSourcePage()
 
     /**
      * Original database search logic - extracted to avoid code duplication.
