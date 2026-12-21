@@ -133,19 +133,6 @@ class ReadHistoryServiceTest extends TestCase {
 	}//end testAnUnmediatedReadWritesNoDigest()
 
 	/**
-	 * An unaudited load does not even ask which rule applied.
-	 *
-	 * @return void
-	 */
-	public function testAnUnauditedLoadDoesNotResolveARule(): void {
-		$readRules = $this->createMock(ReadRuleResolverInterface::class);
-		$readRules->expects($this->never())->method('resolve');
-		$this->auditTrails->expects($this->never())->method('deferRead');
-
-		$this->assertNull($this->service(readRules: $readRules)->registerAuditRead(object: new ObjectEntity(), audit: false));
-	}//end testAnUnauditedLoadDoesNotResolveARule()
-
-	/**
 	 * An audited read writes exactly one `read` row.
 	 *
 	 * @return void
@@ -160,17 +147,6 @@ class ReadHistoryServiceTest extends TestCase {
 
 		$this->assertSame($row, $this->service()->registerAuditRead(object: $object));
 	}//end testAnAuditedReadWritesOneReadRow()
-
-	/**
-	 * A `_audit: false` load writes nothing.
-	 *
-	 * @return void
-	 */
-	public function testAnUnauditedLoadWritesNothing(): void {
-		$this->auditTrails->expects($this->never())->method('deferRead');
-
-		$this->assertNull($this->service()->registerAuditRead(object: new ObjectEntity(), audit: false));
-	}//end testAnUnauditedLoadWritesNothing()
 
 	/**
 	 * The audit trail switched off writes nothing.

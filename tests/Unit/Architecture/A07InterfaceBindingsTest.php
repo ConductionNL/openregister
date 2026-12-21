@@ -67,6 +67,7 @@ final class A07InterfaceBindingsTest extends TestCase {
 			'clearNameCache',
 			'clearSearchCache',
 			'getAllObjectNames',
+			'getAllObjectNamesAfterWarmup',
 			'getDistributedNameCacheCount',
 			'getMultipleObjectNames',
 			'getObject',
