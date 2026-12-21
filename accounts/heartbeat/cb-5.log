@@ -35,3 +35,4 @@
 2026-12-21T12:59:56Z cb-5 start
 2026-12-21T13:41:47Z cb-5 end app-shillinq green:main reds have open fix PRs (#4095,#4097) scenarios:n/a perf:0 sig:27 units (shillinq#4104)
 - 2026-12-21T13:41:47Z cb-5 run-end 41m reason:other: SIG pass on shillinq finished at about 40 minutes; PR #4104 awaits CI, remaining candidates listed in app-state lanes:app-shillinq
+2026-12-21T13:59:51Z cb-5 start
