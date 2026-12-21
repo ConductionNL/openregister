@@ -101,6 +101,7 @@ assignee-addressed notification.
   action, both of which leave the task in the same terminal state
 - **WHEN** each action is performed on a different task
 - **THEN** each task MUST trigger only its own rule
+- @e2e exclude rule selection with no screen of its own; asserted by phpunit:Notifications\Service\Notification\NotificationTriggerMatcherTypeAwareTest::testTwoOutcomesOnOneStateAreSeparatelyAddressable
 
 ### Requirement: A binary decision is decidable from the notification
 
