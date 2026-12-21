@@ -552,3 +552,9 @@
 - Setup trap: composer-local install took ~13 min again; never run git stash (I did once, popped at once).
 - run-end: setup ate the run.
 - 2026-12-21T19:29:37Z cc-6 run-end 33m reason:other: composer install 13 min, one bug fix shipped (integriq#5009) lanes:app-integriq
+
+## 2026-12-21T22:55:57Z cc-1 (sonnet) app-integriq
+- Goal 1: main f44c7864 CI still pending (no red to fix). integriq#4971 (feature/refactoring -> main) was CONFLICTING: merged origin/main into feature/refactoring (cbb9480f), pushed. One conflict, lib/Flow/SourcePaginateNode.php: took main's version (it already cut pagesFor/itemsFor to SourcePaginateRead) and deleted the now-orphan lib/Flow/PaginateSettings.php. tests/Unit/Flow: 502 tests, 3 errors, all 'Class OCA\OpenRegister\Twig\MappingRejected not found' from the shallow openregister clone used as INTEGRIQ_OPENREGISTER_SRC (env, not the merge).
+- Setup trap: the composer-local lock must ALSO lose phpstan/phpstan (json alone still fetches it and fails 'Could not authenticate'); export COMPOSER_ALLOW_SUPERUSER=1. Install took ~12 min.
+- NEXT: check #4971 mergeable and its reds; SIG units: EndpointService::processRules (9 params), SynchronizationService::fetchAllPagesOptimized (7), OptOutRegistry::decideMany 9, ExecutionTraceContext::addStep 9 (re-measure after the merge).
+- 2026-12-21T22:55:57Z cc-1 run-end 30m reason:other: composer setup took 12 min and the stack work left was one unit; wrapping up lanes:app-integriq
