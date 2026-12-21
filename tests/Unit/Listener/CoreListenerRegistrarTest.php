@@ -109,8 +109,8 @@ final class CoreListenerRegistrarTest extends TestCase {
 	 */
 	public function testTheDraftSlotsRegisterOnTheNamedEvent(): void {
 		$context = new RecordingRegistrationContext();
-		CoreListenerRegistrar::draftSlot(context: $context, slot: 'draftFacetCache', draftEvent: DraftUpdatedEvent::class);
-		CoreListenerRegistrar::draftSlot(context: $context, slot: 'draftCleanup', draftEvent: DraftDeletedEvent::class);
+		CoreListenerRegistrar::draftFacetCache(context: $context, draftEvent: DraftUpdatedEvent::class);
+		CoreListenerRegistrar::draftCleanup(context: $context, draftEvent: DraftDeletedEvent::class);
 
 		$this->assertSame(
 			[[DraftUpdatedEvent::class, FacetCacheInvalidationListener::class], [DraftDeletedEvent::class, ObjectCleanupListener::class]],
@@ -127,16 +127,6 @@ final class CoreListenerRegistrarTest extends TestCase {
 		$this->expectException(\InvalidArgumentException::class);
 		CoreListenerRegistrar::slot(context: new RecordingRegistrationContext(), slot: 'noSuchSlot');
 	}//end testAnUndeclaredSlotIsRefused()
-
-	/**
-	 * An undeclared draft slot is refused too.
-	 *
-	 * @return void
-	 */
-	public function testAnUndeclaredDraftSlotIsRefused(): void {
-		$this->expectException(\InvalidArgumentException::class);
-		CoreListenerRegistrar::draftSlot(context: new RecordingRegistrationContext(), slot: 'noSuchSlot', draftEvent: DraftUpdatedEvent::class);
-	}//end testAnUndeclaredDraftSlotIsRefused()
 
 	/**
 	 * The team-resources slot also registers the provider that lists a team's objects.

@@ -1018,12 +1018,12 @@ final class ListenerRegistrar {
 		// The translation sidecar holds the draft's own values per language.
 		foreach ([...$saved, $removed] as $event) {
 			$context->registerEventListener($event, AggregationCacheInvalidationListener::class);
-			CoreListenerRegistrar::draftSlot(context: $context, slot: 'draftFacetCache', draftEvent: $event);
+			CoreListenerRegistrar::draftFacetCache(context: $context, draftEvent: $event);
 			$context->registerEventListener($event, TranslationProjectionListener::class);
 		}
 
 		// What hangs on a draft goes with it: notes, tasks and links, watchers, read state, notification keys.
-		CoreListenerRegistrar::draftSlot(context: $context, slot: 'draftCleanup', draftEvent: $removed);
+		CoreListenerRegistrar::draftCleanup(context: $context, draftEvent: $removed);
 		$context->registerEventListener($removed, WatcherPruneListener::class);
 		$context->registerEventListener($removed, ReadStatePruneListener::class);
 		NotificationsListenerRegistrar::draftDedupe(context: $context, draftRemoved: $removed);

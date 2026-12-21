@@ -116,17 +116,6 @@ final class CoreListenerRegistrar {
 	];
 
 	/**
-	 * Draft slot => the listener it registers on the draft event its caller names. Only the
-	 * draft-lifecycle ordering list may register on a draft event; these slots hold Core's lines of it.
-	 *
-	 * @var array<string, class-string>
-	 */
-	private const DRAFT_SLOTS = [
-		'draftFacetCache' => FacetCacheInvalidationListener::class,
-		'draftCleanup'    => ObjectCleanupListener::class,
-	];
-
-	/**
 	 * Register the lines of one slot, in their order.
 	 *
 	 * @param IRegistrationContext $context The registration context.
@@ -145,25 +134,36 @@ final class CoreListenerRegistrar {
 	}//end slot()
 
 	/**
-	 * Register a draft slot's listener on the draft event the caller names.
+	 * The facet cache follows a draft event the caller names.
+	 *
+	 * The draft events are chosen in ListenerRegistrar::registerDraftListeners(),
+	 * the one place a listener may be registered on one; this slot only holds
+	 * Core's line of that list.
 	 *
 	 * @param IRegistrationContext $context    The registration context.
-	 * @param string               $slot       A key of {@see self::DRAFT_SLOTS}.
 	 * @param string               $draftEvent The draft event class.
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the slot is not declared.
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function draftFacetCache(IRegistrationContext $context, string $draftEvent): void {
+		$context->registerEventListener($draftEvent, FacetCacheInvalidationListener::class);
+	}//end draftFacetCache()
+
+	/**
+	 * What hangs on a draft goes with it: its notes, tasks and links, on the draft event the caller names.
+	 *
+	 * @param IRegistrationContext $context    The registration context.
+	 * @param string               $draftEvent The draft event class.
+	 *
+	 * @return void
 	 *
 	 * @spec exclude Container wiring; the listener carries its own spec.
 	 */
-	public static function draftSlot(IRegistrationContext $context, string $slot, string $draftEvent): void {
-		if (isset(self::DRAFT_SLOTS[$slot]) === false) {
-			throw new InvalidArgumentException('Unknown Core draft listener slot "' . $slot . '"');
-		}
-
-		$context->registerEventListener($draftEvent, self::DRAFT_SLOTS[$slot]);
-	}//end draftSlot()
+	public static function draftCleanup(IRegistrationContext $context, string $draftEvent): void {
+		$context->registerEventListener($draftEvent, ObjectCleanupListener::class);
+	}//end draftCleanup()
 
 	/**
 	 * Objects of schemas declaring x-openregister-team-resources appear on their owning team's page;
