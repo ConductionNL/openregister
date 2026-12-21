@@ -336,10 +336,7 @@ final class HeldChangeDecider
 	private function saveApproved(array $held): void {
 		$draft = $held['draft'];
 		$live  = $this->liveRecord(uuid: $held['anchor']);
-		$data  = ($draft->getDelta() ?? []);
-		if ($live !== null) {
-			$data = $this->drafts->mergedDraftVersion(object: $live, draft: $draft);
-		}
+		$data  = $this->approvedData(draft: $draft, live: $live);
 
 		$register = (string)($draft->getObjectRegister() ?? $live?->getRegister() ?? '');
 		$target   = new ObjectFindTarget(register: $register, schema: (string)$held['schema']->getId());
@@ -350,6 +347,22 @@ final class HeldChangeDecider
 			_multitenancy: false
 		);
 	}//end saveApproved()
+
+	/**
+	 * The data an approved change saves: merged into the live record, or the change itself for a held create.
+	 *
+	 * @param DraftVersion      $draft The pending change.
+	 * @param ObjectEntity|null $live  The live record, null for a held create.
+	 *
+	 * @return array<string, mixed> The data to save.
+	 */
+	private function approvedData(DraftVersion $draft, ?ObjectEntity $live): array {
+		if ($live === null) {
+			return ($draft->getDelta() ?? []);
+		}
+
+		return $this->drafts->mergedDraftVersion(object: $live, draft: $draft);
+	}//end approvedData()
 
 	/**
 	 * The stored record a pending change waits beside, or null for a held create.
