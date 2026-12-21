@@ -139,3 +139,4 @@
 2026-12-21T17:33:15Z rn-1 start
 2026-12-21T17:36:49Z rn-1 end app-hermiq green:yes scenarios:n/a perf:0 sig:7 units
 - 2026-12-21T17:36:49Z rn-1 run-end 3m reason:context-full lanes:app-hermiq
+2026-12-21T18:33:39Z rn-1 budget-stop ?/99
