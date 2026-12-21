@@ -25,6 +25,8 @@ namespace OCA\OpenRegister\AppInfo;
  *
  * A JSON file edited after the last generation nearly always changes size; the map is then read from
  * the JSON, and tests/Unit/Architecture/ClassAliasStubTest fails until the generator runs again.
+ *
+ * @spec exclude App bootstrap plumbing; the class-alias contract is pinned by ClassAliasStubTest.
  */
 final class CompiledClassAliasFile {
 	/**
@@ -43,6 +45,8 @@ final class CompiledClassAliasFile {
 	 * The compiled entries, or null when the compiled file is absent, malformed or stale.
 	 *
 	 * @return array<string, array{class: string, eager: bool, service: bool}>|null
+	 *
+	 * @spec exclude App bootstrap plumbing.
 	 */
 	public function entries(): ?array {
 		if (is_file($this->compiledPath) === false) {

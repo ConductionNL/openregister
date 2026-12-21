@@ -77,16 +77,32 @@ final class CoreListenerRegistrar {
 		'serviceAccountLogin' => [[PostLoginEvent::class, ServiceAccountLoginListener::class]],
 		// A share made from the platform's own sharing surface on an object's folder passes the schema's
 		// opt-in and the permission mapping; a share of an OpenRegister folder by another user never carries re-share.
-		'platformShareRouting' => [[BeforeShareCreatedEvent::class, PlatformShareRoutingListener::class], [BeforeShareCreatedEvent::class, ObjectFolderReshareGuard::class]],
+		'platformShareRouting' => [
+			[BeforeShareCreatedEvent::class, PlatformShareRoutingListener::class],
+			[BeforeShareCreatedEvent::class, ObjectFolderReshareGuard::class],
+		],
 		// A grant to a slot follows whoever holds the role, so the change of occupant, not the grant,
 		// is what goes on the trail (REQ-GSR-001).
-		'slotOccupants' => [[PersonLinkedEvent::class, SlotOccupantAuditListener::class], [PersonLinkUpdatedEvent::class, SlotOccupantAuditListener::class], [PersonUnlinkedEvent::class, SlotOccupantAuditListener::class]],
+		'slotOccupants' => [
+			[PersonLinkedEvent::class, SlotOccupantAuditListener::class],
+			[PersonLinkUpdatedEvent::class, SlotOccupantAuditListener::class],
+			[PersonUnlinkedEvent::class, SlotOccupantAuditListener::class],
+		],
 		// The generated identifier: issued on create, frozen on update.
-		'generatedIdentifier' => [[ObjectCreatingEvent::class, GeneratedIdentifierListener::class], [ObjectUpdatingEvent::class, GeneratedIdentifierListener::class]],
+		'generatedIdentifier' => [
+			[ObjectCreatingEvent::class, GeneratedIdentifierListener::class],
+			[ObjectUpdatingEvent::class, GeneratedIdentifierListener::class],
+		],
 		// The survivorship annotation: a declared golden record and its provenance, before persistence.
-		'survivorship' => [[ObjectCreatingEvent::class, SurvivorshipRecomputeListener::class], [ObjectUpdatingEvent::class, SurvivorshipRecomputeListener::class]],
+		'survivorship' => [
+			[ObjectCreatingEvent::class, SurvivorshipRecomputeListener::class],
+			[ObjectUpdatingEvent::class, SurvivorshipRecomputeListener::class],
+		],
 		// Code-list lifecycle: validity window, leaf-only and exclusive groups, refused at write time.
-		'codedValueValidation' => [[ObjectCreatingEvent::class, CodedValueValidationListener::class], [ObjectUpdatingEvent::class, CodedValueValidationListener::class]],
+		'codedValueValidation' => [
+			[ObjectCreatingEvent::class, CodedValueValidationListener::class],
+			[ObjectUpdatingEvent::class, CodedValueValidationListener::class],
+		],
 		// A code-list value the product defines, or one objects still hold, refuses its delete.
 		'conceptDeleteGuard' => [[ObjectDeletingEvent::class, ConceptDeleteGuardListener::class]],
 		// An object in a state that forbids it refuses its delete.
@@ -98,17 +114,33 @@ final class CoreListenerRegistrar {
 		// A move takes the row away without a delete: a code-list value others hold is refused there as well.
 		'conceptLeavingGuard' => [[ObjectLeavingEvent::class, ConceptDeleteGuardListener::class]],
 		// Named uniqueness constraints: a `refuse` constraint stops the write, a `report` one records the breach.
-		'uniqueConstraints' => [[ObjectCreatingEvent::class, UniqueConstraintListener::class], [ObjectUpdatingEvent::class, UniqueConstraintListener::class]],
+		'uniqueConstraints' => [
+			[ObjectCreatingEvent::class, UniqueConstraintListener::class],
+			[ObjectUpdatingEvent::class, UniqueConstraintListener::class],
+		],
 		// A register's share into Files follows its filesShare switch at once, not only at the daily reconcile.
 		'registerFilesShare' => [[RegisterUpdatedEvent::class, RegisterFilesShareListener::class]],
 		// A schema's identity values do not change once an object exists.
 		'identityGuard' => [[ObjectUpdatingEvent::class, IdentityGuardListener::class]],
 		// The cached menu of grantable rights is dropped on any schema write.
-		'grantableRights' => [[SchemaCreatedEvent::class, GrantableRightsInvalidationListener::class], [SchemaUpdatedEvent::class, GrantableRightsInvalidationListener::class], [SchemaDeletedEvent::class, GrantableRightsInvalidationListener::class]],
+		'grantableRights' => [
+			[SchemaCreatedEvent::class, GrantableRightsInvalidationListener::class],
+			[SchemaUpdatedEvent::class, GrantableRightsInvalidationListener::class],
+			[SchemaDeletedEvent::class, GrantableRightsInvalidationListener::class],
+		],
 		// Facet freshness on every object write (openregister#3560).
-		'facetCache' => [[ObjectCreatedEvent::class, FacetCacheInvalidationListener::class], [ObjectUpdatedEvent::class, FacetCacheInvalidationListener::class], [ObjectDeletedEvent::class, FacetCacheInvalidationListener::class], [ObjectTransitionedEvent::class, FacetCacheInvalidationListener::class]],
+		'facetCache' => [
+			[ObjectCreatedEvent::class, FacetCacheInvalidationListener::class],
+			[ObjectUpdatedEvent::class, FacetCacheInvalidationListener::class],
+			[ObjectDeletedEvent::class, FacetCacheInvalidationListener::class],
+			[ObjectTransitionedEvent::class, FacetCacheInvalidationListener::class],
+		],
 		// Keep the unified search index current on every object write (unified-search-index-table 1.2).
-		'searchIndex' => [[ObjectCreatedEvent::class, SearchIndexListener::class], [ObjectUpdatedEvent::class, SearchIndexListener::class], [ObjectDeletedEvent::class, SearchIndexListener::class]],
+		'searchIndex' => [
+			[ObjectCreatedEvent::class, SearchIndexListener::class],
+			[ObjectUpdatedEvent::class, SearchIndexListener::class],
+			[ObjectDeletedEvent::class, SearchIndexListener::class],
+		],
 		// A transition becomes an interval a history filter can join.
 		'stateHistory' => [[ObjectTransitionedEvent::class, StateHistoryProjectionListener::class]],
 		// The notes and tasks of a deleted object are cleaned up.
