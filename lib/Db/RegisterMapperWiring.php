@@ -41,20 +41,12 @@ final class RegisterMapperWiring {
 	 */
 	public function build(ContainerInterface $container): RegisterMapper {
 		// Resolved in constructor order: the registrar test pins the order the container is asked.
-		$db              = $container->get('OCP\IDBConnection');
-		$schemaMapper    = $container->get(SchemaMapperInterface::class);
-		$eventDispatcher = $container->get('OCP\EventDispatcher\IEventDispatcher');
-		$tenancy         = new TenancyServices(
-			organisationMapper: $container->get(OrganisationMapperInterface::class),
-			userSession: $container->get('OCP\IUserSession'),
-			groupManager: $container->get('OCP\IGroupManager')
-		);
-		$appConfig       = $container->get('OCP\IAppConfig');
+		[$db, $schemaMapper, $eventDispatcher] = $this->head(container: $container);
 
 		return new RegisterMapper(
 			db: $db,
-			tenancy: $tenancy,
-			appConfig: $appConfig,
+			tenancy: $this->tenancy(container: $container),
+			appConfig: $container->get('OCP\IAppConfig'),
 			services: new RegisterMapperServices(
 				schemaMapper: $schemaMapper,
 				container: $container,
@@ -67,4 +59,38 @@ final class RegisterMapperWiring {
 			)
 		);
 	}//end build()
+
+	/**
+	 * The connection, schema mapper and event dispatcher, asked for in that order.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return array{0: mixed, 1: mixed, 2: mixed} The three services.
+	 *
+	 * @spec exclude Container wiring; the RegisterMapper carries its own specs.
+	 */
+	private function head(ContainerInterface $container): array {
+		return [
+			$container->get('OCP\IDBConnection'),
+			$container->get(SchemaMapperInterface::class),
+			$container->get('OCP\EventDispatcher\IEventDispatcher'),
+		];
+	}//end head()
+
+	/**
+	 * The RegisterMapper's organisation and user tenancy.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return TenancyServices The tenancy services.
+	 *
+	 * @spec exclude Container wiring; the RegisterMapper carries its own specs.
+	 */
+	private function tenancy(ContainerInterface $container): TenancyServices {
+		return new TenancyServices(
+			organisationMapper: $container->get(OrganisationMapperInterface::class),
+			userSession: $container->get('OCP\IUserSession'),
+			groupManager: $container->get('OCP\IGroupManager')
+		);
+	}//end tenancy()
 }//end class
