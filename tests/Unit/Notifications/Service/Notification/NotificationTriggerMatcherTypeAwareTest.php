@@ -65,4 +65,29 @@ final class NotificationTriggerMatcherTypeAwareTest extends TestCase {
 
 		$this->assertSame($fires, $matcher->matches(['type' => 'created', 'filter' => $filter]));
 	}
+	/**
+	 * Two outcomes on one state are separately addressable: a rule on the
+	 * complete action and a rule on the reject action, both leaving the task
+	 * in the same terminal state. A task completed fires only the complete
+	 * rule, a task rejected only the reject rule, because a transition rule is
+	 * addressed by the ACTION, never by the state the action lands on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-two-outcomes-on-one-state-are-separately-addressable
+	 */
+	public function testTwoOutcomesOnOneStateAreSeparatelyAddressable(): void {
+		$rules = [
+			'onComplete' => ['type' => 'transition', 'action' => 'complete'],
+			'onReject'   => ['type' => 'transition', 'action' => 'reject'],
+		];
+
+		$fired = [];
+		foreach (['t-1' => 'complete', 't-2' => 'reject'] as $task => $action) {
+			$matcher = new NotificationTriggerMatcher(trigger: 'transition', context: ['action' => $action, 'state' => 'completed', 'isTerminal' => true]);
+			$fired[$task] = array_keys(array_filter($rules, static fn (array $rule): bool => $matcher->matches(triggerSpec: $rule)));
+		}
+
+		$this->assertSame(['t-1' => ['onComplete'], 't-2' => ['onReject']], $fired);
+	}//end testTwoOutcomesOnOneStateAreSeparatelyAddressable()
 }
