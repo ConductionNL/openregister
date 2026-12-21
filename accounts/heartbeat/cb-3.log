@@ -20,3 +20,4 @@
 2026-12-21T06:47:57Z cb-3 start
 2026-12-21T07:03:53Z cb-3 end app-pipelinq green:yes scenarios:0 perf:0 sig:2 units (#5460)
 - 2026-12-21T07:03:53Z cb-3 run-end 15m reason:other: composer install took ~10 min and the stack is large; pushed what was built lanes:app-pipelinq
+- 2026-12-21T07:04:34Z cb-3 run-end 16m reason:other: setup (composer ~10 min) dominated, 4 units split on #5460, ended early on budget of effort lanes:app-pipelinq

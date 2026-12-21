@@ -364,3 +364,4 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - Goal 1: main 4e9e2627 no failed checks; open PRs none conflicting (#5452 promotion dirty, held).
 - pipelinq#5460 (feature/refactor-units-pipelinq-1221-cb3 -> feature/refactoring, non-draft): ChatAssistant::ask and WebChatAssistantTurn::answer split. 103 WebChat tests, phpcs/phpmd clean.
 - NEXT units: WebChatStore::rows/save, JourneyActionNode::subjectsOf (probably under limit), Application::boot.
+- 2026-12-21T07:04:34Z cb-3: also WebChatStore::rows/save split, pushed onto #5460 (103 tests, phpcs/phpmd clean). NEXT: Application::boot.
