@@ -304,3 +304,6 @@
 - Left in delegate-signing: the dispatch/conclusion scenarios name OCA\DocuDesk / OCA\Decidesk events while the code uses filinq/decidiq ones: fix the spec text first, then link SigningDelegationServiceTest / SignoffDecisionServiceTest / *PayloadTest.
 - platform-properties left: 2FA, SSO, API reads, Dutch UI, vendor-free install (runtime/browser).
 - Not yet looked at in n-z: portal-contribution (24), reporting-report-library (18), shillinq-product-vendor-to-pipelinq (12), nav-* (UI), notification-booking-* (rest).
+
+## 2026-12-21T03:34:12Z cb-1 (sonnet)
+- Goal 1: main 6f4e04 CI green. Goal 4: shillinq#4081 (feature/refactor-shillinq-params-cb1-1221 -> feature/refactoring, non-draft): SeedInvoiceNumberSequences::seedKind and RenameCommitmentSchemas::renameOne 4 -> 2-3 params, 2 mutations killed, related tests 18 OK, phpcs clean. Next: other private 4-param units in lib/Repair. Note: add_repo shillinq (push) first.
