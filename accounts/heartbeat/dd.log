@@ -1021,3 +1021,5 @@
 - 2026-12-21T10:33:07Z dd-7 run-end 44m reason:other: lane step done and rendered at 44m; not enough left for another stack-based lane step lanes:portal-boards-conduction-1220
 2026-12-21T10:35:10Z dd-1 end cov-shillinq-a-m scenarios:1668->1664
 - 2026-12-21T10:35:10Z dd-1 run-end 21m reason:goal-done-next-app-taken lanes:or-phpmd-static,thematiq-css-consolidation,cov-shillinq-a-m
+2026-12-21T10:36:30Z dd-1 end cov-shillinq-a-m scenarios:1668->1663
+- 2026-12-21T10:36:30Z dd-1 run-end 22m reason:other: sandbox clock; earlier run-end line at 21m was premature, continued cov-shillinq-a-m; remaining free lanes need a fresh app setup that would not reach a verified push before the hour lanes:or-phpmd-static(waits #16562),thematiq-css-consolidation(waits #3674/#3671),cov-shillinq-a-m(shillinq#4100 1668->1663)
