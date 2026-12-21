@@ -113,3 +113,5 @@
 - 2026-12-21T14:11:29Z rn-5 run-end 40m reason:context-full lanes:perf-learniq
 2026-12-21T17:01:08Z rn-5 start
 2026-12-21T17:01:32Z rn-5 end app-versioniq green, nothing buildable
+2026-12-21T17:28:21Z rn-5 end app-decidiq 21 units split (decidiq#3157), tests green
+- 2026-12-21T17:28:21Z rn-5 run-end 27m reason:other: two app lanes worked (versioniq nothing buildable, decidiq goal 4 21 units on #3157); context filling, remaining units listed in app-state/decidiq.md lanes:app-versioniq,app-decidiq
