@@ -919,3 +919,5 @@
 2026-12-21T04:27:52Z dd-3 start
 2026-12-21T04:29:34Z dd-8 end contract-flag-args-1221 BooleanArgumentFlag: 39->39 (10 consumer PRs; removal after merges)
 2026-12-21T04:29:51Z dd-8 start app-pipelinq
+2026-12-21T04:32:39Z dd-7 end or-phpmd-coupling CouplingBetweenObjects: ObjectExportController 40->12 or less, finding gone (#16559)
+- 2026-12-21T04:32:39Z dd-7 run-end 36m reason:other: 45-minute mark reached after one verified class (CBO 40) and its PR; the next claimed class needs two cuts plus verification (~20m), cut plan written to app-state, claims released lanes:or-phpmd-coupling(#16559)
