@@ -184,23 +184,24 @@ final class NoteCreation {
 			return null;
 		}
 
-		return $this->wholeNumberOf(raw: $raw);
+		return $this->parentNumberOf(data: $data);
 	}//end parentIdOf()
 
 	/**
-	 * A positive whole number, as given or spelled in digits; 0 for anything else.
+	 * The payload's `parentId` as a whole number, as given or spelled in digits; 0 for anything else.
 	 *
-	 * @param mixed $raw The value from the payload.
+	 * @param array<string, mixed> $data The request parameters, carrying a `parentId`.
 	 *
 	 * @return int The number, or 0.
 	 */
-	private function wholeNumberOf(mixed $raw): int {
+	private function parentNumberOf(array $data): int {
+		$raw = $data['parentId'];
 		if (is_int($raw) === true || (is_string($raw) === true && ctype_digit($raw) === true)) {
 			return (int) $raw;
 		}
 
 		return 0;
-	}//end wholeNumberOf()
+	}//end parentNumberOf()
 
 	/**
 	 * Refuse the payload's visibility when it carries one the caller may not set.
