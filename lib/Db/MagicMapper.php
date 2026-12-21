@@ -68,6 +68,7 @@ use OCA\OpenRegister\Db\MagicMapper\UnionCounts;
 use OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest;
 use OCA\OpenRegister\Db\MagicMapper\PurposeBoundTables;
 use DateTime;
+use DateTimeInterface;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
@@ -4453,61 +4454,74 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return string Register+schema version hash
 	 */
 	private function calculateRegisterSchemaVersion(Register $register, Schema $schema): string {
-		$registerId = $register->getId();
-		$schemaId = $schema->getId();
-
-		// BUG-DB-13: the request-scoped memo was keyed only by register+schema id,
-		// so a schema edited within the same request returned the stale hash and
-		// hasRegisterSchemaChanged() missed the change (table sync skipped).
-		// Fold the schema/register version + updated timestamp into the memo key
-		// so an intra-request mutation produces a fresh key (and a fresh hash).
-		$schemaUpdated = $schema->getUpdated();
-		$registerUpdated = $register->getUpdated();
-
-		$schemaUpdatedStamp = '0';
-		if ($schemaUpdated !== null) {
-			$schemaUpdatedStamp = (string)$schemaUpdated->getTimestamp();
-		}
-
-		$registerUpdatedStamp = '0';
-		if ($registerUpdated !== null) {
-			$registerUpdatedStamp = (string)$registerUpdated->getTimestamp();
-		}
-
-		$cacheKey = $this->getCacheKey(registerId: $registerId, schemaId: $schemaId)
-			. '_' . (string)$schema->getVersion()
-			. '_' . $schemaUpdatedStamp
-			. '_' . (string)$register->getVersion()
-			. '_' . $registerUpdatedStamp;
+		$cacheKey = $this->registerSchemaVersionMemoKey(register: $register, schema: $schema);
 
 		// Check cache first to avoid expensive json_encode + md5.
-		if (isset(self::$calcVersionCache[$cacheKey]) === true) {
-			return self::$calcVersionCache[$cacheKey];
+		if (isset(self::$calcVersionCache[$cacheKey]) === false) {
+			self::$calcVersionCache[$cacheKey] = $this->registerSchemaFingerprint(register: $register, schema: $schema);
 		}
 
+		return self::$calcVersionCache[$cacheKey];
+	}//end calculateRegisterSchemaVersion()
+
+	/**
+	 * The request-scoped memo key of a register+schema version hash.
+	 *
+	 * BUG-DB-13: keyed only by register+schema id, a schema edited within the same request returned the stale
+	 * hash and hasRegisterSchemaChanged() missed the change. The versions and updated timestamps are folded in
+	 * so an intra-request mutation produces a fresh key.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return string The memo key.
+	 */
+	private function registerSchemaVersionMemoKey(Register $register, Schema $schema): string {
+		return $this->getCacheKey(registerId: $register->getId(), schemaId: $schema->getId())
+			. '_' . (string)$schema->getVersion()
+			. '_' . $this->updatedStamp(updated: $schema->getUpdated())
+			. '_' . (string)$register->getVersion()
+			. '_' . $this->updatedStamp(updated: $register->getUpdated());
+	}//end registerSchemaVersionMemoKey()
+
+	/**
+	 * The unix timestamp of an updated date as a string, '0' when there is none.
+	 *
+	 * @param DateTimeInterface|null $updated The updated date.
+	 *
+	 * @return string The timestamp.
+	 */
+	private function updatedStamp(?DateTimeInterface $updated): string {
+		if ($updated === null) {
+			return '0';
+		}
+
+		return (string)$updated->getTimestamp();
+	}//end updatedStamp()
+
+	/**
+	 * The content hash of a register+schema pair, for change detection.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return string The md5 fingerprint.
+	 */
+	private function registerSchemaFingerprint(Register $register, Schema $schema): string {
 		$combinedData = [
-			'register' => [
-				'id' => $registerId,
-				'title' => $register->getTitle(),
-				'version' => $register->getVersion(),
-			],
-			'schema' => [
-				'id' => $schemaId,
+			'register' => ['id' => $register->getId(), 'title' => $register->getTitle(), 'version' => $register->getVersion()],
+			'schema'   => [
+				'id'         => $schema->getId(),
 				'properties' => $schema->getProperties(),
-				'required' => $schema->getRequired(),
-				'title' => $schema->getTitle(),
-				'version' => $schema->getVersion(),
+				'required'   => $schema->getRequired(),
+				'title'      => $schema->getTitle(),
+				'version'    => $schema->getVersion(),
 			],
 		];
 
 		// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only fingerprints content to detect a change, not a security value.
-		$version = md5(json_encode($combinedData));
-
-		// Cache for future calls within this request.
-		self::$calcVersionCache[$cacheKey] = $version;
-
-		return $version;
-	}//end calculateRegisterSchemaVersion()
+		return md5(json_encode($combinedData));
+	}//end registerSchemaFingerprint()
 
 	/**
 	 * Find object in register+schema table by UUID
@@ -7620,9 +7634,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
 	 */
 	private function deletedItemsAcross(array $access, DeletedFilter $filter): array {
-		$deletedCol = 't.' . self::METADATA_PREFIX . 'deleted';
-		$updatedCol = self::METADATA_PREFIX . 'updated';
-
 		// Collect (entity, sortKey) pairs so the global newest-first ordering is
 		// driven by the RAW `_updated` column value rather than the hydrated
 		// entity's getUpdated() (which is not always populated and would leave
@@ -7633,46 +7644,54 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// Narrowed before the scan: a table outside the filter, or without any row, is never read.
 		$tables = array_filter($this->discoverMagicTables(), static fn (array $info): bool => $filter->admitsTable(table: $info));
 		$withoutRows = (new EmptyTables(db: $this->db))->tablesWithoutRows(tables: $tables);
-		foreach ($tables as $fullTableName => $info) {
-			if (isset($withoutRows[$fullTableName]) === true) {
-				continue;
-			}
-
-			$bareTableName = substr($fullTableName, strlen($this->getTablePrefix()));
-			try {
-				$qb = $this->db->getQueryBuilder();
-				$qb->select('*')
-					->from($bareTableName, 't')
-					->where($qb->expr()->isNotNull($deletedCol))
-					->orderBy('t.' . $updatedCol, 'DESC');
-
-				if ($this->scopeDeletedScanToCaller(qb: $qb, scan: new DeletedScanTable(table: $info, access: $access)) === false) {
-					continue;
-				}
-
-				$rows = array_values(
-					array_filter(
-						$qb->executeQuery()->fetchAll(),
-						static fn (array $row): bool => $filter->admitsMarker(marker: ($row[self::METADATA_PREFIX . 'deleted'] ?? null))
-					)
-				);
-				$items = array_merge($items, $this->deletedItems(rows: $rows, table: $info));
-			} catch (\Exception $e) {
-				$this->logger->debug(
-					message: '[MagicMapper] findDeletedAcrossAllMagicTables: skipping table',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'table' => $fullTableName,
-						'error' => $e->getMessage(),
-					]
-				);
-				continue;
-			}//end try
-		}//end foreach
+		foreach (array_diff_key($tables, $withoutRows) as $info) {
+			$items = array_merge($items, $this->deletedItemsOfTable(scan: new DeletedScanTable(table: $info, access: $access), filter: $filter));
+		}
 
 		return $items;
 	}//end deletedItemsAcross()
+
+	/**
+	 * The soft-deleted rows of one magic table the caller may read, within the filter; none when the table cannot be read.
+	 *
+	 * @param DeletedScanTable $scan   The table and the access rules to apply.
+	 * @param DeletedFilter    $filter The register, schema and deletion window.
+	 *
+	 * @return list<array{entity: ObjectEntity, sortKey: string}> The items.
+	 */
+	private function deletedItemsOfTable(DeletedScanTable $scan, DeletedFilter $filter): array {
+		try {
+			return $this->scanDeletedRows(scan: $scan, filter: $filter);
+		} catch (\Exception $e) {
+			$this->logger->debug(
+				message: '[MagicMapper] findDeletedAcrossAllMagicTables: skipping table',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $scan->bareName(), 'error' => $e->getMessage()]
+			);
+			return [];
+		}
+	}//end deletedItemsOfTable()
+
+	/**
+	 * Read the soft-deleted rows of one magic table, newest first, scoped to the caller and the filter.
+	 *
+	 * @param DeletedScanTable $scan   The table and the access rules to apply.
+	 * @param DeletedFilter    $filter The register, schema and deletion window.
+	 *
+	 * @return list<array{entity: ObjectEntity, sortKey: string}> The items.
+	 */
+	private function scanDeletedRows(DeletedScanTable $scan, DeletedFilter $filter): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($scan->bareName(), 't')
+			->where($qb->expr()->isNotNull('t.' . self::METADATA_PREFIX . 'deleted'))
+			->orderBy('t.' . self::METADATA_PREFIX . 'updated', 'DESC');
+		if ($this->scopeDeletedScanToCaller(qb: $qb, scan: $scan) === false) {
+			return [];
+		}
+
+		$admitted = static fn (array $row): bool => $filter->admitsMarker(marker: ($row[self::METADATA_PREFIX . 'deleted'] ?? null));
+		return $this->deletedItems(rows: array_values(array_filter($qb->executeQuery()->fetchAll(), $admitted)), table: $scan->table);
+	}//end scanDeletedRows()
 
 	/**
 	 * The register and schema of one magic table, for hydrating its trash rows in full; null when either does not resolve.
