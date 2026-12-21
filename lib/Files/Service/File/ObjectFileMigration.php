@@ -151,6 +151,13 @@ class ObjectFileMigration {
 	private readonly DocumentStoreInterface $documentStore;
 
 	/**
+	 * Reads the storage kind and the contents of a managed tree.
+	 *
+	 * @var ObjectFileTreeSurvey
+	 */
+	private readonly ObjectFileTreeSurvey $survey;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectFileMigrationFiles    $files    The file tree, the user manager, the openregister account and the share re-owner
@@ -171,6 +178,7 @@ class ObjectFileMigration {
 		$this->logger = $logger;
 		$this->config = $settings->config;
 		$this->documentStore = $settings->documentStore;
+		$this->survey = new ObjectFileTreeSurvey();
 	}//end __construct()
 
 	/**
@@ -188,7 +196,7 @@ class ObjectFileMigration {
 		$this->noteEncryption();
 
 		$systemHome = $this->rootFolder->getUserFolder($account->getUID());
-		if ($this->storageKind(node: $systemHome) === null) {
+		if ($this->survey->storageKind(node: $systemHome) === null) {
 			return $this->refuse(reason: 'the storage of the openregister home cannot be read');
 		}
 
@@ -261,7 +269,7 @@ class ObjectFileMigration {
 			return;
 		}
 
-		if ($this->storageKind(node: $source) === null) {
+		if ($this->survey->storageKind(node: $source) === null) {
 			$this->tally['foldersLeft']++;
 			$this->refuse(reason: 'the storage of the home of ' . $uid . ' cannot be read');
 			return;
@@ -648,7 +656,7 @@ class ObjectFileMigration {
 			return $plan;
 		}
 
-		$measured = $this->measure(source: $source);
+		$measured = $this->survey->measure(source: $source);
 		if ($measured === null) {
 			$plan['unreadable']++;
 			return $plan;
@@ -673,74 +681,6 @@ class ObjectFileMigration {
 		$plan['storages'][$kind] = ($plan['storages'][$kind] ?? 0) + 1;
 		return $plan;
 	}//end withHome()
-
-	/**
-	 * The storage kind of a managed tree and the folders and files under it; null when it cannot be read.
-	 *
-	 * @param Folder $source The managed tree.
-	 *
-	 * @return array{0: string, 1: int, 2: int}|null Kind, folders, files.
-	 */
-	private function measure(Folder $source): ?array {
-		$kind = $this->storageKind(node: $source);
-		if ($kind === null) {
-			return null;
-		}
-
-		try {
-			return [$kind, ...$this->countIn(folder: $source)];
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end measure()
-
-	/**
-	 * The folders and files under a folder.
-	 *
-	 * @param Folder $folder The folder.
-	 *
-	 * @return array{0: int, 1: int} Folders, files.
-	 */
-	private function countIn(Folder $folder): array {
-		$folders = 0;
-		$files = 0;
-		foreach ($folder->getDirectoryListing() as $child) {
-			if ($child instanceof Folder) {
-				[$subFolders, $subFiles] = $this->countIn(folder: $child);
-				$folders += 1 + $subFolders;
-				$files += $subFiles;
-				continue;
-			}
-
-			$files++;
-		}
-
-		return [$folders, $files];
-	}//end countIn()
-
-	/**
-	 * Which kind of storage holds a node: local, object store or other; null when it cannot be read.
-	 *
-	 * @param Node $node The node.
-	 *
-	 * @return string|null The kind.
-	 */
-	private function storageKind(Node $node): ?string {
-		try {
-			$storage = $node->getStorage();
-			if ($storage->instanceOfStorage('OC\\Files\\ObjectStore\\ObjectStoreStorage') === true) {
-				return 'object store';
-			}
-
-			if ($storage->isLocal() === true) {
-				return 'local';
-			}
-
-			return 'other';
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end storageKind()
 
 	/**
 	 * Refuse the move, and tell the admin why.
