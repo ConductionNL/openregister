@@ -477,3 +477,6 @@
 ## 2026-12-21T18:27:19Z rn-3 (sonnet) app-learniq, goal 4 (update)
 - learniq#3557 grew to 5 commits: every lib/ unit is now under ccn 10 except ExamProgress::nextSitting and MentorSignals::grades (those are split on #3555). 15 units in all this run, 14 boundary mutants found and covered; full tests/Unit 9362 OK.
 - Goal 4 is done for learniq once #3555 and #3557 merge. Next owner: goals 2/3 (Playwright coverage needs a stack; perf items in PERF-HANDOFF).
+
+## 2026-12-21T21:13:13Z cb-6 (sonnet) app-learniq short check
+- main CI green (14:32Z); learniq perf PRs #3547/#3551/#3556 open non-draft into feature/performance, no conflicts. Goals 1 and 4 done (SIG units under ccn 10). Coverage (Playwright) and perf (Enrolments over floor+150) both need a live stack; nothing buildable without one. Next owner with a stack: Enrolments chain, then Playwright scenarios.
