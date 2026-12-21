@@ -4,7 +4,13 @@ Ruben, 21 Dec 2026: the Jira/Tempo sync must be traceable in integriq itself. To
 
 Repository: ConductionNL/integriq, base `main`, several small PRs. Model: opus.
 
-## What exists now (read it before you design)
+## The rule this lane enforces (Ruben, 21 Dec: "base it on integriq" never meant custom code in integriq)
+**No Jira- or Tempo-specific PHP may remain in integriq.** Jira and Tempo become a **configuration package**: sources, synchronisations, mappings and flows as register.d / configuration JSON, importable and exportable with `integriq:config:import` / `config:export`. The code that is left must be generic, named by what it does, and usable for any issue tracker or time tracker.
+- ADR-022 (apps consume OpenRegister abstractions): OpenRegister already has the flow engine, the expressions and the audit trail. Use them; don't run a parallel engine in a background job.
+- ADR-031 (schema-declarative business logic) and Ruben, 10 Oct, dec 182 (procedures are configuration, code is generic, named by what it does).
+- A missing generic capability (e.g. "Atlassian Document Format to markdown" as a format converter, deterministic UUIDv5 ids from a template, paging by `nextPageToken`, webhook registration on a source) is built as a generic mapping step, node or source feature, with its own spec and tests. If something truly can't be generic, it needs an ADR exception in integriq's own ADR that names the hard requirement. A `QUESTION` to Ruben comes first.
+
+ (read it before you design)
 - integriq main has the sync as hand-written PHP: `lib/BackgroundJob/JiraTempoSyncJob.php`, `JiraReconcileJob.php` and about 60 services in `lib/Service/JiraTempoSync/`. They cover issues, comments, results, watchers, worklogs, leave, CRM (pipelinq), strippenkaarten (shillinq), webhooks and the "removed in Jira" reconcile.
 - Settings are one JSON app-config value, `jira_tempo_sync` (`SyncSettings.php`), not integriq configuration objects.
 - What you can follow today:
@@ -15,13 +21,13 @@ Repository: ConductionNL/integriq, base `main`, several small PRs. Model: opus.
   - when an object last synced, or why it failed;
   - any of it in the integriq UI.
 - The original lane prompt (`integriq-jira-tempo-sync-1220.md`, item 3) asked for **synchronisations**. The lane built a job instead. This lane closes that gap.
-- The mappers are correct and proven. Keep them as the mapping truth: `JiraIssueCaseMapper`, `TempoWorklogMapper`, `TempoLeaveMapper`, `Crm*Payload`, `StrippenkaartMapper`, `JiraIds` (UUIDv5 identical to the Python importer) and the `Scrub` rules. This lane changes how they are run, not what they produce.
+- The mappers are correct and proven. Treat them as the **specification** of what the configuration must produce, not as code to keep: `JiraIssueCaseMapper`, `TempoWorklogMapper`, `TempoLeaveMapper`, `Crm*Payload`, `StrippenkaartMapper`, `JiraIds` (UUIDv5 identical to the Python importer) and the `Scrub` rules. This lane changes how they are run, not what they produce.
 
 ## Goal
 Every kind becomes an integriq Synchronisation over the `jira-cloud` or `tempo-cloud` source, visible and runnable from the integriq UI. The kinds are issues → dossiq cases, comments → notes, worklogs → humaniq time entries, leave → leave requests, CRM → pipelinq, and strippenkaarten → shillinq.
 - **Every source object gets a synchronisation contract.** Jira key or Tempo worklog id → target object uuid, with the last sync time, its hash and the last error. An admin can then open an issue key and see its case, or open a case and see its Jira origin.
 - **Every run is a synchronisation log** with created, updated, unchanged, failed, restricted and unmappable counts, plus the failures per object, readable in the UI. The run is not a log line.
-- **The steps run as an OpenRegister flow graph.** Read what is there first: `occ integriq:synchronization-to-flow`, `integriq:flow:steps-to-graph`, and OpenRegister's `lib/Service/Flow/` (FlowEngine, nodes Router, Filter and SetFields, `FlowExpression`, flow runs). Where a mapping can't be expressed as a node (ADF to markdown, the scrub, deterministic ids), expose the existing PHP as a named, reusable node or mapping step. Name it by what it does (e.g. "ADF to markdown", "Scrub secrets"), not "Jira". Generic code, Jira as configuration (ADR / Ruben, 10 Oct: procedures are configuration, code is generic).
+- **The steps run as an OpenRegister flow graph.** Read what is there first: `occ integriq:synchronization-to-flow`, `integriq:flow:steps-to-graph`, and OpenRegister's `lib/Service/Flow/` (FlowEngine, nodes Router, Filter and SetFields, `FlowExpression`, flow runs). Where a mapping can't be expressed with existing nodes and mappings, add a generic node or mapping step (see the rule above). Never a Jira-named class.
 - **Configuration lives in integriq configuration objects** (sources, synchronisations, mappings, flows), so a config export carries the whole sync. `jira_tempo_sync` keeps only what has no other place, or migrates into those objects with a repair step.
 - **Webhooks feed the same synchronisations.** The Jira and Tempo receivers (`JiraWebhookReceiver`, Tempo subscriptions, `verifyWebhookSignature` through the OpenRegister contract) trigger the synchronisation for the one object. They don't take a separate code path. The background job keeps only the reconcile and backfill trigger.
 - **The dry run is a property of the synchronisation run** (integriq's existing test or dry-run mode, if it has one). It writes no objects and no contracts, and still shows the counts and per-object outcomes.
@@ -34,7 +40,7 @@ Laptop reference dry run, 21 Dec 06:51Z, old job, backfill from 2026-08-24:
 - Tempo worklogs: read 3,210, created 2,294, updated 466, unchanged 407; leave created 7, updated 4.
 - CRM: read 79; leads 31 created, 33 updated; tickets 1 created, 4 updated, 1 unchanged; SLA 1 kept; scrub findings 41.
 
-Only once parity holds does the old job go (delete it, don't leave dead code). Say in the PR what replaced each service.
+Once parity holds, delete the old job and every Jira- or Tempo-specific class (no dead code). The PR lists, for each deleted service, the configuration or generic step that replaced it. Check before handing back: `grep -rliE 'jira|tempo' lib/` leaves only generic code and comments that name Jira as an example.
 
 ## Also fix (found in the laptop dry run, 21 Dec)
 1. **The connection test ignores `probeEndpoint`.** `integriq:source:test tempo-cloud` without `--endpoint` calls the root and gets a 404. The Test connection button does the same thing, so Tempo looks broken while `/work-attributes` answers 200. Use `configuration.probeEndpoint` and `probeExpect` when no endpoint is given.
