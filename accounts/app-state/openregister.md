@@ -1444,3 +1444,9 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - #16616 (feature/refactor-app-openregister-1221-cb2 -> feature/refactoring) + commit: MagicMapper dispatchCreatedDeferred (31 -> deferredCreatedAdder/deferredCreatedArgument/queueCreatedAfterCommit) and delete (29 -> deleteTable/timedDelete/announceDeleted) split; cb2's insertPlan was 16 NLOC and failed unit_ratchet --new-units, fixed (logInsertPlan). Mutation-checked (action label, exception message); tests/Unit/Db/MagicMapper 13 real-DB errors only; phpcs, psalm, ratchet --check and --new-units pass.
 - Next MagicMapper unit: unionRowsById 38 (value object), findAcross 30.
 - 2026-12-21T19:18:03Z cb-5 run-end 42m reason:other: openregister composer setup took most of the time; one batch pushed lanes:app-openregister
+
+## 2026-12-21T20:01:59Z cc-1 (sonnet, app-openregister) goal 4
+- #16616 (feature/refactor-app-openregister-1221-cb2 -> feature/refactoring), commit 5e00fae27: MagicMapper unionRowsById (38, 4 params) -> unionRoundPlan/ownedUnionColumns/unionRoundRows/unionArm (spec array replaces idsByPair/columns/query); deferredCreatedAdder 16 NLOC (cb5's, failed --new-units) -> deferralJobList. tests/Unit/Db/MagicMapper only the 13 real-DB errors; 2 mutations caught (7 failures); phpcs 0 errors, psalm clean, unit_ratchet --check and --new-units (--base-ref origin/feature/refactoring) pass.
+- Next MagicMapper unit: findAcross 30 (override, 3 params).
+- TRAP: unit_ratchet --new-units needs --base-ref origin/feature/refactoring (fetch it first); composer-local install took ~12 min in the background.
+- 2026-12-21T20:01:59Z cc-1 run-end 38m reason:other: one batch pushed, bookkeeping lanes:app-openregister
