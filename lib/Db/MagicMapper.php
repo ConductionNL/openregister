@@ -5220,68 +5220,117 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function findInTable(RegisterSchema $table, MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity {
-		$register       = $table->register;
-		$schema         = $table->schema;
-		$identifier     = $find->identifier;
-		$includeDeleted = $find->includeDeleted;
-
 		// A schema without a table yet (no object written) holds nothing. Asking PostgreSQL anyway
 		// fails with 42P01, and inside a caller's transaction that aborts every later statement (25P02).
-		if ($this->ensureTableWhenMagicEnabled(register: $register, schema: $schema) === false) {
+		if ($this->ensureTableWhenMagicEnabled(register: $table->register, schema: $table->schema) === false) {
 			throw new DoesNotExistException('Object not found: the register+schema table does not exist yet');
 		}
 
-		$lookup = (new MagicObjectLookup(register: $register, schema: $schema))->lookingFor(
-			identifier: $identifier,
-			tableName: $this->getTableNameForRegisterSchema(register: $register, schema: $schema)
-		);
+		$lookup  = $this->identifierLookup(table: $table, identifier: $find->identifier);
+		$posture = new ReadPosture(rbac: $_rbac, multitenancy: $_multitenancy, multitenancyExplicit: false);
+		$this->logFindInTable(lookup: $lookup, posture: $posture);
 
+		$qb = $this->findInTableQuery(lookup: $lookup, find: $find);
+		$read = new MagicReadTable(schema: $table->schema, registerId: $table->register->getId(), tableName: $lookup->tableName);
+		$this->applyFindAccessControl(run: new TableFilterRun(qb: $qb, query: [], table: $read), posture: $posture);
+		return $this->fetchSingleObject(qb: $qb, lookup: $lookup);
+	}//end findInTable()
+
+	/**
+	 * The lookup of one identifier in a register+schema table.
+	 *
+	 * @param RegisterSchema $table      The register and schema whose table to search.
+	 * @param string|int     $identifier The object identifier.
+	 *
+	 * @return MagicObjectLookup The lookup.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function identifierLookup(RegisterSchema $table, string|int $identifier): MagicObjectLookup {
+		return (new MagicObjectLookup(register: $table->register, schema: $table->schema))->lookingFor(
+			identifier: $identifier,
+			tableName: $this->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema)
+		);
+	}//end identifierLookup()
+
+	/**
+	 * Log a find by identifier with its table and read posture.
+	 *
+	 * @param MagicObjectLookup $lookup  The lookup.
+	 * @param ReadPosture       $posture The requested RBAC and multitenancy.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function logFindInTable(MagicObjectLookup $lookup, ReadPosture $posture): void {
 		$this->logger->debug(
 			message: '[MagicMapper] Finding object in register+schema table',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'identifier' => $identifier,
+				'identifier' => $lookup->identifier,
 				'tableName' => $lookup->tableName,
-				'rbac' => $_rbac,
-				'multitenancy' => $_multitenancy,
+				'rbac' => $posture->rbac,
+				'multitenancy' => $posture->multitenancy,
 			]
 		);
+	}//end logFindInTable()
 
+	/**
+	 * The identifier query, without deleted objects unless the find includes them.
+	 *
+	 * @param MagicObjectLookup   $lookup The lookup.
+	 * @param MagicIdentifierFind $find   Whether deleted objects count.
+	 *
+	 * @return IQueryBuilder The query.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function findInTableQuery(MagicObjectLookup $lookup, MagicIdentifierFind $find): IQueryBuilder {
 		$qb = $this->identifierLookupQuery(lookup: $lookup);
-
-		// Exclude deleted objects by default (unless includeDeleted is true).
-		if ($includeDeleted === false) {
+		if ($find->includeDeleted === false) {
 			$qb->andWhere($qb->expr()->isNull('t.' . self::METADATA_PREFIX . 'deleted'));
 		}
 
-		// SECURITY (cross-org IDOR fix): apply the SAME multitenancy + RBAC
-		// access-control filters the list/search path uses, through the search
-		// handler's shared logic, which:
-		// - drops the org filter for `public`-read schemas (published reads,
-		// including anonymous, keep working),
-		// - lets admins (rbac/multitenancy disabled by the controller) and
-		// in-org / owner reads through,
-		// - filters out other-org rows → no row → DoesNotExistException → 404
-		// (existence is not leaked).
-		if ($_rbac === true || (new OrganisationContext())->multitenancy(requested: $_multitenancy) === true) {
-			$this->searchHandler->applyAccessControlToQuery(
-				run: new TableFilterRun(
-					qb: $qb,
-					query: [],
-					table: new MagicReadTable(schema: $schema, registerId: $register->getId(), tableName: $lookup->tableName)
-				),
-				posture: new ReadPosture(rbac: $_rbac, multitenancy: $_multitenancy, multitenancyExplicit: false)
-			);
-		} else if ($this->rbacHandler !== null) {
-			// An administrator's read skips both filters, yet a scale that binds administrators still narrows it.
-			$this->rbacHandler->applyAdministratorClassification(
-				call: (new RbacFilterCall(qb: $qb, schema: $schema))->onTable(tableName: $lookup->tableName)
-			);
-		}//end if
+		return $qb;
+	}//end findInTableQuery()
 
-		return $this->fetchSingleObject(qb: $qb, lookup: $lookup);
-	}//end findInTable()
+	/**
+	 * Apply the list path's access-control filters to a find by identifier.
+	 *
+	 * SECURITY (cross-org IDOR fix): the SAME multitenancy + RBAC access-control
+	 * filters the list/search path uses, through the search handler's shared
+	 * logic, which:
+	 * - drops the org filter for `public`-read schemas (published reads,
+	 * including anonymous, keep working),
+	 * - lets admins (rbac/multitenancy disabled by the controller) and
+	 * in-org / owner reads through,
+	 * - filters out other-org rows → no row → DoesNotExistException → 404
+	 * (existence is not leaked).
+	 * An administrator's read skips both filters, yet a scale that binds
+	 * administrators still narrows it.
+	 *
+	 * @param TableFilterRun $run     The query and the table it reads.
+	 * @param ReadPosture    $posture The requested RBAC and multitenancy.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	private function applyFindAccessControl(TableFilterRun $run, ReadPosture $posture): void {
+		if ($posture->rbac === true || (new OrganisationContext())->multitenancy(requested: $posture->multitenancy) === true) {
+			$this->searchHandler->applyAccessControlToQuery(run: $run, posture: $posture);
+			return;
+		}
+
+		if ($this->rbacHandler !== null) {
+			$this->rbacHandler->applyAdministratorClassification(
+				call: (new RbacFilterCall(qb: $run->qb, schema: $run->table->schema))->onTable(tableName: (string) $run->table->tableName)
+			);
+		}
+	}//end applyFindAccessControl()
 
 	/**
 	 * Create the register+schema table when it is missing and magic mapping is enabled for the schema.
