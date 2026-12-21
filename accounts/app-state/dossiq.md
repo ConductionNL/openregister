@@ -907,3 +907,11 @@
 - Not linkable without a browser: task-list/task-page DqTask* board visuals, case-type-side-cards height, first-time-setup shell half (lives in nextcloud-vue).
 - Next: continue goal 2 with the same route on specs portal-contribution (83 left), woo-case-type (52), case-management (41), admin-settings (38).
 - 2026-12-21T22:50:18Z cc-8 run-end 21m reason:context-full lanes:app-dossiq
+
+## 2026-12-21T23:15Z cb-3 (sonnet), app-dossiq
+- Goal 2: dossiq#10217 (feature/cov-dossiq-1221-cb3 -> feature/test-coverage, non-draft): 7 scenarios linked (portal-contribution x5, roles-decisions x2), tests run green, 2 mutants caught. Uncovered 2380 -> 2373 on top of f198d009.
+- Checked and rejected (test asserts only part of the Then): woo-case-type 'Request deadline extension' (no countExtensions/deadline asserts).
+- TIP: composer install with --prefer-source took ~10 min in the cloud (composer-cloud.sh does not exist); start it in the background first, do spec reading meanwhile.
+- Next: portal-contribution (78 left), woo-case-type, supplier-portal (46), case-management, roles-decisions (39).
+- 2026-12-21T23:10:27Z cb-3 run-end 25m reason:other: sandbox slow (composer 10m), one coverage PR pushed lanes:app-dossiq
+- 2026-12-21T23:11:22Z cb-3 run-end 30m reason:other: coverage matching yield low after first PR, sandbox composer took 10m; 7 scenarios on dossiq#10217 lanes:app-dossiq
