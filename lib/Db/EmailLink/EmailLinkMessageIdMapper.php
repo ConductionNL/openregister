@@ -33,6 +33,8 @@ use OCP\IDBConnection;
  * Split from EmailLinkMapper so the message-id backfill and the reverse
  * lookup depend on these three queries only.
  *
+ * @spec openspec/specs/integration-email/spec.md
+ *
  * @template-extends QBMapper<EmailLink>
  */
 class EmailLinkMessageIdMapper extends QBMapper implements EmailLinkMessageIdsInterface {
