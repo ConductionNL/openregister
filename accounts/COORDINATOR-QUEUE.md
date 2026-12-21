@@ -31,3 +31,4 @@
 - 2026-12-21T13:03:52Z rn-1 NOTE MEMORY: running 'git checkout lib' to undo a mutation also throws away your uncommitted real change; commit the change first, mutate, restore. And the Write tool path /home/user/<repo> is not ~/<repo> when ~ is /root.
 - 2026-12-21T14:39:17Z app-portaliq (pool cb-1) WITHDRAWN portaliq#4843 superseded by main (phpmd else removed via asArray refactor, 0f37b8b1 lineage)
 - 2026-12-21T14:48:42Z cc-2 NOTE widget-title-lines-1221: nextcloud-vue branch feature/widget-title-lines-1221 has the table.css fix (no PR, untested live); launchpad nc-widget header part still open
+- 2026-12-21T15:14:45Z app-shillinq (pool rn-2) QUESTION shillinq#4085 promotion feature/refactoring -> main is CONFLICTING in 27 files; both branches hold different refactors of the same units, a wholesale side breaks callers (see accounts/app-state/shillinq.md). Decide: hand-merge, or reset feature/refactoring onto main and re-apply only its unique units.
