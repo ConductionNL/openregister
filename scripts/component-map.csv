@@ -3688,6 +3688,7 @@ Service/Schemas/CodedChoiceDeclaration.php,36,Service,Service,Service/Schemas/Co
 Service/Schemas/CodedChoiceException.php,23,Service,Service,Service/Schemas/CodedChoiceException.php,0,,Core
 Service/Schemas/ExtendingFormDeclaration.php,200,Service,Service,Service/Schemas/ExtendingFormDeclaration.php,0,,Core
 Service/Schemas/FacetResultCacheClearer.php,33,Service,Service,Service/Schemas/FacetResultCacheClearer.php,0,,Core
+Service/Schemas/GeneratedIdentifierChecks.php,,Service,,,0,,Core
 Service/Schemas/GeneratedIdentifierDeclaration.php,214,Service,Service,Service/Schemas/GeneratedIdentifierDeclaration.php,0,,Core
 Service/Schemas/GeneratedIdentifierException.php,18,Service,Service,Service/Schemas/GeneratedIdentifierException.php,0,,Core
 Service/Schemas/IdentityBreachCounter.php,62,Service,Service,Service/Schemas/IdentityBreachCounter.php,0,,Core
@@ -3933,10 +3934,10 @@ Contract/,,Contract,,,,,Kernel
 Controller/Settings/,,Controller,,,,,Configuration
 Controller/Support/,,Controller,,,,,Core
 Controller/Support/ActionParameters.php,37,Controller,Flows,Flows/Controller/Support/ActionParameters.php,0,,Processes
-Controller/Support/AuthDenialWarning.php,10,Controller,Flows,Flows/Controller/Support/AuthDenialWarning.php,0,,Processes
 Controller/Support/CasePlanRequest.php,13,Controller,Work,Work/Controller/Support/CasePlanRequest.php,0,,Processes
 Controller/Support/CaseTransitionCommand.php,11,Controller,Work,Work/Controller/Support/CaseTransitionCommand.php,0,,Processes
 Controller/Support/EntityRelationPatch.php,13,Controller,,,0,,Processes
+Controller/Support/EntityRelationWriteAccess.php,,Controller,,,0,,Processes
 Controller/Support/FlowLifecycleRefusalTrait.php,19,Controller,Flows,Flows/Controller/Support/FlowLifecycleRefusalTrait.php,0,,Processes
 Controller/Support/FlowLinksControllerServices.php,12,Controller,Flows,Flows/Controller/Support/FlowLinksControllerServices.php,0,,Integrations
 Controller/Support/FlowInvokableStep.php,,Controller,,,,,Processes

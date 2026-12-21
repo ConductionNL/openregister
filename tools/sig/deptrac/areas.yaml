@@ -3728,6 +3728,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schemas/FilePropertyOptionsValidator[.]php$'
         - type: directory
+          value: 'lib/Service/Schemas/GeneratedIdentifierChecks[.]php$'
+        - type: directory
           value: 'lib/Service/Schemas/GeneratedIdentifierDeclaration[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/GeneratedIdentifierDeclarationInterface[.]php$'
@@ -4016,8 +4018,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ActionParameters[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/AuthDenialWarning[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/BulkJobsControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/BulkJobsDomain[.]php$'
@@ -4041,6 +4041,8 @@ deptrac:
           value: 'lib/Controller/Support/CaseTransitionCommand[.]php$'
         - type: directory
           value: 'lib/Controller/Support/EntityRelationPatch[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/EntityRelationWriteAccess[.]php$'
         - type: directory
           value: 'lib/Controller/Support/EntityRelationsControllerServices[.]php$'
         - type: directory

@@ -55,6 +55,7 @@ use Psr\Log\LoggerInterface;
  * DecisionService and ReviewPolicyResolver; the stores are in-memory.
  *
  * @covers \OCA\OpenRegister\Controller\EntityRelationsController
+ * @covers \OCA\OpenRegister\Controller\Support\EntityRelationWriteAccess
  * @uses \OCA\OpenRegister\Controller\Support\EntityRelationsMappers
  * @uses \OCA\OpenRegister\Controller\Support\EntityRelationsLinks
  * @uses \OCA\OpenRegister\Controller\Support\EntityRelationsDomain
@@ -77,7 +78,6 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Exception\CustomValidationException
  * @uses \OCA\OpenRegister\Service\Decision\DecisionVisibility
- * @uses \OCA\OpenRegister\Controller\Support\AuthDenialWarning
  * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
  * @uses \OCA\OpenRegister\Controller\Support\EntityRelationPatch
  * @uses \OCA\OpenRegister\Db\SchemaCatalog

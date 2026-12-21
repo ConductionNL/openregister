@@ -128,7 +128,7 @@ final class A03InterfaceBindingsTest extends TestCase {
 		'Command/MagicTableSelection.php' => MagicTableLocatorInterface::class,
 		'Controller/CalculationsController.php' => MagicTableRowReaderInterface::class,
 		'Controller/ContentReportController.php' => MagicObjectFinderInterface::class,
-		'Controller/EntityRelationsController.php' => MagicObjectFinderInterface::class,
+		'Controller/Support/EntityRelationWriteAccess.php' => MagicObjectFinderInterface::class,
 		'Controller/TranslationController.php' => MagicObjectFinderInterface::class,
 		'Files/Service/TextExtraction/ObjectHandler.php' => MagicObjectFinderInterface::class,
 		'Listener/UniqueConstraintListener.php' => MagicObjectSearchInterface::class,

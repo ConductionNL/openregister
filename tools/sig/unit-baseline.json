@@ -756,7 +756,6 @@
   "lib/Controller/Support/AuditTrailPlatform.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "debf841280e3"},
   "lib/Controller/Support/AuditTrailReaders.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "45040237a0bb"},
   "lib/Controller/Support/AuditorOrAdminGate.php": {"c": [14, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 20, "s": [0, 0, 0], "sha": "54e1b654ac66"},
-  "lib/Controller/Support/AuthDenialWarning.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "9f3b9f0a7e6d"},
   "lib/Controller/Support/BatchOutcome.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 13, "s": [0, 0, 0], "sha": "12cbf14910da"},
   "lib/Controller/Support/BookmarkLinksControllerServices.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "0f0320ec9b5b"},
   "lib/Controller/Support/BulkControllerServices.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "d8f04fffe4ca"},
