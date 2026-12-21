@@ -52,6 +52,10 @@ use Psr\Log\LoggerInterface;
  * at that route, because the stored one needs a session the holder lacks.
  *
  * @covers \OCA\OpenRegister\Controller\AccessLinkController
+ * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkHolderFiles
+ * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkHolderRequest
+ * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkMintReader
+ * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkRefusals
  * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkControllerServices
  * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkDomain
  * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkPlatform

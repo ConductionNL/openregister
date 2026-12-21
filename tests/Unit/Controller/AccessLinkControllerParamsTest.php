@@ -29,6 +29,8 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSubjectLinks;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\AccessLinkControllerFactory;
+use OCA\OpenRegister\Controller\Support\AccessLinkHolderRequest;
+use OCA\OpenRegister\Controller\Support\AccessLinkMintReader;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -36,10 +38,13 @@ use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Controller\AccessLinkController
+ * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkHolderFiles
+ * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkHolderRequest
+ * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkMintReader
+ * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkRefusals
  * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkControllerServices
  * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkDomain
  * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkPlatform
@@ -109,7 +114,7 @@ class AccessLinkControllerParamsTest extends TestCase {
 		$this->request->method('getHeader')->with('X-OpenRegister-Link-Password')->willReturn('  geheim ');
 		$this->request->expects($this->never())->method('getParam');
 
-		$this->assertSame('geheim', (new ReflectionMethod(AccessLinkController::class, 'password'))->invoke($this->controller()));
+		$this->assertSame('geheim', (new AccessLinkHolderRequest(request: $this->request))->password());
 	}//end testAHeaderPasswordWins()
 
 	/**
@@ -120,6 +125,6 @@ class AccessLinkControllerParamsTest extends TestCase {
 	public function testCapabilitiesThatAreNoListAreNone(): void {
 		$this->request->method('getParam')->with('capabilities', [])->willReturn(42);
 
-		$this->assertSame([], (new ReflectionMethod(AccessLinkController::class, 'capabilitiesParam'))->invoke($this->controller()));
+		$this->assertSame([], AccessLinkMintReader::capabilitiesParam(request: $this->request));
 	}//end testCapabilitiesThatAreNoListAreNone()
 }//end class
