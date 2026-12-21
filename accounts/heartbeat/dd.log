@@ -1003,3 +1003,4 @@
 - 2026-12-21T08:38:21Z dd-8 run-end 36m reason:other: 3 size classes split and pushed to #16491 plus a component-edge fix; a whole-lib phpmd scan burned 9 min with no output and the next candidates (WebhookService TMM 52, AccessLinkReader TMM 38/EC 106) do not fit before the 45-min mark lanes:or-phpmd-size(#16491 87719fbe, size 3->0)
 2026-12-21T09:13:50Z dd-1 start
 2026-12-21T09:15:10Z dd-1 end coordinator advisory lane created, 3 decisions, health unchanged
+2026-12-21T09:23:08Z dd-1 end composer-advisories-1221 15 PRs + OR#16572 twig, docudesk/mydash refused
