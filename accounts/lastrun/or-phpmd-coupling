@@ -1,1 +1,1 @@
-2026-12-21T08:11:38Z dd-5 openregister#16578 (non-draft): CBO IntegrationWiring 48, IntegrationsListenerRegistrar 18, RbacWiring 16, AuditTrailCollaborators 18 -> none
+2026-12-21T08:19:12Z dd-5 openregister#16578 head 69c9a9a6 (non-draft): CBO IntegrationWiring 48, IntegrationsListenerRegistrar 18, RbacWiring 16, AuditTrailCollaborators 18, ExampleSetEngineRows 17 -> none; no unclaimed CBO class left outside open PRs
