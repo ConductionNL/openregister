@@ -25,3 +25,4 @@
 - 2026-12-21T09:59:16Z app-buildiq (pool rn-3) NOTE promotion #2539 depends on #2544: feature/refactoring lost AutomationFlowBuilder::recordWriteNode in the 20 Dec main merge (16 failing tests); #2544 restores it
 - 2026-12-21T10:53:09Z perf-learniq (pool rn-3) READY learniq#3541
 - 2026-12-21T11:20:35Z cc-4 (pool) READY learniq#3543
+- 2026-12-21T12:12:48Z thematiq-css-consolidation (pool cb-6) NOTE thematiq#3678 draft, needs live core-apps check before READY
