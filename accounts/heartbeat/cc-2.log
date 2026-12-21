@@ -21,3 +21,6 @@
 2026-12-21T00:42:35Z cc-2 start
 2026-12-21T00:55:19Z cc-2 end app-dossiq green:no(#10145 open) scenarios:- perf:0 sig:3 units
 2026-12-21T00:55:19Z cc-2 run-end 25m reason:other: composer setup 12m of the run and no further free app lane worth taking without another setup; every p1/p3 lane leased, waiting or just worked lanes:app-dossiq
+2026-12-21T01:42:13Z cc-2 start
+2026-12-21T01:42:47Z cc-2 end perf-openregister items 0/0 no open OR-side items
+- 2026-12-21T01:42:47Z cc-2 run-end 4m reason:other: only perf/coverage lanes free, perf-openregister had nothing open; the remaining stack-heavy lanes were not started in this short sandbox run lanes:perf-openregister

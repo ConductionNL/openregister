@@ -357,3 +357,7 @@
 ## 2026-12-20T22:58Z rn-3 (sonnet), app-keepiq, measurement only
 - Goal 1: keepiq main 4cf5a467 all workflows success; only dependabot PRs open (#2285, #2133), none conflicting.
 - Goals 2-4: nothing small left. Remaining uncovered are browser scenarios (link-sharing, application-mgmt dashboard) that need the Nextcloud + seeded vault stack (tests/e2e/ci-seed.sh) and the drift items above. No push to keepiq.
+
+## 2026-12-21T01:41:37Z cb-1 (sonnet), app-keepiq, goal 1
+- Main c2155ff9 (after #2357 fixed format + risky tests): the remaining red from 0e209b79 was gate-122 on WalkthroughStateListener::userPreferences. keepiq#2359 (feature/fix-main-green-keepiq-20261221b -> main, non-draft) splits it; WalkthroughStateListenerTest 8 OK, ratchet 0 findings locally. Open: #2358 workflow-sync (unknown state), dependabot #2285/#2133. CI of c2155ff9 was still queued at 01:3xZ: check it first next run.
+- Goals 2-4: nothing small left (browser scenarios + drift, see earlier notes).
