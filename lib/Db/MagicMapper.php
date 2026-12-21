@@ -2253,6 +2253,23 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return $results;
 		}
 
+		return $this->recentOrderedPage(query: $query, registerSchemaPairs: $registerSchemaPairs);
+	}//end searchAcrossMultipleTables()
+
+	/**
+	 * Fetch the whole restricted set, order it by the viewing history, then page it.
+	 *
+	 * @param array $query               Search parameters carrying the `_recent` lens.
+	 * @param array $registerSchemaPairs Array of ['register' => Register, 'schema' => Schema] pairs.
+	 *
+	 * @return array The requested page, stamped with `@self.viewedAt`.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-cross-table-searches-honour-the-recent-lens-like-one-schema
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RecentLensOrder is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function recentOrderedPage(array $query, array $registerSchemaPairs): array {
+		$recentViews = RecentLensOrder::views(query: $query) ?? [];
 		$wholeQuery = $query;
 		$wholeQuery['_offset'] = 0;
 		$wholeQuery['_limit'] = false;
@@ -2261,18 +2278,31 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			views: $recentViews
 		);
 
-		$offset = max(0, (int)($query['_offset'] ?? 0));
+		$results = $this->recentPageSlice(results: $results, query: $query);
+		RecentLensOrder::stamp(objects: $results, views: $recentViews);
+
+		return $results;
+	}//end recentOrderedPage()
+
+	/**
+	 * Cut the page the caller asked for out of a fully sorted cross-table result.
+	 *
+	 * @param array $results The whole sorted result set.
+	 * @param array $query   Search parameters carrying `_offset` and `_limit`.
+	 *
+	 * @return array The requested page.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-cross-table-searches-honour-the-recent-lens-like-one-schema
+	 */
+	private function recentPageSlice(array $results, array $query): array {
 		$normalisedLimit = QueryLimit::normalise($query['_limit'] ?? null);
 		$length = null;
 		if ($normalisedLimit !== null) {
 			$length = min($normalisedLimit, self::MAX_PAGE_SIZE);
 		}
 
-		$results = array_slice($results, $offset, $length);
-		RecentLensOrder::stamp(objects: $results, views: $recentViews);
-
-		return $results;
-	}//end searchAcrossMultipleTables()
+		return array_slice($results, max(0, (int)($query['_offset'] ?? 0)), $length);
+	}//end recentPageSlice()
 
 	/**
 	 * Run a cross-table search on the UNION path or the sequential one.
