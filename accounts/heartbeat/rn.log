@@ -343,3 +343,5 @@
 2026-12-21T07:50:18Z rn-8 end app-learniq green:yes(main CI pending; js-unit fix #3525) scenarios:293->293 perf:1 (#3523) sig:0
 2026-12-21T07:52:06Z rn-8 end app-learniq green:yes(#3525) scenarios:293->293 perf:1 sig:0 finding:learner-page-enrolments
 2026-12-21T08:01:58Z rn-5 start
+2026-12-21T08:02:44Z rn-8 end app-learniq green:yes(#3525 js-unit 1581->1583, learner page fix) scenarios:293->293 perf:1 (#3523) sig:0
+- 2026-12-21T08:02:44Z rn-8 run-end 41m reason:other: next useful step (first new e2e test for enrolment::a-team-lead-enrols-one-employee) needs LiveFixtures + a CI-clean run that would not fit before the ~45 min mark; handed off in accounts/app-state/learniq.md lanes:perf-learniq,app-learniq
