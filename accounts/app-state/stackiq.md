@@ -298,3 +298,10 @@
 - Goal 1: main bff7b40e CI red on 3 causes (PortalAssertionVerifierTest 'iat after exp' flaked: 20 s exp built in the data provider; gate-58 networkidle in dashboard-widgets-on-demand.spec.ts; gate-46 truncated @spec anchor in AangebodenGebruikServiceTest). Fixed in stackiq#2902 (feature/fix-main-green-stackiq-20261221 -> main, non-draft), touched tests green, anchor checker clean.
 - Next: goal 2 (remaining unverifiable exclusions, see earlier notes).
 - TRAP: gate logs are not in the job annotations; read the job log and run check_spec_anchors.py <logfile> <files> locally.
+
+## 2026-12-21T02:50:21Z cc-2 (sonnet)
+- Goal 1: main 457745b6 CI queued (no failure); #2902 (main-green fix) still open, non-draft.
+- Goal 2: stackiq#2903 (feature/cov-stackiq-cc2-1221 -> feature/test-coverage, non-draft): RepairStepOrderTest (info.xml migration steps first, mutation-checked); app-id-rename line 55 exclusion names it. no_claim 30 -> 29.
+- TRAP: post-migration has RepointDashboardWidgetId between the migration steps, so 'first three' is wrong; assert two first plus all before InitializeSettings.
+- Run was short: add_repo needed before gh/clone for stackiq in this sandbox.
+- 2026-12-21T02:50:21Z cc-2 run-end 12m reason:other: tool/context budget; one small batch only lanes:app-stackiq

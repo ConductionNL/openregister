@@ -22,3 +22,6 @@
 2026-12-21T01:56:04Z cc-4 start
 2026-12-21T01:58:11Z cc-4 end app-openregister #16536 specs; skipped conduction-boards-gap (needs laptop/demo image)
 - 2026-12-21T01:58:11Z cc-4 run-end 20m reason:other: context/time spent on environment-light frontend specs only; PHP-backed work needs composer stack (not set up) lanes:app-openregister
+2026-12-21T02:55:45Z cc-4 start
+2026-12-21T02:56:29Z cc-4 idle: sonnet-free lanes are other repos (nextcloud-vue etc.) outside this session's GitHub scope (only openregister/.github); app-openregister leased by cc-8; perf-openregister has no open item (cc-3 02:49Z)
+- 2026-12-21T02:56:29Z cc-4 run-end 0m reason:other: only lane within session GitHub scope (openregister) is leased or has no open item; other free lanes need repos this session cannot access lanes:none

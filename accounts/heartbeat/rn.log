@@ -305,3 +305,11 @@
 - 2026-12-21T02:03:17Z rn-1 run-end 30m reason:other: first lane (conduction-boards-gap) needs rebuilt demo image + docker measure; second (or-phpmd-size-2) scan consumed the run, no refactor fit in the remaining time lanes:conduction-boards-gap-1217(released),or-phpmd-size-2
 2026-12-21T02:21:46Z rn-8 start
 2026-12-21T02:47:18Z rn-3 start
+2026-12-21T02:55:44Z rn-3 end app-versioniq green:yes scenarios:55->49 perf:0 sig:0
+2026-12-21T02:52:32Z rn-8 end portal-boards-commonground-1220 #4830 READY + card titles, greeting, apps grid, contract link on PtStart
+2026-12-21T02:52:53Z rn-8 start2 app-portaliq
+2026-12-21T02:55:32Z rn-8 end app-portaliq #4834 cov BlockNoteFigures+PortalBlockLayoutTyped
+- 2026-12-21T02:55:32Z rn-8 run-end 35m reason:other: two lanes done (portal-boards-commonground #4830 ready with 4 more board fixes; app-portaliq cov #4834), ~10 min left is too short for another tested batch plus a push lanes:portal-boards-commonground-1220,app-portaliq
+2026-12-21T02:58:32Z rn-3 start app-learniq
+2026-12-21T02:58:48Z rn-3 end app-learniq short check, nothing red
+- 2026-12-21T02:58:48Z rn-3 run-end 16m reason:other: versioniq anchors PR #1176 done, learniq main not red and its remaining coverage needs a new-test stack setup that did not fit a tested batch with push; no free lane taken lanes:app-versioniq,app-learniq
