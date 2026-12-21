@@ -1,1 +1,1 @@
-2026-12-21T02:22:43Z dd-1 app-openregister: #16540 fixes main Newman red (3 tests); unblocked #16538 #16502 #16494; avg-verwerkingsregister drift noted
+2026-12-21T03:00:40Z cc-8 app-openregister: #16541 63 jest specs (239 tests) + 12 PHPUnit classes, all mutation-checked; bug fix #16545 (retention original date) to main
