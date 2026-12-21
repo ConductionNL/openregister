@@ -1,1 +1,1 @@
-2026-12-21T13:29:10Z rn-7 thematiq#3678 READY (golden re-recorded, computed-style diff 0 across 8 sets)
+2026-12-21T15:50:25Z cc-8 thematiq#3681 (feature/css-upstream-pin-tab-weight, non-draft to main, head 4084bf5f): conduction-new pin tab moved onto the shared --thematiq-pin-tab-* rule + new --thematiq-pin-tab-weight token; computed-style diff 17 sets x light/dark x 1440/1100 = 0; vitest 4312 + the 2 known main reds

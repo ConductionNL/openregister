@@ -49,3 +49,5 @@
 2026-12-21T14:39:30Z cb-1 end app-portaliq green:yes scenarios:n/a perf:0 sig:0 (3 PR conflicts resolved)
 - 2026-12-21T14:39:30Z cb-1 run-end 6m reason:other: remaining portaliq work is Playwright/render coverage needing a full stack and #4842 record-head conflicts needing their owner; all other app lanes leased or recently worked lanes:app-portaliq
 2026-12-21T15:37:21Z cb-1 start
+2026-12-21T15:42:54Z cb-1 run-end 20m reason:other: remaining SIG units are wide public APIs or hot paths, no safe small unit left in budget lanes:app-integriq
+2026-12-21T15:42:54Z cb-1 end app-integriq green:yes scenarios:n/a perf:0 sig:2 units (integriq#5004)

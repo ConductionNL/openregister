@@ -517,3 +517,9 @@
 ## 2026-12-21T12:55:50Z rn-7 (opus), cov-integriq-a-m
 - No PR: 16 title-matched a-m scenarios (connection-registry x9, lti x2, consumer x2, eudi, migration, delivery) all hold, but gate-19 (322) already credits them (one was cited by a running e2e test), so links would add nothing. Candidates must come from the gate's '— missing @e2e' list; its biggest a-m-ish groups: dso-omgevingsloket 34, flow-orchestration 24, digital-post-adapter 12.
 - Sandbox: PHPUnit needs vendor/conduction/hydra-gates/hydra-gates/contracts (symlink a ConductionNL/.github clone) plus opis/json-schema.
+
+## 2026-12-21T15:42:54Z cb-1 (sonnet) app-integriq
+- Goal 1: no CONFLICTING PR; main c3fb1de1 has no failed code job (CI queued; OpenSpec Sync red = issue-sync API error, not code).
+- Goal 4: integriq#5004 (feature/sig-units-integriq-1221-cb1 -> feature/refactoring, non-draft): PromotionService::writeAudit 11->2 params (run + verdict; payload key order pinned by the golden test), LegacyToRegisterMigrator::insertObjectRow 7->2 (unused legacyId dropped) + new test testInsertedRowCarriesUuidKeysAndTimestamps (mutation killed). gate-122 ratchet 0 new; PromotionServiceTest + LegacyToRegisterMigratorTest 22 green. phpcs error at LegacyToRegisterMigratorTest:632 (expectException named param) is old.
+- NEXT SIG units (php params >=7, lizard via check_sig_maintainability.UnitReader; plain lizard.analyze_file reports max 1 param on PHP, do not use it): CallService::buildAndPersistCallLog (10, single caller :3711), InlineSecretMigrationExecutor::mintVerifyNull (9, 1 caller), SourcePaginateNode::pagesFor/itemsFor (7), StufZknSyncService::persistMessage (8, 3 callers), SynchronizationService::applyDisappearancePolicy (9). Public ones with many callers (OptOutRegistry::decideMany 9, ExecutionTraceContext::addStep 9 / 40 call sites incl. tests) need a deprecation-free plan.
+- Setup: composer-cloud.sh ~2 min, vendor/bin/phpunit --no-coverage works.

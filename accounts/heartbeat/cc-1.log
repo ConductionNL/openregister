@@ -60,3 +60,6 @@
 2026-12-21T14:40:40Z cc-1 start
 - 2026-12-21T14:53:40Z cc-1 end app-thematiq green:yes scenarios:- perf:0 sig:1
 - 2026-12-21T14:53:40Z cc-1 run-end 17m reason:other: composer install took 12 min, one unit shipped; stopped to conserve budget lanes:app-thematiq
+2026-12-21T15:40:36Z cc-1 start
+- 2026-12-21T15:41:29Z cc-1 end thematiq-css-consolidation no new unit: items 1,7 merged, rest needs browser diff harness
+- 2026-12-21T15:41:29Z cc-1 run-end 12m reason:other: only lane taken had no unit provable without a core-apps browser stack, released it; budget ok (24% week) but stopped early, not retaking lanes lanes:thematiq-css-consolidation
