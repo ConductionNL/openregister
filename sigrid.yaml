@@ -1004,6 +1004,8 @@ components:
       - ".*/lib/Service/Object/ConflictRun[.]php"
       - ".*/lib/Service/Object/ContentSearchGuards[.]php"
       - ".*/lib/Service/Object/ContentSearchHandler[.]php"
+      - ".*/lib/Service/Object/ContentSearchProbe[.]php"
+      - ".*/lib/Service/Object/ContentSearchScope[.]php"
       - ".*/lib/Service/Object/ContentSearchWidening[.]php"
       - ".*/lib/Service/Object/CopyObject[.]php"
       - ".*/lib/Service/Object/CopyPayload[.]php"

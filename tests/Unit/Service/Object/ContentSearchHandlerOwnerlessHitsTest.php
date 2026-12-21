@@ -39,6 +39,7 @@ use Psr\Log\NullLogger;
 
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ContentSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ContentSearchProbe::class)]
 #[UsesClass(MetadataArmPage::class)]
 #[UsesClass(ContentSearchWidening::class)]
 #[UsesClass(ListQuery::class)]

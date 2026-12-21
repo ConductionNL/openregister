@@ -106,7 +106,12 @@ class FacetBucketSumTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheChunkArmFacetQueryNamesTheOwnersNotTheTerm(): void {
-		$query = (new \ReflectionClass(ContentSearchHandler::class))->newInstanceWithoutConstructor()->chunkArmFacetQuery(
+		$query = (new ContentSearchHandler(
+			chunkMapper: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface::class),
+			fileMapper: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface::class),
+			objectMapper: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class),
+			logger: $this->createMock(\Psr\Log\LoggerInterface::class)
+		))->chunkArmFacetQuery(
 			countQuery: [
 				'_search' => 'Klimaatakkoord',
 				'_content_search' => true,

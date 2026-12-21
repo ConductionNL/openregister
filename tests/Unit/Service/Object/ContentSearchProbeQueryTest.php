@@ -20,13 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
-use OCA\OpenRegister\Db\MagicMapper;
-use OCA\OpenRegister\Files\Db\ChunkMapper;
-use OCA\OpenRegister\Files\Db\FileMapper;
-use OCA\OpenRegister\Service\Object\ContentSearchHandler;
+use OCA\OpenRegister\Service\Object\ContentSearchProbe;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
-use ReflectionMethod;
 
 /**
  * Pins which keys the probe query drops, which it keeps, and the offset it resets.
@@ -92,13 +87,6 @@ class ContentSearchProbeQueryTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function probe(array $query): array {
-		$handler = new ContentSearchHandler(
-			$this->createMock(ChunkMapper::class),
-			$this->createMock(FileMapper::class),
-			$this->createMock(MagicMapper::class),
-			$this->createMock(LoggerInterface::class)
-		);
-
-		return (new ReflectionMethod(ContentSearchHandler::class, 'probeQuery'))->invoke($handler, $query);
+		return (new ContentSearchProbe())->probeQuery(query: $query);
 	}//end probe()
 }//end class
