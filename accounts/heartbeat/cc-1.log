@@ -41,3 +41,5 @@
 2026-12-21T06:49:44Z cc-1 end app-shillinq green:yes scenarios:1759->1750 perf:0 sig:4 units
 - 2026-12-21T06:49:44Z cc-1 run-end 18m reason:other: shillinq cheap coverage links and 4-param units exhausted, the rest needs larger refactors; lanes:app-shillinq
 2026-12-21T07:35:30Z cc-1 start
+2026-12-21T07:36:58Z cc-1 end app-keepiq #2360 fixes pushed 3d9c9f4e
+- 2026-12-21T07:36:58Z cc-1 run-end 17m reason:other: auto-mode blocked repeated Bash calls early, stopped after one app fix lanes:app-keepiq
