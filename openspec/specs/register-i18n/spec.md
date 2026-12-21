@@ -278,6 +278,7 @@ Each translatable property per language MUST support a translation status to ena
 - **GIVEN** an object with translatable property `omschrijving` and a user adding an English translation
 - **WHEN** the English value is saved for the first time
 - **THEN** the translation status for `omschrijving.en` SHALL be set to `draft`
+- @e2e exclude a backend save rule with no screen of its own; asserted by phpunit:Db\TranslationMapperGoldenTest::testMatchesGolden (the 'upsert new slot, defaults' case stores the new slot with status draft)
 
 #### Scenario: Source text change marks translations as outdated
 
@@ -286,6 +287,7 @@ Each translatable property per language MUST support a translation status to ena
 - **WHEN** the Dutch (source) text is updated to `"Nieuw paspoort aanvragen"`
 - **THEN** the English translation status SHALL automatically change to `outdated`
 - **AND** the UI SHALL display a visual indicator on the English tab showing the translation needs updating
+- @e2e exclude the status flip is a backend rule with no screen of its own, asserted by phpunit:Service\Object\SaveObject\OutdatedTranslationsTest::testFlagsOnlyASourceChange (a changed source value marks the derived translations) and phpunit:Db\TranslationMapperGoldenTest::testMatchesGolden (the 'markDerivedOutdated' case sets approved, human_reviewed and machine_translated rows of the other languages to outdated); the tab indicator is not asserted by these
 
 #### Scenario: Mark translation as approved
 
@@ -293,6 +295,7 @@ Each translatable property per language MUST support a translation status to ena
 - **GIVEN** a user with translation review permissions
 - **WHEN** they review the English translation and click "Approve"
 - **THEN** the translation status for `omschrijving.en` SHALL change to `approved`
+- @e2e exclude a backend status rule with no screen of its own; asserted by phpunit:Service\TranslationStatusServiceGoldenTest::testSetStatusUpsertsExistingValueWithSessionTranslator (setStatus stores approved on the existing slot with the session user as translator)
 
 #### Scenario: Filter objects by translation status
 
