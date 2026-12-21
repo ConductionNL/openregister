@@ -77,25 +77,34 @@ final class FlowTaskWiring {
 	 * @return TaskService
 	 */
 	private static function buildTaskService(ContainerInterface $container): TaskService {
-			// The write-back gate is resolved lazily and best-effort: without
-			// it a PROJECTED VTODO's update is refused (fail closed), and
-			// standalone VTODOs are unaffected either way.
-			$gate = null;
-			try {
-				$gate = $container->get(\OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate::class);
-			} catch (\Throwable $e) {
-				$container->get('Psr\Log\LoggerInterface')->debug(
-					'[Application] TaskVtodoWriteBackGate unavailable for TaskService: ' . $e->getMessage()
-				);
-			}
-
-			return new TaskService(
-				calDavBackend: $container->get('OCA\DAV\CalDAV\CalDavBackend'),
-				userSession: $container->get('OCP\IUserSession'),
-				logger: $container->get('Psr\Log\LoggerInterface'),
-				urlGenerator: $container->get('OCP\IURLGenerator'),
-				gate: $gate,
-				userManager: $container->get('OCP\IUserManager')
-			);
+		return new TaskService(
+			calDavBackend: $container->get('OCA\DAV\CalDAV\CalDavBackend'),
+			userSession: $container->get('OCP\IUserSession'),
+			logger: $container->get('Psr\Log\LoggerInterface'),
+			urlGenerator: $container->get('OCP\IURLGenerator'),
+			gate: self::resolveWriteBackGate(container: $container),
+			userManager: $container->get('OCP\IUserManager')
+		);
 	}//end buildTaskService()
+
+	/**
+	 * Resolve the VTODO write-back gate of the TaskService, best-effort.
+	 *
+	 * Without it a PROJECTED VTODO's update is refused (fail closed), and
+	 * standalone VTODOs are unaffected either way.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return \OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate|null The gate, or null when it cannot be built.
+	 */
+	private static function resolveWriteBackGate(ContainerInterface $container): ?\OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate {
+		try {
+			return $container->get(\OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate::class);
+		} catch (\Throwable $e) {
+			$container->get('Psr\Log\LoggerInterface')->debug(
+				'[Application] TaskVtodoWriteBackGate unavailable for TaskService: ' . $e->getMessage()
+			);
+			return null;
+		}
+	}//end resolveWriteBackGate()
 }//end class
