@@ -7382,6 +7382,8 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/ViewPresentationService[.]php$'
         - type: directory
+          value: 'lib/Search/Service/ViewPresentationRules[.]php$'
+        - type: directory
           value: 'lib/Search/Service/ViewSeeding[.]php$'
         - type: directory
           value: 'lib/Search/Service/ViewService[.]php$'
