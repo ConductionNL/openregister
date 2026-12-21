@@ -1115,6 +1115,7 @@
   "lib/Service/File/OcrWords.php",
   "lib/Service/File/UrlFetchRefused.php",
   "lib/Service/Flow/FlowNodeRightsGuardInterface.php",
+  "lib/Service/Flow/FlowPortability.php",
   "lib/Service/Flow/FlowRegistrar.php",
   "lib/Service/Form/FormPayloadFindings.php",
   "lib/Service/Form/JourneyDefinition.php",
@@ -1303,13 +1304,13 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17897,
+  "Core": 17777,
   "Files": 264,
   "Integrations": 1960,
-  "Kernel": 14047,
+  "Kernel": 14079,
   "Notifications": 888,
   "Platform": 0,
-  "Processes": 676,
+  "Processes": 902,
   "Search": 346
  },
  "kernel_files": [
@@ -2105,7 +2106,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16791,
- "total_loc": 577628,
+ "kernel_loc": 16824,
+ "total_loc": 579723,
  "violation_degree": 0.0019
 }
