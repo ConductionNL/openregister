@@ -114,6 +114,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicDroppedProperties
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPairEntities
  */
 class MagicMapperInsertRaceGuardTest extends TestCase {
 

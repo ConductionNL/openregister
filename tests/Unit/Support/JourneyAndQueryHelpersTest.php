@@ -47,6 +47,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
  * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses   \OCA\OpenRegister\Command\LeafOrganisationRows
+ * @uses   \OCA\OpenRegister\Command\AdoptionReportLines
  */
 final class JourneyAndQueryHelpersTest extends TestCase {
 

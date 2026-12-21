@@ -53,6 +53,8 @@ foreach (['MappingServiceExecuteMappingGoldenTest', 'MappingServiceCastGoldenTes
  * @uses \OCA\OpenRegister\Twig\MappingExtension
  * @uses \OCA\OpenRegister\Twig\MappingRuntimeLoader
  * @uses \OCA\OpenRegister\Twig\MappingTwigInstaller
+ * @uses   \OCA\OpenRegister\Service\MappingCasts
+ * @uses   \OCA\OpenRegister\Service\MappingDocumentCasts
  */
 class MappingServiceRetainedBehaviourTest extends TestCase {
 

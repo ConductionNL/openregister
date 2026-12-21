@@ -67,6 +67,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\HydrationKey
  * @uses \OCA\OpenRegister\Service\MappingRun
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Service\MappingCasts
+ * @uses   \OCA\OpenRegister\Service\MappingDocumentCasts
  */
 class WebhookMappingPreviewTest extends TestCase {
 

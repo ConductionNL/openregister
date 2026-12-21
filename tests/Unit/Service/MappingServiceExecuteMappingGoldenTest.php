@@ -34,6 +34,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Twig\MappingTwigInstaller
  * @uses \OCA\OpenRegister\Service\MappingRun
  * @uses \OCA\OpenRegister\Db\HydrationKey
+ * @uses   \OCA\OpenRegister\Service\MappingCasts
+ * @uses   \OCA\OpenRegister\Service\MappingDocumentCasts
  */
 class MappingServiceExecuteMappingGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/mapping-execute-golden.json';

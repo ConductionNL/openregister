@@ -69,6 +69,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
  * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses   \OCA\OpenRegister\Service\MappingCasts
+ * @uses   \OCA\OpenRegister\Service\MappingDocumentCasts
  */
 class HarvestProtectedFieldsMappingTest extends TestCase {
 

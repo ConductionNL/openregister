@@ -101,6 +101,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPairEntities
  */
 class MagicMapperUpdateTableStructureGoldenTest extends TestCase {
 

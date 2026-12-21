@@ -71,6 +71,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPairEntities
  */
 final class MagicMapperSchemaPairsTest extends TestCase {
 

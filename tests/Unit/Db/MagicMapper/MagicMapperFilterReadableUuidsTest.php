@@ -48,6 +48,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPairEntities::class)]
 #[CoversClass(MagicMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler::class)]

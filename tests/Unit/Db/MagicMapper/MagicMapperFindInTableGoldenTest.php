@@ -99,6 +99,7 @@ use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicNotSuppliedColumn
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPairEntities
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\ReadPosture::class)]

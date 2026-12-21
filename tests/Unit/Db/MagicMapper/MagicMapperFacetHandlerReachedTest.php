@@ -84,6 +84,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/magic-table-reads/spec.md
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPairEntities
  */
 class MagicMapperFacetHandlerReachedTest extends TestCase {
 

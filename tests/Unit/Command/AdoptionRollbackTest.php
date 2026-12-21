@@ -38,6 +38,8 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @covers \OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand
  * @uses \OCA\OpenRegister\Db\Organisation
  * @uses \OCA\OpenRegister\Contract\RegisterSchemaSlugs
+ * @uses   \OCA\OpenRegister\Command\LeafOrganisationRows
+ * @uses   \OCA\OpenRegister\Command\AdoptionReportLines
  */
 class AdoptionRollbackTest extends TestCase {
 

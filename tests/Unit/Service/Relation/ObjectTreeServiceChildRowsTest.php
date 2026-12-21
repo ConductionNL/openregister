@@ -16,6 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Relation\ObjectTreeService
+ * @uses   \OCA\OpenRegister\Service\Relation\ObjectTreeNodes
  */
 final class ObjectTreeServiceChildRowsTest extends TestCase {
 

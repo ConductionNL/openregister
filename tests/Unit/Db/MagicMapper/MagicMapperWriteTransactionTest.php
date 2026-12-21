@@ -114,6 +114,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/object-write-sub-500ms/tasks.md
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicDroppedProperties
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPairEntities
  */
 final class MagicMapperWriteTransactionTest extends TestCase {
 

@@ -145,6 +145,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\MagicMapper\DeferredChange
  * @uses \OCA\OpenRegister\Db\MagicMapper\DeferredEventQueue
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPairEntities
  */
 class MoveObjectUpdateGuardsTest extends TestCase {
 

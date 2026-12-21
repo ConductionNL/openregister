@@ -97,6 +97,7 @@ use RuntimeException;
  * @spec openspec/specs/object-lifecycle/spec.md
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPairEntities
  */
 class MagicMapperAppendRelationEventTest extends TestCase {
 

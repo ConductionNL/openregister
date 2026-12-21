@@ -42,6 +42,8 @@ use stdClass;
  * @uses   \OCA\OpenRegister\Twig\MappingTwigInstaller
  * @uses   \OCA\OpenRegister\Service\MappingRun
  * @uses   \OCA\OpenRegister\Db\HydrationKey
+ * @uses   \OCA\OpenRegister\Service\MappingCasts
+ * @uses   \OCA\OpenRegister\Service\MappingDocumentCasts
  */
 class MappingRunnerPortTest extends TestCase {
 

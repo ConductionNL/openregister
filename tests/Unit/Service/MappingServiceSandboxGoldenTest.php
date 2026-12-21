@@ -58,6 +58,8 @@ use Twig\TwigFunction;
  * @uses \OCA\OpenRegister\Service\RegisterMappingFunctionsEvent
  * @uses \OCA\OpenRegister\Service\MappingRun
  * @uses \OCA\OpenRegister\Db\HydrationKey
+ * @uses   \OCA\OpenRegister\Service\MappingCasts
+ * @uses   \OCA\OpenRegister\Service\MappingDocumentCasts
  */
 class MappingServiceSandboxGoldenTest extends TestCase {
 

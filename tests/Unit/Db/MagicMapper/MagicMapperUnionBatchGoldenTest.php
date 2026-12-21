@@ -158,6 +158,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPairEntities
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\UnionPageLayout::class)]
 class MagicMapperUnionBatchGoldenTest extends TestCase {

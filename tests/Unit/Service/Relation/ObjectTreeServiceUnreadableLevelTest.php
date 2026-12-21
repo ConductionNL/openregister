@@ -31,6 +31,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Relation\TreeDescentRun
  * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyLevel
  * @uses   \OCA\OpenRegister\Service\Relation\GraphExportOptions
+ * @uses   \OCA\OpenRegister\Service\Relation\ObjectTreeNodes
  */
 final class ObjectTreeServiceUnreadableLevelTest extends TestCase {
 
