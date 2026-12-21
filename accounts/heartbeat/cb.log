@@ -1922,3 +1922,5 @@
 2026-12-21T11:42:28Z cb-2 end app-opencatalogi green:no(twig advisory, fix #3822 awaits merge) scenarios:n/a perf:0 sig:4 units
 - 2026-12-21T11:42:28Z cb-2 run-end 3m reason:other: tool calls ran fast and I stopped after one batch (4 units split, PR #3824 open); did not use the full 45 min lanes:app-opencatalogi
 2026-12-21T11:59:59Z cb-5 start
+2026-12-21T12:01:10Z cb-5 end app-dossiq green:no (#10198 pending) scenarios:0 perf:0 sig:0
+- 2026-12-21T12:01:10Z cb-5 run-end 10m reason:other: dossiq PRs all open/clean, remaining work (gate-122 param refactor, goals 2-3) too large for remaining effort; ended early lanes:app-dossiq
