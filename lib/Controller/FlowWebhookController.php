@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\Flow\IncomingRequestParts;
 use OCA\OpenRegister\Service\Flow\WebhookCall;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode;
 use OCA\OpenRegister\Service\Flow\Nodes\WebhookAuthentication;
+use OCA\OpenRegister\Service\Flow\Nodes\WebhookChallenge;
 use OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -194,7 +195,7 @@ class FlowWebhookController extends Controller {
 		$answer = null;
 		if ($live !== null) {
 			$parts  = ($this->services->call->parts ?? new IncomingRequestParts());
-			$answer = WebhookTriggerOptions::challengeAnswer(config: (array)($live['node']['config'] ?? []), query: $parts->query());
+			$answer = WebhookChallenge::answer(config: (array)($live['node']['config'] ?? []), query: $parts->query());
 		}
 
 		if ($answer === null) {

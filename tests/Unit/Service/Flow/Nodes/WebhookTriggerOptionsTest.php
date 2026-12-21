@@ -14,11 +14,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\Flow\Nodes\WebhookChallenge;
 use OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\WebhookChallenge
  */
 class WebhookTriggerOptionsTest extends TestCase {
 
@@ -38,17 +40,17 @@ class WebhookTriggerOptionsTest extends TestCase {
 	public function testAChallengeIsAnsweredOnlyWhenDeclaredAndMatching(): void {
 		$declared = ['challenge' => ['queryParam' => 'randomString']];
 
-		$this->assertSame('abc123', WebhookTriggerOptions::challengeAnswer(config: $declared, query: ['randomString' => 'abc123']));
-		$this->assertNull(WebhookTriggerOptions::challengeAnswer(config: [], query: ['randomString' => 'abc123']));
-		$this->assertNull(WebhookTriggerOptions::challengeAnswer(config: $declared, query: ['other' => 'abc123']));
-		$this->assertNull(WebhookTriggerOptions::challengeAnswer(config: $declared, query: ['randomString' => '<script>']));
-		$this->assertNull(WebhookTriggerOptions::challengeAnswer(config: $declared, query: ['randomString' => ['a']]));
-		$this->assertNull(WebhookTriggerOptions::challengeAnswer(config: $declared, query: ['randomString' => str_repeat('a', 600)]));
+		$this->assertSame('abc123', WebhookChallenge::answer(config: $declared, query: ['randomString' => 'abc123']));
+		$this->assertNull(WebhookChallenge::answer(config: [], query: ['randomString' => 'abc123']));
+		$this->assertNull(WebhookChallenge::answer(config: $declared, query: ['other' => 'abc123']));
+		$this->assertNull(WebhookChallenge::answer(config: $declared, query: ['randomString' => '<script>']));
+		$this->assertNull(WebhookChallenge::answer(config: $declared, query: ['randomString' => ['a']]));
+		$this->assertNull(WebhookChallenge::answer(config: $declared, query: ['randomString' => str_repeat('a', 600)]));
 
 		$digits = ['challenge' => '{"queryParam": "c", "pattern": "[0-9]{4}"}'];
-		$this->assertSame('1234', WebhookTriggerOptions::challengeAnswer(config: $digits, query: ['c' => '1234']));
-		$this->assertNull(WebhookTriggerOptions::challengeAnswer(config: $digits, query: ['c' => '12345']));
-		$this->assertNull(WebhookTriggerOptions::challengeAnswer(config: $digits, query: ['c' => "1234\n"]));
+		$this->assertSame('1234', WebhookChallenge::answer(config: $digits, query: ['c' => '1234']));
+		$this->assertNull(WebhookChallenge::answer(config: $digits, query: ['c' => '12345']));
+		$this->assertNull(WebhookChallenge::answer(config: $digits, query: ['c' => "1234\n"]));
 	}//end testAChallengeIsAnsweredOnlyWhenDeclaredAndMatching()
 
 	public function testAWellFormedConfigPasses(): void {

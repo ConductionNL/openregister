@@ -3,7 +3,7 @@
 /**
  * OpenRegister WebhookTriggerOptions
  *
- * Reads a webhook trigger's object-valued options: the delivery-id rule and the GET challenge.
+ * Reads a webhook trigger's object-valued options and its delivery-id rule.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -54,16 +54,6 @@ final class WebhookTriggerOptions {
 	 * The header read for the delivery id when the trigger declares no rule.
 	 */
 	public const DEFAULT_DELIVERY_HEADER = 'X-Delivery-Id';
-
-	/**
-	 * The pattern a challenge value must match when the trigger declares none.
-	 */
-	public const DEFAULT_CHALLENGE_PATTERN = '[A-Za-z0-9._~-]{1,256}';
-
-	/**
-	 * The longest challenge value ever echoed.
-	 */
-	public const MAX_CHALLENGE = 512;
 
 	/**
 	 * An object-valued option: an array, or a JSON object written in the form; null when absent.
@@ -126,27 +116,8 @@ final class WebhookTriggerOptions {
 			throw new InvalidArgumentException('The webhook trigger\'s "deliveryId" names exactly one of "header" or "bodyPath".');
 		}
 
-		self::checkChallenge(challenge: self::objectOf(config: $config, key: self::CHALLENGE));
+		WebhookChallenge::check(challenge: self::objectOf(config: $config, key: self::CHALLENGE));
 	}//end check()
-
-	/**
-	 * Refuse a challenge without a query parameter or with a pattern that does not compile.
-	 *
-	 * @param array<string, mixed>|null $challenge The challenge option, null when absent.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When it is malformed.
-	 */
-	private static function checkChallenge(?array $challenge): void {
-		if ($challenge !== null && self::textOf(values: $challenge, key: 'queryParam') === '') {
-			throw new InvalidArgumentException('The webhook trigger\'s "challenge" must name its "queryParam".');
-		}
-
-		if ($challenge !== null && self::wholeMatch(pattern: self::patternOf(challenge: $challenge), value: '') === false) {
-			throw new InvalidArgumentException('The webhook trigger\'s "challenge.pattern" is not a valid regular expression.');
-		}
-	}//end checkChallenge()
 
 	/**
 	 * The delivery id of a call: from the declared header or body path, else from `X-Delivery-Id`.
@@ -174,88 +145,16 @@ final class WebhookTriggerOptions {
 	}//end deliveryIdOf()
 
 	/**
-	 * The answer to a GET challenge, or null when the trigger declares none or the value does not match.
-	 *
-	 * @param array<string, mixed> $config The node's config.
-	 * @param array<string, mixed> $query  The call's query parameters.
-	 *
-	 * @return string|null The value to echo.
-	 *
-	 * @spec openspec/changes/credential-broker-webhook-verification/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-answers-a-get-challenge-and-reads-its-delivery-id-where-the-caller-puts-it
-	 */
-	public static function challengeAnswer(array $config, array $query): ?string {
-		$challenge = self::objectOf(config: $config, key: self::CHALLENGE);
-		if ($challenge === null) {
-			return null;
-		}
-
-		$value = self::queryValue(challenge: $challenge, query: $query);
-		if ($value === null || self::wholeMatch(pattern: self::patternOf(challenge: $challenge), value: $value) !== 1) {
-			return null;
-		}
-
-		return $value;
-	}//end challengeAnswer()
-
-	/**
-	 * The challenge's query parameter: a non-empty string of at most MAX_CHALLENGE bytes, else null.
-	 *
-	 * @param array<string, mixed> $challenge The challenge option.
-	 * @param array<string, mixed> $query     The call's query parameters.
-	 *
-	 * @return string|null
-	 */
-	private static function queryValue(array $challenge, array $query): ?string {
-		$value = ($query[self::textOf(values: $challenge, key: 'queryParam')] ?? null);
-		if (is_string($value) === false || $value === '' || strlen($value) > self::MAX_CHALLENGE) {
-			return null;
-		}
-
-		return $value;
-	}//end queryValue()
-
-	/**
-	 * The challenge's pattern, the default when it declares none.
-	 *
-	 * @param array<string, mixed> $challenge The challenge option.
-	 *
-	 * @return string
-	 */
-	private static function patternOf(array $challenge): string {
-		$pattern = self::textOf(values: $challenge, key: 'pattern');
-		if ($pattern === '') {
-			return self::DEFAULT_CHALLENGE_PATTERN;
-		}
-
-		return $pattern;
-	}//end patternOf()
-
-	/**
-	 * Whether a pattern matches the whole value: 1, 0, or false for a pattern that does not compile.
-	 *
-	 * @param string $pattern The pattern, without delimiters or anchors.
-	 * @param string $value   The value.
-	 *
-	 * @return int|false
-	 */
-	private static function wholeMatch(string $pattern, string $value): int|false {
-		set_error_handler(static fn (): bool => true);
-		try {
-			return preg_match('#^(?:' . str_replace('#', '\\#', $pattern) . ')$#D', $value);
-		} finally {
-			restore_error_handler();
-		}
-	}//end wholeMatch()
-
-	/**
 	 * A trimmed string member, empty when absent or not a string.
 	 *
 	 * @param array<string, mixed> $values The object.
 	 * @param string               $key    The member.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/credential-broker-webhook-verification/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-answers-a-get-challenge-and-reads-its-delivery-id-where-the-caller-puts-it
 	 */
-	private static function textOf(array $values, string $key): string {
+	public static function textOf(array $values, string $key): string {
 		$value = ($values[$key] ?? null);
 		if (is_string($value) === false) {
 			return '';
