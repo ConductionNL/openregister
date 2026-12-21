@@ -554,3 +554,6 @@
 ## 2026-12-21T10:50:03Z cb-8 (opus) cov-portaliq-n-z
 - portaliq#4875 (feature/cov-portaliq-n-z-1221-cb8 -> feature/test-coverage, non-draft): 1 n-z scenario linked (site-mijn-omgeving reload of an open case -> tests/case-opens-on-its-route.spec.mjs, mutation-checked); gate-19 uncovered 483->482 (n-z 413->412).
 - npm ci --ignore-scripts took 22 s here; node specs then run directly.
+
+## 2026-12-21T10:55:35Z rn-4 (sonnet), app-portaliq, short check
+- Goal 1: main 51242f1 has no failed check-runs. Dirty: #4847/#4846 (promotions, coordinator), #4756 (WITHDRAWN queued). Others blocked on checks/review only. Goal 2 is already worked by cc-8 (#4861), dd-3 (#4870), cb-8 (#4875); remaining uncovered is mostly Playwright/render, so I added nothing to avoid duplicate PRs.

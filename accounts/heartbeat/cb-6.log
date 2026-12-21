@@ -39,3 +39,5 @@
 2026-12-21T09:22:39Z cb-6 end app-thematiq green:yes scenarios:covered 20 more (thematiq#3673) perf:0 sig:0
 - 2026-12-21T09:22:39Z cb-6 run-end 30m reason:other: context kept short, wrapped after one app batch (clock unreliable) lanes:app-thematiq
 2026-12-21T10:06:49Z cb-6 start
+2026-12-21T11:08:07Z cb-6 idle: app-openregister leased by cc-5, perf-openregister/nextcloud-vue/portaliq nothing to build or blocked, openregister main green (Endpoint phpstan fix d8979ca62 already merged; only non-blocking perf check red), planninq and other app lanes DONE-until-merge; this session scope is openregister+.github only
+- 2026-12-21T11:08:07Z cb-6 run-end 9m reason:other: no free lane with work in this session's scope (see heartbeat) lanes:none
