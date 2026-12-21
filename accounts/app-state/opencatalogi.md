@@ -322,3 +322,8 @@
 - Setup: composer-cloud.sh 20 s; OPENREGISTER_PATH=/home/user/openregister; fetch refs explicitly (git fetch --depth 30 origin feature/refactoring:refs/remotes/origin/feature/refactoring).
 - Next: more NLOC 16-19 units (ChangesService::withdrawnSince/archivedSince, PdfTitleUpdate::xmp, DcatService::resolveDefaults, PublicationQueryService::*), goal 2 browser scenarios need Playwright stack.
 - 2026-12-20T23:52:41Z cc-3 addendum: #3811 head 1c066986 +ChangesService::withdrawnSince (inCatalogue) and archivedSince (archivedMoment); ChangesServiceTest now records searches and pins the no-depublication guard (mutation killed). lizard warnings 215 -> 212. DcatService::resolveDefaults skipped (no class headroom). TRAP: tests/ files are not phpcs-clean here (21 pre-existing named-argument errors), only lib/ is gated.
+
+## 2026-12-21T01:49:07Z rn-3 (sonnet) app-opencatalogi
+- Goal 1: main CI on fa5242e0 queued at the time (no red seen); no conflicting PRs of ours (#3166 old, not ours).
+- Goal 4: #3814 (feature/refactor-oc-rn3-20261221 -> feature/refactoring, non-draft): ErrorReportIntake::submit 33 -> store + newReport; 20 tests green, mutation on 201 killed, phpcs/psalm clean.
+- Next: PublicationService::buildDownloadZip 31, OfficeTitleUpdate::registerCustomPart 30, WooService::createBatch 30/getBatch 29, SettingsService::manualImport 29, ListingsController::destroy 28.
