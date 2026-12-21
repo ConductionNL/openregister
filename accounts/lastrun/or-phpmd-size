@@ -1,1 +1,1 @@
-2026-12-21T10:11:25Z dd-4 #16491 3da26390: MappingService, MagicStatisticsHandler, ObjectTreeService, AdoptLeafOrganisationsCommand, BulkJobsController, PdfImageDecoder, ErrorMessageTranslationMiddleware, RequiredWhenDeclaration size 8->0
+2026-12-21T10:48:43Z cb-7 #16491 f1cdbece batch 39: 7 EC classes -> 0 (JourneyDefinition, PhotoLinkService, UniqueConstraintEvaluator, SchemaSlugRename, PortalTaskService, FilinqPolicyImporter, NocoDbConnection); #16549 conflict resolved
