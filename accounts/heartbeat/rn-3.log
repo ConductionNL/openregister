@@ -103,3 +103,6 @@
 2026-12-21T09:47:12Z rn-3 start
 2026-12-21T09:59:16Z rn-3 end app-buildiq green:main yes scenarios:n/a perf:0 sig:~20 units (#2544)
 - 2026-12-21T09:59:16Z rn-3 run-end 13m reason:context-full lanes:app-buildiq
+2026-12-21T10:46:49Z rn-3 start
+2026-12-21T10:53:09Z rn-3 end perf-learniq items 0/0 (no open item buildable without stack) PR 3541
+- 2026-12-21T10:53:09Z rn-3 run-end 8m reason:other: only perf-learniq was free at its band, its remaining open items need a full browser stack and the next-perf code reads were done; other free lanes were leased or waiting lanes:perf-learniq
