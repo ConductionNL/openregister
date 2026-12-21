@@ -42,5 +42,8 @@ First read `app-lanes/prompts/iafc/COMMON.md` and `iafc/ENGINE-FINDINGS.md` on t
 - **object-note checks the author before its dedupe,** so even a note that already exists fails when its author has no account. Run the dedupe first.
 - **One failed note fails the whole backfill:** the failure propagates from the children to the upsert to the poll. A failed note must be a failed ITEM (with `_write.outcome = failed` and the reason), not a failed run, unless the flow opts into fail-fast.
 
+- **object-note needs a `metadata` config key,** so an import can keep the original author (`originalAuthor`, `originalAuthorId`) on the note.
+- **Setting `externalId` on an existing note** must be possible through the note API or object-note, for the one-off stamp of loaded notes. Check, and add it if missing.
+
 ## Checks
 Per PR: the static stages plus the touched areas' phpunit folders (COMMON.md).
