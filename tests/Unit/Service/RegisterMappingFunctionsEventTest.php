@@ -23,7 +23,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Db\MappingMapperInterface;
+use OCA\OpenRegister\Service\MappingServiceInterface;
 use OCA\OpenRegister\Service\RegisterMappingFunctionsEvent;
+use OCA\OpenRegister\Twig\MappingRuntime;
 use PHPUnit\Framework\TestCase;
 use Twig\TwigFunction;
 
@@ -48,5 +51,38 @@ class RegisterMappingFunctionsEventTest extends TestCase {
 
 		$this->assertSame([$upper, $lower], $event->getFunctions());
 		$this->assertSame(['or_upper', 'or_lower'], $event->getAllowedNames());
+	}
+
+	public function testTheOwnerIsReadFromTheCallableNamespace(): void {
+		$event = new RegisterMappingFunctionsEvent();
+		$runtime = new MappingRuntime($this->createMock(MappingServiceInterface::class), $this->createMock(MappingMapperInterface::class));
+		$event->registerFunction(new TwigFunction('fromClass', [$runtime, 'createSlug']));
+		$event->registerFunction(new TwigFunction('fromString', 'OCA\\Integriq\\Twig\\Thing::make'));
+		$event->registerFunction(new TwigFunction('plain', 'strtoupper'));
+		$event->registerFunction(new TwigFunction('named', 'strtolower'), 'someapp');
+
+		$this->assertSame(
+			['fromClass' => 'openregister', 'fromString' => 'integriq', 'plain' => 'unknown', 'named' => 'someapp'],
+			$event->getOwners()
+		);
+	}
+
+	public function testASecondRegistrationOfANameIsRefusedAndRecorded(): void {
+		$event  = new RegisterMappingFunctionsEvent(['max']);
+		$first  = new TwigFunction('textChunks', 'strtoupper');
+		$second = new TwigFunction('textChunks', 'strtolower');
+
+		$this->assertTrue($event->registerFunction($first, 'integriq'));
+		$this->assertFalse($event->registerFunction($second, 'otherapp'));
+		$this->assertFalse($event->registerFunction(new TwigFunction('max', 'max'), 'otherapp'));
+		$this->assertFalse($event->registerFunction(new TwigFunction('textChunks', 'trim'), 'third'));
+
+		$this->assertSame([$first], $event->getFunctions());
+		$this->assertSame(['textChunks'], $event->getAllowedNames());
+		$this->assertSame(
+			['textChunks' => ['integriq', 'otherapp', 'third'], 'max' => ['openregister', 'otherapp']],
+			$event->getClashes()
+		);
+		$this->assertSame('openregister', $event->getOwners()['max']);
 	}
 }
