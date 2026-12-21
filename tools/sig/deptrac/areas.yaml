@@ -1976,6 +1976,10 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/ContentSearchHandler[.]php$'
         - type: directory
+          value: 'lib/Service/Object/ContentSearchProbe[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/ContentSearchScope[.]php$'
+        - type: directory
           value: 'lib/Service/Object/ContentSearchWidening[.]php$'
         - type: directory
           value: 'lib/Service/Object/CopyObject[.]php$'
