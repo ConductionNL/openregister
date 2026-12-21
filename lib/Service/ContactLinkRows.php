@@ -40,13 +40,19 @@ use OCP\IURLGenerator;
 final class ContactLinkRows {
 
 	/**
+	 * Reads phone, organisation and avatar of a vCard.
+	 *
+	 * @var ContactCardReader
+	 */
+	private readonly ContactCardReader $cards;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContactLinkMapperInterface $contactLinkMapper Stores the re-enriched values.
 	 * @param CardDavBackend             $cardDavBackend    Resolves an addressbook's uri.
 	 * @param LinkSessionRuntime         $runtime           User session and logger.
 	 * @param IURLGenerator              $urlGenerator      Builds the Contacts deep-link.
-	 * @param ContactCardReader          $cards             Reads phone, organisation and avatar of a vCard.
 	 *
 	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
@@ -55,8 +61,8 @@ final class ContactLinkRows {
 		private readonly CardDavBackend $cardDavBackend,
 		private readonly LinkSessionRuntime $runtime,
 		private readonly IURLGenerator $urlGenerator,
-		private readonly ContactCardReader $cards,
 	) {
+		$this->cards = new ContactCardReader(cardDavBackend: $cardDavBackend, runtime: $runtime);
 	}//end __construct()
 
 	/**

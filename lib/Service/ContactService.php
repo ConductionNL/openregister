@@ -92,8 +92,7 @@ class ContactService implements ContactServiceInterface {
 			contactLinkMapper: $contactLinkMapper,
 			cardDavBackend: $cardDavBackend,
 			runtime: $runtime,
-			urlGenerator: $urlGenerator,
-			cards: $this->cards
+			urlGenerator: $urlGenerator
 		);
 		$this->creation = new ContactCardCreation(cardDavBackend: $cardDavBackend, runtime: $runtime);
 	}//end __construct()
