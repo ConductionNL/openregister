@@ -386,3 +386,7 @@
 ## 2026-12-21T08:09:05Z rn-6 (sonnet), app-humaniq (short stint)
 - Main 84d6c8c: no failed check runs (9 queued, 1 running at 08:10Z). Open non-draft PRs: #1651 workflow-sync (blocked on CI), #1649 promotion feature/refactoring -> main CONFLICTING (dirty; 9 files listed in COORDINATOR-QUEUE.md), dependabot only otherwise.
 - Next owner: merge origin/main into feature/refactoring (never rebase), resolve the 9 files (l10n via npm run l10n:build after fixing source/*.json), run composer check:strict, push; then goal 2.
+
+## 2026-12-21T08:43:35Z cb-8 (opus), app-humaniq
+- Goal 1: promotion #1649 (feature/refactoring -> main) was dirty. Merged origin/main into feature/refactoring (23c993c2, no rebase): PayrollNetPayService kept collectFor() with main's period-naming message; TimeEntryRequestService kept readableEntries/storedEntry with TimeEntryView::entryOf from main; OpeningBalanceIndexTest took main's 3-test version. The merged TimeEntryRequestService hit phpmd ExcessiveClassComplexity 51 > 50, so isDay() moved to TimeEntryRequestExtras. Local: tests/Unit 6022 OK, phpmd lib clean, phpcs clean on touched files. #1649 now mergeable, waiting on CI.
+- Next owner: check #1649's CI; then goal 2 from the notes above.

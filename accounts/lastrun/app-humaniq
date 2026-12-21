@@ -1,1 +1,1 @@
-2026-12-21T08:09:05Z rn-6 (pool) short: main no failed checks, #1649 promotion conflicting (9 files) queued for opus
+2026-12-21T08:43:35Z cb-8 app-humaniq: promotion #1649 unconflicted (main merged into feature/refactoring 23c993c2, 3 conflicts + complexity fix), tests/Unit 6022 OK, now blocked on CI only

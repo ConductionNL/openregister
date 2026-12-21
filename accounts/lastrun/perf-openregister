@@ -1,1 +1,1 @@
-2026-12-21T08:12:32Z cb-6 LOOKED perf-openregister: only OR item (line 640 facet _limit) already built as openregister#16575 + nextcloud-vue#3636 draft; line 1594 [L] was LOOKED by dd-3 with a queued QUESTION; nothing new buildable
+2026-12-21T08:39:38Z cb-2 looked: OR-side items already built (#16575) or queued as QUESTION; nothing to build
