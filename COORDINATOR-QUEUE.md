@@ -30410,3 +30410,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-21T02:26:05Z integriq-d1 HALTED
 - 2026-12-21T02:27:33Z or-unit-U08 size-other HALTED: no WORKER= in routine prompt; no unpushed work, no leases held; paused own routine trig_015x3q2a4FxjzziDyM1ECjTC [skip ci]
 - 2026-12-21T02:30:07Z portal-boards-commonground-1220 (pool rn-8) READY portaliq#4830 (signed-in render with client data now in the PR body; branch up to date with main)
+- 2026-12-21T02:30:21Z or-unit-U13 interfacing HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
