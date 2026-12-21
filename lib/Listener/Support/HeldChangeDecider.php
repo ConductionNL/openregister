@@ -184,19 +184,33 @@ final class HeldChangeDecider
 			];
 		}
 
-		$outcome = null;
+		$outcome = $this->saveReleased(held: $held, decider: $decider);
+		$this->drafts->deleteDraftVersion(draft: $held['draft']);
+		return $outcome;
+	}//end applyChange()
+
+	/**
+	 * Save the approved change while the gate lets the record's own write through.
+	 *
+	 * @param array{schema: Schema, spec: array<string, mixed>, anchor: string, draft: DraftVersion} $held    The decided change.
+	 * @param string|null                                                                         $decider The approver.
+	 *
+	 * @return array|null The outcome to log when the save refused the change, null when it was saved.
+	 *
+	 * @psalm-return Outcome|null
+	 */
+	private function saveReleased(array $held, ?string $decider): ?array {
 		self::$releasing[$held['anchor']] = true;
 		try {
-			$this->saveApproved(held: $held, objects: $this->objects);
+			$this->saveApproved(held: $held);
 		} catch (\Throwable $refused) {
-			$outcome = self::refusedOnApply(held: $held, context: ['approver' => (string)$decider, 'reason' => $refused->getMessage()]);
+			return self::refusedOnApply(held: $held, context: ['approver' => (string)$decider, 'reason' => $refused->getMessage()]);
 		} finally {
 			unset(self::$releasing[$held['anchor']]);
 		}
 
-		$this->drafts->deleteDraftVersion(draft: $held['draft']);
-		return $outcome;
-	}//end applyChange()
+		return null;
+	}//end saveReleased()
 
 	/**
 	 * The outcome of an approved change the save refused: logged naming the approver and the reason.
@@ -229,15 +243,13 @@ final class HeldChangeDecider
 			return null;
 		}
 
-		$anchor   = (string)$sequence->getAnchorObjectUuid();
-		$chainKey = (string)$sequence->getChainKey();
-
-		$gate = $this->gateChainOf(sequence: $sequence, chainKey: $chainKey);
+		$anchor = (string)$sequence->getAnchorObjectUuid();
+		$gate   = $this->gateChainOf(sequence: $sequence, chainKey: (string)$sequence->getChainKey());
 		if ($gate === null) {
 			return null;
 		}
 
-		$draft = $this->openPendingChange(objectUuid: $anchor, chainKey: $chainKey);
+		$draft = $this->openPendingChange(objectUuid: $anchor, chainKey: (string)$sequence->getChainKey());
 		if ($draft === null) {
 			return null;
 		}
@@ -313,8 +325,7 @@ final class HeldChangeDecider
 	/**
 	 * Save an approved pending change over its record: merged into the live record, or as a new record for a held create.
 	 *
-	 * @param array{schema: Schema, spec: array<string, mixed>, anchor: string, draft: DraftVersion} $held    The decided change.
-	 * @param ObjectOperationsInterface                                                           $objects The object write path.
+	 * @param array{schema: Schema, spec: array<string, mixed>, anchor: string, draft: DraftVersion} $held The decided change.
 	 *
 	 * @return void
 	 *
@@ -322,7 +333,7 @@ final class HeldChangeDecider
 	 *
 	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
-	private function saveApproved(array $held, ObjectOperationsInterface $objects): void {
+	private function saveApproved(array $held): void {
 		$draft = $held['draft'];
 		$live  = $this->liveRecord(uuid: $held['anchor']);
 		$data  = ($draft->getDelta() ?? []);
@@ -331,12 +342,10 @@ final class HeldChangeDecider
 		}
 
 		$register = (string)($draft->getObjectRegister() ?? $live?->getRegister() ?? '');
-		$objects->saveObject(
+		$target   = new ObjectFindTarget(register: $register, schema: (string)$held['schema']->getId());
+		$this->objects?->saveObject(
 			object: $data,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $register, schema: (string)$held['schema']->getId()),
-				uuid: $held['anchor']
-			),
+			options: new ObjectSaveOptions(target: $target, uuid: $held['anchor']),
 			_rbac: false,
 			_multitenancy: false
 		);
