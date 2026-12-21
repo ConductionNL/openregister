@@ -50,6 +50,11 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
     - Make the relations step take the issues from 'tidy' (one item per issue), or dedupe on the issue key.
     - Add a package test asserting one item per issue reaches the relations.
 
+15. **Tempo leave never reaches its flow** (same pattern as item 14). `tempo-worklogs-poll` feeds 'leave' with the 'upsert' sub-flow's output (3,167 work entries after the 'work' filter) instead of the worklogs, so the 43 leave worklogs never reach `tempo-leave`. The reference has leave 7 created / 4 updated.
+    - Add an edge from 'tidy' to 'leave'.
+    - Add a package test asserting a leave worklog reaches `tempo-leave`.
+    - Check every package flow for this "sub-flow output instead of the source items" pattern.
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
