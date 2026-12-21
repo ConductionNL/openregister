@@ -56,16 +56,26 @@ interface MagicUuidReaderInterface {
 	/**
 	 * Find objects by uuid across all magic tables, each with every stored column.
 	 *
-	 * @param array $uuids          The uuids to search for.
-	 * @param bool  $includeDeleted Whether to include soft-deleted objects.
+	 * Soft-deleted objects are left out.
+	 *
+	 * @param array $uuids The uuids to search for.
 	 *
 	 * @return ObjectEntity[] The found objects (may be fewer than requested).
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
-	public function findStoredAcrossAllMagicTables(array $uuids, bool $includeDeleted = false): array;
+	public function findStoredAcrossAllMagicTables(array $uuids): array;
+
+	/**
+	 * Find objects by uuid across all magic tables, each with every stored column, soft-deleted ones included.
+	 *
+	 * @param array $uuids The uuids to search for.
+	 *
+	 * @return ObjectEntity[] The found objects (may be fewer than requested).
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	public function findStoredAcrossAllMagicTablesIncludingDeleted(array $uuids): array;
 
 	/**
 	 * Find all objects across ALL magic tables that have the given UUID in their relations.
