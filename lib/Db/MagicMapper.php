@@ -2897,7 +2897,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$layout = $this->unionPageLayout(batches: $batches);
 		$full   = [];
 		foreach ($layout->wantedIds(rows: $rows) as $index => $idsByPair) {
-			$full += $this->unionRowsById(layout: $layout, idsByPair: $idsByPair, columns: $layout->columns[$index], query: $query);
+			$full += $this->unionRowsById(layout: $layout, spec: ['ids' => $idsByPair, 'columns' => $layout->columns[$index], 'query' => $query]);
 		}
 
 		return $layout->pageInFull(rows: $rows, full: $full);
@@ -2932,57 +2932,103 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * batch's superset order), narrowed to that table's ids of the page; ids
 	 * past CATALOGUE_PRIME_CHUNK per table go in a further statement.
 	 *
-	 * @param UnionPageLayout                $layout    The page's pairs; it keys every row read.
-	 * @param array<string, array<int, int>> $idsByPair Pair key => the page's row ids in its table.
-	 * @param array<string, mixed>           $columns   The batch's property superset.
-	 * @param array                          $query     Search parameters (the arms' WHERE).
+	 * @param UnionPageLayout $layout The page's pairs; it keys every row read.
+	 * @param array           $spec   The batch: `ids` (pair key => the page's row ids in its table),
+	 *                                `columns` (its property superset), `query` (the arms' WHERE).
 	 *
 	 * @return array<string, array<string, array>> Pair key => id => row.
 	 *
 	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.3
 	 */
-	private function unionRowsById(UnionPageLayout $layout, array $idsByPair, array $columns, array $query): array {
-		$pairs  = $layout->pairs;
-		$tables = [];
-		$owned  = [];
-		$rounds = [];
-		foreach ($idsByPair as $key => $ids) {
-			$pair = $pairs[$key][0];
-			$tables[$key] = $this->getTableNameForRegisterSchema(register: $pair['register'], schema: $pair['schema']);
-			$tableColumns = $this->tableColumnSet(tableName: $tables[$key]);
-			foreach (array_keys($columns) as $columnName) {
-				if (isset($tableColumns[strtolower((string) $columnName)]) === true) {
-					$owned[(string) $columnName] = true;
-				}
-			}
-
-			foreach (array_chunk(array_values(array_unique($ids)), self::CATALOGUE_PRIME_CHUNK) as $round => $chunk) {
-				$rounds[$round][$key] = $chunk;
-			}
-		}
-
+	private function unionRowsById(UnionPageLayout $layout, array $spec): array {
+		$plan   = $this->unionRoundPlan(layout: $layout, spec: $spec);
 		$byPair = [];
-		foreach ($rounds as $round) {
-			$parts = [];
-			foreach ($round as $key => $chunk) {
-				$pair = $pairs[$key][0];
-				$arm  = new MagicUnionArm(tableName: $tables[$key], query: $query, schema: $pair['schema'], register: $pair['register']);
-				$arm->allPropertyColumns = $columns;
-				$arm->projectedColumns   = $owned;
-				$arm->onlyIds = $chunk;
-				$parts[]      = $this->buildUnionSelectPart(arm: $arm);
-			}
-
-			$stmt = $this->db->getQueryBuilder()->getConnection()->prepare(implode(' UNION ALL ', $parts));
-			$stmt->execute();
-			foreach ($stmt->fetchAll() as $read) {
-				$key = $layout->keyOfRow(row: $read);
-				$byPair[$key][(string) ($read['_id'] ?? '')] = $read;
+		foreach ($plan['rounds'] as $round) {
+			foreach ($this->unionRoundRows(plan: $plan, round: $round) as $read) {
+				$byPair[$layout->keyOfRow(row: $read)][(string) ($read['_id'] ?? '')] = $read;
 			}
 		}
 
 		return $byPair;
 	}//end unionRowsById()
+
+	/**
+	 * The tables, owned columns and id rounds of one union batch.
+	 *
+	 * @param UnionPageLayout $layout The page's pairs.
+	 * @param array           $spec   The batch, as unionRowsById takes it.
+	 *
+	 * @return array The plan: pairs, columns, query, tables, owned columns and rounds (round => pair key => ids).
+	 */
+	private function unionRoundPlan(UnionPageLayout $layout, array $spec): array {
+		$plan = ['pairs' => $layout->pairs, 'columns' => $spec['columns'], 'query' => $spec['query'], 'tables' => [], 'owned' => [], 'rounds' => []];
+		foreach ($spec['ids'] as $key => $ids) {
+			$pair = $layout->pairs[$key][0];
+			$plan['tables'][$key] = $this->getTableNameForRegisterSchema(register: $pair['register'], schema: $pair['schema']);
+			$plan['owned']       += $this->ownedUnionColumns(tableName: $plan['tables'][$key], columns: $spec['columns']);
+			foreach (array_chunk(array_values(array_unique($ids)), self::CATALOGUE_PRIME_CHUNK) as $round => $chunk) {
+				$plan['rounds'][$round][$key] = $chunk;
+			}
+		}
+
+		return $plan;
+	}//end unionRoundPlan()
+
+	/**
+	 * The batch's superset columns a table has.
+	 *
+	 * @param string               $tableName The table.
+	 * @param array<string, mixed> $columns   The batch's property superset.
+	 *
+	 * @return array<string, bool> Column name => true.
+	 */
+	private function ownedUnionColumns(string $tableName, array $columns): array {
+		$tableColumns = $this->tableColumnSet(tableName: $tableName);
+		$owned        = [];
+		foreach (array_keys($columns) as $columnName) {
+			if (isset($tableColumns[strtolower((string) $columnName)]) === true) {
+				$owned[(string) $columnName] = true;
+			}
+		}
+
+		return $owned;
+	}//end ownedUnionColumns()
+
+	/**
+	 * Read one round of a union batch: one UNION ALL with an arm per table.
+	 *
+	 * @param array $plan  The batch plan.
+	 * @param array $round Pair key => the round's ids.
+	 *
+	 * @return array The rows read.
+	 */
+	private function unionRoundRows(array $plan, array $round): array {
+		$parts = [];
+		foreach ($round as $key => $chunk) {
+			$parts[] = $this->buildUnionSelectPart(arm: $this->unionArm(plan: $plan, slot: ['key' => $key, 'ids' => $chunk]));
+		}
+
+		$stmt = $this->db->getQueryBuilder()->getConnection()->prepare(implode(' UNION ALL ', $parts));
+		$stmt->execute();
+		return $stmt->fetchAll();
+	}//end unionRoundRows()
+
+	/**
+	 * The union arm of one table of a round.
+	 *
+	 * @param array $plan The batch plan.
+	 * @param array $slot The pair `key` and its `ids` in this round.
+	 *
+	 * @return MagicUnionArm The arm.
+	 */
+	private function unionArm(array $plan, array $slot): MagicUnionArm {
+		$pair = $plan['pairs'][$slot['key']][0];
+		$arm  = new MagicUnionArm(tableName: $plan['tables'][$slot['key']], query: $plan['query'], schema: $pair['schema'], register: $pair['register']);
+		$arm->allPropertyColumns = $plan['columns'];
+		$arm->projectedColumns   = $plan['owned'];
+		$arm->onlyIds            = $slot['ids'];
+		return $arm;
+	}//end unionArm()
 
 
 	/**
@@ -13266,10 +13312,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return null;
 		}
 
-		try {
-			$jobList = $this->container->get(\OCP\BackgroundJob\IJobList::class);
-		} catch (\Throwable $e) {
-			$this->logDeferralFailure(error: $e, uuid: $uuid);
+		$jobList = $this->deferralJobList(uuid: $uuid);
+		if ($jobList === null) {
 			return null;
 		}
 
@@ -13279,6 +13323,22 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			$jobList->add(\OCA\OpenRegister\BackgroundJob\JobHandles::DEFERRED_OBJECT_EVENT, $argument);
 		};
 	}//end deferredCreatedAdder()
+
+	/**
+	 * The background job list, or null (logged) when the container cannot give it.
+	 *
+	 * @param string $uuid The object the job would be for.
+	 *
+	 * @return \OCP\BackgroundJob\IJobList|null The job list.
+	 */
+	private function deferralJobList(string $uuid): ?\OCP\BackgroundJob\IJobList {
+		try {
+			return $this->container->get(\OCP\BackgroundJob\IJobList::class);
+		} catch (\Throwable $e) {
+			$this->logDeferralFailure(error: $e, uuid: $uuid);
+			return null;
+		}
+	}//end deferralJobList()
 
 	/**
 	 * The deferred created-event job argument; the acting user travels WITH the job.
