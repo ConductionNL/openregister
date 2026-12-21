@@ -10,3 +10,5 @@
 2026-12-21T08:58:55Z dd-4 end app-pipelinq green:yes scenarios:2441->2374 perf:0 sig:0 (pipelinq#5462 batch 2)
 - 2026-12-21T08:58:55Z dd-4 run-end 23m reason:context-full lanes:app-pipelinq (app-portaliq lease lost to cc-1)
 2026-12-21T10:35:09Z dd-4 start
+2026-12-21T10:43:04Z dd-4 end portal-boards-conduction-1220 portaliq#4874 DRAFT conversation display (not rendered)
+- 2026-12-21T10:43:04Z dd-4 run-end 46m reason:other: lane step pushed as draft at 46m, no time left for a stack render lanes:portal-boards-conduction-1220
