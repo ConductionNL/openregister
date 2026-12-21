@@ -13,6 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\File\TiffCodec;
+use OCA\OpenRegister\Service\File\TiffColourModel;
 use OCA\OpenRegister\Service\File\TiffPageShape;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -24,12 +25,13 @@ use ReflectionMethod;
  *
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
+#[CoversClass(TiffColourModel::class)]
 #[CoversClass(TiffCodec::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\TiffPageShape::class)]
 final class TiffCodecGreyModelTest extends TestCase {
 
 	public function testEveryLayoutReadsAsGreyExactlyWhenTheRuleSaysSo(): void {
-		$method = new ReflectionMethod(TiffCodec::class, 'isGreyModel');
+		$method = new ReflectionMethod(TiffColourModel::class, 'isGreyModel');
 		foreach ([0, 1, 2, 3, 5] as $photometric) {
 			foreach ([1, 2, 3, 4] as $samples) {
 				foreach ([1, 2, 4, 8, 16] as $bits) {

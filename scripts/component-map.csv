@@ -177,6 +177,7 @@ BulkAction/RunActionAction.php,83,BulkAction,Flows,Flows/BulkAction/RunActionAct
 BulkAction/SetPropertiesAction.php,40,BulkAction,Flows,Flows/BulkAction/SetPropertiesAction.php,0,,Processes
 BulkAction/TransitionAction.php,102,BulkAction,Flows,Flows/BulkAction/TransitionAction.php,0,,Processes
 Calendar/CalendarEventTransformer.php,199,Calendar,Platform,Platform/Calendar/CalendarEventTransformer.php,0,,Integrations
+Calendar/SourceTimezoneDesignator.php,,Calendar,,,,,Integrations
 Calendar/RegisterCalendar.php,176,Calendar,Platform,Platform/Calendar/RegisterCalendar.php,0,,Integrations
 Calendar/RegisterCalendarProvider.php,100,Calendar,Platform,Platform/Calendar/RegisterCalendarProvider.php,0,,Integrations
 Capabilities/CapabilityRegistrar.php,23,Capabilities,Platform,Platform/Capabilities/CapabilityRegistrar.php,0,,Platform
@@ -2226,6 +2227,7 @@ Service/Case/CaseAnchorReader.php,53,Service,Work,Work/Service/Case/CaseAnchorRe
 Service/Case/CaseBusinessStateWriter.php,56,Service,Work,Work/Service/Case/CaseBusinessStateWriter.php,0,,Processes
 Service/Case/CasePlanAuthorizationService.php,117,Service,Work,Work/Service/Case/CasePlanAuthorizationService.php,0,,Processes
 Service/Case/CasePlanCascade.php,273,Service,Work,Work/Service/Case/CasePlanCascade.php,0,,Processes
+Service/Case/CaseRepetition.php,,Service,,,,,Processes
 Service/Case/CasePlanDefinition.php,225,Service,Work,Work/Service/Case/CasePlanDefinition.php,0,,Processes
 Service/Case/CasePlanEnsurer.php,274,Service,Work,Work/Service/Case/CasePlanEnsurer.php,0,,Processes
 Service/Case/CasePlanItemTimers.php,178,Service,Work,Work/Service/Case/CasePlanItemTimers.php,0,,Processes
@@ -3158,6 +3160,7 @@ Service/Object/CopyPayload.php,,Service,,,,,Core
 Service/Object/CopyObject.php,,Service,,,,,Core
 Service/Object/CopyFiles.php,,Service,,,,,Files
 Service/Object/DraftService.php,133,Service,Service,Service/Object/DraftService.php,0,,Core
+Service/Object/DraftLiveData.php,,Service,,,,,Core
 Service/Object/DraftAccess.php,,Service,,,,,Core
 Service/Object/NewDraft.php,,Service,,,,,Core
 Service/Object/MovedObjectLookup.php,71,Service,Service,Service/Object/MovedObjectLookup.php,0,,Core
@@ -3326,6 +3329,7 @@ Service/ObjectSource/ObjectSourceRegistry.php,40,Service,Service,Service/ObjectS
 Service/ObjectSource/SourcedObjectBinding.php,,Service,,,,,Kernel
 Service/ObjectSource/SourcedTable.php,,Service,,,,,Kernel
 Service/ObjectSource/OrganisationObjectSourceProvider.php,220,Service,Service,Service/ObjectSource/OrganisationObjectSourceProvider.php,0,,Core
+Service/ObjectSource/OrganisationSourceAccess.php,,Service,,,,,Core
 Service/ObjectSource/OrganisationPublication.php,45,Service,Service,Service/ObjectSource/OrganisationPublication.php,0,,Core
 Service/ObjectSource/TablesColumnMapper.php,217,Service,Service,Service/ObjectSource/TablesColumnMapper.php,0,,Core
 Service/ObjectSource/TablesObjectSourceProvider.php,162,Service,Service,Service/ObjectSource/TablesObjectSourceProvider.php,0,,Core
@@ -3616,6 +3620,7 @@ Service/SchemaImport/SchemaDialectImporter.php,10,Service,Service,Service/Schema
 Service/SchemaImport/SchemaImportService.php,103,Service,Service,Service/SchemaImport/SchemaImportService.php,0,279,Core
 Service/SchemaImport/SchemaOrgImporter.php,157,Service,Service,Service/SchemaImport/SchemaOrgImporter.php,0,,Core
 Service/SchemaImport/SchemaOrgSnapshot.php,177,Service,Service,Service/SchemaImport/SchemaOrgSnapshot.php,0,,Core
+Service/SchemaImport/SchemaOrgReleaseIndex.php,,Service,,,,,Core
 Service/SchemaImport/ThreeWayMerge.php,77,Service,Service,Service/SchemaImport/ThreeWayMerge.php,0,,Core
 Service/SchemaService.php,1026,Service,Configuration,Configuration/Service/SchemaService.php,0,,Configuration
 Service/Schemas/ApprovalChainDeclarations.php,84,Service,Service,Service/Schemas/ApprovalChainDeclarations.php,0,,Kernel
@@ -3638,6 +3643,7 @@ Service/Schemas/ReferenceFilterException.php,23,Service,Service,Service/Schemas/
 Service/Schemas/ReferenceFilterOperandGuard.php,55,Service,Work,Work/Service/Schemas/ReferenceFilterOperandGuard.php,0,,Core
 Service/Schemas/ReferenceOptionsReader.php,69,Service,Service,Service/Schemas/ReferenceOptionsReader.php,0,,Core
 Service/Schemas/RegisterModelService.php,344,Service,Service,Service/Schemas/RegisterModelService.php,0,,Core
+Service/Schemas/ModelEdgeMatches.php,,Service,,,,,Core
 Service/Schemas/RepeatingGroupDeclarationValidator.php,65,Service,Service,Service/Schemas/RepeatingGroupDeclarationValidator.php,0,,Core
 Service/Schemas/SchemaCacheHandler.php,334,Service,Service,Service/Schemas/SchemaCacheHandler.php,0,63,Core
 Service/Schemas/ScopedPropertyDeclaration.php,60,Service,Service,Service/Schemas/ScopedPropertyDeclaration.php,0,351,Kernel
@@ -4272,7 +4278,9 @@ Db/ProcessingPurpose/ProcessingPurposeFieldTypes.php,,Db,,,,,Compliance
 Db/ProcessingPurposeMapperInterface.php,,Db,,,,,Compliance
 Db/RecordTemplateMapperInterface.php,,Db,,,,,Configuration
 Db/RegisterActionStepGuard.php,,Db,,,,,Core
+Db/RegisterDeleteGuard.php,,Db,,,,,Core
 Db/RegisterIdentifierLookup.php,,Db,,,,,Core
+Db/RegisterLinkedSchemas.php,,Db,,,,,Core
 Db/RegisterLookup.php,,Db,,,,,Core
 Db/RegisterMapperServices.php,,Db,,,,,Core
 Db/RegisterMissDiagnostics.php,,Db,,,,,Core
@@ -4625,6 +4633,7 @@ Service/ScheduledReportStores.php,,Service,,,,,Configuration
 Service/SchemaApplicationMigratorInterface.php,,Service,,,,,Core
 Service/SchemaCascade.php,,Service,,,,,Compliance
 Service/SchemaDeletionStores.php,,Service,,,,,Compliance
+Service/SchemaMagicTables.php,,Service,,,,,Compliance
 Service/SchemaObjectTally.php,,Service,,,,,Core
 Service/SchemaProperty.php,,Service,,,,,Core
 Service/SchemaSplitRun.php,,Service,,,,,Configuration
@@ -4647,6 +4656,7 @@ Service/ShareLinkServiceInterface.php,,Service,,,,,Integrations
 Service/ShareListingRun.php,,Service,,,,,Integrations
 Service/ShareRequest.php,,Service,,,,,Integrations
 Service/SharedMasterDataServiceInterface.php,,Service,,,,,Core
+Service/SharedDeclarationRow.php,,Service,,,,,Core
 Service/SharedSchemaDedupeServiceInterface.php,,Service,,,,,Configuration
 Service/SharedSchemaPlanRun.php,,Service,,,,,Configuration
 Service/SharedSchemaUse.php,,Service,,,,,Configuration
@@ -4900,6 +4910,9 @@ Service/File/PdfImageBurner.php,,Service,,,,,Files
 Service/File/PdfPageBlanker.php,,Service,,,,,Files
 Service/File/TiffBytes.php,,Service,,,,,Files
 Service/File/TiffCodec.php,,Service,,,,,Files
+Service/File/TiffColourModel.php,,Service,,,,,Files
+Service/File/TiffEncoder.php,,Service,,,,,Files
+Service/File/TiffLayoutCheck.php,,Service,,,,,Files
 Service/File/TiffLzwDecoder.php,,Service,,,,,Files
 Service/File/TiffPageRows.php,,Service,,,,,Files
 Service/File/TiffPageShape.php,,Service,,,,,Files
@@ -5685,6 +5698,7 @@ Service/Organisation/ObjectGraphTransferRefusal.php,,Service,,,,,Core
 Service/Organisation/GraphTransferJournal.php,,Service,,,,,Core
 Service/Organisation/GraphTransferPorts.php,,Service,,,,,Core
 Service/Organisation/GraphTransferRequest.php,,Service,,,,,Core
+Service/Organisation/GraphTransferGaps.php,,Service,,,,,Core
 Search/Service/Aggregation/TimeseriesDateRangeFilter.php,,Search,,,,,Search
 Service/Authorization/ActingHumanGuard.php,,Service,,,,,Core
 Service/Authorization/ActingHumanGuardInterface.php,,Service,,,,,Core
@@ -5946,6 +5960,7 @@ Service/Audit/AuditorGroup.php,,Service,,,,,Compliance
 Controller/Support/AuditorOrAdminGate.php,,Controller,,,,,Compliance
 Service/Audit/AuditTombstoneLedger.php,,Service,,,,,Compliance
 Service/Audit/AuditTombstoneLedgerInterface.php,,Service,,,,,Compliance
+Service/Audit/TombstoneEntryLinks.php,,Service,,,,,Compliance
 Repair/AdoptAuditTombstoneLedger.php,,Repair,,,,,Compliance
 Listener/BrokerSessionNonceListener.php,,Listener,,,,,Integrations
 Service/Deferral/DeferredEntryStore.php,,Service,,,,,Core
