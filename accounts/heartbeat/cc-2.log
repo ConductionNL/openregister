@@ -36,3 +36,5 @@
 2026-12-21T05:45:04Z cc-2 end app-openregister green:no(owned by #16564/#16558) scenarios:covered 1191->1188 perf:0 sig:0 units
 2026-12-21T05:45:04Z cc-2 (pool) run-end 22m reason:other: only one lane worth taking found within scope (GitHub scope is openregister only, other app lanes unreachable); context-limited tool budget lanes:app-openregister
 2026-12-21T06:42:24Z cc-2 start
+2026-12-21T06:43:13Z cc-2 end app-stackiq setup only, main green
+- 2026-12-21T06:43:13Z cc-2 run-end 0m reason:other: setup only, effort-limited lanes:app-stackiq
