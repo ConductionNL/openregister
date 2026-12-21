@@ -1,0 +1,48 @@
+# Lane iafc-iq-sync-fixes: integriq fixes found by the local Jira dry run, plus the WP17 follow-ups, 21 Dec 2026
+
+First read `app-lanes/prompts/iafc/COMMON.md` on this branch, and follow it. Branch from integriq `main`; small PRs to main.
+
+The local integration (WP7) ran the Jira backfill as a flow dry run. It needed these fixes, made only locally. Make them properly, with tests.
+
+## Fixes
+1. **Security regression from #4990 (merged).** `CallService` hydrated lifecycle keys, including the source's webhook secret, into every outgoing call, so Jira refused every call. That means a webhook secret was sent to the provider in requests.
+   - Find how a lifecycle key reaches the request despite `SourceConfiguration`. Fix the cause, so only declared request options and `configuration.request` are merged.
+   - Add a regression test proving that no `webhook`, `registration` or other lifecycle key, and no secret, reaches the Guzzle options.
+   - Put this first, in its own PR.
+2. **Dry-run participation** (needs lane iafc-wp1a-sync-run's interfaces `IFlowReadOnly`, `IFlowWriteSimulation` and `FlowRunMode`). Until that PR merges, build against its branch `feat/flow-engine-sync-readiness-run` by pointing `INTEGRIQ_OPENREGISTER_SRC` at it, and update the OpenRegister stubs.
+   - The read nodes source-call (GET), source-paginate and source-probe declare `IFlowReadOnly`.
+   - contract-commit and contract-merge implement `IFlowWriteSimulation`.
+   - Contract match must not claim or save contracts in a dry run: the first local dry run wrote 445 'claimed' contracts.
+   - Nodes read the dry-run flag only through `FlowRunMode::isDryRun()`.
+3. **Duplicate sources on configuration import.** Preview and import match a source only on a data `slug`, while the seed sets only `@self.slug`. Match on both.
+4. **Finding 46.** `webhook.flow` / `webhookFlow` in the configuration packages' code (from #4995) must go through `FlowReferenceResolver`, so a slug works.
+5. **WP17 items:**
+   - `AppRegistrationCredentials` (#4989) and `BrokerWebhookSecrets` (#4985) use OpenRegister's atomic `updateInjectableFields` (#16597, merged) instead of a full read and rewrite.
+   - Declare `configuration.request` in the source schema of the integriq register JSON, with a schema version bump.
+   - After openregister #16592 merges: move the Jira/Tempo polls from `settings.webhooksActive` to the `openregister.entity-read` step with the `integriq.source` reader (#5002).
+
+## Local fixes already made by WP7 (take these, add the missing tests)
+They are on integriq branch `wp7/integration-iq` (an integration branch, never a PR). Cherry-pick them onto your own branches:
+- **`01b400eec`, fix 1:** `CallService::hydrateReadableConfiguration` hydrates only the request part; `SourceConfiguration::lifecycleSettings` is removed. A webhook-secret credentialRef had made every Jira call fail, first with "resolves to 0 credentials", then with "secret field outside authentication".
+- **`6f8f0ffa1`, fix 2:** `IFlowReadOnly` on apply-mapping, source-paginate and source-probe. source-call gets `IFlowWriteSimulation`: GET and HEAD are performed, other methods are 'skipped'.
+- **`efa96a7fb`, fix 2 (contracts):** passes dryRun into `ContractTargetSecurer::startPage`, and `secureOrRecord` saves nothing in a dry run.
+
+## More from the local integration
+6. **SECURITY test for the packages (#4995, F2).** The 'readable' filter (`facts.restricted == false`) let RESTRICTED Jira issues through, because every var read null and JSONLogic treats null == false loosely. It is fixed on #4995 (commit 1868964aa, vars `json.`-prefixed).
+   - Add a package test proving a restricted issue is filtered out.
+   - Make the filter strict: `=== false`, or an explicit `!!`.
+7. **Package (F3, F7).**
+   - The package ships `runAs: ""` on its webhook triggers. Give them a documented placeholder the overlay must set, and say in the README which credential provider the webhook secrets use (generic-apikey).
+   - #5001 edits the same flow files as WP7's fix commit. After merging, rerun the idempotent transform `fix_package_flows.py`, or redo its four rules by hand:
+     - exit:true on sinks;
+     - drop `input: ""`;
+     - `json.` on vars;
+     - source-call `responseMapping` to the body.
+8. **F6.** The configuration import (UI and API) takes one JSON document, but a package ships as a folder; the README and the docs say "choose the folder or a zip". Accept a zip (and multi-file upload) through the codec's existing `join()` logic.
+9. **F8.** The source test drops the early-exit CallLog's code and message; the UI only shows "returned no response data". Return the real reason.
+10. **F17.** apply-mapping's validator refuses `input: ""`, while the node at run time treats empty as the whole record. Make them agree.
+11. **Fix 3 above (F5)** was worked around locally by PATCHing a data slug.
+
+## Checks
+- integriq: its single check:strict run plus `npm run lint`.
+- Open one PR per fix group, and say which merge after which openregister PR.

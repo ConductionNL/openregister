@@ -50,3 +50,6 @@
 - 2026-12-21T16:03:38Z cc-2 run-end 37m reason:other: two of three app lanes had nothing buildable (larpinq) or lost the lease race (portaliq); thematiq one SIG unit pushed, remaining units blocked on phpmd headroom or public signatures lanes:app-larpinq,app-thematiq
 2026-12-21T16:47:37Z cc-2 start
 2026-12-21T17:47:21Z cc-2 start
+2026-12-21T18:29:52Z cc-2 end app-opencatalogi green:yes scenarios:n/a perf:0 sig:16 units (PR 3830)
+- 2026-12-21T18:29:52Z cc-2 run-end 42m reason:other: one lane done, next app-lanes leased or stalled on state-branch fetch hang (retry cost ~6 min); stopped to save context lanes:app-opencatalogi
+2026-12-21T18:45:59Z cc-2 start
