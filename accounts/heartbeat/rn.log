@@ -42,3 +42,4 @@
 2026-12-21T12:24:42Z rn-7 end portal-boards-conduction-1220 #4863 #4865 main merged in, READY; #4871 current
 2026-12-21T12:34:19Z rn-7 end cov-pipelinq-a-m scenarios:1744->1724 (pipelinq#5469)
 2026-12-21T12:41:21Z rn-7 end cov-pipelinq-n-z scenarios:1303->1288 (pipelinq#5470)
+2026-12-21T12:44:43Z rn-7 end cov-portaliq-a-m scenarios:529->528 (portaliq#4880)

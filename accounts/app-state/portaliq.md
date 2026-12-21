@@ -563,3 +563,9 @@
 - FOUND: tests/not-found-without-breadcrumb.spec.mjs was never part of check:specs (only had its own script); added to check:node-specs-rest in #4879.
 - Not linkable honestly: 'The daily limit' (the refusal text "U kunt vandaag geen uitnodigingen meer versturen." is nowhere in lib/ or src/: DRIFT; testRefusals only asserts the 'limit' outcome), 'A sibling is not below' (the resolver test only fakes the source's answer), 'The end date is stored' (PHPUnit covers the stored half; the card text has no assertion).
 - TRAPS: do not run prettier --write on tests/*.spec.mjs (not prettier-clean, it rewrites ~200 lines); never git stash.
+
+## 2026-12-21T12:44:43Z rn-7 (opus), cov-portaliq-a-m
+- portaliq#4880 (feature/cov-portaliq-a-m-rn7-1221 -> feature/test-coverage, non-draft): 4 links (marketing-articles slug taken; configuration-initialization name / OpenRegister missing / import throws). gate-19 529 -> 528: configuration-initialization is not in the gate's count.
+- Drift: configuration-initialization happy path says force: true, code force: false; landing-page upload type refusal / no-token 403 have no unit test.
+- TRAP: portaliq tracks composer-local.json/.lock; use COMPOSER=composer-rn.json (phpunit + ocp is enough for InitializeSettings/ArticleService tests).
+- Left in a-m is render work (example-site, docusaurus-plugin, citizen-writes, change-proposal-queue, admin-dialogs-board-look): Playwright stack.
