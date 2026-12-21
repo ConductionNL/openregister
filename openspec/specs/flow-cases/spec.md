@@ -362,6 +362,7 @@ business state already mirrored onto the object.
   consumer that knows nothing about plan items
 - **THEN** the object MUST carry the current business status and the moment
   it was reached
+- @e2e exclude write-through with no screen of its own; asserted by phpunit:Service\Case\CaseAnchorAndWriterTest::testTheObjectCarriesTheCurrentStatusAndItsMomentInItsOwnFields
 
 #### Scenario: Removing the plan does not rewrite history
 
