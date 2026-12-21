@@ -39,6 +39,8 @@ Several PRs bump `appinfo/info.xml` versions: resolve to the highest, plus one b
 - #5002 after #16592;
 - the iafc-iq-sync-fixes PRs: the security fix first, as soon as it is green.
 
+**e-Boekhouden (iafc-eboekhouden):** only after every Jira/GitHub PR above has merged (Ruben: "after jira and github"); its generic capabilities first, then the package and the shillinq PR.
+
 **nextcloud-vue:** the WP18 PR goes to `development`. Its release follows the repo's normal promotion; do not publish by hand. Bump openregister's `@conduction/nextcloud-vue` pin only once a release containing it exists, and only then merge the WP18 openregister and integriq PRs.
 
 ## Release note
