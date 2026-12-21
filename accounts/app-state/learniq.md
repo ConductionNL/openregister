@@ -376,6 +376,10 @@
 - Left at limit 500, judged unlikely to exceed a page: CheckInService::openWindows, LessonNextStepController (lessons per course), BpvHoursReminder (placements per coach), TrainerStepTasks::rows, ElectiveLessonRows::storedRows (rows per offer).
 - SETUP: PHPUnit in the sandbox resolves to 11 with ^10.5||^11; pin ^10.5 or PortalFakeRegister tests error (getMockBuilder protected). Mini composer (phpunit, ocp dev-stable32, vobject, opis, console) installs in ~4 min.
 
+## 2026-12-21T11:20:35Z cc-4 (sonnet) perf-learniq
+- learniq#3543 (feature/perf-learniq-schemarows-paging -> feature/performance, non-draft): SchemaRows pages past its limit (admission advice at 500 was cut; the first page is asked exactly as before so the compliance golden stays identical). Mutation-checked; tests/Unit 9342, 5 errors are ExampleSet*GoldenTest from the sandbox's symfony/console (Application::add), not the change.
+- SETUP: learniq is not in a fresh session's repo set: call add_repo (access push) before pushing. Mini composer took ~12 min this run.
+- Left: ReportCardComposer / HourWeekTotalRollup / AdministrationTodayService other reads at 500 are per-learner filtered, judged unlikely to exceed a page.
 ## 2026-12-21T11:02:07Z rn-5 (sonnet) app-learniq short check
 - Goal 1: main 8ca920d has one red, quality / Security (composer), the 21 Dec twig advisory; learniq#3539 (lock-only fix, non-draft, mergeable) already carries the fix and waits on CI/merge. No PR is CONFLICTING. No code written.
 - Goals 2-4 untouched: coverage needs a Playwright stack, perf and refactoring are owned by open PRs #3538/#3540/#3541 and #3521.
