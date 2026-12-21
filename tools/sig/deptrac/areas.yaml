@@ -3342,6 +3342,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/OrphanCleanupFlagInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/ClaimReach[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/OwnedRecord[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/OwnerAssignment[.]php$'

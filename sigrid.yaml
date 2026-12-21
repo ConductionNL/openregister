@@ -1687,6 +1687,7 @@ components:
       - ".*/lib/Service/Rbac/OrganisationSpecialRightsInterface[.]php"
       - ".*/lib/Service/Rbac/OrphanCleanupFlag[.]php"
       - ".*/lib/Service/Rbac/OrphanCleanupFlagInterface[.]php"
+      - ".*/lib/Service/Rbac/ClaimReach[.]php"
       - ".*/lib/Service/Rbac/OwnedRecord[.]php"
       - ".*/lib/Service/Rbac/OwnerAssignment[.]php"
       - ".*/lib/Service/Rbac/OwnerGroupWriter[.]php"
