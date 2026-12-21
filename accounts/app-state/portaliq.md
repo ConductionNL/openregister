@@ -569,3 +569,7 @@
 - Drift: configuration-initialization happy path says force: true, code force: false; landing-page upload type refusal / no-token 403 have no unit test.
 - TRAP: portaliq tracks composer-local.json/.lock; use COMPOSER=composer-rn.json (phpunit + ocp is enough for InitializeSettings/ArticleService tests).
 - Left in a-m is render work (example-site, docusaurus-plugin, citizen-writes, change-proposal-queue, admin-dialogs-board-look): Playwright stack.
+
+## 2026-12-21T13:17:49Z cb-7 (opus), app-portaliq, goal 1
+- portaliq#4882 (feature/fix-schema-l10n-1221 -> main, non-draft): main's check:schema-l10n red (18 new portaliq_register.json strings without l10n/source keys) -> 0 uncovered; en identity + real nl, l10n/nl.js rebuilt; check:l10n-js and check:backend-l10n green. Other portaliq PRs merge main in after it lands.
+- TIP: l10n/source/*.json are written with JSON.stringify(j,null,4) and unescaped slashes; node scripts/check-schema-l10n.js --list prints each uncovered string under its path line.
