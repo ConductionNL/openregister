@@ -211,6 +211,7 @@ lifecycle rights whatsoever.
 - **THEN** the completion MUST pass the same authorization checks as a user
   completion
 - **AND** the audit entry MUST record performer type `agent`
+- @e2e exclude authorization and audit logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testAnAgentCompletesThroughTheSameCheckAndIsAuditedAsAnAgent and phpunit:Service\Task\TaskAuthorizationServiceTest::testTheAssigneeMayCompleteWhateverThePerformerType
 
 #### Scenario: A delegate's action names both identities
 

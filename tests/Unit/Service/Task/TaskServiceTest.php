@@ -761,6 +761,48 @@ class TaskServiceTest extends TestCase {
 	}//end testAKindChangesNothingAboutTheLifecycle()
 
 	/**
+	 * An agent completes a task exactly as a person does: the completion of
+	 * a task assigned to a registered agent identity passes through the SAME
+	 * authorization call a user completion does (verb complete, the agent as
+	 * actor), and its audit entry records performer type agent. That the
+	 * check admits the assigned agent as it admits the assigned person is
+	 * TaskAuthorizationServiceTest::testTheAssigneeMayCompleteWhateverThePerformerType.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-an-agent-completes-a-task-exactly-as-a-person-does
+	 */
+	public function testAnAgentCompletesThroughTheSameCheckAndIsAuditedAsAnAgent(): void {
+		$task = $this->openTask();
+		$task->setPerformerType(Task::PERFORMER_AGENT);
+		$task->setAssignee('agent-7');
+		$this->tasks->method('findByUuid')->willReturn($task);
+		$checked = [];
+		$this->authorization->method('assertMay')->willReturnCallback(
+			static function (TaskAct $act, Task $subject) use (&$checked): void {
+				$checked[] = [$act->verb, $act->actor, $subject->getPerformerType()];
+			}
+		);
+		$entries = [];
+		$this->audits->method('insert')->willReturnCallback(
+			static function (TaskAudit $entry) use (&$entries): TaskAudit {
+				$entries[] = $entry;
+
+				return $entry;
+			}
+		);
+
+		$completed = $this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'approved'), actor: 'agent-7');
+
+		$this->assertSame(Task::STATE_COMPLETED, $completed->getState());
+		$this->assertContains(['complete', 'agent-7', Task::PERFORMER_AGENT], $checked);
+		$completion = end($entries);
+		$this->assertSame('complete', $completion->getAction());
+		$this->assertSame('agent-7', $completion->getActor());
+		$this->assertSame(Task::PERFORMER_AGENT, $completion->getPerformerType());
+	}//end testAnAgentCompletesThroughTheSameCheckAndIsAuditedAsAnAgent()
+
+	/**
 	 * A delegated completion names both identities on the audit entry.
 	 *
 	 * @return void
