@@ -2244,6 +2244,7 @@ Service/Case/ZaaktypeCaseSkeletonMapper.php,317,Service,Work,Work/Service/Case/Z
 Service/CaseTokenService.php,177,Service,Integrations,Integrations/Service/CaseTokenService.php,1,,Integrations
 Service/Chat/ChatProxyHandler.php,143,Service,Platform,Platform/Service/Chat/ChatProxyHandler.php,0,,Platform
 Service/CollectiveLinkService.php,330,Service,Integrations,Integrations/Service/CollectiveLinkService.php,0,,Integrations
+Service/CollectivePagePicker.php,,Service,,,,,Integrations
 Service/ComparableInstants.php,28,Service,Access,Access/Service/ComparableInstants.php,0,,Core
 Service/ConditionMatcher.php,222,Service,Access,Access/Service/ConditionMatcher.php,14,102,Core
 Service/Confidentiality/ConfidentialityAnnotationValidator.php,182,Service,Access,Access/Service/Confidentiality/ConfidentialityAnnotationValidator.php,0,,Core
@@ -3045,6 +3046,7 @@ Service/Lifecycle/TransitionEngine.php,814,Service,Flows,Flows/Service/Lifecycle
 Service/LinkTarget.php,41,Service,Integrations,Integrations/Service/LinkTarget.php,1,,Integrations
 Service/LinkedEntityLookup.php,18,Service,Integrations,Integrations/Service/LinkedEntityLookup.php,0,,Integrations
 Service/LinkedEntityService.php,234,Service,Integrations,Integrations/Service/LinkedEntityService.php,0,,Integrations
+Service/LinkedObjectSummary.php,,Service,,,,,Integrations
 Service/LogService.php,238,Service,Compliance,Compliance/Service/LogService.php,0,,Compliance
 Service/MailTableQueries.php,107,Service,Integrations,Integrations/Service/MailTableQueries.php,0,,Integrations
 Service/MailboxPage.php,30,Service,Integrations,Integrations/Service/MailboxPage.php,0,,Integrations
@@ -3272,6 +3274,7 @@ Service/Object/UuidPattern.php,6,Service,Service,Service/Object/UuidPattern.php,
 Service/Object/ValidateObject.php,1357,Service,Service,Service/Object/ValidateObject.php,0,7,Core
 Service/Object/ValidateObjectInterface.php,25,Service,Service,Service/Object/ValidateObjectInterface.php,0,,Core
 Service/Object/ValidationChunk.php,9,Service,Service,Service/Object/ValidationChunk.php,0,,Core
+Service/Object/ValidationChunkRunner.php,,Service,,,,,Core
 Service/Object/ValidationHandler.php,272,Service,Service,Service/Object/ValidationHandler.php,0,,Core
 Service/Object/ValidationRun.php,26,Service,Service,Service/Object/ValidationRun.php,0,,Core
 Service/Object/ViewBoundIds.php,158,Service,Service,Service/Object/ViewBoundIds.php,0,,Core
