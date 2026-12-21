@@ -53,3 +53,5 @@
 2026-12-21T19:15:46Z cc-6 start
 2026-12-21T19:29:37Z cc-6 end app-integriq green:fix PR 5009 scenarios:n/a perf:0 sig:0
 2026-12-21T21:15:40Z cc-6 start
+2026-12-21T22:03:52Z cc-6 end or-phpmd-size-2 AccessLinkController: size 2->0 draft #16625
+- 2026-12-21T22:03:52Z cc-6 run-end 48m reason:other: tool-limit on slow architecture suite (18+ min); lane or-phpmd-size-2 only; draft PR pushed
