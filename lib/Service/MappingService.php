@@ -31,6 +31,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingRunnerInterface;
+use OCA\OpenRegister\Twig\MappingExtension;
 use OCA\OpenRegister\Twig\MappingTwigInstaller;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\ICache;
@@ -38,6 +39,7 @@ use OCP\ICacheFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use Twig\Environment;
+use Twig\Extension\CoreExtension;
 use Twig\Loader\ArrayLoader;
 use Twig\TemplateWrapper;
 
@@ -124,6 +126,13 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	private ?ICache $mappingCache = null;
 
 	/**
+	 * Evaluates rules that are a single expression to their native value.
+	 *
+	 * @var MappingNativeValue
+	 */
+	private readonly MappingNativeValue $nativeValue;
+
+	/**
 	 * Cache TTL for mapping entities in seconds (5 minutes)
 	 *
 	 * @var int
@@ -154,6 +163,7 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 		private readonly ?IEventDispatcher $events = null,
 	) {
 		$this->mappingCache = $this->createMappingCache(cacheFactory: $cacheFactory);
+		$this->nativeValue  = new MappingNativeValue();
 	}//end __construct()
 
 	/**
@@ -187,6 +197,7 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	private function createTwig(): Environment {
 		$twig = new Environment(new ArrayLoader([]), ['autoescape' => false]);
 		(new MappingTwigInstaller(mappingService: $this, mappingMapper: $this->mappingMapper))->installOn(twig: $twig);
+		$twig->addFunction($this->nativeValue->captureFunction());
 
 		$contributed = $this->contributedFunctions();
 		foreach ($contributed['functions'] as $function) {
@@ -422,13 +433,26 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	 * @param MappingRun $run The mapping recipe (named in the error) and the input rendered against.
 	 * @param int|string $key The output key whose rule is the template, named in the error.
 	 *
-	 * @return string The rendered value, HTML entities decoded.
+	 * A rule that is one variable or one function call keeps the value's native
+	 * type ({@see MappingNativeValue}); any other rule renders to a string.
+	 *
+	 * @return mixed The value, or the rendered text with HTML entities decoded.
 	 *
 	 * @throws Exception When the template fails to render
+	 *
+	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
 	 */
-	private function renderRule(MappingRun $run, int|string $key): string {
+	private function renderRule(MappingRun $run, int|string $key): mixed {
 		$template = (string)$run->mapping->getMapping()[$key];
 		try {
+			$expression = $this->nativeValue->expressionOf(twig: $this->twig(), template: $template);
+			if ($expression !== null) {
+				return $this->nativeValue->evaluate(
+					template: $this->getCachedTemplate(templateString: $this->nativeValue->capturingTemplate(expression: $expression)),
+					context: $run->input
+				);
+			}
+
 			return html_entity_decode($this->getCachedTemplate(templateString: $template)->render($run->input));
 		} catch (Throwable $e) {
 			$mappingName = $run->mapping->getName() ?? 'Unknown';
@@ -922,7 +946,7 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 		}
 
 		try {
-			return $this->dispatchContributedFunctions(events: $this->events);
+			$event = $this->dispatchContributedFunctions(events: $this->events);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[MappingService] Could not collect contributed Twig functions: ' . $e->getMessage(),
@@ -931,22 +955,53 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 
 			return ['functions' => [], 'names' => []];
 		}//end try
-	}//end contributedFunctions()
 
-	/**
-	 * Ask other apps for their Twig functions.
-	 *
-	 * @param IEventDispatcher $events The dispatcher the contributing apps listen on.
-	 *
-	 * @return array{functions: array<int, \Twig\TwigFunction>, names: array<int, string>} The functions and names.
-	 */
-	private function dispatchContributedFunctions(IEventDispatcher $events): array {
-		$event = new RegisterMappingFunctionsEvent();
-		$events->dispatchTyped($event);
+		foreach ($event->getClashes() as $name => $owners) {
+			$this->logger->warning(
+				message: sprintf(
+					'[MappingService] Mapping function "%s" is registered by more than one owner (%s); the first, %s, is kept.',
+					$name,
+					implode(', ', $owners),
+					$owners[0]
+				),
+				context: ['function' => $name, 'owners' => $owners]
+			);
+		}
 
 		return [
 			'functions' => $event->getFunctions(),
 			'names' => $event->getAllowedNames(),
 		];
+	}//end contributedFunctions()
+
+	/**
+	 * Ask other apps for their Twig functions.
+	 *
+	 * The event starts with OpenRegister's and Twig's own function names reserved,
+	 * so a contributed function cannot replace one of them.
+	 *
+	 * @param IEventDispatcher $events The dispatcher the contributing apps listen on.
+	 *
+	 * @return RegisterMappingFunctionsEvent The event, holding the functions and any clashes.
+	 */
+	private function dispatchContributedFunctions(IEventDispatcher $events): RegisterMappingFunctionsEvent {
+		$event = new RegisterMappingFunctionsEvent(reservedNames: $this->builtInFunctionNames());
+		$events->dispatchTyped($event);
+
+		return $event;
 	}//end dispatchContributedFunctions()
+
+	/**
+	 * The function names the mapping environment has before any app contributes.
+	 *
+	 * @return array<int, string> Twig's core functions, OpenRegister's mapping functions and the capture function.
+	 */
+	private function builtInFunctionNames(): array {
+		$names = [MappingNativeValue::CAPTURE_FUNCTION];
+		foreach (array_merge((new CoreExtension())->getFunctions(), (new MappingExtension())->getFunctions()) as $function) {
+			$names[] = $function->getName();
+		}
+
+		return $names;
+	}//end builtInFunctionNames()
 }//end class
