@@ -4254,7 +4254,11 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/TaskFailureResponses[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/TaskInboxCriteriaReader[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/TaskInboxQueryReader[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/TaskInboxReads[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TaskInboxRequest[.]php$'
         - type: directory
@@ -4263,6 +4267,8 @@ deptrac:
           value: 'lib/Controller/Support/TaskNotesControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TaskPlatform[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/TaskRefusalStatus[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TaskWork[.]php$'
         - type: directory

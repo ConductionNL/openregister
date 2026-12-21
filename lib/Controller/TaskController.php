@@ -42,23 +42,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use DateTime;
 use OCA\OpenRegister\Controller\Support\TaskCompletionCommand;
 use OCA\OpenRegister\Controller\Support\TaskControllerServices;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Controller\Support\TaskInboxReads;
 use OCA\OpenRegister\Controller\Support\TaskInboxRequest;
-use OCA\OpenRegister\Controller\Support\TaskInboxQueryReader;
-use OCA\OpenRegister\Db\TaskInboxAudience;
-use OCA\OpenRegister\Db\TaskInboxCriteria;
-use OCA\OpenRegister\Db\TaskInboxDueWindow;
+use OCA\OpenRegister\Controller\Support\TaskRefusalStatus;
 use OCA\OpenRegister\Exception\ActionParameterTypeException;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
-use OCA\OpenRegister\Exception\TaskConflictException;
-use OCA\OpenRegister\Exception\TaskFormRefusedException;
-use OCA\OpenRegister\Exception\TaskSubjectNotFoundException;
-use OCA\OpenRegister\Exception\TaskMandateRefusedException;
-use OCA\OpenRegister\Exception\TaskSubjectWriteRefusedException;
-use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
@@ -66,10 +56,7 @@ use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCA\OpenRegister\Service\Task\FormCompletionRequest;
 use OCA\OpenRegister\Service\Task\TaskFormCompletionInterface;
-use OCA\OpenRegister\Service\Task\TaskFormResolverInterface;
-use OCA\OpenRegister\Service\Task\TaskInboxPage;
 use OCA\OpenRegister\Service\Task\TaskInboxServiceInterface;
-use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -77,7 +64,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
-use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -112,43 +98,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ChecklistTick;
  */
 class TaskController extends Controller {
 
-	/**
-	 * The most inbox queries one counts() request may ask.
-	 *
-	 * @var integer
-	 */
-	private const MAX_COUNTS = 50;
 
-	/**
-	 * The status, and a fixed message (null: the exception's own), of each
-	 * failure respondWith() answers without logging. The form refusal (a
-	 * TaskValidationException that also names its fields) and the access
-	 * denial are answered before this list is read.
-	 *
-	 * - Validation: 400.
-	 * - Subject not found: the object a task names is not there for this
-	 *   caller, either because it is not there at all or because they may not
-	 *   read it. 404 with the object endpoint's own words, so the two are
-	 *   indistinguishable and a create cannot be used to find out which
-	 *   objects exist.
-	 * - Mandate refused: the delegate does not hold what the task requires.
-	 *   422 naming the verb and the person, nothing about the subject or the
-	 *   rule.
-	 * - Subject write refused: the payload passed the form and the SUBJECT
-	 *   refused it, on the ordinary save path: not malformed, not completed.
-	 * - Conflict: 409, the current state in the message.
-	 * - Does not exist: 404.
-	 *
-	 * @var array<class-string<Throwable>, array{0: int, 1: string|null}>
-	 */
-	private const REFUSAL_STATUS = [
-		TaskValidationException::class          => [Http::STATUS_BAD_REQUEST, null],
-		TaskSubjectNotFoundException::class     => [Http::STATUS_NOT_FOUND, null],
-		TaskMandateRefusedException::class      => [Http::STATUS_UNPROCESSABLE_ENTITY, null],
-		TaskSubjectWriteRefusedException::class => [Http::STATUS_UNPROCESSABLE_ENTITY, null],
-		TaskConflictException::class            => [Http::STATUS_CONFLICT, null],
-		DoesNotExistException::class            => [Http::STATUS_NOT_FOUND, 'No such task'],
-	];
 
 	/**
 	 * The authorized lifecycle.
@@ -171,12 +121,6 @@ class TaskController extends Controller {
 	 */
 	private readonly TaskAuthorizationService $authorization;
 
-	/**
-	 * The one overdue derivation.
-	 *
-	 * @var TaskTemporalProjection
-	 */
-	private readonly TaskTemporalProjection $temporal;
 
 	/**
 	 * Names the acting identity.
@@ -185,12 +129,6 @@ class TaskController extends Controller {
 	 */
 	private readonly IUserSession $userSession;
 
-	/**
-	 * Resolves the form a task presents, per read.
-	 *
-	 * @var TaskFormResolverInterface
-	 */
-	private readonly TaskFormResolverInterface $forms;
 
 	/**
 	 * Completes a task with a form payload,
@@ -207,11 +145,18 @@ class TaskController extends Controller {
 	private readonly ?LoggerInterface $logger;
 
 	/**
-	 * Resolves the caller's groups
+	 * The inbox page and counts, the task body and the read check.
 	 *
-	 * @var ?IGroupManager
+	 * @var TaskInboxReads
 	 */
-	private readonly ?IGroupManager $groupManager;
+	private readonly TaskInboxReads $reads;
+
+	/**
+	 * The 400/404/409/422 answers of the known task refusals.
+	 *
+	 * @var TaskRefusalStatus
+	 */
+	private readonly TaskRefusalStatus $refusals;
 
 	/**
 	 * Constructor.
@@ -227,12 +172,11 @@ class TaskController extends Controller {
 		$this->tasks = $services->work->tasks;
 		$this->inbox = $services->work->inbox;
 		$this->authorization = $services->work->authorization;
-		$this->temporal = $services->work->temporal;
 		$this->userSession = $services->platform->userSession;
-		$this->forms = $services->completion->forms;
 		$this->completion = $services->completion->completion;
 		$this->logger = $services->platform->logger;
-		$this->groupManager = $services->platform->groupManager;
+		$this->reads = new TaskInboxReads(services: $services);
+		$this->refusals = new TaskRefusalStatus();
 
 	}//end __construct()
 
@@ -312,71 +256,15 @@ class TaskController extends Controller {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		return $this->inboxPage(scope: $request->scope, query: $request->query);
-	}//end index()
-
-	/**
-	 * One page of the session user's inbox in a scope: 401 without a
-	 * session, 400 for an unparseable due instant.
-	 *
-	 * The listing's filters carry the raw query strings of the route; its
-	 * sort is the one sort key with its direction.
-	 *
-	 * @param string    $scope The audience scope.
-	 * @param ListQuery $query The page, filters and sort.
-	 *
-	 * @return JSONResponse The page: results, total, limit, offset.
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
-	 */
-	private function inboxPage(string $scope, ListQuery $query): JSONResponse {
 		$uid = $this->uid();
 		if ($uid === null) {
 			return new JSONResponse(['error' => 'No session'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$criteria = $this->inboxCriteria(uid: $uid, scope: $scope, query: $query);
-		if (is_string($criteria) === true) {
-			return new JSONResponse(['error' => $criteria], Http::STATUS_BAD_REQUEST);
-		}
+		return $this->reads->page(uid: $uid, scope: $request->scope, query: $request->query);
+	}//end index()
 
-		$page = new TaskInboxPage(limit: $query->limit, offset: (int)$query->offset);
 
-		if (TaskInboxQueryReader::isAnchored(query: $query) === true) {
-			return new JSONResponse($this->inbox->inboxWithForms(criteria: $criteria, page: $page, forms: $this->forms));
-		}
-
-		return new JSONResponse($this->inbox->inbox(criteria: $criteria, page: $page));
-	}//end inboxPage()
-
-	/**
-	 * The inbox criteria of a caller's query, or why there are none.
-	 *
-	 * One builder for the inbox page and for counts(), so a count is the
-	 * inbox's `total` for the same query by construction.
-	 *
-	 * @param string    $uid   The session user.
-	 * @param string    $scope The audience scope.
-	 * @param ListQuery $query The page, filters and sort.
-	 *
-	 * @return TaskInboxCriteria|string The criteria, or the message for an unparseable due instant.
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
-	 */
-	private function inboxCriteria(string $uid, string $scope, ListQuery $query): TaskInboxCriteria|string {
-		// The derived-overdue filter takes its clock instant from the one
-		// derivation class, so filter and projection cannot disagree.
-		$overdueAt = $this->overdueAt(overdue: $query->filters['overdue']);
-		$window = TaskInboxQueryReader::dueWindow(dueAfter: $query->filters['dueAfter'], dueBefore: $query->filters['dueBefore']);
-		if ($window['error'] !== null) {
-			return (string)$window['error'];
-		}
-
-		$audience = new TaskInboxAudience(uid: $uid, groupIds: $this->groupIds(uid: $uid), isAdmin: $this->isAdmin(uid: $uid), scope: $scope);
-		$due = new TaskInboxDueWindow(overdueAt: $overdueAt, dueAfter: $window['after'], dueBefore: $window['before']);
-
-		return new TaskInboxCriteria(audience: $audience, selection: TaskInboxQueryReader::selection(query: $query, due: $due));
-	}//end inboxCriteria()
 
 	/**
 	 * Several inbox totals in one request: `POST /api/flow-tasks/counts`.
@@ -397,120 +285,13 @@ class TaskController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function counts(): JSONResponse {
-		$entries = $this->request->getParam('counts');
-		if ($entries === null || $entries === []) {
-			return new JSONResponse(['results' => []]);
-		}
-
-		if ($this->isCountsList(entries: $entries) === false) {
-			return self::malformedCounts();
-		}
-
-		$uid = $this->uid();
-		if ($uid === null) {
-			return new JSONResponse(['error' => 'No session'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		return new JSONResponse(['results' => $this->countEach(uid: $uid, entries: $entries)]);
+		return $this->reads->counts(entries: $this->request->getParam('counts'), uid: $this->uid());
 	}//end counts()
 
-	/**
-	 * The 400 for a counts() body that is not a list of at most MAX_COUNTS entries.
-	 *
-	 * @return JSONResponse The refusal.
-	 */
-	private static function malformedCounts(): JSONResponse {
-		return new JSONResponse(
-			['error' => 'counts must be a list of at most ' . self::MAX_COUNTS . ' inbox queries'],
-			Http::STATUS_BAD_REQUEST
-		);
-	}//end malformedCounts()
 
-	/**
-	 * Whether a counts() body is a list of at most MAX_COUNTS entries.
-	 *
-	 * @param mixed $entries The `counts` parameter.
-	 *
-	 * @return bool True for a list within the limit.
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
-	 */
-	private function isCountsList(mixed $entries): bool {
-		return is_array($entries) === true
-			&& array_is_list($entries) === true
-			&& count($entries) <= self::MAX_COUNTS;
-	}//end isCountsList()
 
-	/**
-	 * The inbox total of every counts() entry, in order; identical entries
-	 * are counted once.
-	 *
-	 * @param string            $uid     The session user.
-	 * @param array<int, mixed> $entries The entries.
-	 *
-	 * @return array<int, array{count: int|null, error?: string}> One result per entry.
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
-	 */
-	private function countEach(string $uid, array $entries): array {
-		$known   = [];
-		$results = [];
-		foreach ($entries as $entry) {
-			$key = json_encode($entry);
-			$known[$key] ??= $this->inboxCount(uid: $uid, entry: $entry);
-			$results[]     = $known[$key];
-		}
 
-		return $results;
-	}//end countEach()
 
-	/**
-	 * The inbox total of one counts() entry.
-	 *
-	 * @param string $uid   The session user.
-	 * @param mixed  $entry The entry: the inbox query parameters.
-	 *
-	 * @return array{count: int|null, error?: string} The count, or null with the reason.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) TaskInboxRequest::fromParams() is the value object's named constructor (ADR-011 Rule 6).
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
-	 */
-	private function inboxCount(string $uid, mixed $entry): array {
-		if (is_array($entry) === false) {
-			return ['count' => null, 'error' => 'an entry is an object of inbox query parameters'];
-		}
-
-		try {
-			$request = TaskInboxRequest::fromParams(params: $entry);
-		} catch (ActionParameterTypeException $e) {
-			return ['count' => null, 'error' => $e->getMessage()];
-		}
-
-		$criteria = $this->inboxCriteria(uid: $uid, scope: $request->scope, query: $request->query);
-		if (is_string($criteria) === true) {
-			return ['count' => null, 'error' => $criteria];
-		}
-
-		return ['count' => $this->inbox->count(criteria: $criteria)];
-	}//end inboxCount()
-
-	/**
-	 * The clock instant of the derived-overdue filter, when `overdue` is true.
-	 *
-	 * @param string|null $overdue The parameter.
-	 *
-	 * @return DateTime|null The instant, or null for no overdue filter.
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
-	 */
-	private function overdueAt(?string $overdue): ?DateTime {
-		if (TaskInboxQueryReader::isTrue(value: $overdue) === false) {
-			return null;
-		}
-
-		return $this->temporal->now();
-	}//end overdueAt()
 
 	/**
 	 * One task, visibility-checked, with the form it presents.
@@ -543,22 +324,9 @@ class TaskController extends Controller {
 			return new JSONResponse(['error' => 'No such task'], Http::STATUS_NOT_FOUND);
 		}
 
-		return new JSONResponse($this->taskBody(task: $task));
+		return new JSONResponse($this->reads->taskBody(task: $task, caller: $this->uid()));
 	}//end show()
 
-	/**
-	 * One task as show() answers it: the inbox row with its form description.
-	 *
-	 * @param TaskInterface $task The task.
-	 *
-	 * @return array<string, mixed> The body.
-	 */
-	private function taskBody(TaskInterface $task): array {
-		return array_merge(
-			$this->inbox->enrich(task: $task, caller: $this->uid()),
-			$this->forms->describe(task: $task)
-		);
-	}//end taskBody()
 
 	/**
 	 * A task's audit trail, visibility-checked.
@@ -909,15 +677,11 @@ class TaskController extends Controller {
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-validation-failure-names-its-fields-and-completes-nothing
 	 */
 	private function refusalFor(Throwable $failure, ?string $uuid): JSONResponse {
-		if ($failure instanceof TaskFormRefusedException) {
-			return self::formRefusal(refused: $failure);
-		}
-
 		if ($failure instanceof TaskAccessDeniedException) {
 			return $this->accessRefusal(denied: $failure, uuid: $uuid);
 		}
 
-		$known = $this->knownRefusal(failure: $failure);
+		$known = $this->refusals->answer(failure: $failure);
 		if ($known !== null) {
 			return $known;
 		}
@@ -942,45 +706,7 @@ class TaskController extends Controller {
 		return new JSONResponse(['error' => 'The task operation failed. The details are in the server log.'], Http::STATUS_INTERNAL_SERVER_ERROR);
 	}//end unexpectedFailure()
 
-	/**
-	 * The form contract's refusal: the fields machine-readable next to the
-	 * message, and the kind, so a client can flag each field and tell an
-	 * undeclared key from a missing required input.
-	 *
-	 * @param TaskFormRefusedException $refused The refusal.
-	 *
-	 * @return JSONResponse The 400.
-	 */
-	private static function formRefusal(TaskFormRefusedException $refused): JSONResponse {
-		return new JSONResponse(
-			[
-				'error' => $refused->getMessage(),
-				'fields' => $refused->getFields(),
-				'kind' => $refused->getKind(),
-			],
-			Http::STATUS_BAD_REQUEST
-		);
-	}//end formRefusal()
 
-	/**
-	 * The response for a failure with a fixed status (REFUSAL_STATUS), or
-	 * null for one that is not listed there.
-	 *
-	 * @param Throwable $failure The failure.
-	 *
-	 * @return JSONResponse|null The refusal, or null.
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
-	 */
-	private function knownRefusal(Throwable $failure): ?JSONResponse {
-		foreach (self::REFUSAL_STATUS as $class => [$status, $message]) {
-			if ($failure instanceof $class) {
-				return new JSONResponse(['error' => $message ?? $failure->getMessage()], $status);
-			}
-		}
-
-		return null;
-	}//end knownRefusal()
 
 	/**
 	 * The response for an access denial: 404 when the caller may not even
@@ -994,27 +720,13 @@ class TaskController extends Controller {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
 	private function accessRefusal(TaskAccessDeniedException $denied, ?string $uuid): JSONResponse {
-		if ($uuid !== null && $this->mayReadUuid(uuid: $uuid) === false) {
+		if ($uuid !== null && $this->reads->mayRead(uuid: $uuid, uid: $this->uid()) === false) {
 			return new JSONResponse(['error' => 'No such task'], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(['error' => $denied->getMessage()], Http::STATUS_FORBIDDEN);
 	}//end accessRefusal()
 
-	/**
-	 * Whether the caller may read the task with this uuid, fail-closed.
-	 *
-	 * @param string $uuid The task uuid.
-	 *
-	 * @return boolean False when absent, invisible or undeterminable.
-	 */
-	private function mayReadUuid(string $uuid): bool {
-		try {
-			return $this->authorization->mayRead(task: $this->tasks->get(uuid: $uuid), uid: $this->uid());
-		} catch (Throwable) {
-			return false;
-		}
-	}//end mayReadUuid()
 
 	/**
 	 * The acting identity, or null without a session.
@@ -1030,44 +742,7 @@ class TaskController extends Controller {
 		return $user->getUID();
 	}//end uid()
 
-	/**
-	 * The caller's group ids — empty without a backend, which scopes.
-	 *
-	 * @param string $uid The caller.
-	 *
-	 * @return array<int, string> The group ids.
-	 */
-	private function groupIds(string $uid): array {
-		$user = $this->userSession->getUser();
-		if ($this->groupManager === null || $user === null || $user->getUID() !== $uid) {
-			return [];
-		}
 
-		try {
-			return $this->groupManager->getUserGroupIds($user);
-		} catch (Throwable) {
-			return [];
-		}
-	}//end groupIds()
-
-	/**
-	 * Whether the caller is an administrator — false without a backend.
-	 *
-	 * @param string $uid The caller.
-	 *
-	 * @return boolean True only when the backend affirms it.
-	 */
-	private function isAdmin(string $uid): bool {
-		if ($this->groupManager === null) {
-			return false;
-		}
-
-		try {
-			return $this->groupManager->isAdmin($uid);
-		} catch (Throwable) {
-			return false;
-		}
-	}//end isAdmin()
 
 	/**
 	 * The request body, the way the framework already parsed it.
