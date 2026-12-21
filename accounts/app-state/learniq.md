@@ -414,3 +414,8 @@
 - learniq#3546 (feature/perf-learniq-timetable-window-cb1 -> feature/performance, non-draft): LocalSessionTimetableSource::sessionsForCohorts adds startsAt lt <window end> to the query (start side left to callers: overlap rule). Timetabling unit tests 98 green, mutation-checked. Not measured live.
 - Setup in 30 s: bash ~/st/bin/composer-cloud.sh /home/user/learniq (absolute path), then vendor/bin/phpunit -c phpunit.xml --no-coverage tests/Unit/Timetabling.
 - Next: today/counts pass runs twice per request (lever a); lesson notes per cohort in timetable/mine.
+
+## 2026-12-21T13:42:17Z rn-2 (sonnet) app-learniq, goal 4
+- learniq#3545 (feature/sig-units-learniq-rn2-1221, non-draft): +3 units split: ReportSubjectGradeRows::rowsFor (mutation-checked), TodayCountFacts::insufficientPerYear (found an untested first-group-wins rule, test added, mutation-checked), CourseEvaluationAnswerService::openEntry (mutant on instrumentKind survived: existing test does not assert it). Stray branch feature/sig-units-learniq-rn2-1221b equals the same head, delete it.
+- Main reds seen: Hydra Gates (hydra-gates-ref pin lacks a path, workflow-sync #3524), Quality Report, Security composer (#3539). Not touched.
+- Next ccn-17 units: ContactHoursService::given, ParentMessages::row, FollowUpFacts::mentorTalksClosing, ExamFacts::resultsPerSitting.
