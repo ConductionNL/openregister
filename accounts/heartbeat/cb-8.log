@@ -50,3 +50,4 @@
 2026-12-21T16:26:36Z cb-8 start
 2026-12-21T16:27:15Z cb-8 end integriq-github-app-connection-1220 waiting on Ruben press, refreshed
 2026-12-21T16:53:32Z cb-8 end portal-boards-commonground-1220 READY portaliq#4886 (PtInvoices pdf · UBL open column)
+2026-12-21T17:02:12Z cb-8 end portal-boards-conduction-1220 measured: pageHeads not drawn on Tickets on a fresh install (no PR)
