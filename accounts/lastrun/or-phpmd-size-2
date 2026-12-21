@@ -1,1 +1,1 @@
-2026-12-21T15:49:59Z rn-8 openregister#16604 EmailLinkMapper TPM 13->0, TaskService TPM 11->0 (non-draft)
+2026-12-21T16:53:17Z rn-7 openregister#16607 (head 0504672f, non-draft, 2 pushes): CoreListenerRegistrar TPM 25->5, ClassAliasMap EC 50->ok, PartyService TMM 32->ok, FlowMessagingService TMM 33->24; size 4->0 on touched, none new
