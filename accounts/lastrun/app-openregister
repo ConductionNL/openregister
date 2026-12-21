@@ -1,1 +1,1 @@
-2026-12-21T00:53:51Z rn-8 #16526 merged (23 mail links); #16529 +23 links, gate 1430->1383; fix PR #16527 related-row text-column numeric compare
+2026-12-21T01:04:23Z rn-4 app-openregister jest-only: #16529 +3 commits, gate missing 1383->1374; PHPUnit run refused by auto mode, not retried
