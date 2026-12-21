@@ -41,6 +41,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Dto\DeletionAnalysis;
 use OCA\OpenRegister\Exception\ReferentialIntegrityException;
+use OCA\OpenRegister\Service\Object\RefusedDeletion;
 use OCA\OpenRegister\Dto\DeletionEffects;
 use OCA\OpenRegister\Service\Object\IntegrityCascadeControls;
 use OCA\OpenRegister\Service\Object\IntegrityRelationIndex;
@@ -569,6 +570,51 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 		$this->assertSame('DELETION_BLOCKED', $body['error']);
 		$this->assertSame($analysis->blockers, $body['blockers']);
 	}//end testThreeRestrictingOrdersGiveThreeNamedBlockers()
+
+	/**
+	 * Three restricting orders block the deletion, and the audit entry names the object that was NOT deleted, the blockers and the reason.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-deletion-blocked-by-restrict
+	 *
+	 * @return void
+	 */
+	public function testARestrictBlockIsAuditedOnTheObjectThatWasNotDeleted(): void {
+		$personSchema = $this->createTestSchema(1, 'person');
+		$orderSchema = $this->createTestSchema(
+			id: 2,
+			slug: 'order',
+			properties: ['assignee' => ['type' => 'string', '$ref' => '1', 'onDelete' => 'RESTRICT']]
+		);
+		$this->setupSchemas([$personSchema, $orderSchema]);
+		$this->objectMapper->method('findByRelation')->willReturn(
+			[
+				$this->createTestObject('order-1', '2', ['assignee' => 'person-1']),
+				$this->createTestObject('order-2', '2', ['assignee' => 'person-1']),
+				$this->createTestObject('order-3', '2', ['assignee' => 'person-1']),
+			]
+		);
+		$analysis = $this->service->canDelete($this->createTestObject('person-1', '1'));
+		$this->assertFalse($analysis->deletable);
+
+		$recorded = null;
+		$this->auditTrailMapper->expects($this->once())->method('recordIntegrityAction')->willReturnCallback(
+			static function (IntegrityAuditEntry $entry) use (&$recorded): AuditTrail {
+				$recorded = $entry;
+
+				return new AuditTrail();
+			}
+		);
+
+		$this->service->logRestrictBlock(new RefusedDeletion(objectUuid: 'person-1', schemaId: '1', userId: 'admin'), $analysis);
+
+		$this->assertSame('referential_integrity.restrict_blocked', $recorded->action);
+		$this->assertSame('person-1', $recorded->objectUuid);
+		$changed = $recorded->changed;
+		$this->assertSame(3, $changed['blockerCount']);
+		$this->assertSame('2', (string)$changed['blockerSchema']);
+		$this->assertSame('assignee', $changed['blockerProperty']);
+		$this->assertSame('RESTRICT constraint prevents deletion', $changed['reason']);
+	}//end testARestrictBlockIsAuditedOnTheObjectThatWasNotDeleted()
 
 	/**
 	 * A self-referencing category tree cascades all the way down, and a child that
