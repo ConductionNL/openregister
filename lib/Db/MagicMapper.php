@@ -7311,46 +7311,15 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array<string, mixed>|null The row, or null when it is gone/unreadable.
 	 */
 	private function fetchMagicRowById(MagicCrossTableHit $hit): ?array {
-		$tableName = $hit->tableName;
-		$id        = $hit->id;
-		$idCol = self::METADATA_PREFIX . 'id';
-		$deletedCol = self::METADATA_PREFIX . 'deleted';
-
 		try {
-			// NOTE: Use the unprefixed name because QueryBuilder adds the prefix.
-			$fetchQb = $this->db->getQueryBuilder();
-			$fetchQb->select('*')->from($tableName);
-			$fetchQb->where(
-				$fetchQb->expr()->eq(
-					$idCol,
-					$fetchQb->createNamedParameter($id, IQueryBuilder::PARAM_INT)
-				)
-			);
-
-			// Exclude deleted unless requested — the locate phase already applied this,
-			// re-applying it keeps the semantics exact under concurrent soft deletes.
-			if ($hit->includeDeleted === false) {
-				$fetchQb->andWhere($fetchQb->expr()->isNull($deletedCol));
-			}
-
-			$fetchQb->setMaxResults(1);
-
-			$fetchResult = $fetchQb->executeQuery();
-			$row = $fetchResult->fetch();
-			$fetchResult->closeCursor();
+			$row = $this->readMagicRowById(hit: $hit);
 		} catch (\Exception $e) {
 			$this->logger->debug(
 				message: '[MagicMapper] findAcrossAllMagicTables: Error fetching row',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'table' => $tableName,
-					'error' => $e->getMessage(),
-				]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $hit->tableName, 'error' => $e->getMessage()]
 			);
-
 			return null;
-		}//end try
+		}
 
 		if ($row === false || $row === null) {
 			return null;
@@ -7358,6 +7327,32 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $row;
 	}//end fetchMagicRowById()
+
+	/**
+	 * Read the row of a located hit by its `_id` primary key, excluding soft-deleted rows unless the hit asks for them.
+	 *
+	 * The locate phase already applied the deleted filter; re-applying it keeps the semantics exact under
+	 * concurrent soft deletes. The unprefixed table name is used because QueryBuilder adds the prefix.
+	 *
+	 * @param MagicCrossTableHit $hit The located hit.
+	 *
+	 * @return array<string, mixed>|false|null The row, or false when none.
+	 */
+	private function readMagicRowById(MagicCrossTableHit $hit): array|false|null {
+		$fetchQb = $this->db->getQueryBuilder();
+		$fetchQb->select('*')->from($hit->tableName);
+		$fetchQb->where($fetchQb->expr()->eq(self::METADATA_PREFIX . 'id', $fetchQb->createNamedParameter($hit->id, IQueryBuilder::PARAM_INT)));
+		if ($hit->includeDeleted === false) {
+			$fetchQb->andWhere($fetchQb->expr()->isNull(self::METADATA_PREFIX . 'deleted'));
+		}
+
+		$fetchQb->setMaxResults(1);
+
+		$fetchResult = $fetchQb->executeQuery();
+		$row         = $fetchResult->fetch();
+		$fetchResult->closeCursor();
+		return $row;
+	}//end readMagicRowById()
 
 	/**
 	 * Find multiple objects by UUIDs across ALL magic tables.
