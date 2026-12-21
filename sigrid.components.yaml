@@ -3803,6 +3803,7 @@ components:
       - ".*/lib/Notifications/Controller/Support/ObjectNote[.]php"
       - ".*/lib/Notifications/Controller/Support/ObjectWatchersControllerServices[.]php"
       - ".*/lib/Notifications/Controller/Support/QueryText[.]php"
+      - ".*/lib/Notifications/Controller/Support/ScheduledReportFailures[.]php"
       - ".*/lib/Notifications/Controller/Support/ScheduledReportsControllerServices[.]php"
       - ".*/lib/Notifications/Controller/Support/TimelineAdminControllerServices[.]php"
       - ".*/lib/Notifications/Controller/Support/TimelineEntriesControllerServices[.]php"

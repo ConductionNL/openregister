@@ -7580,6 +7580,8 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Controller/Support/QueryText[.]php$'
         - type: directory
+          value: 'lib/Notifications/Controller/Support/ScheduledReportFailures[.]php$'
+        - type: directory
           value: 'lib/Notifications/Controller/Support/ScheduledReportsControllerServices[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/TimelineAdminControllerServices[.]php$'
