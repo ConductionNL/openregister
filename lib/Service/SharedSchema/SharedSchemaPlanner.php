@@ -65,19 +65,41 @@ final class SharedSchemaPlanner {
 			return null;
 		}
 
-		$slug       = strtolower((string)$entity->getSlug());
-		$configured = $this->configuredSchemas(run: $run, use: $use);
-		$candidates = array_map(static fn (array $schemas) => ($schemas[$slug] ?? null), $configured);
-		$scope      = [
+		$scope               = self::scopeOf(run: $run, use: $use);
+		$scope['candidates'] = self::bySlug(configured: $this->configuredSchemas(run: $run, use: $use), slug: strtolower((string)$entity->getSlug()));
+		$scope['content']    = $entity->jsonSerialize();
+
+		return $this->planEntry(entity: $entity, scope: $scope);
+	}//end plan()
+
+	/**
+	 * The schema id, its registers, every register and the --keep overrides a plan entry reads.
+	 *
+	 * @param SharedSchemaPlanRun $run The registers and the overrides.
+	 * @param SharedSchemaUse     $use The shared schema id and the registers referencing it.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function scopeOf(SharedSchemaPlanRun $run, SharedSchemaUse $use): array {
+		return [
 			'schemaId'    => $use->schemaId,
 			'registerIds' => $use->registerIds,
 			'registers'   => $run->registers,
 			'keep'        => $run->keep,
-			'candidates'  => $candidates,
-			'content'     => $entity->jsonSerialize(),
 		];
-		return $this->planEntry(entity: $entity, scope: $scope);
-	}//end plan()
+	}//end scopeOf()
+
+	/**
+	 * Per register, its own configured definition of the shared schema's slug, or null.
+	 *
+	 * @param array<int, array<string, mixed>> $configured The configured schemas per register, by slug.
+	 * @param string                           $slug       The shared schema's slug, lowercased.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private static function bySlug(array $configured, string $slug): array {
+		return array_map(static fn (array $schemas) => ($schemas[$slug] ?? null), $configured);
+	}//end bySlug()
 
 	/**
 	 * Load a schema by id, or null when it no longer exists.
@@ -106,12 +128,8 @@ final class SharedSchemaPlanner {
 	 */
 	private function planEntry(Schema $entity, array $scope): array {
 		$schemaId = $scope['schemaId'];
-		$rules    = $this->ownership->attribution;
-		$verdict  = $rules->classify(candidates: $scope['candidates'], entity: $scope['content']);
-		$owner    = $rules->resolveOwner(
-			verdict: $verdict,
-			candidates: new OwnerCandidates(schemaId: $schemaId, registerIds: $scope['registerIds'], keep: $scope['keep'])
-		);
+		$verdict  = $this->ownership->attribution->classify(candidates: $scope['candidates'], entity: $scope['content']);
+		$owner    = $this->ownerOf(verdict: $verdict, scope: $scope);
 
 		$shared = ['schemaId' => $schemaId, 'owner' => $owner['owner'], 'candidates' => $scope['candidates'], 'content' => $scope['content']];
 
@@ -126,6 +144,21 @@ final class SharedSchemaPlanner {
 			'splits'      => $this->planSplits(shared: $shared, registers: $scope['registers']),
 		];
 	}//end planEntry()
+
+	/**
+	 * The owner the attribution resolves from the verdict and the --keep overrides.
+	 *
+	 * @param array<string, mixed> $verdict The classification.
+	 * @param array<string, mixed> $scope   The schema id, its registers and the overrides.
+	 *
+	 * @return array{owner: int|null, source: string}
+	 */
+	private function ownerOf(array $verdict, array $scope): array {
+		return $this->ownership->attribution->resolveOwner(
+			verdict: $verdict,
+			candidates: new OwnerCandidates(schemaId: $scope['schemaId'], registerIds: $scope['registerIds'], keep: $scope['keep'])
+		);
+	}//end ownerOf()
 
 	/**
 	 * Each sharing register's configured schemas, keyed by slug; empty for a register that is gone.
@@ -182,6 +215,7 @@ final class SharedSchemaPlanner {
 		$registerId = (int)$register->getId();
 		$definition = $shared['candidates'][$registerId];
 		$bare       = $this->store->migrator->tableNameFor(registerId: $registerId, schemaId: $shared['schemaId']);
+		$columns    = new SplitTableColumns(table: $bare, definition: $definition, content: $shared['content']);
 
 		return [
 			'registerSlug' => (string)$register->getSlug(),
@@ -190,9 +224,7 @@ final class SharedSchemaPlanner {
 			'definition'   => $definition,
 			'table'        => $bare,
 			'rows'         => $this->store->migrator->countRows(table: $bare),
-			'unmapped'     => $this->store->migrator->planUnmapped(
-				split: new SplitTableColumns(table: $bare, definition: $definition, content: $shared['content'])
-			),
+			'unmapped'     => $this->store->migrator->planUnmapped(split: $columns),
 		];
 	}//end planSplit()
 

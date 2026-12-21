@@ -209,8 +209,7 @@ class SharedSchemaDedupeService implements SharedSchemaDedupeServiceInterface {
 
 		$this->store->db->beginTransaction();
 		try {
-			$outcome = $this->writer->split(run: $run, split: $split);
-			$this->logSplit(run: $run, rows: $outcome['rows']);
+			$outcome = $this->splitAndLog(run: $run, split: $split);
 			$this->store->db->commit();
 		} catch (Throwable $e) {
 			$this->store->db->rollBack();
@@ -219,6 +218,21 @@ class SharedSchemaDedupeService implements SharedSchemaDedupeServiceInterface {
 
 		return $outcome;
 	}//end applyRun()
+
+	/**
+	 * Carry out the split and log it.
+	 *
+	 * @param SchemaSplitRun       $run   The split run.
+	 * @param array<string, mixed> $split The plan's split for the target register.
+	 *
+	 * @return array{newSchemaId: int, rows: int, unmapped: list<string>, backup: string} The outcome.
+	 */
+	private function splitAndLog(SchemaSplitRun $run, array $split): array {
+		$outcome = $this->writer->split(run: $run, split: $split);
+		$this->logSplit(run: $run, rows: $outcome['rows']);
+
+		return $outcome;
+	}//end splitAndLog()
 
 	/**
 	 * The split planned for the target register, refused when it is not in the plan or the owner is unknown.
