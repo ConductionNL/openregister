@@ -11,17 +11,16 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\RedactionPolicy;
 
-use OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyImporter;
+use OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyRule;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyImporter
- * @uses   \OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyRule
+ * @covers \OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyRule
  */
 final class FilinqPolicyImporterHelpersTest extends TestCase {
 
 	/**
-	 * Invoke a private static helper.
+	 * Invoke a private helper of the rule shaper split off FilinqPolicyImporter.
 	 *
 	 * @param string $method The method
 	 * @param array  $args   The arguments
@@ -29,7 +28,7 @@ final class FilinqPolicyImporterHelpersTest extends TestCase {
 	 * @return mixed
 	 */
 	private static function call(string $method, array $args): mixed {
-		return (new \ReflectionMethod(FilinqPolicyImporter::class, $method))->invokeArgs(null, $args);
+		return (new \ReflectionMethod(FilinqPolicyRule::class, $method))->invokeArgs(new FilinqPolicyRule(), $args);
 	}//end call()
 
 	/**
@@ -59,7 +58,7 @@ final class FilinqPolicyImporterHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonStringUuidIsNone(): void {
-		$this->assertSame('', self::call('uuidOf', [['@self' => ['id' => 12]]]));
-		$this->assertSame('u-1', self::call('uuidOf', [['id' => 'u-1']]));
+		$this->assertSame('', self::call('sourceOf', [['@self' => ['id' => 12]]]));
+		$this->assertSame('u-1', self::call('sourceOf', [['id' => 'u-1']]));
 	}//end testANonStringUuidIsNone()
 }//end class
