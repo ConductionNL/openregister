@@ -216,6 +216,7 @@ class TalkLinkServiceRefactorGoldenTestComment extends TalkLinkServiceRefactorGo
  * @uses \OCA\OpenRegister\Service\TalkLink\RoomPickerRun
  * @uses \OCA\OpenRegister\Service\TalkLink\RoomRefreshRun
  * @uses \OCA\OpenRegister\Service\TalkLink\TalkGateway
+ * @uses \OCA\OpenRegister\Service\TalkLink\TalkInvitations
  * @uses \OCA\OpenRegister\Service\TalkLink\TalkLinkFactory
  * @uses \OCA\OpenRegister\Service\TalkLink\TalkRoomFields
  * @uses \OCA\OpenRegister\Service\TalkLink\TalkSession
