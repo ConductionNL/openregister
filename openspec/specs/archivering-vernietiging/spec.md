@@ -416,6 +416,7 @@ Objects under legal hold MUST be exempt from all destruction processes, regardle
 - **WHEN** the archivist approves the destruction list
 - **THEN** `zaak-456` MUST be automatically excluded from destruction
 - **AND** the archivist MUST be notified that 1 object was excluded due to legal hold
+- @e2e exclude {the hold is re-checked and the archivists notified by the destruction background job, with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\BackgroundJob\DestructionListRunBehaviourTest::testHeldObjectIsNeitherAuditedNorDeletedAndArchivistsAreNotified}
 
 #### Scenario: Release legal hold
 - **GIVEN** object `zaak-456` has an active legal hold
