@@ -386,7 +386,7 @@ class TaskAuthorizationServiceTest extends TestCase {
 	 */
 	public function testAKindRefusesTheSameCallers(): void {
 		$service = new TaskAuthorizationService(groupManager: $this->emptyGroupBackend());
-		$verbs   = ['offer', 'claim', 'unclaim', 'assign', 'reassign', 'delegate', 'resolve', 'complete', 'cancel', 'checklist', 'edit'];
+		$verbs = ['offer', 'claim', 'unclaim', 'assign', 'reassign', 'delegate', 'resolve', 'complete', 'cancel', 'checklist', 'edit'];
 
 		$decisions = [];
 		foreach ([null, 'callback'] as $kind) {
@@ -424,7 +424,7 @@ class TaskAuthorizationServiceTest extends TestCase {
 	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-a-decision-action-confers-no-authority
 	 */
 	public function testARemovedPoolMemberIsRefusedTheDecision(): void {
-		$member  = true;
+		$member = true;
 		$manager = $this->createMock(IGroupManager::class);
 		$manager->method('isAdmin')->willReturn(false);
 		$manager->method('groupExists')->willReturn(true);
@@ -442,7 +442,7 @@ class TaskAuthorizationServiceTest extends TestCase {
 		$task->setCandidateGroups(['reviewers']);
 		$service->assertMay(act: new TaskAct(verb: 'claim', actor: 'greta'), task: $task);
 
-		$member  = false;
+		$member = false;
 		$refused = [];
 		foreach (['complete', 'claim'] as $verb) {
 			try {

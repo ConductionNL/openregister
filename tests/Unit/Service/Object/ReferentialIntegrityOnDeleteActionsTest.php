@@ -897,12 +897,12 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 	 */
 	public function testAChainCascadeAuditsEveryLevelAgainstTheRootTrigger(): void {
 		$personSchema = $this->createTestSchema(1, 'person');
-		$orderSchema  = $this->createTestSchema(
+		$orderSchema = $this->createTestSchema(
 			id: 2,
 			slug: 'order',
 			properties: ['assignee' => ['type' => 'string', '$ref' => '1', 'onDelete' => 'CASCADE']]
 		);
-		$lineSchema   = $this->createTestSchema(
+		$lineSchema = $this->createTestSchema(
 			id: 3,
 			slug: 'order-line',
 			properties: ['order' => ['type' => 'string', '$ref' => '2', 'onDelete' => 'CASCADE']]
@@ -910,9 +910,9 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 		$this->setupSchemas([$personSchema, $orderSchema, $lineSchema]);
 
 		$person = $this->createTestObject('person-1', '1');
-		$order  = $this->createTestObject('order-1', '2', ['assignee' => 'person-1']);
-		$lineA  = $this->createTestObject('line-1', '3', ['order' => 'order-1']);
-		$lineB  = $this->createTestObject('line-2', '3', ['order' => 'order-1']);
+		$order = $this->createTestObject('order-1', '2', ['assignee' => 'person-1']);
+		$lineA = $this->createTestObject('line-1', '3', ['order' => 'order-1']);
+		$lineB = $this->createTestObject('line-2', '3', ['order' => 'order-1']);
 		$this->objectMapper->method('findByRelation')->willReturnCallback(
 			static fn (string $search): array => ['person-1' => [$order], 'order-1' => [$lineA, $lineB]][$search] ?? []
 		);
@@ -1041,7 +1041,7 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 	 */
 	public function testACascadeSkipsAnAlreadySoftDeletedDependent(): void {
 		$personSchema = $this->createTestSchema(1, 'person');
-		$orderSchema  = $this->createTestSchema(
+		$orderSchema = $this->createTestSchema(
 			id: 2,
 			slug: 'order',
 			properties: [

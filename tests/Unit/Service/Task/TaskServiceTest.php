@@ -741,7 +741,7 @@ class TaskServiceTest extends TestCase {
 				}
 			);
 
-			$claimed   = $this->service()->claim(uuid: 't-7', actor: 'bob');
+			$claimed = $this->service()->claim(uuid: 't-7', actor: 'bob');
 			$afterClaim = [$claimed->getState(), $claimed->getAssignee()];
 			$completed = $this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'approved'), actor: 'bob');
 			$results[] = [

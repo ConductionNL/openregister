@@ -79,7 +79,7 @@ final class NotificationTriggerMatcherTypeAwareTest extends TestCase {
 	public function testTwoOutcomesOnOneStateAreSeparatelyAddressable(): void {
 		$rules = [
 			'onComplete' => ['type' => 'transition', 'action' => 'complete'],
-			'onReject'   => ['type' => 'transition', 'action' => 'reject'],
+			'onReject' => ['type' => 'transition', 'action' => 'reject'],
 		];
 
 		$fired = [];
