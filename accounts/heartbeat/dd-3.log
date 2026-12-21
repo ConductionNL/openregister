@@ -8,3 +8,4 @@
 2026-12-21T09:29:12Z dd-3 end env-portal-match-1220 waiting on portaliq#4826 CI (runner backlog) + release
 2026-12-21T09:30:15Z dd-3 end perf-opencatalogi items 1/4 PR none
 2026-12-21T09:37:45Z dd-3 end cov-portaliq-a-m scenarios:85->72 portaliq#4870
+2026-12-21T09:41:15Z dd-3 end cov-portaliq-a-m scenarios:72->70 (same PR #4870)
