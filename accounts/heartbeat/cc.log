@@ -2037,3 +2037,6 @@
 2026-12-21T07:10:15Z cc-6 end perf-openregister nothing open
 2026-12-21T07:12:35Z cc-6 end app-launchpad green:yes scenarios:n/a perf:0 sig:1 unit
 - 2026-12-21T07:12:35Z cc-6 run-end 20m reason:other: context/effort budget spent after one SIG unit; app-launchpad, perf-openregister (nothing open) lanes:perf-openregister,app-launchpad
+2026-12-21T08:34:58Z cc-1 start
+2026-12-21T08:37:12Z cc-1 end app-portaliq green:yes scenarios:n/a perf:0 sig:0 unblocked #4860, withdrew #4756 #4824
+- 2026-12-21T08:37:12Z cc-1 run-end 14m reason:other: session effort budget spent after conflict unblock (no coverage batch started); lanes:app-portaliq
