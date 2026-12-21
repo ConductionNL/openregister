@@ -620,3 +620,7 @@
 
 ## 2026-12-21T04:01:51Z rn-5 (sonnet), app-dossiq
 - Goal 1: main's only red is still 'Install packages on a clean instance' (dossiq#10157 open, non-draft, mergeable; its last red is the scoring latency budget 705 vs 690 ms). Two ways to close it: a speed pass on ScoringSheet::score measured on a stack (reads: scorableSubmissions, criteriaOf, case, formulaRecord, evaluationsBy, then saveObject + submit patch), or a budget exception in tests/performance/budget.json (the repo's own convention, e442d242), which is raising a threshold and so needs Ruben's say. I did neither: no stack in this run and no figure to measure against. Nothing else worked; no PR opened.
+
+## 2026-12-21T04:04:09Z cc-5 (sonnet), app-dossiq
+- Read ScoringSheet::score for goal 1 (#10157 latency miss). Per first-time score: scorableSubmissions, criteriaOf, fetchCaseById (twice when the case names no formula), formulaRecord, evaluationsBy, saveObject, patch to submit. No read is redundant by inspection; the only cut is dropping the separate submit patch, which OpenRegister's create refusal of non-draft states forbids. Needs a measured stack run; no change made, no PR opened.
+- Next owner: build the stack, time the scoring POST before and after caching the formula case between formulaCase() and valuesFor, or take refactor units (ChannelIntake::openCase/write, RoutedFilesFiling::fileOn, CaseTypeIntake::changesFor).

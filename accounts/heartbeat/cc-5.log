@@ -19,3 +19,5 @@
 2026-12-21T03:17:51Z cc-5 end app-pipelinq green:yes scenarios:none perf:0 sig:4 units (#5447)
 - 2026-12-21T03:17:51Z cc-5 run-end 20m reason:other: wall clock shows ~10m (sandbox clock slow vs work); one SIG batch done, tool/context budget used lanes:launchpad-main-green-moremenu-1221,app-pipelinq
 2026-12-21T04:03:10Z cc-5 start
+2026-12-21T04:04:09Z cc-5 end app-dossiq no code change, goal 1 needs a measured stack
+- 2026-12-21T04:04:09Z cc-5 run-end 14m reason:other: only open goal needs a measured stack run, not available; no safe unmeasured change lanes:app-dossiq
