@@ -367,3 +367,7 @@
 
 ## 2026-12-21T04:54:57Z rn-4 (sonnet), app-keepiq, measurement only
 - Main b3fa8a46 all checks success (41 success, 17 skipped); only dependabot #2285/#2133 open, none conflicting. Goals 2-4: nothing small left (browser scenarios + drift per earlier notes). No push to keepiq.
+
+## 2026-12-21T06:29:38Z cc-6 (sonnet), app-keepiq, goal 1
+- Main b3fa8a46 green. Promotion PR keepiq#2360 (feature/refactoring -> main) was red: PHPUnit (6 errors + 1 failure + 68 risky) and Hydra gate 16 (4 methods without @spec). Pushed dcf51646e to feature/refactoring: tests follow the refactored signatures (findByOwner/countByOwner take SecretListFilter, writeCopyBlobs takes CopyBlobWrite, revokeSuite takes SuiteRevocation), UsesClass attributes on 33 test classes (risky list reproduced locally with pcov), @spec on 4 methods. Local: full Unit suite 7284 ok with pcov (0 risky after the fix), the 5 DB-backed tests green on an installed NC (sqlite), gate 16 count=0.
+- Next owner: check CI of #2360 on dcf51646e (pgsql/mysql legs, Quality Report). Goals 2-4: nothing small left. Stack trick: set apps_paths with apps-extra FIRST in config.php, else /opt/nextcloud-35/apps/keepiq is loaded; run occ upgrade after enabling.
