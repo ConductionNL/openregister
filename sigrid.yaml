@@ -256,6 +256,8 @@ components:
       - ".*/lib/Controller/Support/DerivedLineage[.]php"
       - ".*/lib/Controller/Support/DestroyedTombstones[.]php"
       - ".*/lib/Controller/Support/DraftKeysOnList[.]php"
+      - ".*/lib/Controller/Support/DraftPreviewLink[.]php"
+      - ".*/lib/Controller/Support/DraftPromotion[.]php"
       - ".*/lib/Controller/Support/DraftTarget[.]php"
       - ".*/lib/Controller/Support/DraftVersionRead[.]php"
       - ".*/lib/Controller/Support/DsarCasePlatform[.]php"
