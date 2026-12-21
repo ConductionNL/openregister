@@ -3376,12 +3376,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			}
 
 			$quotedCol = $this->quoteIdentifier(name: $columnName, isPostgres: $arm->isPostgres);
-			if (isset($tableColumns[strtolower($columnName)]) === true) {
-				$selectColumns[] = $arm->castAsText(column: $quotedCol);
-				continue;
-			}
-
-			$selectColumns[] = $arm->nullAs(column: $quotedCol);
+			$present         = isset($tableColumns[strtolower($columnName)]) === true;
+			$selectColumns[] = $present === true ? $arm->castAsText(column: $quotedCol) : $arm->nullAs(column: $quotedCol);
 		}
 
 		return $selectColumns;
