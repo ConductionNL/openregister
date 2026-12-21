@@ -81,10 +81,7 @@ class MappingExtension extends AbstractExtension {
 			new TwigFunction(name: 'createSlug', callable: [MappingRuntime::class, 'createSlug']),
 			new TwigFunction(name: 'b64enc', callable: [MappingRuntime::class, 'b64enc']),
 			new TwigFunction(name: 'b64dec', callable: [MappingRuntime::class, 'b64dec']),
-			// Returns its argument. A rule that is one function call keeps its
-			// native value, so `{{ structured(expr) }}` asks for any expression's
-			// list, object, number or boolean instead of its text.
-			new TwigFunction(name: 'structured', callable: static fn (mixed $value): mixed => $value),
+			new TwigFunction(name: 'structured', callable: [MappingRuntime::class, 'structured']),
 		];
 	}//end getFunctions()
 }//end class
