@@ -9,15 +9,12 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Controller\SearchTrailController;
-use OCA\OpenRegister\Db\SearchTrailMapper;
+use OCA\OpenRegister\Controller\Support\SearchTrailPages;
+use OCA\OpenRegister\Controller\Support\SearchTrailQueryParams;
 use OCA\OpenRegister\Service\SearchTrailService;
-use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
-use OCA\OpenRegister\Tests\Unit\Controller\Support\SearchTrailControllerFactory;
 
 /**
  * Golden test for SearchTrailController::extractRequestParameters().
@@ -74,17 +71,8 @@ class SearchTrailControllerRequestParametersGoldenTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 
-		$controller = SearchTrailControllerFactory::create(
-			'openregister',
-			$request,
-			$this->createMock(SearchTrailService::class),
-			$this->createMock(SearchTrailMapper::class),
-			$this->createMock(IUserSession::class),
-			$this->createMock(IGroupManager::class)
-		);
-
-		$method = new ReflectionMethod(SearchTrailController::class, 'extractRequestParameters');
-		$result = $method->invoke($controller);
+		$pages  = new SearchTrailPages($request, new SearchTrailQueryParams($request), $this->createMock(SearchTrailService::class));
+		$result = $pages->extractRequestParameters();
 		foreach (['from', 'to'] as $key) {
 			if ($result[$key] instanceof DateTime) {
 				$result[$key] = 'DateTime ' . $result[$key]->format(DATE_ATOM);

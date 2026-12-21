@@ -384,6 +384,8 @@ components:
       - ".*/lib/Controller/Support/SchemasControllerServices[.]php"
       - ".*/lib/Controller/Support/ScopeCaller[.]php"
       - ".*/lib/Controller/Support/ScopesControllerServices[.]php"
+      - ".*/lib/Controller/Support/SearchTrailDeletions[.]php"
+      - ".*/lib/Controller/Support/SearchTrailPages[.]php"
       - ".*/lib/Controller/Support/SentWrite[.]php"
       - ".*/lib/Controller/Support/SettingsControllerServices[.]php"
       - ".*/lib/Controller/Support/SettingsRuntime[.]php"

@@ -14,10 +14,12 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\SearchTrailControllerFactory;
 use OCA\OpenRegister\Controller\Support\ResultWindow;
 use OCA\OpenRegister\Controller\Support\SearchTrailExportFile;
+use OCA\OpenRegister\Controller\Support\SearchTrailPages;
+use OCA\OpenRegister\Controller\Support\SearchTrailQueryParams;
+use OCA\OpenRegister\Service\SearchTrailServiceInterface;
 
 class SearchTrailControllerDeepTest extends TestCase {
 	private SearchTrailController $controller;
@@ -149,12 +151,8 @@ class SearchTrailControllerDeepTest extends TestCase {
 	}
 
 	public function testPaginateWithOffsetAndPage(): void {
-		$ref = new ReflectionClass(SearchTrailController::class);
-		$method = $ref->getMethod('paginate');
-		$method->setAccessible(true);
-
 		$results = range(1, 5);
-		$result = $method->invoke($this->controller, $results, new ResultWindow(100, 10, 0, 3));
+		$result = $this->pages()->paginate($results, new ResultWindow(100, 10, 0, 3));
 
 		$this->assertEquals(3, $result['page']);
 		$this->assertEquals(10, $result['pages']);
@@ -170,15 +168,19 @@ class SearchTrailControllerDeepTest extends TestCase {
 			'_order' => 'ASC',
 		]);
 
-		$ref = new ReflectionClass(SearchTrailController::class);
-		$method = $ref->getMethod('extractRequestParameters');
-		$method->setAccessible(true);
-
-		$params = $method->invoke($this->controller);
+		$params = $this->pages()->extractRequestParameters();
 
 		$this->assertEquals(5, $params['limit']);
 		$this->assertEquals(2, $params['page']);
 		$this->assertInstanceOf(\DateTime::class, $params['from']);
 		$this->assertInstanceOf(\DateTime::class, $params['to']);
+	}
+
+	private function pages(): SearchTrailPages {
+		return new SearchTrailPages(
+			$this->request,
+			new SearchTrailQueryParams($this->request),
+			$this->createMock(SearchTrailServiceInterface::class)
+		);
 	}
 }
