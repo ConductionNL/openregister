@@ -47,6 +47,8 @@ final class ContactLinkRows {
 	 * @param LinkSessionRuntime         $runtime           User session and logger.
 	 * @param IURLGenerator              $urlGenerator      Builds the Contacts deep-link.
 	 * @param ContactCardReader          $cards             Reads phone, organisation and avatar of a vCard.
+	 *
+	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
 	public function __construct(
 		private readonly ContactLinkMapperInterface $contactLinkMapper,
@@ -66,6 +68,8 @@ final class ContactLinkRows {
 	 * @param DateTime    $now  The listing time.
 	 *
 	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
 	public function row(ContactLink $link, DateTime $now): array {
 		$row = $link->jsonSerialize();
@@ -221,6 +225,8 @@ final class ContactLinkRows {
 	 * @param ContactLink $link The link row.
 	 *
 	 * @return ContactCardRef|null
+	 *
+	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
 	public function cardRefOf(ContactLink $link): ?ContactCardRef {
 		$addressbookId = $link->getAddressbookId();
@@ -239,6 +245,8 @@ final class ContactLinkRows {
 	 * @param string|null         $contactUid The vCard UID, for the avatar fallback route.
 	 *
 	 * @return array{phone: string|null, org: string|null, avatarUrl: string|null} The fields.
+	 *
+	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
 	public function extractVcardFields(?ContactCardRef $card, ?string $contactUid): array {
 		return $this->cards->fields(card: $card, contactUid: $contactUid);

@@ -41,6 +41,8 @@ final class ContactCardCreation {
 	 *
 	 * @param CardDavBackend     $cardDavBackend Lists the user's addressbooks.
 	 * @param LinkSessionRuntime $runtime        User session and logger.
+	 *
+	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
 	public function __construct(
 		private readonly CardDavBackend $cardDavBackend,
@@ -54,6 +56,8 @@ final class ContactCardCreation {
 	 * @return array The addressbook.
 	 *
 	 * @throws Exception When the user has none.
+	 *
+	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
 	public function requireUserAddressbook(): array {
 		$addressbook = $this->findUserAddressbook();
@@ -96,6 +100,8 @@ final class ContactCardCreation {
 	 * @param array $data The caller's contact data.
 	 *
 	 * @return array{displayName: mixed, email: mixed, phone: mixed, org: mixed}
+	 *
+	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
 	public function newContactFields(array $data): array {
 		return [
@@ -113,6 +119,8 @@ final class ContactCardCreation {
 	 * @param array<string,mixed> $contact   uid, displayName, email, phone and org.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
 	public function newCardData(ContactPlacement $placement, array $contact): string {
 		$lines = [

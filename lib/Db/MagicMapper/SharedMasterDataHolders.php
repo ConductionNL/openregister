@@ -48,6 +48,8 @@ final class SharedMasterDataHolders {
 	 *
 	 * @param ContainerInterface $container Hands out the shared master data resolver lazily.
 	 * @param LoggerInterface    $logger    Logs a resolver that is unavailable.
+	 *
+	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -62,6 +64,8 @@ final class SharedMasterDataHolders {
 	 * @param OrganisationScopeTable $table    The table being read.
 	 *
 	 * @return array<int, string> The organisation UUIDs, without duplicates.
+	 *
+	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	public function widen(array $orgUuids, OrganisationScopeTable $table): array {
 		$sharedHolders = $this->holders(table: $table, consumerOrgUuids: $orgUuids);

@@ -28,6 +28,8 @@ use UnexpectedValueException;
 
 /**
  * One class alias map file, read for ClassAliasMap.
+ *
+ * @spec exclude Reads the class alias map for the autoloader plumbing; no behaviour of its own.
  */
 final class ClassAliasMapFile {
 
@@ -35,6 +37,8 @@ final class ClassAliasMapFile {
 	 * Constructor.
 	 *
 	 * @param string $path The JSON map file.
+	 *
+	 * @spec exclude Reads the class alias map for the autoloader plumbing; no behaviour of its own.
 	 */
 	public function __construct(
 		private readonly string $path,
@@ -47,6 +51,8 @@ final class ClassAliasMapFile {
 	 * @return array<string, array{class: string, eager: bool, service: bool}>
 	 *
 	 * @throws UnexpectedValueException When the file is not a valid map.
+	 *
+	 * @spec exclude Reads the class alias map for the autoloader plumbing; no behaviour of its own.
 	 */
 	public function entries(): array {
 		if (is_file($this->path) === false) {
@@ -70,6 +76,8 @@ final class ClassAliasMapFile {
 	 * @param string $compiledPath The generated PHP file.
 	 *
 	 * @return array<string, array{class: string, eager: bool, service: bool}>|null Null when absent or stale.
+	 *
+	 * @spec exclude Reads the class alias map for the autoloader plumbing; no behaviour of its own.
 	 */
 	public function compiledEntries(string $compiledPath): ?array {
 		if (is_file($compiledPath) === false) {

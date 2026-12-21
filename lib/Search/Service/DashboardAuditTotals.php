@@ -65,6 +65,8 @@ final class DashboardAuditTotals {
 	 *
 	 * @param AuditReaderInterface $auditTrailMapper The audit trail read roles for log statistics.
 	 * @param LoggerInterface      $logger           Logs a grouped read that is not available.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-2
 	 */
 	public function __construct(
 		private readonly AuditReaderInterface $auditTrailMapper,
@@ -76,6 +78,8 @@ final class DashboardAuditTotals {
 	 * Drop the answer's memo, so the next read counts each scope again.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-2
 	 */
 	public function forget(): void {
 		$this->auditPairTotals    = null;

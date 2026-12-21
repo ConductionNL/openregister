@@ -41,6 +41,8 @@ final class MultitenancySettings {
 	 *
 	 * @param IAppConfig      $appConfig Holds the multitenancy config.
 	 * @param LoggerInterface $logger    Logs a refused admin bypass.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -55,6 +57,8 @@ final class MultitenancySettings {
 	 * ensuring consistent behavior with MultiTenancyTrait.
 	 *
 	 * @return bool True if admin users can bypass organization filtering
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function adminOverrideEnabled(): bool {
 		$multitenancyConfig = $this->appConfig->getValueString('openregister', 'multitenancy', '');
@@ -80,6 +84,8 @@ final class MultitenancySettings {
 	 * even with admin override.
 	 *
 	 * @return bool True if SaaS mode is enabled
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function saasModeEnabled(): bool {
 		$multitenancyConfig = $this->appConfig->getValueString('openregister', 'multitenancy', '');
@@ -96,6 +102,8 @@ final class MultitenancySettings {
 	 * In SaaS mode the organisation boundary is never bypassed.
 	 *
 	 * @return bool True outside SaaS mode.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function adminBypassAllowed(): bool {
 		if ($this->saasModeEnabled() === true) {
