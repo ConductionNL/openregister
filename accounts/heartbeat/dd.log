@@ -990,3 +990,4 @@
 2026-12-21T07:58:55Z dd-2 end or-phpmd-size size(TMM+EC on 3 classes): 5->0 (#16491 14f4f082)
 - 2026-12-21T07:58:55Z dd-2 run-end 38m reason:other: 3 size classes split and pushed to #16491; the next candidates (XwikiLinkService TMM 32 and up) need more than the minutes left before the 45-min mark, so none was half-started on the shared non-draft branch lanes:or-phpmd-size(#16491 14f4f082, size 5->0)
 2026-12-21T08:02:59Z dd-8 start
+2026-12-21T08:04:59Z dd-6 end portal-boards-conduction-1220 portaliq#4862 draft (detail valueLabels), render pending
