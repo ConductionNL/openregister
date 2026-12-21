@@ -288,6 +288,7 @@ class CalculationOnSaveUnresolvedReferenceTest extends TestCase {
 	 * The calculation that does not read the reference still runs.
 	 *
 	 * @return void
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-an-unresolved-reference-keeps-the-stored-value-and-says-why
 	 */
 	public function testAnUnresolvedReferenceKeepsTheStoredValueAndTracesIt(): void {
 		$this->objectService->method('find')->willReturn(null);
@@ -307,4 +308,30 @@ class CalculationOnSaveUnresolvedReferenceTest extends TestCase {
 		$this->assertSame(RuleVocabulary::VERDICT_ERROR, $this->traces['calculation:case:deadline']->getVerdict());
 		$this->assertSame(RuleVocabulary::VERDICT_FIRED, $this->traces['calculation:case:title']->getVerdict());
 	}//end testAnUnresolvedReferenceKeepsTheStoredValueAndTracesIt()
+
+	/**
+	 * A cleared foreign key resolves to null, is not an unresolved reference,
+	 * and the calculations reading it are evaluated as usual.
+	 *
+	 * @return void
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-a-cleared-foreign-key-is-not-unresolved
+	 */
+	public function testAClearedForeignKeyIsNotUnresolved(): void {
+		$this->objectService->expects($this->never())->method('find');
+		$case = $this->storedCase();
+		$data = $case->getObject();
+		$data['caseType'] = '';
+		$case->setObject($data);
+
+		$this->listener->handle(new ObjectUpdatingEvent($case));
+
+		$data = $case->getObject();
+		$this->assertArrayNotHasKey(CalculationPayloadBuilder::UNRESOLVED_KEY, $data);
+		$trace = $this->traces['calculation:case:statutoryTerm'];
+		$this->assertNotSame(RuleVocabulary::VERDICT_ERROR, $trace->getVerdict(), 'a cleared key is no unresolved reference');
+		$this->assertSame('@ref.caseType.processingDeadline', $trace->getOperand());
+		$this->assertSame('null', $trace->getOperandValue(), '@ref.caseType is null');
+		$this->assertNotSame(RuleVocabulary::VERDICT_ERROR, $this->traces['calculation:case:deadline']->getVerdict());
+		$this->assertSame(RuleVocabulary::VERDICT_FIRED, $this->traces['calculation:case:title']->getVerdict());
+	}//end testAClearedForeignKeyIsNotUnresolved()
 }//end class

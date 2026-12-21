@@ -22,7 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use DateTimeImmutable;
+use Exception;
+use OCA\OpenRegister\Exception\FlowTimerValidationException;
 use OCA\OpenRegister\Service\Flow\Timer\TermDiagnosticInterface;
+use OCA\OpenRegister\Service\Flow\Timer\TermQuery;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinitionsInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -50,4 +54,51 @@ final class FlowTimerDiagnosticControllerServices {
 		public readonly WorkingCalendarDefinitionsInterface $calendars,
 	) {
 	}//end __construct()
+
+	/**
+	 * Parse a request into the query the diagnostic walks; the anchor is read first.
+	 *
+	 * @param TermExplanationRequest $term The calendar, anchor, SLA and ladder as sent.
+	 *
+	 * @return TermQuery The parsed query.
+	 *
+	 * @throws FlowTimerValidationException When the anchor or the calendar cannot be read.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md
+	 */
+	public function termQuery(TermExplanationRequest $term): TermQuery {
+		$anchor = $this->readAnchor(anchorAt: $term->anchorAt);
+
+		return new TermQuery(
+			calendar: $this->calendars->parse(definition: $term->calendar),
+			anchor: $anchor,
+			sla: $term->sla,
+			ladder: $term->ladder
+		);
+	}//end termQuery()
+
+	/**
+	 * Read the anchor instant the term is explained from.
+	 *
+	 * A missing anchor is refused rather than defaulted to now. Both refusals
+	 * are raised as the validation exception explain() already answers with
+	 * a 422, so they reach the caller exactly as before.
+	 *
+	 * @param string $anchorAt The anchor as sent.
+	 *
+	 * @return DateTimeImmutable The anchor.
+	 *
+	 * @throws FlowTimerValidationException When the anchor is missing or unreadable.
+	 */
+	private function readAnchor(string $anchorAt): DateTimeImmutable {
+		if ($anchorAt === '') {
+			throw new FlowTimerValidationException(message: 'An anchor moment is required; the diagnostic explains a term from a date you choose.');
+		}
+
+		try {
+			return new DateTimeImmutable($anchorAt);
+		} catch (Exception $e) {
+			throw new FlowTimerValidationException(message: sprintf('The anchor "%s" could not be read as a moment.', $anchorAt));
+		}
+	}//end readAnchor()
 }//end class

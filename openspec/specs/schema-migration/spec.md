@@ -209,6 +209,7 @@ rollback report as conflicts. A rolled-back run enters state
 - GIVEN a run in state `rolled-back`
 - WHEN rollback is requested again
 - THEN the request is refused with HTTP 409
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Schema\SchemaMigrationServiceTest::testDoubleRollbackRefused
 
 ### Requirement: Breaking schema changes MUST require explicit acknowledgement
 
@@ -291,6 +292,7 @@ naming the current path. A current slug MUST win over a former one.
 - **GIVEN** a schema shipped by an app as `melding` and renamed to `signaal` by the administrator
 - **WHEN** the app's register descriptor is imported again with the slug `melding`
 - **THEN** the import updates `signaal` and creates no schema named `melding`
+- @e2e exclude covered by tests/Unit/Service/Schema/FormerSlugResolutionTest.php::testAReImportWithTheOldSlugFindsTheRenamedSchemaInTheRegister (phpunit)
 
 ### Requirement: The breaking-change gate shows who will be affected
 
@@ -321,6 +323,7 @@ when one was given. The changelog entry SHALL record how many were told.
 - **WHEN** the notice job has run
 - **THEN** each supplier account has a Nextcloud notification naming "Melding", the new major version and the note, linking to the schema changelog
 - **AND** `GET /api/schemas/{id}/changelog` shows the entry with `noticeSentTo` 2
+- @e2e exclude {a background notice with no screen of its own; asserted by phpunit:Service\Schema\SchemaChangeNoticeServiceTest::testASupplierIsToldAndTheCountIsRecorded (both suppliers get schema_breaking_change naming Melding, 2.0.0 and the note; recordNotice stores 2) and phpunit:Notification\SchemaChangeSubjectRendererTest::testASupplierReadsTheSchemaVersionNoteAndChangelogLink (the rendered notification names schema, version and note and links to the schema changelog)}
 
 ### Requirement: A reader may follow a schema's breaking changes
 

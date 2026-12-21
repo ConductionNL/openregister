@@ -19,12 +19,14 @@ task-form description.
 - **GIVEN** a task creation payload with `onTimeout: 'explode'`
 - **WHEN** the task is built
 - **THEN** the build is refused with a message naming the value and the vocabulary
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerFactoryTest.php::testAnOutcomeOutsideTheVocabularyIsRefused (phpunit)
 
 #### Scenario: a timeout behaviour with no deadline is refused
 
 - **GIVEN** a task creation payload with `onTimeout: 'error'` and no `expiresAt`
 - **WHEN** the task is built
 - **THEN** the build is refused naming both fields
+- @e2e exclude covered by tests/Unit/Service/Task/TaskBuilderGoldenTest.php::testRefusals 'timeout without deadline' (phpunit)
 
 ### Requirement: The timer sweep enforces a declared task expiry
 
@@ -74,12 +76,14 @@ stored and serialized without changing the completion itself.
 - **GIVEN** a task declaring `onReject: 'dead_letter'`
 - **WHEN** its assignee completes it with outcome `rejected` and a comment
 - **THEN** the task ends in state `disabled` with outcome `dead_letter`, and the audit names the original rejection
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskServiceTest::testARejectionRoutesToTheDeadLetterStateWhenDeclared
 
 #### Scenario: a rejection without a declared behaviour stays a rejection
 
 - **GIVEN** a task with no declared `onReject`
 - **WHEN** its assignee completes it with outcome `rejected` and a comment
 - **THEN** the task ends in state `completed` with outcome `rejected`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskServiceTest::testARejectionWithoutDeadLetterStaysARejection
 
 ### Requirement: A completion outcome is one the task offers
 
@@ -94,15 +98,18 @@ offered outcomes.
 - **GIVEN** an open task whose metadata offers `endorsed`, `rejected` and `returned`
 - **WHEN** its assignee completes it with outcome `approved`
 - **THEN** the completion is refused naming the offered outcomes, and the task stays open
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskServiceTest::testAnOutcomeTheTaskDoesNotOfferMovesNothing
 
 #### Scenario: an offered outcome completes the task
 
 - **GIVEN** the same task
 - **WHEN** its assignee completes it with outcome `endorsed`
 - **THEN** the task ends in state `completed` with outcome `endorsed`
+- @e2e exclude task verb, API only; asserted by phpunit:Service\Task\TaskServiceTest::testAnOfferedOutcomeCompletes (state completed, outcome endorsed)
 
 #### Scenario: a task without offered outcomes accepts any outcome
 
 - **GIVEN** an open task whose metadata declares no outcomes
 - **WHEN** its assignee completes it with outcome `done`
 - **THEN** the task ends in state `completed` with outcome `done`
+- @e2e exclude task verb, API only; asserted by phpunit:Service\Task\TaskServiceTest::testATaskWithoutOfferedOutcomesAcceptsAny (state completed, outcome done)

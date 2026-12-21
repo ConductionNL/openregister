@@ -194,6 +194,9 @@ class RetentionClassificationOverrideTest extends TestCase {
 		$this->assertSame('1.1', (new ClassificationOverride())->effective(declaration: new CategoryDeclaration(archive: $archive), data: ['categorie' => '2.3']));
 	}
 
+	/**
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-the-selectielijst-category-is-declared-on-the-schema-and-can-be-overridden-per-object
+	 */
 	public function testAnInvalidCategoryIsRefused(): void {
 		$this->expectException(ValidationException::class);
 		$this->expectExceptionMessage('9.9');

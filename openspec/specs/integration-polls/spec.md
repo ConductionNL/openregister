@@ -15,6 +15,7 @@ The system SHALL register `PollsProvider` with id='polls', group='workflow', req
 
 - **WHEN** the integration registry is built
 - **THEN** the system MUST register `PollsProvider` with id='polls', group='workflow', requiredApp='polls', storage='link-table'
+- @e2e exclude integration provider behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Integration\Providers\PollsProviderTest::testMetadata
 
 ### Requirement: Poll Lifecycle Display
 

@@ -64,12 +64,14 @@ API endpoints MUST support filtering objects by geographic criteria.
 - GIVEN 200 meldingen objects across a city
 - WHEN the API receives GET /api/objects/{register}/{schema}?geo.bbox=5.10,52.05,5.15,52.10
 - THEN only objects with coordinates within the bounding box MUST be returned
+- @e2e exclude a listing query with no screen of its own; asserted by phpunit:Search\Service\Geo\GeoSearchBodyScenarioTest::testTheBboxQueryKeepsOnlyPointsInsideTheBox (the spec's ?geo.bbox through the real parser and applier keeps only the points inside, one just past each edge and a row without geometry are dropped)
 
 #### Scenario: Filter objects within radius of a point
 - GIVEN 200 meldingen objects
 - WHEN the API receives GET /api/objects/{register}/{schema}?geo.near=5.12,52.09&geo.radius=500
 - THEN only objects within 500 meters of the specified point MUST be returned
 - AND results SHOULD be sorted by distance from the center point
+- @e2e exclude a listing query with no screen of its own; asserted by phpunit:Search\Service\Geo\GeoSearchBodyScenarioTest::testTheNearQueryKeepsOnlyPointsWithinTheRadius (the spec's ?geo.near=5.12,52.09&geo.radius=500 keeps points within 500 m and drops one at about 670 m). The SHOULD on sorting by distance is not built
 
 ### Requirement: The system MUST integrate with BAG and BGT base registrations
 Objects with BAG/BGT references MUST support lookup and enrichment from the national base registrations.
@@ -247,12 +249,14 @@ API endpoints MUST support filtering objects by geographic criteria. Spatial que
   ```
 - **THEN** only objects whose geo property point lies within the specified polygon MUST be returned
 - **AND** this MUST be compatible with the VNG Objects API `geometry.within` search pattern
+- @e2e exclude a search-body behaviour with no screen of its own; asserted by phpunit:Search\Service\Geo\GeoSearchBodyScenarioTest::testTheVngWithinBodyKeepsOnlyPointsInsideThePolygon
 
 #### Scenario: Filter objects that intersect a geometry
 - **GIVEN** schema `wijken` with polygon boundaries and a query polygon that partially overlaps several wijken
 - **WHEN** the API receives a geo-search with `"geometry": {"intersects": { ... polygon ... }}`
 - **THEN** all wijken whose boundaries intersect (overlap, touch, or are within) the query polygon MUST be returned
 - **AND** wijken completely outside the query polygon MUST NOT be returned
+- @e2e exclude {a geo-search API filter with no screen of its own; asserted by phpunit:Search\Service\Geo\GeoSearchBodyScenarioTest::testIntersectsKeepsOverlappingAndContainedWijkenOnly (overlapping and contained wijken kept, the far-away one dropped) and ::testAWijkContainingTheQueryPolygonIntersects}
 
 #### Scenario: Combine spatial and property filters
 - **GIVEN** 200 `meldingen` objects with `locatie` and `status` properties
@@ -372,6 +376,7 @@ The system MUST support exporting register objects with geospatial data as GeoJS
 - **WHEN** the API receives `GET /api/objects/{register}/{schema}?_format=geojson&_fields=title,status`
 - **THEN** each Feature's properties MUST contain only `title` and `status`
 - **AND** the geometry MUST always be included regardless of `_fields` selection
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Search\Service\Geo\GeoFeatureCollectionBuilderTest::testFieldAllowListKeepsGeometry
 
 #### Scenario: WFS GetFeature-compatible endpoint
 - **GIVEN** a GIS analyst wants to load register data into QGIS
@@ -570,6 +575,7 @@ The system MUST support coordinate transformations between WGS84 (EPSG:4326) and
 - **WHEN** objects with geo properties are returned
 - **THEN** all coordinates in the response MUST be transformed to RD New
 - **AND** the response MUST include `Content-Crs: EPSG:28992` header
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Search\Service\Geo\GeoResponseCrsTest::testAPoint and Search\Service\Geo\GeoResponseCrsTest::testALineAndAPolygonAndAMultiPolygon and Search\Service\Geo\GeoResponseCrsTest::testTheHeaderNamesWhatWasAskedForAndNothingElse
 
 #### Scenario: Display RD coordinates in UI
 - **GIVEN** a Dutch government user prefers RD coordinates over WGS84
@@ -582,6 +588,7 @@ The system MUST support coordinate transformations between WGS84 (EPSG:4326) and
 - **GIVEN** a client submits a request with `Content-Crs: EPSG:3857` (Web Mercator, not suitable for Dutch government data)
 - **WHEN** the system processes the request
 - **THEN** it MUST return a 406 error with message indicating supported CRS values: `EPSG:4326`, `EPSG:28992`
+- @e2e exclude {an API refusal with no screen of its own; asserted by phpunit:Search\Controller\GeoControllerTest::testAnUnsupportedCrsIsRefusedWith406BeforeAnyRowIsRead (EPSG:3857 on the GeoJSON and WFS endpoints answers 406 listing EPSG:4326 and EPSG:28992, no row read)}
 
 ### Requirement: REQ-GEO-016 -- Geometry extraction from filter rows
 
@@ -598,6 +605,7 @@ A value is "GeoJSON-shaped" when it is an array containing a `type` field whose 
 - **WHEN** `extractGeometry(row, property: 'locatie')` is called
 - **THEN** the helper MUST return the GeoJSON Point at `locatie`
 - **AND** the `name` field MUST NOT be inspected
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Geo\GeoFilterApplierExtractGeometryTest::testExtractGeometry
 
 #### Scenario: Property hint points at a non-geometry value
 
@@ -605,6 +613,7 @@ A value is "GeoJSON-shaped" when it is an array containing a `type` field whose 
 - **WHEN** `extractGeometry(row, property: 'locatie')` is called
 - **THEN** the helper MUST return null
 - **AND** the helper MUST NOT fall back to scanning other row values
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Geo\GeoFilterApplierExtractGeometryTest::testExtractGeometry
 
 #### Scenario: First-found fallback when no property is hinted
 
@@ -612,12 +621,14 @@ A value is "GeoJSON-shaped" when it is an array containing a `type` field whose 
 - **WHEN** `extractGeometry(row, property: null)` is called
 - **THEN** the helper MUST return the Polygon at `geo` (the first GeoJSON-shaped value in insertion order)
 - **AND** the helper MUST NOT continue scanning past the first match
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Geo\GeoFilterApplierExtractGeometryTest::testExtractGeometry
 
 #### Scenario: Row contains no geometry
 
 - **GIVEN** a row `['name' => 'foo', 'count' => 3]`
 - **WHEN** `extractGeometry(row, property: null)` is called
 - **THEN** the helper MUST return null
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Geo\GeoFilterApplierExtractGeometryTest::testExtractGeometry
 
 ### Requirement: REQ-GEO-017 -- Polygon normalisation for spatial intersection
 
@@ -635,6 +646,7 @@ The shape of each polygon entry in the result MUST follow the GeoJSON Polygon `c
 - **WHEN** the polygon normaliser is invoked
 - **THEN** the result MUST be a list of length 1
 - **AND** the single entry MUST equal the input `coordinates`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Geo\GeoSpatialPolygonNormalisationTest::testAPolygonIsReadAsOnePolygon
 
 #### Scenario: MultiPolygon input is passed through
 
@@ -642,6 +654,7 @@ The shape of each polygon entry in the result MUST follow the GeoJSON Polygon `c
 - **WHEN** the polygon normaliser is invoked
 - **THEN** the result MUST be a list of length 2
 - **AND** each entry MUST be a polygon `coordinates` array drawn from the input
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Geo\GeoSpatialPolygonNormalisationTest::testAMultiPolygonIsReadPartByPart
 
 #### Scenario: Unsupported geometry types yield an empty list
 
@@ -649,12 +662,14 @@ The shape of each polygon entry in the result MUST follow the GeoJSON Polygon `c
 - **WHEN** the polygon normaliser is invoked
 - **THEN** the result MUST be an empty list
 - **AND** the calling intersection test MUST therefore return `false`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Geo\GeoSpatialPolygonNormalisationTest::testAnythingElseYieldsNoPolygonAndNoMatch
 
 #### Scenario: Geometry without a type field yields an empty list
 
 - **GIVEN** a geometry `['coordinates' => [[[0,0],[1,0],[1,1],[0,0]]]]` (no `type`)
 - **WHEN** the polygon normaliser is invoked
 - **THEN** the result MUST be an empty list
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Geo\GeoSpatialPolygonNormalisationTest::testAnythingElseYieldsNoPolygonAndNoMatch
 
 ### Requirement: REQ-GEOMAP-001 A geometry is validated on save
 
@@ -665,6 +680,7 @@ Saving a record SHALL validate every property declared as a geometry against Geo
 - **GIVEN** a schema with a geometry property `area`
 - **WHEN** a client saves a record whose `area` is a polygon with an unclosed ring
 - **THEN** the API answers 400 and the message names `area`
+- @e2e exclude a save refusal with no screen of its own; asserted by phpunit:Service\Geo\GeometryValidatedOnSaveTest::testTheUnclosedRingRefusalAnswers400NamingTheProperty
 
 ### Requirement: REQ-GEOMAP-002 Records with a geometry can be seen and searched on a map
 

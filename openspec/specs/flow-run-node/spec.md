@@ -18,6 +18,7 @@ refused (404), even when the flow and node id otherwise resolve.
   `IFlowDirectlyInvokable`
 - **WHEN** `POST /api/flows/{flowId}/nodes/{nodeId}/run` is called
 - **THEN** the response is 404
+- @e2e exclude covered by tests/Unit/Controller/FlowNodeRunControllerTest.php::testANodeThatHasNotOptedInIsRefused (phpunit)
 
 #### Scenario: An opted-in node runs directly
 
@@ -28,6 +29,7 @@ refused (404), even when the flow and node id otherwise resolve.
   `config` body
 - **THEN** only that node runs, against the given subject, and a `FlowRun`
   record is created scoped to it
+- @e2e exclude covered by tests/Unit/Controller/FlowNodeRunControllerTest.php::testAnAuthorizedCallerRunsTheNodeAndReceivesTheRun (phpunit)
 
 #### Scenario: The caller's config reaches the node
 
@@ -37,6 +39,7 @@ refused (404), even when the flow and node id otherwise resolve.
 - **THEN** the node executes with `{templateId: "picked", folder: "Besluiten"}`:
   caller keys win, authored keys the caller did not send stay, and the
   published version pin does not drop the caller's config
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowRunServiceExecuteNodeTest.php::testTheCallersConfigOverlaysThePublishedStep (phpunit)
 
 #### Scenario: A caller key the node does not declare is dropped
 
@@ -48,6 +51,7 @@ refused (404), even when the flow and node id otherwise resolve.
   only keys the node declares (`configKeys()`, else the keys of its
   `configForm()`) are taken from the caller, and a node that declares neither
   takes nothing from the caller
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowRunServiceExecuteNodeTest::testAnUndeclaredCallerKeyIsDroppedAndThePublishedFolderStays and phpunit:Service\Flow\FlowRunServiceExecuteNodeTest::testANodeThatDeclaresNoKeysTakesNothingFromTheCaller
 
 ### Requirement: Direct invocation is authorized against the subject object
 
@@ -61,6 +65,7 @@ object-level RBAC, on the `subject` object named in the request.
 - **GIVEN** an opted-in node and a subject object the caller cannot write to
 - **WHEN** the caller calls the direct-invoke endpoint against that subject
 - **THEN** the response is 403, and the node does not run
+- @e2e exclude covered by tests/Unit/Controller/FlowNodeRunControllerTest.php::testACallerWithoutSubjectPermissionIsRefused (phpunit)
 
 #### Scenario: `flow.run` alone is not sufficient
 
@@ -68,6 +73,7 @@ object-level RBAC, on the `subject` object named in the request.
   `@authenticated` default) but no permission on the specific subject object
 - **WHEN** they call the direct-invoke endpoint against that subject
 - **THEN** the response is 403
+- @e2e exclude authorisation refusal, API only; asserted by phpunit:Controller\FlowNodeRunControllerTest::testFlowRunAloneIsNotConsultedNorSufficient (403 without a permission on the subject)
 
 ### Requirement: A direct-invoked node's config form is inspectable
 

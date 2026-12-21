@@ -101,6 +101,23 @@ final class MagicSearchHandlerSearchStepsTest extends TestCase {
 	}//end testFuzzyOffNeedsNoDatabase()
 
 	/**
+	 * Fuzzy stays off without an explicit `_fuzzy`, even where pg_trgm is installed.
+	 *
+	 * @return void
+	 */
+	public function testFuzzyIsOffByDefaultEvenWithPgTrgmInstalled(): void {
+		$handler = (new \ReflectionClass(MagicSearchHandler::class))->newInstanceWithoutConstructor();
+		$probe   = (new \ReflectionClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class))->newInstanceWithoutConstructor();
+		(new \ReflectionProperty($probe, 'available'))->setValue($probe, true);
+		(new \ReflectionProperty(MagicSearchHandler::class, 'trgmProbe'))->setValue($handler, $probe);
+		$fuzzy = new \ReflectionMethod(MagicSearchHandler::class, 'fuzzyEnabled');
+
+		$this->assertFalse($fuzzy->invoke($handler, []));
+		$this->assertFalse($fuzzy->invoke($handler, ['_fuzzy' => 'false']));
+		$this->assertTrue($fuzzy->invoke($handler, ['_fuzzy' => true]));
+	}//end testFuzzyIsOffByDefaultEvenWithPgTrgmInstalled()
+
+	/**
 	 * A table search over a schema whose hierarchy hangs records under `parent`.
 	 *
 	 * @param bool $hierarchy Whether the schema declares a hierarchy

@@ -25,6 +25,7 @@ system is a `serviceTask`, whatever it calls.
 - **THEN** the entry for `openregister.user-task` MUST report the kind
   `userTask`
 - **AND** the entry for `openregister.switch` MUST report `gateway`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowNodeTaxonomyRealNodesTest::testTheCatalogReportsAKindForANodeThatDeclaresOne
 
 ---
 
@@ -44,6 +45,7 @@ them by registration, which depends on the apps installed.
   both `sendTask`
 - **WHEN** the palette is grouped
 - **THEN** both MUST appear under `messaging`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowNodeTaxonomyTest::testTheTwoAxesAreIndependent
 
 #### Scenario: Two nodes of one category have different kinds
 
@@ -52,6 +54,7 @@ them by registration, which depends on the apps installed.
 - **WHEN** the palette is grouped
 - **THEN** both MUST appear under `human`
 - **AND** each MUST keep its own kind
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowNodeTaxonomyRealNodesTest::testTwoNodesOfOneCategoryHaveDifferentKinds
 
 ---
 
@@ -70,6 +73,7 @@ apps in other repositories, on their own release cycles.
 - **WHEN** the catalog is read
 - **THEN** the node MUST appear
 - **AND** it MUST report `serviceTask` and `other`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowNodeTaxonomyTest::testAnUndeclaredNodeIsStillOfferedAsServiceTaskAndOther
 
 ---
 

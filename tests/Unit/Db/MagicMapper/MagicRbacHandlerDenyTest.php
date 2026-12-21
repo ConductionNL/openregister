@@ -346,6 +346,8 @@ class MagicRbacHandlerDenyTest extends TestCase {
 	/**
 	 * An administrator still bypasses everything, deny included.
 	 *
+	 * @spec openspec/specs/rbac-zaaktype/spec.md#scenario-admin-bypasses-vertrouwelijkheidaanduiding-filtering
+	 *
 	 * @return void
 	 */
 	public function testAnAdministratorStillBypasses(): void {

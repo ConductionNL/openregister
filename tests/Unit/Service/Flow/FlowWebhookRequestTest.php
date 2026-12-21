@@ -29,6 +29,11 @@ class FlowWebhookRequestTest extends TestCase {
 	 */
 	private const ID_FROM_PATH = ['var' => 'context.request.segments.1'];
 
+	/**
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#scenario-a-flow-looks-up-by-an-id-from-the-call
+	 *
+	 * @return void
+	 */
 	public function testAnIdInThePathIsReadableFromTheBoundRequest(): void {
 		$bound = FlowWebhookRequest::bind(parts: self::parts(method: 'post'), path: '/orders/A%2D1042/', body: ['status' => 'paid']);
 
@@ -40,6 +45,11 @@ class FlowWebhookRequestTest extends TestCase {
 		);
 	}//end testAnIdInThePathIsReadableFromTheBoundRequest()
 
+	/**
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#scenario-a-flow-looks-up-by-an-id-from-the-call
+	 *
+	 * @return void
+	 */
 	public function testAManualRunWithTheSameContextReadsTheSameId(): void {
 		$triggered = ['request' => FlowWebhookRequest::bind(parts: self::parts(), path: 'orders/A-1042', body: null)];
 		// What a person passes to POST /api/flows/{id}/run as `context`, after a JSON round trip.

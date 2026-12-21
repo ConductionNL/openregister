@@ -42,6 +42,7 @@ the object save.
 #### Scenario: Freshness decays with age
 - **WHEN** a `freshness` rule with a 180-day half-life applies to a date field that is 180 days old
 - **THEN** that rule's sub-score MUST be approximately `0.5`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Quality\QualityScorerTest::testFreshnessHalfLifeDecaysToHalf
 
 #### Scenario: Status label derives from thresholds
 - **WHEN** an annotation declares a `statusField` and `thresholds` `{ good: 0.8, fair: 0.5 }` and an object scores `0.9`
@@ -56,6 +57,7 @@ the object save.
 #### Scenario: Object with no usable rules is trivially compliant
 - **WHEN** an object is scored against an empty or fully-unusable rule set
 - **THEN** the score MUST be `1.0`
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Quality\QualityScorerTest::testNoRulesIsTriviallyCompliant
 
 ### Requirement: A quality audit declares a population, a rule set and a tolerance (REQ-RCN-003)
 
@@ -78,6 +80,7 @@ or whose rule set is empty, SHALL be refused at save naming the fault.
 - **GIVEN** an audit declaring a population and no rules
 - **WHEN** it is saved
 - **THEN** the save fails naming the missing rules
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Quality\QualityAuditServiceTest::testAnEmptyRuleSetIsRefusedNamingTheMissingRules
 
 ### Requirement: A quality audit run is kept, with its failures and the tolerance it was judged against (REQ-RCN-004)
 

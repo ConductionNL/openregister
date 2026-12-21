@@ -98,6 +98,35 @@ class CalculationAnnotationCheckDirectTest extends TestCase
     }//end testABrokenPropertyCalculationRefuses()
 
     /**
+     * Two property calculations that read each other, with no declared
+     * dependency lists, refuse the save naming both as a cycle.
+     *
+     * @spec openspec/specs/computed-fields/spec.md#scenario-a-cycle-is-caught-on-the-derived-list
+     *
+     * @return void
+     */
+    public function testTwoCalculationsReadingEachOtherRefuseTheSaveAsACycle(): void
+    {
+        $check = new CalculationAnnotationCheck(logger: $this->logger(), discarded: new DiscardedAnnotations());
+
+        $refusal = null;
+        try {
+            $check->check($this->schema(
+                [
+                    'a' => ['type' => 'integer', 'calculation' => ['expression' => ['+' => [['prop' => 'b'], 1]]]],
+                    'b' => ['type' => 'integer', 'calculation' => ['expression' => ['+' => [['prop' => 'a'], 1]]]],
+                ],
+                []
+            ));
+        } catch (CalculationDeclarationException $e) {
+            $refusal = $e->getMessage();
+        }
+
+        self::assertNotNull($refusal, 'a cycle must refuse the save');
+        self::assertStringContainsString('Calculation cycle detected: a -> b -> a.', $refusal);
+    }//end testTwoCalculationsReadingEachOtherRefuseTheSaveAsACycle()
+
+    /**
      * A calculation declared on the property and in the annotation refuses the save as a duplicate.
      *
      * @return void

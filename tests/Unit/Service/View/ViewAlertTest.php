@@ -103,6 +103,7 @@ class ViewAlertTest extends TestCase {
 	 * notification, not eight.
 	 *
 	 * @return void
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-standing-backlog-pages-once
 	 */
 	public function testAStandingBacklogPagesOnce(): void {
 		$alert = $this->alert();
@@ -125,6 +126,7 @@ class ViewAlertTest extends TestCase {
 	 * The alert re-arms when the backlog clears, and fires again next time.
 	 *
 	 * @return void
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-the-alert-re-arms-when-the-backlog-clears
 	 */
 	public function testItReArmsWhenTheCountComesBack(): void {
 		$alert = $this->alert();

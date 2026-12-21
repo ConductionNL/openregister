@@ -319,6 +319,9 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$this->assertSame('Pipelinq', $this->service->resolveDisplayName(1, 10));
 	}
 
+	/**
+	 * @spec openspec/specs/deep-link-registry/spec.md#scenario-registration-without-a-display-name-falls-back-to-the-app-id
+	 */
 	public function testResolveDisplayNameFallsBackToAppId(): void {
 		// No displayName provided → falls back to appId.
 		$this->service->add(new DeepLinkRegistration('procest', 'cases', 'case-schema', '/url/{uuid}'));

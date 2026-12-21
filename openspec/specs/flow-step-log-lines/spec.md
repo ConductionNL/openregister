@@ -15,6 +15,7 @@ for every step status, including a pinned step and a suspended one.
 - GIVEN a two-step flow whose second step throws
 - WHEN the flow runs
 - THEN both log entries carry `startedAt`, the first no later than the second
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowEngineTest.php::testEveryStepEntryCarriesWhenItStarted (phpunit)
 
 ### Requirement: A node can write timestamped lines into its step's entry
 
@@ -28,3 +29,4 @@ left out. Lines SHALL clear with the rest of the report after each hop.
 - GIVEN a node that writes 53 lines in one step
 - WHEN the step's report is taken
 - THEN it holds 50 lines and the last reads "4 more lines left out."
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowStepReportTest.php::testAStepKeepsAtMostTheCapAndSaysHowManyWereLeftOut (phpunit)

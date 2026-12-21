@@ -218,6 +218,9 @@ class TaskDueSoonWarningTest extends TestCase {
 		$this->assertFalse($warning->onRungFired(event: self::fired(timer: $utc)));
 	}
 
+	/**
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 */
 	public function testAMovedDeadlineIsWarnedAgain(): void {
 		$warning = $this->warning();
 		$this->assertTrue($warning->onRungFired(event: self::fired(timer: self::dueTimer())));
@@ -234,6 +237,9 @@ class TaskDueSoonWarningTest extends TestCase {
 		$this->assertCount(2, $this->announced);
 	}
 
+	/**
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 */
 	public function testAFinishedTaskIsNotWarned(): void {
 		$this->task->setState(Task::STATE_COMPLETED);
 		$this->task->setIsTerminal(true);

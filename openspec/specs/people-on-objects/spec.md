@@ -93,6 +93,7 @@ The service SHALL dispatch `PersonLinkedEvent`, `PersonLinkUpdatedEvent` and `Pe
 - **GIVEN** an object with one user link and one contact link
 - **WHEN** the links are listed
 - **THEN** the CardDAV backend is read once, for the contact link
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ContactServiceTest::testListingAUserLinkReadsNoVcard
 
 #### Scenario: Deleting the object removes both kinds
 - **WHEN** `deleteLinksForObject` runs on that object

@@ -50,6 +50,7 @@ The search sidebar MUST let a signed-in user favorite a view, automatically appl
 - **WHEN** `toggleFavorite(view)` runs
 - **THEN** a "must be logged in" notification MUST be shown
 - **AND** no PATCH request MUST be issued
+- @e2e exclude a signed-out user cannot reach the sidebar in a browser; asserted by jest:src/sidebars/search/SearchSideBar.savedViews.spec.js 'refuses anonymous users and reports a failed request'
 
 #### Scenario: The default view is applied on mount
 - **GIVEN** `viewsStore.getDefaultView` returns a view
@@ -84,12 +85,14 @@ render.
 - **WHEN** a client saves a kanban view whose `groupByField` is not a property
   of the view's schema
 - **THEN** the save is rejected with a validation error.
+- @e2e exclude a save refusal with no screen of its own; asserted by phpunit:Service\ViewServiceSaveGoldenTest::testPresentationValidation (data set 'kanban unknown field': refused naming the field, nothing written)
 
 #### Scenario: Legacy view still renders as table
 
 - **GIVEN** a view saved before this change (no `presentation`)
 - **WHEN** it is read
 - **THEN** its `viewType` is `table` and it renders exactly as before.
+- @e2e exclude the stored shape a view is read back in, no screen of its own; asserted by phpunit:Search\Db\ViewLegacyPresentationTest::testAViewWithoutAPresentationReadsAsATable
 
 ### Requirement: Kanban columns and cards (REQ-VIEW-KANBAN-02)
 
@@ -171,12 +174,14 @@ or `read`. Sharing with a group that does not exist SHALL be refused.
 - **GIVEN** a view owned by A with `presentation.columns` set and shared `read` with group `handhaving`
 - **WHEN** a member of `handhaving` lists views
 - **THEN** the view is returned with `@self.access` `read` and its columns
+- @e2e exclude covered by tests/Unit/Db/ViewMapperListsOnlyReachableViewsTest.php::testADepartmentSeesItsViewWithItsColumnsAndANonMemberDoesNot (phpunit)
 
 #### Scenario: a non-member does not see it
 
 - **GIVEN** the same view and a user in no shared group
 - **WHEN** the user lists views
 - **THEN** the view is absent
+- @e2e exclude covered by tests/Unit/Db/ViewMapperListsOnlyReachableViewsTest.php::testADepartmentSeesItsViewWithItsColumnsAndANonMemberDoesNot (phpunit)
 
 ### Requirement: Write on a share changes the query, never the audience
 
@@ -189,6 +194,7 @@ A member with `write` SHALL be able to update the view's `query`,
 - **GIVEN** a member with `write`
 - **WHEN** the member sends `sharedWith` with a second group
 - **THEN** the response is 403 and `sharedWith` is unchanged
+- @e2e exclude API behaviour with no screen of its own; asserted by phpunit:Controller\ViewUpdateJudgedByChangeTest::testAWriteMemberCannotChangeTheAudience
 
 ### Requirement: Updating a view is refused on the fields the caller may not change
 
@@ -208,6 +214,7 @@ A view that cannot be read SHALL deny rather than fall through.
 - **GIVEN** a view owned by another user, shared to a group the caller is in with mode `write`
 - **WHEN** the caller saves it with a different `name`
 - **THEN** the save is refused with 403 naming `name`, and the stored view is unchanged
+- @e2e exclude API behaviour with no screen of its own; asserted by phpunit:Controller\ViewUpdateJudgedByChangeTest::testAWriteMemberIsRefusedOnTheChangedNameOnly
 
 #### Scenario: a write member cannot change who sees the view
 
@@ -221,6 +228,7 @@ A view that cannot be read SHALL deny rather than fall through.
 - **GIVEN** a view shared to the caller's group with mode `read`
 - **WHEN** the caller saves any change at all
 - **THEN** the save is refused with 403
+- @e2e exclude API behaviour with no screen of its own; asserted by phpunit:Controller\ViewUpdateJudgedByChangeTest::testAReadMemberIsRefused
 
 #### Scenario: the owner changes everything
 
@@ -248,24 +256,28 @@ make.
 - **GIVEN** a view shared with the caller in mode `write`, and a body carrying `name`, `description`, `isPublic`, `isDefault` and `query` exactly as `EditView.vue` sends them
 - **WHEN** only `query` differs from the stored view
 - **THEN** the save succeeds and the four unchanged fields are not refused
+- @e2e exclude API behaviour with no screen of its own; asserted by phpunit:Controller\ViewUpdateJudgedByChangeTest::testAWriteMemberSavesAnOrdinaryEdit
 
 #### Scenario: one changed forbidden field among four unchanged ones is still refused
 
 - **GIVEN** the same caller and body
 - **WHEN** `query` differs and `name` also differs
 - **THEN** the save is refused with 403 naming `name` only
+- @e2e exclude API behaviour with no screen of its own; asserted by phpunit:Controller\ViewUpdateJudgedByChangeTest::testAWriteMemberIsRefusedOnTheChangedNameOnly
 
 #### Scenario: a reordered share list is not a change
 
 - **GIVEN** a view whose `sharedWith` holds two shares, and a `write` member
 - **WHEN** they save the same two shares in the opposite order
 - **THEN** the save is not refused on `sharedWith`
+- @e2e exclude API behaviour with no screen of its own; asserted by phpunit:Controller\ViewUpdateJudgedByChangeTest::testAReorderedShareListAndAPaginationKeyRefuseNothing
 
 #### Scenario: a pagination key on the body refuses nothing
 
 - **GIVEN** a `write` member saving an unchanged view with `_limit` on the body
 - **WHEN** the endpoint judges the change
 - **THEN** nothing is refused
+- @e2e exclude API behaviour with no screen of its own; asserted by phpunit:Controller\ViewUpdateJudgedByChangeTest::testAReorderedShareListAndAPaginationKeyRefuseNothing
 
 ### Requirement: REQ-QTYPE-001 A saved view can back a read-only record type
 
@@ -276,12 +288,14 @@ A schema that declares `x-openregister-view: {"view": "<view id or uuid>"}` SHAL
 - **GIVEN** a view "active permits" over schema `permit` filtering `status=active`, and a schema `active-permit` backed by it
 - **WHEN** a client lists objects of `active-permit`
 - **THEN** the result holds exactly the active permits
+- @e2e exclude covered by tests/Unit/Service/ViewBackedTypeTest.php::testTheTypeListsWhatTheQueryFinds (phpunit)
 
 #### Scenario: the type is read-only
 
 - **GIVEN** the same schema
 - **WHEN** a client posts an object to it
 - **THEN** the API answers 405
+- @e2e exclude covered by tests/Unit/Service/ViewBackedTypeTest.php::testCreatingAnObjectOfTheTypeIsRefusedAs405 (phpunit)
 
 ### Requirement: Alert recipients must be able to read the view
 
@@ -309,6 +323,7 @@ SHALL NOT be judged again. A refusal SHALL answer 403 with
 - GIVEN an alert the owner set up for `user:owner` and `finance`
 - WHEN a write member saves it with a new threshold and the same recipients
 - THEN the save succeeds
+- @e2e exclude {alert recipient check with no screen of its own; asserted by phpunit:ViewAlertRecipientsTest::testAWriteMemberMayChangeTheThresholdOfTheOwnersRecipients}
 
 ### Requirement: Only the owner or an administrator deletes a view
 
@@ -323,18 +338,21 @@ remain.
 - **GIVEN** a public view owned by A
 - **WHEN** user B sends `DELETE /api/views/{id}`
 - **THEN** the response is 404 and the view still exists
+- @e2e exclude API behaviour with no screen of its own; asserted by phpunit:Controller\ViewUpdateJudgedByChangeTest::testAReaderOfAPublicViewCannotDeleteIt
 
 #### Scenario: a write member cannot delete a shared view
 
 - **GIVEN** a view owned by A shared `write` with group `desk`, and B in `desk`
 - **WHEN** B sends `DELETE /api/views/{id}`
 - **THEN** the response is 404 and the view still exists
+- @e2e exclude API behaviour with no screen of its own; asserted by phpunit:Controller\ViewUpdateJudgedByChangeTest::testAWriteMemberCannotDeleteASharedView
 
 #### Scenario: the owner deletes
 
 - **GIVEN** a view owned by A
 - **WHEN** A sends `DELETE /api/views/{id}`
 - **THEN** the response is 204 and the view is gone
+- @e2e exclude API behaviour with no screen of its own; asserted by phpunit:Controller\ViewUpdateJudgedByChangeTest::testTheOwnerDeletes
 
 ### Requirement: A view read can be written back unchanged
 
@@ -349,12 +367,14 @@ before the access checks run nor move the write onto another view.
 - **GIVEN** a view owned by A
 - **WHEN** A sends `GET /api/views/{id}` and then `PUT /api/views/{id}` with that response's view as the body, integer `id` included
 - **THEN** the response is 200 and the view is saved
+- @e2e exclude API behaviour with no screen of its own; asserted by phpunit:Controller\ViewsControllerRouteIdTest::testABodyIdOfTheStoredIntegerStillWritesTheRoutedView
 
 #### Scenario: a body naming another view does not move the write
 
 - **GIVEN** views 7 and 9, and a caller who reaches both
 - **WHEN** the caller sends `PUT /api/views/7` with `id` 9 in the body
 - **THEN** view 7 is the one checked and saved, and view 9 is untouched
+- @e2e exclude API behaviour with no screen of its own; asserted by phpunit:Controller\ViewsControllerRouteIdTest::testABodyNamingAnotherViewStillWritesTheRoutedView
 
 ### Requirement: A view can be shared with users in read or write mode
 
@@ -369,18 +389,21 @@ owner or an administrator changes `sharedWith`, as for groups.
 - **GIVEN** a view owned by A with `sharedWith: [{ user: "fatma", mode: "read" }]`
 - **WHEN** fatma lists views
 - **THEN** the view is returned with `@self.access` `read`
+- @e2e exclude {list answer, no screen of its own; asserted by phpunit:Db\ViewMapperListsOnlyReachableViewsTest::testANamedUserSeesTheViewReadOnly}
 
 #### Scenario: a user share in write mode may update the query, not the audience
 
 - **GIVEN** the same view shared `{ user: "fatma", mode: "write" }`
 - **WHEN** fatma PATCHes `query`, then PATCHes `sharedWith`
 - **THEN** the first succeeds and the second is 403
+- @e2e exclude API behaviour with no screen of its own; asserted by phpunit:Controller\ViewUpdateJudgedByChangeTest::testAUserShareInWriteModeMayUpdateTheQueryNotTheAudience
 
 #### Scenario: an unknown user is refused
 
 - **GIVEN** the owner
 - **WHEN** the owner PATCHes `sharedWith: [{ user: "nobody", mode: "read" }]`
 - **THEN** the response is 400 naming the entry and `sharedWith` is unchanged
+- @e2e exclude {share validation, API only; asserted by phpunit:ViewGroupShareWriteTest::testAShareWithAnUnknownUserIsRefusedAndTheSharesStayUnchanged}
 
 ### Requirement: Listing views never includes another user's private view (REQ-VIEW-LIST-01)
 Listing views SHALL return only the caller's own views, views shared with the caller or a group they belong to, and public views. This SHALL hold for an administrator too. An administrator's access to another user's view by id is not changed by this requirement.
@@ -404,12 +427,14 @@ property of that schema. `coverField` SHALL default to the schema's
 - **GIVEN** the schema `panden` with an image property `foto` set as its `objectImageField`
 - **WHEN** a caseworker saves a view with `viewType` `gallery`, `titleField` `adres` and card fields `bouwjaar` and `gebruiksdoel`
 - **THEN** the view reads back with that presentation and `coverField` `foto`
+- @e2e exclude covered by tests/Unit/Service/ViewServiceGalleryTest.php::testGallerySave (phpunit)
 
 #### Scenario: A text field cannot be the cover
 
 - **GIVEN** the same schema
 - **WHEN** a client saves a gallery view with `coverField` `adres`
 - **THEN** the save is refused with a validation error naming `coverField`
+- @e2e exclude backend validation and state logic with no screen of its own; asserted by phpunit:Service\ViewServiceGalleryTest::testGallerySave
 
 ### Requirement: The search page renders a gallery view as cards
 
@@ -439,6 +464,7 @@ or a user with write on a shared view, SHALL set or clear it.
 - **GIVEN** a view update with `alert: {operator: "above", threshold: 10}`
 - **WHEN** it is saved
 - **THEN** the response is 422 naming `operator`
+- @e2e exclude backend validation and state logic with no screen of its own; asserted by phpunit:Controller\ViewAlertOnSaveTest::testAMalformedAlertIsRefusedNamingTheField
 
 ### Requirement: A view alert fires once per crossing and re-arms
 
@@ -453,6 +479,7 @@ crosses the threshold in the declared direction, SHALL then hold state
 - **GIVEN** a view with `gte 20` evaluated every 15 minutes and a count of 23 for two hours
 - **WHEN** eight sweeps run
 - **THEN** the recipients receive one notification and the view reads `fired` with last count 23
+- @e2e exclude backend validation and state logic with no screen of its own; asserted by phpunit:Service\View\ViewAlertTest::testAStandingBacklogPagesOnce
 
 #### Scenario: the crossing reaches each named person once
 
@@ -460,12 +487,14 @@ crosses the threshold in the declared direction, SHALL then hold state
 - **WHEN** the count crosses the threshold
 - **THEN** alice and bob each receive one notification naming the view, the count and the threshold
 - **AND** a recipient this server does not have, or a channel nothing delivers, is named in the log rather than skipped in silence
+- @e2e exclude no screen of its own; asserted by phpunit:Listener\ViewAlertCrossedListenerTest::testEachRecipientIsNotifiedOnceAboutTheView
 
 #### Scenario: the alert re-arms when the backlog clears
 
 - **GIVEN** the same view in state `fired`
 - **WHEN** a sweep counts 12
 - **THEN** the view reads `armed` and the next count of 21 fires again
+- @e2e exclude backend validation and state logic with no screen of its own; asserted by phpunit:Service\View\ViewAlertTest::testItReArmsWhenTheCountComesBack
 
 #### Scenario: the count is the view's own rows
 
@@ -473,6 +502,7 @@ crosses the threshold in the declared direction, SHALL then hold state
 - **WHEN** a sweep runs
 - **THEN** it counts the rows the view's registers, schemas, filters and search terms name, as the owner, and nothing fires
 - **AND** a view that names no register and no schema is not counted, and its state is left as it was
+- @e2e exclude no screen of its own; asserted by phpunit:BackgroundJob\ViewAlertCountsTheViewQueryTest::testTheSweepCountsTheViewsFiltersAndSearch
 
 ### Requirement: The alert sweep is bounded
 
@@ -485,6 +515,7 @@ SHALL count rather than list.
 - **GIVEN** 1,000 views with alerts due at once and a cap of 200
 - **WHEN** five passes run
 - **THEN** every view is evaluated exactly once and no pass exceeds the cap
+- @e2e exclude no screen of its own; asserted by phpunit:BackgroundJob\ViewAlertSweepThousandViewsTest::testAThousandViewsDoNotStallThePass
 
 ### Requirement: A saved view can present hierarchical records as a tree
 
@@ -497,12 +528,14 @@ refuse a tree view on a schema without a hierarchy.
 - **GIVEN** the schema `afdelingen` with `x-openregister-hierarchy` whose parent is `bovenliggendeAfdeling`
 - **WHEN** a functional administrator saves a view with `viewType` `tree` and label field `naam`
 - **THEN** the view reads back with that presentation
+- @e2e exclude API behaviour with no screen of its own; asserted by phpunit:Service\ViewServiceTreeTest::testTreeSave ('the department tree')
 
 #### Scenario: A flat schema cannot be a tree
 
 - **GIVEN** the schema `meldingen` without a hierarchy
 - **WHEN** a client saves a tree view on it
 - **THEN** the save is refused with a validation error naming the missing hierarchy
+- @e2e exclude API behaviour with no screen of its own; asserted by phpunit:Service\ViewServiceTreeTest::testTreeSave ('a flat schema')
 
 ### Requirement: The tree loads one level at a time with child counts
 
@@ -528,6 +561,7 @@ record at the top level marked as having a hidden parent.
 - **GIVEN** a team the user may read under a directorate the user may not read
 - **WHEN** the user opens the tree view
 - **THEN** the team appears at the top level with a note that its parent is hidden
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/RootScopeTest.php::testTheRootPageHoldsTheRootsAndTheRecordsUnderAHiddenParent and ::testRecordsUnderAHiddenParentAreMarkedAndNoOthers (phpunit; the note is drawn from the `parentHidden` mark)
 
 ### Requirement: A user moves through the tree and opens a record from it
 

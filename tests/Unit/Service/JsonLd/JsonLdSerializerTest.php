@@ -151,6 +151,34 @@ class JsonLdSerializerTest extends TestCase {
 		$this->assertSame('persoon', $doc['@graph'][0]['@type']);
 	}
 
+	/**
+	 * Three readable objects are one document: one @context, three nodes each with @id and @type, or:total 3.
+	 *
+	 * @spec openspec/specs/json-ld-output/spec.md#requirement-collection-responses-must-serialize-as-a-graph-with-shared-context
+	 */
+	public function testThreeObjectsAreOneGraphOfThreeNodes(): void {
+		$results = [];
+		foreach (['a', 'b', 'c'] as $id) {
+			$results[] = $this->rendered(['id' => $id, 'uri' => 'https://nc.test/o/' . $id, 'register' => 'personen', 'schema' => 'persoon'], ['name' => strtoupper($id)]);
+		}
+
+		$doc = $this->serializer->serializeCollectionIn(
+			paginatedResult: ['results' => $results, 'total' => 3, 'page' => 1, 'pages' => 1, 'limit' => 20],
+			table: new RegisterSchema(register: $this->register, schema: $this->schema)
+		);
+
+		$this->assertSame('https://nc.test/api/contexts/personen/persoon', $doc['@context']);
+		$this->assertSame(
+			[['https://nc.test/o/a', 'persoon'], ['https://nc.test/o/b', 'persoon'], ['https://nc.test/o/c', 'persoon']],
+			array_map(static fn (array $node): array => [$node['@id'], $node['@type']], $doc['@graph'])
+		);
+		foreach ($doc['@graph'] as $node) {
+			$this->assertArrayNotHasKey('@context', $node);
+		}
+
+		$this->assertSame(3, $doc['or:total']);
+	}
+
 	public function testPaginatedNextLink(): void {
 		$result = [
 			'results' => [],

@@ -22,6 +22,7 @@ TBD - created by archiving change export-pdf-format. Update Purpose after archiv
 - **GIVEN** a schema with zero matching objects for the given filters
 - **WHEN** the user exports that schema to `format=pdf`
 - **THEN** the system returns a well-formed PDF (`%PDF`-prefixed) containing the header section, an object count of 0, and a table with only the header row
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\ExportServicePdfTest::testExportToPdfEmptyResultSetStillYieldsValidPdf
 
 #### Scenario: Register-level export without a schema renders one section per schema
 - **GIVEN** register `zaken-register` has schemas `zaak` and `besluit`
@@ -42,6 +43,7 @@ A PDF is laid out by the office server from one document holding every row, unli
 - **WHEN** the user requests `format=pdf` via `GET /api/objects/{register}/{schema}/export`
 - **THEN** the controller returns HTTP 400 with a JSON body containing `error`, the actual row count (6000), and the configured limit (5000)
 - **AND** no document is built or converted (the guard runs immediately after the object fetch)
+- @e2e exclude {an API refusal with no screen of its own; asserted by phpunit:Service\ExportServicePdfTest::testExportToPdfShortCircuitsBeforeRenderingWhenOverCap (over the cap throws with row count and limit before any document is built) and phpunit:Controller\ObjectExportControllerTest::testExportPdfTooLargeReturns400 (400 with error, rowCount 6000 and maxRows 5000)}
 
 #### Scenario: Row cap applies to combined multi-schema register export
 - **GIVEN** a register-level PDF export (no schema specified) whose schemas' object counts sum to more than 5,000
@@ -126,3 +128,4 @@ export does.
 - **GIVEN** a case whose `bsn` field the caseworker may not read
 - **WHEN** the caseworker exports the case as a PDF
 - **THEN** the PDF does not contain the `bsn` field or its value
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\ExportServicePdfTest::testARecordExportsItsReadableFieldsAndLeavesOutAHiddenOne

@@ -533,6 +533,7 @@ A provider catalogue entry MAY carry a `kind` field and, when that kind is `oaut
 
 - **WHEN** an entry declares `kind: "oauth2-token-set"` but carries no `oauth2` block
 - **THEN** the broker denies every call on credentials for that provider
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialBrokerOAuth2Test::testAnOAuth2EntryWithNoOauth2BlockIsDenied
 
 ### Requirement: Injection is selected by kind
 
@@ -543,11 +544,13 @@ A provider catalogue entry MAY carry a `kind` field and, when that kind is `oaut
 
 - **WHEN** a caller is not admitted by the owner or allowed-app guard
 - **THEN** the call is denied before any token endpoint is contacted
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialBrokerOAuth2Test::testAGuardRefusalHappensBeforeAnyTokenEndpointIsContacted
 
 #### Scenario: An inject-only provider is still refused by the proxy
 
 - **WHEN** `request()` is called for an `inject_only` provider
 - **THEN** it is denied exactly as before, whatever kind the entry declares
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerOAuth2Test.php::testAnInjectOnlyProviderIsStillRefusedByTheProxy (phpunit)
 
 ### Requirement: A token set is never resolved app-side
 
@@ -558,11 +561,13 @@ A provider catalogue entry MAY carry a `kind` field and, when that kind is `oaut
 
 - **WHEN** an `oauth2-token-set` entry also carries `inject_only: true`
 - **THEN** `resolveInjectable()` resolves nothing and `request()` denies as well, so the credential fails closed on both paths
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialBrokerOAuth2Test::testATokenSetIsNeverHandedToAnAppEvenWhenTheEntrySaysInjectOnly and phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialBrokerOAuth2Test::testAnInjectOnlyProviderIsStillRefusedByTheProxy
 
 #### Scenario: An ordinary inject-only secret is unaffected
 
 - **WHEN** `resolveInjectable()` is called for an entry with no `kind`
 - **THEN** it behaves exactly as before, so an OpenConnector source still receives its client secret
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Credential\CredentialBrokerOAuth2Test::testAnOrdinaryInjectOnlySecretStillResolvesAppSide
 
 ### Requirement: Doffin provider entry
 
@@ -809,6 +814,7 @@ a title is reworded.
 - **WHEN** they request `GET /api/credentials/providers`
 - **THEN** every returned `title` is free of em-dashes and en-dashes
 - **AND** the identifiers `anthropic`, `anthropic-oauth`, `anthropic-cli`, `github-push` and `bluesky` are still returned
+- @e2e exclude {a provider listing API with no screen of its own; asserted by phpunit:Controller\CredentialProviderLabelsTest::testTheProvidersEndpointReturnsNoDashedTitle (signed-in caller, the five identifiers returned, no title matches an em-dash, en-dash or spaced hyphen)}
 
 #### Scenario: A Dutch reader gets Dutch titles
 
@@ -816,6 +822,7 @@ a title is reworded.
 - **WHEN** they request `GET /api/credentials/providers`
 - **THEN** the `anthropic` entry's title is "Anthropic Claude API-sleutel"
 - **AND** an entry without a Dutch translation keeps its English title
+- @e2e exclude {a provider listing API with no screen of its own; asserted by phpunit:Controller\CredentialProviderLabelsTest::testTheProvidersEndpointTranslatesTitlesForADutchReader (the real l10n/nl.json: anthropic is Anthropic Claude API-sleutel) and ::testAnEntryWithoutADutchTranslationKeepsItsEnglishTitle (bluesky with its Dutch entry removed keeps the catalogue title)}
 
 ### Requirement: An organisation credential names and lets the admin choose its organisation
 
@@ -1124,6 +1131,7 @@ the custody leaf, the database, a log or a response.
 - **WHEN** integriq calls the source
 - **THEN** the broker answers with an upstream error naming the vault connection, not the source
 - **AND** the credential's `lastError` holds a fixed sentence without the vault's response body
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialBrokerOutsideVaultTest::testARefusingVaultNamesTheConnectionAndLeavesAFixedLastError
 
 ### Requirement: Authorization is decided before an outside secret is read
 
@@ -1136,6 +1144,7 @@ the outside vault for a caller the guards refuse.
 - **GIVEN** an outside credential whose `allowedApps` lists only integriq
 - **WHEN** another app asks the broker to resolve it through `resolveInjectable()`
 - **THEN** the broker refuses the app and makes no request to the vault
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Credential\CredentialBrokerOutsideVaultTest::testAnAppThatIsNotAllowedGetsNothingAndTheVaultIsNotContacted
 
 ### Requirement: A multi-field credential is read field by field
 
@@ -1158,12 +1167,14 @@ rules as `resolveInjectable()` (#4009).
 - **GIVEN** a keepiq secret with url `https://zaken.example.nl`, login `client-42`, key `hmac` and additionalFields `{"mtls-key": "PEM"}`
 - **WHEN** an allowed app resolves it through `resolveInjectableFields()`
 - **THEN** it receives `url` and `login` with `secret: false`, and `key` and `mtls-key` with `secret: true`
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\DoriathCredentialStoreFieldsTest::testReadsEveryFieldWithItsSensitivity
 
 #### Scenario: a single-value store answers only the key
 
 - **GIVEN** a credential held in the Nextcloud vault
 - **WHEN** an allowed app resolves its fields
 - **THEN** it receives one field, `key`, with `secret: true`
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\NextcloudVaultCredentialStoreFieldsTest::testAStoredSecretIsOneSecretField
 
 ### Requirement: A credential that is still referenced is not deleted
 
@@ -1173,16 +1184,19 @@ rules as `resolveInjectable()` (#4009).
 - **GIVEN** an app config value that holds the credential's id
 - **WHEN** the owner deletes the credential
 - **THEN** the response MUST be HTTP 409 listing that app and config key, and the credential and its secret MUST still exist
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\CredentialControllerTest::testAReferencedCredentialIsNotDeleted and phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialReferencesTest::testAConfigValueHoldingTheIdIsAReference
 
 #### Scenario: Another app reports a reference
 - **GIVEN** a listener that adds a reference for the credential
 - **WHEN** the owner deletes the credential
 - **THEN** the response MUST be HTTP 409 and list that reference
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialReferencesTest::testAListenerAddsItsOwnReference and phpunit:OCA\OpenRegister\Tests\Unit\Controller\CredentialControllerTest::testAReferencedCredentialIsNotDeleted
 
 #### Scenario: Force deletes a referenced credential
 - **GIVEN** a referenced credential
 - **WHEN** the owner deletes it with `force=true`
 - **THEN** the credential MUST be deleted
+- @e2e exclude covered by tests/Unit/Controller/CredentialControllerTest.php::testForceDeletesAReferencedCredential (phpunit)
 ### Requirement: A GitHub App credential resolves to a short-lived installation token
 
 A catalogue entry of kind `github-app-installation` (provider `github-app`,
@@ -1207,12 +1221,14 @@ a failed mint SHALL raise an upstream error and return nothing (#2281).
 - **WHEN** an allowed app resolves it through `resolveInjectable()`
 - **THEN** the broker posts a signed App JWT to the installation's access_tokens endpoint with exactly those repositories and permissions
 - **AND** the app receives the installation token, never the private key
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\GitHubAppInstallationTokensTest::testMintSendsASignedJwtAndTheNarrowingAndAnswersTheToken and phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\GitHubAppInstallationTokensTest::testTheBrokerHandsOutTheTokenNeverTheKey
 
 #### Scenario: a document that would mint the full installation grant is refused
 
 - **GIVEN** a `github-app` credential whose document has no `repositories`, no `permissions`, or a `workflows` permission
 - **WHEN** an allowed app resolves it
 - **THEN** the broker refuses without calling GitHub
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\GitHubAppInstallationTokensTest::testAnUnsafeDocumentIsRefusedWithoutCallingGitHub
 
 ### Requirement: A client-credentials provider exchanges its secret for a token before the call
 
@@ -1241,28 +1257,33 @@ cannot hold it. A declared provider cannot carry this kind (#2720).
 - **WHEN** an allowed app calls a path the allow-rules permit
 - **THEN** the broker posts `grant_type=client_credentials` with the client id and secret to the catalogue's token endpoint
 - **AND** the call carries `Authorization: Bearer <access_token>` and not the client secret
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialBrokerClientCredentialsTest::testTheExchangedTokenIsInjectedThroughTheAuthScheme and phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\ClientCredentialsExchangeTest::testItPostsTheGrantWithBasicClientAuthByDefault
 
 #### Scenario: guards run before the token endpoint is contacted
 
 - **WHEN** the calling app is not allowed, or the method and path match no allow-rule
 - **THEN** the call is denied and no token request is made
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Credential\CredentialBrokerClientCredentialsTest::testAGuardRefusalHappensBeforeTheTokenEndpointIsContacted
 
 #### Scenario: a burst of calls costs one exchange
 
 - **GIVEN** the token endpoint answered with `expires_in: 3600`
 - **WHEN** the same credential makes a second call within the hour
 - **THEN** the cached token is injected and no second exchange is made
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\ClientCredentialsExchangeTest::testASecondCallUsesTheCachedTokenUntilJustBeforeItExpires
 
 #### Scenario: a cached token the provider refuses is replaced once
 
 - **GIVEN** a cached token the provider now answers 401 to
 - **WHEN** a call is made
 - **THEN** the broker exchanges a fresh token and repeats the call once, and a 401 to the fresh token goes back to the caller as it is
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Credential\CredentialBrokerClientCredentialsTest::testACachedTokenTheProviderRefusesIsReplacedOnce
 
 #### Scenario: the client secret is never resolved app-side
 
 - **WHEN** an allowed app asks `resolveInjectable()` for a client-credentials credential
 - **THEN** it receives null and no token request is made
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerClientCredentialsTest.php::testTheClientSecretIsNeverResolvedAppSide (phpunit)
 
 ### Requirement: A browser broker call is bound to the app whose page was booted
 
@@ -1273,6 +1294,7 @@ The session broker endpoint (`POST /api/credentials/{id}/session-request`) SHALL
 - **GIVEN** a user on dossiq's page, which received the nonce for `dossiq`
 - **WHEN** a session broker call names `appId: hermiq` and carries that nonce
 - **THEN** the call is refused with 403 and no upstream request is made
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\CredentialControllerTest::testSessionBrokerNonceBindsTheBootedApp
 
 #### Scenario: a call without a nonce while it is required
 

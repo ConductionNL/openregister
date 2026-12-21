@@ -78,7 +78,7 @@ class ReferentialIntegrityAuditLogGoldenTest extends TestCase {
 		$this->assertSame(12, $row->getSchema());
 		$this->assertNull($row->getRegister());
 		$this->assertSame(
-			['blockerCount' => 3, 'blockerSchema' => 7, 'blockerProperty' => 'owner', 'reason' => 'RESTRICT constraint prevents deletion'],
+			['blockerCount' => 3, 'blockerSchema' => 7, 'blockerProperty' => 'owner', 'blockerSchemas' => ['7' => 2, 'unknown' => 1], 'reason' => 'RESTRICT constraint prevents deletion'],
 			$row->getChanged()
 		);
 	}//end testARestrictBlockIsAuditedWithItsFirstBlocker()
@@ -90,7 +90,7 @@ class ReferentialIntegrityAuditLogGoldenTest extends TestCase {
 		);
 
 		$this->assertSame(
-			['blockerCount' => 0, 'blockerSchema' => 'unknown', 'blockerProperty' => 'unknown', 'reason' => 'RESTRICT constraint prevents deletion'],
+			['blockerCount' => 0, 'blockerSchema' => 'unknown', 'blockerProperty' => 'unknown', 'blockerSchemas' => [], 'reason' => 'RESTRICT constraint prevents deletion'],
 			$this->inserted[0]->getChanged()
 		);
 		$this->assertNull($this->inserted[0]->getSchema());

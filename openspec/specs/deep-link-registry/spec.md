@@ -100,6 +100,7 @@ The `ObjectsProvider` search provider SHALL use the deep link registry to genera
 - **GIVEN** no consuming app has registered a deep link for schema `audit-log` in register `case-management`
 - **WHEN** a user searches and a result matches an object in `case-management::audit-log`
 - **THEN** the `SearchResultEntry` URL falls back to `IURLGenerator::linkToRoute('openregister.ui.objectDetail', ['register' => $registerId, 'schema' => $schemaId, 'id' => $uuid])`
+- @e2e exclude {a unified search result URL with no screen of its own; asserted by phpunit:Service\Search\ObjectSearchResultFormatterTest::testWithoutARegisteredDeepLinkTheHitLinksToTheObjectPage (with no registration the hit's resourceUrl comes from linkToRoute openregister.ui.objectDetail with register, schema and uuid)}
 
 #### Scenario: Search result icon reflects the owning app
 @e2e exclude a search result icon (icon-{appId}) for a Pipelinq-claimed pair; needs a leaf app absent from the CI instance, asserted by PHPUnit
@@ -228,6 +229,7 @@ OpenRegister's default deep link format for objects SHALL follow the pattern `/i
 - **GIVEN** OpenRegister defines page routes in `appinfo/routes.php` (e.g., `ui#registers`, `ui#registersDetails`, `ui#schemas`, `ui#objects`)
 - **WHEN** a user directly navigates to any of these URLs (bookmark, shared link, browser refresh)
 - **THEN** the backend serves the SPA template via `UiController::makeSpaResponse()` and Vue Router picks up the path for client-side rendering
+- @e2e exclude covered by tests/Unit/Architecture/SpaPageRoutesMirrorTest.php::testEveryUiRouteResolvesToAPageMethod (phpunit)
 
 ### Requirement: Cross-app deep linking SHALL work with hash-based and history-mode routing
 
@@ -406,6 +408,7 @@ returning the registration's `displayName`, falling back to its
 - GIVEN procest registers `case-management::case` without a display name
 - WHEN `resolveDisplayName()` is called for that pair
 - THEN it returns `'procest'`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\DeepLinkRegistryServiceTest::testResolveDisplayNameFallsBackToAppId
 
 #### Scenario: Unclaimed pair resolves to null
 @e2e exclude a PHP service call (resolveDisplayName() returning null for an unclaimed pair) with no screen of its own; asserted by PHPUnit

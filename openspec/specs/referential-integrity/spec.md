@@ -68,6 +68,7 @@ Properties that reference other schemas via `$ref` MUST define what happens when
 - **AND** `DeletionAnalysis.blockers` MUST contain 3 entries, each with `objectUuid`, `schema`, `property`, and `action: RESTRICT`
 - **AND** `DeleteObject::deleteObject()` MUST throw `ReferentialIntegrityException`
 - **AND** the API MUST return HTTP 409 Conflict with `ReferentialIntegrityException::toResponseBody()` containing the blocker list
+- @e2e exclude a delete refusal with no screen of its own; asserted by phpunit:Service\Object\ReferentialIntegrityOnDeleteActionsTest::testThreeRestrictingOrdersGiveThreeNamedBlockers and Service\Object\DeleteObjectTest::testDeleteObjectThrowsWhenDeletionIsBlocked and Controller\ObjectsControllerCanDeleteScopeTest::testABlockedDeleteAnswersAnAdministratorInFull
 
 #### Scenario: Configure NO_ACTION (default)
 @e2e exclude a referential-integrity data rule (NO_ACTION leaves a broken reference unmodified and out of the relation index) with no screen of its own; asserted by PHPUnit
@@ -131,6 +132,7 @@ The system MUST detect circular reference chains and prevent infinite cascades. 
 - **WHEN** `root` is deleted
 - **THEN** `child-1`, `child-2`, and `child-3` MUST all be cascade-deleted
 - **AND** the visited set MUST prevent re-processing if any child also references another in the chain
+- @e2e exclude a deletion analysis with no screen of its own; asserted by phpunit:Service\Object\ReferentialIntegrityOnDeleteActionsTest::testASelfReferencingTreeCascadesEveryDescendantOnce
 
 ### Requirement: Reference validation MUST be configurable on save
 The system MUST support a `validateReference` boolean on schema properties. When enabled, the save pipeline SHALL verify that the UUID stored in a `$ref` property corresponds to an existing object in the target schema before persisting. See the reference-existence-validation spec for full details.
@@ -140,6 +142,7 @@ The system MUST support a `validateReference` boolean on schema properties. When
 - **WHEN** an order is created with `assignee: "nonexistent-uuid"`
 - **THEN** `SaveObject::validateReferences()` MUST reject the save with HTTP 422
 - **AND** the error message MUST include: `"Referenced object 'nonexistent-uuid' not found in schema 'person' for property 'assignee'"`
+- @e2e exclude a save refusal with no screen of its own; asserted by phpunit:Service\Object\SaveObjectReferenceValidationTest::testAMissingAssigneeIsRefusedWith422NamingUuidSchemaAndProperty
 
 #### Scenario: Validate reference on save (disabled, default)
 @e2e exclude a referential-integrity data rule (a dangling $ref is accepted on save when validateReference is off) with no screen of its own; asserted by PHPUnit
@@ -152,6 +155,7 @@ The system MUST support a `validateReference` boolean on schema properties. When
 - **GIVEN** property `members` is `type: array` with `items.$ref: "person"` and `validateReference: true`
 - **WHEN** an object is saved with `members: ["valid-uuid", "nonexistent-uuid"]`
 - **THEN** the save MUST fail with HTTP 422 identifying `nonexistent-uuid` as invalid
+- @e2e exclude a save refusal with no screen of its own; asserted by phpunit:Service\Object\SaveObjectReferenceValidationTest::testOneMissingMemberRefusesTheSaveNamingThatUuid
 
 #### Scenario: Update with unchanged reference skips validation
 @e2e exclude a referential-integrity data rule (SaveObject::validateReferences() skips an unchanged reference) with no screen of its own; asserted by PHPUnit
@@ -206,6 +210,7 @@ When a schema property has `inversedBy` configuration, the system MUST maintain 
 - **GIVEN** `RelationCascadeHandler::resolveSchemaReference()` accepts references in multiple formats
 - **WHEN** a `$ref` is provided as numeric ID, UUID, slug, JSON Schema path (`#/components/schemas/Note`), or URL
 - **THEN** the system MUST resolve to the correct schema ID using case-insensitive slug matching
+- @e2e exclude a reference-resolution rule with no screen of its own; asserted by phpunit:Service\Object\SaveObject\RelationCascadeSchemaReferenceFormatsTest::testEachFormatResolvesToTheNamedSchema
 
 ### Requirement: Cross-register references MUST be supported and enforced
 When a `$ref` property includes a `register` configuration pointing to a different register, referential integrity MUST apply across register boundaries. `ReferentialIntegrityService::buildSchemaRegisterMap()` maps schemas to registers via magic table naming conventions.
@@ -260,6 +265,7 @@ References stored in object data MUST be valid UUIDs (or resolvable reference fo
 - **WHEN** the value `"not-a-valid-reference-format"` is stored
 - **THEN** `isReference()` MUST return `false`
 - **AND** if validateReference is enabled, the save MUST fail with HTTP 422
+- @e2e exclude a save refusal with no screen of its own; asserted by phpunit:Service\Object\SaveObjectReferenceValidationTest::testAValueInNoReferenceFormatIsNoReferenceAndIsRefusedWith422
 
 ### Requirement: Bulk operations MUST respect referential integrity per object
 Bulk delete operations via `ObjectService::deleteObjects()` MUST process integrity rules for each affected object individually. Objects blocked by RESTRICT MUST be skipped, and the response MUST include aggregate counts.
@@ -279,6 +285,7 @@ Bulk delete operations via `ObjectService::deleteObjects()` MUST process integri
 - **THEN** the 3 unrestricted persons MUST be deleted with their cascades
 - **AND** the 2 restricted persons MUST be skipped
 - **AND** the response MUST include `skipped_uuids: ["uuid-4", "uuid-5"]` with the reason
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ObjectServiceTest::testDeleteObjectsSkipsRestrictBlockedObjects
 
 #### Scenario: Bulk delete transaction isolation
 - **GIVEN** 100 objects are selected for bulk deletion
@@ -300,12 +307,14 @@ Each integrity action MUST produce an audit trail entry via `ReferentialIntegrit
 - **GIVEN** person deletion is blocked by RESTRICT
 - **THEN** `logRestrictBlock()` MUST create an audit entry with `action: referential_integrity.restrict_blocked`
 - **AND** the entry MUST include `blockerCount`, `blockerSchema`, `blockerProperty`, and `reason`
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\ReferentialIntegrityServiceBranchTest::testLogRestrictBlockLogsAuditTrail
 
 #### Scenario: Audit SET_NULL and SET_DEFAULT actions
 - **GIVEN** person deletion triggers SET_NULL on 2 tasks and SET_DEFAULT on 1 contract
 - **THEN** 3 audit entries MUST be created:
   - 2 with `action: referential_integrity.set_null` including `property`, `previousValue`, `newValue: null`
   - 1 with `action: referential_integrity.set_default` including `property`, `previousValue`, `defaultValue`
+- @e2e exclude covered by tests/Unit/Service/Object/ReferentialIntegrityOnDeleteActionsTest.php::testSetNullAndSetDefaultEachWriteTheirAuditEntry (phpunit)
 
 #### Scenario: Audit trail expiry
 - **GIVEN** an integrity action audit entry is created
@@ -461,11 +470,13 @@ A schema property whose values cite rows of another schema by a key property (a 
 - **WHEN** the `label` row with `code` `A1` is deleted
 - **THEN** the delete MUST be refused with `DELETION_BLOCKED`, naming the note as blocker
 - **AND** the citing table MUST be searched for `A1`, not for the label's uuid
+- @e2e exclude a delete refusal with no screen of its own; asserted by phpunit:Service\Object\ReferentialIntegrityKeyReferenceTest::testCitedByKeyIsRestricted and Service\Object\DeleteObjectTest::testDeleteObjectThrowsWhenDeletionIsBlocked
 
 #### Scenario: An unreadable citation refuses the delete
 - **GIVEN** the same schemas, and the citing table exists but cannot be read
 - **WHEN** the `label` row is deleted
 - **THEN** the delete MUST be refused with a blocker whose `reason` is `unverifiable`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\ReferentialIntegrityKeyReferenceTest::testUnreadableCitationFailsClosed
 
 #### Scenario: A key reference does not cascade
 @e2e exclude a PHP service call (the relation index drops a key reference declared onDelete CASCADE and logs a warning) with no screen of its own; asserted by PHPUnit
@@ -591,6 +602,7 @@ not hold. Labels SHALL be i18n keys.
 - **GIVEN** a property with `x-openregister-relation: {label: "duplicate of", inverseLabel: "duplicated by", symmetric: true}`
 - **WHEN** the schema is saved
 - **THEN** the save fails with HTTP 422 naming the property
+- @e2e exclude covered by tests/Unit/Service/Relation/RelationAnnotationValidatorTest.php::testASymmetricRelationWithAnInverseLabelIsRefused (phpunit)
 
 #### Scenario: a vocabulary key is shared by two properties
 @e2e exclude a referential-integrity data rule (two properties with one x-openregister-relation-types key resolve to the same label pair) with no screen of its own; asserted by PHPUnit
@@ -611,12 +623,14 @@ not hold. Labels SHALL be i18n keys.
 - **GIVEN** case A whose `blocks` property references case B, with `inverseLabel` "blocked by"
 - **WHEN** `GET .../B/used` is called
 - **THEN** the row for A carries property `blocks` and label "blocked by"
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\RelationHandlerLabelsTest::testAnIncomingRowReadsTheInverseLabel
 
 #### Scenario: an unannotated reference still reads
 
 - **GIVEN** a property `owner` with a `$ref` and no relation annotation
 - **WHEN** `GET .../used` is called on the referenced object
 - **THEN** the row carries property `owner`, the property's title as label and "referenced by" as the inverse label
+- @e2e exclude the relation row label of a read endpoint with no screen of its own; asserted by phpunit:Service\Relation\RelationTypeResolverTest::testAnUnannotatedReferenceReadsAsItsTitleAndReferencedBy
 
 ### Requirement: A split keeps its provenance, and a relation may declare inheritance (REQ-RTI-003)
 
@@ -646,6 +660,7 @@ relation, and a later change to the parent SHALL NOT change the child.
 - **GIVEN** that child
 - **WHEN** the parent's classification changes
 - **THEN** the child's classification is unchanged
+- @e2e exclude covered by tests/Unit/Service/Relation/ObjectRelationServiceTest.php::testReclassifyingTheParentDoesNotReclassifyTheChild (phpunit)
 
 ### Requirement: An external address and a reference in prose are relation rows (REQ-RTI-004)
 

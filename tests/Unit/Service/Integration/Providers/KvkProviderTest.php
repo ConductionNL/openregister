@@ -169,6 +169,9 @@ class KvkProviderTest extends TestCase {
 		$this->assertSame(['results' => [], 'total' => 0], $result);
 	}//end testLookupByEmptyNumberShortCircuits()
 
+	/**
+	 * @spec openspec/specs/integration-company-lookup/spec.md#scenario-kvk-lookup-degrades-when-the-source-is-missing
+	 */
 	public function testLookupDegradesOnSourceMissing(): void {
 		$this->router->method('call')->willThrowException(
 			new ProviderUnavailableException(

@@ -74,3 +74,4 @@ type default.
 - **GIVEN** a file whose only detected entity is a `LICENSE_PLATE`
 - **WHEN** its risk level is computed and shown in the Files sidebar
 - **THEN** the risk level is `medium`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\RiskLevelServiceTest::testComputeRiskLevelReturnsMediumForALicencePlateAlone

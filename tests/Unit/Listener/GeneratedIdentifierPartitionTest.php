@@ -155,6 +155,8 @@ class GeneratedIdentifierPartitionTest extends TestCase {
 	 * Two units each start at one, and each counts on from its own last number.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
 	 */
 	public function testTwoUnitsEachStartAtOne(): void {
 		$year = date('Y');
@@ -184,6 +186,8 @@ class GeneratedIdentifierPartitionTest extends TestCase {
 	 * An object without a unit draws from the counter the sequence had before it was split.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
 	 */
 	public function testAnObjectWithoutAUnitKeepsTheSharedCounter(): void {
 		$this->create(body: []);

@@ -34,6 +34,7 @@ SHALL be refused.
 - **GIVEN** a property declaring a mode the platform does not know
 - **WHEN** the schema is saved
 - **THEN** it is refused rather than read as the default
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Schemas\PropertySourceDeclarationTest::testAModeNobodyKnowsIsRefused
 
 #### Scenario: the two source keys are not interchangeable
 

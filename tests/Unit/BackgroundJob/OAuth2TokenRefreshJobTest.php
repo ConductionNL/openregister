@@ -80,6 +80,9 @@ class OAuth2TokenRefreshJobTest extends TestCase {
 		$this->assertSame(['active-token-set'], $this->swept);
 	}
 
+	/**
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#scenario-one-bad-credential-does-not-stop-the-sweep
+	 */
 	public function testOneFailingCredentialDoesNotStopTheSweep(): void {
 		$job = $this->makeJob(
 			credentials: [

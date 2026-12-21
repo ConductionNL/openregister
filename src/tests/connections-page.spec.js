@@ -46,7 +46,8 @@ const readJson = (...parts) => JSON.parse(read(...parts))
 
 const manifest = readJson('src', 'manifest.json')
 const menuLayout = readJson('src', 'menu-layout.json')
-const en = readJson('l10n', 'en.json').translations
+// The hand-kept backend key list: l10n/en.json is generated from it without its identity entries.
+const en = readJson('l10n', 'source', 'en.json').translations
 const nl = readJson('l10n', 'nl.json').translations
 const appVue = read('src', 'App.vue')
 const mainJs = read('src', 'main.js')

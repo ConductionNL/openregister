@@ -31,6 +31,7 @@ nothing logged.
 - **WHEN** it runs
 - **THEN** the system-operation scope SHALL be active for the whole operation
 - **AND** the operation's return value SHALL be handed back unchanged
+- @e2e exclude covered by tests/Unit/Service/SystemOperationContextAssertTest.php::testADeclaredSystemWriteRunsElevated (phpunit)
 
 #### Scenario: a write that did not elevate is refused
 
@@ -38,12 +39,14 @@ nothing logged.
 - **WHEN** it runs
 - **THEN** `SystemContextUnavailableException` SHALL be thrown
 - **AND** the message SHALL name what was being written
+- @e2e exclude {a guard with no screen of its own; asserted by phpunit:Service\SystemOperationContextAssertTest::testAWriteThatDidNotActuallyElevateIsReported (SystemContextUnavailableException whose message names the declared write)}
 
 #### Scenario: the operation's own failure is not an elevation failure
 
 - **GIVEN** a declared write whose operation throws
 - **WHEN** it runs
 - **THEN** the operation's own exception SHALL travel to the caller untouched
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\SystemOperationContextAssertTest::testTheOperationsOwnFailureIsNotReportedAsAnElevationFailure
 
 ### Requirement: The declared scope is bounded and nests (REQ-SWD-002)
 
@@ -58,15 +61,18 @@ an outer one opened.
 - **GIVEN** a declared write that returns normally
 - **WHEN** it has returned
 - **THEN** no system-operation scope SHALL be active
+- @e2e exclude covered by tests/Unit/Service/SystemOperationContextAssertTest.php::testTheScopeClosesWhenTheWriteIsDone (phpunit)
 
 #### Scenario: the scope closes when the write throws
 
 - **GIVEN** a declared write whose operation throws
 - **WHEN** the exception has left the call
 - **THEN** no system-operation scope SHALL be active
+- @e2e exclude covered by tests/Unit/Service/SystemOperationContextAssertTest.php::testTheScopeClosesWhenTheWriteThrows (phpunit)
 
 #### Scenario: declared writes nest
 
 - **GIVEN** a declared write that performs another declared write
 - **WHEN** the inner one has returned
 - **THEN** the outer scope SHALL still be active
+- @e2e exclude covered by tests/Unit/Service/SystemOperationContextAssertTest.php::testDeclaredWritesNest (phpunit)

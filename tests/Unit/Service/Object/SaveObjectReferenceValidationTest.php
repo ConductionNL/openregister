@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -761,6 +762,131 @@ class SaveObjectReferenceValidationTest extends TestCase {
 			]
 		);
 	}//end testStrictnessErrorRejectsOnMissingReference()
+
+	/**
+	 * A schema `orders` whose properties reference `person` with validateReference on.
+	 *
+	 * @return Schema
+	 */
+	private function buildOrderSchemaReferencingPerson(): Schema {
+		$schema = new Schema();
+		$schema->setId(1);
+		$schema->setSlug('orders');
+		$schema->setProperties(
+			[
+				'assignee' => ['type' => 'string', '$ref' => 'person', 'validateReference' => true],
+				'members'  => ['type' => 'array', 'items' => ['$ref' => 'person'], 'validateReference' => true],
+			]
+		);
+		return $schema;
+	}//end buildOrderSchemaReferencingPerson()
+
+	/**
+	 * The handler with `person` as the only target schema; only `valid-uuid` exists.
+	 *
+	 * @return SaveObject
+	 */
+	private function buildHandlerWherePersonValidUuidExists(): SaveObject {
+		$person = new Schema();
+		$person->setId(2);
+		$person->setSlug('person');
+		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$schemaMapper->method('findAll')->willReturn([$person]);
+
+		$unifiedMapper = $this->createMock(MagicMapper::class);
+		$unifiedMapper->method('find')->willReturnCallback(
+			function (...$args) {
+				$uuid = ($args['identifier'] ?? $args[0]);
+				if ($uuid === 'valid-uuid') {
+					return new ObjectEntity();
+				}
+
+				throw new DoesNotExistException('not found');
+			}
+		);
+
+		return $this->buildHandler(
+			userSession: $this->makeNonAdminSession(),
+			groupManager: $this->makeAdminGroupManager(false),
+			appConfig: $this->makeAppConfig('true'),
+			eventDispatcher: $this->createMock(IEventDispatcher::class),
+			unifiedObjectMapper: $unifiedMapper,
+			schemaMapper: $schemaMapper,
+		);
+	}//end buildHandlerWherePersonValidUuidExists()
+
+	/**
+	 * The refusal a save with these values meets, or null when it passes.
+	 *
+	 * @param array $data The object data.
+	 *
+	 * @return ReferenceValidationException|null
+	 */
+	private function orderRefusal(array $data): ?ReferenceValidationException {
+		try {
+			$this->invoke(
+				$this->buildHandlerWherePersonValidUuidExists(),
+				'validateReferences',
+				['schema' => $this->buildOrderSchemaReferencingPerson(), 'data' => $data, 'register' => null, 'oldData' => null]
+			);
+		} catch (ReferenceValidationException $refusal) {
+			return $refusal;
+		}
+
+		return null;
+	}//end orderRefusal()
+
+	/**
+	 * A missing assignee is refused with 422 and the message the spec names.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md#scenario-validate-reference-on-save-enabled
+	 */
+	public function testAMissingAssigneeIsRefusedWith422NamingUuidSchemaAndProperty(): void {
+		$refusal = $this->orderRefusal(['assignee' => 'nonexistent-uuid']);
+
+		$this->assertNotNull($refusal, 'a missing assignee must be refused');
+		$this->assertSame(422, $refusal->getCode());
+		$this->assertSame(
+			"Referenced object 'nonexistent-uuid' not found in schema 'person' for property 'assignee'",
+			$refusal->getMessage()
+		);
+		$this->assertNull($this->orderRefusal(['assignee' => 'valid-uuid']), 'an existing assignee was refused');
+	}//end testAMissingAssigneeIsRefusedWith422NamingUuidSchemaAndProperty()
+
+	/**
+	 * A value in no reference format is not a reference, and a save of it under
+	 * `validateReference: true` is refused with 422.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md#scenario-invalid-reference-format-rejected
+	 */
+	public function testAValueInNoReferenceFormatIsNoReferenceAndIsRefusedWith422(): void {
+		$handler = new \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler(
+			catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $this->createMock(MagicMapper::class)),
+			logger: $this->createMock(LoggerInterface::class)
+		);
+		$this->assertFalse($handler->isReference('not-a-valid-reference-format'));
+		$this->assertTrue($handler->isReference('21aab6e0-2177-4920-beb0-391492fed04b'), 'control: a UUID is a reference');
+
+		$refusal = $this->orderRefusal(['assignee' => 'not-a-valid-reference-format']);
+
+		$this->assertNotNull($refusal, 'a value in no reference format must be refused');
+		$this->assertSame(422, $refusal->getCode());
+		$this->assertSame('not-a-valid-reference-format', $refusal->getReferencedUuid());
+	}//end testAValueInNoReferenceFormatIsNoReferenceAndIsRefusedWith422()
+
+	/**
+	 * One missing uuid in an array reference refuses the save and is the one named.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md#scenario-array-reference-with-partial-invalid-uuids
+	 */
+	public function testOneMissingMemberRefusesTheSaveNamingThatUuid(): void {
+		$refusal = $this->orderRefusal(['members' => ['valid-uuid', 'nonexistent-uuid']]);
+
+		$this->assertNotNull($refusal, 'a members list with a missing uuid must be refused');
+		$this->assertSame(422, $refusal->getCode());
+		$this->assertSame('nonexistent-uuid', $refusal->getReferencedUuid());
+		$this->assertNull($this->orderRefusal(['members' => ['valid-uuid']]), 'a members list of existing uuids was refused');
+	}//end testOneMissingMemberRefusesTheSaveNamingThatUuid()
 
 	/**
 	 * `validateReference: 'block'` is an alias of `'error'`.
