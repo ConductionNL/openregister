@@ -18,3 +18,4 @@
 - 2026-12-21T08:19:42Z thematiq-css-consolidation (pool dd-7) READY thematiq#3671
 - 2026-12-21T08:37:12Z app-portaliq (pool cc-1) WITHDRAWN portaliq#4756 superseded: main already has cache-to ignore-error=true in container-image.yml
 - 2026-12-21T08:37:12Z app-portaliq (pool cc-1) WITHDRAWN portaliq#4824 superseded: PR has 0 changed files
+- 2026-12-21T08:47:08Z contract-flag-args-1221 (pool dd-8) NOTE: fleet-wide — 4 twig/twig advisories published 2026-12-21 07:59Z (CVE-2026-156285..156288, autoescape/sandbox bypass) cover twig <3.32.1; 'Security (composer)' fails on every app with twig in composer.lock. Lock-only fix: 'composer update twig/twig --no-install --no-scripts' (3.31.1 -> 3.32.1). Done on stackiq#2905 (d017a48). Together with the phpseclib 3.0.60 note above, sweep all apps' locks.
