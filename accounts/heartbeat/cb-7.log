@@ -35,3 +35,6 @@
 2026-12-21T12:00:35Z cb-7 end or-phpmd-size ExcessiveClassComplexity: 51->49 (#16491)
 - 2026-12-21T12:00:35Z cb-7 run-end 46m reason:other: about 50 min used (composer install + full phpmd scan took the first half); one or-phpmd-size batch pushed, no time to set up another lane lanes:or-phpmd-size(openregister#16491)
 2026-12-21T12:14:42Z cb-7 start
+2026-12-21T12:36:53Z cb-7 end or-phpmd-coupling CouplingBetweenObjects: 5->0 on touched classes (#16595)
+2026-12-21T12:41:09Z cb-7 end or-phpmd-coupling CouplingBetweenObjects: 6->0 on touched classes (#16595)
+- 2026-12-21T12:41:09Z cb-7 run-end 27m reason:other: two passes on or-phpmd-coupling (one PR, 3 pushes, 6 classes); every other free lane is waiting or was found exhausted by another worker within the last 10 min (app-openregister, thematiq-css-consolidation), and the remaining CBO classes need constructor redesigns that do not fit the time left before the push limit lanes:or-phpmd-coupling(openregister#16595)
