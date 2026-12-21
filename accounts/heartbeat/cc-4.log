@@ -14,3 +14,5 @@
 2026-12-20T22:58:15Z cc-4 end app-portaliq green:yes scenarios:none perf:0 sig:0
 - 2026-12-20T22:58:15Z cc-4 run-end 2m reason:other: no pm tests could run (no node_modules/stack), conflicts fixed, goals 2-4 not started lanes:app-portaliq
 2026-12-20T23:55:47Z cc-4 start
+2026-12-21T00:05:44Z cc-4 end app-stackiq mapped 10 exclusions, unverifiable 65->55, stackiq#2900
+- 2026-12-21T00:05:44Z cc-4 run-end 16m reason:other: sandbox clock shows 16m, wall clock may be more; context-heavy, pushed #2900 and notes lanes:app-stackiq
