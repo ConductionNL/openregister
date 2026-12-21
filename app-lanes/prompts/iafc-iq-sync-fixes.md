@@ -100,6 +100,12 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
 
 26. **GitHub backfill of closed issues** (Ruben: "get all the data"). The settings had `backfillClosed`, but nothing read it, and a first read took open issues only (`state: cursor ? all : open`). WP7's fix on `wp7/integration-iq`: the poll passes `variables.backfillClosed`, and state is `all` when there is a cursor or backfillClosed is true. Bring it to #4995 with a test, and default `backfillClosed` to true in the package.
 
+27. **GitHub reads with `state=all`** (found by the GitHub dry run).
+    - The synchronization's `maxPages` was 100, so the read stopped at 10,000 items, 8,867 of them pull requests (the issues endpoint lists PRs too). openregister has more than 16,000 issues and PRs. WP7 raised maxPages to 500 in the package (`wp7/integration-iq`).
+    - Make sure a read stopped by the page cap does NOT advance the cursor (an incomplete read), with a test.
+    - Consider filtering pull requests out at the source, so the sync doesn't page through every PR: a separate closed-issues read since the window, or GitHub's search API in windows.
+    - The step-variable fix: `'{{ settings.backfillClosed }}'`, since step variables are rendered by FlowTemplate, not Twig.
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.

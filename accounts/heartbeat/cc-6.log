@@ -58,3 +58,5 @@
 2026-12-21T22:19:51Z cc-6 start
 2026-12-21T22:38:39Z cc-6 end app-shillinq green:yes scenarios:n/a perf:0 sig:8 units
 - 2026-12-21T22:38:39Z cc-6 run-end 27m reason:tool-limit (auto mode refused Bash calls twice, not retried further) lanes:app-shillinq
+2026-12-21T23:15:41Z cc-6 start
+2026-12-21T23:18:17Z cc-6 end app-dossiq green:not-checked scenarios:2439->2436 perf:0 sig:0

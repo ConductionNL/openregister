@@ -417,3 +417,6 @@
 
 ## 2026-12-21T18:14:06Z cb-6 (sonnet) app-launchpad
 - Goal 1: main f7bdc67b red only on 3 risky tests (OpenRegisterAppImport missing @uses in CrossWidgetFilterSchemasTest, DashboardMcpOverlayTest, ImportLaunchpadRegisterGlobFailureTest) on all 3 DB legs. Fix: launchpad#4601 (feature/fix-main-green-launchpad-20261221 -> main, non-draft), not run locally. Next owner: check #4601 CI.
+
+## 2026-12-21T23:11:22Z cb-3 (sonnet) check only
+- main 19ac593: push CI run green (18:45Z); a later workflow_dispatch run 50892261845 (20:30Z) failed Newman + 8 e2e shards + report. Newman log shows the additional-app enable/composer step (environment failure, 'could not be enabled'), same sha as the green run: infra flake, no code cause found. Not re-run (needs Actions write).
