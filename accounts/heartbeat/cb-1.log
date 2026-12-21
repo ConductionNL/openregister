@@ -60,3 +60,4 @@
 2026-12-21T18:37:26Z cb-1 start
 2026-12-21T19:16:46Z cb-1 end app-dossiq unblocked 4 PRs (10201,10206,10207,10168), no goal work
 - 2026-12-21T19:16:46Z cb-1 run-end 38m reason:other: only app lane taken was dossiq, run spent on 4 PR conflicts, stopped before 45m with context mostly full of merge output lanes:app-dossiq
+2026-12-21T19:37:36Z cb-1 start
