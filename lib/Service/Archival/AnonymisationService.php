@@ -121,6 +121,25 @@ class AnonymisationService {
 	}//end report()
 
 	/**
+	 * A payload with the salted profile applied, with what changed and what was kept.
+	 *
+	 * @param array<string, mixed> $payload The payload as it is.
+	 * @param SaltedProfile        $profile The rules, property name to its rule, and the salt for the pseudonym.
+	 *
+	 * @return AnonymisedPayload The payload before and after, and the changed and kept properties.
+	 *
+	 * @spec openspec/specs/retention-management/spec.md
+	 */
+	public function anonymise(array $payload, SaltedProfile $profile): AnonymisedPayload {
+		$after  = $this->apply(payload: $payload, profile: $profile);
+		$report = $this->report(change: new PayloadChange(before: $payload, after: $after));
+
+		return new AnonymisedPayload(
+			before: $payload, after: $after, changedProperties: array_keys($report['changed']), keptProperties: $report['kept']
+		);
+	}//end anonymise()
+
+	/**
 	 * Split the properties a payload had into those that changed and those that were kept.
 	 *
 	 * @param PayloadChange $change The payload as it was and as it is now.
