@@ -23,3 +23,8 @@
 2026-12-21T10:33:10Z rn-1 start
 2026-12-21T10:44:22Z rn-1 end app-versioniq green:yes scenarios:covered 88.4->90.0% perf:0 sig:0
 - 2026-12-21T10:44:22Z rn-1 run-end 11m reason:other: one app lane done (versioniq coverage tail now needs a stack/second instance); remaining free lanes were leased or recent short checks lanes:app-versioniq
+2026-12-21T10:55:18Z rn-1 end app-humaniq scenarios:covered 61.0->62.1 perf:0 sig:0
+- 2026-12-21T10:55:18Z rn-1 run-end 22m reason:context-full lanes:app-versioniq,app-humaniq
+2026-12-21T10:54:26Z rn-4 start
+2026-12-21T10:55:35Z rn-4 end app-portaliq green:yes scenarios:none perf:0 sig:0
+- 2026-12-21T10:55:35Z rn-4 run-end 15m reason:other: free app lanes were green with coverage/refactor work already covered by open PRs of other workers lanes:app-larpinq,app-portaliq

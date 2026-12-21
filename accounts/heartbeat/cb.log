@@ -1909,3 +1909,7 @@
 2026-12-21T09:43:16Z cb-7 end app-openregister green:main reds are #16540's (CI queued) scenarios:+29 (#16583) perf:0 sig:0
 2026-12-21T09:43:27Z cb-7 run-end 30m reason:other: #16583 29 scenarios; rest drift or browser-only lanes:app-openregister
 2026-12-21T10:14:17Z cb-7 start
+2026-12-21T10:48:43Z cb-7 end or-phpmd-size ExcessiveClassComplexity: 7->0 on #16491 (batch 39); #16549 unconflicted
+2026-12-21T10:53:21Z cb-4 start
+2026-12-21T11:00:03Z cb-5 start
+2026-12-21T11:00:31Z cb-5 end perf-openregister nothing to build

@@ -365,3 +365,17 @@
 ## 2026-12-21T10:07:48Z rn-4 (sonnet), app-learniq short pass
 - Goal 1: main 8ca920d no failed check (9 queued); only #3521 promotion dirty (coordinator owned).
 - Goal 2 (293 uncovered, mostly portal-contribution 64 and dashboard 32, Playwright): checked the non-browser looking ones, none linkable: nextcloud-app 'All menu icons are monochrome' is drift (menu icons are now MDI names such as Sitemap, not icon-* classes); 'The known list shrinks with the fix' is drift (KNOWN_UNDECLARED is empty, spec says six remaining); example-sets 'A theme an administrator chose is kept' is only partly asserted by ExamplePortalProvisionerTest::testAnExistingPortalKeepsItsChoicesAndGetsWhatIsEmpty (theme kept; the 'nothing is written' half is not). Needs a spec owner decision or a stack.
+
+## 2026-12-21T10:46:46Z cb-8 (opus) perf-learniq
+- learniq#3540 (feature/perf-learniq-compliance-owner-index -> feature/performance, non-draft, stacked on #3538): compliance roll-up owner index (synthetic ownership step 300/725/1500 rows 636->3 ms, 5000/15000/30000 295 s->101 ms; golden byte-identical) + CourseDayRows::many() pages past 500; full unit 9339 OK.
+- Composer route (composer-local, --prefer-source) took ~14 min in this sandbox; start it in the background first.
+- Next perf: other CourseDay/ExamRegistration readers outside CourseDayRows still ask limit 500 without paging (e.g. FirstTodayReader, RollCallReader, PupilPageReader, PrivacyGovernance, HourWeekListeners per their tests): check each for the same cut.
+
+## 2026-12-21T10:53:09Z rn-3 (sonnet) perf-learniq
+- learniq#3541 (feature/perf-learniq-paging-readers -> feature/performance, non-draft, stacked on #3540): EmployerBookingProjection::many() and ReportPeriodLocks::governing() now page past 500 rows (a late report period never governed an entry); paging tests mutation-checked.
+- Left at limit 500, judged unlikely to exceed a page: CheckInService::openWindows, LessonNextStepController (lessons per course), BpvHoursReminder (placements per coach), TrainerStepTasks::rows, ElectiveLessonRows::storedRows (rows per offer).
+- SETUP: PHPUnit in the sandbox resolves to 11 with ^10.5||^11; pin ^10.5 or PortalFakeRegister tests error (getMockBuilder protected). Mini composer (phpunit, ocp dev-stable32, vobject, opis, console) installs in ~4 min.
+
+## 2026-12-21T11:02:07Z rn-5 (sonnet) app-learniq short check
+- Goal 1: main 8ca920d has one red, quality / Security (composer), the 21 Dec twig advisory; learniq#3539 (lock-only fix, non-draft, mergeable) already carries the fix and waits on CI/merge. No PR is CONFLICTING. No code written.
+- Goals 2-4 untouched: coverage needs a Playwright stack, perf and refactoring are owned by open PRs #3538/#3540/#3541 and #3521.

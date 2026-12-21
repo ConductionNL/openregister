@@ -23,3 +23,4 @@
 - 2026-12-21T09:05:42Z thematiq-css-consolidation (pool dd-7) BLOCKER thematiq: quality / Security (composer) red on every new run since packagist published 4 twig/twig advisories (<3.32.1) at 07:59Z; twig 3.31.1 is dev-only via edgedesign/phpqa. Needs a composer.lock bump of twig/twig to >=3.32.1 on main (likely fleet-wide wherever phpqa is locked). Holds thematiq#3671.
 - 2026-12-21T09:18:19Z rn-6 (pool) app-portaliq: #4832 and #4800 unconflicted (package.json check:specs union); #4842 #4837 #4830 #4829 still dirty on record-head code (PortalRecordHeads.php, recordHead.js), need the record-head owner
 - 2026-12-21T09:59:16Z app-buildiq (pool rn-3) NOTE promotion #2539 depends on #2544: feature/refactoring lost AutomationFlowBuilder::recordWriteNode in the 20 Dec main merge (16 failing tests); #2544 restores it
+- 2026-12-21T10:53:09Z perf-learniq (pool rn-3) READY learniq#3541

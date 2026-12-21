@@ -11,3 +11,5 @@
 2026-12-21T09:41:15Z dd-3 end cov-portaliq-a-m scenarios:72->70 (same PR #4870)
 - 2026-12-21T09:41:30Z dd-3 run-end 45m reason:other: real time ~45 min (sandbox clock lags; composer + npm ci + full PHPUnit + check:specs twice), three lanes worked; remaining a-m portaliq scenarios need a Playwright stack lanes:env-portal-match-1220(waiting #4826 CI),perf-opencatalogi(1 item ticked),cov-portaliq-a-m(portaliq#4870 READY 85->70)
 2026-12-21T10:27:50Z dd-3 start
+2026-12-21T10:50:00Z dd-3 end app-dossiq green:n 2 reds left (packages tender-chain budget 1510/1506, 692/690 ms) scenarios:not worked perf:0 sig:44 units (dossiq#10194)
+- 2026-12-21T10:50:00Z dd-3 run-end 23m reason:context-full lanes:app-dossiq(dossiq#10194 44 units)
