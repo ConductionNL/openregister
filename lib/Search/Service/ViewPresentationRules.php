@@ -142,18 +142,7 @@ final class ViewPresentationRules {
 	 */
 	private function validateGalleryPresentation(PresentationCheck $check): void {
 		$this->assertRequiredField(check: $check, path: 'gallery.titleField');
-
-		$cover = $check->declared(path: 'gallery.coverField');
-		if ($cover !== null) {
-			$this->assertRequiredField(check: $check, path: 'gallery.coverField');
-			$property = ($this->viewSchema(check: $check, label: 'gallery.coverField')->getProperties()[$cover] ?? []);
-			if (self::isFileOrImageProperty(property: $property) === false) {
-				throw new InvalidArgumentException(
-					'Presentation gallery.coverField "' . $cover . '" is not a file or image property of the view\'s schema'
-				);
-			}
-		}
-
+		$this->assertGalleryCover(check: $check);
 		$this->assertGalleryCardFields(check: $check);
 
 		$size = $check->declared(path: 'gallery.cardSize');
@@ -161,6 +150,32 @@ final class ViewPresentationRules {
 			throw new InvalidArgumentException('Presentation gallery.cardSize must be small, medium or large');
 		}
 	}//end validateGalleryPresentation()
+
+	/**
+	 * A gallery coverField, when given, must be a file or image property of the view's schema.
+	 *
+	 * @param PresentationCheck $check The presentation and the view's query
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException If the cover is not such a property
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-records-as-a-gallery
+	 */
+	private function assertGalleryCover(PresentationCheck $check): void {
+		$cover = $check->declared(path: 'gallery.coverField');
+		if ($cover === null) {
+			return;
+		}
+
+		$this->assertRequiredField(check: $check, path: 'gallery.coverField');
+		$property = ($this->viewSchema(check: $check, label: 'gallery.coverField')->getProperties()[$cover] ?? []);
+		if (self::isFileOrImageProperty(property: $property) === false) {
+			throw new InvalidArgumentException(
+				'Presentation gallery.coverField "' . $cover . '" is not a file or image property of the view\'s schema'
+			);
+		}
+	}//end assertGalleryCover()
 
 	/**
 	 * Every gallery card field must be a property of the view's schema.
@@ -229,13 +244,28 @@ final class ViewPresentationRules {
 
 		$properties = $this->viewSchema(check: $check, label: $path)->getProperties();
 		foreach ($fields as $field) {
-			if (is_string($field) === false || array_key_exists($field, $properties) === false) {
-				throw new InvalidArgumentException(
-					'Presentation ' . $path . ' "' . (string)json_encode($field) . '" is not a property of the view\'s schema'
-				);
-			}
+			self::assertListedProperty(field: $field, properties: $properties, path: $path);
 		}
 	}//end assertOptionalPropertyList()
+
+	/**
+	 * One entry of a field list must name a property of the view's schema.
+	 *
+	 * @param mixed                $field      The listed entry
+	 * @param array<string, mixed> $properties The schema's properties
+	 * @param string               $path       The list's dotted path, also its label in the error message
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException If the entry is not one of the properties
+	 */
+	private static function assertListedProperty(mixed $field, array $properties, string $path): void {
+		if (is_string($field) === false || array_key_exists($field, $properties) === false) {
+			throw new InvalidArgumentException(
+				'Presentation ' . $path . ' "' . (string)json_encode($field) . '" is not a property of the view\'s schema'
+			);
+		}
+	}//end assertListedProperty()
 
 	/**
 	 * Whether a schema property holds a file or an image: type `file`, a list of files, or format `image`.
@@ -251,13 +281,28 @@ final class ViewPresentationRules {
 			return false;
 		}
 
-		$type = ($property['type'] ?? '');
-		if ($type === 'file' || ($property['format'] ?? '') === 'image') {
+		if (($property['format'] ?? '') === 'image') {
 			return true;
 		}
 
-		return $type === 'array' && is_array($property['items'] ?? null) === true && (($property['items']['type'] ?? '') === 'file');
+		$type = self::typeOf(definition: $property);
+		return $type === 'file' || ($type === 'array' && self::typeOf(definition: ($property['items'] ?? null)) === 'file');
 	}//end isFileOrImageProperty()
+
+	/**
+	 * The `type` a property definition declares, or '' when it is not a definition or declares none.
+	 *
+	 * @param mixed $definition The property (or items) definition.
+	 *
+	 * @return mixed
+	 */
+	private static function typeOf(mixed $definition): mixed {
+		if (is_array($definition) === false) {
+			return '';
+		}
+
+		return ($definition['type'] ?? '');
+	}//end typeOf()
 
 	/**
 	 * A required presentation field (kanban.groupByField, calendar.dateField) must be declared and on the view's schema.
@@ -324,16 +369,29 @@ final class ViewPresentationRules {
 			);
 		}
 
+		return $this->resolvedSchema(check: $check, label: $label);
+	}//end viewSchema()
+
+	/**
+	 * The view's schema, looked up in the view's own register first: a slug two
+	 * registers share names the schema of the register this view queries.
+	 *
+	 * @param PresentationCheck $check The presentation and the view's query (holds `schemas`)
+	 * @param string            $label Human-readable label for the error message
+	 *
+	 * @return Schema
+	 *
+	 * @throws InvalidArgumentException If the schema can't be resolved
+	 */
+	private function resolvedSchema(PresentationCheck $check, string $label): Schema {
 		try {
-			// The view's own register first: a slug two registers share names
-			// the schema of the register this view queries.
-			return $this->schemas->find(schemaRef: $schemaRef, register: $check->registerRef());
+			return $this->schemas->find(schemaRef: $check->schemaRef(), register: $check->registerRef());
 		} catch (Exception $e) {
 			throw new InvalidArgumentException(
-				'Cannot validate ' . $label . ': schema "' . $schemaRef . '" could not be resolved',
+				'Cannot validate ' . $label . ': schema "' . $check->schemaRef() . '" could not be resolved',
 				0,
 				$e
 			);
 		}
-	}//end viewSchema()
+	}//end resolvedSchema()
 }//end class
