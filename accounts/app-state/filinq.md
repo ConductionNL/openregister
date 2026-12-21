@@ -364,3 +364,8 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - Goal 4: filinq#3001 (feature/refactor-filinq-rn6-1221d -> feature/refactoring, non-draft, built on #3000): ~25 more units split (see PR body); full unit 10017 green, psalm clean; 3 new tests for surviving mutations.
 - Left (lizard -l php lib -T nloc=15 -w): OpenRegisterAutoloader::register, MetricsEngineFactory::build, OdsSpreadsheetCodec sheetCells/writeIntoRow/rowCells, XmlBlockScanner::spans, ChartCodec (class cap), VendorRenderSources::asSource, DocumentShareStore::save, DocumentShareService (class at the 25-method cap: splitting needs a class extraction first), AnonymizationLinkReader storedObject/byId (3 params needed), OfficeTemplate renderer/filler, Detection catalogue replace.
 - Note: do not use git stash; phpcs errors under tests/ are pre-existing style, lib/ is clean except DomainFolderReconciler.php:254 (152 chars, not mine).
+
+2026-12-21T22:05:27Z cb-4 (sonnet) app-filinq
+- Goal 1: main green. Goal 4: PR on feature/refactor-filinq-cb4-1221e -> feature/refactoring: 3 units split (MetricsEngineFactory::build, InitializationGate::shippedVersion, OpenRegisterAutoloader::register); unit 10018 green.
+- Tried and reverted: EditSessionService::openListing (class already at 25-method cap), DocumentAgentService::convertDocumentToPdf (only gets to 16 NLOC).
+- Left (<=2 params): sheetCells, writeIntoRow, spans, validatedSeries, buildChartXml, readForEditor, buildDrawingParagraph.
