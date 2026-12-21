@@ -27,6 +27,8 @@ use RuntimeException;
 /**
  * Commits one bundle file with the contents API. The broker makes the call
  * with the token it custodies (Doriath/NC vault); this class never sees it.
+ *
+ * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
  */
 class BundleContentsWriter {
 
@@ -49,6 +51,8 @@ class BundleContentsWriter {
 	 * @return int The HTTP status of the write.
 	 *
 	 * @throws RuntimeException When the push fails.
+	 *
+	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
 	public function write(ConfigPublishRequest $request, array $bundle): int {
 		$target = $request->destination->target;

@@ -28,6 +28,8 @@ use Throwable;
 /**
  * The bridge between discover() (repo cards) and install() (a bundle): reads
  * a bundle file through the contents API and decodes its base64 JSON.
+ *
+ * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
  */
 class PublishedBundleReader {
 
@@ -49,6 +51,8 @@ class PublishedBundleReader {
 	 * @return array The decoded bundle.
 	 *
 	 * @throws RuntimeException When the file cannot be fetched or decoded.
+	 *
+	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
 	public function read(BundleFetchRequest $request): array {
 		if ($request->repo === '' || $request->path === '') {

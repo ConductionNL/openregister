@@ -29,6 +29,8 @@ use RuntimeException;
  * Refuses a bundle from a source outside the org's allowlist, a tampered
  * bundle, an untrusted publisher, and an unverifiable bundle an administrator
  * has not allowed.
+ *
+ * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
  */
 class BundleVetting {
 
@@ -74,6 +76,8 @@ class BundleVetting {
 	 * @return array The same bundle.
 	 *
 	 * @throws RuntimeException When the source, signature or trust refuses the bundle.
+	 *
+	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
 	public function vouched(array $bundle, string $source): array {
 		if ($this->isSourceAllowed(source: $source) === false) {
@@ -95,6 +99,8 @@ class BundleVetting {
 	 * @param string $source The source id (a repo, an org).
 	 *
 	 * @return boolean Whether it is allowed.
+	 *
+	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
 	public function isSourceAllowed(string $source): bool {
 		$raw = trim($this->appConfig->getValueString(self::APP_ID, self::ALLOWLIST_KEY, ''));
