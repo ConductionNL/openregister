@@ -594,3 +594,8 @@
 - SPEC/CODE GONE (do not try to link): map-component proxy, case-location validator, wms-wfs-layers, ops-observability health, dossiq-tenant-migration TenantMiddleware, appointment LocalBackend, inspection controller. SPEC/CODE DISAGREE: werkvoorraad 'Warning tier boundary' (inSight vs normal), store-surface engine client (StoreEngineCalls), beschikking 'four schemas' (bezwaarTrigger removed).
 - Next: partial proofs that one assertion would finish: federated share without leaf (assert nothing persisted), example-set Sanne's four cases, woo 'A file that cannot be read stops the publish' (case still ready), clarification 'term stands still', mandaat-matrix escalation/BRP conflict. The rest of the ~2880 are mostly UI: Playwright on a stack.
 - 2026-12-21T02:50:52Z dd-2: dossiq#10159 merged at 02:46Z before its last 3 commits were pushed; follow-up dossiq#10160 (same branch feature/cov-dossiq-1221-dd2b -> feature/test-coverage, non-draft) carries RetiredPagesStayGoneTest, NoComplexitySuppressionTest and 10 links.
+
+## 2026-12-21T03:03:42Z rn-4 (sonnet), app-dossiq
+- Goal 1: main's only red is 'Install packages on a clean instance' (integriq static SystemOperationContext::run); fix is open dossiq#10157, nothing new to do.
+- Goal 4: dossiq#10161 (feature/refactor-units-dossiq-1221-rn4 -> feature/refactoring, non-draft): DecisionDocumentValidator::problems (fieldProblems/ruleProblems), CaseEmailService::substituteVariables (resolveVariable). 445 tests green, phpcs/phpmd clean, mutant killed.
+- TRAP: composer sandbox route took ~12 min again. Next: AdviceRequestBoard::board/teamRows, CaseTimeline::record/publicEntries, CaseMeetingPanel::participantsLine.

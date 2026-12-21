@@ -86,3 +86,5 @@
 2026-12-21T01:04:23Z rn-4 end app-app-openregister green:unchanged scenarios:covered 1383->1374 perf:0 sig:0
 - 2026-12-21T01:04:23Z rn-4 run-end 9m reason:other: auto mode refused running PHPUnit (the PHP-backed coverage and fix work needs it), jest-only links exhausted after 9 scenarios; refusal logged in COORDINATOR-QUEUE.md lanes:app-openregister
 2026-12-21T02:54:26Z rn-4 start
+2026-12-21T03:03:42Z rn-4 end app-dossiq green:main red only #10157 pending scenarios:- perf:0 sig:2 units
+- 2026-12-21T03:03:42Z rn-4 run-end 30m reason:context-full lanes:app-dossiq
