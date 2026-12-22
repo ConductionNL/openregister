@@ -1,1 +1,1 @@
-2026-12-22T04:25:43Z ag-7 4c-i last-writer-wins + ratchet fixes on openregister#16643 (READY queued); open 4c-ii soft delete, 6b, 2b
+2026-12-22T04:32:48Z ag-7 #16643: 4c-i LWW, ratchet fixes, 6b-i note step dry run (READY queued); open 6b-ii, 4c-ii, 2b
