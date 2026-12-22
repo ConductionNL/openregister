@@ -983,3 +983,8 @@
 - Goal 4: dossiq#10227 (feature/refactor-units-dossiq-1222-cb5 -> feature/refactoring, non-draft): ZgwResourceOperations::create 6->4, update 8->5, destroy 7->4 (take ResourceRoute). 22 controller sites use new ZgwController::zgwRoute() (BrcController at phpmd coupling 13: do not import ResourceRoute there). Full tests/Unit: only the known sibling-openregister failures; mutant on pathUuid caught by 2 tests.
 - TRAP: PHPUnit counts a failing with()-mock twice (failure + risky); parse text output, not junit class filters. Mocks with with($this->request, api, res, uuid) prefix-match: convert to callback on ResourceRoute.
 - Left: BerichtenboxAdapterInterface::sendMessage 7 (+Mock, Integriq, BerichtenboxService; 42 calls), CaseAccessLinkService::mintCaseLink/mintFileLink 6 (golden-recorded, touched by #10222), createFederatedShare, DI ctors needing class splits.
+
+## 2026-12-22T05:2xZ cb-2 (sonnet), app-dossiq
+- Unblock: all 16 open PRs into feature/refactoring and feature/test-coverage report clean; no conflicts.
+- Goal 4: dossiq#10229 (feature/refactor-units-dossiq-1222-cb2b -> feature/refactoring, non-draft): CaseAccessLinkService::mintCaseLink/mintFileLink 6 -> 4 (terms array), golden case-sharing re-recorded (only the arg reshape), new test asserts terms reach the mint request, mutant (label dropped) caught. 123 sharing tests green.
+- Left: createFederatedShare, DsoStatusChangeNotifier, CaseLinkShares::store, recordRefusal/attachFile/wrapResults, DI ctors needing class splits.

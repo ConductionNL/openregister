@@ -1,1 +1,1 @@
-2026-12-21T10:10:46Z remaining levers are nextcloud-vue (shell/first API wave, merged flow-tasks reads) or a server uid-lookup endpoint; re-measured 21 Dec 03:42Z, nothing new to build in dossiq
+2026-12-22T05:01:19Z perf-dossiq: open items L(case fan-out) and M(page floor) need nextcloud-vue changes or a display-name batch endpoint, no dossiq-side lever left
