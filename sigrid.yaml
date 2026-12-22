@@ -2607,6 +2607,7 @@ components:
       - ".*/lib/Controller/Support/ExportRunLog[.]php"
       - ".*/lib/Controller/Support/ExportServiceLookup[.]php"
       - ".*/lib/Controller/Support/FederatedConfigControllerServices[.]php"
+      - ".*/lib/Controller/Support/GitHubFailureResponses[.]php"
       - ".*/lib/Controller/Support/GitHubIssueDraft[.]php"
       - ".*/lib/Controller/Support/GitHubIssueListing[.]php"
       - ".*/lib/Controller/Support/GitHubIssuesControllerServices[.]php"
