@@ -108,3 +108,4 @@
 - 2026-12-22T13:21:55Z iafc-iq-sync-fixes (pool ag-7) READY integriq#5045 (grew: item 33 follow-up, watchers failure recorded as contract lastError; full phpunit green; non-draft, independent). Lane done; item 19 left to iafc-wp1a-sync-run.
 - 2026-12-22T13:05:48Z portal-boards-conduction-1220 (pool cc-8) READY portaliq#4915 9c3dec80 (second commit: ticket head meta dropped; laptop PUT after merge: portal.tokens record-rows-* x13 and portal.recordHeads of mijn-conduction)
 - 2026-12-22T13:06:07Z portal-boards-conduction-1220 (pool cc-8) NOTE portaliq#4915 MERGED: laptop PUT on mijn-conduction after the release: portal.tokens (13 --nldesign-website-record-rows-* entries) and portal.recordHeads (meta dropped)
+- 2026-12-22T13:32:59Z iafc-or-hygiene (pool ag-7) READY openregister#16723 (object-note real run reports outcome counts; independent of #16718)
