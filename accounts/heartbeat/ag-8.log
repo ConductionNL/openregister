@@ -16,3 +16,4 @@
 2026-12-22T07:34:12Z ag-8 end iafc-ncvue-release #3643 near green
 2026-12-22T07:36:20Z ag-8 end iafc-or-hygiene G1+G2 on #16641, G3 analysed
 - 2026-12-22T07:36:20Z ag-8 run-end 25m reason:other: three lanes passed (iafc-merge-train: #16641 conflict fixed, #16649 withdrawn, footers stripped; iafc-ncvue-release: #3643 near green; iafc-or-hygiene: Group G reds on #16641, item 3 analysed), rest of free prio 0-1 lanes have fresh waiting files or need stacks/Ruben lanes:iafc-merge-train,iafc-ncvue-release,iafc-or-hygiene
+- 2026-12-22T07:37:08Z ag-8 run-end 26m reason:other: (supersedes the 07:36 line) G3 code fix not started: FlowLocator is over phpmd limits, the right place is a mapper sweep, too big for the minutes left; nextcloud-vue#3643 still running its last check; every other free prio 0-2 lane is fresh (or-phpmd-size done by cc-8 07:13), waiting on Ruben/laptop, or needs a portal stack lanes:iafc-merge-train,iafc-ncvue-release,iafc-or-hygiene
