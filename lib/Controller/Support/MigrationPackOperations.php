@@ -116,13 +116,7 @@ final class MigrationPackOperations {
 	 */
 	public function revise(IRequest $request, int $id): MigrationPack|JSONResponse {
 		try {
-			$definition = $this->services->requestReader->definition(request: $request);
-			$expected   = $this->services->requestReader->expectedUpdatedAt(request: $request);
-
-			return $this->services->service->revise(
-				id: $id,
-				revision: new PackRevision(definition: $definition, expectedUpdatedAt: $expected?->getTimestamp())
-			);
+			return $this->services->service->revise(id: $id, revision: $this->revision(request: $request));
 		} catch (DoesNotExistException $e) {
 			return $this->services->errors->notFound();
 		} catch (MigrationPackRefusedException $e) {
@@ -131,6 +125,23 @@ final class MigrationPackOperations {
 			return $this->services->errors->unexpected(action: 'update', exception: $e, context: ['id' => $id]);
 		}
 	}//end revise()
+
+	/**
+	 * The revision the request body asks for.
+	 *
+	 * @param IRequest $request The request.
+	 *
+	 * @return PackRevision
+	 */
+	private function revision(IRequest $request): PackRevision {
+		$reader   = $this->services->requestReader;
+		$expected = $reader->expectedUpdatedAt(request: $request);
+
+		return new PackRevision(
+			definition: $reader->definition(request: $request),
+			expectedUpdatedAt: $expected?->getTimestamp()
+		);
+	}//end revision()
 
 	/**
 	 * Delete a pack.
