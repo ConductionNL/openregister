@@ -6458,6 +6458,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/PollLinksControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/RelationTimeline[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/RelationTypeLookup[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RelationsCollaboration[.]php$'

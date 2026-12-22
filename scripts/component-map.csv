@@ -403,6 +403,7 @@ Controller/RegistersController.php,1125,Controller,Service,Service/Controller/Re
 Controller/RegistrySubscriptionController.php,83,Controller,Service,Service/Controller/RegistrySubscriptionController.php,0,,Core
 Controller/RegistryUpdatesController.php,70,Controller,Service,Service/Controller/RegistryUpdatesController.php,0,,Core
 Controller/RelationsController.php,284,Controller,Integrations,Integrations/Controller/RelationsController.php,0,,Integrations
+Controller/Support/RelationTimeline.php,12,Controller,Integrations,Integrations/Controller/Support/RelationTimeline.php,0,,Integrations
 Controller/RetentionController.php,295,Controller,Compliance,Compliance/Controller/RetentionController.php,0,,Compliance
 Controller/RevertController.php,66,Controller,Service,Service/Controller/RevertController.php,0,,Core
 Controller/RulesController.php,261,Controller,Flows,Flows/Controller/RulesController.php,0,,Processes
