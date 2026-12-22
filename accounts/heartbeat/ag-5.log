@@ -24,3 +24,4 @@
 - 2026-12-22T11:23:57Z ag-5 run-end 35m reason:context-full lanes:or-phpmd-size-2
 2026-12-22T11:48:32Z ag-5 start
 2026-12-22T12:05:46Z ag-5 end app-humaniq green:yes scenarios:n/a perf:0 sig:7 units
+2026-12-22T12:07:39Z ag-5 end app-larpinq green:yes scenarios:n/a perf:0 sig:1 unit
