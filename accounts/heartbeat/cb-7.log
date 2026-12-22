@@ -69,3 +69,8 @@
 - 2026-12-22T00:05:49Z cb-7 run-end 46m reason:other: all priority-1 lanes wait on Ruben/laptop; this lane's conflicts cleared; state-branch fetch hung 6 min (full fetch, --depth 50 works) lanes:portal-boards-conduction-1220
 2026-12-22T00:19:35Z cb-7 start
 2026-12-22T00:54:31Z cb-7 end app-dossiq green:yes scenarios:n/a perf:0 sig:10 units (#10222), 2 conflicting PRs unblocked
+2026-12-22T00:54:43Z cb-7 start app-pipelinq
+2026-12-22T00:55:07Z cb-7 released app-pipelinq (cb-3 holds it; lease restored)
+2026-12-22T00:55:18Z cb-7 start app-humaniq
+2026-12-22T00:55:56Z cb-7 end app-humaniq check only: #1649 phpmd class-size reds recorded for next owner
+- 2026-12-22T00:55:56Z cb-7 run-end 36m reason:other: after app-dossiq (10 units on #10222, 2 conflicting PRs unblocked) and an app-humaniq check, the remaining humaniq work (#1649 phpmd class splits) needs a fresh clone, vendor and a split cycle, which does not fit the ~5 min left; app-pipelinq lease belonged to cb-3 (restored) lanes:app-dossiq,app-humaniq
