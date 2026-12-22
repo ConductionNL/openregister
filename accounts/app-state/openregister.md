@@ -1806,3 +1806,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - 2026-12-22T12:43:55Z cc-1 or-phpmd-coupling-2: openregister#16712 (feature/...-coupling-2-20261222-cc1c, non-draft): FlowCalendarService CBO 13->ok (DateTimeInterface; mapper converts), SurvivorshipResolver CBO 14->ok (-> SurvivorshipWinnerPicker). unit_ratchet clean. Claims released. Still free CBO: ExpiredObjectStore, VectorEmbeddings, McpClientNode, InstanceSetLoader, NotificationRecipientResolver, LifecycleEditReader.
 - 2026-12-22T12:45:15Z cc-1 or-phpmd-coupling-2: #16712 now also ExpiredObjectStore CBO 14->ok (-> ExpiredObjectReader). Claims released.
 - 2026-12-22T12:45:15Z cc-1 run-end 20m(sandbox clock) reason:context-full lanes:or-phpmd-coupling-2
+- 2026-12-22T12:49:08Z ag-4 or-phpmd-size-2 CLAIM: Service/Object/TranslationHandler (TMM 29), Service/Object/SaveObject/MetadataHydrationHandler (TMM 31); in no open PR file list at 12:47Z. Branch ...-20261222-ag4c.
