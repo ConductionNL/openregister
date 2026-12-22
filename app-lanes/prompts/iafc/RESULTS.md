@@ -304,3 +304,10 @@ No merges by this lane (rule 3).
 - **tempo-reconcile is not paged yet** (iafc-reconcile-chunked finding: a stored time entry keeps only its hash-derived uuid, so page-and-ask needs the Tempo worklog id stored, or another design). Reopen as lane iafc-tempo-reconcile-paged.
 - integriq #5055 (e-Boekhouden follow-ups): only item 1 (the login CallLog row) remains.
 - 2026-12-22T15:27:05Z iafc-eboekhouden-followups (pool ag-8): integriq #5055 ready: item 1 done (every session login, renewal and failed transfer written as an outbound call_log row via SessionCallRecorder/SessionCallLog: method, path, status, duration only; credential and token asserted absent). Items 2-4 as before. Full unit suite green locally after merging main.
+
+## iafc-tempo-reconcile-paged (pool jc-7, 2026-12-22T15:30:24Z)
+- Design: store the Tempo worklog id on the time entry (`sourceRef`), not per-month scoping (a month window holds a month of entries, not a page).
+- humaniq#1683 (feature/time-entry-source-ref, non-draft): TimeEntry.sourceRef (schema 0.6.0, l10n en/nl), TimeEntrySourceMark lets a write that only fills an empty sourceRef pass a locked parent (REQ-TEC-013, openspec change time-entry-source-ref). Unit suite 6,051 OK; phpcs/phpmd/psalm clean on the file.
+- integriq#5056 (feature/tempo-reconcile-paged, DRAFT until humaniq#1683 merges): tempo-worklog-to-time-entry writes sourceRef; tempo-reconcile = repeat over paged migrated entries (100/pass) -> one POST /worklogs/tempo-to-jira per page -> write sourceStatus only where it changes; anti-join + full worklog read removed. TempoReconcilePagedTest: 50,000 synthetic entries, 500 passes, gone marked, present untouched. Full suite 15,572 run; the only failure (parity test reading the removed entry-ids mapping) fixed; Configuration 194 OK.
+- Merge order: humaniq#1683, then integriq#5056. Upgrading installs backfill sourceRef once through tempo-worklogs-poll (README step 8).
+- To verify on the laptop dry run: the Tempo endpoint /worklogs/tempo-to-jira shape. Postman collection still embeds the old flows (also the pre-#5053 jira-reconcile).
