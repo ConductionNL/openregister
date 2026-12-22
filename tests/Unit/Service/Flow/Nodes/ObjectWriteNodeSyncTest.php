@@ -47,6 +47,8 @@ use OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores;
 use OCA\OpenRegister\Service\Flow\PreviewStepDispatcher;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
+use Opis\JsonSchema\ValidationResult;
 use OCA\OpenRegister\Tests\Unit\Service\Flow\DryRunCountingNode;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -96,6 +98,7 @@ class ObjectWriteNodeSyncTest extends TestCase {
 
 	private ?LifecycleStatesKeeperInterface $keeper = null;
 	private ?LifecycleOffEdgeMoveInterface $move = null;
+	private ?ValidateObjectInterface $validator = null;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -153,7 +156,7 @@ class ObjectWriteNodeSyncTest extends TestCase {
 
 		return new ObjectWriteNode(
 			new ObjectWriteStores($this->objects, $registers, $schemas),
-			new ObjectWritePlatform($users, $appConfig, $this->keeper, $this->move),
+			new ObjectWritePlatform($users, $appConfig, $this->keeper, $this->move, $this->validator),
 			new FlowNodePresentation($l10n, $this->createMock(IURLGenerator::class))
 		);
 	}//end node()
@@ -256,6 +259,55 @@ class ObjectWriteNodeSyncTest extends TestCase {
 		self::assertSame(['created', 'updated', 'unchanged'], array_map(static fn (array $item): string => $item['json']['_write']['outcome'], $out));
 		self::assertSame('u-changed', $out[1]['json']['_write']['uuid']);
 	}//end testSimulateDecidesEveryOutcomeAndWritesNothing()
+
+	/**
+	 * A validator that refuses any object without a `title`, recording what it was given.
+	 *
+	 * @param array<int, array<string, mixed>> $seen Receives each validated object.
+	 *
+	 * @return ValidateObjectInterface
+	 */
+	private function titleRequiringValidator(array &$seen): ValidateObjectInterface {
+		$validator = $this->createMock(ValidateObjectInterface::class);
+		$validator->method('validateObject')->willReturnCallback(function (array $object) use (&$seen): ValidationResult {
+			$seen[] = $object;
+			$result = $this->createMock(ValidationResult::class);
+			$result->method('isValid')->willReturn(($object['title'] ?? '') !== '');
+			return $result;
+		});
+		$validator->method('generateErrorMessage')->willReturn('title is required');
+
+		return $validator;
+	}//end titleRequiringValidator()
+
+	public function testSimulateReportsAWriteTheSchemaWouldRefuseAsFailedWithItsReason(): void {
+		$seen = [];
+		$this->validator = $this->titleRequiringValidator($seen);
+		$this->schema->setHardValidation(true);
+		$items = $this->items();
+		$items[0] = FlowItems::item(json: ['key' => 'AQ-1', 'title' => '', 'tags' => ['x']]);
+
+		$out = $this->node()->simulate(new FlowNodeCall(items: $items, config: $this->config(['compare' => 'semantic', 'keep' => ['fields' => ['identifier']]]), context: ['runAs' => 'alice']));
+
+		self::assertSame([], $this->writes);
+		self::assertSame(['outcome' => 'failed', 'uuid' => null, 'error' => 'title is required'], $out[0]['json']['_write']);
+		self::assertSame(['updated', 'unchanged'], [$out[1]['json']['_write']['outcome'], $out[2]['json']['_write']['outcome']]);
+		self::assertCount(2, $seen, 'only the would-create and the would-update are validated');
+		self::assertSame('ZAAK-2', $seen[1]['identifier'], 'an update is validated over the matched object');
+	}//end testSimulateReportsAWriteTheSchemaWouldRefuseAsFailedWithItsReason()
+
+	public function testSimulateSkipsValidationWhenTheRealSaveWouldNot(): void {
+		$seen = [];
+		$this->validator = $this->titleRequiringValidator($seen);
+		$this->schema->setHardValidation(false);
+		$items = $this->items();
+		$items[0] = FlowItems::item(json: ['key' => 'AQ-1', 'title' => '', 'tags' => ['x']]);
+
+		$out = $this->node()->simulate(new FlowNodeCall(items: $items, config: $this->config(), context: ['runAs' => 'alice']));
+
+		self::assertSame([], $seen);
+		self::assertSame('created', $out[0]['json']['_write']['outcome']);
+	}//end testSimulateSkipsValidationWhenTheRealSaveWouldNot()
 
 	public function testSimulateReportsAnItemThatWouldFail(): void {
 		$out = $this->node()->simulate(new FlowNodeCall(

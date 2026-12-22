@@ -13,6 +13,7 @@
 - [x] 1.8 A create over a soft-deleted row writes only the new object (REQ-FESR-030)
 - [x] 1.9 PHPUnit: ObjectWriteKeepTest, ObjectWriteCompareTest, ObjectWriteNodeSyncTest (with an engine-level read then write dry run), PreviewStepDispatcherSyncTest, FlowWriteOutcomesTest, MagicTombstoneReuseTest
 - [ ] 1.10 Live check on a scratch stack: a dry run of a synthetic read then upsert flow, then the real run twice (second run all unchanged), then delete one object and run again (re-created, no leftover fields)
+- [x] 1.11 A dry run's simulated create or update is validated like the real save (hard validation only, payload merged over the match unless replace); a refused write is a `failed` item with its reason (REQ-FESR-022, `ObjectWriteSimulatedValidation`)
 
 ## WP1b: nodes and triggers
 

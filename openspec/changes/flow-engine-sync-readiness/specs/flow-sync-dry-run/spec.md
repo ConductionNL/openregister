@@ -96,3 +96,17 @@ published flow still pins to it", which tested something other than what is abou
 - **THEN** the run walks the draft, and its dead-end check judges the draft
 - @e2e exclude PHPUnit FlowVersionPinningTest::testATestRunOfAPublishedFlowRunsTheDraft and FlowRunVersionPinGoldenTest
 
+
+### Requirement: A simulated write is validated like the real write (REQ-FESR-022)
+
+A dry run's simulated create or update SHALL be validated as the real save validates it: when the target
+schema has hard validation, the data the save would store (the payload, merged over the matched object
+unless the step replaces) is checked against the schema. A write the real save would refuse SHALL be
+reported as `failed` with the validation message, never as would-create or would-update.
+
+#### Scenario: a would-create that breaks the schema is a failed item
+
+- **GIVEN** a schema with hard validation and a step whose payload breaks it
+- **WHEN** the step runs in a dry run
+- **THEN** the item's `_write.outcome` is `failed` and its `error` holds the validation message
+- @e2e exclude engine-internal simulation; PHPUnit ObjectWriteSimulatedValidationTest

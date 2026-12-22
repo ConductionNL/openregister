@@ -328,6 +328,13 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	private readonly ObjectWriteLifecycleImport $lifecycle;
 
 	/**
+	 * Refuses a simulated write the real save would refuse on validation.
+	 *
+	 * @var ObjectWriteSimulatedValidation
+	 */
+	private readonly ObjectWriteSimulatedValidation $simulatedValidation;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectWriteStores    $stores       Performs every write, and resolves the configured
@@ -350,9 +357,22 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 		$this->appConfig   = $platform->appConfig;
 		$this->l10n        = $presentation->l10n;
 		$this->urls        = $presentation->urls;
-		$this->lifecycle   = new ObjectWriteLifecycleImport(platform: $platform, l10n: $presentation->l10n);
+		$this->wirePlatformServices(platform: $platform, l10n: $presentation->l10n);
 
 	}//end __construct()
+
+	/**
+	 * Build the helpers that read the platform services: the lifecycle import and the simulated validation.
+	 *
+	 * @param ObjectWritePlatform $platform The platform services.
+	 * @param IL10N               $l10n     Translations.
+	 *
+	 * @return void
+	 */
+	private function wirePlatformServices(ObjectWritePlatform $platform, IL10N $l10n): void {
+		$this->lifecycle = new ObjectWriteLifecycleImport(platform: $platform, l10n: $l10n);
+		$this->simulatedValidation = new ObjectWriteSimulatedValidation(validator: $platform->validator);
+	}//end wirePlatformServices()
 
 	/**
 	 * The step type.
@@ -621,6 +641,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 
 		if ($plan->operation !== self::OP_DELETE) {
 			$this->resolveItem(plan: $plan, item: $item);
+			$this->simulatedValidation->check(plan: $plan, item: $item);
 			return;
 		}
 
