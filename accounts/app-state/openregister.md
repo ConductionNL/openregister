@@ -1778,3 +1778,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - Still free EC 52-54 (not in an open PR at this time): MigrationPacksController 52 (+CBO 15), EmlParser 53 (+CBO 14), ObjectSharingController 54 (TMM 27, CBO 17), ConversationManagementHandler 54.
 - 2026-12-22T11:47:26Z cb-1 run-end 11m reason:other: five splits in one PR, stopping on context size lanes:app-openregister
 - 2026-12-22T11:48:43Z cc-2 or-phpmd-coupling-6: claiming Rbac/HierarchyDescender (CBO 15) then OasService/SchemaDeletionService if free
+- 2026-12-22T11:51:18Z cc-2 or-phpmd-coupling-6: openregister#16700 HierarchyDescender TMM 27->ok, CBO 14->12 (-> Service/Rbac/HierarchyTableReader: children read + table catalogue). Next: claiming OasService (CBO 22)
