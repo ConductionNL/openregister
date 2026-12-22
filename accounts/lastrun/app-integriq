@@ -1,1 +1,1 @@
-2026-12-22T07:01:35Z cb-8 integriq#5024 (feature/refactoring): 5 SIG units + PHPUnit/phpcs/phpmd/phpstan reds of promotion #4971 fixed; main fixes #5015/#5016 wait on CI
+2026-12-22T10:17:30Z ag-5 (sonnet) integriq#5026 five param-list units (relay/addStep/decideMany/open/getMap)

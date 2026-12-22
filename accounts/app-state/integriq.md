@@ -580,3 +580,10 @@
 - Tools: phpstan 2.4.0 phar from the GitHub release works (curl to github.com/phpstan/phpstan/releases/download/2.4.0/phpstan.phar), full lib/ in ~1 min.
 - NEXT: after #5024 merges, re-read #4971's reds; units left >6 params: synchronizeInternToExtern 8 (by-ref params, golden test), getFileContext 7 (by-ref), CallService::call 13 / callAsync 11 / relay 8, synchronize 12, synchronizeContract 9, ExecutionTraceContext::addStep 9 (~25 named-arg callers), OptOutRegistry::decideMany 9 (~35 test sites), OutboundSendGate::open 7, Pdok getMap 7 (interface + 3 impls).
 - 2026-12-22T07:01:35Z cb-8 run-end 37m reason:other: five units + four feature/refactoring reds shipped in one PR; remaining units are by-ref or wide public APIs too big for the minutes left lanes:app-integriq
+
+## 2026-12-22T10:17Z ag-5 (sonnet) app-integriq
+- Goal 1: no CONFLICTING non-draft PR; main CI still pending (nothing to read). #5015/#5016 landed on main.
+- Goal 4: integriq#5026 (feature/sig-units-integriq-1222-ag5 -> feature/refactoring, non-draft) cuts four long parameter lists, each mutation-checked, full tests/Unit green (15441), phpcs/phpstan clean on touched lib: OutboundSendGate::open 7->4, PdokWmsClient::getMap 7->4 (plus a defaults test), ExecutionTraceContext::addStep 9->4 (detail array), OptOutRegistry::decideMany 9->4 (ask array), CallService::relay 8->2 (takes a CallRequest).
+- Setup: composer-local route works; phpstan.phar 2.4.0 from the GitHub release; install ~8 min.
+- NEXT: CallService::call 13 / callAsync 11 (45 callers, move to CallRequest the same way as relay), synchronize 12, synchronizeContract 9 (59 callers), synchronizeInternToExtern 8 and getFileContext 7 (by-ref params, golden test). Re-read #4971's reds after #5026 merges.
+- 2026-12-22T10:17Z ag-5 run-end 29m reason:other: the units left are 45-60 caller rewrites, too wide for the minutes left; five units shipped lanes:app-integriq
