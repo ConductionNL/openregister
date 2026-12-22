@@ -118,3 +118,5 @@
 2026-12-22T20:43:07Z cb-1 end app-openregister checked only, no conflicts
 2026-12-22T22:36:18Z cb-1 start
 2026-12-22T22:36:45Z cb-1 end app-planninq green:yes scenarios:none perf:0 sig:0
+2026-12-22T22:42:24Z cb-1 end app-keepiq green:yes scenarios:none perf:0 sig:2 units
+- 2026-12-22T22:42:24Z cb-1 run-end 30m reason:context-full lanes:app-planninq,app-keepiq
