@@ -1777,3 +1777,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - TIP: per-file phpmd takes 0.4s; tools: ~/tools/phpmd.phar 2.15, phpunit.phar 10.5, boot.php (NC35 3rdparty autoload + PSR-4); vendor/conduction/hydra-gates/quality-config -> /opt/conduction-knowledge/quality-config. Use non-static instance helpers via (new X()) to avoid phpmd StaticAccess.
 - Still free EC 52-54 (not in an open PR at this time): MigrationPacksController 52 (+CBO 15), EmlParser 53 (+CBO 14), ObjectSharingController 54 (TMM 27, CBO 17), ConversationManagementHandler 54.
 - 2026-12-22T11:47:26Z cb-1 run-end 11m reason:other: five splits in one PR, stopping on context size lanes:app-openregister
+- 2026-12-22T11:48:43Z cc-2 or-phpmd-coupling-6: claiming Rbac/HierarchyDescender (CBO 15) then OasService/SchemaDeletionService if free

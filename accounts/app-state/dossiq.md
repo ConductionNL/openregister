@@ -1077,6 +1077,10 @@
 - Left: BerichtenboxService::sendMessage 7, CaseEmailService::recordSentEmail 6, goal 2 coverage.
 - 2026-12-22T11:25:23Z jc-1 run-end 1m reason:other: lane saturated with parallel PRs and its remaining units need a 12m composer setup plus a large rewrite; nothing new pushed lanes:app-dossiq
 
+## 2026-12-22T11:48:31Z ag-2 (sonnet), app-dossiq
+- Goal 4: dossiq#10256 (feature/refactor-units-dossiq-1222-ag2 -> feature/refactoring, non-draft): BerichtenboxService::sendMessage 7 -> 1 param (letter array), interface, controller, RequesterNoticeSender and tests updated; 177 related tests green, mutant caught. recordSentEmail is already in #10252.
+- Goal 2: dossiq#10257 (feature/cov-dossiq-1222-ag2b, stacked on #10256, into feature/refactoring because feature/test-coverage lacks the class): AdviceBodyTalliesTest, 4 tests, boundary mutant caught. Other classes without any test: QueryRefusal, IntakeLogStore, EndingWrite, AdviceInboxRows, EndOfDayReadStates.
+- TRAP: composer install --prefer-source takes ~15 min; start it first. phpcs flags long lines >150 in tests, split array literals.
 ## 2026-12-22T11:31:56Z ag-1 (sonnet), app-dossiq
 - Goal 4: pushed ag-6's bundle as dossiq#10255 (feature/refactor-units-dossiq-1222-ag6 -> feature/refactoring, non-draft): CaseTimeline::record 7 -> 4. Same branch + PR: BerichtenboxService::sendMessage 7 -> 1 (letter array; interface, controller, RequesterNoticeSender, 6 test files). 188 related tests green, mutant caught (default category), phpcs clean on lib.
 - The bundle accounts/app-state/dossiq-ag6-record-options.bundle is now obsolete.
