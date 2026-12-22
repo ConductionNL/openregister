@@ -2595,6 +2595,7 @@ Service/File/CreateFileHandler.php,146,Service,Service,Service/File/CreateFileHa
 Service/File/DeleteFileHandler.php,71,Service,Service,Service/File/DeleteFileHandler.php,0,329,Files
 Service/File/ExecutableContentDetector.php,141,Service,Service,Service/File/ExecutableContentDetector.php,0,202,Core
 Service/File/FileBatchHandler.php,102,Service,Service,Service/File/FileBatchHandler.php,0,274,Files
+Service/File/EntityFolderRecords.php,,Service,,,,,Core
 Service/File/FileChecksum.php,,Service,,,,,Files
 Service/File/FileFormattingHandler.php,346,Service,Service,Service/File/FileFormattingHandler.php,0,61,Files
 Service/File/FileLockHandler.php,162,Service,Service,Service/File/FileLockHandler.php,0,166,Files
@@ -2606,6 +2607,9 @@ Service/File/FileUpload.php,,Service,,,,,Kernel
 Service/File/FileValidationHandler.php,183,Service,Service,Service/File/FileValidationHandler.php,0,138,Files
 Service/File/FileVersioningHandler.php,139,Service,Service,Service/File/FileVersioningHandler.php,0,201,Files
 Service/File/FolderManagementHandler.php,636,Service,Service,Service/File/FolderManagementHandler.php,0,31,Core
+Service/File/FolderBindActor.php,,Service,,,,,Core
+Service/File/FolderBindChecks.php,,Service,,,,,Core
+Service/File/FolderBindGuard.php,,Service,,,,,Core
 Service/File/FolderManagementHandlerServices.php,,Service,,,,,Core
 Service/File/MalwareScanGate.php,226,Service,Service,Service/File/MalwareScanGate.php,0,,Files
 Service/File/MalwareScanState.php,121,Service,Service,Service/File/MalwareScanState.php,0,,Files
@@ -2614,6 +2618,9 @@ Service/File/PostedFileContent.php,78,Service,Service,Service/File/PostedFileCon
 Service/File/ManagedFileOwnerLookup.php,33,Service,Service,Service/File/ManagedFileOwnerLookup.php,0,434,Kernel
 Service/File/ObjectFileFinder.php,135,Service,Service,Service/File/ObjectFileFinder.php,0,,Files
 Service/File/ObjectFileLookup.php,17,Service,Service,Service/File/ObjectFileLookup.php,0,,Files
+Service/File/FolderPathCreator.php,,Service,,,,,Core
+Service/File/ManagedFolderCheck.php,,Service,,,,,Core
+Service/File/ManagedFolderPaths.php,,Service,,,,,Core
 Service/File/ObjectFilesArchive.php,,Service,,,,,Files
 Service/File/PublishedDigestService.php,,Service,,,,,Files
 Service/File/PublishedDigestTrail.php,,Service,,,,,Files

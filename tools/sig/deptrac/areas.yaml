@@ -1732,17 +1732,31 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/DocumentVersions[.]php$'
         - type: directory
+          value: 'lib/Service/File/EntityFolderRecords[.]php$'
+        - type: directory
           value: 'lib/Service/File/ExecutableContentDetector[.]php$'
         - type: directory
           value: 'lib/Service/File/FolderAccessCheck[.]php$'
         - type: directory
           value: 'lib/Service/File/FolderAccessDenial[.]php$'
         - type: directory
+          value: 'lib/Service/File/FolderBindActor[.]php$'
+        - type: directory
+          value: 'lib/Service/File/FolderBindChecks[.]php$'
+        - type: directory
+          value: 'lib/Service/File/FolderBindGuard[.]php$'
+        - type: directory
           value: 'lib/Service/File/FolderBindRun[.]php$'
         - type: directory
           value: 'lib/Service/File/FolderManagementHandler[.]php$'
         - type: directory
           value: 'lib/Service/File/FolderManagementHandlerServices[.]php$'
+        - type: directory
+          value: 'lib/Service/File/FolderPathCreator[.]php$'
+        - type: directory
+          value: 'lib/Service/File/ManagedFolderCheck[.]php$'
+        - type: directory
+          value: 'lib/Service/File/ManagedFolderPaths[.]php$'
         - type: directory
           value: 'lib/Service/File/ObjectFileCarrier[.]php$'
         - type: directory

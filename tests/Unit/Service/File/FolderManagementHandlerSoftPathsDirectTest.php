@@ -35,6 +35,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
+use OCA\OpenRegister\Service\File\FolderBindChecks;
 use OCA\OpenRegister\Service\File\FolderBindRun;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
@@ -51,6 +52,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use ReflectionProperty;
 
 /**
  * @covers \OCA\OpenRegister\Service\File\FolderManagementHandler
@@ -130,7 +132,7 @@ final class FolderManagementHandlerSoftPathsDirectTest extends TestCase {
 	}//end handler()
 
 	/**
-	 * Call a private method of the handler.
+	 * Call a private method of the handler, or of the collaborator it moved to.
 	 *
 	 * @param FolderManagementHandler $handler The handler.
 	 * @param string $method The method.
@@ -139,7 +141,18 @@ final class FolderManagementHandlerSoftPathsDirectTest extends TestCase {
 	 * @return mixed What it returns.
 	 */
 	private function call(FolderManagementHandler $handler, string $method, mixed ...$args): mixed {
-		return (new ReflectionMethod(FolderManagementHandler::class, $method))->invoke($handler, ...$args);
+		$collaborators = [
+			'isManagedFolder'        => 'managed',
+			'resolveSystemPrincipal' => 'actor',
+			'logFolderAccessDenied'  => 'guard',
+		];
+		$target        = $handler;
+		if (isset($collaborators[$method]) === true) {
+			$checks = (new ReflectionProperty(FolderManagementHandler::class, 'bindChecks'))->getValue($handler);
+			$target = (new ReflectionProperty(FolderBindChecks::class, $collaborators[$method]))->getValue($checks);
+		}
+
+		return (new ReflectionMethod($target, $method))->invoke($target, ...$args);
 	}//end call()
 
 	/**
