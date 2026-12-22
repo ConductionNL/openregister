@@ -382,3 +382,7 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 
 2026-12-22T05:43:44Z ag-4 (sonnet) app-filinq
 - Goal 1: main green, no conflicting PRs. #3005/#3006 (-> feature/refactoring) and promotion #2988 still open, waiting on the laptop merge round; nothing new to push.
+
+2026-12-22T05:49:43Z cc-1 (sonnet) app-filinq, goal 4
+- ChartCodec::validatedSeries split (validatedEntry) on feature/refactor-filinq-cc1-1222 -> feature/refactoring, non-draft. Unit 10019 OK, mutant killed, ratchet 0.
+- Left: sheetCells, writeIntoRow, buildChartXml, readForEditor, buildDrawingParagraph.

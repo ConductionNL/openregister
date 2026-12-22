@@ -493,3 +493,6 @@
 
 ## 2026-12-22T05:07:23Z cb-5 (sonnet) app-learniq short check
 - No CONFLICTING non-draft PR (3558/3551/3547 into feature/performance, clean); main container-image runs green. Untested lib classes (EdciCredentialSource, LearningRecordWalk, TimetableFeedOwner, ...) are logic-free data holders, so no unit test is worth writing; remaining coverage is Playwright and needs a live stack, perf needs live measurement.
+
+## 2026-12-22T05:48:11Z cc-2 (sonnet) app-learniq short check
+- No CONFLICTING PR (3558/3551/3547 clean into feature/performance, 3559 blocked on checks), main CI green (21 Dec 13:44Z). Nothing buildable without a live stack.
