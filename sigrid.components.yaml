@@ -877,7 +877,6 @@ components:
       - ".*/lib/Service/File/FolderAccessCheck[.]php"
       - ".*/lib/Service/File/FolderAccessDenial[.]php"
       - ".*/lib/Service/File/FolderBindActor[.]php"
-      - ".*/lib/Service/File/FolderBindChecks[.]php"
       - ".*/lib/Service/File/FolderBindGuard[.]php"
       - ".*/lib/Service/File/FolderBindRun[.]php"
       - ".*/lib/Service/File/FolderManagementHandler[.]php"

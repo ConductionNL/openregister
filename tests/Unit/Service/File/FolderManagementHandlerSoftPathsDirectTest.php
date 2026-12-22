@@ -35,7 +35,6 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
-use OCA\OpenRegister\Service\File\FolderBindChecks;
 use OCA\OpenRegister\Service\File\FolderBindRun;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
@@ -142,14 +141,13 @@ final class FolderManagementHandlerSoftPathsDirectTest extends TestCase {
 	 */
 	private function call(FolderManagementHandler $handler, string $method, mixed ...$args): mixed {
 		$collaborators = [
-			'isManagedFolder'        => 'managed',
-			'resolveSystemPrincipal' => 'actor',
-			'logFolderAccessDenied'  => 'guard',
+			'isManagedFolder'        => 'managedCheck',
+			'resolveSystemPrincipal' => 'bindActor',
+			'logFolderAccessDenied'  => 'bindGuard',
 		];
 		$target        = $handler;
 		if (isset($collaborators[$method]) === true) {
-			$checks = (new ReflectionProperty(FolderManagementHandler::class, 'bindChecks'))->getValue($handler);
-			$target = (new ReflectionProperty(FolderBindChecks::class, $collaborators[$method]))->getValue($checks);
+			$target = (new ReflectionProperty(FolderManagementHandler::class, $collaborators[$method]))->getValue($handler);
 		}
 
 		return (new ReflectionMethod($target, $method))->invoke($target, ...$args);
@@ -340,8 +338,18 @@ final class FolderManagementHandlerSoftPathsDirectTest extends TestCase {
 			->disableOriginalConstructor()
 			->onlyMethods(['createObjectFolderById'])
 			->getMock();
-		(new \ReflectionProperty(FolderManagementHandler::class, 'userSession'))->setValue($handler, $this->createMock(IUserSession::class));
-		(new \ReflectionProperty(FolderManagementHandler::class, 'logger'))->setValue($handler, $this->createMock(LoggerInterface::class));
+		$services = new FolderManagementHandlerServices(
+			rootFolder: $this->createMock(IRootFolder::class),
+			objectEntityMapper: $this->createMock(MagicMapperInterface::class),
+			registerMapper: $this->createMock(RegisterMapperInterface::class),
+			userSession: $this->createMock(IUserSession::class),
+			groupManager: $this->createMock(IGroupManager::class),
+			logger: $this->createMock(LoggerInterface::class),
+			eventDispatcher: $this->events,
+			mountCache: $this->mounts,
+			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+		);
+		(new ReflectionProperty(FolderManagementHandler::class, 'services'))->setValue($handler, $services);
 		$handler->method('createObjectFolderById')->willThrowException(new FolderAccessDeniedException('42'));
 
 		$this->expectException(FolderAccessDeniedException::class);

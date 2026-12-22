@@ -40,17 +40,31 @@ use Psr\Log\LoggerInterface;
  */
 final class ManagedFolderCheck {
 	/**
+	 * Mount cache, used to recognise a folder OpenRegister manages.
+	 *
+	 * @var IUserMountCache
+	 */
+	private readonly IUserMountCache $mountCache;
+
+	/**
+	 * Logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IUserMountCache    $mountCache Mount cache, used to recognise a folder OpenRegister manages.
-	 * @param LoggerInterface    $logger     Logger.
-	 * @param ManagedFolderPaths $paths      The managed folder tree.
+	 * @param FolderManagementHandlerServices $services The handler's services (mount cache, logger).
+	 * @param ManagedFolderPaths              $paths    The managed folder tree.
 	 */
 	public function __construct(
-		private readonly IUserMountCache $mountCache,
-		private readonly LoggerInterface $logger,
+		FolderManagementHandlerServices $services,
 		private readonly ManagedFolderPaths $paths,
 	) {
+		$this->mountCache = $services->mountCache;
+		$this->logger     = $services->logger;
 	}//end __construct()
 
 	/**

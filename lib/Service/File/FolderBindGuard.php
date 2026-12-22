@@ -46,17 +46,35 @@ use Psr\Log\LoggerInterface;
  */
 final class FolderBindGuard {
 	/**
+	 * Root folder, for the acting user's own mount.
+	 *
+	 * @var IRootFolder
+	 */
+	private readonly IRootFolder $rootFolder;
+
+	/**
+	 * Announces a refused folder bind (FolderAccessDeniedEvent); Compliance audits it.
+	 *
+	 * @var IEventDispatcher
+	 */
+	private readonly IEventDispatcher $eventDispatcher;
+
+	/**
+	 * Logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IRootFolder      $rootFolder      Root folder, for the acting user's own mount.
-	 * @param IEventDispatcher $eventDispatcher Announces a refused folder bind (FolderAccessDeniedEvent).
-	 * @param LoggerInterface  $logger          Logger.
+	 * @param FolderManagementHandlerServices $services The handler's services (root folder, event dispatcher, logger).
 	 */
-	public function __construct(
-		private readonly IRootFolder $rootFolder,
-		private readonly IEventDispatcher $eventDispatcher,
-		private readonly LoggerInterface $logger,
-	) {
+	public function __construct(FolderManagementHandlerServices $services) {
+		$this->rootFolder      = $services->rootFolder;
+		$this->eventDispatcher = $services->eventDispatcher;
+		$this->logger          = $services->logger;
 	}//end __construct()
 
 	/**

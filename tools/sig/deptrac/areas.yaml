@@ -1742,8 +1742,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/FolderBindActor[.]php$'
         - type: directory
-          value: 'lib/Service/File/FolderBindChecks[.]php$'
-        - type: directory
           value: 'lib/Service/File/FolderBindGuard[.]php$'
         - type: directory
           value: 'lib/Service/File/FolderBindRun[.]php$'

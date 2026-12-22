@@ -257,7 +257,7 @@ final class EntityFolderRecords {
 	 */
 	public function removableRegisterFolder(Register $register, Closure $nodeById): ?Folder {
 		$folderId = (string)($register->getFolder() ?? '');
-		if (ctype_digit($folderId) === false || $this->isKeptForAnotherRegister(register: $register, folderId: $folderId) === true) {
+		if ($this->mayRemoveFolderId(register: $register, folderId: $folderId) === false) {
 			return null;
 		}
 
@@ -274,6 +274,18 @@ final class EntityFolderRecords {
 	}//end removableRegisterFolder()
 
 	/**
+	 * Whether a stored folder value is a folder id this register alone records.
+	 *
+	 * @param Register $register The register whose row was deleted.
+	 * @param string   $folderId The stored folder value.
+	 *
+	 * @return bool True when the id is numeric and no other register records it.
+	 */
+	private function mayRemoveFolderId(Register $register, string $folderId): bool {
+		return ctype_digit($folderId) === true && $this->isKeptForAnotherRegister(register: $register, folderId: $folderId) === false;
+	}//end mayRemoveFolderId()
+
+	/**
 	 * Whether another register records the folder, so a deleted register keeps it.
 	 *
 	 * @param Register $register The register whose row was deleted.
@@ -287,7 +299,8 @@ final class EntityFolderRecords {
 		}
 
 		$this->logger->info(
-			message: '[FolderManagementHandler] Kept folder ' . $folderId . ' of deleted register ' . $register->getId() . ': another register records it',
+			message: '[FolderManagementHandler] Kept folder ' . $folderId . ' of deleted register ' . $register->getId()
+				. ': another register records it',
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
 		return true;

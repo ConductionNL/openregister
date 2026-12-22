@@ -52,17 +52,31 @@ final class FolderPathCreator {
 	private const APP_GROUP = 'openregister';
 
 	/**
+	 * Creates the app group with the document root.
+	 *
+	 * @var IGroupManager
+	 */
+	private readonly IGroupManager $groupManager;
+
+	/**
+	 * Logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IGroupManager      $groupManager Creates the app group with the document root.
-	 * @param LoggerInterface    $logger       Logger.
-	 * @param ManagedFolderPaths $paths        The managed folder tree.
+	 * @param FolderManagementHandlerServices $services The handler's services (group manager, logger).
+	 * @param ManagedFolderPaths              $paths    The managed folder tree.
 	 */
 	public function __construct(
-		private readonly IGroupManager $groupManager,
-		private readonly LoggerInterface $logger,
+		FolderManagementHandlerServices $services,
 		private readonly ManagedFolderPaths $paths,
 	) {
+		$this->groupManager = $services->groupManager;
+		$this->logger       = $services->logger;
 	}//end __construct()
 
 	/**

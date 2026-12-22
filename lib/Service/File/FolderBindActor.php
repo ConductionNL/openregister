@@ -44,17 +44,32 @@ use Psr\Log\LoggerInterface;
  */
 final class FolderBindActor {
 	/**
+	 * User session, the acting user when none is given.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
+	 * Logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IUserSession    $userSession User session, the acting user when none is given.
-	 * @param LoggerInterface $logger      Logger.
-	 * @param Closure         $fileAccount Answers the file account (FileAccountInterface|null), resolved lazily by the handler.
+	 * @param FolderManagementHandlerServices $services    The handler's services (session, logger).
+	 * @param Closure                         $fileAccount Answers the file account (FileAccountInterface|null),
+	 *                                                     resolved lazily by the handler.
 	 */
 	public function __construct(
-		private readonly IUserSession $userSession,
-		private readonly LoggerInterface $logger,
+		FolderManagementHandlerServices $services,
 		private readonly Closure $fileAccount,
 	) {
+		$this->userSession = $services->userSession;
+		$this->logger      = $services->logger;
 	}//end __construct()
 
 	/**
