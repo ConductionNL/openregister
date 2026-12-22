@@ -19,3 +19,5 @@
 2026-12-22T11:48:31Z ag-2 end app-dossiq #10256 sendMessage 7->1, #10257 AdviceBodyTalliesTest
 - 2026-12-22T11:48:31Z ag-2 run-end 40m reason:other: composer install took 15m, two PRs pushed (#10256, #10257), 5 untested classes remain lanes:app-dossiq
 2026-12-22T12:28:32Z ag-2 start
+2026-12-22T12:41:50Z ag-2 end app-planninq green:yes scenarios:covered 2 perf:0 sig:0
+- 2026-12-22T12:41:50Z ag-2 run-end 46m reason:context-full lanes:app-planninq
