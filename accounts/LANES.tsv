@@ -600,5 +600,5 @@ portal-signed-in-load-1222	1	app-lanes/prompts/portal-signed-in-load-1222.md	LAN
 humaniq-timesheet-repair-idempotent	1	app-lanes/prompts/humaniq-timesheet-repair-idempotent.md	LANE=humaniq-timesheet-repair-idempotent	opus
 mail-to-ticket-links-1222	1	app-lanes/prompts/mail-to-ticket-links-1222.md	LANE=mail-to-ticket-links-1222	opus
 iafc-notes-adopt-truncated	0	app-lanes/prompts/iafc-notes-adopt-truncated.md	LANE=iafc-notes-adopt-truncated	opus
-nb-zuiddrecht-conflicts-1222	1	app-lanes/prompts/nb-zuiddrecht-conflicts-1222.md	LANE=nb-zuiddrecht-conflicts-1222 REPO=Nextcloud-base	opus
 weather-card-location-1222	1	app-lanes/prompts/weather-card-location-1222.md	LANE=weather-card-location-1222	any
+component-independence	25	app-lanes/prompts/component-independence.md	LANE=component-independence	opus

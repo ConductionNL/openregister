@@ -2065,3 +2065,5 @@
 - 2026-12-22T10:05:09Z cb-7 run-end 46m reason:other: lease window nearly used (one ~35m phpmd full scan + sandbox setup ate the first half); one class done on #16491 lanes:or-phpmd-size
 2026-12-22T10:36:46Z cb-4 end app-openregister 3 PRs: #16683 MagicSchemaColumns, #16684 GeneratedIdentifierListener, #16685 ImportPreviewService
 - 2026-12-22T10:36:46Z cb-4 run-end 40m reason:context-full (phpmd lib scan and architecture tests too slow, remaining candidates multi-class splits) lanes:app-openregister
+2026-12-22T10:25:30Z cb-8 start
+2026-12-22T10:36:42Z cb-1 start

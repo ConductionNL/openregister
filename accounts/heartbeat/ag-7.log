@@ -19,3 +19,7 @@
 2026-12-22T09:37:51Z ag-7 end portal-boards-commonground-1220 #4886 main merged in, mergeable
 - 2026-12-22T09:38:06Z ag-7 run-end 34m reason:other: remaining free lanes wait on Ruben or on merges (hub-*, contract-flag-args, or-phpmd-static), are leased, or need a stack too big for the minutes left lanes:iafc-iq-sync-fixes,coordinator,portal-boards-commonground-1220
 2026-12-22T10:03:07Z ag-7 start
+2026-12-22T10:18:58Z ag-7 end humaniq-timesheet-repair-idempotent PR humaniq#1673 open, waiting on CI
+2026-12-22T10:31:21Z ag-7 end or-schema-sources-l1 L1.1-L1.3 pushed, next L1.4
+- 2026-12-22T10:31:21Z ag-7 run-end 28m reason:context-full lanes:humaniq-timesheet-repair-idempotent,or-schema-sources-l1
+2026-12-22T10:31:47Z ag-7 done humaniq-timesheet-repair-idempotent humaniq#1673 merged
