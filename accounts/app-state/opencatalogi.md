@@ -491,3 +491,7 @@
 ## 2026-12-22T17:50:28Z ag-5 (sonnet) app-opencatalogi, goal 4
 - Main: only 'image' red (known). opencatalogi#3845 (feature/refactor-oc-ag5-20261222b -> feature/refactor-oc-jc2-20261222, non-draft, stacked on #3843): mirrorCollectionIntoInner, registerObjectType under NLOC 16; node harness old-vs-new EQUAL.
 - Left JS (nloc>15): useFileSelection, object.js (applyToEach, state, setActiveObject, _fetchCollection, fetchMenuCatalogs, fetchRelatedData, preloadCollections, _registerTypesFromSettings, copyObject), catalog.js state. Prettier cannot run (no @nextcloud/prettier-config), keep tabs/no-semicolon style by hand.
+
+## 2026-12-22T18:47:57Z jc-4 (sonnet) app-opencatalogi, goal 4
+- opencatalogi#3846 (feature/refactor-oc-jc4-20261222 -> feature/refactor-oc-ag5-20261222b, non-draft, stacked on #3845): applyToEach and setActiveObject under NLOC 16; node harness old-vs-new EQUAL.
+- Left JS (nloc>15): useFileSelection, object.js (state, _fetchCollection (menu-race code, careful), fetchMenuCatalogs, preloadCollections, _registerTypesFromSettings, copyObject), catalog.js state.
