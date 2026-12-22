@@ -73,3 +73,5 @@
 2026-12-22T04:05:23Z cb-5 start
 2026-12-22T04:05:52Z cb-5 end app-planninq short check
 2026-12-22T07:05:02Z cb-5 start
+2026-12-22T07:06:37Z cb-5 end app-buildiq green:yes scenarios:n/a perf:0 sig:1 unit
+- 2026-12-22T07:06:37Z cb-5 run-end 17m reason:other: one small refactor PR done, remaining app-buildiq items are large call-site rewrites; stopping early lanes:app-buildiq
