@@ -1206,3 +1206,6 @@
 ## 2026-12-22T20:31:57Z jc-2 (sonnet), app-dossiq
 - Goal 1: checked only. main has had no ci.yml run since 08:13Z (workflow-sync dossiq#10150 non-draft, mergeable, blocked on the merge routine); the one red there is 'Case definition packages / Read the rows back' (request-budget helper step), which dossiq#10168 and draft #10037 address. Nothing mechanical left to fix; open non-draft PRs #10168, #10170, #10150 are mergeable (no conflicts).
 - Goal 2: no new link this run: the remaining candidates are the spec/code drifts listed by cb-6 (signalering widget ids, verdaging, CT-02e, no-agent escalation fallback, supervisor notification on failed callback), which need a decision, not a test.
+
+## 2026-12-22T20:44:18Z jc-7 (opus), app-dossiq
+- Took the lane at ~38m after two other lanes; checked only. Started scoping the 'signalering widget ids' drift (openspec/specs/signalering-widgets/spec.md: Deadline Alerts widget, data computed client-side). No change made; the next owner starts it from the top.
