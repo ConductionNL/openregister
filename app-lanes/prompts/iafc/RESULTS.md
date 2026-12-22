@@ -46,3 +46,22 @@ No merges (WORKER.md top rule 3, coordinator decision 19:2xZ): this lane readies
 
 ## Coordinator, 2026-12-22 about 02:10
 - MERGED openregister #16636 (WP15 token semantics). Local resume note: re-import the packages after upgrading, because PinPerArrivalMerges pins the already-stored flows to `merge: each`.
+
+## iafc-wp2-webhook-verify (pool cc-7, 2026-12-22T02:22:13Z)
+- openregister#16639 (feature/credential-broker-webhook-verification, non-draft), main merged in. A full run of tests/Unit/Architecture showed six new Processes -> Integrations edges. Fixed in d5b1b7792: the Hmac value types moved to Kernel/Contracts/Integrations, and a new port CredentialBrokerHmacInterface is bound in IntegrationWiring. The same commit adds #[DataProvider] attributes and regenerates the route snapshot.
+- Local results: phpunit Credential 1,052 OK and Flow 4,358 OK. Controller has only the inherited ManifestControllerGolden error. ComponentDependencyRules and RouteTableSnapshot are OK. phpcs is clean, phpmd and psalm show only inherited findings.
+- integriq#5012 (fix/degrade-when-system-operation-credentials-are-gone, non-draft), main merged in. It is safe on either OpenRegister, so merge it first or together with #16639. Static stages are clean.
+- Engine finding (it is in the PR body): a runAs delegation revoked after the save still gets one signature verification as that user, but no run starts.
+- Inherited reds found on main:
+  - integriq tests/Support/OpenRegisterMappingEngine::ENGINE_CLASSES lacks Twig\MappingRejected and Twig\MappingLanguageExtension (215 errors against openregister main).
+  - integriq lib/Repair/MigrateSyncSettingsToConfiguration.php:225 reads FlowHandler::FLOW_SERVICE_CLASS, which no longer exists. That is a phpstan error and a runtime Error.
+  - openregister DataProvidersAreAttributesTest: 7 Flow tests from main still use @dataProvider.
+
+## iafc-run-log-size (cb-7, 2026-12-22T02:37:35Z)
+- openregister#16640 (feature/flow-run-log-size, non-draft, independent of #16633 and #16634): (1) FlowRunMapper::update cuts a terminal run's placeItems to the first 5 per place (FlowRunTerminalPlaceItems); live runs untouched. (2) GET /api/flow-runs/{uuid} serves items and placeItems as the first 5 plus exact itemCount + itemsTruncated (FlowRunSampledJson); ?items=full serves them whole; stored row unchanged. openspec change flow-run-log-size in the PR. Tests 9 new OK, mapper 57 OK, controller FlowRun 91 OK, phpcs 0, unit ratchet passed.
+- Not done, recorded in the change's tasks.md: measure which column carries the bytes (task 2), run-page paging (3b), debug option (4), failed-write reasons on WP1a #16633 (5), old rows (6: decided to let retention age them out), child context copy (7: SubFlowNode::childContext copies the parent's whole context into every child; measure first), stored items of finished runs (8: cannot cut in the mapper, a waited sub-flow and webhook response read the in-memory entity).
+
+## Coordinator, 2026-12-22 about 03:00
+- MERGED integriq #5012 (WP2 integriq half: degrade safely) and openregister #16640 (run-log size, first slice; AI footer removed from its body). #16639 (WP2 openregister) is CONFLICTING with main: the merge train resolves it.
+## iafc-wp1a-sync-run, 3rd pass (cb-7, 2026-12-22T02:40:51Z)
+- Draft openregister#16633 +7139129fc: a dry run validates a simulated write like the real save (hard validation only, payload over the match unless replace); a refused write is a failed item with its reason. Flow suite 4,375 OK. Open: inputs (Jira blocker), G-OR15 contract path, lifecycle start-state in simulate, DI check in a real Nextcloud.
