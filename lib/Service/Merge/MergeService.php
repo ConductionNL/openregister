@@ -38,17 +38,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Merge;
 
-use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\MergeInstruction;
 use DateInterval;
 use DateTimeImmutable;
 use Exception;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\MergeInstruction;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Service\PropertyAccessRequest;
-use OCA\OpenRegister\Service\SchemaProperty;
+use RuntimeException;
+use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMergerInterface;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -67,8 +64,6 @@ use OCA\OpenRegister\Service\Survivorship\TrustTierResolver;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
-use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 
@@ -152,7 +147,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @var string
 	 */
-	public const MERGE_REFUSED_ACTION = 'merge.refused';
+	public const MERGE_REFUSED_ACTION = MergeRefusalAudit::ACTION;
 
 	/**
 	 * Schema lookup for the merge + survivorship annotations.
@@ -190,11 +185,11 @@ class MergeService implements ObjectMergerInterface {
 	private readonly IEventDispatcher $eventDispatcher;
 
 	/**
-	 * Audit writer for a refused merge attempt.
+	 * Refuses a merge the caller cannot fully read.
 	 *
-	 * @var AuditTrailMapperInterface
+	 * @var MergeReadabilityGuard
 	 */
-	private readonly AuditTrailMapperInterface $auditTrailMapper;
+	private readonly MergeReadabilityGuard $readability;
 
 	/**
 	 * PSR logger.
@@ -217,7 +212,7 @@ class MergeService implements ObjectMergerInterface {
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
-		private readonly PropertyRbacHandler $propertyRbac,
+		PropertyRbacHandler $propertyRbac,
 		MergeSurvivorshipServices $survivorship,
 		MergeReportingServices $reporting,
 		private readonly ?ReferenceRelinker $relinker=null,
@@ -227,8 +222,11 @@ class MergeService implements ObjectMergerInterface {
 		$this->trustResolver        = $survivorship->trustResolver;
 		$this->sourceRecordResolver = $survivorship->sourceRecordResolver;
 		$this->eventDispatcher      = $reporting->eventDispatcher;
-		$this->auditTrailMapper     = $reporting->auditTrailMapper;
 		$this->logger               = $reporting->logger;
+		$this->readability          = new MergeReadabilityGuard(
+			unreadable: new MergeUnreadableProperties(objectService: $objectService, propertyRbac: $propertyRbac, logger: $reporting->logger),
+			audit: new MergeRefusalAudit(auditTrailMapper: $reporting->auditTrailMapper, logger: $reporting->logger)
+		);
 	}//end __construct()
 
 	/**
@@ -288,7 +286,7 @@ class MergeService implements ObjectMergerInterface {
 		$schema     = $this->loadSchema(object: $intoObject);
 
 		$pair = new MergePair(fromObject: $fromObject, intoObject: $intoObject, schema: $schema, config: $this->getMergeConfig(schema: $schema));
-		$this->guardFullyReadable(pair: $pair);
+		$this->readability->guardFullyReadable(pair: $pair);
 
 		return $pair;
 	}//end previewPair()
@@ -487,7 +485,7 @@ class MergeService implements ObjectMergerInterface {
 		$schema     = $this->loadSchema(object: $intoObject);
 
 		$pair = new MergePair(fromObject: $fromObject, intoObject: $intoObject, schema: $schema, config: $this->getMergeConfig(schema: $schema));
-		$this->guardFullyReadable(pair: $pair);
+		$this->readability->guardFullyReadable(pair: $pair);
 
 		$run = new MergeRun(instruction: $instruction, pair: $pair);
 		$this->refuseAlreadyMerged(config: $pair->config, fromData: $run->fromData);
@@ -1720,211 +1718,6 @@ class MergeService implements ObjectMergerInterface {
 
 		return '';
 	}//end sourceUuidOf()
-
-	/**
-	 * Refuse a merge whose objects carry properties the caller may not read.
-	 *
-	 * THE FAILURE THIS CLOSES IS SILENT. `loadReadable()` reads through the
-	 * rendering path, and rendering STRIPS properties field-level security says
-	 * the caller may not read. So before this guard a handler without the
-	 * medical domain could merge two client records and the medical field
-	 * simply was not in the payload the merge worked from: no error, no
-	 * warning, and a domain quietly decided by somebody who could not see it.
-	 *
-	 * The check therefore reads the objects UNRENDERED — row-level RBAC still
-	 * applies, so an object the caller cannot open at all is still refused
-	 * upstream — and compares what they actually carry against what the caller
-	 * may read. The refusal names the properties and never their values.
-	 *
-	 * @param MergePair $pair The object that would be merged away, the one that
-	 *                        would survive, and the schema both are read under.
-	 *
-	 * @return void
-	 *
-	 * @throws MergeNotFullyReadableException When either object carries an unreadable property.
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-is-refused-when-the-merger-cannot-read-everything-being-merged-req-dmd-002
-	 */
-	private function guardFullyReadable(MergePair $pair): void {
-		$schema = $pair->schema;
-		if ($schema === null || (new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === false) {
-			return;
-		}
-
-		$unreadable = $this->unreadableInPair(pair: $pair, schema: $schema);
-		if (count($unreadable) === 0) {
-			return;
-		}
-
-		// Recorded on BOTH objects: a supervisor looking at either record has
-		// to be able to see that somebody tried to merge it and was refused,
-		// and an attempt recorded only on the loser is invisible from the one
-		// that survived.
-		$this->auditAttemptedMerge(pair: $pair, properties: $unreadable);
-
-		throw new MergeNotFullyReadableException(
-			message: sprintf('This merge touches properties you may not read: %s.', implode(', ', $unreadable)),
-			properties: $unreadable
-		);
-	}//end guardFullyReadable()
-
-	/**
-	 * The properties either object of the pair carries that the caller may not read, sorted and unique.
-	 *
-	 * @param MergePair $pair   The pair.
-	 * @param Schema    $schema The schema both are read under.
-	 *
-	 * @return array<int, string> Property names, never values.
-	 */
-	private function unreadableInPair(MergePair $pair, Schema $schema): array {
-		$unreadable = array_merge(
-			$this->unreadablePropertiesOf(object: $pair->fromObject, schema: $schema),
-			$this->unreadablePropertiesOf(object: $pair->intoObject, schema: $schema)
-		);
-
-		$unreadable = array_values(array_unique($unreadable));
-		sort($unreadable, SORT_STRING);
-
-		return $unreadable;
-	}//end unreadableInPair()
-
-	/**
-	 * The properties one object carries that the caller may not read.
-	 *
-	 * @param ObjectEntity $object The object to inspect.
-	 * @param Schema $schema The schema it is read under.
-	 *
-	 * @return array<int, string> Property names, never values.
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-is-refused-when-the-merger-cannot-read-everything-being-merged-req-dmd-002
-	 */
-	private function unreadablePropertiesOf(ObjectEntity $object, Schema $schema): array {
-		$raw = $this->loadUnrendered(uuid: (string)$object->getUuid());
-		if ($raw === null) {
-			return [];
-		}
-
-		return $this->unreadablePropertiesOfRaw(raw: $raw, schema: $schema);
-	}//end unreadablePropertiesOf()
-
-	/**
-	 * The properties an unrendered object carries that the caller may not read.
-	 *
-	 * @param ObjectEntity $raw    The object as stored, unrendered.
-	 * @param Schema       $schema The schema it is read under.
-	 *
-	 * @return array<int, string> Property names, never values.
-	 */
-	private function unreadablePropertiesOfRaw(ObjectEntity $raw, Schema $schema): array {
-		$data   = $raw->getObject();
-		$record = $raw->getMatchEnvelope();
-
-		$unreadable = [];
-		foreach (self::namedProperties(data: $data) as $property) {
-			if ($this->propertyRbac->canReadProperty(
-				property: new SchemaProperty(schema: $schema, name: $property),
-				request: new PropertyAccessRequest(object: $record)
-			) === false) {
-				$unreadable[] = $property;
-			}
-		}
-
-		return $unreadable;
-	}//end unreadablePropertiesOfRaw()
-
-	/**
-	 * The non-empty string keys of a payload, in order.
-	 *
-	 * @param array<mixed> $data The payload.
-	 *
-	 * @return array<int, string> Its property names.
-	 */
-	private static function namedProperties(array $data): array {
-		$names = [];
-		foreach (array_keys($data) as $property) {
-			if (is_string($property) === true && $property !== '') {
-				$names[] = $property;
-			}
-		}
-
-		return $names;
-	}//end namedProperties()
-
-	/**
-	 * Load an object WITHOUT the rendering pass, so field-level security has
-	 * not yet stripped anything from it.
-	 *
-	 * Row-level RBAC and tenancy still apply: this widens what is visible
-	 * about an object the caller may already open, never which objects they
-	 * may open.
-	 *
-	 * @param string $uuid Object uuid.
-	 *
-	 * @return ObjectEntity|null The object, or null when it cannot be read.
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-is-refused-when-the-merger-cannot-read-everything-being-merged-req-dmd-002
-	 *
-	 */
-	private function loadUnrendered(string $uuid): ?ObjectEntity {
-		try {
-			return (new WriteCause())->asLookup(fn () => $this->objectService->find(
-				id: $uuid,
-				options: new ObjectFindOptions(render: false),
-				_rbac: true,
-				_multitenancy: true
-			));
-		} catch (Throwable $e) {
-			$this->logger->warning('[MergeService] unrendered read failed: ' . $e->getMessage());
-			return null;
-		}
-	}//end loadUnrendered()
-
-	/**
-	 * Record a refused merge on both objects' audit trails.
-	 *
-	 * Best-effort: the merge is refused either way, and an audit writer that
-	 * is briefly unavailable must not turn a clean refusal into a 500.
-	 *
-	 * @param MergePair          $pair       The object that would have been merged away and the one that would have survived.
-	 * @param array<int, string> $properties The properties that caused the refusal.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-is-refused-when-the-merger-cannot-read-everything-being-merged-req-dmd-002
-	 */
-	private function auditAttemptedMerge(MergePair $pair, array $properties): void {
-		$context = [
-			'from' => (string)$pair->fromObject->getUuid(),
-			'into' => (string)$pair->intoObject->getUuid(),
-			'refusedProperties' => $properties,
-		];
-
-		foreach ([$pair->fromObject, $pair->intoObject] as $subject) {
-			$this->auditRefusalOn(subject: $subject, context: $context);
-		}
-	}//end auditAttemptedMerge()
-
-	/**
-	 * Record the refused merge on one object; a failing audit is logged, never thrown.
-	 *
-	 * @param ObjectEntity         $subject The object.
-	 * @param array<string, mixed> $context Both uuids and the refused properties.
-	 *
-	 * @return void
-	 */
-	private function auditRefusalOn(ObjectEntity $subject, array $context): void {
-		try {
-			$this->auditTrailMapper->recordObjectEvent(
-				event: new ObjectAuditEvent(
-					object: $subject,
-					action: self::MERGE_REFUSED_ACTION,
-					context: $context
-				)
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('[MergeService] attempted-merge audit failed: ' . $e->getMessage());
-		}
-	}//end auditRefusalOn()
 
 	/**
 	 * Build the per-property choice a reviewer is offered.

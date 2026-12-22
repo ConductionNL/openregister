@@ -23,6 +23,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\MergeInstruction;
+use OCA\OpenRegister\Service\Merge\MergeReadabilityGuard;
+use OCA\OpenRegister\Service\Merge\MergeRefusalAudit;
+use OCA\OpenRegister\Service\Merge\MergeUnreadableProperties;
 use OCA\OpenRegister\Service\Merge\MergePair;
 use OCA\OpenRegister\Service\Merge\MergeReportingServices;
 use OCA\OpenRegister\Service\Merge\MergeRun;
@@ -39,6 +42,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use ReflectionProperty;
 use RuntimeException;
 
 /**
@@ -110,7 +114,19 @@ final class MergeServiceHelpersTest extends TestCase {
 	 * @return mixed The return value.
 	 */
 	private function call(string $method, array $args) {
-		return (new ReflectionMethod(MergeService::class, $method))->invokeArgs($this->service, $args);
+		$target = $this->service;
+		$class  = MergeService::class;
+		if (in_array($method, ['unreadablePropertiesOf', 'unreadablePropertiesOfRaw', 'namedProperties', 'loadUnrendered'], true) === true) {
+			$guard  = (new ReflectionProperty(MergeService::class, 'readability'))->getValue($this->service);
+			$target = (new ReflectionProperty(MergeReadabilityGuard::class, 'unreadable'))->getValue($guard);
+			$class  = MergeUnreadableProperties::class;
+		} elseif ($method === 'auditAttemptedMerge') {
+			$guard  = (new ReflectionProperty(MergeService::class, 'readability'))->getValue($this->service);
+			$target = (new ReflectionProperty(MergeReadabilityGuard::class, 'audit'))->getValue($guard);
+			$class  = MergeRefusalAudit::class;
+		}
+
+		return (new ReflectionMethod($class, $method))->invokeArgs($target, $args);
 	}//end call()
 
 	/**
