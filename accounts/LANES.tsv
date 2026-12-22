@@ -610,3 +610,4 @@ iafc-reconcile-chunked	0	app-lanes/prompts/iafc-reconcile-chunked.md	LANE=iafc-r
 iafc-import-keeps-states	0	app-lanes/prompts/iafc-import-keeps-states.md	LANE=iafc-import-keeps-states	opus
 shillinq-accounting-source-import	0	app-lanes/prompts/shillinq-accounting-source-import.md	LANE=shillinq-accounting-source-import	opus
 iafc-eboekhouden-followups	0	app-lanes/prompts/iafc-eboekhouden-followups.md	LANE=iafc-eboekhouden-followups	opus
+iafc-leave-and-facade	0	app-lanes/prompts/iafc-leave-and-facade.md	LANE=iafc-leave-and-facade	opus

@@ -284,3 +284,8 @@ No merges by this lane (rule 3).
 - MERGED integriq #5052 (read-only guard independent of a lagging schema) and openregister #16707 (final items sampled).
 - Local e-Boekhouden DRY RUN against the live administration: 24 GET calls, all 200, no write; source disabled again. The real run waits for shillinq-accounting-source-import (the shillinq side is not built) and iafc-eboekhouden-followups (login in the call log; logout in a dry run).
 - Local: sick-leave rule applied (CONDUCTION on CON-2272 and CON-1702 only; Ruben). Barry's exam leave request was soft-deleted and his time entry created.
+
+## Coordinator, 2026-12-22 about 16:30
+- MERGED openregister #16737 (object-read paged, the engine half of the chunked reconcile).
+- iafc-iq-sync-fixes is done, but items 34-37 were added after its last start, so they moved to the new lane iafc-leave-and-facade.
+- nextcloud-vue #3643 (release promotion) is green and needs a maintainer: that is Ruben.
