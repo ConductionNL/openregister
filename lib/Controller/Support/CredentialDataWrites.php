@@ -24,7 +24,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
-use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriverInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -36,6 +35,13 @@ use Throwable;
  * @spec openspec/specs/credential-broker/spec.md
  */
 final class CredentialDataWrites {
+	/**
+	 * The property the share list lives in (SharePrincipalDeriverInterface::PROP_SHARED_WITH).
+	 *
+	 * @var string
+	 */
+	private const SHARED_WITH = 'sharedWith';
+
 	/**
 	 * Constructor.
 	 *
@@ -62,7 +68,7 @@ final class CredentialDataWrites {
 	 */
 	public function saveShares(ObjectEntity $existing, array $sharedWith): JSONResponse {
 		$data = $existing->getObject();
-		$data[SharePrincipalDeriverInterface::PROP_SHARED_WITH] = $sharedWith;
+		$data[self::SHARED_WITH] = $sharedWith;
 		$data = $this->services->tokens->shareDeriver->apply(object: $data);
 
 		try {
@@ -75,7 +81,7 @@ final class CredentialDataWrites {
 
 		return new JSONResponse(
 			(new CredentialShareRequest(services: $this->services, request: $this->request))->sharePayload(
-				sharedWith: ($savedData[SharePrincipalDeriverInterface::PROP_SHARED_WITH] ?? []),
+				sharedWith: ($savedData[self::SHARED_WITH] ?? []),
 				data: $savedData
 			)
 		);
