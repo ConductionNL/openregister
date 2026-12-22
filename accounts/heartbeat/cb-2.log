@@ -68,3 +68,5 @@
 2026-12-22T00:01:10Z cb-2 end app-openregister green:n/a scenarios:n/a perf:0 sig:6 units
 - 2026-12-22T00:01:10Z cb-2 run-end 55m reason:other: one openregister batch, composer wait ate 13m lanes:app-openregister
 2026-12-22T00:44:41Z cb-2 start
+2026-12-22T01:04:30Z cb-2 end app-thematiq green:yes scenarios:covered +88 (thematiq#3688) perf:0 sig:0
+- 2026-12-22T01:04:30Z cb-2 run-end 20m reason:other: context kept lean; thematiq coverage batches yielded diminishing matches, no other app lane taken lanes:app-thematiq

@@ -425,3 +425,8 @@
   - Left on purpose (auth, gates): EvalRunController::run, ToolCatalogView::catalogEntry, FlowAgentRunService::dispatch, LlmSettingsController::refusalFor, AgentVersionController::publishBuild.
   - #2521 also shows psalm/phpstan/eslint/composer/lint-check red: not looked at this run.
   - Next candidates: SkillMergeService::proposeMerges, Engine.php:445, ContextRetrievalHandler:510, McpRunController:593.
+
+## 2026-12-22T01:07:34Z cc-4 (sonnet) app-hermiq
+- hermiq#2534 (feature/fix-phpmd-hermiq-cc4-1222 -> feature/refactoring, non-draft): the 3 remaining phpmd findings gone (AnswerCacheService -> AgentEntryIds, OpenAiResponsesLoop -> ResponsesAnswerText, SkillLearningsPromotionService -> LearningsCandidateSorter), 3 new unit tests, stale psalm baseline entries removed (incl. ComplianceService shapeIncidentForFactsheet). phpmd lib 0, phpcs lib 0 errors.
+- Sandbox: psalm lists ~60 UnusedMethod on private methods not in baseline (named-arg false positives, also on base); full phpunit-unit has 3 errors + 1 failure that are sandbox-only. phpstan 4 errors in BackupFiles/KnowledgeBaseScopeResolver/ReadableTextExtractor/TalkBotInvokeListener not looked at (pre-existing on feature/refactoring).
+- Next: promotion #2521 should go phpmd-green after #2534; then the 4 phpstan errors above.
