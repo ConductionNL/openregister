@@ -1904,3 +1904,8 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - NOT marked @e2e exclude: audit-trail-immutable create/update/delete scenarios also demand hash/previousHash, registerUuid/schemaUuid and a delete 'data' snapshot; at insert hash is null (sealed later by the sweep) and schema_uuid/register_uuid null, so the Thens do not hold on this path. A sealed-chain test through AuditHashService would be needed.
 - TIP: run unit tests without vendor: curl phar.phpunit.de/phpunit-10.5.phar, bootstrap = NC 3rdparty autoload + ClassLoader PSR-4 (OCA\OpenRegister\Tests -> tests, OCA\OpenRegister -> lib, OCP -> /opt/nextcloud-35/lib/public, NCU -> lib/unstable) + FunctionShadow::loadShadows() + tests/stubs/NextcloudInternalStubs.php; MigratedSqliteDatabase tests run in 1-5 s.
 - NEXT: 2000 scenarios lack @e2e (audit-trail-immutable 16 left: retention, export, read-audit, REQ-GSR-006); scan script idea in cc-8's notes still open.
+
+## 2026-12-22T16:58:38Z ag-6 (sonnet, app-openregister) goal 2 coverage
+- Pushed onto openregister#16748: tests/Unit/Service/Flow/Nodes/ObjectNoteWriteOutcomeTest.php (13 tests, mutation-checked). Remaining classes with no test: ObjectNoteAdoption, ObjectNoteStep, ObjectNoteSyncConfig, ObjectNoteRequest (same dir).
+- TIP: a class with no NC dependencies runs with only phpunit.phar plus a 3-line PSR-4 autoloader for OCA\OpenRegister -> lib.
+- 2026-12-22T16:58:38Z ag-6 run-end 9m reason:other: low value left in this lane per earlier saturation notes; no budget guard issue lanes:app-openregister
