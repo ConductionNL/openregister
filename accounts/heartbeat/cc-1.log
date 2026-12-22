@@ -110,3 +110,5 @@
 2026-12-22T12:45:15Z cc-1 end or-phpmd-coupling-2 CBO: 3 classes -> ok in openregister#16712
 2026-12-22T13:40:26Z cc-1 start
 2026-12-22T14:42:03Z cc-1 start
+- 2026-12-22T15:07:04Z cc-1 end app-learniq green:yes scenarios:n/a perf:0 sig:0
+- 2026-12-22T15:07:04Z cc-1 run-end 35m reason:other: tool refusals on state pushes, one app diagnosed lanes:app-versioniq,app-learniq
