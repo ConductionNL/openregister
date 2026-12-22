@@ -79,3 +79,4 @@
 - 2026-12-22T07:52:37Z launchpad-flaky-specs-1222 (pool ag-4) NOTE launchpad#4608 verified green in cloud (12 flaky specs x3 + full suite under load); only the laptop reproduces the rest; READY when laptop confirms
 - 2026-12-22T07:50:28Z cb-6 READY filinq#3009 (non-draft, feature/refactoring; carries the 3 reds of promotion #2988)
 - 2026-12-22T08:16:20Z ag-8 NOTE integriq main red: Hydra Gates gate-46 (3 unresolved @spec targets) and gate-58 (1 networkidle wait in e2e) fail on main d75144da, full-tree scope, so every integriq PR inherits them (seen on #5020).
+- 2026-12-22T17:29:58Z ag-8 integriq#5020 MERGED (item 14 package half). Item 14 complete (openregister#16655 + integriq#5020).
