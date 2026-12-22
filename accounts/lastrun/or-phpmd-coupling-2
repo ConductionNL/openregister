@@ -1,1 +1,2 @@
 2026-12-22T01:11:32Z cc-1 (sonnet) scanned, no PR: OAuth2RefreshService CBO 23 needs 2-step split, see app-state/openregister.md claims
+2026-12-22T00:51:36Z cb-8 or-phpmd-coupling-2: RelatedRowQueryApplier CBO 30 -> 0 pushed onto #16630 (7100472a0)

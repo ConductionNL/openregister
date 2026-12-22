@@ -456,3 +456,9 @@
 ## 2026-12-21T22:00:52Z cc-3 (sonnet), app-humaniq
 - Main 2e079d9 green, no CONFLICTING PRs. Goal 4: humaniq#1665 (feature/sig-units-humaniq-cc3-1221 -> feature/refactoring, non-draft, stacked on #1664): LeaveBalanceProjectionService::writeAllocation (figuresChanged, saveBalance) and RuleTestDataRun::backfillFields (saveBackfilled) split. tests/Unit 6030 OK. Gate-122 ratchet not run.
 - Still over 30 lines: CalculationResult::__construct, Nl*Checks::tables, PayrollGLPostService::buildLines/postUnderClaim, AssetDialectMigrationService::migrateAssignments, PayrollNetPayService::collectLines, CompAdjustmentService::effectuate, RetroAdjustmentService::settle, TimesheetWeekService::absenceLines.
+
+## 2026-12-22T00:55:56Z cb-7 (opus), app-humaniq (check only, end of run)
+- Main 2e079d98 CI green. No CONFLICTING non-draft PR (#1658/#1655/#1651/#1649 are blocked on checks or merge only).
+- Promotion #1649 (feature/refactoring -> main) is RED on phpmd. These are class-size findings, not new units: CompAdjustmentService ExcessiveClassComplexity 53>50, PayrollGLPostService TooManyMethods 29>25, PayrollNetPayService ExcessiveClassLength 1016>1000, NlPayrollChecks TooManyMethods 30>25 and complexity 54>50. Most likely the recent unit splits (#1664/#1665) added private methods. Fix by moving a cohesive group of methods into a collaborator class per finding (never raise a threshold). PHPUnit on #1649 ran 6030 tests green; its red is in a later step of the job (read the log tail).
+- #1658 (fix-main-green 1221) red: Hydra Gates, Security (composer), Quality Report.
+- Next owner: start with #1649 phpmd, on a branch from feature/refactoring.
