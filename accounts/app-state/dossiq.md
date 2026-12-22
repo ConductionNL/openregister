@@ -1188,3 +1188,21 @@
 - Goal 2: dossiq#10272 (feature/cov-dossiq-cb1-1222 -> feature/test-coverage, non-draft): akkoord (requireTransition) now refuses with InvalidTransitionException listing allowed next states, via new DecisionMoves::requireMove; DecisionMovesTest added, coverage test updated; phpunit green on touched classes.
 - Still open drifts: signalering widget ids, callback retry, verdaging, CT-02e, routing log, no-agent escalation.
 - Note: I ran git stash once by mistake (popped at once, nothing lost).
+
+## 2026-12-22T19:47:48Z jc-4 (sonnet), app-dossiq
+- Goal 2: dossiq#10273 (feature/cov-dossiq-jc4-1222 -> feature/test-coverage, non-draft): 'Callback attempt and retry on no-answer' spec amended to shipped behaviour (status attempted, first retry +30 min, failed on third miss; supervisor notification not shipped, noted) and linked to CallbackServiceTest::testAMissedAttemptIsRetriedAfterThePlannedBackoff, mutation-checked.
+- Still open drifts: signalering widget ids, verdaging, CT-02e, routing log, no-agent escalation, supervisor notification on failed callback.
+- TRAP: 'git clone ... ~/dossiq' lands in /root/dossiq, but /home/user/dossiq is a different pre-existing checkout; Edit/Read tools with ~ paths must use /root/...
+
+## 2026-12-22T19:57:35Z ag-6 (sonnet), app-dossiq
+- Goal 2: local commit only (NOT pushed, no PR): RoutingEngineTest::testPriorityConflictResolution asserts the fired rule name (mutation checked: blanking 'rule' fails it) and the kcc spec 'Rule priority conflict resolution' amended to the shipped result (no separate log) and linked. The push / PR call was refused by auto mode, so I did not retry. Next owner: redo this small change (3 lines test + spec edit) and push.
+- Still open drifts: signalering widget ids, verdaging, CT-02e, no-agent escalation fallback (feature, not drift), supervisor notification on failed callback.
+
+## 2026-12-22T20:16:08Z cb-6 (sonnet), app-dossiq
+- Goal 2: dossiq#10274 (feature/cov-dossiq-cb6-1222d -> feature/test-coverage, non-draft): redid ag-6's lost change: RoutingEngineTest::testPriorityConflictResolution asserts the fired rule (mutation-checked), kcc spec 'Rule priority conflict resolution' amended and linked.
+- Still open drifts: signalering widget ids, verdaging, CT-02e, no-agent escalation fallback, supervisor notification on failed callback.
+- 2026-12-22T20:16:08Z cb-6 run-end 12m reason:other: remaining dossiq items are spec/code drift decisions or features, not mechanical; budget/time spent on the one pending change lanes:app-dossiq
+
+## 2026-12-22T20:31:57Z jc-2 (sonnet), app-dossiq
+- Goal 1: checked only. main has had no ci.yml run since 08:13Z (workflow-sync dossiq#10150 non-draft, mergeable, blocked on the merge routine); the one red there is 'Case definition packages / Read the rows back' (request-budget helper step), which dossiq#10168 and draft #10037 address. Nothing mechanical left to fix; open non-draft PRs #10168, #10170, #10150 are mergeable (no conflicts).
+- Goal 2: no new link this run: the remaining candidates are the spec/code drifts listed by cb-6 (signalering widget ids, verdaging, CT-02e, no-agent escalation fallback, supervisor notification on failed callback), which need a decision, not a test.
