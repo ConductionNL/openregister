@@ -184,7 +184,8 @@ class MessageDispatchController extends Controller {
 		$source    = MessageDispatcherInterface::EMAIL_SOURCE;
 
 		if (trim((string)$this->request->getParam('sendAt', '')) !== '') {
-			$response = $this->scheduleSend(channel: 'email', source: $source, path: $message->path, composed: ['body' => $message->body, 'headers' => $message->headers]);
+			$composed = ['body' => $message->body, 'headers' => $message->headers];
+			$response = $this->scheduleSend(channel: 'email', source: $source, path: $message->path, composed: $composed);
 			if ($response->getStatus() === 202) {
 				$response->setData(((array)$response->getData()) + ['messageId' => $messageId]);
 			}
