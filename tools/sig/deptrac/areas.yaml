@@ -7896,6 +7896,8 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Service/Notification/ForcedChannelPolicy[.]php$'
         - type: directory
+          value: 'lib/Notifications/Service/Notification/GroupRecipients[.]php$'
+        - type: directory
           value: 'lib/Notifications/Service/Notification/HeldDeliveryRun[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/HoldDecision[.]php$'
@@ -7967,10 +7969,6 @@ deptrac:
           value: 'lib/Notifications/Service/Notification/NotificationRecipientResolver[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/NotificationRecipientResolverInterface[.]php$'
-        - type: directory
-          value: 'lib/Notifications/Service/Notification/GroupRecipients[.]php$'
-        - type: directory
-          value: 'lib/Notifications/Service/Notification/WatcherRecipients[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/NotificationRecipientValidator[.]php$'
         - type: directory
@@ -8131,6 +8129,8 @@ deptrac:
           value: 'lib/Notifications/Service/Notification/UnsubscribeHeaders[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/UserGroupServices[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/Notification/WatcherRecipients[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Party/[^/]*$'
         - type: directory
