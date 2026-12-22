@@ -58,11 +58,6 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 		'malformed'            => ['notification-malformed', 'Notification "%s" must be an object.'],
 		'channels-empty'       => ['notification-channels-empty', 'Notification "%s" must declare at least one channel.'],
 		'bad-channel'          => ['notification-bad-channel', 'Notification "%s" channel "%s" is not in [%s].'],
-		'bad-opt-in-channel'   => ['notification-bad-opt-in-channel', 'Notification "%s" opt-in channel "%s" is not in [%s].'],
-		'bad-message-category' => [
-			'notification-bad-message-category',
-			'Notification "%s" messageCategory "%s" is not in [%s].',
-		],
 		'bad-origin-app'       => ['notification-bad-origin-app', 'Notification "%s" originApp must be a non-empty string app id.'],
 		'subject-empty'        => ['notification-no-subject', 'Notification "%s" requires a non-empty subject string.'],
 		'subject-type'         => ['notification-no-subject', 'Notification "%s" requires a subject string or per-locale map.'],
@@ -293,8 +288,8 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 		return array_merge(
 			$this->validateForcedChannels(name: $name, spec: $spec),
 			$this->validateChannels(name: $name, spec: $spec),
-			$this->validateOptInChannels(name: $name, spec: $spec),
-			$this->validateMessageCategory(name: $name, category: ($spec['messageCategory'] ?? '')),
+			$this->transports->validateOptInChannels(name: $name, spec: $spec),
+			$this->transports->validateMessageCategory(name: $name, category: ($spec['messageCategory'] ?? '')),
 			$this->validateOriginApp(name: $name, spec: $spec),
 			$this->declaredKeyErrors(spec: $spec, checks: ['actions' => $actions])
 		);
@@ -433,84 +428,6 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 
 		return $errors;
 	}//end validateChannels()
-
-	/**
-	 * Errors for the optional `optInChannels`.
-	 *
-	 * Opt-in channels stay off until a person switches them on, so only a
-	 * per-recipient channel qualifies; webhook and Talk fire once.
-	 *
-	 * @param string               $name The rule key.
-	 * @param array<string, mixed> $spec The rule declaration.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md
-	 */
-	private function validateOptInChannels(string $name, array $spec): array {
-		if (array_key_exists('optInChannels', $spec) === false) {
-			return [];
-		}
-
-		$optIn = $spec['optInChannels'];
-		if (is_array($optIn) === false) {
-			$optIn = [null];
-		}
-
-		$errors = array_map(fn (mixed $channel): ?array => $this->optInChannelError(name: $name, channel: $channel), array_values($optIn));
-
-		return array_values(array_filter($errors));
-	}//end validateOptInChannels()
-
-	/**
-	 * The error for one opt-in channel, null when it is a per-recipient channel.
-	 *
-	 * @param string $name    The rule key.
-	 * @param mixed  $channel The declared opt-in channel.
-	 *
-	 * @return array{code: string, message: string}|null
-	 */
-	private function optInChannelError(string $name, mixed $channel): ?array {
-		if (is_string($channel) === true && in_array($channel, NotificationPreferenceService::PER_RECIPIENT_CHANNELS, true) === true) {
-			return null;
-		}
-
-		$shownChannel = gettype($channel);
-		if (is_string($channel) === true) {
-			$shownChannel = $channel;
-		}
-
-		$known = implode(', ', NotificationPreferenceService::PER_RECIPIENT_CHANNELS);
-
-		return $this->fault(fault: 'bad-opt-in-channel', args: [$name, $shownChannel, $known]);
-	}//end optInChannelError()
-
-	/**
-	 * Errors for the optional `messageCategory`.
-	 *
-	 * The category tells integriq's opt-out question what kind of message a
-	 * `parties` mail is. Absent reads as `service`; anything outside the fleet
-	 * list is refused rather than silently asked as `service`.
-	 *
-	 * @param string $name     The rule key.
-	 * @param mixed  $category The declared category, '' when absent.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md
-	 */
-	private function validateMessageCategory(string $name, mixed $category): array {
-		$shown = '';
-		if (is_scalar($category) === true) {
-			$shown = strtolower(trim((string)$category));
-		}
-
-		if (($shown === '' && is_scalar($category) === true) || in_array($shown, OptOutAuthority::CATEGORIES, true) === true) {
-			return [];
-		}
-
-		return [$this->fault(fault: 'bad-message-category', args: [$name, $shown, implode(', ', OptOutAuthority::CATEGORIES)])];
-	}//end validateMessageCategory()
 
 	/**
 	 * Whether an optional key is absent or holds a non-empty string.
