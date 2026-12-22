@@ -433,3 +433,7 @@
 - 2026-12-22T01:11:54Z cc-4: hermiq#2534 head 63dc307 also clears feature/refactoring's phpstan (4 real errors fixed in code: TalkBotInvokeListener method_exists guard rejoined to the call, BackupFiles File-typed loop, KnowledgeBaseScopeResolver by-ref doc, ReadableTextExtractor body loop) and psalm (set-baseline: ~60 private-method UnusedMethod entries from the earlier splits, stale entries dropped). Local: phpstan 0, psalm 0, phpmd 0, phpcs 0 errors. Still red on feature/refactoring and NOT looked at: lint-check (eslint, 76 warnings, exit 2, probably a max-warnings ratchet), Vue Quality (eslint), Security (composer: packagist timeout, retry only), Quality Report.
 - 2026-12-22T01:11:54Z cc-4 run-end 11m reason:other: hermiq phpmd/phpstan/psalm cleared in one PR, eslint reds left for next owner lanes:app-hermiq,app-planninq
 - 2026-12-22T01:18:38Z cc-4: TRAP stale pdepend cache (rm -rf ~/.cache/pdepend before trusting phpmd); re-verified hermiq phpmd lib 0 findings on #2534 with a fresh cache.
+
+## 2026-12-22T03:50:08Z cc-2 (sonnet) app-hermiq
+- hermiq#2535 (feature/fix-eslint-hermiq-cc2-1222 -> feature/refactoring, non-draft): eslint-suppressions.json pruned (3 stale entries made npm run lint exit 2); lint exit 0 locally. Clears lint-check and Vue Quality once merged.
+- #2521 reds (phpstan/psalm/phpmd/eslint) are stale heads; #2534 + #2535 clear them. Security (composer) is a packagist timeout, retry only. Coverage/perf/SIG goals not started this run.

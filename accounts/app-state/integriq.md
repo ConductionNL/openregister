@@ -561,3 +561,8 @@
 
 2026-12-22T01:38Z cb-5 (sonnet) app-integriq short check
 - Main still red (Quality Report, PHPUnit pgsql, check:schema-l10n, phpstan). Fix PRs #5009 (main-green cc6) and #4975 are non-draft, mergeable but red themselves: #5009 fails Hydra Gates 46 (3 unresolved @spec anchors) and 58 (one networkidle wait in a changed e2e file, use waitUntil domcontentloaded) plus PHPUnit pgsql; #4975 fails Hydra Gates and Security (composer). Promotion #4971 red on phpstan/psalm/phpmd/phpcs/PHPUnit. No code pushed by me (install takes 12 min).
+
+2026-12-22T04:05:01Z cc-4 (sonnet) app-integriq
+- Goal 1: main reds: PHPUnit pgsql SynchronizationResourceLimitsTest (512M ini_set refused, CI process holds 528M) fixed in integriq#5015 (feature/fix-main-green-integriq-20261222-cc4 -> main, non-draft, not run locally: no vendor). AuthenticationExtensionTest red was already fixed on main. Still red on main: Hydra Gates, check:schema-l10n, Quality Report (not looked into).
+- NEXT: Hydra Gates log on main, check:schema-l10n; then SIG units (see earlier lists).
+- 2026-12-22T04:05:01Z cc-4 run-end 30m reason:other: slow start, one fix shipped lanes:app-integriq
