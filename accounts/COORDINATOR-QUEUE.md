@@ -75,3 +75,5 @@
 - 2026-12-22T06:42:27Z iafc-iq-sync-fixes (pool ag-7) READY openregister#16661 (merge soon: integriq main already calls its getFailedWrites); READY integriq#5023 (items 21, 29; non-draft).
 - 2026-12-22T06:46:41Z iafc-iq-sync-fixes (pool ag-7) NOTE integriq#5023 MERGED (items 21, 29). Lane open only for item 19 (G-OR15, unreproduced).
 - 2026-12-22T07:17:57Z launchpad-flaky-specs-1222 (pool cb-4) DRAFT launchpad#4608 flaky miniature spec; verify 5x on loaded machine, then READY
+- 2026-12-22T07:52:37Z launchpad-flaky-specs-1222 (pool ag-4) NOTE launchpad#4608 verified green in cloud (12 flaky specs x3 + full suite under load); only the laptop reproduces the rest; READY when laptop confirms
+- 2026-12-22T07:50:28Z cb-6 READY filinq#3009 (non-draft, feature/refactoring; carries the 3 reds of promotion #2988)
