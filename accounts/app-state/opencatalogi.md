@@ -470,3 +470,9 @@
 - Left JS (nloc>15, non-spec): fetchPublicationStatusCounts/fetchPairCounts/readCountsInOneRequest/catalogPairs (destructured option params inflate NLOC), partialPhrase (t() literals), feedLastRunLabel, typeConfig tail, harvestFeedForm.refusedField done, wooHelpers.redactionSteps, publicationQuality.fieldLabels, newestPublications.statusListFilter, catalogMetadata.recordRows (t() literals), depublicationNoticeStep, plus about 25 more (`python3 -m lizard src -l javascript -T nloc=16 -w -x '*.spec.js' | grep -v anonymous`).
 - SETUP: phpunit via `php -d auto_prepend_file=/root/prep.php vendor/bin/phpunit -c phpunit-unit.xml` (prep.php: NC lib + 3rdparty autoload + PSR-4 for OCA\OpenRegister => /home/user/openregister/lib and Tests\Support); composer-cloud.sh took ~2 min.
 - TRAP: an inline `?:` ternary fails phpcs (use match or if); a facet bucket key can be a string, so an `?int` index type fails FacetAggregationGoldenTest.
+
+## 2026-12-22T14:26:32Z ag-1 (sonnet) app-opencatalogi, goal 4
+- Main: only 'image' red (release tag predates the Dockerfile; NOTE queued, clears with next release). No conflicting PRs of ours.
+- opencatalogi#3840 (feature/refactor-oc-ag1-20261222 -> feature/refactor-oc-cb4-20261222, non-draft, stacked on #3839): statusListFilter, embeddedTitleLabel, feedLastRunLabel, redactionSteps, depublicationNoticeStep, fieldLabels under NLOC 16; node harness old-vs-new EQUAL.
+- SETUP: /root/prep.php had to be recreated (NC autoload + PSR-4 OCA\OpenRegister => /home/user/openregister/lib); lizard needs 'pip install lizard'; vitest/prettier/eslint do not run (no node_modules).
+- Left JS (nloc>15): partialPhrase, publicationStatusCounts (5 units), catalogMetadata.recordRows, valueListOrder.saveMove, publishRights, recordHandover, UseFileSelection, store modules search/object (many).
