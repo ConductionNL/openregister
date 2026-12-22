@@ -3561,6 +3561,9 @@ Service/Relation/AffectedSetQuery.php,32,Service,Service,Service/Relation/Affect
 Service/Relation/GraphWalk.php,18,Service,Service,Service/Relation/GraphWalk.php,0,,Core
 Service/Relation/LinkExposure.php,55,Service,Service,Service/Relation/LinkExposure.php,0,371,Core
 Service/Relation/ObjectRelationService.php,284,Service,Service,Service/Relation/ObjectRelationService.php,22,,Core
+Service/Relation/RelationLineageRecorder.php,,Service,,,,,Core
+Service/Relation/RelationLinkRecorder.php,,Service,,,,,Core
+Service/Relation/RelationRowReader.php,,Service,,,,,Core
 Service/Relation/ObjectRelationLineageInterface.php,,Service,,,,,Core
 Service/Relation/ObjectRelationLinksInterface.php,,Service,,,,,Core
 Service/Relation/ObjectRelationProseInterface.php,,Service,,,,,Core
