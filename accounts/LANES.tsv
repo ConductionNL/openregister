@@ -613,5 +613,5 @@ iafc-eboekhouden-followups	0	app-lanes/prompts/iafc-eboekhouden-followups.md	LAN
 iafc-leave-and-facade	0	app-lanes/prompts/iafc-leave-and-facade.md	LANE=iafc-leave-and-facade	opus
 iafc-tempo-reconcile-paged	0	app-lanes/prompts/iafc-tempo-reconcile-paged.md	LANE=iafc-tempo-reconcile-paged	opus
 or-dependabot-parse5-1222	10	app-lanes/prompts/or-dependabot-parse5-1222.md	LANE=or-dependabot-parse5-1222 REPO=openregister	any
-iafc-eboekhouden-pull-size	1	app-lanes/prompts/iafc-eboekhouden-pull-size.md	LANE=iafc-eboekhouden-pull-size	opus
+iafc-eboekhouden-pull-size	0	app-lanes/prompts/iafc-eboekhouden-pull-size.md	LANE=iafc-eboekhouden-pull-size	opus
 or-main-green-combine-1222	0	app-lanes/prompts/or-main-green-combine-1222.md	LANE=or-main-green-combine-1222 REPO=openregister	opus
