@@ -321,3 +321,11 @@ No merges by this lane (rule 3).
 - MERGED integriq #5059 (leave fixes, sick leave by account+issue, sourceStatus), jira-migration #18 (overlay leaveAccountIssues), shillinq #4122 (multi-page accounting-source pull), integriq #5055 (e-Boekhouden follow-ups incl. the login in the call log, reviewed: method/path/status/duration only), humaniq #1683 (TimeEntry.sourceRef; the listener lets ONLY an empty-sourceRef fill or a sourceStatus move pass on an approved timesheet; reviewed).
 - **integriq #5056 (paged tempo-reconcile) is CONFLICTING after #5059 and still a draft: merge main into it (iafc-tempo-reconcile-paged or the merge train), then the coordinator merges.**
 - Engine finding for iafc-or-hygiene: a flow run's max runtime counts the time it sat QUEUED (a settle batch failed with "exceeded its maximum runtime of 3600 seconds (8,307.5 elapsed)" after waiting behind a busy worker). Runtime must start when the run starts executing.
+
+## Coordinator, 2026-12-22 about 19:20: how to resolve integriq #5056 (paged tempo-reconcile)
+Merging main into `feature/tempo-reconcile-paged` conflicts on three files:
+- `configurations/atlassian-jira-tempo/mappings/tempo-worklog-entry-ids.json`: deleted on the branch, modified on main by #5059 (the sick-leave gate `leaveAccountIssues`);
+- `tempo-worklog-to-time-entry.json`;
+- `openspec/changes/integrations-as-flow-configuration/tasks.md`.
+**The sick-leave gate from #5059 must survive.** If the branch replaced entry-ids with `sourceRef`, carry #5059's rule (an account in leaveAccounts is leave only when leaveAccountIssues lists the worklog's issue, or has no entry for that account) into whatever now decides which worklogs become time entries.
+Re-run `TempoLeavePackageTest`, `JiraTempoPackageParityTest` and the tempo-reconcile tests, plus a test that a CONDUCTION worklog off CON-2272/CON-1702 becomes a time entry and one on CON-2272 does not. Then mark the PR ready.
