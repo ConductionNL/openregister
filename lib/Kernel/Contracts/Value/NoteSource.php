@@ -107,6 +107,17 @@ final class NoteSource {
 	}//end metadataOf()
 
 	/**
+	 * The source's own version or last-modified time, or null when the link carries none.
+	 *
+	 * @return string|null The version.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-applies-the-newest-source-version-and-records-a-conflict-req-syn-010
+	 */
+	public function version(): ?string {
+		return $this->fields['version'] ?? null;
+	}//end version()
+
+	/**
 	 * The id in the source system, or null when the link names only the system.
 	 *
 	 * @return string|null The source id.
