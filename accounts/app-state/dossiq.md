@@ -1246,3 +1246,8 @@
 
 ## 2026-12-22T22:28:53Z ag-2 (sonnet), app-dossiq
 - Goal 4: checked only. jscpd on LinkToCaseDialog/NewCaseFromMessageDialog now finds a single 9-line clone; no change made. Remaining ideas stay as listed by cb-6/cc-4.
+
+## 2026-12-22T22:41:55Z jc-2 (sonnet), app-dossiq
+- Goal 2: dossiq#10280 (feature/cov-dossiq-jc2-1222 -> feature/test-coverage, non-draft): gate-19 2328 -> 2326. 'A Berichtenbox besluit is delivered' (case-message-opt-out) asserts the sent result (mutation-checked) and is linked; documents-merge-pdf 'two documents' linked to existing phpunit/vitest tests.
+- Next: contact-channel-letter 'DqCaseContact' (chips include 'Brief 0'; look at tests/vitest/contactsDomain.spec.js ~370), case-archive-dialog 'archiving from the what-now card'. Gate: python3 vendor/conduction/hydra-gates/hydra-gates/scripts/lib/check_e2e_coverage.py . | grep 'missing @e2e'.
+- TRAP: composer install --prefer-source --no-scripts works here without COMPOSER_AUTH; vendor/bin/phpunit is there.
