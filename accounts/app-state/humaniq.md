@@ -491,3 +491,7 @@
 ## 2026-12-22T08:52:48Z ag-5 (sonnet) app-humaniq goal 4
 - humaniq#1672 (feature/sig-units-humaniq-ag5-1222 -> feature/refactoring, non-draft): AvgDsrService::renderExport, RosterCheckService::workingTimeViolations, OrgLookups::read, HrDocumentService::outcome split. tests/Unit 6032 OK, phpmd/phpstan/phpcs clean. No mutants run.
 - Next: NlOrgChecks::checks/tables, PortalContributionProvider::newHireManifest/formerEmployeeManifest, PayslipLineSources::fromSlip, plus the >25 NLOC list from cc-6.
+
+## 2026-12-22T10:39:58Z cc-6 (sonnet) app-humaniq goal 4
+- main 9cb5bfcd CI green. humaniq#1674 (feature/sig-units-humaniq-cc6b-1222 -> feature/refactoring, non-draft): 5-param units to 3-4: PayrollRunService::hoursPayFor/awfFields, HoursPayService::timesheetsToPay, LeaveAllocationCalculator::usesFrom (LeaveBalanceScope). tests/Unit 6032 OK, mutants killed.
+- Remaining php units with 5+ params: ObjectListenerRegistrations::registerFilteredObjectListener (9 callers), OrgResolutionService::resolveManagerUserIds, DepartmentLeaveScheduleService::compose, AvailabilityService::availability, HoursPayService::payFor, PayrollNetPayService/PayrollGLPostService::outcome (173 matches). Tip: pip install lizard, then lizard.analyze_file lists NLOC/CCN/params per unit (the gate-122 report has no unit list). The only missed 4-star check is php component_independence (architecture, not unit-level).
