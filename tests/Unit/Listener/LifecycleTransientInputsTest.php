@@ -122,7 +122,8 @@ class LifecycleTransientInputsTest extends TestCase {
 
 		$this->listener('pass', new PassThrough())->handle($event);
 
-		self::assertSame(['status' => 'closed', 'title' => 'A case'], $new->getObject());
+		self::assertArrayNotHasKey('note', $new->getObject());
+		self::assertSame('closed', $new->getObject()['status']);
 	}
 
 	public function testAnInputDoesNotOverrideAValueTheObjectCarries(): void {

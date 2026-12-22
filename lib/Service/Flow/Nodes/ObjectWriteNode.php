@@ -325,14 +325,14 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @var ObjectWriteLifecycleImport
 	 */
-	private readonly ObjectWriteLifecycleImport $lifecycle;
+	private ObjectWriteLifecycleImport $lifecycle;
 
 	/**
 	 * Refuses a simulated write the real save would refuse on validation.
 	 *
 	 * @var ObjectWriteSimulatedValidation
 	 */
-	private readonly ObjectWriteSimulatedValidation $simulatedValidation;
+	private ObjectWriteSimulatedValidation $simulatedValidation;
 
 	/**
 	 * Constructor.

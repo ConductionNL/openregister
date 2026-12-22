@@ -142,7 +142,9 @@ final class ObjectWriteSyncValidator {
 		);
 		$this->refuseIf(
 			broken: $shaping !== [] && ($config['bulk'] ?? false) === true,
-			message: $this->l10n->t('"keep", "compare", "lifecycle" and "inputs" are not available in bulk mode; the bulk path does not read each stored object.')
+			message: $this->l10n->t(
+				'"keep", "compare", "lifecycle" and "inputs" are not available in bulk mode; the bulk path does not read each stored object.'
+			)
 		);
 	}//end refuseOutOfScope()
 

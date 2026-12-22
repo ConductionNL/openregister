@@ -56,6 +56,7 @@ class LifecycleActionListener implements IEventListener {
 	 * @param LifecycleEditReader              $edits    Reads the edit and the transition it amounts to.
 	 * @param LifecycleActionExecutorInterface $executor Runs the transition's declared actions.
 	 * @param LoggerInterface                  $logger   Logger for diagnostics.
+	 * @param LifecycleTransientInputsInterface|null $transientInputs Inputs a write carries to the actions without storing them.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
@@ -168,16 +169,8 @@ class LifecycleActionListener implements IEventListener {
 	private function run(LifecycleAttempt $attempt, array $actions): void {
 		$newData = $attempt->edit->getNewData();
 		$inputs  = $this->unstoredInputs(attempt: $attempt, newData: $newData);
-		$result  = $this->executor->run(
-			actions: $actions,
-			payload: new TransitionPayload(
-				transition: $attempt->action,
-				objectData: ($newData + $inputs),
-				previousData: $attempt->edit->getOldData(),
-				object: $attempt->edit->object()
-			)
-		);
-		$result = array_diff_key($result, $inputs);
+		$result  = $this->executor->run(actions: $actions, payload: $this->payloadOf(attempt: $attempt, objectData: ($newData + $inputs)));
+		$result  = array_diff_key($result, $inputs);
 
 		if ($result !== $newData) {
 			$attempt->edit->object()->setObject($result);
@@ -187,6 +180,23 @@ class LifecycleActionListener implements IEventListener {
 			sprintf('[LifecycleActionListener] executed %d action(s) for transition "%s".', count($actions), $attempt->action)
 		);
 	}//end run()
+
+	/**
+	 * The payload the transition's actions read: the data to save, and the object as stored.
+	 *
+	 * @param LifecycleAttempt     $attempt    The matched transition.
+	 * @param array<string, mixed> $objectData The data the actions start from.
+	 *
+	 * @return TransitionPayload
+	 */
+	private function payloadOf(LifecycleAttempt $attempt, array $objectData): TransitionPayload {
+		return new TransitionPayload(
+			transition: $attempt->action,
+			objectData: $objectData,
+			previousData: $attempt->edit->getOldData(),
+			object: $attempt->edit->object()
+		);
+	}//end payloadOf()
 
 	/**
 	 * The transient inputs held for this object that its data does not carry; they reach the actions and are never saved.
