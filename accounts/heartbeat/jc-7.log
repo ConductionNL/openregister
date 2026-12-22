@@ -86,3 +86,4 @@
 2026-12-22T22:30:36Z jc-7 end or-phpmd-static StaticAccess: 10->2 (openregister#16761, rest #16773)
 2026-12-22T22:32:02Z jc-7 end mijn-conduction-data-1222 analysis only
 - 2026-12-22T22:32:02Z jc-7 run-end 33m reason:other: two lanes worked (launchpad-budget-red-1219: dispatch 51149173335 read, NEEDS RUBEN on the absolute 300 ms first-paint limit; or-phpmd-static: openregister#16761 StaticAccess 10->2, 0 with #16773); every other free lane was leased, waiting (integriq-github-app on Ruben) or emptied by four app-dossiq runs in the last 30 min; mijn-conduction-data portaliq half needs a design read that cannot reach a verified push in the ~12 min left, analysis written lanes:launchpad-budget-red-1219,or-phpmd-static,mijn-conduction-data-1222
+2026-12-22T23:06:28Z jc-7 start
