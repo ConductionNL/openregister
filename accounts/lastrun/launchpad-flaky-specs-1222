@@ -1,1 +1,1 @@
-2026-12-22T12:44:16Z jc-7 #4608 becdb2c5: miniature case pre-loads the renderer chunk (10 s LOAD_TIMEOUT race); other specs open
+2026-12-22T13:24:30Z cb-2 not reproducible in cloud (3x single-core miniature spec + 2x loaded full suite green on af85e609); no change
