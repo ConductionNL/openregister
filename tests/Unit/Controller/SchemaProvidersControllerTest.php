@@ -204,6 +204,29 @@ class SchemaProvidersControllerTest extends TestCase {
 	}//end testNonAdminSeesOnlyEnabledProvidersWithoutSecrets()
 
 	/**
+	 * Admins see the nightly check state with the last run's counts per provider; users do not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 */
+	public function testAdminsSeeTheNightlyCheckSummary(): void {
+		$this->values['schema_import_nightly_summary'] = '{"at":"2026-12-23T03:00:00+00:00","providers":{"don":{"checked":7,"marked":1,"skipped":0,"errors":0}}}';
+
+		$admin = $this->controller(admin: true)->index()->getData();
+		$user = $this->controller(admin: false)->index()->getData();
+
+		$this->assertSame(
+			['enabled' => true, 'lastRun' => '2026-12-23T03:00:00+00:00', 'providers' => ['don' => ['checked' => 7, 'marked' => 1, 'skipped' => 0, 'errors' => 0]]],
+			$admin['nightlyCheck']
+		);
+		$this->assertArrayNotHasKey('nightlyCheck', $user);
+
+		$this->values['schema_import_nightly_check'] = 'false';
+		$this->assertFalse($this->controller(admin: true)->index()->getData()['nightlyCheck']['enabled']);
+	}//end testAdminsSeeTheNightlyCheckSummary()
+
+	/**
 	 * Scenario "A preset cannot be deleted or re-pointed": 422 naming the field.
 	 *
 	 * @return void

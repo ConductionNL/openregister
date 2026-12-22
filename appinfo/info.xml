@@ -138,6 +138,7 @@ Vrij en open source onder de EUPL-licentie.
 
 	<background-jobs>
 		<job>OCA\OpenRegister\BackgroundJob\LogCleanUpTask</job>
+		<job>OCA\OpenRegister\BackgroundJob\CheckSchemaSourcesJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\RegisterFilesShareJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\SearchIndexSyncJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\RequestAlertJob</job>

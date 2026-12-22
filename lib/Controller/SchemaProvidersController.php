@@ -70,7 +70,7 @@ class SchemaProvidersController extends Controller {
 	/**
 	 * The providers: enabled ones for every user, disabled ones too for admins.
 	 *
-	 * @return JSONResponse `{results: [...]}`, never a credential.
+	 * @return JSONResponse `{results: [...]}`, never a credential; admins also get `nightlyCheck` (on, last run, counts per provider).
 	 *
 	 * @auth any-user The list carries no credential; non-admins see enabled providers only, filtered in this body.
 	 *
@@ -78,11 +78,14 @@ class SchemaProvidersController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
-		$providers = $this->services->store->list(includeDisabled: $this->isAdmin());
+		$isAdmin   = $this->isAdmin();
+		$providers = $this->services->store->list(includeDisabled: $isAdmin);
+		$data      = ['results' => array_map(static fn (SchemaProvider $provider): array => $provider->toArray(), $providers)];
+		if ($isAdmin === true) {
+			$data['nightlyCheck'] = $this->services->store->nightlyCheck();
+		}
 
-		return new JSONResponse(
-			data: ['results' => array_map(static fn (SchemaProvider $provider): array => $provider->toArray(), $providers)]
-		);
+		return new JSONResponse(data: $data);
 	}//end index()
 
 	/**

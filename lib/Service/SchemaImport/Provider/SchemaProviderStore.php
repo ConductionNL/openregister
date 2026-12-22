@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\SchemaImport\Provider;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\SchemaImport\Check\SchemaSourceCheck;
 use OCP\IAppConfig;
 
 /**
@@ -113,6 +114,31 @@ class SchemaProviderStore {
 
 		return array_values(array_filter($out, static fn (SchemaProvider $provider): bool => $provider->enabled === true));
 	}//end list()
+
+	/**
+	 * The nightly check for the admin section: whether it is on, when it last ran and its counts per provider.
+	 *
+	 * @return array{enabled: bool, lastRun: string|null, providers: array<string, mixed>} The state.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 */
+	public function nightlyCheck(): array {
+		$summary = json_decode($this->appConfig->getValueString('openregister', SchemaSourceCheck::SUMMARY, '{}'), true);
+		if (is_array($summary) === false) {
+			$summary = [];
+		}
+
+		$lastRun = null;
+		if (is_string($summary['at'] ?? null) === true) {
+			$lastRun = $summary['at'];
+		}
+
+		return [
+			'enabled' => $this->appConfig->getValueString('openregister', SchemaSourceCheck::SETTING, 'true') !== 'false',
+			'lastRun' => $lastRun,
+			'providers' => (array) ($summary['providers'] ?? []),
+		];
+	}//end nightlyCheck()
 
 	/**
 	 * One provider by id, disabled ones included, or null.
