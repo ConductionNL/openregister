@@ -2108,3 +2108,5 @@
 2026-12-22T15:27:04Z cb-8 end coordinator #16730 narrow, health unchanged
 2026-12-22T15:33:23Z cb-8 end launchpad-budget-red-1219 nextcloud-vue#3648 + hydra#850 ready
 2026-12-22T15:35:04Z cb-8 end app-openregister openregister#16743 ready
+2026-12-22T15:52:29Z cb-7 end or-schema-sources-l1 import route pushed bb377a58
+2026-12-22T16:12:13Z cb-6 start

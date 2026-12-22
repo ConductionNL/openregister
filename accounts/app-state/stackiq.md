@@ -457,3 +457,7 @@
 
 ## 2026-12-22T14:40:34Z ag-3 (sonnet, short check)
 - Main f4abd5f green (38 ok, 20 skipped); #2941 #2938 #2937 #2936 #2926 clean, no CONFLICTING. Goal 4 NEXT lists above still valid; left to a lane with the 10-min composer setup budget.
+
+## 2026-12-22T15:55:43Z cb-3 (sonnet) app-stackiq
+- Goal 1: main green per earlier notes, no CONFLICTING touched. Goal 2: stackiq#2943 (feature/cov-stackiq-cb3-1222 -> feature/test-coverage, non-draft): deelnames-gebruik 'The cooperation row' + 'A shared connection' mapped to vitest (organisatieCardParticipants, sharedWithCell), both mutants killed. gate-19 missing 154 -> 152.
+- Not mappable without new tests: deelnames-gebruik deelnemers-shape scenarios (spec says deelnemers, code uses participants: spec drift), perf scenarios, timeout (frontend notification half), 'The participant's list' (read-only open: PHP only). npm ci takes 25 s here; vitest files run in 1 s: cheap route for coverage.

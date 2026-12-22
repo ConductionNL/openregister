@@ -1121,3 +1121,9 @@
 - Goal 2: dossiq#10263 (feature/cov-dossiq-n-z-cc6-1222 -> feature/test-coverage, non-draft): 4 scenarios linked (portal-contribution: citizen objects/complains guarded to own case, Woo period+kinds checks; prometheus-metrics PROM-001b). Tests ran green, end-date mutant caught.
 - Not linkable (checked): portal-contribution 'decision letter listed first' (test asserts letter first), 'A resident corrects/withdraws' (status/description write not in unit tests), woo-case-type template JSON (woo-verzoek.json absent), PROM-001a (Content-Type not asserted), supplier-portal (views retired). Candidates left: prometheus-metrics 40, case-types 167, admin-settings 107.
 - TRAP: composer-local took ~13 min in background; start it first.
+
+## 2026-12-22T15:50Z jc-2 (sonnet), app-dossiq
+- Goal 1: #10233 was CONFLICTING (ZgwPaginationHelper int casts vs main's untyped window); merged feature/refactoring into its branch keeping the casts, php -l clean, pushed. Everything else mergeable.
+- Goal 2: dossiq#10264 (feature/cov-dossiq-admin-settings-jc2-1222 -> feature/test-coverage, non-draft): AdminSettingsRegistrationTest (2 tests, mutation caught) links admin-settings 'page is accessible' and 'regular users cannot access'. Not linkable: 'Group admin access' (AdminSettings is an IDelegatedSettings, so delegation exists); mandaat-matrix subdelegation/escalation scenarios (spec says subdelegatie_niet_toegestaan/goedgekeurd, code says subdelegatie_non_permitted/approved: spec drift, fix the spec before linking).
+- Prometheus Content-Type scenarios cannot be linked: the engine that sets it is in OpenRegister, the unit test mocks it.
+- TRAP: repo clone lives in /root (~), not /home/user; composer-local install takes ~10 min, start it first. Run unit tests with `vendor/bin/phpunit -c phpunit-unit.xml --filter <Class>` (about 70 s each, bootstrap is slow).

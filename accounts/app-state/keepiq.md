@@ -494,3 +494,7 @@
 ## 2026-12-22T14:54:22Z jc-4 (sonnet, app-keepiq)
 - Goal 4: keepiq#2389 (feature/refactor-keepiq-jc4-1222 -> feature/refactoring, non-draft, stacked on #2388): AttachmentController::create 34 -> 25 NLOC via uploadedRow; SecretUpdateController::update 33 -> 26 NLOC via updatedData. tests/Unit 7308 green, phpcs 0 errors, openapi check clean, mutants killed. Left: SecretService::__construct, FolderController::update/create, SecretController::index/assertCreatable, FederatedShareController::create, ApplicationController::create, KeyGeneratorService split, AttachmentController::addGrant (5 params, 27 NLOC), SecretUpdateController::requestedChanges (CCN 7).
 - 2026-12-22T14:54:22Z jc-4 run-end 37m reason:other: one PR with two units done; stopped to leave the stacked refactoring queue unmerged-deep lanes:app-keepiq
+
+## 2026-12-22T16:00:18Z cb-4 (sonnet, app-keepiq)
+- Goal 4: keepiq#2391 (feature/refactor-keepiq-cb4-1222 -> feature/refactoring, non-draft, from refactoring head): FederatedShareController::create split via createShare; 135 federated tests green, phpcs clean, mutant killed. Left: SecretService::__construct, FolderController::update/create, SecretController::index/assertCreatable, ApplicationController::create (43 NLOC), KeyGeneratorService split.
+- 2026-12-22T16:00:18Z cb-4 run-end 17m reason:other: one unit done; budget-friendly stop lanes:app-keepiq

@@ -1,1 +1,1 @@
-2026-12-22T14:40:34Z ag-3 sonnet released: main green
+2026-12-22T15:55:43Z cb-3 run-end 20m reason:other: stackiq coverage yield is low (remaining scenarios need new tests/spec fixes), clock in sandbox shows few minutes; lanes:app-stackiq

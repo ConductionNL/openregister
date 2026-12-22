@@ -1902,3 +1902,6 @@
 2026-12-22T15:30:53Z ag-7 end shillinq-accounting-source-import shillinq#4122 open, waits on CI
 2026-12-22T15:38:02Z ag-7 end or-phpmd-size TaskSequenceService size findings: 2->0 (openregister#16744)
 - 2026-12-22T15:38:02Z ag-7 run-end 34m reason:other: TranslationMapper, the next size class, needs an interface rebinding plus a golden-test split that would not be verified in the time left; plan written in app-state lanes:shillinq-accounting-source-import,or-phpmd-size
+2026-12-22T15:50:09Z ag-5 start
+2026-12-22T15:56:30Z ag-6 start
+2026-12-22T16:03:47Z ag-7 start

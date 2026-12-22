@@ -2176,3 +2176,8 @@
 2026-12-22T14:03:10Z cc-3 end perf-learniq no PR; #3556 merged, lever designed, composer vendor missing
 - 2026-12-22T14:03:10Z cc-3 run-end 13m reason:error: composer install left no vendor/bin, so no unit tests could run and no code was shipped lanes:perf-learniq
 2026-12-22T15:41:39Z cc-1 start
+2026-12-22T15:48:10Z cc-1 end app-shillinq shillinq#4123 6 units CCN<=5; app-openregister no conflicts
+- 2026-12-22T15:48:10Z cc-1 run-end 20m reason:other: sandbox clock shows 20m but work done: openregister conflict check (none), shillinq#4123 6 units; no further lane taken to keep pool budget lanes:app-openregister,app-shillinq
+2026-12-22T15:53:57Z cc-3 start
+2026-12-22T15:54:44Z cc-3 end conduction-boards-gap-1217 released, item 3 contradicts 20 Dec decision
+- 2026-12-22T15:55:33Z cc-3 run-end 27m reason:other: conduction-boards-gap-1217 item 3 contradicts Ruben's 20 Dec decision (released with note); or-phpmd-size-2 left unclaimed, 116 open phpmd PRs saturate CI and the only free class (TranslationMapper) does not fit the time left lanes:conduction-boards-gap-1217,or-phpmd-size-2

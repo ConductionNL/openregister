@@ -101,3 +101,4 @@
 2026-12-22T15:06:50Z cb-5 end app-dossiq no conflicts, stack-bound
 2026-12-22T15:09:12Z cb-5 end app-planninq green:yes scenarios:n/a perf:0 sig:2 units
 - 2026-12-22T15:09:12Z cb-5 run-end 20m reason:other: dossiq saturated (no conflicts, stack-bound), planninq 2 JS units done; budget ok but remaining work needs PHP composer setup (12-20m) lanes:app-dossiq,app-planninq
+2026-12-22T16:07:40Z cb-5 start
