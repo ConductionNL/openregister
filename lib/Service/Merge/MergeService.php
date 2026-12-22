@@ -192,6 +192,20 @@ class MergeService implements ObjectMergerInterface {
 	private readonly MergeReadabilityGuard $readability;
 
 	/**
+	 * Reads and saves a merge participant in place.
+	 *
+	 * @var MergeObjectWrites
+	 */
+	private readonly MergeObjectWrites $writes;
+
+	/**
+	 * Moves reverse-FK source records onto the survivor.
+	 *
+	 * @var MergeReverseFkRelinker
+	 */
+	private readonly MergeReverseFkRelinker $reverseFk;
+
+	/**
 	 * PSR logger.
 	 *
 	 * @var LoggerInterface
@@ -223,6 +237,13 @@ class MergeService implements ObjectMergerInterface {
 		$this->sourceRecordResolver = $survivorship->sourceRecordResolver;
 		$this->eventDispatcher      = $reporting->eventDispatcher;
 		$this->logger               = $reporting->logger;
+		$this->writes               = new MergeObjectWrites(objectService: $objectService);
+		$this->reverseFk            = new MergeReverseFkRelinker(
+			objectService: $objectService,
+			sourceRecordResolver: $survivorship->sourceRecordResolver,
+			writes: $this->writes,
+			logger: $reporting->logger
+		);
 		$this->readability          = new MergeReadabilityGuard(
 			unreadable: new MergeUnreadableProperties(objectService: $objectService, propertyRbac: $propertyRbac, logger: $reporting->logger),
 			audit: new MergeRefusalAudit(auditTrailMapper: $reporting->auditTrailMapper, logger: $reporting->logger)
@@ -545,7 +566,7 @@ class MergeService implements ObjectMergerInterface {
 	private function relink(MergeRun $run): void {
 		$survivorshipConfig = $this->getSurvivorshipConfig(schema: $run->pair->schema);
 		if ($this->sourceRecordResolver->isReverseFk(config: $survivorshipConfig) === true) {
-			$reverseFkMoves = $this->relinkReverseFk(run: $run);
+			$reverseFkMoves = $this->reverseFk->relinkReverseFk(run: $run, survivorshipConfig: $this->getSurvivorshipConfig(schema: $run->pair->schema));
 			$run->snapshot['reverseFkMoves'] = $reverseFkMoves;
 			$run->relinkedCount = count($reverseFkMoves);
 			return;
@@ -574,7 +595,7 @@ class MergeService implements ObjectMergerInterface {
 			uuid: (string)$fromObject->getUuid(),
 			properties: [$statusField]
 		))->around(
-			operation: fn () => $this->saveInPlace(object: $fromObject)
+			operation: fn () => $this->writes->saveInPlace(object: $fromObject)
 		);
 	}//end markMerged()
 
@@ -1010,7 +1031,7 @@ class MergeService implements ObjectMergerInterface {
 	 * @return bool False when the object is gone or the field was edited since the merge.
 	 */
 	private function putReferenceBack(array $move): bool {
-		$entity = $this->findForWrite(uuid: (string)$move['object']);
+		$entity = $this->writes->findForWrite(uuid: (string)$move['object']);
 		if ($entity === null) {
 			return false;
 		}
@@ -1023,7 +1044,7 @@ class MergeService implements ObjectMergerInterface {
 		$data = self::normaliseRoundTripDates(data: $data);
 		$data[(string)$move['path']] = ($move['before'] ?? null);
 		$entity->setObject($data);
-		$this->saveInPlace(object: $entity);
+		$this->writes->saveInPlace(object: $entity);
 
 		return true;
 	}//end putReferenceBack()
@@ -1269,202 +1290,6 @@ class MergeService implements ObjectMergerInterface {
 	}//end loserSourceLinks()
 
 	/**
-	 * Reverse-FK relink: rewrite each of the losing master's source objects'
-	 * back-reference field to the surviving master's uuid (a persisted write
-	 * per source object), returning the list of moves for the reversal
-	 * snapshot. Unresolvable/failed writes are logged and skipped.
-	 *
-	 * The survivorship config (carrying the reverse-FK `sourceLink`) is the
-	 * pair's schema's; the losing master's register is the source register
-	 * when the annotation omits one (the magic-table query needs it).
-	 *
-	 * @param MergeRun $run The merge: the pair, and both master references as the caller gave them.
-	 *
-	 * @return array<int, array{sourceUuid: string, referenceField: string, prior: string}>
-	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#3.2
-	 */
-	private function relinkReverseFk(MergeRun $run): array {
-		$survivorshipConfig = $this->getSurvivorshipConfig(schema: $run->pair->schema);
-		$descriptor         = $this->sourceRecordResolver->reverseFkDescriptor(config: $survivorshipConfig);
-		if ($descriptor === null) {
-			return [];
-		}
-
-		$moves = [];
-		foreach ($this->heldReverseFkSources(run: $run, descriptor: $descriptor) as $object) {
-			$move = $this->repointSource(run: $run, object: $object, referenceField: $descriptor['referenceField']);
-			if ($move !== null) {
-				$moves[] = $move;
-			}
-		}
-
-		return $moves;
-	}//end relinkReverseFk()
-
-	/**
-	 * Point one source object's back-reference at the survivor and save it.
-	 *
-	 * @param MergeRun     $run            The merge.
-	 * @param ObjectEntity $object         The source object.
-	 * @param string       $referenceField Its back-reference field.
-	 *
-	 * @return array{sourceUuid: string, referenceField: string, prior: string}|null The move, or null when the save failed.
-	 */
-	private function repointSource(MergeRun $run, ObjectEntity $object, string $referenceField): ?array {
-		$data = self::normaliseRoundTripDates(data: $object->getObject());
-		$data[$referenceField] = $run->instruction->into;
-		$object->setObject($data);
-		if ($this->saveMovedSource(object: $object) === false) {
-			return null;
-		}
-
-		return [
-			'sourceUuid' => (string)$object->getUuid(),
-			'referenceField' => $referenceField,
-			'prior' => $run->instruction->from,
-		];
-	}//end repointSource()
-
-	/**
-	 * The reverse-FK sources whose back-reference still holds the losing master.
-	 *
-	 * @param MergeRun                                                                    $run        The merge.
-	 * @param array{sourceSchema: string, referenceField: string, sourceRegister: string} $descriptor The reverse-FK descriptor.
-	 *
-	 * @return list<ObjectEntity> The sources to move.
-	 */
-	private function heldReverseFkSources(MergeRun $run, array $descriptor): array {
-		return array_values(
-			array_filter(
-				$this->reverseFkSources(run: $run, descriptor: $descriptor),
-				static fn (mixed $object): bool => self::referenceHeldBy(
-					object: $object,
-					field: $descriptor['referenceField']
-				) === $run->instruction->from
-			)
-		);
-
-	}//end heldReverseFkSources()
-
-	/**
-	 * The value a candidate's back-reference field holds.
-	 *
-	 * @param mixed  $object The candidate.
-	 * @param string $field  The back-reference field.
-	 *
-	 * @return string|null The field as a string, or null when the candidate is no ObjectEntity.
-	 */
-	private static function referenceHeldBy(mixed $object, string $field): ?string {
-		if (($object instanceof ObjectEntity) === false) {
-			return null;
-		}
-
-		return (string)($object->getObject()[$field] ?? '');
-	}//end referenceHeldBy()
-
-	/**
-	 * The source objects whose reverse-FK field points at the losing master; none when the
-	 * query fails (logged).
-	 *
-	 * The losing master's register is the source register when the annotation omits one
-	 * (the magic-table query needs it).
-	 *
-	 * @param MergeRun                                                                    $run        The merge.
-	 * @param array{sourceSchema: string, referenceField: string, sourceRegister: string} $descriptor The reverse-FK descriptor.
-	 *
-	 * @return array<int, mixed>
-	 */
-	private function reverseFkSources(MergeRun $run, array $descriptor): array {
-		$fromUuid = $run->instruction->from;
-		$filters  = $this->reverseFkFilters(run: $run, descriptor: $descriptor);
-
-		try {
-			return $this->objectService->findAll(['filters' => $filters], _rbac: true, _multitenancy: true);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				sprintf('Reverse-FK relink could not query sources for master "%s": %s', $fromUuid, $e->getMessage())
-			);
-			return [];
-		}
-	}//end reverseFkSources()
-
-	/**
-	 * The filters that find the losing master's source objects: their schema, register and back-reference.
-	 *
-	 * @param MergeRun                                                                    $run        The merge.
-	 * @param array{sourceSchema: string, referenceField: string, sourceRegister: string} $descriptor The reverse-FK descriptor.
-	 *
-	 * @return array<string, mixed> The filters.
-	 */
-	private function reverseFkFilters(MergeRun $run, array $descriptor): array {
-		$sourceRegister = $descriptor['sourceRegister'];
-		if ($sourceRegister === '') {
-			$sourceRegister = (string)$run->pair->fromObject->getRegister();
-		}
-
-		$filters = [
-			'schema' => $this->sourceRecordResolver->schemaQueryFilter(ref: $descriptor['sourceSchema'], register: $sourceRegister),
-			$descriptor['referenceField'] => $run->instruction->from,
-		];
-		if ($sourceRegister !== '') {
-			$filters['register'] = $sourceRegister;
-		}
-
-		return $filters;
-	}//end reverseFkFilters()
-
-	/**
-	 * Persist a source object whose reverse-FK field now points at the surviving master;
-	 * false when the write fails (logged).
-	 *
-	 * @param ObjectEntity $object The source object.
-	 *
-	 * @return bool
-	 */
-	private function saveMovedSource(ObjectEntity $object): bool {
-		try {
-			$this->saveInPlace(object: $object);
-			return true;
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				sprintf('Reverse-FK relink could not move source "%s": %s', (string)$object->getUuid(), $e->getMessage())
-			);
-			return false;
-		}
-	}//end saveMovedSource()
-
-	/**
-	 * An object read for a merge write, as a lookup under RBAC and multitenancy; null when it is gone.
-	 *
-	 * @param string $uuid The object.
-	 *
-	 * @return ObjectEntity|null The object.
-	 */
-	private function findForWrite(string $uuid): ?ObjectEntity {
-		return (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $uuid, _rbac: true, _multitenancy: true));
-
-	}//end findForWrite()
-
-	/**
-	 * Save an object back at its own register, schema and uuid.
-	 *
-	 * @param ObjectEntity $object The changed object.
-	 *
-	 * @return ObjectEntity The saved object.
-	 */
-	private function saveInPlace(ObjectEntity $object): ObjectEntity {
-		return $this->objectService->saveObject(
-			object: $object,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
-				uuid: $object->getUuid()
-			)
-		);
-
-	}//end saveInPlace()
-
-	/**
 	 * Normalise OpenRegister's stored `YYYY-MM-DD HH:MM:SS` date-time strings
 	 * back to ISO-8601 (`...T...+00:00`) before an object is re-saved. OR
 	 * stores date-time values in a space-separated form that its OWN schema
@@ -1606,7 +1431,7 @@ class MergeService implements ObjectMergerInterface {
 	 * @return void
 	 */
 	private function writeObjectState(string $uuid, array $state): void {
-		$entity = $this->findForWrite(uuid: $uuid);
+		$entity = $this->writes->findForWrite(uuid: $uuid);
 		if ($entity === null) {
 			return;
 		}
@@ -1616,7 +1441,7 @@ class MergeService implements ObjectMergerInterface {
 			uuid: (string)$entity->getUuid(),
 			properties: $this->engineFields(schema: $this->loadSchema(object: $entity))
 		))->around(
-			operation: fn (): ObjectEntity => $this->saveInPlace(object: $entity)
+			operation: fn (): ObjectEntity => $this->writes->saveInPlace(object: $entity)
 		);
 	}//end writeObjectState()
 
@@ -1686,7 +1511,7 @@ class MergeService implements ObjectMergerInterface {
 	 * @return void
 	 */
 	private function writePriorReference(string $sourceUuid, array $move): void {
-		$entity = $this->findForWrite(uuid: $sourceUuid);
+		$entity = $this->writes->findForWrite(uuid: $sourceUuid);
 		if ($entity === null) {
 			return;
 		}
@@ -1694,7 +1519,7 @@ class MergeService implements ObjectMergerInterface {
 		$data = self::normaliseRoundTripDates(data: $entity->getObject());
 		$data[(string)$move['referenceField']] = (string)($move['prior'] ?? '');
 		$entity->setObject($data);
-		$this->saveInPlace(object: $entity);
+		$this->writes->saveInPlace(object: $entity);
 
 	}//end writePriorReference()
 

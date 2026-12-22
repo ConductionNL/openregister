@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\MergeInstruction;
 use OCA\OpenRegister\Service\Merge\MergeReadabilityGuard;
 use OCA\OpenRegister\Service\Merge\MergeRefusalAudit;
+use OCA\OpenRegister\Service\Merge\MergeReverseFkRelinker;
 use OCA\OpenRegister\Service\Merge\MergeUnreadableProperties;
 use OCA\OpenRegister\Service\Merge\MergePair;
 use OCA\OpenRegister\Service\Merge\MergeReportingServices;
@@ -120,6 +121,9 @@ final class MergeServiceHelpersTest extends TestCase {
 			$guard  = (new ReflectionProperty(MergeService::class, 'readability'))->getValue($this->service);
 			$target = (new ReflectionProperty(MergeReadabilityGuard::class, 'unreadable'))->getValue($guard);
 			$class  = MergeUnreadableProperties::class;
+		} elseif (in_array($method, ['relinkReverseFk', 'referenceHeldBy'], true) === true) {
+			$target = (new ReflectionProperty(MergeService::class, 'reverseFk'))->getValue($this->service);
+			$class  = MergeReverseFkRelinker::class;
 		} elseif ($method === 'auditAttemptedMerge') {
 			$guard  = (new ReflectionProperty(MergeService::class, 'readability'))->getValue($this->service);
 			$target = (new ReflectionProperty(MergeReadabilityGuard::class, 'audit'))->getValue($guard);
@@ -170,7 +174,7 @@ final class MergeServiceHelpersTest extends TestCase {
 			new MergePair($this->object('a', []), $this->object('b', []), null, [])
 		);
 
-		$this->assertSame([], $this->call('relinkReverseFk', ['run' => $run]));
+		$this->assertSame([], $this->call('relinkReverseFk', ['run' => $run, 'survivorshipConfig' => []]));
 	}//end testWithoutAReverseFkDescriptorNothingIsRelinked()
 
 	/**
