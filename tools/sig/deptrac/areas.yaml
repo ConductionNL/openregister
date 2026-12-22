@@ -1232,6 +1232,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/RbacResolvers[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/RbacRowPredicate[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/RbacSqlDialect[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/ReadPosture[.]php$'

@@ -622,6 +622,7 @@ components:
       - ".*/lib/Db/MagicMapper/RbacPermissionCheck[.]php"
       - ".*/lib/Db/MagicMapper/RbacQueryMatch[.]php"
       - ".*/lib/Db/MagicMapper/RbacResolvers[.]php"
+      - ".*/lib/Db/MagicMapper/RbacRowPredicate[.]php"
       - ".*/lib/Db/MagicMapper/RbacSqlDialect[.]php"
       - ".*/lib/Db/MagicMapper/ReadPosture[.]php"
       - ".*/lib/Db/MagicMapper/RecentLensOrder[.]php"
