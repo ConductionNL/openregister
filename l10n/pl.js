@@ -2217,6 +2217,7 @@ OC.L10N.register(
     "Import the report-bundle.json template to get the `reports` register, then create your first dashboard via the standard object UI. Dashboards declare their widgets in JSON and the renderer feeds each widget live aggregation data." : "Zaimportuj szablon report-bundle.json, aby uzyskać rejestr `reports`, a następnie utwórz swój pierwszy pulpit za pomocą standardowego interfejsu obiektów. Pulpity deklarują swoje widżety w formacie JSON, a renderer dostarcza każdemu widżetowi dane agregacji na żywo.",
     "Import, keys overwritten: {count}" : "Import, nadpisane klucze: {count}",
     "Important:" : "Ważne:",
+    "Imported" : "Zaimportowano",
     "Imported \"{name}\"." : "Zaimportowano \"{name}\".",
     "Imported {imported}, skipped {skipped}, failed {failed}" : "Zaimportowano {imported}, pominięto {skipped}, nieudane {failed}",
     "Imported. Publish the new draft versions to put them to use." : "Zaimportowano. Opublikuj nowe wersje szkiców, aby ich używać.",

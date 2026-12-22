@@ -2217,6 +2217,7 @@ OC.L10N.register(
     "Import the report-bundle.json template to get the `reports` register, then create your first dashboard via the standard object UI. Dashboards declare their widgets in JSON and the renderer feeds each widget live aggregation data." : "Tuo report-bundle.json-malli saadaksesi `reports`-rekisterin, ja luo sitten ensimmäinen koontinäyttösi tavanomaisen objektikäyttöliittymän kautta. Koontinäytöt määrittävät widgettinsä JSON-muodossa, ja renderöijä syöttää kullekin widgetille reaaliaikaista koostedataa.",
     "Import, keys overwritten: {count}" : "Tuonti, korvattuja avaimia: {count}",
     "Important:" : "Tärkeää:",
+    "Imported" : "Tuotu",
     "Imported \"{name}\"." : "\"{name}\" tuotiin.",
     "Imported {imported}, skipped {skipped}, failed {failed}" : "Tuotu {imported}, ohitettu {skipped}, epäonnistunut {failed}",
     "Imported. Publish the new draft versions to put them to use." : "Tuotu. Julkaise uudet luonnosversiot ottaaksesi ne käyttöön.",

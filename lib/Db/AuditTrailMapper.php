@@ -931,7 +931,9 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 
 	/**
 	 * Apply the sort of findTrail(): columns outside QUERY_COLUMNS are ignored,
-	 * and a direction other than DESC (any case) sorts ascending. A sort on
+	 * and a direction other than DESC (any case) sorts ascending. `created`
+	 * sorts on `COALESCE(occurred_at, created)`, so history a historic import
+	 * brought in takes its original place among the entries. A sort on
 	 * `created` is followed by `id` in the same direction, unless the caller
 	 * sorts on `id` itself: `created` has the grain of one second, two writes
 	 * in the same second tie on it and the database may return them either
@@ -946,6 +948,12 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 */
 	private function applyFindSort(IQueryBuilder $qb, array $sort): void {
 		foreach ($sort as $field => $direction) {
+			if ($field === 'created') {
+				// An imported entry sorts at the moment it happened, a native one at its write moment.
+				$qb->addOrderBy($qb->createFunction('COALESCE(occurred_at, created)'), self::sortOrder(direction: $direction));
+				continue;
+			}
+
 			if (in_array($field, self::QUERY_COLUMNS) === true) {
 				$qb->addOrderBy($field, self::sortOrder(direction: $direction));
 			}

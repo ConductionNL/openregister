@@ -2217,6 +2217,7 @@ OC.L10N.register(
     "Import the report-bundle.json template to get the `reports` register, then create your first dashboard via the standard object UI. Dashboards declare their widgets in JSON and the renderer feeds each widget live aggregation data." : "`reports` kaydını almak için report-bundle.json şablonunu içe aktarın, ardından standart nesne arayüzü aracılığıyla ilk gösterge panelinizi oluşturun. Gösterge panelleri widget'larını JSON'da bildirir ve işleyici her widget'a canlı toplama verisi besler.",
     "Import, keys overwritten: {count}" : "İçe aktarma, üzerine yazılan anahtarlar: {count}",
     "Important:" : "Önemli:",
+    "Imported" : "İçe aktarıldı",
     "Imported \"{name}\"." : "\"{name}\" içe aktarıldı.",
     "Imported {imported}, skipped {skipped}, failed {failed}" : "İçe aktarılan {imported}, atlanan {skipped}, başarısız {failed}",
     "Imported. Publish the new draft versions to put them to use." : "İçe aktarıldı. Kullanmak için yeni taslak sürümleri yayımlayın.",

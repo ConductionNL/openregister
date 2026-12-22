@@ -2217,6 +2217,7 @@ OC.L10N.register(
     "Import the report-bundle.json template to get the `reports` register, then create your first dashboard via the standard object UI. Dashboards declare their widgets in JSON and the renderer feeds each widget live aggregation data." : "Εισαγάγετε το πρότυπο report-bundle.json για να αποκτήσετε το Μητρώο `reports`, και στη συνέχεια δημιουργήστε τον πρώτο σας πίνακα ελέγχου μέσω του τυπικού περιβάλλοντος Αντικειμένου. Οι πίνακες ελέγχου δηλώνουν τα γραφικά στοιχεία τους σε JSON και ο αποδότης τροφοδοτεί κάθε γραφικό στοιχείο με ζωντανά δεδομένα συγκέντρωσης.",
     "Import, keys overwritten: {count}" : "Εισαγωγή, κλειδιά που αντικαταστάθηκαν: {count}",
     "Important:" : "Σημαντικό:",
+    "Imported" : "Εισήχθη",
     "Imported \"{name}\"." : "Το \"{name}\" εισήχθη.",
     "Imported {imported}, skipped {skipped}, failed {failed}" : "Εισήχθησαν {imported}, παραλείφθηκαν {skipped}, απέτυχαν {failed}",
     "Imported. Publish the new draft versions to put them to use." : "Εισήχθη. Δημοσιεύστε τις νέες πρόχειρες εκδόσεις για να τις χρησιμοποιήσετε.",

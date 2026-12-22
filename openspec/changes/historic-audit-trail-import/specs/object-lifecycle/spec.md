@@ -18,7 +18,15 @@ The system SHALL accept, on a row of a historic register import (`historic=true`
 #### Scenario: rolling back the import removes the imported history
 - **GIVEN** a historic import that wrote objects and their history
 - **WHEN** the import is rolled back by its `importJobId`
-- **THEN** the objects and their imported history rows are removed together
+- **THEN** the objects are soft-deleted and their imported history rows (those with `occurredAt`, `cause` `import` and that `importJobId`) are tombstoned through the tombstone ledger with reason `import-rollback`
+- **AND** the rollback report gives the number of history rows removed as `historyRemoved`
+- **AND** rows the import job wrote without `occurredAt`, rows of other jobs, and the hash chain stay intact
+
+#### Scenario: imported history takes its original place in the audit list
+- **GIVEN** an object whose trail holds imported history rows and rows written in this instance
+- **WHEN** the audit list or the object's audit tab is sorted by date
+- **THEN** each row sorts and shows at `occurredAt` when it has one, else at `created`
+- **AND** an imported row carries the marker "Imported"
 
 ### Requirement: Only a historic import may carry a history
 

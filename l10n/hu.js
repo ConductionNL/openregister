@@ -2217,6 +2217,7 @@ OC.L10N.register(
     "Import the report-bundle.json template to get the `reports` register, then create your first dashboard via the standard object UI. Dashboards declare their widgets in JSON and the renderer feeds each widget live aggregation data." : "Importálja a report-bundle.json sablont a `reports` nyilvántartás létrehozásához, majd hozza létre első irányítópultját a szabványos objektum-felhasználói felületen keresztül. Az irányítópultok JSON-ban deklarálják widgetjeiket, és a renderelő minden widgetet élő aggregációs adatokkal lát el.",
     "Import, keys overwritten: {count}" : "Importálás, felülírt kulcsok: {count}",
     "Important:" : "Fontos:",
+    "Imported" : "Importált",
     "Imported \"{name}\"." : "\"{name}\" importálva.",
     "Imported {imported}, skipped {skipped}, failed {failed}" : "Importálva {imported}, kihagyva {skipped}, sikertelen {failed}",
     "Imported. Publish the new draft versions to put them to use." : "Importálva. A használatukhoz tegye közzé az új piszkozatverziókat.",

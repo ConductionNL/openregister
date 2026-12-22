@@ -122,8 +122,11 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 
 			<template #column-created="{ row }">
 				<NcDateTime
-					:timestamp="new Date(row.created)"
+					:timestamp="new Date(row.occurredAt || row.created)"
 					:ignoreSeconds="false" />
+				<span v-if="row.occurredAt" class="audit-imported">{{
+					t('openregister', 'Imported')
+				}}</span>
 			</template>
 
 			<template #column-object="{ row }">
@@ -993,6 +996,15 @@ export default {
 
 <style scoped lang="scss">
 @use '../../styles/views.scss' as *;
+
+.audit-imported {
+	margin-inline-start: 6px;
+	padding: 0 6px;
+	border-radius: var(--border-radius-pill);
+	background-color: var(--color-background-dark);
+	color: var(--color-text-maxcontrast);
+	font-size: 0.85em;
+}
 
 .audit-category-switch {
 	display: flex;

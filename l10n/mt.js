@@ -2217,6 +2217,7 @@ OC.L10N.register(
     "Import the report-bundle.json template to get the `reports` register, then create your first dashboard via the standard object UI. Dashboards declare their widgets in JSON and the renderer feeds each widget live aggregation data." : "Importa l-mudell report-bundle.json biex tikseb ir-reġistru `reports`, imbagħad oħloq l-ewwel dashboard tiegħek permezz tal-UI standard tal-oġġetti. Id-dashboards jiddikjaraw il-widgets tagħhom f'JSON u r-renderer jipprovdi lil kull widget data ta' aggregazzjoni f'ħin reali.",
     "Import, keys overwritten: {count}" : "Importazzjoni, ċwievet miktuba fuqhom: {count}",
     "Important:" : "Importanti:",
+    "Imported" : "Importat",
     "Imported \"{name}\"." : "\"{name}\" ġie importat.",
     "Imported {imported}, skipped {skipped}, failed {failed}" : "Importati {imported}, maqbuża {skipped}, falluti {failed}",
     "Imported. Publish the new draft versions to put them to use." : "Importat. Ippubblika l-verżjonijiet ġodda tal-abbozz biex tużahom.",

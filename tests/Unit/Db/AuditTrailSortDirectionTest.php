@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -49,6 +50,11 @@ use Psr\Log\LoggerInterface;
 class AuditTrailSortDirectionTest extends TestCase {
 
 	/** @var array<int, array{0: string, 1: string}> Every addOrderBy the run made. */
+	/**
+	 * A created sort orders on the original moment of imported history, else the write moment.
+	 */
+	private const CREATED_ORDER = 'COALESCE(occurred_at, created)';
+
 	private array $ordered = [];
 
 	/**
@@ -73,9 +79,16 @@ class AuditTrailSortDirectionTest extends TestCase {
 		$query->method('createNamedParameter')->willReturn(':p');
 		$query->method('expr')->willReturn($expression);
 		$query->method('executeQuery')->willReturn($result);
+		$query->method('createFunction')->willReturnCallback(
+			function (string $call): IQueryFunction {
+				$function = $this->createMock(IQueryFunction::class);
+				$function->method('__toString')->willReturn($call);
+				return $function;
+			}
+		);
 		$query->method('addOrderBy')->willReturnCallback(
-			function (string $sort, ?string $order = null) use ($query): IQueryBuilder {
-				$this->ordered[] = [$sort, (string)$order];
+			function ($sort, ?string $order = null) use ($query): IQueryBuilder {
+				$this->ordered[] = [(string)$sort, (string)$order];
 				return $query;
 			}
 		);
@@ -92,7 +105,7 @@ class AuditTrailSortDirectionTest extends TestCase {
 	public function testDescendingIsAskedForAndDescendingIsBuilt(): void {
 		$this->mapper()->findTrail(ListQuery::unbounded([], ['created' => 'DESC']));
 
-		$this->assertSame([['created', 'DESC'], ['id', 'DESC']], $this->ordered);
+		$this->assertSame([[self::CREATED_ORDER, 'DESC'], ['id', 'DESC']], $this->ordered);
 	}//end testDescendingIsAskedForAndDescendingIsBuilt()
 
 	public function testTheDefaultSortIsDescending(): void {
@@ -100,7 +113,7 @@ class AuditTrailSortDirectionTest extends TestCase {
 		// `['created' => 'DESC']`, and it has to survive the same loop.
 		$this->mapper()->findTrail(ListQuery::unbounded([], ['created' => 'DESC']));
 
-		$this->assertSame([['created', 'DESC'], ['id', 'DESC']], $this->ordered);
+		$this->assertSame([[self::CREATED_ORDER, 'DESC'], ['id', 'DESC']], $this->ordered);
 	}//end testTheDefaultSortIsDescending()
 
 	public function testAscendingStaysAscending(): void {
@@ -108,13 +121,13 @@ class AuditTrailSortDirectionTest extends TestCase {
 		// fix reads the caller's value rather than always answering DESC.
 		$this->mapper()->findTrail(ListQuery::unbounded([], ['created' => 'asc']));
 
-		$this->assertSame([['created', 'ASC'], ['id', 'ASC']], $this->ordered);
+		$this->assertSame([[self::CREATED_ORDER, 'ASC'], ['id', 'ASC']], $this->ordered);
 	}//end testAscendingStaysAscending()
 
 	public function testAnUnknownDirectionFallsBackToAscending(): void {
 		$this->mapper()->findTrail(ListQuery::unbounded([], ['created' => 'sideways']));
 
-		$this->assertSame([['created', 'ASC'], ['id', 'ASC']], $this->ordered);
+		$this->assertSame([[self::CREATED_ORDER, 'ASC'], ['id', 'ASC']], $this->ordered);
 	}//end testAnUnknownDirectionFallsBackToAscending()
 
 	public function testTwoWritesInOneSecondReadInTheOrderTheyWereWritten(): void {
@@ -129,7 +142,7 @@ class AuditTrailSortDirectionTest extends TestCase {
 	public function testACallerWhoSortsOnTheIdKeepsTheirOwnOrder(): void {
 		$this->mapper()->findTrail(ListQuery::unbounded([], ['created' => 'DESC', 'id' => 'ASC']));
 
-		$this->assertSame([['created', 'DESC'], ['id', 'ASC']], $this->ordered);
+		$this->assertSame([[self::CREATED_ORDER, 'DESC'], ['id', 'ASC']], $this->ordered);
 	}//end testACallerWhoSortsOnTheIdKeepsTheirOwnOrder()
 
 	public function testASortWithoutCreatedGetsNoTieBreak(): void {

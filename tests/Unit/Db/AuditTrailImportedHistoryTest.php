@@ -29,6 +29,7 @@ use DateTime;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCA\OpenRegister\Service\AuditHashService;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
@@ -100,6 +101,28 @@ final class AuditTrailImportedHistoryTest extends TestCase {
 		$this->assertNotSame($sealed, $service->getCanonicalJson($mapper->find($row->getId())));
 		$this->assertSame(['system', 'System'], [$row->getUser(), $row->getUserName()]);
 	}//end testATamperedMomentChangesTheSealedForm()
+
+	/**
+	 * A date sort puts imported history at its original moment, before a row written earlier in this instance.
+	 *
+	 * @return void
+	 */
+	public function testADateSortPlacesImportedHistoryAtItsOriginalMoment(): void {
+		$database = new MigratedSqliteDatabase($this, ['openregister_audit_trails']);
+		$mapper = $this->mapper(database: $database);
+		$entry = ['action' => 'update', 'user' => 'bob', 'userName' => 'Bob', 'changed' => [], 'occurredAt' => new DateTime('2021-01-01T00:00:00+00:00')];
+
+		$native = $mapper->recordImportedHistory(object: $this->object(), entry: $entry);
+		$database->connection()->update('openregister_audit_trails', ['occurred_at' => null], ['id' => $native->getId()]);
+		$imported = $mapper->recordImportedHistory(object: $this->object(), entry: $entry);
+
+		$oldestFirst = array_map(
+			static fn ($row): int => (int) $row->getId(),
+			$mapper->findTrail(ListQuery::unbounded([], ['created' => 'ASC']))
+		);
+
+		$this->assertSame([$imported->getId(), $native->getId()], $oldestFirst);
+	}//end testADateSortPlacesImportedHistoryAtItsOriginalMoment()
 
 	/**
 	 * Rolling back an import tombstones only that job's imported history, proven in the ledger.

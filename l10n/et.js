@@ -2217,6 +2217,7 @@ OC.L10N.register(
     "Import the report-bundle.json template to get the `reports` register, then create your first dashboard via the standard object UI. Dashboards declare their widgets in JSON and the renderer feeds each widget live aggregation data." : "Impordi mall report-bundle.json, et saada register `reports`, seejärel loo oma esimene töölaud standardse objekti kasutajaliidese kaudu. Töölauad määratlevad oma vidinad JSON-vormingus ning renderdaja edastab igale vidinale reaalajas koondandmed.",
     "Import, keys overwritten: {count}" : "Import, üle kirjutatud võtmeid: {count}",
     "Important:" : "Oluline:",
+    "Imported" : "Imporditud",
     "Imported \"{name}\"." : "„{name}“ on imporditud.",
     "Imported {imported}, skipped {skipped}, failed {failed}" : "Imporditud {imported}, vahele jäetud {skipped}, ebaõnnestunud {failed}",
     "Imported. Publish the new draft versions to put them to use." : "Imporditud. Kasutuselevõtuks avaldage uued mustandversioonid.",

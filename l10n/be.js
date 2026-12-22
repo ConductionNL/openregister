@@ -2217,6 +2217,7 @@ OC.L10N.register(
     "Import the report-bundle.json template to get the `reports` register, then create your first dashboard via the standard object UI. Dashboards declare their widgets in JSON and the renderer feeds each widget live aggregation data." : "Імпартуйце шаблон report-bundle.json, каб атрымаць рэестр `reports`, а потым стварыце першую панэль праз звычайны інтэрфейс аб'ектаў. Панэлі апісваюць свае віджэты ў JSON, а рэндэрар перадае кожнаму віджэту агрэгаваныя даныя ў рэальным часе.",
     "Import, keys overwritten: {count}" : "Імпарт, перазапісана ключоў: {count}",
     "Important:" : "Важна:",
+    "Imported" : "Імпартавана",
     "Imported \"{name}\"." : "\"{name}\" імпартаваны.",
     "Imported {imported}, skipped {skipped}, failed {failed}" : "Імпартавана {imported}, прапушчана {skipped}, з памылкай {failed}",
     "Imported. Publish the new draft versions to put them to use." : "Імпартавана. Апублікуйце новыя версіі-чарнавікі, каб пачаць іх выкарыстоўваць.",

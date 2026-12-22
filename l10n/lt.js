@@ -2217,6 +2217,7 @@ OC.L10N.register(
     "Import the report-bundle.json template to get the `reports` register, then create your first dashboard via the standard object UI. Dashboards declare their widgets in JSON and the renderer feeds each widget live aggregation data." : "Importuokite report-bundle.json šabloną, kad gautumėte `reports` registrą, tada sukurkite savo pirmąją suvestinę naudodami standartinę objektų naudotojo sąsają. Suvestinės deklaruoja savo valdiklius JSON formatu, o atvaizduoklis kiekvienam valdikliui teikia tikralaikius agregavimo duomenis.",
     "Import, keys overwritten: {count}" : "Importas, perrašyta raktų: {count}",
     "Important:" : "Svarbu:",
+    "Imported" : "Importuota",
     "Imported \"{name}\"." : "\"{name}\" importuotas.",
     "Imported {imported}, skipped {skipped}, failed {failed}" : "Importuota {imported}, praleista {skipped}, nepavyko {failed}",
     "Imported. Publish the new draft versions to put them to use." : "Importuota. Paskelbkite naujas juodraščio versijas, kad galėtumėte jas naudoti.",

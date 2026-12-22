@@ -2217,6 +2217,7 @@ OC.L10N.register(
     "Import the report-bundle.json template to get the `reports` register, then create your first dashboard via the standard object UI. Dashboards declare their widgets in JSON and the renderer feeds each widget live aggregation data." : "Flytja inn report-bundle.json sniðmátið til að fá `reports` gagnaskrána, síðan búa til fyrsta mælaborðið þitt í venjulega hlutaviðmótinu. Mælaborð tilkynna gluggana sína í JSON og kynningarforritið gefur hverjum glugga lifandi samantekin gögn.",
     "Import, keys overwritten: {count}" : "Innflutningur, lyklum yfirskrifað: {count}",
     "Important:" : "Mikilvægt:",
+    "Imported" : "Flutt inn",
     "Imported \"{name}\"." : "\"{name}\" var flutt inn.",
     "Imported {imported}, skipped {skipped}, failed {failed}" : "Flutt inn {imported}, sleppt {skipped}, mistókst {failed}",
     "Imported. Publish the new draft versions to put them to use." : "Flutt inn. Gefðu út nýju drögin til að taka þau í notkun.",

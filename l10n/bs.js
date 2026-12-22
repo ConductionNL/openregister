@@ -2217,6 +2217,7 @@ OC.L10N.register(
     "Import the report-bundle.json template to get the `reports` register, then create your first dashboard via the standard object UI. Dashboards declare their widgets in JSON and the renderer feeds each widget live aggregation data." : "Uvezite predložak report-bundle.json da biste dobili registar `reports`, zatim stvorite svoju prvu nadzornu ploču putem standardnog korisničkog sučelja za objekte. Nadzorne ploče deklariraju svoje widgete u JSON-u, a prikazivač svakom widgetu dostavlja podatke agregacije uživo.",
     "Import, keys overwritten: {count}" : "Uvoz, prepisani ključevi: {count}",
     "Important:" : "Važno:",
+    "Imported" : "Uvezeno",
     "Imported \"{name}\"." : "\"{name}\" je uvezen.",
     "Imported {imported}, skipped {skipped}, failed {failed}" : "Uvezeno {imported}, preskočeno {skipped}, neuspješno {failed}",
     "Imported. Publish the new draft versions to put them to use." : "Uvezeno. Objavite nove verzije nacrta da biste ih koristili.",

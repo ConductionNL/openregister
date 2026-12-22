@@ -2217,6 +2217,7 @@ OC.L10N.register(
     "Import the report-bundle.json template to get the `reports` register, then create your first dashboard via the standard object UI. Dashboards declare their widgets in JSON and the renderer feeds each widget live aggregation data." : "Importējiet report-bundle.json veidni, lai iegūtu `reports` reģistru, pēc tam izveidojiet savu pirmo informācijas paneli, izmantojot standarta objektu lietotāja saskarni. Informācijas paneļi deklarē savus logrīkus JSON formātā, un renderētājs katram logrīkam piegādā reāllaika apkopošanas datus.",
     "Import, keys overwritten: {count}" : "Imports, pārrakstītas atslēgas: {count}",
     "Important:" : "Svarīgi:",
+    "Imported" : "Importēts",
     "Imported \"{name}\"." : "Pakotne \"{name}\" ir importēta.",
     "Imported {imported}, skipped {skipped}, failed {failed}" : "Importēti {imported}, izlaisti {skipped}, neizdevās {failed}",
     "Imported. Publish the new draft versions to put them to use." : "Importēts. Publicējiet jaunās melnraksta versijas, lai tās izmantotu.",
