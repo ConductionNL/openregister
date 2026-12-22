@@ -79,3 +79,41 @@ When the import scope or the off-edge move is not available the step SHALL fail 
 - **WHEN** the step runs
 - **THEN** the object is moved to `closed` off the transitions, with the flow run as the recorded reason
 - @e2e exclude PHPUnit ObjectWriteNodeSyncTest::testLifecycleImportCreatesInTheImportScopeAndMovesAChangedStateOffTheEdges and testLifecycleImportWithoutTheImportScopeFailsLoudly
+
+### Requirement: The semantic compare reads only schema-declared fields (REQ-FESR-014)
+
+`compare: semantic` SHALL compare only the payload fields the target schema declares. A key the schema
+does not hold, and the identity a write matched on (`uuid`, `id`, `@self`), SHALL never count as a change.
+A schema that declares no properties is open: every payload field is compared. An absent stored field
+SHALL equal a null or empty payload value.
+
+#### Scenario: a payload carrying its matched uuid converges
+
+- **GIVEN** a stored object equal to the payload on every declared field, and a payload that also carries the `uuid` it matched on and an undeclared key
+- **WHEN** the step runs with `compare: semantic`
+- **THEN** the item's outcome is `unchanged`
+- @e2e exclude PHPUnit ObjectWriteCompareTest::testOnlySchemaDeclaredFieldsAndNoIdentityKeyCount and testAbsentEqualsNullAndAnUpdateNamesItsChangedFields
+
+### Requirement: Keep never re-sends a readOnly property (REQ-FESR-015)
+
+A `keep.fields` entry that the target schema marks `readOnly` SHALL be left out of the write rather than
+re-sent with its stored value: the store derives it, so leaving it out keeps it, and re-sending it is refused.
+
+#### Scenario: a derived status field is kept
+
+- **GIVEN** a schema with a readOnly `isFinalStatus`, a stored object holding it, and `keep: {fields: [isFinalStatus]}`
+- **WHEN** the step updates the object
+- **THEN** the write carries no `isFinalStatus`, and the stored value stays
+- @e2e exclude PHPUnit ObjectWriteKeepTest::testAKeptReadOnlyFieldIsLeftOutNotReSent
+
+### Requirement: A would-update names the fields it changes (REQ-FESR-016)
+
+An item whose outcome is `updated` SHALL carry, in its `_write` record, `changed`: the names of the declared
+fields the payload changes, at most 20. A dry run can then be checked without diffing objects by hand.
+
+#### Scenario: a dry run shows what an update changes
+
+- **GIVEN** a stored object whose `title` differs from the payload, with `itemOutcomes: true`
+- **WHEN** the step runs
+- **THEN** the item's `_write` is `{outcome: updated, changed: [title], ...}`
+- @e2e exclude PHPUnit ObjectWriteCompareTest::testAbsentEqualsNullAndAnUpdateNamesItsChangedFields

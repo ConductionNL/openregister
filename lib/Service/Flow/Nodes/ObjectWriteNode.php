@@ -967,7 +967,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 			$item->insertUuid = $this->matcher()->insertUuid(plan: $plan, json: $item->json);
 		}
 
-		$plan->sync->prepare(item: $item);
+		$plan->sync->prepare(item: $item, schema: new ObjectWriteSchemaFields(properties: $plan->schema->getProperties()));
 	}//end resolveItem()
 
 	/**

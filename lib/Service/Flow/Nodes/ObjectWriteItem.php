@@ -81,6 +81,13 @@ final class ObjectWriteItem
 	 *
 	 * @var boolean
 	 */
+	/**
+	 * The declared fields an update changes, capped; empty for any other outcome.
+	 *
+	 * @var list<string>
+	 */
+	public array $changed = [];
+
 	public bool $kept = false;
 
 	/**

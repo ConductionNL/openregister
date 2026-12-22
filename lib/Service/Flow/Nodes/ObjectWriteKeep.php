@@ -47,12 +47,27 @@ final class ObjectWriteKeep {
 	/**
 	 * Constructor.
 	 *
-	 * @param array<string, mixed> $rule The `keep` configuration.
+	 * @param array<string, mixed>    $rule   The `keep` configuration.
+	 * @param ObjectWriteSchemaFields $schema The target schema's fields; a readOnly one is never re-sent.
 	 */
 	public function __construct(
 		private readonly array $rule = [],
+		private readonly ObjectWriteSchemaFields $schema = new ObjectWriteSchemaFields(),
 	) {
 	}//end __construct()
+
+	/**
+	 * The same rule for a target schema, so it can leave that schema's readOnly fields out.
+	 *
+	 * @param ObjectWriteSchemaFields $schema The target schema's fields.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-keep-never-re-sends-a-readonly-property-req-fesr-015
+	 */
+	public function forSchema(ObjectWriteSchemaFields $schema): self {
+		return new self(rule: $this->rule, schema: $schema);
+	}//end forSchema()
 
 	/**
 	 * Whether the rule keeps anything at all.
@@ -170,7 +185,8 @@ final class ObjectWriteKeep {
 	private function keepFields(array $stored, array $fields): array {
 		foreach ($this->fields() as $name) {
 			unset($fields[$name]);
-			if (array_key_exists($name, $stored) === true) {
+			// A readOnly field is derived by the store: leaving it out keeps it, re-sending it is refused.
+			if (array_key_exists($name, $stored) === true && $this->schema->isReadOnly(name: $name) === false) {
 				$fields[$name] = $stored[$name];
 			}
 		}

@@ -28,7 +28,9 @@ use Exception;
 /**
  * The `compare: semantic` rule of an object-write step.
  *
- * Only the fields the payload writes are compared. An empty value (null, '' or [])
+ * Only the fields the payload writes are compared, and of those only the ones the
+ * schema declares: a key the schema does not hold (such as the uuid a write matched
+ * on) can never be a change. An empty value (null, '' or [])
  * equals an absent one, because the store drops empty fields. A list of plain
  * values compares as a set, because the store may keep it in another order. Two
  * date-times with a time of day compare as instants, because the store writes
@@ -40,6 +42,28 @@ final class ObjectWriteCompare {
 	public const CREATED = 'created';
 	public const UPDATED = 'updated';
 	public const UNCHANGED = 'unchanged';
+
+	/**
+	 * How many changed field names a `_write` record lists at most.
+	 */
+	public const CHANGED_CAP = 20;
+
+	/**
+	 * The identity keys a write matches on; they are never a change.
+	 *
+	 * @var list<string>
+	 */
+	private const IDENTITY_KEYS = ['uuid', 'id', '@self'];
+
+	/**
+	 * The compare, reading only what the schema declares.
+	 *
+	 * @param ObjectWriteSchemaFields $schema The schema's fields; the default is an open schema.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-the-semantic-compare-reads-only-schema-declared-fields-req-fesr-014
+	 */
+	public function __construct(private readonly ObjectWriteSchemaFields $schema = new ObjectWriteSchemaFields()) {
+	}//end __construct()
 
 	/**
 	 * The change a payload makes to the stored object.
@@ -56,19 +80,46 @@ final class ObjectWriteCompare {
 			return self::CREATED;
 		}
 
-		foreach ($fields as $name => $value) {
-			// The identity the write matched on is no change to the object.
-			if (in_array($name, ['uuid', 'id', '@self'], true) === true) {
-				continue;
-			}
+		if ($this->changedFields(stored: $stored, fields: $fields) === []) {
+			return self::UNCHANGED;
+		}
 
-			if ($this->same(left: ($stored[$name] ?? null), right: $value) === false) {
-				return self::UPDATED;
+		return self::UPDATED;
+	}//end change()
+
+	/**
+	 * The names of the declared fields a payload changes, capped at {@see self::CHANGED_CAP}.
+	 *
+	 * @param array<string, mixed> $stored The stored object.
+	 * @param array<string, mixed> $fields The payload.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-a-would-update-names-the-fields-it-changes-req-fesr-016
+	 */
+	public function changedFields(array $stored, array $fields): array {
+		$changed = [];
+		foreach ($fields as $name => $value) {
+			if ($this->compared(name: (string)$name) === true
+				&& $this->same(left: ($stored[$name] ?? null), right: $value) === false
+			) {
+				$changed[] = (string)$name;
 			}
 		}
 
-		return self::UNCHANGED;
-	}//end change()
+		return array_slice($changed, 0, self::CHANGED_CAP);
+	}//end changedFields()
+
+	/**
+	 * Whether a payload field takes part in the compare: declared by the schema, and not an identity key.
+	 *
+	 * @param string $name The field name.
+	 *
+	 * @return bool
+	 */
+	private function compared(string $name): bool {
+		return in_array($name, self::IDENTITY_KEYS, true) === false && $this->schema->declares(name: $name) === true;
+	}//end compared()
 
 	/**
 	 * Whether two values are equal under the semantic rule.
@@ -107,8 +158,24 @@ final class ObjectWriteCompare {
 	 * @return bool
 	 */
 	private function bothAre(string $test, array $pair): bool {
-		return $this->{$test}(value: $pair[0]) === true && $this->{$test}(value: $pair[1]) === true;
+		return $this->passes(test: $test, value: $pair[0]) === true && $this->passes(test: $test, value: $pair[1]) === true;
 	}//end bothAre()
+
+	/**
+	 * Whether one value passes one of this class's value tests, called explicitly by name.
+	 *
+	 * @param string $test The test: `isEmpty`, `isDateTime` or `isNumber`.
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private function passes(string $test, mixed $value): bool {
+		return match ($test) {
+			'isEmpty' => $this->isEmpty(value: $value),
+			'isDateTime' => $this->isDateTime(value: $value),
+			default => $this->isNumber(value: $value),
+		};
+	}//end passes()
 
 	/**
 	 * Whether two arrays hold the same keys and values; two lists of plain values compare as sets.

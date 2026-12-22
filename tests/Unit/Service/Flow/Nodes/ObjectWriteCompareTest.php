@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteCompare;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteSchemaFields;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -77,4 +78,36 @@ class ObjectWriteCompareTest extends TestCase {
 		self::assertSame(ObjectWriteCompare::UPDATED, $diff->change(stored: ['x' => ['a' => 1]], fields: ['x' => [1]]));
 		self::assertSame(ObjectWriteCompare::UNCHANGED, $diff->change(stored: ['x' => ['a' => 1, 'b' => 2]], fields: ['x' => ['b' => 2, 'a' => 1]]));
 	}//end testAMapAndAListAreNotTheSame()
+	/**
+	 * A key the schema does not declare, and the identity a write matched on, are never a change.
+	 *
+	 * @return void
+	 */
+	public function testOnlySchemaDeclaredFieldsAndNoIdentityKeyCount(): void {
+		$diff = new ObjectWriteCompare(schema: new ObjectWriteSchemaFields(properties: ['hours' => ['type' => 'number']]));
+		$fields = ['uuid' => 'u-1', 'id' => 7, '@self' => ['a' => 1], 'hours' => 2, 'derived' => 'x'];
+
+		self::assertSame(ObjectWriteCompare::UNCHANGED, $diff->change(stored: ['hours' => 2], fields: $fields));
+		self::assertSame(ObjectWriteCompare::UPDATED, $diff->change(stored: ['hours' => 3], fields: $fields));
+		self::assertSame(ObjectWriteCompare::UNCHANGED, (new ObjectWriteCompare())->change(stored: ['hours' => 2], fields: ['uuid' => 'u-1', 'hours' => 2]));
+	}//end testOnlySchemaDeclaredFieldsAndNoIdentityKeyCount()
+
+	/**
+	 * An absent stored field equals a null in the payload, and an update names what it changes.
+	 *
+	 * @return void
+	 */
+	public function testAbsentEqualsNullAndAnUpdateNamesItsChangedFields(): void {
+		$diff = new ObjectWriteCompare();
+
+		self::assertSame(ObjectWriteCompare::UNCHANGED, $diff->change(stored: ['hours' => 1], fields: ['hours' => 1, 'allocationKey' => null]));
+		self::assertSame(['title', 'hours'], $diff->changedFields(stored: ['hours' => 1, 'title' => 'a'], fields: ['title' => 'b', 'hours' => 2, 'x' => null]));
+
+		$many = [];
+		for ($i = 0; $i < 30; $i++) {
+			$many['f'.$i] = $i;
+		}
+
+		self::assertCount(ObjectWriteCompare::CHANGED_CAP, $diff->changedFields(stored: [], fields: $many));
+	}//end testAbsentEqualsNullAndAnUpdateNamesItsChangedFields()
 }//end class

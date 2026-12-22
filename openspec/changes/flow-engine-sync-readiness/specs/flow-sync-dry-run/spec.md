@@ -42,6 +42,13 @@ object-write SHALL implement it: it builds the payload, looks up the match as th
 - **THEN** the step is described, not performed, and the preview carries the reason
 - @e2e exclude PHPUnit PreviewStepDispatcherSyncTest::testAWriterThatCannotDecideIsDescribedInstead
 
+#### Scenario: a sub-flow step runs its child as a dry run
+
+- **GIVEN** a flow with a sub-flow step
+- **WHEN** the flow is dry-run
+- **THEN** the sub-flow step runs its child flow, the child run carries the dry-run mode, so it reads and simulates its own writes, and the child's output becomes the step's output
+- @e2e exclude PHPUnit SubFlowNodeTest::testADryRunSimulatesASubFlowByRunningItsChildAsADryRun
+
 ### Requirement: A dry run is a stored, inspectable run (REQ-FESR-003)
 
 `POST /api/flow-runs/test` SHALL accept `dryRun: true`. The run SHALL be queued and stored like any test run,

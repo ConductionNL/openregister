@@ -136,13 +136,14 @@ final class ObjectWriteSync {
 	 * matched nothing, `unchanged` when `compare` is semantic and the payload would
 	 * change nothing, `updated` otherwise.
 	 *
-	 * @param ObjectWriteItem $item The item; its payload is built and its match is resolved.
+	 * @param ObjectWriteItem         $item   The item; its payload is built and its match is resolved.
+	 * @param ObjectWriteSchemaFields $schema The target schema's fields: the compare reads only declared ones, keep never re-sends a readOnly one.
 	 *
 	 * @return string The outcome.
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-detects-an-unchanged-object-semantically-req-fesr-011
 	 */
-	public function prepare(ObjectWriteItem $item): string {
+	public function prepare(ObjectWriteItem $item, ObjectWriteSchemaFields $schema = new ObjectWriteSchemaFields()): string {
 		$item->outcome = FlowWriteOutcomes::CREATED;
 		if ($item->matched === null) {
 			return $item->outcome;
@@ -150,17 +151,29 @@ final class ObjectWriteSync {
 
 		$stored = $item->matched->getObject();
 		$mapped = $item->payload;
-		$item->payload = $this->keep->apply(stored: $stored, fields: $mapped);
+		$item->payload = $this->keep->forSchema(schema: $schema)->apply(stored: $stored, fields: $mapped);
 		$item->kept = $this->differs(left: $mapped, right: $item->payload);
 
-		$item->outcome = FlowWriteOutcomes::UPDATED;
-		$change = (new ObjectWriteCompare())->change(stored: $stored, fields: $item->payload);
-		if ($this->compare === self::COMPARE_SEMANTIC && $change === ObjectWriteCompare::UNCHANGED) {
-			$item->outcome = FlowWriteOutcomes::UNCHANGED;
-		}
+		$item->changed = (new ObjectWriteCompare(schema: $schema))->changedFields(stored: $stored, fields: $item->payload);
+		$item->outcome = $this->updateOutcome(changed: $item->changed);
 
 		return $item->outcome;
 	}//end prepare()
+
+	/**
+	 * The outcome of a matched item: `unchanged` when `compare` is semantic and nothing declared changes, `updated` otherwise.
+	 *
+	 * @param list<string> $changed The declared fields the payload changes.
+	 *
+	 * @return string
+	 */
+	private function updateOutcome(array $changed): string {
+		if ($this->compare === self::COMPARE_SEMANTIC && $changed === []) {
+			return FlowWriteOutcomes::UNCHANGED;
+		}
+
+		return FlowWriteOutcomes::UPDATED;
+	}//end updateOutcome()
 
 	/**
 	 * The `_write` record of an item whose outcome is decided.
@@ -176,6 +189,10 @@ final class ObjectWriteSync {
 		$record = $outcomes->record(outcome: $item->outcome, uuid: $item->uuid(), error: $item->error);
 		if ($item->kept === true) {
 			$record = $outcomes->kept(record: $record);
+		}
+
+		if ($item->outcome === FlowWriteOutcomes::UPDATED && $item->changed !== []) {
+			$record['changed'] = $item->changed;
 		}
 
 		return $record;

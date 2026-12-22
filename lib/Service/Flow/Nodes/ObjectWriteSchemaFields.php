@@ -1,0 +1,89 @@
+<?php
+
+/**
+ * The fields a schema declares, as an object-write step's sync rules read them.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Flow\Nodes
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://www.OpenRegister.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Flow\Nodes;
+
+/**
+ * The declared and the readOnly property names of a schema.
+ *
+ * A schema that declares no properties is open: every field counts as declared.
+ *
+ * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-the-semantic-compare-reads-only-schema-declared-fields-req-fesr-014
+ */
+final class ObjectWriteSchemaFields {
+
+	/**
+	 * The declared property names, as keys.
+	 *
+	 * @var array<string, true>
+	 */
+	private array $declared = [];
+
+	/**
+	 * The readOnly property names, as keys.
+	 *
+	 * @var array<string, true>
+	 */
+	private array $readOnly = [];
+
+	/**
+	 * Read the names from a schema's properties.
+	 *
+	 * @param array $properties The schema's properties, keyed by name.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-the-semantic-compare-reads-only-schema-declared-fields-req-fesr-014
+	 */
+	public function __construct(array $properties = []) {
+		foreach ($properties as $name => $property) {
+			$this->declared[(string)$name] = true;
+			if (is_array($property) === true && ($property['readOnly'] ?? false) === true) {
+				$this->readOnly[(string)$name] = true;
+			}
+		}
+	}//end __construct()
+
+	/**
+	 * Whether the schema declares a field; an open schema declares every field.
+	 *
+	 * @param string $name The field name.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-the-semantic-compare-reads-only-schema-declared-fields-req-fesr-014
+	 */
+	public function declares(string $name): bool {
+		return $this->declared === [] || isset($this->declared[$name]) === true;
+	}//end declares()
+
+	/**
+	 * Whether the schema marks a field readOnly.
+	 *
+	 * @param string $name The field name.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-keep-never-re-sends-a-readonly-property-req-fesr-015
+	 */
+	public function isReadOnly(string $name): bool {
+		return isset($this->readOnly[$name]) === true;
+	}//end isReadOnly()
+}//end class

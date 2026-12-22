@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteCompare;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteKeep;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteSchemaFields;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -126,4 +127,18 @@ class ObjectWriteKeepTest extends TestCase {
 		self::assertTrue($keep->isEmpty());
 		self::assertSame(self::mapped(), $keep->apply(stored: ['tags' => ['x']], fields: self::mapped()));
 	}//end testNoRuleChangesNothing()
+
+	/**
+	 * Keep leaves a readOnly field out of the write instead of re-sending its stored value.
+	 *
+	 * @return void
+	 */
+	public function testAKeptReadOnlyFieldIsLeftOutNotReSent(): void {
+		$schema = new ObjectWriteSchemaFields(properties: ['isFinalStatus' => ['type' => 'boolean', 'readOnly' => true], 'owner' => ['type' => 'string']]);
+		$keep = (new ObjectWriteKeep(rule: ['fields' => ['isFinalStatus', 'owner']]))->forSchema(schema: $schema);
+
+		$fields = $keep->apply(stored: ['isFinalStatus' => true, 'owner' => 'a'], fields: ['isFinalStatus' => false, 'owner' => 'b', 'title' => 't']);
+
+		self::assertSame(['title' => 't', 'owner' => 'a'], $fields);
+	}//end testAKeptReadOnlyFieldIsLeftOutNotReSent()
 }//end class

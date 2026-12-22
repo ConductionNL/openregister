@@ -52,6 +52,26 @@ class SubFlowNodeTest extends TestCase {
 	}//end finishedRun()
 
 	/**
+	 * In a dry run the sub-flow step runs too, and its child run inherits the dry-run mode.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#scenario-a-sub-flow-step-runs-its-child-as-a-dry-run
+	 */
+	public function testADryRunSimulatesASubFlowByRunningItsChildAsADryRun(): void {
+		$this->resolvers->method('resolveFlow')->with('child')->willReturn(['id' => 'child', 'edges' => []]);
+		$produced = [FlowItems::item(json: ['answer' => 42])];
+		$this->runs->expects($this->once())->method('queueRun')
+			->with('child', $this->callback(static fn (\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions $o): bool => (new \OCA\OpenRegister\Service\Flow\FlowRunMode())->isDryRun(context: $o->context) === true))
+			->willReturn($this->finishedRun(FlowRun::STATUS_QUEUED));
+		$this->runs->method('executePass')->willReturn($this->finishedRun(FlowRun::STATUS_COMPLETED, $produced));
+
+		$out = $this->node->simulate(new FlowNodeCall(items: [], config: ['flowId' => 'child'], context: ['mode' => 'dry-run']));
+
+		$this->assertSame(42, $out[0]['json']['answer']);
+	}//end testADryRunSimulatesASubFlowByRunningItsChildAsADryRun()
+
+	/**
 	 * A waited sub-flow runs seeded with the step's items, and its output items become the step's output.
 	 *
 	 * @spec openspec/specs/flow-sub-flow/spec.md#scenario-a-waited-sub-flow-returns-its-result
