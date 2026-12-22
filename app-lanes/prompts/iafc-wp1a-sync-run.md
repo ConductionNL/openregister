@@ -4,6 +4,15 @@ First read `app-lanes/prompts/iafc/COMMON.md` on this branch, and follow it. **T
 
 openregister branch `feat/flow-engine-sync-readiness-run`, head `c739509bc67`, with main merged in (WP1b's #16587 included). No PR yet. Openspec change `openspec/changes/flow-engine-sync-readiness/`, which holds the WP1a tasks and specs REQ-FESR-001..004, 010..013, 020 and 030.
 
+## State (cb-7, 22 Dec 01:47Z): draft PR openregister#16633 is open
+Branch `feat/flow-engine-sync-readiness-run`, main merged in. Done and pushed: steps 1 to 5 above; sub-flow dry run (d3e17f0c274) and identity-key skip (12153fe4c9f) brought in with tests; bothAre() explicit; compare reads only schema-declared fields (absent = null; REQ-FESR-014); keep never re-sends readOnly (015); `_write.changed` (016); a refused write in a sync step is a failed item (017); `keep: {unmapped: true}` (018); F10 test/dry run runs the draft (005); F11 `report.performed: false`; F13 inherited `_write` not re-counted; F14 `parentRunUuid` and child outcomes rolled into the sub-flow step's report (021). Static stages clean on every changed lib file; Flow + Db + Controller phpunit green except the inherited reds listed in the PR body.
+**Still open, next worker:**
+- **`inputs` on object-write (the Jira blocker).** OR has no transient-value path today: `LifecycleOffEdgeMove::moveOffTheEdges(objectId, toState, app, reason)` saves the object's data with the new state, and dossiq `CaseMoveStamp::inputOf()` reads `$case['resultType']` from the data being saved. So the inputs must ride on that save (and on a create under `keepingStates`) without being stored. Read `TransitionEngine` (how an on-edge move merges accepted `inputs` via `TransitionInputPaths::merge`) and decide where OR strips undeclared keys before the updating event. `LifecycleOffEdgeMoveInterface` is a kernel contract: add a new method rather than change the signature.
+- G-OR15 on the app `saveObject` contract path ("not found in the object index").
+- A write simulation that validates like the real write (schema formats, lifecycle start state); `ObjectWriteNode::simulateItem()` only resolves today. Validation lives behind `ObjectService::getValidateHandler()`; ObjectWriteNode holds only `ObjectOperationsInterface`.
+- `compare: semantic` with `replace: true` filling schema defaults before comparing.
+- Then mark the PR ready (queue line READY) and append to iafc/RESULTS.md.
+
 ## Built
 - **G-OR1, dry run that reads and simulates:**
   - The marker `IFlowReadOnly` (ObjectReadNode declares it) and the hook `IFlowWriteSimulation::simulate(FlowNodeCall): array`, generic for writer nodes in any app.
