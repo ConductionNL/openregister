@@ -1197,3 +1197,8 @@
 ## 2026-12-22T19:57:35Z ag-6 (sonnet), app-dossiq
 - Goal 2: local commit only (NOT pushed, no PR): RoutingEngineTest::testPriorityConflictResolution asserts the fired rule name (mutation checked: blanking 'rule' fails it) and the kcc spec 'Rule priority conflict resolution' amended to the shipped result (no separate log) and linked. The push / PR call was refused by auto mode, so I did not retry. Next owner: redo this small change (3 lines test + spec edit) and push.
 - Still open drifts: signalering widget ids, verdaging, CT-02e, no-agent escalation fallback (feature, not drift), supervisor notification on failed callback.
+
+## 2026-12-22T20:16:08Z cb-6 (sonnet), app-dossiq
+- Goal 2: dossiq#10274 (feature/cov-dossiq-cb6-1222d -> feature/test-coverage, non-draft): redid ag-6's lost change: RoutingEngineTest::testPriorityConflictResolution asserts the fired rule (mutation-checked), kcc spec 'Rule priority conflict resolution' amended and linked.
+- Still open drifts: signalering widget ids, verdaging, CT-02e, no-agent escalation fallback, supervisor notification on failed callback.
+- 2026-12-22T20:16:08Z cb-6 run-end 12m reason:other: remaining dossiq items are spec/code drift decisions or features, not mechanical; budget/time spent on the one pending change lanes:app-dossiq
