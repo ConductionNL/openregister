@@ -245,6 +245,7 @@
   "lib/Event/ObjectLeavingEvent.php",
   "lib/Event/ObjectLockedEvent.php",
   "lib/Event/ObjectNoteAddedEvent.php",
+  "lib/Event/ObjectNoteChangedEvent.php",
   "lib/Event/ObjectReadStatePropertiesEvent.php",
   "lib/Event/ObjectRevertedEvent.php",
   "lib/Event/ObjectTransitionedEvent.php",
@@ -934,6 +935,7 @@
   "lib/Kernel/Contracts/Value/LockRunStep.php",
   "lib/Kernel/Contracts/Value/NamedIdentifier.php",
   "lib/Kernel/Contracts/Value/NewConversation.php",
+  "lib/Kernel/Contracts/Value/NoteAttribution.php",
   "lib/Kernel/Contracts/Value/NoteAuthor.php",
   "lib/Kernel/Contracts/Value/NoteDraft.php",
   "lib/Kernel/Contracts/Value/NoteEdit.php",
@@ -1314,10 +1316,10 @@
   "Core": 17793,
   "Files": 264,
   "Integrations": 2065,
-  "Kernel": 14194,
+  "Kernel": 14236,
   "Notifications": 888,
   "Platform": 0,
-  "Processes": 683,
+  "Processes": 685,
   "Search": 346
  },
  "kernel_files": [
@@ -1507,6 +1509,7 @@
   "lib/Event/ObjectDeletingEvent.php",
   "lib/Event/ObjectLockedEvent.php",
   "lib/Event/ObjectNoteAddedEvent.php",
+  "lib/Event/ObjectNoteChangedEvent.php",
   "lib/Event/ObjectReadStatePropertiesEvent.php",
   "lib/Event/ObjectRevertedEvent.php",
   "lib/Event/ObjectTransitionedEvent.php",
@@ -1942,6 +1945,7 @@
   "lib/Kernel/Contracts/Value/MagicMappingOptions.php",
   "lib/Kernel/Contracts/Value/NamedIdentifier.php",
   "lib/Kernel/Contracts/Value/NewConversation.php",
+  "lib/Kernel/Contracts/Value/NoteAttribution.php",
   "lib/Kernel/Contracts/Value/NoteAuthor.php",
   "lib/Kernel/Contracts/Value/NoteDraft.php",
   "lib/Kernel/Contracts/Value/NoteEdit.php",
@@ -2115,7 +2119,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16939,
- "total_loc": 585537,
- "violation_degree": 0.0019
+ "kernel_loc": 16981,
+ "total_loc": 585961,
+ "violation_degree": 0.0018
 }

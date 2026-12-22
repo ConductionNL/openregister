@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Service;
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\Value\NoteAttribution;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteSource;
@@ -79,6 +80,9 @@ final class NoteSyncFields {
 	/**
 	 * Write a source link onto a comment's metadata; nothing is written for none.
 	 *
+	 * The comment's current text is remembered as the text it is synced to, so a
+	 * later sync can tell whether it was edited here in between.
+	 *
 	 * @param IComment        $comment The comment.
 	 * @param NoteSource|null $source  The source link.
 	 *
@@ -93,6 +97,7 @@ final class NoteSyncFields {
 
 		$metaData = $this->metaDataOf(comment: $comment);
 		$metaData[self::SOURCE] = $source->toArray();
+		$metaData[NoteSyncOrder::SYNCED_TEXT] = (new NoteSyncOrder())->fingerprint(text: (string) $comment->getMessage());
 		$comment->setMetaData($metaData);
 	}//end link()
 
@@ -151,6 +156,28 @@ final class NoteSyncFields {
 	public function writtenBy(IComment $comment, ?string $userId): bool {
 		return $userId !== null && $comment->getActorType() === 'users' && $comment->getActorId() === $userId;
 	}//end writtenBy()
+
+	/**
+	 * File a comment under an actor; the shown name is kept for an external author only.
+	 *
+	 * @param IComment        $comment     The comment.
+	 * @param NoteAttribution $attribution The actor and its shown name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-adopting-a-note-can-set-its-author-req-syn-012
+	 */
+	public function attribute(IComment $comment, NoteAttribution $attribution): void {
+		$comment->setActor(trim($attribution->author->type), trim($attribution->author->id));
+		$metaData = $this->metaDataOf(comment: $comment);
+		unset($metaData[self::AUTHOR_NAME]);
+		$name = trim((string) $attribution->name);
+		if ($attribution->author->type === NoteAuthor::EXTERNAL && $name !== '') {
+			$metaData[self::AUTHOR_NAME] = $name;
+		}
+
+		$comment->setMetaData($metaData);
+	}//end attribute()
 
 	/**
 	 * A comment's metadata as a map.
