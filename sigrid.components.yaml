@@ -2157,7 +2157,7 @@ components:
       - ".*/lib/Search/FlowTaskEntries[.]php"
       - ".*/lib/Search/FlowTaskInboxQuery[.]php"
       - ".*/lib/Search/FlowTasksProvider[.]php"
-      - ".*/lib/Service/(ApprovalChainAnnotationInstaller|AutomationOutcome|AutomationRecordDraft|AutomationRecordService|AutomationRecordWriter|BulkActionRegistry|BulkActionRegistryInterface|CommentsCollectionCatalog|ContactMatchQuery|ContactMatchingMappers|ContactMatchingService|OperationsConsoleJobs|OperationsConsoleRules|OperationsRuns|ProcessesServiceBindings|ProcessesServiceRegistrar|RunningNumbers|SequenceScope|SequenceService|SequenceServiceInterface|StoredTask|TaskService|TaskVtodoDocument)[.]php"
+      - ".*/lib/Service/(ApprovalChainAnnotationInstaller|AutomationOutcome|AutomationRecordDraft|AutomationRecordService|AutomationRecordWriter|BulkActionRegistry|BulkActionRegistryInterface|CommentsCollectionCatalog|ContactMatchFormatter|ContactMatchQuery|ContactMatchingMappers|ContactMatchingService|OperationsConsoleJobs|OperationsConsoleRules|OperationsRuns|ProcessesServiceBindings|ProcessesServiceRegistrar|RunningNumbers|SequenceScope|SequenceService|SequenceServiceInterface|StoredTask|TaskService|TaskVtodoDocument)[.]php"
       - ".*/lib/Service/BulkJob/BulkJobActionCall[.]php"
       - ".*/lib/Service/BulkJob/BulkJobActions[.]php"
       - ".*/lib/Service/BulkJob/BulkJobControlInterface[.]php"

@@ -2359,6 +2359,7 @@ Service/Consumer/ResolvedConsumer.php,15,Service,Integrations,Integrations/Servi
 Service/Consumer/RsaJwsVerifier.php,65,Service,Integrations,Integrations/Service/Consumer/RsaJwsVerifier.php,0,,Integrations
 Service/ContactMatchQuery.php,66,Service,Work,Work/Service/ContactMatchQuery.php,0,,Processes
 Service/ContactMatchingService.php,388,Service,Work,Work/Service/ContactMatchingService.php,0,41,Processes
+Service/ContactMatchFormatter.php,70,Service,Work,Work/Service/ContactMatchFormatter.php,0,,Processes
 Service/ContactService.php,480,Service,Integrations,Integrations/Service/ContactService.php,2,,Integrations
 Service/ContentScanService.php,198,Service,Compliance,Compliance/Service/ContentScanService.php,58,,Compliance
 Service/ContractBindings.php,96,Service,Configuration,Configuration/Service/ContractBindings.php,0,,Configuration
