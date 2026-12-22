@@ -956,6 +956,9 @@ final class ListenerRegistrar {
 		// Webhook delivery on object, register and schema changes (Integrations registers it in this slot).
 		IntegrationsListenerRegistrar::webhookDelivery(context: $context);
 
+		// A brokered credential's stored secret goes with its object, by any delete route.
+		IntegrationsListenerRegistrar::credentialSecretPurge(context: $context);
+
 		// GraphQL subscription event listeners.
 		NotificationsListenerRegistrar::graphQlSubscriptions(context: $context);
 	}//end registerWebhookAndGraphQlListeners()
