@@ -158,7 +158,7 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
       - CON-2272 "Verzuim" is 17866;
       - CON-1702 is added because Ruben ruled the 2022 "corona" bookings sick leave.
       - VERLOF stays account-only (Ruben: VERLOF on CON-2272 is holiday leave).
-    - WP7 has the analysis and a draft. Package and overlay as two small PRs, with tests: CONDUCTION on CON-2272 is sick; on CON-1702 it is sick; on another issue it is not leave; VERLOF anywhere is holiday.
+    - WP7 has the analysis and a draft. Package and overlay as two small PRs (WP7: integriq `1655b54d0` + `0a1c5f9b2` on `wp7/integration-iq`; jira-migration `wp7/leave-account-issues` `8cc0ce4`, overlay ids 17866 and 16883). The time-entry path (`tempo-worklog-facts`, `tempo-worklog-entry-ids`) must use the SAME gate, or a CONDUCTION worklog off those issues is neither leave nor a time entry. Tests: CONDUCTION on CON-2272 is sick; on CON-1702 it is sick; on another issue it is not leave; VERLOF anywhere is holiday.
 
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
