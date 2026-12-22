@@ -547,3 +547,6 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - Goal 1: main red = PHPUnit (fixed by #5514, pending) + Quality Report (rolls up the same PHPUnit failure). No conflicting PRs.
 - Goal 4: pipelinq#5515 (feature/refactor-pipelinq-cc1-1222c -> feature/refactoring, non-draft): MailTransportService::loadOne/loadDefaultTransport (findTransport, findDefaultRows) and PaymentInstalments::parts (partOf); Marketing 381 + Quote 93 unit tests OK, mutants caught.
 - Left (lizard NLOC>25): ZgwApiClient::send/translateTransportError, WebChatService::start, QuoteSender::send, DemoJourneySeeder::remove, MailTransportService::sendOneDelivery. TIP: bootstrap ~/boot.php with stubs-first PSR-4 for OCA\OpenRegister (tests/Stubs then a clone of openregister/lib), phpunit 10.5 phar; never run git stash.
+
+## 2026-12-22T22:28:57Z jc-1 (sonnet, cov-pipelinq-n-z)
+- pipelinq#5516: RegisterSchemaPostureTest (ticket archival block, client/contact not translatable), 2 scenarios linked. Of 400 non-UI n-z scenarios most hit spec drift (activity text, pipeline translatable, SLA/report UI). Next: pos-* and product-service-catalog specs.
