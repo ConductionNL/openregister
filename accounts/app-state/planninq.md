@@ -217,3 +217,6 @@ Not started.
 
 ## 2026-12-22T15:09:12Z cb-5 (sonnet) app-planninq goal 4
 - Main f19c0830 ok, nothing conflicting. planninq#1725 (feature/sig-units-planninq-cb5-1222 -> feature/refactoring, non-draft): parseDuration table-driven, editPatch split (changedFields, peoplePatch). vitest 3841 OK, eslint clean. Left units: portfolioFinance (CCN 11), TimetableController::sessions, NotificationSwitchService::setAssigned, DependencyService::assertProjectMember, ApiPathAliases::withVersionedAliases, FlowController::forPortfolio, RiskEditDialog data.
+
+## 2026-12-22T16:19:09Z cb-5 (sonnet) app-planninq goal 4
+- planninq#1726 (feature/sig-units-planninq-cb5-1222b -> feature/refactoring, non-draft): DependencyService::assertProjectMember (refuse, findProject, userGroupIds) and ApiPathAliases::withVersionedAliases (insertPoint, aliasesFor) split; DependencyService*, golden and ApiPathAliases/OpenApi/ApiContract unit tests green, phpcs clean. Left units: portfolioFinance (CCN 11), TimetableController::sessions, NotificationSwitchService::setAssigned, FlowController::forPortfolio, RiskEditDialog data. Recipe: bash ~/st/bin/composer-cloud.sh ~/pq, then vendor/bin/phpunit -c phpunit-unit.xml <file>.

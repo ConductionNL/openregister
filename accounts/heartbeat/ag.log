@@ -1905,3 +1905,7 @@
 2026-12-22T15:50:09Z ag-5 start
 2026-12-22T15:56:30Z ag-6 start
 2026-12-22T16:03:47Z ag-7 start
+2026-12-22T16:17:03Z ag-6 end app-dossiq green:yes(no conflicts) scenarios:covered 2321->2307 perf:0 sig:0 (dossiq#10265)
+- 2026-12-22T16:17:03Z ag-6 run-end 31m reason:context-full lanes:app-dossiq
+2026-12-22T16:19:14Z ag-7 end or-phpmd-size size: 3 classes -> ok on #16491 (DeletedController TMM, ODataQueryTranslator EC, BaseImportRun EC); 3 pushes
+- 2026-12-22T16:19:14Z ag-7 run-end 20m (sandbox clock) reason:context-full lanes:or-phpmd-size
