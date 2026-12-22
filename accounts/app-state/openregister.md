@@ -2000,3 +2000,6 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - Remaining CONFLICTING: #16653 (WITHDRAWN, superseded), #16561 (promotion, coordinator's). Main CI on 93d2b1ed still pending, no completed red to fix.
 - Goal 2 list unchanged (needs spec/code decisions, see cc-8 notes).
 - 2026-12-22T20:11:42Z cb-8 or-phpmd-coupling: openregister#16615 closed unmerged, superseded by #16764 (combines it with two other main-green slices + current main). Its content (component rows, Flow unit splits, FlowImportReport, main-merge conflict resolved onto FlowImportDrafts) lives on in #16764.
+
+## 2026-12-22T20:19:28Z cc-6 (sonnet, app-openregister) goal 2 check, no code
+- Setup as cc-8 (composer-cloud, sqlite install) worked. Checked computed-fields and action-registry uncovered scenarios against code: NOT linkable, all spec drift. 'Nested cross-reference within depth limit': ComputedFieldHandler::buildTwigContext resolves references ONE level deep (docblock says so), no MAX_REF_DEPTH constant in lib/. 'SUM/AVG/empty collection' use `_ref_list`, which does not exist in lib/ (Twig aggregation not shipped; the JSON calculation engine has its own aggregate operator). action-registry 'Tenant isolation for actions': no ActionMapper in lib/Db. Each needs a decision (amend spec to shipped, or build), not a test.
