@@ -318,6 +318,36 @@ class ObjectWriteNodeSyncTest extends TestCase {
 		self::assertSame('created', $out[0]['json']['_write']['outcome']);
 	}//end testSimulateSkipsValidationWhenTheRealSaveWouldNot()
 
+	public function testSimulateRefusesACreateInAStateANewObjectMayNotStartIn(): void {
+		$this->schema->setConfiguration(['x-openregister-lifecycle' => ['field' => 'status', 'initial' => 'open', 'createStates' => ['draft']]]);
+		$this->table = ['u-1' => ['sourceId' => 'AQ-1', 'status' => 'open']];
+		$items = [
+			FlowItems::item(json: ['key' => 'AQ-1', 'status' => 'closed']),
+			FlowItems::item(json: ['key' => 'AQ-2', 'status' => 'closed']),
+			FlowItems::item(json: ['key' => 'AQ-3', 'status' => 'draft']),
+			FlowItems::item(json: ['key' => 'AQ-4']),
+		];
+		$config = $this->config(['fields' => ['sourceId' => '{{key}}', 'status' => '{{status}}'], 'itemOutcomes' => true]);
+
+		$out = $this->node()->simulate(new FlowNodeCall(items: $items, config: $config, context: ['runAs' => 'alice']));
+
+		self::assertSame(['updated', 'failed', 'created', 'created'], array_map(static fn (array $item): string => $item['json']['_write']['outcome'], $out));
+		self::assertSame('A new object starts in "open"; "closed" cannot be set when it is created.', $out[1]['json']['_write']['error']);
+	}//end testSimulateRefusesACreateInAStateANewObjectMayNotStartIn()
+
+	public function testSimulateLetsAnImportOrADynamicInitialStartAnywhere(): void {
+		$items = [FlowItems::item(json: ['key' => 'AQ-9', 'status' => 'closed'])];
+		$config = $this->config(['fields' => ['sourceId' => '{{key}}', 'status' => '{{status}}']]);
+
+		$this->schema->setConfiguration(['x-openregister-lifecycle' => ['field' => 'status', 'initial' => 'open']]);
+		$imported = $this->node()->simulate(new FlowNodeCall(items: $items, config: $config + ['lifecycle' => 'import'], context: ['runAs' => 'alice']));
+		$this->schema->setConfiguration(['x-openregister-lifecycle' => ['field' => 'status', 'initial' => '@ref.caseType.initialStatus']]);
+		$dynamic = $this->node()->simulate(new FlowNodeCall(items: $items, config: $config, context: ['runAs' => 'alice']));
+
+		self::assertSame('created', $imported[0]['json']['_write']['outcome']);
+		self::assertSame('created', $dynamic[0]['json']['_write']['outcome']);
+	}//end testSimulateLetsAnImportOrADynamicInitialStartAnywhere()
+
 	public function testSimulateReportsAnItemThatWouldFail(): void {
 		$out = $this->node()->simulate(new FlowNodeCall(
 			items: [FlowItems::item(json: ['key' => 'AQ-404'])],

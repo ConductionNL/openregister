@@ -103,6 +103,10 @@ A dry run's simulated create or update SHALL be validated as the real save valid
 schema has hard validation, the data the save would store (the payload, merged over the matched object
 unless the step replaces) is checked against the schema. A write the real save would refuse SHALL be
 reported as `failed` with the validation message, never as would-create or would-update.
+A simulated create that sets the lifecycle field to a state a new object may not start in (not the
+declared static `initial`, not one of `createStates`) SHALL likewise be `failed`, with the message the
+real create gives, unless the step imports lifecycle states. A dynamic `initial` is resolved only by the
+real write and is not judged here.
 
 #### Scenario: a would-create that breaks the schema is a failed item
 
@@ -110,3 +114,10 @@ reported as `failed` with the validation message, never as would-create or would
 - **WHEN** the step runs in a dry run
 - **THEN** the item's `_write.outcome` is `failed` and its `error` holds the validation message
 - @e2e exclude engine-internal simulation; PHPUnit ObjectWriteSimulatedValidationTest
+
+#### Scenario: a would-create in a state a new object may not start in is a failed item
+
+- **GIVEN** a lifecycle with `initial: open` and `createStates: [draft]`, and a step without `lifecycle: import`
+- **WHEN** a dry run would create an object with `status: closed`
+- **THEN** the item is `failed` with `A new object starts in "open"; "closed" cannot be set when it is created.`
+- @e2e exclude engine-internal simulation; PHPUnit ObjectWriteNodeSyncTest::testSimulateRefusesACreateInAStateANewObjectMayNotStartIn
