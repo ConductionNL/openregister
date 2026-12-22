@@ -125,10 +125,10 @@ abstract class AbstractTextExtractionJob extends QueuedJob {
 		$startTime = microtime(true);
 		try {
 			$this->extract(id: $id);
-			$elapsed = round((microtime(true) - $startTime) * 1000, 2);
+			$elapsed = round((microtime(true) - $startTime) * 1000.0, 2);
 			$this->logger->info(message: $this->prefix() . 'Text extraction completed successfully', context: [...$where, 'processing_time_ms' => $elapsed]);
 		} catch (\Exception $e) {
-			$elapsed = round((microtime(true) - $startTime) * 1000, 2);
+			$elapsed = round((microtime(true) - $startTime) * 1000.0, 2);
 			$failure = ['error' => $e->getMessage(), 'trace' => $e->getTraceAsString(), 'processing_time_ms' => $elapsed];
 			$this->logger->error(message: $this->prefix() . 'Exception during text extraction', context: [...$where, ...$failure]);
 		}

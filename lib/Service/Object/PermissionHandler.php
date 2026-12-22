@@ -602,12 +602,9 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @return bool True when permitted
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
-	 * design.
 	 */
 	private function permits(PermissionAsk $ask, bool $_rbac): bool {
-		if ($_rbac === false || SystemOperationContext::isActive() === true) {
+		if ($_rbac === false || (new SystemOperationContext())->isActive() === true) {
 			return true;
 		}
 
@@ -1521,7 +1518,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 					'line' => __LINE__,
 					'schemaId' => $check->schema->getId(),
 					'principal' => $principal,
-					'organisation' => OrganisationContext::current(),
+					'organisation' => (new OrganisationContext())->current(),
 				]
 			);
 		}
@@ -3321,14 +3318,13 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @return bool True when objects of other organisations are dropped.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the caller's posture, passed through.
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
 	private function organisationCheckApplies(bool $multitenancy, ?string $activeOrganisation): bool {
-		if (OrganisationContext::multitenancy(requested: $multitenancy) === false) {
+		if ((new OrganisationContext())->multitenancy(requested: $multitenancy) === false) {
 			return false;
 		}
 
-		return $activeOrganisation !== null || OrganisationContext::isActive() === true;
+		return $activeOrganisation !== null || (new OrganisationContext())->isActive() === true;
 	}//end organisationCheckApplies()
 
 	/**
@@ -3730,7 +3726,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @param array|null $authorization The schema's authorization array
 	 * @param string $action The CRUD action to check
 	 *
-	 * @return array Array of group IDs that have permission, or empty array if all groups have permission
+	 * @return array<int, mixed> Array of group IDs that have permission, or empty array if all groups have permission
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
@@ -3773,7 +3769,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @param ObjectEntity $object The object whose authorised readers are requested.
 	 *
-	 * @return array<string> Deduplicated list of user IDs, or empty array when the
+	 * @return array<int, string> Deduplicated list of user IDs, or empty array when the
 	 *                       object is publicly readable (no restriction) or the schema
 	 *                       cannot be resolved.
 	 *
@@ -4111,7 +4107,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *                                  column (when non-empty) overrides
 	 *                                  schema/register rules action-by-action.
 	 *
-	 * @return array|null The effective authorization array, or null if none configured.
+	 * @return array<string, mixed>|null The effective authorization array, or null if none configured.
 	 *
 	 * Returns null when NO authorization is configured anywhere in the cascade
 	 * (callers treat that as open). It THROWS when the cascade could not be

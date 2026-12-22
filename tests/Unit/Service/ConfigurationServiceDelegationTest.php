@@ -55,6 +55,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Configuration\SchemaImportOptions
  * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationFileImport::class)]
 class ConfigurationServiceDelegationTest extends TestCase {
 
 	/** @var IAppManager&MockObject */
@@ -158,6 +159,8 @@ class ConfigurationServiceDelegationTest extends TestCase {
 	/**
 	 * Without the connector app there is no connector, and export passes none.
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-configuration-through-the-facade
+	 *
 	 * @return void
 	 */
 	public function testExportWithoutTheConnectorPassesNone(): void {
@@ -189,6 +192,8 @@ class ConfigurationServiceDelegationTest extends TestCase {
 	 *
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-configuration-through-the-facade
 	 *
 	 * @return void
 	 */
@@ -241,6 +246,8 @@ class ConfigurationServiceDelegationTest extends TestCase {
 	/**
 	 * Upload, file-path import, preview and the cache handler are straight delegations.
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-upload-resolution-accepts-file-url-or-inline-json
+	 *
 	 * @return void
 	 */
 	public function testStraightDelegations(): void {
@@ -263,6 +270,8 @@ class ConfigurationServiceDelegationTest extends TestCase {
 	/**
 	 * An app import runs inside a system-operation scope.
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-app-imports-its-bundled-configuration-through-the-facade
+	 *
 	 * @return void
 	 */
 	public function testAnAppImportRunsAsASystemOperation(): void {
@@ -271,14 +280,14 @@ class ConfigurationServiceDelegationTest extends TestCase {
 			->with(new \OCA\OpenRegister\Service\Configuration\AppImport('app', ['x' => 1], '3.0', false))
 			->willReturnCallback(
 				static function () use (&$scoped): array {
-					$scoped = SystemOperationContext::isActive();
+					$scoped = (new SystemOperationContext())->isActive();
 					return ['c' => 3];
 				}
 			);
 
 		self::assertSame(['c' => 3], $this->service()->importFromApp('app', ['x' => 1], '3.0'));
 		self::assertTrue($scoped);
-		self::assertFalse(SystemOperationContext::isActive());
+		self::assertFalse((new SystemOperationContext())->isActive());
 	}//end testAnAppImportRunsAsASystemOperation()
 
 	/**

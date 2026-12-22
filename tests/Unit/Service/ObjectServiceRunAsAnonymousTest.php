@@ -87,21 +87,21 @@ class ObjectServiceRunAsAnonymousTest extends TestCase {
 		$inside = null;
 		$this->service->runAsAnonymous(
 			function () use (&$inside): void {
-				$inside = AnonymousEvaluationContext::isActive();
+				$inside = (new AnonymousEvaluationContext())->isActive();
 			}
 		);
 		$this->assertTrue($inside);
-		$this->assertFalse(AnonymousEvaluationContext::isActive());
+		$this->assertFalse((new AnonymousEvaluationContext())->isActive());
 	}//end testTheAnonymousScopeIsOpenInsideAndClosedAfter()
 
 
 	public function testSystemTrustIsWithheldInsideTheScope(): void {
 		$inside = null;
-		SystemOperationContext::run(
+		(new SystemOperationContext())->run(
 			function () use (&$inside): void {
 				$this->service->runAsAnonymous(
 					function () use (&$inside): void {
-						$inside = SystemOperationContext::isActive();
+						$inside = (new SystemOperationContext())->isActive();
 					}
 				);
 			}
@@ -136,7 +136,7 @@ class ObjectServiceRunAsAnonymousTest extends TestCase {
 			$this->assertSame('the read failed', $e->getMessage());
 		}
 		$this->assertSame('bob', $this->current?->getUID(), 'the subject must be restored on a throw');
-		$this->assertFalse(AnonymousEvaluationContext::isActive(), 'the scope must be released on a throw');
+		$this->assertFalse((new AnonymousEvaluationContext())->isActive(), 'the scope must be released on a throw');
 	}//end testTheSubjectAndScopeAreRestoredWhenTheCallableThrows()
 
 

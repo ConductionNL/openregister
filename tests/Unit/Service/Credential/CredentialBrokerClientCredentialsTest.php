@@ -62,6 +62,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Credential\OutsideCustody
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmissionRequest::class)]
 class CredentialBrokerClientCredentialsTest extends TestCase {
 	/** @var array<int, array{method: string, url: string, options: array<string, mixed>}> Every proxied call. */
 	private array $calls = [];
@@ -136,6 +137,9 @@ class CredentialBrokerClientCredentialsTest extends TestCase {
 		$broker->request(credentialId: 'cred-1', appId: 'dossiq', method: 'GET', path: '/haalcentraal/api/brp/personen');
 	}
 
+	/**
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-cached-token-the-provider-refuses-is-replaced-once
+	 */
 	public function testACachedTokenTheProviderRefusesIsReplacedOnce(): void {
 		$this->cachedToken = true;
 		$this->statuses    = [401, 200];
@@ -160,6 +164,9 @@ class CredentialBrokerClientCredentialsTest extends TestCase {
 		$this->assertCount(1, $this->exchanges);
 	}
 
+	/**
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-client-credentials-provider-exchanges-its-secret-for-a-token-before-the-call
+	 */
 	public function testTheClientSecretIsNeverResolvedAppSide(): void {
 		$broker = $this->makeBroker(credData: $this->credential());
 

@@ -138,7 +138,7 @@ class FlowRunVersionPin implements FlowRunVersionPinInterface {
 			return $this->container->get(FlowDefinitionPin::class)->graphFor($version->getDefinitionHash());
 		} catch (Throwable $e) {
 			$this->logger->error(
-				message: '[FlowRunVersionPin] Could not read the definition of version ' . $version->getVersion()
+				message: '[FlowRunVersionPin] Could not read the definition of version ' . (string) $version->getVersion()
 					. ' of flow "' . $version->getFlowUuid() . '": ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
@@ -160,7 +160,7 @@ class FlowRunVersionPin implements FlowRunVersionPinInterface {
 	 * @param string $trigger What caused the dispatch, for the log.
 	 *
 	 * @return FlowVersion|null The published version, guaranteed sound; null for
-	 *                          an interactive test run of an unpublished flow.
+	 *                          an interactive test run, which runs the draft.
 	 *
 	 * @throws FlowLifecycleRefused When a non-test dispatch has no published version.
 	 * @throws FlowDeadEnd          When that version has a node a token cannot leave.
@@ -168,9 +168,10 @@ class FlowRunVersionPin implements FlowRunVersionPinInterface {
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
 	public function requirePublishedAndSound(string $flowId, string $trigger): ?FlowVersion {
-		$version = $this->publishedVersionOf(flowId: $flowId);
-
-		if ($version === null && $trigger === self::TRIGGER_TEST) {
+		// A test run (and a dry run, which is one) runs the draft its author is
+		// editing, published version or not: testing the published graph would
+		// test something other than what is about to be published.
+		if ($trigger === self::TRIGGER_TEST) {
 			// Unpinned, deliberately, and this is the ONLY way a run is. The
 			// caller hands the draft document straight to the engine and
 			// `FlowPublishedGraph::overlayOnto()` passes an unpinned run's
@@ -186,6 +187,7 @@ class FlowRunVersionPin implements FlowRunVersionPinInterface {
 			return null;
 		}
 
+		$version = $this->publishedVersionOf(flowId: $flowId);
 		if ($version === null) {
 			$this->refuseUnpublished(flowId: $flowId, trigger: $trigger);
 		}

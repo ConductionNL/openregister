@@ -32,17 +32,22 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\FlowWebhookControllerServices;
 use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Service\Flow\FlowCredentialIdentity;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowWebhookRequest;
 use OCA\OpenRegister\Service\Flow\FlowWebhookResponse;
 use OCA\OpenRegister\Service\Flow\IncomingRequestParts;
+use OCA\OpenRegister\Service\Flow\WebhookCall;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode;
 use OCA\OpenRegister\Service\Flow\Nodes\WebhookAuthentication;
+use OCA\OpenRegister\Service\Flow\Nodes\WebhookChallenge;
+use OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
+use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use Throwable;
@@ -76,11 +81,11 @@ class FlowWebhookController extends Controller {
 	public const SIGNATURE_HEADER = 'X-OpenRegister-Signature';
 
 	/**
-	 * The delivery id header.
+	 * The delivery id header read when a trigger declares no `deliveryId` rule.
 	 *
 	 * @var string
 	 */
-	public const DELIVERY_HEADER = 'X-Delivery-Id';
+	public const DELIVERY_HEADER = WebhookTriggerOptions::DEFAULT_DELIVERY_HEADER;
 
 	/**
 	 * The scope delivery ids are remembered under in the durable store.
@@ -122,8 +127,8 @@ class FlowWebhookController extends Controller {
 	 * @param string $token The address token.
 	 * @param string $path  What follows the token in the address, bound as `request.path`.
 	 *
-	 * @return JSONResponse 202 with `runId`; 401 for a missing or wrong shared secret; 404 for anything else
-	 *                      refused; 413 for an oversize body; 400 for a body that is not JSON.
+	 * @return JSONResponse 202 with `runId`; 401 for a missing or wrong shared secret or profile signature; 404 for
+	 *                      anything else refused; 413 for an oversize body; 400 for a body that is not JSON.
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
 	 */
@@ -146,18 +151,59 @@ class FlowWebhookController extends Controller {
 			return new JSONResponse(['error' => 'The body must be JSON.'], Http::STATUS_BAD_REQUEST);
 		}
 
+		$config = (array)($admitted['node']['config'] ?? []);
 		$queued = $this->queue(
 			trigger: $admitted['trigger'],
 			token: $token,
 			input: $input,
-			bound: $this->boundRequest(path: $path, input: $input)
+			call: [
+				'request' => $this->boundRequest(path: $path, input: $input),
+				'delivery' => WebhookTriggerOptions::deliveryIdOf(config: $config, call: ['headers' => $this->headers(), 'body' => $input]),
+			]
 		);
 		if (($queued instanceof FlowRun) === false) {
 			return $queued;
 		}
 
-		return $this->respond(config: (array)($admitted['node']['config'] ?? []), run: $queued);
+		return $this->respond(config: $config, run: $queued);
 	}//end receive()
+
+	/**
+	 * Answer a GET that checks the address, when the trigger declares a challenge.
+	 *
+	 * Starts no run. The value is echoed only when it whole-matches the trigger's pattern.
+	 *
+	 * @param string $token The address token.
+	 * @param string $path  What follows the token in the address; ignored.
+	 *
+	 * @return DataDisplayResponse|JSONResponse 200 with the value as plain text; 404 for anything else.
+	 *
+	 * @spec openspec/changes/credential-broker-webhook-verification/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-answers-a-get-challenge-and-reads-its-delivery-id-where-the-caller-puts-it
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $path is bound by the route that carries a path after the token.
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	public function challenge(string $token, string $path=''): DataDisplayResponse|JSONResponse {
+		$trigger = $this->services->targets->secrets->find(token: $token);
+		$live    = null;
+		if ($trigger !== null) {
+			$live = $this->liveNode(trigger: $trigger, token: $token);
+		}
+
+		$answer = null;
+		if ($live !== null) {
+			$parts  = ($this->services->call->parts ?? new IncomingRequestParts());
+			$answer = WebhookChallenge::answer(config: (array)($live['node']['config'] ?? []), query: $parts->query());
+		}
+
+		if ($answer === null) {
+			return self::notFound();
+		}
+
+		return new DataDisplayResponse($answer, Http::STATUS_OK, ['Content-Type' => 'text/plain; charset=utf-8']);
+	}//end challenge()
 
 	/**
 	 * Whether a non-empty body failed the json_decode() just made of it.
@@ -176,7 +222,7 @@ class FlowWebhookController extends Controller {
 	 * @param string $token The address token.
 	 * @param string $raw   The raw body.
 	 *
-	 * @return JSONResponse|array{trigger: array{flow: string, node: string, secret: string}, node: array<string, mixed>}
+	 * @return JSONResponse|array{trigger: array{flow: string, node: string, secret: string}, node: array<string, mixed>, identity: string}
 	 */
 	private function admitted(string $token, string $raw): JSONResponse|array {
 		$trigger = $this->services->targets->secrets->find(token: $token);
@@ -184,12 +230,12 @@ class FlowWebhookController extends Controller {
 			return self::notFound();
 		}
 
-		$node = $this->liveNode(trigger: $trigger, token: $token);
-		if ($node === null) {
+		$live = $this->liveNode(trigger: $trigger, token: $token);
+		if ($live === null) {
 			return self::notFound();
 		}
 
-		$target  = ['trigger' => $trigger, 'node' => $node];
+		$target  = ['trigger' => $trigger] + $live;
 		$refusal = $this->refusal(target: $target, raw: $raw);
 		if ($refusal !== null) {
 			return $refusal;
@@ -232,15 +278,16 @@ class FlowWebhookController extends Controller {
 	/**
 	 * Queue the run, or answer the run a repeated delivery already started.
 	 *
-	 * @param array{flow: string, node: string, secret: string} $trigger The trigger.
-	 * @param string                                            $token   The address token.
-	 * @param mixed                                             $input   The parsed body.
-	 * @param array<string, mixed>                              $bound   The call, as `context.request` carries it.
+	 * @param array{flow: string, node: string, secret: string}                 $trigger The trigger.
+	 * @param string                                                            $token   The address token.
+	 * @param mixed                                                             $input   The parsed body.
+	 * @param array{request: array<string, mixed>, delivery: string}            $call    The call as `context.request` carries it,
+	 *                                                                                   and its delivery id (empty when none).
 	 *
 	 * @return JSONResponse|FlowRun The queued run, or the answer when nothing new was queued.
 	 */
-	private function queue(array $trigger, string $token, mixed $input, array $bound): JSONResponse|FlowRun {
-		$delivery = trim((string)$this->request->getHeader(self::DELIVERY_HEADER));
+	private function queue(array $trigger, string $token, mixed $input, array $call): JSONResponse|FlowRun {
+		$delivery    = $call['delivery'];
 		$deliveryKey = md5($token . '|' . $delivery);
 		if ($delivery !== '') {
 			$seen = $this->seenDelivery(token: $token, deliveryKey: $deliveryKey);
@@ -253,7 +300,7 @@ class FlowWebhookController extends Controller {
 			flowId: $trigger['flow'],
 			context: [
 				'payload' => $input,
-				FlowWebhookRequest::KEY => $bound,
+				FlowWebhookRequest::KEY => $call['request'],
 				'webhook' => ['nodeId' => $trigger['node'], 'deliveryId' => $delivery],
 			]
 		);
@@ -427,7 +474,7 @@ class FlowWebhookController extends Controller {
 	 * @return JSONResponse
 	 */
 	private static function rendered(array $answer): JSONResponse {
-		$json = new JSONResponse($answer['body'], $answer['status']);
+		$json = new JSONResponse(self::jsonBody(body: $answer['body']), $answer['status']);
 		foreach ($answer['headers'] as $name => $value) {
 			$json->addHeader($name, $value);
 		}
@@ -436,12 +483,35 @@ class FlowWebhookController extends Controller {
 	}//end rendered()
 
 	/**
+	 * A rendered body as a value JSONResponse encodes the same way.
+	 *
+	 * An expression yields JSON values; any other object is encoded as its
+	 * public properties, which is what json_encode() makes of it, and a
+	 * resource has no JSON form.
+	 *
+	 * @param mixed $body The rendered body.
+	 *
+	 * @return array<array-key, mixed>|string|int|float|bool|\stdClass|\JsonSerializable|null
+	 */
+	private static function jsonBody(mixed $body): array|string|int|float|bool|\stdClass|\JsonSerializable|null {
+		return match (true) {
+			$body === null, is_scalar($body) === true, is_array($body) === true => $body,
+			$body instanceof \stdClass, $body instanceof \JsonSerializable => $body,
+			is_object($body) === true => get_object_vars($body),
+			default => null,
+		};
+	}//end jsonBody()
+
+	/**
 	 * Whether the flow is enabled and still carries this trigger with this token.
 	 *
 	 * @param array{flow: string, node: string, secret: string} $trigger The trigger: its flow and node.
 	 * @param string                                            $token   The address token.
 	 *
-	 * @return array<string, mixed>|null The trigger node, or null when it is not live.
+	 * @return array{node: array<string, mixed>, identity: string}|null The trigger node and the identity the flow's
+	 *                                                                  credentials resolve as, or null when it is not live.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `FlowCredentialIdentity::resolve()` is a named constructor.
 	 */
 	private function liveNode(array $trigger, string $token): ?array {
 		$nodeId = $trigger['node'];
@@ -455,7 +525,14 @@ class FlowWebhookController extends Controller {
 			return null;
 		}
 
-		return self::nodeWith(nodes: ($flow->getNodes() ?? []), want: ['id' => $nodeId, 'token' => $token]);
+		$node = self::nodeWith(nodes: ($flow->getNodes() ?? []), want: ['id' => $nodeId, 'token' => $token]);
+		if ($node === null) {
+			return null;
+		}
+
+		$runAs = trim((string)($node['config']['runAs'] ?? ''));
+
+		return ['node' => $node, 'identity' => (string)FlowCredentialIdentity::resolve(flow: $flow, runAs: $runAs)];
 	}//end liveNode()
 
 	/**
@@ -496,11 +573,14 @@ class FlowWebhookController extends Controller {
 	 *
 	 * Fails closed: a method the trigger does not know refuses, and `none` passes
 	 * only when the trigger declares it. A bad signature answers the same 404 as an
-	 * unknown address, as it always has; a missing or wrong shared secret answers 401.
+	 * unknown address, as it always has; a missing or wrong shared secret, or a call
+	 * that fails the trigger's verification profile, answers 401.
 	 *
-	 * @param array{trigger: array{flow: string, node: string, secret: string}, node: array<string, mixed>} $target The trigger, whose secret
-	 *                                                                                                            is checked, and its live node,
-	 *                                                                                                            whose config declares the check.
+	 * @param array{trigger: array{flow: string, node: string, secret: string}, node: array<string, mixed>, identity: string} $target The trigger,
+	 *                                                                                                            whose secret is checked, its
+	 *                                                                                                            live node, whose config
+	 *                                                                                                            declares the check, and the
+	 *                                                                                                            flow's credential identity.
 	 * @param string                                                                                         $raw    The raw body.
 	 *
 	 * @return JSONResponse|null
@@ -509,21 +589,51 @@ class FlowWebhookController extends Controller {
 	 */
 	private function refusal(array $target, string $raw): ?JSONResponse {
 		$secret = $target['trigger']['secret'];
-		$method = WebhookAuthentication::of(config: (array)($target['node']['config'] ?? []));
-		if ($method === TriggerWebhookNode::AUTH_NONE) {
+		$config = (array)($target['node']['config'] ?? []);
+
+		return match (WebhookAuthentication::of(config: $config)) {
+			TriggerWebhookNode::AUTH_NONE => null,
+			TriggerWebhookNode::AUTH_SECRET => $this->secretRefusal(secret: $secret),
+			TriggerWebhookNode::AUTH_SIGNATURE => $this->signatureRefusal(secret: $secret, raw: $raw),
+			TriggerWebhookNode::AUTH_PROFILE => $this->profileRefusal(
+				config: $config,
+				call: new WebhookCall(raw: $raw, headers: $this->headers(), actingUserId: $target['identity'])
+			),
+			default => self::notFound(),
+		};
+	}//end refusal()
+
+	/**
+	 * The 401 for a call that fails the trigger's verification profile, or null when it passes.
+	 *
+	 * No verifier, a malformed profile, no credential identity and every broker refusal refuse.
+	 *
+	 * @param array<string, mixed> $config The trigger node's config.
+	 * @param WebhookCall          $call   The call and the flow's credential identity.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/credential-broker-webhook-verification/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-verifies-a-signature-by-a-profile
+	 */
+	private function profileRefusal(array $config, WebhookCall $call): ?JSONResponse {
+		$verifier = $this->services->targets->verifier;
+		if ($verifier !== null && $verifier->admits(config: $config, call: $call) === true) {
 			return null;
 		}
 
-		if ($method === TriggerWebhookNode::AUTH_SECRET) {
-			return $this->secretRefusal(secret: $secret);
-		}
+		return new JSONResponse(['error' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
+	}//end profileRefusal()
 
-		if ($method === TriggerWebhookNode::AUTH_SIGNATURE) {
-			return $this->signatureRefusal(secret: $secret, raw: $raw);
-		}
+	/**
+	 * The call's headers, names lower-cased.
+	 *
+	 * @return array<string, string>
+	 */
+	private function headers(): array {
+		$parts = ($this->services->call->parts ?? new IncomingRequestParts());
 
-		return self::notFound();
-	}//end refusal()
+		return $parts->headers();
+	}//end headers()
 
 	/**
 	 * The 404 for a call whose body does not carry the trigger's signature, or null when it does.

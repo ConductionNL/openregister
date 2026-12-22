@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerFactory
+ * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerAnchors
  * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct
  * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerScope
  * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerValues
@@ -254,6 +255,9 @@ class FlowTimerFactoryTest extends TestCase {
 		self::assertSame($outcome, $timer->getOnExpiry());
 	}//end testAWettelijkExpiryTimerKeepsItsOutcome()
 
+	/**
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#requirement-a-task-declares-its-timeout-and-reject-behaviour-in-one-vocabulary
+	 */
 	public function testAnOutcomeOutsideTheVocabularyIsRefused(): void {
 		$this->expectException(FlowTimerValidationException::class);
 		$this->expectExceptionMessage("onExpiry 'close' is refused: use skip, error, dead_letter or transition:<action>.");

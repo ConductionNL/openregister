@@ -41,7 +41,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Case;
 
 use OCA\OpenRegister\Db\CaseItem;
-use OCA\OpenRegister\Db\CaseItemAudit;
 use OCA\OpenRegister\Exception\CaseCascadeBoundException;
 use Throwable;
 
@@ -80,6 +79,13 @@ class CasePlanCascade {
 	private readonly CasePlanStore $store;
 
 	/**
+	 * Creates the next realisation of completed repeating items.
+	 *
+	 * @var CaseRepetition
+	 */
+	private readonly CaseRepetition $repetition;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CasePlanStateMachine $machine The one transition path, and through its store the plan-item
@@ -91,6 +97,7 @@ class CasePlanCascade {
 		private readonly CaseCascadeReaders $readers,
 	) {
 		$this->store = $machine->store();
+		$this->repetition = new CaseRepetition(machine: $machine);
 	}//end __construct()
 
 	/**
@@ -296,7 +303,7 @@ class CasePlanCascade {
 		$changed += $this->drive(tree: $tree, stepFor: fn (CaseItem $row): ?CaseCascadeStep => self::enabledStep(row: $row, state: $state));
 		$changed += $this->drive(tree: $tree, stepFor: fn (CaseItem $row): ?CaseCascadeStep => self::stageStep(row: $row, tree: $tree));
 
-		return $changed + $this->repeat(tree: $tree);
+		return $changed + $this->repetition->repeat(tree: $tree);
 	}//end applyRules()
 
 	/**
@@ -476,158 +483,4 @@ class CasePlanCascade {
 
 		return CaseCascadeStep::stageCompletes(stage: $row);
 	}//end stageStep()
-
-	/**
-	 * A completed repeating row whose rule is not exhausted grows its next
-	 * realisation: a new row of the same key, `realisation_count` + 1, in
-	 * `available`. ONE plan item, N realisations, each its own row.
-	 *
-	 * @param CasePlanTree $tree The plan.
-	 *
-	 * @return int Rows created.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-stages-nest-and-complete-by-a-written-rule
-	 */
-	private function repeat(CasePlanTree $tree): int {
-		$count = 0;
-		foreach ($tree->all() as $row) {
-			if ($row->getState() !== CaseItem::STATE_COMPLETED || $tree->repetitionExhausted(item: $row) === true) {
-				continue;
-			}
-
-			if (self::nextRealisationExists(row: $row, tree: $tree) === false) {
-				$this->createNextRealisation(previous: $row);
-				$count++;
-			}
-		}
-
-		return $count;
-	}//end repeat()
-
-	/**
-	 * Whether the row's next realisation already exists.
-	 *
-	 * @param CaseItem $row The completed row.
-	 * @param CasePlanTree $tree The plan.
-	 *
-	 * @return bool True when a row of the same key carries the next count.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-stages-nest-and-complete-by-a-written-rule
-	 */
-	private static function nextRealisationExists(CaseItem $row, CasePlanTree $tree): bool {
-		$next = (int)$row->getRealisationCount() + 1;
-		foreach ($tree->rowsForKey(key: (string)$row->getItemKey()) as $sibling) {
-			if ((int)$sibling->getRealisationCount() === $next) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end nextRealisationExists()
-
-	/**
-	 * Insert the next realisation row and record its creation.
-	 *
-	 * @param CaseItem $previous The completed row.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-stages-nest-and-complete-by-a-written-rule
-	 */
-	private function createNextRealisation(CaseItem $previous): void {
-		$clone = self::nextRealisation(previous: $previous, count: (int)$previous->getRealisationCount() + 1);
-		$inserted = $this->store->items->insert($clone);
-		$why = new CaseTransitionCause(cause: CaseItemAudit::CAUSE_REALISATION, causeRef: (string)$previous->getUuid(), actor: null, reason: null);
-		$this->machine->recordCreationOf(item: $inserted, why: $why);
-	}//end createNextRealisation()
-
-	/**
-	 * The next realisation row of a repeating item: same definition, fresh
-	 * lifecycle.
-	 *
-	 * @param CaseItem $previous The completed row.
-	 * @param int $count The next realisation number.
-	 *
-	 * @return CaseItem The unsaved row.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-stages-nest-and-complete-by-a-written-rule
-	 */
-	private static function nextRealisation(CaseItem $previous, int $count): CaseItem {
-		$clone = new CaseItem();
-		self::copyPlacement(previous: $previous, clone: $clone);
-		$clone->setState(CaseItem::STATE_AVAILABLE);
-		$clone->setIsTerminal(false);
-		self::copyRules(previous: $previous, clone: $clone);
-		$clone->setRealisationCount($count);
-		self::copyAssignment(previous: $previous, clone: $clone);
-
-		return $clone;
-	}//end nextRealisation()
-
-	/**
-	 * Copy what the row is and where it sits in the plan.
-	 *
-	 * @param CaseItem $previous The completed row.
-	 * @param CaseItem $clone The new row.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-stages-nest-and-complete-by-a-written-rule
-	 */
-	private static function copyPlacement(CaseItem $previous, CaseItem $clone): void {
-		$clone->setItemKey($previous->getItemKey());
-		$clone->setName($previous->getName());
-		$clone->setDescription($previous->getDescription());
-		$clone->setObjectUuid($previous->getObjectUuid());
-		$clone->setRegisterId($previous->getRegisterId());
-		$clone->setSchemaId($previous->getSchemaId());
-		$clone->setFlowUuid($previous->getFlowUuid());
-		$clone->setFlowVersion($previous->getFlowVersion());
-		$clone->setDefinitionItemKey($previous->getDefinitionItemKey());
-		$clone->setOrigin($previous->getOrigin());
-		$clone->setParentItemId($previous->getParentItemId());
-		$clone->setPlanItemType($previous->getPlanItemType());
-		$clone->setPosition($previous->getPosition());
-	}//end copyPlacement()
-
-	/**
-	 * Copy the row's criteria and repetition rule.
-	 *
-	 * @param CaseItem $previous The completed row.
-	 * @param CaseItem $clone The new row.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-stages-nest-and-complete-by-a-written-rule
-	 */
-	private static function copyRules(CaseItem $previous, CaseItem $clone): void {
-		$clone->setEntryCriteria($previous->getEntryCriteria());
-		$clone->setExitCriteria($previous->getExitCriteria());
-		$clone->setRequired($previous->getRequired());
-		$clone->setDiscretionary($previous->getDiscretionary());
-		$clone->setRepetition($previous->getRepetition());
-	}//end copyRules()
-
-	/**
-	 * Copy who may act on the row, its deadlines, settings and creator.
-	 *
-	 * @param CaseItem $previous The completed row.
-	 * @param CaseItem $clone The new row.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-stages-nest-and-complete-by-a-written-rule
-	 */
-	private static function copyAssignment(CaseItem $previous, CaseItem $clone): void {
-		$clone->setAuthorizationRules($previous->getAuthorizationRules());
-		$clone->setCandidateUsers($previous->getCandidateUsers());
-		$clone->setCandidateGroups($previous->getCandidateGroups());
-		$clone->setCandidateRole($previous->getCandidateRole());
-		$clone->setDueAt($previous->getDueAt());
-		$clone->setExpiresAt($previous->getExpiresAt());
-		$clone->setDoorlooptijd($previous->getDoorlooptijd());
-		$clone->setServicenorm($previous->getServicenorm());
-		$clone->setPlanSettings($previous->getPlanSettings());
-		$clone->setCreatedBy($previous->getCreatedBy());
-	}//end copyAssignment()
 }//end class

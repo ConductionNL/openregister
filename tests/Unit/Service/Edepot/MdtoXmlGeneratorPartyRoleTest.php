@@ -47,6 +47,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\ObjectArchivalAnnotation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionClock::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\AppSettingsAccess::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Edepot\ArchivalFactKey::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Edepot\ArchivalSource::class)]

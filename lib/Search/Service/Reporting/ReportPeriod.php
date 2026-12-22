@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 
 /**
  * A period of whole days, both bounds inclusive.
@@ -125,6 +127,26 @@ final class ReportPeriod {
 
 		return $this->from . '/' . $this->to;
 	}//end label()
+
+	/**
+	 * A count series over this period: one bucket per interval, none missing, each keyed by its label.
+	 *
+	 * @param array<int, array<string, mixed>> $groups The counted buckets, as the aggregation returned them.
+	 * @param string                           $gap    The interval.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function labelledSeries(array $groups, string $gap): array {
+		$range = ['from' => $this->from, 'to' => $this->exclusiveEnd()];
+		$groups = AggregateReportPeriods::fillGaps(groups: $groups, gap: $gap, range: $range, metric: AggregationQuery::METRIC_COUNT);
+		foreach ($groups as $index => $group) {
+			$groups[$index]['key'] = AggregateReportPeriods::label(key: (string)($group['key'] ?? ''), gap: $gap);
+		}
+
+		return $groups;
+	}//end labelledSeries()
 
 	/**
 	 * A filter map narrowed to this period on a date property; a condition

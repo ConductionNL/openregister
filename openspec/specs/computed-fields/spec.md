@@ -65,6 +65,7 @@ Computed fields configured with `evaluateOn: save` (the default) MUST be evaluat
 - **WHEN** `achternaam` is updated to `van Dijk`
 - **THEN** ComputedFieldHandler MUST re-evaluate the expression during the save pipeline
 - **AND** `volledigeNaam` MUST be updated to `Jan van Dijk`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject\ComputedFieldPassScenarioTest::testRecomputeValueOnObjectUpdate
 
 #### Scenario: User-provided value for save-time computed field is overwritten
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -86,6 +87,7 @@ Computed fields configured with `evaluateOn: read` MUST be evaluated by Computed
 - **WHEN** an object is fetched via the API
 - **THEN** RenderObject MUST invoke `ComputedFieldHandler.evaluateComputedFields(data, schema, 'read')` during rendering
 - **AND** the API response MUST include the freshly computed value
+- @e2e exclude render-path contract, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\RenderObjectReadTimeStepsTest::testComputedFieldsAreEvaluatedOnReadAndWrittenToTheEntity and phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject\ComputedFieldPassScenarioTest::testComputeValueAtReadTime
 
 #### Scenario: Read-time computed field is NOT stored in the database
 @e2e exclude asserts the persisted row; the object view always shows the rendered value
@@ -99,6 +101,7 @@ Computed fields configured with `evaluateOn: read` MUST be evaluated by Computed
 - **WHEN** a list endpoint returns 50 objects per page
 - **THEN** ComputedFieldHandler MUST evaluate expressions for all 50 objects in the response
 - **AND** total evaluation time for the page SHOULD remain under 200ms
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testReadTimeComputedFieldInBulkListing
 
 #### Scenario: Read-time computed field is absent from search indexes
 @e2e exclude asserts Solr/facet index contents; no screen shows the index payload
@@ -135,6 +138,7 @@ Computed expressions MUST be able to reference any property of the same object b
 - **WHEN** a computed field `totaal` has expression `{{ (aantal * prijs_per_stuk) - korting }}`
 - **THEN** all three source fields MUST be available in the Twig context
 - **AND** the expression MUST evaluate correctly
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject\ComputedFieldPassScenarioTest::testReferenceMultipleFieldsInOneExpression
 
 #### Scenario: Computed field references another computed field
 - **GIVEN** computed field `subtotaal` with expression `{{ aantal * prijs_per_stuk }}` (order 1)
@@ -142,11 +146,13 @@ Computed expressions MUST be able to reference any property of the same object b
 - **WHEN** the object is saved with `aantal: 5`, `prijs_per_stuk: 100`, `korting: 50`
 - **THEN** `subtotaal` MUST be evaluated first, yielding `500`
 - **AND** `totaal` MUST be evaluated second, yielding `450`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject\ComputedFieldPassScenarioTest::testComputedFieldReferencesAnotherComputedField
 
 #### Scenario: Missing source property defaults to null
 - **GIVEN** a computed expression `{{ optionele_toeslag|default(0) + bedrag }}`
 - **WHEN** the object has no `optionele_toeslag` property set
 - **THEN** the Twig `default` filter MUST provide `0` and the expression MUST evaluate without error
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testTheDefaultFilterFillsAMissingSourceProperty (phpunit)
 
 ### Requirement: Cross-Object Reference Lookups
 Computed expressions MUST support referencing properties of related objects via the `_ref` namespace. When a schema property holds a UUID reference to another object, ComputedFieldHandler MUST resolve that reference and make the referenced object's data available under `_ref.propertyName` in the Twig context. Resolution MUST respect the MAX_REF_DEPTH constant (currently 3) to prevent unbounded lookups.
@@ -157,12 +163,14 @@ Computed expressions MUST support referencing properties of related objects via 
 - **WHEN** the order references a klant object with `naam: "Gemeente Utrecht"`
 - **THEN** ComputedFieldHandler MUST resolve the klant UUID via MagicMapper.find()
 - **AND** `klant_naam` MUST be computed as `Gemeente Utrecht`
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testLookupAPropertyFromAReferencedObject
 
 #### Scenario: Null reference returns empty data
 - **GIVEN** a computed field referencing `{{ _ref.klant.naam }}`
 - **WHEN** the `klant` property is null (no reference set)
 - **THEN** `_ref.klant` MUST resolve to an empty array
 - **AND** the expression MUST evaluate to an empty string (not throw an error)
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testNullReferenceReturnsEmptyData
 
 #### Scenario: Nested cross-reference within depth limit
 - **GIVEN** an order references a klant, and the klant references an organisatie
@@ -194,6 +202,7 @@ Computed expressions MUST support aggregation over collections of related object
 - **AND** a computed field `aantal_taken` with expression `{{ taken|length }}`
 - **WHEN** `taken` contains 5 UUIDs
 - **THEN** `aantal_taken` MUST be computed as `5`
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testCountOfRelatedObjects
 
 #### Scenario: SUM of a property across related objects
 - **GIVEN** a computed field `totaal_uren` with expression `{{ _ref_list.taken|map(t => t.uren)|reduce((carry, v) => carry + v, 0) }}`
@@ -219,28 +228,33 @@ The Twig sandbox security policy MUST allow a curated set of filters and functio
 - **GIVEN** allowed Twig filters include `upper`, `lower`, `trim`, `split`, `join`, `slice`, `first`, `last`, `replace`, `format`, `length`
 - **WHEN** a computed expression uses `{{ voornaam|upper }}`
 - **THEN** the expression MUST evaluate successfully within the sandbox
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testAnUpperFilterEvaluatesInTheSandbox (phpunit)
 
 #### Scenario: Date operations
 - **GIVEN** allowed Twig filters include `date`, `date_modify`
 - **WHEN** a computed expression uses `{{ ingangsdatum|date_modify('+6 months')|date('Y-m-d') }}`
 - **THEN** the date arithmetic MUST be performed correctly
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testDateModifyAndDateComputeADate (phpunit)
 
 #### Scenario: Math operations
 - **GIVEN** allowed Twig functions include `max`, `min`, `range`
 - **AND** allowed filters include `abs`, `round`, `number_format`
 - **WHEN** a computed expression uses `{{ (bedrag * 1.21)|round(2) }}`
 - **THEN** the result MUST be rounded to 2 decimal places
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testRoundRoundsToTwoDecimals (phpunit)
 
 #### Scenario: Conditional logic using Twig ternary
 - **GIVEN** a computed expression `{{ status == 'actief' ? 'Ja' : 'Nee' }}`
 - **WHEN** `status` is `actief`
 - **THEN** the result MUST be `Ja`
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testATernaryAnswersJaForActief (phpunit)
 
 #### Scenario: Disallowed filter is blocked by sandbox
 - **GIVEN** a computed expression attempts to use a filter not in the security policy (e.g., `{{ data|raw }}`)
 - **WHEN** the expression is evaluated
 - **THEN** the Twig SandboxExtension MUST throw a SecurityError
 - **AND** ComputedFieldHandler MUST catch the error, log a warning, and return null
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testTheRawFilterIsRefusedLoggedAndNull (phpunit)
 
 ### Requirement: Error Handling for Invalid Expressions
 Expression evaluation errors MUST NOT prevent object save or read operations. ComputedFieldHandler MUST catch all Throwable exceptions during evaluation, log a structured warning, and return null for the computed field. The object MUST still be saved or returned successfully with the computed field set to null.
@@ -251,12 +265,14 @@ Expression evaluation errors MUST NOT prevent object save or read operations. Co
 - **THEN** the computed value MUST be null
 - **AND** a warning MUST be logged with context including `propertyName`, `expression`, and the error message
 - **AND** the object MUST still be saved/returned successfully
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testDivisionByZeroIsNullAndLogged (phpunit)
 
 #### Scenario: Reference to non-existent property
 - **GIVEN** a computed expression `{{ nonExistentField * 2 }}`
 - **WHEN** `nonExistentField` is not present in the object data
 - **THEN** Twig MUST treat it as null
 - **AND** the computed value MUST be null or an empty string
+- @e2e exclude evaluation behaviour with no screen of its own; asserted by phpunit:Service\Object\SaveObject\ComputedFieldSafetyScenarioTest::testReferenceToNonExistentProperty
 
 #### Scenario: Syntax error in Twig expression
 - **GIVEN** a computed expression `{{ bedrag * }}`
@@ -264,12 +280,14 @@ Expression evaluation errors MUST NOT prevent object save or read operations. Co
 - **THEN** a Twig SyntaxError MUST be caught
 - **AND** the computed value MUST be null
 - **AND** a warning MUST be logged with the syntax error details
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testASyntaxErrorIsNullAndLogged (phpunit)
 
 #### Scenario: Type mismatch in expression
 - **GIVEN** a computed expression `{{ naam * 2 }}` where `naam` is a string
 - **WHEN** the expression is evaluated
 - **THEN** Twig MUST handle the type mismatch
 - **AND** ComputedFieldHandler MUST return null and log the error
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testATypeMismatchIsNullAndLogged (phpunit)
 
 #### Scenario: Error in one computed field does not affect others
 - **GIVEN** a schema with computed fields `a` (valid expression) and `b` (invalid expression)
@@ -277,6 +295,7 @@ Expression evaluation errors MUST NOT prevent object save or read operations. Co
 - **THEN** field `a` MUST compute successfully
 - **AND** field `b` MUST be null due to the error
 - **AND** the object MUST still be saved with `a`'s computed value and `b` as null
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testAFailingFieldDoesNotAffectAValidOne (phpunit)
 
 ### Requirement: Circular Dependency Detection
 The system MUST detect circular dependencies between computed fields before evaluation and MUST refuse to evaluate fields involved in cycles. A computed field that depends on itself (directly or transitively) MUST produce a null value and a logged error.
@@ -296,11 +315,13 @@ One exception: a MATERIALISED calculation (`materialise: true`) that reads its o
 - **WHEN** the schema's `x-openregister-calculations` annotation is validated on import or save
 - **THEN** no `calculation-cycle` error MUST be reported and nothing MUST be logged as invalid
 - **AND** on save the calculation MUST keep a stored `startDate` and fill in today when there is none
+- @e2e exclude schema validation and evaluation with no screen of its own; asserted by phpunit:Service\Object\SaveObject\ComputedFieldSafetyScenarioTest::testAMaterialisedCalculationMayReadItsOwnStoredValue
 
 #### Scenario: A stored self-read inside a real cycle is still refused
 - **GIVEN** materialised calculations `a` = `coalesce(a, b)` and `b` = `a`
 - **WHEN** the annotation is validated
 - **THEN** the cycle `a -> b -> a` MUST be reported as `calculation-cycle`
+- @e2e exclude schema validation with no screen of its own; asserted by phpunit:Service\Object\SaveObject\ComputedFieldSafetyScenarioTest::testAStoredSelfReadInsideARealCycleIsStillRefused
 
 #### Scenario: Indirect circular reference (A depends on B, B depends on A)
 - **GIVEN** computed field `a` with expression `{{ b * 2 }}` and computed field `b` with expression `{{ a + 1 }}`
@@ -308,12 +329,14 @@ One exception: a MATERIALISED calculation (`materialise: true`) that reads its o
 - **THEN** the system MUST detect the cycle
 - **AND** both fields MUST evaluate to null
 - **AND** a warning MUST be logged identifying the cycle
+- @e2e exclude evaluation behaviour with no screen of its own; asserted by phpunit:Service\Object\SaveObject\ComputedFieldSafetyScenarioTest::testIndirectCircularReference
 
 #### Scenario: Valid dependency chain is not flagged
 - **GIVEN** computed field `subtotaal` depends on `aantal` and `prijs`, and `totaal` depends on `subtotaal`
 - **WHEN** dependency analysis runs
 - **THEN** no circular dependency MUST be detected
 - **AND** evaluation MUST proceed in topological order: `subtotaal` first, then `totaal`
+- @e2e exclude evaluation behaviour with no screen of its own; asserted by phpunit:Service\Object\SaveObject\ComputedFieldSafetyScenarioTest::testValidDependencyChainIsNotFlagged
 
 ### Requirement: Performance and Caching
 Computed field evaluation MUST NOT significantly degrade API response times. For `evaluateOn: read` fields, the system SHOULD use Nextcloud's ICacheFactory to memoize computed values based on object data hash. For `evaluateOn: save` fields, no runtime evaluation cost exists since values are pre-computed. Template compilation MUST be cached within the request lifecycle to avoid redundant Twig parsing.
@@ -409,6 +432,7 @@ Developers MUST be able to register custom Twig functions and filters for use in
 - **GIVEN** the existing `generateUuid` function is in the sandbox allowed list
 - **WHEN** a computed expression uses `{{ generateUuid() }}`
 - **THEN** the function MUST generate and return a valid UUID
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testBuiltInMappingFunctionsAvailableInComputedContext
 
 ### Requirement: Migration When Formula Changes
 When a computed field's expression is modified on a schema, all existing objects with `evaluateOn: save` MUST be recalculated. The system MUST support batch recalculation via a Nextcloud background job (IJobList) to avoid blocking schema update requests. For `evaluateOn: read` fields, no migration is needed since values are computed fresh on every read.
@@ -433,6 +457,7 @@ When a computed field's expression is modified on a schema, all existing objects
 - **WHEN** the `computed` attribute is removed from the property definition
 - **THEN** existing stored values MUST remain in the object data (no destructive cleanup)
 - **AND** the field MUST become a regular editable field
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testComputedFieldRemovedFromSchema
 
 ### Requirement: Audit Trail for Computed Values
 Changes to computed field values MUST be tracked in the audit trail just like manually-entered values. The audit trail MUST record the previous and new computed values, and MUST indicate that the change was system-generated (by the computed field engine) rather than user-initiated.
@@ -476,6 +501,7 @@ During data import, computed field values in the import payload MUST be ignored 
 - **WHEN** an import row has `voornaam: "Piet"` but no `achternaam`
 - **THEN** the computed field MUST evaluate with `achternaam` as null/empty
 - **AND** `volledigeNaam` MUST be computed as `Piet ` (trailing space from expression)
+- @e2e exclude evaluation behaviour with no screen of its own; asserted by phpunit:Service\Object\SaveObject\ComputedFieldSafetyScenarioTest::testImportWithMissingSourceFieldsForComputedExpression
 
 ### Requirement: Interaction with Schema Hooks
 Computed field evaluation MUST occur BEFORE schema hooks fire on `creating` and `updating` events. This ensures that hook workflows receive the fully-computed object data. Schema hooks (as defined in the schema-hooks spec) MAY further modify computed field values via their `modified` response status.
@@ -562,12 +588,14 @@ When a schema declares an `x-openregister-calculations` configuration block, the
 - **THEN** `CalculationOnSaveListener::handle()` MUST invoke `process()` with the new object
 - **AND** the evaluated value MUST be written into the object data under key `total`
 - **AND** the materialised value MUST be present in the persisted object
+- @e2e exclude save-path listener, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Listener\CalculationOnSaveGoldenTest::testCreateOutcomes
 
 #### Scenario: Re-materialise on update
 - **GIVEN** an existing object with a materialised calculation `total`
 - **WHEN** the object is updated and `ObjectUpdatingEvent` fires
 - **THEN** `CalculationOnSaveListener::handle()` MUST invoke `process()` with the new object state (`getNewObject()`)
 - **AND** `total` MUST be recomputed from the updated source data
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Listener\CalculationOnSaveListenerSequenceTest::testUpdateStillRecomputesCalculationsWithoutASequence
 
 #### Scenario: Only `materialise: true` entries are written
 @e2e exclude a non-materialised calculation entry can only be written in schema JSON; the property form always materialises
@@ -647,6 +675,7 @@ MUST raise an `EvaluationException`, never return a silent default.
 - **GIVEN** the expressions `{ "add": [2, 3] }`, `{ "sub": [5, 2] }`, `{ "div": [10, 2] }`
 - **WHEN** each is evaluated
 - **THEN** the results MUST be `5`, `3`, `5` respectively, identical to `+`/`-`/`/`
+- @e2e exclude covered by tests/Unit/Service/Calculation/ArithmeticAliasesTest.php::testAddSubAndDivGiveFiveThreeAndFiveLikeTheirSymbols (phpunit)
 
 #### Scenario: Bare scalar resolves through the placeholder resolver
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -659,6 +688,7 @@ MUST raise an `EvaluationException`, never return a silent default.
 - **WHEN** the expression `{ "prop": "@self.created" }` is evaluated
 - **THEN** the value at the dotted path MUST be returned
 - **AND** a path that does not exist MUST resolve to null rather than raising
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Calculation\EvaluatorScenarioTest::testDottedPathAndSelfPropertyResolution
 
 #### Scenario: Expression with more than one top-level key is rejected
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -671,6 +701,7 @@ MUST raise an `EvaluationException`, never return a silent default.
 - **WHEN** `b` resolves to `0`
 - **THEN** an `EvaluationException` MUST be raised requiring non-zero numeric operands
 - **AND** when any operand of `+ - * %` (or their aliases) is non-numeric an `EvaluationException` MUST be raised
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\EvaluatorScenarioTest::testArithmeticGuardsRejectNonNumericAndZeroDivisorOperands
 
 #### Scenario: Comparison normalises ISO-date operands before ordering
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -686,6 +717,7 @@ MUST raise an `EvaluationException`, never return a silent default.
 - **AND** when `to` is before `from` the result MUST be negative
 - **AND** an unsupported `unit` MUST raise an `EvaluationException`
 - **AND** an unparseable `from` or `to` MUST yield null
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\EvaluatorScenarioTest::testDateDiffComputesASignedIntegerDifferenceInTheRequestedUnit
 
 ### Requirement: Calculation annotations MUST be validated at schema-save time
 
@@ -888,6 +920,7 @@ A schema MAY declare an `x-openregister-references` annotation: a map of named r
 - **WHEN** the object is saved and a calculation reads `{ "prop": "@ref.asset.acquisitionCost" }`
 - **THEN** the listener MUST resolve the `FixedAsset` via `ObjectService::find()`
 - **AND** inject its data under `@ref.asset` so the calculation reads `10000`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests (resolution and injection; the dotted read by EvaluatorScenarioTest); asserted by phpunit:Service\Calculation\ReferenceResolverTest::testResolveRelatedObjectByFk and Service\Calculation\EvaluatorScenarioTest::testDottedPathAndSelfPropertyResolution
 
 #### Scenario: Resolve a reference by effective-dated criteria
 - **GIVEN** a schema `MileageEntry` declaring `x-openregister-references.rate` with `mode: lookup`, `schema: MileageRate`, and `filters` keyed by `@self`-derived values
@@ -895,6 +928,7 @@ A schema MAY declare an `x-openregister-references` annotation: a map of named r
 - **WHEN** a `MileageEntry` is saved and a calculation reads `{ "prop": "@ref.rate.ratePerKm" }`
 - **THEN** the listener MUST resolve the row via `ObjectService::findAll(['filters'=>…])` parameterised by the object's values
 - **AND** inject it under `@ref.rate` so the calculation reads `0.21`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests (resolution and injection; the dotted read by EvaluatorScenarioTest); asserted by phpunit:Service\Calculation\ReferenceResolverTest::testResolveLookupEffectiveDated and Service\Calculation\EvaluatorScenarioTest::testDottedPathAndSelfPropertyResolution
 
 #### Scenario: An empty reference injects null and never fails the save
 - **GIVEN** a `lookup` reference whose criteria match no master row, OR a `relatedObject` reference whose `field` is empty
@@ -902,6 +936,7 @@ A schema MAY declare an `x-openregister-references` annotation: a map of named r
 - **THEN** the listener MUST inject `@ref.<name>` as `null`
 - **AND** a calculation reading `{ "prop": "@ref.<name>.<field>" }` MUST yield `null`
 - **AND** the save MUST complete successfully
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests (resolution and injection; the dotted read by EvaluatorScenarioTest); asserted by phpunit:Service\Calculation\ReferenceResolverTest::testMissingFkInjectsNull and Service\Calculation\ReferenceResolverTest::testEmptyLookupInjectsNull and Service\Calculation\ReferenceResolverTest::testExceptionDuringResolutionInjectsNullAndLogs
 
 #### Scenario: An anonymous save resolves the same reference an administrator's save does
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -947,12 +982,14 @@ save when an aggregation is unresolvable.
 - **WHEN** a `UrenRegistratie` is saved and a calculation reads `{ "prop": "@aggregate.billableHoursThisPeriod" }`
 - **THEN** the listener MUST resolve the aggregation via `AggregationRunner::runAdhoc()` parameterised by the object's values
 - **AND** inject the scalar `120` under `@aggregate.billableHoursThisPeriod` so the calculation reads `120`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests (resolution and injection; the dotted read by EvaluatorScenarioTest); asserted by phpunit:Service\Calculation\AggregateReferenceResolverTest::testScalarAggregateResolvesAndInjectsValue
 
 #### Scenario: Resolve a grouped aggregate-reference
 - **GIVEN** a schema declaring an aggregate-reference with a `groupBy` (e.g. `{ "field": "status" }`)
 - **WHEN** the object is saved and a calculation reads `{ "prop": "@aggregate.<name>.<groupKey>" }`
 - **THEN** the listener MUST inject a `{<groupKey>: <value>}` map under `@aggregate.<name>`
 - **AND** the calculation MUST read the per-group value via the dotted path
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests (resolution and injection; the dotted read by EvaluatorScenarioTest); asserted by phpunit:Service\Calculation\AggregateReferenceResolverTest::testGroupedAggregateInjectsKeyValueMap and Service\Calculation\EvaluatorScenarioTest::testDottedPathAndSelfPropertyResolution
 
 #### Scenario: An unresolvable aggregate-reference injects null and never fails the save
 - **GIVEN** an aggregate-reference whose target schema is missing, whose query errors, or which the saving user may not list
@@ -960,6 +997,7 @@ save when an aggregation is unresolvable.
 - **THEN** the listener MUST inject `@aggregate.<name>` as `null`
 - **AND** a calculation reading `{ "prop": "@aggregate.<name>" }` MUST yield `null`
 - **AND** the save MUST complete successfully (a warning MAY be logged)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests (resolution and injection; the dotted read by EvaluatorScenarioTest); asserted by phpunit:Service\Calculation\AggregateReferenceResolverTest::testRunnerThrowInjectsNullAndNeverRethrows and Service\Calculation\AggregateReferenceResolverTest::testMissingSchemaOrMetricResolvesNull
 
 #### Scenario: Aggregate-reference resolution respects RBAC and tenant scope
 @e2e exclude asserts which rows the aggregation query folds over; the page shows only the final number
@@ -995,18 +1033,21 @@ recognised by `CalculationAnnotationValidator`.
 - **WHEN** the calculation is evaluated
 - **THEN** the result MUST be `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad`
 - **AND** repeated evaluation of the same operand MUST yield the same digest
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\EvaluatorScenarioTest::testHashAStringOperandDeterministically
 
 #### Scenario: Hash a stringified non-string operand
 - **GIVEN** a calculation `{ "sha256": [ { "prop": "@aggregate.contributingIds" } ] }` whose operand resolves to a non-string value
 - **WHEN** the calculation is evaluated
 - **THEN** the operand MUST be cast to its string form before hashing
 - **AND** the result MUST be the 64-character hex SHA-256 of that string
+- @e2e exclude covered by tests/Unit/Service/Calculation/CalculationEvaluatorTest.php::testSha256StringifiesNonStringOperand (phpunit)
 
 #### Scenario: A null operand yields null, not a hash
 - **GIVEN** a calculation `{ "sha256": [ { "prop": "missingField" } ] }` whose operand resolves to `null`
 - **WHEN** the calculation is evaluated
 - **THEN** the result MUST be `null`
 - **AND** the calculation MUST NOT return the SHA-256 of an empty string
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\EvaluatorScenarioTest::testANullOperandYieldsNullNotAHash
 
 ### Requirement: The rematerialise command writes as the system
 
@@ -1027,11 +1068,13 @@ The calculation engine MUST provide a `graduated` operator taking `[quantity, ba
 - **GIVEN** bands `[{upTo: 3, rate: 2}, {upTo: 8, rate: 3}, {rate: 5}]`
 - **WHEN** `graduated` is evaluated for quantity 9
 - **THEN** the result MUST be 26 (3 x 2 + 5 x 3 + 1 x 5)
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\GraduatedRateTest::testEachBandChargesItsOwnRate
 
 #### Scenario: The cap holds
 - **GIVEN** the same bands and cap 40
 - **WHEN** `graduated` is evaluated for quantity 13
 - **THEN** the result MUST be 40
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\GraduatedRateTest::testTheCapHoldsTheAmount
 
 ### Requirement: The rate of the band a unit falls in (REQ-GRC-02)
 
@@ -1041,6 +1084,7 @@ The calculation engine MUST provide a `bandRate` operator taking `[unit, bands]`
 - **GIVEN** bands `[{upTo: 3, rate: 2}, {upTo: 8, rate: 3}, {rate: 5}]`
 - **WHEN** `bandRate` is evaluated for units 3, 4 and 9
 - **THEN** the results MUST be 2, 3 and 5
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\GraduatedRateTest::testBandRateAtTheBoundaries
 
 ### Requirement: A malformed schedule is refused (REQ-GRC-03)
 
@@ -1050,6 +1094,7 @@ An empty schedule, a schedule that is not a list, a band without a numeric rate,
 - **GIVEN** bands `[{upTo: 5, rate: 1}, {upTo: 3, rate: 2}]`
 - **WHEN** `graduated` is evaluated
 - **THEN** evaluation MUST fail with an evaluation error
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\GraduatedRateTest::testAMalformedScheduleIsRefused (falling bounds)
 
 ### Requirement: A literal operand is data (REQ-GRC-04)
 
@@ -1059,6 +1104,7 @@ The calculation annotation validator MUST NOT walk into the operand of `lit`, so
 - **GIVEN** a calculation `graduated: [{prop: hours}, {lit: [{upTo: 3, rate: 2}, {rate: 5}]}, 40]`
 - **WHEN** the schema is validated
 - **THEN** the validator MUST return no errors
+- @e2e exclude schema validation with no screen of its own; asserted by phpunit:Service\Calculation\BandAndPickScenarioTest::testAScheduleWrittenInTheExpression
 
 ### Requirement: A referenced change refreshes the materialised values that read it
 
@@ -1162,11 +1208,13 @@ detection SHALL run on the derived list.
 - **GIVEN** a forwarded calculation naming an operator the catalogue does not hold
 - **WHEN** the schema is saved
 - **THEN** the save fails with 422 naming the operator
+- @e2e exclude a schema save refusal with no screen of its own; asserted by phpunit:Service\Calculation\PropertyCalculationsTest::testAnUnknownOperatorIsReportedAndBlocksTheSave (the blocking error names the operator), Db\SchemaMapper\CalculationAnnotationCheckDirectTest::testABrokenPropertyCalculationRefuses (the save is refused) and Controller\SchemasControllerWriteGoldenTest case 'create throws calculation' (422)
 
 #### Scenario: a cycle is caught on the derived list
 - **GIVEN** two calculations that read each other's properties, with no declared dependency lists
 - **WHEN** the schema is saved
 - **THEN** the save fails naming both properties as a cycle
+- @e2e exclude no screen: the cycle check runs in the schema save's calculation check; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\SchemaMapper\CalculationAnnotationCheckDirectTest::testTwoCalculationsReadingEachOtherRefuseTheSaveAsACycle and OCA\OpenRegister\Tests\Unit\Service\Calculation\DerivedDependenciesTest::testACycleIsCaughtWithNoDeclaredDependencyLists
 
 ### Requirement: The two derivation engines are documented as what they are (REQ-CVJ-003)
 
@@ -1243,6 +1291,7 @@ computed and then silently dropped at save.
   `number`, matching the calculation's declared `type`)
 - **WHEN** the schema is saved
 - **THEN** validation MUST succeed and the calculated value MUST be persisted on save
+- @e2e exclude schema-save validation, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\CalculationValidationScenarioTest::testAMaterialisedCalculationNeedsAPropertyOfItsName and phpunit:OCA\OpenRegister\Tests\Unit\Listener\CalculationOnSaveGoldenTest::testCreateOutcomes
 
 #### Scenario: A previously-silently-dropped calculation output is now caught at save time
 @e2e exclude the property form cannot produce a calculation without a property; only schema JSON can
@@ -1258,43 +1307,52 @@ The `CalculationEvaluator` JSON-AST interpreter SHALL support seven additional p
 #### Scenario: max returns the largest numeric operand
 - **WHEN** an expression `{ "max": [ { "prop": "a" }, { "prop": "b" }, 5 ] }` is evaluated against an object where `a = 3` and `b = 9`
 - **THEN** the result MUST be `9`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testMaxReturnsTheLargestNumericOperand
 
 #### Scenario: max skips null operands and returns null when all operands are null
 - **WHEN** `{ "max": [ { "prop": "missing1" }, { "prop": "missing2" } ] }` is evaluated and both properties are absent
 - **THEN** the result MUST be `null`
 - **AND** when at least one operand is present, only the present operands MUST be considered
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testMaxSkipsNullOperands
 
 #### Scenario: min returns the smallest numeric operand
 - **WHEN** `{ "min": [ 10, { "prop": "a" }, 4 ] }` is evaluated against an object where `a = 7`
 - **THEN** the result MUST be `4`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testMinReturnsTheSmallestNumericOperand
 
 #### Scenario: non-numeric operand to max raises an evaluation error
 - **WHEN** `{ "max": [ 1, "abc" ] }` is evaluated and `"abc"` is a non-null non-numeric value
 - **THEN** an `EvaluationException` MUST be raised
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testNonNumericOperandToMaxRaisesAnEvaluationError
 
 #### Scenario: coalesce returns the first non-null operand
 - **WHEN** `{ "coalesce": [ { "prop": "missing" }, { "prop": "fallback" } ] }` is evaluated against an object where `missing` is absent and `fallback = "x"`
 - **THEN** the result MUST be `"x"`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testCoalesceReturnsTheFirstNonNullOperand
 
 #### Scenario: coalesce returns null when every operand is null
 - **WHEN** `{ "coalesce": [ { "prop": "a" }, { "prop": "b" } ] }` is evaluated and both are absent
 - **THEN** the result MUST be `null`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testCoalesceReturnsNullWhenEveryOperandIsNull
 
 #### Scenario: abs returns the absolute value
 - **WHEN** `{ "abs": [ { "prop": "variance" } ] }` is evaluated against an object where `variance = -12.5`
 - **THEN** the result MUST be `12.5`
 - **AND** a null operand MUST yield `null`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testAbsReturnsTheAbsoluteValue
 
 #### Scenario: round honours an optional precision operand
 - **WHEN** `{ "round": [ { "prop": "amount" }, 2 ] }` is evaluated against an object where `amount = 3.14159`
 - **THEN** the result MUST be `3.14`
 - **AND** `{ "round": [ 3.6 ] }` (no precision) MUST return `4`
 - **AND** a non-integer precision operand MUST raise an `EvaluationException`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testRoundHonoursAnOptionalPrecisionOperand
 
 #### Scenario: year extracts the four-digit year from a date
 - **WHEN** `{ "year": [ { "prop": "@self.created" } ] }` is evaluated and `@self.created` is the ISO date `2026-06-20T10:00:00+00:00`
 - **THEN** the result MUST be the integer `2026`
 - **AND** an unparseable or absent date operand MUST yield `null`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testYearExtractsTheFourDigitYearFromADate
 
 #### Scenario: monthsElapsed returns whole calendar months between two dates
 - **WHEN** `{ "monthsElapsed": [ "2026-06-20", "2026-01-20" ] }` is evaluated
@@ -1303,6 +1361,7 @@ The `CalculationEvaluator` JSON-AST interpreter SHALL support seven additional p
 - **AND** when the later operand precedes the earlier operand the result MUST be negative
 - **AND** an unparseable operand MUST yield `null`
 - **AND** fewer than two operands MUST raise an `EvaluationException`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testMonthsElapsedReturnsWholeCalendarMonthsBetweenTwoDates
 
 ### Requirement: A sequence may count separately per value of a property
 
@@ -1319,11 +1378,13 @@ of its own partition.
 - **GIVEN** schema `registration` whose `registrationNumber` declares sequence `post`, format `{year}-{seq:5}`, `resetOn: year`, `partitionBy: unit`
 - **WHEN** a registration of unit `Finance`, one of unit `Housing` and another of unit `Finance` are created in 2026
 - **THEN** they are numbered `2026-00001`, `2026-00001` and `2026-00002`
+- @e2e exclude covered by tests/Unit/Listener/GeneratedIdentifierPartitionTest.php::testTwoUnitsEachStartAtOne (phpunit)
 
 #### Scenario: an object without a unit keeps the shared counter
 - **GIVEN** the same schema
 - **WHEN** a registration without `unit` is created
 - **THEN** it is numbered from the counter `post` had before `partitionBy` was declared
+- @e2e exclude covered by tests/Unit/Listener/GeneratedIdentifierPartitionTest.php::testAnObjectWithoutAUnitKeepsTheSharedCounter (phpunit)
 
 #### Scenario: a path is refused
 @e2e exclude partitionBy is set only in schema JSON; the schema editor has no sequence settings
@@ -1350,6 +1411,7 @@ organisation, shared master data) admits them.
 - **GIVEN** a referenced object owned by an organisation that is neither the Default Organisation nor in the saving organisation's scope
 - **WHEN** the reference is resolved
 - **THEN** it MUST resolve to `null` and the refusal MUST be logged
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Calculation\ReferenceTenantGuardDefaultOrganisationTest::testAnotherOrganisationsRowStaysRefused
 
 #### Scenario: No Default Organisation configured
 @e2e exclude needs the app's Default Organisation config removed or unreadable; the outcome is an absence no screen distinguishes
@@ -1371,6 +1433,7 @@ per sequence and period and SHALL never be reused after a rollback.
 - **GIVEN** schema `case` whose `identifier` declares sequence `case`, format `Z-{year}-{seq:5}`, `resetOn: year`
 - **WHEN** two cases are created in 2026 without an identifier
 - **THEN** their identifiers are `Z-2026-00001` and `Z-2026-00002`
+- @e2e exclude identifier issuing checked in CI by unit tests (the api-direct spec does not run in CI); asserted by phpunit:Listener\GeneratedIdentifierListenerTest::testTwoCreatesGetConsecutiveIdentifiersOfTheYear
 - @e2e tests/e2e/api-direct/generated-identifier.spec.ts
 
 #### Scenario: parallel creates never collide
@@ -1390,6 +1453,7 @@ sequence to at least the `{seq}` parsed from that value.
 - **GIVEN** a case with identifier `Z-2026-00001`
 - **WHEN** a user updates the case with identifier `Z-2026-00009`
 - **THEN** the update is refused with 422 and the identifier is unchanged
+- @e2e exclude identifier issuing checked in CI by unit tests (the api-direct spec does not run in CI); asserted by phpunit:Listener\GeneratedIdentifierListenerTest::testAnUpdateThatChangesTheIdentifierIsRefused and Listener\GeneratedIdentifierListenerRefusalGoldenTest::testAChangedIdentifierRefusalPayload and Controller\ObjectsControllerHeldChangeTest::testAnyOtherHookRefusalStillAnswers422
 - @e2e tests/e2e/api-direct/generated-identifier.spec.ts
 
 #### Scenario: an imported value advances the counter
@@ -1397,6 +1461,7 @@ sequence to at least the `{seq}` parsed from that value.
 - **GIVEN** an import creating a case with identifier `Z-2026-00120`
 - **WHEN** the next case is created without an identifier
 - **THEN** it receives `Z-2026-00121`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Listener\GeneratedIdentifierListenerTest::testASuppliedValueIsKeptAndAdvancesTheCounter
 
 ### Requirement: Two schemas may share one sequence
 
@@ -1406,6 +1471,7 @@ Two schemas naming the same sequence SHALL draw from one counter.
 - **GIVEN** schemas `case` and `complaint` both naming sequence `register`
 - **WHEN** a case and then a complaint are created
 - **THEN** the complaint's `{seq}` is one higher than the case's
+- @e2e exclude identifier issuing with no screen of its own; asserted by phpunit:Listener\GeneratedIdentifierListenerTest::testTwoSchemasNamingOneSequenceShareItsCounter
 
 ### Requirement: A sequence may be random rather than counted (REQ-GID-004)
 
@@ -1468,6 +1534,7 @@ refused while another migration of the same sequence is running.
 - **GIVEN** a reserved value
 - **WHEN** the sequence would reach it
 - **THEN** it is skipped and the next value is issued
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Listener\GeneratedIdentifierReservedTest::testReservedValuesAreSkipped
 
 #### Scenario: an old zaaknummer in a brief still finds the case
 @e2e exclude a lookup by foreign identifier after a background renumbering job; no screen offers either
@@ -1491,16 +1558,19 @@ The calculation engine MUST provide a `pick` operator taking `{from, where, equa
 - **GIVEN** a case with `properties` `[{name: procedureSoort, value: "Europees openbaar, diensten"}, {name: geraamdeWaarde, value: "€ 1.840.000 over 4 jaar"}]`
 - **WHEN** `{pick: {from: {prop: properties}, where: name, equals: geraamdeWaarde, take: value}}` is evaluated
 - **THEN** the result MUST be "€ 1.840.000 over 4 jaar"
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\BandAndPickScenarioTest::testACasesAnsweredPropertyIsReadByName
 
 #### Scenario: A live value compares with the published one
 - **GIVEN** the same case with `published` `[{name: geraamdeWaarde, value: "€ 1.500.000 over 4 jaar"}]`
 - **WHEN** `ne` is evaluated over the `pick` of geraamdeWaarde from `properties` and from `published`
 - **THEN** the result MUST be true
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\BandAndPickScenarioTest::testALiveValueComparesWithThePublishedOne
 
 #### Scenario: Nothing matches
 - **GIVEN** the same case
 - **WHEN** the `pick` of drempel from `properties` is evaluated
 - **THEN** the result MUST be null
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\BandAndPickScenarioTest::testNothingMatches
 
 ### Requirement: A malformed pick is refused (REQ-PICK-02)
 
@@ -1509,6 +1579,7 @@ A `pick` operand that is not an object, lacks `from`, `where` or `equals`, carri
 #### Scenario: A list operand is refused
 - **WHEN** `{pick: [{prop: properties}, name, cpv]}` is evaluated
 - **THEN** an evaluation error MUST be raised
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\BandAndPickScenarioTest::testAListOperandIsRefused
 
 ### Requirement: A calculation reference stays inside the saving object's tenant
 Because references are read without the session's scope, `ReferenceTenantGuard` SHALL decide which referenced objects may feed a calculation. A referenced object MUST be admitted when it has no organisation, when it is in the saving object's organisation or a parent of it, or when its register or schema is shared master data held by its organisation and shared with the saving organisation. Every other referenced object MUST resolve empty. A saving object with no organisation MUST reach only org-less objects.
@@ -1519,21 +1590,25 @@ Because references are read without the session's scope, `ReferenceTenantGuard` 
 - **WHEN** the case is saved
 - **THEN** `@ref.caseType` MUST be `null`
 - **AND** none of the case type's data MUST reach the case
+- @e2e exclude covered by tests/Unit/Service/Calculation/ReferenceResolverTest.php::testACrossTenantReferenceIsRefused (phpunit)
 
 #### Scenario: A parent organisation's object is admitted
 - **GIVEN** a case in organisation A whose case type sits in A's parent organisation
 - **WHEN** the case is saved
 - **THEN** `@ref.caseType` MUST hold the case type
+- @e2e exclude covered by tests/Unit/Service/Calculation/ReferenceResolverTest.php::testAParentOrganisationsReferenceResolves (phpunit)
 
 #### Scenario: Shared master data is admitted
 - **GIVEN** a case type in organisation H, on a schema H shares with organisation A
 - **WHEN** a case in A that points at it is saved
 - **THEN** `@ref.caseType` MUST hold the case type
+- @e2e exclude covered by tests/Unit/Service/Calculation/ReferenceResolverTest.php::testASharedMasterDataReferenceResolves (phpunit)
 
 #### Scenario: An org-less object is admitted from any tenant
 - **GIVEN** a referenced object with no organisation
 - **WHEN** an object in any organisation that points at it is saved
 - **THEN** the reference MUST resolve
+- @e2e exclude covered by tests/Unit/Service/Calculation/ReferenceResolverTest.php::testAnOrglessReferenceResolves (phpunit)
 
 ### Requirement: A calculation never writes null over a stored value because a reference could not be resolved
 A reference is unresolved when it had something to resolve (a filled foreign key, or a lookup that matched rows) and still resolved empty: the target is missing, outside the tenant, or the read failed. A materialised calculation that reads an unresolved reference MUST NOT be evaluated on that save. The stored value MUST stay, and the rule run log MUST record an `error` verdict naming the reference. Calculations that do not read the unresolved reference MUST run as usual. The temporal sweep MUST NOT count such a calculation as changed.
@@ -1544,11 +1619,13 @@ A reference is unresolved when it had something to resolve (a filled foreign key
 - **THEN** `statutoryTerm` MUST still be `"P8W"` after the save
 - **AND** the rule run log MUST hold an `error` verdict for `calculation:case:statutoryTerm` whose message names `caseType`
 - **AND** a calculation on the same schema that reads no reference MUST still record a `fired` verdict
+- @e2e exclude no screen of its own; asserted by phpunit:Listener\CalculationOnSaveUnresolvedReferenceTest::testAnUnresolvedReferenceKeepsTheStoredValueAndTracesIt
 
 #### Scenario: A cleared foreign key is not unresolved
 - **GIVEN** a case whose `result` foreign key is empty
 - **WHEN** the case is saved
 - **THEN** `@ref.result` MUST be `null` and calculations reading it MUST be evaluated as usual
+- @e2e exclude no screen of its own; asserted by phpunit:Listener\CalculationOnSaveUnresolvedReferenceTest::testAClearedForeignKeyIsNotUnresolved
 
 ### Requirement: Computed fields are re-derived on demand over a selection (REQ-RRD-001)
 
@@ -1563,6 +1640,7 @@ A reference is unresolved when it had something to resolve (a filled foreign key
 - **GIVEN** a selection whose values would change
 - **WHEN** it is posted with `dryRun`
 - **THEN** the counts are returned and no object's `updated` moves
+- @e2e exclude covered by tests/Unit/Service/Calculation/CalculationRematerialiserRecomputeQueuedDirectTest.php::testADryRunCountsAndWritesNothing (phpunit)
 
 #### Scenario: the command and the endpoint agree
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -1600,18 +1678,22 @@ The `CalculationEvaluator` SHALL support the operator `length` with one operand,
 #### Scenario: length counts the characters of a text
 - **WHEN** `{ "length": [ { "prop": "description" } ] }` is evaluated against an object where `description = "Café"`
 - **THEN** the result MUST be `4`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testLengthCountsTheCharactersOfAText
 
 #### Scenario: length of a missing text is 0
 - **WHEN** `{ "gt": [ { "length": [ { "prop": "description" } ] }, 100 ] }` is evaluated against an object without `description`
 - **THEN** the result MUST be `false`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testLengthOfAMissingTextIsZero
 
 #### Scenario: length counts the items of a list
 - **WHEN** `{ "length": [ { "prop": "tags" } ] }` is evaluated against an object where `tags = ["a", "b", "c"]`
 - **THEN** the result MUST be `3`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testLengthCountsTheItemsOfAList
 
 #### Scenario: a schema using length validates
 - **WHEN** a schema declares a calculation whose expression uses `length`
 - **THEN** the annotation validator reports no unknown-operator error
+- @e2e exclude covered by tests/Unit/Service/Calculation/CalculationAnnotationValidatorTest.php::testLengthOpAccepted (phpunit)
 
 ## Current Implementation Status
 - **Implemented:**

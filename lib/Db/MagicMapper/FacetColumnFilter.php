@@ -132,7 +132,7 @@ final class FacetColumnFilter {
 		);
 		if ($platform instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform === true) {
 			$condition = $queryBuilder->createFunction(
-				"LOWER($column) ILIKE LOWER(" . $queryBuilder->createNamedParameter($pattern) . ')'
+				"LOWER($column) ILIKE LOWER(" . (string) $queryBuilder->createNamedParameter($pattern) . ')'
 			);
 		}
 

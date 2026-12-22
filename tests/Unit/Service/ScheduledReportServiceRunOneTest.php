@@ -185,6 +185,13 @@ class ScheduledReportServiceRunOneTest extends TestCase {
 		self::assertNotNull($report->getLastRunAt());
 	}//end testSuccessfulRunSetsSuccessStatusAndNotifies()
 
+	/**
+	 * A PDF export over the row limit fails the report, names count and limit, notifies the owner and is tried once.
+	 *
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#scenario-export-too-large-marks-the-report-failed-not-retried
+	 *
+	 * @return void
+	 */
 	public function testExportTooLargeMarksFailedAndNotifiesWithoutThrowing(): void {
 		$report = $this->makeReport('pdf');
 		$owner = $this->createMock(IUser::class);
@@ -207,6 +214,7 @@ class ScheduledReportServiceRunOneTest extends TestCase {
 
 		self::assertSame('failed', $report->getLastStatus());
 		self::assertStringContainsString('9000', (string)$report->getLastError());
+		self::assertStringContainsString('5000', (string)$report->getLastError());
 	}//end testExportTooLargeMarksFailedAndNotifiesWithoutThrowing()
 
 	/**

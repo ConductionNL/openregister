@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Conversation;
 
+use OCA\OpenRegister\Kernel\Contracts\ConversationInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\NewConversation;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;

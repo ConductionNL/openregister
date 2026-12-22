@@ -98,20 +98,24 @@ class FlowTriggerExecutionModeTest extends TestCase {
 		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'flow-1', 'executionMode' => 'async']);
 		$this->runs->expects($this->never())->method('executePass');
 
-		$this->service->fire('object.created', ['uuid' => 'u-1']);
+		// The run is queued (and counted) when the trigger returns; nothing of it ran.
+		$this->assertSame(1, $this->service->fire('object.created', ['uuid' => 'u-1']));
 
 	}//end testAnAsyncFlowIsOnlyQueued()
 
 	/**
 	 * A mode that is neither value falls back to queueing rather than refusing.
 	 *
+	 * @spec openspec/specs/flow-execution-mode/spec.md#scenario-an-invalid-execution-mode-falls-back-to-async
+	 *
 	 * @return void
 	 */
 	public function testAnInvalidModeFallsBackToQueueing(): void {
 		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'flow-1', 'executionMode' => 'immediately']);
 		$this->runs->expects($this->never())->method('executePass');
+		$this->runs->expects($this->once())->method('queueRun')->willReturn(new FlowRun());
 
-		$this->service->fire('object.created', ['uuid' => 'u-1']);
+		$this->assertSame(1, $this->service->fire('object.created', ['uuid' => 'u-1']));
 
 	}//end testAnInvalidModeFallsBackToQueueing()
 
@@ -141,12 +145,12 @@ class FlowTriggerExecutionModeTest extends TestCase {
 			return new FlowRun();
 		});
 
-		AfterCommitQueue::open();
+		(new AfterCommitQueue())->open();
 		try {
 			$this->assertSame(1, $this->service->fire('object.created', ['uuid' => 'u-1']));
 			$this->assertSame(0, $ran, 'the sync run started inside the transaction');
 		} finally {
-			AfterCommitQueue::commit();
+			(new AfterCommitQueue())->commit();
 		}
 
 		$this->assertSame(1, $ran);
@@ -162,9 +166,9 @@ class FlowTriggerExecutionModeTest extends TestCase {
 		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'flow-1', 'executionMode' => 'sync']);
 		$this->runs->expects($this->never())->method('executePass');
 
-		AfterCommitQueue::open();
+		(new AfterCommitQueue())->open();
 		$this->service->fire('object.created', ['uuid' => 'u-1']);
-		AfterCommitQueue::rollBack();
+		(new AfterCommitQueue())->rollBack();
 
 	}//end testASyncFlowOfARolledBackSaveNeverRuns()
 
@@ -177,9 +181,9 @@ class FlowTriggerExecutionModeTest extends TestCase {
 		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'flow-1', 'executionMode' => 'sync']);
 		$this->runs->method('executePass')->willThrowException(new RuntimeException('boom'));
 
-		AfterCommitQueue::open();
+		(new AfterCommitQueue())->open();
 		$this->service->fire('object.created', ['uuid' => 'u-1']);
-		AfterCommitQueue::commit();
+		(new AfterCommitQueue())->commit();
 		$this->addToAssertionCount(1);
 
 	}//end testAFailingSyncRunAfterTheCommitDoesNotThrow()

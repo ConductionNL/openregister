@@ -223,6 +223,8 @@ class FlowVersionPinningTest extends TestCase {
 	 * pass, must each receive their own graph. A resolver cached by flow alone
 	 * would serve one run's graph to the other.
 	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#scenario-two-versions-of-one-flow-advance-in-the-same-batch
+	 *
 	 * @return void
 	 */
 	public function testTwoVersionsOfOneFlowAdvanceInOneBatchWithoutCrossTalk(): void {
@@ -244,6 +246,8 @@ class FlowVersionPinningTest extends TestCase {
 	 * into a failure naming the version — never a substitution.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#scenario-the-pinned-version-was-deleted
 	 */
 	public function testARunWhosePinnedVersionWasDeletedResolvesToNothing(): void {
 		$this->giveVersion('f', 2, ['nodes' => [['id' => 'a']], 'edges' => []]);
@@ -319,20 +323,21 @@ class FlowVersionPinningTest extends TestCase {
 	}//end testOnlyTheTestTriggerMayDispatchAnUnpublishedFlow()
 
 	/**
-	 * A test run of a flow that IS published still pins to it — the exemption
-	 * is about drafts, not about test runs skipping versioning.
+	 * A test run of a flow that IS published still runs the draft: testing the
+	 * published graph would test something other than what is about to be published.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-test-run-runs-the-draft-req-fesr-005
 	 */
-	public function testATestRunOfAPublishedFlowStillPinsToIt(): void {
+	public function testATestRunOfAPublishedFlowRunsTheDraft(): void {
 		$this->giveVersion('f', 1, ['nodes' => [], 'edges' => []]);
 
 		$version = $this->versionPin(published: true)
 			->requirePublishedAndSound(flowId: 'f', trigger: 'test');
 
-		$this->assertNotNull($version);
-		$this->assertSame(1, $version->getVersion());
-	}//end testATestRunOfAPublishedFlowStillPinsToIt()
+		$this->assertNull($version, 'a test run is unpinned and walks the draft it was given');
+	}//end testATestRunOfAPublishedFlowRunsTheDraft()
 
 	/**
 	 * A version row whose definition row is gone is as unresolvable as a

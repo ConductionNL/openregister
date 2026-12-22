@@ -190,7 +190,13 @@ async function openFlowActionsMenu(page: Page, item: Locator): Promise<void> {
 				.nth(i)
 				.click({ timeout: 5_000 })
 				.catch(() => {})
-			if (await item.isVisible().catch(() => false)) {
+			// The menu opens on the next frames: isVisible() alone does not wait,
+			// so it read 'not there' and the Escape below closed the right menu.
+			const opened = await item
+				.waitFor({ state: 'visible', timeout: 3_000 })
+				.then(() => true)
+				.catch(() => false)
+			if (opened) {
 				return
 			}
 
@@ -337,7 +343,13 @@ test('flow controls render, and a flow can be built, saved and run', async ({
 		const addButton = page
 			.getByTestId('cn-cta-primary')
 			.filter({ hasText: 'New flow' })
-		if (!(await addButton.isVisible().catch(() => false))) {
+		// isVisible() does not wait, and the index renders its CTA after the
+		// manifest and the flows source resolve: give it the time a user would.
+		const rendered = await addButton
+			.waitFor({ state: 'visible', timeout: 30_000 })
+			.then(() => true)
+			.catch(() => false)
+		if (!rendered) {
 			const primary = page.locator('[data-testid="cn-cta-primary"]')
 			const primaryText = (await primary.count())
 				? await primary

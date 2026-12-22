@@ -55,7 +55,7 @@ final class AppDeclaredVerbs {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-custom-non-canonical-action-verbs-must-be-resolvable-via-a-voting-event-pair
 	 */
-	public static function useSource(?Closure $source): void {
+	public function useSource(?Closure $source): void {
 		self::$source = $source;
 	}//end useSource()
 
@@ -66,7 +66,7 @@ final class AppDeclaredVerbs {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-custom-non-canonical-action-verbs-must-be-resolvable-via-a-voting-event-pair
 	 */
-	public static function names(): array {
+	public function names(): array {
 		if (self::$source === null) {
 			return [];
 		}

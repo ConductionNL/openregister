@@ -25,16 +25,19 @@ note updates while allowing cleanup-time bulk deletion.
 - **WHEN** `DeckCardService::getCardsForObject()` runs
 - **THEN** the stale link MUST still be returned in `results`
 - **AND** its `dueDate` MUST be `null` and `labels`/`assignees` MUST be empty arrays (no exception)
+- @e2e exclude covered by tests/Unit/Service/DeckCardServiceAppPresentTest.php::testGetCardsForObjectUsesDefaultsForStaleOrNonObjectCards (phpunit)
 
 #### Scenario: Reverse lookup of objects linked to a board
 - **GIVEN** several objects with Deck links on board id `42`
 - **WHEN** `DeckCardService::getObjectsForBoard(42)` is called
 - **THEN** the method MUST return the serialized link rows for every object linked to a card on that board
+- @e2e exclude covered by tests/Unit/Service/DeckCardServiceAppPresentTest.php::testGetObjectsForBoardReturnsLinksWhenDeckGrantsBoardAccess (phpunit)
 
 #### Scenario: Object delete cascades Deck link cleanup
 - **GIVEN** an object with three Deck links
 - **WHEN** the object is deleted and `deleteLinksForObject($uuid)` runs
 - **THEN** all three link rows MUST be removed and the deleted count MUST be returned
+- @e2e exclude a cleanup on object delete, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\DeckCardServiceTest::testDeleteLinksForObject and phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectRelationCleanupServiceTest::testCleanupInvokesAllSixEntityCleanupsWithTheObjectUuid
 
 #### Scenario: A note can only be edited by its author
 - **GIVEN** a note created by user `alice` on an object
@@ -46,6 +49,7 @@ note updates while allowing cleanup-time bulk deletion.
 - **GIVEN** an object with several notes (comments) under objectType `openregister`
 - **WHEN** `NoteService::deleteNotesForObject($uuid)` runs
 - **THEN** every comment for that object MUST be deleted via `ICommentsManager::deleteCommentsAtObject`
+- @e2e exclude a cleanup on object delete, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\NoteServiceLockTest::testDeletingAnObjectsNotesRemovesEveryCommentAtIt and phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectRelationCleanupServiceTest::testCleanupInvokesAllSixEntityCleanupsWithTheObjectUuid
 
 ### Requirement: The legacy CalDAV task link service MUST preserve VTODO linking semantics
 
@@ -63,11 +67,13 @@ ordering, and MUST support updating and deleting a task by calendar id + URI.
 - **WHEN** `TaskService::createTask($registerId, $schemaId, 'obj-1', 'Aanvraag X', $data)` is called
 - **THEN** a VTODO MUST be stored carrying `X-OPENREGISTER-OBJECT:obj-1` plus register/schema properties
 - **AND** an RFC 9253 `LINK;LINKREL="related"` property MUST reference the object's API path
+- @e2e exclude the stored VTODO, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\TaskServiceTest::testACreatedTaskLinksBackToTheObject
 
 #### Scenario: Listing tasks for an object filters by the linking property
 - **GIVEN** several VTODOs in the calendar, only some carrying `X-OPENREGISTER-OBJECT:obj-1`
 - **WHEN** `TaskService::getTasksForObject('obj-1')` is called
 - **THEN** only VTODOs whose `objectUuid` equals `obj-1` MUST be returned
+- @e2e exclude a service read, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\TaskServiceTest::testGetTasksForObjectReturnsMatchingTasks and phpunit:OCA\OpenRegister\Tests\Unit\Service\TaskServiceTest::testGetTasksForObjectSkipsNonMatchingUuid
 
 #### Scenario: Cross-calendar task listing is filtered and ordered
 - **GIVEN** a user with tasks across two VTODO-supporting calendars
@@ -79,6 +85,7 @@ ordering, and MUST support updating and deleting a task by calendar id + URI.
 - **GIVEN** a user with no VTODO-supporting calendar
 - **WHEN** `TaskService::createTask(...)` resolves the target calendar
 - **THEN** the service MUST raise `NoVtodoCalendarException` rather than silently failing
+- @e2e exclude a service error, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Task\VtodoCalendarLocatorTest::testNoVtodoCalendarIsANamedException
 
 ### Requirement: The system MUST define an `IntegrationProvider` interface
 
@@ -279,6 +286,7 @@ mappers consume it unchanged.
 - **WHEN** an external leaf calls `ExternalIntegrationRouter::call()`
 - **THEN** the canned `mockResponse` is returned and the OpenConnector
   `CallService` is never invoked
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Integration\ExternalIntegrationRouterTest::testCallReturnsCannedMockBodyWithoutRealCall
 
 #### Scenario: callWithMeta returns the canned body plus synthesized audit meta
 
@@ -288,6 +296,7 @@ mappers consume it unchanged.
 - **THEN** the result is `{ body, meta }` with `meta.status === 200`, a non-zero
   `meta.durationMs`, and a non-null `meta.correlationId` (overridable via
   `configuration.mockMeta`), and no real call is made
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Integration\ExternalIntegrationRouterTest::testCallWithMetaReturnsCannedBodyAndSynthesizedMeta
 
 #### Scenario: a mock flag without a fixture yields an empty body, never a fatal
 
@@ -296,6 +305,7 @@ mappers consume it unchanged.
 - **WHEN** `ExternalIntegrationRouter::call()` runs
 - **THEN** an empty `{}` body is returned and the leaf's extractor yields an
   empty result set (no fatal/500)
+- @e2e exclude {a router contract with no screen of its own; asserted by phpunit:Service\Integration\ExternalIntegrationRouterTest::testCallReturnsEmptyBodyWhenMockResponseAbsent (a mock-flagged source without mockResponse returns an empty body, no exception)}
 
 #### Scenario: a non-mock source still uses the real call path unchanged
 
@@ -304,6 +314,7 @@ mappers consume it unchanged.
 - **THEN** the OpenConnector `CallService` is invoked and the decoded upstream
   body is returned, with the same upstream-status assertion and degraded-cause
   classification as before mock mode existed
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Integration\ExternalIntegrationRouterTest::testNonMockSourceStillUsesTheRealCallPath
 
 
 ### Requirement: A leaf's client half MUST be loaded on consuming pages
@@ -324,6 +335,13 @@ providing app is disabled, ships no built `js/<app>-leaves.js`, or is the app
 whose page is rendering. It MUST be skipped for apps that ship no OpenRegister
 register descriptor of their own, which have no objects for a leaf to attach to.
 
+#### Scenario: The Nextcloud dashboard widget loads the leaf bundles its grid draws
+- GIVEN planninq declares a `render-surface` leaf and ships `js/planninq-leaves.js`
+- AND the user placed OpenRegister's integrations widget on the Nextcloud dashboard
+- WHEN the dashboard loads that widget
+- THEN `planninq-leaves` MUST be enqueued by the widget, although the dashboard app ships no register descriptor
+- AND a disabled providing app, one without a built bundle, and built-in leaves MUST NOT be enqueued
+
 #### Scenario: A sibling app's leaf bundle is loaded on a consuming page
 - GIVEN planninq declares a `render-surface` leaf and ships `js/planninq-leaves.js`
 - AND pipelinq ships a register descriptor of its own
@@ -335,11 +353,13 @@ register descriptor of their own, which have no objects for a leaf to attach to.
 - WHEN a pipelinq page is rendered
 - THEN nothing MUST be enqueued for planninq
 - AND the page MUST render normally
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Listener\LeafScriptListenerTest::testSkipsAProvidingAppWithNoBuiltLeafBundle
 
 #### Scenario: An app's own leaf is not loaded twice
 - GIVEN planninq declares a leaf and ships its bundle
 - WHEN a planninq page is rendered
 - THEN nothing MUST be enqueued, because planninq's own bundle already registered it
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Listener\LeafScriptListenerTest::testNeverLoadsAnAppsOwnLeafOnItsOwnPage
 
 #### Scenario: Apps without a register descriptor are left alone
 - GIVEN the Files app ships no OpenRegister register descriptor

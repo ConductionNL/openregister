@@ -85,17 +85,7 @@ class FlowPlaceClaims {
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
 	public static function newOwner(): string {
-		$host = gethostname();
-		if (is_string($host) === false || $host === '') {
-			$host = 'host';
-		}
-
-		$pid = getmypid();
-		if (is_int($pid) === false) {
-			$pid = 0;
-		}
-
-		return substr(sprintf('%s:%d:%s', $host, $pid, bin2hex(random_bytes(8))), 0, 128);
+		return (new FlowPassOwnerToken())->mint();
 	}//end newOwner()
 
 	/**

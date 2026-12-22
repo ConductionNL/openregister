@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLock
@@ -112,6 +113,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
  * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExampleSetVerbatimFieldsTest extends ExampleSetTestCase {
 	/**
 	 * A mail template with its own placeholders in subject and body.

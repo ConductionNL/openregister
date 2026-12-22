@@ -45,27 +45,40 @@ final class ObjectFilesArchive implements ObjectFilesArchiveInterface {
 	}//end __construct()
 
 	/**
-	 * Build a temporary ZIP of the object's files.
+	 * Build a temporary ZIP of the object's published (shared) files only, for an anonymous reader.
 	 *
-	 * @param ObjectEntity $object        The object whose files are archived.
-	 * @param string|null  $zipName       The requested file name, or null for the default.
-	 * @param bool         $publishedOnly Only the object's published (shared) files (default); false
-	 *                                    for a signed-in reader of the object, as in the file listing.
+	 * @param ObjectEntity $object  The object whose files are archived.
+	 * @param string|null  $zipName The requested file name, or null for the default.
 	 *
 	 * @return array The temporary file's path, name, MIME type and size.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	#[\Override]
-	public function createZip(ObjectEntity $object, ?string $zipName, bool $publishedOnly = true): array {
-		return $this->files->createObjectFilesZip(object: $object, zipName: $zipName, publishedOnly: $publishedOnly);
-	}//end createZip()
+	public function createPublishedFilesZip(ObjectEntity $object, ?string $zipName): array {
+		return $this->files->createObjectFilesZip(object: $object, zipName: $zipName);
+	}//end createPublishedFilesZip()
+
+	/**
+	 * Build a temporary ZIP of all the object's files, for a signed-in reader of the object, as in the file listing.
+	 *
+	 * @param ObjectEntity $object  The object whose files are archived.
+	 * @param string|null  $zipName The requested file name, or null for the default.
+	 *
+	 * @return array The temporary file's path, name, MIME type and size.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	#[\Override]
+	public function createAllFilesZip(ObjectEntity $object, ?string $zipName): array {
+		return $this->files->createObjectAllFilesZip(object: $object, zipName: $zipName);
+	}//end createAllFilesZip()
 
 	/**
 	 * Record the download as one audit entry naming every file of the object.
 	 *
 	 * @param ObjectEntity $object  The object whose files were downloaded.
-	 * @param array        $zipInfo The archive as createZip() answered it.
+	 * @param array        $zipInfo The archive as createPublishedFilesZip() or createAllFilesZip() answered it.
 	 *
 	 * @return void
 	 *

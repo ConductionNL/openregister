@@ -77,6 +77,21 @@ class LinkedSourceActionsTest extends TestCase {
 		$this->assertNull((new LinkedSourceActions(request: $this->request([])))->search());
 	}
 
+	public function testSearchPageReadsQThenSearchAndTheLimitAndOffset(): void {
+		$page = (new LinkedSourceActions(request: $this->request(['q' => 'beleid', 'search' => 'other', 'limit' => '10', 'offset' => '20'])))->searchPage();
+
+		$this->assertSame('beleid', $page->search);
+		$this->assertSame(10, $page->limit);
+		$this->assertSame(20, $page->offset);
+
+		$fallback = (new LinkedSourceActions(request: $this->request(['search' => 'case'])))->searchPage();
+
+		$this->assertSame('case', $fallback->search);
+		$this->assertSame(25, $fallback->limit);
+		$this->assertSame(0, $fallback->offset);
+		$this->assertNull((new LinkedSourceActions(request: $this->request([])))->searchPage()->search);
+	}
+
 	public function testLinkByIdPassesTheObjectAndTheIntegerId(): void {
 		$object = new ObjectEntity();
 		$seen   = [];

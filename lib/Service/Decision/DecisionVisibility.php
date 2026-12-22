@@ -58,8 +58,21 @@ class DecisionVisibility implements DecisionVisibilityInterface {
 	 * that verdict: a released occurrence stays `anonymized: false` while a
 	 * redacted one reads `true` with its placeholder, so left in they would
 	 * give the verdict away in a blind second review that follows a pass.
+	 * `redactionDecision` is the verdict as the row stores it, and
+	 * `decidedBy` / `decidedAt` are stamped on the row by every decision
+	 * (EntityRelationMapper::stampDecider): left in, they would name the
+	 * first reviewer and the verdict that REQ-ROD-002 hides.
 	 */
-	public const MASKED_FIELDS = ['bases', 'skipAnonymization', 'decisionRecord', 'anonymized', 'anonymizedValue'];
+	public const MASKED_FIELDS = [
+		'bases',
+		'skipAnonymization',
+		'decisionRecord',
+		'anonymized',
+		'anonymizedValue',
+		'redactionDecision',
+		'decidedBy',
+		'decidedAt',
+	];
 
 	/**
 	 * Constructor.

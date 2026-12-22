@@ -300,7 +300,7 @@ class MetadataHydrationHandler {
 			return $value;
 		}
 
-		return $this->resolveLanguageMap(value: $value) ?? json_encode($value);
+		return $this->resolveLanguageMap(value: $value) ?? json_encode($value, JSON_THROW_ON_ERROR);
 	}//end plainMetadataValue()
 
 	/**
@@ -594,7 +594,7 @@ class MetadataHydrationHandler {
 	public function ifFilledValue(mixed $fieldValue, string $definition): string {
 		$parts = array_map('trim', explode(',', $definition, 2));
 		if (count($parts) < 2) {
-			return $parts[0] ?? null;
+			return $parts[0];
 		}
 
 		// $parts holds "valueIfFilled, valueIfEmpty".

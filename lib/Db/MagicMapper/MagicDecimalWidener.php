@@ -215,7 +215,7 @@ final class MagicDecimalWidener {
 
 		$default = $live['default'] ?? null;
 		if (is_numeric($default) === true) {
-			return $nullability . ' DEFAULT ' . $default;
+			return $nullability . ' DEFAULT ' . (string) $default;
 		}
 
 		return $nullability;

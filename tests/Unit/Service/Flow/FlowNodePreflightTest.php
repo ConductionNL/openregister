@@ -45,6 +45,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\FlowPreflightStep
  * @uses \OCA\OpenRegister\Service\Flow\FlowEdgeConditions
  * @uses \OCA\OpenRegister\Service\Flow\FlowStepCondition
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepConditionReader
  */
 class FlowNodePreflightTest extends TestCase {
 	use FiltersFlowLevelFindings;
@@ -137,6 +138,8 @@ class FlowNodePreflightTest extends TestCase {
 
 	/**
 	 * An unnamespaced type can never resolve, so it is refused too.
+	 *
+	 * @spec openspec/specs/flow-preflight/spec.md#requirement-a-flows-step-types-are-resolved-when-it-is-stored-not-when-it-runs-req-pf-001
 	 */
 	public function testAnUnnamespacedTypeIsRefused(): void {
 		$preflight = $this->preflight(known: ['openregister.route'], enabled: ['openregister']);

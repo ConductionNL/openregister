@@ -18,7 +18,7 @@
 
 namespace OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator;
 
-use GraphQL\Type\Definition\Type;
+use GraphQL\Type\Definition\NonNull;
 use OCA\OpenRegister\Db\Schema as RegisterSchema;
 
 /**
@@ -94,7 +94,7 @@ class ObjectPropertyFields {
 	 */
 	private function withheldField(int $withheld): array {
 		return [
-			'type' => Type::nonNull(Type::int()),
+			'type' => new NonNull($this->typeMapper->mapPropertyToGraphQLType(property: ['type' => 'integer'])),
 			'description' => 'How many properties of this schema are withheld from this caller',
 			'resolve' => static fn (): int => $withheld,
 		];

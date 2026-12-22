@@ -47,6 +47,7 @@ use OCA\OpenRegister\Service\Task\TaskInboxService;
 use OCA\OpenRegister\Service\Task\TaskProjectionService;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate;
+use OCA\OpenRegister\Service\Task\WriteBack\WriteBackPerformer;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusal;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusalAudit;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusalNotice;
@@ -63,6 +64,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
  *
  * @covers \OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate
  * @covers \OCA\OpenRegister\Service\Task\WriteBack\WriteBackAttempt
+ * @covers \OCA\OpenRegister\Service\Task\WriteBack\WriteBackPerformer
  * @covers \OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusal
  * @covers \OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusalAudit
  * @covers \OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusalNotice
@@ -238,19 +240,21 @@ final class TaskVtodoWriteBackGateGoldenTest extends TestCase {
 		[$mapper, $audits, $projections] = $this->stores();
 		[$projector, $inbox, $dispatcher, $logger] = $this->surfaces();
 
+		$refusal = new WriteBackRefusal(
+			audit: new WriteBackRefusalAudit(audits: $audits, logger: $logger),
+			projections: $projections,
+			notice: new WriteBackRefusalNotice(
+				notifier: new NotificationRules(dispatcher: $dispatcher, tasks: new TaskTransitionNotifier(dispatcher: $dispatcher, rules: $this->createMock(TaskNotificationRulesInterface::class), inbox: $inbox)),
+				logger: $logger
+			),
+			logger: $logger
+		);
+
 		return new TaskVtodoWriteBackGate(
-			tasks: $this->lifecycle(),
 			resolver: new WriteBackTaskResolver(mapper: $mapper, logger: $logger),
 			projector: $projector,
-			refusal: new WriteBackRefusal(
-				audit: new WriteBackRefusalAudit(audits: $audits, logger: $logger),
-				projections: $projections,
-				notice: new WriteBackRefusalNotice(
-					notifier: new NotificationRules(dispatcher: $dispatcher, tasks: new TaskTransitionNotifier(dispatcher: $dispatcher, rules: $this->createMock(TaskNotificationRulesInterface::class), inbox: $inbox)),
-					logger: $logger
-				),
-				logger: $logger
-			)
+			refusal: $refusal,
+			performer: new WriteBackPerformer(tasks: $this->lifecycle(), refusal: $refusal)
 		);
 	}//end gate()
 

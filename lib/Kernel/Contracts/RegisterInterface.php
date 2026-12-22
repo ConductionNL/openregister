@@ -167,45 +167,9 @@ interface RegisterInterface extends JsonSerializable {
 	 *
 	 * Prepares the entity data for JSON serialization
 	 *
-	 * @return ((int|mixed|null|string[])[]|int|null|string)[] Array of serializable entity data
+	 * The keys are listed in RegisterJson, which builds the array.
 	 *
-	 * @psalm-return array{
-	 *     id: int,
-	 *     uuid: null|string,
-	 *     slug: null|string,
-	 *     title: null|string,
-	 *     version: null|string,
-	 *     description: null|string,
-	 *     schemas: array<int|string>,
-	 *     source: null|string,
-	 *     tablePrefix: null|string,
-	 *     folder: null|string,
-	 *     updated: null|string,
-	 *     created: null|string,
-	 *     owner: null|string,
-	 *     application: null|string,
-	 *     organisation: null|string,
-	 *     authorization: array|null,
-	 *     sharedWith: array<int, string>,
-	 *     groups: array<string, list<string>>,
-	 *     languages: array<string>|null,
-	 *     configuration: array|null,
-	 *     quota: array{
-	 *         storage: null,
-	 *         bandwidth: null,
-	 *         requests: null,
-	 *         users: null,
-	 *         groups: null
-	 *     },
-	 *     usage: array{
-	 *         storage: 0,
-	 *         bandwidth: 0,
-	 *         requests: 0,
-	 *         users: 0,
-	 *         groups: int<0, max>
-	 *     },
-	 *     deleted: null|string
-	 * }
+	 * @return array<string, mixed> Array of serializable entity data
 	 */
 	#[\Override]
 	public function jsonSerialize(): array;

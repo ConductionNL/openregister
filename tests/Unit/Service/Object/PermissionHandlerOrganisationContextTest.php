@@ -108,7 +108,7 @@ class PermissionHandlerOrganisationContextTest extends TestCase {
 
 	public function testInsideAContextAnotherOrganisationsRowIsDropped(): void {
 		$handler = $this->handler(['org-a']);
-		$kept = OrganisationContext::run(
+		$kept = (new OrganisationContext())->run(
 			'org-a',
 			static fn (): array => $handler->filterUuidsForPermissions(uuids: ['own', 'other', 'none'], _rbac: false, _multitenancy: false)
 		);
@@ -118,7 +118,7 @@ class PermissionHandlerOrganisationContextTest extends TestCase {
 
 	public function testInsideAContextForAnUnknownOrganisationNoOrganisationsRowIsKept(): void {
 		$handler = $this->handler([]);
-		$kept = OrganisationContext::run(
+		$kept = (new OrganisationContext())->run(
 			'org-x',
 			static fn (): array => $handler->filterUuidsForPermissions(uuids: ['own', 'other', 'none'], _rbac: false, _multitenancy: true)
 		);

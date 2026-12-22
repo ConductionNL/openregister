@@ -156,6 +156,8 @@ class FlowRunMapperFairnessTest extends TestCase {
 
 	/**
 	 * The batch ceiling is absolute — sharing must not overrun it.
+	 *
+	 * @spec openspec/specs/flow-queue-fairness/spec.md#scenario-the-batch-size-is-never-exceeded
 	 */
 	public function testTheBatchLimitIsNeverExceeded(): void {
 		$mapper = $this->mapperWithQueue(['a' => 100, 'b' => 100, 'c' => 100]);

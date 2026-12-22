@@ -83,6 +83,8 @@ use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
  * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\PatternedTermRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchedProperty::class)]
 class MagicSearchHandlerSearchLeafGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/search-leaf-golden.json';

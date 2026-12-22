@@ -106,7 +106,7 @@ class MagicOrganizationHandlerContextScopeTest extends TestCase {
 	}//end admin()
 
 	public function testAnAdminWithTheBypassStaysInsideTheContextsOrganisation(): void {
-		$scope = OrganisationContext::run(
+		$scope = (new OrganisationContext())->run(
 			'org-a',
 			fn (): array => $this->handler($this->admin(), ['org-a', 'org-parent'])->resolveOrganizationScope(adminBypassEnabled: true)
 		);
@@ -115,8 +115,8 @@ class MagicOrganizationHandlerContextScopeTest extends TestCase {
 	}//end testAnAdminWithTheBypassStaysInsideTheContextsOrganisation()
 
 	public function testTheSystemScopeDoesNotWidenTheContext(): void {
-		$scope = SystemOperationContext::run(
-			fn (): array => OrganisationContext::run(
+		$scope = (new SystemOperationContext())->run(
+			fn (): array => (new OrganisationContext())->run(
 				'org-a',
 				fn (): array => $this->handler(null, ['org-a'])->resolveOrganizationScope()
 			)
@@ -126,7 +126,7 @@ class MagicOrganizationHandlerContextScopeTest extends TestCase {
 	}//end testTheSystemScopeDoesNotWidenTheContext()
 
 	public function testAnUnknownContextOrganisationAdmitsNothing(): void {
-		$scope = OrganisationContext::run(
+		$scope = (new OrganisationContext())->run(
 			'org-x',
 			fn (): array => $this->handler($this->admin(), [])->resolveOrganizationScope(adminBypassEnabled: true)
 		);
@@ -135,7 +135,7 @@ class MagicOrganizationHandlerContextScopeTest extends TestCase {
 	}//end testAnUnknownContextOrganisationAdmitsNothing()
 
 	public function testSharedMasterDataHoldersJoinTheContextsScope(): void {
-		$scope = OrganisationContext::run(
+		$scope = (new OrganisationContext())->run(
 			'org-a',
 			fn (): array => $this->handler(null, ['org-a'], ['org-holder', 'org-a'])->resolveOrganizationScope(registerId: 1, schemaId: 2)
 		);
@@ -144,7 +144,7 @@ class MagicOrganizationHandlerContextScopeTest extends TestCase {
 	}//end testSharedMasterDataHoldersJoinTheContextsScope()
 
 	public function testAResolverThatIsNotTheSharedMasterDataServiceAddsNoHolders(): void {
-		$scope = OrganisationContext::run(
+		$scope = (new OrganisationContext())->run(
 			'org-a',
 			fn (): array => $this->handler(null, ['org-a'], [], '', new \stdClass())->resolveOrganizationScope(registerId: 1, schemaId: 2)
 		);

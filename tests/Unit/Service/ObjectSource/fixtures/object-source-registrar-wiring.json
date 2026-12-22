@@ -35,7 +35,7 @@
         ],
         "params": {
             "taskService": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UserTaskListInterface",
-            "app": "(no property)"
+            "app": "OCA\\OpenRegister\\Service\\ObjectSource\\OptionalAppBridge"
         }
     },
     "OCA\\OpenRegister\\Service\\ObjectSource\\UserDirectoryObjectSourceProvider": {

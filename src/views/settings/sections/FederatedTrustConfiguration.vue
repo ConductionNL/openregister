@@ -183,6 +183,21 @@ async function putUpdates(updates) {
  *
  * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
  */
+/**
+ * The update for the unverified-bundles switch, when it differs from what was saved.
+ *
+ * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
+ * @param {object} saved The settings last loaded or saved
+ * @param {boolean} allow Whether the switch is on
+ * @return {{field: string, value: string}|null} The update, or null when nothing changed
+ */
+function unverifiedUpdate(saved, allow) {
+	if (!differs(saved, { field: 'allowUnverifiedBundles', value: allow })) {
+		return null
+	}
+	return { field: 'allowUnverifiedBundles', value: allow ? 'true' : '' }
+}
+
 export default {
 	name: 'FederatedTrustConfiguration',
 	components: {
@@ -276,17 +291,12 @@ export default {
 				field,
 				value: normaliseList(this.trust[field]),
 			})).filter((update) => differs(this.saved, update))
-			const allow = this.trust.allowUnverifiedBundles === true
-			if (
-				differs(this.saved, {
-					field: 'allowUnverifiedBundles',
-					value: allow,
-				})
-			) {
-				updates.push({
-					field: 'allowUnverifiedBundles',
-					value: allow ? 'true' : '',
-				})
+			const flag = unverifiedUpdate(
+				this.saved,
+				this.trust.allowUnverifiedBundles === true,
+			)
+			if (flag) {
+				updates.push(flag)
 			}
 			return updates
 		},

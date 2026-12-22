@@ -43,6 +43,7 @@ use OCA\OpenRegister\Files\Service\FileSidebarEntityStore;
 use OCA\OpenRegister\Files\Service\FileSidebarSchemaLookup;
 use OCA\OpenRegister\Files\Service\FileSidebarService;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
+use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveMemberReader;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveTextExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
@@ -127,6 +128,7 @@ use ZipArchive;
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ArchiveMemberExtractionTest extends TestCase {
 
 	/**
@@ -201,9 +203,7 @@ class ArchiveMemberExtractionTest extends TestCase {
 		$logger = new NullLogger();
 		return new ArchiveTextExtractor(
 			new ArchiveMemberEnumerator($mimes, $temp, $settings, $logger),
-			new PdfExtractor($logger),
-			new SpreadsheetExtractor($logger),
-			new EmlParser($logger),
+			new ArchiveMemberReader(new PdfExtractor($logger), new SpreadsheetExtractor($logger), new EmlParser($logger)),
 			$logger
 		);
 	}//end extractor()

@@ -312,7 +312,7 @@ class ExplicitRevealTest extends TestCase {
 		$object = ['id' => '11111111-1111-4111-8111-111111111111', 'citizenServiceNumber' => self::BSN];
 
 		[$trusted] = $reveal->trustedDuring(fn () => $masker->maskObject(schema: $this->schema(), object: $object));
-		[$system] = SystemOperationContext::run(fn () => $masker->maskObject(schema: $this->schema(), object: $object));
+		[$system] = (new SystemOperationContext())->run(fn () => $masker->maskObject(schema: $this->schema(), object: $object));
 
 		$this->assertSame(self::BSN, $trusted['citizenServiceNumber']);
 		$this->assertSame(self::BSN, $system['citizenServiceNumber']);

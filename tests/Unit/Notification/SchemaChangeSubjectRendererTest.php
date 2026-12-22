@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Notification\SchemaChangeSubjectRenderer
  * @covers \OCA\OpenRegister\Notification\SubjectRenderers
+ * @uses \OCA\OpenRegister\Notification\SubjectRendererList
  * @uses   \OCA\OpenRegister\Notification\SubjectRenderer
  * @uses   \OCA\OpenRegister\Notification\ArchivalSubjectRenderer
  * @uses   \OCA\OpenRegister\Notification\ReportSubjectRenderer
@@ -42,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Notification\DelegationConsentRenderer
  * @uses   \OCA\OpenRegister\Notification\DisplayNames
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class SchemaChangeSubjectRendererTest extends TestCase {
 
 	/** @var array<string, mixed> */

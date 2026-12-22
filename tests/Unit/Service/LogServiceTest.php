@@ -106,14 +106,21 @@ class LogServiceTest extends TestCase {
 		$this->assertSame([], $result);
 	}
 
+	/**
+	 * A soft-deleted register still yields the object's entries, scoped to its UUID.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-audit-trail-readable-after-register-soft-delete
+	 */
 	public function testGetLogsAllowsAccessWhenRegisterSchemaDeleted(): void {
 		$object = $this->createObjectEntity(42, '1', '2');
+		$object->setUuid('obj-uuid-42');
 
 		$this->objectEntityMapper->method('findAcrossAllSources')->willReturn(['object' => $object]);
 		$this->registerMapper->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Not found'));
 
 		$this->auditTrailMapper->expects($this->once())
 			->method('findTrail')
+			->with($this->callback(static fn (\OCA\OpenRegister\Kernel\Contracts\ListQuery $query): bool => ($query->filters['object_uuid'] ?? null) === 'obj-uuid-42'))
 			->willReturn(['log1']);
 
 		$result = $this->service->getLogs('deleted-reg', 'deleted-schema', '42');
@@ -432,6 +439,11 @@ class LogServiceTest extends TestCase {
 		$this->assertStringContainsString('Audit Trail Export', $result['content']);
 	}
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#export-rejects-an-unsupported-format
+	 *
+	 * @return void
+	 */
 	public function testExportLogsUnsupportedFormat(): void {
 		$this->auditTrailMapper->method('findTrail')->willReturn([]);
 

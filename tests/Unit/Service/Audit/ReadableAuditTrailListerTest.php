@@ -42,6 +42,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Audit\HistoryEntryRedactor;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
+use OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryServices;
 use OCA\OpenRegister\Service\Audit\PurposeContext;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
@@ -67,6 +68,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister
+ * @covers \OCA\OpenRegister\Service\Audit\ReadableTrailBatchReader
  * @covers \OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders
  * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldRules
  * @uses \OCA\OpenRegister\Db\AuditTrail
@@ -102,6 +104,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailQuery
  * @uses \OCA\OpenRegister\Service\Audit\HistoryRedactionRun
  * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryServices
+ * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose
  * @uses \OCA\OpenRegister\Service\Audit\ReadableObject
  * @uses \OCA\OpenRegister\Service\Audit\ReadableTrailPageRequest
  * @uses \OCA\OpenRegister\Service\Audit\ReadableTrailRun
@@ -347,9 +350,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 			new ObjectHistoryServices(
 				$this->createMock(AuditTrailMapper::class),
 				new HistoryEntryRedactor($properties, new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()),
-				$registerMapper
+				new ObjectHistoryPurpose($registerMapper, $purposeGuard)
 			),
-			$purposeGuard,
 			($reads ?? $this->readsShown())
 		);
 	}//end history()
@@ -363,6 +365,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * there, and so its entries are absent here.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-handler-sees-only-the-entries-of-objects-they-may-read
 	 */
 	public function testAnUnreadableObjectsEntryIsAbsent(): void {
 		$lister = $this->lister(
@@ -511,9 +514,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 			new ObjectHistoryServices(
 				$this->createMock(AuditTrailMapper::class),
 				$redactor,
-				$this->createMock(RegisterMapper::class)
+				new ObjectHistoryPurpose($this->createMock(RegisterMapper::class), $this->createMock(PurposeGuard::class))
 			),
-			$this->createMock(PurposeGuard::class),
 			$this->readsShown()
 		);
 
@@ -553,9 +555,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 			new ObjectHistoryServices(
 				$auditMapper,
 				$redactor,
-				$registerMapper
+				new ObjectHistoryPurpose($registerMapper, $this->createMock(PurposeGuard::class))
 			),
-			$this->createMock(PurposeGuard::class),
 			$this->readsShown()
 		);
 
@@ -573,6 +574,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * A property the caller may not read is not in the change set of a row they get.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-property-the-caller-may-not-see-is-not-in-a-scoped-row
 	 */
 	public function testAPropertyHiddenFromTheCallerIsNotInTheChangeSet(): void {
 		$page = $this->lister(
@@ -631,6 +633,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * A search cannot find a value the caller may not see, and is not handed to the stored-payload query.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-search-cannot-find-a-withheld-value
 	 */
 	public function testASearchCannotFindAWithheldValue(): void {
 		$lister = $this->lister(
@@ -738,6 +741,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * An entry whose object no longer resolves is absent, not present.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-an-entry-whose-object-is-gone-is-not-shown
 	 */
 	public function testAnEntryWhoseObjectIsGoneIsAbsent(): void {
 		$page = $this->lister(
@@ -771,9 +775,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 			new ObjectHistoryServices(
 				$auditMapper,
 				$this->createMock(HistoryEntryRedactor::class),
-				$this->createMock(RegisterMapper::class)
+				new ObjectHistoryPurpose($this->createMock(RegisterMapper::class), $this->createMock(PurposeGuard::class))
 			),
-			$this->createMock(PurposeGuard::class),
 			$this->readsShown()
 		);
 
@@ -915,6 +918,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * page does not replay them.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-the-cursor-carries-no-offset
 	 */
 	public function testTheCursorAdvancesPastFilteredRows(): void {
 		$lister = $this->lister(
@@ -1017,6 +1021,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * entries and a trail that holds none must answer alike.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-is-readable-within-a-callers-own-scope
 	 */
 	public function testAnUnreadableObjectsEntriesLeaveNoCountInThePage(): void {
 		$withEntries = $this->lister(
@@ -1035,6 +1041,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * The cursor of a filled page carries no offset into the raw trail.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-the-cursor-carries-no-offset
 	 */
 	public function testTheNextCursorIsSealed(): void {
 		$entries = $this->entriesOf(count: 150, objectUuid: self::HIDDEN);
@@ -1057,6 +1064,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * A cursor the list did not hand out starts at the top of the trail.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-the-cursor-carries-no-offset
 	 */
 	public function testAForgedCursorStartsAtTheTop(): void {
 		$lister = $this->lister(
@@ -1074,6 +1082,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * A plain offset is not a place to resume: every walk the client did not get a cursor for starts at the top.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-cursor-or-an-offset-cannot-be-steered
 	 */
 	public function testAPlainOffsetStartsAtTheTop(): void {
 		$lister = $this->lister(
@@ -1092,6 +1101,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * A cursor handed to one caller does not resume another caller's walk.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-cursor-or-an-offset-cannot-be-steered
 	 */
 	public function testACursorDoesNotResumeAnotherCallersWalk(): void {
 		$lister = $this->lister(
@@ -1115,6 +1125,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * A cursor walked without a search does not resume a walk with one.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-cursor-or-an-offset-cannot-be-steered
 	 */
 	public function testACursorDoesNotResumeAnotherSearch(): void {
 		$lister = $this->lister(
@@ -1138,6 +1149,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * A list over objects of a purpose-bound schema records one refusal, not one per object.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-purpose-bound-schema-is-refused-once-a-request
 	 */
 	public function testAPurposeBoundSchemaIsRefusedOnceAPage(): void {
 		$located = [];
@@ -1232,9 +1244,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 					new PropertyRbacHandler(caller: new \OCA\OpenRegister\Service\PropertyRbacCaller($session, $groupManager), rules: new \OCA\OpenRegister\Service\PropertyRbacRules($this->createMock(ConditionMatcher::class), self::stateFieldRuleResolver($session, $groupManager)), logger: $this->createMock(LoggerInterface::class)),
 					new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()
 				),
-				$registerMapper
+				new ObjectHistoryPurpose($registerMapper, new PurposeGuard($registry, new PurposeContext($request), $trail, new NullLogger()))
 			),
-			new PurposeGuard($registry, new PurposeContext($request), $trail, new NullLogger()),
 			$this->readsShown()
 		);
 	}//end historyWithRealGuard()

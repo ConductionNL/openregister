@@ -177,7 +177,7 @@ class ConceptHierarchy {
 	private function fallbackLabel(array $concept): string {
 		$notation = ($concept['notation'] ?? null);
 		if ($this->isFilled(value: $notation) === true) {
-			return $notation;
+			return (string) $notation;
 		}
 
 		return (string) ($concept['uri'] ?? '');

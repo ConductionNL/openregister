@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Event;
 
+use ArgumentCountError;
 use OCP\EventDispatcher\Event;
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
 
@@ -87,7 +88,7 @@ class DeepLinkRegistrationEvent extends Event {
 	public function register(DeepLinkRegistration|string $appId, ?string ...$fields): void {
 		if ($appId instanceof DeepLinkRegistration) {
 			if ($fields !== []) {
-				throw new \ArgumentCountError('register() takes no further arguments with a DeepLinkRegistration');
+				throw new ArgumentCountError('register() takes no further arguments with a DeepLinkRegistration');
 			}
 
 			$this->registry->add(registration: $appId);

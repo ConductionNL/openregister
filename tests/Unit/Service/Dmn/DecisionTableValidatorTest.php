@@ -86,6 +86,8 @@ class DecisionTableValidatorTest extends TestCase {
 	 * which spelling the engine rejected rather than that "something" did.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-a-table-the-evaluator-cannot-execute-is-refused-at-save
 	 */
 	public function testUnimplementedHitPolicyIsRefusedByName(): void {
 		$problems = $this->validator()->validate(table: $this->table(['hitPolicy' => 'OUTPUT ORDER']));

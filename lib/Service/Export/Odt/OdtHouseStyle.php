@@ -220,7 +220,7 @@ final class OdtHouseStyle {
 	 *
 	 * @return bool
 	 */
-	private function carriesNothing(): bool {
+	public function carriesNothing(): bool {
 		return $this->headBackground === null && $this->headText === null && $this->footerLines === [];
 	}//end carriesNothing()
 

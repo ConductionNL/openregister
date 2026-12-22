@@ -75,6 +75,7 @@ class TextSignatureMapper extends QBMapper implements TextSignatureRowsInterface
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
 	 */
+	#[\Override]
 	public function findByFileIds(array $fileIds): array {
 		$rows = [];
 		foreach (array_chunk(array_values(array_unique($fileIds)), self::CHUNK) as $chunk) {

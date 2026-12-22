@@ -313,6 +313,23 @@ export function relationQuery(filter) {
 }
 
 /**
+ * Read the objects a relation field may point at.
+ *
+ * @param {object} args `{ vm, schema, filter }`.
+ * @return {Promise<Array<object>>} The objects, empty when the answer has none.
+ */
+async function fetchRelationObjects({ vm, schema, filter }) {
+	const response = await axios.get(
+		generateUrl('/apps/openregister/api/v1/objects/{register}/{schema}', {
+			register: vm.register.id,
+			schema,
+		}),
+		{ params: relationQuery(filter) },
+	)
+	return Array.isArray(response.data?.results) ? response.data.results : []
+}
+
+/**
  * Read the choices of one relation field from the register. A failed read
  * keeps the current value as the only choice.
  *
@@ -325,16 +342,7 @@ async function readRelationOptions(vm, key) {
 	const filter = def['x-relation-filter'] || {}
 	const current = currentOf(vm, key)
 	try {
-		const response = await axios.get(
-			generateUrl('/apps/openregister/api/v1/objects/{register}/{schema}', {
-				register: vm.register.id,
-				schema: def.$ref,
-			}),
-			{ params: relationQuery(filter) },
-		)
-		const objects = Array.isArray(response.data?.results)
-			? response.data.results
-			: []
+		const objects = await fetchRelationObjects({ vm, schema: def.$ref, filter })
 		return relationOptions(objects, { filter, current })
 	} catch {
 		return relationOptions([], { current })

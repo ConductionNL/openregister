@@ -43,6 +43,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Task\TaskAct
  * @uses \OCA\OpenRegister\Db\Task
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TaskSubstitutionTest extends TestCase {
 
 	private IAvailabilityCoordinator&MockObject $availability;

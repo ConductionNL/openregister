@@ -109,6 +109,8 @@ class DraftsExpiredCommandTest extends TestCase {
 
 	/**
 	 * Spec scenario: the command lists the count per schema with its lifetime, and removes nothing.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-a-look-before-the-first-run-after-an-upgrade
 	 */
 	public function testItListsTheCountPerSchemaAndRemovesNothing(): void {
 		$deletes = 0;

@@ -61,6 +61,9 @@ class GgmImporterTest extends TestCase {
 		$this->assertSame('date-time', $props['registratiedatum']['format']);
 	}
 
+	/**
+	 * @spec openspec/specs/schema-import/spec.md#scenario-referentielijst-becomes-an-enum
+	 */
 	public function testReferentielijstBecomesEnum(): void {
 		$result = $this->importer->import('ZAAK', new ImportOptions());
 		$this->assertSame(
@@ -123,5 +126,6 @@ class GgmImporterTest extends TestCase {
 		$this->assertNotEmpty($results);
 		$this->assertSame('ZAAK', $results[0]['id']);
 		$this->assertSame('ggm-2.2.0', $results[0]['snapshotVersion']);
+		$this->assertSame('Een samenhangende hoeveelheid werk met een gedefinieerde aanleiding en een gedefinieerd resultaat.', $results[0]['description'], 'the Dutch definition comes along');
 	}
 }

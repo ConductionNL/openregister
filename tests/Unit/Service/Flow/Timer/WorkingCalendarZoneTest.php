@@ -87,6 +87,8 @@ class WorkingCalendarZoneTest extends TestCase {
 	 * A zone that is not an IANA name is refused by name.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-says-which-zone-its-days-are-counted-in
 	 */
 	public function testAZoneThatDoesNotResolveIsRefused(): void {
 		$this->expectException(FlowTimerValidationException::class);

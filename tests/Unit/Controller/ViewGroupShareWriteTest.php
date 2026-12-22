@@ -44,12 +44,17 @@ use Psr\Log\NullLogger;
 /**
  * @covers \OCA\OpenRegister\Search\Controller\ViewsController
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewPatch
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewEdits
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewPaging
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewResponses
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks
  * @covers \OCA\OpenRegister\Search\Service\ViewService
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Service\Rbac\ViewShareListValidator
  * @uses \OCA\OpenRegister\Service\Rbac\ViewShareResolver
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
  * @uses \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\AlertRecipientReach
  * @uses \OCA\OpenRegister\Service\View\ViewAlert
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices
  * @uses \OCA\OpenRegister\Search\Db\ViewFormatting
@@ -193,4 +198,24 @@ class ViewGroupShareWriteTest extends TestCase {
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame([['group' => 'sales', 'mode' => 'read']], $this->written?->getSharedWith());
 	}//end testPatchStoresTheGroupShares()
+
+	/**
+	 * The owner PATCHes a share naming a user that does not exist: 400 with a
+	 * finding naming that user, and the stored shares are not written.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-an-unknown-user-is-refused
+	 */
+	public function testAShareWithAnUnknownUserIsRefusedAndTheSharesStayUnchanged(): void {
+		$view = $this->stored([['group' => 'sales', 'mode' => 'read']]);
+		$this->request->method('getParams')->willReturn(['sharedWith' => [['user' => 'nobody', 'mode' => 'read']]]);
+
+		$response = $this->controller->patch('7');
+
+		$this->assertSame(400, $response->getStatus());
+		$findings = $response->getData()['findings'] ?? [];
+		$this->assertSame('share.unknown-user', $findings[0]['code'] ?? null);
+		$this->assertStringContainsString('"nobody"', $findings[0]['message'] ?? '');
+		$this->assertNull($this->written);
+		$this->assertSame([['group' => 'sales', 'mode' => 'read']], $view->getSharedWith());
+	}//end testAShareWithAnUnknownUserIsRefusedAndTheSharesStayUnchanged()
 }//end class

@@ -15,6 +15,7 @@ use OCA\OpenRegister\Exception\ConfidenceThresholdOutOfRangeException;
 use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Kernel\Contracts\BackendStatement;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
+use OCA\OpenRegister\Service\Settings\UploadSettingsValues;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -114,7 +115,7 @@ final class FileSettingsHandlerValueEdgesTest extends TestCase {
 	 */
 	#[DataProvider('partSizes')]
 	public function testPartSizeOrNull(mixed $value, ?int $expected): void {
-		$this->assertSame($expected, $this->call('partSizeOrNull', [$value]));
+		$this->assertSame($expected, (new UploadSettingsValues())->partSizeOrNull(value: $value));
 	}//end testPartSizeOrNull()
 
 	/**

@@ -158,7 +158,7 @@ class EntityRelationDecisionTest extends TestCase {
 		$relation = new EntityRelation();
 		$this->assertSame('undecided', $relation->getRedactionDecision());
 
-		$decided = $this->mapper()->updateDecisionMetadata(edit: new DecisionMetadataEdit(relation: $relation, fields: ['decision' => 'release'], actingUser: null));
+		$decided = $this->mapper()->updateDecisionMetadata(new DecisionMetadataEdit(relation: $relation, fields: ['decision' => 'release'], actingUser: null));
 
 		$this->assertSame('release', $decided->getRedactionDecision());
 		$this->assertTrue($decided->getSkipAnonymization(), 'a release is never redacted');
@@ -172,13 +172,13 @@ class EntityRelationDecisionTest extends TestCase {
 	}//end testAPatchRecordsWhoDecided()
 
 	public function testAFlippedSkipFlagIsADecision(): void {
-		$decided = $this->mapper()->updateDecisionMetadata(edit: new DecisionMetadataEdit(relation: new EntityRelation(), fields: ['skipAnonymization' => true], actingUser: null));
+		$decided = $this->mapper()->updateDecisionMetadata(new DecisionMetadataEdit(relation: new EntityRelation(), fields: ['skipAnonymization' => true], actingUser: null));
 
 		$this->assertSame('release', $decided->getRedactionDecision());
 		$this->assertSame('j.devries', $decided->getDecidedBy());
 
 		// The same flag again changes nothing, and decides nothing.
-		$same = $this->mapper()->updateDecisionMetadata(edit: new DecisionMetadataEdit(relation: new EntityRelation(), fields: ['skipAnonymization' => false], actingUser: null));
+		$same = $this->mapper()->updateDecisionMetadata(new DecisionMetadataEdit(relation: new EntityRelation(), fields: ['skipAnonymization' => false], actingUser: null));
 		$this->assertSame('undecided', $same->getRedactionDecision());
 		$this->assertNull($same->getDecidedBy());
 	}//end testAFlippedSkipFlagIsADecision()
@@ -189,7 +189,7 @@ class EntityRelationDecisionTest extends TestCase {
 		$relation->setDecidedBy('j.devries');
 		$relation->setDecidedAt(new \DateTime('2026-10-01'));
 
-		$decided = $this->mapper()->updateDecisionMetadata(edit: new DecisionMetadataEdit(relation: $relation, fields: ['decision' => 'undecided'], actingUser: null));
+		$decided = $this->mapper()->updateDecisionMetadata(new DecisionMetadataEdit(relation: $relation, fields: ['decision' => 'undecided'], actingUser: null));
 
 		$this->assertSame('undecided', $decided->getRedactionDecision());
 		$this->assertNull($decided->getDecidedBy());
@@ -199,7 +199,7 @@ class EntityRelationDecisionTest extends TestCase {
 	public function testAnUnknownOrContradictingDecisionIsRefused(): void {
 		foreach ([['decision' => 'maybe'], ['decision' => 'release', 'skipAnonymization' => false]] as $fields) {
 			try {
-				$this->mapper()->updateDecisionMetadata(edit: new DecisionMetadataEdit(relation: new EntityRelation(), fields: $fields, actingUser: null));
+				$this->mapper()->updateDecisionMetadata(new DecisionMetadataEdit(relation: new EntityRelation(), fields: $fields, actingUser: null));
 				$this->fail('Accepted '.json_encode($fields));
 			} catch (CustomValidationException $e) {
 				$this->assertSame('decision', $e->getErrors()['field']);

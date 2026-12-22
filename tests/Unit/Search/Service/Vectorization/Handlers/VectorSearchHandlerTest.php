@@ -24,6 +24,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\RankedResults;
+use OCA\OpenRegister\Search\Service\Vectorization\Handlers\ReciprocalRankFusion;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\KeywordFusion;
 use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
@@ -875,7 +876,7 @@ class VectorSearchHandlerTest extends TestCase {
 	}//end testFetchVectorsWithEntityIdArrayFilter()
 
 	// =========================================================================
-	// NEW: reciprocalRankFusion -- merge logic via reflection
+	// NEW: ReciprocalRankFusion::fuse -- merge logic
 	// =========================================================================
 
 	/**
@@ -884,16 +885,13 @@ class VectorSearchHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testReciprocalRankFusionVectorOnly(): void {
-		$ref = new \ReflectionClass($this->handler);
-		$method = $ref->getMethod('reciprocalRankFusion');
-		$method->setAccessible(true);
 
 		$vectorResults = [
 			['entity_type' => 'object', 'entity_id' => 'v1', 'chunk_index' => 0, 'chunk_text' => 't1', 'metadata' => [], 'similarity' => 0.9],
 			['entity_type' => 'object', 'entity_id' => 'v2', 'chunk_index' => 0, 'chunk_text' => 't2', 'metadata' => [], 'similarity' => 0.5],
 		];
 
-		$result = $method->invoke($this->handler, new RankedResults($vectorResults, 0.5), new RankedResults([], 0.5));
+		$result = (new ReciprocalRankFusion())->fuse(new RankedResults($vectorResults, 0.5), new RankedResults([], 0.5));
 
 		$this->assertCount(2, $result);
 		$this->assertTrue($result[0]['in_vector']);
@@ -908,16 +906,13 @@ class VectorSearchHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testReciprocalRankFusionSolrOnly(): void {
-		$ref = new \ReflectionClass($this->handler);
-		$method = $ref->getMethod('reciprocalRankFusion');
-		$method->setAccessible(true);
 
 		$solrResults = [
 			['entity_type' => 'object', 'entity_id' => 's1', 'score' => 1.0, 'chunk_index' => 0, 'chunk_text' => null, 'metadata' => []],
 			['entity_type' => 'object', 'entity_id' => 's2', 'score' => 0.5, 'chunk_index' => 0, 'chunk_text' => null, 'metadata' => []],
 		];
 
-		$result = $method->invoke($this->handler, new RankedResults([], 0.5), new RankedResults($solrResults, 0.5));
+		$result = (new ReciprocalRankFusion())->fuse(new RankedResults([], 0.5), new RankedResults($solrResults, 0.5));
 
 		$this->assertCount(2, $result);
 		$this->assertTrue($result[0]['in_keyword']);
@@ -930,9 +925,6 @@ class VectorSearchHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testReciprocalRankFusionMergesOverlappingEntities(): void {
-		$ref = new \ReflectionClass($this->handler);
-		$method = $ref->getMethod('reciprocalRankFusion');
-		$method->setAccessible(true);
 
 		$vectorResults = [
 			['entity_type' => 'object', 'entity_id' => 'shared', 'chunk_index' => 0, 'chunk_text' => 'txt', 'metadata' => [], 'similarity' => 0.8],
@@ -941,7 +933,7 @@ class VectorSearchHandlerTest extends TestCase {
 			['entity_type' => 'object', 'entity_id' => 'shared', 'score' => 0.9, 'chunk_index' => 0, 'chunk_text' => null, 'metadata' => []],
 		];
 
-		$result = $method->invoke($this->handler, new RankedResults($vectorResults, 0.5), new RankedResults($solrResults, 0.5));
+		$result = (new ReciprocalRankFusion())->fuse(new RankedResults($vectorResults, 0.5), new RankedResults($solrResults, 0.5));
 
 		$this->assertCount(1, $result);
 		$this->assertTrue($result[0]['in_vector']);
@@ -956,11 +948,8 @@ class VectorSearchHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testReciprocalRankFusionEmptyInputs(): void {
-		$ref = new \ReflectionClass($this->handler);
-		$method = $ref->getMethod('reciprocalRankFusion');
-		$method->setAccessible(true);
 
-		$result = $method->invoke($this->handler, new RankedResults([], 0.5), new RankedResults([], 0.5));
+		$result = (new ReciprocalRankFusion())->fuse(new RankedResults([], 0.5), new RankedResults([], 0.5));
 
 		$this->assertSame([], $result);
 	}//end testReciprocalRankFusionEmptyInputs()

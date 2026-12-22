@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\WholeTableRows
+ * @covers \OCA\OpenRegister\Service\WholeTableRowLock
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\RegisterSchema
@@ -70,7 +71,7 @@ class WholeTableRowsPagingTest extends TestCase {
 	}
 
 	private function rows(): WholeTableRows {
-		return new WholeTableRows(reader: $this->mapper, tables: $this->mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), db: $this->db);
+		return new WholeTableRows(reader: $this->mapper, tables: $this->mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), lock: new \OCA\OpenRegister\Service\WholeTableRowLock(tables: $this->mapper, db: $this->db));
 	}
 
 	/**

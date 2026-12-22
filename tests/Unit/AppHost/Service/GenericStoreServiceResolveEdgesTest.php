@@ -50,6 +50,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(SafeFetchUrl::class)]
 #[UsesClass(StoreSearch::class)]
 #[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreSearchCache::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GenericStoreServiceResolveEdgesTest extends TestCase {
 
 	/**

@@ -562,6 +562,11 @@ class OrganisationTest extends TestCase {
 		$this->assertSame('case', $quota['objectsSchema']);
 	}
 
+	/**
+	 * Outside the single read nothing is measured: storage, bandwidth and requests serialise as null.
+	 *
+	 * @spec openspec/specs/organisation-usage-measured/spec.md#scenario-lists-do-not-claim-usage
+	 */
 	public function testJsonSerializeUsageStructure(): void {
 		$this->organisation->addUser('user1');
 		$this->organisation->addUser('user2');

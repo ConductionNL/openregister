@@ -34,7 +34,6 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\MergeControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\MergeInstruction;
-use OCA\OpenRegister\Kernel\Contracts\ObjectMergerInterface;
 use OCA\OpenRegister\Exception\MergeDecisionException;
 use OCA\OpenRegister\Exception\MergeNotFullyReadableException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
@@ -44,24 +43,9 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 use RuntimeException;
 
 class MergeController extends Controller {
-	/**
-	 * MDM merge engine.
-	 *
-	 * @var ObjectMergerInterface
-	 */
-	private readonly ObjectMergerInterface $mergeService;
-
-	/**
-	 * Current user session, for actor attribution.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
-
 	/**
 	 * Constructor.
 	 *
@@ -70,11 +54,9 @@ class MergeController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		MergeControllerServices $services,
+		private readonly MergeControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->mergeService = $services->mergeService;
-		$this->userSession = $services->userSession;
 	}//end __construct()
 
 	/**
@@ -93,7 +75,7 @@ class MergeController extends Controller {
 		$into = (string)$this->request->getParam('into', '');
 
 		try {
-			$result = $this->mergeService->previewMerge(from: $from, into: $into);
+			$result = $this->services->mergeService->previewMerge(from: $from, into: $into);
 		} catch (MergeNotFullyReadableException | NotAuthorizedException | RuntimeException $e) {
 			return $this->refused(error: $e);
 		}
@@ -117,7 +99,7 @@ class MergeController extends Controller {
 		$into = (string)$this->request->getParam('into', '');
 		$reason = (string)$this->request->getParam('reason', '');
 
-		$mergedBy = ((string)($this->userSession->getUser()?->getUID() ?? ''));
+		$mergedBy = ((string)($this->services->userSession->getUser()?->getUID() ?? ''));
 
 		// Absent, the merge behaves exactly as it did before this change: the
 		// resolver's proposal applies and no payload property is rewritten.
@@ -127,7 +109,7 @@ class MergeController extends Controller {
 		}
 
 		try {
-			$result = $this->mergeService->merge(
+			$result = $this->services->mergeService->merge(
 				instruction: new MergeInstruction(from: $from, into: $into, reason: $reason, mergedBy: $mergedBy),
 				decisions: $decisions
 			);
@@ -161,10 +143,10 @@ class MergeController extends Controller {
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#5.1
 	 */
 	public function reverse(string $id): JSONResponse {
-		$reversedBy = ((string)($this->userSession->getUser()?->getUID() ?? ''));
+		$reversedBy = ((string)($this->services->userSession->getUser()?->getUID() ?? ''));
 
 		try {
-			$result = $this->mergeService->reverseMerge(mergeOperationId: $id, reversedBy: $reversedBy);
+			$result = $this->services->mergeService->reverseMerge(mergeOperationId: $id, reversedBy: $reversedBy);
 		} catch (NotAuthorizedException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (RuntimeException | DoesNotExistException $e) {

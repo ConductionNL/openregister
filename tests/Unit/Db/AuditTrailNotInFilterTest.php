@@ -172,6 +172,8 @@ class AuditTrailNotInFilterTest extends TestCase {
 	 * An operator the mapper does not know is refused, not read as no filter.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#an-unknown-operator
 	 */
 	public function testAnUnknownOperatorIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);

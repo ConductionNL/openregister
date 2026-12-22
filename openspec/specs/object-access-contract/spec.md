@@ -28,12 +28,14 @@ tried and why it failed.
 - **WHEN** a user who is the assignee of one case lists cases
 - **THEN** the list holds that case only, and a find on any other case is refused
 - @e2e tests/e2e/api-direct/object-access-contract.spec.ts — the assignee reads on the single read and in the list
+- @e2e exclude the api-direct spec above is not run in CI; the same contract is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Rbac\ObjectAccessContractTest::testAnAssigneeListsAndFindsTheirCaseAndNoOther
 
 #### Scenario: a member of the assignees array is admitted on both layers
 
 - **GIVEN** the same schema with a second entry matching `{ "assignees": { "$contains": "$userId" } }`
 - **WHEN** a user named in `assignees` but not in `assignee` lists cases and then finds one by uuid
 - **THEN** both answer the same set, and neither admits a case that names neither
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rbac\ObjectAccessContractTest::testAMemberOfTheAssigneesIsAdmittedOnBothLayersAndOnlyThere
 
 #### Scenario: a stranger is refused, and the refusal is the least privileged probe
 
@@ -41,6 +43,7 @@ tried and why it failed.
 - **WHEN** an ordinary authenticated user who is in no relevant group requests it
 - **THEN** the request is refused, and the refusal is recorded with the principal and the rule that did not match
 - @e2e tests/e2e/api-direct/object-access-contract.spec.ts — an ordinary authenticated stranger is refused on both layers (the recorded refusal is unit-tested)
+- @e2e exclude the api-direct spec above is not run in CI; the same contract is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Rbac\ObjectAccessContractTest::testAStrangerIsRefusedAndTheRefusalNamesThePrincipalAndTheRule
 
 ### Requirement: A schema declares what an undecidable access question means
 
@@ -81,12 +84,14 @@ Access SHALL NOT be inferred from any other property of any other object. A
 - **GIVEN** a user who issued a read grant on an object they could reach
 - **WHEN** the schema rule that once admitted them stops matching
 - **THEN** they still read that object, because their own grant stands
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rbac\ObjectGrantIssuerTest::testTheIssuerHoldsWhatTheGrantConveys
 
 #### Scenario: revoking the grant revokes the issuer's derived access
 
 - **GIVEN** the same user and grant
 - **WHEN** the grant is revoked
 - **THEN** the issuer is refused on that object
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rbac\ObjectGrantIssuerTest::testRevokingTheGrantRevokesTheIssuersAccess
 
 ### Requirement: A grant is validated before it is issued
 
@@ -120,3 +125,4 @@ cannot drift from what the read path does.
 - **GIVEN** an object an ordinary user may not read
 - **WHEN** the app asks whether that user may read it, and then reads it as that user
 - **THEN** the answer is no and the read is refused
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rbac\ObjectAccessContractTest::testTheAnswerAnAppAsksForAgreesWithTheEnforcement

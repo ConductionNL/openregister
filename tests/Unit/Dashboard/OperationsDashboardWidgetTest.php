@@ -54,6 +54,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Dashboard\OperationsFigures
  * @uses \OCA\OpenRegister\Dashboard\OperationsViewer
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class OperationsDashboardWidgetTest extends TestCase {
 
 	/**

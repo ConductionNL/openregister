@@ -42,7 +42,7 @@ class MetricCounterTest extends TestCase {
 		$this->assertSame(4, $counter->value);
 		$this->assertSame('qb', $counter->kind);
 		$this->assertSame(['select', '50'], $counter->parts);
-		$this->assertSame('qb|select|50', $counter->id());
+		$this->assertSame('qb|select|50', $counter->counterId());
 	}//end testTheKeyIsReadBackIntoKindAndLabels()
 
 	/**
@@ -55,6 +55,6 @@ class MetricCounterTest extends TestCase {
 
 		$this->assertSame('x', $counter->kind);
 		$this->assertSame([], $counter->parts);
-		$this->assertSame('x|', $counter->id());
+		$this->assertSame('x|', $counter->counterId());
 	}//end testAKindWithoutLabels()
 }//end class

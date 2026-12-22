@@ -24,6 +24,7 @@ use OCA\OpenRegister\Service\Audit\ActingAgentContext;
 use OCA\OpenRegister\Service\Audit\AuditTrailCollaborators;
 use OCA\OpenRegister\Service\Audit\HistoryEntryRedactor;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
+use OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryServices;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Service\Audit\ReadEventVisibility;
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
  * @uses   \OCA\OpenRegister\Service\Audit\ActingAgentContext
  * @uses   \OCA\OpenRegister\Service\Audit\ObjectHistoryServices
+ * @uses   \OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  */
 final class AuditReaderAndAgentAttributionDirectTest extends TestCase {
@@ -53,9 +55,8 @@ final class AuditReaderAndAgentAttributionDirectTest extends TestCase {
 			services: new ObjectHistoryServices(
 				auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class),
 				redactor: $this->createMock(HistoryEntryRedactor::class),
-				registerMapper: $this->createMock(RegisterMapperInterface::class)
+				purpose: new ObjectHistoryPurpose(registerMapper: $this->createMock(RegisterMapperInterface::class), purposeGuard: $this->createMock(PurposeGuard::class))
 			),
-			purposeGuard: $this->createMock(PurposeGuard::class),
 			readEvents: $readEvents
 		);
 

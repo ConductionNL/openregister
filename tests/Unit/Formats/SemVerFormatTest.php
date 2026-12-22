@@ -90,6 +90,7 @@ final class SemVerFormatTest extends TestCase {
 			'surrounding whitespace'    => [' 1.2.3'],
 			'trailing newline'          => ["1.2.3\n"],
 			'negative number'           => ['-1.2.3'],
+			'letters only'              => ['abc'],
 		];
 	}//end invalidVersions()
 

@@ -98,7 +98,7 @@ final class WritePhaseProbe {
 		self::$armed = true;
 		register_shutdown_function(
 			static function (): void {
-				self::flush();
+				(new self())->flush();
 			}
 		);
 
@@ -133,7 +133,7 @@ final class WritePhaseProbe {
 			return null;
 		}
 
-		return ((microtime(true) - $start) * 1000);
+		return ((microtime(true) - $start) * 1000.0);
 
 	}//end elapsedMs()
 
@@ -156,7 +156,7 @@ final class WritePhaseProbe {
 	 *
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md
 	 */
-	public static function count(string $event): void {
+	public function count(string $event): void {
 		if (self::enabled() === false) {
 			return;
 		}
@@ -178,8 +178,10 @@ final class WritePhaseProbe {
 	 * @param string $label The point being stamped.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
 	 */
-	public static function stamp(string $label): void {
+	public function stamp(string $label): void {
 		if (self::enabled() === false) {
 			return;
 		}
@@ -204,15 +206,17 @@ final class WritePhaseProbe {
 	 * @param string $phase Name of the phase that just ENDED.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
 	 */
-	public static function mark(string $phase): void {
+	public function mark(string $phase): void {
 		if (self::enabled() === false) {
 			return;
 		}
 
 		$now = microtime(true);
 		if (self::$last !== null && $phase !== 'start') {
-			self::$phases[$phase] = ((self::$phases[$phase] ?? 0.0) + (($now - self::$last) * 1000));
+			self::$phases[$phase] = ((self::$phases[$phase] ?? 0.0) + (($now - self::$last) * 1000.0));
 		}
 
 		self::$last = $now;
@@ -230,8 +234,10 @@ final class WritePhaseProbe {
 	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A best-effort diagnostics write; a failed write must not break the request.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
 	 */
-	public static function flush(): void {
+	public function flush(): void {
 		if (self::$enabled !== true || self::isEmpty() === true) {
 			return;
 		}

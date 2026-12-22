@@ -36,6 +36,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class RepairSharedPrincipalListsTest extends TestCase {
 
 	public function testStaleCredentialsAreRewrittenAsTheSystemInTheCredentialSchema(): void {

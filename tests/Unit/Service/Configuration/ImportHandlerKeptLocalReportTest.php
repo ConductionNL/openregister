@@ -239,7 +239,7 @@ class ImportHandlerKeptLocalReportTest extends TestCase {
 	 */
 	public function testTheResultNamesTheAuthorizationTheGuardKeptLocal(): void {
 		$result = $this->handler(definitions: [self::incoming(authorization: self::SHIPPED)])
-			->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(appId: 'dossiq', data: [], version: '0.20.90'));
+			->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(appId: 'dossiq', data: [], version: '0.20.90', force: false));
 
 		$this->assertEqualsCanonicalizing(self::LIVE, $this->written[0]['authorization'], 'the instance block is still the one written');
 		$this->assertSame(
@@ -258,8 +258,8 @@ class ImportHandlerKeptLocalReportTest extends TestCase {
 			definitions: [self::incoming(authorization: self::SHIPPED), self::incoming(authorization: self::BASELINE)]
 		);
 
-		$first = $handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(appId: 'dossiq', data: [], version: '0.20.90'));
-		$second = $handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(appId: 'dossiq', data: [], version: '0.20.91'));
+		$first = $handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(appId: 'dossiq', data: [], version: '0.20.90', force: false));
+		$second = $handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(appId: 'dossiq', data: [], version: '0.20.91', force: false));
 
 		$this->assertCount(1, $first['keptLocal']['schemas']);
 		$this->assertSame(['schemas' => []], $second['keptLocal']);
@@ -279,7 +279,7 @@ class ImportHandlerKeptLocalReportTest extends TestCase {
 			slugsAndIdsMap: []
 		);
 
-		$result = $handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(appId: 'dossiq', data: [], version: '0.20.91'));
+		$result = $handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(appId: 'dossiq', data: [], version: '0.20.91', force: false));
 
 		$this->assertSame(['schemas' => []], $result['keptLocal']);
 	}//end testAnEarlierImportIsNotReportedByTheNextAppImport()

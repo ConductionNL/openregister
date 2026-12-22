@@ -293,7 +293,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			return null;
 		}
 
-		return fn (string $lookup): ?ObjectEntity => WriteCause::asLookup(fn () => $this->objectService->find(id: $lookup, _rbac: true));
+		return fn (string $lookup): ?ObjectEntity => (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $lookup, _rbac: true));
 	}//end objectReader()
 
 	/**
@@ -689,7 +689,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
 	 */
 	private static function propertyTypes(Schema $schema): array {
-		return FilterValueComparison::declaredTypes(properties: (array)$schema->getProperties());
+		return (new FilterValueComparison())->declaredTypes(properties: (array)$schema->getProperties());
 	}//end propertyTypes()
 
 	/**
@@ -766,7 +766,8 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			data: $firing->data,
 			object: $firing->object,
 			context: $firing->context,
-			roleGroups: $this->roleGroupsFor(schema: $firing->schema)
+			roleGroups: $this->roleGroupsFor(schema: $firing->schema),
+			actorUid: $this->actorUid()
 		);
 		$resolved = $this->recipientResolver()->resolveFromSource(recipientsSpec: ($firing->spec['recipients'] ?? []), source: $source);
 		$firing->recipients = $resolved['uids'];
@@ -784,6 +785,18 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		}
 
 	}//end resolveFiringRecipients()
+
+	/**
+	 * The user who caused the event: the session user, which the deferred
+	 * dispatch job sets to the forwarded actor. Null in a sweep or without a session.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-recipient-entry-may-leave-out-the-user-who-caused-the-event
+	 */
+	private function actorUid(): ?string {
+		return $this->audience->userSession?->getUser()?->getUID();
+	}//end actorUid()
 
 	/**
 	 * Render the default-locale subject, the channels, and the body and
@@ -1354,7 +1367,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			// An exhausted entropy source must not stop a notification. A
 			// weaker id still groups this firing's transports, which is all the
 			// column claims; it is not a security token.
-			return sprintf('%013x%06x', (int)(microtime(true) * 1000), mt_rand(0, 0xFFFFFF));
+			return sprintf('%013x%06x', (int)(microtime(true) * 1000.0), mt_rand(0, 0xFFFFFF));
 		}
 	}//end newEventId()
 

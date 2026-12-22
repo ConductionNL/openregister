@@ -265,7 +265,7 @@ class ReportRenderJob extends TimedJob {
 	private function renderIfDue(ObjectEntity $dashboard, ScheduledRenderPassRun $pass): void {
 		$payload = $dashboard->getObject();
 		$dashboardRun = new DashboardRenderRun(dashboard: $dashboard, payload: $payload);
-		if ($this->shouldRender(run: $dashboardRun, now: $pass->now) === false) {
+		if ($dashboardRun->isDueAt(now: $pass->now) === false) {
 			$pass->skipped++;
 			return;
 		}
@@ -295,72 +295,6 @@ class ReportRenderJob extends TimedJob {
 			]
 		);
 	}//end logRenderFailure()
-
-	/**
-	 * Should the dashboard be rendered now?
-	 *
-	 * @param DashboardRenderRun $run The dashboard and its data.
-	 * @param DateTime           $now Reference time.
-	 *
-	 * @return bool
-	 */
-	private function shouldRender(DashboardRenderRun $run, DateTime $now): bool {
-		$intervalSec = self::scheduledIntervalOf(run: $run);
-		if ($intervalSec <= 0) {
-			return false;
-		}
-
-		// Never rendered, or a malformed timestamp → fire now.
-		$last = self::lastRenderedAt(run: $run);
-		if ($last === null) {
-			return true;
-		}
-
-		$diff = ($now->getTimestamp() - $last->getTimestamp());
-		return $diff >= $intervalSec;
-	}//end shouldRender()
-
-	/**
-	 * The render interval of an active schedule, in seconds; 0 without an active schedule.
-	 *
-	 * @param DashboardRenderRun $run The dashboard and its data.
-	 *
-	 * @return int
-	 */
-	private static function scheduledIntervalOf(DashboardRenderRun $run): int {
-		$schedule = $run->schedule();
-		if (is_array($schedule) === false) {
-			return 0;
-		}
-
-		$active = filter_var($schedule['active'] ?? false, FILTER_VALIDATE_BOOLEAN);
-		if ($active === false) {
-			return 0;
-		}
-
-		return (int)($schedule['intervalSec'] ?? 0);
-	}//end scheduledIntervalOf()
-
-	/**
-	 * When the dashboard was last rendered; null when never or unreadable.
-	 *
-	 * @param DashboardRenderRun $run The dashboard and its data.
-	 *
-	 * @return DateTime|null
-	 */
-	private static function lastRenderedAt(DashboardRenderRun $run): ?DateTime {
-		$lastRendered = ($run->payload['lastRenderedAt'] ?? null);
-		if (is_string($lastRendered) === false || $lastRendered === '') {
-			return null;
-		}
-
-		try {
-			return new DateTime($lastRendered);
-		} catch (\Throwable $e) {
-			// Malformed timestamp — fall through to render.
-			return null;
-		}
-	}//end lastRenderedAt()
 
 	/**
 	 * Render + deliver a single dashboard.

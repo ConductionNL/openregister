@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Audit\HistoryEntryRedactor;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
+use OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryServices;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Service\Audit\ReadEventVisibility;
@@ -47,6 +48,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryServices
+ * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
@@ -84,8 +86,7 @@ final class ObjectHistoryForReadersGapsTest extends TestCase {
 	private function history(): ObjectHistoryForReaders {
 		return new ObjectHistoryForReaders(
 			$this->access,
-			new ObjectHistoryServices($this->trail, $this->redactor, $this->registers),
-			$this->guard,
+			new ObjectHistoryServices($this->trail, $this->redactor, new ObjectHistoryPurpose($this->registers, $this->guard)),
 			$this->createMock(ReadEventVisibility::class)
 		);
 	}//end history()

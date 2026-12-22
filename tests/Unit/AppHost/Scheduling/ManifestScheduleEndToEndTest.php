@@ -86,6 +86,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestReader::class)]
 class ManifestScheduleEndToEndTest extends ManifestScheduleHarness {
 	public function testACronScheduleInAPublishedManifestFiresAsAFlowRun(): void {
 		$this->publish([$this->schedule()]);

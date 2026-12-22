@@ -137,7 +137,7 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 		$unresolved = [];
 		foreach (array_filter($recipientsSpec, 'is_array') as $entry) {
 			$resolved = $this->resolveEntry(entry: $entry, source: $source);
-			array_push($uids, ...$resolved['uids']);
+			array_push($uids, ...$source->withoutActor(entry: $entry, uids: $resolved['uids']));
 			array_push($unresolved, ...$resolved['unresolved']);
 		}
 

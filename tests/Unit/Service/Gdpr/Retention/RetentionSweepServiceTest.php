@@ -153,6 +153,7 @@ class RetentionSweepServiceTest extends TestCase {
 	 * A case still within its window is untouched.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dsar-retention-sweep/spec.md#scenario-cases-still-within-their-window-are-untouched
 	 */
 	public function testWithinWindowUntouched(): void {
 		$future = $this->caseEntity('case-future', '2099-01-01T00:00:00+00:00');
@@ -171,6 +172,8 @@ class RetentionSweepServiceTest extends TestCase {
 	 * Dry-run reports the expired case without destroying anything.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dsar-retention-sweep/spec.md#requirement-scheduled-retention-sweep-enforcing-declared-windows
 	 */
 	public function testDryRunReportsWithoutDestroying(): void {
 		$expired = $this->caseEntity('case-expired', '2020-01-01T00:00:00+00:00');

@@ -29,6 +29,7 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Service\WritePhaseProbe;
 use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
@@ -2279,12 +2280,9 @@ class SaveObject implements SaveObjectInterface {
 	 * @return bool True for a persisting save while a system operation runs.
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
-	 * design.
 	 */
 	private function isSystemWrite(ObjectSaveCall $call): bool {
-		return $call->flags->persist === true && SystemOperationContext::isActive() === true;
+		return $call->flags->persist === true && (new SystemOperationContext())->isActive() === true;
 	}//end isSystemWrite()
 
 	/**
@@ -2300,16 +2298,13 @@ class SaveObject implements SaveObjectInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The silent flag follows the save API
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
-	 * design.
 	 */
 	private function writesAuditRow(bool $silent): bool {
 		if ($this->isAuditTrailsEnabled() === false) {
 			return false;
 		}
 
-		return $silent === false || SystemOperationContext::isActive() === true;
+		return $silent === false || (new SystemOperationContext())->isActive() === true;
 	}//end writesAuditRow()
 
 	/**
@@ -2546,7 +2541,7 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function noteClientCauseAttempt(ObjectSaveCall $call, ObjectEntity $object): void {
 		if ($call->flags->clientCauseAttempt === true) {
-			WriteCause::noteClientAttempt(objectUuid: (string)$object->getUuid());
+			(new WriteCause())->noteClientAttempt(objectUuid: (string)$object->getUuid());
 		}
 	}//end noteClientCauseAttempt()
 
@@ -2628,12 +2623,10 @@ class SaveObject implements SaveObjectInterface {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
 	 */
 	private function guardSharedMasterData(ObjectSaveCall $call): void {
 		$writes = ($call->flags->persist === true || $this->previewing === true);
-		if ($writes === true && OrganisationContext::multitenancy(requested: $call->flags->multitenancy) === true) {
+		if ($writes === true && (new OrganisationContext())->multitenancy(requested: $call->flags->multitenancy) === true) {
 			$this->refuseSharedMasterDataWrite(
 				target: new ObjectWriteTarget(registerId: $call->registerId, schemaId: $call->schemaId, uuid: $call->uuid)
 			);
@@ -3829,7 +3822,7 @@ class SaveObject implements SaveObjectInterface {
 		try {
 			$this->cacheSavedName(savedEntity: $savedEntity);
 			$savedEntity = $this->storeCreatedFileProperties(call: $call, savedEntity: $savedEntity);
-			\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:FILEPROPS');
+			(new WritePhaseProbe())->mark('sv:FILEPROPS');
 			$this->auditCreation(call: $call, savedEntity: $savedEntity, writeAction: $writeAction);
 		} finally {
 			$this->unifiedObjectMapper->announceDeferredInsert(inserted: $inserted);
@@ -3864,7 +3857,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
 	private function insertCreated(ObjectSaveCall $call, ObjectEntity $preparedObject): ObjectEntity {
-		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:pre-insert');
+		(new WritePhaseProbe())->mark('sv:pre-insert');
 		$this->unifiedObjectMapper->deferNextInsertAnnouncement();
 		$savedEntity = $this->unifiedObjectMapper->insert(
 			entity: $preparedObject,
@@ -3872,7 +3865,7 @@ class SaveObject implements SaveObjectInterface {
 			schema: $call->schema,
 			failIfExists: $call->flags->failIfExists
 		);
-		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:INSERT');
+		(new WritePhaseProbe())->mark('sv:INSERT');
 
 		return $savedEntity;
 	}//end insertCreated()
@@ -3897,7 +3890,7 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		$this->inverseRelations()->update(saved: $savedEntity, write: new InverseRelationWrite(register: $call->register, schema: $call->schema));
-		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:INVERSE-RELATIONS');
+		(new WritePhaseProbe())->mark('sv:INVERSE-RELATIONS');
 	}//end updateInverseRelationsOfCreated()
 
 	/**
@@ -4015,7 +4008,7 @@ class SaveObject implements SaveObjectInterface {
 		$log = $this->records->auditTrailMapper->recordChange(change: new AuditedChange(old: null, new: $savedEntity, action: $action));
 
 		$savedEntity->setLastLog($log->jsonSerialize());
-		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:AUDIT');
+		(new WritePhaseProbe())->mark('sv:AUDIT');
 	}//end auditCreation()
 
 	/**

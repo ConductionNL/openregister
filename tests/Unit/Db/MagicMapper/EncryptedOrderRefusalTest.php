@@ -40,6 +40,11 @@ class EncryptedOrderRefusalTest extends TestCase {
 		return $this->schema([$name => ['type' => 'string', 'x-openregister-encrypted' => true], 'title' => ['type' => 'string']]);
 	}//end encrypted()
 
+	/**
+	 * @spec openspec/specs/field-level-encryption/spec.md#scenario-sorting-on-an-encrypted-property-is-rejected
+	 *
+	 * @return void
+	 */
 	#[DataProvider('everyForm')]
 	public function testEveryFormOfOrderIsRefused(mixed $order): void {
 		$this->expectException(EncryptedFieldSortException::class);
@@ -60,6 +65,11 @@ class EncryptedOrderRefusalTest extends TestCase {
 		];
 	}//end everyForm()
 
+	/**
+	 * @spec openspec/specs/field-level-encryption/spec.md#scenario-a-search-across-schemas-refuses-a-sort-encrypted-in-one-of-them
+	 *
+	 * @return void
+	 */
 	public function testASecondSchemaIsChecked(): void {
 		$plain = $this->schema(['bsn' => ['type' => 'string']]);
 
@@ -71,6 +81,18 @@ class EncryptedOrderRefusalTest extends TestCase {
 			$this->assertSame('encrypted-field-not-sortable', $refusal->getReason());
 		}
 	}//end testASecondSchemaIsChecked()
+
+	public function testAPairWithoutASchemaIsSkippedAndTheNextOneStillChecked(): void {
+		$this->expectException(EncryptedFieldSortException::class);
+
+		(new EncryptedOrderRefusal(order: ['bsn' => 'asc']))->check(schemas: [null, $this->encrypted(name: 'bsn')]);
+	}//end testAPairWithoutASchemaIsSkippedAndTheNextOneStillChecked()
+
+	public function testOnlyPairsWithoutASchemaPass(): void {
+		(new EncryptedOrderRefusal(order: ['bsn' => 'asc']))->check(schemas: [null, null]);
+
+		$this->addToAssertionCount(1);
+	}//end testOnlyPairsWithoutASchemaPass()
 
 	public function testADigitOnlyPropertyIsRefused(): void {
 		$this->expectException(EncryptedFieldSortException::class);

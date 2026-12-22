@@ -58,6 +58,11 @@ class AvgComplianceServiceGoldenTest extends TestCase {
 	/**
 	 * Only rows whose register and schema both lack an attribution are reported.
 	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#schema-and-register-both-lack-the-annotation-pii-present
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#register-carries-the-annotation-schema-inherits
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#legacy-entity-relations-row-without-register-id-or-schema-id
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#register-or-schema-lookup-failure-during-annotation-check
+	 *
 	 * @return void
 	 */
 	public function testOnlyRowsWithoutAnyAttributionAreReported(): void {
@@ -108,7 +113,27 @@ class AvgComplianceServiceGoldenTest extends TestCase {
 	}//end testOnlyRowsWithoutAnyAttributionAreReported()
 
 	/**
+	 * A schema carrying the processing-activity key itself is left out, though its register carries nothing.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#schema-carries-the-annotation
+	 *
+	 * @return void
+	 */
+	public function testASchemaCarryingTheAnnotationIsLeftOut(): void {
+		$rows = [
+			['register_id' => 'r-plain', 'schema_id' => 's-annotated', 'pii_count' => 12],
+			['register_id' => 'r-plain', 'schema_id' => 's-plain', 'pii_count' => 1],
+		];
+
+		$service = $this->service(db: $this->db(rows: $rows), logMapper: null, vrwMapper: null, logger: $this->createMock(LoggerInterface::class));
+
+		self::assertSame(['s-plain'], array_column($service->findUnannotatedSchemasWithPii(), 'schemaId'));
+	}//end testASchemaCarryingTheAnnotationIsLeftOut()
+
+	/**
 	 * A failing aggregation is logged and reports nothing; no rows reports nothing.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#aggregation-query-failure-degrades-gracefully
 	 *
 	 * @return void
 	 */
@@ -251,6 +276,10 @@ class AvgComplianceServiceGoldenTest extends TestCase {
 				if ($id === 's-empty-default') {
 					$config = [AvgComplianceService::DIALECT_KEY => ['attribution' => ['default' => '']]];
 					$schema->setTitle(null);
+				}
+
+				if ($id === 's-annotated') {
+					$config = [AvgComplianceService::ANNOTATION_KEY => 'verwerkings-act-uuid-abc'];
 				}
 
 				if ($id === 's-plain') {

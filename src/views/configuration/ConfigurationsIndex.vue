@@ -261,6 +261,18 @@ import {
 } from '../../services/menuActions.js'
 import { localPagination } from '../localPagination.js'
 
+/**
+ * A table column whose cells wrap.
+ *
+ * @spec exclude UI plumbing — table layout; admin list contract owned by admin-list-views.
+ * @param {string} key The row field
+ * @param {string} label The header text
+ * @return {object} The CnDataTable column
+ */
+function wrappedColumn(key, label) {
+	return { key, label, cellClass: 'cn-cell--wrap' }
+}
+
 export default {
 	name: 'ConfigurationsIndex',
 	components: {
@@ -329,19 +341,11 @@ export default {
 		 */
 		columns() {
 			return [
-				{
-					key: 'title',
-					label: t('openregister', 'Title'),
-					cellClass: 'cn-cell--wrap',
-				},
+				wrappedColumn('title', t('openregister', 'Title')),
 				{ key: 'sourceType', label: t('openregister', 'Source') },
 				{ key: 'localVersion', label: t('openregister', 'Local version') },
 				{ key: 'remoteVersion', label: t('openregister', 'Remote version') },
-				{
-					key: 'status',
-					label: t('openregister', 'Status'),
-					cellClass: 'cn-cell--wrap',
-				},
+				wrappedColumn('status', t('openregister', 'Status')),
 				{ key: 'updated', label: t('openregister', 'Updated') },
 			]
 		},

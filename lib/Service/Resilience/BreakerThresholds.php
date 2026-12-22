@@ -92,34 +92,12 @@ final class BreakerThresholds {
 		BreakerBackoff $backoff=new BreakerBackoff(),
 		BreakerWindow $counts=new BreakerWindow(),
 	) {
-		$this->adoptTrip(trip: $trip);
-		$this->adoptBackoff(backoff: $backoff);
-		$this->window = $counts->window;
-		$this->bucket = $counts->bucket;
-	}//end __construct()
-
-	/**
-	 * Take the counts at which the breaker opens.
-	 *
-	 * @param BreakerTrip $trip When the breaker opens.
-	 *
-	 * @return void
-	 */
-	private function adoptTrip(BreakerTrip $trip): void {
 		$this->minCalls       = $trip->minCalls;
 		$this->minFailures    = $trip->minFailures;
 		$this->failurePercent = $trip->failurePercent;
-	}//end adoptTrip()
-
-	/**
-	 * Take how long the breaker waits once open.
-	 *
-	 * @param BreakerBackoff $backoff The first and the longest cool-down.
-	 *
-	 * @return void
-	 */
-	private function adoptBackoff(BreakerBackoff $backoff): void {
 		$this->coolDown    = $backoff->coolDown;
 		$this->maxCoolDown = $backoff->maxCoolDown;
-	}//end adoptBackoff()
+		$this->window = $counts->window;
+		$this->bucket = $counts->bucket;
+	}//end __construct()
 }//end class

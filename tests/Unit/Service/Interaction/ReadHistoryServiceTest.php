@@ -133,19 +133,6 @@ class ReadHistoryServiceTest extends TestCase {
 	}//end testAnUnmediatedReadWritesNoDigest()
 
 	/**
-	 * An unaudited load does not even ask which rule applied.
-	 *
-	 * @return void
-	 */
-	public function testAnUnauditedLoadDoesNotResolveARule(): void {
-		$readRules = $this->createMock(ReadRuleResolverInterface::class);
-		$readRules->expects($this->never())->method('resolve');
-		$this->auditTrails->expects($this->never())->method('deferRead');
-
-		$this->assertNull($this->service(readRules: $readRules)->registerAuditRead(object: new ObjectEntity(), audit: false));
-	}//end testAnUnauditedLoadDoesNotResolveARule()
-
-	/**
 	 * An audited read writes exactly one `read` row.
 	 *
 	 * @return void
@@ -160,17 +147,6 @@ class ReadHistoryServiceTest extends TestCase {
 
 		$this->assertSame($row, $this->service()->registerAuditRead(object: $object));
 	}//end testAnAuditedReadWritesOneReadRow()
-
-	/**
-	 * A `_audit: false` load writes nothing.
-	 *
-	 * @return void
-	 */
-	public function testAnUnauditedLoadWritesNothing(): void {
-		$this->auditTrails->expects($this->never())->method('deferRead');
-
-		$this->assertNull($this->service()->registerAuditRead(object: new ObjectEntity(), audit: false));
-	}//end testAnUnauditedLoadWritesNothing()
 
 	/**
 	 * The audit trail switched off writes nothing.
@@ -200,6 +176,8 @@ class ReadHistoryServiceTest extends TestCase {
 	 *
 	 * The AVG log must not follow the instance audit switch: this is the
 	 * property that kept its storage separate.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-the-audit-trail-is-off-and-personal-data-is-read
 	 *
 	 * @return void
 	 */
@@ -243,12 +221,16 @@ class ReadHistoryServiceTest extends TestCase {
 	}//end testTheLensAnswersTheHistory()
 
 	/**
-	 * Audit off: an empty lens that says why, and no history is read.
+	 * Audit off: an empty lens that says why, and no history is read, the
+	 * processing log included.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-the-recent-lens-never-reads-the-processing-log
 	 *
 	 * @return void
 	 */
 	public function testAuditOffIsAnEmptyLensWithAReason(): void {
 		$this->auditTrails->expects($this->never())->method('findLatestReadsByUser');
+		$this->processingLog->expects($this->never())->method($this->anything());
 
 		$this->assertSame(
 			['available' => false, 'reason' => 'audit-trail-disabled', 'views' => []],

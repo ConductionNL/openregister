@@ -977,8 +977,8 @@ final class FileServiceFacadeTest extends TestCase {
 		$this->double('readFileHandler')->expects($this->once())->method('getFile')->with($object, 'x.txt')->willReturn($file);
 		$this->double('filePublishingHandler')->expects($this->once())->method('publishFile')->with($object, 3)->willReturn($file);
 		$this->double('filePublishingHandler')->expects($this->once())->method('unpublishFile')->with($object, 'x.txt')->willReturn($file);
-		$this->double('filePublishingHandler')->expects($this->once())->method('createObjectFilesZip')
-			->with($object, 'all.zip', false)->willReturn(['path' => '/tmp/z', 'filename' => 'all.zip', 'size' => 1, 'mimeType' => 'application/zip']);
+		$this->double('filePublishingHandler')->expects($this->once())->method('createObjectAllFilesZip')
+			->with($object, 'all.zip')->willReturn(['path' => '/tmp/z', 'filename' => 'all.zip', 'size' => 1, 'mimeType' => 'application/zip']);
 
 		$this->assertSame(['id' => 3], $this->service->formatFile($file));
 		$this->assertSame(['results' => []], $this->service->formatFiles([$file], ['limit' => 2]));
@@ -990,7 +990,7 @@ final class FileServiceFacadeTest extends TestCase {
 		$this->assertSame($file, $this->service->getFile($object, 'x.txt'));
 		$this->assertSame($file, $this->service->publishFile($object, 3));
 		$this->assertSame($file, $this->service->unpublishFile($object, 'x.txt'));
-		$this->assertSame('all.zip', $this->service->createObjectFilesZip($object, 'all.zip', false)['filename']);
+		$this->assertSame('all.zip', $this->service->createObjectAllFilesZip($object, 'all.zip')['filename']);
 	}//end testFileDelegations()
 	// ------------------------------------------------------------ copy name
 

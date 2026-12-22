@@ -152,7 +152,7 @@ final class DbalAggregator {
 
 		$quotedGroup = $this->quote(connection: $query->connection, identifier: $groupField);
 		$qb = $query->connection->createQueryBuilder();
-		$qb->select($quotedGroup . ' AS grpkey', $query->aggExpr . ' AS value')->from($query->table);
+		$qb->select($quotedGroup . ' AS grpkey')->addSelect($query->aggExpr . ' AS value')->from($query->table);
 		$this->applyFilter(qb: $qb, query: $query);
 		$qb->groupBy($quotedGroup);
 
@@ -222,7 +222,7 @@ final class DbalAggregator {
 		$boundLhs   = $this->boundColumn(connection: $query->connection, field: (string)$dateBucket['field']);
 
 		$qb = $query->connection->createQueryBuilder();
-		$qb->select($bucketExpr . ' AS bucket', $query->aggExpr . ' AS value')->from($query->table);
+		$qb->select($bucketExpr . ' AS bucket')->addSelect($query->aggExpr . ' AS value')->from($query->table);
 		$qb->andWhere($boundLhs . ' >= ' . $qb->createNamedParameter((string)($dateBucket['start'] ?? '')));
 		$qb->andWhere($boundLhs . ' < ' . $qb->createNamedParameter((string)($dateBucket['end'] ?? '')));
 		$this->applyFilter(qb: $qb, query: $query);

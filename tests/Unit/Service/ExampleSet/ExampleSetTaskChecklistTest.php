@@ -31,7 +31,7 @@ class ExampleSetTaskChecklistTest extends TestCase {
 	 * @return void
 	 */
 	public function testAbsentChecklistIsAccepted(): void {
-		$this->assertSame('', ExampleSetTaskChecklist::refusal(['title' => 'x']));
+		$this->assertSame('', (new ExampleSetTaskChecklist())->refusal(['title' => 'x']));
 	}
 
 	/**
@@ -40,7 +40,7 @@ class ExampleSetTaskChecklistTest extends TestCase {
 	 * @return void
 	 */
 	public function testNullChecklistIsRefused(): void {
-		$this->assertSame('checklist must be a list of items', ExampleSetTaskChecklist::refusal(['checklist' => null]));
+		$this->assertSame('checklist must be a list of items', (new ExampleSetTaskChecklist())->refusal(['checklist' => null]));
 	}
 
 	/**
@@ -49,10 +49,10 @@ class ExampleSetTaskChecklistTest extends TestCase {
 	 * @return void
 	 */
 	public function testNonListChecklistIsRefused(): void {
-		$this->assertSame('checklist must be a list of items', ExampleSetTaskChecklist::refusal(['checklist' => 'a']));
+		$this->assertSame('checklist must be a list of items', (new ExampleSetTaskChecklist())->refusal(['checklist' => 'a']));
 		$this->assertSame(
 			'checklist must be a list of items',
-			ExampleSetTaskChecklist::refusal(['checklist' => ['a' => ['id' => 'a', 'label' => 'A']]])
+			(new ExampleSetTaskChecklist())->refusal(['checklist' => ['a' => ['id' => 'a', 'label' => 'A']]])
 		);
 	}
 
@@ -62,10 +62,10 @@ class ExampleSetTaskChecklistTest extends TestCase {
 	 * @return void
 	 */
 	public function testWellFormedChecklistIsAccepted(): void {
-		$this->assertSame('', ExampleSetTaskChecklist::refusal(['checklist' => []]));
+		$this->assertSame('', (new ExampleSetTaskChecklist())->refusal(['checklist' => []]));
 		$this->assertSame(
 			'',
-			ExampleSetTaskChecklist::refusal(
+			(new ExampleSetTaskChecklist())->refusal(
 				['checklist' => [['id' => 'a', 'label' => 'A', 'checked' => true], ['id' => 'b', 'label' => 'B', 'checked' => false], ['id' => 'c', 'label' => 'C']]]
 			)
 		);
@@ -88,7 +88,7 @@ class ExampleSetTaskChecklistTest extends TestCase {
 		foreach ($bad as $case => $item) {
 			$this->assertSame(
 				'every checklist item needs an id and a label',
-				ExampleSetTaskChecklist::refusal(['checklist' => [$item]]),
+				(new ExampleSetTaskChecklist())->refusal(['checklist' => [$item]]),
 				$case
 			);
 		}
@@ -102,7 +102,7 @@ class ExampleSetTaskChecklistTest extends TestCase {
 	public function testNonBooleanCheckedIsRefused(): void {
 		$this->assertSame(
 			'checklist item "a": checked is true or false',
-			ExampleSetTaskChecklist::refusal(['checklist' => [['id' => 'a', 'label' => 'A', 'checked' => 'yes']]])
+			(new ExampleSetTaskChecklist())->refusal(['checklist' => [['id' => 'a', 'label' => 'A', 'checked' => 'yes']]])
 		);
 	}
 
@@ -114,7 +114,7 @@ class ExampleSetTaskChecklistTest extends TestCase {
 	public function testDuplicateIdIsRefused(): void {
 		$this->assertSame(
 			'checklist item id "a" is used twice',
-			ExampleSetTaskChecklist::refusal(
+			(new ExampleSetTaskChecklist())->refusal(
 				['checklist' => [['id' => 'a', 'label' => 'A'], ['id' => 'a', 'label' => 'B'], ['label' => 'no id']]]
 			)
 		);

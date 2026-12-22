@@ -79,6 +79,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\MagicMapper\ReferenceFacetConfig
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MagicFacetHandlerAccessGoldenTest extends TestCase {
 
 	/**

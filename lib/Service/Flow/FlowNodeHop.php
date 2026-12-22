@@ -57,7 +57,7 @@ final class FlowNodeHop {
 		return array_merge(
 			['transition' => $this->nodeId, 'type' => $this->stepType, 'status' => $status],
 			$detail,
-			['durationMs' => (int)round((microtime(true) - $this->startedAt) * 1000)]
+			['durationMs' => (int)round((microtime(true) - $this->startedAt) * 1000.0)]
 		);
 	}//end logEntry()
 }//end class

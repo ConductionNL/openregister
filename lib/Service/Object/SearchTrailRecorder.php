@@ -119,7 +119,7 @@ final class SearchTrailRecorder
             _measured: new SearchMeasurement(
                 resultCount: count($result['results'] ?? []),
                 totalResults: (int) ($result['total'] ?? 0),
-                responseTime: (float) ((microtime(true) - $this->startTime) * 1000),
+                responseTime: (float) ((microtime(true) - $this->startTime) * 1000.0),
                 executionType: $executionType
             )
         );

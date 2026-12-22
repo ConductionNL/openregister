@@ -141,6 +141,25 @@ import { sentenceName } from './sentenceName.js'
 
 const COLLAPSED_STORAGE_KEY = 'openregister-mail-sidebar-collapsed'
 
+/**
+ * The label of the add-to-object drop target: the kind of the first connected item.
+ *
+ * @spec exclude Presentation helper for the sidebar setup.
+ * @param {import('vue').Ref<Array<object>>} connected The connected items
+ * @return {import('vue').ComputedRef<string>} The label, '' without a connected item
+ */
+function addLabelFor(connected) {
+	return computed(() =>
+		connected.value.length > 0
+			? t('openregister', 'Add to {name}', {
+					name: sentenceName(
+						connected.value[0].kind || connected.value[0].schema,
+					),
+				})
+			: '',
+	)
+}
+
 export default {
 	name: 'MailSidebar',
 	components: {
@@ -165,16 +184,7 @@ export default {
 		// The items the open mail is connected to, as the card list reports them.
 		const connected = ref([])
 		const objectsTab = ref(null)
-		const addLabel = computed(() =>
-			connected.value.length > 0
-				? t('openregister', 'Add to {name}', {
-						name: sentenceName(
-							connected.value[0].kind || connected.value[0].schema,
-						),
-					})
-				: '',
-		)
-		useAddToObject(addLabel, (attachment) =>
+		useAddToObject(addLabelFor(connected), (attachment) =>
 			objectsTab.value?.addAttachment(attachment),
 		)
 		useSubjectLine(connected)

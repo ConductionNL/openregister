@@ -614,13 +614,12 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @return Organisation|null The active organisation or null.
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
 	#[\Override]
 	public function getActiveOrganisation(?array $preloadedOrgs = null): ?Organisation {
 		// Code acting for an organisation answers with that organisation,
 		// whoever holds the session.
-		$contextUuid = OrganisationContext::current();
+		$contextUuid = (new OrganisationContext())->current();
 		if ($contextUuid !== null) {
 			return $this->findContextOrganisation(uuid: $contextUuid);
 		}
@@ -1404,7 +1403,9 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 *
 	 * @param string $userId The user.
 	 *
-	 * @return Organisation[] The organisations.
+	 * @return array<int, Organisation> The organisations.
+	 *
+	 * @psalm-return array<int, Organisation>
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
 	 */

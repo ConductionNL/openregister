@@ -599,7 +599,7 @@ class SchemaCacheHandler implements SchemaCacheHandlerInterface {
 	 * @return string The elapsed time.
 	 */
 	private function elapsedSince(float $startTime): string {
-		return round((microtime(true) - $startTime) * 1000, 2) . 'ms';
+		return (string) round((microtime(true) - $startTime) * 1000.0, 2) . 'ms';
 	}//end elapsedSince()
 
 	/**

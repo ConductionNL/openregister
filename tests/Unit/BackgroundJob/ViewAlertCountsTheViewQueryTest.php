@@ -200,6 +200,7 @@ class ViewAlertCountsTheViewQueryTest extends TestCase {
 	 * The view's filters and search terms bound the count too.
 	 *
 	 * @return void
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-the-count-is-the-view-s-own-rows
 	 */
 	public function testTheSweepCountsTheViewsFiltersAndSearch(): void {
 		$this->sweepOne(

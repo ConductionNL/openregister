@@ -112,6 +112,9 @@ class FlowTimerDescribeTimeZoneTest extends TestCase {
 	/**
 	 * The spec scenario: 21:59Z on 30 June reads 23:59 in Amsterdam, beside the UTC instant.
 	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-handler-sees-the-local-date
+	 * @e2e flow-business-timers::a-handler-sees-the-local-date
+	 *
 	 * @return void
 	 */
 	public function testAHandlerSeesTheLocalDateBesideTheInstant(): void {

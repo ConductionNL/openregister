@@ -1228,7 +1228,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	private function secondFactorClampsSql(RbacAccessCall $call): bool {
 		$user = $this->identifyCaller(call: $call);
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		if ($this->isTrustedSystemCaller(user: $user) === true && SystemOperationContext::isActive() === true) {
+		if ($this->isTrustedSystemCaller(user: $user) === true && (new SystemOperationContext())->isActive() === true) {
 			return false;
 		}
 
@@ -1581,7 +1581,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 */
 	#[\Override]
 	public function publicReadLiftsOrganisationFilter(Schema $schema): bool {
-		if (OrganisationContext::isActive() === true) {
+		if ((new OrganisationContext())->isActive() === true) {
 			return false;
 		}
 
@@ -1600,7 +1600,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 */
 	#[\Override]
 	public function hasCrossOrganisationBranch(Schema $schema): bool {
-		if (OrganisationContext::isActive() === true || $this->getCurrentUserId() === null || $this->isAdmin() === true) {
+		if ((new OrganisationContext())->isActive() === true || $this->getCurrentUserId() === null || $this->isAdmin() === true) {
 			return false;
 		}
 
@@ -2843,7 +2843,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 */
 	private function classificationBindsAdministrator(RbacAccessCall $call, ?IUser $user): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		if ($user === null || $call->callerIsAdmin() === false || SystemOperationContext::isActive() === true) {
+		if ($user === null || $call->callerIsAdmin() === false || (new SystemOperationContext())->isActive() === true) {
 			return false;
 		}
 
@@ -2865,7 +2865,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 		$user = $this->identifyCaller(call: $call);
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
 		return $call->callerIsAdmin() === true
-			|| ($this->isTrustedSystemCaller(user: $user) === true && SystemOperationContext::isActive() === true);
+			|| ($this->isTrustedSystemCaller(user: $user) === true && (new SystemOperationContext())->isActive() === true);
 	}//end sqlFilterBypassed()
 
 	/**
@@ -3113,17 +3113,15 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 *
 	 * @return bool True when the caller is the system.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Both contexts are ambient static markers by design.
-	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function isTrustedSystemCaller(?IUser $user): bool {
-		if ($user !== null || AnonymousEvaluationContext::isActive() === true) {
+		if ($user !== null || (new AnonymousEvaluationContext())->isActive() === true) {
 			return false;
 		}
 
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return $this->isCommandLine() === true || SystemOperationContext::isActive() === true;
+		return $this->isCommandLine() === true || (new SystemOperationContext())->isActive() === true;
 	}//end isTrustedSystemCaller()
 
 	/**
@@ -3300,7 +3298,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	#[\Override]
 	public function hasConditionalRulesBypassingMultitenancy(Schema $schema, string $action = 'read'): bool {
 		// Code acting for an organisation stays inside it: no rule lifts the filter.
-		if (OrganisationContext::isActive() === true) {
+		if ((new OrganisationContext())->isActive() === true) {
 			return false;
 		}
 

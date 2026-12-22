@@ -23,7 +23,7 @@ use RuntimeException;
 final class AppDeclaredVerbsOnHydrateTest extends TestCase {
 
 	protected function tearDown(): void {
-		AppDeclaredVerbs::useSource(null);
+		(new AppDeclaredVerbs())->useSource(null);
 		parent::tearDown();
 	}
 
@@ -43,7 +43,7 @@ final class AppDeclaredVerbsOnHydrateTest extends TestCase {
 	}
 
 	public function testAVerbAnAppDeclaresHydrates(): void {
-		AppDeclaredVerbs::useSource(static fn (): array => ['read', 'handle']);
+		(new AppDeclaredVerbs())->useSource(static fn (): array => ['read', 'handle']);
 
 		$schema = CheckedSchema::settled((new Schema())->hydrate(object: $this->caseSchema(verb: 'handle')));
 
@@ -51,7 +51,7 @@ final class AppDeclaredVerbsOnHydrateTest extends TestCase {
 	}
 
 	public function testAVerbNobodyDeclaresIsStillRefused(): void {
-		AppDeclaredVerbs::useSource(static fn (): array => ['handle']);
+		(new AppDeclaredVerbs())->useSource(static fn (): array => ['handle']);
 
 		$this->expectExceptionMessage("Invalid authorization action 'hnadle'");
 		CheckedSchema::settled((new Schema())->hydrate(object: $this->caseSchema(verb: 'hnadle')));
@@ -63,9 +63,9 @@ final class AppDeclaredVerbsOnHydrateTest extends TestCase {
 	}
 
 	public function testAFailingSourceClosesTheVocabulary(): void {
-		AppDeclaredVerbs::useSource(static fn (): array => throw new RuntimeException('dispatcher down'));
+		(new AppDeclaredVerbs())->useSource(static fn (): array => throw new RuntimeException('dispatcher down'));
 
-		self::assertSame([], AppDeclaredVerbs::names());
+		self::assertSame([], (new AppDeclaredVerbs())->names());
 		$this->expectExceptionMessage("Invalid authorization action 'handle'");
 		CheckedSchema::settled((new Schema())->hydrate(object: $this->caseSchema(verb: 'handle')));
 	}

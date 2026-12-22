@@ -44,6 +44,9 @@ final class ExternalGrantGuardTest extends TestCase {
 		$this->guard = new ExternalGrantGuard();
 	}//end setUp()
 
+	/**
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-a-grant-to-a-principal-outside-the-organisation-carries-an-end-date-req-dsr-005
+	 */
 	public function testATemporaryAdviserStaysTemporary(): void {
 		$block = [
 			'read' => [

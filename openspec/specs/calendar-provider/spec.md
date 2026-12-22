@@ -39,6 +39,7 @@ Nextcloud's Calendar Manager lazily loads calendars from registered providers. B
 - **THEN** the provider MUST return exactly 2 `ICalendar` instances (for "Zaken" and "Meldingen")
 - **AND** each calendar MUST have a unique key following the pattern `openregister-schema-{schemaId}`
 - **AND** each calendar MUST have the display name and color from the schema's calendar configuration
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Calendar\RegisterCalendarProviderTest::testGetCalendarsReturnsCalendarsForEnabledSchemas
 
 #### Scenario: Provider filters by calendar URIs when specified
 @e2e exclude a PHP service call (getCalendars() filtered by calendar URIs) with no screen of its own; asserted by PHPUnit
@@ -142,6 +143,7 @@ The Calendar app sends search requests with timerange options, text patterns, an
 - **THEN** DTSTART MUST be `['20260325', ['VALUE' => 'DATE']]`
 - **AND** DTEND MUST be `['20260326', ['VALUE' => 'DATE']]` (next day for all-day display)
 - **AND** no time component MUST be included
+- @e2e exclude covered by tests/Unit/Calendar/CalendarEventTransformerTest.php::testADateOnlyFieldGivesAnAllDayEventEndingTheNextDay (phpunit)
 
 #### Scenario: DateTime events from datetime fields
 @e2e exclude a pure data rule (datetime field to DTSTART/DTEND with VALUE=DATE-TIME) with no screen of its own; asserted by PHPUnit
@@ -158,6 +160,7 @@ The Calendar app sends search requests with timerange options, text patterns, an
 - **THEN** DTSTART MUST be set to the deadline date
 - **AND** DTEND MUST be set to dtstart + 1 day (for all-day) or dtstart + 1 hour (for datetime)
 - **AND** the event MUST display correctly in the Calendar app
+- @e2e exclude covered by tests/Unit/Calendar/CalendarEventTransformerTest.php::testWithoutADtendTheEventEndsADayOrAnHourAfterItsStart (phpunit)
 
 #### Scenario: Title template interpolation
 @e2e exclude a pure data rule (titleTemplate interpolation into VEVENT SUMMARY) with no screen of its own; asserted by PHPUnit
@@ -212,6 +215,7 @@ The Calendar app sends search requests with timerange options, text patterns, an
 - **GIVEN** any object transformed to a VEVENT
 - **WHEN** the CATEGORIES property is set
 - **THEN** it MUST include `"OpenRegister"` and the schema display name
+- @e2e exclude covered by tests/Unit/Calendar/CalendarEventTransformerTest.php::testCategoriesIncludeOpenRegisterAndSchemaName (phpunit)
 
 #### Scenario: Status mapping from object fields
 @e2e exclude a pure data rule (statusMapping maps an object field value to VEVENT STATUS) with no screen of its own; asserted by PHPUnit
@@ -514,6 +518,7 @@ kinds SHALL keep its current virtual calendar behaviour.
 - **GIVEN** a schema declaring a deadline property with an alarm offset
 - **WHEN** a caseworker opens the Calendar app
 - **THEN** the deadline appears as an all-day event with that alarm
+- @e2e exclude covered by tests/Unit/Calendar/DeclaredDateCalendarsTest.php::testADeclaredDeadlineIsAnAllDayEventOnTheWorkingDayWithItsAlarm (phpunit)
 
 #### Scenario: the feed and the calendar agree
 @e2e exclude a server-side rule (the .ics feed and the platform ICalendar share one event generator) with no screen of its own; asserted by PHPUnit

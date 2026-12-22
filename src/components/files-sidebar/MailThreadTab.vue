@@ -147,6 +147,21 @@ export default {
 		t,
 
 		/**
+		 * Read the thread of the shown file from the server.
+		 *
+		 * @return {Promise<object>} The response data
+		 * @spec exclude helper of fetchThread
+		 */
+		async readThread() {
+			const url = generateUrl(
+				'/apps/openregister/api/v1/files/{fileId}/thread',
+				{ fileId: this.fileId },
+			)
+			const response = await axios.get(url)
+			return response.data
+		},
+
+		/**
 		 * Load the thread of the shown file.
 		 *
 		 * @return {Promise<void>}
@@ -155,12 +170,7 @@ export default {
 		async fetchThread() {
 			this.startThreadLoad()
 			try {
-				const url = generateUrl(
-					'/apps/openregister/api/v1/files/{fileId}/thread',
-					{ fileId: this.fileId },
-				)
-				const response = await axios.get(url)
-				this.showThread(response.data)
+				this.showThread(await this.readThread())
 			} catch (err) {
 				this.error = true
 				this.errorMessage = err.response?.data?.error || err.message

@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Migration\Version1Date20261113120000
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class Version1Date20261113120000Test extends TestCase {
 	use SchemaTableMockTrait;
 

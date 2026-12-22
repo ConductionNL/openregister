@@ -80,6 +80,7 @@ use ReflectionMethod;
 /**
  * @covers \OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware
  * @uses \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\AlertRecipientReach
  * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
  * @uses \OCA\OpenRegister\Controller\Support\ObjectReadOptions
  * @uses \OCA\OpenRegister\Controller\Support\ObjectShow
@@ -167,6 +168,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AnonymousEnvelopeReadPathsTest extends TestCase {
 
 	/**

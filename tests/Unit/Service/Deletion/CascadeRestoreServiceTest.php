@@ -76,6 +76,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\SavePolicy
  * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CascadeRestoreServiceTest extends TestCase {
 	private const ROOT = 'root-0000-0000-0000-000000000001';
 	private const DELETED_AT = '2026-11-20T10:00:00+00:00';
@@ -230,7 +231,7 @@ final class CascadeRestoreServiceTest extends TestCase {
 				return $rows;
 			}
 		);
-		$this->objects->method('findStoredAcrossAllMagicTables')->willReturn($objects);
+		$this->objects->method('findStoredAcrossAllMagicTablesIncludingDeleted')->willReturn($objects);
 		// The plain lookup fills only name, register, schema and data, as the real one does: a service that
 		// classified from it would read every dependant as never deleted.
 		$this->objects->method('findMultipleAcrossAllMagicTables')->willReturn(
@@ -320,6 +321,9 @@ final class CascadeRestoreServiceTest extends TestCase {
 		self::assertSame(self::ROOT, $item->relink->relinkTo);
 	}//end testAClearedSingleReferenceStillNullIsRelinkedToTheRoot()
 
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-a-restore-brings-back-what-the-delete-cascaded-as-one-act
+	 */
 	public function testAReferenceSetToAnotherValueSinceIsChangedAndLeftAlone(): void {
 		$this->given(rows: [self::setNullRow(uuid: 'quote-2')], objects: [self::object(uuid: 'quote-2', schema: 3, data: ['lead' => 'other-lead'])]);
 
@@ -448,6 +452,9 @@ final class CascadeRestoreServiceTest extends TestCase {
 		self::assertSame('4', $item->subject->schema);
 	}//end testAnObjectWhoseSchemaNoLongerResolvesIsNamedByItsSchemaId()
 
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-a-restore-brings-back-what-the-delete-cascaded-as-one-act
+	 */
 	public function testAnObjectTheCallerMayNotUpdateIsForbiddenAndNeverNamed(): void {
 		$this->noUpdate['act-secret'] = true;
 		$this->given(
@@ -485,7 +492,7 @@ final class CascadeRestoreServiceTest extends TestCase {
 
 	public function testADeleteWithoutEvidenceSaysTheCascadeIsNotKnown(): void {
 		$this->given(rows: [], objects: []);
-		$this->objects->expects($this->never())->method('findStoredAcrossAllMagicTables');
+		$this->objects->expects($this->never())->method('findStoredAcrossAllMagicTablesIncludingDeleted');
 
 		$plan = $this->service->preview(root: self::root(), now: self::now());
 

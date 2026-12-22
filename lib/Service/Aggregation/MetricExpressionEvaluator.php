@@ -341,7 +341,7 @@ class MetricExpressionEvaluator {
 			return null;
 		}
 
-		return (0 - $inner);
+		return (0.0 - $inner);
 	}//end parseNegation()
 
 	/**

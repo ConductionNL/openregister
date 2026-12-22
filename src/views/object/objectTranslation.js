@@ -171,6 +171,18 @@ function languageSlots(existing) {
 }
 
 /**
+ * A field stored as a draft, with the glossary terms that are missing.
+ *
+ * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+ * @param {string} property The field
+ * @param {string} text The skip reason, starting with GLOSSARY_MISS
+ * @return {{property: string, terms: string}} The entry
+ */
+function draftedEntry(property, text) {
+	return { property, terms: text.slice(GLOSSARY_MISS.length).trim() }
+}
+
+/**
  * Split a bulk-translate answer's `skipped` map into the fields stored as a
  * draft because a glossary term is missing, with those terms, and the fields
  * that were not translated at all.
@@ -185,10 +197,7 @@ export function draftedAndSkipped(result) {
 	for (const [property, reason] of Object.entries(result?.skipped || {})) {
 		const text = String(reason ?? '')
 		if (text.startsWith(GLOSSARY_MISS)) {
-			drafted.push({
-				property,
-				terms: text.slice(GLOSSARY_MISS.length).trim(),
-			})
+			drafted.push(draftedEntry(property, text))
 		} else {
 			skipped.push({ property, reason: text })
 		}

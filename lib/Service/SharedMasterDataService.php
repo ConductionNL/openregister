@@ -81,6 +81,13 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	private static ?WeakMap $declarationMemo = null;
 
 	/**
+	 * Reads one row as a declaration.
+	 *
+	 * @var SharedDeclarationRow
+	 */
+	private readonly SharedDeclarationRow $rows;
+
+	/**
 	 * Build the resolver.
 	 *
 	 * @param IDBConnection $db The database connection.
@@ -88,6 +95,7 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	public function __construct(
 		private readonly IDBConnection $db,
 	) {
+		$this->rows = new SharedDeclarationRow();
 	}//end __construct()
 
 	/**
@@ -119,8 +127,9 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 */
 	private function declarations(): array {
 		self::$declarationMemo ??= new WeakMap();
-		if (isset(self::$declarationMemo[$this->db]) === true) {
-			return self::$declarationMemo[$this->db];
+		$memoised = (self::$declarationMemo[$this->db] ?? null);
+		if ($memoised !== null) {
+			return $memoised;
 		}
 
 		$declarations = [
@@ -189,7 +198,7 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	private function declarationsOf(IResult $result): array {
 		$rows = [];
 		while (($row = $result->fetch()) !== false) {
-			$declaration = $this->parseRow(row: $row);
+			$declaration = $this->rows->parse(row: $row);
 			if ($declaration !== null) {
 				$rows[] = $declaration;
 			}
@@ -197,132 +206,6 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 
 		return $rows;
 	}//end declarationsOf()
-
-	/**
-	 * Turn one database row into a declaration, or into null when it declares nothing.
-	 *
-	 * @param array<string, mixed> $row The raw row.
-	 *
-	 * @return array{id: int, holder: string, consumers: array<int, string>, title: ?string}|null The declaration.
-	 */
-	private function parseRow(array $row): ?array {
-		$holder = self::holderOf(row: $row);
-		$consumers = $this->consumersOf(row: $row, holder: $holder);
-		if ($consumers === []) {
-			return null;
-		}
-
-		return [
-			'id' => (int)($row['id'] ?? 0),
-			'holder' => $holder,
-			'consumers' => $consumers,
-			'title' => $this->titleOf(row: $row),
-		];
-
-	}//end parseRow()
-
-	/**
-	 * The organisation a row belongs to.
-	 *
-	 * @param array<string, mixed> $row The row.
-	 *
-	 * @return string|null Null when the row has no holder.
-	 */
-	private static function holderOf(array $row): ?string {
-		$holder = ($row['organisation'] ?? null);
-		if (is_string($holder) === false || $holder === '') {
-			return null;
-		}
-
-		return $holder;
-	}//end holderOf()
-
-	/**
-	 * The organisations a row is shared with.
-	 *
-	 * A row with no holder is not shared BY anyone, so it cannot be
-	 * shared WITH anyone either. Treating it as shared would make an
-	 * org-less legacy row readable across every tenant at once.
-	 *
-	 * @param array<string, mixed> $row    The row.
-	 * @param string|null          $holder The organisation the row belongs to.
-	 *
-	 * @return array<int, string> The consumers, none for a row without a holder.
-	 */
-	private function consumersOf(array $row, ?string $holder): array {
-		if ($holder === null) {
-			return [];
-		}
-
-		return $this->parseConsumers(raw: ($row['shared_with'] ?? null), holder: $holder);
-	}//end consumersOf()
-
-	/**
-	 * The row's title, when it is a string.
-	 *
-	 * @param array<string, mixed> $row The raw row.
-	 *
-	 * @return string|null The title.
-	 */
-	private function titleOf(array $row): ?string {
-		$title = ($row['title'] ?? null);
-		if (is_string($title) === false) {
-			return null;
-		}
-
-		return $title;
-
-	}//end titleOf()
-
-	/**
-	 * Read the consumer list out of one raw `shared_with` value.
-	 *
-	 * Everything that is not a non-empty string is dropped rather than
-	 * rejected: a declaration is a list of organisation UUIDs, and anything
-	 * else in it is noise somebody wrote by hand. The HOLDER is dropped too,
-	 * because a row that names its own holder as a consumer declares nothing,
-	 * and reading it literally would refuse the holder's own writes. That is
-	 * the feature locking out the only organisation entitled to change the
-	 * data.
-	 *
-	 * @param mixed $raw The raw column value.
-	 * @param string $holder The holding organisation UUID.
-	 *
-	 * @return array<int, string> The consumer UUIDs, deduplicated.
-	 */
-	private function parseConsumers(mixed $raw, string $holder): array {
-		if (is_string($raw) === false || trim($raw) === '') {
-			return [];
-		}
-
-		$decoded = json_decode($raw, true);
-		if (is_array($decoded) === false) {
-			return [];
-		}
-
-		return array_values(array_unique($this->consumerUuids(decoded: $decoded, holder: $holder)));
-
-	}//end parseConsumers()
-
-	/**
-	 * The non-empty string entries of a decoded consumer list, other than the holder.
-	 *
-	 * @param array  $decoded The decoded `shared_with` value.
-	 * @param string $holder  The holding organisation UUID.
-	 *
-	 * @return array<int, string> The consumer UUIDs, in order, duplicates kept.
-	 */
-	private function consumerUuids(array $decoded, string $holder): array {
-		$consumers = [];
-		foreach ($decoded as $consumer) {
-			if (is_string($consumer) === true && $consumer !== '' && $consumer !== $holder) {
-				$consumers[] = $consumer;
-			}
-		}
-
-		return $consumers;
-
-	}//end consumerUuids()
 
 	/**
 	 * The ids in one table that the given organisations may read through a share.

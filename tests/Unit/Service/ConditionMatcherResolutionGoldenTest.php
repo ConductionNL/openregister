@@ -87,7 +87,7 @@ class ConditionMatcherResolutionGoldenTest extends TestCase {
 				}
 
 				$organisation = new Organisation();
-				$organisation->setUuid('org-' . (OrganisationContext::current() ?? 'session'));
+				$organisation->setUuid('org-' . ((new OrganisationContext())->current() ?? 'session'));
 				return $organisation;
 			}
 		);
@@ -214,8 +214,8 @@ class ConditionMatcherResolutionGoldenTest extends TestCase {
 		$seen   = [];
 		$seen[] = $matcher->resolveDynamicValue(value: '$organisation');
 		$seen[] = $matcher->resolveDynamicValue(value: '$organisation.uuid');
-		$seen[] = OrganisationContext::run('ctx', static fn (): mixed => $matcher->resolveDynamicValue(value: '$organisation'));
-		$seen[] = OrganisationContext::run('ctx', static fn (): mixed => $matcher->resolveDynamicValue(value: '$activeOrganisation'));
+		$seen[] = (new OrganisationContext())->run('ctx', static fn (): mixed => $matcher->resolveDynamicValue(value: '$organisation'));
+		$seen[] = (new OrganisationContext())->run('ctx', static fn (): mixed => $matcher->resolveDynamicValue(value: '$activeOrganisation'));
 		$seen[] = $matcher->resolveDynamicValue(value: '$activeOrganisation');
 
 		self::assertSame(['org-session', 'org-session', 'org-ctx', 'org-ctx', 'org-session'], $seen);

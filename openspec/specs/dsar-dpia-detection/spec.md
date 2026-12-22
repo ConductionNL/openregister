@@ -25,18 +25,21 @@ and a group that already triggered does not re-trigger for the same membership.
 - **WHEN** the number of cases with the same type and scope received inside the rolling window reaches the configured threshold
 - **THEN** every unflagged case in the group gets `dpiaRequired = true` through an audited write
 - **AND** the audit entry names the detection rule, group key, window, and count
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\BackgroundJob\DsarDpiaDetectionJobTest::testThresholdCrossingFlagsUnflaggedCasesWithAudit
 
 #### Scenario: Re-runs are idempotent
 
 
 - **WHEN** the detection job runs again over an already-flagged group with no new members
 - **THEN** no case is re-written, no audit entry is added, and no notification is re-sent
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\BackgroundJob\DsarDpiaDetectionJobTest::testARerunOverAFlaggedGroupWritesNothing
 
 #### Scenario: Below-threshold groups stay untouched
 
 
 - **WHEN** a group's size inside the window is below the threshold
 - **THEN** no case in it is flagged and `dpiaRequired` set manually by a handler is never cleared by the job
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\BackgroundJob\DsarDpiaDetectionJobTest::testABelowThresholdGroupKeepsEveryFlagAsItIs
 
 ### Requirement: Detection configuration lives in the DSAR policy pack
 OpenRegister SHALL read the detection threshold, rolling-window length, grouping characteristics,
@@ -51,12 +54,14 @@ group by type + scope — pipelinq `DpiaDetectionService` parity).
 
 - **WHEN** an administrator lowers the active pack's `dpiaDetection.threshold`
 - **THEN** the next detection run applies the new threshold without any code change
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Gdpr\DpiaPatternDetectionServiceTest::testPackDrivenThreshold
 
 #### Scenario: No pack, no detection
 
 
 - **WHEN** no `dsarPolicyPack` resolves
 - **THEN** the detection run exits without flagging, auditing, or notifying
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\BackgroundJob\DsarDpiaDetectionJobTest::testNoPackOrNoBlockIsFailSafe
 
 ### Requirement: DPIA flagging notifies the privacy officer
 The DSAR register SHALL declare an `x-openregister-notifications` rule dispatching to the policy

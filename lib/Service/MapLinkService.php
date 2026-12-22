@@ -505,6 +505,6 @@ class MapLinkService implements MapLinkServiceInterface {
 	 * @return string
 	 */
 	private function poiDeepLink(float $lat, float $lng): string {
-		return $this->urlGenerator->linkToRoute('maps.page.index') . '#map=16/' . $lat . '/' . $lng;
+		return $this->urlGenerator->linkToRoute('maps.page.index') . '#map=16/' . (string) $lat . '/' . (string) $lng;
 	}//end poiDeepLink()
 }//end class

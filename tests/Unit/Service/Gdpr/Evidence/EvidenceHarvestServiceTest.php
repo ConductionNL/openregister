@@ -131,6 +131,8 @@ class EvidenceHarvestServiceTest extends TestCase {
 	 * Re-running a harvest with an already-present contentHash does not
 	 * duplicate; nothing is saved.
 	 *
+	 * @spec openspec/specs/dsar-evidence-collection/spec.md#scenario-re-running-a-harvest-does-not-duplicate-evidence
+	 *
 	 * @return void
 	 */
 	public function testReHarvestDoesNotDuplicate(): void {

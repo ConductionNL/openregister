@@ -443,9 +443,7 @@ export default {
 		async save() {
 			this.applyGroupPrefix()
 			const { cellsByRow } = rowsFromGrid(this.grid)
-			this.saving = true
-			this.generalFindings = []
-			this.cellFindings = {}
+			this.beginSave()
 			try {
 				await schemaStore.saveSchema(
 					schemaWithMatrix(this.schema, this.grid),
@@ -455,6 +453,18 @@ export default {
 			} finally {
 				this.saving = false
 			}
+		},
+
+		/**
+		 * Start a save: busy, with the findings of the last save cleared.
+		 *
+		 * @spec openspec/specs/rbac-scopes/spec.md
+		 * @return {void}
+		 */
+		beginSave() {
+			this.saving = true
+			this.generalFindings = []
+			this.cellFindings = {}
 		},
 
 		/**
@@ -518,6 +528,16 @@ export default {
 			if (!this.previewUser) {
 				return
 			}
+			await this.readPreview()
+		},
+
+		/**
+		 * Read the preview of the chosen user, or keep why it failed.
+		 *
+		 * @spec openspec/specs/rbac-scopes/spec.md
+		 * @return {Promise<void>}
+		 */
+		async readPreview() {
 			this.previewLoading = true
 			try {
 				this.preview = await fetchMatrixPreview(

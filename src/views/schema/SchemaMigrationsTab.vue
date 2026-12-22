@@ -188,6 +188,22 @@ import {
  *
  * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#3.1
  */
+/**
+ * Why a migration request was refused, as shown to the reader.
+ *
+ * @spec exclude Pure error-text picker for the migrations tab.
+ * @param {object|undefined} answer The server's answer body
+ * @return {string} The text
+ */
+function refusalText(answer) {
+	const problems = Array.isArray(answer?.problems) ? answer.problems.join(' ') : ''
+	return (
+		problems
+		|| answer?.error
+		|| t('openregister', 'The migration request failed.')
+	)
+}
+
 export default {
 	name: 'SchemaMigrationsTab',
 
@@ -377,14 +393,7 @@ export default {
 			try {
 				await request()
 			} catch (e) {
-				const answer = e?.response?.data
-				const problems = Array.isArray(answer?.problems)
-					? answer.problems.join(' ')
-					: ''
-				this.error =
-					problems
-					|| answer?.error
-					|| t('openregister', 'The migration request failed.')
+				this.error = refusalText(e?.response?.data)
 			} finally {
 				this.busy = false
 			}

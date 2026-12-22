@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use DateTime;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
@@ -34,7 +33,6 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
-use Symfony\Component\Uid\Uuid;
 
 /**
  * EndpointMapper handles database operations for Endpoint entities
@@ -199,6 +197,8 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 	 *
 	 * @return Endpoint
 	 * @throws \Exception
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	#[\Override]
 	public function createFromArray(array $data): Endpoint {
@@ -207,18 +207,11 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 
 		$endpoint = new Endpoint();
 
-		// Generate UUID if not provided.
-		if (isset($data['uuid']) === false || empty($data['uuid']) === true) {
-			$data['uuid'] = Uuid::v4()->toRfc4122();
-		}
-
-		// Set timestamps.
-		$now = new DateTime();
-		$data['created'] = $now;
-		$data['updated'] = $now;
-
 		// Hydrate the entity with data.
 		$endpoint->hydrate($data);
+
+		// A uuid when none was given; created and updated are now.
+		$endpoint->stampNew();
 
 		// Set organisation from session.
 		$this->setOrganisationOnCreate(entity: $endpoint);
@@ -237,6 +230,8 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 	 * @throws DoesNotExistException
 	 * @throws MultipleObjectsReturnedException
 	 * @throws \Exception
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	#[\Override]
 	public function updateFromArray(int $id, array $data): Endpoint {
@@ -249,14 +244,12 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 		// Verify organisation access.
 		$this->verifyOrganisationAccess(entity: $endpoint);
 
-		// Update timestamp.
-		$data['updated'] = new DateTime();
-
 		// Don't allow changing UUID or organisation.
 		unset($data['uuid'], $data['organisation'], $data['created']);
 
-		// Hydrate the entity with updated data.
+		// Hydrate the entity with updated data, then mark it changed now.
 		$endpoint->hydrate($data);
+		$endpoint->stampUpdated();
 
 		// Persist to database.
 		return $this->update(entity: $endpoint);

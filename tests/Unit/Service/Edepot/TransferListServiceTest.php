@@ -124,6 +124,8 @@ class TransferListServiceTest extends TestCase {
 
 	/**
 	 * Test rejecting a transfer list.
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#scenario-reject-a-transfer-list
 	 */
 	public function testRejectTransferList(): void {
 		$list = $this->createSampleList();

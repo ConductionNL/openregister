@@ -85,7 +85,7 @@ interface RefusalRecorderInterface
 	 * It is a search term an authenticated caller typed, not a record about a
 	 * person, and the trail is already the instance's protected surface.
 	 *
-	 * @param AuditTrail\PartyQueryRefusal $refusal The query that was refused, the administered maximum result count, how many
+	 * @param PartyQueryRefusal $refusal The query that was refused, the administered maximum result count, how many
 	 *                                   parties it would have matched, and the schema searched when it named one.
 	 *
 	 * @return AuditTrail The persisted, hash-chained entry.
@@ -94,7 +94,7 @@ interface RefusalRecorderInterface
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-person-query-over-the-administered-cap-is-refused-req-prm-004
 	 */
-	public function recordPartyQueryRefusal(AuditTrail\PartyQueryRefusal $refusal): AuditTrail;
+	public function recordPartyQueryRefusal(PartyQueryRefusal $refusal): AuditTrail;
 
 	/**
 	 * Create one immutable, hash-chained audit record for a read that was

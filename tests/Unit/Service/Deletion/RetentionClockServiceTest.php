@@ -62,6 +62,9 @@ final class RetentionClockServiceTest extends TestCase {
 		return $object;
 	}//end object()
 
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-avg-clock-and-the-archiefwet-clock-stay-apart-req-dwd-004
+	 */
 	public function testTheTwoDatesAreReadableAndSeparate(): void {
 		// P1Y from the last write gives 2027; the selectielijst gives 2032.
 		$clocks = $this->service('P1Y')->clocksFor(
@@ -88,6 +91,9 @@ final class RetentionClockServiceTest extends TestCase {
 		self::assertNull($clocks['conflict']);
 	}//end testTheTwoDatesAreReadableAndSeparate()
 
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-avg-clock-and-the-archiefwet-clock-stay-apart-req-dwd-004
+	 */
 	public function testADisagreementIsReportedNotResolvedSilently(): void {
 		$service = $this->service('P1Y');
 		$object = $this->object(
@@ -114,6 +120,9 @@ final class RetentionClockServiceTest extends TestCase {
 		self::assertStringContainsString('VNG 2020', $body['clocks']['archive']['rule']);
 	}//end testADisagreementIsReportedNotResolvedSilently()
 
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-avg-clock-and-the-archiefwet-clock-stay-apart-req-dwd-004
+	 */
 	public function testAHoldOutranksBothClocks(): void {
 		$service = $this->service('P1Y');
 		$object = $this->object(

@@ -94,8 +94,10 @@ class ContactMatchingServiceBehaviourTest extends TestCase
     private function linked(bool $linked = true): void
     {
         $schema = new Schema();
+        $schema->setId(2);
         $schema->setConfiguration(['linkedTypes' => $linked ? ['contacts'] : ['files']]);
         $this->schemas->method('findAll')->willReturn([$schema]);
+        $this->registers->method('getAllRegisterIdsWithSchema')->with(2)->willReturn([1]);
     }//end linked()
 
     private function searchReturns(array|int $results): void
@@ -351,4 +353,48 @@ class ContactMatchingServiceBehaviourTest extends TestCase
         );
         $this->assertSame([], $this->service()->getRelatedObjectCounts([]));
     }//end testRelatedObjectCountsGroupBySchemaTitle()
+
+    public function testEmailSearchRunsOncePerContactLinkedRegisterAndSchema(): void
+    {
+        // Objects live in one table per register and schema: a search without both finds nothing.
+        $linked = new Schema();
+        $linked->setId(2);
+        $linked->setConfiguration(['linkedTypes' => ['contacts']]);
+        $unlinked = new Schema();
+        $unlinked->setId(3);
+        $unlinked->setConfiguration(['linkedTypes' => ['files']]);
+        $this->schemas->method('findAll')->willReturn([$linked, $unlinked]);
+        $this->registers->expects($this->once())->method('getAllRegisterIdsWithSchema')->with(2)->willReturn([1, 4]);
+        $this->cache->method('get')->willReturn(null);
+        $queries = [];
+        $this->objects->method('searchObjects')->willReturnCallback(
+            function (array $query) use (&$queries): array {
+                $queries[] = $query;
+                return [['email' => 'piet@example.nl', '@self' => ['uuid' => 'u-'.$query['@self']['register'], 'schema' => 2, 'register' => $query['@self']['register']]]];
+            }
+        );
+
+        $matches = $this->service()->matchByEmail('piet@example.nl');
+
+        $this->assertSame(
+            [
+                ['_search' => 'piet@example.nl', '@self' => ['register' => 1, 'schema' => 2]],
+                ['_search' => 'piet@example.nl', '@self' => ['register' => 4, 'schema' => 2]],
+            ],
+            $queries
+        );
+        $this->assertSame(['u-1', 'u-4'], array_column($matches, 'uuid'));
+    }//end testEmailSearchRunsOncePerContactLinkedRegisterAndSchema()
+
+    public function testASchemaInNoRegisterIsNotSearched(): void
+    {
+        $schema = new Schema();
+        $schema->setId(2);
+        $schema->setConfiguration(['linkedTypes' => ['contacts']]);
+        $this->schemas->method('findAll')->willReturn([$schema]);
+        $this->registers->method('getAllRegisterIdsWithSchema')->willReturn([]);
+        $this->objects->expects($this->never())->method('searchObjects');
+
+        $this->assertSame([], $this->service()->matchByEmail('piet@example.nl'));
+    }//end testASchemaInNoRegisterIsNotSearched()
 }//end class

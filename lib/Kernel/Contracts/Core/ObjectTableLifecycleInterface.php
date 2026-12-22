@@ -92,16 +92,26 @@ interface ObjectTableLifecycleInterface {
 	public function syncTableForRegisterSchema(Register $register, Schema $schema): array;
 
 	/**
-	 * Delete every object of one table.
+	 * Mark every not yet deleted object of one register+schema table deleted.
 	 *
-	 * @param RegisterSchema $table      The table to empty.
-	 * @param bool           $hardDelete Remove the rows instead of marking them deleted.
+	 * @param RegisterSchema $table The register and schema whose table to empty.
 	 *
 	 * @return int The number of objects deleted.
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
-	public function deleteAllIn(RegisterSchema $table, bool $hardDelete=false): int;
+	public function softDeleteAllIn(RegisterSchema $table): int;
+
+	/**
+	 * Remove every row of one register+schema table.
+	 *
+	 * @param RegisterSchema $table The register and schema whose table to empty.
+	 *
+	 * @return int The number of objects deleted.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function hardDeleteAllIn(RegisterSchema $table): int;
 
 	/**
 	 * Drop a table.

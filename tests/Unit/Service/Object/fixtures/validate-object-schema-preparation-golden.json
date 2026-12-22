@@ -1004,7 +1004,19 @@
         ]
     },
     "prepare: entity without slug": {
-        "threw": "TypeError"
+        "schemaObject": {
+            "type": "object",
+            "properties": {
+                "a": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            }
+        },
+        "computed": [],
+        "required": []
     },
     "prepare: properties not an object": {
         "threw": "TypeError"

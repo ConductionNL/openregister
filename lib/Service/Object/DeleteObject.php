@@ -32,6 +32,7 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Service\WritePhaseProbe;
 use DateTime;
 
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -368,17 +369,17 @@ class DeleteObject {
 		$objectEntity = $target->object;
 		$this->markDeleted(target: $target);
 
-		\OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.update');
+		(new WritePhaseProbe())->stamp('del.update');
 
 		$this->invalidateAfterSoftDelete(target: $target);
 
-		\OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.cache');
+		(new WritePhaseProbe())->stamp('del.cache');
 
 		if ($this->isAuditTrailsEnabled() === true) {
 			$this->auditSoftDelete(objectEntity: $objectEntity, cascadeContext: $cascadeContext);
 		}
 
-		\OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.audit');
+		(new WritePhaseProbe())->stamp('del.audit');
 
 		// The update above announced a change; the delete is announced too, marked soft,
 		// so flows, webhooks and notifications on a delete run for the normal delete (#4299).
@@ -639,7 +640,7 @@ class DeleteObject {
 			return $this->delegateObjectSourceDelete(schema: $schema, request: $request);
 		}
 
-		\OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.handler.in');
+		(new WritePhaseProbe())->stamp('del.handler.in');
 
 		// Reset cascade count for root deletions.
 		if ($request->options->isRoot() === true) {
@@ -648,7 +649,7 @@ class DeleteObject {
 
 		$context = $this->resolveDeletionContext(request: $request, _rbac: $_rbac, _multitenancy: $_multitenancy);
 
-		\OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.ctx');
+		(new WritePhaseProbe())->stamp('del.ctx');
 
 		$caller = new DeleteCaller(userId: $request->options->actingUserId, rbac: $_rbac, multitenancy: $_multitenancy, reach: $request->options->reach);
 
@@ -695,7 +696,7 @@ class DeleteObject {
 			}
 		}
 
-		\OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.integrity');
+		(new WritePhaseProbe())->stamp('del.integrity');
 
 		return $this->deleteOrReportFailure(run: $run, permanent: $options->permanent);
 	}//end deleteResolved()
@@ -923,7 +924,7 @@ class DeleteObject {
 	private function integrityAnalysis(DeletionRun $run): ?DeletionAnalysis {
 		$governed = $this->checks->integrity->governs(schemaId: $run->object()->getSchema());
 
-		\OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.relindex');
+		(new WritePhaseProbe())->stamp('del.relindex');
 
 		if ($governed === false) {
 			return null;

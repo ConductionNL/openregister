@@ -55,6 +55,9 @@ final class ObjectReadBatchTest extends TestCase {
 
 	private ?Response $response = null;
 
+	/** @var array<string, Response> The answer of a read, by schema, ahead of $response. */
+	private array $responseFor = [];
+
 	private ?\Error $error = null;
 
 	private string $portalHeader = '';
@@ -113,6 +116,9 @@ final class ObjectReadBatchTest extends TestCase {
 					if ($this->error !== null) {
 						throw $this->error;
 					}
+					if (isset($this->responseFor[$schema]) === true) {
+						return $this->responseFor[$schema];
+					}
 					return $this->response ?? new JSONResponse(['results' => [$register . '/' . $schema], 'query' => $this->answered[array_key_last($this->answered)][2]]);
 				}
 			),
@@ -139,6 +145,26 @@ final class ObjectReadBatchTest extends TestCase {
 		$this->assertSame('3', $this->answered[0][2]['_limit']);
 		$this->assertSame('won', $this->answered[1][2]['stage']);
 		$this->assertArrayNotHasKey('stage', $this->answered[0][2]);
+	}
+
+	/**
+	 * A read of a schema that does not exist answers the 404 its GET answers,
+	 * and the read beside it still answers its list.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-read-of-an-unknown-schema
+	 */
+	public function testAReadOfAnUnknownSchemaIsItsGetsNotFoundBesideAList(): void {
+		$problem = ['type' => 'about:blank', 'title' => 'Not Found', 'status' => 404, 'detail' => 'Schema nosuchschema not found'];
+		$this->responseFor['nosuchschema'] = new JSONResponse($problem, 404);
+
+		$results = $this->results($this->batch()->respond(reads: [
+			['register' => 'crm', 'schema' => 'nosuchschema'],
+			['register' => 'crm', 'schema' => 'lead'],
+		]));
+
+		$this->assertSame([404, 200], array_column($results, 'status'));
+		$this->assertSame($problem, $results[0]['data']);
+		$this->assertSame(['crm/lead'], $results[1]['data']['results']);
 	}
 
 	public function testIdenticalReadsRunOnce(): void {
@@ -170,6 +196,9 @@ final class ObjectReadBatchTest extends TestCase {
 		];
 	}
 
+	/**
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-malformed-batch-runs-nothing
+	 */
 	#[DataProvider('malformedBatches')]
 	public function testAMalformedBatchRunsNothing(mixed $reads): void {
 		$response = $this->batch()->respond(reads: $reads);

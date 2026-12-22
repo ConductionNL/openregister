@@ -78,6 +78,11 @@ class DmnImportTest extends TestCase {
 		return $cases;
 	}
 
+	/**
+	 * An exported table imports back equal in key, name, hit policy, inputs, outputs and rules.
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#scenario-a-round-trip-reproduces-the-table
+	 */
 	#[DataProvider('tables')]
 	public function testAnExportImportsBackExactly(array $table): void {
 		$result = $this->importer()->import(xml: (new DmnExport())->export(table: $table));
@@ -124,6 +129,9 @@ class DmnImportTest extends TestCase {
 		$this->assertStringContainsString('r1', self::refusals($result));
 	}
 
+	/**
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 */
 	public function testAnAggregationIsRefusedByName(): void {
 		$result = $this->importer()->import(xml: self::minimal(tableAttributes: 'hitPolicy="COLLECT" aggregation="SUM"'));
 

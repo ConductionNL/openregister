@@ -165,6 +165,8 @@ class DeletedControllerDestroyRefusalsTest extends TestCase {
 	 * A destroy right that refuses stops an administrator too, with the rule named, before any record.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-destruction-is-a-named-right-and-a-recorded-act-req-dwd-002
 	 */
 	public function testTheDestroyRightRefusesAnAdministrator(): void {
 		$this->destroyRight->method('refusalFor')->willReturn(

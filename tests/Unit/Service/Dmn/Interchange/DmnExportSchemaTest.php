@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Dmn\Interchange;
 
 use DOMDocument;
+use DOMXPath;
 use OCA\OpenRegister\Service\Dmn\Interchange\DmnExport;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -160,6 +161,48 @@ class DmnExportSchemaTest extends TestCase {
 		$this->assertTrue(condition: $valid, message: implode("\n", $errors));
 
 	}//end testTheExportValidates()
+
+	/**
+	 * A UNIQUE table with two inputs and one output exports as DMN 1.3 with one rule per stored rule, and validates.
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#scenario-a-unique-table-exports-and-validates
+	 *
+	 * @return void
+	 */
+	public function testAUniqueTableWithTwoInputsAndOneOutputExportsAndValidates(): void {
+		$table = [
+			'key'       => 'parking-fine',
+			'name'      => 'Parkeerboete',
+			'hitPolicy' => 'UNIQUE',
+			'inputs'    => [['name' => 'zone', 'type' => 'string'], ['name' => 'minuten', 'type' => 'number']],
+			'outputs'   => [['name' => 'boete', 'type' => 'number']],
+			'rules'     => [
+				['id' => 'kort', 'inputEntries' => ['"centrum"', '< 15'], 'outputEntries' => [0]],
+				['id' => 'lang', 'inputEntries' => ['"centrum"', '>= 15'], 'outputEntries' => [75]],
+				['id' => 'buiten', 'inputEntries' => ['not("centrum")', ''], 'outputEntries' => [40]],
+			],
+		];
+
+		$doc = new DOMDocument();
+		$this->assertTrue(condition: $doc->loadXML(source: (new DmnExport())->export(table: $table), options: LIBXML_NONET));
+		$xpath = new DOMXPath(document: $doc);
+		$xpath->registerNamespace(prefix: 'd', namespace: DmnExport::NS_DMN);
+
+		$this->assertSame(expected: 'UNIQUE', actual: $xpath->evaluate(expression: 'string(//d:decisionTable/@hitPolicy)'));
+		$this->assertSame(expected: 2, actual: $xpath->query(expression: '//d:decisionTable/d:input')->length);
+		$this->assertSame(expected: 1, actual: $xpath->query(expression: '//d:decisionTable/d:output')->length);
+		$this->assertSame(expected: 3, actual: $xpath->query(expression: '//d:decisionTable/d:rule')->length);
+
+		$previous = libxml_use_internal_errors(true);
+		libxml_clear_errors();
+		$valid  = self::validateAgainstVendoredSchema(doc: $doc);
+		$errors = array_map(static fn ($error): string => trim($error->message), libxml_get_errors());
+		libxml_clear_errors();
+		libxml_use_internal_errors($previous);
+
+		$this->assertTrue(condition: $valid, message: implode("\n", $errors));
+
+	}//end testAUniqueTableWithTwoInputsAndOneOutputExportsAndValidates()
 
 	/**
 	 * Every hit policy, every column type, empty cells, annotations, output values, a key starting with a digit.

@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Exception;
+use OCA\OpenRegister\Db\MagicMapper\MagicRowHydrator;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCA\OpenRegister\Db\Register;
@@ -138,11 +139,15 @@ class MagicStatisticsHandlerPrefetchTest extends TestCase {
 	public function testAnUnknownMetadataColumnIsReportedOnce(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('debug');
-		$handler = $this->handler(catalog: $this->createMock(SchemaCatalogInterface::class), logger: $logger);
-		$skip = new ReflectionMethod(MagicStatisticsHandler::class, 'skipUnknownMetadataField');
+		$rows = new MagicRowHydrator(
+			logger: $logger,
+			dateTimeNormalizer: $this->createMock(DateTimeNormalizerInterface::class),
+			schemaTypeConverter: $this->createMock(SchemaTypeConverterInterface::class),
+		);
+		$skip = new ReflectionMethod(MagicRowHydrator::class, 'skipUnknownMetadataField');
 		$field = '_unknown_'.bin2hex(random_bytes(4));
 
-		$skip->invoke($handler, $field);
-		$skip->invoke($handler, $field);
+		$skip->invoke($rows, $field);
+		$skip->invoke($rows, $field);
 	}//end testAnUnknownMetadataColumnIsReportedOnce()
 }//end class

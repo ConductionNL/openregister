@@ -34,6 +34,17 @@ use Opis\JsonSchema\Parsers\SchemaParser;
  * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
  */
 final class AllErrorsAllOfKeywordParser extends AllOfKeywordParser {
+	/**
+	 * Constructor.
+	 *
+	 * Declared here, not inherited from opis's trait, so static analysis sees
+	 * an ordinary constructor on this class.
+	 *
+	 * @param string $keyword The keyword this parser reads (`allOf`).
+	 */
+	public function __construct(string $keyword) {
+		$this->keyword = $keyword;
+	}//end __construct()
 
 	/**
 	 * Parse `allOf`.
@@ -50,7 +61,7 @@ final class AllErrorsAllOfKeywordParser extends AllOfKeywordParser {
 	public function parse(SchemaInfo $info, SchemaParser $parser, object $shared): ?Keyword {
 		$keyword = parent::parse(info: $info, parser: $parser, shared: $shared);
 		if ($keyword instanceof AllOfKeyword) {
-			return AllErrorsAllOfKeyword::of(keyword: $keyword);
+			return new AllErrorsAllOfKeyword(keyword: $keyword);
 		}
 
 		return $keyword;

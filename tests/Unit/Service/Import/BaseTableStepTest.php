@@ -46,7 +46,7 @@ final class BaseTableStepTest extends TestCase {
 			user: null
 		);
 
-		$step = new BaseTableStep(pass: $pass, table: 'klanten');
+		$step = new BaseTableStep(pass: $pass, table: 'klanten', withDeferred: false);
 		$this->assertFalse($step->withDeferred);
 		$this->assertSame('', $step->path);
 		$this->assertSame($klanten, $step->source());
@@ -61,7 +61,7 @@ final class BaseTableStepTest extends TestCase {
 	public function testAStagedImportReadsItsJob(): void {
 		$job    = ['id' => '7', 'parameters' => ['format' => 'airtable'], 'startedBy' => 'starter'];
 		$staged = new BaseStagedImport(job: $job, path: '/tmp/base', user: null);
-		$this->assertSame(7, $staged->id());
+		$this->assertSame(7, $staged->jobId());
 		$this->assertSame(['format' => 'airtable'], $staged->parameters());
 		$this->assertSame('starter', $staged->owner());
 

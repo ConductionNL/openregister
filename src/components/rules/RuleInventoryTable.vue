@@ -74,6 +74,18 @@ import GavelIcon from 'vue-material-design-icons/Gavel.vue'
  * the pipeline's, not a sort the user chose, because reordering the list would
  * show an evaluation order that is not the one the engine uses.
  */
+/**
+ * A column whose cells wrap.
+ *
+ * @spec exclude UI plumbing — column definition for the rule inventory table.
+ * @param {string} key The column key
+ * @param {string} label The translated header
+ * @return {object} The column
+ */
+function wrapColumn(key, label) {
+	return { key, label, cellClass: 'cn-cell--wrap' }
+}
+
 export default {
 	name: 'RuleInventoryTable',
 
@@ -107,22 +119,10 @@ export default {
 		columns() {
 			return [
 				{ key: 'order', label: t('openregister', 'Order') },
-				{
-					key: 'label',
-					label: t('openregister', 'Rule'),
-					cellClass: 'cn-cell--wrap',
-				},
+				wrapColumn('label', t('openregister', 'Rule')),
 				{ key: 'kind', label: t('openregister', 'Kind') },
-				{
-					key: 'source',
-					label: t('openregister', 'Declared in'),
-					cellClass: 'cn-cell--wrap',
-				},
-				{
-					key: 'lastRun',
-					label: t('openregister', 'Last run'),
-					cellClass: 'cn-cell--wrap',
-				},
+				wrapColumn('source', t('openregister', 'Declared in')),
+				wrapColumn('lastRun', t('openregister', 'Last run')),
 				{ key: 'enabled', label: t('openregister', 'On') },
 			]
 		},

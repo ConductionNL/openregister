@@ -59,20 +59,6 @@ use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 final class ObservabilityWiring {
 
 	/**
-	 * The three generic controllers, by the literal service key their routes name, and the factory that builds each.
-	 *
-	 * GET /api/ready ('AppHost\Controller\GenericReadiness#index') needs the
-	 * same literal key, or it answers 503.
-	 *
-	 * @var array<string, string>
-	 */
-	private const CONTROLLER_FACTORIES = [
-		'AppHost\\Controller\\GenericHealthController' => 'healthController',
-		'AppHost\\Controller\\GenericMetricsController' => 'metricsController',
-		'AppHost\\Controller\\GenericReadinessController' => 'readinessController',
-	];
-
-	/**
 	 * Register the AppHost declarative observability engine (ADR-040).
 	 *
 	 * Wires the manifest loader, the health-check executor, the four metric
@@ -96,7 +82,7 @@ final class ObservabilityWiring {
 		self::registerOwnProviders(context: $context, appId: $appId);
 
 		// The object mapper (Core) times its queries through the Kernel contract.
-		DirectServiceAliases::alias(context: $context, alias: QueryTimerInterface::class, target: DatabaseQueryTimer::class);
+		(new DirectServiceAliases())->alias(context: $context, alias: QueryTimerInterface::class, target: DatabaseQueryTimer::class);
 		$context->registerService(MetricsEngine::class, self::metricsEngine(...));
 
 		self::registerControllers(context: $context, appId: $appId);
@@ -158,7 +144,7 @@ final class ObservabilityWiring {
 		$context->registerService(ProviderMetricSource::class, self::providerMetricSource(...));
 		$context->registerService(
 			PrometheusRenderer::class,
-			function (ContainerInterface $container) {
+			static function (): PrometheusRenderer {
 				return new PrometheusRenderer();
 			}
 		);
@@ -194,14 +180,20 @@ final class ObservabilityWiring {
 	 * @return void
 	 */
 	private static function registerControllers(IRegistrationContext $context, string $appId): void {
-		foreach (self::CONTROLLER_FACTORIES as $key => $factory) {
-			$context->registerService(
-				$key,
-				function (ContainerInterface $container) use ($appId, $factory) {
-					return self::$factory(container: $container, appId: $appId);
-				}
-			);
-		}
+		// The keys are the literal service keys the routes name: GET /api/ready
+		// ('AppHost\Controller\GenericReadiness#index') needs the same literal key, or it answers 503.
+		$context->registerService(
+			name: 'AppHost\\Controller\\GenericHealthController',
+			factory: static fn (ContainerInterface $container) => self::healthController(container: $container, appId: $appId)
+		);
+		$context->registerService(
+			name: 'AppHost\\Controller\\GenericMetricsController',
+			factory: static fn (ContainerInterface $container) => self::metricsController(container: $container, appId: $appId)
+		);
+		$context->registerService(
+			name: 'AppHost\\Controller\\GenericReadinessController',
+			factory: static fn (ContainerInterface $container) => self::readinessController(container: $container, appId: $appId)
+		);
 	}//end registerControllers()
 
 	/**

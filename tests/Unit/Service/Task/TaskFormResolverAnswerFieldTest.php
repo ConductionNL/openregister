@@ -54,6 +54,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Task::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(FlowSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class TaskFormResolverAnswerFieldTest extends TestCase {
 
 	public function testAnAnswerFieldIsDescribedAsAnAnswer(): void {

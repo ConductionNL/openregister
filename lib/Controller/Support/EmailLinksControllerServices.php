@@ -25,6 +25,8 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\EmailLinkServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectPermissionCheckInterface;
+use OCA\OpenRegister\Service\EmailMessageRef;
+use OCP\IRequest;
 
 /**
  * The collaborators of EmailLinksController, wired by DI autowiring.
@@ -47,4 +49,24 @@ final class EmailLinksControllerServices {
 		public readonly ObjectPermissionCheckInterface $permissions,
 	) {
 	}//end __construct()
+
+	/**
+	 * The mail message the request names, with its uid.
+	 *
+	 * @param IRequest $request The request.
+	 *
+	 * @return EmailMessageRef|null The message, or null when the account or message id is missing.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 */
+	public function messageFrom(IRequest $request): ?EmailMessageRef {
+		$mailAccountId = (int)$request->getParam('mailAccountId', 0);
+		$messageId     = (string)$request->getParam('messageId', '');
+		if ($mailAccountId === 0 || $messageId === '') {
+			return null;
+		}
+
+		return (new EmailMessageRef(mailAccountId: $mailAccountId, messageId: $messageId))
+			->withUid(uid: (string)$request->getParam('messageUid', ''));
+	}//end messageFrom()
 }//end class

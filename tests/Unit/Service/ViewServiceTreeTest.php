@@ -122,6 +122,8 @@ final class ViewServiceTreeTest extends TestCase {
 	 * @param string               $expected 'ok' or the exact refusal.
 	 *
 	 * @return void
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-functional-administrator-saves-a-department-tree
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-flat-schema-cannot-be-a-tree
 	 */
 	#[DataProvider('trees')]
 	public function testTreeSave(string $schema, array $tree, string $expected): void {

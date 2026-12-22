@@ -124,6 +124,8 @@ class FeatureToggleServiceTest extends TestCase {
 	/**
 	 * The second scenario: an undeclared key is refused, and named.
 	 *
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#scenario-an-undeclared-key-is-refused
+	 *
 	 * @return void
 	 */
 	public function testAnUndeclaredKeyIsRefusedAndNamed(): void {

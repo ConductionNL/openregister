@@ -91,7 +91,7 @@ final class MagicDroppedProperties {
 	 */
 	public function report(array $data, Schema $schema): void {
 		$schemaKey = (string)($schema->getId() ?? $schema->getSlug() ?? '');
-		$fresh = array_diff($this->undeclared(data: $data, declared: $schema->getProperties()), array_keys($this->reported[$schemaKey] ?? []));
+		$fresh = array_diff(self::undeclaredIn(data: $data, declared: $schema->getProperties()), array_keys($this->reported[$schemaKey] ?? []));
 		if ($fresh === []) {
 			return;
 		}
@@ -123,10 +123,12 @@ final class MagicDroppedProperties {
 		}
 
 		$data    = $entity->getObject();
-		$dropped = $this->undeclared(data: $data, declared: $declared);
+		$dropped = self::undeclaredIn(data: $data, declared: $declared);
 		if ($dropped === []) {
 			return;
 		}
+
+		$entity->markDroppedProperties(names: $dropped);
 
 		// The getter puts the uuid in front as `id`; it does so again on every read.
 		if (($data['id'] ?? null) === $entity->getUuid()) {
@@ -143,12 +145,14 @@ final class MagicDroppedProperties {
 	 * @param array $declared The schema's properties.
 	 *
 	 * @return array<string>
+	 *
+	 * @spec openspec/changes/portable-flows/specs/object-save-semantics/spec.md#requirement-a-save-says-which-undeclared-properties-it-dropped
 	 */
-	private function undeclared(array $data, array $declared): array {
+	public static function undeclaredIn(array $data, array $declared): array {
 		$dropped = [];
 		foreach (array_keys($data) as $key) {
 			$name = (string)$key;
-			if (array_key_exists($name, $declared) === false && $this->isUserData(name: $name) === true) {
+			if (array_key_exists($name, $declared) === false && self::isUserData(name: $name) === true) {
 				$dropped[] = $name;
 			}
 		}
@@ -166,7 +170,7 @@ final class MagicDroppedProperties {
 	 *
 	 * @return bool
 	 */
-	private function isUserData(string $name): bool {
+	private static function isUserData(string $name): bool {
 		return in_array($name, self::IDENTIFIER_KEYS, true) === false && $name[0] !== '@' && $name[0] !== '_';
 	}//end isUserData()
 

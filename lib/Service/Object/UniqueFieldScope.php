@@ -81,11 +81,9 @@ final class UniqueFieldScope {
 	 * @return bool True inside an organisation context.
 	 *
 	 * @spec openspec/specs/object-validation/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
 	public function countsOrganisationlessSeparately(): bool {
-		return OrganisationContext::isActive();
+		return (new OrganisationContext())->isActive();
 	}//end countsOrganisationlessSeparately()
 
 	/**
@@ -98,11 +96,9 @@ final class UniqueFieldScope {
 	 * @param array<string, mixed> $object The object being written.
 	 *
 	 * @return string|null The organisation uuid, or null when none is known.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
 	private function writeOrganisation(array $object): ?string {
-		$context = OrganisationContext::current();
+		$context = (new OrganisationContext())->current();
 		if ($context !== null) {
 			return $context;
 		}

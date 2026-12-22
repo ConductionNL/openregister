@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Service\Archival;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\EventRecorderInterface;
@@ -49,14 +48,12 @@ class RecordCategoryWrite {
 	/**
 	 * Constructor.
 	 *
-	 * @param RecordCategoryStores           $objects      Loads and stores the record.
-	 * @param SchemaMapperInterface          $schemaMapper Loads the record's schema.
-	 * @param RecordRetentionStampsInterface $retention    Validates and re-derives the category.
-	 * @param EventRecorderInterface         $auditMapper  Records the act on the record.
+	 * @param RecordCategoryStores           $objects     Loads the record and its schema, and stores the record.
+	 * @param RecordRetentionStampsInterface $retention   Validates and re-derives the category.
+	 * @param EventRecorderInterface         $auditMapper Records the act on the record.
 	 */
 	public function __construct(
 		private readonly RecordCategoryStores $objects,
-		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly RecordRetentionStampsInterface $retention,
 		private readonly EventRecorderInterface $auditMapper,
 	) {
@@ -76,7 +73,7 @@ class RecordCategoryWrite {
 	 * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
 	 */
 	public function set(string $id, string $category, string $reason): RecordCategoryAnswer {
-		$record = $this->loadRecord(id: $id);
+		$record = $this->objects->records->find(id: $id);
 		if ($record === null) {
 			return $this->refused(status: 404, error: 'Record not found');
 		}
@@ -103,22 +100,6 @@ class RecordCategoryWrite {
 
 		return $this->accepted(object: $stamped, category: $category);
 	}//end set()
-
-	/**
-	 * The record and its schema, or null when either cannot be loaded.
-	 *
-	 * @param string $id The record uuid.
-	 *
-	 * @return array{0: ObjectEntity, 1: Schema}|null The record and its schema.
-	 */
-	private function loadRecord(string $id): ?array {
-		try {
-			$object = $this->objects->reader->find($id, null, null, false, false, false);
-			return [$object, $this->schemaMapper->find(id: (string)$object->getSchema())];
-		} catch (Throwable) {
-			return null;
-		}
-	}//end loadRecord()
 
 	/**
 	 * The data property that holds a record's own category, or null when the schema allows none.

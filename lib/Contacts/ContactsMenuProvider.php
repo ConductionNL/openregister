@@ -180,7 +180,7 @@ class ContactsMenuProvider implements IProvider {
 			fullName: $fullName
 		);
 
-		// Inject count badge (highest priority = renders first).
+		// Inject count badge (above the entity links, so it renders first).
 		$this->injectCountBadge(run: $run);
 
 		// Inject individual entity actions.
@@ -196,7 +196,10 @@ class ContactsMenuProvider implements IProvider {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * Nextcloud's contacts menu orders actions by descending priority, so the
+	 * badge's 20 puts it above the entity links (10).
+	 *
+	 * @spec openspec/specs/contacts-actions/spec.md#scenario-count-badge-for-matched-contact
 	 */
 	private function injectCountBadge(ContactMenuRun $run): void {
 		$counts = $this->matchingService->getRelatedObjectCounts($run->matches);
@@ -209,7 +212,7 @@ class ContactsMenuProvider implements IProvider {
 			$searchUrl,
 			'openregister'
 		);
-		$action->setPriority(0);
+		$action->setPriority(20);
 
 		$run->entry->addAction($action);
 	}//end injectCountBadge()

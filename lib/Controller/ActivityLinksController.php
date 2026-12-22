@@ -38,8 +38,6 @@ use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Controller\Trait\ResolvesLinkedObjectTrait;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\Notifications\ActivityEntriesOptions;
-use OCA\OpenRegister\Service\ActivityFilter;
 use OCA\OpenRegister\Service\ActivityFilterServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -66,6 +64,13 @@ class ActivityLinksController extends Controller {
 	 * @var LoggerInterface|null
 	 */
 	protected readonly ?LoggerInterface $logger;
+
+	/**
+	 * The controller's collaborators; read the feed's filter and options from the request.
+	 *
+	 * @var ActivityLinksControllerServices
+	 */
+	private readonly ActivityLinksControllerServices $services;
 
 	/**
 	 * Backing service.
@@ -99,6 +104,7 @@ class ActivityLinksController extends Controller {
 		ActivityLinksControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->services = $services;
 		$this->filterService = $services->filterService;
 		$this->objectService = $services->objectService;
 		$this->visibility = $services->visibility;
@@ -189,7 +195,7 @@ class ActivityLinksController extends Controller {
 	private function requestedVisibility(ObjectEntity $object): ?string {
 		return $this->visibility->effectiveFilter(
 			object: $object,
-			requested: $this->nullableString(name: 'visibility')
+			requested: $this->services->stringParam(request: $this->request, name: 'visibility')
 		);
 	}//end requestedVisibility()
 
@@ -203,28 +209,11 @@ class ActivityLinksController extends Controller {
 	 */
 	private function requestedEntries(string $objectUuid, ?string $visibility): array {
 		return $this->filterService->getActivityEntries(
-			filter: $this->requestedFilter(objectUuid: $objectUuid),
-			options: new ActivityEntriesOptions(limit: (int)$this->request->getParam('limit', 100), visibility: $visibility)
+			filter: $this->services->filterFrom(request: $this->request, objectUuid: $objectUuid),
+			options: $this->services->optionsFrom(request: $this->request, visibility: $visibility)
 		);
 	}//end requestedEntries()
 
-	/**
-	 * The type, actor, date and cursor filter the request asks for on one object.
-	 *
-	 * @param string $objectUuid The object's uuid.
-	 *
-	 * @return ActivityFilter The filter.
-	 */
-	private function requestedFilter(string $objectUuid): ActivityFilter {
-		$entries = new ActivityFilter(
-			objectUuid: $objectUuid,
-			type: $this->nullableString(name: 'type'),
-			actor: $this->nullableString(name: 'actor'),
-			after: $this->nullableInt(name: 'after')
-		);
-
-		return $entries->withCursor(cursor: $this->nullableInt(name: 'cursor'));
-	}//end requestedFilter()
 
 	/**
 	 * Distinct activity types for the filter dropdown.
@@ -332,40 +321,5 @@ class ActivityLinksController extends Controller {
 		);
 	}//end unavailable()
 
-	/**
-	 * Read a request param as a trimmed non-empty string, or null.
-	 *
-	 * @param string $name Param name.
-	 *
-	 * @return string|null
-	 */
-	private function nullableString(string $name): ?string {
-		$value = $this->request->getParam($name);
-		if ($value === null) {
-			return null;
-		}
 
-		$value = trim((string)$value);
-		if ($value === '') {
-			return null;
-		}
-
-		return $value;
-	}//end nullableString()
-
-	/**
-	 * Read a request param as an int, or null when absent/empty.
-	 *
-	 * @param string $name Param name.
-	 *
-	 * @return int|null
-	 */
-	private function nullableInt(string $name): ?int {
-		$value = $this->request->getParam($name);
-		if ($value === null || $value === '') {
-			return null;
-		}
-
-		return (int)$value;
-	}//end nullableInt()
 }//end class

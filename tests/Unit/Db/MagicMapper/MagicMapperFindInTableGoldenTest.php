@@ -100,6 +100,9 @@ use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicNotSuppliedColumn
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\ReadPosture::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableFilterRun::class)]
 class MagicMapperFindInTableGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -225,7 +228,7 @@ class MagicMapperFindInTableGoldenTest extends TestCase {
 		try {
 			$lookup = fn () => $mapper->findInRegisterSchemaTable($identifier, $register, $schema, $rbac, $multitenancy, $deleted);
 			if ($orgContext === true) {
-				$found = OrganisationContext::run('org-a', $lookup);
+				$found = (new OrganisationContext())->run('org-a', $lookup);
 			} else {
 				$found = $lookup();
 			}

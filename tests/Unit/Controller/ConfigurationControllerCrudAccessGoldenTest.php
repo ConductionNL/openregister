@@ -361,6 +361,11 @@ class ConfigurationControllerCrudAccessGoldenTest extends TestCase {
 		], $response->getData());
 	}
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#reject-publishing-with-missing-parameters
+	 *
+	 * @return void
+	 */
 	public function testPublishRefusals(): void {
 		$this->mapper->method('find')->willReturnOnConsecutiveCalls($this->configuration(false), $this->configuration(true));
 		$this->request->method('getParams')->willReturn(['owner' => 'o']);

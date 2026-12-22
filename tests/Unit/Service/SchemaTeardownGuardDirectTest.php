@@ -82,7 +82,7 @@ final class SchemaTeardownGuardDirectTest extends TestCase {
 		$this->db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->countingBuilder());
 
 		$this->guard = new SchemaTeardownGuard(
-			rows: new WholeTableRows(reader: $mapper = $this->createMock(MagicMapper::class), tables: $mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), db: $this->db),
+			rows: new WholeTableRows(reader: $mapper = $this->createMock(MagicMapper::class), tables: $mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), lock: new \OCA\OpenRegister\Service\WholeTableRowLock(tables: $mapper, db: $this->db)),
 			db: $this->db,
 			audit: $this->audit
 		);

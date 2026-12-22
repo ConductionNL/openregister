@@ -258,6 +258,71 @@ class GeneratedIdentifierListenerTest extends TestCase {
 	}//end testANamedCounterIsGlobalAndKeyedByItsName()
 
 	/**
+	 * A case and then a complaint, two schemas naming sequence `register`, draw
+	 * from one counter: the complaint's number is one higher than the case's.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-cases-and-complaints-number-from-one-counter
+	 *
+	 * @return void
+	 */
+	public function testTwoSchemasNamingOneSequenceShareItsCounter(): void {
+		$caseSchema = new Schema();
+		$caseSchema->setProperties(['identifier' => $this->declaredProperty(sequence: 'register', format: 'Z-{year}-{seq:5}')]);
+		$complaintSchema = new Schema();
+		$complaintSchema->setProperties(['identifier' => $this->declaredProperty(sequence: 'register', format: 'K-{year}-{seq:5}')]);
+		$this->schemaMapper->method('find')->willReturnCallback(
+			static fn (...$args): Schema => ((string)($args['id'] ?? $args[0]) === '801') ? $complaintSchema : $caseSchema
+		);
+
+		// A counter per scope, as the sequences table keeps them.
+		$counters = [];
+		$this->sequences->method('reserveNext')->willReturnCallback(
+			static function (SequenceScope $scope) use (&$counters): int {
+				$key = $scope->registerId.'/'.$scope->schemaId.'/'.$scope->scopeKey;
+				$counters[$key] = (($counters[$key] ?? 0) + 1);
+				return $counters[$key];
+			}
+		);
+
+		$case = $this->objectWith(body: []);
+		$complaint = $this->objectWith(body: []);
+		$complaint->setSchema('801');
+
+		$this->listener->handle(new ObjectCreatingEvent($case));
+		$this->listener->handle(new ObjectCreatingEvent($complaint));
+
+		$this->assertMatchesRegularExpression('/^Z-\d{4}-00001$/', (string)($case->getObject()['identifier'] ?? ''));
+		$this->assertMatchesRegularExpression('/^K-\d{4}-00002$/', (string)($complaint->getObject()['identifier'] ?? ''));
+		$this->assertCount(1, $counters, 'both schemas took from the one counter');
+	}//end testTwoSchemasNamingOneSequenceShareItsCounter()
+
+	/**
+	 * Two creates in one year without an identifier get consecutive numbers of that year.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-two-creates-get-consecutive-identifiers
+	 *
+	 * @return void
+	 */
+	public function testTwoCreatesGetConsecutiveIdentifiersOfTheYear(): void {
+		$this->schemaWith(properties: ['identifier' => $this->declaredProperty()]);
+		$counters = [];
+		$this->sequences->method('reserveNext')->willReturnCallback(
+			static function (SequenceScope $scope) use (&$counters): int {
+				$counters[$scope->scopeKey] = (($counters[$scope->scopeKey] ?? 0) + 1);
+				return $counters[$scope->scopeKey];
+			}
+		);
+
+		$first = $this->objectWith(body: []);
+		$second = $this->objectWith(body: []);
+		$this->listener->handle(new ObjectCreatingEvent($first));
+		$this->listener->handle(new ObjectCreatingEvent($second));
+
+		$year = (new \DateTimeImmutable('now'))->format('Y');
+		$this->assertSame(['Z-'.$year.'-00001', 'Z-'.$year.'-00002'], [$first->getObject()['identifier'] ?? null, $second->getObject()['identifier'] ?? null]);
+	}//end testTwoCreatesGetConsecutiveIdentifiersOfTheYear()
+
+	/**
 	 * A second declared identifier gets its own number, not nothing.
 	 *
 	 * A loop that stopped at the first declaration would leave this one empty,
@@ -425,7 +490,7 @@ class GeneratedIdentifierListenerTest extends TestCase {
 			$this->objectWith(body: ['identifier' => '2026-0009'])
 		);
 
-		IdentityRewriteScope::run(fn () => $this->listener->handle($event));
+		(new IdentityRewriteScope())->run(fn () => $this->listener->handle($event));
 
 		$this->assertFalse($event->isPropagationStopped());
 		$this->assertSame([], $event->getErrors());

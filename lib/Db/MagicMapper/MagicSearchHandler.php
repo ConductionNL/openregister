@@ -359,7 +359,7 @@ class MagicSearchHandler {
 	 * Tracks filter properties that don't exist in the schema during search.
 	 * Reset at the start of each searchObjects call.
 	 *
-	 * @var array<string>
+	 * @var array<int|string>
 	 */
 	private array $ignoredFilters = [];
 
@@ -390,7 +390,7 @@ class MagicSearchHandler {
 	 * sanitizeColumnName for every property on every row; memoising it makes
 	 * it once-per-schema instead of once-per-row.
 	 *
-	 * @var array<int, array{types: array<string, string>, columns: array<string, string>}>
+	 * @var array<int, array{types: array<string, string>, formats: array<string, string>, columns: array<string, string>}>
 	 */
 	private array $schemaColumnMapCache = [];
 
@@ -1274,11 +1274,9 @@ class MagicSearchHandler {
 	 * Whether an active organisation context bounds this read.
 	 *
 	 * @return bool True inside an organisation context, unless countOrganisationless() is running.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
 	private function organisationContextBounds(): bool {
-		return $this->outsideOrgContext === false && OrganisationContext::isActive() === true;
+		return $this->outsideOrgContext === false && (new OrganisationContext())->isActive() === true;
 	}//end organisationContextBounds()
 
 	/**
@@ -2416,8 +2414,6 @@ class MagicSearchHandler {
 	 *                             against the schema, and whether the caller asked for it explicitly.
 	 *
 	 * @return bool True when the organisation filter must be emitted.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
 	private function multitenancyApplies(Schema $schema, ReadPosture $posture): bool {
 		// Code acting for an organisation always reads inside it.
@@ -4363,7 +4359,6 @@ class MagicSearchHandler {
 	 * @return bool Resolved multitenancy flag
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-when-inheritfrompublic-is-false-authenticated-users-must-not-qualify-for-public-rules
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
 	private function resolveMultitenancyFlag(
 		bool $_multitenancy,
@@ -5728,7 +5723,7 @@ class MagicSearchHandler {
 		$whens = [];
 		$position = 0;
 		foreach (array_keys($recentViews) as $uuid) {
-			$whens[] = 'WHEN '.$qb->createNamedParameter((string)$uuid).' THEN '.$position;
+			$whens[] = 'WHEN '.(string) $qb->createNamedParameter((string)$uuid).' THEN '.$position;
 			$position++;
 		}
 
@@ -5987,52 +5982,52 @@ class MagicSearchHandler {
 			'exact' => (string)$qb->createNamedParameter($field),
 			'prefix' => (string)$qb->createNamedParameter($field . '.%'),
 		];
-		$qb->andWhere(self::relationMatchSql(o: $operands, isPostgres: $this->isPostgresPlatform()));
+		$qb->andWhere(self::relationMatchSql(operands: $operands, isPostgres: $this->isPostgresPlatform()));
 	}//end applyRelationFieldFilter()
 
 	/**
 	 * The condition matching a relation field: Postgres, or the MariaDB / MySQL fallback.
 	 *
-	 * @param array{column: string, value: string, exact: string, prefix: string} $o          The column and rendered operands.
+	 * @param array{column: string, value: string, exact: string, prefix: string} $operands   The column and rendered operands.
 	 * @param bool                                                                $isPostgres Whether the platform is Postgres.
 	 *
 	 * @return string The condition.
 	 */
-	private static function relationMatchSql(array $o, bool $isPostgres): string {
+	private static function relationMatchSql(array $operands, bool $isPostgres): string {
 		if ($isPostgres === true) {
-			return self::relationMatchPostgres(o: $o);
+			return self::relationMatchPostgres(operands: $operands);
 		}
 
-		return self::relationMatchMysql(o: $o);
+		return self::relationMatchMysql(operands: $operands);
 	}//end relationMatchSql()
 
 	/**
 	 * The Postgres relation-field condition: a matching key of an object, or a member of a legacy array.
 	 *
-	 * @param array{column: string, value: string, exact: string, prefix: string} $o The operands.
+	 * @param array{column: string, value: string, exact: string, prefix: string} $operands The operands.
 	 *
 	 * @return string The condition.
 	 */
-	private static function relationMatchPostgres(array $o): string {
+	private static function relationMatchPostgres(array $operands): string {
 		return "(
-                (jsonb_typeof({$o['column']}) = 'object' AND EXISTS (
-                    SELECT 1 FROM jsonb_each_text({$o['column']}) AS kv
-                    WHERE kv.value = {$o['value']}
-                      AND (kv.key = {$o['exact']} OR kv.key LIKE {$o['prefix']})
+                (jsonb_typeof({$operands['column']}) = 'object' AND EXISTS (
+                    SELECT 1 FROM jsonb_each_text({$operands['column']}) AS kv
+                    WHERE kv.value = {$operands['value']}
+                      AND (kv.key = {$operands['exact']} OR kv.key LIKE {$operands['prefix']})
                 ))
                 OR
-                (jsonb_typeof({$o['column']}) = 'array' AND {$o['column']} @> to_jsonb({$o['value']}::text))
+                (jsonb_typeof({$operands['column']}) = 'array' AND {$operands['column']} @> to_jsonb({$operands['value']}::text))
             )";
 	}//end relationMatchPostgres()
 
 	/**
 	 * The MariaDB / MySQL relation-field condition (WOO-548).
 	 *
-	 * @param array{column: string, value: string, exact: string, prefix: string} $o The operands.
+	 * @param array{column: string, value: string, exact: string, prefix: string} $operands The operands.
 	 *
 	 * @return string The condition.
 	 */
-	private static function relationMatchMysql(array $o): string {
+	private static function relationMatchMysql(array $operands): string {
 		// MariaDB / MySQL fallback (WOO-548).
 		//   1. Object with exact field key:  JSON_EXTRACT($.<field>) equals the value
 		//   2. Object with array-indexed key: JSON_SEARCH restricted to path $.<field>.%
@@ -6052,9 +6047,9 @@ class MagicSearchHandler {
 		// key-scan too (or, cleaner, the writer switches to the nested-object
 		// shape both branches already handle).
 		return "(
-                JSON_UNQUOTE(JSON_EXTRACT({$o['column']}, CONCAT('$.', {$o['exact']}))) = {$o['value']}
-                OR JSON_SEARCH({$o['column']}, 'one', {$o['value']}, NULL, CONCAT('$.', {$o['prefix']})) IS NOT NULL
-                OR JSON_CONTAINS({$o['column']}, JSON_QUOTE({$o['value']}))
+                JSON_UNQUOTE(JSON_EXTRACT({$operands['column']}, CONCAT('$.', {$operands['exact']}))) = {$operands['value']}
+                OR JSON_SEARCH({$operands['column']}, 'one', {$operands['value']}, NULL, CONCAT('$.', {$operands['prefix']})) IS NOT NULL
+                OR JSON_CONTAINS({$operands['column']}, JSON_QUOTE({$operands['value']}))
             )";
 	}//end relationMatchMysql()
 
@@ -6079,7 +6074,7 @@ class MagicSearchHandler {
 				'exact' => (string)$connection->quote($field),
 				'prefix' => (string)$connection->quote($field . '.%'),
 			];
-			$conditions[] = self::relationMatchSql(o: $operands, isPostgres: $isPostgres);
+			$conditions[] = self::relationMatchSql(operands: $operands, isPostgres: $isPostgres);
 		}
 
 		return $conditions;
@@ -6704,7 +6699,7 @@ class MagicSearchHandler {
 
 		$orderApplied = false;
 		foreach ($sort->order as $field => $direction) {
-			$term = new FieldOrder(qb: $qb, field: (string) $field, direction: FieldOrder::direction(requested: $direction));
+			$term = new FieldOrder(qb: $qb, field: (string) $field, direction: $direction);
 			if ($this->applyFieldOrder(sort: $sort, term: $term) === true) {
 				$orderApplied = true;
 			}
@@ -6862,7 +6857,7 @@ class MagicSearchHandler {
 		$column = $qb->getColumnName($this->sanitizeColumnName(name: $term->field), 't');
 		$whens = [];
 		foreach ($enum as $position => $value) {
-			$whens[] = 'WHEN '.$qb->createNamedParameter((string) $value).' THEN '.$position;
+			$whens[] = 'WHEN '.(string) $qb->createNamedParameter((string) $value).' THEN '.$position;
 		}
 
 		$qb->addOrderBy(

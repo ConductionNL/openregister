@@ -301,7 +301,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 
 			$shape = self::countShape(counter: $counter);
 			if ($shape !== null) {
-				$rows[$counter->id()] = self::countRow(counter: $counter, shape: $shape);
+				$rows[$counter->counterId()] = self::countRow(counter: $counter, shape: $shape);
 			}
 		}
 
@@ -317,11 +317,13 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 * @return array<string, mixed> A row of the row() shape, with its key.
 	 */
 	private static function countRow(MetricCounter $counter, array $shape): array {
-		return [
-			...self::row(metricType: $shape[0], entityType: $shape[1], entityId: $shape[2], status: $shape[3]),
-			'count' => $counter->value,
-			'keys' => [$counter->key => $counter->value],
-		];
+		return array_merge(
+			self::row(metricType: $shape[0], entityType: $shape[1], entityId: $shape[2], status: $shape[3]),
+			[
+				'count' => $counter->value,
+				'keys'  => [$counter->key => $counter->value],
+			]
+		);
 	}//end countRow()
 
 	/**
@@ -406,7 +408,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 			return;
 		}
 
-		$rows[$counter->id()] = self::countRow(counter: $counter, shape: [$shape[0], $parts[0], '', ($parts[1] ?? '')]);
+		$rows[$counter->counterId()] = self::countRow(counter: $counter, shape: [$shape[0], $parts[0], '', ($parts[1] ?? '')]);
 	}//end addQueryRow()
 
 	/**

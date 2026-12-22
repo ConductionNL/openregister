@@ -186,6 +186,13 @@ class FileAuditHandlerFileActionGoldenTest extends TestCase {
 		$this->assertSame('file.locked', $snapshot['action']);
 	}//end testAnActionWithoutUserIsAttributedToSystemWithEmptyData()
 
+	/**
+	 * A failing audit write answers null and logs a warning naming the action.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#audit-write-failure-does-not-break-the-file-operation
+	 */
 	public function testAFailingWriteAnswersNullAndWarnsWithTheAction(): void {
 		$this->assertNull($this->handler(user: null, failing: true)->logFileAction(object: $this->object(), fileId: 7, action: 'file.unlocked'));
 		$this->assertSame([], $this->inserted);

@@ -59,12 +59,18 @@ class AnnotationNotifierWebPushTest extends TestCase {
 		return $action;
 	}
 
+	/**
+	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-declared-actions-replace-the-implicit-view
+	 *
+	 * @return void
+	 */
 	public function testRendersDeclaredActionsViaAddAction(): void {
 		$this->urlGenerator->method('linkToRouteAbsolute')->willReturn('https://example-host.test/');
 		$this->urlGenerator->method('imagePath')->willReturn('/apps/openregister/img/app.svg');
 
 		$labels = [];
 		$action = $this->recordingAction($labels);
+		$action->expects($this->once())->method('setPrimary')->with(true);
 
 		$notification = $this->createMock(INotification::class);
 		$notification->method('getApp')->willReturn('openregister');

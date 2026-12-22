@@ -412,7 +412,7 @@ class ObjectServiceDraftWriteTest extends TestCase {
 		try {
 			// Nobody signed in is judged as an anonymous web caller here: on the command line
 			// (where PHPUnit runs) a userless caller is the system, which no draft is kept from.
-			\OCA\OpenRegister\Service\AnonymousEvaluationContext::run(fn () => $this->saveOver());
+			(new \OCA\OpenRegister\Service\AnonymousEvaluationContext())->run(fn () => $this->saveOver());
 			$this->fail('A save over somebody else\'s draft was let through.');
 		} catch (NotAuthorizedException $refused) {
 			$this->assertSame('Only the person who started this draft can change it.', $refused->getMessage());

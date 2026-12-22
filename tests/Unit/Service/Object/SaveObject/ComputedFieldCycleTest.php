@@ -117,6 +117,32 @@ class ComputedFieldCycleTest extends TestCase {
 	}//end testAValidChainIsEvaluated()
 
 	/**
+	 * A field declared before the computed field it reads is still evaluated after it, and no cycle is flagged.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-valid-dependency-chain-is-not-flagged
+	 * @e2e computed-fields::valid-dependency-chain-is-not-flagged
+	 *
+	 * @return void
+	 */
+	public function testAChainIsEvaluatedInDependencyOrderNotDeclarationOrder(): void {
+		$schema = $this->schema(
+			[
+				'totaal' => $this->computed(expression: '{{ subtotaal + 1 }}'),
+				'subtotaal' => $this->computed(expression: '{{ aantal * prijs }}'),
+				'aantal' => ['type' => 'number'],
+				'prijs' => ['type' => 'number'],
+			]
+		);
+		$handler = $this->handler();
+
+		$this->assertSame([], $handler->detectCircularDependencies(schema: $schema));
+		$this->assertSame(
+			['aantal' => 2, 'prijs' => 5, 'totaal' => 11, 'subtotaal' => 10],
+			$handler->evaluateComputedFields(data: ['aantal' => 2, 'prijs' => 5], pass: new ComputedPass(schema: $schema))
+		);
+	}//end testAChainIsEvaluatedInDependencyOrderNotDeclarationOrder()
+
+	/**
 	 * A field that references itself is null and logged.
 	 *
 	 * @return void

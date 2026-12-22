@@ -40,8 +40,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use UnexpectedValueException;
-
 /**
  * Splits a step's input on its condition and accounts for the result.
  */
@@ -101,116 +99,18 @@ final class FlowStepCondition {
 	/**
 	 * Constructor.
 	 *
+	 * Built by {@see FlowStepConditionReader::fromStep()}, which checks the
+	 * step first; a condition is never built from an unchecked step.
+	 *
 	 * @param mixed  $logic The condition, a flow expression.
 	 * @param string $mode  One of {@see self::MODES}.
 	 */
-	private function __construct(
+	public function __construct(
 		private readonly mixed $logic,
 		private readonly string $mode,
 	) {
 
 	}//end __construct()
-
-	/**
-	 * The step's condition, or null when the step declares none.
-	 *
-	 * A step that is not well-formed is refused at save time by the preflight
-	 * ({@see self::problemWith()}); one that reaches a run anyway fails the step
-	 * loudly rather than running the node on every item.
-	 *
-	 * @param array $step The step.
-	 *
-	 * @return self|null The condition, or null for an ungated step.
-	 *
-	 * @throws \UnexpectedValueException When the step's condition is malformed.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-any-step-can-be-gated-per-item-by-a-condition
-	 */
-	public static function fromStep(array $step): ?self {
-		if (self::declares(step: $step) === false) {
-			return null;
-		}
-
-		$problem = self::problemWith(step: $step);
-		if ($problem !== null) {
-			throw new UnexpectedValueException($problem);
-		}
-
-		return new self(logic: $step[self::CONDITION], mode: (string)$step[self::MODE]);
-	}//end fromStep()
-
-	/**
-	 * Whether the step declares a condition or a mode at all.
-	 *
-	 * @param array $step The step.
-	 *
-	 * @return boolean True when either key is present and not null.
-	 */
-	private static function declares(array $step): bool {
-		return (($step[self::CONDITION] ?? null) !== null || ($step[self::MODE] ?? null) !== null);
-	}//end declares()
-
-	/**
-	 * What is wrong with the step's condition, or null when nothing is.
-	 *
-	 * @param array $step The step.
-	 *
-	 * @return string|null The problem in plain words, or null.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-any-step-can-be-gated-per-item-by-a-condition
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine.
-	 */
-	public static function problemWith(array $step): ?string {
-		if (self::declares(step: $step) === false) {
-			return null;
-		}
-
-		$logic = ($step[self::CONDITION] ?? null);
-		$mode  = ($step[self::MODE] ?? null);
-
-		return (self::declarationProblem(logic: $logic, mode: $mode) ?? self::expressionProblem(logic: $logic));
-	}//end problemWith()
-
-	/**
-	 * What is wrong with a declared condition's presence and mode, or null when nothing is.
-	 *
-	 * @param mixed $logic The step's condition.
-	 * @param mixed $mode  The step's conditionMode.
-	 *
-	 * @return string|null The problem in plain words, or null.
-	 */
-	private static function declarationProblem(mixed $logic, mixed $mode): ?string {
-		if ($logic === null || $logic === []) {
-			return 'conditionMode is set but the step has no condition.';
-		}
-
-		if (is_string($mode) === false || in_array($mode, self::MODES, true) === false) {
-			return 'A step condition needs conditionMode "skip" (the item passes through) or "drop" (the item is removed).';
-		}
-
-		return null;
-	}//end declarationProblem()
-
-	/**
-	 * What is wrong with a present condition as an expression, or null when nothing is.
-	 *
-	 * @param mixed $logic The step's condition, not empty.
-	 *
-	 * @return string|null The problem in plain words, or null.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine.
-	 */
-	private static function expressionProblem(mixed $logic): ?string {
-		if (is_array($logic) === false) {
-			return 'A step condition must be an expression, not a fixed value: it would answer the same for every item.';
-		}
-
-		if (FlowExpression::isValid(logic: $logic) === false) {
-			return 'The step condition is not a valid expression.';
-		}
-
-		return null;
-	}//end expressionProblem()
 
 	/**
 	 * Split the input on the condition and keep the split for {@see self::merge()}.
@@ -219,8 +119,6 @@ final class FlowStepCondition {
 	 * @param array $context Run-level metadata, readable by the expression.
 	 *
 	 * @return array<int, array> The items the node runs on, as a list.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine.
 	 */
 	public function split(array $items, array $context): array {
 		$items          = array_values($items);
@@ -243,16 +141,14 @@ final class FlowStepCondition {
 	 * @param array $context Run-level metadata, readable by the expression.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine.
 	 */
 	private function sortItem(int $index, array $item, array $context): void {
-		$data = FlowExpression::documentFor(
+		$data = (new FlowExpression())->documentFor(
 			item: $item,
 			options: new FlowExpressionDataOptions(itemIndex: $index, itemCount: $this->received, context: $context)
 		);
 
-		if (FlowExpression::isTrue(logic: $this->logic, data: $data) === true) {
+		if ((new FlowExpression())->isTrue(logic: $this->logic, data: $data) === true) {
 			$this->matched[$index] = $item;
 			return;
 		}

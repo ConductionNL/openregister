@@ -5,11 +5,11 @@
  * A SCHEMA IMPORTED FROM SCHEMA.ORG OR THE GGM KEEPS WHAT WAS ASKED FOR, SAYS
  * WHERE IT CAME FROM, AND A TYPE THAT DOES NOT EXIST IS REFUSED BY NAME.
  *
- * @e2e schema-import::import-schema-person-with-a-property-subset
+ * @e2e schema-import::import-schemaperson-with-a-property-subset
  * @e2e schema-import::ancestor-properties-are-opt-in
  * @e2e schema-import::unknown-type-fails-clearly
  * @e2e schema-import::provenance-recorded-on-import
- * @e2e schema-import::search-schema-org-types
+ * @e2e schema-import::search-schemaorg-types
  * @e2e schema-import::search-ggm-objecttypes
  * @e2e schema-import::import-a-ggm-objecttype-with-dutch-metadata
  *
@@ -62,7 +62,7 @@ test.describe('schema import from Schema.org and the GGM', () => {
 	}
 
 	test('a property subset imports exactly those properties with their formats', async () => {
-		// @e2e schema-import::import-schema-person-with-a-property-subset
+		// @e2e schema-import::import-schemaperson-with-a-property-subset
 		const schema = await importFrom('schema.org', {
 			reference: 'Person',
 			propertySubset: ['givenName', 'familyName', 'email', 'birthDate'],
@@ -122,7 +122,7 @@ test.describe('schema import from Schema.org and the GGM', () => {
 	})
 
 	test('the Schema.org search names the type, its parent and the snapshot', async () => {
-		// @e2e schema-import::search-schema-org-types
+		// @e2e schema-import::search-schemaorg-types
 		const res = await api.get(`${API}/schema-import/schema.org/types?q=person`)
 		expect(res.status()).toBe(200)
 		const body = await res.json()

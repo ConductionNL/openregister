@@ -1318,7 +1318,7 @@ class AuditTrailController extends Controller {
 	 */
 	private function historyObject(string $id, ObjectOperationsInterface $objectService): ObjectEntity|JSONResponse {
 		try {
-			$object = WriteCause::asLookup(fn () => $objectService->find(id: $id));
+			$object = (new WriteCause())->asLookup(fn () => $objectService->find(id: $id));
 		} catch (MultipleObjectsReturnedException $e) {
 			return $this->ambiguousIdentifier(id: $id);
 		} catch (\Exception $e) {

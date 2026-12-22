@@ -27,12 +27,9 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\EndpointsControllerServices;
 use OCA\OpenRegister\Db\Endpoint;
-use OCA\OpenRegister\Db\EndpointLogMapperInterface;
 use OCA\OpenRegister\Db\EndpointLogScope;
-use OCA\OpenRegister\Db\EndpointMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Service\EndpointServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -40,7 +37,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use Psr\Log\LoggerInterface;
 
 /**
  * EndpointsController handles endpoint management operations
@@ -73,42 +69,6 @@ use Psr\Log\LoggerInterface;
 class EndpointsController extends Controller {
 
 	/**
-	 * Endpoint mapper for database operations
-	 *
-	 * Handles CRUD operations for endpoint entities in the database.
-	 *
-	 * @var EndpointMapperInterface Endpoint mapper instance
-	 */
-	private readonly EndpointMapperInterface $endpointMapper;
-
-	/**
-	 * Endpoint service for business logic
-	 *
-	 * Handles endpoint testing and execution logic.
-	 *
-	 * @var EndpointServiceInterface Endpoint service instance
-	 */
-	private readonly EndpointServiceInterface $endpointService;
-
-	/**
-	 * Endpoint log mapper for log operations
-	 *
-	 * Handles database operations for endpoint execution logs.
-	 *
-	 * @var EndpointLogMapperInterface Endpoint log mapper instance
-	 */
-	private readonly EndpointLogMapperInterface $endpointLogMapper;
-
-	/**
-	 * Logger for error tracking and debugging
-	 *
-	 * Used to log errors, warnings, and informational messages.
-	 *
-	 * @var LoggerInterface Logger instance
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
 	 * The session bundle, which answers the admin check.
 	 *
 	 * @var ControllerSession
@@ -128,16 +88,12 @@ class EndpointsController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		EndpointsControllerServices $services,
+		private readonly EndpointsControllerServices $services,
 	) {
 		// Call parent constructor to initialize base controller.
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 		// Store dependencies for use in controller methods.
-		$this->endpointMapper = $services->endpointMapper;
-		$this->endpointLogMapper = $services->endpointLogMapper;
-		$this->endpointService = $services->endpointService;
-		$this->logger = $services->session->logger;
 		$this->session = $services->session;
 	}//end __construct()
 
@@ -173,11 +129,11 @@ class EndpointsController extends Controller {
 	#[NoCSRFRequired]
 	public function index(): JSONResponse {
 		try {
-			$endpoints = $this->endpointMapper->findAll();
+			$endpoints = $this->services->endpointMapper->findAll();
 			return new JSONResponse(data: ['results' => $endpoints, 'total' => count($endpoints)], statusCode: 200);
 		} catch (\Exception $e) {
 			$context = ['file' => __FILE__, 'line' => __LINE__, 'trace' => $e->getTraceAsString()];
-			$this->logger->error(message: '[EndpointsController] Error listing endpoints: ' . $e->getMessage(), context: $context);
+			$this->services->session->logger->error(message: '[EndpointsController] Error listing endpoints: ' . $e->getMessage(), context: $context);
 			return $this->serverError(error: 'Failed to list endpoints');
 		}//end try
 	}//end index()
@@ -207,12 +163,12 @@ class EndpointsController extends Controller {
 	#[NoCSRFRequired]
 	public function show(int $id): JSONResponse {
 		try {
-			return new JSONResponse(data: $this->endpointMapper->find($id));
+			return new JSONResponse(data: $this->services->endpointMapper->find($id));
 		} catch (DoesNotExistException $e) {
 			return $this->endpointNotFound();
 		} catch (\Exception $e) {
 			$context = ['file' => __FILE__, 'line' => __LINE__, 'id' => $id, 'trace' => $e->getTraceAsString()];
-			$this->logger->error(message: '[EndpointsController] Error retrieving endpoint: ' . $e->getMessage(), context: $context);
+			$this->services->session->logger->error(message: '[EndpointsController] Error retrieving endpoint: ' . $e->getMessage(), context: $context);
 			return $this->serverError(error: 'Failed to retrieve endpoint');
 		}//end try
 	}//end show()
@@ -245,7 +201,7 @@ class EndpointsController extends Controller {
 			return $this->createEndpoint(data: $this->request->getParams());
 		} catch (\Exception $e) {
 			$context = ['file' => __FILE__, 'line' => __LINE__, 'data' => $this->request->getParams(), 'trace' => $e->getTraceAsString()];
-			$this->logger->error(message: '[EndpointsController] Error creating endpoint: ' . $e->getMessage(), context: $context);
+			$this->services->session->logger->error(message: '[EndpointsController] Error creating endpoint: ' . $e->getMessage(), context: $context);
 			return $this->serverError(error: 'Failed to create endpoint: ' . $e->getMessage());
 		}//end try
 	}//end create()
@@ -282,7 +238,7 @@ class EndpointsController extends Controller {
 			return $this->endpointNotFound();
 		} catch (\Exception $e) {
 			$context = ['file' => __FILE__, 'line' => __LINE__, 'id' => $id, 'data' => $this->request->getParams(), 'trace' => $e->getTraceAsString()];
-			$this->logger->error(message: '[EndpointsController] Error updating endpoint: ' . $e->getMessage(), context: $context);
+			$this->services->session->logger->error(message: '[EndpointsController] Error updating endpoint: ' . $e->getMessage(), context: $context);
 			return $this->serverError(error: 'Failed to update endpoint: ' . $e->getMessage());
 		}//end try
 	}//end update()
@@ -350,7 +306,7 @@ class EndpointsController extends Controller {
 			return $this->endpointNotFound();
 		} catch (\Exception $e) {
 			$context = ['file' => __FILE__, 'line' => __LINE__, 'id' => $id, 'trace' => $e->getTraceAsString()];
-			$this->logger->error(message: '[EndpointsController] Error deleting endpoint: ' . $e->getMessage(), context: $context);
+			$this->services->session->logger->error(message: '[EndpointsController] Error deleting endpoint: ' . $e->getMessage(), context: $context);
 			return $this->serverError(error: 'Failed to delete endpoint');
 		}//end try
 	}//end destroy()
@@ -386,15 +342,15 @@ class EndpointsController extends Controller {
 	#[NoAdminRequired]
 	public function test(int $id): JSONResponse {
 		try {
-			$endpoint = $this->endpointMapper->find($id);
+			$endpoint = $this->services->endpointMapper->find($id);
 			// Optional sample payload to run the endpoint with.
 			$testData = $this->request->getParams()['data'] ?? [];
-			return $this->testAnswer(result: $this->endpointService->testEndpoint(endpoint: $endpoint, testData: $testData));
+			return $this->testAnswer(result: $this->services->endpointService->testEndpoint(endpoint: $endpoint, testData: $testData));
 		} catch (DoesNotExistException $e) {
 			return $this->endpointNotFound();
 		} catch (\Exception $e) {
 			$context = ['file' => __FILE__, 'line' => __LINE__, 'id' => $id, 'trace' => $e->getTraceAsString()];
-			$this->logger->error(message: '[EndpointsController] Error testing endpoint: ' . $e->getMessage(), context: $context);
+			$this->services->session->logger->error(message: '[EndpointsController] Error testing endpoint: ' . $e->getMessage(), context: $context);
 			return $this->serverError(error: 'Failed to test endpoint: ' . $e->getMessage());
 		}//end try
 	}//end test()
@@ -426,15 +382,15 @@ class EndpointsController extends Controller {
 	public function logs(int $id): JSONResponse {
 		try {
 			// Throws DoesNotExistException when the endpoint does not exist.
-			$this->endpointMapper->find($id);
+			$this->services->endpointMapper->find($id);
 			[$limit, $offset] = $this->page();
-			$logs = $this->endpointLogMapper->findByEndpoint(endpointId: $id, limit: $limit, offset: $offset);
+			$logs = $this->services->endpointLogMapper->findByEndpoint(endpointId: $id, limit: $limit, offset: $offset);
 			return new JSONResponse(data: ['results' => $logs, 'total' => count($logs)], statusCode: 200);
 		} catch (DoesNotExistException $e) {
 			return $this->endpointNotFound();
 		} catch (\Exception $e) {
 			$context = ['file' => __FILE__, 'line' => __LINE__, 'id' => $id, 'trace' => $e->getTraceAsString()];
-			$this->logger->error(message: '[EndpointsController] Error retrieving endpoint logs: ' . $e->getMessage(), context: $context);
+			$this->services->session->logger->error(message: '[EndpointsController] Error retrieving endpoint logs: ' . $e->getMessage(), context: $context);
 			return $this->serverError(error: 'Failed to retrieve endpoint logs');
 		}//end try
 	}//end logs()
@@ -466,13 +422,16 @@ class EndpointsController extends Controller {
 	public function logStats(int $id): JSONResponse {
 		try {
 			// Throws DoesNotExistException when the endpoint does not exist.
-			$this->endpointMapper->find($id);
-			return new JSONResponse(data: $this->endpointLogMapper->getStatistics($id));
+			$this->services->endpointMapper->find($id);
+			return new JSONResponse(data: $this->services->endpointLogMapper->getStatistics($id));
 		} catch (DoesNotExistException $e) {
 			return $this->endpointNotFound();
 		} catch (\Exception $e) {
 			$context = ['file' => __FILE__, 'line' => __LINE__, 'id' => $id, 'trace' => $e->getTraceAsString()];
-			$this->logger->error(message: '[EndpointsController] Error retrieving endpoint log statistics: ' . $e->getMessage(), context: $context);
+			$this->services->session->logger->error(
+				message: '[EndpointsController] Error retrieving endpoint log statistics: ' . $e->getMessage(),
+				context: $context
+			);
 			return $this->serverError(error: 'Failed to retrieve endpoint log statistics');
 		}//end try
 	}//end logStats()
@@ -511,7 +470,7 @@ class EndpointsController extends Controller {
 			return $this->logPage(endpointId: (int)$endpointId);
 		} catch (\Exception $e) {
 			$context = ['file' => __FILE__, 'line' => __LINE__, 'trace' => $e->getTraceAsString()];
-			$this->logger->error(message: '[EndpointsController] Error retrieving endpoint logs: ' . $e->getMessage(), context: $context);
+			$this->services->session->logger->error(message: '[EndpointsController] Error retrieving endpoint logs: ' . $e->getMessage(), context: $context);
 			return $this->serverError(error: 'Failed to retrieve endpoint logs: ' . $e->getMessage());
 		}//end try
 	}//end allLogs()
@@ -565,14 +524,14 @@ class EndpointsController extends Controller {
 
 		// A target type without a dispatcher would answer 501 on every call (#1851).
 		$targetType = (string)($data['targetType'] ?? '');
-		if (isset(EndpointServiceInterface::UNBUILT_TARGETS[$targetType]) === true) {
+		if (isset($this->services->endpointService::UNBUILT_TARGETS[$targetType]) === true) {
 			$error = 'Target type "' . $targetType . '" cannot run yet; an endpoint with it would do nothing';
 			return new JSONResponse(data: ['error' => $error], statusCode: 422);
 		}
 
-		$endpoint = $this->endpointMapper->createFromArray($data);
+		$endpoint = $this->services->endpointMapper->createFromArray($data);
 		$context = ['file' => __FILE__, 'line' => __LINE__, 'id' => $endpoint->getId(), 'name' => $endpoint->getName(), 'path' => $endpoint->getEndpoint()];
-		$this->logger->info(message: '[EndpointsController] Endpoint created', context: $context);
+		$this->services->session->logger->info(message: '[EndpointsController] Endpoint created', context: $context);
 		return new JSONResponse(data: $endpoint, statusCode: 201);
 	}//end createEndpoint()
 
@@ -602,9 +561,9 @@ class EndpointsController extends Controller {
 	private function updateEndpoint(int $id): JSONResponse {
 		$data = $this->request->getParams();
 		unset($data['id']);
-		$endpoint = $this->endpointMapper->updateFromArray(id: $id, data: $data);
+		$endpoint = $this->services->endpointMapper->updateFromArray(id: $id, data: $data);
 		$context = ['file' => __FILE__, 'line' => __LINE__, 'id' => $endpoint->getId(), 'name' => $endpoint->getName()];
-		$this->logger->info(message: '[EndpointsController] Endpoint updated', context: $context);
+		$this->services->session->logger->info(message: '[EndpointsController] Endpoint updated', context: $context);
 		return new JSONResponse(data: $endpoint);
 	}//end updateEndpoint()
 
@@ -621,10 +580,10 @@ class EndpointsController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
 	 */
 	private function deleteEndpoint(int $id): JSONResponse {
-		$endpoint = $this->endpointMapper->find($id);
-		$this->endpointMapper->delete($endpoint);
+		$endpoint = $this->services->endpointMapper->find($id);
+		$this->services->endpointMapper->delete($endpoint);
 		$context = ['file' => __FILE__, 'line' => __LINE__, 'id' => $endpoint->getId(), 'name' => $endpoint->getName()];
-		$this->logger->info(message: '[EndpointsController] Endpoint deleted', context: $context);
+		$this->services->session->logger->info(message: '[EndpointsController] Endpoint deleted', context: $context);
 		return new JSONResponse(data: null, statusCode: 204);
 	}//end deleteEndpoint()
 
@@ -673,8 +632,8 @@ class EndpointsController extends Controller {
 	private function logPage(?int $endpointId): JSONResponse {
 		[$limit, $offset] = $this->page();
 		if ($this->isCurrentUserAdmin() === false) {
-			$visibleIds = array_map(static fn (Endpoint $endpoint): int => (int)$endpoint->getId(), $this->endpointMapper->findAll());
-			[$logs, $total] = $this->endpointLogMapper->findPageWithin(
+			$visibleIds = array_map(static fn (Endpoint $endpoint): int => (int)$endpoint->getId(), $this->services->endpointMapper->findAll());
+			[$logs, $total] = $this->services->endpointLogMapper->findPageWithin(
 				scope: new EndpointLogScope(visibleIds: $visibleIds, endpointId: $endpointId),
 				query: new ListQuery(limit: $limit, offset: $offset)
 			);
@@ -682,13 +641,13 @@ class EndpointsController extends Controller {
 		}
 
 		if ($endpointId === null) {
-			$logs = $this->endpointLogMapper->findAll(limit: $limit, offset: $offset);
-			$total = $this->endpointLogMapper->countAll();
+			$logs = $this->services->endpointLogMapper->findAll(limit: $limit, offset: $offset);
+			$total = $this->services->endpointLogMapper->countAll();
 			return new JSONResponse(data: ['results' => $logs, 'total' => $total], statusCode: 200);
 		}
 
-		$logs = $this->endpointLogMapper->findByEndpoint(endpointId: $endpointId, limit: $limit, offset: $offset);
-		$total = $this->endpointLogMapper->countByEndpoints(endpointIds: [$endpointId]);
+		$logs = $this->services->endpointLogMapper->findByEndpoint(endpointId: $endpointId, limit: $limit, offset: $offset);
+		$total = $this->services->endpointLogMapper->countByEndpoints(endpointIds: [$endpointId]);
 		return new JSONResponse(data: ['results' => $logs, 'total' => $total], statusCode: 200);
 	}//end logPage()
 }//end class

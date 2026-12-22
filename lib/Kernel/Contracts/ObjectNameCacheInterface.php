@@ -22,8 +22,6 @@ namespace OCA\OpenRegister\Kernel\Contracts;
 
 /**
  * Reads, warms and clears the cache of object display names. Implemented by CacheHandler.
- *
- * @SuppressWarnings(PHPMD.BooleanArgumentFlag) getAllObjectNames() mirrors CacheHandler's existing signature.
  */
 interface ObjectNameCacheInterface {
 
@@ -40,12 +38,7 @@ interface ObjectNameCacheInterface {
 	public function clearAllCaches(): void;
 
 	/**
-	 * Get all object names with cache warmup
-	 *
-	 * Returns all object names in the system. Triggers cache warmup
-	 * to ensure optimal performance for subsequent name lookups.
-	 *
-	 * @param bool $forceWarmup Whether to force cache warmup even if cache exists
+	 * Get all object names, warming the name cache first when it is empty
 	 *
 	 * @return array<string, string> Array mapping identifier => name
 	 *
@@ -54,7 +47,19 @@ interface ObjectNameCacheInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function getAllObjectNames(bool $forceWarmup = false): array;
+	public function getAllObjectNames(): array;
+
+	/**
+	 * Get all object names after re-warming the name cache, even when it is already filled
+	 *
+	 * @return array<string, string> Array mapping identifier => name
+	 *
+	 * @phpstan-return array<string, string>
+	 * @psalm-return   array<string, string>
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function getAllObjectNamesAfterWarmup(): array;
 
 	/**
 	 * Get multiple object names from cache or database

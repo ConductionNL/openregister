@@ -98,6 +98,8 @@ class DerivedDependenciesTest extends TestCase {
 	/**
 	 * A cycle is caught with no declared dependency lists.
 	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-a-cycle-is-caught-on-the-derived-list
+	 *
 	 * @return void
 	 */
 	public function testACycleIsCaughtWithNoDeclaredDependencyLists(): void {
@@ -113,6 +115,8 @@ class DerivedDependenciesTest extends TestCase {
 
 		$codes = array_column($errors, 'code');
 		$this->assertContains('calculation-cycle', $codes);
+		$cycle = $errors[array_search('calculation-cycle', $codes, true)];
+		$this->assertSame('Calculation cycle detected: a -> b -> a.', $cycle['message'], 'the refusal names both properties as a cycle');
 	}
 
 	/**

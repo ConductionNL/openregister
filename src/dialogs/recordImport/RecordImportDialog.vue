@@ -234,6 +234,25 @@ function errorText(failure) {
 }
 
 /**
+ * The reference cache rows of the import result's counts.
+ *
+ * @spec exclude Display rows of the import dialog.
+ * @return {Array<{label: string, key: string}>} The rows
+ */
+function cacheRows() {
+	return [
+		{
+			label: t('openregister', 'Reference cache hits'),
+			key: 'referenceCacheHits',
+		},
+		{
+			label: t('openregister', 'Reference cache misses'),
+			key: 'referenceCacheMisses',
+		},
+	]
+}
+
+/**
  * The import result's counts as labelled rows; a count the result lacks reads 0.
  *
  * @param {object} result The import result
@@ -245,14 +264,7 @@ function countRows(result) {
 		{ label: t('openregister', 'Updated'), key: 'updatedCount' },
 		{ label: t('openregister', 'Unchanged'), key: 'unchangedCount' },
 		{ label: t('openregister', 'Failed'), key: 'failedCount' },
-		{
-			label: t('openregister', 'Reference cache hits'),
-			key: 'referenceCacheHits',
-		},
-		{
-			label: t('openregister', 'Reference cache misses'),
-			key: 'referenceCacheMisses',
-		},
+		...cacheRows(),
 	].map(({ label, key }) => ({ label, value: result[key] ?? 0 }))
 }
 

@@ -34,8 +34,10 @@ use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Db\MultiTenancyTrait;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
@@ -63,6 +65,20 @@ use OCA\OpenRegister\Kernel\Contracts\Value\AgentAudience;
  */
 class AgentMapper extends QBMapper implements AgentMapperInterface {
 	use MultiTenancyTrait;
+
+	/**
+	 * Logger the tenancy traits write to when the host has one; this mapper injects none, so it stays null.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	protected ?LoggerInterface $logger = null;
+
+	/**
+	 * App configuration the tenancy traits read when the host has one; this mapper injects none, so it stays null.
+	 *
+	 * @var IAppConfig|null
+	 */
+	protected ?IAppConfig $appConfig = null;
 
 	/**
 	 * Event dispatcher for dispatching agent events

@@ -33,6 +33,7 @@ use JsonSerializable;
 use OCA\OpenRegister\Db\FederatedShare\FederatedShareFieldTypes;
 use OCA\OpenRegister\Kernel\Contracts\Core\FederatedShareInterface;
 use OCP\AppFramework\Db\Entity;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * FederatedShare entity class.
@@ -225,6 +226,35 @@ class FederatedShare extends Entity implements JsonSerializable, FederatedShareI
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
+
+	/**
+	 * Stamp a share about to be inserted: a new v4 uuid when it has none, and created and updated now.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is the standard Symfony UID pattern.
+	 *
+	 * @spec exclude row bookkeeping the mapper did inline, not a capability of its own
+	 */
+	public function stampCreated(): void {
+		if (empty($this->getUuid()) === true) {
+			$this->setUuid((string)Uuid::v4());
+		}
+
+		$this->setCreated(new DateTime());
+		$this->stampUpdated();
+	}//end stampCreated()
+
+	/**
+	 * Stamp a share about to be written: updated now.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude row bookkeeping the mapper did inline, not a capability of its own
+	 */
+	public function stampUpdated(): void {
+		$this->setUpdated(new DateTime());
+	}//end stampUpdated()
 
 	/**
 	 * Serialize the entity to a JSON-ready array.

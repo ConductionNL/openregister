@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltService
  * @uses   \OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltRecords
+ * @uses   \OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltTrail
  * @uses   \OCA\OpenRegister\Service\Flow\Oversight\HaltRequest
  * @uses   \OCA\OpenRegister\Db\Organisation
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry

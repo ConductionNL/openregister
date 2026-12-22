@@ -124,14 +124,25 @@ export default {
 				)
 				this.apply(response.data)
 			} catch (error) {
-				showError(
-					this.t('openregister', 'Failed to load settings: {error}', {
-						error: error?.message || '',
-					}),
-				)
+				this.showLoadError(error)
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Tell the user the settings could not be read.
+		 *
+		 * @spec exclude UI plumbing: error toast
+		 * @param {Error} error The failure.
+		 * @return {void}
+		 */
+		showLoadError(error) {
+			showError(
+				this.t('openregister', 'Failed to load settings: {error}', {
+					error: error?.message || '',
+				}),
+			)
 		},
 
 		/**
@@ -165,6 +176,31 @@ export default {
 		},
 
 		/**
+		 * The body that stores the choice.
+		 *
+		 * @spec exclude UI plumbing: payload builder
+		 * @return {{provider: string, allowExternal: boolean}} The body.
+		 */
+		savePayload() {
+			return {
+				provider: this.useTaskProcessing ? 'taskprocessing' : 'identity',
+				allowExternal: this.useTaskProcessing && this.allowExternal,
+			}
+		},
+
+		/**
+		 * Confirm the save.
+		 *
+		 * @spec exclude UI plumbing: success toast
+		 * @return {void}
+		 */
+		showSaved() {
+			showSuccess(
+				this.t('openregister', 'Translation settings saved successfully'),
+			)
+		},
+
+		/**
 		 * Save the choice; the confirmation is sent only with Task Processing.
 		 *
 		 * @spec openspec/changes/ai-translation-with-a-glossary/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
@@ -175,20 +211,10 @@ export default {
 			try {
 				const response = await axios.put(
 					generateUrl('/apps/openregister/api/v1/settings/translation'),
-					{
-						provider: this.useTaskProcessing
-							? 'taskprocessing'
-							: 'identity',
-						allowExternal: this.useTaskProcessing && this.allowExternal,
-					},
+					this.savePayload(),
 				)
 				this.apply(response.data)
-				showSuccess(
-					this.t(
-						'openregister',
-						'Translation settings saved successfully',
-					),
-				)
+				this.showSaved()
 			} catch {
 				showError(this.t('openregister', 'Failed to save settings'))
 			} finally {

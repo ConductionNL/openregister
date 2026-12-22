@@ -19,13 +19,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use JsonSerializable;
-use OCA\OpenRegister\Controller\DeletedController;
+use OCA\OpenRegister\Controller\Support\DeletedDestructionSteps;
 use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * @covers \OCA\OpenRegister\Controller\DeletedController
+ * @covers \OCA\OpenRegister\Controller\Support\DeletedDestructionSteps
  */
 class DeletedControllerSerialisedRecordTest extends TestCase {
 
@@ -35,7 +35,7 @@ class DeletedControllerSerialisedRecordTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyARecordWithAnObjectJsonFormIsWrittenOut(): void {
-		$serialise = new ReflectionMethod(DeletedController::class, 'serialisedRecord');
+		$serialise = new ReflectionMethod(DeletedDestructionSteps::class, 'serialisedRecord');
 
 		$this->assertSame([], $serialise->invoke(null, $this->createMock(AuditRecordInterface::class)));
 

@@ -228,19 +228,30 @@ export default {
 		 */
 		async loadActions() {
 			this.loading = true
-			const reads = this.ids.slice(0, PROBE_LIMIT).map((id) =>
-				axios
-					.get(
-						generateUrl(
-							`/apps/openregister/api/objects/${this.register}/${this.schema}/${id}/actions`,
-						),
-					)
-					.then((response) => response.data?.actions || [])
-					.catch(() => []),
-			)
+			const reads = this.ids
+				.slice(0, PROBE_LIMIT)
+				.map((id) => this.readActions(id))
 			this.actions = transitionsOf(await Promise.all(reads))
 			this.picked = this.actions.length === 1 ? this.actions[0] : null
 			this.loading = false
+		},
+
+		/**
+		 * Read the transitions one record offers; none when the read fails.
+		 *
+		 * @spec exclude helper of loadActions
+		 * @param {string} id The record id.
+		 * @return {Promise<Array>} The actions.
+		 */
+		readActions(id) {
+			return axios
+				.get(
+					generateUrl(
+						`/apps/openregister/api/objects/${this.register}/${this.schema}/${id}/actions`,
+					),
+				)
+				.then((response) => response.data?.actions || [])
+				.catch(() => [])
 		},
 
 		/**
@@ -256,16 +267,26 @@ export default {
 			this.busy = true
 			this.refusal = ''
 			try {
-				const response = await axios.post(
-					generateUrl('/apps/openregister/api/bulk-jobs'),
-					this.jobRequest(),
-				)
-				this.job = response.data
+				this.job = await this.createJob()
 			} catch (error) {
 				this.refusal = refusalOf(error)
 			} finally {
 				this.busy = false
 			}
+		},
+
+		/**
+		 * Post the bulk job request.
+		 *
+		 * @spec exclude helper of preview
+		 * @return {Promise<object>} The created job.
+		 */
+		async createJob() {
+			const response = await axios.post(
+				generateUrl('/apps/openregister/api/bulk-jobs'),
+				this.jobRequest(),
+			)
+			return response.data
 		},
 
 		/**

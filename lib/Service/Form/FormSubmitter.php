@@ -93,4 +93,23 @@ final readonly class FormSubmitter {
 	public static function scopedOwnerValue(string $scope, string $reference): string {
 		return DraftOwner::scoped(scope: $scope, reference: $reference)->value();
 	}//end scopedOwnerValue()
+
+	/**
+	 * Who submits, as one stable string: the signed-in user, else the asserted owner, else anonymous.
+	 *
+	 * @return string `user:<uid>`, `owner:<value>` or `anonymous`.
+	 *
+	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 */
+	public function identity(): string {
+		if ($this->subject !== null) {
+			return 'user:' . $this->subject->getUID();
+		}
+
+		if ($this->owner !== null) {
+			return 'owner:' . $this->owner->value();
+		}
+
+		return 'anonymous';
+	}//end identity()
 }//end class

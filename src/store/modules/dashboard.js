@@ -178,16 +178,45 @@ function loadRegistersOnce(store) {
 }
 
 /**
+ * Resolve once a loading flag reads false.
+ *
+ * @param {object} flags The store's reactive loading flags of one group.
+ * @param {string} key The panel key.
+ * @return {Promise<void>}
+ * @spec exclude Wait helper for fetchPanel's queued reload.
+ */
+function loadingSettled(flags, key) {
+	return new Promise((resolve) => {
+		const stop = watch(
+			() => flags[key],
+			(busy) => {
+				if (!busy) {
+					stop()
+					resolve()
+				}
+			},
+		)
+	})
+}
+
+/**
  * Load one dashboard panel into the store, unless it is already loading.
+ * With `queue`, a load already in flight is waited for and the panel is then
+ * read again, so a changed parameter (a picked date range) is not dropped
+ * while the first page load is still answering.
  *
  * @param {object} store The dashboard store.
  * @param {object} panel `group` (`chart` or `statistics`), `key`, `path` below the dashboard API, `params()` and `log`.
+ * @param {boolean} queue Whether to wait for a load in flight instead of skipping.
  * @return {Promise<void>}
  * @spec exclude API passthrough helper for the dashboard chart and statistics endpoints.
  */
-async function fetchPanel(store, panel) {
+async function fetchPanel(store, panel, queue = false) {
 	const loading = store[`${panel.group}Loading`]
-	if (loading[panel.key]) return
+	while (loading[panel.key]) {
+		if (!queue) return
+		await loadingSettled(loading, panel.key)
+	}
 
 	loading[panel.key] = true
 	try {
@@ -564,8 +593,9 @@ export const useDashboardStore = defineStore('dashboard', {
 		 */
 		setDateRange(from = null, till = null) {
 			this.dateRange = { from, till }
-			// Refresh audit trail chart when date range changes
-			this.fetchAuditTrailActionChart()
+			// Refresh audit trail chart when date range changes; a load still
+			// in flight (the first page load) is waited for, not raced.
+			this.fetchAuditTrailActionChart(true)
 		},
 
 		/**
@@ -596,21 +626,26 @@ export const useDashboardStore = defineStore('dashboard', {
 		/**
 		 * Fetch audit trail action chart data
 		 *
+		 * @param {boolean} queue Wait for a load in flight instead of skipping.
 		 * @return {Promise<void>}
 		 * @spec exclude API passthrough to GET /api/dashboard/charts/audit-trail-actions
 		 */
-		async fetchAuditTrailActionChart() {
-			return fetchPanel(this, {
-				group: 'chart',
-				key: 'auditTrailActions',
-				path: 'charts/audit-trail-actions',
-				params: () => ({
-					from: this.dateRange.from,
-					till: this.dateRange.till,
-					...scopeParams(),
-				}),
-				log: 'Error fetching audit trail action chart:',
-			})
+		async fetchAuditTrailActionChart(queue = false) {
+			return fetchPanel(
+				this,
+				{
+					group: 'chart',
+					key: 'auditTrailActions',
+					path: 'charts/audit-trail-actions',
+					params: () => ({
+						from: this.dateRange.from,
+						till: this.dateRange.till,
+						...scopeParams(),
+					}),
+					log: 'Error fetching audit trail action chart:',
+				},
+				queue,
+			)
 		},
 
 		/**

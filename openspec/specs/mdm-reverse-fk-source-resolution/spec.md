@@ -51,10 +51,12 @@ golden record), never an error.
 - **WHEN** the master's golden record is recomputed (on save, on merge preview, or via the conflict view)
 - **THEN** the golden record MUST contain the winning value per attribute resolved across those two source objects
 - **AND** the attribute provenance MUST cite the winning source's `sourceSystem` and trust tier
+- @e2e exclude covered by tests/Unit/Service/Survivorship/SourceRecordResolverTest.php::testAGoldenRecordIsProjectedFromItsReverseFkSources (phpunit)
 
 #### Scenario: Master with no linked sources yields an empty golden record
 - **WHEN** a reverse-FK master has no source objects referencing it
 - **THEN** recompute MUST return an empty golden record without error
+- @e2e exclude covered by tests/Unit/Service/Survivorship/SourceRecordResolverTest.php::testAMasterNobodyPointsAtHasAnEmptyGoldenRecord (phpunit)
 
 ### Requirement: Reverse-FK merge relinks source back-references
 
