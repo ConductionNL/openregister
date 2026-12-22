@@ -1294,3 +1294,5 @@
 2026-12-22T15:42:22Z jc-8 end or-phpmd-coupling CBO: no change (FlowRunMapper analysed, note written)
 - 2026-12-22T15:45:20Z jc-8 run-end 34m reason:other: iafc-leave-and-facade finished (integriq#5059, jira-migration#18); or-phpmd-coupling's last free class (FlowRunMapper) needs a facade redesign, the perf lanes have nothing buildable, and the next free coverage lane needs a ~10 min composer set-up that would not leave time for a test lanes:iafc-leave-and-facade,or-phpmd-coupling
 2026-12-22T15:59:57Z jc-6 start
+2026-12-22T16:00:46Z jc-6 end app-learniq notes only
+- 2026-12-22T16:00:46Z jc-6 run-end 12m reason:other: every free lane saturated or notes-only per prior workers, no stack built lanes:app-learniq
