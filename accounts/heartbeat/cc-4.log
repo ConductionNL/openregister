@@ -110,3 +110,5 @@
 2026-12-22T11:36:23Z cc-4 end app-filinq green:yes scenarios:n/a perf:0 sig:about 50 units (filinq#3012)
 - 2026-12-22T11:36:23Z cc-4 run-end 40m reason:context-full lanes:app-filinq
 2026-12-22T12:01:15Z cc-4 start
+2026-12-22T12:16:13Z cc-4 end or-phpmd-coupling-2 CBO 12 classes -> openregister#16703
+- 2026-12-22T12:16:13Z cc-4 run-end 15m reason:context-full lanes:or-phpmd-coupling-2
