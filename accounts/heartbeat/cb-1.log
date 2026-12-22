@@ -76,3 +76,4 @@
 2026-12-22T00:37:13Z cb-1 start
 2026-12-22T00:54:00Z cb-1 end or-phpmd-size-2 ViewsController TMM 44->25 (openregister#16631)
 - 2026-12-22T00:54:00Z cb-1 run-end 39m reason:other: second candidate ExampleSetStore needs a shared-reader redesign (not a quick cut), no smaller free class was in the fresh scan, sandbox tool output was filling context lanes:or-phpmd-size-2
+2026-12-22T01:37:04Z cb-1 start
