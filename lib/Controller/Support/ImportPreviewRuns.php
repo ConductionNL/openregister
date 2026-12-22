@@ -76,24 +76,15 @@ final class ImportPreviewRuns {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                     $request       The HTTP request.
-	 * @param ImportPreviewDomain          $domain        The import services.
-	 * @param ImportPreviewMapperInterface $previewMapper Preview persistence.
-	 * @param IJobList                     $jobList       The background queue.
-	 * @param IUserSession                 $userSession   The current-user session.
+	 * @param IRequest                        $request  The HTTP request.
+	 * @param ImportPreviewControllerServices $services The import preview controller services.
 	 */
-	public function __construct(
-		IRequest $request,
-		ImportPreviewDomain $domain,
-		ImportPreviewMapperInterface $previewMapper,
-		IJobList $jobList,
-		IUserSession $userSession,
-	) {
+	public function __construct(IRequest $request, ImportPreviewControllerServices $services) {
 		$this->request       = $request;
-		$this->domain        = $domain;
-		$this->previewMapper = $previewMapper;
-		$this->jobList       = $jobList;
-		$this->userSession   = $userSession;
+		$this->domain        = $services->domain;
+		$this->previewMapper = $services->mappers->previewMapper;
+		$this->jobList       = $services->platform->jobList;
+		$this->userSession   = $services->platform->userSession;
 	}//end __construct()
 
 	/**

@@ -70,16 +70,14 @@ final class WholeBaseImportRequests {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest            $request      The HTTP request.
-	 * @param ImportPreviewDomain $domain       The import services.
-	 * @param IGroupManager       $groupManager Admin status.
-	 * @param IUserSession        $userSession  The current-user session.
+	 * @param IRequest                        $request  The HTTP request.
+	 * @param ImportPreviewControllerServices $services The import preview controller services.
 	 */
-	public function __construct(IRequest $request, ImportPreviewDomain $domain, IGroupManager $groupManager, IUserSession $userSession) {
+	public function __construct(IRequest $request, ImportPreviewControllerServices $services) {
 		$this->request      = $request;
-		$this->domain       = $domain;
-		$this->groupManager = $groupManager;
-		$this->userSession  = $userSession;
+		$this->domain       = $services->domain;
+		$this->groupManager = $services->platform->groupManager;
+		$this->userSession  = $services->platform->userSession;
 	}//end __construct()
 
 	/**

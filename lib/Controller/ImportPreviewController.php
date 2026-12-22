@@ -205,19 +205,8 @@ class ImportPreviewController extends Controller {
 		$this->groupManager   = $services->platform->groupManager;
 		$this->logger         = $services->logger;
 		$this->domain         = $services->domain;
-		$this->runs           = new ImportPreviewRuns(
-			request: $request,
-			domain: $services->domain,
-			previewMapper: $services->mappers->previewMapper,
-			jobList: $services->platform->jobList,
-			userSession: $services->platform->userSession
-		);
-		$this->wholeBase      = new WholeBaseImportRequests(
-			request: $request,
-			domain: $services->domain,
-			groupManager: $services->platform->groupManager,
-			userSession: $services->platform->userSession
-		);
+		$this->runs           = new ImportPreviewRuns(request: $request, services: $services);
+		$this->wholeBase      = new WholeBaseImportRequests(request: $request, services: $services);
 	}//end __construct()
 
 	/**

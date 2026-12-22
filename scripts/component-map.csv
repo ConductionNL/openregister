@@ -552,6 +552,8 @@ Controller/Support/ImportPreviewDomain.php,12,Controller,Configuration,Configura
 Controller/Support/ImportPreviewMappers.php,14,Controller,Configuration,Configuration/Controller/Support/ImportPreviewMappers.php,0,,Configuration
 Controller/Support/ImportPreviewPlatform.php,14,Controller,Configuration,Configuration/Controller/Support/ImportPreviewPlatform.php,0,,Configuration
 Controller/Support/ImportRegisterManageCheck.php,,Controller,,,,,Configuration
+Controller/Support/ImportPreviewRuns.php,,Controller,,,,,Configuration
+Controller/Support/WholeBaseImportRequests.php,,Controller,,,,,Configuration
 Controller/Support/LinkedDataServices.php,16,Controller,Service,Service/Controller/Support/LinkedDataServices.php,0,,Core
 Controller/Support/LlmSettingsControllerServices.php,10,Controller,Configuration,Configuration/Controller/Support/LlmSettingsControllerServices.php,0,,Configuration
 Controller/Support/LlmSettingsDomain.php,16,Controller,Configuration,Configuration/Controller/Support/LlmSettingsDomain.php,0,,Configuration
