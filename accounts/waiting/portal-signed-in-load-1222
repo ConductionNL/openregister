@@ -1,1 +1,1 @@
-2026-12-22T17:35:06Z waits on a portaliq release + deploy carrying #4925 (merged 17:32Z) and a cloud re-measure of the signed-in first frame
+2026-12-22T17:33:57Z #4906 + #4909 merged; waits on release/deploy, then a measured signed-in render on mijn.conduction.nl (release the boot hold only if still >1 s)
