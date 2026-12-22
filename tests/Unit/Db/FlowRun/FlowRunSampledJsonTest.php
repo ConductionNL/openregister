@@ -78,4 +78,19 @@ class FlowRunSampledJsonTest extends TestCase {
 		self::assertSame(0, $json['itemCount']);
 		self::assertFalse($json['itemsTruncated']);
 	}
+
+	public function testADebugRunIsServedWithTheSampleItAskedFor(): void {
+		$run = new FlowRun();
+		$run->setStatus(FlowRun::STATUS_COMPLETED);
+		$run->setContext(['debugItems' => 50]);
+		$run->setItems($this->items(200));
+		$run->setPlaceItems(['p' => $this->items(200)]);
+
+		$json = (new FlowRunSampledJson())->serialise($run);
+
+		self::assertSame($this->items(50), $json['items']);
+		self::assertSame(200, $json['itemCount']);
+		self::assertTrue($json['itemsTruncated']);
+		self::assertSame(['p' => $this->items(50)], $json['placeItems']);
+	}
 }
