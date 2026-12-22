@@ -94,16 +94,11 @@ final class ObjectRelationsProvenance {
 			return new JSONResponse(data: ['error' => $derived], statusCode: 422);
 		}
 
-		$row = $this->recordProvenance(
-			lineage: new DerivedLineage(source: $derivation->source, created: $derived['created'], inherited: $derived['inherited']),
-			link: $derived['link']
-		);
+		$lineage = new DerivedLineage(source: $derivation->source, created: $derived['created'], inherited: $derived['inherited']);
+		$row     = $this->recordProvenance(lineage: $lineage, link: $derived['link']);
 
 		return new JSONResponse(
-			data: [
-				'object' => $derived['created']->jsonSerialize(),
-				'relation' => $this->recorder->renderOutgoing(row: $row),
-			],
+			data: ['object' => $derived['created']->jsonSerialize(), 'relation' => $this->recorder->renderOutgoing(row: $row)],
 			statusCode: 201
 		);
 	}//end derivedAnswer()

@@ -586,6 +586,7 @@ Controller/Support/ObjectRelationsGuards.php,14,Controller,Service,Service/Contr
 Controller/Support/ObjectRelationsMappers.php,10,Controller,Service,Service/Controller/Support/ObjectRelationsMappers.php,0,,Core
 Controller/Support/ObjectRelationsProvenance.php,60,Controller,Service,Service/Controller/Support/ObjectRelationsProvenance.php,0,,Core
 Controller/Support/ObjectRelationsRecorder.php,60,Controller,Service,Service/Controller/Support/ObjectRelationsRecorder.php,0,,Core
+Controller/Support/ObjectRelationsRecordings.php,60,Controller,Service,Service/Controller/Support/ObjectRelationsRecordings.php,0,,Core
 Controller/Support/ObjectRelationsUpdateRight.php,30,Controller,Service,Service/Controller/Support/ObjectRelationsUpdateRight.php,0,,Core
 Controller/Support/RelationGraphDownload.php,30,Controller,Service,Service/Controller/Support/RelationGraphDownload.php,0,,Core
 Controller/Support/ObjectRequestParams.php,105,Controller,Service,Service/Controller/Support/ObjectRequestParams.php,0,,Core

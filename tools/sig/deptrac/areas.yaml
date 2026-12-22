@@ -586,6 +586,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ObjectRelationsRecorder[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ObjectRelationsRecordings[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ObjectRelationsRequest[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectRelationsUpdateRight[.]php$'

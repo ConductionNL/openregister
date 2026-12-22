@@ -80,15 +80,7 @@ final class ObjectRelationsRecorder {
 	 */
 	public function addExternalLink(ObjectEntity $object, string $url): JSONResponse {
 		try {
-			$row = $this->relations->addExternalLink(
-				source: $this->endpoint(object: $object),
-				link: new ExternalLink(
-					url: $url,
-					title: $this->params->stringParam(name: 'title'),
-					relationType: $this->params->stringParam(name: 'type'),
-					label: $this->params->stringParam(name: 'label')
-				)
-			);
+			$row = $this->externalLink(object: $object, url: $url);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 422);
 		}
@@ -115,6 +107,26 @@ final class ObjectRelationsRecorder {
 
 		return false;
 	}//end ownsRelation()
+
+	/**
+	 * Store the relation row that points an object at an external address.
+	 *
+	 * @param ObjectEntity $object The object the row hangs off.
+	 * @param string       $url    The address.
+	 *
+	 * @return ObjectRelation The stored row.
+	 */
+	private function externalLink(ObjectEntity $object, string $url): ObjectRelation {
+		return $this->relations->addExternalLink(
+			source: $this->endpoint(object: $object),
+			link: new ExternalLink(
+				url: $url,
+				title: $this->params->stringParam(name: 'title'),
+				relationType: $this->params->stringParam(name: 'type'),
+				label: $this->params->stringParam(name: 'label')
+			)
+		);
+	}//end externalLink()
 
 	/**
 	 * The mention a prose reference records: the object the text lives on and the object it names.

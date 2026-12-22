@@ -37,10 +37,8 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\ObjectDerivation;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Controller\Support\ObjectRelationsControllerServices;
-use OCA\OpenRegister\Controller\Support\ObjectRelationsDeriver;
 use OCA\OpenRegister\Controller\Support\ObjectRelationsPurposeScope;
-use OCA\OpenRegister\Controller\Support\ObjectRelationsProvenance;
-use OCA\OpenRegister\Controller\Support\ObjectRelationsRecorder;
+use OCA\OpenRegister\Controller\Support\ObjectRelationsRecordings;
 use OCA\OpenRegister\Controller\Support\ObjectRelationsRequest;
 use OCA\OpenRegister\Controller\Support\ObjectRelationsUpdateRight;
 use OCA\OpenRegister\Controller\Support\RelationGraphDownload;
@@ -49,7 +47,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExportGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
-use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\Relation\GraphExportOptions;
 use OCA\OpenRegister\Service\Relation\AffectedSets;
 use OCA\OpenRegister\Service\Relation\ObjectRelationServiceInterface;
@@ -114,13 +111,6 @@ class ObjectRelationsController extends Controller {
 	private readonly ObjectReadAccessInterface $access;
 
 	/**
-	 * Asks the object's update right before a relation row is written onto it or withdrawn from it.
-	 *
-	 * @var PermissionCheckInterface
-	 */
-	private readonly PermissionCheckInterface $permissions;
-
-	/**
 	 * The bounded walk along a schema's parent property.
 	 *
 	 * @var ObjectTreeServiceInterface
@@ -144,16 +134,9 @@ class ObjectRelationsController extends Controller {
 	/**
 	 * Writes and renders the relation rows.
 	 *
-	 * @var ObjectRelationsRecorder
+	 * @var ObjectRelationsRecordings
 	 */
-	private readonly ObjectRelationsRecorder $recorder;
-
-	/**
-	 * Records provenance rows and answers the routes that write them.
-	 *
-	 * @var ObjectRelationsProvenance
-	 */
-	private readonly ObjectRelationsProvenance $provenance;
+	private readonly ObjectRelationsRecordings $recordings;
 
 	/**
 	 * Asks the update right an object's relation rows hang off.
@@ -161,20 +144,6 @@ class ObjectRelationsController extends Controller {
 	 * @var ObjectRelationsUpdateRight
 	 */
 	private readonly ObjectRelationsUpdateRight $updateRight;
-
-	/**
-	 * Builds the CSV download of a relation graph.
-	 *
-	 * @var RelationGraphDownload
-	 */
-	private readonly RelationGraphDownload $download;
-
-	/**
-	 * Creates a derived object and records its provenance.
-	 *
-	 * @var ObjectRelationsDeriver
-	 */
-	private readonly ObjectRelationsDeriver $deriver;
 
 	/**
 	 * Constructor.
@@ -191,19 +160,11 @@ class ObjectRelationsController extends Controller {
 		$this->graphs = $services->graph->graphs;
 		$this->exportGate = $services->graph->exportGate;
 		$this->access = $services->guards->access;
-		$this->permissions = $services->guards->permissions;
 		$this->trees = $services->guards->trees;
-		$this->purposeScope = new ObjectRelationsPurposeScope(
-			access: $services->guards->access,
-			purposeGuard: $services->guards->purposeGuard,
-			registerMapper: $services->mappers->registerMapper
-		);
-		$this->updateRight = new ObjectRelationsUpdateRight(access: $this->access, permissions: $this->permissions);
+		$this->purposeScope = $services->purposeScope();
+		$this->updateRight = new ObjectRelationsUpdateRight(access: $this->access, permissions: $services->guards->permissions);
 		$this->params = new ObjectRelationsRequest(request: $request);
-		$this->recorder = new ObjectRelationsRecorder(relations: $this->relations, params: $this->params);
-		$this->provenance = new ObjectRelationsProvenance(relations: $this->relations, recorder: $this->recorder);
-		$this->download = new RelationGraphDownload();
-		$this->deriver = new ObjectRelationsDeriver(graph: $services->graph, params: $this->params);
+		$this->recordings = new ObjectRelationsRecordings(graph: $services->graph, params: $this->params);
 	}//end __construct()
 
 	/**
@@ -298,7 +259,7 @@ class ObjectRelationsController extends Controller {
 			);
 		}
 
-		return $this->recorder->addExternalLink(object: $object, url: (string)$this->request->getParam('url', ''));
+		return $this->recordings->addExternalLink(object: $object, url: (string)$this->request->getParam('url', ''));
 	}//end addLinkFor()
 
 	/**
@@ -352,7 +313,7 @@ class ObjectRelationsController extends Controller {
 			return $this->access->notReadable();
 		}
 
-		return $this->provenance->proseAnswer(reference: new ProseReference(source: $source, far: $named, anchor: $anchor));
+		return $this->recordings->proseAnswer(reference: new ProseReference(source: $source, far: $named, anchor: $anchor));
 	}//end addProseReference()
 
 	/**
@@ -434,7 +395,7 @@ class ObjectRelationsController extends Controller {
 		// A row uuid is not a capability. Without the ownership check the route
 		// would delete any row on any object for anybody who could read one
 		// object, which is the shape of every IDOR that ever shipped.
-		if ($this->recorder->ownsRelation(objectUuid: (string)$object->getUuid(), relationId: $relationId) === false
+		if ($this->recordings->ownsRelation(objectUuid: (string)$object->getUuid(), relationId: $relationId) === false
 			|| $this->relations->remove(uuid: $relationId) === false
 		) {
 			return new JSONResponse(data: ['error' => 'No such relation on this object'], statusCode: 404);
@@ -488,11 +449,9 @@ class ObjectRelationsController extends Controller {
 			);
 		}
 
-		$derivation = new ObjectDerivation(source: $source, register: (string)$ref->register, schema: (string)$ref->schema);
-
-		return $this->provenance->derivedAnswer(
-			derivation: $derivation,
-			derived: $this->deriver->derive(derivation: $derivation, data: $data)
+		return $this->recordings->derive(
+			derivation: new ObjectDerivation(source: $source, register: (string)$ref->register, schema: (string)$ref->schema),
+			data: $data
 		);
 	}//end deriveFor()
 
@@ -664,9 +623,7 @@ class ObjectRelationsController extends Controller {
 			);
 		}
 
-		return new JSONResponse(
-			data: $this->trees->tree(query: $this->params->treeQuery(root: $object, direction: $direction))
-		);
+		return new JSONResponse(data: $this->trees->tree(query: $this->params->treeQuery(root: $object, direction: $direction)));
 	}//end treeFor()
 
 	/**
@@ -714,7 +671,7 @@ class ObjectRelationsController extends Controller {
 			registerId: $this->access->registerIdOf(object: $object)
 		);
 
-		return ($refusal ?? $this->download->of(
+		return ($refusal ?? (new RelationGraphDownload())->of(
 			object: $object,
 			rows: $this->graphs->rowsOf(graph: $this->graphWithinPurpose(object: $object))
 		));

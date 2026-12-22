@@ -299,6 +299,7 @@ components:
       - ".*/lib/Controller/Support/ObjectRelationsPurposeScope[.]php"
       - ".*/lib/Controller/Support/ObjectRelationsReachability[.]php"
       - ".*/lib/Controller/Support/ObjectRelationsRecorder[.]php"
+      - ".*/lib/Controller/Support/ObjectRelationsRecordings[.]php"
       - ".*/lib/Controller/Support/ObjectRelationsRequest[.]php"
       - ".*/lib/Controller/Support/ObjectRelationsUpdateRight[.]php"
       - ".*/lib/Controller/Support/ObjectRequestParams[.]php"
