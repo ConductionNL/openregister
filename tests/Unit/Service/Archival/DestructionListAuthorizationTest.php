@@ -135,7 +135,7 @@ class DestructionListAuthorizationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDescriptorNamesTheArchivistGroup(): void {
-		$group      = (new ReflectionClassConstant(ArchivalController::class, 'ARCHIVIST_GROUP'))->getValue();
+		$group      = (new ReflectionClassConstant(\OCA\OpenRegister\Controller\Support\ArchivalAccess::class, 'ARCHIVIST_GROUP'))->getValue();
 		$descriptor = self::descriptor();
 		$blocks     = [
 			'schema'   => $descriptor['components']['schemas']['destructionList']['authorization'],

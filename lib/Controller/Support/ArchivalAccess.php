@@ -41,7 +41,7 @@ final class ArchivalAccess {
 	/**
 	 * The archivist group name for authorization.
 	 */
-	private const ARCHIVIST_GROUP = 'archivaris';
+	public const ARCHIVIST_GROUP = 'archivaris';
 
 	/**
 	 * User session.
