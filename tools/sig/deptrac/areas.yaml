@@ -2170,6 +2170,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/FacetRun[.]php$'
         - type: directory
+          value: 'lib/Service/Object/FacetSchemaScope[.]php$'
+        - type: directory
           value: 'lib/Service/Object/FacetableFieldDiscovery[.]php$'
         - type: directory
           value: 'lib/Service/Object/FileActionRun[.]php$'
@@ -2230,7 +2232,7 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/MagicNameLoadRun[.]php$'
         - type: directory
-          value: 'lib/Service/Object/MergeFiles[.]php$'
+          value: 'lib/Service/Object/MergeFileMover[.]php$'
         - type: directory
           value: 'lib/Service/Object/MergeHandler[.]php$'
         - type: directory

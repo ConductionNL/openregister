@@ -28,13 +28,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\FileService;
-use OCA\OpenRegister\Service\Object\MergeFiles;
+use OCA\OpenRegister\Service\Object\MergeFileMover;
 use OCP\Files\File;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Object\MergeFiles
+ * @covers \OCA\OpenRegister\Service\Object\MergeFileMover
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\File\FileTarget
  * @uses \OCA\OpenRegister\Service\File\FileUpload
@@ -46,13 +46,13 @@ class MergeHandlerFileTransferTest extends TestCase {
 
 	private FileService&MockObject $fileService;
 
-	private MergeFiles $files;
+	private MergeFileMover $mover;
 
 	protected function setUp(): void {
 		parent::setUp();
 
 		$this->fileService = $this->createMock(FileService::class);
-		$this->files = new MergeFiles(fileService: $this->fileService);
+		$this->mover = new MergeFileMover($this->fileService);
 	}//end setUp()
 
 	/**
@@ -69,18 +69,18 @@ class MergeHandlerFileTransferTest extends TestCase {
 	}//end sourceFile()
 
 	/**
-	 * Transfer or delete the files of a fresh source object.
+	 * Run the file mover's transfer or delete over a source object.
 	 *
-	 * @param string $method transfer or delete.
+	 * @param string $method The mover method: transfer or delete.
 	 *
 	 * @return array The result.
 	 */
 	private function invoke(string $method): array {
 		if ($method === 'transfer') {
-			return $this->files->transfer(sourceObject: new ObjectEntity(), targetObject: new ObjectEntity());
+			return $this->mover->transfer(new ObjectEntity(), new ObjectEntity());
 		}
 
-		return $this->files->delete(sourceObject: new ObjectEntity());
+		return $this->mover->delete(new ObjectEntity());
 	}//end invoke()
 
 	/**

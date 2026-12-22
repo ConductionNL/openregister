@@ -44,8 +44,6 @@ use OCP\IUserSession;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  * @version  1.0.0
- *
- * @spec openspec/specs/object-lifecycle/spec.md
  */
 class MergeHandler {
 
@@ -57,13 +55,12 @@ class MergeHandler {
 		'deleted' => 'filesDeleted',
 	];
 
-
 	/**
-	 * Transfers or deletes the source's files.
+	 * Moves or deletes the source's files.
 	 *
-	 * @var MergeFiles
+	 * @var MergeFileMover
 	 */
-	private readonly MergeFiles $files;
+	private readonly MergeFileMover $fileMover;
 
 	/**
 	 * Constructor for MergeHandler.
@@ -77,7 +74,7 @@ class MergeHandler {
 		ObjectFilesInterface $fileService,
 		private readonly IUserSession $userSession,
 	) {
-		$this->files = new MergeFiles(fileService: $fileService);
+		$this->fileMover = new MergeFileMover(fileService: $fileService);
 	}//end __construct()
 
 	/**
@@ -274,12 +271,12 @@ class MergeHandler {
 
 		$fileAction = $run->option(name: 'fileAction', default: 'transfer');
 		if ($fileAction === 'transfer') {
-			$result = $this->files->transfer(sourceObject: $run->source, targetObject: $run->target);
+			$result = $this->fileMover->transfer(sourceObject: $run->source, targetObject: $run->target);
 			$this->reportFiles(run: $run, result: $result);
 		}
 
 		if ($fileAction === 'delete') {
-			$result = $this->files->delete(sourceObject: $run->source);
+			$result = $this->fileMover->delete(sourceObject: $run->source);
 			$this->reportFiles(run: $run, result: $result);
 		}
 	}//end mergeFiles()

@@ -1,23 +1,20 @@
 <?php
 
 /**
- * OpenRegister MergeFiles
+ * MergeFileMover
  *
- * The file half of a merge: transfer the source's files to the target, or delete them.
+ * This file is part of the OpenRegister app for Nextcloud.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Object
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @category  Service
+ * @package   OCA\OpenRegister
+ * @author    Conduction <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @link https://github.com/ConductionNL/openregister
- *
- * @spec openspec/specs/object-lifecycle/spec.md
+ * @link      https://github.com/ConductionNL/openregister
  */
-
-declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
@@ -29,13 +26,17 @@ use OCA\OpenRegister\Service\File\FileUpload;
 use OCP\Files\File;
 
 /**
- * Transfers or deletes a merge source's files, one by one, reporting each.
+ * Moves or deletes the files of the source object of a merge, reporting each file.
  *
- * Every failure is caught and reported as an error; MergeHandler turns those into warnings.
+ * @category Service
+ * @package  OCA\OpenRegister
+ * @author   Conduction <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://github.com/ConductionNL/openregister
  *
  * @spec openspec/specs/object-lifecycle/spec.md
  */
-final class MergeFiles {
+class MergeFileMover {
 
 	/**
 	 * Report labels of a file transfer.
@@ -54,6 +55,7 @@ final class MergeFiles {
 		'failed' => 'delete_failed',
 		'error' => 'Failed to delete file ',
 	];
+
 	/**
 	 * Constructor.
 	 *
