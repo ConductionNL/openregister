@@ -31154,3 +31154,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-22T13:33:00Z or-phpmd-size (pool cc-7) READY openregister#16722
 - 2026-12-22T13:35:49Z or-phpmd-coupling (pool jc-7) READY openregister#16721 five CBO-13 classes under the threshold (PurposeGuard, ConfigurationSeedService, PreviewStepDispatcher, ErasureRunner, MalwareScanGate), CBO 5->0 on touched, none new
 - 2026-12-22T13:39:02Z portal-boards-commonground-1220 (pool cb-7) READY portaliq#4917 PtInvoices table rows as the board (collapse, insets, open column tokens)
+- 2026-12-22T13:41:02Z ag-8 run-end 30m reason:other: or-schema-sources-l1 pushed L1.5/L1.7/L1.9-part (head 1ca22732), next unit L1.8 needs a full run lanes:widget-chrome-1218(waiting),or-phpmd-static(waiting),coordinator,or-schema-sources-l1
