@@ -1251,3 +1251,8 @@
 - Goal 2: dossiq#10280 (feature/cov-dossiq-jc2-1222 -> feature/test-coverage, non-draft): gate-19 2328 -> 2326. 'A Berichtenbox besluit is delivered' (case-message-opt-out) asserts the sent result (mutation-checked) and is linked; documents-merge-pdf 'two documents' linked to existing phpunit/vitest tests.
 - Next: contact-channel-letter 'DqCaseContact' (chips include 'Brief 0'; look at tests/vitest/contactsDomain.spec.js ~370), case-archive-dialog 'archiving from the what-now card'. Gate: python3 vendor/conduction/hydra-gates/hydra-gates/scripts/lib/check_e2e_coverage.py . | grep 'missing @e2e'.
 - TRAP: composer install --prefer-source --no-scripts works here without COMPOSER_AUTH; vendor/bin/phpunit is there.
+
+## 2026-12-22T23:02:09Z cb-2 (sonnet), app-dossiq
+- Goal 2: dossiq#10282 (feature/cov-dossiq-cb2-1222 -> feature/test-coverage, non-draft): gate-19 2328 -> 2326 on this base. 'archiving from the what-now card' linked to archiveStageOpensCaseArchive.spec.js (mutation-checked; spec en eyebrow fixed to the shipped "Complete · {case number}"); 'DqCaseContact' (contact-channel-letter) linked to new contactChannelLetterChip.spec.js (mutation-checked; asserts chip label/icon, the 0 count is the widget's).
+- TRAP: composer install --prefer-source took over 10 min here; run it in the background right away.
+- 2026-12-22T23:02:09Z cb-2 run-end 30m reason:other: remaining dossiq gate-19 items are UI/feature drifts; next run takes another app lane lanes:app-dossiq
