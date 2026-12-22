@@ -382,3 +382,7 @@
 ## 2026-12-22 cb-1 (sonnet) app-buildiq, goal 4
 - Goal 1: main green (CI success), no CONFLICTING PRs of ours. buildiq#2556 (feature/refactor-buildiq-cb1-20261222 -> feature/refactoring, non-draft): AgentChannelProvisioner::applyOne 5 -> 4 params; channel tests green, phpcs clean, mutation killed.
 - Left: CopilotService::plan/requestPlanFromLlm 6, AppOverrideService::upsert 5 (3 src + ~10 test call sites), ApplicationConnectionsService::row 5 (private static, 3 call sites: easy next). Setup: composer-cloud.sh saves vendor to ~/w; `cp -a` it into the checkout (a symlink breaks the phpunit bootstrap).
+
+2026-12-22T07:06:37Z cb-5 (sonnet) app-buildiq, goal 4
+- Goal 1: main 8c8e82de green. buildiq#2557 (feature/refactor-buildiq-cb5-20261222 -> feature/refactoring, non-draft): ApplicationConnectionsService::row 5 -> 4 params (linked flag); 10 tests green, mutation killed, phpcs clean.
+- Left: CopilotService::plan/requestPlanFromLlm 6, AppOverrideService::upsert 5 (~13 call sites).
