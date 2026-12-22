@@ -48,6 +48,8 @@ class MergeSnapshotRestorer {
 	 * @param MergeObjectWrites $writes Collaborator.
 	 * @param LoggerInterface $logger Collaborator.
 	 * @param Closure $engineFieldsOf Collaborator.
+	 *
+	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
@@ -64,6 +66,8 @@ class MergeSnapshotRestorer {
 	 * @param array<string, mixed> $snapshot The operation's preMergeSnapshot.
 	 *
 	 * @return array<int, array{object: string, path: string}> The references a later edit kept.
+	 *
+	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function restoreSnapshot(array $snapshot): array {
 		// 1. Reverse-FK: restore each moved source object's back-reference to

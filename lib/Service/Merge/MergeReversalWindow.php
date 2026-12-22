@@ -46,6 +46,8 @@ class MergeReversalWindow {
 	 * @return array<string, mixed>
 	 *
 	 * @throws RuntimeException When the reversal window has expired or there is nothing to restore.
+	 *
+	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function restorableSnapshot(array $operation): array {
 		if ($this->isReversible(operation: $operation) === false) {

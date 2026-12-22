@@ -39,6 +39,8 @@ class MergeSourceLinks {
 	 * Wire collaborators.
 	 *
 	 * @param MergeSchemaConfig $schemaConfig Collaborator.
+	 *
+	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function __construct(
 		private readonly MergeSchemaConfig $schemaConfig,

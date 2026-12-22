@@ -46,6 +46,8 @@ class MergeReverseFkRelinker {
 	 * @param SourceRecordResolver $sourceRecordResolver Collaborator.
 	 * @param MergeObjectWrites $writes Collaborator.
 	 * @param LoggerInterface $logger Collaborator.
+	 *
+	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
@@ -220,4 +222,17 @@ class MergeReverseFkRelinker {
 			return false;
 		}
 	}//end saveMovedSource()
+
+	/**
+	 * Whether the survivorship configuration declares a reverse-FK source link.
+	 *
+	 * @param array<string, mixed> $config The pair schema's survivorship configuration.
+	 *
+	 * @return bool True when source records are resolved by reverse FK.
+	 *
+	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#3.2
+	 */
+	public function isReverseFk(array $config): bool {
+		return $this->sourceRecordResolver->isReverseFk(config: $config);
+	}//end isReverseFk()
 }//end class

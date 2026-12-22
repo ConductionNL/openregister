@@ -50,6 +50,8 @@ class MergeReadabilityGuard {
 	 *
 	 * @param MergeUnreadableProperties $unreadable Collaborator.
 	 * @param MergeRefusalAudit $audit Collaborator.
+	 *
+	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function __construct(
 		private readonly MergeUnreadableProperties $unreadable,

@@ -56,10 +56,8 @@ use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\ReadOnlyStamp;
 use OCA\OpenRegister\Service\Survivorship\MasterRecord;
 use OCA\OpenRegister\Service\Survivorship\GoldenRecordRequest;
-use OCA\OpenRegister\Service\Survivorship\SourceRecordResolver;
 use OCA\OpenRegister\Service\Survivorship\SurvivorshipResolver;
 use OCA\OpenRegister\Service\Survivorship\SurvivorshipTrustLookup;
-use OCA\OpenRegister\Service\Survivorship\TrustTierResolver;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
@@ -103,7 +101,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @var string
 	 */
-	private const MERGE_REGISTER = 'merge-operation';
+	private const MERGE_REGISTER = MergeOperationRecord::MERGE_REGISTER;
 
 	/**
 	 * Fallback reversal window (days) when the annotation omits `reversalWindowDays`.
@@ -149,20 +147,6 @@ class MergeService implements ObjectMergerInterface {
 	private readonly SurvivorshipResolver $resolver;
 
 	/**
-	 * Pure trust-tier lookup + decay engine.
-	 *
-	 * @var TrustTierResolver
-	 */
-	private readonly TrustTierResolver $trustResolver;
-
-	/**
-	 * Mode-aware source-record resolver (embedded | reverseFk).
-	 *
-	 * @var SourceRecordResolver
-	 */
-	private readonly SourceRecordResolver $sourceRecordResolver;
-
-	/**
 	 * Dispatcher used to fire `ObjectsMergedEvent`.
 	 *
 	 * @var IEventDispatcher
@@ -175,6 +159,20 @@ class MergeService implements ObjectMergerInterface {
 	 * @var MergeReadabilityGuard
 	 */
 	private readonly MergeReadabilityGuard $readability;
+
+	/**
+	 * Reads, marks reversed and announces a merge operation.
+	 *
+	 * @var MergeOperationRecord
+	 */
+	private readonly MergeOperationRecord $operations;
+
+	/**
+	 * Plans and applies the move of every other reference.
+	 *
+	 * @var MergeReferences
+	 */
+	private readonly MergeReferences $references;
 
 	/**
 	 * Snapshots and relinks source-record links.
@@ -256,11 +254,9 @@ class MergeService implements ObjectMergerInterface {
 		PropertyRbacHandler $propertyRbac,
 		MergeSurvivorshipServices $survivorship,
 		MergeReportingServices $reporting,
-		private readonly ?ReferenceRelinker $relinker=null,
+		?ReferenceRelinker $relinker=null,
 	) {
 		$this->resolver             = $survivorship->resolver;
-		$this->trustResolver        = $survivorship->trustResolver;
-		$this->sourceRecordResolver = $survivorship->sourceRecordResolver;
 		$this->eventDispatcher      = $reporting->eventDispatcher;
 		$this->logger               = $reporting->logger;
 		$this->schemaConfig         = new MergeSchemaConfig(schemaMapper: $survivorship->schemaMapper);
@@ -274,6 +270,8 @@ class MergeService implements ObjectMergerInterface {
 			schemaConfig: $this->schemaConfig
 		);
 		$this->sourceLinks          = new MergeSourceLinks(schemaConfig: $this->schemaConfig);
+		$this->references           = new MergeReferences(relinker: $relinker);
+		$this->operations           = new MergeOperationRecord(objectService: $objectService, eventDispatcher: $reporting->eventDispatcher);
 		$this->writes               = new MergeObjectWrites(objectService: $objectService);
 		$this->reverseFk            = new MergeReverseFkRelinker(
 			objectService: $objectService,
@@ -325,7 +323,7 @@ class MergeService implements ObjectMergerInterface {
 			'attributeProvenance' => $resolution['attributeProvenance'],
 			'fieldChoices' => $this->decisions->fieldChoices(pair: $pair, goldenRecord: $resolution['goldenRecord']),
 			'reversalDeadline' => $this->reversalDeadline(mergedAt: $now->format(DATE_ATOM), config: $config),
-			'references' => $this->referencePreview(from: $from, into: $into),
+			'references' => $this->references->referencePreview(from: $from, into: $into),
 		];
 	}//end previewMerge()
 
@@ -349,29 +347,16 @@ class MergeService implements ObjectMergerInterface {
 		$intoObject = $this->loadReadable(uuid: $into);
 		$schema     = $this->schemaConfig->loadSchema(object: $intoObject);
 
-		$pair = new MergePair(fromObject: $fromObject, intoObject: $intoObject, schema: $schema, config: $this->schemaConfig->getMergeConfig(schema: $schema));
+		$pair = new MergePair(
+			fromObject: $fromObject,
+			intoObject: $intoObject,
+			schema: $schema,
+			config: $this->schemaConfig->getMergeConfig(schema: $schema)
+		);
 		$this->readability->guardFullyReadable(pair: $pair);
 
 		return $pair;
 	}//end previewPair()
-
-	/**
-	 * The references a merge would move, by schema and count; none without a relinker.
-	 *
-	 * @param string $from The record that would go away.
-	 * @param string $into The record that would stay.
-	 *
-	 * @return array<int, array{schema: string, count: int}>
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
-	 */
-	private function referencePreview(string $from, string $into): array {
-		if ($this->relinker === null) {
-			return [];
-		}
-
-		return $this->referencePlan(from: $from, into: $into)->references();
-	}//end referencePreview()
 
 
 	/**
@@ -396,10 +381,10 @@ class MergeService implements ObjectMergerInterface {
 	public function merge(MergeInstruction $instruction, ?array $decisions = null): array {
 		$run            = $this->startMerge(instruction: $instruction);
 		$run->overrides = $this->decidedOverrides(run: $run, decisions: $decisions);
-		$this->guardReferenceCap(run: $run);
+		$this->references->guardReferenceCap(run: $run);
 
 		$this->relink(run: $run);
-		$this->relinkReferences(run: $run);
+		$this->references->relinkReferences(run: $run);
 		$this->markMerged(run: $run);
 		$this->saveSurvivor(run: $run);
 
@@ -427,107 +412,6 @@ class MergeService implements ObjectMergerInterface {
 	}//end mergeResult()
 
 	/**
-	 * The relinker's plan without the survivor's own fields: the merge saves the
-	 * survivor from its own recomputed payload, which would overwrite a move made
-	 * on it here.
-	 *
-	 * @param string $from The record that goes away.
-	 * @param string $into The record that stays.
-	 *
-	 * @return ReferenceRelinkPlan
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
-	 */
-	private function referencePlan(string $from, string $into): ReferenceRelinkPlan {
-		if ($this->relinker === null) {
-			return new ReferenceRelinkPlan(moves: [], cap: ReferenceRelinker::DEFAULT_CAP);
-		}
-
-		$plan  = $this->relinker->plan(loserUuid: $from, survivorUuid: $into);
-		$moves = array_values(array_filter($plan->moves, static fn (ReferenceMove $move): bool => $move->objectUuid !== $into));
-
-		return new ReferenceRelinkPlan(moves: $moves, cap: $plan->cap, exceedsCap: $plan->exceedsCap);
-	}//end referencePlan()
-
-	/**
-	 * Refuse a merge whose loser is referenced from more places than the relinker may move, before anything is written.
-	 *
-	 * @param MergeRun $run The merge.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the references exceed the cap.
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
-	 */
-	private function guardReferenceCap(MergeRun $run): void {
-		if ($this->relinker === null) {
-			return;
-		}
-
-		$plan = $this->referencePlan(from: $run->instruction->from, into: $run->instruction->into);
-		if ($plan->exceedsCap === true) {
-			throw new RuntimeException(
-				sprintf(
-					'"%s" is referenced from more than %s places. Merge it with a bulk job instead.',
-					$run->instruction->from,
-					$plan->cap
-				)
-			);
-		}
-	}//end guardReferenceCap()
-
-	/**
-	 * Move every reference to the loser that the configured relink left onto the
-	 * survivor, as the merging user, and keep each move in the snapshot.
-	 *
-	 * Planned after the configured relink, so a move that relink made is no
-	 * longer a reference to the loser and is not made twice.
-	 *
-	 * @param MergeRun $run The merge; its snapshot, moved and skipped references are set.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
-	 */
-	private function relinkReferences(MergeRun $run): void {
-		if ($this->relinker === null) {
-			return;
-		}
-
-		$plan   = $this->referencePlan(from: $run->instruction->from, into: $run->instruction->into);
-		$result = $this->relinker->apply(plan: $plan, actor: (string)$run->instruction->mergedBy);
-
-		$run->snapshot['referenceMoves'] = $result['applied'];
-		$run->skippedReferences = $result['skipped'];
-		$run->movedReferences   = $this->writtenReferences(plan: $plan, applied: $result['applied']);
-	}//end relinkReferences()
-
-	/**
-	 * The planned reference moves the relinker actually wrote.
-	 *
-	 * @param ReferenceRelinkPlan             $plan    The plan.
-	 * @param array<int, array<string, mixed>> $applied The applied moves: object and path.
-	 *
-	 * @return array<int, mixed> The written moves as references.
-	 */
-	private function writtenReferences(ReferenceRelinkPlan $plan, array $applied): array {
-		$written = [];
-		foreach ($applied as $move) {
-			$written[$move['object'] . "\0" . $move['path']] = true;
-		}
-
-		$moved = array_values(
-			array_filter(
-				$plan->moves,
-				static fn (ReferenceMove $move): bool => isset($written[$move->objectUuid . "\0" . $move->path]) === true
-			)
-		);
-
-		return (new ReferenceRelinkPlan(moves: $moved, cap: $plan->cap))->references();
-	}//end writtenReferences()
-
-	/**
 	 * Load and guard both objects, refuse a merge that may not run, and snapshot the pair.
 	 *
 	 * @param MergeInstruction $instruction Which object merges into which.
@@ -548,7 +432,12 @@ class MergeService implements ObjectMergerInterface {
 		$intoObject = $this->loadReadable(uuid: $instruction->into);
 		$schema     = $this->schemaConfig->loadSchema(object: $intoObject);
 
-		$pair = new MergePair(fromObject: $fromObject, intoObject: $intoObject, schema: $schema, config: $this->schemaConfig->getMergeConfig(schema: $schema));
+		$pair = new MergePair(
+			fromObject: $fromObject,
+			intoObject: $intoObject,
+			schema: $schema,
+			config: $this->schemaConfig->getMergeConfig(schema: $schema)
+		);
 		$this->readability->guardFullyReadable(pair: $pair);
 
 		$run = new MergeRun(instruction: $instruction, pair: $pair);
@@ -608,8 +497,8 @@ class MergeService implements ObjectMergerInterface {
 	 */
 	private function relink(MergeRun $run): void {
 		$survivorshipConfig = $this->schemaConfig->getSurvivorshipConfig(schema: $run->pair->schema);
-		if ($this->sourceRecordResolver->isReverseFk(config: $survivorshipConfig) === true) {
-			$reverseFkMoves = $this->reverseFk->relinkReverseFk(run: $run, survivorshipConfig: $this->schemaConfig->getSurvivorshipConfig(schema: $run->pair->schema));
+		if ($this->reverseFk->isReverseFk(config: $survivorshipConfig) === true) {
+			$reverseFkMoves = $this->reverseFk->relinkReverseFk(run: $run, survivorshipConfig: $survivorshipConfig);
 			$run->snapshot['reverseFkMoves'] = $reverseFkMoves;
 			$run->relinkedCount = count($reverseFkMoves);
 			return;
@@ -866,19 +755,19 @@ class MergeService implements ObjectMergerInterface {
 	 */
 	#[\Override]
 	public function reverseMerge(string $mergeOperationId, string $reversedBy): array {
-		$operationEntity    = $this->mergeOperation(mergeOperationId: $mergeOperationId);
+		$operationEntity    = $this->operations->mergeOperation(mergeOperationId: $mergeOperationId);
 		$operation          = $operationEntity->getObject();
 		$keptReferenceEdits = $this->snapshotRestorer->restoreSnapshot(snapshot: $this->reversal->restorableSnapshot(operation: $operation));
 
 		// 4. Mark the operation reversed.
-		$savedOperation = $this->markReversed(entity: $operationEntity, reversedBy: $reversedBy);
+		$savedOperation = $this->operations->markReversed(entity: $operationEntity, reversedBy: $reversedBy);
 
 		$this->logger->info(
 			'OpenRegister MDM: merge reversed',
 			['operation' => $mergeOperationId, 'by' => $reversedBy]
 		);
 
-		$this->dispatchReversed(operation: $operation, mergeOperationId: $mergeOperationId);
+		$this->operations->dispatchReversed(operation: $operation, mergeOperationId: $mergeOperationId);
 
 		$result = $savedOperation->getObject();
 		$result['id'] = $savedOperation->getUuid();
@@ -886,72 +775,6 @@ class MergeService implements ObjectMergerInterface {
 
 		return $result;
 	}//end reverseMerge()
-
-	/**
-	 * The stored merge operation, read as a lookup.
-	 *
-	 * @param string $mergeOperationId The operation's uuid.
-	 *
-	 * @return ObjectEntity The operation.
-	 *
-	 * @throws RuntimeException When no such operation exists.
-	 */
-	private function mergeOperation(string $mergeOperationId): ObjectEntity {
-		$operationEntity = (new WriteCause())->asLookup(fn () => $this->objectService->find(
-			id: $mergeOperationId,
-			options: new ObjectFindOptions(schema: self::MERGE_SCHEMA)
-		));
-		if ($operationEntity === null) {
-			throw new RuntimeException('Merge operation not found.');
-		}
-
-		return $operationEntity;
-
-	}//end mergeOperation()
-
-	/**
-	 * Announce that a merge was reversed, naming its survivor and the objects merged into it.
-	 *
-	 * @param array<string, mixed> $operation        The operation's payload.
-	 * @param string               $mergeOperationId The operation's uuid.
-	 *
-	 * @return void
-	 */
-	private function dispatchReversed(array $operation, string $mergeOperationId): void {
-		$this->eventDispatcher->dispatchTyped(
-			new ObjectsMergedEvent(
-				survivorUuid: (string)($operation['mergedIntoUuid'] ?? ''),
-				mergedFromUuids: (array)($operation['mergedFromUuids'] ?? []),
-				mergeOperationId: $mergeOperationId,
-				isReversal: true
-			)
-		);
-
-	}//end dispatchReversed()
-
-	/**
-	 * Mark a merge operation reversed (when, by whom, no longer reversible) and persist it.
-	 *
-	 * @param ObjectEntity $entity     The `mergeOperation` object.
-	 * @param string       $reversedBy Acting user uid.
-	 *
-	 * @return ObjectEntity The saved operation.
-	 */
-	private function markReversed(ObjectEntity $entity, string $reversedBy): ObjectEntity {
-		$operation = $entity->getObject();
-		$operation['reversedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
-		$operation['reversedBy'] = $reversedBy;
-		$operation['reversible'] = false;
-		$entity->setObject($operation);
-
-		return $this->objectService->saveObject(
-			object: $entity,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: self::MERGE_REGISTER, schema: self::MERGE_SCHEMA),
-				uuid: $entity->getUuid()
-			)
-		);
-	}//end markReversed()
 
 	/**
 	 * Determine whether a `mergeOperation` is still reversible: `reversible`

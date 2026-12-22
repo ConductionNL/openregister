@@ -51,6 +51,8 @@ class MergeRefusalAudit {
 	 *
 	 * @param AuditTrailMapperInterface $auditTrailMapper Collaborator.
 	 * @param LoggerInterface $logger Collaborator.
+	 *
+	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function __construct(
 		private readonly AuditTrailMapperInterface $auditTrailMapper,

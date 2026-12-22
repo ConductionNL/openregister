@@ -43,6 +43,8 @@ class MergeObjectWrites {
 	 * Wire collaborators.
 	 *
 	 * @param ObjectOperationsInterface $objectService Collaborator.
+	 *
+	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,

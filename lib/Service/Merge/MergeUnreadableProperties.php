@@ -50,6 +50,8 @@ class MergeUnreadableProperties {
 	 * @param ObjectOperationsInterface $objectService Collaborator.
 	 * @param PropertyRbacHandler $propertyRbac Collaborator.
 	 * @param LoggerInterface $logger Collaborator.
+	 *
+	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,

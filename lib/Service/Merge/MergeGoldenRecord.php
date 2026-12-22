@@ -59,6 +59,8 @@ class MergeGoldenRecord {
 	 * @param TrustTierResolver $trustResolver Collaborator.
 	 * @param SourceRecordResolver $sourceRecordResolver Collaborator.
 	 * @param MergeSchemaConfig $schemaConfig Collaborator.
+	 *
+	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
