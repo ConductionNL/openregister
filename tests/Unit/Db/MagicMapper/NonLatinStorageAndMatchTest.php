@@ -28,6 +28,11 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\Organisation
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationListing
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationProjectionParts
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationSourceAccess
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationSourceContext
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationWrites
  */
 class NonLatinStorageAndMatchTest extends TestCase {
 
