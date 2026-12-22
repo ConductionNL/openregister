@@ -668,6 +668,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/RecordImportControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/RecordImportInput[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/RecordImportOutcome[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RecordImportReading[.]php$'
@@ -4040,6 +4042,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/FlowNodeRunMappers[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/FlowNodeSubjectGate[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/FlowNodeTypes[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FlowRunAccess[.]php$'
@@ -4107,6 +4111,8 @@ deptrac:
           value: 'lib/Controller/Support/PortalTaskPlatform[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RuleReplayRequest[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/RuleRequestParams[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RulesControllerServices[.]php$'
         - type: directory
@@ -5171,6 +5177,8 @@ deptrac:
           value: 'lib/Controller/Support/ExportServiceLookup[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FederatedConfigControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/GitHubFailureResponses[.]php$'
         - type: directory
           value: 'lib/Controller/Support/GitHubIssueDraft[.]php$'
         - type: directory
@@ -6450,6 +6458,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/PollLinksControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/RelationTimeline[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/RelationTypeLookup[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RelationsCollaboration[.]php$'
@@ -7406,6 +7416,8 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/Aggregation/AggregateChartData[.]php$'
         - type: directory
+          value: 'lib/Search/Service/Aggregation/AggregateHaving[.]php$'
+        - type: directory
           value: 'lib/Search/Service/Aggregation/AggregateReportEnvelope[.]php$'
         - type: directory
           value: 'lib/Search/Service/Aggregation/AggregateReportPeriods[.]php$'
@@ -8227,6 +8239,8 @@ deptrac:
           value: 'lib/Repair/(AbstractRegisterImportStep|AddObjectStateColumns|AppRegisterDescriptor|DescriptorVersion|EnsureTaskKeyUniqueIndex|GiveFederationSharesALifetime|GrantExportWhereReadIsGranted|ImportCredentialBrokerRegister|ImportDecisionTableRegister|ImportDestructionListRegister|ImportDismissedPairRegister|ImportDsarRegisters|ImportEdepotTransferRegister|ImportExternalRegisterRegister|ImportFlowRegister|ImportFormsRegister|ImportMergeOperationRegister|ImportRedactionPolicyRegister|ImportReportTemplatesRegister|ImportSurveyRegister|ImportTranslationGlossaryRegister|ImportTrustConfigurationRegister|InitializeFlowActions|InitializeFlowNodeRights|KeyAuditHashChain|MagicTableSweepRun|MigrateNotificationSubscriptionsToUserConfig|MigrateRegisterFlowsRun|MigrateRegisterFlowsToTable|ProtectStoredSecrets|ReconcileDeclaredBackgroundJobs|RemoveRetiredCronJobs|RenameDutchColumns|RepointMovedBackgroundJobs|SeedAppVirtualSchemas|SeedDirectoryVirtualSchemas|SeedFlowTimerRegister|SeedFromDirectory|SeedIntakeSourceRegister|SeedTablesVirtualSchemas|SeedVocabularyRegister|SeedZgwZakenMigrationPack|VirtualRegisterSeed|WidenMagicNumberColumns|WithholdRevealValuesFromRelations)[.]php$'
         - type: directory
           value: 'lib/Repair/Support/ColumnMove[.]php$'
+        - type: directory
+          value: 'lib/Repair/Support/DutchColumnCatalogue[.]php$'
         - type: directory
           value: 'lib/Repair/Support/SubscriptionMigrationRun[.]php$'
         - type: directory
