@@ -106,13 +106,7 @@ final class MagicTableIndexer {
 		?MagicUnaccentProbe $unaccent = null,
 		?string $textSearchConfig = null,
 	) {
-		$this->postgres = new MagicPostgresIndexes(
-			db: $db,
-			logger: $logger,
-			trgm: $trgm,
-			unaccent: $unaccent,
-			textSearchConfig: $textSearchConfig
-		);
+		$this->postgres = new MagicPostgresIndexes($db, $logger, $trgm, $unaccent, $textSearchConfig);
 		$this->plain        = new MagicPlainIndexes(db: $db, logger: $logger);
 		$this->dropper      = new MagicIndexDropper(db: $db, logger: $logger, trgm: $trgm);
 		$this->declarations = new MagicIndexDeclarations();

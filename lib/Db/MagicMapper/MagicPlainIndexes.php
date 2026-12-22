@@ -110,27 +110,20 @@ class MagicPlainIndexes
 	 * @return string
 	 */
 	private function equalityIndexSql(MagicTableIndexRun $run, bool $isText): string {
-		$name = $run->columnIndexName(suffix: MagicTableIndexer::EQUALITY_SUFFIX);
+		$name  = $run->columnIndexName(suffix: MagicTableIndexer::EQUALITY_SUFFIX);
+		$table = $run->fullTableName;
+		$col   = $run->quotedColumn;
 		if ($run->isPostgres === true) {
-			$using = '';
-			if ($isText === true) {
-				$using = 'USING HASH ';
-			}
-
-			return "CREATE INDEX IF NOT EXISTS {$name} ON {$run->fullTableName} {$using}({$run->quotedColumn})";
+			// A hash index serves `=` on text at any length, where a btree refuses a row past about 2.7 kB.
+			return "CREATE INDEX IF NOT EXISTS {$name} ON {$table} ".(($isText === true) ? 'USING HASH ' : '')."({$col})";
 		}
 
 		if ($this->isSqlite() === true) {
-			return "CREATE INDEX IF NOT EXISTS {$name} ON {$run->fullTableName} ({$run->quotedColumn})";
+			return "CREATE INDEX IF NOT EXISTS {$name} ON {$table} ({$col})";
 		}
 
 		// MySQL and MariaDB have no IF NOT EXISTS and index a text column by its leading characters.
-		$prefix = '';
-		if ($isText === true) {
-			$prefix = '('.self::TEXT_PREFIX_LENGTH.')';
-		}
-
-		return "CREATE INDEX {$name} ON {$run->fullTableName} ({$run->quotedColumn}{$prefix})";
+		return "CREATE INDEX {$name} ON {$table} ({$col}".(($isText === true) ? '('.self::TEXT_PREFIX_LENGTH.')' : '').')';
 	}//end equalityIndexSql()
 
 	/**
