@@ -50,7 +50,7 @@ No merges (WORKER.md top rule 3, coordinator decision 19:2xZ): this lane readies
 ## iafc-wp2-webhook-verify (pool cc-7, 2026-12-22T02:22:13Z)
 - openregister#16639 (feature/credential-broker-webhook-verification, non-draft), main merged in. A full run of tests/Unit/Architecture showed six new Processes -> Integrations edges. Fixed in d5b1b7792: the Hmac value types moved to Kernel/Contracts/Integrations, and a new port CredentialBrokerHmacInterface is bound in IntegrationWiring. The same commit adds #[DataProvider] attributes and regenerates the route snapshot.
 - Local results: phpunit Credential 1,052 OK and Flow 4,358 OK. Controller has only the inherited ManifestControllerGolden error. ComponentDependencyRules and RouteTableSnapshot are OK. phpcs is clean, phpmd and psalm show only inherited findings.
-- integriq#5011 (fix/degrade-when-system-operation-credentials-are-gone, non-draft), main merged in. It is safe on either OpenRegister, so merge it first or together with #16639. Static stages are clean.
+- integriq#5012 (fix/degrade-when-system-operation-credentials-are-gone, non-draft), main merged in. It is safe on either OpenRegister, so merge it first or together with #16639. Static stages are clean.
 - Engine finding (it is in the PR body): a runAs delegation revoked after the save still gets one signature verification as that user, but no run starts.
 - Inherited reds found on main:
   - integriq tests/Support/OpenRegisterMappingEngine::ENGINE_CLASSES lacks Twig\MappingRejected and Twig\MappingLanguageExtension (215 errors against openregister main).
