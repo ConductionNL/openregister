@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Import;
 
 use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Db\Schema;
 use Throwable;
 
 /**
@@ -96,7 +95,7 @@ final class ImportRowDecider {
 			return ImportRowPayload::refusal(reason: 'The row could not be mapped onto the schema: '.$exception->getMessage());
 		}
 
-		return ($this->validationRefusal(object: $object, schema: $destination->schema)
+		return ($this->validationRefusal(object: $object, run: $run)
 			?? $this->decideValidObject(object: $object, frame: $frame));
 	}//end decideMappedRow()
 
@@ -104,11 +103,12 @@ final class ImportRowDecider {
 	 * The refusal for a mapped object that does not validate, or null when it does.
 	 *
 	 * @param array<string, mixed> $object The mapped object.
-	 * @param Schema               $schema The destination schema.
+	 * @param ImportRun             $run    The run; its destination names the schema.
 	 *
 	 * @return array<string, mixed>|null The refusal decision.
 	 */
-	private function validationRefusal(array $object, Schema $schema): ?array {
+	private function validationRefusal(array $object, ImportRun $run): ?array {
+		$schema = $run->destination->schema;
 		$validation = $this->targets->validateObject->validate(object: $object, schema: $schema);
 		if ($validation->isValid() === true) {
 			return null;
@@ -138,6 +138,20 @@ final class ImportRowDecider {
 			return ImportRowPayload::refusal(reason: $exception->getMessage(), payload: $object);
 		}
 
+		return $this->policyDecision(object: $object, run: $run, candidates: $candidates);
+
+	}//end decideValidObject()
+
+	/**
+	 * The decision the conflict policy takes for a valid object and its matches.
+	 *
+	 * @param array<string, mixed> $object     The transformed, valid object.
+	 * @param ImportRun            $run        The run.
+	 * @param array<int, string>   $candidates The matching uuids.
+	 *
+	 * @return array The decision.
+	 */
+	private function policyDecision(array $object, ImportRun $run, array $candidates): array {
 		$decision = ConflictPolicy::decide(policy: (string)$run->preview->getPolicy(), candidates: $candidates);
 
 		return [
@@ -147,7 +161,7 @@ final class ImportRowDecider {
 			'candidates' => $candidates,
 			'payload' => ImportRowPayload::withTargetId(object: $object, decision: $decision),
 		];
-	}//end decideValidObject()
+	}//end policyDecision()
 
 	/**
 	 * The objects a row matches: on its provenance under the reserved key, else on the declared key.
