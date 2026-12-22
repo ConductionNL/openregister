@@ -17,3 +17,6 @@
 2026-12-22T11:36:57Z ag-1 run-end 15m reason:other: see accounts/app-state/dossiq.md lanes:app-dossiq,app-buildiq
 2026-12-22T12:25:53Z ag-1 start
 2026-12-22T12:34:05Z ag-1 end app-keepiq green:unchanged scenarios:- perf:0 sig:1 unit
+2026-12-22T13:21:29Z ag-1 start
+2026-12-22T13:21:53Z ag-1 end weather-card-location-1222 done (PR merged)
+2026-12-22T13:22:18Z ag-1 end perf-nextcloud-vue nothing buildable
