@@ -59,3 +59,4 @@
 - 2026-12-22T01:06:20Z cb-3 pipelinq#5478 (to main) and #5479 (to feature/refactoring) are non-draft: no READY needed. NOTE for coordinator: promotion #5452 still red on gate 66 (CallMirror:139, AgentPresenceReader:114) after #5479.
 2026-12-22T01:55:34Z cc-3 releasing conduction-boards-gap-1217 and widget-title-lines-1221 unworked: both wait on a live measure/image rebuild (see their lastrun notes)
 - 2026-12-22T02:54:48Z iafc-merge-train (pool cc-7) NOTE openregister#16633 (WP1a) is on feat/..., which branch-protection refuses for main: reopen from a feature/ branch when ready. integriq#5010 (security fix) still draft, READY since 00:54Z.
+- 2026-12-22T04:08:40Z app-openregister (pool cb-1) NOTE: #16491 CONFLICTING with real code conflicts (NoteService, FlowTokenRouter); consider WITHDRAWN if the newer phpmd-size PRs supersede it. READY openregister#16645 and #16648 are opened non-draft.
