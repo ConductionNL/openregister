@@ -136,3 +136,5 @@
 2026-12-22T15:51:09Z cc-7 end portal-boards-conduction-1220 READY portaliq#4916 (0.233.0, rendered)
 - 2026-12-22T15:51:09Z cc-7 run-end 37m reason:other: one lane done with 8 minutes left, too short for another stack lane lanes:portal-boards-conduction-1220
 2026-12-22T16:22:32Z cc-7 start
+2026-12-22T16:43:00Z cc-7 end or-phpmd-size-2 TooManyPublicMethods: SyncRecordMapper 11->0, SourceMapper 11->0 (openregister#16747)
+- 2026-12-22T16:43:00Z cc-7 run-end 21m(sandbox clock) reason:context-full lanes:or-phpmd-size-2
