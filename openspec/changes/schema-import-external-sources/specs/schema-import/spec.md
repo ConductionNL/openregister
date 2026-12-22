@@ -57,7 +57,9 @@ The system MUST import a class of the Gemeentelijk Gegevensmodel from the **live
 - JSON Schema `type`, `format` (`date`), `maxLength` and `enum` are carried over unchanged, `format` subject to the allowlist rule;
 - when the same class title appears in more than one diagram the property sets are unioned, and a property defined differently across diagrams is reported as a warning with the picked diagram's definition kept;
 - relations, cardinality and required are recovered from the diagram's Turtle file at `<tag>/linked data/<domain-slug>/.../<diagram>.ttl`: each `mim:Relatiesoort` whose `rdfs:domain` is the class becomes a relation property (array when the upper bound is `*` or `n`) referencing the `rdfs:range` class through the reference plan, and a lower bound of 1 on a relation or `mim:Attribuutsoort` puts the name in `required`;
+- when the release's SHACL shapes file holds an `sh:NodeShape` for the class, its cardinality, `sh:in`, `sh:pattern` and `sh:maxLength` are preferred over the MIM predicates, per REQ-SIE-010;
 - a Turtle file that cannot be read yields the warning "relations could not be read for this diagram" and the import proceeds with attributes only;
+- inheritance is recovered from the model-wide Turtle file's `rdfs:subClassOf` statements, read once per release by a streaming extractor and cached by the file's ETag or commit; every parent class becomes an entry in the reference plan (`imported` or `bound`) and the child schema carries `allOf` with the local parent slugs after the plan is decided; a property the diagram flattened into the child that the parent also declares is reported as the warning "also defined on parent <Parent>";
 - the import records the release tag as `importSource.upstream.version`.
 
 The GGM export upload path is removed; a GGM export file is not a published shape.
@@ -91,6 +93,21 @@ The GGM export upload path is removed; a GGM export file is not a published shap
 - THEN the schema is created with its attributes
 - AND the result carries the warning "relations could not be read for this diagram"
 - @e2e exclude {PHPUnit}
+
+#### Scenario: A parent class becomes an allOf through the reference plan
+- GIVEN the model-wide Turtle states `Verblijfsobject rdfs:subClassOf AdresseerbaarObject`
+- WHEN `v3.0.0/99 Kern/BAG/IMBAG#Verblijfsobject` is previewed
+- THEN the reference list holds `AdresseerbaarObject` as a parent, suggested `imported`
+- AND importing with the plan creates `ggm-adresseerbaar-object` and `ggm-verblijfsobject`, the latter with `allOf: ["ggm-adresseerbaar-object"]`
+- AND a property both declare is reported as "also defined on parent AdresseerbaarObject"
+- @e2e exclude {PHPUnit over a recorded excerpt of the model-wide Turtle}
+
+#### Scenario: The hierarchy index is built once per release
+- GIVEN the model-wide Turtle was indexed for commit `abc123`
+- WHEN a second class of the same release is previewed
+- THEN no request for the model-wide file is made beyond a conditional one that answers 304
+- AND the index from the cache is used
+- @e2e exclude {PHPUnit with a fake fetcher counting requests}
 
 ### Requirement: Importable types MUST be discoverable
 
@@ -189,7 +206,7 @@ A schema whose `reference` is no longer found upstream MUST answer `reference_no
 
 ### Requirement: Schema providers are configured by administrators and offered as presets plus custom entries (REQ-SIE-001)
 
-OpenRegister SHALL keep a list of schema providers. Three presets SHALL exist and be declared in code: `don` (kind `json-schema-tree`, dialect `json-schema`), `ggm` (kind `ggm-release`, dialect `ggm`) and `schemaorg` (kind `rdf-vocabulary`, dialect `schema.org`); an administrator can turn a preset on or off and store its credential, nothing else. An administrator SHALL be able to add, edit, test and remove custom providers of kind `json-schema-url`, `json-schema-tree`, `openapi-document`, `objecttypen-api` and `rdf-vocabulary`, each with a title, kind-specific configuration, a licence (SPDX id, name, URL, attribution), an optional credential and an optional list of extra allowed hosts. Providers SHALL be stored in app config, credentials in separate sensitive keys. Provider configuration lives in the admin settings only; no personal settings page SHALL be added. The API SHALL never return a credential, only whether one is stored. Configuration exports SHALL not include credentials.
+OpenRegister SHALL keep a list of schema providers. Three presets SHALL exist and be declared in code: `don` (kind `json-schema-tree`, dialect `json-schema`), `ggm` (kind `ggm-release`, dialect `ggm`) and `schemaorg` (kind `rdf-vocabulary`, dialect `schema.org`); an administrator can turn a preset on or off and store its credential, nothing else. An administrator SHALL be able to add, edit, test and remove custom providers of kind `json-schema-url`, `json-schema-tree`, `openapi-document`, `objecttypen-api` and `rdf-vocabulary` (a Turtle or JSON-LD document at a URL or in a GitHub tree, with optional `shapesUrl`, `preferShapes` and `labelLanguages`), each with a title, kind-specific configuration, a licence (SPDX id, name, URL, attribution), a `slugPrefix` (presets `ggm-`, `don-`, `schemaorg-`; custom default empty), an optional credential and an optional list of extra allowed hosts. Providers SHALL be stored in app config, credentials in separate sensitive keys. Provider configuration lives in the admin settings only; no personal settings page SHALL be added. The API SHALL never return a credential, only whether one is stored. Configuration exports SHALL not include credentials.
 
 #### Scenario: Presets are listed with their state
 - GIVEN a fresh installation
@@ -272,7 +289,7 @@ The importer SHALL resolve `$ref` values before mapping: relative references aga
 
 ### Requirement: Mapping to OpenRegister respects the platform's limits and reports every drop (REQ-SIE-004)
 
-The mapper SHALL never emit a `type` array; a nullable union takes its first non-null member, `nullable: true` is dropped, and a warning is recorded. A `format` not in `PropertyValidatorHandler::STRING_FORMATS` SHALL be moved to `x-source-format` with a warning. The mapper SHALL write no presentation hint. The schema.org marker SHALL be `configuration['x-schema-org']`. `required` SHALL be set only from the source's own required, cardinality or required list. Every import response SHALL report `requested`, `created`, `updated`, `skipped` and `dropped`, each drop with a reference, a reason and, where known, a path. Title and slug are proposed from the source; a slug collision in the target register blocks the import until the slug is changed or the existing schema is chosen for update.
+The mapper SHALL never emit a `type` array; a nullable union takes its first non-null member, `nullable: true` is dropped, and a warning is recorded. A `format` not in `PropertyValidatorHandler::STRING_FORMATS` SHALL be moved to `x-source-format` with a warning. The mapper SHALL write no presentation hint. The schema.org marker SHALL be `configuration['x-schema-org']`. `required` SHALL be set only from the source's own required, cardinality or required list. Every import response SHALL report `requested`, `created`, `updated`, `skipped` and `dropped`, each drop with a reference, a reason and, where known, a path. Title and slug are proposed from the source, the slug prefixed with the provider's `slugPrefix` and editable in the wizard before import; referenced schemas imported in the same batch take the same prefix. A slug collision in the target register blocks the import until the slug is changed or the existing schema is chosen for update.
 
 #### Scenario: A nullable union does not drop the schema
 - GIVEN an OpenAPI component with `type: ["string", "null"]` on one property
@@ -287,6 +304,13 @@ The mapper SHALL never emit a `type` array; a nullable union takes its first non
 - THEN the property has no `format` and carries `x-source-format: nc-group`
 - AND the schema is accepted by the property validator
 - @e2e exclude {PHPUnit calling the real `PropertyValidatorHandler`}
+
+#### Scenario: The preset prefix is proposed and can be changed
+- WHEN `Nummeraanduiding` from the GGM preset is previewed
+- THEN the proposed slug is `ggm-nummeraanduiding`
+- AND importing with `slug: "nummeraanduiding"` creates the schema under that slug
+- AND a referenced `Buurt` imported in the same batch is `ggm-buurt`
+- @e2e exclude {PHPUnit}
 
 #### Scenario: A batch reports what it dropped
 - GIVEN a batch of three references of which one maps to a schema the validator refuses
@@ -363,6 +387,84 @@ The schemas index SHALL offer "Import from provider" beside "Add schema", and a 
 - THEN the row shows the probe result and "Credential stored"
 - AND the token field is empty on reopening and offers "Replace"
 - @e2e tests/e2e/schema-import/admin-schema-providers.spec.ts
+
+### Requirement: Turtle and JSON-LD documents are importable, with SHACL preferred when shapes are present (REQ-SIE-010)
+
+The `rdf` dialect importer SHALL parse Turtle and JSON-LD with `sweetrdf/easyrdf` and serve providers of kind `rdf-vocabulary` (URL or GitHub tree), the schema.org preset, the `rdf-upload` path (a document pasted or uploaded in the wizard, 8 MiB cap) and the GGM importer's Turtle needs. Mapping: when the graph (or the provider's `shapesUrl` graph) holds an `sh:NodeShape` targeting the class and `preferShapes` is on, each `sh:property` becomes a property named by `sh:path`, typed by `sh:datatype` through the XSD table, a relation when `sh:class` or `sh:node` is set, `required` when `sh:minCount` is at least 1, an array unless `sh:maxCount` is 1, `enum` from `sh:in`, `pattern` from `sh:pattern`, `maxLength` and `minLength` from the SHACL constraints. Otherwise `rdfs:Class` and `owl:Class` subjects are classes, and `rdf:Property`, `owl:DatatypeProperty` and `owl:ObjectProperty` with `rdfs:domain` or `schema:domainIncludes` on the class are properties, XSD ranges mapped through the table and class ranges to relations. In both paths `rdfs:subClassOf` parents become `allOf` entries to local schemas through the reference plan. Labels and comments are taken in the provider's `labelLanguages` order (default `nl`, `en`, any). `configuration['x-rdf-class']` records the class IRI. An unparseable document SHALL fail with HTTP 422 `rdf_parse_failed` carrying line, column and the parser message. Every guard rail of REQ-SIE-004 applies.
+
+#### Scenario: Import a class from a Turtle URL
+- GIVEN a custom `rdf-vocabulary` provider pointing at a Turtle file declaring `ex:Boom a owl:Class; rdfs:label "Boom"@nl, "Tree"@en` with properties `ex:soort` (`rdfs:range xsd:string`) and `ex:staatIn` (`rdfs:range ex:Perceel`)
+- WHEN `ex:Boom` is imported
+- THEN a schema titled `Boom` is created with `soort` as `string`
+- AND `staatIn` appears in the reference plan as a relation to `Perceel`
+- AND `configuration['x-rdf-class']` is `ex:Boom`'s full IRI
+- @e2e exclude {PHPUnit over a Turtle fixture}
+
+#### Scenario: SHACL cardinality becomes required and array
+- GIVEN the same graph plus `ex:BoomShape a sh:NodeShape; sh:targetClass ex:Boom` with `sh:property [sh:path ex:soort; sh:minCount 1; sh:maxCount 1; sh:maxLength 80]` and `[sh:path ex:staatIn; sh:class ex:Perceel; sh:minCount 0]` and `[sh:path ex:status; sh:in ("levend" "dood")]`
+- WHEN `ex:Boom` is previewed
+- THEN `soort` is in `required` with `maxLength: 80` and is single-valued
+- AND `staatIn` is an array relation and not required
+- AND `status` has `enum: ["levend", "dood"]`
+- @e2e exclude {PHPUnit}
+
+#### Scenario: A parent class in Turtle becomes allOf
+- GIVEN `ex:Loofboom rdfs:subClassOf ex:Boom`
+- WHEN `ex:Loofboom` is imported with the parent set to `imported`
+- THEN two schemas are created and `Loofboom` carries `allOf` with `Boom`'s local slug
+- @e2e exclude {PHPUnit}
+
+#### Scenario: An uploaded Turtle file is imported
+- GIVEN a user pastes a Turtle document into the wizard's "Own file" step
+- WHEN they pick a class and import it into a register they may create schemas in
+- THEN the schema is created with `importSource.provider` `upload`, `upstream.sha256` and `upstream.fileName`, and no URL
+- @e2e tests/e2e/schema-import/import-wizard-upload.spec.ts
+
+#### Scenario: Unparseable Turtle is refused with a position
+- GIVEN a pasted document with a missing `.` on line 42
+- WHEN it is previewed
+- THEN the response is HTTP 422 `rdf_parse_failed` with `detail.line` 42 and the parser message
+- AND the wizard shows "Line 42: ..." under the text field
+- @e2e exclude {PHPUnit for the response; the wizard rendering is a Vitest case}
+
+#### Scenario: Labels follow the language order
+- GIVEN a class with `rdfs:label "Tree"@en` and `"Boom"@nl` and a provider with `labelLanguages: ["nl", "en"]`
+- WHEN it is previewed
+- THEN the title is `Boom`
+- AND with `labelLanguages: ["en"]` the title is `Tree`
+- @e2e exclude {PHPUnit}
+
+### Requirement: A nightly job marks imported schemas whose source changed (REQ-SIE-011)
+
+A timed background job SHALL run once a day, on by default and switchable off by an administrator (`schema_import_nightly_check`), and for every schema with `importSource` check whether the upstream changed, writing only `importSource.lastCheck` (`at`, `upstreamVersion`, `updateAvailable`, `skipped` or `error`). It SHALL never apply an update. It SHALL fetch each upstream document at most once per run, use conditional requests (`If-None-Match`, `If-Modified-Since`), short-circuit tree providers on an unchanged commit SHA, stay within a per-provider request budget per run (default 30) and carry the remainder to the next run, and stop retrying a provider that answered unreachable or rate-limited within the run. The schemas list and the Source panel SHALL show "Update available" from `lastCheck`; the admin section SHALL show per provider the last run and the number of marked schemas.
+
+#### Scenario: An unchanged tree costs one request
+- GIVEN eight schemas imported from the DON provider at commit `9b2c4e1`
+- AND the repository is still at `9b2c4e1`
+- WHEN the job runs
+- THEN exactly one request is made to the provider
+- AND every schema's `lastCheck.at` is updated and `updateAvailable` stays false
+- @e2e exclude {PHPUnit with a counting fake fetcher}
+
+#### Scenario: A changed document marks the schema
+- GIVEN a schema imported from a single-URL provider whose document now has a new ETag and a changed property
+- WHEN the job runs
+- THEN `lastCheck.updateAvailable` is true and the schemas list shows "Update available"
+- AND the schema's properties and version are unchanged
+- @e2e exclude {PHPUnit}
+
+#### Scenario: The budget carries over
+- GIVEN forty schemas from forty distinct single-URL documents of one provider and a budget of 30
+- WHEN the job runs
+- THEN thirty are checked, ten carry `lastCheck.skipped: "budget"`
+- AND the next run checks those ten first
+- @e2e exclude {PHPUnit}
+
+#### Scenario: Switched off by the administrator
+- GIVEN `schema_import_nightly_check` is false
+- WHEN the job's interval elapses
+- THEN it makes no request and writes nothing
+- @e2e exclude {PHPUnit}
 
 ### Requirement: Bundled snapshots are retired and existing provenance is migrated (REQ-SIE-009)
 

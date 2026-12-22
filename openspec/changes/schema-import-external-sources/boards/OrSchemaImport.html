@@ -144,7 +144,9 @@ h3.sub{font-size:14px;margin:18px 0 8px}
       <div class="card"><b>schema.org</b><small>Vocabulaire · versie 30.1 · CC BY-SA 3.0</small></div>
       <div class="card"><b>Objecttypen gemeente Zuiddrecht</b><small>Objecttypen API · objecttypen.zuiddrecht.nl · eigen aanbieder</small></div>
       <div class="card off"><b>Open Formulieren OpenAPI</b><small>Uitgeschakeld door je beheerder</small></div>
+      <div class="card"><b>Eigen bestand</b><small>Plak of upload een Turtle- (.ttl) of JSON-LD-bestand, maximaal 8 MB. SHACL-shapes worden gebruikt als ze er zijn.</small></div>
     </div>
+    <p style="color:var(--muted);margin:10px 0 0">Foutstand bij Eigen bestand: "Regel 42, kolom 7: na het object wordt een '.' verwacht."</p>
   </section>
   <section aria-labelledby="s2">
     <h2 id="s2">Stap 2 · Zoeken of bladeren (GGM)</h2>
@@ -160,6 +162,7 @@ h3.sub{font-size:14px;margin:18px 0 8px}
                 <ul class="tree">
                   <li><div class="row">AdresseerbaarObject <small style="color:var(--muted)">9 eigenschappen</small></div></li>
                   <li><div class="row sel" aria-selected="true">Nummeraanduiding <small style="color:var(--muted)">16 eigenschappen · 1 relatie</small></div></li>
+                  <li><div class="row">Verblijfsobject <small style="color:var(--muted)">ouder: AdresseerbaarObject (allOf)</small></div></li>
                   <li><div class="row">Gemeente <small style="color:var(--muted)">ook in RSGBPlus</small></div></li>
                 </ul></li>
               <li><div class="row">▸ ONDERZOEK</div></li>
@@ -172,7 +175,7 @@ h3.sub{font-size:14px;margin:18px 0 8px}
   <section aria-labelledby="s4">
     <h2 id="s4">Stap 4 · Doel</h2>
     <div class="field"><span class="label">Register</span><span class="select" style="width:100%;box-sizing:border-box">Developer Overheid <span>▾</span></span></div>
-    <div class="field"><span class="label">Slug</span><div class="input">api</div><small style="color:var(--err)">In dit register bestaat al een schema "api". Kies een andere slug of werk het bestaande schema bij.</small></div>
+    <div class="field"><span class="label">Slug</span><div class="input">don-api</div><small style="color:var(--muted)">Voorvoegsel "don-" van de aanbieder, aan te passen.</small><br><small style="color:var(--err)">In dit register bestaat al een schema "don-api". Kies een andere slug of werk het bestaande schema bij.</small></div>
     <div class="field"><span class="label">Titel</span><div class="input">API</div></div>
     <p><span class="chk on" role="checkbox" aria-checked="true"></span> Ook het schema ApiLifecycle importeren (1 verwijzing)</p>
     <p class="note">Licentie EUPL-1.2 van Developer Overheid. De licentie en bronvermelding worden bij het schema opgeslagen.</p>
