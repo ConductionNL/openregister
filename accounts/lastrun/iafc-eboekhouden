@@ -1,1 +1,1 @@
-2026-12-22T08:31:09Z cc-7 integriq#5018 read-only guard MERGED; next: branch feature/eboekhouden-shillinq-package tasks.md 1b + 2 (generic pull listener, session-login through the engine)
+2026-12-22T08:44:48Z ag-8 task 5 pull flow + 6 README built on feature/eboekhouden-shillinq-package e99be1ac1 (check:strict ALL PASSED 15,450); next: open the package PR once integriq#5018 merges, then close #4915 (task 7); backfill/nightly chains optional
