@@ -318,8 +318,10 @@ Each integrity action MUST produce an audit trail entry via `ReferentialIntegrit
 
 #### Scenario: Audit trail expiry
 - **GIVEN** an integrity action audit entry is created
-- **THEN** the entry MUST have `expires` set to 30 days from creation
+- **THEN** the entry's `expires` MUST follow the retention of the object it describes (not a flat 30 days, or#4101),
+  and an entry whose object cannot be found MUST have no `expires` (it is kept)
 - **AND** expired entries SHALL be eligible for cleanup per the deletion-audit-trail spec
+- @e2e exclude {an audit row's expiry with no screen of its own; asserted by phpunit:Service\Object\IntegrityAndFileAuditExpiryTest::testASetNullRowFollowsTheObjectsRetention (a P10Y object gives a set_null row an expiry beyond nine years) and ::testARowWhoseObjectCannotBeFoundIsKept (no object, no expiry)}
 
 ### Requirement: API _extend parameter MUST support lazy and eager reference resolution
 The API MUST support an `_extend` query parameter that controls whether referenced objects are resolved inline (eager) or returned as UUIDs (lazy, default). `RelationHandler::bulkLoadRelationshipsBatched()` handles bulk resolution.
