@@ -105,3 +105,5 @@
 2026-12-22T08:55:20Z cc-8 end iafc-or-hygiene openregister#16671 G3 orphan trigger rows swept on repair
 - 2026-12-22T08:55:20Z cc-8 run-end 30m reason:other: G3 done as openregister#16671; next lane item (finding 37) is a contract change across NoteService and 3 listeners that cannot reach a tested push in the ~12 min left lanes:widget-chrome-1218(waiting refreshed),iafc-or-hygiene(#16671)
 2026-12-22T09:29:04Z cc-8 start
+2026-12-22T09:32:50Z cc-8 end iafc-merge-train no new reds; integriq#5020 main merged
+2026-12-22T09:33:05Z cc-8 start app-dossiq
