@@ -841,7 +841,7 @@ class FlowRunController extends Controller {
 	 * One run — its log, context, error and its items as a count plus a sample.
 	 *
 	 * Items and place items are served as an exact `itemCount` plus the first
-	 * few ({@see FlowRunSampledJson}); `?items=full` serves them whole.
+	 * few ({@see FlowRunSampledJson}); `?items=full` serves every stored item.
 	 *
 	 * @param string      $uuid  The run uuid.
 	 * @param string|null $items `full` serves every item instead of the sample.
