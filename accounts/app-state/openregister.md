@@ -1867,3 +1867,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - 2026-12-22T15:15:35Z ag-4 or-phpmd-size-2: openregister#16742 PortalTaskNode TMM 28 -> 0 (-> PortalTaskForm). Claims released. Free: FilePublishingHandler (TMM 29/EC 58/CBO 24), MergeService (cb-5 claimed 14:07Z).
 - 2026-12-22T15:15:35Z ag-4 run-end 31m reason:context-full lanes:app-openregister
 - 2026-12-22T15:16:20Z ag-4: #16739 merged main (new paged field moved to ObjectReadForm); TMM 0 but ExcessiveClassComplexity now 54 after main's paging code. #16735 ratchet red = 5 moved 3+-param units (DI ctors, record/recordAppended), not fixed.
+- 2026-12-22T15:25:40Z jc-1 app-openregister: no CONFLICTING PRs (about 40 non-draft PRs all mergeable, blocked only on merge); lane saturated by phpmd PRs, added none; took app-integriq
