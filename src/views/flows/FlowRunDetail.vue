@@ -148,6 +148,15 @@
 					</p>
 				</NcNoteCard>
 
+				<NcNoteCard
+					v-if="isDryRun"
+					type="info"
+					data-testid="run-detail-dry-run">
+					<p class="runPage__alertTitle">
+						{{ t('openregister', 'Dry run: nothing was written') }}
+					</p>
+				</NcNoteCard>
+
 				<section class="runCard" aria-labelledby="run-summary-heading">
 					<div class="runCard__head">
 						<h2 id="run-summary-heading">
@@ -703,6 +712,16 @@ export default {
 				return { title: stoppedAtTitle(step), error: step.error }
 			}
 			return failedRunAlert(this.run)
+		},
+
+		/**
+		 * Whether the run was a dry run, so the page says nothing was written.
+		 *
+		 * @spec openspec/changes/flow-pages-dry-run-and-identity/specs/flow-and-run-detail-pages/spec.md
+		 * @return {boolean} True for a run whose `mode` is `dry-run`.
+		 */
+		isDryRun() {
+			return this.run?.mode === 'dry-run'
 		},
 
 		/**
