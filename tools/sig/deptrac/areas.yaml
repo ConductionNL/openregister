@@ -2526,6 +2526,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/ServerFilledProperty[.]php$'
         - type: directory
+          value: 'lib/Service/Object/SharedDataWriteCheck[.]php$'
+        - type: directory
           value: 'lib/Service/Object/SoftDeleteStamp[.]php$'
         - type: directory
           value: 'lib/Service/Object/SourceRefRun[.]php$'
@@ -4910,6 +4912,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rules/AdministeredValidationEnforcerInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Rules/AdministeredValidationEvaluation[.]php$'
+        - type: directory
           value: 'lib/Service/Rules/AdministeredValidationRunLog[.]php$'
         - type: directory
           value: 'lib/Service/Rules/AdministeredValidations[.]php$'
@@ -6074,6 +6078,10 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/AuditTrailQuery[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/AuditedEdit[.]php$'
+        - type: directory
+          value: 'lib/Service/Audit/AuditedValue[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/AuditorGroup[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ContentReportFiling[.]php$'
@@ -6081,6 +6089,8 @@ deptrac:
           value: 'lib/Service/Audit/ContentReportService[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ContentReportServiceInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Audit/EntityAuditRows[.]php$'
         - type: directory
           value: 'lib/Service/Audit/EntityEditAuditor[.]php$'
         - type: directory
