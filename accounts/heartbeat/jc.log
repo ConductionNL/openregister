@@ -1266,3 +1266,9 @@
 2026-12-18T18:39:22Z jc-7 end widget-chrome-1218 ncvue#3611 3.1+3.2 rowCheck done; run end (~35 min)
 2026-12-18T18:39:56Z jc-7 end-run (coordinator, env-portal-boards-conduction portaliq#4700, widget-chrome-1218 ncvue#3611 3.1+3.2)
 2026-12-22T11:06:40Z jc-7 start
+2026-12-22T11:24:13Z jc-1 start
+2026-12-22T11:24:11Z jc-7 end humaniq-dedupe-precise humaniq#1675 open, waiting CI
+2026-12-22T11:25:39Z jc-7 end iafc-eboekhouden integriq#5028 draft opened, #4915 closed; check:strict re-run on merged head owed
+- 2026-12-22T11:25:39Z jc-7 run-end 19m reason:other: about 45 min reached; humaniq-dedupe-precise waits on humaniq#1675 CI, iafc-eboekhouden next step is a 10+ min check:strict that would not fit lanes:humaniq-dedupe-precise,iafc-eboekhouden
+2026-12-22T11:25:23Z jc-1 end app-dossiq no new code, #10255 already pushed
+2026-12-22T11:26:43Z jc-7 correction: previous run-end line was premature (19m, misread clock); continuing iafc-eboekhouden
