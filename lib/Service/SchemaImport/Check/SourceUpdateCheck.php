@@ -84,7 +84,7 @@ class SourceUpdateCheck {
 	 */
 	public function check(Schema $schema, LastCheck $lastCheck): array {
 		$importSource = (array) (($schema->getConfiguration() ?? [])['importSource'] ?? []);
-		$draft        = $this->freshDraft(importSource: $importSource);
+		$draft        = $this->draftFor(importSource: $importSource);
 		$changed      = (new BaselineDiff())->differs(fresh: (array) $draft['properties'], importSource: $importSource);
 		$upstream     = (array) ($draft['upstream'] ?? []);
 
@@ -102,8 +102,10 @@ class SourceUpdateCheck {
 	 * @return array<string, mixed> The draft.
 	 *
 	 * @throws SchemaImportException When the provider is unknown (422) or the reference is gone.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
 	 */
-	private function freshDraft(array $importSource): array {
+	public function draftFor(array $importSource): array {
 		$provider = $this->inputs->providers->get(id: (string) ($importSource['provider'] ?? ''));
 		if ($provider === null) {
 			$message = 'This schema was not imported from a schema provider; there is no source to update from.';
@@ -136,8 +138,10 @@ class SourceUpdateCheck {
 	 * @param array<string, mixed> $merge  The merge result.
 	 *
 	 * @return array<string, mixed> {diff, classification, breaking}.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
 	 */
-	private function classified(Schema $schema, array $merge): array {
+	public function classified(Schema $schema, array $merge): array {
 		$current  = ['properties' => $schema->getProperties(), 'required' => $schema->getRequired()];
 		$proposed = ['properties' => array_diff_key($merge['merged'], array_flip($merge['removed']))] + $current;
 		$diff     = array_intersect_key($merge, array_flip(['added', 'removed', 'changed', 'keptLocal', 'conflicts']));

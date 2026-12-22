@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\Schema\IncomingDefinition;
 use OCA\OpenRegister\Service\Schema\SchemaChangeRecord;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
+use OCA\OpenRegister\Service\SchemaImport\Check\SourceReimport;
 use OCA\OpenRegister\Service\SchemaImport\SourceUpdate;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaInterface;
 use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
@@ -88,6 +89,13 @@ class SchemaImportController extends Controller {
 	private readonly ?SchemaVersioningService $schemaVersioning;
 
 	/**
+	 * Reimport through the schema provider a schema was imported from.
+	 *
+	 * @var SourceReimport|null
+	 */
+	private readonly ?SourceReimport $sourceReimport;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $appName App name.
@@ -106,6 +114,7 @@ class SchemaImportController extends Controller {
 		$this->schemaMapper = $services->schemaMapper;
 		$this->registerMapper = $services->registerMapper;
 		$this->schemaVersioning = $services->schemaVersioning;
+		$this->sourceReimport = $services->sourceReimport;
 
 	}//end __construct()
 
@@ -230,6 +239,11 @@ class SchemaImportController extends Controller {
 			return $schema;
 		}
 
+		$viaProvider = $this->providerReimport(schema: $schema);
+		if ($viaProvider !== null) {
+			return $viaProvider;
+		}
+
 		$diff = $this->sourceDiff(schema: $schema);
 		if ($diff instanceof JSONResponse) {
 			return $diff;
@@ -267,6 +281,25 @@ class SchemaImportController extends Controller {
 
 		return $schema;
 	}//end importedSchema()
+
+	/**
+	 * Reimport a provider-imported schema through its provider; null for any other schema.
+	 *
+	 * @param Schema $schema The imported schema.
+	 *
+	 * @return JSONResponse|null The answer, or null when the dialect path applies.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 */
+	private function providerReimport(Schema $schema): ?JSONResponse {
+		$importSource = $this->importSourceOf(schema: $schema);
+		if ($this->sourceReimport === null || is_string($importSource['provider'] ?? null) === false) {
+			return null;
+		}
+
+		$answer = $this->sourceReimport->answer(schema: $schema, params: $this->request->getParams());
+		return new JSONResponse($answer['body'], $answer['status']);
+	}//end providerReimport()
 
 	/**
 	 * The recorded import source of a schema, if any.

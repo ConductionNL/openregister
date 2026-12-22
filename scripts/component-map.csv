@@ -6375,3 +6375,9 @@ BackgroundJob/CheckSchemaSourcesJob.php,31,BackgroundJob,Service,Service/Backgro
 Service/SchemaImport/Check/SourceUpdateCheck.php,67,Service,Service,Service/Service/SchemaImport/Check/SourceUpdateCheck.php,0,,Core
 Controller/SchemaSourceUpdateController.php,34,Controller,Service,Service/Controller/SchemaSourceUpdateController.php,0,,Core
 Service/SchemaImport/Check/SourceUpdateClassification.php,15,Service,Service,Service/Service/SchemaImport/Check/SourceUpdateClassification.php,0,,Core
+Service/SchemaImport/Check/IncludedProperties.php,22,Service,Service,Service/Service/SchemaImport/Check/IncludedProperties.php,0,,Core
+Service/SchemaImport/Check/ReimportGate.php,46,Service,Service,Service/Service/SchemaImport/Check/ReimportGate.php,0,,Core
+Service/SchemaImport/Check/ReimportPlan.php,20,Service,Service,Service/Service/SchemaImport/Check/ReimportPlan.php,0,,Core
+Service/SchemaImport/Check/ReimportRequest.php,28,Service,Service,Service/Service/SchemaImport/Check/ReimportRequest.php,0,,Core
+Service/SchemaImport/Check/SourceReimport.php,68,Service,Service,Service/Service/SchemaImport/Check/SourceReimport.php,0,,Core
+Service/SchemaImport/Check/SourceReimportWriter.php,23,Service,Service,Service/Service/SchemaImport/Check/SourceReimportWriter.php,0,,Core

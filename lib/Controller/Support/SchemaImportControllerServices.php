@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportServiceInterface;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
+use OCA\OpenRegister\Service\SchemaImport\Check\SourceReimport;
 
 /**
  * The services of the schema import API.
@@ -40,6 +41,7 @@ final class SchemaImportControllerServices {
 	 * @param SchemaMapperInterface    $schemaMapper     Schema persistence.
 	 * @param RegisterMapperInterface  $registerMapper   Register lookup/association.
 	 * @param ?SchemaVersioningService $schemaVersioning Classifies, versions and logs a merged definition change (#4102).
+	 * @param ?SourceReimport          $sourceReimport   Reimports a provider-imported schema through its provider.
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
@@ -48,6 +50,7 @@ final class SchemaImportControllerServices {
 		public readonly SchemaMapperInterface $schemaMapper,
 		public readonly RegisterMapperInterface $registerMapper,
 		public readonly ?SchemaVersioningService $schemaVersioning = null,
+		public readonly ?SourceReimport $sourceReimport = null,
 	) {
 	}//end __construct()
 }//end class
