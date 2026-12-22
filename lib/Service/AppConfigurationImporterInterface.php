@@ -32,44 +32,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface;
 interface AppConfigurationImporterInterface extends AppConfigurationImportInterface {
 
 	/**
-	 * Import configuration from an app's JSON data.
-	 *
-	 * This is a convenience wrapper method for apps that want to import their
-	 * configuration without manually managing Configuration entities. It:
-	 * - Finds or creates a Configuration entity for the app
-	 * - Handles version checking
-	 * - Calls importFromJson with proper entity tracking
-	 *
-	 * @param string $appId The application ID (e.g. 'opencatalogi')
-	 * @param array $data The configuration data to import
-	 * @param string $version The version of the configuration
-	 * @param bool $force Whether to force import regardless of version checks
-	 *
-	 * @return array The import results
-	 * @throws \Exception If import fails
-	 *
-	 * @phpstan-return array{
-	 *     registers: array<Register>,
-	 *     schemas: array<Schema>,
-	 *     objects: array<ObjectEntity>,
-	 *     endpoints: array,
-	 *     sources: array,
-	 *     mappings: array,
-	 *     jobs: array,
-	 *     synchronizations: array,
-	 *     rules: array
-	 * }
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
-	 *
-	 * @deprecated Use importApp(new AppImport(...)); the force flag goes once no app passes it.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature consumer apps pass by name; splitting it breaks them.
-	 */
-	#[\Override]
-	public function importFromApp(string $appId, array $data, string $version, bool $force = false): array;
-
-	/**
 	 * Import configuration from a file path.
 	 *
 	 * This method reads a configuration file from the filesystem and imports it.
