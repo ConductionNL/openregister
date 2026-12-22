@@ -3639,6 +3639,7 @@ components:
       - ".*/lib/Service/File/UpdateFileGuards[.]php"
       - ".*/lib/Service/File/UpdateFileHandler[.]php"
       - ".*/lib/Service/File/UpdateFileLocator[.]php"
+      - ".*/lib/Service/File/UpdateFileUserFolder[.]php"
       - ".*/lib/Service/File/UploadCaller[.]php"
       - ".*/lib/Service/File/UploadMalwareCheck[.]php"
       - ".*/lib/Service/File/UploadPart[.]php"
