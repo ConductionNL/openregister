@@ -7968,6 +7968,10 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Service/Notification/NotificationRecipientResolverInterface[.]php$'
         - type: directory
+          value: 'lib/Notifications/Service/Notification/GroupRecipients[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/Notification/WatcherRecipients[.]php$'
+        - type: directory
           value: 'lib/Notifications/Service/Notification/NotificationRecipientValidator[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/NotificationReminderValidator[.]php$'
