@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
 use OCA\OpenRegister\Service\Rbac\TokenGrantWrite;
 use OCP\IRequest;
+use OCP\IUserSession;
 
 /**
  * Reads, writes and removes the token grants behind machine credentials.
@@ -39,12 +40,14 @@ final class MachineCredentialTokens {
 	/**
 	 * Constructor.
 	 *
-	 * @param MachineCredentialsServices $services Accounts, passwords, grants and platform.
+	 * @param MachineCredentialsServices $services    Accounts, passwords, grants and platform.
+	 * @param IUserSession               $userSession The calling administrator.
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 	 */
 	public function __construct(
 		private readonly MachineCredentialsServices $services,
+		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()
 
@@ -87,17 +90,16 @@ final class MachineCredentialTokens {
 	 *
 	 * @param array<string, mixed> $account The provisioned service account
 	 * @param TokenGrantIssue      $issue   The validated grant being issued
-	 * @param string               $actor   The administrator issuing it
 	 *
 	 * @return array{tokenId: string, token: string} The issued token
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 	 */
-	public function storeToken(array $account, TokenGrantIssue $issue, string $actor): array {
+	public function storeToken(array $account, TokenGrantIssue $issue): array {
 		$issued = $this->services->passwords->issue(uid: $account['uid'], name: 'OpenRegister machine credential');
 		$this->services->grants->store->write(
 			token: new PersonalTokenRef(uid: $account['uid'], tokenId: $issued['tokenId']),
-			issue: new TokenGrantWrite(grant: $issue->grant, actor: $actor, now: $issue->now, label: $account['name'])
+			issue: new TokenGrantWrite(grant: $issue->grant, actor: (string)$this->userSession->getUser()?->getUID(), now: $issue->now, label: $account['name'])
 		);
 
 		return $issued;
