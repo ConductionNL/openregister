@@ -1897,6 +1897,7 @@ components:
       - ".*/lib/Service/Schemas/PropertySourceDeclaration[.]php"
       - ".*/lib/Service/Schemas/PropertySourceException[.]php"
       - ".*/lib/Service/Schemas/PropertyTitles[.]php"
+      - ".*/lib/Service/Schemas/PropertyDeleteAndLanguageRules[.]php"
       - ".*/lib/Service/Schemas/PropertyValidatorHandler[.]php"
       - ".*/lib/Service/Schemas/PropertyVocabulary[.]php"
       - ".*/lib/Service/Schemas/PropertyVocabularyInterface[.]php"
