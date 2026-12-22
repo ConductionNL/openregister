@@ -7,3 +7,7 @@
 - PtHeader NOT yet amended (would rebuild all Pt boards); do it after #1592 is accepted. Links to the Account page and new-ticket board are '#' until items 3 and 5 exist.
 - Build: CHROME=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome python3 scripts/screens/build.py --only conduction-<Name>. i18n extract --app conduction writes ~80 untracked files and touches many: keep only your boards' files.
 - Next: (b) PtAccount + PtTeam split (zuidwaard/PtAccount.dc.html is a start).
+## 2026-12-22T23:31:16Z cb-8 (opus): item 3 drawn
+- design-system#1593 (non-draft, feature/mijn-conduction-account-team -> main): new conduction/PtAccount(+Dark) (Mijn gegevens, Meldingen, Taal en weergave as radio cards + display select, Beveiliging with 2FA and sessions); PtTeam(+Dark) trimmed to Mensen/Rollen/Organisatie, admin only, new Rollen card, height 1250. NEW generic widget named: radio card group (reuse for item 5 type step).
+- Not done: 390 phone variants of PtAccount/PtTeam. PtHeader still has Team in nav (after #1592).
+- Next: (c) PtForm + PtRequest ticket types (items 4, 5).
