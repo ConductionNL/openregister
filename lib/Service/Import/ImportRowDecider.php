@@ -138,30 +138,30 @@ final class ImportRowDecider {
 			return ImportRowPayload::refusal(reason: $exception->getMessage(), payload: $object);
 		}
 
-		return $this->policyDecision(object: $object, run: $run, candidates: $candidates);
+		$decision = ConflictPolicy::decide(policy: (string)$run->preview->getPolicy(), candidates: $candidates);
+		$decision['candidates'] = $candidates;
+
+		return $this->decisionRow(decision: $decision, object: $object);
 
 	}//end decideValidObject()
 
 	/**
-	 * The decision the conflict policy takes for a valid object and its matches.
+	 * The decision row for a valid object: the policy's verdict, the matches and the payload.
 	 *
-	 * @param array<string, mixed> $object     The transformed, valid object.
-	 * @param ImportRun            $run        The run.
-	 * @param array<int, string>   $candidates The matching uuids.
+	 * @param array<string, mixed> $decision The policy's decision, with its candidates added.
+	 * @param array<string, mixed> $object   The transformed, valid object.
 	 *
-	 * @return array The decision.
+	 * @return array The decision row.
 	 */
-	private function policyDecision(array $object, ImportRun $run, array $candidates): array {
-		$decision = ConflictPolicy::decide(policy: (string)$run->preview->getPolicy(), candidates: $candidates);
-
+	private function decisionRow(array $decision, array $object): array {
 		return [
 			'decision' => $decision['decision'],
 			'reason' => $decision['reason'],
 			'targetUuid' => $decision['targetUuid'],
-			'candidates' => $candidates,
+			'candidates' => $decision['candidates'],
 			'payload' => ImportRowPayload::withTargetId(object: $object, decision: $decision),
 		];
-	}//end policyDecision()
+	}//end decisionRow()
 
 	/**
 	 * The objects a row matches: on its provenance under the reserved key, else on the declared key.
