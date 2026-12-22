@@ -109,15 +109,27 @@ trait BreakGlassTakeSteps {
 		$this->trail->createAuditTrailEntry(
 			object: $ask->object,
 			action: self::USED_ACTION,
-			context: [
-				'grantee' => $take->grantee,
-				'verb' => $ask->verb,
-				'takenAt' => BreakGlassTake::moment(timestamp: $take->takenAt),
-				'until' => BreakGlassTake::moment(timestamp: $take->until),
-			],
+			context: $this->useContext(ask: $ask, take: $take),
 			actorId: $take->grantee
 		);
 	}//end recordUse()
+
+	/**
+	 * The context a recorded use carries: who, which verb, and the take's window.
+	 *
+	 * @param BreakGlassAsk  $ask  The record and the verb used.
+	 * @param BreakGlassTake $take The take relied on.
+	 *
+	 * @return array<string, mixed> The context.
+	 */
+	private function useContext(BreakGlassAsk $ask, BreakGlassTake $take): array {
+		return [
+			'grantee' => $take->grantee,
+			'verb' => $ask->verb,
+			'takenAt' => BreakGlassTake::moment(timestamp: $take->takenAt),
+			'until' => BreakGlassTake::moment(timestamp: $take->until),
+		];
+	}//end useContext()
 
 	/**
 	 * The administered limit on one run, in seconds; null when none is administered or it is malformed.
@@ -149,13 +161,7 @@ trait BreakGlassTakeSteps {
 	private function announce(BreakGlassDeclaration $declaration, array $subject): void {
 		foreach ($this->recipients(declaration: $declaration, grantee: (string)$subject['grantee']) as $recipient) {
 			try {
-				$notification = $this->people->notifications->createNotification();
-				$notification->setApp(AppIdentity::APP_ID);
-				$notification->setUser($recipient);
-				$notification->setDateTime(new DateTime('@' . $this->runtime->clock->getTime()));
-				$notification->setObject('object', $subject['objectUuid']);
-				$notification->setSubject(self::NOTIFICATION_SUBJECT, $subject);
-				$this->people->notifications->notify($notification);
+				$this->tell(recipient: $recipient, subject: $subject);
 			} catch (Throwable $e) {
 				$this->runtime->logger->warning(
 					message: '[BreakGlassService] Could not tell a recipient about emergency access',
@@ -164,6 +170,24 @@ trait BreakGlassTakeSteps {
 			}//end try
 		}//end foreach
 	}//end announce()
+
+	/**
+	 * Send one recipient the notice of a take.
+	 *
+	 * @param string               $recipient The recipient's uid.
+	 * @param array<string, mixed> $subject   The notice's subject parameters.
+	 *
+	 * @return void
+	 */
+	private function tell(string $recipient, array $subject): void {
+		$notification = $this->people->notifications->createNotification();
+		$notification->setApp(AppIdentity::APP_ID);
+		$notification->setUser($recipient);
+		$notification->setDateTime(new DateTime('@' . $this->runtime->clock->getTime()));
+		$notification->setObject('object', $subject['objectUuid']);
+		$notification->setSubject(self::NOTIFICATION_SUBJECT, $subject);
+		$this->people->notifications->notify($notification);
+	}//end tell()
 
 	/**
 	 * The subject parameters of the notice a take sends: the record and the take.
@@ -198,20 +222,30 @@ trait BreakGlassTakeSteps {
 	private function recipients(BreakGlassDeclaration $declaration, string $grantee): array {
 		$recipients = $declaration->notifyUsers;
 		foreach ($declaration->notifyGroups as $groupId) {
-			$group = $this->people->groupManager->get($groupId);
-			if ($group === null) {
-				$this->runtime->logger->warning(
-					message: '[BreakGlassService] A declared recipient group does not exist',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'group' => $groupId, 'grantee' => $grantee]
-				);
-				continue;
-			}
-
-			foreach ($group->getUsers() as $member) {
-				$recipients[] = $member->getUID();
-			}
+			$recipients = array_merge($recipients, $this->groupMembers(groupId: $groupId, grantee: $grantee));
 		}
 
 		return array_values(array_unique($recipients));
 	}//end recipients()
+
+	/**
+	 * The uids of one declared group's members; none, with a warning, when the group does not exist.
+	 *
+	 * @param string $groupId The group id.
+	 * @param string $grantee Who took the access, for the log.
+	 *
+	 * @return array<int, string> The uids.
+	 */
+	private function groupMembers(string $groupId, string $grantee): array {
+		$group = $this->people->groupManager->get($groupId);
+		if ($group === null) {
+			$this->runtime->logger->warning(
+				message: '[BreakGlassService] A declared recipient group does not exist',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'group' => $groupId, 'grantee' => $grantee]
+			);
+			return [];
+		}
+
+		return array_map(static fn ($member) => $member->getUID(), $group->getUsers());
+	}//end groupMembers()
 }//end trait

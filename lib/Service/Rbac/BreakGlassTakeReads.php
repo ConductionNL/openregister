@@ -55,15 +55,7 @@ trait BreakGlassTakeReads {
 			return [];
 		}
 
-		$takes = [];
-		foreach ($rows as $row) {
-			$take = $this->takeOf(row: $row);
-			if ($take !== null) {
-				$takes[] = $take;
-			}
-		}
-
-		return $takes;
+		return array_values(array_filter(array_map(fn ($row) => $this->takeOf(row: $row), $rows)));
 	}//end takesOn()
 
 	/**
