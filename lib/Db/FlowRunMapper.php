@@ -24,9 +24,10 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use InvalidArgumentException;
-use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
 use OCA\OpenRegister\Db\FlowRun\FlowRunTerminalItems;
 use OCA\OpenRegister\Db\FlowRun\FlowRunTerminalPlaceItems;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\FlowRunEnding;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\IResult;
@@ -116,7 +117,8 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 		$updated = (new FlowRunTerminalItems())->returned(original: $entity, written: $written);
 
 		if ($this->entityEvents !== null && $updated->isTerminal() === true) {
-			$this->entityEvents->flowRunTerminal(runUuid: (string)$updated->getUuid(), status: (string)$updated->getStatus());
+			$ending = new FlowRunEnding(runUuid: (string)$updated->getUuid(), status: (string)$updated->getStatus());
+			$this->entityEvents->flowRunTerminal(ending: $ending->withFailedWrites(count: $updated->failedWrites()));
 		}
 
 		return $updated;

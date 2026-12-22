@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\Flow\FlowFieldPath;
 
 /**
  * Static readers over a webhook trigger's config, shared by the node's validation and the controller.
@@ -172,16 +173,11 @@ final class WebhookTriggerOptions {
 	 * @return string
 	 */
 	private static function scalarAt(mixed $body, string $path): string {
-		$value = $body;
-		foreach (explode('.', $path) as $segment) {
-			if (is_array($value) === false || array_key_exists($segment, $value) === false) {
-				return '';
-			}
-
-			$value = $value[$segment];
+		if (is_array($body) === false) {
+			return '';
 		}
 
-		return self::idText(value: $value);
+		return self::idText(value: FlowFieldPath::read(json: $body, path: $path));
 	}//end scalarAt()
 
 	/**

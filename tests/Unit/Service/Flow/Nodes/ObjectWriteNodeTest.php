@@ -1734,6 +1734,8 @@ class ObjectWriteNodeTest extends TestCase {
 				'compare',
 				'lifecycle',
 				'itemOutcomes',
+				// Transient transition inputs the lifecycle actions read; never stored.
+				'inputs',
 			],
 			$this->node->configKeys()
 		);

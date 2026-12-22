@@ -49,6 +49,8 @@ final class ObjectNoteWriteOutcome {
 		'present'   => FlowWriteOutcomes::UNCHANGED,
 		'ambiguous' => FlowWriteOutcomes::SKIPPED,
 		'unmatched' => FlowWriteOutcomes::SKIPPED,
+		'deleted'   => FlowWriteOutcomes::DELETED,
+		'absent'    => FlowWriteOutcomes::SKIPPED,
 		'failed'    => FlowWriteOutcomes::FAILED,
 	];
 

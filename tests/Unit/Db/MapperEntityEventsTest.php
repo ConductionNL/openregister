@@ -270,7 +270,7 @@ final class MapperEntityEventsTest extends TestCase {
 		$this->assertStringContainsString('"_itemCount":{"run":"run-4","count":20}', $written);
 		$this->assertSame($run, $returned);
 		$this->assertCount(20, $returned->getItems(), 'the caller keeps every item');
-		$this->assertSame([['FlowRunTerminalEvent', ['runUuid' => 'run-4', 'status' => 'completed']]], $this->events);
+		$this->assertSame([['FlowRunTerminalEvent', ['failedWrites' => 0, 'runUuid' => 'run-4', 'status' => 'completed']]], $this->events);
 	}
 
 	public function testFlowRunMapperAnnouncesATerminalRunOnly(): void {
@@ -282,8 +282,8 @@ final class MapperEntityEventsTest extends TestCase {
 
 		$this->assertSame(
 			[
-				['FlowRunTerminalEvent', ['runUuid' => 'run-1', 'status' => 'completed']],
-				['FlowRunTerminalEvent', ['runUuid' => 'run-3', 'status' => 'failed']],
+				['FlowRunTerminalEvent', ['failedWrites' => 0, 'runUuid' => 'run-1', 'status' => 'completed']],
+				['FlowRunTerminalEvent', ['failedWrites' => 0, 'runUuid' => 'run-3', 'status' => 'failed']],
 			],
 			$this->events
 		);

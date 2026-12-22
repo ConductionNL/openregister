@@ -611,7 +611,7 @@ unless `"permanent": true`. `bulk: true` writes a whole page in one call
 each item. Keys: `uuid`, `message`, `visibility`, `externalId`, `dedupe`,
 `author`, plus the sync keys `sourceSystem`, `sourceUrl`, `sourceVersion`,
 `metadata`, `createdAt`, `authorName`, `unknownAuthor`, `sourceVisibility`,
-`visibilityMap`, `adopt`, `adoptAuthor`, `sync` and `failFast` ([Synced notes](synced-notes.md)).
+`visibilityMap`, `adopt`, `adoptAuthor`, `sync`, `deleted` and `failFast` ([Synced notes](synced-notes.md)).
 Each item leaves with `_note: {outcome, noteId}`; a note that cannot be written
 fails its item, not the run, unless `failFast` is set.
 
