@@ -132,3 +132,4 @@
 2026-12-22T15:00:32Z cc-7 start iafc-leave-and-facade
 2026-12-22T15:01:20Z cc-7 end iafc-leave-and-facade item-36 diagnosis only
 - 2026-12-22T15:01:20Z cc-7 run-end 45m reason:context-full lanes:iafc-reconcile-chunked(finished),iafc-leave-and-facade(diagnosis)
+2026-12-22T15:22:25Z cc-7 start
