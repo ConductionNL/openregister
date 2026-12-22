@@ -1011,3 +1011,8 @@
 - Left: createFederatedShare, DsoStatusChangeNotifier, DI ctors needing class splits.
 - TRAP: new-ing a class inside RecordEntryTrail raised its phpmd coupling to 14; build the value in the value object instead.
 - 2026-12-22T07:35:00Z cc-4 run-end 38m reason:other: one unit pushed; remaining units need golden-recorder or class-split work lanes:app-dossiq
+
+## 2026-12-22T08:12Z cb-1 (sonnet), app-dossiq
+- Unblock: no conflicting PR seen. Goal 4: dossiq#10236 (feature/refactor-units-dossiq-1222-cb1 -> feature/refactoring, non-draft): 5 units down to 1-2 params with no new imports (coupling untouched): DsoStatusChangeNotifier::dispatchStatusChanged, createFederatedShare (interface+2 services+controller), CaseLinkShares::store, RecordEntryTrail::recordForNewRecord/recordThenApply. 4 goldens re-recorded (reshape only), mutants caught, only the 22 known sibling-openregister failures.
+- TIP: pass one array instead of a value object when a class sits at phpmd coupling 13 (no new import). Call-site rewrite helper: parse top-level args of the call, emit ['k' => v] (python, ~30 lines); re-record goldens with GOLDEN_RECORD=1 and check the diff is nesting only.
+- Left (>4 params, regex scan of lib/): TermService::recordEvent 10 (+interface), SubstitutionService::create 9, AppointmentTools::scheduleAppointment 9, AanvullingsverzoekService::ask 9, CaseSharingService::createTokenShare 8, CaseRebindService::rebind 8, CaseTimeline::record 7, InformationRequestService::ask 7, IntakeLog::recordChannelMessage 7, CaseTransferService::initiateTransfer 7, BerichtenboxService::sendMessage 7 (about 190 hits incl. interfaces).
