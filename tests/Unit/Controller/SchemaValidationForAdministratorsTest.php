@@ -42,6 +42,10 @@ use RuntimeException;
  * `mallory` manages the schema through the `planners` group; only `root` is an administrator.
  *
  * @covers \OCA\OpenRegister\Controller\BulkController
+ * @uses \OCA\OpenRegister\Controller\Support\BulkBatchWriter
+ * @uses \OCA\OpenRegister\Controller\Support\BulkTableDeletes
+ * @uses \OCA\OpenRegister\Controller\Support\BulkRefusals
+ * @uses \OCA\OpenRegister\Controller\Support\BulkSaveResponses
  * @covers \OCA\OpenRegister\Controller\ObjectsController
  * @uses \OCA\OpenRegister\Controller\Support\BulkControllerServices
  * @uses \OCA\OpenRegister\Controller\Support\BulkPlatform
