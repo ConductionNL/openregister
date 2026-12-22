@@ -6036,9 +6036,12 @@ Controller/Support/ConfigurationSettingsControllerServices.php,,Controller,,,,,C
 Controller/Support/ConversationChange.php,,Controller,,,,,Platform
 Controller/Support/CredentialCaller.php,,Controller,,,,,Integrations
 Controller/Support/CredentialUpdateTarget.php,,Controller,,,,,Integrations
+Controller/Support/CredentialUpdates.php,,Controller,,,,,Integrations
 Controller/Support/CredentialBrokerCalls.php,,Controller,,,,,Integrations
+Controller/Support/CredentialDataWrites.php,,Controller,,,,,Integrations
 Controller/Support/CredentialDeletion.php,,Controller,,,,,Integrations
 Controller/Support/CredentialListing.php,,Controller,,,,,Integrations
+Controller/Support/CredentialMints.php,,Controller,,,,,Integrations
 Controller/Support/CredentialOrganisationGate.php,,Controller,,,,,Integrations
 Controller/Support/CredentialProviderAdmission.php,,Controller,,,,,Integrations
 Controller/Support/CredentialProviderListings.php,,Controller,,,,,Integrations
@@ -6301,6 +6304,9 @@ Service/PropertyRevealRecorder.php,,Service,,,,,Core
 Db/MagicMapper/MagicRowHydrator.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableNames.php,,Db,,,,,Core
 Controller/Support/FederatedShareReach.php,,Controller,,,,,Integrations
+Controller/Support/FederatedObjectChanges.php,,Controller,,,,,Integrations
+Controller/Support/FederatedObjectCreates.php,,Controller,,,,,Integrations
+Controller/Support/FederatedShareLookup.php,,Controller,,,,,Integrations
 Controller/Support/FederatedShareVisibility.php,,Controller,,,,,Integrations
 Db/MagicMapper/MagicBulkRowPreparer.php,,Db,,,,,Core
 Db/MagicMapper/MagicPacketSizing.php,,Db,,,,,Core

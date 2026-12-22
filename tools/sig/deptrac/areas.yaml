@@ -6396,9 +6396,13 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/CredentialControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/CredentialDataWrites[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/CredentialDeletion[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialListing[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CredentialMints[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialOauth2ControllerServices[.]php$'
         - type: directory
@@ -6422,6 +6426,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/CredentialUpdateTarget[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/CredentialUpdates[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/CredentialVault[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialsSharedWithCaller[.]php$'
@@ -6435,6 +6441,12 @@ deptrac:
           value: 'lib/Controller/Support/EndpointsControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FederatedShareReach[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FederatedObjectChanges[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FederatedObjectCreates[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FederatedShareLookup[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FederatedShareVisibility[.]php$'
         - type: directory
