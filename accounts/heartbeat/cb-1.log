@@ -92,3 +92,5 @@
 2026-12-22T05:38:48Z cb-1 end app-buildiq green:yes scenarios:none perf:0 sig:1 unit
 - 2026-12-22T05:38:48Z cb-1 run-end 17m reason:other: context budget, one refactor pushed (buildiq#2556) lanes:app-buildiq
 2026-12-22T06:37:16Z cb-1 start
+2026-12-22T06:45:02Z cb-1 end app-pipelinq green:yes scenarios:n/a perf:0 sig:3 units
+- 2026-12-22T06:45:02Z cb-1 run-end 8m reason:context-full lanes:app-pipelinq
