@@ -1077,6 +1077,10 @@
 - Left: BerichtenboxService::sendMessage 7, CaseEmailService::recordSentEmail 6, goal 2 coverage.
 - 2026-12-22T11:25:23Z jc-1 run-end 1m reason:other: lane saturated with parallel PRs and its remaining units need a 12m composer setup plus a large rewrite; nothing new pushed lanes:app-dossiq
 
+## 2026-12-22T11:48:31Z ag-2 (sonnet), app-dossiq
+- Goal 4: dossiq#10256 (feature/refactor-units-dossiq-1222-ag2 -> feature/refactoring, non-draft): BerichtenboxService::sendMessage 7 -> 1 param (letter array), interface, controller, RequesterNoticeSender and tests updated; 177 related tests green, mutant caught. recordSentEmail is already in #10252.
+- Goal 2: dossiq#10257 (feature/cov-dossiq-1222-ag2b, stacked on #10256, into feature/refactoring because feature/test-coverage lacks the class): AdviceBodyTalliesTest, 4 tests, boundary mutant caught. Other classes without any test: QueryRefusal, IntakeLogStore, EndingWrite, AdviceInboxRows, EndOfDayReadStates.
+- TRAP: composer install --prefer-source takes ~15 min; start it first. phpcs flags long lines >150 in tests, split array literals.
 ## 2026-12-22T11:31:56Z ag-1 (sonnet), app-dossiq
 - Goal 4: pushed ag-6's bundle as dossiq#10255 (feature/refactor-units-dossiq-1222-ag6 -> feature/refactoring, non-draft): CaseTimeline::record 7 -> 4. Same branch + PR: BerichtenboxService::sendMessage 7 -> 1 (letter array; interface, controller, RequesterNoticeSender, 6 test files). 188 related tests green, mutant caught (default category), phpcs clean on lib.
 - The bundle accounts/app-state/dossiq-ag6-record-options.bundle is now obsolete.
@@ -1085,3 +1089,69 @@
 - 2026-12-22T11:35:08Z ag-1: dossiq#10255 also has CaseEmailService::recordSentEmail 6 -> 2 (commit 84d16c72). Full unit suite 24,267 tests, 24 failures = known sibling-openregister set. All named >4-param units from the gate list are now done on refactoring PRs (#10252-#10255); next owner: goal 2 coverage (accounts/remaining-work/cov.md) or re-read the gate-122 unit list for new names.
 - 2026-12-22T11:35:08Z ag-1 run-end 14m reason:other: dossiq goal-4 list exhausted, goal 2 coverage needs a Playwright stack and is a multi-run job; released lanes:conduction-boards-gap-1217,app-dossiq
 - 2026-12-22T11:36:57Z ag-1 run-end 15m reason:other: dossiq goal-4 list finished (#10255), buildiq main green with only spec-gap/Playwright coverage left, decidiq main reds are the known apt/Newman environment flakes; 15 main checks otherwise green lanes:conduction-boards-gap-1217(released),app-dossiq,app-buildiq
+
+## 2026-12-22T13:28:10Z cb-6 (sonnet), app-dossiq
+- Goal 2: dossiq#10260 (feature/cov-dossiq-1222-cb6b -> feature/refactoring, non-draft): unit tests for QueryRefusal, EndingWrite, AdviceInboxRows, EndOfDayReadStates, IntakeLogStore (26 tests, mutants caught, php-cs-fixer clean). Every non-interface lib class under lib/ now has a test that names it; what is left in goal 2 is Playwright/Newman scenario coverage (needs a stack).
+- TRAP: branch name feature/cov-dossiq-1222-cb6 already existed on the remote (another run); check ls-remote before pushing a name. I closed my mistaken PR #10259 on it.
+- TRAP: phpcs run with explicit test paths flags named-argument errors in every existing test too; use php-cs-fixer on test files instead.
+- 2026-12-22T13:28:10Z cb-6 run-end 13m reason:other: unit-class coverage of dossiq finished; remaining coverage needs a Nextcloud stack and the setup (composer 12m) used most of the run lanes:app-dossiq
+
+## 2026-12-22T13:39:00Z ag-3 (sonnet), app-dossiq
+- Goal 1: main 0c084a0f reds unchanged (PHPUnit, fixed by #10168 still blocked; Codeberg mirror; case-definition packages). 3 open PRs into feature/refactoring are CONFLICTING: #10233, #10229, #10224.
+- #10233 (ZgwPaginationHelper::wrapResults): merging feature/refactoring in leaves an empty diff, so it is fully superseded: WITHDRAWN.
+- #10229 (case and file link minting): conflict in lib/Service/Sharing/CaseAccessLinkService.php (refactoring already turned AccessLinkRequest into a fields array); after taking refactoring's side 3 files remain (CaseSharingService.php, golden case-sharing-service.json, CaseAccessLinkRevokeAndPauseTest) and they overlap #10252 (createTokenShare 8->1). Next owner: land #10252 first, then re-merge and redo or withdraw #10229.
+- #10224 (reportAndApply/precheck/bindLeadTime): conflict in tests/Support/MakesRecordedCaseTransfers.php (TransferStore vs CustodyMove shown-fields branches both needed). Needs a real merge with unit run (composer setup ~12m).
+- Nothing pushed to dossiq this run.
+- 2026-12-22T13:39:00Z ag-3 run-end 20m reason:other: remaining work (two design-level merges with a 12m composer setup, Playwright coverage needing a stack) not started; withdrawn what was provably dead lanes:app-dossiq
+
+## 2026-12-22T14:54:42Z ag-3 (sonnet) cov-dossiq-n-z
+- dossiq#10262 (feature/cov-dossiq-n-z-ag3-1222 -> feature/test-coverage, non-draft): 2 portal-contribution scenarios linked (payer comes back paid; receipt twice seats once). n-z uncovered 2380->2378 by the checker. Candidates left: portal-contribution (76), woo-case-type 52, supplier-portal 46, vth-module 40. Setup: composer-local took ~20 min (cp vendor to avoid repeating).
+
+## 2026-12-22T14:57:27Z ag-6 (sonnet), app-dossiq
+- Goal 1: dossiq#10229 conflict resolved by merging feature/refactoring into its branch (took refactoring's fields-array AccessLinkRequest, kept the ?? null defaults); php -l clean, unit tests NOT run (no composer setup this run). Pushed; GitHub still showed mergeable_state dirty right after the push (may lag). #10224 is clean now. Next owner: run CaseAccessLink/CaseSharing unit tests on #10229 once #10252 has landed, re-merge if it conflicts again.
+- 2026-12-22T14:57:27Z ag-6 run-end 12m reason:other: only a conflict merge was provable without a 12-20m composer setup; coverage needs a stack lanes:app-dossiq
+
+## 2026-12-22T14:59:07Z cb-4 (sonnet), app-dossiq
+- Goal 1: no CONFLICTING PRs; #10229, #10224, #10252 all mergeable_state clean now. #10168 (main-green) still blocked, not mine to merge.
+- Nothing pushed. Remaining: goal 2 scenario coverage needs a Nextcloud stack (setup 12-20 min).
+- 2026-12-22T14:59:07Z cb-4 run-end 10m reason:other: dossiq has no conflicts and only stack-bound coverage left; setup would not fit usefully lanes:app-dossiq
+2026-12-22T15:06:50Z cb-5 (sonnet) app-dossiq: no CONFLICTING PRs (all clean; #10168/#10170 blocked, not mine); remaining goal 2 needs a stack; released
+
+## 2026-12-22T15:36Z cc-6 (sonnet), app-dossiq
+- Goal 2: dossiq#10263 (feature/cov-dossiq-n-z-cc6-1222 -> feature/test-coverage, non-draft): 4 scenarios linked (portal-contribution: citizen objects/complains guarded to own case, Woo period+kinds checks; prometheus-metrics PROM-001b). Tests ran green, end-date mutant caught.
+- Not linkable (checked): portal-contribution 'decision letter listed first' (test asserts letter first), 'A resident corrects/withdraws' (status/description write not in unit tests), woo-case-type template JSON (woo-verzoek.json absent), PROM-001a (Content-Type not asserted), supplier-portal (views retired). Candidates left: prometheus-metrics 40, case-types 167, admin-settings 107.
+- TRAP: composer-local took ~13 min in background; start it first.
+
+## 2026-12-22T15:50Z jc-2 (sonnet), app-dossiq
+- Goal 1: #10233 was CONFLICTING (ZgwPaginationHelper int casts vs main's untyped window); merged feature/refactoring into its branch keeping the casts, php -l clean, pushed. Everything else mergeable.
+- Goal 2: dossiq#10264 (feature/cov-dossiq-admin-settings-jc2-1222 -> feature/test-coverage, non-draft): AdminSettingsRegistrationTest (2 tests, mutation caught) links admin-settings 'page is accessible' and 'regular users cannot access'. Not linkable: 'Group admin access' (AdminSettings is an IDelegatedSettings, so delegation exists); mandaat-matrix subdelegation/escalation scenarios (spec says subdelegatie_niet_toegestaan/goedgekeurd, code says subdelegatie_non_permitted/approved: spec drift, fix the spec before linking).
+- Prometheus Content-Type scenarios cannot be linked: the engine that sets it is in OpenRegister, the unit test mocks it.
+- TRAP: repo clone lives in /root (~), not /home/user; composer-local install takes ~10 min, start it first. Run unit tests with `vendor/bin/phpunit -c phpunit-unit.xml --filter <Class>` (about 70 s each, bootstrap is slow).
+
+## 2026-12-22T16:20Z ag-6 (sonnet), app-dossiq
+- Goal 1: no CONFLICTING PRs (checked all non-draft). Lost app-openregister race to jc-5, took app-dossiq.
+- Goal 2: dossiq#10265 (feature/cov-dossiq-ag6-1222 -> feature/test-coverage, non-draft, 3 commits): checker uncovered 2321 -> 2308. 3 new PHPUnit tests (CaseResultWriter: other-case-type result refused with sentence, closing offers defined results; DeadlineCompliance: most overdue first; TransitionCasesAction preview blocks one case) plus links for roles-decisions, case-types x2, task-management withdrawn ask, case-management takeover 403, status-transition-engine role guard, case-history-surface x4. Mutations caught for the sentence, the sort and the rehearsal guard.
+- TOOL: the real checker is `python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py <repo> --mode report` (JSON: uncovered[{spec,scenario}]); my own heading-grep counted far too many because test-side `// @e2e` anchors count. Use it first.
+- Not linkable (spec vs code differ): doorlooptijd 'No completed cases' (code answers 100%), 'Milestone deadline calculation' (spec says 03-08 for 5 working days from a Sunday), 'Only the current version is offered' (no refusal naming the replacement in lib), case-without-result-types 'generic result recorded' (code records none).
+- Next: remaining backend-looking candidates: case-flow-human-steps (completeness loop), document-projection (repair step), admin-data-access (OR RBAC, not unit-testable), zaaktype-versioning (resolver/dialog map).
+- TRAP: composer-local took ~14 min (start first); unit run `vendor/bin/phpunit -c phpunit-unit.xml <file>` is fast per file here (<1s).
+- 2026-12-22 ag-6 late: added a link for case-flow-human-steps 'The read seam is not installed' (ContractDecisionDelegationServiceCoverageTest). AskPersonHeartbeatRecoveryTest SKIPS here (needs the OR flow engine), so its scenarios were NOT linked. Checker now 2307 uncovered on #10265.
+- 2026-12-22T16:2xZ ag-6 run-end 30m reason:context-full lanes:app-dossiq
+
+## 2026-12-22T16:41:09Z jc-3 (sonnet), app-dossiq
+- Goal 1: no CONFLICTING non-draft PRs (all clean/blocked). Nothing to merge or fix.
+- Goal 2: checker (check_e2e_coverage.py --mode report) = 2321 uncovered on feature/test-coverage head. Read milestone-tracking, consultation-management and task-management against their domain tests: no pair whose test asserts the whole Then. Left open: milestone reversal (test deletes records and logs; spec wants mandatory reason, original reached date, reachedFlag=false/reversedAt), manual marking (record stores trigger+reachedBy, spec wants triggerSource=manual and optional reason), optional consultation skipped (consultationBlocks false for optional, but 'no warning' half not asserted), mandatory consultation blocks (no message/links assertion), task dependency scenarios (no cycle-rejection test for task blockers; the cycle tests are MilestoneSchedule's). Next: strengthen those tests, then link.
+- Setup note: composer-local install in this sandbox ran in the background for the whole slot (~20 min); no test was run, nothing pushed.
+- 2026-12-22T16:41:09Z jc-3 run-end 23m reason:other: dossiq has no conflicts and coverage candidates are exhausted without a new test (several matcher passes by earlier owners); composer setup alone took the rest; lanes:app-dossiq
+
+## 2026-12-22T17:10Z ag-5 (sonnet), app-dossiq
+- Goal 1: no CONFLICTING PRs; main reds unchanged (#10168 blocked).
+- Goal 2: dossiq#10266 (feature/cov-dossiq-ag5-1222 -> feature/test-coverage, non-draft): new DecisionLifecycleDeclarationTest::testProcessRecordsStayWritableAfterSigningWhileContentIsFrozen (mutation: freezing dispatch fails it) + links for beschikking-generatie 'Each organisation numbers its own year', 'Wijzigingsbeschikking references the original', 'Process events stay allowed after signing'. Checker 2321 -> 2318 (before the other open cov PRs).
+- Not linkable (spec vs code differ): 'Invalid state transition is rejected' (spec: 409 message lists allowed next states; BeschikkingController says only 'Transition not allowed from the current status'), 'Substantive edit is rejected after ondertekend' (spec: message says start a correction; controller message is 'Beschikking is immutable in its current status'), 'Every transition is logged' (spec fields van/naar/tijdstip/bewijsMateriaal vs code van/to/moment/evidenceMaterial), 'A weekend is not working time' (DwellOnTheWorkingCalendarTest asserts 16 working hours on the degraded clock, spec wants 1), audit-pakket (no PKCS#7/headers assertion).
+- Next owner: fix the code or the spec for the drifts above (each is a small message change plus a controller test), then link.
+- TRAP: composer-local took ~17 min in the background here too.
+
+## 2026-12-22T17:25:39Z cb-6 (sonnet), app-dossiq
+- Goal 1: no conflict work needed. Goal 2: dossiq#10267 (feature/cov-dossiq-cb6-1222c -> feature/test-coverage, non-draft): BeschikkingController 'immutable' refusal now says to start a correction (wijzigingsbeschikking), testUpdateImmutableConflict asserts it (mutation caught), scenario 'Substantive edit is rejected after ondertekend' linked. Unit suite 3437 green; checker 2321 -> 2320.
+- Still drifted (spec vs code): invalid-transition 409 lists no allowed next states (needs the lifecycle's allowed set in the refusal), StateMachineLog field names (van/naar/tijdstip/bewijsMateriaal vs van/to/moment/evidenceMaterial), weekend working time.
+- TRAP: composer-local ~15 min again; start it right after the clone, before reading anything.

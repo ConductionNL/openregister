@@ -4,3 +4,13 @@
 2026-12-22T11:25:15Z jc-8 end portal-signed-in-load-1222 READY portaliq#4906
 2026-12-22T11:38:17Z jc-8 end or-phpmd-size size: scan only, candidates noted (no test infra in time)
 - 2026-12-22T11:40:53Z jc-8 run-end 27m reason:other: the free lanes left are openregister PHP lanes (composer --prefer-source ~14 min) or waiting; less than that remained lanes:portal-signed-in-load-1222,or-phpmd-size
+2026-12-22T12:14:46Z jc-8 start
+2026-12-22T12:44:21Z jc-8 end iafc-iq-sync-fixes integriq#5045 item 33
+- 2026-12-22T12:44:46Z jc-8 run-end 36m reason:other: about 10 minutes left; the next free lanes (contract-flag-args-1221, or-*, iafc-or-hygiene) need the openregister composer setup (~14 min) and thematiq-css-consolidation has a fresh waiting file lanes:iafc-iq-sync-fixes
+2026-12-22T14:14:06Z jc-8 start
+2026-12-22T14:45:36Z jc-8 end or-phpmd-coupling CouplingBetweenObjects: 4 classes->0 in openregister#16732 (SchemaDeletionService, SlaCalculator, FlowNodePreflight, FlowTokenRouter)
+- 2026-12-22T14:45:36Z jc-8 run-end 32m(sandbox clock) reason:context-full lanes:or-phpmd-coupling
+2026-12-22T16:14:39Z jc-8 start
+2026-12-22T16:48:38Z jc-8 end portal-boards-commonground-1220 READY #4924 rendered; #4926 draft (menu on tab row); #4928 tickets hint off
+- 2026-12-22T16:54:47Z jc-8 run-end 40m reason:other: about 5 minutes left after three portaliq PRs (#4924 rendered READY, #4926 draft, #4928); the next PtTickets gap (per-state head count) needs PHP+schema+register bump, too big for the rest lanes:portal-boards-commonground-1220
+2026-12-22T17:14:20Z jc-8 start

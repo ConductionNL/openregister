@@ -48,3 +48,22 @@
 2026-12-18T16:38:25Z jc-7 end env-portal-client-accounts-ui FINISHED e2e green, READY pipelinq#5354
 2026-12-18T16:41:04Z jc-7 end main-green-pipelinq pipelinq#5356 psalm+schema-l10n reds fixed
 2026-12-18T16:41:04Z jc-7 end-run: merge-b portaliq#4695 conflict VERIFIED; env-portal-client-accounts-ui FINISHED (e2e green, READY pipelinq#5354); main-green-pipelinq #5356
+2026-12-22T12:07:16Z jc-7 start
+2026-12-22T12:40:49Z jc-7 end jira-data-completeness-1220 openregister#16492 unit splits done, READY queued
+2026-12-22T12:44:16Z jc-7 end launchpad-flaky-specs-1222 #4608 becdb2c5 miniature renderer pre-load; other specs left
+- 2026-12-22T12:44:16Z jc-7 run-end 41m reason:other: two lanes worked to a push (openregister#16492 READY queued, launchpad#4608 milestone); about 4 min left is too little for another spec fix plus a loaded verification run lanes:jira-data-completeness-1220,launchpad-flaky-specs-1222
+2026-12-22T13:06:14Z jc-7 start
+2026-12-22T13:35:49Z jc-7 end or-phpmd-coupling CouplingBetweenObjects: 5->0 on touched, openregister#16721 READY
+2026-12-22T13:39:24Z jc-7 end or-phpmd-static check only: StaticAccess 0, BooleanArgumentFlag 35 all Kernel contracts -> waiting on contract-flag-args-1221
+- 2026-12-22T13:39:24Z jc-7 run-end 34m reason:other: or-phpmd-coupling worked to a non-draft PR (openregister#16721, five CBO-13 classes, 3 pushes); or-phpmd-static had nothing left outside contract-flag-args-1221 (waiting file); the remaining CBO classes need ctor/interface redesigns (SchemaDeletionService, SurveyInviteNode, ScopedPropertyGovernance) and another push to #16721 would restart its CI, so no new milestone fits the ~10 min left lanes:or-phpmd-coupling,or-phpmd-static
+2026-12-22T14:06:49Z jc-7 start
+2026-12-22T14:23:39Z jc-7 end iafc-merge-train fixed TypedProperty main red on #16723, merged main into #16664
+2026-12-22T14:29:17Z jc-7 end iafc-or-hygiene D1 draft #16730, D2-4 checked
+2026-12-22T14:30:41Z jc-7 end iafc-or-hygiene D gap plan written
+- 2026-12-22T14:30:41Z jc-7 run-end 24m reason:other: left the D-gap listener unbuilt (8+ files across two areas, too big for the rest of the run, plan written down); every other free opus lane above perf was leased lanes:iafc-merge-train,iafc-or-hygiene
+2026-12-22T15:06:36Z jc-7 start
+2026-12-22T15:30:24Z jc-7 end iafc-tempo-reconcile-paged humaniq#1683 + integriq#5056 open
+2026-12-22T15:37:23Z jc-7 end cov-integriq-n-z scenarios:595->588
+- 2026-12-22T15:37:23Z jc-7 run-end 30m reason:other: two lanes done (tempo-reconcile paged: humaniq#1683 + integriq#5056; cov-integriq-n-z: integriq#5058); lost the launchpad-budget-red lease race to cb-8; the free lanes left (or-phpmd-*, boards-gap, perf-*) each need a 10-15 min stack/composer setup that would not fit the remaining minutes lanes:iafc-tempo-reconcile-paged,cov-integriq-n-z
+2026-12-22T17:06:40Z jc-7 start
+2026-12-22T17:09:17Z jc-7 end iafc-merge-train no merges, all waiting on CI

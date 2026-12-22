@@ -120,3 +120,22 @@
 2026-12-22T10:55:53Z cc-7 end jira-data-completeness-1220 #16492 modularity+version fixed, unit splits left
 - 2026-12-22T10:55:53Z cc-7 run-end 33m reason:goal-done-next-app-taken (second lane advanced; run time used) lanes:or-schema-sources-l8,jira-data-completeness-1220
 2026-12-22T11:22:00Z cc-7 start
+2026-12-22T11:58:55Z cc-7 end or-phpmd-coupling CouplingBetweenObjects: OrganisationObjectSourceProvider 15->12 openregister#16701 (draft)
+- 2026-12-22T11:58:55Z cc-7 run-end 72m reason:goal-done lanes:iafc-ncvue-release(recheck,waiting),or-phpmd-coupling
+2026-12-22T13:22:09Z cc-7 start
+2026-12-22T13:36:49Z cc-7 end or-phpmd-size TooManyMethods/TooManyPublicMethods: 2->0 on touched (ObjectIndexMapper, WatcherMapper) openregister#16722
+2026-12-22T13:38:33Z cc-7 end iafc-or-hygiene recon only: B-37 needs a design call (Kernel edge), B-38 scoped (28 lib sites)
+2026-12-22T13:46:22Z cc-7 end perf-grant-probe-1222 draft #16726
+- 2026-12-22T13:46:45Z cc-7 run-end 24m reason:other: context large after three openregister lanes; the free lanes left (portal-boards-conduction-1220 #4916, or-phpmd-*) need a signed-in render stack or a multi-file interface split that does not fit the remaining minutes lanes:or-phpmd-size(openregister#16722 non-draft: ObjectIndexMapper TMM, WatcherMapper TPM),iafc-or-hygiene(recon B-37/B-38),perf-grant-probe-1222(openregister#16726 draft, DONE),rechecks:hub-keepiq-passwork-finish-1219,integriq-jira-tempo-sync-1220,hub-github-dossiq-twoway-sync-1219,portal-signed-in-load-1222
+2026-12-22T14:22:29Z cc-7 start
+2026-12-22T15:00:07Z cc-7 end iafc-reconcile-chunked PRs OR#16737 + iq#5053, finished
+2026-12-22T15:00:32Z cc-7 start iafc-leave-and-facade
+2026-12-22T15:01:20Z cc-7 end iafc-leave-and-facade item-36 diagnosis only
+- 2026-12-22T15:01:20Z cc-7 run-end 45m reason:context-full lanes:iafc-reconcile-chunked(finished),iafc-leave-and-facade(diagnosis)
+2026-12-22T15:22:25Z cc-7 start
+2026-12-22T15:51:09Z cc-7 end portal-boards-conduction-1220 READY portaliq#4916 (0.233.0, rendered)
+- 2026-12-22T15:51:09Z cc-7 run-end 37m reason:other: one lane done with 8 minutes left, too short for another stack lane lanes:portal-boards-conduction-1220
+2026-12-22T16:22:32Z cc-7 start
+2026-12-22T16:43:00Z cc-7 end or-phpmd-size-2 TooManyPublicMethods: SyncRecordMapper 11->0, SourceMapper 11->0 (openregister#16747)
+- 2026-12-22T16:43:00Z cc-7 run-end 21m(sandbox clock) reason:context-full lanes:or-phpmd-size-2
+2026-12-22T17:23:55Z cc-7 start

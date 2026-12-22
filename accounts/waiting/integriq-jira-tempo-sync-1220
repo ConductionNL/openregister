@@ -1,1 +1,1 @@
-2026-12-22T11:26:40Z waits on cloud proof (3.4d-5, 3.4g) and the flow rewrite of the receivers (integrations-as-flow-configuration WP6/7); nothing buildable locally
+2026-12-22T16:08:24Z jc-7: only cloud proofs 3.4g/3.4d-5 left (need cloud.conduction.nl + Ruben's cloud test); rest moved to integriq-jira-sync-on-flows-1221

@@ -115,3 +115,27 @@
 - 2026-12-22T10:53:56Z cb-7 run-end 35m reason:other: ~45 min reached after two lanes; another lane would not fit the run lanes:mail-to-ticket-links-1222,iafc-or-hygiene
 - 2026-12-22T10:54:50Z cb-7 run-end 36m reason:other: two lanes done (pipelinq#5488, openregister#16691); free lanes left are board/stack lanes (portal-boards-*, portal-signed-in-load) needing a local NC render that cannot finish in the ~8 min left; the 10:53 run-end line above undercounted lanes:mail-to-ticket-links-1222,iafc-or-hygiene
 2026-12-22T11:19:19Z cb-7 start
+2026-12-22T11:54:30Z cb-7 end portal-boards-conduction-1220 stackiq#2939 workspace-demo#365 pipelinq#5490 portaliq#4911 READY
+- 2026-12-22T11:54:44Z cb-7 run-end 36m reason:other: lane portal-boards-conduction-1220 gave 4 ready PRs (stackiq#2939, workspace-demo#365, pipelinq#5490, portaliq#4911); the free lanes left (or-phpmd-size, jira-data-completeness-1220) each need a ~10 min dependency install before any work, which does not fit the ~9 min left; the rest are leased or waiting lanes:portal-boards-conduction-1220
+2026-12-22T12:20:42Z cb-7 start
+2026-12-22T13:10:27Z cb-7 end zuiddrecht-tenant-seed-1222 READY workspace-demo#366
+- 2026-12-22T13:10:27Z cb-7 run-end 49m reason:other: lane finished at 49m, too little time left for another lane lanes:zuiddrecht-tenant-seed-1222
+2026-12-22T13:19:10Z cb-7 start
+2026-12-22T14:03:38Z cb-7 end portal-boards-commonground-1220 portaliq#4917 READY (PtInvoices rows/lines/open column/bold columns/head ground)
+- 2026-12-22T14:03:45Z cb-7 run-end 45m reason:other: one lane worked to 45m (portaliq#4917, 2 commits), too little left for another lane lanes:portal-boards-commonground-1220
+2026-12-22T14:19:59Z cb-7 start
+2026-12-22T14:47:27Z cb-7 end iafc-readonly-schema-guard integriq#5052 READY (guard survives lagging schema, import refuses, setup check, register:import)
+2026-12-22T14:47:46Z cb-7 start iafc-import-keeps-states
+2026-12-22T14:49:24Z cb-7 end iafc-import-keeps-states OR#16508 main merged; humaniq#1681 draft (no invented approval); repair next
+- 2026-12-22T14:49:24Z cb-7 run-end 29m reason:other: second lane advanced to a draft at ~29m, too little left to install humaniq deps and build the repair lanes:iafc-readonly-schema-guard,iafc-import-keeps-states
+2026-12-22T14:49:42Z cb-7 resume iafc-import-keeps-states (previous run-end line was premature: 29m)
+2026-12-22T14:57:31Z cb-7 end iafc-import-keeps-states humaniq#1681 complete (repair added), OR#16508 updated, both READY
+2026-12-22T14:57:58Z cb-7 start iafc-eboekhouden-followups
+2026-12-22T14:59:06Z cb-7 end iafc-eboekhouden-followups integriq#5055 draft (items 3,4 done; 1,2 next)
+- 2026-12-22T14:59:06Z cb-7 run-end 39m reason:other: three lanes worked to 39m (two done, one half), not enough left to start the CallLog plumbing (item 1) lanes:iafc-readonly-schema-guard,iafc-import-keeps-states,iafc-eboekhouden-followups
+2026-12-22T14:59:14Z cb-7 resume iafc-eboekhouden-followups (previous run-end premature)
+2026-12-22T15:00:55Z cb-7 end iafc-eboekhouden-followups integriq#5055 draft (items 2,3,4 done; item 1 next)
+- 2026-12-22T15:00:55Z cb-7 run-end 41m reason:other: three lanes (two done, one at 3 of 4 items) to 41m; the earlier run-end lines this run were premature lanes:iafc-readonly-schema-guard,iafc-import-keeps-states,iafc-eboekhouden-followups
+2026-12-22T17:19:08Z cb-7 start
+2026-12-22T17:19:55Z cb-7 end conduction-boards-gap-1217 parked with waiting file (image rebuild)
+2026-12-22T17:21:26Z cb-7 openregister#16752 twig+phpseclib advisory lock bump (from jc-2 14:42Z queue NOTE)

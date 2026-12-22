@@ -604,3 +604,12 @@ weather-card-location-1222	1	app-lanes/prompts/weather-card-location-1222.md	LAN
 component-independence	25	app-lanes/prompts/component-independence.md	LANE=component-independence	opus
 or-dependabot-alerts-1222	10	app-lanes/prompts/or-dependabot-alerts-1222.md	LANE=or-dependabot-alerts-1222 REPO=openregister	any
 humaniq-dedupe-precise	0	app-lanes/prompts/humaniq-dedupe-precise.md	LANE=humaniq-dedupe-precise	opus
+zuiddrecht-tenant-seed-1222	1	app-lanes/prompts/zuiddrecht-tenant-seed-1222.md	LANE=zuiddrecht-tenant-seed-1222 REPO=workspace-demo	opus
+iafc-readonly-schema-guard	0	app-lanes/prompts/iafc-readonly-schema-guard.md	LANE=iafc-readonly-schema-guard	opus
+iafc-reconcile-chunked	0	app-lanes/prompts/iafc-reconcile-chunked.md	LANE=iafc-reconcile-chunked	opus
+iafc-import-keeps-states	0	app-lanes/prompts/iafc-import-keeps-states.md	LANE=iafc-import-keeps-states	opus
+shillinq-accounting-source-import	0	app-lanes/prompts/shillinq-accounting-source-import.md	LANE=shillinq-accounting-source-import	opus
+iafc-eboekhouden-followups	0	app-lanes/prompts/iafc-eboekhouden-followups.md	LANE=iafc-eboekhouden-followups	opus
+iafc-leave-and-facade	0	app-lanes/prompts/iafc-leave-and-facade.md	LANE=iafc-leave-and-facade	opus
+iafc-tempo-reconcile-paged	0	app-lanes/prompts/iafc-tempo-reconcile-paged.md	LANE=iafc-tempo-reconcile-paged	opus
+or-dependabot-parse5-1222	10	app-lanes/prompts/or-dependabot-parse5-1222.md	LANE=or-dependabot-parse5-1222 REPO=openregister	any

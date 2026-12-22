@@ -502,3 +502,29 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - pos-receipt-engine has 23 unannotated scenarios, but ReceiptScenarioTest etc. already exist (linked by @spec to requirements, not @e2e): next owner can map scenario -> existing test and add the '@e2e exclude covered by' line after a green run.
 - TIP: tests/bootstrap-unit.php needs vendor/autoload.php, so plain phpunit needs composer first (composer-cloud.sh). Do this setup FIRST, before analysis.
 - 2026-12-22T10:46:03Z cc-1 run-end 33m reason:other: pipelinq phpunit needs a composer install I started too late, no verified test to push; notes saved lanes:conduction-boards-gap-1217,perf-dossiq,cov-decidiq-n-z,cov-pipelinq-n-z
+
+## 2026-12-22T11:44:48Z ag-4 (sonnet, app-pipelinq) goal 1 + goal 4
+- Goal 1: main green, no conflicting PRs (5487/5486 clean).
+- Goal 4: pipelinq#5491 (feature/refactor-pipelinq-ag4-1222 -> feature/refactoring, non-draft): MirroredCallReader::openCalls split (callOf); Calls tests 54 OK, mutation caught, phpcs/phpmd/psalm clean.
+- Left: run the gate-122 ratchet for the remaining units; coverage scenarios as listed by cc-1/cb-7.
+
+## 2026-12-22T12:54:42Z ag-5 (sonnet, app-pipelinq) goal 1 + goal 4
+- Goal 1: main CI pending, no conflicting PRs. Goal 4: pipelinq#5493 (feature/refactor-pipelinq-ag5-1222 -> feature/refactoring, non-draft): PartyRelationshipReader::fromEitherSide, RelevanceScorer::fieldsFor, SegmentQueryCompiler::leaf split; 509 unit tests OK, mutation caught, ratchet 0 findings.
+- Left (lizard): WebChatService::send/start, ZgwApiClient::send/translateTransportError, MailTransportService::loadOne/loadDefaultTransport/sendOneDelivery, AcClient::buildScopeMap, SitemapWatchReader::collect. updateLead/updateTicket params are MCP tool args: leave.
+
+## 2026-12-22T14:26:08Z cb-6 (sonnet, app-pipelinq) goal 1
+- Main 6175e532 red: phpmd (coupling TicketListenerRegistrar/CallMirror, MissingImport CallMirror/AgentPresenceReader) + vitest posTotalsSummary (stale selector). pipelinq#5495 (feature/fix-main-green-pipelinq-20261222-cb6 -> main, non-draft) fixes both; local phpmd/phpcs/psalm/670 unit OK. #5484 (vitest fake timers) still open.
+- Left: goal 4 units per gate-122 (WebChatService::send/start, ZgwApiClient::send, MailTransportService::*, AcClient::buildScopeMap, SitemapWatchReader::collect); coverage scenarios per cc-1 notes.
+
+## 2026-12-22T15:40:24Z ag-2 (sonnet, app-pipelinq) goal 4
+- pipelinq#5497 (feature/refactor-pipelinq-ag2-1222 -> feature/refactoring, non-draft): WebChatAccess::chatOrRefuse, WebChatService::validTurn, ManifestDependencies::ids/parse, HandoverNodeItems::itemId split; WebChat/AppInfo/Flow unit tests green, mutation caught. Branch also holds a merge of another refactor branch.
+- Left (lizard CCN>5 / NLOC>15): WebChatStore::activeChannel, WebChatMessages::view, RelationshipTypes::parse, StoreTemplateAssembler::objectsOf, LeadLinePricer::changed, AcClient::buildScopeMap/collectScopes/freshBucket, ZtcClient::fetchStatustype, ConnectorSourceRateLimit::rateLimitOf, Application::* boot helpers. TIP: tests run with phpunit 10.5 phar + scratch bootstrap requiring /opt/nextcloud-35/3rdparty/autoload.php and an OCP autoloader onto /opt/nextcloud-35/lib/public; composer install times out (>9 min), 'composer dump-autoload' on a partial vendor is enough.
+
+## 2026-12-22T16:47:51Z cc-1 (sonnet, cov-pipelinq-a-m)
+- pipelinq#5499 (feature/cov-pipelinq-cc1-1222 -> feature/test-coverage, non-draft): 10 a-m scenarios linked, each mutation-checked, full tests/Unit 11910 OK: lead-product-link price override + price drift (new LeadProductLineScenariosTest), forecast attainment 008-03/05/06 (QuotaServiceTest), customer-360 summary x3 (Customer360SummaryServiceTest), callback reassign back to group, appointment-booking cache record (new assertion on the saved record, 24h expiry).
+- Drift (not linked): lead-product-link 'Slots are 15-minute-aligned' lists start times without 11:00 though a 45 min slot fits 11:00-11:45 (test asserts 11:00); callback spec says in_behandeling/afgerond, code uses in_progress/completed; lead-product-link discount has min 0 but no max 100 for percent; reopen-deal scenario wants an audit entry applyReopenReset does not write.
+- Next a-m candidates with service tests: appointment-booking (deposit hold, walk-in queue call next / two visitors, BookingFiguresServiceTest 'Bookings this week'), my-work (Worklist/MyWork tests), activity-timeline (ActivityTimeline*Test), entity-notes (NotesServiceTest). Method: list scenarios with no @e2e within 4 lines, grep test names per service, read the Then against the asserts.
+## 2026-12-22T16:44:49Z ag-4 (sonnet, app-pipelinq) goal 4
+- pipelinq#5498 (feature/refactor-pipelinq-ag4b-1222 -> feature/refactoring, non-draft): WebChatService::send CCN 7 -> 2 (validTurn, addressOrRefuse). Mutant caught. phpcs not run (no vendor).
+- Left (lizard): WebChatService::start/reply, WebChatStore::activeChannel/one, WebChatMessages::view, WebChatAccess::chatOrRefuse, ChatAssistant::sourceOf, ManifestDependencies::ids/parse, Application boot helpers.
+- TIP: php ~/phpunit.phar (10.5 from phar.phpunit.de) with a scratch bootstrap needs no composer.

@@ -99,3 +99,11 @@
 - 2026-12-22T08:13:25Z cb-1 run-end 36m reason:other: one app lane, five units pushed in dossiq#10236; stopped at ~36m, remaining units need larger interface ripples lanes:app-dossiq
 2026-12-22T08:37:18Z cb-1 start
 2026-12-22T08:44:31Z cb-1 end app-openregister conflicts unblocked, 7 PRs
+2026-12-22T12:36:34Z cb-1 start
+2026-12-22T12:46:32Z cb-1 end app-thematiq green:yes scenarios:n/a perf:0 sig:0 (tests for delete units)
+- 2026-12-22T12:46:32Z cb-1 run-end 15m reason:other: one app batch pushed (thematiq#3692), session tool limits; remaining thematiq units need extraction into new classes lanes:app-thematiq
+2026-12-22T15:37:35Z cb-1 start
+2026-12-22T15:39:20Z cb-1 end app-opencatalogi green:yes(image known) scenarios:n/a perf:0 sig:3 units
+2026-12-22T16:37:34Z cb-1 start
+2026-12-22T16:39:32Z cb-1 end app-decidiq decidiq#3186 two units split
+- 2026-12-22T16:39:32Z cb-1 run-end 15m reason:other: most app lanes saturated by parallel workers; one provable unit split pushed, setup cost consumed rest lanes:app-decidiq

@@ -1,1 +1,1 @@
-2026-12-22T11:38:17Z jc-8 no code: fast size scan (398 outside baseline), 30 unclaimed small-cut candidates listed in app-state/openregister.md claims
+2026-12-22T16:43:07Z cb-7 or-phpmd-size released (no code): 118 open phpmd PRs, none CONFLICTING at 16:42Z; no class claimed (remaining size classes need openregister composer setup + redesign, did not fit the run). | prev: 2026-12-22T16:19:14Z ag-7 #16491 +4 commits (head 6e4202591): DeletedController TMM 37, ODataQueryTranslator EC 74, BaseImportRun EC 63 -> ok

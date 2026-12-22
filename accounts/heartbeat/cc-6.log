@@ -95,3 +95,15 @@
 - 2026-12-22T11:24:02Z cc-6 run-end 25m reason:other: remaining free phpmd classes (GetObject, ObjectRelationService, OAuth2ConnectService) need ctor-holder rewrites that tests construct directly; no safe small win left, other app lanes leased/held lanes:app-openregister
 2026-12-22T11:26:39Z cc-6 end app-buildiq green:yes scenarios:n/a perf:0 sig:1 unit (plan 6->4)
 - 2026-12-22T11:26:39Z cc-6 run-end 11m reason:context-full: heavy PERF-HANDOFF/state reading and two reverted phpmd attempts filled context after two PRs (openregister#16694, buildiq#2560) lanes:app-openregister,app-buildiq
+2026-12-22T13:15:34Z cc-6 start
+2026-12-22T13:20:03Z cc-6 end app-openregister green:phpmd MagicTableIndexer cleared scenarios:- perf:0 sig:1 unit (#16720)
+2026-12-22T14:15:33Z cc-6 start
+2026-12-22T14:46:05Z cc-6 end app-hermiq green:yes(base failures only) scenarios:n/a perf:0 sig:~25 units split (hermiq#2546)
+- 2026-12-22T14:46:05Z cc-6 run-end 30m reason:context-full lanes:app-hermiq
+2026-12-22T15:15:39Z cc-6 start
+2026-12-22T15:30:21Z cc-6 end app-dossiq green:unchanged scenarios:covered 4 perf:0 sig:0
+- 2026-12-22T15:30:21Z cc-6 run-end 21m reason:other: dossiq linkable scenarios exhausted at reasonable effort; further coverage needs a Nextcloud stack lanes:app-dossiq
+2026-12-22T16:15:30Z cc-6 start
+2026-12-22T16:16:05Z cc-6 end app-filinq green:yes scenarios:n/a perf:0 sig:0 (waiting on merge round)
+- 2026-12-22T16:16:05Z cc-6 run-end 7m reason:other: filinq main green, 7 own-lane PRs unmerged so more branches would conflict; other priority-1 lanes released by others for saturated CI lanes:app-filinq
+2026-12-22T17:16:04Z cc-6 start

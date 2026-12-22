@@ -2163,3 +2163,29 @@
 2026-12-22T10:46:14Z cc-8 end or-phpmd-static StaticAccess: 1->0 (openregister#16690)
 2026-12-22T11:00:21Z cc-8 end app-openregister green:3 reds fixed in #16690 (ratchet, phpcs, RoutePosture; phpmd/composer/e2e left) scenarios:0 perf:0 sig:15 units
 - 2026-12-22T11:00:21Z cc-8 run-end 32m reason:context-full lanes:or-phpmd-static,app-openregister
+2026-12-22T12:22:00Z cc-7 start
+2026-12-22T12:26:17Z cc-7 end launchpad-budget-red-1219 runner variance, not regression; mount profiling next
+2026-12-22T12:28:38Z cc-8 start
+2026-12-22T12:35:51Z cc-8 end contract-flag-args-1221 BooleanArgumentFlag: 36->36 (removal ready as draft #16708: -1 on merge)
+2026-12-22T12:36:24Z cc-8 end thematiq-css-consolidation waiting on #3687 merge (green)
+2026-12-22T13:02:58Z cc-8 end portal-boards-conduction-1220 portaliq#4915 READY (PtTicket Details)
+2026-12-22T13:05:48Z cc-8 end portal-boards-conduction-1220 portaliq#4915 READY 9c3dec80 (PtTicket Details + head)
+- 2026-12-22T13:05:48Z cc-8 run-end 41m reason:context-full (three lanes worked; context large after openregister + hermiq + portaliq stack and renders) lanes:contract-flag-args-1221(openregister#16708 DRAFT removal, hermiq#2519 READY),thematiq-css-consolidation(waiting on green #3687),portal-boards-conduction-1220(portaliq#4915 READY)
+2026-12-22T13:34:22Z cc-7 end iafc-ncvue-release DONE nextcloud-vue#3643 green
+2026-12-22T13:53:50Z cc-3 start
+2026-12-22T14:03:10Z cc-3 end perf-learniq no PR; #3556 merged, lever designed, composer vendor missing
+- 2026-12-22T14:03:10Z cc-3 run-end 13m reason:error: composer install left no vendor/bin, so no unit tests could run and no code was shipped lanes:perf-learniq
+2026-12-22T15:41:39Z cc-1 start
+2026-12-22T15:48:10Z cc-1 end app-shillinq shillinq#4123 6 units CCN<=5; app-openregister no conflicts
+- 2026-12-22T15:48:10Z cc-1 run-end 20m reason:other: sandbox clock shows 20m but work done: openregister conflict check (none), shillinq#4123 6 units; no further lane taken to keep pool budget lanes:app-openregister,app-shillinq
+2026-12-22T15:53:57Z cc-3 start
+2026-12-22T15:54:44Z cc-3 end conduction-boards-gap-1217 released, item 3 contradicts 20 Dec decision
+- 2026-12-22T15:55:33Z cc-3 run-end 27m reason:other: conduction-boards-gap-1217 item 3 contradicts Ruben's 20 Dec decision (released with note); or-phpmd-size-2 left unclaimed, 116 open phpmd PRs saturate CI and the only free class (TranslationMapper) does not fit the time left lanes:conduction-boards-gap-1217,or-phpmd-size-2
+2026-12-22T16:47:51Z cc-2 start
+2026-12-22T16:49:06Z cc-2 end or-phpmd-coupling-2 no free class, released
+2026-12-22T16:53:47Z cc-3 start
+2026-12-22T16:56:14Z cc-3 end app-openregister green:n/a scenarios:covered 0->0 perf:0 sig:0 (+5 unit tests)
+- 2026-12-22T16:56:14Z cc-3 run-end 42m reason:other: one coverage batch pushed to #16748; remaining spec scenarios need sealed-chain harness, lane saturated; lanes:app-openregister
+2026-12-22T17:01:19Z cc-4 start
+2026-12-22T17:03:39Z cc-4 end app-hermiq green:yes scenarios:n/a perf:0 sig:2 units
+- 2026-12-22T17:03:39Z cc-4 run-end 28m reason:other: hermiq saturated (remaining units 37-47 NLOC, big ones wait on open PRs merging), remaining lanes need stacks or Opus lanes:app-hermiq

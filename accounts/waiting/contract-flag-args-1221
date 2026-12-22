@@ -1,1 +1,1 @@
-2026-12-22T09:29:24Z merge of openregister#16674 (non-draft, findAcrossAllSources), #16550 (appimport) and #16537 (draft, with .github#1154; main merged in again by cc-7 7f3095fa12); rest of the lane is app moves + flag removals after those
+2026-12-22T15:20:02Z openregister#16550 + hermiq#2519 merge (then #16708 READY); #16537 + .github#1154 merge (all still open, cb-7 recheck)

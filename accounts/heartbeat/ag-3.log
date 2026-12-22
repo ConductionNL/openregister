@@ -18,3 +18,19 @@
 2026-12-22T11:36:07Z ag-3 start
 2026-12-22T11:39:06Z ag-3 end or-phpmd-size-2 EC: SetupController, ConfigurationsController, VeventSearchShape cleared (#16696)
 - 2026-12-22T11:39:06Z ag-3 run-end 8m reason:other: clock shows 8m; three classes done and pushed, ending at context pressure lanes:or-phpmd-size-2
+2026-12-22T12:36:42Z ag-3 start
+2026-12-22T12:41:29Z ag-3 end or-phpmd-size-2 TooManyMethods: 2 classes cleared (#16709, #16710)
+- 2026-12-22T12:41:29Z ag-3 run-end 25m reason:other: two classes cleared and PRs open; remaining size candidates need larger splits and context/sandbox verification is slow lanes:or-phpmd-size-2
+2026-12-22T13:36:57Z ag-3 start
+2026-12-22T13:39:00Z ag-3 end app-dossiq green:no scenarios:n/a perf:0 sig:0
+2026-12-22T14:37:31Z ag-3 start
+2026-12-22T14:38:01Z ag-3 end app-larpinq nothing to fix
+2026-12-22T14:40:34Z ag-3 end app-stackiq main green; switching to humaniq (phpstan red on main)
+2026-12-22T14:54:42Z ag-3 end cov-dossiq-n-z scenarios:2380->2378
+- 2026-12-22T14:54:42Z ag-3 run-end 44m reason:other: setup of dossiq composer took 20 min, remaining lanes mostly saturated by other workers lanes:app-larpinq,app-stackiq,cov-dossiq-n-z
+2026-12-22T15:36:47Z ag-3 start
+2026-12-22T15:39:26Z ag-3 end app-openregister green:5 reds all have PRs scenarios:- perf:0 sig:0
+- 2026-12-22T15:39:26Z ag-3 run-end 20m reason:other: openregister is saturated (100+ open phpmd PRs, every red has a PR), only one conflict to fix; remaining app lanes done/leased or need long composer setups lanes:app-openregister
+2026-12-22T16:37:32Z ag-3 start
+2026-12-22T16:39:58Z ag-3 end or-phpmd-coupling-2 coupling: no change (analysis only)
+- 2026-12-22T16:39:58Z ag-3 run-end 20m reason:other: only free lanes were large refactors needing a multi-class split or stack builds; analysed and released or-phpmd-coupling-2 with notes, no code pushed lanes:or-phpmd-coupling-2

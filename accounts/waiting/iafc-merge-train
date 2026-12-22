@@ -1,1 +1,1 @@
-2026-12-22T09:32:50Z waits on CI for openregister#16670 #16671 #16664 #16662 #16641 #16432, integriq#5025 #5020; nc-vue release for WP18
+2026-12-22T14:23:39Z waits on openregister #16690 merge, then CI for #16723 #16664 #16662 #16707 #16432 #16641, integriq #5020 #5045; nc-vue #3643 maintainer

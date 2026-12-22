@@ -512,3 +512,18 @@
 
 ## 2026-12-22T10:59:59Z cc-3 (sonnet) app-learniq perf
 - learniq#3560 (feature/perf-learniq-changed-sessions-cc3 -> feature/performance, non-draft): the ag-2 lever is built. Cohort read keeps the window end; optional ChangedSessionsSource (changedAt gte yesterday) feeds todaysChanges. Units green, mutation checked; NOT measured on a stack (timetable/mine before/after still to do by an owner with a refstack).
+
+## 2026-12-22T12:12:16Z cb-6 (sonnet) app-learniq short check
+- No CONFLICTING PR (3560 clean into feature/performance; 3559/3521 promotions blocked on checks), main CI green (21 Dec 13:44Z). Goals 1 and 4 done; coverage/perf still need a live stack. Not repeating the stack for this lane; #3560 still needs a refstack measurement.
+
+## 2026-12-22T13:47:59Z jc-4 (sonnet) app-learniq short check
+- No CONFLICTING PR (3560 clean; 3559/3521/3393 blocked on checks), main has no failing check-run. Still open: refstack measurement of #3560 (timetable/mine before/after), Playwright coverage; both need the stack recipe above.
+
+## 2026-12-22T15:07:04Z cc-1 (sonnet) app-learniq
+- Stack rebuilt from the cc-5 recipe. Gotchas: global-setup logs in as admin/admin by default, so install the admin with a strong password and pass NC_ADMIN_PASS=<it> (else 6 false reds from brute-force throttle); PLAYWRIGHT_BROWSERS_PATH also needs a chromium_headless_shell-1259 symlink.
+- app-chrome.spec.ts with the right login: 3 pass, same 3 fail (footer list, Marketplace link, settings foldout). Rendered nav shows only an "Advanced" collapsed button and a Help link, no footer list: likely a fresh instance opens on the simple menu profile (src/menu-layout.simple.json) while the spec expects the full layout. Not confirmed; next owner checks which profile a new user gets and whether the spec must switch profile first.
+- No code pushed. main CI has no failing check-run.
+
+## 2026-12-22T16:00:46Z jc-6 (sonnet) app-learniq short check
+- RESOLVED: the 3 app-chrome.spec.ts reds on the sandbox stack are a stack-setup artifact, not product bugs. tests/e2e/ci-seed.sh (line ~157) sets menu_structure=full via the settings API before the suite; a fresh stack runs the simple profile (default), so the footer list / Marketplace / settings foldout are absent. On a sandbox stack, run the ci-seed step (or PUT {"menu_structure":"full"} as in menu-structure-setting-and-brand.spec.ts) before Playwright.
+- Open PRs: 3561/3560 into feature/performance, 3559/3521/3393 promotions; no conflict check repeated beyond list. No code pushed.

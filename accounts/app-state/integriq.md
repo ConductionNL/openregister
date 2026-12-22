@@ -587,3 +587,35 @@
 - Setup: composer-local route works; phpstan.phar 2.4.0 from the GitHub release; install ~8 min.
 - NEXT: CallService::call 13 / callAsync 11 (45 callers, move to CallRequest the same way as relay), synchronize 12, synchronizeContract 9 (59 callers), synchronizeInternToExtern 8 and getFileContext 7 (by-ref params, golden test). Re-read #4971's reds after #5026 merges.
 - 2026-12-22T10:17Z ag-5 run-end 29m reason:other: the units left are 45-60 caller rewrites, too wide for the minutes left; five units shipped lanes:app-integriq
+
+## 2026-12-22T12:21:13Z cb-5 (sonnet) app-integriq
+- Goal 1: main CI just started (nothing to read); no CONFLICTING non-draft PR.
+- Goal 4: integriq#5029 (feature/sig-units-integriq-1222-cb5 -> feature/refactoring, non-draft): SynchronizationService::getFileContext 7 -> 3 params (context array); golden test updated and green, mutation caught, tests/Unit/Service 8532 green, phpcs errors 0.
+- NEXT: synchronizeInternToExtern 8 (by-ref), CallService::call 13 / callAsync 11 (45 callers, CallRequest like relay in #5026), synchronize 12, synchronizeContract 9. Install ~10 min (composer-local, remove phpstan from json AND lock, COMPOSER_ALLOW_SUPERUSER=1).
+- 2026-12-22T12:21:13Z cb-5 run-end 25m reason:other: setup took 10 min, one unit shipped; wrapping up lanes:app-integriq
+
+## 2026-12-22T14:01:52Z cc-2 (sonnet) app-integriq
+- Goal 4: integriq#5050 (feature/sig-units-integriq-1222-cc2 -> feature/refactoring, non-draft): 12 units under ccn 10 (ContractMatchNode::decisionFor, ObjectenTokenService::verdictFor, UpstreamSelector::targetsOf, ExchangeGateClient::sourceRecords, AbstractWorkspaceAdapter::listEntries, FilePickupSynchronization::holdBackUnwritten, ServiceFetchService::callSource, CatalogiOpenRegisterAccess::wooCategories, ContentScrubNode::scrubItem, SamlSchemaLoader::resolve, RedactStoredCallLogHeaders::maskedResponse, CallReplayService::requestIsKept). Unit tests for touched classes green (1457), mutants killed bar 3 equivalent.
+- CallService::call/callAsync NOT changed: CallRequest's docblock says the public signatures stay as other apps call them (113 callers).
+- Left (lizard -l php -C 9, non-constructor): IncrementalCursor::highWatermark, SOAPService::callSoapSource, StUFXMLBuilder::buildPersonObject, many in SynchronizationService, EventService::evaluateFilters 17, EndpointService::replaceUuidsInArray 23 / finalizeTrace / parseMessage / getSubResource, VngQuery x2, JobService::run, LogsController::index/buildFilters, IdpSecretSeam::read, SourceRequestedListener::extraPartsRefusal, etc.
+- SETUP: composer-local route took ~25 min this run (installs --prefer-source); reuse /home/user/integriq if it exists.
+
+## 2026-12-22T14:27:55Z jc-6 (sonnet) app-integriq
+- Main c4c8c2e3 no failed check-run; no CONFLICTING non-draft PR (5050/5049/5029/5026 clean, the rest blocked on checks).
+- Goal 4: integriq#5051 (feature/sig-units-integriq-jc6-1222 -> feature/refactoring, non-draft, branched from feature/refactoring 90be2f04, so it does NOT contain #5050/#5029/#5026): IncrementalCursor::highWatermark (cursorValue), EventService::evaluateFilters (dialectPasses/fieldsPass), StUFXMLBuilder::buildPersonObject (inScope) all under ccn 10. 858 related tests green, mutants caught, 2 new test files (IncrementalCursorHighWatermarkTest, EventServiceFilterDialectsTest).
+- Left (lizard -l php -C 9): SOAPService::callSoapSource 11 (3 params), JobService::run 11, LogsController::buildFilters 11 / index 10, SynchronizationService (about 15 units, 6 of them 40+ NLOC), SourceCallNode::decodeBody 9 and the CCN 9 group.
+- SETUP: composer-local --prefer-source took only ~6 min here (background); full tests/Unit is 15446 tests (do not run it in the foreground).
+
+## 2026-12-22T15:35:51Z jc-1 (sonnet) app-integriq
+- Goal 4: integriq#5057 (feature/sig-units-integriq-jc1-1222 -> feature/refactoring, non-draft): JobService::run (isDueToRun), LogsController::buildFilters, LogsController::index (paginationFor); Controller + JobServiceScheduling tests green, mutation caught, new LogsControllerPaginationTest.
+- Left: SOAPService::callSoapSource 11, SynchronizationService units, SourceCallNode::decodeBody 9, the CCN 9 group. Setup 12 min (composer-local, background).
+
+## 2026-12-22T15:37:23Z jc-7 (opus) cov-integriq-n-z
+- integriq#5058 (feature/cov-integriq-n-z-jc7-1222 -> feature/test-coverage, non-draft): 7 webhook-signing scenarios linked to existing PHPUnit tests (outbound signed/unsigned/rotation; inbound pass/tampered/stale/github). Spec-only change; every cited test run green.
+- n-z scenarios without an @e2e line on feature/test-coverage: 595 -> 588 (count of '@e2e' only; 'e2e: tests/e2e/...' lines counted as uncovered by that script).
+- Not linkable as-is: webhook-signing 'retry signed with a fresh timestamp' (no test asserts t = retry time), 'secret shown exactly once', 'export never leaks signing secrets' (no end-to-end unit assertion). outbound-call-log uncovered: dead-letter, edit versions, investigate a partner for a day, failed delivery replay, pages keep working, admin adds a field.
+- TRAP: a full tests/Unit on feature/test-coverage with ../openregister (main) present gives 221 errors in mapping-engine/package tests (engine drift vs the older base); not caused by spec changes.
+
+## 2026-12-22T16:37:50Z jc-1 (sonnet) app-integriq
+- Goal 4: integriq#5060 (feature/sig-units-integriq-jc1b-1222 -> feature/refactoring, non-draft): SOAPService::callSoapSource (decodeInhoud, normaliseResult), SourceCallNode::decodeBody (bodyBytes). SOAP + SourceCall tests green, mutants caught.
+- Left: SynchronizationService units, CCN 9 group. Setup took ~25 min again (composer-local --prefer-source); /home/user/integriq has vendor if the sandbox is reused.

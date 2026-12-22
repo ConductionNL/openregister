@@ -28,3 +28,31 @@
 2026-12-22T10:45:19Z ag-8 end iafc-notes-adopt-truncated openregister#16686 + integriq#5027
 - 2026-12-22T10:45:19Z ag-8 run-end 36m reason:other: lane finished (openregister#16686, integriq#5027 open and locally green); ~9 min left, too few for another lane's verified push lanes:iafc-notes-adopt-truncated
 2026-12-22T11:10:30Z ag-8 start
+2026-12-22T11:41:42Z ag-8 end portal-boards-commonground-1220 portaliq#4908 READY (register bump + PtInvoices table heads)
+2026-12-22T11:44:25Z ag-8 run-end 35m reason:other: one lane done, next stack lane leased, too little time left lanes:portal-boards-commonground-1220
+2026-12-22T12:10:39Z ag-8 start
+2026-12-22T12:11:27Z ag-8 end coordinator decided 1, handled 1, health unchanged
+2026-12-22T12:57:03Z ag-8 end or-phpmd-size #16491 conflict resolved and pushed; size: no new class this run
+- 2026-12-22T12:57:03Z ag-8 run-end 48m reason:goal-done lanes:coordinator,or-phpmd-size
+2026-12-22T13:10:21Z ag-8 start
+2026-12-22T13:11:39Z ag-8 end or-phpmd-static waiting (#16562 reds inherited)
+2026-12-22T13:12:11Z ag-8 end coordinator decided 1, health unchanged
+2026-12-22T13:22:54Z ag-8 end or-schema-sources-l1 L1.5 RefResolver pushed 3b52b73f
+- 2026-12-22T13:22:54Z ag-8 run-end 12m reason:other: about 45+ minutes used; or-schema-sources-l1 reached a pushed milestone (L1.5 resolver), the plan/batch half needs its own run lanes:widget-chrome-1218(waiting refreshed),or-phpmd-static(waiting, #16562 reds all main's),coordinator(1 decided),or-schema-sources-l1
+2026-12-22T13:23:07Z ag-8 CORRECTION previous run-end line premature (12m); continuing or-schema-sources-l1
+2026-12-22T13:41:02Z ag-8 end or-schema-sources-l1 head 1ca22732 (L1.5 batch, L1.7, L1.9 repair, component map)
+- 2026-12-22T13:41:02Z ag-8 run-end 30m reason:other: or-schema-sources-l1 reached a clean pushed milestone (6 commits, head 1ca22732); the next unit (L1.8 import route + controller services split) needs a full run lanes:widget-chrome-1218(waiting),or-phpmd-static(waiting),coordinator(1 decided),or-schema-sources-l1
+2026-12-22T14:11:21Z ag-8 start
+2026-12-22T14:12:19Z ag-8 end coordinator ratchet note handled, health unchanged
+2026-12-22T14:56:55Z ag-8 end or-phpmd-size size: 405->405 (scan only, unclaimed list in app-state)
+- 2026-12-22T14:56:55Z ag-8 run-end 46m reason:other: or-phpmd-size scan used the rest of the hour (git fetch of full history stalled 10 min, full phpmd run 32 min); unclaimed class list in app-state for the next run lanes:coordinator(ratchet note handled),or-phpmd-size(scan)
+2026-12-22T15:10:28Z ag-8 start
+2026-12-22T15:14:00Z ag-8 end integriq-github-app-connection-1220 still waiting on Ruben (5.1)
+2026-12-22T15:27:05Z ag-8 end iafc-eboekhouden-followups integriq#5055 ready (login CallLog row)
+2026-12-22T16:06:08Z ag-8 end iafc-or-hygiene openregister#16746 draft (D gap)
+- 2026-12-22T16:06:08Z ag-8 run-end 56m reason:goal-done-next-app-taken (two lanes worked; at 56m, past the 45-minute mark) lanes:integriq-github-app-connection-1220(waiting refreshed),iafc-eboekhouden-followups(done, integriq#5055 READY),iafc-or-hygiene(openregister#16746 draft)
+2026-12-22T16:11:25Z ag-8 start
+2026-12-22T16:43:07Z ag-8 end or-schema-sources-l1 L1.10 + source-update pushed c38b78ce3 (no PR yet)
+- 2026-12-22T16:43:33Z ag-8 run-end 32m reason:other: L1 slice done and pushed at 32m; the next L1 item (reimport through the provider, apply path with acknowledgeBreaking/changeNotice) does not fit the remaining ~10 minutes with its checks, so it is left as the first open item for the next run lanes:or-schema-sources-l1(c38b78ce3 pushed, no PR)
+2026-12-22T17:10:57Z ag-8 start
+2026-12-22T17:19:49Z ag-8 end or-phpmd-coupling CouplingBetweenObjects: 1->0 on touched (openregister#16751)

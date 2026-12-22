@@ -1,1 +1,1 @@
-2026-12-22T08:28:21Z image on workspace-demo main last built 19 Dec; portaliq#4892, #350, design-system#1589, thematiq#3600 all merged; needs an image rebuild then ./demo measure
+2026-12-22T17:19:55Z image rebuild of ghcr workspace-demo-conduction (last Image run 2026-12-19T10:19Z; portaliq#4754/#4892 and thematiq merges since), then a full re-measure; commonground portal work overlaps portal-boards-commonground-1220

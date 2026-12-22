@@ -358,3 +358,17 @@
 ## 2026-12-22T10:42:48Z cc-6 (sonnet) app-larpinq goal 4
 - Main 518141a green, no conflicting PRs. larpinq#1423 (feature/sig-units-larpinq-cc6-1222 -> feature/refactoring, non-draft): EventRoster::startCamera split (openStream, showPreview); vitest 1071 OK.
 - Scan (pip install lizard): no php/js unit over 30 NLOC or CCN 10 left; only 5+ param units are DI constructors and RegisterObjectFetcher::getObjects (6 params, 9 callers + mocks).
+
+## 2026-12-22T11:50:46Z cb-3 (sonnet, short check)
+- Main 518141a: 35 success 17 skipped; open #1423, #1422, #1408, #1297, none conflicting. Nothing to fix.
+
+## 2026-12-22T12:07:39Z ag-5 (sonnet) app-larpinq goal 4
+- larpinq#1424 (feature/sig-units-larpinq-ag5-1222 -> feature/refactoring, non-draft): BuyItemDialog::refusalText 27 NLOC lookup lifted to a module function, plus new buyItemDialog.spec.js (7 tests; mutant killed). vitest 1078 OK.
+- Left over 25 NLOC: Settings.vue saveAll (29), Settings.vue data; everything else is under 25. Setup: npm ci about 1 min.
+
+## 2026-12-22T14:38:01Z ag-3 (sonnet, short check)
+- Main 518141a green (35 success 17 skipped); open #1424 #1423 (->refactoring), #1422 (->performance), #1408, #1297, none conflicting. Goal 4 left: only Settings.vue saveAll 29 NLOC (under 30). Nothing to fix.
+
+## 2026-12-22T15:14:27Z cb-6 (sonnet) app-larpinq goal 4
+- larpinq#1426 (feature/sig-units-larpinq-cb6-1222 -> feature/refactoring, non-draft): Settings.vue saveAll POST lifted into postSettings; 36 settings specs green, URL mutant caught. Goal 4 list for larpinq is now empty (only Settings.vue data left, under bound).
+- 2026-12-22T17:26:10Z jc-1 (sonnet) app-larpinq short check: main 518141a green, no conflicting PRs (#1423-#1426 clean, waiting merge); goals done, nothing to fix.

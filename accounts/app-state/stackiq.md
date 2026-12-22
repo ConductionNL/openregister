@@ -444,3 +444,24 @@
 - Not mappable from existing tests (need new tests or spec drift): view-enrichment-api invalid view id / invalid organization UUID (400, controller has no such validation, check lib), no-organization X-Enrichment-Warning header, _enrichment metadata (deelnames_count, timestamp), multiple-filters (vitest store test sends no include_modules). Other big groups: deelnames-gebruik 15, softwarecatalog-adopt-or-abstractions 12, progress-tracking 11, settings-admin-controller 10.
 - SETUP: composer-local about 12 min; phpunit via php -d auto_prepend_file with /opt/nextcloud-35/lib/composer/autoload.php and 3rdparty/autoload.php. Checker: python3 ~/.github/hydra-gates/scripts/lib/check_e2e_coverage.py <repo> (clone ConductionNL/.github).
 - 2026-12-22T10:53:39Z cb-2 run-end 50m reason:context-full-ish, setup cost 12 min lanes:perf-initial-state-rollout-1222,app-stackiq
+
+## 2026-12-22T12:15Z cb-4 (sonnet)
+- Goal 1: main CI green, no CONFLICTING PRs touched.
+- Goal 4: stackiq#2941 (feature/sig-units-stackiq-cb4-1222 -> feature/refactoring, non-draft, based on refactoring incl. #2927 but not #2936): 33 units at 16-19 NLOC compacted or split (controllers, repair steps, settings, probe runner/schedule/import, ShellPermissions, FederationService.isPeerHostAllowed, RoleGroupMap.sourceGroups, ...). tests/Unit 5907 OK, phpcs 0 errors on lib, phpmd clean, mutation-checked, plus a ProbeRunner allowHttp test (a mutant survived without it).
+- TRAPS: AttestationService::objectService cannot gain a helper method: phpmd CouplingBetweenObjects sits at 13 (any added method trips it), so it is left at 16 NLOC. Test doubles return null from isAdmin(): keep helper params `bool` fed with `=== true`. Ternaries are not used in this repo; use a helper with early return. tests/ are outside the phpcs scope (the test files already have 60 long-line errors).
+- NEXT (nloc 16-19, <=2 params): EnvironmentProbeImport::walk/wanted, OrganisationProfileReader::profileTarget/profilesOf, ContactPersonHandler::setUserEnabled, EolSyncService::resolveEolContext, ArchiMateExportService::organizeObjectsBySchemaType/reconstructNestedXmlStructure/addSourceProperty, SettingsService::withoutRetiredOrganisationSeeds/unresolvedSchemaSlugs/amefConfigFromRegister/configureGroups, DemoObjectFields::map, AanbodService::addQueryFilters, PeerUsageService::modules, ClaimedUsageService::claim, CmdbWorkbookReader::cellValue/temporaryCopy, MaintenanceRecipientService::contactPeople. Composer-local install ~9 min (run it in the background with nohup while editing).
+- 2026-12-22T12:18Z cb-4 batch 3 added to #2941 (SettingsService seed filter/configureGroups, DemoObjectFields::map, PeerUsageService::modules, ClaimedUsageService::claim, EolSyncService::resolveEolContext). setUserEnabled still 16 NLOC (no gain). Remaining NEXT list above minus these.
+
+## 2026-12-22T13:43:14Z jc-3 (sonnet) app-stackiq
+- stackiq#2926 was dirty: merged feature/refactoring, 6 files both sides split the same units (#2927), took the base side; php -l clean; mergeable now clean.
+
+## 2026-12-22T14:40:34Z ag-3 (sonnet, short check)
+- Main f4abd5f green (38 ok, 20 skipped); #2941 #2938 #2937 #2936 #2926 clean, no CONFLICTING. Goal 4 NEXT lists above still valid; left to a lane with the 10-min composer setup budget.
+
+## 2026-12-22T15:55:43Z cb-3 (sonnet) app-stackiq
+- Goal 1: main green per earlier notes, no CONFLICTING touched. Goal 2: stackiq#2943 (feature/cov-stackiq-cb3-1222 -> feature/test-coverage, non-draft): deelnames-gebruik 'The cooperation row' + 'A shared connection' mapped to vitest (organisatieCardParticipants, sharedWithCell), both mutants killed. gate-19 missing 154 -> 152.
+- Not mappable without new tests: deelnames-gebruik deelnemers-shape scenarios (spec says deelnemers, code uses participants: spec drift), perf scenarios, timeout (frontend notification half), 'The participant's list' (read-only open: PHP only). npm ci takes 25 s here; vitest files run in 1 s: cheap route for coverage.
+
+## 2026-12-22T17:10Z jc-6 (sonnet) app-stackiq goal 4
+- stackiq#2944 (feature/sig-units-stackiq-jc6-1222 -> feature/refactoring, non-draft): SettingsService::sendTestEmail and cleanupOldConfiguration, ContactpersoonService::getBulkUserInfo split into small units. tests/Unit 5906 OK, phpcs clean on touched code, mutants killed (cleaned key, success message, enabled flag, default register).
+- NEXT (lizard NLOC>25): ArchiMateExportService::assembleOrganizationXml 190, OrganizationSyncService::processSpecificContactPerson 188, ContactpersonenController::convertToUser 140, OrganizationHandler::processContactpersonen 129, ArchiMateExportService::exportOrganization 115, OrganizationSyncService::processNestedContactPersons 112, ArchiMateImportService::importArchiMateFileFromPath 106. Setup: composer-cloud.sh reused ~/w vendor in about 1 min once cached (first build ~9 min).

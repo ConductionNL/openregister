@@ -1,1 +1,1 @@
-2026-12-22T11:36:57Z ag-1 app-buildiq: main green, no conflicting PRs; coverage remainder (120) is spec gaps or Playwright/OpenRegister-side, nothing linked (listed tests only partly assert the Thens)
+2026-12-22T14:49:23Z ag-5 (sonnet) main green, goal4 leftovers wait on #2559-2561
