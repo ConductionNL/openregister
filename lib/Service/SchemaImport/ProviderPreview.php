@@ -34,6 +34,13 @@ namespace OCA\OpenRegister\Service\SchemaImport;
  */
 class ProviderPreview {
 	/**
+	 * The draft keys the import needs and the preview leaves out.
+	 *
+	 * @var array<int, string>
+	 */
+	private const DRAFT_ONLY = ['upstream', 'jsonld'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ProviderImportService $imports The provider importer router.
@@ -58,22 +65,55 @@ class ProviderPreview {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
 	 */
 	public function preview(SourceReference $source, ImportOptions $options): array {
+		return array_diff_key($this->draft(source: $source, options: $options), array_flip(self::DRAFT_ONLY));
+	}//end preview()
+
+	/**
+	 * The preview plus what the import stores beside it: the upstream facts and the JSON-LD block.
+	 *
+	 * @param SourceReference $source  The provider and the reference.
+	 * @param ImportOptions   $options The include list, slug and title overrides.
+	 *
+	 * @return array<string, mixed> The preview keys plus upstream and jsonld.
+	 *
+	 * @throws \OCA\OpenRegister\Exception\SchemaImportException When no importer reads the provider or the reference is unknown.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
+	 */
+	public function draft(SourceReference $source, ImportOptions $options): array {
 		$imported = $this->imports->preview(source: $source, options: $options);
 		$guarded  = $this->mapper->guard(properties: $imported->properties, required: $this->requiredOf(properties: $imported->properties));
-		$warnings = array_merge($imported->warnings, $guarded->warnings);
 
-		return [
+		$draft = [
 			'title' => ($options->title ?? $imported->title),
 			'description' => $imported->description,
 			'slug' => ($this->mapper->chosenSlug(chosen: $options->slug) ?? $this->mapper->proposeSlug(provider: $source->provider, title: $imported->title)),
 			'properties' => $guarded->properties,
 			'required' => $guarded->required,
-			'warnings' => $warnings,
+			'warnings' => array_merge($imported->warnings, $guarded->warnings),
 			'references' => $imported->references,
 			'license' => $imported->license,
-			'counts' => ['properties' => count($guarded->properties), 'warnings' => count($warnings), 'references' => count($imported->references)],
 		];
-	}//end preview()
+		return $this->withCounts(draft: $draft, imported: $imported);
+	}//end draft()
+
+	/**
+	 * The draft with its counts, the upstream facts and the JSON-LD block.
+	 *
+	 * @param array<string, mixed> $draft    The draft without them.
+	 * @param ImportedSchema       $imported The importer's result.
+	 *
+	 * @return array<string, mixed> The complete draft.
+	 */
+	private function withCounts(array $draft, ImportedSchema $imported): array {
+		$draft['counts'] = [
+			'properties' => count($draft['properties']),
+			'warnings' => count($draft['warnings']),
+			'references' => count($draft['references']),
+		];
+
+		return $draft + ['upstream' => (array) ($imported->importSource['upstream'] ?? []), 'jsonld' => $imported->jsonld];
+	}//end withCounts()
 
 	/**
 	 * The names the importer marked required on the property itself.

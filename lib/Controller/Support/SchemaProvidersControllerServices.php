@@ -25,32 +25,72 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderStore;
 use OCA\OpenRegister\Service\SchemaImport\ProviderImportService;
 use OCA\OpenRegister\Service\SchemaImport\ProviderPreview;
+use OCA\OpenRegister\Service\SchemaImport\ProviderSchemaImport;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 
 /**
- * The services of the schema providers API.
+ * The services of the schema providers API, read from its two parts.
  *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-001
  */
 final class SchemaProvidersControllerServices {
 	/**
-	 * Bundle the services.
+	 * The provider store.
 	 *
-	 * @param SchemaProviderStore   $store          The provider store.
-	 * @param ProviderImportService $providerImport Probe and browse per provider.
-	 * @param ProviderPreview       $preview        One reference mapped through the guard rails, never written.
-	 * @param IUserSession          $userSession    The session (admin check on the open list).
-	 * @param IGroupManager         $groupManager   The group manager (admin check on the open list).
+	 * @var SchemaProviderStore
+	 */
+	public readonly SchemaProviderStore $store;
+
+	/**
+	 * Probe and browse per provider.
+	 *
+	 * @var ProviderImportService
+	 */
+	public readonly ProviderImportService $providerImport;
+
+	/**
+	 * One reference mapped through the guard rails, never written.
+	 *
+	 * @var ProviderPreview
+	 */
+	public readonly ProviderPreview $preview;
+
+	/**
+	 * One reference imported as a local schema with its provenance.
+	 *
+	 * @var ProviderSchemaImport
+	 */
+	public readonly ProviderSchemaImport $schemaImport;
+
+	/**
+	 * The session (admin check, user id).
+	 *
+	 * @var IUserSession
+	 */
+	public readonly IUserSession $userSession;
+
+	/**
+	 * The group manager (admin check).
+	 *
+	 * @var IGroupManager
+	 */
+	public readonly IGroupManager $groupManager;
+
+	/**
+	 * Read the services from the access and import parts.
+	 *
+	 * @param SchemaProviderAccess  $access  The store and the session.
+	 * @param SchemaProviderImports $imports The probe, browse, preview and import services.
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-001
 	 */
-	public function __construct(
-		public readonly SchemaProviderStore $store,
-		public readonly ProviderImportService $providerImport,
-		public readonly ProviderPreview $preview,
-		public readonly IUserSession $userSession,
-		public readonly IGroupManager $groupManager,
-	) {
+	public function __construct(SchemaProviderAccess $access, SchemaProviderImports $imports) {
+		$this->store          = $access->store;
+		$this->userSession    = $access->principal->userSession;
+		$this->groupManager   = $access->principal->groupManager;
+		$this->providerImport = $imports->providerImport;
+		$this->schemaImport   = $imports->schemaImport;
+		$this->preview        = $imports->schemaImport->preview;
 	}//end __construct()
 }//end class

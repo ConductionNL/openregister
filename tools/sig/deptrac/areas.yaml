@@ -724,6 +724,10 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/SchemaPlatform[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/SchemaProviderAccess[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/SchemaProviderImports[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/SchemaProvidersControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/SchemaRemoval[.]php$'

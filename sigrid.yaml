@@ -378,6 +378,8 @@ components:
       - ".*/lib/Controller/Support/SchemaMigrationDomain[.]php"
       - ".*/lib/Controller/Support/SchemaMigrationMappers[.]php"
       - ".*/lib/Controller/Support/SchemaPlatform[.]php"
+      - ".*/lib/Controller/Support/SchemaProviderAccess[.]php"
+      - ".*/lib/Controller/Support/SchemaProviderImports[.]php"
       - ".*/lib/Controller/Support/SchemaProvidersControllerServices[.]php"
       - ".*/lib/Controller/Support/SchemaRemoval[.]php"
       - ".*/lib/Controller/Support/SchemaSemantics[.]php"

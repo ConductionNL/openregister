@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\SchemaImport\BrowseQuery;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
+use OCA\OpenRegister\Service\SchemaImport\ProviderImportRequest;
 use OCA\OpenRegister\Service\SchemaImport\SourceReference;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -219,6 +220,58 @@ class SchemaProvidersController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function preview(string $id): JSONResponse {
+		$source = $this->requestedSource(id: $id);
+		if ($source instanceof JSONResponse) {
+			return $source;
+		}
+
+		try {
+			return new JSONResponse(data: $this->services->preview->preview(source: $source, options: ImportOptions::fromArray(payload: $this->body())));
+		} catch (SchemaFetchException | SchemaImportException $e) {
+			return $this->readFailure(exception: $e, importerCode: 'reference_not_found');
+		}
+	}//end preview()
+
+	/**
+	 * Import one reference of an enabled provider as a local schema, with its provenance.
+	 *
+	 * Refuses with 409 reference_plan_required while a reference is undecided and 409
+	 * slug_collision while the slug is taken; nothing is written then. A schema the
+	 * validator refuses is listed under dropped (422 when nothing landed, 207 when part did).
+	 *
+	 * @param string $id The provider id.
+	 *
+	 * @return JSONResponse requested, created, updated, skipped, dropped; or the error model.
+	 *
+	 * @auth any-user Guarded in this body by the create right SchemasController::create() applies (administrators today).
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
+	 */
+	#[NoAdminRequired]
+	public function import(string $id): JSONResponse {
+		$source = $this->requestedSource(id: $id);
+		if ($source instanceof JSONResponse) {
+			return $source;
+		}
+
+		$request = new ProviderImportRequest(source: $source, options: ImportOptions::fromArray(payload: $this->body()));
+		try {
+			$result = $this->services->schemaImport->import(request: $request, userId: (string) $this->services->userSession->getUser()?->getUID());
+		} catch (SchemaFetchException | SchemaImportException $e) {
+			return $this->readFailure(exception: $e, importerCode: 'reference_not_found');
+		}
+
+		return new JSONResponse(data: $result->toArray(), statusCode: $result->httpStatus());
+	}//end import()
+
+	/**
+	 * The provider reference a preview or import names, after the create-right check.
+	 *
+	 * @param string $id The provider id.
+	 *
+	 * @return SourceReference|JSONResponse The reference, or the 403, 404 or 422 to answer.
+	 */
+	private function requestedSource(string $id): SourceReference|JSONResponse {
 		if ($this->isAdmin() === false) {
 			return $this->forbidden();
 		}
@@ -228,19 +281,14 @@ class SchemaProvidersController extends Controller {
 			return $this->noEnabledProvider();
 		}
 
-		$body   = $this->body();
-		$source = new SourceReference(provider: $provider, reference: trim((string) ($body['reference'] ?? '')));
+		$source = new SourceReference(provider: $provider, reference: trim((string) ($this->body()['reference'] ?? '')));
 		if ($source->reference === '') {
-			$message = 'reference: name the type, class or path to preview.';
+			$message = 'reference: name the type, class or path to import.';
 			return $this->failure(code: 'reference_not_found', message: $message, status: Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
-		try {
-			return new JSONResponse(data: $this->services->preview->preview(source: $source, options: ImportOptions::fromArray(payload: $body)));
-		} catch (SchemaFetchException | SchemaImportException $e) {
-			return $this->readFailure(exception: $e, importerCode: 'reference_not_found');
-		}
-	}//end preview()
+		return $source;
+	}//end requestedSource()
 
 	/**
 	 * The provider with this id when it is enabled.

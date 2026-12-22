@@ -29,7 +29,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\SchemaProvidersController;
+use OCA\OpenRegister\Controller\Support\SchemaProviderAccess;
+use OCA\OpenRegister\Controller\Support\SchemaProviderImports;
 use OCA\OpenRegister\Controller\Support\SchemaProvidersControllerServices;
+use OCA\OpenRegister\Controller\Support\SessionPrincipal;
 use OCA\OpenRegister\Service\SchemaImport\BrowseQuery;
 use OCA\OpenRegister\Service\SchemaImport\BrowseResult;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
@@ -37,9 +40,11 @@ use OCA\OpenRegister\Service\SchemaImport\ProbeResult;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchema;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading;
+use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaWriter;
 use OCA\OpenRegister\Service\SchemaImport\OpenRegisterMapper;
 use OCA\OpenRegister\Service\SchemaImport\ProviderImportService;
 use OCA\OpenRegister\Service\SchemaImport\ProviderPreview;
+use OCA\OpenRegister\Service\SchemaImport\ProviderSchemaImport;
 use OCA\OpenRegister\Service\SchemaImport\SourceReference;
 use OCA\OpenRegister\Service\SchemaImport\UpstreamVersion;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
@@ -76,6 +81,20 @@ class SchemaProvidersControllerTest extends TestCase {
 	 * @var ProbeResult|SchemaFetchException|null
 	 */
 	private ProbeResult|SchemaFetchException|null $probeAnswer = null;
+
+	/**
+	 * The slugs the writer reports as taken.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $takenSlugs = [];
+
+	/**
+	 * The schema arrays the writer was asked to create.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $written = [];
 
 	/**
 	 * A controller for an admin or a plain user.
@@ -139,15 +158,29 @@ class SchemaProvidersControllerTest extends TestCase {
 			)
 		);
 
+		$writer = $this->createMock(ImportedSchemaWriter::class);
+		$writer->method('slugTaken')->willReturnCallback(fn (string $slug): bool => in_array($slug, $this->takenSlugs, true));
+		$writer->method('write')->willReturnCallback(
+			function (array $schema, ?int $registerId): array {
+				$this->written[] = $schema;
+				return ['id' => 7, 'uuid' => 'u-7', 'slug' => $schema['slug'], 'register' => $registerId];
+			}
+		);
+
+		$preview = new ProviderPreview(imports: $providerImport, mapper: new OpenRegisterMapper());
+
 		return new SchemaProvidersController(
 			appName: 'openregister',
 			request: $request,
 			services: new SchemaProvidersControllerServices(
-				store: new SchemaProviderStore($config, new SchemaProviderPresets()),
-				providerImport: $providerImport,
-				preview: new ProviderPreview(imports: $providerImport, mapper: new OpenRegisterMapper()),
-				userSession: $session,
-				groupManager: $groups
+				access: new SchemaProviderAccess(
+					store: new SchemaProviderStore($config, new SchemaProviderPresets()),
+					principal: new SessionPrincipal(userSession: $session, groupManager: $groups)
+				),
+				imports: new SchemaProviderImports(
+					providerImport: $providerImport,
+					schemaImport: new ProviderSchemaImport(preview: $preview, writer: $writer)
+				)
 			)
 		);
 	}//end controller()
@@ -329,5 +362,50 @@ class SchemaProvidersControllerTest extends TestCase {
 		$this->assertSame(404, $unknown->getStatus());
 		$this->assertSame('mijn-persoon', $chosen['slug']);
 	}//end testPreviewRefusalsAndSlugOverride()
+
+	/**
+	 * Import creates the guarded schema with its provenance and answers the batch result.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
+	 */
+	public function testImportCreatesTheGuardedSchemaWithProvenance(): void {
+		$this->params = ['reference' => 'X', 'targetRegister' => 3];
+
+		$response = $this->controller(admin: true)->import('schemaorg');
+		$data     = $response->getData();
+		$schema   = $this->written[0];
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(1, $data['requested']);
+		$this->assertSame(['reference' => 'X', 'id' => 7, 'uuid' => 'u-7', 'slug' => 'schemaorg-person-x', 'register' => 3], $data['created'][0]);
+		$this->assertSame('string', $schema['properties']['name']['type']);
+		$this->assertSame(['name'], $schema['required']);
+		$this->assertSame('schemaorg', $schema['configuration']['importSource']['provider']);
+		$this->assertSame('someone', $schema['configuration']['importSource']['importedBy']);
+		$this->assertSame($schema['properties'], $schema['configuration']['importSource']['baseline']);
+	}//end testImportCreatesTheGuardedSchemaWithProvenance()
+
+	/**
+	 * Import refuses a taken slug (409) and a non-admin (403), and writes nothing then.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
+	 */
+	public function testImportRefusesTakenSlugAndNonAdminWithoutWriting(): void {
+		$this->params     = ['reference' => 'X'];
+		$this->takenSlugs = ['schemaorg-person-x'];
+
+		$taken = $this->controller(admin: true)->import('schemaorg');
+		$user  = $this->controller(admin: false)->import('schemaorg');
+
+		$this->assertSame(409, $taken->getStatus());
+		$this->assertSame('slug_collision', $taken->getData()['error']);
+		$this->assertSame('schemaorg-person-x', $taken->getData()['detail']['slug']);
+		$this->assertSame(403, $user->getStatus());
+		$this->assertSame([], $this->written);
+	}//end testImportRefusesTakenSlugAndNonAdminWithoutWriting()
 
 }//end class
