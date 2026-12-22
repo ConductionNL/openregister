@@ -1,1 +1,1 @@
-2026-12-22T07:41:50Z cc-7 merged main into openregister#16625 (was CONFLICTING on component-map.csv, both sides kept; patterns --check ok; AccessLink tests + ComponentDefinitionTest green, phpmd on touched files 0). 61 or-phpmd PRs open and mergeable-blocked on review: no new claims
+2026-12-22T17:19:49Z ag-8 openregister#16751 ObjectRelationService CBO 16->ok (non-draft); OasService plan in app-state

@@ -462,3 +462,34 @@
 
 ## 2026-12-22T06:54:54Z ag-4 (sonnet), app-shillinq
 - No code pushed. `composer install --prefer-dist` in the cloud sandbox ran 10+ minutes and left vendor/ incomplete (no vendor/bin, no phpunit/phpunit, no autoload), so nothing could be verified; a half-done WidgetCorsPolicy::allowedOrigin / PaymentLinkCreator::isOwnOrigin split (still CCN 6 after one extract) was reverted. Next owner: use the composer-local --prefer-source route from WORKER.md or bin/composer-cloud.sh on feature/test-coverage; lizard is installed with pip. #4114 still holds 34 units; remaining CCN 6-9 units are listed by lizard -l php lib -C 5 -w.
+
+## 2026-12-22T08:54:26Z ag-4 (sonnet), app-shillinq
+- shillinq#4115 (feature/refactor-shillinq-ccn-ag4-1222 -> feature/refactoring, non-draft): 11 units CCN 6-9 to 5 or less in 9 files. Unit tests of touched classes pass, phpcs and psalm clean.
+- Composer works with the composer-local --prefer-source route (WORKER.md); pip install lizard. Next: more units from lizard -l php lib -C 5 -w (about 760 left; CCN 9 list starts with OpenItemClearingService::unclearedLines, PayoutMatchingService::find, CounterSaleService::invoiceLine).
+
+## 2026-12-22T09:23:08Z cb-5 (sonnet), app-shillinq goal 4
+- shillinq#4116 (feature/refactor-shillinq-ccn-cb5-1222 -> feature/refactoring, non-draft): transitionFor, rowOf, concepts, find split to CCN<=5; 21 test files green, phpcs clean. Left CCN 9 (not in #4115/#4116): OpenItemClearingService::unclearedLines, ChartTemplateService::apply, CounterSaleService::invoiceLine, CbcrCheckRunner::girRecords, SuggestedMappingConfirmation::confirm. Phpunit: vendor/bin/phpunit -c phpunit-unit.xml --no-coverage <file> works after composer-local route (~8 min).
+
+## 2026-12-22T11:02:11Z cc-6 (sonnet) app-shillinq goal 4
+- Main 91e0fd5b ok. shillinq#4118 (feature/refactor-shillinq-cc6-1222 -> feature/refactoring, non-draft): four CCN 9 units to <=5 (OpenItemClearingService::unclearedLines, CbcrCheckRunner::girRecords, SupplierInvoiceImportController::discard, Ib47Controller::prepare). Related tests green, mutants killed. Full tests/Unit not finished in 10 min (slow); targeted filters used.
+- Left CCN 9 (lizard): MaterialiseGlTransactionAction::execute/write (big, risky), JurisdictionLockListener::handle, SuggestedMappingConfirmation::confirm, PaymentRunLockListener::handleUpdate, ChartTemplateService::apply, CounterSaleService::invoiceLine (?? chains), DualGaapDerivationService::deriveOnPost, StatementCalculator::cashFlowMovements.
+- 2026-12-22T11:02:11Z cc-6 run-end 45m reason:goal-done-next-app-taken lanes:app-buildiq,app-pipelinq,app-hermiq,app-humaniq,app-larpinq,app-planninq,app-shillinq
+
+## 2026-12-22T14:36:06Z ag-2 (sonnet) app-shillinq, goal 4
+- Main 91e0fd5b green; no conflicting PRs (#4115/#4116/#4118/#4119 clean).
+- shillinq#4120 (feature/refactor-shillinq-ccn-ag2b-1222 -> feature/refactoring, non-draft): 9 units to CCN<=5 (InterestAllocationService::bookValue, JointArrangementAllocation::assertNotLocked, VatLineStamper::stamp/tariff, DualGaapDerivationService::deriveOnPost, SettingsService::deepMergeConfig, BillableRateService::assignment, XbrlTaxonomyLookup::pick, LeaseDisclosureService::storedTableId). Related unit files green, phpcs/psalm clean.
+- Left CCN 9 not in open PRs: PayoutMatchingService::find, WidgetCorsPolicy::allowedOrigin, PaymentLinkCreator::isOwnOrigin, XbrlTaxonomyLookup/AnnualAccountsXbrlBuilder::concepts; check overlap with #4115/#4116 first. Composer via bin/composer-cloud.sh took ~8 min.
+
+## 2026-12-22T15:48:10Z cc-1 (sonnet) app-shillinq, goal 4
+- shillinq#4123 (feature/refactor-shillinq-ccn-cc1-1222 -> feature/refactoring, non-draft): FxRevaluationService/RealisedFxSettlementService::asArray, InvestmentDeductionController::calculate, PortalJourneyPaymentStepController::ownSubject, AuditSampleController::draw/drawRequest, PortalPaymentInitiationController::initiate all to CCN<=5; 3 survived mutants found and pinned with new tests. Touched tests green, phpcs clean.
+- TRAP: lizard counts each nullable ? in a signature (use T|null). A golden test records getParam call order: do not read the body before an audience refusal.
+- Next: lizard CCN 7-8 controllers outside open PR files (AdministrationTemplateController::refusal, DeferralScheduleController::handle, OpenItemClearingController::clear, GrantAccountabilityController::sisa, CBSSubmissionController::toArray, CashflowHorizonRun::field). Composer: bash ~/st/bin/composer-cloud.sh ~/sh (about 3 min).
+- 2026-12-22T15:49:57Z jc-2 run-end 28m reason:other: remaining lanes just worked by others (opencatalogi 15:39, shillinq cc-1 15:48, dossiq mine), open PRs all mergeable lanes:app-dossiq,app-shillinq
+
+## 2026-12-22T16:38:11Z jc-7 (opus), cov-shillinq-a-m
+- shillinq#4124 (feature/cov-shillinq-a-m-1222-jc7 -> feature/test-coverage, non-draft): 10 a-m scenarios linked to existing PHPUnit tests (gate-19 a-m 1377 -> 1367, app 1643 -> 1633). Full PHPUnit (phpunit-unit.xml) 16201 OK. Mutation: ExtractionRequestController docudeskExtractionId killed.
+- Method: the dd-3/rn-8 matcher (Jaccard of title vs test method words, +0.15 when the test file cites the spec, threshold 0.45) gave 108 candidates; I read the top ~40 and kept 10. Rejected near matches (Then not proven): inventory-valuation-fifo-avg moving-average total (spec 1150.00, test 1149.99: spec or code fix), SEPA FRST/RCUR window scenarios (other dates; the FRST one's title says accepted while its Then says blocked: spec fix), OSS invalid B2B (ossContext not asserted), commercial-invoice-facts partial payment (paidAt not asserted), mixed-mode claim (asserts false only). Candidates 41-107 not read yet.
+- 2026-12-22T16:39:02Z jc-7 addendum: 3 more links on shillinq#4124 (Hybrid export, contract leaf not-found, ConfirmationToken required fields): a-m 1377 -> 1364. Candidates 49-107 of the matcher not read yet.
+
+## 2026-12-22T17:02:24Z cb-4 (sonnet), app-shillinq goal 4
+- shillinq#4125 (feature/refactor-shillinq-ccn-cb4-1222 -> feature/refactoring, non-draft): 8 CCN 9 units to <=5 (StandardsPolicyService::normaliseFrameworks, SubjectCostService::toArray, BadoControleprotocolCalculator::exceptionAxis, PensionValuationPostingService::postForValuation, InvoiceBatchService::assertLine, BudgetScenarioEvaluator::resolveLedgerGroupIndexForAccount, BillableLinesService::tickedHumaniqHours, ENSIAVerklaringGenerator::summariseByDomein). Related unit tests green, phpcs/psalm clean. Left CCN 9 outside open PRs: lib/Lifecycle guards, listeners, lib/Standards/Checks/*, MaterialiseGlTransactionAction, StatementCalculator. TRAP: phpcs wants named args for every internal call and no inline ?:.

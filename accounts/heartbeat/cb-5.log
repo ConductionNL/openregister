@@ -78,3 +78,29 @@
 2026-12-22T08:04:55Z cb-5 start
 2026-12-22T08:15:16Z cb-5 end app-pipelinq green:yes(fix #5484) scenarios:n/a perf:0 sig:1 unit
 - 2026-12-22T08:15:16Z cb-5 run-end 12m reason:other: one goal-1 fix and one goal-4 split pushed, stopping to keep the session short lanes:app-pipelinq
+2026-12-22T09:04:42Z cb-5 start
+2026-12-22T09:23:08Z cb-5 end app-shillinq green:n/a scenarios:n/a perf:0 sig:4 units
+- 2026-12-22T09:23:08Z cb-5 run-end 33m reason:other: one PR of four units shipped; remaining CCN 9 units need long reads, session kept short lanes:app-versioniq(released,DONE),app-shillinq
+- 2026-12-22T09:23:15Z cb-5 correction: run-end above was 19m, not 33m
+2026-12-22T10:04:18Z cb-5 start
+2026-12-22T10:04:52Z cb-5 end app-launchpad check only
+2026-12-22T10:05:51Z cb-5 end app-thematiq conflict fix #3687
+2026-12-22T10:09:01Z cb-5 end app-filinq check
+- 2026-12-22T10:09:01Z cb-5 run-end 5m reason:other: 3 app lanes checked (launchpad, thematiq conflict #3687 fixed, filinq), remaining free SIG units need class extractions too big for the context left; context-full lanes:app-launchpad,app-thematiq,app-filinq
+2026-12-22T10:20:04Z cb-5 end app-portaliq green:yes scenarios:- perf:0 sig:2 units (7 and 9-param methods) portaliq#4904
+- 2026-12-22T10:20:04Z cb-5 run-end 16m reason:context-full lanes:app-launchpad,app-thematiq,app-filinq,app-portaliq
+2026-12-22T11:04:45Z cb-5 start
+2026-12-22T12:05:15Z cb-5 start
+2026-12-22T12:21:13Z cb-5 end app-integriq green:n/a scenarios:n/a perf:0 sig:1 unit
+2026-12-22T13:04:27Z cb-5 start
+2026-12-22T13:08:24Z cb-5 end app-openregister green:no (phpmd backlog, 1 more class cleared) scenarios:n/a perf:0 sig:1 units
+2026-12-22T14:05:12Z cb-5 start
+2026-12-22T14:53:39Z cb-5 end or-phpmd-size-2 TooManyMethods: MergeService 80->0 (#16733 draft)
+- 2026-12-22T14:53:39Z cb-5 run-end 48m reason:other: Architecture test run of #16733 still going after 25 min, session time spent lanes:or-phpmd-size-2
+2026-12-22T15:05:56Z cb-5 start
+2026-12-22T15:06:50Z cb-5 end app-dossiq no conflicts, stack-bound
+2026-12-22T15:09:12Z cb-5 end app-planninq green:yes scenarios:n/a perf:0 sig:2 units
+- 2026-12-22T15:09:12Z cb-5 run-end 20m reason:other: dossiq saturated (no conflicts, stack-bound), planninq 2 JS units done; budget ok but remaining work needs PHP composer setup (12-20m) lanes:app-dossiq,app-planninq
+2026-12-22T16:07:40Z cb-5 start
+2026-12-22T16:19:09Z cb-5 end app-planninq green:yes scenarios:n/a perf:0 sig:2 units
+- 2026-12-22T16:19:09Z cb-5 run-end 20m reason:other: openregister lane saturated, planninq 2 units split and pushed; sandbox clock shows 20m, ending to save context lanes:app-openregister,app-planninq

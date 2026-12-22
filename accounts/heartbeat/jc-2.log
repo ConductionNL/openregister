@@ -110,3 +110,20 @@
 2026-12-18T16:43:58Z jc-2 end main-green-pipelinq covered by #5356
 2026-12-18T16:44:10Z jc-2 idle: priority 3 and 10 lanes done, leased, waiting or covered by open PRs; 50-band cov-pw needs a ~10 min stack build with under 25 min left, so not started
 2026-12-18T18:31:00Z jc-2 start
+2026-12-22T11:34:19Z jc-2 start
+2026-12-22T11:37:18Z jc-2 end app-portaliq green:main-infra-only scenarios:n/a perf:0 sig:2 units
+- 2026-12-22T11:37:18Z jc-2 run-end 10m reason:context-full lanes:app-portaliq
+2026-12-22T12:32:00Z jc-2 start
+2026-12-22T12:52:08Z jc-2 end app-openregister green:n/a scenarios:none perf:0 sig:7 units
+2026-12-22T12:55:28Z jc-2 end app-openregister(update) #16711 now 8 classes
+2026-12-22T13:31:09Z jc-2 start
+2026-12-22T13:48:33Z jc-2 end or-phpmd-coupling-2 coupling: 2 classes cleared (#16725)
+2026-12-22T13:49:17Z jc-2 end run lanes:or-phpmd-coupling-2
+2026-12-22T14:31:24Z jc-2 start
+2026-12-22T14:36:45Z jc-2 end app-launchpad green:yes scenarios:n/a perf:0 sig:0
+- 2026-12-22T14:36:45Z jc-2 run-end 5m reason:other: every app main red has an open fix PR or is infra, no non-dependabot dirty PR in any app, app lanes touched by other workers within the last 15 min and no stack for goals 2-4 within budget lanes:app-launchpad
+2026-12-22T15:31:36Z jc-2 start
+2026-12-22T15:49:28Z jc-2 end app-dossiq green:unchanged scenarios:covered 2 perf:0 sig:0
+2026-12-22T15:49:57Z jc-2 end app-shillinq check only, cc-1 working it
+2026-12-22T16:32:02Z jc-2 start
+2026-12-22T16:33:45Z jc-2 end app-opencatalogi green:yes(image known) scenarios:- perf:0 sig:2 units

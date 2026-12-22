@@ -1,1 +1,1 @@
-2026-12-22T06:36:06Z waits on: openregister#16662 merge; task 8 needs a persisted item count first (RESULTS.md, cb-7 task 8 analysis); task 7 proposal needs a decision
+2026-12-22T17:15:22Z waits on: openregister#16432 CI + merge (item 8); task 7 proposal (child payload by reference) needs Ruben's decision

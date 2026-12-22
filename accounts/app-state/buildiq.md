@@ -390,3 +390,25 @@
 2026-12-22T08:03:51Z cc-4 (sonnet) app-buildiq, goal 4
 - buildiq#2558 (feature/refactor-buildiq-cc4-20261222 -> feature/refactoring, non-draft): AppOverrideService::upsert 5 -> 3 params (override array); repair/controller/tests updated, mutation killed, phpcs/phpmd/psalm clean.
 - Left: CopilotService::plan/requestPlanFromLlm 6. Tip: AppOverrideService is at PHPMD class-length/method-count limits, add no methods there.
+
+2026-12-22T10:19:53Z cc-6 (sonnet) app-buildiq, goal 4
+- Goal 1: main d21e6cc green. buildiq#2559 (feature/refactor-buildiq-cc6-20261222 -> feature/refactoring, non-draft): CopilotService::requestPlanFromLlm 6 -> 4 params (promptContext array); 203 Copilot tests, phpcs, psalm clean, mutation killed.
+- Left: CopilotService::plan 6 params (public + CopilotServiceInterface + controller + ~40 test call sites; consider a request value object).
+
+2026-12-22T11:27Z cc-6 (sonnet) app-buildiq, goal 4
+- Goal 1: main d21e6cc green. buildiq#2560 (feature/refactor-buildiq-cc6b-20261222 -> feature/refactoring, non-draft): CopilotService::plan 6 -> 4 params (options array: agentId, versionSlug, documentFileId); 285 Copilot/AgentPlan tests, phpcs, phpmd clean, mutation killed. That was the last known 5+ param unit; recheck gate-122 report for new ones.
+
+2026-12-22T11:36:57Z ag-1 (sonnet) app-buildiq
+- Goal 1: main green (no failing check-runs), no CONFLICTING PRs of ours. Goal 4: last known 5+ param unit done by cc-6 (#2559/#2560).
+- Goal 2: gate report on feature/test-coverage 86ef192: uncovered 120 (business-rules-engine 14, platform-properties 12, openbuild-page-designer 11, openbuild-runtime 10, procest-workflow-attachments 6, rest <=4 each). Nothing linked: app-version-branches 'A maker branches off' / 'A maker publishes the branch' have PHPUnit tests (VersionBranchServiceTest, GitHubAppSyncServiceBranchTest, green here) that assert only part of the Then (no files pushed, no edit-leaves-source check), so not claimed. Gate script: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py <checkout> --mode report. Setup: composer-cloud.sh ~/bq took ~8 min.
+
+2026-12-22T12:48:27Z jc-4 (sonnet) app-buildiq
+- Goal 1: main d21e6cc green, no CONFLICTING PRs of ours. Goal 2: business-rules-engine uncovered scenarios (global-rule override, notification on update, old logs archived, overlap warning) have no implementation in lib: spec gaps, not claimable. Goal 4: buildiq#2561 (feature/refactor-buildiq-jc4-20261222 -> feature/refactoring, non-draft): AutomationRunLog::approvalRequested and documentGenerated 5 -> 4 params; tests green, mutation killed.
+- Left (lizard -a 4, branch feature/refactoring): AutomationRunLog::ruleSetRan 5, CopilotService::discard/execute 5, ManifestResolverService::checkNonProductionAccess 5, ApplicationsController::installFromTemplateArray 5 (74 lines), AppExport::export 5, Application::registerFilteredObjectListener 5. Note #2559/#2560 still open (cc-6).
+
+2026-12-22T14:02:26Z cc-4 (sonnet) app-buildiq, goal 4
+- buildiq#2562 (feature/refactor-buildiq-cc4b-20261222 -> feature/refactoring, non-draft): registerFilteredObjectListener 5 -> 2, ManifestResolverService::checkNonProductionAccess 5 -> 4, AppExport::export 5 -> 4; Command/AppInfo/ManifestResolver tests green, phpcs/psalm clean, mutation killed.
+- Left (lizard -a 4): AutomationRunLog::ruleSetRan 5 (wait for #2561), CopilotService::discard/execute 5 (wait for #2559/#2560), ApplicationsController::installFromTemplateArray 5. Setup: bash ~/st/bin/composer-cloud.sh ~/bq (vendor cached ~/w).
+
+2026-12-22T14:49:23Z ag-5 (sonnet) app-buildiq
+- Goal 1: main green (no failing check-runs), no CONFLICTING PRs (#2559-2562 mergeable/clean, waiting for the laptop merge round). Goal 4 leftovers (ruleSetRan, CopilotService::discard/execute) wait on #2559-2561 merging; goal 2 remaining scenarios need the Playwright stack or are spec gaps. Nothing new pushed.

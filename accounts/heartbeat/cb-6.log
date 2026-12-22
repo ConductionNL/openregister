@@ -74,3 +74,22 @@
 2026-12-22T04:10:59Z cb-6 start
 2026-12-22T04:12:22Z cb-6 end app-openregister green:unknown(main runs cancelled) scenarios:none perf:0 sig:0
 - 2026-12-22T04:12:22Z cb-6 run-end 9m reason:other: openregister had no conflicts and no completed main run; a verified code batch did not fit lanes:app-openregister
+2026-12-22T09:11:07Z cb-6 start
+2026-12-22T09:21:22Z cb-6 end app-dossiq green:main CI queued, reds external (Codeberg quota, Newman budget noise) scenarios:covered 4 (dossiq#10249) perf:0 sig:0
+- 2026-12-22T09:21:22Z cb-6 run-end 15m reason:other: dossiq scenario backlog needs real new tests; config-to-settings and pdok specs are stale or UI-only so no honest links; one PR pushed, stopping lanes:app-dossiq
+2026-12-22T10:11:38Z cb-6 start
+2026-12-22T10:39:01Z cb-6 end launchpad-flaky-specs-1222 no repro on cloud, released
+- 2026-12-22T10:39:01Z cb-6 run-end 38m reason:other: only lane that fit was the laptop-only repro; full suite takes 17 min on 2 loaded cores, no repro lanes:launchpad-flaky-specs-1222
+2026-12-22T11:13:00Z cb-6 start
+2026-12-22T13:14:15Z cb-6 start
+2026-12-22T13:28:10Z cb-6 end app-dossiq #10260 unit tests for 5 untested classes
+2026-12-22T14:12:36Z cb-6 start
+2026-12-22T14:26:08Z cb-6 end app-pipelinq pipelinq#5495 main-green fix
+- 2026-12-22T14:26:08Z cb-6 run-end 24m reason:other: main-green fix pushed as #5495; wrapped after one lane to save context lanes:app-pipelinq
+2026-12-22T15:12:33Z cb-6 start
+2026-12-22T15:14:27Z cb-6 end app-larpinq green:yes scenarios:n/a perf:0 sig:1 unit (larpinq#1426)
+- 2026-12-22T15:14:27Z cb-6 run-end 25m reason:other: every other free app-* lane has only stack-bound work (12-20m composer setup, Playwright) that earlier runs today judged unfinishable; larpinq goal 4 emptied lanes:app-larpinq
+2026-12-22T17:12:17Z cb-6 start
+2026-12-22T17:25:39Z cb-6 end app-dossiq green:main reds unchanged (#10168 blocked) scenarios:covered 2321->2320 perf:0 sig:0
+- 2026-12-22T17:25:39Z cb-6 run-end 13m reason:other: dossiq coverage candidates exhausted and each drift fix needs design work; composer setup took 15m lanes:app-dossiq
+- 2026-12-22T17:25:56Z cb-6 run-end 15m reason:other: openregister lane saturated (many open coverage/size PRs, leftover work is stale-spec rewriting); released it unused lanes:app-dossiq

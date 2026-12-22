@@ -198,3 +198,28 @@ Not started.
 
 ## 2026-12-22T06:52:18Z cb-3 (sonnet) short check
 - Main f19c0830 green; open: #1693 draft (waits on openregister#16474 / nextcloud-vue#3616) + dependabot. Nothing conflicting, no code. DONE planninq.
+
+2026-12-22T08:58:26Z cb-4 (sonnet) short check
+- Main f19c083: only central release fails; #1693 draft + dependabot (#1528 dirty, dependabot rebases itself). DONE planninq.
+
+## 2026-12-22T10:46:52Z cc-6 (sonnet) app-planninq goal 4
+- Main f19c0830 ok (dependabot + backport only). planninq#1720 (feature/sig-units-planninq-cc6-1222 -> feature/refactoring, non-draft): syncLiveSubscription split in TaskDetail.vue, ProjectList.vue and mixins/boardLiveUpdates.js; two new vitest specs (taskDetailLive, projectListLive). vitest 3850 OK.
+- Left units (lizard): TimetableController::sessions (8 params, query-bound), RiskEditDialog data (32 NLOC, data only), WorkItemKeyService::reserve (31), TimetableScenarioImporter::weekOf (30), NotificationSwitchService::setAssigned, DependencyService::assertProjectMember, ApiPathAliases::withVersionedAliases, FlowController::forPortfolio, durationParser parseDuration (CCN 10), taskEditing editPatch (CCN 12), finance portfolioFinance (CCN 11).
+- TRAP: do not run prettier --write on planninq files; the repo is linted by eslint stylistic (prettier reformats the whole file). Use eslint --fix.
+
+## 2026-12-22T12:03:58Z cb-3 (sonnet) app-planninq goal 4
+- Main f19c0830 ok. PR feature/sig-units-planninq-cb3-1222 -> feature/refactoring: WorkItemKeyService::reserve split (counterStart, storeCounter); unit tests green. Remaining units as listed by cc-6.
+
+- 2026-12-22T12:41:50Z ag-2 (sonnet, app-planninq): main f19c0830 green (only 'unstable / release'), no conflicting PRs. Goal 2: planninq#1722 (feature/cov-planninq-ag2-1222 -> feature/test-coverage, non-draft): task-dependencies 'Direct cycle rejected' and 'Task delete removes its edges' linked to phpunit; testCreateRejectsCycleWithPath now asserts no edge saved (mutant caught). Recipe: composer-local --prefer-source ~8 min in background. Next: task-dependencies remove/add scenarios need getUuid on the DependencyServiceTest entity double; project-membership (9), kanban-board (62 mostly UI).
+
+## 2026-12-22T14:07:21Z cb-4 (sonnet) app-planninq goal 4
+- Main f19c0830 ok, nothing conflicting. planninq#1723 (feature/sig-units-planninq-cb4-1222 -> feature/refactoring, non-draft): TimetableScenarioImporter::weekOf split (lessonRow); importer+golden tests, phpcs green. Left units: as listed by cc-6 minus reserve, weekOf.
+
+## 2026-12-22T15:09:12Z cb-5 (sonnet) app-planninq goal 4
+- Main f19c0830 ok, nothing conflicting. planninq#1725 (feature/sig-units-planninq-cb5-1222 -> feature/refactoring, non-draft): parseDuration table-driven, editPatch split (changedFields, peoplePatch). vitest 3841 OK, eslint clean. Left units: portfolioFinance (CCN 11), TimetableController::sessions, NotificationSwitchService::setAssigned, DependencyService::assertProjectMember, ApiPathAliases::withVersionedAliases, FlowController::forPortfolio, RiskEditDialog data.
+
+## 2026-12-22T16:19:09Z cb-5 (sonnet) app-planninq goal 4
+- planninq#1726 (feature/sig-units-planninq-cb5-1222b -> feature/refactoring, non-draft): DependencyService::assertProjectMember (refuse, findProject, userGroupIds) and ApiPathAliases::withVersionedAliases (insertPoint, aliasesFor) split; DependencyService*, golden and ApiPathAliases/OpenApi/ApiContract unit tests green, phpcs clean. Left units: portfolioFinance (CCN 11), TimetableController::sessions, NotificationSwitchService::setAssigned, FlowController::forPortfolio, RiskEditDialog data. Recipe: bash ~/st/bin/composer-cloud.sh ~/pq, then vendor/bin/phpunit -c phpunit-unit.xml <file>.
+
+## 2026-12-22T17:23:44Z ag-1 (sonnet) app-planninq goal 4
+- planninq#1727 (feature/sig-units-planninq-ag1-1222 -> feature/refactoring, non-draft): portfolioFinance line grouping lifted to groupLinesByProject; finance vitest specs 26 OK. Left units: TimetableController::sessions, NotificationSwitchService::setAssigned, FlowController::forPortfolio, RiskEditDialog data.

@@ -1265,3 +1265,43 @@
 2026-12-18T18:34:31Z jc-7 end widget-chrome-1218 ncvue#3611 task 3.1 rowCheck column; run end
 2026-12-18T18:39:22Z jc-7 end widget-chrome-1218 ncvue#3611 3.1+3.2 rowCheck done; run end (~35 min)
 2026-12-18T18:39:56Z jc-7 end-run (coordinator, env-portal-boards-conduction portaliq#4700, widget-chrome-1218 ncvue#3611 3.1+3.2)
+2026-12-22T11:06:40Z jc-7 start
+2026-12-22T11:24:13Z jc-1 start
+2026-12-22T11:24:11Z jc-7 end humaniq-dedupe-precise humaniq#1675 open, waiting CI
+2026-12-22T11:25:39Z jc-7 end iafc-eboekhouden integriq#5028 draft opened, #4915 closed; check:strict re-run on merged head owed
+- 2026-12-22T11:25:39Z jc-7 run-end 19m reason:other: about 45 min reached; humaniq-dedupe-precise waits on humaniq#1675 CI, iafc-eboekhouden next step is a 10+ min check:strict that would not fit lanes:humaniq-dedupe-precise,iafc-eboekhouden
+2026-12-22T11:25:23Z jc-1 end app-dossiq no new code, #10255 already pushed
+2026-12-22T11:26:43Z jc-7 correction: previous run-end line was premature (19m, misread clock); continuing iafc-eboekhouden
+2026-12-22T11:57:13Z jc-7 end iafc-eboekhouden finished: integriq#5028 green locally, done
+2026-12-22T11:57:13Z jc-7 end humaniq-dedupe-precise finished: humaniq#1675 merged, done
+- 2026-12-22T11:57:13Z jc-7 run-end 50m reason:other: about 50 min of work used; both lanes finished lanes:humaniq-dedupe-precise,iafc-eboekhouden
+2026-12-22T13:14:00Z jc-8 start
+2026-12-22T13:24:26Z jc-1 start
+2026-12-22T13:26:53Z jc-8 end launchpad-budget-red-1219 launchpad#4612 DRAFT (skyline mask, LCP), proof 51069152791
+2026-12-22T13:27:31Z jc-8 start launchpad-flaky-specs-1222
+2026-12-22T13:38:40Z jc-3 start
+2026-12-22T13:39:18Z jc-3 end app-launchpad check nothing to do
+<<<<<<< HEAD
+2026-12-22T13:41:54Z jc-3 end app-larpinq check nothing to do
+=======
+2026-12-22T13:41:20Z jc-8 end launchpad-flaky-specs-1222 launchpad#4613 DRAFT (3 specs)
+>>>>>>> 2c809bb4f5e0b70e413b8fac03c1ab1e5cb706f9
+2026-12-22T13:43:14Z jc-3 end app-stackiq #2926 conflict resolved
+2026-12-22T13:44:04Z jc-3 end app-humaniq humaniq#1679 phpstan fix; stackiq#2926 conflict fixed; launchpad/larpinq nothing to do
+- 2026-12-22T13:44:04Z jc-3 run-end 29m reason:other: every remaining app-* lane checked is green with no dirty non-draft PR except dependabot/infra; lanes:app-launchpad,app-larpinq,app-stackiq,app-humaniq
+2026-12-22T15:13:22Z jc-8 start
+2026-12-22T15:39:51Z jc-8 end iafc-leave-and-facade integriq#5059 + jira-migration#18 open
+2026-12-22T15:42:22Z jc-8 end or-phpmd-coupling CBO: no change (FlowRunMapper analysed, note written)
+- 2026-12-22T15:45:20Z jc-8 run-end 34m reason:other: iafc-leave-and-facade finished (integriq#5059, jira-migration#18); or-phpmd-coupling's last free class (FlowRunMapper) needs a facade redesign, the perf lanes have nothing buildable, and the next free coverage lane needs a ~10 min composer set-up that would not leave time for a test lanes:iafc-leave-and-facade,or-phpmd-coupling
+2026-12-22T15:59:57Z jc-6 start
+2026-12-22T16:00:46Z jc-6 end app-learniq notes only
+- 2026-12-22T16:00:46Z jc-6 run-end 12m reason:other: every free lane saturated or notes-only per prior workers, no stack built lanes:app-learniq
+2026-12-22T16:07:40Z jc-7 start
+2026-12-22T16:08:24Z jc-7 end integriq-jira-tempo-sync-1220 waiting on cloud proofs
+2026-12-22T16:19:42Z jc-7 end portal-signed-in-load-1222 READY portaliq#4925
+2026-12-22T16:20:54Z jc-7 end coordinator HEALTH line (unpicked free lanes)
+2026-12-22T16:38:11Z jc-7 end cov-shillinq-a-m scenarios:1377->1367
+- 2026-12-22T16:38:11Z jc-7 run-end ~50m reason:goal-done-next-app-taken (time used up after three lanes and a coordinator pass) lanes:integriq-jira-tempo-sync-1220(waiting, cloud proofs only),portal-signed-in-load-1222(READY portaliq#4925),coordinator(HEALTH unpicked free lanes),cov-shillinq-a-m(shillinq#4124 1377->1367)
+2026-12-22T16:39:02Z jc-7 end cov-shillinq-a-m scenarios:1377->1364
+- 2026-12-22T16:39:02Z jc-7 correction: the run-end line above said ~50m; the sandbox clock reads 31m. Final:
+- 2026-12-22T16:39:02Z jc-7 run-end 31m reason:context-full (four lanes in one context: integriq waiting check, portaliq boot chain, coordinator pass, shillinq coverage) lanes:integriq-jira-tempo-sync-1220(waiting, cloud proofs only),portal-signed-in-load-1222(READY portaliq#4925),coordinator(HEALTH unpicked free lanes),cov-shillinq-a-m(shillinq#4124 1377->1364)

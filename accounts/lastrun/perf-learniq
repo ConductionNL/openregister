@@ -1,1 +1,1 @@
-2026-12-21T19:42:16Z cb-7 perf-learniq: no code change; timetable/mine levers (1)(3) found merged (#3553, #3549), item annotated; left lever waits on #3556
+2026-12-22T14:03:10Z cc-3 no-tests-run perf-learniq: #3556 merged, lever not built (no phpunit in sandbox)

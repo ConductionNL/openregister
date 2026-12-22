@@ -1,1 +1,1 @@
-2026-12-22T07:30:11Z cc-8 no bisect: #4573 only on feature/performance; budget PASSES on main+perf proof 50935644305; waits on promotion #4606; first-paint spec 328/300 ms is first paint itself
+2026-12-22T15:33:23Z cb-8 nextcloud-vue#3648 + hydra#850 READY (re-measure once on red)

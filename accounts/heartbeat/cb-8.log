@@ -81,3 +81,14 @@
 2026-12-22T07:25:20Z cb-8 start
 2026-12-22T07:38:24Z cb-8 end iafc-eboekhouden task 4 mappings pushed, task 5 planned
 2026-12-22T07:40:35Z cb-8 end iafc-eboekhouden task 4 + pull-answer fix pushed, flow plan with 2 engine findings
+2026-12-22T09:26:03Z cb-8 start
+2026-12-22T10:00:47Z cb-8 end iafc-wp18-flow-screens walkthrough done, nextcloud-vue#3646 opened
+- 2026-12-22T10:10:30Z cb-8 run-end 48m reason:other: time used (walkthrough lane done, second lane blocked on a 9-min composer timeout) lanes:iafc-wp18-flow-screens,or-phpmd-static(recheck)
+2026-12-22T14:27:39Z cb-8 start
+2026-12-22T15:14:03Z cb-8 end or-schema-sources-l1 probe+browse+preview routes pushed 6566fcd1
+- 2026-12-22T15:14:03Z cb-8 run-end 47m reason:other: time used (one lane, composer install took 25 of the minutes) lanes:or-schema-sources-l1
+- 2026-12-22T15:35:22Z cb-8 run-end 10m(sandbox clock) reason:context-full (four repos in one context: coordinator pass, openregister #16572 refresh + #16743, nextcloud-vue #3648, hydra #850; next free lanes need a fresh composer/stack setup) lanes:coordinator,launchpad-budget-red-1219,app-openregister
+2026-12-22T16:26:57Z cb-8 start
+2026-12-22T16:51:01Z cb-8 end iafc-or-hygiene openregister#16746 READY ceb6547f9
+- 2026-12-22T16:51:29Z cb-8 run-end 40m reason:other: about 40 real minutes used (sandbox clock lags; composer install took ~20); one unit of iafc-or-hygiene done (openregister#16746 ready, also clears main's ComponentDefinitionTest red); remaining free lanes reported saturated by cc-2/ag-3, app-openregister just worked by cc-8 lanes:iafc-or-hygiene
+2026-12-22T17:25:55Z cb-8 start

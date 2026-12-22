@@ -269,3 +269,8 @@ Proposed build lanes (coordinator queues them):
 - **Order:** (1) the read-only source guard PR merges first (integriq, its own PR; the coordinator reads the guard code before merging); (2) the e-Boekhouden package PR, whose source sets `readOnly: true` and declares only its session login and logout; (3) only then, after your go, the first live read on the laptop.
 - 2026-12-22T06:22:50Z coordinator (pool cc-7): openregister#16492 design decided by the coordinator (accepted); no longer needs Ruben.
 - 2026-12-22T07:03:59Z cloud.conduction.nl console (your perf decision of 22 Dec; the cloud session has no shell there): `occ config:system:set no_unsupported_browser_warning --value=true --type=boolean` (saves 60-100 ms on every page).
+- 2026-12-22T11:01:45Z RESOLVED: no_unsupported_browser_warning set on cloud.conduction.nl (Robert, 22 Dec).
+
+## perf-grant-probe-1222
+- 2026-12-22T13:46:22Z openregister#16726 any-grant probe (access control) is ready for your review; merge only after your OK. Draft into feature/performance: hasAnyGrant stops at the first admitted share instead of building the whole grant map; 22 equivalence tests (every share type, both directions), 2 mutation checks caught. Wall-clock before/after on a stack with real shares still to measure.
+- 2026-12-22T15:27:04Z openregister#16730: org webhook write rules (POST/DELETE /orgs/*/hooks) for the github credential provider were held back (change organisation settings); say yes if the organisation sync should manage its own org hook.

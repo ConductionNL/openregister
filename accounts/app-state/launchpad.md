@@ -435,3 +435,28 @@
 
 ## 2026-12-22T07:44:48Z cb-2 (sonnet) app-launchpad check
 - main f0ac8111 no failed check run; no CONFLICTING PR; open non-draft: promotions #4606/#4607/#4577, #4600, dependabot; drafts #4605 (needs READY), #4608. Nothing to do; released.
+
+## 2026-12-22T10:04:52Z cb-5 (sonnet) app-launchpad check
+- main 5e1b9a8e no failed check run; no CONFLICTING PR; open non-draft: #4600, #4577 promotion, dependabot. Nothing to do; released.
+
+## 2026-12-22T10:59:57Z cb-4 (sonnet) app-launchpad check
+- main 5e1b9a8e: 0 failed check runs (CI in progress); no CONFLICTING PR (#4609/#4600/#4577 blocked on checks only). Nothing to do; released.
+
+## 2026-12-22T12:01:13Z jc-6 (sonnet) app-launchpad check
+- main af85e609 no failed check run; no dirty PR (#4611/#4600/#4577 blocked on checks only). Same state for learniq, thematiq, shillinq, keepiq, buildiq, filinq, portaliq: main green, no dirty non-draft PR. Nothing to do; released.
+
+## 2026-12-22T13:39:18Z jc-3 (sonnet) app-launchpad check
+- main af85e609 no failed check run; open non-draft PRs clean/blocked/unknown, none dirty. Nothing to do; released.
+
+## 2026-12-22T14:36:45Z jc-2 (sonnet) app-launchpad check
+- main af85e609 no failed check run; only dirty non-draft PRs are dependabot #3706/#3708 (dependabot rebases itself). Fleet sweep: mains with reds all have an open fix PR (humaniq#1679, pipelinq#5495) or are infra (decidiq Newman env, opencatalogi image, planninq release). Nothing to do; released.
+
+## 2026-12-22T15:47:28Z jc-4 (sonnet) app-launchpad check
+- main 60d5199b no failed check run; no dirty non-draft PR (#4614/#4611 clean, rest unknown). Nothing to do; released.
+
+## 2026-12-22T16:58:24Z jc-5 (sonnet) app-launchpad check
+- main 60d5199b no failed check run; no dirty non-draft PR but dependabot. Fleet sweep: mains with reds all have a fix PR or are infra (integriq#5016 schema-l10n, decidiq Newman env, opencatalogi image); hermiq#2469 stays withdrawn. Nothing to do; released.
+
+## 2026-12-22T17:15Z ag-5 (sonnet) app-launchpad
+- Goal 2: launchpad#4615 (feature/cov-launchpad-ag5-1222 -> feature/test-coverage, non-draft): TemplateAudienceTest case + 'Template targets non-existent group' linked; checker 144 -> 143 (top left: demo-data-showcases 36, embedded-analytics 22, admin-templates 14: first-access distribution scenarios need DashboardService/Resolver tests, none exist for 'group template wins over default').
+- TIP: unit tests without vendor: `php <any vendor>/phpunit/phpunit/phpunit --no-configuration --bootstrap boot.php <file>` with boot.php = NC 3rdparty autoload + PSR-4 for OCA\LaunchPad(\Tests), OCP -> /opt/nextcloud-35/lib/public.

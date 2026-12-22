@@ -58,5 +58,7 @@ First read `app-lanes/prompts/iafc/COMMON.md` and `iafc/ENGINE-FINDINGS.md` on t
 
 - **Triggers keep queuing runs for a flow that no longer exists:** 88 `object.created` runs queued for flow `30e07359…`, which isn't in the flows table, seen two days running. The trigger subscription must be removed when its flow is deleted, and a queued run for a missing flow should end as `failed: flow gone` once, not pile up.
 
+- **object-note's real run reports no outcome counts** (adopted/created/present/ambiguous/unmatched/failed), only `_note` per item, while its dry run does. Give the real run the same step-report counts, so a backfill can be checked without a database query (found by the real Jira notes run, 22 Dec).
+
 ## Checks
 Per PR: the static stages plus the touched areas' phpunit folders (COMMON.md).

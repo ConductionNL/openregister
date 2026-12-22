@@ -84,3 +84,25 @@
 2026-12-22T07:43:50Z cb-2 start
 2026-12-22T07:44:48Z cb-2 end app-launchpad check only, main green
 2026-12-22T07:57:28Z cb-2 end app-keepiq green:main-n/a scenarios:none perf:0 sig:1 unit (#2379)
+2026-12-22T09:44:13Z cb-2 start
+2026-12-22T09:46:40Z cb-2 end app-openregister,app-versioniq green:yes scenarios:none perf:0 sig:0 (no conflicting PRs, main churn-cancelled, versioniq done)
+2026-12-22T10:43:31Z cb-2 start
+2026-12-22T10:44:13Z cb-2 end perf-initial-state-rollout-1222 checked, only dossiq open (spec delta)
+2026-12-22T10:53:39Z cb-2 end app-stackiq green:yes scenarios:154->153 perf:0 sig:0
+- 2026-12-22T10:53:39Z cb-2 run-end 50m reason:other: setup 12 min and thin mappable scenarios lanes:perf-initial-state-rollout-1222,app-stackiq
+2026-12-22T12:44:28Z cb-2 start
+2026-12-22T13:24:30Z cb-2 end launchpad-flaky-specs-1222 not reproducible, no change
+- 2026-12-22T13:24:30Z cb-2 run-end 40m reason:other: only lane needed laptop load to reproduce; two 11-min loaded runs used the time, 2 lanes left would not fit lanes:launchpad-flaky-specs-1222
+2026-12-22T13:44:00Z cb-2 start
+2026-12-22T13:44:49Z cb-2 end app-versioniq green:yes scenarios:no-change perf:0 sig:0
+- 2026-12-22T13:44:49Z cb-2 run-end 0m reason:other: versioniq DONE (main green, only dependabot PRs); remaining app lanes had fresh owners/many open PRs and goals needing a stack; no buildable work lanes:app-versioniq
+2026-12-22T14:45:30Z cb-2 start
+2026-12-22T15:00:31Z cb-2 end or-phpmd-coupling-2 CBO: 2 classes -> 0 (#16738)
+2026-12-22T15:01:24Z cb-2 idle-end after or-phpmd-coupling-2
+2026-12-22T15:44:41Z cb-2 start
+2026-12-22T15:53:09Z cb-2 end or-phpmd-size-2 openregister#16745 size: FilePublishingHandler 2->0
+- 2026-12-22T15:53:09Z cb-2 run-end 12m reason:other: size lane saturated (about 80 open phpmd PRs, remaining classes claimed or already fixed on #16491), no verified free class and no lane left that fits a sonnet worker within budget lanes:or-phpmd-size-2
+- 2026-12-22T15:53:19Z cb-2 correction: other app-* lanes were free at stop (app-openregister, app-decidiq, app-hermiq...); the run ended early at about 12 minutes by choice, not for lack of lanes
+2026-12-22T16:45:06Z cb-2 start
+2026-12-22T16:55:56Z cb-2 end or-phpmd-size-2 TooManyMethods: 35->0 (ObjectEntity, openregister#16750)
+- 2026-12-22T16:57:33Z cb-2 run-end 22m reason:other: remaining free size findings (HardeningPolicy, ViewerReachResolver, DeepLinkRegistryService TPM; ExportService, OrganisationService, DocumentProcessingHandler, EntityRecognitionHandler TMM) each need an interface split or 3+ collaborators; no priority-1 lane free (app-dossiq exhausted, coupling-2 analysed 16:39Z); picked up and finished or-phpmd-size-2 openregister#16750 lanes:or-phpmd-size-2

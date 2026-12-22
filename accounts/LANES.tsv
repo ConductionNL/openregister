@@ -581,7 +581,7 @@ launchpad-flaky-specs-1222	1	app-lanes/prompts/launchpad-flaky-specs-1222.md	LAN
 iafc-wp1a-followups	0	app-lanes/prompts/iafc-wp1a-followups.md	LANE=iafc-wp1a-followups	opus
 iafc-overlay	1	app-lanes/prompts/iafc-overlay.md	LANE=iafc-overlay	opus
 iafc-ncvue-release	1	app-lanes/prompts/iafc-ncvue-release.md	LANE=iafc-ncvue-release	opus
-or-schema-sources-l1	20	app-lanes/prompts/or-schema-sources-l1.md	LANE=or-schema-sources-l1	opus
+or-schema-sources-l1	1	app-lanes/prompts/or-schema-sources-l1.md	LANE=or-schema-sources-l1	opus
 or-schema-sources-l2	20	app-lanes/prompts/or-schema-sources-l2.md	LANE=or-schema-sources-l2	opus
 or-schema-sources-l3	20	app-lanes/prompts/or-schema-sources-l3.md	LANE=or-schema-sources-l3	opus
 or-schema-sources-l4	20	app-lanes/prompts/or-schema-sources-l4.md	LANE=or-schema-sources-l4	opus
@@ -589,10 +589,26 @@ or-schema-sources-l5	20	app-lanes/prompts/or-schema-sources-l5.md	LANE=or-schema
 or-schema-sources-l6	20	app-lanes/prompts/or-schema-sources-l6.md	LANE=or-schema-sources-l6	opus
 or-schema-sources-l7	20	app-lanes/prompts/or-schema-sources-l7.md	LANE=or-schema-sources-l7	opus
 or-schema-sources-l9	20	app-lanes/prompts/or-schema-sources-l9.md	LANE=or-schema-sources-l9	opus
-or-schema-sources-l8	10	app-lanes/prompts/or-schema-sources-l8.md	LANE=or-schema-sources-l8	opus
+or-schema-sources-l8	1	app-lanes/prompts/or-schema-sources-l8.md	LANE=or-schema-sources-l8	opus
 perf-l10n-nextcloud-native-1222	2	app-lanes/prompts/perf-l10n-nextcloud-native-1222.md	LANE=perf-l10n-nextcloud-native-1222	opus
 perf-dialogs-alias-1222	2	app-lanes/prompts/perf-dialogs-alias-1222.md	LANE=perf-dialogs-alias-1222	any
 perf-initial-state-rollout-1222	2	app-lanes/prompts/perf-initial-state-rollout-1222.md	LANE=perf-initial-state-rollout-1222	any
 perf-grant-probe-1222	2	app-lanes/prompts/perf-grant-probe-1222.md	LANE=perf-grant-probe-1222	opus
-portaliq-check-specs-1222	1	app-lanes/prompts/portaliq-check-specs-1222.md	LANE=portaliq-check-specs-1222	opus
+# # done 22 Dec (#4901 merged) portaliq-check-specs-1222	1	app-lanes/prompts/portaliq-check-specs-1222.md	LANE=portaliq-check-specs-1222	opus
 iafc-compare-shapes	0	app-lanes/prompts/iafc-compare-shapes.md	LANE=iafc-compare-shapes	opus
+portal-signed-in-load-1222	1	app-lanes/prompts/portal-signed-in-load-1222.md	LANE=portal-signed-in-load-1222	opus
+humaniq-timesheet-repair-idempotent	1	app-lanes/prompts/humaniq-timesheet-repair-idempotent.md	LANE=humaniq-timesheet-repair-idempotent	opus
+mail-to-ticket-links-1222	1	app-lanes/prompts/mail-to-ticket-links-1222.md	LANE=mail-to-ticket-links-1222	opus
+iafc-notes-adopt-truncated	0	app-lanes/prompts/iafc-notes-adopt-truncated.md	LANE=iafc-notes-adopt-truncated	opus
+weather-card-location-1222	1	app-lanes/prompts/weather-card-location-1222.md	LANE=weather-card-location-1222	any
+component-independence	25	app-lanes/prompts/component-independence.md	LANE=component-independence	opus
+or-dependabot-alerts-1222	10	app-lanes/prompts/or-dependabot-alerts-1222.md	LANE=or-dependabot-alerts-1222 REPO=openregister	any
+humaniq-dedupe-precise	0	app-lanes/prompts/humaniq-dedupe-precise.md	LANE=humaniq-dedupe-precise	opus
+zuiddrecht-tenant-seed-1222	1	app-lanes/prompts/zuiddrecht-tenant-seed-1222.md	LANE=zuiddrecht-tenant-seed-1222 REPO=workspace-demo	opus
+iafc-readonly-schema-guard	0	app-lanes/prompts/iafc-readonly-schema-guard.md	LANE=iafc-readonly-schema-guard	opus
+iafc-reconcile-chunked	0	app-lanes/prompts/iafc-reconcile-chunked.md	LANE=iafc-reconcile-chunked	opus
+iafc-import-keeps-states	0	app-lanes/prompts/iafc-import-keeps-states.md	LANE=iafc-import-keeps-states	opus
+shillinq-accounting-source-import	0	app-lanes/prompts/shillinq-accounting-source-import.md	LANE=shillinq-accounting-source-import	opus
+iafc-eboekhouden-followups	0	app-lanes/prompts/iafc-eboekhouden-followups.md	LANE=iafc-eboekhouden-followups	opus
+iafc-leave-and-facade	0	app-lanes/prompts/iafc-leave-and-facade.md	LANE=iafc-leave-and-facade	opus
+iafc-tempo-reconcile-paged	0	app-lanes/prompts/iafc-tempo-reconcile-paged.md	LANE=iafc-tempo-reconcile-paged	opus

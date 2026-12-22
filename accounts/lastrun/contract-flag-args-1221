@@ -1,1 +1,1 @@
-2026-12-22T06:39:50Z ag-7 merged main into #16550 (baseline regen) and #16537 (component-map union + baseline regen); both conflict-free; PR tests + ratchet/modularity pass
+2026-12-22T12:35:51Z cc-8 #16708 DRAFT importFromApp removal (BAF 39->38 on its base); hermiq#2519 READY; waits on #16550/#2519 and #16537+.github#1154

@@ -487,3 +487,36 @@
 - humaniq#1671 (feature/sig-units-humaniq-cc1-1222 -> feature/refactoring, non-draft): EuUsPayrollChecks de/fr/usEmployee via employeeFixture helper, AgendaController::composedEntries split (composeQuery). tests/Unit 6032 OK, phpcs/phpstan/psalm clean on touched files. Not run: mutants, ratchet.
 - Next: NlOrgChecks::checks/tables, PortalContributionProvider::newHireManifest/formerEmployeeManifest, OrgLookups::read, AvgDsrService::renderExport, HrDocumentService::outcome, PayslipLineSources::fromSlip, RosterCheckService::workingTimeViolations.
 - Setup: composer-cloud.sh took ~4 min; tests/Unit ~3 min.
+
+## 2026-12-22T08:52:48Z ag-5 (sonnet) app-humaniq goal 4
+- humaniq#1672 (feature/sig-units-humaniq-ag5-1222 -> feature/refactoring, non-draft): AvgDsrService::renderExport, RosterCheckService::workingTimeViolations, OrgLookups::read, HrDocumentService::outcome split. tests/Unit 6032 OK, phpmd/phpstan/phpcs clean. No mutants run.
+- Next: NlOrgChecks::checks/tables, PortalContributionProvider::newHireManifest/formerEmployeeManifest, PayslipLineSources::fromSlip, plus the >25 NLOC list from cc-6.
+
+## 2026-12-22T10:39:58Z cc-6 (sonnet) app-humaniq goal 4
+- main 9cb5bfcd CI green. humaniq#1674 (feature/sig-units-humaniq-cc6b-1222 -> feature/refactoring, non-draft): 5-param units to 3-4: PayrollRunService::hoursPayFor/awfFields, HoursPayService::timesheetsToPay, LeaveAllocationCalculator::usesFrom (LeaveBalanceScope). tests/Unit 6032 OK, mutants killed.
+- Remaining php units with 5+ params: ObjectListenerRegistrations::registerFilteredObjectListener (9 callers), OrgResolutionService::resolveManagerUserIds, DepartmentLeaveScheduleService::compose, AvailabilityService::availability, HoursPayService::payFor, PayrollNetPayService/PayrollGLPostService::outcome (173 matches). Tip: pip install lizard, then lizard.analyze_file lists NLOC/CCN/params per unit (the gate-122 report has no unit list). The only missed 4-star check is php component_independence (architecture, not unit-level).
+
+## 2026-12-22T12:05:46Z ag-5 (sonnet) app-humaniq goal 4
+- humaniq#1676 (feature/sig-units-humaniq-ag5b-1222 -> feature/refactoring, non-draft): NlPayslipStatementChecks/NlDossierRetentionChecks/NlSignalChecks::tables, CalculationResult::__construct, CompCycleBudget::forCycle, Application::boot and register split into smaller methods. Full tests/Unit 6032 OK, phpcs clean, mutants killed for tables/CalculationResult/CompCycleBudget; Application boot/register has no test that exercises it (not mutation-checked).
+- Next (nloc 30+): PayrollGLPostService::buildLines, PayrollNetPayService::collectLines, CompAdjustmentService::effectuate, AssetDialectMigrationService::migrateAssignmentRow, RetroAdjustmentService::settle, HrDocumentService::renderAndStore, CalculationInput::toArray. Mind phpmd class limits (PayrollNetPayService near 1000 LOC / GL service 25 methods).
+- Setup: vendor via composer-local route (phpstan removed), ~2 min; Unit ~2 min.
+
+## 2026-12-22T13:34:00Z jc-6 (sonnet), app-humaniq
+- Main 87da2fc green. Promotion #1649 was CONFLICTING in MigrateHoursProcess (main's complete-read guard + deterministic entry uuid vs the split migrate/entryOf): humaniq#1677 (feature/fix-promo-conflicts-humaniq-20261222 -> feature/refactoring, non-draft) merges main in, keeps the split, stays at phpmd complexity 50 (guard is arithmetic), loadAll by-ref type fixed. tests/Unit 6054 OK.
+- Goal 4: humaniq#1678 (feature/sig-units-humaniq-jc6-1222 -> feature/refactoring, non-draft): CalculationInput::toArray, InterviewIcsRenderer::render, TimesheetAggregationService::computeAggregates, PayrollAuditVerificationService::verifyRun, AssetDialectMigrationService::migrateAssignmentRow, CompAdjustmentService::effectuate, PayrollGLPostService::buildLines, RetroAdjustmentService::settle split. tests/Unit 6032 OK, mutants killed, phpmd/phpcs clean (phpstan only the old container/LIMIT notes).
+- Tip: vendor from composer-cloud.sh lands in ~/w/vendor-humaniq-*; cp -a it to ./vendor if the checkout has none. /tmp/mut.py pattern: replace one string, run phpunit dir, restore.
+- Next: PayrollNetPayService::collectLines/createOrAdoptPaymentRun (class near 1000 LOC: move code into a class first), NlEmployeeDocumentChecks::tables, MigrateHoursProcess::run, TimesheetWeekService, 5-param units (see cc-6 list).
+
+## 2026-12-22T13:44:04Z jc-3 (sonnet) app-humaniq goal 1
+- main 87da2fc8 red only on phpstan parameterByRef.unusedType in MigrateHoursProcess::loadAll. Fix humaniq#1679 (feature/fix-main-green-humaniq-20261222 -> main, non-draft, php -l only). Promotion #1649 dirty: waits on #1677 (merge of main into feature/refactoring, clean).
+- Other apps checked: decidiq main Newman red is the additional-app enable env failure (infra, not code); planninq#1528 and thematiq dirty PRs are dependabot; opencatalogi#3166 is a 10-day-old fix branch (not touched).
+
+## 2026-12-22T14:41:20Z jc-3 (sonnet) app-humaniq goal 4
+- humaniq#1680 (feature/sig-units-humaniq-jc3-1222 -> feature/refactoring, non-draft): TimeEntryHoursDeriver::fromDay, CaoComponentPayService::foldFor, CalendarSubscriptionPoller::poll, RosterAssignmentProjectionService::project, OfferEsignService::syncOne split. tests/Unit/Service 2650 OK, phpcs clean, mutants killed.
+- Next: nloc 16-22 list via lizard (TimesheetReopenGuard::check, RosterCompetenceGuard::check, LeaveCalendarService::upsertEvent, NlFleetChecks::bijtellingMatchesFormula, controllers' overview/billableShareRead); 5-param units need interface changes.
+
+## 2026-12-22T17:26:33Z jc-7 (opus) app-humaniq goals 1 and 4
+- Goal 1: main 0e247031 CI red on phpstan (loadAll by-ref), psalm (MissingOverride on LeaveClearImportApprovalsCommand), PHPUnit pgsql (1 risky: LeaveRequestProcessStampListenerTest::testARepairWriteIsNotStamped lacked @uses ProcessFieldRepairScope) and Hydra gate-66 (MigrationEntryCleanupService::objects unguarded OR lookup). Pushed @uses + class_exists guard onto humaniq#1679 (feature/fix-main-green-humaniq-20261222, non-draft; it already had the phpstan fix). psalm fix is in #1683 and #1684 (duplicates; #1679's loadAll docblock lines sit next to #1683's @param-out, second to merge may need main merged in). Gate-66 checker: 0 findings on the branch.
+- Goal 2/3: no open humaniq perf items in PERF-HANDOFF; scenario list left is browser-only (needs a stack), see earlier notes.
+- Goal 4: humaniq#1685 (feature/sig-units-humaniq-jc7-1222 -> feature/refactoring, non-draft): each rule of 19 Standards *Checks::tables() moved to its own <rule>Rule() method. tests/Unit/Standards 769 OK, mutant killed, phpcs/phpmd/psalm clean. Left: NlEmployeeDocumentChecks/NlUitzendChecks tables (shared locals), NlCaoChecks (class complexity at 50), NlAdministratieChecks tables (no return literal).
+- Tip: ~/scr/split.py approach (bracket-matching rule extraction) worked; vendor via composer-local route in ~2 min.

@@ -102,3 +102,16 @@
 2026-12-22T07:40:57Z cc-1 end thematiq-css-consolidation waits on 3687
 2026-12-22T07:42:33Z cc-1 end or-phpmd-size-2 no conflicts, 60 PRs queued, no new PR
 - 2026-12-22T07:42:33Z cc-1 run-end 20m reason:other: remaining free lanes are docker-measure/CI-saturated (thematiq waits on #3687, boards-gap needs multi-hour measure, or-phpmd has ~60 open PRs blocked on CI) lanes:thematiq-css-consolidation,conduction-boards-gap-1217,or-phpmd-size-2
+2026-12-22T08:39:35Z cc-1 start
+2026-12-22T09:18:10Z cc-1 end or-phpmd-coupling-2 setup only, no refactor
+2026-12-22T11:39:30Z cc-1 start
+2026-12-22T11:58:13Z cc-1 end or-phpmd-coupling-2 11 controllers+2 services: openregister#16697, #16699
+2026-12-22T12:39:59Z cc-1 start
+2026-12-22T12:45:15Z cc-1 end or-phpmd-coupling-2 CBO: 3 classes -> ok in openregister#16712
+2026-12-22T13:40:26Z cc-1 start
+2026-12-22T14:42:03Z cc-1 start
+- 2026-12-22T15:07:04Z cc-1 end app-learniq green:yes scenarios:n/a perf:0 sig:0
+- 2026-12-22T15:07:04Z cc-1 run-end 35m reason:other: tool refusals on state pushes, one app diagnosed lanes:app-versioniq,app-learniq
+2026-12-22T16:39:38Z cc-1 start
+2026-12-22T16:47:51Z cc-1 end cov-pipelinq-a-m scenarios:naive 1300->1290 (pipelinq#5499)
+- 2026-12-22T16:47:51Z cc-1 run-end 8m reason:context-full lanes:cov-pipelinq-a-m

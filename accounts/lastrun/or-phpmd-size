@@ -1,1 +1,1 @@
-2026-12-22T07:13:37Z cc-8 merged main into 6 conflicting or-phpmd PRs (#16491 #16630 #16608 #16605 #16570 #16524); no new classes
+2026-12-22T16:43:07Z cb-7 or-phpmd-size released (no code): 118 open phpmd PRs, none CONFLICTING at 16:42Z; no class claimed (remaining size classes need openregister composer setup + redesign, did not fit the run). | prev: 2026-12-22T16:19:14Z ag-7 #16491 +4 commits (head 6e4202591): DeletedController TMM 37, ODataQueryTranslator EC 74, BaseImportRun EC 63 -> ok

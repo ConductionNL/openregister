@@ -105,3 +105,37 @@
 2026-12-22T06:22:50Z cc-7 end coordinator decided 2, ag BACK
 2026-12-22T06:52:07Z cc-7 end jira-data-completeness-1220 openregister#16492 tasks 1-4 pushed (47a81633, draft)
 - 2026-12-22T06:52:07Z cc-7 run-end 30m reason:other: two lanes (coordinator pass, then jira-data-completeness-1220 slice to a pushed milestone); the next slice (rollback semantics on the immutable trail, ordering + 37-locale l10n) needs a full run with its own check:strict cycle lanes:coordinator(2 DECIDED, ag BACK),jira-data-completeness-1220(openregister#16492 tasks 1-4)
+2026-12-22T08:21:39Z cc-7 start
+2026-12-22T08:48:23Z cc-7 end portaliq-check-specs-1222 READY portaliq#4901
+2026-12-22T08:55:33Z cc-7 end portal-signed-in-load-1222 cause found (signedInLanguage.js), client half on feature/fix-site-host-relative-urls, server half open (phpmd limits)
+- 2026-12-22T08:55:33Z cc-7 run-end 34m reason:other: second lane hit phpmd limits in both server homes for the fix; what's left (a new service + tests + check:strict) does not fit the ~10 min left, so the client half is pushed and the cause is written down lanes:portaliq-check-specs-1222(READY portaliq#4901),portal-signed-in-load-1222(client half pushed)
+2026-12-22T09:22:21Z cc-7 start
+2026-12-22T09:29:24Z cc-7 end contract-flag-args-1221 BooleanArgumentFlag: 39->36 (openregister#16674); #16537 main merged in
+2026-12-22T09:38:39Z cc-7 end portal-boards-conduction-1220 portaliq#4849 main merged in, READY
+2026-12-22T09:45:22Z cc-7 end portal-signed-in-load-1222 portaliq#4903 READY (task 2); task 1 waterfall analysed
+2026-12-22T09:46:31Z cc-7 end perf-l10n-nextcloud-native-1222 0/17, design only
+- 2026-12-22T09:46:46Z cc-7 run-end 25m reason:context-full (four lanes worked, context large after openregister + portaliq + nextcloud-vue reads) lanes:contract-flag-args-1221(openregister#16674 READY, BAF 39->36; #16537 main merged in),portal-boards-conduction-1220(portaliq#4849 main merged in, READY),portal-signed-in-load-1222(portaliq#4903 READY task 2; task 1 waterfall analysed),perf-l10n-nextcloud-native-1222(design only)
+2026-12-22T10:22:19Z cc-7 start
+2026-12-22T10:40:29Z cc-7 end or-schema-sources-l8 PR openregister#16687
+2026-12-22T10:55:53Z cc-7 end jira-data-completeness-1220 #16492 modularity+version fixed, unit splits left
+- 2026-12-22T10:55:53Z cc-7 run-end 33m reason:goal-done-next-app-taken (second lane advanced; run time used) lanes:or-schema-sources-l8,jira-data-completeness-1220
+2026-12-22T11:22:00Z cc-7 start
+2026-12-22T11:58:55Z cc-7 end or-phpmd-coupling CouplingBetweenObjects: OrganisationObjectSourceProvider 15->12 openregister#16701 (draft)
+- 2026-12-22T11:58:55Z cc-7 run-end 72m reason:goal-done lanes:iafc-ncvue-release(recheck,waiting),or-phpmd-coupling
+2026-12-22T13:22:09Z cc-7 start
+2026-12-22T13:36:49Z cc-7 end or-phpmd-size TooManyMethods/TooManyPublicMethods: 2->0 on touched (ObjectIndexMapper, WatcherMapper) openregister#16722
+2026-12-22T13:38:33Z cc-7 end iafc-or-hygiene recon only: B-37 needs a design call (Kernel edge), B-38 scoped (28 lib sites)
+2026-12-22T13:46:22Z cc-7 end perf-grant-probe-1222 draft #16726
+- 2026-12-22T13:46:45Z cc-7 run-end 24m reason:other: context large after three openregister lanes; the free lanes left (portal-boards-conduction-1220 #4916, or-phpmd-*) need a signed-in render stack or a multi-file interface split that does not fit the remaining minutes lanes:or-phpmd-size(openregister#16722 non-draft: ObjectIndexMapper TMM, WatcherMapper TPM),iafc-or-hygiene(recon B-37/B-38),perf-grant-probe-1222(openregister#16726 draft, DONE),rechecks:hub-keepiq-passwork-finish-1219,integriq-jira-tempo-sync-1220,hub-github-dossiq-twoway-sync-1219,portal-signed-in-load-1222
+2026-12-22T14:22:29Z cc-7 start
+2026-12-22T15:00:07Z cc-7 end iafc-reconcile-chunked PRs OR#16737 + iq#5053, finished
+2026-12-22T15:00:32Z cc-7 start iafc-leave-and-facade
+2026-12-22T15:01:20Z cc-7 end iafc-leave-and-facade item-36 diagnosis only
+- 2026-12-22T15:01:20Z cc-7 run-end 45m reason:context-full lanes:iafc-reconcile-chunked(finished),iafc-leave-and-facade(diagnosis)
+2026-12-22T15:22:25Z cc-7 start
+2026-12-22T15:51:09Z cc-7 end portal-boards-conduction-1220 READY portaliq#4916 (0.233.0, rendered)
+- 2026-12-22T15:51:09Z cc-7 run-end 37m reason:other: one lane done with 8 minutes left, too short for another stack lane lanes:portal-boards-conduction-1220
+2026-12-22T16:22:32Z cc-7 start
+2026-12-22T16:43:00Z cc-7 end or-phpmd-size-2 TooManyPublicMethods: SyncRecordMapper 11->0, SourceMapper 11->0 (openregister#16747)
+- 2026-12-22T16:43:00Z cc-7 run-end 21m(sandbox clock) reason:context-full lanes:or-phpmd-size-2
+2026-12-22T17:23:55Z cc-7 start

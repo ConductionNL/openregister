@@ -1,1 +1,1 @@
-2026-12-22T06:42:54Z waits on openregister#16562 CI + merge (main merged in by ag-8 at 618e9a498; local tests green apart from main's inherited Db reds); then only ObjectEventSubscription::subscribeAt remains
+2026-12-22T13:39:24Z waits on contract-flag-args-1221: StaticAccess is 0 on main c8ddd93d outside open PRs (real phpmd.xml exceptions); all 35 BooleanArgumentFlag left are Kernel/Contracts/Objects interfaces (ObjectListing 8, ObjectWriter 6, ObjectPatchDelete 5, Relations/Finder/Bulk 4, Rendering/PagedSearch 2), which that lane owns
