@@ -141,3 +141,4 @@
 2026-12-22T17:23:55Z cc-7 start
 2026-12-22T17:44:02Z cc-7 end or-phpmd-size size: no change (plans written for 3 classes)
 2026-12-22T17:44:02Z cc-7 run-end 20m
+2026-12-22T17:50:15Z cc-7 end or-phpmd-size TooManyPublicMethods: ClassificationScale 11->10 (#16757)
