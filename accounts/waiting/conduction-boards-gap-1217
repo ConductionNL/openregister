@@ -1,1 +1,1 @@
-2026-12-22T12:29:05Z conduction demo image stale since 19 Dec (ag-2 08:28Z: all prior PRs merged, nothing new to measure); waits on a fresh workspace-demo-conduction image
+2026-12-22T17:19:55Z image rebuild of ghcr workspace-demo-conduction (last Image run 2026-12-19T10:19Z; portaliq#4754/#4892 and thematiq merges since), then a full re-measure; commonground portal work overlaps portal-boards-commonground-1220
