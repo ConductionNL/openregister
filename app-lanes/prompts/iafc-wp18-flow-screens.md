@@ -33,6 +33,13 @@ nextcloud-vue branch `feature/flow-full-canvas` (from development at 83e5728d45)
   - the empty state;
   - redo keys.
 
+## 22 Dec, evening: the release exists (coordinator)
+nextcloud-vue #3643 (development → beta) is merged, and **`@conduction/nextcloud-vue@2.313.0-beta.1` is on npm (dist-tag `beta`)**, with #3640, #3641, #3645 and #3646.
+1. In openregister #16650 (`feature/flow-full-canvas`): set the dependency to `2.313.0-beta.1` (package.json + package-lock.json via `npm install @conduction/nextcloud-vue@2.313.0-beta.1`). Remove any tarball or `file:` reference. Merge main in, `npm run build`, `npm run lint`, and the touched jest specs. Mark the PR ready.
+2. The same for integriq #5019, if it pins nextcloud-vue. Otherwise just merge main and mark it ready.
+3. Write in each PR body which nc-vue version it needs, and that the browser walkthrough from #3646 passed on Nextcloud 35.
+The coordinator merges.
+
 ## Remaining, in order
 
 ### nextcloud-vue (PR to `development`)
