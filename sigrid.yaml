@@ -3243,6 +3243,7 @@ components:
       - ".*/lib/Controller/Support/ObjectShareLinkControllerServices[.]php"
       - ".*/lib/Controller/Support/OpenProjectLinksControllerServices[.]php"
       - ".*/lib/Controller/Support/OwnMailReverseLookup[.]php"
+      - ".*/lib/Controller/Support/EmailDispatchMessage[.]php"
       - ".*/lib/Controller/Support/PhotoLinksControllerServices[.]php"
       - ".*/lib/Controller/Support/PollLinksControllerServices[.]php"
       - ".*/lib/Controller/Support/RelationTypeLookup[.]php"

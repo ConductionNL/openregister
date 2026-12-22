@@ -344,6 +344,7 @@ Controller/Support/LazyObjectTransfer.php,,Controller,,,,,Core
 Controller/Support/JsonLinesScan.php,,Controller,,,,,Core
 Controller/Support/LinkedEntityControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/OwnMailReverseLookup.php,,Controller,,,,,Integrations
+Controller/Support/EmailDispatchMessage.php,,Controller,,,,,Integrations
 Controller/Support/MailMessageIdReverseLookup.php,,Controller,,,,,Integrations
 Controller/ManifestController.php,83,Controller,Configuration,Configuration/Controller/ManifestController.php,0,,Configuration
 Controller/MapLinksController.php,124,Controller,Integrations,Integrations/Controller/MapLinksController.php,0,,Integrations
