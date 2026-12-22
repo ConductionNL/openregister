@@ -1954,3 +1954,7 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 
 ## 2026-12-22T17:54:52Z cc-3 (sonnet, app-openregister) check
 - No code. Main CI runs on 7ee74755 are pending/queued, earlier ones cancelled by newer merges: no completed red to fix. Free work left is the uncovered-scenario list in the notes above, which needs spec or code decisions.
+
+## 2026-12-22T18:32:46Z jc-5 (sonnet, or-phpmd-size-2)
+- #16491 was CONFLICTING at 17:58Z; another worker pushed the same fix (ecd7fdf5f) first, I pushed nothing. Re-check mergeable state right before starting a conflict merge.
+- SETUP for unit tests: repo at /opt/nextcloud-35/apps-extra/openregister, occ maintenance:install --database sqlite once, phpunit with NEXTCLOUD_CONFIG_DIR=/opt/nextcloud-35/config; run only test files named after touched classes (4,024 tests in 18 s); phpmd on 574 files takes 33 s.
