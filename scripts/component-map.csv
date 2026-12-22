@@ -3131,6 +3131,13 @@ Service/Object/DeletionStore.php,,Service,,,,,Core
 Service/Object/DeletionRecording.php,,Service,,,,,Core
 Service/Object/DeletionChecks.php,,Service,,,,,Core
 Service/Object/DeletionDelegates.php,,Service,,,,,Core
+Service/Object/CascadeChildren.php,,Service,,,,,Core
+Service/Object/CascadeScope.php,,Service,,,,,Core
+Service/Object/CascadeShapes.php,,Service,,,,,Core
+Service/Object/DeletedObjectCaches.php,,Service,,,,,Core
+Service/Object/ExternalObjectDelete.php,,Service,,,,,Core
+Service/Object/ObjectRemoval.php,,Service,,,,,Core
+Service/Object/ObjectSoftRemoval.php,,Service,,,,,Core
 Service/Object/DeletionGraph/DeletionGraphNode.php,13,Service,Service,Service/Object/DeletionGraph/DeletionGraphNode.php,0,,Core
 Service/Object/DeletionGraph/DeletionGraphStep.php,17,Service,Service,Service/Object/DeletionGraph/DeletionGraphStep.php,0,,Core
 Service/Object/DeletionGraph/DeletionGraphWalk.php,42,Service,Service,Service/Object/DeletionGraph/DeletionGraphWalk.php,0,,Core
