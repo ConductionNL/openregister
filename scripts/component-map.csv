@@ -4747,6 +4747,7 @@ Repair/ReportReferenceLoopSchemas.php,,Repair,,,,,Processes
 Repair/WithholdRevealValuesFromRelations.php,,Repair,,,,,Platform
 Service/Retention/ExpiryDeclaration.php,,Service,,,,,Kernel
 Service/Retention/ExpiredObjectSources.php,,Service,,,,,Core
+Service/Retention/ExpiredObjectReader.php,,Service,,,,,Core
 Service/Retention/ExpiredObjectStore.php,,Service,,,,,Core
 Service/Retention/ExpiredObjectStoreInterface.php,,Service,,,,,Kernel
 Service/Retention/ExpiredObjectSweeper.php,,Service,,,,,Compliance

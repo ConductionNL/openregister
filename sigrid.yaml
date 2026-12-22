@@ -1823,6 +1823,7 @@ components:
       - ".*/lib/Service/Relation/[^/]*"
       - ".*/lib/Service/Resolver/[^/]*"
       - ".*/lib/Service/Retention/ExpiredObjectSources[.]php"
+      - ".*/lib/Service/Retention/ExpiredObjectReader[.]php"
       - ".*/lib/Service/Retention/ExpiredObjectStore[.]php"
       - ".*/lib/Service/Rules/DependentValueDeclarationException[.]php"
       - ".*/lib/Service/Schema/CastTarget[.]php"
