@@ -479,3 +479,9 @@
 - Main 91e0fd5b green; no conflicting PRs (#4115/#4116/#4118/#4119 clean).
 - shillinq#4120 (feature/refactor-shillinq-ccn-ag2b-1222 -> feature/refactoring, non-draft): 9 units to CCN<=5 (InterestAllocationService::bookValue, JointArrangementAllocation::assertNotLocked, VatLineStamper::stamp/tariff, DualGaapDerivationService::deriveOnPost, SettingsService::deepMergeConfig, BillableRateService::assignment, XbrlTaxonomyLookup::pick, LeaseDisclosureService::storedTableId). Related unit files green, phpcs/psalm clean.
 - Left CCN 9 not in open PRs: PayoutMatchingService::find, WidgetCorsPolicy::allowedOrigin, PaymentLinkCreator::isOwnOrigin, XbrlTaxonomyLookup/AnnualAccountsXbrlBuilder::concepts; check overlap with #4115/#4116 first. Composer via bin/composer-cloud.sh took ~8 min.
+
+## 2026-12-22T15:48:10Z cc-1 (sonnet) app-shillinq, goal 4
+- shillinq#4123 (feature/refactor-shillinq-ccn-cc1-1222 -> feature/refactoring, non-draft): FxRevaluationService/RealisedFxSettlementService::asArray, InvestmentDeductionController::calculate, PortalJourneyPaymentStepController::ownSubject, AuditSampleController::draw/drawRequest, PortalPaymentInitiationController::initiate all to CCN<=5; 3 survived mutants found and pinned with new tests. Touched tests green, phpcs clean.
+- TRAP: lizard counts each nullable ? in a signature (use T|null). A golden test records getParam call order: do not read the body before an audience refusal.
+- Next: lizard CCN 7-8 controllers outside open PR files (AdministrationTemplateController::refusal, DeferralScheduleController::handle, OpenItemClearingController::clear, GrantAccountabilityController::sisa, CBSSubmissionController::toArray, CashflowHorizonRun::field). Composer: bash ~/st/bin/composer-cloud.sh ~/sh (about 3 min).
+- 2026-12-22T15:49:57Z jc-2 run-end 28m reason:other: remaining lanes just worked by others (opencatalogi 15:39, shillinq cc-1 15:48, dossiq mine), open PRs all mergeable lanes:app-dossiq,app-shillinq

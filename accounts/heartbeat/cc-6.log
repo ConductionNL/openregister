@@ -101,3 +101,5 @@
 2026-12-22T14:46:05Z cc-6 end app-hermiq green:yes(base failures only) scenarios:n/a perf:0 sig:~25 units split (hermiq#2546)
 - 2026-12-22T14:46:05Z cc-6 run-end 30m reason:context-full lanes:app-hermiq
 2026-12-22T15:15:39Z cc-6 start
+2026-12-22T15:30:21Z cc-6 end app-dossiq green:unchanged scenarios:covered 4 perf:0 sig:0
+- 2026-12-22T15:30:21Z cc-6 run-end 21m reason:other: dossiq linkable scenarios exhausted at reasonable effort; further coverage needs a Nextcloud stack lanes:app-dossiq

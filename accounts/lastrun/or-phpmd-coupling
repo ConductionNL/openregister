@@ -1,1 +1,1 @@
-2026-12-22T14:45:36Z jc-8 openregister#16732 (non-draft, 4 commits): CBO -> ok for SchemaDeletionService 19 (SchemaCascadeRun via DI + SchemaTableEmptier), SlaCalculator 15 (+TMM 26; SlaDayWalk, SlaCalculatorParts), FlowNodePreflight 14 (+TMM 27; FlowNodeConfigCheck), FlowTokenRouter 14 (+TMM 27, EC 78; FlowExitPlaces, FlowExitChooser). Free CBO next: FlowRunMapper 18, OasService 22 (see jc-2 notes)
+2026-12-22T15:42:22Z jc-8 checked only: FlowRunMapper needs a facade/interface split (note in app-state/openregister.md); no conflicting phpmd PRs
