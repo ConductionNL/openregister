@@ -1,1 +1,1 @@
-2026-12-22T13:24:30Z cb-2 not reproducible in cloud (3x single-core miniature spec + 2x loaded full suite green on af85e609); no change
+2026-12-22T13:41:20Z jc-8 launchpad#4613 DRAFT: miniature renderer imported before mount (10 s race), MoreMenu waits for async footer, ViewsDialogFocus waits for focus; not reproduced in cloud (3x taskset -c 0 + yes green); laptop 5x loaded run still needed; Views*/NewsWidgetForm/golden untouched (no timer in test, cause unknown)
