@@ -120,7 +120,12 @@ class CodeStepRun {
 	private static function outputsOf(array $items, bool $paired): array {
 		$outputs = [];
 		foreach ($items as $index => $item) {
-			$outputs[] = self::outputItem(item: $item, fromIndex: ($paired === true) ? $index : null);
+			$fromIndex = null;
+			if ($paired === true) {
+				$fromIndex = $index;
+			}
+
+			$outputs[] = self::outputItem(item: $item, fromIndex: $fromIndex);
 		}
 
 		return $outputs;
@@ -153,7 +158,10 @@ class CodeStepRun {
 	 * @throws CodeRunFailedException When the runner is absent or the code fails.
 	 */
 	private function run(CodeRun $run, ?FlowStepReport $report): CodeRunAnswer {
-		$report?->put(key: 'code', value: ['language' => CodeNode::LANGUAGE, 'mode' => $run->mode, 'sourceHash' => hash('sha256', $run->source), 'source' => $run->source]);
+		$report?->put(
+			key: 'code',
+			value: ['language' => CodeNode::LANGUAGE, 'mode' => $run->mode, 'sourceHash' => hash('sha256', $run->source), 'source' => $run->source]
+		);
 
 		try {
 			return $this->runner->run($run);
