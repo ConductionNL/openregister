@@ -72,6 +72,8 @@ class AggregatePathsAskPermissionTest extends TestCase {
 		'lib/Db/MagicMapper/MagicTableLifecycleInterface.php' => 'a role of the mapper\'s interface, declares, summarises nothing',
 		'lib/Service/ObjectService.php' => 'delegates to FacetHandler and the mappers',
 		'lib/Db/AbstractObjectMapper.php' => 'base class; concrete mappers carry the gate',
+		'lib/Db/MagicMapper/MagicIndexDescriber.php' => 'describes database indexes from the schema flags; reads no property values',
+		'lib/Db/MagicMapper/MagicIndexDropper.php' => 'drops database indexes the schema flags no longer ask for; reads no property values',
 
 		// Filters ROWS. A property a caller may not read is stripped from every
 		// object body by the render path, and a WHERE over a column returns no
