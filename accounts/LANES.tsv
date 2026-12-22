@@ -542,8 +542,8 @@ hours-kpi-1220	1	app-lanes/prompts/hours-kpi-1220.md	LANE=hours-kpi-1220 REPO=hu
 launchpad-board-fill-1220	1	app-lanes/prompts/launchpad-board-fill-1220.md	LANE=launchpad-board-fill-1220 REPO=launchpad	opus
 portal-reload-settings-1220	1	app-lanes/prompts/portal-reload-settings-1220.md	LANE=portal-reload-settings-1220	opus
 portal-seed-1220	2	app-lanes/prompts/portal-seed-1220.md	LANE=portal-seed-1220	opus
-portal-boards-conduction-1220	2	app-lanes/prompts/portal-boards-conduction-1220.md	LANE=portal-boards-conduction-1220	opus
-portal-boards-commonground-1220	2	app-lanes/prompts/portal-boards-commonground-1220.md	LANE=portal-boards-commonground-1220	opus
+portal-boards-conduction-1220	1	app-lanes/prompts/portal-boards-conduction-1220.md	LANE=portal-boards-conduction-1220	opus
+portal-boards-commonground-1220	1	app-lanes/prompts/portal-boards-commonground-1220.md	LANE=portal-boards-commonground-1220	opus
 vng-demo-env	20	app-lanes/prompts/vng-demo-env.md	LANE=vng-demo-env	opus
 portal-demo-seed-fix-1221	1	app-lanes/prompts/portal-demo-seed-fix-1221.md	LANE=portal-demo-seed-fix-1221	opus
 launchpad-widget-put-stale-1221	1	app-lanes/prompts/launchpad-widget-put-stale-1221.md	LANE=launchpad-widget-put-stale-1221	opus
