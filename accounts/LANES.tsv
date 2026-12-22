@@ -595,3 +595,4 @@ perf-dialogs-alias-1222	2	app-lanes/prompts/perf-dialogs-alias-1222.md	LANE=perf
 perf-initial-state-rollout-1222	2	app-lanes/prompts/perf-initial-state-rollout-1222.md	LANE=perf-initial-state-rollout-1222	any
 perf-grant-probe-1222	2	app-lanes/prompts/perf-grant-probe-1222.md	LANE=perf-grant-probe-1222	opus
 portaliq-check-specs-1222	1	app-lanes/prompts/portaliq-check-specs-1222.md	LANE=portaliq-check-specs-1222	opus
+iafc-compare-shapes	0	app-lanes/prompts/iafc-compare-shapes.md	LANE=iafc-compare-shapes	opus
