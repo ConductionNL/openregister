@@ -3732,6 +3732,7 @@ components:
       - ".*/lib/Search/Service/Aggregation/ThresholdEvaluationService[.]php"
       - ".*/lib/Search/Service/Aggregation/ThresholdRun[.]php"
       - ".*/lib/Search/Service/Aggregation/ThresholdTrigger[.]php"
+      - ".*/lib/Search/Service/Aggregation/ThresholdValueReader[.]php"
       - ".*/lib/Search/Service/Aggregation/TimeseriesDateBucketValidator[.]php"
       - ".*/lib/Search/Service/Aggregation/TimeseriesDateRangeFilter[.]php"
       - ".*/lib/Search/Service/Aggregation/TimeseriesRequestValidator[.]php"

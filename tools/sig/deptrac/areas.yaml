@@ -7440,6 +7440,8 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/Aggregation/ThresholdTrigger[.]php$'
         - type: directory
+          value: 'lib/Search/Service/Aggregation/ThresholdValueReader[.]php$'
+        - type: directory
           value: 'lib/Search/Service/Aggregation/TimeseriesDateBucketValidator[.]php$'
         - type: directory
           value: 'lib/Search/Service/Aggregation/TimeseriesDateRangeFilter[.]php$'
