@@ -408,6 +408,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/BatchOutcome[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/BulkBatchWriter[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/BulkControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/BulkPlatform[.]php$'
@@ -425,6 +427,8 @@ deptrac:
           value: 'lib/Controller/Support/BulkSaveSummary[.]php$'
         - type: directory
           value: 'lib/Controller/Support/BulkStore[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/BulkTableDeletes[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ChatStreamChat[.]php$'
         - type: directory
