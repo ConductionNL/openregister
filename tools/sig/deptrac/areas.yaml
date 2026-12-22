@@ -2092,7 +2092,13 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/GetObject[.]php$'
         - type: directory
+          value: 'lib/Service/Object/GetObjectReadAudit[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/GetObjectSourceReads[.]php$'
+        - type: directory
           value: 'lib/Service/Object/GetObjectSources[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/GetObjectTableListing[.]php$'
         - type: directory
           value: 'lib/Service/Object/GroupRuleEntries[.]php$'
         - type: directory

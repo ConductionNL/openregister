@@ -3162,6 +3162,9 @@ Service/Object/FacetWeekNumbering.php,49,Service,Service,Service/Object/FacetWee
 Service/Object/FacetableFieldDiscovery.php,120,Service,Service,Service/Object/FacetableFieldDiscovery.php,0,,Core
 Service/Object/FileWriteGuard.php,22,Service,Service,Service/Object/FileWriteGuard.php,0,465,Core
 Service/Object/GetObject.php,183,Service,Service,Service/Object/GetObject.php,0,,Core
+Service/Object/GetObjectReadAudit.php,125,Service,Service,Service/Object/GetObjectReadAudit.php,0,,Core
+Service/Object/GetObjectSourceReads.php,182,Service,Service,Service/Object/GetObjectSourceReads.php,0,,Core
+Service/Object/GetObjectTableListing.php,115,Service,Service,Service/Object/GetObjectTableListing.php,0,,Core
 Service/Object/InverseLookup.php,8,Service,Service,Service/Object/InverseLookup.php,0,,Core
 Service/Object/InverseTarget.php,7,Service,Service,Service/Object/InverseTarget.php,0,,Core
 Service/Object/LanguageKeyedMap.php,20,Service,Service,Service/Object/LanguageKeyedMap.php,0,,Core
