@@ -60,10 +60,6 @@ final class BulkTableDeletes {
 			return $refused;
 		}
 
-		// Set register and schema context.
-		$this->store->objectService->setRegister($ids['register']);
-		$this->store->objectService->setSchema($ids['schema']);
-
 		$result = $this->deleteObjectsOfTable(
 			table: new RegisterSchemaRef(register: (int)$ids['register'], schema: (int)$ids['schema']),
 			hardDelete: $hardDelete
@@ -87,10 +83,6 @@ final class BulkTableDeletes {
 		if ($missing !== null) {
 			return $missing;
 		}
-
-		// Set register and schema context using resolved IDs.
-		$this->store->objectService->setRegister((string)$resolved['register']);
-		$this->store->objectService->setSchema((string)$resolved['schema']);
 
 		$result = $this->deleteObjectsOfTable(
 			table: new RegisterSchemaRef(register: $resolved['register'], schema: $resolved['schema']),
@@ -195,6 +187,10 @@ final class BulkTableDeletes {
 	 * @return array The service's delete outcome.
 	 */
 	private function deleteObjectsOfTable(RegisterSchemaRef $table, bool $hardDelete): array {
+		// Set register and schema context.
+		$this->store->objectService->setRegister((string)$table->register);
+		$this->store->objectService->setSchema((string)$table->schema);
+
 		if ($hardDelete === true) {
 			return $this->store->objectService->hardDeleteObjectsOfTable(table: $table);
 		}

@@ -104,13 +104,6 @@ class BulkController extends Controller {
 	private readonly ObjectOperationsInterface $objectService;
 
 	/**
-	 * The bulk store; its object service also offers the streaming save
-	 *
-	 * @var BulkStore
-	 */
-	private readonly BulkStore $store;
-
-	/**
 	 * Mapper for resolving registers (RBAC gates)
 	 *
 	 * @var RegisterMapperInterface
@@ -137,13 +130,6 @@ class BulkController extends Controller {
 	 * @var IGroupManager
 	 */
 	private readonly IGroupManager $groupManager;
-
-	/**
-	 * The connection an atomic batch runs its transaction on
-	 *
-	 * @var IDBConnection
-	 */
-	private readonly IDBConnection $db;
 
 	/**
 	 * Who may manage a schema. Built from the collaborators above when null.
@@ -179,13 +165,11 @@ class BulkController extends Controller {
 		BulkControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->store = $services->store;
 		$this->objectService = $services->store->objectService;
 		$this->registerMapper = $services->store->registerMapper;
 		$this->schemaMapper = $services->store->schemaMapper;
 		$this->userSession = $services->platform->userSession;
 		$this->groupManager = $services->platform->groupManager;
-		$this->db = $services->platform->db;
 		$this->schemaManageGate = $services->store->schemaManageGate;
 		$this->logger = $services->logger;
 		$this->deletes = new BulkTableDeletes(store: $services->store);
