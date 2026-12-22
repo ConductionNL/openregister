@@ -1,1 +1,1 @@
-2026-12-22T20:36:23Z cb-7 conflict sweep: 108 open or-phpmd PRs, 0 CONFLICTING except #16653 (already withdrawn); no new class (run time left for one perf lane)
+2026-12-22T21:15:08Z ag-3 no change: env setup + phpmd full-lib too slow
