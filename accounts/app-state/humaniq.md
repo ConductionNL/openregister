@@ -474,3 +474,7 @@
 - Goal 4: humaniq#1667 (feature/sig-units-humaniq-cb3-1222 -> feature/refactoring, non-draft): AssetDialectMigrationService::migrateAssignments and TimesheetWeekService::absenceLines split, tests/Unit 6030 OK, mutants killed.
 - RetroAdjustmentService::settle: extracting a saveAdjustment helper makes the class 26 methods (phpmd limit 25); needs a method moved out first.
 - Setup: composer-cloud.sh vendor took about 4 min in a fresh container.
+
+## 2026-12-22T05:24:09Z cc-5 (sonnet) app-humaniq
+- Goal 4: humaniq#1670 (feature/sig-units-humaniq-cc5-1222 -> feature/refactoring, non-draft, branched without #1666/#1667): 9 units compacted, ratchet 0 findings, tests/Unit 6030 OK, phpcs 0 errors. Rule: never reorder array keys when compacting (kept TimeEntryEventService::approvedData order).
+- NEXT (nloc 16, <=2 params): EuUsPayrollChecks::deEmployee/frEmployee/usEmployee, NlOrgChecks::checks/tables, PortalContributionProvider::newHireManifest/formerEmployeeManifest, OrgLookups::read, AgendaController::composedEntries, AvgDsrService::renderExport, HrDocumentService::outcome, PayslipLineSources::fromSlip, RosterCheckService::workingTimeViolations.
