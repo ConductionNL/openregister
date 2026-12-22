@@ -150,6 +150,8 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
     - **A period that crosses a year** (e.g. 2026-12-21 → 2027-01-01) is merged when a run reads both years, but a later run that reads only 2027 creates a second, overlapping request from 2027-01-01 (a different uuid). The period identity must be stable whichever years a run reads; derive it from the first day of the contiguous leave, and look one day back across the year boundary.
     - **Backfill of the other ~410 old drafts** (20 employees, 2021-2026): run tempo-leave per author-year in batches (bounded memory), only after iafc-import-keeps-states lands.
 
+36. **An integriq repair step still uses the removed system-operation facade** (found during `occ upgrade` on the local :8080, 22 Dec). The "stored job class migration" repair step fails with "system-operation context is not available" and writes nothing. openregister removed `SystemOperationCredentials`/`SystemOperationContext` in beta.6 (WP2, #16639, Ruben's Q3). Find every remaining integriq caller (repair steps, background jobs, commands) and move it to the current API (sessionless credentials through `SessionlessCredentials::offeredBy()`, or whatever the repair actually needs). Test that the step runs on an openregister without the facade.
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
