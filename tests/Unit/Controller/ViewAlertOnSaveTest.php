@@ -46,6 +46,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewPatch
  * @covers \OCA\OpenRegister\Search\Service\ViewService
  * @uses \OCA\OpenRegister\Search\Service\ViewPresentationRules
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Exception\InvalidViewAlertException
  * @uses \OCA\OpenRegister\Service\Rbac\ViewShareResolver

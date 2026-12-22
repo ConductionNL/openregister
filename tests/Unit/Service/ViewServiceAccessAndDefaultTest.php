@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Search\Service\ViewService
  * @uses \OCA\OpenRegister\Search\Service\ViewPresentationRules
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Search\Service\ViewAudience
  * @uses \OCA\OpenRegister\Search\Service\ViewDefinition

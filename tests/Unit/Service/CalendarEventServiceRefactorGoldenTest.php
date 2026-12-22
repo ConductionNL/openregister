@@ -38,6 +38,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\CalendarEvent\VeventCodec
  * @uses \OCA\OpenRegister\Service\CalendarEvent\VeventDraft
  * @uses \OCA\OpenRegister\Service\CalendarScanRun
+ * @uses \OCA\OpenRegister\Service\CalendarObjectRef
  * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
  * @uses \OCA\OpenRegister\Service\StoredEvent
  * @uses \OCA\OpenRegister\Service\LinkTarget
