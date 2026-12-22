@@ -96,3 +96,9 @@
 2026-12-22T05:00:52Z cc-4 start
 2026-12-22T05:01:19Z cc-4 end perf-dossiq no dossiq-side perf lever left, items wait on nextcloud-vue/server endpoint
 - 2026-12-22T05:01:19Z cc-4 run-end 0m reason:other: perf-dossiq items have no dossiq-side lever (blocked on nextcloud-vue / server endpoint), not building the stack for nothing lanes:perf-dossiq
+2026-12-22T06:01:19Z cc-4 start
+2026-12-22T07:00:11Z cc-4 start
+2026-12-22T07:35:00Z cc-4 end app-dossiq one unit pushed dossiq#10235
+2026-12-22T08:00:49Z cc-4 start
+2026-12-22T08:03:51Z cc-4 end app-buildiq green:yes scenarios:n/a perf:0 sig:1 unit
+- 2026-12-22T08:03:51Z cc-4 run-end 38m reason:other: remaining free lanes need multi-hour stacks or are opus/leased lanes; goal-done for buildiq SIG unit lanes:app-buildiq

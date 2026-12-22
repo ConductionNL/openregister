@@ -616,3 +616,9 @@
 ## 2026-12-22T05:14:03Z cb-6 (sonnet), app-portaliq
 - Goal 4: portaliq#4897 (feature/sig-portaliq-cb6-1222 -> feature/refactoring, non-draft): DestinationIntake::submit split (gatheredFor, answerOf); Intake+Controller unit 2478 green, phpcs/phpmd clean, 422-branch mutant killed. Next: PortalObjectWriter::updateObject 53 (7 params), PlainPageRenderer::render 49, PortalShell::project (move key groups to a second class). Vendor cached ~/w/vendor-portaliq-e84e929f2042.
 - 2026-12-22T05:15:13Z cb-6 addendum: #4897 also holds PlainPageRenderer::render split (frame, statusOf) + new test testARecordTheListDoesNotHoldAnswers404 (the gone-record 404 mutant survived until then; both mutants now killed). Cms 433 + Intake/Controller green. Left: PortalObjectWriter::updateObject, PortalShell::project (second class), PlainPageRenderer line-358/238 phpcs errors in the test file are older.
+
+##  cb-5 (sonnet), app-portaliq
+- Main 68088316 green. Goal 4: portaliq#4898 (feature/sig-portaliq-cb5-1222 -> feature/refactoring, non-draft) splits saveMerged out of PortalObjectWriter::updateObject; 8544 unit green, phpcs/phpmd clean. Left: PortalShell::project (second class). Vendor cached.
+
+## 2026-12-22T08:25Z ag-5 (sonnet), app-portaliq
+- Goal 1: main 68088316 failures are CI infrastructure only (hydra-gates pin/ref, apt-get timeouts in Quality Report, rate limit in the issue sync); no code cause. Goal 4: portaliq#4899 (feature/sig-portaliq-ag5-1222 -> feature/refactoring, non-draft) moves the greeting/account-label/details-intro fields of PortalShell::project (and its 3 helpers) to PortalGreetingShell; 8549 unit green, phpcs/phpmd clean, cap mutant killed. Left: PortalShell::project is still ~90 lines of key list; next group to move: inbox* + detailsCards/detailsRecord/detailsNotices.

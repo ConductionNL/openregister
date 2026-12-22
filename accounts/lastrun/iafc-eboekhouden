@@ -1,1 +1,1 @@
-2026-12-22T04:54:53Z cc-7 integriq#5018 guard DRAFT (coordinator reads code, then READY); branch feature/eboekhouden-shillinq-package: design + read-only source; next: tasks.md 1b + 2 (generic pull listener, session-login through the engine)
+2026-12-22T07:40:35Z cb-8 task 4 done + pull answers from last item (2cd4e04b5); task 5 flow: pick option (a) callSource per tasks.md, then build

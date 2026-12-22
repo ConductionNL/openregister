@@ -1,1 +1,1 @@
-2026-12-21T12:20:01Z rn-7 recheck: importFromApp batch already in flight (#16550 + app adapters), gate-67 sync is .github#1155; nothing new to build until #16537/#16550 merge
+2026-12-22T06:39:50Z ag-7 merged main into #16550 (baseline regen) and #16537 (component-map union + baseline regen); both conflict-free; PR tests + ratchet/modularity pass

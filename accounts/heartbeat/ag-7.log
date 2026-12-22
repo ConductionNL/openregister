@@ -2,3 +2,12 @@
 2026-12-22T05:05:43Z ag-7 end iafc-merge-train footers stripped, all READY-queued
 2026-12-22T05:44:09Z ag-7 end iafc-synced-notes 6b-ii pushed
 2026-12-22T05:44:09Z ag-7 run-end 40m
+2026-12-22T06:02:52Z ag-7 start
+2026-12-22T06:33:33Z ag-7 end iafc-iq-sync-fixes #16661 + integriq#5021 (items 18, 21, 29)
+2026-12-22T06:39:50Z ag-7 end contract-flag-args-1221 BooleanArgumentFlag: unchanged (conflicts resolved on #16550/#16537)
+- 2026-12-22T06:40:16Z ag-7 run-end 39m reason:other: next free lanes (iafc-or-hygiene, iafc-eboekhouden) are multi-step openregister builds that do not fit the ~6 min left lanes:iafc-iq-sync-fixes,contract-flag-args-1221
+2026-12-22T07:04:28Z ag-7 start
+2026-12-22T07:31:53Z ag-7 end iafc-wp1a-followups openregister#16666 opened, ready
+2026-12-22T07:48:51Z ag-7 end portal-boards-commonground-1220 merged main into portaliq #4886 #4877 #4849 #4830 #4832, all mergeable
+- 2026-12-22T07:48:51Z ag-7 run-end 45m reason:goal-done-run-time-used lanes:iafc-wp1a-followups,portal-boards-commonground-1220
+2026-12-22T08:02:52Z ag-7 start

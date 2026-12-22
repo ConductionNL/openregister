@@ -386,3 +386,14 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 2026-12-22T05:49:43Z cc-1 (sonnet) app-filinq, goal 4
 - ChartCodec::validatedSeries split (validatedEntry) on feature/refactor-filinq-cc1-1222 -> feature/refactoring, non-draft. Unit 10019 OK, mutant killed, ratchet 0.
 - Left: sheetCells, writeIntoRow, buildChartXml, readForEditor, buildDrawingParagraph.
+
+2026-12-22T07:50Z cb-6 (sonnet) app-filinq
+- Goal 1: main green. Promotion #2988 head 1e38cac had 3 reds: phpmd (ChartCodec complexity 51/50 after validatedEntry), PHPUnit pgsql (TemplateServiceTest lock test flaky: IAppConfig mock returned '' so lock timeout = 0 min; SofficeCommandFailureTest risky, missing @uses). filinq#3009 (feature/fix-promotion-phpmd-filinq-cb6-1222 -> feature/refactoring, non-draft) fixes all; moves chart XML building into ChartXmlBuilder. Merge #3009, then re-read #2988 (also the coverage guard, unknown until a new run).
+- TRAP: the Read/Write tools can show stale or different content than the shell for repo files in this sandbox (Read showed ChartCodec without validatedEntry that grep saw). Edit repo files through Bash only and check with grep/git diff.
+- TRAP: a mock IAppConfig/IConfig getValueString returns '' (timeout 0 = flaky); use willReturnCallback returning the default.
+
+2026-12-22T07:46Z cb-6 (sonnet) app-filinq, goal 4 (same run, same PR filinq#3009 -> feature/refactoring)
+- Units brought to <= 15 NLOC (full unit 10029 green, phpmd lib/psalm clean, mutant checked per batch): ChartXmlBuilder (new)/ChartCodec all, OdsSpreadsheetCodec sheetCells/rowCells/writeIntoRow (+ OdsCellRunSplitter, class was exactly at phpmd complexity 50: every new method in a near-cap class needs a class extraction), PresentationCodec::applyShapeEdits, SpreadsheetCodec applyCellEdits/assertFormulaIntent, OdfBlockStyleCodec::applyStyle, PackagePartIo::writePart, PackageMetadataCodec::writeElement, XmlBlockScanner spans/matchingClose, GuardedWriter runSession/write.
+- Left in lib/Service/Editing (lizard nloc>15): OdsSpreadsheetCodec::writeCell (22), DocumentAgentService::addDocumentChart (21, 5 params), EditSessionService::openListing (16), PresentationCodec::readShapes?; and the Flow/ operations (ConvertToPdfaOperation::execute 30/targetFolder 22, RunValidationOperation::execute 33, AnonymizeDocumentOperation::execute 27, FlowOperationTrigger::queue 29/enqueue 17, RunOcrOperation::execute 17), OdpPresentationCodec::writeShape (5 params).
+- Surviving mutants found and killed with new tests: shape-bound boundary (PresentationCodec), self-closing metadata root (PackageMetadataCodec). Equivalent mutant: XmlBlockScanner `$nextOpen > $nextClose` vs >= (positions cannot be equal).
+- Next owner: merge filinq#3009 first (it carries the 3 promotion reds), then re-read #2988's coverage guard on the new run; phpstan was not run locally (phar not fetched).

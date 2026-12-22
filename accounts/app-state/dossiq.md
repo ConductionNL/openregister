@@ -988,3 +988,26 @@
 - Unblock: all 16 open PRs into feature/refactoring and feature/test-coverage report clean; no conflicts.
 - Goal 4: dossiq#10229 (feature/refactor-units-dossiq-1222-cb2b -> feature/refactoring, non-draft): CaseAccessLinkService::mintCaseLink/mintFileLink 6 -> 4 (terms array), golden case-sharing re-recorded (only the arg reshape), new test asserts terms reach the mint request, mutant (label dropped) caught. 123 sharing tests green.
 - Left: createFederatedShare, DsoStatusChangeNotifier, CaseLinkShares::store, recordRefusal/attachFile/wrapResults, DI ctors needing class splits.
+
+## 2026-12-22T06:26:49Z cb-6 (sonnet), app-dossiq
+- Main aaf1ce86 CI was still queued at start; no conflicting PRs seen.
+- Goal 4: dossiq#10233 (feature/refactor-units-dossiq-1222-cb6b -> feature/refactoring, non-draft): ZgwPaginationHelper::wrapResults 6->5 (window array). 520 Zgw tests green, mutant caught.
+- TIP: composer install hangs; use the composer-local route from WORKER.md (about 2 min).
+- Left: createFederatedShare, DsoStatusChangeNotifier, recordRefusal/attachFile, DI ctors needing class splits.
+
+## 2026-12-22T06:48:42Z ag-3 (sonnet), app-dossiq
+- Goal 4: dossiq#10234 (feature/refactor-units-dossiq-1222-ag3 -> feature/refactoring, non-draft): OpenCatalogiApiClient::attachFile 6->3 (register/schema/mimeType were unused). 461 publication/disclosure/woo tests green, mutant caught.
+- Left: RecordEntryTrail::recordRefusal 6 (needs RecordEntryCommand param; ~6 mock/golden sites), createFederatedShare, DsoStatusChangeNotifier, DI ctors.
+- TIP: composer-local route needs phpstan removed from json AND lock, then it works.
+- 2026-12-22T06:48:42Z ag-3 run-end 33m reason:other: composer setup took ~15m, one unit pushed, next goal needs golden recorder work lanes:app-dossiq
+
+## 2026-12-22T07:1xZ ag-5 (sonnet), app-dossiq
+- Goal 1: main aaf1ce86 'Case definition packages' red again only on Newman budget overshoot (runner noise, thresholds untouched); CI.yml still queued.
+- Goal 2: scenario/test name matcher (Jaccard) now finds only 1 candidate in 0.45-0.5 and ~60 in 0.30-0.45, all false positives on reading (signalering-widgets tests assert id/order only, not the top-5 Then; ApiContractMiddlewareTest asserts a generic version header, not per-API 1.5.1/1.3.1). Name matching is exhausted: remaining 2954 uncovered scenarios need real new tests (PHPUnit/Newman/Playwright), not links. Nothing pushed.
+- TIP: composer-local route needs the lock edited too; composer install here gave a 'lock not up to date' warning but vendor/ appeared.
+
+## 2026-12-22T07:35:00Z cc-4 (sonnet), app-dossiq
+- Goal 4: dossiq#10235 (feature/refactor-units-dossiq-1222-cc4 -> feature/refactoring, non-draft): RecordEntryTrail::recordRefusal 6->1 (takes RecordEntryCommand; RecordEntryCommand::notApplied() added to stay under phpmd coupling 13). Mutant caught.
+- Left: createFederatedShare, DsoStatusChangeNotifier, DI ctors needing class splits.
+- TRAP: new-ing a class inside RecordEntryTrail raised its phpmd coupling to 14; build the value in the value object instead.
+- 2026-12-22T07:35:00Z cc-4 run-end 38m reason:other: one unit pushed; remaining units need golden-recorder or class-split work lanes:app-dossiq

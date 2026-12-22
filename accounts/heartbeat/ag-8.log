@@ -5,3 +5,16 @@
 2026-12-22T05:45:42Z ag-8 correction: run-end above was premature (34m, not 45); continuing dossiq-autoclose-memory step 5
 2026-12-22T05:46:08Z ag-8 end dossiq-autoclose-memory step 5 surveyed on dossiq#10232
 - 2026-12-22T05:46:08Z ag-8 run-end 35m reason:other: two lanes worked (integriq#5017 item 30, openregister#16655 + iq branch item 14, dossiq#10232 draft); next dossiq steps need a fresh run lanes:iafc-iq-sync-fixes,dossiq-autoclose-memory
+2026-12-22T06:10:23Z ag-8 start
+2026-12-22T06:10:48Z ag-8 end integriq-github-app-connection-1220 still waiting on Ruben (5.1)
+2026-12-22T06:34:30Z ag-8 end iafc-synced-notes #16643 main merged + 4c-ii pushed
+2026-12-22T06:35:02Z ag-8 start or-phpmd-static
+2026-12-22T06:42:54Z ag-8 end or-phpmd-static #16562 main merged, CI rerunning
+- 2026-12-22T06:43:10Z ag-8 run-end 33m reason:other: two lanes done (iafc-synced-notes: #16643 main merged + 4c-ii pushed, only 2b left; or-phpmd-static: #16562 main merged, waits on CI); integriq-github-app-connection-1220 still waits on Ruben (refreshed); every other free prio 0-1 lane has a waiting file or needs a laptop measure, and ~12 min cannot reach a verified push on a new openregister lane (Flow suite alone takes 4 min) lanes:integriq-github-app-connection-1220,iafc-synced-notes,or-phpmd-static
+2026-12-22T07:10:34Z ag-8 start
+2026-12-22T07:28:30Z ag-8 end iafc-merge-train #16641 conflict fixed, #16649 withdrawn
+2026-12-22T07:34:12Z ag-8 end iafc-ncvue-release #3643 near green
+2026-12-22T07:36:20Z ag-8 end iafc-or-hygiene G1+G2 on #16641, G3 analysed
+- 2026-12-22T07:36:20Z ag-8 run-end 25m reason:other: three lanes passed (iafc-merge-train: #16641 conflict fixed, #16649 withdrawn, footers stripped; iafc-ncvue-release: #3643 near green; iafc-or-hygiene: Group G reds on #16641, item 3 analysed), rest of free prio 0-1 lanes have fresh waiting files or need stacks/Ruben lanes:iafc-merge-train,iafc-ncvue-release,iafc-or-hygiene
+- 2026-12-22T07:37:08Z ag-8 run-end 26m reason:other: (supersedes the 07:36 line) G3 code fix not started: FlowLocator is over phpmd limits, the right place is a mapper sweep, too big for the minutes left; nextcloud-vue#3643 still running its last check; every other free prio 0-2 lane is fresh (or-phpmd-size done by cc-8 07:13), waiting on Ruben/laptop, or needs a portal stack lanes:iafc-merge-train,iafc-ncvue-release,iafc-or-hygiene
+2026-12-22T08:11:01Z ag-8 start
