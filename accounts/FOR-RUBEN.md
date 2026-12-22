@@ -269,3 +269,4 @@ Proposed build lanes (coordinator queues them):
 - **Order:** (1) the read-only source guard PR merges first (integriq, its own PR; the coordinator reads the guard code before merging); (2) the e-Boekhouden package PR, whose source sets `readOnly: true` and declares only its session login and logout; (3) only then, after your go, the first live read on the laptop.
 - 2026-12-22T06:22:50Z coordinator (pool cc-7): openregister#16492 design decided by the coordinator (accepted); no longer needs Ruben.
 - 2026-12-22T07:03:59Z cloud.conduction.nl console (your perf decision of 22 Dec; the cloud session has no shell there): `occ config:system:set no_unsupported_browser_warning --value=true --type=boolean` (saves 60-100 ms on every page).
+- 2026-12-22T11:01:45Z RESOLVED: no_unsupported_browser_warning set on cloud.conduction.nl (Robert, 22 Dec).
