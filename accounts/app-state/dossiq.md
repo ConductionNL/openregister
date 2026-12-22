@@ -1169,3 +1169,10 @@
 - Next: pick drifts above and fix the spec or the code (each one small), then link.
 - 2026-12-22T19:12:42Z cc-5 run-end 3m reason:other: coverage candidates are exhausted without new tests or spec/code drift decisions; remaining app lanes were taken or low yield lanes:app-dossiq
 - 2026-12-22T19:15:33Z cc-5 run-end 6m reason:other: container clock shows few minutes used; app-dossiq coverage candidates exhausted, openregister phpmd lane has 35 overlapping open PRs and nothing conflicting left lanes:app-dossiq,or-phpmd-coupling-2
+
+## 2026-12-22T19:26:51Z cc-7 (opus), app-dossiq (second lane of the run)
+- Goal 1: no CONFLICTING non-draft PRs (checked at cc-5's 19:12Z pass, nothing new since).
+- Goal 2: dossiq#10270 (feature/cov-dossiq-cc7-1222b -> feature/test-coverage, non-draft): beschikking-generatie 'Every transition is logged' aligned with the shipped stateMachineLog shape (van/to/moment/actor/actorType/trigger manual|automatic/evidenceMaterial under overgang; changing stored data would break records, so the spec follows the code) and linked to DecisionMovesLogTest (mutation: renaming evidenceMaterial fails it). Checker 2,289 on the branch. That closes the StateMachineLog field-name drift cb-6/ag-5 listed.
+- Looked at doorlooptijd 'No completed cases in range' / 'Month with no completed cases': ProcessingTimeCalculator already answers null (not 0, not 100) for an empty month and overall rate, asserted in ProcessingTimeCalculatorTest::testSlaComplianceWithoutRecords / testMonthlyTrend; but nothing in src/ renders overallRate or the trend, so the 'No data' / gap half is not verifiable: left open (BROWSER, needs the widget that renders it).
+- Still open drifts: invalid-transition on BeschikkingService::requireTransition (akkoord), weekend working time, signalering widget ids, callback retry, verdaging, CT-02e, routing log, no-agent escalation.
+- TRAP: this container's clock lagged far behind real time (date -u showed ~3 min elapsed after two lanes); do not trust it for the 45-minute rule.
