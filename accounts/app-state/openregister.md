@@ -1824,3 +1824,5 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - 2026-12-22T13:08:24Z cb-5 run-end 5m(sandbox clock; slow) reason:context-full lanes:app-openregister
 2026-12-22T13:09:29Z cc-5 app-openregister release: ~0m, no code pushed; MagicTableIndexer (1008 lines, 7 test files, TMM 38/EC 97) needs a multi-class split: Postgres cluster lines 395-566 (createPostgresIndexes, trigram, stemmed, folded) is the natural cut; not started.
 2026-12-22T13:09:29Z cc-5 run-end 3m reason:other: only free openregister work is the multi-class MagicTableIndexer split (prior workers stopped context-full), not started; lane released lanes:app-openregister
+- 2026-12-22T13:20:03Z cc-6 or-phpmd-size-5: openregister#16720 (feature/fix-main-green-openregister-phpmd-size-5-20261222-cc6, non-draft): MagicTableIndexer TMM/EC/CBO -> 0 (-> MagicPostgresIndexes, MagicPlainIndexes, MagicIndexDropper, MagicIndexDescriber). unit_ratchet still lists 5 moved 3+-param signatures. Free: ProcessDeclarationValidators (jc-5 claimed 12:56Z, unknown).
+- 2026-12-22T13:20:03Z cc-6 run-end 26m reason:context-full lanes:app-openregister
