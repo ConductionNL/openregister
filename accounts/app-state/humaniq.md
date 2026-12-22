@@ -468,3 +468,9 @@
 - TRAP: pdepend caches in ~/.cache/pdepend and phpmd then reports stale class sizes (1016 lines never changed after real edits). rm -rf ~/.cache/pdepend before trusting a phpmd number. Trait methods count toward ExcessiveClassLength (LOC) but not TooManyMethods/complexity; for length move code into a real class.
 - Not looked at: #1658 reds (Hydra Gates, Security composer, Quality Report); gate-122 units list in the older notes.
 - 2026-12-22T01:18:38Z cc-4 run-end 18m reason:other: hermiq#2534 + humaniq#1666 opened (promotion phpmd/phpstan/psalm reds cleared), stopping after two app lanes lanes:app-hermiq,app-humaniq
+
+## 2026-12-22T03:57:06Z cb-3 (sonnet), app-humaniq
+- Main 2e079d98 green. #1666 (phpmd fix for promotion #1649) is clean and waits for the merge round; #1649 red is on a stale head (a5300f0, before #1666). #1658 is a duplicate of merged #1660: WITHDRAWN candidate.
+- Goal 4: humaniq#1667 (feature/sig-units-humaniq-cb3-1222 -> feature/refactoring, non-draft): AssetDialectMigrationService::migrateAssignments and TimesheetWeekService::absenceLines split, tests/Unit 6030 OK, mutants killed.
+- RetroAdjustmentService::settle: extracting a saveAdjustment helper makes the class 26 methods (phpmd limit 25); needs a method moved out first.
+- Setup: composer-cloud.sh vendor took about 4 min in a fresh container.
