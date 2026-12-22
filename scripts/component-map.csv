@@ -2046,6 +2046,8 @@ Search/Service/Vectorization/Handlers/VectorStorageHandler.php,232,Search,Search
 Search/Service/Vectorization/Handlers/VectorStorageHandlerInterface.php,10,Search,Search,Search/Service/Vectorization/Handlers/VectorStorageHandlerInterface.php,0,,Search
 Search/Service/Vectorization/Strategies/VectorizationStrategyInterface.php,8,Search,Search,Search/Service/Vectorization/Strategies/VectorizationStrategyInterface.php,0,,Search
 Search/Service/Vectorization/VectorEmbeddings.php,454,Search,Search,Search/Service/Vectorization/VectorEmbeddings.php,1,49,Search
+Search/Service/Vectorization/VectorEmbeddingRuns.php,454,Search,Search,Search/Service/Vectorization/VectorEmbeddingRuns.php,1,49,Search
+Search/Service/Vectorization/VectorModelMismatch.php,454,Search,Search,Search/Service/Vectorization/VectorModelMismatch.php,1,49,Search
 Search/Service/Vectorization/VectorEmbeddingsInterface.php,21,Search,Search,Search/Service/Vectorization/VectorEmbeddingsInterface.php,0,,Search
 Search/Service/VectorizationService.php,274,Search,Search,Search/Service/VectorizationService.php,0,78,Search
 Search/Service/EmbeddingMaintenanceInterface.php,,Search,,,,,Search
