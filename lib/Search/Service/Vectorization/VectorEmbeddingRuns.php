@@ -119,8 +119,7 @@ class VectorEmbeddingRuns {
 	public function batch(array $texts, array $config): array {
 		$this->logBatchStart(count: count($texts), config: $config);
 
-		$generator = $this->batchGenerator(config: $config, count: count($texts));
-		$results   = $this->embedAll(generator: $generator, texts: $texts, model: $config['model']);
+		$results = $this->embedAll(texts: $texts, config: $config);
 
 		$this->logBatchCompleted(total: count($texts), results: $results);
 
@@ -399,14 +398,15 @@ class VectorEmbeddingRuns {
 	/**
 	 * Embed every text of a batch; a text that fails gets a null embedding and its error instead.
 	 *
-	 * @param LlphantEmbeddingGenerator $generator The generator.
-	 * @param array<string>             $texts     The texts.
-	 * @param string                    $model     The model the generator uses.
+	 * @param array<string>        $texts  The texts.
+	 * @param array<string, mixed> $config The embedding config (its generator and model).
 	 *
 	 * @return array<int, array{embedding: array<float>|null, model: string, dimensions: int, error?: string}>
 	 */
-	private function embedAll(LlphantEmbeddingGenerator $generator, array $texts, string $model): array {
-		$results = [];
+	private function embedAll(array $texts, array $config): array {
+		$generator = $this->batchGenerator(config: $config, count: count($texts));
+		$model     = $config['model'];
+		$results   = [];
 		foreach ($texts as $index => $text) {
 			try {
 				$embedding = $generator->embedText($text);
