@@ -21,6 +21,7 @@ use OCA\OpenRegister\BackgroundJob\Support\SyncDataServices;
 use OCA\OpenRegister\BackgroundJob\SyncDataJob;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
+use OCA\OpenRegister\Db\SyncEnabledSourcesInterface;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineServiceInterface;
 use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
@@ -39,9 +40,9 @@ class SyncDataJobTest extends TestCase {
 	/**
 	 * The source store.
 	 *
-	 * @var SourceMapperInterface&MockObject
+	 * @var SourceMapperInterface&SyncEnabledSourcesInterface&MockObject
 	 */
-	private SourceMapperInterface&MockObject $sources;
+	private SourceMapperInterface&SyncEnabledSourcesInterface&MockObject $sources;
 
 	/**
 	 * The fetcher lookup.
@@ -76,7 +77,7 @@ class SyncDataJobTest extends TestCase {
 		$this->source->setType('rest');
 		$this->source->setLastSyncToken('tok-9');
 
-		$this->sources = $this->createMock(SourceMapperInterface::class);
+		$this->sources = $this->createMockForIntersectionOfInterfaces([SourceMapperInterface::class, SyncEnabledSourcesInterface::class]);
 		$this->sources->method('findBySyncEnabled')->willReturn([$this->source]);
 		$this->fetchers = $this->createMock(SourceFetcherLookupInterface::class);
 		$this->pipeline = $this->createMock(HarvestPipelineServiceInterface::class);
@@ -96,7 +97,7 @@ class SyncDataJobTest extends TestCase {
 		);
 		$job = new SyncDataJob(
 			$this->createMock(ITimeFactory::class),
-			new SyncDataServices($this->sources, $schedule, $this->fetchers, $this->pipeline),
+			new SyncDataServices($this->sources, $this->sources, $schedule, $this->fetchers, $this->pipeline),
 			($logger ?? $this->createMock(LoggerInterface::class))
 		);
 		$method = (new \ReflectionClass($job))->getMethod('run');
@@ -156,7 +157,7 @@ class SyncDataJobTest extends TestCase {
 		$flowSource->setType('rest');
 		$flowSource->setFlowId('s-flow');
 		$this->source->setTitle('BAG Adressen');
-		$sources = $this->createMock(SourceMapperInterface::class);
+		$sources = $this->createMockForIntersectionOfInterfaces([SourceMapperInterface::class, SyncEnabledSourcesInterface::class]);
 		$sources->method('findBySyncEnabled')->willReturn([$flowSource, $this->source]);
 		$this->sources = $sources;
 

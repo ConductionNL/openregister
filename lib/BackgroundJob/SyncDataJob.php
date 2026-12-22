@@ -82,7 +82,7 @@ class SyncDataJob extends TimedJob {
 		$this->logger->info(message: '[SyncDataJob] Starting data sync job');
 
 		try {
-			$sources = $this->jobSources(sources: $this->services->sourceMapper->findBySyncEnabled());
+			$sources = $this->jobSources(sources: $this->services->syncEnabled->findBySyncEnabled());
 			$now = new DateTime();
 			$due = $this->services->scheduleService->selectDueSources(sources: $sources, now: $now);
 

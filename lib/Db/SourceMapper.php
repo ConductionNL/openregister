@@ -202,34 +202,6 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	}//end findList()
 
 	/**
-	 * Find all sources that have scheduled sync enabled.
-	 *
-	 * Intended for the SyncDataJob background context which runs as the
-	 * system actor across all organisations; therefore RBAC and the
-	 * organisation filter are intentionally NOT applied here. Each
-	 * returned source still carries its `organisation` field so the
-	 * harvest pipeline can scope the objects it creates.
-	 *
-	 * @return Source[] Sources with sync_enabled = true
-	 *
-	 * @psalm-return list<\OCA\OpenRegister\Db\Source>
-	 *
-	 * @spec openspec/specs/data-sync-harvesting/spec.md
-	 */
-	#[\Override]
-	public function findBySyncEnabled(): array {
-		$qb = $this->db->getQueryBuilder();
-
-		$qb->select('*')
-			->from('openregister_sources')
-			->where(
-				$qb->expr()->eq('sync_enabled', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL))
-			);
-
-		return $this->findEntities(query: $qb);
-	}//end findBySyncEnabled()
-
-	/**
 	 * Load a Source by id or uuid for a trusted, code-initiated system lookup —
 	 * intentionally WITHOUT RBAC verification and WITHOUT the organisation filter.
 	 *
@@ -249,7 +221,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	 * null and every downstream find/count on the schema silently emptied,
 	 * logged only as a warning).
 	 *
-	 * Mirrors the same rationale as {@see findBySyncEnabled()} (system-actor
+	 * Mirrors the same rationale as {@see SyncEnabledSources::findBySyncEnabled()} (system-actor
 	 * lookup, no tenant scoping) rather than the SystemOperationContext RBAC
 	 * bypass: this method skips the ORGANISATION FILTER on the Source row
 	 * itself, a query-builder concern `SystemOperationContext` does not touch.

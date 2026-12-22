@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\BackgroundJob\Support;
 
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
+use OCA\OpenRegister\Db\SyncEnabledSourcesInterface;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineServiceInterface;
 use OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface;
 use OCA\OpenRegister\Service\Sync\SyncScheduleInterface;
@@ -38,6 +39,7 @@ final readonly class SyncDataServices {
 	 * Bundle the services.
 	 *
 	 * @param SourceMapperInterface<Source>   $sourceMapper    Source store.
+	 * @param SyncEnabledSourcesInterface     $syncEnabled     The sources with sync switched on.
 	 * @param SyncScheduleInterface           $scheduleService Selects the due sources.
 	 * @param SourceFetcherLookupInterface    $fetcherRegistry Fetcher per source type.
 	 * @param HarvestPipelineServiceInterface $pipeline        Runs one harvest.
@@ -46,6 +48,7 @@ final readonly class SyncDataServices {
 	 */
 	public function __construct(
 		public SourceMapperInterface $sourceMapper,
+		public SyncEnabledSourcesInterface $syncEnabled,
 		public SyncScheduleInterface $scheduleService,
 		public SourceFetcherLookupInterface $fetcherRegistry,
 		public HarvestPipelineServiceInterface $pipeline,

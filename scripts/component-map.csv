@@ -993,6 +993,7 @@ Db/SequenceMapper.php,44,Db,Configuration,Configuration/Db/SequenceMapper.php,0,
 Db/SlugIdLookupTrait.php,51,Db,Db,Db/SlugIdLookupTrait.php,0,,Core
 Db/Source.php,157,Db,Integrations,Integrations/Db/Source.php,0,142,Integrations
 Db/SourceMapper.php,143,Db,Integrations,Integrations/Db/SourceMapper.php,0,184,Integrations
+Db/SyncEnabledSources.php,,Db,Integrations,Integrations/Db/SyncEnabledSources.php,0,,Integrations
 Db/StateHistory.php,36,Db,Service,Service/Db/StateHistory.php,0,,Core
 Db/StateHistoryMapper.php,75,Db,Service,Service/Db/StateHistoryMapper.php,0,,Core
 Db/StatusVocabularyTrait.php,11,Db,Compliance,Compliance/Db/StatusVocabularyTrait.php,0,,Compliance
@@ -4329,6 +4330,7 @@ Db/SearchTrailOutcome.php,,Db,,,,,Compliance
 Db/SequenceMapperInterface.php,,Db,,,,,Processes
 Db/SoftDeletion.php,,Db,,,,,Kernel
 Db/SourceMapperInterface.php,,Db,,,,,Integrations
+Db/SyncEnabledSourcesInterface.php,,Db,,,,,Integrations
 Db/StateChangePeriod.php,,Db,,,,,Core
 Db/StateHistory/TrackedProperty.php,,Db,,,,,Core
 Db/StateHistoryMapperInterface.php,,Db,,,,,Core
@@ -4337,6 +4339,7 @@ Db/SubjectExportMapperInterface.php,,Db,,,,,Compliance
 Db/SyncRecordInputs.php,,Db,,,,,Integrations
 Db/SyncRecordMapperInterface.php,,Db,,,,,Integrations
 Db/SyncRecordTombstonesInterface.php,,Db,,,,,Integrations
+Db/TombstoneMoment.php,,Db,,,,,Integrations
 Db/TalkLinkMapperInterface.php,,Db,,,,,Integrations
 Db/Task/TaskFieldTypes.php,,Db,,,,,Processes
 Db/TaskAuditMapperInterface.php,,Db,,,,,Processes
