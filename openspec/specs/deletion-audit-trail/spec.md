@@ -348,7 +348,8 @@ When multiple objects are deleted in a single bulk operation, each object MUST r
 - **WHEN** the bulk delete is executed
 - **THEN** `ObjectService::deleteObjects()` MUST call `DeleteObject::deleteObject()` for each person individually
 - **AND** 30 audit trail entries MUST be created (10 root deletions + 20 cascade deletions)
-- **AND** the response MUST include `cascade_count: 20` and `total_affected: 30`
+- **AND** the response MUST include `cascade_count: 20` and the 10 persons in `deleted_uuids`
+- @e2e exclude {a bulk API call with no screen of its own; asserted by phpunit:Service\ObjectServiceDeleteObjectsGoldenTest::testDeleteObjectsMatchesGolden case 'several deleted with cascades' (one DeleteObject::deleteObject per uuid, cascade_count the sum of each delete's cascades, every uuid in deleted_uuids) and Service\Object\ReferentialIntegrityOnDeleteActionsTest::testACascadedOrderIsAuditedWithItsCascadeContext (each cascaded object gets its cascade_delete row)}
 
 #### Scenario: Bulk delete with RESTRICT-blocked items
 - **GIVEN** 5 persons are selected for bulk deletion
@@ -358,6 +359,7 @@ When multiple objects are deleted in a single bulk operation, each object MUST r
 - **AND** the 2 restricted persons MUST be skipped
 - **AND** the response MUST include `skipped_uuids: ["uuid-4", "uuid-5"]` with the restriction reason
 - **AND** RESTRICT audit entries MUST be created for the 2 blocked attempts
+- @e2e exclude {a bulk API call with no screen of its own; asserted by phpunit:Service\ObjectServiceDeleteObjectsGoldenTest::testDeleteObjectsMatchesGolden case 'restrict' (the blocked uuid lands in skipped_uuids with REFERENTIAL_INTEGRITY_RESTRICT and its blocker count, the rest is still deleted) and Service\Object\ReferentialIntegrityOnDeleteActionsTest::testARestrictBlockIsAuditedOnTheObjectThatWasNotDeleted (the blocked attempt is audited)}
 
 #### Scenario: Bulk delete transaction isolation
 - **GIVEN** 100 objects are selected for bulk deletion
