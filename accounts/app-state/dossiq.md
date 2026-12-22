@@ -1135,3 +1135,5 @@
 - Not linkable (spec vs code differ): doorlooptijd 'No completed cases' (code answers 100%), 'Milestone deadline calculation' (spec says 03-08 for 5 working days from a Sunday), 'Only the current version is offered' (no refusal naming the replacement in lib), case-without-result-types 'generic result recorded' (code records none).
 - Next: remaining backend-looking candidates: case-flow-human-steps (completeness loop), document-projection (repair step), admin-data-access (OR RBAC, not unit-testable), zaaktype-versioning (resolver/dialog map).
 - TRAP: composer-local took ~14 min (start first); unit run `vendor/bin/phpunit -c phpunit-unit.xml <file>` is fast per file here (<1s).
+- 2026-12-22 ag-6 late: added a link for case-flow-human-steps 'The read seam is not installed' (ContractDecisionDelegationServiceCoverageTest). AskPersonHeartbeatRecoveryTest SKIPS here (needs the OR flow engine), so its scenarios were NOT linked. Checker now 2307 uncovered on #10265.
+- 2026-12-22T16:2xZ ag-6 run-end 30m reason:context-full lanes:app-dossiq
