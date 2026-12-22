@@ -2276,6 +2276,10 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/ObjectVersionHandler[.]php$'
         - type: directory
+          value: 'lib/Service/Object/ObjectWriteChecks[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/ObjectWriteRunState[.]php$'
+        - type: directory
           value: 'lib/Service/Object/ObjectWriteValidation[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectWrites[.]php$'

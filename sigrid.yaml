@@ -1154,6 +1154,8 @@ components:
       - ".*/lib/Service/Object/ObjectUpdateRights[.]php"
       - ".*/lib/Service/Object/ObjectValidatorInterface[.]php"
       - ".*/lib/Service/Object/ObjectVersionHandler[.]php"
+      - ".*/lib/Service/Object/ObjectWriteChecks[.]php"
+      - ".*/lib/Service/Object/ObjectWriteRunState[.]php"
       - ".*/lib/Service/Object/ObjectWriteValidation[.]php"
       - ".*/lib/Service/Object/ObjectWrites[.]php"
       - ".*/lib/Service/Object/OrphanDeletionGuard[.]php"
