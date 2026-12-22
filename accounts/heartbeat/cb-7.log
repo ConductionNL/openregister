@@ -90,3 +90,5 @@
 2026-12-22T02:47:43Z cb-7 end iafc-synced-notes openregister#16643 (sync text) READY
 - 2026-12-22T02:47:43Z cb-7 run-end 29m reason:context-full lanes:iafc-run-log-size,iafc-wp1a-sync-run,iafc-synced-notes
 2026-12-22T04:24:36Z cb-7 start
+2026-12-22T04:56:59Z cb-7 end iafc-or-hygiene openregister#16651 opened, Group D delete checked
+- 2026-12-22T04:56:59Z cb-7 run-end 35m reason:other: one lane worked through its first PR and a Group D check; context large, stopping before a second openregister push to #16651 (CI restart) lanes:iafc-or-hygiene

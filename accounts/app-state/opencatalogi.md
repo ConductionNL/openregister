@@ -430,3 +430,7 @@
 ## 2026-12-22T02:17:21Z cb-6 (sonnet) app-opencatalogi, goal 4
 - Goal 1: main no failed check. Pushed onto opencatalogi#3833 (feature/refactor-oc-cb4-20261221b): DirectoryService::directoryQuery (new directoryFilters) and recordDirectoryFetchFailure (new directoryFetchException). Full tests/Unit 8587 OK, phpcs clean on touched code.
 - Left: MirrorCaseReferenceIntoSourceIdentifiers::mirrorAll, AttachmentReadingJob::readScan, DepublicationController::findPublication, PublicationTombstone::tombstone, ServiceCatalogueService::assemble.
+
+## 2026-12-22T04:43:11Z cb-1 (sonnet) app-opencatalogi, goal 4
+- Pushed onto opencatalogi#3833 (feature/refactor-oc-cb4-20261221b): MirrorCaseReferenceIntoSourceIdentifiers::mirrorAll (mirrorPage, fetchPage) and ServiceCatalogueService::assemble (grouped). Full tests/Unit 8587 OK, phpcs/psalm clean. No new mutation check done on these two.
+- Left: AttachmentReadingJob::readScan, DepublicationController::findPublication, PublicationTombstone::tombstone, then the rest of the lizard NLOC>15 list.
