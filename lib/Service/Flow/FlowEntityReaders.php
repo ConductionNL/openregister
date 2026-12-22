@@ -86,15 +86,7 @@ class FlowEntityReaders {
 	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
 	 */
 	public function read(FlowEntityReadRequest $request): ?array {
-		$reader = ($this->readers()[$request->entityType] ?? null);
-		if ($reader === null) {
-			$known = implode(', ', $this->types());
-			if ($known === '') {
-				$known = 'none';
-			}
-
-			throw new UnexpectedValueException(sprintf('No app reads entities of type "%s". Known types: %s.', $request->entityType, $known));
-		}
+		$reader = $this->readerFor(entityType: $request->entityType);
 
 		try {
 			$state = $reader($request);
@@ -108,6 +100,29 @@ class FlowEntityReaders {
 
 		return $state;
 	}//end read()
+
+	/**
+	 * The reader an app registered for an entity type.
+	 *
+	 * @param string $entityType The entity type, like "integriq.source".
+	 *
+	 * @return callable The reader.
+	 *
+	 * @throws UnexpectedValueException When no app reads the type.
+	 */
+	private function readerFor(string $entityType): callable {
+		$reader = ($this->readers()[$entityType] ?? null);
+		if ($reader !== null) {
+			return $reader;
+		}
+
+		$known = implode(', ', $this->types());
+		if ($known === '') {
+			$known = 'none';
+		}
+
+		throw new UnexpectedValueException(sprintf('No app reads entities of type "%s". Known types: %s.', $entityType, $known));
+	}//end readerFor()
 
 	/**
 	 * The accepted readers, collected on first use.

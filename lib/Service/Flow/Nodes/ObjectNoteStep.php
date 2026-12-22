@@ -28,7 +28,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
-use LogicException;
 use OCP\IUser;
 use RuntimeException;
 
@@ -54,18 +53,18 @@ final class ObjectNoteStep {
 	private array $checked = [];
 
 	/**
-	 * Remembers the notes already there and posts the missing ones; set once, before the first item.
+	 * Remembers the notes already there and posts the missing ones; set through writing() before the first item.
 	 *
-	 * @var ObjectNotePosting|null
+	 * @var ObjectNotePosting
 	 */
-	private ?ObjectNotePosting $posting = null;
+	public ObjectNotePosting $posting;
 
 	/**
-	 * Puts the notes the firing wrote on their objects' timelines; set once, before the first item.
+	 * Puts the notes the firing wrote on their objects' timelines; set through writing() before the first item.
 	 *
-	 * @var ObjectNoteRecorder|null
+	 * @var ObjectNoteRecorder
 	 */
-	private ?ObjectNoteRecorder $recorder = null;
+	public ObjectNoteRecorder $recorder;
 
 	/**
 	 * Constructor.
@@ -80,68 +79,21 @@ final class ObjectNoteStep {
 	}//end __construct()
 
 	/**
-	 * This firing, posting through the given posting.
+	 * This firing, writing through this posting and putting its notes on the timeline through this recorder.
 	 *
-	 * @param ObjectNotePosting $posting Remembers the notes already there and posts the missing ones.
-	 *
-	 * @return self This firing.
-	 *
-	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
-	 */
-	public function withPosting(ObjectNotePosting $posting): self {
-		$this->posting = $posting;
-
-		return $this;
-	}//end withPosting()
-
-	/**
-	 * The posting of this firing.
-	 *
-	 * @return ObjectNotePosting The posting.
-	 *
-	 * @throws LogicException When the step set none, which is a programming error.
-	 *
-	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
-	 */
-	public function posting(): ObjectNotePosting {
-		if ($this->posting === null) {
-			throw new LogicException('An object-note firing posts only after withPosting().');
-		}
-
-		return $this->posting;
-	}//end posting()
-
-	/**
-	 * This firing, recording its notes through the given recorder.
-	 *
+	 * @param ObjectNotePosting  $posting  Remembers the notes already there and posts the missing ones.
 	 * @param ObjectNoteRecorder $recorder Puts the notes the firing wrote on their objects' timelines.
 	 *
 	 * @return self This firing.
 	 *
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
 	 */
-	public function withRecorder(ObjectNoteRecorder $recorder): self {
+	public function writing(ObjectNotePosting $posting, ObjectNoteRecorder $recorder): self {
+		$this->posting  = $posting;
 		$this->recorder = $recorder;
 
 		return $this;
-	}//end withRecorder()
-
-	/**
-	 * The recorder of this firing.
-	 *
-	 * @return ObjectNoteRecorder The recorder.
-	 *
-	 * @throws LogicException When the step set none, which is a programming error.
-	 *
-	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
-	 */
-	public function recorder(): ObjectNoteRecorder {
-		if ($this->recorder === null) {
-			throw new LogicException('An object-note firing records only after withRecorder().');
-		}
-
-		return $this->recorder;
-	}//end recorder()
+	}//end writing()
 
 	/**
 	 * This firing, at the item with this position.

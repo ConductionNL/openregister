@@ -256,6 +256,7 @@
                 "filters",
                 "fanOut",
                 "limit",
+                "paged",
                 "output"
             ]
         },
@@ -288,6 +289,12 @@
                     "label": "At most this many objects",
                     "type": "number",
                     "help": "Defaults to 100, and is capped at 1000."
+                },
+                {
+                    "key": "paged",
+                    "label": "Read one page per pass",
+                    "type": "boolean",
+                    "help": "Inside a repeat step: pass 0 reads the first \"limit\" objects, pass 1 the next ones, and so on, so a run over every object holds one page at a time. An empty page ends the repeat."
                 },
                 {
                     "key": "output",

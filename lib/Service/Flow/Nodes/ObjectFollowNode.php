@@ -38,6 +38,8 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
+use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
+use OCA\OpenRegister\Service\Flow\IFlowWriteSimulation;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
@@ -58,7 +60,31 @@ use UnexpectedValueException;
  *
  * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-notes-and-follows/spec.md
  */
-class ObjectFollowNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy, ObjectFollowNodeInterface {
+class ObjectFollowNode implements
+	IFlowNode,
+	IFlowNodeConfigKeys,
+	IFlowNodeConfigForm,
+	IFlowNodeTaxonomy,
+	ObjectFollowNodeInterface,
+	IFlowWriteSimulation
+{
+
+	/**
+	 * What a dry run reports per follow outcome.
+	 */
+	private const WRITE_OUTCOMES = [
+		'followed' => FlowWriteOutcomes::CREATED,
+		'present'  => FlowWriteOutcomes::UNCHANGED,
+		'refused'  => FlowWriteOutcomes::SKIPPED,
+	];
+
+	/**
+	 * Set only while simulate() runs: the follow is decided but not written.
+	 *
+	 * @var boolean
+	 */
+	private bool $simulating = false;
+
 
 	/**
 	 * The step type this node answers to.
@@ -305,7 +331,7 @@ class ObjectFollowNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfi
 			return ['outcome' => 'present'];
 		}
 
-		$this->follows->restoreFollow(
+		$this->restore(
 			userId: $follower->getUID(),
 			follow: ['objectUuid' => $uuid, 'register' => (string)$object->getRegister(), 'schema' => (string)$object->getSchema(), 'notify' => $notify]
 		);
@@ -316,6 +342,70 @@ class ObjectFollowNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfi
 
 		return ['outcome' => 'followed'];
 	}//end follow()
+
+	/**
+	 * Write the follow, unless this is a dry run.
+	 *
+	 * @param string               $userId The follower.
+	 * @param array<string, mixed> $follow The follow: objectUuid, register, schema, notify.
+	 *
+	 * @return void
+	 */
+	private function restore(string $userId, array $follow): void {
+		if ($this->simulating === true) {
+			return;
+		}
+
+		$this->follows->restoreFollow(userId: $userId, follow: $follow);
+	}//end restore()
+
+	/**
+	 * What each item's follow would do, without writing: the same checks as a run, each item with `_follow` and `_write`.
+	 *
+	 * @param FlowNodeCall $call The input items, the step configuration and the run context.
+	 *
+	 * @return array The items, each with `_follow: {userId, outcome}` and the matching `_write` record.
+	 *
+	 * @throws UnexpectedValueException When the configuration cannot be run.
+	 * @throws RuntimeException When the run may not change an object, or an item names none.
+	 *
+	 * @spec openspec/changes/flow-follow-dry-run/specs/flow-object-notes-and-follows/spec.md#requirement-a-dry-run-reports-what-a-follow-step-would-do
+	 */
+	#[\Override]
+	public function simulate(FlowNodeCall $call): array {
+		$this->simulating = true;
+		try {
+			$items = $this->execute(call: $call);
+		} finally {
+			$this->simulating = false;
+		}
+
+		return array_map(fn (array $item): array => $this->marked(item: $item), $items);
+	}//end simulate()
+
+	/**
+	 * The item with the `_write` record its `_follow` outcome stands for.
+	 *
+	 * @param array $item The item, with `_follow`.
+	 *
+	 * @return array The item, with `_write`.
+	 */
+	private function marked(array $item): array {
+		$json   = (array)($item[FlowItems::JSON] ?? []);
+		$follow = (array)($json['_follow'] ?? []);
+		$reason = null;
+		if (is_string($follow['reason'] ?? null) === true) {
+			$reason = $follow['reason'];
+		}
+
+		$json[FlowWriteOutcomes::ITEM_KEY] = (new FlowWriteOutcomes())->record(
+			outcome: (self::WRITE_OUTCOMES[(string)($follow['outcome'] ?? '')] ?? FlowWriteOutcomes::SKIPPED),
+			error: $reason
+		);
+		$item[FlowItems::JSON] = $json;
+
+		return $item;
+	}//end marked()
 
 	/**
 	 * What kind of step this is. Calls the register to write.
