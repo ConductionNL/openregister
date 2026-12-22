@@ -64,3 +64,18 @@ A run whose context sets `debugItems` to a whole number above five MUST keep tha
 - WHEN a run of it is queued without its own `debugItems`
 - THEN the run's context holds `debugItems: 50`
 - AND a run queued with `debugItems: 7` keeps 7
+
+### Requirement: A step report keeps the reason of every failed write
+
+A run log keeps only a sample of a step's items, so the reason a failed write carries under `_write` can be
+cut from it. An object-write step's report SHALL therefore hold, under `failures`, one entry per failed
+write: the item's position, the object's uuid when known, and the reason, cut to 500 characters. No failure
+SHALL be dropped, whatever the step's item count or `itemOutcomes`. A step without failures carries no
+`failures` key.
+
+#### Scenario: Every failed write keeps its reason
+- GIVEN an object-write step under `onError: continue` whose second and third items are refused
+- WHEN the step runs
+- THEN its report's `failures` holds two entries, at items 1 and 2, each with the refusal's message
+- AND a message longer than 500 characters is cut to 500 and marked as cut
+- @e2e exclude engine-internal report; PHPUnit ObjectWriteNodeSyncTest::testTheReportKeepsTheReasonOfEveryFailedWrite
