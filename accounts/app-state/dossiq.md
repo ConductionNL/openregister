@@ -1176,3 +1176,9 @@
 - Looked at doorlooptijd 'No completed cases in range' / 'Month with no completed cases': ProcessingTimeCalculator already answers null (not 0, not 100) for an empty month and overall rate, asserted in ProcessingTimeCalculatorTest::testSlaComplianceWithoutRecords / testMonthlyTrend; but nothing in src/ renders overallRate or the trend, so the 'No data' / gap half is not verifiable: left open (BROWSER, needs the widget that renders it).
 - Still open drifts: invalid-transition on BeschikkingService::requireTransition (akkoord), weekend working time, signalering widget ids, callback retry, verdaging, CT-02e, routing log, no-agent escalation.
 - TRAP: this container's clock lagged far behind real time (date -u showed ~3 min elapsed after two lanes); do not trust it for the 45-minute rule.
+
+## 2026-12-22T19:29:57Z ag-2 (sonnet), app-dossiq
+- Goal 2: dossiq#10271 (feature/cov-dossiq-ag2-1222 -> feature/test-coverage, non-draft): doorlooptijd 'A weekend is not working time' linked to WorkingClockTest::testWithTheEngineTheAnswerIsTheEngines (engine gives 1 working hour / 65 wall; the 16 h is the degraded clock). Mutation made the test class error out (not a clean assertion failure).
+- Still open drifts: requireTransition (akkoord), signalering widget ids, callback retry, verdaging, CT-02e, routing log, no-agent escalation.
+- TRAP: composer install --prefer-dist took ~2 min in the background; full suite not run.
+- 2026-12-22T19:29:57Z ag-2 run-end ~10m reason:other: remaining dossiq candidates are spec/code drift decisions, not mechanical; stopped after one linked scenario lanes:app-dossiq
