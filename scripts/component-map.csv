@@ -2247,6 +2247,9 @@ Service/Case/CasePlanCascade.php,273,Service,Work,Work/Service/Case/CasePlanCasc
 Service/Case/CaseRepetition.php,,Service,,,,,Processes
 Service/Case/CasePlanDefinition.php,225,Service,Work,Work/Service/Case/CasePlanDefinition.php,0,,Processes
 Service/Case/CasePlanEnsurer.php,274,Service,Work,Work/Service/Case/CasePlanEnsurer.php,0,,Processes
+Service/Case/CasePlanEnsureChecks.php,81,Service,Work,Work/Service/Case/CasePlanEnsureChecks.php,0,,Processes
+Service/Case/CasePlanEnsureArming.php,34,Service,Work,Work/Service/Case/CasePlanEnsureArming.php,0,,Processes
+Service/Case/CasePlanEnsureWriter.php,56,Service,Work,Work/Service/Case/CasePlanEnsureWriter.php,0,,Processes
 Service/Case/CasePlanItemTimers.php,178,Service,Work,Work/Service/Case/CasePlanItemTimers.php,0,,Processes
 Service/Case/CasePlanService.php,458,Service,Work,Work/Service/Case/CasePlanService.php,2,,Processes
 Service/Case/CasePlanStateMachine.php,218,Service,Work,Work/Service/Case/CasePlanStateMachine.php,0,,Processes
