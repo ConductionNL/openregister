@@ -374,3 +374,11 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - Main green. Promotion #2988 (feature/refactoring -> main) reds: phpstan (DocumentGuard::unreadable return.unusedType) fixed in filinq#3005 (-> feature/refactoring, non-draft); quality/PHPUnit pgsql fails the coverage guard: surviving code 99.53% vs base 99.60% (121 vs 100 uncovered statements, 331 added). Still open: cover about 25+ more statements in code added by the refactor PRs.
 - TRAP: local `phpunit-unit.xml --coverage-clover` with pcov reports 0% for classes that have tests (all of lib/Service/Charts), so it cannot name the uncovered statements; download the CI coverage artifact of the quality PHPUnit job instead, or compare per-method with scripts/coverage-guard.php against a base clover.
 - Sandbox: vendor installs with the composer-local.json route (took about 4 min); full unit 10019 green in 2 min.
+
+2026-12-22T04:55Z cc-2 (sonnet) app-filinq
+- Goal 1: main green (81ceb4ee). Promotion #2988 only red on the coverage guard (surviving 99.53% vs 99.60%). filinq#3006 (feature/fix-promotion-coverage-filinq-cc2-1222 -> feature/refactoring, non-draft) adds 9 tests covering about 22 statements the refactor PRs added (guard needs ~20); full unit 10027 green. Merge #3005 and #3006, then re-read #2988's coverage job; if still short, the uncovered list comes from the coverage-report artifact (clover.xml) of the quality PHPUnit job.
+- Not coverable locally: PhotoNormaliser::convertHeic and PdfPageRasterizer (need Imagick), typed-return branches (MpdfBackend/LibreOffice getContent non-string, ApiPathAliases WITHOUT_SUCCESSOR empty).
+- TRAP: composer-cloud.sh leaves vendor in /root/w/vendor-filinq-*; move it (do not symlink) into the repo or the autoloader resolves lib/ wrongly.
+
+2026-12-22T05:43:44Z ag-4 (sonnet) app-filinq
+- Goal 1: main green, no conflicting PRs. #3005/#3006 (-> feature/refactoring) and promotion #2988 still open, waiting on the laptop merge round; nothing new to push.

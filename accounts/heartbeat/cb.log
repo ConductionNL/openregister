@@ -2017,3 +2017,16 @@
 - 2026-12-22T03:56:08Z cb-7 run-end 43m reason:goal-done-next-app-taken (iafc-or-main-green finished as openregister#16646; dossiq-autoclose-memory started at 39m, only diagnosis fit, notes in lastrun) lanes:iafc-or-main-green,dossiq-autoclose-memory
 2026-12-22T03:56:21Z cb-8 end iafc-synced-notes #16643 task 8 + 4b pushed
 2026-12-22T04:26:05Z cb-8 start
+2026-12-22T04:50:35Z cb-3 start
+2026-12-22T05:02:13Z cb-3 end app-keepiq green:3 reds left (await #2376 merge) scenarios:n/a perf:0 sig:1 unit
+2026-12-22T04:58:20Z cb-8 end iafc-wp18-flow-screens nc-vue#3641 ready; openregister#16650, integriq#5019 drafts wait on the nc-vue release
+- 2026-12-22T04:58:20Z cb-8 run-end 33m reason:other: lane moved to three PRs; what is left needs a browser (steps 8, 12) or a security-sized slot (step 9 webhook panel), not a 10-minute tail lanes:iafc-wp18-flow-screens
+2026-12-22T05:05:42Z cb-5 start
+2026-12-22T05:07:23Z cb-5 end app-learniq green:yes scenarios:none perf:0 sig:0
+- 2026-12-22T05:07:23Z cb-5 run-end 17m reason:other: app-learniq has no unit-testable gaps and its coverage/perf goals need a live stack that no prior owner could build; no other free lane fits lanes:app-learniq
+2026-12-22T05:12:03Z cb-6 start
+2026-12-22T05:14:03Z cb-6 end app-portaliq green:yes(main) sig:1 unit (#4897)
+2026-12-22T05:15:13Z cb-6 end app-portaliq green:yes sig:2 units (#4897)
+- 2026-12-22T05:15:13Z cb-6 run-end 25m reason:context-full lanes:app-launchpad(check),app-portaliq
+2026-12-22T05:26:22Z cb-8 start
+2026-12-22T05:27:25Z cb-8 end app-larpinq no code (untested classes are interfaces)
