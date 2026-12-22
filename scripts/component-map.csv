@@ -6611,6 +6611,7 @@ Search/Service/Vectorization/Handlers/VectorCosineRanking.php,,Search,,,,,Search
 Search/Service/Vectorization/Handlers/VectorKnnSearch.php,,Search,,,,,Search
 Db/FlowRun/FlowRunSampledJson.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunTerminalPlaceItems.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
 Repair/PerArrivalMergePin.php,,Repair,,,,,Processes
 Repair/PinPerArrivalMerges.php,,Repair,,,,,Processes
 Db/MagicMapper/MagicTombstoneReuse.php,,Db,,,,,Core
