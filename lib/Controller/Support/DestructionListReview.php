@@ -30,7 +30,7 @@ use Exception;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\RetentionServiceInterface;
+use Closure;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -49,21 +49,47 @@ final class DestructionListReview {
 	public const REVIEWABLE_STATUSES = ['in_review', 'awaiting_second_approval'];
 
 	/**
+	 * Object mapper.
+	 *
+	 * @var MagicMapperInterface
+	 */
+	private readonly MagicMapperInterface $objectMapper;
+
+	/**
+	 * Schema mapper.
+	 *
+	 * @var SchemaMapperInterface
+	 */
+	private readonly SchemaMapperInterface $schemaMapper;
+
+	/**
+	 * User session.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
+	 * Logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface      $objectMapper     Object mapper.
-	 * @param RetentionServiceInterface $retentionService Retention service.
-	 * @param SchemaMapperInterface     $schemaMapper     Schema mapper.
-	 * @param IUserSession              $userSession      User session.
-	 * @param LoggerInterface           $logger           Logger.
+	 * @param RetentionControllerServices $services   The retention controller services.
+	 * @param Closure                     $extendDate Extends an object's archive action date (the retention service).
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $objectMapper,
-		private readonly RetentionServiceInterface $retentionService,
-		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly IUserSession $userSession,
-		private readonly LoggerInterface $logger,
+		RetentionControllerServices $services,
+		private readonly Closure $extendDate,
 	) {
+		$this->objectMapper = $services->mappers->objectMapper;
+		$this->schemaMapper = $services->mappers->schemaMapper;
+		$this->userSession  = $services->platform->userSession;
+		$this->logger       = $services->platform->logger;
 	}//end __construct()
 
 	/**
@@ -155,7 +181,7 @@ final class DestructionListReview {
 		try {
 			// The find() call throws rather than returning null; the catch handles a missing object.
 			$object = $this->objectMapper->find($uuid, null, null, false, false, false);
-			$this->retentionService->extendArchiveActionDate($object);
+			($this->extendDate)($object);
 			$this->objectMapper->update($object);
 		} catch (Exception $e) {
 			$this->logger->warning('[RetentionController] Failed to extend ' . $kind . ' object: ' . $e->getMessage());

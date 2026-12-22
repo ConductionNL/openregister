@@ -6289,6 +6289,8 @@ Service/Flow/FlowEditableFields.php,,Service,,,,,Processes
 Service/Flow/FlowHistorySweep.php,,Service,,,,,Processes
 Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes
 Controller/FlowTransferController.php,,Controller,,,,,Processes
+Controller/Support/DestructionListReview.php,38,Controller,Compliance,Compliance/Controller/Support/DestructionListReview.php,0,,Compliance
+Controller/Support/ObjectGrantCeilingCheck.php,16,Controller,Access,Access/Controller/Support/ObjectGrantCeilingCheck.php,0,,Core
 Listener/MappingUserFunctionsListener.php,,Listener,,,,,Integrations
 Service/MappingUserResolver.php,,Service,,,,,Integrations
 Repair/PerArrivalMergePin.php,,Repair,,,,,Processes
@@ -6304,4 +6306,5 @@ Files/Service/NoteSyncGuard.php,,Files,,,,,Files
 Files/Service/NoteSyncOrder.php,,Files,,,,,Files
 Files/Service/NoteSyncing.php,,Files,,,,,Files
 Listener/NoteTriggerFiring.php,,Listener,,,,,Processes
+Mcp/Service/Chat/ChatProviderConfigs.php,304,Mcp,Mcp,Mcp/Service/Chat/ChatProviderConfigs.php,1,,Integrations
 Notifications/Controller/Support/NoteSourceLinking.php,,Notifications,,,,,Notifications

@@ -26,11 +26,19 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\Support\DestructionListReview;
+use OCA\OpenRegister\Controller\Support\RetentionControllerServices;
+use OCA\OpenRegister\Controller\Support\RetentionDomain;
+use OCA\OpenRegister\Controller\Support\RetentionMappers;
+use OCA\OpenRegister\Controller\Support\RetentionPlatform;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
+use OCA\OpenRegister\Service\Archival\DestructionServiceInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
+use OCP\BackgroundJob\IJobList;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -90,12 +98,24 @@ final class DestructionListReviewTest extends TestCase {
 	}//end schema()
 
 	private function review(?SchemaMapperInterface $schemas = null): DestructionListReview {
-		return new DestructionListReview(
-			objectMapper: $this->createMock(MagicMapperInterface::class),
-			retentionService: $this->createMock(RetentionServiceInterface::class),
-			schemaMapper: ($schemas ?? $this->createMock(SchemaMapperInterface::class)),
-			userSession: $this->createMock(IUserSession::class),
-			logger: $this->createMock(LoggerInterface::class)
+		$services = new RetentionControllerServices(
+			mappers: new RetentionMappers(
+				objectMapper: $this->createMock(MagicMapperInterface::class),
+				schemaMapper: ($schemas ?? $this->createMock(SchemaMapperInterface::class)),
+				auditMapper: $this->createMock(AuditTrailMapper::class)
+			),
+			domain: new RetentionDomain(
+				retentionService: $this->createMock(RetentionServiceInterface::class),
+				settingsHandler: $this->createMock(ArchivalSettingsInterface::class),
+				destructionService: $this->createMock(DestructionServiceInterface::class)
+			),
+			platform: new RetentionPlatform(
+				jobList: $this->createMock(IJobList::class),
+				userSession: $this->createMock(IUserSession::class),
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
+
+		return new DestructionListReview(services: $services, extendDate: static fn (ObjectEntity $object): mixed => null);
 	}//end review()
 }//end class

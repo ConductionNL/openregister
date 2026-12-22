@@ -39,7 +39,6 @@ use OCA\OpenRegister\Controller\Support\RetentionControllerServices;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Service\Archival\DestructionServiceInterface;
@@ -85,13 +84,6 @@ class RetentionController extends Controller {
 	 * @var MagicMapperInterface
 	 */
 	private readonly MagicMapperInterface $objectMapper;
-
-	/**
-	 * Schema mapper
-	 *
-	 * @var SchemaMapperInterface
-	 */
-	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
 	 * Audit trail mapper
@@ -149,19 +141,12 @@ class RetentionController extends Controller {
 		$this->retentionService = $services->domain->retentionService;
 		$this->settingsHandler = $services->domain->settingsHandler;
 		$this->objectMapper = $services->mappers->objectMapper;
-		$this->schemaMapper = $services->mappers->schemaMapper;
 		$this->auditMapper = $services->mappers->auditMapper;
 		$this->destructionService = $services->domain->destructionService;
 		$this->jobList = $services->platform->jobList;
 		$this->userSession = $services->platform->userSession;
 		$this->logger = $services->platform->logger;
-		$this->review = new DestructionListReview(
-			objectMapper: $this->objectMapper,
-			retentionService: $this->retentionService,
-			schemaMapper: $this->schemaMapper,
-			userSession: $this->userSession,
-			logger: $this->logger
-		);
+		$this->review = new DestructionListReview(services: $services, extendDate: $this->retentionService->extendArchiveActionDate(...));
 	}//end __construct()
 
 	/**
