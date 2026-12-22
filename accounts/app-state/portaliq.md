@@ -656,3 +656,7 @@
 ## 2026-12-22T16:48:38Z jc-8 (opus), portal-boards-commonground-1220
 - READY #4924 (rendered), DRAFT #4926 stacked on it (menu mark on tab siblings), non-draft #4928 (tickets hint off).
 - Stack in ~12 min: NC35 sqlite; TRAP: `occ config:system:set apps_paths 1 ...` on a fresh install replaces the whole apps_paths array (index 0 is gone, occ then says 'apps directory not found'): write both entries into config.php directly. openregister composer --no-dev --prefer-source (~3 min), portaliq bin/composer-cloud.sh (~1 min), shillinq/pipelinq/thematiq dump-autoload, npm ci + build:site (~5 min). Seed with all rows (ARInvoice included) works; sign in with the password form (testid site-signin-password-user + input[type=password]); a page opens at site?portal=<slug>&route=<route>.
+
+## 2026-12-22T17:46:30Z jc-3 (sonnet), app-portaliq
+- Goal 1: main 890a7ab green (only queued checks). CONFLICTING (dirty) non-draft: #4829 (semantic, see cc-5 note) and #4756 (old fix-main-green, likely superseded by #4922); not touched.
+- Goal 4: portaliq#4930 (feature/sig-portaliq-jc3-1222 -> feature/refactoring, non-draft): AttachedActionResolver::attachedAction 5 -> 4 params (target pair), interface + controller + tests; 60 unit tests green, phpcs clean, mutant killed. Left (lizard params>=5 non-ctor): PortalRowActionController::attachedMatch 5, ActionConfigNormaliser/other ctors, PortalBlockResolver::normaliseBlocks 5 (public, golden tests, 4 callers). Vendor cached ~/w/vendor-portaliq-e84e929f2042.
