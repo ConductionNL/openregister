@@ -16,6 +16,7 @@ use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectReadRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\NoteAttribution;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteSource;
@@ -31,6 +32,7 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use UnexpectedValueException;
@@ -61,6 +63,20 @@ final class ObjectNoteNodeTest extends TestCase {
 	 * @var array<int, array<string, mixed>>
 	 */
 	private array $linked = [];
+
+	/**
+	 * Note id => new text, for every note a syncing step rewrote.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $synced = [];
+
+	/**
+	 * Note id => attribution, for every adopted note filed under the step's author.
+	 *
+	 * @var array<int, NoteAttribution>
+	 */
+	private array $attributed = [];
 
 	private bool $mayUpdate = true;
 
@@ -110,6 +126,21 @@ final class ObjectNoteNodeTest extends TestCase {
 		$notes->method('linkNote')->willReturnCallback(function (int $noteId, NoteSource $source): array {
 			$this->linked[$noteId] = $source->toArray();
 			return ['id' => $noteId];
+		});
+
+		$notes->method('attributeNote')->willReturnCallback(function (int $noteId, NoteAttribution $attribution): array {
+			$this->attributed[$noteId] = $attribution;
+			return ['id' => $noteId];
+		});
+
+		$notes->method('syncNote')->willReturnCallback(function (int $noteId, NoteDraft $draft): array {
+			$current = array_values(array_filter($this->stored[$draft->objectUuid] ?? [], static fn (array $n): bool => $n['id'] === $noteId))[0];
+			$changed = ($current['message'] !== $draft->message);
+			if ($changed === true) {
+				$this->synced[$noteId] = $draft->message;
+			}
+
+			return ['id' => $noteId, 'synced' => $changed];
 		});
 
 		$users = $this->createMock(IUserManager::class);
@@ -175,6 +206,26 @@ final class ObjectNoteNodeTest extends TestCase {
 
 		$this->assertSame(['present', 'present', 'created'], array_column(array_column($out, '_note'), 'outcome'));
 		$this->assertCount(3, $this->posted);
+	}
+
+	public function testASyncingStepRewritesANoteWhoseSourceTextChanged(): void {
+		$this->note(self::comments(), self::BY_SOURCE_ID);
+		$edited = [['case' => 'case-1', 'comment' => ['id' => 'c-1', 'body' => 'First, edited']], self::comments()[1]];
+
+		$out = $this->note($edited, ['sync' => true] + self::BY_SOURCE_ID);
+
+		$this->assertSame([['outcome' => 'updated', 'noteId' => 1], ['outcome' => 'present', 'noteId' => 2]], array_column($out, '_note'));
+		$this->assertSame([1 => 'First, edited'], $this->synced);
+		$this->assertCount(2, $this->posted, 'a sync writes no new note');
+	}
+
+	public function testWithoutSyncAChangedSourceTextStaysPresent(): void {
+		$this->note(self::comments(), self::BY_SOURCE_ID);
+
+		$out = $this->note([['case' => 'case-1', 'comment' => ['id' => 'c-1', 'body' => 'First, edited']]], self::BY_SOURCE_ID);
+
+		$this->assertSame('present', $out[0]['_note']['outcome']);
+		$this->assertSame([], $this->synced);
 	}
 
 	public function testDedupeByMessageCountsRepeatedText(): void {
@@ -375,6 +426,98 @@ final class ObjectNoteNodeTest extends TestCase {
 		$this->assertSame(['adopted', 'unmatched'], array_column(array_column($out, '_note'), 'outcome'));
 	}
 
+	public function testAdoptKeepsTheNotesAuthorUnlessAskedToSetIt(): void {
+		$this->stored['case-1'] = [['id' => 40, 'message' => 'Same']];
+
+		$this->note([['case' => 'case-1', 'c' => ['id' => 'c-1', 'body' => 'Same']]], ['author' => 'anna'] + self::ADOPT);
+
+		$this->assertSame([], $this->attributed);
+	}
+
+	public function testAdoptAuthorFilesTheAdoptedNoteUnderAnExternalAuthorWithItsName(): void {
+		$this->isAdmin = true;
+		$this->stored['case-1'] = [['id' => 40, 'message' => 'Same']];
+		$config = ['adoptAuthor' => true, 'author' => '{{c.who}}', 'unknownAuthor' => 'external', 'authorName' => '{{c.name}} (tracker)'] + self::ADOPT;
+
+		$out = $this->note([['case' => 'case-1', 'c' => ['id' => 'c-1', 'body' => 'Same', 'who' => 'u-7', 'name' => 'Remco']]], $config);
+
+		$this->assertSame('adopted', $out[0]['_note']['outcome']);
+		$this->assertSame(['external', 'u-7', 'Remco (tracker)'], [$this->attributed[40]->author->type, $this->attributed[40]->author->id, $this->attributed[40]->name]);
+		$this->assertSame('c-1', $this->linked[40]['externalId']);
+	}
+
+	public function testAdoptAuthorFilesTheAdoptedNoteUnderAnAccountWithoutAName(): void {
+		$this->isAdmin = true;
+		$this->stored['case-1'] = [['id' => 40, 'message' => 'Same']];
+
+		$this->note([['case' => 'case-1', 'c' => ['id' => 'c-1', 'body' => 'Same']]], ['adoptAuthor' => true, 'author' => 'anna'] + self::ADOPT);
+
+		$this->assertSame(['users', 'anna', null], [$this->attributed[40]->author->type, $this->attributed[40]->author->id, $this->attributed[40]->name]);
+	}
+
+	public function testADryRunNeverAttributesAnAdoptedNote(): void {
+		$this->isAdmin = true;
+		$this->stored['case-1'] = [['id' => 40, 'message' => 'Same']];
+
+		$out = $this->simulated([['case' => 'case-1', 'c' => ['id' => 'c-1', 'body' => 'Same']]], ['adoptAuthor' => true, 'author' => 'anna'] + self::ADOPT);
+
+		$this->assertSame('adopted', $out[0]['_note']['outcome']);
+		$this->assertSame([], $this->attributed);
+	}
+
+	/**
+	 * The step's simulated output JSON, as a dry run sees it.
+	 *
+	 * @param list<array<string, mixed>> $records
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function simulated(array $records, array $config): array {
+		$items = array_map(static fn (array $r): array => FlowItems::item(json: $r), $records);
+		$out   = $this->node()->simulate(new FlowNodeCall(items: $items, config: $config, context: ['runAs' => 'sync-bot']));
+
+		return array_map(static fn (array $i): array => $i[FlowItems::JSON], $out);
+	}
+
+	public function testADryRunReportsEveryAdoptOutcomeWithoutWriting(): void {
+		$this->stored['case-1'] = [
+			['id' => 40, 'message' => 'Two words'],
+			['id' => 41, 'message' => 'Same'],
+			['id' => 42, 'message' => 'Same'],
+			['id' => 43, 'message' => 'Old', 'externalId' => 'c-3'],
+		];
+		$records = [
+			['case' => 'case-1', 'c' => ['id' => 'c-1', 'body' => 'Two words']],
+			['case' => 'case-1', 'c' => ['id' => 'c-2', 'body' => 'Same']],
+			['case' => 'case-1', 'c' => ['id' => 'c-3', 'body' => 'Old']],
+			['case' => 'case-1', 'c' => ['id' => 'c-4', 'body' => 'New']],
+		];
+
+		$out = $this->simulated($records, self::ADOPT);
+
+		$this->assertSame(['adopted', 'ambiguous', 'present', 'created'], array_column(array_column($out, '_note'), 'outcome'));
+		$this->assertSame(['updated', 'skipped', 'unchanged', 'created'], array_column(array_column($out, '_write'), 'outcome'));
+		$this->assertSame([], $this->posted);
+		$this->assertSame([], $this->linked);
+	}
+
+	public function testADryRunSyncReportsAChangedTextWithoutRewritingIt(): void {
+		$this->stored['case-1'] = [['id' => 1, 'message' => 'First', 'externalId' => 'c-1'], ['id' => 2, 'message' => 'Second', 'externalId' => 'c-2']];
+		$edited = [['case' => 'case-1', 'comment' => ['id' => 'c-1', 'body' => 'First, edited']], self::comments()[1]];
+
+		$out = $this->simulated($edited, ['sync' => true] + self::BY_SOURCE_ID);
+
+		$this->assertSame(['updated', 'present'], array_column(array_column($out, '_note'), 'outcome'));
+		$this->assertSame([], $this->synced);
+	}
+
+	public function testADryRunReportsAFailedItemWithItsReason(): void {
+		$out = $this->simulated([['comment' => ['id' => 'c-1', 'body' => 'No object']]], ['uuid' => '{{case}}'] + self::BY_SOURCE_ID);
+
+		$this->assertSame('failed', $out[0]['_write']['outcome']);
+		$this->assertSame($out[0]['_note']['reason'], $out[0]['_write']['error']);
+	}
+
 	public function testAnUnparsableTimeFailsItsItem(): void {
 		$out = $this->note([['case' => 'case-1']], ['uuid' => '{{case}}', 'message' => 'Hi', 'createdAt' => 'not a date']);
 
@@ -410,12 +553,12 @@ final class ObjectNoteNodeTest extends TestCase {
 			'visibility map entry that is no visibility' => [['message' => 'm', 'visibilityMap' => ['staff' => 'secret']]],
 			'unknown adopt mode' => [['message' => 'm', 'externalId' => 'x', 'dedupe' => 'externalId', 'adopt' => 'maybe']],
 			'adopt without dedupe by source id' => [['message' => 'm', 'externalId' => 'x', 'adopt' => true]],
+			'sync that is no boolean' => [['message' => 'm', 'externalId' => 'x', 'dedupe' => 'externalId', 'sync' => 'yes']],
+			'sync without dedupe by source id' => [['message' => 'm', 'externalId' => 'x', 'sync' => true]],
 		];
 	}
 
-	/**
-	 * @dataProvider refusedConfigs
-	 */
+	#[DataProvider('refusedConfigs')]
 	public function testAConfigTheStepCannotRunIsRefused(array $config): void {
 		$this->expectException(UnexpectedValueException::class);
 		$this->node()->validateConfig($config);
