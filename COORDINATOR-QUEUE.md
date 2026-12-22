@@ -31127,3 +31127,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-22T11:57:13Z - iafc-eboekhouden (pool jc-7) NOTE integriq#5028 is a draft on purpose (merge train); mark ready only when iafc-merge-train releases it
 - 2026-12-22T12:04:50Z cc-8 run-end 37m reason:other: pushed 4 times to openregister#16671 this run; a fifth push would restart its CI again, and the remaining lane items are large (finding 38 DI, finding 35 form types) or wait on #16664/#16691 lanes:iafc-or-hygiene
 - 2026-12-22T11:58:55Z or-phpmd-coupling (pool cc-7) NOTE openregister#16701 draft: ObjectSourceRegistrarWiringGoldenTest reads promoted ctor properties, so moving args into a built collaborator shows them as '(no property)'; decide whether that golden weakening is acceptable, then mark READY
+- 2026-12-22T12:05:11Z iafc-merge-train (pool ag-7) READY nextcloud-vue#3642 (to development; no-new-red passes, blocked only on the one review development requires)
