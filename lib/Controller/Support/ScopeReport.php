@@ -74,16 +74,12 @@ final class ScopeReport {
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-5
 	 */
 	public function scopes(array $filters, ScopeCaller $caller): array {
-		$registers = $this->catalogue->registers(filter: $filters['register']);
-		$schemas = $this->catalogue->schemas(
-			filter: $filters['schema'],
-			within: $this->catalogue->narrowedTo(filter: $filters['register'], registers: $registers)
-		);
+		$catalogue = $this->catalogue->resolve(filters: $filters);
 
 		$scopes = [];
-		foreach ($registers as $register) {
-			foreach ($schemas as $schema) {
-				$scope = $this->scopeFor(register: $register, schema: $schema, caller: $caller);
+		foreach ($catalogue['registers'] as $register) {
+			foreach ($catalogue['schemas'] as $schema) {
+				$scope = $this->scopeFor(pair: ['register' => $register, 'schema' => $schema], caller: $caller);
 				if ($scope !== null) {
 					$scopes[] = $scope;
 				}
@@ -100,13 +96,14 @@ final class ScopeReport {
 	 * it as a list of strings, and provenance sits BESIDE it so none of them
 	 * has to change.
 	 *
-	 * @param Register    $register The register.
-	 * @param Schema      $schema   The schema.
-	 * @param ScopeCaller $caller   The caller probed.
+	 * @param array{register: Register, schema: Schema} $pair   The register and the schema.
+	 * @param ScopeCaller                              $caller The caller probed.
 	 *
 	 * @return array<string, mixed>|null The scope entry, or null.
 	 */
-	private function scopeFor(Register $register, Schema $schema, ScopeCaller $caller): ?array {
+	private function scopeFor(array $pair, ScopeCaller $caller): ?array {
+		$register = $pair['register'];
+		$schema = $pair['schema'];
 		if (in_array($schema->getId(), ($register->getSchemas() ?? []), false) === false) {
 			return null;
 		}
@@ -116,11 +113,8 @@ final class ScopeReport {
 			return null;
 		}
 
-		return [
-			'register' => $register->getSlug(),
-			'schema' => $schema->getSlug(),
-			'actions' => $actions,
-			'provenance' => $this->actions->provenanceFor(schema: $schema, caller: $caller),
-		];
+		$names = ['register' => $register->getSlug(), 'schema' => $schema->getSlug()];
+
+		return $names + ['actions' => $actions, 'provenance' => $this->actions->provenanceFor(schema: $schema, caller: $caller)];
 	}//end scopeFor()
 }//end class

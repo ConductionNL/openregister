@@ -50,6 +50,22 @@ final class ScopeCatalogue {
 	}//end __construct()
 
 	/**
+	 * The registers and schemas the two filters narrow the report to.
+	 *
+	 * @param array{register: ?string, schema: ?string} $filters The register and schema filters (id|uuid|slug).
+	 *
+	 * @return array{registers: Register[], schemas: Schema[]} What the filters resolved to.
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-5
+	 */
+	public function resolve(array $filters): array {
+		$registers = $this->registers(filter: $filters['register']);
+		$within = $this->narrowedTo(filter: $filters['register'], registers: $registers);
+
+		return ['registers' => $registers, 'schemas' => $this->schemas(filter: $filters['schema'], within: $within)];
+	}//end resolve()
+
+	/**
 	 * Resolve the registers in scope for the response.
 	 *
 	 * SECURITY: the multitenancy filter stays on, so the discovery endpoint
@@ -103,17 +119,17 @@ final class ScopeCatalogue {
 	 *
 	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
-	public function narrowedTo(?string $filter, array $registers): ?Register {
-		if ($this->isFilter(filter: $filter) === false || count($registers) !== 1) {
+	public function narrowedTo(string|null $filter, array $registers): Register|null {
+		if (count($registers) !== 1) {
 			return null;
 		}
 
 		$only = reset($registers);
-		if (($only instanceof Register) === false) {
-			return null;
+		if ($this->isFilter(filter: $filter) === true && $only instanceof Register) {
+			return $only;
 		}
 
-		return $only;
+		return null;
 	}//end narrowedTo()
 
 	/**

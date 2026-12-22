@@ -122,22 +122,33 @@ final class ScopeActions {
 	private function grantedActions(Schema $schema, ?string $userId): array {
 		$granted = [];
 		foreach (self::ACTIONS as $action) {
-			try {
-				// The owner and object stay at their null defaults: this is a schema-level probe.
-				$allowed = $this->permissionHandler->hasPermission(
-					ask: (new PermissionAsk(schema: $schema, action: $action))
-						->askedBy(userId: $userId, objectOwner: null),
-					_rbac: true
-				);
-			} catch (\Throwable $e) {
-				$allowed = false;
-			}
-
-			if ($allowed === true) {
+			if ($this->isGranted(schema: $schema, ask: ['action' => $action, 'userId' => $userId]) === true) {
 				$granted[] = $action;
 			}
 		}
 
 		return $granted;
 	}//end grantedActions()
+
+	/**
+	 * Whether the RBAC chain grants one action; a failing probe grants nothing.
+	 *
+	 * The owner and object stay at their null defaults: this is a schema-level probe.
+	 *
+	 * @param Schema                                   $schema Schema being evaluated.
+	 * @param array{action: string, userId: ?string}   $ask    The action and the active user.
+	 *
+	 * @return bool True when granted.
+	 */
+	private function isGranted(Schema $schema, array $ask): bool {
+		try {
+			return $this->permissionHandler->hasPermission(
+				ask: (new PermissionAsk(schema: $schema, action: $ask['action']))
+					->askedBy(userId: $ask['userId'], objectOwner: null),
+				_rbac: true
+			) === true;
+		} catch (\Throwable $e) {
+			return false;
+		}
+	}//end isGranted()
 }//end class
