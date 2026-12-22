@@ -527,3 +527,9 @@
 ## 2026-12-22T16:00:46Z jc-6 (sonnet) app-learniq short check
 - RESOLVED: the 3 app-chrome.spec.ts reds on the sandbox stack are a stack-setup artifact, not product bugs. tests/e2e/ci-seed.sh (line ~157) sets menu_structure=full via the settings API before the suite; a fresh stack runs the simple profile (default), so the footer list / Marketplace / settings foldout are absent. On a sandbox stack, run the ci-seed step (or PUT {"menu_structure":"full"} as in menu-structure-setting-and-brand.spec.ts) before Playwright.
 - Open PRs: 3561/3560 into feature/performance, 3559/3521/3393 promotions; no conflict check repeated beyond list. No code pushed.
+
+## 2026-12-22T17:30:57Z cb-5 (sonnet) app-learniq
+- No CONFLICTING PR (3560/3561 clean into feature/performance; 3559/3521/3393 blocked on checks). Goals 1 and 4 still done. No code pushed.
+- Stack rebuilt (about 10 min: composer --prefer-source for openregister is the slow part, ~4 min; ci-seed with NC_ADMIN_PASS/ADMIN_PASSWORD set works, 224 schemas). Brute-force protection off via occ config:system:set auth.bruteforce.protection.enabled false.
+- Playwright on it: navigation-route-resolution passes; navigation-absence-reports-entry fails in the first test with "apiAs(<persona>): Nextcloud answers as 'undefined' (HTTP 401)" (live-fixtures.ts:87). The same user create + whoami works with curl (basic auth, same password shape Lq-<hex>-9!), so it is something in the playwright context (httpCredentials send:always + storageState) on php -S, not the product. Next owner: debug that first, because every live-fixtures spec (persona users) hits it; only then batch new scenarios.
+- Coverage by slug-match is unreliable here (specs cover scenarios via anchors per file); use cov/measure for the count, not a grep.
