@@ -428,3 +428,10 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 2026-12-22T16:16:05Z cc-6 (sonnet) app-filinq: goal 1 main green (81ceb4ee CI success). 5 SIG PRs (#3010,#3012-#3015) plus #3016/#3011 (perf) and #2988/#3007/#2992 promotions still open awaiting the merge round; no CONFLICTING non-draft PR. No new code: more refactor PRs from feature/refactoring would conflict with the open ones. Next owner: merge round first, then continue the Left list above.
 
 2026-12-22T17:41:47Z cc-1 (sonnet) app-filinq: main green (no failed check-run), open PRs unchanged (#3007/#2992/#2988 promotions, #2924 draft, dependabot); no conflicting non-draft PR. No code: coverage (720 uncovered scenarios) and refactoring need a stack build; not started this run.
+
+2026-12-22T18:50Z cb-1 (sonnet) app-filinq, goal 4
+- filinq#3017 (feature/sig-filinq-cb1-1222 -> feature/refactoring, non-draft): DigitisationWorklist::check, DocumentFinalityRuleService::find, SchemaFieldFillService::suggest, WorkbenchEngineBridge::markReviewed all <= 15 NLOC; phpcs/phpmd clean, mutants killed, touched unit dirs green.
+- TRAP: BatchAnonymizationController (phpmd complexity 50 cap, 56 after a split; its tests mock BatchRequestService) and CaseSystemDeliveryService (cap 52) cannot take extra private methods: they need a class extraction first. Skipped.
+- TRAP: a static method with a 6-param multi-line signature (UnattendedVerdict::decide) starts at 9 NLOC from its signature alone; needs a params object.
+- Left: SigningService (signAct/recordSignature/decline/accept), PortalSigningReceiverController (resolveInvitedSigner/signDocument/authoriseAct), DocumentService (generateFromTemplate/generateDocument), ProhibitionGateService::matchOrEscalate, OcrService::extractTextFromImage, PackageCodec::applyEdits, DigitisationWorklist originals/payload.
+- 18:58Z cb-1: also ProhibitionGateService::matchOrEscalate on #3017; its throw path had no test, so two scenarios were recorded into the golden trace on the OLD code first, then the split reproduced them.
