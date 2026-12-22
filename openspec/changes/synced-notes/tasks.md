@@ -22,7 +22,9 @@
         a stale or repeated version changes nothing; a newer one wins; a local edit since the
         last sync is overwritten, kept as a version and recorded in metadata `syncConflict`
         (REQ-SYN-010).
-  - [ ] 4c-ii. Inbound soft delete when the source deletes.
+  - [x] 4c-ii. Inbound soft delete when the source deletes: step key `deleted` (with `sync`); the
+        note keeps its text, its source link is marked `sourceDeleted` and the read model shows
+        `sourceDeleted: true`; outcomes `deleted` / `absent`, a dry run marks nothing (REQ-SYN-013).
 - [x] 5. Visibility map from source visibility to note visibility and audience.
 - [x] 6. `adopt: true|only` with normalised-text and prefix matching; outcomes adopted /
       unmatched / ambiguous / present (already linked); `NoteWriterInterface::linkNote`.

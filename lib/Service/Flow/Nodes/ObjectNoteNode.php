@@ -206,7 +206,7 @@ class ObjectNoteNode implements
 		return [
 			'uuid', 'message', 'visibility', 'externalId', 'dedupe', 'author',
 			'authorName', 'unknownAuthor', 'sourceSystem', 'sourceUrl', 'sourceVersion', 'metadata', 'createdAt', 'failFast',
-			'sourceVisibility', 'visibilityMap', 'adopt', 'adoptAuthor', 'sync',
+			'sourceVisibility', 'visibilityMap', 'adopt', 'adoptAuthor', 'sync', 'deleted',
 		];
 	}//end configKeys()
 

@@ -15,10 +15,11 @@ copy keep where it came from.
 | `adopt` | `true` or `only`, with `dedupe: externalId`: links the one note an earlier import wrote without a source id and with the same text (whitespace collapsed; a note of 1,000 characters or more also matches a longer comment that starts with it). Two or more equal notes are left alone (`ambiguous`). `only` never writes a new note (`unmatched`). |
 | `adoptAuthor` | `true`: an adopted note is also filed under the step's `author` (with `unknownAuthor: external`, under the external actor with its `authorName`). Its text and source link stay. A dry run changes no author. |
 | `sync` | `true`, with `dedupe: externalId`: a note the object already has under the same source id gets the source's current text when it differs (`updated`); the old text is kept as a version by the note's author. Only a note carrying that source id is rewritten. Default `false`: the note stays as it is (`present`). |
+| `deleted` | A template that renders `true` (or `1`, `yes`) for a comment the source deleted. With `sync`, the note under that source id keeps its text and stays in the history, but its source link is marked `sourceDeleted` and the note reads as `sourceDeleted: true` (`deleted`). A deleted comment never writes a note (`absent` when there is none). Without `sync` nothing changes. |
 | `failFast` | By default a note that cannot be written fails its item (`_note.outcome: failed` with a `reason`) and the run goes on. `true` fails the run. |
 
 Each item leaves the step with `_note: {outcome, noteId}`; the outcome is `created`, `present`,
-`adopted`, `ambiguous`, `unmatched`, `updated` or `failed`.
+`adopted`, `ambiguous`, `unmatched`, `updated`, `deleted`, `absent` or `failed`.
 
 ## Changes made here
 

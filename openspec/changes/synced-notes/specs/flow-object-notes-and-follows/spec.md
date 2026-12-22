@@ -179,3 +179,19 @@ The object-note step SHALL accept `adoptAuthor: true`. With it, a note the step 
 - WHEN a step with `adopt: true` and author `anna` but without `adoptAuthor` brings `c-1` "Same"
 - THEN the note is linked and its author is not changed
 - @e2e exclude flow engine sync without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)
+
+### Requirement: A sync marks a note whose source was deleted (REQ-SYN-013)
+
+The object-note step SHALL accept `deleted`, a template that renders `1`, `true` or `yes` for a comment the source deleted. With `sync: true` and `dedupe: externalId`, the note the object has under that source id SHALL be marked: its source link (written through `NoteWriterInterface::linkNote`) SHALL carry metadata `sourceDeleted: "true"`, its text and author SHALL stay, and the outcome SHALL be `deleted`. Nextcloud comments have no soft delete, so the note stays in the object's history and the note read model SHALL show `sourceDeleted: true`. A note already marked SHALL stay `present`. A deleted comment SHALL never write a note: with no note under its source id the outcome SHALL be `absent`. Without `sync` the note SHALL stay as it is (`present`). A deleted comment MAY come without text. A dry run SHALL report `deleted` (counted as deleted) and mark nothing.
+
+#### Scenario: a comment deleted at the source marks its note
+- GIVEN an object whose note 1 carries source id `c-1`
+- WHEN a step with `sync: true`, `dedupe: externalId` and `deleted: {{comment.deleted}}` brings `c-1` with `deleted: true` and `c-9` with `deleted: true`
+- THEN `c-1`'s outcome is deleted and note 1's source link carries `sourceDeleted`, `c-9`'s outcome is absent, and no note is written or rewritten
+- @e2e exclude flow engine sync without UI of its own; covered by PHPUnit (ObjectNoteNodeTest, NoteSyncFieldsTest)
+
+#### Scenario: a dry run reports the delete
+- GIVEN the same object
+- WHEN a dry run of that step brings `c-1` with `deleted: true`
+- THEN the outcome is deleted, the `_write` outcome deleted, and nothing is linked
+- @e2e exclude flow engine dry run without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)

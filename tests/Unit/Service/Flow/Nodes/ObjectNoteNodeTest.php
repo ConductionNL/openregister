@@ -190,6 +190,8 @@ final class ObjectNoteNodeTest extends TestCase {
 
 	private const BY_SOURCE_ID = ['uuid' => '{{case}}', 'message' => '{{comment.body}}', 'externalId' => '{{comment.id}}', 'dedupe' => 'externalId'];
 
+	private const SYNC_DELETES = ['sync' => true, 'deleted' => '{{comment.deleted}}'] + self::BY_SOURCE_ID;
+
 	public function testNotesAreWrittenAsTheRunIdentityWithTheirSourceId(): void {
 		$out = $this->note(self::comments(), self::BY_SOURCE_ID);
 
@@ -217,6 +219,49 @@ final class ObjectNoteNodeTest extends TestCase {
 		$this->assertSame([['outcome' => 'updated', 'noteId' => 1], ['outcome' => 'present', 'noteId' => 2]], array_column($out, '_note'));
 		$this->assertSame([1 => 'First, edited'], $this->synced);
 		$this->assertCount(2, $this->posted, 'a sync writes no new note');
+	}
+
+	public function testASyncingStepMarksANoteWhoseSourceCommentWasDeleted(): void {
+		$this->note(self::comments(), self::BY_SOURCE_ID);
+		$gone = [
+			['case' => 'case-1', 'comment' => ['id' => 'c-1', 'body' => '', 'deleted' => true]],
+			['case' => 'case-1', 'comment' => ['id' => 'c-9', 'body' => 'Never copied', 'deleted' => 'true']],
+		];
+
+		$out = $this->note($gone, self::SYNC_DELETES);
+
+		$this->assertSame([['outcome' => 'deleted', 'noteId' => 1], ['outcome' => 'absent', 'noteId' => null]], array_column($out, '_note'));
+		$this->assertSame(['externalId' => 'c-1', 'metadata' => ['sourceDeleted' => 'true']], $this->linked[1]);
+		$this->assertCount(2, $this->posted, 'a deleted comment never writes a note');
+		$this->assertSame([], $this->synced, 'the note keeps its text');
+	}
+
+	public function testANoteAlreadyMarkedDeletedStaysPresent(): void {
+		$this->stored['case-1'] = [['id' => 1, 'message' => 'First', 'externalId' => 'c-1', 'sourceLink' => ['externalId' => 'c-1', 'metadata' => ['sourceDeleted' => 'true']]]];
+
+		$out = $this->note([['case' => 'case-1', 'comment' => ['id' => 'c-1', 'body' => '', 'deleted' => true]]], self::SYNC_DELETES);
+
+		$this->assertSame('present', $out[0]['_note']['outcome']);
+		$this->assertSame([], $this->linked);
+	}
+
+	public function testWithoutSyncADeletedCommentChangesNothing(): void {
+		$this->note(self::comments(), self::BY_SOURCE_ID);
+
+		$out = $this->note([['case' => 'case-1', 'comment' => ['id' => 'c-1', 'body' => '', 'deleted' => true]]], ['deleted' => '{{comment.deleted}}'] + self::BY_SOURCE_ID);
+
+		$this->assertSame('present', $out[0]['_note']['outcome']);
+		$this->assertSame([], $this->linked);
+	}
+
+	public function testADryRunReportsADeleteWithoutMarkingTheNote(): void {
+		$this->stored['case-1'] = [['id' => 1, 'message' => 'First', 'externalId' => 'c-1']];
+
+		$out = $this->simulated([['case' => 'case-1', 'comment' => ['id' => 'c-1', 'body' => '', 'deleted' => true]]], self::SYNC_DELETES);
+
+		$this->assertSame('deleted', $out[0]['_note']['outcome']);
+		$this->assertSame('deleted', $out[0]['_write']['outcome']);
+		$this->assertSame([], $this->linked);
 	}
 
 	public function testWithoutSyncAChangedSourceTextStaysPresent(): void {
