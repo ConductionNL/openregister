@@ -120,3 +120,4 @@
 - 2026-12-22T14:42:07Z cc-8 run-end 13m reason:other: about 45 minutes reached after the second lane's milestone (lazy fallback pushed; the next step, the Vue 2 bootstrap decision plus app migrations, needs a fresh run) lanes:portal-boards-commonground-1220(portaliq#4920),perf-l10n-nextcloud-native-1222(nextcloud-vue#3647)
 - 2026-12-22T14:42:33Z cc-8 correction: the run-end line above was premature (clock misread; 13m used); run continues, lane perf-l10n-nextcloud-native-1222 retaken
 2026-12-22T15:01:17Z cc-8 end perf-l10n-nextcloud-native-1222 0/17 apps migrated (Phase A bootstrap PRs 17/18 open), bundle -0KB (not measured yet)
+2026-12-22T15:03:44Z cc-8 end perf-l10n-nextcloud-native-1222 Phase A 18/18 PRs open; 0/18 apps migrated (Phase B), bundle not measured yet
