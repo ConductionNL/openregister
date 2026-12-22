@@ -223,3 +223,6 @@ Not started.
 
 ## 2026-12-22T17:23:44Z ag-1 (sonnet) app-planninq goal 4
 - planninq#1727 (feature/sig-units-planninq-ag1-1222 -> feature/refactoring, non-draft): portfolioFinance line grouping lifted to groupLinesByProject; finance vitest specs 26 OK. Left units: TimetableController::sessions, NotificationSwitchService::setAssigned, FlowController::forPortfolio, RiskEditDialog data.
+
+## 2026-12-22T19:42:37Z ag-3 (sonnet) app-planninq goal 4
+- main f19c0830 green, nothing conflicting. planninq#1728 (feature/sig-units-planninq-ag3-1222 -> feature/refactoring, non-draft): NotificationSwitchService::setAssigned and FlowController::forPortfolio split; 15 unit tests green, mutants caught. Left: TimetableController::sessions, RiskEditDialog data. Recipe: bash ~/st/bin/composer-cloud.sh ~/pq ~4 min.
