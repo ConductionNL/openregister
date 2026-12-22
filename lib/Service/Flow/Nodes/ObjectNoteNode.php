@@ -218,6 +218,15 @@ class ObjectNoteNode implements
 	 */
 	#[\Override]
 	public function configForm(): array {
+		return [...$this->targetFields(), ...$this->dedupeFields(), ...$this->syncFields()];
+	}//end configForm()
+
+	/**
+	 * The form fields for the object, the text and the visibility of the note.
+	 *
+	 * @return array<int, array<string, mixed>> The fields.
+	 */
+	private function targetFields(): array {
 		return [
 			$this->textField(
 				key: 'uuid',
@@ -234,6 +243,16 @@ class ObjectNoteNode implements
 				label: $this->l10n->t('Visibility'),
 				options: ['internal' => $this->l10n->t('Internal (default)'), 'public' => $this->l10n->t('Public')]
 			),
+		];
+	}//end targetFields()
+
+	/**
+	 * The form fields for the source id, the dedupe and the author.
+	 *
+	 * @return array<int, array<string, mixed>> The fields.
+	 */
+	private function dedupeFields(): array {
+		return [
 			$this->textField(
 				key: 'externalId',
 				label: $this->l10n->t('Source id'),
@@ -254,9 +273,8 @@ class ObjectNoteNode implements
 				help: $this->l10n->t('Optional. The account the note is filed under. Only a flow that runs as an administrator may set it. '
 					. 'Empty: the account the flow runs as.')
 			),
-			...$this->syncFields(),
 		];
-	}//end configForm()
+	}//end dedupeFields()
 
 	/**
 	 * The form fields for a note copied from another system.
@@ -392,6 +410,20 @@ class ObjectNoteNode implements
 			throw new UnexpectedValueException($this->l10n->t('A note step needs the text of the note.'));
 		}
 
+		$this->validateDedupe(config: $config);
+		(new ObjectNoteSyncConfig(l10n: $this->l10n))->validate(config: $config);
+	}//end validateConfig()
+
+	/**
+	 * Refuse an unknown dedupe, and a dedupe by source id without the id.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the dedupe cannot be run.
+	 */
+	private function validateDedupe(array $config): void {
 		$dedupe = (string)($config['dedupe'] ?? 'none');
 		if (in_array($dedupe, self::DEDUPE, true) === false) {
 			throw new UnexpectedValueException($this->l10n->t('"dedupe" is one of: %s.', [implode(', ', self::DEDUPE)]));
@@ -400,9 +432,7 @@ class ObjectNoteNode implements
 		if ($dedupe === 'externalId' && trim((string)($config['externalId'] ?? '')) === '') {
 			throw new UnexpectedValueException($this->l10n->t('A note step that skips by source id needs "externalId".'));
 		}
-
-		(new ObjectNoteSyncConfig(l10n: $this->l10n))->validate(config: $config);
-	}//end validateConfig()
+	}//end validateDedupe()
 
 	/**
 	 * Write each item's note as the run identity; every item leaves with `_note`.
