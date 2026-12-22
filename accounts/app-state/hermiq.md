@@ -437,3 +437,8 @@
 ## 2026-12-22T03:50:08Z cc-2 (sonnet) app-hermiq
 - hermiq#2535 (feature/fix-eslint-hermiq-cc2-1222 -> feature/refactoring, non-draft): eslint-suppressions.json pruned (3 stale entries made npm run lint exit 2); lint exit 0 locally. Clears lint-check and Vue Quality once merged.
 - #2521 reds (phpstan/psalm/phpmd/eslint) are stale heads; #2534 + #2535 clear them. Security (composer) is a packagist timeout, retry only. Coverage/perf/SIG goals not started this run.
+
+## 2026-12-22T05:12:46Z cc-3 (sonnet) app-hermiq goal 4
+- hermiq#2536 (feature/sig-units-hermiq-1222-cc3 -> feature/refactoring, non-draft): SkillConsolidationService::prequalifyDraft (92 NLOC) split into scanGate/scanOrNull/discardDangerous, evalGate/evalVerdict/pairedEvalNote, discardForEval, advanceDraft, auditTransition; latestFailedRegressionRun + failedRunEndedAt. 49 unit tests green, 4 mutants killed, ratchet 0 findings in 13 units.
+- TRAP: SkillLearningsCaptureService is at 25 methods (phpmd limit); an extra helper there adds a new finding, so validConfirmationIndexes stays as is. Ratchet needs the work committed and an unshallowed clone (git fetch --unshallow) or it says 'no merge base'.
+- #2534/#2535 clean and mergeable. Left candidates: ScheduleService::dispatch/runQueued/pauseForUser (CCN 11), SkillConsolidationService::passForSkill (CCN 9), ApprovalService::resumeGatedRun.
