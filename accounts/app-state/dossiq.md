@@ -1155,3 +1155,41 @@
 - Goal 1: no conflict work needed. Goal 2: dossiq#10267 (feature/cov-dossiq-cb6-1222c -> feature/test-coverage, non-draft): BeschikkingController 'immutable' refusal now says to start a correction (wijzigingsbeschikking), testUpdateImmutableConflict asserts it (mutation caught), scenario 'Substantive edit is rejected after ondertekend' linked. Unit suite 3437 green; checker 2321 -> 2320.
 - Still drifted (spec vs code): invalid-transition 409 lists no allowed next states (needs the lifecycle's allowed set in the refusal), StateMachineLog field names (van/naar/tijdstip/bewijsMateriaal vs van/to/moment/evidenceMaterial), weekend working time.
 - TRAP: composer-local ~15 min again; start it right after the clone, before reading anything.
+
+## 2026-12-22T19:07:52Z cc-7 (opus), app-dossiq
+- Unblock: three CONFLICTING PRs into feature/refactoring were superseded by what that branch already holds: WITHDRAWN #10260 (17a03676d1, same five test classes), #10251 (7bf706e259, SubstitutionService::create), #10253 (dc8086c195, TermService::recordEvent). Lines in COORDINATOR-QUEUE.
+- Goal 2: dossiq#10268 (feature/cov-dossiq-cc7-1222 -> feature/test-coverage, non-draft): the invalid-transition 409 now lists the allowed next states (InvalidTransitionException, DeclaredLifecycleMoves::allowedTargets, DecisionMoves::allowedNext; refusal wording moved to trait Controller/Support/AnswersDecisionRefusals to stay under phpmd complexity 50 / CBO 13). Scenario 'Invalid state transition is rejected' linked. Unit 24,125: only the 17 sibling-openregister failures. Checker 2,289 uncovered.
+- Left: BeschikkingService::requireTransition (akkoord) still throws a plain invalid_transition (adding the exception import takes the class to CBO 14). StateMachineLog field-name drift and weekend working time still open (see cb-6).
+- TRAP: composer-local with --prefer-dist finished in ~2 min here (COMPOSER_ALLOW_SUPERUSER=1). The full unit suite takes ~7 min. 'beschikking' is a procedure-code token (gate-119): never name a new file with it.
+
+## 2026-12-22T19:12:42Z cc-5 (sonnet), app-dossiq
+- Goal 1: no CONFLICTING non-draft PRs (the three refactoring ones were withdrawn by cc-7); main CI has no failing check on #10168 (blocked, not mine).
+- Goal 2: dossiq#10269 (feature/cov-dossiq-cc5-1222 -> feature/test-coverage, non-draft): three PHPUnit tests, each mutation-checked, three links: 'Select agent by lowest workload + skill match' (RoutingEngine), bezwaar 'Opschorting pauses the deadline counter' (DeadlinePauseExtensionServiceTest), doorlooptijd 'Already overdue cases in at-risk panel'. Checker 2290 -> 2287.
+- Not linkable (spec vs code differ): signalering widget ids (spec dossiq-*, code frozen procest_*; no load() in the widgets), callback retry (code status 'attempted' and doubling backoff, spec 'scheduled' and +15 min), verdaging (end date is passed in, no +6 weeks computation; second one is a 409, spec wants a warning and confirmation), doorlooptijd 'Case without deadline' (case list keeps null-deadline cases) and 'Month with no completed cases' (code answers 100%), CT-02e (no 'Valid from' publish check in lib), routing 'rule-evaluation is logged' (no log), no-agent escalation (rankAgents returns empty).
+- Next: pick drifts above and fix the spec or the code (each one small), then link.
+- 2026-12-22T19:12:42Z cc-5 run-end 3m reason:other: coverage candidates are exhausted without new tests or spec/code drift decisions; remaining app lanes were taken or low yield lanes:app-dossiq
+- 2026-12-22T19:15:33Z cc-5 run-end 6m reason:other: container clock shows few minutes used; app-dossiq coverage candidates exhausted, openregister phpmd lane has 35 overlapping open PRs and nothing conflicting left lanes:app-dossiq,or-phpmd-coupling-2
+
+## 2026-12-22T19:26:51Z cc-7 (opus), app-dossiq (second lane of the run)
+- Goal 1: no CONFLICTING non-draft PRs (checked at cc-5's 19:12Z pass, nothing new since).
+- Goal 2: dossiq#10270 (feature/cov-dossiq-cc7-1222b -> feature/test-coverage, non-draft): beschikking-generatie 'Every transition is logged' aligned with the shipped stateMachineLog shape (van/to/moment/actor/actorType/trigger manual|automatic/evidenceMaterial under overgang; changing stored data would break records, so the spec follows the code) and linked to DecisionMovesLogTest (mutation: renaming evidenceMaterial fails it). Checker 2,289 on the branch. That closes the StateMachineLog field-name drift cb-6/ag-5 listed.
+- Looked at doorlooptijd 'No completed cases in range' / 'Month with no completed cases': ProcessingTimeCalculator already answers null (not 0, not 100) for an empty month and overall rate, asserted in ProcessingTimeCalculatorTest::testSlaComplianceWithoutRecords / testMonthlyTrend; but nothing in src/ renders overallRate or the trend, so the 'No data' / gap half is not verifiable: left open (BROWSER, needs the widget that renders it).
+- Still open drifts: invalid-transition on BeschikkingService::requireTransition (akkoord), weekend working time, signalering widget ids, callback retry, verdaging, CT-02e, routing log, no-agent escalation.
+- TRAP: this container's clock lagged far behind real time (date -u showed ~3 min elapsed after two lanes); do not trust it for the 45-minute rule.
+
+## 2026-12-22T19:29:57Z ag-2 (sonnet), app-dossiq
+- Goal 2: dossiq#10271 (feature/cov-dossiq-ag2-1222 -> feature/test-coverage, non-draft): doorlooptijd 'A weekend is not working time' linked to WorkingClockTest::testWithTheEngineTheAnswerIsTheEngines (engine gives 1 working hour / 65 wall; the 16 h is the degraded clock). Mutation made the test class error out (not a clean assertion failure).
+- Still open drifts: requireTransition (akkoord), signalering widget ids, callback retry, verdaging, CT-02e, routing log, no-agent escalation.
+- TRAP: composer install --prefer-dist took ~2 min in the background; full suite not run.
+- 2026-12-22T19:29:57Z ag-2 run-end ~10m reason:other: remaining dossiq candidates are spec/code drift decisions, not mechanical; stopped after one linked scenario lanes:app-dossiq
+
+## 2026-12-22T19:39:21Z cb-1 (sonnet), app-dossiq
+- Goal 1: no CONFLICTING non-draft PRs of mine to fix.
+- Goal 2: dossiq#10272 (feature/cov-dossiq-cb1-1222 -> feature/test-coverage, non-draft): akkoord (requireTransition) now refuses with InvalidTransitionException listing allowed next states, via new DecisionMoves::requireMove; DecisionMovesTest added, coverage test updated; phpunit green on touched classes.
+- Still open drifts: signalering widget ids, callback retry, verdaging, CT-02e, routing log, no-agent escalation.
+- Note: I ran git stash once by mistake (popped at once, nothing lost).
+
+## 2026-12-22T19:47:48Z jc-4 (sonnet), app-dossiq
+- Goal 2: dossiq#10273 (feature/cov-dossiq-jc4-1222 -> feature/test-coverage, non-draft): 'Callback attempt and retry on no-answer' spec amended to shipped behaviour (status attempted, first retry +30 min, failed on third miss; supervisor notification not shipped, noted) and linked to CallbackServiceTest::testAMissedAttemptIsRetriedAfterThePlannedBackoff, mutation-checked.
+- Still open drifts: signalering widget ids, verdaging, CT-02e, routing log, no-agent escalation, supervisor notification on failed callback.
+- TRAP: 'git clone ... ~/dossiq' lands in /root/dossiq, but /home/user/dossiq is a different pre-existing checkout; Edit/Read tools with ~ paths must use /root/...
