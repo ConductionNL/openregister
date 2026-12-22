@@ -98,3 +98,4 @@
 - 2026-12-22T05:01:19Z cc-4 run-end 0m reason:other: perf-dossiq items have no dossiq-side lever (blocked on nextcloud-vue / server endpoint), not building the stack for nothing lanes:perf-dossiq
 2026-12-22T06:01:19Z cc-4 start
 2026-12-22T07:00:11Z cc-4 start
+2026-12-22T07:35:00Z cc-4 end app-dossiq one unit pushed dossiq#10235
