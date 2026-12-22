@@ -6318,6 +6318,8 @@ deptrac:
         - type: directory
           value: 'lib/BackgroundJob/Support/SyncDataServices[.]php$'
         - type: directory
+          value: 'lib/BackgroundJob/Support/SyncDataSources[.]php$'
+        - type: directory
           value: 'lib/BackgroundJob/Support/WebhookDeliveryStores[.]php$'
         - type: directory
           value: 'lib/Calendar/[^/]*$'

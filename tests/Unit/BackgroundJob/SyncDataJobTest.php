@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\Support\SyncDataServices;
+use OCA\OpenRegister\BackgroundJob\Support\SyncDataSources;
 use OCA\OpenRegister\BackgroundJob\SyncDataJob;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
@@ -97,7 +98,7 @@ class SyncDataJobTest extends TestCase {
 		);
 		$job = new SyncDataJob(
 			$this->createMock(ITimeFactory::class),
-			new SyncDataServices($this->sources, $this->sources, $schedule, $this->fetchers, $this->pipeline),
+			new SyncDataServices(new SyncDataSources($this->sources, $this->sources), $schedule, $this->fetchers, $this->pipeline),
 			($logger ?? $this->createMock(LoggerInterface::class))
 		);
 		$method = (new \ReflectionClass($job))->getMethod('run');

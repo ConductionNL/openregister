@@ -3169,6 +3169,7 @@ components:
       - ".*/lib/BackgroundJob/Support/BackfillCalendarLinksSources[.]php"
       - ".*/lib/BackgroundJob/Support/OAuth2TokenRefreshServices[.]php"
       - ".*/lib/BackgroundJob/Support/SyncDataServices[.]php"
+      - ".*/lib/BackgroundJob/Support/SyncDataSources[.]php"
       - ".*/lib/BackgroundJob/Support/WebhookDeliveryStores[.]php"
       - ".*/lib/Calendar/[^/]*"
       - ".*/lib/Command/(BagLoadCommand|FederationShareRightsCommand|FederationSharesExpiringCommand|TablesSyncCommand|TimeReconcileCommand)[.]php"
