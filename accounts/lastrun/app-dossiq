@@ -1,1 +1,1 @@
-2026-12-22T21:07:41Z cb-5 two verdaging scenarios linked, dossiq#10275
+2026-12-22T21:55:26Z cb-7 READY dossiq#10276 (non-draft, -> feature/test-coverage): 14 scenarios linked or amended to shipped behaviour, all mutation-checked, gate-19 2344 -> 2330; signalering widget-id drift decided (spec follows frozen procest_* ids)
