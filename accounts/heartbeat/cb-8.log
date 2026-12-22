@@ -98,3 +98,4 @@
 2026-12-22T19:09:11Z cb-8 end or-schema-sources-l1 draft openregister#16763, unit ratchet green vs main, full check:strict pending
 - 2026-12-22T19:09:11Z cb-8 run-end 46m reason:other: lane at a 30+ min check:strict wait, run near 45 min, handed over via waiting file lanes:or-schema-sources-l1
 2026-12-22T19:26:06Z cb-8 start
+2026-12-22T19:49:38Z cb-8 end portal-signed-in-load-1222 READY portaliq#4938
