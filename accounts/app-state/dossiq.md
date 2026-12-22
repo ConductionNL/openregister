@@ -928,3 +928,10 @@
 - TRAP: do NOT run composer install plainly (fails GitHub auth, wastes ~8 min); use bash ~/st/bin/composer-cloud.sh <checkout> (about 3 min). phpcbf in this vendor crashes (hydra-gates config path), fix phpcs alignment by hand. pip install lizard works; lizard -a 5 -w lib lists units with 6+ params (QueueItem ctor 10, CaseRemedy ctor 8, AssessedDecision ctor 8, CaseFlowActions::plan 8, PlannedFollowUpDocument::build 8, ExistingRowMatcher::find 7).
 - Next: those units; public ones (TermService::recordEvent 43 call sites, AanvullingsverzoekService::ask ~25) need one PR each with all callers.
 - 2026-12-21T23:47:47Z cb-1 run-end 40m reason:other: sandbox composer cost 18 minutes, one unit split pushed; lanes:app-dossiq
+
+## 2026-12-22T00:05:44Z cc-4 (sonnet), app-dossiq
+- Goal 2: dossiq#10220 (feature/cov-dossiq-1222-cc4 -> feature/test-coverage, non-draft): 5 scenarios linked (vth-checklists-as-rows, getting-started-tour, initiator-selection, cases-default-order, case-type-short-name) to existing vitest specs, 26 tests green. Uncovered 2439 -> 2434.
+- Every lib class already has a referencing test, so the class-without-test route is empty. Token-overlap script finds ~215 candidates with 1.0 name overlap; about 1 in 8 is a real match. Rejected: termijn-pause-extension 28 days (test only checks prefillFrom config), document-zaakdossier tag-on-upload (already has an e2e path).
+- Unchecked candidates from the overlap list: case-types an-unreadable-case-type (test asserts RefusedException, spec says 404: check controller mapping), doorlooptijd filter-by-case-type, supplier-portal reply, portal-contribution reply-to-a-message.
+- composer-cloud.sh took about 3 min, npm ci --ignore-scripts about 1 min.
+- 2026-12-22T00:05:44Z cc-4 run-end 17m reason:other: slow-yield coverage linking, one PR pushed; stopped early without a verified next batch lanes:app-dossiq
