@@ -357,7 +357,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 		$rich = array_merge(
 			$this->headline(card: $card, objectData: $objectData, parsed: $parsed),
 			$this->location(parsed: $parsed, selfData: $selfData),
-			['properties' => (new ObjectPreviewText(l10n: $this->l10n))->cardProperties(card: $card, objectData: $objectData)]
+			['properties' => (new ObjectPreviewText(l10n: $this->l10n))->cardProperties(rows: ($card?->summaryRows(objectData: $objectData) ?? []), objectData: $objectData)]
 		);
 
 		// Only a declared image adds the key: an undeclared schema's card keeps
@@ -445,7 +445,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	private function cardDescription(?ReferenceCardDeclaration $card, array $objectData, array $parsed): string {
-		$summary = (new ObjectPreviewText(l10n: $this->l10n))->summaryText(card: $card, objectData: $objectData);
+		$summary = (new ObjectPreviewText(l10n: $this->l10n))->summaryText(rows: ($card?->summaryRows(objectData: $objectData) ?? []));
 		if ($summary !== '') {
 			return $summary;
 		}

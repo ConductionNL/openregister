@@ -237,28 +237,25 @@ class ObjectPreviewText {
 	/**
 	 * The declared summary rows as one line (`label: value · ...`), or '' when none are declared or filled.
 	 *
-	 * @param ReferenceCardDeclaration|null $card       The declaration, or null.
-	 * @param array<string, mixed>          $objectData The rendered object.
+	 * @param array<int, array{label: string, value: string}> $rows The declared summary rows, empty when none.
 	 *
 	 * @return string The summary line.
 	 */
-	public function summaryText(?ReferenceCardDeclaration $card, array $objectData): string {
-		$rows = ($card?->summaryRows(objectData: $objectData) ?? []);
+	public function summaryText(array $rows): string {
 		return implode(' · ', array_map(static fn (array $row): string => $row['label'] . ': ' . $row['value'], $rows));
 	}//end summaryText()
 
 	/**
 	 * The card's rows: the declared summary properties, else the first few the object fills.
 	 *
-	 * @param ReferenceCardDeclaration|null $card       The declaration, or null.
-	 * @param array<string, mixed>          $objectData The rendered object.
+	 * @param array<int, array{label: string, value: string}> $rows The declared summary rows, empty when none.
+	 * @param array<string, mixed>                            $objectData The rendered object.
 	 *
 	 * @return array<int, array{label: string, value: string}> The rows.
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
-	public function cardProperties(?ReferenceCardDeclaration $card, array $objectData): array {
-		$rows = ($card?->summaryRows(objectData: $objectData) ?? []);
+	public function cardProperties(array $rows, array $objectData): array {
 		if ($rows !== []) {
 			return $rows;
 		}
