@@ -531,3 +531,6 @@
 - Main d545847a: CI queued (no verdict). #1679 merged. Promotion #1649 was dirty (one docblock hunk in MigrateHoursProcess::loadAll): humaniq#1687 (feature/fix-promo-conflicts-humaniq-cc2-20261222 -> feature/refactoring, non-draft) merges main in.
 - Goal 4: PwaController::manifest icons split (branch feature/sig-units-humaniq-cc2-1222, PR into feature/refactoring), mutant killed.
 - Setup: plain composer install took 12s here (no composer-cloud needed). Next: NlCaoChecks, PayrollNetPayService units.
+
+## 2026-12-22T21:01:46Z jc-6 (sonnet) app-humaniq
+- Goal 4: humaniq#1690 (feature/sig-units-humaniq-jc6b-1222 -> feature/refactoring, non-draft): NlAdministratieChecks::tables scope table moved to scopeTable(). Standards 769 OK, mutant killed. Left: NlCaoChecks, PayrollNetPayService units.

@@ -1209,3 +1209,8 @@
 
 ## 2026-12-22T20:44:18Z jc-7 (opus), app-dossiq
 - Took the lane at ~38m after two other lanes; checked only. Started scoping the 'signalering widget ids' drift (openspec/specs/signalering-widgets/spec.md: Deadline Alerts widget, data computed client-side). No change made; the next owner starts it from the top.
+
+## 2026-12-22T20:58:26Z jc-5 (sonnet), app-dossiq
+- Goal 1: three CONFLICTING non-draft PRs into feature/refactoring (#10251, #10253, #10260) all turned out superseded by already-merged work (see WITHDRAWN lines in COORDINATOR-QUEUE.md). Merge of base into #10260's branch gives an empty diff; nothing pushed. Others mergeable.
+- Goal 2: no new link: remaining items are drift decisions (signalering widget ids, verdaging, CT-02e, no-agent fallback, supervisor notification).
+- TRAP: git fetch origin <branch> does not create origin/<branch> in a --depth clone; use +b:refs/remotes/origin/b.
