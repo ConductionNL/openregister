@@ -124,6 +124,8 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
     - **The integriq code fixes still only on `wp7/integration-iq`:** cherry-pick these onto your PR branches (items 1, 2 and 13): `01b400eec` (CallService), `6f8f0ffa1` (dry-run read nodes, source-call simulation), `efa96a7fb` (contract match in a dry run), `ffb218747` (next-link query).
     - None of WP7's package changes has unit tests; this lane adds them.
 
+31. **The packages' keep lists become `keep.unmapped: true` plus the frozen fields** (case: identifier and the three relation fields; ticket: agreement; entry: sourceStatus), -269 lines. Case-write passes `inputs {resultType}`. WP7's commit `dd4035831` on `wp7/integration-iq`; it needs `keep.unmapped` and iafc-wp1a-followups' fixes. #4995 is merged, so this is a new PR on main.
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
