@@ -582,13 +582,13 @@ iafc-wp1a-followups	0	app-lanes/prompts/iafc-wp1a-followups.md	LANE=iafc-wp1a-fo
 iafc-overlay	1	app-lanes/prompts/iafc-overlay.md	LANE=iafc-overlay	opus
 iafc-ncvue-release	1	app-lanes/prompts/iafc-ncvue-release.md	LANE=iafc-ncvue-release	opus
 or-schema-sources-l1	1	app-lanes/prompts/or-schema-sources-l1.md	LANE=or-schema-sources-l1	opus
-or-schema-sources-l2	20	app-lanes/prompts/or-schema-sources-l2.md	LANE=or-schema-sources-l2	opus
-or-schema-sources-l3	20	app-lanes/prompts/or-schema-sources-l3.md	LANE=or-schema-sources-l3	opus
-or-schema-sources-l4	20	app-lanes/prompts/or-schema-sources-l4.md	LANE=or-schema-sources-l4	opus
-or-schema-sources-l5	20	app-lanes/prompts/or-schema-sources-l5.md	LANE=or-schema-sources-l5	opus
-or-schema-sources-l6	20	app-lanes/prompts/or-schema-sources-l6.md	LANE=or-schema-sources-l6	opus
-or-schema-sources-l7	20	app-lanes/prompts/or-schema-sources-l7.md	LANE=or-schema-sources-l7	opus
-or-schema-sources-l9	20	app-lanes/prompts/or-schema-sources-l9.md	LANE=or-schema-sources-l9	opus
+or-schema-sources-l2	3	app-lanes/prompts/or-schema-sources-l2.md	LANE=or-schema-sources-l2	opus
+or-schema-sources-l3	3	app-lanes/prompts/or-schema-sources-l3.md	LANE=or-schema-sources-l3	opus
+or-schema-sources-l4	3	app-lanes/prompts/or-schema-sources-l4.md	LANE=or-schema-sources-l4	opus
+or-schema-sources-l5	1	app-lanes/prompts/or-schema-sources-l5.md	LANE=or-schema-sources-l5	opus
+or-schema-sources-l6	1	app-lanes/prompts/or-schema-sources-l6.md	LANE=or-schema-sources-l6	opus
+or-schema-sources-l7	3	app-lanes/prompts/or-schema-sources-l7.md	LANE=or-schema-sources-l7	opus
+or-schema-sources-l9	3	app-lanes/prompts/or-schema-sources-l9.md	LANE=or-schema-sources-l9	opus
 or-schema-sources-l8	1	app-lanes/prompts/or-schema-sources-l8.md	LANE=or-schema-sources-l8	opus
 perf-l10n-nextcloud-native-1222	2	app-lanes/prompts/perf-l10n-nextcloud-native-1222.md	LANE=perf-l10n-nextcloud-native-1222	opus
 perf-dialogs-alias-1222	2	app-lanes/prompts/perf-dialogs-alias-1222.md	LANE=perf-dialogs-alias-1222	any
@@ -612,7 +612,7 @@ shillinq-accounting-source-import	0	app-lanes/prompts/shillinq-accounting-source
 iafc-eboekhouden-followups	0	app-lanes/prompts/iafc-eboekhouden-followups.md	LANE=iafc-eboekhouden-followups	opus
 iafc-leave-and-facade	0	app-lanes/prompts/iafc-leave-and-facade.md	LANE=iafc-leave-and-facade	opus
 iafc-tempo-reconcile-paged	0	app-lanes/prompts/iafc-tempo-reconcile-paged.md	LANE=iafc-tempo-reconcile-paged	opus
-or-dependabot-parse5-1222	10	app-lanes/prompts/or-dependabot-parse5-1222.md	LANE=or-dependabot-parse5-1222 REPO=openregister	any
+or-dependabot-parse5-1222	3	app-lanes/prompts/or-dependabot-parse5-1222.md	LANE=or-dependabot-parse5-1222 REPO=openregister	any
 iafc-eboekhouden-pull-size	0	app-lanes/prompts/iafc-eboekhouden-pull-size.md	LANE=iafc-eboekhouden-pull-size	opus
 or-main-green-combine-1222	0	app-lanes/prompts/or-main-green-combine-1222.md	LANE=or-main-green-combine-1222 REPO=openregister	opus
 iafc-webhook-registration-di	0	app-lanes/prompts/iafc-webhook-registration-di.md	LANE=iafc-webhook-registration-di	opus
