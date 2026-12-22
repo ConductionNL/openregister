@@ -616,7 +616,7 @@ or-dependabot-parse5-1222	10	app-lanes/prompts/or-dependabot-parse5-1222.md	LANE
 iafc-eboekhouden-pull-size	0	app-lanes/prompts/iafc-eboekhouden-pull-size.md	LANE=iafc-eboekhouden-pull-size	opus
 or-main-green-combine-1222	0	app-lanes/prompts/or-main-green-combine-1222.md	LANE=or-main-green-combine-1222 REPO=openregister	opus
 iafc-webhook-registration-di	0	app-lanes/prompts/iafc-webhook-registration-di.md	LANE=iafc-webhook-registration-di	opus
-portal-intern-client-1222	1	app-lanes/prompts/portal-intern-client-1222.md	LANE=portal-intern-client-1222	opus
+# # done 22 Dec (workspace-demo#367 run on cloud, verify OK) portal-intern-client-1222	1	app-lanes/prompts/portal-intern-client-1222.md	LANE=portal-intern-client-1222	opus
 mijn-conduction-boards-r2-1222	2	app-lanes/prompts/mijn-conduction-boards-r2-1222.md	LANE=mijn-conduction-boards-r2-1222	opus
 mijn-conduction-data-1222	2	app-lanes/prompts/mijn-conduction-data-1222.md	LANE=mijn-conduction-data-1222	opus
 iafc-import-update-keeps-states	0	app-lanes/prompts/iafc-import-update-keeps-states.md	LANE=iafc-import-update-keeps-states	opus
