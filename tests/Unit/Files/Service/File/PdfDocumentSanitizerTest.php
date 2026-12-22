@@ -25,6 +25,7 @@ use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Exception\SanitizationException;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer;
 use OCA\OpenRegister\Files\Service\File\PdfDocumentSanitizer;
+use OCA\OpenRegister\Files\Service\File\PdfSanitizerFiles;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -148,8 +149,7 @@ class PdfDocumentSanitizerTest extends TestCase {
 		);
 
 		return new PdfDocumentSanitizer(
-			$root ?? $this->createMock(IRootFolder::class),
-			$temp,
+			new PdfSanitizerFiles($root ?? $this->createMock(IRootFolder::class), $temp),
 			new PdfMetadataSanitizer(new NullLogger()),
 			new NullLogger()
 		);
@@ -393,7 +393,7 @@ class PdfDocumentSanitizerTest extends TestCase {
 		$root->method('getById')->willReturn([$file]);
 		$temp = $this->createMock(ITempManager::class);
 		$temp->method('getTemporaryFile')->willReturn(false);
-		$sanitizer = new PdfDocumentSanitizer($root, $temp, new PdfMetadataSanitizer(new NullLogger()), new NullLogger());
+		$sanitizer = new PdfDocumentSanitizer(new PdfSanitizerFiles($root, $temp), new PdfMetadataSanitizer(new NullLogger()), new NullLogger());
 
 		try {
 			$sanitizer->sanitize(fileId: 7);

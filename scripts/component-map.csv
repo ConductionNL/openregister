@@ -6308,3 +6308,4 @@ Service/Config/FederatedConfigFetcher.php,,Service,,,,,Configuration
 Service/Config/FederatedConfigTrust.php,,Service,,,,,Configuration
 Service/Config/FederatedConfigBundles.php,,Service,,,,,Configuration
 Service/Config/FederatedConfigGitHub.php,,Service,,,,,Configuration
+Files/Service/File/PdfSanitizerFiles.php,,Files,,,,,Files
