@@ -17,3 +17,5 @@ Touched tests, `npm run lint`, `composer check:strict` once before push (COMPOSE
 
 ## Rules
 Never rebase a pushed branch (merge origin/main). Do not add your check to the check:specs line in package.json if lane portaliq-check-specs-1222 has landed (add only your own check:<name> script); otherwise append as before. No AI trailers in commits. Kill processes by PID only.
+
+UPDATE 22 Dec 13:00 (coordinator): #4906 was merged at 11:25Z, BEFORE your 11:39Z push of 2c0a459a (test(site): pin host-relative instance addresses). That commit is NOT on main. Open a new PR from fresh origin/main with that commit (cherry-pick it onto a new branch; do not reuse the merged branch), READY it, and I merge it. Also: the Worker now serves /status.php on the portal hosts (mijn-portals b79bc61), so your status.php NOTE is handled. After beta.31 is on cloud I measure the signed-in first frame myself and tell you the number.

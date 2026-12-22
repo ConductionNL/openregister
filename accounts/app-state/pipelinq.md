@@ -502,3 +502,8 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - pos-receipt-engine has 23 unannotated scenarios, but ReceiptScenarioTest etc. already exist (linked by @spec to requirements, not @e2e): next owner can map scenario -> existing test and add the '@e2e exclude covered by' line after a green run.
 - TIP: tests/bootstrap-unit.php needs vendor/autoload.php, so plain phpunit needs composer first (composer-cloud.sh). Do this setup FIRST, before analysis.
 - 2026-12-22T10:46:03Z cc-1 run-end 33m reason:other: pipelinq phpunit needs a composer install I started too late, no verified test to push; notes saved lanes:conduction-boards-gap-1217,perf-dossiq,cov-decidiq-n-z,cov-pipelinq-n-z
+
+## 2026-12-22T11:44:48Z ag-4 (sonnet, app-pipelinq) goal 1 + goal 4
+- Goal 1: main green, no conflicting PRs (5487/5486 clean).
+- Goal 4: pipelinq#5491 (feature/refactor-pipelinq-ag4-1222 -> feature/refactoring, non-draft): MirroredCallReader::openCalls split (callOf); Calls tests 54 OK, mutation caught, phpcs/phpmd/psalm clean.
+- Left: run the gate-122 ratchet for the remaining units; coverage scenarios as listed by cc-1/cb-7.
