@@ -2033,3 +2033,4 @@
 2026-12-22T06:08:24Z cb-5 start
 2026-12-22T06:11:27Z cb-5 end app-portaliq green:yes scenarios:n/a perf:0 sig:1 unit
 - 2026-12-22T06:11:27Z cb-5 run-end 20m reason:other: ran short, one SIG unit done, session context kept small lanes:app-portaliq
+2026-12-22T06:12:08Z cb-6 start
