@@ -98,3 +98,4 @@
 - 2026-12-22T05:50:47Z cb-7 run-end 32m reason:other: lane finished (dossiq#10232 READY incl. ShareMaintenanceJob bound); remaining free lanes are waiting on laptop/Ruben (re-checked list in lastrun files) or need a fresh openregister composer setup (~20 min here) that cannot reach a pushable milestone in the ~13 min left lanes:dossiq-autoclose-memory
 2026-12-22T06:19:52Z cb-7 start
 2026-12-22T06:23:34Z cb-7 end iafc-wp1a-sync-run finished: real-NC DI checks pass
+2026-12-22T06:36:06Z cb-7 end iafc-run-log-size #16662 open (tasks 2,7,9); 8 analysed
