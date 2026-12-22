@@ -36,10 +36,12 @@ final readonly class ObjectFlowNodes {
 	 * Bundle the nodes.
 	 *
 	 * @param ObjectChangeFlowNodes $objectChange The steps that write objects and move them through their lifecycle.
+	 * @param ObjectInteractionFlowNodes $objectInteraction The steps that add notes and followers to objects.
 	 * @param ObjectLookupFlowNodes $objectLookup The steps that find, create-or-link and read objects.
 	 */
 	public function __construct(
 		private ObjectChangeFlowNodes $objectChange,
+		private ObjectInteractionFlowNodes $objectInteraction,
 		private ObjectLookupFlowNodes $objectLookup,
 	) {
 	}//end __construct()
@@ -52,6 +54,7 @@ final readonly class ObjectFlowNodes {
 	public function nodes(): array {
 		return [
 			...$this->objectChange->nodes(),
+			...$this->objectInteraction->nodes(),
 			...$this->objectLookup->nodes(),
 		];
 
