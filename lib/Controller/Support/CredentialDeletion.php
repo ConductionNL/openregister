@@ -34,12 +34,15 @@ use Throwable;
 
 /**
  * The delete half of the credential controller.
+ *
+ * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-that-is-still-referenced-is-not-deleted
  */
 final class CredentialDeletion {
 	/**
 	 * The answer when the credential is deleted but its stored secret is not.
 	 */
-	private const SECRET_LEFT = 'The credential was deleted, but its stored secret could not be removed. An administrator must remove it from the credential store.';
+	private const SECRET_LEFT = 'The credential was deleted, but its stored secret could not be removed. '
+		.'An administrator must remove it from the credential store.';
 
 	/**
 	 * Constructor.
