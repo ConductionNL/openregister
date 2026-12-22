@@ -270,7 +270,7 @@ class CodeNode extends LogicNodeBase implements
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	public function execute(FlowNodeCall $call): array {
-		return (new CodeStepRun(runner: $this->runner))->execute(call: $call, egress: $this->hosts(config: $call->config));
+		return (new CodeStepRun(runner: $this->runner, egress: $this->hosts(config: $call->config)))->execute(call: $call);
 	}//end execute()
 
 	/**

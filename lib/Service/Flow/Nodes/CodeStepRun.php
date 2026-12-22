@@ -44,26 +44,27 @@ class CodeStepRun {
 	 * Constructor.
 	 *
 	 * @param CodeRunnerClientInterface $runner The flow-code-runner ExApp.
+	 * @param string[]                  $egress The hosts the code may reach.
 	 */
 	public function __construct(
 		private readonly CodeRunnerClientInterface $runner,
+		private readonly array $egress=[],
 	) {
 	}//end __construct()
 
 	/**
 	 * Send the items to the runner and return what the code made of them.
 	 *
-	 * @param FlowNodeCall $call   The input items, the step configuration and the run context.
-	 * @param string[]     $egress The hosts the code may reach.
+	 * @param FlowNodeCall $call The input items, the step configuration and the run context.
 	 *
 	 * @return array The output items.
 	 */
-	public function execute(FlowNodeCall $call, array $egress): array {
+	public function execute(FlowNodeCall $call): array {
 		$config = $call->config;
 		$mode   = (string)($config['mode'] ?? 'perItem');
 		$inputs = self::inputsOf(items: $call->items);
 		$report = self::reportOf(context: $call->context);
-		$answer = $this->run(run: $this->runOf(config: $config, inputs: $inputs, egress: $egress), report: $report);
+		$answer = $this->run(run: $this->runOf(config: $config, inputs: $inputs), report: $report);
 
 		self::reportLogs(report: $report, logs: $answer->logs);
 		$report?->put(key: 'runner', value: ['durationMs' => $answer->durationMs, 'itemsIn' => count($inputs), 'itemsOut' => count($answer->items)]);
@@ -78,18 +79,17 @@ class CodeStepRun {
 	 *
 	 * @param array<string, mixed> $config The step configuration.
 	 * @param array                $inputs The runner's input items.
-	 * @param string[]             $egress The hosts the code may reach.
 	 *
 	 * @return CodeRun The run.
 	 */
-	private function runOf(array $config, array $inputs, array $egress): CodeRun {
+	private function runOf(array $config, array $inputs): CodeRun {
 		return new CodeRun(
 			source: (string)($config['source'] ?? ''),
 			mode: (string)($config['mode'] ?? 'perItem'),
 			items: $inputs,
 			timeoutMs: (int)($config['timeoutMs'] ?? CodeNode::DEFAULT_TIMEOUT_MS),
 			memoryMb: (int)($config['memoryMb'] ?? CodeNode::DEFAULT_MEMORY_MB),
-			egress: $egress
+			egress: $this->egress
 		);
 	}//end runOf()
 
@@ -120,7 +120,7 @@ class CodeStepRun {
 	private static function outputsOf(array $items, bool $paired): array {
 		$outputs = [];
 		foreach ($items as $index => $item) {
-			$outputs[] = self::outputItem(item: $item, index: $index, paired: $paired);
+			$outputs[] = self::outputItem(item: $item, fromIndex: ($paired === true) ? $index : null);
 		}
 
 		return $outputs;
@@ -168,21 +168,20 @@ class CodeStepRun {
 	/**
 	 * One output item from one runner answer: its `json` when it has one, else the answer itself.
 	 *
-	 * @param mixed      $item   The answer item.
-	 * @param int|string $index  Its key in the answer.
-	 * @param bool       $paired Whether answers pair one to one with inputs, so the key is the input's index.
+	 * @param mixed           $item      The answer item.
+	 * @param int|string|null $fromIndex The input index this answer pairs with, or null when answers do not pair one to one.
 	 *
 	 * @return array The flow item.
 	 */
-	private static function outputItem(mixed $item, int|string $index, bool $paired): array {
+	private static function outputItem(mixed $item, int|string|null $fromIndex): array {
 		$json = $item;
 		if (is_array($item[FlowItems::JSON] ?? null) === true) {
 			$json = $item[FlowItems::JSON];
 		}
 
 		$options = new FlowItemOptions();
-		if ($paired === true) {
-			$options = new FlowItemOptions(fromItemIndex: $index);
+		if ($fromIndex !== null) {
+			$options = new FlowItemOptions(fromItemIndex: $fromIndex);
 		}
 
 		return FlowItems::item(json: $json, options: $options);
