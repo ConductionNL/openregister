@@ -122,3 +122,8 @@
 2026-12-22T11:22:00Z cc-7 start
 2026-12-22T11:58:55Z cc-7 end or-phpmd-coupling CouplingBetweenObjects: OrganisationObjectSourceProvider 15->12 openregister#16701 (draft)
 - 2026-12-22T11:58:55Z cc-7 run-end 72m reason:goal-done lanes:iafc-ncvue-release(recheck,waiting),or-phpmd-coupling
+2026-12-22T13:22:09Z cc-7 start
+2026-12-22T13:36:49Z cc-7 end or-phpmd-size TooManyMethods/TooManyPublicMethods: 2->0 on touched (ObjectIndexMapper, WatcherMapper) openregister#16722
+2026-12-22T13:38:33Z cc-7 end iafc-or-hygiene recon only: B-37 needs a design call (Kernel edge), B-38 scoped (28 lib sites)
+2026-12-22T13:46:22Z cc-7 end perf-grant-probe-1222 draft #16726
+- 2026-12-22T13:46:45Z cc-7 run-end 24m reason:other: context large after three openregister lanes; the free lanes left (portal-boards-conduction-1220 #4916, or-phpmd-*) need a signed-in render stack or a multi-file interface split that does not fit the remaining minutes lanes:or-phpmd-size(openregister#16722 non-draft: ObjectIndexMapper TMM, WatcherMapper TPM),iafc-or-hygiene(recon B-37/B-38),perf-grant-probe-1222(openregister#16726 draft, DONE),rechecks:hub-keepiq-passwork-finish-1219,integriq-jira-tempo-sync-1220,hub-github-dossiq-twoway-sync-1219,portal-signed-in-load-1222

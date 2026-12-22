@@ -1,1 +1,1 @@
-2026-12-22T12:41:29Z ag-3 (sonnet) or-phpmd-size-2 #16709 PropertyValidatorHandler TMM 27->21, #16710 CacheSettingsHandler TMM 27->23
+2026-12-22T14:01:31Z ag-4 or-phpmd-size-2 openregister#16727 OrganisationMapper TMM 50->24, #16728 DeleteObject TMM 56->24; MergeService plan in app-state

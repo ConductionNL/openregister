@@ -515,3 +515,6 @@
 
 ## 2026-12-22T12:12:16Z cb-6 (sonnet) app-learniq short check
 - No CONFLICTING PR (3560 clean into feature/performance; 3559/3521 promotions blocked on checks), main CI green (21 Dec 13:44Z). Goals 1 and 4 done; coverage/perf still need a live stack. Not repeating the stack for this lane; #3560 still needs a refstack measurement.
+
+## 2026-12-22T13:47:59Z jc-4 (sonnet) app-learniq short check
+- No CONFLICTING PR (3560 clean; 3559/3521/3393 blocked on checks), main has no failing check-run. Still open: refstack measurement of #3560 (timetable/mine before/after), Playwright coverage; both need the stack recipe above.

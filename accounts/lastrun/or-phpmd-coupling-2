@@ -1,1 +1,1 @@
-2026-12-22T12:45:15Z cc-1 or-phpmd-coupling-2: #16712 CBO ok for FlowCalendarService, SurvivorshipResolver, ExpiredObjectStore
+2026-12-22T13:48:33Z jc-2 or-phpmd-coupling-2: #16725 CBO OAuth2ConnectService 21->12, GetObject 18->under13
