@@ -106,3 +106,4 @@
 2026-12-22T16:45:06Z cb-2 start
 2026-12-22T16:55:56Z cb-2 end or-phpmd-size-2 TooManyMethods: 35->0 (ObjectEntity, openregister#16750)
 - 2026-12-22T16:57:33Z cb-2 run-end 22m reason:other: remaining free size findings (HardeningPolicy, ViewerReachResolver, DeepLinkRegistryService TPM; ExportService, OrganisationService, DocumentProcessingHandler, EntityRecognitionHandler TMM) each need an interface split or 3+ collaborators; no priority-1 lane free (app-dossiq exhausted, coupling-2 analysed 16:39Z); picked up and finished or-phpmd-size-2 openregister#16750 lanes:or-phpmd-size-2
+2026-12-22T18:43:59Z cb-2 start
