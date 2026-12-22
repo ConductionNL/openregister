@@ -108,3 +108,4 @@ No merges by this lane (rule 3).
 ## Coordinator, 2026-12-22 about 04:00
 - MERGED openregister #16644 (run-log debug option) and #16633 (WP1a, incl. `inputs`; coordinator marked it ready, since only G-OR15 on the app save path is left). Lane iafc-wp1a-sync-run: continue only with G-OR15 on the contract save path, as a small follow-up PR on main.
 - Local WP7 resumes: rebuild on main, then the real Jira run (comments off) and the idempotence runs.
+- (cb-7, 2026-12-22T04:03:17Z) #16646 +7a482a448: the CI ratchet job found PerArrivalMergePin/PinPerArrivalMerges in no component of sigrid.components.yaml (red on main too since #16636); assigned to Processes, modularity baseline + deptrac areas regenerated; tools/sig 87 OK, ComponentDependencyRules 6 OK.
