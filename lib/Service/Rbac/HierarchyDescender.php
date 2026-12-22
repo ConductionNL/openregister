@@ -101,12 +101,6 @@ class HierarchyDescender {
 	 */
 	private ?array $tables = null;
 
-	/**
-	 * Reads one row's parent and walks a chain of them.
-	 *
-	 * @var HierarchyParentWalk
-	 */
-	private readonly HierarchyParentWalk $parents;
 
 	/**
 	 * Constructor.
@@ -122,7 +116,6 @@ class HierarchyDescender {
 		private readonly RegisterMapperInterface $registerMapper,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->parents = new HierarchyParentWalk(db: $this->db, logger: $this->logger);
 	}//end __construct()
 
 	/**
@@ -468,7 +461,7 @@ class HierarchyDescender {
 			return [];
 		}
 
-		return $this->parents->walkUp(hierarchy: $hierarchy, objectUuid: $ref->id);
+		return (new HierarchyParentWalk(db: $this->db, logger: $this->logger))->walkUp(hierarchy: $hierarchy, objectUuid: $ref->id);
 	}//end ancestorsOf()
 
 	/**

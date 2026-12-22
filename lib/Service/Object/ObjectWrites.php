@@ -52,7 +52,6 @@ final class ObjectWrites implements ObjectWriterInterface {
 		private readonly ObjectValidatorInterface $validator,
 		private readonly RunLockReleaseInterface $runLocks,
 		private readonly MasterRecomputeInterface $masters,
-		private readonly ObjectWriteSupport $support=new ObjectWriteSupport(),
 	) {
 	}//end __construct()
 
@@ -71,7 +70,7 @@ final class ObjectWrites implements ObjectWriterInterface {
 	public function update(ObjectEntity $object): ObjectEntity {
 		$stored = $this->mapper->update(entity: $object);
 
-		return $this->support->requireObject(stored: $stored);
+		return (new ObjectWriteSupport())->requireObject(stored: $stored);
 	}//end update()
 
 	/**
@@ -115,7 +114,7 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 */
 	#[\Override]
 	public function saveUnscoped(array $data, ObjectSaveOptions $options): ObjectEntity {
-		return $this->saver->saveObject(data: $data, options: $options, guards: $this->support->unscopedGuards());
+		return $this->saver->saveObject(data: $data, options: $options, guards: (new ObjectWriteSupport())->unscopedGuards());
 	}//end saveUnscoped()
 
 	/**
@@ -189,11 +188,11 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 */
 	#[\Override]
 	public function fillWhileEmpty(string $uuid, string $property, callable $write): mixed {
-		$this->support->hold(uuid: $uuid, property: $property);
+		(new ObjectWriteSupport())->hold(uuid: $uuid, property: $property);
 		try {
 			return $write();
 		} finally {
-			$this->support->release(uuid: $uuid);
+			(new ObjectWriteSupport())->release(uuid: $uuid);
 		}
 	}//end fillWhileEmpty()
 
