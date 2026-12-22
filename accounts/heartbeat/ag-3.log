@@ -10,3 +10,5 @@
 2026-12-22T08:38:49Z ag-3 start
 2026-12-22T08:56:41Z ag-3 end or-phpmd-size-2 ObjectOwnershipService TMM 40->18 #16672
 2026-12-22T09:36:54Z ag-3 start
+2026-12-22T09:58:32Z ag-3 end or-phpmd-coupling-2 #16654 READY, #16682 opened (MergeHandler CBO 15->under 13)
+- 2026-12-22T09:58:32Z ag-3 run-end 21m reason:other: fewer free CBO classes needing small cuts; remaining ones need ctor redesigns, ended after two PRs lanes:or-phpmd-coupling-2
