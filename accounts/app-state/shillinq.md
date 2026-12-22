@@ -447,3 +447,7 @@
 - Promotion #4085 (feature/refactoring -> main) was CONFLICTING in tests/Unit/Service/IntercompanyMatchingServiceTest.php only (stub savedObjects: last-wins vs list per schema). Merged origin/main into feature/refactoring (8a465792), kept main's list shape, first test reads end(); full unit 15961 OK, psalm clean. Now mergeable, blocked on checks.
 - Open for the next owner: read #4085 checks once they ran; #4110 clean, #4102/#4001/#3991 drafts.
 - TRAP: `git fetch origin a b` then `git checkout FETCH_HEAD` gives the FIRST ref (main), not the second.
+
+## 2026-12-22T04:24:19Z cc-3 (sonnet, app-shillinq), goal 4
+- Main 91e0fd5b green. shillinq#4111 (feature/refactor-shillinq-sig-cc3-1222 -> feature/refactoring, non-draft; includes #4110 commits): SepaPain008Generator render/writeCreditor/writeTransaction split (openWriter, writeSchemeIdentifier, writeTransactionAmount, writeDebtor), ReserveBalances::chain, RelationLinkService::link (writeLink). Full unit 15961 OK (12.8 min), psalm and phpcs clean.
+- Left: SepaPain008Generator writeGroupHeader/writePaymentBlock/writePaymentType, Application::register*, AppHostRegistration::registerSettings, ReserveBalances yearRow/sums, RelationBothSidesService csvCell/relation.
