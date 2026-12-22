@@ -58,3 +58,22 @@ The trigger-index repair SHALL remove every trigger row whose flow no longer exi
 - **GIVEN** trigger rows of flows that exist
 - **WHEN** the sweep runs
 - **THEN** only rows whose `flow_uuid` is not in the flows table are deleted
+
+### Requirement: Only an app's configuration import publishes the flows it ships
+
+A user-driven flow import (an upload, a paste or a package import, in the UI or the API) SHALL land every flow as a draft and SHALL NOT publish it. OpenRegister's own configuration import (`ConfigurationFlowTransfer`, which installs the flows an app ships in its register configuration, including a forced re-import) is the one exception: it SHALL keep publishing an imported flow through the validated publish path, so an app's automations are live after install. A flow the publish guard refuses SHALL stay a draft there too.
+
+#### Scenario: An uploaded flow stays a draft
+- **GIVEN** an administrator uploads a flow package
+- **WHEN** the import completes
+- **THEN** every imported flow is a disabled draft
+
+#### Scenario: An app's shipped flow is live after install
+- **GIVEN** an app whose register configuration ships a valid flow
+- **WHEN** the configuration import installs it
+- **THEN** the flow is published
+
+#### Scenario: A shipped flow the guard refuses stays a draft
+- **GIVEN** a shipped flow with a dead-end node
+- **WHEN** the configuration import installs it
+- **THEN** the flow stays a draft and the refusal is logged

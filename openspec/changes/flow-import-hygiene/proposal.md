@@ -20,8 +20,8 @@ Work package 16 of `integrations-as-flow-configuration` (integriq), Group A: bug
 3. A webhook trigger on a disabled flow is validated like a schedule trigger: an empty `runAs` is accepted, every other check still runs, and enabling the flow validates in full. The webhook endpoint answers only for an enabled flow, so nothing fires without an identity. Both triggers share `TriggerWhileDisabledInterface`.
 4. The migration-version check defaults to `origin/main`.
 5. The trigger-index repair first deletes trigger rows whose flow no longer exists (`FlowTriggerMapper::deleteOrphaned`). A flow removed before `FlowService::delete()` forgot its rows kept its subscription, so every matching event named a flow nobody could load (88 `object.created` runs queued for one deleted flow).
+6. Finding 44 is decided as documentation only (22 Dec 2026): OpenRegister's own configuration import keeps publishing the flows an app ships, because apps expect their automations live after install. It is recorded as the one exception to "an import never publishes"; user-driven imports land drafts.
 
 ## Out of scope
 
 - The rest of WP16 (findings 35-42, 45); they follow in their own PRs.
-- Finding 44 (`ConfigurationFlowTransfer` publishes): apps ship flows in their configuration and expect them live after install, so turning that publish off is a decision for Ruben, raised separately.
