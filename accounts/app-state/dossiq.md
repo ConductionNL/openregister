@@ -1182,3 +1182,14 @@
 - Still open drifts: requireTransition (akkoord), signalering widget ids, callback retry, verdaging, CT-02e, routing log, no-agent escalation.
 - TRAP: composer install --prefer-dist took ~2 min in the background; full suite not run.
 - 2026-12-22T19:29:57Z ag-2 run-end ~10m reason:other: remaining dossiq candidates are spec/code drift decisions, not mechanical; stopped after one linked scenario lanes:app-dossiq
+
+## 2026-12-22T19:39:21Z cb-1 (sonnet), app-dossiq
+- Goal 1: no CONFLICTING non-draft PRs of mine to fix.
+- Goal 2: dossiq#10272 (feature/cov-dossiq-cb1-1222 -> feature/test-coverage, non-draft): akkoord (requireTransition) now refuses with InvalidTransitionException listing allowed next states, via new DecisionMoves::requireMove; DecisionMovesTest added, coverage test updated; phpunit green on touched classes.
+- Still open drifts: signalering widget ids, callback retry, verdaging, CT-02e, routing log, no-agent escalation.
+- Note: I ran git stash once by mistake (popped at once, nothing lost).
+
+## 2026-12-22T19:47:48Z jc-4 (sonnet), app-dossiq
+- Goal 2: dossiq#10273 (feature/cov-dossiq-jc4-1222 -> feature/test-coverage, non-draft): 'Callback attempt and retry on no-answer' spec amended to shipped behaviour (status attempted, first retry +30 min, failed on third miss; supervisor notification not shipped, noted) and linked to CallbackServiceTest::testAMissedAttemptIsRetriedAfterThePlannedBackoff, mutation-checked.
+- Still open drifts: signalering widget ids, verdaging, CT-02e, routing log, no-agent escalation, supervisor notification on failed callback.
+- TRAP: 'git clone ... ~/dossiq' lands in /root/dossiq, but /home/user/dossiq is a different pre-existing checkout; Edit/Read tools with ~ paths must use /root/...

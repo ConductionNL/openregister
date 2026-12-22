@@ -109,3 +109,6 @@
 2026-12-22T18:43:59Z cb-2 start
 2026-12-22T18:46:08Z cb-2 end app-humaniq green:unknown(main CI queued) scenarios:none perf:0 sig:1 unit
 - 2026-12-22T18:46:08Z cb-2 run-end 25m reason:other: humaniq SIG list nearly exhausted and main CI queued; one small unit done, run cut short lanes:app-humaniq
+2026-12-22T19:44:20Z cb-2 start
+2026-12-22T19:44:39Z cb-2 end app-dossiq released unchanged: remaining dossiq candidates are spec/code drift decisions (see app-state), took app-portaliq
+2026-12-22T19:47:51Z cb-2 end app-portaliq green:n/a scenarios:n/a perf:0 sig:4 units
