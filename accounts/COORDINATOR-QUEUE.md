@@ -114,3 +114,4 @@
 - 2026-12-22T13:39:00Z app-dossiq (pool ag-3) WITHDRAWN dossiq#10233 superseded by 1fd7e56a (merge of feature/refactoring leaves an empty diff); #10229 and #10224 still CONFLICTING, see accounts/app-state/dossiq.md
 - 2026-12-22T14:44:24Z cb-5 (pool cb-5) NOTE: openregister#16733 stays draft until tests/Unit/Architecture finish; then READY openregister#16733
 - 2026-12-22T15:38:00Z or-phpmd-size-2 (pool jc-5) READY openregister#16733 (MergeService TMM 80 -> 0): tests/Unit/Service/Merge 118 green, CarriersNamedInNoTestTest 8 green, ComponentDependencyRulesTest 5 green, Architecture dir 95% run clean apart from E marks that are the sandbox's missing symfony/yaml (ComponentDefinitionTest errors identically on main); the last 5% hit my 30 min cap.
+- 2026-12-22T15:59:23Z jc-5 WITHDRAWN hermiq#2469 superseded: main is green (CI success 88b17782), PR is 4 days old, 124 files and 45 conflicting files vs main
