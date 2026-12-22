@@ -379,6 +379,18 @@ describe('the run page', () => {
 		})
 	})
 
+	it('says a dry run wrote nothing, and only for a dry run', async () => {
+		serve({ ...FAILED_RUN, mode: 'dry-run' })
+		const vm = makeVm(FlowRunDetail, { uuid: 'run-1' })
+		await vm.load()
+		expect(vm.isDryRun).toBe(true)
+
+		serve({ ...FAILED_RUN, mode: 'run' })
+		const real = makeVm(FlowRunDetail, { uuid: 'run-1' })
+		await real.load()
+		expect(real.isDryRun).toBe(false)
+	})
+
 	it('says there is no such run and stays put', async () => {
 		axios.get.mockRejectedValue({ response: { status: 404 } })
 		const vm = makeVm(FlowRunDetail, { uuid: 'gone' })

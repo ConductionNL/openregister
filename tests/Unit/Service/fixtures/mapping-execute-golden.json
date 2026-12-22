@@ -38,7 +38,7 @@
     },
     "entity in template text": {
         "output": {
-            "t": "x & y"
+            "t": "x &amp; y"
         }
     },
     "input key with dot": {

@@ -719,6 +719,15 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	protected ?array $readOnlyProperties = null;
 
 	/**
+	 * The properties the caller sent on the write that produced this entity
+	 * which the schema does not declare, and which were therefore not stored.
+	 * Exposed in @self as `droppedProperties`, and omitted when none were.
+	 *
+	 * @var array<int, string>|null
+	 */
+	protected ?array $droppedProperties = null;
+
+	/**
 	 * The object's key under its schema's declared identity
 	 * (`modelling-composite-identity`): the identity values joined in
 	 * declared order, such as `0363:Z-2026-0042`.
@@ -1105,6 +1114,35 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	public function setFieldRules(?array $rules): void {
 		$this->fieldRules = $rules;
 	}//end setFieldRules()
+
+	/**
+	 * The undeclared properties the write of this entity dropped.
+	 *
+	 * @return array<int, string>|null The property names, or null when none were dropped.
+	 *
+	 * @spec openspec/changes/portable-flows/specs/object-save-semantics/spec.md#requirement-a-save-says-which-undeclared-properties-it-dropped
+	 */
+	public function getDroppedProperties(): ?array {
+		return $this->droppedProperties;
+	}//end getDroppedProperties()
+
+	/**
+	 * Record the undeclared properties the write of this entity dropped.
+	 *
+	 * Surfaced in the @self envelope as `droppedProperties` by getObjectArray().
+	 *
+	 * @param array<int, string> $names The property names; empty records none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portable-flows/specs/object-save-semantics/spec.md#requirement-a-save-says-which-undeclared-properties-it-dropped
+	 */
+	public function markDroppedProperties(array $names): void {
+		$this->droppedProperties = null;
+		if ($names !== []) {
+			$this->droppedProperties = array_values($names);
+		}
+	}//end markDroppedProperties()
 
 	/**
 	 * The properties the current reader may read but not update.
@@ -1943,6 +1981,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 			'matchedFile'             => $this->matchedFile,
 			'matchedFileId'           => $this->matchedFileId,
 			'matchedMember'           => $this->matchedMember,
+			'droppedProperties'       => $this->droppedProperties,
 		];
 	}//end renderedFields()
 
