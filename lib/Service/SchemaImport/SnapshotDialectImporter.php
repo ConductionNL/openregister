@@ -83,14 +83,11 @@ abstract class SnapshotDialectImporter implements SchemaDialectImporter {
 	 * @return BrowseResult The page of candidates.
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) BrowseResult::page is the value object's named constructor.
 	 */
 	#[\Override]
 	public function browse(SchemaProvider $provider, BrowseQuery $query): BrowseResult {
-		return BrowseResult::page(
+		return $query->pageOf(
 			candidates: $this->discover(query: $query->query),
-			query: $query,
 			upstreamVersion: $this->upstreamVersion(provider: $provider)
 		);
 	}//end browse()

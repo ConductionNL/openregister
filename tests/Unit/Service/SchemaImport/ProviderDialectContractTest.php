@@ -105,8 +105,8 @@ class ProviderDialectContractTest extends TestCase {
 		}
 
 		$version = new UpstreamVersion('30.1', 'https://schema.org/version/30.1/');
-		$second = BrowseResult::page($candidates, new BrowseQuery(page: 2), $version);
-		$third = BrowseResult::page($candidates, new BrowseQuery(page: 3), $version);
+		$second = (new BrowseQuery(page: 2))->pageOf($candidates, $version);
+		$third = (new BrowseQuery(page: 3))->pageOf($candidates, $version);
 
 		$this->assertSame('c50', $second->items[0]['id']);
 		$this->assertCount(50, $second->items);

@@ -106,4 +106,24 @@ final class BrowseQuery {
 	public function offset(): int {
 		return (($this->page - 1) * self::PER_PAGE);
 	}//end offset()
+
+	/**
+	 * This query's page of an in-memory candidate list.
+	 *
+	 * @param array<int, array<string, mixed>> $candidates      Every candidate that matched, in order.
+	 * @param UpstreamVersion                  $upstreamVersion The provider's current upstream version.
+	 *
+	 * @return BrowseResult The page this query asks for.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
+	 */
+	public function pageOf(array $candidates, UpstreamVersion $upstreamVersion): BrowseResult {
+		$list = array_values($candidates);
+		return new BrowseResult(
+			items: array_slice($list, $this->offset(), self::PER_PAGE),
+			upstreamVersion: $upstreamVersion,
+			query: $this,
+			hasMore: count($list) > ($this->offset() + self::PER_PAGE)
+		);
+	}//end pageOf()
 }//end class

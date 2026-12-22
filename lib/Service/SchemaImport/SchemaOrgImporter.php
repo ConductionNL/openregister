@@ -176,11 +176,7 @@ class SchemaOrgImporter extends SnapshotDialectImporter {
 	 */
 	#[\Override]
 	public function import(SourceReference $source, ImportOptions $options): ImportedSchema {
-		$reference = $source->reference;
-		$class = $this->snapshot->findClass($reference);
-		if ($class === null) {
-			throw SchemaImportException::unknownReference($reference, $this->dialect());
-		}
+		$class = $this->classOf(reference: $source->reference);
 
 		[$sourceProperties, $unknownRequested] = $this->requestedProperties(class: $class, options: $options);
 		[$properties, $termMap] = $this->mapProperties(sourceProperties: $sourceProperties);
@@ -193,6 +189,26 @@ class SchemaOrgImporter extends SnapshotDialectImporter {
 			license: $source->provider->license
 		);
 	}//end import()
+
+	/**
+	 * The snapshot class a reference names.
+	 *
+	 * @param string $reference The type IRI or bare name.
+	 *
+	 * @return array<string, mixed> The snapshot class.
+	 *
+	 * @throws SchemaImportException When the type is unknown to the snapshot.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaImportException is built through its named constructor.
+	 */
+	private function classOf(string $reference): array {
+		$class = $this->snapshot->findClass($reference);
+		if ($class === null) {
+			throw SchemaImportException::unknownReference($reference, $this->dialect());
+		}
+
+		return $class;
+	}//end classOf()
 	/**
 	 * The class's properties the import asked for, and the requested names the class lacks.
 	 *

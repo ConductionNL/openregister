@@ -132,26 +132,40 @@ class GgmImporter extends SnapshotDialectImporter {
 	 */
 	#[\Override]
 	public function import(SourceReference $source, ImportOptions $options): ImportedSchema {
-		$reference = $source->reference;
-		$objecttype = $this->snapshot->findObjecttype($reference);
-		if ($objecttype === null) {
-			throw SchemaImportException::unknownReference($reference, $this->dialect());
-		}
+		$objecttype = $this->objecttypeOf(reference: $source->reference);
 
 		[$attributes, $unknownRequested] = $this->requestedAttributes(objecttype: $objecttype, options: $options);
 
 		$properties = $this->mapAttributes(attributes: $attributes);
 
-		$importSource = $this->importSource(objecttype: $objecttype, properties: $properties);
-
 		return new ImportedSchema(
 			heading: new ImportedSchemaHeading(title: (string)$objecttype['naam'], description: (string)($objecttype['definitie'] ?? '')),
 			definition: new ImportedSchemaDefinition(properties: $properties, jsonld: []),
-			importSource: $importSource,
+			importSource: $this->importSource(objecttype: $objecttype, properties: $properties),
 			unknownRequested: $unknownRequested,
 			license: $source->provider->license
 		);
 	}//end import()
+
+	/**
+	 * The snapshot objecttype a reference names.
+	 *
+	 * @param string $reference The objecttype id or Dutch name.
+	 *
+	 * @return array<string, mixed> The snapshot objecttype.
+	 *
+	 * @throws SchemaImportException When the objecttype is unknown to the snapshot.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaImportException is built through its named constructor.
+	 */
+	private function objecttypeOf(string $reference): array {
+		$objecttype = $this->snapshot->findObjecttype($reference);
+		if ($objecttype === null) {
+			throw SchemaImportException::unknownReference($reference, $this->dialect());
+		}
+
+		return $objecttype;
+	}//end objecttypeOf()
 	/**
 	 * The objecttype's attributes the import asked for, and the requested names it lacks.
 	 *

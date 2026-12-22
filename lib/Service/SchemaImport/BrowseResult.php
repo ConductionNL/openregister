@@ -50,27 +50,6 @@ final class BrowseResult {
 	}//end __construct()
 
 	/**
-	 * Page an in-memory candidate list by the query.
-	 *
-	 * @param array<int, array<string, mixed>> $candidates      Every candidate that matched, in order.
-	 * @param BrowseQuery                      $query           The query.
-	 * @param UpstreamVersion                  $upstreamVersion The provider's current upstream version.
-	 *
-	 * @return self The page the query asks for.
-	 *
-	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
-	 */
-	public static function page(array $candidates, BrowseQuery $query, UpstreamVersion $upstreamVersion): self {
-		$list = array_values($candidates);
-		return new self(
-			items: array_slice($list, $query->offset(), BrowseQuery::PER_PAGE),
-			upstreamVersion: $upstreamVersion,
-			query: $query,
-			hasMore: count($list) > ($query->offset() + BrowseQuery::PER_PAGE)
-		);
-	}//end page()
-
-	/**
 	 * The page as the browse endpoint answers it.
 	 *
 	 * @return array<string, mixed> items, upstreamVersion, q, path, page and hasMore.

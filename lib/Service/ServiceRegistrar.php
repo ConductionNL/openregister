@@ -45,6 +45,8 @@ use OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices;
 use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
 use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\SchemaImport\DialectDetector;
+use OCA\OpenRegister\Service\SchemaImport\PresetDialectAliases;
+use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportService;
 use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -356,6 +358,10 @@ final class ServiceRegistrar {
 	 * @return SchemaImportService
 	 */
 	private static function buildSchemaImportService(): SchemaImportService {
-		return new SchemaImportService(detector: new DialectDetector(), merge: new ThreeWayMerge());
+		return new SchemaImportService(
+			detector: new DialectDetector(),
+			merge: new ThreeWayMerge(),
+			aliases: new PresetDialectAliases(presets: new SchemaProviderPresets())
+		);
 	}//end buildSchemaImportService()
 }//end class
