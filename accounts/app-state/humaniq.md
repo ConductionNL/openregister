@@ -487,3 +487,7 @@
 - humaniq#1671 (feature/sig-units-humaniq-cc1-1222 -> feature/refactoring, non-draft): EuUsPayrollChecks de/fr/usEmployee via employeeFixture helper, AgendaController::composedEntries split (composeQuery). tests/Unit 6032 OK, phpcs/phpstan/psalm clean on touched files. Not run: mutants, ratchet.
 - Next: NlOrgChecks::checks/tables, PortalContributionProvider::newHireManifest/formerEmployeeManifest, OrgLookups::read, AvgDsrService::renderExport, HrDocumentService::outcome, PayslipLineSources::fromSlip, RosterCheckService::workingTimeViolations.
 - Setup: composer-cloud.sh took ~4 min; tests/Unit ~3 min.
+
+## 2026-12-22T08:52:48Z ag-5 (sonnet) app-humaniq goal 4
+- humaniq#1672 (feature/sig-units-humaniq-ag5-1222 -> feature/refactoring, non-draft): AvgDsrService::renderExport, RosterCheckService::workingTimeViolations, OrgLookups::read, HrDocumentService::outcome split. tests/Unit 6032 OK, phpmd/phpstan/phpcs clean. No mutants run.
+- Next: NlOrgChecks::checks/tables, PortalContributionProvider::newHireManifest/formerEmployeeManifest, PayslipLineSources::fromSlip, plus the >25 NLOC list from cc-6.
