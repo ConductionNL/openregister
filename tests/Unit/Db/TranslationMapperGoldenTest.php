@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Translation\LanguageCoverageCheck;
+use OCA\OpenRegister\Db\Translation\SourceLanguageBackfill;
 use OCA\OpenRegister\Db\TranslationEdit;
 use OCA\OpenRegister\Db\TranslationFilter;
 use OCA\OpenRegister\Db\TranslationSlot;
@@ -202,8 +203,14 @@ class TranslationMapperGoldenTest extends TestCase {
 		$this->parameterCount = 0;
 		$this->statementResults = $case['statements'];
 		$this->queryResults = $case['queries'];
-		$mapper = $this->mapper($this->recordingConnection());
-		$result = $mapper->{$case['method']}(...$case['args']);
+		$connection = $this->recordingConnection();
+		$target = $this->mapper($connection);
+		if (in_array($case['method'], ['backfillSourceLanguage', 'countMissingSourceLanguage'], true) === true) {
+			// The source-language back-fill moved out of the mapper; same SQL, same golden.
+			$target = new SourceLanguageBackfill($connection);
+		}
+
+		$result = $target->{$case['method']}(...$case['args']);
 
 		return ['sql' => $this->sqlLog, 'result' => self::normalise($result)];
 	}//end run()

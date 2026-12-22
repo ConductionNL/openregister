@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 
+use OCA\OpenRegister\Db\Translation\SourceLanguageBackfill;
 use OCA\OpenRegister\Db\TranslationMapper;
 use OCA\OpenRegister\Db\TranslationMapperInterface;
 use OCA\OpenRegister\Db\TranslationSourceLanguageBackfillInterface;
@@ -41,7 +42,6 @@ final class TranslationMapperRolesTest extends TestCase {
 		TranslationRowStatusInterface::class,
 		TranslationRowsInterface::class,
 		TranslationCoverageInterface::class,
-		TranslationSourceLanguageBackfillInterface::class,
 	];
 
 	public function testThePortExtendsEveryRoleAndTheImplementationStillImplementsIt(): void {
@@ -53,6 +53,11 @@ final class TranslationMapperRolesTest extends TestCase {
 		$this->assertContains(TranslationMapperInterface::class, class_implements(TranslationMapper::class));
 	}
 
+	public function testTheSourceLanguageBackfillLivesOutsideTheMapper(): void {
+		$this->assertContains(TranslationSourceLanguageBackfillInterface::class, class_implements(SourceLanguageBackfill::class));
+		$this->assertNotContains(TranslationSourceLanguageBackfillInterface::class, class_implements(TranslationMapper::class));
+	}
+
 	public function testEveryMethodLivesInExactlyOneRole(): void {
 		$declared = [];
 		foreach (self::ROLES as $role) {
@@ -61,8 +66,8 @@ final class TranslationMapperRolesTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(14, $declared);
+		$this->assertCount(12, $declared);
 		$this->assertSame($declared, array_values(array_unique($declared)));
-		$this->assertCount(14, (new ReflectionClass(TranslationMapperInterface::class))->getMethods());
+		$this->assertCount(12, (new ReflectionClass(TranslationMapperInterface::class))->getMethods());
 	}
 }

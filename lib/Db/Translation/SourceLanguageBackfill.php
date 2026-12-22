@@ -23,16 +23,19 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\Translation;
 
 use OCA\OpenRegister\Db\TranslationBackfillScope;
+use OCA\OpenRegister\Db\TranslationSourceLanguageBackfillInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 /**
- * The UPDATEs behind TranslationMapper::backfillSourceLanguage(): per register
- * with its default language, then 'nl' for every row still empty.
+ * The source-language back-fill of the translations sidecar: per register with
+ * its default language, then 'nl' for every row still empty, plus the count of
+ * rows still pending. Split out of TranslationMapper so the mapper keeps the
+ * row reads and writes only.
  *
  * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
  */
-class SourceLanguageBackfill {
+class SourceLanguageBackfill implements TranslationSourceLanguageBackfillInterface {
 
 	/**
 	 * Constructor.
@@ -43,6 +46,50 @@ class SourceLanguageBackfill {
 		private readonly IDBConnection $db,
 	) {
 	}//end __construct()
+
+	/**
+	 * Back-fill the source_language column on rows that have an empty value.
+	 *
+	 * Used by the `openregister:translations:backfill-source-language`
+	 * command and the post-migration repair step.
+	 *
+	 * @param array<int|string, string> $registerDefaults Map of register id => default language.
+	 * @param int                       $batchSize        Maximum rows updated per pass.
+	 *
+	 * @return int Number of rows updated across all batches.
+	 *
+	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
+	 */
+	#[\Override]
+	public function backfillSourceLanguage(array $registerDefaults, int $batchSize = 1000): int {
+		return $this->run(registerDefaults: $registerDefaults, batchSize: $batchSize);
+	}//end backfillSourceLanguage()
+
+	/**
+	 * Count rows whose `source_language` is the empty back-fill default.
+	 *
+	 * Used by the back-fill command's idempotency check.
+	 *
+	 * @return int Count of rows still pending back-fill.
+	 *
+	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
+	 */
+	#[\Override]
+	public function countMissingSourceLanguage(): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->createFunction('COUNT(*) AS pending'))
+			->from('openregister_translations')
+			->where($qb->expr()->eq('source_language', $qb->createNamedParameter('')));
+
+		$stmt = $qb->executeQuery();
+		$row = $stmt->fetch();
+		$stmt->closeCursor();
+		if ($row === false) {
+			return 0;
+		}
+
+		return (int)($row['pending'] ?? 0);
+	}//end countMissingSourceLanguage()
 
 	/**
 	 * Back-fill every register's empty rows, then the orphans.

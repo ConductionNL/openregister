@@ -27,7 +27,6 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\Translation\LanguageCoverageCheck;
-use OCA\OpenRegister\Db\Translation\SourceLanguageBackfill;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationRowStatusBatchInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\QBMapper;
@@ -41,7 +40,6 @@ use OCP\IDBConnection;
  */
 class TranslationMapper extends QBMapper implements
 	TranslationMapperInterface,
-	TranslationSourceLanguageBackfillInterface,
 	TranslationRowStatusBatchInterface
 {
 	/**
@@ -379,48 +377,6 @@ class TranslationMapper extends QBMapper implements
 
 		return $qb->executeStatement();
 	}//end markDerivedOutdated()
-
-	/**
-	 * Back-fill the source_language column on rows that have an empty value.
-	 *
-	 * Streams candidate rows in batches and updates each row's
-	 * `source_language` to the resolved `<defaultLanguage>` for the parent
-	 * register. Used by the
-	 * `openregister:translations:backfill-source-language` console command.
-	 *
-	 * @param array<int|string, string> $registerDefaults Map of `register_id =>
-	 *        default_language`. Keys are int|string, not string: register ids are
-	 *        canonical numeric strings, which PHP coerces to int array keys.
-	 * @param int $batchSize Maximum rows updated per pass.
-	 *
-	 * @return int Number of rows updated across all batches.
-	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
-	 */
-	#[\Override]
-	public function backfillSourceLanguage(array $registerDefaults, int $batchSize = 1000): int {
-		return (new SourceLanguageBackfill(db: $this->db))->run(registerDefaults: $registerDefaults, batchSize: $batchSize);
-	}//end backfillSourceLanguage()
-
-	/**
-	 * Count rows whose `source_language` is the empty back-fill default.
-	 *
-	 * Used by the back-fill command's idempotency check.
-	 *
-	 * @return int Count of rows still pending back-fill.
-	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
-	 */
-	#[\Override]
-	public function countMissingSourceLanguage(): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select($qb->createFunction('COUNT(*) AS pending'))
-			->from('openregister_translations')
-			->where($qb->expr()->eq('source_language', $qb->createNamedParameter('')));
-
-		$row = $this->fetchSingleRow(qb: $qb);
-		return (int)($row['pending'] ?? 0);
-	}//end countMissingSourceLanguage()
 
 	/**
 	 * Find the most common source_language across an object's translatable
