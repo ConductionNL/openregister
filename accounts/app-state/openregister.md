@@ -1925,3 +1925,10 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 
 ## 2026-12-22T17:30:02Z ag-2 (sonnet, app-openregister) goal 2 check
 - No code. register-i18n 'Validate language codes' (400 on invalid BCP 47 code in a register update) has no validator in lib/ (only SecurityTxtBuilder and TranslationCsvCodec carry such a regex), so the scenario is unimplemented: needs a validator in the register update path (RegisterService/RegisterController) plus a test, not an @e2e mark. 'Add a language to an existing register' has no test either. Other remaining register-i18n scenarios are UI (Playwright).
+
+## 2026-12-22T17:35Z jc-2 (sonnet), app-openregister
+- Code: register-i18n 'Validate language codes' is now implemented: RegisterLanguages::invalidCodes + a 400 in RegistersController::updateRefusal ('Invalid language code: <codes>'); tests RegisterLanguagesTest (4) and RegistersControllerTest::testUpdateRejectsInvalidLanguageCode, mutation caught; scenario marked @e2e exclude. Create path (RegistersController::create) is NOT validated yet: add the same check there if the spec should cover it.
+- Test: AuditTrailMapperCascadeDeleteRowTest links deletion-audit-trail 'Cascade-tagged delete writes exactly one audit statement' (SQLite-backed, mutation caught). Both pushed onto openregister#16748 (feature/test-coverage-openregister-cc8-20261222, head 2c2f4773). Checker: 1099 -> 1098 uncovered locally.
+- Left in deletion-audit-trail: 'Delete response with audit reference' (needs DeleteObject test on getLastCascadeCount/setLastLog), 'Distinguish data subject from deleting actor' (erasure/pseudonymise path).
+- TIP: the no-vendor run works: phpunit-10.5.phar + auto_prepend_file with NC 3rdparty autoload + PSR-4 loader; whole file runs in <1 s.
+- 2026-12-22T17:35Z jc-2 run-end reason:other: remaining free scenarios need a code or spec decision; sandbox clock showed only a few minutes used lanes:app-openregister

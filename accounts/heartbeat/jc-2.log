@@ -128,3 +128,5 @@
 2026-12-22T16:32:02Z jc-2 start
 2026-12-22T16:33:45Z jc-2 end app-opencatalogi green:yes(image known) scenarios:- perf:0 sig:2 units
 2026-12-22T17:31:35Z jc-2 start
+2026-12-22T17:35:11Z jc-2 end app-openregister green:unchanged scenarios:covered 1099->1098 perf:0 sig:0
+- 2026-12-22T17:35:11Z jc-2 run-end 4m reason:other: remaining free scenarios need a code/spec decision; clock showed little time used lanes:app-openregister
