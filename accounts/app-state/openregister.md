@@ -1938,3 +1938,7 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 ## 2026-12-22T17:39:24Z cb-1 (sonnet, app-openregister) goal 2 coverage
 - #16748 was already merged (branch deleted). New PR openregister#16754 (feature/test-coverage-openregister-cc8-20261222 -> feature/test-coverage, non-draft): register create now also refuses invalid BCP 47 language codes (400), test + mutation check, spec marker extended.
 - TIP: no-vendor run: phpunit-10.5.phar + auto_prepend_file (NC 3rdparty autoload + PSR-4 for OCA\OpenRegister(\Tests)/OCP) runs RegistersControllerTest in 0.1 s.
+
+## 2026-12-22T17:49:44Z cc-2 (sonnet, app-openregister) goal 2 coverage
+- openregister#16756 (feature/test-coverage-openregister-cc2-20261222 -> feature/test-coverage, non-draft): the soft-delete path now attaches the audit row via setLastLog (spec 'Delete response with audit reference' was unimplemented); test DeleteObjectTest::testSoftDeleteAttachesTheAuditRowToTheObject, mutation-checked, 8 DeleteObject suites green.
+- Left in deletion-audit-trail: 'Distinguish data subject from deleting actor' (erasure/pseudonymise path).
