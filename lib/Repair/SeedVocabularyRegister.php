@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\Configuration\DescriptorConfigIdsInterface;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Kernel\Contracts\VocabularyImporterInterface;
@@ -226,12 +227,12 @@ class SeedVocabularyRegister implements IRepairStep {
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	private function importDescriptor(array $data): void {
-		$this->descriptors->configurationService->importFromApp(
+		$this->descriptors->configurationService->importApp(import: new AppImport(
 			appId: self::CONFIG_APP_ID,
 			data: $data,
 			version: DescriptorVersion::of(data: $data),
 			force: false
-		);
+		));
 	}//end importDescriptor()
 
 	/**

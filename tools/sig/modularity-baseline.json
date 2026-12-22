@@ -513,6 +513,7 @@
   "lib/Kernel/Contracts/Core/ImageBurnerInterface.php",
   "lib/Kernel/Contracts/Core/JobRunRecordingInterface.php",
   "lib/Kernel/Contracts/Core/LifecycleStatesKeeperInterface.php",
+  "lib/Kernel/Contracts/Core/LifecycleStatesQueryInterface.php",
   "lib/Kernel/Contracts/Core/ListenerDeferralInterface.php",
   "lib/Kernel/Contracts/Core/MagicTableResaveInterface.php",
   "lib/Kernel/Contracts/Core/ManagedFoldersInterface.php",
@@ -914,6 +915,7 @@
   "lib/Kernel/Contracts/UploadSettingsReaderInterface.php",
   "lib/Kernel/Contracts/UrlFileFetchInterface.php",
   "lib/Kernel/Contracts/Value/AgentAudience.php",
+  "lib/Kernel/Contracts/Value/AppImport.php",
   "lib/Kernel/Contracts/Value/BulkBatchDefaults.php",
   "lib/Kernel/Contracts/Value/BulkSaveOptions.php",
   "lib/Kernel/Contracts/Value/BundleObjectStamp.php",
@@ -1181,6 +1183,7 @@
   "lib/Service/Object/PermissionCheckOptions.php",
   "lib/Service/Object/PermissionHandlerInterface.php",
   "lib/Service/Object/PlannedAccountsCheck.php",
+  "lib/Service/Object/ReferenceKey.php",
   "lib/Service/Object/SaveObject/ObjectSlugHandler.php",
   "lib/Service/Object/SaveObject/SlugRequest.php",
   "lib/Service/Object/ServerFilledProperty.php",
@@ -1263,6 +1266,7 @@
   "lib/Service/SchemaTeardownOverride.php",
   "lib/Service/Schemas/ApprovalChainDeclarations.php",
   "lib/Service/Schemas/ExtendingFormDeclarationInterface.php",
+  "lib/Service/Schemas/PropertyDeleteAndLanguageRules.php",
   "lib/Service/Schemas/PropertyValidatorHandlerInterface.php",
   "lib/Service/Schemas/PropertyVocabularyException.php",
   "lib/Service/Schemas/RequiredWhenDeclaration.php",
@@ -1317,10 +1321,10 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17800,
+  "Core": 17623,
   "Files": 264,
   "Integrations": 2065,
-  "Kernel": 14284,
+  "Kernel": 14302,
   "Notifications": 894,
   "Platform": 0,
   "Processes": 685,
@@ -1929,6 +1933,7 @@
   "lib/Kernel/Contracts/UploadSettingsReaderInterface.php",
   "lib/Kernel/Contracts/UrlFileFetchInterface.php",
   "lib/Kernel/Contracts/Value/AgentAudience.php",
+  "lib/Kernel/Contracts/Value/AppImport.php",
   "lib/Kernel/Contracts/Value/BulkBatchDefaults.php",
   "lib/Kernel/Contracts/Value/BulkSaveOptions.php",
   "lib/Kernel/Contracts/Value/BundleObjectStamp.php",
@@ -2130,7 +2135,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 17083,
- "total_loc": 586400,
- "violation_degree": 0.0018
+ "kernel_loc": 17101,
+ "total_loc": 588311,
+ "violation_degree": 0.002
 }
