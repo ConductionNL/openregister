@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ConfigurationTransferInterface;
 use OCA\OpenRegister\Service\Import\InstanceSetLoader;
+use OCA\OpenRegister\Service\Import\InstanceSetUnlistedObjects;
 use OCA\OpenRegister\Service\Import\InstanceSetSerialiser;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -88,7 +89,7 @@ final class InstanceSetLoaderRecoveryTest extends TestCase {
 		$configurations = $this->createMock(ConfigurationMapperInterface::class);
 		$configurations->method('createFromArray')->willReturn(new Configuration());
 
-		return new InstanceSetLoader($transfer, $configurations, $this->createMock(ObjectFileCarrierInterface::class), ($appConfig ?? $this->createMock(IAppConfig::class)), $objects, $registers);
+		return new InstanceSetLoader($transfer, $configurations, $this->createMock(ObjectFileCarrierInterface::class), ($appConfig ?? $this->createMock(IAppConfig::class)), new InstanceSetUnlistedObjects($objects, $registers));
 	}//end loader()
 
 	/**

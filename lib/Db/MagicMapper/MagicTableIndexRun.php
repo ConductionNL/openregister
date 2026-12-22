@@ -122,22 +122,4 @@ final class MagicTableIndexRun {
 	public function columnIndexName(string $suffix): string {
 		return "{$this->tableName}_{$this->column}_{$suffix}";
 	}//end columnIndexName()
-
-	/**
-	 * A copy of this pass positioned on another column, such as the `_name` metadata column.
-	 *
-	 * @param string $column       The column's name as it appears in index names.
-	 * @param string $quotedColumn The column as written in SQL.
-	 *
-	 * @return self The copy.
-	 *
-	 * @spec openspec/specs/magic-table-columns/spec.md
-	 */
-	public function onColumn(string $column, string $quotedColumn): self {
-		$copy = clone $this;
-		$copy->column = $column;
-		$copy->quotedColumn = $quotedColumn;
-
-		return $copy;
-	}//end onColumn()
 }//end class

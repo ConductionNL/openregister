@@ -19,9 +19,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
-use OCA\OpenRegister\Db\MagicMapper\MagicFoldedTrigramIndex;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
-use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
+use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
@@ -31,7 +30,7 @@ use ReflectionProperty;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
+ * @covers \OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun
@@ -55,9 +54,9 @@ class MagicTableIndexerFailureBranchesTest extends TestCase {
 			'[MagicMapper] Skipped the stemmed metadata index',
 			['tableName' => 'openregister_table_1_2', 'error' => 'column _summary missing']
 		);
-		$indexer = new MagicTableIndexer($db, $logger, new MagicPgTrgmProbe($db, $logger), null, 'dutch');
+		$indexer = new MagicPostgresIndexes($db, $logger, new MagicPgTrgmProbe($db, $logger), null, 'dutch');
 
-		(new ReflectionMethod(MagicTableIndexer::class, 'createStemmedMetadataIndex'))->invoke(
+		(new ReflectionMethod(MagicPostgresIndexes::class, 'createStemmedMetadataIndex'))->invoke(
 			$indexer,
 			new MagicTableIndexRun('openregister_table_1_2', 'oc_openregister_table_1_2')
 		);
@@ -74,6 +73,8 @@ class MagicTableIndexerFailureBranchesTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$trgm = new MagicPgTrgmProbe($db, $logger);
 		(new ReflectionProperty($trgm, 'available'))->setValue($trgm, true);
-		$this->assertFalse((new MagicFoldedTrigramIndex($db, $logger, $trgm))->possible());
+		$indexer = new MagicPostgresIndexes($db, $logger, $trgm);
+
+		$this->assertFalse((new ReflectionMethod(MagicPostgresIndexes::class, 'foldedIndexesPossible'))->invoke($indexer));
 	}//end testAThrowingFoldingCheckMeansNoFoldedIndexes()
 }//end class
