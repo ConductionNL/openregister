@@ -116,3 +116,5 @@
 2026-12-22T14:00:19Z cc-4 start
 2026-12-22T14:00:51Z cc-4 end perf-dossiq no lever, released
 2026-12-22T14:02:42Z cc-4 end app-buildiq green:yes scenarios:0 perf:0 sig:3 units PR 2562
+2026-12-22T14:05:11Z cc-4 end app-filinq green:not-rechecked scenarios:0 perf:0 sig:7 units PR 3014
+- 2026-12-22T14:05:11Z cc-4 run-end 20m reason:context-full lanes:perf-dossiq(no lever),app-buildiq(#2562),app-filinq(#3014)
