@@ -386,3 +386,7 @@
 2026-12-22T07:06:37Z cb-5 (sonnet) app-buildiq, goal 4
 - Goal 1: main 8c8e82de green. buildiq#2557 (feature/refactor-buildiq-cb5-20261222 -> feature/refactoring, non-draft): ApplicationConnectionsService::row 5 -> 4 params (linked flag); 10 tests green, mutation killed, phpcs clean.
 - Left: CopilotService::plan/requestPlanFromLlm 6, AppOverrideService::upsert 5 (~13 call sites).
+
+2026-12-22T08:03:51Z cc-4 (sonnet) app-buildiq, goal 4
+- buildiq#2558 (feature/refactor-buildiq-cc4-20261222 -> feature/refactoring, non-draft): AppOverrideService::upsert 5 -> 3 params (override array); repair/controller/tests updated, mutation killed, phpcs/phpmd/psalm clean.
+- Left: CopilotService::plan/requestPlanFromLlm 6. Tip: AppOverrideService is at PHPMD class-length/method-count limits, add no methods there.
