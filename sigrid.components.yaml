@@ -3547,6 +3547,7 @@ components:
       - ".*/lib/Files/Service/TextExtraction/ChunkEntityScan[.]php"
       - ".*/lib/Files/Service/TextExtraction/ChunkOwnership[.]php"
       - ".*/lib/Files/Service/TextExtraction/ChunkSource[.]php"
+      - ".*/lib/Files/Service/TextExtraction/DetectedEntityStore[.]php"
       - ".*/lib/Files/Service/TextExtraction/DocumentBodyParser[.]php"
       - ".*/lib/Files/Service/TextExtraction/DocumentContentReader[.]php"
       - ".*/lib/Files/Service/TextExtraction/DocumentExtractor[.]php"

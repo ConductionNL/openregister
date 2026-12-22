@@ -46,11 +46,9 @@ use OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
 use OCA\OpenRegister\Service\Anonymisation\AnonymiserCall;
 
@@ -229,6 +227,13 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	private OpenAnonymiserClient $openAnonymiser;
 
 	/**
+	 * Finds or creates the catalogue entity a detection belongs to.
+	 *
+	 * @var DetectedEntityStore
+	 */
+	private DetectedEntityStore $entityStore;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param EntityRecognitionStores   $stores       Chunk, entity and relation stores plus the DB connection.
@@ -259,6 +264,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	private function wireAnalyzeCollaborators(): void {
 		$this->analyzeClient  = new AnalyzeServiceClient(backends: $this->backends, logger: $this->logger);
 		$this->analyzeMapping = new AnalyzeEntityMapping();
+		$this->entityStore    = new DetectedEntityStore(stores: $this->stores);
 		$this->openAnonymiser = new OpenAnonymiserClient(
 			backends: $this->backends,
 			logger: $this->logger,
@@ -725,14 +731,14 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		$chunk = $scan->chunk;
 
 		// Find or create entity.
-		$entity = $this->findOrCreateEntity(detected: $detected, organisation: $this->entityOrganisation(chunk: $chunk));
+		$entity = $this->entityStore->findOrCreate(detected: $detected, organisation: $this->entityOrganisation(chunk: $chunk));
 
 		// Create entity relation.
 		$relation = self::relationAt(entity: $entity, detected: $detected);
 		$relation->setChunkId($chunk->getId());
 		$relation->setDetectionMethod(self::detectionMethodOf(detected: $detected, method: $scan->method));
 		$context = $this->extractContext(detected: $detected, scan: $scan);
-		$relation->setContext($this->sanitizeUtf8(value: $context));
+		$relation->setContext($this->entityStore->scrubUtf8(value: $context));
 		$relation->setCreatedAt(new DateTime());
 		$this->suggestCapacity(relation: $relation, detected: $detected, context: $context, capacity: $capacity);
 		$this->markDetection(relation: $relation, detected: $detected);
@@ -1574,127 +1580,6 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	}//end detectWithHybrid()
 
 	/**
-	 * Find or create an entity.
-	 *
-	 * @param array       $detected     One detected entity: its type, value and (optional) category.
-	 * @param string|null $organisation The organisation of the chunk it was found in; looked up and stamped within it.
-	 *
-	 * @return GdprEntity Entity instance.
-	 *
-	 * @throws Exception When entity creation fails.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is standard Symfony UID pattern
-	 */
-	private function findOrCreateEntity(array $detected, ?string $organisation=null): GdprEntity {
-		$type = $detected['type'];
-		// Scrub the value to valid UTF-8: text extracted from some PDFs
-		// contains ill-formed byte sequences (e.g. a stray 0xC3 lead byte)
-		// that PostgreSQL (UTF8) rejects with SQLSTATE[22021], aborting the
-		// insert and losing the entity.
-		$value    = $this->sanitizeUtf8(value: trim((string)($detected['value'] ?? '')));
-		$category = ($detected['category'] ?? self::getCategoryForType(type: $type));
-		$candidate = self::entityCandidate(type: $type, value: $value, organisation: $organisation);
-
-		$existing = $this->existingEntity(candidate: $candidate);
-		if ($existing !== null) {
-			// Update timestamp.
-			$existing->setUpdatedAt(new DateTime());
-			$this->stores->entityMapper->update($existing);
-			return $existing;
-		}
-
-		return $this->insertNewEntity(candidate: $candidate, category: $category);
-	}//end findOrCreateEntity()
-
-	/**
-	 * An unsaved entity with a type, value and organisation, to look up or store.
-	 *
-	 * @param string      $type         The entity type.
-	 * @param string      $value        The scrubbed value.
-	 * @param string|null $organisation The organisation, null for none.
-	 *
-	 * @return GdprEntity The candidate.
-	 */
-	private static function entityCandidate(string $type, string $value, ?string $organisation): GdprEntity {
-		$candidate = new GdprEntity();
-		$candidate->setOrganisation($organisation);
-		$candidate->setType($type);
-		$candidate->setValue($value);
-
-		return $candidate;
-	}//end entityCandidate()
-
-	/**
-	 * Store a candidate no stored entity matched as a new entity of its category.
-	 *
-	 * @param GdprEntity $candidate The entity: its type, value and organisation.
-	 * @param string     $category  Its category.
-	 *
-	 * @return GdprEntity The stored entity.
-	 *
-	 * @throws Exception When entity creation fails.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is standard Symfony UID pattern
-	 */
-	private function insertNewEntity(GdprEntity $candidate, string $category): GdprEntity {
-		$candidate->setUuid((string)Uuid::v4());
-		$candidate->setCategory($category);
-		$candidate->setDetectedAt(new DateTime());
-		$candidate->setUpdatedAt(new DateTime());
-
-		return $this->stores->entityMapper->insert($candidate);
-	}//end insertNewEntity()
-
-	/**
-	 * The stored entity with a candidate's type and value, in the candidate's organisation.
-	 *
-	 * One organisation's entity row is never reused by another; an entity
-	 * without organisation is only found by a candidate without one.
-	 *
-	 * @param GdprEntity $candidate The entity to look for: its type, value and organisation.
-	 *
-	 * @return GdprEntity|null The first match, or null when there is none.
-	 */
-	private function existingEntity(GdprEntity $candidate): ?GdprEntity {
-		$qb = $this->existingEntityQuery(candidate: $candidate);
-
-		try {
-			/*
-			 * @psalm-suppress InaccessibleMethod - findEntities is accessible via inheritance.
-			 */
-
-			$existingEntities = $this->stores->entityMapper->findEntitiesPublic($qb);
-		} catch (DoesNotExistException $e) {
-			return null;
-		}
-
-		return ($existingEntities[0] ?? null);
-	}//end existingEntity()
-
-	/**
-	 * The query for the first stored entity with a candidate's type, value and organisation.
-	 *
-	 * @param GdprEntity $candidate The entity to look for.
-	 *
-	 * @return \OCP\DB\QueryBuilder\IQueryBuilder The query.
-	 */
-	private function existingEntityQuery(GdprEntity $candidate): \OCP\DB\QueryBuilder\IQueryBuilder {
-		$qb = $this->stores->db->getQueryBuilder();
-		$qb->select('*')
-			->from('openregister_entities')
-			->where($qb->expr()->eq('type', $qb->createNamedParameter($candidate->getType())))
-			->andWhere($qb->expr()->eq('value', $qb->createNamedParameter($candidate->getValue())))
-			->setMaxResults(1);
-		// One organisation's entity row is never reused by another.
-		$organisationMatch = $qb->expr()->isNull('organisation');
-		if ($candidate->getOrganisation() !== null) {
-			$organisationMatch = $qb->expr()->eq('organisation', $qb->createNamedParameter($candidate->getOrganisation()));
-		}
-
-		return $qb->andWhere($organisationMatch);
-	}//end existingEntityQuery()
-
-	/**
 	 * The organisation a new entity found in a chunk belongs to: the chunk's, else the active one.
 	 *
 	 * @param Chunk $chunk The chunk.
@@ -1768,42 +1653,6 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 
 		return substr($scan->text, $start, $end - $start);
 	}//end extractContext()
-
-	/**
-	 * Scrub a string to well-formed UTF-8 for safe PostgreSQL storage.
-	 *
-	 * Text extracted from some PDFs contains ill-formed UTF-8 byte sequences.
-	 * PostgreSQL's UTF8 encoding rejects these on insert (SQLSTATE[22021]),
-	 * which would abort the entity-relation insert and silently drop the
-	 * entity — leaving residual PII in the anonymised output. Replacing the
-	 * invalid bytes here keeps storage (and the downstream substitution map)
-	 * intact. Operates on already-substringed context, so stored integer
-	 * offsets are unaffected.
-	 *
-	 * @param string $value The (possibly ill-formed) input string.
-	 *
-	 * @return string A valid-UTF-8 string.
-	 *
-	 * @SuppressWarnings(PHPMD.ErrorControlOperator) iconv warns on the very ill-formed bytes it drops; @ silences that warning.
-	 */
-	private function sanitizeUtf8(string $value): string {
-		if ($value === '') {
-			return $value;
-		}
-
-		if (function_exists('mb_scrub') === true) {
-			// The mb_scrub() call returns string, so no is_string() re-check.
-			return mb_scrub($value, 'UTF-8');
-		}
-
-		$converted = @iconv('UTF-8', 'UTF-8//IGNORE', $value);
-
-		if ($converted === false) {
-			return $value;
-		}
-
-		return $converted;
-	}//end sanitizeUtf8()
 
 	/**
 	 * Populate the disambiguating object-context columns on a relation.

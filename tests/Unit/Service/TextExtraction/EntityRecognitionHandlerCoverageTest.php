@@ -156,6 +156,7 @@ class EntityRecognitionHandlerCoverageTest extends TestCase {
 			'convertApiResultsToEntities' => ['analyzeMapping', 'entities'],
 			'mapToPresidioEntityTypes' => ['analyzeMapping', 'mapToPresidioEntityTypes'],
 			'mapFromPresidioEntityType' => ['analyzeMapping', 'typeFromBackend'],
+			'findOrCreateEntity' => ['entityStore', 'findOrCreate'],
 		];
 		if (isset($moved[$methodName]) === true) {
 			$holder = new ReflectionProperty(EntityRecognitionHandler::class, $moved[$methodName][0]);
