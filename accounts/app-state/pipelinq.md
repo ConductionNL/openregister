@@ -507,3 +507,7 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - Goal 1: main green, no conflicting PRs (5487/5486 clean).
 - Goal 4: pipelinq#5491 (feature/refactor-pipelinq-ag4-1222 -> feature/refactoring, non-draft): MirroredCallReader::openCalls split (callOf); Calls tests 54 OK, mutation caught, phpcs/phpmd/psalm clean.
 - Left: run the gate-122 ratchet for the remaining units; coverage scenarios as listed by cc-1/cb-7.
+
+## 2026-12-22T12:54:42Z ag-5 (sonnet, app-pipelinq) goal 1 + goal 4
+- Goal 1: main CI pending, no conflicting PRs. Goal 4: pipelinq#5493 (feature/refactor-pipelinq-ag5-1222 -> feature/refactoring, non-draft): PartyRelationshipReader::fromEitherSide, RelevanceScorer::fieldsFor, SegmentQueryCompiler::leaf split; 509 unit tests OK, mutation caught, ratchet 0 findings.
+- Left (lizard): WebChatService::send/start, ZgwApiClient::send/translateTransportError, MailTransportService::loadOne/loadDefaultTransport/sendOneDelivery, AcClient::buildScopeMap, SitemapWatchReader::collect. updateLead/updateTicket params are MCP tool args: leave.
