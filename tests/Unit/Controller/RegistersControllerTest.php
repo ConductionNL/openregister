@@ -387,6 +387,24 @@ class RegistersControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 	}
 
+	/**
+	 * A register update whose languages hold an invalid code is refused with 400 and stores nothing.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-validate-language-codes
+	 * @e2e register-i18n::validate-language-codes
+	 *
+	 * @return void
+	 */
+	public function testUpdateRejectsInvalidLanguageCode(): void {
+		$this->request->method('getParams')->willReturn(['languages' => ['nl', 'invalid!!']]);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(400, $result->getStatus());
+		$this->assertSame('Invalid language code: invalid!!', $result->getData()['error']);
+	}
+
 	public function testUpdateRemovesImmutableFields(): void {
 		$register = $this->createRealRegister(1, 'Updated');
 
