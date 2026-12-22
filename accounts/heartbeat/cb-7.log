@@ -68,3 +68,4 @@
 2026-12-22T00:05:49Z cb-7 end portal-boards-conduction-1220 merged main into 6 conflicting portaliq PRs (READY), #4829 withdrawn
 - 2026-12-22T00:05:49Z cb-7 run-end 46m reason:other: all priority-1 lanes wait on Ruben/laptop; this lane's conflicts cleared; state-branch fetch hung 6 min (full fetch, --depth 50 works) lanes:portal-boards-conduction-1220
 2026-12-22T00:19:35Z cb-7 start
+2026-12-22T00:54:31Z cb-7 end app-dossiq green:yes scenarios:n/a perf:0 sig:10 units (#10222), 2 conflicting PRs unblocked
