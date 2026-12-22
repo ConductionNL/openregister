@@ -304,4 +304,27 @@ class FlowTokenSemanticsEndToEndTest extends TestCase {
 		$origins = array_count_values(array_column($dispatcher->received['after'], 'origin'));
 		$this->assertSame(['source' => 3, 'register' => 2], $origins);
 	}//end testAnEdgeLabelNamesTheBranchAndBranchFieldRecordsIt()
+	/**
+	 * Every fanned-out item reaches a per-item step after a merge exactly once,
+	 * under either merge rule, so a sub-flow behind it starts one child per item.
+	 *
+	 * @return void
+	 */
+	public function testAFanOutBehindAMergeReachesTheNextStepOncePerItem(): void {
+		foreach ([FlowMergeNodes::MERGE_EACH, FlowMergeNodes::MERGE_ALL] as $rule) {
+			$dispatcher = $this->dispatcher();
+			$flow = $this->forkFlow(
+				meet: ['id' => 'together', 'type' => 'passthrough', 'merge' => $rule],
+				tail: [['id' => 'child', 'type' => 'passthrough']]
+			);
+
+			$status = $this->runStored(flow: $flow, dispatcher: $dispatcher, items: [['n' => 1]]);
+
+			$keys = array_map(static fn (array $json): string => $json['side'] . '-' . $json['k'], $dispatcher->received['child']);
+			$this->assertSame(FlowRun::STATUS_COMPLETED, $status, $rule);
+			sort($keys);
+			$this->assertSame(['long-a', 'long-b', 'short-a', 'short-b', 'short-c'], $keys, $rule . ': every item once, none twice');
+			$this->assertSame([], $this->storedMarking(), $rule . ': no token is left behind');
+		}
+	}//end testAFanOutBehindAMergeReachesTheNextStepOncePerItem()
 }//end class
