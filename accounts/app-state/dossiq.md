@@ -1036,3 +1036,6 @@
 - WITHDRAWN dossiq#10251 (duplicate of #10246, SubstitutionService::create).
 - TRAP: risky-by-coverage-metadata only shows with a coverage driver: run with XDEBUG_MODE=coverage --coverage-text=/dev/null, --no-coverage hides it.
 - TRAP: a vendor/ symlinked from another checkout autoloads THAT checkout's lib (autoload_psr4 baseDir). Copy vendor and run composer dump-autoload per worktree. --prefer-source vendor is 9 GB.
+- 2026-12-22T10:02:37Z cc-8: dossiq#10252 grew to 4 units: + CaseSharingService::createTokenShare 8->1, CaseRebindService::rebind 8->1, TermService::recordEvent 10->1 (18 lib calls; tests read the array back via new tests/Support/TermEventArgs::list()/starting(), so mocks keep their positional asserts). Full suite identical to clean feature/refactoring (24,267 tests, same 23 failures).
+- TIP: ~/tools/named2array.py-style rewrite (named args -> ['k' => v]) with MIN_ARGS/FIRST_KEY filters, because method names like rebind/ask/record exist on several classes. ask() (AanvullingsverzoekService, 9) shares its param names with InformationRequestService::ask: rewrite by hand per file.
+- Left (>4 params): AanvullingsverzoekService::ask 9, CaseTimeline::record 7 (29 sites), BerichtenboxService::sendMessage 7 (107 test refs), InformationRequestService::ask 7.
