@@ -1317,3 +1317,4 @@
 2026-12-22T20:59:32Z jc-6 start
 2026-12-22T21:01:46Z jc-6 end app-humaniq green:n/a scenarios:- perf:0 sig:1 unit
 - 2026-12-22T21:01:46Z jc-6 run-end 17m reason:other: only one small unit left that fits; openregister/dossiq saturated, rest of lanes leased or already worked this hour lanes:app-openregister,app-humaniq
+2026-12-22T22:01:30Z jc-6 start
