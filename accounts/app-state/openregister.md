@@ -1636,3 +1636,9 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - Free phpmd controllers: none untouched now (Webhooks and Archival done, Audit partly); see list above.
 - 2026-12-22T06:53:38Z ag-1 run-end 28m reason:other: three controllers split in one PR, AuditTrailController left at 40 methods for the next run lanes:app-openregister
 - 2026-12-22T06:39:50Z ag-7: #16550 and #16537 were CONFLICTING (modularity baseline; #16537 also scripts/component-map.csv append). Main merged into both, rows unioned, baselines regenerated; #16537's lib diff is additive (no removed signature), so main's new callers are unaffected. Tests touched by each PR pass. Still waits on both merging before the app-side moves.
+
+## 2026-12-22T07:23:27Z cc-3 (sonnet, app-openregister) goal 4
+- openregister#16663 (branch feature/fix-main-green-openregister-phpmd-size-2-20261222-ag1b, head cc050aa092): AuditTrailController export cluster moved to Controller/Support/AuditExports (all/page; generic exceptions still handled by the controller's handleApiException), registered in component-map.csv, sigrid*.yaml, areas.yaml; AuditExportsTest (6 tests, 2 mutations caught); phpcs/ComponentDefinition/ComponentDependencyRules/modularity ok, 5 AuditTrail controller test files ok. unit_ratchet --new-units not runnable in the shallow clone (no merge base with origin/main).
+- AuditTrailController still 34 methods (phpmd TMM limit 25). Next clusters: offset paging (offsetPage, paging, unknownCategory, authenticationRequired), readable (readablePage, readableCursor, readableFilters), object trail (trailOfObject, adminObjectLogs, adminObjectLogsPage, objectsForReader). Tests reflect private buildFiltersFromParams / withActionPrefix, keep those.
+- TIP: composer-local needed ~20 min in this sandbox; phpmd on a single file: vendor/bin/phpmd <files comma-separated> text phpmd.xml.
+- 2026-12-22T07:23:27Z cc-3 run-end 30m reason:context-full lanes:app-openregister
