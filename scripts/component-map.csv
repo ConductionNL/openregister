@@ -1992,7 +1992,11 @@ Search/Controller/ReportsController.php,106,Search,Search,Search/Controller/Repo
 Search/Controller/ReportTemplateController.php,80,Search,Search,Search/Controller/ReportTemplateController.php,0,,Search
 Search/Controller/Support/ReportGenerationFailures.php,30,Search,Search,Search/Controller/Support/ReportGenerationFailures.php,0,,Search
 Search/Controller/SearchController.php,90,Search,Search,Search/Controller/SearchController.php,0,,Search
+Search/Controller/Support/ViewEdits.php,53,Search,Search,Search/Controller/Support/ViewEdits.php,0,,Search
+Search/Controller/Support/ViewPaging.php,30,Search,Search,Search/Controller/Support/ViewPaging.php,0,,Search
 Search/Controller/Support/ViewPatch.php,49,Search,Search,Search/Controller/Support/ViewPatch.php,0,,Search
+Search/Controller/Support/ViewResponses.php,69,Search,Search,Search/Controller/Support/ViewResponses.php,0,,Search
+Search/Controller/Support/ViewWriteChecks.php,67,Search,Search,Search/Controller/Support/ViewWriteChecks.php,0,,Search
 Search/Controller/ViewsController.php,472,Search,Search,Search/Controller/ViewsController.php,0,,Search
 Search/Db/View.php,159,Search,Search,Search/Db/View.php,0,170,Search
 Search/Db/ViewMapper.php,156,Search,Search,Search/Db/ViewMapper.php,0,183,Search
@@ -6577,8 +6581,6 @@ Service/Import/BaseSchemaWriter.php,,Service,,,,,Configuration
 Service/Import/BaseImportJobRecord.php,,Service,,,,,Configuration
 Search/Controller/Support/DashboardAnswers.php,,Search,,,,,Search
 Controller/FlowTransferController.php,,Controller,,,,,Processes
-Listener/MappingUserFunctionsListener.php,,Listener,,,,,Integrations
-Service/MappingUserResolver.php,,Service,,,,,Integrations
 AppHost/Service/AppHostFeatureToggles.php,,AppHost,,,,,Integrations
 AppHost/Service/AppHostOverwrittenKeys.php,,AppHost,,,,,Integrations
 Service/Flow/FlowHopEntry.php,,Service,,,,,Processes
@@ -6597,3 +6599,13 @@ Db/FlowRun/FlowRunSampledJson.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunTerminalPlaceItems.php,,Db,,,,,Processes
 Repair/PerArrivalMergePin.php,,Repair,,,,,Processes
 Repair/PinPerArrivalMerges.php,,Repair,,,,,Processes
+Db/MagicMapper/MagicTombstoneReuse.php,,Db,,,,,Core
+Service/Lifecycle/LifecycleTransientInputs.php,,Service,,,,,Processes
+Event/ObjectNoteChangedEvent.php,,Event,,,,,Kernel
+Files/Service/NoteChangeAnnouncing.php,,Files,,,,,Files
+Files/Service/NoteSourceVersions.php,,Files,,,,,Files
+Files/Service/NoteSyncGuard.php,,Files,,,,,Files
+Files/Service/NoteSyncOrder.php,,Files,,,,,Files
+Files/Service/NoteSyncing.php,,Files,,,,,Files
+Listener/NoteTriggerFiring.php,,Listener,,,,,Processes
+Notifications/Controller/Support/NoteSourceLinking.php,,Notifications,,,,,Notifications
