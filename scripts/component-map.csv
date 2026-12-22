@@ -2834,6 +2834,8 @@ Service/Flow/Timer/FlowTimerSweep.php,84,Service,Flows,Flows/Service/Flow/Timer/
 Service/Flow/Timer/ServiceHours.php,175,Service,Flows,Flows/Service/Flow/Timer/ServiceHours.php,0,,Processes
 Service/Flow/Timer/ServiceHoursClock.php,103,Service,Flows,Flows/Service/Flow/Timer/ServiceHoursClock.php,0,,Processes
 Service/Flow/Timer/SlaCalculator.php,248,Service,Flows,Flows/Service/Flow/Timer/SlaCalculator.php,7,86,Processes
+Service/Flow/Timer/SlaCalculatorParts.php,,Service,,,,,Processes
+Service/Flow/Timer/SlaDayWalk.php,,Service,,,,,Processes
 Service/Flow/Timer/SlaDeclaration.php,53,Service,Flows,Flows/Service/Flow/Timer/SlaDeclaration.php,0,,Processes
 Service/Flow/Timer/TermDiagnostic.php,92,Service,Flows,Flows/Service/Flow/Timer/TermDiagnostic.php,0,,Processes
 Service/Flow/Timer/WalkCollector.php,40,Service,Flows,Flows/Service/Flow/Timer/WalkCollector.php,0,,Processes
