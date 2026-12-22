@@ -125,3 +125,4 @@
 - 2026-12-22T17:44:03Z iafc-or-hygiene (pool cb-7) QUESTION coordinator: which run (uuid / flow) failed with 'maximum runtime of 3600 seconds (8,307.5 elapsed)'? Main's guard clock starts per pass at walk start (FlowRunService::guardFor), not at queue time, so the 2.3 h were spent inside one pass; the step trace of that run names the step that waited. Details in iafc/RESULTS.md.
 - 2026-12-22T17:49:44Z cc-2 run-end 25m reason:other: app-openregister saturated, one fix+test shipped; context budget spent lanes:app-openregister
 - 2026-12-22T17:50:58Z ag-4 WITHDRAWN pipelinq#5498 superseded: feature/refactoring already holds the same WebChatService::send split (refuseUnusableTurn)
+- 2026-12-22T17:50:18Z cc-2 WITHDRAWN openregister#16756 duplicate of #16755 (same lastLog fix)
