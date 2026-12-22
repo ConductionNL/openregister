@@ -3394,9 +3394,17 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/OwnerGroupWriter[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/OwnershipBulkReassigner[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/OwnershipCaller[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/OwnershipCascade[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/OwnershipCascader[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/OwnershipChildReader[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/OwnershipFamilyRights[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/OwnershipGuards[.]php$'
         - type: directory
@@ -3406,9 +3414,13 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/OwnershipLog[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/OwnershipPreviousOwnerNotice[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/OwnershipReassignment[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/OwnershipSources[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/OwnershipTransferLink[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/OwnershipVerdicts[.]php$'
         - type: directory
