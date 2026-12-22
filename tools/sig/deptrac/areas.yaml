@@ -4420,7 +4420,7 @@ deptrac:
         - type: directory
           value: 'lib/Mcp/BuiltIn/FlowToolServices[.]php$'
         - type: directory
-          value: 'lib/Repair/(AdoptTransitionEventSlugContract|BackfillFlowSemanticVersions|BackfillFlowTriggerIndex|BackfillFlowVersions|BackfillTaskSubjectLocation|CheckFlowTimerInvariants|FillCalendarTimeZones|FlowNodeTypeRewrite|FlowTimerRegisterPathInterface|FlowVersionBackfillTally|FlowVersionNumbering|FlowVersionOneBackfill|MigrateApprovalChainsToTasks|MigrateRenamedFlowNodeTypes|PerformerField|PerformerTyping|PhantomFlowPurgeRun|PurgePhantomMigratedFlows|ReportReferenceLoopSchemas|ReportUnpublishedSchedules|SeedCaseFixtures|SeedFlowRunTriggerSubject|SeedTaskFixtures|TaskSubjectLocationBackfill|TypePerformerReferences)[.]php$'
+          value: 'lib/Repair/(AdoptTransitionEventSlugContract|BackfillFlowSemanticVersions|BackfillFlowTriggerIndex|BackfillFlowVersions|BackfillTaskSubjectLocation|CheckFlowTimerInvariants|FillCalendarTimeZones|FlowNodeTypeRewrite|FlowTimerRegisterPathInterface|FlowVersionBackfillTally|FlowVersionNumbering|FlowVersionOneBackfill|MigrateApprovalChainsToTasks|MigrateRenamedFlowNodeTypes|PerArrivalMergePin|PerformerField|PerformerTyping|PhantomFlowPurgeRun|PinPerArrivalMerges|PurgePhantomMigratedFlows|ReportReferenceLoopSchemas|ReportUnpublishedSchedules|SeedCaseFixtures|SeedFlowRunTriggerSubject|SeedTaskFixtures|TaskSubjectLocationBackfill|TypePerformerReferences)[.]php$'
         - type: directory
           value: 'lib/Repair/Support/ApprovalMigrationCheck[.]php$'
         - type: directory
@@ -6608,6 +6608,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/CredentialControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/CredentialCreation[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/CredentialDeletion[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialListing[.]php$'
@@ -6633,6 +6635,8 @@ deptrac:
           value: 'lib/Controller/Support/CredentialTokens[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialUpdateTarget[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CredentialUpdateWrite[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialVault[.]php$'
         - type: directory
@@ -7106,13 +7110,13 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/NoteExternalId[.]php$'
         - type: directory
-          value: 'lib/Files/Service/NoteSyncFields[.]php$'
-        - type: directory
           value: 'lib/Files/Service/NoteLockService[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteReplies[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteService[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NoteSyncFields[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteTimeline[.]php$'
         - type: directory
@@ -7802,7 +7806,11 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/Vectorization/Handlers/VectorChunkPosition[.]php$'
         - type: directory
+          value: 'lib/Search/Service/Vectorization/Handlers/VectorCosineRanking[.]php$'
+        - type: directory
           value: 'lib/Search/Service/Vectorization/Handlers/VectorEmbeddingHandlers[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Vectorization/Handlers/VectorKnnSearch[.]php$'
         - type: directory
           value: 'lib/Search/Service/Vectorization/Handlers/VectorPayload[.]php$'
         - type: directory
@@ -7953,6 +7961,12 @@ deptrac:
           value: 'lib/Notifications/Controller/Support/TimelineEntriesDomain[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/TimelineEntriesVisibility[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/TimelineEntryListing[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/TimelineEntrySearchRequest[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/TimelineEntryUpdate[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/WebPushControllerServices[.]php$'
         - type: directory
