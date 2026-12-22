@@ -2024,3 +2024,4 @@
 2026-12-22T05:05:42Z cb-5 start
 2026-12-22T05:07:23Z cb-5 end app-learniq green:yes scenarios:none perf:0 sig:0
 - 2026-12-22T05:07:23Z cb-5 run-end 17m reason:other: app-learniq has no unit-testable gaps and its coverage/perf goals need a live stack that no prior owner could build; no other free lane fits lanes:app-learniq
+2026-12-22T05:12:03Z cb-6 start
