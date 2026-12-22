@@ -102,3 +102,5 @@
 2026-12-22T07:48:07Z cc-8 end perf-dialogs-alias-1222 library-side fix nextcloud-vue#3644 covers all 17 apps, -272 KB on launchpad (helper apps already one copy)
 - 2026-12-22T07:48:21Z cc-8 run-end 21m(sandbox clock) reason:context-full lanes:launchpad-budget-red-1219(no bisect: #4573 only on feature/performance, waits on promotion #4606),coordinator(release window done, health unchanged),perf-dialogs-alias-1222(nextcloud-vue#3644 non-draft)
 2026-12-22T08:28:32Z cc-8 start
+2026-12-22T08:55:20Z cc-8 end iafc-or-hygiene openregister#16671 G3 orphan trigger rows swept on repair
+- 2026-12-22T08:55:20Z cc-8 run-end 30m reason:other: G3 done as openregister#16671; next lane item (finding 37) is a contract change across NoteService and 3 listeners that cannot reach a tested push in the ~12 min left lanes:widget-chrome-1218(waiting refreshed),iafc-or-hygiene(#16671)
