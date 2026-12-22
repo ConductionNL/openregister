@@ -318,6 +318,30 @@ class ObjectWriteNodeSyncTest extends TestCase {
 		self::assertSame('created', $out[0]['json']['_write']['outcome']);
 	}//end testSimulateSkipsValidationWhenTheRealSaveWouldNot()
 
+	public function testSimulateValidatesADraftWithItsRequiredFieldsExcusedAsTheRealSaveDoes(): void {
+		$excusals = [];
+		$validator = $this->createMock(ValidateObjectInterface::class);
+		$validator->method('validateObject')->willReturnCallback(function (array $object, $schema = null, $schemaObject = null, array $notSupplied = []) use (&$excusals): ValidationResult {
+			$excusals[] = $notSupplied;
+			$result = $this->createMock(ValidationResult::class);
+			$result->method('isValid')->willReturn(true);
+			return $result;
+		});
+		$this->validator = $validator;
+		$this->schema->setHardValidation(false);
+		$this->schema->setRequired(['title']);
+		$items = [
+			FlowItems::item(json: ['key' => 'AQ-1', 'title' => '', 'status' => 'draft']),
+			FlowItems::item(json: ['key' => 'AQ-2', 'title' => 'Final', 'status' => 'published']),
+		];
+		$config = $this->config(['fields' => ['sourceId' => '{{key}}', 'title' => '{{title}}', '@self' => ['status' => '{{status}}']]]);
+
+		$out = $this->node()->simulate(new FlowNodeCall(items: $items, config: $config, context: ['runAs' => 'alice']));
+
+		self::assertSame([['title' => 'draft']], $excusals, 'only the draft is validated, with required excused');
+		self::assertSame(['created', 'created'], [$out[0]['json']['_write']['outcome'], $out[1]['json']['_write']['outcome']]);
+	}//end testSimulateValidatesADraftWithItsRequiredFieldsExcusedAsTheRealSaveDoes()
+
 	public function testSimulateRefusesACreateInAStateANewObjectMayNotStartIn(): void {
 		$this->schema->setConfiguration(['x-openregister-lifecycle' => ['field' => 'status', 'initial' => 'open', 'createStates' => ['draft']]]);
 		$this->table = ['u-1' => ['sourceId' => 'AQ-1', 'status' => 'open']];

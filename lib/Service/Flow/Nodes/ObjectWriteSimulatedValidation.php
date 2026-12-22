@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 use RuntimeException;
 
@@ -68,7 +69,8 @@ final class ObjectWriteSimulatedValidation {
 			return;
 		}
 
-		$result = $this->validator->validateObject(object: $this->wouldSave(plan: $plan, item: $item), schema: $plan->schema);
+		$object = $this->wouldSave(plan: $plan, item: $item);
+		$result  = $this->validator->validateObject(object: $object, schema: $plan->schema, notSupplied: $this->excused(plan: $plan, item: $item));
 		if ($result->isValid() === false) {
 			throw new RuntimeException($this->validator->generateErrorMessage(result: $result));
 		}
@@ -135,18 +137,42 @@ final class ObjectWriteSimulatedValidation {
 			return null;
 		}
 
-		$lifecycle = (($plan->schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? []);
-		if (is_array($lifecycle) === false) {
-			return null;
-		}
-
-		$initial = ($lifecycle['initial'] ?? null);
-		if (is_string($initial) === false || $initial === '' || str_starts_with($initial, '@ref.') === true) {
+		$lifecycle = $this->lifecycleOf(plan: $plan);
+		if ($this->hasStaticInitial(lifecycle: $lifecycle) === false) {
 			return null;
 		}
 
 		return $lifecycle;
 	}//end startRules()
+
+	/**
+	 * The schema's `x-openregister-lifecycle` block, or an empty one.
+	 *
+	 * @param ObjectWritePlan $plan The step's resolved plan.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function lifecycleOf(ObjectWritePlan $plan): array {
+		$lifecycle = (($plan->schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? []);
+		if (is_array($lifecycle) === false) {
+			return [];
+		}
+
+		return $lifecycle;
+	}//end lifecycleOf()
+
+	/**
+	 * Whether a lifecycle declares a static `initial` state, not one resolved from a related object.
+	 *
+	 * @param array<string, mixed> $lifecycle The `x-openregister-lifecycle` block.
+	 *
+	 * @return bool
+	 */
+	private function hasStaticInitial(array $lifecycle): bool {
+		$initial = ($lifecycle['initial'] ?? null);
+
+		return is_string($initial) === true && $initial !== '' && str_starts_with($initial, '@ref.') === false;
+	}//end hasStaticInitial()
 
 	/**
 	 * The states a create may start in besides the initial one: the string entries of `createStates`.
@@ -170,13 +196,64 @@ final class ObjectWriteSimulatedValidation {
 	 * @param ObjectWritePlan $plan The step's resolved plan.
 	 * @param ObjectWriteItem $item The item.
 	 *
-	 * @return boolean True for a would-create or would-update under hard validation.
+	 * @return boolean True for a would-create or would-update under hard validation, or of a draft.
 	 */
 	private function writes(ObjectWritePlan $plan, ObjectWriteItem $item): bool {
 		$writing = in_array($item->outcome, [FlowWriteOutcomes::CREATED, FlowWriteOutcomes::UPDATED], true);
 
-		return $writing === true && $plan->schema->getHardValidation() === true;
+		return $writing === true && ($plan->schema->getHardValidation() === true || $this->isDraft(plan: $plan, item: $item) === true);
 	}//end writes()
+
+	/**
+	 * Whether the write saves a draft, which the real save validates whatever the hard-validation flag.
+	 *
+	 * The rule of DraftStatusPolicy::isDraftWrite(): the `@self.status` the payload asks
+	 * for, else whether the stored object is a draft.
+	 *
+	 * @param ObjectWritePlan $plan The step's resolved plan.
+	 * @param ObjectWriteItem $item The item.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-simulated-write-is-validated-like-the-real-write-req-fesr-022
+	 */
+	private function isDraft(ObjectWritePlan $plan, ObjectWriteItem $item): bool {
+		$asked = ($this->wouldSave(plan: $plan, item: $item)['@self']['status'] ?? null);
+		if (is_string($asked) === true) {
+			return $asked === ObjectEntity::STATUS_DRAFT;
+		}
+
+		return $item->matched !== null && $item->matched->isDraft() === true;
+	}//end isDraft()
+
+	/**
+	 * The `required` entries the real save excuses: every one of them for a draft, none otherwise.
+	 *
+	 * As DraftStatusPolicy::requiredExcusals(): the schema's list and every property marked required.
+	 *
+	 * @param ObjectWritePlan $plan The step's resolved plan.
+	 * @param ObjectWriteItem $item The item.
+	 *
+	 * @return array<string, string> Property => reason, in the validator's notSupplied shape.
+	 */
+	private function excused(ObjectWritePlan $plan, ObjectWriteItem $item): array {
+		$excused = [];
+		if ($this->isDraft(plan: $plan, item: $item) === false) {
+			return $excused;
+		}
+
+		foreach ($plan->schema->getRequired() as $name) {
+			$excused[(string)$name] = ObjectEntity::STATUS_DRAFT;
+		}
+
+		foreach ($plan->schema->getProperties() as $name => $property) {
+			if (is_array($property) === true && ($property['required'] ?? false) === true) {
+				$excused[(string)$name] = ObjectEntity::STATUS_DRAFT;
+			}
+		}
+
+		return $excused;
+	}//end excused()
 
 	/**
 	 * The data the save would store.

@@ -107,6 +107,9 @@ A simulated create that sets the lifecycle field to a state a new object may not
 declared static `initial`, not one of `createStates`) SHALL likewise be `failed`, with the message the
 real create gives, unless the step imports lifecycle states. A dynamic `initial` is resolved only by the
 real write and is not judged here.
+A simulated draft write (`@self.status: draft`, or an update of a stored draft that does not leave it)
+SHALL be validated whatever the hard-validation flag, with every `required` entry excused, as the real save
+validates a draft.
 
 #### Scenario: a would-create that breaks the schema is a failed item
 
@@ -121,3 +124,10 @@ real write and is not judged here.
 - **WHEN** a dry run would create an object with `status: closed`
 - **THEN** the item is `failed` with `A new object starts in "open"; "closed" cannot be set when it is created.`
 - @e2e exclude engine-internal simulation; PHPUnit ObjectWriteNodeSyncTest::testSimulateRefusesACreateInAStateANewObjectMayNotStartIn
+
+#### Scenario: a would-create draft is validated with its required fields excused
+
+- **GIVEN** a schema without hard validation that requires `title`, and a step that creates a draft without a title
+- **WHEN** a dry run simulates it
+- **THEN** it is validated with `title` excused, and an item that is not a draft is not validated
+- @e2e exclude engine-internal simulation; PHPUnit ObjectWriteNodeSyncTest::testSimulateValidatesADraftWithItsRequiredFieldsExcusedAsTheRealSaveDoes

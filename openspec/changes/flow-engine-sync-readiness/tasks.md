@@ -15,6 +15,7 @@
 - [ ] 1.10 Live check on a scratch stack: a dry run of a synthetic read then upsert flow, then the real run twice (second run all unchanged), then delete one object and run again (re-created, no leftover fields)
 - [x] 1.11 A dry run's simulated create or update is validated like the real save (hard validation only, payload merged over the match unless replace); a refused write is a `failed` item with its reason (REQ-FESR-022, `ObjectWriteSimulatedValidation`)
 - [x] 1.11a A simulated create is refused in a state a new object may not start in (static `initial` and `createStates`; not under `lifecycle: import`; a dynamic initial is left to the real write) (REQ-FESR-022)
+- [x] 1.11b A simulated draft write is validated whatever the hard-validation flag, with `required` excused, as the real save does (REQ-FESR-022)
 - [x] 1.12 object-write `inputs`: transient transition inputs held per object while an update is written, merged into the payload the lifecycle actions read and stripped before the save (REQ-FESR-019, `LifecycleTransientInputs`)
 
 ## WP1b: nodes and triggers
