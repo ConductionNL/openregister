@@ -43,16 +43,6 @@ use Throwable;
 class BreakerRegistry {
 
 	/**
-	 * The app id, for the appconfig thresholds.
-	 */
-	private const APP_ID = 'openregister';
-
-	/**
-	 * The appconfig group the thresholds live in.
-	 */
-	private const CONFIG_GROUP = 'load_shedding';
-
-	/**
 	 * The connection keys the admin connections page declares (ConnectionReporter::KEYS).
 	 *
 	 * Restated here so load shedding (Platform) does not name the reporter
@@ -236,85 +226,15 @@ class BreakerRegistry {
 	}//end breaker()
 
 	/**
-	 * The thresholds, from appconfig with the design defaults as fallback.
-	 *
-	 * A value that cannot be read or is out of range falls back to its default
-	 * and is logged, so a bad setting never takes the breaker out (hydra ADR-102).
+	 * The thresholds the breakers trip and back off by, read from app config.
 	 *
 	 * @return BreakerThresholds The thresholds.
 	 *
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function thresholds(): BreakerThresholds {
-		return new BreakerThresholds(trip: $this->trip(), backoff: $this->backoff(), counts: new BreakerWindow());
+		return (new BreakerThresholdReader(appConfig: $this->appConfig, logger: $this->logger))->thresholds();
 	}//end thresholds()
-
-	/**
-	 * The counts at which a breaker opens, from appconfig with the design defaults as fallback.
-	 *
-	 * @return BreakerTrip The trip counts.
-	 */
-	private function trip(): BreakerTrip {
-		$defaults = new BreakerTrip();
-
-		return new BreakerTrip(
-			minCalls: $this->positiveInt(key: 'breaker_min_calls', default: $defaults->minCalls),
-			minFailures: $this->positiveInt(key: 'breaker_min_failures', default: $defaults->minFailures),
-			failurePercent: $this->boundedInt(key: 'breaker_failure_percent', default: $defaults->failurePercent, min: 1, max: 100),
-		);
-	}//end trip()
-
-	/**
-	 * How long an open breaker waits, from appconfig with the design defaults as fallback.
-	 *
-	 * @return BreakerBackoff The cool-downs.
-	 */
-	private function backoff(): BreakerBackoff {
-		$defaults = new BreakerBackoff();
-
-		return new BreakerBackoff(
-			coolDown: $this->positiveInt(key: 'breaker_cool_down', default: $defaults->coolDown),
-			maxCoolDown: $this->positiveInt(key: 'breaker_max_cool_down', default: $defaults->maxCoolDown),
-		);
-	}//end backoff()
-
-	/**
-	 * A positive integer threshold, or its default.
-	 *
-	 * @param string $key     The appconfig key.
-	 * @param int    $default The default.
-	 *
-	 * @return int The value.
-	 */
-	private function positiveInt(string $key, int $default): int {
-		return $this->boundedInt(key: $key, default: $default, min: 1, max: PHP_INT_MAX);
-	}//end positiveInt()
-
-	/**
-	 * An integer threshold within bounds, or its default with a warning.
-	 *
-	 * @param string $key     The appconfig key.
-	 * @param int    $default The default.
-	 * @param int    $min     The lowest allowed value.
-	 * @param int    $max     The highest allowed value.
-	 *
-	 * @return int The value.
-	 */
-	private function boundedInt(string $key, int $default, int $min, int $max): int {
-		try {
-			$value = $this->appConfig->getValueInt(self::APP_ID, self::CONFIG_GROUP . '_' . $key, $default);
-		} catch (Throwable $e) {
-			$this->logger->warning(sprintf('[BreakerRegistry] %s unreadable, using default %d: %s', $key, $default, $e->getMessage()));
-			return $default;
-		}
-
-		if ($value < $min || $value > $max) {
-			$this->logger->warning(sprintf('[BreakerRegistry] %s=%d out of range, using default %d', $key, $value, $default));
-			return $default;
-		}
-
-		return $value;
-	}//end boundedInt()
 
 	/**
 	 * The breaker state store: the distributed memcache, else a local one.
