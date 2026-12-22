@@ -4,3 +4,4 @@
 - [x] 2. `FlowTriggerFilter` matches `ignoreWritesFrom` by uuid or by slug through the holder flow (finding 43), with tests.
 - [x] 3. `check-migration-version-bump.php` defaults to `origin/main` (finding 48).
 - [x] 4. A webhook trigger on a disabled flow may leave `runAs` empty, as a schedule trigger may (`TriggerWhileDisabledInterface`); enabling validates in full (Group A item 2, F4), with tests.
+- [x] 5. The trigger-index repair sweeps trigger rows whose flow no longer exists (`FlowTriggerMapper::deleteOrphaned`), so a deleted flow no longer keeps an event subscription (iafc-or-hygiene Group G item 3), with tests.

@@ -44,3 +44,17 @@ A webhook trigger on a disabled flow SHALL be accepted with an empty `runAs`; ev
 - **GIVEN** that imported flow
 - **WHEN** an administrator enables it without naming `runAs`
 - **THEN** the save is refused with the message that the trigger must carry a `runAs`
+
+### Requirement: A deleted flow keeps no trigger subscription
+
+The trigger-index repair SHALL remove every trigger row whose flow no longer exists, before it derives the rows of the remaining flows, and SHALL leave the rows of every existing flow untouched. A failing sweep SHALL be reported and SHALL NOT stop the derivation.
+
+#### Scenario: Rows of a deleted flow are swept on repair
+- **GIVEN** trigger rows for a flow uuid that has no flow row
+- **WHEN** `occ maintenance:repair` runs
+- **THEN** those rows are removed and the output reports how many
+
+#### Scenario: Live flows keep their rows
+- **GIVEN** trigger rows of flows that exist
+- **WHEN** the sweep runs
+- **THEN** only rows whose `flow_uuid` is not in the flows table are deleted

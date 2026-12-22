@@ -19,6 +19,7 @@ Work package 16 of `integrations-as-flow-configuration` (integriq), Group A: bug
 2. `FlowTriggerFilter` resolves each `ignoreWritesFrom` entry the way a step reference is resolved: a uuid as it is, a slug in the organisation and app of the flow that holds the trigger (`FlowLocator::resolveFlowReference`). A uuid match needs no lookup.
 3. A webhook trigger on a disabled flow is validated like a schedule trigger: an empty `runAs` is accepted, every other check still runs, and enabling the flow validates in full. The webhook endpoint answers only for an enabled flow, so nothing fires without an identity. Both triggers share `TriggerWhileDisabledInterface`.
 4. The migration-version check defaults to `origin/main`.
+5. The trigger-index repair first deletes trigger rows whose flow no longer exists (`FlowTriggerMapper::deleteOrphaned`). A flow removed before `FlowService::delete()` forgot its rows kept its subscription, so every matching event named a flow nobody could load (88 `object.created` runs queued for one deleted flow).
 
 ## Out of scope
 

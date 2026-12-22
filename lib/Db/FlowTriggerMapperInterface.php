@@ -98,4 +98,12 @@ interface FlowTriggerMapperInterface {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-cutover-from-trigger-columns-to-trigger-nodes-must-be-proven-per-flow
 	 */
 	public function representedFlowUuids(): array;
+	/**
+	 * Delete trigger rows whose flow no longer exists.
+	 *
+	 * @return int The number of orphaned rows removed.
+	 *
+	 * @spec openspec/changes/flow-import-hygiene/specs/flow-import-hygiene/spec.md#requirement-a-deleted-flow-keeps-no-trigger-subscription
+	 */
+	public function deleteOrphaned(): int;
 }//end interface
