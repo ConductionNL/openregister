@@ -175,7 +175,7 @@ Each register MUST define an ordered fallback chain for language resolution. Whe
 - **WHEN** the system validates the language array
 - **THEN** each language code MUST conform to BCP 47 / RFC 5646 pattern (`/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*$/`)
 - **AND** invalid codes SHALL be rejected with a `400 Bad Request` response
-- @e2e exclude register update refusal with no screen of its own; asserted by phpunit:Controller\RegistersControllerTest::testUpdateRejectsInvalidLanguageCode and phpunit:Db\Register\RegisterLanguagesTest
+- @e2e exclude register update refusal with no screen of its own; asserted by phpunit:Controller\RegistersControllerTest::testUpdateRejectsInvalidLanguageCode, phpunit:Controller\RegistersControllerTest::testCreateRejectsInvalidLanguageCode and phpunit:Db\Register\RegisterLanguagesTest
 
 ### Requirement: Nextcloud IL10N integration MUST translate app UI independently from object content
 
