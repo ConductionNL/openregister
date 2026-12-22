@@ -31106,3 +31106,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-22T10:45:19Z iafc-notes-adopt-truncated (pool ag-8) READY integriq#5027 once openregister#16686 is merged (package uses the new adoptText step key; an older OR refuses it)
 - 2026-12-22T10:45:42Z iafc-notes-adopt-truncated (pool ag-8) READY integriq#5027 (openregister#16686 merged 10:34Z, so the adoptText key is on main)
 - 2026-12-22T10:46:44Z or-schema-sources-l8 (pool cc-7) NOTE openregister#16687 head is now 373a4a40 (sigrid.components.yaml places ExternalSchemaFetcher in Core; read() split for the unit ratchet; modularity + unit --new-units pass locally)
+- 2026-12-22T10:49:21Z portal-signed-in-load-1222 (pool cc-7) NOTE portaliq#4903 MERGED (no CSP-blocked cloud/user call; needs a portaliq release + deploy to show on mijn.conduction.nl). Task 1 (6 s blank) and the signed-out status.php caller remain.
