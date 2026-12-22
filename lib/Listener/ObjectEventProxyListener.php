@@ -486,10 +486,10 @@ final class ObjectEventProxyListener implements IEventListener {
 	 */
 	private function declaredTokens(bool $isSchema): array {
 		if ($isSchema === true) {
-			return ObjectEventSubscription::declaredSchemaTokens();
+			return ObjectEventSubscription::declaredTokens(field: 'schemas');
 		}
 
-		return ObjectEventSubscription::declaredRegisterTokens();
+		return ObjectEventSubscription::declaredTokens(field: 'registers');
 	}//end declaredTokens()
 
 	/**
