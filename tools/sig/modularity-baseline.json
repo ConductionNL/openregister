@@ -546,6 +546,7 @@
   "lib/Kernel/Contracts/Core/ObjectTrailReaderInterface.php",
   "lib/Kernel/Contracts/Core/ObjectUnreadMarkerInterface.php",
   "lib/Kernel/Contracts/Core/ObjectWatchMarkersInterface.php",
+  "lib/Kernel/Contracts/Core/ObjectWriteValidationInterface.php",
   "lib/Kernel/Contracts/Core/ObjectWriterInterface.php",
   "lib/Kernel/Contracts/Core/PartyParentInterface.php",
   "lib/Kernel/Contracts/Core/PersonalStateSectionInterface.php",
@@ -590,6 +591,7 @@
   "lib/Kernel/Contracts/Core/SchemaAuthorizationRulesInterface.php",
   "lib/Kernel/Contracts/Core/SchemaCacheHandlerInterface.php",
   "lib/Kernel/Contracts/Core/SchemaChangeReportingControllerInterface.php",
+  "lib/Kernel/Contracts/Core/SchemaCheck.php",
   "lib/Kernel/Contracts/Core/SchemaDeclarationChecksInterface.php",
   "lib/Kernel/Contracts/Core/SchemaEvolutionInterface.php",
   "lib/Kernel/Contracts/Core/SchemaFormDependentsInterface.php",
@@ -1310,7 +1312,7 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17777,
+  "Core": 17793,
   "Files": 264,
   "Integrations": 2065,
   "Kernel": 14207,
@@ -2116,6 +2118,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 16952,
- "total_loc": 585739,
+ "total_loc": 585920,
  "violation_degree": 0.0018
 }
