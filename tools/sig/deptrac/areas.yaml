@@ -668,6 +668,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/RecordImportControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/RecordImportInput[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/RecordImportOutcome[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RecordImportReading[.]php$'
@@ -1129,6 +1131,14 @@ deptrac:
           value: 'lib/Db/MagicMapper/MagicTableIndexRun[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableIndexer[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicIndexDescriber[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicIndexDropper[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicPlainIndexes[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicPostgresIndexes[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableIndexesInterface[.]php$'
         - type: directory
@@ -1928,9 +1938,15 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/CascadeChild[.]php$'
         - type: directory
+          value: 'lib/Service/Object/CascadeChildren[.]php$'
+        - type: directory
           value: 'lib/Service/Object/CascadeDeleteOrigin[.]php$'
         - type: directory
           value: 'lib/Service/Object/CascadeProperty[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/CascadeScope[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/CascadeShapes[.]php$'
         - type: directory
           value: 'lib/Service/Object/CascadeTarget[.]php$'
         - type: directory
@@ -1971,6 +1987,8 @@ deptrac:
           value: 'lib/Service/Object/DeleteObject[.]php$'
         - type: directory
           value: 'lib/Service/Object/DeleteRowRules[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/DeletedObjectCaches[.]php$'
         - type: directory
           value: 'lib/Service/Object/DeletionAttribution[.]php$'
         - type: directory
@@ -2069,6 +2087,8 @@ deptrac:
           value: 'lib/Service/Object/ExtendTargetReads[.]php$'
         - type: directory
           value: 'lib/Service/Object/ExtendedFieldCheck[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/ExternalObjectDelete[.]php$'
         - type: directory
           value: 'lib/Service/Object/FacetBucketSum[.]php$'
         - type: directory
@@ -2242,6 +2262,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/ObjectReadersInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Object/ObjectRemoval[.]php$'
+        - type: directory
           value: 'lib/Service/Object/ObjectSaveCheck[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectSaveChecks[.]php$'
@@ -2261,6 +2283,8 @@ deptrac:
           value: 'lib/Service/Object/ObjectSlugChangeSet[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectSlugFillPlan[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/ObjectSoftRemoval[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectSourceBinding[.]php$'
         - type: directory
@@ -4048,6 +4072,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/FlowNodeRunMappers[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/FlowNodeSubjectGate[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/FlowNodeTypes[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FlowRunAccess[.]php$'
@@ -4115,6 +4141,8 @@ deptrac:
           value: 'lib/Controller/Support/PortalTaskPlatform[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RuleReplayRequest[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/RuleRequestParams[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RulesControllerServices[.]php$'
         - type: directory
@@ -5180,6 +5208,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/FederatedConfigControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/GitHubFailureResponses[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/GitHubIssueDraft[.]php$'
         - type: directory
           value: 'lib/Controller/Support/GitHubIssueListing[.]php$'
@@ -5683,6 +5713,8 @@ deptrac:
           value: 'lib/Service/Import/InstanceSetLoader[.]php$'
         - type: directory
           value: 'lib/Service/Import/InstanceSetSerialiser[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/InstanceSetUnlistedObjects[.]php$'
         - type: directory
           value: 'lib/Service/Import/JsonImportRows[.]php$'
         - type: directory
@@ -6457,6 +6489,8 @@ deptrac:
           value: 'lib/Controller/Support/PhotoLinksControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PollLinksControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/RelationTimeline[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RelationTypeLookup[.]php$'
         - type: directory
@@ -7420,6 +7454,8 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/Aggregation/AggregateChartData[.]php$'
         - type: directory
+          value: 'lib/Search/Service/Aggregation/AggregateHaving[.]php$'
+        - type: directory
           value: 'lib/Search/Service/Aggregation/AggregateReportEnvelope[.]php$'
         - type: directory
           value: 'lib/Search/Service/Aggregation/AggregateReportPeriods[.]php$'
@@ -7497,6 +7533,10 @@ deptrac:
           value: 'lib/Search/Service/Vectorization/VectorEmbeddingGenerationInterface[.]php$'
         - type: directory
           value: 'lib/Search/Service/Vectorization/VectorEmbeddings[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Vectorization/VectorEmbeddingRuns[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Vectorization/VectorModelMismatch[.]php$'
         - type: directory
           value: 'lib/Search/Service/Vectorization/VectorEmbeddingsInterface[.]php$'
         - type: directory
@@ -8241,6 +8281,8 @@ deptrac:
           value: 'lib/Repair/(AbstractRegisterImportStep|AddObjectStateColumns|AppRegisterDescriptor|DescriptorVersion|EnsureTaskKeyUniqueIndex|GiveFederationSharesALifetime|GrantExportWhereReadIsGranted|ImportCredentialBrokerRegister|ImportDecisionTableRegister|ImportDestructionListRegister|ImportDismissedPairRegister|ImportDsarRegisters|ImportEdepotTransferRegister|ImportExternalRegisterRegister|ImportFlowRegister|ImportFormsRegister|ImportMergeOperationRegister|ImportRedactionPolicyRegister|ImportReportTemplatesRegister|ImportSurveyRegister|ImportTranslationGlossaryRegister|ImportTrustConfigurationRegister|InitializeFlowActions|InitializeFlowNodeRights|KeyAuditHashChain|MagicTableSweepRun|MigrateNotificationSubscriptionsToUserConfig|MigrateRegisterFlowsRun|MigrateRegisterFlowsToTable|ProtectStoredSecrets|ReconcileDeclaredBackgroundJobs|RemoveRetiredCronJobs|RenameDutchColumns|RepointMovedBackgroundJobs|SeedAppVirtualSchemas|SeedDirectoryVirtualSchemas|SeedFlowTimerRegister|SeedFromDirectory|SeedIntakeSourceRegister|SeedTablesVirtualSchemas|SeedVocabularyRegister|SeedZgwZakenMigrationPack|VirtualRegisterSeed|WidenMagicNumberColumns|WithholdRevealValuesFromRelations)[.]php$'
         - type: directory
           value: 'lib/Repair/Support/ColumnMove[.]php$'
+        - type: directory
+          value: 'lib/Repair/Support/DutchColumnCatalogue[.]php$'
         - type: directory
           value: 'lib/Repair/Support/SubscriptionMigrationRun[.]php$'
         - type: directory
