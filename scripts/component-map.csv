@@ -3049,6 +3049,7 @@ Service/Lifecycle/LifecycleGraphValidator.php,63,Service,Flows,Flows/Service/Lif
 Service/Lifecycle/LifecycleGuardRegistry.php,51,Service,Flows,Flows/Service/Lifecycle/LifecycleGuardRegistry.php,0,,Processes
 Service/Lifecycle/LifecycleMessageValidator.php,55,Service,Flows,Flows/Service/Lifecycle/LifecycleMessageValidator.php,0,,Processes
 Service/Lifecycle/LifecycleStateValidator.php,365,Service,Flows,Flows/Service/Lifecycle/LifecycleStateValidator.php,0,,Processes
+Service/Lifecycle/StateFieldsValidator.php,200,Service,Flows,Flows/Service/Lifecycle/StateFieldsValidator.php,0,,Processes
 Service/Lifecycle/LifecycleTransitionOptionsValidator.php,147,Service,Flows,Flows/Service/Lifecycle/LifecycleTransitionOptionsValidator.php,0,,Processes
 Service/Lifecycle/LifecycleTransitionResolver.php,37,Service,Flows,Flows/Service/Lifecycle/LifecycleTransitionResolver.php,0,,Processes
 Service/Lifecycle/LifecycleTransitionsValidator.php,168,Service,Flows,Flows/Service/Lifecycle/LifecycleTransitionsValidator.php,8,,Processes
