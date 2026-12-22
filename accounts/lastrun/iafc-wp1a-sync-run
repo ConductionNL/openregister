@@ -1,1 +1,1 @@
-2026-12-22T02:40:51Z cb-7 draft openregister#16633 +validating simulate (7139129fc); open: inputs, G-OR15 contract path, lifecycle start-state in simulate
+2026-12-22T03:45:15Z cc-7 openregister#16633 +transient inputs (REQ-FESR-019) +start-state and draft rules in simulate (ba0e15b86); still draft: only G-OR15 on the contract path (needs live repro)

@@ -978,3 +978,8 @@
 - TRAP: CaseSharingService/CaseFederationController sit at the phpmd coupling limit 13: importing one more class (FederatedShareRequest) fails phpmd, and the golden tests (FederatedShareCreateGoldenTest, CaseSharingServiceGoldenTest) render object args as <Class>. I reverted that attempt (createFederatedShare 6 params): needs the golden recorder expanded first.
 - TRAP: git checkout origin/feature/refactoring fails in the depth-50 clone until you fetch with refspec feature/refactoring:refs/remotes/origin/feature/refactoring.
 - 2026-12-22T03:01:38Z cc-1 run-end 15m reason:other: clock shows ~15 min; four units pushed in one PR, next batch (createFederatedShare, DsoStatusChangeNotifier, CaseLinkShares::store) needs golden recorder work; taking next free app lane lanes:app-dossiq
+
+## 2026-12-22T03:37:20Z cb-5 (sonnet), app-dossiq
+- Goal 4: dossiq#10227 (feature/refactor-units-dossiq-1222-cb5 -> feature/refactoring, non-draft): ZgwResourceOperations::create 6->4, update 8->5, destroy 7->4 (take ResourceRoute). 22 controller sites use new ZgwController::zgwRoute() (BrcController at phpmd coupling 13: do not import ResourceRoute there). Full tests/Unit: only the known sibling-openregister failures; mutant on pathUuid caught by 2 tests.
+- TRAP: PHPUnit counts a failing with()-mock twice (failure + risky); parse text output, not junit class filters. Mocks with with($this->request, api, res, uuid) prefix-match: convert to callback on ResourceRoute.
+- Left: BerichtenboxAdapterInterface::sendMessage 7 (+Mock, Integriq, BerichtenboxService; 42 calls), CaseAccessLinkService::mintCaseLink/mintFileLink 6 (golden-recorded, touched by #10222), createFederatedShare, DI ctors needing class splits.
