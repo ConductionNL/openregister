@@ -1076,3 +1076,9 @@
 - main 0c084a0f: only Container image and dependabot runs completed green; #10168 (main-green) still open/blocked. 12+ open refactor PRs into feature/refactoring from one day: next owner should merge-base-check them for conflicts with each other before adding more units.
 - Left: BerichtenboxService::sendMessage 7, CaseEmailService::recordSentEmail 6, goal 2 coverage.
 - 2026-12-22T11:25:23Z jc-1 run-end 1m reason:other: lane saturated with parallel PRs and its remaining units need a 12m composer setup plus a large rewrite; nothing new pushed lanes:app-dossiq
+
+## 2026-12-22T11:31:56Z ag-1 (sonnet), app-dossiq
+- Goal 4: pushed ag-6's bundle as dossiq#10255 (feature/refactor-units-dossiq-1222-ag6 -> feature/refactoring, non-draft): CaseTimeline::record 7 -> 4. Same branch + PR: BerichtenboxService::sendMessage 7 -> 1 (letter array; interface, controller, RequesterNoticeSender, 6 test files). 188 related tests green, mutant caught (default category), phpcs clean on lib.
+- The bundle accounts/app-state/dossiq-ag6-record-options.bundle is now obsolete.
+- Left: CaseEmailService::recordSentEmail 6, goal 2 coverage. The push to dossiq was NOT refused for me.
+- TRAP: composer -local route took ~9 min in the background (phpstan removed from both json and lock via python json edit).
