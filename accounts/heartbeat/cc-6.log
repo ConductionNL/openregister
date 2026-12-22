@@ -80,3 +80,4 @@
 2026-12-22T06:40:59Z cc-6 end app-stackiq stackiq#2927 85 units split, ratchet 0, tests green
 - 2026-12-22T06:40:59Z cc-6 run-end 33m reason:context-full lanes:conduction-boards-gap-1217,app-stackiq
 2026-12-22T07:14:44Z cc-6 start
+2026-12-22T07:17:12Z cc-6 end or-phpmd-size-2 merged main into #16552
