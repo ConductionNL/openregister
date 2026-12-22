@@ -46,9 +46,9 @@ final class GithubSyncRulesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 4));
-		$github = (new ProviderCatalogue($appManager, $this->createMock(LoggerInterface::class)))->get('github');
+		$github = (new ProviderCatalogue(appManager: $appManager, logger: $this->createMock(originalClassName: LoggerInterface::class)))->get('github');
 		$this->rules = $github['allowRules'];
 	}//end setUp()
 
