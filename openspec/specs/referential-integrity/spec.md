@@ -292,6 +292,7 @@ Bulk delete operations via `ObjectService::deleteObjects()` MUST process integri
 - **WHEN** the bulk delete is executed
 - **THEN** each object's integrity check and cascade MUST run within its own transaction scope
 - **AND** a failure on object #50 MUST NOT roll back deletions of objects #1-#49
+- @e2e exclude {a bulk API call with no screen of its own; asserted by phpunit:Service\Object\DeletionIntegrityAtomicallyTest (each DeleteObject::deleteObject runs its integrity actions and root delete in its own DeletionIntegrity::atomically transaction: false rolls back, true commits) and Service\ObjectServiceDeleteObjectsGoldenTest::testDeleteObjectsMatchesGolden case 'handler fails' (b's failed delete is reported in skipped_uuids with DELETE_FAILED while a stays in deleted_uuids)}
 
 ### Requirement: Referential integrity actions MUST be audited
 Each integrity action MUST produce an audit trail entry via `ReferentialIntegrityService::logIntegrityAction()` and `AuditTrailMapper::createAuditTrail()`. The audit trail MUST distinguish user-initiated deletions from system-triggered integrity actions.

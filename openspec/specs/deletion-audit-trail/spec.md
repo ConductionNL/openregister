@@ -366,7 +366,8 @@ When multiple objects are deleted in a single bulk operation, each object MUST r
 - **WHEN** the bulk delete is executed
 - **THEN** each object's integrity check and cascade MUST run within its own transaction scope (via `executeIntegrityTransaction()`)
 - **AND** a failure on object #50 MUST NOT roll back deletions of objects #1-#49
-- **AND** the response MUST report partial success with counts of successful and failed deletions
+- **AND** the response MUST report partial success: the deleted objects in `deleted_uuids`, the failed ones in `skipped_uuids` with their reason in `skipped_reasons`
+- @e2e exclude {a bulk API call with no screen of its own; asserted by phpunit:Service\Object\DeletionIntegrityAtomicallyTest (each DeleteObject::deleteObject runs its integrity actions and root delete in its own DeletionIntegrity::atomically transaction: false rolls back, true commits) and Service\ObjectServiceDeleteObjectsGoldenTest::testDeleteObjectsMatchesGolden case 'handler fails' (b's failed delete is reported in skipped_uuids with DELETE_FAILED while a stays in deleted_uuids)}
 
 ### Requirement: The delete API response MUST include audit trail reference information
 
