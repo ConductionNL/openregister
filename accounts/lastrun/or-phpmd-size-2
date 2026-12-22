@@ -1,1 +1,1 @@
-2026-12-22T15:53:09Z cb-2 (sonnet) or-phpmd-size-2: openregister#16745 FilePublishingHandler TMM+EC cleared; rest of scan already claimed/done on other branches
+2026-12-22T15:55:33Z cc-3 released or-phpmd-size-2, no code: 116 open phpmd PRs already saturate CI; free class Db/TranslationMapper needs the ag-7 plan (too big for the 20 min left)
