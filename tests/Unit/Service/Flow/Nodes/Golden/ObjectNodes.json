@@ -399,7 +399,8 @@
                 "keep",
                 "compare",
                 "lifecycle",
-                "itemOutcomes"
+                "itemOutcomes",
+                "inputs"
             ]
         },
         "configForm": {

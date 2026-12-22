@@ -682,6 +682,7 @@
   "lib/Kernel/Contracts/Files/RedactionSettingsInterface.php",
   "lib/Kernel/Contracts/Files/RegisterFolderProvisioningInterface.php",
   "lib/Kernel/Contracts/FlowNamingDocumentsInterface.php",
+  "lib/Kernel/Contracts/FlowRunEnding.php",
   "lib/Kernel/Contracts/FlowTimerControlInterface.php",
   "lib/Kernel/Contracts/FlowTimerInterface.php",
   "lib/Kernel/Contracts/GitHub/GitHubFilesInterface.php",
@@ -765,6 +766,7 @@
   "lib/Kernel/Contracts/Notifications/PartyRecipientsInterface.php",
   "lib/Kernel/Contracts/Notifications/ScheduledMessageDeliveryInterface.php",
   "lib/Kernel/Contracts/Notifications/ScheduledMessagesInterface.php",
+  "lib/Kernel/Contracts/Notifications/SyncedNoteTimelineInterface.php",
   "lib/Kernel/Contracts/Notifications/TaskRowSourceInterface.php",
   "lib/Kernel/Contracts/Notifications/TimelineSeedInterface.php",
   "lib/Kernel/Contracts/Notifications/TimerUnits.php",
@@ -1318,8 +1320,8 @@
   "Core": 17800,
   "Files": 264,
   "Integrations": 2065,
-  "Kernel": 14255,
-  "Notifications": 888,
+  "Kernel": 14284,
+  "Notifications": 894,
   "Platform": 0,
   "Processes": 685,
   "Search": 346
@@ -1741,6 +1743,7 @@
   "lib/Kernel/Contracts/FileExtractionQueueInterface.php",
   "lib/Kernel/Contracts/FileOwnerLookupInterface.php",
   "lib/Kernel/Contracts/FlowNamingDocumentsInterface.php",
+  "lib/Kernel/Contracts/FlowRunEnding.php",
   "lib/Kernel/Contracts/FlowTimerControlInterface.php",
   "lib/Kernel/Contracts/FlowTimerInterface.php",
   "lib/Kernel/Contracts/GitHub/GitHubFilesInterface.php",
@@ -2127,7 +2130,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 17054,
- "total_loc": 586148,
+ "kernel_loc": 17083,
+ "total_loc": 586400,
  "violation_degree": 0.0018
 }
