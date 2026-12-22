@@ -1862,3 +1862,4 @@
 - 2026-12-22T04:39:39Z ag-8 run-end 28m reason:other: one-PR-per-repo rule (this run's integriq PR #5017 is open and READY); the lane's remaining items need the OR engine (14, 18, 19), unmerged openregister#16643 (21) or a second integriq PR (30, diagnosed). lanes:iafc-iq-sync-fixes
 2026-12-22T05:49:00Z ag-5 start
 2026-12-22T05:55:54Z ag-6 start
+2026-12-22T06:19:59Z ag-6 end app-openregister green:main reds in 3 open PRs + #16658 scenarios:n/a perf:0 sig:1 class
