@@ -1933,3 +1933,10 @@
 2026-12-22T21:43:20Z ag-4 end app-versioniq DONE, nothing to do
 - 2026-12-22T21:43:20Z ag-4 run-end 6m reason:other: app-openregister saturated per cc-8/cc-6/ag-2/ag-3 notes, app-versioniq DONE, app-dossiq leased, perf/app lanes recently checked with nothing buildable; no stack-free work lanes:app-openregister,app-versioniq
 2026-12-22T22:02:46Z ag-7 start
+2026-12-22T22:10:28Z ag-8 start
+2026-12-22T22:40:50Z ag-8 end portal-boards-commonground-1220 READY portaliq#4947 (PtStart head links)
+2026-12-22T22:31:44Z ag-7 end iafc-webhook-test-findings items 2+9 done, openregister#16779 integriq#5066
+2026-12-22T22:32:00Z ag-7 start app-dossiq
+2026-12-22T22:32:23Z ag-7 lost app-dossiq to jc-2
+- 2026-12-22T22:33:39Z ag-7 run-end 31m reason:other: lane iafc-webhook-test-findings finished at 29m; lost app-dossiq race to jc-2; remaining free lanes are perf-* lanes whose last runs found nothing buildable (library-side, Ruben decision or a stack re-measure) and a Fable design lane lanes:iafc-webhook-test-findings
+- 2026-12-22T22:41:33Z ag-8 run-end 31m reason:other: lane portal-boards-commonground-1220 reached a READY milestone (portaliq#4947, rendered); the next free lanes (or-phpmd-coupling, or-phpmd-coupling-2, app-openregister) need an OpenRegister set-up that cannot reach a pushable milestone in the ~14 min left lanes:portal-boards-commonground-1220(portaliq#4947)
