@@ -209,7 +209,7 @@ final class FlowValueRenderer {
 	 * @return array{value: mixed, unresolved: array<int, string>} The resolution.
 	 */
 	private static function resolve(string $path, array $json): array {
-		$value = self::valueAt(path: $path, json: $json);
+		$value = FlowFieldPath::read(json: $json, path: $path);
 		$unresolved = [];
 		if (self::isEmptyValue(value: $value) === true) {
 			$unresolved[] = $path;
@@ -249,25 +249,4 @@ final class FlowValueRenderer {
 	private static function isEmptyValue(mixed $value): bool {
 		return ($value === null || $value === '');
 	}//end isEmptyValue()
-
-	/**
-	 * The value at a dotted path, or null when the path is absent.
-	 *
-	 * @param string $path The dotted path.
-	 * @param array $json The item's record.
-	 *
-	 * @return mixed The value, or null.
-	 */
-	private static function valueAt(string $path, array $json): mixed {
-		$cursor = $json;
-		foreach (explode('.', $path) as $segment) {
-			if (is_array($cursor) === false || array_key_exists($segment, $cursor) === false) {
-				return null;
-			}
-
-			$cursor = $cursor[$segment];
-		}
-
-		return $cursor;
-	}//end valueAt()
 }//end class
