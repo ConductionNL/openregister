@@ -53,7 +53,7 @@ The caller sends a JSON body and signs the raw body bytes with HMAC-SHA256 using
 | --- | --- |
 | `Content-Type` | `application/json` |
 | `X-OpenRegister-Signature` | The hex HMAC-SHA256 of the raw body, optionally prefixed `sha256=`. |
-| `X-Delivery-Id` | Optional. A unique id per delivery; a repeat within 24 hours answers with the first run and starts nothing new. |
+| `X-Delivery-Id` | Optional. A unique id per delivery; a repeat within 24 hours answers with the first run and starts nothing new. A trigger can read the id elsewhere, see below. |
 
 Answers:
 
@@ -61,7 +61,7 @@ Answers:
 | --- | --- |
 | `202` with `{"runId": "..."}` | The run is queued; the body is the run's input. |
 | `400` | The body is not JSON. |
-| `401` | The trigger asks for the shared secret and the call did not send the right one. |
+| `401` | The trigger asks for the shared secret and the call did not send the right one, or the call fails the trigger's signature profile. |
 | `404` | Anything else refused: an unknown address, a bad signature, an unknown authentication method, a disabled flow or a run that could not start. The answer is the same in every case, so a caller cannot probe which one applied. |
 | `413` | The body is larger than 1 MB. |
 
@@ -76,8 +76,49 @@ The trigger's **How the caller proves itself** setting (`authentication` in the 
 | `signature` (also when left empty) | `X-OpenRegister-Signature`: the HMAC-SHA256 of the body with the trigger's secret. |
 | `secret` | `X-OpenRegister-Secret`: the trigger's secret itself. Use it only over HTTPS, for callers that cannot sign. |
 | `none` | Nothing. Anyone who knows the address can start a run. Only when you choose it. |
+| `profile` | A signature as the trigger's `verification` profile describes, checked against a secret held in the credential broker. |
 
 Any other value is refused when the flow is saved, and a stored one refuses every call. A trigger never falls back to `none`.
+
+### Signature profiles
+
+A system that signs its calls its own way (its own header, prefix, encoding, or a timestamp in the signed text) is described by a profile, not by code. The profile sits under `verification` in the node config:
+
+```json
+{
+  "authentication": "profile",
+  "verification": {
+    "credentialRef": "<credential uuid>",
+    "algorithm": "sha256",
+    "header": "X-Signature",
+    "prefix": "sha256=",
+    "encoding": "hex",
+    "signedContent": ["body", "header:X-Timestamp"],
+    "separator": "",
+    "timestampHeader": "X-Timestamp",
+    "toleranceSeconds": 300,
+    "secretSelector": "plain"
+  }
+}
+```
+
+| Member | Meaning |
+| --- | --- |
+| `credentialRef` | The broker credential that holds the shared secret. It must be an inject-only credential the flow's credential identity may use, with `openregister` among its allowed apps. |
+| `algorithm` | `sha1`, `sha256` (default), `sha384` or `sha512`. |
+| `header`, `prefix` | Where the signature is, and what precedes it (compared without regard to case). |
+| `encoding` | `hex` (default) or `base64`. |
+| `signedContent`, `separator` | The signed text: `body` and `header:<name>` parts in order, joined by the separator (default none). A missing signed header refuses the call. |
+| `timestampHeader`, `toleranceSeconds` | Refuse a call whose timestamp is further from now than the tolerance. Seconds, milliseconds and date strings are read. |
+| `secretSelector` | `plain` (the stored secret is the key), `jsonMember:<name>` (one member of a stored JSON object) or `anyJsonValue` (any value of a stored JSON object, for providers that hand out one secret per subscription). |
+
+The secret is read only inside the broker, as the flow's credential identity, and never reaches the flow, a log or the answer. A call that fails the profile is answered `401` and starts no run. A malformed profile is refused when the flow is saved.
+
+### Delivery ids and address checks
+
+`deliveryId` names where the caller puts the id of a delivery: `{"header": "X-Request-Id"}` or `{"bodyPath": "event.id"}` (a dot path into the JSON body). Without it, `X-Delivery-Id` is read.
+
+`challenge` answers a `GET` on the address that checks it before deliveries start: `{"queryParam": "challenge", "pattern": "[A-Za-z0-9]{1,64}"}`. When the query parameter whole-matches the pattern (default `[A-Za-z0-9._~-]{1,256}`, at most 512 bytes), the answer is `200` with the value as plain text; any other `GET` is `404`. A `GET` never starts a run.
 
 ### What the flow sees of the call
 
