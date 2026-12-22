@@ -6,10 +6,10 @@
       `external`, display name in metadata `actorDisplayName`; the note read model shows it.
 - [x] 3. Original creation time: `NoteDraft::withCreatedAt()`, step key `createdAt`.
 - [x] 7. Dedupe before the author check; a failing note is a failed item unless `failFast`.
-- [ ] 2b. Frontend: dossiq timeline, NC comment panel and nextcloud-vue note components render
+- [x] 2b. Frontend: dossiq timeline, NC comment panel and nextcloud-vue note components render
       an `external` actor (name, no avatar link, no profile link).
   - [x] nextcloud-vue `CnNotesCard` / `CnNotesTab` (nextcloud-vue#3640, merged).
-  - [ ] dossiq timeline and the Nextcloud comment panel (the panel resolves an actor's name only
+  - [x] dossiq timeline and the Nextcloud comment panel (the panel resolves an actor's name only
         by its type and id: a display-name resolver for `external` needs the name in the id or
         a lookup).
     - [x] Checked live (NC35, main 3a93ed63): the note API and CnNotesCard/CnNotesTab render an
@@ -20,9 +20,9 @@
           (an account, or `external:<name>`) and creation time, never the run owner; an existing
           record is brought in line; a dry run records nothing; no mention or reference is derived
           (REQ-SYN-014).
-    - [ ] 2b-ii. nextcloud-vue `CnTimelineManage`: show `authorDisplayName` for an entry with
-          `authorExternal: true` without a user lookup.
-- [ ] 4. Inbound `sync` mode (update on newer version, soft delete); outbound note events with
+    - [x] 2b-ii. nextcloud-vue `CnTimelineManage`: show `authorDisplayName` for an entry with
+          `authorExternal: true` without a user lookup (nextcloud-vue#3645).
+- [x] 4. Inbound `sync` mode (update on newer version, soft delete); outbound note events with
       `writtenByRun`/`writtenByFlow` for `ignoreWritesFrom`; last-writer-wins with the
       conflict in metadata.
   - [x] 4a. Inbound text sync (`syncNote`, step key `sync`).
