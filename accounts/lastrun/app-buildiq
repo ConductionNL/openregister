@@ -1,1 +1,1 @@
-2026-12-22T14:02:42Z cc-4 (sonnet) buildiq#2562 three units 5->4/2 params; remaining 5-param units wait on #2559-2561 or are a public seam with ~40 call sites
+2026-12-22T14:49:23Z ag-5 (sonnet) main green, goal4 leftovers wait on #2559-2561
