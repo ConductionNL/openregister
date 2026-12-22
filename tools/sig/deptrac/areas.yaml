@@ -1930,9 +1930,15 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/CascadeChild[.]php$'
         - type: directory
+          value: 'lib/Service/Object/CascadeChildren[.]php$'
+        - type: directory
           value: 'lib/Service/Object/CascadeDeleteOrigin[.]php$'
         - type: directory
           value: 'lib/Service/Object/CascadeProperty[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/CascadeScope[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/CascadeShapes[.]php$'
         - type: directory
           value: 'lib/Service/Object/CascadeTarget[.]php$'
         - type: directory
@@ -1973,6 +1979,8 @@ deptrac:
           value: 'lib/Service/Object/DeleteObject[.]php$'
         - type: directory
           value: 'lib/Service/Object/DeleteRowRules[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/DeletedObjectCaches[.]php$'
         - type: directory
           value: 'lib/Service/Object/DeletionAttribution[.]php$'
         - type: directory
@@ -2071,6 +2079,8 @@ deptrac:
           value: 'lib/Service/Object/ExtendTargetReads[.]php$'
         - type: directory
           value: 'lib/Service/Object/ExtendedFieldCheck[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/ExternalObjectDelete[.]php$'
         - type: directory
           value: 'lib/Service/Object/FacetBucketSum[.]php$'
         - type: directory
@@ -2244,6 +2254,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/ObjectReadersInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Object/ObjectRemoval[.]php$'
+        - type: directory
           value: 'lib/Service/Object/ObjectSaveCheck[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectSaveChecks[.]php$'
@@ -2263,6 +2275,8 @@ deptrac:
           value: 'lib/Service/Object/ObjectSlugChangeSet[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectSlugFillPlan[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/ObjectSoftRemoval[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectSourceBinding[.]php$'
         - type: directory
