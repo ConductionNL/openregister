@@ -1,1 +1,1 @@
-2026-12-22T22:42:31Z ag-4 no change: item 1 already shipped (tokens in place, no login-box::after left in overrides); items 2/6 remaining (nav entry, unified-search, header-menu trigger, --header-height repeated in 5-7 override files) need the per-set computed-style harness; not started
+2026-12-22T23:40:44Z cc-1 no change: items 2/6 still need the per-set computed-style + screenshot harness on a full NC stack (nav entry rules repeat in baarn, frankendesk, kvk, rijkshuisstijl, zuiddrecht, officeeu); a blind CSS move would risk silent regressions; not started
