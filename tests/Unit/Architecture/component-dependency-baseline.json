@@ -761,6 +761,8 @@
   "lib/Listener/StateEntryFreezeListener.php -> lib/Listener/Support/EventSchemaLookup.php",
   "lib/Listener/StateFieldRuleListener.php -> lib/Service/Lifecycle/StateFieldRulesInterface.php",
   "lib/Listener/Support/AssigneeFollowServices.php -> lib/Service/Schemas/SemanticRoleHandlerInterface.php",
+  "lib/Listener/Support/PartyMergeReversal.php -> lib/Db/ContactLink.php",
+  "lib/Listener/Support/PartyMergeReversal.php -> lib/Db/ContactLinkMapperInterface.php",
   "lib/Listener/Support/SourceRecordChangeServices.php -> lib/Service/Deferral/ListenerDeferralInterface.php",
   "lib/Listener/TaskNotificationListener.php -> lib/Notifications/Service/Notification/TransitionNotice.php",
   "lib/Listener/TranslationProjectionListener.php -> lib/Service/Deferral/ListenerDeferralInterface.php",

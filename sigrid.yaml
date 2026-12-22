@@ -2146,6 +2146,8 @@ components:
       - ".*/lib/Listener/Support/NotifyPushPlatform[.]php"
       - ".*/lib/Listener/Support/OwnerFolderWalk[.]php"
       - ".*/lib/Listener/Support/PartyCarryOver[.]php"
+      - ".*/lib/Listener/Support/PartyMergeMemos[.]php"
+      - ".*/lib/Listener/Support/PartyMergeReversal[.]php"
       - ".*/lib/Listener/Support/PushSlugResolver[.]php"
       - ".*/lib/Listener/Support/SourceRecordChangeServices[.]php"
       - ".*/lib/Listener/Support/StateFieldRulePlatform[.]php"

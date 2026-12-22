@@ -4430,6 +4430,8 @@ Listener/ObjectEventSlugMapRun.php,,Listener,,,,,Core
 Listener/ObjectExtractionRun.php,,Listener,,,,,Processes
 Listener/ObjectStateDeleteGuardListener.php,,Listener,,,,,Core
 Listener/PartyAddressUnionRun.php,,Listener,,,,,Processes
+Listener/Support/PartyMergeMemos.php,,Listener,,,,,Processes
+Listener/Support/PartyMergeReversal.php,,Listener,,,,,Processes
 Listener/PresencePushInterface.php,,Listener,,,,,Core
 Listener/SchemaFlowImportListenerInterface.php,,Listener,,,,,Core
 Listener/StateFieldSaveRun.php,,Listener,,,,,Processes
