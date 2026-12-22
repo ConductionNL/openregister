@@ -4451,6 +4451,8 @@ Repair/MagicTableSweepRun.php,,Repair,,,,,Platform
 Repair/MigrateRegisterFlowsRun.php,,Repair,,,,,Platform
 Repair/MigratedFlowOrigins.php,,Repair,,,,,Core
 Repair/OpenSpecialRightsToEveryone.php,,Repair,,,,,Core
+Repair/PerArrivalMergePin.php,,Repair,,,,,Processes
+Repair/PinPerArrivalMerges.php,,Repair,,,,,Processes
 Repair/PerformerField.php,,Repair,,,,,Processes
 Repair/PerformerTyping.php,,Repair,,,,,Processes
 Repair/PhantomFlowPurgeRun.php,,Repair,,,,,Processes
@@ -6309,3 +6311,4 @@ Service/Config/FederatedConfigTrust.php,,Service,,,,,Configuration
 Service/Config/FederatedConfigBundles.php,,Service,,,,,Configuration
 Service/Config/FederatedConfigGitHub.php,,Service,,,,,Configuration
 Files/Service/File/PdfSanitizerFiles.php,,Files,,,,,Files
+Service/Flow/FlowLogItemCap.php,,Service,,,,,Processes
