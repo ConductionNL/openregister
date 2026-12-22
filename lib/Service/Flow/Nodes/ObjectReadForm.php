@@ -48,6 +48,7 @@ class ObjectReadForm {
 			$this->schemaField(),
 			$this->fanOutField(),
 			$this->limitField(),
+			$this->pagedField(),
 			$this->outputField(),
 		];
 	}//end fields()
@@ -117,6 +118,25 @@ class ObjectReadForm {
 			'help' => $this->presentation->l10n->t('Defaults to 100, and is capped at 1000.'),
 		];
 	}//end limitField()
+
+	/**
+	 * The form field that makes the read one page of a repeat step.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/flow-object-read-pages/specs/flow-engine/spec.md
+	 */
+	private function pagedField(): array {
+		return [
+			'key' => 'paged',
+			'label' => $this->presentation->l10n->t('Read one page per pass'),
+			'type' => 'boolean',
+			'help' => $this->presentation->l10n->t(
+				'Inside a repeat step: pass 0 reads the first "limit" objects, pass 1 the next ones, and so on, '
+					. 'so a run over every object holds one page at a time. An empty page ends the repeat.'
+			),
+		];
+	}//end pagedField()
 
 	/**
 	 * The form field naming the item key a non-fan-out list lands under.
