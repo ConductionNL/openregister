@@ -1275,6 +1275,7 @@ components:
       - ".*/lib/Service/Object/SearchRenderRequest[.]php"
       - ".*/lib/Service/Object/SearchResponseReports[.]php"
       - ".*/lib/Service/Object/SearchResultShaper[.]php"
+      - ".*/lib/Service/Object/SearchSchemaProbe[.]php"
       - ".*/lib/Service/Object/SearchScopeFilters[.]php"
       - ".*/lib/Service/Object/SearchTrailRecorder[.]php"
       - ".*/lib/Service/Object/SearchTrailServices[.]php"

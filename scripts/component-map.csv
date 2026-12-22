@@ -3277,6 +3277,7 @@ Service/Object/SaveObjects/BulkSaveRun.php,21,Service,Service,Service/Object/Sav
 Service/Object/SaveObjects/RelationScan.php,11,Service,Service,Service/Object/SaveObjects/RelationScan.php,0,,Core
 Service/Object/SchemaTypeConverter.php,115,Service,Service,Service/Object/SchemaTypeConverter.php,3,244,Core
 Service/Object/SearchQueryHandler.php,390,Service,Service,Service/Object/SearchQueryHandler.php,0,,Core
+Service/Object/SearchSchemaProbe.php,100,Service,Service,Service/Object/SearchSchemaProbe.php,0,,Core
 Service/Object/SearchQueryParts.php,10,Service,Service,Service/Object/SearchQueryParts.php,0,,Core
 Service/Object/SearchReferenceResolver.php,165,Service,Service,Service/Object/SearchReferenceResolver.php,0,,Core
 Service/Object/SearchRenderRequest.php,10,Service,Service,Service/Object/SearchRenderRequest.php,0,,Core
