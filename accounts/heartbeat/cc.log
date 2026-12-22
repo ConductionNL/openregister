@@ -2123,3 +2123,5 @@
 2026-12-22T03:51:09Z cc-7 end iafc-run-log-size task 5 on openregister#16633
 - 2026-12-22T03:51:22Z cc-7 run-end 29m reason:other: both iafc lanes taken this run reached a stop (openregister#16633 READY queued); the rest of their items need a live large-run measurement or a second openregister PR in one run, and the context is large lanes:iafc-wp1a-sync-run,iafc-run-log-size
 2026-12-22T03:54:24Z cc-3 start
+2026-12-22T04:01:58Z cc-8 end iafc-iq-sync-fixes integriq#5014 grew (package fixes + item 18 cursor hold), local 15,445 green
+- 2026-12-22T04:02:08Z cc-8 run-end 35m reason:other: lane pass pushed and verified (full suite 3 min per run); about 10 minutes left, too short to set up and verify a second lane lanes:iafc-iq-sync-fixes
