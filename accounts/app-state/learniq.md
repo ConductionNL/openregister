@@ -545,3 +545,6 @@
 - Stack recipe unchanged and took about 10 min (composer --prefer-source --no-scripts, npm ci, npm run build for openregister and learniq, ci-seed.sh with ADMIN_PASSWORD, NC_ADMIN_PASS, PLAYWRIGHT_BASE_URL, BASE_URL exported). Webpack rebuild after a mutation is 45 s.
 - Product note: the preferences endpoint sanitises keys to [a-z0-9-], so the library's cn_date_display / cn_landing_page are stored as cndatedisplay / cnlandingpage (reads sanitise too, so it is consistent).
 - Slug-matching scenarios from spec headings overcounts uncovered ones: many are covered by in-test '@e2e <spec>::<slug>' anchors or '@e2e exclude' markers. Use the cov measure tool for counts. Still open: exam-schedule 'planner places an exam', competency (3), grading (3), report-card (3), pupil-dossier (4), integrations (needs integriq on the stack).
+
+## 2026-12-22T21:46:20Z jc-4 (sonnet) app-learniq short check
+- No CONFLICTING non-draft PR (3536 is a dirty DRAFT into feature/performance, left alone; 3559/3521/3393 blocked on checks); main 4b19662 has no failing check-run. Goals 1 and 4 done. No code pushed; coverage/perf still need the stack recipe above (#3560 refstack measurement, exam-schedule/competency/grading/report-card/pupil-dossier scenarios).
