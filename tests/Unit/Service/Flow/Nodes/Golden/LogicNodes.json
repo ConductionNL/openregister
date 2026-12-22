@@ -1500,6 +1500,7 @@
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeConfigForm",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeConfigKeys",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeTaxonomy",
+            "OCA\\OpenRegister\\Service\\Flow\\IFlowWriteSimulation",
             "OCA\\OpenRegister\\Service\\Flow\\Nodes\\SubFlowNodeInterface"
         ],
         "id": "openregister.sub-flow",
