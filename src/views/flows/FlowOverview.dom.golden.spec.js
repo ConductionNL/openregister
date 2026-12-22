@@ -186,6 +186,26 @@ describe('FlowOverview tables', () => {
 		expect(wrapper.text()).toContain('t:Average duration')
 	})
 
+	it('shows the slug and configuration a flow carries, and nothing when it has none', async () => {
+		const wrapper = await mounted({ versions: [], runs: [] })
+		expect(wrapper.find('[data-testid="flow-overview-slug"]').exists()).toBe(
+			false,
+		)
+		await wrapper.setData({
+			flow: {
+				...FLOW,
+				slug: 'jira-backfill',
+				configuration: 'conduction-sync',
+			},
+		})
+		expect(wrapper.find('[data-testid="flow-overview-slug"] dd').text()).toBe(
+			'jira-backfill',
+		)
+		expect(
+			wrapper.find('[data-testid="flow-overview-configuration"] dd').text(),
+		).toBe('conduction-sync')
+	})
+
 	it('shows the notes without versions or runs', async () => {
 		const wrapper = await mounted({ versions: [], runs: [] })
 		expect(wrapper.findAll('table')).toHaveLength(0)
