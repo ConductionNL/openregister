@@ -3701,6 +3701,7 @@ Service/ForeignIdentifierRegistry.php,,Service,,,,,Core
 Service/SequenceService.php,107,Service,Configuration,Configuration/Service/SequenceService.php,1,259,Processes
 Service/Serializer/RegisterSerializer.php,110,Service,Service,Service/Serializer/RegisterSerializer.php,0,,Core
 Service/ServiceRegistrar.php,209,Service,Access,Access/Service/ServiceRegistrar.php,0,,Core
+Service/Settings/CacheClearReports.php,100,Service,Configuration,Configuration/Service/Settings/CacheClearReports.php,0,,Configuration
 Service/Settings/CacheSettingsHandler.php,414,Service,Configuration,Configuration/Service/Settings/CacheSettingsHandler.php,0,,Configuration
 Service/Settings/ConfigurationSettingsHandler.php,351,Service,Configuration,Configuration/Service/Settings/ConfigurationSettingsHandler.php,0,,Configuration
 Service/Settings/FileSettingsHandler.php,144,Service,Configuration,Configuration/Service/Settings/FileSettingsHandler.php,0,148,Configuration
