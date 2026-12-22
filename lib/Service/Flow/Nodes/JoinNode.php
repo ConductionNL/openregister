@@ -116,7 +116,7 @@ class JoinNode extends LogicNodeBase implements IFlowNode, JoinNodeInterface, IF
 	 */
 	#[\Override]
 	public function configKeys(): array {
-		return ['key'];
+		return ['key', 'branchField'];
 	}//end configKeys()
 
 	/**
@@ -138,6 +138,7 @@ class JoinNode extends LogicNodeBase implements IFlowNode, JoinNodeInterface, IF
 						. 'the later branch wins a field both set. Empty: every item is passed on as it arrived.'
 				),
 			],
+			MergedBranches::formField(l10n: $this->l10n),
 		];
 	}//end configForm()
 
@@ -162,30 +163,31 @@ class JoinNode extends LogicNodeBase implements IFlowNode, JoinNodeInterface, IF
 	 * @return array The joined items.
 	 *
 	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
-		$key = trim((string)($call->config['key'] ?? ''));
-		if ($key === '') {
-			return $this->passOn(items: $call->items);
+		if (trim((string)($call->config['key'] ?? '')) === '') {
+			return $this->passOn(items: $call->items, config: $call->config);
 		}
 
-		return $this->mergeSameItem(items: $call->items, key: $key);
+		return $this->mergeSameItem(items: $call->items, config: $call->config);
 	}//end execute()
 
 	/**
-	 * Every item as it arrived, re-paired to its position.
+	 * Every item as it arrived, re-paired to its position, keeping its branch.
 	 *
-	 * @param array $items The arrived items.
+	 * @param array $items  The arrived items.
+	 * @param array $config The step configuration (`branchField`).
 	 *
 	 * @return array The items.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MergedBranches::forConfig is a named constructor over the step config; there is nothing to inject.
 	 */
-	private function passOn(array $items): array {
-		$out = [];
+	private function passOn(array $items, array $config): array {
+		$branches = MergedBranches::forConfig(config: $config);
+		$out      = [];
 		foreach (array_values($items) as $index => $item) {
-			$out[] = FlowItems::item(
-				json: (array)($item[FlowItems::JSON] ?? []),
-				options: new FlowItemOptions(binary: (array)($item[FlowItems::BINARY] ?? []), fromItemIndex: $index)
-			);
+			$out[] = $branches->passOn(item: (array)$item, index: $index);
 		}
 
 		return $out;
@@ -196,33 +198,66 @@ class JoinNode extends LogicNodeBase implements IFlowNode, JoinNodeInterface, IF
 	 *
 	 * A record without a key value is never merged with another one.
 	 *
-	 * @param array  $items The arrived items.
-	 * @param string $key   The dotted path of the key.
+	 * @param array $items  The arrived items.
+	 * @param array $config The step configuration (`key`, `branchField`).
 	 *
 	 * @return array The joined items.
 	 */
-	private function mergeSameItem(array $items, string $key): array {
-		$groups = [];
-		foreach (array_values($items) as $index => $item) {
-			$json  = (array)($item[FlowItems::JSON] ?? []);
-			$value = FlowFieldPath::read(json: $json, path: $key);
-			$group = 'item:' . $index;
-			if (is_scalar($value) === true && (string)$value !== '') {
-				$group = 'key:' . (string)$value;
-			}
-
-			$groups[$group] ??= ['json' => [], 'binary' => [], 'from' => $index];
-			$groups[$group]['json']   = array_replace_recursive($groups[$group]['json'], $json);
-			$groups[$group]['binary'] = array_merge($groups[$group]['binary'], (array)($item[FlowItems::BINARY] ?? []));
-		}
-
+	private function mergeSameItem(array $items, array $config): array {
 		$out = [];
-		foreach ($groups as $group) {
-			$out[] = FlowItems::item(json: $group['json'], options: new FlowItemOptions(binary: $group['binary'], fromItemIndex: $group['from']));
+		foreach ($this->groupsSameItem(items: $items, config: $config) as $group) {
+			$out[] = $group['branches']->item(
+				json: $group['json'],
+				options: new FlowItemOptions(binary: $group['binary'], fromItemIndex: $group['from'])
+			);
 		}
 
 		return $out;
 	}//end mergeSameItem()
+
+	/**
+	 * The arrived items grouped by their key value: each group's merged
+	 * record and attachments, its first index and its branches.
+	 *
+	 * @param array $items  The arrived items.
+	 * @param array $config The step configuration (`key`, `branchField`).
+	 *
+	 * @return array<string, array{json: array, binary: array, from: int, branches: MergedBranches}> The groups.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowFieldPath and MergedBranches::forConfig are stateless helpers; there is nothing to inject.
+	 */
+	private function groupsSameItem(array $items, array $config): array {
+		$key    = trim((string)($config['key'] ?? ''));
+		$empty  = MergedBranches::forConfig(config: $config);
+		$groups = [];
+		foreach (array_values($items) as $index => $item) {
+			$json  = (array)($item[FlowItems::JSON] ?? []);
+			$group = self::groupOf(value: FlowFieldPath::read(json: $json, path: $key), index: $index);
+			$groups[$group] ??= ['json' => [], 'binary' => [], 'from' => $index, 'branches' => $empty->fresh()];
+			$groups[$group]['json']   = array_replace_recursive($groups[$group]['json'], $json);
+			$groups[$group]['binary'] = array_merge($groups[$group]['binary'], (array)($item[FlowItems::BINARY] ?? []));
+			$groups[$group]['branches']->add(item: (array)$item);
+		}
+
+		return $groups;
+	}//end groupsSameItem()
+
+	/**
+	 * The group a record belongs to: its key value, or its own position when
+	 * it has none.
+	 *
+	 * @param mixed $value The key value.
+	 * @param int   $index The record's position.
+	 *
+	 * @return string The group.
+	 */
+	private static function groupOf(mixed $value, int $index): string {
+		if (is_scalar($value) === true && (string)$value !== '') {
+			return 'key:' . (string)$value;
+		}
+
+		return 'item:' . $index;
+	}//end groupOf()
 
 	/**
 	 * What kind of step this is. A join: several ways in, one out.
