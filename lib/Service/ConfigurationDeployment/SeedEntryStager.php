@@ -134,33 +134,50 @@ final class SeedEntryStager {
 			return null;
 		}
 
-		$layer     = (string) ($entry['layer'] ?? '');
-		$configKey = trim((string) ($entry['configKey'] ?? ''));
-		if (in_array($layer, ConfigurationLayer::ORDER, true) === false || $configKey === '') {
+		$layer = (string) ($entry['layer'] ?? '');
+		if (in_array($layer, ConfigurationLayer::ORDER, true) === false) {
 			return null;
 		}
 
-		if ($layer === ConfigurationLayer::INSTANCE) {
-			return new ConfigurationAddress(layer: $layer, layerRef: null, configKey: $configKey);
-		}
-
-		return self::referencedAddress(layer: $layer, layerRef: ($entry['layerRef'] ?? null), configKey: $configKey);
+		return self::addressAt(layer: $layer, entry: $entry);
 	}//end addressOf()
 
 	/**
-	 * The address on a layer that needs a reference, or null when the reference is not a non-empty string.
+	 * The address of an entry on a known layer, or null when its key or (off the instance layer) its reference is empty.
 	 *
-	 * @param string $layer     The layer, not the instance layer.
-	 * @param mixed  $layerRef  The reference as given.
-	 * @param string $configKey The key.
+	 * @param string               $layer The layer, one of ConfigurationLayer::ORDER.
+	 * @param array<string, mixed> $entry The provider's entry.
 	 *
 	 * @return ConfigurationAddress|null
 	 */
-	private static function referencedAddress(string $layer, mixed $layerRef, string $configKey): ?ConfigurationAddress {
-		if (is_string($layerRef) === false || trim($layerRef) === '') {
+	private static function addressAt(string $layer, array $entry): ?ConfigurationAddress {
+		$configKey = trim((string) ($entry['configKey'] ?? ''));
+		$layerRef  = self::layerRefOf(layer: $layer, entry: $entry);
+		if ($configKey === '' || $layerRef === '') {
 			return null;
 		}
 
-		return new ConfigurationAddress(layer: $layer, layerRef: trim($layerRef), configKey: $configKey);
-	}//end referencedAddress()
+		return new ConfigurationAddress(layer: $layer, layerRef: $layerRef, configKey: $configKey);
+	}//end addressAt()
+
+	/**
+	 * The trimmed reference an entry gives: null on the instance layer, '' when it is not a string.
+	 *
+	 * @param string               $layer The layer, one of ConfigurationLayer::ORDER.
+	 * @param array<string, mixed> $entry The provider's entry.
+	 *
+	 * @return string|null
+	 */
+	private static function layerRefOf(string $layer, array $entry): ?string {
+		if ($layer === ConfigurationLayer::INSTANCE) {
+			return null;
+		}
+
+		$layerRef = ($entry['layerRef'] ?? null);
+		if (is_string($layerRef) === false) {
+			return '';
+		}
+
+		return trim($layerRef);
+	}//end layerRefOf()
 }//end class
