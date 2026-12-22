@@ -6009,9 +6009,11 @@ Controller/Support/ConfigurationSettingsControllerServices.php,,Controller,,,,,C
 Controller/Support/ConversationChange.php,,Controller,,,,,Platform
 Controller/Support/CredentialCaller.php,,Controller,,,,,Integrations
 Controller/Support/CredentialUpdateTarget.php,,Controller,,,,,Integrations
+Controller/Support/CredentialUpdates.php,,Controller,,,,,Integrations
 Controller/Support/CredentialBrokerCalls.php,,Controller,,,,,Integrations
 Controller/Support/CredentialDeletion.php,,Controller,,,,,Integrations
 Controller/Support/CredentialListing.php,,Controller,,,,,Integrations
+Controller/Support/CredentialMints.php,,Controller,,,,,Integrations
 Controller/Support/CredentialOrganisationGate.php,,Controller,,,,,Integrations
 Controller/Support/CredentialProviderAdmission.php,,Controller,,,,,Integrations
 Controller/Support/CredentialProviderListings.php,,Controller,,,,,Integrations
