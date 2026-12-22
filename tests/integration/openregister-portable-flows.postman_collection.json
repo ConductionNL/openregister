@@ -1,0 +1,1788 @@
+{
+ "info": {
+  "_postman_id": "or-portable-flows-2026-12-21",
+  "name": "OpenRegister portable flows (export, preview, import onto another organisation)",
+  "description": "openspec/changes/portable-flows: an administrator exports flows through the API, previews the import in another organisation, imports them as disabled drafts, and imports a changed graph onto a published flow as a new draft version. Covers the settable uuid, the slug unique per app and organisation, configuration membership and the admin-only posture. Synthetic flows only.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "auth": {
+  "type": "basic",
+  "basic": [
+   {
+    "key": "username",
+    "value": "{{username}}",
+    "type": "string"
+   },
+   {
+    "key": "password",
+    "value": "{{password}}",
+    "type": "string"
+   }
+  ]
+ },
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://localhost:8080",
+   "type": "string"
+  },
+  {
+   "key": "username",
+   "value": "admin",
+   "type": "string"
+  },
+  {
+   "key": "password",
+   "value": "admin",
+   "type": "string"
+  },
+  {
+   "key": "userPassword",
+   "value": "Portable-Flows-2026!pw",
+   "type": "string"
+  }
+ ],
+ "item": [
+  {
+   "name": "00 - setUp",
+   "item": [
+    {
+     "name": "setUp: run-unique names",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('stamp', String(Date.now()));",
+         "pm.collectionVariables.set('exporterUser', 'or-portable-exporter-' + pm.collectionVariables.get('stamp'));",
+         "pm.collectionVariables.set('importerUser', 'or-portable-importer-' + pm.collectionVariables.get('stamp'));",
+         "pm.collectionVariables.set('plainUser', 'or-portable-plain-' + pm.collectionVariables.get('stamp'));",
+         "pm.test('signed in', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/whoami"
+     }
+    },
+    {
+     "name": "setUp: user exporter (administrator)",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('user created', () => pm.expect([200]).to.include(pm.response.code));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/ocs/v2.php/cloud/users",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"userid\": \"{{exporterUser}}\", \"password\": \"{{userPassword}}\", \"groups\": [\"admin\"]}"
+      }
+     }
+    },
+    {
+     "name": "setUp: user importer (administrator)",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('user created', () => pm.expect([200]).to.include(pm.response.code));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/ocs/v2.php/cloud/users",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"userid\": \"{{importerUser}}\", \"password\": \"{{userPassword}}\", \"groups\": [\"admin\"]}"
+      }
+     }
+    },
+    {
+     "name": "setUp: user plain (no administrator)",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('user created', () => pm.expect([200]).to.include(pm.response.code));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/ocs/v2.php/cloud/users",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"userid\": \"{{plainUser}}\", \"password\": \"{{userPassword}}\", \"groups\": []}"
+      }
+     }
+    },
+    {
+     "name": "setUp: exporter creates organisation A",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('organisation created', () => pm.expect([200, 201]).to.include(pm.response.code));",
+         "pm.collectionVariables.set('orgA', pm.response.json().organisation.uuid);"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/organisations",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{exporterUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"name\": \"or-portable-flows A {{stamp}}\"}"
+      }
+     }
+    },
+    {
+     "name": "setUp: exporter works in organisation A",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('active organisation set', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/organisations/{{orgA}}/set-active",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{exporterUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "setUp: importer creates organisation B",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('organisation created', () => pm.expect([200, 201]).to.include(pm.response.code));",
+         "pm.collectionVariables.set('orgB', pm.response.json().organisation.uuid);"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/organisations",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{importerUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"name\": \"or-portable-flows B {{stamp}}\"}"
+      }
+     }
+    },
+    {
+     "name": "setUp: importer works in organisation B",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('active organisation set', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/organisations/{{orgB}}/set-active",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{importerUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Identity: a flow is created with a slug and a configuration",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const b = pm.response.json();",
+         "pm.test('created (201)', () => pm.response.to.have.status(201));",
+         "pm.test('slug normalised', () => pm.expect(b.slug).to.eql('portable-sync-' + pm.collectionVariables.get('stamp')));",
+         "pm.test('configuration stored', () => pm.expect(b.configuration).to.eql('newman-portable-' + pm.collectionVariables.get('stamp')));",
+         "pm.collectionVariables.set('flowA', b.uuid);"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{exporterUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"Portable sync {{stamp}}\",\n  \"app\": \"openregister\",\n  \"nodes\": [\n    {\n      \"id\": \"t1\",\n      \"type\": \"openregister.trigger-manual\",\n      \"config\": {}\n    },\n    {\n      \"id\": \"s1\",\n      \"type\": \"openregister.set-fields\",\n      \"config\": {\n        \"set\": {\n          \"status\": \"portable\"\n        }\n      }\n    },\n    {\n      \"id\": \"e1\",\n      \"type\": \"openregister.end\",\n      \"config\": {}\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"a\",\n      \"from\": \"t1\",\n      \"to\": \"s1\"\n    },\n    {\n      \"id\": \"b\",\n      \"from\": \"s1\",\n      \"to\": \"e1\"\n    }\n  ],\n  \"slug\": \"Portable Sync {{stamp}}\",\n  \"configuration\": \"newman-portable-{{stamp}}\"\n}"
+      }
+     }
+    },
+    {
+     "name": "Identity: a flow without a slug gets one from its name",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const b = pm.response.json();",
+         "pm.test('created (201)', () => pm.response.to.have.status(201));",
+         "pm.test('slug derived from the name', () => pm.expect(b.slug).to.eql('portable-helper-' + pm.collectionVariables.get('stamp')));",
+         "pm.collectionVariables.set('flowB', b.uuid);"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{exporterUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"Portable helper {{stamp}}\",\n  \"app\": \"openregister\",\n  \"nodes\": [\n    {\n      \"id\": \"t1\",\n      \"type\": \"openregister.trigger-manual\",\n      \"config\": {}\n    },\n    {\n      \"id\": \"s1\",\n      \"type\": \"openregister.set-fields\",\n      \"config\": {\n        \"set\": {\n          \"status\": \"portable\"\n        }\n      }\n    },\n    {\n      \"id\": \"e1\",\n      \"type\": \"openregister.end\",\n      \"config\": {}\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"a\",\n      \"from\": \"t1\",\n      \"to\": \"s1\"\n    },\n    {\n      \"id\": \"b\",\n      \"from\": \"s1\",\n      \"to\": \"e1\"\n    }\n  ]\n}"
+      }
+     }
+    },
+    {
+     "name": "Identity: a second flow with the same slug is refused (400)",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('400', () => pm.response.to.have.status(400));",
+         "pm.test('names the slug', () => pm.expect(pm.response.json().error).to.include('slug'));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{exporterUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"Duplicate {{stamp}}\",\n  \"app\": \"openregister\",\n  \"nodes\": [\n    {\n      \"id\": \"t1\",\n      \"type\": \"openregister.trigger-manual\",\n      \"config\": {}\n    },\n    {\n      \"id\": \"s1\",\n      \"type\": \"openregister.set-fields\",\n      \"config\": {\n        \"set\": {\n          \"status\": \"portable\"\n        }\n      }\n    },\n    {\n      \"id\": \"e1\",\n      \"type\": \"openregister.end\",\n      \"config\": {}\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"a\",\n      \"from\": \"t1\",\n      \"to\": \"s1\"\n    },\n    {\n      \"id\": \"b\",\n      \"from\": \"s1\",\n      \"to\": \"e1\"\n    }\n  ],\n  \"slug\": \"portable-sync-{{stamp}}\"\n}"
+      }
+     }
+    },
+    {
+     "name": "Identity: a create naming a uuid that is taken is refused (400)",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('400', () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{exporterUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"Taken uuid {{stamp}}\",\n  \"app\": \"openregister\",\n  \"nodes\": [\n    {\n      \"id\": \"t1\",\n      \"type\": \"openregister.trigger-manual\",\n      \"config\": {}\n    },\n    {\n      \"id\": \"s1\",\n      \"type\": \"openregister.set-fields\",\n      \"config\": {\n        \"set\": {\n          \"status\": \"portable\"\n        }\n      }\n    },\n    {\n      \"id\": \"e1\",\n      \"type\": \"openregister.end\",\n      \"config\": {}\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"a\",\n      \"from\": \"t1\",\n      \"to\": \"s1\"\n    },\n    {\n      \"id\": \"b\",\n      \"from\": \"s1\",\n      \"to\": \"e1\"\n    }\n  ],\n  \"uuid\": \"{{flowA}}\"\n}"
+      }
+     }
+    },
+    {
+     "name": "setUp: exporter publishes flow A",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('published', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows/{{flowA}}/publish",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{exporterUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "01 - export",
+   "item": [
+    {
+     "name": "Export: the named flows, without instance-bound values",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const b = pm.response.json();",
+         "pm.test('200', () => pm.response.to.have.status(200));",
+         "pm.test('a flow document', () => pm.expect(b.type).to.eql('openregister.flows'));",
+         "pm.test('two flows', () => pm.expect(b.flows).to.have.length(2));",
+         "pm.test('no owner, organisation or id', () => b.flows.forEach(f => { pm.expect(f).not.to.have.property('owner'); pm.expect(f).not.to.have.property('organisation'); pm.expect(f).not.to.have.property('id'); }));",
+         "pm.test('identity travels', () => pm.expect(b.flows.map(f => f.uuid)).to.include(pm.collectionVariables.get('flowA')));",
+         "pm.collectionVariables.set('document', JSON.stringify(b));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows/export?ids={{flowA}},{{flowB}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{exporterUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Export: by configuration membership",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const b = pm.response.json();",
+         "pm.test('200', () => pm.response.to.have.status(200));",
+         "pm.test('only the member flow', () => pm.expect(b.flows.map(f => f.uuid)).to.eql([pm.collectionVariables.get('flowA')]));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows/export?configuration=newman-portable-{{stamp}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{exporterUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Export: naming nothing is refused (400)",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('400', () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows/export",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{exporterUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Export: a flow of another organisation is not found (404)",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('404', () => pm.response.to.have.status(404));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows/export?ids={{flowA}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{importerUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Refused: a non-administrator cannot export (403)",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('403', () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows/export?ids={{flowA}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{plainUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "02 - import onto another organisation",
+   "item": [
+    {
+     "name": "Import preview: both flows are new in organisation B",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const b = pm.response.json();",
+         "pm.test('200', () => pm.response.to.have.status(200));",
+         "pm.test('two creates', () => pm.expect(b.summary.create).to.eql(2));",
+         "const a = b.flows.find(f => f.slug === 'portable-sync-' + pm.collectionVariables.get('stamp'));",
+         "pm.test('the uuid is taken on this instance, so a new one is minted', () => pm.expect(a.uuid).to.eql(null));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows/import/preview",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{importerUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"document\": {{document}}}"
+      }
+     }
+    },
+    {
+     "name": "Import preview: wrote nothing",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const names = pm.response.json().results.map(f => f.name);",
+         "pm.test('no imported flow yet', () => pm.expect(names).not.to.include('Portable sync ' + pm.collectionVariables.get('stamp')));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows?app=openregister&limit=200",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{importerUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Import: creates both as disabled drafts",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const b = pm.response.json();",
+         "pm.test('200', () => pm.response.to.have.status(200));",
+         "pm.test('two created', () => pm.expect(b.summary.create).to.eql(2));",
+         "const a = b.flows.find(f => f.slug === 'portable-sync-' + pm.collectionVariables.get('stamp'));",
+         "pm.test('a new uuid', () => pm.expect(a.uuid).to.be.a('string').and.not.eql(pm.collectionVariables.get('flowA')));",
+         "pm.collectionVariables.set('importedA', a.uuid);",
+         "pm.collectionVariables.set('importedB', b.flows.find(f => f !== a).uuid);"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows/import",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{importerUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"document\": {{document}}}"
+      }
+     }
+    },
+    {
+     "name": "Import: the imported flow is the importer's, disabled, a draft, with its identity",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const b = pm.response.json();",
+         "pm.test('200', () => pm.response.to.have.status(200));",
+         "pm.test('disabled', () => pm.expect(b.enabled).to.eql(false));",
+         "pm.test('draft', () => pm.expect(b.lifecycleStatus).to.eql('draft'));",
+         "pm.test('owned by the importer', () => pm.expect(b.owner).to.eql(pm.collectionVariables.get('importerUser')));",
+         "pm.test('in organisation B', () => pm.expect(b.organisation).to.eql(pm.collectionVariables.get('orgB')));",
+         "pm.test('configuration kept', () => pm.expect(b.configuration).to.eql('newman-portable-' + pm.collectionVariables.get('stamp')));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows/{{importedA}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{importerUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Import again: everything is unchanged (matched by slug)",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const b = pm.response.json();",
+         "pm.test('two unchanged', () => pm.expect(b.summary.unchanged).to.eql(2));",
+         "pm.test('matched by slug', () => b.flows.forEach(f => pm.expect(f.matchedBy).to.eql('slug')));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows/import/preview",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{importerUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"document\": {{document}}}"
+      }
+     }
+    },
+    {
+     "name": "setUp: importer publishes the imported flow",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('published', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows/{{importedA}}/publish",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{importerUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     }
+    },
+    {
+     "name": "Draft version: a changed graph previews as a new draft version",
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const d = JSON.parse(pm.collectionVariables.get('document'));",
+         "d.flows.forEach(f => f.nodes.forEach(n => { if (n.id === 's1') { n.config.set.status = 'changed'; } }));",
+         "pm.collectionVariables.set('changedDocument', JSON.stringify(d));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const b = pm.response.json();",
+         "const a = b.flows.find(f => f.uuid === pm.collectionVariables.get('importedA'));",
+         "pm.test('changed', () => pm.expect(a.action).to.eql('update'));",
+         "pm.test('a new draft', () => pm.expect(a.draft).to.eql('new'));",
+         "pm.test('version 2', () => pm.expect(a.draftVersion).to.eql(2));",
+         "pm.test('waits for a publish', () => pm.expect(a.needsPublish).to.eql(true));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows/import/preview",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{importerUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"document\": {{changedDocument}}}"
+      }
+     }
+    },
+    {
+     "name": "Draft version: importing it opens the draft and leaves the published version running",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const b = pm.response.json();",
+         "const a = b.flows.find(f => f.uuid === pm.collectionVariables.get('importedA'));",
+         "pm.test('200, not refused', () => pm.response.to.have.status(200));",
+         "pm.test('draft version 2', () => { pm.expect(a.lifecycleStatus).to.eql('draft'); pm.expect(a.draftVersion).to.eql(2); });"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows/import",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{importerUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"document\": {{changedDocument}}}"
+      }
+     }
+    },
+    {
+     "name": "Draft version: version 1 is still published",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const rows = pm.response.json().results;",
+         "pm.test('version 1 published', () => pm.expect(rows.find(r => r.version === 1).status).to.eql('published'));",
+         "pm.test('version 2 draft', () => pm.expect(rows.find(r => r.version === 2).status).to.eql('draft'));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows/{{importedA}}/versions",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{importerUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Refused: a document of another type (400)",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('400', () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows/import/preview",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{importerUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"document\": {\"type\": \"openregister.registers\", \"flows\": []}}"
+      }
+     }
+    },
+    {
+     "name": "Refused: a non-administrator cannot import (403)",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('403', () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows/import",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{plainUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"document\": {{document}}}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "99 - tearDown",
+   "item": [
+    {
+     "name": "tearDown: imported flow A",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('deleted', () => pm.expect([200, 204]).to.include(pm.response.code));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows/{{importedA}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{importerUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "tearDown: imported flow B",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('deleted', () => pm.expect([200, 204]).to.include(pm.response.code));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows/{{importedB}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{importerUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "tearDown: flow A",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('deleted', () => pm.expect([200, 204]).to.include(pm.response.code));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows/{{flowA}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{exporterUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "tearDown: flow B",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('deleted', () => pm.expect([200, 204]).to.include(pm.response.code));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/flows/{{flowB}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{exporterUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{userPassword}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "tearDown: user exporter",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('deleted', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/ocs/v2.php/cloud/users/{{exporterUser}}"
+     }
+    },
+    {
+     "name": "tearDown: user importer",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('deleted', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/ocs/v2.php/cloud/users/{{importerUser}}"
+     }
+    },
+    {
+     "name": "tearDown: user plain",
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('deleted', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/ocs/v2.php/cloud/users/{{plainUser}}"
+     }
+    }
+   ]
+  }
+ ]
+}
