@@ -128,3 +128,4 @@
 2026-12-22T14:47:46Z cb-7 start iafc-import-keeps-states
 2026-12-22T14:49:24Z cb-7 end iafc-import-keeps-states OR#16508 main merged; humaniq#1681 draft (no invented approval); repair next
 - 2026-12-22T14:49:24Z cb-7 run-end 29m reason:other: second lane advanced to a draft at ~29m, too little left to install humaniq deps and build the repair lanes:iafc-readonly-schema-guard,iafc-import-keeps-states
+2026-12-22T14:49:42Z cb-7 resume iafc-import-keeps-states (previous run-end line was premature: 29m)
