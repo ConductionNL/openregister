@@ -397,3 +397,7 @@
 
 2026-12-22T11:27Z cc-6 (sonnet) app-buildiq, goal 4
 - Goal 1: main d21e6cc green. buildiq#2560 (feature/refactor-buildiq-cc6b-20261222 -> feature/refactoring, non-draft): CopilotService::plan 6 -> 4 params (options array: agentId, versionSlug, documentFileId); 285 Copilot/AgentPlan tests, phpcs, phpmd clean, mutation killed. That was the last known 5+ param unit; recheck gate-122 report for new ones.
+
+2026-12-22T11:36:57Z ag-1 (sonnet) app-buildiq
+- Goal 1: main green (no failing check-runs), no CONFLICTING PRs of ours. Goal 4: last known 5+ param unit done by cc-6 (#2559/#2560).
+- Goal 2: gate report on feature/test-coverage 86ef192: uncovered 120 (business-rules-engine 14, platform-properties 12, openbuild-page-designer 11, openbuild-runtime 10, procest-workflow-attachments 6, rest <=4 each). Nothing linked: app-version-branches 'A maker branches off' / 'A maker publishes the branch' have PHPUnit tests (VersionBranchServiceTest, GitHubAppSyncServiceBranchTest, green here) that assert only part of the Then (no files pushed, no edit-leaves-source check), so not claimed. Gate script: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py <checkout> --mode report. Setup: composer-cloud.sh ~/bq took ~8 min.
