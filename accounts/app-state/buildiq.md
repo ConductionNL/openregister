@@ -405,3 +405,7 @@
 2026-12-22T12:48:27Z jc-4 (sonnet) app-buildiq
 - Goal 1: main d21e6cc green, no CONFLICTING PRs of ours. Goal 2: business-rules-engine uncovered scenarios (global-rule override, notification on update, old logs archived, overlap warning) have no implementation in lib: spec gaps, not claimable. Goal 4: buildiq#2561 (feature/refactor-buildiq-jc4-20261222 -> feature/refactoring, non-draft): AutomationRunLog::approvalRequested and documentGenerated 5 -> 4 params; tests green, mutation killed.
 - Left (lizard -a 4, branch feature/refactoring): AutomationRunLog::ruleSetRan 5, CopilotService::discard/execute 5, ManifestResolverService::checkNonProductionAccess 5, ApplicationsController::installFromTemplateArray 5 (74 lines), AppExport::export 5, Application::registerFilteredObjectListener 5. Note #2559/#2560 still open (cc-6).
+
+2026-12-22T14:02:26Z cc-4 (sonnet) app-buildiq, goal 4
+- buildiq#2562 (feature/refactor-buildiq-cc4b-20261222 -> feature/refactoring, non-draft): registerFilteredObjectListener 5 -> 2, ManifestResolverService::checkNonProductionAccess 5 -> 4, AppExport::export 5 -> 4; Command/AppInfo/ManifestResolver tests green, phpcs/psalm clean, mutation killed.
+- Left (lizard -a 4): AutomationRunLog::ruleSetRan 5 (wait for #2561), CopilotService::discard/execute 5 (wait for #2559/#2560), ApplicationsController::installFromTemplateArray 5. Setup: bash ~/st/bin/composer-cloud.sh ~/bq (vendor cached ~/w).
