@@ -27,3 +27,5 @@
 2026-12-22T11:08:48Z ag-7 end coordinator decided launchpad budget, jc back
 2026-12-22T11:21:49Z ag-7 end launchpad-budget-red-1219 launchpad#4611 READY
 - 2026-12-22T11:21:49Z ag-7 run-end 52m reason:goal-done-next-app-taken lanes:coordinator,launchpad-budget-red-1219
+2026-12-22T12:02:48Z ag-7 start
+2026-12-22T12:05:11Z ag-7 end iafc-merge-train no new red, all waiting on CI; READY nc-vue#3642
