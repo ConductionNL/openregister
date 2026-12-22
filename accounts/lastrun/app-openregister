@@ -1,1 +1,1 @@
-2026-12-22T09:42:37Z ag-1 (sonnet) openregister#16678 DraftFinder CBO split
+2026-12-22T09:46:28Z cb-2 (sonnet) checked: no CONFLICTING non-draft PR (100+ open, all blocked on checks); main ci.yml runs cancelled by merge churn, last completed red 21 Dec already covered by #16572/#16638; no change
