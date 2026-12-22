@@ -133,4 +133,25 @@ interface NoteWriterInterface {
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
 	 */
 	public function linkNote(int $noteId, NoteSource $source): array;
+	/**
+	 * Bring a synced note's text in line with its source.
+	 *
+	 * Bound to the source, not to a person: only a note that carries the
+	 * draft's source id is rewritten, so a sync can correct the text of the
+	 * notes it wrote (an external author's comment edited in the source)
+	 * and nothing else. The text the note loses is kept as a version first,
+	 * as {@see editNote()} does. A locked note is refused. A note whose text
+	 * already matches is returned unchanged and nothing is saved.
+	 *
+	 * @param int       $noteId The note to bring in line.
+	 * @param NoteDraft $draft  The source's text, with its source id.
+	 *
+	 * @throws Exception If the note does not exist (404) or carries another source id (409).
+	 * @throws NoteLockedException If the note is locked.
+	 *
+	 * @return array<string, mixed> The note, with `synced` true when its text changed.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-brings-a-synced-notes-text-in-line-with-its-source-req-syn-007
+	 */
+	public function syncNote(int $noteId, NoteDraft $draft): array;
 }//end interface

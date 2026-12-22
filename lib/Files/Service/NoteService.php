@@ -52,6 +52,8 @@ use OCP\IUserSession;
  * @package  OCA\OpenRegister\Service
  */
 class NoteService implements NoteServiceInterface {
+	use NoteSyncing;
+
 	/**
 	 * The actor type of a note written with nobody signed in (createEntryNote()).
 	 *

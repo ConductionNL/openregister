@@ -86,3 +86,17 @@ carrying the source id is `present`. Without a match, `adopt: true` writes the n
 - **WHEN** an adopting step receives comments `c-1` "Two words" and `c-2` "Same"
 - **THEN** the first note is linked to `c-1` (`adopted`), and `c-2` is `ambiguous`; no note is written
 - @e2e exclude flow engine node without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)
+
+### Requirement: A sync brings a synced note's text in line with its source (REQ-SYN-007)
+
+`NoteWriterInterface::syncNote(noteId, draft)` SHALL rewrite a note's text to the draft's text only when the note carries the draft's source id. The text the note loses SHALL be kept as a version, recorded as edited by the note's own author. A note of another source, or a note written here, SHALL be refused with 409 and left unchanged. A locked note SHALL be refused. A note whose text already matches SHALL NOT be saved. This is the kernel half of the inbound `sync` mode; the object-note step uses it in a later slice.
+
+#### Scenario: an edited source comment rewrites its synced note
+- GIVEN a note linked to source id `c-1` with the text "Old text"
+- WHEN a sync brings it in line with source id `c-1` and the text "New text"
+- THEN the note reads "New text", "Old text" is kept as a version by the note's author, and `synced` is true
+
+#### Scenario: a note of another source is never rewritten
+- GIVEN a note linked to `c-2`, and a note written here
+- WHEN a sync for `c-1` targets either
+- THEN it is refused with 409 and nothing is saved
