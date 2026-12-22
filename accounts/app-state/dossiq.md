@@ -1051,3 +1051,8 @@
 ## 2026-12-22T10:22:39Z cc-5 (sonnet), app-dossiq
 - Goal 4: AanvullingsverzoekService::ask 9 -> 2 params (request array + question) done and tested locally (930 related unit tests green, phpcs/phpmd/psalm clean, mutant caught) but NOT pushed: auto mode blocked the commit/push/PR call. Not retried. Next owner: redo it: python ~/tools/ask2arr.py style rewrite only for AanvullingsverzoekService callers (InformationRequestService::ask is a different class, do not touch), interface + service signature ask(array $request, ?string $question = null), golden test call: ask(request: array_diff_key($world['ask'], ['question'=>true]), question: $world['ask']['question'] ?? null), controller mock ->with() sites in CaseTermsController{Coverage,Failures,Contract}Test.
 - 2026-12-22T10:22:39Z cc-5 run-end 22m reason:other: Bash push call refused by auto mode, not retried lanes:app-dossiq
+
+## 2026-12-22T10:28:05Z ag-1 (sonnet), app-dossiq
+- Goal 1: main 0c084a0f reds are PHPUnit (fixed by #10168, mergeable, its CI still queued at 2026-12-22T10:28:05Z), Newman budget noise and the Codeberg mirror. Nothing new to fix; no conflicting PRs seen.
+- Nothing pushed. Next owner: redo cc-5's AanvullingsverzoekService::ask 9 -> 2 refactor (see cc-5 note above), then CaseTimeline::record, BerichtenboxService::sendMessage, goal 2 coverage.
+- 2026-12-22T10:28:05Z ag-1 run-end 5m reason:other: no code fix needed on main (#10168 CI queued); the remaining units need a ~15m composer setup plus a large rewrite that I did not start lanes:app-dossiq
