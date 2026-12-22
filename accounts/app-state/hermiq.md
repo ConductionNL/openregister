@@ -488,3 +488,6 @@
 
 ## 2026-12-22T19:14:19Z cb-6 (sonnet) app-hermiq
 - hermiq#2546 was CONFLICTING (feature/refactoring also split ChatController::warm). Merged base into the branch, kept ChatCliWarmer collaborator, dropped the duplicate warmAgent. php -l only (no vendor installed this run); psalm/phpmd not re-run. Left: goal 2 browser scenarios, goal 3 perf.
+
+## 2026-12-22T20:38:49Z jc-3 (sonnet) app-hermiq
+- Goal 1: checked only. main CI has no failing run (latest runs are Backport skipped); 12 open non-draft PRs into main, none CONFLICTING except the already withdrawn #2469. Goals 2-4: nothing mechanical left (goal 4 units all in open #2546/#2549, goal 2 is browser-only and needs the stack).

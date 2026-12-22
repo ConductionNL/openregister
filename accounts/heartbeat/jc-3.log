@@ -148,3 +148,5 @@
 2026-12-22T19:43:25Z jc-3 end app-stackiq green:yes scenarios:n/a perf:0 sig:2 units
 - 2026-12-22T19:43:25Z jc-3 run-end 12m reason:context-full lanes:app-larpinq,app-stackiq
 2026-12-22T20:38:01Z jc-3 start
+2026-12-22T20:38:49Z jc-3 end app-hermiq green:yes scenarios:none perf:0 sig:0 units
+- 2026-12-22T20:38:49Z jc-3 run-end 6m reason:other: app lanes exhausted by earlier workers (only drift decisions or stack-bound work left) lanes:app-dossiq(released),app-hermiq
