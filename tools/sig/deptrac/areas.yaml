@@ -3612,9 +3612,9 @@ deptrac:
         - type: directory
           value: 'lib/Service/Resolver/[^/]*$'
         - type: directory
-          value: 'lib/Service/Retention/ExpiredObjectSources[.]php$'
-        - type: directory
           value: 'lib/Service/Retention/ExpiredObjectReader[.]php$'
+        - type: directory
+          value: 'lib/Service/Retention/ExpiredObjectSources[.]php$'
         - type: directory
           value: 'lib/Service/Retention/ExpiredObjectStore[.]php$'
         - type: directory
