@@ -1235,3 +1235,7 @@
 ## 2026-12-22T22:10Z ag-6 (sonnet), app-dossiq
 - Goal 4: dossiq#10277 (feature/refactor-dossiq-ag6-1222 -> feature/refactoring, non-draft): CaseTypeDecisionsWidget + CaseTypePartyKindsWidget share the new caseTypeReader mixin (watcher + loading/failed wrapper); jscpd's 30-line clone is gone. eslint, prettier, vitest (28) and webpack build green.
 - Remaining jscpd exact clones in src/ (171 lines total, `npx jscpd src --min-lines 6 --min-tokens 50`): LinkToCaseDialog/NewCaseFromMessageDialog (14), caseFollow/caseUnread (18), SearchIndexFacts/SearchIndexTab (22), CaseAccessTab (34, self-clones). Exact clones are small; Sigrid's 7% is near-clone boilerplate that jscpd does not see.
+
+## 2026-12-22T22:05:57Z cc-4 (sonnet), app-dossiq
+- Goal 4: dossiq#10278 (feature/refactor-dossiq-cc4-1222 -> feature/refactoring, non-draft): caseFollow/caseUnread share src/utils/refusalSentence.js (18-line exact clone gone). jscpd on src (non-json) now 15 clones; JSON (manifest vs menu-layout) dominates the raw count, ignore it.
+- Remaining code clones: SearchIndexFacts/SearchIndexTab (22), LinkToCaseDialog/NewCaseFromMessageDialog (14), AdviceRequest/ResponseDialog (12), CaseAccessTab self (11).
