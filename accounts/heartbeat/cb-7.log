@@ -82,3 +82,4 @@
 2026-12-22T01:51:07Z cb-7 end iafc-wp1a-sync-run 2nd pass: schema-default compare pushed to #16633
 - 2026-12-22T01:51:07Z cb-7 run-end 32m reason:other: two iafc lanes worked (wp1a draft openregister#16633 with 12 items, wp8 done as openregister#16634); wp1a's remaining items (inputs, G-OR15 contract path, validating simulate) each need a design read and a reproduction longer than the ~12 min left, and every other priority-0 iafc lane was leased (synced-notes cb-8, wp15 cc-8, wp2 cc-7) lanes:iafc-wp1a-sync-run,iafc-wp8-substeps
 2026-12-22T02:19:23Z cb-7 start
+2026-12-22T02:19:42Z cb-7 start iafc-run-log-size
