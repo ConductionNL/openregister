@@ -322,7 +322,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		// comparison an author means by "what does this change".
 		$run->semver = $this->semver->versionFor(
 			revision: new FlowGraphRevision(
-				published: $this->published->publishedGraphOf(version: $previous),
+				published: $this->publishedGraphOf(version: $previous),
 				candidate: $run->graph,
 				previousSemver: $previous?->getSemver()
 			),
@@ -414,7 +414,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 			return null;
 		}
 
-		if ($this->headDiffersFrom(flow: $flow, published: $published) === false) {
+		if ($this->published->headDiffersFrom(graph: $this->graphOf(flow: $flow), published: $published) === false) {
 			return null;
 		}
 
@@ -423,20 +423,6 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		return $this->publish(flow: $flow);
 
 	}//end publishShippedUpdate()
-
-	/**
-	 * Whether the head's graph is publishable and differs from the published version's.
-	 *
-	 * @param Flow        $flow      The flow.
-	 * @param FlowVersion $published Its published version.
-	 *
-	 * @return bool True when the head holds a different, canonicalisable graph.
-	 */
-	private function headDiffersFrom(Flow $flow, FlowVersion $published): bool {
-		$canonical = $this->pin->canonicalise(flow: $this->graphOf(flow: $flow));
-
-		return $canonical !== null && $canonical['hash'] !== $published->getDefinitionHash();
-	}//end headDiffersFrom()
 
 	/**
 	 * Copy the published graph into a new draft at version N+1.
@@ -708,7 +694,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 
 		$preview = $this->semver->previewOf(
 			revision: new FlowGraphRevision(
-				published: $this->published->publishedGraphOf(version: $previous),
+				published: $this->publishedGraphOf(version: $previous),
 				candidate: $this->graphOf(flow: $flow),
 				previousSemver: $previous?->getSemver()
 			)
@@ -719,6 +705,17 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		return $preview;
 
 	}//end previewPublish()
+
+	/**
+	 * The graph a version was published with, or null when there is no version or it cannot be read.
+	 *
+	 * @param FlowVersion|null $version The version.
+	 *
+	 * @return array|null The graph.
+	 */
+	private function publishedGraphOf(?FlowVersion $version): ?array {
+		return $this->published->publishedGraphOf(version: $version);
+	}//end publishedGraphOf()
 
 	/**
 	 * The version row for the flow's head, creating it when it does not exist.

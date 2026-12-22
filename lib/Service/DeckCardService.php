@@ -71,7 +71,7 @@ class DeckCardService implements DeckCardServiceInterface {
 		private readonly IURLGenerator $urlGenerator,
 		private readonly DeckPlatform $deck,
 	) {
-		$this->cardReader = new DeckCardFieldReader(runtime: $this->runtime, deck: $this->deck);
+		$this->cardReader = new DeckCardFieldReader(runtime: $this->runtime);
 	}//end __construct()
 
 	/**
@@ -232,8 +232,8 @@ class DeckCardService implements DeckCardServiceInterface {
 		// is therefore wrapped in its own try/catch.
 		return [
 			'dueDate' => $this->cardReader->extractDueDate(card: $card),
-			'labels' => $this->cardReader->extractLabels(card: $card),
-			'assignees' => $this->cardReader->extractAssignees(card: $card),
+			'labels' => $this->cardReader->extractLabels(card: $card, mapLabel: $this->mapLabel(...)),
+			'assignees' => $this->cardReader->extractAssignees(card: $card, mapAssignee: $this->mapAssignee(...)),
 		];
 	}//end extractCardFields()
 
@@ -259,6 +259,28 @@ class DeckCardService implements DeckCardServiceInterface {
 
 		return $card;
 	}//end findCard()
+
+	/**
+	 * Map one Deck label to the row shape of a linked card.
+	 *
+	 * @param object $label Deck label entity.
+	 *
+	 * @return array The label row.
+	 */
+	private function mapLabel(object $label): array {
+		return (new DeckRowMapper(userManager: $this->deck->userManager))->label(label: $label);
+	}//end mapLabel()
+
+	/**
+	 * Map one Deck assignment to the row shape of a linked card.
+	 *
+	 * @param object $assignment Deck assignment entity.
+	 *
+	 * @return array The assignee row.
+	 */
+	private function mapAssignee(object $assignment): array {
+		return (new DeckRowMapper(userManager: $this->deck->userManager))->assignee(assignment: $assignment);
+	}//end mapAssignee()
 
 	/**
 	 * Create a new Deck card linked to an object, or link an existing card.

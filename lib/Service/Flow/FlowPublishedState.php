@@ -122,4 +122,18 @@ class FlowPublishedState {
 
 		return null;
 	}//end readPinnedGraph()
+
+	/**
+	 * Whether a head graph is publishable and differs from the published version's.
+	 *
+	 * @param array       $graph     The head's graph.
+	 * @param FlowVersion $published The flow's published version.
+	 *
+	 * @return bool True when the head holds a different, canonicalisable graph.
+	 */
+	public function headDiffersFrom(array $graph, FlowVersion $published): bool {
+		$canonical = $this->pin->canonicalise(flow: $graph);
+
+		return $canonical !== null && $canonical['hash'] !== $published->getDefinitionHash();
+	}//end headDiffersFrom()
 }//end class

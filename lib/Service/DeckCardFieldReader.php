@@ -34,11 +34,9 @@ class DeckCardFieldReader {
 	 * Constructor.
 	 *
 	 * @param LinkServiceRuntime $runtime The logger.
-	 * @param DeckPlatform       $deck    User manager for assignee display names.
 	 */
 	public function __construct(
 		private readonly LinkServiceRuntime $runtime,
-		private readonly DeckPlatform $deck,
 	) {
 	}//end __construct()
 
@@ -72,17 +70,18 @@ class DeckCardFieldReader {
 	 * Returns an empty array when `getLabels()` is unavailable or returns an
 	 * unexpected shape.
 	 *
-	 * @param object $card Deck Card entity.
+	 * @param object   $card     Deck Card entity.
+	 * @param callable $mapLabel Maps one Deck label to its row.
 	 *
 	 * @return array
 	 */
-	public function extractLabels(object $card): array {
+	public function extractLabels(object $card, callable $mapLabel): array {
 		try {
 			$rawLabels = $card->getLabels();
 			if (is_array($rawLabels) === true) {
 				$labels = [];
 				foreach ($rawLabels as $label) {
-					$labels[] = $this->mapLabel(label: $label);
+					$labels[] = $mapLabel($label);
 				}
 
 				return $labels;
@@ -100,17 +99,18 @@ class DeckCardFieldReader {
 	 *
 	 * Returns an empty array when `getAssignedUsers()` is unavailable.
 	 *
-	 * @param object $card Deck Card entity.
+	 * @param object   $card        Deck Card entity.
+	 * @param callable $mapAssignee Maps one Deck assignment to its row.
 	 *
 	 * @return array
 	 */
-	public function extractAssignees(object $card): array {
+	public function extractAssignees(object $card, callable $mapAssignee): array {
 		try {
 			$rawAssignees = $card->getAssignedUsers();
 			if (is_array($rawAssignees) === true) {
 				$assignees = [];
 				foreach ($rawAssignees as $assignment) {
-					$assignees[] = $this->mapAssignee(assignment: $assignment);
+					$assignees[] = $mapAssignee($assignment);
 				}
 
 				return $assignees;
@@ -123,29 +123,4 @@ class DeckCardFieldReader {
 		return [];
 	}//end extractAssignees()
 
-	/**
-	 * Map a Deck Label entity to the leaf-row label shape.
-	 *
-	 * @param object $label Deck Label.
-	 *
-	 * @return array{id: ?int, title: string, color: string}
-	 */
-	private function mapLabel(object $label): array {
-		return (new DeckRowMapper(userManager: $this->deck->userManager))->label(label: $label);
-	}//end mapLabel()
-
-	/**
-	 * Map a Deck Assignment entity to the leaf-row assignee shape.
-	 *
-	 * `participant` carries the user uid (TYPE_USER), group name (TYPE_GROUP),
-	 * or circle id (TYPE_CIRCLE); we surface it as `uid` plus a typed
-	 * label so the UI can render a distinct chip for non-user assignments.
-	 *
-	 * @param object $assignment Deck Assignment.
-	 *
-	 * @return array{uid: string, type: string, displayName: string}
-	 */
-	private function mapAssignee(object $assignment): array {
-		return (new DeckRowMapper(userManager: $this->deck->userManager))->assignee(assignment: $assignment);
-	}//end mapAssignee()
 }//end class
