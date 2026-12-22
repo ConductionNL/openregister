@@ -23,8 +23,10 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\MergeInstruction;
+use OCA\OpenRegister\Service\Merge\MergeFieldDecisions;
 use OCA\OpenRegister\Service\Merge\MergeReadabilityGuard;
 use OCA\OpenRegister\Service\Merge\MergeRefusalAudit;
+use OCA\OpenRegister\Service\Merge\MergeSchemaConfig;
 use OCA\OpenRegister\Service\Merge\MergeReverseFkRelinker;
 use OCA\OpenRegister\Service\Merge\MergeUnreadableProperties;
 use OCA\OpenRegister\Service\Merge\MergePair;
@@ -121,6 +123,12 @@ final class MergeServiceHelpersTest extends TestCase {
 			$guard  = (new ReflectionProperty(MergeService::class, 'readability'))->getValue($this->service);
 			$target = (new ReflectionProperty(MergeReadabilityGuard::class, 'unreadable'))->getValue($guard);
 			$class  = MergeUnreadableProperties::class;
+		} elseif (in_array($method, ['fieldChoices', 'isOfferable'], true) === true) {
+			$target = (new ReflectionProperty(MergeService::class, 'decisions'))->getValue($this->service);
+			$class  = MergeFieldDecisions::class;
+		} elseif (in_array($method, ['getSurvivorshipConfig', 'getMergeConfig', 'loadSchema'], true) === true) {
+			$target = (new ReflectionProperty(MergeService::class, 'schemaConfig'))->getValue($this->service);
+			$class  = MergeSchemaConfig::class;
 		} elseif (in_array($method, ['relinkReverseFk', 'referenceHeldBy'], true) === true) {
 			$target = (new ReflectionProperty(MergeService::class, 'reverseFk'))->getValue($this->service);
 			$class  = MergeReverseFkRelinker::class;
