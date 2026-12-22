@@ -3553,6 +3553,7 @@ Service/ReadOnlyStamp.php,40,Service,Service,Service/ReadOnlyStamp.php,0,,Core
 Service/RecordTemplate/RecordTemplateInput.php,71,Service,Configuration,Configuration/Service/RecordTemplate/RecordTemplateInput.php,0,,Configuration
 Service/RecordTemplate/RecordTemplateService.php,127,Service,Configuration,Configuration/Service/RecordTemplate/RecordTemplateService.php,2,,Configuration
 Service/Reference/ObjectPreviewFormatter.php,305,Service,Configuration,Configuration/Service/Reference/ObjectPreviewFormatter.php,0,70,Configuration
+Service/Reference/ObjectPreviewText.php,100,Service,Configuration,Configuration/Service/Reference/ObjectPreviewText.php,0,,Configuration
 Service/RegisterDescriptorService.php,263,Service,Configuration,Configuration/Service/RegisterDescriptorService.php,0,,Configuration
 Service/RegisterMappingFunctionsEvent.php,19,Service,Service,Service/RegisterMappingFunctionsEvent.php,4,,Integrations
 Service/RegisterResolverService.php,245,Service,Service,Service/RegisterResolverService.php,259,83,Core
