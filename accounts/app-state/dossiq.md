@@ -1137,3 +1137,9 @@
 - TRAP: composer-local took ~14 min (start first); unit run `vendor/bin/phpunit -c phpunit-unit.xml <file>` is fast per file here (<1s).
 - 2026-12-22 ag-6 late: added a link for case-flow-human-steps 'The read seam is not installed' (ContractDecisionDelegationServiceCoverageTest). AskPersonHeartbeatRecoveryTest SKIPS here (needs the OR flow engine), so its scenarios were NOT linked. Checker now 2307 uncovered on #10265.
 - 2026-12-22T16:2xZ ag-6 run-end 30m reason:context-full lanes:app-dossiq
+
+## 2026-12-22T16:41:09Z jc-3 (sonnet), app-dossiq
+- Goal 1: no CONFLICTING non-draft PRs (all clean/blocked). Nothing to merge or fix.
+- Goal 2: checker (check_e2e_coverage.py --mode report) = 2321 uncovered on feature/test-coverage head. Read milestone-tracking, consultation-management and task-management against their domain tests: no pair whose test asserts the whole Then. Left open: milestone reversal (test deletes records and logs; spec wants mandatory reason, original reached date, reachedFlag=false/reversedAt), manual marking (record stores trigger+reachedBy, spec wants triggerSource=manual and optional reason), optional consultation skipped (consultationBlocks false for optional, but 'no warning' half not asserted), mandatory consultation blocks (no message/links assertion), task dependency scenarios (no cycle-rejection test for task blockers; the cycle tests are MilestoneSchedule's). Next: strengthen those tests, then link.
+- Setup note: composer-local install in this sandbox ran in the background for the whole slot (~20 min); no test was run, nothing pushed.
+- 2026-12-22T16:41:09Z jc-3 run-end 23m reason:other: dossiq has no conflicts and coverage candidates are exhausted without a new test (several matcher passes by earlier owners); composer setup alone took the rest; lanes:app-dossiq
