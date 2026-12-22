@@ -497,6 +497,94 @@ final class ObjectNoteNodeTest extends TestCase {
 		$this->assertSame('adopted', $out[0]['_note']['outcome']);
 	}
 
+	private const ADOPT_PARTS = ['adoptText' => '{{c.whole}}'] + self::ADOPT;
+
+	/**
+	 * A long comment of distinct words and its three parts, as a package splits it.
+	 *
+	 * @return array{0: string, 1: list<array<string, mixed>>} The comment and one record per part.
+	 */
+	private static function longComment(): array {
+		$whole = implode(' ', array_map(static fn (int $i): string => sprintf('word%04d', $i), range(1, 300)));
+		$parts = [mb_substr($whole, 0, 990), mb_substr($whole, 990, 990), mb_substr($whole, 1980)];
+		$records = [];
+		foreach ($parts as $index => $part) {
+			$c = ['id' => 'c-1#' . ($index + 1), 'body' => '(' . ($index + 1) . '/3) ' . $part];
+			if ($index === 0) {
+				$c['whole'] = $whole;
+			}
+
+			$records[] = ['case' => 'case-1', 'c' => $c];
+		}
+
+		return [$whole, $records];
+	}
+
+	public function testACutOffNoteIsAdoptedAsPartOneAndOnlyTheOtherPartsAreWritten(): void {
+		[$whole, $records] = self::longComment();
+		$this->stored['case-1'] = [['id' => 40, 'message' => mb_substr($whole, 0, 1000) . ' [...]'], ['id' => 41, 'message' => 'Other']];
+
+		$out = $this->note($records, self::ADOPT_PARTS);
+
+		$this->assertSame(['adopted', 'created', 'created'], array_column(array_column($out, '_note'), 'outcome'));
+		$this->assertSame(40, $out[0]['_note']['noteId']);
+		$this->assertSame('c-1#1', $this->linked[40]['externalId']);
+		$this->assertSame([40 => trim($records[0]['c']['body'])], $this->synced);
+		$this->assertSame(['c-1#2', 'c-1#3'], array_map(static fn (array $p): ?string => $p['draft']->externalId(), $this->posted));
+	}
+
+	public function testACutOffNoteWithAnEllipsisAShortCutIsStillAdopted(): void {
+		[$whole, $records] = self::longComment();
+		$this->stored['case-1'] = [['id' => 40, 'message' => rtrim(mb_substr($whole, 0, 994)) . '…']];
+
+		$out = $this->note([$records[0]], self::ADOPT_PARTS);
+
+		$this->assertSame(['outcome' => 'adopted', 'noteId' => 40], $out[0]['_note']);
+	}
+
+	public function testAWholeCopyIsAdoptedAsPartOneAndRewritten(): void {
+		[$whole, $records] = self::longComment();
+		$this->stored['case-1'] = [['id' => 40, 'message' => $whole]];
+
+		$out = $this->note($records, self::ADOPT_PARTS);
+
+		$this->assertSame(['adopted', 'created', 'created'], array_column(array_column($out, '_note'), 'outcome'));
+		$this->assertSame([40 => trim($records[0]['c']['body'])], $this->synced);
+	}
+
+	public function testAnExactMatchIsAdoptedWithoutRewritingItsText(): void {
+		$this->stored['case-1'] = [['id' => 40, 'message' => "Two  words\n"]];
+
+		$out = $this->note([['case' => 'case-1', 'c' => ['id' => 'c-1', 'body' => 'Two words']]], self::ADOPT_PARTS);
+
+		$this->assertSame(['outcome' => 'adopted', 'noteId' => 40], $out[0]['_note']);
+		$this->assertSame([], $this->synced);
+	}
+
+	public function testTwoCutOffCandidatesAreAmbiguous(): void {
+		[$whole, $records] = self::longComment();
+		$cut = mb_substr($whole, 0, 1000);
+		$this->stored['case-1'] = [['id' => 40, 'message' => $cut], ['id' => 41, 'message' => $cut . '...']];
+
+		$out = $this->note([$records[0]], self::ADOPT_PARTS);
+
+		$this->assertSame(['outcome' => 'ambiguous', 'noteId' => null], $out[0]['_note']);
+		$this->assertSame([], $this->linked);
+		$this->assertSame([], $this->synced);
+	}
+
+	public function testADryRunCountsACutOffNoteAsAdoptedAndRewritesNothing(): void {
+		[$whole, $records] = self::longComment();
+		$this->stored['case-1'] = [['id' => 40, 'message' => mb_substr($whole, 0, 1000)]];
+
+		$out = $this->simulated($records, self::ADOPT_PARTS);
+
+		$this->assertSame(['adopted', 'created', 'created'], array_column(array_column($out, '_note'), 'outcome'));
+		$this->assertSame([], $this->linked);
+		$this->assertSame([], $this->synced);
+		$this->assertSame([], $this->posted);
+	}
+
 	public function testAShortNoteIsNoTruncatedStart(): void {
 		$this->stored['case-1'] = [['id' => 40, 'message' => 'Two']];
 
