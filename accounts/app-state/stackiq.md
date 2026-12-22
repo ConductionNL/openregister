@@ -417,3 +417,8 @@
   - TRAPS: phpcs line limit 150 counts tabs as 4 (use a $context/$head variable and `+` to join arrays, watch the nloc budget); phpmd TooManyMethods 25 on FederationService (inlined now()); CountInLoopExpression flags count() in a do-while (SuppressWarnings with reason); composer-local install took ~11 min (prefer-source clones). After merging #2922 the two branches may conflict in lib/Service/Settings/EmailSettings.php only if both touch it (they do not).
   - Goals 2 and 3 not started.
 - 2026-12-22T02:25:36Z cb-5 run-end 21m reason:other: wall clock showed 21 minutes but context is large after one 45-unit batch; stopped after verified push, no second lane lanes:app-stackiq
+
+## 2026-12-22 cc-5 (sonnet)
+- Goal 1: no CONFLICTING PRs; open non-draft 2922/2923/2924/2925 (promotions + cb4/cb5 sig), 2911, 2631 not touched.
+- Goal 4: stackiq#2926 (feature/sig-units-stackiq-cc5-1222 -> feature/refactoring, non-draft, based on refactoring WITHOUT #2922/#2923): 13 units compacted, ratchet 0 findings, tests/Unit 5905 OK, phpcs 0 errors. Technique: logger context into a $context variable, response literals on one line.
+- NEXT (nloc 16, <=2 params, not touched): ServiceRegistrar::register, ArchiMateImportService::importObject, LegacyCatalogueMigrationService::previewRows, SettingsService::loadConfiguration/settingsDefaults, CmdbExportImportService::trash, CmdbImportController::validateRequest, McpReadTools::getSbomImportStatus, ArchiMateModelReader::relationships. Composer-local install ~12 min.

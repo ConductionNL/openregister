@@ -426,3 +426,6 @@
 
 ## 2026-12-22T02:44:21Z cb-2 (sonnet) app-launchpad check
 - Goal 1: main 19ac5934: the 8 e2e shards + report failed only in the 20:30Z workflow_dispatch run; cause is the #4547 behaviour change, fix is draft launchpad#4605 (Ruben, needs READY from him). Open non-draft PRs are dependabot, #4600, #4601 (conflicting, was withdrawn), #4577 promotion; none CONFLICTING-new. No code work possible without a stack.
+
+## 2026-12-22T05:12:34Z cb-6 (sonnet) app-launchpad check
+- Goal 1: main 19ac5934 reds unchanged (8 e2e shards, Newman, report from the 20:30Z dispatch; fix is draft #4605, needs READY from Ruben). No new CONFLICTING PR. Goals 2-4: nothing cheap left per cc-2/rn-2/rn-4 notes; released lane without code work, took next app lane.
