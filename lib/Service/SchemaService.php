@@ -29,6 +29,8 @@ use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Kernel\Contracts\SchemaExplorationInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\Schema\FacetBlockStamp;
+use OCA\OpenRegister\Db\Schema\PropertyFacetBlock;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use Psr\Log\LoggerInterface;
 
@@ -2493,8 +2495,13 @@ class SchemaService implements SchemaExplorationInterface {
 
 		$schema->setProperties($existingProperties);
 
-		// Regenerate facets if schema has facet generation enabled.
-		$schema->regenerateFacetsFromProperties();
+		// Regenerate the stored facet block from the merged properties.
+		$schema->setFacets(
+			facets: (new PropertyFacetBlock())->builtFor(
+				properties: $schema->getProperties(),
+				stamp: new FacetBlockStamp(version: $schema->getVersion(), generatedAt: time())
+			)
+		);
 		$updatedSchema = $this->catalog->schemas()->update($schema);
 
 		$this->logger->info(

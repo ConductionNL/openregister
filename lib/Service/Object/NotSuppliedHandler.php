@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\Schema\NotSuppliedReasons;
 use stdClass;
 
 /**
@@ -159,7 +160,7 @@ class NotSuppliedHandler {
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	private static function rulesOf(Schema $schema): NotSuppliedRules {
-		$reasons = $schema->notSuppliedReasons();
+		$reasons = (new NotSuppliedReasons())->reasons(configuration: $schema->getConfiguration());
 		$properties = $schema->getProperties();
 
 		return new NotSuppliedRules(properties: $properties, reasons: $reasons);

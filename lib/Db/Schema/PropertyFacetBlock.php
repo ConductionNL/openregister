@@ -20,7 +20,7 @@ namespace OCA\OpenRegister\Db\Schema;
 
 
 /**
- * Builds the facet block Schema::regenerateFacetsFromProperties() stores.
+ * Builds the facet block SchemaService stores on Schema::setFacets() when properties change.
  *
  * Reads property definitions only; no object value passes through it.
  *

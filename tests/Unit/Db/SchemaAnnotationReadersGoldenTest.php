@@ -24,6 +24,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\Schema\FacetBlockStamp;
+use OCA\OpenRegister\Db\Schema\NotSuppliedReasons;
+use OCA\OpenRegister\Db\Schema\PropertyFacetBlock;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
@@ -32,7 +35,7 @@ use ReflectionProperty;
  *
  * The fixture was written from the entity before the readers moved into
  * collaborators: getLenses(), getListPresentation(), getGeoInheritance(),
- * getObjectSource() and notSuppliedReasons(), each over a configuration that
+ * getObjectSource() and the not-supplied reasons, each over a configuration that
  * is absent, malformed, partly valid and valid.
  *
  * Regenerate only on purpose: UPDATE_GOLDEN=1 vendor/bin/phpunit <this file>.
@@ -50,7 +53,7 @@ class SchemaAnnotationReadersGoldenTest extends TestCase {
 				'list'         => $schema->getListPresentation(),
 				'geo'          => $schema->getGeoInheritance(),
 				'objectSource' => $schema->getObjectSource(),
-				'notSupplied'  => $schema->notSuppliedReasons(),
+				'notSupplied'  => (new NotSuppliedReasons())->reasons(configuration: $schema->getConfiguration()),
 			];
 		}
 
@@ -76,7 +79,7 @@ class SchemaAnnotationReadersGoldenTest extends TestCase {
 		$schema->setProperties($properties);
 		$schema->setVersion($version);
 		$before = time();
-		$schema->regenerateFacetsFromProperties();
+		$schema->setFacets(facets: (new PropertyFacetBlock())->builtFor(properties: $schema->getProperties(), stamp: new FacetBlockStamp(version: $schema->getVersion(), generatedAt: time())));
 		$facets = $schema->getFacets();
 		if ($facets !== null) {
 			$this->assertGreaterThanOrEqual($before, $facets['generated_at']);
