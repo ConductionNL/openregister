@@ -558,3 +558,6 @@
 - Setup trap: the composer-local lock must ALSO lose phpstan/phpstan (json alone still fetches it and fails 'Could not authenticate'); export COMPOSER_ALLOW_SUPERUSER=1. Install took ~12 min.
 - NEXT: check #4971 mergeable and its reds; SIG units: EndpointService::processRules (9 params), SynchronizationService::fetchAllPagesOptimized (7), OptOutRegistry::decideMany 9, ExecutionTraceContext::addStep 9 (re-measure after the merge).
 - 2026-12-21T22:55:57Z cc-1 run-end 30m reason:other: composer setup took 12 min and the stack work left was one unit; wrapping up lanes:app-integriq
+
+2026-12-22T01:38Z cb-5 (sonnet) app-integriq short check
+- Main still red (Quality Report, PHPUnit pgsql, check:schema-l10n, phpstan). Fix PRs #5009 (main-green cc6) and #4975 are non-draft, mergeable but red themselves: #5009 fails Hydra Gates 46 (3 unresolved @spec anchors) and 58 (one networkidle wait in a changed e2e file, use waitUntil domcontentloaded) plus PHPUnit pgsql; #4975 fails Hydra Gates and Security (composer). Promotion #4971 red on phpstan/psalm/phpmd/phpcs/PHPUnit. No code pushed by me (install takes 12 min).
