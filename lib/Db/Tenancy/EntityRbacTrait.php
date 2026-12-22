@@ -93,7 +93,7 @@ trait EntityRbacTrait {
 	 * @return bool
 	 */
 	private function isTrustedSystemCaller(): bool {
-		if (PHP_SAPI === 'cli' && AnonymousEvaluationContext::isActive() === false) {
+		if (PHP_SAPI === 'cli' && (new AnonymousEvaluationContext())->isActive() === false) {
 			return true;
 		}
 

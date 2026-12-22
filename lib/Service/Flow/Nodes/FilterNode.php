@@ -135,8 +135,6 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 * @throws UnexpectedValueException When the condition is missing or malformed.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
@@ -158,7 +156,7 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 			$this->refuseConstant(condition: $condition);
 		}
 
-		if (FlowExpression::isValid(logic: $condition) === false) {
+		if ((new FlowExpression())->isValid(logic: $condition) === false) {
 			throw new UnexpectedValueException($this->l10n->t('That condition is not a valid expression.'));
 		}
 
@@ -223,14 +221,12 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 * @param array $context Run-level metadata.
 	 *
 	 * @return array<int|string, array> One data document per item.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function documentsFor(array $items, array $context): array {
 		$count = count($items);
 		$documents = [];
 		foreach ($items as $index => $item) {
-			$documents[$index] = FlowExpression::documentFor(
+			$documents[$index] = (new FlowExpression())->documentFor(
 				item: $item,
 				options: new FlowExpressionDataOptions(
 					itemIndex: $index,
@@ -250,13 +246,11 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 * @param array $documents The data documents, keyed by input index.
 	 *
 	 * @return array<int|string, bool> The verdict per input index.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function verdicts(mixed $condition, array $documents): array {
 		$verdicts = [];
 		foreach ($documents as $index => $data) {
-			$verdicts[$index] = FlowExpression::isTrue(logic: $condition, data: $data);
+			$verdicts[$index] = (new FlowExpression())->isTrue(logic: $condition, data: $data);
 		}
 
 		return $verdicts;

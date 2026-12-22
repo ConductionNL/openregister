@@ -54,40 +54,33 @@ final class VirtualRegisterSeed {
 	private bool $changed = false;
 
 	/**
-	 * Start from the register's current schema list.
+	 * The virtual register this seed lists schemas on.
 	 *
-	 * @param Register $register The virtual register.
+	 * @var Register
+	 */
+	public readonly Register $register;
+
+	/**
+	 * Find the register by the definition's slug, or create it from the definition, and
+	 * start from its current schema list.
+	 *
+	 * @param SchemaCatalogInterface $catalog    The register and schema mappers.
+	 * @param array<string, mixed>   $definition The register to create when none has the slug.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-2.2
 	 */
-	public function __construct(
-		public readonly Register $register,
-	) {
-		$this->schemaIds = $register->getSchemas();
-	}//end __construct()
-
-	/**
-	 * Find the register by the definition's slug, or create it from the definition.
-	 *
-	 * @param SchemaCatalogInterface $catalog    The register and schema mappers.
-	 * @param array<string, mixed>   $definition The register to create when none has the slug.
-	 *
-	 * @return self The seed for that register.
-	 *
-	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-2.2
-	 */
-	public static function findOrCreate(SchemaCatalogInterface $catalog, array $definition): self {
+	public function __construct(SchemaCatalogInterface $catalog, array $definition) {
 		try {
-			$register = $catalog->registers()->find($definition['slug'], _rbac: false, _multitenancy: false);
+			$this->register = $catalog->registers()->find($definition['slug'], _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			// Not found — create it.
-			$register = $catalog->registers()->createFromArray(object: $definition);
+			$this->register = $catalog->registers()->createFromArray(object: $definition);
 		}
 
-		return new self(register: $register);
-	}//end findOrCreate()
+		$this->schemaIds = $this->register->getSchemas();
+	}//end __construct()
 
 	/**
 	 * List a schema on the register when it is not listed yet.

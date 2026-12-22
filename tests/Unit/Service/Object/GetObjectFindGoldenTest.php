@@ -69,8 +69,8 @@ class GetObjectFindGoldenTest extends TestCase {
 
 		$readHistory = $this->createMock(ReadHistoryInterface::class);
 		$readHistory->method('registerAuditRead')->willReturnCallback(
-			function (ObjectEntity $object, bool $audit = true): ?AuditTrail {
-				$this->calls[] = ['audit', $object->getUuid(), $audit];
+			function (ObjectEntity $object): ?AuditTrail {
+				$this->calls[] = ['audit', $object->getUuid(), true];
 				if ($this->auditRow === false) {
 					return null;
 				}
@@ -214,8 +214,9 @@ class GetObjectFindGoldenTest extends TestCase {
 			fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'x', extend: [], files: true, rbac: false, multitenancy: false, audit: false), scope: new ReadScope(register: self::register(), schema: self::schema(null)))
 		);
 		$this->assertSame('t-1', $table[0]);
-		$this->assertSame([['table', 'x', 2, 4, false, false, false], ['audit', 't-1', false]], $table[1]);
-		$this->assertSame('read', $table[2]['action']);
+		// An unaudited find does not register a read, so the object carries no last log.
+		$this->assertSame([['table', 'x', 2, 4, false, false, false]], $table[1]);
+		$this->assertNull($table[2]);
 
 		$this->auditRow = false;
 		$this->assertSame(
@@ -225,7 +226,7 @@ class GetObjectFindGoldenTest extends TestCase {
 	}//end testFindRoutes()
 
 	/**
-	 * A schema with `x-openregister-audit-reads: false` asks the audit trail with audit off; any other value leaves it on.
+	 * A schema with `x-openregister-audit-reads: false` registers no read; any other value registers one.
 	 *
 	 * @return void
 	 *
@@ -237,7 +238,7 @@ class GetObjectFindGoldenTest extends TestCase {
 		$read = $this->route(
 			fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'x', extend: [], files: false, rbac: true, multitenancy: true, audit: true), scope: new ReadScope(register: self::register(), schema: $quiet))
 		);
-		$this->assertSame(['audit', 't-1', false], $read[1][1]);
+		$this->assertCount(1, $read[1], 'a schema that does not audit reads registers no read');
 
 		$loud = self::schema(null);
 		$loud->setConfiguration([Schema::AUDIT_READS_ANNOTATION => true]);

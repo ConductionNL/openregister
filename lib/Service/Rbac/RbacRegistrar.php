@@ -62,7 +62,7 @@ final class RbacRegistrar {
 	 * @SuppressWarnings(PHPMD.StaticAccess) AppDeclaredVerbs holds the process-wide source by design.
 	 */
 	public static function bootDeclaredVerbs(ContainerInterface $server): void {
-		AppDeclaredVerbs::useSource(
+		(new AppDeclaredVerbs())->useSource(
 			static fn (): array => AccessDeclarationValidators::permissionCatalogue(
 				eventDispatcher: $server->get(IEventDispatcher::class)
 			)->verbs()

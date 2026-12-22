@@ -45,6 +45,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\FlowPreflightStep
  * @uses \OCA\OpenRegister\Service\Flow\FlowEdgeConditions
  * @uses \OCA\OpenRegister\Service\Flow\FlowStepCondition
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepConditionReader
  */
 class FlowNodePreflightTest extends TestCase {
 	use FiltersFlowLevelFindings;

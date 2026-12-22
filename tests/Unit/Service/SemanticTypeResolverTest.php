@@ -172,6 +172,28 @@ class SemanticTypeResolverTest extends TestCase {
 
 	}//end testMultiValueImplements()
 
+	/**
+	 * Two advertised capability URIs are both implemented types, while the
+	 * object's @type stays the single jsonld.type.
+	 *
+	 * @spec openspec/specs/semantic-schema-references/spec.md#scenario-multiple-advertised-capability-uris
+	 *
+	 * @return void
+	 */
+	public function testTwoAdvertisedUrisLeaveTheTypeSingle(): void {
+		$vendor = 'https://openregister.app/ns#Vendor';
+		$s = $this->schema(
+			id: 9,
+			slug: 'payee',
+			configuration: ['implements' => [self::ORG_URI, $vendor], 'jsonld' => ['type' => self::ORG_URI]]
+		);
+
+		$this->assertSame(
+			[[self::ORG_URI, $vendor], self::ORG_URI],
+			[$this->jsonLd->getImplementedTypes(schema: $s), $this->jsonLd->getTypeForSchema(schema: $s)]
+		);
+	}//end testTwoAdvertisedUrisLeaveTheTypeSingle()
+
 	public function testImplementsDropsNonIri(): void {
 		$s = $this->schema(
 			id: 9,

@@ -1898,15 +1898,14 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	}//end unpublishFile()
 
 	/**
-	 * Create a ZIP archive containing all files for a specific object.
+	 * Create a ZIP archive containing the published (shared) files of a specific object.
 	 *
-	 * This method retrieves all files associated with an object and creates a ZIP archive
-	 * containing all the files. The ZIP file is created in the system's temporary directory
+	 * This method retrieves the object's published files and creates a ZIP archive
+	 * containing them. The ZIP file is created in the system's temporary directory
 	 * and can be downloaded by the client.
 	 *
 	 * @param ObjectEntity|string $object The object entity or object UUID/ID
 	 * @param string|null $zipName Optional custom name for the ZIP file
-	 * @param bool $publishedOnly Only the object's published files (default); false for a signed-in reader of the object
 	 *
 	 * @throws Exception If ZIP creation fails or object not found
 	 * @throws NotFoundException If the object folder is not found
@@ -1920,13 +1919,30 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @spec exclude Object-files ZIP build; deferred to the file-actions FilePublishingHandler follow-up pass (see file-actions tasks.md DROP list).
 	 */
 	#[\Override]
-	public function createObjectFilesZip(ObjectEntity|string $object, ?string $zipName = null, bool $publishedOnly = true): array {
-		return $this->filePublishingHandler->createObjectFilesZip(
-			object: $object,
-			zipName: $zipName,
-			publishedOnly: $publishedOnly
-		);
+	public function createObjectFilesZip(ObjectEntity|string $object, ?string $zipName = null): array {
+		return $this->filePublishingHandler->createObjectFilesZip(object: $object, zipName: $zipName);
 	}//end createObjectFilesZip()
+
+	/**
+	 * Create a ZIP archive of every file of the object the caller is admitted to, published or not,
+	 * for a signed-in reader of the object, as in the file listing.
+	 *
+	 * @param ObjectEntity|string $object  The object entity or object UUID/ID
+	 * @param string|null         $zipName Optional custom name for the ZIP file
+	 *
+	 * @throws Exception If ZIP creation fails or object not found
+	 *
+	 * @return (int|string)[]
+	 *
+	 * @psalm-return   array{path: string, filename: string, size: int, mimeType: 'application/zip'}
+	 * @phpstan-return array{path: string, filename: string, size: int, mimeType: string}
+	 *
+	 * @spec exclude Object-files ZIP build; deferred to the file-actions FilePublishingHandler follow-up pass (see file-actions tasks.md DROP list).
+	 */
+	#[\Override]
+	public function createObjectAllFilesZip(ObjectEntity|string $object, ?string $zipName = null): array {
+		return $this->filePublishingHandler->createObjectAllFilesZip(object: $object, zipName: $zipName);
+	}//end createObjectAllFilesZip()
 
 	/**
 	 * Creates a folder for an ObjectEntity and returns the folder ID without updating the object.

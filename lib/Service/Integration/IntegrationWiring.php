@@ -168,6 +168,8 @@ final class IntegrationWiring {
 			=> \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface::class
 			=> \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerHmacInterface::class
+			=> \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
 		EmailServiceInterface::class => EmailService::class,
 		OutboundMailLinkRecorderInterface::class => OutboundMailLinkWriter::class,
 		IntegrationCatalogueInterface::class => IntegrationRegistry::class,
@@ -361,9 +363,7 @@ final class IntegrationWiring {
 		IntegrationControllersRegistrar::register(context: $context);
 		self::registerListeners(context: $context);
 
-		foreach (self::BINDINGS as $contract => $service) {
-			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
-		}
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 
 		$context->registerCalendarProvider(RegisterCalendarProvider::class);
 	}//end register()

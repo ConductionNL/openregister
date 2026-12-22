@@ -89,7 +89,10 @@ describe('openregister-push-sw', () => {
 			expect(options.body).toBe('Acme Corp')
 			expect(options.tag).toBe('lead-1')
 			expect(options.renotify).toBe(true)
-			expect(options.actions).toHaveLength(1)
+			expect(options.icon).toBe('/icon.png')
+			expect(options.badge).toBe('/badge.png')
+			expect(options.actions).toEqual([{ action: 'a0', title: 'Open client' }])
+			expect(options.data).toEqual({ url: '/apps/pipelinq/#/clients/1' })
 		})
 
 		it('caps actions at two (Web Notification API desktop limit)', () => {

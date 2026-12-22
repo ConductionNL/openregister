@@ -28,8 +28,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObjectRelatedUpdateGuardInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCP\IURLGenerator;
 
 /**
@@ -169,7 +167,7 @@ final class InverseWriteBack {
 	 * @return void
 	 */
 	private function writeProperty(CascadeRun $run): void {
-		$ids = self::targetIds(targets: $run->data[$run->property] ?? null);
+		$ids = (new WriteBackTargets(saver: $this->saver))->ids(targets: $run->data[$run->property] ?? null);
 		if ($ids === []) {
 			return;
 		}
@@ -249,29 +247,6 @@ final class InverseWriteBack {
 	}//end complete()
 
 	/**
-	 * The target identifiers of a write-back value that are object identifiers.
-	 *
-	 * Supports standard UUIDs, UUIDs without dashes, prefixed UUIDs, and numeric IDs.
-	 *
-	 * @param mixed $targets One identifier or a list of them.
-	 *
-	 * @return array The valid identifiers, keys kept.
-	 */
-	private static function targetIds(mixed $targets): array {
-		if (is_array($targets) === false) {
-			$targets = [$targets];
-		}
-
-		$item = new CascadeItem();
-
-		return array_filter(
-			$targets,
-			fn ($id) => empty($id) === false && is_string($id) === true && trim($id) !== ''
-				&& $item->isObjectIdentifier(value: $id) === true
-		);
-	}//end targetIds()
-
-	/**
 	 * Add the parent to the inverse property of each target.
 	 *
 	 * @param array $ids  The target identifiers.
@@ -307,45 +282,9 @@ final class InverseWriteBack {
 			}
 
 			$this->guard->assertMayUpdateRelated(target: $target);
-			$this->saveTarget(target: $target, link: $link);
+			(new WriteBackTargets(saver: $this->saver))->save(target: $target, link: $link);
 		} catch (Exception $e) {
 			return;
 		}
 	}//end writeToTarget()
-
-	/**
-	 * Save a target by its own uuid, with the source in its inverse property.
-	 *
-	 * @param ObjectEntity $target The target.
-	 * @param array        $link   The inverse relation.
-	 *
-	 * @return void
-	 */
-	private function saveTarget(ObjectEntity $target, array $link): void {
-		$this->saver->saveObject(
-			data: array_replace($target->getObject(), [$link['inverseProperty'] => self::withSource(target: $target, link: $link)]),
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $link['register'], schema: $link['schema']), uuid: $target->getUuid())
-		);
-	}//end saveTarget()
-
-	/**
-	 * A target's inverse property as a list that holds the source.
-	 *
-	 * @param ObjectEntity $target The target.
-	 * @param array        $link   The inverse relation.
-	 *
-	 * @return array The inverse property's new value.
-	 */
-	private static function withSource(ObjectEntity $target, array $link): array {
-		$inverse = ($target->getObject()[$link['inverseProperty']] ?? []);
-		if (is_array($inverse) === false) {
-			$inverse = [$inverse];
-		}
-
-		if (in_array($link['source'], $inverse, true) === false) {
-			$inverse[] = $link['source'];
-		}
-
-		return $inverse;
-	}//end withSource()
 }//end class

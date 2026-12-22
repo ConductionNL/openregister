@@ -61,7 +61,7 @@ final class AllErrorsAllOfKeywordParser extends AllOfKeywordParser {
 	public function parse(SchemaInfo $info, SchemaParser $parser, object $shared): ?Keyword {
 		$keyword = parent::parse(info: $info, parser: $parser, shared: $shared);
 		if ($keyword instanceof AllOfKeyword) {
-			return AllErrorsAllOfKeyword::of(keyword: $keyword);
+			return new AllErrorsAllOfKeyword(keyword: $keyword);
 		}
 
 		return $keyword;

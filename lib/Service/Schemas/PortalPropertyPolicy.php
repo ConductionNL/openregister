@@ -133,32 +133,58 @@ final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 	}//end readable()
 
 	/**
-	 * The properties a portal write would change although their `portal` is not `edit`.
+	 * The properties a merging portal write (PATCH, POST) would change although their `portal` is not `edit`.
 	 *
-	 * A write merges (`replace` false: only the keys it sends count) or
-	 * replaces (`replace` true: a schema property it leaves out becomes
-	 * empty, so leaving out a stored value is a change too). A value sent
-	 * equal to the stored one is no change. Keys starting with `_` and the
-	 * envelope keys are request options and metadata, never a property.
+	 * Only the keys the write sends count. A value sent equal to the stored
+	 * one is no change. Keys starting with `_` and the envelope keys are
+	 * request options and metadata, never a property.
 	 *
 	 * @param array<string, mixed>      $properties The schema's property definitions by name.
 	 * @param array<string, mixed>      $incoming   The values the write sends.
 	 * @param array<string, mixed>|null $existing   The stored values, null for a create.
-	 * @param bool                      $replace    Whether the write replaces the object (PUT) rather than merging (PATCH, POST).
 	 *
 	 * @return array<int, string> The refused property names; empty when the write may go ahead.
 	 *
 	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-the-resident-changes-only-what-they-may-change
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Port other components call; dropping the flag's default would break their calls.
 	 */
 	#[\Override]
-	public function refusedChanges(array $properties, array $incoming, ?array $existing, bool $replace = false): array {
-		$stored     = ($existing ?? []);
-		$candidates = array_keys($incoming);
-		if ($replace === true) {
-			$candidates = array_values(array_unique(array_merge(array_keys($properties), $candidates)));
-		}
+	public function refusedChanges(array $properties, array $incoming, ?array $existing): array {
+		return $this->refusedAmong(candidates: array_keys($incoming), properties: $properties, incoming: $incoming, existing: $existing);
+	}//end refusedChanges()
+
+	/**
+	 * The properties a replacing portal write (PUT) would change although their `portal` is not `edit`.
+	 *
+	 * A schema property the write leaves out becomes empty, so leaving out a
+	 * stored value is a change too.
+	 *
+	 * @param array<string, mixed>      $properties The schema's property definitions by name.
+	 * @param array<string, mixed>      $incoming   The values the write sends.
+	 * @param array<string, mixed>|null $existing   The stored values, null for a create.
+	 *
+	 * @return array<int, string> The refused property names; empty when the write may go ahead.
+	 *
+	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-the-resident-changes-only-what-they-may-change
+	 */
+	#[\Override]
+	public function refusedReplaceChanges(array $properties, array $incoming, ?array $existing): array {
+		$candidates = array_values(array_unique(array_merge(array_keys($properties), array_keys($incoming))));
+
+		return $this->refusedAmong(candidates: $candidates, properties: $properties, incoming: $incoming, existing: $existing);
+	}//end refusedReplaceChanges()
+
+	/**
+	 * The candidate keys the write would change although their `portal` is not `edit`.
+	 *
+	 * @param array<int, int|string>    $candidates The keys to judge.
+	 * @param array<string, mixed>      $properties The schema's property definitions by name.
+	 * @param array<string, mixed>      $incoming   The values the write sends.
+	 * @param array<string, mixed>|null $existing   The stored values, null for a create.
+	 *
+	 * @return array<int, string> The refused property names.
+	 */
+	private function refusedAmong(array $candidates, array $properties, array $incoming, ?array $existing): array {
+		$stored = ($existing ?? []);
 
 		$refused = [];
 		foreach ($candidates as $key) {
@@ -174,7 +200,7 @@ final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 		}
 
 		return $refused;
-	}//end refusedChanges()
+	}//end refusedAmong()
 
 	/**
 	 * Whether the write changes one key: a sent value that differs from the stored one, or a stored value a replace drops.

@@ -207,9 +207,6 @@ final class SystemOperationContext implements SystemOperationContextInterface {
 	 *
 	 * @return bool True when executing inside run().
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AnonymousEvaluationContext is an ambient-context marker
-	 *   like this class; a static read is the whole point of it.
-	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	#[\Override]
@@ -218,7 +215,7 @@ final class SystemOperationContext implements SystemOperationContextInterface {
 		// as an anonymous caller (WOO-578) must not be trusted as the system
 		// at the same time, or every guard that yields to this scope would
 		// widen the very result set that scope exists to clamp.
-		if (AnonymousEvaluationContext::isActive() === true) {
+		if ((new AnonymousEvaluationContext())->isActive() === true) {
 			return false;
 		}
 

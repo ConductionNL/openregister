@@ -52,7 +52,7 @@ final class SearchProviderRegistrar {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
-	public static function register(IRegistrationContext $context): void {
+	public function register(IRegistrationContext $context): void {
 		$context->registerSearchProvider(self::PROVIDER);
 
 		// The timeline entries beside the objects and the flow tasks in the

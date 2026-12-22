@@ -1518,7 +1518,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 					'line' => __LINE__,
 					'schemaId' => $check->schema->getId(),
 					'principal' => $principal,
-					'organisation' => OrganisationContext::current(),
+					'organisation' => (new OrganisationContext())->current(),
 				]
 			);
 		}
@@ -3318,14 +3318,13 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @return bool True when objects of other organisations are dropped.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the caller's posture, passed through.
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
 	private function organisationCheckApplies(bool $multitenancy, ?string $activeOrganisation): bool {
-		if (OrganisationContext::multitenancy(requested: $multitenancy) === false) {
+		if ((new OrganisationContext())->multitenancy(requested: $multitenancy) === false) {
 			return false;
 		}
 
-		return $activeOrganisation !== null || OrganisationContext::isActive() === true;
+		return $activeOrganisation !== null || (new OrganisationContext())->isActive() === true;
 	}//end organisationCheckApplies()
 
 	/**

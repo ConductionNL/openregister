@@ -49,7 +49,7 @@ final class ExampleSetBackgroundRun {
 	 *
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-refresh-makes-the-access-links-and-grants-of-a-set-again
 	 */
-	public static function inBackgroundJob(callable $run): mixed {
+	public function inBackgroundJob(callable $run): mixed {
 		self::$open++;
 		try {
 			return $run();
@@ -65,7 +65,7 @@ final class ExampleSetBackgroundRun {
 	 *
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-refresh-makes-the-access-links-and-grants-of-a-set-again
 	 */
-	public static function isOpen(): bool {
+	public function isOpen(): bool {
 		return self::$open > 0;
 	}//end isOpen()
 }//end class

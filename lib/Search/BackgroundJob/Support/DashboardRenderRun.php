@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\BackgroundJob\Support;
 
+use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
 
 /**
@@ -70,4 +71,67 @@ final class DashboardRenderRun {
 
 		return $delivery;
 	}//end delivery()
+
+	/**
+	 * Whether the dashboard is due for a scheduled render: an active schedule whose interval has passed since the last render.
+	 *
+	 * @param DateTime $now Reference time.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md
+	 */
+	public function isDueAt(DateTime $now): bool {
+		$intervalSec = $this->scheduledInterval();
+		if ($intervalSec <= 0) {
+			return false;
+		}
+
+		// Never rendered, or a malformed timestamp → fire now.
+		$last = $this->lastRenderedAt();
+		if ($last === null) {
+			return true;
+		}
+
+		$diff = ($now->getTimestamp() - $last->getTimestamp());
+		return $diff >= $intervalSec;
+	}//end isDueAt()
+
+	/**
+	 * The render interval of an active schedule, in seconds; 0 without an active schedule.
+	 *
+	 * @return int
+	 */
+	private function scheduledInterval(): int {
+		$schedule = $this->schedule();
+		if (is_array($schedule) === false) {
+			return 0;
+		}
+
+		$active = filter_var($schedule['active'] ?? false, FILTER_VALIDATE_BOOLEAN);
+		if ($active === false) {
+			return 0;
+		}
+
+		return (int)($schedule['intervalSec'] ?? 0);
+	}//end scheduledInterval()
+
+	/**
+	 * When the dashboard was last rendered; null when never or unreadable.
+	 *
+	 * @return DateTime|null
+	 */
+	private function lastRenderedAt(): ?DateTime {
+		$lastRendered = ($this->payload['lastRenderedAt'] ?? null);
+		if (is_string($lastRendered) === false || $lastRendered === '') {
+			return null;
+		}
+
+		try {
+			return new DateTime($lastRendered);
+		} catch (\Throwable $e) {
+			// Malformed timestamp — fall through to render.
+			return null;
+		}
+	}//end lastRenderedAt()
 }//end class

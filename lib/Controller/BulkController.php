@@ -760,7 +760,7 @@ class BulkController extends Controller {
 		$this->objectService->setSchema($schema);
 
 		// Perform schema deletion operation.
-		$result = $this->objectService->deleteObjectsOfTable(
+		$result = $this->deleteObjectsOfTable(
 			table: new RegisterSchemaRef(register: (int)$register, schema: (int)$schema),
 			hardDelete: $hardDelete
 		);
@@ -937,11 +937,27 @@ class BulkController extends Controller {
 		$this->objectService->setSchema((string)$resolved['schema']);
 
 		// Perform optimized deletion operation for this register/schema combination.
-		return $this->objectService->deleteObjectsOfTable(
+		return $this->deleteObjectsOfTable(
 			table: new RegisterSchemaRef(register: $resolved['register'], schema: $resolved['schema']),
 			hardDelete: $hardDelete
 		);
 	}//end deleteResolvedTable()
+
+	/**
+	 * Empty one table through the object service: remove the rows, or mark them deleted.
+	 *
+	 * @param RegisterSchemaRef $table      The register and schema ids whose objects are deleted.
+	 * @param bool              $hardDelete Remove the rows instead of marking them deleted.
+	 *
+	 * @return array The service's delete outcome.
+	 */
+	private function deleteObjectsOfTable(RegisterSchemaRef $table, bool $hardDelete): array {
+		if ($hardDelete === true) {
+			return $this->objectService->hardDeleteObjectsOfTable(table: $table);
+		}
+
+		return $this->objectService->deleteObjectsOfTable(table: $table);
+	}//end deleteObjectsOfTable()
 
 	/**
 	 * Delete all objects belonging to a specific register

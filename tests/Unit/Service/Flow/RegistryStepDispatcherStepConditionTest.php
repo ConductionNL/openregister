@@ -12,7 +12,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
-use OCA\OpenRegister\Service\Flow\FlowStepCondition;
+use OCA\OpenRegister\Service\Flow\FlowStepConditionReader;
 use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 use OCA\OpenRegister\Service\Flow\RegistryStepDispatcher;
@@ -197,12 +197,12 @@ class RegistryStepDispatcherStepConditionTest extends TestCase {
 	public function testWhatIsWrongWithAConditionIsSaidInPlainWords(): void {
 		$logic = ['==' => [['var' => 'json.status'], 'new']];
 
-		$this->assertNull(FlowStepCondition::problemWith(step: ['type' => 'x.y']));
-		$this->assertNull(FlowStepCondition::problemWith(step: ['condition' => $logic, 'conditionMode' => 'drop']));
-		$this->assertStringContainsString('"skip"', (string)FlowStepCondition::problemWith(step: ['condition' => $logic]));
-		$this->assertStringContainsString('"skip"', (string)FlowStepCondition::problemWith(step: ['condition' => $logic, 'conditionMode' => 'filter']));
-		$this->assertStringContainsString('no condition', (string)FlowStepCondition::problemWith(step: ['conditionMode' => 'skip']));
-		$this->assertStringContainsString('fixed value', (string)FlowStepCondition::problemWith(step: ['condition' => true, 'conditionMode' => 'skip']));
-		$this->assertStringContainsString('not a valid', (string)FlowStepCondition::problemWith(step: ['condition' => ['nope' => [1]], 'conditionMode' => 'skip']));
+		$this->assertNull((new FlowStepConditionReader())->problemWith(step: ['type' => 'x.y']));
+		$this->assertNull((new FlowStepConditionReader())->problemWith(step: ['condition' => $logic, 'conditionMode' => 'drop']));
+		$this->assertStringContainsString('"skip"', (string)(new FlowStepConditionReader())->problemWith(step: ['condition' => $logic]));
+		$this->assertStringContainsString('"skip"', (string)(new FlowStepConditionReader())->problemWith(step: ['condition' => $logic, 'conditionMode' => 'filter']));
+		$this->assertStringContainsString('no condition', (string)(new FlowStepConditionReader())->problemWith(step: ['conditionMode' => 'skip']));
+		$this->assertStringContainsString('fixed value', (string)(new FlowStepConditionReader())->problemWith(step: ['condition' => true, 'conditionMode' => 'skip']));
+		$this->assertStringContainsString('not a valid', (string)(new FlowStepConditionReader())->problemWith(step: ['condition' => ['nope' => [1]], 'conditionMode' => 'skip']));
 	}//end testWhatIsWrongWithAConditionIsSaidInPlainWords()
 }//end class

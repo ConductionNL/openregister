@@ -73,7 +73,7 @@ class ExampleSetActingAs {
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-refresh-makes-the-access-links-and-grants-of-a-set-again
 	 */
 	public static function inBackgroundJob(callable $run): mixed {
-		return ExampleSetBackgroundRun::inBackgroundJob(run: $run);
+		return (new ExampleSetBackgroundRun())->inBackgroundJob(run: $run);
 	}//end inBackgroundJob()
 
 	/**
@@ -85,7 +85,7 @@ class ExampleSetActingAs {
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	public function refusal(): string {
-		if ($this->cli === false && ExampleSetBackgroundRun::isOpen() === false) {
+		if ($this->cli === false && (new ExampleSetBackgroundRun())->isOpen() === false) {
 			return 'an example set acts as an account only from occ or the background job';
 		}
 

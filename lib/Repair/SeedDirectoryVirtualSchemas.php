@@ -153,7 +153,7 @@ class SeedDirectoryVirtualSchemas implements IRepairStep {
 	#[\Override]
 	public function run(IOutput $output): void {
 		try {
-			$seed = VirtualRegisterSeed::findOrCreate(catalog: $this->catalog, definition: self::REGISTER_DEFINITION);
+			$seed = new VirtualRegisterSeed(catalog: $this->catalog, definition: self::REGISTER_DEFINITION);
 			$this->seedSchemas(seed: $seed, output: $output);
 			$seed->save(catalog: $this->catalog);
 			$output->info('Directory virtual register seeded');

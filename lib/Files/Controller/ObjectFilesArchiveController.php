@@ -129,7 +129,7 @@ class ObjectFilesArchiveController extends Controller {
 	 */
 	private function archiveDownload(string $id, ObjectOperationsInterface $objectService): DataDownloadResponse {
 		// Get the object to ensure it exists and we have access.
-		$object = WriteCause::asLookup(fn () => $objectService->find(id: $id));
+		$object = (new WriteCause())->asLookup(fn () => $objectService->find(id: $id));
 
 		// Create the ZIP archive, with the same file set as GET .../files
 		// (FilesController: sharedFilesOnly for anonymous callers): published
@@ -137,17 +137,29 @@ class ObjectFilesArchiveController extends Controller {
 		// object read check above and may list and download each file one by
 		// one, so the ZIP holds them too. The optional custom filename comes
 		// from the query parameters.
-		$zipInfo = $this->archive->createZip(
-			object: $object,
-			zipName: $this->request->getParam(key: 'filename'),
-			publishedOnly: ($this->userSession->getUser() === null)
-		);
+		$zipInfo = $this->buildZip(object: $object, zipName: $this->request->getParam(key: 'filename'));
 
 		$zipContent = self::takeZipContent(path: $zipInfo['path']);
 		$this->auditBulkDownload(object: $object, zipInfo: $zipInfo);
 
 		return new DataDownloadResponse($zipContent, $zipInfo['filename'], $zipInfo['mimeType']);
 	}//end archiveDownload()
+
+	/**
+	 * Build the ZIP this caller may download: published files only without a user, every file for a signed-in reader.
+	 *
+	 * @param ObjectEntity $object  The object whose files are archived.
+	 * @param string|null  $zipName The requested file name, or null for the default.
+	 *
+	 * @return array The temporary file (`path`), its `filename` and `mimeType`.
+	 */
+	private function buildZip(ObjectEntity $object, ?string $zipName): array {
+		if ($this->userSession->getUser() === null) {
+			return $this->archive->createPublishedFilesZip(object: $object, zipName: $zipName);
+		}
+
+		return $this->archive->createAllFilesZip(object: $object, zipName: $zipName);
+	}//end buildZip()
 
 	/**
 	 * The error answer for a download that failed.

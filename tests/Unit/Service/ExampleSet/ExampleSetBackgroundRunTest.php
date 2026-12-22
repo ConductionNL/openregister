@@ -26,31 +26,31 @@ use RuntimeException;
 final class ExampleSetBackgroundRunTest extends TestCase {
 
 	public function testNothingIsOpenOutsideARun(): void {
-		$this->assertFalse(ExampleSetBackgroundRun::isOpen());
+		$this->assertFalse((new ExampleSetBackgroundRun())->isOpen());
 	}
 
 	public function testTheRunIsOpenWhileItsCallableRunsAndItsResultIsReturned(): void {
-		$seen = ExampleSetBackgroundRun::inBackgroundJob(static fn (): array => ['open' => ExampleSetBackgroundRun::isOpen()]);
+		$seen = (new ExampleSetBackgroundRun())->inBackgroundJob(static fn (): array => ['open' => (new ExampleSetBackgroundRun())->isOpen()]);
 
 		$this->assertSame(['open' => true], $seen);
-		$this->assertFalse(ExampleSetBackgroundRun::isOpen());
+		$this->assertFalse((new ExampleSetBackgroundRun())->isOpen());
 	}
 
 	public function testNestedRunsStayOpenUntilTheOuterOneEnds(): void {
-		$states = ExampleSetBackgroundRun::inBackgroundJob(
+		$states = (new ExampleSetBackgroundRun())->inBackgroundJob(
 			static function (): array {
-				$inner = ExampleSetBackgroundRun::inBackgroundJob(static fn (): bool => ExampleSetBackgroundRun::isOpen());
-				return [$inner, ExampleSetBackgroundRun::isOpen()];
+				$inner = (new ExampleSetBackgroundRun())->inBackgroundJob(static fn (): bool => (new ExampleSetBackgroundRun())->isOpen());
+				return [$inner, (new ExampleSetBackgroundRun())->isOpen()];
 			}
 		);
 
 		$this->assertSame([true, true], $states);
-		$this->assertFalse(ExampleSetBackgroundRun::isOpen());
+		$this->assertFalse((new ExampleSetBackgroundRun())->isOpen());
 	}
 
 	public function testAThrowingRunStillCloses(): void {
 		try {
-			ExampleSetBackgroundRun::inBackgroundJob(static function (): never {
+			(new ExampleSetBackgroundRun())->inBackgroundJob(static function (): never {
 				throw new RuntimeException('boom');
 			});
 			$this->fail('The exception must propagate.');
@@ -58,6 +58,6 @@ final class ExampleSetBackgroundRunTest extends TestCase {
 			$this->assertSame('boom', $e->getMessage());
 		}
 
-		$this->assertFalse(ExampleSetBackgroundRun::isOpen());
+		$this->assertFalse((new ExampleSetBackgroundRun())->isOpen());
 	}
 }

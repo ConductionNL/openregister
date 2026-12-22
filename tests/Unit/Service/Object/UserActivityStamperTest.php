@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 class UserActivityStamperTest extends TestCase {
 
 	protected function tearDown(): void {
-		WriteCause::reset();
+		(new WriteCause())->reset();
 	}//end tearDown()
 
 	/**
@@ -80,12 +80,12 @@ class UserActivityStamperTest extends TestCase {
 		$stamper = $this->stamper();
 		foreach ([WriteCause::SCHEDULED, WriteCause::RULE, WriteCause::IMPORT, WriteCause::MIGRATION, WriteCause::CASCADE] as $cause) {
 			$this->assertFalse(
-				WriteCause::runAs(frame: new CauseFrame(cause: $cause), operation: static fn (): bool => $stamper->isUserWrite()),
+				(new WriteCause())->runAs(frame: new CauseFrame(cause: $cause), operation: static fn (): bool => $stamper->isUserWrite()),
 				$cause
 			);
 		}
 
-		$this->assertTrue(WriteCause::runAs(frame: new CauseFrame(cause: WriteCause::PERSON), operation: static fn (): bool => $stamper->isUserWrite()));
+		$this->assertTrue((new WriteCause())->runAs(frame: new CauseFrame(cause: WriteCause::PERSON), operation: static fn (): bool => $stamper->isUserWrite()));
 	}
 
 	public function testStampSetsNowOnAUserWrite(): void {

@@ -1581,7 +1581,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 */
 	#[\Override]
 	public function publicReadLiftsOrganisationFilter(Schema $schema): bool {
-		if (OrganisationContext::isActive() === true) {
+		if ((new OrganisationContext())->isActive() === true) {
 			return false;
 		}
 
@@ -1600,7 +1600,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 */
 	#[\Override]
 	public function hasCrossOrganisationBranch(Schema $schema): bool {
-		if (OrganisationContext::isActive() === true || $this->getCurrentUserId() === null || $this->isAdmin() === true) {
+		if ((new OrganisationContext())->isActive() === true || $this->getCurrentUserId() === null || $this->isAdmin() === true) {
 			return false;
 		}
 
@@ -3113,12 +3113,10 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 *
 	 * @return bool True when the caller is the system.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Both contexts are ambient static markers by design.
-	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function isTrustedSystemCaller(?IUser $user): bool {
-		if ($user !== null || AnonymousEvaluationContext::isActive() === true) {
+		if ($user !== null || (new AnonymousEvaluationContext())->isActive() === true) {
 			return false;
 		}
 
@@ -3300,7 +3298,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	#[\Override]
 	public function hasConditionalRulesBypassingMultitenancy(Schema $schema, string $action = 'read'): bool {
 		// Code acting for an organisation stays inside it: no rule lifts the filter.
-		if (OrganisationContext::isActive() === true) {
+		if ((new OrganisationContext())->isActive() === true) {
 			return false;
 		}
 

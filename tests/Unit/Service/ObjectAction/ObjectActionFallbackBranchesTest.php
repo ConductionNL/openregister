@@ -95,11 +95,11 @@ class ObjectActionFallbackBranchesTest extends TestCase {
 	}//end testAnActionThatIsNoSelfAssignWritesNothingEvenForACaller()
 
 	public function testRedactingNoTextIsNoText(): void {
-		$ref = ObjectActionSecrets::hold(['pin' => '1234']);
+		$ref = (new ObjectActionSecrets())->hold(['pin' => '1234']);
 		try {
-			$this->assertNull(ObjectActionSecrets::redactText(text: null, ref: $ref));
+			$this->assertNull((new ObjectActionSecrets())->redactText(text: null, ref: $ref));
 		} finally {
-			ObjectActionSecrets::release($ref);
+			(new ObjectActionSecrets())->release($ref);
 		}
 	}//end testRedactingNoTextIsNoText()
 

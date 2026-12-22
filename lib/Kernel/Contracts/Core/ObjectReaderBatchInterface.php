@@ -48,16 +48,26 @@ interface ObjectReaderBatchInterface {
 	public function findMultiple(array $ids): array;
 
 	/**
-	 * The objects with these uuids, every stored column filled, wherever they live.
+	 * The objects with these uuids, every stored column filled, wherever they live; deleted objects left out.
 	 *
-	 * @param array<int, string> $uuids          The uuids.
-	 * @param bool               $includeDeleted Whether deleted objects count.
+	 * @param array<int, string> $uuids The uuids.
 	 *
 	 * @return array<int, ObjectEntity>
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
-	public function findStoredAcrossAllMagicTables(array $uuids, bool $includeDeleted=false): array;
+	public function findStoredAcrossAllMagicTables(array $uuids): array;
+
+	/**
+	 * The objects with these uuids, every stored column filled, wherever they live; deleted objects included.
+	 *
+	 * @param array<int, string> $uuids The uuids.
+	 *
+	 * @return array<int, ObjectEntity>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findStoredAcrossAllMagicTablesIncludingDeleted(array $uuids): array;
 
 	/**
 	 * The objects whose indexed `_relations` column holds this uuid, across every table.

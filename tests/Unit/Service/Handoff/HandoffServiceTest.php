@@ -1450,7 +1450,7 @@ class HandoffServiceTest extends TestCase {
 	 * @return mixed
 	 */
 	private function inAppScope(string $appId, callable $operation): mixed {
-		return OrganisationContext::run('org-uuid', static fn () => AppPrincipalContext::run($appId, $operation));
+		return (new OrganisationContext())->run('org-uuid', static fn () => AppPrincipalContext::run($appId, $operation));
 	}//end inAppScope()
 
 	/**
