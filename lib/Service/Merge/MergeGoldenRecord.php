@@ -45,30 +45,25 @@ use Throwable;
 class MergeGoldenRecord {
 
 	/**
-	 * Slug of the OR-owned trust-configuration register schema.
+	 * Schema annotations.
 	 *
-	 * @var string
+	 * @var MergeSchemaConfig
 	 */
-	private const TRUST_CONFIGURATION_SCHEMA = 'trustConfiguration';
+	private readonly MergeSchemaConfig $schemaConfig;
 
 	/**
 	 * Wire collaborators.
 	 *
-	 * @param ObjectOperationsInterface $objectService Collaborator.
-	 * @param SurvivorshipResolver $resolver Collaborator.
-	 * @param TrustTierResolver $trustResolver Collaborator.
-	 * @param SourceRecordResolver $sourceRecordResolver Collaborator.
-	 * @param MergeSchemaConfig $schemaConfig Collaborator.
+	 * @param MergeSurvivorshipServices $survivorship Schema lookup and the survivorship resolvers.
+	 * @param MergeTrustRows $trustRows Trust-configuration rows.
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objectService,
-		private readonly SurvivorshipResolver $resolver,
-		private readonly TrustTierResolver $trustResolver,
-		private readonly SourceRecordResolver $sourceRecordResolver,
-		private readonly MergeSchemaConfig $schemaConfig,
+		private readonly MergeSurvivorshipServices $survivorship,
+		private readonly MergeTrustRows $trustRows,
 	) {
+		$this->schemaConfig = new MergeSchemaConfig(schemaMapper: $survivorship->schemaMapper);
 	}//end __construct()
 
 	/**
@@ -84,7 +79,7 @@ class MergeGoldenRecord {
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
 	 */
 	public function recomputeSurvivor(MergePair $pair): array {
-		return $this->resolver->resolve(
+		return $this->survivorship->resolver->resolve(
 			request: new GoldenRecordRequest(
 				sourceRecords: $this->survivorSources(pair: $pair, intoData: $pair->intoObject->getObject()),
 				config: $this->schemaConfig->getSurvivorshipConfig(schema: $pair->schema),
@@ -113,11 +108,11 @@ class MergeGoldenRecord {
 		$survivorshipConfig = $this->schemaConfig->getSurvivorshipConfig(schema: $pair->schema);
 
 		return array_merge(
-			$this->sourceRecordResolver->resolveSources(
+			$this->survivorship->sourceRecordResolver->resolveSources(
 				master: self::masterRecordOf(object: $pair->intoObject, data: $intoData),
 				config: $survivorshipConfig
 			),
-			$this->sourceRecordResolver->resolveSources(
+			$this->survivorship->sourceRecordResolver->resolveSources(
 				master: self::masterRecordOf(object: $pair->fromObject, data: $pair->fromObject->getObject()),
 				config: $survivorshipConfig
 			)
@@ -153,51 +148,10 @@ class MergeGoldenRecord {
 
 		return new SurvivorshipTrustLookup(
 			entityType: $entityType,
-			trustRows: $this->loadTrustRows(entityType: $entityType),
-			trustResolver: $this->trustResolver,
+			trustRows: $this->trustRows->loadTrustRows(entityType: $entityType),
+			trustResolver: $this->survivorship->trustResolver,
 			asOf: new DateTimeImmutable()
 		);
 	}//end survivorTrust()
 
-	/**
-	 * Load the candidate trust-configuration rows for an entity type via the
-	 * OR-owned `trustConfiguration` register (RBAC + tenant scoped).
-	 *
-	 * @param string $entityType Entity type to scope the lookup.
-	 *
-	 * @return array<int, array<string, mixed>> Trust-configuration rows.
-	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
-	 */
-	private function loadTrustRows(string $entityType): array {
-		if ($entityType === '') {
-			return [];
-		}
-
-		$rows = [];
-		foreach ($this->trustObjects(entityType: $entityType) as $object) {
-			if ($object instanceof ObjectEntity) {
-				$rows[] = $object->getObject();
-			}
-		}
-
-		return $rows;
-	}//end loadTrustRows()
-
-	/**
-	 * The trust-configuration objects of one entity type; none when they cannot be read.
-	 *
-	 * @param string $entityType The entity type.
-	 *
-	 * @return array<int, mixed> The objects found.
-	 */
-	private function trustObjects(string $entityType): array {
-		try {
-			$filters = ['schema' => self::TRUST_CONFIGURATION_SCHEMA, 'entityType' => $entityType];
-			return $this->objectService->findAll(['filters' => $filters], _rbac: true, _multitenancy: true);
-		} catch (Throwable) {
-			return [];
-		}
-
-	}//end trustObjects()
 }//end class

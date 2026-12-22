@@ -140,20 +140,6 @@ class MergeService implements ObjectMergerInterface {
 	public const MERGE_REFUSED_ACTION = MergeRefusalAudit::ACTION;
 
 	/**
-	 * Pure golden-record resolver, reused for recompute.
-	 *
-	 * @var SurvivorshipResolver
-	 */
-	private readonly SurvivorshipResolver $resolver;
-
-	/**
-	 * Dispatcher used to fire `ObjectsMergedEvent`.
-	 *
-	 * @var IEventDispatcher
-	 */
-	private readonly IEventDispatcher $eventDispatcher;
-
-	/**
 	 * Refuses a merge the caller cannot fully read.
 	 *
 	 * @var MergeReadabilityGuard
@@ -161,11 +147,11 @@ class MergeService implements ObjectMergerInterface {
 	private readonly MergeReadabilityGuard $readability;
 
 	/**
-	 * Reads, marks reversed and announces a merge operation.
+	 * The assembled collaborators.
 	 *
-	 * @var MergeOperationRecord
+	 * @var MergeParts
 	 */
-	private readonly MergeOperationRecord $operations;
+	private readonly MergeParts $parts;
 
 	/**
 	 * Plans and applies the move of every other reference.
@@ -173,69 +159,6 @@ class MergeService implements ObjectMergerInterface {
 	 * @var MergeReferences
 	 */
 	private readonly MergeReferences $references;
-
-	/**
-	 * Snapshots and relinks source-record links.
-	 *
-	 * @var MergeSourceLinks
-	 */
-	private readonly MergeSourceLinks $sourceLinks;
-
-	/**
-	 * Golden-record recompute over both objects' sources.
-	 *
-	 * @var MergeGoldenRecord
-	 */
-	private readonly MergeGoldenRecord $golden;
-
-	/**
-	 * The reversal window of a merge operation.
-	 *
-	 * @var MergeReversalWindow
-	 */
-	private readonly MergeReversalWindow $reversal;
-
-	/**
-	 * Per-property choices and the overrides a human decision implies.
-	 *
-	 * @var MergeFieldDecisions
-	 */
-	private readonly MergeFieldDecisions $decisions;
-
-	/**
-	 * Schema lookup and the merge / survivorship annotations.
-	 *
-	 * @var MergeSchemaConfig
-	 */
-	private readonly MergeSchemaConfig $schemaConfig;
-
-	/**
-	 * Restores the pre-merge snapshot on reversal.
-	 *
-	 * @var MergeSnapshotRestorer
-	 */
-	private readonly MergeSnapshotRestorer $snapshotRestorer;
-
-	/**
-	 * Reads and saves a merge participant in place.
-	 *
-	 * @var MergeObjectWrites
-	 */
-	private readonly MergeObjectWrites $writes;
-
-	/**
-	 * Moves reverse-FK source records onto the survivor.
-	 *
-	 * @var MergeReverseFkRelinker
-	 */
-	private readonly MergeReverseFkRelinker $reverseFk;
-
-	/**
-	 * PSR logger.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
 
 	/**
 	 * Wire collaborators.
@@ -256,38 +179,12 @@ class MergeService implements ObjectMergerInterface {
 		MergeReportingServices $reporting,
 		?ReferenceRelinker $relinker=null,
 	) {
-		$this->resolver             = $survivorship->resolver;
-		$this->eventDispatcher      = $reporting->eventDispatcher;
-		$this->logger               = $reporting->logger;
-		$this->schemaConfig         = new MergeSchemaConfig(schemaMapper: $survivorship->schemaMapper);
-		$this->decisions            = new MergeFieldDecisions(schemaConfig: $this->schemaConfig);
-		$this->reversal             = new MergeReversalWindow();
-		$this->golden               = new MergeGoldenRecord(
-			objectService: $objectService,
-			resolver: $survivorship->resolver,
-			trustResolver: $survivorship->trustResolver,
-			sourceRecordResolver: $survivorship->sourceRecordResolver,
-			schemaConfig: $this->schemaConfig
-		);
-		$this->sourceLinks          = new MergeSourceLinks(schemaConfig: $this->schemaConfig);
-		$this->references           = new MergeReferences(relinker: $relinker);
-		$this->operations           = new MergeOperationRecord(objectService: $objectService, eventDispatcher: $reporting->eventDispatcher);
-		$this->writes               = new MergeObjectWrites(objectService: $objectService);
-		$this->reverseFk            = new MergeReverseFkRelinker(
-			objectService: $objectService,
-			sourceRecordResolver: $survivorship->sourceRecordResolver,
-			writes: $this->writes,
-			logger: $reporting->logger
-		);
-		$this->snapshotRestorer     = new MergeSnapshotRestorer(
-			objectService: $objectService,
-			writes: $this->writes,
-			logger: $reporting->logger,
-			engineFieldsOf: fn (ObjectEntity $entity): array => $this->engineFields(schema: $this->schemaConfig->loadSchema(object: $entity))
-		);
-		$this->readability          = new MergeReadabilityGuard(
-			unreadable: new MergeUnreadableProperties(objectService: $objectService, propertyRbac: $propertyRbac, logger: $reporting->logger),
-			audit: new MergeRefusalAudit(auditTrailMapper: $reporting->auditTrailMapper, logger: $reporting->logger)
+		$store = new MergeObjectWrites(objectService: $objectService, reporting: $reporting);
+		$this->parts      = new MergeParts(store: $store, survivorship: $survivorship);
+		$this->references = new MergeReferences(relinker: $relinker);
+		$this->readability = new MergeReadabilityGuard(
+			unreadable: new MergeUnreadableProperties(store: $store, propertyRbac: $propertyRbac),
+			audit: new MergeRefusalAudit(reporting: $reporting)
 		);
 	}//end __construct()
 
@@ -310,9 +207,9 @@ class MergeService implements ObjectMergerInterface {
 	 */
 	#[\Override]
 	public function previewMerge(string $from, string $into): array {
-		$pair       = $this->previewPair(from: $from, into: $into);
+		$pair       = $this->pairOf(from: $from, into: $into);
 		$config     = $pair->config;
-		$resolution = $this->golden->recomputeSurvivor(pair: $pair);
+		$resolution = $this->parts->golden->recomputeSurvivor(pair: $pair);
 
 		$now = new DateTimeImmutable();
 
@@ -321,7 +218,7 @@ class MergeService implements ObjectMergerInterface {
 			'into' => $into,
 			'postMergeGoldenRecord' => $resolution['goldenRecord'],
 			'attributeProvenance' => $resolution['attributeProvenance'],
-			'fieldChoices' => $this->decisions->fieldChoices(pair: $pair, goldenRecord: $resolution['goldenRecord']),
+			'fieldChoices' => $this->parts->decisions->fieldChoices(pair: $pair, goldenRecord: $resolution['goldenRecord']),
 			'reversalDeadline' => $this->reversalDeadline(mergedAt: $now->format(DATE_ATOM), config: $config),
 			'references' => $this->references->referencePreview(from: $from, into: $into),
 		];
@@ -338,25 +235,23 @@ class MergeService implements ObjectMergerInterface {
 	 * @throws RuntimeException                When an object is merged into itself or cannot be read.
 	 * @throws MergeNotFullyReadableException When either object carries an unreadable property.
 	 */
-	private function previewPair(string $from, string $into): MergePair {
+	private function pairOf(string $from, string $into): MergePair {
 		if ($from === $into) {
 			throw new RuntimeException('Cannot merge an object into itself.');
 		}
 
-		$fromObject = $this->loadReadable(uuid: $from);
 		$intoObject = $this->loadReadable(uuid: $into);
-		$schema     = $this->schemaConfig->loadSchema(object: $intoObject);
-
-		$pair = new MergePair(
-			fromObject: $fromObject,
+		$schema     = $this->parts->schemaConfig->loadSchema(object: $intoObject);
+		$pair       = new MergePair(
+			fromObject: $this->loadReadable(uuid: $from),
 			intoObject: $intoObject,
 			schema: $schema,
-			config: $this->schemaConfig->getMergeConfig(schema: $schema)
+			config: $this->parts->schemaConfig->getMergeConfig(schema: $schema)
 		);
 		$this->readability->guardFullyReadable(pair: $pair);
 
 		return $pair;
-	}//end previewPair()
+	}//end pairOf()
 
 
 	/**
@@ -424,26 +319,12 @@ class MergeService implements ObjectMergerInterface {
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
 	 */
 	private function startMerge(MergeInstruction $instruction): MergeRun {
-		if ($instruction->from === $instruction->into) {
-			throw new RuntimeException('Cannot merge an object into itself.');
-		}
-
-		$fromObject = $this->loadReadable(uuid: $instruction->from);
-		$intoObject = $this->loadReadable(uuid: $instruction->into);
-		$schema     = $this->schemaConfig->loadSchema(object: $intoObject);
-
-		$pair = new MergePair(
-			fromObject: $fromObject,
-			intoObject: $intoObject,
-			schema: $schema,
-			config: $this->schemaConfig->getMergeConfig(schema: $schema)
-		);
-		$this->readability->guardFullyReadable(pair: $pair);
+		$pair = $this->pairOf(from: $instruction->from, into: $instruction->into);
 
 		$run = new MergeRun(instruction: $instruction, pair: $pair);
 		$this->refuseAlreadyMerged(config: $pair->config, fromData: $run->fromData);
 		$this->refuseInactiveSurvivor(config: $pair->config, intoData: $run->intoData);
-		$run->snapshot = $this->sourceLinks->buildSnapshot(from: $fromObject, into: $intoObject);
+		$run->snapshot = $this->parts->sourceLinks->buildSnapshot(from: $pair->fromObject, into: $pair->intoObject);
 
 		return $run;
 	}//end startMerge()
@@ -473,11 +354,11 @@ class MergeService implements ObjectMergerInterface {
 			return null;
 		}
 
-		$preMergeResolution = $this->golden->recomputeSurvivor(pair: $run->pair);
+		$preMergeResolution = $this->parts->golden->recomputeSurvivor(pair: $run->pair);
 		$decision           = new MergeDecision(decisions: $decisions, decidedBy: $run->instruction->mergedBy, reason: $run->instruction->reason);
 
-		return $this->decisions->overridesFromDecisions(
-			choices: $this->decisions->fieldChoices(pair: $run->pair, goldenRecord: $preMergeResolution['goldenRecord']),
+		return $this->parts->decisions->overridesFromDecisions(
+			choices: $this->parts->decisions->fieldChoices(pair: $run->pair, goldenRecord: $preMergeResolution['goldenRecord']),
 			decision: $decision
 		);
 	}//end decidedOverrides()
@@ -496,15 +377,15 @@ class MergeService implements ObjectMergerInterface {
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
 	 */
 	private function relink(MergeRun $run): void {
-		$survivorshipConfig = $this->schemaConfig->getSurvivorshipConfig(schema: $run->pair->schema);
-		if ($this->reverseFk->isReverseFk(config: $survivorshipConfig) === true) {
-			$reverseFkMoves = $this->reverseFk->relinkReverseFk(run: $run, survivorshipConfig: $survivorshipConfig);
+		$survivorshipConfig = $this->parts->schemaConfig->getSurvivorshipConfig(schema: $run->pair->schema);
+		if ($this->parts->reverseFk->isReverseFk(config: $survivorshipConfig) === true) {
+			$reverseFkMoves = $this->parts->reverseFk->relinkReverseFk(run: $run, survivorshipConfig: $survivorshipConfig);
 			$run->snapshot['reverseFkMoves'] = $reverseFkMoves;
 			$run->relinkedCount = count($reverseFkMoves);
 			return;
 		}
 
-		$relinked           = $this->sourceLinks->relinkSourceRecords(pair: $run->pair);
+		$relinked           = $this->parts->sourceLinks->relinkSourceRecords(pair: $run->pair);
 		$run->intoData      = $relinked['intoData'];
 		$run->relinkedCount = $relinked['count'];
 	}//end relink()
@@ -527,7 +408,7 @@ class MergeService implements ObjectMergerInterface {
 			uuid: (string)$fromObject->getUuid(),
 			properties: [$statusField]
 		))->around(
-			operation: fn () => $this->writes->saveInPlace(object: $fromObject)
+			operation: fn () => $this->parts->store->saveInPlace(object: $fromObject)
 		);
 	}//end markMerged()
 
@@ -543,7 +424,7 @@ class MergeService implements ObjectMergerInterface {
 	private function saveSurvivor(MergeRun $run): void {
 		$intoObject = $run->pair->intoObject;
 		$intoObject->setObject($this->survivorPayload(run: $run));
-		$fields     = $this->engineFields(schema: $run->pair->schema);
+		$fields     = $this->parts->schemaConfig->engineFields(schema: $run->pair->schema);
 		$run->survivor = (new ReadOnlyStamp(uuid: (string)$intoObject->getUuid(), properties: $fields))->around(
 			operation: fn (): ObjectEntity => $this->objectService->saveObject(
 				object: $intoObject,
@@ -556,28 +437,6 @@ class MergeService implements ObjectMergerInterface {
 	}//end saveSurvivor()
 
 	/**
-	 * The fields the merge engine itself writes on a record: its merge status, golden record and provenance.
-	 *
-	 * A schema may declare them `readOnly` so no client can set them; the engine
-	 * still stamps them, as the merging user (see {@see ReadOnlyStamp}).
-	 *
-	 * @param Schema|null $schema The merged records' schema.
-	 *
-	 * @return list<string> The field names.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-engine-may-stamp-the-readonly-fields-it-owns
-	 */
-	private function engineFields(?Schema $schema): array {
-		$survivorship = $this->schemaConfig->getSurvivorshipConfig(schema: $schema);
-
-		return [
-			(string)($this->schemaConfig->getMergeConfig(schema: $schema)['statusField'] ?? self::DEFAULT_STATUS_FIELD),
-			(string)($survivorship['goldenRecordField'] ?? 'goldenRecord'),
-			(string)($survivorship['provenanceField'] ?? 'attributeProvenance'),
-		];
-	}//end engineFields()
-
-	/**
 	 * The survivor's payload with the decided overrides, the golden record, its provenance and the active status.
 	 *
 	 * @param MergeRun $run The merge; its survivor payload is updated.
@@ -587,7 +446,7 @@ class MergeService implements ObjectMergerInterface {
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
 	 */
 	private function survivorPayload(MergeRun $run): array {
-		$survivorshipConfig = $this->schemaConfig->getSurvivorshipConfig(schema: $run->pair->schema);
+		$survivorshipConfig = $this->parts->schemaConfig->getSurvivorshipConfig(schema: $run->pair->schema);
 		$resolution         = $this->resolveSurvivor(run: $run, survivorshipConfig: $survivorshipConfig);
 
 		foreach (($run->overrides ?? []) as $property => $override) {
@@ -613,11 +472,11 @@ class MergeService implements ObjectMergerInterface {
 	 * @return array<string, mixed> The resolution.
 	 */
 	private function resolveSurvivor(MergeRun $run, array $survivorshipConfig): array {
-		return $this->resolver->resolve(
+		return $this->parts->survivorship->resolver->resolve(
 			request: new GoldenRecordRequest(
-				sourceRecords: $this->golden->survivorSources(pair: $run->pair, intoData: $run->intoData),
+				sourceRecords: $this->parts->golden->survivorSources(pair: $run->pair, intoData: $run->intoData),
 				config: $survivorshipConfig,
-				trust: $this->golden->survivorTrust(pair: $run->pair),
+				trust: $this->parts->golden->survivorTrust(pair: $run->pair),
 				overrides: $run->overrides
 			)
 		);
@@ -680,12 +539,12 @@ class MergeService implements ObjectMergerInterface {
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
 	 */
 	private function announceMerge(MergeRun $run, ObjectEntity $operation): void {
-		$this->logger->info(
+		$this->parts->store->reporting->logger->info(
 			'OpenRegister MDM: merge executed',
 			['from' => $run->instruction->from, 'into' => $run->instruction->into, 'relinked' => $run->relinkedCount, 'by' => $run->instruction->mergedBy]
 		);
 
-		$this->eventDispatcher->dispatchTyped(
+		$this->parts->store->reporting->eventDispatcher->dispatchTyped(
 			new ObjectsMergedEvent(
 				survivorUuid: (string)$run->survivor?->getUuid(),
 				mergedFromUuids: [$run->instruction->from],
@@ -755,19 +614,19 @@ class MergeService implements ObjectMergerInterface {
 	 */
 	#[\Override]
 	public function reverseMerge(string $mergeOperationId, string $reversedBy): array {
-		$operationEntity    = $this->operations->mergeOperation(mergeOperationId: $mergeOperationId);
+		$operationEntity    = $this->parts->operations->mergeOperation(mergeOperationId: $mergeOperationId);
 		$operation          = $operationEntity->getObject();
-		$keptReferenceEdits = $this->snapshotRestorer->restoreSnapshot(snapshot: $this->reversal->restorableSnapshot(operation: $operation));
+		$keptReferenceEdits = $this->parts->snapshotRestorer->restoreSnapshot(snapshot: $this->parts->reversal->restorableSnapshot(operation: $operation));
 
 		// 4. Mark the operation reversed.
-		$savedOperation = $this->operations->markReversed(entity: $operationEntity, reversedBy: $reversedBy);
+		$savedOperation = $this->parts->operations->markReversed(entity: $operationEntity, reversedBy: $reversedBy);
 
-		$this->logger->info(
+		$this->parts->store->reporting->logger->info(
 			'OpenRegister MDM: merge reversed',
 			['operation' => $mergeOperationId, 'by' => $reversedBy]
 		);
 
-		$this->operations->dispatchReversed(operation: $operation, mergeOperationId: $mergeOperationId);
+		$this->parts->operations->dispatchReversed(operation: $operation, mergeOperationId: $mergeOperationId);
 
 		$result = $savedOperation->getObject();
 		$result['id'] = $savedOperation->getUuid();
@@ -789,7 +648,7 @@ class MergeService implements ObjectMergerInterface {
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.4
 	 */
 	public function isReversible(array $operation, ?string $asOf=null): bool {
-		return $this->reversal->isReversible(operation: $operation, asOf: $asOf);
+		return $this->parts->reversal->isReversible(operation: $operation, asOf: $asOf);
 	}//end isReversible()
 
 	/**
@@ -805,7 +664,7 @@ class MergeService implements ObjectMergerInterface {
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function reversalDeadline(string $mergedAt, array $config=[]): string {
-		return $this->reversal->reversalDeadline(mergedAt: $mergedAt, config: $config);
+		return $this->parts->reversal->reversalDeadline(mergedAt: $mergedAt, config: $config);
 	}//end reversalDeadline()
 
 	/**
@@ -821,7 +680,7 @@ class MergeService implements ObjectMergerInterface {
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 		public function buildSnapshot(ObjectEntity $from, ObjectEntity $into): array {
-		return $this->sourceLinks->buildSnapshot(from: $from, into: $into);
+		return $this->parts->sourceLinks->buildSnapshot(from: $from, into: $into);
 	}//end buildSnapshot()
 
 	/**

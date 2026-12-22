@@ -42,18 +42,14 @@ class MergeReverseFkRelinker {
 	/**
 	 * Wire collaborators.
 	 *
-	 * @param ObjectOperationsInterface $objectService Collaborator.
-	 * @param SourceRecordResolver $sourceRecordResolver Collaborator.
-	 * @param MergeObjectWrites $writes Collaborator.
-	 * @param LoggerInterface $logger Collaborator.
+	 * @param MergeObjectWrites $store Object access and logger.
+	 * @param SourceRecordResolver $sourceRecordResolver Mode-aware source-record resolver.
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objectService,
+		private readonly MergeObjectWrites $store,
 		private readonly SourceRecordResolver $sourceRecordResolver,
-		private readonly MergeObjectWrites $writes,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -80,29 +76,41 @@ class MergeReverseFkRelinker {
 			return [];
 		}
 
+		return $this->repointAll(run: $run, descriptor: $descriptor);
+	}//end relinkReverseFk()
+
+	/**
+	 * Point every held source's back-reference at the survivor.
+	 *
+	 * @param MergeRun                                                                    $run        The merge.
+	 * @param array{sourceSchema: string, referenceField: string, sourceRegister: string} $descriptor The reverse-FK descriptor.
+	 *
+	 * @return array<int, array{sourceUuid: string, referenceField: string, prior: string}> The moves that were saved.
+	 */
+	private function repointAll(MergeRun $run, array $descriptor): array {
+		$spec  = ['referenceField' => $descriptor['referenceField'], 'prior' => $run->instruction->from, 'into' => $run->instruction->into];
 		$moves = [];
 		foreach ($this->heldReverseFkSources(run: $run, descriptor: $descriptor) as $object) {
-			$move = $this->repointSource(run: $run, object: $object, referenceField: $descriptor['referenceField']);
+			$move = $this->repointSource(object: $object, move: $spec);
 			if ($move !== null) {
 				$moves[] = $move;
 			}
 		}
 
 		return $moves;
-	}//end relinkReverseFk()
+	}//end repointAll()
 
 	/**
 	 * Point one source object's back-reference at the survivor and save it.
 	 *
-	 * @param MergeRun     $run            The merge.
-	 * @param ObjectEntity $object         The source object.
-	 * @param string       $referenceField Its back-reference field.
+	 * @param ObjectEntity                                          $object The source object.
+	 * @param array{referenceField: string, prior: string, into: string} $move   Its back-reference field, the losing master and the survivor.
 	 *
 	 * @return array{sourceUuid: string, referenceField: string, prior: string}|null The move, or null when the save failed.
 	 */
-	private function repointSource(MergeRun $run, ObjectEntity $object, string $referenceField): ?array {
+	private function repointSource(ObjectEntity $object, array $move): ?array {
 		$data = RoundTripDates::normalise(data: $object->getObject());
-		$data[$referenceField] = $run->instruction->into;
+		$data[$move['referenceField']] = $move['into'];
 		$object->setObject($data);
 		if ($this->saveMovedSource(object: $object) === false) {
 			return null;
@@ -110,8 +118,8 @@ class MergeReverseFkRelinker {
 
 		return [
 			'sourceUuid' => (string)$object->getUuid(),
-			'referenceField' => $referenceField,
-			'prior' => $run->instruction->from,
+			'referenceField' => $move['referenceField'],
+			'prior' => $move['prior'],
 		];
 	}//end repointSource()
 
@@ -169,9 +177,9 @@ class MergeReverseFkRelinker {
 		$filters  = $this->reverseFkFilters(run: $run, descriptor: $descriptor);
 
 		try {
-			return $this->objectService->findAll(['filters' => $filters], _rbac: true, _multitenancy: true);
+			return $this->store->objectService->findAll(['filters' => $filters], _rbac: true, _multitenancy: true);
 		} catch (Throwable $e) {
-			$this->logger->warning(
+			$this->store->reporting->logger->warning(
 				sprintf('Reverse-FK relink could not query sources for master "%s": %s', $fromUuid, $e->getMessage())
 			);
 			return [];
@@ -213,10 +221,10 @@ class MergeReverseFkRelinker {
 	 */
 	private function saveMovedSource(ObjectEntity $object): bool {
 		try {
-			$this->writes->saveInPlace(object: $object);
+			$this->store->saveInPlace(object: $object);
 			return true;
 		} catch (Throwable $e) {
-			$this->logger->warning(
+			$this->store->reporting->logger->warning(
 				sprintf('Reverse-FK relink could not move source "%s": %s', (string)$object->getUuid(), $e->getMessage())
 			);
 			return false;

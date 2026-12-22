@@ -50,6 +50,31 @@ class MergeFieldDecisions {
 	}//end __construct()
 
 	/**
+	 * What each object holds for one property and what is proposed.
+	 *
+	 * @param string                                                                   $property The property.
+	 * @param array<string, array<string, mixed>> $payloads The `from` and `into` payloads and the resolver's `golden` record.
+	 *
+	 * @return array{from: mixed, into: mixed, proposed: mixed, proposedFrom: string}
+	 */
+	private function choiceFor(string $property, array $payloads): array {
+		$into         = ($payloads['into'][$property] ?? null);
+		$proposed     = $into;
+		$proposedFrom = 'into';
+		if (array_key_exists($property, $payloads['golden']) === true) {
+			$proposed     = $payloads['golden'][$property];
+			$proposedFrom = 'resolver';
+		}
+
+		return [
+			'from' => ($payloads['from'][$property] ?? null),
+			'into' => $into,
+			'proposed' => $proposed,
+			'proposedFrom' => $proposedFrom,
+		];
+	}//end choiceFor()
+
+	/**
 	 * Build the per-property choice a reviewer is offered.
 	 *
 	 * For every property either object declares a value for, it returns what
@@ -74,25 +99,10 @@ class MergeFieldDecisions {
 	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-preview-offers-the-choice-per-property-and-execution-applies-the-choice-req-dmd-001
 	 */
 	public function fieldChoices(MergePair $pair, array $goldenRecord): array {
-		$fromData = $pair->fromObject->getObject();
-		$intoData = $pair->intoObject->getObject();
-
-		$choices = [];
+		$payloads = ['from' => $pair->fromObject->getObject(), 'into' => $pair->intoObject->getObject(), 'golden' => $goldenRecord];
+		$choices  = [];
 		foreach ($this->offerableProperties(pair: $pair) as $property) {
-			$fromResolver       = array_key_exists($property, $goldenRecord);
-			$proposed     = ($intoData[$property] ?? null);
-			$proposedFrom = 'into';
-			if ($fromResolver === true) {
-				$proposed     = $goldenRecord[$property];
-				$proposedFrom = 'resolver';
-			}
-
-			$choices[$property] = [
-				'from' => ($fromData[$property] ?? null),
-				'into' => ($intoData[$property] ?? null),
-				'proposed' => $proposed,
-				'proposedFrom' => $proposedFrom,
-			];
+			$choices[$property] = $this->choiceFor(property: $property, payloads: $payloads);
 		}
 
 		return $choices;

@@ -124,4 +124,36 @@ class MergeSchemaConfig {
 
 		return [];
 	}//end getSurvivorshipConfig()
+
+	/**
+	 * The fields the merge machinery owns on a schema: status, golden record and provenance.
+	 *
+	 * @param Schema|null $schema The schema, when known.
+	 *
+	 * @return array<int, string> Field names.
+	 *
+	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 */
+	public function engineFields(?Schema $schema): array {
+		$survivorship = $this->getSurvivorshipConfig(schema: $schema);
+
+		return [
+			(string)($this->getMergeConfig(schema: $schema)['statusField'] ?? self::DEFAULT_STATUS_FIELD),
+			(string)($survivorship['goldenRecordField'] ?? 'goldenRecord'),
+			(string)($survivorship['provenanceField'] ?? 'attributeProvenance'),
+		];
+	}//end engineFields()
+
+	/**
+	 * The machinery-owned fields of the schema an object is stored under.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return array<int, string> Field names.
+	 *
+	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 */
+	public function engineFieldsOf(ObjectEntity $object): array {
+		return $this->engineFields(schema: $this->loadSchema(object: $object));
+	}//end engineFieldsOf()
 }//end class

@@ -27,10 +27,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Merge;
 
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use Throwable;
-use Psr\Log\LoggerInterface;
 
 /**
  * Records a refused merge attempt on both objects' audit trails.
@@ -49,14 +47,12 @@ class MergeRefusalAudit {
 	/**
 	 * Wire collaborators.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrailMapper Collaborator.
-	 * @param LoggerInterface $logger Collaborator.
+	 * @param MergeReportingServices $reporting Audit writer and logger.
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $auditTrailMapper,
-		private readonly LoggerInterface $logger,
+		private readonly MergeReportingServices $reporting,
 	) {
 	}//end __construct()
 
@@ -95,7 +91,7 @@ class MergeRefusalAudit {
 	 */
 	private function auditRefusalOn(ObjectEntity $subject, array $context): void {
 		try {
-			$this->auditTrailMapper->recordObjectEvent(
+			$this->reporting->auditTrailMapper->recordObjectEvent(
 				event: new ObjectAuditEvent(
 					object: $subject,
 					action: self::ACTION,
@@ -103,7 +99,7 @@ class MergeRefusalAudit {
 				)
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning('[MergeService] attempted-merge audit failed: ' . $e->getMessage());
+			$this->reporting->logger->warning('[MergeService] attempted-merge audit failed: ' . $e->getMessage());
 		}
 	}//end auditRefusalOn()
 }//end class

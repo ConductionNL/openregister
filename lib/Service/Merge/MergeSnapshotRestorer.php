@@ -30,7 +30,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\ReadOnlyStamp;
 use OCA\OpenRegister\Service\WriteCause;
-use Closure;
 use Throwable;
 use Psr\Log\LoggerInterface;
 
@@ -44,18 +43,14 @@ class MergeSnapshotRestorer {
 	/**
 	 * Wire collaborators.
 	 *
-	 * @param ObjectOperationsInterface $objectService Collaborator.
-	 * @param MergeObjectWrites $writes Collaborator.
-	 * @param LoggerInterface $logger Collaborator.
-	 * @param Closure $engineFieldsOf Collaborator.
+	 * @param MergeObjectWrites $store Object access and logger.
+	 * @param MergeSchemaConfig $schemaConfig Schema lookup and engine fields.
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objectService,
-		private readonly MergeObjectWrites $writes,
-		private readonly LoggerInterface $logger,
-		private readonly Closure $engineFieldsOf,
+		private readonly MergeObjectWrites $store,
+		private readonly MergeSchemaConfig $schemaConfig,
 	) {
 	}//end __construct()
 
@@ -144,7 +139,7 @@ class MergeSnapshotRestorer {
 		try {
 			return $this->putReferenceBack(move: $move);
 		} catch (Throwable $e) {
-			$this->logger->warning(
+			$this->store->reporting->logger->warning(
 				sprintf('Merge reversal could not restore reference "%s" on "%s": %s', $path, $objectUuid, $e->getMessage())
 			);
 			return false;
@@ -160,7 +155,7 @@ class MergeSnapshotRestorer {
 	 * @return bool False when the object is gone or the field was edited since the merge.
 	 */
 	private function putReferenceBack(array $move): bool {
-		$entity = $this->writes->findForWrite(uuid: (string)$move['object']);
+		$entity = $this->store->findForWrite(uuid: (string)$move['object']);
 		if ($entity === null) {
 			return false;
 		}
@@ -173,7 +168,7 @@ class MergeSnapshotRestorer {
 		$data = RoundTripDates::normalise(data: $data);
 		$data[(string)$move['path']] = ($move['before'] ?? null);
 		$entity->setObject($data);
-		$this->writes->saveInPlace(object: $entity);
+		$this->store->saveInPlace(object: $entity);
 
 		return true;
 	}//end putReferenceBack()
@@ -192,7 +187,7 @@ class MergeSnapshotRestorer {
 			return false;
 		}
 
-		$this->logger->info(
+		$this->store->reporting->logger->info(
 			sprintf('Merge reversal kept "%s" on "%s": it was edited after the merge.', $path, (string)$move['object'])
 		);
 		return true;
@@ -214,7 +209,7 @@ class MergeSnapshotRestorer {
 		try {
 			$this->writeObjectState(uuid: $uuid, state: $state);
 		} catch (Throwable $e) {
-			$this->logger->warning(
+			$this->store->reporting->logger->warning(
 				sprintf('Merge reversal could not restore object "%s": %s', $uuid, $e->getMessage())
 			);
 		}
@@ -229,7 +224,7 @@ class MergeSnapshotRestorer {
 	 * @return void
 	 */
 	private function writeObjectState(string $uuid, array $state): void {
-		$entity = $this->writes->findForWrite(uuid: $uuid);
+		$entity = $this->store->findForWrite(uuid: $uuid);
 		if ($entity === null) {
 			return;
 		}
@@ -237,9 +232,9 @@ class MergeSnapshotRestorer {
 		$entity->setObject($state);
 		(new ReadOnlyStamp(
 			uuid: (string)$entity->getUuid(),
-			properties: ($this->engineFieldsOf)($entity)
+			properties: $this->schemaConfig->engineFieldsOf(object: $entity)
 		))->around(
-			operation: fn (): ObjectEntity => $this->writes->saveInPlace(object: $entity)
+			operation: fn (): ObjectEntity => $this->store->saveInPlace(object: $entity)
 		);
 	}//end writeObjectState()
 
@@ -257,16 +252,16 @@ class MergeSnapshotRestorer {
 	 */
 	private function restoreSourceLink(string $sourceUuid, $link): void {
 		try {
-			$entity = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $sourceUuid, _rbac: true, _multitenancy: true));
+			$entity = (new WriteCause())->asLookup(fn () => $this->store->objectService->find(id: $sourceUuid, _rbac: true, _multitenancy: true));
 			if ($entity === null) {
 				return;
 			}
 
-			$this->logger->debug(
+			$this->store->reporting->logger->debug(
 				sprintf('Merge reversal: source "%s" prior owner "%s" (best-effort log only).', $sourceUuid, (string)$link)
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning(
+			$this->store->reporting->logger->warning(
 				sprintf('Merge reversal could not resolve source record "%s": %s', $sourceUuid, $e->getMessage())
 			);
 		}
@@ -294,7 +289,7 @@ class MergeSnapshotRestorer {
 		try {
 			$this->writePriorReference(sourceUuid: $sourceUuid, move: $move);
 		} catch (Throwable $e) {
-			$this->logger->warning(
+			$this->store->reporting->logger->warning(
 				sprintf('Merge reversal could not restore source back-reference "%s": %s', $sourceUuid, $e->getMessage())
 			);
 		}
@@ -309,7 +304,7 @@ class MergeSnapshotRestorer {
 	 * @return void
 	 */
 	private function writePriorReference(string $sourceUuid, array $move): void {
-		$entity = $this->writes->findForWrite(uuid: $sourceUuid);
+		$entity = $this->store->findForWrite(uuid: $sourceUuid);
 		if ($entity === null) {
 			return;
 		}
@@ -317,7 +312,7 @@ class MergeSnapshotRestorer {
 		$data = RoundTripDates::normalise(data: $entity->getObject());
 		$data[(string)$move['referenceField']] = (string)($move['prior'] ?? '');
 		$entity->setObject($data);
-		$this->writes->saveInPlace(object: $entity);
+		$this->store->saveInPlace(object: $entity);
 
 	}//end writePriorReference()
 }//end class

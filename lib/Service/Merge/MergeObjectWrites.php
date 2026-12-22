@@ -42,12 +42,14 @@ class MergeObjectWrites {
 	/**
 	 * Wire collaborators.
 	 *
-	 * @param ObjectOperationsInterface $objectService Collaborator.
+	 * @param ObjectOperationsInterface $objectService Object read/write path (RBAC + tenant scoped).
+	 * @param MergeReportingServices $reporting Event dispatcher, audit writer and logger.
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objectService,
+		public readonly ObjectOperationsInterface $objectService,
+		public readonly MergeReportingServices $reporting,
 	) {
 	}//end __construct()
 

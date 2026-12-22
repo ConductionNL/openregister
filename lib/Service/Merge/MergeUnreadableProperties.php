@@ -47,16 +47,14 @@ class MergeUnreadableProperties {
 	/**
 	 * Wire collaborators.
 	 *
-	 * @param ObjectOperationsInterface $objectService Collaborator.
-	 * @param PropertyRbacHandler $propertyRbac Collaborator.
-	 * @param LoggerInterface $logger Collaborator.
+	 * @param MergeObjectWrites $store Object access and logger.
+	 * @param PropertyRbacHandler $propertyRbac Field-level security.
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objectService,
+		private readonly MergeObjectWrites $store,
 		private readonly PropertyRbacHandler $propertyRbac,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -139,14 +137,14 @@ class MergeUnreadableProperties {
 	 */
 	private function loadUnrendered(string $uuid): ?ObjectEntity {
 		try {
-			return (new WriteCause())->asLookup(fn () => $this->objectService->find(
+			return (new WriteCause())->asLookup(fn () => $this->store->objectService->find(
 				id: $uuid,
 				options: new ObjectFindOptions(render: false),
 				_rbac: true,
 				_multitenancy: true
 			));
 		} catch (Throwable $e) {
-			$this->logger->warning('[MergeService] unrendered read failed: ' . $e->getMessage());
+			$this->store->reporting->logger->warning('[MergeService] unrendered read failed: ' . $e->getMessage());
 			return null;
 		}
 	}//end loadUnrendered()

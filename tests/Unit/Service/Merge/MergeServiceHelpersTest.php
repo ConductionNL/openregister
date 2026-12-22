@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Merge\MergeRefusalAudit;
 use OCA\OpenRegister\Service\Merge\MergeReversalWindow;
 use OCA\OpenRegister\Service\Merge\MergeSchemaConfig;
 use OCA\OpenRegister\Service\Merge\MergeSourceLinks;
+use OCA\OpenRegister\Service\Merge\MergeTrustRows;
 use OCA\OpenRegister\Service\Merge\MergeReverseFkRelinker;
 use OCA\OpenRegister\Service\Merge\MergeUnreadableProperties;
 use OCA\OpenRegister\Service\Merge\MergePair;
@@ -121,41 +122,63 @@ final class MergeServiceHelpersTest extends TestCase {
 	 * @return mixed The return value.
 	 */
 	private function call(string $method, array $args) {
-		$target = $this->service;
-		$class  = MergeService::class;
-		if (in_array($method, ['unreadablePropertiesOf', 'unreadablePropertiesOfRaw', 'namedProperties', 'loadUnrendered'], true) === true) {
-			$guard  = (new ReflectionProperty(MergeService::class, 'readability'))->getValue($this->service);
-			$target = (new ReflectionProperty(MergeReadabilityGuard::class, 'unreadable'))->getValue($guard);
-			$class  = MergeUnreadableProperties::class;
-		} elseif (in_array($method, ['sourceUuidOf', 'relinkSourceRecords', 'snapshotSourceLinks', 'sourceLinksOf'], true) === true) {
-			$target = (new ReflectionProperty(MergeService::class, 'sourceLinks'))->getValue($this->service);
-			$class  = MergeSourceLinks::class;
-		} elseif ($method === 'referencePlan') {
-			$target = (new ReflectionProperty(MergeService::class, 'references'))->getValue($this->service);
-			$class  = MergeReferences::class;
-		} elseif ($method === 'loadTrustRows') {
-			$target = (new ReflectionProperty(MergeService::class, 'golden'))->getValue($this->service);
-			$class  = MergeGoldenRecord::class;
-		} elseif (in_array($method, ['fieldChoices', 'isOfferable'], true) === true) {
-			$target = (new ReflectionProperty(MergeService::class, 'decisions'))->getValue($this->service);
-			$class  = MergeFieldDecisions::class;
-		} elseif (in_array($method, ['getSurvivorshipConfig', 'getMergeConfig', 'loadSchema'], true) === true) {
-			$target = (new ReflectionProperty(MergeService::class, 'schemaConfig'))->getValue($this->service);
-			$class  = MergeSchemaConfig::class;
-		} elseif (in_array($method, ['relinkReverseFk', 'referenceHeldBy'], true) === true) {
-			$target = (new ReflectionProperty(MergeService::class, 'reverseFk'))->getValue($this->service);
-			$class  = MergeReverseFkRelinker::class;
-		} elseif (in_array($method, ['reversalWindowDaysOf', 'withinReversalWindow', 'isReversed'], true) === true) {
-			$target = (new ReflectionProperty(MergeService::class, 'reversal'))->getValue($this->service);
-			$class  = MergeReversalWindow::class;
-		} elseif ($method === 'auditAttemptedMerge') {
-			$guard  = (new ReflectionProperty(MergeService::class, 'readability'))->getValue($this->service);
-			$target = (new ReflectionProperty(MergeReadabilityGuard::class, 'audit'))->getValue($guard);
-			$class  = MergeRefusalAudit::class;
+		// Methods that moved out of MergeService: [collaborator on MergeParts, its class].
+		$moved = [
+			'loadUnrendered' => ['unreadable', MergeUnreadableProperties::class],
+			'unreadablePropertiesOf' => ['unreadable', MergeUnreadableProperties::class],
+			'unreadablePropertiesOfRaw' => ['unreadable', MergeUnreadableProperties::class],
+			'namedProperties' => ['unreadable', MergeUnreadableProperties::class],
+			'auditAttemptedMerge' => ['audit', MergeRefusalAudit::class],
+			'sourceUuidOf' => ['sourceLinks', MergeSourceLinks::class],
+			'relinkSourceRecords' => ['sourceLinks', MergeSourceLinks::class],
+			'snapshotSourceLinks' => ['sourceLinks', MergeSourceLinks::class],
+			'sourceLinksOf' => ['sourceLinks', MergeSourceLinks::class],
+			'referencePlan' => ['references', MergeReferences::class],
+			'loadTrustRows' => ['trustRows', MergeTrustRows::class],
+			'fieldChoices' => ['decisions', MergeFieldDecisions::class],
+			'isOfferable' => ['decisions', MergeFieldDecisions::class],
+			'getSurvivorshipConfig' => ['schemaConfig', MergeSchemaConfig::class],
+			'getMergeConfig' => ['schemaConfig', MergeSchemaConfig::class],
+			'loadSchema' => ['schemaConfig', MergeSchemaConfig::class],
+			'relinkReverseFk' => ['reverseFk', MergeReverseFkRelinker::class],
+			'referenceHeldBy' => ['reverseFk', MergeReverseFkRelinker::class],
+			'reversalWindowDaysOf' => ['reversal', MergeReversalWindow::class],
+			'withinReversalWindow' => ['reversal', MergeReversalWindow::class],
+			'isReversed' => ['reversal', MergeReversalWindow::class],
+		];
+		if (isset($moved[$method]) === false) {
+			return (new ReflectionMethod(MergeService::class, $method))->invokeArgs($this->service, $args);
 		}
 
-		return (new ReflectionMethod($class, $method))->invokeArgs($target, $args);
+		[$part, $class] = $moved[$method];
+		return (new ReflectionMethod($class, $method))->invokeArgs($this->part(name: $part), $args);
 	}//end call()
+
+	/**
+	 * A collaborator a merge was assembled from.
+	 *
+	 * @param string $name The collaborator's name.
+	 *
+	 * @return object The collaborator.
+	 */
+	private function part(string $name): object {
+		$read = static fn (string $class, object $on, string $prop): object => (new ReflectionProperty($class, $prop))->getValue($on);
+		if ($name === 'references') {
+			return $read(MergeService::class, $this->service, 'references');
+		}
+
+		$guard = $read(MergeService::class, $this->service, 'readability');
+		if ($name === 'unreadable' || $name === 'audit') {
+			return $read(MergeReadabilityGuard::class, $guard, $name);
+		}
+
+		$parts = $read(MergeService::class, $this->service, 'parts');
+		if ($name === 'trustRows') {
+			return $read(MergeGoldenRecord::class, $parts->golden, 'trustRows');
+		}
+
+		return $parts->$name;
+	}//end part()
 
 	/**
 	 * An object with a uuid and payload.

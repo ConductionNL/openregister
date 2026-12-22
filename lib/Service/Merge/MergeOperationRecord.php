@@ -54,14 +54,12 @@ class MergeOperationRecord {
 	/**
 	 * Wire collaborators.
 	 *
-	 * @param ObjectOperationsInterface $objectService Collaborator.
-	 * @param IEventDispatcher $eventDispatcher Collaborator.
+	 * @param MergeObjectWrites $store Object access and the event dispatcher.
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objectService,
-		private readonly IEventDispatcher $eventDispatcher,
+		private readonly MergeObjectWrites $store,
 	) {
 	}//end __construct()
 
@@ -77,7 +75,7 @@ class MergeOperationRecord {
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function mergeOperation(string $mergeOperationId): ObjectEntity {
-		$operationEntity = (new WriteCause())->asLookup(fn () => $this->objectService->find(
+		$operationEntity = (new WriteCause())->asLookup(fn () => $this->store->objectService->find(
 			id: $mergeOperationId,
 			options: new ObjectFindOptions(schema: MergeService::MERGE_SCHEMA)
 		));
@@ -100,7 +98,7 @@ class MergeOperationRecord {
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function dispatchReversed(array $operation, string $mergeOperationId): void {
-		$this->eventDispatcher->dispatchTyped(
+		$this->store->reporting->eventDispatcher->dispatchTyped(
 			new ObjectsMergedEvent(
 				survivorUuid: (string)($operation['mergedIntoUuid'] ?? ''),
 				mergedFromUuids: (array)($operation['mergedFromUuids'] ?? []),
@@ -128,7 +126,7 @@ class MergeOperationRecord {
 		$operation['reversible'] = false;
 		$entity->setObject($operation);
 
-		return $this->objectService->saveObject(
+		return $this->store->objectService->saveObject(
 			object: $entity,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: self::MERGE_REGISTER, schema: MergeService::MERGE_SCHEMA),
