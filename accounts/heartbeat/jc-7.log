@@ -57,3 +57,4 @@
 2026-12-22T13:39:24Z jc-7 end or-phpmd-static check only: StaticAccess 0, BooleanArgumentFlag 35 all Kernel contracts -> waiting on contract-flag-args-1221
 - 2026-12-22T13:39:24Z jc-7 run-end 34m reason:other: or-phpmd-coupling worked to a non-draft PR (openregister#16721, five CBO-13 classes, 3 pushes); or-phpmd-static had nothing left outside contract-flag-args-1221 (waiting file); the remaining CBO classes need ctor/interface redesigns (SchemaDeletionService, SurveyInviteNode, ScopedPropertyGovernance) and another push to #16721 would restart its CI, so no new milestone fits the ~10 min left lanes:or-phpmd-coupling,or-phpmd-static
 2026-12-22T14:06:49Z jc-7 start
+2026-12-22T14:23:39Z jc-7 end iafc-merge-train fixed TypedProperty main red on #16723, merged main into #16664
