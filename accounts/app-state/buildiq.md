@@ -420,3 +420,8 @@
 - Goal 4: buildiq#2565 (feature/refactor-buildiq-ag1-20261222 -> feature/refactoring, non-draft): ApplicationsController::installFromTemplateArray 5 -> 3 params (TemplateInstall object; interface, 3 callers, 8 test files updated). 867 controller+import tests green, slug mutation caught. Last known 5-param unit; recheck gate-122 report.
 - Setup: composer-cloud.sh ~/bq took ~6 min; vendor cached in ~/w.
 - 2026-12-22T19:24:06Z ag-1 run-end reason:other: container clock reports only ~3 min since start despite real work, so the 45-minute rule cannot be measured; goal 4 list for buildiq is empty lanes:app-buildiq
+
+2026-12-22T20:48:24Z cb-2 (sonnet) app-buildiq, goal 4
+- Goal 1: floor check (gate-123) passes on feature/refactoring; gate-122 report clean for 5+ params. buildiq#2566 (feature/refactor-buildiq-cb2-20261222 -> feature/refactoring, non-draft): journeyValidation.repeatFindings (CCN 24), dataModelGraph.toDiagram (17), journeyPreview.previewJourney (16) split; specs green, mutations caught (one test added).
+- Left (lizard -C 5, src): journeyValidation writeOrderFindings 15 / stepFindings 14, dashboardCanvas fromDashboardCanvas 14, indexViews validateIndexViewConfig 13, i18n validateI18n 13. Setup: npm ci fails on lock drift here; 'npm install --ignore-scripts' then 'git checkout package-lock.json package.json' works.
+- 2026-12-22T20:48:24Z cb-2 run-end 6m reason:other: container clock shows ~6 min used (lagging clock reported by earlier workers); stopping after the three splits lanes:app-buildiq
