@@ -1116,3 +1116,8 @@
 - Nothing pushed. Remaining: goal 2 scenario coverage needs a Nextcloud stack (setup 12-20 min).
 - 2026-12-22T14:59:07Z cb-4 run-end 10m reason:other: dossiq has no conflicts and only stack-bound coverage left; setup would not fit usefully lanes:app-dossiq
 2026-12-22T15:06:50Z cb-5 (sonnet) app-dossiq: no CONFLICTING PRs (all clean; #10168/#10170 blocked, not mine); remaining goal 2 needs a stack; released
+
+## 2026-12-22T15:36Z cc-6 (sonnet), app-dossiq
+- Goal 2: dossiq#10263 (feature/cov-dossiq-n-z-cc6-1222 -> feature/test-coverage, non-draft): 4 scenarios linked (portal-contribution: citizen objects/complains guarded to own case, Woo period+kinds checks; prometheus-metrics PROM-001b). Tests ran green, end-date mutant caught.
+- Not linkable (checked): portal-contribution 'decision letter listed first' (test asserts letter first), 'A resident corrects/withdraws' (status/description write not in unit tests), woo-case-type template JSON (woo-verzoek.json absent), PROM-001a (Content-Type not asserted), supplier-portal (views retired). Candidates left: prometheus-metrics 40, case-types 167, admin-settings 107.
+- TRAP: composer-local took ~13 min in background; start it first.
