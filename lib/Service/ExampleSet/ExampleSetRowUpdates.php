@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use Closure;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\Processes\DeclaredStateWritesInterface;
@@ -45,14 +44,12 @@ class ExampleSetRowUpdates {
 	/**
 	 * Constructor.
 	 *
-	 * @param Closure             $objectService Answers the ObjectOperationsInterface, or null when it is not there.
 	 * @param ExampleSetRowWrites $writes        Saves a row as the system.
 	 * @param ContainerInterface  $container     Hands out the declared-state writes.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly Closure $objectService,
 		private readonly ExampleSetRowWrites $writes,
 		private readonly ContainerInterface $container,
 	) {
@@ -69,7 +66,7 @@ class ExampleSetRowUpdates {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
 	 */
 	public function update(ObjectRef $ref, array $data): string {
-		$service = ($this->objectService)();
+		$service = $this->writes->objects();
 		if ($service === null) {
 			return 'OpenRegister\'s object service is not available';
 		}

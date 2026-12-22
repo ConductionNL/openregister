@@ -25,11 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use Closure;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use Throwable;
 
 /**
@@ -55,37 +51,31 @@ class ExampleSetRowWrites {
 	}//end __construct()
 
 	/**
+	 * The object service, or null when it is not there.
+	 *
+	 * @return ObjectOperationsInterface|null
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	public function objects(): ?ObjectOperationsInterface {
+		return ($this->objectService)();
+	}//end objects()
+	/**
 	 * Write one row.
 	 *
-	 * A row whose data declares `@self: {status: "draft", owner: "<scope>:<reference>"}`
-	 * is written in status draft for that scoped owner, as a saved portal form is. It
-	 * may not also name an account owner: the two owners would contradict each other.
-	 *
-	 * @param string               $register The register slug.
-	 * @param string               $schema   The schema slug.
-	 * @param array<string, mixed> $data     The row.
-	 * @param string|null          $owner    The account that owns the row; null for the system.
+	 * @param ExampleSetWrite $write The row and its save options.
 	 *
 	 * @return array{id: string, error: string} The new id, or '' with why the write failed.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-second-install-writes-nothing-req-exs-005
 	 */
-	public function create(string $register, string $schema, array $data, ?string $owner=null): array {
+	public function create(ExampleSetWrite $write): array {
 		$service = ($this->objectService)();
 		if ($service === null) {
 			return ['id' => '', 'error' => 'OpenRegister\'s object service is not available'];
 		}
 
-		$write = $this->draftedWrite(data: $data, owner: $owner);
-		if ($write['error'] !== '') {
-			return ['id' => '', 'error' => $write['error']];
-		}
-
-		$options = new ObjectSaveOptions(
-			target: new ObjectFindTarget(register: $register, schema: $schema),
-			actor: new SaveActor(owner: $write['owner'])
-		);
-		return $this->createAsSystem(service: $service, write: new ExampleSetWrite(data: $write['data'], options: $options));
+		return $this->createAsSystem(service: $service, write: $write);
 	}//end create()
 
 	/**
@@ -121,33 +111,6 @@ class ExampleSetRowWrites {
 			fn () => $service->saveObject(object: $write->data, options: $write->options, _rbac: false, _multitenancy: false)
 		);
 	}//end saveAsSystem()
-
-	/**
-	 * The data and owner a write sends once a draft declaration is applied, or why the row may not be written.
-	 *
-	 * @param array<string, mixed> $data  The row.
-	 * @param string|null          $owner The account that owns the row; null for the system.
-	 *
-	 * @return array{data: array<string, mixed>, owner: string|null, error: string}
-	 */
-	private function draftedWrite(array $data, ?string $owner): array {
-		$draft = (new ExampleSetDraft())->split(data: $data);
-		if ($draft['refusal'] !== '') {
-			return ['data' => [], 'owner' => null, 'error' => $draft['refusal']];
-		}
-
-		if ($draft['owner'] === null) {
-			return ['data' => $draft['data'], 'owner' => $owner, 'error' => ''];
-		}
-
-		if ($owner !== null) {
-			return ['data' => [], 'owner' => null, 'error' => 'a draft names its own owner; it may not also name an owner from the cast'];
-		}
-
-		$data          = $draft['data'];
-		$data['@self'] = ['status' => ObjectEntity::STATUS_DRAFT];
-		return ['data' => $data, 'owner' => $draft['owner']->value(), 'error' => ''];
-	}//end draftedWrite()
 
 	/**
 	 * The id of a written row, or why the write counts as failed.

@@ -30,7 +30,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\OpenRegister\Service\Object\PlannedAccountsCheck;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
@@ -43,7 +47,6 @@ use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
-use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 
 /**
  * Register access for the example-set loader.
@@ -99,8 +102,8 @@ class ExampleSetStore {
 		$service       = fn (): ?ObjectOperationsInterface => $this->objectService();
 		$this->reads   = new ExampleSetRowReads(objectService: $service, logger: $logger);
 		$this->writes  = new ExampleSetRowWrites(objectService: $service);
-		$this->updates = new ExampleSetRowUpdates(objectService: $service, writes: $this->writes, container: $container);
-		$this->deletes = new ExampleSetRowDeletes(objectService: $service, reads: $this->reads, logger: $logger);
+		$this->updates = new ExampleSetRowUpdates(writes: $this->writes, container: $container);
+		$this->deletes = new ExampleSetRowDeletes(reads: $this->reads, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -303,7 +306,16 @@ class ExampleSetStore {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-second-install-writes-nothing-req-exs-005
 	 */
 	public function create(string $register, string $schema, array $data, ?string $owner=null): array {
-		return $this->writes->create(register: $register, schema: $schema, data: $data, owner: $owner);
+		$write = $this->draftedWrite(data: $data, owner: $owner);
+		if ($write['error'] !== '') {
+			return ['id' => '', 'error' => $write['error']];
+		}
+
+		$options = new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $register, schema: $schema),
+			actor: new SaveActor(owner: $write['owner'])
+		);
+		return $this->writes->create(write: new ExampleSetWrite(data: $write['data'], options: $options));
 	}//end create()
 
 	/**
@@ -340,6 +352,33 @@ class ExampleSetStore {
 	public function deleteRecorded(ObjectRef $ref): string {
 		return $this->deletes->deleteRecorded(ref: $ref);
 	}//end deleteRecorded()
+
+	/**
+	 * The data and owner a write sends once a draft declaration is applied, or why the row may not be written.
+	 *
+	 * @param array<string, mixed> $data  The row.
+	 * @param string|null          $owner The account that owns the row; null for the system.
+	 *
+	 * @return array{data: array<string, mixed>, owner: string|null, error: string}
+	 */
+	private function draftedWrite(array $data, ?string $owner): array {
+		$draft = (new ExampleSetDraft())->split(data: $data);
+		if ($draft['refusal'] !== '') {
+			return ['data' => [], 'owner' => null, 'error' => $draft['refusal']];
+		}
+
+		if ($draft['owner'] === null) {
+			return ['data' => $draft['data'], 'owner' => $owner, 'error' => ''];
+		}
+
+		if ($owner !== null) {
+			return ['data' => [], 'owner' => null, 'error' => 'a draft names its own owner; it may not also name an owner from the cast'];
+		}
+
+		$data          = $draft['data'];
+		$data['@self'] = ['status' => ObjectEntity::STATUS_DRAFT];
+		return ['data' => $data, 'owner' => $draft['owner']->value(), 'error' => ''];
+	}//end draftedWrite()
 
 	/**
 	 * The owner of a stored object, or null when it cannot be read.

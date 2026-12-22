@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Controller\Support;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 use OCA\OpenRegister\Kernel\Contracts\RedactionProfileApplierInterface;
@@ -44,21 +45,52 @@ use Psr\Log\LoggerInterface;
 class AnonymizationPlanner {
 
 	/**
+	 * The stored entity rows.
+	 *
+	 * @var EntityRelationMapperInterface
+	 */
+	private readonly EntityRelationMapperInterface $entityRelationMapper;
+
+	/**
+	 * The redaction profiles; null when the policy is not wired.
+	 *
+	 * @var RedactionProfileApplierInterface|null
+	 */
+	private readonly ?RedactionProfileApplierInterface $profiles;
+
+	/**
+	 * Whether the caller may open or add beside a file.
+	 *
+	 * @var CallerFileAccess
+	 */
+	private readonly CallerFileAccess $fileAccess;
+
+	/**
+	 * The logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor
 	 *
-	 * @param IRequest                              $request              The request, which carries the policy context.
-	 * @param EntityRelationMapperInterface         $entityRelationMapper The stored entity rows.
-	 * @param RedactionProfileApplierInterface|null $profiles             The redaction profiles; null when the policy is not wired.
-	 * @param CallerFileAccess                      $fileAccess           Whether the caller may open or add beside a file.
-	 * @param LoggerInterface                       $logger               The logger.
+	 * @param IRequest                   $request  The request, which carries the policy context.
+	 * @param FileTextControllerServices $services The services the controller was built with.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
-		private readonly EntityRelationMapperInterface $entityRelationMapper,
-		private readonly ?RedactionProfileApplierInterface $profiles,
-		private readonly CallerFileAccess $fileAccess,
-		private readonly LoggerInterface $logger,
+		FileTextControllerServices $services,
 	) {
+		$this->entityRelationMapper = $services->mappers->entityRelationMapper;
+		$this->profiles             = $services->domain->profiles;
+		$this->logger               = $services->session->logger;
+		$this->fileAccess           = new CallerFileAccess(
+			fileReadScope: $services->domain->fileReadScope,
+			userSession: $services->session->userSession,
+			rootFolder: $services->platform->rootFolder,
+			fileChangeScope: $services->domain->fileChangeScope
+		);
 	}//end __construct()
 
 	/**

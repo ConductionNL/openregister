@@ -75,6 +75,17 @@ class ExampleSetRowReads {
 	}//end __construct()
 
 	/**
+	 * The object service, or null when it is not there.
+	 *
+	 * @return ObjectOperationsInterface|null
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	public function objects(): ?ObjectOperationsInterface {
+		return ($this->objectService)();
+	}//end objects()
+
+	/**
 	 * The rows of one schema that match the filters, as plain arrays.
 	 *
 	 * @param RegisterSchemaRef    $table   The register slug and the schema slug.

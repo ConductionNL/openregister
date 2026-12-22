@@ -149,13 +149,7 @@ class FileTextController extends Controller {
 			fileChangeScope: $services->domain->fileChangeScope
 		);
 		$this->endpoints = new FileTextEndpoints(request: $request, services: $services);
-		$this->planner = new AnonymizationPlanner(
-			request: $request,
-			entityRelationMapper: $services->mappers->entityRelationMapper,
-			profiles: $services->domain->profiles,
-			fileAccess: $this->fileAccess,
-			logger: $this->logger
-		);
+		$this->planner = new AnonymizationPlanner(request: $request, services: $services);
 		$this->report = new AnonymizationReport(fileService: $this->fileService, logger: $this->logger);
 	}//end __construct()
 

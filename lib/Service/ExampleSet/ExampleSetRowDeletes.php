@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use Closure;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -46,14 +45,12 @@ class ExampleSetRowDeletes {
 	/**
 	 * Constructor.
 	 *
-	 * @param Closure            $objectService Answers the ObjectOperationsInterface, or null when it is not there.
-	 * @param ExampleSetRowReads $reads         Reads a row before it is deleted.
-	 * @param LoggerInterface    $logger        Logger.
+	 * @param ExampleSetRowReads $reads  Reads a row before it is deleted.
+	 * @param LoggerInterface    $logger Logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly Closure $objectService,
 		private readonly ExampleSetRowReads $reads,
 		private readonly LoggerInterface $logger,
 	) {
@@ -77,7 +74,7 @@ class ExampleSetRowDeletes {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-what-the-set-wrote-even-in-an-archival-schema-and-says-why-anything-stays-req-exs-022
 	 */
 	public function deleteRecorded(ObjectRef $ref): string {
-		$service = ($this->objectService)();
+		$service = $this->reads->objects();
 		if ($service === null) {
 			return 'OpenRegister\'s object service is not available';
 		}
