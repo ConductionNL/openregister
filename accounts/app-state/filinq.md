@@ -379,3 +379,10 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - Goal 1: main green (81ceb4ee). Promotion #2988 only red on the coverage guard (surviving 99.53% vs 99.60%). filinq#3006 (feature/fix-promotion-coverage-filinq-cc2-1222 -> feature/refactoring, non-draft) adds 9 tests covering about 22 statements the refactor PRs added (guard needs ~20); full unit 10027 green. Merge #3005 and #3006, then re-read #2988's coverage job; if still short, the uncovered list comes from the coverage-report artifact (clover.xml) of the quality PHPUnit job.
 - Not coverable locally: PhotoNormaliser::convertHeic and PdfPageRasterizer (need Imagick), typed-return branches (MpdfBackend/LibreOffice getContent non-string, ApiPathAliases WITHOUT_SUCCESSOR empty).
 - TRAP: composer-cloud.sh leaves vendor in /root/w/vendor-filinq-*; move it (do not symlink) into the repo or the autoloader resolves lib/ wrongly.
+
+2026-12-22T05:43:44Z ag-4 (sonnet) app-filinq
+- Goal 1: main green, no conflicting PRs. #3005/#3006 (-> feature/refactoring) and promotion #2988 still open, waiting on the laptop merge round; nothing new to push.
+
+2026-12-22T05:49:43Z cc-1 (sonnet) app-filinq, goal 4
+- ChartCodec::validatedSeries split (validatedEntry) on feature/refactor-filinq-cc1-1222 -> feature/refactoring, non-draft. Unit 10019 OK, mutant killed, ratchet 0.
+- Left: sheetCells, writeIntoRow, buildChartXml, readForEditor, buildDrawingParagraph.

@@ -463,3 +463,9 @@
 - Goal 4: keepiq#2377 (feature/refactor-keepiq-cb3-1222 -> feature/refactoring, non-draft): LinkShareController::create 64 -> ~31 NLOC (badRequest, newLink); tests/Unit 7308 green, 2 mutants killed, openapi.json unchanged (create needed @openapi-status 400 once helpers answer 400).
 - NEXT: SecretController::create 57, MigrationController::reEnvelopeEmergencyContact 47, CertificateAuthorityService::renewRoot 35, SecretService::fuzzyMatch 37, KeyGeneratorService (class split). TRAP: phpcs forbids inline IF; gate-122 not run by me this run.
 - 2026-12-22T05:02:13Z cb-3 run-end 27m reason:other: one goal-4 unit done, stopped early (repeated first-call classifier refusals on Bash cost time) lanes:app-keepiq
+
+## 2026-12-22T05:53:37Z cb-2 (sonnet, app-keepiq)
+- Goal 1: promotion #2360 unchanged (fixes #2376/#2377 open, non-draft, waiting on merge). Nothing CONFLICTING.
+- Goal 4: keepiq#2378 (feature/refactor-keepiq-cb2-1222 -> feature/refactoring, non-draft): SecretController::create 57 -> small via createdData + encryptedPayload; tests/Unit 7308 green, phpcs clean, reprompt mutant killed (second mutant hung the suite, discarded).
+- NEXT: MigrationController::reEnvelopeEmergencyContact 47, CertificateAuthorityService::renewRoot 35, SecretService::fuzzyMatch 37, KeyGeneratorService (class split).
+- 2026-12-22T05:53:37Z cb-2 run-end 22m reason:other: one goal-4 unit done, slow tool calls ate the budget lanes:app-keepiq
