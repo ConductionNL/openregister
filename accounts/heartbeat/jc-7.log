@@ -78,3 +78,6 @@
 - 2026-12-22T19:41:58Z jc-7 run-end 40m reason:other: first-every-run conflict sweep of the or-phpmd PRs filled the run (3 CONFLICTING PRs, two large generated-file merges); not enough left for a tested refactor before 45m lanes:or-phpmd-size
 2026-12-22T20:06:31Z jc-7 start
 2026-12-22T20:32:36Z jc-7 end iafc-webhook-registration-di integriq#5064 (flow-unreadable, never silent remove)
+2026-12-22T20:43:40Z jc-7 end portal-boards-commonground-1220 portaliq#4940 READY supersedes #4916 #4934 #4936
+2026-12-22T20:44:18Z jc-7 end app-dossiq checked only
+- 2026-12-22T20:44:18Z jc-7 run-end 37m reason:other: two lanes finished (iafc-webhook-registration-di done: integriq#5064; portal-boards-commonground-1220: portaliq#4940 supersedes #4916/#4934/#4936); app-dossiq taken at ~38m but its open items are drift decisions that need more than the minutes left before 45m lanes:iafc-webhook-registration-di,portal-boards-commonground-1220,app-dossiq
