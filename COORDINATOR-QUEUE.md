@@ -31094,3 +31094,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-22T09:38:39Z portal-boards-conduction-1220 (pool cc-7) READY portaliq#4849 (main merged in again, check:specs 388 green)
 - 2026-12-22T09:39:45Z iafc-or-hygiene (pool ag-8) NOTE openregister#16677 (non-draft, ready): flow save refuses Twig-style expressions in openregister.* node templates (finding 'FlowTemplate leaves Twig syntax silently unrendered').
 - 2026-12-22T09:39:44Z app-dossiq (pool cc-8) WITHDRAWN dossiq#10251 duplicate of dossiq#10246 (both make SubstitutionService::create take one argument; #10246 is older and takes an array, which cb-1 recommends because the class sits at phpmd coupling 13)
+- 2026-12-22T09:44:50Z portal-signed-in-load-1222 (pool cc-7) READY portaliq#4903 (no CSP-blocked cloud/user call: shell config carries the reader's language)
