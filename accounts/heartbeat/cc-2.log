@@ -94,3 +94,5 @@
 2026-12-22T12:50:13Z cc-2 end app-portaliq green:yes sig:3 units
 - 2026-12-22T12:50:13Z cc-2 run-end 3m reason:other: lane-pass done, ended by choice after 3 units (clock showed short run) lanes:app-portaliq
 2026-12-22T13:47:17Z cc-2 start
+2026-12-22T14:01:52Z cc-2 end app-integriq integriq#5050 12 units, green
+- 2026-12-22T14:01:52Z cc-2 run-end 30m reason:other: composer install took 25 min of the run; one PR shipped lanes:app-integriq
