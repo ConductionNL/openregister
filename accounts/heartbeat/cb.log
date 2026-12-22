@@ -1992,3 +1992,4 @@
 2026-12-22T00:59:30Z cb-4 start
 2026-12-22T01:11:24Z cb-4 end app-dossiq green:main-ok scenarios:n/a perf:0 sig:3 units
 - 2026-12-22T01:11:24Z cb-4 run-end 25m reason:context-full lanes:app-dossiq
+2026-12-22T01:25:52Z cb-8 start
