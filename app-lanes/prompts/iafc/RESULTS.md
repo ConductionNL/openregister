@@ -247,3 +247,4 @@ No merges by this lane (rule 3).
 - Local: `composer check:strict` ALL PASSED on 83c639110 (15,536 tests, 10 skipped). No suppressions added; no inherited reds tripped.
 - integriq#4915 closed, body starts with "Superseded by #5028"; its branch kept.
 - Open findings carried in the package: debit/credit side of mutation types 1-6 and the VAT split stay `sign-rule-unverified`; first live read only on the laptop after Ruben says go.
+- iafc-or-hygiene (cc-8, 2026-12-22T12:04:50Z): #16671 also carries finding 41 for ObjectNoteNode (validateConfig ccn, configForm size). Remaining unit findings listed in the PR body (ObjectFollowNode/TriggerObjectNode wait on #16664/#16691).
