@@ -7,6 +7,7 @@ import {
 	libraryPluralEntries,
 	loadLibraryTranslations,
 	registerLibraryTranslations,
+	whenLibraryTranslated,
 } from './libraryTranslations.js'
 
 jest.mock('@conduction/nextcloud-vue/dist/esm/l10n/index.js', () => ({
@@ -35,7 +36,16 @@ describe('registerLibraryTranslations', () => {
 	it('registers the library translations once without warning', () => {
 		registerLibraryTranslations()
 		expect(registerTranslations).toHaveBeenCalledTimes(1)
+		expect(registerTranslations).toHaveBeenCalledWith({ appId: 'openregister' })
 		expect(warnSpy).not.toHaveBeenCalled()
+	})
+
+	it('returns the promise the library hands back while the strings load', () => {
+		const ready = Promise.resolve()
+		registerTranslations.mockReturnValueOnce(ready)
+		expect(registerLibraryTranslations()).toBe(ready)
+		registerTranslations.mockReturnValueOnce(undefined)
+		expect(registerLibraryTranslations()).toBeNull()
 	})
 
 	it('keeps booting and warns when the library registration throws', () => {
@@ -254,5 +264,33 @@ describe('loadLibraryTranslationsWhenIdle', () => {
 		loadLibraryTranslationsWhenIdle(win, loadNow)
 		expect(win.setTimeout).toHaveBeenCalledWith(expect.any(Function), 0)
 		expect(loadNow).toHaveBeenCalledTimes(1)
+	})
+})
+
+describe('whenLibraryTranslated', () => {
+	it('mounts at once when the library returned nothing', () => {
+		const mount = jest.fn()
+		whenLibraryTranslated(null, mount)
+		expect(mount).toHaveBeenCalledTimes(1)
+	})
+
+	it('mounts after the strings arrive, also when they could not load', async () => {
+		let resolve
+		const ready = new Promise((r) => {
+			resolve = r
+		})
+		const mount = jest.fn()
+		whenLibraryTranslated(ready, mount)
+		expect(mount).not.toHaveBeenCalled()
+		resolve()
+		await ready
+		expect(mount).toHaveBeenCalledTimes(1)
+
+		const failed = Promise.reject(new Error('offline'))
+		const mountAfterFailure = jest.fn()
+		whenLibraryTranslated(failed, mountAfterFailure)
+		await failed.catch(() => {})
+		await Promise.resolve()
+		expect(mountAfterFailure).toHaveBeenCalledTimes(1)
 	})
 })

@@ -35,8 +35,10 @@ async function loadSidebarApp() {
 	// The library's labels follow the reader's language, and any sub-component
 	// that uses useIntegrationRegistry() sees the populated singleton even when
 	// the user lands directly on the Mail app. Both are idempotent (ADR-019).
-	registerLibraryTranslations()
+	const libraryTranslationsReady = registerLibraryTranslations()
 	ensureIntegrationRegistry()
+	// Mount after the library's strings arrive: t() is not reactive.
+	await Promise.resolve(libraryTranslationsReady).catch(() => {})
 	return { MailSidebar, createApp, t: l10n.translate, n: l10n.translatePlural }
 }
 
