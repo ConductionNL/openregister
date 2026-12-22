@@ -9245,16 +9245,28 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		$this->searchHandler->applyAccessControlToQuery(
-			run: new TableFilterRun(qb: $qb, query: [], table: new MagicReadTable(
-				schema: $schema,
-				registerId: $table['registerId'],
-				tableName: self::TABLE_PREFIX . $table['registerId'] . '_' . $table['schemaId']
-			)),
+			run: new TableFilterRun(qb: $qb, query: [], table: $this->deletedScanReadTable(schema: $schema, table: $table)),
 			posture: new ReadPosture(rbac: $_rbac, multitenancy: $_multitenancy, multitenancyExplicit: false)
 		);
 
 		return true;
 	}//end scopeDeletedScanToCaller()
+
+	/**
+	 * The read table a deleted-scan access filter runs against.
+	 *
+	 * @param Schema               $schema The schema of the scanned table.
+	 * @param array<string, mixed> $table  The scanned table (registerId, schemaId).
+	 *
+	 * @return MagicReadTable The read table.
+	 */
+	private function deletedScanReadTable(Schema $schema, array $table): MagicReadTable {
+		return new MagicReadTable(
+			schema: $schema,
+			registerId: $table['registerId'],
+			tableName: self::TABLE_PREFIX . $table['registerId'] . '_' . $table['schemaId']
+		);
+	}//end deletedScanReadTable()
 
 	/**
 	 * Find all objects across ALL magic tables that have the given UUID in their relations.
@@ -11625,20 +11637,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		$terms = new LockTerms(process: ($terms->process ?? 'MagicMapper claim'), duration: $terms->duration, runUuid: $terms->runUuid);
-		try {
-			$claimed = $this->claimLockIn(
-				table: $table,
-				entity: $entity,
-				acquire: static function (ObjectEntity $object) use ($ownerId, $terms): void {
-					$object->acquireLockAs(ownerId: $ownerId, terms: $terms);
-				}
-			);
-		} catch (Exception) {
-			// Held by another owner or run.
-			return false;
-		}
-
-		if ($claimed === false) {
+		if ($this->tryClaimLock(table: $table, entity: $entity, owner: [$ownerId, $terms]) === false) {
 			return false;
 		}
 
@@ -11646,6 +11645,30 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return true;
 	}//end claimObjectEntity()
+
+	/**
+	 * Claim the lock row; a lock held by another owner or run counts as not claimed.
+	 *
+	 * @param RegisterSchema           $table  The register and schema.
+	 * @param ObjectEntity             $entity The object to lock.
+	 * @param array{0: string, 1: LockTerms} $owner The owner id and the lock terms.
+	 *
+	 * @return bool True when the lock was claimed.
+	 */
+	private function tryClaimLock(RegisterSchema $table, ObjectEntity $entity, array $owner): bool {
+		[$ownerId, $terms] = $owner;
+		try {
+			return $this->claimLockIn(
+				table: $table,
+				entity: $entity,
+				acquire: static function (ObjectEntity $object) use ($ownerId, $terms): void {
+					$object->acquireLockAs(ownerId: $ownerId, terms: $terms);
+				}
+			);
+		} catch (Exception) {
+			return false;
+		}
+	}//end tryClaimLock()
 
 	/**
 	 * Take the lock in memory, then store it with one conditional UPDATE.
@@ -12816,13 +12839,23 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				$this->markExistingTables(chunk: $chunk);
 			}
 		} catch (\Throwable $e) {
-			// The one-table path still answers every question; it only costs more queries.
-			$this->logger->debug(
-				message: '[MagicMapper] Batched table existence read failed, probing tables one by one',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
+			$this->logBatchedExistenceFailed(error: $e);
 		}//end try
 	}//end primeTableExistenceForPairs()
+
+	/**
+	 * Log that the batched table existence read failed; the one-table path still answers every question.
+	 *
+	 * @param \Throwable $error The failure.
+	 *
+	 * @return void
+	 */
+	private function logBatchedExistenceFailed(\Throwable $error): void {
+		$this->logger->debug(
+			message: '[MagicMapper] Batched table existence read failed, probing tables one by one',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		);
+	}//end logBatchedExistenceFailed()
 
 	/**
 	 * The tables of the given pairs whose existence is not known yet.
