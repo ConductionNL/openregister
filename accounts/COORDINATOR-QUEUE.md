@@ -79,3 +79,4 @@
 - 2026-12-22T07:52:37Z launchpad-flaky-specs-1222 (pool ag-4) NOTE launchpad#4608 verified green in cloud (12 flaky specs x3 + full suite under load); only the laptop reproduces the rest; READY when laptop confirms
 - 2026-12-22T07:50:28Z cb-6 READY filinq#3009 (non-draft, feature/refactoring; carries the 3 reds of promotion #2988)
 - 2026-12-22T08:16:20Z ag-8 NOTE integriq main red: Hydra Gates gate-46 (3 unresolved @spec targets) and gate-58 (1 networkidle wait in e2e) fail on main d75144da, full-tree scope, so every integriq PR inherits them (seen on #5020).
+- 2026-12-22T08:39:16Z ag-1 NOTE openregister#16663 'ratchet' red at a1b5fbfd: the full-repo unit ratchet lists ~100 files above their bounds (src/ and lib/), none from this PR; --new-units passes on the PR's own units. Looks like main drift, not fixed here (no baseline raise).
