@@ -84,7 +84,7 @@ class BreakerThresholdReader {
 		return new BreakerTrip(
 			minCalls: $this->positiveInt(key: 'breaker_min_calls', default: $defaults->minCalls),
 			minFailures: $this->positiveInt(key: 'breaker_min_failures', default: $defaults->minFailures),
-			failurePercent: $this->boundedInt(key: 'breaker_failure_percent', default: $defaults->failurePercent, min: 1, max: 100),
+			failurePercent: $this->boundedInt(key: 'breaker_failure_percent', limits: ['default' => $defaults->failurePercent, 'min' => 1, 'max' => 100]),
 		);
 	}//end trip()
 
@@ -111,20 +111,19 @@ class BreakerThresholdReader {
 	 * @return int The value.
 	 */
 	private function positiveInt(string $key, int $default): int {
-		return $this->boundedInt(key: $key, default: $default, min: 1, max: PHP_INT_MAX);
+		return $this->boundedInt(key: $key, limits: ['default' => $default, 'min' => 1, 'max' => PHP_INT_MAX]);
 	}//end positiveInt()
 
 	/**
 	 * An integer threshold within bounds, or its default with a warning.
 	 *
 	 * @param string $key     The appconfig key.
-	 * @param int    $default The default.
-	 * @param int    $min     The lowest allowed value.
-	 * @param int    $max     The highest allowed value.
+	 * @param array{default: int, min: int, max: int} $limits The default, and the smallest and largest accepted value.
 	 *
 	 * @return int The value.
 	 */
-	private function boundedInt(string $key, int $default, int $min, int $max): int {
+	private function boundedInt(string $key, array $limits): int {
+		['default' => $default, 'min' => $min, 'max' => $max] = $limits;
 		try {
 			$value = $this->appConfig->getValueInt(self::APP_ID, self::CONFIG_GROUP . '_' . $key, $default);
 		} catch (Throwable $e) {
@@ -139,5 +138,4 @@ class BreakerThresholdReader {
 
 		return $value;
 	}//end boundedInt()
-
 }//end class

@@ -8248,6 +8248,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Resilience/BreakerRegistry[.]php$'
         - type: directory
+          value: 'lib/Service/Resilience/BreakerThresholdReader[.]php$'
+        - type: directory
           value: 'lib/Service/Resilience/BreakerThresholds[.]php$'
         - type: directory
           value: 'lib/Service/Resilience/BreakerTrip[.]php$'
