@@ -1103,3 +1103,6 @@
 - #10224 (reportAndApply/precheck/bindLeadTime): conflict in tests/Support/MakesRecordedCaseTransfers.php (TransferStore vs CustodyMove shown-fields branches both needed). Needs a real merge with unit run (composer setup ~12m).
 - Nothing pushed to dossiq this run.
 - 2026-12-22T13:39:00Z ag-3 run-end 20m reason:other: remaining work (two design-level merges with a 12m composer setup, Playwright coverage needing a stack) not started; withdrawn what was provably dead lanes:app-dossiq
+
+## 2026-12-22T14:54:42Z ag-3 (sonnet) cov-dossiq-n-z
+- dossiq#10262 (feature/cov-dossiq-n-z-ag3-1222 -> feature/test-coverage, non-draft): 2 portal-contribution scenarios linked (payer comes back paid; receipt twice seats once). n-z uncovered 2380->2378 by the checker. Candidates left: portal-contribution (76), woo-case-type 52, supplier-portal 46, vth-module 40. Setup: composer-local took ~20 min (cp vendor to avoid repeating).
