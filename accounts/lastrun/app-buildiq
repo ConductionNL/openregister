@@ -1,1 +1,1 @@
-2026-12-22T12:48:27Z jc-4 (sonnet) buildiq#2561 AutomationRunLog two units 5->4 params; cov items are spec gaps
+2026-12-22T14:02:42Z cc-4 (sonnet) buildiq#2562 three units 5->4/2 params; remaining 5-param units wait on #2559-2561 or are a public seam with ~40 call sites

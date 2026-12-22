@@ -23,3 +23,6 @@
 - 2026-12-22T12:41:29Z ag-3 run-end 25m reason:other: two classes cleared and PRs open; remaining size candidates need larger splits and context/sandbox verification is slow lanes:or-phpmd-size-2
 2026-12-22T13:36:57Z ag-3 start
 2026-12-22T13:39:00Z ag-3 end app-dossiq green:no scenarios:n/a perf:0 sig:0
+2026-12-22T14:37:31Z ag-3 start
+2026-12-22T14:38:01Z ag-3 end app-larpinq nothing to fix
+2026-12-22T14:40:34Z ag-3 end app-stackiq main green; switching to humaniq (phpstan red on main)

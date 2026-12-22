@@ -1,1 +1,1 @@
-2026-12-22T13:39:18Z jc-3 (sonnet) launchpad check: main af85e609 no failed check run, no dirty non-draft PR; nothing to do
+2026-12-22T14:36:45Z jc-2 (sonnet) launchpad check: main green, no dirty non-dependabot PR; fleet sweep found every red already has a fix PR or is infra

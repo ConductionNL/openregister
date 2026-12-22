@@ -211,3 +211,6 @@ Not started.
 - Main f19c0830 ok. PR feature/sig-units-planninq-cb3-1222 -> feature/refactoring: WorkItemKeyService::reserve split (counterStart, storeCounter); unit tests green. Remaining units as listed by cc-6.
 
 - 2026-12-22T12:41:50Z ag-2 (sonnet, app-planninq): main f19c0830 green (only 'unstable / release'), no conflicting PRs. Goal 2: planninq#1722 (feature/cov-planninq-ag2-1222 -> feature/test-coverage, non-draft): task-dependencies 'Direct cycle rejected' and 'Task delete removes its edges' linked to phpunit; testCreateRejectsCycleWithPath now asserts no edge saved (mutant caught). Recipe: composer-local --prefer-source ~8 min in background. Next: task-dependencies remove/add scenarios need getUuid on the DependencyServiceTest entity double; project-membership (9), kanban-board (62 mostly UI).
+
+## 2026-12-22T14:07:21Z cb-4 (sonnet) app-planninq goal 4
+- Main f19c0830 ok, nothing conflicting. planninq#1723 (feature/sig-units-planninq-cb4-1222 -> feature/refactoring, non-draft): TimetableScenarioImporter::weekOf split (lessonRow); importer+golden tests, phpcs green. Left units: as listed by cc-6 minus reserve, weekOf.

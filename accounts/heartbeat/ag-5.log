@@ -29,3 +29,5 @@
 2026-12-22T12:54:42Z ag-5 end app-pipelinq green:yes scenarios:none perf:0 sig:3 units
 - 2026-12-22T12:54:42Z ag-5 run-end 25m reason:tool-limit lanes:app-pipelinq
 2026-12-22T13:49:37Z ag-5 start
+- 2026-12-22T13:59:10Z ag-5 run-end 12m reason:other: three goal-4 units done on keepiq#2388; session clock/tooling slow, ending lanes:app-keepiq
+2026-12-22T13:59:10Z ag-5 end app-keepiq green:yes scenarios:none perf:0 sig:3 units

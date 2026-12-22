@@ -83,3 +83,6 @@
 2026-12-22T11:13:00Z cb-6 start
 2026-12-22T13:14:15Z cb-6 start
 2026-12-22T13:28:10Z cb-6 end app-dossiq #10260 unit tests for 5 untested classes
+2026-12-22T14:12:36Z cb-6 start
+2026-12-22T14:26:08Z cb-6 end app-pipelinq pipelinq#5495 main-green fix
+- 2026-12-22T14:26:08Z cb-6 run-end 24m reason:other: main-green fix pushed as #5495; wrapped after one lane to save context lanes:app-pipelinq
