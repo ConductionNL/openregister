@@ -276,7 +276,8 @@ Bulk delete operations via `ObjectService::deleteObjects()` MUST process integri
 - **WHEN** the bulk delete is executed
 - **THEN** `deleteObjects()` MUST call `DeleteObject::deleteObject()` for each person
 - **AND** all persons AND their 20 related orders MUST be soft-deleted
-- **AND** the response MUST include `cascade_count: 20` and `total_affected: 30`
+- **AND** the response MUST include `cascade_count: 20` and the 10 persons in `deleted_uuids`
+- @e2e exclude {a bulk API call with no screen of its own; asserted by phpunit:Service\ObjectServiceDeleteObjectsGoldenTest::testDeleteObjectsMatchesGolden case 'several deleted with cascades' (one DeleteObject::deleteObject per uuid, cascade_count the sum of each delete's cascades) and Service\Object\ReferentialIntegrityOnDeleteActionsTest::testACascadedOrderIsAuditedWithItsCascadeContext (the cascaded order is soft-deleted and audited)}
 
 #### Scenario: Bulk delete with RESTRICT-blocked items
 - **GIVEN** 5 persons are selected for bulk deletion
