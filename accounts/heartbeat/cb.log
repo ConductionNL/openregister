@@ -2117,3 +2117,6 @@
 2026-12-22T16:41:04Z cb-7 end portal-boards-conduction-1220 portaliq#4927 draft (reply placeholder via askForm), render pending
 2026-12-22T16:43:07Z cb-7 end or-phpmd-size checked 118 phpmd PRs none conflicting, no claim
 2026-12-22T17:05:19Z cb-5 start
+2026-12-22T17:30:57Z cb-5 end app-learniq no PR; stack up, live-fixtures persona 401 on php -S unresolved, notes written
+- 2026-12-22T17:30:57Z cb-5 run-end 30m reason:other: app-learniq coverage blocked by persona-401 on sandbox stack after 20 min stack build; no other free app lane with buildable work (rest leased/waiting/saturated) lanes:app-learniq
+2026-12-22T17:51:31Z cb-3 start

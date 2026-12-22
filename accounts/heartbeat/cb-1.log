@@ -107,3 +107,6 @@
 2026-12-22T16:37:34Z cb-1 start
 2026-12-22T16:39:32Z cb-1 end app-decidiq decidiq#3186 two units split
 - 2026-12-22T16:39:32Z cb-1 run-end 15m reason:other: most app lanes saturated by parallel workers; one provable unit split pushed, setup cost consumed rest lanes:app-decidiq
+2026-12-22T17:37:35Z cb-1 start
+2026-12-22T17:39:24Z cb-1 end app-openregister openregister#16754 create-path language validation
+- 2026-12-22T17:39:24Z cb-1 run-end 12m reason:other: app-openregister goal-2 batch pushed; remaining scenarios need code/spec decisions, context budget of this scheduled run spent lanes:app-openregister

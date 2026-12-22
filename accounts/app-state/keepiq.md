@@ -498,3 +498,8 @@
 ## 2026-12-22T16:00:18Z cb-4 (sonnet, app-keepiq)
 - Goal 4: keepiq#2391 (feature/refactor-keepiq-cb4-1222 -> feature/refactoring, non-draft, from refactoring head): FederatedShareController::create split via createShare; 135 federated tests green, phpcs clean, mutant killed. Left: SecretService::__construct, FolderController::update/create, SecretController::index/assertCreatable, ApplicationController::create (43 NLOC), KeyGeneratorService split.
 - 2026-12-22T16:00:18Z cb-4 run-end 17m reason:other: one unit done; budget-friendly stop lanes:app-keepiq
+
+## 2026-12-22T17:31:17Z cc-6 (sonnet, app-keepiq)
+- Goal 1: nothing CONFLICTING; promotion #2360 still blocked.
+- Goal 4: keepiq#2392 (feature/refactor-keepiq-cc6-1222 -> feature/refactoring, non-draft, from cb4 head): ApplicationController::create 43 -> ~25 NLOC via anonymousRefusal; also added missing @openapi-status 201 on FederatedShareController::create (OpenApiGenerationTest was red on the cb4 base). tests/Unit 7308 OK, mutant killed. Left: SecretService::__construct, FolderController::update/create, SecretController::index/assertCreatable, KeyGeneratorService split.
+- TRAP: a helper that mentions Http::STATUS_* needs the status in the caller's @openapi-status tag; my python docblock replace hit the wrong method first, check line numbers.
