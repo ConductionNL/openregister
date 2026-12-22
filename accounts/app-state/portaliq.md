@@ -604,3 +604,8 @@
 
 ## 2026-12-22T01:02:15Z cc-3 (sonnet), app-portaliq short pass
 - Conflict pass: merged feature/test-coverage into #4893 (spec.md, kept base wording; clean now) and main into #4829 (PortalOverview collectionKeys keeps nextStep 'more' wording plus HeadLink keys; register descriptions from main; check:specs green). Main f7983964 no failed check-runs. Gate 19 on #4829 head: 709 scenarios uncovered (mostly render/Playwright). Goals 3 and 4 not started.
+
+## 2026-12-22T01:06:20Z cb-3 (sonnet, app-portaliq) short pass
+- Main f7983964: no failed check-runs. Non-draft dirty PRs: only promotions #4845/#4846/#4847 (coordinator) and #4843/#4756 (already WITHDRAWN). Nothing to unblock.
+- Goal 4 probe (feature/refactoring): lizard NLOC>40 php units: PlainPublicationSearch::build 68, PortalObjectWriter::updateObject 53 (7 params), DestinationIntake::submit 55, PlainPageRenderer::render 49, PortalShell::project 47. Tried splitting PortalShell::project (a 42-key data array) into 5 slice methods: PortalShell tests 432 green, but phpmd TooManyMethods 27 > 25, so reverted. A data assembler like this wants its key groups moved to a SECOND class, not more methods on PortalShell.
+- TIP: after bash ~/st/bin/composer-cloud.sh ., vendor/bin/phpunit -c phpunit.xml tests/Unit/Service/Cms runs in under a second (432 tests).

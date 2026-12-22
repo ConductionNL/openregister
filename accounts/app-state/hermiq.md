@@ -425,3 +425,11 @@
   - Left on purpose (auth, gates): EvalRunController::run, ToolCatalogView::catalogEntry, FlowAgentRunService::dispatch, LlmSettingsController::refusalFor, AgentVersionController::publishBuild.
   - #2521 also shows psalm/phpstan/eslint/composer/lint-check red: not looked at this run.
   - Next candidates: SkillMergeService::proposeMerges, Engine.php:445, ContextRetrievalHandler:510, McpRunController:593.
+
+## 2026-12-22T01:07:34Z cc-4 (sonnet) app-hermiq
+- hermiq#2534 (feature/fix-phpmd-hermiq-cc4-1222 -> feature/refactoring, non-draft): the 3 remaining phpmd findings gone (AnswerCacheService -> AgentEntryIds, OpenAiResponsesLoop -> ResponsesAnswerText, SkillLearningsPromotionService -> LearningsCandidateSorter), 3 new unit tests, stale psalm baseline entries removed (incl. ComplianceService shapeIncidentForFactsheet). phpmd lib 0, phpcs lib 0 errors.
+- Sandbox: psalm lists ~60 UnusedMethod on private methods not in baseline (named-arg false positives, also on base); full phpunit-unit has 3 errors + 1 failure that are sandbox-only. phpstan 4 errors in BackupFiles/KnowledgeBaseScopeResolver/ReadableTextExtractor/TalkBotInvokeListener not looked at (pre-existing on feature/refactoring).
+- Next: promotion #2521 should go phpmd-green after #2534; then the 4 phpstan errors above.
+- 2026-12-22T01:11:54Z cc-4: hermiq#2534 head 63dc307 also clears feature/refactoring's phpstan (4 real errors fixed in code: TalkBotInvokeListener method_exists guard rejoined to the call, BackupFiles File-typed loop, KnowledgeBaseScopeResolver by-ref doc, ReadableTextExtractor body loop) and psalm (set-baseline: ~60 private-method UnusedMethod entries from the earlier splits, stale entries dropped). Local: phpstan 0, psalm 0, phpmd 0, phpcs 0 errors. Still red on feature/refactoring and NOT looked at: lint-check (eslint, 76 warnings, exit 2, probably a max-warnings ratchet), Vue Quality (eslint), Security (composer: packagist timeout, retry only), Quality Report.
+- 2026-12-22T01:11:54Z cc-4 run-end 11m reason:other: hermiq phpmd/phpstan/psalm cleared in one PR, eslint reds left for next owner lanes:app-hermiq,app-planninq
+- 2026-12-22T01:18:38Z cc-4: TRAP stale pdepend cache (rm -rf ~/.cache/pdepend before trusting phpmd); re-verified hermiq phpmd lib 0 findings on #2534 with a fresh cache.

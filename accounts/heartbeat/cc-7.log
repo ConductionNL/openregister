@@ -90,3 +90,6 @@
 - 2026-12-22T00:06:41Z cc-7 run-end 44m reason:goal-done-at-45m (two classes shipped on #16491; next class would overrun the lease) lanes:or-phpmd-size
 2026-12-22T00:22:49Z cc-7 start
 2026-12-22T00:23:44Z cc-7 end coordinator decided 2, health unchanged
+2026-12-22T01:12:51Z cc-7 end or-phpmd-size TooManyPublicMethods: 1->0 on touched (DeletedController; TMM 39->37), #16491 head 1e5e31e3b
+- 2026-12-22T01:12:51Z cc-7 run-end 51m reason:goal-done-at-45m (coordinator pass + one DeletedController split on #16491; next class would overrun) lanes:coordinator,or-phpmd-size
+2026-12-22T01:21:26Z cc-7 start

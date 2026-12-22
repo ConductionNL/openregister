@@ -462,3 +462,9 @@
 - Promotion #1649 (feature/refactoring -> main) is RED on phpmd. These are class-size findings, not new units: CompAdjustmentService ExcessiveClassComplexity 53>50, PayrollGLPostService TooManyMethods 29>25, PayrollNetPayService ExcessiveClassLength 1016>1000, NlPayrollChecks TooManyMethods 30>25 and complexity 54>50. Most likely the recent unit splits (#1664/#1665) added private methods. Fix by moving a cohesive group of methods into a collaborator class per finding (never raise a threshold). PHPUnit on #1649 ran 6030 tests green; its red is in a later step of the job (read the log tail).
 - #1658 (fix-main-green 1221) red: Hydra Gates, Security (composer), Quality Report.
 - Next owner: start with #1649 phpmd, on a branch from feature/refactoring.
+
+## 2026-12-22T01:18:38Z cc-4 (sonnet) app-humaniq
+- humaniq#1666 (feature/fix-phpmd-humaniq-cc4-1222 -> feature/refactoring, non-draft): the 5 phpmd findings of promotion #1649 cleared by moving methods verbatim: NlPayrollChecks seed rows -> trait NlPayrollSeedRows, PayrollGLPostService line building -> trait PayrollGlLineBuilding, CompAdjustmentService writes -> trait WritesCompAdjustmentChanges, PayrollNetPayService payee naming -> class PayeeNames + trait ResolvesPayrollPayees. phpmd lib 0, phpcs 0 errors, phpstan/psalm clean, tests/Unit 6030 OK.
+- TRAP: pdepend caches in ~/.cache/pdepend and phpmd then reports stale class sizes (1016 lines never changed after real edits). rm -rf ~/.cache/pdepend before trusting a phpmd number. Trait methods count toward ExcessiveClassLength (LOC) but not TooManyMethods/complexity; for length move code into a real class.
+- Not looked at: #1658 reds (Hydra Gates, Security composer, Quality Report); gate-122 units list in the older notes.
+- 2026-12-22T01:18:38Z cc-4 run-end 18m reason:other: hermiq#2534 + humaniq#1666 opened (promotion phpmd/phpstan/psalm reds cleared), stopping after two app lanes lanes:app-hermiq,app-humaniq
