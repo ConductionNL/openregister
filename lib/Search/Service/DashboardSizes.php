@@ -309,7 +309,7 @@ class DashboardSizes {
 
 		return [
 			'id' => $entity->getId(),
-			'title' => $entity->getTitle(),
+			'title' => $entity->__call('getTitle', []),
 		];
 	}//end scopeEntry()
 
