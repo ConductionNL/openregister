@@ -298,3 +298,8 @@ No merges by this lane (rule 3).
 ## iafc-eboekhouden-followups (cb-7, 2026-12-22T14:59:06Z, in progress)
 - integriq #5055 (draft): item 3 (pull page size is a run input: settings.mutationPageLimit = input pageLimit ?? 2000; ledgers/relations keep 2000 because their paginator pageSize is 2000) and item 4 (README: cursor 0 = full backfill; balances return every ledger). Items 1 and 2 still to do on the same branch.
 - (cb-7, 2026-12-22T15:00:55Z, update) integriq #5055: item 2 done too (SourceCallNode::simulate sends a step that is exactly its session-login source's declared logout). Only item 1 (login CallLog row) remains.
+
+## Coordinator, 2026-12-22 about 17:15
+- MERGED openregister #16508, humaniq #1681 (import keeps states, no invented approval, plus the one-off repair) and integriq #5053 (jira-reconcile paged).
+- **tempo-reconcile is not paged yet** (iafc-reconcile-chunked finding: a stored time entry keeps only its hash-derived uuid, so page-and-ask needs the Tempo worklog id stored, or another design). Reopen as lane iafc-tempo-reconcile-paged.
+- integriq #5055 (e-Boekhouden follow-ups): only item 1 (the login CallLog row) remains.
