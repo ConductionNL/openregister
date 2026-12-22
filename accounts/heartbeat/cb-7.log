@@ -130,3 +130,4 @@
 - 2026-12-22T14:49:24Z cb-7 run-end 29m reason:other: second lane advanced to a draft at ~29m, too little left to install humaniq deps and build the repair lanes:iafc-readonly-schema-guard,iafc-import-keeps-states
 2026-12-22T14:49:42Z cb-7 resume iafc-import-keeps-states (previous run-end line was premature: 29m)
 2026-12-22T14:57:31Z cb-7 end iafc-import-keeps-states humaniq#1681 complete (repair added), OR#16508 updated, both READY
+2026-12-22T14:57:58Z cb-7 start iafc-eboekhouden-followups
