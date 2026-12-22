@@ -38,19 +38,18 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\CredentialBrokerCalls;
 use OCA\OpenRegister\Controller\Support\CredentialControllerServices;
-use OCA\OpenRegister\Controller\Support\CredentialCreation;
-use OCA\OpenRegister\Controller\Support\CredentialUpdateWrite;
+use OCA\OpenRegister\Controller\Support\CredentialDataWrites;
 use OCA\OpenRegister\Controller\Support\CredentialDeletion;
 use OCA\OpenRegister\Controller\Support\CredentialListing;
+use OCA\OpenRegister\Controller\Support\CredentialMints;
 use OCA\OpenRegister\Controller\Support\CredentialShareRequest;
 use OCA\OpenRegister\Controller\Support\CredentialProviderListings;
 use OCA\OpenRegister\Controller\Support\CredentialsSharedWithCaller;
-use OCA\OpenRegister\Controller\Support\CredentialUpdateTarget;
+use OCA\OpenRegister\Controller\Support\CredentialUpdates;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
-use OCA\OpenRegister\Service\Credential\CredentialUpdateRequests;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriverInterface;
 use OCA\OpenRegister\Service\WriteCause;
@@ -104,20 +103,6 @@ class CredentialController extends Controller {
 	private readonly CredentialControllerServices $services;
 
 	/**
-	 * Creating a credential, over this request.
-	 *
-	 * @var CredentialCreation
-	 */
-	private readonly CredentialCreation $creation;
-
-	/**
-	 * Writing credential updates and share lists to their row.
-	 *
-	 * @var CredentialUpdateWrite
-	 */
-	private readonly CredentialUpdateWrite $updateWrite;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request Current request.
@@ -132,8 +117,6 @@ class CredentialController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
 		$this->objectService = $services->vault->objectService;
-		$this->creation = new CredentialCreation(services: $services, request: $request);
-		$this->updateWrite = new CredentialUpdateWrite(services: $services);
 	}//end __construct()
 
 	/**
@@ -154,7 +137,7 @@ class CredentialController extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->requestedScope() === self::SCOPE_ORGANISATION) {
+		if ($this->mints()->requestedScope() === self::SCOPE_ORGANISATION) {
 			return $this->listing()->indexOrganisation(uid: $uid);
 		}
 
@@ -216,19 +199,7 @@ class CredentialController extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$mint = $this->creation->requested(scope: $this->requestedScope());
-		if ($mint === null) {
-			return new JSONResponse(['message' => 'Invalid credential request'], Http::STATUS_BAD_REQUEST);
-		}
-
-		// Organisation scope: resolve + admin-gate the owning organisation (D4). This is a
-		// request/authz concern and stays here; the broker is handed the resolved value.
-		$organisation = $this->creation->organisationFor(scope: $mint['scope'], uid: $uid);
-		if ($organisation instanceof JSONResponse) {
-			return $organisation;
-		}
-
-		return $this->creation->mint(mint: array_merge($mint, ['owner' => $uid, 'organisation' => $organisation]));
+		return $this->mints()->mintFor(uid: $uid);
 	}//end create()
 
 	/**
@@ -240,8 +211,6 @@ class CredentialController extends Controller {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) CredentialUpdateRequests is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	#[NoAdminRequired]
 	public function update(string $id): JSONResponse {
@@ -250,24 +219,7 @@ class CredentialController extends Controller {
 			return $existing;
 		}
 
-		// Raw property bag (no `@self` envelope / `id`) — the update carries only
-		// metadata, never a secret (there is none in the object).
-		// The write goes to the row the guard checked, by its uuid, not by the identifier as sent.
-		$stored = $existing->getObject();
-		$update = CredentialUpdateRequests::fromRequest(request: $this->request);
-		$data   = $this->updateWrite->acceptedUpdate(update: $update, stored: $stored);
-		if ($data === null) {
-			return new JSONResponse(['message' => 'Invalid credential request'], Http::STATUS_BAD_REQUEST);
-		}
-
-		$target = new CredentialUpdateTarget(
-			id: $id,
-			uuid: (string) $existing->getUuid(),
-			scope: $this->scopeOf(data: $stored),
-			rotated: $update->rotatedSecret()
-		);
-
-		return $this->updateWrite->rotateAndSave(data: $data, target: $target);
+		return $this->updates()->update(existing: $existing, id: $id);
 	}//end update()
 
 	/**
@@ -329,39 +281,8 @@ class CredentialController extends Controller {
 			return $valid;
 		}
 
-		return $this->saveShares(existing: $existing, sharedWith: $valid);
+		return $this->dataWrites()->saveShares(existing: $existing, sharedWith: $valid);
 	}//end updateShares()
-
-	/**
-	 * Store the share list on the credential, with its derived principal lists recomputed.
-	 *
-	 * @param ObjectEntity                     $existing   The credential the guard checked.
-	 * @param array<int, array<string, mixed>> $sharedWith The validated share entries.
-	 *
-	 * @return JSONResponse The stored share list, or the static 500.
-	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-a-brokered-credential-carries-a-principal-share-list
-	 */
-	private function saveShares(ObjectEntity $existing, array $sharedWith): JSONResponse {
-		$data = $existing->getObject();
-		$data[SharePrincipalDeriverInterface::PROP_SHARED_WITH] = $sharedWith;
-		$data = $this->services->tokens->shareDeriver->apply(object: $data);
-
-		try {
-			$saved = $this->updateWrite->saveCredentialData(data: $data, uuid: (string) $existing->getUuid());
-		} catch (Throwable $e) {
-			return new JSONResponse(['message' => 'Unable to update shares'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-
-		$savedData = $saved->getObject();
-
-		return new JSONResponse(
-			$this->shareRequest()->sharePayload(
-				sharedWith: ($savedData[SharePrincipalDeriverInterface::PROP_SHARED_WITH] ?? []),
-				data: $savedData
-			)
-		);
-	}//end saveShares()
 
 	/**
 	 * GET /api/credentials/shared-with-me — credentials shared with the caller.
@@ -655,25 +576,6 @@ class CredentialController extends Controller {
 	}//end refuseOrganisationManagement()
 
 	/**
-	 * Resolve the requested scope from the request (body `scope` / query `scope`).
-	 *
-	 * Anything other than `organisation` (including absent) resolves to `personal`
-	 * so the personal path is the safe default (design D1/D5).
-	 *
-	 * @return string The requested scope (`personal`|`organisation`).
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function requestedScope(): string {
-		$scope = strtolower(trim((string)$this->request->getParam('scope', self::SCOPE_PERSONAL)));
-		if ($scope === self::SCOPE_ORGANISATION) {
-			return self::SCOPE_ORGANISATION;
-		}
-
-		return self::SCOPE_PERSONAL;
-	}//end requestedScope()
-
-	/**
 	 * Resolve a stored credential's scope from its property bag (absent ⇒ personal).
 	 *
 	 * @param array<string, mixed> $data The credential's property bag.
@@ -689,6 +591,39 @@ class CredentialController extends Controller {
 
 		return self::SCOPE_PERSONAL;
 	}//end scopeOf()
+
+	/**
+	 * The create-request helpers bound to this request.
+	 *
+	 * @return CredentialMints The helpers.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function mints(): CredentialMints {
+		return new CredentialMints(services: $this->services, request: $this->request);
+	}//end mints()
+
+	/**
+	 * The credential row and share-list write helpers bound to this request.
+	 *
+	 * @return CredentialDataWrites The helpers.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function dataWrites(): CredentialDataWrites {
+		return new CredentialDataWrites(services: $this->services, request: $this->request);
+	}//end dataWrites()
+
+	/**
+	 * The update helpers bound to this request.
+	 *
+	 * @return CredentialUpdates The helpers.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function updates(): CredentialUpdates {
+		return new CredentialUpdates(services: $this->services, request: $this->request);
+	}//end updates()
 
 	/**
 	 * The broker-call helpers bound to this request.
@@ -733,4 +668,5 @@ class CredentialController extends Controller {
 	private function listing(): CredentialListing {
 		return new CredentialListing(services: $this->services, request: $this->request);
 	}//end listing()
+
 }//end class

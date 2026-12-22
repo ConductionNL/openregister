@@ -1,33 +1,100 @@
 <?php
 
 /**
- * EmlAttachmentFilename: the leaf filename of an EML attachment.
+ *  * EmlAttachmentReader — builds the attachments of a parsed message.
  *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Service
- * @package  OCA\OpenRegister\Files\Service\TextExtraction
+ * @package  OCA\OpenRegister\Service\TextExtraction
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @link https://www.OpenRegister.app
+ * @link https://OpenRegister.app
  *
  * @spec openspec/specs/text-extraction-eml/spec.md
+ * @spec openspec/specs/text-extraction-eml/spec.md#requirement-extracteml-and-parseemlstructured-must-not-log-pii-adr-005
+ * @spec openspec/specs/text-extraction-eml/spec.md#requirement-non-utf-8-body-parts-must-be-transcoded-to-utf-8-on-a-best-effort-basis
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\TextExtraction;
 
+use Closure;
+use ZBateson\MailMimeParser\IMessage;
+
 /**
- * Resolves and sanitises the filename of one EML attachment part.
+ * Walks attachment parts and builds {@see EmlAttachment} objects for {@see EmlParser}.
+ *
+ * A nested `message/rfc822` part is parsed through the closure the parser
+ * passes in, so the reader holds no parser or logger.
  *
  * @spec openspec/specs/text-extraction-eml/spec.md
  */
-final class EmlAttachmentFilename {
+final class EmlAttachmentReader {
+	/**
+	 * Constructor.
+	 *
+	 * @param Closure $nestedParse Reads nested EML bytes: fn(string $bytes, int $depth): ?EmlStructure.
+	 */
+	public function __construct(
+		private readonly Closure $nestedParse,
+	) {
+	}//end __construct()
+
+	/**
+	 * Walk attachment parts and build `EmlAttachment` objects.
+	 *
+	 * @param IMessage $message Parsed message.
+	 * @param int $depth Current recursion depth (root = 0).
+	 *
+	 * @return array<int, EmlAttachment>
+	 *
+	 * @spec openspec/specs/text-extraction-eml/spec.md#requirement-extracteml-and-parseemlstructured-must-not-log-pii-adr-005
+	 */
+	public function read(IMessage $message, int $depth): array {
+		$result = [];
+		$position = 0;
+		foreach ($message->getAllAttachmentParts() as $part) {
+			$position++;
+			$result[] = $this->buildAttachment(
+				attachment: new EmlAttachmentPart(part: $part, position: $position, depth: $depth)
+			);
+		}
+
+		return $result;
+	}//end read()
+
+	/**
+	 * Build a single `EmlAttachment` from a MIME part.
+	 *
+	 * @param EmlAttachmentPart $attachment The part, its position and the current recursion depth.
+	 *
+	 * @return EmlAttachment
+	 *
+	 * @spec openspec/specs/text-extraction-eml/spec.md#requirement-extracteml-and-parseemlstructured-must-not-log-pii-adr-005
+	 */
+	private function buildAttachment(EmlAttachmentPart $attachment): EmlAttachment {
+		$mimeType = (string)($attachment->part->getContentType(default: 'application/octet-stream') ?? 'application/octet-stream');
+		$filename = $this->resolveFilename(attachment: $attachment);
+		$bytes = (string)($attachment->part->getContent() ?? '');
+		$nestedEml = null;
+		if (strtolower(string: $mimeType) === 'message/rfc822') {
+			$nestedEml = ($this->nestedParse)($bytes, $attachment->depth);
+		}
+
+		return new EmlAttachment(
+			file: new EmlAttachmentFile(filename: $filename, mimeType: $mimeType, content: $bytes),
+			isInline: strtolower(string: (string)$attachment->part->getContentDisposition(default: 'attachment')) === 'inline',
+			contentId: $this->stripAngleBrackets(raw: $attachment->part->getContentId()),
+			nestedEml: $nestedEml
+		);
+	}//end buildAttachment()
+
 	/**
 	 * Filename resolution: Content-Disposition `filename` → Content-Type
 	 * `name` → generated `attachment-<position>`.
@@ -43,17 +110,15 @@ final class EmlAttachmentFilename {
 	 * @param EmlAttachmentPart $attachment Source part and its 1-indexed multipart position.
 	 *
 	 * @return string Always non-empty, always free of path components.
-	 *
-	 * @spec openspec/specs/text-extraction-eml/spec.md
 	 */
-	public function of(EmlAttachmentPart $attachment): string {
+	private function resolveFilename(EmlAttachmentPart $attachment): string {
 		$sanitised = $this->sanitiseFilename(raw: ($this->rawFilename(attachment: $attachment) ?? ''));
 		if ($sanitised === '') {
 			return 'attachment-' . $attachment->position;
 		}
 
 		return $sanitised;
-	}//end of()
+	}//end resolveFilename()
 
 	/**
 	 * The sender's filename: Content-Disposition `filename`, else Content-Type `name`.
@@ -94,11 +159,11 @@ final class EmlAttachmentFilename {
 	 * @return string|null
 	 */
 	private function nonEmptyString(?string $value): ?string {
-		if ((string) $value === '') {
-			return null;
+		if ($value !== null && $value !== '') {
+			return $value;
 		}
 
-		return $value;
+		return null;
 	}//end nonEmptyString()
 
 	/**
@@ -130,4 +195,24 @@ final class EmlAttachmentFilename {
 
 		return $leaf;
 	}//end sanitiseFilename()
+
+	/**
+	 * Strip surrounding angle brackets from a Content-ID value.
+	 *
+	 * @param string|null $raw Raw header value.
+	 *
+	 * @return string|null
+	 */
+	private function stripAngleBrackets(?string $raw): ?string {
+		if ($raw === null) {
+			return null;
+		}
+
+		$trimmed = trim(string: $raw, characters: " \t\n\r\0\x0B<>");
+		if ($trimmed === '') {
+			return null;
+		}
+
+		return $trimmed;
+	}//end stripAngleBrackets()
 }//end class

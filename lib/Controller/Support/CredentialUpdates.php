@@ -1,10 +1,7 @@
 <?php
 
 /**
- * CredentialUpdateWrite — writing a credential update
- *
- * Backs `PUT /api/credentials/{id}` and the share save: the update accepted or refused, the
- * secret rotated before the metadata, the row saved by its uuid.
+ * CredentialUpdates: the update and share-save half of the credential controller.
  *
  * @category Controller
  * @package  OCA\OpenRegister\Controller\Support
@@ -17,8 +14,6 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @link https://conduction.nl
- *
- * @spec openspec/specs/credential-broker/spec.md
  */
 
 declare(strict_types=1);
@@ -26,31 +21,65 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialUpdateRequestInterface;
+use OCA\OpenRegister\Service\Credential\CredentialUpdateRequests;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IRequest;
 use Throwable;
 
 /**
- * Writes credential updates for the credential controller.
+ * Applies an update to a checked credential row, rotates its secret and saves the metadata and share list.
  *
  * @spec openspec/specs/credential-broker/spec.md
  */
-final class CredentialUpdateWrite {
+final class CredentialUpdates {
 	/**
 	 * Constructor.
 	 *
 	 * @param CredentialControllerServices $services The credential controller services.
+	 * @param IRequest                     $request  The current request.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly CredentialControllerServices $services,
+		private readonly IRequest $request,
 	) {
 	}//end __construct()
+
+	/**
+	 * Apply the update request to a credential the guard checked, rotating its secret when it carries one.
+	 *
+	 * @param ObjectEntity $existing The credential the management guard checked.
+	 * @param string       $id       The credential identifier as the route named it.
+	 *
+	 * @return JSONResponse The updated credential metadata, or a static error.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CredentialUpdateRequests is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	public function update(ObjectEntity $existing, string $id): JSONResponse {
+		// Raw property bag (no `@self` envelope / `id`): the update carries only
+		// metadata, never a secret. The write goes to the row the guard checked, by its uuid.
+		$stored = $existing->getObject();
+		$update = CredentialUpdateRequests::fromRequest(request: $this->request);
+		$data   = $this->acceptedUpdate(update: $update, stored: $stored);
+		if ($data === null) {
+			return new JSONResponse(['message' => 'Invalid credential request'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$scope = 'personal';
+		if ((string) ($stored['scope'] ?? 'personal') === 'organisation') {
+			$scope = 'organisation';
+		}
+
+		$target = new CredentialUpdateTarget(id: $id, uuid: (string) $existing->getUuid(), scope: $scope, rotated: $update->rotatedSecret());
+
+		return $this->rotateAndSave(data: $data, target: $target);
+	}//end update()
 
 	/**
 	 * Rotate the secret when the update carries one, then save the metadata.
@@ -62,7 +91,7 @@ final class CredentialUpdateWrite {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	public function rotateAndSave(array $data, CredentialUpdateTarget $target): JSONResponse {
+	private function rotateAndSave(array $data, CredentialUpdateTarget $target): JSONResponse {
 		$refusal = $this->rotateSecret(target: $target);
 		if ($refusal !== null) {
 			return $refusal;
@@ -85,7 +114,7 @@ final class CredentialUpdateWrite {
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
 	 */
-	public function acceptedUpdate(CredentialUpdateRequestInterface $update, array $stored): ?array {
+	private function acceptedUpdate(CredentialUpdateRequestInterface $update, array $stored): ?array {
 		$data = $update->applyTo(data: $stored);
 		if ($this->isInvalidUpdate(update: $update, data: $data) === true
 			|| (new CredentialProviderAdmission(services: $this->services))->widensDeclaredProvider(before: $stored, after: $data) === true
@@ -157,7 +186,7 @@ final class CredentialUpdateWrite {
 	 */
 	private function saveUpdate(array $data, CredentialUpdateTarget $target): JSONResponse {
 		try {
-			$saved = $this->saveCredentialData(data: $data, uuid: $target->uuid);
+			$saved = (new CredentialDataWrites(services: $this->services, request: $this->request))->saveCredentialData(data: $data, uuid: $target->uuid);
 		} catch (Throwable $e) {
 			$this->services->session->logger->error(
 				'[CredentialController] could not save a credential update: ' . $e::class,
@@ -190,25 +219,4 @@ final class CredentialUpdateWrite {
 		return 'Unable to update credential';
 	}//end failedUpdateMessage()
 
-	/**
-	 * Save credential data to the credential row with this uuid.
-	 *
-	 * @param array<string, mixed> $data The credential data.
-	 * @param string               $uuid The row's uuid.
-	 *
-	 * @return ObjectEntity The saved credential.
-	 *
-	 * @throws Throwable When the save fails.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	public function saveCredentialData(array $data, string $uuid): ObjectEntity {
-		return $this->services->vault->objectService->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
-				uuid: $uuid
-			)
-		);
-	}//end saveCredentialData()
 }//end class

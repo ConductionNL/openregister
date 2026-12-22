@@ -1,10 +1,7 @@
 <?php
 
 /**
- * CredentialCreation — creating a credential
- *
- * Backs `POST /api/credentials`: the request's mint arguments, the gated owning organisation, and
- * the broker mint answered with the credential's metadata (never a secret).
+ * CredentialMints: the create half of the credential controller.
  *
  * @category Controller
  * @package  OCA\OpenRegister\Controller\Support
@@ -17,8 +14,6 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @link https://conduction.nl
- *
- * @spec openspec/specs/credential-broker/spec.md
  */
 
 declare(strict_types=1);
@@ -34,11 +29,25 @@ use OCP\IRequest;
 use Throwable;
 
 /**
- * Creates a credential for the credential controller.
+ * Reads a create request, gates the owning organisation and mints the credential.
  *
  * @spec openspec/specs/credential-broker/spec.md
  */
-final class CredentialCreation {
+final class CredentialMints {
+	/**
+	 * The personal (owner-scoped) credential scope, the default when absent.
+	 *
+	 * @var string
+	 */
+	private const SCOPE_PERSONAL = 'personal';
+
+	/**
+	 * The organisation (membership-scoped) credential scope.
+	 *
+	 * @var string
+	 */
+	private const SCOPE_ORGANISATION = 'organisation';
+
 	/**
 	 * Constructor.
 	 *
@@ -54,23 +63,47 @@ final class CredentialCreation {
 	}//end __construct()
 
 	/**
+	 * Mint a credential for the caller from the create request.
+	 *
+	 * @param string $uid The caller.
+	 *
+	 * @return JSONResponse 201 with the credential metadata, or a static 400 / 403 / 500.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	public function mintFor(string $uid): JSONResponse {
+		$mint = $this->requestedMint();
+		if ($mint === null) {
+			return new JSONResponse(['message' => 'Invalid credential request'], Http::STATUS_BAD_REQUEST);
+		}
+
+		// Organisation scope: resolve + admin-gate the owning organisation (D4). This is a
+		// request/authz concern and stays here; the broker is handed the resolved value.
+		$organisation = $this->organisationFor(scope: $mint['scope'], uid: $uid);
+		if ($organisation instanceof JSONResponse) {
+			return $organisation;
+		}
+
+		return $this->mint(mint: array_merge($mint, ['owner' => $uid, 'organisation' => $organisation]));
+	}//end mintFor()
+
+	/**
 	 * The create request's mint arguments, or null when the request is invalid.
 	 *
 	 * Invalid is a blank name or a provider that is neither reviewed nor an admitted
 	 * app-declared one.
-	 *
-	 * @param string $scope The requested scope, already normalised.
 	 *
 	 * @return array<string, mixed>|null `{name, provider, allowedApps, secret, scope}`, or null.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
 	 */
-	public function requested(string $scope): ?array {
+	private function requestedMint(): ?array {
 		$name = trim((string)$this->request->getParam('name', ''));
 		$provider = (string)$this->request->getParam('provider', '');
 		$secret = $this->requestedSecret();
 		$allowed = (new CredentialRequestValues())->allowedApps(value: $this->request->getParam('allowedApps', []));
+		$scope = $this->requestedScope();
 
 		$allowed = (new CredentialProviderAdmission(services: $this->services))->usableAllowedApps(provider: $provider, allowed: $allowed);
 		if ($name === '' || $allowed === null) {
@@ -78,7 +111,7 @@ final class CredentialCreation {
 		}
 
 		return ['name' => $name, 'provider' => $provider, 'allowedApps' => $allowed, 'secret' => $secret, 'scope' => $scope];
-	}//end requested()
+	}//end requestedMint()
 
 	/**
 	 * The secret a create request carries, or null when it carries no string.
@@ -106,8 +139,8 @@ final class CredentialCreation {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	public function organisationFor(string $scope, string $uid): string|null|JSONResponse {
-		if ($scope !== 'organisation') {
+	private function organisationFor(string $scope, string $uid): string|null|JSONResponse {
+		if ($scope !== self::SCOPE_ORGANISATION) {
 			return null;
 		}
 
@@ -123,7 +156,7 @@ final class CredentialCreation {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	public function mint(array $mint): JSONResponse {
+	private function mint(array $mint): JSONResponse {
 		try {
 			// The single mint path (metadata object + vault secret) lives in the broker so
 			// an in-process caller can mint identically without an HTTP session.
@@ -179,4 +212,23 @@ final class CredentialCreation {
 			organisation: $mint['organisation']
 		);
 	}//end mintOptions()
+
+	/**
+	 * Resolve the requested scope from the request (body `scope` / query `scope`).
+	 *
+	 * Anything other than `organisation` (including absent) resolves to `personal`
+	 * so the personal path is the safe default (design D1/D5).
+	 *
+	 * @return string The requested scope (`personal`|`organisation`).
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	public function requestedScope(): string {
+		$scope = strtolower(trim((string)$this->request->getParam('scope', self::SCOPE_PERSONAL)));
+		if ($scope === self::SCOPE_ORGANISATION) {
+			return self::SCOPE_ORGANISATION;
+		}
+
+		return self::SCOPE_PERSONAL;
+	}//end requestedScope()
 }//end class
