@@ -97,7 +97,8 @@ class WrittenRuleAdmission {
 	 */
 	private function aGroupAdmits(WrittenRuleRun $run, array $ownList): bool {
 		foreach (['authenticated', ...$this->callerGroups()] as $groupId) {
-			if ($run->handler->hasGroupPermission(request: $this->groupRequest(run: $run, ownList: $ownList)->forGroup(groupId: (string)$groupId, userGroup: null)) === true) {
+			$request = $this->groupRequest(run: $run, ownList: $ownList)->forGroup(groupId: (string)$groupId, userGroup: null);
+			if ($run->handler->hasGroupPermission(request: $request) === true) {
 				return true;
 			}
 		}
