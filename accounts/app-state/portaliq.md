@@ -639,3 +639,4 @@
 
 ## 2026-12-22T12:48:53Z cc-2 (sonnet), app-portaliq goal 4
 - Main 1d102d07 no failed check-runs. portaliq#4914 (feature/sig-portaliq-cc2-1222 -> feature/refactoring, non-draft): ContributionController::createFrom 42 -> 38 NLOC (checkedBody, failedCreate). Controller unit 1664 green, phpcs/phpmd clean, mutant killed. Left (NLOC>40): ContributionController::message 46, WaitingAccountInvitation::redeemLocked 48, WaitingAccountClaim::claim 46, PortalSessionService::issueSession 48. Vendor cached ~/w/vendor-portaliq-e84e929f2042.
+- 2026-12-22T12:50:13Z cc-2 addendum: #4914 also holds ContributionController::message 46 -> 33 NLOC (inboxRow) with a new test testMessageReadCarriesTheCollectionsOwnNarrowing (a via/filter mutant survived until then), and WaitingAccountInvitation::redeemLocked 48 -> 40 (recordTakeover, mutant killed). Left NLOC>40: WaitingAccountClaim::claim 46, PortalSessionService::issueSession 48.
