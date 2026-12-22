@@ -1556,6 +1556,8 @@ components:
       - ".*/lib/Service/Rbac/BreakGlassRuntime[.]php"
       - ".*/lib/Service/Rbac/BreakGlassService[.]php"
       - ".*/lib/Service/Rbac/BreakGlassTake[.]php"
+      - ".*/lib/Service/Rbac/BreakGlassTakeReads[.]php"
+      - ".*/lib/Service/Rbac/BreakGlassTakeSteps[.]php"
       - ".*/lib/Service/Rbac/CallerContext[.]php"
       - ".*/lib/Service/Rbac/ChildrenRead[.]php"
       - ".*/lib/Service/Rbac/ClaimReach[.]php"

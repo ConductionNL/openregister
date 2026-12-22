@@ -3080,6 +3080,10 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/BreakGlassTake[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/BreakGlassTakeReads[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/BreakGlassTakeSteps[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/CallerContext[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/ChildrenRead[.]php$'
