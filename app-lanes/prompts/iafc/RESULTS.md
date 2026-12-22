@@ -197,6 +197,7 @@ No merges by this lane (rule 3).
   3. adoptAuthor and attributeNote should update the record's author too.
 - iafc-iq-sync-fixes (ag-7, 2026-12-22T06:42:27Z): integriq#5021 was merged at 06:30:55Z with only its listener commit (item 18 iq half), BEFORE openregister#16661: until #16661 merges, the listener's getFailedWrites() call errors inside its try, is logged, and no cursor is settled (safe). #16661 had a modularity-baseline conflict: main merged in, baseline regenerated, mergeable. Items 21 and 29 reopened as integriq#5023 (non-draft, on main).
 - iafc-or-hygiene F12 (cb-7, 2026-12-22T06:42:49Z): openregister#16664 (feature/object-follow-dry-run, non-draft): ObjectFollowNode implements IFlowWriteSimulation (same checks as a run, no restoreFollow; _write followed->created, present->unchanged, refused->skipped with reason); object-note already simulated (REQ-SYN-011), so F12 is complete with this PR. openspec flow-follow-dry-run. Flow 4,512 OK; phpcs/phpmd/phpstan/psalm clean; ratchet + modularity pass. Open in the lane: A3 (finding 44 QUESTION), B 35/36/38-41, 45 editor half, C F3, F.
+- iafc-iq-sync-fixes (ag-7, 2026-12-22T06:44:24Z): openregister#16661 MERGED; integriq main's cursor listener now has its failed-write count. Open: integriq#5023, item 19.
 
 ## Coordinator, 2026-12-22 about 09:10
 - MERGED openregister #16661 (failed writes hold the cursor; a lane merged main into it first). Both halves are in now (integriq #5021 + #5022 guard).
