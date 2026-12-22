@@ -466,3 +466,6 @@
 ## 2026-12-22T08:54:26Z ag-4 (sonnet), app-shillinq
 - shillinq#4115 (feature/refactor-shillinq-ccn-ag4-1222 -> feature/refactoring, non-draft): 11 units CCN 6-9 to 5 or less in 9 files. Unit tests of touched classes pass, phpcs and psalm clean.
 - Composer works with the composer-local --prefer-source route (WORKER.md); pip install lizard. Next: more units from lizard -l php lib -C 5 -w (about 760 left; CCN 9 list starts with OpenItemClearingService::unclearedLines, PayoutMatchingService::find, CounterSaleService::invoiceLine).
+
+## 2026-12-22T09:23:08Z cb-5 (sonnet), app-shillinq goal 4
+- shillinq#4116 (feature/refactor-shillinq-ccn-cb5-1222 -> feature/refactoring, non-draft): transitionFor, rowOf, concepts, find split to CCN<=5; 21 test files green, phpcs clean. Left CCN 9 (not in #4115/#4116): OpenItemClearingService::unclearedLines, ChartTemplateService::apply, CounterSaleService::invoiceLine, CbcrCheckRunner::girRecords, SuggestedMappingConfirmation::confirm. Phpunit: vendor/bin/phpunit -c phpunit-unit.xml --no-coverage <file> works after composer-local route (~8 min).
