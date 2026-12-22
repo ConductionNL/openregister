@@ -112,6 +112,11 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
     - Bring it to #4995 with a test, and document the 1,000-per-query behaviour.
     - **General rule:** a read capped by maxPages must not advance the cursor, and repeated capped runs then re-read the same pages. Prefer complete windowed reads.
 
+29. **The real Jira run** (WP7's package fixes on `wp7/integration-iq`):
+    - `6e5c1c4b2`: keep lists never hold readOnly properties except the frozen `identifier`. Removed: 69 from case-write, 9 from lead-write, 3 from ticket-write.
+    - `jira-issue-to-case` sends `resultType` when an issue is done (dossiq's closing input). It reaches dossiq only once iafc-wp1a-sync-run ships object-write `inputs`: move `resultType` into `inputs` then.
+    - Bring both to #4995.
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
