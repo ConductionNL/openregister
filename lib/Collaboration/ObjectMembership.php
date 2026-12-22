@@ -205,7 +205,11 @@ class ObjectMembership {
 			return self::UNCHANGED;
 		}
 
-		if ($this->collections->change(collection: $collection, resourceId: $resourceId, adding: $adding) === false) {
+		$changed = match ($adding) {
+			true => $this->collections->add(collection: $collection, resourceId: $resourceId),
+			false => $this->collections->remove(collection: $collection, resourceId: $resourceId),
+		};
+		if ($changed === false) {
 			return self::UNCHANGED;
 		}
 

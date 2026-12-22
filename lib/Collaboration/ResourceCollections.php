@@ -68,31 +68,43 @@ class ResourceCollections {
 	}//end collectionFor()
 
 	/**
-	 * Add the object's resource to the collection or remove it; false when core refuses.
+	 * Add the object's resource to the collection; false when core refuses (a duplicate add).
 	 *
 	 * @param ICollection $collection The collection.
 	 * @param string      $resourceId The object's resource id.
-	 * @param bool        $adding     True to add, false to remove.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
 	 */
-	public function change(ICollection $collection, string $resourceId, bool $adding): bool {
-		$resource = $this->manager->createResource(ObjectResourceProvider::TYPE, $resourceId);
+	public function add(ICollection $collection, string $resourceId): bool {
 		try {
-			if ($adding === true) {
-				$collection->addResource($resource);
-			}
-
-			if ($adding === false) {
-				$collection->removeResource($resource);
-			}
+			$collection->addResource($this->manager->createResource(ObjectResourceProvider::TYPE, $resourceId));
 		} catch (ResourceException $e) {
 			// Core refuses a duplicate add; the membership is what was asked for.
 			return false;
 		}
 
 		return true;
-	}//end change()
+	}//end add()
+
+	/**
+	 * Remove the object's resource from the collection; false when core refuses.
+	 *
+	 * @param ICollection $collection The collection.
+	 * @param string      $resourceId The object's resource id.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
+	 */
+	public function remove(ICollection $collection, string $resourceId): bool {
+		try {
+			$collection->removeResource($this->manager->createResource(ObjectResourceProvider::TYPE, $resourceId));
+		} catch (ResourceException $e) {
+			return false;
+		}
+
+		return true;
+	}//end remove()
 }//end class

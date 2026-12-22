@@ -35,8 +35,8 @@ class ResourceCollectionsTest extends TestCase {
 		$collection->expects($this->once())->method('removeResource')->with($resource);
 
 		$collections = new ResourceCollections(manager: $manager);
-		$this->assertTrue($collections->change(collection: $collection, resourceId: 'u1', adding: true));
-		$this->assertTrue($collections->change(collection: $collection, resourceId: 'u1', adding: false));
+		$this->assertTrue($collections->add(collection: $collection, resourceId: 'u1'));
+		$this->assertTrue($collections->remove(collection: $collection, resourceId: 'u1'));
 	}
 
 	public function testARefusedChangeReportsFalse(): void {
@@ -45,6 +45,6 @@ class ResourceCollectionsTest extends TestCase {
 		$collection = $this->createMock(ICollection::class);
 		$collection->method('addResource')->willThrowException(new ResourceException('dup'));
 
-		$this->assertFalse((new ResourceCollections(manager: $manager))->change(collection: $collection, resourceId: 'u1', adding: true));
+		$this->assertFalse((new ResourceCollections(manager: $manager))->add(collection: $collection, resourceId: 'u1'));
 	}
 }
