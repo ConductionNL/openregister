@@ -62,6 +62,8 @@ use ZipArchive;
  * @covers \OCA\OpenRegister\Files\Service\File\PlaceholderText
  * @covers \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure
  * @uses   \OCA\OpenRegister\Files\Service\File\MaskForm
  * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsHandler
  * @uses   \OCA\OpenRegister\Db\EntityRelation

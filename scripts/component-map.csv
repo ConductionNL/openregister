@@ -6648,3 +6648,5 @@ Controller/Support/TimeTrackerLinkActions.php,,Controller,,,,,Integrations
 BackgroundJob/ExampleSetConfigTriggerJob.php,,BackgroundJob,,,,,Configuration
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
+Files/Service/File/Pdf/PdfResidualCheck.php,,Files,,,,,Files
+Files/Service/File/Pdf/PdfStructureMeasure.php,,Files,,,,,Files
