@@ -86,3 +86,5 @@
 2026-12-21T23:03:39Z cc-7 end or-phpmd-size size: 3->0 on touched (AppHostSettingsService EC, FlowEngine TMM, GdprEntitiesController TMM; #16491 0430a6447)
 - 2026-12-21T23:03:39Z cc-7 run-end 41m reason:other: lane or-phpmd-size worked to three pushed milestones on #16491; ~4 min left to 45 was too short for another controller split (every remaining free size class needs 10+ methods moved) lanes:or-phpmd-size
 2026-12-21T23:22:13Z cc-7 start
+2026-12-22T00:06:41Z cc-7 end or-phpmd-size TooManyMethods: 2->0 on touched (SearchTrailController, TaskController; + 1 EC suppression removed), #16491 head c5f58b6b1
+- 2026-12-22T00:06:41Z cc-7 run-end 44m reason:goal-done-at-45m (two classes shipped on #16491; next class would overrun the lease) lanes:or-phpmd-size
