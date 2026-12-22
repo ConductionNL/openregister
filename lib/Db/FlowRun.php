@@ -40,6 +40,7 @@ use JsonSerializable;
 use OCA\OpenRegister\Db\FlowRun\FlowRunFieldTypes;
 use OCA\OpenRegister\Service\Flow\FlowRunMode;
 use OCA\OpenRegister\Service\Flow\FlowRunOutcomeSummary;
+use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -426,6 +427,22 @@ class FlowRun extends Entity implements JsonSerializable {
 	public function isTerminal(): bool {
 		return in_array($this->status, self::TERMINAL, true);
 	}//end isTerminal()
+
+	/**
+	 * How many item writes failed in this run, over every write step (sub-flows included).
+	 *
+	 * A run can complete while some of its writes failed; a consumer that advances
+	 * an incremental cursor on completion must hold it back when this is above zero.
+	 *
+	 * @return integer The number of failed writes.
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
+	 */
+	public function failedWrites(): int {
+		$summary = (new FlowRunOutcomeSummary())->summarize(log: ($this->log ?? []));
+
+		return (int)($summary['outcomes'][FlowWriteOutcomes::FAILED] ?? 0);
+	}//end failedWrites()
 
 	/**
 	 * Whether this run's unresolved subject should fall back to its payload
