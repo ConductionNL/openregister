@@ -110,3 +110,4 @@
 - 2026-12-22T15:11:16Z cc-5 run-end 5m reason:other: fix PR and two SIG units pushed; clock shows only a few minutes used but context-heavy lane notes, ending lanes:app-portaliq
 2026-12-22T16:10:00Z cc-5 start
 2026-12-22T16:10:05Z cc-5 end app-versioniq main green, only dependabot PRs
+- 2026-12-22T16:10:53Z cc-5 run-end 22m reason:other: versioniq done, openregister saturated, portaliq's only open conflict (#4829) is a semantic one needing the owner lanes:app-versioniq,app-portaliq
