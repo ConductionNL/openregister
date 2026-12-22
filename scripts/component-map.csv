@@ -1990,6 +1990,7 @@ Search/Service/DashboardSizes.php,145,Search,Search,Search/Service/DashboardSize
 Search/Service/ExampleSet/ExampleSetViews.php,177,Search,Search,Search/Service/ExampleSet/ExampleSetViews.php,0,152,Configuration
 Search/Service/Geo/GeoFeatureCollectionBuilder.php,157,Search,Search,Search/Service/Geo/GeoFeatureCollectionBuilder.php,0,171,Search
 Search/Service/Geo/GeoFilter.php,83,Search,Search,Search/Service/Geo/GeoFilter.php,0,,Search
+Search/Service/Geo/MapMarkerGeometry.php,42,Search,Search,Search/Service/Geo/MapMarkerGeometry.php,0,,Search
 Search/Service/Geo/GeoFilterApplier.php,56,Search,Search,Search/Service/Geo/GeoFilterApplier.php,0,366,Search
 Search/Service/Geo/GeoFilterParser.php,65,Search,Search,Search/Service/Geo/GeoFilterParser.php,0,339,Search
 Search/Service/Geo/GeoResponseCrs.php,62,Search,Search,Search/Service/Geo/GeoResponseCrs.php,0,,Search
