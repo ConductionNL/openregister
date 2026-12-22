@@ -3909,6 +3909,9 @@ Controller/Support/SyncWatermark.php,38,Controller,Service,Service/Controller/Su
 Controller/Support/TaskCompletionCommand.php,12,Controller,Work,Work/Controller/Support/TaskCompletionCommand.php,0,,Processes
 Controller/Support/TaskInboxQueryReader.php,,Controller,,,,,Processes
 Controller/Support/TaskInboxRequest.php,36,Controller,Work,Work/Controller/Support/TaskInboxRequest.php,0,,Processes
+Controller/Support/TaskInboxAnswers.php,76,Controller,Work,Work/Controller/Support/TaskInboxAnswers.php,0,,Processes
+Controller/Support/TaskInboxCaller.php,36,Controller,Work,Work/Controller/Support/TaskInboxCaller.php,0,,Processes
+Controller/Support/TaskInboxQuery.php,77,Controller,Work,Work/Controller/Support/TaskInboxQuery.php,0,,Processes
 Controller/Support/TaskLeafGuard.php,43,Controller,Work,Work/Controller/Support/TaskLeafGuard.php,0,,Processes
 Controller/Support/TaskNotesControllerServices.php,16,Controller,Work,Work/Controller/Support/TaskNotesControllerServices.php,0,,Processes
 Controller/Support/TermExplanationRequest.php,12,Controller,Work,Work/Controller/Support/TermExplanationRequest.php,0,,Processes
