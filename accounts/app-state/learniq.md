@@ -496,3 +496,10 @@
 
 ## 2026-12-22T05:48:11Z cc-2 (sonnet) app-learniq short check
 - No CONFLICTING PR (3558/3551/3547 clean into feature/performance, 3559 blocked on checks), main CI green (21 Dec 13:44Z). Nothing buildable without a live stack.
+
+## 2026-12-22T07:18:11Z cc-5 (sonnet) app-learniq
+- No CONFLICTING PR (3559, 3521, 3393 mergeable), main CI has no failing check-run. Goals 1 and 4 stay done.
+- STACK RECIPE THAT WORKS (about 8 min): cp -a /opt/nextcloud-35 ~/nextcloud; occ maintenance:install --database sqlite; clone openregister into apps/ (composer install --no-dev, npm ci, npm run build; composer prints a post-install script error, vendor is fine); symlink /home/user/learniq into apps/learniq (npm ci, npm run build 75 s); occ app:enable openregister learniq; PHP_CLI_SERVER_WORKERS=8 php -d pcov.enabled=0 -S localhost:8080 ~/st/bin/php-s-router.php.
+- PLAYWRIGHT: learniq's playwright wants chromium revision 1259 but the sandbox has 1243: mkdir ~/pwb; ln -s /opt/pw-browsers/chromium-1243 ~/pwb/chromium-1259 (same for chromium_headless_shell); run with PLAYWRIGHT_BROWSERS_PATH=~/pwb LEARNIQ_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080 PLAYWRIGHT_BASE_URL=http://localhost:8080 npx playwright test <spec> --trace off --output <own dir>.
+- app-chrome.spec.ts on this stack: 3 passed, 3 failed (footer glyphs, Marketplace, settings foldout; 3.7 min). Not investigated: could be sandbox or real.
+- Next owner: with the stack up, take uncovered spec scenarios (cov measure needs ~/sig-lanes/cov-measure clones, not set up here) and the 3 app-chrome reds.

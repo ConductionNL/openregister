@@ -542,8 +542,8 @@ hours-kpi-1220	1	app-lanes/prompts/hours-kpi-1220.md	LANE=hours-kpi-1220 REPO=hu
 launchpad-board-fill-1220	1	app-lanes/prompts/launchpad-board-fill-1220.md	LANE=launchpad-board-fill-1220 REPO=launchpad	opus
 portal-reload-settings-1220	1	app-lanes/prompts/portal-reload-settings-1220.md	LANE=portal-reload-settings-1220	opus
 portal-seed-1220	2	app-lanes/prompts/portal-seed-1220.md	LANE=portal-seed-1220	opus
-portal-boards-conduction-1220	2	app-lanes/prompts/portal-boards-conduction-1220.md	LANE=portal-boards-conduction-1220	opus
-portal-boards-commonground-1220	2	app-lanes/prompts/portal-boards-commonground-1220.md	LANE=portal-boards-commonground-1220	opus
+portal-boards-conduction-1220	1	app-lanes/prompts/portal-boards-conduction-1220.md	LANE=portal-boards-conduction-1220	opus
+portal-boards-commonground-1220	1	app-lanes/prompts/portal-boards-commonground-1220.md	LANE=portal-boards-commonground-1220	opus
 vng-demo-env	20	app-lanes/prompts/vng-demo-env.md	LANE=vng-demo-env	opus
 portal-demo-seed-fix-1221	1	app-lanes/prompts/portal-demo-seed-fix-1221.md	LANE=portal-demo-seed-fix-1221	opus
 launchpad-widget-put-stale-1221	1	app-lanes/prompts/launchpad-widget-put-stale-1221.md	LANE=launchpad-widget-put-stale-1221	opus
@@ -581,3 +581,16 @@ launchpad-flaky-specs-1222	1	app-lanes/prompts/launchpad-flaky-specs-1222.md	LAN
 iafc-wp1a-followups	0	app-lanes/prompts/iafc-wp1a-followups.md	LANE=iafc-wp1a-followups	opus
 iafc-overlay	1	app-lanes/prompts/iafc-overlay.md	LANE=iafc-overlay	opus
 iafc-ncvue-release	1	app-lanes/prompts/iafc-ncvue-release.md	LANE=iafc-ncvue-release	opus
+or-schema-sources-l1	20	app-lanes/prompts/or-schema-sources-l1.md	LANE=or-schema-sources-l1	opus
+or-schema-sources-l2	20	app-lanes/prompts/or-schema-sources-l2.md	LANE=or-schema-sources-l2	opus
+or-schema-sources-l3	20	app-lanes/prompts/or-schema-sources-l3.md	LANE=or-schema-sources-l3	opus
+or-schema-sources-l4	20	app-lanes/prompts/or-schema-sources-l4.md	LANE=or-schema-sources-l4	opus
+or-schema-sources-l5	20	app-lanes/prompts/or-schema-sources-l5.md	LANE=or-schema-sources-l5	opus
+or-schema-sources-l6	20	app-lanes/prompts/or-schema-sources-l6.md	LANE=or-schema-sources-l6	opus
+or-schema-sources-l7	20	app-lanes/prompts/or-schema-sources-l7.md	LANE=or-schema-sources-l7	opus
+or-schema-sources-l9	20	app-lanes/prompts/or-schema-sources-l9.md	LANE=or-schema-sources-l9	opus
+or-schema-sources-l8	10	app-lanes/prompts/or-schema-sources-l8.md	LANE=or-schema-sources-l8	opus
+perf-l10n-nextcloud-native-1222	2	app-lanes/prompts/perf-l10n-nextcloud-native-1222.md	LANE=perf-l10n-nextcloud-native-1222	opus
+perf-dialogs-alias-1222	2	app-lanes/prompts/perf-dialogs-alias-1222.md	LANE=perf-dialogs-alias-1222	any
+perf-initial-state-rollout-1222	2	app-lanes/prompts/perf-initial-state-rollout-1222.md	LANE=perf-initial-state-rollout-1222	any
+perf-grant-probe-1222	2	app-lanes/prompts/perf-grant-probe-1222.md	LANE=perf-grant-probe-1222	opus

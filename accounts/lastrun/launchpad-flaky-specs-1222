@@ -1,1 +1,1 @@
-2026-12-22T06:23:24Z ag-5 no repro in cloud sandbox: 4 full vitest runs (1 idle, 3 under 2x CPU load) all 5747 pass; no code change made. Needs the laptop/loaded machine to reproduce
+2026-12-22T07:17:57Z cb-4 draft launchpad#4608 warms lazy imports in widgetMiniatures.registry.spec (68/68 on 1 pinned core); no repro in cloud sandbox, full suite under 2-core load did not finish in 15 min so other flaky specs untouched; needs loaded-machine verify
