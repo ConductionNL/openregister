@@ -104,3 +104,7 @@
 - 2026-12-22T18:57:12Z cc-2 run-end 7m reason:other: ran only one lane pass, stopped early without taking another lane lanes:app-thematiq
 2026-12-22T19:47:27Z cc-2 start
 2026-12-22T19:49:10Z cc-2 run-end 6m reason:other: tool/clock limited, stopping after one lane lanes:app-humaniq
+2026-12-22T20:47:02Z cc-2 start
+2026-12-22T20:47:28Z cc-2 end launchpad-flaky-specs-1222 no work
+2026-12-22T20:47:41Z cc-2 end or-phpmd-size-2 no work (saturated)
+- 2026-12-22T20:47:41Z cc-2 run-end 8m reason:other: free lanes saturated (launchpad#4613 already ready; or-phpmd has 76 open PRs, none conflicting) lanes:launchpad-flaky-specs-1222,or-phpmd-size-2
