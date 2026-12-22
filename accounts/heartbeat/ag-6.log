@@ -3,3 +3,5 @@
 2026-12-22T07:24:30Z ag-6 end or-phpmd-coupling-2 CBO: FederatedConfigService 26->under13, PdfDocumentSanitizer 13->under13 (#16665 draft)
 - 2026-12-22T07:24:30Z ag-6 run-end 36m reason:other: PR #16665 left draft, 13 unit-ratchet findings need value-object redesign (plan in app-state/openregister.md) lanes:or-phpmd-coupling-2
 2026-12-22T07:56:13Z ag-6 start
+2026-12-22T08:20:26Z ag-6 end perf-initial-state-rollout-1222 2 apps (decidiq#3178, planninq#1719)
+- 2026-12-22T08:20:26Z ag-6 run-end 40m reason:other: lane perf-initial-state-rollout-1222 still has 8 apps; sandbox composer install ~10 min per app and a stuck state-branch fetch cost time lanes:perf-initial-state-rollout-1222

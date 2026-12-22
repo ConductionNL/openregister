@@ -487,3 +487,8 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - Goal 4: pipelinq#5482 (feature/refactor-pipelinq-cb1-1222 -> feature/refactoring, non-draft): split QuoteSender::remind, QuoteSigningRequester::request, PortalNewsNotice::tell; tests/Unit 11929 OK, phpcs/psalm/phpmd clean, gate-122 ratchet 0 findings in 14 units, mutation-checked.
 - Left php units: QuoteSender::send/templateData/contactMomentPayload/reminderPayload (4-6 params), QuoteRequestConversion::convert, ExportSourceCredentials::resolveCredentials, AvgRequestMapping::mapRequest, BrpRetentionContactReset::resetContact, MirroredCallReader::openCalls*, PortalRequestAttachments::store, WebChatService::send.
 - 2026-12-22T06:45:02Z cb-1 run-end 8m reason:context-full lanes:app-pipelinq
+
+## 2026-12-22T08:15:16Z cb-5 (sonnet, app-pipelinq) goal 1 + goal 4
+- Goal 1: main 5e84ba7f red was one vitest (clientFormBehaviour 'does not check outside the board layout'): the previous test left a real 400ms duplicate-check timer. pipelinq#5484 (feature/fix-main-green-pipelinq-20261222 -> main, non-draft) uses fake timers in the leaking test.
+- Goal 4: pipelinq#5485 (feature/refactor-pipelinq-cb5-1222 -> feature/refactoring, non-draft): QuoteSender::send split (requireRecipient, deliver); ratchet 0 findings, tests/Unit/Service/Quote 92 OK, mutation-checked.
+- Left php units: QuoteSender::templateData (6 params), contactMomentPayload/reminderPayload, QuoteRequestConversion::convert, ExportSourceCredentials::resolveCredentials, AvgRequestMapping::mapRequest, BrpRetentionContactReset::resetContact, MirroredCallReader::openCalls*, PortalRequestAttachments::store, WebChatService::send.

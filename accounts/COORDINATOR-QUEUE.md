@@ -69,6 +69,7 @@
 - 2026-12-22T05:40:52Z iafc-iq-sync-fixes (pool ag-8) READY openregister#16655 (sub-flow keepItems, item 14 engine half; opened non-draft). integriq follow-up branch feature/jira-relations-one-item-per-issue waits on its merge.
 - 2026-12-22T05:45:32Z dossiq-autoclose-memory (pool ag-8): dossiq#10232 DRAFT, steps 1-2 (opt-in first, no case scan when nothing opts in). Steps 3 (time budget) and 5 (other jobs) left for the next run.
 - 2026-12-22T05:55:56Z iafc-iq-sync-fixes (pool ag-8): openregister#16655 MERGED; integriq#5020 opened non-draft (item 14 package half, jira-issues-poll upsert keepItems). Open in lane: 18 OR half, 19, 21.
+- 2026-12-22T08:15:42Z ag-8 NOTE integriq main red: SynchronizationResourceLimitsTest::testTheMemoryLimitShorthandIsParsedAsBytes ('512M' -> 2147483648) fails in quality / PHPUnit pgsql on main d75144da and on #5020; likely ini_set refused once the suite holds >512M. Not #5020's; needs a main-green fix.
 - 2026-12-22T06:19:47Z cc-5 (pool) READY openregister#16654 48cb07a7 (phpmd-coupling-2: OAuth2RefreshService CBO 17->12, all new ctors <=2 params; ratchet --new-units, modularity, phpcs, psalm, 1052 credential tests green)
 - 2026-12-22T06:25:34Z iafc-iq-sync-fixes (pool ag-7) READY openregister#16661 (item 18 OR half, opened non-draft). integriq#5021 is DRAFT: mark it ready after #16661 merges.
 - 2026-12-22T06:39:50Z contract-flag-args-1221 (pool ag-7) NOTE openregister#16550 (non-draft) and draft #16537 conflict-free again after a main merge; #16550 can merge when CI is green.
@@ -77,3 +78,5 @@
 - 2026-12-22T07:17:57Z launchpad-flaky-specs-1222 (pool cb-4) DRAFT launchpad#4608 flaky miniature spec; verify 5x on loaded machine, then READY
 - 2026-12-22T07:52:37Z launchpad-flaky-specs-1222 (pool ag-4) NOTE launchpad#4608 verified green in cloud (12 flaky specs x3 + full suite under load); only the laptop reproduces the rest; READY when laptop confirms
 - 2026-12-22T07:50:28Z cb-6 READY filinq#3009 (non-draft, feature/refactoring; carries the 3 reds of promotion #2988)
+- 2026-12-22T08:16:20Z ag-8 NOTE integriq main red: Hydra Gates gate-46 (3 unresolved @spec targets) and gate-58 (1 networkidle wait in e2e) fail on main d75144da, full-tree scope, so every integriq PR inherits them (seen on #5020).
+- 2026-12-22T08:39:16Z ag-1 NOTE openregister#16663 'ratchet' red at a1b5fbfd: the full-repo unit ratchet lists ~100 files above their bounds (src/ and lib/), none from this PR; --new-units passes on the PR's own units. Looks like main drift, not fixed here (no baseline raise).
