@@ -1,1 +1,1 @@
-2026-12-22T14:03:10Z cc-3 no-tests-run perf-learniq: #3556 merged, lever not built (no phpunit in sandbox)
+2026-12-22T22:00:00Z ag-3 perf-learniq: lever 'today's changes own read' is already MERGED (learniq#3560, ChangedSessionsSource + LocalSessionTimetableSource); PlanninqTimetableSource has no ChangedSessionsSource (falls back to unwindowed read), only a live re-measure of timetable/mine is left, needs a stack
