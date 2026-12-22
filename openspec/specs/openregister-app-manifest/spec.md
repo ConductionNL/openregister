@@ -58,6 +58,7 @@ no upstream Conduction-app dependencies.
 
 - **WHEN** `src/manifest.json` is loaded
 - **THEN** `manifest.dependencies` is absent or the empty array `[]`
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testTheFoundationDeclaresNoDependencies (phpunit)
 
 #### Scenario: Loader skips dependency check on empty deps
 
@@ -90,8 +91,10 @@ not feasible.
 
 
 - **WHEN** the build runs `check:manifest`
-- **THEN** `manifest.pages[].length` equals the number of declared menu
-  destinations and every `id` is unique
+- **THEN** every `id` in `manifest.pages[]` is unique and every menu entry
+  that names a `route` names a declared page id (the page count itself is not
+  pinned: some pages are reached from another page, not from the menu)
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testEveryPageIdIsUniqueAndEveryMenuRouteIsAPage (phpunit)
 
 #### Scenario: Every page resolves to a registry component
 
@@ -236,6 +239,7 @@ proposal is superseded by the shell-swap shipping the full shell at once).
 - **WHEN** the manifest is loaded
 - **THEN** `manifest.version` is a semver string of `1.0.0` or above (the exact
   version is not pinned here)
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testTheVersionIsSemverAtOrAboveOnePointZero (phpunit)
 
 #### Scenario: Validator enforces the field
 
