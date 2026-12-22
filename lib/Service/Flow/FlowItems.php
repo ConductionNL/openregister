@@ -71,6 +71,11 @@ final class FlowItems {
 	public const OUTPUT = FlowItemShape::OUTPUT;
 
 	/**
+	 * The key naming the branch an item arrived over at a merge.
+	 */
+	public const BRANCH = FlowItemShape::BRANCH;
+
+	/**
 	 * Coerce whatever a step returned into a well-formed item list.
 	 *
 	 * Steps are written by consuming apps, so the engine cannot assume the
@@ -142,6 +147,34 @@ final class FlowItems {
 	public static function outputOf(array $member): ?string {
 		return FlowItemShape::outputOf(member: $member);
 	}//end outputOf()
+
+	/**
+	 * Read the branch an item arrived over at a merge, if it carries one.
+	 *
+	 * @param array $member An item.
+	 *
+	 * @return string|null The branch, or null when none is recorded.
+	 *
+	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 */
+	public static function branchOf(array $member): ?string {
+		return FlowItemShape::branchOf(member: $member);
+	}//end branchOf()
+
+	/**
+	 * The item recording the branch it arrived over at a merge; unchanged
+	 * without one.
+	 *
+	 * @param array       $item   The item.
+	 * @param string|null $branch The branch, or null.
+	 *
+	 * @return array The item.
+	 *
+	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 */
+	public static function onBranch(array $item, ?string $branch): array {
+		return FlowItemShape::onBranch(item: $item, branch: $branch);
+	}//end onBranch()
 
 	/**
 	 * Seed a run's item list from the object it is about.

@@ -81,9 +81,32 @@ final class SubFlowChildRuns {
 		// the parent's later steps read. The child wins on a conflicting key —
 		// it ran later and is the more specific writer.
 		$run->absorb(child: $child);
+		$produced = $this->itemsFrom(run: $child, flowId: $run->target->flowId);
 
-		return $this->itemsFrom(run: $child, flowId: $run->target->flowId);
+		return $this->resultOf(run: $run, items: ['in' => $items, 'out' => $produced]);
 	}//end invoke()
+
+	/**
+	 * A waited step's items: the child's output, or with `keepItems` the step's own input.
+	 *
+	 * `keepItems` lets a later step read the records this step got (one per record)
+	 * after the child finished, instead of whatever the child returns, such as one
+	 * item per follower of a fanned-out upsert.
+	 *
+	 * @param SubFlowRun                                         $run   The step's call.
+	 * @param array{in: array<int,array>, out: array<int,array>} $items The input and the child's output.
+	 *
+	 * @return array<int, array> The step's output items.
+	 *
+	 * @spec openspec/changes/sub-flow-keep-items/specs/flow-sub-flow/spec.md#requirement-a-waited-sub-flow-can-keep-its-own-items-req-sfk-001
+	 */
+	private function resultOf(SubFlowRun $run, array $items): array {
+		if (($run->config['keepItems'] ?? false) === true) {
+			return $items['in'];
+		}
+
+		return $items['out'];
+	}//end resultOf()
 
 	/**
 	 * The context a child run starts with: the recursion stack, the parent's

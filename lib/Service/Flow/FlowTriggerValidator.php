@@ -60,7 +60,7 @@ use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
 use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
 use OCA\OpenRegister\Service\Delegation\DelegationService;
-use OCA\OpenRegister\Service\Flow\Nodes\TriggerScheduleNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\TriggerWhileDisabledInterface;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -135,7 +135,7 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 		// property of the request, not of a node, and reading it per node would
 		// invite the impression that different nodes could be saved by different
 		// people.
-		// A disabled flow never fires, so a schedule trigger on it may leave
+		// A disabled flow never fires, so a schedule or webhook trigger on it may leave
 		// `runAs` empty until an administrator names the account; switching
 		// the flow on is a save like any other and validates in full.
 		$run = new FlowTriggerValidationRun(
@@ -293,8 +293,8 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 	/**
 	 * Let the trigger refuse its config; the config when it passes.
 	 *
-	 * A schedule trigger on a DISABLED flow is asked through
-	 * {@see TriggerScheduleNodeInterface::validateConfigWhileDisabled()}, which
+	 * A schedule or webhook trigger on a DISABLED flow is asked through
+	 * {@see TriggerWhileDisabledInterface::validateConfigWhileDisabled()}, which
 	 * accepts an empty `runAs`. Every other trigger, and every enabled flow,
 	 * is asked through validateConfig() as before.
 	 *
@@ -312,7 +312,7 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 		// The node's own message goes through unchanged: it names the key and
 		// says why, which is the point of asking the node rather than
 		// re-implementing its rules out here.
-		if ($enabled === false && $resolved instanceof TriggerScheduleNodeInterface) {
+		if ($enabled === false && $resolved instanceof TriggerWhileDisabledInterface) {
 			$resolved->validateConfigWhileDisabled($config);
 
 			return $config;

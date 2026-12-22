@@ -204,6 +204,7 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 			'merge' => [$nodes . 'MergeNode', [
 				'mode' => ['text', false, null],
 				'key' => ['text', false, null],
+				'branchField' => ['text', false, null],
 			]],
 			'explode' => [$nodes . 'ExplodeNode', [
 				'path' => ['text', true, null],
@@ -213,6 +214,7 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 			'iterate keeps source and body in the JSON pane' => [$nodes . 'IterateNode', [
 				'maxIterations' => ['number', false, null],
 				'onLimit' => ['text', false, null],
+				'paging' => ['text', false, null],
 			]],
 			'sub-flow picks a flow' => [$nodes . 'SubFlowNode', [
 				'flowId' => ['select', true, '/apps/openregister/api/v1/flows'],

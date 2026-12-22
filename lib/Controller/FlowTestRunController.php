@@ -27,6 +27,7 @@ use OCA\OpenRegister\Controller\Support\FlowTestRunControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Flow\FlowDeadEndInterface;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefusedInterface;
+use OCA\OpenRegister\Service\Flow\FlowRunMode;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -198,7 +199,7 @@ class FlowTestRunController extends Controller {
 			options: new FlowRunQueueOptions(
 				subject: [],
 				trigger: 'test',
-				context: ['pins' => $pins],
+				context: ['pins' => $pins] + $this->modeContext(),
 				user: $this->services->userSession->getUser()?->getUID()
 			)
 		);
@@ -210,6 +211,22 @@ class FlowTestRunController extends Controller {
 
 		return new JSONResponse($run->jsonSerialize());
 	}//end runTest()
+
+	/**
+	 * The run context a `dryRun: true` request adds: `mode` set to `dry-run`; nothing for a plain test run.
+	 *
+	 * @return array<string, string> The context entries.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-is-a-stored-inspectable-run-req-fesr-003
+	 */
+	private function modeContext(): array {
+		$dryRun = $this->request->getParam('dryRun', false);
+		if ($dryRun === true || $dryRun === 'true' || $dryRun === '1' || $dryRun === 1) {
+			return [FlowRunMode::CONTEXT_KEY => FlowRunMode::DRY_RUN];
+		}
+
+		return [];
+	}//end modeContext()
 
 	/**
 	 * The node a test run starts at, or null to start at the trigger.

@@ -48,13 +48,21 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
+use OCA\OpenRegister\Service\Flow\IFlowWriteSimulation;
 use RuntimeException;
 use UnexpectedValueException;
 
 /**
  * Executes a named flow as a step, optionally waiting for its result.
  */
-class SubFlowNode extends LogicNodeBase implements IFlowNode, SubFlowNodeInterface, IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy {
+class SubFlowNode extends LogicNodeBase implements
+	IFlowNode,
+	SubFlowNodeInterface,
+	IFlowNodeConfigKeys,
+	IFlowNodeConfigForm,
+	IFlowNodeTaxonomy,
+	IFlowWriteSimulation
+{
 
 	/**
 	 * How deep a chain of sub-flows may go before it is refused.
@@ -155,7 +163,7 @@ class SubFlowNode extends LogicNodeBase implements IFlowNode, SubFlowNodeInterfa
 	 */
 	#[\Override]
 	public function configKeys(): array {
-		return ['flow', 'flowId', 'wait', 'fanOut'];
+		return ['flow', 'flowId', 'wait', 'fanOut', 'keepItems'];
 	}//end configKeys()
 
 	/**
@@ -215,6 +223,18 @@ class SubFlowNode extends LogicNodeBase implements IFlowNode, SubFlowNodeInterfa
 		}
 
 	}//end validateConfig()
+
+	/**
+	 * In a dry run the sub-flow runs too: its child run inherits the dry-run mode, so it reads and simulates its writes.
+	 *
+	 * @param FlowNodeCall $call The input items, the step configuration and the run context.
+	 *
+	 * @return array The sub-flow's output items, or the input items when not waiting.
+	 */
+	#[\Override]
+	public function simulate(FlowNodeCall $call): array {
+		return $this->execute(call: $call);
+	}//end simulate()
 
 	/**
 	 * Run (or queue) the named flow.
