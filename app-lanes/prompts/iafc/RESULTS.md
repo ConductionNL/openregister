@@ -108,6 +108,7 @@ No merges by this lane (rule 3).
 ## Coordinator, 2026-12-22 about 04:00
 - MERGED openregister #16644 (run-log debug option) and #16633 (WP1a, incl. `inputs`; coordinator marked it ready, since only G-OR15 on the app save path is left). Lane iafc-wp1a-sync-run: continue only with G-OR15 on the contract save path, as a small follow-up PR on main.
 - Local WP7 resumes: rebuild on main, then the real Jira run (comments off) and the idempotence runs.
+- (cb-7, 2026-12-22T04:03:17Z) #16646 +7a482a448: the CI ratchet job found PerArrivalMergePin/PinPerArrivalMerges in no component of sigrid.components.yaml (red on main too since #16636); assigned to Processes, modularity baseline + deptrac areas regenerated; tools/sig 87 OK, ComponentDependencyRules 6 OK.
 
 ## iafc-iq-sync-fixes, cc-8, 2026-12-22T04:01:58Z
 - integriq#5014 (non-draft, to main) grew: main merged in (#5013 had the same main-green fixes; main's version taken). Added WP7's package fixes from wp7/integration-iq for items 16, 17, 20, 22-26, 28, 29 (15 cherry-picks; 3c06fc4a/90572516/1ee3b4f5 were already on main via #5001), plus: GitHub backfillClosed default true; github-issues sync description (search, 2000 floor, 1,000 per query); READMEs name credential providers (generic-apikey webhook secrets, generic-bearer GitHub token with the package's own header), organisation scope, and the empty runAs the overlay must set (items 7/12/16); Tempo leave request-write keeps humaniq's approval fields (item 24, new).
