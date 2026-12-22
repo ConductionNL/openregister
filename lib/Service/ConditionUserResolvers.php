@@ -86,21 +86,33 @@ final class ConditionUserResolvers {
 	 */
 	private function groupsOf(IUser $user, LoggerInterface $logger): array {
 		if ($this->groupManager === null) {
-			$logger->warning(
-				message: '[ConditionMatcher] $user.groups requested but no IGroupManager available — returning empty array',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
+			$this->warn(logger: $logger, message: '$user.groups requested but no IGroupManager available — returning empty array');
 			return [];
 		}
 
 		try {
 			return $this->groupManager->getUserGroupIds($user);
 		} catch (Throwable $e) {
-			$logger->warning(
-				message: '[ConditionMatcher] Failed to resolve $user.groups',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
+			$this->warn(logger: $logger, message: 'Failed to resolve $user.groups', error: $e);
 			return [];
 		}
 	}//end groupsOf()
+
+	/**
+	 * Warn that the current user's groups resolve to none.
+	 *
+	 * @param LoggerInterface $logger  The logger.
+	 * @param string          $message What happened.
+	 * @param Throwable|null  $error   Why, when a lookup failed.
+	 *
+	 * @return void
+	 */
+	private function warn(LoggerInterface $logger, string $message, ?Throwable $error = null): void {
+		$context = ['file' => __FILE__, 'line' => __LINE__];
+		if ($error !== null) {
+			$context['error'] = $error->getMessage();
+		}
+
+		$logger->warning(message: '[ConditionMatcher] ' . $message, context: $context);
+	}//end warn()
 }//end class
