@@ -1,1 +1,1 @@
-2026-12-22T11:00:21Z cc-8 openregister#16690: main green work (RoutePosture, FlowWiring phpcs, unit_ratchet --check now passes) + StaticAccess 1->0
+2026-12-22T11:24:02Z cc-6 openregister#16694 phpmd coupling OrganisationObjectSourceProvider
