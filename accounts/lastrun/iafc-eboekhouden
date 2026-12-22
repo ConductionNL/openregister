@@ -1,1 +1,1 @@
-2026-12-22T04:51:28Z cc-7 integriq#5018 read-only source guard DRAFT (awaits coordinator code read); next: package design openspec + generic session login via engine
+2026-12-22T04:54:53Z cc-7 integriq#5018 guard DRAFT (coordinator reads code, then READY); branch feature/eboekhouden-shillinq-package: design + read-only source; next: tasks.md 1b + 2 (generic pull listener, session-login through the engine)
