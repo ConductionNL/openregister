@@ -87,3 +87,5 @@
 2026-12-22T10:05:51Z cb-5 end app-thematiq conflict fix #3687
 2026-12-22T10:09:01Z cb-5 end app-filinq check
 - 2026-12-22T10:09:01Z cb-5 run-end 5m reason:other: 3 app lanes checked (launchpad, thematiq conflict #3687 fixed, filinq), remaining free SIG units need class extractions too big for the context left; context-full lanes:app-launchpad,app-thematiq,app-filinq
+2026-12-22T10:20:04Z cb-5 end app-portaliq green:yes scenarios:- perf:0 sig:2 units (7 and 9-param methods) portaliq#4904
+- 2026-12-22T10:20:04Z cb-5 run-end 16m reason:context-full lanes:app-launchpad,app-thematiq,app-filinq,app-portaliq

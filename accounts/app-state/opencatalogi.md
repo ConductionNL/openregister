@@ -449,3 +449,9 @@
 - Left (lizard NLOC>15): Application::registerAppHostObservability/boot, AtomFeedService::toAtom, ErrorReportIntake::submit, CitizenCollectionService::addItem/noted, MetadataSuggestionService (2), SingleLawfulValue::organisationsOf, PdfTitleUpdate::xmp, SignedInReadService::read, DcatService::withInstanceTerms, SchemaOrgService::datasetRefs, SettingsService::manualImport, FileFacts::leadingBytes, EdepotHandover::request, DcatMappingService (2), ChangesService::changesSince, FileService (2), WooService::loadAssessments, PublicationService (3).
 - SETUP: composer-cloud.sh cached vendor at ~/w; /root/prep.php PSR-4 prepend (see above); full unit suite takes 1 min.
 - 2026-12-22T10:00:39Z ag-6 run-end 25m reason:context-full lanes:app-opencatalogi
+
+## 2026-12-22T10:22Z ag-5 (sonnet) app-opencatalogi, goal 4
+- Main shows no failed check. Pushed onto opencatalogi#3836 (feature/refactor-oc-ag6-20261222): FileFacts::leadingBytes (readStart), SingleLawfulValue::organisationsOf (distinctUuids), PdfTitleUpdate::xmp (xmpPublisherAndRsin, xmpEscape). Full tests/Unit 8588 OK, phpcs clean, 3 mutants caught.
+- Left (lizard NLOC>15): Application::registerAppHostObservability/boot, AtomFeedService::toAtom, ErrorReportIntake::submit, CitizenCollectionService::addItem/noted, MetadataSuggestionService (2), SignedInReadService::read, DcatService::withInstanceTerms, SchemaOrgService::datasetRefs, SettingsService::manualImport, EdepotHandover::request, DcatMappingService (2), ChangesService::changesSince, FileService (2), WooService::loadAssessments, PublicationService (3).
+- SETUP: composer-local route took under 3 min here; /root/prep.php PSR-4 prepend works with `php -d auto_prepend_file=/root/prep.php vendor/bin/phpunit -c phpunit-unit.xml`.
+- 2026-12-22T10:22Z ag-5 run-end 34m reason:other: context is large after two apps; pushed and noting where I stopped lanes:app-integriq,app-opencatalogi

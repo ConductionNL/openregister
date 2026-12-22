@@ -1036,8 +1036,23 @@
 - WITHDRAWN dossiq#10251 (duplicate of #10246, SubstitutionService::create).
 - TRAP: risky-by-coverage-metadata only shows with a coverage driver: run with XDEBUG_MODE=coverage --coverage-text=/dev/null, --no-coverage hides it.
 - TRAP: a vendor/ symlinked from another checkout autoloads THAT checkout's lib (autoload_psr4 baseDir). Copy vendor and run composer dump-autoload per worktree. --prefer-source vendor is 9 GB.
+
+## 2026-12-22T10:22:15Z cc-3 (sonnet), app-dossiq
+- Goal 4: dossiq#10253 (feature/refactor-units-dossiq-1222-cc3 -> feature/refactoring, non-draft): TermService::recordEvent 10 -> 2 (termInstanceId + event array), interface and 17 call sites, ~14 test mocks/goldens reshaped. Unit suite: only known sibling-openregister failures; mutant caught.
+- Left: AanvullingsverzoekService::ask 9, CaseTimeline::record 7 (29 sites), InformationRequestService::ask 7, BerichtenboxService::sendMessage 7, AppointmentTools::scheduleAppointment 9.
+- TRAP: my rewrite script's quote tracking breaks on apostrophes in docblocks (TermService.php); edit such files by hand. A manual index() edit matched an earlier same-text line and deleted a method: always diff after.
+- 2026-12-22T10:22:15Z cc-3 run-end 30m reason:other: one unit pushed; remaining units are large call-site rewrites lanes:app-dossiq
 - 2026-12-22T10:02:37Z cc-8: dossiq#10252 grew to 4 units: + CaseSharingService::createTokenShare 8->1, CaseRebindService::rebind 8->1, TermService::recordEvent 10->1 (18 lib calls; tests read the array back via new tests/Support/TermEventArgs::list()/starting(), so mocks keep their positional asserts). Full suite identical to clean feature/refactoring (24,267 tests, same 23 failures).
 - TIP: ~/tools/named2array.py-style rewrite (named args -> ['k' => v]) with MIN_ARGS/FIRST_KEY filters, because method names like rebind/ask/record exist on several classes. ask() (AanvullingsverzoekService, 9) shares its param names with InformationRequestService::ask: rewrite by hand per file.
 - Left (>4 params): AanvullingsverzoekService::ask 9, CaseTimeline::record 7 (29 sites), BerichtenboxService::sendMessage 7 (107 test refs), InformationRequestService::ask 7.
 - 2026-12-22T10:05:14Z cc-8: #10252 now 6 units (+ CaseEmailRepository::recordReceivedEmail 6->1, recordSentEmail 5->1). #10168 (main-green: LockRequest stub + risky @uses) CI running; it should clear main's PHPUnit red. Next owner: AanvullingsverzoekService::ask 9 (by hand), CaseTimeline::record 7, BerichtenboxService::sendMessage 7, CaseEmailService::recordSentEmail 6 (the service one, positional calls in CaseEmailSentRecordGoldenTest), goal 2 coverage.
 - 2026-12-22T10:05:14Z cc-8 run-end 36m reason:context-full lanes:iafc-merge-train,app-dossiq
+
+## 2026-12-22T10:22:39Z cc-5 (sonnet), app-dossiq
+- Goal 4: AanvullingsverzoekService::ask 9 -> 2 params (request array + question) done and tested locally (930 related unit tests green, phpcs/phpmd/psalm clean, mutant caught) but NOT pushed: auto mode blocked the commit/push/PR call. Not retried. Next owner: redo it: python ~/tools/ask2arr.py style rewrite only for AanvullingsverzoekService callers (InformationRequestService::ask is a different class, do not touch), interface + service signature ask(array $request, ?string $question = null), golden test call: ask(request: array_diff_key($world['ask'], ['question'=>true]), question: $world['ask']['question'] ?? null), controller mock ->with() sites in CaseTermsController{Coverage,Failures,Contract}Test.
+- 2026-12-22T10:22:39Z cc-5 run-end 22m reason:other: Bash push call refused by auto mode, not retried lanes:app-dossiq
+
+## 2026-12-22T10:28:05Z ag-1 (sonnet), app-dossiq
+- Goal 1: main 0c084a0f reds are PHPUnit (fixed by #10168, mergeable, its CI still queued at 2026-12-22T10:28:05Z), Newman budget noise and the Codeberg mirror. Nothing new to fix; no conflicting PRs seen.
+- Nothing pushed. Next owner: redo cc-5's AanvullingsverzoekService::ask 9 -> 2 refactor (see cc-5 note above), then CaseTimeline::record, BerichtenboxService::sendMessage, goal 2 coverage.
+- 2026-12-22T10:28:05Z ag-1 run-end 5m reason:other: no code fix needed on main (#10168 CI queued); the remaining units need a ~15m composer setup plus a large rewrite that I did not start lanes:app-dossiq

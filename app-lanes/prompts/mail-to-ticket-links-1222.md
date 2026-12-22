@@ -12,6 +12,9 @@ Observed:
 4. **Description.** Omschrijving holds the raw mail as one flattened text run ("From: Google <...> Received: 2026-12-22 Mail: 7/193654 ...", the link glued onto the text). Use the plain-text body with paragraphs kept, not the header dump.
 5. **Gesprek.** The conversation shows "Medewerker 22 dec, 10:59: Bedankt voor uw melding, we pakken het op!". Check whether this auto-acknowledgement was SENT as e-mail to no-reply@accounts.google.com. An automatic reply must never go to a no-reply / noreply / mailer-daemon address or to a message with `Auto-Submitted`/`Precedence: bulk` headers. If it was sent, report it in the hand-back.
 
+6. **"In behandeling nemen" does not assign.** Same ticket (PQ-2026-0011, id 82871584-3c63-4106-996e-8bc75f2d8070): statusChanges new 09:55:05Z, in_progress 09:58:55Z (Ruben took it), awaiting_customer 09:59:31Z (when the "Bedankt voor uw melding" reply was posted), and `assignee` stayed null. So Vandaag's Klanttickets card (assignee @me) showed 0 and the ticket was missing from "in behandeling". Taking a ticket in behandeling sets assignee to the current user (unless already assigned). The laptop set assignee=ruben by hand on this ticket on 22 Dec.
+7. **A reply moves the ticket to "Wacht op klant".** Check that this is intended only for a reply that asks the customer something; an acknowledgement ("we pakken het op") keeps the ticket in behandeling. Put the rule in the spec.
+
 ## Work
 - Creating a ticket from a mail stores the link both ways in the same transaction: the mail's Koppelingen lists the ticket (and the ticket shows the mail), and a contactmoment for the mail is created on the ticket.
 - Fix 3, 4 and 5 as described; tests for each (unit and an API-level test of create-from-mail).

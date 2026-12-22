@@ -11,3 +11,11 @@ Task:
 2. #145: merge the updated feat/tenant-extra-hostnames and origin/main into add-tenant/zuiddrecht-prod, resolve, run the same checks, push. Do not change the tenant's scope or pins in this lane.
 3. On #138, reply on each of the 8 review threads with the commit that answers it (f4: the documented limitation plus "per-host own cert as a follow-up PR", Ruben's decision). Do not resolve threads yourself (the reviewer does). Then re-request review from rjzondervan. Write the replies in Dutch, plain and short, matching the review's own style; no em-dashes.
 4. Hand back in COORDINATOR-QUEUE.md: "nb-zuiddrecht-conflicts-1222 READY #138 <sha> #145 <sha>, checks <results>, review re-requested". Do NOT write MERGE PLEASE: humans merge Nextcloud-base.
+
+## Hand-off change (coordinator, 22 Dec 10:3xZ): the pool cannot push Nextcloud-base
+Pool routines have no push access to ConductionNL/Nextcloud-base. The repo is PUBLIC, so clone it read-only (`git clone https://github.com/ConductionNL/Nextcloud-base`) and do steps 1 and 2 as written (merge, resolve, verify) in that clone. Do NOT push it. Instead write to this state branch under `accounts/out/nb-zuiddrecht-conflicts-1222/`:
+- `branches.bundle`: `git bundle create branches.bundle origin/main..feat/tenant-extra-hostnames origin/main..add-tenant/zuiddrecht-prod` (both branch heads as local branches named exactly like the PR branches);
+- `HEADS.txt`: the two head SHAs and the SHA each was built on;
+- `CHECKS.md`: the commands you ran and their results;
+- `REPLIES.md`: the 8 Dutch thread replies, each under the thread's first line (the coordinator posts them and re-requests review).
+Then write READY in COORDINATOR-QUEUE.md. The coordinator verifies the bundle and pushes it to the two PR branches from the laptop.

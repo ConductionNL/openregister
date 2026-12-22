@@ -1879,3 +1879,5 @@
 - 2026-12-22T08:43:33Z ag-2 run-end 26m reason:other: remaining lanes need a live demo image rebuild or opus-sized refactor; lanes:conduction-boards-gap-1217,perf-learniq
 2026-12-22T08:44:49Z ag-2 end burndown-measure apps 12/20 green
 - 2026-12-22T08:44:49Z ag-2 run-end 17m reason:other: no further free lane fits a sonnet run (rest need a rebuilt demo image or an interface refactor); correction: the 26m run-end line above was written early, the run kept working; lanes:conduction-boards-gap-1217,perf-learniq,burndown-measure
+2026-12-22T10:27:25Z ag-1 start
+2026-12-22T10:28:05Z ag-1 run-end-lane app-dossiq
