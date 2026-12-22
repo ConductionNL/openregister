@@ -596,3 +596,4 @@ perf-initial-state-rollout-1222	2	app-lanes/prompts/perf-initial-state-rollout-1
 perf-grant-probe-1222	2	app-lanes/prompts/perf-grant-probe-1222.md	LANE=perf-grant-probe-1222	opus
 portaliq-check-specs-1222	1	app-lanes/prompts/portaliq-check-specs-1222.md	LANE=portaliq-check-specs-1222	opus
 iafc-compare-shapes	0	app-lanes/prompts/iafc-compare-shapes.md	LANE=iafc-compare-shapes	opus
+portal-signed-in-load-1222	1	app-lanes/prompts/portal-signed-in-load-1222.md	LANE=portal-signed-in-load-1222	opus
