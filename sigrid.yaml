@@ -389,6 +389,7 @@ components:
       - ".*/lib/Controller/Support/SettingsRuntime[.]php"
       - ".*/lib/Controller/Support/SettingsStore[.]php"
       - ".*/lib/Controller/Support/SetupControllerServices[.]php"
+      - ".*/lib/Controller/Support/SetupExampleSetRuns[.]php"
       - ".*/lib/Controller/Support/SetupStatusReader[.]php"
       - ".*/lib/Controller/Support/ShellAppReads[.]php"
       - ".*/lib/Controller/Support/ShellBootReads[.]php"

@@ -746,6 +746,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/SetupControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/SetupExampleSetRuns[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/SetupStatusReader[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ShellAppReads[.]php$'
