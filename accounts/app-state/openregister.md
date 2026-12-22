@@ -1977,4 +1977,8 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - deletion-audit-trail 'Distinguish data subject from deleting actor' is unimplemented: no erasure path (DataSubjectRequestService, ErasureRunner) touches audit rows, and rows are hash-chained, so pseudonymising 'changed' needs a design decision (QUESTION in the queue). Not a test-only job.
 - Local no-vendor PHPUnit is unreliable for the wide suite (GraphQL, vobject, PDF libraries missing: ~150 classes error locally); use it for single classes only.
 - NEXT: watch CI of #16760 for any other main red; goal 2 list in ag-5's note above.
+
+## 2026-12-22T19:01:19Z ag-5 (sonnet, app-openregister) goal 1
+- openregister#16658 (Flow goldens): its red RoutePostureTest/TypedPropertyInitialisationTest came from a stale base; merged main into the branch, those plus EntityFieldTypesTest and tests/Unit/Service/Config pass locally (473 tests). Pushed.
+- #16743 and #16752 only fail Newman / p95 (live NC), not reproducible locally.
 - 2026-12-22T18:56:06Z cb-7 contract-flag-args-1221: openregister#16550 MERGED (importApp(AppImport) on the Kernel contract, all OR lib callers moved, importFromApp deprecated). NEXT: once a release carries it, one PR per consuming app (class_exists guard on Kernel\Contracts\Value\AppImport; call list in rn-7's 02:42 note), then the OR removal PR (BooleanArgumentFlag 39 -> 38).
