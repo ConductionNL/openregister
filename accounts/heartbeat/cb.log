@@ -2124,3 +2124,7 @@
 - 2026-12-22T18:05:23Z cb-3 run-end 25m reason:context-full lanes:app-integriq
 2026-12-22T18:13:09Z cb-6 start
 - 2026-12-22T18:14:06Z cb-6 run-end 22m reason:other: app-openregister and app-launchpad saturated (remaining scenarios need spec/code decisions, stale spec text); other free app lanes reported the same within the last hours lanes:app-openregister,app-launchpad
+2026-12-22T18:38:14Z cb-1 start
+2026-12-22T18:44:06Z cb-1 end app-filinq green:yes scenarios:n/a perf:0 sig:5 units
+- 2026-12-22T18:44:06Z cb-1 run-end 5m reason:other: sandbox clock shows 5m used, context budget; five units refactored lanes:app-filinq
+2026-12-22T18:58:30Z cb-4 start

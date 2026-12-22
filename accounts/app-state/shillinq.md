@@ -497,3 +497,10 @@
 
 ## 2026-12-22T18:02:51Z cc-4 (sonnet), app-shillinq goal 4
 - Main CI of 8f6bb047 still queued (no red to read). shillinq#4126 (feature/refactor-shillinq-ccn-cc4-1222 -> feature/refactoring, non-draft): invalidParameter, violation, fecFieldsPresent, ofacScreened split (CCN 9 -> 7); related unit files green, phpcs no errors. Left CCN 9: PaymentRunLockListener::handleUpdate, JurisdictionLockListener::handle, VatReturnChecks::reverseChargeUnpaired, SustainabilityChecks::ageBandsConsistent, NationalReportingConditions::debtsMaturityValid, InvoiceMentionsTailChecks::hasCategory, VatReturnReportGenerator::preparedReturn, McpVatReturnTools::periodProblem, PayrollGuard::resolvePayroll, StockReservationGuard::findInventoryStock. composer-cloud took ~4 min.
+
+## 2026-12-22T18:58:48Z cb-3 (sonnet), app-shillinq
+- Goal 1: main CI of 8f6bb047 still queued, no red to read. Open PRs #4127/#4085 mergeable (blocked on review only).
+- Goal 2: shillinq#4128 (feature/cov-shillinq-cb3-1222 -> feature/test-coverage, non-draft): 6 scenarios linked, gate-19 uncovered 1606 -> 1600. verplichtingenadministratie x4 (last invoice releases, first invoice lowers committed, shortfall refusal, override recorded as afwijking), AR-core x2 (quick draft term, Peppol email fallback; fallback test now asserts the PDF). A mutation in each source was caught.
+- Not linkable (spec vs code differ or Then not asserted): occurrence-count ends profile (code still computes nextRunDate when ended; spec says none scheduled), period-close reopen (no auditor notification in lib), inventory-cogs-posting (spec says accounts 7000/1400 + subLedger, code uses cogs_account/inventory_account config, no subLedger), dunning pause (no-rente-accrual half not asserted), payment-plan 'no reminder' (test checks hasActivePause, not a dunning run), ObjectPaymentRequestValidator 'validates' (asserts true only).
+- Tool: ~/rep.json from check_e2e_coverage.py --mode report plus a Jaccard matcher (test names vs scenario titles, threshold 0.4) gave 223 candidates, top 60 read; most near-misses need a code or spec fix first.
+- TRAP: composer-cloud.sh (bin/) took about 3 min here and caches vendor in ~/w.
