@@ -2056,3 +2056,4 @@
 2026-12-22T09:00:21Z cb-8 end jira-data-completeness-1220 #16492 tasks 5,6,8 pushed; draft
 2026-12-22T09:01:59Z cb-8 end jira-data-completeness-1220 #16492 refusal tests pushed (3b062632); draft
 - 2026-12-22T09:01:59Z cb-8 run-end 50m reason:other: one lane worked in two slices to a pushed milestone; real time exceeds the sandbox clock (composer --prefer-source install ~15 min, full Db/Import/Audit/Kernel PHPUnit run ~10 min) lanes:jira-data-completeness-1220(openregister#16492 tasks 5,6,8 + refusal tests, draft)
+2026-12-22T09:18:37Z cb-7 start

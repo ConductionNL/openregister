@@ -14,3 +14,5 @@
 2026-12-22T08:40:05Z ag-7 end portal-boards-conduction-1220 READY 4832 4837 4849 4877 4886 4843 re-merged with main; 4882/4829 withdrawn
 - 2026-12-22T08:40:05Z ag-7 run-end 37m reason:other: lane's merge batch done and handed over as READY, its CI is still queued, and a board render does not fit the minutes left lanes:portal-boards-conduction-1220
 2026-12-22T09:03:46Z ag-7 start
+2026-12-22T09:25:57Z ag-7 end iafc-iq-sync-fixes integriq#5025
+2026-12-22T09:27:07Z ag-7 end coordinator health unchanged, 1 DECIDED

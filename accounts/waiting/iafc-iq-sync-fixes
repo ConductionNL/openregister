@@ -1,1 +1,1 @@
-2026-12-22T06:46:41Z only item 19 left: needs a G-OR15 reproduction (exact failing integriq call from a real Jira run); integriq#5023 MERGED 06:46Z
+2026-12-22T09:25:57Z waits on a repro of item 19 (G-OR15 tombstone reuse on the contract save path, owned by iafc-wp1a-sync-run); everything else is merged or in integriq#5025
