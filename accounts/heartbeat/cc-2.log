@@ -70,3 +70,5 @@
 2026-12-22T02:03:00Z cc-2 end or-phpmd-coupling-2 no code, 0 CBO on main with project ruleset
 - 2026-12-22T02:03:00Z cc-2 run-end 22m reason:other: coupling lane has 0 findings under project phpmd.xml; 53 phpmd PRs open and none conflicting; no code written lanes:or-phpmd-coupling-2
 2026-12-22T02:47:36Z cc-2 start
+2026-12-22T02:48:25Z cc-2 end app-versioniq main green, nothing buildable; released or-phpmd-coupling-2 (0 findings)
+- 2026-12-22T02:48:25Z cc-2 run-end 12m reason:other: or-phpmd-coupling-2 already at 0 findings, app-versioniq done and green; no free lane with buildable work lanes:or-phpmd-coupling-2,app-versioniq
