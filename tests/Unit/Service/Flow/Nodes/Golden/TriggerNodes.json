@@ -250,7 +250,8 @@
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeTaxonomy",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowSideEffectFree",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowTriggerNode",
-            "OCA\\OpenRegister\\Service\\Flow\\Nodes\\TriggerScheduleNodeInterface"
+            "OCA\\OpenRegister\\Service\\Flow\\Nodes\\TriggerScheduleNodeInterface",
+            "OCA\\OpenRegister\\Service\\Flow\\Nodes\\TriggerWhileDisabledInterface"
         ],
         "id": "openregister.trigger-schedule",
         "name": "On a schedule",
