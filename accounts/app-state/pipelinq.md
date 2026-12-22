@@ -496,3 +496,9 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 ## 2026-12-22T10:27:48Z cc-6 (sonnet, app-pipelinq) goal 4
 - pipelinq#5487 (feature/refactor-pipelinq-cc6b-1222 -> feature/refactoring, non-draft): 8 units split/regrouped (QuoteSender payload+templateData to 4 params, QuoteRequestConversion::convert, AvgRequestMapping::mapRequest, ExportSourceCredentials::resolveCredentials, BrpRetentionContactReset::resetContact, PortalRequestAttachments::store, WebChatService::send, MirroredCallReader::openCallsFor). tests/Unit 11929 OK, mutation-checked.
 - Left: MirroredCallReader::openCalls (private, ~25 NLOC), further units unknown; run the gate-122 ratchet to list.
+
+## 2026-12-22T10:46:03Z cc-1 (sonnet, cov-pipelinq-n-z)
+- No code pushed. Counting n-z scenarios with no '@e2e' line within 3 lines of the heading (naive; the gate is authoritative): request-management 91, prospect-discovery 75, openregister-integration 75, product-catalog-quoting 72, pipeline 66, product-catalog 63, omnichannel-registratie 43, sla-engine-and-escalation 41, prometheus-metrics 41, pipeline-insights 41, notifications-activity 39.
+- pos-receipt-engine has 23 unannotated scenarios, but ReceiptScenarioTest etc. already exist (linked by @spec to requirements, not @e2e): next owner can map scenario -> existing test and add the '@e2e exclude covered by' line after a green run.
+- TIP: tests/bootstrap-unit.php needs vendor/autoload.php, so plain phpunit needs composer first (composer-cloud.sh). Do this setup FIRST, before analysis.
+- 2026-12-22T10:46:03Z cc-1 run-end 33m reason:other: pipelinq phpunit needs a composer install I started too late, no verified test to push; notes saved lanes:conduction-boards-gap-1217,perf-dossiq,cov-decidiq-n-z,cov-pipelinq-n-z

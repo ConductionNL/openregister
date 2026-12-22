@@ -13,3 +13,4 @@
 2026-12-22T09:58:32Z ag-3 end or-phpmd-coupling-2 #16654 READY, #16682 opened (MergeHandler CBO 15->under 13)
 - 2026-12-22T09:58:32Z ag-3 run-end 21m reason:other: fewer free CBO classes needing small cuts; remaining ones need ctor redesigns, ended after two PRs lanes:or-phpmd-coupling-2
 2026-12-22T10:37:34Z ag-3 start
+- 2026-12-22T10:53:20Z ag-3 run-end 40m reason:other: one unit pushed (#10254); next unit needs large call-site rewrite lanes:app-dossiq
