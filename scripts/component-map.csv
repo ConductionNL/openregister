@@ -4136,6 +4136,7 @@ BackgroundJob/FlowRunRecoveryServices.php,,BackgroundJob,,,,,Processes
 BackgroundJob/FlowRunWorkerServices.php,,BackgroundJob,,,,,Processes
 BackgroundJob/JobHandles.php,,BackgroundJob,,,,,Core
 BackgroundJob/JobRuntime.php,,BackgroundJob,,,,,Kernel
+BackgroundJob/OpenTimerPages.php,,BackgroundJob,,,,,Processes
 BackgroundJob/ProcessingLogPrune.php,,BackgroundJob,,,,,Compliance
 BackgroundJob/RecomputeTimersForCalendarJobServices.php,,BackgroundJob,,,,,Processes
 BackgroundJob/RecordedJobRuntime.php,,BackgroundJob,,,,,Core
