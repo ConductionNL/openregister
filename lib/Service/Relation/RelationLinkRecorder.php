@@ -178,16 +178,14 @@ class RelationLinkRecorder implements ObjectRelationLinksInterface, ObjectRelati
 	 * @return ObjectRelation The row.
 	 */
 	private function proseRow(ProseMention $mention): ObjectRelation {
-		$from = $mention->source;
-		$to   = $mention->target;
 		return $this->mapper->createFromArray(
 			[
-				'sourceUuid' => $from->uuid,
-				'sourceRegister' => $from->register,
-				'sourceSchema' => $from->schema,
-				'targetUuid' => $to->uuid,
-				'targetRegister' => $to->register,
-				'targetSchema' => $to->schema,
+				'sourceUuid' => $mention->source->uuid,
+				'sourceRegister' => $mention->source->register,
+				'sourceSchema' => $mention->source->schema,
+				'targetUuid' => $mention->target->uuid,
+				'targetRegister' => $mention->target->register,
+				'targetSchema' => $mention->target->schema,
 				'kind' => ObjectRelation::KIND_OBJECT,
 				'origin' => ObjectRelation::ORIGIN_PROSE,
 			] + ['relationType' => $mention->relationType, 'anchor' => $mention->anchor, 'createdBy' => $this->actor()]
