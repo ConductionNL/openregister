@@ -6518,9 +6518,35 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/TimeTrackerLinksControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/WebhookAccess[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/WebhookActionRef[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/WebhookDesks[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/WebhookFailedDelivery[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/WebhookFailures[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/WebhookLogQuery[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/WebhookLogViews[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/WebhookOwned[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/WebhookOwnership[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/WebhookPreviews[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/WebhookRedelivery[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/WebhookRefusals[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/WebhookRepliesTrait[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/WebhookRetries[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/WebhookTestDelivery[.]php$'
         - type: directory
           value: 'lib/Controller/Support/WebhooksControllerServices[.]php$'
         - type: directory
