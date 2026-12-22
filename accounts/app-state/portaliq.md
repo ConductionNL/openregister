@@ -643,3 +643,8 @@
 
 ## 2026-12-22T14:09:12Z cc-5 (sonnet), app-portaliq short pass
 - Goal 4 probe: WaitingAccountClaim::claim (46 NLOC) split by moving the join+record tail to a helper needs 9 params (join, account, waiting, secret, rules, moving, moment, lookup, subject), which worsens interfacing; reverted, nothing pushed. A real fix needs a small value object (claim context: account, waiting, secret, moment, lookup, subject) first, then both claim() and issueSession (10 params) shrink together.
+
+## 2026-12-22T15:11:09Z cc-5 (sonnet), app-portaliq
+- Goal 1: main d3ed5d6 failed only check:schema-l10n (2 register descriptions from #4918 had no catalogue key). portaliq#4922 (feature/fix-main-green-portaliq-20261222 -> main, non-draft) adds them to l10n/source en+nl and rebuilds nl.js; the check reports 0 uncovered.
+- Goal 4: portaliq#4923 (feature/sig-portaliq-cc5-1222 -> feature/refactoring, non-draft): WaitingAccountClaim::claim 46 -> about 30 NLOC via a WaitingClaimContext value object (joinSpent, recordMove), and PortalSessionService::issueSession 48 -> about 36 (recordLogin). Identity 632 and Service 4996 unit green, phpcs/phpmd clean, 3 mutants killed. No lizard NLOC>40 PHP unit from the earlier list is left; re-run lizard for new ones.
+- Vendor cached ~/w/vendor-portaliq-821108ba2e11.
