@@ -138,11 +138,11 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly OrganisationMapperInterface $organisationMapper,
-		private readonly OrganisationActingUser $actingUser,
-		private readonly LoggerInterface $logger,
-		private readonly OrganisationServiceInterface $organisationService,
-		private readonly ?OrganisationPublication $publication=null,
+		OrganisationMapperInterface $organisationMapper,
+		OrganisationActingUser $actingUser,
+		LoggerInterface $logger,
+		OrganisationServiceInterface $organisationService,
+		?OrganisationPublication $publication=null,
 	) {
 		$this->parts = new OrganisationProjectionParts(
 			context: new OrganisationSourceContext(
