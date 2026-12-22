@@ -26,6 +26,7 @@ use Closure;
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\NoteAttribution;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteSource;
@@ -103,7 +104,7 @@ final class ObjectNotePosting {
 			return $this->presentOrSynced(note: $note);
 		}
 
-		$adopted = $this->adopted(note: $note);
+		$adopted = $this->adopted(note: $note, author: $author);
 		if ($adopted !== null) {
 			return $adopted;
 		}
@@ -149,19 +150,22 @@ final class ObjectNotePosting {
 	 * then written). `ambiguous` leaves two or more matching notes alone; `unmatched` is returned
 	 * only for `adopt: only`, which never writes a note.
 	 *
-	 * @param array $note The note, with `adopt` (`true`, `only` or absent) and its source link.
+	 * @param array                 $note   The note, with `adopt` (`true`, `only` or absent), `adoptAuthor`
+	 *                                      and its source link.
+	 * @param Closure(): NoteAuthor $author Who the note is filed under, resolved only for `adoptAuthor`.
 	 *
 	 * @return array{outcome: string, noteId: int|null}|null The outcome, or null to write the note.
 	 *
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
 	 */
-	private function adopted(array $note): ?array {
+	private function adopted(array $note, Closure $author): ?array {
 		if (in_array(($note['adopt'] ?? false), [true, 'only'], true) === false || $note['externalId'] === null) {
 			return null;
 		}
 
 		$ids = (new ObjectNoteAdoption())->matches(unlinked: $this->presentOn(uuid: $note['uuid'])['unlinked'], message: $note['message']);
 		if (count($ids) === 1) {
+			$this->attributed(note: ['noteId' => $ids[0]] + $note, author: $author);
 			return $this->adopt(note: $note, noteId: $ids[0]);
 		}
 
@@ -205,6 +209,32 @@ final class ObjectNotePosting {
 
 		return ['outcome' => 'adopted', 'noteId' => $noteId];
 	}//end adopt()
+
+	/**
+	 * With `adoptAuthor`, file the adopted note under the step's author; nothing changes in a dry run.
+	 *
+	 * An author without an account keeps the source's name, as a written note does.
+	 *
+	 * @param array                 $note   The note, with `noteId` (the adopted note) and `adoptAuthor`.
+	 * @param Closure(): NoteAuthor $author Who the note is filed under.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-adopting-a-note-can-set-its-author-req-syn-012
+	 */
+	private function attributed(array $note, Closure $author): void {
+		if (($note['adoptAuthor'] ?? false) !== true || $this->mode === self::SIMULATE) {
+			return;
+		}
+
+		$writer = $author();
+		$name   = null;
+		if ($writer->type === NoteAuthor::EXTERNAL) {
+			$name = (string)($note['authorName'] ?? $writer->id);
+		}
+
+		$this->notes->attributeNote(noteId: (int)$note['noteId'], attribution: new NoteAttribution(author: $writer, name: $name));
+	}//end attributed()
 
 	/**
 	 * The draft of a note: its text, visibility, source link and time, and the name of an external author.

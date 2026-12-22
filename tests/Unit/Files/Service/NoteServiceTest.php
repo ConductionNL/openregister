@@ -236,6 +236,45 @@ class NoteServiceTest extends TestCase {
 	}
 
 	/**
+	 * Attributing an adopted note files it under the external author with the source's name; its text stays.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-adopting-a-note-can-set-its-author-req-syn-012
+	 */
+	public function testAttributingANoteSetsItsActorAndShownName(): void {
+		$comment = $this->createStatefulComment('9', 'Old text', 'sync-bot', ['visibility' => 'public']);
+		$comment->expects($this->never())->method('setMessage');
+		$comment->expects($this->once())->method('setActor')->with('external', 'jira-7');
+		$this->commentsManager->method('get')->with('9')->willReturn($comment);
+		$this->commentsManager->expects($this->once())->method('save')->with($comment);
+
+		$this->service->attributeNote(9, new \OCA\OpenRegister\Kernel\Contracts\Value\NoteAttribution(new NoteAuthor('external', 'jira-7'), 'Remco (Jira)'));
+
+		$this->assertSame(['visibility' => 'public', 'actorDisplayName' => 'Remco (Jira)'], $comment->getMetaData());
+	}
+
+	/**
+	 * Attributing a note to an account drops a shown name an external author left behind.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-adopting-a-note-can-set-its-author-req-syn-012
+	 */
+	public function testAttributingANoteToAnAccountDropsTheShownName(): void {
+		$comment = $this->createStatefulComment('9', 'Old text', 'sync-bot', ['actorDisplayName' => 'Old name']);
+		$comment->expects($this->once())->method('setActor')->with('users', 'anna');
+		$this->commentsManager->method('get')->willReturn($comment);
+
+		$this->service->attributeNote(9, new \OCA\OpenRegister\Kernel\Contracts\Value\NoteAttribution(new NoteAuthor('users', 'anna'), 'Ignored'));
+
+		$this->assertSame([], $comment->getMetaData());
+	}
+
+	public function testAttributingANoteToABlankActorIsRefused(): void {
+		$this->commentsManager->expects($this->never())->method('save');
+		$this->expectExceptionCode(400);
+
+		$this->service->attributeNote(9, new \OCA\OpenRegister\Kernel\Contracts\Value\NoteAttribution(new NoteAuthor('users', ' ')));
+	}
+
+	/**
 	 * A sync rewrites a linked note's text, keeping the old text as a version by its author.
 	 *
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-brings-a-synced-notes-text-in-line-with-its-source-req-syn-007

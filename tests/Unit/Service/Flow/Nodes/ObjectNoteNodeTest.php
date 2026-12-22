@@ -16,6 +16,7 @@ use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectReadRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\NoteAttribution;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteSource;
@@ -69,6 +70,13 @@ final class ObjectNoteNodeTest extends TestCase {
 	 */
 	private array $synced = [];
 
+	/**
+	 * Note id => attribution, for every adopted note filed under the step's author.
+	 *
+	 * @var array<int, NoteAttribution>
+	 */
+	private array $attributed = [];
+
 	private bool $mayUpdate = true;
 
 	private bool $isAdmin = false;
@@ -116,6 +124,11 @@ final class ObjectNoteNodeTest extends TestCase {
 
 		$notes->method('linkNote')->willReturnCallback(function (int $noteId, NoteSource $source): array {
 			$this->linked[$noteId] = $source->toArray();
+			return ['id' => $noteId];
+		});
+
+		$notes->method('attributeNote')->willReturnCallback(function (int $noteId, NoteAttribution $attribution): array {
+			$this->attributed[$noteId] = $attribution;
 			return ['id' => $noteId];
 		});
 
@@ -410,6 +423,45 @@ final class ObjectNoteNodeTest extends TestCase {
 		$out = $this->note($records, ['adopt' => 'only'] + self::ADOPT);
 
 		$this->assertSame(['adopted', 'unmatched'], array_column(array_column($out, '_note'), 'outcome'));
+	}
+
+	public function testAdoptKeepsTheNotesAuthorUnlessAskedToSetIt(): void {
+		$this->stored['case-1'] = [['id' => 40, 'message' => 'Same']];
+
+		$this->note([['case' => 'case-1', 'c' => ['id' => 'c-1', 'body' => 'Same']]], ['author' => 'anna'] + self::ADOPT);
+
+		$this->assertSame([], $this->attributed);
+	}
+
+	public function testAdoptAuthorFilesTheAdoptedNoteUnderAnExternalAuthorWithItsName(): void {
+		$this->isAdmin = true;
+		$this->stored['case-1'] = [['id' => 40, 'message' => 'Same']];
+		$config = ['adoptAuthor' => true, 'author' => '{{c.who}}', 'unknownAuthor' => 'external', 'authorName' => '{{c.name}} (tracker)'] + self::ADOPT;
+
+		$out = $this->note([['case' => 'case-1', 'c' => ['id' => 'c-1', 'body' => 'Same', 'who' => 'u-7', 'name' => 'Remco']]], $config);
+
+		$this->assertSame('adopted', $out[0]['_note']['outcome']);
+		$this->assertSame(['external', 'u-7', 'Remco (tracker)'], [$this->attributed[40]->author->type, $this->attributed[40]->author->id, $this->attributed[40]->name]);
+		$this->assertSame('c-1', $this->linked[40]['externalId']);
+	}
+
+	public function testAdoptAuthorFilesTheAdoptedNoteUnderAnAccountWithoutAName(): void {
+		$this->isAdmin = true;
+		$this->stored['case-1'] = [['id' => 40, 'message' => 'Same']];
+
+		$this->note([['case' => 'case-1', 'c' => ['id' => 'c-1', 'body' => 'Same']]], ['adoptAuthor' => true, 'author' => 'anna'] + self::ADOPT);
+
+		$this->assertSame(['users', 'anna', null], [$this->attributed[40]->author->type, $this->attributed[40]->author->id, $this->attributed[40]->name]);
+	}
+
+	public function testADryRunNeverAttributesAnAdoptedNote(): void {
+		$this->isAdmin = true;
+		$this->stored['case-1'] = [['id' => 40, 'message' => 'Same']];
+
+		$out = $this->simulated([['case' => 'case-1', 'c' => ['id' => 'c-1', 'body' => 'Same']]], ['adoptAuthor' => true, 'author' => 'anna'] + self::ADOPT);
+
+		$this->assertSame('adopted', $out[0]['_note']['outcome']);
+		$this->assertSame([], $this->attributed);
 	}
 
 	/**

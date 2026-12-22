@@ -163,3 +163,19 @@ The object-note step SHALL implement `IFlowWriteSimulation`. In a dry run it SHA
 - WHEN a dry run of an adopting step brings `c-1` "Two words", `c-2` "Same", `c-3` "Old" and `c-4` "New"
 - THEN the outcomes are adopted, ambiguous, present and created, the `_write` outcomes updated, skipped, unchanged and created, and no note is posted or linked
 - @e2e exclude flow engine dry run without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)
+
+### Requirement: Adopting a note can set its author (REQ-SYN-012)
+
+The object-note step SHALL accept `adoptAuthor: true`. With it, a note the step adopts SHALL be filed under the step's resolved author (`author`, with `unknownAuthor: external` for an author without an account) through `NoteWriterInterface::attributeNote`, before it is linked. An external author SHALL keep the shown name the step writes for a new note (`authorName`, else the actor id); an account SHALL carry no shown name, and one left by an earlier external author SHALL be dropped. The note's text and source link SHALL stay as they are. Without `adoptAuthor` an adopted note SHALL keep its author. A dry run SHALL attribute nothing. A blank actor SHALL be refused (400). Only flows attribute notes; the note API offers no attribution.
+
+#### Scenario: an adopted note takes the source's external author
+- GIVEN an object with one unlinked note "Same" written by the import account
+- WHEN a step with `adopt: true`, `adoptAuthor: true`, `unknownAuthor: external` and author `u-7` named "Remco (tracker)" brings `c-1` "Same"
+- THEN the outcome is adopted, the note is linked to `c-1` and filed under external actor `u-7` with shown name "Remco (tracker)"
+- @e2e exclude flow engine sync without UI of its own; covered by PHPUnit (ObjectNoteNodeTest, NoteServiceTest)
+
+#### Scenario: without adoptAuthor the author stays
+- GIVEN the same object
+- WHEN a step with `adopt: true` and author `anna` but without `adoptAuthor` brings `c-1` "Same"
+- THEN the note is linked and its author is not changed
+- @e2e exclude flow engine sync without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)

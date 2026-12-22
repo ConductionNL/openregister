@@ -206,7 +206,7 @@ class ObjectNoteNode implements
 		return [
 			'uuid', 'message', 'visibility', 'externalId', 'dedupe', 'author',
 			'authorName', 'unknownAuthor', 'sourceSystem', 'sourceUrl', 'sourceVersion', 'metadata', 'createdAt', 'failFast',
-			'sourceVisibility', 'visibilityMap', 'adopt', 'sync',
+			'sourceVisibility', 'visibilityMap', 'adopt', 'adoptAuthor', 'sync',
 		];
 	}//end configKeys()
 
@@ -516,7 +516,7 @@ class ObjectNoteNode implements
 	}//end itemNote()
 
 	/**
-	 * The note with the step's `dedupe`, `adopt` and `sync` modes.
+	 * The note with the step's `dedupe`, `adopt`, `adoptAuthor` and `sync` modes.
 	 *
 	 * @param array $note   The note.
 	 * @param array $config The step configuration.
@@ -526,9 +526,10 @@ class ObjectNoteNode implements
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-brings-a-synced-notes-text-in-line-with-its-source-req-syn-007
 	 */
 	private function withStepModes(array $note, array $config): array {
-		$note['dedupe'] = (string)($config['dedupe'] ?? 'none');
-		$note['adopt']  = (new ObjectNoteSyncConfig(l10n: $this->l10n))->adoptMode(config: $config);
-		$note['sync']   = (($config['sync'] ?? false) === true);
+		$note['dedupe']      = (string)($config['dedupe'] ?? 'none');
+		$note['adopt']       = (new ObjectNoteSyncConfig(l10n: $this->l10n))->adoptMode(config: $config);
+		$note['sync']        = (($config['sync'] ?? false) === true);
+		$note['adoptAuthor'] = (($config['adoptAuthor'] ?? false) === true);
 
 		return $note;
 	}//end withStepModes()

@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service;
 
+use Exception;
+use OCA\OpenRegister\Kernel\Contracts\Value\NoteAttribution;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 
 /**
@@ -55,4 +57,29 @@ trait NoteSyncing {
 
 		return ['synced' => $changed] + $this->commentToArray(comment: $comment);
 	}//end syncNote()
+
+	/**
+	 * File an existing note under another actor; its text and source link stay as they are.
+	 *
+	 * @param int             $noteId      The note.
+	 * @param NoteAttribution $attribution The actor and its shown name.
+	 *
+	 * @throws Exception If the note does not exist (404) or the actor is blank (400).
+	 *
+	 * @return array<string, mixed> The note.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-adopting-a-note-can-set-its-author-req-syn-012
+	 */
+	#[\Override]
+	public function attributeNote(int $noteId, NoteAttribution $attribution): array {
+		if (trim($attribution->author->type) === '' || trim($attribution->author->id) === '') {
+			throw new Exception('A note needs an author', 400);
+		}
+
+		$comment = $this->loadComment(noteId: $noteId);
+		(new NoteSyncFields())->attribute(comment: $comment, attribution: $attribution);
+		$this->commentsManager->save($comment);
+
+		return $this->commentToArray(comment: $comment);
+	}//end attributeNote()
 }//end trait

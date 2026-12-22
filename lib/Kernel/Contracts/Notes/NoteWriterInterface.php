@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Notes;
 use Exception;
 use OCA\OpenRegister\Exception\NoteEditForbiddenException;
 use OCA\OpenRegister\Exception\NoteLockedException;
+use OCA\OpenRegister\Kernel\Contracts\Value\NoteAttribution;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteSource;
@@ -133,6 +134,24 @@ interface NoteWriterInterface {
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
 	 */
 	public function linkNote(int $noteId, NoteSource $source): array;
+
+	/**
+	 * File an existing note under another actor; its text and source link stay as they are.
+	 *
+	 * For a sync that adopts a note an earlier import wrote under the wrong account: the
+	 * adopted note takes the author the source names. Flows only, never a user through the UI.
+	 *
+	 * @param int             $noteId      The note.
+	 * @param NoteAttribution $attribution The actor, and the name shown for one without an account.
+	 *
+	 * @throws Exception If the note does not exist (404) or the actor is blank (400).
+	 *
+	 * @return array<string, mixed> The note.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-adopting-a-note-can-set-its-author-req-syn-012
+	 */
+	public function attributeNote(int $noteId, NoteAttribution $attribution): array;
+
 	/**
 	 * Bring a synced note's text in line with its source.
 	 *
