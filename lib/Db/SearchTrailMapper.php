@@ -117,13 +117,6 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	];
 
 	/**
-	 * Fills a new trail from the query, the request and the user.
-	 *
-	 * @var SearchTrailFiller
-	 */
-	private readonly SearchTrailFiller $filler;
-
-	/**
 	 * Constructor for SearchTrailMapper
 	 *
 	 * @param IDBConnection $db Database connection
@@ -133,12 +126,11 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 */
 	public function __construct(
 		IDBConnection $db,
-		IRequest $request,
-		IUserSession $userSession,
+		private readonly IRequest $request,
+		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_search_trails', entityClass: SearchTrail::class);
-		$this->filler = new SearchTrailFiller(request: $request, userSession: $userSession);
 	}//end __construct()
 
 	/**
@@ -323,7 +315,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 */
 	private function recordSearch(SearchTrail $searchTrail, array $searchQuery): SearchTrail {
 		// Set the search parameters, the request information and the user information.
-		$this->filler->fill(searchTrail: $searchTrail, query: $searchQuery);
+		(new SearchTrailFiller(request: $this->request, userSession: $this->userSession))->fill(searchTrail: $searchTrail, query: $searchQuery);
 
 		// Calculate and set the size of the search trail entry, with a minimum default of 14 bytes.
 		$serializedSize = strlen(serialize($searchTrail->jsonSerialize()));
