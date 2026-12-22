@@ -485,3 +485,6 @@
 - main green, no conflicting PRs besides withdrawn #2469. hermiq#2549 (feature/refactor-hermiq-jc6-1222 -> feature/refactoring, non-draft): ScheduleService::replayRun 73 -> 60 NLOC (ReplayPayload class, existing resetRunState reused), dryRunNow 55 -> 49. Mutant killed, 119 schedule tests green.
 - Left: ScheduleService::writeRunAudit (48), runTurn (46), runAgentAsOwner (45), SessionController::create/update/destroy, AgentsController::update/destroy, ChatStreamController::stream. Trap: phpmd StaticAccess flags ReplayPayload-style static helpers; use instance methods.
 - 2026-12-22T18:57:22Z jc-5 (sonnet) hermiq: checked, remaining >60 NLOC units all in open #2546; nothing new, moved to pipelinq
+
+## 2026-12-22T19:14:19Z cb-6 (sonnet) app-hermiq
+- hermiq#2546 was CONFLICTING (feature/refactoring also split ChatController::warm). Merged base into the branch, kept ChatCliWarmer collaborator, dropped the duplicate warmAgent. php -l only (no vendor installed this run); psalm/phpmd not re-run. Left: goal 2 browser scenarios, goal 3 perf.
