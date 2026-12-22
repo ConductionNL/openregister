@@ -28,6 +28,7 @@ use GuzzleHttp\Exception\GuzzleException;
 use OCA\OpenRegister\Service\Security\SafeFetchUrl;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\StreamInterface;
 use Psr\Http\Message\UriInterface;
 use RuntimeException;
 
@@ -150,7 +151,7 @@ final class ExternalSchemaFetcher {
 	 *
 	 * @return string
 	 *
-	 * @throws RuntimeException When the body passes the ceiling.
+	 * @throws RuntimeException When the declared or the read length passes the ceiling.
 	 */
 	private static function read(ResponseInterface $response): string {
 		$length = $response->getHeaderLine('Content-Length');
@@ -158,22 +159,32 @@ final class ExternalSchemaFetcher {
 			throw self::tooLarge();
 		}
 
-		$stream = $response->getBody();
-		$body   = '';
-		while ($stream->eof() === false) {
-			$chunk = $stream->read(self::CHUNK);
-			if ($chunk === '') {
-				break;
-			}
+		return self::readCapped(stream: $response->getBody());
+	}//end read()
 
+	/**
+	 * Read a stream in chunks, refusing it once it passes the ceiling.
+	 *
+	 * @param StreamInterface $stream The body stream.
+	 *
+	 * @return string
+	 *
+	 * @throws RuntimeException When the body passes the ceiling.
+	 */
+	private static function readCapped(StreamInterface $stream): string {
+		$body  = '';
+		$chunk = $stream->read(self::CHUNK);
+		while ($chunk !== '') {
 			$body .= $chunk;
 			if (strlen($body) > self::MAX_BYTES) {
 				throw self::tooLarge();
 			}
+
+			$chunk = $stream->read(self::CHUNK);
 		}
 
 		return $body;
-	}//end read()
+	}//end readCapped()
 
 	/**
 	 * The refusal for a body past the ceiling.
