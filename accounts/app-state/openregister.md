@@ -1943,3 +1943,9 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 ## 2026-12-22T17:48:15Z jc-4 (sonnet, app-openregister) goal 2 coverage
 - openregister#16755 (feature/test-coverage-openregister-jc4-20261222 -> feature/test-coverage, non-draft): DeleteObject::auditSoftDelete now sets the returned audit row as lastLog on the entity (deletion-audit-trail 'Delete response with audit reference'); test + mutation check, scenario marked @e2e exclude. phpcs/psalm not run (no vendor).
 - Left in deletion-audit-trail: 'Distinguish data subject from deleting actor' (erasure/pseudonymise path).
+
+## 2026-12-22T17:50:42Z ag-7 or-phpmd-static (check only, main e03a123e3)
+- StaticAccess 5 on main outside the baseline (new since 13:39Z): FilesRegistrar::register x2 (FilesServiceBindings::register, FilesMapperRegistrar::register), TargetedSchemaChange::onTheServer (Server::get), EnsureTaskKeyUniqueIndex::schema (TargetedSchemaChange::onTheServer), ExactMultipleOfKeyword::isMultipleOf (Opis Helper::isMultipleOf). No open or-phpmd PR touches them. Next run: fix these 5.
+- BooleanArgumentFlag 39, all lib/Kernel/Contracts: owned by contract-flag-args-1221.
+- All ~80 open or-phpmd PRs reported mergeable (none CONFLICTING).
+- SETUP: full 'phpmd lib' takes about 20 minutes in this sandbox; start it in the background first thing.
