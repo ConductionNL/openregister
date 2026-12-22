@@ -40,21 +40,33 @@ use RuntimeException;
  */
 final class GitHubIssueTracker {
 	/**
+	 * HTTP client, taken from the shared transport.
+	 *
+	 * @var IClient
+	 */
+	private readonly IClient $client;
+
+	/**
+	 * Logger, taken from the shared transport.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IClient $client HTTP client.
 	 * @param GitHubTokens $tokens The per-user tokens.
 	 * @param AttributionFormatter $attributionFormatter Server-PAT attribution helper.
-	 * @param GitHubRequests $requests The shared API transport.
-	 * @param LoggerInterface $logger Logger.
+	 * @param GitHubRequests $requests The shared API transport (also gives the client and logger).
 	 */
 	public function __construct(
-		private readonly IClient $client,
 		private readonly GitHubTokens $tokens,
 		private readonly AttributionFormatter $attributionFormatter,
 		private readonly GitHubRequests $requests,
-		private readonly LoggerInterface $logger,
 	) {
+		$this->client = $requests->client;
+		$this->logger = $requests->logger;
 	}//end __construct()
 
 	/**

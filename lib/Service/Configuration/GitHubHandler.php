@@ -120,16 +120,10 @@ class GitHubHandler implements GitHubClientInterface {
 	) {
 		$this->requests = new GitHubRequests(client: $client, appConfig: $appConfig, logger: $logger);
 		$cache = $cacheFactory->createDistributed('openregister_github_configs');
-		$this->search = new GitHubConfigurationSearch(client: $client, appConfig: $appConfig, requests: $this->requests, cache: $cache, logger: $logger);
+		$this->search = new GitHubConfigurationSearch(requests: $this->requests, cache: $cache);
 		$this->publisher = new GitHubPublisher(client: $client, requests: $this->requests, logger: $logger);
-		$this->tokens = new GitHubTokens(client: $client, appConfig: $appConfig, config: $config, requests: $this->requests, logger: $logger);
-		$this->issues = new GitHubIssueTracker(
-			client: $client,
-			tokens: $this->tokens,
-			attributionFormatter: $attributionFormatter,
-			requests: $this->requests,
-			logger: $logger
-		);
+		$this->tokens = new GitHubTokens(requests: $this->requests, config: $config);
+		$this->issues = new GitHubIssueTracker(tokens: $this->tokens, attributionFormatter: $attributionFormatter, requests: $this->requests);
 		$this->reader = new GitHubIssueReader(client: $client, appConfig: $appConfig);
 	}//end __construct()
 

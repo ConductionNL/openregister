@@ -36,21 +36,39 @@ use Psr\Log\LoggerInterface;
  */
 final class GitHubTokens {
 	/**
+	 * HTTP client, taken from the shared transport.
+	 *
+	 * @var IClient
+	 */
+	private readonly IClient $client;
+
+	/**
+	 * App-level configuration (the server token), taken from the shared transport.
+	 *
+	 * @var IAppConfig
+	 */
+	private readonly IAppConfig $appConfig;
+
+	/**
+	 * Logger, taken from the shared transport.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IClient $client HTTP client.
-	 * @param IAppConfig $appConfig App-level configuration (the server token).
+	 * @param GitHubRequests $requests The shared API transport (also gives the client, app config and logger).
 	 * @param IConfig $config Per-user configuration.
-	 * @param GitHubRequests $requests The shared API transport.
-	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
-		private readonly IClient $client,
-		private readonly IAppConfig $appConfig,
-		private readonly IConfig $config,
 		private readonly GitHubRequests $requests,
-		private readonly LoggerInterface $logger,
+		private readonly IConfig $config,
 	) {
+		$this->client = $requests->client;
+		$this->appConfig = $requests->appConfig;
+		$this->logger = $requests->logger;
 	}//end __construct()
 
 	/**

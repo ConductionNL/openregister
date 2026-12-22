@@ -64,9 +64,9 @@ final class GitHubRequests {
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
-		private readonly IClient $client,
-		private readonly IAppConfig $appConfig,
-		private readonly LoggerInterface $logger,
+		public readonly IClient $client,
+		public readonly IAppConfig $appConfig,
+		public readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 

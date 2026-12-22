@@ -56,21 +56,39 @@ final class GitHubConfigurationSearch {
 	];
 
 	/**
+	 * HTTP client, taken from the shared transport.
+	 *
+	 * @var IClient
+	 */
+	private readonly IClient $client;
+
+	/**
+	 * App-level configuration (the server token), taken from the shared transport.
+	 *
+	 * @var IAppConfig
+	 */
+	private readonly IAppConfig $appConfig;
+
+	/**
+	 * Logger, taken from the shared transport.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IClient $client HTTP client.
-	 * @param IAppConfig $appConfig App-level configuration (the server token).
-	 * @param GitHubRequests $requests The shared API transport.
+	 * @param GitHubRequests $requests The shared API transport (also gives the client, app config and logger).
 	 * @param ICache $cache Cache of enriched configuration details.
-	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
-		private readonly IClient $client,
-		private readonly IAppConfig $appConfig,
 		private readonly GitHubRequests $requests,
 		private readonly ICache $cache,
-		private readonly LoggerInterface $logger,
 	) {
+		$this->client = $requests->client;
+		$this->appConfig = $requests->appConfig;
+		$this->logger = $requests->logger;
 	}//end __construct()
 
 	/**
@@ -493,7 +511,10 @@ final class GitHubConfigurationSearch {
 	 */
 	private function getRawConfiguration(GitHubFileLocation $location): ?array {
 		$rawUrl = $location->rawUrl();
-		$this->logger->debug(message: self::LOG_TAG.'Enriching configuration details from raw URL', context: self::logContext(extra: ['url' => $rawUrl]));
+		$this->logger->debug(
+			message: self::LOG_TAG.'Enriching configuration details from raw URL',
+			context: self::logContext(extra: ['url' => $rawUrl])
+		);
 
 		$response = $this->client->request('GET', $rawUrl, ['headers' => ['Accept' => 'application/json'], 'allow_redirects' => false]);
 
