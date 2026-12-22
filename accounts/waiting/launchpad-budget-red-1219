@@ -1,1 +1,1 @@
-2026-12-22T15:33:23Z waits on nextcloud-vue#3648 + hydra#850 merge and an nc-vue dev release
+2026-12-22T17:29:07Z nextcloud-vue#3648 merged; waits on the nc-vue dev release, then launchpad pin bump + main dispatch
