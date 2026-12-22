@@ -36,3 +36,5 @@
 - 2026-12-22T14:49:23Z ag-5 run-end 5m reason:other: app-buildiq waits on open PRs #2559-2561 merging, other app lanes recently run lanes:app-buildiq
 2026-12-22T16:50:58Z ag-5 start
 2026-12-22T17:07:34Z ag-5 end app-dossiq green:unchanged scenarios:2321->2318 perf:0 sig:0
+2026-12-22T17:08:21Z ag-5 end app-openregister no code, notes only (computed-fields spec drift)
+- 2026-12-22T17:08:21Z ag-5 run-end 35m reason:other: dossiq and openregister coverage saturated for one sonnet run (remaining scenarios are spec/code drift needing decisions); dossiq#10266 opened lanes:app-dossiq,app-openregister
