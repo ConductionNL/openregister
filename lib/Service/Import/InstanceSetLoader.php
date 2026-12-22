@@ -54,11 +54,11 @@ class InstanceSetLoader {
 	/**
 	 * Constructor.
 	 *
-	 * @param ConfigurationTransferInterface  $transfer       Imports one register export.
-	 * @param ConfigurationMapperInterface    $configurations Tracks each loaded register.
-	 * @param ObjectFileCarrierInterface      $files          Writes the objects' files.
-	 * @param IAppConfig                      $appConfig      The app configuration.
-	 * @param InstanceSetUnlistedObjects|null $unlisted       Saves the objects the import leaves alone (no slug).
+	 * @param ConfigurationTransferInterface $transfer       Imports one register export.
+	 * @param ConfigurationMapperInterface   $configurations Tracks each loaded register.
+	 * @param ObjectFileCarrierInterface     $files          Writes the objects' files.
+	 * @param IAppConfig                     $appConfig      The app configuration.
+	 * @param InstanceSetUnlistedObjects|null $unlisted      Saves the objects the import leaves alone (no slug).
 	 */
 	public function __construct(
 		private readonly ConfigurationTransferInterface $transfer,
@@ -159,7 +159,11 @@ class InstanceSetLoader {
 
 		$rows = [['kind' => 'register', 'item' => $name, 'status' => 'loaded']];
 		$rows = array_merge($rows, self::schemaRows(result: $result));
-		$saved = $this->saveUnlistedObjects(export: $export, result: $result, name: $name);
+		$saved = [];
+		if ($this->unlisted !== null) {
+			$saved = $this->unlisted->save(export: $export, result: $result, name: $name, registerId: self::firstRegisterId(result: $result));
+		}
+
 		$rows  = array_merge($rows, self::objectRows(export: $export, result: $result, saved: $saved));
 
 		return array_merge($rows, $this->loadFiles(files: $files, registerId: self::firstRegisterId(result: $result)));
@@ -187,71 +191,6 @@ class InstanceSetLoader {
 			]
 		);
 	}//end trackingConfiguration()
-
-	/**
-	 * Save the objects the configuration import does not write: those without a slug.
-	 *
-	 * The configuration import writes only listed objects with an `@self.slug`
-	 * (seed data, matched by slug). An exported register's objects usually have
-	 * none, so they are saved here by their uuid through the normal save, which
-	 * also re-encrypts field-encrypted properties with this instance's key.
-	 * A failed save is reported on the object's row, not thrown.
-	 *
-	 * @param array<string, mixed> $export The register export.
-	 * @param array<string, mixed> $result The configuration import's result.
-	 * @param string               $name   The register's slug in the set.
-	 *
-	 * @return array<string, true|string> Per uuid, true when saved or the error.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
-	 */
-	private function saveUnlistedObjects(array $export, array $result, string $name): array {
-		$registerId = self::firstRegisterId(result: $result) ?? $this->unlisted?->registerIdOf(slug: $name);
-		if ($this->unlisted === null || $registerId === null) {
-			return [];
-		}
-
-		$objects = self::unlistedObjects(export: $export, schemaIds: self::schemaIdsBySlug(result: $result));
-
-		return $this->unlisted->saved(objects: $objects, registerId: $registerId);
-	}//end saveUnlistedObjects()
-
-	/**
-	 * The schema ids the import wrote, by slug.
-	 *
-	 * @param array<string, mixed> $result The configuration import's result.
-	 *
-	 * @return array<string, int> The ids.
-	 */
-	private static function schemaIdsBySlug(array $result): array {
-		$schemaIds = [];
-		foreach ((array)($result['schemas'] ?? []) as $schema) {
-			$schemaIds[(string)$schema->getSlug()] = (int)$schema->getId();
-		}
-
-		return $schemaIds;
-	}//end schemaIdsBySlug()
-
-	/**
-	 * The exported objects the configuration import leaves alone: with an id, of a written schema, without a slug.
-	 *
-	 * @param array<string, mixed> $export    The register export.
-	 * @param array<string, int>   $schemaIds The written schemas' ids by slug.
-	 *
-	 * @return list<array{0: string, 1: array<string, mixed>, 2: int}> Each object's uuid, the object and its schema id.
-	 */
-	private static function unlistedObjects(array $export, array $schemaIds): array {
-		$unlisted = [];
-		foreach ((array)($export['components']['objects'] ?? []) as $object) {
-			$uuid     = ExportedObjectUuid::of(object: $object);
-			$schemaId = ($schemaIds[(string)($object['@self']['schema'] ?? '')] ?? null);
-			if ($uuid !== null && $schemaId !== null && empty($object['@self']['slug'] ?? null) === true) {
-				$unlisted[] = [$uuid, $object, $schemaId];
-			}
-		}
-
-		return $unlisted;
-	}//end unlistedObjects()
 
 	/**
 	 * One row per schema the import wrote or refused.

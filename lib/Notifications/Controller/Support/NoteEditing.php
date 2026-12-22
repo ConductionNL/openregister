@@ -51,6 +51,8 @@ final class NoteEditing {
 	/**
 	 * Update one of the object's notes.
 	 *
+	 * A payload with `sourceLink` only links the note to its source, and only for an administrator.
+	 *
 	 * @param ObjectNote           $target The object and the note on it.
 	 * @param array<string, mixed> $data   The request parameters.
 	 *
@@ -60,6 +62,9 @@ final class NoteEditing {
 	 */
 	public function update(ObjectNote $target, array $data): JSONResponse {
 		$this->services->noteService->requireNoteOf(objectUuid: (string)$target->object->getUuid(), noteId: $target->noteId);
+		if (array_key_exists('sourceLink', $data) === true) {
+			return (new NoteSourceLinking(services: $this->services))->link(target: $target, raw: $data['sourceLink']);
+		}
 
 		$write = $this->resolveNoteWrite(target: $target, data: $data);
 		if ($write['refusal'] !== null) {
