@@ -124,3 +124,4 @@
 2026-12-22T12:48:27Z jc-4 end app-buildiq green:yes scenarios:none perf:0 sig:2 units
 - 2026-12-22T12:48:27Z jc-4 run-end 38m reason:other: only app lanes left were leased or fresh; one refactor PR done, context cost of the rest outweighed gain lanes:app-buildiq
 2026-12-22T13:46:34Z jc-4 start
+2026-12-22T13:47:21Z jc-4 end perf-opencatalogi items 0/3 waiting on merges
