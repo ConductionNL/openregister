@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Service\Flow\FlowIdentity;
+use OCA\OpenRegister\Service\Flow\FlowImportDrafts;
 use OCA\OpenRegister\Service\Flow\FlowImportMatcher;
 use OCA\OpenRegister\Service\Flow\FlowPortability;
 use OCA\OpenRegister\Service\Flow\FlowReferences;
@@ -126,11 +127,10 @@ class FlowPortabilityTest extends TestCase {
 	private function portability(?IDBConnection $db=null): FlowPortability {
 		return new FlowPortability(
 			flows: $this->flows,
-			versions: $this->versions,
+			drafts: new FlowImportDrafts(versions: $this->versions, db: ($db ?? $this->createMock(originalClassName: IDBConnection::class))),
 			matcher: new FlowImportMatcher(flows: $this->flows, identity: new FlowIdentity(mapper: $this->mapper)),
 			logger: new NullLogger(),
-			references: new FlowReferences(mapper: $this->mapper),
-			db: $db
+			references: new FlowReferences(mapper: $this->mapper)
 		);
 	}//end portability()
 
