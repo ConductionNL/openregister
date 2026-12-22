@@ -3478,6 +3478,7 @@ Service/Rbac/GrantManageGuard.php,46,Service,Access,Access/Service/Rbac/GrantMan
 Service/Rbac/GrantRuleFit.php,77,Service,Access,Access/Service/Rbac/GrantRuleFit.php,0,,Core
 Service/Rbac/HierarchyAnnotationValidator.php,170,Service,Service,Service/Rbac/HierarchyAnnotationValidator.php,0,,Core
 Service/Rbac/HierarchyDescender.php,244,Service,Access,Access/Service/Rbac/HierarchyDescender.php,0,87,Core
+Service/Rbac/HierarchyParentWalk.php,,Service,,,,,Rbac
 Service/Rbac/HierarchyGrantExpander.php,206,Service,Access,Access/Service/Rbac/HierarchyGrantExpander.php,0,109,Core
 Service/Rbac/InheritedGrantLister.php,76,Service,Access,Access/Service/Rbac/InheritedGrantLister.php,0,,Core
 Service/Rbac/MatrixRowWhere.php,70,Service,Access,Access/Service/Rbac/MatrixRowWhere.php,0,,Core

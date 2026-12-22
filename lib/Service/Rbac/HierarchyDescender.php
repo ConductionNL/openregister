@@ -102,6 +102,13 @@ class HierarchyDescender {
 	private ?array $tables = null;
 
 	/**
+	 * Reads one row's parent and walks a chain of them.
+	 *
+	 * @var HierarchyParentWalk
+	 */
+	private readonly HierarchyParentWalk $parents;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db The database.
@@ -115,6 +122,7 @@ class HierarchyDescender {
 		private readonly RegisterMapperInterface $registerMapper,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->parents = new HierarchyParentWalk(db: $this->db, logger: $this->logger);
 	}//end __construct()
 
 	/**
@@ -460,36 +468,8 @@ class HierarchyDescender {
 			return [];
 		}
 
-		return $this->walkUp(hierarchy: $hierarchy, objectUuid: $ref->id);
+		return $this->parents->walkUp(hierarchy: $hierarchy, objectUuid: $ref->id);
 	}//end ancestorsOf()
-
-	/**
-	 * Follow the parent column up from one object, bounded by depth and stopped by a cycle.
-	 *
-	 * @param array<string, mixed> $hierarchy  The object's hierarchy entry.
-	 * @param string               $objectUuid The object to start from.
-	 *
-	 * @return array<int, string> Ancestor uuids, nearest first.
-	 */
-	private function walkUp(array $hierarchy, string $objectUuid): array {
-		$ancestors = [];
-		$seen = [$objectUuid => true];
-		$current = $objectUuid;
-
-		for ($depth = 0; $depth < $hierarchy['maxDepth']; $depth++) {
-			$parent = $this->parentOf(hierarchy: $hierarchy, uuid: $current);
-
-			if ($parent === null || $parent === '' || isset($seen[$parent]) === true) {
-				break;
-			}
-
-			$ancestors[] = $parent;
-			$seen[$parent] = true;
-			$current = $parent;
-		}
-
-		return $ancestors;
-	}//end walkUp()
 
 	/**
 	 * The hierarchy declaration for one register and schema, or null.
@@ -516,55 +496,6 @@ class HierarchyDescender {
 
 		return null;
 	}//end hierarchyFor()
-
-	/**
-	 * The uuid one row names as its parent, or null.
-	 *
-	 * @param array<string, mixed> $hierarchy The row's hierarchy entry: its table and parent column.
-	 * @param string               $uuid      The row.
-	 *
-	 * @return string|null The parent UUID, or null.
-	 */
-	private function parentOf(array $hierarchy, string $uuid): ?string {
-		try {
-			return $this->readParent(hierarchy: $hierarchy, uuid: $uuid);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[HierarchyDescender] Could not read an object\'s parent; the walk up stops here',
-				context: self::failureContext(where: ['table' => $hierarchy['table'], 'object' => $uuid], error: $e)
-			);
-			return null;
-		}
-	}//end parentOf()
-
-	/**
-	 * Read the uuid one row names as its parent.
-	 *
-	 * @param array<string, mixed> $hierarchy The row's hierarchy entry: its table and parent column.
-	 * @param string               $uuid      The row.
-	 *
-	 * @return string|null The parent UUID, '' when the row names none, null when there is no such row.
-	 *
-	 * @throws Throwable When the table cannot be read.
-	 */
-	private function readParent(array $hierarchy, string $uuid): ?string {
-		$parentColumn = $hierarchy['parentColumn'];
-		$qb = $this->db->getQueryBuilder();
-		$qb->select($parentColumn)
-			->from($hierarchy['table'])
-			->where($qb->expr()->eq('_uuid', $qb->createNamedParameter($uuid)))
-			->setMaxResults(1);
-
-		$result = $qb->executeQuery();
-		$row = $result->fetch();
-		$result->closeCursor();
-
-		if (is_array($row) === false) {
-			return null;
-		}
-
-		return (string)($row[$parentColumn] ?? '');
-	}//end readParent()
 
 	/**
 	 * The context of a warning about a failed read: where it was called, what it read, and why it failed.
