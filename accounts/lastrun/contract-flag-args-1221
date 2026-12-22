@@ -1,1 +1,1 @@
-2026-12-22T09:29:24Z cc-7 openregister#16674 BooleanArgumentFlag 39->36; #16537 main merged in
+2026-12-22T12:35:51Z cc-8 #16708 DRAFT importFromApp removal (BAF 39->38 on its base); hermiq#2519 READY; waits on #16550/#2519 and #16537+.github#1154
