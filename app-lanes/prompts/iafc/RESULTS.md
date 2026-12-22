@@ -163,3 +163,4 @@ No merges by this lane (rule 3).
 ## Coordinator, 2026-12-22 about 07:45
 - MERGED openregister #16643 (synced notes: sync mode, adopt author, adopt dry run). The coordinator merged main in (component maps: union, plus 8 CSV rows for the new note files, regenerated). Locally: Flow 4,507 OK; Note* 893 with 1 error that is also on main (`NoteServiceAudienceTest::testAReplyWhoseParentVanishesBeforeItsGroupsAreReadHasNoGroups`); ComponentDefinition/DependencyRules OK.
 - **iafc-synced-notes: #16643 is MERGED. Build the rest (4c-ii inbound soft delete, and anything left) on a NEW branch from main, as a new PR. Do not push to feature/synced-notes-sync-mode any more.**
+- iafc-or-hygiene (cc-8, 2026-12-22T06:17:25Z): openregister#16659 (F18) merged.
