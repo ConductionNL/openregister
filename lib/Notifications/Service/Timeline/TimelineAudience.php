@@ -111,6 +111,22 @@ class TimelineAudience implements AudienceGroupCheckInterface {
 	}//end mayReadGroups()
 
 	/**
+	 * Whether the current reader is an administrator; false without a reader or a group manager.
+	 *
+	 * @return boolean True for an administrator.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-an-administrator-links-a-note-to-its-source-through-the-note-api-req-syn-008
+	 */
+	public function readerIsAdministrator(): bool {
+		$user = $this->userSession->getUser();
+		if ($user === null || $this->groups === null) {
+			return false;
+		}
+
+		return $this->groups->isAdmin($user->getUID());
+	}//end readerIsAdministrator()
+
+	/**
 	 * Whether this instance can restrict something to groups at all.
 	 *
 	 * @return boolean False without a group manager.

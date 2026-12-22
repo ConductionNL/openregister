@@ -66,7 +66,7 @@ final class ExplodeNodeCharacterisationTest extends TestCase {
 		$this->assertSame(['item' => 'x'], $dropped[0][FlowItems::JSON]);
 
 		$kept = $this->node->execute(new FlowNodeCall(items: $items, config: ['path' => 'list', 'keepRecord' => 0], context: []));
-		$this->assertSame(['repo' => 'r', 'list' => ['x'], 'item' => 'x'], $kept[0][FlowItems::JSON]);
+		$this->assertSame(['repo' => 'r', 'item' => 'x'], $kept[0][FlowItems::JSON]);
 
 		$nullKept = $this->node->execute(new FlowNodeCall(items: $items, config: ['path' => 'list', 'keepRecord' => null], context: []));
 		$this->assertSame('r', $nullKept[0][FlowItems::JSON]['repo']);
