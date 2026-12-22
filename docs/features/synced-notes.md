@@ -21,6 +21,14 @@ copy keep where it came from.
 Each item leaves the step with `_note: {outcome, noteId}`; the outcome is `created`, `present`,
 `adopted`, `ambiguous`, `unmatched`, `updated`, `deleted`, `absent` or `failed`.
 
+## On the timeline
+
+A note the step creates, syncs or adopts is on the object's timeline and in the entry search, like
+a note written in Nextcloud. Its record carries the note's own author and creation time, not the
+person whose run wrote it: an external author is shown by name (the timeline API returns
+`authorExternal: true` and `authorDisplayName`), with no account lookup. A synced note applies no
+mentions, so a sync never notifies the people a comment names. A dry run records nothing.
+
 ## Changes made here
 
 A note edited or deleted in Nextcloud starts the flows that carry the change back to its source.

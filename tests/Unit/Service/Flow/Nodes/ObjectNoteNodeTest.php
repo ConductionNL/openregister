@@ -13,6 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\SyncedNoteTimelineInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectReadRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
@@ -27,6 +28,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowRunActor;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectStepRights;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNode;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteWriters;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -78,6 +80,15 @@ final class ObjectNoteNodeTest extends TestCase {
 	 */
 	private array $attributed = [];
 
+	/**
+	 * Object uuid and note id of every note put on the timeline.
+	 *
+	 * @var list<array{0: string, 1: int}>
+	 */
+	private array $onTimeline = [];
+
+	private ?SyncedNoteTimelineInterface $timeline = null;
+
 	private bool $mayUpdate = true;
 
 	private bool $isAdmin = false;
@@ -93,6 +104,19 @@ final class ObjectNoteNodeTest extends TestCase {
 	 * The uid the work ran as.
 	 */
 	private ?string $ranAs = null;
+
+	protected function setUp(): void {
+		parent::setUp();
+		$this->timeline = new class ($this->onTimeline) implements SyncedNoteTimelineInterface {
+			/** @param list<array{0: string, 1: int}> $seen */
+			public function __construct(private array &$seen) {
+			}
+
+			public function recordSyncedNote(string $objectUuid, int $noteId): void {
+				$this->seen[] = [$objectUuid, $noteId];
+			}
+		};
+	}
 
 	private function node(): ObjectNoteNode {
 		$l10n = $this->createMock(IL10N::class);
@@ -152,7 +176,7 @@ final class ObjectNoteNodeTest extends TestCase {
 		return new ObjectNoteNode(
 			new ObjectStepRights($objects, $rights, $this->createMock(ObjectReadRightsInterface::class), $this->createMock(SchemaMapperInterface::class)),
 			new FlowRunActor($users, $groups),
-			$notes,
+			new ObjectNoteWriters($notes, $this->timeline),
 			new FlowNodePresentation($l10n, $this->createMock(IURLGenerator::class))
 		);
 	}
@@ -200,6 +224,46 @@ final class ObjectNoteNodeTest extends TestCase {
 		$this->assertSame('c-1', $this->posted[0]['draft']->externalId());
 		$this->assertSame('sync-bot', $this->posted[0]['author']->id);
 		$this->assertSame([['outcome' => 'created', 'noteId' => 1], ['outcome' => 'created', 'noteId' => 2]], array_column($out, '_note'));
+	}
+
+	public function testEveryWrittenNoteIsPutOnItsObjectsTimeline(): void {
+		$this->note(self::comments(), self::BY_SOURCE_ID);
+
+		$this->assertSame([['case-1', 1], ['case-1', 2]], $this->onTimeline);
+	}
+
+	public function testASkippedNoteIsNotPutOnTheTimelineAgain(): void {
+		$this->note(self::comments(), self::BY_SOURCE_ID);
+		$this->onTimeline = [];
+
+		$this->note(self::comments(), self::BY_SOURCE_ID);
+
+		$this->assertSame([], $this->onTimeline);
+	}
+
+	public function testASyncedTextAndAnAdoptedNoteRefreshTheirRecord(): void {
+		$this->note(self::comments(), self::BY_SOURCE_ID);
+		$this->onTimeline = [];
+		$edited = [['case' => 'case-1', 'comment' => ['id' => 'c-1', 'body' => 'First, edited']], self::comments()[1]];
+		$this->note($edited, ['sync' => true] + self::BY_SOURCE_ID);
+		$this->stored['case-2'] = [['id' => 40, 'message' => 'Two words']];
+		$this->note([['case' => 'case-2', 'c' => ['id' => 'c-7', 'body' => 'Two words']]], self::ADOPT);
+
+		$this->assertSame([['case-1', 1], ['case-2', 40]], $this->onTimeline);
+	}
+
+	public function testADryRunPutsNothingOnTheTimeline(): void {
+		$this->simulated(self::comments(), self::BY_SOURCE_ID);
+
+		$this->assertSame([], $this->onTimeline);
+	}
+
+	public function testWithoutATimelineTheNotesAreWrittenAsBefore(): void {
+		$this->timeline = null;
+
+		$out = $this->note(self::comments(), self::BY_SOURCE_ID);
+
+		$this->assertSame(['created', 'created'], array_column(array_column($out, '_note'), 'outcome'));
 	}
 
 	public function testASecondRunSkipsNotesWhoseSourceIdIsThere(): void {

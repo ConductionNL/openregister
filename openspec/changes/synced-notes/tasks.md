@@ -12,6 +12,16 @@
   - [ ] dossiq timeline and the Nextcloud comment panel (the panel resolves an actor's name only
         by its type and id: a display-name resolver for `external` needs the name in the id or
         a lookup).
+    - [x] Checked live (NC35, main 3a93ed63): the note API and CnNotesCard/CnNotesTab render an
+          external actor; the Nextcloud comment panel lists only `files` comments, so object notes
+          never appear there (n/a). Gap found: a flow-written note got NO timeline record.
+    - [x] 2b-i. A note the object-note step creates, syncs or adopts gets its timeline record
+          through the Kernel contract `SyncedNoteTimelineInterface`, under the note's own author
+          (an account, or `external:<name>`) and creation time, never the run owner; an existing
+          record is brought in line; a dry run records nothing; no mention or reference is derived
+          (REQ-SYN-014).
+    - [ ] 2b-ii. nextcloud-vue `CnTimelineManage`: show `authorDisplayName` for an entry with
+          `authorExternal: true` without a user lookup.
 - [ ] 4. Inbound `sync` mode (update on newer version, soft delete); outbound note events with
       `writtenByRun`/`writtenByFlow` for `ignoreWritesFrom`; last-writer-wins with the
       conflict in metadata.
