@@ -2123,3 +2123,5 @@
 2026-12-22T03:51:09Z cc-7 end iafc-run-log-size task 5 on openregister#16633
 - 2026-12-22T03:51:22Z cc-7 run-end 29m reason:other: both iafc lanes taken this run reached a stop (openregister#16633 READY queued); the rest of their items need a live large-run measurement or a second openregister PR in one run, and the context is large lanes:iafc-wp1a-sync-run,iafc-run-log-size
 2026-12-22T03:54:24Z cc-3 start
+2026-12-22T04:24:19Z cc-3 end app-shillinq green:yes scenarios:n/a perf:0 sig:6 units
+- 2026-12-22T04:24:19Z cc-3 run-end 49m reason:context-full lanes:app-shillinq
