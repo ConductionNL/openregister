@@ -88,4 +88,4 @@ No merges by this lane (rule 3).
 - integriq#5014 (non-draft, to main): fix 3 (@self.slug match), 4 (webhook flow slug via FlowReferenceResolver), 5 (AppRegistrationCredentials -> updateInjectableFields; BrokerWebhookSecrets left as is: it never reads, it replaces via rewriteInjectable; configuration.request declared in register.d/sources-request-options.json, source 1.10.0), 6 (restricted filters === false + package test), 8 (ConfigurationUpload: zip / folder / JSON through ConfigurationDirectoryCodec::join, dialog pickers), 9, 10, 13 (#4992 had merged, so on main).
 - Main-green found: MigrateSyncSettingsToConfiguration used the removed FlowHandler::FLOW_SERVICE_CLASS (phpstan + 6 tests red); tests/Support/OpenRegisterMappingEngine's OR class allowlist lagged OR main (8 Twig classes) so ~210 package/set tests errored against a current OR checkout.
 - Inherited red: AuthenticationExtensionTest x1.
-- Open: 2 (needs WP1a), 7, 11-12, 14-29.
+- Open: 2 (needs WP1a), 7, 11-12, 14 (engine gap: no sub-flow input pass-through), 16-29. Fix 15 (Tempo leave from tidy + merge join) also on #5014.
