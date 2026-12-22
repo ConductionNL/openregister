@@ -1954,3 +1954,6 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 
 ## 2026-12-22T17:54:52Z cc-3 (sonnet, app-openregister) check
 - No code. Main CI runs on 7ee74755 are pending/queued, earlier ones cancelled by newer merges: no completed red to fix. Free work left is the uncovered-scenario list in the notes above, which needs spec or code decisions.
+
+## 2026-12-22T18:00:00Z cb-4 (sonnet, app-openregister) check
+- No code. ag-7's 5 StaticAccess sites: ExactMultipleOfKeyword::isMultipleOf calls vendor Opis Helper::isMultipleOf (static, only fix is own fallback = behaviour change); TargetedSchemaChange::onTheServer needs an OC\DB\Connection injected into the repair step (IDBConnection is not enough); FilesRegistrar::register x2 are container wiring statics. Each needs a design decision, not a mechanical fix.
