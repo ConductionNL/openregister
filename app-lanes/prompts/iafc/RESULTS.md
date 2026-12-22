@@ -101,3 +101,7 @@ No merges by this lane (rule 3).
 
 ## iafc-run-log-size task 5 (2026-12-22T03:51:09Z, cc-7)
 - On openregister#16633 (it builds on its `_write` outcomes), 12886ef39: an object-write step's report keeps `failures` ({item, uuid, error ≤500 chars}), one per failed write, never dropped. Still open: 2 and 7 (live measurement on a large run), 3b (run page paging), 8.
+
+## Coordinator, 2026-12-22 about 04:00
+- MERGED openregister #16644 (run-log debug option) and #16633 (WP1a, incl. `inputs`; coordinator marked it ready, since only G-OR15 on the app save path is left). Lane iafc-wp1a-sync-run: continue only with G-OR15 on the contract save path, as a small follow-up PR on main.
+- Local WP7 resumes: rebuild on main, then the real Jira run (comments off) and the idempotence runs.
