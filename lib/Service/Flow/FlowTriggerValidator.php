@@ -144,7 +144,7 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 		// property of the request, not of a node, and reading it per node would
 		// invite the impression that different nodes could be saved by different
 		// people.
-		// A disabled flow never fires, so a schedule trigger on it may leave
+		// A disabled flow never fires, so a schedule or webhook trigger on it may leave
 		// `runAs` empty until an administrator names the account; switching
 		// the flow on is a save like any other and validates in full.
 		$run = new FlowTriggerValidationRun(
