@@ -59,3 +59,21 @@
 - 2026-12-22T01:06:20Z cb-3 pipelinq#5478 (to main) and #5479 (to feature/refactoring) are non-draft: no READY needed. NOTE for coordinator: promotion #5452 still red on gate 66 (CallMirror:139, AgentPresenceReader:114) after #5479.
 2026-12-22T01:55:34Z cc-3 releasing conduction-boards-gap-1217 and widget-title-lines-1221 unworked: both wait on a live measure/image rebuild (see their lastrun notes)
 - 2026-12-22T02:54:48Z iafc-merge-train (pool cc-7) NOTE openregister#16633 (WP1a) is on feat/..., which branch-protection refuses for main: reopen from a feature/ branch when ready. integriq#5010 (security fix) still draft, READY since 00:54Z.
+- 2026-12-22T04:08:40Z app-openregister (pool cb-1) NOTE: #16491 CONFLICTING with real code conflicts (NoteService, FlowTokenRouter); consider WITHDRAWN if the newer phpmd-size PRs supersede it. READY openregister#16645 and #16648 are opened non-draft.
+- 2026-12-22T04:05:45Z cb-8 NOTE openregister main unit_ratchet --check over slack again after #16592-#16644 (size>30 +162, complexity +164, size>15 +85; EntityReadNode, ObjectNoteNode, AntiJoinNode, CollectNode, MappingRuleShape, MappingTemplateEscapes). Not in #16615 (component rows pushed there, 6c57fecf0). Merges keep landing while Modularity is red, so the ratchet regression grows unseen; needs its own main-green split PR.
+- 2026-12-22T04:09:51Z or-phpmd-coupling-2 (pool cc-5) NOTE: openregister has 56 open phpmd PRs (coupling/size/static lanes, 2 to 138 files each, many overlapping the same classes, 3 blocked, rest mergeable unknown). A 57th PR adds conflicts, so cc-5 released the lane without code. Suggest: merge the green non-draft ones oldest first, and let one worker consolidate or close the superseded ones before any new or-phpmd claim.
+
+## iafc-iq-sync-fixes, ag-8, 2026-12-22T05:26:21Z
+- integriq#5017 grew by item 30 (probe step with an empty source setting names it, commit ce7c2ce5); still READY (draft, after #5014). Local: tests/Unit/Service 8,546 OK, static clean on changed files.
+- 2026-12-22T05:26:21Z iafc-iq-sync-fixes (pool ag-8) READY integriq#5017
+- 2026-12-22T05:40:52Z iafc-iq-sync-fixes (pool ag-8) READY openregister#16655 (sub-flow keepItems, item 14 engine half; opened non-draft). integriq follow-up branch feature/jira-relations-one-item-per-issue waits on its merge.
+- 2026-12-22T05:45:32Z dossiq-autoclose-memory (pool ag-8): dossiq#10232 DRAFT, steps 1-2 (opt-in first, no case scan when nothing opts in). Steps 3 (time budget) and 5 (other jobs) left for the next run.
+- 2026-12-22T05:55:56Z iafc-iq-sync-fixes (pool ag-8): openregister#16655 MERGED; integriq#5020 opened non-draft (item 14 package half, jira-issues-poll upsert keepItems). Open in lane: 18 OR half, 19, 21.
+- 2026-12-22T06:19:47Z cc-5 (pool) READY openregister#16654 48cb07a7 (phpmd-coupling-2: OAuth2RefreshService CBO 17->12, all new ctors <=2 params; ratchet --new-units, modularity, phpcs, psalm, 1052 credential tests green)
+- 2026-12-22T06:25:34Z iafc-iq-sync-fixes (pool ag-7) READY openregister#16661 (item 18 OR half, opened non-draft). integriq#5021 is DRAFT: mark it ready after #16661 merges.
+- 2026-12-22T06:39:50Z contract-flag-args-1221 (pool ag-7) NOTE openregister#16550 (non-draft) and draft #16537 conflict-free again after a main merge; #16550 can merge when CI is green.
+- 2026-12-22T06:42:27Z iafc-iq-sync-fixes (pool ag-7) READY openregister#16661 (merge soon: integriq main already calls its getFailedWrites); READY integriq#5023 (items 21, 29; non-draft).
+- 2026-12-22T06:46:41Z iafc-iq-sync-fixes (pool ag-7) NOTE integriq#5023 MERGED (items 21, 29). Lane open only for item 19 (G-OR15, unreproduced).
+- 2026-12-22T07:17:57Z launchpad-flaky-specs-1222 (pool cb-4) DRAFT launchpad#4608 flaky miniature spec; verify 5x on loaded machine, then READY
+- 2026-12-22T07:52:37Z launchpad-flaky-specs-1222 (pool ag-4) NOTE launchpad#4608 verified green in cloud (12 flaky specs x3 + full suite under load); only the laptop reproduces the rest; READY when laptop confirms
+- 2026-12-22T07:50:28Z cb-6 READY filinq#3009 (non-draft, feature/refactoring; carries the 3 reds of promotion #2988)

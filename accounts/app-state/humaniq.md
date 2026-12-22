@@ -468,3 +468,22 @@
 - TRAP: pdepend caches in ~/.cache/pdepend and phpmd then reports stale class sizes (1016 lines never changed after real edits). rm -rf ~/.cache/pdepend before trusting a phpmd number. Trait methods count toward ExcessiveClassLength (LOC) but not TooManyMethods/complexity; for length move code into a real class.
 - Not looked at: #1658 reds (Hydra Gates, Security composer, Quality Report); gate-122 units list in the older notes.
 - 2026-12-22T01:18:38Z cc-4 run-end 18m reason:other: hermiq#2534 + humaniq#1666 opened (promotion phpmd/phpstan/psalm reds cleared), stopping after two app lanes lanes:app-hermiq,app-humaniq
+
+## 2026-12-22T03:57:06Z cb-3 (sonnet), app-humaniq
+- Main 2e079d98 green. #1666 (phpmd fix for promotion #1649) is clean and waits for the merge round; #1649 red is on a stale head (a5300f0, before #1666). #1658 is a duplicate of merged #1660: WITHDRAWN candidate.
+- Goal 4: humaniq#1667 (feature/sig-units-humaniq-cb3-1222 -> feature/refactoring, non-draft): AssetDialectMigrationService::migrateAssignments and TimesheetWeekService::absenceLines split, tests/Unit 6030 OK, mutants killed.
+- RetroAdjustmentService::settle: extracting a saveAdjustment helper makes the class 26 methods (phpmd limit 25); needs a method moved out first.
+- Setup: composer-cloud.sh vendor took about 4 min in a fresh container.
+
+## 2026-12-22T05:24:09Z cc-5 (sonnet) app-humaniq
+- Goal 4: humaniq#1670 (feature/sig-units-humaniq-cc5-1222 -> feature/refactoring, non-draft, branched without #1666/#1667): 9 units compacted, ratchet 0 findings, tests/Unit 6030 OK, phpcs 0 errors. Rule: never reorder array keys when compacting (kept TimeEntryEventService::approvedData order).
+- NEXT (nloc 16, <=2 params): EuUsPayrollChecks::deEmployee/frEmployee/usEmployee, NlOrgChecks::checks/tables, PortalContributionProvider::newHireManifest/formerEmployeeManifest, OrgLookups::read, AgendaController::composedEntries, AvgDsrService::renderExport, HrDocumentService::outcome, PayslipLineSources::fromSlip, RosterCheckService::workingTimeViolations.
+## 2026-12-22T05:24:03Z cc-6 (sonnet), app-humaniq goal 4
+- humaniq#1669 (feature/sig-units-humaniq-cc6-1222 -> feature/refactoring, non-draft): FunctionPrincipalResolver::resolve and ReferralService::createApplication split, 2 ReferralService tests pin the payload (4 mutants killed), gate-122 ratchet 0 findings in 6 units. Branch is cut from feature/refactoring WITHOUT #1664-#1667 (still open); no file overlap.
+- Next: over 25 NLOC left: Application::register/boot, SetupHealthCheck::report, RuleTestDataRun::createMissingSamples, PayrollRunService::recalculateRun/saveRunTotals/payslipPayload/benefitSlip, AnalyticsService::getTrends, LeaveCostService::costOf, RetroAdjustmentService::adjustFor/settle/payload, AvgDsrService::eraseSubject.
+- TIP: humaniq uses phpunit.xml (no phpunit-bare.xml); mutate with a python replace script, never sed.
+
+## 2026-12-22T06:45:21Z cc-1 (sonnet), app-humaniq goal 4
+- humaniq#1671 (feature/sig-units-humaniq-cc1-1222 -> feature/refactoring, non-draft): EuUsPayrollChecks de/fr/usEmployee via employeeFixture helper, AgendaController::composedEntries split (composeQuery). tests/Unit 6032 OK, phpcs/phpstan/psalm clean on touched files. Not run: mutants, ratchet.
+- Next: NlOrgChecks::checks/tables, PortalContributionProvider::newHireManifest/formerEmployeeManifest, OrgLookups::read, AvgDsrService::renderExport, HrDocumentService::outcome, PayslipLineSources::fromSlip, RosterCheckService::workingTimeViolations.
+- Setup: composer-cloud.sh took ~4 min; tests/Unit ~3 min.

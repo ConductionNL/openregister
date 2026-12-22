@@ -1,1 +1,1 @@
-2026-12-21T18:19:38Z merge of openregister#16537 (still draft) and #16550 (open); gate-67 sync .github#1155; cb-7 recheck 2026-12-21T14:29:14Z; rn-7 recheck 2026-12-21T17:16:26Z: #16537 draft dirty, #16550 open blocked; cb-7 recheck 2026-12-21T18:19:38Z: unchanged (PRs still open/blocked)
+2026-12-22T06:39:50Z merge of openregister#16537 (draft; main merged in by ag-7, component-map rows unioned, modularity baseline regenerated) and #16550 (non-draft, main merged in by ag-7, now mergeable, CI queued)

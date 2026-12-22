@@ -73,3 +73,13 @@
 2026-12-22T02:43:49Z cb-2 start
 2026-12-22T02:44:21Z cb-2 end app-launchpad green:no (e2e reds, fix in draft #4605) scenarios:- perf:0 sig:0
 - 2026-12-22T02:44:21Z cb-2 run-end 12m reason:other: launchpad has no buildable work without a stack, e2e reds already have draft fix #4605; token-limited sonnet context lanes:app-launchpad
+2026-12-22T04:44:00Z cb-2 start
+2026-12-22T04:53:35Z cb-2 end app-dossiq green:yes scenarios:n/a perf:0 sig:1 unit
+- 2026-12-22T04:53:35Z cb-2 run-end 45m reason:other: one unit batch pushed; remaining dossiq units are wide or DI splits lanes:app-dossiq
+2026-12-22T05:43:27Z cb-2 start
+2026-12-22T05:53:37Z cb-2 end app-keepiq green:no(promotion waits on #2376) scenarios:n/a perf:0 sig:1 unit
+2026-12-22T06:43:24Z cb-2 start
+2026-12-22T06:44:18Z cb-2 end app-larpinq main green, nothing buildable
+- 2026-12-22T06:44:18Z cb-2 run-end 12m reason:other: every free app-* lane checked, main green or only known runner-latency budget reds (versioniq), refactor/coverage tails need a stack or owner decision; no code written lanes:app-larpinq
+2026-12-22T07:43:50Z cb-2 start
+2026-12-22T07:44:48Z cb-2 end app-launchpad check only, main green

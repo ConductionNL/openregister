@@ -433,3 +433,15 @@
 - 2026-12-22T01:11:54Z cc-4: hermiq#2534 head 63dc307 also clears feature/refactoring's phpstan (4 real errors fixed in code: TalkBotInvokeListener method_exists guard rejoined to the call, BackupFiles File-typed loop, KnowledgeBaseScopeResolver by-ref doc, ReadableTextExtractor body loop) and psalm (set-baseline: ~60 private-method UnusedMethod entries from the earlier splits, stale entries dropped). Local: phpstan 0, psalm 0, phpmd 0, phpcs 0 errors. Still red on feature/refactoring and NOT looked at: lint-check (eslint, 76 warnings, exit 2, probably a max-warnings ratchet), Vue Quality (eslint), Security (composer: packagist timeout, retry only), Quality Report.
 - 2026-12-22T01:11:54Z cc-4 run-end 11m reason:other: hermiq phpmd/phpstan/psalm cleared in one PR, eslint reds left for next owner lanes:app-hermiq,app-planninq
 - 2026-12-22T01:18:38Z cc-4: TRAP stale pdepend cache (rm -rf ~/.cache/pdepend before trusting phpmd); re-verified hermiq phpmd lib 0 findings on #2534 with a fresh cache.
+
+## 2026-12-22T03:50:08Z cc-2 (sonnet) app-hermiq
+- hermiq#2535 (feature/fix-eslint-hermiq-cc2-1222 -> feature/refactoring, non-draft): eslint-suppressions.json pruned (3 stale entries made npm run lint exit 2); lint exit 0 locally. Clears lint-check and Vue Quality once merged.
+- #2521 reds (phpstan/psalm/phpmd/eslint) are stale heads; #2534 + #2535 clear them. Security (composer) is a packagist timeout, retry only. Coverage/perf/SIG goals not started this run.
+
+## 2026-12-22T05:12:46Z cc-3 (sonnet) app-hermiq goal 4
+- hermiq#2536 (feature/sig-units-hermiq-1222-cc3 -> feature/refactoring, non-draft): SkillConsolidationService::prequalifyDraft (92 NLOC) split into scanGate/scanOrNull/discardDangerous, evalGate/evalVerdict/pairedEvalNote, discardForEval, advanceDraft, auditTransition; latestFailedRegressionRun + failedRunEndedAt. 49 unit tests green, 4 mutants killed, ratchet 0 findings in 13 units.
+- TRAP: SkillLearningsCaptureService is at 25 methods (phpmd limit); an extra helper there adds a new finding, so validConfirmationIndexes stays as is. Ratchet needs the work committed and an unshallowed clone (git fetch --unshallow) or it says 'no merge base'.
+- #2534/#2535 clean and mergeable. Left candidates: ScheduleService::dispatch/runQueued/pauseForUser (CCN 11), SkillConsolidationService::passForSkill (CCN 9), ApprovalService::resumeGatedRun.
+
+## 2026-12-22T06:14:18Z cb-4 (sonnet) app-hermiq goal 1-2
+- main 88b17782 green, no conflicting PRs; #2521 head only has queued checks (no reds). Every lib class except Version217 migration and two interfaces now has a test reference. hermiq#2537 (feature/cov-hermiq-1222-cb4 -> feature/test-coverage, non-draft): tests for AgentDataMigrationRun and MigratedAgentRow. Remaining coverage is browser scenarios (need stack). Next: goal 3 perf items, goal 4 SIG candidates (ScheduleService::dispatch/runQueued/pauseForUser, SkillConsolidationService::passForSkill, ApprovalService::resumeGatedRun).

@@ -430,3 +430,16 @@
 ## 2026-12-22T02:17:21Z cb-6 (sonnet) app-opencatalogi, goal 4
 - Goal 1: main no failed check. Pushed onto opencatalogi#3833 (feature/refactor-oc-cb4-20261221b): DirectoryService::directoryQuery (new directoryFilters) and recordDirectoryFetchFailure (new directoryFetchException). Full tests/Unit 8587 OK, phpcs clean on touched code.
 - Left: MirrorCaseReferenceIntoSourceIdentifiers::mirrorAll, AttachmentReadingJob::readScan, DepublicationController::findPublication, PublicationTombstone::tombstone, ServiceCatalogueService::assemble.
+
+## 2026-12-22T04:43:11Z cb-1 (sonnet) app-opencatalogi, goal 4
+- Pushed onto opencatalogi#3833 (feature/refactor-oc-cb4-20261221b): MirrorCaseReferenceIntoSourceIdentifiers::mirrorAll (mirrorPage, fetchPage) and ServiceCatalogueService::assemble (grouped). Full tests/Unit 8587 OK, phpcs/psalm clean. No new mutation check done on these two.
+- Left: AttachmentReadingJob::readScan, DepublicationController::findPublication, PublicationTombstone::tombstone, then the rest of the lizard NLOC>15 list.
+
+## 2026-12-22T05:45:45Z cc-1 (sonnet) app-opencatalogi, goal 4
+- Pushed onto opencatalogi#3833 (feature/refactor-oc-cb4-20261221b): AttachmentReadingJob::readScan (runOcr), DepublicationController::findPublication (publicationRecord), PublicationTombstone::tombstone (tombstoneOf). Full tests/Unit 8587 OK, phpcs clean, ratchet 0 findings, 2 mutants killed (runOcr, publicationRecord, tombstoneOf: 3).
+- Left (nloc>15): ListenerRegistrar (3, see trap), DirectoryService::safeGet/withListingIdentity/sortFacetBuckets, DcatSerializer::rdfXmlProperty, FeedConsumerService::authenticate, PublicationService::getFederatedPublication/removeZipEntriesNotIn/moveZipEntriesIntoAttachmentsFolder, Application::registerAppHostObservability/boot.
+
+## 2026-12-22T07:07:28Z ag-5 (sonnet) app-opencatalogi, goal 4
+- opencatalogi#3835 (feature/refactor-oc-ag5-20261222 -> feature/refactor-oc-cb4-20261221b, non-draft): PublicationService::removeZipEntriesNotIn split (zipEntriesNotIn), new test, mutant caught, PublicationServiceTest 198 green. Test-file phpcs noise is pre-existing.
+- SETUP: phpunit needs a prepend file loading /opt/nextcloud-35/lib/composer/autoload.php, /opt/nextcloud-35/3rdparty/autoload.php and PSR-4 for OCA\OpenRegister (/home/user/openregister/lib), OCA\OpenCatalogi\Tests\Support (tests/Support); composer-local took ~13 min.
+- Left (nloc>15): moveZipEntriesIntoAttachmentsFolder, getFederatedPublication, DirectoryService::safeGet/withListingIdentity/sortFacetBuckets, DcatSerializer::rdfXmlProperty, FeedConsumerService::authenticate, Application::registerAppHostObservability/boot.

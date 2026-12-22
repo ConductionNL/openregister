@@ -2116,3 +2116,33 @@
 - 2026-12-22T03:27:52Z cc-5 run-end 33m reason:other: remaining conflict PRs need long semantic merges, queued lanes:or-phpmd-size-2
 2026-12-22T03:22:25Z cc-7 start
 2026-12-22T03:29:05Z cc-8 start
+2026-12-22T03:47:17Z cc-2 start
+2026-12-22T03:50:08Z cc-2 end app-hermiq hermiq#2535 lint fix
+- 2026-12-22T03:50:08Z cc-2 run-end 16m reason:other: hermiq red reds fixed in one PR, next app lanes mostly freshly worked or leased lanes:app-hermiq
+2026-12-22T03:48:36Z cc-7 end iafc-wp1a-sync-run openregister#16633 READY queued (inputs + simulate rules + no-schema fix)
+2026-12-22T03:51:09Z cc-7 end iafc-run-log-size task 5 on openregister#16633
+- 2026-12-22T03:51:22Z cc-7 run-end 29m reason:other: both iafc lanes taken this run reached a stop (openregister#16633 READY queued); the rest of their items need a live large-run measurement or a second openregister PR in one run, and the context is large lanes:iafc-wp1a-sync-run,iafc-run-log-size
+2026-12-22T03:54:24Z cc-3 start
+2026-12-22T04:24:19Z cc-3 end app-shillinq green:yes scenarios:n/a perf:0 sig:6 units
+- 2026-12-22T04:24:19Z cc-3 run-end 49m reason:context-full lanes:app-shillinq
+2026-12-22T04:01:58Z cc-8 end iafc-iq-sync-fixes integriq#5014 grew (package fixes + item 18 cursor hold), local 15,445 green
+- 2026-12-22T04:02:08Z cc-8 run-end 35m reason:other: lane pass pushed and verified (full suite 3 min per run); about 10 minutes left, too short to set up and verify a second lane lanes:iafc-iq-sync-fixes
+2026-12-22T04:24:21Z cc-7 start
+2026-12-22T04:29:26Z cc-8 start
+2026-12-22T04:40:28Z cc-1 start
+2026-12-22T04:51:28Z cc-7 end iafc-eboekhouden integriq#5018 read-only guard draft, check:strict green
+2026-12-22T04:54:53Z cc-7 end iafc-eboekhouden #5018 + package design branch
+2026-12-22T05:17:05Z cc-8 end or-phpmd-size size: 3->0 on 3 touched classes (#16491 head 52a9af0ec)
+- 2026-12-22T05:17:05Z cc-8 run-end 48m reason:other: full run on one lane (3 classes split, pushed and verified); ~0 min left for another openregister lane, whose setup alone is 12+ min lanes:or-phpmd-size(lost conduction-boards-gap-1217 lease race to ag-2)
+2026-12-22T05:47:10Z cc-2 start
+2026-12-22T05:48:11Z cc-2 end app-learniq green:yes scenarios:none perf:0 sig:0
+- 2026-12-22T05:48:11Z cc-2 run-end 13m reason:other: learniq nothing buildable without a live stack; stopped early lanes:app-learniq
+2026-12-22T05:54:09Z cc-3 start
+2026-12-22T07:21:23Z cc-7 start
+2026-12-22T07:25:34Z cc-7 end iafc-ncvue-release nextcloud-vue#3643 open, CI pending
+2026-12-22T07:29:39Z cc-7 end iafc-overlay jira-migration#16 ready
+2026-12-22T07:41:50Z cc-7 end or-phpmd-coupling openregister#16625 conflict fixed
+2026-12-22T07:42:32Z cc-7 end perf-grant-probe-1222 design notes only
+2026-12-22T07:46:09Z cc-7 end perf-initial-state-rollout-1222 1 apps (opencatalogi#3154 READY)
+2026-12-22T07:49:44Z cc-7 end perf-initial-state-rollout-1222 1 apps READY (opencatalogi#3154), decidiq#3176 draft
+- 2026-12-22T07:50:48Z cc-7 run-end 30m reason:other: the remaining rollout work needs a delegated-admin design call or a SetupController payload extraction larger than the ~13 min left (notes in lastrun); every other priority-1 lane free to opus waits on Ruben, a merge or a laptop measure lanes:iafc-ncvue-release(nextcloud-vue#3643 open, CI running, no failures yet),iafc-overlay(DONE, jira-migration#16),or-phpmd-coupling(#16625 conflict fixed),perf-grant-probe-1222(design notes),perf-initial-state-rollout-1222(opencatalogi#3154 READY, decidiq#3176 draft)

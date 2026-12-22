@@ -561,3 +561,22 @@
 
 2026-12-22T01:38Z cb-5 (sonnet) app-integriq short check
 - Main still red (Quality Report, PHPUnit pgsql, check:schema-l10n, phpstan). Fix PRs #5009 (main-green cc6) and #4975 are non-draft, mergeable but red themselves: #5009 fails Hydra Gates 46 (3 unresolved @spec anchors) and 58 (one networkidle wait in a changed e2e file, use waitUntil domcontentloaded) plus PHPUnit pgsql; #4975 fails Hydra Gates and Security (composer). Promotion #4971 red on phpstan/psalm/phpmd/phpcs/PHPUnit. No code pushed by me (install takes 12 min).
+
+2026-12-22T04:05:01Z cc-4 (sonnet) app-integriq
+- Goal 1: main reds: PHPUnit pgsql SynchronizationResourceLimitsTest (512M ini_set refused, CI process holds 528M) fixed in integriq#5015 (feature/fix-main-green-integriq-20261222-cc4 -> main, non-draft, not run locally: no vendor). AuthenticationExtensionTest red was already fixed on main. Still red on main: Hydra Gates, check:schema-l10n, Quality Report (not looked into).
+- NEXT: Hydra Gates log on main, check:schema-l10n; then SIG units (see earlier lists).
+- 2026-12-22T04:05:01Z cc-4 run-end 30m reason:other: slow start, one fix shipped lanes:app-integriq
+
+2026-12-22T04:09:31Z cb-4 (sonnet) app-integriq
+- Goal 1: integriq#5016 (feature/fix-main-green-integriq-schemal10n-20261222-cb4 -> main, non-draft) fixes check:schema-l10n (6 schema keys en/nl + nl.js), Hydra gate 46 (3 dangling @spec anchors; run check_spec_anchors.py from .github/hydra-gates/scripts/lib locally over lib src tests: clean) and gate 58 (networkidle in lti-platform-secret-writeonly). PHPUnit pgsql is #5015 (cc4). Not run: PHPUnit/composer (no vendor). NEXT: after #5015/#5016 merge, re-read main; Quality Report follows the others; then SIG units.
+- 2026-12-22T04:09:31Z cb-4 run-end 27m reason:other: no free app lane with buildable work left (larpinq/versioniq done, versioniq red is CI latency only), one PR shipped lanes:widget-title-lines-1221,app-larpinq,app-versioniq,app-integriq
+
+2026-12-22T05:30:23Z ag-2 (sonnet) short check: main d75144d still red (schema-l10n, Hydra Gates, PHPUnit pgsql, Quality Report); fixes are #5016 (CI queued, nothing run yet) and #5015 (its Hydra Gates red is gates 46/58, which #5016 fixes). Both mergeable, non-draft; pushing would only cancel queued CI, so no code pushed. NEXT owner: re-read main after #5015/#5016 merge, then SIG units.
+
+## 2026-12-22T07:01:35Z cb-8 (opus) app-integriq
+- Goal 1: main fixes #5015 (PHPUnit pgsql, its Hydra Gates red is gates 46/58) and #5016 (schema-l10n + gates 46/58) still wait on CI (#5016 queued); nothing to push there.
+- Goal 1/4: integriq#5024 (feature/sig-units-integriq-1222-cb8 -> feature/refactoring, non-draft, 1 push per milestone). Fixes feature/refactoring reds that promotion #4971 carries: PHPUnit (nextSourcePageCursor still called getNextPageInfo with old named params -> 16 errors in SynchronizationFetchSourcePageTest), phpcs lib/ 7 errors -> 0, phpmd 1 -> 0 (RuleOutcome dryRun), phpstan 3 -> 0 (RemoveRetiredCronJobs ignore back inline as on main; StorageService non-folder guard). Full psalm 0.
+- SIG units in #5024: EndpointService::processRules 9->2 (EndpointRuleDispatch::forRun), SynchronizationService::fetchAllPagesOptimized 7->1 (PagedFetch->isTest), SynchronizationFlowGenerator::writeNodesFor 7->4, ContractCommitNode::contractPayload 7->4, SynchronizationService::callSourceObject 7->4 (options array). Each mutation-checked; full tests/Unit 15440, only EndoflifeDateLiveSyncTest red (live network, red on base too).
+- Tools: phpstan 2.4.0 phar from the GitHub release works (curl to github.com/phpstan/phpstan/releases/download/2.4.0/phpstan.phar), full lib/ in ~1 min.
+- NEXT: after #5024 merges, re-read #4971's reds; units left >6 params: synchronizeInternToExtern 8 (by-ref params, golden test), getFileContext 7 (by-ref), CallService::call 13 / callAsync 11 / relay 8, synchronize 12, synchronizeContract 9, ExecutionTraceContext::addStep 9 (~25 named-arg callers), OptOutRegistry::decideMany 9 (~35 test sites), OutboundSendGate::open 7, Pdok getMap 7 (interface + 3 impls).
+- 2026-12-22T07:01:35Z cb-8 run-end 37m reason:other: five units + four feature/refactoring reds shipped in one PR; remaining units are by-ref or wide public APIs too big for the minutes left lanes:app-integriq

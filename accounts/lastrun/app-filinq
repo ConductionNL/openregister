@@ -1,1 +1,1 @@
-2026-12-22T01:41:00Z cb-5 filinq#3005 phpstan fix for promotion #2988, coverage guard still red
+2026-12-22T07:50:28Z cb-6 (sonnet) filinq#3009 fixes promotion #2988 reds (phpmd, flaky lock test, risky test) + 14 more units <=15 NLOC

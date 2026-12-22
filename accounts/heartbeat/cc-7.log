@@ -98,3 +98,10 @@
 - 2026-12-22T02:22:13Z cc-7 run-end 55m reason:goal-done-run-time-used lanes:iafc-wp2-webhook-verify
 2026-12-22T02:54:48Z cc-7 end iafc-merge-train #16639 merged (laptop), iq#5011 closed as dup of #5012; waits on #16633
 - 2026-12-22T02:54:48Z cc-7 run-end 37m reason:other: lane pass done at ~45m (merge train only waits now; no time for another lane) lanes:iafc-merge-train
+2026-12-22T05:23:03Z cc-7 start
+2026-12-22T05:56:34Z cc-7 end iafc-eboekhouden task 2 session-login + 1b generic pull on feature/eboekhouden-shillinq-package (9fa2d0f9), check:strict green
+- 2026-12-22T05:56:34Z cc-7 run-end 35m reason:other: lane iafc-eboekhouden reached its milestone (2 tasks built, full check:strict cycle done, branch pushed); the next item (mappings + 4 flows + package tests) needs a fresh run and its own check:strict cycle; ~10 min left would not reach a pushable state lanes:iafc-eboekhouden(branch feature/eboekhouden-shillinq-package)
+2026-12-22T06:21:48Z cc-7 start
+2026-12-22T06:22:50Z cc-7 end coordinator decided 2, ag BACK
+2026-12-22T06:52:07Z cc-7 end jira-data-completeness-1220 openregister#16492 tasks 1-4 pushed (47a81633, draft)
+- 2026-12-22T06:52:07Z cc-7 run-end 30m reason:other: two lanes (coordinator pass, then jira-data-completeness-1220 slice to a pushed milestone); the next slice (rollback semantics on the immutable trail, ordering + 37-locale l10n) needs a full run with its own check:strict cycle lanes:coordinator(2 DECIDED, ag BACK),jira-data-completeness-1220(openregister#16492 tasks 1-4)

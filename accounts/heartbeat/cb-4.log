@@ -76,3 +76,16 @@
 2026-12-22T01:58:06Z cb-4 start
 2026-12-22T02:42:32Z cb-4 end or-phpmd-size-2 openregister#16642 ObjectRelationsController TMM 36->ok
 - 2026-12-22T02:42:32Z cb-4 run-end 48m reason:context-full-ish(composer 25m, one class per run) lanes:or-phpmd-size-2
+2026-12-22T04:03:14Z cb-4 start
+2026-12-22T04:05:52Z cb-4 end widget-title-lines-1221 duplicate of #3639, no new work
+2026-12-22T04:09:31Z cb-4 end app-integriq integriq#5016 shipped
+- 2026-12-22T04:09:51Z cb-4 run-end 16m reason:other: remaining free lanes (perf-*, or-phpmd) need a full Nextcloud/composer stack of 12+ min and notes show other workers already on them; integriq#5016 shipped lanes:widget-title-lines-1221,app-larpinq,app-versioniq,app-integriq
+2026-12-22T04:58:16Z cb-4 start
+2026-12-22T05:17:09Z cb-4 end app-decidiq decidiq#3174 22 units CCN<=5, tests 7087 green
+- 2026-12-22T05:17:09Z cb-4 run-end 26m reason:other: ended early to avoid stalling on a long unattended session; context moderate lanes:app-decidiq
+2026-12-22T05:58:39Z cb-4 start
+2026-12-22T06:14:18Z cb-4 end app-hermiq green:yes scenarios:n/a perf:0 sig:0
+- 2026-12-22T06:14:37Z cb-4 run-end 16m reason:other: hermiq main green and its lib classes all tested, only browser coverage and perf/SIG work left (need a stack/opus); other apps' main CI green or just cancelled lanes:app-hermiq
+2026-12-22T06:57:55Z cb-4 start
+2026-12-22T07:17:57Z cb-4 end launchpad-flaky-specs-1222 draft launchpad#4608, flaky not reproducible in cloud
+- 2026-12-22T07:17:57Z cb-4 run-end 55m reason:tool-limit (full-suite load run exceeded 15 min, lane unverifiable in cloud) lanes:launchpad-flaky-specs-1222

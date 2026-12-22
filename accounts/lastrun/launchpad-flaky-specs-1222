@@ -1,0 +1,1 @@
+2026-12-22T07:52:37Z ag-4 no repro: 12 flaky specs 3x each on 2 cores+2 yes loops and full suite (622 files, 5747 tests) on 3 cores+1 yes loop all green on cb-4 branch feature/fix-flaky-miniature-spec (launchpad#4608 still draft); needs the real laptop to reproduce the rest

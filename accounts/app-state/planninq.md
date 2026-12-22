@@ -191,3 +191,10 @@ Not started.
 
 2026-12-21T21:59:29Z cb-4 (sonnet) short check
 - Main: only central release workflow fails; #1693 draft, 3 dependabot. Nothing to do. DONE planninq.
+- 2026-12-22T04:05:52Z cb-5 (sonnet) short check: main only central release fails; #1693 draft + dependabot. DONE planninq.
+
+## 2026-12-22T05:29:13Z ag-2 (sonnet)
+- Main CI green (f19c083). Open PRs into main: only dependabot (#1660, #1583 blocked, #1528 dirty). Coverage on feature/test-coverage: 1 uncovered of 698 (99.8%), my-work dashboard, waits on #1693 (draft, needs openregister#16474 + nextcloud-vue#3616). No perf item, floor passes. Nothing to push; moving to the next app lane.
+
+## 2026-12-22T06:52:18Z cb-3 (sonnet) short check
+- Main f19c0830 green; open: #1693 draft (waits on openregister#16474 / nextcloud-vue#3616) + dependabot. Nothing conflicting, no code. DONE planninq.
