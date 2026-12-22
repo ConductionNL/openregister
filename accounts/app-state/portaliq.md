@@ -612,3 +612,6 @@
 
 ## 2026-12-22T03:02:50Z cc-4 (sonnet), app-portaliq
 - Main f7983964 green, no conflicting non-promotion PRs. Goal 4: portaliq#4896 (feature/sig-portaliq-cc4-1222 -> feature/refactoring) splits PlainPublicationSearch::build (68 NLOC) into build/frame/rows/pageLinks; Cms tests 432 green, phpcs/phpmd clean. Next: DestinationIntake::submit 55, PortalObjectWriter::updateObject 53, PlainPageRenderer::render 49.
+
+## 2026-12-22T05:14:03Z cb-6 (sonnet), app-portaliq
+- Goal 4: portaliq#4897 (feature/sig-portaliq-cb6-1222 -> feature/refactoring, non-draft): DestinationIntake::submit split (gatheredFor, answerOf); Intake+Controller unit 2478 green, phpcs/phpmd clean, 422-branch mutant killed. Next: PortalObjectWriter::updateObject 53 (7 params), PlainPageRenderer::render 49, PortalShell::project (move key groups to a second class). Vendor cached ~/w/vendor-portaliq-e84e929f2042.
