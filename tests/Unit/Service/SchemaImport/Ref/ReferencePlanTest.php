@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Ref;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaListingInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\Ref\ReferencePlan;
 use OCA\OpenRegister\Service\SchemaImport\Ref\SchemaBoundLookup;
@@ -100,7 +100,7 @@ class ReferencePlanTest extends TestCase {
 		$schema = new Schema();
 		$schema->setSlug('don-organisation');
 		$schema->setConfiguration(['importSource' => ['upstream' => ['url' => self::ORG]]]);
-		$schemas = $this->createMock(SchemaListingInterface::class);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->expects($this->once())->method('findAllWithConfigurationKey')->with('importSource')->willReturn([$schema]);
 		$schemas->expects($this->never())->method('findAll');
 		$lookup = new SchemaBoundLookup($schemas);
@@ -112,7 +112,7 @@ class ReferencePlanTest extends TestCase {
 	public function testAnUploadedSchemaIsFoundByItsSource(): void {
 		$schema = new Schema();
 		$schema->setSlug('uploaded');
-		$schemas = $this->createMock(SchemaListingInterface::class);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('findAllWithConfigurationKey')->willReturn([]);
 		$schemas->method('findAll')->willReturnCallback(
 			static fn (...$args): array => ($args['filters']['source'] ?? ($args[2]['source'] ?? null)) === self::ORG ? [$schema] : []

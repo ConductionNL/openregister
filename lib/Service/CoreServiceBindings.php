@@ -306,6 +306,10 @@ use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolverInterface;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\NextcloudSchemaFetchTransport;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchTransport;
+use OCA\OpenRegister\Service\SchemaImport\Ref\BoundSchemaLookup;
+use OCA\OpenRegister\Service\SchemaImport\Ref\FetchedReferenceSource;
+use OCA\OpenRegister\Service\SchemaImport\Ref\ReferenceSource;
+use OCA\OpenRegister\Service\SchemaImport\Ref\SchemaBoundLookup;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportService;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportServiceInterface;
 use OCA\OpenRegister\Service\Schema\PropertyConversionService;
@@ -658,6 +662,8 @@ final class CoreServiceBindings {
 		SchemaRevalidatorInterface::class => SchemaRevalidationService::class,
 		SchemaImportServiceInterface::class => SchemaImportService::class,
 		SchemaFetchTransport::class => NextcloudSchemaFetchTransport::class,
+		ReferenceSource::class => FetchedReferenceSource::class,
+		BoundSchemaLookup::class => SchemaBoundLookup::class,
 		ExtendingFormDeclarationInterface::class => ExtendingFormDeclaration::class,
 		ExtendingFormValidatorInterface::class => ExtendingFormDeclaration::class,
 		FacetResultCacheClearerInterface::class => FacetResultCacheClearer::class,

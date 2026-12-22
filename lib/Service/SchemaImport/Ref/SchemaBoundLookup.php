@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\SchemaImport\Ref;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaListingInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 
 /**
  * A local schema is bound to an upstream URL when its configuration.importSource.upstream.url
@@ -43,10 +43,10 @@ class SchemaBoundLookup implements BoundSchemaLookup {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaListingInterface $schemas The schema listing.
+	 * @param SchemaMapperInterface $schemas The schema listing.
 	 */
 	public function __construct(
-		private readonly SchemaListingInterface $schemas
+		private readonly SchemaMapperInterface $schemas
 	) {
 	}//end __construct()
 
