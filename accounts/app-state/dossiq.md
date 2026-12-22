@@ -1150,3 +1150,8 @@
 - Not linkable (spec vs code differ): 'Invalid state transition is rejected' (spec: 409 message lists allowed next states; BeschikkingController says only 'Transition not allowed from the current status'), 'Substantive edit is rejected after ondertekend' (spec: message says start a correction; controller message is 'Beschikking is immutable in its current status'), 'Every transition is logged' (spec fields van/naar/tijdstip/bewijsMateriaal vs code van/to/moment/evidenceMaterial), 'A weekend is not working time' (DwellOnTheWorkingCalendarTest asserts 16 working hours on the degraded clock, spec wants 1), audit-pakket (no PKCS#7/headers assertion).
 - Next owner: fix the code or the spec for the drifts above (each is a small message change plus a controller test), then link.
 - TRAP: composer-local took ~17 min in the background here too.
+
+## 2026-12-22T17:25:39Z cb-6 (sonnet), app-dossiq
+- Goal 1: no conflict work needed. Goal 2: dossiq#10267 (feature/cov-dossiq-cb6-1222c -> feature/test-coverage, non-draft): BeschikkingController 'immutable' refusal now says to start a correction (wijzigingsbeschikking), testUpdateImmutableConflict asserts it (mutation caught), scenario 'Substantive edit is rejected after ondertekend' linked. Unit suite 3437 green; checker 2321 -> 2320.
+- Still drifted (spec vs code): invalid-transition 409 lists no allowed next states (needs the lifecycle's allowed set in the refusal), StateMachineLog field names (van/naar/tijdstip/bewijsMateriaal vs van/to/moment/evidenceMaterial), weekend working time.
+- TRAP: composer-local ~15 min again; start it right after the clone, before reading anything.
