@@ -1886,6 +1886,7 @@ components:
       - ".*/lib/Service/Schemas/IdentityRewriteScope[.]php"
       - ".*/lib/Service/Schemas/ModelEdgeMatches[.]php"
       - ".*/lib/Service/Schemas/PortalPropertyPolicy[.]php"
+      - ".*/lib/Service/Schemas/PropertyDeleteAndLanguageRules[.]php"
       - ".*/lib/Service/Schemas/PropertySourceDeclaration[.]php"
       - ".*/lib/Service/Schemas/PropertySourceException[.]php"
       - ".*/lib/Service/Schemas/PropertyTitles[.]php"
