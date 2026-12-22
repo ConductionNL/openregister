@@ -201,3 +201,8 @@ Not started.
 
 2026-12-22T08:58:26Z cb-4 (sonnet) short check
 - Main f19c083: only central release fails; #1693 draft + dependabot (#1528 dirty, dependabot rebases itself). DONE planninq.
+
+## 2026-12-22T10:46:52Z cc-6 (sonnet) app-planninq goal 4
+- Main f19c0830 ok (dependabot + backport only). planninq#1720 (feature/sig-units-planninq-cc6-1222 -> feature/refactoring, non-draft): syncLiveSubscription split in TaskDetail.vue, ProjectList.vue and mixins/boardLiveUpdates.js; two new vitest specs (taskDetailLive, projectListLive). vitest 3850 OK.
+- Left units (lizard): TimetableController::sessions (8 params, query-bound), RiskEditDialog data (32 NLOC, data only), WorkItemKeyService::reserve (31), TimetableScenarioImporter::weekOf (30), NotificationSwitchService::setAssigned, DependencyService::assertProjectMember, ApiPathAliases::withVersionedAliases, FlowController::forPortfolio, durationParser parseDuration (CCN 10), taskEditing editPatch (CCN 12), finance portfolioFinance (CCN 11).
+- TRAP: do not run prettier --write on planninq files; the repo is linted by eslint stylistic (prettier reformats the whole file). Use eslint --fix.

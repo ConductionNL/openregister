@@ -1,1 +1,1 @@
-2026-12-22T10:36:46Z cb-4 (sonnet) openregister#16683/16684/16685 phpmd size splits
+2026-12-22T11:00:21Z cc-8 openregister#16690: main green work (RoutePosture, FlowWiring phpcs, unit_ratchet --check now passes) + StaticAccess 1->0

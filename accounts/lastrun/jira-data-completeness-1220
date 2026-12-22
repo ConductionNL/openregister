@@ -1,1 +1,1 @@
-2026-12-22T09:01:59Z cb-8 #16492 tasks 5,6,8 + 7 refusal tests pushed (3b062632, draft); left full check:strict + live import/rollback, then READY
+2026-12-22T10:55:53Z cc-7 #16492 head 7104fb9a: migration-version + modularity fixed; left 4 unit-ratchet splits, then READY

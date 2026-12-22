@@ -437,3 +437,10 @@
 - NEXT: the big ones in the NEXT lists above; plus rowOf, locate (3 params if split naively; pass a small array), ModuleComplianceSubscriber::handle, EnvironmentHealthRowGuard decide/apply.
 - TRAPS: regex joining of multi-line calls is safe when every arg is one line, check the 150 col limit with tabs=4; sort the use block after adding an import; tests are not in the phpcs scope. Composer-local install took about 13 min again.
 - Goals 2-3 not started.
+
+## 2026-12-22T10:53:39Z cb-2 (sonnet)
+- Goal 1: main CI green (no failed check); no CONFLICTING PRs touched.
+- Goal 2: stackiq#2938 (feature/cov-stackiq-cb2-1222 -> feature/test-coverage, non-draft): view-enrichment-api 'Deelnames module nodes include type marker' mapped to ViewGebruikLoaderDeelnamesTest, mutant killed. gate-19 missing 154 -> 153.
+- Not mappable from existing tests (need new tests or spec drift): view-enrichment-api invalid view id / invalid organization UUID (400, controller has no such validation, check lib), no-organization X-Enrichment-Warning header, _enrichment metadata (deelnames_count, timestamp), multiple-filters (vitest store test sends no include_modules). Other big groups: deelnames-gebruik 15, softwarecatalog-adopt-or-abstractions 12, progress-tracking 11, settings-admin-controller 10.
+- SETUP: composer-local about 12 min; phpunit via php -d auto_prepend_file with /opt/nextcloud-35/lib/composer/autoload.php and 3rdparty/autoload.php. Checker: python3 ~/.github/hydra-gates/scripts/lib/check_e2e_coverage.py <repo> (clone ConductionNL/.github).
+- 2026-12-22T10:53:39Z cb-2 run-end 50m reason:context-full-ish, setup cost 12 min lanes:perf-initial-state-rollout-1222,app-stackiq
