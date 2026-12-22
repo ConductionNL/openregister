@@ -483,3 +483,7 @@
 - Also seen: hermiq#2469 (57 commits, 124 files) conflicts in about 45 files with main, main is green; probably superseded, owner should decide WITHDRAWN.
 ## 2026-12-21T21:13:13Z cb-6 (sonnet) app-learniq short check
 - main CI green (14:32Z); learniq perf PRs #3547/#3551/#3556 open non-draft into feature/performance, no conflicts. Goals 1 and 4 done (SIG units under ccn 10). Coverage (Playwright) and perf (Enrolments over floor+150) both need a live stack; nothing buildable without one. Next owner with a stack: Enrolments chain, then Playwright scenarios.
+
+## 2026-12-22T00:4xZ cc-5 (sonnet) app-learniq
+- learniq#3551 and #3547 (into feature/performance) were CONFLICTING: merged feature/performance in (never rebased); both now mergeable/clean. #3547 needed a code fix: RollCallReader::sessionsWithCancelledOn became private on feature/performance, so FirstTodayReader::sessionsTodayWithCancelled now reads through sessionsWithCancelledOnMany (one batched read), test updated; tests/Unit/Service/Today and Attendance green (phpcs clean on touched files).
+- feature/performance bare still has 5 unit failures (ElectiveSlotsControllerTest::testSlotsMatchGolden, TimetableControllerTest x3 notes, PersonalTimetableGoldenTest::testForUserMatchesGolden), also on #3551's merged tip; not caused by these PRs. Next owner: fix those 5 on a branch from feature/performance.
