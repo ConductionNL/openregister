@@ -2856,6 +2856,7 @@ components:
       - ".*/lib/Service/Import/InstanceSetJobsServices[.]php"
       - ".*/lib/Service/Import/InstanceSetLoader[.]php"
       - ".*/lib/Service/Import/InstanceSetSerialiser[.]php"
+      - ".*/lib/Service/Import/InstanceSetUnlistedObjects[.]php"
       - ".*/lib/Service/Import/JsonImportRows[.]php"
       - ".*/lib/Service/Import/MappedSheet[.]php"
       - ".*/lib/Service/Import/MappingErrorRow[.]php"
