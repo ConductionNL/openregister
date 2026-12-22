@@ -457,3 +457,9 @@
 
 ## 2026-12-22T01:55:34Z cc-3 (sonnet, app-keepiq)
 - Goal 1 check: promotion #2360 (head dc860236) reds: psalm UnusedParam FederatedShareService.php:642 ($source on pullBody), phpmd ExcessiveClassComplexity, and the PHPUnit job fails after 7308 green tests (coverage-guard step). keepiq#2376 (open, non-draft, clean, into feature/refactoring) removes the unused param and the complexity; no CI runs on feature/ PRs, so re-read #2360 after #2376 merges. Nothing CONFLICTING. No code changed this run.
+
+## 2026-12-22T05:02:13Z cb-3 (sonnet, app-keepiq)
+- Goal 1: promotion #2360 still red (psalm, phpmd, PHPUnit coverage guard); fix #2376 open, non-draft, clean, waits on merge. Nothing CONFLICTING.
+- Goal 4: keepiq#2377 (feature/refactor-keepiq-cb3-1222 -> feature/refactoring, non-draft): LinkShareController::create 64 -> ~31 NLOC (badRequest, newLink); tests/Unit 7308 green, 2 mutants killed, openapi.json unchanged (create needed @openapi-status 400 once helpers answer 400).
+- NEXT: SecretController::create 57, MigrationController::reEnvelopeEmergencyContact 47, CertificateAuthorityService::renewRoot 35, SecretService::fuzzyMatch 37, KeyGeneratorService (class split). TRAP: phpcs forbids inline IF; gate-122 not run by me this run.
+- 2026-12-22T05:02:13Z cb-3 run-end 27m reason:other: one goal-4 unit done, stopped early (repeated first-call classifier refusals on Bash cost time) lanes:app-keepiq

@@ -1,1 +1,1 @@
-2026-12-22T01:55:34Z cc-3 (sonnet) checked keepiq promotion reds; #2376 covers them, waits on merge
+2026-12-22T05:02:13Z cb-3 (sonnet) keepiq#2377 LinkShareController::create split, promotion reds wait on #2376
