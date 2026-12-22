@@ -145,6 +145,7 @@ class FileFormattingHandler {
 	 *
 	 * @throws InvalidPathException If the file path is invalid.
 	 * @throws NotFoundException If the file is not found.
+	 * @throws LockedException When the file is locked and the caller may not see it.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
