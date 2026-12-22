@@ -1810,3 +1810,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - 2026-12-22T12:52:08Z jc-2 run-end 24m reason:context-full lanes:app-openregister
 - 2026-12-22T12:49:08Z ag-4 or-phpmd-size-2 CLAIM: Service/Object/TranslationHandler (TMM 29), Service/Object/SaveObject/MetadataHydrationHandler (TMM 31); in no open PR file list at 12:47Z. Branch ...-20261222-ag4c.
 - 2026-12-22T12:52:15Z ag-4 or-phpmd-size-2: #16713 grew (TranslationHandler TMM 26 + EC 82 -> 0, MetadataHydrationHandler TMM 28 -> under); claiming Service/Object/SearchQueryHandler (TMM 35) next, on the same branch.
+- 2026-12-22T12:57:50Z ag-4 or-phpmd-size-2: #16713 + SearchQueryHandler TMM 28 -> under (-> SearchSchemaProbe). CLAIM next (TMM 26-27, in no open PR file list at 12:55Z): Service/DeckCardService, Service/Flow/FlowTaskBridge, Service/Flow/Timer/SlaCalculator, Service/Export/ExportRunRecorder.
