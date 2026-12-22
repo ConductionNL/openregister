@@ -93,12 +93,15 @@ class NoteSyncingTraitsTest extends TestCase {
 
 	private string $message = 'old text';
 
-	private function comment(): IComment {
+	/**
+	 * @param array<string, mixed>|null $metaData
+	 */
+	private function comment(?array $metaData = ['externalId' => 'ext-1']): IComment {
 		$comment = $this->createMock(IComment::class);
 		$comment->method('getId')->willReturn('5');
 		$comment->method('getObjectId')->willReturn('obj-1');
 		$comment->method('getActorId')->willReturn('alice');
-		$comment->method('getMetaData')->willReturn(['externalId' => 'ext-1']);
+		$comment->method('getMetaData')->willReturn($metaData);
 		$comment->method('getMessage')->willReturnCallback(fn (): string => $this->message);
 		$comment->method('setMessage')->willReturnCallback(function (string $message) use ($comment): IComment {
 			$this->message = $message;
@@ -108,7 +111,7 @@ class NoteSyncingTraitsTest extends TestCase {
 		return $comment;
 	}
 
-	private function host(IComment $comment, ICommentsManager $manager, bool $locked = false): NoteTraitHost {
+	private function host(IComment $comment, ICommentsManager $manager, bool $locked = false, ?NoteVersionService $versions = null): NoteTraitHost {
 		$locks = $this->createMock(NoteLockService::class);
 		$locks->method('isLocked')->willReturn($locked);
 		$events = $this->createMock(IEventDispatcher::class);
@@ -118,7 +121,7 @@ class NoteSyncingTraitsTest extends TestCase {
 
 		return new NoteTraitHost(
 			$locks,
-			$this->createMock(NoteVersionService::class),
+			$versions ?? $this->createMock(NoteVersionService::class),
 			$manager,
 			new NoteTimeline($this->createMock(ObjectTimelineInterface::class), $events),
 			$comment
@@ -129,8 +132,12 @@ class NoteSyncingTraitsTest extends TestCase {
 		$comment = $this->comment();
 		$manager = $this->createMock(ICommentsManager::class);
 		$manager->expects($this->once())->method('save')->with($comment);
+		$versions = $this->createMock(NoteVersionService::class);
+		$versions->expects($this->once())->method('record')->with($comment, 'alice')->willReturnCallback(function (): void {
+			$this->assertSame('old text', $this->message, 'the version is recorded before the text changes');
+		});
 
-		$result = $this->host($comment, $manager)->syncNote(5, (new NoteDraft('obj-1', 'new text'))->withExternalId('ext-1'));
+		$result = $this->host($comment, $manager, versions: $versions)->syncNote(5, (new NoteDraft('obj-1', 'new text'))->withExternalId('ext-1'));
 
 		$this->assertSame(['synced' => true, 'id' => '5', 'message' => 'new text'], $result);
 		$this->assertCount(1, $this->events);
@@ -150,10 +157,21 @@ class NoteSyncingTraitsTest extends TestCase {
 		$this->assertSame([], $this->events);
 	}
 
-	public function testASyncFromAnotherSourceIsRefused(): void {
-		$this->expectExceptionCode(409);
+	public function testASyncOfANoteFromAnotherSourceOrWrittenHereIsRefusedAndSavesNothing(): void {
+		$manager = $this->createMock(ICommentsManager::class);
+		$manager->expects($this->never())->method('save');
 
-		$this->host($this->comment(), $this->createMock(ICommentsManager::class))->syncNote(5, (new NoteDraft('obj-1', 'x'))->withExternalId('other'));
+		foreach ([['externalId' => 'ext-2'], null] as $metaData) {
+			try {
+				$this->host($this->comment($metaData), $manager)->syncNote(5, (new NoteDraft('obj-1', 'x'))->withExternalId('ext-1'));
+				$this->fail('a sync of another note was accepted');
+			} catch (Exception $error) {
+				$this->assertSame(409, $error->getCode());
+			}
+		}
+
+		$this->assertSame('old text', $this->message);
+		$this->assertSame([], $this->events);
 	}
 
 	public function testAttributingWithoutAnAuthorIsRefused(): void {

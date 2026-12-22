@@ -7,26 +7,32 @@ When a rule's whole value, trimmed, is one `{{ }}` holding a single variable pat
 #### Scenario: A function returning a list lands as a list
 - **WHEN** a rule is `{{ textChunks(body, 9) }}` and the function returns `["one", "two"]`
 - **THEN** the output key holds the list `["one", "two"]`, with no `json_encode` filter and no `jsonToArray` cast.
+- @e2e exclude {mapping engine behaviour with no screen of its own; covered by phpunit:MappingServiceNativeValueTest::testAStructuredValueKeepsItsType ('function list', 'function nested'), green 2026-12-22}
 
 #### Scenario: Scalars stay text unless asked for
 - **WHEN** rules are `{{ count }}`, `{{ active }}` and `{{ missing }}` over input `count: 3`, `active: true` and no `missing`
 - **THEN** the output holds `"3"`, `"1"` and `""`, as before.
+- @e2e exclude {mapping engine behaviour with no screen of its own; covered by phpunit:MappingServiceNativeValueTest::testAnyOtherTemplateStaysAString ('int variable', 'bool true variable', 'null variable'), green 2026-12-22}
 
 #### Scenario: structured() keeps scalars and null
 - **WHEN** rules are `{{ structured(count) }}`, `{{ structured(active) }}` and `{{ structured(missing) }}` over the same input
 - **THEN** the output holds `3`, `true` and `null`.
+- @e2e exclude {mapping engine behaviour with no screen of its own; covered by phpunit:MappingServiceNativeValueTest::testAStructuredValueKeepsItsType ('explicit int', 'explicit bool true', 'explicit null'), green 2026-12-22}
 
 #### Scenario: A template with text stays a string
 - **WHEN** a rule is `n={{ count }}`, `{{ count|abs }}` or `{{ count + 1 }}`
 - **THEN** the output holds the strings `"n=3"`, `"3"` and `"4"`.
+- @e2e exclude {mapping engine behaviour with no screen of its own; covered by phpunit:MappingServiceNativeValueTest::testAnyOtherTemplateStaysAString ('text around', 'filter', 'operator'), green 2026-12-22}
 
 #### Scenario: Structured output is asked for explicitly
 - **WHEN** a rule is `{{ structured(tags|merge(["c"])) }}` over `tags: ["a", "b"]`
 - **THEN** the output holds the list `["a", "b", "c"]`.
+- @e2e exclude {mapping engine behaviour with no screen of its own; covered by phpunit:MappingServiceNativeValueTest::testAStructuredValueKeepsItsType ('explicit list'), green 2026-12-22}
 
 #### Scenario: The sandbox still applies
 - **WHEN** a single-expression rule uses a filter the sandbox does not allow
 - **THEN** the mapping fails naming the rule's key, as a rendered rule does.
+- @e2e exclude {mapping engine behaviour with no screen of its own; covered by phpunit:MappingServiceNativeValueTest::testANativeRuleIsStillSandboxed, green 2026-12-22}
 
 ### Requirement: A mapping function has an owner
 
