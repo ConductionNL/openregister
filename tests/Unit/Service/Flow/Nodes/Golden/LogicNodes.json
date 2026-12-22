@@ -868,7 +868,8 @@
                 "source",
                 "body",
                 "maxIterations",
-                "onLimit"
+                "onLimit",
+                "paging"
             ]
         },
         "configForm": {
@@ -884,6 +885,12 @@
                     "label": "When the limit is reached",
                     "type": "text",
                     "help": "\"fail\" (the default) ends the run as failed; \"stop\" ends the loop and carries on with what it collected."
+                },
+                {
+                    "key": "paging",
+                    "label": "How the source pages",
+                    "type": "text",
+                    "help": "\"index\" (the default) tells the source which pass it is on and stops at an empty batch; \"cursor\" has the source read one page per pass and name where the next page starts, and stops after the page the source calls the last."
                 }
             ]
         },
@@ -1130,7 +1137,8 @@
         "configKeys": {
             "returned": [
                 "mode",
-                "key"
+                "key",
+                "branchField"
             ]
         },
         "configForm": {
@@ -1146,6 +1154,12 @@
                     "label": "Key field",
                     "type": "text",
                     "help": "The field items are matched on. Needed for \"mergeByKey\" and \"unique\"; when two branches set the same field, the later branch wins."
+                },
+                {
+                    "key": "branchField",
+                    "label": "Branch field",
+                    "type": "text",
+                    "help": "Optional. A field each record gets with the branch it arrived over: the branch label of its edge, or the id of the step before. A record merged from several branches gets the list. Empty: the branch stays with the item only, where an anti-join reads it."
                 }
             ]
         },

@@ -852,9 +852,10 @@ class FlowRunService implements FlowRunServiceInterface {
 			run: new DelegatedRun(flowId: $flowId, trigger: $trigger, declaredBy: $attribution['declaredBy'], runAs: $attribution['user'])
 		);
 
-		$identity = FlowCredentialIdentity::resolve(flow: $this->flowFor(flowId: $flowId), runAs: $attribution['user']);
+		$flow     = $this->flowFor(flowId: $flowId);
+		$identity = FlowCredentialIdentity::resolve(flow: $flow, runAs: $attribution['user']);
 		$row = new FlowRunRow(attribution: $attribution, version: $version?->getVersion(), credentialIdentity: $identity);
-		$run = $row->build(flowId: $flowId, options: $options);
+		$run = $row->build(flowId: $flowId, options: (new FlowRunDebugItems())->options(options: $options, flow: $flow));
 
 		return $this->parkIfAwaiting(run: $this->stores->mapper->insert($run), park: $park);
 	}//end queueRun()

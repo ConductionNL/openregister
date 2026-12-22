@@ -18,6 +18,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
+use OCA\OpenRegister\Kernel\Contracts\Value\NoteSource;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
@@ -36,6 +37,7 @@ use UnexpectedValueException;
 
 /**
  * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-notes-and-follows/spec.md
+ * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
  */
 final class ObjectNoteNodeTest extends TestCase {
 
@@ -52,6 +54,13 @@ final class ObjectNoteNodeTest extends TestCase {
 	 * @var list<array{draft: NoteDraft, author: NoteAuthor}>
 	 */
 	private array $posted = [];
+
+	/**
+	 * Note id => source link, for every note an adopting step linked.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $linked = [];
 
 	private bool $mayUpdate = true;
 
@@ -96,6 +105,11 @@ final class ObjectNoteNodeTest extends TestCase {
 
 			$this->stored[$draft->objectUuid][] = $note;
 			return $note;
+		});
+
+		$notes->method('linkNote')->willReturnCallback(function (int $noteId, NoteSource $source): array {
+			$this->linked[$noteId] = $source->toArray();
+			return ['id' => $noteId];
 		});
 
 		$users = $this->createMock(IUserManager::class);
@@ -204,14 +218,167 @@ final class ObjectNoteNodeTest extends TestCase {
 	}
 
 	public function testAnOrdinaryRunMayNotFileUnderAnotherAccount(): void {
-		$this->expectException(RuntimeException::class);
-		$this->note([['case' => 'case-1']], ['uuid' => '{{case}}', 'message' => 'Hi', 'author' => 'anna']);
+		$out = $this->note([['case' => 'case-1']], ['uuid' => '{{case}}', 'message' => 'Hi', 'author' => 'anna']);
+
+		$this->assertSame('failed', $out[0]['_note']['outcome']);
+		$this->assertStringContainsString('administrator', $out[0]['_note']['reason']);
+		$this->assertSame([], $this->posted);
 	}
 
-	public function testAnAuthorWhoIsNoAccountIsRefused(): void {
+	public function testAnAuthorWhoIsNoAccountFailsOnlyItsItem(): void {
+		$this->isAdmin = true;
+		$records = [['case' => 'case-1', 'by' => 'anna'], ['case' => 'case-1', 'by' => 'ghost'], ['case' => 'case-1', 'by' => 'anna']];
+
+		$out = $this->note($records, ['uuid' => '{{case}}', 'message' => 'Hi', 'author' => '{{by}}']);
+
+		$this->assertSame(['created', 'failed', 'created'], array_column(array_column($out, '_note'), 'outcome'));
+		$this->assertStringContainsString('ghost', $out[1]['_note']['reason']);
+	}
+
+	public function testFailFastFailsTheRunOnAFailingNote(): void {
 		$this->isAdmin = true;
 		$this->expectException(RuntimeException::class);
-		$this->note([['case' => 'case-1']], ['uuid' => '{{case}}', 'message' => 'Hi', 'author' => 'ghost']);
+		$this->note([['case' => 'case-1']], ['uuid' => '{{case}}', 'message' => 'Hi', 'author' => 'ghost', 'failFast' => true]);
+	}
+
+	public function testAnItemWithoutObjectFailsOnlyItsItem(): void {
+		$out = $this->note([['title' => 'x'], ['case' => 'case-1']], ['uuid' => '{{case}}', 'message' => 'Hi']);
+
+		$this->assertSame(['failed', 'created'], array_column(array_column($out, '_note'), 'outcome'));
+	}
+
+	public function testAnUnknownAuthorBecomesAnExternalActorWhenAllowed(): void {
+		$this->isAdmin = true;
+		$config = [
+			'uuid' => '{{case}}', 'message' => '{{c.body}}', 'author' => '{{c.author.id}}',
+			'authorName' => '{{c.author.name}} (tracker)', 'unknownAuthor' => 'external',
+		];
+
+		$this->note([['case' => 'case-1', 'c' => ['body' => 'Hi', 'author' => ['id' => 'acc-77', 'name' => 'Jane Doe']]]], $config);
+
+		$this->assertSame(NoteAuthor::EXTERNAL, $this->posted[0]['author']->type);
+		$this->assertSame('acc-77', $this->posted[0]['author']->id);
+		$this->assertSame('Jane Doe (tracker)', $this->posted[0]['draft']->authorName());
+		$this->assertSame('Hi', $this->posted[0]['draft']->message);
+	}
+
+	public function testAnAuthorWithAnAccountStaysAUserNoteWhenExternalIsAllowed(): void {
+		$this->isAdmin = true;
+
+		$this->note([['case' => 'case-1']], ['uuid' => '{{case}}', 'message' => 'Hi', 'author' => 'anna', 'unknownAuthor' => 'external']);
+
+		$this->assertSame('users', $this->posted[0]['author']->type);
+		$this->assertNull($this->posted[0]['draft']->authorName());
+	}
+
+	public function testDedupeRunsBeforeTheAuthorIsResolved(): void {
+		$this->isAdmin = true;
+		$this->stored['case-1'] = [['id' => 90, 'message' => 'Hi', 'externalId' => 'c-1']];
+		$config = ['uuid' => '{{case}}', 'message' => 'Hi', 'externalId' => 'c-1', 'dedupe' => 'externalId', 'author' => 'ghost'];
+
+		$out = $this->note([['case' => 'case-1']], $config);
+
+		$this->assertSame('present', $out[0]['_note']['outcome']);
+	}
+
+	public function testTheSourceLinkAndTimeAreKept(): void {
+		$config = [
+			'uuid' => '{{case}}', 'message' => '{{c.body}}', 'externalId' => '{{c.id}}', 'sourceSystem' => 'tracker',
+			'sourceUrl' => '{{c.url}}', 'sourceVersion' => '{{c.updated}}', 'createdAt' => '{{c.created}}',
+			'metadata' => ['originalAuthor' => '{{c.who}}', 'empty' => '{{c.none}}'],
+		];
+		$comment = ['id' => 'c-1', 'body' => 'Hi', 'url' => 'https://tracker.example/c-1', 'updated' => 'v3', 'created' => '2024-03-01T09:30:00+00:00', 'who' => 'Jane'];
+
+		$this->note([['case' => 'case-1', 'c' => $comment]], $config);
+
+		$draft = $this->posted[0]['draft'];
+		$this->assertSame('c-1', $draft->externalId());
+		$this->assertSame(
+			['system' => 'tracker', 'externalId' => 'c-1', 'url' => 'https://tracker.example/c-1', 'version' => 'v3', 'metadata' => ['originalAuthor' => 'Jane']],
+			$draft->source()?->toArray()
+		);
+		$this->assertSame('2024-03-01T09:30:00+00:00', $draft->createdAt()?->format('c'));
+	}
+
+	public function testTheSourceVisibilityIsMappedToAVisibilityAndAudience(): void {
+		$config = [
+			'uuid' => '{{case}}', 'message' => 'Hi', 'visibility' => 'public', 'sourceVisibility' => '{{c.restriction}}',
+			'visibilityMap' => ['staff' => 'internal', 'developers' => ['visibility' => 'internal', 'audienceGroups' => ['dev', 7]]],
+		];
+		$records = [['case' => 'case-1', 'c' => ['restriction' => 'staff']], ['case' => 'case-1', 'c' => ['restriction' => 'developers']], ['case' => 'case-1', 'c' => []]];
+
+		$this->note($records, $config);
+
+		$this->assertSame(['internal', 'internal', 'public'], array_map(static fn (array $p): ?string => $p['draft']->visibility, $this->posted));
+		$this->assertSame([[], ['dev'], []], array_map(static fn (array $p): array => $p['draft']->audienceGroups, $this->posted));
+	}
+
+	private const ADOPT = [
+		'uuid' => '{{case}}', 'message' => '{{c.body}}', 'externalId' => '{{c.id}}', 'sourceSystem' => 'tracker',
+		'dedupe' => 'externalId', 'adopt' => true,
+	];
+
+	public function testAdoptLinksTheOneNoteWithTheSameNormalisedText(): void {
+		$this->stored['case-1'] = [['id' => 40, 'message' => "Two  words\n"], ['id' => 41, 'message' => 'Other']];
+
+		$out = $this->note([['case' => 'case-1', 'c' => ['id' => 'c-1', 'body' => 'Two words']]], self::ADOPT);
+
+		$this->assertSame(['outcome' => 'adopted', 'noteId' => 40], $out[0]['_note']);
+		$this->assertSame(['system' => 'tracker', 'externalId' => 'c-1'], $this->linked[40]);
+		$this->assertSame([], $this->posted);
+	}
+
+	public function testAdoptMatchesATruncatedNoteByItsStart(): void {
+		$long = str_repeat('word ', 300);
+		$this->stored['case-1'] = [['id' => 40, 'message' => mb_substr($long, 0, 1000)]];
+
+		$out = $this->note([['case' => 'case-1', 'c' => ['id' => 'c-1', 'body' => $long]]], self::ADOPT);
+
+		$this->assertSame('adopted', $out[0]['_note']['outcome']);
+	}
+
+	public function testAShortNoteIsNoTruncatedStart(): void {
+		$this->stored['case-1'] = [['id' => 40, 'message' => 'Two']];
+
+		$out = $this->note([['case' => 'case-1', 'c' => ['id' => 'c-1', 'body' => 'Two words']]], ['adopt' => 'only'] + self::ADOPT);
+
+		$this->assertSame(['outcome' => 'unmatched', 'noteId' => null], $out[0]['_note']);
+		$this->assertSame([], $this->posted);
+	}
+
+	public function testAdoptLeavesTwoEqualNotesAloneAsAmbiguous(): void {
+		$this->stored['case-1'] = [['id' => 40, 'message' => 'Same'], ['id' => 41, 'message' => 'Same']];
+
+		$out = $this->note([['case' => 'case-1', 'c' => ['id' => 'c-1', 'body' => 'Same']]], self::ADOPT);
+
+		$this->assertSame(['outcome' => 'ambiguous', 'noteId' => null], $out[0]['_note']);
+		$this->assertSame([], $this->linked);
+		$this->assertSame([], $this->posted);
+	}
+
+	public function testAdoptReportsAnAlreadyLinkedNoteAsPresentAndWritesAnUnmatchedOne(): void {
+		$this->stored['case-1'] = [['id' => 40, 'message' => 'Old', 'externalId' => 'c-1']];
+		$records = [['case' => 'case-1', 'c' => ['id' => 'c-1', 'body' => 'Old']], ['case' => 'case-1', 'c' => ['id' => 'c-2', 'body' => 'New']]];
+
+		$out = $this->note($records, self::ADOPT);
+
+		$this->assertSame(['present', 'created'], array_column(array_column($out, '_note'), 'outcome'));
+		$this->assertSame([], $this->linked);
+	}
+
+	public function testANoteIsAdoptedOnlyOnce(): void {
+		$this->stored['case-1'] = [['id' => 40, 'message' => 'Same']];
+		$records = [['case' => 'case-1', 'c' => ['id' => 'c-1', 'body' => 'Same']], ['case' => 'case-1', 'c' => ['id' => 'c-2', 'body' => 'Same']]];
+
+		$out = $this->note($records, ['adopt' => 'only'] + self::ADOPT);
+
+		$this->assertSame(['adopted', 'unmatched'], array_column(array_column($out, '_note'), 'outcome'));
+	}
+
+	public function testAnUnparsableTimeFailsItsItem(): void {
+		$out = $this->note([['case' => 'case-1']], ['uuid' => '{{case}}', 'message' => 'Hi', 'createdAt' => 'not a date']);
+
+		$this->assertSame('failed', $out[0]['_note']['outcome']);
 	}
 
 	public function testAnObjectTheRunMayNotChangeFailsTheStep(): void {
@@ -238,6 +405,11 @@ final class ObjectNoteNodeTest extends TestCase {
 			'unknown dedupe' => [['message' => 'm', 'dedupe' => 'hash']],
 			'source dedupe without source id' => [['message' => 'm', 'dedupe' => 'externalId']],
 			'unknown visibility' => [['message' => 'm', 'visibility' => 'secret']],
+			'unknown author handling' => [['message' => 'm', 'unknownAuthor' => 'guess']],
+			'metadata that is no map' => [['message' => 'm', 'metadata' => 'x']],
+			'visibility map entry that is no visibility' => [['message' => 'm', 'visibilityMap' => ['staff' => 'secret']]],
+			'unknown adopt mode' => [['message' => 'm', 'externalId' => 'x', 'dedupe' => 'externalId', 'adopt' => 'maybe']],
+			'adopt without dedupe by source id' => [['message' => 'm', 'externalId' => 'x', 'adopt' => true]],
 		];
 	}
 
