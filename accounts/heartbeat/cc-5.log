@@ -73,3 +73,5 @@
 2026-12-22T01:09:40Z cc-5 start
 2026-12-22T01:29:49Z cc-5 end or-phpmd-size-2 BulkController TMM 36->0
 2026-12-22T02:08:19Z cc-5 start
+2026-12-22T02:11:23Z cc-5 end app-openregister green:format fixed, PHPUnit reds untouched scenarios:- perf:0 sig:0
+- 2026-12-22T02:11:23Z cc-5 run-end 3m reason:context-full lanes:app-openregister

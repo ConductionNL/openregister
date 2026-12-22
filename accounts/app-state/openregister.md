@@ -1564,3 +1564,7 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - TRAP: composer-local install fails in env cc after ~15 min with "Could not authenticate against github.com" (AuthHelper.php line 132, three tries: --prefer-source twice, --prefer-dist once). cc-4/cc-2 got it through earlier, so it is flaky or depends on the container. Do not spend the first 15 minutes waiting on it without checking /tmp/composer.log every few minutes. TRAP: pgrep -f "composer install" inside a Bash loop matches the loop's own command line.
 - Still >15 NLOC / >2 params in MagicMapper: __construct 20, getSimpleFacetsUnion 19 (4 params, interface), buildLocks CCN 6, plus cb-2's #16616 list.
 - 2026-12-22T02:01:39Z cc-1 run-end ~27m reason:other: composer install failed twice on github auth, one unverified batch pushed lanes:app-openregister
+
+## 2026-12-22T02:11:23Z cc-5 (sonnet, app-openregister) goal 1
+- openregister#16638 (feature/fix-main-green-openregister-format-20261222-cc5 -> main, non-draft): prettier on 7 files failing Frontend Check (format). Main's last non-cancelled CI run (e6beee56) also had red PHPUnit shards 1/3/4, composer audit, Quality Report; recent main runs are all cancelled by new merges. composer-cloud.sh finished in ~10 min this run (vendor at ~/w cache).
+- TIP: prettier check without npm ci: npm i prettier @nextcloud/prettier-config prettier-plugin-packagejson in /tmp/pt, symlink the two configs into node_modules.
