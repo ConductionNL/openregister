@@ -119,3 +119,8 @@ No merges by this lane (rule 3).
 ## iafc-run-log-size task 3b (ag-7, 2026-12-22T04:07:44Z)
 - openregister#16647 (feature/flow-run-items-panel, non-draft, to main): Items tab on the run page (FlowRunItems.vue, flowRunItems.js) shows the exact itemCount, the sample ten per page, each place's sample; never asks items=full. 3 new l10n keys in all 36 locales (one commit each; nl cognate 'Items' recorded). jest flows 130 OK, l10n parity OK, eslint/prettier clean. No PHP.
 - Still open: 2 and 7 (measure a large live run), 8 (after 2).
+
+## iafc-synced-notes, task 4c-i (ag-7, 2026-12-22T04:25:43Z)
+- openregister#16643 (feature/synced-notes-sync-mode, main merged in) +daa3c4389: last-writer-wins on sourceLink.version (NoteSyncOrder, NoteSourceVersions: numbers, dated times, else text); stale/repeated versions change nothing; a local edit since the last sync is overwritten, kept as a version, recorded in metadata syncConflict (REQ-SYN-010). Fixed the branch's 3 unit-ratchet findings (FlowTriggerListener::handle split, ObjectNoteChangedEvent note array, NoteAdministrators -> TimelineAudience::readerIsAdministrator). Local: Files/Service 1,457, Notifications 2,133, Listener 1,685 OK; phpcs/phpmd/psalm/phpstan clean on changed files; new-units ratchet, modularity, deptrac areas pass.
+- Package contract: map the source's version/updated time to sourceVersion.
+- Open: 4c-ii inbound soft delete (needs a per-item deleted key on the object-note step, NoteWriterInterface method, a read-model flag; ObjectNoteNode is at its size limit), 6b, 2b.
