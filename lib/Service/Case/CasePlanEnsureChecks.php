@@ -46,27 +46,23 @@ final class CasePlanEnsureChecks {
 	}//end __construct()
 
 	/**
-	 * The rows the object already has, by key, each checked against the call's
-	 * anchor and against the type the definition declares for its key.
+	 * The rows the object already has, by key, each checked against the call's anchor.
 	 *
 	 * @param array<int, CaseItem> $rows The rows the object holds.
 	 * @param CaseAnchor $anchor The anchoring object and the call's register and schema.
-	 * @param array<string, string> $types The definition's key => type.
 	 *
 	 * @return array<string, CaseItem> The existing rows by key.
 	 *
-	 * @throws CaseValidationException On another anchor, or on a key that exists as another type.
+	 * @throws CaseValidationException On another anchor.
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-items-can-be-ensured-convergently-with-their-recorded-states
 	 */
-	public function existing(array $rows, CaseAnchor $anchor, array $types): array {
+	public function existing(array $rows, CaseAnchor $anchor): array {
 		$existing = [];
 		foreach ($rows as $row) {
 			$this->checkAnchor(row: $row, anchor: $anchor);
 			$existing[(string)$row->getItemKey()] = $row;
 		}
-
-		$this->checkTypes(types: $types, existing: $existing);
 
 		return $existing;
 	}//end existing()
@@ -176,13 +172,23 @@ final class CasePlanEnsureChecks {
 	 * @return bool True when a known side differs.
 	 */
 	private function anchorDiffers(CaseItem $row, CaseAnchor $anchor): bool {
-		$registerId      = $anchor->registerId;
-		$schemaId        = $anchor->schemaId;
-		$registerDiffers = $registerId !== null && $row->getRegisterId() !== null && $row->getRegisterId() !== $registerId;
-		$schemaDiffers   = $schemaId !== null && $row->getSchemaId() !== null && $row->getSchemaId() !== $schemaId;
+		$registerDiffers = $this->differs(asked: $anchor->registerId, held: $row->getRegisterId());
+		$schemaDiffers   = $this->differs(asked: $anchor->schemaId, held: $row->getSchemaId());
 
 		return ($registerDiffers === true || $schemaDiffers === true);
 	}//end anchorDiffers()
+
+	/**
+	 * Whether a known asked id and a known held id are different.
+	 *
+	 * @param int|null $asked The id the call asked for, or null when unknown.
+	 * @param int|null $held  The id the row holds, or null when unknown.
+	 *
+	 * @return bool True when both are known and differ.
+	 */
+	private function differs(?int $asked, ?int $held): bool {
+		return ($asked !== null && $held !== null && $held !== $asked);
+	}//end differs()
 
 	/**
 	 * An item that exists keeps its type: ensuring it as another is refused.
@@ -196,7 +202,7 @@ final class CasePlanEnsureChecks {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-items-can-be-ensured-convergently-with-their-recorded-states
 	 */
-	private function checkTypes(array $types, array $existing): void {
+	public function types(array $types, array $existing): void {
 		foreach ($types as $key => $type) {
 			if (isset($existing[$key]) === true && $existing[$key]->getPlanItemType() !== $type) {
 				throw new CaseValidationException(
@@ -204,6 +210,6 @@ final class CasePlanEnsureChecks {
 				);
 			}
 		}
-	}//end checkTypes()
+	}//end types()
 
 }//end class

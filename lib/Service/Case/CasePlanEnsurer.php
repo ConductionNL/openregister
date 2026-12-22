@@ -104,7 +104,8 @@ class CasePlanEnsurer {
 		$insertion = new CasePlanInsertion(anchor: $request->anchor, settings: $normalised['settings'], actor: $request->actor);
 		$history = new CaseEnsuredHistory(history: $request->history, types: $types);
 		$held = $this->store->items->findByObject(objectUuid: $request->anchor->objectUuid);
-		$existing = $this->checks->existing(rows: $held, anchor: $request->anchor, types: $types);
+		$existing = $this->checks->existing(rows: $held, anchor: $request->anchor);
+		$this->checks->types(types: $types, existing: $existing);
 		$run = new CaseEnsureRun(insertion: $insertion, history: $history, existing: $existing);
 
 		$this->writer->write(nodes: $normalised['items'], run: $run);
