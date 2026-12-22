@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\SchemaImport;
 
 use OCA\OpenRegister\Exception\SchemaImportException;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 
 /**
@@ -58,6 +59,8 @@ interface SchemaDialectImporter {
 	 *
 	 * @return ProbeResult Whether it answered, a sentence an administrator can act on, and details.
 	 *
+	 * @throws SchemaFetchException When the provider cannot be fetched (provider_unreachable, provider_auth_failed, unsafe_url).
+	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-001
 	 */
 	public function probe(SchemaProvider $provider): ProbeResult;
@@ -71,6 +74,7 @@ interface SchemaDialectImporter {
 	 * @return BrowseResult One page of candidates with the provider's upstream version.
 	 *
 	 * @throws SchemaImportException When the provider cannot be read.
+	 * @throws SchemaFetchException When the provider cannot be fetched (provider_unreachable, provider_auth_failed, unsafe_url).
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
 	 */
@@ -86,6 +90,7 @@ interface SchemaDialectImporter {
 	 * @return ImportedSchema The mapped schema with its warnings, references and licence.
 	 *
 	 * @throws SchemaImportException When the reference is not in the provider.
+	 * @throws SchemaFetchException When the provider cannot be fetched (provider_unreachable, provider_auth_failed, unsafe_url).
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
 	 */
@@ -99,6 +104,7 @@ interface SchemaDialectImporter {
 	 * @return UpstreamVersion The current upstream version.
 	 *
 	 * @throws SchemaImportException When the provider cannot be read.
+	 * @throws SchemaFetchException When the provider cannot be fetched (provider_unreachable, provider_auth_failed, unsafe_url).
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
 	 */

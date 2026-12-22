@@ -204,7 +204,7 @@ class ProviderSourceCheck {
 			return $this->importErrorOf(exception: $e);
 		}
 
-		$version = (string) ($draft['upstream']['version'] ?? ($run->upstream?->version ?? ''));
+		$version = (string) ($draft['upstream']['version'] ?? ($run->upstream->version ?? ''));
 		$run->fresh[$reference] = ['version' => $version, 'properties' => (array) ($draft['properties'] ?? [])];
 		return null;
 	}//end readFresh()

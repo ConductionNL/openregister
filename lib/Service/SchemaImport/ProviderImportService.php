@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\SchemaImport;
 
 use OCA\OpenRegister\Exception\SchemaImportException;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 
 /**
@@ -69,6 +70,7 @@ class ProviderImportService {
 	 * @return ProbeResult The probe result.
 	 *
 	 * @throws SchemaImportException When no importer handles the provider's dialect.
+	 * @throws SchemaFetchException When the provider cannot be fetched (provider_unreachable, provider_auth_failed, unsafe_url).
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-001
 	 */
@@ -85,6 +87,7 @@ class ProviderImportService {
 	 * @return BrowseResult The page.
 	 *
 	 * @throws SchemaImportException When no importer handles the provider's dialect or the provider cannot be read.
+	 * @throws SchemaFetchException When the provider cannot be fetched (provider_unreachable, provider_auth_failed, unsafe_url).
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
 	 */
@@ -101,6 +104,7 @@ class ProviderImportService {
 	 * @return ImportedSchema The mapped schema.
 	 *
 	 * @throws SchemaImportException When no importer handles the provider's dialect or the reference is not in it.
+	 * @throws SchemaFetchException When the provider cannot be fetched (provider_unreachable, provider_auth_failed, unsafe_url).
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
 	 */
@@ -116,6 +120,7 @@ class ProviderImportService {
 	 * @return UpstreamVersion The upstream version.
 	 *
 	 * @throws SchemaImportException When no importer handles the provider's dialect or the provider cannot be read.
+	 * @throws SchemaFetchException When the provider cannot be fetched (provider_unreachable, provider_auth_failed, unsafe_url).
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
 	 */
