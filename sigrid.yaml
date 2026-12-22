@@ -4007,6 +4007,7 @@ components:
       - ".*/lib/Notifications/Service/Notification/NotificationPreferenceService[.]php"
       - ".*/lib/Notifications/Service/Notification/NotificationPreferenceServiceInterface[.]php"
       - ".*/lib/Notifications/Service/Notification/NotificationRecipientResolver[.]php"
+      - ".*/lib/Notifications/Service/Notification/NotificationObjectRecipients[.]php"
       - ".*/lib/Notifications/Service/Notification/NotificationRecipientResolverInterface[.]php"
       - ".*/lib/Notifications/Service/Notification/NotificationRecipientValidator[.]php"
       - ".*/lib/Notifications/Service/Notification/NotificationReminderValidator[.]php"
