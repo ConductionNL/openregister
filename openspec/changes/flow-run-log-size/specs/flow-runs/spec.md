@@ -22,7 +22,7 @@ When a run reaches a terminal status (completed, stopped, dead letter, failed), 
 
 ### Requirement: A run read serves its items as a count and a bounded sample
 
-`GET /api/flow-runs/{uuid}` MUST serve the run's `items` as its first five items, with `itemCount` holding the exact number and `itemsTruncated` true when items were left out, and each place in `placeItems` cut to its first five. `?items=full` MUST serve every item. The stored run MUST NOT change.
+`GET /api/flow-runs/{uuid}` MUST serve the run's `items` as its first five items, with `itemCount` holding the exact number and `itemsTruncated` true when items were left out, and each place in `placeItems` cut to its first five. `?items=full` MUST serve every stored item (a finished top-level run stores only its sample, see below). The read MUST NOT change the stored run.
 
 #### Scenario: A large run is read
 - GIVEN a run with 10,000 items
@@ -109,3 +109,19 @@ A step's trace entry (`input` and `output` in the run's `log`) samples at most f
 - GIVEN a step whose items are each under 16 KB
 - WHEN its trace entry is written
 - THEN the sampled items are the first five items, unchanged
+
+### Requirement: A finished top-level run stores a bounded sample of its final items
+
+When a run without a parent run and not triggered by a webhook is written with a terminal status, its stored `items` MUST be its first five items (or its `debugItems`, up to 1,000), and its stored context MUST hold the exact number of items under `_itemCount`, tagged with the run's uuid. The run the caller holds MUST keep every item, so a waiting parent and a webhook response read them whole. A child run and a webhook run MUST store their items whole. A run read MUST serve `itemCount` from `_itemCount` when it is tagged with the run's own uuid, and count the stored items otherwise, so a retry that copies the context does not inherit the count.
+
+#### Scenario: A large finished run is stored small and read with its exact count
+- GIVEN a top-level run that finishes with 10,000 items
+- WHEN it is written
+- THEN the stored row holds the first five items and `_itemCount` 10,000
+- AND the caller's run still holds 10,000 items
+- AND `GET /api/flow-runs/{uuid}` serves `itemCount` 10,000 and `itemsTruncated` true
+
+#### Scenario: A child run is stored whole
+- GIVEN a run with a parent run that finishes with 20 items
+- WHEN it is written
+- THEN the stored row holds all 20 items
