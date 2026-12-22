@@ -2434,6 +2434,7 @@ components:
       - ".*/lib/Service/Lifecycle/StateFieldRuleResolver[.]php"
       - ".*/lib/Service/Lifecycle/StateFieldRuleResolverInterface[.]php"
       - ".*/lib/Service/Lifecycle/StateFieldRuleScope[.]php"
+      - ".*/lib/Service/Lifecycle/StateFieldsValidator[.]php"
       - ".*/lib/Service/Lifecycle/StateMove[.]php"
       - ".*/lib/Service/Lifecycle/StateRefusalOperand[.]php"
       - ".*/lib/Service/Lifecycle/StateSave[.]php"
