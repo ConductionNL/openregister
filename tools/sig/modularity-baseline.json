@@ -806,6 +806,7 @@
   "lib/Kernel/Contracts/Processes/DeclaredStateWritesInterface.php",
   "lib/Kernel/Contracts/Processes/ExpressionEvaluationFailureInterface.php",
   "lib/Kernel/Contracts/Processes/FlowDefinitionsInterface.php",
+  "lib/Kernel/Contracts/Processes/FlowGraphMaintenanceInterface.php",
   "lib/Kernel/Contracts/Processes/FlowRunSeedInterface.php",
   "lib/Kernel/Contracts/Processes/ObjectWriteCacheFollowerInterface.php",
   "lib/Kernel/Contracts/Processes/ObjectWritePushInterface.php",
@@ -1314,7 +1315,7 @@
   "Kernel": 14165,
   "Notifications": 888,
   "Platform": 0,
-  "Processes": 683,
+  "Processes": 690,
   "Search": 346
  },
  "kernel_files": [
@@ -2112,6 +2113,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 16910,
- "total_loc": 584131,
+ "total_loc": 584199,
  "violation_degree": 0.0019
 }
