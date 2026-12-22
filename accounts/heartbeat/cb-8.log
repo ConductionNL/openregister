@@ -75,3 +75,4 @@
 2026-12-22T00:57:55Z cb-8 end or-phpmd-coupling no code (remaining candidates need redesigns; released)
 - 2026-12-22T00:57:55Z cb-8 run-end 35m reason:other: openregister#16630 grew by RelatedRowQueryApplier CBO 30->0 (coupling-2, now leased by cc-1); thematiq-css-consolidation waits on #3687, conduction-boards-gap needs a docker demo boot longer than the time left, or-phpmd-coupling's unclaimed candidates all need redesigns lanes:or-phpmd-coupling-2,or-phpmd-coupling
 2026-12-22T02:26:32Z cb-8 start
+2026-12-22T02:46:57Z cb-8 end iafc-iq-main-green integriq#5013 opened, locally green

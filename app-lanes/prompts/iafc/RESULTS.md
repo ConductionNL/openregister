@@ -68,3 +68,7 @@ No merges (WORKER.md top rule 3, coordinator decision 19:2xZ): this lane readies
 ## iafc-synced-notes, second slice (cb-7, 2026-12-22T02:45:14Z)
 - Draft openregister#16643 (feature/synced-notes-sync-mode): NoteWriterInterface::syncNote(noteId, draft), source-bound (409 for another source or none, locked refused), old text kept as a version by the note's author (REQ-SYN-007). In a NoteSyncing trait because NoteService is at the phpmd class-length limit. Next: wire sync: true into the object-note step (map source id -> note id in ObjectNotePosting::recorded, outcome updated), source deletion, outbound events.
 - Inherited red found: NoteServiceAudienceTest::testAReplyWhoseParentVanishesBeforeItsGroupsAreReadHasNoGroups fails on main (actorDisplayName returns null).
+
+## iafc-iq-main-green (2026-12-22T02:46:57Z, cb-8)
+- integriq#5013 (non-draft, to main): harness serves Service\Mapping* and Twig\Mapping* by pattern; guard test names any engine import the harness or stubs cannot load; repair step uses EngineFlowRunner::FLOW_SERVICE_CLASS; AuthenticationExtensionTest expects signedJwtExchangeToken.
+- Locally against openregister main 4f0a071: 15,382 tests, 0 errors, 0 failures (was 221 errors, 10 failures). OpenRegisterStubDriftTest already green, no stub change needed. phpcs, phpmd, psalm, phpstan clean.
