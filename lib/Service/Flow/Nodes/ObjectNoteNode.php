@@ -392,6 +392,20 @@ class ObjectNoteNode implements
 			throw new UnexpectedValueException($this->l10n->t('A note step needs the text of the note.'));
 		}
 
+		$this->validateDedupe(config: $config);
+		(new ObjectNoteSyncConfig(l10n: $this->l10n))->validate(config: $config);
+	}//end validateConfig()
+
+	/**
+	 * Refuse an unknown dedupe, and a dedupe by source id without the id.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the dedupe cannot be run.
+	 */
+	private function validateDedupe(array $config): void {
 		$dedupe = (string)($config['dedupe'] ?? 'none');
 		if (in_array($dedupe, self::DEDUPE, true) === false) {
 			throw new UnexpectedValueException($this->l10n->t('"dedupe" is one of: %s.', [implode(', ', self::DEDUPE)]));
@@ -400,9 +414,7 @@ class ObjectNoteNode implements
 		if ($dedupe === 'externalId' && trim((string)($config['externalId'] ?? '')) === '') {
 			throw new UnexpectedValueException($this->l10n->t('A note step that skips by source id needs "externalId".'));
 		}
-
-		(new ObjectNoteSyncConfig(l10n: $this->l10n))->validate(config: $config);
-	}//end validateConfig()
+	}//end validateDedupe()
 
 	/**
 	 * Write each item's note as the run identity; every item leaves with `_note`.
