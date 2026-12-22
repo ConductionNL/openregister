@@ -412,6 +412,59 @@ final class ObjectNoteNodeTest extends TestCase {
 		$this->assertSame(['adopted', 'unmatched'], array_column(array_column($out, '_note'), 'outcome'));
 	}
 
+	/**
+	 * The step's simulated output JSON, as a dry run sees it.
+	 *
+	 * @param list<array<string, mixed>> $records
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function simulated(array $records, array $config): array {
+		$items = array_map(static fn (array $r): array => FlowItems::item(json: $r), $records);
+		$out   = $this->node()->simulate(new FlowNodeCall(items: $items, config: $config, context: ['runAs' => 'sync-bot']));
+
+		return array_map(static fn (array $i): array => $i[FlowItems::JSON], $out);
+	}
+
+	public function testADryRunReportsEveryAdoptOutcomeWithoutWriting(): void {
+		$this->stored['case-1'] = [
+			['id' => 40, 'message' => 'Two words'],
+			['id' => 41, 'message' => 'Same'],
+			['id' => 42, 'message' => 'Same'],
+			['id' => 43, 'message' => 'Old', 'externalId' => 'c-3'],
+		];
+		$records = [
+			['case' => 'case-1', 'c' => ['id' => 'c-1', 'body' => 'Two words']],
+			['case' => 'case-1', 'c' => ['id' => 'c-2', 'body' => 'Same']],
+			['case' => 'case-1', 'c' => ['id' => 'c-3', 'body' => 'Old']],
+			['case' => 'case-1', 'c' => ['id' => 'c-4', 'body' => 'New']],
+		];
+
+		$out = $this->simulated($records, self::ADOPT);
+
+		$this->assertSame(['adopted', 'ambiguous', 'present', 'created'], array_column(array_column($out, '_note'), 'outcome'));
+		$this->assertSame(['updated', 'skipped', 'unchanged', 'created'], array_column(array_column($out, '_write'), 'outcome'));
+		$this->assertSame([], $this->posted);
+		$this->assertSame([], $this->linked);
+	}
+
+	public function testADryRunSyncReportsAChangedTextWithoutRewritingIt(): void {
+		$this->stored['case-1'] = [['id' => 1, 'message' => 'First', 'externalId' => 'c-1'], ['id' => 2, 'message' => 'Second', 'externalId' => 'c-2']];
+		$edited = [['case' => 'case-1', 'comment' => ['id' => 'c-1', 'body' => 'First, edited']], self::comments()[1]];
+
+		$out = $this->simulated($edited, ['sync' => true] + self::BY_SOURCE_ID);
+
+		$this->assertSame(['updated', 'present'], array_column(array_column($out, '_note'), 'outcome'));
+		$this->assertSame([], $this->synced);
+	}
+
+	public function testADryRunReportsAFailedItemWithItsReason(): void {
+		$out = $this->simulated([['comment' => ['id' => 'c-1', 'body' => 'No object']]], ['uuid' => '{{case}}'] + self::BY_SOURCE_ID);
+
+		$this->assertSame('failed', $out[0]['_write']['outcome']);
+		$this->assertSame($out[0]['_note']['reason'], $out[0]['_write']['error']);
+	}
+
 	public function testAnUnparsableTimeFailsItsItem(): void {
 		$out = $this->note([['case' => 'case-1']], ['uuid' => '{{case}}', 'message' => 'Hi', 'createdAt' => 'not a date']);
 

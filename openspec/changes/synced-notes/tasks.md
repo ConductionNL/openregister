@@ -28,5 +28,8 @@
       unmatched / ambiguous / present (already linked); `NoteWriterInterface::linkNote`.
 - [ ] 6b. Adopt also sets the actor of an adopted note; `IFlowWriteSimulation` dry run that
       reports the adopt counts without writing (after WP1a merges).
+  - [x] 6b-i. Dry run: `ObjectNoteNode::simulate` decides every outcome with a non-writing
+        `ObjectNotePosting` and marks `_write` (`ObjectNoteWriteOutcome`) (REQ-SYN-011).
+  - [ ] 6b-ii. Adopt sets the adopted note's actor.
 - [x] 8. Set the source link through the note API (`NoteEditing::update`) for administrators:
       a payload with `sourceLink` links the note (`NoteSourceLinking`, `TimelineAudience::readerIsAdministrator`).

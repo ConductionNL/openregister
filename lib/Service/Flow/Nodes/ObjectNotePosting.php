@@ -53,9 +53,23 @@ final class ObjectNotePosting {
 	private const PAGE = 100;
 
 	/**
+	 * The mode of a run that writes its notes.
+	 *
+	 * @var string
+	 */
+	public const WRITE = 'write';
+
+	/**
+	 * The mode of a dry run: nothing is written.
+	 *
+	 * @var string
+	 */
+	public const SIMULATE = 'simulate';
+
+	/**
 	 * Per object uuid, the external ids and message counts already present.
 	 *
-	 * @var array<string, array{ids: array<string, int>, messages: array<string, int>, unlinked: array<int, string>}>
+	 * @var array<string, array{ids: array<string, int>, messages: array<string, int>, unlinked: array<int, string>, texts: array<int, string>}>
 	 */
 	private array $present = [];
 
@@ -63,9 +77,11 @@ final class ObjectNotePosting {
 	 * Constructor.
 	 *
 	 * @param NoteServiceInterface $notes Lists the notes an object has and writes new ones.
+	 * @param string               $mode  WRITE, or SIMULATE in a dry run: every outcome is decided, nothing is written.
 	 */
 	public function __construct(
 		private readonly NoteServiceInterface $notes,
+		private readonly string $mode=self::WRITE,
 	) {
 	}//end __construct()
 
@@ -93,7 +109,7 @@ final class ObjectNotePosting {
 		}
 
 		$writer = $author();
-		$saved  = $this->notes->postNote(draft: $this->draftOf(note: $note, author: $writer), author: $writer);
+		$saved  = $this->created(draft: $this->draftOf(note: $note, author: $writer), author: $writer);
 
 		if ($note['externalId'] !== null && isset($this->present[$note['uuid']]) === true) {
 			$this->present[$note['uuid']]['ids'][$note['externalId']] = (int)($saved['id'] ?? 0);
@@ -117,7 +133,7 @@ final class ObjectNotePosting {
 			return ['outcome' => 'present', 'noteId' => null];
 		}
 
-		$synced = $this->notes->syncNote(noteId: $noteId, draft: $this->linkedDraft(note: $note));
+		$synced = $this->synced(noteId: $noteId, note: $note);
 		$outcome = 'present';
 		if (($synced['synced'] ?? false) === true) {
 			$outcome = 'updated';
@@ -183,7 +199,7 @@ final class ObjectNotePosting {
 	 */
 	private function adopt(array $note, int $noteId): array {
 		$source = (($note['source'] ?? null) ?? NoteSource::fromArray(raw: ['externalId' => $note['externalId']]));
-		$this->notes->linkNote(noteId: $noteId, source: $source);
+		$this->linked(noteId: $noteId, source: $source);
 		unset($this->present[$note['uuid']]['unlinked'][$noteId]);
 		$this->present[$note['uuid']]['ids'][$note['externalId']] = $noteId;
 
@@ -259,18 +275,70 @@ final class ObjectNotePosting {
 	}//end consume()
 
 	/**
+	 * Post a note; in a dry run nothing is posted and the note has no id.
+	 *
+	 * @param NoteDraft  $draft  The note.
+	 * @param NoteAuthor $author Who it is filed under.
+	 *
+	 * @return array<string, mixed> The posted note.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-dry-run-reports-what-a-note-step-would-do-req-syn-011
+	 */
+	private function created(NoteDraft $draft, NoteAuthor $author): array {
+		if ($this->mode === self::SIMULATE) {
+			return ['id' => 0];
+		}
+
+		return $this->notes->postNote(draft: $draft, author: $author);
+	}//end created()
+
+	/**
+	 * Sync a note to its source; in a dry run it would change when its text differs.
+	 *
+	 * @param int   $noteId The note.
+	 * @param array $note   The source's note.
+	 *
+	 * @return array<string, mixed> The sync, with `synced`.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-dry-run-reports-what-a-note-step-would-do-req-syn-011
+	 */
+	private function synced(int $noteId, array $note): array {
+		if ($this->mode === self::SIMULATE) {
+			return ['synced' => ($this->present[$note['uuid']]['texts'][$noteId] ?? null) !== $note['message']];
+		}
+
+		return $this->notes->syncNote(noteId: $noteId, draft: $this->linkedDraft(note: $note));
+	}//end synced()
+
+	/**
+	 * Link a note to its source; nothing is linked in a dry run.
+	 *
+	 * @param int        $noteId The note.
+	 * @param NoteSource $source The source link.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-dry-run-reports-what-a-note-step-would-do-req-syn-011
+	 */
+	private function linked(int $noteId, NoteSource $source): void {
+		if ($this->mode !== self::SIMULATE) {
+			$this->notes->linkNote(noteId: $noteId, source: $source);
+		}
+	}//end linked()
+
+	/**
 	 * The external ids and message counts on an object, read once per firing.
 	 *
 	 * @param string $uuid The object uuid.
 	 *
-	 * @return array{ids: array<string, int>, messages: array<string, int>, unlinked: array<int, string>} What is there.
+	 * @return array{ids: array<string, int>, messages: array<string, int>, unlinked: array<int, string>, texts: array<int, string>} What is there.
 	 */
 	private function presentOn(string $uuid): array {
 		if (isset($this->present[$uuid]) === true) {
 			return $this->present[$uuid];
 		}
 
-		$present = ['ids' => [], 'messages' => [], 'unlinked' => []];
+		$present = ['ids' => [], 'messages' => [], 'unlinked' => [], 'texts' => []];
 		$offset  = 0;
 		do {
 			$query = new ObjectNotesQuery(objectUuid: $uuid, page: new ListQuery(limit: self::PAGE, offset: $offset));
@@ -292,14 +360,15 @@ final class ObjectNotePosting {
 	 * What is there, with one more existing note counted: its text, and its source id or, for a
 	 * note without one, its id and text for adoption.
 	 *
-	 * @param array{ids: array<string, int>, messages: array<string, int>, unlinked: array<int, string>} $present  What is there so far.
-	 * @param array<string, mixed>                                                                         $existing The existing note.
+	 * @param array<string, array<array-key, mixed>> $present  What is there so far: ids, messages, unlinked and texts.
+	 * @param array<string, mixed>                  $existing The existing note.
 	 *
-	 * @return array{ids: array<string, int>, messages: array<string, int>, unlinked: array<int, string>} What is there.
+	 * @return array{ids: array<string, int>, messages: array<string, int>, unlinked: array<int, string>, texts: array<int, string>} What is there.
 	 */
 	private function recorded(array $present, array $existing): array {
 		$message = (string)($existing['message'] ?? '');
 		$present['messages'][$message] = (($present['messages'][$message] ?? 0) + 1);
+		$present['texts'][(int) ($existing['id'] ?? 0)] = $message;
 		if (is_string($existing['externalId'] ?? null) === true) {
 			$present['ids'][$existing['externalId']] = (int)($existing['id'] ?? 0);
 			return $present;

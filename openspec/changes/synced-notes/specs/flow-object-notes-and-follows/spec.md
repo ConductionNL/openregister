@@ -153,3 +153,13 @@ A synced note SHALL remember the source version it was last written from (`sourc
 - WHEN a sync arrives with version 4
 - THEN the note takes the source's text, the edited text is kept as a version, and `syncConflict` records resolution `source`, previous version 3 and source version 4
 - @e2e exclude flow engine sync without UI of its own; covered by PHPUnit (NoteSyncOrderTest)
+
+### Requirement: A dry run reports what a note step would do (REQ-SYN-011)
+
+The object-note step SHALL implement `IFlowWriteSimulation`. In a dry run it SHALL decide every item's outcome exactly as a real run does (dedupe, adopt, sync, the author and per-item failures) and write nothing: no note is posted, linked or rewritten. Each item SHALL keep its note outcome under `_note` and carry a `_write` record the run counts: `created` as created, `updated` and `adopted` as updated, `present` as unchanged, `ambiguous` and `unmatched` as skipped, `failed` as failed with its reason. A simulated sync SHALL report `updated` when the note's text differs from the source's.
+
+#### Scenario: an adopting dry run counts its outcomes without writing
+- GIVEN an object with one unlinked note "Two words", two unlinked notes "Same" and one note linked to `c-3`
+- WHEN a dry run of an adopting step brings `c-1` "Two words", `c-2` "Same", `c-3` "Old" and `c-4` "New"
+- THEN the outcomes are adopted, ambiguous, present and created, the `_write` outcomes updated, skipped, unchanged and created, and no note is posted or linked
+- @e2e exclude flow engine dry run without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)
