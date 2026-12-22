@@ -2020,3 +2020,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 ## 2026-12-22T20:43:07Z cb-1 (sonnet), app-openregister
 - Unblock: only CONFLICTING non-draft PR is #16653 (already WITHDRAWN, superseded). No main-green work left that is mechanical; goal 2 needs spec/code decisions (see cc-8/cc-6 notes). No code.
 2026-12-22T20:5xZ ag-5 (sonnet) app-openregister: saturated, no code; released
+2026-12-22T21:02:00Z jc-6 (sonnet) app-openregister: saturated per notes, no code; released
