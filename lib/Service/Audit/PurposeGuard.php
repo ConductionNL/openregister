@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Audit;
 
+use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
@@ -145,7 +146,12 @@ class PurposeGuard implements PurposeGuardInterface {
 	}//end enforce()
 
 	/**
-	 * Record the refusal on the trail, fail-soft ({@see PurposeRefusalRecorder}).
+	 * Record the refusal on the trail.
+	 *
+	 * A refused read is the interesting event. "Who tried to read the BRP
+	 * without naming a grondslag" is a question a functionaris
+	 * gegevensbescherming asks, and a refusal that leaves no trace answers it
+	 * with silence. Fail-soft ({@see PurposeRefusalTrail::writeFailSoft()}).
 	 *
 	 * @param PurposeRefusedException $refusal The refusal to record.
 	 * @param PurposeReadScope        $scope   The register and schema being read.
@@ -155,7 +161,13 @@ class PurposeGuard implements PurposeGuardInterface {
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	private function recordRefusal(PurposeRefusedException $refusal, PurposeReadScope $scope): void {
-		(new PurposeRefusalRecorder(audit: $this->audit, logger: $this->logger))->record(refusal: $refusal, scope: $scope);
+		$trail = new PurposeRefusalTrail(logger: $this->logger);
+		$trail->writeFailSoft(
+			refusal: $refusal,
+			write: fn () => $this->audit->recordPurposeRefusal(
+				refusal: new PurposeRefusal(rule: $refusal->getRule(), purpose: $refusal->getPurpose(), target: $trail->targetOf(scope: $scope))
+			)
+		);
 	}//end recordRefusal()
 
 	/**

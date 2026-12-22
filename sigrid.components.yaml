@@ -3065,7 +3065,7 @@ components:
       - ".*/lib/Service/Audit/PurposeGuard[.]php"
       - ".*/lib/Service/Audit/PurposeGuardInterface[.]php"
       - ".*/lib/Service/Audit/PurposeReadScope[.]php"
-      - ".*/lib/Service/Audit/PurposeRefusalRecorder[.]php"
+      - ".*/lib/Service/Audit/PurposeRefusalTrail[.]php"
       - ".*/lib/Service/Audit/PurposeRefusedException[.]php"
       - ".*/lib/Service/Audit/PurposeRegistry[.]php"
       - ".*/lib/Service/Audit/PurposeRegistryInterface[.]php"

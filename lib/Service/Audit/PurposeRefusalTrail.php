@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Records a doelbinding refusal on the audit trail, fail-soft.
+ * Writes a doelbinding refusal to the audit trail fail-soft, and names what was being read.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -22,59 +22,61 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Audit;
 
-use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
+use Closure;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Writes the refusal {@see PurposeGuard} raised to the trail, and logs when it cannot.
+ * The bookkeeping half of {@see PurposeGuard}'s refusal: the audited target and the fail-soft write.
  *
  * @spec openspec/specs/verwerkingsregister-api/spec.md
  */
-final class PurposeRefusalRecorder {
+final class PurposeRefusalTrail {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditRecorderInterface $audit  Records the refusal.
-	 * @param LoggerInterface        $logger PSR-3 logger.
+	 * @param LoggerInterface $logger PSR-3 logger.
 	 */
 	public function __construct(
-		private readonly AuditRecorderInterface $audit,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
 	/**
-	 * Record the refusal on the trail.
+	 * The audited target of a refused read: the register and schema ids.
 	 *
-	 * A refused read is the interesting event. "Who tried to read the BRP
-	 * without naming a grondslag" is a question a functionaris
-	 * gegevensbescherming asks, and a refusal that leaves no trace answers it
-	 * with silence.
+	 * @param PurposeReadScope $scope The register and schema being read.
+	 *
+	 * @return AuditedObject The target.
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	public function targetOf(PurposeReadScope $scope): AuditedObject {
+		return new AuditedObject(register: $scope->register?->getId(), schema: $scope->schema?->getId());
+	}//end targetOf()
+
+	/**
+	 * Run the write that records the refusal; log instead of failing when it throws.
 	 *
 	 * Fail-soft: a refusal that cannot be recorded is still a refusal. The
 	 * read does not become permitted because the bookkeeping failed.
 	 *
-	 * @param PurposeRefusedException $refusal The refusal to record.
-	 * @param PurposeReadScope        $scope   The register and schema being read.
+	 * @param PurposeRefusedException $refusal The refusal being recorded.
+	 * @param Closure(): void         $write   Writes the refusal to the trail.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	public function record(PurposeRefusedException $refusal, PurposeReadScope $scope): void {
+	public function writeFailSoft(PurposeRefusedException $refusal, Closure $write): void {
 		try {
-			$target = new AuditedObject(register: $scope->register?->getId(), schema: $scope->schema?->getId());
-			$this->audit->recordPurposeRefusal(
-				refusal: new PurposeRefusal(rule: $refusal->getRule(), purpose: $refusal->getPurpose(), target: $target)
-			);
+			$write();
 		} catch (Throwable $e) {
 			$this->logUnrecordedRefusal(refusal: $refusal, error: $e);
 		}
-	}//end record()
+	}//end writeFailSoft()
 
 	/**
 	 * Log a refusal that could not be recorded on the trail.

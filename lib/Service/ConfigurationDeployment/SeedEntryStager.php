@@ -67,6 +67,8 @@ final class SeedEntryStager {
 	 * @param string                $configKey The configuration key.
 	 *
 	 * @return ConfigurationDraftTarget The set and the instance-layer address.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md#requirement-the-settings-facade-writes-drafts-and-seeds-defaults-from-an-administered-action-req-cad-006
 	 */
 	public function instanceTarget(ConfigurationDraftSet $set, string $configKey): ConfigurationDraftTarget {
 		$address = new ConfigurationAddress(layer: ConfigurationLayer::INSTANCE, layerRef: null, configKey: $configKey);
@@ -81,6 +83,8 @@ final class SeedEntryStager {
 	 * @param mixed                 $entry The provider's entry.
 	 *
 	 * @return array{0: string, 1: array<string, mixed>} Whether it was seeded or skipped, and its row.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md#requirement-the-settings-facade-writes-drafts-and-seeds-defaults-from-an-administered-action-req-cad-006
 	 */
 	public function stage(ConfigurationDraftSet $set, mixed $entry): array {
 		$address = self::addressOf(entry: $entry);
@@ -103,6 +107,8 @@ final class SeedEntryStager {
 	 * @param ConfigurationAddress $address The address.
 	 *
 	 * @return bool Whether a live value is present.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md#requirement-the-settings-facade-writes-drafts-and-seeds-defaults-from-an-administered-action-req-cad-006
 	 */
 	public function isSet(ConfigurationAddress $address): bool {
 		return $this->store->read(layer: $address->layer, layerRef: $address->layerRef, configKey: $address->configKey)->present === true;
