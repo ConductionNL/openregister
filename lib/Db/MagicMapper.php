@@ -9325,15 +9325,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return [];
 		}
 
-		$relations = 'CAST(_relations AS CHAR)';
-		if (stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false) {
-			$relations = '_relations::text';
-		}
-
-		$scan = new MagicCrossTableScan(label: 'tablesRelatingTo');
-		$scan->predicate = "{$relations} LIKE ?";
-		$scan->parameters = ['%' . $this->db->escapeLikeParameter($uuid) . '%'];
-
+		$scan    = $this->relationsScanFor(uuid: $uuid);
 		$located = $this->locateCrossTableMatches(scan: $scan);
 		if ($scan->tables === []) {
 			return [];
@@ -9345,6 +9337,33 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return array_intersect_key($scan->tables, $located);
 	}//end tablesRelatingTo()
+
+	/**
+	 * The cross-table scan that matches a uuid inside the relations column.
+	 *
+	 * @param string $uuid The uuid searched for.
+	 *
+	 * @return MagicCrossTableScan The scan.
+	 */
+	private function relationsScanFor(string $uuid): MagicCrossTableScan {
+		$scan             = new MagicCrossTableScan(label: 'tablesRelatingTo');
+		$scan->predicate  = $this->relationsTextExpression() . ' LIKE ?';
+		$scan->parameters = ['%' . $this->db->escapeLikeParameter($uuid) . '%'];
+		return $scan;
+	}//end relationsScanFor()
+
+	/**
+	 * The SQL expression that reads the relations column as text on this platform.
+	 *
+	 * @return string The expression.
+	 */
+	private function relationsTextExpression(): string {
+		if (stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false) {
+			return '_relations::text';
+		}
+
+		return 'CAST(_relations AS CHAR)';
+	}//end relationsTextExpression()
 
 	/**
 	 * List the magic tables a cross-table scan reads, from information_schema,
@@ -10147,6 +10166,42 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return [$this->updateRefusedCreate(entity: $entity, write: $write), null];
 		}
 
+		$rowWrite = $this->claimingRowWrite(write: $write);
+		try {
+			$uuid = $this->saveObjectToRegisterSchemaTable(write: $rowWrite);
+		} catch (ObjectExistsException $e) {
+			$uuid = $this->takenIdentifierOutcome(entity: $entity, write: $write, taken: $e);
+		}
+
+		return [$uuid, $rowWrite->insertedId];
+	}//end writeClaimingIdentifier()
+
+	/**
+	 * What a taken identifier means for this write: a refusal, or an update of the row that holds it.
+	 *
+	 * @param ObjectEntity         $entity The object being created.
+	 * @param array<string, mixed> $write  The prepared write.
+	 * @param ObjectExistsException $taken  The collision.
+	 *
+	 * @return string The UUID of the updated row.
+	 * @throws ObjectExistsException When the write must fail if the identifier exists.
+	 */
+	private function takenIdentifierOutcome(ObjectEntity $entity, array $write, ObjectExistsException $taken): string {
+		if ($write['failIfExists'] === true) {
+			throw $taken;
+		}
+
+		return $this->updateTakenIdentifier(entity: $entity, target: $write);
+	}//end takenIdentifierOutcome()
+
+	/**
+	 * The row write that fails when the identifier is already taken.
+	 *
+	 * @param array<string, mixed> $write The prepared write.
+	 *
+	 * @return MagicRowWrite The row write.
+	 */
+	private function claimingRowWrite(array $write): MagicRowWrite {
 		$rowWrite = new MagicRowWrite(
 			objectData: $write['data'],
 			register: $write['register'],
@@ -10154,18 +10209,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			tableName: $write['table']
 		);
 		$rowWrite->failIfExists = true;
-		try {
-			$uuid = $this->saveObjectToRegisterSchemaTable(write: $rowWrite);
-		} catch (ObjectExistsException $e) {
-			if ($write['failIfExists'] === true) {
-				throw $e;
-			}
-
-			$uuid = $this->updateTakenIdentifier(entity: $entity, target: $write);
-		}
-
-		return [$uuid, $rowWrite->insertedId];
-	}//end writeClaimingIdentifier()
+		return $rowWrite;
+	}//end claimingRowWrite()
 
 	/**
 	 * Dispatch ObjectCreatingEvent and merge what the hooks set; the refusal when a hook stopped it.
@@ -10269,11 +10314,27 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			throw $refusal;
 		}
 
+		$updated = $this->updateUnderLiveRowGuard(entity: $entity, target: $target, stored: $stored);
+
+		$this->replacedByLastInsert = ($stored ?? clone $entity);
+		return (string)$updated->getUuid();
+	}//end updateTakenIdentifier()
+
+	/**
+	 * Update the row that took the identifier, with the live-row-only guard around the write.
+	 *
+	 * @param ObjectEntity           $entity The object being created.
+	 * @param array<string, mixed>   $target The prepared write.
+	 * @param ObjectEntity|null      $stored The row as stored, if any.
+	 *
+	 * @return ObjectEntity The updated object.
+	 */
+	private function updateUnderLiveRowGuard(ObjectEntity $entity, array $target, ?ObjectEntity $stored): ObjectEntity {
 		$uuid         = (string)$entity->getUuid();
-		$outerRefusal = $this->enterLiveRowOnly(uuid: $uuid, refusal: $refusal);
+		$outerRefusal = $this->enterLiveRowOnly(uuid: $uuid, refusal: ($target['refusal'] ?? null));
 
 		try {
-			$updated = $this->updateObjectEntity(
+			return $this->updateObjectEntity(
 				entity: $entity,
 				register: $target['register'],
 				schema: $target['schema'],
@@ -10282,10 +10343,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		} finally {
 			$this->enterLiveRowOnly(uuid: $uuid, refusal: $outerRefusal);
 		}
-
-		$this->replacedByLastInsert = ($stored ?? clone $entity);
-		return (string)$updated->getUuid();
-	}//end updateTakenIdentifier()
+	}//end updateUnderLiveRowGuard()
 
 	/**
 	 * Make a refusal the only live-row-only write of a uuid, and hand back the one it replaces.
@@ -11921,18 +11979,32 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			$results = array_merge($results, $this->relationColumnMatches(uuid: $uuid, tableName: $tableName));
 		}
 
+		$this->logRelationColumnScan(uuid: $uuid, tableCount: count($tables), resultCount: count($results), startTime: $startTime);
+
+		return $results;
+	}//end findByRelationUsingRelationsColumn()
+
+	/**
+	 * Debug-log a finished relations-column scan.
+	 *
+	 * @param string $uuid        The uuid searched for.
+	 * @param int    $tableCount  The tables scanned.
+	 * @param int    $resultCount The matches found.
+	 * @param float  $startTime   When the scan began (microtime).
+	 *
+	 * @return void
+	 */
+	private function logRelationColumnScan(string $uuid, int $tableCount, int $resultCount, float $startTime): void {
 		$this->logger->debug(
 			message: '[MagicMapper] findByRelationUsingRelationsColumn completed',
 			context: [
 				'uuid' => $uuid,
-				'tableCount' => count($tables),
-				'resultCount' => count($results),
+				'tableCount' => $tableCount,
+				'resultCount' => $resultCount,
 				'executionTime' => (string) round((microtime(true) - $startTime) * 1000.0, 2) . 'ms',
 			]
 		);
-
-		return $results;
-	}//end findByRelationUsingRelationsColumn()
+	}//end logRelationColumnScan()
 
 	/**
 	 * The objects of one table that reference a uuid; a failing table holds none.
@@ -13607,19 +13679,31 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		try {
 			return $this->readableUuidsInTable(ref: $ref, uuids: $uuids);
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: '[MagicMapper] filterReadableUuids: read access could not be established; disclosing none',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'registerId' => (int)$ref->register,
-					'schemaId' => (int)$ref->schema,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logReadableUuidsFailed(ref: $ref, error: $e);
 			return null;
 		}
 	}//end readableUuidsIn()
+
+	/**
+	 * Log that read access could not be established for a readable-uuid filter.
+	 *
+	 * @param RegisterSchemaRef $ref   The register and schema.
+	 * @param \Throwable        $error The failure.
+	 *
+	 * @return void
+	 */
+	private function logReadableUuidsFailed(RegisterSchemaRef $ref, \Throwable $error): void {
+		$this->logger->warning(
+			message: '[MagicMapper] filterReadableUuids: read access could not be established; disclosing none',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'registerId' => (int)$ref->register,
+				'schemaId' => (int)$ref->schema,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logReadableUuidsFailed()
 
 	/**
 	 * The distinct non-empty string uuids of a list, in first-seen order.
