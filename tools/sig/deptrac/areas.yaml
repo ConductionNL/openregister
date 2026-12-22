@@ -732,7 +732,13 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/SchemasControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ScopeActions[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ScopeCaller[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ScopeCatalogue[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ScopeReport[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ScopesControllerServices[.]php$'
         - type: directory

@@ -140,7 +140,11 @@ class ScopesController extends Controller {
 	public function index(?string $register = null, ?string $schema = null): JSONResponse {
 		$user = $this->session->userSession->getUser();
 		$userId = $user?->getUID();
-		$groups = $user === null ? [] : $this->session->groupManager->getUserGroupIds($user);
+		$groups = [];
+		if ($user !== null) {
+			$groups = $this->session->groupManager->getUserGroupIds($user);
+		}
+
 		$isAdmin = AdministratorCheck::isAdministrator(groupManager: $this->session->groupManager, user: $user);
 
 		$scopes = $this->report->scopes(
