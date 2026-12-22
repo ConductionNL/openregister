@@ -110,3 +110,4 @@
 2026-12-22T10:05:14Z cc-8 end app-dossiq green:1 red left (packages Newman budget noise) scenarios:unchanged perf:0 sig:6 units (#10252)
 - 2026-12-22T10:05:14Z cc-8 run-end 36m reason:context-full lanes:iafc-merge-train,app-dossiq
 2026-12-22T11:28:16Z cc-8 start
+2026-12-22T12:04:50Z cc-8 end iafc-or-hygiene #16671 grew (F3, 44 doc, 39, 41 partial)
