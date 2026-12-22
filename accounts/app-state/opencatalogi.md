@@ -505,3 +505,7 @@
 - TRAP: moving a store's state() object into a helper function only moves its NLOC; split by sections (spread of sub-objects) instead, or leave state units alone.
 - Left JS (nloc>15): useFileSelection, object.js (state, _fetchCollection, fetchMenuCatalogs, fetchRelatedData, preloadCollections, copyObject), catalog.js state.
 - 2026-12-22T21:02:45Z cc-4 run-end 13m reason:other: tool/permission friction (Bash call needed a repeat); pushed one PR; lease released lanes:app-opencatalogi
+
+## 2026-12-22T22:40:14Z jc-3 (sonnet) app-opencatalogi, goal 4
+- Main: only 'image' red (known). opencatalogi#3850 (feature/refactor-oc-jc3-20261222b -> feature/refactor-oc-cc4-20261222, non-draft, stacked on #3848). TRAP: #3847 left a stray 26-line fragment after _registerTypesFromSettings in src/store/modules/object.js, so `node --check --input-type=module` failed on #3847 and #3848; #3850 removes it. Check every stack PR with node --check before stacking.
+- #3850 also: preloadCollections and fetchMenuCatalogs under NLOC 16. Left JS (nloc>15): useFileSelection, object.js (state, _fetchCollection, fetchRelatedData, copyObject), catalog.js state.
