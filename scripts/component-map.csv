@@ -6285,3 +6285,5 @@ Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes
 Controller/FlowTransferController.php,,Controller,,,,,Processes
 Listener/MappingUserFunctionsListener.php,,Listener,,,,,Integrations
 Service/MappingUserResolver.php,,Service,,,,,Integrations
+Files/Service/File/Pdf/PdfResidualCheck.php,,Files,,,,,Files
+Files/Service/File/Pdf/PdfStructureMeasure.php,,Files,,,,,Files
