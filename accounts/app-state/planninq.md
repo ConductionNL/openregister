@@ -214,3 +214,6 @@ Not started.
 
 ## 2026-12-22T14:07:21Z cb-4 (sonnet) app-planninq goal 4
 - Main f19c0830 ok, nothing conflicting. planninq#1723 (feature/sig-units-planninq-cb4-1222 -> feature/refactoring, non-draft): TimetableScenarioImporter::weekOf split (lessonRow); importer+golden tests, phpcs green. Left units: as listed by cc-6 minus reserve, weekOf.
+
+## 2026-12-22T15:09:12Z cb-5 (sonnet) app-planninq goal 4
+- Main f19c0830 ok, nothing conflicting. planninq#1725 (feature/sig-units-planninq-cb5-1222 -> feature/refactoring, non-draft): parseDuration table-driven, editPatch split (changedFields, peoplePatch). vitest 3841 OK, eslint clean. Left units: portfolioFinance (CCN 11), TimetableController::sessions, NotificationSwitchService::setAssigned, DependencyService::assertProjectMember, ApiPathAliases::withVersionedAliases, FlowController::forPortfolio, RiskEditDialog data.

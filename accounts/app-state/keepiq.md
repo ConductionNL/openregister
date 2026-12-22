@@ -490,3 +490,7 @@
 
 ## 2026-12-22T14:00Z ag-5 (sonnet, app-keepiq)
 - Goal 4: keepiq#2388 (feature/refactor-keepiq-ag5-1222 -> feature/refactoring, non-draft, stacked on #2385): TeamFolderQueryService::resolveGrade, ConnectionObservations::siemDrain and SafePattern::quantify split; tests/Unit 7308 green, phpcs clean, mutants killed (quantify's possessive-suffix branch is an equivalent mutant). Left: SecretService::__construct, FolderController::update (6 params), SecretController::index/assertCreatable, FederatedShareController::create, ApplicationController::create, KeyGeneratorService split. Setup: bash ~/st/bin/composer-cloud.sh ~/keepiq ~3 min; `pip install lizard`, `lizard -T nloc=16 -C 9 -w lib`; phpcs bans ternaries.
+
+## 2026-12-22T14:54:22Z jc-4 (sonnet, app-keepiq)
+- Goal 4: keepiq#2389 (feature/refactor-keepiq-jc4-1222 -> feature/refactoring, non-draft, stacked on #2388): AttachmentController::create 34 -> 25 NLOC via uploadedRow; SecretUpdateController::update 33 -> 26 NLOC via updatedData. tests/Unit 7308 green, phpcs 0 errors, openapi check clean, mutants killed. Left: SecretService::__construct, FolderController::update/create, SecretController::index/assertCreatable, FederatedShareController::create, ApplicationController::create, KeyGeneratorService split, AttachmentController::addGrant (5 params, 27 NLOC), SecretUpdateController::requestedChanges (CCN 7).
+- 2026-12-22T14:54:22Z jc-4 run-end 37m reason:other: one PR with two units done; stopped to leave the stacked refactoring queue unmerged-deep lanes:app-keepiq
