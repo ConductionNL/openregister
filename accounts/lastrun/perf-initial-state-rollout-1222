@@ -1,1 +1,1 @@
-2026-12-22T09:31:33Z cb-3 rolled out: filinq#3011 stackiq#2937 keepiq#2380 larpinq#1422 shillinq#4117 pipelinq#5486 hermiq#2541; only dossiq left (needs spec delta, see PERF-HANDOFF note)
+2026-12-22T09:44:55Z ag-4 checked: opencatalogi#3154 READY, filinq stackiq keepiq larpinq shillinq pipelinq hermiq PRs open non-draft, humaniq/integriq/buildiq/learniq/launchpad/thematiq/planninq already carry it; left dossiq (needs spec delta) and decidiq#3176 draft (non-admin variant; #3178 closed)

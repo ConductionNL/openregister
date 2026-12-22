@@ -443,3 +443,9 @@
 - opencatalogi#3835 (feature/refactor-oc-ag5-20261222 -> feature/refactor-oc-cb4-20261221b, non-draft): PublicationService::removeZipEntriesNotIn split (zipEntriesNotIn), new test, mutant caught, PublicationServiceTest 198 green. Test-file phpcs noise is pre-existing.
 - SETUP: phpunit needs a prepend file loading /opt/nextcloud-35/lib/composer/autoload.php, /opt/nextcloud-35/3rdparty/autoload.php and PSR-4 for OCA\OpenRegister (/home/user/openregister/lib), OCA\OpenCatalogi\Tests\Support (tests/Support); composer-local took ~13 min.
 - Left (nloc>15): moveZipEntriesIntoAttachmentsFolder, getFederatedPublication, DirectoryService::safeGet/withListingIdentity/sortFacetBuckets, DcatSerializer::rdfXmlProperty, FeedConsumerService::authenticate, Application::registerAppHostObservability/boot.
+
+## 2026-12-22T10:00:39Z ag-6 (sonnet) app-opencatalogi, goal 4
+- opencatalogi#3836 (feature/refactor-oc-ag6-20261222 -> feature/refactor-oc-ag5-20261222, non-draft): FeedConsumerService::authenticate (verifiedConsumer) and DcatSerializer::rdfXmlProperty (rdfXmlList, rdfXmlArrayTerm) under 16 NLOC. Full tests/Unit 8588 OK, phpcs clean, 1 mutant caught.
+- Left (lizard NLOC>15): Application::registerAppHostObservability/boot, AtomFeedService::toAtom, ErrorReportIntake::submit, CitizenCollectionService::addItem/noted, MetadataSuggestionService (2), SingleLawfulValue::organisationsOf, PdfTitleUpdate::xmp, SignedInReadService::read, DcatService::withInstanceTerms, SchemaOrgService::datasetRefs, SettingsService::manualImport, FileFacts::leadingBytes, EdepotHandover::request, DcatMappingService (2), ChangesService::changesSince, FileService (2), WooService::loadAssessments, PublicationService (3).
+- SETUP: composer-cloud.sh cached vendor at ~/w; /root/prep.php PSR-4 prepend (see above); full unit suite takes 1 min.
+- 2026-12-22T10:00:39Z ag-6 run-end 25m reason:context-full lanes:app-opencatalogi
