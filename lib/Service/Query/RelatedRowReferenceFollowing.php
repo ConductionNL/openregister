@@ -68,7 +68,7 @@ final class RelatedRowReferenceFollowing {
 			);
 		}
 
-		if ($this->mayFollow(reference: $reference, followed: [$referenced, $filter]) === false) {
+		if ($this->mayFollow(reference: $reference, filter: $filter, referenced: $referenced) === false) {
 			throw new RelatedRowFilterNotSupportedException(message: sprintf('%s cannot be ordered on.', $key));
 		}
 
@@ -141,15 +141,15 @@ final class RelatedRowReferenceFollowing {
 	/**
 	 * Whether the caller may read the reference property and the referenced field.
 	 *
-	 * @param ReferencedField                   $reference The queried schema and the reference property.
-	 * @param array{0: Schema, 1: RelatedRowFilter} $followed  The referenced schema and the forward filter naming the field.
+	 * @param ReferencedField  $reference  The queried schema and the reference property.
+	 * @param RelatedRowFilter $filter     The forward filter naming the field.
+	 * @param Schema           $referenced The referenced schema.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	public function mayFollow(ReferencedField $reference, array $followed): bool {
-		[$referenced, $filter] = $followed;
+	public function mayFollow(ReferencedField $reference, RelatedRowFilter $filter, Schema $referenced): bool {
 		return $this->access->mayReadProperty(schema: $reference->schema, property: $reference->property) === true
 			&& $this->mayFacetOn(filter: $filter, schema: $referenced) === true;
 	}//end mayFollow()

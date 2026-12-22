@@ -56,18 +56,16 @@ final class RelatedRowParts {
 	/**
 	 * Build the collaborators.
 	 *
-	 * The lookups, the connection (read for its platform), the logger and the access rules for the related rows.
-	 *
-	 * @param array{lookups: RelatedRowLookups, db: IDBConnection, logger: LoggerInterface, access: RelatedRowAccess} $deps The dependencies.
+	 * @param RelatedRowLookups $lookups The schema lookup and the register/schema-to-table resolver.
+	 * @param RelatedRowAccess  $access  The access rules for the related rows.
+	 * @param IDBConnection     $db      The connection, read for its platform.
+	 * @param LoggerInterface   $logger  The logger.
 	 */
-	public function __construct(array $deps) {
-		$engine     = (new RelatedRowExistsClause())->engineFor(db: $deps['db'], logger: $deps['logger']);
-		$sql        = new RelatedRowSqlParts(lookups: $deps['lookups'], subqueries: new RelatedRowSubqueries(access: $deps['access'], engine: $engine));
-		$following  = new RelatedRowReferenceFollowing(
-			names: new RelatedRowNames(lookups: $deps['lookups'], logger: $deps['logger']),
-			access: $deps['access']
-		);
-		$this->refusal    = new RelatedRowReadRefusal(access: $deps['access']);
+	public function __construct(RelatedRowLookups $lookups, RelatedRowAccess $access, IDBConnection $db, LoggerInterface $logger) {
+		$engine    = (new RelatedRowExistsClause())->engineFor(db: $db, logger: $logger);
+		$sql       = new RelatedRowSqlParts(lookups: $lookups, subqueries: new RelatedRowSubqueries(access: $access, engine: $engine));
+		$following = new RelatedRowReferenceFollowing(names: new RelatedRowNames(lookups: $lookups, logger: $logger), access: $access);
+		$this->refusal    = new RelatedRowReadRefusal(access: $access);
 		$this->filters    = new RelatedRowFilterApplication(sql: $sql, following: $following);
 		$this->references = new RelatedRowReferenceJoins(following: $following, sql: $sql);
 	}//end __construct()

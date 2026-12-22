@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Query;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
 
 /**
@@ -72,13 +73,13 @@ final class RelatedRowReferenceJoins {
 	public function joinReferenceForFacet(RelatedRowFilterTarget $target, ReferencedField $reference): ?string {
 		$referenced = $this->following->referencedSchema(reference: $reference);
 		$filter     = $this->following->forwardFilter(reference: $reference, referenced: $referenced);
-		if ($this->following->mayFollow(reference: $reference, followed: [$referenced, $filter]) === false) {
+		if ($this->following->mayFollow(reference: $reference, filter: $filter, referenced: $referenced) === false) {
 			return null;
 		}
 
 		$run      = $this->sql->applyRun(target: $target);
 		$register = $this->following->names->registerFor(queried: $run->register, filter: $filter);
-		if ($this->sql->matchesNothing(run: $run, table: ['schema' => $referenced, 'register' => $register]) === true) {
+		if ($this->sql->matchesNothing(run: $run, table: new RegisterSchema(register: $register, schema: $referenced)) === true) {
 			return 'NULL';
 		}
 
@@ -115,9 +116,8 @@ final class RelatedRowReferenceJoins {
 	 * or a property or field the caller may not read.
 	 *
 	 * @param RelatedRowFilterTarget $target    The outer query (aliased `t`), its register and scope resolver.
-	 * @param array{reference: ReferencedField, alias: string} $ordered The queried schema, the reference property and
-	 *                                                                  the referenced field, and the alias of the joined
-	 *                                                                  row, unique within the query.
+	 * @param ReferencedField        $reference The queried schema, the reference property and the referenced field.
+	 * @param string                 $alias     The alias of the joined row, unique within the query.
 	 *
 	 * @return string The SQL expression of the referenced field to order by.
 	 *
@@ -125,8 +125,7 @@ final class RelatedRowReferenceJoins {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-field-of-a-referenced-object
 	 */
-	public function joinReferenceForOrder(RelatedRowFilterTarget $target, array $ordered): string {
-		['reference' => $reference, 'alias' => $alias] = $ordered;
+	public function joinReferenceForOrder(RelatedRowFilterTarget $target, ReferencedField $reference, string $alias): string {
 		$key = sprintf('_order[%s.%s]', $reference->property, $reference->field);
 		[$referenced, $filter] = $this->following->followedForOrder(reference: $reference, key: $key);
 
@@ -136,7 +135,7 @@ final class RelatedRowReferenceJoins {
 
 		// No table yet: no referenced row exists, so every object sorts as empty.
 		// Unlike a filter, an order never narrows the list.
-		if ($this->sql->tableExists(register: $register, schema: $referenced) === false) {
+		if ($this->sql->tableExists(table: new RegisterSchema(register: $register, schema: $referenced)) === false) {
 			return 'NULL';
 		}
 
