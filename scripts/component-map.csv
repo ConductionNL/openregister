@@ -3663,7 +3663,8 @@ Service/Schemas/RandomSequenceCode.php,82,Service,Service,Service/Schemas/Random
 Service/Schemas/PropertySourceDeclaration.php,109,Service,Service,Service/Schemas/PropertySourceDeclaration.php,0,,Core
 Service/Schemas/PropertyTitles.php,80,Service,Service,Service/Schemas/PropertyTitles.php,0,,Core
 Service/Schemas/PropertySourceException.php,5,Service,Service,Service/Schemas/PropertySourceException.php,0,,Core
-Service/Schemas/PropertyValidatorHandler.php,756,Service,Service,Service/Schemas/PropertyValidatorHandler.php,2,28,Core
+Service/Schemas/PropertyDeleteAndLanguageRules.php,163,Service,Service,Service/Schemas/PropertyDeleteAndLanguageRules.php,0,,Core
+Service/Schemas/PropertyValidatorHandler.php,740,Service,Service,Service/Schemas/PropertyValidatorHandler.php,2,28,Core
 Service/Schemas/PropertyVocabulary.php,136,Service,Service,Service/Schemas/PropertyVocabulary.php,0,,Core
 Service/Schemas/PropertyVocabularyException.php,12,Service,Service,Service/Schemas/PropertyVocabularyException.php,0,486,Kernel
 Service/Schemas/ReferenceFilterDeclaration.php,113,Service,Service,Service/Schemas/ReferenceFilterDeclaration.php,0,251,Core
