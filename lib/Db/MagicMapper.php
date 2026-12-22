@@ -8154,15 +8154,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				$hitId = $this->probeTableForIdentifier(tableName: $tableName, probe: $probe);
 			} catch (\Exception $e) {
 				// Table might not have the expected structure, skip it.
-				$this->logger->debug(
-					message: '[MagicMapper] findAcrossAllMagicTables: Error searching table',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'table' => $tableName,
-						'error' => $e->getMessage(),
-					]
-				);
+				$this->logTableSearchFailed(tableName: $tableName, error: $e);
 				continue;
 			}
 
@@ -8176,6 +8168,26 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return null;
 	}//end locateIdentifierPerTable()
+
+	/**
+	 * Log that a table could not be searched for an identifier and was skipped.
+	 *
+	 * @param string     $tableName The table.
+	 * @param \Exception $error     The failure.
+	 *
+	 * @return void
+	 */
+	private function logTableSearchFailed(string $tableName, \Exception $error): void {
+		$this->logger->debug(
+			message: '[MagicMapper] findAcrossAllMagicTables: Error searching table',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'table' => $tableName,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logTableSearchFailed()
 
 	/**
 	 * Look an identifier up in one magic table, selecting only `_id`.
@@ -9076,12 +9088,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		// A table without any row holds no deleted row for anyone: it is not counted.
 		$tables = array_filter($this->discoverMagicTables(), static fn (array $info): bool => $filter->admitsTable(table: $info));
-		$withoutRows = (new EmptyTables(db: $this->db))->tablesWithoutRows(tables: $tables);
-		foreach ($tables as $fullTableName => $info) {
-			if (isset($withoutRows[$fullTableName]) === true) {
-				continue;
-			}
-
+		foreach ($this->tablesWithRows(tables: $tables) as $info) {
 			try {
 				$total += $this->countDeletedInTable(
 					scan: new DeletedScanTable(table: $info, access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy]),
@@ -9120,13 +9127,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			windows: array_map(static fn (\DateTimeImmutable $moment): DeletedFilter => new DeletedFilter(deletedSince: $moment), $since)
 		);
 
-		$tables      = $this->discoverMagicTables();
-		$withoutRows = (new EmptyTables(db: $this->db))->tablesWithoutRows(tables: $tables);
-		foreach ($tables as $fullTableName => $info) {
-			if (isset($withoutRows[$fullTableName]) === true) {
-				continue;
-			}
-
+		foreach ($this->tablesWithRows(tables: $this->discoverMagicTables()) as $info) {
 			try {
 				$markers = $this->deletedMarkersInTable(
 					scan: new DeletedScanTable(table: $info, access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy])
@@ -9142,6 +9143,18 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $tally->toArray();
 	}//end countDeletedSinceAcrossAllMagicTables()
+
+	/**
+	 * The given tables minus those that hold no row at all.
+	 *
+	 * @param array<string, array<string, mixed>> $tables The discovered tables, by full table name.
+	 *
+	 * @return array<string, array<string, mixed>> The tables with at least one row.
+	 */
+	private function tablesWithRows(array $tables): array {
+		$withoutRows = (new EmptyTables(db: $this->db))->tablesWithoutRows(tables: $tables);
+		return array_diff_key($tables, $withoutRows);
+	}//end tablesWithRows()
 
 	/**
 	 * The deleted markers of one magic table's rows the caller may read; none when the table cannot be narrowed.
@@ -9296,14 +9309,26 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$foundObjects = $this->fetchCrossTableMatches(scan: $scan, uuidsByTable: $uuidsByTable);
 
-		$counts = ['foundCount' => count($foundObjects), 'tablesWithMatches' => count($uuidsByTable)];
-		$this->logger->debug(
-			message: '[MagicMapper] findByRelationAcrossAllMagicTables: Search complete',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid] + $counts
-		);
+		$this->logRelationSearchComplete(uuid: $uuid, found: count($foundObjects), tables: count($uuidsByTable));
 
 		return $foundObjects;
 	}//end findByRelationAcrossAllMagicTables()
+
+	/**
+	 * Debug-log a finished cross-table relation search.
+	 *
+	 * @param string $uuid   The uuid searched for.
+	 * @param int    $found  The objects found.
+	 * @param int    $tables The tables with matches.
+	 *
+	 * @return void
+	 */
+	private function logRelationSearchComplete(string $uuid, int $found, int $tables): void {
+		$this->logger->debug(
+			message: '[MagicMapper] findByRelationAcrossAllMagicTables: Search complete',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'foundCount' => $found, 'tablesWithMatches' => $tables]
+		);
+	}//end logRelationSearchComplete()
 
 	/**
 	 * The cross-table scan for rows whose relations mention a uuid anywhere.
