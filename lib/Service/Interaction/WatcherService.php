@@ -447,7 +447,8 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 		}
 
 		try {
-			return $this->store->mapper->countForObject(objectUuid: $objectUuid);
+			$counts = $this->store->mapper->countsForObjects(objectUuids: [$objectUuid]);
+			return ($counts[$objectUuid] ?? 0);
 		} catch (\Throwable $e) {
 			$this->store->logger->warning(
 				sprintf('[WatcherService] watcher count failed for "%s": %s', $objectUuid, $e->getMessage())
