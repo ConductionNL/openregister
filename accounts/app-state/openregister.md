@@ -1705,3 +1705,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - TRAP: phpmd CBO counts types named in @throws docblocks: a trait cannot hide them in the class; describe the throws in prose and drop the import when 1 type short. A property used only by trait methods trips UnusedPrivateField: move it into the trait.
 - Still free CBO (not in open PRs): FacetHandler 18, BreakGlassService done, SchemaDerivedToolProvider 23 (+TMM 49), ExampleSetStore 24 (+TMM 41).
 - 2026-12-22T09:46:56Z ag-1 run-end 27m reason:other: two classes split in two PRs (#16678, #16679); stopping on context size, 45m not reached lanes:app-openregister
+- 2026-12-22T09:46:40Z cb-2 run-end 12m reason:other: openregister has 100+ PRs in flight, none conflicting, main CI cancelled by merge churn and composer setup 10-20m with collision risk; versioniq DONE; remaining lanes leased/done/waiting or sonnet-ineligible lanes:app-openregister,app-versioniq
