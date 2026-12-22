@@ -20,3 +20,5 @@
 2026-12-22T13:21:29Z ag-1 start
 2026-12-22T13:21:53Z ag-1 end weather-card-location-1222 done (PR merged)
 2026-12-22T13:22:18Z ag-1 end perf-nextcloud-vue nothing buildable
+2026-12-22T13:31:43Z ag-1 end cov-integriq-a-m scenarios:213->211 (a-m list) PR integriq#5049
+- 2026-12-22T13:31:43Z ag-1 run-end ~40m(sandbox clock slow) reason:other: one coverage PR shipped, remaining gaps need multi-layer tests lanes:weather-card-location-1222,perf-nextcloud-vue,cov-integriq-a-m
