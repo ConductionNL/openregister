@@ -29,6 +29,19 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\SchemaProvidersController;
+use OCA\OpenRegister\Controller\Support\SchemaProvidersControllerServices;
+use OCA\OpenRegister\Service\SchemaImport\BrowseQuery;
+use OCA\OpenRegister\Service\SchemaImport\BrowseResult;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
+use OCA\OpenRegister\Service\SchemaImport\ProbeResult;
+use OCA\OpenRegister\Service\SchemaImport\ImportedSchema;
+use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition;
+use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading;
+use OCA\OpenRegister\Service\SchemaImport\OpenRegisterMapper;
+use OCA\OpenRegister\Service\SchemaImport\ProviderImportService;
+use OCA\OpenRegister\Service\SchemaImport\ProviderPreview;
+use OCA\OpenRegister\Service\SchemaImport\SourceReference;
+use OCA\OpenRegister\Service\SchemaImport\UpstreamVersion;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderStore;
 use OCP\IAppConfig;
@@ -56,6 +69,13 @@ class SchemaProvidersControllerTest extends TestCase {
 	 * @var array<string, mixed>
 	 */
 	private array $params = [];
+
+	/**
+	 * What the provider import service answers on probe: a result or an exception to throw.
+	 *
+	 * @var ProbeResult|SchemaFetchException|null
+	 */
+	private ProbeResult|SchemaFetchException|null $probeAnswer = null;
 
 	/**
 	 * A controller for an admin or a plain user.
@@ -90,12 +110,45 @@ class SchemaProvidersControllerTest extends TestCase {
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($admin);
 
+		$providerImport = $this->createMock(ProviderImportService::class);
+		$providerImport->method('probe')->willReturnCallback(
+			function (): ProbeResult {
+				if ($this->probeAnswer instanceof SchemaFetchException) {
+					throw $this->probeAnswer;
+				}
+
+				return $this->probeAnswer ?? new ProbeResult(reachable: true, message: 'ok');
+			}
+		);
+
+		$providerImport->method('browse')->willReturnCallback(
+			fn ($provider, BrowseQuery $query): BrowseResult => $query->pageOf(
+				candidates: [['id' => $provider->id.'-'.$query->query.'-'.$query->path]],
+				upstreamVersion: new UpstreamVersion(version: '29.0')
+			)
+		);
+
+		$providerImport->method('preview')->willReturnCallback(
+			fn (SourceReference $source): ImportedSchema => new ImportedSchema(
+				heading: new ImportedSchemaHeading(title: 'Person '.$source->reference, description: 'A person.'),
+				definition: new ImportedSchemaDefinition(
+					properties: ['name' => ['type' => ['string', 'null'], 'required' => true], 'born' => ['type' => 'string', 'format' => 'date']],
+					jsonld: []
+				),
+				importSource: []
+			)
+		);
+
 		return new SchemaProvidersController(
 			appName: 'openregister',
 			request: $request,
-			store: new SchemaProviderStore($config, new SchemaProviderPresets()),
-			userSession: $session,
-			groupManager: $groups
+			services: new SchemaProvidersControllerServices(
+				store: new SchemaProviderStore($config, new SchemaProviderPresets()),
+				providerImport: $providerImport,
+				preview: new ProviderPreview(imports: $providerImport, mapper: new OpenRegisterMapper()),
+				userSession: $session,
+				groupManager: $groups
+			)
 		);
 	}//end controller()
 
@@ -151,5 +204,130 @@ class SchemaProvidersControllerTest extends TestCase {
 		$this->assertSame(404, $this->controller(admin: true)->destroy('nope')->getStatus());
 		$this->assertSame(204, $this->controller(admin: true)->destroy('pets')->getStatus());
 	}//end testCreateDuplicateAndUnknown()
+
+	/**
+	 * Scenario "An administrator tests the connection to a provider": the probe answer, never a write.
+	 *
+	 * @return void
+	 */
+	public function testProbeAnswersTheProbeResult(): void {
+		$this->probeAnswer = new ProbeResult(reachable: true, message: 'The provider answered.', detail: ['entries' => 3]);
+
+		$response = $this->controller(admin: true)->probe('don');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['reachable' => true, 'message' => 'The provider answered.', 'detail' => ['entries' => 3]], $response->getData());
+		$this->assertSame([], $this->values);
+	}//end testProbeAnswersTheProbeResult()
+
+	/**
+	 * Probe of an unknown provider is 404 provider_not_found.
+	 *
+	 * @return void
+	 */
+	public function testProbeOfUnknownProviderIs404(): void {
+		$response = $this->controller(admin: true)->probe('nope');
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame('provider_not_found', $response->getData()['error']);
+	}//end testProbeOfUnknownProviderIs404()
+
+	/**
+	 * A fetch failure during the probe answers the error model with its own status, no upstream body.
+	 *
+	 * @return void
+	 */
+	public function testProbeFetchFailureAnswersTheErrorModel(): void {
+		$this->probeAnswer = new SchemaFetchException(
+			errorCode: 'provider_unreachable',
+			httpStatus: 502,
+			message: 'The provider did not answer.',
+			detail: ['url' => 'https://example.org/', 'status' => 503]
+		);
+
+		$response = $this->controller(admin: true)->probe('don');
+
+		$this->assertSame(502, $response->getStatus());
+		$this->assertSame('provider_unreachable', $response->getData()['error']);
+		$this->assertSame(['url' => 'https://example.org/', 'status' => 503], $response->getData()['detail']);
+	}//end testProbeFetchFailureAnswersTheErrorModel()
+
+	/**
+	 * Browse needs the schema create right (SchemasController::create(): administrators) and an enabled provider.
+	 *
+	 * @return void
+	 */
+	public function testBrowseNeedsTheCreateRightAndAnEnabledProvider(): void {
+		$this->params = ['enabled' => false];
+		$this->controller(admin: true)->update('ggm');
+		$this->params = [];
+
+		$user = $this->controller(admin: false)->browse('don');
+		$disabled = $this->controller(admin: true)->browse('ggm');
+
+		$this->assertSame(403, $user->getStatus());
+		$this->assertSame('forbidden', $user->getData()['error']);
+		$this->assertSame(404, $disabled->getStatus());
+		$this->assertSame('provider_not_found', $disabled->getData()['error']);
+	}//end testBrowseNeedsTheCreateRightAndAnEnabledProvider()
+
+	/**
+	 * Browse passes q, path and page to the provider and answers the page.
+	 *
+	 * @return void
+	 */
+	public function testBrowsePassesTheQueryAndAnswersThePage(): void {
+		$this->params = ['q' => ' person ', 'path' => '/Thing/', 'page' => '1'];
+
+		$data = $this->controller(admin: true)->browse('schemaorg')->getData();
+
+		$this->assertSame([['id' => 'schemaorg-person-Thing']], $data['items']);
+		$this->assertSame('person', $data['q']);
+		$this->assertSame('Thing', $data['path']);
+		$this->assertSame(1, $data['page']);
+		$this->assertFalse($data['hasMore']);
+	}//end testBrowsePassesTheQueryAndAnswersThePage()
+
+	/**
+	 * Preview maps one reference through the guard rails and proposes a prefixed slug; nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testPreviewAnswersTheGuardedSchemaAndWritesNothing(): void {
+		$this->params = ['reference' => 'X'];
+
+		$response = $this->controller(admin: true)->preview('schemaorg');
+		$data     = $response->getData();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('Person X', $data['title']);
+		$this->assertSame('schemaorg-person-x', $data['slug']);
+		$this->assertSame('string', $data['properties']['name']['type']);
+		$this->assertArrayNotHasKey('required', $data['properties']['name']);
+		$this->assertSame(['name'], $data['required']);
+		$this->assertSame(2, $data['counts']['properties']);
+		$this->assertNotSame([], $data['warnings']);
+		$this->assertSame([], $this->values);
+	}//end testPreviewAnswersTheGuardedSchemaAndWritesNothing()
+
+	/**
+	 * Preview needs a reference, the create right and an enabled provider; a slug override wins.
+	 *
+	 * @return void
+	 */
+	public function testPreviewRefusalsAndSlugOverride(): void {
+		$this->params = [];
+		$missing = $this->controller(admin: true)->preview('don');
+		$this->params = ['reference' => 'X', 'slug' => 'Mijn Persoon'];
+		$user = $this->controller(admin: false)->preview('don');
+		$unknown = $this->controller(admin: true)->preview('nope');
+		$chosen = $this->controller(admin: true)->preview('don')->getData();
+
+		$this->assertSame(422, $missing->getStatus());
+		$this->assertSame('reference', $missing->getData()['detail']['field']);
+		$this->assertSame(403, $user->getStatus());
+		$this->assertSame(404, $unknown->getStatus());
+		$this->assertSame('mijn-persoon', $chosen['slug']);
+	}//end testPreviewRefusalsAndSlugOverride()
 
 }//end class

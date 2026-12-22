@@ -2037,6 +2037,9 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         ['name' => 'schemaProviders#create', 'url' => '/api/schema-providers', 'verb' => 'POST'],
         ['name' => 'schemaProviders#update', 'url' => '/api/schema-providers/{id}', 'verb' => 'PUT', 'requirements' => ['id' => '[a-z0-9-]+']],
         ['name' => 'schemaProviders#destroy', 'url' => '/api/schema-providers/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '[a-z0-9-]+']],
+        ['name' => 'schemaProviders#probe', 'url' => '/api/schema-providers/{id}/probe', 'verb' => 'POST', 'requirements' => ['id' => '[a-z0-9-]+']],
+        ['name' => 'schemaProviders#browse', 'url' => '/api/schema-providers/{id}/browse', 'verb' => 'GET', 'requirements' => ['id' => '[a-z0-9-]+']],
+        ['name' => 'schemaProviders#preview', 'url' => '/api/schema-providers/{id}/preview', 'verb' => 'POST', 'requirements' => ['id' => '[a-z0-9-]+']],
         // Schema import from external standards (schema-import-standards). Admin-gated by NC framework default.
         ['name' => 'schemaImport#types', 'url' => '/api/schema-import/{dialect}/types', 'verb' => 'GET', 'requirements' => ['dialect' => '[^/]+']],
         ['name' => 'schemaImport#snapshot', 'url' => '/api/schema-import/{dialect}/snapshot', 'verb' => 'GET', 'requirements' => ['dialect' => '[^/]+']],
