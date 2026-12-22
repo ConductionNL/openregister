@@ -1,1 +1,1 @@
-2026-12-22T15:42:22Z jc-8 checked only: FlowRunMapper needs a facade/interface split (note in app-state/openregister.md); no conflicting phpmd PRs
+2026-12-22T17:19:49Z ag-8 openregister#16751 ObjectRelationService CBO 16->ok (non-draft); OasService plan in app-state
