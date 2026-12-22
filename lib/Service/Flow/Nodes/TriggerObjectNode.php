@@ -70,12 +70,19 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 * the failure mode a trigger cannot afford, because nothing happening looks
 	 * exactly like nothing needing to happen.
 	 *
+	 * It is the Object group of the event catalog (EventCatalogService), the
+	 * list the node form offers, and every one of them is fired by
+	 * FlowTriggerListener; a test holds the two lists equal.
+	 *
 	 * @var array<int, string>
 	 */
 	public const EVENTS = [
 		'object.created',
 		'object.updated',
 		'object.deleted',
+		'object.locked',
+		'object.unlocked',
+		'object.reverted',
 		'object.transitioned',
 		'object.noteAdded',
 		'object.noteEdited',
