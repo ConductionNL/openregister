@@ -598,3 +598,4 @@ perf-grant-probe-1222	2	app-lanes/prompts/perf-grant-probe-1222.md	LANE=perf-gra
 iafc-compare-shapes	0	app-lanes/prompts/iafc-compare-shapes.md	LANE=iafc-compare-shapes	opus
 portal-signed-in-load-1222	1	app-lanes/prompts/portal-signed-in-load-1222.md	LANE=portal-signed-in-load-1222	opus
 humaniq-timesheet-repair-idempotent	1	app-lanes/prompts/humaniq-timesheet-repair-idempotent.md	LANE=humaniq-timesheet-repair-idempotent	opus
+mail-to-ticket-links-1222	1	app-lanes/prompts/mail-to-ticket-links-1222.md	LANE=mail-to-ticket-links-1222	opus
