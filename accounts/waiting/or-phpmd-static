@@ -1,1 +1,1 @@
-2026-12-22T13:39:24Z waits on contract-flag-args-1221: StaticAccess is 0 on main c8ddd93d outside open PRs (real phpmd.xml exceptions); all 35 BooleanArgumentFlag left are Kernel/Contracts/Objects interfaces (ObjectListing 8, ObjectWriter 6, ObjectPatchDelete 5, Relations/Finder/Bulk 4, Rendering/PagedSearch 2), which that lane owns
+2026-12-22T22:30:36Z jc-7 waiting merge of openregister#16761 and #16773 (StaticAccess then 0; BAF owned by contract-flag-args-1221)
