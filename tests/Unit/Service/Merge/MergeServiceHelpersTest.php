@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Merge\MergeReadabilityGuard;
 use OCA\OpenRegister\Service\Merge\MergeRefusalAudit;
 use OCA\OpenRegister\Service\Merge\MergeReversalWindow;
 use OCA\OpenRegister\Service\Merge\MergeSchemaConfig;
+use OCA\OpenRegister\Service\Merge\MergeSourceLinks;
 use OCA\OpenRegister\Service\Merge\MergeReverseFkRelinker;
 use OCA\OpenRegister\Service\Merge\MergeUnreadableProperties;
 use OCA\OpenRegister\Service\Merge\MergePair;
@@ -125,6 +126,9 @@ final class MergeServiceHelpersTest extends TestCase {
 			$guard  = (new ReflectionProperty(MergeService::class, 'readability'))->getValue($this->service);
 			$target = (new ReflectionProperty(MergeReadabilityGuard::class, 'unreadable'))->getValue($guard);
 			$class  = MergeUnreadableProperties::class;
+		} elseif (in_array($method, ['sourceUuidOf', 'relinkSourceRecords', 'snapshotSourceLinks', 'sourceLinksOf'], true) === true) {
+			$target = (new ReflectionProperty(MergeService::class, 'sourceLinks'))->getValue($this->service);
+			$class  = MergeSourceLinks::class;
 		} elseif ($method === 'loadTrustRows') {
 			$target = (new ReflectionProperty(MergeService::class, 'golden'))->getValue($this->service);
 			$class  = MergeGoldenRecord::class;
