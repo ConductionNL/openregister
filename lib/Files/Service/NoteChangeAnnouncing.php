@@ -75,9 +75,11 @@ trait NoteChangeAnnouncing {
 		$this->timeline->events?->dispatchTyped(
 			new ObjectNoteChangedEvent(
 				objectUuid: (string)$comment->getObjectId(),
-				noteId: (string)$comment->getId(),
-				change: $change,
-				visibility: $this->readVisibility(comment: $comment)
+				note: [
+					'noteId'     => (string)$comment->getId(),
+					'change'     => $change,
+					'visibility' => $this->readVisibility(comment: $comment),
+				]
 			)
 		);
 	}//end announceChange()

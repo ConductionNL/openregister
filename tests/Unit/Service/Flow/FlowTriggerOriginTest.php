@@ -206,8 +206,8 @@ final class FlowTriggerOriginTest extends TestCase {
 		$fired = [];
 		$listener = $this->listener($fired, $this->origin(noteObject: self::object()));
 
-		$listener->handle(new ObjectNoteChangedEvent('obj-1', '12', ObjectNoteChangedEvent::EDITED, 'internal'));
-		$listener->handle(new ObjectNoteChangedEvent('obj-1', '12', ObjectNoteChangedEvent::DELETED, 'internal'));
+		$listener->handle(new ObjectNoteChangedEvent('obj-1', ['noteId' => '12', 'change' => ObjectNoteChangedEvent::EDITED, 'visibility' => 'internal']));
+		$listener->handle(new ObjectNoteChangedEvent('obj-1', ['noteId' => '12', 'change' => ObjectNoteChangedEvent::DELETED, 'visibility' => 'internal']));
 
 		$context = ['noteId' => '12', 'visibility' => 'internal', FlowFiringOrigin::RUN => 'run-1', FlowFiringOrigin::FLOW => self::INBOUND];
 		$subject = ['uuid' => 'obj-1', 'register' => 'zaken', 'schema' => 'zaak'];

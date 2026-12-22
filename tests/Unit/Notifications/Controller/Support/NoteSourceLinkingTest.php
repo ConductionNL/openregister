@@ -26,11 +26,11 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteSource;
-use OCA\OpenRegister\Notifications\Controller\Support\NoteAdministrators;
 use OCA\OpenRegister\Notifications\Controller\Support\NoteEditing;
 use OCA\OpenRegister\Notifications\Controller\Support\NotesControllerServices;
 use OCA\OpenRegister\Notifications\Controller\Support\NoteVisibilityGuard;
 use OCA\OpenRegister\Notifications\Controller\Support\ObjectNote;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\IGroupManager;
@@ -78,9 +78,9 @@ final class NoteSourceLinkingTest extends TestCase {
 	 * @param string|null $uid     The caller, or null for no caller.
 	 * @param boolean     $isAdmin Whether the caller is an administrator.
 	 *
-	 * @return NoteAdministrators The administrators.
+	 * @return TimelineAudience The reader's audience.
 	 */
-	private function administrators(?string $uid, bool $isAdmin): NoteAdministrators {
+	private function administrators(?string $uid, bool $isAdmin): TimelineAudience {
 		$session = $this->createMock(IUserSession::class);
 		$user    = null;
 		if ($uid !== null) {
@@ -92,23 +92,23 @@ final class NoteSourceLinkingTest extends TestCase {
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $id): bool => $isAdmin === true && $id === $uid);
 
-		return new NoteAdministrators(groupManager: $groups, userSession: $session);
+		return new TimelineAudience(userSession: $session, groups: $groups);
 	}//end administrators()
 
 	/**
 	 * The note editing, with or without administrators.
 	 *
-	 * @param NoteAdministrators|null $administrators The administrators.
+	 * @param TimelineAudience|null $administrators The reader's audience.
 	 *
 	 * @return NoteEditing The editing.
 	 */
-	private function editing(?NoteAdministrators $administrators): NoteEditing {
+	private function editing(?TimelineAudience $administrators): NoteEditing {
 		$services = new NotesControllerServices(
 			noteService: $this->notes,
 			objectService: $this->createMock(ObjectOperationsInterface::class),
 			visibility: $this->createMock(TimelineVisibilityService::class),
 			timeline: $this->createMock(TimelineWriteService::class),
-			administrators: $administrators
+			audience: $administrators
 		);
 
 		return new NoteEditing(services: $services, guard: new NoteVisibilityGuard(services: $services));

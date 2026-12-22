@@ -53,18 +53,15 @@ class ObjectNoteChangedEvent extends Event {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $objectUuid The object the note hangs (or hung) on.
-	 * @param string $noteId     The note's id.
-	 * @param string $change     EDITED or DELETED.
-	 * @param string $visibility The note's normalised visibility.
+	 * @param string                                                  $objectUuid The object the note hangs (or hung) on.
+	 * @param array{noteId: string, change: string, visibility: string} $note       The note's id, the change (EDITED or DELETED)
+	 *                                                                            and the note's normalised visibility.
 	 *
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-note-edited-or-deleted-here-starts-the-flows-that-sync-it-outward-req-syn-009
 	 */
 	public function __construct(
 		private readonly string $objectUuid,
-		private readonly string $noteId,
-		private readonly string $change,
-		private readonly string $visibility,
+		private readonly array $note,
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -88,7 +85,7 @@ class ObjectNoteChangedEvent extends Event {
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-note-edited-or-deleted-here-starts-the-flows-that-sync-it-outward-req-syn-009
 	 */
 	public function getNoteId(): string {
-		return $this->noteId;
+		return $this->note['noteId'];
 	}//end getNoteId()
 
 	/**
@@ -99,7 +96,7 @@ class ObjectNoteChangedEvent extends Event {
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-note-edited-or-deleted-here-starts-the-flows-that-sync-it-outward-req-syn-009
 	 */
 	public function getChange(): string {
-		return $this->change;
+		return $this->note['change'];
 	}//end getChange()
 
 	/**
@@ -110,6 +107,6 @@ class ObjectNoteChangedEvent extends Event {
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-note-edited-or-deleted-here-starts-the-flows-that-sync-it-outward-req-syn-009
 	 */
 	public function getVisibility(): string {
-		return $this->visibility;
+		return $this->note['visibility'];
 	}//end getVisibility()
 }//end class

@@ -29,4 +29,4 @@
 - [ ] 6b. Adopt also sets the actor of an adopted note; `IFlowWriteSimulation` dry run that
       reports the adopt counts without writing (after WP1a merges).
 - [x] 8. Set the source link through the note API (`NoteEditing::update`) for administrators:
-      a payload with `sourceLink` links the note (`NoteSourceLinking`, `NoteAdministrators`).
+      a payload with `sourceLink` links the note (`NoteSourceLinking`, `TimelineAudience::readerIsAdministrator`).

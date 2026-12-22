@@ -57,7 +57,7 @@ final class NoteSourceLinking {
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-an-administrator-links-a-note-to-its-source-through-the-note-api-req-syn-008
 	 */
 	public function link(ObjectNote $target, mixed $raw): JSONResponse {
-		if ($this->services->administrators?->callerIsAdministrator() !== true) {
+		if ($this->services->audience?->readerIsAdministrator() !== true) {
 			return new JSONResponse(data: ['error' => 'Only an administrator may link a note to its source'], statusCode: 403);
 		}
 

@@ -112,24 +112,7 @@ class FlowTriggerListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		// A plan item reaching a terminal state (flow-cmmn-case-semantics)
-		// fires its catalog trigger against the ANCHORING object — the same
-		// subject shape as every object event below, so it goes through the
-		// same seam: the item's numeric register/schema ids are resolved to
-		// the slugs the trigger index stores, and the acting user rides along.
-		// A non-terminal transition names no catalog trigger and fires nothing.
-		if ($event instanceof CaseItemTransitionedEvent) {
-			$this->fireCaseItemTrigger(event: $event);
-			return;
-		}
-
-		if ($event instanceof ObjectNoteAddedEvent) {
-			$this->fireNoteTrigger(event: $event);
-			return;
-		}
-
-		if ($event instanceof ObjectNoteChangedEvent) {
-			$this->fireNoteChangeTrigger(event: $event);
+		if ($this->firedCaseOrNoteTrigger(event: $event) === true) {
 			return;
 		}
 
@@ -140,6 +123,41 @@ class FlowTriggerListener implements IEventListener {
 
 		$this->fireObjectTrigger(event: $event, eventId: $eventId);
 	}//end handle()
+
+	/**
+	 * Fire a case item or note event as its trigger; false for any other event.
+	 *
+	 * A plan item reaching a terminal state (flow-cmmn-case-semantics) fires its
+	 * catalog trigger against the ANCHORING object — the same subject shape as
+	 * every object event, so it goes through the same seam: the item's numeric
+	 * register/schema ids are resolved to the slugs the trigger index stores,
+	 * and the acting user rides along. A non-terminal transition names no
+	 * catalog trigger and fires nothing.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return boolean True when the event was a case item or note event.
+	 *
+	 * @spec openspec/specs/flow-triggers/spec.md
+	 */
+	private function firedCaseOrNoteTrigger(Event $event): bool {
+		if ($event instanceof CaseItemTransitionedEvent) {
+			$this->fireCaseItemTrigger(event: $event);
+			return true;
+		}
+
+		if ($event instanceof ObjectNoteAddedEvent) {
+			$this->fireNoteTrigger(event: $event);
+			return true;
+		}
+
+		if ($event instanceof ObjectNoteChangedEvent) {
+			$this->fireNoteChangeTrigger(event: $event);
+			return true;
+		}
+
+		return false;
+	}//end firedCaseOrNoteTrigger()
 
 	/**
 	 * Fire an object event as its trigger, against the object's register and schema slugs.

@@ -43,8 +43,8 @@ final class NotesControllerServices {
 	 * @param TimelineVisibilityService $visibility    Visibility guard, filter and audit
 	 * @param TimelineWriteService      $timeline      Projects a note into the entry record, so it is searchable
 	 * @param TablePdfRendererInterface|null $export   Renders the PDF journal sheet; null where no PDF is served
-	 * @param TimelineAudience|null          $audience     The reader's groups; without it no note can name groups.
-	 * @param NoteAdministrators|null        $administrators Tells an administrator; without it nobody links a note to its source.
+	 * @param TimelineAudience|null          $audience     The reader's groups and whether the reader is an administrator;
+	 *                                                     without it no note can name groups or be linked to its source.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
@@ -55,7 +55,6 @@ final class NotesControllerServices {
 		public readonly TimelineWriteService $timeline,
 		public readonly ?TablePdfRendererInterface $export = null,
 		public readonly ?TimelineAudience $audience = null,
-		public readonly ?NoteAdministrators $administrators = null,
 	) {
 	}//end __construct()
 }//end class
