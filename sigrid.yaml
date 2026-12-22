@@ -1057,6 +1057,7 @@ components:
       - ".*/lib/Service/Object/FacetLookups[.]php"
       - ".*/lib/Service/Object/FacetResponseCache[.]php"
       - ".*/lib/Service/Object/FacetRun[.]php"
+      - ".*/lib/Service/Object/FacetSchemaScope[.]php"
       - ".*/lib/Service/Object/FacetableFieldDiscovery[.]php"
       - ".*/lib/Service/Object/FileActionRun[.]php"
       - ".*/lib/Service/Object/FileMove[.]php"
