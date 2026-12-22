@@ -26,6 +26,8 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode;
 use OCA\OpenRegister\Service\Flow\Nodes\WebhookAuthentication;
+use OCA\OpenRegister\Service\Flow\WebhookCall;
+use OCA\OpenRegister\Service\Flow\WebhookProfileVerifier;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -53,10 +55,14 @@ final class FlowWebhookGate {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest $request The call: its secret and signature headers.
+	 * @param IRequest                    $request  The call: its secret and signature headers.
+	 * @param WebhookProfileVerifier|null $verifier Checks a call against a trigger's verification profile; null refuses every such call.
+	 * @param array<string, string>       $headers  The call's headers, names lower-cased.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
+		private readonly ?WebhookProfileVerifier $verifier = null,
+		private readonly array $headers = [],
 	) {
 	}//end __construct()
 
@@ -103,7 +109,7 @@ final class FlowWebhookGate {
 	 * only when the trigger declares it. A bad signature answers the same 404 as an
 	 * unknown address, as it always has; a missing or wrong shared secret answers 401.
 	 *
-	 * @param array{trigger: array{flow: string, node: string, secret: string}, node: array<string, mixed>} $target The trigger, whose secret
+	 * @param array{trigger: array{flow: string, node: string, secret: string}, node: array<string, mixed>, identity: string} $target The trigger, whose secret
 	 *                                                                                                            is checked, and its live node,
 	 *                                                                                                            whose config declares the check.
 	 * @param string                                                                                         $raw    The raw body.
@@ -114,21 +120,39 @@ final class FlowWebhookGate {
 	 */
 	public function refusal(array $target, string $raw): ?JSONResponse {
 		$secret = $target['trigger']['secret'];
-		$method = WebhookAuthentication::of(config: (array)($target['node']['config'] ?? []));
-		if ($method === TriggerWebhookNode::AUTH_NONE) {
+		$config = (array)($target['node']['config'] ?? []);
+
+		return match (WebhookAuthentication::of(config: $config)) {
+			TriggerWebhookNode::AUTH_NONE => null,
+			TriggerWebhookNode::AUTH_SECRET => $this->secretRefusal(secret: $secret),
+			TriggerWebhookNode::AUTH_SIGNATURE => $this->signatureRefusal(secret: $secret, raw: $raw),
+			TriggerWebhookNode::AUTH_PROFILE => $this->profileRefusal(
+				config: $config,
+				call: new WebhookCall(raw: $raw, headers: $this->headers, actingUserId: $target['identity'])
+			),
+			default => self::notFoundAnswer(),
+		};
+	}//end refusal()
+
+	/**
+	 * The 401 for a call that fails the trigger's verification profile, or null when it passes.
+	 *
+	 * No verifier, a malformed profile, no credential identity and every broker refusal refuse.
+	 *
+	 * @param array<string, mixed> $config The trigger node's config.
+	 * @param WebhookCall          $call   The call and the flow's credential identity.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/credential-broker-webhook-verification/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-verifies-a-signature-by-a-profile
+	 */
+	private function profileRefusal(array $config, WebhookCall $call): ?JSONResponse {
+		if ($this->verifier !== null && $this->verifier->admits(config: $config, call: $call) === true) {
 			return null;
 		}
 
-		if ($method === TriggerWebhookNode::AUTH_SECRET) {
-			return $this->secretRefusal(secret: $secret);
-		}
-
-		if ($method === TriggerWebhookNode::AUTH_SIGNATURE) {
-			return $this->signatureRefusal(secret: $secret, raw: $raw);
-		}
-
-		return self::notFoundAnswer();
-	}//end refusal()
+		return new JSONResponse(['error' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
+	}//end profileRefusal()
 
 	/**
 	 * The 404 for a call whose body does not carry the trigger's signature, or null when it does.

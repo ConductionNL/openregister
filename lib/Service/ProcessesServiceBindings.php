@@ -145,6 +145,8 @@ use OCA\OpenRegister\Service\Flow\FlowTaskBridgeInterface;
 use OCA\OpenRegister\Service\Flow\FlowTenantMembership;
 use OCA\OpenRegister\Service\Flow\FlowTenantMembershipInterface;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
+use OCA\OpenRegister\Service\Flow\FlowWebhookAddresses;
+use OCA\OpenRegister\Service\Flow\FlowWebhookAddressInterface;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndexInterface;
 use OCA\OpenRegister\Service\Flow\FlowTriggerService;
 use OCA\OpenRegister\Service\Flow\FlowTriggerServiceInterface;
@@ -164,6 +166,20 @@ use OCA\OpenRegister\Service\Flow\Nodes\EndNode;
 use OCA\OpenRegister\Service\Flow\Nodes\EndNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\ExplodeNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ExplodeNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\AggregateNode;
+use OCA\OpenRegister\Service\Flow\Nodes\AggregateNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNode;
+use OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\CollectNode;
+use OCA\OpenRegister\Service\Flow\Nodes\CollectNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\EntityReadNode;
+use OCA\OpenRegister\Service\Flow\Nodes\EntityReadNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\JoinNode;
+use OCA\OpenRegister\Service\Flow\Nodes\JoinNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectFollowNode;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectFollowNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNode;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\FilterNode;
 use OCA\OpenRegister\Service\Flow\Nodes\FilterNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowStateNode;
@@ -419,6 +435,13 @@ final class ProcessesServiceBindings {
 		DependentValueTableInterface::class              => DependentValueTable::class,
 		EndNodeInterface::class                          => EndNode::class,
 		ExplodeNodeInterface::class                      => ExplodeNode::class,
+		AggregateNodeInterface::class                    => AggregateNode::class,
+		AntiJoinNodeInterface::class                     => AntiJoinNode::class,
+		JoinNodeInterface::class                         => JoinNode::class,
+		CollectNodeInterface::class                      => CollectNode::class,
+		EntityReadNodeInterface::class                   => EntityReadNode::class,
+		ObjectNoteNodeInterface::class                   => ObjectNoteNode::class,
+		ObjectFollowNodeInterface::class                 => ObjectFollowNode::class,
 		ReversibilityAnnotationValidatorInterface::class => ReversibilityAnnotationValidator::class,
 		CalculationAnnotationValidatorInterface::class   => CalculationAnnotationValidator::class,
 		PropertyCalculationsInterface::class             => PropertyCalculations::class,
@@ -437,6 +460,7 @@ final class ProcessesServiceBindings {
 		FlowTimerSweepInterface::class                   => FlowTimerSweep::class,
 		FlowTriggerValidatorInterface::class             => FlowTriggerValidator::class,
 		FlowVersionServiceInterface::class               => FlowVersionService::class,
+		FlowWebhookAddressInterface::class               => FlowWebhookAddresses::class,
 		FormDefinitionResolverInterface::class           => FormDefinitionResolver::class,
 		FormDestinationValidatorInterface::class         => FormDestinationValidator::class,
 		FormIdempotencyStoreInterface::class             => FormIdempotencyStore::class,

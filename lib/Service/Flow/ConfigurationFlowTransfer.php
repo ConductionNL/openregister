@@ -46,6 +46,8 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 		'description' => 'setDescription',
 		'app' => 'setApp',
 		'applicationSlug' => 'setApplicationSlug',
+		'slug' => 'setSlug',
+		'configuration' => 'setConfiguration',
 		'trigger' => 'setTrigger',
 		'triggerRegister' => 'setTriggerRegister',
 		'triggerSchema' => 'setTriggerSchema',
