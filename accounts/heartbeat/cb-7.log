@@ -70,3 +70,4 @@
 2026-12-22T00:19:35Z cb-7 start
 2026-12-22T00:54:31Z cb-7 end app-dossiq green:yes scenarios:n/a perf:0 sig:10 units (#10222), 2 conflicting PRs unblocked
 2026-12-22T00:54:43Z cb-7 start app-pipelinq
+2026-12-22T00:55:07Z cb-7 released app-pipelinq (cb-3 holds it; lease restored)
