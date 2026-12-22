@@ -709,6 +709,28 @@ class DeleteObjectTest extends TestCase {
 	}
 
 	/**
+	 * A soft delete attaches the audit row it wrote to the deleted entity (deletion-audit-trail).
+	 */
+	public function testSoftDeleteAttachesTheAuditRowToTheEntity(): void {
+		$object = $this->createObjectEntity('uuid-6a');
+		$context = $this->makeContext($object);
+		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('update')->willReturn($object);
+		$this->withNoUser();
+		$this->withAuditTrailsEnabled(true);
+
+		$log = new \OCA\OpenRegister\Db\AuditTrail();
+		$log->setAction('delete');
+		$log->setObjectUuid('uuid-6a');
+		$this->auditTrailMapper->method('recordChange')->willReturn($log);
+
+		$this->handler->delete($object);
+
+		$this->assertSame('delete', $object->getLastLog()['action'] ?? null);
+		$this->assertSame('uuid-6a', $object->getLastLog()['objectUuid'] ?? null);
+	}
+
+	/**
 	 * A soft delete keeps the bound folder and its audit entry names it (#4299).
 	 */
 	public function testSoftDeleteAuditEntryNamesTheKeptFolder(): void {

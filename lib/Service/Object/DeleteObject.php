@@ -455,7 +455,7 @@ class DeleteObject {
 		}
 
 		// The cascade context is folded into the audit trail's initial INSERT by the mapper.
-		$this->auditTrailMapper->recordChange(
+		$log = $this->auditTrailMapper->recordChange(
 			change: new AuditedChange(
 				old: $objectEntity,
 				new: null,
@@ -463,6 +463,9 @@ class DeleteObject {
 				details: new AuditedChangeDetails(cascadeContext: $cascadeContext, marks: $marks)
 			)
 		);
+
+		// The caller can reference the audit row from the entity it passed in.
+		$objectEntity->setLastLog($log->jsonSerialize());
 	}//end auditSoftDelete()
 
 	/**
