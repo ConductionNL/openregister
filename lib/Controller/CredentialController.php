@@ -50,7 +50,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Credential\CredentialUpdateRequests;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriverInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Controller;
@@ -89,13 +88,6 @@ class CredentialController extends Controller {
 	private const SCOPE_ORGANISATION = 'organisation';
 
 	/**
-	 * OR object CRUD for credential metadata.
-	 *
-	 * @var ObjectOperationsInterface
-	 */
-	private readonly ObjectOperationsInterface $objectService;
-
-	/**
 	 * The controller's injected services.
 	 *
 	 * @var CredentialControllerServices
@@ -116,7 +108,6 @@ class CredentialController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
-		$this->objectService = $services->vault->objectService;
 	}//end __construct()
 
 	/**
