@@ -4266,6 +4266,7 @@ Db/FlowDefinitionMapperInterface.php,,Db,,,,,Processes
 Db/FlowLinkMapperInterface.php,,Db,,,,,Integrations
 Db/FlowMapperInterface.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunFieldTypes.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
 Db/FlowRunFilter.php,,Db,,,,,Processes
 Db/FlowRunListing.php,,Db,,,,,Processes
 Db/FlowRunQueueExpiry.php,,Db,,,,,Processes
@@ -6383,3 +6384,5 @@ Files/Service/NoteSyncing.php,,Files,,,,,Files
 Listener/NoteTriggerFiring.php,,Listener,,,,,Processes
 Notifications/Controller/Support/NoteSourceLinking.php,,Notifications,,,,,Notifications
 Service/Flow/FlowLogItemCap.php,,Service,,,,,Processes
+Service/Oas/OasIntegrityValidator.php,,Service,,,,,Core
+Service/Oas/OasNamingRepair.php,,Service,,,,,Core
