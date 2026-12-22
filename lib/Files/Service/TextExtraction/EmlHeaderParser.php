@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Files\Service\TextExtraction;
 
 use DateTimeImmutable;
 use Throwable;
+use ZBateson\MailMimeParser\Header\AddressHeader;
+use ZBateson\MailMimeParser\Header\IHeader;
 
 /**
  * Parses raw header values for {@see EmlParser}.
@@ -46,6 +48,30 @@ final class EmlHeaderParser {
 		'D, d M Y H:i:s O (T)',
 		'd M Y H:i:s O',
 	];
+
+	/**
+	 * The decoded display name of an address header's first address, or null when it has none.
+	 *
+	 * The mail parser decodes RFC 2047 encoded-words, so `=?utf-8?B?...?=` arrives as text.
+	 *
+	 * @param IHeader|null $header The From header, or null when the message has none.
+	 *
+	 * @return string|null The name.
+	 *
+	 * @spec openspec/specs/text-extraction-eml/spec.md
+	 */
+	public function senderName(?IHeader $header): ?string {
+		if (($header instanceof AddressHeader) === false) {
+			return null;
+		}
+
+		$name = trim((string)$header->getPersonName());
+		if ($name === '') {
+			return null;
+		}
+
+		return $name;
+	}//end senderName()
 
 	/**
 	 * Parse a raw Date header into a DateTimeImmutable.

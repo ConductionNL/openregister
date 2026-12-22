@@ -87,7 +87,7 @@ final class EmlFlattener {
 	private function headerLines(array $headers): array {
 		$lines = [];
 		foreach (self::FLAT_HEADERS as $key) {
-			$value = $headers[$key] ?? null;
+			$value = $this->flatValue(headers: $headers, key: $key);
 			if ($value === null || $value === '' || $value === []) {
 				continue;
 			}
@@ -97,6 +97,41 @@ final class EmlFlattener {
 
 		return $lines;
 	}//end headerLines()
+
+	/**
+	 * One header's value for the flat path; From carries the sender's decoded name.
+	 *
+	 * @param array<string, mixed> $headers The parsed headers.
+	 * @param string               $key     The header key.
+	 *
+	 * @return mixed The value.
+	 *
+	 * @spec openspec/specs/text-extraction-eml/spec.md
+	 */
+	private function flatValue(array $headers, string $key): mixed {
+		if ($key !== 'from') {
+			return $headers[$key] ?? null;
+		}
+
+		return self::withSenderName(address: $headers['from'] ?? null, name: $headers['fromName'] ?? null);
+	}//end flatValue()
+
+	/**
+	 * `Name <address>` when the sender has a name, else the address unchanged.
+	 *
+	 * @param mixed $address The From address.
+	 * @param mixed $name    The decoded display name.
+	 *
+	 * @return mixed The From value.
+	 */
+	private static function withSenderName(mixed $address, mixed $name): mixed {
+		$name = trim((string)$name);
+		if (is_string($address) === false || $address === '' || $name === '') {
+			return $address;
+		}
+
+		return $name.' <'.$address.'>';
+	}//end withSenderName()
 
 	/**
 	 * Render one header value for the flat path.
