@@ -788,6 +788,14 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/VersionMismatch[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/VersionsActions[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/VersionsDraftActions[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/VersionsPreview[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/VersionsPromotion[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/VersionsControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/VersionsObjectLookup[.]php$'
