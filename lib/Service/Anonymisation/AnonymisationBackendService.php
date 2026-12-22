@@ -28,6 +28,8 @@ use OCP\App\IAppManager;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
+use OCP\ICache;
+use OCP\ICacheFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -161,17 +163,26 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 		$this->connectionReport    = new OpenAnonymiserConnectionReport(connectionReporter: $collaborators->connectionReporter);
 		$this->exAppClient         = new OpenAnonymiserExAppClient(appManager: $this->appManager, logger: $this->logger);
 
-		$cache = null;
-		try {
-			$cache = $platform->cacheFactory->createDistributed('openregister_anon_probe');
-		} catch (Throwable $e) {
-			$this->logger->warning('[AnonymisationBackendService] cache backend unavailable: ' . $e->getMessage());
-		}
-
-		$this->probeCache = new ProbeResultCache(cache: $cache, appConfig: $this->appConfig);
+		$this->probeCache = new ProbeResultCache(cache: $this->probeCacheBackend(factory: $platform->cacheFactory), appConfig: $this->appConfig);
 		$this->detectorVersions = new DetectorVersionReader(appManager: $this->appManager, patterns: $collaborators->patterns);
 		$this->detectorHistory  = new DetectorVersionHistory(appConfig: $this->appConfig);
 	}//end __construct()
+
+	/**
+	 * The distributed cache behind the probe result, or null when no backend is available.
+	 *
+	 * @param ICacheFactory $factory The cache factory.
+	 *
+	 * @return ICache|null The cache, or null when it cannot be created.
+	 */
+	private function probeCacheBackend(ICacheFactory $factory): ?ICache {
+		try {
+			return $factory->createDistributed('openregister_anon_probe');
+		} catch (Throwable $e) {
+			$this->logger->warning('[AnonymisationBackendService] cache backend unavailable: ' . $e->getMessage());
+			return null;
+		}
+	}//end probeCacheBackend()
 
 	/**
 	 * Resolve the full backend selection state.
