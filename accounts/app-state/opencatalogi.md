@@ -434,3 +434,7 @@
 ## 2026-12-22T04:43:11Z cb-1 (sonnet) app-opencatalogi, goal 4
 - Pushed onto opencatalogi#3833 (feature/refactor-oc-cb4-20261221b): MirrorCaseReferenceIntoSourceIdentifiers::mirrorAll (mirrorPage, fetchPage) and ServiceCatalogueService::assemble (grouped). Full tests/Unit 8587 OK, phpcs/psalm clean. No new mutation check done on these two.
 - Left: AttachmentReadingJob::readScan, DepublicationController::findPublication, PublicationTombstone::tombstone, then the rest of the lizard NLOC>15 list.
+
+## 2026-12-22T05:45:45Z cc-1 (sonnet) app-opencatalogi, goal 4
+- Pushed onto opencatalogi#3833 (feature/refactor-oc-cb4-20261221b): AttachmentReadingJob::readScan (runOcr), DepublicationController::findPublication (publicationRecord), PublicationTombstone::tombstone (tombstoneOf). Full tests/Unit 8587 OK, phpcs clean, ratchet 0 findings, 2 mutants killed (runOcr, publicationRecord, tombstoneOf: 3).
+- Left (nloc>15): ListenerRegistrar (3, see trap), DirectoryService::safeGet/withListingIdentity/sortFacetBuckets, DcatSerializer::rdfXmlProperty, FeedConsumerService::authenticate, PublicationService::getFederatedPublication/removeZipEntriesNotIn/moveZipEntriesIntoAttachmentsFolder, Application::registerAppHostObservability/boot.

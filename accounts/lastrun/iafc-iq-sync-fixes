@@ -1,1 +1,1 @@
-2026-12-22T04:39:39Z ag-8 integriq#5017 READY queued (item 2, verified 15,457 OK). Item 30 diagnosed (empty organisation var -> /orgs/ 404), fix left for next run. Open: 14, 18 OR half, 19, 21, 30.
+2026-12-22T05:41:05Z ag-8 item 30 on integriq#5017; item 14: openregister#16655 + integriq branch feature/jira-relations-one-item-per-issue (PR after #16655). Open: 18 OR half, 19, 21
