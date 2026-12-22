@@ -1785,3 +1785,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - 2026-12-22T11:58:13Z cc-1 run-end 26m reason:other: ran the CBO scan and fixed what was cheap; the remaining classes need multi-class reshaping (stopping to keep context small) lanes:or-phpmd-coupling-2
 
 - 2026-12-22T12:05:40Z cc-4 or-phpmd-coupling-2: openregister#16703 (feature/fix-main-green-openregister-phpmd-coupling-2-20261222-cc4, non-draft): CBO 13 -> ok for ThresholdEvaluationService (-> ThresholdValueReader), QueryComplexityAnalyzer (-> ListMultiplierReader), AccessReviewGate (-> WrittenRuleAdmission). unit_ratchet --new-units clean; related tests green. TIP: unit_ratchet counts a 3-param private method as new: chain the mutable GroupRuleRequest builder instead. Claims released.
+- 2026-12-22T12:05:50Z cc-4 or-phpmd-coupling-2: claiming RsaJwsVerifier, LifecycleEditReader, NotificationRecipientResolver (CBO 13). Branch ...-coupling-2-20261222-cc4 (PR #16703)
