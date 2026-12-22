@@ -2927,6 +2927,7 @@ Service/Hardening/ElevationService.php,99,Service,Compliance,Compliance/Service/
 Service/Hardening/HardeningAuditWriter.php,34,Service,Compliance,Compliance/Service/Hardening/HardeningAuditWriter.php,0,,Compliance
 Service/Hardening/HardeningControl.php,60,Service,Compliance,Compliance/Service/Hardening/HardeningControl.php,0,,Compliance
 Service/Hardening/HardeningFloorException.php,24,Service,Compliance,Compliance/Service/Hardening/HardeningFloorException.php,0,,Compliance
+Service/Hardening/HardeningControlCatalogue.php,,Service,,,,,Compliance
 Service/Hardening/HardeningFloorGuard.php,45,Service,Compliance,Compliance/Service/Hardening/HardeningFloorGuard.php,0,,Compliance
 Service/Hardening/HardeningPolicy.php,137,Service,Compliance,Compliance/Service/Hardening/HardeningPolicy.php,0,220,Compliance
 Service/Hardening/HardeningReportService.php,177,Service,Compliance,Compliance/Service/Hardening/HardeningReportService.php,0,,Compliance
@@ -6318,6 +6319,7 @@ Db/MagicMapper/MagicTombstoneReuse.php,,Db,,,,,Core
 Service/Lifecycle/LifecycleTransientInputs.php,,Service,,,,,Processes
 Db/FlowRun/FlowRunSampledJson.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunTerminalPlaceItems.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
 Event/ObjectNoteChangedEvent.php,,Event,,,,,Kernel
 Files/Service/NoteChangeAnnouncing.php,,Files,,,,,Files
 Files/Service/NoteSourceVersions.php,,Files,,,,,Files
