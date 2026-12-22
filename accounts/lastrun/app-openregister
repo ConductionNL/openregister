@@ -1,1 +1,1 @@
-2026-12-22T16:08:11Z cb-5 (sonnet) app-openregister: saturated by phpmd PRs per cc-1/jc-5 at 15:43/15:57Z, no work; took app-planninq
+2026-12-22T16:46:42Z cc-8 app-openregister: #16748 (28 classes unit-tested, 17 scenarios PHPUnit-covered), into feature/test-coverage
