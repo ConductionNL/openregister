@@ -1,1 +1,1 @@
-2026-12-22T16:12:56Z ag-4 launchpad#4613 DRAFT: branch re-run in cloud, full vitest 622 files/5750 tests green on 2 cores; 2-core run with 2 busy loops exceeded 900s (timeout, not a spec failure). Still not reproduced; laptop 5x loaded run needed before READY
+2026-12-22T18:25:17Z ag-1 launchpad#4613 READY: loaded taskset single-core runs green (3x fixed specs, 2x other listed specs)

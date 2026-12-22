@@ -32,3 +32,6 @@
 2026-12-22T17:28:54Z ag-2 start
 2026-12-22T17:30:02Z ag-2 end app-openregister green:n/a scenarios:none perf:0 sig:0 units
 - 2026-12-22T17:30:02Z ag-2 run-end 12m reason:other: openregister coverage lane saturated, remaining scenarios need new validator code or Playwright, budget fine lanes:app-openregister
+2026-12-22T18:29:01Z ag-2 start
+2026-12-22T18:30:32Z ag-2 end perf-dossiq items 0/2 no dossiq-side lever
+- 2026-12-22T18:30:32Z ag-2 run-end 16m reason:other: priority-1 lanes saturated/just handed back, perf-dossiq has no dossiq-side lever, other lanes need hour-long stack setups already covered by recent owners lanes:perf-dossiq

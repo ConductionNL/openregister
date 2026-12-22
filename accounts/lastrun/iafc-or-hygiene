@@ -1,1 +1,1 @@
-2026-12-22T17:44:03Z cb-7 runtime-from-queued finding traced: guard clock is per pass (not queue time); needs the failing run id, QUESTION queued
+2026-12-22T18:26:27Z jc-7 openregister#16758 monotonic runtime clock; finding 40 recon (decision needed)

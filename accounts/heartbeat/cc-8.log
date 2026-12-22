@@ -130,3 +130,5 @@
 - 2026-12-22T16:46:42Z cc-8 run-end 20m reason:context-full lanes:app-openregister(openregister#16748)
 2026-12-22T17:29:34Z cc-8 start
 2026-12-22T17:30:01Z cc-8 end integriq-github-app-connection-1220 still waiting on Ruben (5.1)
+2026-12-22T18:07:03Z cc-8 end iafc-merge-train integriq#5056 conflict resolved, waits on humaniq#1683
+- 2026-12-22T18:07:03Z cc-8 run-end 37m reason:other: two lanes worked (github-app waits on Ruben; merge-train fixed #5056's conflict, but the integriq composer source install took ~25 min and a stuck state-branch fetch ~3 min); too little left for a verified push on a new lane's stack lanes:integriq-github-app-connection-1220(waiting refreshed),iafc-merge-train(integriq#5056)

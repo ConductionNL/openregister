@@ -480,3 +480,7 @@
 ## 2026-12-22T17:03:39Z cc-4 (sonnet) app-hermiq goal 4
 - main 88b17782 green, no conflicting PRs (all 8 open SIG/perf PRs clean). hermiq#2548 (feature/refactor-hermiq-cc4-1222 -> feature/refactoring, non-draft): NextcloudTaskClient::chatWithTools (toolRound) and TranslationChain::translate (finish) split; Llm 417 and Speech 50 unit tests, phpcs/phpmd/phpstan clean.
 - Remaining units on feature/refactoring are all 37-47 NLOC (TalkSessionRoom::attachToSession, SessionSerializer::serializeConversation, RestorePlanner::planBackupSchema, ResponseGenerationHandler::runTurn); the big ones wait on #2542-#2546 merging. Goal 2 left is browser-only scenarios (needs stack). Setup: composer-cloud.sh /home/user/hermiq; ../openregister sibling present.
+
+## 2026-12-22T18:03:04Z jc-6 (sonnet) app-hermiq goal 4
+- main green, no conflicting PRs besides withdrawn #2469. hermiq#2549 (feature/refactor-hermiq-jc6-1222 -> feature/refactoring, non-draft): ScheduleService::replayRun 73 -> 60 NLOC (ReplayPayload class, existing resetRunState reused), dryRunNow 55 -> 49. Mutant killed, 119 schedule tests green.
+- Left: ScheduleService::writeRunAudit (48), runTurn (46), runAgentAsOwner (45), SessionController::create/update/destroy, AgentsController::update/destroy, ChatStreamController::stream. Trap: phpmd StaticAccess flags ReplayPayload-style static helpers; use instance methods.

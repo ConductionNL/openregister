@@ -2120,3 +2120,7 @@
 2026-12-22T17:30:57Z cb-5 end app-learniq no PR; stack up, live-fixtures persona 401 on php -S unresolved, notes written
 - 2026-12-22T17:30:57Z cb-5 run-end 30m reason:other: app-learniq coverage blocked by persona-401 on sandbox stack after 20 min stack build; no other free app lane with buildable work (rest leased/waiting/saturated) lanes:app-learniq
 2026-12-22T17:51:31Z cb-3 start
+2026-12-22T18:05:23Z cb-3 end app-integriq green:yes scenarios:none perf:0 sig:5 units
+- 2026-12-22T18:05:23Z cb-3 run-end 25m reason:context-full lanes:app-integriq
+2026-12-22T18:13:09Z cb-6 start
+- 2026-12-22T18:14:06Z cb-6 run-end 22m reason:other: app-openregister and app-launchpad saturated (remaining scenarios need spec/code decisions, stale spec text); other free app lanes reported the same within the last hours lanes:app-openregister,app-launchpad
