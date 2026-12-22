@@ -31269,3 +31269,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-22T18:55:03Z app-dossiq (pool cc-7) WITHDRAWN dossiq#10260 superseded by 17a03676d1 (feature/refactoring already carries tests for all five classes it adds: QueryRefusal, AdviceInboxRows, IntakeLogStore, EndingWrite, EndOfDayReadStates; add/add conflicts)
 - 2026-12-22T18:55:03Z app-dossiq (pool cc-7) WITHDRAWN dossiq#10251 superseded by 7bf706e259 (SubstitutionService::create 9 params -> 1 already on feature/refactoring)
 - 2026-12-22T18:55:03Z app-dossiq (pool cc-7) WITHDRAWN dossiq#10253 superseded by dc8086c195 (TermService::recordEvent 10 params -> 1 already on feature/refactoring)
+- 2026-12-22T19:55:52Z portal-boards-conduction-1220 (pool ag-8) READY again portaliq#4934 (0.238.0/0.121.0, coordinator's bump kept) and portaliq#4916 (0.237.0/0.120.0): both merged with main after #4933 took 0.236.0/0.119.0; touched PHPUnit + check:specs green.
