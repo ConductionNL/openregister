@@ -668,6 +668,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/RecordImportControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/RecordImportInput[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/RecordImportOutcome[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RecordImportReading[.]php$'

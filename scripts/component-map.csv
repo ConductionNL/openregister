@@ -5206,6 +5206,7 @@ Kernel/Contracts/FileOwnerLookupInterface.php,,Kernel,,,,,Kernel
 Service/Import/RecordImport/FailedRowExport.php,,Service,,,,,Core
 Service/Import/RecordImport/ImportProgress.php,,Service,,,,,Core
 Controller/RecordImportController.php,,Controller,,,,,Core
+Controller/Support/RecordImportInput.php,,Controller,,,,,Core
 AppHost/Observability/MetricsAccessGuard.php,,AppHost,,,,,Integrations
 Search/Service/SearchMetricsReader.php,,Search,,,,,Integrations
 Service/Observability/SearchMetricsProvider.php,,Service,,,,,Integrations

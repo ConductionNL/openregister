@@ -340,6 +340,7 @@ components:
       - ".*/lib/Controller/Support/ProseReference[.]php"
       - ".*/lib/Controller/Support/PurgeRequest[.]php"
       - ".*/lib/Controller/Support/RecordImportControllerServices[.]php"
+      - ".*/lib/Controller/Support/RecordImportInput[.]php"
       - ".*/lib/Controller/Support/RecordImportOutcome[.]php"
       - ".*/lib/Controller/Support/RecordImportReading[.]php"
       - ".*/lib/Controller/Support/RecordImportTargets[.]php"
