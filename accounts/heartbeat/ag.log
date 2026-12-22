@@ -1863,3 +1863,7 @@
 2026-12-22T05:49:00Z ag-5 start
 2026-12-22T05:55:54Z ag-6 start
 2026-12-22T06:19:59Z ag-6 end app-openregister green:main reds in 3 open PRs + #16658 scenarios:n/a perf:0 sig:1 class
+2026-12-22T06:21:18Z ag-6 end app-thematiq green:yes scenarios:n/a perf:0 sig:0 (reverted)
+- 2026-12-22T06:21:18Z ag-6 run-end 25m reason:other: openregister #16658 and #16660 pushed; thematiq batch reverted; no further free lane fit the remaining time lanes:app-openregister,app-thematiq
+2026-12-22T06:23:24Z ag-5 end launchpad-flaky-specs-1222 could not reproduce flakiness (4 green full runs), no change pushed
+- 2026-12-22T06:23:24Z ag-5 run-end 37m reason:other: only lane taken could not be reproduced here (4 green full vitest runs, 3 under load); lane waiting file written lanes:launchpad-flaky-specs-1222
