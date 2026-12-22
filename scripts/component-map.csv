@@ -6305,3 +6305,6 @@ Files/Service/NoteSyncOrder.php,,Files,,,,,Files
 Files/Service/NoteSyncing.php,,Files,,,,,Files
 Listener/NoteTriggerFiring.php,,Listener,,,,,Processes
 Notifications/Controller/Support/NoteSourceLinking.php,,Notifications,,,,,Notifications
+Controller/Support/ExampleSetRunReport.php,95,Controller,Configuration,Configuration/Controller/Support/ExampleSetRunReport.php,0,,Configuration
+Controller/Support/ImportedEntityIds.php,60,Controller,Configuration,Configuration/Controller/Support/ImportedEntityIds.php,0,,Configuration
+Calendar/IcalText.php,95,Calendar,Platform,Platform/Calendar/IcalText.php,0,,Integrations

@@ -490,8 +490,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/EntityChangesPage[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/ExampleSetRunReport[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/FormerSlugSignal[.]php$'
         - type: directory
           value: 'lib/Controller/Support/GdprRegisterAccess[.]php$'
@@ -503,8 +501,6 @@ deptrac:
           value: 'lib/Controller/Support/HeldGrantAnswer[.]php$'
         - type: directory
           value: 'lib/Controller/Support/HiddenObjectAnswer[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/ImportedEntityIds[.]php$'
         - type: directory
           value: 'lib/Controller/Support/JsonLinesScan[.]php$'
         - type: directory
@@ -5158,6 +5154,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/EdepotSettingsDomain[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ExampleSetRunReport[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ExampleSetStepRuns[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ExportCall[.]php$'
@@ -5199,6 +5197,8 @@ deptrac:
           value: 'lib/Controller/Support/ImportPreviewPlatform[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ImportRegisterManageCheck[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ImportedEntityIds[.]php$'
         - type: directory
           value: 'lib/Controller/Support/LlmSettingsControllerServices[.]php$'
         - type: directory
