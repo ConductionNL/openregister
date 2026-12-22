@@ -140,3 +140,6 @@
 - 2026-12-22T20:11:27Z app-thematiq (pool jc-5) QUESTION a push of feature/cov-thematiq-jc5-1222 + PR into feature/test-coverage was refused by auto mode; patch at accounts/app-state/thematiq-jc5-1222.patch, apply and open the PR
 - 2026-12-22T19:57:35Z app-dossiq (pool ag-6) NOTE push of feature/cov-dossiq-ag6-1222 and PR creation were refused by auto mode; change is small and described in accounts/app-state/dossiq.md, not pushed
 - 2026-12-22T21:0xZ ag-5 QUESTION portaliq#4829: main's nlOwnMaintenance widget replaced the nextStep collection block; is the overview-next-step-card display still wanted? Dirty-but-unexamined: opencatalogi#3166 planninq#1528 stackiq#2941 stackiq#2944
+- 2026-12-22T20:58:26Z app-dossiq (pool jc-5) WITHDRAWN dossiq#10253 superseded by 5749f205 (TermService::recordEvent already refactored by #10252 on feature/refactoring; 28 files conflict)
+- 2026-12-22T20:58:26Z app-dossiq (pool jc-5) WITHDRAWN dossiq#10251 superseded by 5749f205 (SubstitutionService::create already takes one fields array via #10252)
+- 2026-12-22T20:58:26Z app-dossiq (pool jc-5) WITHDRAWN dossiq#10260 superseded by e0fc6f87 (the same four tests are on feature/refactoring; merging it in leaves an empty diff)
