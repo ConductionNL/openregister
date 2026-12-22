@@ -1,1 +1,1 @@
-2026-12-22T20:19:28Z cc-6 idle-check app-openregister: remaining uncovered scenarios are spec/code drift (see app-state/openregister.md)
+2026-12-22T20:38:47Z jc-8 #16770 spec edits (8 specs) + #16771 EML From name; left CASCADE frame + pgsql DSN
