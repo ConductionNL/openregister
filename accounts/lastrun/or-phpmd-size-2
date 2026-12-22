@@ -1,1 +1,1 @@
-2026-12-21T23:42:23Z cc-1 no new PR: 48 or-phpmd PRs already open, none CONFLICTING (all blocked on checks); another PR only deepens the CI queue
+2026-12-21T23:59:37Z cc-2 or-phpmd-size-2: ~50 or-phpmd PRs already open and queued, adding more only deepens CI queue; none for me to unblock
