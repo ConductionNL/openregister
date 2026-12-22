@@ -261,7 +261,7 @@ the flow; there SHALL be no completion-on-behalf path for external tasks.
 - **WHEN** that user posts a decision to the run's resume endpoint
 - **THEN** the task MUST remain non-terminal
 - **AND** the run MUST remain suspended
-  PortalTaskNode unit tests
+- @e2e exclude {a resume signal with no screen of its own; the endpoint only stores the posted payload as the run's signal and wakes it (FlowRunService::signal), and the step reads its task, never the signal; asserted by phpunit:Service\Flow\Nodes\PortalTaskNodeBehaviourTest::testADecisionPostedToTheResumeEndpointDoesNotAnswerThePortalTask (a wake carrying decision=approved suspends again, the task stays active and non-terminal, the step does not pass)}
 
 #### Scenario: An unresolvable subject is denied
 
