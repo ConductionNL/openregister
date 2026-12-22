@@ -1,1 +1,1 @@
-2026-12-22T06:38:54Z cb-7 2b checked live: notes API + CnNotesCard/CnNotesTab OK for external authors; GAP: flow-written notes get no timeline record (fix plan in RESULTS.md)
+2026-12-22T06:39:56Z cb-7 2b: live check done, timeline gap + fix constraints in RESULTS.md (no code; cross-component decision)
