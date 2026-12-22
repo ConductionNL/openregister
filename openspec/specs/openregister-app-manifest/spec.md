@@ -37,6 +37,7 @@ fork or duplicate the schema.
 - **WHEN** the OpenRegister Vue bundle is built
 - **THEN** `src/manifest.json` is present, parses as valid JSON, and matches
   the canonical schema (passes the build-time `npm run check:manifest` gate)
+- @e2e exclude {a build-time file check with no screen of its own; asserted by jest:tests/validate-manifest.spec.js, which parses src/manifest.json and 'passes the shipped manifest with exit 0' through the gate}
 
 #### Scenario: Schema is referenced, not duplicated
 
@@ -211,6 +212,7 @@ and SHALL fail the job on schema errors.
 
 - **WHEN** CI runs `npm run check:manifest` on a valid `src/manifest.json`
 - **THEN** the script exits 0 and the job continues
+- @e2e exclude {a build gate with no screen of its own; asserted by jest:tests/validate-manifest.spec.js 'passes the shipped manifest with exit 0'}
 
 #### Scenario: Invalid manifest fails the gate
 
@@ -218,6 +220,7 @@ and SHALL fail the job on schema errors.
   violation (missing required field, unknown `type`, duplicate `id`, etc.)
 - **THEN** the script exits non-zero, prints the validation error path
   inside the JSON, and the job fails
+- @e2e exclude {a build gate with no screen of its own; asserted by jest:tests/validate-manifest.spec.js 'fails an unknown page type with exit 1 and the path of the error' and 'fails a page without its required id with exit 1' (Ajv path), 'refuses a duplicate page id' (structural fallback)}
 
 #### Scenario: Gate is wired into the composite check
 
@@ -246,6 +249,7 @@ proposal is superseded by the shell-swap shipping the full shell at once).
 - **WHEN** the validator runs (Ajv against v2 schema, with structuralLint as
   a no-Ajv fallback)
 - **THEN** an absent or empty-string `version` fails the gate
+- @e2e exclude {a build gate with no screen of its own; asserted by jest:tests/validate-manifest.spec.js 'fails an absent version with exit 1', 'fails an empty version with exit 1' (Ajv) and structuralLint 'refuses an absent version' / 'refuses an empty version'}
 
 ---
 
