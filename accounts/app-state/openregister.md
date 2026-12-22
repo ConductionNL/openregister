@@ -1618,3 +1618,4 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - TIP: composer-cloud.sh (bin/) restores vendor from ~/w cache in ~4 min; phpunit: php -d auto_prepend_file=/tmp/pre.php (3rdparty autoload + OCP loader). New lib files: add rows to scripts/component-map.csv, then python3 scripts/component-patterns.py and python3 tools/sig/deptrac_areas.py.
 - TRAP: git checkout <file> reverts uncommitted edits too; copy a backup first.
 - 2026-12-22T06:19:59Z ag-6 run-end 24m reason:other: one lane only; app-openregister main-green reds fixed (#16658) and TasksController split (#16660), remaining free phpmd classes each need a full run lanes:app-openregister
+2026-12-22T06:21:18Z ag-6 run-end 25m reason:other: two lanes; or batch pushed (#16658, #16660), thematiq batch reverted (no phpmd headroom, mutants survived) lanes:app-openregister,app-thematiq
