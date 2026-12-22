@@ -49,3 +49,4 @@
 2026-12-22T22:37:09Z ag-3 start
 2026-12-22T23:10:04Z ag-3 end app-stackiq green:yes scenarios:n/a perf:0 sig:15 units (stackiq#2950)
 - 2026-12-22T23:10:04Z ag-3 run-end 33m reason:other: remaining stackiq units need class splits beyond easy wins and every other app-lane was recently run; stopped at 33m lanes:app-stackiq
+- 2026-12-22T23:10:27Z ag-3 NOTE: #2950 merged 23:01Z before the last two pushes; follow-up PR opened for them
