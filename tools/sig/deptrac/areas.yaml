@@ -2062,6 +2062,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/ExtendedFieldCheck[.]php$'
         - type: directory
+          value: 'lib/Service/Object/ExternalSchemaFetcher[.]php$'
+        - type: directory
           value: 'lib/Service/Object/FacetBucketSum[.]php$'
         - type: directory
           value: 'lib/Service/Object/FacetCacheVersion[.]php$'
@@ -2565,8 +2567,6 @@ deptrac:
           value: 'lib/Service/Object/UtilityHandler[.]php$'
         - type: directory
           value: 'lib/Service/Object/UuidPattern[.]php$'
-        - type: directory
-          value: 'lib/Service/Object/ExternalSchemaFetcher[.]php$'
         - type: directory
           value: 'lib/Service/Object/ValidateObject[.]php$'
         - type: directory

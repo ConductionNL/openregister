@@ -1047,6 +1047,7 @@ components:
       - ".*/lib/Service/Object/ExtendDotRun[.]php"
       - ".*/lib/Service/Object/ExtendTargetReads[.]php"
       - ".*/lib/Service/Object/ExtendedFieldCheck[.]php"
+      - ".*/lib/Service/Object/ExternalSchemaFetcher[.]php"
       - ".*/lib/Service/Object/FacetBucketSum[.]php"
       - ".*/lib/Service/Object/FacetCacheVersion[.]php"
       - ".*/lib/Service/Object/FacetCacheVersionInterface[.]php"
