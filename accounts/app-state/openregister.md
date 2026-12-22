@@ -1982,3 +1982,7 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - openregister#16658 (Flow goldens): its red RoutePostureTest/TypedPropertyInitialisationTest came from a stale base; merged main into the branch, those plus EntityFieldTypesTest and tests/Unit/Service/Config pass locally (473 tests). Pushed.
 - #16743 and #16752 only fail Newman / p95 (live NC), not reproducible locally.
 - 2026-12-22T18:56:06Z cb-7 contract-flag-args-1221: openregister#16550 MERGED (importApp(AppImport) on the Kernel contract, all OR lib callers moved, importFromApp deprecated). NEXT: once a release carries it, one PR per consuming app (class_exists guard on Kernel\Contracts\Value\AppImport; call list in rn-7's 02:42 note), then the OR removal PR (BooleanArgumentFlag 39 -> 38).
+
+## 2026-12-22T19:11:18Z cb-5 (sonnet, app-openregister) unblock
+- Merged main into 8 conflicting phpmd PRs (#16622 #16759 #16750 #16698 #16685 #16684 #16683 #16722). Recipe for tools/sig/modularity-baseline.json and unit-baseline.json conflicts: git checkout --theirs the file, then python3 tools/sig/modularity_check.py --write-baseline (or unit_ratchet.py --write-baseline), --check, commit, push. Yaml/areas: --theirs then component-patterns.py + deptrac_areas.py.
+- #16653 still CONFLICTING (controllers refactored on main too), likely superseded.
