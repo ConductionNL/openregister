@@ -104,3 +104,4 @@
 2026-12-22T23:11:27Z cb-6 start
 2026-12-22T23:41:51Z cb-6 end app-dossiq green:main reds wait on merge of #10168/#10150 scenarios:covered 2326->2275 perf:0 sig:0
 - 2026-12-22T23:41:51Z cb-6 run-end 36m reason:context-full lanes:app-dossiq
+- 2026-12-22T23:41:59Z cb-6 run-end-note: previous run-end reason should read other: remaining dossiq scenarios are browser or spec/code drifts, no mechanical links left that I could verify
