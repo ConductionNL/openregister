@@ -43,3 +43,6 @@ No merges (WORKER.md top rule 3, coordinator decision 19:2xZ): this lane readies
 - Local: lint, migration-version, check:modularity (unit_ratchet --new-units 0 new), phpcs full 0, phpmd 0 new vs main, phpunit Flow/Repair/Listener 6,589 OK. phpstan and psalm: 1 inherited error each, both lib/Mcp/Service/Chat/ResponseGenerationHandler.php:364 (OllamaChat::$lastUsage), untouched.
 - Engine findings in the PR body: end-place stream stays `running`; merge after a `join: true` can complete unfired; repair flag set on partial failure; in-flight runs follow the new merge rule.
 - Open: tasks.md item 7 (integriq: drop hand-set `side` fields in jira-reconcile / tempo-reconcile), optional.
+
+## Coordinator, 2026-12-22 about 02:10
+- MERGED openregister #16636 (WP15 token semantics). Local resume note: re-import the packages after upgrading, because PinPerArrivalMerges pins the already-stored flows to `merge: each`.

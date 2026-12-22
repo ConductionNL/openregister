@@ -67,3 +67,5 @@
 2026-12-22T00:13:27Z cc-2 end cov-decidiq-a-m scenarios:830->828 PR decidiq#3160
 - 2026-12-22T00:13:27Z cc-2 run-end 26m reason:other: remaining free lanes need multi-hour reference stacks or are saturated (or-phpmd ~50 open PRs; perf items need a decision/stack); stopped after verified work lanes:or-phpmd-size-2(released),perf-portaliq(QUESTION),cov-decidiq-a-m(#3160)
 2026-12-22T01:46:54Z cc-2 start
+2026-12-22T02:03:00Z cc-2 end or-phpmd-coupling-2 no code, 0 CBO on main with project ruleset
+- 2026-12-22T02:03:00Z cc-2 run-end 22m reason:other: coupling lane has 0 findings under project phpmd.xml; 53 phpmd PRs open and none conflicting; no code written lanes:or-phpmd-coupling-2
