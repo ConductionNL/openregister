@@ -40,3 +40,8 @@
 2026-12-22T20:31:47Z ag-7 end iafc-import-update-keeps-states openregister#16768 humaniq#1689
 2026-12-22T20:54:14Z ag-7 end iafc-webhook-registration-di integriq#5065
 - 2026-12-22T20:54:14Z ag-7 run-end 49m reason:goal-done-next-app-taken-then-time-up lanes:iafc-import-update-keeps-states,iafc-webhook-registration-di
+2026-12-22T21:03:00Z ag-7 start
+2026-12-22T21:06:51Z ag-7 end iafc-merge-train closed dup integriq#5065, reds all inherited
+2026-12-22T21:07:29Z ag-7 end jira-data-completeness-1220 waiting on #16492 merge
+2026-12-22T21:10:25Z ag-7 end or-phpmd-static StaticAccess: 2->0 (openregister#16773)
+2026-12-22T21:11:12Z ag-7 end portal-signed-in-load-1222 waiting on #4938
