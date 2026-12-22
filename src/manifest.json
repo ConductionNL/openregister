@@ -232,6 +232,24 @@
       "config": {
         "entitySource": "flows",
         "rowRoute": "flow-overview",
+        "headerActions": [
+          {
+            "id": "import-flows",
+            "label": "Import flows",
+            "icon": "Upload",
+            "handler": "openFlowImport",
+            "adminOnly": true
+          }
+        ],
+        "bulkActions": [
+          {
+            "id": "export-flows",
+            "label": "Export",
+            "icon": "Download",
+            "handler": "exportSelectedFlows",
+            "adminOnly": true
+          }
+        ],
         "documentationUrl": "https://openregister.conduction.nl/docs/Features/flow-triggers/",
         "columns": [
           {

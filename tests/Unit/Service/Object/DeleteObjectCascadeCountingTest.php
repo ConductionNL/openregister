@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Dto\DeletionAnalysis;
 use OCA\OpenRegister\Dto\DeletionEffects;
 use OCA\OpenRegister\Service\Object\CascadeChild;
+use OCA\OpenRegister\Service\Object\CascadeShapes;
 use OCA\OpenRegister\Service\Object\DeleteObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -36,7 +37,7 @@ use ReflectionMethod;
 class DeleteObjectCascadeCountingTest extends TestCase {
 
 	/**
-	 * Call a private static helper of DeleteObject.
+	 * Call a helper of CascadeShapes (the shapes DeleteObject builds).
 	 *
 	 * @param string               $method    The helper.
 	 * @param array<string, mixed> $arguments Its named arguments.
@@ -44,7 +45,7 @@ class DeleteObjectCascadeCountingTest extends TestCase {
 	 * @return mixed
 	 */
 	private static function call(string $method, array $arguments): mixed {
-		return (new ReflectionMethod(DeleteObject::class, $method))->invokeArgs(null, $arguments);
+		return (new ReflectionMethod(CascadeShapes::class, $method))->invokeArgs(new CascadeShapes(), $arguments);
 	}//end call()
 
 	/**
