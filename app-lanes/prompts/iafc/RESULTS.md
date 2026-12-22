@@ -21,3 +21,11 @@ No merges (WORKER.md top rule 3, coordinator decision 19:2xZ): this lane readies
 - Inherited CI reds on every recent PR, merged ones included: Newman API Test Suite, ratchet, phpmd, Security (composer). Main itself is also red on PHPUnit shards and format.
 - Lane iafc-wp14-sync-nodes: #16592 is merged. Its remaining unit-ratchet splits become a follow-up PR on main, not a change to #16592.
 - Lane iafc-wp15-tokens: merge main into your branch (it contains #16592, now merged).
+
+## iafc-wp8-substeps (cb-7, 2026-12-22T01:49:25Z)
+- openregister#16634 (feature/flow-run-substeps-paging, one squashed commit; tree identical to feature/flow-run-substeps-and-paging + prettier on 4 flow views), non-draft. Integriq half: integriq#4992.
+- Local: Flow phpunit 4,351 OK (UserTaskNodeTest error gone on main), jest src/views/flows 120/120, eslint 0 errors, static stages 0 on changed lib files, modularity/deptrac/new-units pass; unit_ratchet --check red only on main's files.
+- The old branch feature/flow-run-substeps-and-paging can be deleted once #16634 merges.
+
+## iafc-wp1a-sync-run, partial (cb-7, 2026-12-22T01:49:25Z)
+- Draft openregister#16633 (feat/flow-engine-sync-readiness-run). New engine findings handled: compare on schema-declared fields only, keep skips readOnly, _write.changed, refused write = failed item in sync steps, keep unmapped, F10/F11/F13/F14. Open: inputs (transient transition inputs), G-OR15 on the saveObject contract path, validating simulate; see the lane prompt's State section.
