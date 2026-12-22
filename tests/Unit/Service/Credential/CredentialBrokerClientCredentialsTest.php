@@ -137,6 +137,9 @@ class CredentialBrokerClientCredentialsTest extends TestCase {
 		$broker->request(credentialId: 'cred-1', appId: 'dossiq', method: 'GET', path: '/haalcentraal/api/brp/personen');
 	}
 
+	/**
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-cached-token-the-provider-refuses-is-replaced-once
+	 */
 	public function testACachedTokenTheProviderRefusesIsReplacedOnce(): void {
 		$this->cachedToken = true;
 		$this->statuses    = [401, 200];
@@ -161,6 +164,9 @@ class CredentialBrokerClientCredentialsTest extends TestCase {
 		$this->assertCount(1, $this->exchanges);
 	}
 
+	/**
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-client-credentials-provider-exchanges-its-secret-for-a-token-before-the-call
+	 */
 	public function testTheClientSecretIsNeverResolvedAppSide(): void {
 		$broker = $this->makeBroker(credData: $this->credential());
 

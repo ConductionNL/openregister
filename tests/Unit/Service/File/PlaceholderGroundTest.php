@@ -283,12 +283,22 @@ class PlaceholderGroundTest extends TestCase {
 		$this->assertSame([501 => '[PERSOON: 1; 5.1.2e, 5.1.1d]', 502 => '[IBAN: 2]'], $handler->getLastPlaceholderMap());
 	}//end testAGroundIsPrintedInThePlaceholder()
 
+	/**
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#scenario-no-ground-no-change
+	 *
+	 * @return void
+	 */
 	public function testNoBasesKeepsThePlaceholder(): void {
 		$handler = $this->handler(anonymisationRows: [self::row(value: 'Maria Bakker', bases: null), self::row(value: 'NL91ABNA0417164300', bases: [])]);
 
 		$this->assertSame('Brief aan [PERSOON: 1] over rekening [IBAN: 2].', $this->anonymiseText(handler: $handler));
 	}//end testNoBasesKeepsThePlaceholder()
 
+	/**
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#scenario-an-iban-keeps-its-last-four-characters
+	 *
+	 * @return void
+	 */
 	public function testAMaskedValueCarriesItsGroundAfterIt(): void {
 		$handler = $this->handler(
 			anonymisationRows: [self::row(value: 'NL91ABNA0417164300', bases: ['5.1.2e'])],
@@ -299,6 +309,11 @@ class PlaceholderGroundTest extends TestCase {
 		$this->assertSame('**************4300 [5.1.2e]', $handler->getLastPlaceholderMap()[502]);
 	}//end testAMaskedValueCarriesItsGroundAfterIt()
 
+	/**
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#scenario-a-short-value-is-never-half-shown
+	 *
+	 * @return void
+	 */
 	public function testAMaskThatShowsTooMuchKeepsThePlaceholder(): void {
 		$handler = $this->handler(anonymisationRows: [], maskForms: ['IBAN' => ['form' => 'last', 'n' => 10]]);
 
@@ -321,6 +336,11 @@ class PlaceholderGroundTest extends TestCase {
 		$this->assertStringContainsString('Brief aan [PERSON: 1] over', $this->anonymiseText(handler: $handler));
 	}//end testAFailedGroundReadPrintsNoGround()
 
+	/**
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#scenario-the-residual-check-still-sees-a-leak
+	 *
+	 * @return void
+	 */
 	public function testTheResidualCheckParsesTheExtendedForm(): void {
 		$this->assertSame(['type' => 'PERSOON', 'id' => '1', 'grounds' => ['5.1.2e', '5.1.1d']], PlaceholderText::parse(placeholder: '[PERSOON: 1; 5.1.2e, 5.1.1d]'));
 		$this->assertSame(['type' => 'PERSOON', 'id' => '1', 'grounds' => []], PlaceholderText::parse(placeholder: '[PERSOON: 1]'));

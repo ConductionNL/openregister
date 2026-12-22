@@ -19,7 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Service\File\ExAppJsonRequester;
 use OCP\Http\Client\IResponse;
 use PHPUnit\Framework\TestCase;
-use ReflectionProperty;
+use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Throwable;
 
@@ -70,7 +70,12 @@ class FakeExAppRequesterPublicFunctions {
  */
 final class ExAppJsonRequesterRequestTest extends TestCase {
 
-	private mixed $originalServer = null;
+	/**
+	 * The container the requester resolves AppAPI from.
+	 *
+	 * @var ContainerInterface
+	 */
+	private ContainerInterface $container;
 
 	public static function setUpBeforeClass(): void {
 		if (class_exists(ExAppJsonRequester::PUBLIC_FUNCTIONS) === false) {
@@ -78,26 +83,8 @@ final class ExAppJsonRequesterRequestTest extends TestCase {
 		}
 	}//end setUpBeforeClass()
 
-	protected function setUp(): void {
-		if (class_exists(\OC_FakeServer::class) === false
-			|| (new ReflectionProperty(\OC::class, 'server'))->getType()?->getName() !== \OC_FakeServer::class
-		) {
-			$this->markTestSkipped('Needs the pure-unit bootstrap (\OC::$server typed OC_FakeServer).');
-		}
-
-		$this->originalServer = \OC::$server;
-	}//end setUp()
-
-	protected function tearDown(): void {
-		if ($this->originalServer !== null) {
-			\OC::$server = $this->originalServer;
-		}
-
-		parent::tearDown();
-	}//end tearDown()
-
 	/**
-	 * Serve a fake AppAPI from the server.
+	 * Serve a fake AppAPI from the container.
 	 *
 	 * @param mixed $answer What it answers.
 	 *
@@ -105,14 +92,10 @@ final class ExAppJsonRequesterRequestTest extends TestCase {
 	 */
 	private function serve(mixed $answer): FakeExAppRequesterPublicFunctions {
 		$appApi = new FakeExAppRequesterPublicFunctions($answer);
-		\OC::$server = new class ($appApi) extends \OC_FakeServer {
-			public function __construct(private FakeExAppRequesterPublicFunctions $appApi) {
-			}
-
-			public function get(string $id): mixed {
-				return $id === ExAppJsonRequester::PUBLIC_FUNCTIONS ? $this->appApi : null;
-			}
-		};
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->container->method('get')->willReturnCallback(
+			static fn (string $id): mixed => $id === ExAppJsonRequester::PUBLIC_FUNCTIONS ? $appApi : null
+		);
 
 		return $appApi;
 	}//end serve()
@@ -127,7 +110,7 @@ final class ExAppJsonRequesterRequestTest extends TestCase {
 	public function testAJsonAnswerIsDecodedAndTheCallCarriesNoUser(): void {
 		$appApi = $this->serve($this->response(200, '{"regions":[1]}'));
 
-		$result = (new ExAppJsonRequester())->request('anonymiq', '/api/v1/image/regions', ['image' => 'abc'], 'PUT');
+		$result = (new ExAppJsonRequester($this->container))->request('anonymiq', '/api/v1/image/regions', ['image' => 'abc'], 'PUT');
 
 		$this->assertSame(['regions' => [1]], $result);
 		$this->assertSame(['anonymiq', '/api/v1/image/regions', null, 'PUT', ['image' => 'abc']], $appApi->lastCall);
@@ -138,7 +121,7 @@ final class ExAppJsonRequesterRequestTest extends TestCase {
 		$this->serve($cause);
 
 		try {
-			(new ExAppJsonRequester())->request('anonymiq', '/r', []);
+			(new ExAppJsonRequester($this->container))->request('anonymiq', '/r', []);
 			$this->fail('Expected a RuntimeException');
 		} catch (RuntimeException $e) {
 			$this->assertSame('anonymiq could not be reached: connection refused', $e->getMessage());
@@ -152,7 +135,7 @@ final class ExAppJsonRequesterRequestTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('anonymiq request failed: ExApp not enabled');
 
-		(new ExAppJsonRequester())->request('anonymiq', '/r', []);
+		(new ExAppJsonRequester($this->container))->request('anonymiq', '/r', []);
 	}//end testAnErrorArrayIsRefusedWithItsError()
 
 	public function testAnErrorArrayWithoutAnErrorSaysUnknown(): void {
@@ -160,7 +143,7 @@ final class ExAppJsonRequesterRequestTest extends TestCase {
 
 		$this->expectExceptionMessage('anonymiq request failed: unknown error');
 
-		(new ExAppJsonRequester())->request('anonymiq', '/r', []);
+		(new ExAppJsonRequester($this->container))->request('anonymiq', '/r', []);
 	}//end testAnErrorArrayWithoutAnErrorSaysUnknown()
 
 	public function testNoResponseIsRefused(): void {
@@ -168,6 +151,6 @@ final class ExAppJsonRequesterRequestTest extends TestCase {
 
 		$this->expectExceptionMessage('anonymiq gave no response.');
 
-		(new ExAppJsonRequester())->request('anonymiq', '/r', []);
+		(new ExAppJsonRequester($this->container))->request('anonymiq', '/r', []);
 	}//end testNoResponseIsRefused()
 }//end class

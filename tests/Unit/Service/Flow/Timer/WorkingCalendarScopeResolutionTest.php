@@ -62,6 +62,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Flow\Timer\TermDiagnostic
  * @covers \OCA\OpenRegister\Service\Flow\Timer\TermQuery
  * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerFactory
+ * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerAnchors
  * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingPatternProviders
  * @uses   \OCA\OpenRegister\Service\Flow\Timer\RegisterWorkingPatternProvidersEvent
  * @uses   \OCA\OpenRegister\Service\Flow\Timer\CalendarBlackoutRefusal
@@ -210,6 +211,12 @@ class WorkingCalendarScopeResolutionTest extends TestCase {
 		)->format('Y-m-d');
 	}//end fiveDaysOn()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-burgerzaken-counts-differently-from-vergunningen
+	 * @e2e flow-business-timers::burgerzaken-counts-differently-from-vergunningen
+	 *
+	 * @return void
+	 */
 	public function testTwoSchemasOnTwoCalendars(): void {
 		$service     = $this->service();
 		$burgerzaken = $this->timer(calendars: $service, extra: ['schema' => 'burgerzaken']);
@@ -237,6 +244,12 @@ class WorkingCalendarScopeResolutionTest extends TestCase {
 		$this->assertSame('timer', $this->service()->resolveForTimer(timer: $timer)->scope);
 	}
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-nothing-declared-behaves-as-today
+	 * @e2e flow-business-timers::nothing-declared-behaves-as-today
+	 *
+	 * @return void
+	 */
 	public function testNothingDeclaredResolvesAsBefore(): void {
 		$service = $this->service();
 		$timer   = $this->timer(calendars: $service);
@@ -303,6 +316,9 @@ class WorkingCalendarScopeResolutionTest extends TestCase {
 		$this->assertSame(['nl-national', 'instance', 'person', 'alice', 'humaniq'], [$explained['calendar'], $explained['calendarScope'], $explained['workingPattern'], $explained['person'], $explained['workingPatternSource']]);
 	}
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
+	 */
 	public function testNothingAnswersAndTheCalendarDecides(): void {
 		$this->providers = [self::provider(appId: 'humaniq', userId: 'bob', pattern: ['workingWeekdays' => [1]])];
 		$service  = $this->service();

@@ -169,6 +169,14 @@ class CalculationEvaluatorTest extends TestCase {
 		$this->assertSame($expected, $this->eval->evaluate([], ['sha256' => ['abc']]));
 	}
 
+	/**
+	 * A numeric operand is hashed as its string form, giving the 64-character hex digest of that string.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-hash-a-stringified-non-string-operand
+	 * @e2e computed-fields::hash-a-stringified-non-string-operand
+	 *
+	 * @return void
+	 */
 	public function testSha256StringifiesNonStringOperand(): void {
 		// The numeric operand is hashed as its string form "120".
 		$expected = hash('sha256', '120');

@@ -23,15 +23,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\FlowRunMigrationControllerServices;
-use OCA\OpenRegister\Db\FlowRun;
-use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationServiceInterface;
-use OCA\OpenRegister\Service\Flow\FlowRunMigrationTarget;
 use OCA\OpenRegister\Service\Flow\VersionRunsMigration;
 use OCA\OpenRegister\Service\Flow\FlowRunnableGuardInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -53,11 +49,11 @@ use OCP\IUserSession;
 class FlowRunMigrationController extends Controller {
 
 	/**
-	 * The run store.
+	 * The controller's collaborators; find a run and read the migration target.
 	 *
-	 * @var FlowRunMapperInterface
+	 * @var FlowRunMigrationControllerServices
 	 */
-	private readonly FlowRunMapperInterface $mapper;
+	private readonly FlowRunMigrationControllerServices $services;
 
 	/**
 	 * Who is asking.
@@ -92,7 +88,7 @@ class FlowRunMigrationController extends Controller {
 		FlowRunMigrationControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->mapper = $services->mapper;
+		$this->services = $services;
 		$this->userSession = $services->userSession;
 		$this->guard = $services->guard;
 		$this->migrations = $services->migrations;
@@ -129,12 +125,12 @@ class FlowRunMigrationController extends Controller {
 			return $this->migrationUnavailable();
 		}
 
-		$run = $this->findRun(uuid: $uuid);
-		if ($run instanceof JSONResponse) {
-			return $run;
+		$flowId = $this->services->flowIdOfRun(uuid: $uuid);
+		if ($flowId === null) {
+			return new JSONResponse(['error' => 'No such run'], Http::STATUS_NOT_FOUND);
 		}
 
-		$actor = $this->authorisedActor(flowId: (string)$run->getFlowId());
+		$actor = $this->authorisedActor(flowId: $flowId);
 		if ($actor instanceof JSONResponse) {
 			return $actor;
 		}
@@ -144,20 +140,6 @@ class FlowRunMigrationController extends Controller {
 		return $this->outcomeResponse(outcome: $outcome);
 	}//end migrate()
 
-	/**
-	 * The run a migration names.
-	 *
-	 * @param string $uuid The run uuid.
-	 *
-	 * @return FlowRun|JSONResponse The run, or 404.
-	 */
-	private function findRun(string $uuid): FlowRun|JSONResponse {
-		try {
-			return $this->mapper->findByUuid($uuid);
-		} catch (DoesNotExistException $e) {
-			return new JSONResponse(['error' => 'No such run'], Http::STATUS_NOT_FOUND);
-		}
-	}//end findRun()
 
 	/**
 	 * The signed-in caller, once the runnable guard lets them act on the flow.
@@ -180,19 +162,6 @@ class FlowRunMigrationController extends Controller {
 		return $actor;
 	}//end authorisedActor()
 
-	/**
-	 * The node mapping the request carries, or none when it is no list.
-	 *
-	 * @return array
-	 */
-	private function nodeMappingParam(): array {
-		$mapping = $this->request->getParam('mapping', []);
-		if (is_array($mapping) === true) {
-			return $mapping;
-		}
-
-		return [];
-	}//end nodeMappingParam()
 
 	/**
 	 * The answer to a single-run migration.
@@ -256,30 +225,12 @@ class FlowRunMigrationController extends Controller {
 		$request = new VersionRunsMigration(
 			flowId: $flow,
 			sourceVersion: (int)$this->request->getParam('sourceVersion', 0),
-			target: $this->versionMigrationTarget(reason: $reason, actor: $actor),
+			target: $this->services->versionMigrationTarget(request: $this->request, actorUid: $actor->getUID()),
 		);
 
 		return new JSONResponse($this->migrations->migrateRunsOfVersion(request: $request));
 	}//end migrateRuns()
 
-	/**
-	 * Where a bulk migration moves the runs to: the target version, why, who and the node mapping.
-	 *
-	 * @param string $reason The non-empty reason, kept on each run
-	 * @param IUser  $actor  Who asked
-	 *
-	 * @return FlowRunMigrationTarget The target
-	 */
-	private function versionMigrationTarget(string $reason, IUser $actor): FlowRunMigrationTarget {
-		$nodeMapping = $this->nodeMappingParam();
-
-		return new FlowRunMigrationTarget(
-			targetVersion: (int)$this->request->getParam('targetVersion', 0),
-			reason: $reason,
-			actor: $actor->getUID(),
-			mapping: $nodeMapping
-		);
-	}//end versionMigrationTarget()
 
 	/**
 	 * The answer when run migration is not wired on this instance.
@@ -311,12 +262,7 @@ class FlowRunMigrationController extends Controller {
 	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function outcomeFor(string $uuid, string $actorUid): array {
-		$target = new FlowRunMigrationTarget(
-			targetVersion: (int)$this->request->getParam('targetVersion', 0),
-			reason: (string)$this->request->getParam('reason', ''),
-			actor: $actorUid,
-			mapping: $this->nodeMappingParam()
-		);
+		$target = $this->services->migrationTarget(request: $this->request, actorUid: $actorUid);
 
 		if ($this->request->getParam('dryRun', false) === true) {
 			return $this->migrations->preview(runUuid: $uuid, target: $target);

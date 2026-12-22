@@ -23,7 +23,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schema;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 use DateTime;
-use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\SchemaChangeNoticeJob;
 use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
 use OCA\OpenRegister\Db\Register;
@@ -300,21 +299,4 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 
 		$this->service()->queue($entry, 'n');
 	}//end testQueueingAddsOneJobWithTheEntryAndNote()
-
-	public function testTheNoteIsPlainTrimmedAndBounded(): void {
-		$this->assertNull(SchemaChangeNoticeService::note(null));
-		$this->assertNull(SchemaChangeNoticeService::note('  '));
-		$this->assertSame('Use omschrijving', SchemaChangeNoticeService::note(' <b>Use</b> omschrijving '));
-		$this->assertSame(500, mb_strlen((string)SchemaChangeNoticeService::note(str_repeat('é', 500))));
-
-		try {
-			SchemaChangeNoticeService::note(str_repeat('x', 501));
-			$this->fail('A note over 500 characters must be refused.');
-		} catch (InvalidArgumentException $e) {
-			$this->assertSame('changeNotice may be at most 500 characters.', $e->getMessage());
-		}
-
-		$this->expectExceptionMessage('changeNotice must be a text.');
-		SchemaChangeNoticeService::note(['x']);
-	}//end testTheNoteIsPlainTrimmedAndBounded()
 }//end class

@@ -116,6 +116,9 @@ class OAuth2AccountIdentityTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @spec openspec/specs/credential-oauth2-connect/spec.md#scenario-a-provider-that-declares-no-identity-call-is-not-asked
+	 */
 	public function testAProviderThatDeclaresNoIdentityCallIsNotAsked(): void {
 		$this->makeIdentity()->record(
 			connection: new \OCA\OpenRegister\Service\Credential\RedeemedConnection(

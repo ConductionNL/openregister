@@ -152,6 +152,9 @@ final class ReachRevocationServiceTest extends TestCase {
 		);
 	}//end service()
 
+	/**
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-everything-one-principal-can-reach-is-listed-and-revoked-in-one-act-req-dsr-004
+	 */
 	public function testTheRevocationIsRecordedInFull(): void {
 		$service = $this->service(
 			schemas: [$this->schema(['read' => [self::PRINCIPAL, 'redacteuren']])],

@@ -83,6 +83,9 @@ class ActivityFeedMergeTest extends TestCase {
 		$this->assertSame('gebeld met melder', $page['rows'][0]['summary']);
 	}//end testTheThreeWritesComeBackNewestFirstWithTheirKinds()
 
+	/**
+	 * @spec openspec/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
+	 */
 	public function testAPageOfReadsDoesNotBuryOneWrite(): void {
 		$audit = [];
 		for ($i = 0; $i < 15; $i++) {

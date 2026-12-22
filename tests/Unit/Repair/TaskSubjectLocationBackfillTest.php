@@ -50,7 +50,7 @@ final class TaskSubjectLocationBackfillTest extends TestCase {
 	public function testLoadReadsTheDistinctSubjectsOfUnlocatedTasksAsStrings(): void {
 		$this->queuedRows = [[7, 'u-2', 'u-3']];
 
-		$backfill = TaskSubjectLocationBackfill::load($this->db, $this->locator);
+		$backfill = (new TaskSubjectLocationBackfill($this->db, $this->locator))->loadUnlocated();
 
 		$this->assertSame([['7', 'u-2'], ['u-3']], $backfill->batches(2));
 		$this->assertSame([['7', 'u-2', 'u-3']], $backfill->batches(500));
@@ -65,7 +65,7 @@ final class TaskSubjectLocationBackfillTest extends TestCase {
 	public function testNothingUnlocatedMeansNoBatches(): void {
 		$this->queuedRows = [[]];
 
-		$this->assertSame([], TaskSubjectLocationBackfill::load($this->db, $this->locator)->batches(500));
+		$this->assertSame([], (new TaskSubjectLocationBackfill($this->db, $this->locator))->loadUnlocated()->batches(500));
 	}
 
 	public function testEachLocatedSubjectIsWrittenToItsUnlocatedTasksAndCounted(): void {

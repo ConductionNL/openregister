@@ -69,6 +69,8 @@ class SchemaFormConfigurationTest extends TestCase {
 
 	/**
 	 * A lifetime that is neither a whole number of days, one or more, nor false is refused and reported; the rest is kept.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-a-value-that-is-no-lifetime-keeps-the-drafts
 	 */
 	#[DataProvider('refusedLifetimes')]
 	public function testAnUnusableDraftLifetimeIsDroppedAndReported(mixed $value): void {

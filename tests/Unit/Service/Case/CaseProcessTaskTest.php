@@ -115,6 +115,8 @@ class CaseProcessTaskTest extends TestCase {
 	 * the run as the realisation, exactly as for a flow-bound stage.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-process-task-starts-a-flow
 	 */
 	public function testAProcessTaskQueuesItsFlow(): void {
 		$runs = $this->createMock(FlowRunService::class);

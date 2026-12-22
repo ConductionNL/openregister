@@ -66,6 +66,9 @@ class SecurityTxtBuilderTest extends TestCase {
 		$this->assertFalse($this->builder()->isConfigured());
 	}//end testAnUnadministeredInstanceServesNoFile()
 
+	/**
+	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
+	 */
 	public function testAResponsibleDisclosureContactIsFindable(): void {
 		$body = $this->builder(
 			[SecurityTxtBuilder::CONTACT_KEY => 'mailto:security@gemeente.test']

@@ -117,7 +117,7 @@ class UnreadablePropertyFilterTest extends TestCase {
 		$applier = $this->applier();
 		$schema  = $this->schema();
 
-		SystemOperationContext::run(static fn () => $applier->refuseUnreadableFilterOrSort(query: ['snapshot' => 'a'], schema: $schema));
+		(new SystemOperationContext())->run(static fn () => $applier->refuseUnreadableFilterOrSort(query: ['snapshot' => 'a'], schema: $schema));
 
 		$this->addToAssertionCount(1);
 	}//end testASystemOperationIsNotAsked()

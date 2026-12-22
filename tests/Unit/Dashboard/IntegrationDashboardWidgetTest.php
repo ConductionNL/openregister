@@ -101,7 +101,7 @@ class IntegrationDashboardWidgetTest extends TestCase
             $scripts->setValue(null, $before);
         }
 
-        $chunks   = ScriptManifestLoader::resolveEntryScripts('openregister', 'userDashboard') ?? ['openregister-user-dashboard'];
+        $chunks   = (new ScriptManifestLoader())->resolveEntryScripts('openregister', 'userDashboard') ?? ['openregister-user-dashboard'];
         $expected = array_map(static fn (string $chunk): string => 'openregister/js/'.$chunk, $chunks);
         $added    = array_slice($after['openregister'] ?? [], count($before['openregister'] ?? []));
         // Util also queues the app's translations the first time; only the bundle scripts matter here.
@@ -165,7 +165,7 @@ class IntegrationDashboardWidgetTest extends TestCase
             $scripts->setValue(null, $before);
         }
 
-        $chunks   = ScriptManifestLoader::resolveEntryScripts('planninq', 'leaves') ?? ['planninq-leaves'];
+        $chunks   = (new ScriptManifestLoader())->resolveEntryScripts('planninq', 'leaves') ?? ['planninq-leaves'];
         $expected = array_map(static fn (string $chunk): string => 'planninq/js/'.$chunk, $chunks);
         $added    = array_slice($after['planninq'] ?? [], count($before['planninq'] ?? []));
         $added    = array_values(array_filter($added, static fn (string $path): bool => str_starts_with($path, 'planninq/js/')));

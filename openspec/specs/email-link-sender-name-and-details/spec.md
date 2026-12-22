@@ -13,6 +13,7 @@ An email link SHALL store the sender's display name beside the address: taken fr
 - GIVEN a Mail message from "Sanne de Vries" <sanne.devries@zuiddrecht.example>
 - WHEN it is linked to a case
 - THEN the link has sender `sanne.devries@zuiddrecht.example` and senderName `Sanne de Vries`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notifications\Service\EmailServiceTest::testLinkEmailKeepsTheSenderNameFromMail
 
 ### Requirement: An email link carries the details the row shows
 

@@ -257,6 +257,7 @@ The `composer.json` repository entry pointing at `ConductionNL/sapp` MUST be vis
 - **AND** the `ddn/sapp` constraint resolves to a commit-pinned dev-version of the fork branch
   carrying the chained filter / text-replacement work
 - **AND** the CHANGELOG entry documents the fork dependency + the upstream PR series tracking it
+- @e2e exclude covered by tests/Unit/Architecture/ComposerSappForkTest.php::testTheManifestCarriesTheForkPinnedToACommit (phpunit)
 
 ### Requirement: A PDF whose page tree is not a tree MUST be refused, not crash the request
 

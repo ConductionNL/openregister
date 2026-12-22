@@ -259,8 +259,11 @@ class GetObject
     /**
      * Register a read on the audit trail and attach the audit row as the object's last log.
      *
+     * An unaudited load (the per-call opt-out, or a schema that does not audit reads)
+     * registers nothing.
+     *
      * @param ObjectEntity $object The object read.
-     * @param bool         $audit  The per-call audit opt-out.
+     * @param bool         $audit  False when this load must not be audited.
      *
      * @return ObjectEntity The object
      *
@@ -268,7 +271,11 @@ class GetObject
      */
     private function withReadRegistered(ObjectEntity $object, bool $audit): ObjectEntity
     {
-        $log = $this->readHistory->registerAuditRead(object: $object, audit: $audit);
+        if ($audit === false) {
+            return $object;
+        }
+
+        $log = $this->readHistory->registerAuditRead(object: $object);
         if ($log !== null) {
             $object->setLastLog($log->jsonSerialize());
         }

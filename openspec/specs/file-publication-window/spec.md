@@ -67,6 +67,7 @@ depublication.
 
 - **WHEN** a file is published with a depublication date
 - **THEN** the created public share carries that date as its expiration.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\File\FilePublishingHandlerTest::testTheShareCarriesTheEndOfTheWindow
 
 #### Scenario: No depublication date leaves the share open
 

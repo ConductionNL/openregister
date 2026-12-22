@@ -166,6 +166,8 @@ class ReferenceFilterGuardTest extends TestCase {
 	/**
 	 * A matching referenced object passes; one belonging elsewhere is refused with the property, field and uuid.
 	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-a-client-that-ignores-the-filter-is-refused
+	 *
 	 * @return void
 	 */
 	public function testTheReferencedObjectMustMatch(): void {
@@ -175,6 +177,7 @@ class ReferenceFilterGuardTest extends TestCase {
 
 		$guard->assertMatches($this->propertyRun(data: ['organisation' => 'org-1']));
 		$this->expectException(ReferenceValidationException::class);
+		$this->expectExceptionCode(422);
 		$this->expectExceptionMessage("'contactPerson' only accepts an object whose 'organisation' matches this record. 'c-1' does not.");
 		$guard->assertMatches($this->propertyRun(data: ['organisation' => 'org-2']));
 	}//end testTheReferencedObjectMustMatch()

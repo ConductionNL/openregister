@@ -73,8 +73,6 @@ class ExampleSetRunJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ExampleSetBackgroundRun is the process-wide background-run frame.
-	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
 	#[\Override]
@@ -84,6 +82,6 @@ class ExampleSetRunJob extends QueuedJob {
 			return;
 		}
 
-		ExampleSetBackgroundRun::inBackgroundJob(run: fn () => $this->service->runQueued(set: $argument['set']));
+		(new ExampleSetBackgroundRun())->inBackgroundJob(run: fn () => $this->service->runQueued(set: $argument['set']));
 	}//end run()
 }//end class

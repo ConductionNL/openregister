@@ -322,6 +322,9 @@ class CredentialBrokerOutsideVaultTest extends TestCase {
 		$this->assertStringNotContainsString(self::VAULT_VALUE, (string)json_encode($this->saved));
 	}
 
+	/**
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-an-app-that-is-not-allowed-gets-nothing
+	 */
 	public function testAnAppThatIsNotAllowedGetsNothingAndTheVaultIsNotContacted(): void {
 		try {
 			$this->broker()->resolveInjectable(credentialId: 'cred-inject', appId: 'other-app');

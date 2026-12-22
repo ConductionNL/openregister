@@ -580,4 +580,50 @@ class CalendarEventTransformerTest extends TestCase {
 		$this->assertNotNull($result);
 		$this->assertSame('19700101T000000Z', $result['objects'][0]['DTSTART'][0]);
 	}
+
+	/**
+	 * A date-only field on an all-day schema is a DATE event from that day to
+	 * the next, with no time in either value.
+	 *
+	 * @spec openspec/specs/calendar-provider/spec.md#scenario-all-day-events-from-date-only-fields
+	 *
+	 * @return void
+	 */
+	public function testADateOnlyFieldGivesAnAllDayEventEndingTheNextDay(): void {
+		$object = $this->createObjectEntity(['publicatiedatum' => '2026-03-25', 'naam' => 'Besluit']);
+		$config = ['enabled' => true, 'dtstart' => 'publicatiedatum', 'titleTemplate' => '{naam}', 'allDay' => true];
+
+		$vevent = $this->transformer->transform($object, new CalendarDefinition($this->schema, $config))['objects'][0];
+
+		$this->assertSame(['20260325', ['VALUE' => 'DATE']], $vevent['DTSTART']);
+		$this->assertSame(['20260326', ['VALUE' => 'DATE']], $vevent['DTEND']);
+	}//end testADateOnlyFieldGivesAnAllDayEventEndingTheNextDay()
+
+	/**
+	 * Without a dtend field the event still has an end: the start plus one day
+	 * for an all-day deadline, plus one hour for a timed one.
+	 *
+	 * @spec openspec/specs/calendar-provider/spec.md#scenario-events-without-dtend-configured-use-dtstart-as-single-point
+	 *
+	 * @return void
+	 */
+	public function testWithoutADtendTheEventEndsADayOrAnHourAfterItsStart(): void {
+		$allDay = $this->transformer->transform(
+			$this->createObjectEntity(['deadline' => '2026-04-01', 'naam' => 'Termijn']),
+			new CalendarDefinition($this->schema, ['enabled' => true, 'dtstart' => 'deadline', 'titleTemplate' => '{naam}', 'allDay' => true])
+		)['objects'][0];
+		$timed  = $this->transformer->transform(
+			$this->createObjectEntity(['deadline' => '2026-04-01T09:30:00Z', 'naam' => 'Termijn']),
+			new CalendarDefinition($this->schema, ['enabled' => true, 'dtstart' => 'deadline', 'titleTemplate' => '{naam}', 'allDay' => false])
+		)['objects'][0];
+
+		$this->assertSame(
+			[['20260401', ['VALUE' => 'DATE']], ['20260402', ['VALUE' => 'DATE']]],
+			[$allDay['DTSTART'], $allDay['DTEND']]
+		);
+		$this->assertSame(
+			[['20260401T093000Z', ['VALUE' => 'DATE-TIME']], ['20260401T103000Z', ['VALUE' => 'DATE-TIME']]],
+			[$timed['DTSTART'], $timed['DTEND']]
+		);
+	}//end testWithoutADtendTheEventEndsADayOrAnHourAfterItsStart()
 }

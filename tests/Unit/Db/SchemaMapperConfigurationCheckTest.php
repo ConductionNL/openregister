@@ -109,6 +109,37 @@ final class SchemaMapperConfigurationCheckTest extends TestCase {
 		$this->assertSame([], $this->queryLog);
 	}
 
+	/**
+	 * An authorization block naming an action that is neither canonical nor
+	 * declared refuses the insert, naming the action and the allowed set,
+	 * before any query: the schema is not written.
+	 *
+	 * @spec openspec/specs/declared-actions/spec.md#scenario-an-undeclared-action-fails-the-import
+	 *
+	 * @return void
+	 */
+	public function testAnUndeclaredAuthorizationActionRefusesTheInsertBeforeAnyQuery(): void {
+		$mapper = $this->makeMapper();
+		$schema = (new Schema())->hydrate(
+			object: [
+				'slug'          => 'case',
+				'authorization' => ['publishToPortal' => ['dossiq-users']],
+			]
+		);
+
+		$refused = null;
+		try {
+			$mapper->insert($schema);
+		} catch (InvalidArgumentException $e) {
+			$refused = $e;
+		}
+
+		$this->assertNotNull($refused, 'an undeclared action must refuse the insert');
+		$this->assertStringContainsString("Invalid authorization action 'publishToPortal'", $refused->getMessage());
+		$this->assertMatchesRegularExpression('/Must be one of: .*\bread\b.*\bupdate\b/', $refused->getMessage());
+		$this->assertSame([], $this->queryLog, 'nothing may be written for a refused schema');
+	}//end testAnUndeclaredAuthorizationActionRefusesTheInsertBeforeAnyQuery()
+
 	private function makeMapper(): SchemaMapper {
 		$this->queryLog = [];
 		$db = $this->createMock(IDBConnection::class);

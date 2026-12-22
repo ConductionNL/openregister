@@ -99,20 +99,28 @@ final class ExactMultipleOfKeyword extends MultipleOfKeyword {
 			return false;
 		}
 
+		return self::exactly(value: $value, divisor: $divisor) ?? Helper::isMultipleOf(number: $value, divisor: $divisor);
+	}//end isMultipleOf()
+
+	/**
+	 * Whether the value is a whole multiple, compared as exact decimals, or null when it cannot be told exactly.
+	 *
+	 * @param integer|float $value   The number checked, finite.
+	 * @param integer|float $divisor The divisor, finite.
+	 *
+	 * @return boolean|null Null for a value with no plain decimal form, or one past 18 digits without bcmath.
+	 */
+	private static function exactly(int|float $value, int|float $divisor): ?bool {
 		$number = self::decimal(value: $value);
 		$step = self::decimal(value: $divisor);
 		if ($number === null || $step === null) {
-			return Helper::isMultipleOf(number: $value, divisor: $divisor);
+			return null;
 		}
 
 		[$numerator, $denominator] = self::onOneScale(number: $number, step: $step);
-		$exact = self::remainderIsZero(numerator: $numerator, denominator: $denominator);
-		if ($exact === null) {
-			return Helper::isMultipleOf(number: $value, divisor: $divisor);
-		}
 
-		return $exact;
-	}//end isMultipleOf()
+		return self::remainderIsZero(numerator: $numerator, denominator: $denominator);
+	}//end exactly()
 
 	/**
 	 * Both numbers as whole digit strings on the larger of their two scales.

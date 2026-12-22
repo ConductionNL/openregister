@@ -212,6 +212,9 @@ class BulkTranslationServiceGlossaryTest extends TestCase {
 		$this->assertSame(['provider:identity', 'provider:identity'], array_column($this->upserts, 4));
 	}
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-provider-strategy-contract
+	 */
 	public function testAPlainProviderAnsweringNullIsAnEmptyAnswer(): void {
 		$provider = $this->createMock(TranslationProviderInterface::class);
 		$provider->method('getIdentifier')->willReturn('plain');
@@ -220,5 +223,6 @@ class BulkTranslationServiceGlossaryTest extends TestCase {
 		$result = $this->service($provider)->translate($this->request(), ['naam']);
 
 		$this->assertSame(['translated' => [], 'skipped' => ['naam' => 'provider-returned-empty']], $result);
+		$this->assertSame([], $this->upserts, 'a null answer is a skip and is never persisted');
 	}
 }

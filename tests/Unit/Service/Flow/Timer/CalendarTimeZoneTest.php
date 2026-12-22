@@ -101,6 +101,9 @@ class CalendarTimeZoneTest extends TestCase {
 		$this->assertEqualsWithDelta(1.0, $days, 0.0001);
 	}
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-counts-its-days-in-a-named-time-zone
+	 */
 	public function testAnUnknownZoneIsRefused(): void {
 		$this->expectException(FlowTimerValidationException::class);
 		$this->expectExceptionMessage("declares timezone 'Europe/Nowhere', which is not an IANA zone name.");

@@ -132,6 +132,9 @@ class AggregationRunnerAdhocCacheTest extends TestCase {
 
 	}//end setUp()
 
+	/**
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-cache-miss-populates-second-call-hits
+	 */
 	public function testCacheHitFlipsCachedFlagAndSkipsDispatch(): void {
 		$stored = ['groups' => [['key' => '2026-05-01T00:00:00Z', 'value' => 7]], 'backend' => 'postgres', 'cached' => false];
 
@@ -161,6 +164,9 @@ class AggregationRunnerAdhocCacheTest extends TestCase {
 
 	}//end testCacheHitFlipsCachedFlagAndSkipsDispatch()
 
+	/**
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-cache-miss-populates-second-call-hits
+	 */
 	public function testCacheMissPopulatesCacheWithEnvelope(): void {
 		// Cache miss: dispatch runs, envelope is written back via setAdhoc.
 		$this->cache->method('getAdhoc')->willReturn(null);

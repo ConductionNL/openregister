@@ -46,6 +46,7 @@ use Psr\Log\NullLogger;
  * The real RegisterMapper with only the database, the stored row and the access checks stood in for.
  *
  * @covers \OCA\OpenRegister\Db\RegisterMapper
+ * @covers \OCA\OpenRegister\Db\RegisterDeleteGuard
  * @uses   \OCA\OpenRegister\Db\EntityChangeDetector
  * @uses   \OCA\OpenRegister\Db\IdentifierArms
  * @uses   \OCA\OpenRegister\Db\RegisterLookup

@@ -118,6 +118,8 @@ class LifecycleAutoWhenValidationTest extends TestCase {
 
 	/**
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-malformed-or-unsupported-automatic-transition-must-be-refused-at-schema-save-time
 	 */
 	public function testAnActionDialectStringAutoWhenIsRefused(): void {
 		$codes = $this->codesFor(['autoWhen' => "@self.motivering != ''"]);

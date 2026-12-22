@@ -23,6 +23,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Configuration;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
+use OCA\OpenRegister\Service\File\FileTarget;
 
 /**
  * A seeded object, where it lives, and the `_relatedItems` to create for it.
@@ -65,4 +68,42 @@ final class SeedRelatedTarget
 	public function __construct(public readonly ObjectEntity $object)
 	{
 	}//end __construct()
+
+	/**
+	 * Where a seeded file is attached: the seeded object.
+	 *
+	 * @return FileTarget
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	public function fileTarget(): FileTarget
+	{
+		return new FileTarget(object: $this->object);
+	}//end fileTarget()
+
+	/**
+	 * A seeded note on the seeded object.
+	 *
+	 * @param string $message The note text.
+	 *
+	 * @return NoteDraft
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	public function noteDraft(string $message): NoteDraft
+	{
+		return new NoteDraft(objectUuid: (string) $this->object->getUuid(), message: $message);
+	}//end noteDraft()
+
+	/**
+	 * The register, schema and uuid a seeded task is linked to.
+	 *
+	 * @return ObjectRef
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	public function objectRef(): ObjectRef
+	{
+		return new ObjectRef(register: $this->registerId, schema: $this->schemaId, id: (string) $this->object->getUuid());
+	}//end objectRef()
 }//end class

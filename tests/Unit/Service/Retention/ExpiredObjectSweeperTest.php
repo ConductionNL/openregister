@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * and change nothing in a dry run.
  *
  * @covers \OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper
+ * @covers \OCA\OpenRegister\Service\Retention\ExpiredSweepOutcomes
  * @uses   \OCA\OpenRegister\Service\Archival\TrailRedactionRequest
  * @uses   \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
  * @uses   \OCA\OpenRegister\Db\Schema

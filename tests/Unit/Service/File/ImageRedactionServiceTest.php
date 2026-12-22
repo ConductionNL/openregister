@@ -59,6 +59,9 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\File\OfficeMediaBurner
  * @covers \OCA\OpenRegister\Service\File\PdfImageBurner
  * @covers \OCA\OpenRegister\Service\File\TiffCodec
+ * @covers \OCA\OpenRegister\Service\File\TiffEncoder
+ * @covers \OCA\OpenRegister\Service\File\TiffColourModel
+ * @covers \OCA\OpenRegister\Service\File\TiffLayoutCheck
  * @covers \OCA\OpenRegister\Service\File\TiffBytes
  * @covers \OCA\OpenRegister\Service\File\TiffPageRows
  * @covers \OCA\OpenRegister\Service\File\TiffPageShape

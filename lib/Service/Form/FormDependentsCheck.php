@@ -35,9 +35,7 @@ namespace OCA\OpenRegister\Service\Form;
 use DateTime;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\FormDestinationDependentsEvent;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
-use OCP\Notification\IManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -70,20 +68,6 @@ class FormDependentsCheck implements FormDependentsCheckInterface {
 	private array $claimed = [];
 
 	/**
-	 * Asks the owning apps for their forms.
-	 *
-	 * @var IEventDispatcher
-	 */
-	private readonly IEventDispatcher $dispatcher;
-
-	/**
-	 * Tells an author their form was unpublished.
-	 *
-	 * @var IManager
-	 */
-	private readonly IManager $notifications;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param FormDependentsSignals    $signals   The event and notification channels the form dependents check reports through.
@@ -92,13 +76,11 @@ class FormDependentsCheck implements FormDependentsCheckInterface {
 	 * @param LoggerInterface          $logger    Records an unpublish that failed.
 	 */
 	public function __construct(
-		FormDependentsSignals $signals,
+		private readonly FormDependentsSignals $signals,
 		private readonly FormDestinationValidator $validator,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->dispatcher = $signals->dispatcher;
-		$this->notifications = $signals->notifications;
 	}//end __construct()
 
 	/**
@@ -150,7 +132,7 @@ class FormDependentsCheck implements FormDependentsCheckInterface {
 	#[\Override]
 	public function assess(Schema $schema): array {
 		$event = new FormDestinationDependentsEvent(schema: $schema);
-		$this->dispatcher->dispatchTyped($event);
+		$this->signals->dispatcher->dispatchTyped($event);
 
 		$affected = [];
 		foreach ($event->getForms() as $form) {
@@ -296,12 +278,12 @@ class FormDependentsCheck implements FormDependentsCheckInterface {
 			return;
 		}
 
-		$notification = $this->notifications->createNotification();
+		$notification = $this->signals->notifications->createNotification();
 		$notification->setApp('openregister')
 			->setUser($form->author)
 			->setDateTime(new DateTime())
 			->setObject('form', $form->id)
 			->setSubject(self::SUBJECT, ['formTitle' => $form->title, 'schema' => $run->schema, 'count' => count($run->findings)]);
-		$this->notifications->notify($notification);
+		$this->signals->notifications->notify($notification);
 	}//end notifyAuthor()
 }//end class

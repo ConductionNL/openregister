@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
  * Set UPDATE_GOLDEN=1 to rewrite the fixture.
  *
  * @covers \OCA\OpenRegister\Controller\Settings\CacheSettingsController
+ * @covers \OCA\OpenRegister\Controller\Support\AppStoreCacheFiles
  * @uses \OCA\OpenRegister\Controller\Support\CacheSettingsControllerServices
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */

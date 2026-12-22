@@ -92,7 +92,7 @@ class ScriptManifestLoaderTest extends TestCase {
 			)
 		);
 
-		$result = ScriptManifestLoader::resolveEntryScripts(
+		$result = (new ScriptManifestLoader())->resolveEntryScripts(
 			appId: 'openregister',
 			entry: 'main',
 			jsDirectory: $this->jsDir
@@ -116,7 +116,7 @@ class ScriptManifestLoaderTest extends TestCase {
 	 */
 	public function testReturnsNullWhenManifestMissing(): void {
 		// No manifest written into the temp directory.
-		$result = ScriptManifestLoader::resolveEntryScripts(
+		$result = (new ScriptManifestLoader())->resolveEntryScripts(
 			appId: 'openregister',
 			entry: 'main',
 			jsDirectory: $this->jsDir
@@ -134,7 +134,7 @@ class ScriptManifestLoaderTest extends TestCase {
 	public function testReturnsNullWhenManifestMalformed(): void {
 		$this->writeManifest('this is not valid json');
 
-		$result = ScriptManifestLoader::resolveEntryScripts(
+		$result = (new ScriptManifestLoader())->resolveEntryScripts(
 			appId: 'openregister',
 			entry: 'main',
 			jsDirectory: $this->jsDir
@@ -156,7 +156,7 @@ class ScriptManifestLoaderTest extends TestCase {
 			static fn (array $args, callable $real): string|false => ($args[0] === $manifest) ? false : $real(...$args)
 		);
 
-		$result = ScriptManifestLoader::resolveEntryScripts(
+		$result = (new ScriptManifestLoader())->resolveEntryScripts(
 			appId: 'openregister',
 			entry: 'main',
 			jsDirectory: $this->jsDir
@@ -174,7 +174,7 @@ class ScriptManifestLoaderTest extends TestCase {
 	public function testReturnsNullWhenEntryNotInManifest(): void {
 		$this->writeManifest(json_encode(['main' => ['openregister-main.js']]));
 
-		$result = ScriptManifestLoader::resolveEntryScripts(
+		$result = (new ScriptManifestLoader())->resolveEntryScripts(
 			appId: 'openregister',
 			entry: 'doesNotExist',
 			jsDirectory: $this->jsDir
@@ -211,19 +211,19 @@ class ScriptManifestLoaderTest extends TestCase {
 
 		$this->assertSame(
 			['openregister-schemas', 'openregister-vendors-index'],
-			ScriptManifestLoader::resolvePageScripts(appId: 'openregister', pathInfo: '/apps/openregister/schemas', jsDirectory: $this->jsDir)
+			(new ScriptManifestLoader())->resolvePageScripts(appId: 'openregister', pathInfo: '/apps/openregister/schemas', jsDirectory: $this->jsDir)
 		);
 		$this->assertSame(
 			['openregister-schema-detail'],
-			ScriptManifestLoader::resolvePageScripts(appId: 'openregister', pathInfo: '/index.php/apps/openregister/schemas/12/', jsDirectory: $this->jsDir)
+			(new ScriptManifestLoader())->resolvePageScripts(appId: 'openregister', pathInfo: '/index.php/apps/openregister/schemas/12/', jsDirectory: $this->jsDir)
 		);
 		$this->assertSame(
 			['openregister-dashboard'],
-			ScriptManifestLoader::resolvePageScripts(appId: 'openregister', pathInfo: '/apps/openregister', jsDirectory: $this->jsDir)
+			(new ScriptManifestLoader())->resolvePageScripts(appId: 'openregister', pathInfo: '/apps/openregister', jsDirectory: $this->jsDir)
 		);
 		$this->assertSame(
 			[],
-			ScriptManifestLoader::resolvePageScripts(appId: 'openregister', pathInfo: '/apps/openregister/schemas/12/extra', jsDirectory: $this->jsDir)
+			(new ScriptManifestLoader())->resolvePageScripts(appId: 'openregister', pathInfo: '/apps/openregister/schemas/12/extra', jsDirectory: $this->jsDir)
 		);
 	}//end testResolvesThePageChunksOfTheRequestRoute()
 
@@ -236,22 +236,22 @@ class ScriptManifestLoaderTest extends TestCase {
 	public function testResolvesNoPageChunksWhenNothingSafeMatches(): void {
 		$this->assertSame(
 			[],
-			ScriptManifestLoader::resolvePageScripts(appId: 'openregister', pathInfo: '/apps/openregister/schemas', jsDirectory: $this->jsDir)
+			(new ScriptManifestLoader())->resolvePageScripts(appId: 'openregister', pathInfo: '/apps/openregister/schemas', jsDirectory: $this->jsDir)
 		);
 
 		$this->writePageChunks(['/schemas' => ['../evil.js', 'openregister-ok.js', 42], '/x' => 'not-a-list']);
 
 		$this->assertSame(
 			[],
-			ScriptManifestLoader::resolvePageScripts(appId: 'openregister', pathInfo: '/apps/files/schemas', jsDirectory: $this->jsDir)
+			(new ScriptManifestLoader())->resolvePageScripts(appId: 'openregister', pathInfo: '/apps/files/schemas', jsDirectory: $this->jsDir)
 		);
 		$this->assertSame(
 			['openregister-ok'],
-			ScriptManifestLoader::resolvePageScripts(appId: 'openregister', pathInfo: '/apps/openregister/schemas', jsDirectory: $this->jsDir)
+			(new ScriptManifestLoader())->resolvePageScripts(appId: 'openregister', pathInfo: '/apps/openregister/schemas', jsDirectory: $this->jsDir)
 		);
 		$this->assertSame(
 			[],
-			ScriptManifestLoader::resolvePageScripts(appId: 'openregister', pathInfo: '/apps/openregister/x', jsDirectory: $this->jsDir)
+			(new ScriptManifestLoader())->resolvePageScripts(appId: 'openregister', pathInfo: '/apps/openregister/x', jsDirectory: $this->jsDir)
 		);
 	}//end testResolvesNoPageChunksWhenNothingSafeMatches()
 
@@ -261,13 +261,13 @@ class ScriptManifestLoaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAppRouteAndRoutePattern(): void {
-		$this->assertSame('/', ScriptManifestLoader::appRoute(appId: 'openregister', pathInfo: '/apps/openregister/'));
-		$this->assertSame('/registers/5/api', ScriptManifestLoader::appRoute(appId: 'openregister', pathInfo: '/index.php/apps/openregister/registers/5/api'));
-		$this->assertNull(ScriptManifestLoader::appRoute(appId: 'openregister', pathInfo: '/apps/openregisterx/schemas'));
-		$this->assertNull(ScriptManifestLoader::appRoute(appId: 'openregister', pathInfo: '/apps/files/'));
+		$this->assertSame('/', (new ScriptManifestLoader())->appRoute(appId: 'openregister', pathInfo: '/apps/openregister/'));
+		$this->assertSame('/registers/5/api', (new ScriptManifestLoader())->appRoute(appId: 'openregister', pathInfo: '/index.php/apps/openregister/registers/5/api'));
+		$this->assertNull((new ScriptManifestLoader())->appRoute(appId: 'openregister', pathInfo: '/apps/openregisterx/schemas'));
+		$this->assertNull((new ScriptManifestLoader())->appRoute(appId: 'openregister', pathInfo: '/apps/files/'));
 
-		$this->assertSame('#^/objects/[^/]+/[^/]+$#', ScriptManifestLoader::routePattern(route: '/objects/:register/:schema'));
-		$this->assertSame('#^/a\\.b$#', ScriptManifestLoader::routePattern(route: '/a.b'));
+		$this->assertSame('#^/objects/[^/]+/[^/]+$#', (new ScriptManifestLoader())->routePattern(route: '/objects/:register/:schema'));
+		$this->assertSame('#^/a\\.b$#', (new ScriptManifestLoader())->routePattern(route: '/a.b'));
 	}//end testAppRouteAndRoutePattern()
 
 }//end class

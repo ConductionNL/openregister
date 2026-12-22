@@ -611,7 +611,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 			return [];
 		}
 
-		$access = GitHubReadAccess::of(credentialId: $credentialId, identity: BrokerIdentity::of(appId: $appId, actingUserId: $actingUserId));
+		$access = new GitHubReadAccess(credentialId: $credentialId, identity: BrokerIdentity::of(appId: $appId, actingUserId: $actingUserId));
 
 		return $this->discovery->cards(topic: $topic, access: $access);
 	}//end discover()
@@ -637,7 +637,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 
 		$read = $this->discovery->read(
 			path: $this->discovery->searchPath(topic: $topic, term: trim($term)),
-			access: GitHubReadAccess::of(credentialId: $credentialId, identity: $identity)
+			access: new GitHubReadAccess(credentialId: $credentialId, identity: ($identity ?? BrokerIdentity::of()))
 		);
 
 		return $this->discovery->searchAnswer(topic: $topic, read: $read);
@@ -752,7 +752,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 			throw new RuntimeException('Fetching a bundle needs a repo and a path.');
 		}
 
-		$access = GitHubReadAccess::of(credentialId: $request->credentialId, identity: $request->identity());
+		$access = new GitHubReadAccess(credentialId: $request->credentialId, identity: $request->identity());
 		try {
 			$body = $this->discovery->get(path: $request->contentsPath(), access: $access);
 		} catch (Throwable $e) {

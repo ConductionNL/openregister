@@ -156,6 +156,11 @@ class AggregateReportPeriodsTest extends TestCase {
 		$this->assertSame(['absolute' => null, 'percentage' => null], AggregateReportPeriods::change(current: 5, previous: null));
 	}//end testChangeIsTheDifferenceAndItsPercentage()
 
+	/**
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#scenario-month-over-month-trend
+	 *
+	 * @return void
+	 */
 	public function testTrendCarriesThePreviousBucketAndTheChange(): void {
 		$rows = AggregateReportPeriods::withTrend(
 			rows: [['m' => '2026-01', 'count' => 10], ['m' => '2026-02', 'count' => 15], ['m' => '2026-03', 'count' => 12]],

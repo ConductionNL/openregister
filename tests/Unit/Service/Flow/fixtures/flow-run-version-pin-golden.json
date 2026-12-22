@@ -29,15 +29,6 @@
         },
         "calls": [
             {
-                "container.get": "OCA\\OpenRegister\\Db\\FlowVersionMapperInterface"
-            },
-            {
-                "log.error": "[FlowRunVersionPin] Could not resolve the version mapper for flow \"flow-1\"; the dispatch is refused rather than run unpinned.",
-                "context": {
-                    "flow": "flow-1"
-                }
-            },
-            {
                 "container.get": "OCA\\OpenRegister\\Db\\FlowMapperInterface"
             },
             {
@@ -118,12 +109,6 @@
             "version": null
         },
         "calls": [
-            {
-                "container.get": "OCA\\OpenRegister\\Db\\FlowVersionMapperInterface"
-            },
-            {
-                "versions.findPublished": "flow-1"
-            },
             {
                 "container.get": "OCA\\OpenRegister\\Db\\FlowMapperInterface"
             },
@@ -647,16 +632,10 @@
         },
         "calls": [
             {
-                "container.get": "OCA\\OpenRegister\\Db\\FlowVersionMapperInterface"
+                "container.get": "OCA\\OpenRegister\\Db\\FlowMapperInterface"
             },
             {
-                "versions.findPublished": "flow-1"
-            },
-            {
-                "container.get": "OCA\\OpenRegister\\Service\\Flow\\FlowDefinitionPin"
-            },
-            {
-                "definitions.graphFor": "hash-3"
+                "flows.findByUuid": "flow-1"
             },
             {
                 "container.get": "OCA\\OpenRegister\\Db\\FlowMapperInterface"
@@ -705,12 +684,6 @@
             "message": "This flow is not runnable: nodes \"b\", \"\" have no outgoing edge and does not end the flow, so a run would stop there and still be reported as completed. Connect them, give them a terminal step type, or mark them \"exit\": true if stopping there is deliberate."
         },
         "calls": [
-            {
-                "container.get": "OCA\\OpenRegister\\Db\\FlowVersionMapperInterface"
-            },
-            {
-                "versions.findPublished": "flow-1"
-            },
             {
                 "container.get": "OCA\\OpenRegister\\Db\\FlowMapperInterface"
             },
@@ -763,12 +736,6 @@
             "version": null
         },
         "calls": [
-            {
-                "container.get": "OCA\\OpenRegister\\Db\\FlowVersionMapperInterface"
-            },
-            {
-                "versions.findPublished": "flow-1"
-            },
             {
                 "container.get": "OCA\\OpenRegister\\Db\\FlowMapperInterface"
             },

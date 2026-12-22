@@ -127,6 +127,31 @@ class OAuth2ReauthorisationTest extends TestCase {
 		$service->complete(claims: array_merge($this->claims(), ['h' => 'https://another.example']), grant: new OAuth2CodeGrant(code: 'AUTH_CODE_HERE', verifier: 'VERIFIER_HERE', redirectUri: 'https://home.example/apps/openregister/oauth2/callback'));
 	}
 
+	/**
+	 * A re-authorisation that would re-point the credential is refused and stores no token set.
+	 *
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-re-authorised-credential-returns-to-active-in-place
+	 */
+	public function testARefusedRepointStoresNoTokenSet(): void {
+		$grant = new OAuth2CodeGrant(code: 'AUTH_CODE_HERE', verifier: 'VERIFIER_HERE', redirectUri: 'https://home.example/apps/openregister/oauth2/callback');
+		$attempts = [
+			'provider' => [$this->makeService(existing: array_merge($this->existingCredential(), ['provider' => 'x'])), $this->claims()],
+			'pinned host' => [$this->makeService(existing: $this->existingCredential()), array_merge($this->claims(), ['h' => 'https://another.example'])],
+		];
+
+		foreach ($attempts as $what => [$service, $claims]) {
+			try {
+				$service->complete(claims: $claims, grant: $grant);
+				$this->fail('re-pointing the ' . $what . ' must be refused');
+			} catch (RuntimeException $refused) {
+				$this->assertStringContainsString($what, $refused->getMessage());
+			}
+		}
+
+		$this->assertSame([], $this->persists, 'a refused re-authorisation must leave the stored token set alone');
+		$this->assertSame(0, $this->mints);
+	}
+
 	public function testReauthorisingACredentialThatIsGoneIsRefused(): void {
 		$service = $this->makeService(existing: null);
 

@@ -226,7 +226,7 @@ class SystemOperationReadScopeTest extends TestCase {
 		$qb->expects($this->never())->method('andWhere');
 		$handler = $this->webRbacHandler();
 
-		SystemOperationContext::run(
+		(new SystemOperationContext())->run(
 			fn () => $handler->applyRbacFilters((new RbacFilterCall(qb: $qb, schema: $this->staffOnlySchema()))->forAction('read'))
 		);
 	}//end testAUserlessReadInsideTheSystemScopeIsNotFiltered()
@@ -237,7 +237,7 @@ class SystemOperationReadScopeTest extends TestCase {
 	public function testTheSqlPathAgreesInsideTheSystemScope(): void {
 		$handler = $this->webRbacHandler();
 
-		$inside = SystemOperationContext::run(
+		$inside = (new SystemOperationContext())->run(
 			fn (): array => $handler->buildRbacConditionsSql((new RbacAccessCall(schema: $this->staffOnlySchema()))->forAction('read'))
 		);
 		$outside = $handler->buildRbacConditionsSql((new RbacAccessCall(schema: $this->staffOnlySchema()))->forAction('read'));
@@ -265,7 +265,7 @@ class SystemOperationReadScopeTest extends TestCase {
 		$qb->expects($this->atLeastOnce())->method('andWhere');
 		$handler = $this->webRbacHandler(withUser: true);
 
-		SystemOperationContext::run(
+		(new SystemOperationContext())->run(
 			fn () => $handler->applyRbacFilters((new RbacFilterCall(qb: $qb, schema: $this->staffOnlySchema()))->forAction('read'))
 		);
 	}//end testALoggedInUserInsideTheScopeIsStillFiltered()
@@ -278,8 +278,8 @@ class SystemOperationReadScopeTest extends TestCase {
 		$qb->expects($this->atLeastOnce())->method('andWhere');
 		$handler = $this->webRbacHandler();
 
-		SystemOperationContext::run(
-			fn () => AnonymousEvaluationContext::run(
+		(new SystemOperationContext())->run(
+			fn () => (new AnonymousEvaluationContext())->run(
 				fn () => $handler->applyRbacFilters((new RbacFilterCall(qb: $qb, schema: $this->staffOnlySchema()))->forAction('read'))
 			)
 		);
@@ -291,10 +291,10 @@ class SystemOperationReadScopeTest extends TestCase {
 	public function testTheOrganisationScopeFollowsTheSameRule(): void {
 		$handler = $this->webOrganizationHandler();
 
-		$inside = SystemOperationContext::run(fn (): array => $handler->resolveOrganizationScope());
+		$inside = (new SystemOperationContext())->run(fn (): array => $handler->resolveOrganizationScope());
 		$outside = $handler->resolveOrganizationScope();
-		$anonymous = SystemOperationContext::run(
-			fn (): array => AnonymousEvaluationContext::run(fn (): array => $handler->resolveOrganizationScope())
+		$anonymous = (new SystemOperationContext())->run(
+			fn (): array => (new AnonymousEvaluationContext())->run(fn (): array => $handler->resolveOrganizationScope())
 		);
 
 		$this->assertSame(MagicOrganizationHandler::SCOPE_ALL, $inside['mode']);

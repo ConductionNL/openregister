@@ -158,7 +158,7 @@ class HandoffService implements HandoffServiceInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance would split it.
 	 */
 	private function loadSource(HandoffSourceRef $ref): ObjectEntity {
-		$source = WriteCause::asLookup(fn () => $this->objects->objectService->find(
+		$source = (new WriteCause())->asLookup(fn () => $this->objects->objectService->find(
 			id: $ref->id,
 			options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema)
 		));
@@ -335,13 +335,13 @@ class HandoffService implements HandoffServiceInterface {
 	 *                                the entry does not name the app, or a rule does not admit it.
 	 * @throws HandoffException       For not-declared / provider-unavailable.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AppPrincipalContext and OrganisationContext are request-wide static scopes by design.
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppPrincipalContext is a request-wide static scope by design.
 	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-an-unattended-handoff-runs-as-the-app-that-declared-it
 	 */
 	#[\Override]
 	public function executeAsApp(string $appId, string $register, string $schema, string $id, string $handoffId): array {
-		if (AppPrincipalContext::current() !== $appId || OrganisationContext::current() === null) {
+		if (AppPrincipalContext::current() !== $appId || (new OrganisationContext())->current() === null) {
 			throw new NotAuthorizedException(
 				message: sprintf('An unattended handoff must run inside ObjectService::runForOrganisationAsApp() as app "%s".', $appId)
 			);
@@ -756,13 +756,11 @@ class HandoffService implements HandoffServiceInterface {
 	 * @param HandoffQueueEntry $entry The parked entry.
 	 *
 	 * @return string `skipped` (still no provider, or inside a system-operation scope), `drained` or `failed`.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::isActive is a process-scoped flag with no instance to inject.
 	 */
 	private function drainOutcome(HandoffQueueEntry $entry): string {
 		// Inside a system-operation scope every permission check passes, so the
 		// requester's own rights could not be re-evaluated: leave it parked.
-		if (SystemOperationContext::isActive() === true) {
+		if ((new SystemOperationContext())->isActive() === true) {
 			return 'skipped';
 		}
 

@@ -219,6 +219,9 @@ class EntryMentionServiceTest extends TestCase {
 		$this->assertSame([], $this->service->parse('   '));
 	}
 
+	/**
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-mention-subscribes-the-mentioned-principal-req-ter-005
+	 */
 	public function testTheJuristIsPulledInAndStaysIn(): void {
 		$this->signIn();
 		$this->everybodyExists();
@@ -270,6 +273,9 @@ class EntryMentionServiceTest extends TestCase {
 		$this->service->apply($this->written('Graag jouw blik hierop @jurist'));
 	}
 
+	/**
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-mention-subscribes-the-mentioned-principal-req-ter-005
+	 */
 	public function testAMentionCannotGrantAccess(): void {
 		$this->signIn();
 		$this->everybodyExists();

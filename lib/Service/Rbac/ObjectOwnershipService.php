@@ -169,21 +169,19 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * hand a record to somebody who never asked for it, and a way for a caller to
 	 * put its own name on a record it may not edit.
 	 *
-	 * @param OwnedRecord $record  The record, its register and schema.
-	 * @param bool        $cascade Whether the change carries to the record's children.
+	 * @param OwnedRecord $record The record, its register and schema.
+	 * @param ClaimReach  $reach  The record alone, or the record and its owned children.
 	 *
 	 * @throws NotAuthorizedException When nobody is signed in, or the rules refuse this caller the edit.
 	 *
 	 * @return array The outcome, as {@see transfer()} describes it.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The cascade is a property of the
-	 * request, not a second behaviour: one record or its family, same transfer.
-	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	#[\Override]
-	public function claim(OwnedRecord $record, bool $cascade = false): array {
-		$actor = $this->callerUid();
+	public function claim(OwnedRecord $record, ClaimReach $reach = ClaimReach::Record): array {
+		$cascade = $reach->cascades();
+		$actor   = $this->callerUid();
 		if ($actor === null) {
 			throw new NotAuthorizedException(message: 'Sign in to take ownership of a record');
 		}
@@ -353,7 +351,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 */
 	#[\Override]
 	public function releaseToSystem(OwnedRecord $record): array {
-		if (SystemOperationContext::isActive() === false) {
+		if ((new SystemOperationContext())->isActive() === false) {
 			throw new NotAuthorizedException(message: 'Only a system operation can hand a record to the system');
 		}
 
@@ -966,13 +964,11 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @throws NotAuthorizedException When they do not.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::isActive is the static scope check every system guard reads.
 	 */
 	private function requireAdmin(): void {
 		// A trusted system operation (an install, a repair, an example set's
 		// seeding) has no session user and acts for the application itself.
-		if (SystemOperationContext::isActive() === true) {
+		if ((new SystemOperationContext())->isActive() === true) {
 			return;
 		}
 
@@ -1001,7 +997,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
 	 */
 	private function requireAssignRight(OwnedRecord $record, bool $cascade): void {
-		if (SystemOperationContext::isActive() === true
+		if ((new SystemOperationContext())->isActive() === true
 			|| $this->callerIsAdministrator() === true
 		) {
 			return;

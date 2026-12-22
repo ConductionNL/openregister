@@ -782,6 +782,9 @@ class ExternalIntegrationRouterTest extends TestCase {
 		return $this->routerOn($this->objectService($sources), new ExplodingCallService());
 	}//end buildMockRouter()
 
+	/**
+	 * @spec openspec/specs/integration-registry/spec.md#scenario-a-mock-flagged-source-returns-the-canned-body-without-a-real-call
+	 */
 	public function testCallReturnsCannedMockBodyWithoutRealCall(): void {
 		// A source flagged mock returns its canned mockResponse shaped exactly
 		// like the real KvK upstream — and the ExplodingCallService proves no
@@ -839,6 +842,9 @@ class ExternalIntegrationRouterTest extends TestCase {
 		$this->assertSame('fixed-cid', $result['meta']['correlationId']);
 	}//end testCallWithMetaHonoursMockMetaOverride()
 
+	/**
+	 * @spec openspec/specs/integration-registry/spec.md#scenario-a-non-mock-source-still-uses-the-real-call-path-unchanged
+	 */
 	public function testNonMockSourceStillUsesTheRealCallPath(): void {
 		// A source WITHOUT the mock flag must still hit the real CallService
 		// path unchanged (here the FakeCallService returns a normal CallLog).

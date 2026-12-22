@@ -20,18 +20,14 @@
 
 namespace OCA\OpenRegister\Search\Controller;
 
-use DateTime;
-use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Search\Service\ActivityWindow;
 use OCA\OpenRegister\Search\Service\DashboardScope;
-use OCA\OpenRegister\Search\Service\DashboardService;
 use OCA\OpenRegister\Search\Controller\Support\DashboardControllerServices;
 use OCA\OpenRegister\Search\Controller\Support\DashboardPanelRequest;
 use OCA\OpenRegister\Search\Controller\Support\DashboardQuery;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -66,23 +62,8 @@ use OCP\IRequest;
 class DashboardController extends Controller {
 
 	/**
-	 * The dashboard service instance
-	 *
-	 * Handles business logic for dashboard data retrieval and aggregation.
-	 *
-	 * @var DashboardService Dashboard service instance
-	 */
-	private readonly DashboardService $dashboardService;
-
-	/**
-	 * Session user, group manager (admin checks) and logger.
-	 *
-	 * @var ControllerSession
-	 */
-	private readonly ControllerSession $session;
-
-	/**
-	 * The controller's collaborators, kept for the shell reads the page carries.
+	 * The controller's collaborators: the dashboard service, the session (user, group manager, logger)
+	 * and the shell reads the page carries.
 	 *
 	 * @var DashboardControllerServices
 	 */
@@ -97,9 +78,7 @@ class DashboardController extends Controller {
 	public function __construct(IRequest $request, DashboardControllerServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
-		$this->dashboardService = $services->dashboardService;
-		$this->session          = $services->session;
-		$this->services         = $services;
+		$this->services = $services;
 	}//end __construct()
 
 	/**
@@ -114,7 +93,7 @@ class DashboardController extends Controller {
 	 * @return bool True if a user is signed in and belongs to the admin group.
 	 */
 	private function isCurrentUserAdmin(): bool {
-		return $this->session->isAdmin();
+		return $this->services->session->isAdmin();
 	}//end isCurrentUserAdmin()
 
 	/**
@@ -143,7 +122,7 @@ class DashboardController extends Controller {
 				templateName: 'error',
 				params: ['errors' => [['error' => $e->getMessage(), 'hint' => '']]],
 				renderAs: TemplateResponse::RENDER_AS_ERROR,
-				status: Http::STATUS_INTERNAL_SERVER_ERROR
+				status: 500
 			);
 		}//end try
 	}//end page()
@@ -346,13 +325,13 @@ class DashboardController extends Controller {
 		// `_totals=1`: only the System Totals and Orphaned Items entries,
 		// for views that show the totals and not every register's entry.
 		if (self::isTotalsOnly(value: (string) ($params['_totals'] ?? '')) === true) {
-			return $this->dashboardService->getDashboardTotals(registerId: $registerId, schemaId: $schemaId);
+			return $this->services->dashboardService->getDashboardTotals(registerId: $registerId, schemaId: $schemaId);
 		}
 
 		// `_schemas=stats`: each schema as its id and statistics only; the
 		// caller joins them with the schema list it reads anyway.
 		$statsOnly = self::isSchemaStatsOnly(value: (string) ($params['_schemas'] ?? ''));
-		return $this->dashboardService->getRegistersWithSchemas(registerId: $registerId, schemaId: $schemaId, schemaStatsOnly: $statsOnly);
+		return $this->services->dashboardService->getRegistersWithSchemas(registerId: $registerId, schemaId: $schemaId, schemaStatsOnly: $statsOnly);
 	}//end dashboardRegisters()
 
 	/**
@@ -414,14 +393,14 @@ class DashboardController extends Controller {
 		try {
 			// Calculate sizes and statistics using dashboard service.
 			// Service handles aggregation of object and log sizes.
-			$result = $this->dashboardService->sizes()->calculate(registerId: $registerId, schemaId: $schemaId);
+			$result = $this->services->dashboardService->sizes()->calculate(registerId: $registerId, schemaId: $schemaId);
 
 			// Return successful response with calculation results.
 			return new JSONResponse(data: $result);
 		} catch (\Exception $e) {
 			$missing = self::missingEntity(error: $e);
 			if ($missing !== null) {
-				return new JSONResponse(data: ['error' => $missing], statusCode: Http::STATUS_NOT_FOUND);
+				return new JSONResponse(data: ['error' => $missing], statusCode: 404);
 			}
 
 			return self::calculationFailure(error: $e);
@@ -469,7 +448,7 @@ class DashboardController extends Controller {
 			data: [
 				'status' => 'error',
 				'message' => $error->getMessage(),
-				'timestamp' => (new DateTime('now'))->format('c'),
+				'timestamp' => date('c'),
 			],
 			statusCode: 500
 		);
@@ -507,11 +486,8 @@ class DashboardController extends Controller {
 	 */
 	private function auditActionChart(DashboardPanelRequest $request): JSONResponse {
 		return $this->adminRead(
-			read: fn (): array => $this->dashboardService->auditReads()->getAuditTrailActionChartData(
-				period: $request->window->scope->during(
-					from: self::dateOrNull(value: $request->from),
-					till: self::dateOrNull(value: $request->till)
-				)
+			read: fn (): array => $this->services->dashboardService->auditReads()->getAuditTrailActionChartData(
+				period: $request->period()
 			)
 		);
 	}//end auditActionChart()
@@ -540,7 +516,7 @@ class DashboardController extends Controller {
 		}
 
 		try {
-			$data = $this->dashboardService->getObjectsByRegisterChartData(registerId: $registerId, schemaId: $schemaId);
+			$data = $this->services->dashboardService->getObjectsByRegisterChartData(registerId: $registerId, schemaId: $schemaId);
 			return new JSONResponse(data: $data);
 		} catch (\Exception $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
@@ -571,7 +547,7 @@ class DashboardController extends Controller {
 		}
 
 		try {
-			$data = $this->dashboardService->getObjectsBySchemaChartData(registerId: $registerId, schemaId: $schemaId);
+			$data = $this->services->dashboardService->getObjectsBySchemaChartData(registerId: $registerId, schemaId: $schemaId);
 			return new JSONResponse(data: $data);
 		} catch (\Exception $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
@@ -604,7 +580,7 @@ class DashboardController extends Controller {
 		}
 
 		try {
-			$data = $this->dashboardService->getObjectsBySizeChartData(registerId: $registerId, schemaId: $schemaId);
+			$data = $this->services->dashboardService->getObjectsBySizeChartData(registerId: $registerId, schemaId: $schemaId);
 			return new JSONResponse(data: $data);
 		} catch (\Exception $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
@@ -646,7 +622,7 @@ class DashboardController extends Controller {
 	 */
 	private function auditStatistics(DashboardScope $scope, ?int $hours): JSONResponse {
 		return $this->adminRead(
-			read: fn (): array => $this->dashboardService->auditReads()->getAuditTrailStatistics(scope: $scope, hours: $hours)
+			read: fn (): array => $this->services->dashboardService->auditReads()->getAuditTrailStatistics(scope: $scope, hours: $hours)
 		);
 	}//end auditStatistics()
 
@@ -684,7 +660,7 @@ class DashboardController extends Controller {
 	 */
 	private function auditDistribution(DashboardScope $scope, ?int $hours): JSONResponse {
 		return $this->adminRead(
-			read: fn (): array => $this->dashboardService->auditReads()->getAuditTrailActionDistribution(scope: $scope, hours: $hours)
+			read: fn (): array => $this->services->dashboardService->auditReads()->getAuditTrailActionDistribution(scope: $scope, hours: $hours)
 		);
 	}//end auditDistribution()
 
@@ -755,7 +731,7 @@ class DashboardController extends Controller {
 
 		// The two object charts count the same tables: count each once.
 		return new JSONResponse(
-			data: $this->dashboardService->countingPairsOnce(
+			data: $this->services->dashboardService->countingPairsOnce(
 				work: fn (): array => self::answersOf(reads: $reads)
 			)
 		);
@@ -866,7 +842,7 @@ class DashboardController extends Controller {
 		}
 
 		try {
-			$data = $this->dashboardService->auditReads()->getMostActiveObjects(window: $window);
+			$data = $this->services->dashboardService->auditReads()->getMostActiveObjects(window: $window);
 			return new JSONResponse(data: $data);
 		} catch (\Exception $e) {
 			return $this->mostActiveFailure(window: $window, error: $e);
@@ -901,7 +877,7 @@ class DashboardController extends Controller {
 	 * @return void
 	 */
 	private function logMostActiveFailure(ActivityWindow $window, \Exception $error): void {
-		$this->session->logger->error(
+		$this->services->session->logger->error(
 			message: '[DashboardController] Error retrieving most active objects: ' . $error->getMessage(),
 			context: [
 				'file' => __FILE__,
@@ -944,21 +920,4 @@ class DashboardController extends Controller {
 	private function query(): DashboardQuery {
 		return new DashboardQuery(request: $this->request);
 	}//end query()
-
-	/**
-	 * A date from a query parameter, or null when there is none.
-	 *
-	 * @param string|null $value The Y-m-d parameter.
-	 *
-	 * @return DateTime|null
-	 *
-	 * @throws \Exception When the value is not a date.
-	 */
-	private static function dateOrNull(?string $value): ?DateTime {
-		if ($value === null) {
-			return null;
-		}
-
-		return new DateTime($value);
-	}//end dateOrNull()
 }//end class

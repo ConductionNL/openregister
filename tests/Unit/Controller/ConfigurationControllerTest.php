@@ -245,6 +245,9 @@ class ConfigurationControllerTest extends TestCase {
 		$this->assertEquals(200, $result->getStatus());
 	}
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-list-repository-branches
+	 */
 	public function testGetGitHubBranchesMissingParams(): void {
 		$this->request->method('getParams')->willReturn([]);
 
@@ -253,6 +256,9 @@ class ConfigurationControllerTest extends TestCase {
 		$this->assertEquals(400, $result->getStatus());
 	}
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-list-repository-branches
+	 */
 	public function testGetGitHubBranchesSuccess(): void {
 		$this->request->method('getParams')->willReturn([
 			'owner' => 'org',
@@ -1079,4 +1085,25 @@ class ConfigurationControllerTest extends TestCase {
 		$this->assertEquals(403, $controller->getGitLabConfigurations()->getStatus());
 	}
 
+	/**
+	 * A GitHub discover passes the search term to the GitHub handler and answers its results.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-discover-configurations-on-github
+	 *
+	 * @return void
+	 */
+	public function testDiscoverOnGitHubSearchesTheTermAndAnswersTheResults(): void {
+		$this->request->method('getParams')->willReturn(['source' => 'github', '_search' => 'woo']);
+		$results = ['results' => [['repository' => 'org/woo-config', 'path' => 'openregister.json']], 'total_count' => 1];
+		$this->githubHandler->expects($this->once())
+			->method('searchConfigurations')
+			->with($this->callback(static fn ($search): bool => $search === 'woo'))
+			->willReturn($results);
+
+		$response = $this->controller->discover();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(1, $response->getData()['total_count']);
+		$this->assertSame('org/woo-config', $response->getData()['results'][0]['repository']);
+	}
 }

@@ -21,6 +21,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Audit\HistoryEntryRedactor;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
+use OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryServices;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Service\Audit\ReadEventVisibility;
@@ -37,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryServices
+ * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose
  * @uses \OCA\OpenRegister\Service\Audit\ReadableObject
  * @uses \OCA\OpenRegister\Db\AuditTrail
  */
@@ -94,8 +96,7 @@ final class ObjectHistoryAfterAMoveTest extends TestCase {
 
 		$history = new ObjectHistoryForReaders(
 			$access,
-			new ObjectHistoryServices($this->createMock(AuditTrailMapper::class), $redactor, $registers),
-			$this->createMock(PurposeGuard::class),
+			new ObjectHistoryServices($this->createMock(AuditTrailMapper::class), $redactor, new ObjectHistoryPurpose($registers, $this->createMock(PurposeGuard::class))),
 			$this->createMock(ReadEventVisibility::class)
 		);
 
@@ -135,9 +136,8 @@ final class ObjectHistoryAfterAMoveTest extends TestCase {
 			new ObjectHistoryServices(
 				$audit,
 				$redactor,
-				$registers
+				new ObjectHistoryPurpose($registers, $this->createMock(PurposeGuard::class))
 			),
-			$this->createMock(PurposeGuard::class),
 			$this->createMock(ReadEventVisibility::class)
 		);
 	}//end history()

@@ -25,12 +25,8 @@ namespace OCA\OpenRegister\Service\File;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Exception\FileActionRefusedException;
-use OCP\App\IAppManager;
 use OCP\Files\File;
 use OCP\IUser;
-use OCP\IUserSession;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
 
@@ -51,34 +47,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
  */
 class FileVersioningHandler {
 	/**
-	 * App manager to check if files_versions is enabled.
-	 *
-	 * @var IAppManager
-	 */
-	private readonly IAppManager $appManager;
-
-	/**
-	 * App container the Files_Versions manager is resolved from.
-	 *
-	 * @var ContainerInterface
-	 */
-	private readonly ContainerInterface $container;
-
-	/**
-	 * User session for current user context.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * Logger for logging operations.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
 	 * Constructor for FileVersioningHandler.
 	 *
 	 * @param FileVersionsPlatform $platform    The root folder, the app manager and the container the versions manager is resolved from.
@@ -87,13 +55,9 @@ class FileVersioningHandler {
 	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function __construct(
-		FileVersionsPlatform $platform,
-		FileSession $session,
+		private readonly FileVersionsPlatform $platform,
+		private readonly FileSession $session,
 	) {
-		$this->userSession = $session->userSession;
-		$this->logger = $session->logger;
-		$this->appManager = $platform->appManager;
-		$this->container = $platform->container;
 	}//end __construct()
 
 	/**
@@ -105,7 +69,7 @@ class FileVersioningHandler {
 	 */
 	private function documentRoot(): string {
 		try {
-			return $this->container->get(DocumentStoreInterface::class)->root();
+			return $this->platform->container->get(DocumentStoreInterface::class)->root();
 		} catch (\Throwable $e) {
 			return DocumentStoreInterface::DEFAULT_ROOT;
 		}
@@ -119,7 +83,7 @@ class FileVersioningHandler {
 	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function isVersioningEnabled(): bool {
-		return $this->appManager->isEnabledForUser('files_versions');
+		return $this->platform->appManager->isEnabledForUser('files_versions');
 	}//end isVersioningEnabled()
 
 	/**
@@ -180,7 +144,7 @@ class FileVersioningHandler {
 	 * @return array{versions: array, warning: string}
 	 */
 	private function disabledListing(): array {
-		$this->logger->info(
+		$this->session->logger->info(
 			message: '[FileVersioningHandler] files_versions app is not enabled',
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
@@ -196,7 +160,7 @@ class FileVersioningHandler {
 	 * @return array{versions: array, warning: string}
 	 */
 	private function failedListing(Exception $e): array {
-		$this->logger->warning(
+		$this->session->logger->warning(
 			message: '[FileVersioningHandler] Failed to list versions: ' . $e->getMessage(),
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
@@ -213,7 +177,7 @@ class FileVersioningHandler {
 	 * @return void
 	 */
 	private function logRestored(File $file, string $versionId): void {
-		$this->logger->info(
+		$this->session->logger->info(
 			message: "[FileVersioningHandler] Restored version {$versionId} for file {$file->getName()}",
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
@@ -227,7 +191,7 @@ class FileVersioningHandler {
 	 * @return void
 	 */
 	private function logRestoreFailure(Exception $e): void {
-		$this->logger->error(
+		$this->session->logger->error(
 			message: '[FileVersioningHandler] Failed to restore version: ' . $e->getMessage(),
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
@@ -413,7 +377,7 @@ class FileVersioningHandler {
 			return null;
 		}
 
-		$versionManager = $this->container->get('OCA\Files_Versions\Versions\IVersionManager');
+		$versionManager = $this->platform->container->get('OCA\Files_Versions\Versions\IVersionManager');
 		$user = $this->versionUser(file: $file);
 		if ($versionManager === null || $user === null) {
 			return null;
@@ -435,7 +399,7 @@ class FileVersioningHandler {
 		try {
 			$path = (string)$file->getPath();
 		} catch (Exception $e) {
-			return $this->userSession->getUser();
+			return $this->session->userSession->getUser();
 		}
 
 		// An object's file is owned by the openregister account and sits in
@@ -443,13 +407,13 @@ class FileVersioningHandler {
 		// passed the object rule, so the versions are read as that account.
 		if (preg_match('#^/' . DocumentStoreInterface::ACCOUNT . '/files/' . preg_quote($this->documentRoot(), '#') . '/#', $path) === 1) {
 			try {
-				return $this->container->get(FileAccountInterface::class)->getUser();
+				return $this->platform->container->get(FileAccountInterface::class)->getUser();
 			} catch (\Throwable $e) {
 				return null;
 			}
 		}
 
-		return $this->userSession->getUser();
+		return $this->session->userSession->getUser();
 	}//end versionUser()
 
 	/**
@@ -460,7 +424,7 @@ class FileVersioningHandler {
 	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	private function getCurrentUserId(): string {
-		$user = $this->userSession->getUser();
+		$user = $this->session->userSession->getUser();
 		if ($user !== null) {
 			return $user->getUID();
 		}

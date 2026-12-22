@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Notification\FlowSubjectRenderer
  * @uses \OCA\OpenRegister\Notification\SubjectRenderer
  * @uses \OCA\OpenRegister\Notification\SubjectRenderers
+ * @uses \OCA\OpenRegister\Notification\SubjectRendererList
  * @uses \OCA\OpenRegister\Notification\DisplayNames
  * @uses \OCA\OpenRegister\Notification\ArchivalSubjectRenderer
  * @uses \OCA\OpenRegister\Notification\ReportSubjectRenderer

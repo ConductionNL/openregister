@@ -33,8 +33,8 @@ use OCA\OpenRegister\Service\Flow\FlowNextHint;
 /**
  * The shape refusals of one declared action.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression::isValid() and ObjectActionElevation::refusals()
- *   are stateless readers; the save path and the read path must reach the same answer.
+ * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionElevation::refusals() is a stateless reader; the save path
+ *   and the read path must reach the same answer.
  *
  * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
  */
@@ -217,7 +217,7 @@ final class ObjectActionShape {
 			$refusals[] = sprintf('Action "%s": "inputs" must be a JSON Schema of type "object".', $action->key);
 		}
 
-		if (array_key_exists('when', $definition) === true && FlowExpression::isValid(logic: $definition['when']) === false) {
+		if (array_key_exists('when', $definition) === true && (new FlowExpression())->isValid(logic: $definition['when']) === false) {
 			$refusals[] = sprintf('Action "%s": "when" is not valid JSONLogic.', $action->key);
 		}
 

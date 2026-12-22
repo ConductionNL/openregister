@@ -233,6 +233,7 @@ class ProcessingLogMapperWritesAndCountsTest extends TestCase {
 		$log = $this->log();
 		$this->assertStringContainsString('delete(openregister_processing_log', $log);
 		$this->assertStringContainsString('expr.lt(created', $log);
+		$this->assertStringNotContainsString('subject', $log, 'the prune is the same for every subject, an erased one included');
 		$this->assertStringContainsString('executeStatement()', $log);
 	}//end testDeleteCreatedBeforeUsesAStrictCutoff()
 

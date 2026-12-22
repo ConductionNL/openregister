@@ -165,6 +165,11 @@ class AppWebhookEventsTest extends TestCase {
 		];
 	}
 
+	/**
+	 * Every refused declaration subscribes nothing; the openregister-namespace rows are a built-in event an app may not shadow.
+	 *
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#scenario-a-built-in-event-cannot-be-shadowed
+	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('refusedDeclarations')]
 	public function testARefusedDeclarationSubscribesNothing(string $event, string $payload): void {
 		$dispatcher = $this->createMock(IEventDispatcher::class);
@@ -253,4 +258,19 @@ class AppWebhookEventsTest extends TestCase {
 		$this->assertSame(ThingSignedEvent::class, $data['events'][count($builtIn)]['class']);
 		$this->assertSame('Thing signed', $data['events'][count($builtIn)]['name']);
 	}
+
+	/**
+	 * The instance accessors read the same per-request registry as the static API.
+	 *
+	 * @return void
+	 */
+	public function testInstanceAccessorsReadTheSameRegistry(): void {
+		$this->declareSigned($this->createMock(IEventDispatcher::class));
+		$events = new AppWebhookEvents();
+
+		$this->assertSame(AppWebhookEvents::catalogue(), $events->entries());
+		$this->assertSame(['event' => 'thing.signed', 'id' => 7], $events->payloadFor(event: new ThingSignedEvent(['event' => 'thing.signed', 'id' => 7])));
+		$this->assertNull($events->payloadFor(event: new ThingArchivedEvent(['id' => 1])));
+
+	}//end testInstanceAccessorsReadTheSameRegistry()
 }

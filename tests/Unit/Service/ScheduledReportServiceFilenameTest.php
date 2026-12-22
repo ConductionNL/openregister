@@ -245,6 +245,9 @@ class ScheduledReportServiceFilenameTest extends TestCase {
 		$this->assertSame($folder, $this->call($this->service(), 'deliveryFolder', ['run' => new ScheduledReportRun($report, $this->owner())]));
 	}//end testTheDeliveryFolderIsTrimmedAndCreatedWhenMissing()
 
+	/**
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#scenario-delivery-folder-path-traversal-is-rejected
+	 */
 	public function testAPathTraversalInTheDeliveryFolderIsRejected(): void {
 		$userFolder = $this->createMock(Folder::class);
 		$userFolder->expects(self::never())->method('newFolder');

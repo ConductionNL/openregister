@@ -108,7 +108,7 @@ class RelatedRowQueryApplier {
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-property-read-rule-holds-on-every-route-that-returns-its-value
 	 */
 	public function refuseUnreadableFilterOrSort(array $query, Schema $schema): void {
-		if (self::readRulesApply(query: $query, schema: $schema) === false) {
+		if ($this->readRulesApply(query: $query, schema: $schema) === false) {
 			return;
 		}
 
@@ -151,9 +151,9 @@ class RelatedRowQueryApplier {
 	 *
 	 * @return bool
 	 */
-	private static function readRulesApply(array $query, Schema $schema): bool {
+	private function readRulesApply(array $query, Schema $schema): bool {
 		return self::rbacOff(value: ($query['_rbac'] ?? true)) === false
-			&& SystemOperationContext::isActive() === false
+			&& (new SystemOperationContext())->isActive() === false
 			&& (new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === true;
 	}//end readRulesApply()
 
@@ -628,7 +628,8 @@ class RelatedRowQueryApplier {
 			// replaces `*PREFIX*` with the instance's (`oc_` by default).
 			table: '*PREFIX*'.$source->tableName,
 			outerAlias: self::OUTER_ALIAS,
-			storage: RelatedRowExistsClause::STORAGE_COLUMNS
+			storage: RelatedRowExistsClause::STORAGE_COLUMNS,
+			textColumns: $source->textColumns()
 		);
 
 		// 🔴 THE ACCESS PREDICATE FOR THE RELATED SCHEMA, NOT THE OUTER ONE.

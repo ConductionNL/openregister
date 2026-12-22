@@ -21,6 +21,7 @@ representative.
 - **WHEN** the item's value is 42
 - **THEN** the `>10` branch runs and the other does not
 - **AND** when the value is 3, the `<=10` branch runs instead
+- @e2e exclude engine routing with no screen of its own; asserted by phpunit:Service\Flow\FlowLogicTest::testASwitchTakesTheBranchWhoseConditionHolds (42 runs the >10 branch only, 3 runs the other)
 
 ### Requirement: An unconditioned edge is the default (REQ-FL-002)
 
@@ -34,6 +35,7 @@ default regardless of declaration order.
 - **WHEN** the condition does not hold
 - **THEN** the unconditioned edge is taken
 - **AND** when it does hold, the conditioned edge is taken instead
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowLogicTest::testAnUnconditionedEdgeIsTheDefault
 
 ### Requirement: A dead-end choice ends the run (REQ-FL-003)
 
@@ -62,12 +64,14 @@ policy.
 - **WHEN** the run reaches it
 - **THEN** the run ends `stopped` with the step's message
 - **AND** no node after the stop runs
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowLogicTest.php::testAStopStepEndsTheRunCleanly (phpunit)
 
 #### Scenario: An error stop fails the run
 
 - **GIVEN** a Stop step configured as an error
 - **WHEN** the run reaches it
 - **THEN** the run ends `failed` with the message as its error
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowLogicTest.php::testAnErrorStopFailsTheRun (phpunit)
 
 ### Requirement: One bad node does not blank the palette (REQ-FL-005)
 

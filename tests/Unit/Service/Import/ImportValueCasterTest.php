@@ -92,6 +92,22 @@ class ImportValueCasterTest extends TestCase {
 	}//end testACellCastsByItsType()
 
 	/**
+	 * A tag cell written as JSON array syntax and one written as plain
+	 * comma-separated values both become the same PHP array on an array property.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-array-value-parsing-from-csv
+	 */
+	public function testAJsonTagCellAndACommaSeparatedTagCellBothBecomeTheSameArray(): void {
+		$caster = new ImportValueCaster();
+		$tags   = ['type' => 'array', 'items' => ['type' => 'string']];
+
+		$this->assertSame(['tag1', 'tag2', 'tag3'], $caster->cast(value: '["tag1", "tag2", "tag3"]', propertyDef: $tags));
+		$this->assertSame(['tag1', 'tag2', 'tag3'], $caster->cast(value: 'tag1, tag2, tag3', propertyDef: $tags));
+	}//end testAJsonTagCellAndACommaSeparatedTagCellBothBecomeTheSameArray()
+
+	/**
 	 * Datetime texts: input and expected result.
 	 *
 	 * @return array<string, array{0: string, 1: string}>

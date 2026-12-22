@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
+use OCA\OpenRegister\Db\FlowRun\FlowRunTerminalPlaceItems;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\IResult;
@@ -88,6 +89,10 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 * it. The event can therefore fire more than once for one run; its
 	 * listeners are idempotent by contract (see the event's docblock).
 	 *
+	 * A terminal run's place items are cut to a bounded sample first
+	 * ({@see FlowRunTerminalPlaceItems}): nothing resumes a finished run, and
+	 * the full lists made one large sync run tens of megabytes.
+	 *
 	 * Dispatched AFTER the row is persisted: a listener that reads the run
 	 * back must see the terminal status it was told about.
 	 *
@@ -103,6 +108,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 			throw new InvalidArgumentException('FlowRunMapper persists FlowRun entities only.');
 		}
 
+		(new FlowRunTerminalPlaceItems())->compact(run: $entity);
 		$updated = parent::update(entity: $entity);
 
 		if ($this->entityEvents !== null && $updated->isTerminal() === true) {

@@ -37,6 +37,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Service\Archival\RecordArchivalReading
  * @uses   \OCA\OpenRegister\Service\Archival\AnnotatedRow
  * @uses   \OCA\OpenRegister\Service\Archival\RetentionEvaluator
+ * @uses   \OCA\OpenRegister\Service\Archival\RetentionClock
  * @uses   \OCA\OpenRegister\Service\Archival\ArchivalDecisionResolver
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalContainment

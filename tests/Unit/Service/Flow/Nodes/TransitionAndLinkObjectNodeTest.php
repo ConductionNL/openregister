@@ -124,6 +124,9 @@ class TransitionAndLinkObjectNodeTest extends TestCase {
 		$this->transition()->execute(new FlowNodeCall(items: [FlowItems::item(json: ['uuid' => 'req-1', 'case' => 'case-9'])], config: ['action' => 'open', 'object' => '{{case}}'], context: []));
 	}//end testATransitionMayMoveAnotherObject()
 
+	/**
+	 * @spec openspec/specs/object-actions/spec.md#scenario-a-hand-over-without-its-target-app-fails-visibly
+	 */
 	public function testAHandOverWithoutItsTargetAppFailsVisibly(): void {
 		$this->handoffs->method('execute')->with('3', '7', 'req-1', 'convert-to-case')
 			->willThrowException(new HandoffException(errorCode: HandoffException::PROVIDER_UNAVAILABLE, message: 'No app implements Case.'));

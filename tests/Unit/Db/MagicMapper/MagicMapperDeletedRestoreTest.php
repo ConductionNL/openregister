@@ -299,6 +299,8 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 	 * One walk answers the page and the total: the total counts every deleted object the walk found, not the page.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-trash-list-reads-its-page-and-its-total-in-one-walk
 	 */
 	public function testThePageAndItsTotalComeFromOneWalk(): void {
 		$mapper = $this->makeMapper();
@@ -468,7 +470,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$this->assertSame(5, $mapper->countDeletedAcrossAllMagicTables(_rbac: false, _multitenancy: false));
 		$this->assertSame(
 			0,
-			\OCA\OpenRegister\Service\OrganisationContext::run(
+			(new \OCA\OpenRegister\Service\OrganisationContext())->run(
 				'org-a',
 				static fn (): int => $mapper->countDeletedAcrossAllMagicTables(_rbac: false, _multitenancy: false)
 			),
@@ -560,6 +562,8 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 	 * The statistics read every table's deleted markers once and count the total and each window from them.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-every-window-in-one-walk
 	 */
 	public function testEveryWindowIsCountedFromOneWalk(): void {
 		$mapper = $this->makeMapper();

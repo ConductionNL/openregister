@@ -41,6 +41,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Audit\HistoryEntryRedactor;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
+use OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryServices;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Service\Audit\PurposeRefusedException;
@@ -158,9 +159,8 @@ trait BuildsReaderHistory {
 			new ObjectHistoryServices(
 				$mapper,
 				new HistoryEntryRedactor($this->readerProperties(groups: $groups), new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()),
-				$registerMapper
+				new ObjectHistoryPurpose($registerMapper, $guard)
 			),
-			$guard,
 			$reads
 		);
 	}//end readerHistory()

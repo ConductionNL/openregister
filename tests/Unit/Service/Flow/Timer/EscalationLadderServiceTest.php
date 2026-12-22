@@ -149,6 +149,10 @@ class EscalationLadderServiceTest extends TestCase {
 		$this->ladder->resolveLadder(timer: $this->timer(ladderSlug: 'nope'));
 	}//end testUnknownLadderIsRefused()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-an-escalation-rule-without-an-sla-is-refused
+	 * @e2e flow-business-timers::an-escalation-rule-without-an-sla-is-refused
+	 */
 	public function testARuleWithoutAnSlaIsRefused(): void {
 		$this->expectException(FlowTimerValidationException::class);
 		$this->expectExceptionMessage('refused without an SLA');
@@ -170,6 +174,9 @@ class EscalationLadderServiceTest extends TestCase {
 		}
 	}//end testOffsetUnitAcceptsCalendarDaysAndRefusesTheRest()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-an-escalation-rule-is-validated-against-its-sla-in-commensurable-units
+	 */
 	public function testAShortWarningOnALongerSlaIsAcceptedAcrossUnits(): void {
 		// SLA 2 calendarDays, preBreach 24 hours: 24h is inside 2 days. The raw
 		// integer comparison (24 > 2) would have refused this.
@@ -180,6 +187,9 @@ class EscalationLadderServiceTest extends TestCase {
 		self::assertSame('2026-09-04 10:00', $this->ladder->rungInstant(rung: $rungs[0], timeline: new RungTimeline(rungs: [], fireAt: $fireAt, firedKeys: [], calendar: $this->calendar))->format('Y-m-d H:i'));
 	}//end testAShortWarningOnALongerSlaIsAcceptedAcrossUnits()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-an-escalation-rule-is-validated-against-its-sla-in-commensurable-units
+	 */
 	public function testALongWarningOnAShorterSlaIsRefusedAcrossUnits(): void {
 		// SLA 48 hours, preBreach 5 businessDays: the raw comparison (5 > 48 is
 		// false) would have ACCEPTED this.
@@ -209,6 +219,25 @@ class EscalationLadderServiceTest extends TestCase {
 		self::assertSame('2026-09-18 12:00', $next->format('Y-m-d H:i'));
 		self::assertNull($this->ladder->nextRungAt(timeline: new RungTimeline(rungs: $rungs, fireAt: $fireAt, firedKeys: array_column($rungs, 'key'), calendar: $this->calendar)));
 	}//end testDueRungsFireEveryPassedRungInLadderOrderOnceEach()
+
+	/**
+	 * A deadline moved two days later after the 7-day rung fired: the 7-day rung
+	 * does not fire again, and the 2-day rung fires on its new date, not the old one.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-7-day-warning-already-sent-is-not-repeated
+	 */
+	public function testAMovedDeadlineDoesNotRepeatAFiredRungAndMovesTheNextOne(): void {
+		$rungs = $this->ladder->resolveLadder(timer: $this->timer())['rungs'];
+		$fired = ['preBreach:14:calendarDays', 'preBreach:7:calendarDays'];
+		$moved = new RungTimeline(rungs: $rungs, fireAt: $this->at('2026-09-22 12:00'), firedKeys: $fired, calendar: $this->calendar);
+
+		// The old 2-day date (18 Sep) has passed, but under the new deadline nothing is due yet.
+		self::assertSame([], $this->ladder->dueRungs(timeline: $moved, now: $this->at('2026-09-18 12:00')));
+
+		$due = $this->ladder->dueRungs(timeline: $moved, now: $this->at('2026-09-20 12:00'));
+		self::assertSame(['preBreach:2:calendarDays'], array_map(static fn (array $entry): string => $entry['rung']['key'], $due));
+		self::assertSame('2026-09-20 12:00', $due[0]['at']->format('Y-m-d H:i'));
+	}//end testAMovedDeadlineDoesNotRepeatAFiredRungAndMovesTheNextOne()
 
 	public function testHandlerResolvesToTheAssigneeUserOrGroup(): void {
 		$rung = $this->ladder->resolveLadder(timer: $this->timer())['rungs'][1];
@@ -264,6 +293,8 @@ class EscalationLadderServiceTest extends TestCase {
 	}//end testSlaBreachedRungFallsAfterTheDeadline()
 	/**
 	 * A postBreach rung falls after the deadline and carries the consequence the case type words (#4166).
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-an-escalation-rule-is-validated-against-its-sla-in-commensurable-units
 	 */
 	public function testAPostBreachRungFallsAfterTheDeadlineAndCarriesItsConsequence(): void {
 		$rungs = $this->ladder->normaliseRules(

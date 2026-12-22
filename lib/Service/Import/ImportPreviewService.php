@@ -465,7 +465,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 
 		// The writes of a run are caused by that run: every audit entry the
 		// commit produces names the import and this run's uuid (REQ-RCN-006).
-		return WriteCause::runAs(
+		return (new WriteCause())->runAs(
 			frame: new CauseFrame(cause: WriteCause::IMPORT, run: $preview->getUuid()),
 			operation: fn (): ImportPreview => $this->applyDecisions(run: $run)
 		);

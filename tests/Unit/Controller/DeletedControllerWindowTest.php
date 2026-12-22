@@ -209,6 +209,13 @@ final class DeletedControllerWindowTest extends TestCase {
 		);
 	}//end window()
 
+	/**
+	 * The trash listing names the destroyable-from date and the days remaining.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-recovery-window-is-published-not-only-computed-req-dwd-001
+	 */
 	public function testTheTrashListingNamesTheDateAndTheDaysRemaining(): void {
 		$this->request->method('getParams')->willReturn([]);
 		$this->objectMapper->method('findDeletedAcrossAllMagicTables')->willReturn([$this->trashed()]);
@@ -326,6 +333,13 @@ final class DeletedControllerWindowTest extends TestCase {
 		self::assertSame(['record', 'delete'], $order);
 	}//end testAfterTheWindowTheObjectIsDestroyedAndTheActIsRecordedFirst()
 
+	/**
+	 * The destruction entry stays readable after the object is gone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-destruction-has-a-declared-scope-req-dwd-003
+	 */
 	public function testTheDestructionRecordIsReadableAfterTheObjectIsGone(): void {
 		$record = new AuditTrail();
 		$record->setAction(DestructionScope::DESTRUCTION_ACTION);

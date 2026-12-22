@@ -60,7 +60,7 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 	 *
 	 * @var array<int, string>
 	 */
-	private const FILTERED_EVENTS = ['object.transitioned', 'object.updated'];
+	private const FILTERED_EVENTS = ['object.transitioned', 'object.updated', 'object.noteAdded'];
 
 	/**
 	 * Finds flows wired to an event.
@@ -103,7 +103,7 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 		$this->resolvers = $execution->resolvers;
 		$this->runner    = $execution->runner;
 		$this->logger    = $execution->logger;
-		$this->filter    = new FlowTriggerFilter();
+		$this->filter    = new FlowTriggerFilter(locator: $execution->resolvers);
 	}//end __construct()
 
 	/**
@@ -254,7 +254,7 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 		// Held until the save's transaction commits: the engine claims
 		// its places outside any transaction, and the subject is only
 		// readable once committed. Outside a save this runs at once.
-		AfterCommitQueue::defer(fn () => $this->runInlineLogged(run: $run, flowId: $flowId, trigger: $trigger));
+		(new AfterCommitQueue())->defer(fn () => $this->runInlineLogged(run: $run, flowId: $flowId, trigger: $trigger));
 		return true;
 
 	}//end queueOne()
@@ -448,8 +448,9 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 	/**
 	 * Whether the flow's published object triggers accept this firing's context.
 	 *
-	 * Only `object.transitioned` and `object.updated` can carry a filter, so
-	 * only they read the published graph. Without a graph reader, or for a
+	 * Only `object.transitioned`, `object.updated` and `object.noteAdded`
+	 * carry an event filter, and `ignoreWritesFrom` matters only for a change
+	 * a flow run wrote, so only those read the published graph. Without a graph reader, or for a
 	 * flow with no published graph, the flow is accepted as before: the run
 	 * service then refuses an unpublished flow on its own terms.
 	 *
@@ -461,14 +462,20 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function acceptedBy(string $flowId, FlowTrigger $trigger): bool {
-		if ($this->published === null || in_array($trigger->event, self::FILTERED_EVENTS, true) === false) {
+		if ($this->published === null) {
+			return true;
+		}
+
+		if (in_array($trigger->event, self::FILTERED_EVENTS, true) === false
+			&& trim((string)($trigger->context[FlowFiringOrigin::FLOW] ?? '')) === ''
+		) {
 			return true;
 		}
 
 		return $this->filter->accepts(
 			graph: $this->published->graphOf(flowId: $flowId),
 			event: $trigger->event,
-			context: $trigger->context
+			context: ($trigger->context + [FlowTriggerFilter::HOLDER => $flowId])
 		);
 	}//end acceptedBy()
 }//end class

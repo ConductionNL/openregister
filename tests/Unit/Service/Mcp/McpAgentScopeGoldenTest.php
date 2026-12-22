@@ -249,6 +249,13 @@ class McpAgentScopeGoldenTest extends TestCase {
 		$this->assertCount(($expected === null ? 0 : 1), $this->audited, 'one audit row per refusal, none for a call that may run');
 	}//end testToolCallOutcome()
 
+	/**
+	 * A label outside the granted set is refused and the refusal lands in the audit trail.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/agent-tool-governance/spec.md#scenario-an-injected-instruction-cannot-escape-the-vocabulary
+	 */
 	public function testAnArgumentScopeRefusalNamesToolArgumentAndConstraintInTheAuditTrail(): void {
 		$this->agent('a1', ['openregister.objects.search?register=in:zaken,hr']);
 		$this->scope->bind('s1', 'a1');

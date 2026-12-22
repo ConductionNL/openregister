@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
+use OCA\OpenRegister\Service\Archival\RetentionClock;
 use OCA\OpenRegister\Service\Archival\RetentionEvaluator;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -36,6 +37,7 @@ use ReflectionMethod;
  * no date.
  *
  * @covers \OCA\OpenRegister\Service\Archival\RetentionEvaluator
+ * @covers \OCA\OpenRegister\Service\Archival\RetentionClock
  */
 class RetentionEvaluatorDateGuardsTest extends TestCase {
 
@@ -72,7 +74,7 @@ class RetentionEvaluatorDateGuardsTest extends TestCase {
 	 * @return void
 	 */
 	public function testADestructionPropertyThatIsNoNameGivesNoExpiry(): void {
-		$this->assertNull($this->call('declaredExpiry', [7, ['7' => '2030-01-01']]));
+		$this->assertNull((new RetentionClock())->declaredExpiry(7, ['7' => '2030-01-01']));
 	}//end testADestructionPropertyThatIsNoNameGivesNoExpiry()
 
 	/**
@@ -81,7 +83,7 @@ class RetentionEvaluatorDateGuardsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnImpossibleDateGivesNoExpiry(): void {
-		$this->assertNull($this->call('declaredExpiry', ['vernietigOp', ['vernietigOp' => '2030-01-01 not a time']]));
-		$this->assertSame('2030-01-01T00:00:00+00:00', $this->call('declaredExpiry', ['vernietigOp', ['vernietigOp' => '2030-01-01T00:00:00+00:00']]));
+		$this->assertNull((new RetentionClock())->declaredExpiry('vernietigOp', ['vernietigOp' => '2030-01-01 not a time']));
+		$this->assertSame('2030-01-01T00:00:00+00:00', (new RetentionClock())->declaredExpiry('vernietigOp', ['vernietigOp' => '2030-01-01T00:00:00+00:00']));
 	}//end testAnImpossibleDateGivesNoExpiry()
 }//end class

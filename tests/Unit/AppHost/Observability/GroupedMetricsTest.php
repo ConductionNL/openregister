@@ -134,6 +134,9 @@ class GroupedMetricsTest extends TestCase {
 		$this->assertCount(2, $unnamed);
 	}
 
+	/**
+	 * @spec openspec/specs/apphost-observability/spec.md#scenario-three-provider-descriptors-render-each-family-once
+	 */
 	public function testAFamilyIsRenderedOnceAcrossDescriptors(): void {
 		$provider = $this->createMock(ProviderMetricSource::class);
 		$provider->method('collect')->willReturn([new MetricSample('circuit_breaker_state', 'gauge', 'State', [['labels' => [], 'value' => 1]])]);

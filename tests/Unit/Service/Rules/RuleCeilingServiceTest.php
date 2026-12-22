@@ -53,6 +53,7 @@ class RuleCeilingServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-runaway-rule-writes-nothing
 	 */
 	public function testASelectionAboveTheCeilingIsRefusedNamingBothNumbers(): void {
 		$service = new RuleCeilingService();

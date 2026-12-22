@@ -105,6 +105,7 @@ not feasible.
 - **WHEN** an entry's `title` is read
 - **THEN** the value is a translation key resolved via the app's `t()`
   function in `l10n/{en,nl}.js`
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testEveryPageTitleIsACatalogueKey (phpunit)
 
 ---
 
@@ -131,6 +132,7 @@ key), `icon`, `route`, `order`, and `section`.
 
 - **WHEN** a menu entry's `label` is read
 - **THEN** the value resolves via the app's `t()` function
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testEveryMenuLabelIsACatalogueKey (phpunit)
 
 ---
 
@@ -217,6 +219,7 @@ and SHALL fail the job on schema errors.
 
 - **WHEN** `npm run check:specs` is invoked
 - **THEN** `check:manifest` runs as part of the composite
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testTheSpecsCompositeRunsTheManifestGate (phpunit)
 
 ---
 
@@ -283,11 +286,13 @@ request.
 - **WHEN** `GET /api/manifest/../../etc` is requested
 - **THEN** the response MUST be HTTP 400 with an `Invalid app ID.` body
 - **AND** no manifest path MUST be resolved
+- @e2e exclude covered by tests/Unit/Controller/ManifestControllerGoldenTest.php::testATraversalAppIdIsA400BeforeAnyPathIsResolved (phpunit)
 
 #### Scenario: Unknown app yields 404
 
 - **WHEN** the named app ships no readable bundled manifest
 - **THEN** the response MUST be HTTP 404
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\ManifestControllerTest::testUnknownAppReturnsNotFound
 
 #### Scenario: Warm reload revalidates rather than re-transfers
 
@@ -295,6 +300,7 @@ request.
 - **WHEN** the same user re-requests with a matching `If-None-Match`
 - **THEN** the response MUST be HTTP 304
 - **AND** the `Cache-Control` header MUST be `private, no-cache`
+- @e2e exclude covered by tests/Unit/Controller/ManifestControllerGoldenTest.php::testAWarmReloadWithTheETagIsA304 (phpunit)
 
 #### Scenario: Enrichment failure does not leak internals
 
@@ -302,6 +308,7 @@ request.
 - **WHEN** the controller handles it
 - **THEN** the response MUST be HTTP 500 with a generic `Internal server error.`
   body and the detail MUST be logged server-side only
+- @e2e exclude covered by tests/Unit/Controller/ManifestControllerGoldenTest.php::testEnrichmentFailureIsA500AndLogsAnError (phpunit)
 
 ---
 
@@ -338,6 +345,7 @@ and skipped, and MUST NOT fail the request.
 - **GIVEN** a manifest with no `currentUserSchema` key
 - **WHEN** it is enriched
 - **THEN** the returned manifest MUST be identical to the input
+- @e2e exclude no screen of its own; asserted by phpunit:Service\ManifestServiceTest::testManifestWithoutCurrentUserSchemaIsUnchanged
 
 #### Scenario: Invalid schema slug fails closed
 
@@ -346,18 +354,21 @@ and skipped, and MUST NOT fail the request.
 - **WHEN** it is enriched
 - **THEN** `runtime.user` MUST be `null` and a warning MUST be logged
 - **AND** no schema or profile lookup MUST be performed
+- @e2e exclude covered by tests/Unit/Service/ManifestServiceTest.php::testAnInvalidSlugFailsClosedWithAWarning (phpunit)
 
 #### Scenario: Anonymous request yields a null user
 
 - **GIVEN** no user in the session
 - **WHEN** a manifest declaring `currentUserSchema` is enriched
 - **THEN** `runtime.user` MUST be `null`
+- @e2e exclude covered by tests/Unit/Service/ManifestServiceTest.php::testAnonymousRequestYieldsNullUserContext (phpunit)
 
 #### Scenario: Authenticated user without a profile gets the minimal fallback
 
 - **GIVEN** an authenticated user with no profile object for the declared schema
 - **WHEN** the manifest is enriched
 - **THEN** `runtime.user` MUST be `{ id: <uid>, roles: ["learner"] }`
+- @e2e exclude no screen of its own; asserted by phpunit:Service\ManifestServiceTest::testUserWithoutProfileGetsFallback
 
 #### Scenario: Fields outside the allowlist are not surfaced
 
@@ -365,6 +376,7 @@ and skipped, and MUST NOT fail the request.
   `x-openregister-manifest-user-fields` nor by the calculation map
 - **WHEN** the manifest is enriched
 - **THEN** that field MUST NOT appear in `runtime.user`
+- @e2e exclude manifest enrichment, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ManifestServiceAccessGoldenTest::testExposesOnlyAllowedFields
 
 #### Scenario: A failing calculation is skipped, not fatal
 
@@ -372,6 +384,7 @@ and skipped, and MUST NOT fail the request.
 - **WHEN** the manifest is enriched
 - **THEN** the failure MUST be logged and the remaining calculations MUST still
   be applied
+- @e2e exclude manifest enrichment, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ManifestServiceTest::testFailingCalculationIsSkippedGracefully and phpunit:OCA\OpenRegister\Tests\Unit\Service\ManifestServiceAccessGoldenTest::testExposesOnlyAllowedFields
 
 ---
 
@@ -392,12 +405,14 @@ posture in the original proposal — the shell-swap (archive change
 - **THEN** the root template is `<CnAppRoot ...>` with `#menu` / `#sidebar`
   / `#footer` slot overrides; no direct `NcContent` / `NcAppNavigation`
   mount is present
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testAppVueIsTheCnAppRootWrapper (phpunit)
 
 #### Scenario: Legacy router file is gone
 
 - **WHEN** a reviewer searches `src/`
 - **THEN** `src/router/index.js` does not exist; only `main.js` imports the
   router config
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testTheLegacyRouterFileIsGone (phpunit)
 
 ---
 
@@ -414,6 +429,7 @@ deprecated `customComponents` prop SHALL NOT be passed to `CnAppRoot`.
 - **WHEN** a reviewer inspects `src/registry.js`
 - **THEN** each entry is `{ kind: "page", component: <imported component> }`,
   produced via the `page()` helper
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testEveryRegistryEntryIsAKindPageEntry (phpunit)
 
 #### Scenario: No customComponents prop
 
@@ -421,6 +437,7 @@ deprecated `customComponents` prop SHALL NOT be passed to `CnAppRoot`.
 - **WHEN** a reviewer inspects `src/App.vue` / `src/main.js`
 - **THEN** neither file passes `customComponents` to `CnAppRoot`; only
   `registry` is bound
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testNoCustomComponentsPropIsBound (phpunit)
 
 #### Scenario: No deprecation warning at runtime
 

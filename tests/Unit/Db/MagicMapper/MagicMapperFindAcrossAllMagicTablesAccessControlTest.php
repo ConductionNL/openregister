@@ -653,7 +653,7 @@ class MagicMapperFindAcrossAllMagicTablesAccessControlTest extends TestCase {
 
 		$this->expectException(DoesNotExistException::class);
 
-		\OCA\OpenRegister\Service\OrganisationContext::run(
+		(new \OCA\OpenRegister\Service\OrganisationContext())->run(
 			'org-a',
 			fn () => $this->makeMapper()->findAcross(
 				find: new MagicIdentifierFind(identifier: 'uuid-bypass'),

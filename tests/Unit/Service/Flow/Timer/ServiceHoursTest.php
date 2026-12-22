@@ -171,6 +171,32 @@ class ServiceHoursTest extends TestCase {
 	}//end testTheLunchBreakIsNotCounted()
 
 	/**
+	 * A 2-hour term armed Friday 24 April 2026 at 16:30 skips Koningsdag (Monday 27 April) entirely and is due Tuesday at 10:30.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-non-working-day-is-skipped-entirely
+	 * @e2e flow-business-timers::a-non-working-day-is-skipped-entirely
+	 *
+	 * @return void
+	 */
+	public function testAPublicHolidayAfterTheWeekendIsSkippedEntirely(): void {
+		$calendar = WorkingCalendar::fromArray(
+			[
+				'slug' => 'gemeente',
+				'hoursPerWorkingDay' => 8,
+				'workingWeekdays' => $this->weekdays(),
+				'dayStartsAt' => '09:00',
+				'timezone' => 'Europe/Amsterdam',
+				'rules' => [['kind' => 'fixed', 'month' => 4, 'day' => 27, 'name' => 'koningsdag']],
+			]
+		);
+		$windows = ServiceHours::fromDeclaration(value: $this->nineToFive(), declaration: new ServiceHoursDeclaration(slug: 'gemeente', workingWeekdays: $this->weekdays()));
+
+		$due = $this->clock->frame(calendar: $calendar, windows: $windows)->due(from: new DateTimeImmutable('2026-04-24 16:30:00', new \DateTimeZone('Europe/Amsterdam')), hours: 2.0);
+
+		$this->assertSame('2026-04-28 10:30 Tuesday', $due->format('Y-m-d H:i l'));
+	}//end testAPublicHolidayAfterTheWeekendIsSkippedEntirely()
+
+	/**
 	 * Two parts of one organisation keeping different hours get different
 	 * answers to an identical term, and each diagnostic names its own calendar.
 	 *

@@ -303,6 +303,28 @@ class TenantKeyServiceTest extends TestCase {
 	}//end testEncryptedKeyIsStoredEncrypted()
 
 	/**
+	 * When encrypting the new key fails, nothing is written and the failure reaches the caller.
+	 *
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-new-active-keys-must-be-stored-encrypted-with-status-active
+	 */
+	public function testAnEncryptionFailureWritesNoRowAndPropagates(): void {
+		$this->store = [];
+		$this->nextId = 1;
+		$crypto = $this->createMock(ICrypto::class);
+		$crypto->method('encrypt')->willThrowException(new \RuntimeException('secret missing'));
+		$svc = new TenantKeyService(db: $this->buildDb(), crypto: $crypto, logger: $this->createMock(LoggerInterface::class));
+
+		try {
+			$svc->getCurrentTenantKey('tenant-noenc');
+			$this->fail('an encryption failure must reach the caller');
+		} catch (\RuntimeException $failure) {
+			$this->assertSame('secret missing', $failure->getMessage());
+		}
+
+		$this->assertSame([], $this->store, 'no key row may be written without its encrypted value');
+	}//end testAnEncryptionFailureWritesNoRowAndPropagates()
+
+	/**
 	 * The returned key is the decrypted plaintext, not the ciphertext.
 	 */
 	public function testReturnedKeyIsPlaintext(): void {

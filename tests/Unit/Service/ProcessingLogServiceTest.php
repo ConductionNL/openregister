@@ -356,7 +356,11 @@ class ProcessingLogServiceTest extends TestCase {
 	/**
 	 * A list read collapses to a single entry carrying objectCount.
 	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-log-bulk-data-operations
+	 * @e2e avg-verwerkingsregister::log-bulk-data-operations
+	 *
 	 * @return void
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-bulk-list-collapses-to-one-entry
 	 */
 	public function testListReadCollapsesToOneEntry(): void {
 		$this->stubSchemaConfig(
@@ -371,19 +375,55 @@ class ProcessingLogServiceTest extends TestCase {
 			$objects[] = $this->makeObject(['bsn' => (string)$i]);
 		}
 
-		$this->service->recordReadList(objects: $objects, read: new ProcessingRead(action: 'read'));
+		$this->service->recordReadList(objects: $objects, read: new ProcessingRead(action: 'read', query: ['status' => 'open']));
 
 		$this->assertSame(1, $this->service->pendingCount());
 		$this->logMapper->method('insertBatch')->willReturnCallback(
 			function (array $entries): int {
 				$this->assertCount(1, $entries);
 				$this->assertSame(50, $entries[0]->getObjectCount());
+				$this->assertSame(['status' => 'open'], $entries[0]->getQueryParams());
+				$this->assertCount(50, $entries[0]->getObjectUuids());
 				return 1;
 			}
 		);
 		$this->assertSame(1, $this->service->flush());
 
 	}//end testListReadCollapsesToOneEntry()
+
+	/**
+	 * A list of more than 100 objects is still one entry with its count, but names no individual object.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-log-bulk-data-operations
+	 * @e2e avg-verwerkingsregister::log-bulk-data-operations
+	 *
+	 * @return void
+	 */
+	public function testALargeListReadNamesNoIndividualObjects(): void {
+		$this->stubSchemaConfig(
+			[
+				'x-openregister-processing' => ['logReads' => true, 'attribution' => ['default' => 'act']],
+			]
+		);
+		$this->stubResolvableActivity('act-uuid');
+
+		$objects = [];
+		for ($i = 0; $i < 101; $i++) {
+			$objects[] = $this->makeObject(['bsn' => (string)$i]);
+		}
+
+		$this->service->recordReadList(objects: $objects, read: new ProcessingRead(action: 'read'));
+
+		$this->logMapper->method('insertBatch')->willReturnCallback(
+			function (array $entries): int {
+				$this->assertCount(1, $entries);
+				$this->assertSame(101, $entries[0]->getObjectCount());
+				$this->assertEmpty($entries[0]->getObjectUuids());
+				return 1;
+			}
+		);
+		$this->assertSame(1, $this->service->flush());
+	}//end testALargeListReadNamesNoIndividualObjects()
 
 	/**
 	 * A failing flush is fail-soft: it returns 0 and retains the buffer,

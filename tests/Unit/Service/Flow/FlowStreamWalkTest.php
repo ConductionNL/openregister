@@ -283,4 +283,51 @@ class FlowStreamWalkTest extends TestCase {
 			->willReturn(FlowRun::STATUS_FAILED);
 		$this->assertSame(FlowRun::STATUS_FAILED, $walk->finalize(enabled: false, forcedTerminal: FlowRun::STATUS_FAILED));
 	}//end testEndStreamAndFinalizeDelegateToTheCommitPath()
+
+	/**
+	 * A completion scoped to one stream never offers the sibling to the walk.
+	 *
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-completions-advance-budget-must-apply-to-the-completing-branch
+	 *
+	 * @e2e exclude no screen: the in-request advance runs inside the flow engine; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowStreamWalkTest::testApprovingOneBranchNeverOffersTheSiblingToTheWalk
+	 */
+	public function testApprovingOneBranchNeverOffersTheSiblingToTheWalk(): void {
+		$this->rows = [$this->row('a', '0001.0001', 'p1'), $this->row('b', '0001.0002', 'p2')];
+		$walk = $this->walk(only: 'b', budget: 5);
+		$walk->begin(marking: ['p1' => 1, 'p2' => 1]);
+
+		$offered = [];
+		for ($i = 0; $i < 6; $i++) {
+			$offered[] = $walk->nextStream();
+		}
+
+		// Only the completing branch is ever offered; the sibling mid remote call is not.
+		$this->assertSame(['b', 'b', 'b', 'b', 'b', 'b'], $offered);
+		$this->assertSame('p1', $walk->placeOf(id: 'a'));
+		$this->assertSame(0, $walk->firings() - 3);
+	}//end testApprovingOneBranchNeverOffersTheSiblingToTheWalk()
+
+	/**
+	 * A refused claim ends the advance without waiting, leaving the work to the queue.
+	 *
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
+	 *
+	 * @e2e exclude no screen: place claims run inside the flow engine; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowStreamWalkTest::testAContendedPlaceEndsTheAdvanceInsteadOfBlocking
+	 */
+	public function testAContendedPlaceEndsTheAdvanceInsteadOfBlocking(): void {
+		$this->rows = [$this->row('a', '0001.0001', 'p1'), $this->row('b', '0001.0002', 'p2')];
+		$walk = $this->walk(only: 'b', budget: 5);
+		$walk->begin(marking: ['p1' => 1, 'p2' => 1]);
+		$transition = new Transition('T', ['p2'], ['q']);
+
+		// A sibling holds a place the next firing needs: the claim answers null at once, asked exactly once.
+		$this->claims->expects($this->once())->method('claim')->willReturn(null);
+		$this->assertSame('b', $walk->nextStream());
+		$this->assertNull($walk->claim(id: 'b', transition: $transition));
+
+		// The request returns: no stream is offered again (no waiting, no retry loop) ...
+		$this->assertNull($walk->nextStream());
+		// ... and the transition stays enabled, so the run is left queued for the worker.
+		$this->assertTrue($walk->workRemains(transitions: [$transition]));
+	}//end testAContendedPlaceEndsTheAdvanceInsteadOfBlocking()
 }//end class

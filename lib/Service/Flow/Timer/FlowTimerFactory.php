@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Timer;
 
-use DateTimeImmutable;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
 use Symfony\Component\Uid\Uuid;
@@ -47,36 +46,20 @@ final class FlowTimerFactory {
 	private readonly FlowTimerValues $values;
 
 	/**
-	 * Calendar resolution.
+	 * Moves anchors by a timer's offset in its calendar.
 	 *
-	 * @var WorkingCalendarService
+	 * @var FlowTimerAnchors
 	 */
-	private readonly WorkingCalendarService $calendars;
-
-	/**
-	 * Business-time arithmetic.
-	 *
-	 * @var SlaCalculatorInterface
-	 */
-	private readonly SlaCalculatorInterface $calculator;
-
-	/**
-	 * Normalises the escalation rules.
-	 *
-	 * @var EscalationLadderService
-	 */
-	private readonly EscalationLadderService $ladder;
+	private readonly FlowTimerAnchors $anchors;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param FlowTimerArithmetic $arithmetic The calendar resolution, the business-time arithmetic and the ladder.
 	 */
-	public function __construct(FlowTimerArithmetic $arithmetic) {
-		$this->calendars = $arithmetic->calendars;
-		$this->calculator = $arithmetic->calculator;
-		$this->ladder = $arithmetic->ladder;
+	public function __construct(private readonly FlowTimerArithmetic $arithmetic) {
 		$this->values = new FlowTimerValues();
+		$this->anchors = new FlowTimerAnchors(calculator: $arithmetic->calculator, calendars: $arithmetic->calendars);
 	}//end __construct()
 
 	/**
@@ -96,10 +79,10 @@ final class FlowTimerFactory {
 		$this->applySubject(timer: $timer, config: $config);
 		$this->applyKind(timer: $timer, config: $config);
 
-		$sla = $this->calculator->validateSla(sla: ($config['sla'] ?? null));
+		$sla = $this->arithmetic->calculator->validateSla(sla: ($config['sla'] ?? null));
 		$this->applyBudget(timer: $timer, sla: $sla);
 		$this->applyProvenance(timer: $timer, config: $config);
-		$timer->setEscalationRules($this->ladder->normaliseRules(rules: ($config['escalationRules'] ?? []), sla: $sla));
+		$timer->setEscalationRules($this->arithmetic->ladder->normaliseRules(rules: ($config['escalationRules'] ?? []), sla: $sla));
 		$this->applyStart(timer: $timer, actor: $act->actor);
 
 		$eventAt = ($this->values->dateOrNull(value: ($config['anchorEventAt'] ?? null), field: 'anchorEventAt') ?? $act->now);
@@ -123,7 +106,7 @@ final class FlowTimerFactory {
 	public function successor(FlowTimerScope $scope, FlowTimerAct $act): FlowTimer {
 		$prior = $scope->timer;
 		$successor = $this->inheritedCopy(prior: $prior);
-		$anchorAt = $this->values->mutable(value: $this->movedAnchor(scope: $scope, act: $act));
+		$anchorAt = $this->values->mutable(value: $this->anchors->moved(scope: $scope, act: $act));
 
 		$successor->setUuid(Uuid::v4()->toRfc4122());
 		$successor->setSupersedesUuid((string)$prior->getUuid());
@@ -322,7 +305,7 @@ final class FlowTimerFactory {
 
 		$schema = $this->values->stringOrNull(value: ($config['schema'] ?? null));
 		if ($timer->getCalendarSlug() === null && $schema !== null) {
-			$slug = $this->calendars->recordTypeCalendar(schema: $schema);
+			$slug = $this->arithmetic->calendars->recordTypeCalendar(schema: $schema);
 			if ($slug !== null) {
 				$timer->setCalendarSlug($slug);
 				$scope['scope'] = WorkingCalendarScope::SCOPE_RECORD_TYPE;
@@ -379,7 +362,8 @@ final class FlowTimerFactory {
 			throw new FlowTimerValidationException(message: sprintf("anchorOffset '%s' must be an integer.", var_export($offset, true)));
 		}
 
-		$timer->setAnchorOffsetUnit($this->calculator->validateUnit(unit: ($config['anchorOffsetUnit'] ?? SlaCalculatorInterface::UNIT_CALENDAR_DAYS)));
+		$unit = ($config['anchorOffsetUnit'] ?? SlaCalculatorInterface::UNIT_CALENDAR_DAYS);
+		$timer->setAnchorOffsetUnit($this->arithmetic->calculator->validateUnit(unit: $unit));
 		$this->shiftAnchor(timer: $timer);
 	}//end applyAnchor()
 
@@ -391,16 +375,7 @@ final class FlowTimerFactory {
 	 * @return void
 	 */
 	private function shiftAnchor(FlowTimer $timer): void {
-		$calendar = WorkingCalendarScope::ofTimer(timer: $timer)->calendarFrom(calendars: $this->calendars);
-		$anchorAt = $this->calculator->add(
-			addition: new SlaAddition(
-				start: DateTimeImmutable::createFromInterface($timer->getAnchorAt()),
-				value: (float)$timer->getAnchorOffset(),
-				unit: (string)$timer->getAnchorOffsetUnit(),
-				calendar: $calendar
-			)
-		);
-		$timer->setAnchorAt($this->values->mutable(value: $anchorAt));
+		$timer->setAnchorAt($this->values->mutable(value: $this->anchors->shifted(timer: $timer)));
 	}//end shiftAnchor()
 
 	/**
@@ -421,31 +396,6 @@ final class FlowTimerFactory {
 
 		return $successor;
 	}//end inheritedCopy()
-
-	/**
-	 * The successor's anchor: the new event instant plus the predecessor's offset.
-	 *
-	 * @param FlowTimerScope $scope The timer being superseded and its calendar.
-	 * @param FlowTimerAct   $act   Carries the new anchoring instant in `when`.
-	 *
-	 * @return DateTimeImmutable The anchor.
-	 */
-	private function movedAnchor(FlowTimerScope $scope, FlowTimerAct $act): DateTimeImmutable {
-		$anchorAt = DateTimeImmutable::createFromInterface($act->when);
-		$prior = $scope->timer;
-		if ($prior->getAnchorOffset() === null) {
-			return $anchorAt;
-		}
-
-		return $this->calculator->add(
-			addition: new SlaAddition(
-				start: DateTimeImmutable::createFromInterface($anchorAt),
-				value: (float)$prior->getAnchorOffset(),
-				unit: (string)$prior->getAnchorOffsetUnit(),
-				calendar: $scope->calendar
-			)
-		);
-	}//end movedAnchor()
 
 	/**
 	 * Clear the lifecycle fields a successor must not carry over.

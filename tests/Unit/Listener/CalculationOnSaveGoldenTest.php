@@ -226,6 +226,19 @@ class CalculationOnSaveGoldenTest extends TestCase {
 	/**
 	 * On create every materialised calculation runs with a sequence context.
 	 *
+	 * Only the entries with `materialise` exactly true reach the payload, a DateTime result is written as an ATOM
+	 * string, other values stay as they are, and a failing calculation is skipped with a warning naming it, the
+	 * object UUID and the error while the later ones still run.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-materialise-a-calculation-into-the-payload-on-create
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-only-materialise-true-entries-are-written
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-datetime-results-are-serialised-to-atom
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-per-calculation-evaluation-error-is-logged-and-skipped
+	 * @e2e computed-fields::materialise-a-calculation-into-the-payload-on-create
+	 * @e2e computed-fields::only-materialise-true-entries-are-written
+	 * @e2e computed-fields::datetime-results-are-serialised-to-atom
+	 * @e2e computed-fields::per-calculation-evaluation-error-is-logged-and-skipped
+	 *
 	 * @return void
 	 */
 	public function testCreateOutcomes(): void {
@@ -357,6 +370,9 @@ class CalculationOnSaveGoldenTest extends TestCase {
 	/**
 	 * No schema, no schema ref, no calculations, or another event: nothing happens.
 	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-schema-without-a-calculations-block-is-a-no-op
+	 * @e2e computed-fields::schema-without-a-calculations-block-is-a-no-op
+	 *
 	 * @return void
 	 */
 	public function testNothingToDo(): void {
@@ -374,6 +390,14 @@ class CalculationOnSaveGoldenTest extends TestCase {
 		$object->setSchema('5');
 		$this->listener($empty)->handle(new ObjectCreatingEvent($object));
 		$this->listener($this->schema())->handle(new Event());
+		self::assertSame(['a' => 1], $this->data($object));
+		self::assertSame([], $this->contexts);
+
+		$bare = new Schema();
+		$bare->setId(5);
+		$bare->setConfiguration(['other' => true]);
+		$bare->setProperties([]);
+		$this->listener($bare)->handle(new ObjectCreatingEvent($object));
 		self::assertSame(['a' => 1], $this->data($object));
 		self::assertSame([], $this->contexts);
 	}//end testNothingToDo()

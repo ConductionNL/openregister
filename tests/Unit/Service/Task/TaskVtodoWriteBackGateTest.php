@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\Task\TaskInboxService;
 use OCA\OpenRegister\Service\Task\TaskProjectionService;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate;
+use OCA\OpenRegister\Service\Task\WriteBack\WriteBackPerformer;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusal;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusalAudit;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusalNotice;
@@ -84,19 +85,21 @@ class TaskVtodoWriteBackGateTest extends TestCase {
 
 		$logger = new NullLogger();
 
+		$refusal = new WriteBackRefusal(
+			audit: new WriteBackRefusalAudit(audits: $this->audits, logger: $logger),
+			projections: $this->projections,
+			notice: new WriteBackRefusalNotice(
+				notifier: new NotificationRules(dispatcher: $this->dispatcher, tasks: new TaskTransitionNotifier(dispatcher: $this->dispatcher, rules: new TaskNotificationRules(), inbox: $inbox)),
+				logger: $logger
+			),
+			logger: $logger
+		);
+
 		return new TaskVtodoWriteBackGate(
-			tasks: $this->tasks,
 			resolver: new WriteBackTaskResolver(mapper: $this->mapper, logger: $logger),
 			projector: $this->projector,
-			refusal: new WriteBackRefusal(
-				audit: new WriteBackRefusalAudit(audits: $this->audits, logger: $logger),
-				projections: $this->projections,
-				notice: new WriteBackRefusalNotice(
-					notifier: new NotificationRules(dispatcher: $this->dispatcher, tasks: new TaskTransitionNotifier(dispatcher: $this->dispatcher, rules: new TaskNotificationRules(), inbox: $inbox)),
-					logger: $logger
-				),
-				logger: $logger
-			)
+			refusal: $refusal,
+			performer: new WriteBackPerformer(tasks: $this->tasks, refusal: $refusal)
 		);
 	}
 
@@ -130,6 +133,9 @@ class TaskVtodoWriteBackGateTest extends TestCase {
 			);
 	}
 
+	/**
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
+	 */
 	public function testAHandMadeCalendarTaskIsNotTouched(): void {
 		$standalone = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTODO\r\nUID:x\r\nSUMMARY:Buy milk\r\nSTATUS:COMPLETED\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
 		$this->mapper->expects($this->never())->method('findByUuid');
@@ -210,8 +216,20 @@ class TaskVtodoWriteBackGateTest extends TestCase {
 		$this->gate()->handleWrite($this->vtodo('COMPLETED'), 'EXAMPLE_APPROVER_USER');
 	}
 
+	/**
+	 * A SUMMARY/DESCRIPTION edit (here a description claiming a new assignee)
+	 * reaches no verb, changes no task field, and the next render restores it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-an-edit-that-is-not-a-recognised-verb-does-not-reach-the-engine
+	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-editing-the-description-does-not-reassign-anything
+	 */
 	public function testASummaryEditNeverReachesTheEngineAndIsRestored(): void {
-		$this->taskExists(TaskCalendarProjectorTest::assignedTask());
+		$task = TaskCalendarProjectorTest::assignedTask();
+		$before = [$task->getTitle(), $task->getDescription(), $task->getAssignee()];
+		$this->taskExists($task);
+		$this->mapper->expects($this->never())->method('update');
 		$this->projector->method('isEcho')->willReturn(false);
 		$this->tasks->expects($this->never())->method('completeWithAnswer');
 		$this->tasks->expects($this->never())->method('cancel');
@@ -221,6 +239,7 @@ class TaskVtodoWriteBackGateTest extends TestCase {
 		$stored = $this->gate()->handleWrite($this->vtodo('IN-PROCESS', 'Assigned to: somebody else'), 'EXAMPLE_APPROVER_USER');
 
 		$this->assertSame('RENDERED:active', $stored, 'the next render restores the projected values');
+		$this->assertSame($before, [$task->getTitle(), $task->getDescription(), $task->getAssignee()], 'title, description and assignee are unchanged');
 	}
 
 	public function testTheProjectorsOwnEchoIsIgnored(): void {

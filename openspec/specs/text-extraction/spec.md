@@ -324,6 +324,7 @@ not an empty text.
 - **GIVEN** a record with an attached PDF whose first page reads "Aanvraag kapvergunning"
 - **WHEN** the file's text is extracted
 - **THEN** the extracted text contains "Aanvraag kapvergunning"
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\TextExtraction\FileTextReaderTest::testAPdfIsReadByThePdfReader
 
 #### Scenario: A Word attachment is read
 @e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
