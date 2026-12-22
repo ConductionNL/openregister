@@ -1300,3 +1300,8 @@
 2026-12-22T16:08:24Z jc-7 end integriq-jira-tempo-sync-1220 waiting on cloud proofs
 2026-12-22T16:19:42Z jc-7 end portal-signed-in-load-1222 READY portaliq#4925
 2026-12-22T16:20:54Z jc-7 end coordinator HEALTH line (unpicked free lanes)
+2026-12-22T16:38:11Z jc-7 end cov-shillinq-a-m scenarios:1377->1367
+- 2026-12-22T16:38:11Z jc-7 run-end ~50m reason:goal-done-next-app-taken (time used up after three lanes and a coordinator pass) lanes:integriq-jira-tempo-sync-1220(waiting, cloud proofs only),portal-signed-in-load-1222(READY portaliq#4925),coordinator(HEALTH unpicked free lanes),cov-shillinq-a-m(shillinq#4124 1377->1367)
+2026-12-22T16:39:02Z jc-7 end cov-shillinq-a-m scenarios:1377->1364
+- 2026-12-22T16:39:02Z jc-7 correction: the run-end line above said ~50m; the sandbox clock reads 31m. Final:
+- 2026-12-22T16:39:02Z jc-7 run-end 31m reason:context-full (four lanes in one context: integriq waiting check, portaliq boot chain, coordinator pass, shillinq coverage) lanes:integriq-jira-tempo-sync-1220(waiting, cloud proofs only),portal-signed-in-load-1222(READY portaliq#4925),coordinator(HEALTH unpicked free lanes),cov-shillinq-a-m(shillinq#4124 1377->1364)
