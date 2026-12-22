@@ -1,1 +1,1 @@
-2026-12-22T05:11:26Z ag-3 or-phpmd-coupling-2 partial: OAuth2RefreshService CBO 23->17 (draft PR, branch ...-ag3); next: move storedSet/assertNotBlocked out to reach <13
+2026-12-22T06:06:01Z ag-3 partial: #16654 CBO done, ratchet ctor params open (see app-state)
