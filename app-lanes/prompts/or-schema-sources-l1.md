@@ -14,7 +14,7 @@ Summary: admins configure schema providers (presets: schemas.developer.overheid.
 - Branch model (accounts/BRANCH-MODEL.md, WORKER.md): PR to `main` from the branch named below, no `[skip ci]`, non-draft, `MERGE PLEASE` in the body. Never merge it yourself.
 
 ## Your work: tasks.md section L1
-Providers store and controller, `SchemaDocumentFetcher`, the changed dialect interface, the reference resolver, mapper guard rails, provenance, routes (with the deprecated aliases for one release), the repair step `MigrateImportSourceSnapshots`, snapshot retirement, the nightly check job (L1.10), slug prefixes. This PR also lands the design itself. Publish the API contract exactly as design.md section 11 says, because lanes L2 to L7 build on it.
+Providers store and controller, `SchemaDocumentFetcher`, the changed dialect interface, the reference resolver, mapper guard rails, provenance, routes (with the deprecated aliases for one release), the repair step `MigrateImportSourceSnapshots`, snapshot retirement, the nightly check job (L1.10), slug prefixes. The design lands separately in openregister#16753 (docs only, Ruben 22 Dec 2026): merge origin/main into your branch after #16753 merges so your PR shows only code. Your PR body carries a review map: one short section per tasks.md item (L1.1 to L1.10) naming its files and tests, so a reviewer can take the roughly 7,000 lines in slices. Publish the API contract exactly as design.md section 11 says, because lanes L2 to L7 build on it.
 
 Branch: `feature/schema-import-external-sources (already exists with the design commits; check it out, build on top of it, merge origin/main in before opening the PR)`.
 

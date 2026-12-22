@@ -62,3 +62,6 @@
 ## 2026-12-22T12:40:49Z jc-7
 - openregister#16492 head 8e2dfea6: unit-ratchet splits done (5 units, incl. ImportFileHistoryProbe::anyRowCarriesHistory which cc-7's list missed); RegistersHistoricImportRefusalTest now 4 tests (historic passes, envelope found, non-json null). READY line in the queue; PR still draft until the laptop marks it.
 - Lane now waits on: #16492 merge, local-load verification (laptop), integriq mapper parity (own lane). After #16492 merges: tick the non-status-changelog row in jira-migration 11-fidelity-matrix.md as carried, and update FOR-RUBEN; then the lane can finish if the laptop verification is in.
+
+## 2026-12-22T17:42:29Z cb-7
+- openregister#16492 head 04041832: merged origin/main in (conflict in LifecycleStatesKeeper + its test: main #16508 added LifecycleStatesQueryInterface::isKeepingStates; kept main docblock + both @spec lines, took main test names + its extra test). tests/Unit/Service/Lifecycle 828 OK, historic-import tests 11 OK, ImportServiceTest 116 OK, phpcs clean. Mergeable again; still DRAFT, READY line from jc-7 12:40Z stands.
