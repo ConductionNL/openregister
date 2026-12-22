@@ -2,3 +2,5 @@
 2026-12-22T05:28:14Z ag-2 start
 2026-12-22T05:29:13Z ag-2 end app-planninq green:yes scenarios:1 left perf:0 sig:0
 2026-12-22T05:29:49Z ag-2 end app-versioniq short check, nothing buildable
+2026-12-22T05:30:23Z ag-2 end app-integriq waiting on CI queue for #5015/#5016
+- 2026-12-22T05:30:23Z ag-2 run-end 28m reason:other: planninq/versioniq finished or stack-bound, integriq fixes already in queued CI (a push would cancel them), other free lanes had same state lanes:app-planninq,app-versioniq,app-integriq
