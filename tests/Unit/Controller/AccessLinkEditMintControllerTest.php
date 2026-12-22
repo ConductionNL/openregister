@@ -40,6 +40,12 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Controller\AccessLinkController
  * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkControllerServices
  * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkDomain
+ * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkAnswers
+ * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkHolderFile
+ * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkHolderRequest
+ * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkMintTerms
+ * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkOwnerLinks
+ * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkUploadInput
  * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkPlatform
  * @uses   \OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle
  * @uses   \OCA\OpenRegister\Controller\Support\TrimmedRequestParam
