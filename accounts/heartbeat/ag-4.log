@@ -38,3 +38,4 @@
 - 2026-12-22T18:45:51Z ag-4 run-end 30m reason:other: one small SIG unit done, then a tool refusal on the bookkeeping call slowed the close-out lanes:app-portaliq
 2026-12-22T19:42:42Z ag-4 start
 - 2026-12-22T19:54:29Z ag-4 run-end 25m reason:other: two units done on one PR; app-dossiq was saturated so swapped to keepiq lanes:app-keepiq
+- 2026-12-22T19:59:43Z ag-4 run-end 30m reason:other: three refactor units in keepiq (#2394, #2395), then closed out; the stop is early because the remaining Backup units need more test work lanes:app-keepiq
