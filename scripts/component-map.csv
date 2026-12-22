@@ -509,6 +509,7 @@ Controller/Support/DeletedDestructionSteps.php,,Controller,,,,,Core
 Controller/Support/DeletedListFilter.php,,Controller,,,,,Core
 Controller/Support/DeletedListParams.php,,Controller,,,,,Core
 Controller/Support/DeletedListing.php,,Controller,,,,,Core
+Controller/Support/DeletedPurge.php,,Controller,,,,,Core
 Controller/Support/DeletedRestoreSteps.php,,Controller,,,,,Core
 Controller/Support/DeletedStatistics.php,,Controller,,,,,Core
 Controller/Support/DestructionListApproval.php,38,Controller,Compliance,Compliance/Controller/Support/DestructionListApproval.php,0,,Compliance

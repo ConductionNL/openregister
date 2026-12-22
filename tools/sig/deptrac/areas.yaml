@@ -418,6 +418,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ApiSurfaceControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/BatchLookup[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/BatchOutcome[.]php$'
         - type: directory
           value: 'lib/Controller/Support/BulkControllerServices[.]php$'
@@ -477,6 +479,8 @@ deptrac:
           value: 'lib/Controller/Support/DeletedListParams[.]php$'
         - type: directory
           value: 'lib/Controller/Support/DeletedListing[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/DeletedPurge[.]php$'
         - type: directory
           value: 'lib/Controller/Support/DeletedRestoreSteps[.]php$'
         - type: directory
