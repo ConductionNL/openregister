@@ -102,3 +102,5 @@
 2026-12-22T22:21:10Z cb-6 end app-dossiq green:yes scenarios:none perf:0 sig:1 clone
 - 2026-12-22T22:21:10Z cb-6 run-end 8m reason:other: only sub-15-line clones left in dossiq and no other app lane free at priority 1; ending after one refactor PR lanes:app-dossiq
 2026-12-22T23:11:27Z cb-6 start
+2026-12-22T23:41:51Z cb-6 end app-dossiq green:main reds wait on merge of #10168/#10150 scenarios:covered 2326->2275 perf:0 sig:0
+- 2026-12-22T23:41:51Z cb-6 run-end 36m reason:context-full lanes:app-dossiq
