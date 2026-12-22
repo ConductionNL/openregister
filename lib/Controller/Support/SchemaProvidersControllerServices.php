@@ -91,6 +91,6 @@ final class SchemaProvidersControllerServices {
 		$this->groupManager   = $access->principal->groupManager;
 		$this->providerImport = $imports->providerImport;
 		$this->schemaImport   = $imports->schemaImport;
-		$this->preview        = $imports->schemaImport->preview;
+		$this->preview        = $imports->schemaImport->previewer();
 	}//end __construct()
 }//end class

@@ -46,10 +46,21 @@ class ProviderSchemaImport {
 	 * @param ImportedSchemaWriter $writer  The schema create path and slug lookup.
 	 */
 	public function __construct(
-		public readonly ProviderPreview $preview,
+		private readonly ProviderPreview $preview,
 		private readonly ImportedSchemaWriter $writer,
 	) {
 	}//end __construct()
+
+	/**
+	 * The preview this import drafts with, for the preview route.
+	 *
+	 * @return ProviderPreview The preview.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
+	 */
+	public function previewer(): ProviderPreview {
+		return $this->preview;
+	}//end previewer()
 
 	/**
 	 * Import one reference of a provider.
