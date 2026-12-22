@@ -1,0 +1,1 @@
+2026-12-22T07:30:11Z waits on promotion launchpad#4606 (feature/performance -> main, carries #4573) merging; then re-dispatch ci.yml on main and read the budget

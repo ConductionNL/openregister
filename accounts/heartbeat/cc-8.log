@@ -97,3 +97,4 @@
 2026-12-22T07:13:37Z cc-8 end or-phpmd-size conflicts: 6 PRs merged with main, size count not re-measured
 - 2026-12-22T07:13:37Z cc-8 run-end 50m reason:goal-done-next-app-taken lanes:iafc-wp18-flow-screens,or-phpmd-size
 2026-12-22T07:28:19Z cc-8 start
+2026-12-22T07:30:11Z cc-8 end launchpad-budget-red-1219 #4573 never on main; budget green on main+perf proof; waits on #4606
