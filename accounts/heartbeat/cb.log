@@ -2089,3 +2089,13 @@
 2026-12-22T12:14:31Z cb-8 end or-schema-sources-l1 L1.4+L1.6(part) pushed to feature/schema-import-external-sources ff9f8cac
 2026-12-22T12:26:22Z cb-8 start
 2026-12-22T12:48:06Z cb-8 end portal-boards-commonground-1220 portaliq#4913 READY (PtInvoices table cells 14px)
+2026-12-22T13:03:05Z cb-8 end iafc-or-hygiene openregister#16718 READY (2 main reds)
+- 2026-12-22T13:03:05Z cb-8 run-end 37m reason:other: two lanes done (portaliq#4913, openregister#16718); 8 min left was too short to lease a third lane and set up its stack lanes:portal-boards-commonground-1220,iafc-or-hygiene
+2026-12-22T13:26:17Z cb-8 start
+2026-12-22T13:31:24Z cb-8 end portal-boards-conduction-1220 portaliq#4916 DRAFT (PtTicket Tijdlijn lifecycle; pipelinq timeline block next)
+- 2026-12-22T13:31:24Z cb-8 run-end 44m reason:other: time used (one lane, draft PR portaliq#4916; next step pipelinq page block + render left in lastrun) lanes:portal-boards-conduction-1220
+2026-12-22T13:50:43Z cb-3 start
+2026-12-22T13:58:33Z cb-4 start
+2026-12-22T14:07:21Z cb-4 end app-planninq green:yes scenarios:- perf:0 sig:1 unit
+- 2026-12-22T14:07:21Z cb-4 run-end 20m reason:other: remote session budget, one small unit done lanes:app-planninq
+2026-12-22T14:39:25Z cb-1 start

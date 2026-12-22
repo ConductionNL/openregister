@@ -1,1 +1,1 @@
-2026-12-22T10:44:13Z cb-2 checked: every AppHost app carries or has a READY PR except dossiq (spec delta needed, QUESTION already queued); decidiq#3176 draft superseded by #3178
+2026-12-22T14:22:10Z ag-1 re-checked: all apps carry or have READY PR except dossiq (QUESTION queued); nothing to do

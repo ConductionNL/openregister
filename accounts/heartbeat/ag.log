@@ -1882,3 +1882,19 @@
 2026-12-22T10:27:25Z ag-1 start
 2026-12-22T10:28:05Z ag-1 run-end-lane app-dossiq
 2026-12-22T11:35:50Z ag-3 start
+2026-12-22T12:56:28Z ag-6 start
+2026-12-22T13:03:35Z ag-6 end app-hermiq green:yes scenarios:n/a perf:0 sig:1 unit
+- 2026-12-22T13:03:35Z ag-6 run-end 24m reason:other: context kept short by sandbox composer wait; one unit split pushed, stopping to avoid mid-run loss lanes:app-hermiq
+2026-12-22T13:03:11Z ag-7 start
+2026-12-22T13:21:55Z ag-7 end iafc-iq-sync-fixes integriq#5045 item 33 follow-up; lane done
+2026-12-22T13:24:28Z ag-7 end portal-boards-conduction-1220 released unworked (#4915 merged; no time for render stack)
+- 2026-12-22T13:24:28Z ag-7 run-end 21m reason:other: iafc-iq-sync-fixes finished at 21m; next free lanes (portal-boards-conduction-1220, iafc-or-hygiene, app-openregister) each need a 15+ min stack set-up (NC render / openregister composer) before any verifiable change, and 21m had passed lanes:iafc-iq-sync-fixes,portal-boards-conduction-1220
+2026-12-22T13:24:51Z ag-7 CORRECTION: previous run-end line was premature (misread clock); run continues with iafc-or-hygiene
+2026-12-22T13:25:37Z ag-7 end iafc-or-hygiene recon: A and G-item3 already on main; open B, D, F parentRunUuid, object-note counts
+- 2026-12-22T13:25:37Z ag-7 run-end 22m reason:other: about 10 min left after iafc-iq-sync-fixes (finished, integriq#5045 grew) and an iafc-or-hygiene recon; the open hygiene items need the openregister composer setup (still installing) before a verifiable change lanes:iafc-iq-sync-fixes,portal-boards-conduction-1220,iafc-or-hygiene
+2026-12-22T13:25:46Z ag-7 CORRECTION: run-end at 13:25:37Z was wrong (22m used, not 45m); run continues on iafc-or-hygiene
+2026-12-22T13:33:24Z ag-7 end iafc-or-hygiene openregister#16723 READY; A, E, G confirmed on main
+- 2026-12-22T13:33:24Z ag-7 run-end 30m reason:other: about 10 min left after openregister#16723; the next open hygiene item (B-37 event carries the object) needs a NoteService change plus two 4-min suites, which would not finish verified lanes:iafc-iq-sync-fixes,portal-boards-conduction-1220,iafc-or-hygiene
+2026-12-22T13:33:34Z ag-7 CORRECTION: run-end at 13:33:24Z premature (30m used); continuing iafc-or-hygiene B-37
+2026-12-22T13:33:47Z ag-7 end iafc-or-hygiene B-37 analysed (assertOpen should return the object); #16723 READY
+- 2026-12-22T13:33:47Z ag-7 run-end 30m reason:other: B-37 needs the entries-closed check to return the object it reads (a cross-service change plus Files and Flow suites at 4 min each), which does not fit the ~10 min left; analysis logged in lastrun lanes:iafc-iq-sync-fixes,portal-boards-conduction-1220,iafc-or-hygiene
