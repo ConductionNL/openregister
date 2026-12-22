@@ -74,12 +74,7 @@ class TransferPackaging {
 	 */
 	public function deliver(TransferAttempt $run, array $sipFiles): array {
 		$results  = $this->sendAll(transport: $run->transport, sipFiles: $sipFiles);
-		$context  = TransferContext::confirmed(
-			transferList: $run->transferList,
-			transportName: $run->transportName(),
-			confirmedAt: (new DateTime())->format('c')
-		);
-		$delivery = new TransferDelivery(results: $results, objectsWithFiles: $run->objectsWithFiles, context: $context);
+		$delivery = new TransferDelivery(results: $results, objectsWithFiles: $run->objectsWithFiles, context: $this->confirmedContext(run: $run));
 		$run->transferList = $this->pipeline->processor->process(transferList: $run->transferList, delivery: $delivery);
 		$transferList      = $run->recordOutcome(
 			outcome: (string)$run->transferList['status'],
@@ -89,6 +84,21 @@ class TransferPackaging {
 
 		return $transferList;
 	}//end deliver()
+
+	/**
+	 * The context of the attempt's confirmations: the transport and the moment.
+	 *
+	 * @param TransferAttempt $run The attempt.
+	 *
+	 * @return TransferContext
+	 */
+	private function confirmedContext(TransferAttempt $run): TransferContext {
+		return TransferContext::confirmed(
+			transferList: $run->transferList,
+			transportName: $run->transportName(),
+			confirmedAt: (new DateTime())->format('c')
+		);
+	}//end confirmedContext()
 
 	/**
 	 * One transport send per package — no retry loop, no sleep. Each package
