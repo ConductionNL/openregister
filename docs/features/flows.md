@@ -716,6 +716,20 @@ the flow editor:
 
 ![The "Tag an object" step's form: action, tag, colour, object and the create switch](flow-tag-object-step-form.png)
 
+**`openregister.object-note`** (Add a note). Writes a note on the object of each
+item and needs the right to update it. Keys: `uuid` (empty means the item's object),
+`message`, `visibility`, `externalId`, `dedupe` (`externalId` or `message` skips a
+note already there) and `author` (file the note under another account; only when
+the run acts as an administrator). Each item leaves with `_note.outcome` `created`
+or `present`.
+
+**`openregister.object-follow`** (Follow an object). Makes a user follow the object
+of each item. Keys: `uuid` (empty means the item's object), `userId` (can use item
+fields such as `{{watcher}}`) and `notify`. The run needs the right to update the
+object, and the follower must be an enabled account that may read it; otherwise the
+item leaves with `_follow.outcome: refused` and the reason, not an error. An
+existing follow is kept (`present`).
+
 **`openregister.unlock-object`** (Unlock an object). Keys: `uuid`. Releases a
 lock this run holds. Optional: a run releases all its locks when it ends,
 however it ends. This step only releases sooner.
