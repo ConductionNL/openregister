@@ -1076,3 +1076,8 @@
 - main 0c084a0f: only Container image and dependabot runs completed green; #10168 (main-green) still open/blocked. 12+ open refactor PRs into feature/refactoring from one day: next owner should merge-base-check them for conflicts with each other before adding more units.
 - Left: BerichtenboxService::sendMessage 7, CaseEmailService::recordSentEmail 6, goal 2 coverage.
 - 2026-12-22T11:25:23Z jc-1 run-end 1m reason:other: lane saturated with parallel PRs and its remaining units need a 12m composer setup plus a large rewrite; nothing new pushed lanes:app-dossiq
+
+## 2026-12-22T11:48:31Z ag-2 (sonnet), app-dossiq
+- Goal 4: dossiq#10256 (feature/refactor-units-dossiq-1222-ag2 -> feature/refactoring, non-draft): BerichtenboxService::sendMessage 7 -> 1 param (letter array), interface, controller, RequesterNoticeSender and tests updated; 177 related tests green, mutant caught. recordSentEmail is already in #10252.
+- Goal 2: dossiq#10257 (feature/cov-dossiq-1222-ag2b, stacked on #10256, into feature/refactoring because feature/test-coverage lacks the class): AdviceBodyTalliesTest, 4 tests, boundary mutant caught. Other classes without any test: QueryRefusal, IntakeLogStore, EndingWrite, AdviceInboxRows, EndOfDayReadStates.
+- TRAP: composer install --prefer-source takes ~15 min; start it first. phpcs flags long lines >150 in tests, split array literals.
