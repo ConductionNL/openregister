@@ -360,22 +360,6 @@ class OasRbacAnnotator {
 	}//end describableRequired()
 
 	/**
-	 * The described schema with its governance extensions: classification and catalogue block, and how many
-	 * properties were withheld from this reader.
-	 *
-	 * @param array<string, mixed> $described The described schema.
-	 * @param object               $schema    The schema.
-	 * @param int                  $withheld  The number of properties withheld.
-	 *
-	 * @return array<string, mixed> The described schema.
-	 *
-	 * @spec openspec/specs/oas-generation/spec.md
-	 */
-	public function withGovernance(array $described, object $schema, int $withheld): array {
-		return self::withWithheldCount(described: self::withCatalogue(described: $described, schema: $schema), withheld: $withheld);
-	}//end withGovernance()
-
-	/**
 	 * The described schema with its classification and catalogue block, when set.
 	 *
 	 * The OpenAPI document does not know its reader, and it is published to
@@ -389,7 +373,7 @@ class OasRbacAnnotator {
 	 *
 	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-catalogue-metadata-travels-with-the-register
 	 */
-	private static function withCatalogue(array $described, object $schema): array {
+	public function withCatalogue(array $described, object $schema): array {
 		$serialised = SchemaCatalogue::withoutContact(schema: ['classification' => $schema->getClassification(), 'catalogue' => $schema->getCatalogue()]);
 		if ($serialised['classification'] !== null) {
 			$described['x-openregister-classification'] = $serialised['classification'];
@@ -401,30 +385,6 @@ class OasRbacAnnotator {
 
 		return $described;
 	}//end withCatalogue()
-
-	/**
-	 * The described schema, marked with how many properties were withheld from it, if any.
-	 *
-	 * @param array<string, mixed> $described The described schema.
-	 * @param int                  $withheld  The number of properties withheld.
-	 *
-	 * @return array<string, mixed> The described schema.
-	 *
-	 * @spec openspec/specs/oas-generation/spec.md
-	 */
-	private static function withWithheldCount(array $described, int $withheld): array {
-		if ($withheld > 0) {
-			// A COUNT, NEVER NAMES. Naming them here would be the leak with an
-			// audit trail attached. Saying nothing would be worse in its own
-			// way: an integrator reading four properties cannot tell whether
-			// that is the whole schema or the part they are allowed to see, and
-			// would build as though it were complete. The count says there is
-			// more here and it is not yours, without saying what.
-			$described['x-openregister-withheld-properties'] = $withheld;
-		}
-
-		return $described;
-	}//end withWithheldCount()
 
 	/**
 	 * The shared answer to "may this person see this field".

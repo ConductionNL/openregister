@@ -892,8 +892,32 @@ class OasService implements OasServiceInterface {
 			$described['required'] = $required;
 		}
 
-		return $this->rbacAnnotator->withGovernance(described: $described, schema: $schema, withheld: $withheld);
+		return $this->withWithheldCount(described: $this->rbacAnnotator->withCatalogue(described: $described, schema: $schema), withheld: $withheld);
 	}//end enrichSchema()
+
+	/**
+	 * The described schema, marked with how many properties were withheld from it, if any.
+	 *
+	 * @param array<string, mixed> $described The described schema.
+	 * @param int                  $withheld  The number of properties withheld.
+	 *
+	 * @return array<string, mixed> The described schema.
+	 *
+	 * @spec openspec/specs/oas-generation/spec.md
+	 */
+	private function withWithheldCount(array $described, int $withheld): array {
+		if ($withheld > 0) {
+			// A COUNT, NEVER NAMES. Naming them here would be the leak with an
+			// audit trail attached. Saying nothing would be worse in its own
+			// way: an integrator reading four properties cannot tell whether
+			// that is the whole schema or the part they are allowed to see, and
+			// would build as though it were complete. The count says there is
+			// more here and it is not yours, without saying what.
+			$described['x-openregister-withheld-properties'] = $withheld;
+		}
+
+		return $described;
+	}//end withWithheldCount()
 
 	/**
 	 * The core API properties plus the sanitised schema properties this caller may read.
