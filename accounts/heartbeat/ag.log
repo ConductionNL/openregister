@@ -1930,3 +1930,5 @@
 - 2026-12-22T21:29:02Z ag-2 run-end 4m reason:other: the free lanes (app-openregister, or-phpmd-coupling-2, app-* and perf-*) were saturated or recently worked by other pool workers, and main CI is pending, so there was no safe change for a Sonnet run lanes:app-openregister
 2026-12-22T21:42:53Z ag-4 start
 2026-12-22T21:43:12Z ag-4 end app-openregister saturated
+2026-12-22T21:43:20Z ag-4 end app-versioniq DONE, nothing to do
+- 2026-12-22T21:43:20Z ag-4 run-end 6m reason:other: app-openregister saturated per cc-8/cc-6/ag-2/ag-3 notes, app-versioniq DONE, app-dossiq leased, perf/app lanes recently checked with nothing buildable; no stack-free work lanes:app-openregister,app-versioniq
