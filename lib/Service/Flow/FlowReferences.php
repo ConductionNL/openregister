@@ -86,26 +86,56 @@ class FlowReferences {
 	 */
 	public function resolve(string $reference, ?string $organisation, ?string $preferApp=null): ?string {
 		$reference = trim($reference);
-		if ($reference === '') {
-			return null;
-		}
-
 		if (FlowIdentity::isUuid(text: $reference) === true) {
 			return strtolower($reference);
 		}
 
+		return $this->resolvedSlug(selection: self::selectionFor(reference: $reference, organisation: $organisation), preferApp: $preferApp);
+	}//end resolve()
+
+	/**
+	 * The lookup of a reference's slug in an organisation, or null when the slug or the organisation is empty.
+	 *
+	 * @param string      $reference    A flow reference that is not a uuid.
+	 * @param string|null $organisation The organisation.
+	 *
+	 * @return FlowSelection|null
+	 */
+	private static function selectionFor(string $reference, ?string $organisation): ?FlowSelection {
 		$slug = FlowIdentity::slugify(text: $reference);
 		if ($slug === '' || trim((string)$organisation) === '') {
 			return null;
 		}
 
-		$holders = $this->mapper->findAllFlows(
-			selection: new FlowSelection(organisation: (string)$organisation, slug: $slug),
-			query: new ListQuery(limit: self::LOOKUP_LIMIT, offset: 0)
-		);
+		return new FlowSelection(organisation: (string)$organisation, slug: $slug);
+	}//end selectionFor()
 
-		return self::chosen(holders: $holders, preferApp: $preferApp);
-	}//end resolve()
+	/**
+	 * The uuid of the one flow the lookup finds, or null.
+	 *
+	 * @param FlowSelection|null $selection The lookup, or null when there is nothing to look up.
+	 * @param string|null        $preferApp The app whose flow wins when several apps' flows hold the slug.
+	 *
+	 * @return string|null
+	 */
+	private function resolvedSlug(?FlowSelection $selection, ?string $preferApp): ?string {
+		if ($selection === null) {
+			return null;
+		}
+
+		return self::chosen(holders: $this->holders(selection: $selection), preferApp: $preferApp);
+	}//end resolvedSlug()
+
+	/**
+	 * The flows that hold a slug in an organisation.
+	 *
+	 * @param FlowSelection $selection The organisation and slug.
+	 *
+	 * @return array<int, Flow>
+	 */
+	private function holders(FlowSelection $selection): array {
+		return $this->mapper->findAllFlows(selection: $selection, query: new ListQuery(limit: self::LOOKUP_LIMIT, offset: 0));
+	}//end holders()
 
 	/**
 	 * The uuid a reference names, looked up in the organisation and app of the flow that holds it.
@@ -140,8 +170,8 @@ class FlowReferences {
 			return false;
 		}
 
-		foreach ($references as $reference) {
-			if (is_scalar($reference) === true && $this->resolveFrom(reference: (string)$reference, fromFlowId: $fromFlowId) === $flowUuid) {
+		foreach (array_filter($references, 'is_scalar') as $reference) {
+			if ($this->resolveFrom(reference: (string)$reference, fromFlowId: $fromFlowId) === $flowUuid) {
 				return true;
 			}
 		}
@@ -163,20 +193,44 @@ class FlowReferences {
 	 */
 	public function asSlugs(array $nodes, Flow $from): array {
 		foreach ($nodes as $position => $node) {
-			$keys = (self::NODE_REFERENCES[(string)(((array)$node)['type'] ?? '')] ?? []);
-			if ($keys === [] || is_array($node['config'] ?? null) === false) {
-				continue;
-			}
-
-			foreach ($keys as $key) {
-				if (array_key_exists($key, $node['config']) === true) {
-					$nodes[$position]['config'][$key] = $this->slugged(value: $node['config'][$key], from: $from);
-				}
-			}
+			$nodes[$position] = $this->nodeAsSlugs(node: $node, from: $from);
 		}
 
 		return $nodes;
 	}//end asSlugs()
+
+	/**
+	 * One node with its flow references written as slugs; a node without any is returned as it is.
+	 *
+	 * @param mixed $node The node.
+	 * @param Flow  $from The flow that holds it.
+	 *
+	 * @return mixed
+	 */
+	private function nodeAsSlugs(mixed $node, Flow $from): mixed {
+		foreach (self::referenceKeys(node: $node) as $key) {
+			if (array_key_exists($key, $node['config']) === true) {
+				$node['config'][$key] = $this->slugged(value: $node['config'][$key], from: $from);
+			}
+		}
+
+		return $node;
+	}//end nodeAsSlugs()
+
+	/**
+	 * The config keys of a node that hold flow references; none when the node has no config.
+	 *
+	 * @param mixed $node The node.
+	 *
+	 * @return list<string>
+	 */
+	private static function referenceKeys(mixed $node): array {
+		if (is_array($node) === false || is_array($node['config'] ?? null) === false) {
+			return [];
+		}
+
+		return (self::NODE_REFERENCES[(string)($node['type'] ?? '')] ?? []);
+	}//end referenceKeys()
 
 	/**
 	 * A reference value (one, or a list) with every uuid of a flow in the holder's organisation replaced by its slug.
@@ -195,13 +249,30 @@ class FlowReferences {
 			return $value;
 		}
 
-		$target = $this->flow(uuid: trim($value));
-		if ($target === null || $target->getOrganisation() !== $from->getOrganisation() || trim((string)$target->getSlug()) === '') {
+		$slug = self::slugIn(target: $this->flow(uuid: trim($value)), from: $from);
+
+		if ($slug === '') {
 			return $value;
 		}
 
-		return (string)$target->getSlug();
+		return $slug;
 	}//end slugged()
+
+	/**
+	 * The target's slug when it is a flow of the holder's organisation that has one, or an empty string.
+	 *
+	 * @param Flow|null $target The referenced flow.
+	 * @param Flow      $from   The holder.
+	 *
+	 * @return string
+	 */
+	private static function slugIn(?Flow $target, Flow $from): string {
+		if ($target === null || $target->getOrganisation() !== $from->getOrganisation() || trim((string)$target->getSlug()) === '') {
+			return '';
+		}
+
+		return (string)$target->getSlug();
+	}//end slugIn()
 
 	/**
 	 * The one flow a slug names: the preferred app's, or the only holder.
@@ -212,18 +283,35 @@ class FlowReferences {
 	 * @return string|null The uuid, or null when none or several answer.
 	 */
 	private static function chosen(array $holders, ?string $preferApp): ?string {
-		foreach ($holders as $holder) {
-			if ($preferApp !== null && $holder->getApp() === $preferApp) {
-				return strtolower((string)$holder->getUuid());
-			}
-		}
-
-		if (count($holders) !== 1) {
+		$candidates = self::preferredOrAll(holders: $holders, preferApp: $preferApp);
+		if (count($candidates) !== 1) {
 			return null;
 		}
 
-		return strtolower((string)$holders[0]->getUuid());
+		return strtolower((string)$candidates[0]->getUuid());
 	}//end chosen()
+
+	/**
+	 * The first holder of the preferred app alone, or every holder when none is the preferred app's.
+	 *
+	 * @param array<int, Flow> $holders   The flows holding the slug in the organisation.
+	 * @param string|null      $preferApp The preferred app.
+	 *
+	 * @return array<int, Flow>
+	 */
+	private static function preferredOrAll(array $holders, ?string $preferApp): array {
+		if ($preferApp === null) {
+			return $holders;
+		}
+
+		foreach ($holders as $holder) {
+			if ($holder->getApp() === $preferApp) {
+				return [$holder];
+			}
+		}
+
+		return $holders;
+	}//end preferredOrAll()
 
 	/**
 	 * The flow with this uuid, or null.
