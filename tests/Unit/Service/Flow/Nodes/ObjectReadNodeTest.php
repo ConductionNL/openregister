@@ -561,4 +561,105 @@ final class ObjectReadNodeTest extends TestCase {
 
 	}//end testAFullyRenderedFilterStillReads()
 
+	/**
+	 * A paged read starts at the repeat pass times the page size.
+	 *
+	 * @return void
+	 */
+	public function testAPagedReadStartsAtItsPass(): void {
+		$seen = [];
+		$this->objects->method('findAll')->willReturnCallback(
+			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true) use (&$seen): array {
+				$seen[] = [$config['offset'], $config['limit']];
+				return [];
+			}
+		);
+
+		foreach ([0, 1, 7] as $pass) {
+			$this->node->execute(new FlowNodeCall(
+				items: [FlowItems::item(json: ['iteration' => ['index' => $pass]])],
+				config: $this->config(['paged' => true, 'limit' => 100]),
+				context: $this->ownedContext
+			));
+		}
+
+		$this->assertSame([[0, 100], [100, 100], [700, 100]], $seen);
+
+	}//end testAPagedReadStartsAtItsPass()
+
+	/**
+	 * Without `paged`, or outside a repeat step, the read starts at the first object.
+	 *
+	 * @return void
+	 */
+	public function testAnUnpagedReadIgnoresThePass(): void {
+		$seen = [];
+		$this->objects->method('findAll')->willReturnCallback(
+			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true) use (&$seen): array {
+				$seen[] = $config['offset'];
+				return [];
+			}
+		);
+
+		$inLoop = [FlowItems::item(json: ['iteration' => ['index' => 3]])];
+		$this->node->execute(new FlowNodeCall(items: $inLoop, config: $this->config(), context: $this->ownedContext));
+		$this->node->execute(new FlowNodeCall(items: [FlowItems::item(json: [])], config: $this->config(['paged' => true]), context: $this->ownedContext));
+
+		$this->assertSame([0, 0], $seen);
+
+	}//end testAnUnpagedReadIgnoresThePass()
+
+	/**
+	 * `paged` is a boolean; a string such as "yes" is refused, not read as true.
+	 *
+	 * @return void
+	 */
+	public function testAPagedFlagMustBeBoolean(): void {
+		$this->expectException(UnexpectedValueException::class);
+		$this->node->validateConfig($this->config(['paged' => 'yes']));
+
+	}//end testAPagedFlagMustBeBoolean()
+
+	/**
+	 * Fifty thousand stored objects are read a page at a time, never all at once.
+	 *
+	 * The reconcile case: every pass asks for one page, gets at most one page
+	 * back, and the step's output is that page. The register is synthetic.
+	 *
+	 * @return void
+	 */
+	public function testFiftyThousandObjectsAreReadOnePageAtATime(): void {
+		$total = 50000;
+		$calls = 0;
+		$this->objects->method('findAll')->willReturnCallback(
+			function (array $config = []) use (&$calls, $total): array {
+				$calls++;
+				$end = min($total, $config['offset'] + $config['limit']);
+				$page = [];
+				for ($n = $config['offset']; $n < $end; $n++) {
+					$page[] = $this->entity('uuid-'.$n, ['key' => 'K-'.$n]);
+				}
+
+				return $page;
+			}
+		);
+
+		$largest = 0;
+		$keys = 0;
+		for ($pass = 0; $pass <= 500; $pass++) {
+			$out = $this->node->execute(new FlowNodeCall(
+				items: [FlowItems::item(json: ['iteration' => ['index' => $pass]])],
+				config: $this->config(['paged' => true, 'fanOut' => true, 'limit' => 100]),
+				context: $this->ownedContext
+			));
+			$largest = max($largest, count($out));
+			$keys += count($out);
+		}
+
+		$this->assertSame(501, $calls);
+		$this->assertSame(100, $largest);
+		$this->assertSame($total, $keys);
+
+	}//end testFiftyThousandObjectsAreReadOnePageAtATime()
+
 }//end class

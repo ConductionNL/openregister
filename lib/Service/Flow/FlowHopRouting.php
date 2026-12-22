@@ -79,13 +79,26 @@ final class FlowHopRouting {
 			items: $this->services->router->keepSucceededOffTheErrorBranch(exits: $exits, items: $pass->items)
 		);
 		$taken = $this->services->router->takenExits(exits: $exits, output: new FlowStepOutput(items: $items, context: $pass->context));
-		$firing = new ItemFiring(transition: $transition, items: $items, taken: $taken);
+		$firing = (new ItemFiring(transition: $transition, items: $items, taken: $taken))->withBranches(branches: $this->branchesFrom(hop: $hop));
 		$placeItems = $this->services->placement->advance(firing: $firing, placeItems: $pass->placeItems);
 		$pass->workflow->apply(subject: $pass->subject, transitionName: $hop->name());
 		$this->pruneUntakenExits(hop: $hop, taken: $taken);
 
 		return new FlowHopAdvance(items: $items, placeItems: $placeItems, taken: $taken);
 	}//end advance()
+
+	/**
+	 * The branch the items of this firing record on each merge they reach.
+	 *
+	 * @param FlowWalkHop|FlowStreamHop $hop The hop.
+	 *
+	 * @return array<string, string> Target node id => branch.
+	 *
+	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 */
+	private function branchesFrom(FlowWalkHop|FlowStreamHop $hop): array {
+		return (new FlowMergeNodes())->branchesInto(flow: $hop->pass->flow, fromNode: $hop->name());
+	}//end branchesFrom()
 
 	/**
 	 * Withdraw the tokens a choice did not take, and say so.

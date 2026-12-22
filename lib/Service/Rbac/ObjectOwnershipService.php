@@ -169,21 +169,19 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * hand a record to somebody who never asked for it, and a way for a caller to
 	 * put its own name on a record it may not edit.
 	 *
-	 * @param OwnedRecord $record  The record, its register and schema.
-	 * @param bool        $cascade Whether the change carries to the record's children.
+	 * @param OwnedRecord $record The record, its register and schema.
+	 * @param ClaimReach  $reach  The record alone, or the record and its owned children.
 	 *
 	 * @throws NotAuthorizedException When nobody is signed in, or the rules refuse this caller the edit.
 	 *
 	 * @return array The outcome, as {@see transfer()} describes it.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The cascade is a property of the
-	 * request, not a second behaviour: one record or its family, same transfer.
-	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	#[\Override]
-	public function claim(OwnedRecord $record, bool $cascade = false): array {
-		$actor = $this->callerUid();
+	public function claim(OwnedRecord $record, ClaimReach $reach = ClaimReach::Record): array {
+		$cascade = $reach->cascades();
+		$actor   = $this->callerUid();
 		if ($actor === null) {
 			throw new NotAuthorizedException(message: 'Sign in to take ownership of a record');
 		}
