@@ -1988,7 +1988,9 @@ the handler of a case and the list shows their name.
 
 - GIVEN the set `frankendesk` is gathered
 - WHEN its people with an account are listed
-- THEN they are `ines`, `jonas`, `sofia`, `piotr`, `nadia` and `anneli`
+- THEN they are `ines`, `jonas`, `sofia`, `piotr`, `nadia` and `anneli`, followed by the later colleagues `lukas`,
+  `matteo` and `noor`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by FrankendeskCastTest::testTheCastGathers}
 
 ### Requirement: The Wilgenboom set takes its school from learniq's po set
 
