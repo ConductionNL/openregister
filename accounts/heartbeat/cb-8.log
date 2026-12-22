@@ -108,3 +108,4 @@
 2026-12-22T22:26:16Z cb-8 start
 2026-12-22T22:58:49Z cb-8 end app-openregister green:main CI pending, no completed red scenarios:1055->1031 perf:0 sig:0
 - 2026-12-22T22:58:49Z cb-8 run-end 32m reason:other: lane batch pushed and recorded; remaining openregister items need a browser, a decision or a whole-run build (see app-state 22:40Z/run-end notes) lanes:app-openregister
+2026-12-22T23:26:15Z cb-8 start
