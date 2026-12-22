@@ -177,3 +177,4 @@
 
 ## 2026-12-22T22:00:51Z cb-3 (sonnet, app-thematiq)
 - Goal 1: main 1a8dbd6c was red on PHP Quality (phpmd): LoginCopyService and TokenReferenceService complexity 51 (limit 50, fails at >=50), plus a StaticAccess in withOwnGrid. thematiq#3710 (feature/fix-main-green-thematiq-20261222 -> main, non-draft): array_diff_key+array_filter('is_array') instead of unset/if (no closure: a Closure adds coupling and tips CBO to 14), hasTokenFile one check, rowOf by index. phpmd over lib clean, phpcs clean, 125 Login/TokenReference tests green. Recipe: plain composer install --prefer-dist --no-scripts works here (no composer-cloud.sh in thematiq).
+- 2026-12-22T22:35:22Z cb-3 run-end 44m reason:other: CI queue slow, PRs pushed and no failures yet; no lane leased at end lanes:app-launchpad(check),app-thematiq(#3710),app-integriq(#5069),app-stackiq(#2941,#2944 de-conflicted)

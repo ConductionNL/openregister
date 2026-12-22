@@ -126,3 +126,5 @@
 2026-12-22T20:24:36Z jc-1 start
 2026-12-22T20:25:42Z jc-1 end or-phpmd-coupling-2 no change: NoteService CBO 24 needs ~11 couplings removed (a single extraction cannot reach it), whole-run job; all other free lanes saturated or need a stack
 2026-12-22T22:24:20Z jc-1 start
+2026-12-22T22:28:57Z jc-1 end cov-pipelinq-n-z #5516 2 scenarios
+- 2026-12-22T22:28:57Z jc-1 run-end 30m reason:other: free lanes saturated or spec drift; one cov PR pushed lanes:app-openregister(released),cov-pipelinq-n-z
