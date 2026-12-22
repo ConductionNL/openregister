@@ -1,4 +1,5 @@
-# PRs the pool merge held at 2026-12-22T22:56:15Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-22T23:55:33Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+decidiq#3138 new red: Frontend Tests (unit) PHP Quality (phpstan);
 dossiq#10150 new red: PHP Quality (phpcs);
 filinq#2992 new red: Hydra Gates;
 filinq#3007 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
@@ -69,4 +70,5 @@ portaliq#4845 not mergeable (CONFLICTING)
 portaliq#4846 not mergeable (CONFLICTING)
 portaliq#4847 not mergeable (CONFLICTING)
 portaliq#4857 new red: Security (composer);
+portaliq#4938 new red: Frontend Check (check:schema-l10n);
 stackiq#2911 new red: Hydra Gates Security (composer);
