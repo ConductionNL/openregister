@@ -48,7 +48,7 @@ All notification delivery to Nextcloud users MUST go through Nextcloud's native 
 - WHEN `prepare()` is called
 - THEN it MUST use `IFactory::get('openregister', 'nl')` to load Dutch translations
 - AND the parsed subject MUST read the schema's custom per-locale subject when declared, otherwise the canonical Dutch object-created string with the object title and register name substituted
-- AND it MUST add a primary action labelled `Bekijken` linking to the absolute route `openregister.dashboard.page` with fragment `#/registers/{registerId}/schemas/{schemaId}/objects/{objectUuid}`, request type `GET`
+- AND it MUST add a primary action labelled `Bekijken` linking to the object: the owning app's registered deep link when an app claimed the schema, else OpenRegister's object view `/apps/openregister/objects/{registerId}/{schemaId}/{objectUuid}` (no hash fragment), request type `GET`
 - AND the notification icon MUST be set via `IURLGenerator::imagePath('openregister', ...)`
 
 #### Scenario: AnnotationNotifier renders object_updated with en i18n

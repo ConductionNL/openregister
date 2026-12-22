@@ -50,13 +50,14 @@ fork or duplicate the schema.
 
 ### Requirement: REQ-OR-MAN-002 Manifest declares zero Conduction-app dependencies
 
-The manifest's `dependencies` field SHALL be an empty array `[]`. OpenRegister
-is the platform foundation; it has no upstream Conduction-app dependencies.
+The manifest SHALL declare no Conduction-app dependencies: `dependencies` is
+absent or an empty array `[]`. OpenRegister is the platform foundation; it has
+no upstream Conduction-app dependencies.
 
 #### Scenario: Foundation declares no dependencies
 
 - **WHEN** `src/manifest.json` is loaded
-- **THEN** `manifest.dependencies` is the empty array `[]`
+- **THEN** `manifest.dependencies` is absent or the empty array `[]`
 
 #### Scenario: Loader skips dependency check on empty deps
 
@@ -70,7 +71,7 @@ is the platform foundation; it has no upstream Conduction-app dependencies.
 ### Requirement: REQ-OR-MAN-003 Manifest declares one entry per route
 
 The manifest's `pages[]` SHALL contain exactly one entry per route OR exposes
-(currently 31, excluding the `*` catch-all). Each entry SHALL set `id` (= route
+(excluding the `*` catch-all; the count is not pinned here, it follows the routes). Each entry SHALL set `id` (= route
 name, matched against `$route.name` by `CnPageRenderer`), `route` (= path
 pattern), `type`, and `title` (i18n key).
 
@@ -90,7 +91,7 @@ not feasible.
 
 - **WHEN** the build runs `check:manifest`
 - **THEN** `manifest.pages[].length` equals the number of declared menu
-  destinations (currently 31) and every `id` is unique
+  destinations and every `id` is unique
 
 #### Scenario: Every page resolves to a registry component
 
@@ -226,14 +227,15 @@ and SHALL fail the job on schema errors.
 ### Requirement: REQ-OR-MAN-008 Manifest version reflects the adoption tier
 
 The manifest's top-level `version` SHALL be a semver string declaring the
-adoption tier. Tier-4 / full-shell adoption SHALL be expressed as `"1.0.0"`
-(no longer sub-1.0.0 — the original Tier-1/Tier-2 numbering in the superseded
+adoption tier. Tier-4 / full-shell adoption SHALL be expressed as a version of
+`1.0.0` or above (no longer sub-1.0.0 — the original Tier-1/Tier-2 numbering in the superseded
 proposal is superseded by the shell-swap shipping the full shell at once).
 
-#### Scenario: Tier-4 ships at 1.0.0
+#### Scenario: Tier-4 ships at 1.0.0 or above
 
 - **WHEN** the manifest is loaded
-- **THEN** `manifest.version` is `"1.0.0"`
+- **THEN** `manifest.version` is a semver string of `1.0.0` or above (the exact
+  version is not pinned here)
 
 #### Scenario: Validator enforces the field
 

@@ -270,7 +270,8 @@ OpenRegister's `Notifier` class generates notification links pointing to object 
 #### Scenario: Notification links without registered deep link
 - **GIVEN** a notification is generated for an object with no deep link registration
 - **WHEN** the `Notifier` resolves the notification link
-- **THEN** the link falls back to `IURLGenerator::linkToRouteAbsolute('openregister.dashboard.page')` with a hash fragment to the object
+- **THEN** the link falls back to OpenRegister's object view `/apps/openregister/objects/{register}/{schema}/{uuid}` (a path, no hash fragment: the origin app's `#/registers/...` hash was never a route there)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test of the fallback link; asserted by phpunit:Service\Notification\DispatcherObjectDetailFallbackTest::testAnUnclaimedSchemaOpensTheObjectInOpenRegister
 
 #### Scenario: Configuration update notification uses existing pattern
 - **GIVEN** a configuration update notification is created

@@ -206,12 +206,16 @@ read), the golden record, and webhook health. It SHALL source all server data
 through these APIs — never from DOM data-attributes; any bootstrap value SHALL
 come from `loadState` (`@nextcloud/initial-state`).
 
-#### Scenario: Store is registered and read-only
+#### Scenario: Store is registered and keeps no merge logic client-side
 
 - **WHEN** the app store initialises
 - **THEN** `useQualityStore` MUST be registered in `src/store/store.js`
-- **AND** its actions MUST perform only read (GET) requests against the MDM /
+- **AND** its read actions MUST perform only read (GET) requests against the MDM /
   webhook APIs
+- **AND** its write actions (`previewMerge`, `executeMerge`, `reverseMerge`, the
+  attribute override and trust rule actions) MUST be thin POST/PUT/DELETE wrappers
+  over the server's merge and override endpoints, with no merge or survivorship
+  logic in the store
 
 #### Scenario: No DOM-attribute data reads
 
