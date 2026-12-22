@@ -242,3 +242,9 @@ No merges by this lane (rule 3).
 
 ## Coordinator, 2026-12-22 about 12:30
 - Local: the real Jira synced-notes run matches the dry run exactly (+1,151 created, 552 adopted, 1,703 with externalId; no duplicates; the external author renders). MERGED humaniq #1675 (precise dedupe) and integriq #5027 / openregister #16686 earlier.
+
+## iafc-eboekhouden (2026-12-22T11:57:13Z, jc-7)
+- integriq#5028 (draft, held for iafc-merge-train): e-Boekhouden to shillinq as the read-only configuration package `configurations/eboekhouden-shillinq/`, from branch feature/eboekhouden-shillinq-package with main (incl. #5018 read-only guard) merged in.
+- Local: `composer check:strict` ALL PASSED on 83c639110 (15,536 tests, 10 skipped). No suppressions added; no inherited reds tripped.
+- integriq#4915 closed, body starts with "Superseded by #5028"; its branch kept.
+- Open findings carried in the package: debit/credit side of mutation types 1-6 and the VAT split stay `sign-rule-unverified`; first live read only on the laptop after Ruben says go.
