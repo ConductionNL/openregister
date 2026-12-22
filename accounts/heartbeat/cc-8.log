@@ -81,3 +81,5 @@
 2026-12-22T00:37:50Z cc-8 end or-phpmd-coupling no code; DraftFinder 19 + ObjectWrites 14 analysed, both need an interface/ctor change
 2026-12-22T00:40:47Z cc-8 end launchpad-budget-red-1219 #4605 extended (12 E2E reds), dispatch 50937127736
 2026-12-22T00:50:35Z cc-8 end iafc-iq-sync-fixes integriq#5010 READY (fix 1); fixes 3+4 on feature/fix-config-import-self-slug (no PR yet)
+2026-12-22T00:53:12Z cc-8 end iafc-iq-sync-fixes #5010 READY; fixes 3,4,9,10 on feature/fix-config-import-self-slug (PR next run)
+- 2026-12-22T00:53:12Z cc-8 run-end 24m reason:context-full lanes:launchpad-budget-red-1219,or-phpmd-coupling,iafc-iq-sync-fixes
