@@ -510,3 +510,7 @@
 ## 2026-12-22T13:44:04Z jc-3 (sonnet) app-humaniq goal 1
 - main 87da2fc8 red only on phpstan parameterByRef.unusedType in MigrateHoursProcess::loadAll. Fix humaniq#1679 (feature/fix-main-green-humaniq-20261222 -> main, non-draft, php -l only). Promotion #1649 dirty: waits on #1677 (merge of main into feature/refactoring, clean).
 - Other apps checked: decidiq main Newman red is the additional-app enable env failure (infra, not code); planninq#1528 and thematiq dirty PRs are dependabot; opencatalogi#3166 is a 10-day-old fix branch (not touched).
+
+## 2026-12-22T14:41:20Z jc-3 (sonnet) app-humaniq goal 4
+- humaniq#1680 (feature/sig-units-humaniq-jc3-1222 -> feature/refactoring, non-draft): TimeEntryHoursDeriver::fromDay, CaoComponentPayService::foldFor, CalendarSubscriptionPoller::poll, RosterAssignmentProjectionService::project, OfferEsignService::syncOne split. tests/Unit/Service 2650 OK, phpcs clean, mutants killed.
+- Next: nloc 16-22 list via lizard (TimesheetReopenGuard::check, RosterCompetenceGuard::check, LeaveCalendarService::upsertEvent, NlFleetChecks::bijtellingMatchesFormula, controllers' overview/billableShareRead); 5-param units need interface changes.
