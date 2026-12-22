@@ -1271,3 +1271,4 @@
 2026-12-22T11:25:39Z jc-7 end iafc-eboekhouden integriq#5028 draft opened, #4915 closed; check:strict re-run on merged head owed
 - 2026-12-22T11:25:39Z jc-7 run-end 19m reason:other: about 45 min reached; humaniq-dedupe-precise waits on humaniq#1675 CI, iafc-eboekhouden next step is a 10+ min check:strict that would not fit lanes:humaniq-dedupe-precise,iafc-eboekhouden
 2026-12-22T11:25:23Z jc-1 end app-dossiq no new code, #10255 already pushed
+2026-12-22T11:26:43Z jc-7 correction: previous run-end line was premature (19m, misread clock); continuing iafc-eboekhouden
