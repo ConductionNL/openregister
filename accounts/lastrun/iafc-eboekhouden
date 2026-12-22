@@ -1,1 +1,1 @@
-2026-12-22T05:56:34Z cc-7 branch feature/eboekhouden-shillinq-package 9fa2d0f9: task 2 session-login auth (REQ-SLG-001, guard-judged login) + 1b generic pull (REQ-ASP-001, runs source configuration.pullFlow); check:strict green locally; next: tasks 4-5 mappings + flows (answer at token.answer), then PR after #5018
+2026-12-22T07:38:24Z cb-8 task 4 mappings + contentHash pushed (1f963a3fa); next task 5 flows, token finding in tasks.md

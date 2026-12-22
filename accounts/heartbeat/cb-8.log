@@ -79,3 +79,4 @@
 2026-12-22T03:00:35Z cb-8 end iafc-run-log-size openregister#16644 task 4 debug option
 - 2026-12-22T03:00:35Z cb-8 run-end 35m reason:other: two lanes done (integriq#5013 main green, openregister#16644 run-log task 4); the remaining run-log tasks need a live large-run measurement (2,7), draft #16633 (5) or frontend work too large for the 10 minutes left; other free lanes wait on Ruben or a laptop measure lanes:iafc-iq-main-green,iafc-run-log-size
 2026-12-22T07:25:20Z cb-8 start
+2026-12-22T07:38:24Z cb-8 end iafc-eboekhouden task 4 mappings pushed, task 5 planned
