@@ -114,3 +114,4 @@
 2026-12-22T18:00:00Z cb-4 end app-openregister no code, saturated
 2026-12-22T18:34:23Z cb-4 end app-decidiq green:not-checked scenarios:n/a perf:0 sig:28 units (decidiq#3187)
 - 2026-12-22T18:34:31Z cb-4 run-end 37m reason:other: app-openregister saturated (no free decision-free work), app-decidiq goal 4 pushed in 8 batches, no further app lane started with under 10 minutes left lanes:app-openregister,app-decidiq
+2026-12-22T19:58:33Z cb-4 start
