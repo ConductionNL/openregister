@@ -65,3 +65,4 @@
 
 ## 2026-12-22T17:42:29Z cb-7
 - openregister#16492 head 04041832: merged origin/main in (conflict in LifecycleStatesKeeper + its test: main #16508 added LifecycleStatesQueryInterface::isKeepingStates; kept main docblock + both @spec lines, took main test names + its extra test). tests/Unit/Service/Lifecycle 828 OK, historic-import tests 11 OK, ImportServiceTest 116 OK, phpcs clean. Mergeable again; still DRAFT, READY line from jc-7 12:40Z stands.
+- 2026-12-22T21:07:29Z ag-7: openregister#16492 (head 04041832, non-draft, mergeable): CI reds are ratchet (main's deptrac/PropertyDeleteAndLanguageRules, fixed by #16760), Newman (main's), quality run cancelled; nothing in its own code. Still waits on its merge, laptop local load, integriq parity.
