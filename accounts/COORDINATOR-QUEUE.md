@@ -130,3 +130,4 @@
 - 2026-12-22T18:07:54Z ag-2 WITHDRAWN dossiq#10256 superseded by 12017b54 (same sendMessage change already on feature/refactoring); #10257 now only AdviceBodyTalliesTest
 - 2026-12-22T18:25:17Z launchpad-flaky-specs-1222 (pool ag-1) READY launchpad#4613 (loaded single-core run with competing load, 3x on the 3 fixed specs and 2x on the 9 other listed specs: all green, eslint+prettier clean)
 - 2026-12-22T18:41:17Z cc-1 NOTE or-phpmd-size-2: openregister has 175 open PRs (about 80 or-phpmd, newest 8 all mergeable); I opened none. The laptop merge round should drain them before more phpmd lanes run.
+- 2026-12-22T18:49:33Z app-openregister (pool cc-8) QUESTION openregister deletion-audit-trail scenario 'Distinguish data subject from deleting actor' asks erasure to pseudonymise the audit 'changed' field, but audit rows are hash-chained and immutable and no erasure path touches them: implement (re-seal? pseudonym map?) or change the spec?
