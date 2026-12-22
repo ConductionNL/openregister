@@ -50,22 +50,44 @@ final class ImportFileHistoryProbe {
 	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-only-a-historic-import-may-carry-a-history
 	 */
 	public static function anyRowCarriesHistory(mixed $decoded): bool {
-		if (is_array($decoded) === false) {
-			return false;
-		}
-
-		if (array_is_list($decoded) === true) {
-			return self::listCarriesHistory(rows: $decoded);
-		}
-
-		foreach ($decoded as $value) {
-			if (is_array($value) === true && array_is_list($value) === true && self::listCarriesHistory(rows: $value) === true) {
+		foreach (self::rowLists(decoded: $decoded) as $rows) {
+			if (self::listCarriesHistory(rows: $rows) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end anyRowCarriesHistory()
+
+	/**
+	 * The lists of rows in a decoded import file: the file itself when it is a list, else every list it holds.
+	 *
+	 * @param mixed $decoded The decoded import file.
+	 *
+	 * @return list<list<mixed>>
+	 */
+	private static function rowLists(mixed $decoded): array {
+		if (is_array($decoded) === false) {
+			return [];
+		}
+
+		if (array_is_list($decoded) === true) {
+			return [$decoded];
+		}
+
+		return array_values(array_filter($decoded, self::isList(...)));
+	}//end rowLists()
+
+	/**
+	 * Whether a value is a list.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isList(mixed $value): bool {
+		return is_array($value) === true && array_is_list($value) === true;
+	}//end isList()
 
 	/**
 	 * Whether one list of rows has a row with `@self.history`.

@@ -103,24 +103,47 @@ final class ImportedRowHistory {
 			throw new InvalidArgumentException('@self.history entry '.$index.' is not an object.');
 		}
 
-		$action = ($entry['action'] ?? null);
-		if (is_string($action) === false || trim($action) === '') {
-			throw new InvalidArgumentException('@self.history entry '.$index.' has no action.');
-		}
-
-		$changed = ($entry['changed'] ?? []);
-		if (is_array($changed) === false) {
-			$changed = [];
-		}
-
 		return [
-			'action' => trim($action),
+			'action' => self::action(value: ($entry['action'] ?? null), index: $index),
 			'user' => self::text(value: ($entry['user'] ?? null)),
 			'userName' => self::text(value: ($entry['userName'] ?? null)),
-			'changed' => $changed,
+			'changed' => self::changed(value: ($entry['changed'] ?? [])),
 			'occurredAt' => self::moment(value: ($entry['at'] ?? null), index: $index),
 		];
 	}//end entry()
+
+	/**
+	 * The entry's action, trimmed.
+	 *
+	 * @param mixed $value The entry's `action`.
+	 * @param int   $index Its position in the list, for the error.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the action is missing or blank.
+	 */
+	private static function action(mixed $value, int $index): string {
+		if (is_string($value) === false || trim($value) === '') {
+			throw new InvalidArgumentException('@self.history entry '.$index.' has no action.');
+		}
+
+		return trim($value);
+	}//end action()
+
+	/**
+	 * The entry's changed fields; an empty list when it carries something else.
+	 *
+	 * @param mixed $value The entry's `changed`.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function changed(mixed $value): array {
+		if (is_array($value) === false) {
+			return [];
+		}
+
+		return $value;
+	}//end changed()
 
 	/**
 	 * A non-empty string, or null.

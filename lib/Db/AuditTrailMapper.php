@@ -71,6 +71,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IRequest;
@@ -948,14 +949,9 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 */
 	private function applyFindSort(IQueryBuilder $qb, array $sort): void {
 		foreach ($sort as $field => $direction) {
-			if ($field === 'created') {
-				// An imported entry sorts at the moment it happened, a native one at its write moment.
-				$qb->addOrderBy($qb->createFunction('COALESCE(occurred_at, created)'), self::sortOrder(direction: $direction));
-				continue;
-			}
-
-			if (in_array($field, self::QUERY_COLUMNS) === true) {
-				$qb->addOrderBy($field, self::sortOrder(direction: $direction));
+			$column = $this->sortColumn(qb: $qb, field: (string) $field);
+			if ($column !== null) {
+				$qb->addOrderBy($column, self::sortOrder(direction: $direction));
 			}
 		}
 
@@ -964,6 +960,28 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			$qb->addOrderBy('id', self::sortOrder(direction: $sort['created']));
 		}
 	}//end applyFindSort()
+
+	/**
+	 * What findTrail() sorts on for a requested column: `COALESCE(occurred_at, created)`
+	 * for `created`, the column itself when it is in QUERY_COLUMNS, else null (ignored).
+	 *
+	 * @param IQueryBuilder $qb    The query being built.
+	 * @param string        $field The requested column.
+	 *
+	 * @return IQueryFunction|string|null
+	 */
+	private function sortColumn(IQueryBuilder $qb, string $field): IQueryFunction|string|null {
+		if ($field === 'created') {
+			// An imported entry sorts at the moment it happened, a native one at its write moment.
+			return $qb->createFunction('COALESCE(occurred_at, created)');
+		}
+
+		if (in_array($field, self::QUERY_COLUMNS) === true) {
+			return $field;
+		}
+
+		return null;
+	}//end sortColumn()
 
 	/**
 	 * The SQL order of a requested sort direction: DESC when asked for (any case), else ASC.

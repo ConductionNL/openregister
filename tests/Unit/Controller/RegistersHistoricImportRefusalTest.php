@@ -61,12 +61,38 @@ final class RegistersHistoricImportRefusalTest extends TestCase {
 	public function testAHistoryOnAnOrdinaryImportIsABadRequest(): void {
 		$rows = [['title' => 'Case', '@self' => ['history' => [['action' => 'update', 'at' => '2024-01-02T03:04:05Z']]]]];
 
-		$response = $this->call(controller: $this->controller(admin: true), method: 'jsonImportRefusal', args: [['historic' => false], $rows]);
+		$response = $this->call(controller: $this->controller(admin: true), method: 'historyImportRefusal', args: [['historic' => false], $rows]);
 
 		$this->assertInstanceOf(JSONResponse::class, $response);
 		$this->assertSame(400, $response->getStatus());
 		$this->assertStringContainsString('@self.history', $response->getData()['error']);
 	}//end testAHistoryOnAnOrdinaryImportIsABadRequest()
+
+	/**
+	 * The same rows on a historic import pass the history check.
+	 *
+	 * @return void
+	 */
+	public function testAHistoryOnAHistoricImportIsNotRefused(): void {
+		$rows = [['title' => 'Case', '@self' => ['history' => [['action' => 'update', 'at' => '2024-01-02T03:04:05Z']]]]];
+
+		$this->assertNull($this->call(controller: $this->controller(admin: true), method: 'historyImportRefusal', args: [['historic' => true], $rows]));
+	}//end testAHistoryOnAHistoricImportIsNotRefused()
+
+	/**
+	 * A history in a list held by an envelope is found too; rows without one pass.
+	 *
+	 * @return void
+	 */
+	public function testAHistoryInsideAnEnvelopeIsFound(): void {
+		$controller = $this->controller(admin: true);
+		$envelope   = ['results' => [['title' => 'Case', '@self' => ['history' => []]]], 'total' => 1];
+		$plain      = ['results' => [['title' => 'Case', '@self' => ['schema' => 'x']]], 'total' => 1];
+
+		$this->assertSame(400, $this->call(controller: $controller, method: 'historyImportRefusal', args: [['historic' => false], $envelope])->getStatus());
+		$this->assertNull($this->call(controller: $controller, method: 'historyImportRefusal', args: [['historic' => false], $plain]));
+		$this->assertNull($this->call(controller: $controller, method: 'historyImportRefusal', args: [['historic' => false], 'not json']));
+	}//end testAHistoryInsideAnEnvelopeIsFound()
 
 	/**
 	 * A controller whose signed-in user is, or is not, an administrator.

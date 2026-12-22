@@ -1009,13 +1009,7 @@ class ImportService implements ObjectImporterInterface {
 					$outcome = 'updated';
 				}
 
-				$history = $this->historyOfRow(row: $row);
-				$saved   = $this->saveJsonImportRow(row: $row, target: $target);
-				foreach ($history as $entry) {
-					$this->stores->auditTrailMapper->recordImportedHistory(object: $saved, entry: $entry);
-				}
-
-				$summary[$outcome][] = $saved->getUuid();
+				$summary[$outcome][] = $this->saveJsonImportRowWithHistory(row: $row, target: $target)->getUuid();
 			} catch (\Throwable $e) {
 				$summary['errors'][] = ['object' => $row['name'], 'error' => $e->getMessage(), 'type' => get_class($e)];
 			}
@@ -1023,6 +1017,28 @@ class ImportService implements ObjectImporterInterface {
 
 		return $summary;
 	}//end saveJsonImportRows()
+
+	/**
+	 * Save one resolved row, then write its checked `@self.history` into its audit trail.
+	 *
+	 * The history is checked before the save, so a bad entry fails only its own row and writes nothing.
+	 *
+	 * @param array<string, mixed> $row    The row.
+	 * @param array<string, mixed> $target The register, schema and access flags of the import.
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-a-historic-import-carries-each-rows-own-past-changes-into-its-audit-trail
+	 */
+	private function saveJsonImportRowWithHistory(array $row, array $target): ObjectEntity {
+		$history = $this->historyOfRow(row: $row);
+		$saved   = $this->saveJsonImportRow(row: $row, target: $target);
+		foreach ($history as $entry) {
+			$this->stores->auditTrailMapper->recordImportedHistory(object: $saved, entry: $entry);
+		}
+
+		return $saved;
+	}//end saveJsonImportRowWithHistory()
 
 	/**
 	 * The checked `@self.history` of a resolved row, oldest first; empty when it has none.

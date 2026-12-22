@@ -2208,7 +2208,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 */
 	private function importJsonObjects(array $options): array|JSONResponse {
 		$peek = json_decode((string)file_get_contents($options['file']['tmp_name']), true);
-		$refusal = $this->jsonImportRefusal(options: $options, peek: $peek);
+		$refusal = ($this->historyImportRefusal(options: $options, peek: $peek) ?? $this->jsonImportRefusal(options: $options, peek: $peek));
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -2242,6 +2242,26 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	}//end jsonImportScope()
 
 	/**
+	 * The 400 for a JSON import that carries `@self.history` without historic=true, or null.
+	 *
+	 * @param array<string, mixed> $options The import options (historic).
+	 * @param mixed                $peek    The decoded file.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-only-a-historic-import-may-carry-a-history
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ImportFileHistoryProbe is a pure reader of the decoded file.
+	 */
+	private function historyImportRefusal(array $options, mixed $peek): ?JSONResponse {
+		if ($options['historic'] !== true && ImportFileHistoryProbe::anyRowCarriesHistory(decoded: $peek) === true) {
+			return new JSONResponse(data: ['error' => '@self.history is only accepted on a historic import (historic=true).'], statusCode: 400);
+		}
+
+		return null;
+	}//end historyImportRefusal()
+
+	/**
 	 * Why a JSON file cannot be imported as objects, or null when it can.
 	 *
 	 * A register bundle passes both checks: it brings its own register and schemas.
@@ -2250,14 +2270,8 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @param mixed                $peek    The decoded file.
 	 *
 	 * @return JSONResponse|null A 404 for a missing register, a 400 for an undetermined schema, or null.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ImportFileHistoryProbe is a pure reader of the decoded file.
 	 */
 	private function jsonImportRefusal(array $options, mixed $peek): ?JSONResponse {
-		if ($options['historic'] !== true && ImportFileHistoryProbe::anyRowCarriesHistory(decoded: $peek) === true) {
-			return new JSONResponse(data: ['error' => '@self.history is only accepted on a historic import (historic=true).'], statusCode: 400);
-		}
-
 		if ($this->isRegisterBundle(peek: $peek) === true) {
 			return null;
 		}
