@@ -138,3 +138,5 @@
 2026-12-22T17:05:47Z jc-6 end app-stackiq green:yes scenarios:n/a perf:0 sig:3 units
 - 2026-12-22T17:05:47Z jc-6 run-end 12m reason:other: clock/budget shows short run, three units pushed, no further free app lane fit (others leased or recently worked) lanes:app-stackiq
 2026-12-22T18:00:13Z jc-6 start
+2026-12-22T18:03:04Z jc-6 end app-hermiq green:yes scenarios:n/a perf:0 sig:2 units
+- 2026-12-22T18:03:04Z jc-6 run-end 2m reason:other: remaining hermiq units are 45-49 NLOC and every other app lane is leased or just worked lanes:app-hermiq
