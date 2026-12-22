@@ -166,6 +166,91 @@ class NoteServiceTest extends TestCase {
 		$this->assertSame('New note', $result['message']);
 	}
 
+	/**
+	 * A copied note keeps its source id in its metadata and shows it as `externalId`.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-notes-and-follows/spec.md
+	 */
+	public function testANoteCopiedFromAnotherSystemKeepsItsSourceId(): void {
+		$user = $this->createUser('admin', 'Admin');
+		$comment = $this->createComment('1', 'Copied', 'admin');
+		$metaData = null;
+		$comment->method('setMetaData')->willReturnCallback(function (?array $data) use (&$metaData, $comment) {
+			$metaData = $data;
+			return $comment;
+		});
+		$comment->method('getMetaData')->willReturnCallback(function () use (&$metaData): ?array {
+			return $metaData;
+		});
+
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->commentsManager->method('create')->willReturn($comment);
+		$this->userManager->method('get')->willReturn($user);
+
+		$result = $this->service->createNote((new NoteDraft(objectUuid: 'obj-uuid', message: 'Copied'))->withExternalId(' c-1 '));
+
+		$this->assertSame('c-1', $metaData['externalId']);
+		$this->assertSame('c-1', $result['externalId']);
+	}
+
+	/**
+	 * An author without an account reads with its stored name and as external, never as an account with that id.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+	 */
+	public function testAnExternalAuthorReadsWithItsStoredName(): void {
+		$comment = $this->createMock(IComment::class);
+		$comment->method('getId')->willReturn('7');
+		$comment->method('getMessage')->willReturn('Hi');
+		$comment->method('getActorType')->willReturn('external');
+		$comment->method('getActorId')->willReturn('admin');
+		$comment->method('getCreationDateTime')->willReturn(new \DateTime('2024-03-01T09:30:00+00:00'));
+		$comment->method('getMetaData')->willReturn(['actorDisplayName' => 'Jane Doe (tracker)']);
+		$this->commentsManager->method('getForObject')->willReturn([$comment]);
+		$this->userManager->expects($this->never())->method('get')->with('admin');
+
+		$note = $this->service->getNotesForObject('obj-uuid')[0];
+
+		$this->assertSame('Jane Doe (tracker)', $note['actorDisplayName']);
+		$this->assertTrue($note['isExternal']);
+		$this->assertSame('2024-03-01T09:30:00+00:00', $note['createdAt']);
+	}
+
+	/**
+	 * Linking an existing note writes its source id and link, keeps its other metadata and saves it.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+	 */
+	public function testLinkingANoteWritesItsSourceAndKeepsItsText(): void {
+		$comment = $this->createStatefulComment('9', 'Old text', 'admin', ['visibility' => 'public']);
+		$comment->expects($this->never())->method('setMessage');
+		$this->commentsManager->method('get')->with('9')->willReturn($comment);
+		$this->commentsManager->expects($this->once())->method('save')->with($comment);
+
+		$note = $this->service->linkNote(9, \OCA\OpenRegister\Kernel\Contracts\Value\NoteSource::fromArray(['system' => 'tracker', 'externalId' => 'c-1']));
+
+		$this->assertSame('c-1', $note['externalId']);
+		$this->assertSame(['system' => 'tracker', 'externalId' => 'c-1'], $note['sourceLink']);
+		$this->assertSame('public', $note['visibility']);
+		$this->assertSame('Old text', $note['message']);
+	}
+
+	/**
+	 * A note written here has no `externalId` field.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-notes-and-follows/spec.md
+	 */
+	public function testANoteWrittenHereHasNoSourceId(): void {
+		$user = $this->createUser('admin', 'Admin');
+		$comment = $this->createComment('1', 'Mine', 'admin');
+
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->commentsManager->method('create')->willReturn($comment);
+		$this->userManager->method('get')->willReturn($user);
+
+		$this->assertArrayNotHasKey('externalId', $this->service->createNote(new NoteDraft(objectUuid: 'obj-uuid', message: 'Mine')));
+	}
+
 	public function testCreateNoteThrowsWhenNoUser(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 
