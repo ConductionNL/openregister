@@ -52,6 +52,28 @@ class SubFlowNodeTest extends TestCase {
 	}//end finishedRun()
 
 	/**
+	 * A waited child's write outcomes are rolled up into the sub-flow step's report.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-run-outcome-summary/spec.md#requirement-a-sub-flow-run-names-the-run-that-called-it-req-fesr-021
+	 */
+	public function testAWaitedChildsOutcomesRollUpIntoTheStepsReport(): void {
+		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'child', 'edges' => []]);
+		$this->runs->method('queueRun')->willReturn($this->finishedRun(FlowRun::STATUS_QUEUED));
+		$child = $this->finishedRun(FlowRun::STATUS_COMPLETED);
+		$child->setLog([['transition' => 'w', 'type' => 'write', 'report' => ['outcomes' => ['created' => 2, 'updated' => 1]]]]);
+		$this->runs->method('executePass')->willReturn($child);
+		$report = new \OCA\OpenRegister\Service\Flow\FlowStepReport();
+
+		$this->node->execute(new FlowNodeCall(items: [FlowItems::item(json: ['a' => 1]), FlowItems::item(json: ['a' => 2])], config: ['flowId' => 'child', 'fanOut' => true], context: [\OCA\OpenRegister\Service\Flow\FlowStepReport::CONTEXT_KEY => $report]));
+
+		$outcomes = $report->take()['outcomes'];
+		$this->assertSame(4, $outcomes['created']);
+		$this->assertSame(2, $outcomes['updated']);
+	}//end testAWaitedChildsOutcomesRollUpIntoTheStepsReport()
+
+	/**
 	 * In a dry run the sub-flow step runs too, and its child run inherits the dry-run mode.
 	 *
 	 * @return void

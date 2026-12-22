@@ -36,3 +36,10 @@ summary builds on this link.
 - **THEN** the child's `parentRunUuid` is the calling run's uuid
 - @e2e exclude PHPUnit FlowRunRowTest::testASubFlowRunNamesItsParentRun
 
+#### Scenario: a parent's summary counts what its children wrote
+
+- **GIVEN** a sub-flow step that waits on its children, each of which writes objects
+- **WHEN** the children finish
+- **THEN** the sub-flow step's report carries the sum of the children's write outcomes, so the parent's summary rolls them up
+- @e2e exclude PHPUnit SubFlowNodeTest::testAWaitedChildsOutcomesRollUpIntoTheStepsReport
+
