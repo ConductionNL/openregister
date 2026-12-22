@@ -5676,6 +5676,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/InstanceSetSerialiser[.]php$'
         - type: directory
+          value: 'lib/Service/Import/InstanceSetUnlistedObjects[.]php$'
+        - type: directory
           value: 'lib/Service/Import/JsonImportRows[.]php$'
         - type: directory
           value: 'lib/Service/Import/MappedSheet[.]php$'
