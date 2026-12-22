@@ -476,3 +476,7 @@
 - TRAPS: FacadeToolInvoker is at the 25-method phpmd cap (adding a private helper adds TooManyMethods); ResponseGenerationHandler::runTurn answer-cache swap of messageHistory is risky to split; do not sed-delete by line number (I broke a docblock once, fixed in c80e06e).
 2026-12-22T15:59:23Z jc-5 (sonnet) app-hermiq: main green; merged main into dependabot hermiq#2343 (lock regenerated, not linted); hermiq#2469 WITHDRAWN (45 conflicts, superseded). goals 2-4 untouched this run (cc-6 did goal 4 in #2546).
 - 2026-12-22T15:59:23Z jc-5 run-end 28m reason:other: openregister saturated, hermiq only conflict work done; stopped early, budget fine but remaining lanes need big stacks lanes:app-openregister,app-hermiq
+
+## 2026-12-22T17:03:39Z cc-4 (sonnet) app-hermiq goal 4
+- main 88b17782 green, no conflicting PRs (all 8 open SIG/perf PRs clean). hermiq#2548 (feature/refactor-hermiq-cc4-1222 -> feature/refactoring, non-draft): NextcloudTaskClient::chatWithTools (toolRound) and TranslationChain::translate (finish) split; Llm 417 and Speech 50 unit tests, phpcs/phpmd/phpstan clean.
+- Remaining units on feature/refactoring are all 37-47 NLOC (TalkSessionRoom::attachToSession, SessionSerializer::serializeConversation, RestorePlanner::planBackupSchema, ResponseGenerationHandler::runTurn); the big ones wait on #2542-#2546 merging. Goal 2 left is browser-only scenarios (needs stack). Setup: composer-cloud.sh /home/user/hermiq; ../openregister sibling present.
