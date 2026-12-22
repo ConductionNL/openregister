@@ -110,3 +110,4 @@
 2026-12-22T15:38:00Z jc-5 end or-phpmd-size-2 conflicts resolved, #16733 verified
 - 2026-12-22T15:38:00Z jc-5 run-end 44m reason:other: remaining phpmd work needs more than the minutes left (MergeService verification used the run), lanes:or-phpmd-size-2
 2026-12-22T15:56:20Z jc-5 start
+2026-12-22T15:57:59Z jc-5 end app-openregister saturated
