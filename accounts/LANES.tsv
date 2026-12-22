@@ -590,3 +590,7 @@ or-schema-sources-l6	20	app-lanes/prompts/or-schema-sources-l6.md	LANE=or-schema
 or-schema-sources-l7	20	app-lanes/prompts/or-schema-sources-l7.md	LANE=or-schema-sources-l7	opus
 or-schema-sources-l9	20	app-lanes/prompts/or-schema-sources-l9.md	LANE=or-schema-sources-l9	opus
 or-schema-sources-l8	10	app-lanes/prompts/or-schema-sources-l8.md	LANE=or-schema-sources-l8	opus
+perf-l10n-nextcloud-native-1222	2	app-lanes/prompts/perf-l10n-nextcloud-native-1222.md	LANE=perf-l10n-nextcloud-native-1222	opus
+perf-dialogs-alias-1222	2	app-lanes/prompts/perf-dialogs-alias-1222.md	LANE=perf-dialogs-alias-1222	any
+perf-initial-state-rollout-1222	2	app-lanes/prompts/perf-initial-state-rollout-1222.md	LANE=perf-initial-state-rollout-1222	any
+perf-grant-probe-1222	2	app-lanes/prompts/perf-grant-probe-1222.md	LANE=perf-grant-probe-1222	opus
