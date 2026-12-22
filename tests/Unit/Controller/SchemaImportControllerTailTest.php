@@ -67,7 +67,7 @@ final class SchemaImportControllerTailTest extends TestCase {
 				importService: $service,
 				schemaMapper: $schemas,
 				registerMapper: $this->createMock(RegisterMapperInterface::class),
-				schemaVersioning: $this->createMock(SchemaVersioningService::class)
+				updates: new \OCA\OpenRegister\Controller\Support\SchemaImportUpdateServices(versioning: $this->createMock(SchemaVersioningService::class))
 			),
 			$logger
 		);

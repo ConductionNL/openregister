@@ -29,6 +29,7 @@ use DateTimeInterface;
 use OCA\OpenRegister\Exception\SchemaImportException;
 use OCA\OpenRegister\Service\SchemaImport\Check\LastCheck;
 use OCA\OpenRegister\Service\SchemaImport\Check\SourceUpdateCheck;
+use OCA\OpenRegister\Service\SchemaImport\Check\SourceUpdateFailure;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -80,7 +81,7 @@ class SchemaSourceUpdateController extends Controller {
 		} catch (SchemaFetchException $e) {
 			return new JSONResponse(data: $e->toArray(), statusCode: $e->httpStatus);
 		} catch (SchemaImportException $e) {
-			return new JSONResponse(data: ['error' => 'source_update_failed', 'message' => $e->getMessage(), 'detail' => []], statusCode: $e->getHttpStatus());
+			return new JSONResponse(data: (new SourceUpdateFailure())->body(exception: $e), statusCode: $e->getHttpStatus());
 		}
 	}//end show()
 }//end class

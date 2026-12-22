@@ -3,7 +3,8 @@
 /**
  * OpenRegister Schema Import — ReimportRequest.
  *
- * What a reimport request asks: apply or preview, the breaking acknowledgement, the change notice, the confirmed conflicts and the properties to add.
+ * What a reimport request asks: apply or preview, the breaking acknowledgement, the change notice,
+ * the confirmed conflicts, the properties to add and a relink.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -70,6 +71,13 @@ final class ReimportRequest {
 	public readonly array $addProperties;
 
 	/**
+	 * Another reference of the same provider to bind the schema to; empty for an ordinary update.
+	 *
+	 * @var string
+	 */
+	public readonly string $relink;
+
+	/**
 	 * Read the request parameters.
 	 *
 	 * @param array<string, mixed> $params The request parameters.
@@ -86,6 +94,7 @@ final class ReimportRequest {
 		$this->changeNotice = SchemaChangeNote::of(note: ($params['changeNotice'] ?? null));
 		$this->resolvedConflicts = self::names(value: ($params['resolvedConflicts'] ?? ($params['resolveConflicts'] ?? [])));
 		$this->addProperties = self::names(value: ($params['addProperties'] ?? []));
+		$this->relink = self::text(value: ($params['relink'] ?? ''));
 	}//end __construct()
 
 	/**
@@ -98,6 +107,21 @@ final class ReimportRequest {
 	private static function flag(mixed $value): bool {
 		return filter_var($value, FILTER_VALIDATE_BOOLEAN) === true;
 	}//end flag()
+
+	/**
+	 * A trimmed text parameter; anything else is empty.
+	 *
+	 * @param mixed $value The parameter.
+	 *
+	 * @return string
+	 */
+	private static function text(mixed $value): string {
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		return trim($value);
+	}//end text()
 
 	/**
 	 * A list of property names; anything else is dropped.

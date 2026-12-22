@@ -113,7 +113,7 @@ class SchemaImportControllerA24GoldenTest extends TestCase {
 				importService: $this->service,
 				schemaMapper: $this->schemas,
 				registerMapper: $this->registers,
-				schemaVersioning: $this->versioning
+				updates: new \OCA\OpenRegister\Controller\Support\SchemaImportUpdateServices(versioning: $this->versioning)
 			),
 			$this->logger
 		);

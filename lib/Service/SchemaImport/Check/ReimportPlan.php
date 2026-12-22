@@ -81,7 +81,8 @@ final class ReimportPlan {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
 	 */
 	public function withChangeSet(SchemaChangeSet $changeSet): self {
-		return new self(request: $this->request, result: ['properties' => $this->properties, 'importSource' => $this->importSource, 'changeSet' => $changeSet]);
+		$result = ['properties' => $this->properties, 'importSource' => $this->importSource, 'changeSet' => $changeSet];
+		return new self(request: $this->request, result: $result);
 	}//end withChangeSet()
 
 }//end class

@@ -26,9 +26,11 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\BreakingSchemaChangeException;
+use OCA\OpenRegister\Exception\SchemaImportException;
 use OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
+use OCA\OpenRegister\Service\SchemaImport\Check\ReimportAnswer;
 use OCA\OpenRegister\Service\SchemaImport\Check\ReimportGate;
 use OCA\OpenRegister\Service\SchemaImport\Check\SourceCheckInputs;
 use OCA\OpenRegister\Service\SchemaImport\Check\SourceReimport;
@@ -105,9 +107,9 @@ class SourceReimportTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $fresh The fresh properties.
 	 *
-	 * @return SourceReimport The reimport.
+	 * @return ReimportAnswer The reimport, answered.
 	 */
-	private function reimport(array $fresh): SourceReimport {
+	private function reimport(array $fresh): ReimportAnswer {
 		$mapper = $this->createMock(SchemaMapperInterface::class);
 		$mapper->method('update')->willReturnCallback(function (Schema $schema): Schema {
 			$this->saved[] = $schema;
@@ -119,7 +121,7 @@ class SourceReimportTest extends TestCase {
 		$preview->method('draft')->willReturn(['properties' => $fresh, 'upstream' => ['version' => '2026-12-20', 'commit' => 'aaaaaaa']]);
 
 		$check = new SourceUpdateCheck(new SourceCheckInputs($mapper, $store), $preview);
-		return new SourceReimport($check, new SourceReimportWriter($mapper, new ReimportGate($this->versioning, $this->notices)));
+		return new ReimportAnswer(new SourceReimport($check, new SourceReimportWriter($mapper, new ReimportGate($this->versioning, $this->notices))));
 	}//end reimport()
 
 	/**
@@ -223,6 +225,24 @@ class SourceReimportTest extends TestCase {
 	}//end testAConflictNeedsConfirmation()
 
 	/**
+	 * A relink binds the schema to another reference: every current property stays, reference and baseline follow the new one.
+	 *
+	 * @return void
+	 */
+	public function testARelinkKeepsEveryPropertyAndRebuildsTheBaseline(): void {
+		$schema = $this->schema(['reference' => 'INGESCHREVEN_PERSOON']);
+		$schema->setProperties(['naam' => ['type' => 'string', 'maxLength' => 5], 'local' => ['type' => 'string']]);
+
+		$answer = $this->reimport(['naam' => ['type' => 'string'], 'bsn' => ['type' => 'string']])->answer($schema, ['apply' => true, 'relink' => ' v3.0.0/Kern#Ingeschrevenpersoon ']);
+
+		$this->assertSame(200, $answer['status']);
+		$this->assertSame(['naam' => ['type' => 'string', 'maxLength' => 5], 'local' => ['type' => 'string']], $schema->getProperties());
+		$importSource = $schema->getConfiguration()['importSource'];
+		$this->assertSame('v3.0.0/Kern#Ingeschrevenpersoon', $importSource['reference']);
+		$this->assertSame(['naam' => ['type' => 'string'], 'bsn' => ['type' => 'string']], $importSource['baseline']);
+	}//end testARelinkKeepsEveryPropertyAndRebuildsTheBaseline()
+
+	/**
 	 * An unacknowledged breaking merge is refused with 409 breaking_change and nothing is written.
 	 *
 	 * @return void
@@ -286,11 +306,40 @@ class SourceReimportTest extends TestCase {
 		$writer = $this->createMock(SourceReimportWriter::class);
 		$writer->expects($this->never())->method('write');
 
-		$answer = (new SourceReimport($check, $writer))->answer($this->schema(), ['apply' => true]);
+		$answer = (new ReimportAnswer(new SourceReimport($check, $writer)))->answer($this->schema(), ['apply' => true]);
 
 		$this->assertSame(502, $answer['status']);
 		$this->assertSame('provider_unreachable', $answer['body']['error']);
 	}//end testAnUnreachableProviderAnswersItsError()
+
+	/**
+	 * A reference the provider no longer has answers reference_not_found with the relink hint.
+	 *
+	 * @return void
+	 */
+	public function testAVanishedReferenceSuggestsARelink(): void {
+		$check = $this->createMock(SourceUpdateCheck::class);
+		$check->method('draftFor')->willThrowException(new SchemaImportException('No objecttype INGESCHREVEN_PERSOON.', 404));
+
+		$answer = (new ReimportAnswer(new SourceReimport($check, $this->createMock(SourceReimportWriter::class))))->answer($this->schema(), []);
+
+		$this->assertSame(404, $answer['status']);
+		$this->assertSame('reference_not_found', $answer['body']['error']);
+		$this->assertSame(['action' => 'relink', 'reason' => 'No objecttype INGESCHREVEN_PERSOON.'], $answer['body']['detail']);
+	}//end testAVanishedReferenceSuggestsARelink()
+
+	/**
+	 * A schema imported through a dialect without a provider is left to the dialect path.
+	 *
+	 * @return void
+	 */
+	public function testADialectSchemaIsNotAnswered(): void {
+		$schema = new Schema();
+		$schema->setConfiguration(['importSource' => ['dialect' => 'ggm', 'reference' => 'X']]);
+
+		$this->assertNull($this->reimport([])->forSchema($schema, ['apply' => true]));
+		$this->assertSame(200, $this->reimport(['name' => ['type' => 'string']])->forSchema($this->schema(), [])['status']);
+	}//end testADialectSchemaIsNotAnswered()
 
 	/**
 	 * A schema whose provider is gone is refused with 422 source_update_failed.

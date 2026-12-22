@@ -716,6 +716,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/SchemaImportControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/SchemaImportUpdateServices[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/SchemaMigrationControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/SchemaMigrationDomain[.]php$'

@@ -374,6 +374,7 @@ components:
       - ".*/lib/Controller/Support/RevalidatedJson[.]php"
       - ".*/lib/Controller/Support/RevertControllerServices[.]php"
       - ".*/lib/Controller/Support/SchemaImportControllerServices[.]php"
+      - ".*/lib/Controller/Support/SchemaImportUpdateServices[.]php"
       - ".*/lib/Controller/Support/SchemaMigrationControllerServices[.]php"
       - ".*/lib/Controller/Support/SchemaMigrationDomain[.]php"
       - ".*/lib/Controller/Support/SchemaMigrationMappers[.]php"

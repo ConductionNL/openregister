@@ -66,7 +66,8 @@ class ReimportGate {
 		$incoming = new IncomingDefinition(definition: ['properties' => $plan->properties, 'required' => $schema->getRequired()]);
 		$changeSet = $this->versioning->classify(existing: $schema, incoming: $incoming);
 		try {
-			$this->versioning->gateChange(schemaId: (int) $schema->getId(), record: new SchemaChangeRecord(changeSet: $changeSet, acknowledged: $plan->request->acknowledgeBreaking));
+			$record = new SchemaChangeRecord(changeSet: $changeSet, acknowledged: $plan->request->acknowledgeBreaking);
+			$this->versioning->gateChange(schemaId: (int) $schema->getId(), record: $record);
 		} catch (BreakingSchemaChangeException $e) {
 			throw $e->withReach(reach: $this->reach(schema: $schema));
 		}
@@ -93,7 +94,12 @@ class ReimportGate {
 			return;
 		}
 
-		$record = new SchemaChangeRecord(changeSet: $plan->changeSet, acknowledged: $plan->request->acknowledgeBreaking, version: $schema->getVersion(), origin: 'source merge');
+		$record = new SchemaChangeRecord(
+			changeSet: $plan->changeSet,
+			acknowledged: $plan->request->acknowledgeBreaking,
+			version: $schema->getVersion(),
+			origin: 'source merge'
+		);
 		$entry = $this->versioning->recordChange(schemaId: (int) $schema->getId(), record: $record);
 		if ($entry !== null && $plan->request->acknowledgeBreaking === true && $plan->changeSet->isBreaking() === true) {
 			$this->notices->queue(entry: $entry, note: $plan->request->changeNotice);

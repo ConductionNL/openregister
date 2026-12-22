@@ -6381,3 +6381,6 @@ Service/SchemaImport/Check/ReimportPlan.php,20,Service,Service,Service/Service/S
 Service/SchemaImport/Check/ReimportRequest.php,28,Service,Service,Service/Service/SchemaImport/Check/ReimportRequest.php,0,,Core
 Service/SchemaImport/Check/SourceReimport.php,68,Service,Service,Service/Service/SchemaImport/Check/SourceReimport.php,0,,Core
 Service/SchemaImport/Check/SourceReimportWriter.php,23,Service,Service,Service/Service/SchemaImport/Check/SourceReimportWriter.php,0,,Core
+Service/SchemaImport/Check/SourceUpdateFailure.php,13,Service,Service,Service/Service/SchemaImport/Check/SourceUpdateFailure.php,0,,Core
+Service/SchemaImport/Check/ReimportAnswer.php,31,Service,Service,Service/Service/SchemaImport/Check/ReimportAnswer.php,0,,Core
+Controller/Support/SchemaImportUpdateServices.php,12,Controller,Service,Service/Controller/Support/SchemaImportUpdateServices.php,0,,Core
