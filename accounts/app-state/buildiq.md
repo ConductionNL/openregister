@@ -394,3 +394,6 @@
 2026-12-22T10:19:53Z cc-6 (sonnet) app-buildiq, goal 4
 - Goal 1: main d21e6cc green. buildiq#2559 (feature/refactor-buildiq-cc6-20261222 -> feature/refactoring, non-draft): CopilotService::requestPlanFromLlm 6 -> 4 params (promptContext array); 203 Copilot tests, phpcs, psalm clean, mutation killed.
 - Left: CopilotService::plan 6 params (public + CopilotServiceInterface + controller + ~40 test call sites; consider a request value object).
+
+2026-12-22T11:27Z cc-6 (sonnet) app-buildiq, goal 4
+- Goal 1: main d21e6cc green. buildiq#2560 (feature/refactor-buildiq-cc6b-20261222 -> feature/refactoring, non-draft): CopilotService::plan 6 -> 4 params (options array: agentId, versionSlug, documentFileId); 285 Copilot/AgentPlan tests, phpcs, phpmd clean, mutation killed. That was the last known 5+ param unit; recheck gate-122 report for new ones.
