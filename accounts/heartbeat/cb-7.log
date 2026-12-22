@@ -134,3 +134,5 @@
 2026-12-22T14:59:06Z cb-7 end iafc-eboekhouden-followups integriq#5055 draft (items 3,4 done; 1,2 next)
 - 2026-12-22T14:59:06Z cb-7 run-end 39m reason:other: three lanes worked to 39m (two done, one half), not enough left to start the CallLog plumbing (item 1) lanes:iafc-readonly-schema-guard,iafc-import-keeps-states,iafc-eboekhouden-followups
 2026-12-22T14:59:14Z cb-7 resume iafc-eboekhouden-followups (previous run-end premature)
+2026-12-22T15:00:55Z cb-7 end iafc-eboekhouden-followups integriq#5055 draft (items 2,3,4 done; item 1 next)
+- 2026-12-22T15:00:55Z cb-7 run-end 41m reason:other: three lanes (two done, one at 3 of 4 items) to 41m; the earlier run-end lines this run were premature lanes:iafc-readonly-schema-guard,iafc-import-keeps-states,iafc-eboekhouden-followups
