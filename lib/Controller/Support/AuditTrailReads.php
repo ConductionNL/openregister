@@ -98,6 +98,8 @@ final class AuditTrailReads {
 	 * @param mixed $identifier The subject identifier.
 	 *
 	 * @return array Schema id => rows.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
 	 */
 	public function maskedSubjectTrail(mixed $identifier): array {
 		$results = $this->services->mappers->auditTrailMapper->findByIdentifier($identifier);

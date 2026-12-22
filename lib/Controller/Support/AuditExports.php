@@ -179,12 +179,21 @@ final class AuditExports {
 	 */
 	private function exported(string $format, bool $includeChanges): array {
 		return $this->auditPage->export(
-			query: $this->auditPage->query(filters: $this->listParams->pageFilters(), search: ($this->request->getParam('search') ?? $this->request->getParam('_search'))),
+			query: $this->auditPage->query(filters: $this->listParams->pageFilters(), search: $this->searchTerm()),
 			format: $format,
 			includeChanges: $includeChanges,
 			actor: $this->userSession->getUser()?->getUID()
 		);
 	}//end exported()
+
+	/**
+	 * The search term of the request, or null.
+	 *
+	 * @return mixed The term.
+	 */
+	private function searchTerm(): mixed {
+		return ($this->request->getParam('search') ?? $this->request->getParam('_search'));
+	}//end searchTerm()
 
 	/**
 	 * The `data` of an export answer: the content, its file name, content type and size in bytes.
