@@ -175,6 +175,7 @@ Each register MUST define an ordered fallback chain for language resolution. Whe
 - **WHEN** the system validates the language array
 - **THEN** each language code MUST conform to BCP 47 / RFC 5646 pattern (`/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*$/`)
 - **AND** invalid codes SHALL be rejected with a `400 Bad Request` response
+- @e2e exclude register update refusal with no screen of its own; asserted by phpunit:Controller\RegistersControllerTest::testUpdateRejectsInvalidLanguageCode and phpunit:Db\Register\RegisterLanguagesTest
 
 ### Requirement: Nextcloud IL10N integration MUST translate app UI independently from object content
 
@@ -523,6 +524,7 @@ The register settings page MUST include a language configuration section where a
 - **WHEN** the admin reorders to `["en", "nl"]`
 - **THEN** `Register::getDefaultLanguage()` SHALL now return `"en"`
 - **AND** new objects created without explicit language keys SHALL have their simple values stored under `"en"`
+- @e2e exclude register entity behaviour with no screen of its own; asserted by phpunit:Service\Object\RegisterLanguageScenarioTest::testReorderingTheLanguagesChangesTheDefault (default becomes en, simple value stored under en)
 
 #### Scenario: Language selector shows native names
 - **GIVEN** the language configuration UI
