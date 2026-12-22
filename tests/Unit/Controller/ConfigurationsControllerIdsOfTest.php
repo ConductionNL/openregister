@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ConfigurationsController;
+use OCA\OpenRegister\Controller\Support\ImportedEntityIds;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -49,10 +50,10 @@ class ConfigurationsControllerIdsOfTest extends TestCase {
 	 * @return array<int, int|string> The mapped ids.
 	 */
 	private function idsOf(mixed $items): array {
-		$method = new ReflectionMethod(ConfigurationsController::class, 'idsOf');
+		$method = new ReflectionMethod(ImportedEntityIds::class, 'of');
 		$method->setAccessible(true);
 
-		return $method->invoke(null, $items);
+		return $method->invoke(new ImportedEntityIds(), $items);
 	}//end idsOf()
 
 	/**
