@@ -40,8 +40,7 @@ exempt.
   `find()` path (e.g. the Sources admin UI)
 - **THEN** a Source belonging to organisation A MUST NOT be returned, exactly
   as before this change
-- **@e2e** exclude covered by existing `SourceMapper` / `MultiTenancyTrait`
-  tenant-isolation tests, unmodified
+- @e2e exclude {a query scope with no screen of its own; asserted by phpunit:Db\SourceMapperOrganisationScopeTest::testListingSourcesIsScopedToTheActiveOrganisation and ::testFindingOneSourceIsScopedToTheActiveOrganisation (an administrator in SaaS mode with active organisation B: findAll() and find() both filter on organisation B, unlike findForSystem())}
 
 ### Requirement: The system lookup MUST remain gated by the schema's own read RBAC (REQ-DSRSC-002)
 
