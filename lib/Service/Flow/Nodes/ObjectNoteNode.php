@@ -47,6 +47,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
+use OCA\OpenRegister\Service\Flow\IFlowWriteSimulation;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
@@ -62,7 +63,14 @@ use UnexpectedValueException;
  *
  * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-notes-and-follows/spec.md
  */
-class ObjectNoteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy, ObjectNoteNodeInterface {
+class ObjectNoteNode implements
+	IFlowNode,
+	IFlowNodeConfigKeys,
+	IFlowNodeConfigForm,
+	IFlowNodeTaxonomy,
+	ObjectNoteNodeInterface,
+	IFlowWriteSimulation
+{
 
 	/**
 	 * The step type this node answers to.
@@ -198,7 +206,7 @@ class ObjectNoteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 		return [
 			'uuid', 'message', 'visibility', 'externalId', 'dedupe', 'author',
 			'authorName', 'unknownAuthor', 'sourceSystem', 'sourceUrl', 'sourceVersion', 'metadata', 'createdAt', 'failFast',
-			'sourceVisibility', 'visibilityMap', 'adopt',
+			'sourceVisibility', 'visibilityMap', 'adopt', 'adoptAuthor', 'sync',
 		];
 	}//end configKeys()
 
@@ -410,26 +418,72 @@ class ObjectNoteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-notes-and-follows/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
-		$items = $call->items;
-		if ($items === []) {
-			return $items;
+		return $this->noteItems(call: $call, mode: ObjectNotePosting::WRITE);
+	}//end execute()
+
+	/**
+	 * What each item's note would do, without writing: every item leaves with `_note` and `_write`.
+	 *
+	 * @param FlowNodeCall $call The input items, the step configuration and the run context.
+	 *
+	 * @return array The items, each with `_note: {outcome, noteId}` and the matching `_write` record.
+	 *
+	 * @throws UnexpectedValueException When the configuration cannot be run.
+	 * @throws RuntimeException When the run has no identity.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-dry-run-reports-what-a-note-step-would-do-req-syn-011
+	 */
+	#[\Override]
+	public function simulate(FlowNodeCall $call): array {
+		$outcomes = new ObjectNoteWriteOutcome();
+
+		return array_map(
+			static fn (array $item): array => $outcomes->marked(item: $item),
+			$this->noteItems(call: $call, mode: ObjectNotePosting::SIMULATE)
+		);
+	}//end simulate()
+
+	/**
+	 * Post, or in a dry run decide, each item's note as the run identity.
+	 *
+	 * @param FlowNodeCall $call The input items, the step configuration and the run context.
+	 * @param string       $mode ObjectNotePosting::WRITE, or ::SIMULATE in a dry run.
+	 *
+	 * @return array The items, each with `_note`.
+	 *
+	 * @throws UnexpectedValueException When the configuration cannot be run.
+	 * @throws RuntimeException When the run has no identity, or a note cannot be written.
+	 */
+	private function noteItems(FlowNodeCall $call, string $mode): array {
+		if ($call->items === []) {
+			return [];
 		}
 
 		$this->validateConfig(config: $call->config);
 		$actor = $this->people->user(context: $call->context, l10n: $this->l10n);
-		$step  = (new ObjectNoteStep(call: $call, actor: $actor))->withPosting(posting: new ObjectNotePosting(notes: $this->notes));
+		$step  = (new ObjectNoteStep(call: $call, actor: $actor))->withPosting(posting: new ObjectNotePosting(notes: $this->notes, mode: $mode));
 
-		return $this->rights->runAs($actor, function () use ($items, $step): array {
-			$out = [];
-			foreach ($items as $index => $item) {
-				$json          = ObjectStepTarget::jsonOf(item: $item);
-				$json['_note'] = $this->itemNote(json: $json, step: $step->at(index: (string)$index));
-				$out[]         = FlowItems::item(json: $json, options: new FlowItemOptions(fromItemIndex: (int)$index));
-			}
+		return $this->rights->runAs($actor, fn (): array => $this->postAll(items: $call->items, step: $step));
+	}//end noteItems()
 
-			return $out;
-		});
-	}//end execute()
+	/**
+	 * Every item with its note's outcome under `_note`.
+	 *
+	 * @param array          $items The input items.
+	 * @param ObjectNoteStep $step  The step.
+	 *
+	 * @return array The items.
+	 */
+	private function postAll(array $items, ObjectNoteStep $step): array {
+		$out = [];
+		foreach ($items as $index => $item) {
+			$json          = ObjectStepTarget::jsonOf(item: $item);
+			$json['_note'] = $this->itemNote(json: $json, step: $step->at(index: (string)$index));
+			$out[]         = FlowItems::item(json: $json, options: new FlowItemOptions(fromItemIndex: (int)$index));
+		}
+
+		return $out;
+	}//end postAll()
 
 	/**
 	 * Write one item's note; a note that cannot be written fails its item, or the run with `failFast`.
@@ -451,14 +505,32 @@ class ObjectNoteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 		}
 
 		$this->requireUpdateOnce(uuid: $note['uuid'], step: $step);
-		$note['dedupe'] = (string)($step->call->config['dedupe'] ?? 'none');
-		$note['adopt']  = (new ObjectNoteSyncConfig(l10n: $this->l10n))->adoptMode(config: $step->call->config);
+		$note = $this->withStepModes(note: $note, config: $step->call->config);
 		try {
 			return $step->posting()->post(note: $note, author: fn (): NoteAuthor => $this->authorOf(json: $json, step: $step));
 		} catch (RuntimeException $failure) {
 			return $step->failed(failure: $failure);
 		}
 	}//end itemNote()
+
+	/**
+	 * The note with the step's `dedupe`, `adopt`, `adoptAuthor` and `sync` modes.
+	 *
+	 * @param array $note   The note.
+	 * @param array $config The step configuration.
+	 *
+	 * @return array The note with its modes.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-brings-a-synced-notes-text-in-line-with-its-source-req-syn-007
+	 */
+	private function withStepModes(array $note, array $config): array {
+		$note['dedupe']      = (string)($config['dedupe'] ?? 'none');
+		$note['adopt']       = (new ObjectNoteSyncConfig(l10n: $this->l10n))->adoptMode(config: $config);
+		$note['sync']        = (($config['sync'] ?? false) === true);
+		$note['adoptAuthor'] = (($config['adoptAuthor'] ?? false) === true);
+
+		return $note;
+	}//end withStepModes()
 
 	/**
 	 * Refuse, once per object, an object the run identity may not update.
