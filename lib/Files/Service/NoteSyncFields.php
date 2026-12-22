@@ -96,7 +96,7 @@ final class NoteSyncFields {
 
 		$metaData = $this->metaDataOf(comment: $comment);
 		$metaData[self::SOURCE] = $source->toArray();
-		$metaData[NoteSyncOrder::SYNCED_TEXT] = NoteSyncOrder::fingerprint(text: $comment->getMessage());
+		$metaData[NoteSyncOrder::SYNCED_TEXT] = (new NoteSyncOrder())->fingerprint(text: (string) $comment->getMessage());
 		$comment->setMetaData($metaData);
 	}//end link()
 

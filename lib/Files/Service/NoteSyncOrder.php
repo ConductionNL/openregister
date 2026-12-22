@@ -84,7 +84,7 @@ final class NoteSyncOrder {
 			$metaData[self::CONFLICT] = $conflict;
 		}
 
-		$metaData[self::SYNCED_TEXT] = self::fingerprint(text: $draft->message);
+		$metaData[self::SYNCED_TEXT] = $this->fingerprint(text: $draft->message);
 		$comment->setMetaData($metaData);
 	}//end record()
 
@@ -94,8 +94,10 @@ final class NoteSyncOrder {
 	 * @param string $text The text.
 	 *
 	 * @return string The fingerprint.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-applies-the-newest-source-version-and-records-a-conflict-req-syn-010
 	 */
-	public static function fingerprint(string $text): string {
+	public function fingerprint(string $text): string {
 		return hash('sha256', $text);
 	}//end fingerprint()
 
@@ -114,7 +116,7 @@ final class NoteSyncOrder {
 			return false;
 		}
 
-		return hash_equals($synced, self::fingerprint(text: $comment->getMessage())) === false;
+		return hash_equals($synced, $this->fingerprint(text: (string) $comment->getMessage())) === false;
 	}//end editedHere()
 
 	/**
@@ -134,7 +136,7 @@ final class NoteSyncOrder {
 			'resolution'      => 'source',
 			'previousVersion' => $this->storedVersion(comment: $comment),
 			'sourceVersion'   => $draft->source()?->version(),
-			'localText'       => self::fingerprint(text: $comment->getMessage()),
+			'localText'       => $this->fingerprint(text: (string) $comment->getMessage()),
 		];
 	}//end conflictOf()
 

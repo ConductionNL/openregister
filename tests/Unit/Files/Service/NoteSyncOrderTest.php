@@ -29,6 +29,10 @@ use PHPUnit\Framework\TestCase;
  */
 final class NoteSyncOrderTest extends TestCase {
 
+	private function fp(string $text): string {
+		return (new NoteSyncOrder())->fingerprint(text: $text);
+	}
+
 	/**
 	 * A note whose text and metadata live in an array, as a stored comment would.
 	 */
@@ -63,7 +67,7 @@ final class NoteSyncOrderTest extends TestCase {
 		return $this->note($text, [
 			'externalId'                  => 'c-1',
 			NoteSyncFields::SOURCE        => $link,
-			NoteSyncOrder::SYNCED_TEXT    => NoteSyncOrder::fingerprint($syncedText ?? $text),
+			NoteSyncOrder::SYNCED_TEXT    => $this->fp($syncedText ?? $text),
 		]);
 	}
 
@@ -92,7 +96,7 @@ final class NoteSyncOrderTest extends TestCase {
 		$meta = $note->getMetaData();
 		$this->assertSame('New text', $note->getMessage());
 		$this->assertSame('4', $meta[NoteSyncFields::SOURCE]['version']);
-		$this->assertSame(NoteSyncOrder::fingerprint('New text'), $meta[NoteSyncOrder::SYNCED_TEXT]);
+		$this->assertSame($this->fp('New text'), $meta[NoteSyncOrder::SYNCED_TEXT]);
 		$this->assertArrayNotHasKey(NoteSyncOrder::CONFLICT, $meta);
 	}
 
@@ -122,7 +126,7 @@ final class NoteSyncOrderTest extends TestCase {
 				'resolution'      => 'source',
 				'previousVersion' => '3',
 				'sourceVersion'   => '4',
-				'localText'       => NoteSyncOrder::fingerprint('Edited here'),
+				'localText'       => $this->fp('Edited here'),
 			],
 			$note->getMetaData()[NoteSyncOrder::CONFLICT]
 		);
@@ -151,7 +155,7 @@ final class NoteSyncOrderTest extends TestCase {
 
 		(new NoteSyncFields())->link($note, NoteSource::fromArray(['externalId' => 'c-1', 'version' => '2']));
 
-		$this->assertSame(NoteSyncOrder::fingerprint('Adopted text'), $note->getMetaData()[NoteSyncOrder::SYNCED_TEXT]);
+		$this->assertSame($this->fp('Adopted text'), $note->getMetaData()[NoteSyncOrder::SYNCED_TEXT]);
 	}
 
 	/**
