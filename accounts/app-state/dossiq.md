@@ -1061,3 +1061,4 @@
 - Goal 4: dossiq#10254 (feature/refactor-units-dossiq-1222-ag3b -> feature/refactoring, non-draft): AanvullingsverzoekService::ask 9 -> 2 (request array + question), redoing cc-5's unpushed work. 901 related unit tests green, phpcs clean, mutant caught. ~/tools/ask2arr.py style converter handles multi-line named-arg calls.
 - Left: CaseTimeline::record 7 (29 sites), BerichtenboxService::sendMessage 7, InformationRequestService::ask 7, CaseEmailService::recordSentEmail 6, goal 2 coverage.
 - TRAP: array_intersect_key and other internal functions reject named args; composer --prefer-source install takes ~12 min, run it in the background.
+- 2026-12-22T10:54:27Z ag-3: #10254 grew: InformationRequestService::ask 7 -> 1 (request array incl. optional 'case'), 499 related tests green, mutant caught. Left: CaseTimeline::record 7 (29 sites), BerichtenboxService::sendMessage 7, CaseEmailService::recordSentEmail 6, goal 2 coverage.
