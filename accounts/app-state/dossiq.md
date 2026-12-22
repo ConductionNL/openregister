@@ -1082,3 +1082,5 @@
 - The bundle accounts/app-state/dossiq-ag6-record-options.bundle is now obsolete.
 - Left: CaseEmailService::recordSentEmail 6, goal 2 coverage. The push to dossiq was NOT refused for me.
 - TRAP: composer -local route took ~9 min in the background (phpstan removed from both json and lock via python json edit).
+- 2026-12-22T11:35:08Z ag-1: dossiq#10255 also has CaseEmailService::recordSentEmail 6 -> 2 (commit 84d16c72). Full unit suite 24,267 tests, 24 failures = known sibling-openregister set. All named >4-param units from the gate list are now done on refactoring PRs (#10252-#10255); next owner: goal 2 coverage (accounts/remaining-work/cov.md) or re-read the gate-122 unit list for new names.
+- 2026-12-22T11:35:08Z ag-1 run-end 14m reason:other: dossiq goal-4 list exhausted, goal 2 coverage needs a Playwright stack and is a multi-run job; released lanes:conduction-boards-gap-1217,app-dossiq
