@@ -39,6 +39,13 @@ use Throwable;
 class ExpiredObjectReader {
 
 	/**
+	 * The table the reader is bound to by withTable().
+	 *
+	 * @var RegisterSchema
+	 */
+	private RegisterSchema $table;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ExpiredObjectSources $sources The mappers and the connection.
@@ -49,6 +56,21 @@ class ExpiredObjectReader {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * A reader bound to one register and schema table.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return self The bound reader.
+	 */
+	public function withTable(Register $register, Schema $schema): self {
+		$bound        = clone $this;
+		$bound->table = new RegisterSchema(register: $register, schema: $schema);
+
+		return $bound;
+	}//end withTable()
 
 	/**
 	 * The schema behind a register's schema id when it opted in and its table exists, else null.
@@ -120,8 +142,6 @@ class ExpiredObjectReader {
 	/**
 	 * The objects of one table whose expiry is before $now, oldest expiry first, at most $limit.
 	 *
-	 * @param Register          $register The register.
-	 * @param Schema            $schema   The schema.
 	 * @param DateTimeImmutable $now      The moment of the run.
 	 * @param int               $limit    The most objects to return.
 	 *
@@ -129,8 +149,8 @@ class ExpiredObjectReader {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
-	public function expired(Register $register, Schema $schema, DateTimeImmutable $now, int $limit): array {
-		$table = new RegisterSchema(register: $register, schema: $schema);
+	public function expired(DateTimeImmutable $now, int $limit): array {
+		$table = $this->table;
 		$qb    = $this->expiredQuery(table: $table, now: $now);
 		$qb->select('_uuid')->orderBy('_expires', 'ASC')->setMaxResults(max(1, $limit));
 
@@ -151,16 +171,14 @@ class ExpiredObjectReader {
 	/**
 	 * How many objects of one table have an expiry before $now.
 	 *
-	 * @param Register          $register The register.
-	 * @param Schema            $schema   The schema.
 	 * @param DateTimeImmutable $now      The moment of the run.
 	 *
 	 * @return int
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
-	public function countExpired(Register $register, Schema $schema, DateTimeImmutable $now): int {
-		$qb = $this->expiredQuery(table: new RegisterSchema(register: $register, schema: $schema), now: $now);
+	public function countExpired(DateTimeImmutable $now): int {
+		$qb = $this->expiredQuery(table: $this->table, now: $now);
 		$qb->select($qb->func()->count('*', 'expired'));
 		$cursor = $qb->executeQuery();
 		$count  = (int)$cursor->fetchOne();

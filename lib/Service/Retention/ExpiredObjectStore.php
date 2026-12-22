@@ -98,7 +98,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 */
 	#[\Override]
 	public function expired(Register $register, Schema $schema, DateTimeImmutable $now, int $limit): array {
-		return $this->reader()->expired(register: $register, schema: $schema, now: $now, limit: $limit);
+		return $this->reader()->withTable(register: $register, schema: $schema)->expired(now: $now, limit: $limit);
 	}//end expired()
 
 	/**
@@ -114,7 +114,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 */
 	#[\Override]
 	public function countExpired(Register $register, Schema $schema, DateTimeImmutable $now): int {
-		return $this->reader()->countExpired(register: $register, schema: $schema, now: $now);
+		return $this->reader()->withTable(register: $register, schema: $schema)->countExpired(now: $now);
 	}//end countExpired()
 
 	/**
