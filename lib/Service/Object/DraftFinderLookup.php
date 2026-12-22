@@ -123,17 +123,7 @@ trait DraftFinderLookup {
 	 */
 	private function searchOwnDrafts(OwnDraftSearch $search): ?array {
 		try {
-			$found = $this->objects->searchObjects(
-				query: [
-					'@self' => self::ownerScope(search: $search),
-					'_limit' => self::SEARCH_LIMIT,
-					// A list hides drafts unless asked (decision 201), and this
-					// owner has no session for the lens to recognise as "own".
-					DraftListLens::PARAMETER => 'true',
-				],
-				_rbac: false,
-				_multitenancy: false
-			);
+			$found = $this->objects->searchObjects(query: self::ownerQuery(search: $search), _rbac: false, _multitenancy: false);
 		} catch (Throwable) {
 			return null;
 		}
@@ -159,6 +149,23 @@ trait DraftFinderLookup {
 			'owner'    => $search->owner->value(),
 		];
 	}//end ownerScope()
+
+	/**
+	 * The search query: the owner's scope, the page size and the lens that lists drafts.
+	 *
+	 * @param OwnDraftSearch $search The destination and the owner.
+	 *
+	 * @return array<string, mixed> The query.
+	 */
+	private static function ownerQuery(OwnDraftSearch $search): array {
+		return [
+			'@self'                  => self::ownerScope(search: $search),
+			'_limit'                 => self::SEARCH_LIMIT,
+			// A list hides drafts unless asked (decision 201), and this
+			// owner has no session for the lens to recognise as "own".
+			DraftListLens::PARAMETER => 'true',
+		];
+	}//end ownerQuery()
 
 	/**
 	 * The most recently changed qualifying draft of a list; the first one wins a tie.
