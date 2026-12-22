@@ -2226,3 +2226,5 @@
 2026-12-22T21:53:58Z cc-3 end app-launchpad green:1 red left (Newman latency budgets) scenarios:none perf:0 sig:0
 - 2026-12-22T21:53:58Z cc-3 run-end 20m reason:other: only free app lanes were saturated per notes and the one red (launchpad Newman latency budgets) needs a live stack; no stack in this run lanes:app-launchpad
 2026-12-22T22:47:11Z cc-2 start
+2026-12-22T22:56:08Z cc-2 end perf-dialogs-alias-1222 3 more apps (decidiq#3191, filinq#3021, humaniq#1691), size not measured
+- 2026-12-22T22:56:08Z cc-2 run-end 25m reason:other: one lane worked (3 PRs); stopping, remaining time short on context lanes:perf-dialogs-alias-1222
