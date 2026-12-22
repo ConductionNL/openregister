@@ -233,6 +233,27 @@ describe('SchemasIndex mounted', () => {
 		expect(empty.find('x-cell-properties').text()).toBe('0')
 	})
 
+	it('marks a schema whose source has an update', async () => {
+		schemaStore.schemaList[1].configuration = {
+			importSource: {
+				provider: 'don',
+				lastCheck: { at: '2026-12-22', updateAvailable: true },
+			},
+		}
+		const wrapper = await mounted()
+
+		expect(
+			wrapper
+				.find('x-row[data-id="2"] [data-testid="schema-update-available"]')
+				.text(),
+		).toBe('Update available')
+		expect(
+			wrapper
+				.find('x-row[data-id="1"] [data-testid="schema-update-available"]')
+				.exists(),
+		).toBe(false)
+	})
+
 	it('opens an empty schema form on add', async () => {
 		const wrapper = await mounted()
 

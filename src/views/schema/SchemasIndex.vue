@@ -82,6 +82,15 @@ import {
 							class="statusPill statusPill--success">
 							{{ t('openregister', 'In use') }}
 						</span>
+						<span
+							v-if="
+								sourceState(row.configuration?.importSource)
+								=== 'update-available'
+							"
+							class="statusPill statusPill--alert"
+							data-testid="schema-update-available">
+							{{ t('openregister', 'Update available') }}
+						</span>
 						<ManagedBadge :config="getManagingConfiguration(row)" />
 					</div>
 					<IndexRowDescription :text="row.description" />
@@ -127,6 +136,7 @@ import {
 	isLocalConfiguration,
 	managedRowClass,
 } from '../../composables/managedConfiguration.js'
+import { sourceState } from '../../modals/schema/sourceUpdateState.js'
 import { filterRows } from '../../services/listFilter.js'
 import { sortSchemas } from '../../services/listSort.js'
 import { deleteAction, editAction } from '../../services/menuActions.js'
@@ -298,6 +308,7 @@ export default {
 	},
 
 	methods: {
+		sourceState,
 		classificationLabel,
 
 		...headerListMethods(() => schemaStore),
