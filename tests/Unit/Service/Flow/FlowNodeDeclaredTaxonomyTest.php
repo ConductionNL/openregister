@@ -137,20 +137,27 @@ final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 			'LockObjectNode' => ['serviceTask', 'objects'],
 			'UnlockObjectNode' => ['serviceTask', 'objects'],
 			'TagObjectNode' => ['serviceTask', 'objects'],
+			'ObjectNoteNode' => ['serviceTask', 'objects'],
+			'ObjectFollowNode' => ['serviceTask', 'objects'],
 			'WriteFileNode' => ['serviceTask', 'objects'],
 			'LoopNode' => ['serviceTask', 'objects'],
 
 			// Integrations. Reading a source is a serviceTask.
 			'HarvestSourceNode' => ['serviceTask', 'integrations'],
+			'EntityReadNode' => ['serviceTask', 'integrations'],
 			'McpClientNode' => ['serviceTask', 'integrations'],
 
 			// Logic. Branches and joins are gateways; reshaping is a scriptTask.
 			'SwitchNode' => ['gateway', 'logic'],
 			'RouterNode' => ['gateway', 'logic'],
 			'MergeNode' => ['gateway', 'logic'],
+			'JoinNode' => ['gateway', 'logic'],
 			'FilterNode' => ['scriptTask', 'logic'],
 			'IterateNode' => ['scriptTask', 'logic'],
 			'ExplodeNode' => ['scriptTask', 'logic'],
+			'AggregateNode' => ['scriptTask', 'logic'],
+			'AntiJoinNode' => ['scriptTask', 'logic'],
+			'CollectNode' => ['scriptTask', 'logic'],
 			'MapNode' => ['scriptTask', 'logic'],
 			'SetFieldsNode' => ['scriptTask', 'logic'],
 			'FlowStateNode' => ['scriptTask', 'logic'],

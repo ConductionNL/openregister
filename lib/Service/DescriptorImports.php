@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\Configuration\DescriptorConfigIds;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -97,12 +98,12 @@ final class DescriptorImports {
 	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function forced(string $configId, array $descriptor): array {
-		return $this->importers->configurationService->importFromApp(
+		return $this->importers->configurationService->importApp(import: new AppImport(
 			appId: $configId,
 			data: $descriptor['data'],
 			version: (string)($descriptor['data']['info']['version'] ?? '0.0.1'),
 			force: true
-		);
+		));
 	}//end forced()
 
 	/**

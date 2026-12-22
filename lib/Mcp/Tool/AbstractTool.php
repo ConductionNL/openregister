@@ -23,14 +23,10 @@
 
 namespace OCA\OpenRegister\Mcp\Tool;
 
-use BadMethodCallException;
-use InvalidArgumentException;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use ReflectionClass;
 use ReflectionMethod;
-use ReflectionNamedType;
 
 /**
  * Abstract Tool Base Class
@@ -43,6 +39,8 @@ use ReflectionNamedType;
  *
  * @category Tool
  * @package  OCA\OpenRegister\Tool
+ *
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 abstract class AbstractTool implements ToolInterface {
 	/**
@@ -77,6 +75,13 @@ abstract class AbstractTool implements ToolInterface {
 	protected ?Agent $agent = null;
 
 	/**
+	 * How this tool's functions are invoked, built on first use.
+	 *
+	 * @var ToolInvocation|null
+	 */
+	private ?ToolInvocation $invocation = null;
+
+	/**
 	 * Constructor
 	 *
 	 * @param ToolCallTrail $trail The session that names the caller and the log of each call.
@@ -85,6 +90,15 @@ abstract class AbstractTool implements ToolInterface {
 		$this->userSession = $trail->userSession;
 		$this->logger = $trail->logger;
 	}//end __construct()
+
+	/**
+	 * How this tool's functions are invoked.
+	 *
+	 * @return ToolInvocation The stateless invocation helper.
+	 */
+	private function invocation(): ToolInvocation {
+		return $this->invocation ??= new ToolInvocation();
+	}//end invocation()
 
 	/**
 	 * Set the agent context
@@ -172,13 +186,7 @@ abstract class AbstractTool implements ToolInterface {
 	 * @return ReflectionMethod The binding signature
 	 */
 	protected function bindingTarget(string $methodName): ReflectionMethod {
-		$method    = new ReflectionMethod($this, $methodName);
-		$operation = $this->operationClass(method: $method);
-		if ($operation === null) {
-			return $method;
-		}
-
-		return new ReflectionMethod($operation, '__construct');
+		return $this->invocation()->bindingTarget(tool: $this, methodName: $methodName);
 	}//end bindingTarget()
 
 	/**
@@ -196,34 +204,13 @@ abstract class AbstractTool implements ToolInterface {
 			return $this->$methodName(...$arguments);
 		}
 
-		$operation = $this->operationClass(method: new ReflectionMethod($this, $methodName));
+		$operation = $this->invocation()->operationClass(method: new ReflectionMethod($this, $methodName));
 		if ($operation === null) {
 			return $this->$methodName(...$arguments);
 		}
 
 		return $this->$methodName(new $operation(...$arguments));
 	}//end callMethod()
-
-	/**
-	 * The operation class a tool method takes as its one parameter, if any.
-	 *
-	 * @param ReflectionMethod $method The tool method
-	 *
-	 * @return class-string<ToolOperation>|null The operation class, or null when the method takes its arguments one by one
-	 */
-	private function operationClass(ReflectionMethod $method): ?string {
-		$parameters = $method->getParameters();
-		$type       = null;
-		if (count($parameters) === 1) {
-			$type = $parameters[0]->getType();
-		}
-
-		if ($type instanceof ReflectionNamedType === false || is_subclass_of($type->getName(), ToolOperation::class) === false) {
-			return null;
-		}
-
-		return $type->getName();
-	}//end operationClass()
 
 	/**
 	 * The camelCase method of a snake_case function name, for PSR compliance.
@@ -437,7 +424,7 @@ abstract class AbstractTool implements ToolInterface {
 			$messageText = $entry->message;
 		}
 
-		$className = (new ReflectionClass($this))->getShortName();
+		$className = $this->invocation()->shortName(tool: $this);
 		$toolName  = $this->getName();
 		return sprintf(
 			'[%s] %s: %s: %s',
@@ -452,7 +439,7 @@ abstract class AbstractTool implements ToolInterface {
 	 * Validate required parameters
 	 *
 	 * Checks that all required parameters are present in the parameters array.
-	 * Throws InvalidArgumentException if any required parameter is missing.
+	 * Refuses a missing one with an invalid-argument exception (ToolInvocation::requireParameters).
 	 * Used to ensure tool functions receive all necessary input before execution.
 	 *
 	 * @param array<string, mixed> $parameters Function parameters to validate
@@ -460,20 +447,10 @@ abstract class AbstractTool implements ToolInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws \InvalidArgumentException If any required parameter is missing
-	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	protected function validateParameters(array $parameters, array $required): void {
-		// Iterate through each required parameter name.
-		foreach ($required as $param) {
-			// Check if parameter exists in parameters array.
-			// Isset() checks both existence and non-null value.
-			if (isset($parameters[$param]) === false) {
-				// Throw exception with descriptive error message.
-				throw new InvalidArgumentException("Missing required parameter: {$param}");
-			}
-		}
+		$this->invocation()->requireParameters(parameters: $parameters, required: $required);
 	}//end validateParameters()
 
 	/**
@@ -483,7 +460,7 @@ abstract class AbstractTool implements ToolInterface {
 	 * This enables LLPhant (LLM function calling library) to call methods using
 	 * snake_case naming convention while maintaining PSR camelCase standards internally.
 	 *
-	 * Example: list_registers() -> listRegisters()
+	 * Example: list_registers() -> listRegisters(); an unknown name is refused (ToolInvocation::existingMethod).
 	 *
 	 * The method also handles type coercion, default values, and converts results
 	 * to JSON format expected by LLPhant.
@@ -492,8 +469,6 @@ abstract class AbstractTool implements ToolInterface {
 	 * @param array $arguments Method arguments (can be positional or associative)
 	 *
 	 * @return mixed Method result (arrays are JSON-encoded for LLPhant compatibility)
-	 *
-	 * @throws \BadMethodCallException If the camelCase method doesn't exist
 	 *
 	 * @psalm-suppress MixedAssignment
 	 * @psalm-suppress MixedArgument
@@ -507,20 +482,13 @@ abstract class AbstractTool implements ToolInterface {
 		// Ucwords() capitalizes first letter of each word separated by underscore.
 		// Str_replace() removes underscores.
 		// Lcfirst() makes first letter lowercase.
-		$camelCaseMethod = lcfirst(str_replace('_', '', ucwords($name, '_')));
-
-		// Step 2: Check if camelCase method exists.
-		if (method_exists($this, $camelCaseMethod) === false) {
-			// Method doesn't exist in either snake_case or camelCase format.
-			throw new BadMethodCallException("Method {$name} (or {$camelCaseMethod}) does not exist");
-		}
+		$camelCaseMethod = $this->invocation()->existingMethod(tool: $this, name: $name);
 
 		// Steps 3-5: Match the arguments to the method's parameters, or to the
 		// constructor of the operation object it takes (named or positional),
 		// apply defaults for (string) null and type-cast the rest.
-		$coercer = new ToolArgumentCoercer();
-		$typedArguments = $coercer->argumentsFor(
-			method: $this->bindingTarget(methodName: $camelCaseMethod),
+		$typedArguments = $this->invocation()->typedArguments(
+			target: $this->bindingTarget(methodName: $camelCaseMethod),
 			arguments: $arguments
 		);
 

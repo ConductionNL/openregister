@@ -27,15 +27,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Controller;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\ReportCaller;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportUpdate;
+use OCA\OpenRegister\Notifications\Controller\Support\ScheduledReportFailures;
 use OCA\OpenRegister\Notifications\Controller\Support\ScheduledReportsControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\Connection\ConnectionReportForbiddenException;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -48,11 +46,18 @@ use OCP\IRequest;
  */
 class ScheduledReportsController extends Controller {
 	/**
-	 * The scheduled reports service, the run-now queue and the session, group manager and logger.
+	 * The report service, the job list and the session.
 	 *
 	 * @var ScheduledReportsControllerServices
 	 */
 	private readonly ScheduledReportsControllerServices $services;
+
+	/**
+	 * How a refusal or failure is answered.
+	 *
+	 * @var ScheduledReportFailures
+	 */
+	private readonly ScheduledReportFailures $failures;
 
 	/**
 	 * Constructor.
@@ -67,6 +72,7 @@ class ScheduledReportsController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 		$this->services = $services;
+		$this->failures = new ScheduledReportFailures(logger: $services->session->logger);
 	}//end __construct()
 
 	/**
@@ -188,36 +194,17 @@ class ScheduledReportsController extends Controller {
 		$data = $this->reportFields();
 
 		if (($data['kind'] ?? null) === ScheduledReportInterface::KIND_CONNECTION_HEALTH && $this->isCurrentUserAdmin() === false) {
-			return new JSONResponse(data: ['error' => (new ConnectionReportForbiddenException())->getMessage()], statusCode: 403);
+			return $this->failures->connectionReportForbidden();
 		}
 
 		try {
 			$report = $this->services->service->create(data: $data, ownerUid: $userId);
 		} catch (\Throwable $e) {
-			return $this->createFailure(e: $e);
+			return $this->failures->ofCreate(e: $e);
 		}
 
 		return new JSONResponse(data: $report->jsonSerialize(), statusCode: 201);
 	}//end create()
-
-	/**
-	 * The answer to a create that threw: 422 for invalid input, else a logged 500.
-	 *
-	 * @param \Throwable $e What the service threw.
-	 *
-	 * @return JSONResponse
-	 */
-	private function createFailure(\Throwable $e): JSONResponse {
-		if ($e instanceof InvalidArgumentException) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 422);
-		}
-
-		$this->services->session->logger->error(
-			message: '[ScheduledReportsController] Error creating scheduled report: ' . $e->getMessage(),
-			context: ['file' => __FILE__, 'line' => __LINE__, 'trace' => $e->getTraceAsString()]
-		);
-		return new JSONResponse(data: ['error' => 'Failed to create scheduled report'], statusCode: 500);
-	}//end createFailure()
 
 	/**
 	 * Update an existing scheduled report. Owner or admin only.
@@ -243,44 +230,11 @@ class ScheduledReportsController extends Controller {
 			$caller = new ReportCaller(uid: $userId, isAdmin: $this->isCurrentUserAdmin());
 			$report = $this->services->service->applyUpdate(update: new ScheduledReportUpdate(id: $id, data: $data, caller: $caller));
 		} catch (\Throwable $e) {
-			return $this->updateFailure(e: $e, id: $id);
+			return $this->failures->ofUpdate(e: $e, id: $id);
 		}
 
 		return new JSONResponse(data: $report->jsonSerialize());
 	}//end update()
-
-	/**
-	 * The answer to an update that threw, checked in this order: not found, forbidden (403),
-	 * any other runtime failure as not found, invalid input (422), else a logged 500.
-	 *
-	 * @param \Throwable $e  What the service threw.
-	 * @param int        $id The scheduled report id.
-	 *
-	 * @return JSONResponse
-	 */
-	private function updateFailure(\Throwable $e, int $id): JSONResponse {
-		if ($e instanceof DoesNotExistException) {
-			return $this->reportNotFound();
-		}
-
-		if ($e instanceof ConnectionReportForbiddenException) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 403);
-		}
-
-		if ($e instanceof \RuntimeException) {
-			return $this->reportNotFound();
-		}
-
-		if ($e instanceof InvalidArgumentException) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 422);
-		}
-
-		$this->services->session->logger->error(
-			message: '[ScheduledReportsController] Error updating scheduled report: ' . $e->getMessage(),
-			context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $id, 'trace' => $e->getTraceAsString()]
-		);
-		return new JSONResponse(data: ['error' => 'Failed to update scheduled report'], statusCode: 500);
-	}//end updateFailure()
 
 	/**
 	 * Delete a scheduled report. Owner or admin only.
@@ -305,14 +259,8 @@ class ScheduledReportsController extends Controller {
 
 		try {
 			$this->services->service->deleteAs(id: $id, caller: new ReportCaller(uid: $userId, isAdmin: $this->isCurrentUserAdmin()));
-		} catch (DoesNotExistException | \RuntimeException $e) {
-			return $this->reportNotFound();
 		} catch (\Throwable $e) {
-			$this->services->session->logger->error(
-				message: '[ScheduledReportsController] Error deleting scheduled report: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $id, 'trace' => $e->getTraceAsString()]
-			);
-			return new JSONResponse(data: ['error' => 'Failed to delete scheduled report'], statusCode: 500);
+			return $this->failures->ofDelete(e: $e, id: $id);
 		}
 
 		return new JSONResponse(data: null, statusCode: 204);
@@ -367,21 +315,12 @@ class ScheduledReportsController extends Controller {
 		try {
 			$report = $this->services->service->find(id: $id);
 			$this->services->service->assertMayAccess(report: $report, caller: new ReportCaller(uid: $userId, isAdmin: $this->isCurrentUserAdmin()));
-		} catch (DoesNotExistException | \RuntimeException $e) {
-			return $this->reportNotFound();
+		} catch (\Throwable $e) {
+			return $this->failures->ofAccess(e: $e);
 		}
 
 		return $report;
 	}//end accessibleReport()
-
-	/**
-	 * The answer for a report that does not exist or is not the caller's.
-	 *
-	 * @return JSONResponse 404.
-	 */
-	private function reportNotFound(): JSONResponse {
-		return new JSONResponse(data: ['error' => 'Scheduled report not found'], statusCode: 404);
-	}//end reportNotFound()
 
 	/**
 	 * The request parameters a create or update writes: every key not starting with `_`.
