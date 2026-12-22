@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationObjectRecipients::class)]
 #[CoversClass(ReferrerRecipients::class)]
 #[CoversClass(NotificationRecipientResolver::class)]
 #[UsesClass(ReadableRecipients::class)]

@@ -64,6 +64,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationObjectRecipients::class)]
 #[CoversClass(AnnotationNotificationDispatcher::class)]
 #[UsesClass(NoteTriggerContext::class)]
 #[UsesClass(ReadableRecipients::class)]

@@ -36,6 +36,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationObjectRecipients
  */
 final class NotificationRecipientResolverLookupTest extends TestCase {
 

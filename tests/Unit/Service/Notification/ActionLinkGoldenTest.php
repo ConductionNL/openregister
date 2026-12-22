@@ -87,6 +87,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
  * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationObjectRecipients
  */
 final class ActionLinkGoldenTest extends TestCase {
 

@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationObjectRecipients
  */
 final class NotificationRecipientResolverRelationValueTest extends TestCase {
 
