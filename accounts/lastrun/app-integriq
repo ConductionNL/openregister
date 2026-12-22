@@ -1,1 +1,1 @@
-2026-12-22T05:30:23Z ag-2 integriq: main red, fixes #5015/#5016 waiting on queued CI, nothing pushed
+2026-12-22T07:01:35Z cb-8 integriq#5024 (feature/refactoring): 5 SIG units + PHPUnit/phpcs/phpmd/phpstan reds of promotion #4971 fixed; main fixes #5015/#5016 wait on CI

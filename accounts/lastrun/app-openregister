@@ -1,1 +1,1 @@
-2026-12-22T06:53:38Z ag-1 (sonnet) openregister#16663: ArchivalController and WebhooksController under phpmd method limit, AuditTrailController 69->40; next AuditTrail export/readable/offset clusters
+2026-12-22T07:23:27Z cc-3 (sonnet) openregister#16663: AuditTrailController export cluster -> AuditExports (+tests); 34 methods left, next paging/readable/object-trail
