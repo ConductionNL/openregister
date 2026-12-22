@@ -141,16 +141,14 @@ class DeletedController extends Controller {
 		// Read-scoped for a non-admin, as the object list is (openregister#4078).
 		$scoped = ($this->services->access->authorizer->isCurrentUserAdmin() === false);
 
-		$filter = (new DeletedListing(services: $this->services, request: $this->request))->listFilter(scoped: $scoped);
+		$listing = new DeletedListing(services: $this->services, request: $this->request);
+		$filter  = $listing->listFilter(scoped: $scoped);
 		if ($filter instanceof JSONResponse) {
 			return $filter;
 		}
 
 		try {
-			$listing = new DeletedListing(services: $this->services, request: $this->request);
-			$data    = $listing->listing(params: $params, filter: $filter, scoped: $scoped);
-
-			return $watermark->stamp(response: new JSONResponse(data: $data));
+			return $watermark->stamp(response: new JSONResponse(data: $listing->listing(params: $params, filter: $filter, scoped: $scoped)));
 		} catch (\Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Failed to retrieve deleted objects');
 		}
