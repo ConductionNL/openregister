@@ -102,3 +102,4 @@
 2026-12-22T08:00:49Z cc-4 start
 2026-12-22T08:03:51Z cc-4 end app-buildiq green:yes scenarios:n/a perf:0 sig:1 unit
 - 2026-12-22T08:03:51Z cc-4 run-end 38m reason:other: remaining free lanes need multi-hour stacks or are opus/leased lanes; goal-done for buildiq SIG unit lanes:app-buildiq
+2026-12-22T09:00:37Z cc-4 start
