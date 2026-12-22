@@ -82,11 +82,7 @@ class ConsumersController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->consumerMapper = $services->consumerMapper;
 		$this->l10n = $services->l10n;
-		$this->tokenGrants = new ConsumerTokenGrants(
-			consumerMapper: $services->consumerMapper,
-			grants: $services->grants,
-			userSession: $services->userSession,
-		);
+		$this->tokenGrants = new ConsumerTokenGrants(services: $services);
 		$this->secretMask = new ConsumerSecretMask();
 	}//end __construct()
 

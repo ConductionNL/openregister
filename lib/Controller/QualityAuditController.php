@@ -27,13 +27,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use DateTimeImmutable;
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
+use OCA\OpenRegister\Controller\Support\QualityAuditActions;
 use OCA\OpenRegister\Db\QualityAudit;
 use OCA\OpenRegister\Db\QualityAuditRun;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Service\Quality\QualityAuditRefusedException;
 use OCA\OpenRegister\Service\Quality\QualityAuditService;
 use OCA\OpenRegister\Service\Quality\QualityAuditStores;
 use OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation;
@@ -43,7 +42,6 @@ use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * The quality audit endpoints (REQ-RCN-003, REQ-RCN-004).
@@ -73,14 +71,14 @@ class QualityAuditController extends Controller {
 	 * @param AdministratorOnlyGate $gate        The administrator check.
 	 * @param QualityAuditService   $service     The audits.
 	 * @param QualityAuditStores    $stores      The audit and run lookups.
-	 * @param IUserSession          $userSession The acting user.
+	 * @param QualityAuditActions    $actions     The actions done as the acting user.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly AdministratorOnlyGate $gate,
 		private readonly QualityAuditService $service,
 		private readonly QualityAuditStores $stores,
-		private readonly IUserSession $userSession,
+		private readonly QualityAuditActions $actions,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -196,13 +194,7 @@ class QualityAuditController extends Controller {
 			return $audit;
 		}
 
-		$run = $this->service->run(
-			audit: $audit,
-			startedBy: (string)$this->userSession->getUser()?->getUID(),
-			now: new DateTimeImmutable()
-		);
-
-		return new JSONResponse(data: $run->jsonSerialize(), statusCode: 201);
+		return $this->actions->runNow(audit: $audit);
 	}//end run()
 
 	/**
@@ -288,17 +280,7 @@ class QualityAuditController extends Controller {
 			'schedule' => $this->request->getParam('schedule'),
 		];
 
-		try {
-			$audit = $this->service->save(
-				input: $input,
-				existing: $existing,
-				actor: $this->userSession->getUser()?->getUID()
-			);
-		} catch (QualityAuditRefusedException $exception) {
-			return new JSONResponse(data: ['error' => $exception->getMessage(), 'faults' => $exception->faults()], statusCode: 400);
-		}
-
-		return new JSONResponse(data: $audit->jsonSerialize(), statusCode: $status);
+		return $this->actions->save(input: $input, existing: $existing, status: $status);
 	}//end saved()
 
 	/**

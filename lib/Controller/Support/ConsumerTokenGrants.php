@@ -23,12 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use DateTimeImmutable;
-use OCA\OpenRegister\Db\ConsumerMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
 use OCA\OpenRegister\Service\Rbac\TokenGrantRenewals;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\IUserSession;
 
 /**
  * The token grant of a consumer: why it may not be saved, and its recorded renewals.
@@ -39,14 +37,10 @@ final class ConsumerTokenGrants {
 	/**
 	 * Constructor.
 	 *
-	 * @param ConsumerMapperInterface $consumerMapper The consumer database mapper
-	 * @param ObjectGrantsInterface   $grants         The verbs this instance knows, and why a token grant cannot be issued
-	 * @param IUserSession|null       $userSession    Who is changing a consumer, for the recorded renewal
+	 * @param ConsumersControllerServices $services The consumers controller's collaborators.
 	 */
 	public function __construct(
-		private readonly ConsumerMapperInterface $consumerMapper,
-		private readonly ObjectGrantsInterface $grants,
-		private readonly ?IUserSession $userSession = null,
+		private readonly ConsumersControllerServices $services,
 	) {
 	}//end __construct()
 
@@ -67,19 +61,7 @@ final class ConsumerTokenGrants {
 		// authorization service hands to the grant source); `configuration` is
 		// the older spelling and is still checked so neither key skips the validator.
 		foreach (['authorizationConfiguration', 'configuration'] as $key) {
-			$configuration = ($data[$key] ?? null);
-			if (is_array($configuration) === false || array_key_exists(ObjectGrantsInterface::TOKEN_GRANT_KEY, $configuration) === false) {
-				continue;
-			}
-
-			$grant = $configuration[ObjectGrantsInterface::TOKEN_GRANT_KEY];
-			if (is_array($grant) === false) {
-				return 'a grant must be an object';
-			}
-
-			$refusal = $this->grants->tokenGrantRefusal(
-				issue: new TokenGrantIssue(grant: $grant, issuerVerbs: $this->grants->verbs(), now: new DateTimeImmutable())
-			);
+			$refusal = $this->configurationRefusal(configuration: ($data[$key] ?? null));
 			if ($refusal !== null) {
 				return $refusal;
 			}
@@ -87,6 +69,30 @@ final class ConsumerTokenGrants {
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * Why the grant in one configuration may not be saved, or null when it may.
+	 *
+	 * @param mixed $configuration The submitted configuration.
+	 *
+	 * @return string|null The reason, or null.
+	 */
+	private function configurationRefusal(mixed $configuration): ?string {
+		if (is_array($configuration) === false || array_key_exists(ObjectGrantsInterface::TOKEN_GRANT_KEY, $configuration) === false) {
+			return null;
+		}
+
+		$grant = $configuration[ObjectGrantsInterface::TOKEN_GRANT_KEY];
+		if (is_array($grant) === false) {
+			return 'a grant must be an object';
+		}
+
+		$grants = $this->services->grants;
+
+		return $grants->tokenGrantRefusal(
+			issue: new TokenGrantIssue(grant: $grant, issuerVerbs: $grants->verbs(), now: new DateTimeImmutable())
+		);
+	}//end configurationRefusal()
 
 	/**
 	 * The submitted consumer with the renewal of its grant recorded.
@@ -110,17 +116,31 @@ final class ConsumerTokenGrants {
 			return $data;
 		}
 
-		$stored = $this->consumerMapper->find($id)->getAuthorizationConfiguration();
+		$data['authorizationConfiguration'] = $this->renewed(
+			configuration: $configuration,
+			stored: $this->services->consumerMapper->find($id)->getAuthorizationConfiguration()
+		);
 
+		return $data;
+	}//end withRecordedRenewal()
+
+	/**
+	 * The configuration with the renewal of its grant appended.
+	 *
+	 * @param array<string, mixed> $configuration The submitted configuration, carrying a grant.
+	 * @param array<string, mixed> $stored        The stored configuration.
+	 *
+	 * @return array<string, mixed> The configuration to store.
+	 */
+	private function renewed(array $configuration, array $stored): array {
 		$configuration[TokenGrantRenewals::KEY] = TokenGrantRenewals::after(
 			previousGrant: ($stored[ObjectGrantsInterface::TOKEN_GRANT_KEY] ?? null),
 			grant: $configuration[ObjectGrantsInterface::TOKEN_GRANT_KEY],
 			renewals: ($stored[TokenGrantRenewals::KEY] ?? []),
-			actor: (string) $this->userSession?->getUser()?->getUID(),
+			actor: (string) $this->services->userSession?->getUser()?->getUID(),
 			at: (new DateTimeImmutable())->format(DATE_ATOM)
 		);
-		$data['authorizationConfiguration'] = $configuration;
 
-		return $data;
-	}//end withRecordedRenewal()
+		return $configuration;
+	}//end renewed()
 }//end class
