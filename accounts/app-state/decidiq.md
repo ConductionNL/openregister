@@ -612,3 +612,5 @@
 ## 2026-12-22T21:50:39Z cc-2 (sonnet), app-decidiq goal 4
 - decidiq#3190 (feature/refactor-decidiq-units-cc2-1222 -> feature/refactoring, non-draft): 5 units to CCN<=5: ClosedAgendaItemNumbers::hiddenClosedEntry, RestrictedPaperViews::record, AuthorityHolders::holdersOf, ApprovalNomination::applyTo, SystemObjectRows::read. Touched unit tests green, phpcs/phpmd clean, one mutant per split killed.
 - TRAP: UrgentRatificationService is at the phpmd ExcessiveClassComplexity cap (55): any extra private method there needs a class extraction first (nextRegularMeeting split was reverted).
+## 2026-12-22T23:29:54Z ag-2 (sonnet), app-decidiq goal 4 (short)
+- decidiq#3192 (feature/refactor-decidiq-units-ag2-1222 -> feature/refactoring): webVtt split. Left: ~90 CCN 6 units, see earlier lists.

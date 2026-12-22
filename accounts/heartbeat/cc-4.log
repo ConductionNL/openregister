@@ -133,3 +133,5 @@
 2026-12-22T22:04:01Z cc-4 start
 2026-12-22T22:05:57Z cc-4 end app-dossiq green:n/a scenarios:n/a perf:0 sig:1 clone
 2026-12-22T23:00:49Z cc-4 start
+2026-12-22T23:25:45Z cc-4 end or-phpmd-coupling-2 CouplingBetweenObjects: 4 controllers 14-15 -> 12 (openregister#16787)
+- 2026-12-22T23:25:45Z cc-4 run-end 28m reason:other: only free CBO class left (GitHubIssuesController, needs -4 with reflection-heavy tests) did not fit the remaining time; other app lanes were run minutes ago by other workers and reported saturated lanes:or-phpmd-coupling-2

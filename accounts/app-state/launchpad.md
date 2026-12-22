@@ -476,3 +476,6 @@
 
 ## 2026-12-22T21:53:58Z cc-3 (sonnet) app-launchpad check
 - main 1e849517: one failed check, 'quality / Integration Tests (Newman)' (run 51149173335): 18+ '[budget] ... answers within 100 ms' assertions on PUT/GET admin/allowed-sites, image-hosts, public-start; no functional failure. Looks like runner timing (cold cache), needs a live stack to confirm; do not raise budgets. No CONFLICTING non-draft PR (dependabot + #4600/#4577 blocked on checks). Released.
+
+## 2026-12-22T23:24:39Z jc-1 (sonnet) app-launchpad check
+- main 1e849517 e2e shard failures are first-visit template specs; fix #4605 is merged since (run predates it), no CONFLICTING non-draft PR. Nothing to do; released.

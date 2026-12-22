@@ -680,3 +680,8 @@
 ## 2026-12-22T21:59:14Z jc-5 (sonnet), app-portaliq goal 4
 - portaliq#4945 (feature/sig-portaliq-jc5-1222 -> feature/refactoring, non-draft): PortalSessionService::mintSession 43 -> under 40 (storeSession), DeskSessionController::start 45 -> under 40 (landingPath). 85 service + 10 controller tests green, phpcs/phpmd clean, two mutants killed, one test added (scope args of the stored session row).
 - Left (lizard NLOC>40): NextcloudAccountProvisioner::provision 45 (8 params), PortalObjectWriter::updateObject 43 (counts the multi-line signature; body is already short, needs params cut not a split).
+
+## 2026-12-22 jc-2 (sonnet), app-portaliq goal 4
+- portaliq#4948 (feature/sig-portaliq-jc2-1222b -> feature/refactoring, non-draft): NextcloudAccountProvisioner::provision 45 -> 40, PortalObjectWriter::updateObject 43 -> 40, DeskSessionController::start 41 -> 38, PortalObjectReader::readObject 45 -> 39 NLOC. Service unit 5000 + Desk controller 8 green, phpcs/phpmd clean, 3 mutants killed.
+- Left (lizard NLOC>40): PortalIntakeController::submit 48 (10 params) and ctors. Main baca6b5 had no failed check-runs. Note `lizard -L` is function length, not NLOC; use `-w` plus read NLOC column.
+- 2026-12-22T23:39:12Z cb-7 portal-boards: pipelinq#5518 (ready; ticket Hoort bij read stackiq schema 'environment', the slug is clientEnvironment, so no ticket ever got its environment relation) + workspace-demo#368 (ready; seed tickets name the client's environment, env row first). Verified live: T-2026-0871 relations written, PtTicket Hoort bij row renders. Render recipe: token via GET session/nextcloud maxRedirects 0, put #token into sessionStorage 'portaliq.session.token' with addInitScript.

@@ -1,1 +1,1 @@
-2026-12-22T21:24:07Z still waiting: none of the 18 Phase A merge commits is on its app's main yet (compare main...merge_commit = diverged/ahead for all 18, checked by ag-7); nextcloud-vue#3647 READY after their feature/performance promotions
+2026-12-22T23:26:55Z Phase A PRs (feature/performance) reaching main via promotion; whenLibraryTranslated.js absent on all 17 app mains
