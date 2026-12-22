@@ -20,3 +20,13 @@ The run page SHALL show an information card reading "Dry run: nothing was writte
 - **WHEN** its run page opens
 - **THEN** the page MUST NOT show the dry-run card
 - @e2e exclude asserted by jest:src/views/flows/flowDetail.spec.js "says a dry run wrote nothing, and only for a dry run"
+
+### Requirement: The flow overview shows a flow's slug and configuration
+
+The flow overview SHALL list the flow's `slug` and `configuration` under "How it runs" when the flow carries them, so a reader can tell which portable identity an imported flow holds (finding 45). A flow without them MUST show neither row.
+
+#### Scenario: An imported flow opens
+- **GIVEN** a flow with slug `jira-backfill` and configuration `conduction-sync`
+- **WHEN** its overview opens
+- **THEN** the page MUST show both values
+- @e2e exclude asserted by jest:src/views/flows/FlowOverview.dom.golden.spec.js "shows the slug and configuration a flow carries, and nothing when it has none"

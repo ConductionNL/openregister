@@ -709,7 +709,7 @@ export default {
 		/**
 		 * Whether the run was a dry run, so the page says nothing was written.
 		 *
-		 * @spec openspec/changes/run-page-says-dry-run/specs/flow-and-run-detail-pages/spec.md
+		 * @spec openspec/changes/flow-pages-dry-run-and-identity/specs/flow-and-run-detail-pages/spec.md
 		 * @return {boolean} True for a run whose `mode` is `dry-run`.
 		 */
 		isDryRun() {
