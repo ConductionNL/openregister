@@ -83,3 +83,9 @@ No merges by this lane (rule 3).
 - integriq#5011 failed branch-protection (branch `fix/...` is not allowed into main). Its commits were already merged as integriq#5012 (`feature/fix-degrade-...`); #5011 closed.
 - Same trap ahead: WP1a draft openregister#16633 is on `feat/flow-engine-sync-readiness-run`, which branch-protection will refuse. When it is ready, push it to a `feature/` branch and open the PR from there.
 - Still open in this programme: WP1a #16633 (draft, waits on its lane); integriq#5010 (security fix, draft, READY queued by cc-8 00:54Z, waiting on the laptop round); iafc-iq-sync-fixes branch feature/fix-config-import-self-slug (no PR yet); iafc-synced-notes next slices; iafc-or-hygiene (none yet, F12 after WP1a); iafc-eboekhouden (after Jira/GitHub); WP18 nextcloud-vue.
+
+## iafc-iq-sync-fixes, cc-8, 2026-12-22T02:56:46Z
+- integriq#5014 (non-draft, to main): fix 3 (@self.slug match), 4 (webhook flow slug via FlowReferenceResolver), 5 (AppRegistrationCredentials -> updateInjectableFields; BrokerWebhookSecrets left as is: it never reads, it replaces via rewriteInjectable; configuration.request declared in register.d/sources-request-options.json, source 1.10.0), 6 (restricted filters === false + package test), 8 (ConfigurationUpload: zip / folder / JSON through ConfigurationDirectoryCodec::join, dialog pickers), 9, 10, 13 (#4992 had merged, so on main).
+- Main-green found: MigrateSyncSettingsToConfiguration used the removed FlowHandler::FLOW_SERVICE_CLASS (phpstan + 6 tests red); tests/Support/OpenRegisterMappingEngine's OR class allowlist lagged OR main (8 Twig classes) so ~210 package/set tests errored against a current OR checkout.
+- Inherited red: AuthenticationExtensionTest x1.
+- Open: 2 (needs WP1a), 7, 11-12, 14-29.
