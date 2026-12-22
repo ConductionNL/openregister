@@ -49,11 +49,12 @@ final class FlowRunSampledJson {
 	public function serialise(FlowRun $run): array {
 		$json = $run->jsonSerialize();
 		$items = array_values((array)($json['items'] ?? []));
-		$json['items'] = array_slice($items, 0, FlowRunTerminalPlaceItems::SAMPLE);
+		$keep  = (new FlowRunTerminalPlaceItems())->keepFor(run: $run);
+		$json['items'] = array_slice($items, 0, $keep);
 		$json['itemCount'] = count($items);
-		$json['itemsTruncated'] = (count($items) > FlowRunTerminalPlaceItems::SAMPLE);
+		$json['itemsTruncated'] = (count($items) > $keep);
 		if (is_array($json['placeItems'] ?? null) === true) {
-			$json['placeItems'] = (new FlowRunTerminalPlaceItems())->sampled(placeItems: $json['placeItems']);
+			$json['placeItems'] = (new FlowRunTerminalPlaceItems())->sampled(placeItems: $json['placeItems'], keep: $keep);
 		}
 
 		return $json;

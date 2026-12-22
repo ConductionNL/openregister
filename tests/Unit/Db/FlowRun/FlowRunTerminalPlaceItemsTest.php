@@ -111,4 +111,53 @@ class FlowRunTerminalPlaceItemsTest extends TestCase {
 		self::assertSame($this->items(FlowRunTerminalPlaceItems::SAMPLE), $run->getPlaceItems()['p']);
 		self::assertSame(['scalar'], $run->getPlaceItems()['odd']);
 	}
+
+	/**
+	 * A finished run whose context asks for debug items.
+	 *
+	 * @param mixed   $asked The `debugItems` value.
+	 * @param integer $count Items on the place.
+	 *
+	 * @return FlowRun
+	 */
+	private function debugRun(mixed $asked, int $count): FlowRun {
+		$run = $this->runWith(FlowRun::STATUS_COMPLETED, ['p' => $this->items($count)]);
+		$run->setContext([FlowRunTerminalPlaceItems::DEBUG_KEY => $asked]);
+
+		return $run;
+	}
+
+	public function testADebugRunKeepsWhatItAskedFor(): void {
+		$run = $this->debugRun(50, 10000);
+
+		(new FlowRunTerminalPlaceItems())->compact($run);
+
+		self::assertSame($this->items(50), $run->getPlaceItems()['p']);
+	}
+
+	public function testADebugRequestIsCapped(): void {
+		$run = $this->debugRun(100000, 2000);
+
+		(new FlowRunTerminalPlaceItems())->compact($run);
+
+		self::assertCount(FlowRunTerminalPlaceItems::DEBUG_MAX, $run->getPlaceItems()['p']);
+	}
+
+	public function testAMalformedDebugRequestFallsBackToTheSample(): void {
+		foreach (['all', true, -3, 2, null] as $asked) {
+			$run = $this->debugRun($asked, 20);
+
+			(new FlowRunTerminalPlaceItems())->compact($run);
+
+			self::assertSame($this->items(FlowRunTerminalPlaceItems::SAMPLE), $run->getPlaceItems()['p']);
+		}
+	}
+
+	public function testADebugRunWithinItsCapIsNotRewritten(): void {
+		$run = $this->debugRun(50, 30);
+
+		(new FlowRunTerminalPlaceItems())->compact($run);
+
+		self::assertArrayNotHasKey('placeItems', $run->getUpdatedFields());
+	}
 }
