@@ -21,3 +21,4 @@
 2026-12-22T12:28:32Z ag-2 start
 2026-12-22T12:41:50Z ag-2 end app-planninq green:yes scenarios:covered 2 perf:0 sig:0
 - 2026-12-22T12:41:50Z ag-2 run-end 18m reason:other: context mostly spent on reading lane files and the composer install wait; correction of an earlier wrong 46m figure, lanes:app-planninq
+2026-12-22T13:28:36Z ag-2 start
