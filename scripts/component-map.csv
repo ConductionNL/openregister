@@ -6300,3 +6300,11 @@ Db/MagicMapper/MagicTombstoneReuse.php,,Db,,,,,Core
 Service/Lifecycle/LifecycleTransientInputs.php,,Service,,,,,Processes
 Db/FlowRun/FlowRunSampledJson.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunTerminalPlaceItems.php,,Db,,,,,Processes
+Event/ObjectNoteChangedEvent.php,,Event,,,,,Kernel
+Files/Service/NoteChangeAnnouncing.php,,Files,,,,,Files
+Files/Service/NoteSourceVersions.php,,Files,,,,,Files
+Files/Service/NoteSyncGuard.php,,Files,,,,,Files
+Files/Service/NoteSyncOrder.php,,Files,,,,,Files
+Files/Service/NoteSyncing.php,,Files,,,,,Files
+Listener/NoteTriggerFiring.php,,Listener,,,,,Processes
+Notifications/Controller/Support/NoteSourceLinking.php,,Notifications,,,,,Notifications

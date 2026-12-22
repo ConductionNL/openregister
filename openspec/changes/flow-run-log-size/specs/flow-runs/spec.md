@@ -34,6 +34,20 @@ When a run reaches a terminal status (completed, stopped, dead letter, failed), 
 - WHEN it is read with `items=full`
 - THEN `items` holds all 10,000
 
+### Requirement: The run page shows a run's items as a count and a paged sample
+
+The run page MUST show a run's items from the sampled read: the exact `itemCount`, the sample a page of ten at a time, and the sample of each place that holds items. It MUST NOT ask for `items=full`, so a run of thousands of items opens as fast as a small one. A run read that carries no `itemCount` (an older server) MUST be counted by its items.
+
+#### Scenario: A large run on the run page
+- GIVEN a run read with 12 sampled items, `itemCount` 10,000 and `itemsTruncated` true
+- WHEN the items tab is opened
+- THEN it says 12 of 10,000 items are shown, lists the first ten, and the next page lists the other two
+
+#### Scenario: A run that kept no items
+- GIVEN a run read with no items and no place holding items
+- WHEN the items tab is opened
+- THEN it says the run kept no items
+
 ### Requirement: A debug run keeps more items, up to its own cap
 
 A run whose context sets `debugItems` to a whole number above five MUST keep that many items per place when it reaches a terminal status, and never more than 1,000. A run without it, or with any other value, MUST keep the five-item sample. Nothing sets `debugItems` by default.
