@@ -137,3 +137,4 @@
 2026-12-22T16:59:45Z jc-6 start
 2026-12-22T17:05:47Z jc-6 end app-stackiq green:yes scenarios:n/a perf:0 sig:3 units
 - 2026-12-22T17:05:47Z jc-6 run-end 12m reason:other: clock/budget shows short run, three units pushed, no further free app lane fit (others leased or recently worked) lanes:app-stackiq
+2026-12-22T18:00:13Z jc-6 start

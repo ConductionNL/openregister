@@ -60,7 +60,7 @@ First read `app-lanes/prompts/iafc/COMMON.md` and `iafc/ENGINE-FINDINGS.md` on t
 
 - **object-note's real run reports no outcome counts** (adopted/created/present/ambiguous/unmatched/failed), only `_note` per item, while its dry run does. Give the real run the same step-report counts, so a backfill can be checked without a database query (found by the real Jira notes run, 22 Dec).
 
-- **A run's maximum runtime counts its queue time.** A queued Tempo settle batch failed with "The run exceeded its maximum runtime of 3600 seconds (8,307.5 elapsed)" after waiting behind a busy worker, without having run that long. Measure runtime from when the run starts executing (or the sum of its active passes), not from its creation. Test it with a run that waits in the queue past the limit.
+- **A run's maximum runtime is measured with the wall clock** (corrected 22 Dec). A Tempo settle batch failed with "exceeded its maximum runtime of 3600 seconds (8,307.5 elapsed)" because the system clock jumped about 2 h 17 min mid-run (a WSL time resync), not because the run was slow. Measure runtime with a monotonic clock (`hrtime`), or as the sum of the run's active passes. Also check that it does not count queue time. Test it with a simulated clock jump.
 
 ## Checks
 Per PR: the static stages plus the touched areas' phpunit folders (COMMON.md).
