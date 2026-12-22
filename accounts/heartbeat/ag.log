@@ -1900,3 +1900,5 @@
 - 2026-12-22T13:33:47Z ag-7 run-end 30m reason:other: B-37 needs the entries-closed check to return the object it reads (a cross-service change plus Files and Flow suites at 4 min each), which does not fit the ~10 min left; analysis logged in lastrun lanes:iafc-iq-sync-fixes,portal-boards-conduction-1220,iafc-or-hygiene
 2026-12-22T15:03:13Z ag-7 start
 2026-12-22T15:30:53Z ag-7 end shillinq-accounting-source-import shillinq#4122 open, waits on CI
+2026-12-22T15:38:02Z ag-7 end or-phpmd-size TaskSequenceService size findings: 2->0 (openregister#16744)
+- 2026-12-22T15:38:02Z ag-7 run-end 34m reason:other: TranslationMapper, the next size class, needs an interface rebinding plus a golden-test split that would not be verified in the time left; plan written in app-state lanes:shillinq-accounting-source-import,or-phpmd-size
