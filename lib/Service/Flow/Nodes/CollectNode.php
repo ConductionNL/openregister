@@ -133,41 +133,85 @@ class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterfa
 	 */
 	#[\Override]
 	public function configForm(): array {
+		return [$this->intoField(), $this->groupByField(), $this->capField(), $this->onCapField(), $this->emitEmptyField()];
+	}//end configForm()
+
+	/**
+	 * The field of the new item that holds the list.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function intoField(): array {
 		return [
-			[
-				'key' => 'into',
-				'label' => $this->l10n->t('List field'),
-				'type' => 'text',
-				'help' => $this->l10n->t('The field of the new item that holds the list. Defaults to "items".'),
-			],
-			[
-				'key' => 'groupBy',
-				'label' => $this->l10n->t('Group by'),
-				'type' => 'text',
-				'help' => $this->l10n->t(
-					'Optional. One item per value of this field, like "project.key"; the value is in "key". Items without a value are left out.'
-				),
-			],
-			['key' => 'cap', 'label' => $this->l10n->t('Cap'), 'type' => 'number', 'help' => $this->l10n->t('Optional. The most records one list may hold.')],
-			[
-				'key' => 'onCap',
-				'label' => $this->l10n->t('Past the cap'),
-				'type' => 'select',
-				'options' => [
-					['value' => 'fail', 'label' => $this->l10n->t('Fail the step (default)')],
-					['value' => 'truncate', 'label' => $this->l10n->t('Keep the first records and mark the list as truncated')],
-				],
-			],
-			[
-				'key' => 'emitEmpty',
-				'label' => $this->l10n->t('Emit an empty list'),
-				'type' => 'boolean',
-				'help' => $this->l10n->t(
-					'Without groups: when no item arrives, still emit one item with an empty list. Off by default, so nothing arriving runs nothing.'
-				),
+			'key' => 'into',
+			'label' => $this->l10n->t('List field'),
+			'type' => 'text',
+			'help' => $this->l10n->t('The field of the new item that holds the list. Defaults to "items".'),
+		];
+	}//end intoField()
+
+	/**
+	 * The field whose value makes one item per group.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function groupByField(): array {
+		return [
+			'key' => 'groupBy',
+			'label' => $this->l10n->t('Group by'),
+			'type' => 'text',
+			'help' => $this->l10n->t(
+				'Optional. One item per value of this field, like "project.key"; the value is in "key". Items without a value are left out.'
+			),
+		];
+	}//end groupByField()
+
+	/**
+	 * The most records one list may hold.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function capField(): array {
+		return [
+			'key' => 'cap',
+			'label' => $this->l10n->t('Cap'),
+			'type' => 'number',
+			'help' => $this->l10n->t('Optional. The most records one list may hold.'),
+		];
+	}//end capField()
+
+	/**
+	 * What happens past the cap.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function onCapField(): array {
+		return [
+			'key' => 'onCap',
+			'label' => $this->l10n->t('Past the cap'),
+			'type' => 'select',
+			'options' => [
+				['value' => 'fail', 'label' => $this->l10n->t('Fail the step (default)')],
+				['value' => 'truncate', 'label' => $this->l10n->t('Keep the first records and mark the list as truncated')],
 			],
 		];
-	}//end configForm()
+	}//end onCapField()
+
+	/**
+	 * Whether no item arriving still emits an empty list.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function emitEmptyField(): array {
+		return [
+			'key' => 'emitEmpty',
+			'label' => $this->l10n->t('Emit an empty list'),
+			'type' => 'boolean',
+			'help' => $this->l10n->t(
+				'Without groups: when no item arrives, still emit one item with an empty list. Off by default, so nothing arriving runs nothing.'
+			),
+		];
+	}//end emitEmptyField()
 
 	/**
 	 * Reject a cap that is not a positive whole number, or an unknown cap policy.
