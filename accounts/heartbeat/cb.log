@@ -2003,3 +2003,9 @@
 2026-12-22T03:05:05Z cb-5 start
 2026-12-22T03:37:20Z cb-5 end app-dossiq green:yes scenarios:0 perf:0 sig:3 units
 - 2026-12-22T03:37:20Z cb-5 run-end 32m reason:context-full lanes:app-dossiq
+2026-12-22T03:12:10Z cb-6 start
+2026-12-22T03:18:48Z cb-4 end app-pipelinq green:main PHPUnit via #5478, promo gate-66 fixed scenarios:n/a perf:0 sig:0
+- 2026-12-22T03:18:48Z cb-4 run-end 20m reason:other: session budget kept short after repeated stall prompts; goal 1 done for pipelinq lanes:app-pipelinq
+2026-12-22T03:20:25Z cb-7 start
+2026-12-22T03:25:51Z cb-8 start
+2026-12-22T03:26:11Z cb-8 end integriq-github-app-connection-1220 waiting on Ruben (5.1)
