@@ -481,3 +481,8 @@
 
 ## 2026-12-22T19:43:25Z jc-3 (sonnet) app-stackiq
 - Main f4abd5f: only Dependabot red. stackiq#2948 (feature/sig-units-stackiq-jc3-1222 -> feature/refactoring, non-draft): ConnectionSuggestionService::carried and EnvironmentChangeListener::handle split (40/45 to 26/16 NLOC). Unit suite 5917 OK, mutants killed. Left: suggestFor 30, carryOverSuggestions 27. Setup: ~/w vendor cache reuse; clone must not live in ~/w.
+
+## 2026-12-22T21:18:20Z ag-6 (sonnet) app-stackiq goal 4
+- stackiq#2949 (feature/sig-units-stackiq-ag6-1222 -> feature/refactoring, non-draft): 12 units split (ProbeSchedule::rows, ProbeCheck::row, EnvironmentHealthService::readCheck, ProbeRunner::start, EnvironmentProbeImport::save, EnvironmentFreshness::read, SeedNaturalKeys::withoutHeldSeeds, OrganisationProfileReader::publishedOrganisations, LegacyCatalogueWriter::existingUsage, EnvironmentEventWriter::slugOf, CmdbPartReferences::collect, EolSyncService::resolveEolContext). 5 new tests kill surviving mutants. Unit suite 5921 OK, psalm and phpcs clean.
+- TRAP: ProgressTracker is at the ExcessiveClassComplexity limit (51 > 50 after one extra method): do not add methods there. CmdbWorkbookReader likewise at class length.
+- Left (lizard 16-19 NLOC): OrganisationProfileReader::profileTarget, ContactPersonOrganisationGuard::allowsMember, GroupHandler::assignOrganizationGroup, ContactPersonHandler::setUserEnabled, ItsmFlowGateway::findObject, MergeOrganisatieService::saveFull, OwnershipTransferService::plan/execute, ArchiMateExportService x4, RoleGrantSync::syncRoleGroup, ComplianceVerification::refusal, AttestationAnswerService::markCorrected, several SettingsService units. Recipe: bash ~/st/bin/composer-cloud.sh ~/sq (about 5 min), phpunit -c phpunit-unit.xml.

@@ -30,3 +30,5 @@
 - 2026-12-22T19:57:35Z ag-6 run-end 12m reason:other: push/PR on dossiq refused by auto mode, not retried lanes:app-dossiq
 2026-12-22T20:56:29Z ag-6 start
 2026-12-22T20:58:30Z ag-6 end app-planninq planninq#1729 RiskEditDialog split
+2026-12-22T21:18:20Z ag-6 end app-stackiq stackiq#2949 12 units split
+- 2026-12-22T21:18:20Z ag-6 run-end 25m reason:other: context heavy after two lanes, state pushed lanes:app-planninq(#1729),app-stackiq(#2949)
