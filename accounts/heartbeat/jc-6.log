@@ -132,3 +132,5 @@
 - 2026-12-22T13:32:05Z jc-6 run-end 36m reason:other: one app lane (humaniq) done, next run continues; budget unchecked beyond start lanes:app-humaniq
 2026-12-22T13:59:06Z jc-6 start
 2026-12-22T14:23:06Z jc-6 end app-thematiq green:yes scenarios:n/a perf:0 sig:10 units
+2026-12-22T14:27:55Z jc-6 end app-integriq green:yes scenarios:n/a perf:0 sig:3 units
+- 2026-12-22T14:27:55Z jc-6 run-end 36m reason:other: thematiq and integriq done, remaining units need new classes or a long install, next run continues lanes:app-thematiq,app-integriq
