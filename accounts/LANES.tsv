@@ -604,3 +604,4 @@ weather-card-location-1222	1	app-lanes/prompts/weather-card-location-1222.md	LAN
 component-independence	25	app-lanes/prompts/component-independence.md	LANE=component-independence	opus
 or-dependabot-alerts-1222	10	app-lanes/prompts/or-dependabot-alerts-1222.md	LANE=or-dependabot-alerts-1222 REPO=openregister	any
 humaniq-dedupe-precise	0	app-lanes/prompts/humaniq-dedupe-precise.md	LANE=humaniq-dedupe-precise	opus
+zuiddrecht-tenant-seed-1222	1	app-lanes/prompts/zuiddrecht-tenant-seed-1222.md	LANE=zuiddrecht-tenant-seed-1222 REPO=workspace-demo	opus
