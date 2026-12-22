@@ -91,3 +91,4 @@
 - 2026-12-22T09:40:23Z or-phpmd-coupling-2 (pool ag-3) READY openregister#16654
 - 2026-12-22T09:58:32Z or-phpmd-coupling-2 (pool ag-3) READY openregister#16654
 - 2026-12-22T10:30:00Z app-dossiq (pool cc-5) NOTE: auto mode blocked a Bash call (commit + push + PR create) and even a read-only git status; not retried. Work is committed nowhere yet: dossiq clone ~/dossiq on branch feature/refactor-units-dossiq-1222-cc5 (AanvullingsverzoekService::ask 9->2 params, 930 tests green) is local only.
+- 2026-12-22T10:10:30Z or-phpmd-static (pool cb-8) NOTE openregister#16562 head is red on quality/phpcs, ratchet, Security (composer) and Newman; the lane waits on its merge, so it needs a look at whether phpcs/ratchet are its own (changed: Db/FilesMapperRegistrar, Files/FilesRegistrar, Migration/TargetedSchemaChange, Repair/EnsureTaskKeyUniqueIndex, Service/FilesServiceBindings, Service/Object/ExactMultipleOfKeyword)
