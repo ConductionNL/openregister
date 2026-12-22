@@ -663,3 +663,9 @@
 
 ## 2026-12-22T18:45:51Z ag-4 (sonnet), app-portaliq
 - Main a979d3a: no failed check-runs. portaliq#4935 (feature/sig-portaliq-ag4-1222 -> feature/refactoring, non-draft): issueReferenceSession 45 -> under 40 NLOC (referenceRow) plus a row test (trustLevel mutant killed). Service unit 4997 green, phpcs/phpmd clean. Left NLOC>40: PlainPublicRecords::record 42, NextcloudAccountProvisioner::provision 45, PlanEndReminderService::remind 44, DestinationIntake::checkOne 41, PublicationReportService::submit 42, PortalObjectWriter::updateObject 43, PortalSessionService::mintSession 43, DeskSessionController::start 45. #4829 still dirty (semantic).
+
+## 2026-12-22T19:47:51Z cb-2 (sonnet), app-portaliq goal 4
+- portaliq#4937 (feature/sig-portaliq-cb2-1222 -> feature/refactoring, non-draft, 4 commits): PlanEndReminderService::remind 44 -> notify(), PlainPublicRecords::record 42 -> 39 (headingOf), PublicationReportService::submit 43 -> 36 (reportData), DestinationIntake::checkOne 41 -> 34 (single). Each unit's tests green, phpcs/phpmd clean, mutants killed; three tests added or tightened because the first mutant survived.
+- Left (lizard NLOC>40): NextcloudAccountProvisioner::provision 45 (8 params), PortalObjectWriter::updateObject 43, PortalSessionService::mintSession 43, DeskSessionController::start 45.
+- TRAP: composer install --prefer-dist with a phpstan-free copy of composer.json/lock (named cj-local.*, excluded via .git/info/exclude) finished in ~3 min; phpmd is 'analyze FILE --format text --ruleset phpmd.xml'; vendor/bin/phpcs on test files reports ~47 pre-existing errors, ignore. dossiq remaining candidates are all spec/code drift decisions (see dossiq.md).
+- 2026-12-22T19:47:51Z cb-2 run-end 16m reason:context-full lanes:app-dossiq(released),app-portaliq
