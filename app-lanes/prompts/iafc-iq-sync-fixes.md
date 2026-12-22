@@ -133,6 +133,14 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
     - **Package:** optional reads (watchers, and comments if a case is still written without them) use `onError: continue` and record the error as `lastError` on the contract, so one optional read never stops the case or the backfill.
     - Tests: a 503 followed by a 200 is retried; a persistent 503 on watchers lets the case through, with the error recorded.
 
+34. **Tempo leave (from the local leave dry run; WP7 `c7090d450` on `wp7/integration-iq`):**
+    - the author-years aggregate drops `settings`; tempo-leave reads jira-tempo-settings again after the aggregate;
+    - request-write gets `lifecycle: import`;
+    - **Ruben (22 Dec): synced Tempo leave is APPROVED**, existing drafts included;
+    - **userId: resolveUser** (user map, then email, then display name), otherwise KEEP the stored value. Never write an invented id (no `ex-...` fallback);
+    - the reason is labelled with the Tempo account key, as the load did.
+    Bring all of it to main with package tests.
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
