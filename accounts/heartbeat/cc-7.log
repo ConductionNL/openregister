@@ -148,3 +148,4 @@
 2026-12-22T21:22:46Z cc-7 start
 2026-12-22T21:51:20Z cc-7 end or-phpmd-size-2 size: no PR; #16653 withdrawn superseded; EntityRecognitionHandler plan noted
 - 2026-12-22T21:51:20Z cc-7 run-end 28m reason:other: composer --prefer-source install (~15 min) and a 10-min full phpmd ate the run; the free class (EntityRecognitionHandler) needs ~70 test retargets, not doable in the remaining minutes, plan written to app-state lanes:or-phpmd-size-2
+2026-12-22T22:24:12Z cc-7 start
