@@ -38,6 +38,7 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\CredentialBrokerCalls;
 use OCA\OpenRegister\Controller\Support\CredentialControllerServices;
+use OCA\OpenRegister\Controller\Support\CredentialDataWrites;
 use OCA\OpenRegister\Controller\Support\CredentialDeletion;
 use OCA\OpenRegister\Controller\Support\CredentialListing;
 use OCA\OpenRegister\Controller\Support\CredentialMints;
@@ -280,7 +281,7 @@ class CredentialController extends Controller {
 			return $valid;
 		}
 
-		return $this->updates()->saveShares(existing: $existing, sharedWith: $valid);
+		return $this->dataWrites()->saveShares(existing: $existing, sharedWith: $valid);
 	}//end updateShares()
 
 	/**
@@ -603,7 +604,18 @@ class CredentialController extends Controller {
 	}//end mints()
 
 	/**
-	 * The update and share-save helpers bound to this request.
+	 * The credential row and share-list write helpers bound to this request.
+	 *
+	 * @return CredentialDataWrites The helpers.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function dataWrites(): CredentialDataWrites {
+		return new CredentialDataWrites(services: $this->services, request: $this->request);
+	}//end dataWrites()
+
+	/**
+	 * The update helpers bound to this request.
 	 *
 	 * @return CredentialUpdates The helpers.
 	 *

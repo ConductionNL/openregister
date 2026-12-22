@@ -30,6 +30,8 @@ use Throwable;
 
 /**
  * Reads a create request, gates the owning organisation and mints the credential.
+ *
+ * @spec openspec/specs/credential-broker/spec.md
  */
 final class CredentialMints {
 	/**

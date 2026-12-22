@@ -21,12 +21,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialUpdateRequestInterface;
 use OCA\OpenRegister\Service\Credential\CredentialUpdateRequests;
-use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriverInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -34,6 +30,8 @@ use Throwable;
 
 /**
  * Applies an update to a checked credential row, rotates its secret and saves the metadata and share list.
+ *
+ * @spec openspec/specs/credential-broker/spec.md
  */
 final class CredentialUpdates {
 	/**
@@ -73,13 +71,12 @@ final class CredentialUpdates {
 			return new JSONResponse(['message' => 'Invalid credential request'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$scope  = (string) ($stored['scope'] ?? 'personal');
-		$target = new CredentialUpdateTarget(
-			id: $id,
-			uuid: (string) $existing->getUuid(),
-			scope: ($scope === 'organisation') ? 'organisation' : 'personal',
-			rotated: $update->rotatedSecret()
-		);
+		$scope = 'personal';
+		if ((string) ($stored['scope'] ?? 'personal') === 'organisation') {
+			$scope = 'organisation';
+		}
+
+		$target = new CredentialUpdateTarget(id: $id, uuid: (string) $existing->getUuid(), scope: $scope, rotated: $update->rotatedSecret());
 
 		return $this->rotateAndSave(data: $data, target: $target);
 	}//end update()
@@ -189,7 +186,7 @@ final class CredentialUpdates {
 	 */
 	private function saveUpdate(array $data, CredentialUpdateTarget $target): JSONResponse {
 		try {
-			$saved = $this->saveCredentialData(data: $data, uuid: $target->uuid);
+			$saved = (new CredentialDataWrites(services: $this->services, request: $this->request))->saveCredentialData(data: $data, uuid: $target->uuid);
 		} catch (Throwable $e) {
 			$this->services->session->logger->error(
 				'[CredentialController] could not save a credential update: ' . $e::class,
@@ -222,56 +219,4 @@ final class CredentialUpdates {
 		return 'Unable to update credential';
 	}//end failedUpdateMessage()
 
-	/**
-	 * Store the share list on the credential, with its derived principal lists recomputed.
-	 *
-	 * @param ObjectEntity                     $existing   The credential the guard checked.
-	 * @param array<int, array<string, mixed>> $sharedWith The validated share entries.
-	 *
-	 * @return JSONResponse The stored share list, or the static 500.
-	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-a-brokered-credential-carries-a-principal-share-list
-	 */
-	public function saveShares(ObjectEntity $existing, array $sharedWith): JSONResponse {
-		$data = $existing->getObject();
-		$data[SharePrincipalDeriverInterface::PROP_SHARED_WITH] = $sharedWith;
-		$data = $this->services->tokens->shareDeriver->apply(object: $data);
-
-		try {
-			$saved = $this->saveCredentialData(data: $data, uuid: (string) $existing->getUuid());
-		} catch (Throwable $e) {
-			return new JSONResponse(['message' => 'Unable to update shares'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-
-		$savedData = $saved->getObject();
-
-		return new JSONResponse(
-			(new CredentialShareRequest(services: $this->services, request: $this->request))->sharePayload(
-				sharedWith: ($savedData[SharePrincipalDeriverInterface::PROP_SHARED_WITH] ?? []),
-				data: $savedData
-			)
-		);
-	}//end saveShares()
-
-	/**
-	 * Save credential data to the credential row with this uuid.
-	 *
-	 * @param array<string, mixed> $data The credential data.
-	 * @param string               $uuid The row's uuid.
-	 *
-	 * @return ObjectEntity The saved credential.
-	 *
-	 * @throws Throwable When the save fails.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	public function saveCredentialData(array $data, string $uuid): ObjectEntity {
-		return $this->services->vault->objectService->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
-				uuid: $uuid
-			)
-		);
-	}//end saveCredentialData()
 }//end class

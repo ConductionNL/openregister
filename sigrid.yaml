@@ -3200,6 +3200,7 @@ components:
       - ".*/lib/Controller/Support/CredentialBrokerCalls[.]php"
       - ".*/lib/Controller/Support/CredentialCaller[.]php"
       - ".*/lib/Controller/Support/CredentialControllerServices[.]php"
+      - ".*/lib/Controller/Support/CredentialDataWrites[.]php"
       - ".*/lib/Controller/Support/CredentialDeletion[.]php"
       - ".*/lib/Controller/Support/CredentialListing[.]php"
       - ".*/lib/Controller/Support/CredentialMints[.]php"
