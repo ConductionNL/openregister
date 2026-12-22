@@ -587,3 +587,9 @@
 - Setup: composer-local route works; phpstan.phar 2.4.0 from the GitHub release; install ~8 min.
 - NEXT: CallService::call 13 / callAsync 11 (45 callers, move to CallRequest the same way as relay), synchronize 12, synchronizeContract 9 (59 callers), synchronizeInternToExtern 8 and getFileContext 7 (by-ref params, golden test). Re-read #4971's reds after #5026 merges.
 - 2026-12-22T10:17Z ag-5 run-end 29m reason:other: the units left are 45-60 caller rewrites, too wide for the minutes left; five units shipped lanes:app-integriq
+
+## 2026-12-22T12:21:13Z cb-5 (sonnet) app-integriq
+- Goal 1: main CI just started (nothing to read); no CONFLICTING non-draft PR.
+- Goal 4: integriq#5029 (feature/sig-units-integriq-1222-cb5 -> feature/refactoring, non-draft): SynchronizationService::getFileContext 7 -> 3 params (context array); golden test updated and green, mutation caught, tests/Unit/Service 8532 green, phpcs errors 0.
+- NEXT: synchronizeInternToExtern 8 (by-ref), CallService::call 13 / callAsync 11 (45 callers, CallRequest like relay in #5026), synchronize 12, synchronizeContract 9. Install ~10 min (composer-local, remove phpstan from json AND lock, COMPOSER_ALLOW_SUPERUSER=1).
+- 2026-12-22T12:21:13Z cb-5 run-end 25m reason:other: setup took 10 min, one unit shipped; wrapping up lanes:app-integriq
