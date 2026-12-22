@@ -56,6 +56,12 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Audit\PurposeRefusedException
  * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsPurposeScope
  * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsRequest
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsDeriver
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsProvenance
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsRecorder
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsRecordings
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsUpdateRight
+ * @uses \OCA\OpenRegister\Controller\Support\RelationGraphDownload
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  * @uses \OCA\OpenRegister\Service\Relation\AffectedSets
  * @uses \OCA\OpenRegister\Service\Relation\GraphExportOptions
