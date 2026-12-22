@@ -64,6 +64,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -336,6 +337,22 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 			throw new UnexpectedValueException($this->presentation->l10n->t('An object-read step needs a schema.'));
 		}
 
+		$this->assertOptionShapes(config: $config);
+
+	}//end validateConfig()
+
+	/**
+	 * Refuse filters that are not an object and a `paged` flag that is not a boolean.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When an option has the wrong shape.
+	 *
+	 * @spec openspec/changes/flow-object-read-pages/specs/flow-engine/spec.md
+	 */
+	private function assertOptionShapes(array $config): void {
 		if (array_key_exists('filters', $config) === true && is_array($config['filters']) === false) {
 			throw new UnexpectedValueException($this->presentation->l10n->t('An object-read step\'s filters must be an object.'));
 		}
@@ -343,8 +360,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 		if (array_key_exists('paged', $config) === true && is_bool($config['paged']) === false) {
 			throw new UnexpectedValueException($this->presentation->l10n->t('"paged" is true or false.'));
 		}
-
-	}//end validateConfig()
+	}//end assertOptionShapes()
 
 	/**
 	 * Read once per item, putting the results on each.
@@ -478,13 +494,14 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 * @throws RuntimeException When a filter placeholder renders empty.
 	 */
 	private function queryFor(ObjectReadRun $run, array $json): ObjectReadQuery {
-		$limit = $this->limitFrom(config: $run->step->config);
 		return new ObjectReadQuery(
 			register: $run->register,
 			schema: $run->schema,
 			filters: $this->renderFilters(config: $run->step->config, json: $json),
-			limit: $limit,
-			offset: self::pageOffset(config: $run->step->config, json: $json, limit: $limit)
+			page: new ListQuery(
+				limit: $this->limitFrom(config: $run->step->config),
+				offset: $this->pageOffset(config: $run->step->config, json: $json)
+			)
 		);
 	}//end queryFor()
 
@@ -495,19 +512,18 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @param array $config The step configuration.
 	 * @param array $json   The item the read runs for; a repeat step puts `iteration.index` on it.
-	 * @param int   $limit  The page size.
 	 *
 	 * @return int The offset of the first object to read.
 	 *
 	 * @spec openspec/changes/flow-object-read-pages/specs/flow-engine/spec.md
 	 */
-	private static function pageOffset(array $config, array $json, int $limit): int {
+	private function pageOffset(array $config, array $json): int {
 		$pass = ($json['iteration']['index'] ?? 0);
 		if (($config['paged'] ?? false) !== true || is_int($pass) === false) {
 			return 0;
 		}
 
-		return max(0, $pass) * $limit;
+		return max(0, $pass) * $this->limitFrom(config: $config);
 	}//end pageOffset()
 
 	/**
@@ -649,7 +665,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 		return $this->sources->objects
 			->setRegister($query->register)
 			->setSchema($query->schema)
-			->findAll(config: ['filters' => $query->filters, 'limit' => $query->limit, 'offset' => $query->offset]);
+			->findAll(config: ['filters' => $query->filters, 'limit' => $query->page->limit, 'offset' => $query->page->offset]);
 	}//end findAll()
 
 	/**
