@@ -436,6 +436,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/CodedOptionsRequest[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ConfigurationWriteData[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ConflictTrail[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ContextsControllerServices[.]php$'
