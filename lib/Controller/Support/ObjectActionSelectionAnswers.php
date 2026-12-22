@@ -33,18 +33,16 @@ final class ObjectActionSelectionAnswers {
 	/**
 	 * The 202 for a selection handed to a bulk job.
 	 *
-	 * @param array<string, mixed> $job    The job, serialised.
-	 * @param int|string           $jobId  The job's id.
-	 * @param string               $action The action key.
+	 * @param array{action: string, id: int|string, job: array<string, mixed>} $accepted The action key, the job's id and the serialised job.
 	 *
 	 * @return JSONResponse 202 with the job and the link to commit it.
 	 */
-	public function jobAccepted(array $job, int|string $jobId, string $action): JSONResponse {
+	public function jobAccepted(array $accepted): JSONResponse {
 		return new JSONResponse(
 			[
-				'action' => $action,
-				'job' => $job,
-				'links' => ['commit' => '/api/bulk-jobs/' . $jobId . '/commit'],
+				'action' => $accepted['action'],
+				'job' => $accepted['job'],
+				'links' => ['commit' => '/api/bulk-jobs/' . $accepted['id'] . '/commit'],
 			],
 			Http::STATUS_ACCEPTED
 		);

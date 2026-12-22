@@ -420,12 +420,23 @@ class ObjectActionsController extends Controller {
 		}
 
 		$definition = $this->findDefinition(schema: $selectionSchema, selection: $selection);
-		if (($definition !== null && $definition->isRunnable() === true && $definition->offersBulk() === true) === false) {
+		if ($this->offersBulk(definition: $definition) === false) {
 			return null;
 		}
 
 		return ['schema' => $selectionSchema, 'definition' => $definition];
 	}//end offeredOnSelection()
+
+	/**
+	 * Whether a declaration can be run on a selection.
+	 *
+	 * @param ObjectActionDefinition|null $definition The declaration, or null when it cannot be read.
+	 *
+	 * @return bool True for a runnable action offered on the `bulk` surface.
+	 */
+	private function offersBulk(?ObjectActionDefinition $definition): bool {
+		return $definition !== null && $definition->isRunnable() === true && $definition->offersBulk() === true;
+	}//end offersBulk()
 
 	/**
 	 * Run an offered action on a selection: one run per object, or a bulk job above the limit.
@@ -471,7 +482,7 @@ class ObjectActionsController extends Controller {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		return (new ObjectActionSelectionAnswers())->jobAccepted(job: $job->jsonSerialize(), jobId: $job->getId(), action: $selection->action);
+		return (new ObjectActionSelectionAnswers())->jobAccepted(accepted: ['action' => $selection->action, 'id' => $job->getId(), 'job' => $job->jsonSerialize()]);
 	}//end startJob()
 
 	/**
