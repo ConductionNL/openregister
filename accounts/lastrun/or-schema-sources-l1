@@ -1,1 +1,1 @@
-2026-12-22T12:14:31Z cb-8 L1.4 contract + L1.6 guard rails pushed (ff9f8cac, no PR yet); next 1.5 RefResolver; notes accounts/app-state/or-schema-sources-l1.md
+2026-12-22T13:22:54Z ag-8 L1.5 part pushed (3b52b73f RefResolver + 9 tests, ratchet/phpcs/phpmd/psalm clean); next ReferencePlan, BoundSchemaLookup impl, batch; notes accounts/app-state/or-schema-sources-l1.md

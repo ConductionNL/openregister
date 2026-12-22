@@ -1,1 +1,1 @@
-2026-12-22T11:36:57Z ag-1 app-buildiq: main green, no conflicting PRs; coverage remainder (120) is spec gaps or Playwright/OpenRegister-side, nothing linked (listed tests only partly assert the Thens)
+2026-12-22T12:48:27Z jc-4 (sonnet) buildiq#2561 AutomationRunLog two units 5->4 params; cov items are spec gaps

@@ -1,1 +1,1 @@
-2026-12-22T11:38:17Z jc-8 no code: fast size scan (398 outside baseline), 30 unclaimed small-cut candidates listed in app-state/openregister.md claims
+2026-12-22T12:57:03Z ag-8 merged main into openregister#16491 (was CONFLICTING on ExtendInputNode; ExtendInputNode/ExtendNodeFields tests 18 OK, phpmd size clean on touched files); no new classes: the candidate list is already covered by open PRs
