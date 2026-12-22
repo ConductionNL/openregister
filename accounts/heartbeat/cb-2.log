@@ -74,3 +74,5 @@
 2026-12-22T02:44:21Z cb-2 end app-launchpad green:no (e2e reds, fix in draft #4605) scenarios:- perf:0 sig:0
 - 2026-12-22T02:44:21Z cb-2 run-end 12m reason:other: launchpad has no buildable work without a stack, e2e reds already have draft fix #4605; token-limited sonnet context lanes:app-launchpad
 2026-12-22T04:44:00Z cb-2 start
+2026-12-22T04:53:35Z cb-2 end app-dossiq green:yes scenarios:n/a perf:0 sig:1 unit
+- 2026-12-22T04:53:35Z cb-2 run-end 45m reason:other: one unit batch pushed; remaining dossiq units are wide or DI splits lanes:app-dossiq
