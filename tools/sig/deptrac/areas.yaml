@@ -8238,6 +8238,8 @@ deptrac:
         - type: directory
           value: 'lib/Repair/Support/ColumnMove[.]php$'
         - type: directory
+          value: 'lib/Repair/Support/DutchColumnCatalogue[.]php$'
+        - type: directory
           value: 'lib/Repair/Support/SubscriptionMigrationRun[.]php$'
         - type: directory
           value: 'lib/Sections/[^/]*$'
