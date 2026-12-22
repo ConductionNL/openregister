@@ -108,3 +108,4 @@
 2026-12-22T20:47:28Z cc-2 end launchpad-flaky-specs-1222 no work
 2026-12-22T20:47:41Z cc-2 end or-phpmd-size-2 no work (saturated)
 - 2026-12-22T20:47:41Z cc-2 run-end 8m reason:other: free lanes saturated (launchpad#4613 already ready; or-phpmd has 76 open PRs, none conflicting) lanes:launchpad-flaky-specs-1222,or-phpmd-size-2
+2026-12-22T23:47:34Z cc-2 start
