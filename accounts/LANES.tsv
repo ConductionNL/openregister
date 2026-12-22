@@ -602,3 +602,4 @@ mail-to-ticket-links-1222	1	app-lanes/prompts/mail-to-ticket-links-1222.md	LANE=
 iafc-notes-adopt-truncated	0	app-lanes/prompts/iafc-notes-adopt-truncated.md	LANE=iafc-notes-adopt-truncated	opus
 weather-card-location-1222	1	app-lanes/prompts/weather-card-location-1222.md	LANE=weather-card-location-1222	any
 component-independence	25	app-lanes/prompts/component-independence.md	LANE=component-independence	opus
+or-dependabot-alerts-1222	10	app-lanes/prompts/or-dependabot-alerts-1222.md	LANE=or-dependabot-alerts-1222 REPO=openregister	any
