@@ -1036,3 +1036,9 @@
 - WITHDRAWN dossiq#10251 (duplicate of #10246, SubstitutionService::create).
 - TRAP: risky-by-coverage-metadata only shows with a coverage driver: run with XDEBUG_MODE=coverage --coverage-text=/dev/null, --no-coverage hides it.
 - TRAP: a vendor/ symlinked from another checkout autoloads THAT checkout's lib (autoload_psr4 baseDir). Copy vendor and run composer dump-autoload per worktree. --prefer-source vendor is 9 GB.
+
+## 2026-12-22T10:22:15Z cc-3 (sonnet), app-dossiq
+- Goal 4: dossiq#10253 (feature/refactor-units-dossiq-1222-cc3 -> feature/refactoring, non-draft): TermService::recordEvent 10 -> 2 (termInstanceId + event array), interface and 17 call sites, ~14 test mocks/goldens reshaped. Unit suite: only known sibling-openregister failures; mutant caught.
+- Left: AanvullingsverzoekService::ask 9, CaseTimeline::record 7 (29 sites), InformationRequestService::ask 7, BerichtenboxService::sendMessage 7, AppointmentTools::scheduleAppointment 9.
+- TRAP: my rewrite script's quote tracking breaks on apostrophes in docblocks (TermService.php); edit such files by hand. A manual index() edit matched an earlier same-text line and deleted a method: always diff after.
+- 2026-12-22T10:22:15Z cc-3 run-end 30m reason:other: one unit pushed; remaining units are large call-site rewrites lanes:app-dossiq
