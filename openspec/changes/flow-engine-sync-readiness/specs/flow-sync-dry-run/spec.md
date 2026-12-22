@@ -81,3 +81,18 @@ older `dryRun: true` key, which a payload dry run still sets, SHALL be read as t
 - **WHEN** each calls `FlowRunMode::isDryRun()` on its call context
 - **THEN** both answer true, and a real run answers false
 - @e2e exclude engine-internal context flag; PHPUnit FlowWriteOutcomesTest::testOneDryRunFlagIsReadFromEveryDryRunContext
+
+### Requirement: A test run runs the draft (REQ-FESR-005)
+
+An interactive test run, and so a dry run, SHALL judge and run the draft graph its author is editing, also
+when the flow has a published version; it is unpinned and walks the draft it was started with. Every other
+trigger keeps running the published version. This narrows flow-definition-versioning's "a test run of a
+published flow still pins to it", which tested something other than what is about to be published.
+
+#### Scenario: a dry run of a published flow runs the edited draft
+
+- **GIVEN** a flow with a published version and a draft that differs from it
+- **WHEN** the author starts a test or dry run
+- **THEN** the run walks the draft, and its dead-end check judges the draft
+- @e2e exclude PHPUnit FlowVersionPinningTest::testATestRunOfAPublishedFlowRunsTheDraft and FlowRunVersionPinGoldenTest
+
