@@ -2926,6 +2926,7 @@ components:
       - ".*/lib/Service/Import/BaseSetReaderInterface[.]php"
       - ".*/lib/Service/Import/BaseStagedImport[.]php"
       - ".*/lib/Service/Import/BaseTable[.]php"
+      - ".*/lib/Service/Import/BaseTableImport[.]php"
       - ".*/lib/Service/Import/BaseTableStep[.]php"
       - ".*/lib/Service/Import/BaseViewNames[.]php"
       - ".*/lib/Service/Import/BaserowBaseReader[.]php"

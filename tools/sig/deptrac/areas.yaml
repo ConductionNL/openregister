@@ -5816,6 +5816,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/BaseTable[.]php$'
         - type: directory
+          value: 'lib/Service/Import/BaseTableImport[.]php$'
+        - type: directory
           value: 'lib/Service/Import/BaseTableStep[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseViewNames[.]php$'

@@ -6424,6 +6424,7 @@ Service/Integration/Providers/BrpPersonenQuery.php,,Service,,,,,Integrations
 Service/Integration/Providers/BrpFamilyTree.php,,Service,,,,,Integrations
 Service/Integration/Providers/BrpAnswerShape.php,,Service,,,,,Integrations
 Service/Import/BaseStagedImport.php,,Service,,,,,Configuration
+Service/Import/BaseTableImport.php,,Service,,,,,Configuration
 Service/Import/BaseTableStep.php,,Service,,,,,Configuration
 Service/Retention/ExpiredTableSweep.php,,Service,,,,,Compliance
 Service/Form/JourneyStepContext.php,,Service,,,,,Processes
