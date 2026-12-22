@@ -98,3 +98,4 @@
 2026-12-22T14:53:39Z cb-5 end or-phpmd-size-2 TooManyMethods: MergeService 80->0 (#16733 draft)
 - 2026-12-22T14:53:39Z cb-5 run-end 48m reason:other: Architecture test run of #16733 still going after 25 min, session time spent lanes:or-phpmd-size-2
 2026-12-22T15:05:56Z cb-5 start
+2026-12-22T15:06:50Z cb-5 end app-dossiq no conflicts, stack-bound
