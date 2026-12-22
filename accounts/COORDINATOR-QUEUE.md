@@ -73,3 +73,4 @@
 - 2026-12-22T06:25:34Z iafc-iq-sync-fixes (pool ag-7) READY openregister#16661 (item 18 OR half, opened non-draft). integriq#5021 is DRAFT: mark it ready after #16661 merges.
 - 2026-12-22T06:39:50Z contract-flag-args-1221 (pool ag-7) NOTE openregister#16550 (non-draft) and draft #16537 conflict-free again after a main merge; #16550 can merge when CI is green.
 - 2026-12-22T06:42:27Z iafc-iq-sync-fixes (pool ag-7) READY openregister#16661 (merge soon: integriq main already calls its getFailedWrites); READY integriq#5023 (items 21, 29; non-draft).
+- 2026-12-22T06:46:41Z iafc-iq-sync-fixes (pool ag-7) NOTE integriq#5023 MERGED (items 21, 29). Lane open only for item 19 (G-OR15, unreproduced).
