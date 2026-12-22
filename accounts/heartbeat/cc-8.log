@@ -87,3 +87,5 @@
 2026-12-22T01:57:46Z cc-8 end iafc-wp15-tokens openregister#16636 opened, done
 - 2026-12-22T01:58:16Z cc-8 run-end 34m reason:other: lane done (openregister#16636); next free lanes (iafc-run-log-size, iafc-merge-train, iafc-iq-sync-fixes) are multi-hour engine builds, 11 min left would only repeat cb-7's recon lanes:iafc-wp15-tokens
 2026-12-22T02:28:50Z cc-8 start
+2026-12-22T02:59:09Z cc-8 end iafc-iq-sync-fixes integriq#5014 (fixes 3,4,5,6,8,9,10,13,15 + 2 main-green)
+- 2026-12-22T02:59:09Z cc-8 run-end 33m reason:context-full lanes:iafc-iq-sync-fixes
