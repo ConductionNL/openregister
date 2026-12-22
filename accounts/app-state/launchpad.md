@@ -460,3 +460,6 @@
 ## 2026-12-22T17:15Z ag-5 (sonnet) app-launchpad
 - Goal 2: launchpad#4615 (feature/cov-launchpad-ag5-1222 -> feature/test-coverage, non-draft): TemplateAudienceTest case + 'Template targets non-existent group' linked; checker 144 -> 143 (top left: demo-data-showcases 36, embedded-analytics 22, admin-templates 14: first-access distribution scenarios need DashboardService/Resolver tests, none exist for 'group template wins over default').
 - TIP: unit tests without vendor: `php <any vendor>/phpunit/phpunit/phpunit --no-configuration --bootstrap boot.php <file>` with boot.php = NC 3rdparty autoload + PSR-4 for OCA\LaunchPad(\Tests), OCP -> /opt/nextcloud-35/lib/public.
+
+## 2026-12-22T18:14:06Z cb-6 (sonnet) app-launchpad goal 2 check
+- No code. #4615 merged. admin-templates scenarios 'Multiple templates match the user', 'User added to a target group after template creation' (first-access distribution) look stale: DashboardServiceNoTemplateRungTest (testAGroupTemplateIsNotServedTheSharedDashboardIs, testTheDefaultTemplateIsNotServed) shows templates are no longer served at first access, and tryCreateFromTemplate (DashboardService.php:3483) is not on the active path. Needs a spec fix to the shared-dashboard resolution dialect before linking tests; not an @e2e mark.
