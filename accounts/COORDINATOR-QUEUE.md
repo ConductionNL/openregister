@@ -139,3 +139,4 @@
 - 2026-12-22T19:50:12Z cov-shillinq-n-z (pool jc-2) READY shillinq#4129
 - 2026-12-22T20:11:27Z app-thematiq (pool jc-5) QUESTION a push of feature/cov-thematiq-jc5-1222 + PR into feature/test-coverage was refused by auto mode; patch at accounts/app-state/thematiq-jc5-1222.patch, apply and open the PR
 - 2026-12-22T19:57:35Z app-dossiq (pool ag-6) NOTE push of feature/cov-dossiq-ag6-1222 and PR creation were refused by auto mode; change is small and described in accounts/app-state/dossiq.md, not pushed
+- 2026-12-22T21:0xZ ag-5 QUESTION portaliq#4829: main's nlOwnMaintenance widget replaced the nextStep collection block; is the overview-next-step-card display still wanted? Dirty-but-unexamined: opencatalogi#3166 planninq#1528 stackiq#2941 stackiq#2944
