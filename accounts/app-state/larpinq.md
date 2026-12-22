@@ -346,3 +346,6 @@
 - Main 518141a: 35 success 17 skipped; only #1408 and #1297 open. Nothing to fix; goals 2-4 spec drift.
 2026-12-22T04:06:30Z cb-4 (sonnet, short check)
 - Main 518141a: 35 success 17 skipped; only #1408 and #1297 open. Nothing to fix.
+
+## 2026-12-22T05:27:25Z cb-8 (opus), check
+- Unit goal: the 22 lib classes no test references (on feature/test-coverage 37cf3ef) are all lib/Kernel/Contracts/*Interface.php, nothing to test. Main 518141a green. Nothing to fix.
