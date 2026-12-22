@@ -43,11 +43,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Controller\Support\MigrationPackOperations;
 use OCA\OpenRegister\Controller\Support\MigrationPacksControllerServices;
 use OCA\OpenRegister\Db\MigrationPack;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\MigrationPack\MigrationPackImportResult;
+use OCA\OpenRegister\Service\MigrationPack\MigrationPackOperations;
 use OCA\OpenRegister\Service\MigrationPack\MigrationPackRequestReaderInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;

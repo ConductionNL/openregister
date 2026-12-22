@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Controller
- * @package  OCA\OpenRegister\Controller\Support
+ * @category Service
+ * @package  OCA\OpenRegister\Service\MigrationPack
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,15 +20,11 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Controller\Support;
+namespace OCA\OpenRegister\Service\MigrationPack;
 
 use OCA\OpenRegister\Db\MigrationPack;
 use OCA\OpenRegister\Exception\MigrationPackRefusedException;
-use OCA\OpenRegister\Service\MigrationPack\MigrationPackErrorResponderInterface;
-use OCA\OpenRegister\Service\MigrationPack\MigrationPackImportResult;
-use OCA\OpenRegister\Service\MigrationPack\MigrationPackRequestReaderInterface;
-use OCA\OpenRegister\Service\MigrationPack\PackRevision;
-use OCA\OpenRegister\Service\MigrationPackServiceInterface;
+use OCA\OpenRegister\Controller\Support\MigrationPacksControllerServices;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;

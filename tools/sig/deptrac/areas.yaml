@@ -524,8 +524,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/MembershipChangeRun[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/MigrationPackOperations[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/MigrationStart[.]php$'
         - type: directory
           value: 'lib/Controller/Support/OasControllerServices[.]php$'

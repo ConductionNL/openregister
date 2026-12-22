@@ -173,7 +173,8 @@ class HandoffController extends Controller {
 	 */
 	private function executeForObject(ObjectRef $ref, string $handoffId): JSONResponse {
 		try {
-			$result = $this->services->handoffService->execute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id, handoffId: $handoffId);
+			$engine = $this->services->handoffService;
+			$result = $engine->execute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id, handoffId: $handoffId);
 			return new JSONResponse(data: $result, statusCode: $this->executedStatus(result: $result));
 		} catch (HandoffException $e) {
 			return $this->handoffRefusal(e: $e);

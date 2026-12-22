@@ -101,7 +101,9 @@ class OperationsConsoleController extends Controller implements MaintenanceReach
 	#[NoCSRFRequired]
 	public function index(): JSONResponse {
 		return new JSONResponse(
-			data: $this->services->console->panes(windowHours: $this->acting->intParam(name: 'hours', fallback: OperationsConsoleServiceInterface::DEFAULT_WINDOW_HOURS))
+			data: $this->services->console->panes(
+				windowHours: $this->acting->intParam(name: 'hours', fallback: OperationsConsoleServiceInterface::DEFAULT_WINDOW_HOURS)
+			)
 		);
 	}//end index()
 
