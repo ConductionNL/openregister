@@ -349,7 +349,7 @@ suspension requirement).
   date, the rung key and the `consequence`
 - **AND** a `postBreach` rung not addressed to the party MUST record nothing
   for the party
-  PortalTaskReminderListenerTest with the real FlowTimerFiredEvent (#4166)
+- @e2e exclude a timer rung with no screen of its own; asserted by phpunit:Listener\PortalTaskReminderListenerTest::testAPostBreachRungRecordsAnOverdueDeliveryWithItsConsequence (an overdue delivery through the seam with the rung key, title and consequence, with the real FlowTimerFiredEvent, #4166), ::testAPostBreachRungForTheCaseworkerDeliversNothingToTheParty, and phpunit:Service\Portal\PortalTaskDeliveryServiceGoldenTest::testTheMessageCarriesDescriptorsAndTheCaseAnchorOnly (the seam's message carries the title and dueAt)
 
 ### Requirement: A task may name the app action that completes it
 
