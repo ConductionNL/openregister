@@ -615,3 +615,4 @@ iafc-tempo-reconcile-paged	0	app-lanes/prompts/iafc-tempo-reconcile-paged.md	LAN
 or-dependabot-parse5-1222	10	app-lanes/prompts/or-dependabot-parse5-1222.md	LANE=or-dependabot-parse5-1222 REPO=openregister	any
 iafc-eboekhouden-pull-size	0	app-lanes/prompts/iafc-eboekhouden-pull-size.md	LANE=iafc-eboekhouden-pull-size	opus
 or-main-green-combine-1222	0	app-lanes/prompts/or-main-green-combine-1222.md	LANE=or-main-green-combine-1222 REPO=openregister	opus
+iafc-webhook-registration-di	0	app-lanes/prompts/iafc-webhook-registration-di.md	LANE=iafc-webhook-registration-di	opus
