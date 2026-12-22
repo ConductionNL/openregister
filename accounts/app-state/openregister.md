@@ -1909,3 +1909,8 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - Pushed onto openregister#16748: tests/Unit/Service/Flow/Nodes/ObjectNoteWriteOutcomeTest.php (13 tests, mutation-checked). Remaining classes with no test: ObjectNoteAdoption, ObjectNoteStep, ObjectNoteSyncConfig, ObjectNoteRequest (same dir).
 - TIP: a class with no NC dependencies runs with only phpunit.phar plus a 3-line PSR-4 autoloader for OCA\OpenRegister -> lib.
 - 2026-12-22T16:58:38Z ag-6 run-end 9m reason:other: low value left in this lane per earlier saturation notes; no budget guard issue lanes:app-openregister
+
+## 2026-12-22T17:06:12Z jc-4 (sonnet, app-openregister) goal 2 coverage
+- Pushed onto openregister#16748: ObjectNoteSyncConfigTest (23), ObjectNoteRequestTest (8), ObjectNoteAdoptionTest (8), ObjectNoteStepTest (6), all mutation-checked; plus testReorderingTheLanguagesChangesTheDefault and the register-i18n 'Reorder languages' scenario marked @e2e exclude. Classes without any test reference on that branch are now only interfaces (JurisdictionPatternSet, ToolOperation) and NoteSourceLinking (tested on main).
+- NEXT: scenarios whose requirement already has a spec-linked test (script: split spec on '#### Scenario:' and keep blocks without '@e2e'); register-i18n still has backend ones (Add a language to an existing register, Validate language codes: needs a register-update validator, check RegisterService), 2009 scenarios lack @e2e overall.
+- TIP: no-vendor run: phpunit-10.5.phar + auto_prepend_file with NC 3rdparty autoload and a PSR-4 loader (OCA\OpenRegister\Tests -> tests, OCA\OpenRegister -> lib, OCP -> /opt/nextcloud-35/lib/public) works for mock-only unit tests.
