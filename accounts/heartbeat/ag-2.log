@@ -43,3 +43,6 @@
 2026-12-22T22:28:07Z ag-2 start
 2026-12-22T22:28:53Z ag-2 end app-dossiq no change
 - 2026-12-22T22:28:53Z ag-2 run-end 9m reason:other: every free lane is saturated, leased, waiting or needs a stack/decision (app-dossiq clones left are 9 lines; launchpad-flaky, thematiq-css, conduction-boards waiting; or-phpmd leased) lanes:app-dossiq
+2026-12-22T23:28:06Z ag-2 start
+2026-12-22T23:29:54Z ag-2 end app-decidiq decidiq#3192 1 unit
+- 2026-12-22T23:29:54Z ag-2 run-end 12m reason:other: tool refusals on state-branch writes cost time, one unit shipped lanes:app-decidiq

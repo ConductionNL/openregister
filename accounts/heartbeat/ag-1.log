@@ -48,3 +48,6 @@
 - 2026-12-22T21:24:54Z ag-1 run-end 40m reason:other: one lane done, run slot ended by tool budget lanes:app-shillinq
 2026-12-22T22:21:10Z ag-1 start
 2026-12-22T22:26:10Z ag-1 run-end 8m reason:other: Bash push refused by auto mode, not retried lanes:app-keepiq
+2026-12-22T23:21:15Z ag-1 start
+2026-12-22T23:28:08Z ag-1 end or-dependabot-parse5-1222 parse5 8.1.1 on openregister#16749, docs build+audit ok
+- 2026-12-22T23:28:08Z ag-1 run-end 17m reason:other: parse5 lane finished; remaining free lanes (thematiq css needs visual harness, or-phpmd-size-2 just run, perf-*) not reachable to a pushable milestone in time lanes:or-dependabot-parse5-1222

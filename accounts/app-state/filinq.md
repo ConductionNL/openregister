@@ -443,3 +443,7 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - TRAP: composer-cloud.sh ~/fl works (about 2 min with cache); this container's clock matched GitHub's Date header, so the 45-minute rule was measured on it.
 
 2026-12-22T22:03:13Z jc-6 (sonnet) app-filinq: filinq#3020 (feature/sig-filinq-jc6-1222 -> feature/refactoring, non-draft) splits MergeTagClassifier::report, HermiqAgentflowClient::entities; mutant killed. Left: see lizard list above (DocumentShareService, DocumentAgentService, OfficeTemplate*, VeraPdfProcess::pump).
+
+2026-12-22T23:40:45Z ag-3 (sonnet) app-filinq, goal 4
+- filinq#3031 (feature/sig-filinq-ag3-1222 -> feature/refactoring, non-draft): FlowOperationTrigger::queue, ConvertToPdfaOperation::convertInto, OfficeSourceGuard::inspect, LlmEntityMapper::mapOne all <= 15 NLOC; Flow/OfficeTemplate/Detection unit dirs green, phpcs/phpmd clean, mutants killed.
+- No CONFLICTING non-draft PR. Left (lizard -T nloc=16): DocumentAgentService, DocumentShareService (class cap), OdsSpreadsheetCodec::writeCell, OoxmlBlockStyleCodec, VeraPdfProcess::pump, NextcloudLinkShareGateway::createLink, OfficeTemplateFiller/Service/Renderer, DownloadAgreementGate, RedactionReviewMarkRepository::findFor.

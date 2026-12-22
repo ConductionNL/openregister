@@ -1,1 +1,1 @@
-2026-12-22T23:02:09Z cb-2 ran app-dossiq dossiq#10282 two scenarios linked (2328->2326)
+2026-12-22T23:50:00Z ag-4 checked: main red PHPUnit fixed by #10168 (green, awaiting merge); coverage saturated
