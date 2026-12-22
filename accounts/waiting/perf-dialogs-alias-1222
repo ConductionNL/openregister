@@ -1,1 +1,1 @@
-2026-12-22T14:22:10Z nextcloud-vue#3644 still open (blocked)
+2026-12-22T17:38:51Z nextcloud-vue#3644 MERGED 17:29:54Z into development (e095f6d3); waits on a nextcloud-vue release containing it, then the app pin bumps (larpinq/portaliq dialogs ^7: dialog smoke at their bump)
