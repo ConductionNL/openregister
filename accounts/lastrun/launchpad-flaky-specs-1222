@@ -1,1 +1,1 @@
-2026-12-22T10:39:01Z cb-6 no repro again: miniature spec 6x alone on 1 core green; full suite (622 files, 5747 tests) green on 2 cores + 2 yes loops (one run, ~17 min) on feature/fix-flaky-miniature-spec; needs the laptop
+2026-12-22T12:44:16Z jc-7 #4608 becdb2c5: miniature case pre-loads the renderer chunk (10 s LOAD_TIMEOUT race); other specs open
