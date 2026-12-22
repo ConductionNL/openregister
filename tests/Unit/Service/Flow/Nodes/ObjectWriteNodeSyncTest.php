@@ -47,6 +47,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores;
 use OCA\OpenRegister\Service\Flow\PreviewStepDispatcher;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\ObjectWriteValidation;
 use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 use Opis\JsonSchema\ValidationResult;
 use OCA\OpenRegister\Tests\Unit\Service\Flow\DryRunCountingNode;
@@ -165,7 +166,7 @@ class ObjectWriteNodeSyncTest extends TestCase {
 
 		return new ObjectWriteNode(
 			new ObjectWriteStores($this->objects, $registers, $schemas),
-			new ObjectWritePlatform($users, $appConfig, $this->keeper, $this->move, $this->validator, $this->inputs),
+			new ObjectWritePlatform($users, $appConfig, $this->keeper, $this->move, $this->writeValidation(), $this->inputs),
 			new FlowNodePresentation($l10n, $this->createMock(IURLGenerator::class))
 		);
 	}//end node()
@@ -230,6 +231,26 @@ class ObjectWriteNodeSyncTest extends TestCase {
 		self::assertSame(['created' => 1, 'updated' => 1, 'unchanged' => 1, 'kept' => 2, 'deleted' => 0, 'skipped' => 0, 'failed' => 0], $report['outcomes']);
 		self::assertSame(1, $report['write']['updated']['count']);
 	}//end testSemanticCompareLeavesAnUnchangedObjectUnwrittenAndKeepHoldsTheFrozenIdentifier()
+
+	/**
+	 * A replace write keeps a readOnly generated identifier keep names: written back as stored, never "changed".
+	 *
+	 * @return void
+	 */
+	public function testAReplaceWriteKeepsANamedReadOnlyIdentifierUnchanged(): void {
+		$this->schema->setProperties(['sourceId' => ['type' => 'string'], 'title' => ['type' => 'string'], 'identifier' => ['type' => 'string', 'readOnly' => true], 'tags' => ['type' => 'array']]);
+
+		[$out] = $this->executeStep(
+			config: $this->config(['replace' => true, 'keep' => ['fields' => ['identifier']], 'compare' => 'semantic', 'itemOutcomes' => true]),
+			items: $this->items()
+		);
+
+		$updated = array_values(array_filter($this->writes, static fn (array $write): bool => $write[1] === 'u-changed'));
+		self::assertCount(1, $updated);
+		self::assertSame('ZAAK-2', $updated[0][2]['identifier']);
+		self::assertSame(['created', 'updated', 'unchanged'], array_map(static fn (array $item): string => $item['json']['_write']['outcome'], $out));
+		self::assertSame(['title'], $out[1]['json']['_write']['changed']);
+	}//end testAReplaceWriteKeepsANamedReadOnlyIdentifierUnchanged()
 
 	public function testWithoutCompareEveryMatchIsWrittenAndNoItemCarriesAnOutcome(): void {
 		[$out, $report] = $this->executeStep(config: $this->config(), items: $this->items());
@@ -303,6 +324,19 @@ class ObjectWriteNodeSyncTest extends TestCase {
 		self::assertSame(['created', 'updated', 'unchanged'], array_map(static fn (array $item): string => $item['json']['_write']['outcome'], $out));
 		self::assertSame('u-changed', $out[1]['json']['_write']['uuid']);
 	}//end testSimulateDecidesEveryOutcomeAndWritesNothing()
+
+	/**
+	 * The write-validation port over the test's validator, or null without one.
+	 *
+	 * @return ObjectWriteValidation|null
+	 */
+	private function writeValidation(): ?ObjectWriteValidation {
+		if ($this->validator === null) {
+			return null;
+		}
+
+		return new ObjectWriteValidation($this->validator);
+	}//end writeValidation()
 
 	/**
 	 * A validator that refuses any object without a `title`, recording what it was given.

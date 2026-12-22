@@ -1,0 +1,6 @@
+# Tasks: flow import hygiene
+
+- [x] 1. The flow-version back-fill leaves a disabled flow as a draft (`FlowVersionOneBackfill`), with a test.
+- [x] 2. `FlowTriggerFilter` matches `ignoreWritesFrom` by uuid or by slug through the holder flow (finding 43), with tests.
+- [x] 3. `check-migration-version-bump.php` defaults to `origin/main` (finding 48).
+- [x] 4. A webhook trigger on a disabled flow may leave `runAs` empty, as a schedule trigger may (`TriggerWhileDisabledInterface`); enabling validates in full (Group A item 2, F4), with tests.

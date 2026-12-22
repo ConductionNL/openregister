@@ -6,4 +6,5 @@
 - [x] 4. Branch recording: item envelope `branch`, `ItemFiring::$branches`, merge and join `branchField`, anti-join side from the branch (finding 34), with tests (`FlowBranchRecordingTest`).
 - [x] 5. Stored-run harness and end-to-end tests (`Harness/StoredFlowRunHarness`, `FlowTokenSemanticsEndToEndTest`) (finding 33).
 - [x] 6. Repair step `PinPerArrivalMerges` (with `PerArrivalMergePin`, self-contained so the repair area does not reach into the flow engine) and the preflight warning, with tests (`PinPerArrivalMergesTest`).
+- [x] 6b. The repair step reads and writes stored flows only through the Kernel contract `Processes\FlowGraphMaintenanceInterface` (implemented by `Service\Flow\FlowGraphMaintenance`, bound in `ProcessesServiceBindings`), never through the flow mapper (ADR-013 Rule 1; `ComponentDependencyRulesTest`), with tests (`FlowGraphMaintenanceTest`, `PinPerArrivalMergesTest`).
 - [ ] 7. integriq: drop the hand-set `side` fields of `jira-reconcile` and `tempo-reconcile` once this lands, or keep them (they still work).

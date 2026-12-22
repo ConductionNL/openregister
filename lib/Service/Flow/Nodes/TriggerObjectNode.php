@@ -78,6 +78,8 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 		'object.deleted',
 		'object.transitioned',
 		'object.noteAdded',
+		'object.noteEdited',
+		'object.noteDeleted',
 	];
 
 	/**

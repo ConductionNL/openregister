@@ -86,3 +86,134 @@ carrying the source id is `present`. Without a match, `adopt: true` writes the n
 - **WHEN** an adopting step receives comments `c-1` "Two words" and `c-2` "Same"
 - **THEN** the first note is linked to `c-1` (`adopted`), and `c-2` is `ambiguous`; no note is written
 - @e2e exclude flow engine node without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)
+
+### Requirement: A sync brings a synced note's text in line with its source (REQ-SYN-007)
+
+`NoteWriterInterface::syncNote(noteId, draft)` SHALL rewrite a note's text to the draft's text only when the note carries the draft's source id. The text the note loses SHALL be kept as a version, recorded as edited by the note's own author. A note of another source, or a note written here, SHALL be refused with 409 and left unchanged. A locked note SHALL be refused. A note whose text already matches SHALL NOT be saved. This is the kernel half of the inbound `sync` mode; the object-note step uses it in a later slice.
+
+#### Scenario: an edited source comment rewrites its synced note
+- GIVEN a note linked to source id `c-1` with the text "Old text"
+- WHEN a sync brings it in line with source id `c-1` and the text "New text"
+- THEN the note reads "New text", "Old text" is kept as a version by the note's author, and `synced` is true
+
+#### Scenario: a note of another source is never rewritten
+- GIVEN a note linked to `c-2`, and a note written here
+- WHEN a sync for `c-1` targets either
+- THEN it is refused with 409 and nothing is saved
+
+### Requirement: An administrator links a note to its source through the note API (REQ-SYN-008)
+
+An update of a note (`PUT .../notes/{noteId}`) whose payload carries `sourceLink` SHALL only link that note to its source: the link's `externalId`, `system`, `url`, `version` and `metadata` are written into the note's metadata through `NoteWriterInterface::linkNote`, and its text, author and visibility stay as they are. Only a Nextcloud administrator SHALL do this; any other caller SHALL be refused with 403 and the note left unchanged, because the source link is what a sync trusts when it rewrites a note. A `sourceLink` without an `externalId` SHALL be refused with 400.
+
+#### Scenario: an administrator links an imported note to its source
+- GIVEN a note an earlier import wrote without a source id
+- WHEN an administrator updates it with `sourceLink` `{system: "tracker", externalId: "c-1"}`
+- THEN the note carries `c-1` as its source id and its text is unchanged
+- @e2e exclude admin-only API field without UI; covered by PHPUnit (NoteSourceLinkingTest)
+
+#### Scenario: a plain user cannot link a note
+- GIVEN a signed-in user who is no administrator
+- WHEN they update a note with a `sourceLink`
+- THEN it is refused with 403 and the note is not linked
+- @e2e exclude admin-only API field without UI; covered by PHPUnit (NoteSourceLinkingTest)
+
+### Requirement: A note edited or deleted here starts the flows that sync it outward (REQ-SYN-009)
+
+After a note's edit is stored (through the note API or a sync rewrite) and after a note is deleted, `NoteService` SHALL dispatch `ObjectNoteChangedEvent` with the object, the note id, the change (`edited` or `deleted`) and the note's visibility. A refused change (a locked note, a sync that changes nothing) SHALL dispatch nothing. The flow trigger listener SHALL fire `object.noteEdited` or `object.noteDeleted` against the note's object, with `noteId` and `visibility` plus `writtenByRun`/`writtenByFlow` when a flow run made the change, so a trigger that lists the syncing flow in `ignoreWritesFrom` does not start on the sync's own write and no loop forms. Both ids are in the event catalog and are valid `trigger-object` events.
+
+#### Scenario: an edit made here starts the outward flow
+- GIVEN a published flow triggered by `object.noteEdited` with `ignoreWritesFrom: [inbound-sync]`
+- WHEN a user edits a synced note
+- THEN the flow starts with the note's id and visibility in its context
+
+#### Scenario: the sync's own rewrite does not loop back
+- GIVEN the same flow
+- WHEN the `inbound-sync` flow's run rewrites the note's text from its source
+- THEN `object.noteEdited` fires with `writtenByFlow: inbound-sync` and the outward flow does not start
+- @e2e exclude flow engine trigger without UI of its own; covered by PHPUnit (FlowTriggerOriginTest, NoteServiceNoteChangedEventTest)
+
+#### Scenario: a deleted note is announced once it is gone
+- GIVEN a note that is not locked
+- WHEN it is deleted
+- THEN `object.noteDeleted` fires after the delete; a locked note is neither deleted nor announced
+- @e2e exclude flow engine trigger without UI of its own; covered by PHPUnit (NoteServiceNoteChangedEventTest)
+
+### Requirement: A sync applies the newest source version and records a conflict (REQ-SYN-010)
+
+A synced note SHALL remember the source version it was last written from (`sourceLink.version`) and a fingerprint of the text it was synced to (metadata `syncedText`). A sync whose source version is not newer than the stored one SHALL change nothing, so an out-of-order or replayed delivery cannot undo a newer one. Versions SHALL compare as numbers when both are numeric, as times when both are dated, and otherwise as text; a sync or note without a version SHALL apply as before. A newer version SHALL win (last writer wins). When the note's text was edited here since its last sync, the edit SHALL be overwritten, kept as a version, and recorded in metadata `syncConflict` with the resolution, both versions and the fingerprint of the local text; the next sync without a local edit SHALL clear it.
+
+#### Scenario: a stale delivery is ignored
+- GIVEN a note synced from version 3
+- WHEN a sync arrives with version 2 or 3
+- THEN the note and its stored version stay as they are
+- @e2e exclude flow engine sync without UI of its own; covered by PHPUnit (NoteSyncOrderTest)
+
+#### Scenario: a newer source edit wins over a local edit
+- GIVEN a note synced from version 3 and edited here since
+- WHEN a sync arrives with version 4
+- THEN the note takes the source's text, the edited text is kept as a version, and `syncConflict` records resolution `source`, previous version 3 and source version 4
+- @e2e exclude flow engine sync without UI of its own; covered by PHPUnit (NoteSyncOrderTest)
+
+### Requirement: A dry run reports what a note step would do (REQ-SYN-011)
+
+The object-note step SHALL implement `IFlowWriteSimulation`. In a dry run it SHALL decide every item's outcome exactly as a real run does (dedupe, adopt, sync, the author and per-item failures) and write nothing: no note is posted, linked or rewritten. Each item SHALL keep its note outcome under `_note` and carry a `_write` record the run counts: `created` as created, `updated` and `adopted` as updated, `present` as unchanged, `ambiguous` and `unmatched` as skipped, `failed` as failed with its reason. A simulated sync SHALL report `updated` when the note's text differs from the source's.
+
+#### Scenario: an adopting dry run counts its outcomes without writing
+- GIVEN an object with one unlinked note "Two words", two unlinked notes "Same" and one note linked to `c-3`
+- WHEN a dry run of an adopting step brings `c-1` "Two words", `c-2` "Same", `c-3` "Old" and `c-4` "New"
+- THEN the outcomes are adopted, ambiguous, present and created, the `_write` outcomes updated, skipped, unchanged and created, and no note is posted or linked
+- @e2e exclude flow engine dry run without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)
+
+### Requirement: Adopting a note can set its author (REQ-SYN-012)
+
+The object-note step SHALL accept `adoptAuthor: true`. With it, a note the step adopts SHALL be filed under the step's resolved author (`author`, with `unknownAuthor: external` for an author without an account) through `NoteWriterInterface::attributeNote`, before it is linked. An external author SHALL keep the shown name the step writes for a new note (`authorName`, else the actor id); an account SHALL carry no shown name, and one left by an earlier external author SHALL be dropped. The note's text and source link SHALL stay as they are. Without `adoptAuthor` an adopted note SHALL keep its author. A dry run SHALL attribute nothing. A blank actor SHALL be refused (400). Only flows attribute notes; the note API offers no attribution.
+
+#### Scenario: an adopted note takes the source's external author
+- GIVEN an object with one unlinked note "Same" written by the import account
+- WHEN a step with `adopt: true`, `adoptAuthor: true`, `unknownAuthor: external` and author `u-7` named "Remco (tracker)" brings `c-1` "Same"
+- THEN the outcome is adopted, the note is linked to `c-1` and filed under external actor `u-7` with shown name "Remco (tracker)"
+- @e2e exclude flow engine sync without UI of its own; covered by PHPUnit (ObjectNoteNodeTest, NoteServiceTest)
+
+#### Scenario: without adoptAuthor the author stays
+- GIVEN the same object
+- WHEN a step with `adopt: true` and author `anna` but without `adoptAuthor` brings `c-1` "Same"
+- THEN the note is linked and its author is not changed
+- @e2e exclude flow engine sync without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)
+
+### Requirement: A sync marks a note whose source was deleted (REQ-SYN-013)
+
+The object-note step SHALL accept `deleted`, a template that renders `1`, `true` or `yes` for a comment the source deleted. With `sync: true` and `dedupe: externalId`, the note the object has under that source id SHALL be marked: its source link (written through `NoteWriterInterface::linkNote`) SHALL carry metadata `sourceDeleted: "true"`, its text and author SHALL stay, and the outcome SHALL be `deleted`. Nextcloud comments have no soft delete, so the note stays in the object's history and the note read model SHALL show `sourceDeleted: true`. A note already marked SHALL stay `present`. A deleted comment SHALL never write a note: with no note under its source id the outcome SHALL be `absent`. Without `sync` the note SHALL stay as it is (`present`). A deleted comment MAY come without text. A dry run SHALL report `deleted` (counted as deleted) and mark nothing.
+
+#### Scenario: a comment deleted at the source marks its note
+- GIVEN an object whose note 1 carries source id `c-1`
+- WHEN a step with `sync: true`, `dedupe: externalId` and `deleted: {{comment.deleted}}` brings `c-1` with `deleted: true` and `c-9` with `deleted: true`
+- THEN `c-1`'s outcome is deleted and note 1's source link carries `sourceDeleted`, `c-9`'s outcome is absent, and no note is written or rewritten
+- @e2e exclude flow engine sync without UI of its own; covered by PHPUnit (ObjectNoteNodeTest, NoteSyncFieldsTest)
+
+#### Scenario: a dry run reports the delete
+- GIVEN the same object
+- WHEN a dry run of that step brings `c-1` with `deleted: true`
+- THEN the outcome is deleted, the `_write` outcome deleted, and nothing is linked
+- @e2e exclude flow engine dry run without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)
+
+### Requirement: A synced note is on the timeline under its source's author and time (REQ-SYN-014)
+
+A note the object-note step creates, rewrites through `sync` or adopts SHALL get its object's timeline record, as a note written through the notes endpoint does, so it is in the timeline and the entry search. The record SHALL be written through the Kernel contract `SyncedNoteTimelineInterface` from the stored note, never from the step's payload: its author SHALL be the note's account for a user note, `external:<name>` for an external actor (a colon never occurs in a Nextcloud user id), and none for any other actor; it SHALL never be the run's owner. Its time SHALL be the note's creation time, so the timeline keeps the source's order. A note that already has a record SHALL have that record brought in line (text, author, time), never a second one. The timeline API SHALL return `authorExternal: true` and `authorDisplayName` for a record with an external author, so a reader shows the name without an account lookup. A dry run SHALL record nothing. No mention SHALL be applied and no reference recorded for such a note, so a sync that loads many comments notifies nobody. A record that cannot be written SHALL be logged and SHALL NOT fail the note's item.
+
+#### Scenario: a synced comment by an external author is on the timeline
+- GIVEN a step with `unknownAuthor: external` that writes note 7 by "Jane Jira" with creation time 2024-03-01T09:30:00Z
+- WHEN the step runs as `run-owner`
+- THEN the object's timeline has a record for comment 7 with author `external:Jane Jira`, created 2024-03-01T09:30:00Z, and the API returns it with `authorExternal: true` and `authorDisplayName` "Jane Jira"
+- @e2e exclude flow engine sync without UI of its own; covered by PHPUnit (SyncedNoteTimelineTest, ObjectNoteNodeTest)
+
+#### Scenario: a synced or adopted note refreshes its record
+- GIVEN note 1 with a record, and an un-linked note 40 with the text "Two words"
+- WHEN a syncing step rewrites note 1 and an adopting step adopts note 40
+- THEN both notes' records are written or brought in line, and a note left `present` is not recorded again
+- @e2e exclude flow engine sync without UI of its own; covered by PHPUnit (SyncedNoteTimelineTest, ObjectNoteNodeTest)
+
+#### Scenario: a dry run puts nothing on the timeline
+- GIVEN the same step
+- WHEN it runs as a dry run
+- THEN no record is written
+- @e2e exclude flow engine dry run without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)
