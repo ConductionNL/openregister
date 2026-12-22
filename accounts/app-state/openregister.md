@@ -1938,3 +1938,7 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 ## 2026-12-22T17:39:24Z cb-1 (sonnet, app-openregister) goal 2 coverage
 - #16748 was already merged (branch deleted). New PR openregister#16754 (feature/test-coverage-openregister-cc8-20261222 -> feature/test-coverage, non-draft): register create now also refuses invalid BCP 47 language codes (400), test + mutation check, spec marker extended.
 - TIP: no-vendor run: phpunit-10.5.phar + auto_prepend_file (NC 3rdparty autoload + PSR-4 for OCA\OpenRegister(\Tests)/OCP) runs RegistersControllerTest in 0.1 s.
+
+## 2026-12-22T17:48:15Z jc-4 (sonnet, app-openregister) goal 2 coverage
+- openregister#16755 (feature/test-coverage-openregister-jc4-20261222 -> feature/test-coverage, non-draft): DeleteObject::auditSoftDelete now sets the returned audit row as lastLog on the entity (deletion-audit-trail 'Delete response with audit reference'); test + mutation check, scenario marked @e2e exclude. phpcs/psalm not run (no vendor).
+- Left in deletion-audit-trail: 'Distinguish data subject from deleting actor' (erasure/pseudonymise path).
