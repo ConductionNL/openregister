@@ -70,13 +70,12 @@ class EntityAuditRows {
 	/**
 	 * The row: action, entity, organisation, actor and cause.
 	 *
-	 * @param Schema|Register|OrganisationInterface $entity  The entity.
-	 * @param string                                $verb    created, updated or deleted.
-	 * @param array<string, mixed>                  $changed The changed block.
+	 * @param AuditedEdit          $edit    The entity and what was done to it.
+	 * @param array<string, mixed> $changed The changed block.
 	 *
 	 * @return AuditTrail
 	 */
-	public function row(Schema|Register|OrganisationInterface $entity, string $verb, array $changed): AuditTrail {
+	public function row(AuditedEdit $edit, array $changed): AuditTrail {
 		$cause = (new WriteCause())->current();
 
 		$row = new AuditTrail();
@@ -84,12 +83,12 @@ class EntityAuditRows {
 		// REQ-HSA-011: configuration history, read apart from record history.
 		$row->setCategory(AuditCategory::ADMINISTRATIVE);
 		$this->setActor(row: $row);
-		$row->setOrganisationId($this->organisationOf(entity: $entity));
+		$row->setOrganisationId($this->organisationOf(entity: $edit->entity));
 		$row->setChanged($changed);
 		$row->setCause($cause['cause']);
 		$row->setCauseRun($cause['run']);
 		$row->setCreated(new DateTime());
-		self::nameEntity(row: $row, entity: $entity, verb: $verb);
+		self::nameEntity(row: $row, edit: $edit);
 
 		return $row;
 	}//end row()
@@ -110,29 +109,41 @@ class EntityAuditRows {
 	/**
 	 * Set the row's action, and the schema or register it names, by the kind of entity edited.
 	 *
-	 * @param AuditTrail                             $row    The row.
-	 * @param Schema|Register|OrganisationInterface $entity The entity edited.
-	 * @param string                                 $verb   created, updated or deleted.
+	 * @param AuditTrail $row  The row.
+	 * @param AuditedEdit $edit The entity edited and the verb: created, updated or deleted.
 	 *
 	 * @return void
 	 */
-	private static function nameEntity(AuditTrail $row, Schema|Register|OrganisationInterface $entity, string $verb): void {
-		if ($entity instanceof Schema) {
-			$row->setAction('schema.' . $verb);
-			$row->setSchema($entity->getId());
-			$row->setSchemaUuid($entity->getUuid());
-			return;
-		}
-
+	private static function nameEntity(AuditTrail $row, AuditedEdit $edit): void {
+		$entity = $edit->entity;
 		if ($entity instanceof OrganisationInterface) {
-			$row->setAction('organisation.' . $verb);
+			$row->setAction('organisation.' . $edit->verb);
 			return;
 		}
 
-		$row->setAction('register.' . $verb);
+		if ($entity instanceof Schema) {
+			$row->setAction('schema.' . $edit->verb);
+			self::nameSchema(row: $row, schema: $entity);
+			return;
+		}
+
+		$row->setAction('register.' . $edit->verb);
 		$row->setRegister($entity->getId());
 		$row->setRegisterUuid($entity->getUuid());
 	}//end nameEntity()
+
+	/**
+	 * Set the schema the row names.
+	 *
+	 * @param AuditTrail $row    The row.
+	 * @param Schema     $schema The schema edited.
+	 *
+	 * @return void
+	 */
+	private static function nameSchema(AuditTrail $row, Schema $schema): void {
+		$row->setSchema($schema->getId());
+		$row->setSchemaUuid($schema->getUuid());
+	}//end nameSchema()
 
 	/**
 	 * The organisation a row belongs to: the entity's own, or the organisation itself.

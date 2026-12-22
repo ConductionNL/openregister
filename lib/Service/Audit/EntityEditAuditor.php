@@ -107,7 +107,7 @@ final class EntityEditAuditor {
 	public function recordCreated(Schema|Register|OrganisationInterface $entity): int {
 		$changed = $this->rows->identity(entity: $entity) + ['properties' => $this->propertyNames(entity: $entity)];
 
-		return $this->write(row: $this->rows->row(entity: $entity, verb: 'created', changed: $changed));
+		return $this->write(row: $this->rows->row(edit: new AuditedEdit(entity: $entity, verb: 'created'), changed: $changed));
 	}//end recordCreated()
 
 	/**
@@ -131,7 +131,7 @@ final class EntityEditAuditor {
 			$changed = self::versions(old: $old, new: $new) + ['fields' => $fields];
 		}
 
-		return $this->write(row: $this->rows->row(entity: $new, verb: 'updated', changed: $changed));
+		return $this->write(row: $this->rows->row(edit: new AuditedEdit(entity: $new, verb: 'updated'), changed: $changed));
 	}//end recordUpdated()
 
 	/**
@@ -165,7 +165,7 @@ final class EntityEditAuditor {
 			'sha256' => hash('sha256', (string)json_encode($entity->jsonSerialize())),
 		];
 
-		return $this->write(row: $this->rows->row(entity: $entity, verb: 'deleted', changed: $changed));
+		return $this->write(row: $this->rows->row(edit: new AuditedEdit(entity: $entity, verb: 'deleted'), changed: $changed));
 	}//end recordDeleted()
 
 	/**
