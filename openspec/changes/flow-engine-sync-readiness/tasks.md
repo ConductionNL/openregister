@@ -19,6 +19,7 @@
 - [x] 1.12 object-write `inputs`: transient transition inputs held per object while an update is written, merged into the payload the lifecycle actions read and stripped before the save (REQ-FESR-019, `LifecycleTransientInputs`)
 - [x] 1.13 object-write declares its `inputs` config key, so a step with transition inputs passes the publish preflight (REQ-FESR-019); every `ObjectWriteSync` key is in the node's vocabulary
 - [x] 1.14 A field `keep.fields` names is written back at its stored value, readOnly or not, so a frozen generated identifier survives a replace write; only `keep.unmapped` leaves readOnly fields out (REQ-FESR-015, REQ-FESR-018)
+- [x] 1.15 `compare: semantic` converges on what a mapping sends: date-times compare at the stored value's precision in UTC, and a JSON string equals the list or object it encodes for an array or object property (REQ-FESR-011)
 
 ## WP1b: nodes and triggers
 

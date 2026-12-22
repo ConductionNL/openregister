@@ -253,7 +253,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 */
 	private function extendJson(array $json, ExtendReferenceScope $scope): array {
 		foreach ($scope->properties as $property) {
-			$value = self::valueAt(json: $json, path: $property);
+			$value = FlowFieldPath::read(json: $json, path: $property);
 			if (self::holdsReferences(value: $value) === false) {
 				continue;
 			}
@@ -278,27 +278,6 @@ class ExtendInputNode extends ObjectNodeBase implements
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SERVICE_TASK;
 	}//end getKind()
-
-	/**
-	 * The value at a dotted path, or null when any segment is missing.
-	 *
-	 * @param array  $json The item's record.
-	 * @param string $path The dotted path.
-	 *
-	 * @return mixed The value.
-	 */
-	private static function valueAt(array $json, string $path): mixed {
-		$cursor = $json;
-		foreach (explode('.', $path) as $segment) {
-			if (is_array($cursor) === false || array_key_exists($segment, $cursor) === false) {
-				return null;
-			}
-
-			$cursor = $cursor[$segment];
-		}
-
-		return $cursor;
-	}//end valueAt()
 
 	/**
 	 * Whether a value is a reference or a list of references to resolve.

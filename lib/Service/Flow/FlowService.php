@@ -491,6 +491,8 @@ class FlowService implements FlowServiceInterface {
 		$this->applyEditableFields(flow: $flow, data: $data);
 		(new FlowIdentity(mapper: $this->definitions->mapper))->settleSlug(flow: $flow, requested: (trim((string)($data['slug'] ?? '')) !== ''));
 		(new FlowTriggerValidator($this->platform->container, $this->platform->logger))->validate(flow: $flow);
+		// An expression inside {{ }} would be written out as literal text.
+		(new FlowTemplateExpressionCheck())->check(nodes: ($flow->getNodes() ?? []));
 		// Incoming-webhook triggers (flow-calendar-and-webhook-triggers): a
 		// token on every node, nothing secret in the document, and the
 		// rotation asks taken off before the graph is compared.
