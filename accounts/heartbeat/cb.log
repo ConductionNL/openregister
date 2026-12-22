@@ -2021,3 +2021,4 @@
 2026-12-22T05:02:13Z cb-3 end app-keepiq green:3 reds left (await #2376 merge) scenarios:n/a perf:0 sig:1 unit
 2026-12-22T04:58:20Z cb-8 end iafc-wp18-flow-screens nc-vue#3641 ready; openregister#16650, integriq#5019 drafts wait on the nc-vue release
 - 2026-12-22T04:58:20Z cb-8 run-end 33m reason:other: lane moved to three PRs; what is left needs a browser (steps 8, 12) or a security-sized slot (step 9 webhook panel), not a 10-minute tail lanes:iafc-wp18-flow-screens
+2026-12-22T05:05:42Z cb-5 start
