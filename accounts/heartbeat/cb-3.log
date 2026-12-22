@@ -91,3 +91,5 @@
 2026-12-22T08:30:27Z cb-3 end app-hermiq green:yes scenarios:non-browser helpers covered (19 frontend modules) perf:0 units:4 split
 - 2026-12-22T08:30:27Z cb-3 run-end 38m reason:context-full lanes:app-hermiq
 2026-12-22T08:50:49Z cb-3 start
+2026-12-22T09:31:33Z cb-3 end perf-initial-state-rollout-1222 7 apps
+- 2026-12-22T09:31:33Z cb-3 run-end 40m reason:other: lane's remaining app (dossiq) needs a spec delta first, other free lanes are app-* lanes needing a stack build that does not fit the minutes left lanes:perf-initial-state-rollout-1222
