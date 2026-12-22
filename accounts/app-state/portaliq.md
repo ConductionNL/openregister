@@ -648,3 +648,7 @@
 - Goal 1: main d3ed5d6 failed only check:schema-l10n (2 register descriptions from #4918 had no catalogue key). portaliq#4922 (feature/fix-main-green-portaliq-20261222 -> main, non-draft) adds them to l10n/source en+nl and rebuilds nl.js; the check reports 0 uncovered.
 - Goal 4: portaliq#4923 (feature/sig-portaliq-cc5-1222 -> feature/refactoring, non-draft): WaitingAccountClaim::claim 46 -> about 30 NLOC via a WaitingClaimContext value object (joinSpent, recordMove), and PortalSessionService::issueSession 48 -> about 36 (recordLogin). Identity 632 and Service 4996 unit green, phpcs/phpmd clean, 3 mutants killed. No lizard NLOC>40 PHP unit from the earlier list is left; re-run lizard for new ones.
 - Vendor cached ~/w/vendor-portaliq-821108ba2e11.
+
+## 2026-12-22T16:10:53Z cc-5 (sonnet), app-portaliq short pass
+- Main d3ed5d6: only reds are Quality Report, Hydra Gates and schema-l10n; #4922 (non-draft, clean-blocked on CI) fixes schema-l10n. #4923/#4921/#4914/#4907/#4904 are clean.
+- CONFLICTING non-draft: #4829 (overview-next-step-card) and #4756 (old fix-main-green-20261219, probably superseded by #4922). #4829 is a semantic conflict, not mechanical: main replaced the stackiq clientMaintenance card in mijn-conduction.json with a type:widget nlOwnMaintenance block, while the PR turns it into a type:collection display:nextStep block (plus ContributionPage.vue nextStepRowsOf vs main's note-finder code, and l10n source en/nl + nl.js). Needs the owner to decide which form wins; merge aborted, nothing pushed.
