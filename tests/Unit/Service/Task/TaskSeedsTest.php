@@ -35,6 +35,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Task\TaskSeeds
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunSeeds
  * @uses \OCA\OpenRegister\Service\Task\TaskImport
+ * @uses \OCA\OpenRegister\Service\Task\TaskSeedRows
  * @uses \OCA\OpenRegister\Service\Task\TaskState
  * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
  * @uses \OCA\OpenRegister\Db\Task
