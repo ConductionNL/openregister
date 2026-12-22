@@ -1524,7 +1524,8 @@
                 "flow",
                 "flowId",
                 "wait",
-                "fanOut"
+                "fanOut",
+                "keepItems"
             ]
         },
         "configForm": {
