@@ -1,1 +1,1 @@
-2026-12-22T15:23:06Z ag-1 (sonnet) or-phpmd-coupling-2: no conflicting coupling PRs, CBO classes all claimed in open PRs; nothing new
+2026-12-22T15:47:09Z jc-4 (sonnet) or-phpmd-coupling-2: 80+ open phpmd PRs, none CONFLICTING, no unclaimed CBO class; adding more would only queue CI; nothing new

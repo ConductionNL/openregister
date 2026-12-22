@@ -1290,3 +1290,6 @@
 2026-12-22T13:44:04Z jc-3 end app-humaniq humaniq#1679 phpstan fix; stackiq#2926 conflict fixed; launchpad/larpinq nothing to do
 - 2026-12-22T13:44:04Z jc-3 run-end 29m reason:other: every remaining app-* lane checked is green with no dirty non-draft PR except dependabot/infra; lanes:app-launchpad,app-larpinq,app-stackiq,app-humaniq
 2026-12-22T15:13:22Z jc-8 start
+2026-12-22T15:39:51Z jc-8 end iafc-leave-and-facade integriq#5059 + jira-migration#18 open
+2026-12-22T15:42:22Z jc-8 end or-phpmd-coupling CBO: no change (FlowRunMapper analysed, note written)
+- 2026-12-22T15:45:20Z jc-8 run-end 34m reason:other: iafc-leave-and-facade finished (integriq#5059, jira-migration#18); or-phpmd-coupling's last free class (FlowRunMapper) needs a facade redesign, the perf lanes have nothing buildable, and the next free coverage lane needs a ~10 min composer set-up that would not leave time for a test lanes:iafc-leave-and-facade,or-phpmd-coupling
