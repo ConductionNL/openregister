@@ -65,14 +65,14 @@ class FlowPortability {
 	 * Constructor.
 	 *
 	 * @param FlowService                 $flows    Reads and writes flows as the caller.
-	 * @param FlowVersionServiceInterface $versions Opens a draft version on a published flow.
+	 * @param FlowImportDrafts            $drafts   Lists a flow's versions; opens a draft and saves onto it, all or nothing.
 	 * @param FlowImportMatcher           $matcher    Matches an imported flow to one of the caller's flows.
 	 * @param LoggerInterface             $logger     Logs what an import did.
 	 * @param FlowReferences              $references Writes the flows a step names as their slugs on export.
 	 */
 	public function __construct(
 		private readonly FlowService $flows,
-		private readonly FlowVersionServiceInterface $versions,
+		private readonly FlowImportDrafts $drafts,
 		private readonly FlowImportMatcher $matcher,
 		private readonly LoggerInterface $logger,
 		private readonly FlowReferences $references,
@@ -146,7 +146,9 @@ class FlowPortability {
 	/**
 	 * Import a document: create the new flows and put each changed graph on a draft.
 	 *
-	 * A flow that cannot be written is reported as failed; the others are still imported.
+	 * Each flow is imported on its own: a flow that cannot be written is reported
+	 * as failed and leaves nothing behind (its new draft is rolled back with it);
+	 * the others are still imported.
 	 *
 	 * @param mixed       $document      The import document.
 	 * @param string|null $configuration A configuration every imported flow is made a member of.
@@ -350,16 +352,30 @@ class FlowPortability {
 			return $this->flows->save(data: $data);
 		}
 
+		return $this->updated(plan: $plan, data: $data);
+	}//end written()
+
+	/**
+	 * Update the matched flow; a new draft and the save of its graph go together or not at all.
+	 *
+	 * @param array{report: array<string, mixed>, flow: Flow} $plan The plan, with the matched flow.
+	 * @param array<string, mixed>                            $data The writable fields, without uuid.
+	 *
+	 * @return Flow The stored flow.
+	 */
+	private function updated(array $plan, array $data): Flow {
+		$flow = $plan['flow'];
 		if (array_key_exists('nodes', $data) === true) {
 			$data['nodes'] = FlowWebhookTokens::carryTokens(nodes: (array)$data['nodes'], stored: ($flow->getNodes() ?? []));
 		}
 
-		if ($report['draft'] === self::DRAFT_NEW) {
-			$this->versions->createDraft(flow: $flow);
+		$save = fn (): Flow => $this->flows->save(data: $data, uuid: (string)$flow->getUuid());
+		if ($plan['report']['draft'] !== self::DRAFT_NEW) {
+			return $save();
 		}
 
-		return $this->flows->save(data: $data, uuid: (string)$flow->getUuid());
-	}//end written()
+		return $this->drafts->draftThenSave(flow: $flow, save: $save);
+	}//end updated()
 
 	/**
 	 * The highest version number the flow has had.
@@ -370,7 +386,7 @@ class FlowPortability {
 	 */
 	private function highestVersion(Flow $flow): int {
 		$highest = (int)$flow->getVersion();
-		foreach ($this->versions->versionsOf(flowUuid: (string)$flow->getUuid()) as $version) {
+		foreach ($this->drafts->versions->versionsOf(flowUuid: (string)$flow->getUuid()) as $version) {
 			$highest = max($highest, (int)$version->getVersion());
 		}
 
