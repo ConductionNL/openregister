@@ -1,1 +1,1 @@
-2026-12-22T00:40:47Z cc-8 main budget red 1418/1152 (proof 50935644305 for feature/performance promotion); launchpad#4605 draft: 12 template-copy E2E reds, dispatch 50937127736
+2026-12-22T07:30:11Z cc-8 no bisect: #4573 only on feature/performance; budget PASSES on main+perf proof 50935644305; waits on promotion #4606; first-paint spec 328/300 ms is first paint itself

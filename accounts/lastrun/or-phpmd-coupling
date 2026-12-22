@@ -1,1 +1,1 @@
-2026-12-22T00:57:55Z cb-8 or-phpmd-coupling: no code; checked unclaimed CBO candidates on main b539e5b46 (DraftFinder 19, BreakGlassService 19, OAuth2ConnectService 21): all carry earlier 'needs a ctor/interface redesign' notes, too big for the 10 min left
+2026-12-22T07:41:50Z cc-7 merged main into openregister#16625 (was CONFLICTING on component-map.csv, both sides kept; patterns --check ok; AccessLink tests + ComponentDefinitionTest green, phpmd on touched files 0). 61 or-phpmd PRs open and mergeable-blocked on review: no new claims
