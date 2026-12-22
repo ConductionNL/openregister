@@ -386,3 +386,8 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 2026-12-22T05:49:43Z cc-1 (sonnet) app-filinq, goal 4
 - ChartCodec::validatedSeries split (validatedEntry) on feature/refactor-filinq-cc1-1222 -> feature/refactoring, non-draft. Unit 10019 OK, mutant killed, ratchet 0.
 - Left: sheetCells, writeIntoRow, buildChartXml, readForEditor, buildDrawingParagraph.
+
+2026-12-22T07:50Z cb-6 (sonnet) app-filinq
+- Goal 1: main green. Promotion #2988 head 1e38cac had 3 reds: phpmd (ChartCodec complexity 51/50 after validatedEntry), PHPUnit pgsql (TemplateServiceTest lock test flaky: IAppConfig mock returned '' so lock timeout = 0 min; SofficeCommandFailureTest risky, missing @uses). filinq#3009 (feature/fix-promotion-phpmd-filinq-cb6-1222 -> feature/refactoring, non-draft) fixes all; moves chart XML building into ChartXmlBuilder. Merge #3009, then re-read #2988 (also the coverage guard, unknown until a new run).
+- TRAP: the Read/Write tools can show stale or different content than the shell for repo files in this sandbox (Read showed ChartCodec without validatedEntry that grep saw). Edit repo files through Bash only and check with grep/git diff.
+- TRAP: a mock IAppConfig/IConfig getValueString returns '' (timeout 0 = flaky); use willReturnCallback returning the default.
