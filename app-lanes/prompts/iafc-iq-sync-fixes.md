@@ -141,6 +141,15 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
     - the reason is labelled with the Tempo account key, as the load did.
     Bring all of it to main with package tests.
 
+35. **Leave, more (WP7 `d3e9495e4` + `206cc9b38` on `wp7/integration-iq`):**
+    - request-write uses `keep.unmapped`;
+    - userId through resolveUser, then the Jira emailAddress, then the displayName, from one `GET /rest/api/3/user` per group;
+    - the reason is "account <keys>";
+    - the settings are re-read after the periods aggregate as well.
+    Also two open points:
+    - **A period that crosses a year** (e.g. 2026-12-21 → 2027-01-01) is merged when a run reads both years, but a later run that reads only 2027 creates a second, overlapping request from 2027-01-01 (a different uuid). The period identity must be stable whichever years a run reads; derive it from the first day of the contiguous leave, and look one day back across the year boundary.
+    - **Backfill of the other ~410 old drafts** (20 employees, 2021-2026): run tempo-leave per author-year in batches (bounded memory), only after iafc-import-keeps-states lands.
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
