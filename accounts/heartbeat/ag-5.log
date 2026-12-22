@@ -25,3 +25,6 @@
 2026-12-22T11:48:32Z ag-5 start
 2026-12-22T12:05:46Z ag-5 end app-humaniq green:yes scenarios:n/a perf:0 sig:7 units
 2026-12-22T12:07:39Z ag-5 end app-larpinq green:yes scenarios:n/a perf:0 sig:1 unit
+2026-12-22T12:51:48Z ag-5 start
+2026-12-22T12:54:42Z ag-5 end app-pipelinq green:yes scenarios:none perf:0 sig:3 units
+- 2026-12-22T12:54:42Z ag-5 run-end 25m reason:tool-limit lanes:app-pipelinq
