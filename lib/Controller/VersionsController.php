@@ -183,7 +183,10 @@ class VersionsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function promote(string $register, string $schema, string $id, string $key): JSONResponse {
-		return $this->withDraft(route: [$register, $schema, $id, $key], action: fn (DraftTarget $found): JSONResponse => $this->promoteDraft(found: $found));
+		return $this->withDraft(
+			route: [$register, $schema, $id, $key],
+			action: fn (DraftTarget $found): JSONResponse => $this->promoteDraft(found: $found)
+		);
 	}//end promote()
 
 	/**

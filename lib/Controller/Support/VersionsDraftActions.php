@@ -53,6 +53,8 @@ final class VersionsDraftActions {
 	 * @param VersionsTarget $target The object, schema and caller.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	public function visible(VersionsTarget $target): JSONResponse {
 		$drafts = $this->services->drafts->visibleDrafts(access: $target->access());
@@ -66,6 +68,8 @@ final class VersionsDraftActions {
 	 * @param VersionsTarget $target The object, schema and caller.
 	 *
 	 * @return JSONResponse 201 with the draft; 403 without the right to change the object; 422 for a bad or taken key.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	public function create(VersionsTarget $target): JSONResponse {
 		if ($this->services->drafts->mayCreate(access: $target->access()) === false) {
@@ -91,6 +95,8 @@ final class VersionsDraftActions {
 	 * @param string      $key   The draft key from the route.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	public function show(DraftTarget $found, string $key): JSONResponse {
 		$object = $found->target->object;
@@ -105,6 +111,8 @@ final class VersionsDraftActions {
 	 * @param DraftTarget $found The draft and its object.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	public function update(DraftTarget $found): JSONResponse {
 		$saved = $this->services->drafts->update(draft: $found->draft, access: $found->target->access(), changes: $this->changes());
@@ -118,6 +126,8 @@ final class VersionsDraftActions {
 	 * @param DraftTarget $found The draft and its object.
 	 *
 	 * @return JSONResponse 204.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	public function discard(DraftTarget $found): JSONResponse {
 		$this->services->drafts->discard(draft: $found->draft, access: $found->target->access());

@@ -57,6 +57,8 @@ final class VersionsObjectLookup {
 	 * The signed-in caller's uid, or null when nobody is signed in.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	public function callerUid(): ?string {
 		return $this->userSession->getUser()?->getUID();
@@ -69,6 +71,8 @@ final class VersionsObjectLookup {
 	 * @param string                                 $caller The signed-in caller's uid.
 	 *
 	 * @return VersionsTarget|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	public function target(array $route, string $caller): ?VersionsTarget {
 		$found = $this->readable(route: $route);
@@ -98,6 +102,10 @@ final class VersionsObjectLookup {
 			return null;
 		}
 
-		return (($object instanceof ObjectEntity) === true) ? [$object, $schema] : null;
+		if (($object instanceof ObjectEntity) === false) {
+			return null;
+		}
+
+		return [$object, $schema];
 	}//end readable()
 }//end class

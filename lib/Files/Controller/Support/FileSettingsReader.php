@@ -46,6 +46,8 @@ final class FileSettingsReader {
 	 * The file settings, with `documentStore` and the malware scan state when they are available.
 	 *
 	 * @return JSONResponse 200 with the settings; 500 with the error.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function read(): JSONResponse {
 		try {

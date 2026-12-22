@@ -62,6 +62,8 @@ final class ServiceConnectionChecks {
 	 * @param string $apiKey      Dolphin API key
 	 *
 	 * @return array{success: bool, message?: string, error?: string} Health check result.
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
 	 */
 	public function dolphin(string $apiEndpoint, string $apiKey): array {
 		return $this->performHealthCheck(probe: self::dolphinProbe(apiEndpoint: $apiEndpoint, apiKey: $apiKey));
@@ -71,6 +73,8 @@ final class ServiceConnectionChecks {
 	 * Ask the AppAPI whether the OpenAnonymiser ExApp is there.
 	 *
 	 * @return array{success: bool, message?: string, error?: string} The answer.
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
 	 */
 	public function openAnonymiser(): array {
 		$service = $this->container->get(AnonymisationBackendServiceInterface::class);
@@ -102,6 +106,8 @@ final class ServiceConnectionChecks {
 	 * @param string $apiEndpoint Presidio API endpoint URL
 	 *
 	 * @return array The health check result, with `capabilities` on success.
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
 	 */
 	public function presidio(string $apiEndpoint): array {
 		$result = $this->performHealthCheck(

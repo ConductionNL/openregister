@@ -56,6 +56,8 @@ final class VersionsPromotion {
 	 * @param bool        $force Promote over conflicting changes (administrators only).
 	 *
 	 * @return JSONResponse 200 with the saved object; 403 without the right; 409 with the conflicting fields; 422 when the save refuses.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-must-be-promotable-to-published-version
 	 */
 	public function promote(DraftTarget $found, bool $force): JSONResponse {
 		try {

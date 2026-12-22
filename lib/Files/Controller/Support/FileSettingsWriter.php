@@ -52,6 +52,8 @@ final class FileSettingsWriter {
 	 * @param array<string, mixed> $params The request parameters.
 	 *
 	 * @return JSONResponse The saved settings, 400 for a rejected value, 500 for any other failure.
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
 	 */
 	public function update(array $params): JSONResponse {
 		try {

@@ -63,6 +63,8 @@ final class VersionsPreview {
 	 * @param DraftTarget $found The draft and its object.
 	 *
 	 * @return JSONResponse 201 with the link; 400 for an unusable expiry.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
 	public function preview(DraftTarget $found): JSONResponse {
 		try {
