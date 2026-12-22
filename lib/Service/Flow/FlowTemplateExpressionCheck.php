@@ -137,15 +137,7 @@ final class FlowTemplateExpressionCheck {
 	 */
 	private function firstExpression(mixed $value, string $path): ?array {
 		if (is_array($value) === true) {
-			foreach ($value as $key => $child) {
-				$childPath = ltrim($path . '.' . (string)$key, '.');
-				$found     = $this->firstExpression(value: $child, path: $childPath);
-				if ($found !== null) {
-					return $found;
-				}
-			}
-
-			return null;
+			return $this->firstInArray(values: $value, path: $path);
 		}
 
 		if (is_string($value) === false) {
@@ -160,6 +152,25 @@ final class FlowTemplateExpressionCheck {
 		return ['path' => $path, 'expression' => $expression];
 
 	}//end firstExpression()
+
+	/**
+	 * The first expression among an array's values, depth first.
+	 *
+	 * @param array<array-key, mixed> $values The array.
+	 * @param string                  $path   The dotted path of the array in the configuration.
+	 *
+	 * @return array{path: string, expression: string}|null Where it is and what it says, or null.
+	 */
+	private function firstInArray(array $values, string $path): ?array {
+		foreach ($values as $key => $child) {
+			$found = $this->firstExpression(value: $child, path: ltrim($path.'.'.(string)$key, '.'));
+			if ($found !== null) {
+				return $found;
+			}
+		}
+
+		return null;
+	}//end firstInArray()
 
 	/**
 	 * The first block tag or expression placeholder in a string, or null.
@@ -179,6 +190,18 @@ final class FlowTemplateExpressionCheck {
 			return null;
 		}
 
+		return self::firstExpressionPlaceholder(matches: $matches);
+
+	}//end expressionIn()
+
+	/**
+	 * The first placeholder whose body is an expression rather than a plain path.
+	 *
+	 * @param array<int, array<int, string>> $matches The placeholders and their bodies, as preg_match_all() gives them.
+	 *
+	 * @return string|null The placeholder, or null when every one is a plain path.
+	 */
+	private static function firstExpressionPlaceholder(array $matches): ?string {
 		foreach ($matches[1] as $index => $body) {
 			if (preg_match(self::EXPRESSION, (string)$body) === 1) {
 				return $matches[0][$index];
@@ -186,6 +209,5 @@ final class FlowTemplateExpressionCheck {
 		}
 
 		return null;
-
-	}//end expressionIn()
+	}//end firstExpressionPlaceholder()
 }//end class

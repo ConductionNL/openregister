@@ -24,6 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\NoteSource;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowRunActor;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectStepRights;
@@ -713,6 +714,27 @@ final class ObjectNoteNodeTest extends TestCase {
 
 		$this->assertSame('failed', $out[0]['_write']['outcome']);
 		$this->assertSame($out[0]['_note']['reason'], $out[0]['_write']['error']);
+	}
+
+	/**
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-real-run-reports-its-note-outcome-counts-req-syn-016
+	 */
+	public function testARealRunReportsItsOutcomeCountsWithoutMarkingItsItems(): void {
+		$this->stored['case-1'] = [['id' => 9, 'message' => 'Second', 'externalId' => 'c-2']];
+		$report  = new FlowStepReport();
+		$records = [
+			['case' => 'case-1', 'comment' => ['id' => 'c-1', 'body' => 'First']],
+			['case' => 'case-1', 'comment' => ['id' => 'c-2', 'body' => 'Second']],
+			['comment' => ['id' => 'c-3', 'body' => 'No object'], '_write' => ['outcome' => 'updated']],
+		];
+
+		$out = $this->note($records, self::BY_SOURCE_ID, ['runAs' => 'sync-bot', FlowStepReport::CONTEXT_KEY => $report]);
+
+		$this->assertSame(['created', 'present', 'failed'], array_column(array_column($out, '_note'), 'outcome'));
+		$counts = $report->take()['outcomes'];
+		$this->assertSame([1, 1, 1, 0], [$counts['created'], $counts['unchanged'], $counts['failed'], $counts['updated']]);
+		$this->assertArrayNotHasKey('_write', $out[0], 'a real run leaves its items unmarked');
+		$this->assertSame(['outcome' => 'updated'], $out[2]['_write'], 'an inherited _write record is handed on as it came');
 	}
 
 	public function testAnUnparsableTimeFailsItsItem(): void {
