@@ -128,3 +128,4 @@
 - 2026-12-22T17:50:18Z cc-2 WITHDRAWN openregister#16756 duplicate of #16755 (same lastLog fix)
 - 2026-12-22T18:14:48Z cb-7 NOTE: openregister main e03a123e3 'Newman API Test Suite' job is red on 8 PHPUnit failures (ComponentDefinitionTest x2, EntityFieldTypesTest ObjectEntity, EntitySnapshotGoldenTest Flow, MagicBulkHandlerBulkUpsertGoldenTest x2, FlowsDocumentationTest, FlowShareableConfigTypeGoldenTest); every PR inherits it (seen on #16752).
 - 2026-12-22T18:07:54Z ag-2 WITHDRAWN dossiq#10256 superseded by 12017b54 (same sendMessage change already on feature/refactoring); #10257 now only AdviceBodyTalliesTest
+- 2026-12-22T18:25:17Z launchpad-flaky-specs-1222 (pool ag-1) READY launchpad#4613 (loaded single-core run with competing load, 3x on the 3 fixed specs and 2x on the 9 other listed specs: all green, eslint+prettier clean)
