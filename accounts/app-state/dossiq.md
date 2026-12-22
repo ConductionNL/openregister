@@ -1005,3 +1005,9 @@
 - Goal 1: main aaf1ce86 'Case definition packages' red again only on Newman budget overshoot (runner noise, thresholds untouched); CI.yml still queued.
 - Goal 2: scenario/test name matcher (Jaccard) now finds only 1 candidate in 0.45-0.5 and ~60 in 0.30-0.45, all false positives on reading (signalering-widgets tests assert id/order only, not the top-5 Then; ApiContractMiddlewareTest asserts a generic version header, not per-API 1.5.1/1.3.1). Name matching is exhausted: remaining 2954 uncovered scenarios need real new tests (PHPUnit/Newman/Playwright), not links. Nothing pushed.
 - TIP: composer-local route needs the lock edited too; composer install here gave a 'lock not up to date' warning but vendor/ appeared.
+
+## 2026-12-22T07:35:00Z cc-4 (sonnet), app-dossiq
+- Goal 4: dossiq#10235 (feature/refactor-units-dossiq-1222-cc4 -> feature/refactoring, non-draft): RecordEntryTrail::recordRefusal 6->1 (takes RecordEntryCommand; RecordEntryCommand::notApplied() added to stay under phpmd coupling 13). Mutant caught.
+- Left: createFederatedShare, DsoStatusChangeNotifier, DI ctors needing class splits.
+- TRAP: new-ing a class inside RecordEntryTrail raised its phpmd coupling to 14; build the value in the value object instead.
+- 2026-12-22T07:35:00Z cc-4 run-end 38m reason:other: one unit pushed; remaining units need golden-recorder or class-split work lanes:app-dossiq
