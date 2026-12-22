@@ -1925,3 +1925,6 @@
 2026-12-22T19:37:16Z ag-3 start
 2026-12-22T19:42:37Z ag-3 end app-planninq planninq#1728
 - 2026-12-22T19:42:37Z ag-3 run-end 25m reason:other: context-full risk, one small unit PR pushed, remaining lanes need heavy stacks lanes:app-planninq
+2026-12-22T21:28:31Z ag-2 start
+2026-12-22T21:29:02Z ag-2 end app-openregister no code, saturated
+- 2026-12-22T21:29:02Z ag-2 run-end 4m reason:other: the free lanes (app-openregister, or-phpmd-coupling-2, app-* and perf-*) were saturated or recently worked by other pool workers, and main CI is pending, so there was no safe change for a Sonnet run lanes:app-openregister
