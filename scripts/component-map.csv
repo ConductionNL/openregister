@@ -4430,6 +4430,7 @@ Listener/NotifyPushRun.php,,Listener,,,,,Platform
 Listener/PlatformListenerBindings.php,,Listener,,,,,Platform
 Listener/ObjectEventFilterRun.php,,Listener,,,,,Core
 Listener/ObjectEventSlugMapRun.php,,Listener,,,,,Core
+Listener/ObjectEventSlugMaps.php,,Listener,,,,,Core
 Listener/ObjectExtractionRun.php,,Listener,,,,,Processes
 Listener/ObjectStateDeleteGuardListener.php,,Listener,,,,,Core
 Listener/PartyAddressUnionRun.php,,Listener,,,,,Processes
