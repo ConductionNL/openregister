@@ -90,10 +90,9 @@ final class ArchivalReviewAssignments {
 			return new JSONResponse(data: ['error' => 'A reviewer is a user id, or null to unassign'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-		return $this->assignReviewerOn(
-			target: new ArchivalReviewEntry(list: $list, entryId: $route->entryId, listData: $list->getObject()),
-			reviewer: $reviewer
-		);
+		$target = new ArchivalReviewEntry(list: $list, entryId: $route->entryId, listData: $list->getObject());
+
+		return $this->assignReviewerOn(target: $target, reviewer: $reviewer);
 	}//end assignReviewerFor()
 
 	/**
