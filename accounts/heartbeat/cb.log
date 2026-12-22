@@ -2082,3 +2082,5 @@
 2026-12-22T11:44:30Z cb-2 start
 2026-12-22T11:47:26Z cb-1 end app-openregister green:no (phpmd EC five classes done) scenarios:- perf:0 sig:5 units
 - 2026-12-22T11:47:26Z cb-1 run-end 11m reason:context-full lanes:app-openregister
+2026-12-22T11:50:26Z cb-2 end app-hermiq hermiq#2543 gate/warm/runAgentViaEngine split
+- 2026-12-22T11:50:26Z cb-2 run-end 16m reason:other: clock-measured 16m (sandbox clock), 3 sig units done on hermiq#2543, ended after pushing lane lanes:app-hermiq
