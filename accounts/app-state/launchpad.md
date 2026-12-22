@@ -472,3 +472,4 @@
 
 ## 2026-12-22T20:30Z ag-1 (sonnet) app-launchpad check
 - main 1e849517 CI queued (no failed check run yet); open non-draft PRs are dependabot, #4600 phpunit-attributes, #4577 promotion. Remaining coverage items spec-stale per cb-6. Nothing taken; released.
+2026-12-22T21:5xZ cb-3 released app-launchpad: main CI queued, no failed check, no conflicts; moved to thematiq (phpmd red on main)
