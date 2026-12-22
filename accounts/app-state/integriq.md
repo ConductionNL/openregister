@@ -599,3 +599,9 @@
 - CallService::call/callAsync NOT changed: CallRequest's docblock says the public signatures stay as other apps call them (113 callers).
 - Left (lizard -l php -C 9, non-constructor): IncrementalCursor::highWatermark, SOAPService::callSoapSource, StUFXMLBuilder::buildPersonObject, many in SynchronizationService, EventService::evaluateFilters 17, EndpointService::replaceUuidsInArray 23 / finalizeTrace / parseMessage / getSubResource, VngQuery x2, JobService::run, LogsController::index/buildFilters, IdpSecretSeam::read, SourceRequestedListener::extraPartsRefusal, etc.
 - SETUP: composer-local route took ~25 min this run (installs --prefer-source); reuse /home/user/integriq if it exists.
+
+## 2026-12-22T14:27:55Z jc-6 (sonnet) app-integriq
+- Main c4c8c2e3 no failed check-run; no CONFLICTING non-draft PR (5050/5049/5029/5026 clean, the rest blocked on checks).
+- Goal 4: integriq#5051 (feature/sig-units-integriq-jc6-1222 -> feature/refactoring, non-draft, branched from feature/refactoring 90be2f04, so it does NOT contain #5050/#5029/#5026): IncrementalCursor::highWatermark (cursorValue), EventService::evaluateFilters (dialectPasses/fieldsPass), StUFXMLBuilder::buildPersonObject (inScope) all under ccn 10. 858 related tests green, mutants caught, 2 new test files (IncrementalCursorHighWatermarkTest, EventServiceFilterDialectsTest).
+- Left (lizard -l php -C 9): SOAPService::callSoapSource 11 (3 params), JobService::run 11, LogsController::buildFilters 11 / index 10, SynchronizationService (about 15 units, 6 of them 40+ NLOC), SourceCallNode::decodeBody 9 and the CCN 9 group.
+- SETUP: composer-local --prefer-source took only ~6 min here (background); full tests/Unit is 15446 tests (do not run it in the foreground).
