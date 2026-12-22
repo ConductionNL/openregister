@@ -343,7 +343,6 @@ These are the events the engine fires into flows, from
 | `object.locked` | An object is locked | Object |
 | `object.unlocked` | An object is unlocked | Object |
 | `object.reverted` | An object is reverted | Object |
-| `object.noteAdded` | A note is added to an object | Object |
 | `object.transitioned` | An object changes lifecycle state | Object |
 | `object.noteAdded` | A note is added to an object | Object |
 | `object.noteEdited` | A note on an object is edited | Object |
@@ -710,15 +709,6 @@ A lead of 25000 gets the tag "Large deal" in red; a lead of 4000 gets nothing.
 the flow editor:
 
 ![The "Tag an object" step's form: action, tag, colour, object and the create switch](flow-tag-object-step-form.png)
-
-**`openregister.object-note`** (Add a note). Writes a note on the object of
-each item, as `runAs` or the person who triggered the run, who needs the right
-to update the object. Keys: `uuid` (the object, default the item's own),
-`message` (required, the text, may use item fields such as `{{body}}`),
-`visibility`, `externalId` (the note's id in the system it is copied from),
-`dedupe` (`externalId` or `message`: skip a note the object already has) and
-`author` (file the note under another account; only when the run acts as an
-administrator). Each item leaves with `_note.outcome` `created` or `present`.
 
 **`openregister.object-follow`** (Follow an object). Makes a user follow the
 object of each item, so they hear about its changes. The run's identity needs
