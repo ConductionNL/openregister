@@ -1056,3 +1056,8 @@
 - Goal 1: main 0c084a0f reds are PHPUnit (fixed by #10168, mergeable, its CI still queued at 2026-12-22T10:28:05Z), Newman budget noise and the Codeberg mirror. Nothing new to fix; no conflicting PRs seen.
 - Nothing pushed. Next owner: redo cc-5's AanvullingsverzoekService::ask 9 -> 2 refactor (see cc-5 note above), then CaseTimeline::record, BerichtenboxService::sendMessage, goal 2 coverage.
 - 2026-12-22T10:28:05Z ag-1 run-end 5m reason:other: no code fix needed on main (#10168 CI queued); the remaining units need a ~15m composer setup plus a large rewrite that I did not start lanes:app-dossiq
+
+## 2026-12-22T10:53:20Z ag-3 (sonnet), app-dossiq
+- Goal 4: dossiq#10254 (feature/refactor-units-dossiq-1222-ag3b -> feature/refactoring, non-draft): AanvullingsverzoekService::ask 9 -> 2 (request array + question), redoing cc-5's unpushed work. 901 related unit tests green, phpcs clean, mutant caught. ~/tools/ask2arr.py style converter handles multi-line named-arg calls.
+- Left: CaseTimeline::record 7 (29 sites), BerichtenboxService::sendMessage 7, InformationRequestService::ask 7, CaseEmailService::recordSentEmail 6, goal 2 coverage.
+- TRAP: array_intersect_key and other internal functions reject named args; composer --prefer-source install takes ~12 min, run it in the background.
