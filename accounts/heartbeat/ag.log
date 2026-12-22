@@ -1934,3 +1934,4 @@
 - 2026-12-22T21:43:20Z ag-4 run-end 6m reason:other: app-openregister saturated per cc-8/cc-6/ag-2/ag-3 notes, app-versioniq DONE, app-dossiq leased, perf/app lanes recently checked with nothing buildable; no stack-free work lanes:app-openregister,app-versioniq
 2026-12-22T22:02:46Z ag-7 start
 2026-12-22T22:10:28Z ag-8 start
+2026-12-22T22:31:44Z ag-7 end iafc-webhook-test-findings items 2+9 done, openregister#16779 integriq#5066
