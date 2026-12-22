@@ -22,9 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Controller\Support;
 
-use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendServiceInterface;
-use OCA\OpenRegister\Service\Anonymisation\BackendMethodsInterface;
-use Psr\Container\ContainerInterface;
 
 /**
  * Health checks of the extraction and anonymisation services behind the file settings.
@@ -47,15 +44,6 @@ final class ServiceConnectionChecks {
 	];
 
 	/**
-	 * Name where the optional anonymisation backend comes from.
-	 *
-	 * @param ContainerInterface $container DI container, for the optional extraction backends.
-	 */
-	public function __construct(private readonly ContainerInterface $container)
-	{
-	}//end __construct()
-
-	/**
 	 * Check a Dolphin endpoint, authenticated with its API key.
 	 *
 	 * @param string $apiEndpoint Dolphin API endpoint URL
@@ -68,20 +56,6 @@ final class ServiceConnectionChecks {
 	public function dolphin(string $apiEndpoint, string $apiKey): array {
 		return $this->performHealthCheck(probe: self::dolphinProbe(apiEndpoint: $apiEndpoint, apiKey: $apiKey));
 	}//end dolphin()
-
-	/**
-	 * Ask the AppAPI whether the OpenAnonymiser ExApp is there.
-	 *
-	 * @return array{success: bool, message?: string, error?: string} The answer.
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
-	 */
-	public function openAnonymiser(): array {
-		$service = $this->container->get(AnonymisationBackendServiceInterface::class);
-		$probe   = $service->testConnection(method: BackendMethodsInterface::METHOD_OPENANONYMISER);
-
-		return self::openAnonymiserResult(reachable: $probe->reachable, error: $probe->error);
-	}//end openAnonymiser()
 
 	/**
 	 * The health probe for a Dolphin endpoint, authenticated with its API key.
@@ -130,7 +104,7 @@ final class ServiceConnectionChecks {
 	 *
 	 * @return array{success: bool, message?: string, error?: string} The answer.
 	 */
-	private static function openAnonymiserResult(bool $reachable, ?string $error): array {
+	public function openAnonymiserResult(bool $reachable, ?string $error): array {
 		if ($reachable === true) {
 			return ['success' => true, 'message' => 'OpenAnonymiser ExApp detected via AppAPI'];
 		}

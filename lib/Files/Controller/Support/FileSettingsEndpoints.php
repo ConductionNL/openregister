@@ -1,7 +1,7 @@
 <?php
 
 /**
- * OpenRegister file settings writer
+ * OpenRegister file settings reader
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -29,22 +29,72 @@ use OCA\OpenRegister\Exception\UnknownMaskFormException;
 use OCA\OpenRegister\Exception\UnknownPatternSetException;
 use OCA\OpenRegister\Exception\UploadPartSizeOutOfRangeException;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
+use OCA\OpenRegister\Service\File\MalwareScanGate;
 use OCP\AppFramework\Http\JSONResponse;
+use Throwable;
 
 /**
- * Saves the file settings and answers a rejected value as a 400.
+ * Reads and saves the file settings, adding the document store and the malware scan state on a read.
  *
- * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
+ * @spec openspec/specs/file-actions/spec.md
  */
-final class FileSettingsWriter {
+final class FileSettingsEndpoints {
 	/**
-	 * Name where the settings are saved.
+	 * Name where the settings come from.
 	 *
-	 * @param AppSettingsInterface $settingsService Settings service.
+	 * @param FileSettingsControllerServices $services The settings service, the logger, the document store and the malware scan state.
 	 */
-	public function __construct(private readonly AppSettingsInterface $settingsService)
+	public function __construct(private readonly FileSettingsControllerServices $services)
 	{
 	}//end __construct()
+
+	/**
+	 * The file settings, with `documentStore` and the malware scan state when they are available.
+	 *
+	 * @return JSONResponse 200 with the settings; 500 with the error.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public function read(): JSONResponse {
+		try {
+			$data = $this->services->settingsService->getFileSettingsOnly();
+			if ($this->services->documentStore !== null) {
+				$data['documentStore'] = $this->describeDocumentStore();
+			}
+
+			if ($this->services->malwareScanState !== null) {
+				// Whether uploads can be scanned for malware (upload-malware-scan REQ-UMS-001).
+				$data[MalwareScanGate::METADATA_KEY] = $this->services->malwareScanState->state();
+			}
+
+			return new JSONResponse(data: $data);
+		} catch (Exception $e) {
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+		}
+	}//end read()
+
+	/**
+	 * Where the documents live, or null when the storage cannot be read.
+	 *
+	 * A store that cannot be described does not keep the rest of the file
+	 * settings from loading; the reason is logged.
+	 *
+	 * @return array<string, mixed>|null The description, or null.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	private function describeDocumentStore(): ?array {
+		try {
+			return $this->services->documentStore?->describe();
+		} catch (Throwable $e) {
+			$this->services->logger->warning(
+				message: '[FileSettingsController] The document store cannot be described: {error}',
+				context: ['error' => $e->getMessage()]
+			);
+
+			return null;
+		}
+	}//end describeDocumentStore()
 
 	/**
 	 * Save the file settings the request carries.
@@ -59,7 +109,7 @@ final class FileSettingsWriter {
 		try {
 			$data = self::withSelectedIds(data: $params);
 
-			return self::updatedResponse(result: $this->settingsService->updateFileSettingsOnly($data));
+			return self::updatedResponse(result: $this->services->settingsService->updateFileSettingsOnly($data));
 		} catch (ConfidenceThresholdOutOfRangeException | UnknownPatternSetException | UnknownMaskFormException
 			| UploadPartSizeOutOfRangeException | PersonRegisterPurposeMissingException $e
 		) {

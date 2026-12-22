@@ -22,13 +22,15 @@ namespace OCA\OpenRegister\Files\Controller\Settings;
 use Exception;
 use OCA\OpenRegister\Files\Controller\Support\FileExtractionStatsReader;
 use OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices;
-use OCA\OpenRegister\Files\Controller\Support\FileSettingsReader;
-use OCA\OpenRegister\Files\Controller\Support\FileSettingsWriter;
+use OCA\OpenRegister\Files\Controller\Support\FileSettingsEndpoints;
 use OCA\OpenRegister\Files\Controller\Support\ServiceConnectionChecks;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendServiceInterface;
+use OCA\OpenRegister\Service\Anonymisation\BackendMethodsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Container\ContainerInterface;
 
 /**
  * Controller for file processing settings.
@@ -71,18 +73,18 @@ class FileSettingsController extends Controller {
 	];
 
 	/**
-	 * Reads the file settings.
+	 * Reads and saves the file settings.
 	 *
-	 * @var FileSettingsReader
+	 * @var FileSettingsEndpoints
 	 */
-	private readonly FileSettingsReader $reader;
+	private readonly FileSettingsEndpoints $endpoints;
 
 	/**
-	 * Saves the file settings.
+	 * DI container, for the optional anonymisation backend.
 	 *
-	 * @var FileSettingsWriter
+	 * @var ContainerInterface
 	 */
-	private readonly FileSettingsWriter $writer;
+	private readonly ContainerInterface $container;
 
 	/**
 	 * Health checks of the extraction and anonymisation services.
@@ -109,9 +111,9 @@ class FileSettingsController extends Controller {
 		FileSettingsControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->reader = new FileSettingsReader(services: $services);
-		$this->writer = new FileSettingsWriter(settingsService: $services->settingsService);
-		$this->checks = new ServiceConnectionChecks(container: $services->container);
+		$this->container = $services->container;
+		$this->endpoints = new FileSettingsEndpoints(services: $services);
+		$this->checks = new ServiceConnectionChecks();
 		$this->extractionStats = new FileExtractionStatsReader(container: $services->container);
 	}//end __construct()
 
@@ -131,7 +133,7 @@ class FileSettingsController extends Controller {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function getFileSettings(): JSONResponse {
-		return $this->reader->read();
+		return $this->endpoints->read();
 	}//end getFileSettings()
 
 	/**
@@ -145,7 +147,7 @@ class FileSettingsController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateFileSettings(): JSONResponse {
-		return $this->writer->update(params: $this->request->getParams());
+		return $this->endpoints->update(params: $this->request->getParams());
 	}//end updateFileSettings()
 
 	/**
@@ -233,7 +235,10 @@ class FileSettingsController extends Controller {
 	 */
 	public function testOpenAnonymiserConnection(string $apiEndpoint = ''): JSONResponse {
 		try {
-			return new JSONResponse(data: $this->checks->openAnonymiser());
+			$service = $this->container->get(AnonymisationBackendServiceInterface::class);
+			$probe = $service->testConnection(method: BackendMethodsInterface::METHOD_OPENANONYMISER);
+
+			return new JSONResponse(data: $this->checks->openAnonymiserResult(reachable: $probe->reachable, error: $probe->error));
 		} catch (Exception $e) {
 			return $this->error(message: $e->getMessage());
 		}//end try

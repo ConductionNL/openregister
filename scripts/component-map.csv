@@ -6306,8 +6306,7 @@ Event/ObjectNoteChangedEvent.php,,Event,,,,,Kernel
 Files/Service/NoteChangeAnnouncing.php,,Files,,,,,Files
 Files/Service/NoteSourceVersions.php,,Files,,,,,Files
 Files/Controller/Support/FileExtractionStatsReader.php,,Files,,,,,Files
-Files/Controller/Support/FileSettingsReader.php,,Files,,,,,Files
-Files/Controller/Support/FileSettingsWriter.php,,Files,,,,,Files
+Files/Controller/Support/FileSettingsEndpoints.php,,Files,,,,,Files
 Files/Controller/Support/ServiceConnectionChecks.php,,Files,,,,,Files
 Files/Service/NoteSyncGuard.php,,Files,,,,,Files
 Files/Service/NoteSyncOrder.php,,Files,,,,,Files
