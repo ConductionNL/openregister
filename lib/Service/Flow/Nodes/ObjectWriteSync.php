@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
+use OCA\OpenRegister\Service\Flow\FlowErrorPolicy;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
@@ -128,6 +129,27 @@ final class ObjectWriteSync {
 	public function importsLifecycle(): bool {
 		return $this->lifecycle === self::LIFECYCLE_IMPORT;
 	}//end importsLifecycle()
+
+	/**
+	 * Whether a refused write becomes a failed item and the next item is written.
+	 *
+	 * Under `onError: continue` always. A sync step (`itemOutcomes: true`) with no
+	 * `onError` of its own does the same, so one refused object does not stop a
+	 * backfill; an explicit `onError: stop` keeps it fail-fast.
+	 *
+	 * @param mixed $stepOnError The step's own `onError`, or null when it sets none.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-a-refused-write-is-a-failed-item-not-a-failed-run-req-fesr-017
+	 */
+	public function continuesOnError(mixed $stepOnError): bool {
+		if ($stepOnError === null) {
+			return $this->itemOutcomes;
+		}
+
+		return $stepOnError === FlowErrorPolicy::CONTINUE;
+	}//end continuesOnError()
 
 	/**
 	 * Apply the keep rule to the item's payload and decide its outcome.

@@ -117,3 +117,17 @@ fields the payload changes, at most 20. A dry run can then be checked without di
 - **WHEN** the step runs
 - **THEN** the item's `_write` is `{outcome: updated, changed: [title], ...}`
 - @e2e exclude PHPUnit ObjectWriteCompareTest::testAbsentEqualsNullAndAnUpdateNamesItsChangedFields
+
+### Requirement: A refused write is a failed item, not a failed run (REQ-FESR-017)
+
+A sync step (`itemOutcomes: true`) that sets no `onError` of its own SHALL treat a write the store refuses
+as a failed item: the item carries `_write.outcome: failed` and the reason, it counts as `failed`, and the
+next item is written. An explicit `onError: stop` keeps the step fail-fast. A step without `itemOutcomes`
+keeps the engine's default: it continues only under `onError: continue`.
+
+#### Scenario: one refused case does not stop a backfill
+
+- **GIVEN** a sync step with `itemOutcomes: true` and no `onError`, and items of which one is refused by the app's rules
+- **WHEN** the step runs
+- **THEN** that item is a failed item with its reason, and every other item is written
+- @e2e exclude PHPUnit ObjectWriteSyncContinueTest::testASyncStepContinuesUnlessItIsExplicitlyFailFast and testAPlainWriteContinuesOnlyUnderContinue

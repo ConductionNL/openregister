@@ -127,7 +127,6 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
-use OCA\OpenRegister\Service\Flow\FlowErrorPolicy;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
@@ -692,7 +691,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 		$plan->operation = $operation;
 		$plan->pairs = $this->validator()->matchPairs(config: $config);
 		$plan->cap = $this->writeCap(config: $config);
-		$plan->continueOnError = (($context['stepOnError'] ?? null) === FlowErrorPolicy::CONTINUE);
+		$plan->continueOnError = $plan->sync->continuesOnError(stepOnError: ($context['stepOnError'] ?? null));
 		$plan->readPolicies();
 		return $plan;
 	}//end writePlan()
