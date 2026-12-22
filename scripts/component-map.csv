@@ -1579,6 +1579,9 @@ Mcp/BuiltIn/IntegrationsToolProvider.php,153,Mcp,Mcp,Mcp/BuiltIn/IntegrationsToo
 Mcp/BuiltIn/ObjectsToolProvider.php,128,Mcp,Mcp,Mcp/BuiltIn/ObjectsToolProvider.php,0,,Integrations
 Mcp/BuiltIn/RegistersToolProvider.php,124,Mcp,Mcp,Mcp/BuiltIn/RegistersToolProvider.php,0,,Integrations
 Mcp/BuiltIn/SchemaDerivedToolProvider.php,516,Mcp,Mcp,Mcp/BuiltIn/SchemaDerivedToolProvider.php,0,,Integrations
+Mcp/BuiltIn/DerivedToolResults.php,100,Mcp,Mcp,Mcp/BuiltIn/DerivedToolResults.php,0,,Integrations
+Mcp/BuiltIn/DerivedToolArguments.php,100,Mcp,Mcp,Mcp/BuiltIn/DerivedToolArguments.php,0,,Integrations
+Mcp/BuiltIn/DerivedToolDescriptors.php,100,Mcp,Mcp,Mcp/BuiltIn/DerivedToolDescriptors.php,0,,Integrations
 Mcp/BuiltIn/SchemasToolProvider.php,152,Mcp,Mcp,Mcp/BuiltIn/SchemasToolProvider.php,0,,Integrations
 Mcp/BuiltIn/ToolInvocationRecorder.php,30,Mcp,Mcp,Mcp/BuiltIn/ToolInvocationRecorder.php,0,,Integrations
 Mcp/Command/ContextChatReindexCommand.php,69,Mcp,Mcp,Mcp/Command/ContextChatReindexCommand.php,0,,Integrations
