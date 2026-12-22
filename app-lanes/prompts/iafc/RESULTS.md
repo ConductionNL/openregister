@@ -303,3 +303,4 @@ No merges by this lane (rule 3).
 - MERGED openregister #16508, humaniq #1681 (import keeps states, no invented approval, plus the one-off repair) and integriq #5053 (jira-reconcile paged).
 - **tempo-reconcile is not paged yet** (iafc-reconcile-chunked finding: a stored time entry keeps only its hash-derived uuid, so page-and-ask needs the Tempo worklog id stored, or another design). Reopen as lane iafc-tempo-reconcile-paged.
 - integriq #5055 (e-Boekhouden follow-ups): only item 1 (the login CallLog row) remains.
+- 2026-12-22T15:27:05Z iafc-eboekhouden-followups (pool ag-8): integriq #5055 ready: item 1 done (every session login, renewal and failed transfer written as an outbound call_log row via SessionCallRecorder/SessionCallLog: method, path, status, duration only; credential and token asserted absent). Items 2-4 as before. Full unit suite green locally after merging main.
