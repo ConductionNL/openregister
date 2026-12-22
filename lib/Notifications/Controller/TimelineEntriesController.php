@@ -215,12 +215,15 @@ class TimelineEntriesController extends Controller {
 		$filters = $this->listing->filters(object: $object, params: $params);
 
 		try {
-			$entries = $this->listing->page(object: $object, params: $params, filters: $filters);
+			$entries = $this->listing->page(object: $object, query: $this->listing->query(params: $params, filters: $filters));
 		} catch (Throwable $e) {
 			return $this->unexpected(exception: $e, context: 'index');
 		}
 
-		return $this->listing->listed(entries: $entries, filters: $filters, object: $object);
+		return $this->listing->listed(
+			entries: $entries,
+			meta: ['visibility' => $filters['visibility'], 'canManage' => $this->visibility->mayManage(object: $object)]
+		);
 	}//end listOn()
 
 	/**

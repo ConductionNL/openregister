@@ -76,42 +76,49 @@ final class TimelineEntryListing {
 	/**
 	 * The page of entries a request asks for, under the given filters.
 	 *
-	 * @param ObjectEntity         $object  The object.
 	 * @param array<string, mixed> $params  The request parameters (`limit`, `offset`).
 	 * @param array<string, mixed> $filters The list filters.
+	 *
+	 * @return ListQuery The query.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function query(array $params, array $filters): ListQuery {
+		return new ListQuery(
+			limit: (int)($params['limit'] ?? 50),
+			offset: (int)($params['offset'] ?? 0),
+			filters: $filters
+		);
+	}//end query()
+
+	/**
+	 * One page of an object's entries.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param ListQuery    $query  The page and its filters.
 	 *
 	 * @return iterable<TimelineEntry> The entries.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	public function page(ObjectEntity $object, array $params, array $filters): iterable {
-		$query = new ListQuery(
-			limit: (int)($params['limit'] ?? 50),
-			offset: (int)($params['offset'] ?? 0),
-			filters: $filters
-		);
-
+	public function page(ObjectEntity $object, ListQuery $query): iterable {
 		return $this->entries->listForObject(object: $object, query: $query);
 	}//end page()
 
 	/**
-	 * The list response: the serialised entries, their count, then the list's visibility and whether the caller may manage.
+	 * The list response: the serialised entries, their count, then the list's metadata.
 	 *
-	 * @param iterable<TimelineEntry>                          $entries The entries.
-	 * @param array{visibility: string|null, withdrawn: bool} $filters The list filters.
-	 * @param ObjectEntity                                     $object  The object.
+	 * @param iterable<TimelineEntry> $entries The entries.
+	 * @param array<string, mixed>    $meta    The `visibility` and `canManage` of the list.
 	 *
 	 * @return JSONResponse The entries.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	public function listed(iterable $entries, array $filters, ObjectEntity $object): JSONResponse {
+	public function listed(iterable $entries, array $meta): JSONResponse {
 		$results = $this->serialised(entries: $entries);
 
-		return new JSONResponse(
-			['results' => $results, 'total' => count($results)]
-			+ ['visibility' => $filters['visibility'], 'canManage' => $this->visibility->mayManage(object: $object)]
-		);
+		return new JSONResponse(['results' => $results, 'total' => count($results)] + $meta);
 	}//end listed()
 
 	/**
