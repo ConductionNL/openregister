@@ -47,6 +47,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores;
 use OCA\OpenRegister\Service\Flow\PreviewStepDispatcher;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\ObjectWriteValidation;
 use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 use Opis\JsonSchema\ValidationResult;
 use OCA\OpenRegister\Tests\Unit\Service\Flow\DryRunCountingNode;
@@ -165,7 +166,7 @@ class ObjectWriteNodeSyncTest extends TestCase {
 
 		return new ObjectWriteNode(
 			new ObjectWriteStores($this->objects, $registers, $schemas),
-			new ObjectWritePlatform($users, $appConfig, $this->keeper, $this->move, $this->validator, $this->inputs),
+			new ObjectWritePlatform($users, $appConfig, $this->keeper, $this->move, $this->writeValidation(), $this->inputs),
 			new FlowNodePresentation($l10n, $this->createMock(IURLGenerator::class))
 		);
 	}//end node()
@@ -303,6 +304,19 @@ class ObjectWriteNodeSyncTest extends TestCase {
 		self::assertSame(['created', 'updated', 'unchanged'], array_map(static fn (array $item): string => $item['json']['_write']['outcome'], $out));
 		self::assertSame('u-changed', $out[1]['json']['_write']['uuid']);
 	}//end testSimulateDecidesEveryOutcomeAndWritesNothing()
+
+	/**
+	 * The write-validation port over the test's validator, or null without one.
+	 *
+	 * @return ObjectWriteValidation|null
+	 */
+	private function writeValidation(): ?ObjectWriteValidation {
+		if ($this->validator === null) {
+			return null;
+		}
+
+		return new ObjectWriteValidation($this->validator);
+	}//end writeValidation()
 
 	/**
 	 * A validator that refuses any object without a `title`, recording what it was given.
