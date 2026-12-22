@@ -364,6 +364,16 @@ class RegistersControllerTest extends TestCase {
 		$this->controller->create();
 	}
 
+	public function testCreateRejectsInvalidLanguageCode(): void {
+		$this->request->method('getParams')->willReturn(['title' => 'Test', 'languages' => ['nl', 'invalid!!']]);
+		$this->registerService->expects($this->never())->method('createFromArray');
+
+		$result = $this->controller->create();
+
+		$this->assertSame(400, $result->getStatus());
+		$this->assertSame('Invalid language code: invalid!!', $result->getData()['error']);
+	}
+
 	public function testCreateReturns500OnGenericException(): void {
 		$this->request->method('getParams')->willReturn(['title' => 'Test']);
 		$this->registerService->method('createFromArray')

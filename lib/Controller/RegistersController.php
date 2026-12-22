@@ -777,7 +777,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @return JSONResponse JSON response with created register or error
 	 *
 	 * @psalm-return JSONResponse<201, Register,
-	 *     array{}>|JSONResponse<403|409|500, array{error: string},
+	 *     array{}>|JSONResponse<400|403|409|500, array{error: string},
 	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
@@ -791,6 +791,14 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 		}
 
 		$data = $this->createFields();
+
+		$invalid = (new RegisterLanguages())->invalidCodes(languages: ($data['languages'] ?? null));
+		if ($invalid !== []) {
+			return new JSONResponse(
+				data: ['error' => 'Invalid language code: '.implode(', ', $invalid)],
+				statusCode: 400
+			);
+		}
 
 		try {
 			return new JSONResponse(data: $this->createRegister(data: $data), statusCode: 201);
