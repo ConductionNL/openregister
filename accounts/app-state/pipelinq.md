@@ -492,3 +492,7 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - Goal 1: main 5e84ba7f red was one vitest (clientFormBehaviour 'does not check outside the board layout'): the previous test left a real 400ms duplicate-check timer. pipelinq#5484 (feature/fix-main-green-pipelinq-20261222 -> main, non-draft) uses fake timers in the leaking test.
 - Goal 4: pipelinq#5485 (feature/refactor-pipelinq-cb5-1222 -> feature/refactoring, non-draft): QuoteSender::send split (requireRecipient, deliver); ratchet 0 findings, tests/Unit/Service/Quote 92 OK, mutation-checked.
 - Left php units: QuoteSender::templateData (6 params), contactMomentPayload/reminderPayload, QuoteRequestConversion::convert, ExportSourceCredentials::resolveCredentials, AvgRequestMapping::mapRequest, BrpRetentionContactReset::resetContact, MirroredCallReader::openCalls*, PortalRequestAttachments::store, WebChatService::send.
+
+## 2026-12-22T10:27:48Z cc-6 (sonnet, app-pipelinq) goal 4
+- pipelinq#5487 (feature/refactor-pipelinq-cc6b-1222 -> feature/refactoring, non-draft): 8 units split/regrouped (QuoteSender payload+templateData to 4 params, QuoteRequestConversion::convert, AvgRequestMapping::mapRequest, ExportSourceCredentials::resolveCredentials, BrpRetentionContactReset::resetContact, PortalRequestAttachments::store, WebChatService::send, MirroredCallReader::openCallsFor). tests/Unit 11929 OK, mutation-checked.
+- Left: MirroredCallReader::openCalls (private, ~25 NLOC), further units unknown; run the gate-122 ratchet to list.
