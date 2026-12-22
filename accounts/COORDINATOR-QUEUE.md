@@ -99,3 +99,4 @@
 - 2026-12-22T11:41:36Z portal-signed-in-load-1222 (pool jc-8) READY portaliq#4909 (task 3 test check:host-relative-urls; the commit missed #4906's squash merge)
 - 2026-12-22T12:05:46Z ag-5 run-end 21m reason:other: remaining free app lanes were leased or just worked, stopping to avoid empty churn lanes:app-humaniq
 - 2026-12-22T12:07:39Z ag-5 run-end 23m reason:other: app lanes picked over (humaniq and larpinq units under limit but few left), no free lane with work; lanes:app-humaniq,app-larpinq
+- 2026-12-22T12:45:08Z jc-2 NOTE: a stray remote branch feature/fix-main-green-openregister-phpmd-coupling-10-20261222-jc2 (same commit as #16711's branch, no PR) could not be deleted (403, not retried); please delete it.
