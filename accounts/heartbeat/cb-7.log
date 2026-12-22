@@ -131,3 +131,5 @@
 2026-12-22T14:49:42Z cb-7 resume iafc-import-keeps-states (previous run-end line was premature: 29m)
 2026-12-22T14:57:31Z cb-7 end iafc-import-keeps-states humaniq#1681 complete (repair added), OR#16508 updated, both READY
 2026-12-22T14:57:58Z cb-7 start iafc-eboekhouden-followups
+2026-12-22T14:59:06Z cb-7 end iafc-eboekhouden-followups integriq#5055 draft (items 3,4 done; 1,2 next)
+- 2026-12-22T14:59:06Z cb-7 run-end 39m reason:other: three lanes worked to 39m (two done, one half), not enough left to start the CallLog plumbing (item 1) lanes:iafc-readonly-schema-guard,iafc-import-keeps-states,iafc-eboekhouden-followups
