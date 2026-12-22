@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Service\Federation\PlainQueryMatch;
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -390,4 +391,36 @@ final class FederatedShareReach {
 	public function rendered(FederatedShare $share, ObjectEntity $object): array {
 		return $this->visibility->rendered(share: $share, object: $object);
 	}//end rendered()
+
+	/**
+	 * Whether a share's scope covers an object about to be created.
+	 *
+	 * A schema or register share covers any new object in its table. An object share
+	 * grants one existing object, so it covers none. A query share covers a new object
+	 * only when each of its conditions is a plain value (or list of values) on a property
+	 * the payload sets to that value; a condition this check cannot read, such as an
+	 * operator, `_ids` or a search, covers nothing.
+	 *
+	 * @param FederatedShare       $share The share being served.
+	 * @param array<string, mixed> $data  The payload to create.
+	 *
+	 * @return bool Whether the create falls inside the share.
+	 *
+	 * @spec openspec/specs/federation-scope-enforcement/spec.md
+	 */
+	public function scopeAdmitsNewObject(FederatedShare $share, array $data): bool {
+		if ($share->getScope() === 'object') {
+			return false;
+		}
+
+		if ($share->getScope() !== 'query') {
+			return true;
+		}
+
+		if (is_array($share->getQueryFilter()) === false) {
+			return false;
+		}
+
+		return (new PlainQueryMatch())->admits(filters: $this->scopeConfig(share: $share)['filters'], data: $data);
+	}//end scopeAdmitsNewObject()
 }//end class

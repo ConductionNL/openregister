@@ -6408,6 +6408,12 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/FederatedShareReach[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/FederatedShareResolver[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FederatedShareThrottle[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FederatedShareWrites[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/FederatedShareVisibility[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FederationControllerServices[.]php$'
