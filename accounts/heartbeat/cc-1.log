@@ -98,3 +98,4 @@
 - 2026-12-22T06:45:21Z cc-1 run-end 28m reason:other: one app lane (humaniq#1671) plus one parked lane; stopping early, no further budget check or lane taken lanes:widget-title-lines-1221,app-humaniq
 2026-12-22T06:45:40Z cc-1 end app-larpinq no-op
 - 2026-12-22T06:45:40Z cc-1 run-end 12m reason:other: widget-title-lines parked (needs live NC35 measurement), humaniq#1671 opened, larpinq no-op; clock showed under 15 min elapsed but remaining lanes need a live stack lanes:widget-title-lines-1221,app-humaniq,app-larpinq
+2026-12-22T07:40:06Z cc-1 start
