@@ -49,3 +49,6 @@
 2026-12-18T16:41:04Z jc-7 end main-green-pipelinq pipelinq#5356 psalm+schema-l10n reds fixed
 2026-12-18T16:41:04Z jc-7 end-run: merge-b portaliq#4695 conflict VERIFIED; env-portal-client-accounts-ui FINISHED (e2e green, READY pipelinq#5354); main-green-pipelinq #5356
 2026-12-22T12:07:16Z jc-7 start
+2026-12-22T12:40:49Z jc-7 end jira-data-completeness-1220 openregister#16492 unit splits done, READY queued
+2026-12-22T12:44:16Z jc-7 end launchpad-flaky-specs-1222 #4608 becdb2c5 miniature renderer pre-load; other specs left
+- 2026-12-22T12:44:16Z jc-7 run-end 41m reason:other: two lanes worked to a push (openregister#16492 READY queued, launchpad#4608 milestone); about 4 min left is too little for another spec fix plus a loaded verification run lanes:jira-data-completeness-1220,launchpad-flaky-specs-1222
