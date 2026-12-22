@@ -5650,6 +5650,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/ImportRowDecider[.]php$'
         - type: directory
+          value: 'lib/Service/Import/ImportRowFrame[.]php$'
+        - type: directory
           value: 'lib/Service/Import/ImportRowPayload[.]php$'
         - type: directory
           value: 'lib/Service/Import/ImportRun[.]php$'
@@ -5669,6 +5671,8 @@ deptrac:
           value: 'lib/Service/Import/ImportTarget[.]php$'
         - type: directory
           value: 'lib/Service/Import/ImportValueCaster[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/ImportWriteSinks[.]php$'
         - type: directory
           value: 'lib/Service/Import/InstanceAppConfigReader[.]php$'
         - type: directory

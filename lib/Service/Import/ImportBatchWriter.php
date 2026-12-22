@@ -46,14 +46,12 @@ final class ImportBatchWriter {
 	/**
 	 * Constructor.
 	 *
-	 * @param ImportPreviewStore         $store      The row persistence and the logger.
-	 * @param ImportPreviewTargets       $targets    The write path.
-	 * @param ImportProvenanceLedger|null $provenance Remembers where a written row came from.
+	 * @param ImportPreviewStore $store The row persistence and the logger.
+	 * @param ImportWriteSinks   $sinks The object write path and the provenance ledger.
 	 */
 	public function __construct(
 		private readonly ImportPreviewStore $store,
-		private readonly ImportPreviewTargets $targets,
-		private readonly ?ImportProvenanceLedger $provenance=null,
+		private readonly ImportWriteSinks $sinks,
 	) {
 		$this->options = new ImportSaveOptions();
 	}//end __construct()
@@ -132,7 +130,7 @@ final class ImportBatchWriter {
 	 * @return array The bulk save result.
 	 */
 	private function bulkSave(ImportRun $run, array $batch): array {
-		return $this->targets->objectService->saveObjects(
+		return $this->sinks->objects->saveObjects(
 			objects: ImportRowPayload::payloadsOf(batch: $batch),
 			options: $this->options->bulk(run: $run)
 		);
@@ -180,7 +178,7 @@ final class ImportBatchWriter {
 	 */
 	private function writeRow(ImportRun $run, ImportPreviewRow $row): void {
 		try {
-			$this->targets->objectService->saveObject(object: ($row->getPayload() ?? []), options: $this->options->row(run: $run));
+			$this->sinks->objects->saveObject(object: ($row->getPayload() ?? []), options: $this->options->row(run: $run));
 			$this->stampApplied(preview: $run->preview, rows: [$row]);
 		} catch (Throwable $exception) {
 			$row->setReason('The write failed: '.$exception->getMessage());
@@ -247,7 +245,7 @@ final class ImportBatchWriter {
 				$row->setTargetUuid(ImportRowPayload::idOf(object: ($row->getPayload() ?? [])));
 			}
 
-			$this->provenance?->remember(preview: $preview, row: $row);
+			$this->sinks->provenance?->remember(preview: $preview, row: $row);
 			$this->store->rowMapper->persist(row: $row);
 		}
 

@@ -2942,6 +2942,8 @@ Service/Import/ImportPreviewRefusedException.php,6,Service,Configuration,Configu
 Service/Import/ImportRowDecider.php,222,Service,Configuration,Configuration/Service/Import/ImportRowDecider.php,0,,Configuration
 Service/Import/ImportBatchWriter.php,256,Service,Configuration,Configuration/Service/Import/ImportBatchWriter.php,0,,Configuration
 Service/Import/ImportSaveOptions.php,70,Service,Configuration,Configuration/Service/Import/ImportSaveOptions.php,0,,Configuration
+Service/Import/ImportRowFrame.php,43,Service,Configuration,Configuration/Service/Import/ImportRowFrame.php,0,,Configuration
+Service/Import/ImportWriteSinks.php,45,Service,Configuration,Configuration/Service/Import/ImportWriteSinks.php,0,,Configuration
 Service/Import/ImportPreviewService.php,426,Service,Configuration,Configuration/Service/Import/ImportPreviewService.php,0,,Configuration
 Service/Import/InstanceSetJobsServices.php,,Service,,,,,Configuration
 Service/Import/MatchLookupFailedException.php,6,Service,Configuration,Configuration/Service/Import/MatchLookupFailedException.php,0,492,Core

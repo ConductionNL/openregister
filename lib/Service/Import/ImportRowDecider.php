@@ -72,20 +72,20 @@ final class ImportRowDecider {
 			$data = $mapped['data'];
 		}
 
-		return $this->decideMappedRow(data: $data, run: $run, provenance: $provenance);
+		return $this->decideMappedRow(data: $data, frame: new ImportRowFrame(run: $run, provenance: $provenance));
 	}//end decide()
 
 	/**
 	 * Decide a row after its column mapping: transform it and validate it.
 	 *
 	 * @param array<string, mixed> $data The (mapped) source row data.
-	 * @param ImportRun $run The preview and its destination.
-	 * @param Provenance|null $provenance The migration record's provenance, if the row is one.
+	 * @param ImportRowFrame $frame The run and the row's provenance.
 	 *
 	 * @return array{decision: string, reason: string|null, targetUuid: string|null,
 	 *               candidates: array<int, string>, payload: array<string, mixed>} The decision.
 	 */
-	private function decideMappedRow(array $data, ImportRun $run, ?Provenance $provenance=null): array {
+	private function decideMappedRow(array $data, ImportRowFrame $frame): array {
+		$run = $frame->run;
 		$destination = $run->destination;
 		try {
 			$object = $this->matching->importService->transformCsvRow(
@@ -97,7 +97,7 @@ final class ImportRowDecider {
 		}
 
 		return ($this->validationRefusal(object: $object, schema: $destination->schema)
-			?? $this->decideValidObject(object: $object, run: $run, provenance: $provenance));
+			?? $this->decideValidObject(object: $object, frame: $frame));
 	}//end decideMappedRow()
 
 	/**
@@ -125,15 +125,15 @@ final class ImportRowDecider {
 	 * Decide a valid object: match it, and apply the policy.
 	 *
 	 * @param array<string, mixed> $object The transformed, valid object.
-	 * @param ImportRun $run The preview and its destination.
-	 * @param Provenance|null $provenance The migration record's provenance, if the row is one.
+	 * @param ImportRowFrame $frame The run and the row's provenance.
 	 *
 	 * @return array{decision: string, reason: string|null, targetUuid: string|null,
 	 *               candidates: array<int, string>, payload: array<string, mixed>} The decision.
 	 */
-	private function decideValidObject(array $object, ImportRun $run, ?Provenance $provenance=null): array {
+	private function decideValidObject(array $object, ImportRowFrame $frame): array {
+		$run = $frame->run;
 		try {
-			$candidates = $this->candidatesOf(object: $object, run: $run, provenance: $provenance);
+			$candidates = $this->candidatesOf(object: $object, frame: $frame);
 		} catch (MatchLookupFailedException $exception) {
 			return ImportRowPayload::refusal(reason: $exception->getMessage(), payload: $object);
 		}
@@ -156,8 +156,7 @@ final class ImportRowDecider {
 	 * matches nothing, so it is only ever created (#4167).
 	 *
 	 * @param array<string, mixed> $object     The transformed, valid object.
-	 * @param ImportRun            $run        The preview and its destination.
-	 * @param Provenance|null      $provenance The migration record's provenance, if the row is one.
+	 * @param ImportRowFrame       $frame  The run and the row's provenance.
 	 *
 	 * @return array<int, string> The matching uuids.
 	 *
@@ -165,13 +164,15 @@ final class ImportRowDecider {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-migration-record-is-matched-on-its-provenance
 	 */
-	private function candidatesOf(array $object, ImportRun $run, ?Provenance $provenance): array {
+	private function candidatesOf(array $object, ImportRowFrame $frame): array {
+		$provenance = $frame->provenance;
+		$run = $frame->run;
 		if ($provenance !== null && $provenance->matchable === false) {
 			return [];
 		}
 
 		if (($run->preview->getMatchKey() ?? []) === [Provenance::MATCH_KEY]) {
-			return $this->provenanceCandidates(run: $run, provenance: $provenance);
+			return $this->provenanceCandidates(frame: $frame);
 		}
 
 		return $this->keyCandidates(object: $object, run: $run);
@@ -200,19 +201,18 @@ final class ImportRowDecider {
 	/**
 	 * The candidates the provenance ledger names for a row matched on @provenance.
 	 *
-	 * @param ImportRun       $run        The run.
-	 * @param Provenance|null $provenance The row's migration record.
+	 * @param ImportRowFrame $frame The run and the row's provenance.
 	 *
 	 * @return array<int, string> The candidate uuids.
 	 *
 	 * @throws MatchLookupFailedException When the ledger is missing or the record cannot be matched.
 	 */
-	private function provenanceCandidates(ImportRun $run, ?Provenance $provenance): array {
+	private function provenanceCandidates(ImportRowFrame $frame): array {
 		if ($this->matching->provenance === null) {
 			throw new MatchLookupFailedException('The provenance ledger is not available.');
 		}
 
-		$candidates = $this->matching->provenance->candidatesFor(preview: $run->preview, provenance: $provenance);
+		$candidates = $this->matching->provenance->candidatesFor(preview: $frame->run->preview, provenance: $frame->provenance);
 		if ($candidates === null) {
 			throw new MatchLookupFailedException('The match key @provenance needs a migration record with a provider and a source identifier.');
 		}
