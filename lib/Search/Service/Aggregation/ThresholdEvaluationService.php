@@ -84,7 +84,7 @@ class ThresholdEvaluationService {
 		private readonly LoggerInterface $logger,
 		ICacheFactory $cacheFactory,
 	) {
-		$this->valueReader = new ThresholdValueReader(aggregationRunner: $aggregationRunner);
+		$this->valueReader = new ThresholdValueReader(runner: $aggregationRunner->run(...));
 		$this->stateCache = $this->openStateCache(cacheFactory: $cacheFactory);
 	}//end __construct()
 

@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Aggregation;
 
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use Closure;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationRef;
 
@@ -37,12 +37,12 @@ class ThresholdValueReader {
 	/**
 	 * Wire the aggregation runner.
 	 *
-	 * @param AggregationRunnerInterface $aggregationRunner Runner that computes aggregation values.
+	 * @param Closure $runner Runs a named aggregation: (ref:, options:) to its result array.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly AggregationRunnerInterface $aggregationRunner,
+		private readonly Closure $runner,
 	) {
 	}//end __construct()
 
@@ -57,7 +57,7 @@ class ThresholdValueReader {
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function read(ThresholdRun $run, string $aggregationName): int|float|null {
-		$result = $this->aggregationRunner->run(
+		$result = ($this->runner)(
 			ref: new NamedAggregationRef(
 				register: (string)$run->object->getRegister(),
 				schema: (string)$run->schema->getSlug(),

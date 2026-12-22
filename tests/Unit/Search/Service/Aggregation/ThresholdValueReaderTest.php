@@ -8,7 +8,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Aggregation\ThresholdRun;
 use OCA\OpenRegister\Search\Service\Aggregation\ThresholdValueReader;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -17,12 +16,11 @@ use PHPUnit\Framework\TestCase;
 class ThresholdValueReaderTest extends TestCase {
 
 	private function run_(mixed $value): int|float|null {
-		$runner = $this->createMock(AggregationRunnerInterface::class);
-		$runner->method('run')->willReturn(['value' => $value]);
+		$runner = static fn (mixed ...$args): array => ['value' => $value];
 		$schema = $this->createMock(Schema::class);
 		$object = $this->createMock(ObjectEntity::class);
 
-		return (new ThresholdValueReader(aggregationRunner: $runner))->read(
+		return (new ThresholdValueReader(runner: $runner))->read(
 			run: new ThresholdRun(schema: $schema, object: $object, notificationName: 'n'),
 			aggregationName: 'total'
 		);
