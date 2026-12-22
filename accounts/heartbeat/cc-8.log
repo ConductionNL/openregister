@@ -84,3 +84,5 @@
 2026-12-22T00:53:12Z cc-8 end iafc-iq-sync-fixes #5010 READY; fixes 3,4,9,10 on feature/fix-config-import-self-slug (PR next run)
 - 2026-12-22T00:53:12Z cc-8 run-end 24m reason:context-full lanes:launchpad-budget-red-1219,or-phpmd-coupling,iafc-iq-sync-fixes
 2026-12-22T01:28:52Z cc-8 start
+2026-12-22T01:57:46Z cc-8 end iafc-wp15-tokens openregister#16636 opened, done
+- 2026-12-22T01:58:16Z cc-8 run-end 34m reason:other: lane done (openregister#16636); next free lanes (iafc-run-log-size, iafc-merge-train, iafc-iq-sync-fixes) are multi-hour engine builds, 11 min left would only repeat cb-7's recon lanes:iafc-wp15-tokens

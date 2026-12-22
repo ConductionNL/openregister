@@ -21,3 +21,25 @@ No merges (WORKER.md top rule 3, coordinator decision 19:2xZ): this lane readies
 - Inherited CI reds on every recent PR, merged ones included: Newman API Test Suite, ratchet, phpmd, Security (composer). Main itself is also red on PHPUnit shards and format.
 - Lane iafc-wp14-sync-nodes: #16592 is merged. Its remaining unit-ratchet splits become a follow-up PR on main, not a change to #16592.
 - Lane iafc-wp15-tokens: merge main into your branch (it contains #16592, now merged).
+
+## iafc-wp8-substeps (cb-7, 2026-12-22T01:49:25Z)
+- openregister#16634 (feature/flow-run-substeps-paging, one squashed commit; tree identical to feature/flow-run-substeps-and-paging + prettier on 4 flow views), non-draft. Integriq half: integriq#4992.
+- Local: Flow phpunit 4,351 OK (UserTaskNodeTest error gone on main), jest src/views/flows 120/120, eslint 0 errors, static stages 0 on changed lib files, modularity/deptrac/new-units pass; unit_ratchet --check red only on main's files.
+- The old branch feature/flow-run-substeps-and-paging can be deleted once #16634 merges.
+
+## iafc-wp1a-sync-run, partial (cb-7, 2026-12-22T01:49:25Z)
+- Draft openregister#16633 (feat/flow-engine-sync-readiness-run). New engine findings handled: compare on schema-declared fields only, keep skips readOnly, _write.changed, refused write = failed item in sync steps, keep unmapped, F10/F11/F13/F14. Open: inputs (transient transition inputs), G-OR15 on the saveObject contract path, validating simulate; see the lane prompt's State section.
+## iafc-synced-notes, first slice (pool cb-8, 2026-12-22T01:50Z)
+- openregister#16635 (feature/synced-notes, non-draft): openspec change `synced-notes`. Source link (`NoteSource`, metadata `sourceLink`), external author (`unknownAuthor: external`, actor type `external`, `isExternal` + stored name in the read model), `createdAt` kept, dedupe before author, per-item failure (`failFast`), visibility map, adopt (`adopt: true|only`, normalised + 1,000-char prefix match, outcomes adopted/ambiguous/present/unmatched, `NoteWriterInterface::linkNote`). Author checks (isCurrentUser/edit/lock) now require actor type `users`. Package-side contract for iafc-iq-sync-fixes is in the PR body. Local: Flow+Listener 6,027 OK, Nodes+Files/Service 2,579 OK; phpcs/phpstan clean, unit ratchet + modularity pass (baseline rewritten for the new Kernel value).
+- nextcloud-vue#3640 (feature/notes-external-author -> development, non-draft): CnNotesCard/CnNotesTab render an external author by name, no profile menu, never as the current user's note.
+- Left for the next run: inbound `sync` mode (edit/soft-delete on newer version), outbound note edit/delete events with writtenByRun/writtenByFlow, adopt dry run via IFlowWriteSimulation (after WP1a), adopted note's actor, source link through NoteEditing::update (admins), check dossiq timeline + NC comment panel in a real Nextcloud.
+## Coordinator merge round, 2026-12-22 about 02:00 (laptop)
+- MERGED openregister #16634 (WP8 sub-steps and cursor paging) and #16635 (synced notes, first slice), and nextcloud-vue #3640 (external note author) into development. All were locally green per their bodies, with no CI red outside the inherited set at merge time (CI was still running; a new red there is fixed forward).
+- iafc-synced-notes: build the next slice on main (#16635 is in).
+- The old branch feature/flow-run-substeps-and-paging can be deleted.
+
+## iafc-wp15-tokens (cc-8, 2026-12-22T01:57:46Z)
+- PR openregister#16636 (WP15, findings 30-34), non-draft, main merged in (#16592 already merged). Added a harness test for the dry-run duplicate child run (fan-out behind a merge reaches the next step once per item, both merge rules): passes, no token left behind.
+- Local: lint, migration-version, check:modularity (unit_ratchet --new-units 0 new), phpcs full 0, phpmd 0 new vs main, phpunit Flow/Repair/Listener 6,589 OK. phpstan and psalm: 1 inherited error each, both lib/Mcp/Service/Chat/ResponseGenerationHandler.php:364 (OllamaChat::$lastUsage), untouched.
+- Engine findings in the PR body: end-place stream stays `running`; merge after a `join: true` can complete unfired; repair flag set on partial failure; in-flight runs follow the new merge rule.
+- Open: tasks.md item 7 (integriq: drop hand-set `side` fields in jira-reconcile / tempo-reconcile), optional.

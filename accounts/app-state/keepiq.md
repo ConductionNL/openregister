@@ -454,3 +454,6 @@
 - TRAP: phpmd ExcessiveClassComplexity fires at 50 (>=), and gate-122 flags a constructor that grows past 15 NLOC and any 3+-parameter helper; carry arguments as one array value.
 - Local phpstan on lib/Service shows CompromiseContainmentService::$rotationService never read; same code is on main (CI green there), so left alone.
 - 2026-12-21T23:13:22Z cc-3 run-end 33m reason:tool-limit (auto-mode classifier refused git/gh Bash calls repeatedly; ended after the push and PR went through) lanes:app-keepiq
+
+## 2026-12-22T01:55:34Z cc-3 (sonnet, app-keepiq)
+- Goal 1 check: promotion #2360 (head dc860236) reds: psalm UnusedParam FederatedShareService.php:642 ($source on pullBody), phpmd ExcessiveClassComplexity, and the PHPUnit job fails after 7308 green tests (coverage-guard step). keepiq#2376 (open, non-draft, clean, into feature/refactoring) removes the unused param and the complexity; no CI runs on feature/ PRs, so re-read #2360 after #2376 merges. Nothing CONFLICTING. No code changed this run.
