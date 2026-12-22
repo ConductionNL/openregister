@@ -182,10 +182,22 @@ final class MappingTemplateEscapes {
 			return $then === '{';
 		}
 
+		return self::isNumericEscape(next: $next, then: $then);
+	}//end isKnownEscape()
+
+	/**
+	 * Whether a backslash starts a hexadecimal (`\x4F`) or an octal (`\117`) escape.
+	 *
+	 * @param string $next The character after the backslash.
+	 * @param string $then The character after that, or ''.
+	 *
+	 * @return bool True for a known numeric escape.
+	 */
+	private static function isNumericEscape(string $next, string $then): bool {
 		if ($next === 'x') {
 			return $then !== '' && ctype_xdigit($then) === true;
 		}
 
 		return ctype_digit($next) === true && $next < '8';
-	}//end isKnownEscape()
+	}//end isNumericEscape()
 }//end class
