@@ -1990,3 +1990,5 @@
 2026-12-22T00:37:15Z cb-8 end or-phpmd-coupling-2 CouplingBetweenObjects: 1->0 on touched (#16630)
 - 2026-12-22T00:37:15Z cb-8 run-end 65m reason:other: past 45 min after three lanes lanes:coordinator,thematiq-css-consolidation,or-phpmd-coupling-2
 2026-12-22T00:59:30Z cb-4 start
+2026-12-22T01:11:24Z cb-4 end app-dossiq green:main-ok scenarios:n/a perf:0 sig:3 units
+- 2026-12-22T01:11:24Z cb-4 run-end 25m reason:context-full lanes:app-dossiq
