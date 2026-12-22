@@ -278,6 +278,7 @@ components:
       - ".*/lib/Controller/Support/MagicMappedTable[.]php"
       - ".*/lib/Controller/Support/McpControllerServices[.]php"
       - ".*/lib/Controller/Support/MembershipChangeRun[.]php"
+      - ".*/lib/Controller/Support/MigrationPackOperations[.]php"
       - ".*/lib/Controller/Support/MigrationStart[.]php"
       - ".*/lib/Controller/Support/OasControllerServices[.]php"
       - ".*/lib/Controller/Support/ObjectCountScope[.]php"
