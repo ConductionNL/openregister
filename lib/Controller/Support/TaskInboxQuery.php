@@ -74,20 +74,13 @@ final class TaskInboxQuery {
 	 * @return TaskInboxCriteria The criteria.
 	 */
 	public function criteria(string $uid, array $asked): TaskInboxCriteria {
-		$filter = [
-			'scope' => $asked['scope'],
-			'states' => $asked['states'],
-			'overdueAt' => $this->overdueAt(),
-			'sort' => (string)($this->request->getParam('sort') ?? TaskInboxCriteria::SORT_DUE),
-		];
-
-		$sort = $filter['sort'];
+		$sort = (string)($this->request->getParam('sort') ?? TaskInboxCriteria::SORT_DUE);
 
 		return new TaskInboxCriteria(
-			audience: $this->caller->audience(uid: $uid, scope: $filter['scope']),
+			audience: $this->caller->audience(uid: $uid, scope: $asked['scope']),
 			selection: new TaskInboxSelection(
-				filter: new TaskInboxFilter(states: $filter['states'], isTerminal: $this->requestedTerminal()),
-				window: new TaskInboxDueWindow(overdueAt: $filter['overdueAt']),
+				filter: new TaskInboxFilter(states: $asked['states'], isTerminal: $this->requestedTerminal()),
+				window: new TaskInboxDueWindow(overdueAt: $this->overdueAt()),
 				order: new TaskInboxOrder(sort: ltrim($sort, '-'), sortDescending: str_starts_with($sort, '-'))
 			),
 		);
