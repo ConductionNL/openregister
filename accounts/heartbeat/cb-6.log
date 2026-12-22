@@ -92,3 +92,4 @@
 2026-12-22T17:12:17Z cb-6 start
 2026-12-22T17:25:39Z cb-6 end app-dossiq green:main reds unchanged (#10168 blocked) scenarios:covered 2321->2320 perf:0 sig:0
 - 2026-12-22T17:25:39Z cb-6 run-end 13m reason:other: dossiq coverage candidates exhausted and each drift fix needs design work; composer setup took 15m lanes:app-dossiq
+- 2026-12-22T17:25:56Z cb-6 run-end 15m reason:other: openregister lane saturated (many open coverage/size PRs, leftover work is stale-spec rewriting); released it unused lanes:app-dossiq
