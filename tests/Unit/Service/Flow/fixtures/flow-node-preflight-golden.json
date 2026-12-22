@@ -375,7 +375,7 @@
             {
                 "message": "[FlowNodePreflight] A node's validateConfig() failed for its own reasons, not blocking: node broke",
                 "context": {
-                    "file": "FlowNodePreflight.php",
+                    "file": "FlowNodeConfigCheck.php",
                     "node": "MockObject_Intersection_IFlowNode_IFlowNodeConfigKeys"
                 }
             }
@@ -387,7 +387,7 @@
             {
                 "message": "[FlowNodePreflight] A node's validateConfig() failed for its own reasons, not blocking: node broke",
                 "context": {
-                    "file": "FlowNodePreflight.php",
+                    "file": "FlowNodeConfigCheck.php",
                     "node": "MockObject_Intersection_IFlowNode_IFlowNodeConfigKeys"
                 }
             }
@@ -402,7 +402,7 @@
             {
                 "message": "[FlowNodePreflight] A node's configKeys() failed, skipping the dialect check: keys broke",
                 "context": {
-                    "file": "FlowNodePreflight.php",
+                    "file": "FlowNodeConfigCheck.php",
                     "node": "MockObject_Intersection_IFlowNode_IFlowNodeConfigKeys"
                 }
             }
@@ -414,7 +414,7 @@
             {
                 "message": "[FlowNodePreflight] A node's configKeys() failed, skipping the dialect check: keys broke",
                 "context": {
-                    "file": "FlowNodePreflight.php",
+                    "file": "FlowNodeConfigCheck.php",
                     "node": "MockObject_Intersection_IFlowNode_IFlowNodeConfigKeys"
                 }
             }
