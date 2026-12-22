@@ -1635,3 +1635,4 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - TRAP: tests that reflect into private controller props/methods (golden tests) must be rebuilt through the Factory (tests/Unit/Controller/Support/*Factory::args()).
 - Free phpmd controllers: none untouched now (Webhooks and Archival done, Audit partly); see list above.
 - 2026-12-22T06:53:38Z ag-1 run-end 28m reason:other: three controllers split in one PR, AuditTrailController left at 40 methods for the next run lanes:app-openregister
+- 2026-12-22T06:39:50Z ag-7: #16550 and #16537 were CONFLICTING (modularity baseline; #16537 also scripts/component-map.csv append). Main merged into both, rows unioned, baselines regenerated; #16537's lib diff is additive (no removed signature), so main's new callers are unaffected. Tests touched by each PR pass. Still waits on both merging before the app-side moves.

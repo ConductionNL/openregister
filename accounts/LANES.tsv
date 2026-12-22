@@ -578,3 +578,4 @@ dossiq-autoclose-memory	1	app-lanes/prompts/dossiq-autoclose-memory.md	LANE=doss
 iafc-iq-main-green	0	app-lanes/prompts/iafc-iq-main-green.md	LANE=iafc-iq-main-green	opus
 iafc-or-main-green	0	app-lanes/prompts/iafc-or-main-green.md	LANE=iafc-or-main-green	opus
 launchpad-flaky-specs-1222	1	app-lanes/prompts/launchpad-flaky-specs-1222.md	LANE=launchpad-flaky-specs-1222	any
+iafc-wp1a-followups	0	app-lanes/prompts/iafc-wp1a-followups.md	LANE=iafc-wp1a-followups	opus
