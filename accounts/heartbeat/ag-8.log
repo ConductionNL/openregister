@@ -46,3 +46,5 @@
 2026-12-22T14:12:19Z ag-8 end coordinator ratchet note handled, health unchanged
 2026-12-22T14:56:55Z ag-8 end or-phpmd-size size: 405->405 (scan only, unclaimed list in app-state)
 - 2026-12-22T14:56:55Z ag-8 run-end 46m reason:other: or-phpmd-size scan used the rest of the hour (git fetch of full history stalled 10 min, full phpmd run 32 min); unclaimed class list in app-state for the next run lanes:coordinator(ratchet note handled),or-phpmd-size(scan)
+2026-12-22T15:10:28Z ag-8 start
+2026-12-22T15:14:00Z ag-8 end integriq-github-app-connection-1220 still waiting on Ruben (5.1)
