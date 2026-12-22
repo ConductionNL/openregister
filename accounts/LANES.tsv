@@ -577,3 +577,4 @@ iafc-synced-notes	0	app-lanes/prompts/iafc-synced-notes.md	LANE=iafc-synced-note
 dossiq-autoclose-memory	1	app-lanes/prompts/dossiq-autoclose-memory.md	LANE=dossiq-autoclose-memory	opus
 iafc-iq-main-green	0	app-lanes/prompts/iafc-iq-main-green.md	LANE=iafc-iq-main-green	opus
 iafc-or-main-green	0	app-lanes/prompts/iafc-or-main-green.md	LANE=iafc-or-main-green	opus
+launchpad-flaky-specs-1222	1	app-lanes/prompts/launchpad-flaky-specs-1222.md	LANE=launchpad-flaky-specs-1222	any

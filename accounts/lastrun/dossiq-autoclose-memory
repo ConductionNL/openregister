@@ -1,1 +1,1 @@
-2026-12-22T05:45:32Z ag-8 dossiq#10232 DRAFT (feature/fix-autoclose-memory): opt-in case types read first, no case query when none opts in; 162 BackgroundJob tests OK. Open: step 3 time budget, step 5 other jobs, verify OR slug search honours _limit + array caseType filter
+2026-12-22T05:48:51Z cb-7 dossiq#10232 READY: opt-in pre-check + budgeted batch sweep with resume cursor; survey of other jobs in PR body
