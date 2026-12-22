@@ -6410,6 +6410,12 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/FederatedShareReach[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/FederatedObjectChanges[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FederatedObjectCreates[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FederatedShareLookup[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/FederatedShareVisibility[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FederationControllerServices[.]php$'

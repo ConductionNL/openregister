@@ -6277,6 +6277,9 @@ Service/PropertyRevealRecorder.php,,Service,,,,,Core
 Db/MagicMapper/MagicRowHydrator.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableNames.php,,Db,,,,,Core
 Controller/Support/FederatedShareReach.php,,Controller,,,,,Integrations
+Controller/Support/FederatedObjectChanges.php,,Controller,,,,,Integrations
+Controller/Support/FederatedObjectCreates.php,,Controller,,,,,Integrations
+Controller/Support/FederatedShareLookup.php,,Controller,,,,,Integrations
 Controller/Support/FederatedShareVisibility.php,,Controller,,,,,Integrations
 Db/MagicMapper/MagicBulkRowPreparer.php,,Db,,,,,Core
 Db/MagicMapper/MagicPacketSizing.php,,Db,,,,,Core
