@@ -34,10 +34,8 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
 use OCA\OpenRegister\Service\BulkJob\BulkJobActionCall;
 use OCA\OpenRegister\Service\BulkJob\BulkJobRequest;
-use OCA\OpenRegister\Service\BulkJob\BulkJobSelection;
 use OCA\OpenRegister\Service\BulkJob\BulkJobService;
 use InvalidArgumentException;
-use Throwable;
 
 /**
  * Starts the bulk job for a large selection.
@@ -100,29 +98,10 @@ class ObjectActionBulk implements ObjectActionBulkInterface {
 		return $this->jobs->createFromRequest(
 			request: new BulkJobRequest(
 				call: $call,
-				selection: new BulkJobSelection(
-					criteria: ['ids' => $selection->ids],
-					registerId: $this->registerId(register: $selection->register),
-					schemaId: $selection->schema->getId()
-				),
+				selection: (new ObjectActionBulkSelection(registers: $this->registers))->of(selection: $selection),
 				actorUid: $actorUid,
 				justification: null
 			)
 		);
 	}//end create()
-
-	/**
-	 * The register's id, or null when the name resolves to none.
-	 *
-	 * @param string $register The register's id or slug.
-	 *
-	 * @return int|null The id.
-	 */
-	private function registerId(string $register): ?int {
-		try {
-			return $this->registers->find($register, _multitenancy: false, _rbac: false)->getId();
-		} catch (Throwable) {
-			return null;
-		}
-	}//end registerId()
 }//end class
