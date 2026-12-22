@@ -37,3 +37,4 @@
 2026-12-22T18:45:51Z ag-4 end app-portaliq green:yes sig:1 unit
 - 2026-12-22T18:45:51Z ag-4 run-end 30m reason:other: one small SIG unit done, then a tool refusal on the bookkeeping call slowed the close-out lanes:app-portaliq
 2026-12-22T19:42:42Z ag-4 start
+- 2026-12-22T19:54:29Z ag-4 run-end 25m reason:other: two units done on one PR; app-dossiq was saturated so swapped to keepiq lanes:app-keepiq
