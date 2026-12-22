@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Service\SchemaImport;
  * The mapped schema produced by a dialect importer.
  *
  * @spec openspec/specs/schema-import/spec.md
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
  */
 final class ImportedSchema implements ImportedSchemaInterface {
 	/**
@@ -69,12 +70,18 @@ final class ImportedSchema implements ImportedSchemaInterface {
 	 * @param ImportedSchemaDefinition $definition The property definitions and JSON-LD block.
 	 * @param array<string, mixed> $importSource The `configuration.importSource` provenance block.
 	 * @param array<int, string> $unknownRequested Requested property names not present on the source type.
+	 * @param array<int, array{path: string, message: string}> $warnings What the mapping changed or dropped, with the property path.
+	 * @param array<int, array<string, mixed>> $references Object references found: property, ref, resolvedUrl, title, suggested, boundTo.
+	 * @param array<string, string> $license The provider's licence: spdx, name, url, attribution.
 	 */
 	public function __construct(
 		ImportedSchemaHeading $heading,
 		ImportedSchemaDefinition $definition,
 		public readonly array $importSource,
 		public readonly array $unknownRequested = [],
+		public readonly array $warnings = [],
+		public readonly array $references = [],
+		public readonly array $license = [],
 	) {
 		$this->title       = $heading->title;
 		$this->description = $heading->description;

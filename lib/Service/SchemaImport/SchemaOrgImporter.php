@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\SchemaImport;
 
 use OCA\OpenRegister\Exception\SchemaImportException;
+use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 
 /**
  * Imports Schema.org types as register schemas.
@@ -105,19 +106,18 @@ class SchemaOrgImporter implements SchemaDialectImporter {
 	}//end dialect()
 
 	/**
-	 * {@inheritDoc}
+	 * The version of the bundled snapshot this importer reads until the live adapter replaces it.
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 *
 	 * @return string The snapshot version.
 	 */
-	#[\Override]
 	public function snapshotVersion(): string {
 		return $this->snapshot->version();
 	}//end snapshotVersion()
 
 	/**
-	 * {@inheritDoc}
+	 * Search the bundled snapshot for types.
 	 *
 	 * @param string $query The search term.
 	 *
@@ -125,7 +125,6 @@ class SchemaOrgImporter implements SchemaDialectImporter {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
-	#[\Override]
 	public function discover(string $query): array {
 		$version = $this->snapshot->version();
 		$results = [];
@@ -162,6 +161,7 @@ class SchemaOrgImporter implements SchemaDialectImporter {
 	/**
 	 * {@inheritDoc}
 	 *
+	 * @param SchemaProvider $provider The provider the reference belongs to; its licence travels with the schema.
 	 * @param string $reference The type IRI or bare name.
 	 * @param ImportOptions $options Import options.
 	 *
@@ -170,11 +170,12 @@ class SchemaOrgImporter implements SchemaDialectImporter {
 	 * @throws SchemaImportException When the type is unknown to the snapshot.
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaImportException is built through its named constructor.
 	 */
 	#[\Override]
-	public function import(string $reference, ImportOptions $options): ImportedSchema {
+	public function import(SchemaProvider $provider, string $reference, ImportOptions $options): ImportedSchema {
 		$class = $this->snapshot->findClass($reference);
 		if ($class === null) {
 			throw SchemaImportException::unknownReference($reference, $this->dialect());
@@ -187,9 +188,69 @@ class SchemaOrgImporter implements SchemaDialectImporter {
 			heading: new ImportedSchemaHeading(title: $class['label'], description: $class['comment']),
 			definition: new ImportedSchemaDefinition(properties: $properties, jsonld: self::jsonLd(class: $class, termMap: $termMap)),
 			importSource: $this->importSource(class: $class, properties: $properties),
-			unknownRequested: $unknownRequested
+			unknownRequested: $unknownRequested,
+			license: $provider->license
 		);
 	}//end import()
+
+	/**
+	 * Probe the provider. Until the live adapter lands this importer reads its bundled
+	 * snapshot, so the probe reports the snapshot rather than a network answer.
+	 *
+	 * @param SchemaProvider $provider The provider to probe.
+	 *
+	 * @return ProbeResult Reachable, with the snapshot version.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-001
+	 */
+	#[\Override]
+	public function probe(SchemaProvider $provider): ProbeResult {
+		return new ProbeResult(
+			reachable: true,
+			message: sprintf('%s is read from the snapshot shipped with OpenRegister.', $provider->title),
+			detail: ['upstreamVersion' => $this->snapshot->version()]
+		);
+	}//end probe()
+
+	/**
+	 * Search the snapshot by the query's term, one page at a time.
+	 *
+	 * @param SchemaProvider $provider The provider to browse.
+	 * @param BrowseQuery    $query    The search term and page; the snapshot has no tree, so the path is ignored.
+	 *
+	 * @return BrowseResult The page of candidates.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) BrowseResult::page is the value object's named constructor.
+	 */
+	#[\Override]
+	public function browse(SchemaProvider $provider, BrowseQuery $query): BrowseResult {
+		return BrowseResult::page(
+			candidates: $this->discover(query: $query->query),
+			query: $query,
+			upstreamVersion: $this->upstreamVersion(provider: $provider)
+		);
+	}//end browse()
+
+	/**
+	 * The upstream version: the snapshot's release, read from the provider's document URL.
+	 *
+	 * @param SchemaProvider $provider The provider.
+	 *
+	 * @return UpstreamVersion The snapshot version with the provider's URL.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
+	 */
+	#[\Override]
+	public function upstreamVersion(SchemaProvider $provider): UpstreamVersion {
+		$url = '';
+		if (is_string($provider->config['url'] ?? null) === true) {
+			$url = $provider->config['url'];
+		}
+
+		return new UpstreamVersion(version: $this->snapshot->version(), url: $url);
+	}//end upstreamVersion()
 
 	/**
 	 * The class's properties the import asked for, and the requested names the class lacks.

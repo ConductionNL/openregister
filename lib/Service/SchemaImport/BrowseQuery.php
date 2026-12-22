@@ -1,0 +1,109 @@
+<?php
+
+/**
+ * OpenRegister Schema Import — BrowseQuery value object.
+ *
+ * One browse request against a provider: a search term, a tree node and a page.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category ValueObject
+ * @package  OCA\OpenRegister\Service\SchemaImport
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\SchemaImport;
+
+/**
+ * A browse request: `q` searches, `path` walks a tree, `page` pages.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
+ */
+final class BrowseQuery {
+	/**
+	 * Candidates per page.
+	 *
+	 * @var int
+	 */
+	public const PER_PAGE = 50;
+
+	/**
+	 * The page number, at least 1.
+	 *
+	 * @var int
+	 */
+	public readonly int $page;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param string $query The search term; empty lists the start of the provider.
+	 * @param string $path  The tree node to list; empty is the root.
+	 * @param int    $page  The page number; anything below 1 reads as 1.
+	 */
+	public function __construct(
+		public readonly string $query = '',
+		public readonly string $path = '',
+		int $page = 1,
+	) {
+		$this->page = max(1, $page);
+	}//end __construct()
+
+	/**
+	 * Build a query from request parameters `q`, `path` and `page`.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return self The query.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
+	 */
+	public static function fromArray(array $params): self {
+		$page = 1;
+		if (isset($params['page']) === true && is_numeric($params['page']) === true) {
+			$page = (int) $params['page'];
+		}
+
+		return new self(
+			query: trim(self::stringOf(value: ($params['q'] ?? ''))),
+			path: trim(self::stringOf(value: ($params['path'] ?? '')), '/'),
+			page: $page
+		);
+	}//end fromArray()
+
+	/**
+	 * A request value as a string; anything that is not a scalar reads as empty.
+	 *
+	 * @param mixed $value The request value.
+	 *
+	 * @return string The string.
+	 */
+	private static function stringOf(mixed $value): string {
+		if (is_scalar($value) === true) {
+			return (string) $value;
+		}
+
+		return '';
+	}//end stringOf()
+
+	/**
+	 * The offset of the first candidate on this page.
+	 *
+	 * @return int The zero-based offset.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
+	 */
+	public function offset(): int {
+		return (($this->page - 1) * self::PER_PAGE);
+	}//end offset()
+}//end class

@@ -58,12 +58,14 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 *
 	 * @param DialectDetector $detector The dialect detector.
 	 * @param ThreeWayMerge   $merge    The pure three-way merge.
+	 * @param PresetDialectAliases $aliases The deprecated dialect routes, aliased onto the preset providers.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) BundledImporters is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function __construct(
 		private readonly DialectDetector $detector,
 		private readonly ThreeWayMerge $merge,
+		private readonly PresetDialectAliases $aliases = new PresetDialectAliases(),
 	) {
 		foreach (BundledImporters::bundled() as $importer) {
 			$this->register(importer: $importer);
@@ -130,11 +132,11 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 */
 	#[\Override]
 	public function discover(string $dialect, string $query): array {
-		$importer = $this->importerFor(dialect: $dialect);
+		$result = $this->aliases->browse(importer: $this->importerFor(dialect: $dialect), query: $query);
 		return [
 			'dialect' => $dialect,
-			'snapshotVersion' => $importer->snapshotVersion(),
-			'results' => $importer->discover($query),
+			'snapshotVersion' => $result->upstreamVersion->version,
+			'results' => $result->items,
 		];
 	}//end discover()
 
@@ -151,10 +153,11 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 */
 	#[\Override]
 	public function snapshotInfo(string $dialect): array {
-		$importer = $this->importerFor(dialect: $dialect);
+		$version = $this->aliases->upstreamVersion(importer: $this->importerFor(dialect: $dialect));
 		return [
 			'dialect' => $dialect,
-			'snapshotVersion' => $importer->snapshotVersion(),
+			'snapshotVersion' => $version->version,
+			'upstreamVersion' => $version->toArray(),
 		];
 	}//end snapshotInfo()
 
@@ -173,7 +176,7 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 */
 	#[\Override]
 	public function import(string $dialect, string $reference, ImportOptions $options): ImportedSchema {
-		return $this->importerFor(dialect: $dialect)->import($reference, $options);
+		return $this->aliases->import(importer: $this->importerFor(dialect: $dialect), reference: $reference, options: $options);
 	}//end import()
 
 	/**
@@ -188,12 +191,10 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) GgmSnapshot is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	#[\Override]
 	public function importGgmUpload(GgmUpload $upload, ImportOptions $options): ImportedSchema {
-		$importer = new GgmImporter(GgmSnapshot::fromNormalised($upload->normalised), $upload->sourceLabel);
-		return $importer->import($upload->reference, $options);
+		return (new GgmUploadImport(aliases: $this->aliases))->import(upload: $upload, options: $options);
 	}//end importGgmUpload()
 
 	/**
