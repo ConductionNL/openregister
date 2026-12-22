@@ -399,7 +399,11 @@ class MessageDispatchController extends Controller {
 			source: $source,
 			message: (new EmailDispatchMessage(request: $this->request))->outbound(
 				path: $path,
-				body: $this->arrayParam(name: 'body'),
+				parts: [
+					'body' => $this->arrayParam(name: 'body'),
+					'headers' => $this->stringifyHeaders(headers: $this->arrayParam(name: 'headers')),
+				]
+			)
 				headers: $this->stringifyHeaders(headers: $this->arrayParam(name: 'headers'))
 			),
 		);

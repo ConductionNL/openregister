@@ -64,14 +64,13 @@ class EmailDispatchMessage {
 	/**
 	 * An outbound message for a path, body and headers.
 	 *
-	 * @param string              $path    The send path.
-	 * @param array<string,mixed> $body    The vendor-shaped body.
-	 * @param array<string,string> $headers The request headers.
+	 * @param string                         $path  The send path.
+	 * @param array{body: array<mixed>, headers: array<string,string>} $parts The vendor-shaped body and the request headers.
 	 *
 	 * @return OutboundMessage
 	 */
-	public function outbound(string $path, array $body, array $headers): OutboundMessage {
-		return new OutboundMessage(path: $path, body: $body, headers: $headers);
+	public function outbound(string $path, array $parts): OutboundMessage {
+		return new OutboundMessage(path: $path, body: $parts['body'], headers: $parts['headers']);
 	}//end outbound()
 
 	/**
