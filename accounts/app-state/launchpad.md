@@ -466,3 +466,6 @@
 
 ## 2026-12-22T19:01:40Z cc-4 (sonnet) app-launchpad check
 - main 60d5199b no failed check run; no dirty non-draft PR but dependabot. Nothing to do; released.
+
+2026-12-22T19:10:20Z jc-6 (sonnet) app-launchpad check
+- Read state: main 60d5199b green per last checks, remaining coverage items are spec-stale (cb-6). Nothing taken; released.
