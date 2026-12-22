@@ -383,8 +383,8 @@ final class ObjectEventSubscription implements IEventListener {
 	 * slot only, so the default slot and every other priority keep their own
 	 * position in the dispatcher.
 	 *
-	 * @param IEventDispatcher                                                                                                       $dispatcher The live event dispatcher.
-	 * @param array{event: string, priority: int, listener: string, registers: array<int,string>|null, schemas: array<int,string>|null} $entry      Event class name, the slot's dispatcher priority, listener class and raw filters.
+	 * @param IEventDispatcher                                                                          $dispatcher The live event dispatcher.
+	 * @param array{event: string, priority: int, listener: string, registers: ?array, schemas: ?array} $entry      The slot's declaration.
 	 *
 	 * @return void
 	 */
