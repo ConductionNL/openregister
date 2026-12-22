@@ -447,7 +447,10 @@ class ObjectNoteNode implements
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-notes-and-follows/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
-		return $this->noteItems(call: $call, mode: ObjectNotePosting::WRITE);
+		$items = $this->noteItems(call: $call, mode: ObjectNotePosting::WRITE);
+		(new ObjectNoteWriteOutcome())->report(items: $items, context: $call->context);
+
+		return $items;
 	}//end execute()
 
 	/**
