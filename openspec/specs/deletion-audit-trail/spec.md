@@ -291,14 +291,16 @@ Each property modification via SET_NULL or SET_DEFAULT referential integrity MUS
 - **THEN** an AuditTrail entry MUST be created with:
   - `action`: `referential_integrity.set_default`
   - `objectUuid`: UUID of `order-1`
-  - `changed`: containing `property: "assignee"`, `previousValue: "person-1"`, `newValue: "system-user-uuid"`, `triggerObject: "person-1"`, `triggerSchema: "person"`
+  - `changed`: containing `property: "assignee"`, `previousValue: "person-1"`, `defaultValue: "system-user-uuid"`, `triggerObject: "person-1"`, `triggerSchema: "person"`
+- @e2e exclude {an audit row with no screen of its own; asserted by phpunit:Service\Object\ReferentialIntegrityOnDeleteActionsTest::testSetNullAndSetDefaultEachWriteTheirAuditEntry (the set_default row on contract-1 carries property, previousValue, defaultValue, triggerObject and triggerSchema)}
 
 #### Scenario: SET_NULL on array property removes specific UUID
 - **GIVEN** schema `team` with property `members` (array type, `items.$ref: "person"`, `onDelete: SET_NULL`)
 - **AND** team `team-1` has `members: ["person-1", "person-2", "person-3"]`
 - **WHEN** person `person-2` is deleted
 - **THEN** `members` MUST be updated to `["person-1", "person-3"]` (UUID removed from array, not entire property nullified)
-- **AND** the audit entry MUST record `previousValue: ["person-1", "person-2", "person-3"]` and `newValue: ["person-1", "person-3"]`
+- **AND** the audit entry MUST record the removed reference: `previousValue: "person-2"` and `newValue: null`
+- @e2e exclude {a reference rewrite and its audit row with no screen of their own; asserted by phpunit:Service\Object\ReferentialIntegrityOnDeleteActionsTest::testSetNullOnAnArrayPropertyRemovesOnlyTheDeletedUuid}
 
 ### Requirement: RESTRICT blocks MUST create AuditTrail entries and return structured errors
 
