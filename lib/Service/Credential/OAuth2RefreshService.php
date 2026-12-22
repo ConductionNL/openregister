@@ -42,9 +42,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
-use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Refreshes and rotates OAuth2 token sets on behalf of the broker.
@@ -52,17 +50,14 @@ use Throwable;
  * The token request itself, and the classification of its failures, live in
  * {@see OAuth2RefreshExchange}; this class owns the lock, the custody write and
  * the relink bookkeeping around it.
- *
- * @SuppressWarnings(PHPMD.StaticAccess) One static call, to a named constructor:
- * {@see OAuth2TokenSet} decodes a stored document and has no instance to call.
  */
 class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	/**
-	 * Spends the refresh token and stores the rotated set.
+	 * The stored-set reader and the token rotation.
 	 *
-	 * @var OAuth2TokenRotation
+	 * @var OAuth2RefreshParts
 	 */
-	private readonly OAuth2TokenRotation $rotation;
+	private readonly OAuth2RefreshParts $parts;
 
 	/**
 	 * How far ahead of an access token's expiry a refresh becomes due, in seconds.
@@ -87,13 +82,6 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	public const SWEEP_WINDOW_SECONDS = 172800;
 
 	/**
-	 * Statuses that are terminal for a brokered call.
-	 *
-	 * @var array<int, string>
-	 */
-	public const BLOCKING_STATUSES = ['relink_needed', 'disabled'];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param OAuth2RefreshStores $stores The token-set store and the credential object store.
@@ -109,12 +97,7 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 		private readonly OAuth2RefreshSteps $steps,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->rotation = new OAuth2TokenRotation(
-			stores: $stores,
-			lock: $lock,
-			exchange: $steps->exchange,
-			mirror: OAuth2CredentialMirror::from(stores: $stores, steps: $steps, logger: $logger)
-		);
+		$this->parts = new OAuth2RefreshParts(stores: $stores, lock: $lock, steps: $steps, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -125,8 +108,6 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	 *
 	 * @return string The access token to inject.
 	 *
-	 * @throws CredentialRelinkRequiredException When the credential is blocked or its grant is gone.
-	 * @throws CredentialAccessDeniedException When no usable token set is stored.
 	 * @throws CredentialUpstreamException When the token endpoint could not be reached or refused transiently.
 	 *
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-brokered-call-refreshes-an-expiring-token-set-before-it-is-used
@@ -142,13 +123,12 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	 *
 	 * @return string The access token to inject.
 	 *
-	 * @throws CredentialRelinkRequiredException When the credential is blocked or its grant is gone.
 	 * @throws CredentialUpstreamException When the provider cannot be reached.
 	 */
 	private function validAccessToken(OAuth2RefreshTarget $target): string {
-		$this->assertNotBlocked(credential: $target->credential, credentialId: $target->credentialId);
+		$this->parts->stored->assertNotBlocked(credential: $target->credential, credentialId: $target->credentialId);
 
-		$set = $this->storedSet(credentialId: $target->credentialId, scope: $target->scope);
+		$set = $this->parts->stored->read(credentialId: $target->credentialId, scope: $target->scope);
 		if ($set->needsRefresh(marginSeconds: self::REFRESH_MARGIN_SECONDS) === false) {
 			return $set->getAccessToken();
 		}
@@ -157,7 +137,7 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 			return $this->afterContention(target: $target);
 		}
 
-		return $this->rotation->rotateLocked(target: $target, current: $set)->getAccessToken();
+		return $this->parts->rotation->rotateLocked(target: $target, current: $set)->getAccessToken();
 	}//end accessTokenFor()
 
 	/**
@@ -189,12 +169,11 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	 *
 	 * @return boolean True when a rotation happened.
 	 *
-	 * @throws CredentialRelinkRequiredException When the credential is blocked or its grant is gone.
 	 */
 	private function sweep(OAuth2RefreshTarget $target): bool {
-		$this->assertNotBlocked(credential: $target->credential, credentialId: $target->credentialId);
+		$this->parts->stored->assertNotBlocked(credential: $target->credential, credentialId: $target->credentialId);
 
-		$set = $this->storedSet(credentialId: $target->credentialId, scope: $target->scope);
+		$set = $this->parts->stored->read(credentialId: $target->credentialId, scope: $target->scope);
 		if ($set->needsRefresh(marginSeconds: self::SWEEP_WINDOW_SECONDS) === false) {
 			return false;
 		}
@@ -205,7 +184,7 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 			return false;
 		}
 
-		$this->rotation->rotateLocked(target: $target, current: $set);
+		$this->parts->rotation->rotateLocked(target: $target, current: $set);
 
 		return true;
 	}//end sweepCredential()
@@ -218,26 +197,10 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	 *
 	 * @return OAuth2TokenSet The decoded set.
 	 *
-	 * @throws CredentialAccessDeniedException When nothing is stored, or the stored document is not a token set.
-	 *
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-an-oauth2-token-set-is-stored-as-one-opaque-secret-in-the-custody-leaf
 	 */
 	public function storedSet(string $credentialId, string $scope): OAuth2TokenSet {
-		$stored = $this->stores->credentialStore->get($credentialId, $scope);
-		if ($stored === null || $stored === '') {
-			throw new CredentialAccessDeniedException(message: 'no token set stored for credential');
-		}
-
-		try {
-			return OAuth2TokenSet::fromStoredJson(stored: $stored);
-		} catch (InvalidArgumentException $malformed) {
-			// The message names the decode failure and never quotes the value, which
-			// is why it is safe to pass on: OAuth2TokenSet is written to guarantee that.
-			throw new CredentialAccessDeniedException(
-				message: 'stored token set is unusable: ' . $malformed->getMessage(),
-				previous: $malformed
-			);
-		}
+		return $this->parts->stored->read(credentialId: $credentialId, scope: $scope);
 	}//end storedSet()
 
 	/**
@@ -260,48 +223,21 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-refresh-runs-under-a-per-credential-lock-and-rotates-atomically
 	 */
 	public function persist(TokenSetAddress $address, OAuth2TokenSet $set): void {
-		$this->rotation->persist(address: $address, set: $set);
+		$this->parts->rotation->persist(address: $address, set: $set);
 	}//end persist()
 
 	/**
-	 * Refuse a credential whose status already says it cannot be used.
+	 * Wait for the refresh that holds the lock, then use its result or refresh once more.
 	 *
-	 * @param array<string, mixed> $credential The credential object's serialised data.
-	 * @param string $credentialId The credential UUID.
+	 * @param OAuth2RefreshTarget $target The credential being read.
 	 *
-	 * @return void
+	 * @return string The access token.
 	 *
-	 * @throws CredentialRelinkRequiredException When the credential is `relink_needed` or `disabled`.
-	 *
-	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-an-invalid-grant-moves-the-credential-to-relink-needed-and-fails-closed
-	 */
-	private function assertNotBlocked(array $credential, string $credentialId): void {
-		$status = (string)($credential['status'] ?? 'active');
-		if (in_array($status, self::BLOCKING_STATUSES, true) === true) {
-			throw new CredentialRelinkRequiredException(
-				message: 'credential ' . $credentialId . ' is ' . $status . ' and must be re-authorised'
-			);
-		}
-	}//end assertNotBlocked()
-
-	/**
-	 * Finish a refresh another rotation was holding the lock for.
-	 *
-	 * Somebody else is rotating this credential. Wait for them, then read what they
-	 * stored rather than starting a second exchange; after a successful rotation
-	 * the re-read is outside the margin and there is nothing left to do.
-	 *
-	 * @param OAuth2RefreshTarget $target The credential being refreshed.
-	 *
-	 * @return string The access token to inject.
-	 *
-	 * @throws CredentialUpstreamException When the lock is still held and the token is still expiring.
-	 *
-	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-refresh-runs-under-a-per-credential-lock-and-rotates-atomically
+	 * @throws CredentialUpstreamException When the lock is still held and the token still expiring.
 	 */
 	private function afterContention(OAuth2RefreshTarget $target): string {
 		$this->lock->waitForRelease($target->credentialId);
-		$set = $this->storedSet(credentialId: $target->credentialId, scope: $target->scope);
+		$set = $this->parts->stored->read(credentialId: $target->credentialId, scope: $target->scope);
 		if ($set->needsRefresh(marginSeconds: self::REFRESH_MARGIN_SECONDS) === false) {
 			return $set->getAccessToken();
 		}
@@ -310,7 +246,7 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 			throw new CredentialUpstreamException(message: 'refresh lock is held and the token is still expiring');
 		}
 
-		return $this->rotation->rotateLocked(target: $target, current: $set)->getAccessToken();
+		return $this->parts->rotation->rotateLocked(target: $target, current: $set)->getAccessToken();
 	}//end afterContention()
 
 	/**
