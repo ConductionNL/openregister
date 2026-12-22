@@ -115,3 +115,4 @@
 - 2026-12-22T10:53:56Z cb-7 run-end 35m reason:other: ~45 min reached after two lanes; another lane would not fit the run lanes:mail-to-ticket-links-1222,iafc-or-hygiene
 - 2026-12-22T10:54:50Z cb-7 run-end 36m reason:other: two lanes done (pipelinq#5488, openregister#16691); free lanes left are board/stack lanes (portal-boards-*, portal-signed-in-load) needing a local NC render that cannot finish in the ~8 min left; the 10:53 run-end line above undercounted lanes:mail-to-ticket-links-1222,iafc-or-hygiene
 2026-12-22T11:19:19Z cb-7 start
+2026-12-22T11:54:30Z cb-7 end portal-boards-conduction-1220 stackiq#2939 workspace-demo#365 pipelinq#5490 portaliq#4911 READY
