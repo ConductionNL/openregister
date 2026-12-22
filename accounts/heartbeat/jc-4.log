@@ -150,3 +150,4 @@
 2026-12-22T20:45:27Z jc-4 start
 2026-12-22T20:49:16Z jc-4 end app-decidiq green:env-only-red scenarios:- perf:0 sig:9 units
 - 2026-12-22T20:49:16Z jc-4 run-end 6m reason:other: clock in sandbox read only ~6 min but context heavy; 3 batches pushed, lane released lanes:app-decidiq
+2026-12-22T21:45:37Z jc-4 start
