@@ -2061,6 +2061,7 @@ components:
       - ".*/lib/Controller/Support/PortalTaskDomain[.]php"
       - ".*/lib/Controller/Support/PortalTaskPlatform[.]php"
       - ".*/lib/Controller/Support/RuleReplayRequest[.]php"
+      - ".*/lib/Controller/Support/RuleRequestParams[.]php"
       - ".*/lib/Controller/Support/RulesControllerServices[.]php"
       - ".*/lib/Controller/Support/RulesDomain[.]php"
       - ".*/lib/Controller/Support/RulesMappers[.]php"

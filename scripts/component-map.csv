@@ -3904,6 +3904,7 @@ Controller/Support/ObjectTask.php,12,Controller,Work,Work/Controller/Support/Obj
 Controller/Support/OrganisationScopeFilter.php,18,Controller,Flows,Flows/Controller/Support/OrganisationScopeFilter.php,0,,Processes
 Controller/Support/PartyObjectAccess.php,69,Controller,Work,Work/Controller/Support/PartyObjectAccess.php,0,,Processes
 Controller/Support/RuleReplayRequest.php,12,Controller,Flows,Flows/Controller/Support/RuleReplayRequest.php,0,,Processes
+Controller/Support/RuleRequestParams.php,12,Controller,Flows,Flows/Controller/Support/RuleRequestParams.php,0,,Processes
 Controller/Support/SchemaRule.php,11,Controller,Flows,Flows/Controller/Support/SchemaRule.php,0,,Processes
 Controller/Support/SyncWatermark.php,38,Controller,Service,Service/Controller/Support/SyncWatermark.php,0,,Core
 Controller/Support/TaskCompletionCommand.php,12,Controller,Work,Work/Controller/Support/TaskCompletionCommand.php,0,,Processes

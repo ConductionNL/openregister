@@ -4108,6 +4108,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/RuleReplayRequest[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/RuleRequestParams[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/RulesControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RulesDomain[.]php$'
