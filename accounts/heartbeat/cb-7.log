@@ -164,3 +164,5 @@
 2026-12-22T22:24:25Z cb-7 start or-phpmd-coupling
 2026-12-22T22:24:41Z cb-7 lost race or-phpmd-coupling to cc-7
 2026-12-22T22:25:04Z cb-7 start portal-boards-conduction-1220
+2026-12-22T22:38:57Z cb-7 end portal-boards-conduction-1220 stack recipe + Hoort bij gap recorded, no PR
+- 2026-12-22T22:38:57Z cb-7 run-end 20m reason:other: ~45m reached; lane 1 done in 6m (nextcloud-vue#3650 ready), lost or-phpmd-coupling race to cc-7, portal lane stack built and gap recorded, too little run left for a rendered PR lanes:iafc-or-hygiene,portal-boards-conduction-1220
