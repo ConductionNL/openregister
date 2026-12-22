@@ -551,3 +551,6 @@
 
 ## 2026-12-22T22:57:19Z ag-6 (sonnet) app-learniq short check
 - No CONFLICTING non-draft PR (3559/3521/3393 and dependabot PRs blocked on checks); main 4b19662 has no failing check-run. Goals 1 and 4 done. No code pushed; coverage and perf still need the stack recipe (exam-schedule, competency, grading, report-card, pupil-dossier scenarios; #3560 refstack measurement).
+
+## 2026-12-22T22:58:11Z cc-3 (sonnet) app-learniq short check
+- Unit gap scan: classes with no test mentioning their name are DTOs/contract interfaces (CohortContactHours, EdciCredentialSource, TimetableFeedOwner, LearningRecordWalk) covered via their consumers; no unit work left. Coverage still needs the stack recipe (exam-schedule, competency, grading, report-card, pupil-dossier). No code pushed.
