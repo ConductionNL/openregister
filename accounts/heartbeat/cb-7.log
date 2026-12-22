@@ -141,3 +141,5 @@
 2026-12-22T17:21:26Z cb-7 openregister#16752 twig+phpseclib advisory lock bump (from jc-2 14:42Z queue NOTE)
 2026-12-22T17:42:29Z cb-7 end jira-data-completeness-1220 #16492 conflict resolved
 2026-12-22T17:44:03Z cb-7 end iafc-or-hygiene recon: runtime finding is in-pass wait, QUESTION for run id
+2026-12-22T17:51:48Z cb-7 end or-phpmd-coupling CouplingBetweenObjects: no new class; 6 conflicting PRs merged up with main
+- 2026-12-22T17:51:48Z cb-7 run-end 33m reason:other: by the sandbox clock 33m, but the run included ~20m of waits (composer install, a stuck state pull); stopping after six PR merges, #16491 (19-file conflict) left for or-phpmd-size lanes:conduction-boards-gap-1217,twig-phpseclib,jira-data-completeness-1220,iafc-or-hygiene,or-phpmd-coupling
