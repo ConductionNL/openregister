@@ -150,6 +150,41 @@ final class ObjectFollowNodeTest extends TestCase {
 		$this->assertSame([['anna', ['objectUuid' => 'case-1', 'register' => '7', 'schema' => '9', 'notify' => null]]], $this->stored);
 	}
 
+	/**
+	 * A dry run decides every follow like a run, writes none, and marks each item with its `_write`.
+	 */
+	public function testADryRunDecidesEveryFollowAndWritesNone(): void {
+		$this->following['bob|case-1'] = null;
+		$items = array_map(
+			static fn (array $r): array => FlowItems::item(json: $r),
+			[['case' => 'case-1', 'watcher' => 'anna'], ['case' => 'case-1', 'watcher' => 'bob'], ['case' => 'case-1', 'watcher' => 'ghost']]
+		);
+		$node = $this->node();
+
+		$out = array_map(static fn (array $i): array => $i[FlowItems::JSON], $node->simulate(new FlowNodeCall(items: $items, config: self::CONFIG + ['notify' => true], context: ['runAs' => 'sync-bot'])));
+
+		$this->assertSame([], $this->stored);
+		$this->assertSame(['followed', 'present', 'refused'], array_column(array_column($out, '_follow'), 'outcome'));
+		$this->assertSame([
+			['outcome' => 'created', 'uuid' => null, 'error' => null],
+			['outcome' => 'unchanged', 'uuid' => null, 'error' => null],
+			['outcome' => 'skipped', 'uuid' => null, 'error' => 'not an enabled user account'],
+		], array_column($out, '_write'));
+
+		// The same node writes again on a real run after the dry run.
+		$node->execute(new FlowNodeCall(items: [$items[0]], config: self::CONFIG, context: ['runAs' => 'sync-bot']));
+		$this->assertCount(1, $this->stored);
+	}
+
+	/**
+	 * A dry run keeps the run's own refusals: an object the run may not change still fails the step.
+	 */
+	public function testADryRunStillRefusesAnObjectTheRunMayNotChange(): void {
+		$this->mayUpdate = false;
+		$this->expectException(RuntimeException::class);
+		$this->node()->simulate(new FlowNodeCall(items: [FlowItems::item(json: ['case' => 'case-1', 'watcher' => 'anna'])], config: self::CONFIG, context: ['runAs' => 'sync-bot']));
+	}
+
 	public function testANotifySwitchIsAppliedToAnExistingFollow(): void {
 		$this->following['bob|case-1'] = null;
 
