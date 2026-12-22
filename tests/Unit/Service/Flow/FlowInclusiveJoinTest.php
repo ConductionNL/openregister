@@ -70,16 +70,17 @@ class FlowInclusiveJoinTest extends TestCase {
 	 * long branch is still running.
 	 *
 	 * @param string $meetType The type of the meeting node.
+	 * @param array  $meetKeys Further keys of the meeting node.
 	 *
 	 * @return array The flow.
 	 */
-	private static function splitFlow(string $meetType): array {
+	private static function splitFlow(string $meetType, array $meetKeys = []): array {
 		return [
 			'id' => 'split',
 			'nodes' => [
 				['id' => 'trigger', 'type' => 'passthrough'],
 				['id' => 'short', 'type' => 'stamp:short'],
-				['id' => 'meet', 'type' => $meetType],
+				['id' => 'meet', 'type' => $meetType] + $meetKeys,
 				['id' => 'tail', 'type' => 'sink'],
 				['id' => 'long1', 'type' => 'pass'],
 				['id' => 'long2', 'type' => 'pass'],
@@ -175,10 +176,21 @@ class FlowInclusiveJoinTest extends TestCase {
 		return $out;
 	}
 
-	public function testAnOrMergeRunsTheTailOncePerBranch(): void {
-		[$recorder] = $this->runFlow(self::splitFlow('pass'), ['n' => 1]);
+	public function testAPerArrivalMergeRunsTheTailOncePerBranch(): void {
+		[$recorder] = $this->runFlow(self::splitFlow('pass', ['merge' => 'each']), ['n' => 1]);
 
-		$this->assertSame([['short'], ['long']], self::stampsPerFiring($recorder, 'tail'), 'the control: an OR-merge hands the tail each branch apart');
+		$this->assertSame([['short'], ['long']], self::stampsPerFiring($recorder, 'tail'), 'the control: merge "each" hands the tail each branch apart');
+	}
+
+	/**
+	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 */
+	public function testAnOrdinaryMergeWaitsLikeAJoinAndRunsTheTailOnce(): void {
+		[$recorder, $result] = $this->runFlow(self::splitFlow('pass'), ['n' => 1]);
+
+		$this->assertSame('completed', $result['status']);
+		$this->assertSame([['long', 'short']], self::stampsPerFiring($recorder, 'meet'), 'the merge fires once with both branches');
+		$this->assertSame([['long', 'short']], self::stampsPerFiring($recorder, 'tail'));
 	}
 
 	public function testAJoinWaitsForTheLongerBranchAndRunsTheTailOnce(): void {
