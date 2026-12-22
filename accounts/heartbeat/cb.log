@@ -2059,3 +2059,5 @@
 2026-12-22T09:18:37Z cb-7 start
 2026-12-22T09:37:26Z cb-1 start
 2026-12-22T09:58:20Z cb-4 start
+2026-12-22T09:57:25Z cb-1 end or-phpmd-size-2 size: FileTextController 38->23, ExampleSetStore 41->23 (#16680)
+- 2026-12-22T09:57:25Z cb-1 run-end 28m reason:context-full lanes:or-phpmd-size-2
