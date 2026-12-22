@@ -15,9 +15,10 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapper;
-use OCA\OpenRegister\Db\FlowMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowGraphMaintenanceInterface;
 use OCA\OpenRegister\Repair\PerArrivalMergePin;
 use OCA\OpenRegister\Repair\PinPerArrivalMerges;
+use OCA\OpenRegister\Service\Flow\FlowGraphMaintenance;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
@@ -27,6 +28,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Repair\PinPerArrivalMerges
  * @covers \OCA\OpenRegister\Repair\PerArrivalMergePin
+ * @covers \OCA\OpenRegister\Service\Flow\FlowGraphMaintenance
  */
 class PinPerArrivalMergesTest extends TestCase {
 
@@ -64,13 +66,19 @@ class PinPerArrivalMergesTest extends TestCase {
 	private function step(array $flows, bool $ran, array &$written, array &$flags): PinPerArrivalMerges {
 		$mapper = $this->createMock(FlowMapper::class);
 		$mapper->method('findAllFlows')->willReturn($flows);
+		$byUuid = [];
+		foreach ($flows as $flow) {
+			$byUuid[$flow->getUuid()] = $flow;
+		}
+
+		$mapper->method('findByUuid')->willReturnCallback(fn (string $uuid): Flow => $byUuid[$uuid]);
 		$mapper->method('update')->willReturnCallback(function (Flow $flow) use (&$written): Flow {
 			$written[] = $flow;
 			return $flow;
 		});
 
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(FlowMapperInterface::class)->willReturn($mapper);
+		$container->method('get')->with(FlowGraphMaintenanceInterface::class)->willReturn(new FlowGraphMaintenance($mapper));
 
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('hasKey')->willReturn($ran);
@@ -115,6 +123,32 @@ class PinPerArrivalMergesTest extends TestCase {
 
 		(new PinPerArrivalMerges($container, $config))->run($output);
 	}//end testAnUnreadableStoreLeavesTheFlagUnsetSoTheNextUpgradeRetries()
+
+	public function testAFlowThatCannotBeWrittenIsNamedAndTheOthersArePinned(): void {
+		$flows = $this->createMock(FlowGraphMaintenanceInterface::class);
+		$flows->method('graphs')->willReturn([
+			['uuid' => 'f-1', 'nodes' => self::flow('f-1', true)->getNodes(), 'edges' => self::flow('f-1', true)->getEdges()],
+			['uuid' => 'f-2', 'nodes' => self::flow('f-2', true)->getNodes(), 'edges' => self::flow('f-2', true)->getEdges()],
+		]);
+		$written = [];
+		$flows->method('replaceNodes')->willReturnCallback(function (string $uuid) use (&$written): void {
+			if ($uuid === 'f-1') {
+				throw new RuntimeException('locked');
+			}
+
+			$written[] = $uuid;
+		});
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($flows);
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('hasKey')->willReturn(false);
+		$config->expects($this->once())->method('setValueString');
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('warning')->with($this->stringContains('"f-1"'));
+
+		(new PinPerArrivalMerges($container, $config))->run($output);
+		$this->assertSame(['f-2'], $written);
+	}//end testAFlowThatCannotBeWrittenIsNamedAndTheOthersArePinned()
 
 	public function testOnlyUndeclaredMergesArePinned(): void {
 		$pin   = new PerArrivalMergePin();

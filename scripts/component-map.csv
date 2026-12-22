@@ -207,7 +207,6 @@ Command/DraftsExpiredCommand.php,58,Command,Service,Service/Command/DraftsExpire
 Command/EncryptFieldCommand.php,210,Command,Service,Service/Command/EncryptFieldCommand.php,0,,Core
 Command/ExampleSetAdminBusy.php,,Command,,,,,Configuration
 Command/ExampleSetInstallCommand.php,215,Command,Configuration,Configuration/Command/ExampleSetInstallCommand.php,0,,Configuration
-Command/ExampleSetAdminBusy.php,,Command,,,,,Configuration
 Command/ExampleSetListCommand.php,35,Command,Configuration,Configuration/Command/ExampleSetListCommand.php,0,,Configuration
 Command/ExampleSetRemoveCommand.php,55,Command,Configuration,Configuration/Command/ExampleSetRemoveCommand.php,0,,Configuration
 Command/FederationShareRightsCommand.php,70,Command,Integrations,Integrations/Command/FederationShareRightsCommand.php,0,,Integrations
@@ -252,10 +251,8 @@ Controller/ApiSurfaceController.php,98,Controller,Service,Service/Controller/Api
 Controller/ApplicationsController.php,198,Controller,Configuration,Configuration/Controller/ApplicationsController.php,0,,Configuration
 Controller/ArchivalClassificationController.php,,Controller,,,,,Compliance
 Controller/ArchivalController.php,698,Controller,Compliance,Compliance/Controller/ArchivalController.php,0,,Compliance
-Controller/ArchivalClassificationController.php,,Controller,,,,,Compliance
 Controller/ArchivalHeldBackController.php,,Controller,,,,,Compliance
 Controller/ArchivalOverviewController.php,,Controller,,,,,Compliance
-Controller/ArchivalClassificationController.php,,Controller,,,,,Compliance
 Controller/AuditQueryController.php,109,Controller,Compliance,Compliance/Controller/AuditQueryController.php,0,,Compliance
 Controller/AuditSinkController.php,70,Controller,Compliance,Compliance/Controller/AuditSinkController.php,0,,Compliance
 Controller/AuditReportController.php,,Controller,,,,,Compliance
@@ -1936,7 +1933,11 @@ Search/Controller/ReportsController.php,106,Search,Search,Search/Controller/Repo
 Search/Controller/ReportTemplateController.php,80,Search,Search,Search/Controller/ReportTemplateController.php,0,,Search
 Search/Controller/Support/ReportGenerationFailures.php,30,Search,Search,Search/Controller/Support/ReportGenerationFailures.php,0,,Search
 Search/Controller/SearchController.php,90,Search,Search,Search/Controller/SearchController.php,0,,Search
+Search/Controller/Support/ViewEdits.php,53,Search,Search,Search/Controller/Support/ViewEdits.php,0,,Search
+Search/Controller/Support/ViewPaging.php,30,Search,Search,Search/Controller/Support/ViewPaging.php,0,,Search
 Search/Controller/Support/ViewPatch.php,49,Search,Search,Search/Controller/Support/ViewPatch.php,0,,Search
+Search/Controller/Support/ViewResponses.php,69,Search,Search,Search/Controller/Support/ViewResponses.php,0,,Search
+Search/Controller/Support/ViewWriteChecks.php,67,Search,Search,Search/Controller/Support/ViewWriteChecks.php,0,,Search
 Search/Controller/ViewsController.php,472,Search,Search,Search/Controller/ViewsController.php,0,,Search
 Search/Db/View.php,159,Search,Search,Search/Db/View.php,0,170,Search
 Search/Db/ViewMapper.php,156,Search,Search,Search/Db/ViewMapper.php,0,183,Search
@@ -4447,6 +4448,8 @@ Repair/MagicTableSweepRun.php,,Repair,,,,,Platform
 Repair/MigrateRegisterFlowsRun.php,,Repair,,,,,Platform
 Repair/MigratedFlowOrigins.php,,Repair,,,,,Core
 Repair/OpenSpecialRightsToEveryone.php,,Repair,,,,,Core
+Repair/PerArrivalMergePin.php,,Repair,,,,,Processes
+Repair/PinPerArrivalMerges.php,,Repair,,,,,Processes
 Repair/PerformerField.php,,Repair,,,,,Processes
 Repair/PerformerTyping.php,,Repair,,,,,Processes
 Repair/PhantomFlowPurgeRun.php,,Repair,,,,,Processes
@@ -6268,7 +6271,6 @@ AppHost/Scheduling/IntervalCron.php,,AppHost,,,,,Kernel
 AppHost/Scheduling/ScheduleManifestReader.php,,AppHost,,,,,Integrations
 Service/Delegation/DelegationRequest.php,,Service,,,,,Kernel
 Service/Object/TransitionGate.php,,Service,,,,,Kernel
-Controller/Support/ExampleSetStepRuns.php,,Controller,,,,,Configuration
 Db/MagicMapper/TableQuery.php,,Db,,,,,Core
 Service/PropertyRevealRecorder.php,,Service,,,,,Core
 Db/MagicMapper/MagicRowHydrator.php,,Db,,,,,Core
@@ -6285,7 +6287,15 @@ Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes
 Controller/FlowTransferController.php,,Controller,,,,,Processes
 Listener/MappingUserFunctionsListener.php,,Listener,,,,,Integrations
 Service/MappingUserResolver.php,,Service,,,,,Integrations
-Repair/PinPerArrivalMerges.php,,Repair,,,,,Processes
-Repair/PerArrivalMergePin.php,,Repair,,,,,Processes
 Db/FlowRun/FlowRunSampledJson.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunTerminalPlaceItems.php,,Db,,,,,Processes
+Db/MagicMapper/MagicTombstoneReuse.php,,Db,,,,,Core
+Service/Lifecycle/LifecycleTransientInputs.php,,Service,,,,,Processes
+Event/ObjectNoteChangedEvent.php,,Event,,,,,Kernel
+Files/Service/NoteChangeAnnouncing.php,,Files,,,,,Files
+Files/Service/NoteSourceVersions.php,,Files,,,,,Files
+Files/Service/NoteSyncGuard.php,,Files,,,,,Files
+Files/Service/NoteSyncOrder.php,,Files,,,,,Files
+Files/Service/NoteSyncing.php,,Files,,,,,Files
+Listener/NoteTriggerFiring.php,,Listener,,,,,Processes
+Notifications/Controller/Support/NoteSourceLinking.php,,Notifications,,,,,Notifications
