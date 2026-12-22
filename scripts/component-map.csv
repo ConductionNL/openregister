@@ -1355,9 +1355,6 @@ Files/Service/Integration/AttachTargetFilter.php,75,Files,Files,Files/Service/In
 Files/Service/Integration/TalkChatExporter.php,46,Files,Files,Files/Service/Integration/TalkChatExporter.php,0,,Files
 Files/Service/NoteJournalExporter.php,57,Files,Files,Files/Service/NoteJournalExporter.php,0,,Notifications
 Files/Service/NoteLockService.php,62,Files,Files,Files/Service/NoteLockService.php,0,,Files
-Files/Service/NoteIdSweep.php,81,Files,Files,Files/Service/NoteIdSweep.php,0,,Files
-Files/Service/NoteMetaData.php,129,Files,Files,Files/Service/NoteMetaData.php,0,,Files
-Files/Service/NotePosting.php,136,Files,Files,Files/Service/NotePosting.php,0,,Files
 Files/Service/NoteService.php,248,Files,Files,Files/Service/NoteService.php,2,88,Files
 Files/Service/NoteVersionService.php,124,Files,Files,Files/Service/NoteVersionService.php,0,,Files
 Files/Service/PendingExtractionWalk.php,27,Files,Files,Files/Service/PendingExtractionWalk.php,0,,Files
@@ -2184,7 +2181,6 @@ Service/BookmarkLinkService.php,293,Service,Integrations,Integrations/Service/Bo
 Service/BulkActionRegistry.php,75,Service,Flows,Flows/Service/BulkActionRegistry.php,0,328,Processes
 Service/BulkJob/BulkJobExecutor.php,277,Service,Flows,Flows/Service/BulkJob/BulkJobExecutor.php,0,,Processes
 Service/BulkJob/BulkJobGuards.php,75,Service,Flows,Flows/Service/BulkJob/BulkJobGuards.php,0,,Processes
-Service/BulkJob/BulkJobRules.php,248,Service,Flows,Flows/Service/BulkJob/BulkJobRules.php,0,,Processes
 Service/BulkJob/BulkJobReversal.php,104,Service,Flows,Flows/Service/BulkJob/BulkJobReversal.php,0,,Processes
 Service/BulkJob/BulkJobService.php,290,Service,Flows,Flows/Service/BulkJob/BulkJobService.php,2,,Processes
 Service/BulkJob/BulkJobControlInterface.php,,Service,,,,,Processes
@@ -3703,10 +3699,7 @@ Service/Serializer/RegisterSerializer.php,110,Service,Service,Service/Serializer
 Service/ServiceRegistrar.php,209,Service,Access,Access/Service/ServiceRegistrar.php,0,,Core
 Service/Settings/CacheSettingsHandler.php,414,Service,Configuration,Configuration/Service/Settings/CacheSettingsHandler.php,0,,Configuration
 Service/Settings/ConfigurationSettingsHandler.php,351,Service,Configuration,Configuration/Service/Settings/ConfigurationSettingsHandler.php,0,,Configuration
-Service/Settings/AnonymisationSettingsForm.php,254,Service,Configuration,Configuration/Service/Settings/AnonymisationSettingsForm.php,0,,Configuration
 Service/Settings/FileSettingsHandler.php,144,Service,Configuration,Configuration/Service/Settings/FileSettingsHandler.php,0,148,Configuration
-Service/Settings/OpenAnonymiserPasswordStore.php,81,Service,Configuration,Configuration/Service/Settings/OpenAnonymiserPasswordStore.php,0,,Configuration
-Service/Settings/ReviewDefaultSetting.php,83,Service,Configuration,Configuration/Service/Settings/ReviewDefaultSetting.php,0,,Configuration
 Service/Settings/LlmSettingsHandler.php,93,Service,Configuration,Configuration/Service/Settings/LlmSettingsHandler.php,1,,Configuration
 Service/Settings/ObjectRetentionHandler.php,162,Service,Configuration,Configuration/Service/Settings/ObjectRetentionHandler.php,0,98,Configuration
 Service/Settings/OwnSettingsChangeRecorder.php,122,Service,Configuration,Configuration/Service/Settings/OwnSettingsChangeRecorder.php,0,,Configuration
@@ -3735,7 +3728,6 @@ Service/SharedSchemaDedupeService.php,225,Service,Configuration,Configuration/Se
 Service/Sharing/AccessLinkActs.php,36,Service,Access,Access/Service/Sharing/AccessLinkActs.php,1,,Core
 Service/Sharing/AccessLinkMintGuard.php,85,Service,Access,Access/Service/Sharing/AccessLinkMintGuard.php,0,,Core
 Service/Sharing/AccessLinkService.php,266,Service,Access,Access/Service/Sharing/AccessLinkService.php,1,,Core
-Service/Sharing/AccessLinkTermsValidator.php,263,Service,Access,Access/Service/Sharing/AccessLinkTermsValidator.php,0,,Core
 Service/Sharing/AccessLinkManagementInterface.php,,Service,,,,,Core
 Service/Sharing/AccessLinkReaderInterface.php,,Service,,,,,Core
 Service/Sharing/AccessLinkUsageInterface.php,,Service,,,,,Core
@@ -3827,16 +3819,11 @@ Service/Translation/TranslationCsvCodec.php,90,Service,Configuration,Configurati
 Service/Translation/TranslationProviderInterface.php,7,Service,Configuration,Configuration/Service/Translation/TranslationProviderInterface.php,0,,Configuration
 Service/TranslationProjectionService.php,183,Service,Configuration,Configuration/Service/TranslationProjectionService.php,0,114,Core
 Service/TranslationStatusService.php,143,Service,Configuration,Configuration/Service/TranslationStatusService.php,0,200,Core
-Service/UrnInstanceSlug.php,94,Service,Service,Service/UrnInstanceSlug.php,0,,Core
-Service/UrnMoveTrail.php,118,Service,Service,Service/UrnMoveTrail.php,0,,Core
 Service/UrnService.php,214,Service,Service,Service/UrnService.php,0,106,Core
 Service/UserLinkWriter.php,50,Service,Integrations,Integrations/Service/UserLinkWriter.php,0,,Integrations
 Service/UserMigration/ImportReport.php,20,Service,Service,Service/UserMigration/ImportReport.php,0,,Platform
 Service/UserMigration/ImportTarget.php,43,Service,Service,Service/UserMigration/ImportTarget.php,0,,Platform
-Service/UserMigration/PersonalStateExport.php,226,Service,Service,Service/UserMigration/PersonalStateExport.php,0,,Platform
 Service/UserMigration/PersonalStateMigrator.php,177,Service,Service,Service/UserMigration/PersonalStateMigrator.php,0,,Platform
-Service/UserMigration/PersonalStatePreferenceImport.php,145,Service,Service,Service/UserMigration/PersonalStatePreferenceImport.php,0,,Platform
-Service/UserMigration/PersonalStateWatchImport.php,101,Service,Service,Service/UserMigration/PersonalStateWatchImport.php,0,,Platform
 Service/UserMigration/PersonalStateReader.php,40,Service,Service,Service/UserMigration/PersonalStateReader.php,0,,Platform
 Service/UserMigration/PersonalStateStores.php,47,Service,Service,Service/UserMigration/PersonalStateStores.php,0,,Platform
 Service/UserMigration/PreferenceKey.php,76,Service,Service,Service/UserMigration/PreferenceKey.php,0,,Platform
@@ -6295,7 +6282,6 @@ Service/ContactCardReader.php,,Service,,,,,Integrations
 Service/Flow/FlowEditableFields.php,,Service,,,,,Processes
 Service/Flow/FlowHistorySweep.php,,Service,,,,,Processes
 Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes
-Files/Service/NoteExternalId.php,,Files,,,,,Files
 Controller/FlowTransferController.php,,Controller,,,,,Processes
 Listener/MappingUserFunctionsListener.php,,Listener,,,,,Integrations
 Service/MappingUserResolver.php,,Service,,,,,Integrations

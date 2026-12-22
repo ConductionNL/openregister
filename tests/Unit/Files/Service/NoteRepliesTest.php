@@ -50,9 +50,6 @@ use Psr\Log\LoggerInterface;
  * Replies through NoteService, over an in-memory comments store.
  *
  * @covers \OCA\OpenRegister\Files\Service\NoteService
- * @uses \OCA\OpenRegister\Files\Service\NoteIdSweep
- * @uses \OCA\OpenRegister\Files\Service\NotePosting
- * @uses \OCA\OpenRegister\Files\Service\NoteMetaData
  * @uses   \OCA\OpenRegister\Files\Service\NoteTimeline
  * @covers \OCA\OpenRegister\Files\Service\NoteReplies
  * @covers \OCA\OpenRegister\Exception\InvalidNoteParentException
