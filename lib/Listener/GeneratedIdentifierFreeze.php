@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Service\Schemas\IdentityRewriteScope;
 /**
@@ -60,18 +61,30 @@ final class GeneratedIdentifierFreeze {
 			return;
 		}
 
-		$new = $event->getNewObject();
-		$run = new GeneratedIdentifierFreezeRun();
-		$run->event = $event;
-		$run->before = $old->getObject();
-		$fields = array_keys($this->declarations->forObject(object: $new));
-		$run->after = $new->getObject();
-		$field = $this->changedIdentifier(run: $run, fields: $fields);
+		$run = $this->runOf(event: $event, old: $old);
+		$field = $this->changedIdentifier(run: $run, fields: array_keys($this->declarations->forObject(object: $event->getNewObject())));
 		if ($field !== null) {
 			$this->refuseChange(run: $run, field: $field);
 		}
 
 	}//end apply()
+
+	/**
+	 * The update with its data before and after.
+	 *
+	 * @param ObjectUpdatingEvent $event The update being prepared.
+	 * @param ObjectEntity        $old   The stored object.
+	 *
+	 * @return GeneratedIdentifierFreezeRun The run.
+	 */
+	private function runOf(ObjectUpdatingEvent $event, ObjectEntity $old): GeneratedIdentifierFreezeRun {
+		$run = new GeneratedIdentifierFreezeRun();
+		$run->event = $event;
+		$run->before = $old->getObject();
+		$run->after = $event->getNewObject()->getObject();
+
+		return $run;
+	}//end runOf()
 
 	/**
 	 * The first declared property whose issued value the update changes, or null.
