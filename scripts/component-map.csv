@@ -1507,6 +1507,8 @@ Listener/FormBodyValidationListener.php,239,Listener,Work,Work/Listener/FormBody
 Listener/FormDestinationSchemaListener.php,64,Listener,Work,Work/Listener/FormDestinationSchemaListener.php,0,340,Processes
 Listener/FrozenNodeWriteListener.php,192,Listener,Flows,Flows/Listener/FrozenNodeWriteListener.php,0,,Processes
 Listener/FrozenObjectDeleteGuardListener.php,73,Listener,Flows,Flows/Listener/FrozenObjectDeleteGuardListener.php,0,,Processes
+Listener/GeneratedIdentifierDeclarations.php,137,Listener,Service,Service/Listener/GeneratedIdentifierDeclarations.php,0,,Core
+Listener/GeneratedIdentifierFreeze.php,141,Listener,Service,Service/Listener/GeneratedIdentifierFreeze.php,0,,Core
 Listener/GeneratedIdentifierListener.php,191,Listener,Service,Service/Listener/GeneratedIdentifierListener.php,0,125,Core
 Listener/GrantableRightsInvalidationListener.php,29,Listener,Access,Access/Listener/GrantableRightsInvalidationListener.php,0,450,Core
 Listener/HandoffLifecycleListener.php,62,Listener,Flows,Flows/Listener/HandoffLifecycleListener.php,0,,Processes
