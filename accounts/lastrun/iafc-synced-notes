@@ -1,1 +1,1 @@
-2026-12-22T03:56:21Z cb-8 openregister#16643 +3 commits: task 8 (admin sourceLink via note API) and 4b (object.noteEdited/noteDeleted outbound events, ignoreWritesFrom-safe); open: 4c soft delete + LWW, 6b, 2b dossiq/NC panel
+2026-12-22T04:32:48Z ag-7 #16643: 4c-i LWW, ratchet fixes, 6b-i note step dry run (READY queued); open 6b-ii, 4c-ii, 2b
