@@ -5186,20 +5186,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			throw $refusal;
 		}
 
-		$qb = $this->db->getQueryBuilder();
-		$qb->insert($tableName);
-
-		foreach ($data as $column => $value) {
-			// Convert empty strings to NULL to prevent PostgreSQL JSON/JSONB column errors.
-			// PostgreSQL rejects empty strings for JSON columns with "invalid input syntax for type json".
-			if ($value === '') {
-				$value = null;
-			}
-
-			$qb->setValue($column, $qb->createNamedParameter($value));
-		}
-
-		$qb->executeStatement();
+		$this->insertQuery(tableName: $tableName, data: $data)->executeStatement();
 
 		// Read the generated key from the INSERT itself rather than by selecting
 		// the row back: `_id` is the sole database-generated column on these
@@ -5216,6 +5203,30 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $insertedId;
 	}//end insertObjectInRegisterSchemaTable()
+
+	/**
+	 * Build the INSERT for one row, turning empty strings into NULL.
+	 *
+	 * @param string $tableName The table name
+	 * @param array  $data      The column values to insert
+	 *
+	 * @return IQueryBuilder The prepared insert.
+	 */
+	private function insertQuery(string $tableName, array $data): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->insert($tableName);
+
+		foreach ($data as $column => $value) {
+			// Empty strings become NULL: PostgreSQL rejects them for JSON/JSONB columns ("invalid input syntax for type json").
+			if ($value === '') {
+				$value = null;
+			}
+
+			$qb->setValue($column, $qb->createNamedParameter($value));
+		}
+
+		return $qb;
+	}//end insertQuery()
 
 	/**
 	 * Update a stored object, as a compare-and-swap when the save moves it out of draft.
@@ -7509,9 +7520,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return null;
 		}
 
-		$hit = clone $template;
-		$hit->tableName = $located['table'];
-		$hit->id        = (int)$located['id'];
+		$hit = $this->hitForLocated(template: $template, located: $located);
 		$row = $this->fetchMagicRowById(hit: $hit);
 		if ($row === null) {
 			// Gone between locate and fetch (concurrent hard delete), or the
@@ -7519,11 +7528,38 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return null;
 		}
 
-		$hit->row        = $row;
-		$hit->registerId = $chunk[$located['table']]['registerId'];
-		$hit->schemaId   = $chunk[$located['table']]['schemaId'];
-		return $this->resolveCrossTableHit(hit: $hit);
+		return $this->resolveCrossTableHit(hit: $this->hitWithRow(hit: $hit, found: ($chunk[$located['table']] + ['row' => $row])));
 	}//end findInMagicTableChunk()
+
+	/**
+	 * Copy the lookup template and point it at the located table row.
+	 *
+	 * @param MagicCrossTableHit $template The identifier and flags of the lookup
+	 * @param array              $located  The located table name and row id
+	 *
+	 * @return MagicCrossTableHit The copy, aimed at the located row.
+	 */
+	private function hitForLocated(MagicCrossTableHit $template, array $located): MagicCrossTableHit {
+		$hit = clone $template;
+		$hit->tableName = $located['table'];
+		$hit->id        = (int)$located['id'];
+		return $hit;
+	}//end hitForLocated()
+
+	/**
+	 * Attach the fetched row and its owning register and schema ids to a hit.
+	 *
+	 * @param MagicCrossTableHit $hit   The hit to complete
+	 * @param array              $found The row plus the registerId and schemaId owning the table
+	 *
+	 * @return MagicCrossTableHit The completed hit.
+	 */
+	private function hitWithRow(MagicCrossTableHit $hit, array $found): MagicCrossTableHit {
+		$hit->row        = $found['row'];
+		$hit->registerId = $found['registerId'];
+		$hit->schemaId   = $found['schemaId'];
+		return $hit;
+	}//end hitWithRow()
 
 	/**
 	 * Turn a located row into the lookup's answer: load its register and
@@ -8115,17 +8151,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$parameterCount = (4 * count($branches));
 		for ($position = 1; $position <= $parameterCount; $position++) {
-			$value = $probe->otherParam();
-			$type = IQueryBuilder::PARAM_STR;
-			if ($position % 4 === 1) {
-				$value = $probe->idParam;
-				$type = IQueryBuilder::PARAM_INT;
-			}
-
-			if ($position % 4 === 2) {
-				$value = $probe->identifier;
-			}
-
+			[$value, $type] = $this->probeBinding(probe: $probe, position: $position);
 			$stmt->bindValue($position, $value, $type);
 		}
 
@@ -8135,6 +8161,29 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $row;
 	}//end runIdentifierUnion()
+
+	/**
+	 * The value and PDO type bound at one position of the identifier union.
+	 *
+	 * @param MagicIdentifierProbe $probe    What to look for.
+	 * @param int                  $position The 1-based placeholder position.
+	 *
+	 * @return array{0: mixed, 1: int} The value and its parameter type.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function probeBinding(MagicIdentifierProbe $probe, int $position): array {
+		$slot = ($position % 4);
+		if ($slot === 1) {
+			return [$probe->idParam, IQueryBuilder::PARAM_INT];
+		}
+
+		if ($slot === 2) {
+			return [$probe->identifier, IQueryBuilder::PARAM_STR];
+		}
+
+		return [$probe->otherParam(), IQueryBuilder::PARAM_STR];
+	}//end probeBinding()
 
 	/**
 	 * Locate an identifier by probing each magic table separately (chunk fallback).
@@ -12171,27 +12220,36 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function findLinkedTo(Schema $schema, LinkedEntityRef $link): array {
-		$columnName = $link->columnName;
-		$entityId   = $link->entityId;
-
 		$tableName = $this->getTableName(schema: $schema);
 		if ($tableName === null) {
 			return [];
 		}
 
-		$fullTableName = $this->getFullTableName(tableName: $tableName);
+		return $this->linkedToInTable(fullTableName: $this->getFullTableName(tableName: $tableName), link: $link);
+	}//end findLinkedTo()
 
+	/**
+	 * Run the linked-entity query on one table; a failing query yields no objects.
+	 *
+	 * @param string          $fullTableName The prefixed table name.
+	 * @param LinkedEntityRef $link          The column holding the link and the linked entity id.
+	 *
+	 * @return array<int, \OCA\OpenRegister\Db\ObjectEntity> The linked objects.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function linkedToInTable(string $fullTableName, LinkedEntityRef $link): array {
 		try {
-			$sql = $this->relationSql()->linkedTo(fullTableName: $fullTableName, columnName: $columnName);
-			return $this->objectsOfStatement(sql: $sql, params: [$entityId]);
+			$sql = $this->relationSql()->linkedTo(fullTableName: $fullTableName, columnName: $link->columnName);
+			return $this->objectsOfStatement(sql: $sql, params: [$link->entityId]);
 		} catch (Exception $e) {
 			$this->logger->debug(
 				'[MagicMapper] findByLinkedEntity query failed',
-				['table' => $fullTableName, 'column' => $columnName, 'entityId' => $entityId, 'error' => $e->getMessage()]
+				['table' => $fullTableName, 'column' => $link->columnName, 'entityId' => $link->entityId, 'error' => $e->getMessage()]
 			);
 			return [];
 		}
-	}//end findLinkedTo()
+	}//end linkedToInTable()
 
 	/**
 	 * Get the magic table name for a schema.
