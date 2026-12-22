@@ -138,3 +138,4 @@
 - 2026-12-22T19:36:46Z or-phpmd-coupling-2 (pool jc-2) WITHDRAWN openregister#16491 superseded by 93d2b1ed42 (diverged 967 files from main; merge conflicts in 9 files incl. CredentialController/EmlParser/SearchTrailMapper whose splits main already holds; its splits ship via newer or-phpmd PRs). #16595 merged with main (3 generated-list conflicts, deptrac areas regenerated, stray composer-local files removed), now blocked-not-dirty.
 - 2026-12-22T19:50:12Z cov-shillinq-n-z (pool jc-2) READY shillinq#4129
 - 2026-12-22T20:11:27Z app-thematiq (pool jc-5) QUESTION a push of feature/cov-thematiq-jc5-1222 + PR into feature/test-coverage was refused by auto mode; patch at accounts/app-state/thematiq-jc5-1222.patch, apply and open the PR
+- 2026-12-22T19:57:35Z app-dossiq (pool ag-6) NOTE push of feature/cov-dossiq-ag6-1222 and PR creation were refused by auto mode; change is small and described in accounts/app-state/dossiq.md, not pushed
