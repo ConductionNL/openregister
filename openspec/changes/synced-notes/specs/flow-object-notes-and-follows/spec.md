@@ -100,3 +100,40 @@ carrying the source id is `present`. Without a match, `adopt: true` writes the n
 - GIVEN a note linked to `c-2`, and a note written here
 - WHEN a sync for `c-1` targets either
 - THEN it is refused with 409 and nothing is saved
+
+### Requirement: An administrator links a note to its source through the note API (REQ-SYN-008)
+
+An update of a note (`PUT .../notes/{noteId}`) whose payload carries `sourceLink` SHALL only link that note to its source: the link's `externalId`, `system`, `url`, `version` and `metadata` are written into the note's metadata through `NoteWriterInterface::linkNote`, and its text, author and visibility stay as they are. Only a Nextcloud administrator SHALL do this; any other caller SHALL be refused with 403 and the note left unchanged, because the source link is what a sync trusts when it rewrites a note. A `sourceLink` without an `externalId` SHALL be refused with 400.
+
+#### Scenario: an administrator links an imported note to its source
+- GIVEN a note an earlier import wrote without a source id
+- WHEN an administrator updates it with `sourceLink` `{system: "tracker", externalId: "c-1"}`
+- THEN the note carries `c-1` as its source id and its text is unchanged
+- @e2e exclude admin-only API field without UI; covered by PHPUnit (NoteSourceLinkingTest)
+
+#### Scenario: a plain user cannot link a note
+- GIVEN a signed-in user who is no administrator
+- WHEN they update a note with a `sourceLink`
+- THEN it is refused with 403 and the note is not linked
+- @e2e exclude admin-only API field without UI; covered by PHPUnit (NoteSourceLinkingTest)
+
+### Requirement: A note edited or deleted here starts the flows that sync it outward (REQ-SYN-009)
+
+After a note's edit is stored (through the note API or a sync rewrite) and after a note is deleted, `NoteService` SHALL dispatch `ObjectNoteChangedEvent` with the object, the note id, the change (`edited` or `deleted`) and the note's visibility. A refused change (a locked note, a sync that changes nothing) SHALL dispatch nothing. The flow trigger listener SHALL fire `object.noteEdited` or `object.noteDeleted` against the note's object, with `noteId` and `visibility` plus `writtenByRun`/`writtenByFlow` when a flow run made the change, so a trigger that lists the syncing flow in `ignoreWritesFrom` does not start on the sync's own write and no loop forms. Both ids are in the event catalog and are valid `trigger-object` events.
+
+#### Scenario: an edit made here starts the outward flow
+- GIVEN a published flow triggered by `object.noteEdited` with `ignoreWritesFrom: [inbound-sync]`
+- WHEN a user edits a synced note
+- THEN the flow starts with the note's id and visibility in its context
+
+#### Scenario: the sync's own rewrite does not loop back
+- GIVEN the same flow
+- WHEN the `inbound-sync` flow's run rewrites the note's text from its source
+- THEN `object.noteEdited` fires with `writtenByFlow: inbound-sync` and the outward flow does not start
+- @e2e exclude flow engine trigger without UI of its own; covered by PHPUnit (FlowTriggerOriginTest, NoteServiceNoteChangedEventTest)
+
+#### Scenario: a deleted note is announced once it is gone
+- GIVEN a note that is not locked
+- WHEN it is deleted
+- THEN `object.noteDeleted` fires after the delete; a locked note is neither deleted nor announced
+- @e2e exclude flow engine trigger without UI of its own; covered by PHPUnit (NoteServiceNoteChangedEventTest)

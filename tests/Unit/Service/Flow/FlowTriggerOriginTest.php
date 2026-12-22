@@ -17,6 +17,7 @@ use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
+use OCA\OpenRegister\Event\ObjectNoteChangedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
 use OCA\OpenRegister\Listener\FlowTriggerListener;
@@ -199,6 +200,35 @@ final class FlowTriggerOriginTest extends TestCase {
 				FlowFiringOrigin::FLOW => self::INBOUND,
 			],
 		]], $fired);
+	}
+
+	public function testAnEditedAndADeletedNoteFireTheirTriggersWithTheWritingFlow(): void {
+		$fired = [];
+		$listener = $this->listener($fired, $this->origin(noteObject: self::object()));
+
+		$listener->handle(new ObjectNoteChangedEvent('obj-1', '12', ObjectNoteChangedEvent::EDITED, 'internal'));
+		$listener->handle(new ObjectNoteChangedEvent('obj-1', '12', ObjectNoteChangedEvent::DELETED, 'internal'));
+
+		$context = ['noteId' => '12', 'visibility' => 'internal', FlowFiringOrigin::RUN => 'run-1', FlowFiringOrigin::FLOW => self::INBOUND];
+		$subject = ['uuid' => 'obj-1', 'register' => 'zaken', 'schema' => 'zaak'];
+		$this->assertSame([
+			['event' => 'object.noteEdited', 'subject' => $subject, 'context' => $context],
+			['event' => 'object.noteDeleted', 'subject' => $subject, 'context' => $context],
+		], $fired);
+	}
+
+	public function testASyncsOwnNoteEditDoesNotStartTheOutwardFlow(): void {
+		$graph = self::graph(self::config('object.noteEdited', ['ignoreWritesFrom' => [self::INBOUND]]));
+		$filter = new FlowTriggerFilter();
+
+		$this->assertFalse($filter->accepts($graph, 'object.noteEdited', [FlowFiringOrigin::FLOW => self::INBOUND]));
+		$this->assertTrue($filter->accepts($graph, 'object.noteEdited', []));
+	}
+
+	public function testANoteChangeTriggerIsValid(): void {
+		$this->node()->validateConfig(self::config('object.noteEdited', ['ignoreWritesFrom' => [self::INBOUND]]));
+		$this->node()->validateConfig(self::config('object.noteDeleted'));
+		$this->addToAssertionCount(2);
 	}
 
 	public function testANoteOnAnObjectThatCannotBeFoundFiresNothing(): void {

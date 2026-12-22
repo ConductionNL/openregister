@@ -11,10 +11,15 @@
 - [ ] 4. Inbound `sync` mode (update on newer version, soft delete); outbound note events with
       `writtenByRun`/`writtenByFlow` for `ignoreWritesFrom`; last-writer-wins with the
       conflict in metadata.
+  - [x] 4a. Inbound text sync (`syncNote`, step key `sync`).
+  - [x] 4b. Outbound events: `ObjectNoteChangedEvent` → triggers `object.noteEdited` /
+        `object.noteDeleted` with the writing run and flow.
+  - [ ] 4c. Inbound soft delete when the source deletes; last-writer-wins on version with the
+        conflict in metadata.
 - [x] 5. Visibility map from source visibility to note visibility and audience.
 - [x] 6. `adopt: true|only` with normalised-text and prefix matching; outcomes adopted /
       unmatched / ambiguous / present (already linked); `NoteWriterInterface::linkNote`.
 - [ ] 6b. Adopt also sets the actor of an adopted note; `IFlowWriteSimulation` dry run that
       reports the adopt counts without writing (after WP1a merges).
-- [ ] 8. Set the source link through the note API (`NoteEditing::update`) for administrators;
-      the service method `linkNote` exists.
+- [x] 8. Set the source link through the note API (`NoteEditing::update`) for administrators:
+      a payload with `sourceLink` links the note (`NoteSourceLinking`, `NoteAdministrators`).

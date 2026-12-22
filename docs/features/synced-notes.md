@@ -18,3 +18,18 @@ copy keep where it came from.
 
 Each item leaves the step with `_note: {outcome, noteId}`; the outcome is `created`, `present`,
 `adopted`, `ambiguous`, `unmatched`, `updated` or `failed`.
+
+## Changes made here
+
+A note edited or deleted in Nextcloud starts the flows that carry the change back to its source.
+Pick the trigger `object.noteEdited` or `object.noteDeleted` on the object's register and schema.
+The flow gets `noteId` and `visibility`. A sync rewrite fires `object.noteEdited` too, with the
+writing run and flow (`writtenByRun`, `writtenByFlow`): list the inbound flow in the trigger's
+`ignoreWritesFrom`, so the outward flow does not send the source its own text back.
+
+## Linking a note by hand
+
+An administrator can link an existing note to its source through the note API, without changing
+its text or author: `PUT /api/objects/{register}/{schema}/{id}/notes/{noteId}` with
+`{"sourceLink": {"system": "tracker", "externalId": "c-1", "url": "...", "version": "..."}}`.
+A user who is no administrator is refused (403); a link without `externalId` is refused (400).

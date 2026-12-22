@@ -245,6 +245,7 @@
   "lib/Event/ObjectLeavingEvent.php",
   "lib/Event/ObjectLockedEvent.php",
   "lib/Event/ObjectNoteAddedEvent.php",
+  "lib/Event/ObjectNoteChangedEvent.php",
   "lib/Event/ObjectReadStatePropertiesEvent.php",
   "lib/Event/ObjectRevertedEvent.php",
   "lib/Event/ObjectTransitionedEvent.php",
@@ -1311,10 +1312,10 @@
   "Core": 17777,
   "Files": 264,
   "Integrations": 2065,
-  "Kernel": 14165,
+  "Kernel": 14194,
   "Notifications": 888,
   "Platform": 0,
-  "Processes": 683,
+  "Processes": 685,
   "Search": 346
  },
  "kernel_files": [
@@ -1504,6 +1505,7 @@
   "lib/Event/ObjectDeletingEvent.php",
   "lib/Event/ObjectLockedEvent.php",
   "lib/Event/ObjectNoteAddedEvent.php",
+  "lib/Event/ObjectNoteChangedEvent.php",
   "lib/Event/ObjectReadStatePropertiesEvent.php",
   "lib/Event/ObjectRevertedEvent.php",
   "lib/Event/ObjectTransitionedEvent.php",
@@ -2111,7 +2113,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16910,
- "total_loc": 584131,
+ "kernel_loc": 16939,
+ "total_loc": 584379,
  "violation_degree": 0.0019
 }

@@ -44,6 +44,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectLockedEvent;
 use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
+use OCA\OpenRegister\Event\ObjectNoteChangedEvent;
 use OCA\OpenRegister\Event\ObjectRevertedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUnlockedEvent;
@@ -60,7 +61,7 @@ use OCP\IUserSession;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Each object and note event it maps to a trigger is a class it names.
  *
- * @template-implements IEventListener<ObjectCreatedEvent|ObjectUpdatedEvent|ObjectDeletedEvent|ObjectLockedEvent|ObjectUnlockedEvent|ObjectRevertedEvent|ObjectTransitionedEvent|CaseItemTransitionedEvent|ObjectNoteAddedEvent>
+ * @template-implements IEventListener<ObjectCreatedEvent|ObjectUpdatedEvent|ObjectDeletedEvent|ObjectLockedEvent|ObjectUnlockedEvent|ObjectRevertedEvent|ObjectTransitionedEvent|CaseItemTransitionedEvent|ObjectNoteAddedEvent|ObjectNoteChangedEvent>
  */
 class FlowTriggerListener implements IEventListener {
 	/**
@@ -127,6 +128,11 @@ class FlowTriggerListener implements IEventListener {
 			return;
 		}
 
+		if ($event instanceof ObjectNoteChangedEvent) {
+			$this->fireNoteChangeTrigger(event: $event);
+			return;
+		}
+
 		$eventId = $this->eventIdFor(event: $event);
 		if ($eventId === null) {
 			return;
@@ -180,11 +186,6 @@ class FlowTriggerListener implements IEventListener {
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-trigger-origin/spec.md
 	 */
 	private function fireNoteTrigger(ObjectNoteAddedEvent $event): void {
-		$object = $this->origin?->noteObject(uuid: $event->getObjectUuid());
-		if ($object === null) {
-			return;
-		}
-
 		$context = [
 			'noteId' => $event->getNoteId(),
 			'actorType' => $event->getActorType(),
@@ -192,13 +193,54 @@ class FlowTriggerListener implements IEventListener {
 			'visibility' => $event->getVisibility(),
 		];
 
+		$this->fireOnNoteObject(uuid: $event->getObjectUuid(), trigger: new NoteTriggerFiring(event: 'object.noteAdded', context: $context));
+	}//end fireNoteTrigger()
+
+	/**
+	 * Fire `object.noteEdited` or `object.noteDeleted` against the object the note hangs on.
+	 *
+	 * The context carries the writing run and flow, so a sync's own rewrite is
+	 * skipped by a trigger that lists that flow in `ignoreWritesFrom`.
+	 *
+	 * @param ObjectNoteChangedEvent $event The note event.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-note-edited-or-deleted-here-starts-the-flows-that-sync-it-outward-req-syn-009
+	 */
+	private function fireNoteChangeTrigger(ObjectNoteChangedEvent $event): void {
+		$eventId = 'object.noteEdited';
+		if ($event->getChange() === ObjectNoteChangedEvent::DELETED) {
+			$eventId = 'object.noteDeleted';
+		}
+
+		$context = ['noteId' => $event->getNoteId(), 'visibility' => $event->getVisibility()];
+		$this->fireOnNoteObject(uuid: $event->getObjectUuid(), trigger: new NoteTriggerFiring(event: $eventId, context: $context));
+	}//end fireNoteChangeTrigger()
+
+	/**
+	 * Fire a note trigger against the object the note hangs on; nothing when it cannot be found.
+	 *
+	 * @param string            $uuid    The object uuid.
+	 * @param NoteTriggerFiring $trigger The trigger id and its note context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-note-edited-or-deleted-here-starts-the-flows-that-sync-it-outward-req-syn-009
+	 */
+	private function fireOnNoteObject(string $uuid, NoteTriggerFiring $trigger): void {
+		$object = $this->origin?->noteObject(uuid: $uuid);
+		if ($object === null) {
+			return;
+		}
+
 		$this->triggers->fire(
-			event: 'object.noteAdded',
+			event: $trigger->event,
 			subject: $this->slugSubject(uuid: (string)$object->getUuid(), register: (string)$object->getRegister(), schema: (string)$object->getSchema()),
 			user: $this->callerUid(),
-			context: $context + $this->writeOrigin()
+			context: $trigger->context + $this->writeOrigin()
 		);
-	}//end fireNoteTrigger()
+	}//end fireOnNoteObject()
 
 	/**
 	 * The flow run writing the change, as firing context; empty outside a run.

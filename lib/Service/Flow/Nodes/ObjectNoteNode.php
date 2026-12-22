@@ -453,15 +453,31 @@ class ObjectNoteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 		}
 
 		$this->requireUpdateOnce(uuid: $note['uuid'], step: $step);
-		$note['dedupe'] = (string)($step->call->config['dedupe'] ?? 'none');
-		$note['adopt']  = (new ObjectNoteSyncConfig(l10n: $this->l10n))->adoptMode(config: $step->call->config);
-		$note['sync']   = (($step->call->config['sync'] ?? false) === true);
+		$note = $this->withStepModes(note: $note, config: $step->call->config);
 		try {
 			return $step->posting->post(note: $note, author: fn (): NoteAuthor => $this->authorOf(json: $json, step: $step));
 		} catch (RuntimeException $failure) {
 			return $step->failed(failure: $failure);
 		}
 	}//end itemNote()
+
+	/**
+	 * The note with the step's `dedupe`, `adopt` and `sync` modes.
+	 *
+	 * @param array $note   The note.
+	 * @param array $config The step configuration.
+	 *
+	 * @return array The note with its modes.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-brings-a-synced-notes-text-in-line-with-its-source-req-syn-007
+	 */
+	private function withStepModes(array $note, array $config): array {
+		$note['dedupe'] = (string)($config['dedupe'] ?? 'none');
+		$note['adopt']  = (new ObjectNoteSyncConfig(l10n: $this->l10n))->adoptMode(config: $config);
+		$note['sync']   = (($config['sync'] ?? false) === true);
+
+		return $note;
+	}//end withStepModes()
 
 	/**
 	 * Refuse, once per object, an object the run identity may not update.

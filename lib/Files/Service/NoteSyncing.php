@@ -50,6 +50,7 @@ trait NoteSyncing {
 		$changed = (new NoteSyncGuard(locks: $this->lockService, versions: $this->versions))->rewrite(comment: $comment, draft: $draft);
 		if ($changed === true) {
 			$this->commentsManager->save($comment);
+			$this->announceEdit(comment: $comment);
 		}
 
 		return ['synced' => $changed] + $this->commentToArray(comment: $comment);
