@@ -176,3 +176,4 @@
 - 2026-12-22T22:54:19Z cb-7 run-end 35m reason:other: run time reached (this replaces the three earlier run-end lines of this run, which were written early); iafc-or-hygiene finished to nextcloud-vue#3650 (ready), lost or-phpmd-coupling race to cc-7, portal-boards signed-in render stack working with its recipe recorded, no portal PR lanes:iafc-or-hygiene,portal-boards-conduction-1220
 - 2026-12-22T22:54:30Z cb-7 run-end 36m reason:context-full (correcting the line above: 36m used, not 45; context is filling after the stack debugging, so the run stops here with everything pushed) lanes:iafc-or-hygiene,portal-boards-conduction-1220
 2026-12-22T23:19:38Z cb-7 start
+- 2026-12-22T23:52:59Z cb-7 end portal-boards-conduction-1220 READY pipelinq#5518 workspace-demo#368 portaliq#4949
