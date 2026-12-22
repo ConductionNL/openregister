@@ -95,3 +95,7 @@
 2026-12-22T13:04:27Z cb-5 start
 2026-12-22T13:08:24Z cb-5 end app-openregister green:no (phpmd backlog, 1 more class cleared) scenarios:n/a perf:0 sig:1 units
 2026-12-22T14:05:12Z cb-5 start
+2026-12-22T14:53:39Z cb-5 end or-phpmd-size-2 TooManyMethods: MergeService 80->0 (#16733 draft)
+- 2026-12-22T14:53:39Z cb-5 run-end 48m reason:other: Architecture test run of #16733 still going after 25 min, session time spent lanes:or-phpmd-size-2
+2026-12-22T15:05:56Z cb-5 start
+2026-12-22T15:06:50Z cb-5 end app-dossiq no conflicts, stack-bound
