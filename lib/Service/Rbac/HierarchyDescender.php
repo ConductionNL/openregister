@@ -80,7 +80,7 @@ class HierarchyDescender {
 	 *
 	 * @var HierarchyTableReader
 	 */
-	private readonly HierarchyTableReader $tableReader;
+	private ?HierarchyTableReader $tableReader = null;
 
 	/**
 	 * Constructor.
@@ -96,8 +96,20 @@ class HierarchyDescender {
 		private readonly RegisterMapperInterface $registerMapper,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->tableReader = new HierarchyTableReader(db: $this->db, logger: $this->logger);
 	}//end __construct()
+
+	/**
+	 * The reader of children and of the table catalogue, built on first use.
+	 *
+	 * @return HierarchyTableReader The reader.
+	 */
+	private function tableReader(): HierarchyTableReader {
+		if ($this->tableReader === null) {
+			$this->tableReader = new HierarchyTableReader(db: $this->db, logger: $this->logger);
+		}
+
+		return $this->tableReader;
+	}//end tableReader()
 
 	/**
 	 * Every (table, parent column) pair a hierarchy is declared over.
@@ -202,7 +214,7 @@ class HierarchyDescender {
 			// being asked to say, and says it from the storage rather than
 			// from bookkeeping beside it.
 		$table = self::tableNameOf(register: $register, schemaId: $declaration['schemaId']);
-		if ($this->tableReader->tableHasColumn(table: $table, column: $declaration['parentColumn']) === false) {
+		if ($this->tableReader()->tableHasColumn(table: $table, column: $declaration['parentColumn']) === false) {
 			$this->warnMissingParentColumn(register: $register, declaration: $declaration);
 			return null;
 		}
@@ -274,7 +286,7 @@ class HierarchyDescender {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function childrenOf(HierarchyLevel $level, array $parentUuids): array {
-		return $this->tableReader->childrenOf(level: $level, parentUuids: $parentUuids);
+		return $this->tableReader()->childrenOf(level: $level, parentUuids: $parentUuids);
 	}//end childrenOf()
 
 	/**
@@ -446,7 +458,7 @@ class HierarchyDescender {
 	 */
 	public function forget(): void {
 		$this->memoised = null;
-		$this->tableReader->forgetColumns();
+		$this->tableReader()->forgetColumns();
 	}//end forget()
 
 	/**
