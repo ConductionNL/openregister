@@ -2005,3 +2005,4 @@
 2026-12-22T03:18:48Z cb-4 end app-pipelinq green:main PHPUnit via #5478, promo gate-66 fixed scenarios:n/a perf:0 sig:0
 - 2026-12-22T03:18:48Z cb-4 run-end 20m reason:other: session budget kept short after repeated stall prompts; goal 1 done for pipelinq lanes:app-pipelinq
 2026-12-22T03:20:25Z cb-7 start
+2026-12-22T03:25:51Z cb-8 start
