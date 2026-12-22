@@ -174,6 +174,10 @@ final class ObjectNotePosting {
 	/**
 	 * With `adopt`, link the one un-linked note the comment matches instead of writing a new one.
 	 *
+	 * The note is matched on `adoptText` when the step renders one (for a part of a long comment:
+	 * the whole comment), else on its text. An adopted note whose text is not the note's own, such
+	 * as a cut-off copy adopted as part 1, is rewritten to it.
+	 *
 	 * Null when the step does not adopt, or nothing matches and `adopt` is not `only` (the note is
 	 * then written). `ambiguous` leaves two or more matching notes alone; `unmatched` is returned
 	 * only for `adopt: only`, which never writes a note.
@@ -191,7 +195,8 @@ final class ObjectNotePosting {
 			return null;
 		}
 
-		$ids = (new ObjectNoteAdoption())->matches(unlinked: $this->presentOn(uuid: $note['uuid'])['unlinked'], message: $note['message']);
+		$wanted = ($note['adoptText'] ?? $note['message']);
+		$ids    = (new ObjectNoteAdoption())->matches(unlinked: $this->presentOn(uuid: $note['uuid'])['unlinked'], message: $wanted);
 		if (count($ids) === 1) {
 			$this->attributed(note: ['noteId' => $ids[0]] + $note, author: $author);
 			return $this->adopt(note: $note, noteId: $ids[0]);
@@ -224,16 +229,24 @@ final class ObjectNotePosting {
 	/**
 	 * Link one existing note to the comment's source; it counts as present from now on.
 	 *
+	 * A note that reads otherwise than the comment's text (whitespace collapsed), such as a cut-off
+	 * copy adopted as part 1, is rewritten to it through the sync path; a dry run rewrites nothing.
+	 *
 	 * @param array $note   The note, with its source link.
 	 * @param int   $noteId The note to link.
 	 *
 	 * @return array{outcome: string, noteId: int} `adopted` with the note's id.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-adopts-a-cut-off-note-as-the-first-part-of-a-long-comment-req-syn-015
 	 */
 	private function adopt(array $note, int $noteId): array {
 		$source = (($note['source'] ?? null) ?? NoteSource::fromArray(raw: ['externalId' => $note['externalId']]));
 		$this->linked(noteId: $noteId, source: $source);
 		unset($this->present[$note['uuid']]['unlinked'][$noteId]);
 		$this->present[$note['uuid']]['ids'][$note['externalId']] = $noteId;
+		if ((new ObjectNoteAdoption())->sameReading(one: ($this->present[$note['uuid']]['texts'][$noteId] ?? ''), other: $note['message']) === false) {
+			$this->synced(noteId: $noteId, note: $note);
+		}
 
 		return ['outcome' => 'adopted', 'noteId' => $noteId];
 	}//end adopt()

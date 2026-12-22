@@ -38,6 +38,10 @@
 - [x] 5. Visibility map from source visibility to note visibility and audience.
 - [x] 6. `adopt: true|only` with normalised-text and prefix matching; outcomes adopted /
       unmatched / ambiguous / present (already linked); `NoteWriterInterface::linkNote`.
+- [x] 6c. Adopt a note an earlier import cut at about 1,000 characters as part 1 of a long
+      comment: step key `adoptText` (the whole comment), a trailing `...`/`…`/`[...]` ignored, the
+      adopted note rewritten to part 1's text through `syncNote`; a dry run reports `adopted`
+      (REQ-SYN-015).
 - [x] 6b. Adopt also sets the actor of an adopted note; `IFlowWriteSimulation` dry run that
       reports the adopt counts without writing (after WP1a merges).
   - [x] 6b-i. Dry run: `ObjectNoteNode::simulate` decides every outcome with a non-writing
