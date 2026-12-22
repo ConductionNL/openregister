@@ -6409,3 +6409,8 @@ Service/SchemaImport/Check/ReimportAnswer.php,31,Service,Service,Service/Service
 Controller/Support/SchemaImportUpdateServices.php,12,Controller,Service,Service/Controller/Support/SchemaImportUpdateServices.php,0,,Core
 Service/Flow/FlowLogItemCap.php,,Service,,,,,Processes
 Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
+Service/SchemaImport/Fetch/CredentialHeaders.php,55,Service,Service,Service/Service/SchemaImport/Fetch/CredentialHeaders.php,0,,Core
+Service/SchemaImport/Fetch/FetchRequest.php,17,Service,Service,Service/Service/SchemaImport/Fetch/FetchRequest.php,0,,Core
+Service/SchemaImport/Fetch/GuardedFetchTransport.php,24,Service,Service,Service/Service/SchemaImport/Fetch/GuardedFetchTransport.php,0,,Core
+Service/SchemaImport/Fetch/RedirectFollower.php,31,Service,Service,Service/Service/SchemaImport/Fetch/RedirectFollower.php,0,,Core
+Service/SchemaImport/Fetch/RedirectLocation.php,23,Service,Service,Service/Service/SchemaImport/Fetch/RedirectLocation.php,0,,Core
