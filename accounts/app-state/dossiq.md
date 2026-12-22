@@ -994,3 +994,9 @@
 - Goal 4: dossiq#10233 (feature/refactor-units-dossiq-1222-cb6b -> feature/refactoring, non-draft): ZgwPaginationHelper::wrapResults 6->5 (window array). 520 Zgw tests green, mutant caught.
 - TIP: composer install hangs; use the composer-local route from WORKER.md (about 2 min).
 - Left: createFederatedShare, DsoStatusChangeNotifier, recordRefusal/attachFile, DI ctors needing class splits.
+
+## 2026-12-22T06:48:42Z ag-3 (sonnet), app-dossiq
+- Goal 4: dossiq#10234 (feature/refactor-units-dossiq-1222-ag3 -> feature/refactoring, non-draft): OpenCatalogiApiClient::attachFile 6->3 (register/schema/mimeType were unused). 461 publication/disclosure/woo tests green, mutant caught.
+- Left: RecordEntryTrail::recordRefusal 6 (needs RecordEntryCommand param; ~6 mock/golden sites), createFederatedShare, DsoStatusChangeNotifier, DI ctors.
+- TIP: composer-local route needs phpstan removed from json AND lock, then it works.
+- 2026-12-22T06:48:42Z ag-3 run-end 33m reason:other: composer setup took ~15m, one unit pushed, next goal needs golden recorder work lanes:app-dossiq
