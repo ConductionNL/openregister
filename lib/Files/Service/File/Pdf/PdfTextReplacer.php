@@ -194,7 +194,7 @@ class PdfTextReplacer {
 	 * Replace the plan's text in a loaded document, measuring its structure tree before and after.
 	 *
 	 * Both counts are taken on this same in-memory document (no second parse,
-	 * REQ-ORTPR-001); see {@see PdfStructureMeasure::around()}.
+	 * REQ-ORTPR-001); see {@see PdfStructureMeasure::before()}.
 	 *
 	 * @param PDFDoc        $doc  The loaded document; mutated in place.
 	 * @param RedactionPlan $plan The plan, longest needle first.
@@ -205,11 +205,10 @@ class PdfTextReplacer {
 	 * @psalm-return   array{0: mixed, 1: array<string, mixed>}
 	 */
 	private function replaceMeasured(PDFDoc $doc, RedactionPlan $plan): array {
-		return $this->structure->around(
-			doc: $doc,
-			rawOption: $plan->preserveStructure,
-			mutate: fn (): array => $this->replaceText(doc: $doc, substitutions: $plan->substitutions)
-		);
+		$before = $this->structure->before(doc: $doc, rawOption: $plan->preserveStructure);
+		$stats  = $this->replaceText(doc: $doc, substitutions: $plan->substitutions);
+
+		return [$this->structure->after(doc: $doc, before: $before), $stats];
 	}//end replaceMeasured()
 
 	/**
