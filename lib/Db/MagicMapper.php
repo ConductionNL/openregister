@@ -2978,18 +2978,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function unionBatchRows(array $query, array $registerSchemaPairs, array $textColumns = []): array {
 		$rows = [];
 		$this->unionRowTotal = null;
-		$first = true;
-		foreach ($this->unionPage(query: $query)->batchSteps() as $step) {
-			$stepRows = $this->runUnionBatch(
-				batch: new MagicUnionBatch(
-					query: $step,
-					registerSchemaPairs: $registerSchemaPairs,
-					textColumns: $textColumns,
-					withTotal: $first,
-					pageKeysOnly: true
-				)
-			);
-			$first = false;
+		foreach ($this->unionPage(query: $query)->batchSteps() as $index => $step) {
+			$stepRows = $this->unionStepRows(step: $step, withTotal: $index === 0, scope: [$registerSchemaPairs, $textColumns]);
 			$rows = array_merge($rows, $stepRows);
 			if (count($stepRows) < (int)($step['_limit'] ?? 0)) {
 				break;
@@ -2998,6 +2988,27 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $rows;
 	}//end unionBatchRows()
+
+	/**
+	 * Runs one batch step of a union search.
+	 *
+	 * @param array $step Batch step query.
+	 * @param bool $withTotal Whether this step also counts the total.
+	 * @param array{0: array, 1: array<string>} $scope Register+schema pairs and text-ordered property columns.
+	 *
+	 * @return array Raw rows of the step.
+	 */
+	private function unionStepRows(array $step, bool $withTotal, array $scope): array {
+		return $this->runUnionBatch(
+			batch: new MagicUnionBatch(
+				query: $step,
+				registerSchemaPairs: $scope[0],
+				textColumns: $scope[1],
+				withTotal: $withTotal,
+				pageKeysOnly: true
+			)
+		);
+	}//end unionStepRows()
 
 	/**
 	 * The running total of a many-batch search after one more batch.
@@ -7365,7 +7376,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		try {
-			$found = $this->probeIndexPasses(index: $index, candidates: $candidates, template: $template, registerIdScope: $registerIdScope);
+			$found = $this->probeIndexPasses(template: $template, scope: [$index, $candidates, $registerIdScope]);
 			return ['answered' => true, 'found' => $found];
 		} catch (\Throwable $e) {
 			$this->logger->warning('[MagicMapper] Object index probe failed, scanning instead: ' . $e->getMessage());
@@ -7376,22 +7387,16 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	/**
 	 * Run each identifier pass through the object index and return the first hit.
 	 *
-	 * @param ObjectIndexMapper                                                  $index           The readable object index.
-	 * @param array<string, array{registerId: int|string, schemaId: int|string}> $candidates      The live tables in scope.
-	 * @param MagicCrossTableHit                                                 $template        The identifier and flags of the lookup.
-	 * @param int|null                                                           $registerIdScope The register to stay inside.
+	 * @param MagicCrossTableHit $template The identifier and flags of the lookup.
+	 * @param array $scope The readable object index, the live tables in scope, and the register id to stay inside.
 	 *
 	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null}|null The hit, or null.
 	 */
-	private function probeIndexPasses(ObjectIndexMapper $index, array $candidates, MagicCrossTableHit $template, ?int $registerIdScope): ?array {
+	private function probeIndexPasses(MagicCrossTableHit $template, array $scope): ?array {
+		[$index, $candidates, $registerIdScope] = $scope;
 		foreach ($this->identifierPasses(identifier: (string)$template->identifier) as $uuidOnly) {
-			$tables = $index->locate(
-				identifier: (string)$template->identifier,
-				includeDeleted: $template->includeDeleted,
-				registerIdScope: $registerIdScope,
-				uuidOnly: $uuidOnly
-			);
-			$found  = $this->firstHitIn(tables: $tables, candidates: $candidates, template: $template, uuidOnly: $uuidOnly);
+			$tables = $index->locate((string)$template->identifier, $template->includeDeleted, $registerIdScope, $uuidOnly);
+			$found  = $this->firstHitIn(tables: $tables, lookup: [$template, $uuidOnly, $candidates]);
 			if ($found !== null) {
 				return $found;
 			}
@@ -7403,14 +7408,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	/**
 	 * Probe the tables the object index named, in order, and return the first hit.
 	 *
-	 * @param array<int|string, mixed>                                           $tables     The tables the index named.
-	 * @param array<string, array{registerId: int|string, schemaId: int|string}> $candidates The live tables in scope.
-	 * @param MagicCrossTableHit                                                 $template   The identifier and flags of the lookup.
-	 * @param bool                                                               $uuidOnly   Whether this pass matches the UUID column only.
+	 * @param array<int|string, mixed> $tables The tables the index named.
+	 * @param array $lookup The lookup template, whether this pass matches the UUID column only, and the live tables in scope.
 	 *
 	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null}|null The hit, or null.
 	 */
-	private function firstHitIn(array $tables, array $candidates, MagicCrossTableHit $template, bool $uuidOnly): ?array {
+	private function firstHitIn(array $tables, array $lookup): ?array {
+		[$template, $uuidOnly, $candidates] = $lookup;
 		foreach ($this->candidatesIn(tables: $tables, candidates: $candidates) as $table => $candidate) {
 			$found = $this->findInMagicTableChunk(chunk: [$table => $candidate], template: $template, uuidOnly: $uuidOnly);
 			if ($found !== null) {
@@ -9250,20 +9254,32 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		if ($_rbac === false && (new OrganisationContext())->multitenancy(requested: $_multitenancy) === false) {
 			return true;
 		}
-
-		try {
-			$schema = $this->schemaMapper->find(id: $table['schemaId'], _rbac: false, _multitenancy: false);
-		} catch (\Exception $e) {
+		$schema = $this->scanSchemaOrNull(table: $table);
+		if ($schema === null) {
 			return false;
 		}
 
-		$this->searchHandler->applyAccessControlToQuery(
-			run: new TableFilterRun(qb: $qb, query: [], table: $this->deletedScanReadTable(schema: $schema, table: $table)),
-			posture: new ReadPosture(rbac: $_rbac, multitenancy: $_multitenancy, multitenancyExplicit: false)
-		);
+		$run = new TableFilterRun(qb: $qb, query: [], table: $this->deletedScanReadTable(schema: $schema, table: $table));
+		$posture = new ReadPosture(rbac: $_rbac, multitenancy: $_multitenancy, multitenancyExplicit: false);
+		$this->searchHandler->applyAccessControlToQuery(run: $run, posture: $posture);
 
 		return true;
 	}//end scopeDeletedScanToCaller()
+
+	/**
+	 * Resolves a scanned table's schema without access checks.
+	 *
+	 * @param array $table The scanned table descriptor.
+	 *
+	 * @return Schema|null Null when the schema cannot be resolved.
+	 */
+	private function scanSchemaOrNull(array $table): ?Schema {
+		try {
+			return $this->schemaMapper->find(id: $table['schemaId'], _rbac: false, _multitenancy: false);
+		} catch (\Exception $e) {
+			return null;
+		}
+	}//end scanSchemaOrNull()
 
 	/**
 	 * The read table a deleted-scan access filter runs against.
@@ -10218,29 +10234,15 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		try {
 			$uuid = $this->saveObjectToRegisterSchemaTable(write: $rowWrite);
 		} catch (ObjectExistsException $e) {
-			$uuid = $this->takenIdentifierOutcome(entity: $entity, write: $write, taken: $e);
+			if ($write['failIfExists'] === true) {
+				throw $e;
+			}
+
+			$uuid = $this->updateTakenIdentifier(entity: $entity, target: $write);
 		}
 
 		return [$uuid, $rowWrite->insertedId];
 	}//end writeClaimingIdentifier()
-
-	/**
-	 * What a taken identifier means for this write: a refusal, or an update of the row that holds it.
-	 *
-	 * @param ObjectEntity         $entity The object being created.
-	 * @param array<string, mixed> $write  The prepared write.
-	 * @param ObjectExistsException $taken  The collision.
-	 *
-	 * @return string The UUID of the updated row.
-	 * @throws ObjectExistsException When the write must fail if the identifier exists.
-	 */
-	private function takenIdentifierOutcome(ObjectEntity $entity, array $write, ObjectExistsException $taken): string {
-		if ($write['failIfExists'] === true) {
-			throw $taken;
-		}
-
-		return $this->updateTakenIdentifier(entity: $entity, target: $write);
-	}//end takenIdentifierOutcome()
 
 	/**
 	 * The row write that fails when the identifier is already taken.
@@ -10362,7 +10364,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			throw $refusal;
 		}
 
-		$updated = $this->updateUnderLiveRowGuard(entity: $entity, target: $target, stored: $stored);
+		$updated = $this->updateUnderLiveRowGuard(entity: $entity, target: ($target + ['stored' => $stored]));
 
 		$this->replacedByLastInsert = ($stored ?? clone $entity);
 		return (string)$updated->getUuid();
@@ -10372,12 +10374,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * Update the row that took the identifier, with the live-row-only guard around the write.
 	 *
 	 * @param ObjectEntity           $entity The object being created.
-	 * @param array<string, mixed>   $target The prepared write.
-	 * @param ObjectEntity|null      $stored The row as stored, if any.
+	 * @param array<string, mixed>   $target The prepared write, with the row as stored (or null) under 'stored'.
 	 *
 	 * @return ObjectEntity The updated object.
 	 */
-	private function updateUnderLiveRowGuard(ObjectEntity $entity, array $target, ?ObjectEntity $stored): ObjectEntity {
+	private function updateUnderLiveRowGuard(ObjectEntity $entity, array $target): ObjectEntity {
 		$uuid         = (string)$entity->getUuid();
 		$outerRefusal = $this->enterLiveRowOnly(uuid: $uuid, refusal: ($target['refusal'] ?? null));
 
@@ -10386,7 +10387,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				entity: $entity,
 				register: $target['register'],
 				schema: $target['schema'],
-				oldEntity: $stored
+				oldEntity: $target['stored']
 			);
 		} finally {
 			$this->enterLiveRowOnly(uuid: $uuid, refusal: $outerRefusal);
@@ -11662,7 +11663,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		$terms = new LockTerms(process: ($terms->process ?? 'MagicMapper claim'), duration: $terms->duration, runUuid: $terms->runUuid);
-		if ($this->tryClaimLock(table: $table, entity: $entity, owner: [$ownerId, $terms]) === false) {
+		if ($this->tryClaimLock(table: $table, claim: [$entity, $ownerId, $terms]) === false) {
 			return false;
 		}
 
@@ -11675,13 +11676,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * Claim the lock row; a lock held by another owner or run counts as not claimed.
 	 *
 	 * @param RegisterSchema           $table  The register and schema.
-	 * @param ObjectEntity             $entity The object to lock.
-	 * @param array{0: string, 1: LockTerms} $owner The owner id and the lock terms.
+	 * @param array{0: ObjectEntity, 1: string, 2: LockTerms} $claim The object to lock, the owner id and the lock terms.
 	 *
 	 * @return bool True when the lock was claimed.
 	 */
-	private function tryClaimLock(RegisterSchema $table, ObjectEntity $entity, array $owner): bool {
-		[$ownerId, $terms] = $owner;
+	private function tryClaimLock(RegisterSchema $table, array $claim): bool {
+		[$entity, $ownerId, $terms] = $claim;
 		try {
 			return $this->claimLockIn(
 				table: $table,
@@ -11717,27 +11717,46 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$claim     = new MagicLockClaim(db: $this->db);
 		$tableName = $this->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema);
 		$uuid      = (string)$entity->getUuid();
-		$previous  = $entity->getLocked();
 
 		for ($attempt = 0; $attempt < 2; $attempt++) {
-			try {
-				$acquire($entity);
-			} catch (Exception $e) {
-				$entity->setLocked($previous);
-				throw $e;
-			}
-
-			if ($claim->swap(tableName: $tableName, uuid: $uuid, previous: $previous, next: (array)$entity->getLocked()) === true) {
+			if ($this->lockAttempt(claim: $claim, entity: $entity, acquire: $acquire, where: [$tableName, $uuid]) === true) {
 				return true;
 			}
-
-			// The row changed since it was read: judge the lock it holds now.
-			$previous = $claim->current(tableName: $tableName, uuid: $uuid);
-			$entity->setLocked($previous);
 		}
 
 		return false;
 	}//end claimLockIn()
+
+	/**
+	 * One try at storing a lock; on a lost race the entity takes the lock the row holds now.
+	 *
+	 * @param MagicLockClaim $claim The claim helper.
+	 * @param ObjectEntity $entity The entity being locked.
+	 * @param callable(ObjectEntity): void $acquire Takes the lock in memory.
+	 * @param array{0: string, 1: string} $where Table name and uuid.
+	 *
+	 * @throws Exception What $acquire throws, with the previous lock restored.
+	 *
+	 * @return bool True when the lock is stored.
+	 */
+	private function lockAttempt(MagicLockClaim $claim, ObjectEntity $entity, callable $acquire, array $where): bool {
+		[$tableName, $uuid] = $where;
+		$previous           = $entity->getLocked();
+		try {
+			$acquire($entity);
+		} catch (Exception $e) {
+			$entity->setLocked($previous);
+			throw $e;
+		}
+
+		if ($claim->swap(tableName: $tableName, uuid: $uuid, previous: $previous, next: (array)$entity->getLocked()) === true) {
+			return true;
+		}
+
+		// The row changed since it was read: judge the lock it holds now.
+		$entity->setLocked($claim->current(tableName: $tableName, uuid: $uuid));
+		return false;
+	}//end lockAttempt()
 
 	/**
 	 * Unlock object in register+schema table.
