@@ -58,3 +58,9 @@ A run whose context sets `debugItems` to a whole number above five MUST keep tha
 - WHEN it is read through `GET /api/flow-runs/{uuid}`
 - THEN `items` and each place in `placeItems` hold the first 50 items
 - AND `itemCount` is 200 and `itemsTruncated` is true
+
+#### Scenario: A flow asks for debug items for every run
+- GIVEN a flow whose `limits` set `debugItems: 50`
+- WHEN a run of it is queued without its own `debugItems`
+- THEN the run's context holds `debugItems: 50`
+- AND a run queued with `debugItems: 7` keeps 7
