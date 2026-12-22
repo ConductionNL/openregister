@@ -176,7 +176,8 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 */
 	#[\Override]
 	public function import(string $dialect, string $reference, ImportOptions $options): ImportedSchema {
-		return $this->aliases->import(importer: $this->importerFor(dialect: $dialect), reference: $reference, options: $options);
+		$importer = $this->importerFor(dialect: $dialect);
+		return $importer->import($this->aliases->reference(importer: $importer, reference: $reference), $options);
 	}//end import()
 
 	/**

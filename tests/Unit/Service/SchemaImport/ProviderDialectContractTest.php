@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\SchemaImport\ProviderImportService;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportService;
+use OCA\OpenRegister\Service\SchemaImport\SourceReference;
 use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
 use OCA\OpenRegister\Service\SchemaImport\UpstreamVersion;
 use PHPUnit\Framework\TestCase;
@@ -43,6 +44,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\SchemaImport\BrowseResult
  * @covers \OCA\OpenRegister\Service\SchemaImport\ProbeResult
  * @covers \OCA\OpenRegister\Service\SchemaImport\UpstreamVersion
+ * @uses \OCA\OpenRegister\Service\SchemaImport\SnapshotDialectImporter
+ * @uses \OCA\OpenRegister\Service\SchemaImport\SourceReference
  * @covers \OCA\OpenRegister\Service\SchemaImport\ImportOptions
  * @covers \OCA\OpenRegister\Service\SchemaImport\SchemaImportService
  * @covers \OCA\OpenRegister\Service\SchemaImport\ProviderImportService
@@ -173,12 +176,12 @@ class ProviderDialectContractTest extends TestCase {
 	}
 
 	public function testAPreviewCarriesTheProvidersLicence(): void {
-		$imported = $this->providers()->preview($this->preset('ggm'), 'ZAAK', new ImportOptions());
+		$imported = $this->providers()->preview(new SourceReference($this->preset('ggm'), 'ZAAK'), new ImportOptions());
 
 		$this->assertSame('EUPL-1.2', $imported->license['spdx']);
 		$this->assertSame([], $imported->warnings);
 		$this->assertSame([], $imported->references);
-		$this->assertSame('CC-BY-SA-3.0', $this->providers()->preview($this->preset('schemaorg'), 'Person', new ImportOptions())->license['spdx']);
+		$this->assertSame('CC-BY-SA-3.0', $this->providers()->preview(new SourceReference($this->preset('schemaorg'), 'Person'), new ImportOptions())->license['spdx']);
 	}
 
 	public function testAProviderWhoseDialectHasNoImporterIsRefusedWith404(): void {

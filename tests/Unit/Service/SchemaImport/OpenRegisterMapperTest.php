@@ -42,6 +42,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\SchemaImport\BrowseQuery
  * @uses \OCA\OpenRegister\Service\SchemaImport\BrowseResult
  * @uses \OCA\OpenRegister\Service\SchemaImport\UpstreamVersion
+ * @uses \OCA\OpenRegister\Service\SchemaImport\SnapshotDialectImporter
+ * @uses \OCA\OpenRegister\Service\SchemaImport\SourceReference
  * @uses \OCA\OpenRegister\Service\SchemaImport\ProbeResult
  *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
@@ -74,6 +76,12 @@ class OpenRegisterMapperTest extends TestCase {
 
 	public function testAUnionOfOnlyNullBecomesAString(): void {
 		$this->assertSame(['type' => 'string'], $this->mapper->guard(['x' => ['type' => ['null']]])->properties['x']);
+	}
+
+	public function testWarningsBelongToOneGuardCall(): void {
+		$this->mapper->guard(['x' => ['type' => ['string', 'null']]]);
+
+		$this->assertSame([], $this->mapper->guard(['y' => ['type' => 'string']])->warnings);
 	}
 
 	public function testAnUnknownFormatIsKeptAsASourceNote(): void {
@@ -121,8 +129,10 @@ class OpenRegisterMapperTest extends TestCase {
 	public function testThePresetPrefixIsProposedAndCanBeChanged(): void {
 		$this->assertSame('ggm-nummeraanduiding', $this->mapper->proposeSlug($this->preset('ggm'), 'Nummeraanduiding'));
 		$this->assertSame('ggm-adresseerbaar-object', $this->mapper->proposeSlug($this->preset('ggm'), 'AdresseerbaarObject'));
-		$this->assertSame('nummeraanduiding', $this->mapper->proposeSlug($this->preset('ggm'), 'Nummeraanduiding', 'nummeraanduiding'));
-		$this->assertSame('don-api', $this->mapper->proposeSlug($this->preset('don'), 'api', '   '));
+		$this->assertSame('nummeraanduiding', $this->mapper->chosenSlug(' Nummeraanduiding '));
+		$this->assertNull($this->mapper->chosenSlug('   '));
+		$this->assertNull($this->mapper->chosenSlug(null));
+		$this->assertSame('don-api', $this->mapper->proposeSlug($this->preset('don'), 'api'));
 		$this->assertSame('schemaorg-person', $this->mapper->proposeSlug($this->preset('schemaorg'), 'Person'));
 	}
 

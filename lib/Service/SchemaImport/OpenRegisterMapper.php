@@ -52,6 +52,13 @@ final class OpenRegisterMapper {
 	public const NULLABLE_WARNING = 'nullable expressed by omitting the value';
 
 	/**
+	 * Warnings of the guard() call in progress, each with the property path.
+	 *
+	 * @var array<int, array{path: string, message: string}>
+	 */
+	private array $warnings = [];
+
+	/**
 	 * Guard a mapped property map and the source's required list.
 	 *
 	 * @param array<string, array<string, mixed>> $properties The mapped property definitions keyed by name.
@@ -62,93 +69,123 @@ final class OpenRegisterMapper {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
 	 */
 	public function guard(array $properties, array $required = []): GuardedSchema {
-		$warnings = [];
-		$guarded  = [];
+		$this->warnings = [];
+		$guarded        = [];
 		foreach ($properties as $name => $definition) {
-			$guarded[(string) $name] = $this->guardProperty(definition: $definition, path: (string) $name, warnings: $warnings);
+			$guarded[(string) $name] = $this->guardProperty(definition: $definition, path: (string) $name);
 		}
 
-		$kept = [];
-		foreach ($required as $name) {
-			if (is_string($name) === true && isset($guarded[$name]) === true && in_array($name, $kept, true) === false) {
-				$kept[] = $name;
-			}
-		}
-
-		return new GuardedSchema(properties: $guarded, required: $kept, warnings: $warnings);
+		return new GuardedSchema(properties: $guarded, required: $this->existingRequired(required: $required, properties: $guarded), warnings: $this->warnings);
 	}//end guard()
+
+	/**
+	 * The required names that are strings and exist as properties, once each, in source order.
+	 *
+	 * @param array<int, mixed>                   $required   The source's required names.
+	 * @param array<string, array<string, mixed>> $properties The guarded properties.
+	 *
+	 * @return array<int, string> The kept names.
+	 */
+	private function existingRequired(array $required, array $properties): array {
+		$kept = array_filter($required, static fn (mixed $name): bool => is_string($name) === true && isset($properties[$name]) === true);
+		return array_values(array_unique($kept));
+	}//end existingRequired()
 
 	/**
 	 * Guard one property definition and its nested items and properties.
 	 *
-	 * @param array<string, mixed>                          $definition The property definition.
-	 * @param string                                        $path       Its path, for warnings.
-	 * @param array<int, array{path: string, message: string}> $warnings   Collected warnings, appended to.
+	 * @param array<string, mixed> $definition The property definition.
+	 * @param string               $path       Its path, for warnings.
 	 *
 	 * @return array<string, mixed> The guarded definition.
 	 */
-	private function guardProperty(array $definition, string $path, array &$warnings): array {
-		$definition = $this->singleType(definition: $definition, path: $path, warnings: $warnings);
-		$definition = $this->allowedFormat(definition: $definition, path: $path, warnings: $warnings);
-		$definition = $this->withoutPresentation(definition: $definition, path: $path, warnings: $warnings);
+	private function guardProperty(array $definition, string $path): array {
+		$definition = $this->singleType(definition: $definition, path: $path);
+		$definition = $this->allowedFormat(definition: $definition, path: $path);
+		$definition = $this->withoutPresentation(definition: $definition, path: $path);
 		unset($definition['required']);
 
 		if (isset($definition['items']) === true && is_array($definition['items']) === true) {
-			$definition['items'] = $this->guardProperty(definition: $definition['items'], path: $path . '.items', warnings: $warnings);
+			$definition['items'] = $this->guardProperty(definition: $definition['items'], path: $path . '.items');
 		}
 
 		if (isset($definition['properties']) === true && is_array($definition['properties']) === true) {
-			foreach ($definition['properties'] as $name => $nested) {
-				if (is_array($nested) === true) {
-					$definition['properties'][$name] = $this->guardProperty(definition: $nested, path: $path . '.' . $name, warnings: $warnings);
-				}
-			}
+			$definition['properties'] = $this->guardNested(properties: $definition['properties'], path: $path);
 		}
 
 		return $definition;
 	}//end guardProperty()
 
 	/**
+	 * Guard the nested properties of an object property; anything that is not a definition stays as it is.
+	 *
+	 * @param array<string, mixed> $properties The nested properties.
+	 * @param string               $path       The parent's path.
+	 *
+	 * @return array<string, mixed> The guarded nested properties.
+	 */
+	private function guardNested(array $properties, string $path): array {
+		foreach ($properties as $name => $nested) {
+			if (is_array($nested) === true) {
+				$properties[$name] = $this->guardProperty(definition: $nested, path: $path . '.' . $name);
+			}
+		}
+
+		return $properties;
+	}//end guardNested()
+
+	/**
 	 * Replace a type union by its first non-null member and drop `nullable`.
 	 *
 	 * A union on one property makes OpenRegister drop the whole schema, so it never survives.
 	 *
-	 * @param array<string, mixed>                          $definition The property definition.
-	 * @param string                                        $path       Its path, for warnings.
-	 * @param array<int, array{path: string, message: string}> $warnings   Collected warnings, appended to.
+	 * @param array<string, mixed> $definition The property definition.
+	 * @param string               $path       Its path, for warnings.
 	 *
 	 * @return array<string, mixed> The definition with a single type.
 	 */
-	private function singleType(array $definition, string $path, array &$warnings): array {
-		$dropped = false;
-		if (isset($definition['type']) === true && is_array($definition['type']) === true) {
-			$members = array_values(array_filter($definition['type'], static fn (mixed $type): bool => is_string($type) === true && $type !== 'null'));
-			$definition['type'] = ($members[0] ?? 'string');
-			$dropped = true;
+	private function singleType(array $definition, string $path): array {
+		$union    = (isset($definition['type']) === true && is_array($definition['type']) === true);
+		$nullable = array_key_exists('nullable', $definition);
+		if ($union === false && $nullable === false) {
+			return $definition;
 		}
 
-		if (array_key_exists('nullable', $definition) === true) {
-			unset($definition['nullable']);
-			$dropped = true;
+		if ($union === true) {
+			$definition['type'] = $this->firstNonNull(types: $definition['type']);
 		}
 
-		if ($dropped === true) {
-			$warnings[] = ['path' => $path, 'message' => self::NULLABLE_WARNING];
-		}
-
+		unset($definition['nullable']);
+		$this->warn(path: $path, message: self::NULLABLE_WARNING);
 		return $definition;
 	}//end singleType()
 
 	/**
+	 * The first non-null string member of a type union, or `string` when there is none.
+	 *
+	 * @param array<int|string, mixed> $types The union members.
+	 *
+	 * @return string The single type.
+	 */
+	private function firstNonNull(array $types): string {
+		foreach ($types as $type) {
+			if (is_string($type) === true && $type !== 'null') {
+				return $type;
+			}
+		}
+
+		return 'string';
+	}//end firstNonNull()
+
+	/**
 	 * Move a format the property validator does not know to `x-source-format`.
 	 *
-	 * @param array<string, mixed>                          $definition The property definition.
-	 * @param string                                        $path       Its path, for warnings.
-	 * @param array<int, array{path: string, message: string}> $warnings   Collected warnings, appended to.
+	 * @param array<string, mixed> $definition The property definition.
+	 * @param string               $path       Its path, for warnings.
 	 *
 	 * @return array<string, mixed> The definition with an allowed format or none.
 	 */
-	private function allowedFormat(array $definition, string $path, array &$warnings): array {
+	private function allowedFormat(array $definition, string $path): array {
 		if (isset($definition['format']) === false) {
 			return $definition;
 		}
@@ -163,46 +200,50 @@ final class OpenRegisterMapper {
 			$definition['x-source-format'] = (string) $format;
 		}
 
-		$warnings[] = ['path' => $path, 'message' => sprintf('format "%s" is not supported and is kept as x-source-format', json_encode($format))];
+		$this->warn(path: $path, message: sprintf('format %s is not supported and is kept as x-source-format', json_encode($format)));
 		return $definition;
 	}//end allowedFormat()
 
 	/**
 	 * Drop presentation hints; a form's look belongs in a manifest.
 	 *
-	 * @param array<string, mixed>                          $definition The property definition.
-	 * @param string                                        $path       Its path, for warnings.
-	 * @param array<int, array{path: string, message: string}> $warnings   Collected warnings, appended to.
+	 * @param array<string, mixed> $definition The property definition.
+	 * @param string               $path       Its path, for warnings.
 	 *
 	 * @return array<string, mixed> The definition without presentation keys.
 	 */
-	private function withoutPresentation(array $definition, string $path, array &$warnings): array {
-		foreach (self::PRESENTATION_KEYS as $key) {
-			if (array_key_exists($key, $definition) === true) {
-				unset($definition[$key]);
-				$warnings[] = ['path' => $path, 'message' => sprintf('presentation hint "%s" dropped', $key)];
-			}
+	private function withoutPresentation(array $definition, string $path): array {
+		foreach (array_intersect(self::PRESENTATION_KEYS, array_keys($definition)) as $key) {
+			unset($definition[$key]);
+			$this->warn(path: $path, message: sprintf('presentation hint "%s" dropped', $key));
 		}
 
 		return $definition;
 	}//end withoutPresentation()
 
 	/**
-	 * Propose a slug: the override when given, else the provider's prefix plus the kebab-case title.
+	 * Record a warning for the guard() call in progress.
 	 *
-	 * @param SchemaProvider $provider The provider; its `slugPrefix` is proposed for presets.
+	 * @param string $path    The property path.
+	 * @param string $message What changed.
+	 *
+	 * @return void
+	 */
+	private function warn(string $path, string $message): void {
+		$this->warnings[] = ['path' => $path, 'message' => $message];
+	}//end warn()
+
+	/**
+	 * Propose a slug: the provider's prefix plus the kebab-case title.
+	 *
+	 * @param SchemaProvider $provider The provider; presets carry a prefix, custom providers default to none.
 	 * @param string         $title    The schema title from the source.
-	 * @param string|null    $override The slug the user chose, or null.
 	 *
-	 * @return string The slug.
+	 * @return string The proposed slug.
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
 	 */
-	public function proposeSlug(SchemaProvider $provider, string $title, ?string $override = null): string {
-		if ($override !== null && $this->kebab(text: $override) !== '') {
-			return $this->kebab(text: $override);
-		}
-
+	public function proposeSlug(SchemaProvider $provider, string $title): string {
 		$base = $this->kebab(text: $title);
 		if ($base === '') {
 			$base = 'schema';
@@ -215,6 +256,24 @@ final class OpenRegisterMapper {
 
 		return $prefix . '-' . $base;
 	}//end proposeSlug()
+
+	/**
+	 * The slug the user chose, as a slug, or null when they chose none.
+	 *
+	 * @param string|null $chosen The slug from the wizard's target step.
+	 *
+	 * @return string|null The kebab-case slug, or null to use the proposed one.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
+	 */
+	public function chosenSlug(?string $chosen): ?string {
+		$slug = $this->kebab(text: (string) $chosen);
+		if ($slug === '') {
+			return null;
+		}
+
+		return $slug;
+	}//end chosenSlug()
 
 	/**
 	 * Whether a slug is already taken in the target register.

@@ -79,9 +79,9 @@ interface SchemaDialectImporter {
 	/**
 	 * Map one reference of the provider into a register schema without persisting it.
 	 *
-	 * @param SchemaProvider $provider  The provider the reference belongs to.
-	 * @param string         $reference The reference (type IRI, document URL, objecttype version, class path).
-	 * @param ImportOptions  $options   Import options (include, reference plan, slug, title, target register).
+	 * @param SourceReference $source  The provider and the reference inside it (type IRI, document URL,
+	 *                                 objecttype version, class path).
+	 * @param ImportOptions   $options Import options (include, reference plan, slug, title, target register).
 	 *
 	 * @return ImportedSchema The mapped schema with its warnings, references and licence.
 	 *
@@ -89,7 +89,7 @@ interface SchemaDialectImporter {
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
 	 */
-	public function import(SchemaProvider $provider, string $reference, ImportOptions $options): ImportedSchema;
+	public function import(SourceReference $source, ImportOptions $options): ImportedSchema;
 
 	/**
 	 * The upstream version the provider is at now (release tag, commit, ETag or version date).

@@ -61,6 +61,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\SchemaImport\BrowseQuery
  * @uses \OCA\OpenRegister\Service\SchemaImport\BrowseResult
  * @uses \OCA\OpenRegister\Service\SchemaImport\UpstreamVersion
+ * @uses \OCA\OpenRegister\Service\SchemaImport\SnapshotDialectImporter
+ * @uses \OCA\OpenRegister\Service\SchemaImport\SourceReference
  * @uses \OCA\OpenRegister\Service\SchemaImport\ProbeResult
  * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider
  * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets

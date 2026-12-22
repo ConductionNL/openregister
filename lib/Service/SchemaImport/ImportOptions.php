@@ -93,11 +93,7 @@ final class ImportOptions {
 	 * @return array<int, string> The included property names, in order.
 	 */
 	private static function includeFrom(array $payload): array {
-		if (isset($payload['include']) === false || is_array($payload['include']) === false) {
-			return [];
-		}
-
-		return self::nonEmptyStrings(values: $payload['include']);
+		return self::nonEmptyStrings(values: self::arrayField(payload: $payload, key: 'include'));
 	}//end includeFrom()
 
 	/**
@@ -110,12 +106,8 @@ final class ImportOptions {
 	 * @return array<string, array<string, string>> The decided references.
 	 */
 	private static function referencePlanFrom(array $payload): array {
-		if (isset($payload['referencePlan']) === false || is_array($payload['referencePlan']) === false) {
-			return [];
-		}
-
 		$plan = [];
-		foreach ($payload['referencePlan'] as $reference => $decision) {
+		foreach (self::arrayField(payload: $payload, key: 'referencePlan') as $reference => $decision) {
 			$entry = self::planEntry(decision: $decision);
 			if (is_string($reference) === true && $entry !== null) {
 				$plan[$reference] = $entry;
@@ -124,6 +116,23 @@ final class ImportOptions {
 
 		return $plan;
 	}//end referencePlanFrom()
+
+	/**
+	 * An array field of the payload, or an empty array when it is absent or not an array.
+	 *
+	 * @param array<string, mixed> $payload The request body / parameters.
+	 * @param string               $key     The field name.
+	 *
+	 * @return array<int|string, mixed> The field.
+	 */
+	private static function arrayField(array $payload, string $key): array {
+		$value = ($payload[$key] ?? []);
+		if (is_array($value) === false) {
+			return [];
+		}
+
+		return $value;
+	}//end arrayField()
 
 	/**
 	 * One reference-plan decision, or null when it names no known mode.
@@ -137,9 +146,10 @@ final class ImportOptions {
 			return null;
 		}
 
-		$entry = ['mode' => (string) $decision['mode']];
-		if (isset($decision['schema']) === true && is_string($decision['schema']) === true && $decision['schema'] !== '') {
-			$entry['schema'] = $decision['schema'];
+		$entry  = ['mode' => (string) $decision['mode']];
+		$schema = self::textFrom(payload: $decision, key: 'schema');
+		if ($schema !== null) {
+			$entry['schema'] = $schema;
 		}
 
 		return $entry;

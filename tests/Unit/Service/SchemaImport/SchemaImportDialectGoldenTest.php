@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport;
 
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
+use OCA\OpenRegister\Service\SchemaImport\SourceReference;
 use OCA\OpenRegister\Exception\SchemaImportException;
 use OCA\OpenRegister\Service\SchemaImport\DialectDetector;
 use OCA\OpenRegister\Service\SchemaImport\GgmImporter;
@@ -113,7 +114,7 @@ class SchemaImportDialectGoldenTest extends TestCase {
 	}
 
 	public function testSchemaOrgRangeMappingTable(): void {
-		$result = $this->schemaOrgImporter()->import((new SchemaProviderPresets())->get('schemaorg'), 'Widget', new ImportOptions());
+		$result = $this->schemaOrgImporter()->import(new SourceReference((new SchemaProviderPresets())->get('schemaorg'), 'Widget'), new ImportOptions());
 		$expected = [
 			'pText' => ['type' => 'string'],
 			'pPron' => ['type' => 'string'],
@@ -143,7 +144,7 @@ class SchemaImportDialectGoldenTest extends TestCase {
 
 	public function testSchemaOrgImportBlocksAndAncestors(): void {
 		$importer = $this->schemaOrgImporter();
-		$result = $importer->import((new SchemaProviderPresets())->get('schemaorg'), 'https://schema.org/Widget', new ImportOptions(propertySubset: ['name', 'pInt', 'nope'], includeAncestors: true));
+		$result = $importer->import(new SourceReference((new SchemaProviderPresets())->get('schemaorg'), 'https://schema.org/Widget'), new ImportOptions(propertySubset: ['name', 'pInt', 'nope'], includeAncestors: true));
 
 		$this->assertSame(['name' => ['type' => 'string', 'description' => 'The name.'], 'pInt' => ['type' => 'integer']], $result->properties);
 		$this->assertSame(['nope'], $result->unknownRequested);
@@ -160,12 +161,12 @@ class SchemaImportDialectGoldenTest extends TestCase {
 		);
 
 		// Without ancestors the inherited property is unknown.
-		$direct = $importer->import((new SchemaProviderPresets())->get('schemaorg'), 'schema:Widget', new ImportOptions(propertySubset: ['name']));
+		$direct = $importer->import(new SourceReference((new SchemaProviderPresets())->get('schemaorg'), 'schema:Widget'), new ImportOptions(propertySubset: ['name']));
 		$this->assertSame([], $direct->properties);
 		$this->assertSame(['name'], $direct->unknownRequested);
 
 		// Class label defaults to bare name; comment defaults to empty.
-		$gizmo = $importer->import((new SchemaProviderPresets())->get('schemaorg'), 'Gizmo', new ImportOptions());
+		$gizmo = $importer->import(new SourceReference((new SchemaProviderPresets())->get('schemaorg'), 'Gizmo'), new ImportOptions());
 		$this->assertSame('Gizmo', $gizmo->title);
 		$this->assertSame('', $gizmo->description);
 		$this->assertSame([], $gizmo->properties);
@@ -208,7 +209,7 @@ class SchemaImportDialectGoldenTest extends TestCase {
 		}
 
 		$this->expectException(SchemaImportException::class);
-		$this->schemaOrgImporter()->import((new SchemaProviderPresets())->get('schemaorg'), 'Nope', new ImportOptions());
+		$this->schemaOrgImporter()->import(new SourceReference((new SchemaProviderPresets())->get('schemaorg'), 'Nope'), new ImportOptions());
 	}
 
 	private function ggmNormalised(): array {
@@ -246,7 +247,7 @@ class SchemaImportDialectGoldenTest extends TestCase {
 
 	public function testGgmImportMappingTable(): void {
 		$importer = new GgmImporter(GgmSnapshot::fromNormalised($this->ggmNormalised()), 'upload.json');
-		$result = $importer->import((new SchemaProviderPresets())->get('ggm'), 'Zaak', new ImportOptions());
+		$result = $importer->import(new SourceReference((new SchemaProviderPresets())->get('ggm'), 'Zaak'), new ImportOptions());
 
 		$this->assertSame(
 			[
@@ -279,17 +280,17 @@ class SchemaImportDialectGoldenTest extends TestCase {
 
 	public function testGgmImportSubsetAndEdgeCases(): void {
 		$importer = new GgmImporter(GgmSnapshot::fromNormalised($this->ggmNormalised()));
-		$result = $importer->import((new SchemaProviderPresets())->get('ggm'), 'OT1', new ImportOptions(propertySubset: ['dat', 'missing', 'heel']));
+		$result = $importer->import(new SourceReference((new SchemaProviderPresets())->get('ggm'), 'OT1'), new ImportOptions(propertySubset: ['dat', 'missing', 'heel']));
 		$this->assertSame(['dat' => ['type' => 'string', 'format' => 'date'], 'heel' => ['type' => 'integer']], $result->properties);
 		$this->assertSame(['missing'], $result->unknownRequested);
 		$this->assertSame('snapshot', $result->importSource['source']);
 
-		$bare = $importer->import((new SchemaProviderPresets())->get('ggm'), 'kaal', new ImportOptions());
+		$bare = $importer->import(new SourceReference((new SchemaProviderPresets())->get('ggm'), 'kaal'), new ImportOptions());
 		$this->assertSame([], $bare->properties);
 		$this->assertSame('', $bare->description);
 
 		$this->expectException(SchemaImportException::class);
-		$importer->import((new SchemaProviderPresets())->get('ggm'), 'nope', new ImportOptions());
+		$importer->import(new SourceReference((new SchemaProviderPresets())->get('ggm'), 'nope'), new ImportOptions());
 	}
 
 	public function testGgmSnapshotLoading(): void {

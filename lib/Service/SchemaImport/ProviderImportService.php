@@ -95,9 +95,8 @@ class ProviderImportService {
 	/**
 	 * Map one reference of a provider without persisting it.
 	 *
-	 * @param SchemaProvider $provider  The provider.
-	 * @param string         $reference The reference.
-	 * @param ImportOptions  $options   Import options.
+	 * @param SourceReference $source  The provider and the reference inside it.
+	 * @param ImportOptions   $options Import options.
 	 *
 	 * @return ImportedSchema The mapped schema.
 	 *
@@ -105,8 +104,8 @@ class ProviderImportService {
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
 	 */
-	public function preview(SchemaProvider $provider, string $reference, ImportOptions $options): ImportedSchema {
-		return $this->importerFor(provider: $provider)->import($provider, $reference, $options);
+	public function preview(SourceReference $source, ImportOptions $options): ImportedSchema {
+		return $this->importerFor(provider: $source->provider)->import($source, $options);
 	}//end preview()
 
 	/**

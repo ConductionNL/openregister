@@ -60,6 +60,6 @@ class GgmUploadImport {
 	 */
 	public function import(GgmUpload $upload, ImportOptions $options): ImportedSchema {
 		$importer = new GgmImporter(GgmSnapshot::fromNormalised($upload->normalised), $upload->sourceLabel);
-		return $importer->import($this->aliases->providerFor(dialect: DialectDetector::DIALECT_GGM), $upload->reference, $options);
+		return $importer->import($this->aliases->reference(importer: $importer, reference: $upload->reference), $options);
 	}//end import()
 }//end class

@@ -67,16 +67,7 @@ class PresetDialectAliases {
 			}
 		}
 
-		return new SchemaProvider(
-			id: $dialect,
-			preset: null,
-			kind: '',
-			dialect: $dialect,
-			title: $dialect,
-			enabled: true,
-			config: [],
-			license: []
-		);
+		return new SchemaProvider(id: $dialect, preset: null, kind: '', dialect: $dialect, title: $dialect, enabled: true, config: [], license: []);
 	}//end providerFor()
 
 	/**
@@ -111,19 +102,16 @@ class PresetDialectAliases {
 	}//end upstreamVersion()
 
 	/**
-	 * Map one reference of the dialect's preset provider.
+	 * A reference inside the dialect's preset provider.
 	 *
 	 * @param SchemaDialectImporter $importer  The importer registered for the dialect.
 	 * @param string                $reference The reference.
-	 * @param ImportOptions         $options   Import options.
 	 *
-	 * @return ImportedSchema The mapped schema.
+	 * @return SourceReference The preset provider with the reference.
 	 *
-	 * @throws SchemaImportException When the reference is not in the provider.
-	 *
-	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
 	 */
-	public function import(SchemaDialectImporter $importer, string $reference, ImportOptions $options): ImportedSchema {
-		return $importer->import($this->providerFor(dialect: $importer->dialect()), $reference, $options);
-	}//end import()
+	public function reference(SchemaDialectImporter $importer, string $reference): SourceReference {
+		return new SourceReference(provider: $this->providerFor(dialect: $importer->dialect()), reference: $reference);
+	}//end reference()
 }//end class
