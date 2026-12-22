@@ -56,16 +56,28 @@ class OAuth2CredentialMinter {
 				owner: $flow->string(key: 'u'),
 				metadata: $this->metadata(flow: $flow, tokenSet: $tokenSet)
 			),
-			options: new CredentialMintOptions(
-				allowedApps: $flow->allowedApps(),
-				secret: $tokenSet->toStoredJson(),
-				scope: $flow->string(key: 's', default: 'personal'),
-				organisation: $flow->organisation()
-			)
+			options: $this->options(flow: $flow, tokenSet: $tokenSet)
 		);
 
 		return (string)$minted->getUuid();
 	}//end mint()
+
+	/**
+	 * What the credential is minted with besides its name: the apps, the secret, the scope and the organisation.
+	 *
+	 * @param OAuth2FlowClaims $flow     The verified state claims.
+	 * @param OAuth2TokenSet   $tokenSet The token set to store.
+	 *
+	 * @return CredentialMintOptions
+	 */
+	private function options(OAuth2FlowClaims $flow, OAuth2TokenSet $tokenSet): CredentialMintOptions {
+		return new CredentialMintOptions(
+			allowedApps: $flow->allowedApps(),
+			secret: $tokenSet->toStoredJson(),
+			scope: $flow->string(key: 's', default: 'personal'),
+			organisation: $flow->organisation()
+		);
+	}//end options()
 
 	/**
 	 * The non-secret metadata a new connection is minted with.
