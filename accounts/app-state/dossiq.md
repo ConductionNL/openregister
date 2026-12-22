@@ -1106,3 +1106,7 @@
 
 ## 2026-12-22T14:54:42Z ag-3 (sonnet) cov-dossiq-n-z
 - dossiq#10262 (feature/cov-dossiq-n-z-ag3-1222 -> feature/test-coverage, non-draft): 2 portal-contribution scenarios linked (payer comes back paid; receipt twice seats once). n-z uncovered 2380->2378 by the checker. Candidates left: portal-contribution (76), woo-case-type 52, supplier-portal 46, vth-module 40. Setup: composer-local took ~20 min (cp vendor to avoid repeating).
+
+## 2026-12-22T14:57:27Z ag-6 (sonnet), app-dossiq
+- Goal 1: dossiq#10229 conflict resolved by merging feature/refactoring into its branch (took refactoring's fields-array AccessLinkRequest, kept the ?? null defaults); php -l clean, unit tests NOT run (no composer setup this run). Pushed; GitHub still showed mergeable_state dirty right after the push (may lag). #10224 is clean now. Next owner: run CaseAccessLink/CaseSharing unit tests on #10229 once #10252 has landed, re-merge if it conflicts again.
+- 2026-12-22T14:57:27Z ag-6 run-end 12m reason:other: only a conflict merge was provable without a 12-20m composer setup; coverage needs a stack lanes:app-dossiq
