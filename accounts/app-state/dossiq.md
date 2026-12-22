@@ -935,3 +935,9 @@
 - Unchecked candidates from the overlap list: case-types an-unreadable-case-type (test asserts RefusedException, spec says 404: check controller mapping), doorlooptijd filter-by-case-type, supplier-portal reply, portal-contribution reply-to-a-message.
 - composer-cloud.sh took about 3 min, npm ci --ignore-scripts about 1 min.
 - 2026-12-22T00:05:44Z cc-4 run-end 17m reason:other: slow-yield coverage linking, one PR pushed; stopped early without a verified next batch lanes:app-dossiq
+
+## 2026-12-22T00:14:11Z cb-6 (sonnet), app-dossiq
+- Goal 4: dossiq#10221 (feature/refactor-units-dossiq-1222-cb6 -> feature/refactoring, non-draft): ExistingRowMatcher::find 7 params -> 3 (takes RowMatchRun; PackageWriter + 19 test sites), DerivedCaseTypeReferences::repoint 6 -> 5 (maps array). 180 CaseDefinition tests green, CaseType suite only the 3 known sibling-openregister failures, phpcs/phpmd clean on lib, mutants caught.
+- TRAP: do not git checkout a file with uncommitted edits to undo a mutant; copy it to /tmp first.
+- Next: PlannedFollowUpDocument::build (8), CaseFlowActions::plan (8), QueueItem ctor (10), CaseCaptureService::attachCapture (6), CaseCustodyChain::move (6); public TermService::recordEvent etc. one PR each.
+- 2026-12-22T00:14:11Z cb-6 run-end 10m reason:other: clock shows only ~10 minutes of work; two units pushed, state saved lanes:app-dossiq

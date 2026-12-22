@@ -483,3 +483,6 @@
 - Also seen: hermiq#2469 (57 commits, 124 files) conflicts in about 45 files with main, main is green; probably superseded, owner should decide WITHDRAWN.
 ## 2026-12-21T21:13:13Z cb-6 (sonnet) app-learniq short check
 - main CI green (14:32Z); learniq perf PRs #3547/#3551/#3556 open non-draft into feature/performance, no conflicts. Goals 1 and 4 done (SIG units under ccn 10). Coverage (Playwright) and perf (Enrolments over floor+150) both need a live stack; nothing buildable without one. Next owner with a stack: Enrolments chain, then Playwright scenarios.
+
+## 2026-12-22T00:14:17Z cb-3 (sonnet) app-learniq
+- learniq#3558 (feature/fix-learniq-goldens-cb3-1222 -> feature/performance, non-draft): the 5 unit failures left after #3556 are fixed (lesson-note fake now IN-aware, two goldens re-recorded: only read filters changed). tests/Unit 9357 OK. phpcs reports a named-arguments error at TimetableControllerTest.php:1072, not from this change.
