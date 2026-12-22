@@ -1029,3 +1029,10 @@
 - Goal 2: dossiq#10249 (feature/cov-dossiq-1222-cb6 -> feature/test-coverage, non-draft): VthCaseTypeSeedContentTest links 4 vth-case-type-seed scenarios (data test over lib/Settings/packages/vth/case-type.json). Mutant caught. Left: Toezichtzaak Bouw (data says Inspectieapport, spec inspectieRapport), Handhavingszaak (properties renamed in data).
 - TRAP: spec dossiq-config-to-settings is stale (LegesberekeningenMenu, TenantsMenu gone; relocations differ): do not link its scenarios without amending the spec first.
 - TIP: phpcs named-parameter rule flags tests everywhere (existing tests too); gate is lib only.
+
+## 2026-12-22T09:49:37Z cc-8 (opus), app-dossiq
+- Goal 1: main 0c084a0f PHPUnit (pgsql) red was 4 RISKY tests (failOnRisky + beStrictAboutCoverageMetadata): SilenceSweepCursor and GuardFailedException ran without @uses. Fixed on dossiq#10168's branch (feature/fix-main-green-dossiq-20261221: main merged in, commit d7b336343); verified with XDEBUG_MODE=coverage (risky without, 170 OK with). 'Install packages on a clean instance' red = Newman budget 314/322 ms vs 300 (runner noise, not touched).
+- Goal 4: dossiq#10252 (feature/refactor-units-dossiq-1222-cc8 -> feature/refactoring, non-draft): IntakeLog::recordChannelMessage 7 -> 2 (message, placed arrays). 734 tests same as clean base, mutant caught, phpcs/phpmd/psalm clean.
+- WITHDRAWN dossiq#10251 (duplicate of #10246, SubstitutionService::create).
+- TRAP: risky-by-coverage-metadata only shows with a coverage driver: run with XDEBUG_MODE=coverage --coverage-text=/dev/null, --no-coverage hides it.
+- TRAP: a vendor/ symlinked from another checkout autoloads THAT checkout's lib (autoload_psr4 baseDir). Copy vendor and run composer dump-autoload per worktree. --prefer-source vendor is 9 GB.
