@@ -122,15 +122,10 @@ trait DraftFinderLookup {
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	private function searchOwnDrafts(OwnDraftSearch $search): ?array {
-		$self = [
-			'register' => (string)$search->register->getId(),
-			'schema' => (string)$search->schema->getId(),
-			'owner' => $search->owner->value(),
-		];
 		try {
 			$found = $this->objects->searchObjects(
 				query: [
-					'@self' => $self,
+					'@self' => self::ownerScope(search: $search),
 					'_limit' => self::SEARCH_LIMIT,
 					// A list hides drafts unless asked (decision 201), and this
 					// owner has no session for the lens to recognise as "own".
@@ -149,6 +144,21 @@ trait DraftFinderLookup {
 
 		return $found;
 	}//end searchOwnDrafts()
+
+	/**
+	 * The register, schema and owner a search is scoped to.
+	 *
+	 * @param OwnDraftSearch $search The destination and the owner.
+	 *
+	 * @return array<string, string> The `@self` query part.
+	 */
+	private static function ownerScope(OwnDraftSearch $search): array {
+		return [
+			'register' => (string)$search->register->getId(),
+			'schema'   => (string)$search->schema->getId(),
+			'owner'    => $search->owner->value(),
+		];
+	}//end ownerScope()
 
 	/**
 	 * The most recently changed qualifying draft of a list; the first one wins a tie.
