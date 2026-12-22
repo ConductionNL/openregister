@@ -367,8 +367,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	public static function outcomeBagFor(Task $task): array {
 		$state = (string)$task->getState();
 		$decided = ($state === Task::STATE_COMPLETED);
-		$fields = new TaskOutcomeFields();
-		$outcome = $fields->shownOutcome(task: $task);
+		$outcome = (new TaskOutcomeFields())->shownOutcome(task: $task);
 
 		return [
 			'taskUuid' => $task->getUuid(),
@@ -379,7 +378,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 			'comment' => $task->getComment(),
 			'result' => $task->getResultText(),
 			'answers' => ($task->getResponses() ?? []),
-		] + $fields->completionFields(task: $task);
+		] + (new TaskOutcomeFields())->completionFields(task: $task);
 	}//end outcomeBagFor()
 
 	/**
