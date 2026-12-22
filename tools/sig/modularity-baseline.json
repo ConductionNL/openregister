@@ -932,6 +932,7 @@
   "lib/Kernel/Contracts/Value/LockRunStep.php",
   "lib/Kernel/Contracts/Value/NamedIdentifier.php",
   "lib/Kernel/Contracts/Value/NewConversation.php",
+  "lib/Kernel/Contracts/Value/NoteAttribution.php",
   "lib/Kernel/Contracts/Value/NoteAuthor.php",
   "lib/Kernel/Contracts/Value/NoteDraft.php",
   "lib/Kernel/Contracts/Value/NoteEdit.php",
@@ -1312,7 +1313,7 @@
   "Core": 17777,
   "Files": 264,
   "Integrations": 2065,
-  "Kernel": 14194,
+  "Kernel": 14207,
   "Notifications": 888,
   "Platform": 0,
   "Processes": 685,
@@ -1940,6 +1941,7 @@
   "lib/Kernel/Contracts/Value/MagicMappingOptions.php",
   "lib/Kernel/Contracts/Value/NamedIdentifier.php",
   "lib/Kernel/Contracts/Value/NewConversation.php",
+  "lib/Kernel/Contracts/Value/NoteAttribution.php",
   "lib/Kernel/Contracts/Value/NoteAuthor.php",
   "lib/Kernel/Contracts/Value/NoteDraft.php",
   "lib/Kernel/Contracts/Value/NoteEdit.php",
@@ -2113,7 +2115,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16939,
- "total_loc": 584379,
- "violation_degree": 0.0019
+ "kernel_loc": 16952,
+ "total_loc": 585739,
+ "violation_degree": 0.0018
 }
