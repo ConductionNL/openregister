@@ -291,11 +291,10 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 */
 	private function filterProtectedProperties(Schema $schema, array $object): array {
 		// Returns associative array: propertyName => authorizationConfig.
-		foreach ($this->rules->authorizations->all(properties: $schema->getProperties()) as $propertyName => $authorization) {
+		foreach (array_keys($this->rules->authorizations->all(properties: $schema->getProperties())) as $propertyName) {
 			// Only filter if the property exists in the object.
 			if (array_key_exists($propertyName, $object) === true) {
-				$read = new ProtectedPropertyRead(schema: $schema, property: $propertyName, authorization: $authorization, object: $object);
-				$object = $this->keepIfReadable(read: $read);
+				$object = $this->keepIfReadable(property: new SchemaProperty(schema: $schema, name: (string)$propertyName), object: $object);
 			}
 		}
 
@@ -333,16 +332,14 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	/**
 	 * Drop one property the user cannot read; record the reveal of one they can.
 	 *
-	 * @param ProtectedPropertyRead $read The schema, property, its authorization block and the object.
+	 * @param SchemaProperty       $property The schema and the property name.
+	 * @param array<string, mixed> $object   The object, as filtered so far.
 	 *
 	 * @return array<string, mixed> The object, without the property when it is unreadable.
 	 */
-	private function keepIfReadable(ProtectedPropertyRead $read): array {
-		if ($this->canReadProperty(
-			property: new SchemaProperty(schema: $read->schema, name: $read->property),
-			request: new PropertyAccessRequest(object: $read->object)
-		) === false) {
-			return $this->withoutUnreadable(object: $read->object, property: $read->property);
+	private function keepIfReadable(SchemaProperty $property, array $object): array {
+		if ($this->canReadProperty(property: $property, request: new PropertyAccessRequest(object: $object)) === false) {
+			return $this->withoutUnreadable(object: $object, property: $property->name);
 		}
 
 		// 🔴 THE REVEAL IS RECORDED HERE, WHERE THE VALUE SURVIVES THE
@@ -354,9 +351,9 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		// A stripped property reaches the `continue` above and writes
 		// nothing, which is the spec's third scenario and the one an
 		// implementation that recorded before the check would get backwards.
-		$this->revealRecorder->record(read: $read);
+		$this->revealRecorder->recordRead(property: $property, object: $object);
 
-		return $read->object;
+		return $object;
 	}//end keepIfReadable()
 
 	/**
