@@ -619,3 +619,6 @@
 
 ##  cb-5 (sonnet), app-portaliq
 - Main 68088316 green. Goal 4: portaliq#4898 (feature/sig-portaliq-cb5-1222 -> feature/refactoring, non-draft) splits saveMerged out of PortalObjectWriter::updateObject; 8544 unit green, phpcs/phpmd clean. Left: PortalShell::project (second class). Vendor cached.
+
+## 2026-12-22T08:25Z ag-5 (sonnet), app-portaliq
+- Goal 1: main 68088316 failures are CI infrastructure only (hydra-gates pin/ref, apt-get timeouts in Quality Report, rate limit in the issue sync); no code cause. Goal 4: portaliq#4899 (feature/sig-portaliq-ag5-1222 -> feature/refactoring, non-draft) moves the greeting/account-label/details-intro fields of PortalShell::project (and its 3 helpers) to PortalGreetingShell; 8549 unit green, phpcs/phpmd clean, cap mutant killed. Left: PortalShell::project is still ~90 lines of key list; next group to move: inbox* + detailsCards/detailsRecord/detailsNotices.

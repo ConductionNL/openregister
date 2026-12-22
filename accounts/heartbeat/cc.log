@@ -2143,3 +2143,6 @@
 2026-12-22T07:29:39Z cc-7 end iafc-overlay jira-migration#16 ready
 2026-12-22T07:41:50Z cc-7 end or-phpmd-coupling openregister#16625 conflict fixed
 2026-12-22T07:42:32Z cc-7 end perf-grant-probe-1222 design notes only
+2026-12-22T07:46:09Z cc-7 end perf-initial-state-rollout-1222 1 apps (opencatalogi#3154 READY)
+2026-12-22T07:49:44Z cc-7 end perf-initial-state-rollout-1222 1 apps READY (opencatalogi#3154), decidiq#3176 draft
+- 2026-12-22T07:50:48Z cc-7 run-end 30m reason:other: the remaining rollout work needs a delegated-admin design call or a SetupController payload extraction larger than the ~13 min left (notes in lastrun); every other priority-1 lane free to opus waits on Ruben, a merge or a laptop measure lanes:iafc-ncvue-release(nextcloud-vue#3643 open, CI running, no failures yet),iafc-overlay(DONE, jira-migration#16),or-phpmd-coupling(#16625 conflict fixed),perf-grant-probe-1222(design notes),perf-initial-state-rollout-1222(opencatalogi#3154 READY, decidiq#3176 draft)
