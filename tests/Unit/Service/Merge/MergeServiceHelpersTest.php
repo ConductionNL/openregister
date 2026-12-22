@@ -26,6 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\MergeInstruction;
 use OCA\OpenRegister\Service\Merge\MergeFieldDecisions;
 use OCA\OpenRegister\Service\Merge\MergeReadabilityGuard;
 use OCA\OpenRegister\Service\Merge\MergeRefusalAudit;
+use OCA\OpenRegister\Service\Merge\MergeReversalWindow;
 use OCA\OpenRegister\Service\Merge\MergeSchemaConfig;
 use OCA\OpenRegister\Service\Merge\MergeReverseFkRelinker;
 use OCA\OpenRegister\Service\Merge\MergeUnreadableProperties;
@@ -132,6 +133,9 @@ final class MergeServiceHelpersTest extends TestCase {
 		} elseif (in_array($method, ['relinkReverseFk', 'referenceHeldBy'], true) === true) {
 			$target = (new ReflectionProperty(MergeService::class, 'reverseFk'))->getValue($this->service);
 			$class  = MergeReverseFkRelinker::class;
+		} elseif (in_array($method, ['reversalWindowDaysOf', 'withinReversalWindow', 'isReversed'], true) === true) {
+			$target = (new ReflectionProperty(MergeService::class, 'reversal'))->getValue($this->service);
+			$class  = MergeReversalWindow::class;
 		} elseif ($method === 'auditAttemptedMerge') {
 			$guard  = (new ReflectionProperty(MergeService::class, 'readability'))->getValue($this->service);
 			$target = (new ReflectionProperty(MergeReadabilityGuard::class, 'audit'))->getValue($guard);

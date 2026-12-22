@@ -184,6 +184,13 @@ class MergeService implements ObjectMergerInterface {
 	private readonly MergeReadabilityGuard $readability;
 
 	/**
+	 * The reversal window of a merge operation.
+	 *
+	 * @var MergeReversalWindow
+	 */
+	private readonly MergeReversalWindow $reversal;
+
+	/**
 	 * Per-property choices and the overrides a human decision implies.
 	 *
 	 * @var MergeFieldDecisions
@@ -251,6 +258,7 @@ class MergeService implements ObjectMergerInterface {
 		$this->logger               = $reporting->logger;
 		$this->schemaConfig         = new MergeSchemaConfig(schemaMapper: $survivorship->schemaMapper);
 		$this->decisions            = new MergeFieldDecisions(schemaConfig: $this->schemaConfig);
+		$this->reversal             = new MergeReversalWindow();
 		$this->writes               = new MergeObjectWrites(objectService: $objectService);
 		$this->reverseFk            = new MergeReverseFkRelinker(
 			objectService: $objectService,
@@ -845,7 +853,7 @@ class MergeService implements ObjectMergerInterface {
 	public function reverseMerge(string $mergeOperationId, string $reversedBy): array {
 		$operationEntity    = $this->mergeOperation(mergeOperationId: $mergeOperationId);
 		$operation          = $operationEntity->getObject();
-		$keptReferenceEdits = $this->snapshotRestorer->restoreSnapshot(snapshot: $this->restorableSnapshot(operation: $operation));
+		$keptReferenceEdits = $this->snapshotRestorer->restoreSnapshot(snapshot: $this->reversal->restorableSnapshot(operation: $operation));
 
 		// 4. Mark the operation reversed.
 		$savedOperation = $this->markReversed(entity: $operationEntity, reversedBy: $reversedBy);
@@ -907,28 +915,6 @@ class MergeService implements ObjectMergerInterface {
 	}//end dispatchReversed()
 
 	/**
-	 * The pre-merge snapshot of a merge operation that may still be reversed.
-	 *
-	 * @param array<string, mixed> $operation The `mergeOperation` row.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws RuntimeException When the reversal window has expired or there is nothing to restore.
-	 */
-	private function restorableSnapshot(array $operation): array {
-		if ($this->isReversible(operation: $operation) === false) {
-			throw new RuntimeException('Reversal window has expired.');
-		}
-
-		$snapshot = ($operation['preMergeSnapshot'] ?? []);
-		if (is_array($snapshot) === false || empty($snapshot['objects']) === true) {
-			throw new RuntimeException('Merge operation has no restorable snapshot.');
-		}
-
-		return $snapshot;
-	}//end restorableSnapshot()
-
-	/**
 	 * Mark a merge operation reversed (when, by whom, no longer reversible) and persist it.
 	 *
 	 * @param ObjectEntity $entity     The `mergeOperation` object.
@@ -964,68 +950,25 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.4
 	 */
-	public function isReversible(array $operation, ?string $asOf = null): bool {
-		if (($operation['reversible'] ?? false) !== true) {
-			return false;
-		}
-
-		$mergedAt = (string)($operation['mergedAt'] ?? '');
-		if (self::isReversed(operation: $operation) === true || $mergedAt === '') {
-			return false;
-		}
-
-		return self::withinReversalWindow(
-			operation: $operation,
-			asOf: ($asOf ?? (new DateTimeImmutable())->format(DATE_ATOM))
-		);
+	public function isReversible(array $operation, ?string $asOf=null): bool {
+		return $this->reversal->isReversible(operation: $operation, asOf: $asOf);
 	}//end isReversible()
 
 	/**
-	 * Whether a mergeOperation row already carries a `reversedAt`.
+	 * Compute the reversal deadline from a merge timestamp using the
+	 * annotation's `reversalWindowDays` (falling back to the service
+	 * constant), returned as an ISO date string.
 	 *
-	 * @param array<string, mixed> $operation The mergeOperation row.
+	 * @param string $mergedAt Merge timestamp.
+	 * @param array<string, mixed> $config `x-openregister-merge` annotation.
 	 *
-	 * @return bool True when reversedAt is set and not empty.
+	 * @return string Reversal deadline (ISO date), or empty on parse error.
+	 *
+	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
-	private static function isReversed(array $operation): bool {
-		return ($operation['reversedAt'] ?? '') !== '' && ($operation['reversedAt'] ?? null) !== null;
-	}//end isReversed()
-
-	/**
-	 * The reversal window in days: the row's `reversalWindowDays` when numeric, else the default.
-	 *
-	 * @param array<string, mixed> $config A mergeOperation row or an `x-openregister-merge` annotation.
-	 *
-	 * @return int The window in days.
-	 */
-	private static function reversalWindowDaysOf(array $config): int {
-		if (is_numeric($config['reversalWindowDays'] ?? null) === true) {
-			return (int)$config['reversalWindowDays'];
-		}
-
-		return self::DEFAULT_REVERSAL_WINDOW_DAYS;
-	}//end reversalWindowDaysOf()
-
-	/**
-	 * Whether `asOf` falls on or before the row's `mergedAt` plus its reversal window.
-	 *
-	 * @param array<string, mixed> $operation The mergeOperation row; its mergedAt is set.
-	 * @param string               $asOf      The moment to judge.
-	 *
-	 * @return bool False also when a timestamp cannot be parsed.
-	 */
-	private static function withinReversalWindow(array $operation, string $asOf): bool {
-		$windowDays = self::reversalWindowDaysOf(config: $operation);
-		try {
-			$merged   = new DateTimeImmutable((string)$operation['mergedAt']);
-			$current  = new DateTimeImmutable($asOf);
-			$deadline = $merged->add(new DateInterval('P' . $windowDays . 'D'));
-		} catch (Exception $e) {
-			return false;
-		}
-
-		return $current <= $deadline;
-	}//end withinReversalWindow()
+	public function reversalDeadline(string $mergedAt, array $config=[]): string {
+		return $this->reversal->reversalDeadline(mergedAt: $mergedAt, config: $config);
+	}//end reversalDeadline()
 
 	/**
 	 * Build the pre-merge snapshot for both objects (pure — no I/O beyond the
@@ -1094,30 +1037,6 @@ class MergeService implements ObjectMergerInterface {
 
 		return $sourceLinks;
 	}//end sourceLinksOf()
-
-	/**
-	 * Compute the reversal deadline from a merge timestamp using the
-	 * annotation's `reversalWindowDays` (falling back to the service
-	 * constant), returned as an ISO date string.
-	 *
-	 * @param string $mergedAt Merge timestamp.
-	 * @param array<string, mixed> $config `x-openregister-merge` annotation.
-	 *
-	 * @return string Reversal deadline (ISO date), or empty on parse error.
-	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
-	 */
-	public function reversalDeadline(string $mergedAt, array $config = []): string {
-		$windowDays = self::reversalWindowDaysOf(config: $config);
-
-		try {
-			$merged = new DateTimeImmutable($mergedAt);
-		} catch (Exception $e) {
-			return '';
-		}
-
-		return $merged->add(new DateInterval('P' . $windowDays . 'D'))->format('Y-m-d');
-	}//end reversalDeadline()
 
 	/**
 	 * Relink the losing object's source records onto the survivor's
