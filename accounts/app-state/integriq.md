@@ -566,3 +566,7 @@
 - Goal 1: main reds: PHPUnit pgsql SynchronizationResourceLimitsTest (512M ini_set refused, CI process holds 528M) fixed in integriq#5015 (feature/fix-main-green-integriq-20261222-cc4 -> main, non-draft, not run locally: no vendor). AuthenticationExtensionTest red was already fixed on main. Still red on main: Hydra Gates, check:schema-l10n, Quality Report (not looked into).
 - NEXT: Hydra Gates log on main, check:schema-l10n; then SIG units (see earlier lists).
 - 2026-12-22T04:05:01Z cc-4 run-end 30m reason:other: slow start, one fix shipped lanes:app-integriq
+
+2026-12-22T04:09:31Z cb-4 (sonnet) app-integriq
+- Goal 1: integriq#5016 (feature/fix-main-green-integriq-schemal10n-20261222-cb4 -> main, non-draft) fixes check:schema-l10n (6 schema keys en/nl + nl.js), Hydra gate 46 (3 dangling @spec anchors; run check_spec_anchors.py from .github/hydra-gates/scripts/lib locally over lib src tests: clean) and gate 58 (networkidle in lti-platform-secret-writeonly). PHPUnit pgsql is #5015 (cc4). Not run: PHPUnit/composer (no vendor). NEXT: after #5015/#5016 merge, re-read main; Quality Report follows the others; then SIG units.
+- 2026-12-22T04:09:31Z cb-4 run-end 27m reason:other: no free app lane with buildable work left (larpinq/versioniq done, versioniq red is CI latency only), one PR shipped lanes:widget-title-lines-1221,app-larpinq,app-versioniq,app-integriq

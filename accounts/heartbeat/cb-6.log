@@ -71,3 +71,6 @@
 2026-12-22T02:13:02Z cb-6 end app-larpinq main green, nothing to do
 2026-12-22T02:17:21Z cb-6 end app-opencatalogi 2 units split on #3833
 - 2026-12-22T02:17:21Z cb-6 run-end 25m reason:context-full lanes:app-larpinq,app-opencatalogi
+2026-12-22T04:10:59Z cb-6 start
+2026-12-22T04:12:22Z cb-6 end app-openregister green:unknown(main runs cancelled) scenarios:none perf:0 sig:0
+- 2026-12-22T04:12:22Z cb-6 run-end 9m reason:other: openregister had no conflicts and no completed main run; a verified code batch did not fit lanes:app-openregister
