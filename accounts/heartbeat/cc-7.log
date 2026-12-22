@@ -125,3 +125,4 @@
 2026-12-22T13:22:09Z cc-7 start
 2026-12-22T13:36:49Z cc-7 end or-phpmd-size TooManyMethods/TooManyPublicMethods: 2->0 on touched (ObjectIndexMapper, WatcherMapper) openregister#16722
 2026-12-22T13:38:33Z cc-7 end iafc-or-hygiene recon only: B-37 needs a design call (Kernel edge), B-38 scoped (28 lib sites)
+2026-12-22T13:46:22Z cc-7 end perf-grant-probe-1222 draft #16726
