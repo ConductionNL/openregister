@@ -114,7 +114,7 @@ class QualityAuditController extends Controller {
 			return $refusal;
 		}
 
-		return $this->saved(existing: null, status: 201);
+		return $this->saved(existing: null);
 	}//end create()
 
 	/**
@@ -154,7 +154,7 @@ class QualityAuditController extends Controller {
 			return $audit;
 		}
 
-		return $this->saved(existing: $audit, status: 200);
+		return $this->saved(existing: $audit);
 	}//end update()
 
 	/**
@@ -267,11 +267,10 @@ class QualityAuditController extends Controller {
 	 * Save the declaration in the request body.
 	 *
 	 * @param QualityAudit|null $existing The audit being changed, or null.
-	 * @param int               $status   The status of a successful save.
 	 *
 	 * @return JSONResponse The audit, or 400 with the faults.
 	 */
-	private function saved(?QualityAudit $existing, int $status): JSONResponse {
+	private function saved(?QualityAudit $existing): JSONResponse {
 		$input = [
 			'name' => $this->request->getParam('name'),
 			'population' => $this->request->getParam('population'),
@@ -280,7 +279,7 @@ class QualityAuditController extends Controller {
 			'schedule' => $this->request->getParam('schedule'),
 		];
 
-		return $this->actions->save(input: $input, existing: $existing, status: $status);
+		return $this->actions->save(input: $input, existing: $existing);
 	}//end saved()
 
 	/**

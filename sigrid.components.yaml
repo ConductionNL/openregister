@@ -3316,6 +3316,7 @@ components:
       - ".*/lib/Controller/Support/SyncRecordsControllerServices[.]php"
       - ".*/lib/Controller/Support/TalkLinksControllerServices[.]php"
       - ".*/lib/Controller/Support/TimeCaptureEndpoint[.]php"
+      - ".*/lib/Controller/Support/TimeTrackerLinkActions[.]php"
       - ".*/lib/Controller/Support/TimeTrackerLinksControllerServices[.]php"
       - ".*/lib/Controller/Support/WebhookAccess[.]php"
       - ".*/lib/Controller/Support/WebhookActionRef[.]php"
