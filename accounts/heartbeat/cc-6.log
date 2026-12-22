@@ -103,3 +103,6 @@
 2026-12-22T15:15:39Z cc-6 start
 2026-12-22T15:30:21Z cc-6 end app-dossiq green:unchanged scenarios:covered 4 perf:0 sig:0
 - 2026-12-22T15:30:21Z cc-6 run-end 21m reason:other: dossiq linkable scenarios exhausted at reasonable effort; further coverage needs a Nextcloud stack lanes:app-dossiq
+2026-12-22T16:15:30Z cc-6 start
+2026-12-22T16:16:05Z cc-6 end app-filinq green:yes scenarios:n/a perf:0 sig:0 (waiting on merge round)
+- 2026-12-22T16:16:05Z cc-6 run-end 7m reason:other: filinq main green, 7 own-lane PRs unmerged so more branches would conflict; other priority-1 lanes released by others for saturated CI lanes:app-filinq
