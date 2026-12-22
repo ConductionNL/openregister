@@ -65,6 +65,7 @@ class NoteLockServiceTest extends TestCase {
 		$comment = $this->createMock(IComment::class);
 		$comment->method('getId')->willReturn('5');
 		$comment->method('getActorId')->willReturn($author);
+		$comment->method('getActorType')->willReturn('users');
 		$comment->method('getVerb')->willReturnCallback(fn (): string => $this->stored['verb']);
 		$comment->method('getMetaData')->willReturnCallback(fn (): ?array => $this->stored['meta']);
 		$comment->method('setVerb')->willReturnCallback(function (string $v) use ($comment): IComment {

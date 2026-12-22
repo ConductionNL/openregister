@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
+use OCA\OpenRegister\Service\Flow\FlowPageCursor;
 use OCA\OpenRegister\Service\Flow\FlowStepDispatcher;
 
 /**
@@ -31,6 +32,13 @@ use OCA\OpenRegister\Service\Flow\FlowStepDispatcher;
  * @spec openspec/specs/flow-iteration/spec.md
  */
 final class IterationRun {
+	/**
+	 * The page the latest pass read, when paging by cursor.
+	 *
+	 * @var FlowPageCursor|null
+	 */
+	private ?FlowPageCursor $page = null;
+
 	/**
 	 * Describe the run.
 	 *
@@ -66,4 +74,74 @@ final class IterationRun {
 	public function body(): array {
 		return (array)$this->step->config['body'];
 	}//end body()
+
+	/**
+	 * The most passes the loop may make.
+	 *
+	 * @return int The limit.
+	 *
+	 * @spec openspec/specs/flow-iteration/spec.md
+	 */
+	public function maxIterations(): int {
+		return (int)($this->step->config['maxIterations'] ?? IterateNode::DEFAULT_MAX_ITERATIONS);
+	}//end maxIterations()
+
+	/**
+	 * Whether the loop ends quietly, keeping what it gathered, when it reaches its limit.
+	 *
+	 * @return bool True for `onLimit: stop`.
+	 *
+	 * @spec openspec/specs/flow-iteration/spec.md
+	 */
+	public function stopsAtLimit(): bool {
+		return (string)($this->step->config['onLimit'] ?? IterateNode::ON_LIMIT_FAIL) === IterateNode::ON_LIMIT_STOP;
+	}//end stopsAtLimit()
+
+	/**
+	 * Start the next pass; paging by cursor, it reads the page the previous pass named.
+	 *
+	 * @param int $index The pass number, from zero.
+	 *
+	 * @return IterationPass The pass.
+	 *
+	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+	 */
+	public function pass(int $index): IterationPass {
+		$context = $this->step->context;
+		$context['iteration'] = [
+			'index' => $index,
+			'first' => ($index === 0),
+		];
+
+		$this->page = $this->nextPage();
+		if ($this->page !== null) {
+			$context['iteration']['cursor'] = $this->page->current();
+		}
+
+		return new IterationPass(context: $context, cursor: $this->page);
+	}//end pass()
+
+	/**
+	 * Whether another pass may read a page: always when paging by index, else when the source named one.
+	 *
+	 * @return bool True when the loop goes on.
+	 *
+	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+	 */
+	public function hasMorePages(): bool {
+		return $this->page === null || $this->page->hasNext();
+	}//end hasMorePages()
+
+	/**
+	 * The cursor of the next page, or null when paging by index.
+	 *
+	 * @return FlowPageCursor|null The cursor.
+	 */
+	private function nextPage(): ?FlowPageCursor {
+		if ((string)($this->step->config['paging'] ?? IterateNode::PAGING_INDEX) !== IterateNode::PAGING_CURSOR) {
+			return null;
+		}
+
+		return new FlowPageCursor(current: $this->page?->nextCursor());
+	}//end nextPage()
 }//end class
