@@ -167,3 +167,5 @@
 2026-12-22T22:38:57Z cb-7 end portal-boards-conduction-1220 stack recipe + Hoort bij gap recorded, no PR
 - 2026-12-22T22:38:57Z cb-7 run-end 20m reason:other: ~45m reached; lane 1 done in 6m (nextcloud-vue#3650 ready), lost or-phpmd-coupling race to cc-7, portal lane stack built and gap recorded, too little run left for a rendered PR lanes:iafc-or-hygiene,portal-boards-conduction-1220
 2026-12-22T22:39:09Z cb-7 start portal-boards-conduction-1220 (correction: previous run-end line was premature, 20m used, run continues)
+2026-12-22T22:46:45Z cb-7 end portal-boards-conduction-1220 no PR; signed-in render blocked on portal session, traps recorded
+- 2026-12-22T22:46:45Z cb-7 run-end 28m reason:other: ~45m reached; iafc-or-hygiene finished to nextcloud-vue#3650 (ready), lost or-phpmd-coupling race, portal lane stack got to the sign-in page but no portal session (traps recorded in lastrun) lanes:iafc-or-hygiene,portal-boards-conduction-1220
