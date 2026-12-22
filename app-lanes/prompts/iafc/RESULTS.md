@@ -239,3 +239,6 @@ No merges by this lane (rule 3).
 - integriq#5027 (draft, merge AFTER openregister#16686): `jira-comment-to-note` 1.3.0 gives part 1 `adoptText` = the whole comment; both note steps render `{{part.adoptText}}`. check:strict 15,505 tests green (phpstan not installable here).
 - Engine finding: an adopted note's text is now rewritten when it reads otherwise than the part, regardless of `sync` (REQ-SYN-006 "text unchanged" still holds for exact matches).
 - iafc-or-hygiene B36 (cb-7, 2026-12-22T10:53:56Z): openregister#16691 (feature/fix-flow-trigger-event-catalog, non-draft): TriggerObjectNode::EVENTS now holds every object.* event of the catalog (adds object.locked/unlocked/reverted, which FlowTriggerListener fires but the node refused at save); test holds the node list equal to the catalog; golden re-recorded. Lane left: B 35/37/38/39/40/41, C F3/F12/F18, D 1-3, E metadata/externalId, F parentRunUuid.
+
+## Coordinator, 2026-12-22 about 12:30
+- Local: the real Jira synced-notes run matches the dry run exactly (+1,151 created, 552 adopted, 1,703 with externalId; no duplicates; the external author renders). MERGED humaniq #1675 (precise dedupe) and integriq #5027 / openregister #16686 earlier.

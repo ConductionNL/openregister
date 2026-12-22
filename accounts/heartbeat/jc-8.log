@@ -2,3 +2,5 @@
 2026-12-18T18:15:10Z jc-8 end merge-b merged 0, nothing conflicting
 2026-12-22T11:13:42Z jc-8 start
 2026-12-22T11:25:15Z jc-8 end portal-signed-in-load-1222 READY portaliq#4906
+2026-12-22T11:38:17Z jc-8 end or-phpmd-size size: scan only, candidates noted (no test infra in time)
+- 2026-12-22T11:40:53Z jc-8 run-end 27m reason:other: the free lanes left are openregister PHP lanes (composer --prefer-source ~14 min) or waiting; less than that remained lanes:portal-signed-in-load-1222,or-phpmd-size
