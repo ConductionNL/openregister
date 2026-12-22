@@ -1128,6 +1128,14 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableIndexer[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicIndexDescriber[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicIndexDropper[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicPlainIndexes[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicPostgresIndexes[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicTableIndexesInterface[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableLifecycleInterface[.]php$'
