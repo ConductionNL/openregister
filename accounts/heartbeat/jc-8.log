@@ -27,3 +27,4 @@
 2026-12-22T20:16:19Z jc-8 end iafc-or-hygiene QUESTION 37/40, waiting on nc-vue development
 2026-12-22T20:32:21Z jc-8 end or-phpmd-size TooManyPublicMethods: DeepLinkRegistryService 12->10 (#16769)
 2026-12-22T20:41:14Z jc-8 end app-openregister #16770 (spec drift, 8 specs) #16771 (EML From name + cascade cause)
+- 2026-12-22T20:41:26Z jc-8 run-end 28m reason:other: four lanes done this run (coordinator, iafc-or-hygiene recon, or-phpmd-size #16769, app-openregister #16770 #16771); the one item left on app-openregister (pgsql DSN in CI) needs either a .github quality.yml input or a test change whose first CI run would turn an always-skipped live-db test on, which 15 minutes cannot verify; no other free priority-1 lane fits (portal boards need an 8-min stack plus a render) lanes:coordinator,iafc-or-hygiene,or-phpmd-size,app-openregister
