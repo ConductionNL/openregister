@@ -216,6 +216,7 @@ class EmlParser {
 
 		return [
 			'from' => $message->getHeaderValue(name: 'From'),
+			'fromName' => (new EmlHeaderParser())->senderName(header: $message->getHeader('From')),
 			'to' => $this->addressList(message: $message, name: 'To'),
 			'cc' => $this->addressList(message: $message, name: 'Cc'),
 			'replyTo' => $message->getHeaderValue(name: 'Reply-To'),
