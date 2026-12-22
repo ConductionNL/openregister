@@ -443,10 +443,7 @@ class ObjectRelationsController extends Controller {
 
 		$data = $this->request->getParam('object');
 		if (is_array($data) === false) {
-			return new JSONResponse(
-				data: ['error' => 'A derived object needs an "object" body to start from'],
-				statusCode: 422
-			);
+			return new JSONResponse(data: ['error' => 'A derived object needs an "object" body to start from'], statusCode: 422);
 		}
 
 		return $this->recordings->derive(
