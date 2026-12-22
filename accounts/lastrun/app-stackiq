@@ -1,1 +1,1 @@
-2026-12-22T12:17:34Z cb-4 (sonnet) stackiq#2941 about 40 units under 15 NLOC + ProbeRunner allowHttp test, tests/Unit OK
+2026-12-22T13:43:14Z jc-3 (sonnet) stackiq#2926 conflict fixed (merged feature/refactoring; took base side in 6 files already split by #2927), clean

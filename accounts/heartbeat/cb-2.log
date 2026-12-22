@@ -93,3 +93,6 @@
 2026-12-22T12:44:28Z cb-2 start
 2026-12-22T13:24:30Z cb-2 end launchpad-flaky-specs-1222 not reproducible, no change
 - 2026-12-22T13:24:30Z cb-2 run-end 40m reason:other: only lane needed laptop load to reproduce; two 11-min loaded runs used the time, 2 lanes left would not fit lanes:launchpad-flaky-specs-1222
+2026-12-22T13:44:00Z cb-2 start
+2026-12-22T13:44:49Z cb-2 end app-versioniq green:yes scenarios:no-change perf:0 sig:0
+- 2026-12-22T13:44:49Z cb-2 run-end 0m reason:other: versioniq DONE (main green, only dependabot PRs); remaining app lanes had fresh owners/many open PRs and goals needing a stack; no buildable work lanes:app-versioniq
