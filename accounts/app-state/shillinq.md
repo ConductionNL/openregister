@@ -469,3 +469,8 @@
 
 ## 2026-12-22T09:23:08Z cb-5 (sonnet), app-shillinq goal 4
 - shillinq#4116 (feature/refactor-shillinq-ccn-cb5-1222 -> feature/refactoring, non-draft): transitionFor, rowOf, concepts, find split to CCN<=5; 21 test files green, phpcs clean. Left CCN 9 (not in #4115/#4116): OpenItemClearingService::unclearedLines, ChartTemplateService::apply, CounterSaleService::invoiceLine, CbcrCheckRunner::girRecords, SuggestedMappingConfirmation::confirm. Phpunit: vendor/bin/phpunit -c phpunit-unit.xml --no-coverage <file> works after composer-local route (~8 min).
+
+## 2026-12-22T11:02:11Z cc-6 (sonnet) app-shillinq goal 4
+- Main 91e0fd5b ok. shillinq#4118 (feature/refactor-shillinq-cc6-1222 -> feature/refactoring, non-draft): four CCN 9 units to <=5 (OpenItemClearingService::unclearedLines, CbcrCheckRunner::girRecords, SupplierInvoiceImportController::discard, Ib47Controller::prepare). Related tests green, mutants killed. Full tests/Unit not finished in 10 min (slow); targeted filters used.
+- Left CCN 9 (lizard): MaterialiseGlTransactionAction::execute/write (big, risky), JurisdictionLockListener::handle, SuggestedMappingConfirmation::confirm, PaymentRunLockListener::handleUpdate, ChartTemplateService::apply, CounterSaleService::invoiceLine (?? chains), DualGaapDerivationService::deriveOnPost, StatementCalculator::cashFlowMovements.
+- 2026-12-22T11:02:11Z cc-6 run-end 45m reason:goal-done-next-app-taken lanes:app-buildiq,app-pipelinq,app-hermiq,app-humaniq,app-larpinq,app-planninq,app-shillinq
