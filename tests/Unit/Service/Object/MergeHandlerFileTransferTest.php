@@ -26,18 +26,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
-use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\FileService;
-use OCA\OpenRegister\Service\Object\MergeHandler;
+use OCA\OpenRegister\Service\Object\MergeFileMover;
 use OCP\Files\File;
-use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
 /**
- * @covers \OCA\OpenRegister\Service\Object\MergeHandler
+ * @covers \OCA\OpenRegister\Service\Object\MergeFileMover
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\File\FileTarget
  * @uses \OCA\OpenRegister\Service\File\FileUpload
@@ -49,17 +46,13 @@ class MergeHandlerFileTransferTest extends TestCase {
 
 	private FileService&MockObject $fileService;
 
-	private MergeHandler $handler;
+	private MergeFileMover $mover;
 
 	protected function setUp(): void {
 		parent::setUp();
 
 		$this->fileService = $this->createMock(FileService::class);
-		$this->handler = new MergeHandler(
-			$this->createMock(MagicMapper::class),
-			$this->fileService,
-			$this->createMock(IUserSession::class)
-		);
+		$this->mover = new MergeFileMover($this->fileService);
 	}//end setUp()
 
 	/**
@@ -76,20 +69,18 @@ class MergeHandlerFileTransferTest extends TestCase {
 	}//end sourceFile()
 
 	/**
-	 * Call a private method of the handler.
+	 * Run the file mover's transfer or delete over a source object.
 	 *
-	 * @param string $method The method.
+	 * @param string $method The mover method: transfer or delete.
 	 *
 	 * @return array The result.
 	 */
 	private function invoke(string $method): array {
-		$reflection = new ReflectionMethod(MergeHandler::class, $method);
-		$arguments = [new ObjectEntity()];
-		if ($method === 'transferObjectFiles') {
-			$arguments[] = new ObjectEntity();
+		if ($method === 'transfer') {
+			return $this->mover->transfer(new ObjectEntity(), new ObjectEntity());
 		}
 
-		return $reflection->invokeArgs($this->handler, $arguments);
+		return $this->mover->delete(new ObjectEntity());
 	}//end invoke()
 
 	/**
@@ -111,7 +102,7 @@ class MergeHandlerFileTransferTest extends TestCase {
 			}
 		);
 
-		$result = $this->invoke(method: 'transferObjectFiles');
+		$result = $this->invoke(method: 'transfer');
 
 		$this->assertSame(0, $result['transferred']);
 		$this->assertFalse($result['files'][0]['success']);
@@ -128,7 +119,7 @@ class MergeHandlerFileTransferTest extends TestCase {
 		$this->fileService->method('getFiles')->willReturn([$this->sourceFile()]);
 		$this->fileService->method('deleteFile')->willReturn(false);
 
-		$result = $this->invoke(method: 'deleteObjectFiles');
+		$result = $this->invoke(method: 'delete');
 
 		$this->assertSame(0, $result['deleted']);
 		$this->assertSame('delete_failed', $result['files'][0]['action']);
@@ -144,7 +135,7 @@ class MergeHandlerFileTransferTest extends TestCase {
 		$this->fileService->method('addFile')->willReturn($this->createMock(File::class));
 		$this->fileService->method('deleteFile')->willReturn(true);
 
-		$this->assertSame(1, $this->invoke(method: 'transferObjectFiles')['transferred']);
-		$this->assertSame(1, $this->invoke(method: 'deleteObjectFiles')['deleted']);
+		$this->assertSame(1, $this->invoke(method: 'transfer')['transferred']);
+		$this->assertSame(1, $this->invoke(method: 'delete')['deleted']);
 	}//end testAFileThatWasRemovedIsReportedAsDone()
 }//end class

@@ -1077,6 +1077,7 @@ components:
       - ".*/lib/Service/Object/LockHandler[.]php"
       - ".*/lib/Service/Object/LockStores[.]php"
       - ".*/lib/Service/Object/MagicNameLoadRun[.]php"
+      - ".*/lib/Service/Object/MergeFileMover[.]php"
       - ".*/lib/Service/Object/MergeHandler[.]php"
       - ".*/lib/Service/Object/MergeRun[.]php"
       - ".*/lib/Service/Object/MetadataArmPage[.]php"
