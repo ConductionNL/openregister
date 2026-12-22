@@ -2012,6 +2012,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/DraftFinder[.]php$'
         - type: directory
+          value: 'lib/Service/Object/DraftFinderLifecycle[.]php$'
+        - type: directory
           value: 'lib/Service/Object/DraftListLens[.]php$'
         - type: directory
           value: 'lib/Service/Object/DraftListing[.]php$'
