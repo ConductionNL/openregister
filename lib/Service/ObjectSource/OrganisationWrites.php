@@ -27,11 +27,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ObjectSource;
 
 use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Exception\SourcedObjectNotFoundException;
 use OCA\OpenRegister\Service\Organisation\NewOrganisation;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 
@@ -43,24 +40,16 @@ use Throwable;
 class OrganisationWrites {
 
 	/**
-	 * Wire the collaborators.
+	 * Wire the projection's services.
 	 *
-	 * @param OrganisationMapperInterface  $organisationMapper  The organisation mapper.
-	 * @param OrganisationActingUser       $actingUser          The acting user's session.
-	 * @param LoggerInterface              $logger              Logger.
-	 * @param OrganisationServiceInterface $organisationService The organisation lifecycle.
-	 * @param OrganisationSourceAccess     $access              Whether the acting user may write.
-	 * @param array<int, string>           $projected           The properties the projection exposes.
+	 * @param OrganisationSourceContext $context The mapper, acting user, logger, lifecycle and projected list.
+	 * @param OrganisationSourceAccess  $access  Whether the acting user may write.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly OrganisationMapperInterface $organisationMapper,
-		private readonly OrganisationActingUser $actingUser,
-		private readonly LoggerInterface $logger,
-		private readonly OrganisationServiceInterface $organisationService,
+		private readonly OrganisationSourceContext $context,
 		private readonly OrganisationSourceAccess $access,
-		private readonly array $projected,
 	) {
 	}//end __construct()
 
@@ -74,7 +63,7 @@ class OrganisationWrites {
 	 * @throws RuntimeException When there is no acting user or the name is empty.
 	 */
 	public function created(array $data): Organisation {
-		if ($this->actingUser->userSession->getUser() === null) {
+		if ($this->context->actingUser->userSession->getUser() === null) {
 			throw new RuntimeException('An organisation cannot be created without an acting user.');
 		}
 
@@ -86,7 +75,7 @@ class OrganisationWrites {
 			throw new RuntimeException('An organisation needs a name.');
 		}
 
-		$organisation = $this->organisationService->createOrganisation(
+		$organisation = $this->context->organisationService->createOrganisation(
 			details: new NewOrganisation(name: $name, description: (string)($data['description'] ?? ''))
 		);
 
@@ -149,7 +138,7 @@ class OrganisationWrites {
 	 */
 	private function writable(string $id): Organisation {
 		try {
-			$organisation = $this->organisationMapper->findByUuid(uuid: $id);
+			$organisation = $this->context->organisationMapper->findByUuid(uuid: $id);
 		} catch (Throwable $e) {
 			throw new SourcedObjectNotFoundException(message: sprintf('Organisation "%s" does not exist.', $id), code: 0, previous: $e);
 		}
@@ -163,18 +152,34 @@ class OrganisationWrites {
 			);
 		}
 
+		$this->refuseUnlessAdministered(organisation: $organisation, id: $id);
+
+		return $organisation;
+	}//end writable()
+
+	/**
+	 * Refuse a write by someone who does not administer the organisation, as if it were absent.
+	 *
+	 * @param Organisation $organisation The organisation.
+	 * @param string       $id           The organisation uuid.
+	 *
+	 * @return void
+	 *
+	 * @throws SourcedObjectNotFoundException When the acting user is not its administrator.
+	 *
+	 * @SuppressWarnings(PHPMD.ShortVariable) $id is the interface's name.
+	 */
+	private function refuseUnlessAdministered(Organisation $organisation, string $id): void {
 		if ($this->access->mayWrite(organisation: $organisation) === false) {
 			// Deliberately the same message shape as the absent case above would
 			// give an outsider nothing to distinguish them by — but an
 			// administrator reading the log needs the difference, so it is logged.
-			$this->logger->info(
+			$this->context->logger->info(
 				'[ObjectSource:organisation-source] write on organisation ' . $id . ' refused: acting user is not its administrator'
 			);
 			throw new SourcedObjectNotFoundException(message: sprintf('Organisation "%s" does not exist.', $id));
 		}
-
-		return $organisation;
-	}//end writable()
+	}//end refuseUnlessAdministered()
 
 	/**
 	 * Write the projected identity fields onto an organisation and persist it.
@@ -206,7 +211,7 @@ class OrganisationWrites {
 			return $organisation;
 		}
 
-		return $this->organisationMapper->save($organisation);
+		return $this->context->organisationMapper->save($organisation);
 	}//end applyProjectedFields()
 
 	/**
@@ -220,7 +225,7 @@ class OrganisationWrites {
 	 */
 	private function projectedValues(array $data): array {
 		$values = [];
-		foreach ($this->projected as $property) {
+		foreach ($this->context->projected as $property) {
 			if (array_key_exists($property, $data) === false) {
 				continue;
 			}

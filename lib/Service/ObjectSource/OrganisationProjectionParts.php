@@ -26,10 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ObjectSource;
 
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
-use Psr\Log\LoggerInterface;
-
 /**
  * Builds and holds the collaborators of {@see OrganisationObjectSourceProvider}.
  *
@@ -59,44 +55,20 @@ class OrganisationProjectionParts {
 	public readonly OrganisationWrites $writes;
 
 	/**
-	 * Build the collaborators from the provider's dependencies.
+	 * Build the collaborators from the projection's services.
 	 *
-	 * @param OrganisationMapperInterface  $organisationMapper  The organisation mapper.
-	 * @param OrganisationActingUser       $actingUser          The acting user's session and groups.
-	 * @param LoggerInterface              $logger              Logger.
-	 * @param OrganisationServiceInterface $organisationService The organisation lifecycle.
-	 * @param OrganisationPublication|null $publication         Which organisations the apps publish.
-	 * @param array<int, string>           $projected           The properties the projection exposes.
+	 * @param OrganisationSourceContext $context The mapper, acting user, logger, lifecycle and publication.
 	 *
 	 * @return void
 	 */
-	public function __construct(
-		OrganisationMapperInterface $organisationMapper,
-		OrganisationActingUser $actingUser,
-		LoggerInterface $logger,
-		OrganisationServiceInterface $organisationService,
-		?OrganisationPublication $publication,
-		array $projected,
-	) {
+	public function __construct(OrganisationSourceContext $context) {
 		$this->access = new OrganisationSourceAccess(
-			actingUser: $actingUser,
-			organisationService: $organisationService,
-			logger: $logger,
-			publication: $publication
+			actingUser: $context->actingUser,
+			organisationService: $context->organisationService,
+			logger: $context->logger,
+			publication: $context->publication
 		);
-		$this->writes = new OrganisationWrites(
-			organisationMapper: $organisationMapper,
-			actingUser: $actingUser,
-			logger: $logger,
-			organisationService: $organisationService,
-			access: $this->access,
-			projected: $projected
-		);
-		$this->listing = new OrganisationListing(
-			organisationMapper: $organisationMapper,
-			actingUser: $actingUser,
-			logger: $logger,
-			publication: $publication
-		);
+		$this->writes  = new OrganisationWrites(context: $context, access: $this->access);
+		$this->listing = new OrganisationListing(context: $context);
 	}//end __construct()
 }//end class

@@ -30,8 +30,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ObjectSource;
 
 use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -42,24 +40,13 @@ use Throwable;
 class OrganisationListing {
 
 	/**
-	 * Wire the mapper and the acting-user services.
+	 * Wire the projection's services.
 	 *
-	 * @param OrganisationMapperInterface  $organisationMapper The organisation mapper.
-	 * @param OrganisationActingUser       $actingUser         The acting user's session and the
-	 *                                                         group manager for the admin check.
-	 * @param LoggerInterface              $logger             Logger.
-	 * @param OrganisationPublication|null $publication        Which organisations the apps
-	 *                                                         publish (REQ-ORP-108); without
-	 *                                                         it nothing is published.
+	 * @param OrganisationSourceContext $context The mapper, acting user, logger and publication.
 	 *
 	 * @return void
 	 */
-	public function __construct(
-		private readonly OrganisationMapperInterface $organisationMapper,
-		private readonly OrganisationActingUser $actingUser,
-		private readonly LoggerInterface $logger,
-		private readonly ?OrganisationPublication $publication=null,
-	) {
+	public function __construct(private readonly OrganisationSourceContext $context) {
 	}//end __construct()
 
 	/**
@@ -71,9 +58,9 @@ class OrganisationListing {
 	 */
 	public function followed(string $uuid): ?Organisation {
 		try {
-			return $this->organisationMapper->findByUuidFollowingMerge(uuid: $uuid);
+			return $this->context->organisationMapper->findByUuidFollowingMerge(uuid: $uuid);
 		} catch (Throwable $e) {
-			$this->logger->debug('[ObjectSource:organisation-source] could not read organisation: ' . $e->getMessage());
+			$this->context->logger->debug('[ObjectSource:organisation-source] could not read organisation: ' . $e->getMessage());
 			return null;
 		}
 	}//end followed()
@@ -88,39 +75,44 @@ class OrganisationListing {
 	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-the-projection-is-not-an-enumeration-oracle-req-orp-103
 	 */
 	public function visible(array $query): array {
-		$acting = $this->actingUser->userSession->getUser();
-
+		$acting = $this->context->actingUser->userSession->getUser();
 		$search = (string)($query['filters']['search'] ?? $query['_search'] ?? $query['search'] ?? '');
-		$limit = (int)($query['limit'] ?? 200);
-		$offset = (int)($query['offset'] ?? 0);
+		$found  = ($acting === null) ? ['all' => false, 'rows' => []] : $this->ownOrAll(uid: $acting->getUID(), query: $query);
+		if ($found === null) {
+			return [];
+		}
 
-		$organisations = [];
-		if ($acting !== null) {
-			try {
-				if ($this->actingUser->groupManager->isAdmin($acting->getUID()) === true) {
-					$organisations = $this->organisationMapper->findAll(limit: $limit, offset: $offset, filters: []);
-					return array_values(self::matching(organisations: $organisations, search: $search));
-				}
-
-				$organisations = $this->organisationMapper->findByUserId($acting->getUID());
-			} catch (Throwable $e) {
-				$this->logger->warning('[ObjectSource:organisation-source] could not list organisations: ' . $e->getMessage());
-				return [];
-			}
+		if ($found['all'] === true) {
+			return array_values(self::matching(organisations: $found['rows'], search: $search));
 		}
 
 		// Anyone who is not an administrator also lists what an app has
 		// published (REQ-ORP-108): an anonymous caller sees only that.
-		$published     = ($this->publication?->publishedOrganisations(own: $organisations) ?? []);
-		$organisations = array_merge(array_values($organisations), $published);
-		$visible       = array_values(self::matching(organisations: $organisations, search: $search));
+		$published = ($this->context->publication?->publishedOrganisations(own: $found['rows']) ?? []);
+		$visible   = array_values(self::matching(organisations: array_merge(array_values($found['rows']), $published), search: $search));
 
-		if ($acting === null) {
-			return array_slice($visible, max(0, $offset), max(0, $limit));
-		}
-
-		return $visible;
+		return ($acting === null) ? array_slice($visible, max(0, (int)($query['offset'] ?? 0)), max(0, (int)($query['limit'] ?? 200))) : $visible;
 	}//end visible()
+
+	/**
+	 * An administrator's page of every organisation, or a member's own ones; null when the read fails.
+	 *
+	 * @param string               $uid   The acting user's id.
+	 * @param array<string, mixed> $query Query (limit/offset).
+	 *
+	 * @return array{all: bool, rows: array<int, Organisation>}|null The rows, or null on failure (fails closed).
+	 */
+	private function ownOrAll(string $uid, array $query): ?array {
+		try {
+			$mapper  = $this->context->organisationMapper;
+			$isAdmin = $this->context->actingUser->groupManager->isAdmin($uid) === true;
+			$rows    = $isAdmin ? $mapper->findAll(limit: (int)($query['limit'] ?? 200), offset: (int)($query['offset'] ?? 0), filters: []) : $mapper->findByUserId($uid);
+			return ['all' => $isAdmin, 'rows' => $rows];
+		} catch (Throwable $e) {
+			$this->context->logger->warning('[ObjectSource:organisation-source] could not list organisations: ' . $e->getMessage());
+			return null;
+		}
+	}//end ownOrAll()
 
 	/**
 	 * Filter organisations by a search term over the fields a person would type.

@@ -145,12 +145,9 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 		private readonly ?OrganisationPublication $publication=null,
 	) {
 		$this->parts = new OrganisationProjectionParts(
-			organisationMapper: $organisationMapper,
-			actingUser: $actingUser,
-			logger: $logger,
-			organisationService: $organisationService,
-			publication: $publication,
-			projected: self::PROJECTED
+			context: new OrganisationSourceContext(
+				parts: compact('organisationMapper', 'actingUser', 'logger', 'organisationService', 'publication') + ['projected' => self::PROJECTED]
+			)
 		);
 	}//end __construct()
 
