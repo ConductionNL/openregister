@@ -504,3 +504,8 @@
 - Not linkable (spec vs code differ or Then not asserted): occurrence-count ends profile (code still computes nextRunDate when ended; spec says none scheduled), period-close reopen (no auditor notification in lib), inventory-cogs-posting (spec says accounts 7000/1400 + subLedger, code uses cogs_account/inventory_account config, no subLedger), dunning pause (no-rente-accrual half not asserted), payment-plan 'no reminder' (test checks hasActivePause, not a dunning run), ObjectPaymentRequestValidator 'validates' (asserts true only).
 - Tool: ~/rep.json from check_e2e_coverage.py --mode report plus a Jaccard matcher (test names vs scenario titles, threshold 0.4) gave 223 candidates, top 60 read; most near-misses need a code or spec fix first.
 - TRAP: composer-cloud.sh (bin/) took about 3 min here and caches vendor in ~/w.
+
+## 2026-12-22T19:50:12Z jc-2 (sonnet), cov-shillinq-n-z
+- shillinq#4129 (feature/cov-shillinq-n-z-jc2-1222 -> feature/test-coverage, non-draft): 3 n-z scenarios linked (rate-card user-over-role, spend-by-supplier, spend-by-category); mutations killed; full phpunit-unit 16201 OK. gate-19 uncovered 1606 -> 1603.
+- Matcher over n-z (261 uncovered): top 40 read. Not linkable, need a spec or code fix first: portal-contribution supplier/customer/accountant manifest (spec says label 'Shillinq' and old collection ids, code differs; accountant spec lists financialStatements, code omits it), payment-run clean-run export (test only checks no blocked line), object-payment-requests case validation (asserts true only), recurring-invoicing occurrence count. Candidates 41+ at threshold 0.3 not fully read.
+- Full phpunit-unit run took 10 minutes.
