@@ -62,12 +62,11 @@ final class AuditObjectTrails {
 	 * Constructor.
 	 *
 	 * @param AuditTrailControllerServices $services   The audit-trail controller services.
-	 * @param AuditHistoryObject           $history    The object finder.
 	 * @param AuditListParams              $listParams The list parameter reader.
 	 */
-	public function __construct(AuditTrailControllerServices $services, AuditHistoryObject $history, AuditListParams $listParams) {
+	public function __construct(AuditTrailControllerServices $services, AuditListParams $listParams) {
 		$this->services = $services;
-		$this->history = $history;
+		$this->history = new AuditHistoryObject(services: $services);
 		$this->listParams = $listParams;
 	}//end __construct()
 
@@ -154,10 +153,7 @@ final class AuditObjectTrails {
 	 */
 	private function objectsForReader(AuditObjectRef $object): JSONResponse {
 		try {
-			$page = $this->services->readers->historyForReaders->page(
-				ref: new ObjectRef(register: $object->register, schema: $object->schema, id: $object->id),
-				params: $this->listParams->extractRequestParameters()
-			);
+			$page = $this->readerPage(object: $object);
 		} catch (PurposeRefusedException $refusal) {
 			return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
 		} catch (MultipleObjectsReturnedException $e) {
@@ -174,4 +170,18 @@ final class AuditObjectTrails {
 
 		return new JSONResponse(data: $page);
 	}//end objectsForReader()
+
+	/**
+	 * A reader's page of one object's trail, or null when the reader may not read the object.
+	 *
+	 * @param AuditObjectRef $object The object.
+	 *
+	 * @return array|null The page, or null.
+	 */
+	private function readerPage(AuditObjectRef $object): ?array {
+		return $this->services->readers->historyForReaders->page(
+			ref: new ObjectRef(register: $object->register, schema: $object->schema, id: $object->id),
+			params: $this->listParams->extractRequestParameters()
+		);
+	}//end readerPage()
 }//end class

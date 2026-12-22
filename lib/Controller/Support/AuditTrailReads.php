@@ -59,12 +59,11 @@ final class AuditTrailReads {
 	 *
 	 * @param AuditTrailControllerServices $services   The audit-trail controller services.
 	 * @param IRequest                     $request    The request to read.
-	 * @param AuditListParams              $listParams The list parameter reader.
 	 */
-	public function __construct(AuditTrailControllerServices $services, IRequest $request, AuditListParams $listParams) {
+	public function __construct(AuditTrailControllerServices $services, IRequest $request) {
 		$this->services = $services;
 		$this->request = $request;
-		$this->listParams = $listParams;
+		$this->listParams = new AuditListParams(request: $request);
 	}//end __construct()
 
 	/**

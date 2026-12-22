@@ -99,8 +99,8 @@ final class AuditTrailDesks {
 		$this->objectLogs = new AuditObjectLogs(services: $services, request: $request);
 		$this->history = new AuditHistoryObject(services: $services);
 		$this->exports = new AuditExports(services: $services, request: $request);
-		$this->reads = new AuditTrailReads(services: $services, request: $request, listParams: $this->listParams);
-		$this->objectTrails = new AuditObjectTrails(services: $services, history: $this->history, listParams: $this->listParams);
+		$this->reads = new AuditTrailReads(services: $services, request: $request);
+		$this->objectTrails = new AuditObjectTrails(services: $services, listParams: $this->listParams);
 		$this->offsetPages = new AuditOffsetPages(services: $services, listParams: $this->listParams);
 	}//end __construct()
 }//end class

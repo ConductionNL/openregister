@@ -559,16 +559,8 @@ class AuditTrailController extends Controller {
 			return $denial;
 		}
 
-		// Get export specific parameters.
-		$format = $this->request->getParam('format', 'csv');
-		$includeChanges = filter_var($this->request->getParam('includeChanges', true), FILTER_VALIDATE_BOOLEAN);
-
-		if ($this->desks->listParams->wantsCursor() === true || $this->desks->listParams->pageFilters() !== []) {
-			return $this->desks->exports->page(format: (string)$format, includeChanges: $includeChanges);
-		}
-
 		try {
-			return $this->desks->exports->all(format: $format, includeChanges: $includeChanges);
+			return $this->desks->exports->requested();
 		} catch (\Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Export failed');
 		}
