@@ -166,6 +166,29 @@ class MigrationPack extends Entity implements JsonSerializable {
 	}//end getDefinitionArray()
 
 	/**
+	 * Stamp a new pack as created and saved now.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/migration-mapping-packs/spec.md
+	 */
+	public function stampCreated(): void {
+		$this->setCreatedAt(new DateTime());
+		$this->stampSaved();
+	}//end stampCreated()
+
+	/**
+	 * Stamp the pack as saved now.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/migration-mapping-packs/spec.md
+	 */
+	public function stampSaved(): void {
+		$this->setUpdatedAt(new DateTime());
+	}//end stampSaved()
+
+	/**
 	 * The serialised values that differ from the stored ones, by field name.
 	 *
 	 * @return array<string, mixed>
