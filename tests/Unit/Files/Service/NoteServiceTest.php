@@ -236,6 +236,92 @@ class NoteServiceTest extends TestCase {
 	}
 
 	/**
+	 * Attributing an adopted note files it under the external author with the source's name; its text stays.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-adopting-a-note-can-set-its-author-req-syn-012
+	 */
+	public function testAttributingANoteSetsItsActorAndShownName(): void {
+		$comment = $this->createStatefulComment('9', 'Old text', 'sync-bot', ['visibility' => 'public']);
+		$comment->expects($this->never())->method('setMessage');
+		$comment->expects($this->once())->method('setActor')->with('external', 'jira-7');
+		$this->commentsManager->method('get')->with('9')->willReturn($comment);
+		$this->commentsManager->expects($this->once())->method('save')->with($comment);
+
+		$this->service->attributeNote(9, new \OCA\OpenRegister\Kernel\Contracts\Value\NoteAttribution(new NoteAuthor('external', 'jira-7'), 'Remco (Jira)'));
+
+		$this->assertSame(['visibility' => 'public', 'actorDisplayName' => 'Remco (Jira)'], $comment->getMetaData());
+	}
+
+	/**
+	 * Attributing a note to an account drops a shown name an external author left behind.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-adopting-a-note-can-set-its-author-req-syn-012
+	 */
+	public function testAttributingANoteToAnAccountDropsTheShownName(): void {
+		$comment = $this->createStatefulComment('9', 'Old text', 'sync-bot', ['actorDisplayName' => 'Old name']);
+		$comment->expects($this->once())->method('setActor')->with('users', 'anna');
+		$this->commentsManager->method('get')->willReturn($comment);
+
+		$this->service->attributeNote(9, new \OCA\OpenRegister\Kernel\Contracts\Value\NoteAttribution(new NoteAuthor('users', 'anna'), 'Ignored'));
+
+		$this->assertSame([], $comment->getMetaData());
+	}
+
+	public function testAttributingANoteToABlankActorIsRefused(): void {
+		$this->commentsManager->expects($this->never())->method('save');
+		$this->expectExceptionCode(400);
+
+		$this->service->attributeNote(9, new \OCA\OpenRegister\Kernel\Contracts\Value\NoteAttribution(new NoteAuthor('users', ' ')));
+	}
+
+	/**
+	 * A sync rewrites a linked note's text, keeping the old text as a version by its author.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-brings-a-synced-notes-text-in-line-with-its-source-req-syn-007
+	 */
+	public function testASyncRewritesTheTextOfTheNoteLinkedToTheSource(): void {
+		$comment = $this->createStatefulComment('9', 'Old text', 'ext-author', [\OCA\OpenRegister\Files\Service\NoteExternalId::KEY => 'c-1']);
+		$comment->expects($this->once())->method('setMessage')->with('New text');
+		$this->commentsManager->method('get')->with('9')->willReturn($comment);
+		$this->commentsManager->expects($this->once())->method('save')->with($comment);
+		$this->versions->expects($this->once())->method('record')->with($comment, 'ext-author');
+
+		$note = $this->service->syncNote(9, (new \OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft('obj-uuid', 'New text'))->withExternalId('c-1'));
+
+		$this->assertTrue($note['synced']);
+	}
+
+	public function testASyncOfAnUnchangedTextSavesNothing(): void {
+		$comment = $this->createStatefulComment('9', 'Same', 'ext-author', [\OCA\OpenRegister\Files\Service\NoteExternalId::KEY => 'c-1']);
+		$comment->expects($this->never())->method('setMessage');
+		$this->commentsManager->method('get')->willReturn($comment);
+		$this->commentsManager->expects($this->never())->method('save');
+		$this->versions->expects($this->never())->method('record');
+
+		$note = $this->service->syncNote(9, (new \OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft('obj-uuid', 'Same'))->withExternalId('c-1'));
+
+		$this->assertFalse($note['synced']);
+	}
+
+	public function testASyncNeverRewritesANoteOfAnotherSourceOrNone(): void {
+		$other = $this->createStatefulComment('9', 'Old', 'admin', [\OCA\OpenRegister\Files\Service\NoteExternalId::KEY => 'c-2']);
+		$local = $this->createStatefulComment('9', 'Old', 'admin', null);
+		$other->expects($this->never())->method('setMessage');
+		$local->expects($this->never())->method('setMessage');
+		$this->commentsManager->method('get')->willReturnOnConsecutiveCalls($other, $local);
+		$this->commentsManager->expects($this->never())->method('save');
+
+		foreach (['another source', 'no source'] as $case) {
+			try {
+				$this->service->syncNote(9, (new \OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft('obj-uuid', 'New'))->withExternalId('c-1'));
+				$this->fail('a note of ' . $case . ' was rewritten');
+			} catch (\Exception $e) {
+				$this->assertSame(409, $e->getCode(), $case);
+			}
+		}
+	}
+
+	/**
 	 * A note written here has no `externalId` field.
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-notes-and-follows/spec.md
