@@ -357,7 +357,12 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 		$rich = array_merge(
 			$this->headline(card: $card, objectData: $objectData, parsed: $parsed),
 			$this->location(parsed: $parsed, selfData: $selfData),
-			['properties' => (new ObjectPreviewText(l10n: $this->l10n))->cardProperties(rows: ($card?->summaryRows(objectData: $objectData) ?? []), objectData: $objectData)]
+			[
+				'properties' => (new ObjectPreviewText(l10n: $this->l10n))->cardProperties(
+					rows: ($card?->summaryRows(objectData: $objectData) ?? []),
+					objectData: $objectData
+				),
+			]
 		);
 
 		// Only a declared image adds the key: an undeclared schema's card keeps
@@ -381,7 +386,8 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	private function headline(?ReferenceCardDeclaration $card, array $objectData, array $parsed): array {
 		return [
 			'id' => $parsed['uuid'],
-			'title' => ($card?->title(objectData: $objectData) ?? (new ObjectPreviewText(l10n: $this->l10n))->extractTitle(objectData: $objectData, selfData: $objectData['@self'])),
+			'title' => ($card?->title(objectData: $objectData)
+				?? (new ObjectPreviewText(l10n: $this->l10n))->extractTitle(objectData: $objectData, selfData: $objectData['@self'])),
 			'description' => $this->cardDescription(card: $card, objectData: $objectData, parsed: $parsed),
 		];
 	}//end headline()

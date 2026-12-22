@@ -425,7 +425,15 @@ final class LifecycleStateValidator {
 	 */
 	private static function declaredNames(array $entry): array {
 		$names = ($entry['fields'] ?? ($entry['field'] ?? null));
-		return (is_string($names) === true) ? [$names] : (is_array($names) === true ? $names : []);
+		if (is_string($names) === true) {
+			return [$names];
+		}
+
+		if (is_array($names) === true) {
+			return $names;
+		}
+
+		return [];
 	}//end declaredNames()
 
 	/**

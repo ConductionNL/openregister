@@ -169,7 +169,8 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 		// real path below stays 100% intact for non-mock sources; mock is
 		// opt-in per source. {@see resolveMockBody()} for the resolution.
 		if (($target['config']['mock'] ?? false) === true) {
-			return (new ExternalSourceConfig(responses: $this->responses, logger: $this->logger))->resolveMockBody(config: $target['config'], sourceId: $target['sourceId']);
+			$mock = new ExternalSourceConfig(responses: $this->responses, logger: $this->logger);
+			return $mock->resolveMockBody(config: $target['config'], sourceId: $target['sourceId']);
 		}
 
 		try {
@@ -245,7 +246,8 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 		// audit record) gets a fully-shaped response without a real call.
 		if (($target['config']['mock'] ?? false) === true) {
 			$config = $target['config'];
-			return ['body' => (new ExternalSourceConfig(responses: $this->responses, logger: $this->logger))->resolveMockBody(config: $config, sourceId: $target['sourceId']), 'meta' => (new ExternalSourceConfig(responses: $this->responses, logger: $this->logger))->mockMeta(config: $config)];
+			$mock = new ExternalSourceConfig(responses: $this->responses, logger: $this->logger);
+			return ['body' => $mock->resolveMockBody(config: $config, sourceId: $target['sourceId']), 'meta' => $mock->mockMeta(config: $config)];
 		}
 
 		try {
