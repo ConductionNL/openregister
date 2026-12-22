@@ -512,3 +512,6 @@
 
 ## 2026-12-22T10:59:59Z cc-3 (sonnet) app-learniq perf
 - learniq#3560 (feature/perf-learniq-changed-sessions-cc3 -> feature/performance, non-draft): the ag-2 lever is built. Cohort read keeps the window end; optional ChangedSessionsSource (changedAt gte yesterday) feeds todaysChanges. Units green, mutation checked; NOT measured on a stack (timetable/mine before/after still to do by an owner with a refstack).
+
+## 2026-12-22T12:12:16Z cb-6 (sonnet) app-learniq short check
+- No CONFLICTING PR (3560 clean into feature/performance; 3559/3521 promotions blocked on checks), main CI green (21 Dec 13:44Z). Goals 1 and 4 done; coverage/perf still need a live stack. Not repeating the stack for this lane; #3560 still needs a refstack measurement.

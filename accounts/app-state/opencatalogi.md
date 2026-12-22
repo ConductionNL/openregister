@@ -455,3 +455,11 @@
 - Left (lizard NLOC>15): Application::registerAppHostObservability/boot, AtomFeedService::toAtom, ErrorReportIntake::submit, CitizenCollectionService::addItem/noted, MetadataSuggestionService (2), SignedInReadService::read, DcatService::withInstanceTerms, SchemaOrgService::datasetRefs, SettingsService::manualImport, EdepotHandover::request, DcatMappingService (2), ChangesService::changesSince, FileService (2), WooService::loadAssessments, PublicationService (3).
 - SETUP: composer-local route took under 3 min here; /root/prep.php PSR-4 prepend works with `php -d auto_prepend_file=/root/prep.php vendor/bin/phpunit -c phpunit-unit.xml`.
 - 2026-12-22T10:22Z ag-5 run-end 34m reason:other: context is large after two apps; pushed and noting where I stopped lanes:app-integriq,app-opencatalogi
+
+## 2026-12-22T12:12Z jc-3 (sonnet) app-opencatalogi, goal 4
+- Goal 1: main no failed check, no conflicting PRs of ours. opencatalogi#3838 (feature/refactor-oc-jc3-20261222 -> feature/refactor-oc-ag6-20261222, non-draft, stacked on #3836): about 30 units under NLOC 16 (lizard over lib 61 -> 40, of which 4 Migration changeSchema are excluded). Full tests/Unit 8592 OK, every new helper mutant-checked, 6 new tests for paths that were untested.
+- SETUP: `bash ~/st/bin/composer-cloud.sh` (run inside the repo) takes 20 s when ~/w has the vendor cache; /root/prep.php PSR-4 prepend as before; `python3 -m lizard lib -l php -T nloc=16 -w` lists the units (the -L flag is line length, not NLOC).
+- TRAP: a new type hint on a class from another namespace needs its `use` (HarvestBatch lives in OCA\OpenRegister\Service\Sync); without it the tests fail 13 times with no obvious message.
+- TRAP: ApplicationRegisterInvariantTest reads source text of register helpers; a new static helper that constructs a Generic*Controller must be added to that test (done for healthController).
+- Left (nloc>15): DirectoryService (about 18 units), PublicationsController (7), ListingsController::listing, ServiceCatalogueController (2), DatasetViewController::viewData, BackfillPublicationLifecycleState::run/tightenReadRule, ListenerRegistrar (2, see trap), PublishedTableEditController::updateDictionary, FederationController/PublicationsController __construct.
+2026-12-22T12:12:23Z jc-3 run-end 39m reason:context-full lanes:app-opencatalogi

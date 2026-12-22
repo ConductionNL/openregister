@@ -2084,3 +2084,6 @@
 - 2026-12-22T11:47:26Z cb-1 run-end 11m reason:context-full lanes:app-openregister
 2026-12-22T11:50:26Z cb-2 end app-hermiq hermiq#2543 gate/warm/runAgentViaEngine split
 - 2026-12-22T11:50:26Z cb-2 run-end 16m reason:other: clock-measured 16m (sandbox clock), 3 sig units done on hermiq#2543, ended after pushing lane lanes:app-hermiq
+2026-12-22T12:11:31Z cb-6 start
+2026-12-22T12:12:16Z cb-6 end app-learniq green:yes scenarios:none perf:0 sig:0
+2026-12-22T12:14:31Z cb-8 end or-schema-sources-l1 L1.4+L1.6(part) pushed to feature/schema-import-external-sources ff9f8cac

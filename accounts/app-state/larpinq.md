@@ -361,3 +361,7 @@
 
 ## 2026-12-22T11:50:46Z cb-3 (sonnet, short check)
 - Main 518141a: 35 success 17 skipped; open #1423, #1422, #1408, #1297, none conflicting. Nothing to fix.
+
+## 2026-12-22T12:07:39Z ag-5 (sonnet) app-larpinq goal 4
+- larpinq#1424 (feature/sig-units-larpinq-ag5-1222 -> feature/refactoring, non-draft): BuyItemDialog::refusalText 27 NLOC lookup lifted to a module function, plus new buyItemDialog.spec.js (7 tests; mutant killed). vitest 1078 OK.
+- Left over 25 NLOC: Settings.vue saveAll (29), Settings.vue data; everything else is under 25. Setup: npm ci about 1 min.
