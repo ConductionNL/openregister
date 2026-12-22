@@ -193,7 +193,8 @@ class BackfillObjectSlugsCommand extends Command {
 		}
 
 		$this->printResult(result: $result, output: $output);
-		$output->writeln((new BackfillObjectSlugsReport())->summaryLine(summary: $result['summary'], dryRun: $request->dryRun));
+		$report = new BackfillObjectSlugsReport();
+		$output->writeln($report->summaryLine(summary: $result['summary'], dryRun: $request->dryRun));
 
 		return Command::SUCCESS;
 	}//end runBackfill()
