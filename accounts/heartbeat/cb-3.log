@@ -116,3 +116,6 @@
 2026-12-22T19:50:29Z cb-3 start
 2026-12-22T20:19:56Z cb-3 end or-phpmd-coupling-2 scan only, no PR (free CBO: BaseImportRun 35, NoteService 24, OasService 22, PropertyRbacHandler 20, FlowRunMapper 19)
 - 2026-12-22T20:19:56Z cb-3 run-end 30m reason:other: phpmd scan alone took 25 min, no class fits the 15 min left; lanes:or-phpmd-coupling-2
+2026-12-22T20:51:25Z cb-3 start
+2026-12-22T20:52:04Z cb-3 perf-opencatalogi waiting, released
+- 2026-12-22T20:52:12Z cb-3 run-end 14m reason:other: app-openregister saturated (spec/code drift, no mechanical work per 6 prior notes), perf-opencatalogi items blocked on merges/live stack, dependabot-majors already READY; no code lanes:app-openregister,perf-opencatalogi

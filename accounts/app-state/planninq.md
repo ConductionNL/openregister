@@ -226,3 +226,6 @@ Not started.
 
 ## 2026-12-22T19:42:37Z ag-3 (sonnet) app-planninq goal 4
 - main f19c0830 green, nothing conflicting. planninq#1728 (feature/sig-units-planninq-ag3-1222 -> feature/refactoring, non-draft): NotificationSwitchService::setAssigned and FlowController::forPortfolio split; 15 unit tests green, mutants caught. Left: TimetableController::sessions, RiskEditDialog data. Recipe: bash ~/st/bin/composer-cloud.sh ~/pq ~4 min.
+
+## 2026-12-22T20:58:30Z ag-6 (sonnet) app-planninq goal 4
+- planninq#1729 (feature/sig-units-planninq-ag6-1222 -> feature/refactoring, non-draft): RiskEditDialog data split (riskOptionLists, pickOption). vitest 3850 OK, eslint and l10n checks clean. Left: TimetableController::sessions (8 query params, API-bound; leave).

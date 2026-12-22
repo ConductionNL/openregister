@@ -2216,3 +2216,6 @@
 2026-12-22T20:28:39Z cc-8 start
 2026-12-22T20:29:07Z cc-8 end integriq-github-app-connection-1220 still waiting on Ruben (5.1)
 2026-12-22T20:39:19Z cc-8 end contract-flag-args-1221 BooleanArgumentFlag: 39->39 on main (36 after #16674, 35 after #16708); three PRs handed back
+2026-12-22T21:01:27Z cc-4 start
+2026-12-22T21:02:45Z cc-4 end app-opencatalogi green:yes(image known) scenarios:- perf:0 sig:1 unit
+2026-12-22T21:07:32Z cc-8 end iafc-webhook-test-findings items 1,3,4,5,6 in openregister#16772 + integriq#5066; item 2 open
