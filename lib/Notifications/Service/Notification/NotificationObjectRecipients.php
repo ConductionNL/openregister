@@ -39,18 +39,37 @@ use Psr\Log\LoggerInterface;
 class NotificationObjectRecipients {
 
 	/**
+	 * The container for watchers and `expression` resolvers; null disables them.
+	 *
+	 * @var IServerContainer|null
+	 */
+	private ?IServerContainer $serverContainer = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IGroupManager         $groupManager    Group resolver for the object ACL.
-	 * @param LoggerInterface       $logger          Logger for resolution diagnostics.
-	 * @param IServerContainer|null $serverContainer Container for watchers and `expression` resolvers; null disables them.
+	 * @param IGroupManager   $groupManager Group resolver for the object ACL.
+	 * @param LoggerInterface $logger       Logger for resolution diagnostics.
 	 */
 	public function __construct(
 		private readonly IGroupManager $groupManager,
 		private readonly LoggerInterface $logger,
-		private readonly ?IServerContainer $serverContainer = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The same resolver reading through the given container.
+	 *
+	 * @param IServerContainer|null $container Container for watchers and `expression` resolvers; null disables them.
+	 *
+	 * @return self
+	 */
+	public function usingContainer(?IServerContainer $container): self {
+		$copy = clone $this;
+		$copy->serverContainer = $container;
+
+		return $copy;
+	}//end usingContainer()
 
 	/**
 	 * The watchers of the object, none without an object.

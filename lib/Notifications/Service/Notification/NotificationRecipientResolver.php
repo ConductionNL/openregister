@@ -584,6 +584,6 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 	 * @return NotificationObjectRecipients
 	 */
 	private function objectRecipients(): NotificationObjectRecipients {
-		return new NotificationObjectRecipients(groupManager: $this->groupManager, logger: $this->logger, serverContainer: $this->serverContainer);
+		return (new NotificationObjectRecipients(groupManager: $this->groupManager, logger: $this->logger))->usingContainer(container: $this->serverContainer);
 	}//end objectRecipients()
 }//end class

@@ -39,11 +39,10 @@ use Psr\Log\LoggerInterface;
  */
 class NotificationObjectRecipientsTest extends TestCase {
 	private function recipients(?IGroupManager $groups = null, ?IServerContainer $container = null): NotificationObjectRecipients {
-		return new NotificationObjectRecipients(
+		return (new NotificationObjectRecipients(
 			groupManager: ($groups ?? $this->createMock(IGroupManager::class)),
-			logger: $this->createMock(LoggerInterface::class),
-			serverContainer: $container
-		);
+			logger: $this->createMock(LoggerInterface::class)
+		))->usingContainer(container: $container);
 	}
 
 	public function testNoObjectAddressesNobody(): void {
