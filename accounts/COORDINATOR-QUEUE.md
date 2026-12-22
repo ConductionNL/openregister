@@ -69,3 +69,5 @@
 - 2026-12-22T05:40:52Z iafc-iq-sync-fixes (pool ag-8) READY openregister#16655 (sub-flow keepItems, item 14 engine half; opened non-draft). integriq follow-up branch feature/jira-relations-one-item-per-issue waits on its merge.
 - 2026-12-22T05:45:32Z dossiq-autoclose-memory (pool ag-8): dossiq#10232 DRAFT, steps 1-2 (opt-in first, no case scan when nothing opts in). Steps 3 (time budget) and 5 (other jobs) left for the next run.
 - 2026-12-22T05:55:56Z iafc-iq-sync-fixes (pool ag-8): openregister#16655 MERGED; integriq#5020 opened non-draft (item 14 package half, jira-issues-poll upsert keepItems). Open in lane: 18 OR half, 19, 21.
+- 2026-12-22T06:19:47Z cc-5 (pool) READY openregister#16654 48cb07a7 (phpmd-coupling-2: OAuth2RefreshService CBO 17->12, all new ctors <=2 params; ratchet --new-units, modularity, phpcs, psalm, 1052 credential tests green)
+- 2026-12-22T06:25:34Z iafc-iq-sync-fixes (pool ag-7) READY openregister#16661 (item 18 OR half, opened non-draft). integriq#5021 is DRAFT: mark it ready after #16661 merges.

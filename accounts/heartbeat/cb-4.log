@@ -84,3 +84,5 @@
 2026-12-22T05:17:09Z cb-4 end app-decidiq decidiq#3174 22 units CCN<=5, tests 7087 green
 - 2026-12-22T05:17:09Z cb-4 run-end 26m reason:other: ended early to avoid stalling on a long unattended session; context moderate lanes:app-decidiq
 2026-12-22T05:58:39Z cb-4 start
+2026-12-22T06:14:18Z cb-4 end app-hermiq green:yes scenarios:n/a perf:0 sig:0
+- 2026-12-22T06:14:37Z cb-4 run-end 16m reason:other: hermiq main green and its lib classes all tested, only browser coverage and perf/SIG work left (need a stack/opus); other apps' main CI green or just cancelled lanes:app-hermiq
