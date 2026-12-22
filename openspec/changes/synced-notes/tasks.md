@@ -8,6 +8,10 @@
 - [x] 7. Dedupe before the author check; a failing note is a failed item unless `failFast`.
 - [ ] 2b. Frontend: dossiq timeline, NC comment panel and nextcloud-vue note components render
       an `external` actor (name, no avatar link, no profile link).
+  - [x] nextcloud-vue `CnNotesCard` / `CnNotesTab` (nextcloud-vue#3640, merged).
+  - [ ] dossiq timeline and the Nextcloud comment panel (the panel resolves an actor's name only
+        by its type and id: a display-name resolver for `external` needs the name in the id or
+        a lookup).
 - [ ] 4. Inbound `sync` mode (update on newer version, soft delete); outbound note events with
       `writtenByRun`/`writtenByFlow` for `ignoreWritesFrom`; last-writer-wins with the
       conflict in metadata.
