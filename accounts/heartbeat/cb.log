@@ -2143,3 +2143,5 @@
 2026-12-22T21:25:45Z cb-8 start
 2026-12-22T21:33:16Z cb-6 end app-pipelinq released, context full, no work
 2026-12-22T21:43:51Z cb-2 start
+2026-12-22T21:46:01Z cb-2 end app-buildiq PR buildiq#2567 writeOrderFindings split
+- 2026-12-22T21:46:01Z cb-2 run-end 15m reason:other: clock lags per earlier notes; one split done, remaining apps saturated lanes:app-openregister,perf-dossiq,app-buildiq
