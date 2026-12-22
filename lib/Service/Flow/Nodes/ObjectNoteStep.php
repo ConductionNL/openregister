@@ -61,6 +61,13 @@ final class ObjectNoteStep {
 	private ?ObjectNotePosting $posting = null;
 
 	/**
+	 * Puts the notes the firing wrote on their objects' timelines; set by the step before the first item.
+	 *
+	 * @var ObjectNoteRecorder
+	 */
+	public ObjectNoteRecorder $recorder;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FlowNodeCall $call  The input items, the step configuration and the run context.
