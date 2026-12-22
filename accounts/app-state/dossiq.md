@@ -952,3 +952,9 @@
 - TRAP: QueueItemLifecycleIsConsultedTest greps source text for how sources pass `subject`. If you reshape a call, update its regex.
 - TRAP: golden recorders (tests/Support/MatchesGoldenFiles) drop args equal to their default. Re-record with GOLDEN_RECORD=1 and check that the diff is only the reshape.
 - Left: CaseRemedy, AssessedDecision and other 7+ param ctors are DI-autowired services (they cannot take an array; they need a class split). Wide public units, each needing its own PR: ZgwResourceOperations::update/destroy (15 callers, 51 mocks), CaseTimeline::record (27 callers, 183 record mocks), BerichtenboxAdapterInterface::sendMessage (42 calls, 41 mocks), InboundMessage ctor (28 sites, value object, doable), CaseRemedy-like services via split.
+
+## 2026-12-22T01:11:24Z cb-4 (sonnet), app-dossiq
+- Goal 4: dossiq#10223 (feature/refactor-units-dossiq-1222-cb4 -> feature/refactoring, non-draft): InboundMessage ctor 10->4 (fields array), CaseCaptureService::attachCapture 6->1 (CaptureFiling::create), CaseCustodyChain::move 6->1 (CustodyMove::create). Email, capture, transfer and custody tests green, mutants caught.
+- TRAP: a golden recorder (tests/Support/MakesRecordedCaseTransfers.php) renders object args as <Class>; flatten the value object's fields there to keep the golden file unchanged. phpmd refuses a static factory named of() (ShortMethodName): use create().
+- TRAP: python open(p,'w').write(f(open(p).read())) truncates the file before the read; read first.
+- Left (DI service ctors, need a class split): CaseRemedy 8, AssessedDecision 8, RetiredNodeTranslator 7, PackageInstaller 8, InstalledPackageExamples 7, DossiqAskPersonNode 6. Wide public: ZgwResourceOperations::update/destroy, CaseTimeline::record (27 callers), BerichtenboxAdapterInterface::sendMessage.
