@@ -2849,6 +2849,7 @@ components:
       - ".*/lib/Service/Import/ImportSourceCheck[.]php"
       - ".*/lib/Service/Import/ImportTarget[.]php"
       - ".*/lib/Service/Import/ImportValueCaster[.]php"
+      - ".*/lib/Service/Import/ImportedRowHistory[.]php"
       - ".*/lib/Service/Import/InstanceAppConfigReader[.]php"
       - ".*/lib/Service/Import/InstanceFileCollector[.]php"
       - ".*/lib/Service/Import/InstanceSecretFilter[.]php"

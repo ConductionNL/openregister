@@ -109,6 +109,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setRuleDigest(?string $ruleDigest)
  * @method string|null getRuleVersion()
  * @method void setRuleVersion(?string $ruleVersion)
+ * @method DateTime|null getOccurredAt()
+ * @method void setOccurredAt(?DateTime $occurredAt)
  * @method string|null getCategory()
  * @method void setCategory(?string $category)
  * @method string|null getProcessingActivityId()
@@ -541,6 +543,22 @@ class AuditTrail extends Entity implements JsonSerializable, AuditRecordInterfac
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	protected ?string $ruleVersion = null;
+
+	/**
+	 * The moment the recorded change originally happened, for an entry a
+	 * historic register import brought in from a row's `@self.history`.
+	 *
+	 * `created` keeps the write moment, so the chain's write order and the
+	 * retention clock are unchanged; this field says when the change itself
+	 * happened. Null on every entry written live. Sealed only when set
+	 * ({@see AuditTrailFieldTypes::SEALED_WHEN_SET}), so existing
+	 * rows canonicalise exactly as before.
+	 *
+	 * @var DateTime|null
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/audit-trail-immutable/spec.md#requirement-an-audit-row-records-when-the-change-happened-apart-from-when-it-was-written
+	 */
+	protected ?DateTime $occurredAt = null;
 
 	/**
 	 * Which history the row belongs to: `domain` or `administrative`

@@ -78,6 +78,7 @@ final class AuditTrailFieldTypes {
 		'ruleDigest' => 'string',
 		'ruleVersion' => 'string',
 		'category' => 'string',
+		'occurredAt' => 'datetime',
 	];
 
 	/**
@@ -115,5 +116,5 @@ final class AuditTrailFieldTypes {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-rule-digest-is-part-of-the-hash-chain
 	 */
-	public const SEALED_WHEN_SET = ['ruleDigest', 'ruleVersion'];
+	public const SEALED_WHEN_SET = ['ruleDigest', 'ruleVersion', 'occurredAt'];
 }//end class

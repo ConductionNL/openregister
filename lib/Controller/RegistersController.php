@@ -88,6 +88,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ImportScope;
 use OCA\OpenRegister\Kernel\Contracts\Value\ImportRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\ImportOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ImportMapping;
+use OCA\OpenRegister\Service\Import\ImportedRowHistory;
 
 /**
  * RegistersController handles REST API endpoints for register management
@@ -2249,8 +2250,14 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @param mixed                $peek    The decoded file.
 	 *
 	 * @return JSONResponse|null A 404 for a missing register, a 400 for an undetermined schema, or null.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ImportedRowHistory is a pure reader of the decoded file.
 	 */
 	private function jsonImportRefusal(array $options, mixed $peek): ?JSONResponse {
+		if ($options['historic'] !== true && ImportedRowHistory::anyRowCarriesHistory(decoded: $peek) === true) {
+			return new JSONResponse(data: ['error' => '@self.history is only accepted on a historic import (historic=true).'], statusCode: 400);
+		}
+
 		if ($this->isRegisterBundle(peek: $peek) === true) {
 			return null;
 		}

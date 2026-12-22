@@ -50,7 +50,7 @@ final class AuditTrailSealedForm {
 
 		foreach (AuditTrailFieldTypes::SEALED_WHEN_SET as $field) {
 			if (($values[$field] ?? null) !== null) {
-				$form[$field] = $values[$field];
+				$form[$field] = $this->value(value: $values[$field]);
 			}
 		}
 

@@ -78,6 +78,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
+use OCA\OpenRegister\Service\Lifecycle\KeepLifecycleStatesScope;
+use OCA\OpenRegister\Service\Import\ImportedRowHistory;
 
 /**
  * Service for importing data from various formats with ReactPHP optimization
@@ -976,7 +978,13 @@ class ImportService implements ObjectImporterInterface {
 					$outcome = 'updated';
 				}
 
-				$summary[$outcome][] = $this->saveJsonImportRow(row: $row, target: $target)->getUuid();
+				$history = $this->historyOfRow(row: $row);
+				$saved   = $this->saveJsonImportRow(row: $row, target: $target);
+				foreach ($history as $entry) {
+					$this->stores->auditTrailMapper->recordImportedHistory(object: $saved, entry: $entry);
+				}
+
+				$summary[$outcome][] = $saved->getUuid();
 			} catch (\Throwable $e) {
 				$summary['errors'][] = ['object' => $row['name'], 'error' => $e->getMessage(), 'type' => get_class($e)];
 			}
@@ -984,6 +992,35 @@ class ImportService implements ObjectImporterInterface {
 
 		return $summary;
 	}//end saveJsonImportRows()
+
+	/**
+	 * The checked `@self.history` of a resolved row, oldest first; empty when it has none.
+	 *
+	 * Checked before the row is saved, so a bad entry fails only its own row and writes nothing.
+	 * Only a historic import gets this far with a history: the controller refuses it otherwise.
+	 *
+	 * @param array<string, mixed> $row The resolved row.
+	 *
+	 * @return list<array{action: string, user: string|null, userName: string|null, changed: array<mixed>, occurredAt: \DateTime}>
+	 *
+	 * @throws InvalidArgumentException When the history or one of its entries cannot be read.
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-a-historic-import-carries-each-rows-own-past-changes-into-its-audit-trail
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) KeepLifecycleStatesScope is an ambient marker and ImportedRowHistory a pure reader.
+	 */
+	private function historyOfRow(array $row): array {
+		$history = ($row['history'] ?? null);
+		if ($history === null) {
+			return [];
+		}
+
+		if (KeepLifecycleStatesScope::isActive() === false) {
+			throw new InvalidArgumentException('@self.history is only accepted on a historic import (historic=true).');
+		}
+
+		return ImportedRowHistory::entries(history: $history);
+	}//end historyOfRow()
 
 	/**
 	 * Save one resolved row.

@@ -4780,4 +4780,34 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		$auditTrail->setObject($target->object);
 		$auditTrail->setObjectUuid($target->objectUuid);
 	}//end stampTarget()
+
+	/**
+	 * Write one imported history entry of an object as an audit row of the current import job.
+	 *
+	 * The row names the entry's own author and changes, `occurredAt` is the original moment,
+	 * `cause` is `import` and `importJobId` the import in flight; `created` stays the write moment.
+	 *
+	 * @param ObjectEntity $object The imported object.
+	 * @param array{action: string, user: string|null, userName: string|null, changed: array<mixed>, occurredAt: \DateTime} $entry The checked entry.
+	 *
+	 * @return AuditTrail The written row.
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-a-historic-import-carries-each-rows-own-past-changes-into-its-audit-trail
+	 */
+	#[\Override]
+	public function recordImportedHistory(ObjectEntity $object, array $entry): AuditTrail {
+		$auditTrail = self::actorEntry(
+			action: $entry['action'],
+			actor: ['userId' => ($entry['user'] ?? 'system'), 'userName' => ($entry['userName'] ?? $entry['user'] ?? 'System')]
+		);
+		$auditTrail->setObject($object->getId());
+		$auditTrail->setObjectUuid($object->getUuid());
+		$auditTrail->stampObjectScope(register: $object->getRegister(), schema: $object->getSchema());
+		$auditTrail->setChanged($entry['changed']);
+		$auditTrail->setOccurredAt($entry['occurredAt']);
+		$auditTrail->setImportJobId($this->requestImportJobId);
+		$auditTrail->setCause(WriteCause::IMPORT);
+
+		return $this->insertHashChained(auditTrail: $auditTrail);
+	}//end recordImportedHistory()
 }//end class

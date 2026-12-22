@@ -1,0 +1,136 @@
+<?php
+
+/**
+ * AuditTrailMapper::recordImportedHistory(): an imported history entry becomes an audit row that
+ * names its own author and original moment, marked as brought in by the import job.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Db
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-a-historic-import-carries-each-rows-own-past-changes-into-its-audit-trail
+ */
+
+declare(strict_types=1);
+
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
+namespace OCA\OpenRegister\Tests\Unit\Db;
+
+use DateTime;
+use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
+use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\AuditHashService;
+use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use OCP\IRequest;
+use OCP\IUserSession;
+use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Log\NullLogger;
+
+/**
+ * @covers \OCA\OpenRegister\Db\AuditTrailMapper
+ */
+final class AuditTrailImportedHistoryTest extends TestCase {
+
+	/**
+	 * The row keeps the entry's author, changes and original moment; created is the write moment.
+	 *
+	 * @return void
+	 */
+	public function testAnImportedEntryNamesItsAuthorAndOriginalMoment(): void {
+		$database = new MigratedSqliteDatabase($this, ['openregister_audit_trails']);
+		$mapper = $this->mapper(database: $database);
+		$mapper->setRequestImportJobId(importJobId: 'job-1');
+
+		$before = new DateTime();
+		$row = $mapper->recordImportedHistory(
+			object: $this->object(),
+			entry: [
+				'action' => 'update',
+				'user' => 'bob',
+				'userName' => 'Bob Builder',
+				'changed' => ['status' => ['old' => 'open', 'new' => 'closed']],
+				'occurredAt' => new DateTime('2024-03-04T05:06:07+00:00'),
+			]
+		);
+
+		$stored = $database->connection()->fetchAssociative(
+			'SELECT action, user, user_name, occurred_at, cause, import_job_id, object_uuid, created FROM openregister_audit_trails WHERE id = ?',
+			[$row->getId()]
+		);
+		$this->assertSame(['update', 'bob', 'Bob Builder', 'import', 'job-1', 'obj-1'], [
+			$stored['action'], $stored['user'], $stored['user_name'], $stored['cause'], $stored['import_job_id'], $stored['object_uuid'],
+		]);
+		$this->assertSame('2024-03-04 05:06:07', substr((string) $stored['occurred_at'], 0, 19));
+		$this->assertGreaterThanOrEqual($before->format('Y-m-d'), substr((string) $stored['created'], 0, 10));
+		$this->assertSame('2024-03-04T05:06:07+00:00', $mapper->find($row->getId())->jsonSerialize()['occurredAt']);
+	}//end testAnImportedEntryNamesItsAuthorAndOriginalMoment()
+
+	/**
+	 * A tampered original moment changes the canonical form the chain seals.
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/audit-trail-immutable/spec.md#requirement-an-audit-row-records-when-the-change-happened-apart-from-when-it-was-written
+	 *
+	 * @return void
+	 */
+	public function testATamperedMomentChangesTheSealedForm(): void {
+		$database = new MigratedSqliteDatabase($this, ['openregister_audit_trails']);
+		$mapper = $this->mapper(database: $database);
+		$row = $mapper->recordImportedHistory(
+			object: $this->object(),
+			entry: ['action' => 'create', 'user' => null, 'userName' => null, 'changed' => [], 'occurredAt' => new DateTime('2023-01-01T00:00:00+00:00')]
+		);
+		$hashes = new \ReflectionClass(AuditHashService::class);
+		$service = $hashes->newInstanceWithoutConstructor();
+		$sealed = $service->getCanonicalJson($mapper->find($row->getId()));
+
+		$database->connection()->update('openregister_audit_trails', ['occurred_at' => '2023-01-02 00:00:00'], ['id' => $row->getId()]);
+
+		$this->assertNotSame($sealed, $service->getCanonicalJson($mapper->find($row->getId())));
+		$this->assertSame(['system', 'System'], [$row->getUser(), $row->getUserName()]);
+	}//end testATamperedMomentChangesTheSealedForm()
+
+	/**
+	 * An object to record the history of.
+	 *
+	 * @return ObjectEntity
+	 */
+	private function object(): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setId(7);
+		$object->setUuid('obj-1');
+		$object->setRegister('3');
+		$object->setSchema('4');
+
+		return $object;
+	}//end object()
+
+	/**
+	 * A mapper over the migrated database, with no signed-in user and no services in the container.
+	 *
+	 * @param MigratedSqliteDatabase $database The database.
+	 *
+	 * @return AuditTrailMapper
+	 */
+	private function mapper(MigratedSqliteDatabase $database): AuditTrailMapper {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('not registered'));
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$request = $this->createMock(IRequest::class);
+		$request->method('getId')->willReturn('req-1');
+		$request->method('getRemoteAddress')->willReturn('127.0.0.1');
+
+		return new AuditTrailMapper($database->idbConnection(), new AuditTrailMapperServices($container, new NullLogger(), $session, $request));
+	}//end mapper()
+}//end class
