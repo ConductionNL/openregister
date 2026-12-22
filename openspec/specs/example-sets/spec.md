@@ -583,12 +583,14 @@ the handler of dossiq's jeugdwet example case.
 
 ### Requirement: The cast carries the handler the dossiq boards draw
 
-The Zuiddrecht cast SHALL carry Pieter Jansen (`pieter`, behandelaar, groups medewerkers and Vergunningen), the handler
-dossiq's boards draw as the reader, so a fragment can give him a saved view of his own.
+The Zuiddrecht cast SHALL carry Pieter Jansen (account `pieter`, an employee in the department Vergunningen, member of
+the group medewerkers), the handler dossiq's boards draw as the reader, so a fragment can give him a saved view of his own.
 
 #### Scenario: The shipped set carries the dossiq handler
 - **GIVEN** the shipped Zuiddrecht set
-- **THEN** its cast holds 18 people, Pieter Jansen among them in Vergunningen with the account id `pieter`
+- **THEN** its cast holds Pieter Jansen, an employee in the department Vergunningen with the account id `pieter` and a
+  member of the group medewerkers
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ZuiddrechtStaffFunctionsTest::testTheCastCarriesTheDossiqHandlerPieterJansen}
 
 ### Requirement: A fragment may give a resident a portal task
 
