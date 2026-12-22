@@ -1813,3 +1813,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - 2026-12-22T12:55:28Z jc-2 run-end 24m reason:other: sandbox clock only 24m on 8 CBO clears in one PR; the rest need multi-class reshaping and my context is large, stopping after pushing everything lanes:app-openregister
 - 2026-12-22T12:52:15Z ag-4 or-phpmd-size-2: #16713 grew (TranslationHandler TMM 26 + EC 82 -> 0, MetadataHydrationHandler TMM 28 -> under); claiming Service/Object/SearchQueryHandler (TMM 35) next, on the same branch.
 - 2026-12-22T12:53:43Z cb-3 or-phpmd-coupling-10 CLAIM: Service/Mcp McpClientNode-class (CBO 15, EC 53), InstanceSetLoader (CBO 14, EC 55), LifecycleEditReader, VectorEmbeddings; branch ...-phpmd-coupling-10-20261222-cb3
+- 2026-12-22T12:56:21Z jc-5 or-phpmd-coupling-2 CLAIM: MigrationPackService, ProcessDeclarationValidators (CBO 13); branch ...-coupling-2-20261222-jc5
