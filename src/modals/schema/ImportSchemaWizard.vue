@@ -102,10 +102,7 @@
 						v-model="query"
 						:label="t('openregister', 'Search')"
 						:showTrailingButton="query !== ''"
-						@trailingButtonClick="
-							query = ''
-							search()
-						"
+						@trailingButtonClick="clearSearch()"
 						@keydown.enter.prevent="search()" />
 					<NcButton @click="search()">
 						{{ t('openregister', 'Search') }}
@@ -786,6 +783,11 @@ export default {
 			} catch (error) {
 				this.error = error.message
 			}
+		},
+
+		clearSearch() {
+			this.query = ''
+			this.search()
 		},
 
 		async openPath(item) {
