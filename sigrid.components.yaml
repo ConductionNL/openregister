@@ -1289,6 +1289,7 @@ components:
       - ".*/lib/Service/Object/UserDraftActivation[.]php"
       - ".*/lib/Service/Object/UtilityHandler[.]php"
       - ".*/lib/Service/Object/UuidPattern[.]php"
+      - ".*/lib/Service/Object/ExternalSchemaFetcher[.]php"
       - ".*/lib/Service/Object/ValidateObject[.]php"
       - ".*/lib/Service/Object/ValidateObjectInterface[.]php"
       - ".*/lib/Service/Object/ValidationChunk[.]php"

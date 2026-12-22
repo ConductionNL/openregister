@@ -2566,6 +2566,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/UuidPattern[.]php$'
         - type: directory
+          value: 'lib/Service/Object/ExternalSchemaFetcher[.]php$'
+        - type: directory
           value: 'lib/Service/Object/ValidateObject[.]php$'
         - type: directory
           value: 'lib/Service/Object/ValidateObjectInterface[.]php$'
