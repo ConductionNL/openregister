@@ -462,7 +462,7 @@ class ObjectNoteNode implements
 		$actor = $this->people->user(context: $call->context, l10n: $this->l10n);
 		$step  = (new ObjectNoteStep(call: $call, actor: $actor))->withPosting(posting: new ObjectNotePosting(notes: $this->writers->notes, mode: $mode));
 
-		$step->recorder = new ObjectNoteRecorder(timeline: $this->writers->timeline, mode: $mode);
+		$step->withRecorder(recorder: new ObjectNoteRecorder(timeline: $this->writers->timeline, mode: $mode));
 
 		return $this->rights->runAs($actor, fn (): array => $this->postAll(items: $call->items, step: $step));
 	}//end noteItems()
@@ -509,7 +509,7 @@ class ObjectNoteNode implements
 		$note = $this->withStepModes(note: $note, config: $step->call->config);
 		try {
 			$outcome = $step->posting()->post(note: $note, author: fn (): NoteAuthor => $this->authorOf(json: $json, step: $step));
-			return $step->recorder->recorded(objectUuid: (string)$note['uuid'], outcome: $outcome);
+			return $step->recorder()->recorded(objectUuid: (string)$note['uuid'], outcome: $outcome);
 		} catch (RuntimeException $failure) {
 			return $step->failed(failure: $failure);
 		}

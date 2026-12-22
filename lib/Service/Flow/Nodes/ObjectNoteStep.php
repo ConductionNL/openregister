@@ -61,11 +61,11 @@ final class ObjectNoteStep {
 	private ?ObjectNotePosting $posting = null;
 
 	/**
-	 * Puts the notes the firing wrote on their objects' timelines; set by the step before the first item.
+	 * Puts the notes the firing wrote on their objects' timelines; set once, before the first item.
 	 *
-	 * @var ObjectNoteRecorder
+	 * @var ObjectNoteRecorder|null
 	 */
-	public ObjectNoteRecorder $recorder;
+	private ?ObjectNoteRecorder $recorder = null;
 
 	/**
 	 * Constructor.
@@ -110,6 +110,38 @@ final class ObjectNoteStep {
 
 		return $this->posting;
 	}//end posting()
+
+	/**
+	 * This firing, recording its notes through the given recorder.
+	 *
+	 * @param ObjectNoteRecorder $recorder Puts the notes the firing wrote on their objects' timelines.
+	 *
+	 * @return self This firing.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+	 */
+	public function withRecorder(ObjectNoteRecorder $recorder): self {
+		$this->recorder = $recorder;
+
+		return $this;
+	}//end withRecorder()
+
+	/**
+	 * The recorder of this firing.
+	 *
+	 * @return ObjectNoteRecorder The recorder.
+	 *
+	 * @throws LogicException When the step set none, which is a programming error.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+	 */
+	public function recorder(): ObjectNoteRecorder {
+		if ($this->recorder === null) {
+			throw new LogicException('An object-note firing records only after withRecorder().');
+		}
+
+		return $this->recorder;
+	}//end recorder()
 
 	/**
 	 * This firing, at the item with this position.
