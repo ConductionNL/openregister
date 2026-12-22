@@ -179,4 +179,17 @@ final class ArchivalAccess {
 	public function logError(string $message): void {
 		$this->logger->error($message);
 	}//end logError()
+
+	/**
+	 * Write the audit line of a reviewer being assigned to (or taken off) an entry.
+	 *
+	 * @param ArchivalReviewEntry $target   The list and the entry.
+	 * @param string|null         $reviewer The reviewer's user id, or null for unassigned.
+	 *
+	 * @return void
+	 */
+	public function recordAssignment(ArchivalReviewEntry $target, ?string $reviewer): void {
+		$context = ['entry' => $target->entryId, 'reviewer' => $reviewer];
+		$this->recordAudit(event: new ObjectAuditEvent(object: $target->list, action: 'archival.review_assigned', context: $context));
+	}//end recordAssignment()
 }//end class

@@ -64,11 +64,7 @@ final class ArchivalAnswerChecks {
 		$newDate = $this->newDateParam(request: $request);
 
 		if (in_array($answer, DestructionReviewServiceInterface::ANSWERS, true) === false) {
-			$answers = implode(', ', DestructionReviewServiceInterface::ANSWERS);
-			return new JSONResponse(
-				data: ['error' => sprintf('"%s" is not a review answer; the answers are %s', $answer, $answers)],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return $this->notAnAnswer(answer: $answer);
 		}
 
 		$acknowledged = filter_var($request->getParam('acknowledgeConflicts', false), FILTER_VALIDATE_BOOLEAN);
@@ -78,6 +74,22 @@ final class ArchivalAnswerChecks {
 			acknowledged: $acknowledged
 		);
 	}//end readAnswer()
+
+	/**
+	 * The 400 for an answer that is not one of the review answers.
+	 *
+	 * @param string $answer What was sent.
+	 *
+	 * @return JSONResponse
+	 */
+	private function notAnAnswer(string $answer): JSONResponse {
+		$answers = implode(', ', DestructionReviewServiceInterface::ANSWERS);
+
+		return new JSONResponse(
+			data: ['error' => sprintf('"%s" is not a review answer; the answers are %s', $answer, $answers)],
+			statusCode: Http::STATUS_BAD_REQUEST
+		);
+	}//end notAnAnswer()
 
 	/**
 	 * The new archiefactiedatum a postpone answer gives.

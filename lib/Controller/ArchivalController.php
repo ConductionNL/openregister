@@ -543,7 +543,9 @@ class ArchivalController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function assignReviewer(string $id, string $entryId): JSONResponse {
-		return $this->desks->assignments->assignReviewerFor(route: new ArchivalEntryRoute(id: $id, entryId: $entryId), reviewer: $this->request->getParam('reviewer'));
+		$route = new ArchivalEntryRoute(id: $id, entryId: $entryId);
+
+		return $this->desks->assignments->assignReviewerFor(route: $route, reviewer: $this->request->getParam('reviewer'));
 	}//end assignReviewer()
 
 	/**

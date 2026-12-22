@@ -148,8 +148,7 @@ final class ArchivalNominationDesk {
 	private function reclassify(ArchivalNominationSubject $subject, ArchivalReclassification $change): JSONResponse {
 		$category = $change->category();
 		$reason = $change->reasonText();
-		$request = new NominationRecompute(object: $subject->object, schema: $subject->schema, actor: $this->access->currentUserId(), reason: $reason);
-		$nomination = $this->reclassifiedNomination(request: $request, category: $category);
+		$nomination = $this->reclassifiedNomination(request: $this->recomputeRequest(subject: $subject, reason: $reason), category: $category);
 		if ($nomination instanceof JSONResponse) {
 			return $nomination;
 		}
@@ -164,6 +163,18 @@ final class ArchivalNominationDesk {
 
 		return new JSONResponse(data: ['classification' => $category, 'nomination' => $nomination], statusCode: Http::STATUS_OK);
 	}//end reclassify()
+
+	/**
+	 * The recompute request for a record, in the signed-in user's name.
+	 *
+	 * @param ArchivalNominationSubject $subject The record and its schema.
+	 * @param string                    $reason  Why it is recomputed.
+	 *
+	 * @return NominationRecompute
+	 */
+	private function recomputeRequest(ArchivalNominationSubject $subject, string $reason): NominationRecompute {
+		return new NominationRecompute(object: $subject->object, schema: $subject->schema, actor: $this->access->currentUserId(), reason: $reason);
+	}//end recomputeRequest()
 
 	/**
 	 * The record's nomination under its new classification, or why it cannot be set.

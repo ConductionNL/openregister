@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Service\Archival\DestructionListRepositoryInterface;
 use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
 use OCA\OpenRegister\Service\Archival\ReviewerAssignment;
@@ -87,7 +86,7 @@ final class ArchivalReviewAssignments {
 			return new JSONResponse(data: ['error' => 'Destruction list not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		if ($reviewer !== null && is_string($reviewer) === false) {
+		if ($this->isReviewerId(reviewer: $reviewer) === false) {
 			return new JSONResponse(data: ['error' => 'A reviewer is a user id, or null to unassign'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
@@ -96,6 +95,17 @@ final class ArchivalReviewAssignments {
 			reviewer: $reviewer
 		);
 	}//end assignReviewerFor()
+
+	/**
+	 * Whether a `reviewer` parameter is a user id or null.
+	 *
+	 * @param mixed $reviewer The parameter.
+	 *
+	 * @return bool
+	 */
+	private function isReviewerId(mixed $reviewer): bool {
+		return $reviewer === null || is_string($reviewer) === true;
+	}//end isReviewerId()
 
 	/**
 	 * Name the reviewer on the entry, save the list and record the act.
@@ -118,9 +128,7 @@ final class ArchivalReviewAssignments {
 		}
 
 		$this->lists->save(list: $target->list, listData: $listData);
-		$this->access->recordAudit(
-			event: new ObjectAuditEvent(object: $target->list, action: 'archival.review_assigned', context: ['entry' => $entryId, 'reviewer' => $reviewer])
-		);
+		$this->access->recordAssignment(target: $target, reviewer: $reviewer);
 
 		return $this->assignedAnswer(listData: $listData, entryId: $entryId);
 	}//end assignReviewerOn()
