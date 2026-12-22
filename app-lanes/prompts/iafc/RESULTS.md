@@ -93,3 +93,7 @@ No merges by this lane (rule 3).
 ## iafc-run-log-size task 4 (2026-12-22T03:00:35Z, cb-8)
 - openregister#16644 (non-draft, to main): explicit debug option. A terminal run whose context sets debugItems keeps that many items per place (cap 1,000, default the 5-item sample); the run read serves that sample; FlowRunDebugItems copies a flow's limits.debugItems into every queued run's context. tasks.md task 4 ticked. Tests: FlowRun 14 green, Service/Flow 4,424 green; phpcs/phpmd/psalm/phpstan clean on changed files; unit ratchet passed.
 - Still open: 2 and 7 (need a measurement on a large live run), 3b (run page), 5 (builds on draft #16633), 8.
+
+## iafc-or-main-green (cb-7, 2026-12-22T03:54:13Z)
+- openregister#16646 (feature/fix-pin-merges-contract, non-draft, to main): PinPerArrivalMerges reaches stored flows only through new Kernel contract Processes\FlowGraphMaintenanceInterface (graphs(limit, offset), replaceNodes(uuid, nodes)); FlowGraphMaintenance implements it in Processes, bound in ProcessesServiceBindings. Seven Flow tests moved from @dataProvider to #[DataProvider]. Modularity baseline regenerated for the one new exposed contract. openspec flow-token-semantics task 6b.
+- Locally: ComponentDependencyRulesTest + DataProvidersAreAttributesTest 6 OK; tests/Unit/Repair 560 OK; converted Flow tests + ProcessSeedPortsBindingTest 115 OK; phpcs/phpmd/psalm/phpstan clean on changed lib. Full tests/Unit/Architecture (2,552 tests) runs ~60/min here and was not run to the end (730 passed before stopping); CI covers it.
