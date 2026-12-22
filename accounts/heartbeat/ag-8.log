@@ -57,3 +57,4 @@
 2026-12-22T17:10:57Z ag-8 start
 2026-12-22T17:19:49Z ag-8 end or-phpmd-coupling CouplingBetweenObjects: 1->0 on touched (openregister#16751)
 2026-12-22T17:37:17Z ag-8 end portal-boards-conduction-1220 portaliq#4927 rendered + READY
+- 2026-12-22T17:38:51Z ag-8 run-end 28m reason:other: two lanes finished (openregister#16751 ObjectRelationService CBO 16->ok; portaliq#4927 rendered + READY, jc-8 rendered it in parallel); the remaining free lanes each need more than the ~10 minutes left: OasService CBO split (plan written, two runs), or-schema-sources-l1 next item (reimport + apply path), conduction-boards-gap needs the Docker demo measure; perf-dialogs-alias now waits on a nextcloud-vue release; merge train leased by cc-8 (integriq#5056 is dirty after humaniq#1683 merged) lanes:or-phpmd-coupling(openregister#16751),portal-boards-conduction-1220(portaliq#4927 READY),thematiq-css-consolidation(waiting #3687),perf-dialogs-alias-1222(waiting release)
