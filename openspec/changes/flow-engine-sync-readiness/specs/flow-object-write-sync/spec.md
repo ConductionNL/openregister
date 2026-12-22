@@ -85,14 +85,16 @@ When the import scope or the off-edge move is not available the step SHALL fail 
 `compare: semantic` SHALL compare only the payload fields the target schema declares. A key the schema
 does not hold, and the identity a write matched on (`uuid`, `id`, `@self`), SHALL never count as a change.
 A schema that declares no properties is open: every payload field is compared. An absent stored field
-SHALL equal a null or empty payload value.
+SHALL equal a null or empty payload value, and an empty payload value for a field with a schema `default`
+SHALL compare as that default, because the store fills it in; otherwise every replace write to a schema
+with defaults is "updated" on every run and never converges.
 
 #### Scenario: a payload carrying its matched uuid converges
 
 - **GIVEN** a stored object equal to the payload on every declared field, and a payload that also carries the `uuid` it matched on and an undeclared key
 - **WHEN** the step runs with `compare: semantic`
 - **THEN** the item's outcome is `unchanged`
-- @e2e exclude PHPUnit ObjectWriteCompareTest::testOnlySchemaDeclaredFieldsAndNoIdentityKeyCount and testAbsentEqualsNullAndAnUpdateNamesItsChangedFields
+- @e2e exclude PHPUnit ObjectWriteCompareTest::testOnlySchemaDeclaredFieldsAndNoIdentityKeyCount, testAbsentEqualsNullAndAnUpdateNamesItsChangedFields and testAnEmptyValueComparesAsTheSchemaDefault
 
 ### Requirement: Keep never re-sends a readOnly property (REQ-FESR-015)
 

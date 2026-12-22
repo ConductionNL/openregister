@@ -110,4 +110,16 @@ class ObjectWriteCompareTest extends TestCase {
 
 		self::assertCount(ObjectWriteCompare::CHANGED_CAP, $diff->changedFields(stored: [], fields: $many));
 	}//end testAbsentEqualsNullAndAnUpdateNamesItsChangedFields()
+
+	/**
+	 * An empty payload value for a field with a default compares as the default the store filled in.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyValueComparesAsTheSchemaDefault(): void {
+		$diff = new ObjectWriteCompare(schema: new ObjectWriteSchemaFields(properties: ['priority' => ['type' => 'string', 'default' => 'normal'], 'title' => []]));
+
+		self::assertSame(ObjectWriteCompare::UNCHANGED, $diff->change(stored: ['priority' => 'normal', 'title' => 't'], fields: ['priority' => null, 'title' => 't']));
+		self::assertSame(['priority'], $diff->changedFields(stored: ['priority' => 'high'], fields: ['priority' => null]));
+	}//end testAnEmptyValueComparesAsTheSchemaDefault()
 }//end class

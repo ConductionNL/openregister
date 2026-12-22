@@ -46,6 +46,13 @@ final class ObjectWriteSchemaFields {
 	private array $readOnly = [];
 
 	/**
+	 * The declared default values, by property name.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $defaults = [];
+
+	/**
 	 * Read the names from a schema's properties.
 	 *
 	 * @param array $properties The schema's properties, keyed by name.
@@ -55,11 +62,49 @@ final class ObjectWriteSchemaFields {
 	public function __construct(array $properties = []) {
 		foreach ($properties as $name => $property) {
 			$this->declared[(string)$name] = true;
-			if (is_array($property) === true && ($property['readOnly'] ?? false) === true) {
-				$this->readOnly[(string)$name] = true;
-			}
+			$this->read(name: (string)$name, property: $property);
 		}
 	}//end __construct()
+
+	/**
+	 * Note one property's readOnly flag and default.
+	 *
+	 * @param string $name     The property name.
+	 * @param mixed  $property The property definition.
+	 *
+	 * @return void
+	 */
+	private function read(string $name, mixed $property): void {
+		if (is_array($property) === false) {
+			return;
+		}
+
+		if (($property['readOnly'] ?? false) === true) {
+			$this->readOnly[$name] = true;
+		}
+
+		if (array_key_exists('default', $property) === true) {
+			$this->defaults[$name] = $property['default'];
+		}
+	}//end read()
+
+	/**
+	 * The value the store keeps for a written one: the schema's default in place of an empty value.
+	 *
+	 * @param string $name  The field name.
+	 * @param mixed  $value The written value.
+	 *
+	 * @return mixed
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-the-semantic-compare-reads-only-schema-declared-fields-req-fesr-014
+	 */
+	public function stored(string $name, mixed $value): mixed {
+		if (($value === null || $value === '' || $value === []) && array_key_exists($name, $this->defaults) === true) {
+			return $this->defaults[$name];
+		}
+
+		return $value;
+	}//end stored()
 
 	/**
 	 * Whether the schema declares a field; an open schema declares every field.

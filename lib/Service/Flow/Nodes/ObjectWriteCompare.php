@@ -30,7 +30,8 @@ use Exception;
  *
  * Only the fields the payload writes are compared, and of those only the ones the
  * schema declares: a key the schema does not hold (such as the uuid a write matched
- * on) can never be a change. An empty value (null, '' or [])
+ * on) can never be a change. An empty payload value for a field with a schema
+ * default compares as that default, because the store fills it in. An empty value (null, '' or [])
  * equals an absent one, because the store drops empty fields. A list of plain
  * values compares as a set, because the store may keep it in another order. Two
  * date-times with a time of day compare as instants, because the store writes
@@ -101,7 +102,7 @@ final class ObjectWriteCompare {
 		$changed = [];
 		foreach ($fields as $name => $value) {
 			if ($this->compared(name: (string)$name) === true
-				&& $this->same(left: ($stored[$name] ?? null), right: $value) === false
+				&& $this->same(left: ($stored[$name] ?? null), right: $this->schema->stored(name: (string)$name, value: $value)) === false
 			) {
 				$changed[] = (string)$name;
 			}
@@ -142,8 +143,8 @@ final class ObjectWriteCompare {
 			return abs((float)$left - (float)$right) < 0.000001;
 		}
 
-		if (is_array($left) === true && is_array($right) === true) {
-			return $this->sameArray(left: $left, right: $right);
+		if ($this->bothAre(test: 'isArray', pair: [$left, $right]) === true) {
+			return $this->sameArray(left: (array)$left, right: (array)$right);
 		}
 
 		return $left === $right;
@@ -152,7 +153,7 @@ final class ObjectWriteCompare {
 	/**
 	 * Whether both values of a pair pass one of this class's value tests.
 	 *
-	 * @param string $test The test: `isEmpty`, `isDateTime` or `isNumber`.
+	 * @param string $test The test: `isEmpty`, `isDateTime`, `isArray` or `isNumber`.
 	 * @param array{0: mixed, 1: mixed} $pair The stored and the written value.
 	 *
 	 * @return bool
@@ -164,7 +165,7 @@ final class ObjectWriteCompare {
 	/**
 	 * Whether one value passes one of this class's value tests, called explicitly by name.
 	 *
-	 * @param string $test The test: `isEmpty`, `isDateTime` or `isNumber`.
+	 * @param string $test The test: `isEmpty`, `isDateTime`, `isArray` or `isNumber`.
 	 * @param mixed $value The value.
 	 *
 	 * @return bool
@@ -173,6 +174,7 @@ final class ObjectWriteCompare {
 		return match ($test) {
 			'isEmpty' => $this->isEmpty(value: $value),
 			'isDateTime' => $this->isDateTime(value: $value),
+			'isArray' => is_array($value),
 			default => $this->isNumber(value: $value),
 		};
 	}//end passes()
