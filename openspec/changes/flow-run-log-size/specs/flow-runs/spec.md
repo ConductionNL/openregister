@@ -52,3 +52,9 @@ A run whose context sets `debugItems` to a whole number above five MUST keep tha
 - GIVEN a run with context `debugItems: "all"`
 - WHEN it is persisted with status `completed`
 - THEN each place holds its first five items
+
+#### Scenario: A debug run is read with its larger sample
+- GIVEN a run with context `debugItems: 50` and 200 items
+- WHEN it is read through `GET /api/flow-runs/{uuid}`
+- THEN `items` and each place in `placeItems` hold the first 50 items
+- AND `itemCount` is 200 and `itemsTruncated` is true

@@ -6,7 +6,8 @@
 - [ ] 3b. Page through the sample on the run page (it reads neither field today).
 - [ ] 4. An explicit per-flow or per-run debug option keeps full items, with its own cap, off by default.
   - [x] 4a. Per run: a terminal run whose context sets `debugItems` keeps that many items per place, at most `FlowRunTerminalPlaceItems::DEBUG_MAX` (1,000); any other value keeps the sample. Unit tests in `FlowRunTerminalPlaceItemsTest`.
-  - [ ] 4b. Per flow: copy a flow's `limits.debugItems` into the run context at run start, and let the run read (`FlowRunSampledJson`) serve the larger sample.
+  - [x] 4b. The run read (`FlowRunSampledJson`) serves a debug run's larger sample.
+  - [ ] 4c. Per flow: copy a flow's `limits.debugItems` into the run context at run start (`FlowRunService::queueRun` / `FlowRunRow::build`).
 - [ ] 5. Every failed write keeps its reason, capped per message, never dropped (builds on WP1a `_write` outcomes, openregister#16633).
 - [ ] 6. Existing large rows: decided NOT to bulk-rewrite for now. `FlowRunRetentionJob` deletes terminal runs after 31 days, so old rows age out. A bulk `SET place_items = NULL` would also erase the sample task 1 keeps, and filtering by size needs `octet_length`, which Postgres refuses on a `json` column (it needs a cast per platform). Revisit only if an instance keeps runs longer.
 - [ ] 7. Measure the child run's `context`: `SubFlowNode::childContext` copies the parent's whole context into every child (plus the recursion stack and token). If that is where a child's 1.25 MB sits, carry a reference to the parent instead of a copy. Semantic change (child expressions read the context), so measure first.
