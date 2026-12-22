@@ -279,3 +279,8 @@ No merges by this lane (rule 3).
 ## iafc-import-keeps-states (cb-7, 2026-12-22T14:49:24Z, in progress)
 - openregister #16508: merged main in (clean), pushed; CI reruns. phpstan red there is the known inherited Db/Endpoint.php.
 - humaniq #1681 (draft): an import UPDATE keeps the stored process fields, no approvedBy/approvedAt/decision for the acting user (REQ-LVM-H02), tests added; not yet run locally. Still to do: the one-off repair (task 3).
+
+## Coordinator, 2026-12-22 about 16:00
+- MERGED integriq #5052 (read-only guard independent of a lagging schema) and openregister #16707 (final items sampled).
+- Local e-Boekhouden DRY RUN against the live administration: 24 GET calls, all 200, no write; source disabled again. The real run waits for shillinq-accounting-source-import (the shillinq side is not built) and iafc-eboekhouden-followups (login in the call log; logout in a dry run).
+- Local: sick-leave rule applied (CONDUCTION on CON-2272 and CON-1702 only; Ruben). Barry's exam leave request was soft-deleted and his time entry created.
