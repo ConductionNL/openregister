@@ -71,20 +71,6 @@ class PartyMergeListener implements IEventListener {
 	public const MEMO_KEY = PartyMergeMemos::KEY;
 
 	/**
-	 * The merge memos on the link metadata.
-	 *
-	 * @var PartyMergeMemos
-	 */
-	private readonly PartyMergeMemos $memos;
-
-	/**
-	 * Puts the roles a merge moved back.
-	 *
-	 * @var PartyMergeReversal
-	 */
-	private readonly PartyMergeReversal $reversal;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ContactLinkMapperInterface         $links   The link rows.
@@ -98,8 +84,6 @@ class PartyMergeListener implements IEventListener {
 		private readonly ObjectOperationsInterface $objects,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->memos = new PartyMergeMemos();
-		$this->reversal = new PartyMergeReversal(links: $this->links, memos: $this->memos);
 	}//end __construct()
 
 	/**
@@ -141,7 +125,7 @@ class PartyMergeListener implements IEventListener {
 	 */
 	private function apply(ObjectsMergedEvent $event): void {
 		if ($event->isReversal() === true) {
-			$this->reversal->reverse(operationId: $event->getMergeOperationId());
+			(new PartyMergeReversal(links: $this->links, memos: new PartyMergeMemos()))->reverse(operationId: $event->getMergeOperationId());
 			return;
 		}
 
@@ -242,7 +226,7 @@ class PartyMergeListener implements IEventListener {
 		$link->setPartyUuid($step->survivorUuid);
 		$link->setContactUid(ContactLink::partyUid(partyUuid: $step->survivorUuid));
 		$link->setPartyKind($step->definition->kind());
-		$link->setMetadata($this->memos->withMemo(metadata: $link->getMetadata(), memo: $step->memo(mode: 'moved')));
+		$link->setMetadata((new PartyMergeMemos())->withMemo(metadata: $link->getMetadata(), memo: $step->memo(mode: 'moved')));
 		$this->links->update($link);
 	}//end moveLink()
 
@@ -255,7 +239,7 @@ class PartyMergeListener implements IEventListener {
 	 * @return void
 	 */
 	private function absorb(ContactLink $into, array $memo): void {
-		$into->setMetadata($this->memos->withMemo(metadata: $into->getMetadata(), memo: $memo));
+		$into->setMetadata((new PartyMergeMemos())->withMemo(metadata: $into->getMetadata(), memo: $memo));
 		$this->links->update($into);
 	}//end absorb()
 
