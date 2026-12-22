@@ -660,3 +660,6 @@
 ## 2026-12-22T17:46:30Z jc-3 (sonnet), app-portaliq
 - Goal 1: main 890a7ab green (only queued checks). CONFLICTING (dirty) non-draft: #4829 (semantic, see cc-5 note) and #4756 (old fix-main-green, likely superseded by #4922); not touched.
 - Goal 4: portaliq#4930 (feature/sig-portaliq-jc3-1222 -> feature/refactoring, non-draft): AttachedActionResolver::attachedAction 5 -> 4 params (target pair), interface + controller + tests; 60 unit tests green, phpcs clean, mutant killed. Left (lizard params>=5 non-ctor): PortalRowActionController::attachedMatch 5, ActionConfigNormaliser/other ctors, PortalBlockResolver::normaliseBlocks 5 (public, golden tests, 4 callers). Vendor cached ~/w/vendor-portaliq-e84e929f2042.
+
+## 2026-12-22T18:45:51Z ag-4 (sonnet), app-portaliq
+- Main a979d3a: no failed check-runs. portaliq#4935 (feature/sig-portaliq-ag4-1222 -> feature/refactoring, non-draft): issueReferenceSession 45 -> under 40 NLOC (referenceRow) plus a row test (trustLevel mutant killed). Service unit 4997 green, phpcs/phpmd clean. Left NLOC>40: PlainPublicRecords::record 42, NextcloudAccountProvisioner::provision 45, PlanEndReminderService::remind 44, DestinationIntake::checkOne 41, PublicationReportService::submit 42, PortalObjectWriter::updateObject 43, PortalSessionService::mintSession 43, DeskSessionController::start 45. #4829 still dirty (semantic).
