@@ -137,7 +137,7 @@ class OpenRegisterMapperTest extends TestCase {
 	}
 
 	public function testACustomProviderHasNoPrefixByDefaultAndAnEmptyTitleStillGetsASlug(): void {
-		$custom = new SchemaProvider('trees', null, 'json-schema-url', 'json-schema', 'Trees', true, [], []);
+		$custom = new SchemaProvider(['id' => 'trees', 'preset' => null, 'kind' => 'json-schema-url', 'dialect' => 'json-schema', 'title' => 'Trees', 'enabled' => true, 'config' => [], 'license' => []]);
 
 		$this->assertSame('boom-soort', $this->mapper->proposeSlug($custom, 'Boom soort'));
 		$this->assertSame('schema', $this->mapper->proposeSlug($custom, '!!!'));

@@ -60,38 +60,116 @@ final class SchemaProvider {
 	public const CUSTOM_KINDS = ['json-schema-url', 'json-schema-tree', 'openapi-document', 'objecttypen-api', 'rdf-vocabulary'];
 
 	/**
+	 * Optional record keys and their defaults.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const DEFAULTS = ['slugPrefix' => '', 'allowedHosts' => [], 'hasSecret' => false, 'secretLabel' => ''];
+
+	/**
+	 * The provider id (lowercase letters, digits, dashes).
+	 *
+	 * @var string
+	 */
+	public readonly string $id;
+
+	/**
+	 * The preset id, or null for a custom provider.
+	 *
+	 * @var ?string
+	 */
+	public readonly ?string $preset;
+
+	/**
+	 * How the provider is reached.
+	 *
+	 * @var string
+	 */
+	public readonly string $kind;
+
+	/**
+	 * How its documents are read.
+	 *
+	 * @var string
+	 */
+	public readonly string $dialect;
+
+	/**
+	 * The display title.
+	 *
+	 * @var string
+	 */
+	public readonly string $title;
+
+	/**
+	 * Whether users can import from it.
+	 *
+	 * @var bool
+	 */
+	public readonly bool $enabled;
+
+	/**
+	 * Kind-specific configuration.
+	 *
+	 * @var array
+	 */
+	public readonly array $config;
+
+	/**
+	 * SPDX id, name, URL and attribution.
+	 *
+	 * @var array
+	 */
+	public readonly array $license;
+
+	/**
+	 * Prefix proposed for imported schema slugs.
+	 *
+	 * @var string
+	 */
+	public readonly string $slugPrefix;
+
+	/**
+	 * Extra hosts references may be fetched from.
+	 *
+	 * @var array
+	 */
+	public readonly array $allowedHosts;
+
+	/**
+	 * Whether a credential is stored.
+	 *
+	 * @var bool
+	 */
+	public readonly bool $hasSecret;
+
+	/**
+	 * What the credential is, for the admin form.
+	 *
+	 * @var string
+	 */
+	public readonly string $secretLabel;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string $id The provider id (lowercase letters, digits, dashes).
-	 * @param string|null $preset The preset id, or null for a custom provider.
-	 * @param string $kind How the provider is reached.
-	 * @param string $dialect How its documents are read.
-	 * @param string $title The display title.
-	 * @param bool $enabled Whether users can import from it.
-	 * @param array<string, mixed> $config Kind-specific configuration.
-	 * @param array<string, string> $license SPDX id, name, URL and attribution.
-	 * @param string $slugPrefix Prefix proposed for imported schema slugs.
-	 * @param array<int, string> $allowedHosts Extra hosts references may be fetched from.
-	 * @param bool $hasSecret Whether a credential is stored.
-	 * @param string $secretLabel What the credential is, for the admin form.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Value-object fields carried as data.
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) One field per record key of design.md section 3.1.
+	 * @param array<string, mixed> $record One key per field (design.md section 3.1); slugPrefix,
+	 *                                     allowedHosts, hasSecret and secretLabel are optional.
 	 */
-	public function __construct(
-		public readonly string $id,
-		public readonly ?string $preset,
-		public readonly string $kind,
-		public readonly string $dialect,
-		public readonly string $title,
-		public readonly bool $enabled,
-		public readonly array $config,
-		public readonly array $license,
-		public readonly string $slugPrefix = '',
-		public readonly array $allowedHosts = [],
-		public readonly bool $hasSecret = false,
-		public readonly string $secretLabel = '',
-	) {
+	public function __construct(array $record) {
+		$record = $record + self::DEFAULTS;
+		$this->id = $record['id'];
+		$this->preset = $record['preset'];
+		$this->kind = $record['kind'];
+		$this->dialect = $record['dialect'];
+		$this->title = $record['title'];
+		$this->enabled = $record['enabled'];
+		$this->config = $record['config'];
+		$this->license = $record['license'];
+		$this->slugPrefix = $record['slugPrefix'];
+		$this->allowedHosts = $record['allowedHosts'];
+		$this->hasSecret = $record['hasSecret'];
+		$this->secretLabel = $record['secretLabel'];
 	}//end __construct()
 
 	/**
@@ -106,45 +184,19 @@ final class SchemaProvider {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-001
 	 */
 	public static function fromArray(array $data): self {
-		$id = trim((string)($data['id'] ?? ''));
-		if (preg_match('/^[a-z0-9][a-z0-9-]{0,62}$/', $id) !== 1) {
-			throw new InvalidArgumentException('id: use lowercase letters, digits and dashes');
-		}
-
-		$kind = (string)($data['kind'] ?? '');
-		if (in_array($kind, self::CUSTOM_KINDS, true) === false) {
-			throw new InvalidArgumentException('kind: a custom provider is one of ' . implode(', ', self::CUSTOM_KINDS));
-		}
-
-		$title = trim((string)($data['title'] ?? ''));
-		if ($title === '') {
-			throw new InvalidArgumentException('title: a provider needs a title');
-		}
-
-		$config = $data['config'] ?? [];
-		if (is_array($config) === false) {
-			throw new InvalidArgumentException('config: must be an object');
-		}
-
-		return new self(
-			id: $id,
-			preset: null,
-			kind: $kind,
-			dialect: self::KIND_DIALECTS[$kind],
-			title: $title,
-			enabled: (bool)($data['enabled'] ?? true),
-			config: $config,
-			license: self::stringMap(value: $data['license'] ?? []),
-			slugPrefix: trim((string)($data['slugPrefix'] ?? '')),
-			allowedHosts: array_values(
-				array_filter(
-					array_map('strval', (array)($data['allowedHosts'] ?? [])),
-					static fn (string $host): bool => trim($host) !== ''
-				)
-			),
-			hasSecret: false,
-			secretLabel: trim((string)($data['secretLabel'] ?? ''))
-		);
+		return new self([
+			'id' => self::validId(id: trim((string)($data['id'] ?? ''))),
+			'preset' => null,
+			'kind' => ($kind = self::validKind(kind: (string)($data['kind'] ?? ''))),
+			'dialect' => self::KIND_DIALECTS[$kind],
+			'title' => self::validTitle(title: trim((string)($data['title'] ?? ''))),
+			'enabled' => (bool)($data['enabled'] ?? true),
+			'config' => self::validConfig(config: $data['config'] ?? []),
+			'license' => self::stringMap(value: $data['license'] ?? []),
+			'slugPrefix' => trim((string)($data['slugPrefix'] ?? '')),
+			'allowedHosts' => self::hostList(hosts: (array)($data['allowedHosts'] ?? [])),
+			'secretLabel' => trim((string)($data['secretLabel'] ?? '')),
+		]);
 	}//end fromArray()
 
 	/**
@@ -155,20 +207,7 @@ final class SchemaProvider {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-001
 	 */
 	public function toArray(): array {
-		return [
-			'id' => $this->id,
-			'preset' => $this->preset,
-			'kind' => $this->kind,
-			'dialect' => $this->dialect,
-			'title' => $this->title,
-			'enabled' => $this->enabled,
-			'config' => $this->config,
-			'license' => $this->license,
-			'slugPrefix' => $this->slugPrefix,
-			'allowedHosts' => $this->allowedHosts,
-			'hasSecret' => $this->hasSecret,
-			'secretLabel' => $this->secretLabel,
-		];
+		return get_object_vars($this);
 	}//end toArray()
 
 	/**
@@ -195,21 +234,92 @@ final class SchemaProvider {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-001
 	 */
 	public function withState(bool $enabled, bool $hasSecret): self {
-		return new self(
-			id: $this->id,
-			preset: $this->preset,
-			kind: $this->kind,
-			dialect: $this->dialect,
-			title: $this->title,
-			enabled: $enabled,
-			config: $this->config,
-			license: $this->license,
-			slugPrefix: $this->slugPrefix,
-			allowedHosts: $this->allowedHosts,
-			hasSecret: $hasSecret,
-			secretLabel: $this->secretLabel
-		);
+		return new self(['enabled' => $enabled, 'hasSecret' => $hasSecret] + get_object_vars($this));
 	}//end withState()
+
+	/**
+	 * The id, when it has the allowed shape.
+	 *
+	 * @param string $id The trimmed id.
+	 *
+	 * @return string The id.
+	 *
+	 * @throws InvalidArgumentException When the id has another shape.
+	 */
+	private static function validId(string $id): string {
+		if (preg_match('/^[a-z0-9][a-z0-9-]{0,62}$/', $id) !== 1) {
+			throw new InvalidArgumentException('id: use lowercase letters, digits and dashes');
+		}
+
+		return $id;
+	}//end validId()
+
+	/**
+	 * The kind, when a custom provider may have it.
+	 *
+	 * @param string $kind The kind.
+	 *
+	 * @return string The kind.
+	 *
+	 * @throws InvalidArgumentException When the kind is not a custom kind.
+	 */
+	private static function validKind(string $kind): string {
+		if (in_array($kind, self::CUSTOM_KINDS, true) === false) {
+			throw new InvalidArgumentException('kind: a custom provider is one of ' . implode(', ', self::CUSTOM_KINDS));
+		}
+
+		return $kind;
+	}//end validKind()
+
+	/**
+	 * The title, when it is not empty.
+	 *
+	 * @param string $title The trimmed title.
+	 *
+	 * @return string The title.
+	 *
+	 * @throws InvalidArgumentException When the title is empty.
+	 */
+	private static function validTitle(string $title): string {
+		if ($title === '') {
+			throw new InvalidArgumentException('title: a provider needs a title');
+		}
+
+		return $title;
+	}//end validTitle()
+
+	/**
+	 * The config, when it is an object.
+	 *
+	 * @param mixed $config The raw config.
+	 *
+	 * @return array<string, mixed> The config.
+	 *
+	 * @throws InvalidArgumentException When the config is not an object.
+	 */
+	private static function validConfig(mixed $config): array {
+		if (is_array($config) === false) {
+			throw new InvalidArgumentException('config: must be an object');
+		}
+
+		return $config;
+	}//end validConfig()
+
+	/**
+	 * The non-empty host names of a list.
+	 *
+	 * @param array<mixed> $hosts The raw list.
+	 *
+	 * @return array<int, string> The hosts.
+	 */
+	private static function hostList(array $hosts): array {
+		return array_values(
+			array_filter(
+				array_map('strval', $hosts),
+				static fn (string $host): bool => trim($host) !== ''
+			)
+		);
+	}//end hostList()
 
 	/**
 	 * Keep only string values of a map.

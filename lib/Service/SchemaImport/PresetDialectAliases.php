@@ -67,7 +67,7 @@ class PresetDialectAliases {
 			}
 		}
 
-		return new SchemaProvider(id: $dialect, preset: null, kind: '', dialect: $dialect, title: $dialect, enabled: true, config: [], license: []);
+		return new SchemaProvider(['id' => $dialect, 'preset' => null, 'kind' => '', 'dialect' => $dialect, 'title' => $dialect, 'enabled' => true, 'config' => [], 'license' => []]);
 	}//end providerFor()
 
 	/**

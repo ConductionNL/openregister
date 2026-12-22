@@ -65,14 +65,16 @@ class ProviderSourceCheckTest extends TestCase {
 	 */
 	private function singleUrlProvider(int $budget = 30): SchemaProvider {
 		return new SchemaProvider(
-			id: 'docs',
-			preset: null,
-			kind: 'json-schema-url',
-			dialect: 'json-schema',
-			title: 'Docs',
-			enabled: true,
-			config: ['url' => 'https://example.org/schemas/a.json', 'checkBudget' => $budget],
-			license: []
+			[
+				'id' => 'docs',
+				'preset' => null,
+				'kind' => 'json-schema-url',
+				'dialect' => 'json-schema',
+				'title' => 'Docs',
+				'enabled' => true,
+				'config' => ['url' => 'https://example.org/schemas/a.json', 'checkBudget' => $budget],
+				'license' => [],
+			]
 		);
 	}//end singleUrlProvider()
 

@@ -185,7 +185,7 @@ class ProviderDialectContractTest extends TestCase {
 	}
 
 	public function testAProviderWhoseDialectHasNoImporterIsRefusedWith404(): void {
-		$provider = new SchemaProvider('custom', null, 'openapi-document', 'openapi', 'Petstore', true, [], []);
+		$provider = new SchemaProvider(['id' => 'custom', 'preset' => null, 'kind' => 'openapi-document', 'dialect' => 'openapi', 'title' => 'Petstore', 'enabled' => true, 'config' => [], 'license' => []]);
 
 		try {
 			$this->providers()->upstreamVersion($provider);

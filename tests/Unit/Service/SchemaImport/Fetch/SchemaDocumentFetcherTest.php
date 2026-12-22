@@ -149,16 +149,18 @@ class SchemaDocumentFetcherTest extends TestCase {
 	 */
 	private function provider(): SchemaProvider {
 		return new SchemaProvider(
-			id: 'ot',
-			preset: null,
-			kind: 'objecttypen-api',
-			dialect: 'objecttypen',
-			title: 'Objecttypen',
-			enabled: true,
-			config: ['baseUrl' => 'https://objects.example.org/api/v2/'],
-			license: [],
-			hasSecret: true,
-			secretLabel: 'Token'
+			[
+				'id' => 'ot',
+				'preset' => null,
+				'kind' => 'objecttypen-api',
+				'dialect' => 'objecttypen',
+				'title' => 'Objecttypen',
+				'enabled' => true,
+				'config' => ['baseUrl' => 'https://objects.example.org/api/v2/'],
+				'license' => [],
+				'hasSecret' => true,
+				'secretLabel' => 'Token',
+			]
 		);
 	}//end provider()
 
