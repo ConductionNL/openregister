@@ -98,7 +98,7 @@ final class OasIntegrityValidator
 	}//end conformanceMarker()
 
 	/**
-	 * Validate a generated document's integrity: repair dangling references,
+	 * Validate a generated document's integrity: define the extended-type components it uses, repair dangling references,
 	 * check server URLs, make operationIds unique, reconcile tags, check the
 	 * NLGov rules and, when a validator is wired, the OAS 3.1 meta-schema.
 	 *
@@ -114,6 +114,8 @@ final class OasIntegrityValidator
 		$this->oas = &$oas;
 		$this->report = $report;
 		$this->metaSchemaError = null;
+		// The shared components an extended-type property refers to are defined before references are repaired.
+		$this->oas = OasExtendedTypes::withUsedComponents(oas: $this->oas);
 		$this->report->referenceRepair(
 			componentNames: array_map('strval', array_keys($this->oas['components']['schemas'] ?? []))
 		)->repairDocument(oas: $this->oas);

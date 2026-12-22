@@ -32,10 +32,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Service\Schemas\SchemaCatalogue;
 use Exception;
 use OCA\OpenRegister\Service\Oas\OasByKeyPaths;
-use OCA\OpenRegister\Service\Oas\OasExtendedTypes;
 use OCA\OpenRegister\Service\Oas\OasIntegrityValidator;
 use OCA\OpenRegister\Service\Oas\OasIssueLog;
 use OCA\OpenRegister\Service\Oas\OasMetaSchemaCheck;
@@ -479,7 +477,6 @@ class OasService implements OasServiceInterface {
 		// register title, so two registers sharing a schema stay unique.
 		$prefixed = ($registerId === null && count($registers) > 1);
 		$this->addAllRegisterPaths(registers: $registers, context: ['schemas' => $schemas, 'prefixed' => $prefixed]);
-		$this->oas = OasExtendedTypes::withUsedComponents(oas: $this->oas);
 
 		$this->assertOasValid(strict: $strict);
 		$this->oas['x-nl-api-design-rules'] = $this->integrityValidator->conformanceMarker(report: $this->report);
@@ -895,59 +892,8 @@ class OasService implements OasServiceInterface {
 			$described['required'] = $required;
 		}
 
-		return $this->withWithheldCount(described: self::withCatalogue(described: $described, schema: $schema), withheld: $withheld);
+		return $this->rbacAnnotator->withGovernance(described: $described, schema: $schema, withheld: $withheld);
 	}//end enrichSchema()
-
-	/**
-	 * The described schema with its classification and catalogue block, when set.
-	 *
-	 * The OpenAPI document does not know its reader, and it is published to
-	 * anonymous readers too, so the catalogue's contact person is left out
-	 * here: it is read from the schema API by a signed-in caller.
-	 *
-	 * @param array<string, mixed> $described The described schema.
-	 * @param object               $schema    The schema.
-	 *
-	 * @return array<string, mixed> The described schema.
-	 *
-	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-catalogue-metadata-travels-with-the-register
-	 */
-	private static function withCatalogue(array $described, object $schema): array {
-		$serialised = SchemaCatalogue::withoutContact(schema: ['classification' => $schema->getClassification(), 'catalogue' => $schema->getCatalogue()]);
-		if ($serialised['classification'] !== null) {
-			$described['x-openregister-classification'] = $serialised['classification'];
-		}
-
-		if ($serialised['catalogue'] !== null) {
-			$described['x-openregister-catalogue'] = $serialised['catalogue'];
-		}
-
-		return $described;
-	}//end withCatalogue()
-
-	/**
-	 * The described schema, marked with how many properties were withheld from it, if any.
-	 *
-	 * @param array<string, mixed> $described The described schema.
-	 * @param int                  $withheld  The number of properties withheld.
-	 *
-	 * @return array<string, mixed> The described schema.
-	 *
-	 * @spec openspec/specs/oas-generation/spec.md
-	 */
-	private function withWithheldCount(array $described, int $withheld): array {
-		if ($withheld > 0) {
-			// A COUNT, NEVER NAMES. Naming them here would be the leak with an
-			// audit trail attached. Saying nothing would be worse in its own
-			// way: an integrator reading four properties cannot tell whether
-			// that is the whole schema or the part they are allowed to see, and
-			// would build as though it were complete. The count says there is
-			// more here and it is not yours, without saying what.
-			$described['x-openregister-withheld-properties'] = $withheld;
-		}
-
-		return $described;
-	}//end withWithheldCount()
 
 	/**
 	 * The core API properties plus the sanitised schema properties this caller may read.
