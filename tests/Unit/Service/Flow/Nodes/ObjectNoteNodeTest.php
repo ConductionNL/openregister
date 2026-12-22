@@ -13,6 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\SyncedNoteTimelineInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectReadRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
@@ -23,10 +24,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\NoteSource;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowRunActor;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectStepRights;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNode;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteWriters;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -78,6 +81,15 @@ final class ObjectNoteNodeTest extends TestCase {
 	 */
 	private array $attributed = [];
 
+	/**
+	 * Object uuid and note id of every note put on the timeline.
+	 *
+	 * @var list<array{0: string, 1: int}>
+	 */
+	private array $onTimeline = [];
+
+	private ?SyncedNoteTimelineInterface $timeline = null;
+
 	private bool $mayUpdate = true;
 
 	private bool $isAdmin = false;
@@ -93,6 +105,19 @@ final class ObjectNoteNodeTest extends TestCase {
 	 * The uid the work ran as.
 	 */
 	private ?string $ranAs = null;
+
+	protected function setUp(): void {
+		parent::setUp();
+		$this->timeline = new class ($this->onTimeline) implements SyncedNoteTimelineInterface {
+			/** @param list<array{0: string, 1: int}> $seen */
+			public function __construct(private array &$seen) {
+			}
+
+			public function recordSyncedNote(string $objectUuid, int $noteId): void {
+				$this->seen[] = [$objectUuid, $noteId];
+			}
+		};
+	}
 
 	private function node(): ObjectNoteNode {
 		$l10n = $this->createMock(IL10N::class);
@@ -152,7 +177,7 @@ final class ObjectNoteNodeTest extends TestCase {
 		return new ObjectNoteNode(
 			new ObjectStepRights($objects, $rights, $this->createMock(ObjectReadRightsInterface::class), $this->createMock(SchemaMapperInterface::class)),
 			new FlowRunActor($users, $groups),
-			$notes,
+			new ObjectNoteWriters($notes, $this->timeline),
 			new FlowNodePresentation($l10n, $this->createMock(IURLGenerator::class))
 		);
 	}
@@ -190,6 +215,8 @@ final class ObjectNoteNodeTest extends TestCase {
 
 	private const BY_SOURCE_ID = ['uuid' => '{{case}}', 'message' => '{{comment.body}}', 'externalId' => '{{comment.id}}', 'dedupe' => 'externalId'];
 
+	private const SYNC_DELETES = ['sync' => true, 'deleted' => '{{comment.deleted}}'] + self::BY_SOURCE_ID;
+
 	public function testNotesAreWrittenAsTheRunIdentityWithTheirSourceId(): void {
 		$out = $this->note(self::comments(), self::BY_SOURCE_ID);
 
@@ -198,6 +225,46 @@ final class ObjectNoteNodeTest extends TestCase {
 		$this->assertSame('c-1', $this->posted[0]['draft']->externalId());
 		$this->assertSame('sync-bot', $this->posted[0]['author']->id);
 		$this->assertSame([['outcome' => 'created', 'noteId' => 1], ['outcome' => 'created', 'noteId' => 2]], array_column($out, '_note'));
+	}
+
+	public function testEveryWrittenNoteIsPutOnItsObjectsTimeline(): void {
+		$this->note(self::comments(), self::BY_SOURCE_ID);
+
+		$this->assertSame([['case-1', 1], ['case-1', 2]], $this->onTimeline);
+	}
+
+	public function testASkippedNoteIsNotPutOnTheTimelineAgain(): void {
+		$this->note(self::comments(), self::BY_SOURCE_ID);
+		$this->onTimeline = [];
+
+		$this->note(self::comments(), self::BY_SOURCE_ID);
+
+		$this->assertSame([], $this->onTimeline);
+	}
+
+	public function testASyncedTextAndAnAdoptedNoteRefreshTheirRecord(): void {
+		$this->note(self::comments(), self::BY_SOURCE_ID);
+		$this->onTimeline = [];
+		$edited = [['case' => 'case-1', 'comment' => ['id' => 'c-1', 'body' => 'First, edited']], self::comments()[1]];
+		$this->note($edited, ['sync' => true] + self::BY_SOURCE_ID);
+		$this->stored['case-2'] = [['id' => 40, 'message' => 'Two words']];
+		$this->note([['case' => 'case-2', 'c' => ['id' => 'c-7', 'body' => 'Two words']]], self::ADOPT);
+
+		$this->assertSame([['case-1', 1], ['case-2', 40]], $this->onTimeline);
+	}
+
+	public function testADryRunPutsNothingOnTheTimeline(): void {
+		$this->simulated(self::comments(), self::BY_SOURCE_ID);
+
+		$this->assertSame([], $this->onTimeline);
+	}
+
+	public function testWithoutATimelineTheNotesAreWrittenAsBefore(): void {
+		$this->timeline = null;
+
+		$out = $this->note(self::comments(), self::BY_SOURCE_ID);
+
+		$this->assertSame(['created', 'created'], array_column(array_column($out, '_note'), 'outcome'));
 	}
 
 	public function testASecondRunSkipsNotesWhoseSourceIdIsThere(): void {
@@ -217,6 +284,49 @@ final class ObjectNoteNodeTest extends TestCase {
 		$this->assertSame([['outcome' => 'updated', 'noteId' => 1], ['outcome' => 'present', 'noteId' => 2]], array_column($out, '_note'));
 		$this->assertSame([1 => 'First, edited'], $this->synced);
 		$this->assertCount(2, $this->posted, 'a sync writes no new note');
+	}
+
+	public function testASyncingStepMarksANoteWhoseSourceCommentWasDeleted(): void {
+		$this->note(self::comments(), self::BY_SOURCE_ID);
+		$gone = [
+			['case' => 'case-1', 'comment' => ['id' => 'c-1', 'body' => '', 'deleted' => true]],
+			['case' => 'case-1', 'comment' => ['id' => 'c-9', 'body' => 'Never copied', 'deleted' => 'true']],
+		];
+
+		$out = $this->note($gone, self::SYNC_DELETES);
+
+		$this->assertSame([['outcome' => 'deleted', 'noteId' => 1], ['outcome' => 'absent', 'noteId' => null]], array_column($out, '_note'));
+		$this->assertSame(['externalId' => 'c-1', 'metadata' => ['sourceDeleted' => 'true']], $this->linked[1]);
+		$this->assertCount(2, $this->posted, 'a deleted comment never writes a note');
+		$this->assertSame([], $this->synced, 'the note keeps its text');
+	}
+
+	public function testANoteAlreadyMarkedDeletedStaysPresent(): void {
+		$this->stored['case-1'] = [['id' => 1, 'message' => 'First', 'externalId' => 'c-1', 'sourceLink' => ['externalId' => 'c-1', 'metadata' => ['sourceDeleted' => 'true']]]];
+
+		$out = $this->note([['case' => 'case-1', 'comment' => ['id' => 'c-1', 'body' => '', 'deleted' => true]]], self::SYNC_DELETES);
+
+		$this->assertSame('present', $out[0]['_note']['outcome']);
+		$this->assertSame([], $this->linked);
+	}
+
+	public function testWithoutSyncADeletedCommentChangesNothing(): void {
+		$this->note(self::comments(), self::BY_SOURCE_ID);
+
+		$out = $this->note([['case' => 'case-1', 'comment' => ['id' => 'c-1', 'body' => '', 'deleted' => true]]], ['deleted' => '{{comment.deleted}}'] + self::BY_SOURCE_ID);
+
+		$this->assertSame('present', $out[0]['_note']['outcome']);
+		$this->assertSame([], $this->linked);
+	}
+
+	public function testADryRunReportsADeleteWithoutMarkingTheNote(): void {
+		$this->stored['case-1'] = [['id' => 1, 'message' => 'First', 'externalId' => 'c-1']];
+
+		$out = $this->simulated([['case' => 'case-1', 'comment' => ['id' => 'c-1', 'body' => '', 'deleted' => true]]], self::SYNC_DELETES);
+
+		$this->assertSame('deleted', $out[0]['_note']['outcome']);
+		$this->assertSame('deleted', $out[0]['_write']['outcome']);
+		$this->assertSame([], $this->linked);
 	}
 
 	public function testWithoutSyncAChangedSourceTextStaysPresent(): void {
@@ -388,6 +498,94 @@ final class ObjectNoteNodeTest extends TestCase {
 		$this->assertSame('adopted', $out[0]['_note']['outcome']);
 	}
 
+	private const ADOPT_PARTS = ['adoptText' => '{{c.whole}}'] + self::ADOPT;
+
+	/**
+	 * A long comment of distinct words and its three parts, as a package splits it.
+	 *
+	 * @return array{0: string, 1: list<array<string, mixed>>} The comment and one record per part.
+	 */
+	private static function longComment(): array {
+		$whole = implode(' ', array_map(static fn (int $i): string => sprintf('word%04d', $i), range(1, 300)));
+		$parts = [mb_substr($whole, 0, 990), mb_substr($whole, 990, 990), mb_substr($whole, 1980)];
+		$records = [];
+		foreach ($parts as $index => $part) {
+			$c = ['id' => 'c-1#' . ($index + 1), 'body' => '(' . ($index + 1) . '/3) ' . $part];
+			if ($index === 0) {
+				$c['whole'] = $whole;
+			}
+
+			$records[] = ['case' => 'case-1', 'c' => $c];
+		}
+
+		return [$whole, $records];
+	}
+
+	public function testACutOffNoteIsAdoptedAsPartOneAndOnlyTheOtherPartsAreWritten(): void {
+		[$whole, $records] = self::longComment();
+		$this->stored['case-1'] = [['id' => 40, 'message' => mb_substr($whole, 0, 1000) . ' [...]'], ['id' => 41, 'message' => 'Other']];
+
+		$out = $this->note($records, self::ADOPT_PARTS);
+
+		$this->assertSame(['adopted', 'created', 'created'], array_column(array_column($out, '_note'), 'outcome'));
+		$this->assertSame(40, $out[0]['_note']['noteId']);
+		$this->assertSame('c-1#1', $this->linked[40]['externalId']);
+		$this->assertSame([40 => trim($records[0]['c']['body'])], $this->synced);
+		$this->assertSame(['c-1#2', 'c-1#3'], array_map(static fn (array $p): ?string => $p['draft']->externalId(), $this->posted));
+	}
+
+	public function testACutOffNoteWithAnEllipsisAShortCutIsStillAdopted(): void {
+		[$whole, $records] = self::longComment();
+		$this->stored['case-1'] = [['id' => 40, 'message' => rtrim(mb_substr($whole, 0, 994)) . '…']];
+
+		$out = $this->note([$records[0]], self::ADOPT_PARTS);
+
+		$this->assertSame(['outcome' => 'adopted', 'noteId' => 40], $out[0]['_note']);
+	}
+
+	public function testAWholeCopyIsAdoptedAsPartOneAndRewritten(): void {
+		[$whole, $records] = self::longComment();
+		$this->stored['case-1'] = [['id' => 40, 'message' => $whole]];
+
+		$out = $this->note($records, self::ADOPT_PARTS);
+
+		$this->assertSame(['adopted', 'created', 'created'], array_column(array_column($out, '_note'), 'outcome'));
+		$this->assertSame([40 => trim($records[0]['c']['body'])], $this->synced);
+	}
+
+	public function testAnExactMatchIsAdoptedWithoutRewritingItsText(): void {
+		$this->stored['case-1'] = [['id' => 40, 'message' => "Two  words\n"]];
+
+		$out = $this->note([['case' => 'case-1', 'c' => ['id' => 'c-1', 'body' => 'Two words']]], self::ADOPT_PARTS);
+
+		$this->assertSame(['outcome' => 'adopted', 'noteId' => 40], $out[0]['_note']);
+		$this->assertSame([], $this->synced);
+	}
+
+	public function testTwoCutOffCandidatesAreAmbiguous(): void {
+		[$whole, $records] = self::longComment();
+		$cut = mb_substr($whole, 0, 1000);
+		$this->stored['case-1'] = [['id' => 40, 'message' => $cut], ['id' => 41, 'message' => $cut . '...']];
+
+		$out = $this->note([$records[0]], self::ADOPT_PARTS);
+
+		$this->assertSame(['outcome' => 'ambiguous', 'noteId' => null], $out[0]['_note']);
+		$this->assertSame([], $this->linked);
+		$this->assertSame([], $this->synced);
+	}
+
+	public function testADryRunCountsACutOffNoteAsAdoptedAndRewritesNothing(): void {
+		[$whole, $records] = self::longComment();
+		$this->stored['case-1'] = [['id' => 40, 'message' => mb_substr($whole, 0, 1000)]];
+
+		$out = $this->simulated($records, self::ADOPT_PARTS);
+
+		$this->assertSame(['adopted', 'created', 'created'], array_column(array_column($out, '_note'), 'outcome'));
+		$this->assertSame([], $this->linked);
+		$this->assertSame([], $this->synced);
+		$this->assertSame([], $this->posted);
+	}
+
 	public function testAShortNoteIsNoTruncatedStart(): void {
 		$this->stored['case-1'] = [['id' => 40, 'message' => 'Two']];
 
@@ -516,6 +714,27 @@ final class ObjectNoteNodeTest extends TestCase {
 
 		$this->assertSame('failed', $out[0]['_write']['outcome']);
 		$this->assertSame($out[0]['_note']['reason'], $out[0]['_write']['error']);
+	}
+
+	/**
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-real-run-reports-its-note-outcome-counts-req-syn-016
+	 */
+	public function testARealRunReportsItsOutcomeCountsWithoutMarkingItsItems(): void {
+		$this->stored['case-1'] = [['id' => 9, 'message' => 'Second', 'externalId' => 'c-2']];
+		$report  = new FlowStepReport();
+		$records = [
+			['case' => 'case-1', 'comment' => ['id' => 'c-1', 'body' => 'First']],
+			['case' => 'case-1', 'comment' => ['id' => 'c-2', 'body' => 'Second']],
+			['comment' => ['id' => 'c-3', 'body' => 'No object'], '_write' => ['outcome' => 'updated']],
+		];
+
+		$out = $this->note($records, self::BY_SOURCE_ID, ['runAs' => 'sync-bot', FlowStepReport::CONTEXT_KEY => $report]);
+
+		$this->assertSame(['created', 'present', 'failed'], array_column(array_column($out, '_note'), 'outcome'));
+		$counts = $report->take()['outcomes'];
+		$this->assertSame([1, 1, 1, 0], [$counts['created'], $counts['unchanged'], $counts['failed'], $counts['updated']]);
+		$this->assertArrayNotHasKey('_write', $out[0], 'a real run leaves its items unmarked');
+		$this->assertSame(['outcome' => 'updated'], $out[2]['_write'], 'an inherited _write record is handed on as it came');
 	}
 
 	public function testAnUnparsableTimeFailsItsItem(): void {

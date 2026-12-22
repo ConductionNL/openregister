@@ -241,6 +241,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 		'compare',
 		'lifecycle',
 		'itemOutcomes',
+		'inputs',
 	];
 
 	/**
