@@ -266,8 +266,8 @@ final class MapperEntityEventsTest extends TestCase {
 
 		$this->assertSame(
 			[
-				['FlowRunTerminalEvent', ['runUuid' => 'run-1', 'status' => 'completed']],
-				['FlowRunTerminalEvent', ['runUuid' => 'run-3', 'status' => 'failed']],
+				['FlowRunTerminalEvent', ['failedWrites' => 0, 'runUuid' => 'run-1', 'status' => 'completed']],
+				['FlowRunTerminalEvent', ['failedWrites' => 0, 'runUuid' => 'run-3', 'status' => 'failed']],
 			],
 			$this->events
 		);

@@ -33,11 +33,18 @@ namespace OCA\OpenRegister\Event;
 use OCP\EventDispatcher\Event;
 
 /**
- * Carries the terminal run's identity and status.
+ * Carries the terminal run's identity, status and failed-write count.
  *
  * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-that-has-become-moot-is-terminated-not-orphaned
  */
 class FlowRunTerminalEvent extends Event {
+
+	/**
+	 * How many item writes failed in the run.
+	 *
+	 * @var integer
+	 */
+	private int $failedWrites = 0;
 
 	/**
 	 * Constructor.
@@ -74,4 +81,32 @@ class FlowRunTerminalEvent extends Event {
 	public function getStatus(): string {
 		return $this->status;
 	}//end getStatus()
+
+	/**
+	 * This event with the run's failed-write count.
+	 *
+	 * @param int $count How many item writes failed in the run.
+	 *
+	 * @return static A copy carrying the count.
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
+	 */
+	public function withFailedWrites(int $count): static {
+		$copy = clone $this;
+		$copy->failedWrites = max(0, $count);
+
+		return $copy;
+	}//end withFailedWrites()
+
+	/**
+	 * How many item writes failed in the run; a completed run with failed writes
+	 * must not advance an incremental cursor past them.
+	 *
+	 * @return integer The count, 0 when none failed.
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
+	 */
+	public function getFailedWrites(): int {
+		return $this->failedWrites;
+	}//end getFailedWrites()
 }//end class

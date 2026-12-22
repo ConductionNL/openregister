@@ -22,6 +22,7 @@ use OCA\OpenRegister\Service\Flow\IFlowSideEffectFree;
 use OCA\OpenRegister\Service\Flow\Nodes\AggregateNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 

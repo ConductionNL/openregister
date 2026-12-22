@@ -345,6 +345,9 @@ These are the events the engine fires into flows, from
 | `object.reverted` | An object is reverted | Object |
 | `object.noteAdded` | A note is added to an object | Object |
 | `object.transitioned` | An object changes lifecycle state | Object |
+| `object.noteAdded` | A note is added to an object | Object |
+| `object.noteEdited` | A note on an object is edited | Object |
+| `object.noteDeleted` | A note on an object is deleted | Object |
 | `file.created` | A file is created | File |
 | `file.updated` | A file is written | File |
 | `file.deleted` | A file is deleted | File |
@@ -359,8 +362,8 @@ These are the events the engine fires into flows, from
 | `case.item.disabled` | A case plan item is disabled | Case |
 <!-- flow-event-catalogue:end -->
 
-`object.created`, `object.updated`, `object.deleted` and `object.transitioned`
-can be expressed as an `openregister.trigger-object` node.
+`object.created`, `object.updated`, `object.deleted`, `object.transitioned` and the three
+note events can be expressed as an `openregister.trigger-object` node.
 The others are reached through the flow's trigger fields (`trigger`,
 `triggerRegister`, `triggerSchema`), as described in
 [the cutover](#the-trigger-cutover-honestly).
@@ -626,7 +629,7 @@ unless `"permanent": true`. `bulk: true` writes a whole page in one call
 each item. Keys: `uuid`, `message`, `visibility`, `externalId`, `dedupe`,
 `author`, plus the sync keys `sourceSystem`, `sourceUrl`, `sourceVersion`,
 `metadata`, `createdAt`, `authorName`, `unknownAuthor`, `sourceVisibility`,
-`visibilityMap`, `adopt` and `failFast` ([Synced notes](synced-notes.md)).
+`visibilityMap`, `adopt`, `adoptAuthor`, `sync`, `deleted` and `failFast` ([Synced notes](synced-notes.md)).
 Each item leaves with `_note: {outcome, noteId}`; a note that cannot be written
 fails its item, not the run, unless `failFast` is set.
 
