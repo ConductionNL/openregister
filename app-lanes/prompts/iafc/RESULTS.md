@@ -89,3 +89,7 @@ No merges by this lane (rule 3).
 - Main-green found: MigrateSyncSettingsToConfiguration used the removed FlowHandler::FLOW_SERVICE_CLASS (phpstan + 6 tests red); tests/Support/OpenRegisterMappingEngine's OR class allowlist lagged OR main (8 Twig classes) so ~210 package/set tests errored against a current OR checkout.
 - Inherited red: AuthenticationExtensionTest x1.
 - Open: 2 (needs WP1a), 7, 11-12, 14 (engine gap: no sub-flow input pass-through), 16-29. Fix 15 (Tempo leave from tidy + merge join) also on #5014.
+
+## iafc-run-log-size task 4 (2026-12-22T03:00:35Z, cb-8)
+- openregister#16644 (non-draft, to main): explicit debug option. A terminal run whose context sets debugItems keeps that many items per place (cap 1,000, default the 5-item sample); the run read serves that sample; FlowRunDebugItems copies a flow's limits.debugItems into every queued run's context. tasks.md task 4 ticked. Tests: FlowRun 14 green, Service/Flow 4,424 green; phpcs/phpmd/psalm/phpstan clean on changed files; unit ratchet passed.
+- Still open: 2 and 7 (need a measurement on a large live run), 3b (run page), 5 (builds on draft #16633), 8.
