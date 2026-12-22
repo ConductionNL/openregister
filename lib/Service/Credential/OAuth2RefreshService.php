@@ -97,7 +97,10 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 		private readonly OAuth2RefreshSteps $steps,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->parts = new OAuth2RefreshParts(stores: $stores, lock: $lock, steps: $steps, logger: $logger);
+		$this->parts = new OAuth2RefreshParts(
+			stores: $stores,
+			kit: new OAuth2RefreshKit(steps: $steps, hold: new OAuth2RefreshHold(lock: $lock, logger: $logger))
+		);
 	}//end __construct()
 
 	/**
@@ -242,11 +245,7 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 			return $set->getAccessToken();
 		}
 
-		if ($this->lock->acquire($target->credentialId) === false) {
-			throw new CredentialUpstreamException(message: 'refresh lock is held and the token is still expiring');
-		}
-
-		return $this->parts->rotation->rotateLocked(target: $target, current: $set)->getAccessToken();
+		return $this->parts->rotation->acquireAndRotate(target: $target, current: $set)->getAccessToken();
 	}//end afterContention()
 
 	/**

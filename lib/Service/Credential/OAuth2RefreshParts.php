@@ -22,8 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
-use Psr\Log\LoggerInterface;
-
 /**
  * The stored-set reader and the token rotation of one refresh service.
  */
@@ -46,21 +44,17 @@ final class OAuth2RefreshParts {
 	 * Constructor.
 	 *
 	 * @param OAuth2RefreshStores $stores The token-set store and the credential object store.
-	 * @param CredentialLock      $lock   Excludes a second concurrent rotation of one credential.
-	 * @param OAuth2RefreshSteps  $steps  The refresh exchange and the relink notifier.
-	 * @param LoggerInterface     $logger Secret-free diagnostics.
+	 * @param OAuth2RefreshKit    $kit    The refresh steps, the lock and the diagnostics.
 	 */
-	public function __construct(OAuth2RefreshStores $stores, CredentialLock $lock, OAuth2RefreshSteps $steps, LoggerInterface $logger) {
-		$this->stored   = new OAuth2StoredTokenSet(stores: $stores);
+	public function __construct(OAuth2RefreshStores $stores, OAuth2RefreshKit $kit) {
+		$this->stored = new OAuth2StoredTokenSet(stores: $stores);
+		$mirror       = new OAuth2CredentialMirror(
+			writer: new OAuth2MetadataWriter(objects: new OAuth2CredentialObjects(objectService: $stores->objectService), logger: $kit->hold->logger),
+			notifier: $kit->steps->relinkNotifier
+		);
 		$this->rotation = new OAuth2TokenRotation(
-			stores: $stores,
-			lock: $lock,
-			exchange: $steps->exchange,
-			mirror: new OAuth2CredentialMirror(
-				objects: new OAuth2CredentialObjects(objectService: $stores->objectService),
-				notifier: $steps->relinkNotifier,
-				logger: $logger
-			)
+			custody: new OAuth2TokenCustody(stores: $stores, mirror: $mirror),
+			tools: new OAuth2RotationTools(lock: $kit->hold->lock, exchange: $kit->steps->exchange)
 		);
 	}//end __construct()
 }//end class

@@ -30,6 +30,8 @@ use Throwable;
 /**
  * Rotates an OAuth2 token set under the per-credential lock.
  *
+ * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-refresh-runs-under-a-per-credential-lock-and-rotates-atomically
+ *
  * @SuppressWarnings(PHPMD.StaticAccess) One static call, to a named constructor:
  * {@see OAuth2TokenSet} decodes a provider response and has no instance to call.
  */
@@ -37,27 +39,19 @@ final class OAuth2TokenRotation {
 	/**
 	 * Constructor.
 	 *
-	 * @param OAuth2RefreshStores     $stores The token-set store.
-	 * @param CredentialLock          $lock   Excludes a second concurrent rotation of one credential.
-	 * @param OAuth2RefreshExchange   $exchange The refresh exchange.
-	 * @param OAuth2CredentialMirror  $mirror The credential object's metadata mirror.
+	 * @param OAuth2TokenCustody  $custody The custody write and the object mirror.
+	 * @param OAuth2RotationTools $tools   The lock and the refresh exchange.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly OAuth2RefreshStores $stores,
-		private readonly CredentialLock $lock,
-		private readonly OAuth2RefreshExchange $exchange,
-		private readonly OAuth2CredentialMirror $mirror,
+		private readonly OAuth2TokenCustody $custody,
+		private readonly OAuth2RotationTools $tools,
 	) {
 	}//end __construct()
 
 	/**
 	 * Persist a token set and mirror its non-secret metadata onto the credential object.
-	 *
-	 * The custody write happens FIRST and the object update only after it returned,
-	 * so a failed custody write never leaves the object claiming a token the leaf
-	 * does not hold.
 	 *
 	 * @param TokenSetAddress $address Where the set is held: the credential and its scope.
 	 * @param OAuth2TokenSet  $set     The set to store.
@@ -69,11 +63,7 @@ final class OAuth2TokenRotation {
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-refresh-runs-under-a-per-credential-lock-and-rotates-atomically
 	 */
 	public function persist(TokenSetAddress $address, OAuth2TokenSet $set): void {
-		// The secret is kept under the uuid of the stored credential, not under the identifier as sent.
-		$uuid = $this->mirror->uuidOf(credentialId: $address->credentialId);
-		$this->stores->credentialStore->put($uuid, $set->toStoredJson(), $address->scope);
-
-		$this->mirror->mirrorSet(credentialId: $uuid, set: $set);
+		$this->custody->persist(address: $address, set: $set);
 	}//end persist()
 
 	/**
@@ -93,9 +83,29 @@ final class OAuth2TokenRotation {
 		try {
 			return $this->rotate(target: $target, current: $current);
 		} finally {
-			$this->lock->release($target->credentialId);
+			$this->tools->lock->release($target->credentialId);
 		}
 	}//end rotateLocked()
+
+	/**
+	 * Take the lock a contended reader waited for, then rotate; the caller still sees an expiring set.
+	 *
+	 * @param OAuth2RefreshTarget $target  The credential being refreshed.
+	 * @param OAuth2TokenSet      $current The set being replaced.
+	 *
+	 * @return OAuth2TokenSet The rotated set.
+	 *
+	 * @throws CredentialUpstreamException When the lock is still held and the token still expiring.
+	 *
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-refresh-runs-under-a-per-credential-lock-and-rotates-atomically
+	 */
+	public function acquireAndRotate(OAuth2RefreshTarget $target, OAuth2TokenSet $current): OAuth2TokenSet {
+		if ($this->tools->lock->acquire($target->credentialId) === false) {
+			throw new CredentialUpstreamException(message: 'refresh lock is held and the token is still expiring');
+		}
+
+		return $this->rotateLocked(target: $target, current: $current);
+	}//end acquireAndRotate()
 
 	/**
 	 * Exchange the refresh token and store the result.
@@ -117,7 +127,7 @@ final class OAuth2TokenRotation {
 			response: $response,
 			options: new TokenResponseOptions(requestedScopes: $current->getScopes(), previous: $current)
 		);
-		$this->persist(address: new TokenSetAddress(credentialId: $target->credentialId, scope: $target->scope), set: $rotated);
+		$this->custody->persist(address: new TokenSetAddress(credentialId: $target->credentialId, scope: $target->scope), set: $rotated);
 
 		return $rotated;
 	}//end rotate()
@@ -137,7 +147,7 @@ final class OAuth2TokenRotation {
 	private function refreshTokenOf(OAuth2RefreshTarget $target, OAuth2TokenSet $current): string {
 		$refreshToken = $current->getRefreshToken();
 		if ($refreshToken === null) {
-			$this->mirror->markRelinkNeeded(credential: $target->credential, credentialId: $target->credentialId, reason: 'no_refresh_token');
+			$this->custody->markRelinkNeeded(target: $target, reason: 'no_refresh_token');
 			throw new CredentialRelinkRequiredException(message: 'credential ' . $target->credentialId . ' has no refresh token');
 		}
 
@@ -159,9 +169,9 @@ final class OAuth2TokenRotation {
 	 */
 	private function redeemOrRelink(OAuth2RefreshTarget $target, #[\SensitiveParameter] string $refreshToken): array {
 		try {
-			return $this->exchange->redeemFor(target: $target, refreshToken: $refreshToken);
+			return $this->tools->exchange->redeemFor(target: $target, refreshToken: $refreshToken);
 		} catch (CredentialRelinkRequiredException $grantGone) {
-			$this->mirror->markRelinkNeeded(credential: $target->credential, credentialId: $target->credentialId, reason: OAuth2RefreshExchange::TERMINAL_ERROR);
+			$this->custody->markRelinkNeeded(target: $target, reason: OAuth2RefreshExchange::TERMINAL_ERROR);
 			throw $grantGone;
 		}
 	}//end redeemOrRelink()

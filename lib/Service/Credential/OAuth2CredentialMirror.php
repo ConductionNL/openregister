@@ -26,7 +26,6 @@ namespace OCA\OpenRegister\Service\Credential;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Event\CredentialRelinkRequiredEvent;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 
@@ -37,37 +36,16 @@ final class OAuth2CredentialMirror {
 	/**
 	 * Constructor.
 	 *
-	 * @param OAuth2CredentialObjects $objects  The credential object store (RBAC and multitenancy off).
+	 * @param OAuth2MetadataWriter     $writer   Finds the credential object and merges metadata onto it.
 	 * @param CredentialRelinkNotifier $notifier Tells the credential's owner that a relink is needed.
-	 * @param LoggerInterface         $logger   Secret-free diagnostics.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly OAuth2CredentialObjects $objects,
+		private readonly OAuth2MetadataWriter $writer,
 		private readonly CredentialRelinkNotifier $notifier,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
-
-	/**
-	 * Wire a mirror from the refresh collaborators.
-	 *
-	 * @param OAuth2RefreshStores $stores The token-set store and the credential object store.
-	 * @param OAuth2RefreshSteps  $steps  The refresh exchange and the relink notifier.
-	 * @param LoggerInterface     $logger Secret-free diagnostics.
-	 *
-	 * @return self The mirror.
-	 *
-	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-non-secret-connection-metadata-lives-on-the-credential-object
-	 */
-	public static function from(OAuth2RefreshStores $stores, OAuth2RefreshSteps $steps, LoggerInterface $logger): self {
-		return new self(
-			objects: new OAuth2CredentialObjects(objectService: $stores->objectService),
-			notifier: $steps->relinkNotifier,
-			logger: $logger
-		);
-	}//end from()
 
 	/**
 	 * The uuid a stored credential is written under.
@@ -82,13 +60,7 @@ final class OAuth2CredentialMirror {
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-non-secret-connection-metadata-lives-on-the-credential-object
 	 */
 	public function uuidOf(string $credentialId): string {
-		$stored = $this->objects->find(credentialId: $credentialId);
-
-		if ($stored === null || (string) $stored->getUuid() === '') {
-			throw new RuntimeException('The credential is not stored.');
-		}
-
-		return (string) $stored->getUuid();
+		return $this->writer->uuidOf(credentialId: $credentialId);
 	}//end uuidOf()
 
 	/**
@@ -102,7 +74,7 @@ final class OAuth2CredentialMirror {
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-non-secret-connection-metadata-lives-on-the-credential-object
 	 */
 	public function mirrorSet(string $credentialId, OAuth2TokenSet $set): void {
-		$this->write(
+		$this->writer->write(
 			credentialId: $credentialId,
 			metadata: [
 				'status' => 'active',
@@ -122,57 +94,26 @@ final class OAuth2CredentialMirror {
 	 * exception, and a notification backend that is down must not turn a recoverable
 	 * relink into an unhandled error. The status write is what makes this happen once.
 	 *
-	 * @param array<string, mixed> $credential   The credential object's serialised data.
-	 * @param string               $credentialId The credential UUID.
-	 * @param string               $reason       The provider's OAuth2 error code.
+	 * @param OAuth2RefreshTarget $target The credential being refreshed.
+	 * @param string              $reason The provider's OAuth2 error code.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-an-invalid-grant-moves-the-credential-to-relink-needed-and-fails-closed
 	 */
-	public function markRelinkNeeded(array $credential, string $credentialId, string $reason): void {
-		$this->write(
-			credentialId: $credentialId,
+	public function markRelinkNeeded(OAuth2RefreshTarget $target, string $reason): void {
+		$this->writer->write(
+			credentialId: $target->credentialId,
 			metadata: ['status' => 'relink_needed', 'lastError' => $reason]
 		);
 
 		$this->notifier->announce(
 			event: new CredentialRelinkRequiredEvent(
-				credentialId: $credentialId,
-				provider: (string)($credential['provider'] ?? ''),
-				owner: (string)($credential['owner'] ?? ''),
+				credentialId: $target->credentialId,
+				provider: (string)($target->credential['provider'] ?? ''),
+				owner: (string)($target->credential['owner'] ?? ''),
 				reason: $reason
 			)
 		);
 	}//end markRelinkNeeded()
-
-	/**
-	 * Write non-secret metadata back onto the credential object.
-	 *
-	 * Runs with RBAC and multitenancy off: the caller may be a background sweep with no
-	 * session, and the guard chain that admitted the credential already authorised it.
-	 *
-	 * @param string               $credentialId The credential UUID.
-	 * @param array<string, mixed> $metadata     The properties to merge onto the object.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-non-secret-connection-metadata-lives-on-the-credential-object
-	 */
-	private function write(string $credentialId, array $metadata): void {
-		try {
-			$existing = $this->objects->find(credentialId: $credentialId);
-			if ($existing === null || (string) $existing->getUuid() === '') {
-				throw new RuntimeException('The credential is not stored.');
-			}
-
-			$data = $existing->jsonSerialize();
-			unset($data['@self']);
-			$this->objects->save(credentialId: (string) $existing->getUuid(), object: array_merge($data, $metadata));
-		} catch (Throwable $writeFailure) {
-			// The token set is already safe in the custody leaf; a stale mirror on the
-			// object is corrected by the next read, so a failed write must not fail the call.
-			$this->logger->warning('[OAuth2CredentialMirror] could not update credential metadata for ' . $credentialId . ': ' . $writeFailure->getMessage());
-		}
-	}//end write()
 }//end class
