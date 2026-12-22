@@ -2007,8 +2007,12 @@
 2026-12-22T03:18:48Z cb-4 end app-pipelinq green:main PHPUnit via #5478, promo gate-66 fixed scenarios:n/a perf:0 sig:0
 - 2026-12-22T03:18:48Z cb-4 run-end 20m reason:other: session budget kept short after repeated stall prompts; goal 1 done for pipelinq lanes:app-pipelinq
 2026-12-22T03:20:25Z cb-7 start
+2026-12-22T03:54:13Z cb-7 end iafc-or-main-green openregister#16646 non-draft
 2026-12-22T03:25:51Z cb-8 start
 2026-12-22T03:26:11Z cb-8 end integriq-github-app-connection-1220 waiting on Ruben (5.1)
 2026-12-22T03:45:59Z cb-6 end or-phpmd-coupling-2 conflicts: #16502 resolved, #16555 already done by other worker
 - 2026-12-22T03:45:59Z cb-6 run-end 34m reason:other: next lane would need a long composer/stack setup; ended after resolving one CONFLICTING PR, #16491 left to size lane lanes:or-phpmd-coupling-2
 2026-12-22T03:44:07Z cb-2 start
+2026-12-22T03:56:08Z cb-7 end dossiq-autoclose-memory partial (diagnosis in lastrun)
+- 2026-12-22T03:56:08Z cb-7 run-end 43m reason:goal-done-next-app-taken (iafc-or-main-green finished as openregister#16646; dossiq-autoclose-memory started at 39m, only diagnosis fit, notes in lastrun) lanes:iafc-or-main-green,dossiq-autoclose-memory
+2026-12-22T03:56:21Z cb-8 end iafc-synced-notes #16643 task 8 + 4b pushed
