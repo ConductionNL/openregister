@@ -45,3 +45,4 @@
 2026-12-22T21:07:29Z ag-7 end jira-data-completeness-1220 waiting on #16492 merge
 2026-12-22T21:10:25Z ag-7 end or-phpmd-static StaticAccess: 2->0 (openregister#16773)
 2026-12-22T21:11:12Z ag-7 end portal-signed-in-load-1222 waiting on #4938
+2026-12-22T21:22:24Z ag-7 end or-phpmd-coupling CouplingBetweenObjects: no change (PropertyRbacHandler plan recorded)
