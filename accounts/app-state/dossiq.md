@@ -958,3 +958,10 @@
 - TRAP: a golden recorder (tests/Support/MakesRecordedCaseTransfers.php) renders object args as <Class>; flatten the value object's fields there to keep the golden file unchanged. phpmd refuses a static factory named of() (ShortMethodName): use create().
 - TRAP: python open(p,'w').write(f(open(p).read())) truncates the file before the read; read first.
 - Left (DI service ctors, need a class split): CaseRemedy 8, AssessedDecision 8, RetiredNodeTranslator 7, PackageInstaller 8, InstalledPackageExamples 7, DossiqAskPersonNode 6. Wide public: ZgwResourceOperations::update/destroy, CaseTimeline::record (27 callers), BerichtenboxAdapterInterface::sendMessage.
+
+## 2026-12-22T01:44:19Z cb-1 (sonnet), app-dossiq
+- Main 82b097f0 green, no conflicting PR seen.
+- Goal 4: dossiq#10224 (feature/refactor-units-dossiq-1222-cb1d -> feature/refactoring, non-draft): LegalHoldApplier::reportAndApply 6->3 (HoldRun), FederatedIdempotency::precheck 6->4 (TransferStore), CaseTermsService::bindLeadTime 6->1 (new LeadTimeClock). Mutants caught. phpmd coupling limit 13: dropping DateInterval for modify() paid for the new class.
+- TRAP: golden recorders render object args as <Class>: expand the value object into its old parts in tests/Support/MakesRecordedCaseTransfers.php.
+- Left: TermNoticeSender::send (8; one lib caller EmailNoticeChannel, ~10 test mocks, some mock RequesterNoticeSender instead: read each), mintCaseLink/mintFileLink (golden-recorded), recordRefusal, attachFile, wrapResults.
+- 2026-12-22T01:44:19Z cb-1 run-end 26m reason:other: three units pushed in one PR lanes:app-dossiq
