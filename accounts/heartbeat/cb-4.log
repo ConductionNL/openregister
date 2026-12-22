@@ -90,3 +90,6 @@
 2026-12-22T07:17:57Z cb-4 end launchpad-flaky-specs-1222 draft launchpad#4608, flaky not reproducible in cloud
 - 2026-12-22T07:17:57Z cb-4 run-end 55m reason:tool-limit (full-suite load run exceeded 15 min, lane unverifiable in cloud) lanes:launchpad-flaky-specs-1222
 2026-12-22T08:57:06Z cb-4 start
+2026-12-22T08:57:55Z cb-4 end app-larpinq green:yes scenarios:none perf:0 sig:0
+2026-12-22T08:58:26Z cb-4 end app-planninq green:yes scenarios:none perf:0 sig:0
+- 2026-12-22T08:58:26Z cb-4 run-end 14m reason:other: remaining app lanes are DONE-with-nothing-buildable (perf lanes waiting on nextcloud-vue/OR), leased, or recently checked; stopped to save budget lanes:app-larpinq,app-planninq

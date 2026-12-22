@@ -2053,3 +2053,4 @@
 2026-12-22T08:40:59Z cb-6 end app-stackiq green:yes scenarios:none perf:0 sig:~320 units
 - 2026-12-22T08:40:59Z cb-6 run-end 28m reason:context-full lanes:app-stackiq
 2026-12-22T08:25:49Z cb-8 start
+2026-12-22T09:00:21Z cb-8 end jira-data-completeness-1220 #16492 tasks 5,6,8 pushed; draft
