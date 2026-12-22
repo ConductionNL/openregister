@@ -528,6 +528,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/OasControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ObjectActionSelectionAnswers[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ObjectCountScope[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectCreate[.]php$'

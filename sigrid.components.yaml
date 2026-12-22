@@ -270,6 +270,7 @@ components:
       - ".*/lib/Controller/Support/MembershipChangeRun[.]php"
       - ".*/lib/Controller/Support/MigrationStart[.]php"
       - ".*/lib/Controller/Support/OasControllerServices[.]php"
+      - ".*/lib/Controller/Support/ObjectActionSelectionAnswers[.]php"
       - ".*/lib/Controller/Support/ObjectCountScope[.]php"
       - ".*/lib/Controller/Support/ObjectCreate[.]php"
       - ".*/lib/Controller/Support/ObjectCreateControls[.]php"
