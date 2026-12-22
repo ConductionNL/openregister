@@ -669,3 +669,4 @@
 - Left (lizard NLOC>40): NextcloudAccountProvisioner::provision 45 (8 params), PortalObjectWriter::updateObject 43, PortalSessionService::mintSession 43, DeskSessionController::start 45.
 - TRAP: composer install --prefer-dist with a phpstan-free copy of composer.json/lock (named cj-local.*, excluded via .git/info/exclude) finished in ~3 min; phpmd is 'analyze FILE --format text --ruleset phpmd.xml'; vendor/bin/phpcs on test files reports ~47 pre-existing errors, ignore. dossiq remaining candidates are all spec/code drift decisions (see dossiq.md).
 - 2026-12-22T19:47:51Z cb-2 run-end 16m reason:context-full lanes:app-dossiq(released),app-portaliq
+- 2026-12-22T19:48:02Z cb-2 correction: run-end reason was not context-full; the container clock lagged (showed ~4m for work that took longer), so the 45-minute rule could not be checked. reason:other: clock unreliable, stopped after 4 units; remaining portaliq NLOC>40 units are listed above
