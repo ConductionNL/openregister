@@ -2276,6 +2276,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/ObjectVersionHandler[.]php$'
         - type: directory
+          value: 'lib/Service/Object/ObjectWriteSupport[.]php$'
+        - type: directory
           value: 'lib/Service/Object/ObjectWriteValidation[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectWrites[.]php$'
@@ -3229,6 +3231,8 @@ deptrac:
           value: 'lib/Service/Rbac/HierarchyInheritanceRun[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/HierarchyLevel[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/HierarchyParentWalk[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/HoldersRun[.]php$'
         - type: directory
