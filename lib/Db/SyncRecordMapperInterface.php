@@ -83,6 +83,15 @@ interface SyncRecordMapperInterface {
 	public function transitionStatus(SyncRecord $record, string $newStatus): SyncRecord;
 
 	/**
+	 * The tombstone bookkeeping of the same table, for the pass a complete harvest run applies.
+	 *
+	 * @return SyncRecordTombstonesInterface
+	 *
+	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 */
+	public function tombstones(): SyncRecordTombstonesInterface;
+
+	/**
 	 * The latest record per external id of a source, optionally only those in one status.
 	 *
 	 * @param int         $sourceId The source.

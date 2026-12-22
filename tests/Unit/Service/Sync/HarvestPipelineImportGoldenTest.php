@@ -39,7 +39,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Db\SyncRecordTombstonesInterface;
 
 /**
  * Each case imports scripted records and records the summary plus every
@@ -246,7 +245,6 @@ class HarvestPipelineImportGoldenTest extends TestCase {
 
 		$pipeline = new HarvestPipelineService(
 			$syncRecords,
-			$this->createMock(SyncRecordTombstonesInterface::class),
 			new HarvestImportServices(
 				mappingMapper: $mappings,
 				mappingService: $mappingService,

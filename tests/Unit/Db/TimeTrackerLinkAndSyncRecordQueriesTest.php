@@ -33,6 +33,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCA\OpenRegister\Db\SyncRecordMapper;
 use OCA\OpenRegister\Db\SyncRecordTombstones;
+use OCA\OpenRegister\Db\TombstoneMoment;
 use OCA\OpenRegister\Db\TimeTrackerLink;
 use OCA\OpenRegister\Db\TimeTrackerLinkMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
@@ -154,7 +155,7 @@ final class TimeTrackerLinkAndSyncRecordQueriesTest extends TestCase {
 			]
 		);
 
-		$count = (new SyncRecordTombstones($this->database->idbConnection()))->markTombstones(3, ['ext-b' => true, 'ext-c' => true], new DateTime('2026-12-06'));
+		$count = (new SyncRecordTombstones($this->database->idbConnection()))->markTombstones(new TombstoneMoment(3, new DateTime('2026-12-06')), ['ext-b' => true, 'ext-c' => true]);
 
 		$this->assertSame(1, $count, 'only ext-a\'s latest record (2) is newly unseen; ext-d is already tombstoned');
 		$this->assertSame([1 => 0, 2 => 1, 3 => 0, 4 => 0, 5 => 1, 6 => 0, 7 => 0], $this->tombstoned());

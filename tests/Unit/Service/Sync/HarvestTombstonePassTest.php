@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SyncRecordTombstonesInterface;
+use OCA\OpenRegister\Db\TombstoneMoment;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Service\Sync\HarvestTombstonePass;
@@ -78,7 +79,7 @@ class HarvestTombstonePassTest extends TestCase {
 
 	public function testFlagTombstonesAndDeletesNothing(): void {
 		$this->records->expects($this->once())->method('markTombstones')
-			->with(7, ['a' => true], $this->isInstanceOf(\DateTime::class))
+			->with($this->callback(static fn (TombstoneMoment $m): bool => $m->sourceId === 7), ['a' => true])
 			->willReturn(2);
 		$this->records->expects($this->never())->method('objectUuidsTombstonedAt');
 		$this->objects->expects($this->never())->method('deleteObject');
@@ -96,16 +97,16 @@ class HarvestTombstonePassTest extends TestCase {
 	public function testSoftDeleteRemovesTheTombstonedObjectsNotPermanently(): void {
 		$at = null;
 		$this->records->method('markTombstones')->willReturnCallback(
-			function (int $sourceId, array $seen, \DateTime $when) use (&$at): int {
-				$at = $when;
+			function (TombstoneMoment $moment, array $seen) use (&$at): int {
+				$at = $moment;
 				return 2;
 			}
 		);
 		$this->records->expects($this->once())->method('objectUuidsTombstonedAt')
 			->willReturnCallback(
-				function (int $sourceId, \DateTime $when) use (&$at): array {
-					$this->assertSame(7, $sourceId);
-					$this->assertSame($at, $when);
+				function (TombstoneMoment $moment) use (&$at): array {
+					$this->assertSame(7, $moment->sourceId);
+					$this->assertSame($at, $moment);
 					return ['u-1', 'u-2'];
 				}
 			);

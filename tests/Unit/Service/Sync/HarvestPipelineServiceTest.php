@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\SyncFailure;
 use OCA\OpenRegister\Db\SyncRecord;
 use OCA\OpenRegister\Db\SyncRecordMapper;
 use OCA\OpenRegister\Db\SyncRecordTombstonesInterface;
+use OCA\OpenRegister\Db\TombstoneMoment;
 use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Service\ObjectService;
 use GuzzleHttp\Client;
@@ -103,6 +104,7 @@ class HarvestPipelineServiceTest extends TestCase {
 	protected function setUp(): void {
 		$this->syncRecordMapper = $this->createMock(SyncRecordMapper::class);
 		$this->tombstones       = $this->createMock(SyncRecordTombstonesInterface::class);
+		$this->syncRecordMapper->method('tombstones')->willReturn($this->tombstones);
 		$this->mappingMapper = $this->createMock(MappingMapper::class);
 		$this->mappingService = $this->createMock(MappingService::class);
 		$this->objectService = $this->createMock(ObjectService::class);
@@ -139,7 +141,6 @@ class HarvestPipelineServiceTest extends TestCase {
 
 		$this->pipeline = new HarvestPipelineService(
 			$this->syncRecordMapper,
-			$this->tombstones,
 			new HarvestImportServices(
 				mappingMapper: $this->mappingMapper,
 				mappingService: $this->mappingService,
@@ -350,7 +351,6 @@ class HarvestPipelineServiceTest extends TestCase {
 	private function batchPipeline(): HarvestPipelineService {
 		return new HarvestPipelineService(
 			$this->syncRecordMapper,
-			$this->tombstones,
 			new HarvestImportServices(
 				mappingMapper: $this->mappingMapper,
 				mappingService: $this->mappingService,
@@ -483,7 +483,7 @@ class HarvestPipelineServiceTest extends TestCase {
 		$this->syncRecordMapper->method('findByExternalId')->willReturn(null);
 		$seen = null;
 		$this->tombstones->expects($this->once())->method('markTombstones')->willReturnCallback(
-			function (int $sourceId, array $seenIds, \DateTime $at) use (&$seen): int {
+			function (TombstoneMoment $moment, array $seenIds) use (&$seen): int {
 				$seen = $seenIds;
 				// ds-4 was neither returned nor named: the mapper tombstones it.
 				return 1;

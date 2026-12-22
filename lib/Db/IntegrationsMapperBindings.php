@@ -72,7 +72,6 @@ final class IntegrationsMapperBindings {
 		PollLinkMapperInterface::class        => PollLinkMapper::class,
 		SourceMapperInterface::class          => SourceMapper::class,
 		SyncRecordMapperInterface::class      => SyncRecordMapper::class,
-		SyncRecordTombstonesInterface::class  => SyncRecordTombstones::class,
 		TalkLinkMapperInterface::class        => TalkLinkMapper::class,
 		TimeTrackerLinkMapperInterface::class => TimeTrackerLinkMapper::class,
 		WebhookLogMapperInterface::class      => WebhookLogMapper::class,

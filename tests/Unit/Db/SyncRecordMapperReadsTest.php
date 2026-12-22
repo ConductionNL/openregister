@@ -24,6 +24,7 @@ use DateTime;
 use OCA\OpenRegister\Db\SyncRecord;
 use OCA\OpenRegister\Db\SyncRecordMapper;
 use OCA\OpenRegister\Db\SyncRecordTombstones;
+use OCA\OpenRegister\Db\TombstoneMoment;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatusInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -119,7 +120,7 @@ class SyncRecordMapperReadsTest extends TestCase
     {
         $tombstones = $this->tombstones([['object_uuid' => 'u-1'], ['object_uuid' => ''], ['object_uuid' => 'u-2']]);
 
-        $this->assertSame(['u-1', 'u-2'], $tombstones->objectUuidsTombstonedAt(7, new DateTime('2026-12-06T10:00:00Z')));
+        $this->assertSame(['u-1', 'u-2'], $tombstones->objectUuidsTombstonedAt(new TombstoneMoment(7, new DateTime('2026-12-06T10:00:00Z'))));
         $this->assertTrue($this->logged('selectDistinct(object_uuid)'));
         $this->assertTrue($this->logged('isNotNull(object_uuid)'));
     }

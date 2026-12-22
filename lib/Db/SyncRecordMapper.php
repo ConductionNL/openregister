@@ -207,6 +207,18 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	}//end findByExternalId()
 
 	/**
+	 * The tombstone bookkeeping of the same table, for the pass a complete harvest run applies.
+	 *
+	 * @return SyncRecordTombstonesInterface
+	 *
+	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 */
+	#[\Override]
+	public function tombstones(): SyncRecordTombstonesInterface {
+		return new SyncRecordTombstones(db: $this->db);
+	}//end tombstones()
+
+	/**
 	 * The latest record per external id of a source, optionally only those in one status.
 	 *
 	 * @param int         $sourceId The source.

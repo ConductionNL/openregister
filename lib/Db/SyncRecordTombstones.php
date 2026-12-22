@@ -59,29 +59,26 @@ class SyncRecordTombstones implements SyncRecordTombstonesInterface {
 	 * The latest record of an unseen id gets `tombstoned` and `tombstonedAt`;
 	 * every tombstoned record of a seen id has both cleared.
 	 *
-	 * @param int                 $sourceId The source.
-	 * @param array<string, true> $seenIds  External ids the run saw, as keys.
-	 * @param DateTime            $at       The tombstone time.
+	 * @param TombstoneMoment     $moment  The source and the tombstone time.
+	 * @param array<string, true> $seenIds External ids the run saw, as keys.
 	 *
 	 * @return int How many external ids were newly tombstoned.
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.ShortVariable) $at is a public parameter callers pass by name.
 	 */
 	#[\Override]
-	public function markTombstones(int $sourceId, array $seenIds, DateTime $at): int {
+	public function markTombstones(TombstoneMoment $moment, array $seenIds): int {
 		[$toTombstone, $toClear] = self::partitionBySeen(
-			latest: $this->latestPerExternalId(sourceId: $sourceId),
+			latest: $this->latestPerExternalId(sourceId: $moment->sourceId),
 			seenIds: $seenIds
 		);
 
 		foreach (array_chunk($toTombstone, 500) as $chunk) {
-			$this->tombstoneRecords(recordIds: $chunk, at: $at);
+			$this->tombstoneRecords(recordIds: $chunk, at: $moment->tombstonedAt);
 		}
 
 		foreach (array_chunk($toClear, 500) as $chunk) {
-			$this->clearTombstones(sourceId: $sourceId, externalIds: $chunk);
+			$this->clearTombstones(sourceId: $moment->sourceId, externalIds: $chunk);
 		}
 
 		return count($toTombstone);
@@ -153,23 +150,20 @@ class SyncRecordTombstones implements SyncRecordTombstonesInterface {
 	/**
 	 * The object uuids of a source's records tombstoned at one moment.
 	 *
-	 * @param int      $sourceId The source.
-	 * @param DateTime $at       The tombstone time the pass wrote.
+	 * @param TombstoneMoment $moment The source and the tombstone time the pass wrote.
 	 *
 	 * @return list<string> The linked object uuids, without duplicates.
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.ShortVariable) $at is a public parameter callers pass by name.
 	 */
 	#[\Override]
-	public function objectUuidsTombstonedAt(int $sourceId, DateTime $at): array {
+	public function objectUuidsTombstonedAt(TombstoneMoment $moment): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectDistinct('object_uuid')
 			->from(self::TABLE)
-			->where($qb->expr()->eq('source_id', $qb->createNamedParameter($sourceId, IQueryBuilder::PARAM_INT)))
+			->where($qb->expr()->eq('source_id', $qb->createNamedParameter($moment->sourceId, IQueryBuilder::PARAM_INT)))
 			->andWhere($qb->expr()->eq('tombstoned', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)))
-			->andWhere($qb->expr()->eq('tombstoned_at', $qb->createNamedParameter($at, IQueryBuilder::PARAM_DATE)))
+			->andWhere($qb->expr()->eq('tombstoned_at', $qb->createNamedParameter($moment->tombstonedAt, IQueryBuilder::PARAM_DATE)))
 			->andWhere($qb->expr()->isNotNull('object_uuid'));
 
 		return self::nonEmptyColumn(result: $qb->executeQuery(), column: 'object_uuid');

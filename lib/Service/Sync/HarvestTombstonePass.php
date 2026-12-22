@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Service\Sync;
 use DateTime;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SyncRecordTombstonesInterface;
+use OCA\OpenRegister\Db\TombstoneMoment;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -120,15 +121,14 @@ final class HarvestTombstonePass {
 			return ['tombstoned' => 0, 'deleted' => 0];
 		}
 
-		$at         = new DateTime();
-		$sourceId   = (int)$source->getId();
-		$tombstoned = $this->records->markTombstones(sourceId: $sourceId, seenIds: $seenIds, at: $at);
+		$moment     = new TombstoneMoment(sourceId: (int)$source->getId(), tombstonedAt: new DateTime());
+		$tombstoned = $this->records->markTombstones(moment: $moment, seenIds: $seenIds);
 		if ($tombstoned === 0 || $strategy === self::STRATEGY_FLAG) {
 			return ['tombstoned' => $tombstoned, 'deleted' => 0];
 		}
 
 		$deleted = 0;
-		foreach ($this->records->objectUuidsTombstonedAt(sourceId: $sourceId, at: $at) as $uuid) {
+		foreach ($this->records->objectUuidsTombstonedAt(moment: $moment) as $uuid) {
 			if ($this->deleteObject(source: $source, uuid: $uuid, permanent: $strategy === self::STRATEGY_HARD_DELETE) === true) {
 				$deleted++;
 			}
