@@ -15,3 +15,4 @@
 2026-12-22T11:31:56Z ag-1 end app-dossiq #10255 ag6 bundle pushed + sendMessage 7->1
 2026-12-22T11:35:08Z ag-1 end app-dossiq #10255: record 7->4, sendMessage 7->1, recordSentEmail 6->2
 2026-12-22T11:36:57Z ag-1 run-end 15m reason:other: see accounts/app-state/dossiq.md lanes:app-dossiq,app-buildiq
+2026-12-22T12:25:53Z ag-1 start
