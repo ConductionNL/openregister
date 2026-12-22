@@ -226,8 +226,7 @@ class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterfa
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
-		$cap = ($config['cap'] ?? null);
-		if ($cap !== null && $cap !== '' && (filter_var($cap, FILTER_VALIDATE_INT) === false || (int)$cap < 1)) {
+		if (self::isValidCap(cap: ($config['cap'] ?? null)) === false) {
 			throw new UnexpectedValueException($this->l10n->t('"cap" is a whole number of at least 1.'));
 		}
 
@@ -239,6 +238,17 @@ class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterfa
 			throw new UnexpectedValueException($this->l10n->t('"emitEmpty" is true or false.'));
 		}
 	}//end validateConfig()
+
+	/**
+	 * Whether a cap is absent or a whole number of at least 1.
+	 *
+	 * @param mixed $cap The configured cap.
+	 *
+	 * @return bool True when the cap can be used.
+	 */
+	private static function isValidCap(mixed $cap): bool {
+		return $cap === null || $cap === '' || (filter_var($cap, FILTER_VALIDATE_INT) !== false && (int)$cap >= 1);
+	}//end isValidCap()
 
 	/**
 	 * One item with every record, or one item per group.
@@ -257,10 +267,7 @@ class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterfa
 		$this->validateConfig(config: $config);
 
 		$groupBy = trim((string)($config['groupBy'] ?? ''));
-		$groups  = $this->groups(items: $call->items, groupBy: $groupBy);
-		if ($groups === [] && $groupBy === '' && ($config['emitEmpty'] ?? false) === true) {
-			$groups = ['' => ['key' => null, 'records' => [], 'from' => 0]];
-		}
+		$groups  = $this->groupsOf(call: $call, groupBy: $groupBy);
 
 		$out = [];
 		foreach ($groups as $group) {
@@ -274,6 +281,23 @@ class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterfa
 
 		return $out;
 	}//end execute()
+
+	/**
+	 * The groups to emit: one empty group when nothing arrived, no groupBy is set and `emitEmpty` is on.
+	 *
+	 * @param FlowNodeCall $call    The input items and the step configuration.
+	 * @param string       $groupBy The field to group by, or '' for one group.
+	 *
+	 * @return array<string, array{key: mixed, records: array<int, array>, from: int}> The groups.
+	 */
+	private function groupsOf(FlowNodeCall $call, string $groupBy): array {
+		$groups = $this->groups(items: $call->items, groupBy: $groupBy);
+		if ($groups === [] && $groupBy === '' && ($call->config['emitEmpty'] ?? false) === true) {
+			$groups = ['' => ['key' => null, 'records' => [], 'from' => 0]];
+		}
+
+		return $groups;
+	}//end groupsOf()
 
 	/**
 	 * The records by group, in first-seen order; a single group without groupBy.
