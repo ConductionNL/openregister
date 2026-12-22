@@ -1,1 +1,1 @@
-2026-12-22T04:01:58Z cc-8 integriq#5014 grew: WP7 package fixes 16-17,20,22-26,28-29 + tests, README credential/runAs docs, item 18 cursor hold (integriq half). Open: 2,19 (WP1a), 14 (engine), 18 OR half, 21, 30 probe.
+2026-12-22T04:34:06Z ag-8 integriq#5017 (draft): item 2 dry-run participation (read-only markers, commit/merge/source-call simulate, match claims nothing). Next: full check:strict, psalm/phpstan, then READY. Open: 14, 18 OR half, 19, 21, 30 probe.
