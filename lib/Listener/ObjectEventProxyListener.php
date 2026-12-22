@@ -176,7 +176,7 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventSubscription is the request-wide subscription table every listener shares by design.
 	 */
 	public function handleAt(Event $event, int $priority): void {
-		$this->route(event: $event, subscriptions: ObjectEventSubscription::subscriptionsAt($event::class, $priority));
+		$this->route(event: $event, subscriptions: ObjectEventSubscription::subscriptionsFor($event::class, $priority));
 
 	}//end handleAt()
 
@@ -486,10 +486,10 @@ final class ObjectEventProxyListener implements IEventListener {
 	 */
 	private function declaredTokens(bool $isSchema): array {
 		if ($isSchema === true) {
-			return ObjectEventSubscription::declaredTokens(field: 'schemas');
+			return ObjectEventSubscription::declaredSchemaTokens();
 		}
 
-		return ObjectEventSubscription::declaredTokens(field: 'registers');
+		return ObjectEventSubscription::declaredRegisterTokens();
 	}//end declaredTokens()
 
 	/**

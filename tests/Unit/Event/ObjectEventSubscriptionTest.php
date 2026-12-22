@@ -288,8 +288,8 @@ class ObjectEventSubscriptionTest extends TestCase {
 	public function testIdTokensAreExcludedFromSlugResolution(): void {
 		$this->declare(registers: ['17', 'procest'], schemas: ['62', 'bezwaar']);
 
-		$this->assertSame(['procest'], ObjectEventSubscription::declaredTokens(field: 'registers'));
-		$this->assertSame(['bezwaar'], ObjectEventSubscription::declaredTokens(field: 'schemas'));
+		$this->assertSame(['procest'], ObjectEventSubscription::declaredRegisterTokens());
+		$this->assertSame(['bezwaar'], ObjectEventSubscription::declaredSchemaTokens());
 
 	}//end testIdTokensAreExcludedFromSlugResolution()
 
@@ -371,7 +371,7 @@ class ObjectEventSubscriptionTest extends TestCase {
 		);
 
 		$this->assertCount(1, ObjectEventSubscription::subscriptionsFor(ObjectCreatedEvent::class));
-		$this->assertSame([], ObjectEventSubscription::subscriptionsAt(ObjectCreatedEvent::class, 10));
+		$this->assertSame([], ObjectEventSubscription::subscriptionsFor(ObjectCreatedEvent::class, 10));
 
 	}//end testSubscribeWithoutPriorityKeepsTheDefaultSlot()
 
@@ -407,8 +407,8 @@ class ObjectEventSubscriptionTest extends TestCase {
 			],
 			$registered
 		);
-		$this->assertCount(2, ObjectEventSubscription::subscriptionsAt(ObjectCreatedEvent::class, 10));
-		$this->assertCount(1, ObjectEventSubscription::subscriptionsAt(ObjectCreatedEvent::class, -5));
+		$this->assertCount(2, ObjectEventSubscription::subscriptionsFor(ObjectCreatedEvent::class, 10));
+		$this->assertCount(1, ObjectEventSubscription::subscriptionsFor(ObjectCreatedEvent::class, -5));
 		$this->assertSame(
 			expected: [],
 			actual: ObjectEventSubscription::subscriptionsFor(ObjectCreatedEvent::class),
@@ -505,8 +505,8 @@ class ObjectEventSubscriptionTest extends TestCase {
 			priority: 10
 		);
 
-		$this->assertSame(['dossiq'], ObjectEventSubscription::declaredTokens(field: 'registers'));
-		$this->assertSame(['case'], ObjectEventSubscription::declaredTokens(field: 'schemas'));
+		$this->assertSame(['dossiq'], ObjectEventSubscription::declaredRegisterTokens());
+		$this->assertSame(['case'], ObjectEventSubscription::declaredSchemaTokens());
 		$this->assertSame([ObjectCreatedEvent::class => [SpyObjectListener::class]], ObjectEventSubscription::subscribedListeners());
 
 	}//end testPrioritisedSlugsAreDeclaredForResolution()

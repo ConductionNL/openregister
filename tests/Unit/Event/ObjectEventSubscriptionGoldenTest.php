@@ -170,8 +170,8 @@ class ObjectEventSubscriptionGoldenTest extends TestCase {
 			[
 				'proxies' => $this->proxyCalls,
 				'subscriptions' => $byEvent,
-				'registers' => ObjectEventSubscription::declaredTokens(field: 'registers'),
-				'schemas' => ObjectEventSubscription::declaredTokens(field: 'schemas'),
+				'registers' => ObjectEventSubscription::declaredRegisterTokens(),
+				'schemas' => ObjectEventSubscription::declaredSchemaTokens(),
 				'count' => ObjectEventSubscription::subscriptionCount(),
 				'listeners' => ObjectEventSubscription::subscribedListeners(),
 			]

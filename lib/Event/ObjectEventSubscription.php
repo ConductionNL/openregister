@@ -436,22 +436,6 @@ final class ObjectEventSubscription implements IEventListener {
 	}//end nextSlot()
 
 	/**
-	 * Subscriptions declared for one event class in one priority slot.
-	 *
-	 * @param string $event    Event class name.
-	 * @param int    $priority The slot's dispatcher priority.
-	 *
-	 * @return array<int, array{listener: string, registers: array<int, string>|null, schemas: array<int, string>|null}>
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md
-	 */
-	public static function subscriptionsAt(string $event, int $priority): array {
-		self::scopeToRequest();
-
-		return (self::$prioritised[$event][$priority] ?? []);
-	}//end subscriptionsAt()
-
-	/**
 	 * Every subscription entry, the default slots and the priority slots, keyed by event.
 	 *
 	 * @return array<string, array<int, array{listener: string, registers: array<int, string>|null, schemas: array<int, string>|null}>>
@@ -497,36 +481,52 @@ final class ObjectEventSubscription implements IEventListener {
 	}//end normalisedEntry()
 
 	/**
-	 * Subscriptions declared for one event class.
+	 * Subscriptions declared for one event class, in the default slot or in
+	 * one priority slot.
 	 *
-	 * @param string $event Event class name.
+	 * @param string   $event    Event class name.
+	 * @param int|null $priority The priority slot, or null for the default slot.
 	 *
 	 * @return array<int, array{listener: string, registers: array<int, string>|null, schemas: array<int, string>|null}>
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
-	public static function subscriptionsFor(string $event): array {
+	public static function subscriptionsFor(string $event, ?int $priority = null): array {
 		self::scopeToRequest();
+		if ($priority !== null) {
+			return (self::$prioritised[$event][$priority] ?? []);
+		}
 
 		return (self::$subscriptions[$event] ?? []);
 	}//end subscriptionsFor()
 
 	/**
-	 * Every distinct register or schema **slug** declared anywhere in this process.
+	 * Every distinct register **slug** declared anywhere in this process.
 	 *
 	 * The proxy resolves these in one bounded query rather than one query per
 	 * dispatch, which is what keeps the filter cheaper than the handlers it
 	 * skips. Id tokens are not listed: they need no resolution.
 	 *
-	 * @param string $field 'registers' or 'schemas'.
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md
+	 */
+	public static function declaredRegisterTokens(): array {
+		return self::collect(field: 'registers');
+	}//end declaredRegisterTokens()
+
+	/**
+	 * Every distinct schema **slug** declared anywhere in this process.
+	 *
+	 * Id tokens are not listed: they need no resolution.
 	 *
 	 * @return array<int, string>
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
-	public static function declaredTokens(string $field): array {
-		return self::collect(field: $field);
-	}//end declaredTokens()
+	public static function declaredSchemaTokens(): array {
+		return self::collect(field: 'schemas');
+	}//end declaredSchemaTokens()
 
 	/**
 	 * Drop all declarations. Test seam only.
