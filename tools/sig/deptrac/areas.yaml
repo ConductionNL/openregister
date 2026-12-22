@@ -5830,11 +5830,23 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ArchivalAccess[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/ArchivalAnswerSteps[.]php$'
+          value: 'lib/Controller/Support/ArchivalAnswerCarrier[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ArchivalAnswerChecks[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ArchivalAnswerRecorder[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ArchivalAnswerRequest[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ArchivalControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ArchivalDecisions[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ArchivalDesks[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ArchivalEntryReads[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ArchivalEntryRoute[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ArchivalListCreation[.]php$'
         - type: directory
@@ -5847,6 +5859,10 @@ deptrac:
           value: 'lib/Controller/Support/ArchivalNominationDesk[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ArchivalNominationSubject[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ArchivalOverriddenAnswer[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ArchivalReclassification[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ArchivalRepliesTrait[.]php$'
         - type: directory

@@ -34,14 +34,10 @@ namespace OCA\OpenRegister\Controller;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
-use OCA\OpenRegister\Controller\Support\ArchivalAccess;
 use OCA\OpenRegister\Controller\Support\ArchivalControllerServices;
-use OCA\OpenRegister\Controller\Support\ArchivalListCreation;
-use OCA\OpenRegister\Controller\Support\ArchivalListViews;
-use OCA\OpenRegister\Controller\Support\ArchivalNominationDesk;
-use OCA\OpenRegister\Controller\Support\ArchivalReviewAssignments;
-use OCA\OpenRegister\Controller\Support\ArchivalReviewDesk;
-use OCA\OpenRegister\Controller\Support\ArchivalReviewQueue;
+use OCA\OpenRegister\Controller\Support\ArchivalDesks;
+use OCA\OpenRegister\Controller\Support\ArchivalEntryRoute;
+use OCA\OpenRegister\Controller\Support\ArchivalReclassification;
 use OCA\OpenRegister\Controller\Support\ArchivalRepliesTrait;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -120,13 +116,6 @@ class ArchivalController extends Controller {
 	private readonly DestructionListRepositoryInterface $lists;
 
 	/**
-	 * Who is calling, whether they are an archivist, and the audit line.
-	 *
-	 * @var ArchivalAccess
-	 */
-	private readonly ArchivalAccess $access;
-
-	/**
 	 * Object mapper.
 	 *
 	 * @var MagicMapperInterface
@@ -134,46 +123,11 @@ class ArchivalController extends Controller {
 	private readonly MagicMapperInterface $objectMapper;
 
 	/**
-	 * Assigns reviewers and records their answers.
+	 * The collaborators behind the archival routes.
 	 *
-	 * @var ArchivalReviewDesk
+	 * @var ArchivalDesks
 	 */
-	private readonly ArchivalReviewDesk $reviewDesk;
-
-	/**
-	 * Reads destruction lists.
-	 *
-	 * @var ArchivalListViews
-	 */
-	private readonly ArchivalListViews $views;
-
-	/**
-	 * Creates destruction lists.
-	 *
-	 * @var ArchivalListCreation
-	 */
-	private readonly ArchivalListCreation $creation;
-
-	/**
-	 * Assigns or unassigns the reviewer of one entry.
-	 *
-	 * @var ArchivalReviewAssignments
-	 */
-	private readonly ArchivalReviewAssignments $assignments;
-
-	/**
-	 * The entries waiting on a reviewer.
-	 *
-	 * @var ArchivalReviewQueue
-	 */
-	private readonly ArchivalReviewQueue $queue;
-
-	/**
-	 * Recomputes and reclassifies nominations.
-	 *
-	 * @var ArchivalNominationDesk
-	 */
-	private readonly ArchivalNominationDesk $nominationDesk;
+	private readonly ArchivalDesks $desks;
 
 	/**
 	 * Constructor.
@@ -191,13 +145,7 @@ class ArchivalController extends Controller {
 		$this->legalHoldService = $services->decisions->legalHoldService;
 		$this->logger = $services->session->logger;
 		$this->objectMapper = $services->mappers->objectMapper;
-		$this->access = new ArchivalAccess(session: $services->session, mappers: $services->mappers);
-		$this->views = new ArchivalListViews(access: $this->access, services: $services);
-		$this->creation = new ArchivalListCreation(services: $services);
-		$this->reviewDesk = new ArchivalReviewDesk(access: $this->access, services: $services);
-		$this->assignments = new ArchivalReviewAssignments(access: $this->access, services: $services);
-		$this->queue = new ArchivalReviewQueue(access: $this->access, services: $services);
-		$this->nominationDesk = new ArchivalNominationDesk(access: $this->access, services: $services);
+		$this->desks = new ArchivalDesks(services: $services);
 	}//end __construct()
 
 	/**
@@ -211,14 +159,14 @@ class ArchivalController extends Controller {
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
 	public function listDestructionLists(): JSONResponse {
-		$refusal = $this->views->refuseListsRead(empty: ['results' => [], 'total' => 0]);
+		$refusal = $this->desks->views->refuseListsRead(empty: ['results' => [], 'total' => 0]);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
 		$status = $this->request->getParam('status');
 
-		return $this->views->listsOverview(results: $this->views->listSummaries(status: $status), status: $status);
+		return $this->desks->views->listsOverview(results: $this->desks->views->listSummaries(status: $status), status: $status);
 	}//end listDestructionLists()
 
 	/**
@@ -235,7 +183,7 @@ class ArchivalController extends Controller {
 	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
 	 */
 	public function getDestructionList(string $id): JSONResponse {
-		$authCheck = $this->access->checkArchivistRole();
+		$authCheck = $this->desks->access->checkArchivistRole();
 		if ($authCheck !== null) {
 			return $authCheck;
 		}
@@ -246,9 +194,9 @@ class ArchivalController extends Controller {
 				return self::listNotFound();
 			}
 
-			return new JSONResponse(data: $this->views->listDetail(list: $list), statusCode: Http::STATUS_OK);
+			return new JSONResponse(data: $this->desks->views->listDetail(list: $list), statusCode: Http::STATUS_OK);
 		} catch (Throwable $e) {
-			return $this->access->unreadableList(id: $id, e: $e);
+			return $this->desks->access->unreadableList(id: $id, e: $e);
 		}//end try
 	}//end getDestructionList()
 
@@ -265,7 +213,7 @@ class ArchivalController extends Controller {
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
 	public function approveDestructionList(string $id): JSONResponse {
-		$authCheck = $this->access->checkArchivistRole();
+		$authCheck = $this->desks->access->checkArchivistRole();
 		if ($authCheck !== null) {
 			return $authCheck;
 		}
@@ -327,7 +275,7 @@ class ArchivalController extends Controller {
 	public function rejectDestructionList(string $id): JSONResponse {
 		$params = $this->request->getParams();
 		$reason = $params['reason'] ?? null;
-		$refusal = $this->access->requireArchivistWithReason(reason: $reason, missing: 'A reason for the rejection is required');
+		$refusal = $this->desks->access->requireArchivistWithReason(reason: $reason, missing: 'A reason for the rejection is required');
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -354,7 +302,7 @@ class ArchivalController extends Controller {
 	public function createLegalHold(): JSONResponse {
 		$params = $this->request->getParams();
 		$reason = $params['reason'] ?? null;
-		$refusal = $this->access->requireArchivistWithReason(reason: $reason, missing: 'A reason for the legal hold is required');
+		$refusal = $this->desks->access->requireArchivistWithReason(reason: $reason, missing: 'A reason for the legal hold is required');
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -451,7 +399,7 @@ class ArchivalController extends Controller {
 	public function releaseLegalHold(string $id): JSONResponse {
 		$params = $this->request->getParams();
 		$reason = $params['reason'] ?? null;
-		$refusal = $this->access->requireArchivistWithReason(reason: $reason, missing: 'A reason for releasing the legal hold is required');
+		$refusal = $this->desks->access->requireArchivistWithReason(reason: $reason, missing: 'A reason for releasing the legal hold is required');
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -493,7 +441,7 @@ class ArchivalController extends Controller {
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
 	public function listLegalHolds(): JSONResponse {
-		$authCheck = $this->access->checkArchivistRole();
+		$authCheck = $this->desks->access->checkArchivistRole();
 		if ($authCheck !== null) {
 			return $authCheck;
 		}
@@ -515,7 +463,7 @@ class ArchivalController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function listCertificates(): JSONResponse {
-		$refusal = $this->views->refuseListsRead(empty: ['results' => [], 'total' => 0, 'missing' => []]);
+		$refusal = $this->desks->views->refuseListsRead(empty: ['results' => [], 'total' => 0, 'missing' => []]);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -573,12 +521,12 @@ class ArchivalController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function createDestructionList(): JSONResponse {
-		$authCheck = $this->access->checkArchivistRole();
+		$authCheck = $this->desks->access->checkArchivistRole();
 		if ($authCheck !== null) {
 			return $authCheck;
 		}
 
-		return $this->creation->createFrom(uuids: $this->request->getParam('objects'));
+		return $this->desks->creation->createFrom(uuids: $this->request->getParam('objects'));
 	}//end createDestructionList()
 
 	/**
@@ -595,7 +543,7 @@ class ArchivalController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function assignReviewer(string $id, string $entryId): JSONResponse {
-		return $this->assignments->assignReviewerFor(id: $id, entryId: $entryId, request: $this->request);
+		return $this->desks->assignments->assignReviewerFor(route: new ArchivalEntryRoute(id: $id, entryId: $entryId), reviewer: $this->request->getParam('reviewer'));
 	}//end assignReviewer()
 
 	/**
@@ -620,7 +568,7 @@ class ArchivalController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function decideEntry(string $id, string $entryId): JSONResponse {
-		return $this->reviewDesk->decideEntryFor(id: $id, entryId: $entryId, request: $this->request);
+		return $this->desks->reviewDesk->decideEntryFor(route: new ArchivalEntryRoute(id: $id, entryId: $entryId), request: $this->request);
 	}//end decideEntry()
 
 	/**
@@ -638,7 +586,7 @@ class ArchivalController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function myPendingReviews(): JSONResponse {
-		return $this->queue->pendingFor();
+		return $this->desks->queue->pendingFor();
 	}//end myPendingReviews()
 
 	/**
@@ -660,7 +608,7 @@ class ArchivalController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function recomputeNomination(string $id): JSONResponse {
-		return $this->nominationDesk->recomputeFor(id: $id, reason: (string) $this->request->getParam('reason', ''));
+		return $this->desks->nominationDesk->recomputeFor(id: $id, reason: (string) $this->request->getParam('reason', ''));
 	}//end recomputeNomination()
 
 	/**
@@ -687,10 +635,9 @@ class ArchivalController extends Controller {
 			$textReason = $reason;
 		}
 
-		return $this->nominationDesk->classifyFor(
+		return $this->desks->nominationDesk->classifyFor(
 			id: $id,
-			classification: $this->request->getParam('classification'),
-			reason: $textReason
+			change: new ArchivalReclassification(classification: $this->request->getParam('classification'), reason: $textReason)
 		);
 	}//end classify()
 

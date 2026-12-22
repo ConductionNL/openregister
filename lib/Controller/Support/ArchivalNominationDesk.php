@@ -22,9 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Exception\ValidationException;
-use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationServiceInterface;
 use OCA\OpenRegister\Service\Archival\NominationRecompute;
 use OCP\AppFramework\Http;
@@ -47,18 +46,11 @@ final class ArchivalNominationDesk {
 	private readonly ArchivalNominationServiceInterface $nominations;
 
 	/**
-	 * Object mapper.
+	 * The mappers a nomination is read and written through.
 	 *
-	 * @var MagicMapperInterface
+	 * @var ArchivalMappers
 	 */
-	private readonly MagicMapperInterface $objectMapper;
-
-	/**
-	 * Loads the schema a nomination is derived from.
-	 *
-	 * @var SchemaMapperInterface
-	 */
-	private readonly SchemaMapperInterface $schemaMapper;
+	private readonly ArchivalMappers $mappers;
 
 	/**
 	 * Constructor.
@@ -71,8 +63,7 @@ final class ArchivalNominationDesk {
 		ArchivalControllerServices $services,
 	) {
 		$this->nominations = $services->nomination->nominations;
-		$this->objectMapper = $services->mappers->objectMapper;
-		$this->schemaMapper = $services->mappers->schemaMapper;
+		$this->mappers = $services->mappers;
 	}//end __construct()
 
 	/**
@@ -104,14 +95,13 @@ final class ArchivalNominationDesk {
 	/**
 	 * Set or clear a record's selectielijst category.
 	 *
-	 * @param string      $id             The record's uuid.
-	 * @param mixed       $classification The `classification` parameter.
-	 * @param string|null $reason         The `reason` parameter, when it is text.
+	 * @param string                  $id     The record's uuid.
+	 * @param ArchivalReclassification $change The classification and reason the request gave.
 	 *
 	 * @return JSONResponse The new category and nomination, or the refusal.
 	 */
-	public function classifyFor(string $id, mixed $classification, ?string $reason): JSONResponse {
-		$refusal = $this->refuseClassification(classification: $classification, reason: $reason);
+	public function classifyFor(string $id, ArchivalReclassification $change): JSONResponse {
+		$refusal = $this->refuseClassification(change: $change);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -121,27 +111,26 @@ final class ArchivalNominationDesk {
 			return self::error(error: 'Record not found', status: Http::STATUS_NOT_FOUND);
 		}
 
-		return $this->reclassify(subject: $subject, category: self::categoryOf(classification: $classification), reason: trim((string) $reason));
+		return $this->reclassify(subject: $subject, change: $change);
 	}//end classifyFor()
 
 	/**
 	 * Why a classification change is refused: not an archivist, no reason, or not a category.
 	 *
-	 * @param mixed       $classification The `classification` parameter.
-	 * @param string|null $reason         The `reason` parameter, when it is text.
+	 * @param ArchivalReclassification $change The classification and reason the request gave.
 	 *
 	 * @return JSONResponse|null The refusal, or null when the change may be made.
 	 */
-	private function refuseClassification(mixed $classification, ?string $reason): ?JSONResponse {
+	private function refuseClassification(ArchivalReclassification $change): ?JSONResponse {
 		$refusal = $this->access->requireArchivistWithReason(
-			reason: $reason,
+			reason: $change->reason,
 			missing: 'Changing a record\'s classification is recorded, so a reason is required'
 		);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		if ($classification !== null && is_string($classification) === false) {
+		if ($change->isCategoryOrNull() === false) {
 			return self::error(error: 'The classification must be a selectielijst category (text) or null', status: Http::STATUS_BAD_REQUEST);
 		}
 
@@ -149,30 +138,16 @@ final class ArchivalNominationDesk {
 	}//end refuseClassification()
 
 	/**
-	 * The selectielijst category a `classification` parameter sets.
-	 *
-	 * @param string|null $classification The parameter.
-	 *
-	 * @return string|null The trimmed category, or null to clear it.
-	 */
-	private static function categoryOf(?string $classification): ?string {
-		if ($classification === null || trim($classification) === '') {
-			return null;
-		}
-
-		return trim($classification);
-	}//end categoryOf()
-
-	/**
 	 * Assign the category, persist the record and record the act.
 	 *
-	 * @param ArchivalNominationSubject $subject  The record and its schema.
-	 * @param string|null               $category The category, or null to remove the assignment.
-	 * @param string                    $reason   Why it changes.
+	 * @param ArchivalNominationSubject $subject The record and its schema.
+	 * @param ArchivalReclassification  $change  The category (null removes the assignment) and why it changes.
 	 *
 	 * @return JSONResponse 200 with the classification and nomination, 400 for an unknown category, 409 for a schema that does not archive.
 	 */
-	private function reclassify(ArchivalNominationSubject $subject, ?string $category, string $reason): JSONResponse {
+	private function reclassify(ArchivalNominationSubject $subject, ArchivalReclassification $change): JSONResponse {
+		$category = $change->category();
+		$reason = $change->reasonText();
 		$request = new NominationRecompute(object: $subject->object, schema: $subject->schema, actor: $this->access->currentUserId(), reason: $reason);
 		$nomination = $this->reclassifiedNomination(request: $request, category: $category);
 		if ($nomination instanceof JSONResponse) {
@@ -185,7 +160,7 @@ final class ArchivalNominationDesk {
 		}
 
 		$context = ['classification' => $category] + self::nominationAuditContext(nomination: $nomination, reason: $reason);
-		$this->access->recordAudit(object: $subject->object, action: 'archival.classification_changed', context: $context);
+		$this->access->recordAudit(event: new ObjectAuditEvent(object: $subject->object, action: 'archival.classification_changed', context: $context));
 
 		return new JSONResponse(data: ['classification' => $category, 'nomination' => $nomination], statusCode: Http::STATUS_OK);
 	}//end reclassify()
@@ -237,8 +212,8 @@ final class ArchivalNominationDesk {
 	 */
 	private function nominationSubject(string $id): ArchivalNominationSubject|null {
 		try {
-			$object = $this->objectMapper->find($id, null, null, false, false, false);
-			$schema = $this->schemaMapper->find(id: (string)$object->getSchema());
+			$object = $this->mappers->objectMapper->find($id, null, null, false, false, false);
+			$schema = $this->mappers->schemaMapper->find(id: (string)$object->getSchema());
 		} catch (Throwable $e) {
 			return null;
 		}
@@ -260,11 +235,8 @@ final class ArchivalNominationDesk {
 			return $nomination;
 		}
 
-		$this->access->recordAudit(
-			object: $subject->object,
-			action: 'archival.nomination_recomputed',
-			context: self::nominationAuditContext(nomination: $nomination, reason: $reason)
-		);
+		$context = self::nominationAuditContext(nomination: $nomination, reason: $reason);
+		$this->access->recordAudit(event: new ObjectAuditEvent(object: $subject->object, action: 'archival.nomination_recomputed', context: $context));
 
 		return new JSONResponse(data: ['nomination' => $nomination], statusCode: Http::STATUS_OK);
 	}//end recompute()
@@ -305,7 +277,7 @@ final class ArchivalNominationDesk {
 	 */
 	private function saveReclassified(ArchivalNominationSubject $subject): ?JSONResponse {
 		try {
-			$this->objectMapper->update($subject->object);
+			$this->mappers->objectMapper->update($subject->object);
 		} catch (Throwable $e) {
 			$this->access->logError('[ArchivalController] Could not change the classification of ' . $subject->id . ': ' . $e->getMessage());
 			return self::error(error: 'The classification could not be changed', status: Http::STATUS_INTERNAL_SERVER_ERROR);
@@ -336,7 +308,7 @@ final class ArchivalNominationDesk {
 				return self::notNominatable(nomination: $nomination);
 			}
 
-			$this->objectMapper->update($subject->object);
+			$this->mappers->objectMapper->update($subject->object);
 		} catch (Throwable $e) {
 			$this->access->logError('[ArchivalController] Could not recompute the nomination for ' . $subject->id . ': ' . $e->getMessage());
 			return self::error(error: 'The nomination could not be recomputed', status: Http::STATUS_INTERNAL_SERVER_ERROR);

@@ -24,13 +24,12 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Service\Archival\DestructionListRepositoryInterface;
 use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
 use OCA\OpenRegister\Service\Archival\ReviewerAssignment;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IRequest;
 
 /**
  * Assigns or unassigns the reviewer of one destruction-list entry.
@@ -38,8 +37,6 @@ use OCP\IRequest;
  * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 final class ArchivalReviewAssignments {
-	use ArchivalRepliesTrait;
-
 	/**
 	 * Finds and saves the destruction lists this instance holds.
 	 *
@@ -72,46 +69,33 @@ final class ArchivalReviewAssignments {
 	/**
 	 * Assign or unassign the reviewer of one entry of a destruction list.
 	 *
-	 * @param string       $id       The list's uuid.
-	 * @param string       $entryId  The entry's uuid.
-	 * @param IRequest     $request  The request, carrying `reviewer`.
+	 * @param ArchivalEntryRoute $route    The list and the entry.
+	 * @param mixed              $reviewer The `reviewer` parameter.
 	 *
 	 * @return JSONResponse The entry and the entries still unassigned, or the refusal.
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
-	public function assignReviewerFor(string $id, string $entryId, IRequest $request): JSONResponse {
-		$list = $this->archivistList(id: $id);
-		if ($list instanceof JSONResponse) {
-			return $list;
-		}
-
-		$reviewer = $request->getParam('reviewer');
-		if ($reviewer !== null && is_string($reviewer) === false) {
-			return self::error(error: 'A reviewer is a user id, or null to unassign', status: Http::STATUS_BAD_REQUEST);
-		}
-
-		return $this->assignReviewerOn(
-			target: new ArchivalReviewEntry(list: $list, entryId: $entryId, listData: $list->getObject()),
-			reviewer: $reviewer
-		);
-	}//end assignReviewerFor()
-
-	/**
-	 * The destruction list an archivist asks for, or why it cannot be had.
-	 *
-	 * @param string $id The destruction list UUID.
-	 *
-	 * @return ObjectEntity|JSONResponse The list, or the refusal (not an archivist, or no such list).
-	 */
-	private function archivistList(string $id): ObjectEntity|JSONResponse {
+	public function assignReviewerFor(ArchivalEntryRoute $route, mixed $reviewer): JSONResponse {
 		$authCheck = $this->access->checkArchivistRole();
 		if ($authCheck !== null) {
 			return $authCheck;
 		}
 
-		return ($this->lists->find(uuid: $id) ?? self::listNotFound());
-	}//end archivistList()
+		$list = $this->lists->find(uuid: $route->id);
+		if ($list === null) {
+			return new JSONResponse(data: ['error' => 'Destruction list not found'], statusCode: Http::STATUS_NOT_FOUND);
+		}
+
+		if ($reviewer !== null && is_string($reviewer) === false) {
+			return new JSONResponse(data: ['error' => 'A reviewer is a user id, or null to unassign'], statusCode: Http::STATUS_BAD_REQUEST);
+		}
+
+		return $this->assignReviewerOn(
+			target: new ArchivalReviewEntry(list: $list, entryId: $route->entryId, listData: $list->getObject()),
+			reviewer: $reviewer
+		);
+	}//end assignReviewerFor()
 
 	/**
 	 * Name the reviewer on the entry, save the list and record the act.
@@ -130,11 +114,13 @@ final class ArchivalReviewAssignments {
 				assignment: new ReviewerAssignment(entryUuid: $entryId, reviewer: $reviewer, assignedAt: new DateTimeImmutable())
 			);
 		} catch (InvalidArgumentException $e) {
-			return self::error(error: $e->getMessage(), status: Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
 		$this->lists->save(list: $target->list, listData: $listData);
-		$this->access->recordAudit(object: $target->list, action: 'archival.review_assigned', context: ['entry' => $entryId, 'reviewer' => $reviewer]);
+		$this->access->recordAudit(
+			event: new ObjectAuditEvent(object: $target->list, action: 'archival.review_assigned', context: ['entry' => $entryId, 'reviewer' => $reviewer])
+		);
 
 		return $this->assignedAnswer(listData: $listData, entryId: $entryId);
 	}//end assignReviewerOn()

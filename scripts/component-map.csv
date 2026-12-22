@@ -6003,7 +6003,6 @@ Controller/Support/ArchivalNominationSubject.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalReviewAnswer.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalReviewEntry.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalAccess.php,,Controller,,,,,Compliance
-Controller/Support/ArchivalAnswerSteps.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalListCreation.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalListViews.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalNominationDesk.php,,Controller,,,,,Compliance
@@ -6011,6 +6010,15 @@ Controller/Support/ArchivalRepliesTrait.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalReviewAssignments.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalReviewDesk.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalReviewQueue.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalAnswerRequest.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalAnswerRecorder.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalAnswerChecks.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalAnswerCarrier.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalEntryReads.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalOverriddenAnswer.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalEntryRoute.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalReclassification.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalDesks.php,,Controller,,,,,Compliance
 Controller/Support/AuditObjectRef.php,,Controller,,,,,Compliance
 Controller/Support/AppStoreCacheFiles.php,,Controller,,,,,Configuration
 Controller/Support/BulkTranslation.php,,Controller,,,,,Configuration

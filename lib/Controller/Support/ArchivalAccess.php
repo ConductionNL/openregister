@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
@@ -148,14 +147,12 @@ final class ArchivalAccess {
 	/**
 	 * Write an audit line for an archival action.
 	 *
-	 * @param ObjectEntity         $object  The object acted on.
-	 * @param string               $action  The action name.
-	 * @param array<string,mixed>  $context What to record.
+	 * @param ObjectAuditEvent $event The object, the action and what to record.
 	 *
 	 * @return void
 	 */
-	public function recordAudit(ObjectEntity $object, string $action, array $context): void {
-		$this->mappers->auditMapper->recordObjectEvent(event: new ObjectAuditEvent(object: $object, action: $action, context: $context));
+	public function recordAudit(ObjectAuditEvent $event): void {
+		$this->mappers->auditMapper->recordObjectEvent(event: $event);
 	}//end recordAudit()
 
 	/**
