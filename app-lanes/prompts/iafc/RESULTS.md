@@ -37,3 +37,9 @@ No merges (WORKER.md top rule 3, coordinator decision 19:2xZ): this lane readies
 - MERGED openregister #16634 (WP8 sub-steps and cursor paging) and #16635 (synced notes, first slice), and nextcloud-vue #3640 (external note author) into development. All were locally green per their bodies, with no CI red outside the inherited set at merge time (CI was still running; a new red there is fixed forward).
 - iafc-synced-notes: build the next slice on main (#16635 is in).
 - The old branch feature/flow-run-substeps-and-paging can be deleted.
+
+## iafc-wp15-tokens (cc-8, 2026-12-22T01:57:46Z)
+- PR openregister#16636 (WP15, findings 30-34), non-draft, main merged in (#16592 already merged). Added a harness test for the dry-run duplicate child run (fan-out behind a merge reaches the next step once per item, both merge rules): passes, no token left behind.
+- Local: lint, migration-version, check:modularity (unit_ratchet --new-units 0 new), phpcs full 0, phpmd 0 new vs main, phpunit Flow/Repair/Listener 6,589 OK. phpstan and psalm: 1 inherited error each, both lib/Mcp/Service/Chat/ResponseGenerationHandler.php:364 (OllamaChat::$lastUsage), untouched.
+- Engine findings in the PR body: end-place stream stays `running`; merge after a `join: true` can complete unfired; repair flag set on partial failure; in-flight runs follow the new merge rule.
+- Open: tasks.md item 7 (integriq: drop hand-set `side` fields in jira-reconcile / tempo-reconcile), optional.
