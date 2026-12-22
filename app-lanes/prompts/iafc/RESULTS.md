@@ -203,3 +203,4 @@ No merges by this lane (rule 3).
 ## Coordinator, 2026-12-22 about 09:10
 - MERGED openregister #16661 (failed writes hold the cursor; a lane merged main into it first). Both halves are in now (integriq #5021 + #5022 guard).
 - Two main reds were added to iafc-or-hygiene Group G (ExampleSetFlowRunsGoldenTest, NoteServiceAudienceTest).
+- iafc-or-hygiene (cb-7, 2026-12-22T06:45:52Z): finding 45 editor half is in nextcloud-vue CnFlowDetail (no slug/configuration there yet); needs an ncvue PR on development with its own l10n keys, not started.
