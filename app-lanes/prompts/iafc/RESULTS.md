@@ -76,3 +76,10 @@ No merges (WORKER.md top rule 3, coordinator decision 19:2xZ): this lane readies
 
 ## Coordinator, 2026-12-22 about 03:30
 - MERGED openregister #16639 (WP2): the coordinator merged main in (conflict only in modularity-baseline.json, regenerated). Credential 1,052 OK; the one failure, ComponentDependencyRulesTest (PinPerArrivalMerges -> FlowMapperInterface), is from main since #16636, so lane iafc-or-main-green is queued.
+
+## iafc-merge-train pass (pool cc-7, 2026-12-22T02:54:48Z)
+No merges by this lane (rule 3).
+- openregister#16639 (WP2) was dirty after #16636; merged main in on its branch (932aa915b, modularity baseline regenerated, check passes, phpcs 0 on changed lib, Credential tests 1,510 OK). The laptop round merged #16639 meanwhile (head 0c4397d4a), so 932aa915b on the branch is surplus; the branch can be deleted.
+- integriq#5011 failed branch-protection (branch `fix/...` is not allowed into main). Its commits were already merged as integriq#5012 (`feature/fix-degrade-...`); #5011 closed.
+- Same trap ahead: WP1a draft openregister#16633 is on `feat/flow-engine-sync-readiness-run`, which branch-protection will refuse. When it is ready, push it to a `feature/` branch and open the PR from there.
+- Still open in this programme: WP1a #16633 (draft, waits on its lane); integriq#5010 (security fix, draft, READY queued by cc-8 00:54Z, waiting on the laptop round); iafc-iq-sync-fixes branch feature/fix-config-import-self-slug (no PR yet); iafc-synced-notes next slices; iafc-or-hygiene (none yet, F12 after WP1a); iafc-eboekhouden (after Jira/GitHub); WP18 nextcloud-vue.
