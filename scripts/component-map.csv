@@ -4778,6 +4778,7 @@ Listener/IdentityGuardListener.php,,Listener,,,,,Core
 Service/Object/ObjectKeyResolver.php,,Service,,,,,Core
 Service/Schemas/IdentityRewriteScope.php,,Service,,,,,Core
 Service/Schemas/ProcessDeclarationValidators.php,39,Service,,,0,,Processes
+Service/Schemas/ProcessReviewValidators.php,39,Service,,,0,,Processes
 Listener/RequiredWhenListener.php,,Listener,,,,,Processes
 Service/Schemas/RequiredWhenDeclaration.php,,Service,,,,,Core
 Db/MagicMapper/ConditionGroup.php,78,Db,Service,Service/Db/MagicMapper/ConditionGroup.php,0,,Core

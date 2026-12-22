@@ -5064,6 +5064,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schemas/ProcessDeclarationValidators[.]php$'
         - type: directory
+          value: 'lib/Service/Schemas/ProcessReviewValidators[.]php$'
+        - type: directory
           value: 'lib/Service/Survey/[^/]*$'
         - type: directory
           value: 'lib/Service/Task/[^/]*$'

@@ -2539,6 +2539,7 @@ components:
       - ".*/lib/Service/Rules/ValidationVerdict[.]php"
       - ".*/lib/Service/Rules/Support/[^/]*"
       - ".*/lib/Service/Schemas/ProcessDeclarationValidators[.]php"
+      - ".*/lib/Service/Schemas/ProcessReviewValidators[.]php"
       - ".*/lib/Service/Survey/[^/]*"
       - ".*/lib/Service/Task/[^/]*"
       - ".*/lib/Service/Task/Authorization/[^/]*"
