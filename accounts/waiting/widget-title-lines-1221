@@ -1,1 +1,1 @@
-2026-12-22T04:37:59Z needs a live NC35 check of the Mail nc-widget line (nextcloud-vue#3637/#3639 hold the table/header parts)
+2026-12-22T06:41:01Z cc-1 static read of nextcloud-vue CSS did not locate the first-row top border; needs live NC35 measurement with launchpad built
