@@ -44,16 +44,11 @@ use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Audit\AuditTrailPageServiceInterface;
-use OCA\OpenRegister\Service\Audit\ObjectHistoryForReadersInterface;
-use OCA\OpenRegister\Service\Audit\PurposeRefusedException;
-use OCA\OpenRegister\Service\Audit\ReadableAuditTrailListerInterface;
-use OCA\OpenRegister\Service\Audit\TrailPageOptions;
 use OCA\OpenRegister\Service\AuditHashServiceInterface;
 use OCA\OpenRegister\Service\LogService;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExplicitRevealTrailMaskerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -104,25 +99,11 @@ class AuditTrailController extends Controller {
 	private readonly AuditHashServiceInterface $auditHashService;
 
 	/**
-	 * Lists the trail within one caller's read scope.
-	 *
-	 * @var ReadableAuditTrailListerInterface
-	 */
-	private readonly ReadableAuditTrailListerInterface $readableLister;
-
-	/**
 	 * The audit page's keyset list and export.
 	 *
 	 * @var AuditTrailPageServiceInterface
 	 */
 	private readonly AuditTrailPageServiceInterface $auditPage;
-
-	/**
-	 * One object's history for a non-admin reader of it.
-	 *
-	 * @var ObjectHistoryForReadersInterface
-	 */
-	private readonly ObjectHistoryForReadersInterface $historyForReaders;
 
 	/**
 	 * Masks explicit-reveal values in the admin lists.
@@ -168,9 +149,7 @@ class AuditTrailController extends Controller {
 		$this->auditHashService = $services->log->auditHashService;
 		$this->auditorGroup = $services->platform->auditorGroup;
 		$this->logger = $services->log->logger;
-		$this->readableLister = $services->log->readableLister;
 		$this->auditPage = $services->log->auditPage;
-		$this->historyForReaders = $services->readers->historyForReaders;
 		$this->revealMasker = $services->readers->revealMasker;
 		$this->desks = new AuditTrailDesks(services: $services, request: $request);
 	}//end __construct()
@@ -298,7 +277,7 @@ class AuditTrailController extends Controller {
 			return $this->cursorPage();
 		}
 
-		return $this->offsetPage(category: $category);
+		return $this->desks->offsetPages->offsetPage(category: $category);
 	}//end index()
 
 	/**
@@ -324,54 +303,6 @@ class AuditTrailController extends Controller {
 			statusCode: 401
 		);
 	}//end authenticationRequired()
-
-	/**
-	 * The instance-wide list paged by offset, with the total the page belongs to.
-	 *
-	 * @param string $category The validated audit category (REQ-HSA-011).
-	 *
-	 * @return JSONResponse The page of entries, or 400 for an invalid scope.
-	 */
-	private function offsetPage(string $category): JSONResponse {
-		// Extract common parameters.
-		$params = $this->desks->listParams->extractRequestParameters();
-		try {
-			$params['filters'] = $this->desks->listParams->listScope(filters: $params['filters']);
-		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
-		}
-		$params['filters']['category'] = $category;
-
-		// Get logs from service. An explicit-reveal value reads masked for an
-		// administrator too (property-explicit-reveal).
-		$logs = $this->logService->getAllLogs($params);
-		if ($this->revealMasker !== null) {
-			$logs = $this->revealMasker->mask(entries: $logs);
-		}
-
-		// Get total count for pagination.
-		$total = $this->logService->countAllLogs($params['filters']);
-
-		return new JSONResponse(data: ['results' => $logs] + $this->paging(total: $total, params: $params));
-	}//end offsetPage()
-
-	/**
-	 * Where a page of an offset-paged list sits in the whole.
-	 *
-	 * @param int|float $total  How many entries the whole list holds.
-	 * @param array     $params The parsed paging parameters (page, limit, offset).
-	 *
-	 * @return array<string,mixed> total, page, pages, limit and offset.
-	 */
-	private function paging(int|float $total, array $params): array {
-		return [
-			'total' => $total,
-			'page' => $params['page'],
-			'pages' => ceil($total / $params['limit']),
-			'limit' => $params['limit'],
-			'offset' => $params['offset'],
-		];
-	}//end paging()
 
 	/**
 	 * Get the audit trail as far as the calling user may read it
@@ -412,69 +343,8 @@ class AuditTrailController extends Controller {
 			return self::authenticationRequired();
 		}
 
-		return new JSONResponse(data: $this->readablePage(userId: $user->getUID()));
+		return new JSONResponse(data: $this->desks->reads->readablePage(userId: $user->getUID()));
 	}//end readable()
-
-	/**
-	 * The page of the trail the user may read, as the request filters and pages it.
-	 *
-	 * @param string $userId The session user's id.
-	 *
-	 * @return array<string, mixed> The page.
-	 */
-	private function readablePage(string $userId): array {
-		$params = $this->desks->listParams->extractRequestParameters();
-
-		return $this->readableLister->page(
-			userId: $userId,
-			options: new TrailPageOptions(
-				limit: (int)$params['limit'],
-				cursor: $this->readableCursor(),
-				query: $this->readableLister->query(filters: $this->readableFilters(filters: ($params['filters'] ?? [])), search: ($params['search'] ?? null))
-			)
-		);
-	}//end readablePage()
-
-	/**
-	 * The cursor the request resumes the readable list at, or null to start at the top.
-	 *
-	 * Only a cursor this list handed out resumes a walk. An offset is not
-	 * accepted: where a walk resumes in the raw trail is never the client's
-	 * choice, because the raw trail counts rows the client may not read.
-	 *
-	 * @return string|null The cursor, or null when none (or an empty one) was given.
-	 */
-	private function readableCursor(): ?string {
-		$requested = ($this->request->getParam(key: 'cursor') ?? $this->request->getParam(key: '_cursor'));
-		if ($requested === null || $requested === '') {
-			return null;
-		}
-
-		return (string)$requested;
-	}//end readableCursor()
-
-	/**
-	 * The scoped list's column filters, with `register` when it names a register id.
-	 *
-	 * The shared parameter reader leaves `register` out of the column filters,
-	 * so an app that lists the entries of its own register passes its register
-	 * id here. Anything other than a whole number is ignored, as before. It
-	 * narrows the list only: every row still passes the caller's read scope.
-	 *
-	 * @param array<string, mixed> $filters The column filters from the request.
-	 *
-	 * @return array<string, mixed> The filters, with the register id when one was given.
-	 *
-	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-readable-audit-list-can-be-narrowed-to-one-register
-	 */
-	private function readableFilters(array $filters): array {
-		$register = $this->request->getParam(key: 'register');
-		if (is_scalar($register) === true && ctype_digit((string)$register) === true) {
-			$filters['register'] = (int)$register;
-		}
-
-		return $filters;
-	}//end readableFilters()
 
 	/**
 	 * Get lifetime audit trail counts, optionally scoped to a register/schema
@@ -630,113 +500,8 @@ class AuditTrailController extends Controller {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
 	 */
 	public function objects(string $register, string $schema, string $id): JSONResponse {
-		return $this->trailOfObject(object: new AuditObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->desks->objectTrails->trailOfObject(object: new AuditObjectRef(register: $register, schema: $schema, id: $id));
 	}//end objects()
-
-	/**
-	 * The trail of one object: everything for an administrator, the readable part for anyone else signed in.
-	 *
-	 * @param AuditObjectRef $object The object the route names.
-	 *
-	 * @return JSONResponse The logs, or 401 without a session user.
-	 *
-	 * @spec openspec/specs/audit-trail-immutable/spec.md
-	 */
-	private function trailOfObject(AuditObjectRef $object): JSONResponse {
-		$user = $this->desks->platform->userSession->getUser();
-		if ($user === null) {
-			return self::authenticationRequired();
-		}
-
-		if ($this->desks->platform->groupManager->isAdmin($user->getUID()) === false) {
-			return $this->objectsForReader(object: $object);
-		}
-
-		// DOELBINDING (#3976): an administrator's read of the history answers the object's
-		// data as the object GET does, so it needs the purpose the object GET needs.
-		$refusal = $this->desks->history->purposeRefusal(register: $object->register, schema: $object->schema);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		return $this->adminObjectLogs(object: $object, params: $this->desks->listParams->extractRequestParameters());
-	}//end trailOfObject()
-
-	/**
-	 * An administrator's read of one object's audit trail, read events included.
-	 *
-	 * @param AuditObjectRef $object The object the history is of.
-	 * @param array          $params The parsed paging, sort, search and filter parameters.
-	 *
-	 * @return JSONResponse The page of entries, or 400 / 404 / 409.
-	 */
-	private function adminObjectLogs(AuditObjectRef $object, array $params): JSONResponse {
-		try {
-			return new JSONResponse(data: $this->adminObjectLogsPage(object: $object, params: $params));
-		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
-		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
-		} catch (\OCP\AppFramework\Db\MultipleObjectsReturnedException $e) {
-			return self::ambiguousIdentifier(id: $object->id);
-		}//end try
-	}//end adminObjectLogs()
-
-	/**
-	 * One page of an object's history for an administrator, with the paging of the same list.
-	 *
-	 * @param AuditObjectRef $object The object the history is of.
-	 * @param array          $params The parsed paging, sort, search and filter parameters.
-	 *
-	 * @return array<string, mixed> The results, the paging and `readEventsVisible`.
-	 */
-	private function adminObjectLogsPage(AuditObjectRef $object, array $params): array {
-		$scope = ['register' => $object->register, 'schema' => $object->schema, 'id' => $object->id, 'config' => $params];
-		$logs  = $this->logService->getLogs(...$scope);
-
-		// The total under the SAME parameters the page above was fetched with, so
-		// `total` and `pages` describe the list the caller is actually paging through.
-		$total = $this->logService->count(...$scope);
-
-		// An administrator always sees read entries, and explicit-reveal values
-		// masked, like every other reader.
-		$results = $this->logService->maskExplicitReveal(entries: $logs);
-
-		return ['results' => $results] + $this->paging(total: $total, params: $params) + ['readEventsVisible' => true];
-	}//end adminObjectLogsPage()
-
-	/**
-	 * One object's history for a non-admin, when they may read the object.
-	 *
-	 * @param AuditObjectRef $object The object the history is of.
-	 *
-	 * @return JSONResponse 200 with the filtered page, 404 when the object is not readable
-	 *     to this caller, or the doelbinding refusal.
-	 *
-	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
-	 */
-	private function objectsForReader(AuditObjectRef $object): JSONResponse {
-		try {
-			$page = $this->historyForReaders->page(
-				ref: new ObjectRef(register: $object->register, schema: $object->schema, id: $object->id),
-				params: $this->desks->listParams->extractRequestParameters()
-			);
-		} catch (PurposeRefusedException $refusal) {
-			return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
-		} catch (\OCP\AppFramework\Db\MultipleObjectsReturnedException $e) {
-			// A reader gets the 409 an administrator gets: the identifier is ambiguous
-			// whoever asks, and the body names neither object.
-			return self::ambiguousIdentifier(id: $object->id);
-		}
-
-		if ($page === null) {
-			// The answer the object GET gives a caller who may not read the
-			// object, so this route does not confirm that it exists.
-			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
-		}
-
-		return new JSONResponse(data: $page);
-	}//end objectsForReader()
 
 	/**
 	 * One object's history on the object API route `/api/objects/{register}/{schema}/{id}/logs`.
@@ -1054,30 +819,9 @@ class AuditTrailController extends Controller {
 	 */
 	private function subjectTrailResponse(string $identifier): JSONResponse {
 		try {
-			return new JSONResponse(data: $this->maskedSubjectTrail(identifier: $identifier));
+			return new JSONResponse(data: $this->desks->reads->maskedSubjectTrail(identifier: $identifier));
 		} catch (\Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Subject audit-trail lookup failed');
 		}
 	}//end subjectTrailResponse()
-
-	/**
-	 * A subject's audit trail, each schema's rows masked.
-	 *
-	 * Explicit-reveal values leave masked here as on every trail route. The
-	 * mapper answers raw rows grouped by schema id, `changed` as JSON text.
-	 *
-	 * @param mixed $identifier The subject identifier.
-	 *
-	 * @return array Schema id => rows.
-	 */
-	private function maskedSubjectTrail(mixed $identifier): array {
-		$results = $this->auditTrailMapper->findByIdentifier($identifier);
-		foreach ($results as $schemaId => $rows) {
-			if (is_array($rows) === true) {
-				$results[$schemaId] = $this->logService->maskExplicitReveal(entries: $rows);
-			}
-		}
-
-		return $results;
-	}//end maskedSubjectTrail()
 }//end class

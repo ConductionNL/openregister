@@ -5890,6 +5890,12 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/AuditObjectRef[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/AuditObjectTrails[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/AuditOffsetPages[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/AuditPagingTrait[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/AuditQueryControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AuditRepliesTrait[.]php$'
@@ -5907,6 +5913,8 @@ deptrac:
           value: 'lib/Controller/Support/AuditTrailMappers[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AuditTrailReaders[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/AuditTrailReads[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AuditorOrAdminGate[.]php$'
         - type: directory

@@ -6037,6 +6037,10 @@ Controller/Support/AuditListParams.php,,Controller,,,,,Compliance
 Controller/Support/AuditRepliesTrait.php,,Controller,,,,,Compliance
 Controller/Support/AuditHistoryObject.php,,Controller,,,,,Compliance
 Controller/Support/AuditExports.php,,Controller,,,,,Compliance
+Controller/Support/AuditPagingTrait.php,,Controller,,,,,Compliance
+Controller/Support/AuditOffsetPages.php,,Controller,,,,,Compliance
+Controller/Support/AuditObjectTrails.php,,Controller,,,,,Compliance
+Controller/Support/AuditTrailReads.php,,Controller,,,,,Compliance
 Controller/Support/AuditLookupFailure.php,,Controller,,,,,Compliance
 Controller/Support/AuditObjectLogPages.php,,Controller,,,,,Compliance
 Controller/Support/AuditObjectLogs.php,,Controller,,,,,Compliance

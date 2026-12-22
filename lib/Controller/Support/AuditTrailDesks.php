@@ -67,6 +67,27 @@ final class AuditTrailDesks {
 	public readonly AuditExports $exports;
 
 	/**
+	 * Reads the own-rows list and a subject's trail.
+	 *
+	 * @var AuditTrailReads
+	 */
+	public readonly AuditTrailReads $reads;
+
+	/**
+	 * Serves the audit trail of one object.
+	 *
+	 * @var AuditObjectTrails
+	 */
+	public readonly AuditObjectTrails $objectTrails;
+
+	/**
+	 * Serves the offset-paged audit list.
+	 *
+	 * @var AuditOffsetPages
+	 */
+	public readonly AuditOffsetPages $offsetPages;
+
+	/**
 	 * Build every collaborator.
 	 *
 	 * @param AuditTrailControllerServices $services The audit-trail controller services.
@@ -78,5 +99,8 @@ final class AuditTrailDesks {
 		$this->objectLogs = new AuditObjectLogs(services: $services, request: $request);
 		$this->history = new AuditHistoryObject(services: $services);
 		$this->exports = new AuditExports(services: $services, request: $request);
+		$this->reads = new AuditTrailReads(services: $services, request: $request, listParams: $this->listParams);
+		$this->objectTrails = new AuditObjectTrails(services: $services, history: $this->history, listParams: $this->listParams);
+		$this->offsetPages = new AuditOffsetPages(services: $services, listParams: $this->listParams);
 	}//end __construct()
 }//end class
