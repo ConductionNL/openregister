@@ -358,3 +358,6 @@
 ## 2026-12-22T10:42:48Z cc-6 (sonnet) app-larpinq goal 4
 - Main 518141a green, no conflicting PRs. larpinq#1423 (feature/sig-units-larpinq-cc6-1222 -> feature/refactoring, non-draft): EventRoster::startCamera split (openStream, showPreview); vitest 1071 OK.
 - Scan (pip install lizard): no php/js unit over 30 NLOC or CCN 10 left; only 5+ param units are DI constructors and RegisterObjectFetcher::getObjects (6 params, 9 callers + mocks).
+
+## 2026-12-22T11:50:46Z cb-3 (sonnet, short check)
+- Main 518141a: 35 success 17 skipped; open #1423, #1422, #1408, #1297, none conflicting. Nothing to fix.
