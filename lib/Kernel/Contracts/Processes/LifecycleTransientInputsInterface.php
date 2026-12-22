@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Contract
- * @package  OCA\\OpenRegister\\Kernel\\Contracts
+ * @package  OCA\OpenRegister\Kernel\Contracts\Processes
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Kernel\Contracts;
+namespace OCA\OpenRegister\Kernel\Contracts\Processes;
 
 /**
  * Holds transient inputs for the next writes of an object, for the lifecycle actions of the transition they make.

@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Lifecycle;
 
-use OCA\OpenRegister\Kernel\Contracts\LifecycleTransientInputsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleTransientInputsInterface;
 
 /**
  * A per-request stack per object of the transient inputs its writes carry to their lifecycle actions.

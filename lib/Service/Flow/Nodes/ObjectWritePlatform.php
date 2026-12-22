@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
-use OCA\OpenRegister\Kernel\Contracts\LifecycleTransientInputsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleTransientInputsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface;
 use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 use OCP\IAppConfig;
