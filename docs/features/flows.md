@@ -344,6 +344,9 @@ These are the events the engine fires into flows, from
 | `object.unlocked` | An object is unlocked | Object |
 | `object.reverted` | An object is reverted | Object |
 | `object.transitioned` | An object changes lifecycle state | Object |
+| `object.noteAdded` | A note is added to an object | Object |
+| `object.noteEdited` | A note on an object is edited | Object |
+| `object.noteDeleted` | A note on an object is deleted | Object |
 | `file.created` | A file is created | File |
 | `file.updated` | A file is written | File |
 | `file.deleted` | A file is deleted | File |
@@ -358,8 +361,8 @@ These are the events the engine fires into flows, from
 | `case.item.disabled` | A case plan item is disabled | Case |
 <!-- flow-event-catalogue:end -->
 
-`object.created`, `object.updated`, `object.deleted` and `object.transitioned`
-can be expressed as an `openregister.trigger-object` node.
+`object.created`, `object.updated`, `object.deleted`, `object.transitioned` and the three
+note events can be expressed as an `openregister.trigger-object` node.
 The others are reached through the flow's trigger fields (`trigger`,
 `triggerRegister`, `triggerSchema`), as described in
 [the cutover](#the-trigger-cutover-honestly).
@@ -603,6 +606,14 @@ unless `"permanent": true`. `bulk: true` writes a whole page in one call
 { "register": "zaken", "schema": "melding", "operation": "update",
   "match": { "uuid": "{{ uuid }}" }, "fields": { "status": "afgehandeld" } }
 ```
+
+**`openregister.object-note`** (Add a note). Writes a note on the object of
+each item. Keys: `uuid`, `message`, `visibility`, `externalId`, `dedupe`,
+`author`, plus the sync keys `sourceSystem`, `sourceUrl`, `sourceVersion`,
+`metadata`, `createdAt`, `authorName`, `unknownAuthor`, `sourceVisibility`,
+`visibilityMap`, `adopt`, `adoptAuthor`, `sync`, `deleted` and `failFast` ([Synced notes](synced-notes.md)).
+Each item leaves with `_note: {outcome, noteId}`; a note that cannot be written
+fails its item, not the run, unless `failFast` is set.
 
 **`openregister.transition`** (Lifecycle transition). Moves the object through a
 declared lifecycle transition, with the same guards and audit as a direct move.

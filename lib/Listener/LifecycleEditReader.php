@@ -333,6 +333,6 @@ class LifecycleEditReader {
 			return null;
 		}
 
-		return $this->schemas->schemaOrNull(schemaRef: $schemaRef, logAs: $logAs);
+		return $this->schemas->findQuietly(schemaRef: $schemaRef, logAs: $logAs);
 	}//end schemaOf()
 }//end class

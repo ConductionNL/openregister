@@ -51,16 +51,16 @@ final class SchemaReading {
 	}//end __construct()
 
 	/**
-	 * Read a schema across tenants, or null when that fails.
+	 * The schema a reference names, read without the tenant filter; null when it cannot be read.
 	 *
-	 * @param string $schemaRef The object's schema reference.
+	 * @param string $schemaRef The schema's id, uuid or slug.
 	 * @param string $logAs     Who to name in the warning of a failed lookup; empty keeps it silent.
 	 *
 	 * @return Schema|null
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function schemaOrNull(string $schemaRef, string $logAs): ?Schema {
+	public function findQuietly(string $schemaRef, string $logAs): ?Schema {
 		try {
 			return $this->schemaMapper->find($schemaRef, _multitenancy: false);
 		} catch (\Throwable $e) {
@@ -70,5 +70,5 @@ final class SchemaReading {
 
 			return null;
 		}
-	}//end schemaOrNull()
+	}//end findQuietly()
 }//end class
