@@ -1,0 +1,36 @@
+# Tasks
+
+- [x] 1. Source link on a note: `NoteSource` value, `NoteDraft::withSource()`, stored under
+      metadata `sourceLink` (plus top-level `externalId` as before), read back as `sourceLink`.
+- [x] 2. External author: `unknownAuthor: external` on the object-note step; actor type
+      `external`, display name in metadata `actorDisplayName`; the note read model shows it.
+- [x] 3. Original creation time: `NoteDraft::withCreatedAt()`, step key `createdAt`.
+- [x] 7. Dedupe before the author check; a failing note is a failed item unless `failFast`.
+- [ ] 2b. Frontend: dossiq timeline, NC comment panel and nextcloud-vue note components render
+      an `external` actor (name, no avatar link, no profile link).
+  - [x] nextcloud-vue `CnNotesCard` / `CnNotesTab` (nextcloud-vue#3640, merged).
+  - [ ] dossiq timeline and the Nextcloud comment panel (the panel resolves an actor's name only
+        by its type and id: a display-name resolver for `external` needs the name in the id or
+        a lookup).
+- [ ] 4. Inbound `sync` mode (update on newer version, soft delete); outbound note events with
+      `writtenByRun`/`writtenByFlow` for `ignoreWritesFrom`; last-writer-wins with the
+      conflict in metadata.
+  - [x] 4a. Inbound text sync (`syncNote`, step key `sync`).
+  - [x] 4b. Outbound events: `ObjectNoteChangedEvent` → triggers `object.noteEdited` /
+        `object.noteDeleted` with the writing run and flow.
+  - [x] 4c-i. Last-writer-wins on the source version (`NoteSyncOrder`, `NoteSourceVersions`):
+        a stale or repeated version changes nothing; a newer one wins; a local edit since the
+        last sync is overwritten, kept as a version and recorded in metadata `syncConflict`
+        (REQ-SYN-010).
+  - [ ] 4c-ii. Inbound soft delete when the source deletes.
+- [x] 5. Visibility map from source visibility to note visibility and audience.
+- [x] 6. `adopt: true|only` with normalised-text and prefix matching; outcomes adopted /
+      unmatched / ambiguous / present (already linked); `NoteWriterInterface::linkNote`.
+- [x] 6b. Adopt also sets the actor of an adopted note; `IFlowWriteSimulation` dry run that
+      reports the adopt counts without writing (after WP1a merges).
+  - [x] 6b-i. Dry run: `ObjectNoteNode::simulate` decides every outcome with a non-writing
+        `ObjectNotePosting` and marks `_write` (`ObjectNoteWriteOutcome`) (REQ-SYN-011).
+  - [x] 6b-ii. Adopt sets the adopted note's actor: `adoptAuthor: true` files it under the step's author
+        (`NoteWriterInterface::attributeNote`, `NoteAttribution`), never in a dry run (REQ-SYN-012).
+- [x] 8. Set the source link through the note API (`NoteEditing::update`) for administrators:
+      a payload with `sourceLink` links the note (`NoteSourceLinking`, `TimelineAudience::readerIsAdministrator`).

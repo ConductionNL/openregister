@@ -1,20 +1,18 @@
 <?php
 
 /**
- * When a join step that rejoins conditional branches may fire.
+ * When a node that rejoins branches may fire.
  *
- * Two edges arriving at one node are an OR-merge: the node fires once per
- * arrival, each time with the items that arrived. That is right for a step
- * that handles items one by one, and wrong for one that needs the whole set:
- * an aggregate, a collect or an anti-join after an OR-merge works on the first
- * branch's items alone. A declared AND-join (`join: true`) waits for every
- * incoming edge, which deadlocks as soon as a routing step does not take one
- * of the branches, because the token of that branch is withdrawn.
+ * A declared AND-join (`join: true`) waits for every incoming edge, which
+ * deadlocks as soon as a routing step does not take one of the branches,
+ * because the token of that branch is withdrawn.
  *
- * The join step (`openregister.join`) sits on an ordinary shared input place,
- * so every arrival adds its items there, and fires only once no token that
- * can still reach it is left upstream: the inclusive (OR) join of BPMN. A
- * branch a routing step did not take holds no token and is not waited for.
+ * The join step (`openregister.join`) and every other node that two or more
+ * edges lead to (a merge, {@see FlowMergeNodes}) sit on an ordinary shared
+ * input place, so every arrival adds its items there, and fire only once no
+ * token that can still reach them is left upstream: the inclusive (OR) join of
+ * BPMN. A branch a routing step did not take holds no token and is not waited
+ * for. A merge that declares `merge: "each"` fires once per arrival instead.
  *
  * "Upstream" is read from the Petri net itself: a marked place from which the
  * join's input place is reachable, and which is not itself reachable from the
@@ -34,6 +32,7 @@
  * @link https://OpenRegister.app
  *
  * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+ * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
  */
 
 declare(strict_types=1);
@@ -69,7 +68,7 @@ final class FlowInclusiveJoin {
 	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
 	 */
 	public function ready(array $enabled, array $flow, Workflow $workflow, object $subject): array {
-		$joins = $this->joinNodeIds(flow: $flow);
+		$joins = (new FlowMergeNodes())->waitingNodeIds(flow: $flow);
 		if ($joins === []) {
 			return $enabled;
 		}
@@ -157,22 +156,4 @@ final class FlowInclusiveJoin {
 
 		return $seen;
 	}//end reachable()
-
-	/**
-	 * The ids of the flow's join steps.
-	 *
-	 * @param array $flow The flow document.
-	 *
-	 * @return array<int, string> The node ids.
-	 */
-	private function joinNodeIds(array $flow): array {
-		$ids = [];
-		foreach (($flow['nodes'] ?? []) as $node) {
-			if (is_array($node) === true && (string)($node['type'] ?? '') === self::NODE_TYPE) {
-				$ids[] = trim((string)($node['id'] ?? ''));
-			}
-		}
-
-		return $ids;
-	}//end joinNodeIds()
 }//end class
