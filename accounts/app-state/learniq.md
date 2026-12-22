@@ -518,3 +518,8 @@
 
 ## 2026-12-22T13:47:59Z jc-4 (sonnet) app-learniq short check
 - No CONFLICTING PR (3560 clean; 3559/3521/3393 blocked on checks), main has no failing check-run. Still open: refstack measurement of #3560 (timetable/mine before/after), Playwright coverage; both need the stack recipe above.
+
+## 2026-12-22T15:07:04Z cc-1 (sonnet) app-learniq
+- Stack rebuilt from the cc-5 recipe. Gotchas: global-setup logs in as admin/admin by default, so install the admin with a strong password and pass NC_ADMIN_PASS=<it> (else 6 false reds from brute-force throttle); PLAYWRIGHT_BROWSERS_PATH also needs a chromium_headless_shell-1259 symlink.
+- app-chrome.spec.ts with the right login: 3 pass, same 3 fail (footer list, Marketplace link, settings foldout). Rendered nav shows only an "Advanced" collapsed button and a Help link, no footer list: likely a fresh instance opens on the simple menu profile (src/menu-layout.simple.json) while the spec expects the full layout. Not confirmed; next owner checks which profile a new user gets and whether the spec must switch profile first.
+- No code pushed. main CI has no failing check-run.
