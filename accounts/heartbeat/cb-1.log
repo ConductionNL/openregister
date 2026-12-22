@@ -111,3 +111,5 @@
 2026-12-22T17:39:24Z cb-1 end app-openregister openregister#16754 create-path language validation
 - 2026-12-22T17:39:24Z cb-1 run-end 12m reason:other: app-openregister goal-2 batch pushed; remaining scenarios need code/spec decisions, context budget of this scheduled run spent lanes:app-openregister
 2026-12-22T19:37:19Z cb-1 start
+2026-12-22T19:39:21Z cb-1 end app-dossiq dossiq#10272 akkoord refusal lists allowed states
+- 2026-12-22T19:39:21Z cb-1 run-end 22m reason:context-full lanes:app-dossiq (remaining dossiq candidates are spec/code drift decisions)
