@@ -79,7 +79,8 @@ class OrganisationSourceContext {
 	/**
 	 * Hold the services.
 	 *
-	 * @param array{organisationMapper: OrganisationMapperInterface, actingUser: OrganisationActingUser, logger: LoggerInterface, organisationService: OrganisationServiceInterface, publication: OrganisationPublication|null, projected: array<int, string>} $parts The services, by name.
+	 * @param array<string, mixed> $parts The services by name: organisationMapper, actingUser, logger,
+	 *                                    organisationService, publication and the projected list.
 	 *
 	 * @return void
 	 */

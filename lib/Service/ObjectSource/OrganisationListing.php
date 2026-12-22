@@ -76,43 +76,83 @@ class OrganisationListing {
 	 */
 	public function visible(array $query): array {
 		$acting = $this->context->actingUser->userSession->getUser();
-		$search = (string)($query['filters']['search'] ?? $query['_search'] ?? $query['search'] ?? '');
-		$found  = ($acting === null) ? ['all' => false, 'rows' => []] : $this->ownOrAll(uid: $acting->getUID(), query: $query);
+		if ($acting === null) {
+			return $this->pageOf(rows: $this->withPublished(found: [], query: $query), query: $query);
+		}
+
+		$found = $this->ownOrAll(uid: $acting->getUID(), query: $query);
 		if ($found === null) {
 			return [];
 		}
 
 		if ($found['all'] === true) {
-			return array_values(self::matching(organisations: $found['rows'], search: $search));
+			return $found['rows'];
 		}
 
-		// Anyone who is not an administrator also lists what an app has
-		// published (REQ-ORP-108): an anonymous caller sees only that.
-		$published = ($this->context->publication?->publishedOrganisations(own: $found['rows']) ?? []);
-		$visible   = array_values(self::matching(organisations: array_merge(array_values($found['rows']), $published), search: $search));
-
-		return ($acting === null) ? array_slice($visible, max(0, (int)($query['offset'] ?? 0)), max(0, (int)($query['limit'] ?? 200))) : $visible;
+		return $this->withPublished(found: $found['rows'], query: $query);
 	}//end visible()
+
+	/**
+	 * The search term of a query, or ''.
+	 *
+	 * @param array<string, mixed> $query Query (filters/search).
+	 *
+	 * @return string The term.
+	 */
+	private static function searchOf(array $query): string {
+		return (string)($query['filters']['search'] ?? $query['_search'] ?? $query['search'] ?? '');
+	}//end searchOf()
+
+	/**
+	 * The limit/offset slice of a query's page, for a caller whose rows were not paged at the source.
+	 *
+	 * @param array<int, Organisation> $rows  The rows.
+	 * @param array<string, mixed>     $query Query (limit/offset).
+	 *
+	 * @return array<int, Organisation> The slice.
+	 */
+	private function pageOf(array $rows, array $query): array {
+		return array_slice($rows, max(0, (int)($query['offset'] ?? 0)), max(0, (int)($query['limit'] ?? 200)));
+	}//end pageOf()
 
 	/**
 	 * An administrator's page of every organisation, or a member's own ones; null when the read fails.
 	 *
 	 * @param string               $uid   The acting user's id.
-	 * @param array<string, mixed> $query Query (limit/offset).
+	 * @param array<string, mixed> $query Query (search/limit/offset).
 	 *
 	 * @return array{all: bool, rows: array<int, Organisation>}|null The rows, or null on failure (fails closed).
 	 */
 	private function ownOrAll(string $uid, array $query): ?array {
 		try {
-			$mapper  = $this->context->organisationMapper;
-			$isAdmin = $this->context->actingUser->groupManager->isAdmin($uid) === true;
-			$rows    = $isAdmin ? $mapper->findAll(limit: (int)($query['limit'] ?? 200), offset: (int)($query['offset'] ?? 0), filters: []) : $mapper->findByUserId($uid);
-			return ['all' => $isAdmin, 'rows' => $rows];
+			$mapper = $this->context->organisationMapper;
+			if ($this->context->actingUser->groupManager->isAdmin($uid) === true) {
+				$page = $mapper->findAll(limit: (int)($query['limit'] ?? 200), offset: (int)($query['offset'] ?? 0), filters: []);
+				return ['all' => true, 'rows' => array_values(self::matching(organisations: $page, search: self::searchOf(query: $query)))];
+			}
+
+			return ['all' => false, 'rows' => $mapper->findByUserId($uid)];
 		} catch (Throwable $e) {
 			$this->context->logger->warning('[ObjectSource:organisation-source] could not list organisations: ' . $e->getMessage());
 			return null;
 		}
 	}//end ownOrAll()
+
+	/**
+	 * The caller's own organisations plus the ones an app has published (REQ-ORP-108), narrowed by the search.
+	 *
+	 * @param array<int, Organisation> $found The caller's own organisations, none for an anonymous caller.
+	 * @param array<string, mixed>     $query Query (search).
+	 *
+	 * @return array<int, Organisation> The visible organisations.
+	 */
+	private function withPublished(array $found, array $query): array {
+		$published = ($this->context->publication?->publishedOrganisations(own: $found) ?? []);
+
+		$all = array_merge(array_values($found), $published);
+
+		return array_values(self::matching(organisations: $all, search: self::searchOf(query: $query)));
+	}//end withPublished()
 
 	/**
 	 * Filter organisations by a search term over the fields a person would type.
