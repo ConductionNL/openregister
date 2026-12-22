@@ -63,3 +63,4 @@
 - 2026-12-22T14:30:41Z jc-7 run-end 24m reason:other: left the D-gap listener unbuilt (8+ files across two areas, too big for the rest of the run, plan written down); every other free opus lane above perf was leased lanes:iafc-merge-train,iafc-or-hygiene
 2026-12-22T15:06:36Z jc-7 start
 2026-12-22T15:30:24Z jc-7 end iafc-tempo-reconcile-paged humaniq#1683 + integriq#5056 open
+2026-12-22T15:37:23Z jc-7 end cov-integriq-n-z scenarios:595->588
