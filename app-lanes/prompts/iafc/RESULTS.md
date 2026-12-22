@@ -275,3 +275,7 @@ No merges by this lane (rule 3).
 - Local: lint, routes, phpcs lib, phpmd, psalm, phpstan clean; test:all 15,562 green. No inherited reds hit (SOAP tests skipped, drift test passed with INTEGRIQ_OPENREGISTER_PATH).
 - Engine finding (openregister): saving an object with properties its schema does not declare drops them silently; a security switch carried on such a property is lost without an error. Integriq now works around it for the guard; the generic fix (refuse or warn on undeclared properties in an import) belongs in openregister.
 - iafc-run-log-size (ag-7, 2026-12-22T14:48:39Z): openregister#16707 MERGED (task 8). Left: 7's proposal (decision), 6 (decided: retention).
+
+## iafc-import-keeps-states (cb-7, 2026-12-22T14:49:24Z, in progress)
+- openregister #16508: merged main in (clean), pushed; CI reruns. phpstan red there is the known inherited Db/Endpoint.php.
+- humaniq #1681 (draft): an import UPDATE keeps the stored process fields, no approvedBy/approvedAt/decision for the acting user (REQ-LVM-H02), tests added; not yet run locally. Still to do: the one-off repair (task 3).
