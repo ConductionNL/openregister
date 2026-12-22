@@ -38,7 +38,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
@@ -119,13 +118,13 @@ class ObjectNoteNode implements
 	 *
 	 * @param ObjectStepRights     $rights       Scopes the work to the run identity and refuses objects it may not update.
 	 * @param FlowRunActor         $people       Resolves the run identity and a note's author.
-	 * @param NoteServiceInterface $notes        Lists and writes notes.
+	 * @param ObjectNoteWriters    $writers      Lists and writes notes, and records written notes on the timeline.
 	 * @param FlowNodePresentation $presentation Translations and the palette icon.
 	 */
 	public function __construct(
 		private readonly ObjectStepRights $rights,
 		private readonly FlowRunActor $people,
-		private readonly NoteServiceInterface $notes,
+		private readonly ObjectNoteWriters $writers,
 		FlowNodePresentation $presentation,
 	) {
 		$this->l10n = $presentation->l10n;
@@ -206,7 +205,7 @@ class ObjectNoteNode implements
 		return [
 			'uuid', 'message', 'visibility', 'externalId', 'dedupe', 'author',
 			'authorName', 'unknownAuthor', 'sourceSystem', 'sourceUrl', 'sourceVersion', 'metadata', 'createdAt', 'failFast',
-			'sourceVisibility', 'visibilityMap', 'adopt', 'adoptAuthor', 'sync',
+			'sourceVisibility', 'visibilityMap', 'adopt', 'adoptAuthor', 'adoptText', 'sync', 'deleted',
 		];
 	}//end configKeys()
 
@@ -463,7 +462,8 @@ class ObjectNoteNode implements
 		$actor = $this->people->user(context: $call->context, l10n: $this->l10n);
 		$step  = new ObjectNoteStep(call: $call, actor: $actor);
 
-		$step->posting = new ObjectNotePosting(notes: $this->notes, mode: $mode);
+		$step->posting = new ObjectNotePosting(notes: $this->writers->notes, mode: $mode);
+		$step->recorder = new ObjectNoteRecorder(timeline: $this->writers->timeline, mode: $mode);
 
 		return $this->rights->runAs($actor, fn (): array => $this->postAll(items: $call->items, step: $step));
 	}//end noteItems()
@@ -509,7 +509,8 @@ class ObjectNoteNode implements
 		$this->requireUpdateOnce(uuid: $note['uuid'], step: $step);
 		$note = $this->withStepModes(note: $note, config: $step->call->config);
 		try {
-			return $step->posting->post(note: $note, author: fn (): NoteAuthor => $this->authorOf(json: $json, step: $step));
+			$outcome = $step->posting->post(note: $note, author: fn (): NoteAuthor => $this->authorOf(json: $json, step: $step));
+			return $step->recorder->recorded(objectUuid: (string)$note['uuid'], outcome: $outcome);
 		} catch (RuntimeException $failure) {
 			return $step->failed(failure: $failure);
 		}
