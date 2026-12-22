@@ -53,3 +53,4 @@
 - 2026-12-21T21:57:35Z cc-1 NOTE: env cc (env_019faZooBidcDpxZqvg8eYGn) has no COMPOSER_AUTH: composer install (prefer-source and dist) fails 'Could not authenticate against github.com', so PHP lanes cannot run there; needs COMPOSER_AUTH in the environment.
 - 2026-12-21T23:21:35Z or-phpmd-coupling-2 (pool cc-4) READY openregister#16625
 - 2026-12-21T23:13:22Z cc-3 READY-NOTE keepiq#2376 non-draft into feature/refactoring; clears phpmd on promotion #2360
+- 2026-12-21T23:42:23Z cc-1 NOTE or-phpmd: 48 open phpmd PRs on openregister, none conflicting, all 'blocked' on checks. Merging them is the bottleneck, not more PRs; suggest pausing or-phpmd lanes until the laptop round drains them.
