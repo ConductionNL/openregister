@@ -342,9 +342,7 @@ final class ObjectEventSubscription implements IEventListener {
 		if ($priority !== null) {
 			self::subscribeAt(
 				dispatcher: $dispatcher,
-				event: $event,
-				priority: $priority,
-				entry: ['listener' => $listener, 'registers' => $registers, 'schemas' => $schemas]
+				entry: ['event' => $event, 'priority' => $priority, 'listener' => $listener, 'registers' => $registers, 'schemas' => $schemas]
 			);
 			return;
 		}
@@ -385,15 +383,16 @@ final class ObjectEventSubscription implements IEventListener {
 	 * slot only, so the default slot and every other priority keep their own
 	 * position in the dispatcher.
 	 *
-	 * @param IEventDispatcher                                                                         $dispatcher The live event dispatcher.
-	 * @param string                                                                                   $event      Event class name.
-	 * @param int                                                                                      $priority   The slot's dispatcher priority.
-	 * @param array{listener: string, registers: array<int,string>|null, schemas: array<int,string>|null} $entry      Listener class and raw filters.
+	 * @param IEventDispatcher                                                                                                       $dispatcher The live event dispatcher.
+	 * @param array{event: string, priority: int, listener: string, registers: array<int,string>|null, schemas: array<int,string>|null} $entry      Event class name, the slot's dispatcher priority, listener class and raw filters.
 	 *
 	 * @return void
 	 */
-	private static function subscribeAt(IEventDispatcher $dispatcher, string $event, int $priority, array $entry): void {
+	private static function subscribeAt(IEventDispatcher $dispatcher, array $entry): void {
 		self::scopeToRequest();
+
+		$event    = $entry['event'];
+		$priority = $entry['priority'];
 
 		$slot = $event.'@'.$priority;
 		if (isset(self::$proxiedAt[$slot]) === false) {
