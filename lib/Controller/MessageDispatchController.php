@@ -403,8 +403,6 @@ class MessageDispatchController extends Controller {
 					'body' => $this->arrayParam(name: 'body'),
 					'headers' => $this->stringifyHeaders(headers: $this->arrayParam(name: 'headers')),
 				]
-			)
-				headers: $this->stringifyHeaders(headers: $this->arrayParam(name: 'headers'))
 			),
 		);
 	}//end sendThroughProvider()
