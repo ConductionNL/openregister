@@ -43,3 +43,4 @@
 2026-12-22T13:41:02Z ag-8 end or-schema-sources-l1 head 1ca22732 (L1.5 batch, L1.7, L1.9 repair, component map)
 - 2026-12-22T13:41:02Z ag-8 run-end 30m reason:other: or-schema-sources-l1 reached a clean pushed milestone (6 commits, head 1ca22732); the next unit (L1.8 import route + controller services split) needs a full run lanes:widget-chrome-1218(waiting),or-phpmd-static(waiting),coordinator(1 decided),or-schema-sources-l1
 2026-12-22T14:11:21Z ag-8 start
+2026-12-22T14:12:19Z ag-8 end coordinator ratchet note handled, health unchanged
