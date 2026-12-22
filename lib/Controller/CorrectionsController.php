@@ -31,14 +31,11 @@ use OCA\OpenRegister\Controller\Support\CorrectionsControllerServices;
 use OCA\OpenRegister\Exception\CorrectionRefusedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\Object\CorrectionServiceInterface;
 use OCA\OpenRegister\Service\Object\CorrectionTarget;
-use OCA\OpenRegister\Kernel\Contracts\Core\CorrectionTargetsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Throwable;
 
 /**
@@ -53,25 +50,11 @@ use Throwable;
 class CorrectionsController extends Controller {
 
 	/**
-	 * The correction act.
+	 * The controller's collaborators.
 	 *
-	 * @var CorrectionServiceInterface
+	 * @var CorrectionsControllerServices
 	 */
-	private readonly CorrectionServiceInterface $corrections;
-
-	/**
-	 * Names the record a correction is made on.
-	 *
-	 * @var CorrectionTargetsInterface
-	 */
-	private readonly CorrectionTargetsInterface $targets;
-
-	/**
-	 * The user session.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
+	private readonly CorrectionsControllerServices $services;
 
 	/**
 	 * Constructor.
@@ -88,9 +71,7 @@ class CorrectionsController extends Controller {
 		CorrectionsControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->corrections = $services->corrections;
-		$this->targets = $services->targets;
-		$this->userSession = $services->userSession;
+		$this->services = $services;
 	}//end __construct()
 
 	/**
@@ -119,7 +100,7 @@ class CorrectionsController extends Controller {
 	public function correct(string $register, string $schema, string $id): JSONResponse {
 		$ref = new ObjectRef(register: $register, schema: $schema, id: $id);
 
-		return $this->correctionOf(target: $this->targets->forRecord(ref: $ref));
+		return $this->correctionOf(target: $this->services->targets->forRecord(ref: $ref));
 	}//end correct()
 
 	/**
@@ -135,7 +116,7 @@ class CorrectionsController extends Controller {
 		// `#[NoAdminRequired]` means "not only admins", never "no account".
 		// The right itself is checked in the service, so the two doors to a
 		// correction cannot disagree about who may open one.
-		if ($this->userSession->getUser() === null) {
+		if ($this->services->userSession->getUser() === null) {
 			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: 401);
 		}
 
@@ -162,7 +143,7 @@ class CorrectionsController extends Controller {
 	 */
 	private function applyCorrection(CorrectionTarget $target, array $values): JSONResponse {
 		try {
-			$result = $this->corrections->correct(target: $target, values: $values, reason: $this->request->getParam('reason'));
+			$result = $this->services->corrections->correct(target: $target, values: $values, reason: $this->request->getParam('reason'));
 
 			return new JSONResponse(
 				data: [
