@@ -37,8 +37,11 @@ use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
+use OCA\OpenRegister\Db\Schema\NotSuppliedReasons;
 use OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration;
 use OCA\OpenRegister\Db\Schema\PresentationAnnotations;
+use OCA\OpenRegister\Db\Schema\FacetBlockStamp;
+use OCA\OpenRegister\Db\Schema\PropertyFacetBlock;
 use OCP\IURLGenerator;
 use ReflectionProperty;
 use stdClass;
@@ -2430,6 +2433,23 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	}//end isPreservationEnabled()
 
 	/**
+	 * The reasons this schema accepts for a value that was not supplied.
+	 *
+	 * Returns a map of code to label, empty when the schema administers none.
+	 * The single definition of "which reasons may this schema use": no caller
+	 * re-reads the annotation, for the same reason nothing re-reads the
+	 * archiving one.
+	 *
+	 * @return array<string, string> Reason codes mapped to their labels.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md
+	 */
+	#[\Override]
+	public function notSuppliedReasons(): array {
+		return (new NotSuppliedReasons())->reasons(configuration: $this->getConfiguration());
+	}//end notSuppliedReasons()
+
+	/**
 	 * String representation of the schema
 	 *
 	 * This magic method is required for proper entity handling in Nextcloud
@@ -2520,6 +2540,26 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		$this->facets = $facets;
 		$this->markFieldUpdated(attribute: 'facets');
 	}//end setFacets()
+
+	/**
+	 * Regenerate facets from current schema properties
+	 *
+	 * @deprecated This method is no longer needed since facets are now computed at runtime
+	 *             from property-level `facetable: true` settings. The system automatically
+	 *             reads facetable properties when processing facet requests.
+	 *             This method is kept for backward compatibility only.
+	 *
+	 * @return void
+	 */
+	#[\Override]
+	public function regenerateFacetsFromProperties(): void {
+		$this->setFacets(
+			facets: (new PropertyFacetBlock())->builtFor(
+				properties: $this->getProperties(),
+				stamp: new FacetBlockStamp(version: $this->getVersion(), generatedAt: time())
+			)
+		);
+	}//end regenerateFacetsFromProperties()
 
 	/**
 	 * Get the array of schema references that this schema must validate against (allOf)

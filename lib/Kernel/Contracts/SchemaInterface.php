@@ -692,6 +692,20 @@ interface SchemaInterface extends JsonSerializable {
 	public function isPreservationEnabled(): bool;
 
 	/**
+	 * The reasons this schema accepts for a value that was not supplied.
+	 *
+	 * Returns a map of code to label, empty when the schema administers none.
+	 * The single definition of "which reasons may this schema use": no caller
+	 * re-reads the annotation, for the same reason nothing re-reads the
+	 * archiving one.
+	 *
+	 * @return array<string, string> Reason codes mapped to their labels.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md
+	 */
+	public function notSuppliedReasons(): array;
+
+	/**
 	 * String representation of the schema
 	 *
 	 * This magic method is required for proper entity handling in Nextcloud
@@ -729,6 +743,20 @@ interface SchemaInterface extends JsonSerializable {
 	 *             settings. Set `facetable: true` on individual properties instead.
 	 */
 	public function setFacets(array|string|null $facets): void;
+
+	/**
+	 * Regenerate facets from current schema properties
+	 *
+	 * @deprecated This method is no longer needed since facets are now computed at runtime
+	 *             from property-level `facetable: true` settings. The system automatically
+	 *             reads facetable properties when processing facet requests.
+	 *             This method is kept for backward compatibility only.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+	 */
+	public function regenerateFacetsFromProperties(): void;
 
 	/**
 	 * Get the array of schema references that this schema must validate against (allOf)
