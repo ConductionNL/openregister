@@ -490,7 +490,6 @@ class NoteService implements NoteServiceInterface {
 		}
 
 		$this->applyAudience(comment: $comment, groups: $audience);
-		(new NoteExternalId())->apply(comment: $comment, externalId: $draft->externalId());
 		(new NoteSyncFields())->apply(comment: $comment, draft: $draft);
 	}//end applyDraft()
 
@@ -968,11 +967,11 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @param IComment $comment The note.
 	 *
-	 * @return string|null The display name.
+	 * @return string The display name.
 	 *
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
 	 */
-	private function actorDisplayName(IComment $comment): ?string {
+	private function actorDisplayName(IComment $comment): string {
 		$actorId = $comment->getActorId();
 		if ($comment->getActorType() !== 'users') {
 			return ((new NoteSyncFields())->authorName(comment: $comment) ?? $actorId);

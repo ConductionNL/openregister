@@ -53,16 +53,21 @@ final class ObjectNoteStep {
 	private array $checked = [];
 
 	/**
+	 * Remembers the notes already there and posts the missing ones; set by the step before the first item.
+	 *
+	 * @var ObjectNotePosting
+	 */
+	public ObjectNotePosting $posting;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param FlowNodeCall      $call    The input items, the step configuration and the run context.
-	 * @param IUser             $actor   The run identity.
-	 * @param ObjectNotePosting $posting Remembers the notes already there and posts the missing ones.
+	 * @param FlowNodeCall $call  The input items, the step configuration and the run context.
+	 * @param IUser        $actor The run identity.
 	 */
 	public function __construct(
 		public readonly FlowNodeCall $call,
 		public readonly IUser $actor,
-		public readonly ObjectNotePosting $posting,
 	) {
 	}//end __construct()
 

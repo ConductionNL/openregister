@@ -244,10 +244,8 @@ class ObjectNoteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 			$this->textField(
 				key: 'author',
 				label: $this->l10n->t('Author'),
-				help: $this->l10n->t(
-					'Optional. The account the note is filed under. Only a flow that runs as an administrator may set it. '
-					. 'Empty: the account the flow runs as.'
-				)
+				help: $this->l10n->t('Optional. The account the note is filed under. Only a flow that runs as an administrator may set it. '
+					. 'Empty: the account the flow runs as.')
 			),
 			...$this->syncFields(),
 		];
@@ -259,36 +257,85 @@ class ObjectNoteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 	 * @return array<int, array<string, mixed>> The fields.
 	 */
 	private function syncFields(): array {
-		$text = [
-			'sourceSystem' => [$this->l10n->t('Source system'), $this->l10n->t('Optional. The name of the system the note is copied from.')],
-			'sourceUrl' => [$this->l10n->t('Source link'), $this->l10n->t('Optional. A link to the comment in that system.')],
-			'sourceVersion' => [$this->l10n->t('Source version'), $this->l10n->t('Optional. The comment\'s version or last change there, such as {{comment.updated}}.')],
-			'createdAt' => [$this->l10n->t('Written at'), $this->l10n->t('Optional. When the comment was written there; the note keeps that time.')],
-			'authorName' => [$this->l10n->t('Author name'), $this->l10n->t('Optional. The name shown for an author without an account here.')],
-			'sourceVisibility' => [$this->l10n->t('Source visibility'), $this->l10n->t('Optional. The comment\'s visibility there, looked up in the visibility map.')],
-		];
+		$text = ($this->sourceLabels() + $this->copyLabels());
 		$fields = [];
 		foreach ($text as $key => [$label, $help]) {
 			$fields[] = $this->textField(key: $key, label: $label, help: $help);
 		}
 
-		$fields[] = $this->choiceField(
+		return [...$fields, ...$this->syncChoices()];
+	}//end syncFields()
+
+	/**
+	 * The select fields for adoption and for an author without an account.
+	 *
+	 * @return array<int, array<string, mixed>> The fields.
+	 */
+	private function syncChoices(): array {
+		return [$this->adoptChoice(), $this->unknownAuthorChoice()];
+	}//end syncChoices()
+
+	/**
+	 * The select field for adopting notes without a source id.
+	 *
+	 * @return array<string, mixed> The field.
+	 */
+	private function adoptChoice(): array {
+		return $this->choiceField(
 			key: 'adopt',
 			label: $this->l10n->t('Existing notes without a source id'),
 			options: [
 				'' => $this->l10n->t('Leave them (default)'),
-				'1' => $this->l10n->t('Link the one note with the same text, else write a new note'),
+				'true' => $this->l10n->t('Link the one note with the same text, else write a new note'),
 				'only' => $this->l10n->t('Only link the one note with the same text; write nothing'),
 			]
 		);
-		$fields[] = $this->choiceField(
+	}//end adoptChoice()
+
+	/**
+	 * The select field for an author without an account.
+	 *
+	 * @return array<string, mixed> The field.
+	 */
+	private function unknownAuthorChoice(): array {
+		return $this->choiceField(
 			key: 'unknownAuthor',
 			label: $this->l10n->t('Author without an account'),
 			options: ['refuse' => $this->l10n->t('Fail the item (default)'), 'external' => $this->l10n->t('Write the note under the author\'s name')]
 		);
+	}//end unknownAuthorChoice()
 
-		return $fields;
-	}//end syncFields()
+	/**
+	 * Label and help of the form fields that describe the source.
+	 *
+	 * @return array<string, array{0: string, 1: string}> Config key => [label, help].
+	 */
+	private function sourceLabels(): array {
+		return [
+			'sourceSystem' => [$this->l10n->t('Source system'), $this->l10n->t('Optional. The name of the system the note is copied from.')],
+			'sourceUrl' => [$this->l10n->t('Source link'), $this->l10n->t('Optional. A link to the comment in that system.')],
+			'sourceVersion' => [
+				$this->l10n->t('Source version'),
+				$this->l10n->t('Optional. The comment\'s version or last change there, such as {{comment.updated}}.'),
+			],
+		];
+	}//end sourceLabels()
+
+	/**
+	 * Label and help of the form fields that describe the copied comment.
+	 *
+	 * @return array<string, array{0: string, 1: string}> Config key => [label, help].
+	 */
+	private function copyLabels(): array {
+		return [
+			'createdAt' => [$this->l10n->t('Written at'), $this->l10n->t('Optional. When the comment was written there; the note keeps that time.')],
+			'authorName' => [$this->l10n->t('Author name'), $this->l10n->t('Optional. The name shown for an author without an account here.')],
+			'sourceVisibility' => [
+				$this->l10n->t('Source visibility'),
+				$this->l10n->t('Optional. The comment\'s visibility there, looked up in the visibility map.'),
+			],
+		];
+	}//end copyLabels()
 
 	/**
 	 * A select field of the form.
@@ -347,90 +394,8 @@ class ObjectNoteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 			throw new UnexpectedValueException($this->l10n->t('A note step that skips by source id needs "externalId".'));
 		}
 
-		if (isset($config['visibility']) === true && in_array($config['visibility'], self::VISIBILITIES, true) === false) {
-			throw new UnexpectedValueException($this->l10n->t('"visibility" is one of: %s.', [implode(', ', self::VISIBILITIES)]));
-		}
-
-		$this->validateSyncConfig(config: $config);
+		(new ObjectNoteSyncConfig(l10n: $this->l10n))->validate(config: $config);
 	}//end validateConfig()
-
-	/**
-	 * Refuse sync settings the run could not act on.
-	 *
-	 * @param array $config The step configuration.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When a sync setting cannot be run.
-	 */
-	private function validateSyncConfig(array $config): void {
-		if (in_array(($config['unknownAuthor'] ?? 'refuse'), self::UNKNOWN_AUTHOR, true) === false) {
-			throw new UnexpectedValueException($this->l10n->t('"unknownAuthor" is one of: %s.', [implode(', ', self::UNKNOWN_AUTHOR)]));
-		}
-
-		if (isset($config['metadata']) === true && is_array($config['metadata']) === false) {
-			throw new UnexpectedValueException($this->l10n->t('"metadata" is a map of names to templates.'));
-		}
-
-		$this->validateVisibilityMap(map: (array) ($config['visibilityMap'] ?? []));
-		$this->validateAdopt(config: $config);
-	}//end validateSyncConfig()
-
-	/**
-	 * Refuse an `adopt` setting other than true or `only`, and adoption without dedupe by source id.
-	 *
-	 * @param array $config The step configuration.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When adoption cannot be run.
-	 */
-	private function validateAdopt(array $config): void {
-		$adopt = $this->adoptMode(config: $config);
-		if ($adopt === null) {
-			throw new UnexpectedValueException($this->l10n->t('"adopt" is true, false or "only".'));
-		}
-
-		if ($adopt !== false && ($config['dedupe'] ?? 'none') !== 'externalId') {
-			throw new UnexpectedValueException($this->l10n->t('A note step that adopts existing notes skips by source id: set "dedupe" to "externalId".'));
-		}
-	}//end validateAdopt()
-
-	/**
-	 * The adoption mode a configuration asks for: true, `only`, false, or null for none of these.
-	 *
-	 * @param array $config The step configuration.
-	 *
-	 * @return bool|string|null The mode.
-	 */
-	private function adoptMode(array $config): bool|string|null {
-		$adopt = ($config['adopt'] ?? false);
-
-		return match (true) {
-			in_array($adopt, [true, '1', 'true'], true) => true,
-			$adopt === 'only' => 'only',
-			in_array($adopt, [false, '', '0', 'false', null], true) => false,
-			default => null,
-		};
-	}//end adoptMode()
-
-	/**
-	 * Refuse a visibility map entry that names no note visibility.
-	 *
-	 * @param array $map Source visibility => visibility, or => `{visibility, audienceGroups}`.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When an entry names none.
-	 */
-	private function validateVisibilityMap(array $map): void {
-		foreach ($map as $entry) {
-			$visibility = ($entry['visibility'] ?? $entry);
-			if (in_array($visibility, self::VISIBILITIES, true) === false) {
-				throw new UnexpectedValueException($this->l10n->t('Each "visibilityMap" entry is one of: %s.', [implode(', ', self::VISIBILITIES)]));
-			}
-		}
-	}//end validateVisibilityMap()
 
 	/**
 	 * Write each item's note as the run identity; every item leaves with `_note`.
@@ -452,7 +417,9 @@ class ObjectNoteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 
 		$this->validateConfig(config: $call->config);
 		$actor = $this->people->user(context: $call->context, l10n: $this->l10n);
-		$step  = new ObjectNoteStep(call: $call, actor: $actor, posting: new ObjectNotePosting(notes: $this->notes));
+		$step  = new ObjectNoteStep(call: $call, actor: $actor);
+
+		$step->posting = new ObjectNotePosting(notes: $this->notes);
 
 		return $this->rights->runAs($actor, function () use ($items, $step): array {
 			$out = [];
@@ -487,7 +454,7 @@ class ObjectNoteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 
 		$this->requireUpdateOnce(uuid: $note['uuid'], step: $step);
 		$note['dedupe'] = (string)($step->call->config['dedupe'] ?? 'none');
-		$note['adopt']  = $this->adoptMode(config: $step->call->config);
+		$note['adopt']  = (new ObjectNoteSyncConfig(l10n: $this->l10n))->adoptMode(config: $step->call->config);
 		try {
 			return $step->posting->post(note: $note, author: fn (): NoteAuthor => $this->authorOf(json: $json, step: $step));
 		} catch (RuntimeException $failure) {

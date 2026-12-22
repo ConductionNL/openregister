@@ -39,6 +39,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
  * takes a second copy when the source has it twice, so two identical comments
  * in the source stay two notes. With `none` every note is posted.
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) NoteSource::fromArray is the value's named constructor.
+ *
  * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-notes-and-follows/spec.md
  */
 final class ObjectNotePosting {
@@ -70,8 +72,10 @@ final class ObjectNotePosting {
 	/**
 	 * Post one note unless the object already has it; the author is resolved only for a note to post.
 	 *
-	 * @param array{uuid: string, message: string, externalId: ?string, visibility: ?string, dedupe: string, source?: ?NoteSource, createdAt?: ?DateTimeImmutable, authorName?: ?string} $note   The note and its dedupe mode (`externalId`, `message` or `none`).
-	 * @param Closure(): NoteAuthor                                                                                                                                        $author Who the note is filed under.
+	 * @param array                 $note   The note: `uuid`, `message`, `externalId`, `visibility`, `dedupe`
+	 *                                      (`externalId`, `message` or `none`) and optionally `audienceGroups`,
+	 *                                      `source`, `createdAt`, `authorName` and `adopt`.
+	 * @param Closure(): NoteAuthor $author Who the note is filed under.
 	 *
 	 * @return array{outcome: string, noteId: int|null} `created` with the new note's id, or `present`.
 	 *
@@ -121,12 +125,28 @@ final class ObjectNotePosting {
 			return $this->adopt(note: $note, noteId: $ids[0]);
 		}
 
-		$outcomes = [0 => ['outcome' => 'unmatched', 'noteId' => null]];
-		if (count($ids) === 0 && $note['adopt'] === true) {
-			return null;
+		return $this->notAdopted(matches: count($ids), mode: $note['adopt']);
+	}//end adopted()
+
+	/**
+	 * The outcome when no single note matched: `ambiguous` for several, `unmatched` for none with
+	 * `adopt: only`, else null so the note is written.
+	 *
+	 * @param int         $matches How many notes matched.
+	 * @param bool|string $mode    The adopt mode.
+	 *
+	 * @return array{outcome: string, noteId: null}|null The outcome.
+	 */
+	private function notAdopted(int $matches, bool|string $mode): ?array {
+		if ($matches > 1) {
+			return ['outcome' => 'ambiguous', 'noteId' => null];
 		}
 
-		return ($outcomes[count($ids)] ?? ['outcome' => 'ambiguous', 'noteId' => null]);
+		if ($mode === 'only') {
+			return ['outcome' => 'unmatched', 'noteId' => null];
+		}
+
+		return null;
 	}//end adopted()
 
 	/**
@@ -155,18 +175,7 @@ final class ObjectNotePosting {
 	 * @return NoteDraft The draft.
 	 */
 	private function draftOf(array $note, NoteAuthor $author): NoteDraft {
-		$draft = new NoteDraft(
-			objectUuid: $note['uuid'],
-			message: $note['message'],
-			visibility: $note['visibility'],
-			audienceGroups: ($note['audienceGroups'] ?? [])
-		);
-		if (($note['source'] ?? null) instanceof NoteSource) {
-			$draft = $draft->withSource(source: $note['source']);
-		} else if ($note['externalId'] !== null) {
-			$draft = $draft->withExternalId(externalId: $note['externalId']);
-		}
-
+		$draft = $this->linkedDraft(note: $note);
 		if (($note['createdAt'] ?? null) instanceof DateTimeImmutable) {
 			$draft = $draft->withCreatedAt(createdAt: $note['createdAt']);
 		}
@@ -177,6 +186,31 @@ final class ObjectNotePosting {
 
 		return $draft;
 	}//end draftOf()
+
+	/**
+	 * The draft of a note's text, visibility and audience, with its source link or source id.
+	 *
+	 * @param array $note The note.
+	 *
+	 * @return NoteDraft The draft.
+	 */
+	private function linkedDraft(array $note): NoteDraft {
+		$draft = new NoteDraft(
+			objectUuid: $note['uuid'],
+			message: $note['message'],
+			visibility: $note['visibility'],
+			audienceGroups: ($note['audienceGroups'] ?? [])
+		);
+		if (($note['source'] ?? null) instanceof NoteSource) {
+			return $draft->withSource(source: $note['source']);
+		}
+
+		if ($note['externalId'] !== null) {
+			return $draft->withExternalId(externalId: $note['externalId']);
+		}
+
+		return $draft;
+	}//end linkedDraft()
 
 	/**
 	 * Whether the object already has the note; a message match is used up by the check.
@@ -218,14 +252,7 @@ final class ObjectNotePosting {
 			$query = new ObjectNotesQuery(objectUuid: $uuid, page: new ListQuery(limit: self::PAGE, offset: $offset));
 			$page  = array_values($this->notes->listNotes(query: $query));
 			foreach ($page as $existing) {
-				$message = (string)($existing['message'] ?? '');
-				$present['messages'][$message] = (($present['messages'][$message] ?? 0) + 1);
-				if (is_string($existing['externalId'] ?? null) === true) {
-					$present['ids'][$existing['externalId']] = true;
-					continue;
-				}
-
-				$present['unlinked'][(int) ($existing['id'] ?? 0)] = $message;
+				$present = $this->recorded(present: $present, existing: $existing);
 			}
 
 			$offset += self::PAGE;
@@ -236,4 +263,26 @@ final class ObjectNotePosting {
 
 		return $present;
 	}//end presentOn()
+
+	/**
+	 * What is there, with one more existing note counted: its text, and its source id or, for a
+	 * note without one, its id and text for adoption.
+	 *
+	 * @param array{ids: array<string, true>, messages: array<string, int>, unlinked: array<int, string>} $present  What is there so far.
+	 * @param array<string, mixed>                                                                         $existing The existing note.
+	 *
+	 * @return array{ids: array<string, true>, messages: array<string, int>, unlinked: array<int, string>} What is there.
+	 */
+	private function recorded(array $present, array $existing): array {
+		$message = (string)($existing['message'] ?? '');
+		$present['messages'][$message] = (($present['messages'][$message] ?? 0) + 1);
+		if (is_string($existing['externalId'] ?? null) === true) {
+			$present['ids'][$existing['externalId']] = true;
+			return $present;
+		}
+
+		$present['unlinked'][(int) ($existing['id'] ?? 0)] = $message;
+
+		return $present;
+	}//end recorded()
 }//end class

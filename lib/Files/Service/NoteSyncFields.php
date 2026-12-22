@@ -65,13 +65,12 @@ final class NoteSyncFields {
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
 	 */
 	public function apply(IComment $comment, NoteDraft $draft): void {
+		(new NoteExternalId())->apply(comment: $comment, externalId: $draft->externalId());
 		$this->link(comment: $comment, source: $draft->source());
-		$metaData = $this->metaDataOf(comment: $comment);
-		if ($draft->authorName() !== null && trim($draft->authorName()) !== '') {
-			$metaData[self::AUTHOR_NAME] = trim($draft->authorName());
+		if (trim((string) $draft->authorName()) !== '') {
+			$comment->setMetaData([self::AUTHOR_NAME => trim((string) $draft->authorName())] + $this->metaDataOf(comment: $comment));
 		}
 
-		$comment->setMetaData($metaData);
 		if ($draft->createdAt() !== null) {
 			$comment->setCreationDateTime(DateTime::createFromImmutable($draft->createdAt()));
 		}

@@ -60,7 +60,8 @@ final class ObjectNoteRequest {
 	 * @param array  $json  The item's JSON.
 	 * @param string $index The item's position, for the message.
 	 *
-	 * @return array{uuid: string, message: string, externalId: ?string, visibility: ?string, audienceGroups: array<int, string>, source: ?NoteSource, createdAt: ?DateTimeImmutable, authorName: ?string} The note.
+	 * @return array<string, mixed> `uuid`, `message`, `externalId`, `visibility`, `audienceGroups`, `source`
+	 *                              (a NoteSource or null), `createdAt` (a DateTimeImmutable or null) and `authorName`.
 	 *
 	 * @throws RuntimeException When the item names no object, the text renders empty or the time does not parse.
 	 *
