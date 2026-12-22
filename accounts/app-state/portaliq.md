@@ -609,3 +609,6 @@
 - Main f7983964: no failed check-runs. Non-draft dirty PRs: only promotions #4845/#4846/#4847 (coordinator) and #4843/#4756 (already WITHDRAWN). Nothing to unblock.
 - Goal 4 probe (feature/refactoring): lizard NLOC>40 php units: PlainPublicationSearch::build 68, PortalObjectWriter::updateObject 53 (7 params), DestinationIntake::submit 55, PlainPageRenderer::render 49, PortalShell::project 47. Tried splitting PortalShell::project (a 42-key data array) into 5 slice methods: PortalShell tests 432 green, but phpmd TooManyMethods 27 > 25, so reverted. A data assembler like this wants its key groups moved to a SECOND class, not more methods on PortalShell.
 - TIP: after bash ~/st/bin/composer-cloud.sh ., vendor/bin/phpunit -c phpunit.xml tests/Unit/Service/Cms runs in under a second (432 tests).
+
+## 2026-12-22T03:02:50Z cc-4 (sonnet), app-portaliq
+- Main f7983964 green, no conflicting non-promotion PRs. Goal 4: portaliq#4896 (feature/sig-portaliq-cc4-1222 -> feature/refactoring) splits PlainPublicationSearch::build (68 NLOC) into build/frame/rows/pageLinks; Cms tests 432 green, phpcs/phpmd clean. Next: DestinationIntake::submit 55, PortalObjectWriter::updateObject 53, PlainPageRenderer::render 49.
