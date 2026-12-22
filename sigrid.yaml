@@ -3730,6 +3730,7 @@ components:
       - ".*/lib/Search/Service/ViewSeeding[.]php"
       - ".*/lib/Search/Service/ViewService[.]php"
       - ".*/lib/Search/Service/Aggregation/AggregateChartData[.]php"
+      - ".*/lib/Search/Service/Aggregation/AggregateHaving[.]php"
       - ".*/lib/Search/Service/Aggregation/AggregateReportEnvelope[.]php"
       - ".*/lib/Search/Service/Aggregation/AggregateReportPeriods[.]php"
       - ".*/lib/Search/Service/Aggregation/AggregationAnnotationValidator[.]php"

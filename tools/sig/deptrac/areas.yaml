@@ -7416,6 +7416,8 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/Aggregation/AggregateChartData[.]php$'
         - type: directory
+          value: 'lib/Search/Service/Aggregation/AggregateHaving[.]php$'
+        - type: directory
           value: 'lib/Search/Service/Aggregation/AggregateReportEnvelope[.]php$'
         - type: directory
           value: 'lib/Search/Service/Aggregation/AggregateReportPeriods[.]php$'
