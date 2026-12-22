@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\MergeInstruction;
 use OCA\OpenRegister\Service\Merge\MergeFieldDecisions;
+use OCA\OpenRegister\Service\Merge\MergeGoldenRecord;
 use OCA\OpenRegister\Service\Merge\MergeReadabilityGuard;
 use OCA\OpenRegister\Service\Merge\MergeRefusalAudit;
 use OCA\OpenRegister\Service\Merge\MergeReversalWindow;
@@ -124,6 +125,9 @@ final class MergeServiceHelpersTest extends TestCase {
 			$guard  = (new ReflectionProperty(MergeService::class, 'readability'))->getValue($this->service);
 			$target = (new ReflectionProperty(MergeReadabilityGuard::class, 'unreadable'))->getValue($guard);
 			$class  = MergeUnreadableProperties::class;
+		} elseif ($method === 'loadTrustRows') {
+			$target = (new ReflectionProperty(MergeService::class, 'golden'))->getValue($this->service);
+			$class  = MergeGoldenRecord::class;
 		} elseif (in_array($method, ['fieldChoices', 'isOfferable'], true) === true) {
 			$target = (new ReflectionProperty(MergeService::class, 'decisions'))->getValue($this->service);
 			$class  = MergeFieldDecisions::class;
