@@ -120,3 +120,5 @@
 2026-12-22T10:55:53Z cc-7 end jira-data-completeness-1220 #16492 modularity+version fixed, unit splits left
 - 2026-12-22T10:55:53Z cc-7 run-end 33m reason:goal-done-next-app-taken (second lane advanced; run time used) lanes:or-schema-sources-l8,jira-data-completeness-1220
 2026-12-22T11:22:00Z cc-7 start
+2026-12-22T11:58:55Z cc-7 end or-phpmd-coupling CouplingBetweenObjects: OrganisationObjectSourceProvider 15->12 openregister#16701 (draft)
+- 2026-12-22T11:58:55Z cc-7 run-end 72m reason:goal-done lanes:iafc-ncvue-release(recheck,waiting),or-phpmd-coupling
