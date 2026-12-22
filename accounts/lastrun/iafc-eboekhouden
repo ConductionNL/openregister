@@ -1,1 +1,1 @@
-2026-12-22T04:54:53Z cc-7 integriq#5018 guard DRAFT (coordinator reads code, then READY); branch feature/eboekhouden-shillinq-package: design + read-only source; next: tasks.md 1b + 2 (generic pull listener, session-login through the engine)
+2026-12-22T05:56:34Z cc-7 branch feature/eboekhouden-shillinq-package 9fa2d0f9: task 2 session-login auth (REQ-SLG-001, guard-judged login) + 1b generic pull (REQ-ASP-001, runs source configuration.pullFlow); check:strict green locally; next: tasks 4-5 mappings + flows (answer at token.answer), then PR after #5018
