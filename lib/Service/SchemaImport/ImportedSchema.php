@@ -123,11 +123,12 @@ final class ImportedSchema implements ImportedSchemaInterface {
 
 		$configuration['importSource'] = $this->importSource;
 
+		$source = array_filter(['source' => (new ProvenanceBlock())->sourceUrl(importSource: $this->importSource)]);
 		return [
 			'title' => $this->title,
 			'description' => $this->description,
 			'properties' => $this->properties,
 			'configuration' => $configuration,
-		];
+		] + $source;
 	}//end toSchemaArray()
 }//end class
