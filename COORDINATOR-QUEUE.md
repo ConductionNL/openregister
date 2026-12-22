@@ -31177,3 +31177,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-22T14:45:36Z or-phpmd-coupling (pool jc-8) READY openregister#16732 (opened non-draft; listed for the round)
 - 2026-12-22T14:42:03Z launchpad-budget-red-1219 (pool jc-8) READY launchpad#4612 (CSS + unit test: banner skyline as mask, so it is no LCP candidate). Proof dispatch 51069152791 complete: ADR-124 Workspace budget PASS (main RED 1396 vs 1174), workspace-first-paint 302 vs 300 (main 412, content = first paint). Every red also red on main 50892261845, except clock-weather-widgets:1033, which is from #4609 (already on main af85e609, see the NOTE above).
 - 2026-12-22T14:47:27Z iafc-readonly-schema-guard (pool cb-7) READY integriq#5052
+- 2026-12-22T14:50:48Z launchpad-budget-red-1219 (pool jc-8) NOTE launchpad#4612 MERGED. Next: a main dispatch to confirm the Workspace budget on main (the coordinator dispatches main runs).
