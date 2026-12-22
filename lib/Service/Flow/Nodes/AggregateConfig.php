@@ -129,17 +129,44 @@ final class AggregateConfig {
 	 * @throws UnexpectedValueException When the reducer is malformed.
 	 */
 	private function validateReducer(string $name, mixed $reducer): void {
-		$op = '';
-		if (is_array($reducer) === true) {
-			$op = (string)($reducer['op'] ?? '');
-		}
-
+		$op = self::opOf(reducer: $reducer);
 		if (in_array($op, AggregateReducers::OPS, true) === false) {
 			throw new UnexpectedValueException(
 				$this->l10n->t('Reducer "%1$s" needs an "op": one of %2$s.', [$name, implode(', ', AggregateReducers::OPS)])
 			);
 		}
 
+		$this->validateRequiredKeys(name: $name, reducer: (array)$reducer);
+		$this->validateGapDays(name: $name, reducer: (array)$reducer);
+	}//end validateReducer()
+
+	/**
+	 * The op a reducer declares, or '' when it is not an object or declares none.
+	 *
+	 * @param mixed $reducer The reducer definition.
+	 *
+	 * @return string The op.
+	 */
+	private static function opOf(mixed $reducer): string {
+		if (is_array($reducer) === false) {
+			return '';
+		}
+
+		return (string)($reducer['op'] ?? '');
+	}//end opOf()
+
+	/**
+	 * Reject a reducer that lacks a field its op needs: a path, or a date field for ranges.
+	 *
+	 * @param string               $name    The reducer's name, for the message.
+	 * @param array<string, mixed> $reducer The reducer definition, with a known op.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When a needed field is missing or empty.
+	 */
+	private function validateRequiredKeys(string $name, array $reducer): void {
+		$op    = (string)$reducer['op'];
 		$needs = match ($op) {
 			'count', 'collect' => [],
 			'ranges' => ['dateField'],
@@ -150,10 +177,22 @@ final class AggregateConfig {
 				throw new UnexpectedValueException($this->l10n->t('Reducer "%1$s" (%2$s) needs "%3$s".', [$name, $op, $key]));
 			}
 		}
+	}//end validateRequiredKeys()
 
+	/**
+	 * Reject a ranges reducer whose gap is not a whole number of days, 0 or more.
+	 *
+	 * @param string               $name    The reducer's name, for the message.
+	 * @param array<string, mixed> $reducer The reducer definition, with a known op.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the gap is not a whole number of days.
+	 */
+	private function validateGapDays(string $name, array $reducer): void {
 		$gapDays = ($reducer['gapDays'] ?? 0);
-		if ($op === 'ranges' && (is_int($gapDays) === false || $gapDays < 0)) {
+		if ($reducer['op'] === 'ranges' && (is_int($gapDays) === false || $gapDays < 0)) {
 			throw new UnexpectedValueException($this->l10n->t('Reducer "%s": "gapDays" is a whole number of days, 0 or more.', [$name]));
 		}
-	}//end validateReducer()
+	}//end validateGapDays()
 }//end class
