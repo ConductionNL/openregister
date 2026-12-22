@@ -615,3 +615,7 @@
 - n-z scenarios without an @e2e line on feature/test-coverage: 595 -> 588 (count of '@e2e' only; 'e2e: tests/e2e/...' lines counted as uncovered by that script).
 - Not linkable as-is: webhook-signing 'retry signed with a fresh timestamp' (no test asserts t = retry time), 'secret shown exactly once', 'export never leaks signing secrets' (no end-to-end unit assertion). outbound-call-log uncovered: dead-letter, edit versions, investigate a partner for a day, failed delivery replay, pages keep working, admin adds a field.
 - TRAP: a full tests/Unit on feature/test-coverage with ../openregister (main) present gives 221 errors in mapping-engine/package tests (engine drift vs the older base); not caused by spec changes.
+
+## 2026-12-22T16:37:50Z jc-1 (sonnet) app-integriq
+- Goal 4: integriq#5060 (feature/sig-units-integriq-jc1b-1222 -> feature/refactoring, non-draft): SOAPService::callSoapSource (decodeInhoud, normaliseResult), SourceCallNode::decodeBody (bodyBytes). SOAP + SourceCall tests green, mutants caught.
+- Left: SynchronizationService units, CCN 9 group. Setup took ~25 min again (composer-local --prefer-source); /home/user/integriq has vendor if the sandbox is reused.

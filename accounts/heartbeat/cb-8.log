@@ -88,3 +88,4 @@
 2026-12-22T15:14:03Z cb-8 end or-schema-sources-l1 probe+browse+preview routes pushed 6566fcd1
 - 2026-12-22T15:14:03Z cb-8 run-end 47m reason:other: time used (one lane, composer install took 25 of the minutes) lanes:or-schema-sources-l1
 - 2026-12-22T15:35:22Z cb-8 run-end 10m(sandbox clock) reason:context-full (four repos in one context: coordinator pass, openregister #16572 refresh + #16743, nextcloud-vue #3648, hydra #850; next free lanes need a fresh composer/stack setup) lanes:coordinator,launchpad-budget-red-1219,app-openregister
+2026-12-22T16:26:57Z cb-8 start
