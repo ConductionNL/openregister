@@ -226,4 +226,35 @@ class MagicMapperSplitUnitsBatchTwoTest extends TestCase {
 		$this->assertSame(2, $this->call($this->mapper(['liveRowOnlyWrites' => []]), 'executeLiveGuardedUpdate', [$qb, 'u1']));
 	}//end testExecuteLiveGuardedUpdateIsUnrestrictedWithoutARecord()
 
+	/**
+	 * A readable table is added to the pairs and its register and schema are kept once.
+	 *
+	 * @return void
+	 */
+	public function testWithReadableTableKeepsEachRegisterAndSchemaOnce(): void {
+		$mapper = $this->mapper([]);
+		$table  = ['registerJson' => 'R', 'schemaJson' => 'S', 'register' => 'reg', 'schema' => 'sch'];
+		$found  = ['pairs' => [], 'registers' => [], 'schemas' => []];
+
+		$found = $this->call($mapper, 'withReadableTable', [$found, ['registerId' => 1, 'schemaId' => 2], $table]);
+		$found = $this->call($mapper, 'withReadableTable', [$found, ['registerId' => 1, 'schemaId' => 3], ['registerJson' => 'R2', 'schemaJson' => 'S3', 'register' => 'reg', 'schema' => 'sch3']]);
+
+		$this->assertSame([1 => 'R'], $found['registers']);
+		$this->assertSame([2 => 'S', 3 => 'S3'], $found['schemas']);
+		$this->assertCount(2, $found['pairs']);
+	}//end testWithReadableTableKeepsEachRegisterAndSchemaOnce()
+
+	/**
+	 * Identifier lists accept a scalar or an array, drop non-numeric values and de-duplicate.
+	 *
+	 * @return void
+	 */
+	public function testIdentifierListNormalisesScalarsAndArrays(): void {
+		$mapper = $this->mapper([]);
+
+		$this->assertSame([], $this->call($mapper, 'identifierList', [null]));
+		$this->assertSame([5], $this->call($mapper, 'identifierList', ['5']));
+		$this->assertSame([1, 2], $this->call($mapper, 'identifierList', [[1, '2', 'x', 1]]));
+	}//end testIdentifierListNormalisesScalarsAndArrays()
+
 }//end class

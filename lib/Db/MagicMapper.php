@@ -9371,23 +9371,34 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	private function scopeDeletedScanToCaller(IQueryBuilder $qb, DeletedScanTable $scan): bool {
-		$table         = $scan->table;
-		$_rbac         = $scan->rbac();
-		$_multitenancy = $scan->multitenancy();
-		if ($_rbac === false && (new OrganisationContext())->multitenancy(requested: $_multitenancy) === false) {
+		if ($scan->rbac() === false && (new OrganisationContext())->multitenancy(requested: $scan->multitenancy()) === false) {
 			return true;
 		}
-		$schema = $this->scanSchemaOrNull(table: $table);
+
+		$schema = $this->scanSchemaOrNull(table: $scan->table);
 		if ($schema === null) {
 			return false;
 		}
 
-		$run     = new TableFilterRun(qb: $qb, query: [], table: $this->deletedScanReadTable(schema: $schema, table: $table));
-		$posture = new ReadPosture(rbac: $_rbac, multitenancy: $_multitenancy, multitenancyExplicit: false);
-		$this->searchHandler->applyAccessControlToQuery(run: $run, posture: $posture);
+		$this->applyDeletedScanAccess(qb: $qb, scan: $scan, schema: $schema);
 
 		return true;
 	}//end scopeDeletedScanToCaller()
+
+	/**
+	 * Apply the caller's RBAC and tenancy filters to a deleted-objects scan query.
+	 *
+	 * @param IQueryBuilder    $qb     The scan query.
+	 * @param DeletedScanTable $scan   The scanned table.
+	 * @param Schema           $schema The table's schema.
+	 *
+	 * @return void
+	 */
+	private function applyDeletedScanAccess(IQueryBuilder $qb, DeletedScanTable $scan, Schema $schema): void {
+		$run     = new TableFilterRun(qb: $qb, query: [], table: $this->deletedScanReadTable(schema: $schema, table: $scan->table));
+		$posture = new ReadPosture(rbac: $scan->rbac(), multitenancy: $scan->multitenancy(), multitenancyExplicit: false);
+		$this->searchHandler->applyAccessControlToQuery(run: $run, posture: $posture);
+	}//end applyDeletedScanAccess()
 
 	/**
 	 * Resolves a scanned table's schema without access checks.
@@ -16008,13 +16019,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return [];
 		}
 
-		$candidates = [$value];
-		if (is_array($value) === true) {
-			$candidates = $value;
-		}
-
 		$ids = [];
-		foreach ($candidates as $candidate) {
+		foreach ($this->valuesOf(value: $value) as $candidate) {
 			if ($this->isNumericIdentifier(value: $candidate) === true) {
 				$ids[(int)$candidate] = true;
 			}
@@ -16022,6 +16028,21 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return array_keys($ids);
 	}//end identifierList()
+
+	/**
+	 * A value as a list of candidates: an array stays as it is, anything else becomes a one-item list.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return array The candidates.
+	 */
+	private function valuesOf(mixed $value): array {
+		if (is_array($value) === true) {
+			return $value;
+		}
+
+		return [$value];
+	}//end valuesOf()
 
 	/**
 	 * Whether a value is a numeric id: an int, or a string of digits only.
@@ -17836,13 +17857,28 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				continue;
 			}
 
-			$found['registers'][$idPair['registerId']] ??= $table['registerJson'];
-			$found['schemas'][$idPair['schemaId']]     ??= $table['schemaJson'];
-			$found['pairs'][] = ['register' => $table['register'], 'schema' => $table['schema']];
+			$found = $this->withReadableTable(found: $found, idPair: $idPair, table: $table);
 		}
 
 		return $found;
 	}//end globallyReadableTables()
+
+	/**
+	 * Add one readable table to the globally readable set.
+	 *
+	 * @param array                 $found  The set so far.
+	 * @param array<string,mixed>   $idPair The register and schema ids of the table.
+	 * @param array<string,mixed>   $table  The loaded table.
+	 *
+	 * @return array The set with the table added.
+	 */
+	private function withReadableTable(array $found, array $idPair, array $table): array {
+		$found['registers'][$idPair['registerId']] ??= $table['registerJson'];
+		$found['schemas'][$idPair['schemaId']]     ??= $table['schemaJson'];
+		$found['pairs'][] = ['register' => $table['register'], 'schema' => $table['schema']];
+
+		return $found;
+	}//end withReadableTable()
 
 	/**
 	 * Load every register and schema of the id pairs in one query each.
