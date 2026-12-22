@@ -32,3 +32,4 @@
 2026-12-22T12:30:13Z ag-7 end iafc-run-log-size task 8 openregister#16707
 2026-12-22T12:32:57Z ag-7 refreshed waits: integriq-github-app-connection-1220 (5.1 open), iafc-wp18-flow-screens (nc-vue#3643 open)
 - 2026-12-22T12:32:57Z ag-7 run-end 36m reason:other: the free lanes left are openregister build items that need a vendor tree (composer from source did not finish in 10 min this run) and could not land in the 9 minutes remaining; two priority-0 waits refreshed lanes:iafc-merge-train,iafc-run-log-size(openregister#16707),integriq-github-app-connection-1220(wait),iafc-wp18-flow-screens(wait)
+2026-12-22T14:03:37Z ag-7 start
