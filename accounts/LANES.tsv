@@ -504,7 +504,7 @@ launchpad-conduction-dashboards-split-1220	1	app-lanes/prompts/launchpad-conduct
 case-publish-to-github-1220	1	app-lanes/prompts/case-publish-to-github-1220.md	LANE=case-publish-to-github-1220 REPO=integriq	opus
 jira-strippenkaart-shillinq-1220	1	app-lanes/prompts/jira-strippenkaart-shillinq-1220.md	LANE=jira-strippenkaart-shillinq-1220 REPO=jira-migration	opus
 thematiq-new-menu-1220	1	app-lanes/prompts/thematiq-new-menu-1220.md	LANE=thematiq-new-menu-1220 REPO=thematiq	opus
-env-portal-match-1220	1	app-lanes/prompts/env-portal-match-1220.md	LANE=env-portal-match-1220	opus
+# # done 22 Dec (sign-in live on cloud, beta.28) env-portal-match-1220	1	app-lanes/prompts/env-portal-match-1220.md	LANE=env-portal-match-1220	opus
 integriq-jira-tempo-sync-1220	1	app-lanes/prompts/integriq-jira-tempo-sync-1220.md	LANE=integriq-jira-tempo-sync-1220 REPO=integriq	opus
 keepiq-passwork-import-fixes-1220	1	app-lanes/prompts/keepiq-passwork-import-fixes-1220.md	LANE=keepiq-passwork-import-fixes-1220 REPO=keepiq	opus
 widget-polish-1220	1	app-lanes/prompts/widget-polish-1220.md	LANE=widget-polish-1220 REPO=nextcloud-vue	opus
@@ -555,7 +555,7 @@ composer-advisories-1221	1	app-lanes/prompts/composer-advisories-1221.md	LANE=co
 vandaag-cloud-polish-1221	1	app-lanes/prompts/vandaag-cloud-polish-1221.md	LANE=vandaag-cloud-polish-1221	any
 gate67-contracts-sync-1221	1	app-lanes/prompts/gate67-contracts-sync-1221.md	LANE=gate67-contracts-sync-1221 REPO=.github	any
 stat-secondary-a11y-text-1221	1	app-lanes/prompts/stat-secondary-a11y-text-1221.md	LANE=stat-secondary-a11y-text-1221	any
-portal-signin-1221	1	app-lanes/prompts/portal-signin-1221.md	LANE=portal-signin-1221	opus
+# # done 22 Dec (sign-in live on cloud, beta.28) portal-signin-1221	1	app-lanes/prompts/portal-signin-1221.md	LANE=portal-signin-1221	opus
 # withdrawn 21 Dec (Ruben: no cutover; Jira and Tempo run in sync in January, then are switched off): jira-cutover-runbook-1221	1	app-lanes/prompts/jira-cutover-runbook-1221.md	LANE=jira-cutover-runbook-1221	opus
 dependabot-majors-1221	3	app-lanes/prompts/dependabot-majors-1221.md	LANE=dependabot-majors-1221	any
 launchpad-phpunit-attributes-1221	20	app-lanes/prompts/launchpad-phpunit-attributes-1221.md	LANE=launchpad-phpunit-attributes-1221 REPO=launchpad	any
@@ -571,10 +571,22 @@ iafc-wp18-flow-screens	1	app-lanes/prompts/iafc-wp18-flow-screens.md	LANE=iafc-w
 iafc-or-hygiene	1	app-lanes/prompts/iafc-or-hygiene.md	LANE=iafc-or-hygiene	opus
 stat-region-name-1221	1	app-lanes/prompts/stat-region-name-1221.md	LANE=stat-region-name-1221	any
 iafc-run-log-size	0	app-lanes/prompts/iafc-run-log-size.md	LANE=iafc-run-log-size	opus
-portal-signin-logo-1221	1	app-lanes/prompts/portal-signin-logo-1221.md	LANE=portal-signin-logo-1221	opus
+# # done 22 Dec (sign-in live on cloud, beta.28) portal-signin-logo-1221	1	app-lanes/prompts/portal-signin-logo-1221.md	LANE=portal-signin-logo-1221	opus
 iafc-eboekhouden	1	app-lanes/prompts/iafc-eboekhouden.md	LANE=iafc-eboekhouden	opus
 iafc-synced-notes	0	app-lanes/prompts/iafc-synced-notes.md	LANE=iafc-synced-notes	opus
 dossiq-autoclose-memory	1	app-lanes/prompts/dossiq-autoclose-memory.md	LANE=dossiq-autoclose-memory	opus
 iafc-iq-main-green	0	app-lanes/prompts/iafc-iq-main-green.md	LANE=iafc-iq-main-green	opus
 iafc-or-main-green	0	app-lanes/prompts/iafc-or-main-green.md	LANE=iafc-or-main-green	opus
 launchpad-flaky-specs-1222	1	app-lanes/prompts/launchpad-flaky-specs-1222.md	LANE=launchpad-flaky-specs-1222	any
+iafc-wp1a-followups	0	app-lanes/prompts/iafc-wp1a-followups.md	LANE=iafc-wp1a-followups	opus
+iafc-overlay	1	app-lanes/prompts/iafc-overlay.md	LANE=iafc-overlay	opus
+iafc-ncvue-release	1	app-lanes/prompts/iafc-ncvue-release.md	LANE=iafc-ncvue-release	opus
+or-schema-sources-l1	20	app-lanes/prompts/or-schema-sources-l1.md	LANE=or-schema-sources-l1	opus
+or-schema-sources-l2	20	app-lanes/prompts/or-schema-sources-l2.md	LANE=or-schema-sources-l2	opus
+or-schema-sources-l3	20	app-lanes/prompts/or-schema-sources-l3.md	LANE=or-schema-sources-l3	opus
+or-schema-sources-l4	20	app-lanes/prompts/or-schema-sources-l4.md	LANE=or-schema-sources-l4	opus
+or-schema-sources-l5	20	app-lanes/prompts/or-schema-sources-l5.md	LANE=or-schema-sources-l5	opus
+or-schema-sources-l6	20	app-lanes/prompts/or-schema-sources-l6.md	LANE=or-schema-sources-l6	opus
+or-schema-sources-l7	20	app-lanes/prompts/or-schema-sources-l7.md	LANE=or-schema-sources-l7	opus
+or-schema-sources-l9	20	app-lanes/prompts/or-schema-sources-l9.md	LANE=or-schema-sources-l9	opus
+or-schema-sources-l8	10	app-lanes/prompts/or-schema-sources-l8.md	LANE=or-schema-sources-l8	opus
