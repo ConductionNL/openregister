@@ -2018,3 +2018,5 @@
 2026-12-22T03:56:21Z cb-8 end iafc-synced-notes #16643 task 8 + 4b pushed
 2026-12-22T04:26:05Z cb-8 start
 2026-12-22T04:50:35Z cb-3 start
+2026-12-22T04:58:20Z cb-8 end iafc-wp18-flow-screens nc-vue#3641 ready; openregister#16650, integriq#5019 drafts wait on the nc-vue release
+- 2026-12-22T04:58:20Z cb-8 run-end 33m reason:other: lane moved to three PRs; what is left needs a browser (steps 8, 12) or a security-sized slot (step 9 webhook panel), not a 10-minute tail lanes:iafc-wp18-flow-screens
