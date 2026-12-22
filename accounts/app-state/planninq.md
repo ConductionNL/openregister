@@ -206,3 +206,6 @@ Not started.
 - Main f19c0830 ok (dependabot + backport only). planninq#1720 (feature/sig-units-planninq-cc6-1222 -> feature/refactoring, non-draft): syncLiveSubscription split in TaskDetail.vue, ProjectList.vue and mixins/boardLiveUpdates.js; two new vitest specs (taskDetailLive, projectListLive). vitest 3850 OK.
 - Left units (lizard): TimetableController::sessions (8 params, query-bound), RiskEditDialog data (32 NLOC, data only), WorkItemKeyService::reserve (31), TimetableScenarioImporter::weekOf (30), NotificationSwitchService::setAssigned, DependencyService::assertProjectMember, ApiPathAliases::withVersionedAliases, FlowController::forPortfolio, durationParser parseDuration (CCN 10), taskEditing editPatch (CCN 12), finance portfolioFinance (CCN 11).
 - TRAP: do not run prettier --write on planninq files; the repo is linted by eslint stylistic (prettier reformats the whole file). Use eslint --fix.
+
+## 2026-12-22T12:03:58Z cb-3 (sonnet) app-planninq goal 4
+- Main f19c0830 ok. PR feature/sig-units-planninq-cb3-1222 -> feature/refactoring: WorkItemKeyService::reserve split (counterStart, storeCounter); unit tests green. Remaining units as listed by cc-6.
