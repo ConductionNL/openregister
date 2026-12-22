@@ -3613,6 +3613,7 @@ components:
       - ".*/lib/Service/File/ObjectFileFinder[.]php"
       - ".*/lib/Service/File/ObjectFileLookup[.]php"
       - ".*/lib/Service/File/ObjectFilesArchive[.]php"
+      - ".*/lib/Service/File/ObjectFilesZip[.]php"
       - ".*/lib/Service/File/OcrWordLocator[.]php"
       - ".*/lib/Service/File/OfficeMediaBurner[.]php"
       - ".*/lib/Service/File/PdfImageBurner[.]php"
