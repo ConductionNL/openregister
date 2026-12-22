@@ -99,11 +99,12 @@ final class WebhookTestDelivery {
 	 * @return JSONResponse The 500 response.
 	 */
 	public function failed(int $id, GuzzleException $e): JSONResponse {
-		return $this->failures->loggedFailure(
-			logMessage: '[WebhooksController] Error testing webhook: ' . $e->getMessage(),
-			context: ['id' => $id, 'trace' => $e->getTraceAsString()],
-			data: ['success' => false, 'message' => 'Test webhook delivery failed: ' . $e->getMessage()]
+		$this->failures->logged(
+			message: '[WebhooksController] Error testing webhook: ' . $e->getMessage(),
+			context: ['id' => $id, 'trace' => $e->getTraceAsString()]
 		);
+
+		return $this->failures->answered(data: ['success' => false, 'message' => 'Test webhook delivery failed: ' . $e->getMessage()]);
 	}//end failed()
 
 	/**

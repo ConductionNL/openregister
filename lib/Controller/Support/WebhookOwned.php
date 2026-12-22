@@ -74,6 +74,8 @@ final class WebhookOwned {
 	/**
 	 * The page of the caller's own webhooks the request asks for.
 	 *
+	 * @param array<string, mixed> $params The request's query parameters.
+	 *
 	 * @return array{results: list<mixed>, total: int} The page and the number owned.
 	 */
 	public function ownedPage(array $params): array {

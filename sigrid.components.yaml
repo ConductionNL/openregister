@@ -3253,6 +3253,7 @@ components:
       - ".*/lib/Controller/Support/TimeCaptureEndpoint[.]php"
       - ".*/lib/Controller/Support/TimeTrackerLinksControllerServices[.]php"
       - ".*/lib/Controller/Support/WebhookAccess[.]php"
+      - ".*/lib/Controller/Support/WebhookActionRef[.]php"
       - ".*/lib/Controller/Support/WebhookDesks[.]php"
       - ".*/lib/Controller/Support/WebhookFailedDelivery[.]php"
       - ".*/lib/Controller/Support/WebhookFailures[.]php"

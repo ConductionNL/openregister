@@ -64,37 +64,44 @@ final class WebhookFailures {
 	}//end __construct()
 
 	/**
-	 * Log a failed webhook action as an error and answer 500.
+	 * Log an error line with the file and line it came from.
 	 *
-	 * @param string               $logMessage The error line to log.
-	 * @param array<string, mixed> $context    The log context after the file and line.
-	 * @param array<string, mixed> $data       The 500 response body.
+	 * @param string               $message The log message.
+	 * @param array<string, mixed> $context What to log with it.
 	 *
-	 * @return JSONResponse The 500 response.
+	 * @return void
 	 */
-	public function loggedFailure(string $logMessage, array $context, array $data): JSONResponse {
-		$this->logger->error(message: $logMessage, context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context));
-
-		return new JSONResponse(data: $data, statusCode: 500);
-	}//end loggedFailure()
+	public function logged(string $message, array $context): void {
+		$this->logger->error(message: $message, context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context));
+	}//end logged()
 
 	/**
-	 * Log a failed action on one webhook as an error and answer 500, worded per action.
+	 * The 500 answer of a failed route.
 	 *
-	 * @param string     $action The action, a key of FAILURES.
-	 * @param int        $id     The webhook id.
-	 * @param \Exception $e      What went wrong.
+	 * @param array<string, mixed> $data The response body.
 	 *
-	 * @return JSONResponse The 500 response.
+	 * @return JSONResponse
 	 */
-	public function failedOn(string $action, int $id, \Exception $e): JSONResponse {
-		[$logLine, $error] = self::FAILURES[$action];
+	public function answered(array $data): JSONResponse {
+		return new JSONResponse(data: $data, statusCode: 500);
+	}//end answered()
 
-		return $this->loggedFailure(
-			logMessage: '[WebhooksController] ' . $logLine . ': ' . $e->getMessage(),
-			context: ['id' => $id, 'trace' => $e->getTraceAsString()],
-			data: ['error' => $error]
+	/**
+	 * Log a failed action on one webhook and answer it.
+	 *
+	 * @param WebhookActionRef $ref The route and the webhook.
+	 * @param \Exception       $e   What went wrong.
+	 *
+	 * @return JSONResponse A 500 naming the action that failed.
+	 */
+	public function failedOn(WebhookActionRef $ref, \Exception $e): JSONResponse {
+		[$logLine, $error] = self::FAILURES[$ref->action];
+		$this->logged(
+			message: '[WebhooksController] ' . $logLine . ': ' . $e->getMessage(),
+			context: ['id' => $ref->id, 'trace' => $e->getTraceAsString()]
 		);
+
+		return $this->answered(data: ['error' => $error]);
 	}//end failedOn()
 
 	/**
@@ -108,11 +115,9 @@ final class WebhookFailures {
 	public function listingFailed(string $action, \Exception $e): JSONResponse {
 		[$logLine, $error] = self::FAILURES[$action];
 
-		return $this->loggedFailure(
-			logMessage: '[WebhooksController] ' . $logLine . ': ' . $e->getMessage(),
-			context: ['trace' => $e->getTraceAsString()],
-			data: ['error' => $error]
-		);
+		$this->logged(message: '[WebhooksController] ' . $logLine . ': ' . $e->getMessage(), context: ['trace' => $e->getTraceAsString()]);
+
+		return $this->answered(data: ['error' => $error]);
 	}//end listingFailed()
 
 	/**

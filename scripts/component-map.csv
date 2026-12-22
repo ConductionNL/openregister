@@ -5161,6 +5161,7 @@ Files/Controller/Support/ChunkedUploadControllerServices.php,,Files,,,,,Files
 Files/Controller/Support/ChunkedUploadIoServices.php,,Files,,,,,Files
 Files/Controller/Support/RawRequestBody.php,,Files,,,,,Files
 Controller/Support/WebhookOwnership.php,,Controller,,,,,Integrations
+Controller/Support/WebhookActionRef.php,,Controller,,,,,Integrations
 Controller/Support/WebhookAccess.php,,Controller,,,,,Integrations
 Controller/Support/WebhookDesks.php,,Controller,,,,,Integrations
 Controller/Support/WebhookFailedDelivery.php,,Controller,,,,,Integrations

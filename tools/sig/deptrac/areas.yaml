@@ -6486,6 +6486,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/WebhookAccess[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/WebhookActionRef[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/WebhookDesks[.]php$'
         - type: directory
           value: 'lib/Controller/Support/WebhookFailedDelivery[.]php$'

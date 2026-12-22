@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Controller;
 use GuzzleHttp\Exception\GuzzleException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\RequestListPage;
+use OCA\OpenRegister\Controller\Support\WebhookActionRef;
 use OCA\OpenRegister\Controller\Support\WebhookDesks;
 use OCA\OpenRegister\Controller\Support\WebhookRepliesTrait;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
@@ -537,7 +538,7 @@ class WebhooksController extends Controller {
 		} catch (DoesNotExistException $e) {
 			return self::webhookNotFound();
 		} catch (\Exception $e) {
-			return $this->desks->failures->failedOn(action: 'show', id: $id, e: $e);
+			return $this->desks->failures->failedOn(ref: new WebhookActionRef(action: 'show', id: $id), e: $e);
 		}
 	}//end show()
 
@@ -752,7 +753,7 @@ class WebhooksController extends Controller {
 		} catch (DoesNotExistException $e) {
 			return self::webhookNotFound();
 		} catch (\Exception $e) {
-			return $this->desks->failures->failedOn(action: 'destroy', id: $id, e: $e);
+			return $this->desks->failures->failedOn(ref: new WebhookActionRef(action: 'destroy', id: $id), e: $e);
 		}
 	}//end destroy()
 
@@ -891,16 +892,13 @@ class WebhooksController extends Controller {
 		}
 
 		try {
-			$logs = $this->desks->logViews->logsOf(
-				id: $id,
-				page: new ListQuery(limit: (int)($this->request->getParam('limit') ?? 50), offset: (int)($this->request->getParam('offset') ?? 0))
-			);
+			$logs = $this->desks->logViews->logsOf(id: $id, page: $this->requestedPage());
 
 			return new JSONResponse(data: ['results' => $logs, 'total' => count($logs)], statusCode: 200);
 		} catch (DoesNotExistException $e) {
 			return self::webhookNotFound();
 		} catch (\Exception $e) {
-			return $this->desks->failures->failedOn(action: 'logs', id: $id, e: $e);
+			return $this->desks->failures->failedOn(ref: new WebhookActionRef(action: 'logs', id: $id), e: $e);
 		}
 	}//end logs()
 
@@ -936,7 +934,7 @@ class WebhooksController extends Controller {
 		} catch (DoesNotExistException $e) {
 			return self::webhookNotFound();
 		} catch (\Exception $e) {
-			return $this->desks->failures->failedOn(action: 'logStats', id: $id, e: $e);
+			return $this->desks->failures->failedOn(ref: new WebhookActionRef(action: 'logStats', id: $id), e: $e);
 		}
 	}//end logStats()
 
@@ -971,6 +969,15 @@ class WebhooksController extends Controller {
 			return $this->logsFailed(e: $e);
 		}
 	}//end allLogs()
+
+	/**
+	 * The page of delivery logs the request asks for.
+	 *
+	 * @return ListQuery The limit (default 50) and offset (default 0).
+	 */
+	private function requestedPage(): ListQuery {
+		return new ListQuery(limit: (int)($this->request->getParam('limit') ?? 50), offset: (int)($this->request->getParam('offset') ?? 0));
+	}//end requestedPage()
 
 	/**
 	 * Read the webhook, page and outcome filters of a log listing.

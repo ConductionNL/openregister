@@ -122,11 +122,12 @@ final class WebhookRetries {
 	 * @return JSONResponse The 500 response.
 	 */
 	private function retryFailed(int $logId, \Exception $e): JSONResponse {
-		return $this->failures->loggedFailure(
-			logMessage: '[WebhooksController] Error retrying webhook: ' . $e->getMessage(),
-			context: ['log_id' => $logId, 'trace' => $e->getTraceAsString()],
-			data: ['error' => 'Failed to retry webhook']
+		$this->failures->logged(
+			message: '[WebhooksController] Error retrying webhook: ' . $e->getMessage(),
+			context: ['log_id' => $logId, 'trace' => $e->getTraceAsString()]
 		);
+
+		return $this->failures->answered(data: ['error' => 'Failed to retry webhook']);
 	}//end retryFailed()
 
 	/**

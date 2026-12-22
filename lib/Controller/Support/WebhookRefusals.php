@@ -163,11 +163,9 @@ final class WebhookRefusals {
 		} catch (DoesNotExistException $e) {
 			return self::webhookNotFound();
 		} catch (\Exception $e) {
-			return $this->failures->loggedFailure(
-				logMessage: '[WebhooksController] Error retrieving webhook: ' . $e->getMessage(),
-				context: ['id' => $id],
-				data: ['error' => 'Failed to retrieve webhook']
-			);
+			$this->failures->logged(message: '[WebhooksController] Error retrieving webhook: ' . $e->getMessage(), context: ['id' => $id]);
+
+			return $this->failures->answered(data: ['error' => 'Failed to retrieve webhook']);
 		}
 	}//end webhookOrRefusal()
 }//end class
