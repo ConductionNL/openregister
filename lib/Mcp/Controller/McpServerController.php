@@ -183,12 +183,7 @@ class McpServerController extends Controller {
 		$this->userSession = $services->platform->userSession;
 		$this->agentScope = $services->domain->agentScope;
 		$this->protectedResource = $services->platform->protectedResource;
-		$this->initializer = new McpInitializeHandler(
-			request: $request,
-			protocolService: $services->domain->protocolService,
-			agentScope: $services->domain->agentScope,
-			logger: $services->platform->logger
-		);
+		$this->initializer = new McpInitializeHandler(request: $request, services: $services);
 	}//end __construct()
 
 	/**

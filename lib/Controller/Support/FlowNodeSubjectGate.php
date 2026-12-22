@@ -72,23 +72,15 @@ final class FlowNodeSubjectGate {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface $objects Subject loader.
-	 * @param SchemaMapperInterface $schemas Schema lookup.
-	 * @param PermissionCheckInterface $permissions Object-RBAC evaluator.
-	 * @param IUserSession $userSession The calling user's session.
+	 * @param FlowNodeRunControllerServices $services The controller's services.
 	 *
 	 * @return void
 	 */
-	public function __construct(
-		ObjectOperationsInterface $objects,
-		SchemaMapperInterface $schemas,
-		PermissionCheckInterface $permissions,
-		IUserSession $userSession,
-	) {
-		$this->objects     = $objects;
-		$this->schemas     = $schemas;
-		$this->permissions = $permissions;
-		$this->userSession = $userSession;
+	public function __construct(FlowNodeRunControllerServices $services) {
+		$this->objects     = $services->execution->objects;
+		$this->schemas     = $services->mappers->schemas;
+		$this->permissions = $services->execution->permissions;
+		$this->userSession = $services->platform->userSession;
 
 	}//end __construct()
 

@@ -162,12 +162,7 @@ class FlowNodeRunController extends Controller {
 		FlowNodeRunControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->subjectGate = new FlowNodeSubjectGate(
-			objects: $services->execution->objects,
-			schemas: $services->mappers->schemas,
-			permissions: $services->execution->permissions,
-			userSession: $services->platform->userSession
-		);
+		$this->subjectGate = new FlowNodeSubjectGate(services: $services);
 		$this->flows = $services->graph->flows;
 		$this->publishedGraphs = $services->graph->publishedGraphs;
 		$this->subjects = $services->graph->subjects;

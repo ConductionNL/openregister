@@ -144,7 +144,7 @@ class RecordImportController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function import(string $register, string $schema): JSONResponse {
-		return $this->run(register: $register, schema: $schema, dryRun: false);
+		return $this->run(input: $this->importInput(register: $register, schema: $schema), dryRun: false);
 	}//end import()
 
 	/**
@@ -166,7 +166,7 @@ class RecordImportController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function dryRun(string $register, string $schema): JSONResponse {
-		return $this->run(register: $register, schema: $schema, dryRun: true);
+		return $this->run(input: $this->importInput(register: $register, schema: $schema), dryRun: true);
 	}//end dryRun()
 
 	/**
@@ -202,9 +202,8 @@ class RecordImportController extends Controller {
 	/**
 	 * Import, or dry-run, an uploaded file with the confirmed mapping.
 	 *
-	 * @param string $register The register id, uuid or slug.
-	 * @param string $schema   The schema id, uuid or slug.
-	 * @param bool   $dryRun   Whether nothing is written.
+	 * @param array|JSONResponse $input  The target, file and decisions from importInput(), or its error.
+	 * @param bool               $dryRun Whether nothing is written.
 	 *
 	 * @return JSONResponse The report, or the error.
 	 *
@@ -212,8 +211,7 @@ class RecordImportController extends Controller {
 	 *
 	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
-	private function run(string $register, string $schema, bool $dryRun): JSONResponse {
-		$input = $this->importInput(register: $register, schema: $schema);
+	private function run(array|JSONResponse $input, bool $dryRun): JSONResponse {
 		if ($input instanceof JSONResponse) {
 			return $input;
 		}

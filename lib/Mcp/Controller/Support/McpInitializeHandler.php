@@ -81,23 +81,16 @@ final class McpInitializeHandler {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest          $request         The request.
-	 * @param McpProtocolService $protocolService The protocol service.
-	 * @param McpAgentScope     $agentScope      The agent scope.
-	 * @param LoggerInterface   $logger          The logger.
+	 * @param IRequest                  $request  The request.
+	 * @param McpServerControllerServices $services The controller's services.
 	 *
 	 * @return void
 	 */
-	public function __construct(
-		IRequest $request,
-		McpProtocolService $protocolService,
-		McpAgentScope $agentScope,
-		LoggerInterface $logger,
-	) {
+	public function __construct(IRequest $request, McpServerControllerServices $services) {
 		$this->request         = $request;
-		$this->protocolService = $protocolService;
-		$this->agentScope      = $agentScope;
-		$this->logger          = $logger;
+		$this->protocolService = $services->domain->protocolService;
+		$this->agentScope      = $services->domain->agentScope;
+		$this->logger          = $services->platform->logger;
 
 	}//end __construct()
 
