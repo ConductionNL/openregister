@@ -29,7 +29,6 @@ use OCA\OpenRegister\Db\MigrationPack;
 use OCA\OpenRegister\Db\MigrationPackMapperInterface;
 use OCA\OpenRegister\Exception\BuiltinPackSlugLockedException;
 use OCA\OpenRegister\Exception\InvalidPackDefinitionException;
-use OCA\OpenRegister\Exception\PackChangedException;
 use OCA\OpenRegister\Exception\PackSlugExistsException;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCA\OpenRegister\Service\MigrationPack\MigrationPackImportResult;
@@ -250,7 +249,6 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 * @return MigrationPack
 	 *
 	 * @throws DoesNotExistException When no row matches.
-	 * @throws PackChangedException When the pack was saved at another time than `$expectedUpdatedAt`.
 	 * @throws BuiltinPackSlugLockedException When the definition renames a built-in pack.
 	 * @throws InvalidPackDefinitionException When the definition is structurally invalid.
 	 * @throws PackSlugExistsException When its slug collides with a different pack.
@@ -263,7 +261,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 		$this->validator->assertValid(definition: $definition);
 
 		$pack = $this->mapper->find(id: $id);
-		$this->assertUnchangedSince(pack: $pack, expectedUpdatedAt: $revision->expectedUpdatedAt);
+		$revision->assertUnchangedSince(pack: $pack);
 		$this->admitSlugChange(pack: $pack, slug: (string)$definition['id']);
 
 		$this->applyDefinition(pack: $pack, definition: $definition);
@@ -291,28 +289,6 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	public function update(int $id, array $definition): MigrationPack {
 		return $this->revise(id: $id, revision: new PackRevision(definition: $definition));
 	}//end update()
-
-	/**
-	 * Refuse an update when the pack was saved at another time than the caller read.
-	 *
-	 * @param MigrationPack $pack              The stored pack (found by the id the caller asked for).
-	 * @param int|null      $expectedUpdatedAt The `updatedAt` the caller read, as a Unix time, or null for no check.
-	 *
-	 * @return void
-	 *
-	 * @throws PackChangedException When the pack was saved at another time than `$expectedUpdatedAt`.
-	 *
-	 * @spec openspec/specs/migration-mapping-packs/spec.md#the-system-must-validate-migration-pack-definitions-structurally-before-storing-them
-	 */
-	private function assertUnchangedSince(MigrationPack $pack, ?int $expectedUpdatedAt): void {
-		if ($expectedUpdatedAt !== null
-			&& $pack->getUpdatedAt()?->getTimestamp() !== $expectedUpdatedAt
-		) {
-			throw new PackChangedException(
-				message: 'Migration pack ' . $pack->getId() . ' was saved after ' . date(DATE_ATOM, $expectedUpdatedAt)
-			);
-		}
-	}//end assertUnchangedSince()
 
 	/**
 	 * Check a pack may move to a new slug, and make it built-in when the slug is a deleted built-in's.
