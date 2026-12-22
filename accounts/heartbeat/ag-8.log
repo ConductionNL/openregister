@@ -24,3 +24,4 @@
 2026-12-22T09:27:42Z ag-8 end iafc-run-log-size #16432 updated (main merged, narrow writeSubjects, tests green)
 2026-12-22T09:39:45Z ag-8 end iafc-or-hygiene openregister#16677 expression refusal at save
 - 2026-12-22T09:41:44Z ag-8 run-end 32m reason:other: two lanes passed (iafc-run-log-size: openregister#16432 main merged + narrow writeSubjects so the repair no longer re-fires terminal events; iafc-or-hygiene: openregister#16677 expression refusal at flow save; both psalm/phpcs/tests green locally); next or-hygiene item B37 needs NoteService (at phpmd class limit), too big for the minutes left lanes:iafc-run-log-size,iafc-or-hygiene
+2026-12-22T10:10:28Z ag-8 start
