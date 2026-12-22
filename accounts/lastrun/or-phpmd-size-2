@@ -1,1 +1,1 @@
-2026-12-22T14:01:31Z ag-4 or-phpmd-size-2 openregister#16727 OrganisationMapper TMM 50->24, #16728 DeleteObject TMM 56->24; MergeService plan in app-state
+2026-12-22T14:53:39Z cb-5 or-phpmd-size-2 openregister#16733 (draft): MergeService TMM 80->0, new-units/modularity/psalm/phpcs green, Architecture tests still running
