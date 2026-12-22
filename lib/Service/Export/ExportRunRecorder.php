@@ -182,7 +182,7 @@ class ExportRunRecorder {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
 	 */
 	public function openForDownload(string $uuid, string $callerUid, bool $seesEveryRun): array {
-		return $this->parts->reader->openForDownload(uuid: $uuid, callerUid: $callerUid, seesEveryRun: $seesEveryRun);
+		return $this->parts->reader->openForDownload(uuid: $uuid, viewer: new ExportRunViewer(actor: $callerUid, seesEveryRun: $seesEveryRun));
 	}//end openForDownload()
 
 	/**
@@ -206,7 +206,7 @@ class ExportRunRecorder {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function listFor(?string $actor, bool $isAdmin=false, array $filters=[], int $limit=50, int $offset=0): array {
-		return $this->parts->reader->listFor(actor: $actor, isAdmin: $isAdmin, filters: $filters, limit: $limit, offset: $offset);
+		return $this->listVisible(viewer: new ExportRunViewer(actor: $actor, seesEveryRun: $isAdmin), query: new ListQuery(limit: $limit, offset: $offset, filters: $filters));
 	}//end listFor()
 
 	/**
