@@ -140,15 +140,27 @@ final class VocabularyConceptReader {
 			return null;
 		}
 
+		return $this->labelled(concepts: $all, query: $query);
+	}//end matching()
+
+	/**
+	 * The serialized concepts whose labels match the query, or all of them without one.
+	 *
+	 * @param array<int, ObjectEntity> $concepts The scheme's concepts
+	 * @param string                   $query    The label search; empty for every concept
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function labelled(array $concepts, string $query): array {
 		$matching = [];
-		foreach ($all as $entity) {
+		foreach ($concepts as $entity) {
 			if ($query === '' || $this->labelMatches(data: ($entity->getObject() ?? []), query: $query) === true) {
 				$matching[] = $entity->jsonSerialize();
 			}
 		}
 
 		return $matching;
-	}//end matching()
+	}//end labelled()
 
 	/**
 	 * The concept as an array, or null when there is none.

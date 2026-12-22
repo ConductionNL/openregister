@@ -43,6 +43,7 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\VocabularyConceptReader;
 use OCA\OpenRegister\Controller\Support\VocabularyControllerServices;
 use OCA\OpenRegister\Controller\Support\VocabularyOptionsReader;
+use OCA\OpenRegister\Service\Vocabulary\DeclarationLookup;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -136,7 +137,7 @@ class VocabularyController extends Controller {
 			return new JSONResponse(['message' => 'Either "schema" and "property", or "scheme", must be given.'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$answer = $this->options->answer(schemaRef: $schemaRef, property: $property, schemeUri: $schemeUri);
+		$answer = $this->options->answer(new DeclarationLookup(schemaRef: $schemaRef, property: $property, schemeUri: $schemeUri));
 		if ($answer === null) {
 			return $this->notFound();
 		}

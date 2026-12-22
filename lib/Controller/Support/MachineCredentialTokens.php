@@ -97,9 +97,10 @@ final class MachineCredentialTokens {
 	 */
 	public function storeToken(array $account, TokenGrantIssue $issue): array {
 		$issued = $this->services->passwords->issue(uid: $account['uid'], name: 'OpenRegister machine credential');
+		$actor  = (string)$this->userSession->getUser()?->getUID();
 		$this->services->grants->store->write(
 			token: new PersonalTokenRef(uid: $account['uid'], tokenId: $issued['tokenId']),
-			issue: new TokenGrantWrite(grant: $issue->grant, actor: (string)$this->userSession->getUser()?->getUID(), now: $issue->now, label: $account['name'])
+			issue: new TokenGrantWrite(grant: $issue->grant, actor: $actor, now: $issue->now, label: $account['name'])
 		);
 
 		return $issued;

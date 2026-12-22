@@ -75,23 +75,19 @@ final class VocabularyOptionsReader {
 	/**
 	 * The answer body for a property or scheme, or null when no declaration matches.
 	 *
-	 * @param string $schemaRef The schema reference
-	 * @param string $property  The property name
-	 * @param string $schemeUri The scheme uri
+	 * @param DeclarationLookup $lookup The schema reference, property and scheme uri asked for
 	 *
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
-	public function answer(string $schemaRef, string $property, string $schemeUri): ?array {
-		$declaration = $this->declarationResolver->resolveDeclaration(
-			new DeclarationLookup(schemaRef: $schemaRef, property: $property, schemeUri: $schemeUri)
-		);
+	public function answer(DeclarationLookup $lookup): ?array {
+		$declaration = $this->declarationResolver->resolveDeclaration($lookup);
 		if ($declaration === null) {
 			return null;
 		}
 
-		return $this->optionsAnswer(declaration: $declaration, property: $this->propertyLabel(property: $property));
+		return $this->optionsAnswer(declaration: $declaration, property: $this->propertyLabel(property: $lookup->property));
 	}//end answer()
 
 	/**
