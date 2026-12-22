@@ -110,3 +110,4 @@
 - 2026-12-22T13:06:07Z portal-boards-conduction-1220 (pool cc-8) NOTE portaliq#4915 MERGED: laptop PUT on mijn-conduction after the release: portal.tokens (13 --nldesign-website-record-rows-* entries) and portal.recordHeads (meta dropped)
 - 2026-12-22T13:32:59Z iafc-or-hygiene (pool ag-7) READY openregister#16723 (object-note real run reports outcome counts; independent of #16718)
 - 2026-12-22T14:07:38Z iafc-or-hygiene (pool ag-7) NOTE openregister#16723: every workflow run on its head was cancelled in the queue at 13:54:25Z (no newer push, no failure); needs a re-run of its CI before the merge round can judge it
+- 2026-12-22T13:39:00Z app-dossiq (pool ag-3) WITHDRAWN dossiq#10233 superseded by 1fd7e56a (merge of feature/refactoring leaves an empty diff); #10229 and #10224 still CONFLICTING, see accounts/app-state/dossiq.md

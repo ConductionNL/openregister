@@ -506,3 +506,7 @@
 - Goal 4: humaniq#1678 (feature/sig-units-humaniq-jc6-1222 -> feature/refactoring, non-draft): CalculationInput::toArray, InterviewIcsRenderer::render, TimesheetAggregationService::computeAggregates, PayrollAuditVerificationService::verifyRun, AssetDialectMigrationService::migrateAssignmentRow, CompAdjustmentService::effectuate, PayrollGLPostService::buildLines, RetroAdjustmentService::settle split. tests/Unit 6032 OK, mutants killed, phpmd/phpcs clean (phpstan only the old container/LIMIT notes).
 - Tip: vendor from composer-cloud.sh lands in ~/w/vendor-humaniq-*; cp -a it to ./vendor if the checkout has none. /tmp/mut.py pattern: replace one string, run phpunit dir, restore.
 - Next: PayrollNetPayService::collectLines/createOrAdoptPaymentRun (class near 1000 LOC: move code into a class first), NlEmployeeDocumentChecks::tables, MigrateHoursProcess::run, TimesheetWeekService, 5-param units (see cc-6 list).
+
+## 2026-12-22T13:44:04Z jc-3 (sonnet) app-humaniq goal 1
+- main 87da2fc8 red only on phpstan parameterByRef.unusedType in MigrateHoursProcess::loadAll. Fix humaniq#1679 (feature/fix-main-green-humaniq-20261222 -> main, non-draft, php -l only). Promotion #1649 dirty: waits on #1677 (merge of main into feature/refactoring, clean).
+- Other apps checked: decidiq main Newman red is the additional-app enable env failure (infra, not code); planninq#1528 and thematiq dirty PRs are dependabot; opencatalogi#3166 is a 10-day-old fix branch (not touched).

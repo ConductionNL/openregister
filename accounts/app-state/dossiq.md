@@ -1095,3 +1095,11 @@
 - TRAP: branch name feature/cov-dossiq-1222-cb6 already existed on the remote (another run); check ls-remote before pushing a name. I closed my mistaken PR #10259 on it.
 - TRAP: phpcs run with explicit test paths flags named-argument errors in every existing test too; use php-cs-fixer on test files instead.
 - 2026-12-22T13:28:10Z cb-6 run-end 13m reason:other: unit-class coverage of dossiq finished; remaining coverage needs a Nextcloud stack and the setup (composer 12m) used most of the run lanes:app-dossiq
+
+## 2026-12-22T13:39:00Z ag-3 (sonnet), app-dossiq
+- Goal 1: main 0c084a0f reds unchanged (PHPUnit, fixed by #10168 still blocked; Codeberg mirror; case-definition packages). 3 open PRs into feature/refactoring are CONFLICTING: #10233, #10229, #10224.
+- #10233 (ZgwPaginationHelper::wrapResults): merging feature/refactoring in leaves an empty diff, so it is fully superseded: WITHDRAWN.
+- #10229 (case and file link minting): conflict in lib/Service/Sharing/CaseAccessLinkService.php (refactoring already turned AccessLinkRequest into a fields array); after taking refactoring's side 3 files remain (CaseSharingService.php, golden case-sharing-service.json, CaseAccessLinkRevokeAndPauseTest) and they overlap #10252 (createTokenShare 8->1). Next owner: land #10252 first, then re-merge and redo or withdraw #10229.
+- #10224 (reportAndApply/precheck/bindLeadTime): conflict in tests/Support/MakesRecordedCaseTransfers.php (TransferStore vs CustodyMove shown-fields branches both needed). Needs a real merge with unit run (composer setup ~12m).
+- Nothing pushed to dossiq this run.
+- 2026-12-22T13:39:00Z ag-3 run-end 20m reason:other: remaining work (two design-level merges with a 12m composer setup, Playwright coverage needing a stack) not started; withdrawn what was provably dead lanes:app-dossiq

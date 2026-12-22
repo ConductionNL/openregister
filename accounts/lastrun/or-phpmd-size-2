@@ -1,1 +1,1 @@
-2026-12-22T13:25:18Z ag-4 (sonnet) or-phpmd-size-2 #16713 TMM cleared on 13 classes
+2026-12-22T14:01:31Z ag-4 or-phpmd-size-2 openregister#16727 OrganisationMapper TMM 50->24, #16728 DeleteObject TMM 56->24; MergeService plan in app-state
