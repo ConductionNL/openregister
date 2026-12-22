@@ -28,6 +28,7 @@ exports[`page-shell views register their components FlowOverview 1`] = `
 exports[`page-shell views register their components FlowRunDetail 1`] = `
 [
   "CnStatusBadge",
+  "FlowRunSubSteps",
   "NcAppContent",
   "NcButton",
   "NcEmptyContent",
