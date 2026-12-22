@@ -1243,3 +1243,6 @@
 ## 2026-12-22T22:21:10Z cb-6 (sonnet), app-dossiq
 - Goal 4: dossiq#10279 (feature/refactor-dossiq-cb6-1222 -> feature/refactoring, non-draft): SearchIndexFacts + SearchIndexTab share src/mixins/searchIndexStatusReader.js (15-line exact clone gone). eslint, prettier, vitest green.
 - Remaining exact clones are 9 to 14 lines each (LinkToCaseDialog/NewCaseFromMessageDialog, AdviceRequest/ResponseDialog template, AssessmentDecisionDialog/CasePublishDialog); not worth a run on their own.
+
+## 2026-12-22T22:28:53Z ag-2 (sonnet), app-dossiq
+- Goal 4: checked only. jscpd on LinkToCaseDialog/NewCaseFromMessageDialog now finds a single 9-line clone; no change made. Remaining ideas stay as listed by cb-6/cc-4.
