@@ -40,3 +40,4 @@
 - 2026-12-22T17:08:21Z ag-5 run-end 35m reason:other: dossiq and openregister coverage saturated for one sonnet run (remaining scenarios are spec/code drift needing decisions); dossiq#10266 opened lanes:app-dossiq,app-openregister
 2026-12-22T17:09:51Z ag-5 end app-launchpad launchpad#4615 scenarios 144->143
 - 2026-12-22T17:09:51Z ag-5 run-end 26m reason:other: coverage of dossiq, openregister and launchpad is saturated for a sonnet run (rest is spec/code drift or needs a stack); correction: the earlier run-end line said 35m, wall clock was about 18m then lanes:app-dossiq,app-openregister,app-launchpad
+2026-12-22T17:49:12Z ag-5 start
