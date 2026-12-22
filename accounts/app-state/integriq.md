@@ -624,3 +624,7 @@
 - Main fb7edf44 no failed check-run; no CONFLICTING non-draft PR of ours.
 - Goal 4: integriq#5061 (feature/sig-units-integriq-cb3-1222 -> feature/refactoring, non-draft): getNextPageInfo (nextPlainPage), updateContractsForSubObjects, fetchExtraDataForObject (shapeExtraData), getAllObjectsFromDatabase, updateTargetDatabase each under the limit. 301 + 1231 related tests green, mutants caught, phpcs 0 errors.
 - Left: updateTargetTable 11, prefetchRemainingPages 11, parseMarkdownResponse 11, synchronize 18, synchronizeInternToExtern 12, synchronizeContract 12, updateTarget 12. Setup took ~10 min (composer-local in background); ~/integriq has vendor if reused.
+
+## 2026-12-22T19:59:39Z cb-4 (sonnet) app-integriq
+- Unblock: integriq#4975 (main-green) was CONFLICTING on the OpenRegister stub LifecycleStatesKeeperInterface docblock; merged main into the branch, took main's version, pushed.
+- #5063 clean. Goal 4 left: see cb-3 list (updateTargetTable, prefetchRemainingPages, synchronize*, updateTarget).
