@@ -7365,7 +7365,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		try {
-			return ['answered' => true, 'found' => $this->probeIndexPasses(index: $index, candidates: $candidates, template: $template, registerIdScope: $registerIdScope)];
+			$found = $this->probeIndexPasses(index: $index, candidates: $candidates, template: $template, registerIdScope: $registerIdScope);
+			return ['answered' => true, 'found' => $found];
 		} catch (\Throwable $e) {
 			$this->logger->warning('[MagicMapper] Object index probe failed, scanning instead: ' . $e->getMessage());
 			return ['answered' => false];
