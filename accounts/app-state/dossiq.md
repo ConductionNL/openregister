@@ -988,3 +988,9 @@
 - Unblock: all 16 open PRs into feature/refactoring and feature/test-coverage report clean; no conflicts.
 - Goal 4: dossiq#10229 (feature/refactor-units-dossiq-1222-cb2b -> feature/refactoring, non-draft): CaseAccessLinkService::mintCaseLink/mintFileLink 6 -> 4 (terms array), golden case-sharing re-recorded (only the arg reshape), new test asserts terms reach the mint request, mutant (label dropped) caught. 123 sharing tests green.
 - Left: createFederatedShare, DsoStatusChangeNotifier, CaseLinkShares::store, recordRefusal/attachFile/wrapResults, DI ctors needing class splits.
+
+## 2026-12-22T06:26:49Z cb-6 (sonnet), app-dossiq
+- Main aaf1ce86 CI was still queued at start; no conflicting PRs seen.
+- Goal 4: dossiq#10233 (feature/refactor-units-dossiq-1222-cb6b -> feature/refactoring, non-draft): ZgwPaginationHelper::wrapResults 6->5 (window array). 520 Zgw tests green, mutant caught.
+- TIP: composer install hangs; use the composer-local route from WORKER.md (about 2 min).
+- Left: createFederatedShare, DsoStatusChangeNotifier, recordRefusal/attachFile, DI ctors needing class splits.
