@@ -39,6 +39,7 @@ use OCA\OpenRegister\Files\Service\SplitLevel;
  * @covers \OCA\OpenRegister\Files\Service\TextExtractionService
  * @uses   \OCA\OpenRegister\Files\Service\PendingExtractionWalk
  * @uses   \OCA\OpenRegister\Files\Service\TextSplitPass
+ * @uses   \OCA\OpenRegister\Files\Service\DocumentChunker
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor
