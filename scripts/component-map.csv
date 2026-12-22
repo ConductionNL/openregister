@@ -2466,6 +2466,7 @@ Service/Dmn/DecisionTableStore.php,89,Service,Flows,Flows/Service/Dmn/DecisionTa
 Service/Dmn/DecisionTableValidator.php,138,Service,Flows,Flows/Service/Dmn/DecisionTableValidator.php,0,,Processes
 Service/Dmn/UnaryTestEvaluator.php,177,Service,Flows,Flows/Service/Dmn/UnaryTestEvaluator.php,2,,Kernel
 Service/DsarErasureRun.php,33,Service,Compliance,Compliance/Service/DsarErasureRun.php,0,,Compliance
+Service/DsarErasureStep.php,,Service,Compliance,Compliance/Service/DsarErasureStep.php,0,,Compliance
 Service/DsarService.php,284,Service,Compliance,Compliance/Service/DsarService.php,1,,Compliance
 Service/Edepot/EdepotTransferService.php,568,Service,Compliance,Compliance/Service/Edepot/EdepotTransferService.php,1,35,Compliance
 Service/Edepot/MdtoBestandGenerator.php,94,Service,Compliance,Compliance/Service/Edepot/MdtoBestandGenerator.php,0,,Compliance
