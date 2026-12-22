@@ -105,3 +105,5 @@
 2026-12-22T16:19:09Z cb-5 end app-planninq green:yes scenarios:n/a perf:0 sig:2 units
 - 2026-12-22T16:19:09Z cb-5 run-end 20m reason:other: openregister lane saturated, planninq 2 units split and pushed; sandbox clock shows 20m, ending to save context lanes:app-openregister,app-planninq
 2026-12-22T18:04:36Z cb-5 start
+2026-12-22T18:06:38Z cb-5 end app-pipelinq green:unchecked scenarios:0 perf:0 sig:6 units (pipelinq#5500)
+- 2026-12-22T18:06:38Z cb-5 run-end 30m reason:context-full lanes:app-pipelinq
