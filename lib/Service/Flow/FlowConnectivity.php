@@ -141,6 +141,42 @@ class FlowConnectivity {
 	}//end edgeConditions()
 
 	/**
+	 * One warning per step that reads its whole input as one set after a
+	 * merge that fires once per arriving branch (`merge: "each"`).
+	 *
+	 * WARNINGS, never blocking: the flow runs as its author stored it.
+	 *
+	 * @param array $flow The flow document.
+	 *
+	 * @return array<int, array<string, string>> The warnings.
+	 *
+	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 */
+	public function perArrivalMerges(array $flow): array {
+		return (new FlowPerArrivalMerges())->perArrivalWarnings(flow: $flow);
+	}//end perArrivalMerges()
+
+	/**
+	 * Every graph-shape warning, in report order: dead ends, the way in and
+	 * out, unread edge conditions, and per-arrival merges.
+	 *
+	 * @param array $flow The flow document.
+	 *
+	 * @return array<int, array<string, string>> The warnings.
+	 *
+	 * @spec openspec/specs/flow-preflight/spec.md
+	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 */
+	public function graphWarnings(array $flow): array {
+		return array_merge(
+			$this->deadEnds(flow: $flow),
+			$this->entryAndExit(flow: $flow),
+			$this->edgeConditions(flow: $flow),
+			$this->perArrivalMerges(flow: $flow)
+		);
+	}//end graphWarnings()
+
+	/**
 	 * The warning for one dead-end node.
 	 *
 	 * @param array $node The node entry, known to be a dead end.
