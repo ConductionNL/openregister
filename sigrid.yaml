@@ -526,6 +526,7 @@ components:
       - ".*/lib/Db/MagicMapper/MagicObjectLock[.]php"
       - ".*/lib/Db/MagicMapper/MagicObjectLockInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicObjectLookup[.]php"
+      - ".*/lib/Db/MagicMapper/MagicObjectReferenceShape[.]php"
       - ".*/lib/Db/MagicMapper/MagicObjectSearchInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicObjectUnlock[.]php"
       - ".*/lib/Db/MagicMapper/MagicObjectWriterInterface[.]php"

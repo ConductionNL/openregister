@@ -1020,6 +1020,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicObjectLookup[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicObjectReferenceShape[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicObjectSearchInterface[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicObjectUnlock[.]php$'
