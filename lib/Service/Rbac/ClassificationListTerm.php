@@ -119,7 +119,7 @@ final class ClassificationListTerm {
 	public function bindsAdministrators(Schema $schema): bool {
 		$block = (new SchemaAnnotation(schema: $schema, key: ClassificationScale::ANNOTATION))->value();
 
-		return is_array($block) === true && ClassificationScale::fromBlock(block: $block)->bindsAdministrators() === true;
+		return is_array($block) === true && ClassificationScale::fromBlock(block: $block)->clearanceRules()->bindsAdministrators() === true;
 	}//end bindsAdministrators()
 
 	/**

@@ -63,7 +63,7 @@ final class ClearanceResolver {
 		}
 
 		$default = $scale->defaultClearance();
-		if ($scale->clearances() !== []) {
+		if ($scale->clearanceRules()->mappings() !== []) {
 			$this->logger->warning(
 				'Classification clearance for "' . ($principal ?? 'anonymous') . '" could not be resolved from any group; using default "' . $default . '"'
 			);
@@ -101,7 +101,7 @@ final class ClearanceResolver {
 	 */
 	private function heldLevels(ClassificationScale $scale, array $groups): array {
 		$levels = [];
-		foreach ($scale->clearances() as $entry) {
+		foreach ($scale->clearanceRules()->mappings() as $entry) {
 			$level = ($entry['level'] ?? null);
 			if (in_array(($entry['group'] ?? null), $groups, true) === true && $scale->isKnown(label: $level) === true) {
 				$levels[] = $level;
@@ -127,7 +127,7 @@ final class ClearanceResolver {
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function forAdministrator(ClassificationScale $scale, array $groups=[], ?string $principal=null): string {
-		if ($scale->bindsAdministrators() === true) {
+		if ($scale->clearanceRules()->bindsAdministrators() === true) {
 			return $this->resolve(scale: $scale, principal: $principal, groups: $groups);
 		}
 
