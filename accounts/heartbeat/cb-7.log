@@ -93,5 +93,6 @@
 2026-12-22T04:56:59Z cb-7 end iafc-or-hygiene openregister#16651 opened, Group D delete checked
 - 2026-12-22T04:56:59Z cb-7 run-end 35m reason:other: one lane worked through its first PR and a Group D check; context large, stopping before a second openregister push to #16651 (CI restart) lanes:iafc-or-hygiene
 2026-12-22T05:19:34Z cb-7 start
+2026-12-22T05:55:36Z cb-7 openregister#16651 merged
 2026-12-22T05:48:51Z cb-7 end dossiq-autoclose-memory READY dossiq#10232
 - 2026-12-22T05:50:47Z cb-7 run-end 32m reason:other: lane finished (dossiq#10232 READY incl. ShareMaintenanceJob bound); remaining free lanes are waiting on laptop/Ruben (re-checked list in lastrun files) or need a fresh openregister composer setup (~20 min here) that cannot reach a pushable milestone in the ~13 min left lanes:dossiq-autoclose-memory
