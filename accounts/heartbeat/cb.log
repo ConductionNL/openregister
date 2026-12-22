@@ -2111,4 +2111,6 @@
 2026-12-22T15:52:29Z cb-7 end or-schema-sources-l1 import route pushed bb377a58
 2026-12-22T16:12:13Z cb-6 start
 2026-12-22T16:13:29Z cb-6 end or-phpmd-coupling-2 no conflicting PRs, nothing new
+2026-12-22T16:27:07Z cb-6 end app-thematiq green:yes scenarios:none perf:0 sig:1 unit
+- 2026-12-22T16:27:07Z cb-6 run-end 45m reason:other: thematiq goal 4 saturated, env setup took most of run lanes:or-phpmd-coupling-2,app-thematiq
 2026-12-22T16:19:35Z cb-7 start
