@@ -285,6 +285,10 @@ No merges by this lane (rule 3).
 - Local e-Boekhouden DRY RUN against the live administration: 24 GET calls, all 200, no write; source disabled again. The real run waits for shillinq-accounting-source-import (the shillinq side is not built) and iafc-eboekhouden-followups (login in the call log; logout in a dry run).
 - Local: sick-leave rule applied (CONDUCTION on CON-2272 and CON-1702 only; Ruben). Barry's exam leave request was soft-deleted and his time entry created.
 
+## Coordinator, 2026-12-22 about 16:30
+- MERGED openregister #16737 (object-read paged, the engine half of the chunked reconcile).
+- iafc-iq-sync-fixes is done, but items 34-37 were added after its last start, so they moved to the new lane iafc-leave-and-facade.
+- nextcloud-vue #3643 (release promotion) is green and needs a maintainer: that is Ruben.
 ## iafc-reconcile-chunked (pool cc-7, 22 Dec 2026)
 - Design (c), reverse direction per stored page. openregister#16737 (ready): `object-read` `paged` reads `limit` objects from `iteration.index * limit` inside a repeat step; 50,000-object synthetic test reads 501 passes of at most 100. Flow tests 4548 OK; phpcs/psalm/phpstan clean on changed files; unit ratchet passed.
 - integriq#5053 (draft until #16737 merges): `jira-reconcile` = repeat over a paged case read (100/pass) -> per page one `POST /rest/api/3/issue/bulkfetch` of that page's in-scope keys -> mark a case whose issue id is not in the answer (moved issues stay held). No full-set read, no anti-join. `JiraReconcilePagedTest`, `ConfigurationPackagesTest` checks nested repeat steps.

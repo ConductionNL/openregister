@@ -26,3 +26,5 @@
 2026-12-22T14:37:31Z ag-3 start
 2026-12-22T14:38:01Z ag-3 end app-larpinq nothing to fix
 2026-12-22T14:40:34Z ag-3 end app-stackiq main green; switching to humaniq (phpstan red on main)
+2026-12-22T14:54:42Z ag-3 end cov-dossiq-n-z scenarios:2380->2378
+- 2026-12-22T14:54:42Z ag-3 run-end 44m reason:other: setup of dossiq composer took 20 min, remaining lanes mostly saturated by other workers lanes:app-larpinq,app-stackiq,cov-dossiq-n-z
