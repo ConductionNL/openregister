@@ -7691,16 +7691,27 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return false;
 		}
 
-		if ($this->crossTableHitPassesAccessControl(hit: $hit) === false) {
-			$this->logger->debug(
-				message: '[MagicMapper] findAcrossAllMagicTables: Denying cross-org/unauthorized hit',
-				context: $this->crossTableHitLogContext(hit: $hit)
-			);
-			return false;
+		return $this->crossTableHitIsPermitted(hit: $hit);
+	}//end crossTableHitIsReadable()
+
+	/**
+	 * Whether the caller's access control lets a resolved cross-table hit through; a denial is logged.
+	 *
+	 * @param MagicCrossTableHit $hit The hit.
+	 *
+	 * @return bool True when permitted.
+	 */
+	private function crossTableHitIsPermitted(MagicCrossTableHit $hit): bool {
+		if ($this->crossTableHitPassesAccessControl(hit: $hit) === true) {
+			return true;
 		}
 
-		return true;
-	}//end crossTableHitIsReadable()
+		$this->logger->debug(
+			message: '[MagicMapper] findAcrossAllMagicTables: Denying cross-org/unauthorized hit',
+			context: $this->crossTableHitLogContext(hit: $hit)
+		);
+		return false;
+	}//end crossTableHitIsPermitted()
 
 	/**
 	 * Whether a hit is readable as is: RBAC off, multitenancy not in force and no administrator clearance narrowing.
@@ -11866,6 +11877,24 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			throw $error;
 		}
 
+		$this->logMissingBulkTable(target: $target, message: $message);
+
+		if ($this->db->tableExists($target->tableName) === true) {
+			throw $error;
+		}
+
+		$this->rebuildTableForRegisterSchema(register: $target->register, schema: $target->schema);
+	}//end createMissingBulkTable()
+
+	/**
+	 * Log that a bulk upsert found its table missing and will create it.
+	 *
+	 * @param MagicTableTarget $target  The table.
+	 * @param string           $message The database error.
+	 *
+	 * @return void
+	 */
+	private function logMissingBulkTable(MagicTableTarget $target, string $message): void {
 		$this->logger->warning(
 			message: '[MagicMapper] Table does not exist, creating and retrying bulkUpsert',
 			context: [
@@ -11877,13 +11906,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				'error' => $message,
 			]
 		);
-
-		if ($this->db->tableExists($target->tableName) === true) {
-			throw $error;
-		}
-
-		$this->rebuildTableForRegisterSchema(register: $target->register, schema: $target->schema);
-	}//end createMissingBulkTable()
+	}//end logMissingBulkTable()
 
 	/**
 	 * Whether a database error message reads as "table does not exist" (PostgreSQL: 42P01, MySQL: 1146).
@@ -13423,25 +13446,42 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	public function findAllListed(MagicListRequest $request): array {
 		$table = $request->table;
 		if ($table === null) {
-			$this->logger->warning(
-				message: '[MagicMapper] findAllListed() called without register/schema context',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return [];
+			return $this->listedWithoutContext();
 		}
 
-		$listing  = $request->query;
-		$filters  = $this->narrowedToUses(query: $this->listFilters(request: $request), uses: $request->uses);
-		$entities = $this->findAllInRegisterSchemaTable(
-			table: $table,
-			listing: new ListQuery(limit: $listing->limit, offset: $listing->offset, filters: $filters, sort: $listing->sort)
-		);
+		$entities = $this->findAllInRegisterSchemaTable(table: $table, listing: $this->listQueryOf(request: $request));
 		foreach ($entities as $entity) {
 			$entity->setSource('orm');
 		}
 
 		return $entities;
 	}//end findAllListed()
+
+	/**
+	 * The listing query of a list request, with its filters narrowed to the uses.
+	 *
+	 * @param MagicListRequest $request The request.
+	 *
+	 * @return ListQuery The query.
+	 */
+	private function listQueryOf(MagicListRequest $request): ListQuery {
+		$listing = $request->query;
+		$filters = $this->narrowedToUses(query: $this->listFilters(request: $request), uses: $request->uses);
+		return new ListQuery(limit: $listing->limit, offset: $listing->offset, filters: $filters, sort: $listing->sort);
+	}//end listQueryOf()
+
+	/**
+	 * The empty answer for a listing asked for without register/schema context; it is logged.
+	 *
+	 * @return array<int, ObjectEntity> Always empty.
+	 */
+	private function listedWithoutContext(): array {
+		$this->logger->warning(
+			message: '[MagicMapper] findAllListed() called without register/schema context',
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+		return [];
+	}//end listedWithoutContext()
 
 	/**
 	 * The listing filters with `ids` and `search` threaded through as `_ids` and `_search`.
@@ -14076,21 +14116,36 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return;
 		}
 
+		if ($this->dispatchInsertEvent(inserted: $inserted, target: $target, replaced: $replaced) === true) {
+			$this->freshenFacetsAfterCommit(object: $inserted);
+		}
+	}//end announceInsert()
+
+	/**
+	 * Fire the event for an inserted row: updated when it replaced one, created otherwise (or deferred).
+	 *
+	 * @param ObjectEntity        $inserted The object as inserted.
+	 * @param RegisterSchema      $target   The register and schema it went to.
+	 * @param ObjectEntity|null   $replaced The row it replaced, if any.
+	 *
+	 * @return bool True when the created event went to a job, so the facet counter still has to move.
+	 */
+	private function dispatchInsertEvent(ObjectEntity $inserted, RegisterSchema $target, ?ObjectEntity $replaced): bool {
 		$gate = new ObjectEventGate(events: $this->eventDispatcher);
 		if ($replaced !== null) {
 			$gate->updated(new: $inserted, old: $replaced);
-			return;
+			return false;
 		}
 
 		if ($inserted->isDraft() === true
 			|| $this->dispatchCreatedDeferred(entity: $inserted, table: $target) === false
 		) {
 			$gate->created(object: $inserted);
-			return;
+			return false;
 		}
 
-		$this->freshenFacetsAfterCommit(object: $inserted);
-	}//end announceInsert()
+		return true;
+	}//end dispatchInsertEvent()
 
 	/**
 	 * Move the facet freshness counter now for a write whose event went to a job.
