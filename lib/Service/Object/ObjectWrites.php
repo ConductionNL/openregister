@@ -190,7 +190,12 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 */
 	#[\Override]
 	public function fillWhileEmpty(string $uuid, string $property, callable $write): mixed {
-		return $this->runState->fillWhileEmpty(uuid: $uuid, property: $property, write: $write);
+		$this->runState->holdClaim(uuid: $uuid, property: $property);
+		try {
+			return $write();
+		} finally {
+			$this->runState->releaseClaim(uuid: $uuid);
+		}
 	}//end fillWhileEmpty()
 
 	/**

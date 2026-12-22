@@ -78,22 +78,29 @@ final class ObjectWriteRunState {
 	}//end recomputeMaster()
 
 	/**
-	 * Run a write that fills one property only while it is still empty, by the mapper's request-scoped claim.
+	 * Hold the request-scoped claim on one empty property.
 	 *
-	 * @param string   $uuid     The object's uuid.
-	 * @param string   $property The property the write fills.
-	 * @param callable $write    The write.
+	 * @param string $uuid     The object's uuid.
+	 * @param string $property The property the write fills.
 	 *
-	 * @return mixed What the write returned.
+	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) EmptyPropertyClaim is the request-scoped claim the mapper reads.
 	 */
-	public function fillWhileEmpty(string $uuid, string $property, callable $write): mixed {
+	public function holdClaim(string $uuid, string $property): void {
 		EmptyPropertyClaim::hold(uuid: $uuid, property: $property);
-		try {
-			return $write();
-		} finally {
-			EmptyPropertyClaim::consume(uuid: $uuid);
-		}
-	}//end fillWhileEmpty()
+	}//end holdClaim()
+
+	/**
+	 * Release the claim held for an object.
+	 *
+	 * @param string $uuid The object's uuid.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) EmptyPropertyClaim is the request-scoped claim the mapper reads.
+	 */
+	public function releaseClaim(string $uuid): void {
+		EmptyPropertyClaim::consume(uuid: $uuid);
+	}//end releaseClaim()
 }//end class
