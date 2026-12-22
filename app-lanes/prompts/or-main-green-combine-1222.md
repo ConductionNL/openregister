@@ -16,5 +16,10 @@ Also red on every PR (seen on #16687, #16749, unrelated lockfile-only change): F
 4. Once: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict` and `npm run lint`.
 5. Open one PR to main, non-draft, no `[skip ci]`, `MERGE PLEASE`, title `fix: main green (combines #16658, #16743, #16615)`. Comment on each of the three PRs pointing at yours; close them once yours is open (they are superseded). Never merge yourself.
 
+## Added 22 Dec 19:25Z
+- phpcs on main is also red outside #16764's files (reported by lane or-schema-sources-l1): `lib/Service/Object/DeleteObject.php:826` (line length) and `lib/Db/MagicMapper/MagicPlainIndexes.php:118,126` (inline if). Fix them in #16764; the `composer check:strict` phpcs leg fails for every PR until they are gone.
+- The full unit suite did not finish in 40 minutes single-process: shard it (e.g. by `--testsuite` or directory, in parallel processes) rather than waiting on one run.
+- In the cloud sandbox composer runs as root: set `COMPOSER_ALLOW_SUPERUSER=1` or check:strict aborts at once.
+
 ## Hand back
 Append `<UTC> or-main-green-combine-1222 (pool <worker>) READY openregister#<pr> <sha> (unit failures before -> after; ratchet/phpcs status; anything left)` to accounts/COORDINATOR-QUEUE.md. Note that #16687, #16749 and #16753 are waiting on a green main. Then say finished.

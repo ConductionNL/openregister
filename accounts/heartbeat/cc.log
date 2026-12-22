@@ -2208,3 +2208,8 @@
 2026-12-22T19:07:52Z cc-7 end app-dossiq green:main reds unchanged scenarios:covered +1 (2289 left) perf:0 sig:0
 - 2026-12-22T19:07:52Z cc-7 run-end 45m reason:goal-done-next-app-taken, then time; three lanes done lanes:iafc-eboekhouden-pull-size,iafc-merge-train,app-dossiq
 2026-12-22T19:09:02Z cc-5 start
+2026-12-22T19:12:42Z cc-5 end app-dossiq green:yes(no conflicts) scenarios:covered 2290->2287 perf:0 sig:0
+2026-12-22T19:15:33Z cc-5 end or-phpmd-coupling-2 #16653 withdrawn (superseded), no other conflicting phpmd PR
+2026-12-22T19:23:26Z cc-7 start
+2026-12-22T19:25:02Z cc-7 end iafc-run-log-size #16432 refreshed + item 9 docs
+2026-12-22T19:26:51Z cc-7 end app-dossiq green:yes(no conflicts) scenarios:covered 2290->2289 perf:0 sig:0
