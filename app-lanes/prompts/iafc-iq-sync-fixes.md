@@ -106,6 +106,17 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
     - Consider filtering pull requests out at the source, so the sync doesn't page through every PR: a separate closed-issues read since the window, or GitHub's search API in windows.
     - The step-variable fix: `'{{ settings.backfillClosed }}'`, since step variables are rendered by FlowTemplate, not Twig.
 
+28. **GitHub sync reads the issue SEARCH** (WP7's package change on `wp7/integration-iq`, which supersedes the page-cap idea in item 27).
+    - `/search/issues`, with `q = repo:<repo> is:issue updated:>=<cursor or 2000-01-01>`, sort updated asc, Link-header paging, maxPages 10.
+    - It returns no pull requests (the issues list returned 8,867 PRs in the first 10,000 and drove one Apache worker to 1.4 GB). It returns at most 1,000 per query, so a full read is complete and the cursor moves; the next run takes the rest.
+    - Bring it to #4995 with a test, and document the 1,000-per-query behaviour.
+    - **General rule:** a read capped by maxPages must not advance the cursor, and repeated capped runs then re-read the same pages. Prefer complete windowed reads.
+
+29. **The real Jira run** (WP7's package fixes on `wp7/integration-iq`):
+    - `6e5c1c4b2`: keep lists never hold readOnly properties except the frozen `identifier`. Removed: 69 from case-write, 9 from lead-write, 3 from ticket-write.
+    - `jira-issue-to-case` sends `resultType` when an issue is done (dossiq's closing input). It reaches dossiq only once iafc-wp1a-sync-run ships object-write `inputs`: move `resultType` into `inputs` then.
+    - Bring both to #4995.
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
