@@ -482,3 +482,8 @@
 - Main: only 'image' red (known). opencatalogi#3842 (feature/refactor-oc-cb1-20261222 -> feature/refactor-oc-ag1-20261222, non-draft, stacked on #3840): partialPhrase, redactionSteps, linkLibraryStylesheet under NLOC 16; node harness old-vs-new EQUAL.
 - Left JS (nloc>15): useFileSelection, object.js (mirrorCollectionIntoInner, applyToEach, state, setActiveObject, registerObjectType, _constructApiUrl, _fetchCollection, fetchMenuCatalogs, _walkMenuCatalogs, fetchMenuCatalogBySlug, fetchRelatedData, preloadCollections, _registerTypesFromSettings, copyObject), catalog.js state.
 - 2026-12-22T15:39:20Z cb-1 run-end 15m reason:other: context-full after setup; lease released lanes:app-opencatalogi
+
+## 2026-12-22T16:33:45Z jc-2 (sonnet) app-opencatalogi, goal 4
+- Main: only 'image' red (known). opencatalogi#3843 (feature/refactor-oc-jc2-20261222 -> feature/refactor-oc-cb1-20261222, non-draft, stacked on #3842): _constructApiUrl and _walkMenuCatalogs under NLOC 16 (objectApiPath, objectApiQuery, referenceId, resultsOf, menuCatalogPageCount, fetchMenuCatalogPage); node harness old-vs-new EQUAL (108 URL cases, 3 paging scenarios).
+- Left JS (nloc>15): useFileSelection, object.js (mirrorCollectionIntoInner, applyToEach, state, setActiveObject, registerObjectType, _fetchCollection, fetchMenuCatalogs, fetchRelatedData, preloadCollections, _registerTypesFromSettings, copyObject), catalog.js state.
+- 2026-12-22T16:33:45Z jc-2 run-end 1m reason:other: pushed one PR, context moderate; lease released lanes:app-opencatalogi
