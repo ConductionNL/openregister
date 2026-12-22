@@ -1819,3 +1819,5 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - 2026-12-22T12:59:59Z cb-3 run-end 30m reason:context-full lanes:app-openregister
 - 2026-12-22T12:56:21Z jc-5 or-phpmd-coupling-2 CLAIM: MigrationPackService, ProcessDeclarationValidators (CBO 13); branch ...-coupling-2-20261222-jc5
 - 2026-12-22T13:05:18Z cb-5 or-phpmd-coupling-11 CLAIM: VectorEmbeddings (TMM 41/EC 63, CBO 13), MagicTableIndexer if time
+- 2026-12-22T13:08:19Z cb-5 or-phpmd-size-4: openregister#16719 (feature/fix-main-green-openregister-phpmd-size-4-20261222-cb5, non-draft): VectorEmbeddings TMM 41 / EC 63 / CBO 13 -> all clear (-> VectorEmbeddingRuns, VectorModelMismatch). Vectorization suite: same 38 errors as main (LLPhant missing). Claim released. TIP: embedAll-style 3-param moved methods trip unit_ratchet; pass the config instead. Still free: MagicTableIndexer (TMM 38/EC 97), ProcessDeclarationValidators.
+- 2026-12-22T13:08:24Z cb-5 run-end 5m(sandbox clock; slow) reason:context-full lanes:app-openregister
