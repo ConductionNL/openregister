@@ -120,10 +120,7 @@ final class ObjectEventSlugMaps {
 			return $known;
 		}
 
-		$run = new ObjectEventSlugMapRun();
-		$run->isSchema = $isSchema;
-		$run->mapStart = (float)hrtime(true);
-		$run->tokens = $this->declaredTokens(isSchema: $isSchema);
+		$run = $this->startRun(isSchema: $isSchema);
 		$map = array_fill_keys(array_map('strtolower', $run->tokens), []);
 
 		if ($run->tokens !== []) {
@@ -132,6 +129,22 @@ final class ObjectEventSlugMaps {
 
 		return $this->rememberMap(run: $run, map: $map);
 	}//end tokenMap()
+
+	/**
+	 * Begin resolving one map: which map, when it started and the slugs it must cover.
+	 *
+	 * @param boolean $isSchema True for schemas, false for registers.
+	 *
+	 * @return ObjectEventSlugMapRun The resolution in progress.
+	 */
+	private function startRun(bool $isSchema): ObjectEventSlugMapRun {
+		$run           = new ObjectEventSlugMapRun();
+		$run->isSchema = $isSchema;
+		$run->mapStart = (float)hrtime(true);
+		$run->tokens   = $this->declaredTokens(isSchema: $isSchema);
+
+		return $run;
+	}//end startRun()
 
 	/**
 	 * The lookup failure not reported yet; reading it clears it.
