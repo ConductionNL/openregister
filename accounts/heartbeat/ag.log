@@ -1898,3 +1898,4 @@
 2026-12-22T13:33:34Z ag-7 CORRECTION: run-end at 13:33:24Z premature (30m used); continuing iafc-or-hygiene B-37
 2026-12-22T13:33:47Z ag-7 end iafc-or-hygiene B-37 analysed (assertOpen should return the object); #16723 READY
 - 2026-12-22T13:33:47Z ag-7 run-end 30m reason:other: B-37 needs the entries-closed check to return the object it reads (a cross-service change plus Files and Flow suites at 4 min each), which does not fit the ~10 min left; analysis logged in lastrun lanes:iafc-iq-sync-fixes,portal-boards-conduction-1220,iafc-or-hygiene
+2026-12-22T15:03:13Z ag-7 start
