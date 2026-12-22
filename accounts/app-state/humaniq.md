@@ -474,3 +474,8 @@
 - Goal 4: humaniq#1667 (feature/sig-units-humaniq-cb3-1222 -> feature/refactoring, non-draft): AssetDialectMigrationService::migrateAssignments and TimesheetWeekService::absenceLines split, tests/Unit 6030 OK, mutants killed.
 - RetroAdjustmentService::settle: extracting a saveAdjustment helper makes the class 26 methods (phpmd limit 25); needs a method moved out first.
 - Setup: composer-cloud.sh vendor took about 4 min in a fresh container.
+
+## 2026-12-22T05:24:03Z cc-6 (sonnet), app-humaniq goal 4
+- humaniq#1669 (feature/sig-units-humaniq-cc6-1222 -> feature/refactoring, non-draft): FunctionPrincipalResolver::resolve and ReferralService::createApplication split, 2 ReferralService tests pin the payload (4 mutants killed), gate-122 ratchet 0 findings in 6 units. Branch is cut from feature/refactoring WITHOUT #1664-#1667 (still open); no file overlap.
+- Next: over 25 NLOC left: Application::register/boot, SetupHealthCheck::report, RuleTestDataRun::createMissingSamples, PayrollRunService::recalculateRun/saveRunTotals/payslipPayload/benefitSlip, AnalyticsService::getTrends, LeaveCostService::costOf, RetroAdjustmentService::adjustFor/settle/payload, AvgDsrService::eraseSubject.
+- TIP: humaniq uses phpunit.xml (no phpunit-bare.xml); mutate with a python replace script, never sed.
