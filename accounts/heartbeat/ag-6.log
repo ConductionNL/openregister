@@ -26,3 +26,5 @@
 2026-12-22T17:57:28Z ag-6 end app-versioniq green:yes scenarios:none perf:0 sig:0
 - 2026-12-22T17:57:28Z ag-6 run-end 8m reason:other: versioniq DONE and main green; other free app lanes are DONE per notes or leased, nothing buildable without a stack lanes:app-versioniq
 2026-12-22T19:56:30Z ag-6 start
+2026-12-22T19:57:35Z ag-6 end app-dossiq push refused by auto mode; change local only
+- 2026-12-22T19:57:35Z ag-6 run-end 12m reason:other: push/PR on dossiq refused by auto mode, not retried lanes:app-dossiq

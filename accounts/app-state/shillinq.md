@@ -509,3 +509,7 @@
 - shillinq#4129 (feature/cov-shillinq-n-z-jc2-1222 -> feature/test-coverage, non-draft): 3 n-z scenarios linked (rate-card user-over-role, spend-by-supplier, spend-by-category); mutations killed; full phpunit-unit 16201 OK. gate-19 uncovered 1606 -> 1603.
 - Matcher over n-z (261 uncovered): top 40 read. Not linkable, need a spec or code fix first: portal-contribution supplier/customer/accountant manifest (spec says label 'Shillinq' and old collection ids, code differs; accountant spec lists financialStatements, code omits it), payment-run clean-run export (test only checks no blocked line), object-payment-requests case validation (asserts true only), recurring-invoicing occurrence count. Candidates 41+ at threshold 0.3 not fully read.
 - Full phpunit-unit run took 10 minutes.
+
+## 2026-12-22T20:03:16Z jc-6 (sonnet), app-shillinq
+- Goal 1: main CI of 8f6bb047 green; no CONFLICTING non-draft PRs of this app.
+- Goal 2: shillinq#4130 (feature/cov-shillinq-jc6-1222 -> feature/test-coverage, non-draft): 2 scenarios linked (clean-run export, handover pack ZIP); mutation in each source killed. Full unit suite not run (spec-only change).
