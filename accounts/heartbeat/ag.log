@@ -1892,3 +1892,4 @@
 2026-12-22T13:24:51Z ag-7 CORRECTION: previous run-end line was premature (misread clock); run continues with iafc-or-hygiene
 2026-12-22T13:25:37Z ag-7 end iafc-or-hygiene recon: A and G-item3 already on main; open B, D, F parentRunUuid, object-note counts
 - 2026-12-22T13:25:37Z ag-7 run-end 22m reason:other: about 10 min left after iafc-iq-sync-fixes (finished, integriq#5045 grew) and an iafc-or-hygiene recon; the open hygiene items need the openregister composer setup (still installing) before a verifiable change lanes:iafc-iq-sync-fixes,portal-boards-conduction-1220,iafc-or-hygiene
+2026-12-22T13:25:46Z ag-7 CORRECTION: run-end at 13:25:37Z was wrong (22m used, not 45m); run continues on iafc-or-hygiene
