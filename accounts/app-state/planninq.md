@@ -229,3 +229,6 @@ Not started.
 
 ## 2026-12-22T20:58:30Z ag-6 (sonnet) app-planninq goal 4
 - planninq#1729 (feature/sig-units-planninq-ag6-1222 -> feature/refactoring, non-draft): RiskEditDialog data split (riskOptionLists, pickOption). vitest 3850 OK, eslint and l10n checks clean. Left: TimetableController::sessions (8 query params, API-bound; leave).
+
+## 2026-12-22T22:36:45Z cb-1 (sonnet) short check
+- Main f19c0830 ok; open: #1693 draft + dependabot only; goal 4 left only TimetableController::sessions (API-bound). DONE planninq.
