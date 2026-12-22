@@ -145,6 +145,7 @@ export const useSchemaImportStore = defineStore('schemaImport', {
 		previewLoading: false,
 		result: null,
 		importing: false,
+		updateCheck: null,
 	}),
 
 	actions: {
@@ -308,6 +309,44 @@ export const useSchemaImportStore = defineStore('schemaImport', {
 			} finally {
 				this.importing = false
 			}
+		},
+
+		/**
+		 * Check one imported schema against its source. Writes only `lastCheck`.
+		 *
+		 * @param {number|string} schemaId The schema id.
+		 * @return {Promise<object>} `{ upstream, diff, classification, breaking }`.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+		 */
+		async checkSourceUpdate(schemaId) {
+			this.updateCheck = await importRequest(
+				`${API_URL}/schemas/${encodeURIComponent(schemaId)}/source-update`,
+				{ failure: t('openregister', 'The source could not be checked.') },
+			)
+			return this.updateCheck
+		},
+
+		/**
+		 * Merge the source into a schema. Without `apply` it answers the
+		 * classified diff and writes nothing.
+		 *
+		 * @param {number|string} schemaId The schema id.
+		 * @param {object} body `{ apply?, acknowledgeBreaking?, changeNotice?, resolvedConflicts?, addProperties?, relink? }`.
+		 * @return {Promise<object>} The diff, or `{ schema }` once applied.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		async reimport(schemaId, body = {}) {
+			return importRequest(
+				`${API_URL}/schemas/${encodeURIComponent(schemaId)}/reimport`,
+				{
+					method: 'POST',
+					body,
+					failure: t(
+						'openregister',
+						'The schema could not be updated from its source.',
+					),
+				},
+			)
 		},
 
 		/**

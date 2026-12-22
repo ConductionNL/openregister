@@ -166,3 +166,22 @@ describe('plan helpers', () => {
 		expect(planKey(null)).toBe('')
 	})
 })
+
+describe('source update', () => {
+	it('checks a schema and posts a reimport', async () => {
+		fetch.mockResolvedValueOnce(answer({ classification: 'safe' }))
+		fetch.mockResolvedValueOnce(answer({ schema: { id: 4 } }))
+		const store = useSchemaImportStore()
+		await store.checkSourceUpdate(4)
+		const applied = await store.reimport(4, { apply: true })
+		expect(fetch.mock.calls[0][0]).toBe(
+			'/index.php/apps/openregister/api/schemas/4/source-update',
+		)
+		expect(fetch.mock.calls[1][0]).toBe(
+			'/index.php/apps/openregister/api/schemas/4/reimport',
+		)
+		expect(fetch.mock.calls[1][1].body).toBe(JSON.stringify({ apply: true }))
+		expect(store.updateCheck.classification).toBe('safe')
+		expect(applied.schema.id).toBe(4)
+	})
+})
