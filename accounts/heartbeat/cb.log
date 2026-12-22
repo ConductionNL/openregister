@@ -2096,3 +2096,6 @@
 - 2026-12-22T13:31:24Z cb-8 run-end 44m reason:other: time used (one lane, draft PR portaliq#4916; next step pipelinq page block + render left in lastrun) lanes:portal-boards-conduction-1220
 2026-12-22T13:50:43Z cb-3 start
 2026-12-22T13:58:33Z cb-4 start
+2026-12-22T14:07:21Z cb-4 end app-planninq green:yes scenarios:- perf:0 sig:1 unit
+- 2026-12-22T14:07:21Z cb-4 run-end 20m reason:other: remote session budget, one small unit done lanes:app-planninq
+2026-12-22T14:39:25Z cb-1 start

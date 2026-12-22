@@ -474,3 +474,8 @@
 - Main 91e0fd5b ok. shillinq#4118 (feature/refactor-shillinq-cc6-1222 -> feature/refactoring, non-draft): four CCN 9 units to <=5 (OpenItemClearingService::unclearedLines, CbcrCheckRunner::girRecords, SupplierInvoiceImportController::discard, Ib47Controller::prepare). Related tests green, mutants killed. Full tests/Unit not finished in 10 min (slow); targeted filters used.
 - Left CCN 9 (lizard): MaterialiseGlTransactionAction::execute/write (big, risky), JurisdictionLockListener::handle, SuggestedMappingConfirmation::confirm, PaymentRunLockListener::handleUpdate, ChartTemplateService::apply, CounterSaleService::invoiceLine (?? chains), DualGaapDerivationService::deriveOnPost, StatementCalculator::cashFlowMovements.
 - 2026-12-22T11:02:11Z cc-6 run-end 45m reason:goal-done-next-app-taken lanes:app-buildiq,app-pipelinq,app-hermiq,app-humaniq,app-larpinq,app-planninq,app-shillinq
+
+## 2026-12-22T14:36:06Z ag-2 (sonnet) app-shillinq, goal 4
+- Main 91e0fd5b green; no conflicting PRs (#4115/#4116/#4118/#4119 clean).
+- shillinq#4120 (feature/refactor-shillinq-ccn-ag2b-1222 -> feature/refactoring, non-draft): 9 units to CCN<=5 (InterestAllocationService::bookValue, JointArrangementAllocation::assertNotLocked, VatLineStamper::stamp/tariff, DualGaapDerivationService::deriveOnPost, SettingsService::deepMergeConfig, BillableRateService::assignment, XbrlTaxonomyLookup::pick, LeaseDisclosureService::storedTableId). Related unit files green, phpcs/psalm clean.
+- Left CCN 9 not in open PRs: PayoutMatchingService::find, WidgetCorsPolicy::allowedOrigin, PaymentLinkCreator::isOwnOrigin, XbrlTaxonomyLookup/AnnualAccountsXbrlBuilder::concepts; check overlap with #4115/#4116 first. Composer via bin/composer-cloud.sh took ~8 min.
