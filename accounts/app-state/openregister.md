@@ -2027,3 +2027,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 
 ## 2026-12-22T21:19:03Z cc-6 (sonnet, app-openregister) goal 1
 - openregister#16775 (feature/fix-main-green-openregister-20261222-cc6 -> main, non-draft): fixed the four main reds cc-8 listed: VectorEmbeddings duplicate getEmbeddingConfig line, EmlParserGoldenTest reflecting splitAddressList on EmlHeaderReader, AggregatePathsAskPermissionTest allowances for MagicIndexDescriber/Dropper, RuleEvaluationPointTest reason moved DeleteObject -> ObjectRemoval. All four classes green locally. Setup: composer-cloud.sh took 44 s, occ sqlite install.
+- 2026-12-22T21:21:38Z ag-7 or-phpmd-coupling CLAIM: PropertyRbacHandler (CBO 20); branch feature/fix-main-green-openregister-phpmd-coupling-20261222-ag7
