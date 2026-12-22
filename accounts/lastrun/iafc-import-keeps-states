@@ -1,1 +1,1 @@
-2026-12-22T14:49:24Z cb-7 progress: openregister#16508 main merged in (b7eed6ee, clean; its phpstan red is the inherited Db/Endpoint.php, the unit reds were old-main reds). humaniq#1681 DRAFT: import update keeps stored process fields (REQ-LVM-H02) + tests, unverified locally. NEXT: run humaniq tests (composer install), then the one-off repair (task 3), then mark #1681 ready after #16508 merges.
+2026-12-22T14:57:31Z cb-7 humaniq#1681 complete + OR#16508 updated; READY
