@@ -4040,6 +4040,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/FlowNodeRunMappers[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/FlowNodeSubjectGate[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/FlowNodeTypes[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FlowRunAccess[.]php$'

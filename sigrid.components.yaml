@@ -2027,6 +2027,7 @@ components:
       - ".*/lib/Controller/Support/FlowNodeRunExecution[.]php"
       - ".*/lib/Controller/Support/FlowNodeRunGraph[.]php"
       - ".*/lib/Controller/Support/FlowNodeRunMappers[.]php"
+      - ".*/lib/Controller/Support/FlowNodeSubjectGate[.]php"
       - ".*/lib/Controller/Support/FlowNodeTypes[.]php"
       - ".*/lib/Controller/Support/FlowRunAccess[.]php"
       - ".*/lib/Controller/Support/FlowRunControllerServices[.]php"

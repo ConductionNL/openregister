@@ -528,6 +528,7 @@ Controller/Support/FlowCatalogue.php,16,Controller,Flows,Flows/Controller/Suppor
 Controller/Support/FlowControllerServices.php,10,Controller,Flows,Flows/Controller/Support/FlowControllerServices.php,0,,Processes
 Controller/Support/FlowDefinitions.php,14,Controller,Flows,Flows/Controller/Support/FlowDefinitions.php,0,,Processes
 Controller/Support/FlowNodeRunControllerServices.php,12,Controller,Flows,Flows/Controller/Support/FlowNodeRunControllerServices.php,0,,Processes
+Controller/Support/FlowNodeSubjectGate.php,12,Controller,Flows,Flows/Controller/Support/FlowNodeSubjectGate.php,0,,Processes
 Controller/Support/FlowNodeRunExecution.php,14,Controller,Flows,Flows/Controller/Support/FlowNodeRunExecution.php,0,,Processes
 Controller/Support/FlowNodeRunGraph.php,16,Controller,Flows,Flows/Controller/Support/FlowNodeRunGraph.php,0,,Processes
 Controller/Support/FlowNodeRunMappers.php,10,Controller,Flows,Flows/Controller/Support/FlowNodeRunMappers.php,0,,Processes
