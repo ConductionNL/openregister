@@ -1263,28 +1263,38 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	public function countManyIn(array $tables): array {
 		$this->markListedTablesExist();
 
-		$counts = [];
-		$queries = [];
-		foreach ($tables as $key => $table) {
-			try {
-				$target = $this->resolveCountTable(register: $table->register, schema: $table->schema);
-				if ($target === null) {
-					$counts[$key] = 0;
-					continue;
-				}
+		$plan = array_map(fn (RegisterSchema $table): int|IQueryBuilder|null => $this->batchableCountQuery(table: $table), $tables);
 
-				$queries[$key] = $this->searchHandler->countQueryBuilder(
-					query: ['_count' => true],
-					tableSearch: new TableSearch(table: $table, tableName: $target->tableName)
-				);
-			} catch (Exception $e) {
-				// Left to the caller's own count of this table.
-				continue;
-			}
-		}
+		$counts = array_filter($plan, 'is_int');
+		$queries = array_filter($plan, fn (mixed $step): bool => $step instanceof IQueryBuilder);
 
 		return $counts + (new UnionCounts(db: $this->db))->counts(queries: $queries);
 	}//end countManyIn()
+
+	/**
+	 * The count of one table when it needs no query, or its count query.
+	 *
+	 * @param RegisterSchema $table The table to count.
+	 *
+	 * @return int|IQueryBuilder|null 0 for a table that does not exist, the query otherwise,
+	 *                                null when the table is left to the caller's own count.
+	 */
+	private function batchableCountQuery(RegisterSchema $table): int|IQueryBuilder|null {
+		try {
+			$target = $this->resolveCountTable(register: $table->register, schema: $table->schema);
+			if ($target === null) {
+				return 0;
+			}
+
+			return $this->searchHandler->countQueryBuilder(
+				query: ['_count' => true],
+				tableSearch: new TableSearch(table: $table, tableName: $target->tableName)
+			);
+		} catch (Exception $e) {
+			// Left to the caller's own count of this table.
+			return null;
+		}
+	}//end batchableCountQuery()
 
 	/**
 	 * What the magic-table handlers need to run hand-built SQL.
@@ -1336,11 +1346,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$this->catalogue = new MagicCatalogueCache(local: null, shared: null);
 		try {
-			$factory = $this->container->get(ICacheFactory::class);
-			if ($factory instanceof ICacheFactory === true) {
-				$version = $this->appConfig->getValueString('openregister', 'installed_version', '');
-				$this->catalogue = MagicCatalogueCache::fromFactory(factory: $factory, version: $version);
-			}
+			$this->catalogue = $this->cachedCatalogue() ?? $this->catalogue;
 		} catch (\Throwable $e) {
 			// No cache: every lookup goes to the catalogue, as it did before.
 			return $this->catalogue;
@@ -1348,6 +1354,23 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $this->catalogue;
 	}//end catalogue()
+
+	/**
+	 * The catalogue cache backed by the cache factory, null without a factory.
+	 *
+	 * @return MagicCatalogueCache|null The cache.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) fromFactory() is the named constructor of a value built from the factory.
+	 */
+	private function cachedCatalogue(): ?MagicCatalogueCache {
+		$factory = $this->container->get(ICacheFactory::class);
+		if ($factory instanceof ICacheFactory === false) {
+			return null;
+		}
+
+		$version = $this->appConfig->getValueString('openregister', 'installed_version', '');
+		return MagicCatalogueCache::fromFactory(factory: $factory, version: $version);
+	}//end cachedCatalogue()
 
 	/**
 	 * The metadata column definitions every magic table carries.
@@ -1390,15 +1413,30 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		$sql = 'ALTER TABLE '.$table.' ADD COLUMN '.$ifNotExists.$column.' '.$type;
-		if (isset($definition['default']) === true) {
-			$sql .= ' DEFAULT '.$this->formatDefaultValueForSQL(default: $definition['default']);
-			if (($definition['nullable'] ?? true) === false) {
-				$sql .= ' NOT NULL';
-			}
-		}
+		$sql .= $this->addColumnDefaultSql(definition: $definition);
 
 		return $sql.$this->columnSql()->check(type: (string)$definition['type'], name: (string)$definition['name']);
 	}//end buildAddColumnSql()
+
+	/**
+	 * The DEFAULT (and NOT NULL) tail of an ADD COLUMN statement, empty without a default.
+	 *
+	 * @param array $definition Column definition as MagicMetadataColumns::ALL declares it.
+	 *
+	 * @return string The tail.
+	 */
+	private function addColumnDefaultSql(array $definition): string {
+		if (isset($definition['default']) === false) {
+			return '';
+		}
+
+		$tail = ' DEFAULT '.$this->formatDefaultValueForSQL(default: $definition['default']);
+		if (($definition['nullable'] ?? true) === false) {
+			$tail .= ' NOT NULL';
+		}
+
+		return $tail;
+	}//end addColumnDefaultSql()
 
 	/**
 	 * Every physical magic table, as bare names, whether or not a register still lists its schema.
@@ -3544,18 +3582,26 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		try {
 			return (self::$columnExistsCache[$this->loadTableColumnCache(tableName: $tableName)] ?? []);
 		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[MagicMapper] Failed to check column existence',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'tableName' => $tableName,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logTableFailure(message: '[MagicMapper] Failed to check column existence', tableName: $tableName, error: $e);
 			return [];
 		}
 	}//end tableColumnSet()
+
+	/**
+	 * Log a failed table operation at the level its caller chose to survive it.
+	 *
+	 * @param string    $message   The log message.
+	 * @param string    $tableName The table involved.
+	 * @param Exception $error     What went wrong.
+	 *
+	 * @return void
+	 */
+	private function logTableFailure(string $message, string $tableName, Exception $error): void {
+		$this->logger->warning(
+			message: $message,
+			context: ['file' => __FILE__, 'line' => __LINE__, 'tableName' => $tableName, 'error' => $error->getMessage()]
+		);
+	}//end logTableFailure()
 
 	/**
 	 * The columns of the arm's own schema that its table has.
@@ -4680,15 +4726,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			throw $this->identifierTaken(write: $write);
 		}
 
-		$this->logger->debug(
-			message: '[MagicMapper] Insert lost a race; applying as update',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'uuid' => $write->uuid,
-				'tableName' => $write->tableName,
-			]
-		);
+		$this->logWrite(message: '[MagicMapper] Insert lost a race; applying as update', write: $write);
 		$this->updateObjectInRegisterSchemaTable(write: $write);
 		$this->lastWriteAction = 'update';
 		return $write->uuid;
@@ -4717,17 +4755,24 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$this->updateExistingObject(write: $write);
 		$this->lastWriteAction = 'update';
-		$this->logger->debug(
-			message: '[MagicMapper] Updated object in register+schema table',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'uuid' => $write->uuid,
-				'tableName' => $write->tableName,
-			]
-		);
+		$this->logWrite(message: '[MagicMapper] Updated object in register+schema table', write: $write);
 		return $write->uuid;
 	}//end updateFoundRow()
+
+	/**
+	 * Debug-log one row write with the identifiers a reader needs to find it.
+	 *
+	 * @param string        $message The log message.
+	 * @param MagicRowWrite $write   The write the message is about.
+	 *
+	 * @return void
+	 */
+	private function logWrite(string $message, MagicRowWrite $write): void {
+		$this->logger->debug(
+			message: $message,
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $write->uuid, 'tableName' => $write->tableName]
+		);
+	}//end logWrite()
 
 	/**
 	 * The refusal of a claim on a taken identifier, saying when a soft-deleted object holds it.
