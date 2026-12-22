@@ -102,3 +102,4 @@
 2026-12-18T17:24:45Z jc-1 start
 2026-12-18T17:27:49Z jc-1 end red-pr-a fixed 1, closed 0, withdrawn 1
 2026-12-22T12:24:16Z jc-1 start
+2026-12-22T12:29:53Z jc-1 end app-openregister openregister#16706 CBO RecomputeTimersForCalendarJob + BackfillObjectSlugsCommand
