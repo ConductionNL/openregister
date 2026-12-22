@@ -451,3 +451,6 @@
 ## 2026-12-22T04:24:19Z cc-3 (sonnet, app-shillinq), goal 4
 - Main 91e0fd5b green. shillinq#4111 (feature/refactor-shillinq-sig-cc3-1222 -> feature/refactoring, non-draft; includes #4110 commits): SepaPain008Generator render/writeCreditor/writeTransaction split (openWriter, writeSchemeIdentifier, writeTransactionAmount, writeDebtor), ReserveBalances::chain, RelationLinkService::link (writeLink). Full unit 15961 OK (12.8 min), psalm and phpcs clean.
 - Left: SepaPain008Generator writeGroupHeader/writePaymentBlock/writePaymentType, Application::register*, AppHostRegistration::registerSettings, ReserveBalances yearRow/sums, RelationBothSidesService csvCell/relation.
+
+## 2026-12-22T05:29:00Z cb-8 (opus, app-shillinq), goal 2 unit
+- In progress: branch feature/cov-unit-shillinq-cb8-1222 from feature/test-coverage 32e90e7; tests for the 119 lib classes no test references (list: class name absent from tests/). Vendor via bin/composer-cloud.sh (cache hit, instant).
