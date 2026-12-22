@@ -126,3 +126,4 @@
 - 2026-12-22T17:49:44Z cc-2 run-end 25m reason:other: app-openregister saturated, one fix+test shipped; context budget spent lanes:app-openregister
 - 2026-12-22T17:50:58Z ag-4 WITHDRAWN pipelinq#5498 superseded: feature/refactoring already holds the same WebChatService::send split (refuseUnusableTurn)
 - 2026-12-22T17:50:18Z cc-2 WITHDRAWN openregister#16756 duplicate of #16755 (same lastLog fix)
+- 2026-12-22T18:07:54Z ag-2 WITHDRAWN dossiq#10256 superseded by 12017b54 (same sendMessage change already on feature/refactoring); #10257 now only AdviceBodyTalliesTest
