@@ -428,3 +428,7 @@
 
 2026-12-22T21:46:01Z cb-2 (sonnet) app-buildiq, goal 4
 - buildiq#2567 (feature/refactor-buildiq-cb2b-20261222 -> feature/refactoring, non-draft): writeOrderFindings split (writeFindings helper); 23 journeyValidation tests green, mutation killed. #2566 already merged. Left: stepFindings 14, fromDashboardCanvas 14, validateIndexViewConfig 13, validateI18n 13. Setup: npm install --ignore-scripts then git checkout package-lock/package.json.
+
+2026-12-22T22:57:48Z jc-5 (sonnet) app-buildiq
+- Goal 1: main green. buildiq#2568 (feature/refactor-buildiq-jc5-20261222 -> feature/refactoring, non-draft): stepFindings 14 -> 8, listFieldsAskedBy callback 13 -> 7; 23 specs green, mutation killed.
+- Left (lizard -C 5): dashboardCanvas fromDashboardCanvas 14, indexViews validateIndexViewConfig 13, i18n validateI18n 13, journeyValidation (anonymous)@298 branchFindings 13, writeFindings 13.
