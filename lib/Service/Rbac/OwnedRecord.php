@@ -62,4 +62,15 @@ final class OwnedRecord {
 		$this->previousOwner = $object->getOwner();
 
 	}//end __construct()
+
+	/**
+	 * Whether the record can seed a cascade: it has a uuid and had an owner.
+	 *
+	 * @return bool True when its children may be looked up.
+	 *
+	 * @spec openspec/specs/object-ownership/spec.md
+	 */
+	public function seedsCascade(): bool {
+		return ($this->object->getUuid() !== null && $this->previousOwner !== null && $this->previousOwner !== '');
+	}//end seedsCascade()
 }//end class
