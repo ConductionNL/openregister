@@ -71,3 +71,4 @@
 2026-12-21T22:03:46Z cb-8 end app-hermiq green:yes(main) scenarios:untouched perf:0 sig:18 units (+15 phpcs, 2 phpmd on feature/refactoring) hermiq#2533
 - 2026-12-21T23:13:02Z cb-8 run-end 46m reason:other: coordinator pass + four or-phpmd-size-2 classes pushed on #16628; too little left for another verified class lanes:coordinator,or-phpmd-size-2
 2026-12-22T00:26:40Z cb-8 start
+2026-12-22T00:51:36Z cb-8 end or-phpmd-coupling-2 CouplingBetweenObjects: RelatedRowQueryApplier 30->0 (lane CBO 1 class fewer) on openregister#16630
