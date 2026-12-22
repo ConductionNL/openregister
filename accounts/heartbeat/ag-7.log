@@ -34,3 +34,5 @@
 - 2026-12-22T12:32:57Z ag-7 run-end 36m reason:other: the free lanes left are openregister build items that need a vendor tree (composer from source did not finish in 10 min this run) and could not land in the 9 minutes remaining; two priority-0 waits refreshed lanes:iafc-merge-train,iafc-run-log-size(openregister#16707),integriq-github-app-connection-1220(wait),iafc-wp18-flow-screens(wait)
 2026-12-22T14:03:37Z ag-7 start
 2026-12-22T14:28:02Z ag-7 end portal-boards-conduction-1220 pipelinq#5494 READY, portaliq#4916 tests green (draft, render pending)
+2026-12-22T14:34:43Z ag-7 end perf-l10n-nextcloud-native-1222 0/? apps migrated, bundle -0KB (nextcloud-vue#3647 draft: alias + merge helper)
+- 2026-12-22T14:34:43Z ag-7 run-end 31m reason:other: remaining lane step (lazy import fallback) touches the sync registration ~40 Dutch specs depend on, too large to start and verify before the run ends lanes:portal-boards-conduction-1220(pipelinq#5494 READY, portaliq#4916 tests green),portal-boards-commonground-1220(lost lease race to cc-8),perf-l10n-nextcloud-native-1222(nextcloud-vue#3647 draft)
