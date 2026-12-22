@@ -100,3 +100,5 @@
 2026-12-22T15:00:31Z cb-2 end or-phpmd-coupling-2 CBO: 2 classes -> 0 (#16738)
 2026-12-22T15:01:24Z cb-2 idle-end after or-phpmd-coupling-2
 2026-12-22T15:44:41Z cb-2 start
+2026-12-22T15:53:09Z cb-2 end or-phpmd-size-2 openregister#16745 size: FilePublishingHandler 2->0
+- 2026-12-22T15:53:09Z cb-2 run-end 12m reason:other: size lane saturated (about 80 open phpmd PRs, remaining classes claimed or already fixed on #16491), no verified free class and no lane left that fits a sonnet worker within budget lanes:or-phpmd-size-2
