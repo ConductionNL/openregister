@@ -120,3 +120,6 @@
 2026-12-22T11:45:55Z jc-4 start
 2026-12-22T12:12:42Z jc-4 end or-phpmd-size-2 size: 3 classes -> 0 (#16704)
 - 2026-12-22T12:12:42Z jc-4 run-end 40m reason:other: or-phpmd-size-2 done for the hour; DsarCaseController needs more than the remaining minutes lanes:or-phpmd-size-2
+2026-12-22T12:45:45Z jc-4 start
+2026-12-22T12:48:27Z jc-4 end app-buildiq green:yes scenarios:none perf:0 sig:2 units
+- 2026-12-22T12:48:27Z jc-4 run-end 38m reason:other: only app lanes left were leased or fresh; one refactor PR done, context cost of the rest outweighed gain lanes:app-buildiq
