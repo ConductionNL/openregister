@@ -149,3 +149,5 @@
 2026-12-22T21:51:20Z cc-7 end or-phpmd-size-2 size: no PR; #16653 withdrawn superseded; EntityRecognitionHandler plan noted
 - 2026-12-22T21:51:20Z cc-7 run-end 28m reason:other: composer --prefer-source install (~15 min) and a 10-min full phpmd ate the run; the free class (EntityRecognitionHandler) needs ~70 test retargets, not doable in the remaining minutes, plan written to app-state lanes:or-phpmd-size-2
 2026-12-22T22:24:12Z cc-7 start
+2026-12-22T22:49:32Z cc-7 end or-phpmd-coupling CouplingBetweenObjects: OasService 20->ok (#16777), PropertyRbacHandler 20->16 (#16782)
+- 2026-12-22T22:49:47Z cc-7 run-end 28m reason:other: or-phpmd-coupling gave two classes (OasService 20->ok on #16777, PropertyRbacHandler 20->16 #16782); the next free lanes (portal-boards, app-dossiq) were worked minutes ago by others and need a ~15-min stack before any code, which does not fit the ~15 min left, and openregister already has this run's PR lanes:or-phpmd-coupling
