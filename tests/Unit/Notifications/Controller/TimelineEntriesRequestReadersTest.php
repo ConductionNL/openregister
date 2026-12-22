@@ -1,7 +1,7 @@
 <?php
 
 /**
- * How TimelineEntriesController reads the visibility, withdrawn flag and withdrawal reason of a request.
+ * How the timeline entries controller's support classes read the visibility, withdrawn flag and withdrawal reason of a request.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -15,13 +15,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Controller;
 
-use OCA\OpenRegister\Notifications\Controller\TimelineEntriesController;
+use OCA\OpenRegister\Notifications\Controller\Support\TimelineEntryListing;
+use OCA\OpenRegister\Notifications\Controller\Support\TimelineEntryUpdate;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * @covers \OCA\OpenRegister\Notifications\Controller\TimelineEntriesController
+ * @covers \OCA\OpenRegister\Notifications\Controller\Support\TimelineEntryListing
+ * @covers \OCA\OpenRegister\Notifications\Controller\Support\TimelineEntryUpdate
  */
 final class TimelineEntriesRequestReadersTest extends TestCase {
 
@@ -34,7 +36,12 @@ final class TimelineEntriesRequestReadersTest extends TestCase {
 	 * @return mixed
 	 */
 	private static function read(string $name, mixed $arg): mixed {
-		return (new ReflectionMethod(TimelineEntriesController::class, $name))->invoke(null, $arg);
+		$class = TimelineEntryListing::class;
+		if ($name === 'withdrawalReason') {
+			$class = TimelineEntryUpdate::class;
+		}
+
+		return (new ReflectionMethod($class, $name))->invoke(null, $arg);
 	}//end read()
 
 	/**

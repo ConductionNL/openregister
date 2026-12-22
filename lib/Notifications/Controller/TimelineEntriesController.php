@@ -37,8 +37,6 @@ use OCA\OpenRegister\Exception\EntriesClosedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
-use OCA\OpenRegister\Notifications\Service\Timeline\EntryPin;
-use OCA\OpenRegister\Notifications\Service\Timeline\EntrySearch;
 use OCA\OpenRegister\Notifications\Service\Timeline\ReferenceService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntrySearchService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService;
@@ -48,6 +46,9 @@ use OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCA\OpenRegister\Notifications\Controller\Support\QueryText;
 use OCA\OpenRegister\Notifications\Controller\Support\ReadableObject;
+use OCA\OpenRegister\Notifications\Controller\Support\TimelineEntryListing;
+use OCA\OpenRegister\Notifications\Controller\Support\TimelineEntrySearchRequest;
+use OCA\OpenRegister\Notifications\Controller\Support\TimelineEntryUpdate;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -55,7 +56,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 use Throwable;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 
 /**
  * Timeline entries on an object, and the search across them.
@@ -123,6 +123,27 @@ class TimelineEntriesController extends Controller {
 	private readonly LoggerInterface $logger;
 
 	/**
+	 * One object's timeline, read.
+	 *
+	 * @var TimelineEntryListing
+	 */
+	private readonly TimelineEntryListing $listing;
+
+	/**
+	 * A PUT on an entry: pin, follow-up and withdrawal.
+	 *
+	 * @var TimelineEntryUpdate
+	 */
+	private readonly TimelineEntryUpdate $update;
+
+	/**
+	 * The entry search a request asks for.
+	 *
+	 * @var TimelineEntrySearchRequest
+	 */
+	private readonly TimelineEntrySearchRequest $searchRequest;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                   $request    Request.
@@ -130,10 +151,7 @@ class TimelineEntriesController extends Controller {
 	 *
 	 * @return void
 	 */
-	public function __construct(
-		IRequest $request,
-		TimelineEntriesControllerServices $services,
-	) {
+	public function __construct(IRequest $request, TimelineEntriesControllerServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->objects = $services->domain->objects;
 		$this->entries = $services->domain->entries;
@@ -142,6 +160,9 @@ class TimelineEntriesController extends Controller {
 		$this->references = $services->visibility->references;
 		$this->visibility = $services->visibility->visibility;
 		$this->logger = $services->visibility->logger;
+		$this->listing = new TimelineEntryListing(entries: $this->entries, visibility: $this->visibility);
+		$this->update = new TimelineEntryUpdate(entries: $this->entries);
+		$this->searchRequest = new TimelineEntrySearchRequest(visibility: $this->visibility);
 	}//end __construct()
 
 	/**
@@ -191,108 +212,16 @@ class TimelineEntriesController extends Controller {
 	 */
 	private function listOn(ObjectEntity $object): JSONResponse {
 		$params = $this->request->getParams();
-		$filters = $this->listFilters(object: $object, params: $params);
+		$filters = $this->listing->filters(object: $object, params: $params);
 
 		try {
-			$entries = $this->entries->listForObject(object: $object, query: self::listQuery(params: $params, filters: $filters));
+			$entries = $this->listing->page(object: $object, params: $params, filters: $filters);
 		} catch (Throwable $e) {
 			return $this->unexpected(exception: $e, context: 'index');
 		}
 
-		return self::listed(
-			entries: $entries,
-			meta: ['visibility' => $filters['visibility'], 'canManage' => $this->visibility->mayManage(object: $object)]
-		);
+		return $this->listing->listed(entries: $entries, filters: $filters, object: $object);
 	}//end listOn()
-
-	/**
-	 * The list response: the serialised entries, their count, then the list's metadata.
-	 *
-	 * @param iterable<TimelineEntry> $entries The entries.
-	 * @param array<string, mixed>    $meta    The `visibility` and `canManage` of the list.
-	 *
-	 * @return JSONResponse The entries.
-	 */
-	private static function listed(iterable $entries, array $meta): JSONResponse {
-		$results = self::serialised(entries: $entries);
-
-		return new JSONResponse(['results' => $results, 'total' => count($results)] + $meta);
-	}//end listed()
-
-	/**
-	 * The list filters of a request: the visibility the caller may see and whether withdrawn entries show.
-	 *
-	 * @param ObjectEntity         $object The object.
-	 * @param array<string, mixed> $params The request parameters.
-	 *
-	 * @return array{visibility: string|null, withdrawn: bool} The filters.
-	 */
-	private function listFilters(ObjectEntity $object, array $params): array {
-		$filter = $this->visibility->effectiveFilter(object: $object, requested: self::requestedVisibility(params: $params));
-		// Withdrawn entries are in the record, read only by whoever may manage the object (D-C29-4).
-		$withdrawn = (self::asksWithdrawn(params: $params) === true && $this->visibility->mayManage(object: $object) === true);
-
-		return ['visibility' => $filter, 'withdrawn' => $withdrawn];
-	}//end listFilters()
-
-	/**
-	 * The page of entries a request asks for, under the given filters.
-	 *
-	 * @param array<string, mixed> $params  The request parameters (`limit`, `offset`).
-	 * @param array<string, mixed> $filters The list filters.
-	 *
-	 * @return ListQuery The query.
-	 */
-	private static function listQuery(array $params, array $filters): ListQuery {
-		return new ListQuery(
-			limit: (int)($params['limit'] ?? 50),
-			offset: (int)($params['offset'] ?? 0),
-			filters: $filters
-		);
-	}//end listQuery()
-
-	/**
-	 * The visibility the request asked for, or null when it named none.
-	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 *
-	 * @return string|null The requested visibility.
-	 */
-	private static function requestedVisibility(array $params): ?string {
-		$requested = ($params['visibility'] ?? null);
-		if (is_string($requested) === false) {
-			return null;
-		}
-
-		return $requested;
-	}//end requestedVisibility()
-
-	/**
-	 * Whether the request asks for withdrawn entries too (`withdrawn=true`).
-	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 *
-	 * @return bool True when it asks.
-	 */
-	private static function asksWithdrawn(array $params): bool {
-		return in_array(($params['withdrawn'] ?? null), [true, 'true'], true);
-	}//end asksWithdrawn()
-
-	/**
-	 * The entries as their JSON shape, in order.
-	 *
-	 * @param iterable<TimelineEntry> $entries The entries.
-	 *
-	 * @return array<int, mixed> The serialised entries.
-	 */
-	private static function serialised(iterable $entries): array {
-		$results = [];
-		foreach ($entries as $entry) {
-			$results[] = $entry->jsonSerialize();
-		}
-
-		return $results;
-	}//end serialised()
 
 	/**
 	 * Write an entry.
@@ -384,7 +313,7 @@ class TimelineEntriesController extends Controller {
 			return $this->writeRefused(exception: $e);
 		}
 
-		return new JSONResponse(['results' => self::serialised(entries: $entries)], Http::STATUS_CREATED);
+		return new JSONResponse(['results' => $this->listing->serialised(entries: $entries)], Http::STATUS_CREATED);
 	}//end written()
 
 	/**
@@ -451,7 +380,7 @@ class TimelineEntriesController extends Controller {
 	 * @return JSONResponse The entry, or 404 for an entry the caller may not read.
 	 */
 	private function shown(ObjectEntity $object, TimelineEntry $entry): JSONResponse {
-		if ($this->mayRead(object: $object, visibility: (string)$entry->getVisibility()) === false) {
+		if ($this->listing->mayRead(object: $object, visibility: (string)$entry->getVisibility()) === false) {
 			return new JSONResponse(['message' => 'Entry not found'], Http::STATUS_NOT_FOUND);
 		}
 
@@ -512,7 +441,7 @@ class TimelineEntriesController extends Controller {
 		$data = $this->request->getParams();
 
 		try {
-			$entry = $this->applyUpdate(object: $object, change: ['entry' => $entry, 'data' => $data]);
+			$entry = $this->update->apply(object: $object, change: ['entry' => $entry, 'data' => $data]);
 		} catch (TimelinePermissionException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (TimelineValidationException $e) {
@@ -523,89 +452,6 @@ class TimelineEntriesController extends Controller {
 
 		return new JSONResponse($entry->jsonSerialize());
 	}//end updatedOn()
-
-	/**
-	 * Pin or unpin the entry when the request names `pinned`, close its
-	 * follow-up when the request says `followUp: done`, and withdraw it when the
-	 * request carries `withdrawn: {reason}` (D-C29-4).
-	 *
-	 * @param ObjectEntity         $object The object.
-	 * @param array<string, mixed> $change The entry (`entry`) and the request data (`data`).
-	 *
-	 * @return TimelineEntry The written entry.
-	 *
-	 * @throws TimelinePermissionException When the caller may not manage the object.
-	 * @throws TimelineValidationException When the entry carries no follow-up.
-	 */
-	private function applyUpdate(ObjectEntity $object, array $change): TimelineEntry {
-		$withdrawal = self::withdrawalReason(data: $change['data']);
-		if ($withdrawal !== null) {
-			// Refuse before the pin or follow-up is written, so a refused withdrawal changes nothing.
-			$this->entries->assertMayWithdraw(object: $object, reason: $withdrawal);
-		}
-
-		$entry = $this->applyPinAndFollowUp(object: $object, change: $change);
-
-		if ($withdrawal !== null) {
-			$entry = $this->entries->withdraw(object: $object, entry: $entry, reason: $withdrawal);
-		}
-
-		return $entry;
-	}//end applyUpdate()
-
-	/**
-	 * Pin or unpin the entry when the request names `pinned`, and close its
-	 * follow-up when the request says `followUp: done`.
-	 *
-	 * @param ObjectEntity         $object The object.
-	 * @param array<string, mixed> $change The entry (`entry`) and the request data (`data`).
-	 *
-	 * @return TimelineEntry The entry after these changes.
-	 *
-	 * @throws TimelinePermissionException When the caller may not manage the object.
-	 * @throws TimelineValidationException When the entry carries no follow-up.
-	 */
-	private function applyPinAndFollowUp(ObjectEntity $object, array $change): TimelineEntry {
-		$entry = $change['entry'];
-		$data = $change['data'];
-		if (array_key_exists('pinned', $data) === true) {
-			$entry = $this->entries->pin(
-				object: $object,
-				pin: new EntryPin(entry: $entry, pinned: ($data['pinned'] !== false && $data['pinned'] !== 'false'))
-			);
-		}
-
-		if (($data['followUp'] ?? null) === 'done') {
-			$entry = $this->entries->closeFollowUp(entryObject: $object, entry: $entry);
-		}
-
-		return $entry;
-	}//end applyPinAndFollowUp()
-
-	/**
-	 * The reason of a withdrawal the request carries: null when it carries none,
-	 * the empty string when it names no reason.
-	 *
-	 * @param array<string, mixed> $data The request data.
-	 *
-	 * @return string|null The reason, or null.
-	 */
-	private static function withdrawalReason(array $data): ?string {
-		if (array_key_exists('withdrawn', $data) === false) {
-			return null;
-		}
-
-		$reason = null;
-		if (is_array($data['withdrawn']) === true) {
-			$reason = ($data['withdrawn']['reason'] ?? null);
-		}
-
-		if (is_string($reason) === false) {
-			return '';
-		}
-
-		return $reason;
-	}//end withdrawalReason()
 
 	/**
 	 * The raw inbound message and its headers.
@@ -656,7 +502,7 @@ class TimelineEntriesController extends Controller {
 	 * @return JSONResponse The source, or 404.
 	 */
 	private function sourceOf(ObjectEntity $object, TimelineEntry $entry): JSONResponse {
-		if ($this->mayRead(object: $object, visibility: (string)$entry->getVisibility()) === false) {
+		if ($this->listing->mayRead(object: $object, visibility: (string)$entry->getVisibility()) === false) {
 			return new JSONResponse(['message' => 'Entry not found'], Http::STATUS_NOT_FOUND);
 		}
 
@@ -700,76 +546,13 @@ class TimelineEntriesController extends Controller {
 		}
 
 		try {
-			$results = $this->search->findHitsAsArrays(search: $this->entrySearch(term: $term, params: $params));
+			$results = $this->search->findHitsAsArrays(search: $this->searchRequest->of(term: $term, params: $params));
 		} catch (Throwable $e) {
 			return $this->unexpected(exception: $e, context: 'search');
 		}
 
 		return new JSONResponse(['results' => $results, 'total' => count($results)]);
 	}//end searchEntries()
-
-	/**
-	 * The search a request asks for: its term, visibility, kind and limit.
-	 *
-	 * @param string               $term   The search term.
-	 * @param array<string, mixed> $params The request parameters.
-	 *
-	 * @return EntrySearch The search.
-	 */
-	private function entrySearch(string $term, array $params): EntrySearch {
-		return new EntrySearch(
-			term: $term,
-			visibility: $this->askedVisibility(params: $params),
-			kind: (new QueryText(params: $params))->value(key: 'kind'),
-			limit: (int)($params['limit'] ?? 25)
-		);
-	}//end entrySearch()
-
-	/**
-	 * The visibility a search asked for, when it named one this app knows.
-	 *
-	 * An unknown value is DROPPED rather than refused. The parameter narrows a
-	 * search; a caller that misspells it gets everything they are entitled to,
-	 * which is the same answer as omitting it, and refusing would turn a typo
-	 * into a broken search page.
-	 *
-	 * @param array<string,mixed> $params The request parameters.
-	 *
-	 * @return string|null The flag, or null for no narrowing.
-	 */
-	private function askedVisibility(array $params): ?string {
-		$visibility = (new QueryText(params: $params))->value(key: 'visibility');
-		if ($visibility === null) {
-			return null;
-		}
-
-		if ($this->visibility->isKnownValue(value: $visibility) === false) {
-			return null;
-		}
-
-		return $visibility;
-	}//end askedVisibility()
-
-
-	/**
-	 * Whether a caller may read an entry carrying this visibility.
-	 *
-	 * An internal entry is readable only by somebody who could have set the
-	 * flag in the first place. Answering 404 rather than 403 is deliberate: a
-	 * 403 on a specific entry id confirms that the entry exists.
-	 *
-	 * @param ObjectEntity $object     The object.
-	 * @param string       $visibility The entry's flag.
-	 *
-	 * @return boolean True when the entry may be read.
-	 */
-	private function mayRead(ObjectEntity $object, string $visibility): bool {
-		if ($this->visibility->normalise(value: $visibility) === TimelineVisibilityService::PUBLIC_ENTRY) {
-			return true;
-		}
-
-		return $this->visibility->mayManage(object: $object);
-	}//end mayRead()
 
 	/**
 	 * Resolve the objects a multi-object note also writes on.
