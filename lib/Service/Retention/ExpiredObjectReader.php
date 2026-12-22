@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Retention;
 
 use DateTimeImmutable;
+use LogicException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -41,9 +42,9 @@ class ExpiredObjectReader {
 	/**
 	 * The table the reader is bound to by withTable().
 	 *
-	 * @var RegisterSchema
+	 * @var RegisterSchema|null
 	 */
-	private RegisterSchema $table;
+	private ?RegisterSchema $table = null;
 
 	/**
 	 * Constructor.
@@ -71,6 +72,17 @@ class ExpiredObjectReader {
 
 		return $bound;
 	}//end withTable()
+
+	/**
+	 * The bound table.
+	 *
+	 * @return RegisterSchema
+	 *
+	 * @throws LogicException When the reader was not bound by withTable().
+	 */
+	private function bound(): RegisterSchema {
+		return ($this->table ?? throw new LogicException('Bind the reader with withTable() first'));
+	}//end bound()
 
 	/**
 	 * The schema behind a register's schema id when it opted in and its table exists, else null.
@@ -150,7 +162,7 @@ class ExpiredObjectReader {
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function expired(DateTimeImmutable $now, int $limit): array {
-		$table = $this->table;
+		$table = $this->bound();
 		$qb    = $this->expiredQuery(table: $table, now: $now);
 		$qb->select('_uuid')->orderBy('_expires', 'ASC')->setMaxResults(max(1, $limit));
 
@@ -178,7 +190,7 @@ class ExpiredObjectReader {
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function countExpired(DateTimeImmutable $now): int {
-		$qb = $this->expiredQuery(table: $this->table, now: $now);
+		$qb = $this->expiredQuery(table: $this->bound(), now: $now);
 		$qb->select($qb->func()->count('*', 'expired'));
 		$cursor = $qb->executeQuery();
 		$count  = (int)$cursor->fetchOne();
