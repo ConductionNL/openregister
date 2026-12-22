@@ -62,6 +62,7 @@
   "lib/Controller/Support/AdministratorOnlyGate.php",
   "lib/Controller/Support/AuditTrailPlatform.php",
   "lib/Controller/Support/ChatStreamControllerServices.php",
+  "lib/Controller/Support/ConfigurationWriteData.php",
   "lib/Controller/Support/ControllerSession.php",
   "lib/Controller/Support/ConversationPlatform.php",
   "lib/Controller/Support/DsarCasePlatform.php",
@@ -69,6 +70,7 @@
   "lib/Controller/Support/GdprRegisterReplies.php",
   "lib/Controller/Support/LinkedSourceActions.php",
   "lib/Controller/Support/LinkedSourceResponses.php",
+  "lib/Controller/Support/ObjectActionSelectionAnswers.php",
   "lib/Controller/Support/ObjectLinkRoute.php",
   "lib/Controller/Support/ObjectShareLinkThrottle.php",
   "lib/Controller/Support/ObjectSharingEndpoint.php",
@@ -85,6 +87,7 @@
   "lib/Controller/Support/SessionPrincipal.php",
   "lib/Controller/Support/SettingsControllerServices.php",
   "lib/Controller/Support/SetupControllerServices.php",
+  "lib/Controller/Support/SetupExampleSetRuns.php",
   "lib/Controller/Support/TasksPlatform.php",
   "lib/Controller/Support/TmloControllerServices.php",
   "lib/Controller/Support/TranslationControllerServices.php",
@@ -1314,7 +1317,7 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17793,
+  "Core": 17922,
   "Files": 264,
   "Integrations": 2065,
   "Kernel": 14236,
@@ -2121,6 +2124,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 16981,
- "total_loc": 586174,
+ "total_loc": 586323,
  "violation_degree": 0.0018
 }

@@ -420,7 +420,7 @@ class ObjectActionsController extends Controller {
 		}
 
 		$definition = $this->findDefinition(schema: $selectionSchema, selection: $selection);
-		if ((new ObjectActionSelectionAnswers())->offersBulk(definition: $definition) === false) {
+		if (($definition !== null && $definition->isRunnable() === true && $definition->offersBulk() === true) === false) {
 			return null;
 		}
 
@@ -471,7 +471,7 @@ class ObjectActionsController extends Controller {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		return (new ObjectActionSelectionAnswers())->jobAccepted(job: $job, action: $selection->action);
+		return (new ObjectActionSelectionAnswers())->jobAccepted(job: $job->jsonSerialize(), jobId: $job->getId(), action: $selection->action);
 	}//end startJob()
 
 	/**

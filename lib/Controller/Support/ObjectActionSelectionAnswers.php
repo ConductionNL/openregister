@@ -22,41 +22,29 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Db\BulkJob;
-use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 
 /**
- * The answers an action run on a selection gives: the bulk check, the 202 and one summary row.
+ * The answers an action run on a selection gives: the 202 and one summary row.
  */
 final class ObjectActionSelectionAnswers {
 
 	/**
-	 * Whether a declaration can be run on a selection.
-	 *
-	 * @param ObjectActionDefinition|null $definition The declaration, or null when it cannot be read.
-	 *
-	 * @return bool True for a runnable action offered on the `bulk` surface.
-	 */
-	public function offersBulk(?ObjectActionDefinition $definition): bool {
-		return $definition !== null && $definition->isRunnable() === true && $definition->offersBulk() === true;
-	}//end offersBulk()
-
-	/**
 	 * The 202 for a selection handed to a bulk job.
 	 *
-	 * @param BulkJob $job    The job.
-	 * @param string  $action The action key.
+	 * @param array<string, mixed> $job    The job, serialised.
+	 * @param int|string           $jobId  The job's id.
+	 * @param string               $action The action key.
 	 *
 	 * @return JSONResponse 202 with the job and the link to commit it.
 	 */
-	public function jobAccepted(BulkJob $job, string $action): JSONResponse {
+	public function jobAccepted(array $job, int|string $jobId, string $action): JSONResponse {
 		return new JSONResponse(
 			[
 				'action' => $action,
-				'job' => $job->jsonSerialize(),
-				'links' => ['commit' => '/api/bulk-jobs/' . $job->getId() . '/commit'],
+				'job' => $job,
+				'links' => ['commit' => '/api/bulk-jobs/' . $jobId . '/commit'],
 			],
 			Http::STATUS_ACCEPTED
 		);
