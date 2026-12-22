@@ -572,3 +572,5 @@
 - Four more units split (timeOf, rfc822, sortable, compare) on feature/refactor-decidiq-units-cb4b-1222 -> feature/refactoring. Touched tests green, phpcs clean.
 - TRAP: composer-local.json is TRACKED in decidiq; do not overwrite it for the sandbox install (git checkout it). Lizard counts each nullable `?type` as +1 CCN. phpcs forbids inline ternary and requires named args on internal calls.
 - Still CCN 6+: BoardBookRenderer x4, GoverningDocumentSuccession::datedByDocument, citationsOf, RosterTurnoverService::rows (8), PublicVotingRecords::offices (7).
+## 2026-12-22T08:57:39Z cc-3 (sonnet), app-decidiq goal 4
+- main c9b44767 red only on environment (apt flake, Newman budget). decidiq#3179 (feature/refactor-decidiq-units-cc3-1222 -> feature/refactoring, non-draft): PaperText::packParts, VotingRecordService::partyAt, PaperLocator::locate, GoverningDocumentSuccession::datedByDocument split. tests/Unit 7088 green, phpcs clean. Still CCN 6+: BoardBookRenderer x4, OriImportService (class at length limit), UrgentRatificationService (complexity limit), RosterTurnoverService::rows, PublicVotingRecords::offices, VotingGroupResolver x3, TranscriptionStaffGuard x2.
