@@ -339,28 +339,44 @@ class FlowTokenRouter {
 	}//end chooseExit()
 
 	/**
-	 * The places of the exit taken when no condition held.
+	 * The places of the exits taken when no condition held.
 	 *
-	 * An exit the items are routed to beats the declaration-order else; the
-	 * else takes it otherwise. A branching node is required to have one, so
-	 * finding none here means the document got past the builder's guard and
-	 * the token would vanish — return nothing rather than silently
-	 * broadcasting to every branch.
+	 * Every exit the items are routed to is taken, so items tagged for two
+	 * exits reach both; the declaration-order else is taken when no item is
+	 * routed to any. A branching node is required to have one, so finding
+	 * none here means the document got past the builder's guard and the token
+	 * would vanish, so return nothing rather than silently broadcasting to every
+	 * branch.
 	 *
 	 * @param array<int, array<string, array>> $unconditioned The unconditioned exits (`keys`, `targets`), in declaration order.
 	 * @param array<string, bool>              $tags          The outputs the items are routed to, as keys.
 	 *
 	 * @return array<string> The output places that receive the token.
+	 *
+	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	private function elseExit(array $unconditioned, array $tags): array {
-		foreach ($unconditioned as $exit) {
-			if (array_intersect($exit['keys'], array_keys($tags)) !== []) {
-				return $exit['targets'];
-			}
+		$tagged = array_filter($unconditioned, fn (array $exit): bool => $this->exitIsTagged(keys: $exit['keys'], tags: $tags));
+		if ($tagged === []) {
+			return ($unconditioned[0]['targets'] ?? []);
 		}
 
-		return ($unconditioned[0]['targets'] ?? []);
+		return array_values(array_unique(array_merge(...array_column($tagged, 'targets'))));
 	}//end elseExit()
+
+	/**
+	 * Whether any produced item is routed to this exit, by id or by place.
+	 *
+	 * @param array<int, string>  $keys The exit id and its target places.
+	 * @param array<string, bool> $tags The outputs the items are routed to, as keys.
+	 *
+	 * @return bool True when an item names the exit or one of its places.
+	 *
+	 * @spec openspec/specs/flow-per-item-routing/spec.md
+	 */
+	private function exitIsTagged(array $keys, array $tags): bool {
+		return array_intersect($keys, array_keys($tags)) !== [];
+	}//end exitIsTagged()
 
 	/**
 	 * The output places one declared exit reaches; none for a malformed exit.

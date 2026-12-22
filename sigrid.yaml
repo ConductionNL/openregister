@@ -3574,6 +3574,7 @@ components:
       - ".*/lib/Files/Service/NoteAuthorNames[.]php"
       - ".*/lib/Files/Service/NoteComments[.]php"
       - ".*/lib/Files/Service/NoteExternalId[.]php"
+      - ".*/lib/Files/Service/NoteSyncFields[.]php"
       - ".*/lib/Files/Service/NoteLockService[.]php"
       - ".*/lib/Files/Service/NoteReplies[.]php"
       - ".*/lib/Files/Service/NoteService[.]php"

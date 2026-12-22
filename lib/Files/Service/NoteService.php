@@ -28,6 +28,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
+use OCA\OpenRegister\Kernel\Contracts\Value\NoteSource;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 use OCA\OpenRegister\Db\StoredEntity;
@@ -501,7 +502,7 @@ class NoteService implements NoteServiceInterface {
 			throw new NoteEditForbiddenException();
 		}
 
-		if ($edit->message !== null && $comment->getActorId() !== $userId && $edit->mayManage === false) {
+		if ($edit->message !== null && (new NoteSyncFields())->writtenBy(comment: $comment, userId: $userId) === false && $edit->mayManage === false) {
 			throw new NoteEditForbiddenException();
 		}
 	}//end assertMayEdit()
@@ -609,6 +610,28 @@ class NoteService implements NoteServiceInterface {
 	}//end deleteNote()
 
 	/**
+	 * Link an existing note to the source it was copied from; its text and author stay as they are.
+	 *
+	 * @param int        $noteId The note.
+	 * @param NoteSource $source The source link.
+	 *
+	 * @throws Exception If the note does not exist.
+	 *
+	 * @return array<string, mixed> The linked note.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+	 */
+	#[\Override]
+	public function linkNote(int $noteId, NoteSource $source): array {
+		$comment = $this->loadComment(noteId: $noteId);
+		(new NoteExternalId())->apply(comment: $comment, externalId: $source->externalId());
+		(new NoteSyncFields())->link(comment: $comment, source: $source);
+		$this->commentsManager->save($comment);
+
+		return $this->commentToArray(comment: $comment);
+	}//end linkNote()
+
+	/**
 	 * A note by id, or a 404 when there is none.
 	 *
 	 * @param int $noteId The note id.
@@ -690,11 +713,11 @@ class NoteService implements NoteServiceInterface {
 			'message' => $comment->getMessage(),
 			'actorType' => $comment->getActorType(),
 			'actorId' => $actorId,
-			'actorDisplayName' => $this->names->actorName(actorId: $actorId),
+			'actorDisplayName' => $this->names->actorName(comment: $comment),
 			'createdAt' => $comment->getCreationDateTime()->format('c'),
-			'isCurrentUser' => $this->names->isCurrentUser(actorId: $actorId),
+			'isCurrentUser' => $this->names->isCurrentUser(comment: $comment),
 		] + $this->accessFields(comment: $comment) + self::UNEDITED + $this->comments->replies()->fields(comment: $comment, knownIds: $knownIds)
-			+ (new NoteExternalId())->field(comment: $comment);
+			+ (new NoteExternalId())->field(comment: $comment) + (new NoteSyncFields())->field(comment: $comment);
 	}//end commentToArray()
 
 

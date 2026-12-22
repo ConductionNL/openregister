@@ -7106,6 +7106,8 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/NoteExternalId[.]php$'
         - type: directory
+          value: 'lib/Files/Service/NoteSyncFields[.]php$'
+        - type: directory
           value: 'lib/Files/Service/NoteLockService[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteReplies[.]php$'

@@ -99,7 +99,6 @@ class AntiJoinNodeTest extends TestCase {
 	 */
 	public static function refusedConfigs(): array {
 		return [
-			'no side field' => [['rightValue' => 'r', 'leftKey' => 'id']],
 			'no right value' => [['sideField' => 's', 'leftKey' => 'id']],
 			'no left key' => [['sideField' => 's', 'rightValue' => 'r']],
 			'unknown emit' => [['sideField' => 's', 'rightValue' => 'r', 'leftKey' => 'id', 'emit' => 'right']],

@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Files\Service;
 
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
+use OCP\Comments\IComment;
 
 /**
  * Display names of note authors and lockers, read from the accounts.
@@ -47,15 +48,21 @@ class NoteAuthorNames {
 	}//end __construct()
 
 	/**
-	 * The display name of a note's author: the account's display name, or the actor id itself.
+	 * The display name of a note's author: the account's display name for a user, the stored
+	 * name for an author without an account, else the actor id itself.
 	 *
-	 * @param string|null $actorId The actor id.
+	 * @param IComment $comment The note.
 	 *
 	 * @return string|null The display name.
 	 *
-	 * @spec openspec/specs/object-interactions/spec.md
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
 	 */
-	public function actorName(?string $actorId): ?string {
+	public function actorName(IComment $comment): ?string {
+		$actorId = $comment->getActorId();
+		if ($comment->getActorType() !== 'users') {
+			return ((new NoteSyncFields())->authorName(comment: $comment) ?? $actorId);
+		}
+
 		$actorUser = $this->accounts->userManager->get($actorId);
 		if ($actorUser === null) {
 			return $actorId;
@@ -67,19 +74,19 @@ class NoteAuthorNames {
 	/**
 	 * Whether the session user wrote the note.
 	 *
-	 * @param string|null $actorId The note's actor id.
+	 * @param IComment $comment The note.
 	 *
 	 * @return bool True for the author.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	public function isCurrentUser(?string $actorId): bool {
+	public function isCurrentUser(IComment $comment): bool {
 		$currentUser = $this->accounts->userSession->getUser();
 		if ($currentUser === null) {
 			return false;
 		}
 
-		return $currentUser->getUID() === $actorId;
+		return (new NoteSyncFields())->writtenBy(comment: $comment, userId: $currentUser->getUID());
 	}//end isCurrentUser()
 
 	/**

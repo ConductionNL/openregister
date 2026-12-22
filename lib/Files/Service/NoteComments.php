@@ -128,7 +128,7 @@ class NoteComments {
 		}
 
 		$this->applyAudience(comment: $comment, groups: $audience);
-		(new NoteExternalId())->apply(comment: $comment, externalId: $draft->externalId());
+		(new NoteSyncFields())->apply(comment: $comment, draft: $draft);
 	}//end applyDraft()
 
 	/**
