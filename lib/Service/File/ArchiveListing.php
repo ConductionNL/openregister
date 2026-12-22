@@ -111,6 +111,23 @@ final class ArchiveListing {
 	}//end members()
 
 	/**
+	 * The first member the enumerator did not admit (refused or encrypted), or null when every member is listed.
+	 *
+	 * @return array{path: string, size: int, compressedSize: int, mimeType: string, status: string, depth: int}|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
+	 */
+	public function firstUnlisted(): ?array {
+		foreach ($this->members as $member) {
+			if ($member['status'] !== self::LISTED) {
+				return $member;
+			}
+		}
+
+		return null;
+	}//end firstUnlisted()
+
+	/**
 	 * The bound the listing stopped at, or null when it is complete.
 	 *
 	 * @return string|null
