@@ -526,3 +526,8 @@
 - Main 7044499c: CI run still queued (no verdict). #1679/#1684 blocked, waiting for merge round.
 - Goal 4: humaniq#1686 (feature/sig-units-humaniq-cb2-1222 -> feature/refactoring, non-draft): AnalyticsService::getTrends row loading moved to rowsForMetric. 319 Analytics tests OK, mutant killed. LoonbeslagController::withdraw already split by #1685.
 - Next: NlCaoChecks, NlAdministratieChecks::tables, PayrollNetPayService::collectLines/createOrAdoptPaymentRun, PageController/PwaController::manifest.
+
+## 2026-12-22T19:49:10Z cc-2 (sonnet) app-humaniq
+- Main d545847a: CI queued (no verdict). #1679 merged. Promotion #1649 was dirty (one docblock hunk in MigrateHoursProcess::loadAll): humaniq#1687 (feature/fix-promo-conflicts-humaniq-cc2-20261222 -> feature/refactoring, non-draft) merges main in.
+- Goal 4: PwaController::manifest icons split (branch feature/sig-units-humaniq-cc2-1222, PR into feature/refactoring), mutant killed.
+- Setup: plain composer install took 12s here (no composer-cloud needed). Next: NlCaoChecks, PayrollNetPayService units.

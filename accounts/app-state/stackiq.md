@@ -478,3 +478,6 @@
 - NEXT goal 2: only needs-new-test scenarios left (contactpersonen-api needs OpenRegister classes: run in a stack; view-enrichment-api filter scenarios are spec drift; deelnames-gebruik shape scenarios likewise).
 - 2026-12-22T18:44Z cc-5 final: #2946 head also covers ArchitectureViewDraftService::save/saveDraftView, GemmaStandardLinker::index, resolveImportForce, loadOwnedGebruik (31 lib files touched, phpmd clean on each, full unit suite 5917 OK). CmdbWorkbookReader is at the ExcessiveClassLength limit (1000): do not add methods there (readHeaders split reverted).
 - 2026-12-22T18:45:40Z cc-5 NOTE: #2945/#2946 merged 18:26Z before my later pushes; follow-up PR opened for the rest of feature/sig-units-stackiq-cc5-1222
+
+## 2026-12-22T19:43:25Z jc-3 (sonnet) app-stackiq
+- Main f4abd5f: only Dependabot red. stackiq#2948 (feature/sig-units-stackiq-jc3-1222 -> feature/refactoring, non-draft): ConnectionSuggestionService::carried and EnvironmentChangeListener::handle split (40/45 to 26/16 NLOC). Unit suite 5917 OK, mutants killed. Left: suggestFor 30, carryOverSuggestions 27. Setup: ~/w vendor cache reuse; clone must not live in ~/w.
