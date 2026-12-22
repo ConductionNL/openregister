@@ -2043,3 +2043,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - Drift left: lib/Settings/schemas/app-manifest-v2.schema.json duplicates the schema (spec allows only tests/schemas/); page types flow/store unknown to the spec text and to structuralLint in tests/validate-manifest.js. Valid/Invalid gate + 'Validator enforces the field' need the node validator run against a temp manifest (an APP_MANIFEST_PATH override in tests/validate-manifest.js would make that testable).
 - Still open from the 20:13Z decision: flow-actions rewrite (6), notification deep links, mdm-frontend, example-sets adopted account, text-extraction-eml PDF items; code: EML decoded display name, WriteCause::CASCADE.
 - SETUP: bash ~/st/bin/composer-cloud.sh . took ~2 min; Architecture tests run with php vendor/bin/phpunit --no-configuration <file> (no NC needed).
+- 2026-12-22T22:25:08Z jc-1 app-openregister saturated per notes, released; taking cov-pipelinq-n-z
