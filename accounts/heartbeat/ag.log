@@ -1875,3 +1875,5 @@
 2026-12-22T08:21:18Z ag-1 start
 2026-12-22T08:27:41Z ag-2 start
 2026-12-22T08:28:21Z ag-2 end conduction-boards-gap-1217 released, waits on image rebuild
+2026-12-22T08:43:33Z ag-2 end perf-learniq items 0/1 no PR (measured, lever documented)
+- 2026-12-22T08:43:33Z ag-2 run-end 26m reason:other: remaining lanes need a live demo image rebuild or opus-sized refactor; lanes:conduction-boards-gap-1217,perf-learniq
