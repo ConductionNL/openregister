@@ -1909,3 +1909,4 @@
 - 2026-12-22T16:17:03Z ag-6 run-end 31m reason:context-full lanes:app-dossiq
 2026-12-22T16:19:14Z ag-7 end or-phpmd-size size: 3 classes -> ok on #16491 (DeletedController TMM, ODataQueryTranslator EC, BaseImportRun EC); 3 pushes
 - 2026-12-22T16:19:14Z ag-7 run-end 20m (sandbox clock) reason:context-full lanes:or-phpmd-size
+2026-12-22T16:56:27Z ag-7 done shillinq-accounting-source-import shillinq#4122 green
