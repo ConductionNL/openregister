@@ -61,7 +61,14 @@ use UnexpectedValueException;
 /**
  * Executes a named flow as a step, optionally waiting for its result.
  */
-class SubFlowNode extends LogicNodeBase implements IFlowNode, SubFlowNodeInterface, IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy, IFlowWriteSimulation {
+class SubFlowNode extends LogicNodeBase implements
+	IFlowNode,
+	SubFlowNodeInterface,
+	IFlowNodeConfigKeys,
+	IFlowNodeConfigForm,
+	IFlowNodeTaxonomy,
+	IFlowWriteSimulation
+{
 
 	/**
 	 * How deep a chain of sub-flows may go before it is refused.
