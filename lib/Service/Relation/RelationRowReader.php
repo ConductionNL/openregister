@@ -74,7 +74,8 @@ class RelationRowReader implements ObjectRelationReaderInterface {
 	#[\Override]
 	public function declarationFor(?int $schemaId, string $property, string $language = 'nl'): ?array {
 		// No schema reads as no declaration: the resolver answers null for it.
-		return $this->stores->relationTypes->descriptorFor(schema: $this->schemaOrNull(schemaId: $schemaId), property: $property, language: $language);
+		$schema = $this->schemaOrNull(schemaId: $schemaId);
+		return $this->stores->relationTypes->descriptorFor(schema: $schema, property: $property, language: $language);
 	}//end declarationFor()
 
 	/**
@@ -146,7 +147,8 @@ class RelationRowReader implements ObjectRelationReaderInterface {
 	 */
 	#[\Override]
 	public function render(ObjectRelation $row, string $direction, string $language = 'nl'): array {
-		$relation = $this->stores->relationTypes->row(descriptor: $this->descriptorOf(row: $row, language: $language), direction: $direction, path: null);
+		$descriptor = $this->descriptorOf(row: $row, language: $language);
+		$relation   = $this->stores->relationTypes->row(descriptor: $descriptor, direction: $direction, path: null);
 
 		return $this->withRelation(row: $row, relation: $relation);
 	}//end render()
@@ -217,7 +219,8 @@ class RelationRowReader implements ObjectRelationReaderInterface {
 		$type     = (string)$row->getRelationType();
 		try {
 			$schema = $this->stores->schemaMapper->find($schemaId, _rbac: false, _multitenancy: false);
-			return $this->fields->descriptorOfType(descriptors: $this->stores->relationTypes->descriptors(schema: $schema, language: $language), type: $type);
+			$descriptors = $this->stores->relationTypes->descriptors(schema: $schema, language: $language);
+			return $this->fields->descriptorOfType(descriptors: $descriptors, type: $type);
 		} catch (\Exception $e) {
 			$this->logger->debug(
 				message: '[ObjectRelationService] Could not resolve a relation type against its schema',
