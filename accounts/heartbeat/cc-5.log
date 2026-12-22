@@ -72,3 +72,6 @@
 - 2026-12-22T00:42:08Z cc-5 run-end 36m reason:other: learniq goals 1 and 4 done, coverage and perf need a live stack; 5 unit failures on feature/performance left in app-state/learniq.md lanes:or-phpmd-size-2,app-learniq
 2026-12-22T01:09:40Z cc-5 start
 2026-12-22T01:29:49Z cc-5 end or-phpmd-size-2 BulkController TMM 36->0
+2026-12-22T02:08:19Z cc-5 start
+2026-12-22T02:11:23Z cc-5 end app-openregister green:format fixed, PHPUnit reds untouched scenarios:- perf:0 sig:0
+- 2026-12-22T02:11:23Z cc-5 run-end 3m reason:context-full lanes:app-openregister

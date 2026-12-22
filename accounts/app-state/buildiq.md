@@ -370,3 +370,7 @@
 - Setup that worked: bash ~/st/bin/composer-cloud.sh /home/user/buildiq; npx -y npm@11 ci --ignore-scripts (npm 10 refuses the lock); vitest console.log is swallowed, throw an Error to see values.
 - SPEC GAPS found (not claimable, need spec or code decision): copilot panel has no "no language model" message (only Settings card); import dialog shows no "40 permits imported"; github status lastPulledSha always null; openbuild-runtime Design/Raw JSON tab and "No applications available" empty state do not exist in code; procest-workflow-attachments spec says /apps/procest but the code calls /apps/dossiq; ai-chat-companion streaming/heartbeat live in OpenRegister, only Playwright tests exist.
 - Left: src with no test reference is now only offlineWorker.js (service worker). Remaining 120 gate scenarios mostly need the Playwright stack (openbuild-page-designer, platform-properties, openbuild-walkthrough-editor, openbuild-first-time-setup, openbuild-runtime history tags). Goals 3 and 4 not worked this run (one PR per repo per run).
+
+## 2026-12-22T02:05:09Z cc-4 (sonnet) app-buildiq, goal 4
+- Goal 1: main 8c8e82de green, no CONFLICTING PRs of ours. buildiq#2553 (feature/refactor-buildiq-cc4d-20261222 -> feature/refactoring, non-draft): CopilotTextTask::run and CopilotService::runTextToTextTask 5 -> 4 params (options array); 203 Copilot tests green, phpcs/psalm clean.
+- Left: AutomationFlowBuilder::build 5, CopilotService::plan/requestPlanFromLlm 6, AppOverrideService::upsert, ApplicationConnectionsService::row, AgentChannelProvisioner::applyOne.
