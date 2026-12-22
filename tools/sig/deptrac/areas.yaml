@@ -6368,6 +6368,10 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/CredentialListing[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/CredentialMinting[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CredentialUpdates[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/CredentialOauth2ControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialOauth2Domain[.]php$'

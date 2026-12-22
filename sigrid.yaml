@@ -3202,6 +3202,8 @@ components:
       - ".*/lib/Controller/Support/CredentialControllerServices[.]php"
       - ".*/lib/Controller/Support/CredentialDeletion[.]php"
       - ".*/lib/Controller/Support/CredentialListing[.]php"
+      - ".*/lib/Controller/Support/CredentialMinting[.]php"
+      - ".*/lib/Controller/Support/CredentialUpdates[.]php"
       - ".*/lib/Controller/Support/CredentialOauth2ControllerServices[.]php"
       - ".*/lib/Controller/Support/CredentialOauth2Domain[.]php"
       - ".*/lib/Controller/Support/CredentialOauth2Mappers[.]php"

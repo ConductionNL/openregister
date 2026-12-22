@@ -24,7 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
+use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -186,4 +189,27 @@ final class CredentialListing {
 
 		return $results;
 	}//end organisationCredentials()
+
+	/**
+	 * Load a credential without RBAC (the management guard decides), or null when it does not load.
+	 *
+	 * @param string $id The credential UUID.
+	 *
+	 * @return ObjectEntity|null The credential, or null.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 */
+	public function loadCredential(string $id): ?ObjectEntity {
+		try {
+			return (new WriteCause())->asLookup(fn () => $this->services->vault->objectService->find(
+				id: $id,
+				options: new ObjectFindOptions(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
+				_rbac: false
+			));
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end loadCredential()
 }//end class
