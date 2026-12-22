@@ -52,6 +52,48 @@ class SubFlowNodeTest extends TestCase {
 	}//end finishedRun()
 
 	/**
+	 * A waited child's write outcomes are rolled up into the sub-flow step's report.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-run-outcome-summary/spec.md#requirement-a-sub-flow-run-names-the-run-that-called-it-req-fesr-021
+	 */
+	public function testAWaitedChildsOutcomesRollUpIntoTheStepsReport(): void {
+		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'child', 'edges' => []]);
+		$this->runs->method('queueRun')->willReturn($this->finishedRun(FlowRun::STATUS_QUEUED));
+		$child = $this->finishedRun(FlowRun::STATUS_COMPLETED);
+		$child->setLog([['transition' => 'w', 'type' => 'write', 'report' => ['outcomes' => ['created' => 2, 'updated' => 1]]]]);
+		$this->runs->method('executePass')->willReturn($child);
+		$report = new \OCA\OpenRegister\Service\Flow\FlowStepReport();
+
+		$this->node->execute(new FlowNodeCall(items: [FlowItems::item(json: ['a' => 1]), FlowItems::item(json: ['a' => 2])], config: ['flowId' => 'child', 'fanOut' => true], context: [\OCA\OpenRegister\Service\Flow\FlowStepReport::CONTEXT_KEY => $report]));
+
+		$outcomes = $report->take()['outcomes'];
+		$this->assertSame(4, $outcomes['created']);
+		$this->assertSame(2, $outcomes['updated']);
+	}//end testAWaitedChildsOutcomesRollUpIntoTheStepsReport()
+
+	/**
+	 * In a dry run the sub-flow step runs too, and its child run inherits the dry-run mode.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#scenario-a-sub-flow-step-runs-its-child-as-a-dry-run
+	 */
+	public function testADryRunSimulatesASubFlowByRunningItsChildAsADryRun(): void {
+		$this->resolvers->method('resolveFlow')->with('child')->willReturn(['id' => 'child', 'edges' => []]);
+		$produced = [FlowItems::item(json: ['answer' => 42])];
+		$this->runs->expects($this->once())->method('queueRun')
+			->with('child', $this->callback(static fn (\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions $o): bool => (new \OCA\OpenRegister\Service\Flow\FlowRunMode())->isDryRun(context: $o->context) === true))
+			->willReturn($this->finishedRun(FlowRun::STATUS_QUEUED));
+		$this->runs->method('executePass')->willReturn($this->finishedRun(FlowRun::STATUS_COMPLETED, $produced));
+
+		$out = $this->node->simulate(new FlowNodeCall(items: [], config: ['flowId' => 'child'], context: ['mode' => 'dry-run']));
+
+		$this->assertSame(42, $out[0]['json']['answer']);
+	}//end testADryRunSimulatesASubFlowByRunningItsChildAsADryRun()
+
+	/**
 	 * A waited sub-flow runs seeded with the step's items, and its output items become the step's output.
 	 *
 	 * @spec openspec/specs/flow-sub-flow/spec.md#scenario-a-waited-sub-flow-returns-its-result
@@ -71,6 +113,44 @@ class SubFlowNodeTest extends TestCase {
 		$this->assertCount(1, $out);
 		$this->assertSame(42, $out[0]['json']['answer']);
 	}//end testWaitRunsTheSubFlowAndReturnsItsItems()
+
+	/**
+	 * With keepItems a waited, fanned-out sub-flow still runs once per item, but the
+	 * step carries on with its own items instead of the children's output.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/sub-flow-keep-items/specs/flow-sub-flow/spec.md#scenario-a-fanned-out-upsert-hands-on-one-item-per-record
+	 */
+	public function testKeepItemsCarriesOnWithTheStepsOwnItems(): void {
+		$this->resolvers->method('resolveFlow')->with('child')->willReturn(['id' => 'child', 'edges' => []]);
+		$stepItems = [FlowItems::item(json: ['key' => 'A-1']), FlowItems::item(json: ['key' => 'A-2'])];
+		$followers = [FlowItems::item(json: ['follower' => 1]), FlowItems::item(json: ['follower' => 2])];
+		$this->runs->method('queueRun')->willReturn($this->finishedRun(FlowRun::STATUS_QUEUED));
+		$this->runs->expects($this->exactly(2))->method('executePass')
+			->willReturn($this->finishedRun(FlowRun::STATUS_COMPLETED, $followers));
+
+		$config = ['flowId' => 'child', 'fanOut' => true, 'keepItems' => true];
+		$out = $this->node->execute(new FlowNodeCall(items: $stepItems, config: $config, context: []));
+
+		$this->assertSame($stepItems, $out);
+	}//end testKeepItemsCarriesOnWithTheStepsOwnItems()
+
+	/**
+	 * With keepItems a child that did not complete still fails the step.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/sub-flow-keep-items/specs/flow-sub-flow/spec.md#requirement-a-waited-sub-flow-can-keep-its-own-items-req-sfk-001
+	 */
+	public function testKeepItemsStillRaisesOnAFailedChild(): void {
+		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'child', 'edges' => []]);
+		$this->runs->method('queueRun')->willReturn($this->finishedRun(FlowRun::STATUS_QUEUED));
+		$this->runs->method('executePass')->willReturn($this->finishedRun(FlowRun::STATUS_FAILED));
+
+		$this->expectException(\RuntimeException::class);
+		$this->node->execute(new FlowNodeCall(items: [FlowItems::item(json: ['a' => 1])], config: ['flowId' => 'child', 'keepItems' => true], context: []));
+	}//end testKeepItemsStillRaisesOnAFailedChild()
 
 	public function testFireAndForgetQueuesAndPassesItemsThrough(): void {
 		$input = [FlowItems::item(json: ['in' => 1])];
@@ -183,4 +263,22 @@ class SubFlowNodeTest extends TestCase {
 		$this->assertTrue($this->node->isAvailableForScope(IManager::SCOPE_ADMIN));
 		$this->assertTrue($this->node->isAvailableForScope(IManager::SCOPE_USER));
 	}//end testItIsAvailableInBothScopes()
+
+	/**
+	 * A step may name its sub-flow by slug: it is resolved in the calling flow's organisation when the step runs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
+	 */
+	public function testASlugNamesTheSubFlowOfTheCallingFlowsOrganisation(): void {
+		$this->resolvers->expects($this->once())->method('resolveFlowReference')
+			->with('jira-issue-upsert', 'parent-uuid')
+			->willReturn('child-uuid');
+		$this->resolvers->expects($this->once())->method('resolveFlow')->with('child-uuid')->willReturn(['id' => 'child-uuid', 'edges' => []]);
+		$this->runs->method('queueRun')->willReturn($this->finishedRun(FlowRun::STATUS_QUEUED));
+		$this->runs->method('executePass')->willReturn($this->finishedRun(FlowRun::STATUS_COMPLETED, []));
+
+		$this->node->execute(new FlowNodeCall(items: [], config: ['flow' => 'jira-issue-upsert'], context: ['flowId' => 'parent-uuid']));
+	}//end testASlugNamesTheSubFlowOfTheCallingFlowsOrganisation()
 }//end class

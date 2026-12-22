@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ContactMatchCacheInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleFinalStatesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleTransitionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleTransientInputsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\TransitionInFlightInterface;
 use OCA\OpenRegister\Service\Object\FacetWeekNumbering;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedService;
@@ -76,6 +77,7 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\BuiltInToolProvidersInterface
 use OCA\OpenRegister\Mcp\BuiltIn\FlowBuiltInToolProviders;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleTransientInputs;
 use OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode;
 use OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\McpClientNode;
@@ -206,6 +208,7 @@ final class FlowWiring {
 		LifecycleTransitionInterface::class => TransitionEngine::class,
 		LifecycleOffEdgeMoveInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMove::class,
 		\OCA\OpenRegister\Kernel\Contracts\LifecycleOffEdgeMarksInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks::class,
+		LifecycleTransientInputsInterface::class => LifecycleTransientInputs::class,
 		LifecycleActionsInterface::class => TransitionEngine::class,
 		ExpressionDefaultsInterface::class => ExpressionDefaults::class,
 		ObjectWatchMarkersInterface::class => WatcherService::class,

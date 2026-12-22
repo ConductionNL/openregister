@@ -269,20 +269,15 @@ abstract class FlowHop {
 
 	/**
 	 * A bounded sample of an item list. It always carries the true `count`,
-	 * and `truncated` says whether `items` is all of them.
+	 * and `truncated` says whether `items` is all of them. Each sampled item is
+	 * bounded in bytes too (FlowLogItemCap).
 	 *
 	 * @param array $items The item list.
 	 *
 	 * @return array{count: int, truncated: bool, items: array<int, mixed>} The sample.
 	 */
 	private function sample(array $items): array {
-		$total = count($items);
-
-		return [
-			'count' => $total,
-			'truncated' => ($total > FlowEngine::LOG_ITEM_SAMPLE),
-			'items' => array_slice($items, 0, FlowEngine::LOG_ITEM_SAMPLE),
-		];
+		return (new FlowLogItemCap())->sample(items: $items);
 	}//end sample()
 
 	/**

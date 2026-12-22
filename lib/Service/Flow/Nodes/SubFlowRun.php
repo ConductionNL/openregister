@@ -25,7 +25,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Service\Flow\FlowRunOutcomeSummary;
+use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Service\Flow\FlowToken;
+use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
 
 /**
  * One call of {@see SubFlowNode}.
@@ -38,6 +41,13 @@ use OCA\OpenRegister\Service\Flow\FlowToken;
  * @spec openspec/specs/flow-nodes/spec.md
  */
 final class SubFlowRun {
+
+	/**
+	 * The write outcomes of the waited-on children so far, rolled up into the step's report.
+	 *
+	 * @var array<string, int>
+	 */
+	private array $childOutcomes = [];
 
 	/**
 	 * Name the call.
@@ -94,7 +104,28 @@ final class SubFlowRun {
 	 */
 	public function absorb(FlowRun $child): void {
 		$this->parentToken()->merge((array)(($child->getContext() ?? [])[FlowToken::CONTEXT_KEY] ?? []));
+		$this->rollUp(child: $child);
 	}//end absorb()
+
+	/**
+	 * Add a finished child's write outcomes to the step's report, so the parent's summary counts what its children wrote.
+	 *
+	 * @param FlowRun $child The finished child run.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-run-outcome-summary/spec.md#requirement-a-sub-flow-run-names-the-run-that-called-it-req-fesr-021
+	 */
+	private function rollUp(FlowRun $child): void {
+		$report = ($this->context[FlowStepReport::CONTEXT_KEY] ?? null);
+		if (($report instanceof FlowStepReport) === false) {
+			return;
+		}
+
+		$summary = (new FlowRunOutcomeSummary())->summarize(log: (array)($child->getLog() ?? []));
+		$this->childOutcomes = (new FlowWriteOutcomes())->sum(left: $this->childOutcomes, right: $summary['outcomes']);
+		$report->put(key: FlowWriteOutcomes::REPORT_KEY, value: $this->childOutcomes);
+	}//end rollUp()
 
 	/**
 	 * The parent's token: its own instance when the context carries one, so a
