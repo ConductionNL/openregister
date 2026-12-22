@@ -9,3 +9,5 @@
 2026-12-22T06:10:48Z ag-8 end integriq-github-app-connection-1220 still waiting on Ruben (5.1)
 2026-12-22T06:34:30Z ag-8 end iafc-synced-notes #16643 main merged + 4c-ii pushed
 2026-12-22T06:35:02Z ag-8 start or-phpmd-static
+2026-12-22T06:42:54Z ag-8 end or-phpmd-static #16562 main merged, CI rerunning
+- 2026-12-22T06:43:10Z ag-8 run-end 33m reason:other: two lanes done (iafc-synced-notes: #16643 main merged + 4c-ii pushed, only 2b left; or-phpmd-static: #16562 main merged, waits on CI); integriq-github-app-connection-1220 still waits on Ruben (refreshed); every other free prio 0-1 lane has a waiting file or needs a laptop measure, and ~12 min cannot reach a verified push on a new openregister lane (Flow suite alone takes 4 min) lanes:integriq-github-app-connection-1220,iafc-synced-notes,or-phpmd-static

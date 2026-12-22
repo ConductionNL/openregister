@@ -1869,3 +1869,4 @@
 - 2026-12-22T06:23:24Z ag-5 run-end 37m reason:other: only lane taken could not be reproduced here (4 green full vitest runs, 3 under load); lane waiting file written lanes:launchpad-flaky-specs-1222
 2026-12-22T06:36:21Z ag-3 start
 2026-12-22T06:48:42Z ag-3 end app-dossiq green:yes scenarios:n/a perf:0 sig:1 unit
+2026-12-22T06:43:06Z ag-4 start

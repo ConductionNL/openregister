@@ -30,6 +30,8 @@ The flow run log stores every step's full items:
 
 7. **Keep the reason of every failed write** (finding from the Jira dry run: 106 relation writes failed and no reason was stored). A step's report holds the counts and only a truncated sample of 5 items. Store each failed item's error message, capped but never dropped for failures.
 
+8. **`occ maintenance:repair` dies with OOM (4 GB) in `SeedFlowRunTriggerSubject`** (found on the local :8080, 22 Dec). It pages 500 flow runs at a time WITH their full logs, and the run table was 9.2 GB. The repair steps after it (incl. `PinPerArrivalMerges`) never ran, and the crash left maintenance mode ON. Make every repair step that walks flow runs page without the log columns (select only what it needs) or with a small page. Add a test with large rows. Check the other repair steps that walk `flow_run` the same way.
+
 **Coordinate with the lanes that touch the run report:**
 - iafc-wp8-substeps (`FlowSubStepLog`, the sub-steps in the step report);
 - iafc-wp1a-sync-run (the run `summary`, `outcomes`).
