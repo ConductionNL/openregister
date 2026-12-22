@@ -2080,3 +2080,5 @@
 2026-12-22T11:26:13Z cb-8 end hub-eboekhouden-connector-1219 superseded, done
 2026-12-22T11:37:37Z cb-1 start
 2026-12-22T11:44:30Z cb-2 start
+2026-12-22T11:47:26Z cb-1 end app-openregister green:no (phpmd EC five classes done) scenarios:- perf:0 sig:5 units
+- 2026-12-22T11:47:26Z cb-1 run-end 11m reason:context-full lanes:app-openregister
