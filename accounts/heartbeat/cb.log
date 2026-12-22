@@ -2076,3 +2076,4 @@
 - 2026-12-22T11:07:10Z cb-3 run-end 26m reason:other: three keepiq goal-4 units done, one lane only, stopping to avoid a stale session lanes:app-versioniq,app-keepiq
 2026-12-22T11:04:40Z cb-1 end or-phpmd-coupling-2 ObjectWrites CBO 14->12 (#16692)
 - 2026-12-22T11:04:40Z cb-1 run-end 56m reason:other: phpmd full scan + setup used the run lanes:or-phpmd-coupling-2
+2026-12-22T11:25:34Z cb-8 start
