@@ -31,21 +31,59 @@ namespace OCA\OpenRegister\Service\SchemaImport;
  */
 final class UpstreamVersion {
 	/**
+	 * Optional record keys and their defaults.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const DEFAULTS = ['url' => '', 'etag' => null, 'commit' => null, 'fetchedAt' => null];
+
+	/**
+	 * Release tag, version number, commit date or ETag.
+	 *
+	 * @var string
+	 */
+	public readonly string $version;
+
+	/**
+	 * The URL the version was read from (empty when none).
+	 *
+	 * @var string
+	 */
+	public readonly string $url;
+
+	/**
+	 * The ETag of the upstream document, when known.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $etag;
+
+	/**
+	 * The commit SHA of a tree provider, when known.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $commit;
+
+	/**
+	 * ISO 8601 time of the read, when it was fetched.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $fetchedAt;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string      $version   Release tag, version number, commit date or ETag.
-	 * @param string      $url       The URL the version was read from (empty when none).
-	 * @param string|null $etag      The ETag of the upstream document, when known.
-	 * @param string|null $commit    The commit SHA of a tree provider, when known.
-	 * @param string|null $fetchedAt ISO 8601 time of the read, when it was fetched.
+	 * @param array<string, mixed> $record The fields by name: version, url, etag, commit, fetchedAt (url, etag, commit, fetchedAt optional).
 	 */
-	public function __construct(
-		public readonly string $version,
-		public readonly string $url = '',
-		public readonly ?string $etag = null,
-		public readonly ?string $commit = null,
-		public readonly ?string $fetchedAt = null,
-	) {
+	public function __construct(array $record) {
+		$record = $record + self::DEFAULTS;
+		$this->version = $record['version'];
+		$this->url = $record['url'];
+		$this->etag = $record['etag'];
+		$this->commit = $record['commit'];
+		$this->fetchedAt = $record['fetchedAt'];
 	}//end __construct()
 
 	/**

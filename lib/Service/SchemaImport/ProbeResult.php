@@ -33,19 +33,43 @@ namespace OCA\OpenRegister\Service\SchemaImport;
  */
 final class ProbeResult {
 	/**
+	 * Optional record keys and their defaults.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const DEFAULTS = ['detail' => []];
+
+	/**
+	 * Whether the provider answered with what its kind expects.
+	 *
+	 * @var bool
+	 */
+	public readonly bool $reachable;
+
+	/**
+	 * A sentence an administrator can act on.
+	 *
+	 * @var string
+	 */
+	public readonly string $message;
+
+	/**
+	 * Details such as the API version or the number of entries; never a secret.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public readonly array $detail;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param bool                 $reachable Whether the provider answered with what its kind expects.
-	 * @param string               $message   A sentence an administrator can act on.
-	 * @param array<string, mixed> $detail    Details such as the API version or the number of entries; never a secret.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A value-object field carried as data, not a behaviour switch.
+	 * @param array<string, mixed> $record The fields by name: reachable, message, detail (detail optional).
 	 */
-	public function __construct(
-		public readonly bool $reachable,
-		public readonly string $message,
-		public readonly array $detail = [],
-	) {
+	public function __construct(array $record) {
+		$record = $record + self::DEFAULTS;
+		$this->reachable = $record['reachable'];
+		$this->message = $record['message'];
+		$this->detail = $record['detail'];
 	}//end __construct()
 
 	/**

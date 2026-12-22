@@ -95,7 +95,7 @@ class ProviderDialectContractTest extends TestCase {
 		$this->assertSame('', $query->query);
 		$this->assertSame('', $query->path);
 		$this->assertSame(1, $query->page);
-		$this->assertSame(1, (new BrowseQuery(page: -4))->page);
+		$this->assertSame(1, (new BrowseQuery(['page' => -4]))->page);
 	}
 
 	public function testBrowseResultPagesAnInMemoryListAndSaysWhenMoreFollow(): void {
@@ -104,9 +104,9 @@ class ProviderDialectContractTest extends TestCase {
 			$candidates[] = ['id' => 'c' . $i];
 		}
 
-		$version = new UpstreamVersion('30.1', 'https://schema.org/version/30.1/');
-		$second = (new BrowseQuery(page: 2))->pageOf($candidates, $version);
-		$third = (new BrowseQuery(page: 3))->pageOf($candidates, $version);
+		$version = new UpstreamVersion(['version' => '30.1', 'url' => 'https://schema.org/version/30.1/']);
+		$second = (new BrowseQuery(['page' => 2]))->pageOf($candidates, $version);
+		$third = (new BrowseQuery(['page' => 3]))->pageOf($candidates, $version);
 
 		$this->assertSame('c50', $second->items[0]['id']);
 		$this->assertCount(50, $second->items);
@@ -120,17 +120,17 @@ class ProviderDialectContractTest extends TestCase {
 	}
 
 	public function testUpstreamVersionLeavesOutWhatTheProviderCannotGive(): void {
-		$this->assertSame(['version' => 'v3.0.0'], (new UpstreamVersion('v3.0.0'))->toArray());
+		$this->assertSame(['version' => 'v3.0.0'], (new UpstreamVersion(['version' => 'v3.0.0']))->toArray());
 		$this->assertSame(
 			['version' => '2026-12-16', 'url' => 'https://example.org/a', 'etag' => '"x"', 'commit' => '9b2c4e1', 'fetchedAt' => '2026-12-22T10:04:11+00:00'],
-			(new UpstreamVersion('2026-12-16', 'https://example.org/a', '"x"', '9b2c4e1', '2026-12-22T10:04:11+00:00'))->toArray()
+			(new UpstreamVersion(['version' => '2026-12-16', 'url' => 'https://example.org/a', 'etag' => '"x"', 'commit' => '9b2c4e1', 'fetchedAt' => '2026-12-22T10:04:11+00:00']))->toArray()
 		);
 	}
 
 	public function testProbeResultIsAnsweredAsReachableMessageAndDetail(): void {
 		$this->assertSame(
 			['reachable' => false, 'message' => 'Check the API key.', 'detail' => ['status' => 401]],
-			(new ProbeResult(false, 'Check the API key.', ['status' => 401]))->toArray()
+			(new ProbeResult(['reachable' => false, 'message' => 'Check the API key.', 'detail' => ['status' => 401]]))->toArray()
 		);
 	}
 
@@ -167,21 +167,21 @@ class ProviderDialectContractTest extends TestCase {
 	}
 
 	public function testBrowsingAPresetCarriesItsUpstreamVersionAndDocumentUrl(): void {
-		$result = $this->providers()->browse($this->preset('schemaorg'), new BrowseQuery(query: 'person'));
+		$result = $this->providers()->browse($this->preset('schemaorg'), new BrowseQuery(['query' => 'person']));
 
 		$this->assertNotEmpty($result->items);
 		$this->assertSame('https://schema.org/version/latest/schemaorg-current-https.jsonld', $result->upstreamVersion->url);
 		$this->assertNotSame('', $result->upstreamVersion->version);
-		$this->assertSame('ZAAK', $this->providers()->browse($this->preset('ggm'), new BrowseQuery(query: 'zaak'))->items[0]['id']);
+		$this->assertSame('ZAAK', $this->providers()->browse($this->preset('ggm'), new BrowseQuery(['query' => 'zaak']))->items[0]['id']);
 	}
 
 	public function testAPreviewCarriesTheProvidersLicence(): void {
-		$imported = $this->providers()->preview(new SourceReference($this->preset('ggm'), 'ZAAK'), new ImportOptions());
+		$imported = $this->providers()->preview(new SourceReference($this->preset('ggm'), 'ZAAK'), new ImportOptions([]));
 
 		$this->assertSame('EUPL-1.2', $imported->license['spdx']);
 		$this->assertSame([], $imported->warnings);
 		$this->assertSame([], $imported->references);
-		$this->assertSame('CC-BY-SA-3.0', $this->providers()->preview(new SourceReference($this->preset('schemaorg'), 'Person'), new ImportOptions())->license['spdx']);
+		$this->assertSame('CC-BY-SA-3.0', $this->providers()->preview(new SourceReference($this->preset('schemaorg'), 'Person'), new ImportOptions([]))->license['spdx']);
 	}
 
 	public function testAProviderWhoseDialectHasNoImporterIsRefusedWith404(): void {
@@ -198,7 +198,7 @@ class ProviderDialectContractTest extends TestCase {
 	public function testTheDeprecatedDialectRoutesAliasOntoThePresetProvider(): void {
 		$service = $this->service();
 		$info = $service->snapshotInfo('ggm');
-		$browse = $this->providers()->browse($this->preset('ggm'), new BrowseQuery(query: 'zaak'));
+		$browse = $this->providers()->browse($this->preset('ggm'), new BrowseQuery(['query' => 'zaak']));
 
 		$this->assertSame('ggm', $info['dialect']);
 		$this->assertSame($info['snapshotVersion'], $info['upstreamVersion']['version']);

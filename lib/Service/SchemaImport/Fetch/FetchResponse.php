@@ -30,17 +30,35 @@ namespace OCA\OpenRegister\Service\SchemaImport\Fetch;
 final class FetchResponse {
 
 	/**
+	 * The HTTP status.
+	 *
+	 * @var int
+	 */
+	public readonly int $status;
+
+	/**
+	 * The headers, keys lowercase.
+	 *
+	 * @var array<string, string>
+	 */
+	public readonly array $headers;
+
+	/**
+	 * The body (possibly cut at the byte cap plus one).
+	 *
+	 * @var string
+	 */
+	public readonly string $body;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param int $status The HTTP status.
-	 * @param array<string, string> $headers The headers, keys lowercase.
-	 * @param string $body The body (possibly cut at the byte cap plus one).
+	 * @param array<string, mixed> $record The fields by name: status, headers, body.
 	 */
-	public function __construct(
-		public readonly int $status,
-		public readonly array $headers,
-		public readonly string $body,
-	) {
+	public function __construct(array $record) {
+		$this->status = $record['status'];
+		$this->headers = $record['headers'];
+		$this->body = $record['body'];
 	}//end __construct()
 
 	/**

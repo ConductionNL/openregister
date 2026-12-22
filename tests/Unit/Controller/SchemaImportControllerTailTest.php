@@ -53,7 +53,7 @@ final class SchemaImportControllerTailTest extends TestCase {
 
 		$service = $this->createMock(SchemaImportService::class);
 		$service->method('import')->willReturn(
-			new ImportedSchema(new ImportedSchemaHeading('Persoon', 'd'), new ImportedSchemaDefinition(['naam' => []], []), ['dialect' => 'ggm'], ['x'])
+			new ImportedSchema(['heading' => new ImportedSchemaHeading('Persoon', 'd'), 'definition' => new ImportedSchemaDefinition(['naam' => []], []), 'importSource' => ['dialect' => 'ggm'], 'unknownRequested' => ['x']])
 		);
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('createFromArray')->willThrowException(new NotAuthorizedException('Schemas are created by administrators'));

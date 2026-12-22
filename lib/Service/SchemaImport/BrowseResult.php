@@ -32,21 +32,51 @@ namespace OCA\OpenRegister\Service\SchemaImport;
  */
 final class BrowseResult {
 	/**
+	 * Optional record keys and their defaults.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const DEFAULTS = ['hasMore' => false];
+
+	/**
+	 * The candidates on this page.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	public readonly array $items;
+
+	/**
+	 * The provider's current upstream version.
+	 *
+	 * @var UpstreamVersion
+	 */
+	public readonly UpstreamVersion $upstreamVersion;
+
+	/**
+	 * The query that produced this page.
+	 *
+	 * @var BrowseQuery
+	 */
+	public readonly BrowseQuery $query;
+
+	/**
+	 * Whether a next page exists.
+	 *
+	 * @var bool
+	 */
+	public readonly bool $hasMore;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param array<int, array<string, mixed>> $items           The candidates on this page.
-	 * @param UpstreamVersion                  $upstreamVersion The provider's current upstream version.
-	 * @param BrowseQuery                      $query           The query that produced this page.
-	 * @param bool                             $hasMore         Whether a next page exists.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A value-object field carried as data, not a behaviour switch.
+	 * @param array<string, mixed> $record The fields by name: items, upstreamVersion, query, hasMore (hasMore optional).
 	 */
-	public function __construct(
-		public readonly array $items,
-		public readonly UpstreamVersion $upstreamVersion,
-		public readonly BrowseQuery $query,
-		public readonly bool $hasMore = false,
-	) {
+	public function __construct(array $record) {
+		$record = $record + self::DEFAULTS;
+		$this->items = $record['items'];
+		$this->upstreamVersion = $record['upstreamVersion'];
+		$this->query = $record['query'];
+		$this->hasMore = $record['hasMore'];
 	}//end __construct()
 
 	/**

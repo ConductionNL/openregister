@@ -67,7 +67,7 @@ class SchemaSourceUpdateControllerTest extends TestCase {
 
 		$this->assertSame(404, $this->controller(new DoesNotExistException('x'))->show(5)->getStatus());
 
-		$fetch = $this->controller(new SchemaFetchException('provider_unreachable', 502, 'Unreachable.'))->show(5);
+		$fetch = $this->controller(new SchemaFetchException(['errorCode' => 'provider_unreachable', 'httpStatus' => 502, 'message' => 'Unreachable.']))->show(5);
 		$this->assertSame([502, 'provider_unreachable'], [$fetch->getStatus(), $fetch->getData()['error']]);
 
 		$import = $this->controller(new SchemaImportException('No provider.', 422))->show(5);

@@ -83,7 +83,7 @@ class PresetDialectAliases {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
 	 */
 	public function browse(SchemaDialectImporter $importer, string $query): BrowseResult {
-		return $importer->browse($this->providerFor(dialect: $importer->dialect()), new BrowseQuery(query: $query));
+		return $importer->browse($this->providerFor(dialect: $importer->dialect()), new BrowseQuery(['query' => $query]));
 	}//end browse()
 
 	/**

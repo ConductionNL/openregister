@@ -170,7 +170,7 @@ class SchemaDocumentFetcherTest extends TestCase {
 	 * @return void
 	 */
 	public function testRedirectToPrivateAddressIsRefused(): void {
-		$this->responses['https://objects.example.org/doc'] = [new FetchResponse(302, ['location' => 'http://169.254.169.254/latest'], '')];
+		$this->responses['https://objects.example.org/doc'] = [new FetchResponse(['status' => 302, 'headers' => ['location' => 'http://169.254.169.254/latest'], 'body' => ''])];
 
 		try {
 			$this->fetcher->get($this->provider(), 'https://objects.example.org/doc');
@@ -190,8 +190,8 @@ class SchemaDocumentFetcherTest extends TestCase {
 	 * @return void
 	 */
 	public function testCredentialIsNotSentCrossHost(): void {
-		$this->responses['https://objects.example.org/doc'] = [new FetchResponse(302, ['location' => 'https://cdn.example.net/doc.json'], '')];
-		$this->responses['https://cdn.example.net/doc.json'] = [new FetchResponse(200, ['content-type' => 'application/json'], '{"a":1}')];
+		$this->responses['https://objects.example.org/doc'] = [new FetchResponse(['status' => 302, 'headers' => ['location' => 'https://cdn.example.net/doc.json'], 'body' => ''])];
+		$this->responses['https://cdn.example.net/doc.json'] = [new FetchResponse(['status' => 200, 'headers' => ['content-type' => 'application/json'], 'body' => '{"a":1}'])];
 
 		$doc = $this->fetcher->get($this->provider(), 'https://objects.example.org/doc');
 
@@ -210,8 +210,8 @@ class SchemaDocumentFetcherTest extends TestCase {
 	public function testFreshFetchRevalidatesAnd304IsLive(): void {
 		$url = 'https://objects.example.org/doc';
 		$this->responses[$url] = [
-			new FetchResponse(200, ['etag' => '"v1"', 'cache-control' => 'max-age=60'], 'body-1'),
-			new FetchResponse(304, ['etag' => '"v1"'], ''),
+			new FetchResponse(['status' => 200, 'headers' => ['etag' => '"v1"', 'cache-control' => 'max-age=60'], 'body' => 'body-1']),
+			new FetchResponse(['status' => 304, 'headers' => ['etag' => '"v1"'], 'body' => '']),
 		];
 
 		$this->assertSame('live', $this->fetcher->get($this->provider(), $url)->source);
@@ -233,8 +233,8 @@ class SchemaDocumentFetcherTest extends TestCase {
 	public function testCacheIsNeverServedOnError(): void {
 		$url = 'https://objects.example.org/doc';
 		$this->responses[$url] = [
-			new FetchResponse(200, ['etag' => '"v1"'], 'body-1'),
-			new FetchResponse(503, [], '<html>upstream down</html>'),
+			new FetchResponse(['status' => 200, 'headers' => ['etag' => '"v1"'], 'body' => 'body-1']),
+			new FetchResponse(['status' => 503, 'headers' => [], 'body' => '<html>upstream down</html>']),
 		];
 		$this->fetcher->get($this->provider(), $url);
 
@@ -265,8 +265,8 @@ class SchemaDocumentFetcherTest extends TestCase {
 	 * @return void
 	 */
 	public function testRateLimitAndAuthFailureMessages(): void {
-		$this->responses['https://objects.example.org/a'] = [new FetchResponse(403, ['x-ratelimit-remaining' => '0'], '')];
-		$this->responses['https://objects.example.org/b'] = [new FetchResponse(401, [], '')];
+		$this->responses['https://objects.example.org/a'] = [new FetchResponse(['status' => 403, 'headers' => ['x-ratelimit-remaining' => '0'], 'body' => ''])];
+		$this->responses['https://objects.example.org/b'] = [new FetchResponse(['status' => 401, 'headers' => [], 'body' => ''])];
 
 		try {
 			$this->fetcher->get($this->provider(), 'https://objects.example.org/a');
@@ -289,8 +289,8 @@ class SchemaDocumentFetcherTest extends TestCase {
 	 * @return void
 	 */
 	public function testSizeCapAndNotFound(): void {
-		$this->responses['https://objects.example.org/big'] = [new FetchResponse(200, [], str_repeat('x', SchemaDocumentFetcher::MAX_BYTES + 1))];
-		$this->responses['https://objects.example.org/gone'] = [new FetchResponse(404, [], '')];
+		$this->responses['https://objects.example.org/big'] = [new FetchResponse(['status' => 200, 'headers' => [], 'body' => str_repeat('x', SchemaDocumentFetcher::MAX_BYTES + 1)])];
+		$this->responses['https://objects.example.org/gone'] = [new FetchResponse(['status' => 404, 'headers' => [], 'body' => ''])];
 
 		try {
 			$this->fetcher->get($this->provider(), 'https://objects.example.org/big');
@@ -311,8 +311,8 @@ class SchemaDocumentFetcherTest extends TestCase {
 	 * @return void
 	 */
 	public function testCacheTtlFollowsMaxAgeWithCap(): void {
-		$this->responses['https://objects.example.org/long'] = [new FetchResponse(200, ['cache-control' => 'public, max-age=86400'], 'x')];
-		$this->responses['https://objects.example.org/none'] = [new FetchResponse(200, [], 'y')];
+		$this->responses['https://objects.example.org/long'] = [new FetchResponse(['status' => 200, 'headers' => ['cache-control' => 'public, max-age=86400'], 'body' => 'x'])];
+		$this->responses['https://objects.example.org/none'] = [new FetchResponse(['status' => 200, 'headers' => [], 'body' => 'y'])];
 
 		$this->fetcher->get($this->provider(), 'https://objects.example.org/long');
 		$this->fetcher->get($this->provider(), 'https://objects.example.org/none');
@@ -327,7 +327,7 @@ class SchemaDocumentFetcherTest extends TestCase {
 	 */
 	public function testTooManyRedirects(): void {
 		for ($i = 0; $i < 4; $i++) {
-			$this->responses['https://objects.example.org/r' . $i] = [new FetchResponse(301, ['location' => '/r' . ($i + 1)], '')];
+			$this->responses['https://objects.example.org/r' . $i] = [new FetchResponse(['status' => 301, 'headers' => ['location' => '/r' . ($i + 1)], 'body' => ''])];
 		}
 
 		$this->expectException(SchemaFetchException::class);

@@ -143,12 +143,12 @@ class SchemaImportServiceRegistryTest extends TestCase {
 	private function importer(string $dialect, string $version): SchemaDialectImporter {
 		$importer = $this->createMock(SchemaDialectImporter::class);
 		$importer->method('dialect')->willReturn($dialect);
-		$importer->method('upstreamVersion')->willReturn(new UpstreamVersion($version));
-		$importer->method('import')->willReturn(new ImportedSchema(
-			new ImportedSchemaHeading('Thing', ''),
-			new ImportedSchemaDefinition(['name' => ['type' => 'string'], 'url' => ['type' => 'string']], ['@type' => 'Thing']),
-			['dialect' => $dialect, 'reference' => 'Thing']
-		));
+		$importer->method('upstreamVersion')->willReturn(new UpstreamVersion(['version' => $version]));
+		$importer->method('import')->willReturn(new ImportedSchema([
+			'heading' => new ImportedSchemaHeading('Thing', ''),
+			'definition' => new ImportedSchemaDefinition(['name' => ['type' => 'string'], 'url' => ['type' => 'string']], ['@type' => 'Thing']),
+			'importSource' => ['dialect' => $dialect, 'reference' => 'Thing'],
+		]));
 		return $importer;
 	}
 }

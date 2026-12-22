@@ -124,14 +124,14 @@ class SchemaFetchCache {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
 	 */
 	public function document(string $url, array $entry, string $source): FetchedDocument {
-		return new FetchedDocument(
-			url: $url,
-			body: (string)$entry['body'],
-			contentType: $this->stringOrNull(value: $entry['contentType'] ?? null),
-			etag: $this->stringOrNull(value: $entry['etag'] ?? null),
-			lastModified: $this->stringOrNull(value: $entry['lastModified'] ?? null),
-			source: $source
-		);
+		return new FetchedDocument([
+			'url' => $url,
+			'body' => (string)$entry['body'],
+			'contentType' => $this->stringOrNull(value: $entry['contentType'] ?? null),
+			'etag' => $this->stringOrNull(value: $entry['etag'] ?? null),
+			'lastModified' => $this->stringOrNull(value: $entry['lastModified'] ?? null),
+			'source' => $source,
+		]);
 	}//end document()
 
 	/**

@@ -302,7 +302,7 @@ class SourceReimportTest extends TestCase {
 	 */
 	public function testAnUnreachableProviderAnswersItsError(): void {
 		$check = $this->createMock(SourceUpdateCheck::class);
-		$check->method('draftFor')->willThrowException(new SchemaFetchException('provider_unreachable', 502, 'down'));
+		$check->method('draftFor')->willThrowException(new SchemaFetchException(['errorCode' => 'provider_unreachable', 'httpStatus' => 502, 'message' => 'down']));
 		$writer = $this->createMock(SourceReimportWriter::class);
 		$writer->expects($this->never())->method('write');
 

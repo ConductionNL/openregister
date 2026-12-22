@@ -45,18 +45,37 @@ final class BrowseQuery {
 	public readonly int $page;
 
 	/**
+	 * Optional record keys and their defaults.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const DEFAULTS = ['query' => '', 'path' => '', 'page' => 1];
+
+	/**
+	 * The search term; empty lists the start of the provider.
+	 *
+	 * @var string
+	 */
+	public readonly string $query;
+
+	/**
+	 * The tree node to list; empty is the root.
+	 *
+	 * @var string
+	 */
+	public readonly string $path;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string $query The search term; empty lists the start of the provider.
-	 * @param string $path  The tree node to list; empty is the root.
-	 * @param int    $page  The page number; anything below 1 reads as 1.
+	 * @param array<string, mixed> $record The fields by name: query, path, page (query, path, page optional).
 	 */
-	public function __construct(
-		public readonly string $query = '',
-		public readonly string $path = '',
-		int $page = 1,
-	) {
-		$this->page = max(1, $page);
+	public function __construct(array $record) {
+		$record = $record + self::DEFAULTS;
+		$this->query = $record['query'];
+		$this->path = $record['path'];
+		$this->page = max(1, $record['page']);
+	
 	}//end __construct()
 
 	/**
@@ -74,11 +93,11 @@ final class BrowseQuery {
 			$page = (int) $params['page'];
 		}
 
-		return new self(
-			query: trim(self::stringOf(value: ($params['q'] ?? ''))),
-			path: trim(self::stringOf(value: ($params['path'] ?? '')), '/'),
-			page: $page
-		);
+		return new self([
+			'query' => trim(self::stringOf(value: ($params['q'] ?? ''))),
+			'path' => trim(self::stringOf(value: ($params['path'] ?? '')), '/'),
+			'page' => $page,
+		]);
 	}//end fromArray()
 
 	/**
@@ -119,11 +138,11 @@ final class BrowseQuery {
 	 */
 	public function pageOf(array $candidates, UpstreamVersion $upstreamVersion): BrowseResult {
 		$list = array_values($candidates);
-		return new BrowseResult(
-			items: array_slice($list, $this->offset(), self::PER_PAGE),
-			upstreamVersion: $upstreamVersion,
-			query: $this,
-			hasMore: count($list) > ($this->offset() + self::PER_PAGE)
-		);
+		return new BrowseResult([
+			'items' => array_slice($list, $this->offset(), self::PER_PAGE),
+			'upstreamVersion' => $upstreamVersion,
+			'query' => $this,
+			'hasMore' => count($list) > ($this->offset() + self::PER_PAGE),
+		]);
 	}//end pageOf()
 }//end class

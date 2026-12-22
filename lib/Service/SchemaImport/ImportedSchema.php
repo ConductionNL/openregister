@@ -64,29 +64,64 @@ final class ImportedSchema implements ImportedSchemaInterface {
 	public readonly array $jsonld;
 
 	/**
+	 * Optional record keys and their defaults.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const DEFAULTS = ['unknownRequested' => [], 'warnings' => [], 'references' => [], 'license' => []];
+
+	/**
+	 * The `configuration.importSource` provenance block.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public readonly array $importSource;
+
+	/**
+	 * Requested property names not present on the source type.
+	 *
+	 * @var array<int, string>
+	 */
+	public readonly array $unknownRequested;
+
+	/**
+	 * What the mapping changed or dropped, with the property path.
+	 *
+	 * @var array<int, array{path: string, message: string}>
+	 */
+	public readonly array $warnings;
+
+	/**
+	 * Object references found: property, ref, resolvedUrl, title, suggested, boundTo.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	public readonly array $references;
+
+	/**
+	 * The provider's licence: spdx, name, url, attribution.
+	 *
+	 * @var array<string, string>
+	 */
+	public readonly array $license;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ImportedSchemaHeading $heading The schema title and description.
-	 * @param ImportedSchemaDefinition $definition The property definitions and JSON-LD block.
-	 * @param array<string, mixed> $importSource The `configuration.importSource` provenance block.
-	 * @param array<int, string> $unknownRequested Requested property names not present on the source type.
-	 * @param array<int, array{path: string, message: string}> $warnings What the mapping changed or dropped, with the property path.
-	 * @param array<int, array<string, mixed>> $references Object references found: property, ref, resolvedUrl, title, suggested, boundTo.
-	 * @param array<string, string> $license The provider's licence: spdx, name, url, attribution.
+	 * @param array<string, mixed> $record The fields by name: heading, definition, importSource, unknownRequested, warnings, references, license (unknownRequested, warnings, references, license optional).
 	 */
-	public function __construct(
-		ImportedSchemaHeading $heading,
-		ImportedSchemaDefinition $definition,
-		public readonly array $importSource,
-		public readonly array $unknownRequested = [],
-		public readonly array $warnings = [],
-		public readonly array $references = [],
-		public readonly array $license = [],
-	) {
-		$this->title       = $heading->title;
-		$this->description = $heading->description;
-		$this->properties  = $definition->properties;
-		$this->jsonld      = $definition->jsonld;
+	public function __construct(array $record) {
+		$record = $record + self::DEFAULTS;
+		$this->importSource = $record['importSource'];
+		$this->unknownRequested = $record['unknownRequested'];
+		$this->warnings = $record['warnings'];
+		$this->references = $record['references'];
+		$this->license = $record['license'];
+		$this->title       = $record['heading']->title;
+		$this->description = $record['heading']->description;
+		$this->properties  = $record['definition']->properties;
+		$this->jsonld      = $record['definition']->jsonld;
+	
 	}//end __construct()
 
 	/**

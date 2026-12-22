@@ -69,13 +69,13 @@ class FetchUrlGuard {
 		try {
 			($this->check)($url);
 		} catch (InvalidArgumentException $e) {
-			throw new SchemaFetchException(
-				errorCode: 'unsafe_url',
-				httpStatus: 400,
-				message: 'This address cannot be fetched: it is not a public http or https address.',
-				detail: ['url' => $url],
-				previous: $e
-			);
+			throw new SchemaFetchException([
+				'errorCode' => 'unsafe_url',
+				'httpStatus' => 400,
+				'message' => 'This address cannot be fetched: it is not a public http or https address.',
+				'detail' => ['url' => $url],
+				'previous' => $e,
+			]);
 		}
 	}//end assertSafe()
 

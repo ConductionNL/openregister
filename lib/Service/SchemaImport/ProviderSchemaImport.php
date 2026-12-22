@@ -104,10 +104,10 @@ class ProviderSchemaImport {
 			$created = $this->writer->write(schema: $this->schemaArray(draft: $draft, request: $request), registerId: $request->options->targetRegister);
 		} catch (\Exception $e) {
 			$dropped = [['reference' => $reference, 'reason' => $e->getMessage()]];
-			return new ImportBatchResult(requested: $requested, skipped: $draft['skipped'], dropped: $dropped);
+			return new ImportBatchResult(['requested' => $requested, 'skipped' => $draft['skipped'], 'dropped' => $dropped]);
 		}
 
-		return new ImportBatchResult(requested: $requested, created: [['reference' => $reference] + $created], skipped: $draft['skipped']);
+		return new ImportBatchResult(['requested' => $requested, 'created' => [['reference' => $reference] + $created], 'skipped' => $draft['skipped']]);
 	}//end persist()
 
 	/**
@@ -124,12 +124,12 @@ class ProviderSchemaImport {
 			return;
 		}
 
-		throw new SchemaFetchException(
-			errorCode: 'slug_collision',
-			httpStatus: 409,
-			message: 'A schema with this slug exists. Choose another slug, or update the existing schema from its source.',
-			detail: ['slug' => $slug]
-		);
+		throw new SchemaFetchException([
+			'errorCode' => 'slug_collision',
+			'httpStatus' => 409,
+			'message' => 'A schema with this slug exists. Choose another slug, or update the existing schema from its source.',
+			'detail' => ['slug' => $slug],
+		]);
 	}//end assertSlugFree()
 
 	/**

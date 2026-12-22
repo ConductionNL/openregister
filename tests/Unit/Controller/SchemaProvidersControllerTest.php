@@ -136,26 +136,26 @@ class SchemaProvidersControllerTest extends TestCase {
 					throw $this->probeAnswer;
 				}
 
-				return $this->probeAnswer ?? new ProbeResult(reachable: true, message: 'ok');
+				return $this->probeAnswer ?? new ProbeResult(['reachable' => true, 'message' => 'ok']);
 			}
 		);
 
 		$providerImport->method('browse')->willReturnCallback(
 			fn ($provider, BrowseQuery $query): BrowseResult => $query->pageOf(
 				candidates: [['id' => $provider->id.'-'.$query->query.'-'.$query->path]],
-				upstreamVersion: new UpstreamVersion(version: '29.0')
+				upstreamVersion: new UpstreamVersion(['version' => '29.0'])
 			)
 		);
 
 		$providerImport->method('preview')->willReturnCallback(
-			fn (SourceReference $source): ImportedSchema => new ImportedSchema(
-				heading: new ImportedSchemaHeading(title: 'Person '.$source->reference, description: 'A person.'),
-				definition: new ImportedSchemaDefinition(
+			fn (SourceReference $source): ImportedSchema => new ImportedSchema([
+				'heading' => new ImportedSchemaHeading(title: 'Person '.$source->reference, description: 'A person.'),
+				'definition' => new ImportedSchemaDefinition(
 					properties: ['name' => ['type' => ['string', 'null'], 'required' => true], 'born' => ['type' => 'string', 'format' => 'date']],
 					jsonld: []
 				),
-				importSource: []
-			)
+				'importSource' => [],
+			])
 		);
 
 		$writer = $this->createMock(ImportedSchemaWriter::class);
@@ -267,7 +267,7 @@ class SchemaProvidersControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testProbeAnswersTheProbeResult(): void {
-		$this->probeAnswer = new ProbeResult(reachable: true, message: 'The provider answered.', detail: ['entries' => 3]);
+		$this->probeAnswer = new ProbeResult(['reachable' => true, 'message' => 'The provider answered.', 'detail' => ['entries' => 3]]);
 
 		$response = $this->controller(admin: true)->probe('don');
 
@@ -294,12 +294,12 @@ class SchemaProvidersControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testProbeFetchFailureAnswersTheErrorModel(): void {
-		$this->probeAnswer = new SchemaFetchException(
-			errorCode: 'provider_unreachable',
-			httpStatus: 502,
-			message: 'The provider did not answer.',
-			detail: ['url' => 'https://example.org/', 'status' => 503]
-		);
+		$this->probeAnswer = new SchemaFetchException([
+			'errorCode' => 'provider_unreachable',
+			'httpStatus' => 502,
+			'message' => 'The provider did not answer.',
+			'detail' => ['url' => 'https://example.org/', 'status' => 503],
+		]);
 
 		$response = $this->controller(admin: true)->probe('don');
 

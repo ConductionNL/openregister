@@ -130,7 +130,7 @@ class ProviderSourceCheckTest extends TestCase {
 	 */
 	public function testAnUnchangedTreeCostsOneRequest(): void {
 		$sources = array_fill(0, 8, ['provider' => 'don', 'reference' => 'x', 'upstream' => ['commit' => '9b2c4e1'], 'baseline' => []]);
-		$check   = $this->check(new UpstreamVersion('2026-12-16', commit: '9b2c4e1'), []);
+		$check   = $this->check(new UpstreamVersion(['version' => '2026-12-16', 'commit' => '9b2c4e1']), []);
 		$run     = new ProviderCheckRun((new SchemaProviderPresets())->get('don'), new LastCheck(self::AT));
 
 		$blocks = $check->check($run, $sources);
@@ -148,7 +148,7 @@ class ProviderSourceCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testAChangedCommitWithAnEqualMappingStaysUnmarked(): void {
-		$check = $this->check(new UpstreamVersion('2026-12-20', commit: 'aaaaaaa'), ['name' => ['type' => 'string']]);
+		$check = $this->check(new UpstreamVersion(['version' => '2026-12-20', 'commit' => 'aaaaaaa']), ['name' => ['type' => 'string']]);
 		$run   = new ProviderCheckRun((new SchemaProviderPresets())->get('don'), new LastCheck(self::AT));
 
 		$blocks = $check->check($run, [$this->source('api', ['commit' => '9b2c4e1'])]);
@@ -198,7 +198,7 @@ class ProviderSourceCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreachableProviderIsNotRetried(): void {
-		$error  = new SchemaFetchException('provider_unreachable', 502, 'The schema provider could not be reached.');
+		$error  = new SchemaFetchException(['errorCode' => 'provider_unreachable', 'httpStatus' => 502, 'message' => 'The schema provider could not be reached.']);
 		$check  = $this->check(null, $error);
 		$blocks = $check->check(new ProviderCheckRun($this->singleUrlProvider(), new LastCheck(self::AT)), [$this->source('a'), $this->source('b'), $this->source('c')]);
 

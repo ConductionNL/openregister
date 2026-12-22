@@ -41,27 +41,75 @@ final class ImportOptions {
 	 */
 	public const PLAN_MODES = ['imported', 'bound', 'inline'];
 	/**
+	 * Optional record keys and their defaults.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const DEFAULTS = ['propertySubset' => [], 'includeAncestors' => false, 'targetRegister' => null, 'include' => [], 'referencePlan' => [], 'slug' => null, 'title' => null];
+
+	/**
+	 * Explicit property names to import; empty = all direct properties.
+	 *
+	 * @var array<int, string>
+	 */
+	public readonly array $propertySubset;
+
+	/**
+	 * When true, inherited (ancestor) properties are also imported.
+	 *
+	 * @var bool
+	 */
+	public readonly bool $includeAncestors;
+
+	/**
+	 * Register id the resulting schema should be associated with, or null.
+	 *
+	 * @var int|null
+	 */
+	public readonly ?int $targetRegister;
+
+	/**
+	 * Property names kept in the preview; empty = every mapped property.
+	 *
+	 * @var array<int, string>
+	 */
+	public readonly array $include;
+
+	/**
+	 * Per reference: `mode` (imported, bound, inline) and, when bound, `schema`.
+	 *
+	 * @var array<string, array<string, string>>
+	 */
+	public readonly array $referencePlan;
+
+	/**
+	 * Slug the user chose for the schema; null = the proposed one.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $slug;
+
+	/**
+	 * Title the user chose for the schema; null = the source's.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $title;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param array<int, string> $propertySubset Explicit property names to import; empty = all direct properties.
-	 * @param bool $includeAncestors When true, inherited (ancestor) properties are also imported.
-	 * @param int|null $targetRegister Register id the resulting schema should be associated with, or null.
-	 * @param array<int, string> $include Property names kept in the preview; empty = every mapped property.
-	 * @param array<string, array<string, string>> $referencePlan Per reference: `mode` (imported, bound, inline) and, when bound, `schema`.
-	 * @param string|null $slug Slug the user chose for the schema; null = the proposed one.
-	 * @param string|null $title Title the user chose for the schema; null = the source's.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A value-object field carried as data, not a behaviour switch.
+	 * @param array<string, mixed> $record The fields by name: propertySubset, includeAncestors, targetRegister, include, referencePlan, slug, title (propertySubset, includeAncestors, targetRegister, include, referencePlan, slug, title optional).
 	 */
-	public function __construct(
-		public readonly array $propertySubset = [],
-		public readonly bool $includeAncestors = false,
-		public readonly ?int $targetRegister = null,
-		public readonly array $include = [],
-		public readonly array $referencePlan = [],
-		public readonly ?string $slug = null,
-		public readonly ?string $title = null,
-	) {
+	public function __construct(array $record) {
+		$record = $record + self::DEFAULTS;
+		$this->propertySubset = $record['propertySubset'];
+		$this->includeAncestors = $record['includeAncestors'];
+		$this->targetRegister = $record['targetRegister'];
+		$this->include = $record['include'];
+		$this->referencePlan = $record['referencePlan'];
+		$this->slug = $record['slug'];
+		$this->title = $record['title'];
 	}//end __construct()
 
 	/**
@@ -74,15 +122,15 @@ final class ImportOptions {
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public static function fromArray(array $payload): self {
-		return new self(
-			propertySubset: self::subsetFrom(payload: $payload),
-			includeAncestors: self::includeAncestorsFrom(payload: $payload),
-			targetRegister: self::targetRegisterFrom(payload: $payload),
-			include: self::includeFrom(payload: $payload),
-			referencePlan: self::referencePlanFrom(payload: $payload),
-			slug: self::textFrom(payload: $payload, key: 'slug'),
-			title: self::textFrom(payload: $payload, key: 'title')
-		);
+		return new self([
+			'propertySubset' => self::subsetFrom(payload: $payload),
+			'includeAncestors' => self::includeAncestorsFrom(payload: $payload),
+			'targetRegister' => self::targetRegisterFrom(payload: $payload),
+			'include' => self::includeFrom(payload: $payload),
+			'referencePlan' => self::referencePlanFrom(payload: $payload),
+			'slug' => self::textFrom(payload: $payload, key: 'slug'),
+			'title' => self::textFrom(payload: $payload, key: 'title'),
+		]);
 	}//end fromArray()
 
 	/**

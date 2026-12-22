@@ -51,7 +51,7 @@ class FetchedReferenceSourceTest extends TestCase {
 		$fetcher = $this->createMock(SchemaDocumentFetcher::class);
 		$fetcher->expects($this->once())->method('get')
 			->with($this->anything(), self::URL)
-			->willReturn(new FetchedDocument(self::URL, $body, 'application/json', null, null, 'live'));
+			->willReturn(new FetchedDocument(['url' => self::URL, 'body' => $body, 'contentType' => 'application/json', 'etag' => null, 'lastModified' => null, 'source' => 'live']));
 		return new FetchedReferenceSource($fetcher);
 	}
 

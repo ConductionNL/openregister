@@ -31,16 +31,34 @@ namespace OCA\OpenRegister\Service\SchemaImport;
  */
 final class GuardedSchema {
 	/**
+	 * The guarded property definitions keyed by name.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	public readonly array $properties;
+
+	/**
+	 * The source's required names that exist as properties.
+	 *
+	 * @var array<int, string>
+	 */
+	public readonly array $required;
+
+	/**
+	 * What the guard rails changed, with the property path.
+	 *
+	 * @var array<int, array{path: string, message: string}>
+	 */
+	public readonly array $warnings;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param array<string, array<string, mixed>>              $properties The guarded property definitions keyed by name.
-	 * @param array<int, string>                               $required   The source's required names that exist as properties.
-	 * @param array<int, array{path: string, message: string}> $warnings   What the guard rails changed, with the property path.
+	 * @param array<string, mixed> $record The fields by name: properties, required, warnings.
 	 */
-	public function __construct(
-		public readonly array $properties,
-		public readonly array $required,
-		public readonly array $warnings,
-	) {
+	public function __construct(array $record) {
+		$this->properties = $record['properties'];
+		$this->required = $record['required'];
+		$this->warnings = $record['warnings'];
 	}//end __construct()
 }//end class

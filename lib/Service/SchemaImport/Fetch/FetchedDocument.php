@@ -30,23 +30,59 @@ namespace OCA\OpenRegister\Service\SchemaImport\Fetch;
 final class FetchedDocument {
 
 	/**
+	 * The URL the body came from (after redirects).
+	 *
+	 * @var string
+	 */
+	public readonly string $url;
+
+	/**
+	 * The body.
+	 *
+	 * @var string
+	 */
+	public readonly string $body;
+
+	/**
+	 * The content type.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $contentType;
+
+	/**
+	 * The ETag.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $etag;
+
+	/**
+	 * The Last-Modified header.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $lastModified;
+
+	/**
+	 * How it was answered: live, revalidated (a 304) or cache (browse only).
+	 *
+	 * @var string
+	 */
+	public readonly string $source;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string $url The URL the body came from (after redirects).
-	 * @param string $body The body.
-	 * @param string|null $contentType The content type.
-	 * @param string|null $etag The ETag.
-	 * @param string|null $lastModified The Last-Modified header.
-	 * @param string $source How it was answered: live, revalidated (a 304) or cache (browse only).
+	 * @param array<string, mixed> $record The fields by name: url, body, contentType, etag, lastModified, source.
 	 */
-	public function __construct(
-		public readonly string $url,
-		public readonly string $body,
-		public readonly ?string $contentType,
-		public readonly ?string $etag,
-		public readonly ?string $lastModified,
-		public readonly string $source,
-	) {
+	public function __construct(array $record) {
+		$this->url = $record['url'];
+		$this->body = $record['body'];
+		$this->contentType = $record['contentType'];
+		$this->etag = $record['etag'];
+		$this->lastModified = $record['lastModified'];
+		$this->source = $record['source'];
 	}//end __construct()
 
 }//end class

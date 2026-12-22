@@ -113,7 +113,7 @@ class SourceUpdateCheck {
 		}
 
 		$reference = new SourceReference(provider: $provider, reference: (string) ($importSource['reference'] ?? ''));
-		return $this->preview->draft(source: $reference, options: new ImportOptions());
+		return $this->preview->draft(source: $reference, options: new ImportOptions([]));
 	}//end freshDraft()
 
 	/**

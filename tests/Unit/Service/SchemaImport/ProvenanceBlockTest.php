@@ -88,14 +88,14 @@ class ProvenanceBlockTest extends TestCase {
 	}
 
 	public function testTheSchemaSourceIsTheUpstreamUrl(): void {
-		$schema = (new ImportedSchema(new ImportedSchemaHeading('Api', ''), new ImportedSchemaDefinition([], []), $this->donBlock()))->toSchemaArray();
+		$schema = (new ImportedSchema(['heading' => new ImportedSchemaHeading('Api', ''), 'definition' => new ImportedSchemaDefinition([], []), 'importSource' => $this->donBlock()]))->toSchemaArray();
 
 		$this->assertSame(self::URL, $schema['source']);
 		$this->assertSame('don', $schema['configuration']['importSource']['provider']);
 	}
 
 	public function testASnapshotImportKeepsNoSource(): void {
-		$schema = (new ImportedSchema(new ImportedSchemaHeading('Thing', ''), new ImportedSchemaDefinition([], []), ['dialect' => 'schema.org', 'snapshotVersion' => '27.01']))->toSchemaArray();
+		$schema = (new ImportedSchema(['heading' => new ImportedSchemaHeading('Thing', ''), 'definition' => new ImportedSchemaDefinition([], []), 'importSource' => ['dialect' => 'schema.org', 'snapshotVersion' => '27.01']]))->toSchemaArray();
 
 		$this->assertArrayNotHasKey('source', $schema);
 		$this->assertNull((new ProvenanceBlock())->sourceUrl(['upstream' => ['url' => '']]));

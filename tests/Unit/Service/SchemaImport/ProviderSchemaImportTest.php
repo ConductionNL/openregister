@@ -61,18 +61,18 @@ class ProviderSchemaImportTest extends TestCase {
 	 */
 	private function donApi(): ImportedSchema {
 		$base = 'https://static.developer.overheid.nl/schemas/don/';
-		return new ImportedSchema(
-			heading: new ImportedSchemaHeading(title: 'Api', description: 'An API.'),
-			definition: new ImportedSchemaDefinition(
+		return new ImportedSchema([
+			'heading' => new ImportedSchemaHeading(title: 'Api', description: 'An API.'),
+			'definition' => new ImportedSchemaDefinition(
 				properties: ['name' => ['type' => 'string'], 'organisation' => ['type' => 'string'], 'lifecycle' => ['type' => 'string']],
 				jsonld: []
 			),
-			importSource: ['upstream' => ['url' => $base.'api', 'iri' => 'https://schemas.developer.overheid.nl/schemas/don/api', 'commit' => '9b2c4e1']],
-			references: [
+			'importSource' => ['upstream' => ['url' => $base.'api', 'iri' => 'https://schemas.developer.overheid.nl/schemas/don/api', 'commit' => '9b2c4e1']],
+			'references' => [
 				['property' => 'organisation', 'ref' => 'organisation', 'resolvedUrl' => $base.'organisation', 'title' => 'Organisation', 'suggested' => 'bound'],
 				['property' => 'lifecycle', 'ref' => 'apilifecycle', 'resolvedUrl' => $base.'apilifecycle', 'title' => 'Lifecycle', 'suggested' => 'imported'],
-			]
-		);
+			],
+		]);
 	}//end donApi()
 
 	/**

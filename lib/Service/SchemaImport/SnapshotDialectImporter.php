@@ -67,11 +67,11 @@ abstract class SnapshotDialectImporter implements SchemaDialectImporter {
 	 */
 	#[\Override]
 	public function probe(SchemaProvider $provider): ProbeResult {
-		return new ProbeResult(
-			reachable: true,
-			message: sprintf('%s is read from the snapshot shipped with OpenRegister.', $provider->title),
-			detail: ['upstreamVersion' => $this->snapshotVersion()]
-		);
+		return new ProbeResult([
+			'reachable' => true,
+			'message' => sprintf('%s is read from the snapshot shipped with OpenRegister.', $provider->title),
+			'detail' => ['upstreamVersion' => $this->snapshotVersion()],
+		]);
 	}//end probe()
 
 	/**
@@ -108,6 +108,6 @@ abstract class SnapshotDialectImporter implements SchemaDialectImporter {
 			$url = $provider->config['url'];
 		}
 
-		return new UpstreamVersion(version: $this->snapshotVersion(), url: $url);
+		return new UpstreamVersion(['version' => $this->snapshotVersion(), 'url' => $url]);
 	}//end upstreamVersion()
 }//end class

@@ -50,30 +50,30 @@ class FetchResponseCheck {
 		$this->assertAuthorised(provider: $provider, url: $url, response: $response);
 
 		if ($status === 404 || $status === 410) {
-			throw new SchemaFetchException(
-				errorCode: 'reference_not_found',
-				httpStatus: 404,
-				message: 'The schema provider has no document at this address.',
-				detail: ['url' => $url, 'status' => $status]
-			);
+			throw new SchemaFetchException([
+				'errorCode' => 'reference_not_found',
+				'httpStatus' => 404,
+				'message' => 'The schema provider has no document at this address.',
+				'detail' => ['url' => $url, 'status' => $status],
+			]);
 		}
 
 		if ($status < 200 || $status >= 300) {
-			throw new SchemaFetchException(
-				errorCode: 'provider_unreachable',
-				httpStatus: 502,
-				message: 'The schema provider answered with an error. Try again later.',
-				detail: ['url' => $url, 'status' => $status]
-			);
+			throw new SchemaFetchException([
+				'errorCode' => 'provider_unreachable',
+				'httpStatus' => 502,
+				'message' => 'The schema provider answered with an error. Try again later.',
+				'detail' => ['url' => $url, 'status' => $status],
+			]);
 		}
 
 		if (strlen($response->body) > SchemaDocumentFetcher::MAX_BYTES) {
-			throw new SchemaFetchException(
-				errorCode: 'document_too_large',
-				httpStatus: 422,
-				message: 'The document is larger than 8 MiB and cannot be imported.',
-				detail: ['url' => $url]
-			);
+			throw new SchemaFetchException([
+				'errorCode' => 'document_too_large',
+				'httpStatus' => 422,
+				'message' => 'The document is larger than 8 MiB and cannot be imported.',
+				'detail' => ['url' => $url],
+			]);
 		}
 	}//end assertSuccess()
 
@@ -91,21 +91,21 @@ class FetchResponseCheck {
 	private function assertAuthorised(SchemaProvider $provider, string $url, FetchResponse $response): void {
 		$status = $response->status;
 		if ($status === 403 && $response->header(name: 'x-ratelimit-remaining') === '0') {
-			throw new SchemaFetchException(
-				errorCode: 'provider_unreachable',
-				httpStatus: 502,
-				message: 'GitHub rate limit reached. An administrator can store a GitHub token in the settings to raise the limit.',
-				detail: ['url' => $url, 'status' => $status]
-			);
+			throw new SchemaFetchException([
+				'errorCode' => 'provider_unreachable',
+				'httpStatus' => 502,
+				'message' => 'GitHub rate limit reached. An administrator can store a GitHub token in the settings to raise the limit.',
+				'detail' => ['url' => $url, 'status' => $status],
+			]);
 		}
 
 		if ($status === 401 || $status === 403) {
-			throw new SchemaFetchException(
-				errorCode: 'provider_auth_failed',
-				httpStatus: 502,
-				message: 'The schema provider refused the request. Ask your administrator to check its credential.',
-				detail: ['url' => $url, 'status' => $status, 'secretLabel' => $provider->secretLabel]
-			);
+			throw new SchemaFetchException([
+				'errorCode' => 'provider_auth_failed',
+				'httpStatus' => 502,
+				'message' => 'The schema provider refused the request. Ask your administrator to check its credential.',
+				'detail' => ['url' => $url, 'status' => $status, 'secretLabel' => $provider->secretLabel],
+			]);
 		}
 
 	}//end assertAuthorised()

@@ -171,13 +171,13 @@ class SchemaDocumentFetcher {
 					self::MAX_BYTES
 				);
 			} catch (\RuntimeException $e) {
-				throw new SchemaFetchException(
-					errorCode: 'provider_unreachable',
-					httpStatus: 502,
-					message: 'The schema provider could not be reached. Try again later, or ask your administrator to check the provider.',
-					detail: ['url' => $current],
-					previous: $e
-				);
+				throw new SchemaFetchException([
+					'errorCode' => 'provider_unreachable',
+					'httpStatus' => 502,
+					'message' => 'The schema provider could not be reached. Try again later, or ask your administrator to check the provider.',
+					'detail' => ['url' => $current],
+					'previous' => $e,
+				]);
 			}
 
 			$location = $response->header(name: 'location');
@@ -188,12 +188,12 @@ class SchemaDocumentFetcher {
 			$current = $this->resolve(base: $current, location: $location);
 		}
 
-		throw new SchemaFetchException(
-			errorCode: 'provider_unreachable',
-			httpStatus: 502,
-			message: 'The schema provider redirected more than ' . self::MAX_REDIRECTS . ' times.',
-			detail: ['url' => $url]
-		);
+		throw new SchemaFetchException([
+			'errorCode' => 'provider_unreachable',
+			'httpStatus' => 502,
+			'message' => 'The schema provider redirected more than ' . self::MAX_REDIRECTS . ' times.',
+			'detail' => ['url' => $url],
+		]);
 	}//end follow()
 
 	/**

@@ -34,22 +34,45 @@ use RuntimeException;
 class SchemaFetchException extends RuntimeException {
 
 	/**
+	 * Optional record keys and their defaults.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const DEFAULTS = ['detail' => [], 'previous' => null];
+
+	/**
+	 * The error code (provider_unreachable, provider_auth_failed, unsafe_url, reference_not_found, document_too_large).
+	 *
+	 * @var string
+	 */
+	public readonly string $errorCode;
+
+	/**
+	 * The HTTP status to answer with.
+	 *
+	 * @var int
+	 */
+	public readonly int $httpStatus;
+
+	/**
+	 * The detail map.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public readonly array $detail;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string $errorCode The error code (provider_unreachable, provider_auth_failed, unsafe_url, reference_not_found, document_too_large).
-	 * @param int $httpStatus The HTTP status to answer with.
-	 * @param string $message A sentence a person can act on.
-	 * @param array<string, mixed> $detail The detail map.
-	 * @param \Throwable|null $previous The cause.
+	 * @param array<string, mixed> $record The fields by name: errorCode, httpStatus, message, detail, previous (detail, previous optional).
 	 */
-	public function __construct(
-		public readonly string $errorCode,
-		public readonly int $httpStatus,
-		string $message,
-		public readonly array $detail = [],
-		?\Throwable $previous = null,
-	) {
-		parent::__construct(message: $message, code: 0, previous: $previous);
+	public function __construct(array $record) {
+		$record = $record + self::DEFAULTS;
+		$this->errorCode = $record['errorCode'];
+		$this->httpStatus = $record['httpStatus'];
+		$this->detail = $record['detail'];
+		parent::__construct(message: $record['message'], code: 0, previous: $record['previous']);
+	
 	}//end __construct()
 
 	/**

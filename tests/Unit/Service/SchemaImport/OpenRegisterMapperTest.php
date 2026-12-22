@@ -150,17 +150,17 @@ class OpenRegisterMapperTest extends TestCase {
 	}
 
 	public function testABatchReportsWhatItDropped(): void {
-		$result = new ImportBatchResult(
-			requested: 3,
-			created: [['reference' => 'a', 'slug' => 'a'], ['reference' => 'b', 'slug' => 'b']],
-			dropped: [['reference' => 'c', 'reason' => 'validation_failed', 'path' => 'x']]
-		);
+		$result = new ImportBatchResult([
+			'requested' => 3,
+			'created' => [['reference' => 'a', 'slug' => 'a'], ['reference' => 'b', 'slug' => 'b']],
+			'dropped' => [['reference' => 'c', 'reason' => 'validation_failed', 'path' => 'x']],
+		]);
 
 		$this->assertSame(207, $result->httpStatus());
 		$this->assertSame(3, $result->toArray()['requested']);
 		$this->assertCount(1, $result->toArray()['dropped']);
-		$this->assertSame(200, (new ImportBatchResult(1, created: [['reference' => 'a']]))->httpStatus());
-		$this->assertSame(422, (new ImportBatchResult(1, skipped: [['reference' => 'a', 'reason' => 'x']]))->httpStatus());
-		$this->assertSame(207, (new ImportBatchResult(2, updated: [['reference' => 'a']], skipped: [['reference' => 'b', 'reason' => 'x']]))->httpStatus());
+		$this->assertSame(200, (new ImportBatchResult(['requested' => 1, 'created' => [['reference' => 'a']]]))->httpStatus());
+		$this->assertSame(422, (new ImportBatchResult(['requested' => 1, 'skipped' => [['reference' => 'a', 'reason' => 'x']]]))->httpStatus());
+		$this->assertSame(207, (new ImportBatchResult(['requested' => 2, 'updated' => [['reference' => 'a']], 'skipped' => [['reference' => 'b', 'reason' => 'x']]]))->httpStatus());
 	}
 }

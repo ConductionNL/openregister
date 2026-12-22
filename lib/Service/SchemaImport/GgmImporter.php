@@ -138,13 +138,13 @@ class GgmImporter extends SnapshotDialectImporter {
 
 		$properties = $this->mapAttributes(attributes: $attributes);
 
-		return new ImportedSchema(
-			heading: new ImportedSchemaHeading(title: (string)$objecttype['naam'], description: (string)($objecttype['definitie'] ?? '')),
-			definition: new ImportedSchemaDefinition(properties: $properties, jsonld: []),
-			importSource: $this->importSource(objecttype: $objecttype, properties: $properties),
-			unknownRequested: $unknownRequested,
-			license: $source->provider->license
-		);
+		return new ImportedSchema([
+			'heading' => new ImportedSchemaHeading(title: (string)$objecttype['naam'], description: (string)($objecttype['definitie'] ?? '')),
+			'definition' => new ImportedSchemaDefinition(properties: $properties, jsonld: []),
+			'importSource' => $this->importSource(objecttype: $objecttype, properties: $properties),
+			'unknownRequested' => $unknownRequested,
+			'license' => $source->provider->license,
+		]);
 	}//end import()
 
 	/**

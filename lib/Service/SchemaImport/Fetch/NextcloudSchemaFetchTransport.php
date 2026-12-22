@@ -82,11 +82,11 @@ class NextcloudSchemaFetchTransport implements SchemaFetchTransport {
 			$lower[strtolower((string)$name)] = implode(', ', (array)$values);
 		}
 
-		return new FetchResponse(
-			status: $response->getStatusCode(),
-			headers: $lower,
-			body: $this->readCapped(body: $response->getBody(), maxBytes: $maxBytes)
-		);
+		return new FetchResponse([
+			'status' => $response->getStatusCode(),
+			'headers' => $lower,
+			'body' => $this->readCapped(body: $response->getBody(), maxBytes: $maxBytes),
+		]);
 	}//end send()
 
 	/**

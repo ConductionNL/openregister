@@ -78,12 +78,12 @@ final class ReferencePlan {
 			return;
 		}
 
-		throw new SchemaFetchException(
-			errorCode: 'reference_plan_required',
-			httpStatus: 409,
-			message: 'Choose for each reference whether to import it too, use an existing schema or inline it.',
-			detail: ['references' => $undecided]
-		);
+		throw new SchemaFetchException([
+			'errorCode' => 'reference_plan_required',
+			'httpStatus' => 409,
+			'message' => 'Choose for each reference whether to import it too, use an existing schema or inline it.',
+			'detail' => ['references' => $undecided],
+		]);
 	}//end assertDecided()
 
 	/**

@@ -31,21 +31,59 @@ namespace OCA\OpenRegister\Service\SchemaImport;
  */
 final class ImportBatchResult {
 	/**
+	 * Optional record keys and their defaults.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const DEFAULTS = ['created' => [], 'updated' => [], 'skipped' => [], 'dropped' => []];
+
+	/**
+	 * The number of references the batch was asked to import.
+	 *
+	 * @var int
+	 */
+	public readonly int $requested;
+
+	/**
+	 * Created schemas: reference, slug, id.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	public readonly array $created;
+
+	/**
+	 * Updated schemas: reference, slug, id.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	public readonly array $updated;
+
+	/**
+	 * Skipped references: reference, reason.
+	 *
+	 * @var array<int, array<string, string>>
+	 */
+	public readonly array $skipped;
+
+	/**
+	 * Refused references: reference, reason and, when known, path.
+	 *
+	 * @var array<int, array<string, string>>
+	 */
+	public readonly array $dropped;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param int                               $requested The number of references the batch was asked to import.
-	 * @param array<int, array<string, mixed>>  $created   Created schemas: reference, slug, id.
-	 * @param array<int, array<string, mixed>>  $updated   Updated schemas: reference, slug, id.
-	 * @param array<int, array<string, string>> $skipped   Skipped references: reference, reason.
-	 * @param array<int, array<string, string>> $dropped   Refused references: reference, reason and, when known, path.
+	 * @param array<string, mixed> $record The fields by name: requested, created, updated, skipped, dropped (created, updated, skipped, dropped optional).
 	 */
-	public function __construct(
-		public readonly int $requested,
-		public readonly array $created = [],
-		public readonly array $updated = [],
-		public readonly array $skipped = [],
-		public readonly array $dropped = [],
-	) {
+	public function __construct(array $record) {
+		$record = $record + self::DEFAULTS;
+		$this->requested = $record['requested'];
+		$this->created = $record['created'];
+		$this->updated = $record['updated'];
+		$this->skipped = $record['skipped'];
+		$this->dropped = $record['dropped'];
 	}//end __construct()
 
 	/**

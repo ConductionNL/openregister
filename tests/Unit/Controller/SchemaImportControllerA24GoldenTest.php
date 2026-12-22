@@ -124,7 +124,7 @@ class SchemaImportControllerA24GoldenTest extends TestCase {
 	}
 
 	private function imported(): ImportedSchema {
-		return new ImportedSchema(new ImportedSchemaHeading('Persoon', 'd'), new ImportedSchemaDefinition(['naam' => []], []), ['dialect' => 'ggm'], ['x']);
+		return new ImportedSchema(['heading' => new ImportedSchemaHeading('Persoon', 'd'), 'definition' => new ImportedSchemaDefinition(['naam' => []], []), 'importSource' => ['dialect' => 'ggm'], 'unknownRequested' => ['x']]);
 	}
 
 	private function persisted(int $id): Schema {
