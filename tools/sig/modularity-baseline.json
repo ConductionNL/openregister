@@ -912,6 +912,7 @@
   "lib/Kernel/Contracts/UploadSettingsReaderInterface.php",
   "lib/Kernel/Contracts/UrlFileFetchInterface.php",
   "lib/Kernel/Contracts/Value/AgentAudience.php",
+  "lib/Kernel/Contracts/Value/AppImport.php",
   "lib/Kernel/Contracts/Value/BulkBatchDefaults.php",
   "lib/Kernel/Contracts/Value/BulkSaveOptions.php",
   "lib/Kernel/Contracts/Value/BundleObjectStamp.php",
@@ -1179,6 +1180,7 @@
   "lib/Service/Object/PermissionCheckOptions.php",
   "lib/Service/Object/PermissionHandlerInterface.php",
   "lib/Service/Object/PlannedAccountsCheck.php",
+  "lib/Service/Object/ReferenceKey.php",
   "lib/Service/Object/SaveObject/ObjectSlugHandler.php",
   "lib/Service/Object/SaveObject/SlugRequest.php",
   "lib/Service/Object/ServerFilledProperty.php",
@@ -1261,6 +1263,7 @@
   "lib/Service/SchemaTeardownOverride.php",
   "lib/Service/Schemas/ApprovalChainDeclarations.php",
   "lib/Service/Schemas/ExtendingFormDeclarationInterface.php",
+  "lib/Service/Schemas/PropertyDeleteAndLanguageRules.php",
   "lib/Service/Schemas/PropertyValidatorHandlerInterface.php",
   "lib/Service/Schemas/PropertyVocabularyException.php",
   "lib/Service/Schemas/RequiredWhenDeclaration.php",
@@ -1315,10 +1318,10 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17799,
+  "Core": 17616,
   "Files": 264,
   "Integrations": 2065,
-  "Kernel": 14149,
+  "Kernel": 14167,
   "Notifications": 894,
   "Platform": 0,
   "Processes": 685,
@@ -1922,6 +1925,7 @@
   "lib/Kernel/Contracts/UploadSettingsReaderInterface.php",
   "lib/Kernel/Contracts/UrlFileFetchInterface.php",
   "lib/Kernel/Contracts/Value/AgentAudience.php",
+  "lib/Kernel/Contracts/Value/AppImport.php",
   "lib/Kernel/Contracts/Value/BulkBatchDefaults.php",
   "lib/Kernel/Contracts/Value/BulkSaveOptions.php",
   "lib/Kernel/Contracts/Value/BundleObjectStamp.php",
@@ -2123,7 +2127,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16974,
- "total_loc": 586596,
- "violation_degree": 0.0018
+ "kernel_loc": 16997,
+ "total_loc": 588076,
+ "violation_degree": 0.002
 }

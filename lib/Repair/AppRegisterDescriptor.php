@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCP\Migration\IOutput;
 
 /**
@@ -91,11 +92,11 @@ final class AppRegisterDescriptor {
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
 	public function import(array $data, string $version): void {
-		$this->descriptors->configurationService->importFromApp(
+		$this->descriptors->configurationService->importApp(import: new AppImport(
 			appId: 'openregister',
 			data: $data,
 			version: $version,
 			force: false
-		);
+		));
 	}//end import()
 }//end class

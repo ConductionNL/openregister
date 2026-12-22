@@ -15,7 +15,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Configuration\AppConfigurationRecord;
-use OCA\OpenRegister\Service\Configuration\AppImport;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\Configuration\ImportedConfigurationUpdate;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -25,7 +25,7 @@ use ReflectionProperty;
  * Only entities of the right kind reach a Configuration's lists.
  *
  * @covers \OCA\OpenRegister\Service\Configuration\AppConfigurationRecord
- * @uses \OCA\OpenRegister\Service\Configuration\AppImport
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\AppImport
  * @uses \OCA\OpenRegister\Service\Configuration\ImportedConfigurationUpdate
  * @uses \OCA\OpenRegister\Db\Configuration
  * @uses \OCA\OpenRegister\Db\ObjectEntity
