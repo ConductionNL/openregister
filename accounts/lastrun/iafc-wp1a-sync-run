@@ -1,1 +1,1 @@
-2026-12-22T03:45:15Z cc-7 openregister#16633 +transient inputs (REQ-FESR-019) +start-state and draft rules in simulate (ba0e15b86); still draft: only G-OR15 on the contract path (needs live repro)
+2026-12-22T03:48:36Z cc-7 openregister#16633 READY queued (inputs, simulate start-state+draft, no-schema ValidationException; head 32d0f9143); G-OR15 contract path not reproducible on head

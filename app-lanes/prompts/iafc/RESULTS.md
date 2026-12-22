@@ -93,3 +93,8 @@ No merges by this lane (rule 3).
 ## iafc-run-log-size task 4 (2026-12-22T03:00:35Z, cb-8)
 - openregister#16644 (non-draft, to main): explicit debug option. A terminal run whose context sets debugItems keeps that many items per place (cap 1,000, default the 5-item sample); the run read serves that sample; FlowRunDebugItems copies a flow's limits.debugItems into every queued run's context. tasks.md task 4 ticked. Tests: FlowRun 14 green, Service/Flow 4,424 green; phpcs/phpmd/psalm/phpstan clean on changed files; unit ratchet passed.
 - Still open: 2 and 7 (need a measurement on a large live run), 3b (run page), 5 (builds on draft #16633), 8.
+
+## iafc-wp1a-sync-run (2026-12-22T03:48:36Z, cc-7)
+- openregister#16633 (draft until marked ready; READY queued), head 32d0f9143. New: object-write `inputs` (REQ-FESR-019): transient transition inputs held per uuid (LifecycleTransientInputs, contract Kernel/Contracts/Processes/LifecycleTransientInputsInterface) around an update, merged into the matched transition's action payload by LifecycleActionListener and stripped before the save; covers lifecycle: import's off-edge move. Simulated write: start-state (static initial + createStates) and the draft rule (validated with required excused). ObjectService: no-schema save is a ValidationException, not a TypeError.
+- G-OR15 contract path: not reproduced on this head with a live NC35; needs the exact failing call from the Jira run.
+- Engine finding: a uuid-only save of a soft-deleted object resolves no schema (fixed to a 4xx, not made to resolve the tombstone's schema).
