@@ -369,3 +369,8 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - Goal 1: main green. Goal 4: PR on feature/refactor-filinq-cb4-1221e -> feature/refactoring: 3 units split (MetricsEngineFactory::build, InitializationGate::shippedVersion, OpenRegisterAutoloader::register); unit 10018 green.
 - Tried and reverted: EditSessionService::openListing (class already at 25-method cap), DocumentAgentService::convertDocumentToPdf (only gets to 16 NLOC).
 - Left (<=2 params): sheetCells, writeIntoRow, spans, validatedSeries, buildChartXml, readForEditor, buildDrawingParagraph.
+
+2026-12-22T01:40Z cb-5 (sonnet) app-filinq
+- Main green. Promotion #2988 (feature/refactoring -> main) reds: phpstan (DocumentGuard::unreadable return.unusedType) fixed in filinq#3005 (-> feature/refactoring, non-draft); quality/PHPUnit pgsql fails the coverage guard: surviving code 99.53% vs base 99.60% (121 vs 100 uncovered statements, 331 added). Still open: cover about 25+ more statements in code added by the refactor PRs.
+- TRAP: local `phpunit-unit.xml --coverage-clover` with pcov reports 0% for classes that have tests (all of lib/Service/Charts), so it cannot name the uncovered statements; download the CI coverage artifact of the quality PHPUnit job instead, or compare per-method with scripts/coverage-guard.php against a base clover.
+- Sandbox: vendor installs with the composer-local.json route (took about 4 min); full unit 10019 green in 2 min.
