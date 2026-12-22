@@ -79,6 +79,7 @@
 - 2026-12-22T07:52:37Z launchpad-flaky-specs-1222 (pool ag-4) NOTE launchpad#4608 verified green in cloud (12 flaky specs x3 + full suite under load); only the laptop reproduces the rest; READY when laptop confirms
 - 2026-12-22T07:50:28Z cb-6 READY filinq#3009 (non-draft, feature/refactoring; carries the 3 reds of promotion #2988)
 - 2026-12-22T08:16:20Z ag-8 NOTE integriq main red: Hydra Gates gate-46 (3 unresolved @spec targets) and gate-58 (1 networkidle wait in e2e) fail on main d75144da, full-tree scope, so every integriq PR inherits them (seen on #5020).
+- 2026-12-22T17:29:58Z ag-8 integriq#5020 MERGED (item 14 package half). Item 14 complete (openregister#16655 + integriq#5020).
 - 2026-12-22T08:39:16Z ag-1 NOTE openregister#16663 'ratchet' red at a1b5fbfd: the full-repo unit ratchet lists ~100 files above their bounds (src/ and lib/), none from this PR; --new-units passes on the PR's own units. Looks like main drift, not fixed here (no baseline raise).
 - 2026-12-22T08:44:49Z burndown-measure (pool ag-2) BURNDOWN READY 2026-12-22 (12 of 20 apps green; e2e scenario figures and unit coverage carried over, not remeasured)
 - 2026-12-22T08:51:39Z perf-initial-state-rollout-1222 (pool cb-3) READY opencatalogi#3154 (non-draft, main merged in 22 Dec, gate-123 drop accepted by Ruben)
@@ -119,3 +120,4 @@
 - 2026-12-22T16:38:43Z or-dependabot-alerts-1222 (pool ag-1) QUESTION: propose dismissing 3 tests/integration alerts (@faker-js/faker, csv-parse: exact pins inside newman/postman-collection, dev-only test tooling, override breaks newman) and elliptic (no fix; not in the npm ls tree); docs parse5 advisory has no fix either.
 - 2026-12-22T17:19:55Z conduction-boards-gap-1217 (pool cb-7) NOTE: lane only waits on a conduction demo image rebuild (workspace-demo image.yml last ran 2026-12-19T10:19Z; 20+ worker passes since released it without code). Please dispatch image.yml on main (push) so item 4 can be re-measured; until then a waiting file parks it.
 - 2026-12-22T17:21:26Z twig-phpseclib (pool cb-7) READY openregister#16752 (lock-only: twig 3.32.1, phpseclib 4.0.5; composer audit --locked clean apart from the ignored openai-php one)
+- 2026-12-22T17:33:26Z laptop (schema-import session) NOTE openregister#16753 (design docs of schema-import-external-sources, docs only) should merge before the L1 PR from feature/schema-import-external-sources; Ruben 22 Dec. Dependabot alerts #507, #519, #72 dismissed (tolerable_risk, Ruben 22 Dec); #657 parse5 now has a fix: lane or-dependabot-parse5-1222.
