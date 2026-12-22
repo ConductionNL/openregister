@@ -103,3 +103,4 @@
 2026-12-22T06:45:52Z cb-7 end iafc-or-hygiene #16664 (F12 + 36)
 2026-12-22T07:18:34Z cb-7 start
 2026-12-22T07:55:04Z cb-7 end iafc-synced-notes openregister#16667 + nextcloud-vue#3645, lane done
+- 2026-12-22T07:55:15Z cb-7 run-end 37m reason:context-full (one lane finished with 2 PRs; context too full to start another lane safely) lanes:iafc-synced-notes
