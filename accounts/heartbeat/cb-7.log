@@ -154,3 +154,5 @@
 2026-12-22T20:33:44Z cb-7 start or-phpmd-coupling-2
 2026-12-22T20:36:23Z cb-7 end or-phpmd-coupling-2 CouplingBetweenObjects: sweep only, 0 conflicting
 2026-12-22T20:36:23Z cb-7 start perf-dialogs-alias-1222
+2026-12-22T20:40:14Z cb-7 end perf-dialogs-alias-1222 1 of 17 apps (hermiq#2550), size not measured
+- 2026-12-22T20:40:14Z cb-7 run-end 21m reason:goal-done (three lanes worked, ~45m reached) lanes:iafc-wp18-flow-screens,or-phpmd-coupling-2,perf-dialogs-alias-1222
