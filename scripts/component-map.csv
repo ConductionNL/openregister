@@ -4240,6 +4240,7 @@ Db/FlowDefinitionMapperInterface.php,,Db,,,,,Processes
 Db/FlowLinkMapperInterface.php,,Db,,,,,Integrations
 Db/FlowMapperInterface.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunFieldTypes.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
 Db/FlowRunFilter.php,,Db,,,,,Processes
 Db/FlowRunListing.php,,Db,,,,,Processes
 Db/FlowRunQueueExpiry.php,,Db,,,,,Processes
@@ -4281,6 +4282,8 @@ Db/MappingMapperInterface.php,,Db,,,,,Integrations
 Db/MigrationPackMapperInterface.php,,Db,,,,,Configuration
 Db/NewRowStamps.php,,Db,,,,,Compliance
 Db/ObjectEntity/ObjectEntityFieldTypes.php,,Db,,,,,Kernel
+Db/ObjectEntity/ObjectLocking.php,,Db,,,,,Kernel
+Db/ObjectEntity/ObjectSelfOverrides.php,,Db,,,,,Kernel
 Db/ObjectLinkTypesTrait.php,,Db,,,,,Kernel
 Db/ObjectReadState/ReadStateScope.php,,Db,,,,,Core
 Db/ObjectReadStateMapperInterface.php,,Db,,,,,Core
