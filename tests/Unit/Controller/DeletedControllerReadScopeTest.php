@@ -60,6 +60,13 @@ class DeletedControllerReadScopeTest extends TestCase {
 
 	private DeletedController $controller;
 
+	/**
+	 * The statistics controller, built from the same services.
+	 *
+	 * @var \OCA\OpenRegister\Controller\DeletedStatisticsController
+	 */
+	private \OCA\OpenRegister\Controller\DeletedStatisticsController $statisticsController;
+
 	private IRequest&MockObject $request;
 
 	private MagicMapper&MockObject $objectMapper;
@@ -105,6 +112,16 @@ class DeletedControllerReadScopeTest extends TestCase {
 		);
 
 		$this->controller = DeletedControllerFactory::create(
+			$this->request,
+			$this->objectMapper,
+			$this->createMock(RegisterMapper::class),
+			$this->userSession,
+			$this->auditTrails,
+			$deletion,
+			$authorizer,
+			$this->renderObject
+		);
+		$this->statisticsController = DeletedControllerFactory::createStatistics(
 			$this->request,
 			$this->objectMapper,
 			$this->createMock(RegisterMapper::class),
@@ -212,7 +229,7 @@ class DeletedControllerReadScopeTest extends TestCase {
 			}
 		);
 
-		$response = $this->controller->statistics();
+		$response = $this->statisticsController->statistics();
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame([[true, true, ['week', 'today']]], $calls, 'One walk, in the caller\'s own reach, for the total, this week and today.');

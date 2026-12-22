@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\DeletedController;
+use OCA\OpenRegister\Controller\DeletedStatisticsController;
 
 /**
  * Builds DeletedController from its services as separate arguments, wrapped into its constructor bundles.
@@ -69,5 +70,15 @@ final class DeletedControllerFactory {
 	 */
 	public static function create(mixed ...$args): DeletedController {
 		return new DeletedController(...self::args(...$args));
+	}
+	/**
+	 * Build the statistics controller from the same arguments as create().
+	 *
+	 * @param mixed ...$args The arguments args() takes.
+	 *
+	 * @return DeletedStatisticsController
+	 */
+	public static function createStatistics(mixed ...$args): DeletedStatisticsController {
+		return new DeletedStatisticsController(...self::args(...$args));
 	}
 }

@@ -31,6 +31,13 @@ use PHPUnit\Framework\TestCase;
 
 class DeletedControllerTest extends TestCase {
 	private DeletedController $controller;
+
+	/**
+	 * The statistics controller, built from the same services.
+	 *
+	 * @var \OCA\OpenRegister\Controller\DeletedStatisticsController
+	 */
+	private \OCA\OpenRegister\Controller\DeletedStatisticsController $statisticsController;
 	private IRequest&MockObject $request;
 	private MagicMapper&MockObject $objectMapper;
 	private RegisterMapper&MockObject $registerMapper;
@@ -71,6 +78,17 @@ class DeletedControllerTest extends TestCase {
 		);
 
 		$this->controller = DeletedControllerFactory::create(
+			$this->request,
+			$this->objectMapper,
+			$this->registerMapper,
+			$this->userSession,
+			$this->createMock(AuditTrailMapper::class),
+			$deletion,
+			$authorizer,
+			$this->createMock(\OCA\OpenRegister\Service\Object\RenderObject::class),
+			$this->logger = $this->createMock(\Psr\Log\LoggerInterface::class)
+		);
+		$this->statisticsController = DeletedControllerFactory::createStatistics(
 			$this->request,
 			$this->objectMapper,
 			$this->registerMapper,
@@ -168,7 +186,7 @@ class DeletedControllerTest extends TestCase {
 		$calls = [];
 		$this->trashCounts(total: 3, week: 1, today: 0, calls: $calls, oldest: (new \DateTimeImmutable())->modify('-30 days -2 hours'));
 
-		$data = $this->controller->statistics()->getData();
+		$data = $this->statisticsController->statistics()->getData();
 
 		$this->assertSame(30, $data['oldestDays']);
 		$this->assertCount(1, $calls);
@@ -185,7 +203,7 @@ class DeletedControllerTest extends TestCase {
 		$this->objectMapper->expects($this->never())->method('countDeletedAcrossAllMagicTables');
 		$this->trashCounts(total: 100, week: 20, today: 5, calls: $calls);
 
-		$result = $this->controller->statistics();
+		$result = $this->statisticsController->statistics();
 
 		$this->assertEquals(200, $result->getStatus());
 		$data = $result->getData();
@@ -205,7 +223,7 @@ class DeletedControllerTest extends TestCase {
 		$calls = [];
 		$this->trashCounts(total: 0, week: 0, today: 0, calls: $calls);
 
-		$data = $this->controller->statistics()->getData();
+		$data = $this->statisticsController->statistics()->getData();
 
 		$this->assertSame(['totalDeleted' => 0, 'deletedToday' => 0, 'deletedThisWeek' => 0, 'oldestDays' => 0], $data);
 		$this->assertCount(1, $calls);
@@ -218,7 +236,7 @@ class DeletedControllerTest extends TestCase {
 		$calls = [];
 		$this->trashCounts(total: 7, week: 0, today: 0, calls: $calls);
 
-		$data = $this->controller->statistics()->getData();
+		$data = $this->statisticsController->statistics()->getData();
 
 		$this->assertSame(7, $data['totalDeleted']);
 		$this->assertSame(0, $data['deletedThisWeek']);
@@ -230,11 +248,11 @@ class DeletedControllerTest extends TestCase {
 		$this->objectMapper->method('countDeletedSinceAcrossAllMagicTables')
 			->willThrowException(new \Exception('Error at db-host'));
 		$this->logger->expects($this->once())->method('error')->with(
-			'[' . DeletedController::class . '] Failed to get statistics: Error at db-host',
+			'[' . \OCA\OpenRegister\Controller\DeletedStatisticsController::class . '] Failed to get statistics: Error at db-host',
 			$this->anything()
 		);
 
-		$result = $this->controller->statistics();
+		$result = $this->statisticsController->statistics();
 
 		// The cause goes to the server log, never into the response body.
 		$this->assertEquals(500, $result->getStatus());
@@ -245,7 +263,7 @@ class DeletedControllerTest extends TestCase {
 		$this->objectMapper->method('countDeletedSinceAcrossAllMagicTables')
 			->willThrowException(new \OCA\OpenRegister\Exception\NotAuthorizedException('Not allowed to read the trash'));
 
-		$result = $this->controller->statistics();
+		$result = $this->statisticsController->statistics();
 
 		$this->assertSame(403, $result->getStatus());
 		$this->assertSame(['message' => 'Not allowed to read the trash', 'error' => 'not-authorized'], $result->getData());
@@ -266,7 +284,7 @@ class DeletedControllerTest extends TestCase {
 			->with([], false, false)
 			->willReturn(['total' => 14, 'since' => [], 'byDeleter' => $byDeleter, 'oldest' => null]);
 
-		$result = $this->controller->topDeleters();
+		$result = $this->statisticsController->topDeleters();
 
 		$this->assertEquals(200, $result->getStatus());
 		$data = $result->getData();
@@ -286,7 +304,7 @@ class DeletedControllerTest extends TestCase {
 		$this->objectMapper->method('countDeletedSinceAcrossAllMagicTables')
 			->willReturn(['total' => 0, 'since' => [], 'byDeleter' => [], 'oldest' => null]);
 
-		$this->assertSame([], $this->controller->topDeleters()->getData());
+		$this->assertSame([], $this->statisticsController->topDeleters()->getData());
 	}
 
 	public function testTopDeletersRejectsNonAdmin(): void {
@@ -295,7 +313,7 @@ class DeletedControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($bob);
 		$this->groupManager->method('isAdmin')->with('bob')->willReturn(false);
 
-		$result = $this->controller->topDeleters();
+		$result = $this->statisticsController->topDeleters();
 
 		$this->assertEquals(403, $result->getStatus());
 	}
@@ -651,7 +669,7 @@ class DeletedControllerTest extends TestCase {
 		$this->objectMapper->method('countDeletedSinceAcrossAllMagicTables')
 			->willThrowException(new \Exception('Error at db-host'));
 
-		$result = $this->controller->topDeleters();
+		$result = $this->statisticsController->topDeleters();
 
 		// The cause goes to the server log, never into the response body.
 		$this->assertEquals(500, $result->getStatus());

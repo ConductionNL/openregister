@@ -34,6 +34,16 @@ use ReflectionMethod;
 final class DeletedControllerCsrfTest extends TestCase {
 
 	/**
+	 * The trash's controllers, by their route prefix.
+	 *
+	 * @var array<string, class-string>
+	 */
+	private const CONTROLLERS = [
+		'deleted#'           => DeletedController::class,
+		'deletedStatistics#' => \OCA\OpenRegister\Controller\DeletedStatisticsController::class,
+	];
+
+	/**
 	 * Every deleted# route: its method and its verb.
 	 *
 	 * @return array<string, array{0: string, 1: string}>
@@ -42,9 +52,11 @@ final class DeletedControllerCsrfTest extends TestCase {
 		$routes = \OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes::expanded();
 		$cases  = [];
 		foreach ($routes['routes'] as $route) {
-			if (str_starts_with($route['name'], 'deleted#') === true) {
-				$method = substr($route['name'], strlen('deleted#'));
-				$cases[$route['name']] = [$method, $route['verb']];
+			foreach (self::CONTROLLERS as $prefix => $class) {
+				if (str_starts_with($route['name'], $prefix) === true) {
+					$method = $class.'::'.substr($route['name'], strlen($prefix));
+					$cases[$route['name']] = [$method, $route['verb']];
+				}
 			}
 		}
 
@@ -59,7 +71,7 @@ final class DeletedControllerCsrfTest extends TestCase {
 	 * @return bool
 	 */
 	private static function skipsCsrf(string $method): bool {
-		$reflection = new ReflectionMethod(DeletedController::class, $method);
+		$reflection = ReflectionMethod::createFromMethodName($method);
 
 		return str_contains((string) $reflection->getDocComment(), '@NoCSRFRequired')
 			|| $reflection->getAttributes(NoCSRFRequired::class) !== [];
