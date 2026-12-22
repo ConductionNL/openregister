@@ -2047,3 +2047,6 @@
 2026-12-22T07:50:28Z cb-6 end app-filinq green:3 promotion reds fixed in #3009 scenarios:n/a perf:0 sig:~14 units
 - 2026-12-22T07:50:28Z cb-6 run-end 40m reason:other: one app lane worked to depth (filinq goal 1+4), time budget reached; free lanes left were multi-hour or waiting lanes lanes:app-filinq
 2026-12-22T07:58:03Z cb-4 start
+2026-12-22T08:09:56Z cb-4 end app-decidiq green:main-not-code-red scenarios:- perf:0 sig:4 units
+- 2026-12-22T08:09:56Z cb-4 run-end 11m reason:other: context budget, one goal-4 PR pushed lanes:app-decidiq
+2026-12-22T08:12:02Z cb-6 start
