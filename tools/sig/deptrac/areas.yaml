@@ -5192,7 +5192,11 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ImportPreviewPlatform[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ImportPreviewRuns[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ImportRegisterManageCheck[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/WholeBaseImportRequests[.]php$'
         - type: directory
           value: 'lib/Controller/Support/LlmSettingsControllerServices[.]php$'
         - type: directory
