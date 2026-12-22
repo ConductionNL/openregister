@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
+use OCA\OpenRegister\Db\FlowRun\FlowRunTerminalItems;
 use OCA\OpenRegister\Db\FlowRun\FlowRunTerminalPlaceItems;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
@@ -91,7 +92,9 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 *
 	 * A terminal run's place items are cut to a bounded sample first
 	 * ({@see FlowRunTerminalPlaceItems}): nothing resumes a finished run, and
-	 * the full lists made one large sync run tens of megabytes.
+	 * the full lists made one large sync run tens of megabytes. A finished
+	 * top-level run's final items are stored the same way, on a copy, so the
+	 * caller still holds every item ({@see FlowRunTerminalItems}).
 	 *
 	 * Dispatched AFTER the row is persisted: a listener that reads the run
 	 * back must see the terminal status it was told about.
@@ -109,7 +112,8 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 		}
 
 		(new FlowRunTerminalPlaceItems())->compact(run: $entity);
-		$updated = parent::update(entity: $entity);
+		$written = parent::update(entity: (new FlowRunTerminalItems())->persistable(run: $entity));
+		$updated = (new FlowRunTerminalItems())->returned(original: $entity, written: $written);
 
 		if ($this->entityEvents !== null && $updated->isTerminal() === true) {
 			$this->entityEvents->flowRunTerminal(runUuid: (string)$updated->getUuid(), status: (string)$updated->getStatus());
