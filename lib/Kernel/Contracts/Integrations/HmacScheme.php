@@ -3,8 +3,8 @@
 /**
  * HmacScheme — how an HMAC is computed and encoded, and how its key is picked out of a stored secret.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Credential
+ * @category Contract
+ * @package  OCA\OpenRegister\Kernel\Contracts\Integrations
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Credential;
+namespace OCA\OpenRegister\Kernel\Contracts\Integrations;
 
 /**
  * The algorithm, the encoding of the signature and the secret selector of an {@see HmacSignature}.

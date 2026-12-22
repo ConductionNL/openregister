@@ -13,9 +13,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
-use OCA\OpenRegister\Service\Credential\HmacCheck;
-use OCA\OpenRegister\Service\Credential\HmacScheme;
-use OCA\OpenRegister\Service\Credential\HmacSignature;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacCheck;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacScheme;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature;
 use PHPUnit\Framework\TestCase;
 
 /**

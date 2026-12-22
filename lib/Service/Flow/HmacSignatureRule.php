@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use OCA\OpenRegister\Service\Credential\HmacScheme;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacScheme;
 
 /**
  * The HMAC scheme, the signature header and its prefix of a

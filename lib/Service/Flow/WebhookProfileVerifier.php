@@ -26,16 +26,16 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
-use OCA\OpenRegister\Service\Credential\HmacCheck;
-use OCA\OpenRegister\Service\Credential\HmacSignature;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerHmacInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacCheck;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature;
 use InvalidArgumentException;
 use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
  * Builds the signed message and claimed signature from the call, then asks the broker.
  *
- * The secret is only ever read inside {@see CredentialBrokerService::verifyHmac()}; this
+ * The secret is only ever read inside {@see CredentialBrokerHmacInterface::verifyHmac()}; this
  * class never sees it.
  *
  * @spec openspec/changes/credential-broker-webhook-verification/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-verifies-a-signature-by-a-profile
@@ -50,11 +50,11 @@ class WebhookProfileVerifier {
 	/**
 	 * Constructor.
 	 *
-	 * @param CredentialBrokerService $broker Reads the secret and compares, inside its guards.
+	 * @param CredentialBrokerHmacInterface $broker Reads the secret and compares, inside its guards.
 	 * @param ITimeFactory            $time   The current time, for the timestamp window.
 	 */
 	public function __construct(
-		private readonly CredentialBrokerService $broker,
+		private readonly CredentialBrokerHmacInterface $broker,
 		private readonly ITimeFactory $time,
 	) {
 	}//end __construct()

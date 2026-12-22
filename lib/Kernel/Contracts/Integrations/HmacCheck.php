@@ -3,8 +3,8 @@
 /**
  * HmacCheck — which credential an inbound HMAC is checked against, for which app and as whom.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Credential
+ * @category Contract
+ * @package  OCA\OpenRegister\Kernel\Contracts\Integrations
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,10 +20,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Credential;
+namespace OCA\OpenRegister\Kernel\Contracts\Integrations;
 
 /**
- * The input of {@see CredentialBrokerService::verifyHmac()}.
+ * The input of {@see CredentialBrokerHmacInterface::verifyHmac()}.
  *
  * The credential id comes from configuration the acting identity controls (a flow's
  * trigger), never from the inbound request; the acting user is the flow's credential

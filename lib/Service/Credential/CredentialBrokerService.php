@@ -68,6 +68,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Credential;
 
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerHmacInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacCheck;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -115,7 +117,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/credential-broker/spec.md
  */
-class CredentialBrokerService implements CredentialBrokerInterface {
+class CredentialBrokerService implements CredentialBrokerInterface, CredentialBrokerHmacInterface {
 	/**
 	 * The personal (owner-scoped) credential scope — the default when absent.
 	 *
@@ -839,7 +841,8 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * Only an inject-only credential is used; a token set, a client secret and a proxy
 	 * credential answer false. Every check writes one audit line with the credential, the
 	 * app, the acting user and the result, never the secret. Not HTTP-routed and not on
-	 * {@see CredentialBrokerInterface}: its caller is OpenRegister's own webhook trigger.
+	 * {@see CredentialBrokerInterface}: its caller is OpenRegister's own webhook trigger,
+	 * through {@see CredentialBrokerHmacInterface}.
 	 *
 	 * @param HmacCheck $check The credential, app, acting user and the signature to check.
 	 *
@@ -847,6 +850,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 *
 	 * @spec openspec/changes/credential-broker-webhook-verification/specs/credential-broker/spec.md#requirement-the-broker-verifies-an-inbound-hmac-without-the-secret-leaving-openregister
 	 */
+	#[\Override]
 	public function verifyHmac(HmacCheck $check): bool {
 		$previous = $this->ignoreSession;
 		$this->ignoreSession = true;

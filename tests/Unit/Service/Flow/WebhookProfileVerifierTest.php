@@ -22,6 +22,7 @@ use OCA\OpenRegister\Service\Flow\WebhookProfileVerifier;
 use OCA\OpenRegister\Service\Flow\WebhookVerificationProfile;
 use OCA\OpenRegister\Tests\Unit\Service\Credential\HmacBrokerFixture;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -153,10 +154,9 @@ class WebhookProfileVerifierTest extends TestCase {
 	}//end malformedProfiles()
 
 	/**
-	 * @dataProvider malformedProfiles
-	 *
 	 * @param array<string, mixed> $config The trigger config.
 	 */
+	#[DataProvider('malformedProfiles')]
 	public function testAMalformedProfileIsRefused(array $config): void {
 		$this->expectException(InvalidArgumentException::class);
 		WebhookVerificationProfile::fromConfig(config: $config);

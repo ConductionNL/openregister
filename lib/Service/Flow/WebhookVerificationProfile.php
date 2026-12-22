@@ -27,8 +27,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\Credential\HmacScheme;
-use OCA\OpenRegister\Service\Credential\HmacSignature;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacScheme;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature;
 use OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions;
 
 /**

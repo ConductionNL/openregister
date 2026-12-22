@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Flow\Nodes\WebhookChallenge;
 use OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -74,10 +75,9 @@ class WebhookTriggerOptionsTest extends TestCase {
 	}//end malformedOptions()
 
 	/**
-	 * @dataProvider malformedOptions
-	 *
 	 * @param array<string, mixed> $config The trigger config.
 	 */
+	#[DataProvider('malformedOptions')]
 	public function testAMalformedOptionIsRefused(array $config): void {
 		$this->expectException(InvalidArgumentException::class);
 		WebhookTriggerOptions::check(config: $config);

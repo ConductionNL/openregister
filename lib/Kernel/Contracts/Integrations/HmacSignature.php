@@ -3,8 +3,8 @@
 /**
  * HmacSignature — one claimed HMAC over a message, checked against a stored secret in constant time.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Credential
+ * @category Contract
+ * @package  OCA\OpenRegister\Kernel\Contracts\Integrations
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Credential;
+namespace OCA\OpenRegister\Kernel\Contracts\Integrations;
 
 use SensitiveParameter;
 
