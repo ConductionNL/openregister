@@ -93,3 +93,19 @@ SHALL be dropped, whatever the step's item count or `itemOutcomes`. A step witho
 - THEN its report's `failures` holds two entries, at items 1 and 2, each with the refusal's message
 - AND a message longer than 500 characters is cut to 500 and marked as cut
 - @e2e exclude engine-internal report; PHPUnit ObjectWriteNodeSyncTest::testTheReportKeepsTheReasonOfEveryFailedWrite
+
+### Requirement: A step trace keeps each sampled item under a byte cap
+
+A step's trace entry (`input` and `output` in the run's `log`) samples at most five items. Each sampled item MUST also be bounded in bytes: an item whose JSON is larger than 16,384 bytes MUST be replaced in the trace by `{json: {_logTruncated: true, bytes: <its size>, preview: <its first 1,024 bytes, cut on a character boundary>}}`. An item at or under the cap MUST be kept exactly. The sample's `count` and `truncated` MUST stay exact, and the run MUST hand the whole item on to the next step: only the trace is bounded.
+
+#### Scenario: A fetched page is traced as a marker
+- GIVEN a step whose input and output are one item holding a page of 1,000 records of about 1 KB each
+- WHEN the step's trace entry is written
+- THEN `input.items[0]` and `output.items[0]` are markers with `_logTruncated: true` and the item's byte size
+- AND `input.count` and `output.count` are 1
+- AND the entry takes less than 32 KB
+
+#### Scenario: A normal item is traced whole
+- GIVEN a step whose items are each under 16 KB
+- WHEN its trace entry is written
+- THEN the sampled items are the first five items, unchanged
