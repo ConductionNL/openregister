@@ -605,3 +605,7 @@
 - Goal 4: integriq#5051 (feature/sig-units-integriq-jc6-1222 -> feature/refactoring, non-draft, branched from feature/refactoring 90be2f04, so it does NOT contain #5050/#5029/#5026): IncrementalCursor::highWatermark (cursorValue), EventService::evaluateFilters (dialectPasses/fieldsPass), StUFXMLBuilder::buildPersonObject (inScope) all under ccn 10. 858 related tests green, mutants caught, 2 new test files (IncrementalCursorHighWatermarkTest, EventServiceFilterDialectsTest).
 - Left (lizard -l php -C 9): SOAPService::callSoapSource 11 (3 params), JobService::run 11, LogsController::buildFilters 11 / index 10, SynchronizationService (about 15 units, 6 of them 40+ NLOC), SourceCallNode::decodeBody 9 and the CCN 9 group.
 - SETUP: composer-local --prefer-source took only ~6 min here (background); full tests/Unit is 15446 tests (do not run it in the foreground).
+
+## 2026-12-22T15:35:51Z jc-1 (sonnet) app-integriq
+- Goal 4: integriq#5057 (feature/sig-units-integriq-jc1-1222 -> feature/refactoring, non-draft): JobService::run (isDueToRun), LogsController::buildFilters, LogsController::index (paginationFor); Controller + JobServiceScheduling tests green, mutation caught, new LogsControllerPaginationTest.
+- Left: SOAPService::callSoapSource 11, SynchronizationService units, SourceCallNode::decodeBody 9, the CCN 9 group. Setup 12 min (composer-local, background).
