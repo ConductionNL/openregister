@@ -1293,6 +1293,7 @@ components:
       - ".*/lib/Service/Object/UniqueUuidIndex[.]php"
       - ".*/lib/Service/Object/UpsertOnKeyException[.]php"
       - ".*/lib/Service/Object/UpsertOnKeyHandler[.]php"
+      - ".*/lib/Service/Object/UpsertOnKeyGuard[.]php"
       - ".*/lib/Service/Object/UpsertOnKeyHandlerInterface[.]php"
       - ".*/lib/Service/Object/UpsertOnKeyRequest[.]php"
       - ".*/lib/Service/Object/UserActivityStamper[.]php"

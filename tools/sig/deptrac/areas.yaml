@@ -2554,6 +2554,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/UpsertOnKeyHandler[.]php$'
         - type: directory
+          value: 'lib/Service/Object/UpsertOnKeyGuard[.]php$'
+        - type: directory
           value: 'lib/Service/Object/UpsertOnKeyHandlerInterface[.]php$'
         - type: directory
           value: 'lib/Service/Object/UpsertOnKeyRequest[.]php$'
