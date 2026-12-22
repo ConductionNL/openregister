@@ -578,11 +578,17 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ObjectRelationsMappers[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ObjectRelationsProvenance[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ObjectRelationsPurposeScope[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectRelationsReachability[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ObjectRelationsRecorder[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ObjectRelationsRequest[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ObjectRelationsUpdateRight[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectRequestParams[.]php$'
         - type: directory
@@ -703,6 +709,8 @@ deptrac:
           value: 'lib/Controller/Support/RegistrySubscriptionPlatform[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RegistryUpdatesControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/RelationGraphDownload[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RelationUrlStamper[.]php$'
         - type: directory
@@ -6830,13 +6838,13 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/NoteExternalId[.]php$'
         - type: directory
-          value: 'lib/Files/Service/NoteSyncFields[.]php$'
-        - type: directory
           value: 'lib/Files/Service/NoteLockService[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteReplies[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteService[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NoteSyncFields[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteTimeline[.]php$'
         - type: directory
