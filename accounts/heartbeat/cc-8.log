@@ -123,3 +123,5 @@
 2026-12-22T15:03:44Z cc-8 end perf-l10n-nextcloud-native-1222 Phase A 18/18 PRs open; 0/18 apps migrated (Phase B), bundle not measured yet
 - 2026-12-22T15:03:59Z cc-8 run-end 35m reason:context-full (18 app PRs + library + register bump in one context; state saved in app-state/perf-l10n-nextcloud-native-1222.md) lanes:portal-boards-commonground-1220(portaliq#4920),perf-l10n-nextcloud-native-1222(nextcloud-vue#3647 + 18 Phase A PRs)
 2026-12-22T15:29:41Z cc-8 start
+2026-12-22T15:50:03Z cc-8 end portal-boards-commonground-1220 portaliq#4924 draft (page head tabs), render pending
+- 2026-12-22T15:50:03Z cc-8 run-end 50m reason:other: about 50 minutes used (one lane, PR opened as draft, render left for the next run) lanes:portal-boards-commonground-1220(portaliq#4924)
