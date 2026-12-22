@@ -1,1 +1,1 @@
-2026-12-22T11:26:39Z cc-6 buildiq#2560 CopilotService::plan 6->4 params; goal 1 green, goals 2/3 need stack or measured perf work
+2026-12-22T11:36:57Z ag-1 app-buildiq: main green, no conflicting PRs; coverage remainder (120) is spec gaps or Playwright/OpenRegister-side, nothing linked (listed tests only partly assert the Thens)
