@@ -1,1 +1,1 @@
-2026-12-22T04:05:52Z cb-4 widget-title-lines-1221: nextcloud-vue#3639/#3637 already cover the table part (my duplicate CSS not pushed); open: launchpad Mail nc-widget part + live check
+2026-12-22T04:24:21Z cc-6 (sonnet) widget-title-lines-1221: nextcloud-vue#3637/#3639 (drafts) hold the table + header-line parts; launchpad Mail nc-widget part needs a live NC35 check (conduction-boards.json Mail has showHeader:false so the wrapper header should render; line source inside the NC widget not verified) - no code pushed
