@@ -115,3 +115,7 @@ No merges by this lane (rule 3).
 - Item 18 (integriq half): ContractTargetSecurer counts left-out items with an origin id; ContractCursorHold -> IncrementalCursorLedger::holdRun (@held entry in pendingCursor); settle applies nothing for a held run. Spec scenario + task 1.7 in openspec/changes/flow-node-gaps. 27/28's maxPages rule already holds on main (PagedFetch marks max_pages_reached incomplete).
 - Tests: PackageSyncFindingsTest (17), harness resolveUser over fixed accounts, ledger + ContractMatchNode hold tests; each new test mutation-checked. Local phpunit 15,445 all green (10 skipped); phpcs/phpmd/psalm clean on changed lib files.
 - Open: 2 and 19 (need WP1a #16633), 11 (workaround of fix 3, nothing to do), 14 (engine: sub-flow input pass-through), 18's OpenRegister half (a failed object-write does not hold the cursor), 21 (stamp loaded notes with the Jira comment id via synced-notes adopt, then dedupe on externalId), 30's fine-grained-token /orgs probe.
+
+## iafc-run-log-size task 3b (ag-7, 2026-12-22T04:07:44Z)
+- openregister#16647 (feature/flow-run-items-panel, non-draft, to main): Items tab on the run page (FlowRunItems.vue, flowRunItems.js) shows the exact itemCount, the sample ten per page, each place's sample; never asks items=full. 3 new l10n keys in all 36 locales (one commit each; nl cognate 'Items' recorded). jest flows 130 OK, l10n parity OK, eslint/prettier clean. No PHP.
+- Still open: 2 and 7 (measure a large live run), 8 (after 2).
