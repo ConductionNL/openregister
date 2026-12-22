@@ -55,7 +55,7 @@ final class ObjectNotePosting {
 	/**
 	 * Per object uuid, the external ids and message counts already present.
 	 *
-	 * @var array<string, array{ids: array<string, true>, messages: array<string, int>, unlinked: array<int, string>}>
+	 * @var array<string, array{ids: array<string, int>, messages: array<string, int>, unlinked: array<int, string>}>
 	 */
 	private array $present = [];
 
@@ -84,7 +84,7 @@ final class ObjectNotePosting {
 	 */
 	public function post(array $note, Closure $author): array {
 		if ($note['dedupe'] !== 'none' && $this->consume(note: $note, dedupe: $note['dedupe']) === true) {
-			return ['outcome' => 'present', 'noteId' => null];
+			return $this->presentOrSynced(note: $note);
 		}
 
 		$adopted = $this->adopted(note: $note);
@@ -96,11 +96,35 @@ final class ObjectNotePosting {
 		$saved  = $this->notes->postNote(draft: $this->draftOf(note: $note, author: $writer), author: $writer);
 
 		if ($note['externalId'] !== null && isset($this->present[$note['uuid']]) === true) {
-			$this->present[$note['uuid']]['ids'][$note['externalId']] = true;
+			$this->present[$note['uuid']]['ids'][$note['externalId']] = (int)($saved['id'] ?? 0);
 		}
 
 		return ['outcome' => 'created', 'noteId' => (int)($saved['id'] ?? 0)];
 	}//end post()
+
+	/**
+	 * A note the object already has: with `sync`, its text is brought in line with the source.
+	 *
+	 * @param array $note The note, with `sync` and its source id.
+	 *
+	 * @return array{outcome: string, noteId: int|null} `updated` when the text changed, else `present`.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-brings-a-synced-notes-text-in-line-with-its-source-req-syn-007
+	 */
+	private function presentOrSynced(array $note): array {
+		$noteId = ($this->present[$note['uuid']]['ids'][$note['externalId'] ?? ''] ?? null);
+		if (($note['sync'] ?? false) !== true || is_int($noteId) === false || $noteId <= 0) {
+			return ['outcome' => 'present', 'noteId' => null];
+		}
+
+		$synced = $this->notes->syncNote(noteId: $noteId, draft: $this->linkedDraft(note: $note));
+		$outcome = 'present';
+		if (($synced['synced'] ?? false) === true) {
+			$outcome = 'updated';
+		}
+
+		return ['outcome' => $outcome, 'noteId' => $noteId];
+	}//end presentOrSynced()
 
 	/**
 	 * With `adopt`, link the one un-linked note the comment matches instead of writing a new one.
@@ -161,7 +185,7 @@ final class ObjectNotePosting {
 		$source = (($note['source'] ?? null) ?? NoteSource::fromArray(raw: ['externalId' => $note['externalId']]));
 		$this->notes->linkNote(noteId: $noteId, source: $source);
 		unset($this->present[$note['uuid']]['unlinked'][$noteId]);
-		$this->present[$note['uuid']]['ids'][$note['externalId']] = true;
+		$this->present[$note['uuid']]['ids'][$note['externalId']] = $noteId;
 
 		return ['outcome' => 'adopted', 'noteId' => $noteId];
 	}//end adopt()
@@ -239,7 +263,7 @@ final class ObjectNotePosting {
 	 *
 	 * @param string $uuid The object uuid.
 	 *
-	 * @return array{ids: array<string, true>, messages: array<string, int>, unlinked: array<int, string>} What is there.
+	 * @return array{ids: array<string, int>, messages: array<string, int>, unlinked: array<int, string>} What is there.
 	 */
 	private function presentOn(string $uuid): array {
 		if (isset($this->present[$uuid]) === true) {
@@ -268,16 +292,16 @@ final class ObjectNotePosting {
 	 * What is there, with one more existing note counted: its text, and its source id or, for a
 	 * note without one, its id and text for adoption.
 	 *
-	 * @param array{ids: array<string, true>, messages: array<string, int>, unlinked: array<int, string>} $present  What is there so far.
+	 * @param array{ids: array<string, int>, messages: array<string, int>, unlinked: array<int, string>} $present  What is there so far.
 	 * @param array<string, mixed>                                                                         $existing The existing note.
 	 *
-	 * @return array{ids: array<string, true>, messages: array<string, int>, unlinked: array<int, string>} What is there.
+	 * @return array{ids: array<string, int>, messages: array<string, int>, unlinked: array<int, string>} What is there.
 	 */
 	private function recorded(array $present, array $existing): array {
 		$message = (string)($existing['message'] ?? '');
 		$present['messages'][$message] = (($present['messages'][$message] ?? 0) + 1);
 		if (is_string($existing['externalId'] ?? null) === true) {
-			$present['ids'][$existing['externalId']] = true;
+			$present['ids'][$existing['externalId']] = (int)($existing['id'] ?? 0);
 			return $present;
 		}
 

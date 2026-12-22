@@ -198,7 +198,7 @@ class ObjectNoteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 		return [
 			'uuid', 'message', 'visibility', 'externalId', 'dedupe', 'author',
 			'authorName', 'unknownAuthor', 'sourceSystem', 'sourceUrl', 'sourceVersion', 'metadata', 'createdAt', 'failFast',
-			'sourceVisibility', 'visibilityMap', 'adopt',
+			'sourceVisibility', 'visibilityMap', 'adopt', 'sync',
 		];
 	}//end configKeys()
 
@@ -455,6 +455,7 @@ class ObjectNoteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 		$this->requireUpdateOnce(uuid: $note['uuid'], step: $step);
 		$note['dedupe'] = (string)($step->call->config['dedupe'] ?? 'none');
 		$note['adopt']  = (new ObjectNoteSyncConfig(l10n: $this->l10n))->adoptMode(config: $step->call->config);
+		$note['sync']   = (($step->call->config['sync'] ?? false) === true);
 		try {
 			return $step->posting->post(note: $note, author: fn (): NoteAuthor => $this->authorOf(json: $json, step: $step));
 		} catch (RuntimeException $failure) {

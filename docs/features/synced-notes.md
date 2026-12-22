@@ -13,7 +13,8 @@ copy keep where it came from.
 | `author`, `authorName`, `unknownAuthor` | `author` names the account the note is filed under (administrator runs only). With `unknownAuthor: external` an author without an account becomes an external author, shown as `authorName`, with no profile link. |
 | `sourceVisibility`, `visibilityMap` | Maps the comment's visibility in the source to a note visibility, optionally for named groups: `{"staff": "internal", "developers": {"visibility": "internal", "audienceGroups": ["dev"]}}`. |
 | `adopt` | `true` or `only`, with `dedupe: externalId`: links the one note an earlier import wrote without a source id and with the same text (whitespace collapsed; a note of 1,000 characters or more also matches a longer comment that starts with it). Two or more equal notes are left alone (`ambiguous`). `only` never writes a new note (`unmatched`). |
+| `sync` | `true`, with `dedupe: externalId`: a note the object already has under the same source id gets the source's current text when it differs (`updated`); the old text is kept as a version by the note's author. Only a note carrying that source id is rewritten. Default `false`: the note stays as it is (`present`). |
 | `failFast` | By default a note that cannot be written fails its item (`_note.outcome: failed` with a `reason`) and the run goes on. `true` fails the run. |
 
 Each item leaves the step with `_note: {outcome, noteId}`; the outcome is `created`, `present`,
-`adopted`, `ambiguous`, `unmatched` or `failed`.
+`adopted`, `ambiguous`, `unmatched`, `updated` or `failed`.

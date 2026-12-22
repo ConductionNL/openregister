@@ -62,6 +62,13 @@ final class ObjectNoteNodeTest extends TestCase {
 	 */
 	private array $linked = [];
 
+	/**
+	 * Note id => new text, for every note a syncing step rewrote.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $synced = [];
+
 	private bool $mayUpdate = true;
 
 	private bool $isAdmin = false;
@@ -110,6 +117,16 @@ final class ObjectNoteNodeTest extends TestCase {
 		$notes->method('linkNote')->willReturnCallback(function (int $noteId, NoteSource $source): array {
 			$this->linked[$noteId] = $source->toArray();
 			return ['id' => $noteId];
+		});
+
+		$notes->method('syncNote')->willReturnCallback(function (int $noteId, NoteDraft $draft): array {
+			$current = array_values(array_filter($this->stored[$draft->objectUuid] ?? [], static fn (array $n): bool => $n['id'] === $noteId))[0];
+			$changed = ($current['message'] !== $draft->message);
+			if ($changed === true) {
+				$this->synced[$noteId] = $draft->message;
+			}
+
+			return ['id' => $noteId, 'synced' => $changed];
 		});
 
 		$users = $this->createMock(IUserManager::class);
@@ -175,6 +192,26 @@ final class ObjectNoteNodeTest extends TestCase {
 
 		$this->assertSame(['present', 'present', 'created'], array_column(array_column($out, '_note'), 'outcome'));
 		$this->assertCount(3, $this->posted);
+	}
+
+	public function testASyncingStepRewritesANoteWhoseSourceTextChanged(): void {
+		$this->note(self::comments(), self::BY_SOURCE_ID);
+		$edited = [['case' => 'case-1', 'comment' => ['id' => 'c-1', 'body' => 'First, edited']], self::comments()[1]];
+
+		$out = $this->note($edited, ['sync' => true] + self::BY_SOURCE_ID);
+
+		$this->assertSame([['outcome' => 'updated', 'noteId' => 1], ['outcome' => 'present', 'noteId' => 2]], array_column($out, '_note'));
+		$this->assertSame([1 => 'First, edited'], $this->synced);
+		$this->assertCount(2, $this->posted, 'a sync writes no new note');
+	}
+
+	public function testWithoutSyncAChangedSourceTextStaysPresent(): void {
+		$this->note(self::comments(), self::BY_SOURCE_ID);
+
+		$out = $this->note([['case' => 'case-1', 'comment' => ['id' => 'c-1', 'body' => 'First, edited']]], self::BY_SOURCE_ID);
+
+		$this->assertSame('present', $out[0]['_note']['outcome']);
+		$this->assertSame([], $this->synced);
 	}
 
 	public function testDedupeByMessageCountsRepeatedText(): void {
@@ -410,6 +447,8 @@ final class ObjectNoteNodeTest extends TestCase {
 			'visibility map entry that is no visibility' => [['message' => 'm', 'visibilityMap' => ['staff' => 'secret']]],
 			'unknown adopt mode' => [['message' => 'm', 'externalId' => 'x', 'dedupe' => 'externalId', 'adopt' => 'maybe']],
 			'adopt without dedupe by source id' => [['message' => 'm', 'externalId' => 'x', 'adopt' => true]],
+			'sync that is no boolean' => [['message' => 'm', 'externalId' => 'x', 'dedupe' => 'externalId', 'sync' => 'yes']],
+			'sync without dedupe by source id' => [['message' => 'm', 'externalId' => 'x', 'sync' => true]],
 		];
 	}
 
