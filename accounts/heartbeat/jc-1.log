@@ -110,3 +110,5 @@
 2026-12-22T15:35:51Z jc-1 end app-integriq green:yes scenarios:- perf:0 sig:3 units (integriq#5057)
 - 2026-12-22T15:35:51Z jc-1 run-end 36m reason:other: openregister lane saturated by ~60 phpmd PRs so skipped; integriq setup took 12m, 3 units shipped lanes:app-openregister,app-integriq
 2026-12-22T16:25:21Z jc-1 start
+2026-12-22T16:37:50Z jc-1 end app-integriq green:yes scenarios:n/a perf:0 sig:2 units
+- 2026-12-22T16:37:50Z jc-1 run-end 62m reason:other: composer setup took 25 min, shipped 2 units; context ok but time used lanes:app-integriq
