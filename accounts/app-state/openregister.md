@@ -1960,3 +1960,8 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 ## 2026-12-22T18:00:00Z cb-4 (sonnet, app-openregister) check
 - No code. ag-7's 5 StaticAccess sites: ExactMultipleOfKeyword::isMultipleOf calls vendor Opis Helper::isMultipleOf (static, only fix is own fallback = behaviour change); TargetedSchemaChange::onTheServer needs an OC\DB\Connection injected into the repair step (IDBConnection is not enough); FilesRegistrar::register x2 are container wiring statics. Each needs a design decision, not a mechanical fix.
 2026-12-22T18:09:01Z cc-5 (sonnet) app-openregister: saturated per notes, no code; released
+
+## 2026-12-22T18:48Z cc-8 (opus, app-openregister) goal 1 main green
+- openregister#16760 (feature/fix-main-green-openregister-20261222-cc8 -> main, non-draft): Modularity red on 7ee74755 fixed (component-map.csv rows for Service/Schemas/PropertyDeleteAndLanguageRules.php and Db/FlowRun/FlowRunTerminalItems.php, regenerated sigrid.yaml/sigrid.components.yaml via scripts/component-patterns.py and areas.yaml via tools/sig/deptrac_areas.py) + docs/features/flows.md entries for aggregate, anti-join, object-follow (FlowsDocumentationTest red).
+- TIP: a file split into a new class needs a row in scripts/component-map.csv then `python3 scripts/component-patterns.py` and `python3 tools/sig/deptrac_areas.py`; hand-editing sigrid.components.yaml breaks ComponentDefinitionTest (yaml must be the generator's output).
+- Other reds of the last completed CI (50822629965) are in open PRs: #16658 Flow goldens + droppedProperties, #16743 bulk upsert golden, #16752 composer advisories.
