@@ -243,13 +243,7 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
-		if (trim((string)($config['leftKey'] ?? '')) === '') {
-			throw new UnexpectedValueException($this->l10n->t('An anti-join step needs "%s".', ['leftKey']));
-		}
-
-		if (is_scalar($config['rightValue'] ?? null) === false) {
-			throw new UnexpectedValueException($this->l10n->t('An anti-join step needs "rightValue": the side field value of the right items.'));
-		}
+		$this->validateSides(config: $config);
 
 		if (array_key_exists('refuseEmptyRight', $config) === true && is_bool($config['refuseEmptyRight']) === false) {
 			throw new UnexpectedValueException($this->l10n->t('"refuseEmptyRight" is true or false.'));
@@ -259,6 +253,25 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 			throw new UnexpectedValueException($this->l10n->t('"emit" is one of: %s.', [implode(', ', self::EMITS)]));
 		}
 	}//end validateConfig()
+
+	/**
+	 * Reject a step without a left key or a right side value.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When either is missing.
+	 */
+	private function validateSides(array $config): void {
+		if (trim((string)($config['leftKey'] ?? '')) === '') {
+			throw new UnexpectedValueException($this->l10n->t('An anti-join step needs "%s".', ['leftKey']));
+		}
+
+		if (is_scalar($config['rightValue'] ?? null) === false) {
+			throw new UnexpectedValueException($this->l10n->t('An anti-join step needs "rightValue": the side field value of the right items.'));
+		}
+	}//end validateSides()
 
 	/**
 	 * The left items, filtered or marked by whether the right side has their key.

@@ -111,10 +111,8 @@ final class AggregateConfig {
 			throw new UnexpectedValueException($this->l10n->t('"groupBy" is a list of field paths.'));
 		}
 
-		foreach ($groupBy as $path) {
-			if (is_string($path) === false || trim($path) === '') {
-				throw new UnexpectedValueException($this->l10n->t('"groupBy" holds only non-empty field paths.'));
-			}
+		if (count(array_filter($groupBy, static fn (mixed $path): bool => is_string($path) === false || trim($path) === '')) > 0) {
+			throw new UnexpectedValueException($this->l10n->t('"groupBy" holds only non-empty field paths.'));
 		}
 	}//end validateGroupBy()
 
