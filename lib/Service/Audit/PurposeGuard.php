@@ -48,13 +48,6 @@ class PurposeGuard implements PurposeGuardInterface {
 	public const ANNOTATION = 'x-openregister-purpose-required';
 
 	/**
-	 * Records a refusal on the trail, fail-soft.
-	 *
-	 * @var PurposeRefusalRecorder
-	 */
-	private readonly PurposeRefusalRecorder $refusals;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param PurposeRegistry        $registry The administered purpose list.
@@ -65,10 +58,9 @@ class PurposeGuard implements PurposeGuardInterface {
 	public function __construct(
 		private readonly PurposeRegistry $registry,
 		private readonly PurposeContext $context,
-		AuditRecorderInterface $audit,
+		private readonly AuditRecorderInterface $audit,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->refusals = new PurposeRefusalRecorder(audit: $audit, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -147,10 +139,24 @@ class PurposeGuard implements PurposeGuardInterface {
 		try {
 			return $this->acceptDeclared();
 		} catch (PurposeRefusedException $refusal) {
-			$this->refusals->record(refusal: $refusal, scope: new PurposeReadScope(register: $register, schema: $schema));
+			$this->recordRefusal(refusal: $refusal, scope: new PurposeReadScope(register: $register, schema: $schema));
 			throw $refusal;
 		}
 	}//end enforce()
+
+	/**
+	 * Record the refusal on the trail, fail-soft ({@see PurposeRefusalRecorder}).
+	 *
+	 * @param PurposeRefusedException $refusal The refusal to record.
+	 * @param PurposeReadScope        $scope   The register and schema being read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	private function recordRefusal(PurposeRefusedException $refusal, PurposeReadScope $scope): void {
+		(new PurposeRefusalRecorder(audit: $this->audit, logger: $this->logger))->record(refusal: $refusal, scope: $scope);
+	}//end recordRefusal()
 
 	/**
 	 * Whether a read of this table may run, without recording a refusal.
