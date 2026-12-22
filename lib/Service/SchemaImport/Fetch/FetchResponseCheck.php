@@ -33,11 +33,17 @@ use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 class FetchResponseCheck {
 
 	/**
+	 * The refusal of a 404 or 410: [error code, answer status, message].
+	 *
+	 * @var array{0: string, 1: int, 2: string}
+	 */
+	private const NOT_FOUND = ['reference_not_found', 404, 'The schema provider has no document at this address.'];
+
+	/**
 	 * Map a non-2xx response to the error model; never echo the body.
 	 *
 	 * @param SchemaProvider $provider The provider.
-	 * @param string $url The URL.
-	 * @param FetchResponse $response The response.
+	 * @param FetchResponse $response The response, naming the URL that answered.
 	 *
 	 * @return void
 	 *
@@ -45,69 +51,68 @@ class FetchResponseCheck {
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
 	 */
-	public function assertSuccess(SchemaProvider $provider, string $url, FetchResponse $response): void {
-		$status = $response->status;
-		$this->assertAuthorised(provider: $provider, url: $url, response: $response);
-
-		if ($status === 404 || $status === 410) {
-			throw new SchemaFetchException([
-				'errorCode' => 'reference_not_found',
-				'httpStatus' => 404,
-				'message' => 'The schema provider has no document at this address.',
-				'detail' => ['url' => $url, 'status' => $status],
-			]);
-		}
-
-		if ($status < 200 || $status >= 300) {
-			throw new SchemaFetchException([
-				'errorCode' => 'provider_unreachable',
-				'httpStatus' => 502,
-				'message' => 'The schema provider answered with an error. Try again later.',
-				'detail' => ['url' => $url, 'status' => $status],
-			]);
+	public function assertSuccess(SchemaProvider $provider, FetchResponse $response): void {
+		$this->assertAuthorised(provider: $provider, response: $response);
+		$refusal = $this->refusal(response: $response);
+		if ($refusal !== []) {
+			throw $this->failure(refusal: $refusal, detail: ['url' => $response->url, 'status' => $response->status]);
 		}
 
 		if (strlen($response->body) > SchemaDocumentFetcher::MAX_BYTES) {
-			throw new SchemaFetchException([
-				'errorCode' => 'document_too_large',
-				'httpStatus' => 422,
-				'message' => 'The document is larger than 8 MiB and cannot be imported.',
-				'detail' => ['url' => $url],
-			]);
+			throw $this->failure(refusal: ['document_too_large', 422, 'The document is larger than 8 MiB and cannot be imported.'], detail: ['url' => $response->url]);
 		}
 	}//end assertSuccess()
+
+	/**
+	 * The refusal for a 404/410 or another non-2xx status, or [] for a 2xx.
+	 *
+	 * @param FetchResponse $response The response.
+	 *
+	 * @return array{0: string, 1: int, 2: string}|array{} Error code, answer status and message.
+	 */
+	private function refusal(FetchResponse $response): array {
+		if (in_array($response->status, [404, 410], true) === true) {
+			return self::NOT_FOUND;
+		}
+
+		if ($response->status < 200 || $response->status >= 300) {
+			return ['provider_unreachable', 502, 'The schema provider answered with an error. Try again later.'];
+		}
+
+		return [];
+	}//end refusal()
 
 	/**
 	 * Refuse a rate-limited or unauthorised response.
 	 *
 	 * @param SchemaProvider $provider The provider.
-	 * @param string $url The URL.
 	 * @param FetchResponse $response The response.
 	 *
 	 * @return void
 	 *
 	 * @throws SchemaFetchException provider_unreachable (rate limit) or provider_auth_failed.
 	 */
-	private function assertAuthorised(SchemaProvider $provider, string $url, FetchResponse $response): void {
-		$status = $response->status;
-		if ($status === 403 && $response->header(name: 'x-ratelimit-remaining') === '0') {
-			throw new SchemaFetchException([
-				'errorCode' => 'provider_unreachable',
-				'httpStatus' => 502,
-				'message' => 'GitHub rate limit reached. An administrator can store a GitHub token in the settings to raise the limit.',
-				'detail' => ['url' => $url, 'status' => $status],
-			]);
+	private function assertAuthorised(SchemaProvider $provider, FetchResponse $response): void {
+		$detail = ['url' => $response->url, 'status' => $response->status];
+		if ($response->status === 403 && $response->header(name: 'x-ratelimit-remaining') === '0') {
+			throw $this->failure(refusal: ['provider_unreachable', 502, 'GitHub rate limit reached. An administrator can store a GitHub token in the settings to raise the limit.'], detail: $detail);
 		}
 
-		if ($status === 401 || $status === 403) {
-			throw new SchemaFetchException([
-				'errorCode' => 'provider_auth_failed',
-				'httpStatus' => 502,
-				'message' => 'The schema provider refused the request. Ask your administrator to check its credential.',
-				'detail' => ['url' => $url, 'status' => $status, 'secretLabel' => $provider->secretLabel],
-			]);
+		if (in_array($response->status, [401, 403], true) === true) {
+			throw $this->failure(refusal: ['provider_auth_failed', 502, 'The schema provider refused the request. Ask your administrator to check its credential.'], detail: $detail + ['secretLabel' => $provider->secretLabel]);
 		}
-
 	}//end assertAuthorised()
+
+	/**
+	 * The exception for one refusal.
+	 *
+	 * @param array{0: string, 1: int, 2: string} $refusal Error code, answer status and message.
+	 * @param array<string, mixed> $detail The detail map; never the body.
+	 *
+	 * @return SchemaFetchException The exception.
+	 */
+	private function failure(array $refusal, array $detail): SchemaFetchException {
+		return new SchemaFetchException(['errorCode' => $refusal[0], 'httpStatus' => $refusal[1], 'message' => $refusal[2], 'detail' => $detail]);
+	}//end failure()
 
 }//end class

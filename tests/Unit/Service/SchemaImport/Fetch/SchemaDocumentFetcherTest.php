@@ -31,9 +31,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Fetch;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\CredentialHeaders;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchOptions;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchRequest;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchResponse;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchUrlGuard;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\GuardedFetchTransport;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\RedirectFollower;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaDocumentFetcher;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchTransport;
@@ -95,8 +99,8 @@ class SchemaDocumentFetcherTest extends TestCase {
 			/**
 			 * {@inheritDoc}
 			 */
-			public function send(string $url, array $headers, int $maxBytes): FetchResponse {
-				return $this->test->answer($url, $headers);
+			public function send(FetchRequest $request): FetchResponse {
+				return $this->test->answer($request->url, $request->headers);
 			}//end send()
 
 		};
@@ -119,7 +123,10 @@ class SchemaDocumentFetcherTest extends TestCase {
 			}
 		};
 
-		$this->fetcher = new SchemaDocumentFetcher($transport, $store, $factory, new FetchUrlGuard($guard));
+		$this->fetcher = new SchemaDocumentFetcher(
+			new RedirectFollower(new GuardedFetchTransport($transport, new FetchUrlGuard($guard)), new CredentialHeaders($store)),
+			$factory
+		);
 	}//end setUp()
 
 	/**
@@ -216,7 +223,7 @@ class SchemaDocumentFetcherTest extends TestCase {
 
 		$this->assertSame('live', $this->fetcher->get($this->provider(), $url)->source);
 		$this->assertSame('cache', $this->fetcher->get($this->provider(), $url)->source);
-		$fresh = $this->fetcher->get($this->provider(), $url, new FetchOptions(fresh: true));
+		$fresh = $this->fetcher->fetch($this->provider(), new FetchOptions(['url' => $url, 'fresh' => true]));
 
 		$this->assertSame('revalidated', $fresh->source);
 		$this->assertSame('body-1', $fresh->body);
@@ -239,7 +246,7 @@ class SchemaDocumentFetcherTest extends TestCase {
 		$this->fetcher->get($this->provider(), $url);
 
 		try {
-			$this->fetcher->get($this->provider(), $url, new FetchOptions(fresh: true));
+			$this->fetcher->fetch($this->provider(), new FetchOptions(['url' => $url, 'fresh' => true]));
 			$this->fail('A failure must not serve the cached body.');
 		} catch (SchemaFetchException $e) {
 			$this->assertSame('provider_unreachable', $e->errorCode);

@@ -89,48 +89,44 @@ class SchemaFetchCache {
 	}//end cached()
 
 	/**
-	 * Cache an entry under the response's max-age (capped), or the default.
+	 * Store an entry for its max-age (default 300 s, at most 3600 s); max-age=0 stores nothing.
 	 *
-	 * @param string $key The cache key.
-	 * @param array<string, mixed> $entry The entry.
-	 * @param FetchResponse $response The response whose Cache-Control sets the TTL.
+	 * @param string $key The key.
+	 * @param array<string, mixed> $entry Body, etag, lastModified, contentType and the response's cacheControl header.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
 	 */
-	public function store(string $key, array $entry, FetchResponse $response): void {
+	public function store(string $key, array $entry): void {
 		$ttl = self::DEFAULT_TTL;
-		if (preg_match('/max-age=(\d+)/i', (string)$response->header(name: 'cache-control'), $match) === 1) {
+		if (preg_match('/max-age=(\d+)/i', (string)($entry['cacheControl'] ?? ''), $match) === 1) {
 			$ttl = min((int)$match[1], self::MAX_TTL);
 		}
 
-		if ($ttl <= 0) {
-			return;
+		unset($entry['cacheControl']);
+		if ($ttl > 0) {
+			$this->cache()->set($key, (string)json_encode($entry), $ttl);
 		}
-
-		$this->cache()->set($key, (string)json_encode($entry), $ttl);
 	}//end store()
 
 	/**
-	 * A document from a cache entry.
+	 * A document from an entry.
 	 *
-	 * @param string $url The URL.
-	 * @param array<string, mixed> $entry The entry.
-	 * @param string $source live, revalidated or cache.
+	 * @param array<string, mixed> $entry Body, etag, lastModified, contentType, the url it came from and its source (live, revalidated, cache).
 	 *
 	 * @return FetchedDocument The document.
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
 	 */
-	public function document(string $url, array $entry, string $source): FetchedDocument {
+	public function document(array $entry): FetchedDocument {
 		return new FetchedDocument([
-			'url' => $url,
+			'url' => (string)$entry['url'],
 			'body' => (string)$entry['body'],
 			'contentType' => $this->stringOrNull(value: $entry['contentType'] ?? null),
 			'etag' => $this->stringOrNull(value: $entry['etag'] ?? null),
 			'lastModified' => $this->stringOrNull(value: $entry['lastModified'] ?? null),
-			'source' => $source,
+			'source' => (string)$entry['source'],
 		]);
 	}//end document()
 

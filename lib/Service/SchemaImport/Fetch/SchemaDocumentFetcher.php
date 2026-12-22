@@ -32,7 +32,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\SchemaImport\Fetch;
 
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
-use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderStore;
 use OCP\ICacheFactory;
 
 /**
@@ -54,14 +53,7 @@ class SchemaDocumentFetcher {
 	 *
 	 * @var int
 	 */
-	public const MAX_REDIRECTS = 3;
-
-	/**
-	 * Hosts a provider with a GitHub repository in its config is reached on.
-	 *
-	 * @var array<int, string>
-	 */
-	private const GITHUB_HOSTS = ['api.github.com', 'raw.githubusercontent.com'];
+	public const MAX_REDIRECTS = RedirectFollower::MAX_REDIRECTS;
 
 	/**
 	 * The cache of fetched bodies.
@@ -78,232 +70,101 @@ class SchemaDocumentFetcher {
 	private readonly FetchResponseCheck $check;
 
 	/**
-	 * The URL guard checked before every hop.
-	 *
-	 * @var FetchUrlGuard
-	 */
-	private readonly FetchUrlGuard $urlGuard;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param SchemaFetchTransport $transport The redirect-free transport.
-	 * @param SchemaProviderStore $providers The store, for the credential.
+	 * @param RedirectFollower $follower The guarded, credentialed GET with redirects.
 	 * @param ICacheFactory $cacheFactory The cache factory.
-	 * @param FetchUrlGuard|null $urlGuard The hop guard; null means SafeFetchUrl.
 	 */
 	public function __construct(
-		private readonly SchemaFetchTransport $transport,
-		private readonly SchemaProviderStore $providers,
+		private readonly RedirectFollower $follower,
 		ICacheFactory $cacheFactory,
-		?FetchUrlGuard $urlGuard = null,
 	) {
 		$this->cache = new SchemaFetchCache(cacheFactory: $cacheFactory);
 		$this->check = new FetchResponseCheck();
-		$this->urlGuard = $urlGuard ?? new FetchUrlGuard();
 	}//end __construct()
 
 	/**
-	 * Fetch one document for a provider.
+	 * Fetch one document of a provider with the default options (cached for browse, revalidated by ETag).
 	 *
 	 * @param SchemaProvider $provider The provider.
-	 * @param string $url The document URL.
-	 * @param FetchOptions $options Whether the cache may answer.
+	 * @param string $url The URL.
 	 *
 	 * @return FetchedDocument The document.
 	 *
-	 * @throws SchemaFetchException In the error model of design.md section 3.4.
+	 * @throws SchemaFetchException unsafe_url, provider_unreachable, provider_auth_failed, reference_not_found or document_too_large.
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
 	 */
-	public function get(SchemaProvider $provider, string $url, FetchOptions $options = new FetchOptions()): FetchedDocument {
-		$key = sha1($provider->id . "\n" . $url);
+	public function get(SchemaProvider $provider, string $url): FetchedDocument {
+		return $this->fetch(provider: $provider, options: new FetchOptions(['url' => $url]));
+	}//end get()
+
+	/**
+	 * Fetch one document of a provider: a cached body unless fresh, else a GET (If-None-Match when cached).
+	 *
+	 * @param SchemaProvider $provider The provider.
+	 * @param FetchOptions $options The URL, fresh and Accept.
+	 *
+	 * @return FetchedDocument The document; source is live, revalidated or cache.
+	 *
+	 * @throws SchemaFetchException unsafe_url, provider_unreachable, provider_auth_failed, reference_not_found or document_too_large.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
+	 */
+	public function fetch(SchemaProvider $provider, FetchOptions $options): FetchedDocument {
+		$key = sha1($provider->id . "\n" . $options->url);
 		$cached = $this->cache->cached(key: $key);
 		if ($cached !== null && $options->fresh === false) {
-			return $this->cache->document(url: $url, entry: $cached, source: 'cache');
+			return $this->cache->document(entry: ['url' => $options->url, 'source' => 'cache'] + $cached);
 		}
 
+		$request = new FetchRequest(['url' => $options->url, 'headers' => $this->headers(options: $options, cached: $cached ?? [])]);
+		$response = $this->follower->follow(provider: $provider, request: $request);
+		if ($response->status === 304 && $cached !== null) {
+			$this->cache->store(key: $key, entry: $cached + ['cacheControl' => $response->header(name: 'cache-control')]);
+			return $this->cache->document(entry: ['url' => $response->url, 'source' => 'revalidated'] + $cached);
+		}
+
+		$this->check->assertSuccess(provider: $provider, response: $response);
+
+		return $this->live(key: $key, response: $response);
+	}//end fetch()
+
+	/**
+	 * The request headers: Accept, and If-None-Match when a cached body has an ETag.
+	 *
+	 * @param FetchOptions $options The options.
+	 * @param array<string, mixed> $cached The cached entry, or [].
+	 *
+	 * @return array<string, string> The headers.
+	 */
+	private function headers(FetchOptions $options, array $cached): array {
 		$headers = ['Accept' => ($options->accept ?? FetchOptions::DEFAULT_ACCEPT)];
-		if ($cached !== null && ($cached['etag'] ?? null) !== null) {
+		if (($cached['etag'] ?? null) !== null) {
 			$headers['If-None-Match'] = (string)$cached['etag'];
 		}
 
-		[$finalUrl, $response] = $this->follow(provider: $provider, url: $url, headers: $headers);
+		return $headers;
+	}//end headers()
 
-		if ($response->status === 304 && $cached !== null) {
-			$this->cache->store(key: $key, entry: $cached, response: $response);
-			return $this->cache->document(url: $finalUrl, entry: $cached, source: 'revalidated');
-		}
-
-		$this->check->assertSuccess(provider: $provider, url: $finalUrl, response: $response);
-
+	/**
+	 * Cache a successful response and answer it as a live document.
+	 *
+	 * @param string $key The cache key.
+	 * @param FetchResponse $response The checked response.
+	 *
+	 * @return FetchedDocument The document.
+	 */
+	private function live(string $key, FetchResponse $response): FetchedDocument {
 		$entry = [
 			'body' => $response->body,
 			'etag' => $response->header(name: 'etag'),
 			'lastModified' => $response->header(name: 'last-modified'),
 			'contentType' => $response->header(name: 'content-type'),
 		];
-		$this->cache->store(key: $key, entry: $entry, response: $response);
+		$this->cache->store(key: $key, entry: $entry + ['cacheControl' => $response->header(name: 'cache-control')]);
 
-		return $this->cache->document(url: $finalUrl, entry: $entry, source: 'live');
-	}//end get()
-
-	/**
-	 * Send the request and follow redirects by hand, checking every hop.
-	 *
-	 * @param SchemaProvider $provider The provider.
-	 * @param string $url The first URL.
-	 * @param array<string, string> $headers The headers without credential.
-	 *
-	 * @return array{0: string, 1: FetchResponse} The final URL and its response.
-	 *
-	 * @throws SchemaFetchException On an unsafe hop, too many hops or a transport failure.
-	 */
-	private function follow(SchemaProvider $provider, string $url, array $headers): array {
-		$current = $url;
-		for ($hop = 0; $hop <= self::MAX_REDIRECTS; $hop++) {
-			$this->urlGuard->assertSafe(url: $current);
-
-			try {
-				$response = $this->transport->send(
-					$current,
-					$this->withCredential(provider: $provider, url: $current, headers: $headers),
-					self::MAX_BYTES
-				);
-			} catch (\RuntimeException $e) {
-				throw new SchemaFetchException([
-					'errorCode' => 'provider_unreachable',
-					'httpStatus' => 502,
-					'message' => 'The schema provider could not be reached. Try again later, or ask your administrator to check the provider.',
-					'detail' => ['url' => $current],
-					'previous' => $e,
-				]);
-			}
-
-			$location = $response->header(name: 'location');
-			if (in_array($response->status, [301, 302, 303, 307, 308], true) === false || $location === null) {
-				return [$current, $response];
-			}
-
-			$current = $this->resolve(base: $current, location: $location);
-		}
-
-		throw new SchemaFetchException([
-			'errorCode' => 'provider_unreachable',
-			'httpStatus' => 502,
-			'message' => 'The schema provider redirected more than ' . self::MAX_REDIRECTS . ' times.',
-			'detail' => ['url' => $url],
-		]);
-	}//end follow()
-
-	/**
-	 * Add the provider's credential when the URL's host is one its config names.
-	 *
-	 * @param SchemaProvider $provider The provider.
-	 * @param string $url The URL of this hop.
-	 * @param array<string, string> $headers The headers.
-	 *
-	 * @return array<string, string> The headers, with the credential when allowed.
-	 */
-	private function withCredential(SchemaProvider $provider, string $url, array $headers): array {
-		if ($provider->hasSecret === false) {
-			return $headers;
-		}
-
-		$host = strtolower((string)parse_url($url, PHP_URL_HOST));
-		if (in_array($host, $this->credentialHosts(provider: $provider), true) === false) {
-			return $headers;
-		}
-
-		$secret = $this->providers->secretFor(id: $provider->id);
-		if ($secret === null) {
-			return $headers;
-		}
-
-		[$name, $value] = $this->credentialHeader(provider: $provider, secret: $secret);
-		$headers[$name] = $value;
-
-		return $headers;
-	}//end withCredential()
-
-	/**
-	 * The header a provider's kind sends its credential in.
-	 *
-	 * @param SchemaProvider $provider The provider.
-	 * @param string $secret The credential.
-	 *
-	 * @return array{0: string, 1: string} Header name and value.
-	 */
-	private function credentialHeader(SchemaProvider $provider, string $secret): array {
-		$declared = (string)($provider->config['secretHeader'] ?? '');
-		if ($declared === '') {
-			$declared = 'Authorization: Bearer';
-			if ($provider->kind === 'objecttypen-api') {
-				$declared = 'Authorization: Token';
-			}
-		}
-
-		$parts = explode(':', $declared, 2);
-		$scheme = trim($parts[1] ?? '');
-		if ($scheme === '') {
-			return [trim($parts[0]), $secret];
-		}
-
-		return [trim($parts[0]), $scheme . ' ' . $secret];
-	}//end credentialHeader()
-
-	/**
-	 * The hosts a provider's config names: every http(s) value, plus the
-	 * GitHub hosts when it names a repository.
-	 *
-	 * @param SchemaProvider $provider The provider.
-	 *
-	 * @return array<int, string> Lowercase hosts.
-	 */
-	private function credentialHosts(SchemaProvider $provider): array {
-		$hosts = [];
-		$config = $provider->config;
-		array_walk_recursive(
-			$config,
-			static function (mixed $value) use (&$hosts): void {
-				if (is_string($value) === true && preg_match('#^https?://#i', $value) === 1) {
-					$hosts[] = strtolower((string)parse_url($value, PHP_URL_HOST));
-				}
-			}
-		);
-		if (($provider->config['repository'] ?? '') !== '') {
-			array_push($hosts, ...self::GITHUB_HOSTS);
-		}
-
-		return array_values(array_unique(array_filter($hosts)));
-	}//end credentialHosts()
-
-	/**
-	 * Resolve a Location header against the URL it answered.
-	 *
-	 * @param string $base The URL of the hop.
-	 * @param string $location The Location header.
-	 *
-	 * @return string The absolute URL.
-	 */
-	private function resolve(string $base, string $location): string {
-		if (preg_match('#^https?://#i', $location) === 1) {
-			return $location;
-		}
-
-		$parts = parse_url($base);
-		$origin = ($parts['scheme'] ?? 'https') . '://' . ($parts['host'] ?? '');
-		if (isset($parts['port']) === true) {
-			$origin .= ':' . $parts['port'];
-		}
-
-		if (str_starts_with($location, '/') === true) {
-			return $origin . $location;
-		}
-
-		$dir = rtrim(dirname($parts['path'] ?? '/'), '/');
-
-		return $origin . $dir . '/' . $location;
-	}//end resolve()
+		return $this->cache->document(entry: ['url' => $response->url, 'source' => 'live'] + $entry);
+	}//end live()
 
 }//end class

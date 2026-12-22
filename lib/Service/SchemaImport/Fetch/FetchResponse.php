@@ -51,11 +51,20 @@ final class FetchResponse {
 	public readonly string $body;
 
 	/**
+	 * The URL that answered ('' until the follower sets it).
+	 *
+	 * @var string
+	 */
+	public readonly string $url;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param array<string, mixed> $record The fields by name: status, headers, body.
+	 * @param array<string, mixed> $record The fields by name: status, headers, body, url (url optional).
 	 */
 	public function __construct(array $record) {
+		$record = $record + ['url' => ''];
+		$this->url = $record['url'];
 		$this->status = $record['status'];
 		$this->headers = $record['headers'];
 		$this->body = $record['body'];
@@ -73,5 +82,18 @@ final class FetchResponse {
 	public function header(string $name): ?string {
 		return ($this->headers[strtolower($name)] ?? null);
 	}//end header()
+
+	/**
+	 * A copy that names the URL that answered.
+	 *
+	 * @param string $url The URL.
+	 *
+	 * @return self The copy.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
+	 */
+	public function at(string $url): self {
+		return new self(['status' => $this->status, 'headers' => $this->headers, 'body' => $this->body, 'url' => $url]);
+	}//end at()
 
 }//end class

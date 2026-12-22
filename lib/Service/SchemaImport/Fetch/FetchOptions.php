@@ -37,17 +37,36 @@ final class FetchOptions {
 	public const DEFAULT_ACCEPT = 'application/schema+json, application/json, application/ld+json, text/turtle;q=0.8';
 
 	/**
+	 * The URL to fetch.
+	 *
+	 * @var string
+	 */
+	public readonly string $url;
+
+	/**
+	 * True to revalidate a cached copy (import, update-from-source); false lets browse use the cache.
+	 *
+	 * @var bool
+	 */
+	public readonly bool $fresh;
+
+	/**
+	 * The Accept header, or null for the default.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $accept;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param bool $fresh True to revalidate a cached copy (import, update-from-source); false lets browse use the cache.
-	 * @param string|null $accept The Accept header, or null for the default.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A value-object field carried as data.
+	 * @param array<string, mixed> $record The fields by name: url, fresh, accept (fresh and accept optional).
 	 */
-	public function __construct(
-		public readonly bool $fresh = false,
-		public readonly ?string $accept = null,
-	) {
+	public function __construct(array $record) {
+		$record = $record + ['fresh' => false, 'accept' => null];
+		$this->url = $record['url'];
+		$this->fresh = $record['fresh'];
+		$this->accept = $record['accept'];
 	}//end __construct()
 
 }//end class

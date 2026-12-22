@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\SchemaImport\Fetch;
 
 use OCP\Http\Client\IClientService;
+use OCP\Http\Client\IResponse;
 use Override;
 use RuntimeException;
 
@@ -47,11 +48,9 @@ class NextcloudSchemaFetchTransport implements SchemaFetchTransport {
 	}//end __construct()
 
 	/**
-	 * Send one GET, never following a redirect.
+	 * {@inheritDoc}
 	 *
-	 * @param string $url The URL.
-	 * @param array<string, string> $headers The request headers.
-	 * @param int $maxBytes Stop reading past this many bytes.
+	 * @param FetchRequest $request The URL, request headers and byte cap.
 	 *
 	 * @return FetchResponse The response.
 	 *
@@ -60,23 +59,8 @@ class NextcloudSchemaFetchTransport implements SchemaFetchTransport {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
 	 */
 	#[Override]
-	public function send(string $url, array $headers, int $maxBytes): FetchResponse {
-		try {
-			$response = $this->clientService->newClient()->get(
-				$url,
-				[
-					'headers' => $headers,
-					'allow_redirects' => false,
-					'connect_timeout' => 10,
-					'timeout' => 30,
-					'http_errors' => false,
-					'stream' => true,
-				]
-			);
-		} catch (\Throwable $e) {
-			throw new RuntimeException(message: 'Transport failure: ' . $e->getMessage(), code: 0, previous: $e);
-		}
-
+	public function send(FetchRequest $request): FetchResponse {
+		$response = $this->get(request: $request);
 		$lower = [];
 		foreach ($response->getHeaders() as $name => $values) {
 			$lower[strtolower((string)$name)] = implode(', ', (array)$values);
@@ -85,9 +69,27 @@ class NextcloudSchemaFetchTransport implements SchemaFetchTransport {
 		return new FetchResponse([
 			'status' => $response->getStatusCode(),
 			'headers' => $lower,
-			'body' => $this->readCapped(body: $response->getBody(), maxBytes: $maxBytes),
+			'body' => $this->readCapped(body: $response->getBody(), maxBytes: $request->maxBytes),
 		]);
 	}//end send()
+
+	/**
+	 * One redirect-free, streamed GET with the request's headers.
+	 *
+	 * @param FetchRequest $request The request.
+	 *
+	 * @return IResponse The response.
+	 *
+	 * @throws RuntimeException On a transport failure.
+	 */
+	private function get(FetchRequest $request): IResponse {
+		$options = ['headers' => $request->headers, 'allow_redirects' => false, 'connect_timeout' => 10, 'timeout' => 30, 'http_errors' => false, 'stream' => true];
+		try {
+			return $this->clientService->newClient()->get($request->url, $options);
+		} catch (\Throwable $e) {
+			throw new RuntimeException(message: 'Transport failure: ' . $e->getMessage(), code: 0, previous: $e);
+		}
+	}//end get()
 
 	/**
 	 * Read a body, stopping one byte past the cap.

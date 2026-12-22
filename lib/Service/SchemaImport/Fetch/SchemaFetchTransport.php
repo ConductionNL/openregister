@@ -36,9 +36,7 @@ interface SchemaFetchTransport {
 	/**
 	 * Send one GET, never following a redirect.
 	 *
-	 * @param string $url The URL.
-	 * @param array<string, string> $headers The request headers.
-	 * @param int $maxBytes Stop reading past this many bytes.
+	 * @param FetchRequest $request The URL, request headers and byte cap.
 	 *
 	 * @return FetchResponse The response, also for 3xx, 4xx and 5xx.
 	 *
@@ -46,6 +44,6 @@ interface SchemaFetchTransport {
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
 	 */
-	public function send(string $url, array $headers, int $maxBytes): FetchResponse;
+	public function send(FetchRequest $request): FetchResponse;
 
 }//end interface
