@@ -114,3 +114,5 @@
 - 2026-12-22T16:37:50Z jc-1 run-end 62m reason:other: composer setup took 25 min, shipped 2 units; context ok but time used lanes:app-integriq
 2026-12-22T17:24:34Z jc-1 start
 2026-12-22T17:25:51Z jc-1 end or-phpmd-size-2 saturated, 0 dirty PRs
+2026-12-22T17:26:10Z jc-1 end app-larpinq checked, nothing to fix
+- 2026-12-22T17:26:10Z jc-1 run-end 14m reason:other: or-phpmd-size-2 saturated (82 open PRs, 0 conflicting) and app-larpinq done/green; remaining free lanes need opus or are waiting on merges lanes:or-phpmd-size-2,app-larpinq
