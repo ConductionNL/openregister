@@ -423,3 +423,6 @@
 
 ## 2026-12-22T00:06:43Z cb-5 (sonnet) app-launchpad
 - Goal 1: main reds are only the 8 e2e shards + report of a workflow_dispatch run (infra flake per cb-3); #4601 had merge conflict, merged main, no diff left, WITHDRAWN. #4600/#4577/#4602 mergeable, blocked on checks only. No new work possible without a stack.
+
+## 2026-12-22T02:44:21Z cb-2 (sonnet) app-launchpad check
+- Goal 1: main 19ac5934: the 8 e2e shards + report failed only in the 20:30Z workflow_dispatch run; cause is the #4547 behaviour change, fix is draft launchpad#4605 (Ruben, needs READY from him). Open non-draft PRs are dependabot, #4600, #4601 (conflicting, was withdrawn), #4577 promotion; none CONFLICTING-new. No code work possible without a stack.

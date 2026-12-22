@@ -71,3 +71,5 @@
 2026-12-22T01:04:30Z cb-2 end app-thematiq green:yes scenarios:covered +88 (thematiq#3688) perf:0 sig:0
 - 2026-12-22T01:04:30Z cb-2 run-end 20m reason:other: context kept lean; thematiq coverage batches yielded diminishing matches, no other app lane taken lanes:app-thematiq
 2026-12-22T02:43:49Z cb-2 start
+2026-12-22T02:44:21Z cb-2 end app-launchpad green:no (e2e reds, fix in draft #4605) scenarios:- perf:0 sig:0
+- 2026-12-22T02:44:21Z cb-2 run-end 12m reason:other: launchpad has no buildable work without a stack, e2e reds already have draft fix #4605; token-limited sonnet context lanes:app-launchpad
