@@ -78,6 +78,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
+use OCA\OpenRegister\Service\Flow\IFlowReadOnly;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -88,9 +89,11 @@ use UnexpectedValueException;
 
 /**
  * Reads objects from a register into the run.
+ *
+ * It only reads, so a dry run performs it ({@see IFlowReadOnly}).
  */
 class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNodeInterface, IFlowNodeConfigKeys, IFlowNodeTaxonomy,
-	IFlowNodeConfigForm
+	IFlowNodeConfigForm, IFlowReadOnly
 {
 
 	/**

@@ -1,0 +1,20 @@
+# Tasks
+
+- [x] 1. Source link on a note: `NoteSource` value, `NoteDraft::withSource()`, stored under
+      metadata `sourceLink` (plus top-level `externalId` as before), read back as `sourceLink`.
+- [x] 2. External author: `unknownAuthor: external` on the object-note step; actor type
+      `external`, display name in metadata `actorDisplayName`; the note read model shows it.
+- [x] 3. Original creation time: `NoteDraft::withCreatedAt()`, step key `createdAt`.
+- [x] 7. Dedupe before the author check; a failing note is a failed item unless `failFast`.
+- [ ] 2b. Frontend: dossiq timeline, NC comment panel and nextcloud-vue note components render
+      an `external` actor (name, no avatar link, no profile link).
+- [ ] 4. Inbound `sync` mode (update on newer version, soft delete); outbound note events with
+      `writtenByRun`/`writtenByFlow` for `ignoreWritesFrom`; last-writer-wins with the
+      conflict in metadata.
+- [x] 5. Visibility map from source visibility to note visibility and audience.
+- [x] 6. `adopt: true|only` with normalised-text and prefix matching; outcomes adopted /
+      unmatched / ambiguous / present (already linked); `NoteWriterInterface::linkNote`.
+- [ ] 6b. Adopt also sets the actor of an adopted note; `IFlowWriteSimulation` dry run that
+      reports the adopt counts without writing (after WP1a merges).
+- [ ] 8. Set the source link through the note API (`NoteEditing::update`) for administrators;
+      the service method `linkNote` exists.
