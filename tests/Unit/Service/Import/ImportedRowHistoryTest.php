@@ -99,10 +99,10 @@ final class ImportedRowHistoryTest extends TestCase {
 		$withHistory = ['title' => 'a', '@self' => ['history' => [['action' => 'create', 'at' => '2024-01-01']]]];
 		$plain = ['title' => 'b', '@self' => ['id' => 'x']];
 
-		$this->assertTrue(ImportedRowHistory::anyRowCarriesHistory(decoded: [$plain, $withHistory]));
-		$this->assertTrue(ImportedRowHistory::anyRowCarriesHistory(decoded: ['objects' => [$withHistory]]));
-		$this->assertFalse(ImportedRowHistory::anyRowCarriesHistory(decoded: [$plain, ['title' => 'c']]));
-		$this->assertFalse(ImportedRowHistory::anyRowCarriesHistory(decoded: 'not json'));
+		$this->assertTrue(\OCA\OpenRegister\Service\Import\ImportFileHistoryProbe::anyRowCarriesHistory(decoded: [$plain, $withHistory]));
+		$this->assertTrue(\OCA\OpenRegister\Service\Import\ImportFileHistoryProbe::anyRowCarriesHistory(decoded: ['objects' => [$withHistory]]));
+		$this->assertFalse(\OCA\OpenRegister\Service\Import\ImportFileHistoryProbe::anyRowCarriesHistory(decoded: [$plain, ['title' => 'c']]));
+		$this->assertFalse(\OCA\OpenRegister\Service\Import\ImportFileHistoryProbe::anyRowCarriesHistory(decoded: 'not json'));
 		$this->assertNull(ImportedRowHistory::of(raw: $plain));
 		$this->assertSame($withHistory['@self']['history'], ImportedRowHistory::of(raw: $withHistory));
 	}//end testAnyRowCarriesHistory()

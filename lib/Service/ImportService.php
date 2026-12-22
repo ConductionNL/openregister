@@ -33,6 +33,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\StoredEntity;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Kernel\Contracts\ObjectImporterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -78,7 +79,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
-use OCA\OpenRegister\Service\Lifecycle\KeepLifecycleStatesScope;
 use OCA\OpenRegister\Service\Import\ImportedRowHistory;
 
 /**
@@ -1038,7 +1038,7 @@ class ImportService implements ObjectImporterInterface {
 	 *
 	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-a-historic-import-carries-each-rows-own-past-changes-into-its-audit-trail
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) KeepLifecycleStatesScope is an ambient marker and ImportedRowHistory a pure reader.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ImportedRowHistory is a pure reader.
 	 */
 	private function historyOfRow(array $row): array {
 		$history = ($row['history'] ?? null);
@@ -1046,7 +1046,7 @@ class ImportService implements ObjectImporterInterface {
 			return [];
 		}
 
-		if (KeepLifecycleStatesScope::isActive() === false) {
+		if ($this->runtime->container->get(LifecycleStatesKeeperInterface::class)->isKeepingStates() === false) {
 			throw new InvalidArgumentException('@self.history is only accepted on a historic import (historic=true).');
 		}
 

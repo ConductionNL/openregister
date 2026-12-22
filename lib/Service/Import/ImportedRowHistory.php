@@ -44,35 +44,6 @@ final class ImportedRowHistory {
 	public const KEY = 'history';
 
 	/**
-	 * Whether any row of a decoded import file carries `@self.history`.
-	 *
-	 * Looks at the top-level rows and, for an envelope, at the rows of each list it holds.
-	 *
-	 * @param mixed $decoded The decoded import file.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-only-a-historic-import-may-carry-a-history
-	 */
-	public static function anyRowCarriesHistory(mixed $decoded): bool {
-		if (is_array($decoded) === false) {
-			return false;
-		}
-
-		if (array_is_list($decoded) === true) {
-			return self::listCarriesHistory(rows: $decoded);
-		}
-
-		foreach ($decoded as $value) {
-			if (is_array($value) === true && array_is_list($value) === true && self::listCarriesHistory(rows: $value) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end anyRowCarriesHistory()
-
-	/**
 	 * The raw history of one source row, or null when it has none.
 	 *
 	 * @param array<string, mixed> $raw The source row.
@@ -116,23 +87,6 @@ final class ImportedRowHistory {
 
 		return $entries;
 	}//end entries()
-
-	/**
-	 * Whether one list of rows has a row with `@self.history`.
-	 *
-	 * @param list<mixed> $rows The rows.
-	 *
-	 * @return bool
-	 */
-	private static function listCarriesHistory(array $rows): bool {
-		foreach ($rows as $row) {
-			if (is_array($row) === true && self::of(raw: $row) !== null) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end listCarriesHistory()
 
 	/**
 	 * One checked entry.

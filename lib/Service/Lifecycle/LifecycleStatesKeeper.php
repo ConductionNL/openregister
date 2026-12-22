@@ -46,4 +46,18 @@ final class LifecycleStatesKeeper implements LifecycleStatesKeeperInterface {
 	public function keepingStates(callable $operation): mixed {
 		return KeepLifecycleStatesScope::run($operation);
 	}//end keepingStates()
+
+	/**
+	 * Whether a keepingStates() operation is running now.
+	 *
+	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) KeepLifecycleStatesScope is an ambient marker; a static call is the whole point of it.
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-only-a-historic-import-may-carry-a-history
+	 */
+	#[\Override]
+	public function isKeepingStates(): bool {
+		return KeepLifecycleStatesScope::isActive();
+	}//end isKeepingStates()
 }//end class

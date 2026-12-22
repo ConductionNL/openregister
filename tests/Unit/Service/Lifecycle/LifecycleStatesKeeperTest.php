@@ -58,6 +58,14 @@ final class LifecycleStatesKeeperTest extends TestCase {
 		self::assertFalse(KeepLifecycleStatesScope::isActive());
 	}
 
+	public function testIsKeepingStatesIsTrueOnlyWhileTheOperationRuns(): void {
+		$keeper = new LifecycleStatesKeeper();
+
+		self::assertFalse($keeper->isKeepingStates());
+		self::assertTrue($keeper->keepingStates(static fn (): bool => $keeper->isKeepingStates()));
+		self::assertFalse($keeper->isKeepingStates());
+	}
+
 	public function testTheProcessesWiringBindsThePort(): void {
 		self::assertSame(LifecycleStatesKeeper::class, FlowWiring::BINDINGS[LifecycleStatesKeeperInterface::class] ?? null);
 		self::assertTrue(is_subclass_of(LifecycleStatesKeeper::class, LifecycleStatesKeeperInterface::class));
@@ -66,11 +74,11 @@ final class LifecycleStatesKeeperTest extends TestCase {
 	public function testOnlyTheRegisterImportAsksForThePort(): void {
 		$root = dirname(__DIR__, 4);
 		$output = [];
-		exec(sprintf('grep -rln "LifecycleStatesKeeperInterface::class)" --include=*.php %s/lib 2>/dev/null', escapeshellarg($root)), $output);
+		exec(sprintf('grep -rln -- "->keepingStates(" --include=*.php %s/lib 2>/dev/null', escapeshellarg($root)), $output);
 
 		$files = array_map(static fn (string $path): string => ltrim(str_replace($root, '', $path), '/'), $output);
 		sort($files);
 
-		self::assertSame(['lib/Controller/RegistersController.php'], $files, 'A new caller lifts the initial-state check; it needs its own reason.');
+		self::assertSame(['lib/Controller/RegistersController.php', 'lib/Service/Flow/Nodes/ObjectWriteLifecycleImport.php'], $files, 'A new caller lifts the initial-state check; it needs its own reason.');
 	}
 }
