@@ -118,7 +118,7 @@
     "@vueuse/core": "^15.1.0",
     "apexcharts": "4.7.0",
     "dexie": "^4.4.7",
-    "dompurify": "^3.5.1",
+    "dompurify": "^3.5.2",
     "graphiql": "^6.1.0",
     "graphql": "^17.1.0",
     "gridstack": "^14.1.1",
