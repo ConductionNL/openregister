@@ -39,3 +39,4 @@
 - 2026-12-22T18:50:17Z ag-3 run-end 22m reason:other: learniq goals 1,4 done, coverage blocked on one product-side menu question, remaining free lanes need heavier stacks than the time left; lanes:app-learniq
 2026-12-22T18:50:17Z ag-3 end app-learniq PR learniq#3562 admin-password fix in 2 e2e specs
 2026-12-22T20:37:09Z ag-3 start
+2026-12-22T20:37:35Z ag-3 end conduction-boards-gap-1217 still blocked on image
