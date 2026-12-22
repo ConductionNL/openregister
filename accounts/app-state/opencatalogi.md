@@ -426,3 +426,7 @@
 - Goal 4: opencatalogi#3833 (feature/refactor-oc-cb4-20261221b -> feature/refactor-oc-cc5-20261221, stacked on #3832, non-draft): PublicationsController::sanitizePublicExtend, CatalogAccessListener::normalise, RetentionReport::row. 2 new tests, 4 mutants killed, full tests/Unit 8587 OK, ratchet 0 findings.
 - SETUP: /root/prep.php must be recreated per sandbox (PSR-4 OCP/NCU -> vendor/nextcloud/ocp, OCA\OpenRegister -> /home/user/openregister/lib, Tests\Support); repos are in /home/user, not ~/oc.
 - Left: lizard NLOC>15 over lib 114 units (3 Migration changeSchema excluded); next: DirectoryService::directoryQuery/recordDirectoryFetchFailure, MirrorCaseReferenceIntoSourceIdentifiers::mirrorAll, AttachmentReadingJob::readScan, DepublicationController::findPublication, PublicationTombstone::tombstone, ServiceCatalogueService::assemble.
+
+## 2026-12-22T02:17:21Z cb-6 (sonnet) app-opencatalogi, goal 4
+- Goal 1: main no failed check. Pushed onto opencatalogi#3833 (feature/refactor-oc-cb4-20261221b): DirectoryService::directoryQuery (new directoryFilters) and recordDirectoryFetchFailure (new directoryFetchException). Full tests/Unit 8587 OK, phpcs clean on touched code.
+- Left: MirrorCaseReferenceIntoSourceIdentifiers::mirrorAll, AttachmentReadingJob::readScan, DepublicationController::findPublication, PublicationTombstone::tombstone, ServiceCatalogueService::assemble.
