@@ -57,7 +57,9 @@ class OwnedObjectReader {
 		try {
 			$objects = $this->container->get(ObjectOperationsInterface::class);
 
-			return $objects->runAs($owner, fn () => $objects->find(id: (string)$target['id'], options: $this->options(target: $target), _rbac: true, _multitenancy: true));
+			$options = $this->options(target: $target);
+
+			return $objects->runAs($owner, fn () => $objects->find(id: (string)$target['id'], options: $options, _rbac: true, _multitenancy: true));
 		} catch (Throwable $e) {
 			return null;
 		}

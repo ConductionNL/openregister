@@ -303,7 +303,8 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 	 * @return array<string, mixed> The entry.
 	 */
 	private function transitionEntry(array $move): array {
-		$entry = ObjectActionDefinition::moveListing(move: $move, inputs: $this->catalogue->inputs->fromTransitionInputs(inputs: (array)($move['inputs'] ?? [])));
+		$inputs = $this->catalogue->inputs->fromTransitionInputs(inputs: (array)($move['inputs'] ?? []));
+		$entry  = ObjectActionDefinition::moveListing(move: $move, inputs: $inputs);
 		if ($entry['available'] === false) {
 			$entry['reason'] = $this->l10n->t('This step is blocked by a condition on the object.');
 		}
