@@ -1,1 +1,1 @@
-2026-12-22T16:46:42Z cc-8 app-openregister: #16748 (28 classes unit-tested, 17 scenarios PHPUnit-covered), into feature/test-coverage
+2026-12-22T16:56:14Z cc-3 (sonnet) app-openregister: +5 audit-row unit tests on #16748, no scenarios marked (hash/uuid Thens do not hold)
