@@ -3295,6 +3295,7 @@ components:
       - ".*/lib/Controller/Support/ObjectIntegrationsControllerServices[.]php"
       - ".*/lib/Controller/Support/ObjectIntegrationsDomain[.]php"
       - ".*/lib/Controller/Support/ObjectShareLinkControllerServices[.]php"
+      - ".*/lib/Controller/Support/OpenProjectLinkActions[.]php"
       - ".*/lib/Controller/Support/OpenProjectLinksControllerServices[.]php"
       - ".*/lib/Controller/Support/OwnMailReverseLookup[.]php"
       - ".*/lib/Controller/Support/PhotoLinksControllerServices[.]php"
