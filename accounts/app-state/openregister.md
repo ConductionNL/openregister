@@ -2004,3 +2004,7 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 
 ## 2026-12-22T20:19:28Z cc-6 (sonnet, app-openregister) goal 2 check, no code
 - Setup as cc-8 (composer-cloud, sqlite install) worked. Checked computed-fields and action-registry uncovered scenarios against code: NOT linkable, all spec drift. 'Nested cross-reference within depth limit': ComputedFieldHandler::buildTwigContext resolves references ONE level deep (docblock says so), no MAX_REF_DEPTH constant in lib/. 'SUM/AVG/empty collection' use `_ref_list`, which does not exist in lib/ (Twig aggregation not shipped; the JSON calculation engine has its own aggregate operator). action-registry 'Tenant isolation for actions': no ActionMapper in lib/Db. Each needs a decision (amend spec to shipped, or build), not a test.
+
+## 2026-12-22T20:25:42Z jc-1 (sonnet) or-phpmd-coupling-2, no code
+- NoteService (lib/Files/Service/NoteService.php, CBO 24): first extraction candidate is the comment-metadata helpers applyVisibility/audienceOf/applyAudience/readAudience/readVisibility (lines ~669-770) into one collaborator, but that removes only ~2 couplings. The rest need NoteDraft/NoteAuthor/NoteEdit/NoteSource/ObjectNotesQuery handling split out (read side vs write side). Whole-run job.
+- 2026-12-22T20:25:42Z jc-1 run-end ~20m reason:other: remaining free lanes are saturated (many overlapping PRs, spec/code drift decisions) or need a full stack and screenshots; no safe small change found lanes:or-phpmd-coupling-2
