@@ -128,6 +128,11 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
 
 32. **Jira case-write convergence** (WP7 `b302fa401` on `wp7/integration-iq`): `statusHistory` renders `'[]'` when empty and is cast with `jsonToArray`, and `currentStatusEnteredAt` is formatted `|date(Y-m-d\TH:i:sP, UTC)`. Bring it to main with a package test (whole seconds in UTC; a list, or an empty list).
 
+33. **A transient provider error fails the whole backfill** (found by the notes idempotence run, 22 Dec). Jira answered 503 on `GET /rest/api/3/issue/44123/watchers`, the children run failed, and the poll failed at issue 443 of 445 (the cursor held, so nothing was lost).
+    - **source-call:** retry with backoff on 429, 502, 503 and 504, honouring `Retry-After` and the source's `retryPolicy`/pace. Use the generic retryPolicy if it exists; make it apply to source-call steps.
+    - **Package:** optional reads (watchers, and comments if a case is still written without them) use `onError: continue` and record the error as `lastError` on the contract, so one optional read never stops the case or the backfill.
+    - Tests: a 503 followed by a 200 is retried; a persistent 503 on watchers lets the case through, with the error recorded.
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
