@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectFileCarrierInterface;
 use OCA\OpenRegister\Service\ConfigurationTransferInterface;
 use OCA\OpenRegister\Service\Import\InstanceSetLoader;
+use OCA\OpenRegister\Service\Import\InstanceSetUnlistedObjects;
 use OCA\OpenRegister\Service\Import\InstanceSetSerialiser;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -91,7 +92,7 @@ final class InstanceSetLoaderTest extends TestCase {
 			}
 		);
 
-		return new InstanceSetLoader($transfer, $configurations, $files, $appConfig, $objects);
+		return new InstanceSetLoader($transfer, $configurations, $files, $appConfig, new InstanceSetUnlistedObjects($objects));
 	}
 
 	private function set(): array {
