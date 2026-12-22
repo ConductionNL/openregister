@@ -523,3 +523,7 @@
 - Stack rebuilt from the cc-5 recipe. Gotchas: global-setup logs in as admin/admin by default, so install the admin with a strong password and pass NC_ADMIN_PASS=<it> (else 6 false reds from brute-force throttle); PLAYWRIGHT_BROWSERS_PATH also needs a chromium_headless_shell-1259 symlink.
 - app-chrome.spec.ts with the right login: 3 pass, same 3 fail (footer list, Marketplace link, settings foldout). Rendered nav shows only an "Advanced" collapsed button and a Help link, no footer list: likely a fresh instance opens on the simple menu profile (src/menu-layout.simple.json) while the spec expects the full layout. Not confirmed; next owner checks which profile a new user gets and whether the spec must switch profile first.
 - No code pushed. main CI has no failing check-run.
+
+## 2026-12-22T16:00:46Z jc-6 (sonnet) app-learniq short check
+- RESOLVED: the 3 app-chrome.spec.ts reds on the sandbox stack are a stack-setup artifact, not product bugs. tests/e2e/ci-seed.sh (line ~157) sets menu_structure=full via the settings API before the suite; a fresh stack runs the simple profile (default), so the footer list / Marketplace / settings foldout are absent. On a sandbox stack, run the ci-seed step (or PUT {"menu_structure":"full"} as in menu-structure-setting-and-brand.spec.ts) before Playwright.
+- Open PRs: 3561/3560 into feature/performance, 3559/3521/3393 promotions; no conflict check repeated beyond list. No code pushed.
