@@ -47,5 +47,10 @@ First read `app-lanes/prompts/iafc/COMMON.md` and `iafc/ENGINE-FINDINGS.md` on t
 
 - **FlowTemplate leaves Twig syntax silently unrendered.** Step variables are rendered by FlowTemplate (plain `{{ path }}`), so a Twig ternary such as `{{ a ? 'x' : 'y' }}` stays as literal text, with no error. Refuse it at save time with a clear message, or support the expression.
 
+## Group F: small items from the local integration (WP7 final report, 22 Dec)
+- Sub-flow child runs need a `parentRunUuid`, so a run can be traced to its children and summaries roll up. Coordinate with iafc-wp1a-sync-run, which has the same item as F14; one of you builds it.
+- The run page must show that a run is a dry run (also F16).
+- Inherited and unrelated, for the record only: `occ upgrade` and `occ maintenance:repair` exit 1 on the `mail` app's schema check (`Version5007Date20260108124422`, a TypeError).
+
 ## Checks
 Per PR: the static stages plus the touched areas' phpunit folders (COMMON.md).

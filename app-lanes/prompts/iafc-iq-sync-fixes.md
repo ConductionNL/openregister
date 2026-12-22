@@ -117,6 +117,13 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
     - `jira-issue-to-case` sends `resultType` when an issue is done (dossiq's closing input). It reaches dossiq only once iafc-wp1a-sync-run ships object-write `inputs`: move `resultType` into `inputs` then.
     - Bring both to #4995.
 
+30. **Small items from WP7's final report:**
+    - The source test controller drops the early-exit CallLog's code and message; same as item 9.
+    - The package README must name the provider of the webhook-secret credentials (generic-apikey).
+    - The occ source test returns 404 on a probe step for a fine-grained token (probably `/orgs/<org>`). Make the probe work for a fine-grained token, or skip it with a clear reason.
+    - **The integriq code fixes still only on `wp7/integration-iq`:** cherry-pick these onto your PR branches (items 1, 2 and 13): `01b400eec` (CallService), `6f8f0ffa1` (dry-run read nodes, source-call simulation), `efa96a7fb` (contract match in a dry run), `ffb218747` (next-link query).
+    - None of WP7's package changes has unit tests; this lane adds them.
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
