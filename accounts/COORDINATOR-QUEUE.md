@@ -83,3 +83,4 @@
 - 2026-12-22T08:44:49Z burndown-measure (pool ag-2) BURNDOWN READY 2026-12-22 (12 of 20 apps green; e2e scenario figures and unit coverage carried over, not remeasured)
 - 2026-12-22T08:51:39Z perf-initial-state-rollout-1222 (pool cb-3) READY opencatalogi#3154 (non-draft, main merged in 22 Dec, gate-123 drop accepted by Ruben)
 - 2026-12-22T09:07:11Z perf-initial-state-rollout-1222 (pool cb-3) READY filinq#3011 stackiq#2937 (non-draft, into feature/performance, setup_status for admins, 1 request fewer). Left: dossiq hermiq keepiq larpinq pipelinq shillinq
+- 2026-12-22T09:24:39Z perf-initial-state-rollout-1222 (pool cb-3) READY keepiq#2380 larpinq#1422 shillinq#4117 (non-draft, into feature/performance, setup_status for admins). Left: dossiq hermiq pipelinq
