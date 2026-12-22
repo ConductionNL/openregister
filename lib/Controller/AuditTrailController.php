@@ -32,10 +32,8 @@
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Controller\Support\AuditHistoryObject;
-use OCA\OpenRegister\Controller\Support\AuditListParams;
-use OCA\OpenRegister\Controller\Support\AuditObjectLogs;
 use OCA\OpenRegister\Controller\Support\AuditRepliesTrait;
+use OCA\OpenRegister\Controller\Support\AuditTrailDesks;
 use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface;
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
@@ -57,11 +55,11 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ExplicitRevealTrailMaskerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
-use Psr\Log\LoggerInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use InvalidArgumentException;
 
@@ -107,20 +105,6 @@ class AuditTrailController extends Controller {
 	private readonly AuditHashServiceInterface $auditHashService;
 
 	/**
-	 * Active user session for caller identity.
-	 *
-	 * @var \OCP\IUserSession
-	 */
-	private readonly \OCP\IUserSession $userSession;
-
-	/**
-	 * Group manager for admin / role checks.
-	 *
-	 * @var \OCP\IGroupManager
-	 */
-	private readonly \OCP\IGroupManager $groupManager;
-
-	/**
 	 * Lists the trail within one caller's read scope.
 	 *
 	 * @var ReadableAuditTrailListerInterface
@@ -149,13 +133,6 @@ class AuditTrailController extends Controller {
 	private readonly ?ExplicitRevealTrailMaskerInterface $revealMasker;
 
 	/**
-	 * Logs a failed object history lookup; HandlesExceptionsTrait reads it to log a failed request.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
 	 * The auditor group that reads the instance-wide trails besides administrators (#2001).
 	 *
 	 * @var AuditorGroupInterface|null
@@ -163,25 +140,18 @@ class AuditTrailController extends Controller {
 	private readonly ?AuditorGroupInterface $auditorGroup;
 
 	/**
-	 * Reads the list parameters from the request.
+	 * Logger instance.
 	 *
-	 * @var AuditListParams
+	 * @var LoggerInterface
 	 */
-	private readonly AuditListParams $listParams;
+	private readonly LoggerInterface $logger;
 
 	/**
-	 * Serves the audit log of one object.
+	 * The collaborators behind the audit-trail routes.
 	 *
-	 * @var AuditObjectLogs
+	 * @var AuditTrailDesks
 	 */
-	private readonly AuditObjectLogs $objectLogs;
-
-	/**
-	 * Finds the object an audit history is read for.
-	 *
-	 * @var AuditHistoryObject
-	 */
-	private readonly AuditHistoryObject $history;
+	private readonly AuditTrailDesks $desks;
 
 	/**
 	 * Constructor for AuditTrailController
@@ -197,17 +167,13 @@ class AuditTrailController extends Controller {
 		$this->logService = $services->log->logService;
 		$this->auditTrailMapper = $services->mappers->auditTrailMapper;
 		$this->auditHashService = $services->log->auditHashService;
-		$this->userSession = $services->platform->userSession;
-		$this->groupManager = $services->platform->groupManager;
 		$this->auditorGroup = $services->platform->auditorGroup;
 		$this->logger = $services->log->logger;
 		$this->readableLister = $services->log->readableLister;
 		$this->auditPage = $services->log->auditPage;
 		$this->historyForReaders = $services->readers->historyForReaders;
 		$this->revealMasker = $services->readers->revealMasker;
-		$this->listParams = new AuditListParams(request: $request);
-		$this->objectLogs = new AuditObjectLogs(services: $services, request: $request);
-		$this->history = new AuditHistoryObject(services: $services);
+		$this->desks = new AuditTrailDesks(services: $services, request: $request);
 	}//end __construct()
 
 	/**
@@ -229,7 +195,7 @@ class AuditTrailController extends Controller {
 	 * @return JSONResponse|null 401/403 response when blocked, null when allowed.
 	 */
 	private function requireAdmin(): ?JSONResponse {
-		$gate = new AdministratorOnlyGate(userSession: $this->userSession, groupManager: $this->groupManager);
+		$gate = new AdministratorOnlyGate(userSession: $this->desks->platform->userSession, groupManager: $this->desks->platform->groupManager);
 
 		return $gate->refusal(forbidden: 'Forbidden: this audit-trail operation is admin-only');
 	}//end requireAdmin()
@@ -247,7 +213,7 @@ class AuditTrailController extends Controller {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-administrator-can-name-one-auditor-group-that-reads-the-instance-wide-trails
 	 */
 	private function requireAuditorOrAdmin(): ?JSONResponse {
-		$gate = new AuditorOrAdminGate(userSession: $this->userSession, groupManager: $this->groupManager, auditors: $this->auditorGroup);
+		$gate = new AuditorOrAdminGate(userSession: $this->desks->platform->userSession, groupManager: $this->desks->platform->groupManager, auditors: $this->auditorGroup);
 
 		return $gate->refusal(forbidden: 'Forbidden: this audit-trail read is for administrators and the auditor group');
 	}//end requireAuditorOrAdmin()
@@ -285,7 +251,7 @@ class AuditTrailController extends Controller {
 	private function requestedCursorPage(array $params): array {
 		return $this->auditPage->page(
 			query: $this->auditPage->query(
-				filters: ($this->listParams->pageFilters() + ['category' => $this->listParams->requestedCategory()]),
+				filters: ($this->desks->listParams->pageFilters() + ['category' => $this->desks->listParams->requestedCategory()]),
 				search: ($params['search'] ?? $params['_search'] ?? null)
 			),
 			limit: (int)($params['limit'] ?? $params['_limit'] ?? 50),
@@ -320,7 +286,7 @@ class AuditTrailController extends Controller {
 		}
 
 		// REQ-HSA-011: one category at a time, record history unless asked.
-		$category = $this->listParams->requestedCategory();
+		$category = $this->desks->listParams->requestedCategory();
 		if ($category === null) {
 			return self::unknownCategory();
 		}
@@ -328,7 +294,7 @@ class AuditTrailController extends Controller {
 		// The audit page asks by cursor: keyset paging over the six filters,
 		// no count of the table. Asked without a cursor the list answers as
 		// it always has, so existing callers keep their shape.
-		if ($this->listParams->wantsCursor() === true) {
+		if ($this->desks->listParams->wantsCursor() === true) {
 			return $this->cursorPage();
 		}
 
@@ -368,9 +334,9 @@ class AuditTrailController extends Controller {
 	 */
 	private function offsetPage(string $category): JSONResponse {
 		// Extract common parameters.
-		$params = $this->listParams->extractRequestParameters();
+		$params = $this->desks->listParams->extractRequestParameters();
 		try {
-			$params['filters'] = $this->listParams->listScope(filters: $params['filters']);
+			$params['filters'] = $this->desks->listParams->listScope(filters: $params['filters']);
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}
@@ -441,7 +407,7 @@ class AuditTrailController extends Controller {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-is-readable-within-a-callers-own-scope
 	 */
 	public function readable(): JSONResponse {
-		$user = $this->userSession->getUser();
+		$user = $this->desks->platform->userSession->getUser();
 		if ($user === null) {
 			return self::authenticationRequired();
 		}
@@ -457,7 +423,7 @@ class AuditTrailController extends Controller {
 	 * @return array<string, mixed> The page.
 	 */
 	private function readablePage(string $userId): array {
-		$params = $this->listParams->extractRequestParameters();
+		$params = $this->desks->listParams->extractRequestParameters();
 
 		return $this->readableLister->page(
 			userId: $userId,
@@ -677,23 +643,23 @@ class AuditTrailController extends Controller {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	private function trailOfObject(AuditObjectRef $object): JSONResponse {
-		$user = $this->userSession->getUser();
+		$user = $this->desks->platform->userSession->getUser();
 		if ($user === null) {
 			return self::authenticationRequired();
 		}
 
-		if ($this->groupManager->isAdmin($user->getUID()) === false) {
+		if ($this->desks->platform->groupManager->isAdmin($user->getUID()) === false) {
 			return $this->objectsForReader(object: $object);
 		}
 
 		// DOELBINDING (#3976): an administrator's read of the history answers the object's
 		// data as the object GET does, so it needs the purpose the object GET needs.
-		$refusal = $this->history->purposeRefusal(register: $object->register, schema: $object->schema);
+		$refusal = $this->desks->history->purposeRefusal(register: $object->register, schema: $object->schema);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		return $this->adminObjectLogs(object: $object, params: $this->listParams->extractRequestParameters());
+		return $this->adminObjectLogs(object: $object, params: $this->desks->listParams->extractRequestParameters());
 	}//end trailOfObject()
 
 	/**
@@ -753,7 +719,7 @@ class AuditTrailController extends Controller {
 		try {
 			$page = $this->historyForReaders->page(
 				ref: new ObjectRef(register: $object->register, schema: $object->schema, id: $object->id),
-				params: $this->listParams->extractRequestParameters()
+				params: $this->desks->listParams->extractRequestParameters()
 			);
 		} catch (PurposeRefusedException $refusal) {
 			return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
@@ -806,7 +772,7 @@ class AuditTrailController extends Controller {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
 	 */
 	public function objectLogs(string $id, string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
-		return $this->objectLogs->forObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id), objectService: $objectService);
+		return $this->desks->objectLogs->forObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id), objectService: $objectService);
 	}//end objectLogs()
 
 	/**
@@ -832,7 +798,7 @@ class AuditTrailController extends Controller {
 		$format = $this->request->getParam('format', 'csv');
 		$includeChanges = filter_var($this->request->getParam('includeChanges', true), FILTER_VALIDATE_BOOLEAN);
 
-		if ($this->listParams->wantsCursor() === true || $this->listParams->pageFilters() !== []) {
+		if ($this->desks->listParams->wantsCursor() === true || $this->desks->listParams->pageFilters() !== []) {
 			return $this->exportPage(format: (string)$format, includeChanges: $includeChanges);
 		}
 
@@ -848,7 +814,7 @@ class AuditTrailController extends Controller {
 	 * @return array<string, mixed> The export configuration.
 	 */
 	private function exportAllConfig(bool $includeChanges): array {
-		$params = $this->listParams->extractRequestParameters();
+		$params = $this->desks->listParams->extractRequestParameters();
 
 		return [
 			'filters' => $params['filters'],
@@ -921,7 +887,7 @@ class AuditTrailController extends Controller {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
 	 */
 	private function exportPage(string $format, bool $includeChanges): JSONResponse {
-		$filters = $this->listParams->pageFilters();
+		$filters = $this->desks->listParams->pageFilters();
 		$search = ($this->request->getParam('search') ?? $this->request->getParam('_search'));
 
 		try {
@@ -929,7 +895,7 @@ class AuditTrailController extends Controller {
 				query: $this->auditPage->query(filters: $filters, search: $search),
 				format: $format,
 				includeChanges: $includeChanges,
-				actor: $this->userSession->getUser()?->getUID()
+				actor: $this->desks->platform->userSession->getUser()?->getUID()
 			);
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);

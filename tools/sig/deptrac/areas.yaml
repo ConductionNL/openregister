@@ -5898,6 +5898,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/AuditTrailControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/AuditTrailDesks[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/AuditTrailLog[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AuditTrailMappers[.]php$'

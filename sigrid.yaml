@@ -2968,6 +2968,7 @@ components:
       - ".*/lib/Controller/Support/AuditReportServices[.]php"
       - ".*/lib/Controller/Support/AuditSinkControllerServices[.]php"
       - ".*/lib/Controller/Support/AuditTrailControllerServices[.]php"
+      - ".*/lib/Controller/Support/AuditTrailDesks[.]php"
       - ".*/lib/Controller/Support/AuditTrailLog[.]php"
       - ".*/lib/Controller/Support/AuditTrailMappers[.]php"
       - ".*/lib/Controller/Support/AuditTrailReaders[.]php"

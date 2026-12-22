@@ -144,13 +144,7 @@ final class AuditHistoryObject {
 		try {
 			$object = (new WriteCause())->asLookup(fn () => $objectService->find(id: $id));
 		} catch (MultipleObjectsReturnedException $e) {
-			return new JSONResponse(
-				data: [
-					'message' => sprintf('Identifier "%s" matches more than one object in this register and schema', $id),
-					'error' => 'ambiguous-identifier',
-				],
-				statusCode: 409
-			);
+			return $this->lookupFailure->ambiguous(id: $id);
 		} catch (\Exception $e) {
 			return $this->lookupFailure->failed(failure: $e);
 		}

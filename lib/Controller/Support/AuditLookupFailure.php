@@ -73,4 +73,21 @@ final class AuditLookupFailure {
 
 		return new JSONResponse(data: ['message' => 'Object not found'], statusCode: 404);
 	}//end failed()
+
+	/**
+	 * The 409 for an identifier that matches more than one object.
+	 *
+	 * @param string $id The identifier asked for.
+	 *
+	 * @return JSONResponse
+	 */
+	public function ambiguous(string $id): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'message' => sprintf('Identifier "%s" matches more than one object in this register and schema', $id),
+				'error' => 'ambiguous-identifier',
+			],
+			statusCode: 409
+		);
+	}//end ambiguous()
 }//end class

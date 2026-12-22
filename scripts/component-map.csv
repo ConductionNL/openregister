@@ -6039,6 +6039,7 @@ Controller/Support/AuditHistoryObject.php,,Controller,,,,,Compliance
 Controller/Support/AuditLookupFailure.php,,Controller,,,,,Compliance
 Controller/Support/AuditObjectLogPages.php,,Controller,,,,,Compliance
 Controller/Support/AuditObjectLogs.php,,Controller,,,,,Compliance
+Controller/Support/AuditTrailDesks.php,,Controller,,,,,Compliance
 Controller/Support/AppStoreCacheFiles.php,,Controller,,,,,Configuration
 Controller/Support/BulkTranslation.php,,Controller,,,,,Configuration
 Controller/Support/CacheSettingsControllerServices.php,,Controller,,,,,Configuration
