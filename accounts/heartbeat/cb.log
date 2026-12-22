@@ -2067,3 +2067,12 @@
 - 2026-12-22T10:36:46Z cb-4 run-end 40m reason:context-full (phpmd lib scan and architecture tests too slow, remaining candidates multi-class splits) lanes:app-openregister
 2026-12-22T10:25:30Z cb-8 start
 2026-12-22T10:36:42Z cb-1 start
+2026-12-22T10:50:58Z cb-3 start
+2026-12-22T10:51:33Z cb-3 end app-versioniq main green, nothing to do
+2026-12-22T10:52:35Z cb-8 end weather-card-location-1222 READY launchpad#4609
+2026-12-22T10:53:53Z cb-8 end launchpad-budget-red-1219 Newman budget-only, NEEDS RUBEN
+2026-12-22T10:55:28Z cb-8 run-end 29m
+2026-12-22T11:07:10Z cb-3 end app-keepiq 3 goal-4 units (#2382-#2384)
+- 2026-12-22T11:07:10Z cb-3 run-end 26m reason:other: three keepiq goal-4 units done, one lane only, stopping to avoid a stale session lanes:app-versioniq,app-keepiq
+2026-12-22T11:04:40Z cb-1 end or-phpmd-coupling-2 ObjectWrites CBO 14->12 (#16692)
+- 2026-12-22T11:04:40Z cb-1 run-end 56m reason:other: phpmd full scan + setup used the run lanes:or-phpmd-coupling-2

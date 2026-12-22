@@ -1,1 +1,1 @@
-2026-12-22T07:30:11Z cc-8 no bisect: #4573 only on feature/performance; budget PASSES on main+perf proof 50935644305; waits on promotion #4606; first-paint spec 328/300 ms is first paint itself
+2026-12-22T10:53:53Z cb-8 Newman on main is budget-only red (0 functional, 544/1795 over 100 ms); NEEDS RUBEN on newman-budget-blocking; E2E of dispatch 51010394990 still running
