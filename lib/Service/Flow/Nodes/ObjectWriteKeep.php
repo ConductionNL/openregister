@@ -77,7 +77,7 @@ final class ObjectWriteKeep {
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-keeps-fields-the-target-owns-on-update-req-fesr-010
 	 */
 	public function isEmpty(): bool {
-		return $this->fields() === [] && $this->propertyNames() === [] && $this->tagPrefixes() === [];
+		return $this->fields() === [] && $this->propertyNames() === [] && $this->tagPrefixes() === [] && $this->keepsUnmapped() === false;
 	}//end isEmpty()
 
 	/**
@@ -97,9 +97,59 @@ final class ObjectWriteKeep {
 
 		$fields = $this->keepTags(stored: $stored, fields: $fields);
 		$fields = $this->keepProperties(stored: $stored, fields: $fields);
+		$fields = $this->keepUnmapped(stored: $stored, fields: $fields);
 
 		return $this->keepFields(stored: $stored, fields: $fields);
 	}//end apply()
+
+	/**
+	 * Whether the rule keeps every field the mapping does not write.
+	 *
+	 * @return bool
+	 */
+	private function keepsUnmapped(): bool {
+		return ($this->rule['unmapped'] ?? false) === true;
+	}//end keepsUnmapped()
+
+	/**
+	 * Under `unmapped: true`, every stored field the mapping does not write is written back as stored.
+	 *
+	 * Only fields the schema declares and does not mark readOnly; never the identity keys.
+	 * A `replace: true` write then clears only the fields the mapping owns.
+	 *
+	 * @param array<string, mixed> $stored The stored object.
+	 * @param array<string, mixed> $fields The mapped fields.
+	 *
+	 * @return array<string, mixed> The fields to write.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-keep-can-hold-every-field-the-mapping-does-not-own-req-fesr-018
+	 */
+	private function keepUnmapped(array $stored, array $fields): array {
+		if ($this->keepsUnmapped() === false) {
+			return $fields;
+		}
+
+		foreach (array_diff_key($stored, $fields) as $name => $value) {
+			if ($this->ownedByTheStore(name: (string)$name) === false) {
+				$fields[$name] = $value;
+			}
+		}
+
+		return $fields;
+	}//end keepUnmapped()
+
+	/**
+	 * Whether a stored field is the store's own: an identity key, undeclared, or readOnly.
+	 *
+	 * @param string $name The field name.
+	 *
+	 * @return bool
+	 */
+	private function ownedByTheStore(string $name): bool {
+		return in_array($name, ['uuid', 'id', '@self'], true) === true
+			|| $this->schema->declares(name: $name) === false
+			|| $this->schema->isReadOnly(name: $name) === true;
+	}//end ownedByTheStore()
 
 	/**
 	 * The kept top-level field names.

@@ -124,12 +124,36 @@ final class ObjectWriteSyncValidator {
 			return true;
 		}
 
-		$byName = ($keep['propertiesByName'] ?? []);
-		$lists = [($keep['fields'] ?? []), ($keep['tagPrefixes'] ?? []), ($byName['names'] ?? [])];
+		return $this->brokenLists(keep: $keep) === true || $this->brokenScalars(keep: $keep) === true;
+	}//end malformedKeep()
+
+	/**
+	 * Whether a keep rule's `propertiesByName.path` is not a string, or its `unmapped` not a boolean.
+	 *
+	 * @param array $keep The keep rule.
+	 *
+	 * @return bool
+	 */
+	private function brokenScalars(array $keep): bool {
+		$path = ($keep['propertiesByName']['path'] ?? '');
+		$unmapped = ($keep['unmapped'] ?? false);
+
+		return is_string($path) === false || is_bool($unmapped) === false;
+	}//end brokenScalars()
+
+	/**
+	 * Whether one of a keep rule's name lists is not a list.
+	 *
+	 * @param array $keep The keep rule.
+	 *
+	 * @return bool
+	 */
+	private function brokenLists(array $keep): bool {
+		$lists = [($keep['fields'] ?? []), ($keep['tagPrefixes'] ?? []), (($keep['propertiesByName'] ?? [])['names'] ?? [])];
 		$broken = array_filter($lists, static fn (mixed $list): bool => is_array($list) === false || array_is_list($list) === false);
 
-		return $broken !== [] || (isset($byName['path']) === true && is_string($byName['path']) === false);
-	}//end malformedKeep()
+		return $broken !== [];
+	}//end brokenLists()
 
 	/**
 	 * Throw when a check fails.

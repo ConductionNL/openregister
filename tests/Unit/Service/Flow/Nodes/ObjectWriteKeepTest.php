@@ -141,4 +141,22 @@ class ObjectWriteKeepTest extends TestCase {
 
 		self::assertSame(['title' => 't', 'owner' => 'a'], $fields);
 	}//end testAKeptReadOnlyFieldIsLeftOutNotReSent()
+
+	/**
+	 * Under unmapped: true every declared, writable field the mapping does not write is written back as stored.
+	 *
+	 * @return void
+	 */
+	public function testUnmappedKeepsEveryFieldTheMappingDoesNotOwn(): void {
+		$schema = new ObjectWriteSchemaFields(properties: ['title' => [], 'notes' => [], 'owner' => [], 'isFinal' => ['readOnly' => true]]);
+		$keep = (new ObjectWriteKeep(rule: ['unmapped' => true]))->forSchema(schema: $schema);
+
+		$fields = $keep->apply(
+			stored: ['title' => 'old', 'notes' => 'n', 'owner' => 'a', 'isFinal' => true, 'uuid' => 'u-1', 'stray' => 1],
+			fields: ['title' => 'new']
+		);
+
+		self::assertFalse($keep->isEmpty());
+		self::assertSame(['title' => 'new', 'notes' => 'n', 'owner' => 'a'], $fields);
+	}//end testUnmappedKeepsEveryFieldTheMappingDoesNotOwn()
 }//end class

@@ -131,3 +131,18 @@ keeps the engine's default: it continues only under `onError: continue`.
 - **WHEN** the step runs
 - **THEN** that item is a failed item with its reason, and every other item is written
 - @e2e exclude PHPUnit ObjectWriteSyncContinueTest::testASyncStepContinuesUnlessItIsExplicitlyFailFast and testAPlainWriteContinuesOnlyUnderContinue
+
+### Requirement: Keep can hold every field the mapping does not own (REQ-FESR-018)
+
+`keep: {unmapped: true}` SHALL write back, on update, every stored field the mapped payload does not carry,
+as stored, when the schema declares it and does not mark it readOnly; never the identity keys. With
+`replace: true` the write then clears only the fields the mapping owns, so a package needs no long keep
+list that goes stale when the app adds a property. A non-boolean `unmapped` SHALL be refused.
+
+#### Scenario: a replace write leaves the app's own fields alone
+
+- **GIVEN** a stored object with `title`, `notes` and `owner`, a payload with only `title`, and `keep: {unmapped: true}`
+- **WHEN** the step updates the object
+- **THEN** the write carries the new `title` and the stored `notes` and `owner`
+- @e2e exclude PHPUnit ObjectWriteKeepTest::testUnmappedKeepsEveryFieldTheMappingDoesNotOwn
+
