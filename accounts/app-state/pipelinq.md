@@ -531,5 +531,5 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 
 ## 2026-12-22T18:06:38Z cb-5 (sonnet, app-pipelinq) goal 4
 - pipelinq#5500 (feature/refactor-pipelinq-cb5-1222b -> feature/refactoring, non-draft): AcClient buildScopeMap/collectScopes/freshBucket/getScopesFor, ZtcClient::fetchStatustype, SitemapWatchReader::diff split; Zgw/Competitor unit results identical to baseline, 4 mutants caught.
-- Left (lizard): ZtcClient::firstEntry/resolveByOmschrijving/fetchByOmschrijving, SitemapWatchReader::collect/parse, WebChatStore/WebChatMessages (see earlier notes; WebChatService is in #5498).
+- Also pushed: ZtcClient::firstEntry, SitemapWatchReader::collect+parse. Left: WebChatStore/WebChatMessages, ChatAssistant::sourceOf, ManifestDependencies, Application boot helpers (see earlier notes).
 - TIP: no composer needed: phpunit-10.5 phar + boot.php with NC 3rdparty autoload and PSR-4 for OCA\Pipelinq(\Tests) works; Zgw (10 failures) and Competitor (3 errors) fail the same on the base branch in the sandbox.
