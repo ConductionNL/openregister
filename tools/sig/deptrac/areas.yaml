@@ -7484,6 +7484,10 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/Vectorization/VectorEmbeddings[.]php$'
         - type: directory
+          value: 'lib/Search/Service/Vectorization/VectorEmbeddingRuns[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Vectorization/VectorModelMismatch[.]php$'
+        - type: directory
           value: 'lib/Search/Service/Vectorization/VectorEmbeddingsInterface[.]php$'
         - type: directory
           value: 'lib/Search/Service/Vectorization/VectorStoreSearchInterface[.]php$'
