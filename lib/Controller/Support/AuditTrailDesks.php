@@ -60,6 +60,13 @@ final class AuditTrailDesks {
 	public readonly AuditHistoryObject $history;
 
 	/**
+	 * Exports the audit log.
+	 *
+	 * @var AuditExports
+	 */
+	public readonly AuditExports $exports;
+
+	/**
 	 * Build every collaborator.
 	 *
 	 * @param AuditTrailControllerServices $services The audit-trail controller services.
@@ -70,5 +77,6 @@ final class AuditTrailDesks {
 		$this->listParams = new AuditListParams(request: $request);
 		$this->objectLogs = new AuditObjectLogs(services: $services, request: $request);
 		$this->history = new AuditHistoryObject(services: $services);
+		$this->exports = new AuditExports(services: $services, request: $request);
 	}//end __construct()
 }//end class

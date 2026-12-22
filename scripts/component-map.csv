@@ -6036,6 +6036,7 @@ Controller/Support/AuditObjectRef.php,,Controller,,,,,Compliance
 Controller/Support/AuditListParams.php,,Controller,,,,,Compliance
 Controller/Support/AuditRepliesTrait.php,,Controller,,,,,Compliance
 Controller/Support/AuditHistoryObject.php,,Controller,,,,,Compliance
+Controller/Support/AuditExports.php,,Controller,,,,,Compliance
 Controller/Support/AuditLookupFailure.php,,Controller,,,,,Compliance
 Controller/Support/AuditObjectLogPages.php,,Controller,,,,,Compliance
 Controller/Support/AuditObjectLogs.php,,Controller,,,,,Compliance

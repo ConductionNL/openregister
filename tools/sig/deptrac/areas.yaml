@@ -5876,6 +5876,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ArchivalReviewQueue[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/AuditExports[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/AuditHistoryObject[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AuditListParams[.]php$'

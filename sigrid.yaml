@@ -2957,6 +2957,7 @@ components:
       - ".*/lib/Controller/Support/ArchivalReviewDesk[.]php"
       - ".*/lib/Controller/Support/ArchivalReviewEntry[.]php"
       - ".*/lib/Controller/Support/ArchivalReviewQueue[.]php"
+      - ".*/lib/Controller/Support/AuditExports[.]php"
       - ".*/lib/Controller/Support/AuditHistoryObject[.]php"
       - ".*/lib/Controller/Support/AuditListParams[.]php"
       - ".*/lib/Controller/Support/AuditLookupFailure[.]php"

@@ -35,7 +35,6 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\AuditRepliesTrait;
 use OCA\OpenRegister\Controller\Support\AuditTrailDesks;
 use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
-use OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface;
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
 use OCA\OpenRegister\Controller\Support\AuditorOrAdminGate;
 use OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface;
@@ -800,158 +799,15 @@ class AuditTrailController extends Controller {
 		$includeChanges = filter_var($this->request->getParam('includeChanges', true), FILTER_VALIDATE_BOOLEAN);
 
 		if ($this->desks->listParams->wantsCursor() === true || $this->desks->listParams->pageFilters() !== []) {
-			return $this->exportPage(format: (string)$format, includeChanges: $includeChanges);
+			return $this->desks->exports->page(format: (string)$format, includeChanges: $includeChanges);
 		}
 
-		return $this->exportAll(format: $format, exportConfig: $this->exportAllConfig(includeChanges: $includeChanges));
-	}//end export()
-
-	/**
-	 * The export configuration of an unfiltered export: the list filters and search of
-	 * the request, and whether changes and metadata are included.
-	 *
-	 * @param bool $includeChanges Whether the changes are included.
-	 *
-	 * @return array<string, mixed> The export configuration.
-	 */
-	private function exportAllConfig(bool $includeChanges): array {
-		$params = $this->desks->listParams->extractRequestParameters();
-
-		return [
-			'filters' => $params['filters'],
-			'search' => $params['search'],
-			'includeChanges' => $includeChanges,
-			'includeMetadata' => filter_var($this->request->getParam('includeMetadata', false), FILTER_VALIDATE_BOOLEAN),
-		];
-	}//end exportAllConfig()
-
-	/**
-	 * Export every matching entry in one answer.
-	 *
-	 * @param mixed $format       The export format.
-	 * @param array $exportConfig The filters, search and include flags of the export.
-	 *
-	 * @return JSONResponse The export, or 400 for an unknown format, or 500.
-	 */
-	private function exportAll(mixed $format, array $exportConfig): JSONResponse {
 		try {
-			// Export logs using service.
-			$exportResult = $this->logService->exportLogs(format: $format, config: $exportConfig);
-
-			return new JSONResponse(data: ['success' => true, 'data' => self::exportData(exportResult: $exportResult)]);
-		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(
-				data: [
-					'error' => 'Invalid export format: ' . $e->getMessage(),
-				],
-				statusCode: 400
-			);
+			return $this->desks->exports->all(format: $format, includeChanges: $includeChanges);
 		} catch (\Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Export failed');
-		}//end try
-	}//end exportAll()
-
-	/**
-	 * The `data` of an export answer: the content, its file name, content type and size in bytes.
-	 *
-	 * @param array $exportResult The log service's export result.
-	 *
-	 * @return array{content: mixed, filename: mixed, contentType: mixed, size: int}
-	 */
-	private static function exportData(array $exportResult): array {
-		$content     = $exportResult['content'];
-		$contentSize = 0;
-		if (is_string($content) === true) {
-			$contentSize = strlen($content);
 		}
-
-		return [
-			'content' => $content,
-			'filename' => $exportResult['filename'],
-			'contentType' => $exportResult['contentType'],
-			'size' => $contentSize,
-		];
-	}//end exportData()
-
-	/**
-	 * Export the audit page's filtered list, with the chain fields on every row.
-	 *
-	 * Up to AuditTrailExportJob::INLINE_LIMIT rows the file is answered in the
-	 * request; past it the export is queued and the requester is notified
-	 * when the file is in their Files (202).
-	 *
-	 * @param string $format         csv, json, xml or txt.
-	 * @param bool   $includeChanges Whether to include the change summary.
-	 *
-	 * @return JSONResponse The file, a 202 for a queued export, or a refusal.
-	 *
-	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
-	 */
-	private function exportPage(string $format, bool $includeChanges): JSONResponse {
-		$filters = $this->desks->listParams->pageFilters();
-		$search = ($this->request->getParam('search') ?? $this->request->getParam('_search'));
-
-		try {
-			$outcome = $this->auditPage->export(
-				query: $this->auditPage->query(filters: $filters, search: $search),
-				format: $format,
-				includeChanges: $includeChanges,
-				actor: $this->desks->platform->userSession->getUser()?->getUID()
-			);
-		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
-		}
-
-		if ($outcome['queued'] === true) {
-			return $this->queuedExportResponse();
-		}
-
-		return $this->inlineExportResponse(outcome: $outcome);
-	}//end exportPage()
-
-	/**
-	 * The 202 of an export too large to answer in the request.
-	 *
-	 * @return JSONResponse Says the file arrives in the requester's Files.
-	 */
-	private function queuedExportResponse(): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'success' => true,
-				'queued' => true,
-				'message' => sprintf(
-					'More than %d entries match. The export runs in the background and you get a notification when the file is in your Files under "%s".',
-					ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT_INLINE_LIMIT,
-					ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT_FOLDER
-				),
-			],
-			statusCode: Http::STATUS_ACCEPTED
-		);
-	}//end queuedExportResponse()
-
-	/**
-	 * The file of an export answered in the request.
-	 *
-	 * @param array $outcome The export outcome: its `file` and `rows`.
-	 *
-	 * @return JSONResponse The file content, name, type, size and row count.
-	 */
-	private function inlineExportResponse(array $outcome): JSONResponse {
-		$file = $outcome['file'];
-
-		return new JSONResponse(
-			data: [
-				'success' => true,
-				'data' => [
-					'content' => $file['content'],
-					'filename' => $file['filename'],
-					'contentType' => $file['contentType'],
-					'size' => strlen((string)$file['content']),
-					'rows' => $outcome['rows'],
-				],
-			]
-		);
-	}//end inlineExportResponse()
+	}//end export()
 
 	/**
 	 * Reject audit trail deletion (immutability enforcement).
