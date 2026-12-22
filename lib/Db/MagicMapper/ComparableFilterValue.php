@@ -8,8 +8,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Support
- * @package  OCA\OpenRegister\Support
+ * @category Handler
+ * @package  OCA\OpenRegister\Db\MagicMapper
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Support;
+namespace OCA\OpenRegister\Db\MagicMapper;
 
 /**
  * Turns an object-filter value into the form every database reads the same way.

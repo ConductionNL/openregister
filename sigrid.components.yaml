@@ -457,6 +457,7 @@ components:
       - ".*/lib/Db/MagicMapper/MagicAccessPredicateInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicBulkDeletionInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicBulkHandler[.]php"
+      - ".*/lib/Db/MagicMapper/ComparableFilterValue[.]php"
       - ".*/lib/Db/MagicMapper/MagicExpiredRowPurge[.]php"
       - ".*/lib/Db/MagicMapper/MagicUpsertLog[.]php"
       - ".*/lib/Db/MagicMapper/MagicUpsertStatement[.]php"

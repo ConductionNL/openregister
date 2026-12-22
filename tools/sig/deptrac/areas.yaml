@@ -902,6 +902,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicBulkHandler[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/ComparableFilterValue[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicExpiredRowPurge[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicUpsertLog[.]php$'

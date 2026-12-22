@@ -3529,7 +3529,7 @@ class MagicSearchHandler {
 		}
 
 		// A PHP boolean compares in its string form (boolean-filter-values).
-		$value = FilterParams::comparableValue(value: $value, propertyType: $field->propertyType);
+		$value = (new ComparableFilterValue())->of(value: $value, propertyType: $field->propertyType);
 		if (is_array($value) === true) {
 			return $this->listFieldConditionsSql(value: $value, field: $field);
 		}
@@ -5132,7 +5132,7 @@ class MagicSearchHandler {
 		}
 
 		// A PHP boolean compares in its string form (boolean-filter-values).
-		$value = FilterParams::comparableValue(value: $value, propertyType: $field->propertyType);
+		$value = (new ComparableFilterValue())->of(value: $value, propertyType: $field->propertyType);
 		if (is_array($value) === false) {
 			return [$this->equalityPredicate(field: $field, value: $value)];
 		}

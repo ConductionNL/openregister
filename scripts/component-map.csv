@@ -855,6 +855,7 @@ Db/MagicMapper/LinkedEntityRef.php,,Db,,,,,Kernel
 Db/MagicMapper/DeletedLens.php,33,Db,Service,Service/Db/MagicMapper/DeletedLens.php,0,,Core
 Db/MagicMapper/FacetLabelLookup.php,31,Db,Service,Service/Db/MagicMapper/FacetLabelLookup.php,0,,Core
 Db/MagicMapper/MagicBulkHandler.php,457,Db,Service,Service/Db/MagicMapper/MagicBulkHandler.php,0,,Core
+Db/MagicMapper/ComparableFilterValue.php,60,Db,Service,Service/Db/MagicMapper/ComparableFilterValue.php,0,,Core
 Db/MagicMapper/MagicExpiredRowPurge.php,100,Db,Service,Service/Db/MagicMapper/MagicExpiredRowPurge.php,0,,Core
 Db/MagicMapper/MagicUpsertLog.php,100,Db,Service,Service/Db/MagicMapper/MagicUpsertLog.php,0,,Core
 Db/MagicMapper/MagicUpsertStatement.php,100,Db,Service,Service/Db/MagicMapper/MagicUpsertStatement.php,0,,Core
@@ -3868,7 +3869,6 @@ Settings/IntegrationLinks.php,20,Settings,Integrations,Integrations/Settings/Int
 Settings/IntegrationRegistryRows.php,90,Settings,Integrations,Integrations/Settings/IntegrationRegistryRows.php,0,,Integrations
 Settings/OpenRegisterAdmin.php,66,Settings,Platform,Platform/Settings/OpenRegisterAdmin.php,0,345,Platform
 Support/FilterParams.php,167,Support,Support,Support/FilterParams.php,0,,Kernel
-Support/ComparableFilterValue.php,60,Support,Support,Support/ComparableFilterValue.php,0,,Kernel
 Support/FleetAppId.php,108,Support,Support,Support/FleetAppId.php,0,,Kernel
 Support/NullFilter.php,51,Support,Support,Support/NullFilter.php,0,,Kernel
 Support/PermissionBit.php,16,Support,Support,Support/PermissionBit.php,0,,Kernel

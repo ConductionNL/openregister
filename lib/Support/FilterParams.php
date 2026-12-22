@@ -493,22 +493,6 @@ final class FilterParams {
 	}//end isUnknownBracketKey()
 
 	/**
-	 * The form a property filter value is compared in, whatever PHP type it came as.
-	 *
-	 * Delegates to {@see ComparableFilterValue}, which holds the rules.
-	 *
-	 * @param mixed  $value        The filter value as the caller passed it.
-	 * @param string $propertyType The property's declared JSON-Schema type.
-	 *
-	 * @return mixed The value in its comparable form.
-	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-boolean-filter-value-filters-like-its-string-form
-	 */
-	public static function comparableValue(mixed $value, string $propertyType): mixed {
-		return (new ComparableFilterValue())->of(value: $value, propertyType: $propertyType);
-	}//end comparableValue()
-
-	/**
 	 * Whether a request key can name a property filter at all.
 	 *
 	 * @param int|string $key      The request key.
