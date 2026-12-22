@@ -79,6 +79,9 @@ final class NoteSyncFields {
 	/**
 	 * Write a source link onto a comment's metadata; nothing is written for none.
 	 *
+	 * The comment's current text is remembered as the text it is synced to, so a
+	 * later sync can tell whether it was edited here in between.
+	 *
 	 * @param IComment        $comment The comment.
 	 * @param NoteSource|null $source  The source link.
 	 *
@@ -93,6 +96,7 @@ final class NoteSyncFields {
 
 		$metaData = $this->metaDataOf(comment: $comment);
 		$metaData[self::SOURCE] = $source->toArray();
+		$metaData[NoteSyncOrder::SYNCED_TEXT] = NoteSyncOrder::fingerprint(text: $comment->getMessage());
 		$comment->setMetaData($metaData);
 	}//end link()
 

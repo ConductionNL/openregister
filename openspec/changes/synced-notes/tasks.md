@@ -18,8 +18,11 @@
   - [x] 4a. Inbound text sync (`syncNote`, step key `sync`).
   - [x] 4b. Outbound events: `ObjectNoteChangedEvent` → triggers `object.noteEdited` /
         `object.noteDeleted` with the writing run and flow.
-  - [ ] 4c. Inbound soft delete when the source deletes; last-writer-wins on version with the
-        conflict in metadata.
+  - [x] 4c-i. Last-writer-wins on the source version (`NoteSyncOrder`, `NoteSourceVersions`):
+        a stale or repeated version changes nothing; a newer one wins; a local edit since the
+        last sync is overwritten, kept as a version and recorded in metadata `syncConflict`
+        (REQ-SYN-010).
+  - [ ] 4c-ii. Inbound soft delete when the source deletes.
 - [x] 5. Visibility map from source visibility to note visibility and audience.
 - [x] 6. `adopt: true|only` with normalised-text and prefix matching; outcomes adopted /
       unmatched / ambiguous / present (already linked); `NoteWriterInterface::linkNote`.

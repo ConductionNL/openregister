@@ -88,11 +88,13 @@ final class NoteSyncGuard {
 	 */
 	public function rewrite(IComment $comment, NoteDraft $draft): bool {
 		$this->assertSyncable(comment: $comment, draft: $draft);
-		if ($comment->getMessage() === $draft->message) {
+		$order = new NoteSyncOrder();
+		if ($comment->getMessage() === $draft->message || $order->isNewer(comment: $comment, draft: $draft) === false) {
 			return false;
 		}
 
 		$this->versions->record(previous: $comment, editedBy: (string)$comment->getActorId());
+		$order->record(comment: $comment, draft: $draft);
 		$comment->setMessage($draft->message);
 
 		return true;

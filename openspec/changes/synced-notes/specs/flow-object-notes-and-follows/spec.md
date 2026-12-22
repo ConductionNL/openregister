@@ -137,3 +137,19 @@ After a note's edit is stored (through the note API or a sync rewrite) and after
 - WHEN it is deleted
 - THEN `object.noteDeleted` fires after the delete; a locked note is neither deleted nor announced
 - @e2e exclude flow engine trigger without UI of its own; covered by PHPUnit (NoteServiceNoteChangedEventTest)
+
+### Requirement: A sync applies the newest source version and records a conflict (REQ-SYN-010)
+
+A synced note SHALL remember the source version it was last written from (`sourceLink.version`) and a fingerprint of the text it was synced to (metadata `syncedText`). A sync whose source version is not newer than the stored one SHALL change nothing, so an out-of-order or replayed delivery cannot undo a newer one. Versions SHALL compare as numbers when both are numeric, as times when both are dated, and otherwise as text; a sync or note without a version SHALL apply as before. A newer version SHALL win (last writer wins). When the note's text was edited here since its last sync, the edit SHALL be overwritten, kept as a version, and recorded in metadata `syncConflict` with the resolution, both versions and the fingerprint of the local text; the next sync without a local edit SHALL clear it.
+
+#### Scenario: a stale delivery is ignored
+- GIVEN a note synced from version 3
+- WHEN a sync arrives with version 2 or 3
+- THEN the note and its stored version stay as they are
+- @e2e exclude flow engine sync without UI of its own; covered by PHPUnit (NoteSyncOrderTest)
+
+#### Scenario: a newer source edit wins over a local edit
+- GIVEN a note synced from version 3 and edited here since
+- WHEN a sync arrives with version 4
+- THEN the note takes the source's text, the edited text is kept as a version, and `syncConflict` records resolution `source`, previous version 3 and source version 4
+- @e2e exclude flow engine sync without UI of its own; covered by PHPUnit (NoteSyncOrderTest)
