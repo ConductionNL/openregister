@@ -2038,6 +2038,8 @@
 - 2026-12-22T06:26:49Z cb-6 run-end 30m reason:context-full lanes:app-dossiq
 2026-12-22T06:12:19Z cb-8 end app-shillinq green:promotion fixes merged (#4113) scenarios:unit 119 classes tested sig:36 units
 2026-12-22T06:25:49Z cb-8 start
+2026-12-22T07:01:35Z cb-8 end app-integriq integriq#5024 5 sig units + 4 refactoring-branch reds
+- 2026-12-22T07:01:35Z cb-8 run-end 37m reason:other: five units and four feature/refactoring reds shipped in integriq#5024; rest is by-ref or wide public APIs, too big for the time left lanes:app-integriq
 2026-12-22T06:51:49Z cb-3 start
 2026-12-22T06:52:18Z cb-3 end app-planninq short check, nothing to do
 - 2026-12-22T06:53:01Z cb-3 run-end 8m reason:other: planninq/versioniq done, main green on 13 of 15 other apps (opencatalogi capture jobs + portaliq issue-sync red, infra-type), remaining work is large refactors or needs a stack lanes:app-planninq,app-versioniq
