@@ -235,8 +235,9 @@ final class ObjectWriteKeep {
 	private function keepFields(array $stored, array $fields): array {
 		foreach ($this->fields() as $name) {
 			unset($fields[$name]);
-			// A readOnly field is derived by the store: leaving it out keeps it, re-sending it is refused.
-			if (array_key_exists($name, $stored) === true && $this->schema->isReadOnly(name: $name) === false) {
+			// A field named here is frozen at its stored value, readOnly ones included: left out of a replace
+			// write, a generated identifier would read as cleared and be refused.
+			if (array_key_exists($name, $stored) === true) {
 				$fields[$name] = $stored[$name];
 			}
 		}
