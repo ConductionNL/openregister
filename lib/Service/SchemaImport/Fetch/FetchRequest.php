@@ -72,8 +72,8 @@ final class FetchRequest {
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
 	 */
-	public function to(string $url, array $extra): self {
+	public function forUrl(string $url, array $extra): self {
 		return new self(record: ['url' => $url, 'headers' => $extra + $this->headers, 'maxBytes' => $this->maxBytes]);
-	}//end to()
+	}//end forUrl()
 
 }//end class

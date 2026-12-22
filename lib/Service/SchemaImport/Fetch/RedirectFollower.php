@@ -72,7 +72,7 @@ class RedirectFollower {
 	public function follow(SchemaProvider $provider, FetchRequest $request): FetchResponse {
 		$current = $request->url;
 		for ($hop = 0; $hop <= self::MAX_REDIRECTS; $hop++) {
-			$response = $this->transport->send($request->to(url: $current, extra: $this->credentials->forUrl(provider: $provider, url: $current)));
+			$response = $this->transport->send($request->forUrl(url: $current, extra: $this->credentials->forUrl(provider: $provider, url: $current)));
 			$next = $this->location(response: $response);
 			if ($next === '') {
 				return $response->at(url: $current);
