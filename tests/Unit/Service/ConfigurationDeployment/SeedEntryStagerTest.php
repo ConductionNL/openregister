@@ -39,7 +39,8 @@ final class SeedEntryStagerTest extends TestCase {
 		$drafts = $this->createMock(ConfigurationDraftService::class);
 		$drafts->method('draftValue')->willReturnCallback(
 			function ($target): ConfigurationDraft {
-				$this->drafted[] = $target->setUuid . ':' . $target->address->layer . ':' . (string) $target->address->layerRef . ':' . $target->address->configKey;
+				$address         = $target->address;
+				$this->drafted[] = $target->setUuid . ':' . $address->layer . ':' . (string) $address->layerRef . ':' . $address->configKey;
 				return new ConfigurationDraft();
 			}
 		);
@@ -75,7 +76,8 @@ final class SeedEntryStagerTest extends TestCase {
 			['layer' => ConfigurationLayer::REGISTER, 'layerRef' => ' zaken ', 'configKey' => ' k ', 'value' => 2]
 		);
 
-		$this->assertSame([SeedEntryStager::SEEDED, ['key' => 'k', 'layer' => ConfigurationLayer::REGISTER, 'layerRef' => 'zaken', 'value' => 2]], $outcome);
+		$seeded = ['key' => 'k', 'layer' => ConfigurationLayer::REGISTER, 'layerRef' => 'zaken', 'value' => 2];
+		$this->assertSame([SeedEntryStager::SEEDED, $seeded], $outcome);
 		$this->assertSame(['set-1:register:zaken:k'], $this->drafted);
 	}//end testAReferencedEntryIsDraftedTrimmed()
 
