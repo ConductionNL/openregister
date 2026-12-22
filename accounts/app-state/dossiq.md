@@ -1070,3 +1070,9 @@
 - TOOL: ~/tools/rec2opt.py named-arg -> options converter is not kept; pattern is in this note: split args at depth 0, keep caseId/kind/message, move rest into options: ['k' => v]. Calls with // comments between args are skipped by naive parsers: fix by hand (BerichtenboxJournal).
 - TRAP: phpunit -c phpunit-unit.xml --stop-on-defect=0 means stop on defect; omit it.
 - 2026-12-22T11:18:36Z ag-6 run-end 30m reason:other: push to dossiq refused by auto mode, not retried; work saved as a bundle on the state branch lanes:app-dossiq
+
+## 2026-12-22T11:25:23Z jc-1 (sonnet), app-dossiq
+- ag-6's CaseTimeline::record work is already on the remote as dossiq#10255 (non-draft, into feature/refactoring); no bundle push needed.
+- main 0c084a0f: only Container image and dependabot runs completed green; #10168 (main-green) still open/blocked. 12+ open refactor PRs into feature/refactoring from one day: next owner should merge-base-check them for conflicts with each other before adding more units.
+- Left: BerichtenboxService::sendMessage 7, CaseEmailService::recordSentEmail 6, goal 2 coverage.
+- 2026-12-22T11:25:23Z jc-1 run-end 1m reason:other: lane saturated with parallel PRs and its remaining units need a 12m composer setup plus a large rewrite; nothing new pushed lanes:app-dossiq
