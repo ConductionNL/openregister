@@ -1,0 +1,88 @@
+## ADDED Requirements
+
+### Requirement: A copied note keeps a link to its source (REQ-SYN-001)
+
+A note SHALL be able to carry a source link: the source `system`, its `externalId`, a `url`,
+the source's own `version` or last-modified time, and free `metadata`. The link SHALL be stored
+in the note's metadata under `sourceLink`, the `externalId` SHALL also stay under the top-level key
+`externalId`, and a note read through the note API SHALL show the link as `sourceLink`. The
+object-note step SHALL take the templates `sourceSystem`, `sourceUrl`, `sourceVersion` and the
+map `metadata` (each value a template).
+
+#### Scenario: A copied comment keeps its URL and version
+- **GIVEN** an object-note step with `externalId: "{{c.id}}"`, `sourceSystem: tracker`, `sourceUrl: "{{c.url}}"` and `sourceVersion: "{{c.updated}}"`
+- **WHEN** it writes the comment `c-1`
+- **THEN** the note's `sourceLink` holds `system: tracker`, `externalId: c-1`, the URL and the version
+- @e2e exclude flow engine node without UI of its own; covered by PHPUnit (ObjectNoteNodeTest, NoteSourceTest)
+
+### Requirement: An author without an account is written as an external actor (REQ-SYN-002)
+
+With `unknownAuthor: external`, an object-note step run by an administrator SHALL write a note
+whose `author` does not resolve to an enabled account with actor type `external`, the rendered
+`author` as actor id, and `authorName` (default: the actor id) as display name, stored in the
+note's metadata. An author that resolves to an enabled account SHALL stay a `users` note. The
+default `unknownAuthor: refuse` keeps refusing such an author. A note read through the API SHALL
+show an external actor's stored display name and `isExternal: true`. The note API SHALL never
+write an external actor.
+
+#### Scenario: An unknown author becomes an external actor
+- **GIVEN** an administrator run and a step with `author: "{{c.author.id}}"`, `authorName: "{{c.author.name}} (tracker)"` and `unknownAuthor: external`
+- **WHEN** the author id is not an account
+- **THEN** the note's actor is `external` / that id, and it reads with that display name and `isExternal: true`
+- @e2e exclude flow engine node without UI of its own; covered by PHPUnit (ObjectNoteNodeTest, NoteServiceTest)
+
+### Requirement: A copied note keeps the source's creation time (REQ-SYN-003)
+
+The object-note step SHALL take a `createdAt` template; a value that parses as a date SHALL be the
+note's creation time, so the timeline orders copied notes as the source did. An unparsable value
+SHALL fail the item.
+
+#### Scenario: The source's time is kept
+- **WHEN** a step writes a note with `createdAt: "2024-03-01T09:30:00+00:00"`
+- **THEN** the note's `createdAt` is that time
+- @e2e exclude flow engine node without UI of its own; covered by PHPUnit (NoteServiceTest)
+
+### Requirement: One failing note fails its item, not the run (REQ-SYN-004)
+
+The object-note step SHALL check dedupe before it resolves the author, so a note already present
+is `present` even when its author no longer resolves. An item whose note cannot be written SHALL
+leave the step with `_note: {outcome: failed, reason}` and the run SHALL go on, unless the step
+sets `failFast: true`. A refusal to touch the object stays a failure of the step.
+
+#### Scenario: A bad author fails only its item
+- **GIVEN** three items, the second with an author that is no account and `unknownAuthor: refuse`
+- **WHEN** the step runs
+- **THEN** the outcomes are `created`, `failed` with the reason, `created`
+- @e2e exclude flow engine node without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)
+
+### Requirement: A source visibility maps to a note visibility and audience (REQ-SYN-005)
+
+The object-note step SHALL take a `sourceVisibility` template and a `visibilityMap` from source
+visibility to a note visibility (`internal`, `public`) or to `{visibility, audienceGroups}`. A
+rendered source visibility found in the map SHALL decide the note's visibility and audience;
+otherwise the step's `visibility` applies with no audience. A map entry naming no note
+visibility SHALL be refused when the step is configured.
+
+#### Scenario: A restricted comment stays with its group
+- **GIVEN** `visibilityMap: {staff: internal, developers: {visibility: internal, audienceGroups: [dev]}}` and `visibility: public`
+- **WHEN** comments restricted to `staff`, to `developers` and not restricted are written
+- **THEN** the notes are internal, internal for group `dev`, and public
+- @e2e exclude flow engine node without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)
+
+### Requirement: A sync can adopt notes an earlier import wrote without a source id (REQ-SYN-006)
+
+With `adopt: true` or `adopt: only` (which needs `dedupe: externalId`), an object-note step SHALL
+look, for a comment whose source id the object does not carry yet, at the object's notes without
+a source id. Texts SHALL be compared with whitespace collapsed; a note of at least 1,000
+characters SHALL also match a comment that starts with its text. Exactly one match SHALL be
+linked to the comment's source (its `externalId` and source link written into its metadata, its
+text and author unchanged) with outcome `adopted`, and SHALL not be adopted again in that
+firing. Two or more matches SHALL be left alone with outcome `ambiguous`. A note already
+carrying the source id is `present`. Without a match, `adopt: true` writes the note and
+`adopt: only` writes nothing, with outcome `unmatched`.
+
+#### Scenario: Notes from an earlier import are linked, not copied again
+- **GIVEN** an object with un-linked notes "Two  words" and "Same", "Same"
+- **WHEN** an adopting step receives comments `c-1` "Two words" and `c-2` "Same"
+- **THEN** the first note is linked to `c-1` (`adopted`), and `c-2` is `ambiguous`; no note is written
+- @e2e exclude flow engine node without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)
