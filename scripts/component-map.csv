@@ -4655,11 +4655,13 @@ Service/ScheduledReportOwnerServices.php,,Service,,,,,Configuration
 Service/ScheduledReportStores.php,,Service,,,,,Configuration
 Service/SchemaApplicationMigratorInterface.php,,Service,,,,,Core
 Service/SchemaCascade.php,,Service,,,,,Compliance
+Service/SchemaCascadeRun.php,,Service,,,,,Compliance
 Service/SchemaDeletionStores.php,,Service,,,,,Compliance
 Service/SchemaMagicTables.php,,Service,,,,,Compliance
 Service/SchemaObjectTally.php,,Service,,,,,Core
 Service/SchemaProperty.php,,Service,,,,,Core
 Service/SchemaSplitRun.php,,Service,,,,,Configuration
+Service/SchemaTableEmptier.php,,Service,,,,,Compliance
 Service/SchemaTeardownGuard.php,,Service,,,,,Compliance
 Service/SchemaTeardownOverride.php,,Service,,,,,Kernel
 Service/SearchMeasurement.php,,Service,,,,,Kernel
