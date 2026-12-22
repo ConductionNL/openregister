@@ -495,8 +495,10 @@ class ObjectNoteNode implements
 		$actor = $this->people->user(context: $call->context, l10n: $this->l10n);
 		$step  = new ObjectNoteStep(call: $call, actor: $actor);
 
-		$step->posting = new ObjectNotePosting(notes: $this->writers->notes, mode: $mode);
-		$step->recorder = new ObjectNoteRecorder(timeline: $this->writers->timeline, mode: $mode);
+		$step->writing(
+			posting: new ObjectNotePosting(notes: $this->writers->notes, mode: $mode),
+			recorder: new ObjectNoteRecorder(timeline: $this->writers->timeline, mode: $mode)
+		);
 
 		return $this->rights->runAs($actor, fn (): array => $this->postAll(items: $call->items, step: $step));
 	}//end noteItems()
