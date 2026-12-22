@@ -490,3 +490,6 @@
 ## 2026-12-22T00:14:17Z cb-3 (sonnet) app-learniq
 - learniq#3558 (feature/fix-learniq-goldens-cb3-1222 -> feature/performance, non-draft): the 5 unit failures left after #3556 are fixed (lesson-note fake now IN-aware, two goldens re-recorded: only read filters changed). tests/Unit 9357 OK. phpcs reports a named-arguments error at TimetableControllerTest.php:1072, not from this change.
 2026-12-22T02:16:53Z cc-6 (sonnet) learniq check: no CONFLICTING PR (3558/3551/3547 clean into feature/performance), nothing buildable without a stack
+
+## 2026-12-22T05:07:23Z cb-5 (sonnet) app-learniq short check
+- No CONFLICTING non-draft PR (3558/3551/3547 into feature/performance, clean); main container-image runs green. Untested lib classes (EdciCredentialSource, LearningRecordWalk, TimetableFeedOwner, ...) are logic-free data holders, so no unit test is worth writing; remaining coverage is Playwright and needs a live stack, perf needs live measurement.
