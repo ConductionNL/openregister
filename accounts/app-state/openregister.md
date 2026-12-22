@@ -1687,3 +1687,8 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - TRAP: a `phpmd lib` scan with a custom one-rule ruleset ran 30+ minutes and its max=12 prints every class at 12: do not run it; use the real phpmd.xml on files.
 - TIP: composer-local finished in ~9 min here; phpunit -c phpunit-unit-local.xml --no-coverage <file> works per file.
 - 2026-12-22T09:18:00Z cc-2 run-end 32m reason:other: two classes split in one PR, remaining candidates need API reshaping, a lib-wide phpmd scan cost 15 minutes without a usable result lanes:app-openregister
+
+## 2026-12-22T09:42:37Z ag-1 (sonnet, app-openregister) or-phpmd-coupling-3
+- openregister#16678 (feature/fix-main-green-openregister-phpmd-coupling-3-20261222-ag1, non-draft, head pushed): DraftFinder CBO 19 -> clear, TPM 14 -> clear via traits DraftFinderLifecycle + DraftFinderLookup (createDraftVersion/excusals stay in the class: unit_ratchet treats a moved 3+ param interface method as new). phpmd 0, phpcs, psalm, unit_ratchet --new-units, ComponentDefinitionTest, 45 Draft/Form tests ok.
+- TRAP: a trait hides its methods' types from the class CBO (phpmd counts the trait once); moved methods with 3+ params or NLOC>15 still fail --new-units, so split them (helper methods) on the move. TIP: composer-local took ~16 min here.
+- 2026-12-22T09:42:37Z ag-1 run-end 45m reason:other: one class split in one PR after a 16m composer setup lanes:app-openregister
