@@ -149,3 +149,11 @@
 2026-12-22T19:19:57Z cb-7 start or-main-green-combine-1222
 2026-12-22T20:11:15Z cb-7 end or-main-green-combine-1222 #16764 READY queued, suite verified
 - 2026-12-22T20:11:15Z cb-7 run-end 53m reason:goal-done (lane finished; at ~50m of the run) lanes:or-main-green-combine-1222
+2026-12-22T20:18:48Z cb-7 start iafc-wp18-flow-screens
+2026-12-22T20:33:06Z cb-7 end iafc-wp18-flow-screens done: #16650 + #5019 READY queued
+2026-12-22T20:33:44Z cb-7 start or-phpmd-coupling-2
+2026-12-22T20:36:23Z cb-7 end or-phpmd-coupling-2 CouplingBetweenObjects: sweep only, 0 conflicting
+2026-12-22T20:36:23Z cb-7 start perf-dialogs-alias-1222
+2026-12-22T20:40:14Z cb-7 end perf-dialogs-alias-1222 1 of 17 apps (hermiq#2550), size not measured
+- 2026-12-22T20:40:14Z cb-7 run-end 21m reason:goal-done (three lanes worked, ~45m reached) lanes:iafc-wp18-flow-screens,or-phpmd-coupling-2,perf-dialogs-alias-1222
+2026-12-22T20:40:33Z cb-7 start perf-dialogs-alias-1222 (correction: previous run-end line was premature, run continues)

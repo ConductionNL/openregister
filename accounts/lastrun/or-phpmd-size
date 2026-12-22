@@ -1,1 +1,1 @@
-2026-12-22T19:41:58Z jc-7 conflicts cleared: #16491 + #16511 merged up with main, #16653 withdrawn (superseded); no new class this run
+2026-12-22T20:32:21Z jc-8 DeepLinkRegistryService TPM 12->10 (openregister#16769 READY non-draft); Schema TPM 12 next needs the settle protocol pairs folded (authorizationUnchecked/acceptCheckedAuthorization are interface methods)
