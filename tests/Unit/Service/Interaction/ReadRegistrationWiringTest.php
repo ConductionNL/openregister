@@ -46,6 +46,9 @@ use ReflectionClass;
 
 /**
  * @covers \OCA\OpenRegister\Service\ObjectService
+ * @uses \OCA\OpenRegister\Service\Object\GetObjectReadAudit
+ * @uses \OCA\OpenRegister\Service\Object\GetObjectSourceReads
+ * @uses \OCA\OpenRegister\Service\Object\GetObjectTableListing
  * @covers \OCA\OpenRegister\Service\Object\GetObject
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
