@@ -218,6 +218,15 @@ class ObjectNoteNode implements
 	 */
 	#[\Override]
 	public function configForm(): array {
+		return [...$this->targetFields(), ...$this->dedupeFields(), ...$this->syncFields()];
+	}//end configForm()
+
+	/**
+	 * The form fields for the object, the text and the visibility of the note.
+	 *
+	 * @return array<int, array<string, mixed>> The fields.
+	 */
+	private function targetFields(): array {
 		return [
 			$this->textField(
 				key: 'uuid',
@@ -234,6 +243,16 @@ class ObjectNoteNode implements
 				label: $this->l10n->t('Visibility'),
 				options: ['internal' => $this->l10n->t('Internal (default)'), 'public' => $this->l10n->t('Public')]
 			),
+		];
+	}//end targetFields()
+
+	/**
+	 * The form fields for the source id, the dedupe and the author.
+	 *
+	 * @return array<int, array<string, mixed>> The fields.
+	 */
+	private function dedupeFields(): array {
+		return [
 			$this->textField(
 				key: 'externalId',
 				label: $this->l10n->t('Source id'),
@@ -254,9 +273,8 @@ class ObjectNoteNode implements
 				help: $this->l10n->t('Optional. The account the note is filed under. Only a flow that runs as an administrator may set it. '
 					. 'Empty: the account the flow runs as.')
 			),
-			...$this->syncFields(),
 		];
-	}//end configForm()
+	}//end dedupeFields()
 
 	/**
 	 * The form fields for a note copied from another system.
