@@ -269,3 +269,23 @@ No merges by this lane (rule 3).
 - MERGED openregister #16718, #16690, #16723, #16664 and #16662 (in the train's order), and integriq #5045 (source-call retries transient errors).
 - **openregister #16707 is CONFLICTING after #16662 merged (it was built on #16662). Its lane (iafc-run-log-size): merge main into it, then the coordinator merges.**
 - iafc-or-hygiene D gap plan (jc-7, 2026-12-22T14:30:41Z, no code): a listener for 'brokeredcredential deleted through the generic objects API' touches 8+ places: Kernel contract in Contracts/Integrations, IntegrationsListenerBindings, IntegrationsListenerRegistrar (ObjectDeletedEvent), tests/Unit/Listener/fixtures/listener-order.json, the Integrations regex in tools/sig/deptrac/areas.yaml + sigrid.yaml + sigrid.components.yaml + tests/Unit/Architecture/fixtures/components.yaml. Detecting the schema needs a slug lookup (FlowTriggerSlugsInterface lives in Flow, another area): add a cheap Kernel slug port or compare against the schema id cached once. Scope comes from the object data ('scope'); credentialStore->delete is idempotent, so the controller path deleting twice is harmless. Owner-deletable today: the schema has no authorization block.
+
+## iafc-readonly-schema-guard (cb-7, 2026-12-22T14:47:27Z)
+- integriq #5052 (non-draft, ready): REQ-ROG-002. ReadOnlySource also reads readOnly/readOnlyAllow inside the always-stored configuration (top-level list wins, never added up); ReadOnlyImportGuard makes the configuration import and its preview refuse a read-only source when the stored source schema lacks the properties or cannot be read (fail closed); setup check SourceReadOnlySchemaCheck names the missing properties; new occ integriq:register:import [--force]; eboekhouden-shillinq source carries the switch in both places.
+- Local: lint, routes, phpcs lib, phpmd, psalm, phpstan clean; test:all 15,562 green. No inherited reds hit (SOAP tests skipped, drift test passed with INTEGRIQ_OPENREGISTER_PATH).
+- Engine finding (openregister): saving an object with properties its schema does not declare drops them silently; a security switch carried on such a property is lost without an error. Integriq now works around it for the guard; the generic fix (refuse or warn on undeclared properties in an import) belongs in openregister.
+- iafc-run-log-size (ag-7, 2026-12-22T14:48:39Z): openregister#16707 MERGED (task 8). Left: 7's proposal (decision), 6 (decided: retention).
+
+## iafc-import-keeps-states (cb-7, 2026-12-22T14:49:24Z, in progress)
+- openregister #16508: merged main in (clean), pushed; CI reruns. phpstan red there is the known inherited Db/Endpoint.php.
+- humaniq #1681 (draft): an import UPDATE keeps the stored process fields, no approvedBy/approvedAt/decision for the acting user (REQ-LVM-H02), tests added; not yet run locally. Still to do: the one-off repair (task 3).
+
+## Coordinator, 2026-12-22 about 16:00
+- MERGED integriq #5052 (read-only guard independent of a lagging schema) and openregister #16707 (final items sampled).
+- Local e-Boekhouden DRY RUN against the live administration: 24 GET calls, all 200, no write; source disabled again. The real run waits for shillinq-accounting-source-import (the shillinq side is not built) and iafc-eboekhouden-followups (login in the call log; logout in a dry run).
+- Local: sick-leave rule applied (CONDUCTION on CON-2272 and CON-1702 only; Ruben). Barry's exam leave request was soft-deleted and his time entry created.
+
+## Coordinator, 2026-12-22 about 16:30
+- MERGED openregister #16737 (object-read paged, the engine half of the chunked reconcile).
+- iafc-iq-sync-fixes is done, but items 34-37 were added after its last start, so they moved to the new lane iafc-leave-and-facade.
+- nextcloud-vue #3643 (release promotion) is green and needs a maintainer: that is Ruben.
