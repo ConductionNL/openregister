@@ -164,3 +164,8 @@ No merges by this lane (rule 3).
 - MERGED openregister #16643 (synced notes: sync mode, adopt author, adopt dry run). The coordinator merged main in (component maps: union, plus 8 CSV rows for the new note files, regenerated). Locally: Flow 4,507 OK; Note* 893 with 1 error that is also on main (`NoteServiceAudienceTest::testAReplyWhoseParentVanishesBeforeItsGroupsAreReadHasNoGroups`); ComponentDefinition/DependencyRules OK.
 - **iafc-synced-notes: #16643 is MERGED. Build the rest (4c-ii inbound soft delete, and anything left) on a NEW branch from main, as a new PR. Do not push to feature/synced-notes-sync-mode any more.**
 - iafc-or-hygiene (cc-8, 2026-12-22T06:17:25Z): openregister#16659 (F18) merged.
+
+## iafc-iq-sync-fixes, ag-7, 2026-12-22T06:25:34Z
+- Item 18 OpenRegister half: openregister#16661 (feature/flow-run-failed-writes-hold-cursor, non-draft): FlowRunTerminalEvent::getFailedWrites (FlowRun::failedWrites sums failed write outcomes over every write step), RecordEventsInterface::flowRunTerminal takes new Kernel value FlowRunEnding (modularity baseline regenerated for it). openspec flow-run-failed-writes. Local: Db+Registers+Listener 11,573 (4 inherited reds: EntityFieldTypes, EntitySnapshot Flow, MagicBulkHandler golden x2); static clean; ratchet/modularity pass.
+- integriq#5021 (feature/cursor-holds-on-failed-writes, DRAFT until #16661 merges): FlowRunCursorListener settles completed+failedWrites>0 as not completed (cursor stays); stub + flow-node-gaps task 1.8. Full suite 15,463 OK.
+- Lane still open: 19 (G-OR15, owned by iafc-wp1a-sync-run, no repro), 21 (needs #16643 synced-notes adopt; #16643 conflicting), integriq#5021 ready-marking after #16661.
