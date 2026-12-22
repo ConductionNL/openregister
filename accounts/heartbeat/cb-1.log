@@ -97,3 +97,4 @@
 2026-12-22T07:36:56Z cb-1 start
 2026-12-22T08:13:25Z cb-1 end app-dossiq green:main-green-unchanged scenarios:none perf:0 sig:5 units
 - 2026-12-22T08:13:25Z cb-1 run-end 36m reason:other: one app lane, five units pushed in dossiq#10236; stopped at ~36m, remaining units need larger interface ripples lanes:app-dossiq
+2026-12-22T08:37:18Z cb-1 start
