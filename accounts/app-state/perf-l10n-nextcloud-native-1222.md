@@ -14,3 +14,7 @@
 
 ## Open question for the builder
 - The `en` catalogue: English readers need no strings (keys are English); the merge step should skip identity entries for `en` like the apps' own en.js builds do.
+
+## Step 2 progress (ag-7, 2026-12-22T14:34:43Z)
+- nextcloud-vue#3647 (DRAFT, feature/perf-l10n-native-alias -> development): registerTranslations({ appId }) registers from _oc_l10n_registry_translations[appId] when it holds the marker `__nextcloud-vue-l10n__`; mountCnApp passes appId; no-arg call unchanged. scripts/library-l10n-entries.js: libraryEntries(lang) (translations, _s_::_p_ plurals, en without identity entries, marker) for an app's build-l10n-js.js to merge into l10n/<lang>.js only. Tests: tests/l10n/registerFromAppCatalogue.spec.js, tests/cli/libraryL10nEntries.test.js; jest tests/utils 4195 green; eslint clean.
+- Next: the unmigrated fallback via import() per language instead of the 37 static imports. Watch out: the many tests/l10n/*Dutch.spec.js rely on registerTranslations() being synchronous with nl registered; keep a sync path for tests (or have them await the returned promise). Then mark #3647 READY, release, and migrate apps (hook libraryEntries into each app's scripts/build-l10n-js.js, pass appId) to feature/performance, biggest bundles first, measured before/after.
