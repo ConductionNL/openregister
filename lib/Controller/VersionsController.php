@@ -32,6 +32,7 @@ use OCA\OpenRegister\Controller\Support\DraftTarget;
 use OCA\OpenRegister\Controller\Support\VersionsActions;
 use OCA\OpenRegister\Controller\Support\VersionsControllerServices;
 use OCA\OpenRegister\Controller\Support\VersionsObjectLookup;
+use OCA\OpenRegister\Controller\Support\VersionsPromotion;
 use OCA\OpenRegister\Controller\Support\VersionsTarget;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Controller;
@@ -50,11 +51,18 @@ use OCP\IRequest;
 class VersionsController extends Controller {
 
 	/**
-	 * The draft, promotion and preview actions.
+	 * The draft and preview actions.
 	 *
 	 * @var VersionsActions
 	 */
 	private readonly VersionsActions $actions;
+
+	/**
+	 * Promotion of a draft to the published object.
+	 *
+	 * @var VersionsPromotion
+	 */
+	private readonly VersionsPromotion $promotion;
 
 	/**
 	 * Constructor.
@@ -69,7 +77,8 @@ class VersionsController extends Controller {
 		private readonly VersionsControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->actions = new VersionsActions(request: $request, lookup: $lookup, services: $services);
+		$this->actions   = new VersionsActions(request: $request, services: $services);
+		$this->promotion = new VersionsPromotion(services: $services, lookup: $lookup);
 	}//end __construct()
 
 	/**
@@ -207,7 +216,7 @@ class VersionsController extends Controller {
 	private function promoteDraft(DraftTarget $found): JSONResponse {
 		$force = filter_var($this->request->getParam('force', false), FILTER_VALIDATE_BOOLEAN);
 
-		return $this->actions->promotion->promote(found: $found, force: $force);
+		return $this->promotion->promote(found: $found, force: $force);
 	}//end promoteDraft()
 
 	/**

@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -70,22 +71,33 @@ final class VersionsObjectLookup {
 	 * @return VersionsTarget|null
 	 */
 	public function target(array $route, string $caller): ?VersionsTarget {
-		$schemaEntity = null;
-		try {
-			$registerEntity = $this->registers->find(id: $route[0], _rbac: false, _multitenancy: false);
-			$schemaEntity   = $this->schemas->find(id: $route[1], _rbac: false, _multitenancy: false);
-			$object         = $this->objects->find(
-				id: $route[2],
-				options: new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false)
-			);
-		} catch (Throwable) {
-			$object = null;
-		}
-
-		if (($object instanceof ObjectEntity) === false || $schemaEntity === null) {
+		$found = $this->readable(route: $route);
+		if ($found === null) {
 			return null;
 		}
 
-		return new VersionsTarget(object: $object, schema: $schemaEntity, caller: $caller);
+		return new VersionsTarget(object: $found[0], schema: $found[1], caller: $caller);
 	}//end target()
+
+	/**
+	 * The object and schema a route names, or null when the object cannot be read.
+	 *
+	 * @param array{0: string, 1: string, 2: string} $route Register, schema and object id.
+	 *
+	 * @return array{0: ObjectEntity, 1: Schema}|null
+	 */
+	private function readable(array $route): ?array {
+		try {
+			$register = $this->registers->find(id: $route[0], _rbac: false, _multitenancy: false);
+			$schema   = $this->schemas->find(id: $route[1], _rbac: false, _multitenancy: false);
+			$object   = $this->objects->find(
+				id: $route[2],
+				options: new ObjectFindOptions(register: $register, schema: $schema, render: false, audit: false)
+			);
+		} catch (Throwable) {
+			return null;
+		}
+
+		return (($object instanceof ObjectEntity) === true) ? [$object, $schema] : null;
+	}//end readable()
 }//end class

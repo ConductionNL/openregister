@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCP\IRequest;
 
 /**
- * The draft, promotion and preview actions behind VersionsController, built from its services.
+ * The draft and preview actions behind VersionsController, built from its services.
  *
  * @spec openspec/changes/archive/2026-11-30-records-draft-versions
  */
@@ -38,13 +38,6 @@ final class VersionsActions {
 	public readonly VersionsDraftActions $drafts;
 
 	/**
-	 * Promotion of a draft to the published object.
-	 *
-	 * @var VersionsPromotion
-	 */
-	public readonly VersionsPromotion $promotion;
-
-	/**
 	 * Preview links for a draft.
 	 *
 	 * @var VersionsPreview
@@ -52,15 +45,13 @@ final class VersionsActions {
 	public readonly VersionsPreview $preview;
 
 	/**
-	 * Build the three actions.
+	 * Build the two actions.
 	 *
 	 * @param IRequest                   $request  The request the actions read their parameters from.
-	 * @param VersionsObjectLookup       $lookup   Finds the caller and the object a route names.
 	 * @param VersionsControllerServices $services Drafts, promotion and preview links.
 	 */
-	public function __construct(IRequest $request, VersionsObjectLookup $lookup, VersionsControllerServices $services) {
+	public function __construct(IRequest $request, VersionsControllerServices $services) {
 		$this->drafts    = new VersionsDraftActions(services: $services, request: $request);
-		$this->promotion = new VersionsPromotion(services: $services, lookup: $lookup);
 		$this->preview   = new VersionsPreview(services: $services, request: $request);
 	}//end __construct()
 }//end class
