@@ -512,6 +512,7 @@
   "lib/Kernel/Contracts/Core/ImageBurnerInterface.php",
   "lib/Kernel/Contracts/Core/JobRunRecordingInterface.php",
   "lib/Kernel/Contracts/Core/LifecycleStatesKeeperInterface.php",
+  "lib/Kernel/Contracts/Core/LifecycleStatesQueryInterface.php",
   "lib/Kernel/Contracts/Core/ListenerDeferralInterface.php",
   "lib/Kernel/Contracts/Core/MagicTableResaveInterface.php",
   "lib/Kernel/Contracts/Core/ManagedFoldersInterface.php",

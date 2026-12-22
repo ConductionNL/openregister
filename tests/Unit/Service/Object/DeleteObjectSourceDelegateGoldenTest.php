@@ -212,7 +212,9 @@ class DeleteObjectSourceDelegateGoldenTest extends TestCase {
 	 * @return bool
 	 */
 	private function delegate(DeleteObject $handler, Schema $schema, DeletionRequest $request): bool {
-		return (new ReflectionMethod(DeleteObject::class, 'delegateObjectSourceDelete'))->invoke($handler, $schema, $request);
+		$external = (new \ReflectionProperty(DeleteObject::class, 'externalDelete'))->getValue($handler);
+
+		return $external->delete($schema, $request);
 	}//end delegate()
 
 	/**

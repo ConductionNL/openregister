@@ -22,12 +22,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use Exception;
+use OCA\OpenRegister\Controller\Support\RelationTimeline;
 use OCA\OpenRegister\Controller\Support\RelationsCollaboration;
 use OCA\OpenRegister\Controller\Support\RelationsControllerServices;
 use OCA\OpenRegister\Controller\Support\RelationsObjectLookup;
 use OCA\OpenRegister\Controller\Support\RelationTypeLookup;
 use OCA\OpenRegister\Controller\Support\RelationsRecords;
-use OCA\OpenRegister\Controller\Support\RelationsTimeline;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Exception\NoVtodoCalendarException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
@@ -305,7 +305,7 @@ class RelationsController extends Controller {
 		$relations = $this->gatherRelations(objectUuid: $objectUuid, typesFilter: $this->typesFilter(params: $params));
 
 		if (($params['view'] ?? null) === 'timeline') {
-			return new JSONResponse((new RelationsTimeline())->build(relations: $relations));
+			return new JSONResponse(RelationTimeline::build(relations: $relations));
 		}
 
 		return new JSONResponse($relations);

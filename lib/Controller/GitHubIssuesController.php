@@ -34,10 +34,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use Exception;
+use OCA\OpenRegister\Controller\Support\GitHubFailureResponses;
 use OCA\OpenRegister\Controller\Support\GitHubIssueDraft;
 use OCA\OpenRegister\Controller\Support\GitHubIssueListing;
 use OCA\OpenRegister\Controller\Support\GitHubIssuesControllerServices;
-use OCA\OpenRegister\Controller\Support\GitHubProxyAnswers;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\GitHubClientInterface;
 use OCA\OpenRegister\Service\Configuration\GitHubGuardsInterface;
@@ -113,6 +113,13 @@ class GitHubIssuesController extends Controller {
 	private readonly GitHubIssuesControllerServices $services;
 
 	/**
+	 * Maps a GitHub failure to the response the client reads.
+	 *
+	 * @var GitHubFailureResponses
+	 */
+	private readonly GitHubFailureResponses $failures;
+
+	/**
 	 * GitHubIssuesController constructor.
 	 *
 	 * @param IRequest $request Current HTTP request
@@ -126,6 +133,7 @@ class GitHubIssuesController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
+		$this->failures = new GitHubFailureResponses(logger: $services->platform->session->logger);
 		$this->guards = $services->domain->guards;
 		$this->validator = $services->domain->validator;
 		$this->rateLimiter = $services->domain->rateLimiter;
@@ -248,7 +256,7 @@ class GitHubIssuesController extends Controller {
 				selection: $this->issueSelection(listing: $listing, labels: $labels)
 			);
 		} catch (Exception $e) {
-			return $this->mapHandlerException(exception: $e, isRead: true);
+			return $this->failures->map(exception: $e, isRead: true);
 		}
 
 		return $this->storedListing(cacheKey: $cacheKey, result: $result);
@@ -371,7 +379,7 @@ class GitHubIssuesController extends Controller {
 				text: new GitHubIssueText(title: $draft->title, body: $draft->body)
 			);
 		} catch (Exception $e) {
-			return $this->mapHandlerException(exception: $e, isRead: false);
+			return $this->failures->map(exception: $e, isRead: false);
 		}
 
 		$this->markSubmitted(uid: $uid);
@@ -508,87 +516,4 @@ class GitHubIssuesController extends Controller {
 
 		return $key;
 	}//end buildReadCacheKey()
-
-	/**
-	 * Map a handler-layer exception to the proxy's structured HTTP response.
-	 *
-	 * - `github_pat_not_configured` → 503 on POST, 200 + hint on GET (the GET path
-	 *   actually returns the hint from `listIssues` directly without throwing; this
-	 *   handles the POST submission path).
-	 * - GitHub 403 with `X-RateLimit-Remaining: 0` or 429 → 429 with `github_rate_limited`
-	 *   and ISO-8601 `reset_at` derived from `X-RateLimit-Reset`.
-	 * - Anything else → 502 with `github_unavailable`. Real error is logged server-side.
-	 *
-	 * @param Exception $exception Handler-layer exception
-	 * @param bool $isRead True on GET path (changes the PAT-missing mapping)
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-7
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-9
-	 */
-	private function mapHandlerException(Exception $exception, bool $isRead): JSONResponse {
-		if (is_a($exception, 'RuntimeException') === true && $exception->getMessage() === 'github_pat_not_configured') {
-			return (new GitHubProxyAnswers())->patNotConfigured(isRead: $isRead);
-		}
-
-		if (is_a($exception, 'GuzzleHttp\\Exception\\BadResponseException') === true) {
-			$rateLimitResponse = $this->mapGitHubRateLimit(exception: $exception);
-			if ($rateLimitResponse !== null) {
-				return $rateLimitResponse;
-			}
-		}
-
-		return $this->proxyError(exception: $exception);
-	}//end mapHandlerException()
-
-	/**
-	 * Log a GitHub failure that is neither a missing token nor a rate limit, and answer 502.
-	 *
-	 * @param Exception $exception The failure.
-	 *
-	 * @return JSONResponse The 502 response.
-	 */
-	private function proxyError(Exception $exception): JSONResponse {
-		$this->services->platform->session->logger->error(
-			message: '[GitHubIssuesController] GitHub proxy error',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'error_class' => $exception::class]
-		);
-
-		return new JSONResponse(['error' => 'github_unavailable'], Http::STATUS_BAD_GATEWAY);
-	}//end proxyError()
-
-	/**
-	 * Translate a GitHub-side rate-limit response into a structured 429 for the client. Returns
-	 * null when the upstream response is NOT a rate-limit signal so the caller can fall through
-	 * to the generic 502 path.
-	 *
-	 * @param Exception $exception Guzzle BadResponseException carrying GitHub's response (the
-	 *                             instanceof check is the caller's responsibility — we use
-	 *                             the looser Exception type here to avoid importing
-	 *                             BadResponseException directly and inflating coupling).
-	 *
-	 * @return JSONResponse|null 429 when rate-limit detected, null otherwise.
-	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-9
-	 */
-	private function mapGitHubRateLimit(Exception $exception): ?JSONResponse {
-		// Caller (mapHandlerException) has already confirmed via is_a() that this is a
-		// BadResponseException, so the dynamic getResponse() call is safe.
-		if (method_exists($exception, 'getResponse') === false) {
-			return null;
-		}
-
-		$response = $exception->getResponse();
-		if ($response === null) {
-			return null;
-		}
-
-		$remaining = $response->getHeaderLine('X-RateLimit-Remaining');
-		if ((new GitHubProxyAnswers())->isRateLimit(status: $response->getStatusCode(), remaining: $remaining) === false) {
-			return null;
-		}
-
-		return (new GitHubProxyAnswers())->rateLimited(reset: $response->getHeaderLine('X-RateLimit-Reset'));
-	}//end mapGitHubRateLimit()
 }//end class

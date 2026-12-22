@@ -69,22 +69,13 @@ use Psr\Log\LoggerInterface;
 	 *  requirement that says nothing about it.
  */
 class RenameDutchColumns implements IRepairStep {
+
 	/**
-	 * Slug prefix of the registers in scope.
+	 * Lists the register shard tables and their columns.
 	 *
-	 * OpenRegister owns FOURTEEN registers. The renamed properties live in two of
-	 * them — `ori` and `credential-broker` — verified per file rather than assumed
-	 * from the app name. A single `ori%` match would silently skip the other, and
-	 * its column would keep the Dutch name for ever while every read looked at the
-	 * English one.
-	 *
-	 * The BAG / BRP / KvK / DSO registers are deliberately absent: those mirror
-	 * NATIONAL BASE REGISTRIES, their field names ARE the published standard, and
-	 * all 91 of their properties are excluded from the rename entirely.
-	 *
-	 * @var array<int, string>
+	 * @var DutchColumnCatalogue
 	 */
-	private const REGISTER_SLUG_PREFIXES = ['ori', 'credential-broker'];
+	private readonly DutchColumnCatalogue $catalogue;
 
 	/**
 	 * Old snake_case column name => new snake_case column name.
@@ -111,13 +102,6 @@ class RenameDutchColumns implements IRepairStep {
 		'stemmen_tegen' => 'votes_against',
 		'stemmen_voor' => 'votes_for',
 	];
-
-	/**
-	 * Reads the shard tables and their columns from information_schema.
-	 *
-	 * @var DutchColumnCatalogue
-	 */
-	private readonly DutchColumnCatalogue $catalogue;
 
 	/**
 	 * Constructor.
@@ -159,7 +143,7 @@ class RenameDutchColumns implements IRepairStep {
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {
-		$tables = $this->shardTables();
+		$tables = $this->catalogue->shardTables();
 		if ($tables === []) {
 			$output->info('RenameDutchColumns: no openregister shard tables on this install; nothing to do.');
 			return;
@@ -321,104 +305,6 @@ class RenameDutchColumns implements IRepairStep {
 	}//end hasCollision()
 
 	/**
-	 * Resolve the shard tables of every register whose slug starts with the prefix.
-	 *
-	 * Table discovery goes through information_schema, NOT IDBConnection:
-	 * OCP\IDBConnection exposes neither getSchema() nor getPrefix(), and calling
-	 * either is a runtime fatal that `php -l` and phpcs both report as clean.
-	 * Matching anchors on the `openregister_table_` MARKER rather than a computed
-	 * prefix, because getTableName('') yields the literal `*PREFIX*` placeholder
-	 * which a raw information_schema string never resolves.
-	 *
-	 * @return array<int, string>
-	 */
-	private function shardTables(): array {
-		$ids = $this->registerIds();
-		if ($ids === []) {
-			return [];
-		}
-
-		$names = $this->catalogue->openRegisterTableNames();
-		if ($names === []) {
-			return [];
-		}
-
-		$markers = [];
-		foreach ($ids as $id) {
-			$markers[] = 'openregister_table_' . ((int)$id) . '_';
-		}
-
-		return self::matchingShards(names: $names, markers: $markers);
-	}
-
-	/**
-	 * The table names that are a numbered shard of one of the registers.
-	 *
-	 * @param array<int, string> $names   Table names.
-	 * @param array<int, string> $markers `openregister_table_<registerId>_` markers.
-	 *
-	 * @return array<int, string> The shard tables, each once, in listing order.
-	 *
-	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
-	 */
-	private static function matchingShards(array $names, array $markers): array {
-		$tables = [];
-		foreach ($names as $name) {
-			foreach ($markers as $marker) {
-				$offset = strpos($name, $marker);
-				if ($offset !== false && ctype_digit(substr($name, ($offset + strlen($marker)))) === true) {
-					$tables[] = $name;
-				}
-			}
-		}
-
-		return array_values(array_unique($tables));
-	}//end matchingShards()
-
-	/**
-	 * Ids of every register whose slug starts with the prefix.
-	 *
-	 * Split out of shardTables() only to keep that method under phpmd's
-	 * cyclomatic-complexity limit; the behaviour is unchanged.
-	 *
-	 * @return array<int, mixed>
-	 */
-	private function registerIds(): array {
-		try {
-			$ids = [];
-			foreach (self::REGISTER_SLUG_PREFIXES as $prefix) {
-				$ids = array_merge($ids, $this->registerIdsWithPrefix(prefix: $prefix));
-			}
-
-			return array_values(array_unique($ids));
-		} catch (Exception $e) {
-			$this->logger->warning(
-				'RenameDutchColumns: could not resolve the registers; skipping.',
-				['exception' => $e->getMessage()]
-			);
-			return [];
-		}
-	}
-
-	/**
-	 * The ids of the registers whose slug starts with a prefix.
-	 *
-	 * @param string $prefix The slug prefix.
-	 *
-	 * @return array<int, mixed> The ids.
-	 *
-	 * @throws Exception When the query fails.
-	 */
-	private function registerIdsWithPrefix(string $prefix): array {
-		$rows = $this->db->executeQuery(
-			'SELECT id FROM `*PREFIX*openregister_registers` WHERE slug LIKE ?',
-			[$prefix . '%']
-		)->fetchAll(\PDO::FETCH_COLUMN);
-
-		return (array)$rows;
-	}//end registerIdsWithPrefix()
-
-	/**
 	 * Execute one statement, logging and swallowing failure.
 	 *
 	 * @param string $sql The statement.
@@ -449,4 +335,5 @@ class RenameDutchColumns implements IRepairStep {
 	private function quote(string $identifier): string {
 		return $this->db->getDatabasePlatform()->quoteSingleIdentifier($identifier);
 	}//end quote()
+
 }//end class

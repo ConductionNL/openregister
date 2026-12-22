@@ -29,9 +29,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use DateTime;
 use OCA\OpenRegister\Controller\Support\RuleReplayRequest;
+use OCA\OpenRegister\Controller\Support\RuleRequestParams;
 use OCA\OpenRegister\Controller\Support\RulesControllerServices;
-use OCA\OpenRegister\Controller\Support\RulesRequestParams;
 use OCA\OpenRegister\Controller\Support\SchemaRule;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -136,11 +137,11 @@ class RulesController extends Controller {
 	private readonly IUserSession $userSession;
 
 	/**
-	 * Typed reads of the request parameters.
+	 * Reads typed values out of the request.
 	 *
-	 * @var RulesRequestParams
+	 * @var RuleRequestParams
 	 */
-	private readonly RulesRequestParams $params;
+	private readonly RuleRequestParams $params;
 
 	/**
 	 * Constructor.
@@ -163,7 +164,7 @@ class RulesController extends Controller {
 		$this->vocabulary = $services->domain->vocabulary;
 		$this->replays = $services->replay->replays;
 		$this->userSession = $services->platform->userSession;
-		$this->params = new RulesRequestParams(request: $request);
+		$this->params      = new RuleRequestParams(request: $request);
 
 	}//end __construct()
 
@@ -289,7 +290,7 @@ class RulesController extends Controller {
 	private function trial(SchemaRule $rule, ?array $override): array {
 		$register = $this->request->getParam('register');
 		$objectId = $this->request->getParam('objectId');
-		if ($this->params->isFilled(name: 'register') === true && $this->params->isFilled(name: 'objectId') === true) {
+		if ($this->params->isFilled(value: $register) === true && $this->params->isFilled(value: $objectId) === true) {
 			return $this->trials->tryObject(
 				request: new RuleTrialRequest(schema: $rule->schema, ruleId: $rule->ruleId, override: $override),
 				ref: new ObjectRef(register: $register, schema: (string)$rule->schema->getId(), id: $objectId)

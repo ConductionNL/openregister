@@ -698,6 +698,13 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	private FilePropertyOptionsValidator $fileOptions;
 
 	/**
+	 * The save-time rules for sourceLanguage and onDelete.
+	 *
+	 * @var PropertyDeleteAndLanguageRules
+	 */
+	private PropertyDeleteAndLanguageRules $deleteAndLanguage;
+
+	/**
 	 * Read the two allowlists off the published vocabulary.
 	 *
 	 * @return void
@@ -707,6 +714,7 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 		$this->validStringFormats = self::STRING_FORMATS;
 		$this->repeatingGroups = new RepeatingGroupDeclarationValidator();
 		$this->fileOptions = new FilePropertyOptionsValidator();
+		$this->deleteAndLanguage = new PropertyDeleteAndLanguageRules();
 	}//end __construct()
 
 	/**
@@ -905,8 +913,8 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	 */
 	private function assertModifiers(array $property, string $path): void {
 		$this->assertModifierShapes(property: $property, path: $path);
-		(new SourceLanguageDeclaration())->assert(property: $property, path: $path);
-		(new OnDeleteDeclaration())->assert(property: $property, path: $path);
+		$this->deleteAndLanguage->assertSourceLanguage(property: $property, path: $path);
+		$this->deleteAndLanguage->assertOnDelete(property: $property, path: $path);
 		$this->validateSearchProfile(property: $property, path: $path);
 	}//end assertModifiers()
 

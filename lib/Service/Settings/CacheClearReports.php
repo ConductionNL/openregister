@@ -1,10 +1,14 @@
 <?php
 
 /**
- * OpenRegister cache clear reports
+ * OpenRegister cache clear reports.
+ *
+ * Builds the result arrays the cache settings handler returns for a names-cache
+ * clear, a names-cache warm-up and a schema-cache clear, from the statistics
+ * either side of the operation.
  *
  * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Settings
@@ -15,61 +19,21 @@
  *
  * @version GIT: <git_id>
  *
- * @link https://www.OpenRegister.nl
+ * @link https://www.OpenRegister.app
+ *
+ * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-3
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Settings;
 
-use Exception;
-
 /**
- * The report a cache clear answers the settings page
- * with: what each cache held before and after, and what failed. Split out of
- * CacheSettingsHandler.
+ * The result arrays of the cache clear and warm-up operations.
  *
- * @spec openspec/specs/settings-management/spec.md
+ * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-3
  */
-final class CacheClearReports {
-	/**
-	 * The report of an object cache clear, from the statistics either side of it.
-	 *
-	 * @param array $beforeStats The object cache statistics before the clear.
-	 * @param array $afterStats  The object cache statistics after the clear.
-	 *
-	 * @return array{service: string, cleared: int, before: array, after: array, success: bool}
-	 */
-	public function objectClearReport(array $beforeStats, array $afterStats): array {
-		// CacheHandler::getStats() reports cache_size, query_cache_size and
-		// name_cache_size, and never an `entries` key. Reading `entries`
-		// produced two "Undefined array key" warnings per call and a cleared
-		// count of 0 - 0, so the admin action always reported clearing
-		// nothing. clearCache() empties all three in-memory caches, so all
-		// three are what it cleared.
-		return [
-			'service' => 'object',
-			'cleared' => ($this->countCacheEntries(stats: $beforeStats) - $this->countCacheEntries(stats: $afterStats)),
-			'before' => $beforeStats,
-			'after' => $afterStats,
-			'success' => true,
-		];
-	}//end objectClearReport()
-
-	/**
-	 * Total in-memory entries a CacheHandler stats payload reports.
-	 *
-	 * @param array $stats A {@see \OCA\OpenRegister\Service\Object\CacheHandler::getStats()} payload.
-	 *
-	 * @return int The object, query and name cache sizes added together.
-	 *
-	 * @spec exclude Arithmetic over a stats payload; the behaviour it feeds is covered by clearObjectCache().
-	 */
-	private function countCacheEntries(array $stats): int {
-		return ((int)($stats['cache_size'] ?? 0)
-			+ (int)($stats['query_cache_size'] ?? 0)
-			+ (int)($stats['name_cache_size'] ?? 0));
-	}//end countCacheEntries()
+class CacheClearReports {
 
 	/**
 	 * The result of a names-cache clear: how many names went, and the statistics either side.
@@ -108,6 +72,20 @@ final class CacheClearReports {
 	}//end nameHitStats()
 
 	/**
+	 * The names-cache size and warm-up count out of the object cache statistics.
+	 *
+	 * @param array<string, mixed> $stats The object cache statistics.
+	 *
+	 * @return array{name_cache_size: mixed, name_warmups: mixed}
+	 */
+	public function nameWarmupStats(array $stats): array {
+		return [
+			'name_cache_size' => $stats['name_cache_size'] ?? 0,
+			'name_warmups' => $stats['name_warmups'] ?? 0,
+		];
+	}//end nameWarmupStats()
+
+	/**
 	 * The report of a schema cache clear, from the statistics either side of it.
 	 *
 	 * @param array $beforeStats The schema cache statistics before the clear.
@@ -128,47 +106,4 @@ final class CacheClearReports {
 			'success' => true,
 		];
 	}//end schemaClearReport()
-
-	/**
-	 * The result of a cache clear that failed.
-	 *
-	 * @param string    $service The cache that was being cleared.
-	 * @param Exception $error   Why it failed.
-	 *
-	 * @return array{service: T, cleared: 0, success: false, error: string}
-	 *
-	 * @template T of string
-	 * @phpstan-param T $service
-	 */
-	public function clearFailed(string $service, Exception $error): array {
-		return [
-			'service' => $service,
-			'cleared' => 0,
-			'success' => false,
-			'error' => $error->getMessage(),
-		];
-	}//end clearFailed()
-
-	/**
-	 * The facet cache statistics in the shape the cache API has always returned.
-	 *
-	 * Facet results live only in the distributed facet caches, which keep no
-	 * count; the persistent facet table was never written, so its figures are
-	 * zero by construction.
-	 *
-	 * @return array{total_entries: int, by_type: array<string, int>, memory_cache_size: int,
-	 *     cache_table: string, query_time: string, timestamp: int}
-	 */
-	public function emptyFacetStatistics(): array {
-		$startTime = microtime(true);
-
-		return [
-			'total_entries' => 0,
-			'by_type' => [],
-			'memory_cache_size' => 0,
-			'cache_table' => 'openregister_schema_facet_cache',
-			'query_time' => (string) round((microtime(true) - $startTime) * 1000.0, 2) . 'ms',
-			'timestamp' => time(),
-		];
-	}//end emptyFacetStatistics()
 }//end class

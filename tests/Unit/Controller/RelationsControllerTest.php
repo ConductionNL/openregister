@@ -313,7 +313,7 @@ class RelationsControllerTest extends TestCase {
 
 	/**
 	 * Regression test for the naive `rtrim($type, 's')` singularisation in
-	 * RelationsTimeline::build(). The previous implementation worked by accident for the
+	 * buildTimeline(). The previous implementation worked by accident for the
 	 * current key set but silently mangled any future key whose singular form
 	 * ends in 's' (e.g. `news`, `address`). The new explicit map guarantees
 	 * the documented mapping notes→note, tasks→task, emails→email,

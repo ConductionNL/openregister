@@ -25,13 +25,9 @@ namespace OCA\OpenRegister\Service\Import;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\ConfigurationTransferInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectFileCarrierInterface;
 use OCP\IAppConfig;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Throwable;
 
 /**
@@ -56,31 +52,21 @@ class InstanceSetLoader {
 	private const APP = 'openregister';
 
 	/**
-	 * Reads an import result and an export into report rows.
-	 *
-	 * @var InstanceSetRows
-	 */
-	private readonly InstanceSetRows $rows;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ConfigurationTransferInterface $transfer       Imports one register export.
 	 * @param ConfigurationMapperInterface   $configurations Tracks each loaded register.
 	 * @param ObjectFileCarrierInterface     $files          Writes the objects' files.
 	 * @param IAppConfig                     $appConfig      The app configuration.
-	 * @param ObjectOperationsInterface|null $objects        Saves the objects the import leaves alone (no slug).
-	 * @param RegisterMapperInterface|null   $registers      Finds a loaded register the import result does not list.
+	 * @param InstanceSetUnlistedObjects|null $unlisted      Saves the objects the import leaves alone (no slug).
 	 */
 	public function __construct(
 		private readonly ConfigurationTransferInterface $transfer,
 		private readonly ConfigurationMapperInterface $configurations,
 		private readonly ObjectFileCarrierInterface $files,
 		private readonly IAppConfig $appConfig,
-		private readonly ?ObjectOperationsInterface $objects=null,
-		private readonly ?RegisterMapperInterface $registers=null,
+		private readonly ?InstanceSetUnlistedObjects $unlisted=null,
 	) {
-		$this->rows = new InstanceSetRows();
 	}//end __construct()
 
 	/**
@@ -172,11 +158,15 @@ class InstanceSetLoader {
 		}
 
 		$rows = [['kind' => 'register', 'item' => $name, 'status' => 'loaded']];
-		$rows = array_merge($rows, $this->rows->schemaRows(result: $result));
-		$saved = $this->saveUnlistedObjects(export: $export, result: $result, name: $name);
-		$rows  = array_merge($rows, $this->rows->objectRows(export: $export, written: $this->rows->written(result: $result, saved: $saved)));
+		$rows = array_merge($rows, self::schemaRows(result: $result));
+		$saved = [];
+		if ($this->unlisted !== null) {
+			$saved = $this->unlisted->save(export: $export, result: $result, name: $name, registerId: self::firstRegisterId(result: $result));
+		}
 
-		return array_merge($rows, $this->loadFiles(files: $files, registerId: $this->rows->firstRegisterId(result: $result)));
+		$rows  = array_merge($rows, self::objectRows(export: $export, result: $result, saved: $saved));
+
+		return array_merge($rows, $this->loadFiles(files: $files, registerId: self::firstRegisterId(result: $result)));
 	}//end loadRegister()
 
 	/**
@@ -203,76 +193,93 @@ class InstanceSetLoader {
 	}//end trackingConfiguration()
 
 	/**
-	 * Save the objects the configuration import does not write: those without a slug.
+	 * One row per schema the import wrote or refused.
 	 *
-	 * The configuration import writes only listed objects with an `@self.slug`
-	 * (seed data, matched by slug). An exported register's objects usually have
-	 * none, so they are saved here by their uuid through the normal save, which
-	 * also re-encrypts field-encrypted properties with this instance's key.
-	 * A failed save is reported on the object's row, not thrown.
-	 *
-	 * @param array<string, mixed> $export The register export.
 	 * @param array<string, mixed> $result The configuration import's result.
-	 * @param string               $name   The register's slug in the set.
 	 *
-	 * @return array<string, true|string> Per uuid, true when saved or the error.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
+	 * @return list<array<string, mixed>>
 	 */
-	private function saveUnlistedObjects(array $export, array $result, string $name): array {
-		$registerId = $this->rows->firstRegisterId(result: $result) ?? $this->registerIdOf(slug: $name);
-		if ($this->objects === null || $registerId === null) {
-			return [];
+	private static function schemaRows(array $result): array {
+		$rows = [];
+		foreach ((array)($result['schemas'] ?? []) as $schema) {
+			$rows[] = ['kind' => 'schema', 'item' => (string)$schema->getSlug(), 'status' => 'loaded'];
 		}
 
-		$saved = [];
-		foreach ($this->rows->unlistedObjects(export: $export, schemaIds: $this->rows->schemaIdsBySlug(result: $result)) as [$uuid, $object, $schemaId]) {
-			$target       = new ObjectFindTarget(register: $registerId, schema: $schemaId);
-			$saved[$uuid] = $this->saveUnlistedObject(object: $object, options: new ObjectSaveOptions(target: $target, uuid: $uuid));
+		foreach ((array)($result['failed']['schemas'] ?? []) as $failed) {
+			$rows[] = [
+				'kind'   => 'schema',
+				'item'   => (string)($failed['slug'] ?? $failed['key'] ?? ''),
+				'status' => 'failed',
+				'error'  => (string)($failed['error'] ?? ''),
+			];
 		}
 
-		return $saved;
-	}//end saveUnlistedObjects()
+		return $rows;
+	}//end schemaRows()
 
 	/**
-	 * Save one exported object through the normal save, without its export metadata.
+	 * One row per object in the export: loaded when the import or the loader wrote it, failed with its error, else skipped.
 	 *
-	 * @param array<string, mixed> $object  The exported object.
-	 * @param ObjectSaveOptions    $options Its register, schema and uuid.
+	 * @param array<string, mixed>       $export The register's configuration export.
+	 * @param array<string, mixed>       $result The configuration import's result.
+	 * @param array<string, true|string> $saved  The loader's own saves by uuid: true, or the error.
 	 *
-	 * @return true|string True when saved, else the error.
+	 * @return list<array<string, mixed>>
 	 */
-	private function saveUnlistedObject(array $object, ObjectSaveOptions $options): true|string {
-		$payload = $object;
-		unset($payload['@self'], $payload['id']);
-		try {
-			$this->objects?->saveObject(object: $payload, options: $options, _rbac: false, _multitenancy: false);
-			return true;
-		} catch (Throwable $error) {
-			return $error->getMessage();
+	private static function objectRows(array $export, array $result, array $saved=[]): array {
+		$written = $saved;
+		foreach ((array)($result['objects'] ?? []) as $object) {
+			$written[(string)$object->getUuid()] = true;
 		}
-	}//end saveUnlistedObject()
+
+		$rows = [];
+		foreach ((array)($export['components']['objects'] ?? []) as $object) {
+			$rows[] = self::objectRow(object: $object, written: $written);
+		}
+
+		return $rows;
+	}//end objectRows()
 
 	/**
-	 * The id of a register by slug, read without RBAC or tenancy; null when there is none.
+	 * The row of one exported object: failed without an id or with a save error, loaded when written, else skipped.
 	 *
-	 * An import that restores a register it already knew may not list it in its result.
+	 * @param mixed                      $object  The exported object.
+	 * @param array<string, true|string> $written Per uuid, true when written or the save error.
 	 *
-	 * @param string $slug The register's slug.
-	 *
-	 * @return int|null The id.
+	 * @return array<string, mixed> The row.
 	 */
-	private function registerIdOf(string $slug): ?int {
-		if ($this->registers === null) {
-			return null;
+	private static function objectRow(mixed $object, array $written): array {
+		$uuid = ExportedObjectUuid::of(object: $object);
+		if ($uuid === null) {
+			return ['kind' => 'object', 'item' => '', 'status' => 'failed', 'error' => 'The object carries no id.'];
 		}
 
-		try {
-			return (int)$this->registers->find(id: $slug, _rbac: false, _multitenancy: false)->getId();
-		} catch (Throwable $error) {
-			return null;
+		if (is_string($written[$uuid] ?? null) === true) {
+			return ['kind' => 'object', 'item' => $uuid, 'status' => 'failed', 'error' => $written[$uuid]];
 		}
-	}//end registerIdOf()
+
+		$status = 'skipped';
+		if (isset($written[$uuid]) === true) {
+			$status = 'loaded';
+		}
+
+		return ['kind' => 'object', 'item' => $uuid, 'status' => $status];
+	}//end objectRow()
+
+	/**
+	 * The id of the register the import wrote, when it wrote one.
+	 *
+	 * @param array<string, mixed> $result The configuration import's result.
+	 *
+	 * @return int|null
+	 */
+	private static function firstRegisterId(array $result): ?int {
+		foreach ((array)($result['registers'] ?? []) as $register) {
+			return (int)$register->getId();
+		}
+
+		return null;
+	}//end firstRegisterId()
 
 	/**
 	 * Write the files of the loaded objects.

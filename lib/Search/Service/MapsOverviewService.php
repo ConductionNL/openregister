@@ -51,6 +51,7 @@ namespace OCA\OpenRegister\Search\Service;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Search\Service\Geo\FeatureShape;
+use OCA\OpenRegister\Search\Service\Geo\MapMarkerGeometry;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -362,12 +363,12 @@ class MapsOverviewService {
 			return null;
 		}
 
-		$latLng = (new MapGeometryPoint())->latLng(geometry: ($feature['geometry'] ?? []));
+		$latLng = MapMarkerGeometry::representativeLatLng(geometry: ($feature['geometry'] ?? []));
 		if ($latLng === null) {
 			return null;
 		}
 
-		return $this->markerIdentity(row: $row, feature: $feature) + [
+		return MapMarkerGeometry::markerIdentity(row: $row, feature: $feature) + [
 			'lat' => $latLng['lat'],
 			'lng' => $latLng['lng'],
 			'register' => (string)$source->register,
@@ -375,85 +376,6 @@ class MapsOverviewService {
 			'geometry' => ($feature['geometry'] ?? null),
 		];
 	}//end pointFromRow()
-
-	/**
-	 * A marker's id and label: the row's id, else its `@self` id, else the feature's.
-	 *
-	 * @param array<string,mixed> $row     The rendered object row.
-	 * @param array<string,mixed> $feature The row's GeoJSON feature.
-	 *
-	 * @return array{id: ?string, label: string}
-	 */
-	private function markerIdentity(array $row, array $feature): array {
-		$self = ($row['@self'] ?? []);
-		$id = ($row['id'] ?? ($self['id'] ?? ($feature['id'] ?? null)));
-		$label = $this->deriveLabel(row: $row, id: $id);
-
-		$idString = null;
-		if ($id !== null) {
-			$idString = (string)$id;
-		}
-
-		return [
-			'id' => $idString,
-			'label' => $label,
-		];
-	}//end markerIdentity()
-
-	/**
-	 * Derive a human-readable marker label from a rendered object row.
-	 *
-	 * Prefers @self.name / @self.title, then a top-level name/title field,
-	 * finally falls back to the id. Never leaks anything the RBAC read path
-	 * did not already return.
-	 *
-	 * @param array<string,mixed> $row The rendered object row.
-	 * @param mixed $id The resolved id.
-	 *
-	 * @return string The marker label.
-	 */
-	private function deriveLabel(array $row, mixed $id): string {
-		$label = $this->firstFilledScalar(source: ($row['@self'] ?? []), keys: ['name', 'title'])
-			?? $this->firstFilledScalar(source: $row, keys: ['name', 'title', 'naam', 'titel']);
-		if ($label !== null) {
-			return $label;
-		}
-
-		if ($id !== null) {
-			return (string)$id;
-		}
-
-		return '';
-	}//end deriveLabel()
-
-	/**
-	 * The first of the given keys holding a non-empty scalar, as a string.
-	 *
-	 * @param array<string,mixed> $source The array to read.
-	 * @param string[] $keys Keys to try, in order.
-	 *
-	 * @return string|null The value, or null when no key holds one.
-	 */
-	private function firstFilledScalar(array $source, array $keys): ?string {
-		foreach ($keys as $key) {
-			if ($this->isFilledScalar(value: ($source[$key] ?? null)) === true) {
-				return (string)$source[$key];
-			}
-		}
-
-		return null;
-	}//end firstFilledScalar()
-
-	/**
-	 * Whether a value is a scalar that does not stringify to ''.
-	 *
-	 * @param mixed $value The value (null when the key is absent).
-	 *
-	 * @return bool
-	 */
-	private function isFilledScalar(mixed $value): bool {
-		return $value !== null && is_scalar($value) === true && (string)$value !== '';
-	}//end isFilledScalar()
 
 	/**
 	 * Whether the current user is an admin (RBAC bypass).

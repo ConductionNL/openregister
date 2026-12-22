@@ -31,7 +31,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Mcp\Controller\Support\JsonRpcCall;
 use OCA\OpenRegister\Mcp\Controller\Support\JsonRpcError;
-use OCA\OpenRegister\Mcp\Controller\Support\JsonRpcEnvelope;
+use OCA\OpenRegister\Mcp\Controller\Support\McpInitializeHandler;
 use OCA\OpenRegister\Mcp\Controller\Support\McpServerControllerServices;
 use OCA\OpenRegister\Service\Mcp\McpAgentScope;
 use OCA\OpenRegister\Service\Mcp\McpSessionCaller;
@@ -59,6 +59,20 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 class McpServerController extends Controller {
+
+	/**
+	 * JSON-RPC error: Parse error
+	 *
+	 * @var int
+	 */
+	private const ERR_PARSE = -32700;
+
+	/**
+	 * JSON-RPC error: Invalid request
+	 *
+	 * @var int
+	 */
+	private const ERR_INVALID_REQUEST = -32600;
 
 	/**
 	 * JSON-RPC error: Method not found
@@ -138,6 +152,13 @@ class McpServerController extends Controller {
 	private readonly McpAgentScope $agentScope;
 
 	/**
+	 * Answers `initialize`: checks the declared agent, opens the session and binds the agent to it.
+	 *
+	 * @var McpInitializeHandler
+	 */
+	private readonly McpInitializeHandler $initializer;
+
+	/**
 	 * Where an OAuth 2.1 client gets a token (#4374); null in callers that predate it
 	 *
 	 * @var McpProtectedResource|null
@@ -162,6 +183,7 @@ class McpServerController extends Controller {
 		$this->userSession = $services->platform->userSession;
 		$this->agentScope = $services->domain->agentScope;
 		$this->protectedResource = $services->platform->protectedResource;
+		$this->initializer = new McpInitializeHandler(request: $request, services: $services);
 	}//end __construct()
 
 	/**
@@ -191,13 +213,32 @@ class McpServerController extends Controller {
 			return $this->unauthorized(request: $request);
 		}
 
-		$envelopeError = (new JsonRpcEnvelope())->error(request: $request);
+		$envelopeError = $this->envelopeError(request: $request);
 		if ($envelopeError !== null) {
 			return $envelopeError;
 		}
 
 		return $this->route(request: $request, userId: $userId);
 	}//end handle()
+
+	/**
+	 * The JSON-RPC error for a body that did not parse or is not a JSON-RPC 2.0 request, if any
+	 *
+	 * @param mixed $request The decoded request body, or null when it did not parse
+	 *
+	 * @return JSONResponse|null The error to answer with, or null when the envelope is valid
+	 */
+	private function envelopeError(mixed $request): ?JSONResponse {
+		if ($request === null) {
+			return (new JsonRpcError(code: self::ERR_PARSE, message: 'Parse error: invalid JSON'))->responseFor(id: null);
+		}
+
+		if (($request['jsonrpc'] ?? null) !== '2.0' || isset($request['method']) === false) {
+			return (new JsonRpcError(code: self::ERR_INVALID_REQUEST, message: 'Invalid JSON-RPC 2.0 request'))->responseFor(id: $request['id'] ?? null);
+		}
+
+		return null;
+	}//end envelopeError()
 
 	/**
 	 * Route a valid envelope: a notification, an initialize, or a call inside a session
@@ -216,7 +257,7 @@ class McpServerController extends Controller {
 		}
 
 		if ($request['method'] === 'initialize') {
-			return $this->handleInitialize(call: new JsonRpcCall(request: $request, userId: $userId));
+			return $this->initializer->handle(call: new JsonRpcCall(request: $request, userId: $userId));
 		}
 
 		return $this->dispatchInSession(request: $request, userId: $userId);
@@ -359,91 +400,6 @@ class McpServerController extends Controller {
 		$response->setStatus(Http::STATUS_ACCEPTED);
 		return $response;
 	}//end handleNotification()
-
-	/**
-	 * Handle MCP initialize request
-	 *
-	 * An agent the client declares is checked BEFORE a session exists, so a
-	 * refused agent never yields a session with the user's full rights.
-	 *
-	 * @param JsonRpcCall $call The initialize call
-	 *
-	 * @return JSONResponse JSON-RPC response with session ID header
-	 */
-	private function handleInitialize(JsonRpcCall $call): JSONResponse {
-		$agentUuid = $this->declaredAgent(params: $call->params);
-		if ($agentUuid !== null) {
-			$refusal = $this->agentRefusal(call: $call, agentUuid: $agentUuid);
-			if ($refusal !== null) {
-				return $refusal;
-			}
-		}
-
-		return $this->initializeSession(call: $call, agentUuid: $agentUuid);
-	}//end handleInitialize()
-
-	/**
-	 * The agent a client declares: the `agent` initialize parameter or, for
-	 * clients that can only add headers, `X-OpenRegister-Agent`
-	 *
-	 * @param array $params Initialize parameters
-	 *
-	 * @return mixed The declared agent, not yet validated, or null when none is declared
-	 */
-	private function declaredAgent(array $params): mixed {
-		$agentUuid = $params['agent'] ?? null;
-		if ($agentUuid === null && $this->request->getHeader('X-OpenRegister-Agent') !== '') {
-			$agentUuid = $this->request->getHeader('X-OpenRegister-Agent');
-		}
-
-		return $agentUuid;
-	}//end declaredAgent()
-
-	/**
-	 * The JSON-RPC error for a declared agent that is no uuid or that the caller may not use, if any
-	 *
-	 * @param JsonRpcCall $call      The initialize call
-	 * @param mixed       $agentUuid The declared agent
-	 *
-	 * @return JSONResponse|null The error to answer with, or null when the agent is usable
-	 */
-	private function agentRefusal(JsonRpcCall $call, mixed $agentUuid): ?JSONResponse {
-		try {
-			if (is_string($agentUuid) === false || $agentUuid === '') {
-				throw new InvalidArgumentException(message: 'The agent parameter must be an agent uuid');
-			}
-
-			$this->agentScope->assertUsable(agentUuid: $agentUuid, userId: $call->userId);
-		} catch (InvalidArgumentException $e) {
-			return (new JsonRpcError(code: self::ERR_INVALID_PARAMS, message: $e->getMessage()))->responseFor(id: $call->id);
-		}
-
-		return null;
-	}//end agentRefusal()
-
-	/**
-	 * Open the MCP session and bind the declared agent to it
-	 *
-	 * @param JsonRpcCall $call      The initialize call
-	 * @param mixed       $agentUuid The declared agent, already found usable, or null
-	 *
-	 * @return JSONResponse JSON-RPC response with session ID header
-	 */
-	private function initializeSession(JsonRpcCall $call, mixed $agentUuid): JSONResponse {
-		try {
-			$result   = $this->protocolService->initialize(params: $call->params, userId: $call->userId);
-			$response = $this->jsonRpcSuccess(id: $call->id, result: $result['result']);
-			$response->addHeader('Mcp-Session-Id', $result['sessionId']);
-			if (is_string($agentUuid) === true) {
-				$this->agentScope->bind(sessionId: $result['sessionId'], agentUuid: $agentUuid);
-			}
-
-			return $response;
-		} catch (\Exception $e) {
-			$this->logger->error(message: '[MCP] Initialize failed', context: ['error' => $e->getMessage()]);
-			return (new JsonRpcError(code: self::ERR_INTERNAL, message: 'Initialize failed: ' . $e->getMessage()))->responseFor(id: $call->id);
-		}//end try
-	}//end initializeSession()
 
 	/**
 	 * Dispatch a JSON-RPC method to the appropriate handler

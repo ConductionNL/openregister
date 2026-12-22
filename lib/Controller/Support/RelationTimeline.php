@@ -1,7 +1,7 @@
 <?php
 
 /**
- * OpenRegister relations timeline
+ * OpenRegister relation timeline
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -23,14 +23,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 /**
- * Flattens an object's grouped relations into one timeline, newest first.
+ * Flattens grouped relations into one timeline, newest first.
  *
  * @spec openspec/changes/retrofit-2026-05-24-data-integrity-relations/tasks.md#task-3
  */
-final class RelationsTimeline {
+final class RelationTimeline {
+
 	/**
-	 * Map of relation group keys (as returned by the relations aggregation) to
-	 * the singular per-item type label used in timeline view.
+	 * Map of relation group keys (as returned by gatherRelations) to the
+	 * singular per-item type label used in timeline view.
 	 *
 	 * Replaces a naive `rtrim($type, 's')` singularisation that silently
 	 * mangled any type whose singular form happens to end in 's' (e.g. an
@@ -57,7 +58,7 @@ final class RelationsTimeline {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-data-integrity-relations/tasks.md#task-3
 	 */
-	public function build(array $relations): array {
+	public static function build(array $relations): array {
 		$timeline = [];
 
 		foreach ($relations as $type => $data) {

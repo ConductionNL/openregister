@@ -252,6 +252,7 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 				'schema' => ['select', true, '/apps/openregister/api/v1/schemas'],
 				'fanOut' => ['boolean', false, null],
 				'limit' => ['number', false, null],
+				'paged' => ['boolean', false, null],
 				'output' => ['text', false, null],
 			]],
 			'link object names a target or a handoff, neither required alone' => [$nodes . 'LinkObjectNode', [

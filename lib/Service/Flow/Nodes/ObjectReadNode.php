@@ -64,6 +64,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -187,7 +188,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 */
 	#[\Override]
 	public function configKeys(): array {
-		return ['register', 'schema', 'filters', 'fanOut', 'limit', 'output'];
+		return ['register', 'schema', 'filters', 'fanOut', 'limit', 'paged', 'output'];
 	}//end configKeys()
 
 	/**
@@ -209,6 +210,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 			$this->schemaField(),
 			$this->fanOutField(),
 			$this->limitField(),
+			$this->pagedField(),
 			$this->outputField(),
 		];
 	}//end configForm()
@@ -280,6 +282,25 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	}//end limitField()
 
 	/**
+	 * The form field that makes the read one page of a repeat step.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/flow-object-read-pages/specs/flow-engine/spec.md
+	 */
+	private function pagedField(): array {
+		return [
+			'key' => 'paged',
+			'label' => $this->presentation->l10n->t('Read one page per pass'),
+			'type' => 'boolean',
+			'help' => $this->presentation->l10n->t(
+				'Inside a repeat step: pass 0 reads the first "limit" objects, pass 1 the next ones, and so on, '
+					. 'so a run over every object holds one page at a time. An empty page ends the repeat.'
+			),
+		];
+	}//end pagedField()
+
+	/**
 	 * The form field naming the item key a non-fan-out list lands under.
 	 *
 	 * @return array<string, mixed>
@@ -312,11 +333,30 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 			throw new UnexpectedValueException($this->presentation->l10n->t('An object-read step needs a schema.'));
 		}
 
+		$this->assertOptionShapes(config: $config);
+
+	}//end validateConfig()
+
+	/**
+	 * Refuse filters that are not an object and a `paged` flag that is not a boolean.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When an option has the wrong shape.
+	 *
+	 * @spec openspec/changes/flow-object-read-pages/specs/flow-engine/spec.md
+	 */
+	private function assertOptionShapes(array $config): void {
 		if (array_key_exists('filters', $config) === true && is_array($config['filters']) === false) {
 			throw new UnexpectedValueException($this->presentation->l10n->t('An object-read step\'s filters must be an object.'));
 		}
 
-	}//end validateConfig()
+		if (array_key_exists('paged', $config) === true && is_bool($config['paged']) === false) {
+			throw new UnexpectedValueException($this->presentation->l10n->t('"paged" is true or false.'));
+		}
+	}//end assertOptionShapes()
 
 	/**
 	 * Read once per item, putting the results on each.
@@ -450,9 +490,33 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 			register: $run->register,
 			schema: $run->schema,
 			filters: $this->renderFilters(config: $run->step->config, json: $json),
-			limit: $this->limitFrom(config: $run->step->config)
+			page: new ListQuery(
+				limit: $this->limitFrom(config: $run->step->config),
+				offset: $this->pageOffset(config: $run->step->config, json: $json)
+			)
 		);
 	}//end queryFor()
+
+	/**
+	 * Where a paged read starts: the repeat pass it is on times the page size.
+	 *
+	 * A read that is not paged, or that runs outside a repeat step, starts at 0.
+	 *
+	 * @param array $config The step configuration.
+	 * @param array $json   The item the read runs for; a repeat step puts `iteration.index` on it.
+	 *
+	 * @return int The offset of the first object to read.
+	 *
+	 * @spec openspec/changes/flow-object-read-pages/specs/flow-engine/spec.md
+	 */
+	private function pageOffset(array $config, array $json): int {
+		$pass = ($json['iteration']['index'] ?? 0);
+		if (($config['paged'] ?? false) !== true || is_int($pass) === false) {
+			return 0;
+		}
+
+		return max(0, $pass) * $this->limitFrom(config: $config);
+	}//end pageOffset()
 
 	/**
 	 * The item key a non-fan-out read lands under: `output`, or the default.
@@ -593,7 +657,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 		return $this->sources->objects
 			->setRegister($query->register)
 			->setSchema($query->schema)
-			->findAll(config: ['filters' => $query->filters, 'limit' => $query->limit]);
+			->findAll(config: ['filters' => $query->filters, 'limit' => $query->page->limit, 'offset' => $query->page->offset]);
 	}//end findAll()
 
 	/**

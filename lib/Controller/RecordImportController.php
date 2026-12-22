@@ -27,9 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\RecordImportControllerServices;
-use OCA\OpenRegister\Controller\Support\RecordImportDecisions;
+use OCA\OpenRegister\Controller\Support\RecordImportInput;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Import\RecordImport\ConfirmedMapping;
@@ -55,11 +54,11 @@ use OCP\IRequest;
 class RecordImportController extends Controller {
 
 	/**
-	 * The user's decisions on the import, read from the request.
+	 * Reads the upload and the user's decisions out of the request.
 	 *
-	 * @var RecordImportDecisions
+	 * @var RecordImportInput
 	 */
-	private readonly RecordImportDecisions $choices;
+	private readonly RecordImportInput $readInput;
 
 	/**
 	 * Constructor.
@@ -76,7 +75,7 @@ class RecordImportController extends Controller {
 		private readonly RecordImportControllerServices $services,
 	) {
 		parent::__construct(appName: $appName, request: $request);
-		$this->choices = new RecordImportDecisions(request: $request);
+		$this->readInput = new RecordImportInput(request: $request, services: $services);
 	}//end __construct()
 
 	/**
@@ -145,7 +144,7 @@ class RecordImportController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function import(string $register, string $schema): JSONResponse {
-		return $this->run(register: $register, schema: $schema, dryRun: false);
+		return $this->run(input: $this->importInput(register: $register, schema: $schema), dryRun: false);
 	}//end import()
 
 	/**
@@ -167,7 +166,7 @@ class RecordImportController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function dryRun(string $register, string $schema): JSONResponse {
-		return $this->run(register: $register, schema: $schema, dryRun: true);
+		return $this->run(input: $this->importInput(register: $register, schema: $schema), dryRun: true);
 	}//end dryRun()
 
 	/**
@@ -187,7 +186,7 @@ class RecordImportController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function progress(string $token): JSONResponse {
-		$key = $this->services->outcome->progress->key(userId: $this->userId(), token: $token);
+		$key = $this->services->outcome->progress->key(userId: $this->readInput->userId(), token: $token);
 		if ($key === null) {
 			return self::error(message: 'The progress token must be 8 to 64 letters, digits, dashes or underscores.', status: Http::STATUS_BAD_REQUEST);
 		}
@@ -203,9 +202,8 @@ class RecordImportController extends Controller {
 	/**
 	 * Import, or dry-run, an uploaded file with the confirmed mapping.
 	 *
-	 * @param string $register The register id, uuid or slug.
-	 * @param string $schema   The schema id, uuid or slug.
-	 * @param bool   $dryRun   Whether nothing is written.
+	 * @param array|JSONResponse $input  The target, file and decisions from importInput(), or its error.
+	 * @param bool               $dryRun Whether nothing is written.
 	 *
 	 * @return JSONResponse The report, or the error.
 	 *
@@ -213,8 +211,7 @@ class RecordImportController extends Controller {
 	 *
 	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
-	private function run(string $register, string $schema, bool $dryRun): JSONResponse {
-		$input = $this->importInput(register: $register, schema: $schema);
+	private function run(array|JSONResponse $input, bool $dryRun): JSONResponse {
 		if ($input instanceof JSONResponse) {
 			return $input;
 		}
@@ -244,7 +241,7 @@ class RecordImportController extends Controller {
 			register: $input['target']['register'],
 			schema: $input['target']['schema'],
 			mapping: $mapping,
-			progressKey: $this->progressKey()
+			progressKey: $this->readInput->progressKey()
 		);
 	}//end importRequest()
 
@@ -262,7 +259,7 @@ class RecordImportController extends Controller {
 			return $input;
 		}
 
-		$input['decisions'] = $this->choices->decisions();
+		$input['decisions'] = $this->readInput->decisions();
 		if ($input['decisions'] === null) {
 			return self::error(message: '"decisions" must be an object of column => property (or null to ignore).', status: Http::STATUS_BAD_REQUEST);
 		}
@@ -284,7 +281,7 @@ class RecordImportController extends Controller {
 			return $target;
 		}
 
-		$file = $this->uploadedFile();
+		$file = $this->readInput->uploadedFile();
 		if ($file instanceof JSONResponse) {
 			return $file;
 		}
@@ -306,7 +303,7 @@ class RecordImportController extends Controller {
 				columns: $columns,
 				properties: self::propertyNames(schema: $input['target']['schema']),
 				decisions: $input['decisions'],
-				identifier: $this->choices->identifier()
+				identifier: $this->readInput->identifier()
 			);
 		} catch (UnconfirmedMappingException $undecided) {
 			return self::unconfirmed(undecided: $undecided);
@@ -382,64 +379,6 @@ class RecordImportController extends Controller {
 			return self::error(message: 'Register or schema not found.', status: Http::STATUS_NOT_FOUND);
 		}
 	}//end target()
-
-	/**
-	 * The uploaded record file's temporary path and format, or a 400.
-	 *
-	 * @return array{path: string, format: string}|JSONResponse
-	 */
-	private function uploadedFile(): array|JSONResponse {
-		$file = $this->request->getUploadedFile(key: 'file');
-		if (self::isUsableUpload(file: $file) === false) {
-			return self::error(message: 'Upload the record file as "file".', status: Http::STATUS_BAD_REQUEST);
-		}
-
-		try {
-			$format = $this->services->reading->reader->formatOf(fileName: (string)($file['name'] ?? ''));
-		} catch (InvalidArgumentException $notARecordFile) {
-			return self::error(message: $notARecordFile->getMessage(), status: Http::STATUS_BAD_REQUEST);
-		}
-
-		return ['path' => $file['tmp_name'], 'format' => $format];
-	}//end uploadedFile()
-
-	/**
-	 * Whether an uploaded-file entry arrived without error and has a temporary path.
-	 *
-	 * @param mixed $file The entry from the request.
-	 *
-	 * @return bool True when it can be read.
-	 */
-	private static function isUsableUpload(mixed $file): bool {
-		return is_array($file) === true
-			&& ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK
-			&& is_string($file['tmp_name'] ?? null) === true
-			&& $file['tmp_name'] !== '';
-	}//end isUsableUpload()
-
-	/**
-	 * The progress key of this import, or null when the request asked for no (valid) progress token.
-	 *
-	 * @return string|null
-	 */
-	private function progressKey(): ?string {
-		$token = $this->request->getParam(key: 'progress');
-		if (is_string($token) === false) {
-			return null;
-		}
-
-		return $this->services->outcome->progress->key(userId: $this->userId(), token: $token);
-	}//end progressKey()
-
-	/**
-	 * The signed-in user's id, or an empty string when there is none.
-	 *
-	 * @return string
-	 */
-	private function userId(): string {
-		return (string)$this->services->userSession->getUser()?->getUID();
-	}//end userId()
-
 	/**
 	 * The schema's property names.
 	 *

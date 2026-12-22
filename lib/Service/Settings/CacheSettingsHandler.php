@@ -168,7 +168,7 @@ class CacheSettingsHandler {
 	private int $objectStatsCacheTimestamp = 0;
 
 	/**
-	 * Shapes the report of a cache clear.
+	 * The result arrays of the clear and warm-up operations.
 	 *
 	 * @var CacheClearReports
 	 */
@@ -544,11 +544,50 @@ class CacheSettingsHandler {
 			$objectCacheService->clearCache();
 			$afterStats = $objectCacheService->getStats();
 
-			return $this->reports->objectClearReport(beforeStats: $beforeStats, afterStats: $afterStats);
+			return $this->objectClearReport(beforeStats: $beforeStats, afterStats: $afterStats);
 		} catch (Exception $e) {
-			return $this->reports->clearFailed(service: 'object', error: $e);
+			return $this->clearFailed(service: 'object', error: $e);
 		}//end try
 	}//end clearObjectCache()
+
+	/**
+	 * The report of an object cache clear, from the statistics either side of it.
+	 *
+	 * @param array $beforeStats The object cache statistics before the clear.
+	 * @param array $afterStats  The object cache statistics after the clear.
+	 *
+	 * @return array{service: string, cleared: int, before: array, after: array, success: bool}
+	 */
+	private function objectClearReport(array $beforeStats, array $afterStats): array {
+		// CacheHandler::getStats() reports cache_size, query_cache_size and
+		// name_cache_size, and never an `entries` key. Reading `entries`
+		// produced two "Undefined array key" warnings per call and a cleared
+		// count of 0 - 0, so the admin action always reported clearing
+		// nothing. clearCache() empties all three in-memory caches, so all
+		// three are what it cleared.
+		return [
+			'service' => 'object',
+			'cleared' => ($this->countCacheEntries(stats: $beforeStats) - $this->countCacheEntries(stats: $afterStats)),
+			'before' => $beforeStats,
+			'after' => $afterStats,
+			'success' => true,
+		];
+	}//end objectClearReport()
+
+	/**
+	 * Total in-memory entries a CacheHandler stats payload reports.
+	 *
+	 * @param array $stats A {@see \OCA\OpenRegister\Service\Object\CacheHandler::getStats()} payload.
+	 *
+	 * @return int The object, query and name cache sizes added together.
+	 *
+	 * @spec exclude Arithmetic over a stats payload; the behaviour it feeds is covered by clearObjectCache().
+	 */
+	private function countCacheEntries(array $stats): int {
+		return ((int)($stats['cache_size'] ?? 0)
+			+ (int)($stats['query_cache_size'] ?? 0)
+			+ (int)($stats['name_cache_size'] ?? 0));
+	}//end countCacheEntries()
 
 	/**
 	 * Clear object names cache specifically
@@ -571,7 +610,7 @@ class CacheSettingsHandler {
 
 			return $this->reports->namesCleared(before: $beforeStats, after: $objectCacheService->getStats());
 		} catch (Exception $e) {
-			return $this->reports->clearFailed(service: 'names', error: $e);
+			return $this->clearFailed(service: 'names', error: $e);
 		}//end try
 	}//end clearNamesCache()
 
@@ -586,7 +625,7 @@ class CacheSettingsHandler {
 		try {
 			$startTime = microtime(true);
 
-			return self::warmedUp(cache: $this->objectCacheHandler(), startTime: $startTime);
+			return $this->warmedUp(cache: $this->objectCacheHandler(), startTime: $startTime);
 		} catch (Exception $e) {
 			return [
 				'success' => false,
@@ -604,7 +643,7 @@ class CacheSettingsHandler {
 	 *
 	 * @return array<string, mixed> The result.
 	 */
-	private static function warmedUp(ObjectCacheMaintenanceInterface $cache, float $startTime): array {
+	private function warmedUp(ObjectCacheMaintenanceInterface $cache, float $startTime): array {
 		$beforeStats = $cache->getStats();
 
 		$loadedCount = $cache->warmupNameCache();
@@ -615,24 +654,10 @@ class CacheSettingsHandler {
 			'success' => true,
 			'loaded_names' => $loadedCount,
 			'execution_time' => (string) $executionTime . 'ms',
-			'before' => self::nameWarmupStats(stats: $beforeStats),
-			'after' => self::nameWarmupStats(stats: $cache->getStats()),
+			'before' => $this->reports->nameWarmupStats(stats: $beforeStats),
+			'after' => $this->reports->nameWarmupStats(stats: $cache->getStats()),
 		];
 	}//end warmedUp()
-
-	/**
-	 * The names-cache size and warm-up count out of the object cache statistics.
-	 *
-	 * @param array<string, mixed> $stats The object cache statistics.
-	 *
-	 * @return array{name_cache_size: mixed, name_warmups: mixed}
-	 */
-	private static function nameWarmupStats(array $stats): array {
-		return [
-			'name_cache_size' => $stats['name_cache_size'] ?? 0,
-			'name_warmups' => $stats['name_warmups'] ?? 0,
-		];
-	}//end nameWarmupStats()
 
 	/**
 	 * Clear schema cache service
@@ -652,7 +677,7 @@ class CacheSettingsHandler {
 
 			return $this->reports->schemaClearReport(beforeStats: $beforeStats, afterStats: $afterStats);
 		} catch (Exception $e) {
-			return $this->reports->clearFailed(service: 'schema', error: $e);
+			return $this->clearFailed(service: 'schema', error: $e);
 		}//end try
 	}//end clearSchemaCache()
 
@@ -666,17 +691,40 @@ class CacheSettingsHandler {
 	 * @SuppressWarnings (PHPMD.UnusedFormalParameter)
 	 */
 	private function clearFacetCache(?string $_userId = null): array {
-		$before = $this->reports->emptyFacetStatistics();
+		$before = $this->emptyFacetStatistics();
 		$this->schemaCaches->facetResults->clearAll();
 
 		return [
 			'service' => 'facet',
 			'cleared' => 0,
 			'before' => $before,
-			'after' => $this->reports->emptyFacetStatistics(),
+			'after' => $this->emptyFacetStatistics(),
 			'success' => true,
 		];
 	}//end clearFacetCache()
+
+	/**
+	 * The facet cache statistics in the shape the cache API has always returned.
+	 *
+	 * Facet results live only in the distributed facet caches, which keep no
+	 * count; the persistent facet table was never written, so its figures are
+	 * zero by construction.
+	 *
+	 * @return array{total_entries: int, by_type: array<string, int>, memory_cache_size: int,
+	 *     cache_table: string, query_time: string, timestamp: int}
+	 */
+	private function emptyFacetStatistics(): array {
+		$startTime = microtime(true);
+
+		return [
+			'total_entries' => 0,
+			'by_type' => [],
+			'memory_cache_size' => 0,
+			'cache_table' => 'openregister_schema_facet_cache',
+			'query_time' => (string) round((microtime(true) - $startTime) * 1000.0, 2) . 'ms',
+			'timestamp' => time(),
+		];
+	}//end emptyFacetStatistics()
 
 	/**
 	 * Clear distributed cache
@@ -701,7 +749,7 @@ class CacheSettingsHandler {
 				'success' => true,
 			];
 		} catch (Exception $e) {
-			return $this->reports->clearFailed(service: 'distributed', error: $e);
+			return $this->clearFailed(service: 'distributed', error: $e);
 		}
 	}//end clearDistributedCache()
 
@@ -729,4 +777,23 @@ class CacheSettingsHandler {
 		return $objectCacheService;
 	}//end objectCacheHandler()
 
+	/**
+	 * The result of a cache clear that failed.
+	 *
+	 * @param string    $service The cache that was being cleared.
+	 * @param Exception $error   Why it failed.
+	 *
+	 * @return array{service: T, cleared: 0, success: false, error: string}
+	 *
+	 * @template T of string
+	 * @phpstan-param T $service
+	 */
+	private function clearFailed(string $service, Exception $error): array {
+		return [
+			'service' => $service,
+			'cleared' => 0,
+			'success' => false,
+			'error' => $error->getMessage(),
+		];
+	}//end clearFailed()
 }//end class

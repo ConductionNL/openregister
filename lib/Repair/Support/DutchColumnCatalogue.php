@@ -1,11 +1,7 @@
 <?php
 
 /**
- * DutchColumnCatalogue
- *
- * Reads the instance's own information_schema for the Dutch-to-English
- * column migration: the openregister shard tables and a table's columns.
- * A read that fails is logged and answers an empty list.
+ * OpenRegister Dutch column catalogue
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -17,31 +13,49 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git-id>
+ * @version GIT: <git_id>
  *
- * @link https://conduction.nl
+ * @link https://www.OpenRegister.nl
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair\Support;
 
+use Exception;
 use OCP\DB\IPreparedStatement;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 
 /**
- * The information_schema reads of RenameDutchColumns.
- *
- * @spec exclude No canonical spec covers the Dutch-to-English vocabulary migration.
+ * Lists the register shard tables and the columns of a table, read from the database catalogue.
  */
 final class DutchColumnCatalogue {
+
+	/**
+	 * Slug prefix of the registers in scope.
+	 *
+	 * OpenRegister owns FOURTEEN registers. The renamed properties live in two of
+	 * them — `ori` and `credential-broker` — verified per file rather than assumed
+	 * from the app name. A single `ori%` match would silently skip the other, and
+	 * its column would keep the Dutch name for ever while every read looked at the
+	 * English one.
+	 *
+	 * The BAG / BRP / KvK / DSO registers are deliberately absent: those mirror
+	 * NATIONAL BASE REGISTRIES, their field names ARE the published standard, and
+	 * all 91 of their properties are excluded from the rename entirely.
+	 *
+	 * @var array<int, string>
+	 */
+	private const REGISTER_SLUG_PREFIXES = ['ori', 'credential-broker'];
 
 	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection   $db     Database connection.
 	 * @param LoggerInterface $logger Logger.
+	 *
+	 * @return void
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
@@ -50,13 +64,109 @@ final class DutchColumnCatalogue {
 	}//end __construct()
 
 	/**
+	 * Resolve the shard tables of every register whose slug starts with the prefix.
+	 *
+	 * Table discovery goes through information_schema, NOT IDBConnection:
+	 * OCP\IDBConnection exposes neither getSchema() nor getPrefix(), and calling
+	 * either is a runtime fatal that `php -l` and phpcs both report as clean.
+	 * Matching anchors on the `openregister_table_` MARKER rather than a computed
+	 * prefix, because getTableName('') yields the literal `*PREFIX*` placeholder
+	 * which a raw information_schema string never resolves.
+	 *
+	 * @return array<int, string>
+	 */
+	public function shardTables(): array {
+		$ids = $this->registerIds();
+		if ($ids === []) {
+			return [];
+		}
+
+		$names = $this->openRegisterTableNames();
+		if ($names === []) {
+			return [];
+		}
+
+		$markers = [];
+		foreach ($ids as $id) {
+			$markers[] = 'openregister_table_' . ((int)$id) . '_';
+		}
+
+		return self::matchingShards(names: $names, markers: $markers);
+	}
+
+	/**
+	 * The table names that are a numbered shard of one of the registers.
+	 *
+	 * @param array<int, string> $names   Table names.
+	 * @param array<int, string> $markers `openregister_table_<registerId>_` markers.
+	 *
+	 * @return array<int, string> The shard tables, each once, in listing order.
+	 *
+	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
+	 */
+	private static function matchingShards(array $names, array $markers): array {
+		$tables = [];
+		foreach ($names as $name) {
+			foreach ($markers as $marker) {
+				$offset = strpos($name, $marker);
+				if ($offset !== false && ctype_digit(substr($name, ($offset + strlen($marker)))) === true) {
+					$tables[] = $name;
+				}
+			}
+		}
+
+		return array_values(array_unique($tables));
+	}//end matchingShards()
+
+	/**
+	 * Ids of every register whose slug starts with the prefix.
+	 *
+	 * Split out of shardTables() only to keep that method under phpmd's
+	 * cyclomatic-complexity limit; the behaviour is unchanged.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function registerIds(): array {
+		try {
+			$ids = [];
+			foreach (self::REGISTER_SLUG_PREFIXES as $prefix) {
+				$ids = array_merge($ids, $this->registerIdsWithPrefix(prefix: $prefix));
+			}
+
+			return array_values(array_unique($ids));
+		} catch (Exception $e) {
+			$this->logger->warning(
+				'RenameDutchColumns: could not resolve the registers; skipping.',
+				['exception' => $e->getMessage()]
+			);
+			return [];
+		}
+	}
+
+	/**
+	 * The ids of the registers whose slug starts with a prefix.
+	 *
+	 * @param string $prefix The slug prefix.
+	 *
+	 * @return array<int, mixed> The ids.
+	 *
+	 * @throws Exception When the query fails.
+	 */
+	private function registerIdsWithPrefix(string $prefix): array {
+		$rows = $this->db->executeQuery(
+			'SELECT id FROM `*PREFIX*openregister_registers` WHERE slug LIKE ?',
+			[$prefix . '%']
+		)->fetchAll(\PDO::FETCH_COLUMN);
+
+		return (array)$rows;
+	}//end registerIdsWithPrefix()
+
+	/**
 	 * Every table name containing the openregister shard marker.
 	 *
 	 * @return array<int, string>
-	 *
-	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary migration.
 	 */
-	public function openRegisterTableNames(): array {
+	private function openRegisterTableNames(): array {
 		try {
 			$stmt = $this->executed(
 				sql: 'SELECT table_name FROM information_schema.tables WHERE table_name LIKE :pattern AND table_schema = ' . $this->currentSchemaFunction(),
@@ -70,8 +180,8 @@ final class DutchColumnCatalogue {
 			return [];
 		}
 
-		return $this->namesIn(stmt: $stmt, column: 'table_name');
-	}//end openRegisterTableNames()
+		return self::namesIn(stmt: $stmt, column: 'table_name');
+	}//end shardTables()
 
 	/**
 	 * List the column names of a table.
@@ -79,8 +189,6 @@ final class DutchColumnCatalogue {
 	 * @param string $table Table name.
 	 *
 	 * @return array<int, string>
-	 *
-	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary migration.
 	 */
 	public function columnsOf(string $table): array {
 		try {
@@ -96,7 +204,7 @@ final class DutchColumnCatalogue {
 			return [];
 		}
 
-		return $this->namesIn(stmt: $stmt, column: 'column_name');
+		return self::namesIn(stmt: $stmt, column: 'column_name');
 	}//end columnsOf()
 
 	/**
@@ -128,7 +236,7 @@ final class DutchColumnCatalogue {
 	 *
 	 * @return array<int, string> The names.
 	 */
-	private function namesIn(IPreparedStatement $stmt, string $column): array {
+	private static function namesIn(IPreparedStatement $stmt, string $column): array {
 		$names = [];
 		while (($row = $stmt->fetch(\PDO::FETCH_ASSOC)) !== false) {
 			$name = (string)($row[$column] ?? '');
