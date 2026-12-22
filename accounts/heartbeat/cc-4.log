@@ -113,3 +113,5 @@
 2026-12-22T12:16:13Z cc-4 end or-phpmd-coupling-2 CBO 12 classes -> openregister#16703
 - 2026-12-22T12:16:13Z cc-4 run-end 15m reason:context-full lanes:or-phpmd-coupling-2
 2026-12-22T13:01:45Z cc-4 start
+2026-12-22T14:00:19Z cc-4 start
+2026-12-22T14:00:51Z cc-4 end perf-dossiq no lever, released
