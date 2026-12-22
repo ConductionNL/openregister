@@ -3230,6 +3230,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/HierarchyLevel[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/HierarchyTableReader[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/HoldersRun[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/IdentifierMatchReveal[.]php$'

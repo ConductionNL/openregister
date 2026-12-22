@@ -54,6 +54,7 @@ use Stringable;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  * @uses \OCA\OpenRegister\Service\Rbac\ChildrenRead
+ * @uses \OCA\OpenRegister\Service\Rbac\HierarchyTableReader
  * @uses \OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander
  * @uses \OCA\OpenRegister\Service\Rbac\HierarchyLevel
  * @uses   \OCA\OpenRegister\Db\Register
@@ -63,6 +64,7 @@ use Stringable;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  * @uses   \OCA\OpenRegister\Service\Rbac\ChildrenRead
+ * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyTableReader
  * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander
  * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyLevel
  * @uses   \OCA\OpenRegister\Db\CatalogueScope
