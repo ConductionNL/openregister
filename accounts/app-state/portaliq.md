@@ -676,3 +676,7 @@
 - TRAP: `COMPOSER=composer-local.json composer install --prefer-source` took 9 min in this sandbox; start it in the background first. Report: `python3 /home/user/.github/hydra-gates/scripts/lib/check_e2e_coverage.py /root/portaliq --mode report`.
 - Next: portal-contribution-contract (49, mostly board/visual), portaliq-cms theme/colour scenarios (check tests/*.spec.mjs), portal-intake-form 17.
 - 2026-12-22T21:0xZ ag-5 (sonnet) app-portaliq: open non-draft CONFLICTING PRs: #4829 (real conflict: main replaced the stackiq 'Volgende stap' collection block with an nlOwnMaintenance widget in mijn-conduction.json and added notesFoundBy in ContributionPage.vue; plus l10n source en/nl.json) needs a decision whether the nextStep card is still wanted; #4845-4847 are promotions (coordinator), #4756 already WITHDRAWN. Also dirty: opencatalogi#3166, planninq#1528, stackiq#2941/#2944 (not looked at). No code pushed.
+
+## 2026-12-22T21:59:14Z jc-5 (sonnet), app-portaliq goal 4
+- portaliq#4945 (feature/sig-portaliq-jc5-1222 -> feature/refactoring, non-draft): PortalSessionService::mintSession 43 -> under 40 (storeSession), DeskSessionController::start 45 -> under 40 (landingPath). 85 service + 10 controller tests green, phpcs/phpmd clean, two mutants killed, one test added (scope args of the stored session row).
+- Left (lizard NLOC>40): NextcloudAccountProvisioner::provision 45 (8 params), PortalObjectWriter::updateObject 43 (counts the multi-line signature; body is already short, needs params cut not a split).
