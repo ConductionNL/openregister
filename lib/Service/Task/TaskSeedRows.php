@@ -68,7 +68,7 @@ class TaskSeedRows {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
 	 */
 	public function complete(Task $task, array $row): void {
-		$moment = self::moment(value: ($row['completedAt'] ?? null));
+		$moment = $this->moment(value: ($row['completedAt'] ?? null));
 		if ($task->getIsTerminal() !== true || $moment === null) {
 			return;
 		}
@@ -98,7 +98,7 @@ class TaskSeedRows {
 		$entry->setActor($actor);
 		$entry->setPerformerType($task->getPerformerType());
 		$entry->setAuthorized(true);
-		$entry->setCreated((self::moment(value: $claimedAt) ?? new DateTime()));
+		$entry->setCreated(($this->moment(value: $claimedAt) ?? new DateTime()));
 		$this->audit->insert($entry);
 	}//end recordClaim()
 
@@ -224,7 +224,7 @@ class TaskSeedRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
 	 */
-	public static function moment(mixed $value): ?DateTime {
+	public function moment(mixed $value): ?DateTime {
 		if ($value instanceof DateTimeInterface) {
 			return DateTime::createFromInterface($value);
 		}

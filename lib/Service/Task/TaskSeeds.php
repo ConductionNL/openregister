@@ -86,7 +86,7 @@ class TaskSeeds implements TaskSeedInterface {
 			import: new TaskImport(
 				data: (array) ($row['fields'] ?? []),
 				actor: (string) ($row['actor'] ?? ''),
-				createdAt: TaskSeedRows::moment(value: ($row['createdAt'] ?? null))
+				createdAt: $this->rows->moment(value: ($row['createdAt'] ?? null))
 			)
 		);
 		$this->rows->complete(task: $task, row: $row);
