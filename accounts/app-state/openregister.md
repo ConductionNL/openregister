@@ -1706,3 +1706,8 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - Still free CBO (not in open PRs): FacetHandler 18, BreakGlassService done, SchemaDerivedToolProvider 23 (+TMM 49), ExampleSetStore 24 (+TMM 41).
 - 2026-12-22T09:46:56Z ag-1 run-end 27m reason:other: two classes split in two PRs (#16678, #16679); stopping on context size, 45m not reached lanes:app-openregister
 - 2026-12-22T09:46:40Z cb-2 run-end 12m reason:other: openregister has 100+ PRs in flight, none conflicting, main CI cancelled by merge churn and composer setup 10-20m with collision risk; versioniq DONE; remaining lanes leased/done/waiting or sonnet-ineligible lanes:app-openregister,app-versioniq
+
+## 2026-12-22T09:51:17Z cc-2 (sonnet, app-openregister) or-phpmd-coupling-3
+- openregister#16681 (feature/fix-main-green-openregister-phpmd-coupling-3-20261222-cc2b, non-draft): FacetHandler CBO 18 -> clear via Service/Object/FacetSchemaScope (private getSchemasForQuery delegates; reflection test intact). phpmd 0, unit_ratchet --new-units ok, 15 Facet* test files + FacetSchemaScopeTest green, component-map row + generated sigrid files.
+- TIP: no composer needed: phpmd 2.15 phar + phpunit-10 phar + scratch bootstrap (NC35 3rdparty autoload + PSR-4 map for OCA\OpenRegister, OCP, NCU, OC) + curl quality-config/phpmd.xml from ConductionNL/.github into vendor/conduction/hydra-gates/quality-config/. Setup about 3 min. Tests needing opis/json-schema or symfony/yaml error locally (env, not code).
+- NOT feasible quickly: ExampleSetStore (CBO 24 + TMM 41, 1016 lines, multi-class split), SchemaDerivedToolProvider 23.
