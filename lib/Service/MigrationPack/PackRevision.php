@@ -22,9 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\MigrationPack;
 
-use OCA\OpenRegister\Db\MigrationPack;
-use OCA\OpenRegister\Exception\PackChangedException;
-
 /**
  * The replacement definition of a pack and, optionally, the `updatedAt` the
  * editor read it at, so a save made in between refuses the revision.
@@ -44,25 +41,4 @@ final class PackRevision {
 		public readonly ?int $expectedUpdatedAt = null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Refuse the revision when the pack was saved at another time than the caller read.
-	 *
-	 * @param MigrationPack $pack The stored pack (found by the id the caller asked for).
-	 *
-	 * @return void
-	 *
-	 * @throws PackChangedException When the pack was saved at another time than `$expectedUpdatedAt`.
-	 *
-	 * @spec openspec/specs/migration-mapping-packs/spec.md#the-system-must-validate-migration-pack-definitions-structurally-before-storing-them
-	 */
-	public function assertUnchangedSince(MigrationPack $pack): void {
-		if ($this->expectedUpdatedAt !== null
-			&& $pack->getUpdatedAt()?->getTimestamp() !== $this->expectedUpdatedAt
-		) {
-			throw new PackChangedException(
-				message: 'Migration pack ' . $pack->getId() . ' was saved after ' . date(DATE_ATOM, $this->expectedUpdatedAt)
-			);
-		}
-	}//end assertUnchangedSince()
 }//end class
