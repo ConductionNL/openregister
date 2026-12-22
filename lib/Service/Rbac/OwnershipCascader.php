@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
-use Closure;
 use OCA\OpenRegister\Db\ObjectEntity;
 use Throwable;
 
@@ -58,14 +57,12 @@ final class OwnershipCascader {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param OwnershipChildReader $children Reads the child candidates.
-	 * @param OwnershipLog         $log      Where a child that could not be carried is noted.
-	 * @param Closure              $transfer Moves one record: fn(OwnedRecord, OwnershipHandover): array.
+	 * @param OwnershipChildReader  $children Reads the child candidates.
+	 * @param OwnershipTransferLink $link     The log, and the way back to one transfer.
 	 */
 	public function __construct(
 		private readonly OwnershipChildReader $children,
-		private readonly OwnershipLog $log,
-		private readonly Closure $transfer,
+		private readonly OwnershipTransferLink $link,
 	) {
 	}//end __construct()
 
@@ -137,12 +134,12 @@ final class OwnershipCascader {
 	 */
 	private function carryToChild(ObjectEntity $child, OwnershipCascade $cascade): ?array {
 		try {
-			return ($this->transfer)(
+			return ($this->link->transfer)(
 				$this->children->recordOf(child: $child, depth: $cascade->childDepth()),
 				$cascade->handover
 			);
 		} catch (Throwable $e) {
-			$this->log->logger->warning(
+			$this->link->log->logger->warning(
 				message: '[ObjectOwnershipService] Could not carry a handover to a child record',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $child->getUuid(), 'error' => $e->getMessage()]
 			);

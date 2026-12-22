@@ -33,12 +33,10 @@ final class OwnershipPreviousOwnerNotice {
 	 * Bundle the collaborators.
 	 *
 	 * @param OwnershipHandoverNotifier $notifier Sends the notification.
-	 * @param OwnershipSources          $sources  The principal directory.
 	 * @param OwnershipCaller           $caller   The acting user.
 	 */
 	public function __construct(
 		private readonly OwnershipHandoverNotifier $notifier,
-		private readonly OwnershipSources $sources,
 		private readonly OwnershipCaller $caller,
 	) {
 	}//end __construct()
@@ -94,7 +92,7 @@ final class OwnershipPreviousOwnerNotice {
 			return false;
 		}
 
-		return $this->sources->directory->userManager->userExists($previousOwner);
+		return $this->caller->userExists(uid: $previousOwner);
 	}//end shouldNotify()
 
 }//end class

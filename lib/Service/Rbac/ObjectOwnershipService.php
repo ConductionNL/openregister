@@ -128,35 +128,35 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 *
 	 * @var OwnershipCaller
 	 */
-	private readonly OwnershipCaller $caller;
+	private OwnershipCaller $caller;
 
 	/**
 	 * Whether the caller holds a verb on every child a cascade would carry.
 	 *
 	 * @var OwnershipFamilyRights
 	 */
-	private readonly OwnershipFamilyRights $family;
+	private OwnershipFamilyRights $family;
 
 	/**
 	 * Carries a handover to the children of the record that changed hands.
 	 *
 	 * @var OwnershipCascader
 	 */
-	private readonly OwnershipCascader $cascader;
+	private OwnershipCascader $cascader;
 
 	/**
 	 * Reassigns many records to one owner.
 	 *
 	 * @var OwnershipBulkReassigner
 	 */
-	private readonly OwnershipBulkReassigner $bulk;
+	private OwnershipBulkReassigner $bulk;
 
 	/**
 	 * Tells the previous owner that a record changed hands.
 	 *
 	 * @var OwnershipPreviousOwnerNotice
 	 */
-	private readonly OwnershipPreviousOwnerNotice $notice;
+	private OwnershipPreviousOwnerNotice $notice;
 
 	/**
 	 * Constructor.
@@ -176,16 +176,28 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 		$this->ownerGroups = new OwnerGroupWriter(sources: $sources, writers: $writers);
 		$this->notifier = new OwnershipHandoverNotifier(writers: $writers, log: $log);
 		$this->verdicts = new OwnershipVerdicts(guards: $guards, log: $log);
-		$this->caller = new OwnershipCaller(guards: $guards, sources: $sources);
-		$this->family = new OwnershipFamilyRights(children: $this->children, verdicts: $this->verdicts);
-		$transfer = fn (OwnedRecord $record, OwnershipHandover $handover): array => $this->transfer(
-			record: $record,
-			handover: $handover
-		);
-		$this->cascader = new OwnershipCascader(children: $this->children, log: $log, transfer: $transfer);
-		$this->bulk = new OwnershipBulkReassigner(children: $this->children, log: $log, transfer: $transfer);
-		$this->notice = new OwnershipPreviousOwnerNotice(notifier: $this->notifier, sources: $sources, caller: $this->caller);
+		$this->wire();
 	}//end __construct()
+
+	/**
+	 * Build the collaborators that work from the ones the constructor made.
+	 *
+	 * @return void
+	 */
+	private function wire(): void {
+		$this->caller = new OwnershipCaller(guards: $this->guards, sources: $this->sources);
+		$this->family = new OwnershipFamilyRights(children: $this->children, verdicts: $this->verdicts);
+		$link = new OwnershipTransferLink(
+			log: $this->log,
+			transfer: fn (OwnedRecord $record, OwnershipHandover $handover): array => $this->transfer(
+				record: $record,
+				handover: $handover
+			)
+		);
+		$this->cascader = new OwnershipCascader(children: $this->children, link: $link);
+		$this->bulk = new OwnershipBulkReassigner(children: $this->children, link: $link);
+		$this->notice = new OwnershipPreviousOwnerNotice(notifier: $this->notifier, caller: $this->caller);
+	}//end wire()
 
 	/**
 	 * Take ownership of one record, as the acting user.

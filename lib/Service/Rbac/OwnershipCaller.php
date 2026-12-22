@@ -113,6 +113,19 @@ final class OwnershipCaller {
 	}//end requireAdmin()
 
 	/**
+	 * Whether a user with this uid exists.
+	 *
+	 * @param string $uid The uid.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-ownership/spec.md
+	 */
+	public function userExists(string $uid): bool {
+		return $this->sources->directory->userManager->userExists($uid);
+	}//end userExists()
+
+	/**
 	 * Require that a named new owner is a real user.
 	 *
 	 * A uid nobody answers to is worse than no owner at all: the record looks
@@ -127,7 +140,7 @@ final class OwnershipCaller {
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function requireExistingUser(string $uid): void {
-		if ($uid === '' || $this->sources->directory->userManager->userExists($uid) === false) {
+		if ($uid === '' || $this->userExists(uid: $uid) === false) {
 			throw new InvalidArgumentException('No such user: ' . $uid);
 		}
 	}//end requireExistingUser()

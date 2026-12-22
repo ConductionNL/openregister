@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
-use Closure;
 use Throwable;
 
 /**
@@ -35,14 +34,12 @@ final class OwnershipBulkReassigner {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param OwnershipChildReader $children Finds a record by its identifier.
-	 * @param OwnershipLog         $log      Where the bulk run is noted.
-	 * @param Closure              $transfer Moves one record: fn(OwnedRecord, OwnershipHandover): array.
+	 * @param OwnershipChildReader  $children Finds a record by its identifier.
+	 * @param OwnershipTransferLink $link     The log, and the way back to one transfer.
 	 */
 	public function __construct(
 		private readonly OwnershipChildReader $children,
-		private readonly OwnershipLog $log,
-		private readonly Closure $transfer,
+		private readonly OwnershipTransferLink $link,
 	) {
 	}//end __construct()
 
@@ -84,7 +81,7 @@ final class OwnershipBulkReassigner {
 	 * @return void
 	 */
 	private function logBulkReassignment(string $newOwner, array $buckets): void {
-		$this->log->logger->info(
+		$this->link->log->logger->info(
 			message: '[ObjectOwnershipService] Reassigned records in bulk',
 			context: [
 				'file' => __FILE__,
@@ -139,7 +136,7 @@ final class OwnershipBulkReassigner {
 			];
 		}
 
-		$outcome = ($this->transfer)($record, $reassignment->handover());
+		$outcome = ($this->link->transfer)($record, $reassignment->handover());
 
 		if ($outcome['changed'] === false) {
 			return ['bucket' => 'unchanged', 'entry' => $identifier];

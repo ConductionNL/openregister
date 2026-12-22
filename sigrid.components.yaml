@@ -1704,6 +1704,7 @@ components:
       - ".*/lib/Service/Rbac/OwnershipPreviousOwnerNotice[.]php"
       - ".*/lib/Service/Rbac/OwnershipReassignment[.]php"
       - ".*/lib/Service/Rbac/OwnershipSources[.]php"
+      - ".*/lib/Service/Rbac/OwnershipTransferLink[.]php"
       - ".*/lib/Service/Rbac/OwnershipVerdicts[.]php"
       - ".*/lib/Service/Rbac/OwnershipWriters[.]php"
       - ".*/lib/Service/Rbac/PartyRelationship[.]php"
