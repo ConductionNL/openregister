@@ -967,11 +967,11 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @param IComment $comment The note.
 	 *
-	 * @return string The display name.
+	 * @return string|null The display name, null when the note has no actor id.
 	 *
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
 	 */
-	private function actorDisplayName(IComment $comment): string {
+	private function actorDisplayName(IComment $comment): ?string {
 		$actorId = $comment->getActorId();
 		if ($comment->getActorType() !== 'users') {
 			return ((new NoteSyncFields())->authorName(comment: $comment) ?? $actorId);
