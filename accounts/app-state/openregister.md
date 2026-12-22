@@ -1932,3 +1932,7 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - Left in deletion-audit-trail: 'Delete response with audit reference' (needs DeleteObject test on getLastCascadeCount/setLastLog), 'Distinguish data subject from deleting actor' (erasure/pseudonymise path).
 - TIP: the no-vendor run works: phpunit-10.5.phar + auto_prepend_file with NC 3rdparty autoload + PSR-4 loader; whole file runs in <1 s.
 - 2026-12-22T17:35Z jc-2 run-end reason:other: remaining free scenarios need a code or spec decision; sandbox clock showed only a few minutes used lanes:app-openregister
+
+## 2026-12-22T17:39:24Z cb-1 (sonnet, app-openregister) goal 2 coverage
+- #16748 was already merged (branch deleted). New PR openregister#16754 (feature/test-coverage-openregister-cc8-20261222 -> feature/test-coverage, non-draft): register create now also refuses invalid BCP 47 language codes (400), test + mutation check, spec marker extended.
+- TIP: no-vendor run: phpunit-10.5.phar + auto_prepend_file (NC 3rdparty autoload + PSR-4 for OCA\OpenRegister(\Tests)/OCP) runs RegistersControllerTest in 0.1 s.
