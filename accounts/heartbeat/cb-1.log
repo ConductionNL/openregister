@@ -105,3 +105,5 @@
 2026-12-22T15:37:35Z cb-1 start
 2026-12-22T15:39:20Z cb-1 end app-opencatalogi green:yes(image known) scenarios:n/a perf:0 sig:3 units
 2026-12-22T16:37:34Z cb-1 start
+2026-12-22T16:39:32Z cb-1 end app-decidiq decidiq#3186 two units split
+- 2026-12-22T16:39:32Z cb-1 run-end 15m reason:other: most app lanes saturated by parallel workers; one provable unit split pushed, setup cost consumed rest lanes:app-decidiq
