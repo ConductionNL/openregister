@@ -75,3 +75,6 @@
 2026-12-22T00:57:55Z cb-8 end or-phpmd-coupling no code (remaining candidates need redesigns; released)
 - 2026-12-22T00:57:55Z cb-8 run-end 35m reason:other: openregister#16630 grew by RelatedRowQueryApplier CBO 30->0 (coupling-2, now leased by cc-1); thematiq-css-consolidation waits on #3687, conduction-boards-gap needs a docker demo boot longer than the time left, or-phpmd-coupling's unclaimed candidates all need redesigns lanes:or-phpmd-coupling-2,or-phpmd-coupling
 2026-12-22T02:26:32Z cb-8 start
+2026-12-22T02:46:57Z cb-8 end iafc-iq-main-green integriq#5013 opened, locally green
+2026-12-22T03:00:35Z cb-8 end iafc-run-log-size openregister#16644 task 4 debug option
+- 2026-12-22T03:00:35Z cb-8 run-end 35m reason:other: two lanes done (integriq#5013 main green, openregister#16644 run-log task 4); the remaining run-log tasks need a live large-run measurement (2,7), draft #16633 (5) or frontend work too large for the 10 minutes left; other free lanes wait on Ruben or a laptop measure lanes:iafc-iq-main-green,iafc-run-log-size

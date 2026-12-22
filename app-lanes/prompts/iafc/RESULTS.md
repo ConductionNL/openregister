@@ -56,3 +56,40 @@ No merges (WORKER.md top rule 3, coordinator decision 19:2xZ): this lane readies
   - integriq tests/Support/OpenRegisterMappingEngine::ENGINE_CLASSES lacks Twig\MappingRejected and Twig\MappingLanguageExtension (215 errors against openregister main).
   - integriq lib/Repair/MigrateSyncSettingsToConfiguration.php:225 reads FlowHandler::FLOW_SERVICE_CLASS, which no longer exists. That is a phpstan error and a runtime Error.
   - openregister DataProvidersAreAttributesTest: 7 Flow tests from main still use @dataProvider.
+
+## iafc-run-log-size (cb-7, 2026-12-22T02:37:35Z)
+- openregister#16640 (feature/flow-run-log-size, non-draft, independent of #16633 and #16634): (1) FlowRunMapper::update cuts a terminal run's placeItems to the first 5 per place (FlowRunTerminalPlaceItems); live runs untouched. (2) GET /api/flow-runs/{uuid} serves items and placeItems as the first 5 plus exact itemCount + itemsTruncated (FlowRunSampledJson); ?items=full serves them whole; stored row unchanged. openspec change flow-run-log-size in the PR. Tests 9 new OK, mapper 57 OK, controller FlowRun 91 OK, phpcs 0, unit ratchet passed.
+- Not done, recorded in the change's tasks.md: measure which column carries the bytes (task 2), run-page paging (3b), debug option (4), failed-write reasons on WP1a #16633 (5), old rows (6: decided to let retention age them out), child context copy (7: SubFlowNode::childContext copies the parent's whole context into every child; measure first), stored items of finished runs (8: cannot cut in the mapper, a waited sub-flow and webhook response read the in-memory entity).
+
+## Coordinator, 2026-12-22 about 03:00
+- MERGED integriq #5012 (WP2 integriq half: degrade safely) and openregister #16640 (run-log size, first slice; AI footer removed from its body). #16639 (WP2 openregister) is CONFLICTING with main: the merge train resolves it.
+## iafc-wp1a-sync-run, 3rd pass (cb-7, 2026-12-22T02:40:51Z)
+- Draft openregister#16633 +7139129fc: a dry run validates a simulated write like the real save (hard validation only, payload over the match unless replace); a refused write is a failed item with its reason. Flow suite 4,375 OK. Open: inputs (Jira blocker), G-OR15 contract path, lifecycle start-state in simulate, DI check in a real Nextcloud.
+## iafc-synced-notes, second slice (cb-7, 2026-12-22T02:45:14Z)
+- Draft openregister#16643 (feature/synced-notes-sync-mode): NoteWriterInterface::syncNote(noteId, draft), source-bound (409 for another source or none, locked refused), old text kept as a version by the note's author (REQ-SYN-007). In a NoteSyncing trait because NoteService is at the phpmd class-length limit. Next: wire sync: true into the object-note step (map source id -> note id in ObjectNotePosting::recorded, outcome updated), source deletion, outbound events.
+- Inherited red found: NoteServiceAudienceTest::testAReplyWhoseParentVanishesBeforeItsGroupsAreReadHasNoGroups fails on main (actorDisplayName returns null).
+
+## iafc-iq-main-green (2026-12-22T02:46:57Z, cb-8)
+- integriq#5013 (non-draft, to main): harness serves Service\Mapping* and Twig\Mapping* by pattern; guard test names any engine import the harness or stubs cannot load; repair step uses EngineFlowRunner::FLOW_SERVICE_CLASS; AuthenticationExtensionTest expects signedJwtExchangeToken.
+- Locally against openregister main 4f0a071: 15,382 tests, 0 errors, 0 failures (was 221 errors, 10 failures). OpenRegisterStubDriftTest already green, no stub change needed. phpcs, phpmd, psalm, phpstan clean.
+- (cb-7, 2026-12-22T02:47:43Z) openregister#16643 now also wires sync: true into the object-note step (outcome updated/present, sync needs dedupe externalId); READY written to the queue. Open: source deletion (soft-delete), outbound note events, adopt in a dry run.
+
+## Coordinator, 2026-12-22 about 03:30
+- MERGED openregister #16639 (WP2): the coordinator merged main in (conflict only in modularity-baseline.json, regenerated). Credential 1,052 OK; the one failure, ComponentDependencyRulesTest (PinPerArrivalMerges -> FlowMapperInterface), is from main since #16636, so lane iafc-or-main-green is queued.
+
+## iafc-merge-train pass (pool cc-7, 2026-12-22T02:54:48Z)
+No merges by this lane (rule 3).
+- openregister#16639 (WP2) was dirty after #16636; merged main in on its branch (932aa915b, modularity baseline regenerated, check passes, phpcs 0 on changed lib, Credential tests 1,510 OK). The laptop round merged #16639 meanwhile (head 0c4397d4a), so 932aa915b on the branch is surplus; the branch can be deleted.
+- integriq#5011 failed branch-protection (branch `fix/...` is not allowed into main). Its commits were already merged as integriq#5012 (`feature/fix-degrade-...`); #5011 closed.
+- Same trap ahead: WP1a draft openregister#16633 is on `feat/flow-engine-sync-readiness-run`, which branch-protection will refuse. When it is ready, push it to a `feature/` branch and open the PR from there.
+- Still open in this programme: WP1a #16633 (draft, waits on its lane); integriq#5010 (security fix, draft, READY queued by cc-8 00:54Z, waiting on the laptop round); iafc-iq-sync-fixes branch feature/fix-config-import-self-slug (no PR yet); iafc-synced-notes next slices; iafc-or-hygiene (none yet, F12 after WP1a); iafc-eboekhouden (after Jira/GitHub); WP18 nextcloud-vue.
+
+## iafc-iq-sync-fixes, cc-8, 2026-12-22T02:56:46Z
+- integriq#5014 (non-draft, to main): fix 3 (@self.slug match), 4 (webhook flow slug via FlowReferenceResolver), 5 (AppRegistrationCredentials -> updateInjectableFields; BrokerWebhookSecrets left as is: it never reads, it replaces via rewriteInjectable; configuration.request declared in register.d/sources-request-options.json, source 1.10.0), 6 (restricted filters === false + package test), 8 (ConfigurationUpload: zip / folder / JSON through ConfigurationDirectoryCodec::join, dialog pickers), 9, 10, 13 (#4992 had merged, so on main).
+- Main-green found: MigrateSyncSettingsToConfiguration used the removed FlowHandler::FLOW_SERVICE_CLASS (phpstan + 6 tests red); tests/Support/OpenRegisterMappingEngine's OR class allowlist lagged OR main (8 Twig classes) so ~210 package/set tests errored against a current OR checkout.
+- Inherited red: AuthenticationExtensionTest x1.
+- Open: 2 (needs WP1a), 7, 11-12, 14 (engine gap: no sub-flow input pass-through), 16-29. Fix 15 (Tempo leave from tidy + merge join) also on #5014.
+
+## iafc-run-log-size task 4 (2026-12-22T03:00:35Z, cb-8)
+- openregister#16644 (non-draft, to main): explicit debug option. A terminal run whose context sets debugItems keeps that many items per place (cap 1,000, default the 5-item sample); the run read serves that sample; FlowRunDebugItems copies a flow's limits.debugItems into every queued run's context. tasks.md task 4 ticked. Tests: FlowRun 14 green, Service/Flow 4,424 green; phpcs/phpmd/psalm/phpstan clean on changed files; unit ratchet passed.
+- Still open: 2 and 7 (need a measurement on a large live run), 3b (run page), 5 (builds on draft #16633), 8.
