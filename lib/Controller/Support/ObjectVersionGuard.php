@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 
-use DateTimeInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\ConflictReportInterface;
@@ -73,7 +72,7 @@ final class ObjectVersionGuard {
 	 */
 	public function refusal(ObjectEntity $stored, SentWrite $write): ?JSONResponse {
 		$expected = $this->claim->version();
-		$current = (string)$stored->getUpdated()?->format(DateTimeInterface::ATOM);
+		$current = (string)$stored->getUpdated()?->format('c');
 		if ($expected === null || $current === $expected) {
 			return null;
 		}
