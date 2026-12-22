@@ -568,3 +568,7 @@
 - TIP: uidByEmail(mixed) pushed MailVoteReplyProcessor to coupling 15; use string type hints on extracted helpers.
 ## 2026-12-22T06:32:02Z ag-2 (sonnet), app-decidiq goal 4 (short run)
 - Main CI at c9b44767 is red: Newman (environment) and Quality Report (apt/aggregate); not code, left. Two units split on feature/refactor-decidiq-units-ag2-1222 -> feature/refactoring. TRAP: ClosedAgendaItemNumbers::hiddenClosedEntry restructure raised CCN to 7 (?? counts), reverted.
+## 2026-12-22 cb-4 (sonnet), app-decidiq goal 4 (short run)
+- Four more units split (timeOf, rfc822, sortable, compare) on feature/refactor-decidiq-units-cb4b-1222 -> feature/refactoring. Touched tests green, phpcs clean.
+- TRAP: composer-local.json is TRACKED in decidiq; do not overwrite it for the sandbox install (git checkout it). Lizard counts each nullable `?type` as +1 CCN. phpcs forbids inline ternary and requires named args on internal calls.
+- Still CCN 6+: BoardBookRenderer x4, GoverningDocumentSuccession::datedByDocument, citationsOf, RosterTurnoverService::rows (8), PublicVotingRecords::offices (7).
