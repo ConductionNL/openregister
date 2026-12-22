@@ -191,3 +191,4 @@ Not started.
 
 2026-12-21T21:59:29Z cb-4 (sonnet) short check
 - Main: only central release workflow fails; #1693 draft, 3 dependabot. Nothing to do. DONE planninq.
+- 2026-12-22T04:05:52Z cb-5 (sonnet) short check: main only central release fails; #1693 draft + dependabot. DONE planninq.
