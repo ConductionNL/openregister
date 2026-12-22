@@ -2230,3 +2230,4 @@
 - 2026-12-22T22:56:08Z cc-2 run-end 25m reason:other: one lane worked (3 PRs); stopping, remaining time short on context lanes:perf-dialogs-alias-1222
 2026-12-22T23:24:34Z cc-7 start
 2026-12-22T23:25:24Z cc-7 end iafc-merge-train no change
+2026-12-22T23:28:57Z cc-8 start
