@@ -33,3 +33,22 @@ When a run reaches a terminal status (completed, stopped, dead letter, failed), 
 - GIVEN the same run
 - WHEN it is read with `items=full`
 - THEN `items` holds all 10,000
+
+### Requirement: A debug run keeps more items, up to its own cap
+
+A run whose context sets `debugItems` to a whole number above five MUST keep that many items per place when it reaches a terminal status, and never more than 1,000. A run without it, or with any other value, MUST keep the five-item sample. Nothing sets `debugItems` by default.
+
+#### Scenario: A debug run keeps what it asked for
+- GIVEN a run with context `debugItems: 50` and 10,000 items on a place
+- WHEN it is persisted with status `completed`
+- THEN the place holds its first 50 items
+
+#### Scenario: A debug request is capped
+- GIVEN a run with context `debugItems: 100000` and 2,000 items on a place
+- WHEN it is persisted with status `completed`
+- THEN the place holds its first 1,000 items
+
+#### Scenario: A malformed request falls back to the sample
+- GIVEN a run with context `debugItems: "all"`
+- WHEN it is persisted with status `completed`
+- THEN each place holds its first five items
