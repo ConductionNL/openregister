@@ -601,3 +601,6 @@
 
 ## 2026-12-21T21:46:31Z cb-2 (sonnet), app-portaliq short pass
 - Conflict pass: no non-promotion non-draft PR is CONFLICTING (4843 dirty, #4756 withdrawn as superseded, promotions 4845-4847 dirty = coordinator). Main 7a6525cb: no failed check-runs (9 queued). Open: 4888/4879/4893 coverage PRs clean. Not started: goal 2 render scenarios need the Playwright stack.
+
+## 2026-12-22T01:02:15Z cc-3 (sonnet), app-portaliq short pass
+- Conflict pass: merged feature/test-coverage into #4893 (spec.md, kept base wording; clean now) and main into #4829 (PortalOverview collectionKeys keeps nextStep 'more' wording plus HeadLink keys; register descriptions from main; check:specs green). Main f7983964 no failed check-runs. Gate 19 on #4829 head: 709 scenarios uncovered (mostly render/Playwright). Goals 3 and 4 not started.
