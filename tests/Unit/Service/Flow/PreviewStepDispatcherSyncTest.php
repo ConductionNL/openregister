@@ -141,4 +141,22 @@ class PreviewStepDispatcherSyncTest extends TestCase {
 		self::assertFalse($dispatcher->previews()['w']['performed']);
 		self::assertSame('no acting identity', $dispatcher->previews()['w']['notSimulated']);
 	}
+
+	/**
+	 * A described step's run-log entry says it was not performed, so a stored dry run shows the pass-through.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#scenario-a-passed-through-step-is-marked-not-performed
+	 */
+	public function testADescribedStepIsMarkedNotPerformedOnItsLogEntry(): void {
+		$writer = new DryRunSimulatingWriter('write');
+		$writer->refuse = true;
+		$report = new FlowStepReport();
+		$dispatcher = new PreviewStepDispatcher(registry: $this->registry(['write' => $writer]));
+
+		$dispatcher->dispatch(step: ['id' => 'w', 'type' => 'write'], items: [FlowItems::item(json: ['a' => 1])], context: [FlowStepReport::CONTEXT_KEY => $report]);
+
+		self::assertFalse($report->take()['performed']);
+	}
 }

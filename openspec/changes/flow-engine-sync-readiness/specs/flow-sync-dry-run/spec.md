@@ -62,6 +62,13 @@ where the dry run did.
 - **THEN** the stored run's `mode` is `dry-run` and its log holds the simulated steps' outcomes
 - @e2e exclude POST /api/flow-runs/test is called by no screen with dryRun; PHPUnit FlowWriteOutcomesTest::testTheRunJsonCarriesItsModeAndSummaryButTheListingDoesNot
 
+#### Scenario: a passed-through step is marked not performed
+
+- **GIVEN** a stored dry run with a step that is neither performed nor simulated
+- **WHEN** the run's log is read
+- **THEN** that step's entry carries `report.performed: false`, so it is not mistaken for a step that ran
+- @e2e exclude PHPUnit PreviewStepDispatcherSyncTest::testADescribedStepIsMarkedNotPerformedOnItsLogEntry
+
 ### Requirement: A node reads one dry-run flag (REQ-FESR-004)
 
 Every dry run, stored or on a payload or object, SHALL carry `mode: dry-run` in its run context, and so in
