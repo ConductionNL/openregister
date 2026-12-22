@@ -40,6 +40,16 @@ final class FlowWriteOutcomes {
 	 */
 	public const REPORT_KEY = 'outcomes';
 
+	/**
+	 * The step report key that carries the reason of every failed write.
+	 */
+	public const FAILURES_KEY = 'failures';
+
+	/**
+	 * The longest failure reason kept, in characters; a longer one is cut, never dropped.
+	 */
+	public const ERROR_CAP = 500;
+
 	public const CREATED = 'created';
 	public const UPDATED = 'updated';
 	public const UNCHANGED = 'unchanged';
@@ -80,6 +90,25 @@ final class FlowWriteOutcomes {
 	public function record(string $outcome, ?string $uuid = null, ?string $error = null): array {
 		return ['outcome' => $outcome, 'uuid' => $uuid, 'error' => $error];
 	}//end record()
+
+	/**
+	 * The report entry of one failed write: its item position, the object's uuid and the reason, capped.
+	 *
+	 * @param int                  $index  The item's position in the step input.
+	 * @param array<string, mixed> $record The item's `_write` record.
+	 *
+	 * @return array{item: int, uuid: mixed, error: string}
+	 *
+	 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-step-report-keeps-the-reason-of-every-failed-write
+	 */
+	public function failure(int $index, array $record): array {
+		$error = (string)($record['error'] ?? '');
+		if (mb_strlen($error) > self::ERROR_CAP) {
+			$error = mb_substr($error, 0, self::ERROR_CAP).'…';
+		}
+
+		return ['item' => $index, 'uuid' => ($record['uuid'] ?? null), 'error' => $error];
+	}//end failure()
 
 	/**
 	 * A `_write` record marked as an update where a keep rule held a stored value.

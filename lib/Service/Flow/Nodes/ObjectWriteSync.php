@@ -108,6 +108,13 @@ final class ObjectWriteSync {
 	private array $counts = [];
 
 	/**
+	 * The reason of every failed write so far, capped per message, never dropped.
+	 *
+	 * @var list<array{item: int, uuid: mixed, error: string}>
+	 */
+	private array $failures = [];
+
+	/**
 	 * The sync options a step configuration declares; a value it does not know counts as the default.
 	 *
 	 * @param array $config The step configuration.
@@ -256,6 +263,10 @@ final class ObjectWriteSync {
 	public function withOutcome(array $output, ObjectWriteItem $item): array {
 		$record = $this->recordOf(item: $item);
 		$this->counts = (new FlowWriteOutcomes())->add(counts: $this->counts, record: $record);
+		if ($item->outcome === FlowWriteOutcomes::FAILED) {
+			$this->failures[] = (new FlowWriteOutcomes())->failure(index: $item->index, record: $record);
+		}
+
 		if ($this->itemOutcomes === true) {
 			$output[FlowItems::JSON][FlowWriteOutcomes::ITEM_KEY] = $record;
 		}
@@ -277,8 +288,27 @@ final class ObjectWriteSync {
 		if (($handle instanceof FlowStepReport) === true) {
 			$outcomes = new FlowWriteOutcomes();
 			$handle->put(key: FlowWriteOutcomes::REPORT_KEY, value: $outcomes->sum(left: $outcomes->zero(), right: $this->counts));
+			$this->reportFailures(handle: $handle);
 		}
 	}//end report()
+
+	/**
+	 * Put the reason of every failed write on the step report under `failures`, when there is one.
+	 *
+	 * The run log keeps only a sample of a step's items, so a failed item's `_write`
+	 * may be cut from it; the report keeps every reason.
+	 *
+	 * @param FlowStepReport $handle The step report.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-step-report-keeps-the-reason-of-every-failed-write
+	 */
+	private function reportFailures(FlowStepReport $handle): void {
+		if ($this->failures !== []) {
+			$handle->put(key: FlowWriteOutcomes::FAILURES_KEY, value: $this->failures);
+		}
+	}//end reportFailures()
 
 	/**
 	 * Whether two payloads differ in either direction under the semantic compare.

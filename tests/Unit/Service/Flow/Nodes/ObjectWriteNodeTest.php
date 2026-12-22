@@ -1233,6 +1233,7 @@ class ObjectWriteNodeTest extends TestCase {
 					'skipped' => 0,
 					'failed' => 1,
 				],
+				'failures' => [['item' => 0, 'uuid' => 'u-kept', 'error' => '']],
 			],
 			$report->take()
 		);

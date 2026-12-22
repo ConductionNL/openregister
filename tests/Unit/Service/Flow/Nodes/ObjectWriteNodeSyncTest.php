@@ -257,6 +257,41 @@ class ObjectWriteNodeSyncTest extends TestCase {
 		self::assertSame(1, $report->take()['outcomes']['failed']);
 	}//end testAFailedItemCarriesItsOutcomeUnderContinue()
 
+	public function testTheReportKeepsTheReasonOfEveryFailedWrite(): void {
+		$this->table = [];
+		$this->objects = $this->createMock(ObjectService::class);
+		$this->objects->method('runAs')->willReturnCallback(static fn (IUser $user, callable $operation) => $operation());
+		$this->objects->method('findAll')->willReturn([]);
+		$long = str_repeat('x', 600);
+		$this->objects->method('saveObject')->willReturnCallback(function (array $object) use ($long): ObjectEntity {
+			return match ($object['sourceId'] ?? '') {
+				'AQ-2' => throw new RuntimeException('refused: no result'),
+				'AQ-3' => throw new RuntimeException($long),
+				default => $this->entity(uuid: 'u-new', data: $object),
+			};
+		});
+
+		$report = new FlowStepReport();
+		$this->node()->execute(new FlowNodeCall(
+			items: [FlowItems::item(json: ['key' => 'AQ-1', 'title' => 't', 'tags' => []]), FlowItems::item(json: ['key' => 'AQ-2', 'title' => 't', 'tags' => []]), FlowItems::item(json: ['key' => 'AQ-3', 'title' => 't', 'tags' => []])],
+			config: $this->config(),
+			context: ['runAs' => 'alice', 'stepOnError' => 'continue', FlowStepReport::CONTEXT_KEY => $report]
+		));
+		$taken = $report->take();
+
+		self::assertSame(2, $taken['outcomes']['failed']);
+		self::assertSame([1, 2], array_column($taken['failures'], 'item'));
+		self::assertSame('refused: no result', $taken['failures'][0]['error']);
+		self::assertSame(str_repeat('x', 500).'…', $taken['failures'][1]['error']);
+	}//end testTheReportKeepsTheReasonOfEveryFailedWrite()
+
+	public function testAStepWithoutFailuresCarriesNoFailuresKey(): void {
+		$report = new FlowStepReport();
+		$this->node()->execute(new FlowNodeCall(items: $this->items(), config: $this->config(), context: ['runAs' => 'alice', FlowStepReport::CONTEXT_KEY => $report]));
+
+		self::assertArrayNotHasKey('failures', $report->take());
+	}//end testAStepWithoutFailuresCarriesNoFailuresKey()
+
 	public function testSimulateDecidesEveryOutcomeAndWritesNothing(): void {
 		$out = $this->node()->simulate(new FlowNodeCall(
 			items: $this->items(),
