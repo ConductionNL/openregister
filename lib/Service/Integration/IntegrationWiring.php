@@ -168,6 +168,8 @@ final class IntegrationWiring {
 			=> \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface::class
 			=> \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerHmacInterface::class
+			=> \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
 		EmailServiceInterface::class => EmailService::class,
 		OutboundMailLinkRecorderInterface::class => OutboundMailLinkWriter::class,
 		IntegrationCatalogueInterface::class => IntegrationRegistry::class,
