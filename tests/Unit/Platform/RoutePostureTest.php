@@ -69,6 +69,14 @@ final class RoutePostureTest extends TestCase {
 	private const SIGNED_HOOK = 'a token in the URL naming the trigger and an HMAC of the body with its secret, both checked before the run is queued';
 
 	/**
+	 * A webhook trigger's address check: the token in the URL names a live trigger that declares a
+	 * challenge, or the answer is a 404; it starts no run and echoes only a value its pattern matches.
+	 *
+	 * @var string
+	 */
+	private const WEBHOOK_CHALLENGE = 'a token in the URL naming a live trigger that declares a challenge; 404 otherwise, starts no run';
+
+	/**
 	 * The object rule: the schema's authorization decides what an anonymous caller may do.
 	 *
 	 * @var string
@@ -158,6 +166,7 @@ final class RoutePostureTest extends TestCase {
 		'Controller\\FederationController::object' => self::TOKEN,
 		'Controller\\FederationController::objects' => self::TOKEN,
 		'Controller\\FederationController::updateObject' => self::TOKEN,
+		'Controller\\FlowWebhookController::challenge' => self::WEBHOOK_CHALLENGE,
 		'Controller\\FlowWebhookController::receive' => self::SIGNED_HOOK,
 		'Controller\\FormsController::submit' => self::PUBLISHED_FORM,
 		'Controller\\FormsController::upload' => self::PUBLISHED_FORM,
