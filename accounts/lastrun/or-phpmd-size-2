@@ -1,1 +1,1 @@
-2026-12-22T20:47:41Z cc-2 no new PR: openregister phpmd already has ~76 open PRs, none conflicting; adding more only feeds the CI queue
+2026-12-22T21:51:20Z cc-7 #16653 withdrawn (superseded on main); EntityRecognitionHandler split planned in app-state, no code
