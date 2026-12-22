@@ -1625,3 +1625,4 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - TRAP: phpmd CouplingBetweenObjects fires at 13 ("under 13" means 12): each imported type counts, also a used trait and value objects; split by responsibility, take ArchivalMappers instead of two mappers. StaticAccess is active: shared static helpers go in a trait used as self::.
 - TRAP: unit_ratchet --new-units counts a MOVED method as new: 3+ params, NLOC>15 and McCabe>5 must be fixed on the move (value objects).
 - Free phpmd controllers left: AuditTrailController TMM 69, WebhooksController TMM 67.
+- 2026-12-22T06:39:50Z ag-7: #16550 and #16537 were CONFLICTING (modularity baseline; #16537 also scripts/component-map.csv append). Main merged into both, rows unioned, baselines regenerated; #16537's lib diff is additive (no removed signature), so main's new callers are unaffected. Tests touched by each PR pass. Still waits on both merging before the app-side moves.
