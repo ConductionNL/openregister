@@ -69,7 +69,7 @@ class FetchUrlGuard {
 		try {
 			($this->check)($url);
 		} catch (InvalidArgumentException $e) {
-			throw new SchemaFetchException([
+			throw new SchemaFetchException(record: [
 				'errorCode' => 'unsafe_url',
 				'httpStatus' => 400,
 				'message' => 'This address cannot be fetched: it is not a public http or https address.',

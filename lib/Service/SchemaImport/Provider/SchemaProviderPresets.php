@@ -38,7 +38,8 @@ final class SchemaProviderPresets {
 	 *
 	 * - don: Developer Overheid (DON) schema register: a JSON Schema tree.
 	 * - ggm: Gemeentelijk Gegevensmodel v3.0.0 (Gemeente Delft): a release tree.
-	 * - schemaorg: Schema.org: the current JSON-LD vocabulary, read by the RDF importer. The spec names the dialect `schema.org`, the RDF profile it runs on.
+	 * - schemaorg: Schema.org: the current JSON-LD vocabulary, read by the RDF importer.
+	 *   The spec names the dialect `schema.org`, the RDF profile it runs on.
 	 *
 	 * @var array<string, array<string, mixed>>
 	 */
@@ -127,7 +128,7 @@ final class SchemaProviderPresets {
 	 */
 	public function all(): array {
 		return array_map(
-			static fn (array $record): SchemaProvider => new SchemaProvider($record),
+			static fn (array $record): SchemaProvider => new SchemaProvider(record: $record),
 			self::PRESETS
 		);
 	}//end all()

@@ -45,7 +45,15 @@ final class ImportOptions {
 	 *
 	 * @var array<string, mixed>
 	 */
-	private const DEFAULTS = ['propertySubset' => [], 'includeAncestors' => false, 'targetRegister' => null, 'include' => [], 'referencePlan' => [], 'slug' => null, 'title' => null];
+	private const DEFAULTS = [
+		'propertySubset' => [],
+		'includeAncestors' => false,
+		'targetRegister' => null,
+		'include' => [],
+		'referencePlan' => [],
+		'slug' => null,
+		'title' => null,
+	];
 
 	/**
 	 * Explicit property names to import; empty = all direct properties.
@@ -99,7 +107,8 @@ final class ImportOptions {
 	/**
 	 * Constructor.
 	 *
-	 * @param array<string, mixed> $record The fields by name: propertySubset, includeAncestors, targetRegister, include, referencePlan, slug, title (propertySubset, includeAncestors, targetRegister, include, referencePlan, slug, title optional).
+	 * @param array<string, mixed> $record The fields by name, every one optional: propertySubset, includeAncestors,
+	 *                                     targetRegister, include, referencePlan, slug, title.
 	 */
 	public function __construct(array $record) {
 		$record = $record + self::DEFAULTS;
@@ -122,7 +131,7 @@ final class ImportOptions {
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public static function fromArray(array $payload): self {
-		return new self([
+		return new self(record: [
 			'propertySubset' => self::subsetFrom(payload: $payload),
 			'includeAncestors' => self::includeAncestorsFrom(payload: $payload),
 			'targetRegister' => self::targetRegisterFrom(payload: $payload),

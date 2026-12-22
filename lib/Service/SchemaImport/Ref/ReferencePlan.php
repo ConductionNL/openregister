@@ -78,7 +78,7 @@ final class ReferencePlan {
 			return;
 		}
 
-		throw new SchemaFetchException([
+		throw new SchemaFetchException(record: [
 			'errorCode' => 'reference_plan_required',
 			'httpStatus' => 409,
 			'message' => 'Choose for each reference whether to import it too, use an existing schema or inline it.',

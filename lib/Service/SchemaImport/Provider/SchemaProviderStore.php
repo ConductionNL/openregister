@@ -322,29 +322,32 @@ class SchemaProviderStore {
 	private function changedField(string $field, array $pair): string {
 		[$declared, $value] = $pair;
 		if ($field === 'config' && is_array($value) === true) {
-			$key = $this->changedKey(pair: [(array)$declared, $value]);
-			return $key === null ? '' : 'config.' . $key;
+			return $this->changedKey(pair: [(array)$declared, $value]);
 		}
 
-		return $declared === $value ? '' : $field;
+		if ($declared === $value) {
+			return '';
+		}
+
+		return $field;
 	}//end changedField()
 
 	/**
-	 * The first requested key whose value differs from the declared map, or null.
+	 * The first requested config key whose value differs from the declared map, as 'config.<key>', or ''.
 	 *
 	 * @param array{0: array<mixed>, 1: array<mixed>} $pair The declared and the requested map.
 	 *
-	 * @return string|null The key.
+	 * @return string The path.
 	 */
-	private function changedKey(array $pair): ?string {
+	private function changedKey(array $pair): string {
 		[$declared, $value] = $pair;
 		foreach ($value as $key => $item) {
 			if (($declared[$key] ?? null) !== $item) {
-				return (string)$key;
+				return 'config.' . $key;
 			}
 		}
 
-		return null;
+		return '';
 	}//end changedKey()
 
 	/**

@@ -66,7 +66,7 @@ class NextcloudSchemaFetchTransport implements SchemaFetchTransport {
 			$lower[strtolower((string)$name)] = implode(', ', (array)$values);
 		}
 
-		return new FetchResponse([
+		return new FetchResponse(record: [
 			'status' => $response->getStatusCode(),
 			'headers' => $lower,
 			'body' => $this->readCapped(body: $response->getBody(), maxBytes: $request->maxBytes),
@@ -83,7 +83,14 @@ class NextcloudSchemaFetchTransport implements SchemaFetchTransport {
 	 * @throws RuntimeException On a transport failure.
 	 */
 	private function get(FetchRequest $request): IResponse {
-		$options = ['headers' => $request->headers, 'allow_redirects' => false, 'connect_timeout' => 10, 'timeout' => 30, 'http_errors' => false, 'stream' => true];
+		$options = [
+			'headers' => $request->headers,
+			'allow_redirects' => false,
+			'connect_timeout' => 10,
+			'timeout' => 30,
+			'http_errors' => false,
+			'stream' => true,
+		];
 		try {
 			return $this->clientService->newClient()->get($request->url, $options);
 		} catch (\Throwable $e) {

@@ -108,7 +108,8 @@ final class ImportedSchema implements ImportedSchemaInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param array<string, mixed> $record The fields by name: heading, definition, importSource, unknownRequested, warnings, references, license (unknownRequested, warnings, references, license optional).
+	 * @param array<string, mixed> $record The fields by name: heading, definition, importSource, unknownRequested,
+	 *                                     warnings, references, license (the last four optional).
 	 */
 	public function __construct(array $record) {
 		$record = $record + self::DEFAULTS;

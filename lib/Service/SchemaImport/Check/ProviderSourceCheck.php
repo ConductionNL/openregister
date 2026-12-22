@@ -196,7 +196,8 @@ class ProviderSourceCheck {
 	 */
 	private function readFresh(ProviderCheckRun $run, string $reference): ?string {
 		try {
-			$draft = $this->preview->draft(source: new SourceReference(provider: $run->provider, reference: $reference), options: new ImportOptions([]));
+			$draft = $this->preview->draft(source: new SourceReference(provider: $run->provider, reference: $reference), options: new ImportOptions(record: [
+			]));
 		} catch (SchemaFetchException $e) {
 			return $this->stopOn(run: $run, error: $e->errorCode);
 		} catch (SchemaImportException $e) {

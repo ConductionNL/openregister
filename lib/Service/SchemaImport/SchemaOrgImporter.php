@@ -181,7 +181,7 @@ class SchemaOrgImporter extends SnapshotDialectImporter {
 		[$sourceProperties, $unknownRequested] = $this->requestedProperties(class: $class, options: $options);
 		[$properties, $termMap] = $this->mapProperties(sourceProperties: $sourceProperties);
 
-		return new ImportedSchema([
+		return new ImportedSchema(record: [
 			'heading' => new ImportedSchemaHeading(title: $class['label'], description: $class['comment']),
 			'definition' => new ImportedSchemaDefinition(properties: $properties, jsonld: self::jsonLd(class: $class, termMap: $termMap)),
 			'importSource' => $this->importSource(class: $class, properties: $properties),

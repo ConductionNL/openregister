@@ -295,7 +295,7 @@ class SchemaImportService implements SchemaImportServiceInterface {
 			throw new SchemaImportException(message: 'Schema has no recorded import source to update from.', httpStatus: 422);
 		}
 
-		return $this->import(dialect: $dialect, reference: $reference, options: new ImportOptions([]));
+		return $this->import(dialect: $dialect, reference: $reference, options: new ImportOptions(record: []));
 	}//end freshImport()
 
 	/**

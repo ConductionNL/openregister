@@ -70,7 +70,11 @@ final class RedirectLocation {
 	 * @return string The suffix.
 	 */
 	private function port(array|false $parts): string {
-		return isset($parts['port']) === true ? ':' . $parts['port'] : '';
+		if (isset($parts['port']) === false) {
+			return '';
+		}
+
+		return ':' . $parts['port'];
 	}//end port()
 
 }//end class

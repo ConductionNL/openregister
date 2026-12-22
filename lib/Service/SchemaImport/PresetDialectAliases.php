@@ -38,6 +38,13 @@ use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
  */
 class PresetDialectAliases {
 	/**
+	 * The record of a provider that names only its dialect, without the id, dialect and title.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const BARE_PROVIDER = ['preset' => null, 'kind' => '', 'enabled' => true, 'config' => [], 'license' => []];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaProviderPresets $presets The preset providers.
@@ -67,7 +74,7 @@ class PresetDialectAliases {
 			}
 		}
 
-		return new SchemaProvider(['id' => $dialect, 'preset' => null, 'kind' => '', 'dialect' => $dialect, 'title' => $dialect, 'enabled' => true, 'config' => [], 'license' => []]);
+		return new SchemaProvider(record: ['id' => $dialect, 'dialect' => $dialect, 'title' => $dialect] + self::BARE_PROVIDER);
 	}//end providerFor()
 
 	/**
@@ -83,7 +90,7 @@ class PresetDialectAliases {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
 	 */
 	public function browse(SchemaDialectImporter $importer, string $query): BrowseResult {
-		return $importer->browse($this->providerFor(dialect: $importer->dialect()), new BrowseQuery(['query' => $query]));
+		return $importer->browse($this->providerFor(dialect: $importer->dialect()), new BrowseQuery(record: ['query' => $query]));
 	}//end browse()
 
 	/**

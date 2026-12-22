@@ -40,6 +40,13 @@ class CredentialHeaders {
 	private const GITHUB_HOSTS = ['api.github.com', 'raw.githubusercontent.com'];
 
 	/**
+	 * The credential header per kind when config.secretHeader is empty; any other kind sends a bearer token.
+	 *
+	 * @var array<string, string>
+	 */
+	private const DEFAULT_HEADERS = ['objecttypen-api' => 'Authorization: Token'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaProviderStore $providers The store holding the credential.
@@ -86,7 +93,7 @@ class CredentialHeaders {
 	private function header(SchemaProvider $provider, string $secret): array {
 		$declared = (string)($provider->config['secretHeader'] ?? '');
 		if ($declared === '') {
-			$declared = $provider->kind === 'objecttypen-api' ? 'Authorization: Token' : 'Authorization: Bearer';
+			$declared = self::DEFAULT_HEADERS[$provider->kind] ?? 'Authorization: Bearer';
 		}
 
 		$parts = explode(':', $declared, 2);

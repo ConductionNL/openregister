@@ -40,6 +40,35 @@ class FetchResponseCheck {
 	private const NOT_FOUND = ['reference_not_found', 404, 'The schema provider has no document at this address.'];
 
 	/**
+	 * The refusal of a body over the cap.
+	 *
+	 * @var array{0: string, 1: int, 2: string}
+	 */
+	private const TOO_LARGE = ['document_too_large', 422, 'The document is larger than 8 MiB and cannot be imported.'];
+
+	/**
+	 * The refusal of a GitHub rate limit.
+	 *
+	 * @var array{0: string, 1: int, 2: string}
+	 */
+	private const RATE_LIMITED = [
+		'provider_unreachable',
+		502,
+		'GitHub rate limit reached. An administrator can store a GitHub token in the settings to raise the limit.',
+	];
+
+	/**
+	 * The refusal of a 401 or 403.
+	 *
+	 * @var array{0: string, 1: int, 2: string}
+	 */
+	private const AUTH_FAILED = [
+		'provider_auth_failed',
+		502,
+		'The schema provider refused the request. Ask your administrator to check its credential.',
+	];
+
+	/**
 	 * Map a non-2xx response to the error model; never echo the body.
 	 *
 	 * @param SchemaProvider $provider The provider.
@@ -59,7 +88,7 @@ class FetchResponseCheck {
 		}
 
 		if (strlen($response->body) > SchemaDocumentFetcher::MAX_BYTES) {
-			throw $this->failure(refusal: ['document_too_large', 422, 'The document is larger than 8 MiB and cannot be imported.'], detail: ['url' => $response->url]);
+			throw $this->failure(refusal: self::TOO_LARGE, detail: ['url' => $response->url]);
 		}
 	}//end assertSuccess()
 
@@ -95,11 +124,11 @@ class FetchResponseCheck {
 	private function assertAuthorised(SchemaProvider $provider, FetchResponse $response): void {
 		$detail = ['url' => $response->url, 'status' => $response->status];
 		if ($response->status === 403 && $response->header(name: 'x-ratelimit-remaining') === '0') {
-			throw $this->failure(refusal: ['provider_unreachable', 502, 'GitHub rate limit reached. An administrator can store a GitHub token in the settings to raise the limit.'], detail: $detail);
+			throw $this->failure(refusal: self::RATE_LIMITED, detail: $detail);
 		}
 
 		if (in_array($response->status, [401, 403], true) === true) {
-			throw $this->failure(refusal: ['provider_auth_failed', 502, 'The schema provider refused the request. Ask your administrator to check its credential.'], detail: $detail + ['secretLabel' => $provider->secretLabel]);
+			throw $this->failure(refusal: self::AUTH_FAILED, detail: $detail + ['secretLabel' => $provider->secretLabel]);
 		}
 	}//end assertAuthorised()
 
@@ -112,7 +141,12 @@ class FetchResponseCheck {
 	 * @return SchemaFetchException The exception.
 	 */
 	private function failure(array $refusal, array $detail): SchemaFetchException {
-		return new SchemaFetchException(['errorCode' => $refusal[0], 'httpStatus' => $refusal[1], 'message' => $refusal[2], 'detail' => $detail]);
+		return new SchemaFetchException(record: [
+			'errorCode' => $refusal[0],
+			'httpStatus' => $refusal[1],
+			'message' => $refusal[2],
+			'detail' => $detail,
+		]);
 	}//end failure()
 
 }//end class

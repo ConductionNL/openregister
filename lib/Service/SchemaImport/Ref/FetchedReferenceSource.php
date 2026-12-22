@@ -71,7 +71,12 @@ class FetchedReferenceSource implements ReferenceSource {
 		$decoded = json_decode($fetched->body, true);
 		if (is_array($decoded) === false) {
 			$message = 'This reference is not a JSON schema document.';
-			throw new SchemaFetchException(['errorCode' => 'unsupported_format', 'httpStatus' => 422, 'message' => $message, 'detail' => ['url' => $url]]);
+			throw new SchemaFetchException(record: [
+				'errorCode' => 'unsupported_format',
+				'httpStatus' => 422,
+				'message' => $message,
+				'detail' => ['url' => $url],
+			]);
 		}
 
 		return new RefDocument(document: $this->part(document: $decoded, fragment: $fragment), fetchUrl: $fetched->url);

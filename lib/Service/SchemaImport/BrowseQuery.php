@@ -93,7 +93,7 @@ final class BrowseQuery {
 			$page = (int) $params['page'];
 		}
 
-		return new self([
+		return new self(record: [
 			'query' => trim(self::stringOf(value: ($params['q'] ?? ''))),
 			'path' => trim(self::stringOf(value: ($params['path'] ?? '')), '/'),
 			'page' => $page,
@@ -138,7 +138,7 @@ final class BrowseQuery {
 	 */
 	public function pageOf(array $candidates, UpstreamVersion $upstreamVersion): BrowseResult {
 		$list = array_values($candidates);
-		return new BrowseResult([
+		return new BrowseResult(record: [
 			'items' => array_slice($list, $this->offset(), self::PER_PAGE),
 			'upstreamVersion' => $upstreamVersion,
 			'query' => $this,

@@ -93,7 +93,7 @@ final class FetchResponse {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
 	 */
 	public function at(string $url): self {
-		return new self(['status' => $this->status, 'headers' => $this->headers, 'body' => $this->body, 'url' => $url]);
+		return new self(record: ['status' => $this->status, 'headers' => $this->headers, 'body' => $this->body, 'url' => $url]);
 	}//end at()
 
 }//end class

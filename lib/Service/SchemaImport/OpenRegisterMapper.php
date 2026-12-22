@@ -76,7 +76,7 @@ final class OpenRegisterMapper {
 		}
 
 		$kept = $this->existingRequired(required: $required, properties: $guarded);
-		return new GuardedSchema(['properties' => $guarded, 'required' => $kept, 'warnings' => $this->warnings]);
+		return new GuardedSchema(record: ['properties' => $guarded, 'required' => $kept, 'warnings' => $this->warnings]);
 	}//end guard()
 
 	/**

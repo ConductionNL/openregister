@@ -75,7 +75,8 @@ final class ImportBatchResult {
 	/**
 	 * Constructor.
 	 *
-	 * @param array<string, mixed> $record The fields by name: requested, created, updated, skipped, dropped (created, updated, skipped, dropped optional).
+	 * @param array<string, mixed> $record The fields by name: requested, created, updated, skipped, dropped
+	 *                                     (all but requested optional).
 	 */
 	public function __construct(array $record) {
 		$record = $record + self::DEFAULTS;

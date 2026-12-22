@@ -78,11 +78,27 @@ class RedirectFollower {
 				return $response->at(url: $current);
 			}
 
-			$current = (new RedirectLocation($current))->resolve(location: $next);
+			$current = (new RedirectLocation(base: $current))->resolve(location: $next);
 		}
 
-		throw new SchemaFetchException(['errorCode' => 'provider_unreachable', 'httpStatus' => 502, 'message' => 'The schema provider redirected more than ' . self::MAX_REDIRECTS . ' times.', 'detail' => ['url' => $request->url]]);
+		throw $this->tooManyRedirects(url: $request->url);
 	}//end follow()
+
+	/**
+	 * The refusal after more than MAX_REDIRECTS hops.
+	 *
+	 * @param string $url The first URL.
+	 *
+	 * @return SchemaFetchException The exception.
+	 */
+	private function tooManyRedirects(string $url): SchemaFetchException {
+		return new SchemaFetchException(record: [
+			'errorCode' => 'provider_unreachable',
+			'httpStatus' => 502,
+			'message' => 'The schema provider redirected more than ' . self::MAX_REDIRECTS . ' times.',
+			'detail' => ['url' => $url],
+		]);
+	}//end tooManyRedirects()
 
 	/**
 	 * The redirect target, or '' when the response is not a redirect.

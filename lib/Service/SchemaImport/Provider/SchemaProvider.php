@@ -184,7 +184,7 @@ final class SchemaProvider {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-001
 	 */
 	public static function fromArray(array $data): self {
-		return new self([
+		return new self(record: [
 			'id' => self::validId(id: trim((string)($data['id'] ?? ''))),
 			'preset' => null,
 			'kind' => ($kind = self::validKind(kind: (string)($data['kind'] ?? ''))),
@@ -234,7 +234,7 @@ final class SchemaProvider {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-001
 	 */
 	public function withState(bool $enabled, bool $hasSecret): self {
-		return new self(['enabled' => $enabled, 'hasSecret' => $hasSecret] + get_object_vars($this));
+		return new self(record: ['enabled' => $enabled, 'hasSecret' => $hasSecret] + get_object_vars($this));
 	}//end withState()
 
 	/**

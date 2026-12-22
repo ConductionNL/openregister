@@ -57,7 +57,7 @@ class GuardedFetchTransport {
 		try {
 			return $this->transport->send($request);
 		} catch (\RuntimeException $e) {
-			throw new SchemaFetchException([
+			throw new SchemaFetchException(record: [
 				'errorCode' => 'provider_unreachable',
 				'httpStatus' => 502,
 				'message' => 'The schema provider could not be reached. Try again later, or ask your administrator to check the provider.',

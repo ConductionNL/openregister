@@ -96,7 +96,7 @@ class SchemaDocumentFetcher {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
 	 */
 	public function get(SchemaProvider $provider, string $url): FetchedDocument {
-		return $this->fetch(provider: $provider, options: new FetchOptions(['url' => $url]));
+		return $this->fetch(provider: $provider, options: new FetchOptions(record: ['url' => $url]));
 	}//end get()
 
 	/**
@@ -118,7 +118,7 @@ class SchemaDocumentFetcher {
 			return $this->cache->document(entry: ['url' => $options->url, 'source' => 'cache'] + $cached);
 		}
 
-		$request = new FetchRequest(['url' => $options->url, 'headers' => $this->headers(options: $options, cached: $cached ?? [])]);
+		$request = new FetchRequest(record: ['url' => $options->url, 'headers' => $this->headers(options: $options, cached: $cached ?? [])]);
 		$response = $this->follower->follow(provider: $provider, request: $request);
 		if ($response->status === 304 && $cached !== null) {
 			$this->cache->store(key: $key, entry: $cached + ['cacheControl' => $response->header(name: 'cache-control')]);
