@@ -368,3 +368,6 @@
 
 ## 2026-12-22T14:38:01Z ag-3 (sonnet, short check)
 - Main 518141a green (35 success 17 skipped); open #1424 #1423 (->refactoring), #1422 (->performance), #1408, #1297, none conflicting. Goal 4 left: only Settings.vue saveAll 29 NLOC (under 30). Nothing to fix.
+
+## 2026-12-22T15:14:27Z cb-6 (sonnet) app-larpinq goal 4
+- larpinq#1426 (feature/sig-units-larpinq-cb6-1222 -> feature/refactoring, non-draft): Settings.vue saveAll POST lifted into postSettings; 36 settings specs green, URL mutant caught. Goal 4 list for larpinq is now empty (only Settings.vue data left, under bound).
