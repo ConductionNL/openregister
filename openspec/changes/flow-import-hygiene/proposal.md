@@ -21,6 +21,7 @@ Work package 16 of `integrations-as-flow-configuration` (integriq), Group A: bug
 4. The migration-version check defaults to `origin/main`.
 5. The trigger-index repair first deletes trigger rows whose flow no longer exists (`FlowTriggerMapper::deleteOrphaned`). A flow removed before `FlowService::delete()` forgot its rows kept its subscription, so every matching event named a flow nobody could load (88 `object.created` runs queued for one deleted flow).
 6. Finding 44 is decided as documentation only (22 Dec 2026): OpenRegister's own configuration import keeps publishing the flows an app ships, because apps expect their automations live after install. It is recorded as the one exception to "an import never publishes"; user-driven imports land drafts.
+7. A package import is per flow (F3): every flow is reported on its own, and a flow that fails leaves nothing behind. A changed graph on a published flow opens a new draft before the graph is saved; both now run in one transaction, so a refused save no longer leaves an empty draft as the flow's head.
 
 ## Out of scope
 

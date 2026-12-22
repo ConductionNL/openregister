@@ -26,6 +26,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -69,6 +70,7 @@ class FlowPortability {
 	 * @param FlowImportMatcher           $matcher    Matches an imported flow to one of the caller's flows.
 	 * @param LoggerInterface             $logger     Logs what an import did.
 	 * @param FlowReferences              $references Writes the flows a step names as their slugs on export.
+	 * @param IDBConnection|null          $db         Makes one flow's draft and graph write all-or-nothing.
 	 */
 	public function __construct(
 		private readonly FlowService $flows,
@@ -76,6 +78,7 @@ class FlowPortability {
 		private readonly FlowImportMatcher $matcher,
 		private readonly LoggerInterface $logger,
 		private readonly FlowReferences $references,
+		private readonly ?IDBConnection $db=null,
 	) {
 	}//end __construct()
 
@@ -146,7 +149,9 @@ class FlowPortability {
 	/**
 	 * Import a document: create the new flows and put each changed graph on a draft.
 	 *
-	 * A flow that cannot be written is reported as failed; the others are still imported.
+	 * Each flow is imported on its own: a flow that cannot be written is reported
+	 * as failed and leaves nothing behind (its new draft is rolled back with it);
+	 * the others are still imported.
 	 *
 	 * @param mixed       $document      The import document.
 	 * @param string|null $configuration A configuration every imported flow is made a member of.
@@ -354,12 +359,41 @@ class FlowPortability {
 			$data['nodes'] = FlowWebhookTokens::carryTokens(nodes: (array)$data['nodes'], stored: ($flow->getNodes() ?? []));
 		}
 
-		if ($report['draft'] === self::DRAFT_NEW) {
-			$this->versions->createDraft(flow: $flow);
+		if ($report['draft'] !== self::DRAFT_NEW) {
+			return $this->flows->save(data: $data, uuid: (string)$flow->getUuid());
 		}
 
-		return $this->flows->save(data: $data, uuid: (string)$flow->getUuid());
+		return $this->atomically(work: function () use ($flow, $data): Flow {
+			$this->versions->createDraft(flow: $flow);
+			return $this->flows->save(data: $data, uuid: (string)$flow->getUuid());
+		});
 	}//end written()
+
+	/**
+	 * Run one flow's writes in a transaction, so a refused save leaves no empty draft behind.
+	 *
+	 * @param \Closure $work The writes, returning the stored flow.
+	 *
+	 * @return Flow The stored flow.
+	 *
+	 * @throws Throwable When a write fails; everything it wrote is rolled back.
+	 */
+	private function atomically(\Closure $work): Flow {
+		if ($this->db === null) {
+			return $work();
+		}
+
+		$this->db->beginTransaction();
+		try {
+			$stored = $work();
+			$this->db->commit();
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
+
+		return $stored;
+	}//end atomically()
 
 	/**
 	 * The highest version number the flow has had.

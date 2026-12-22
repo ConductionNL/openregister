@@ -77,3 +77,12 @@ A user-driven flow import (an upload, a paste or a package import, in the UI or 
 - **GIVEN** a shipped flow with a dead-end node
 - **WHEN** the configuration import installs it
 - **THEN** the flow stays a draft and the refusal is logged
+
+### Requirement: A failed flow in an import leaves nothing behind
+
+A flow import SHALL be applied per flow: each flow is reported with its own action, a flow that fails does not stop the others, and a flow that fails SHALL leave nothing written. When a changed graph on a published flow opens a new draft version and the save of that graph is refused, the new draft SHALL be rolled back with it.
+
+#### Scenario: A refused save rolls its new draft back
+- **GIVEN** an import that changes the graph of a published flow, and a save the flow service refuses
+- **WHEN** the import runs
+- **THEN** that flow is reported `failed` with the reason, no draft version is left on it, and the other flows of the package are still imported

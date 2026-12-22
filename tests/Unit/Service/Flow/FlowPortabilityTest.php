@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -122,13 +123,14 @@ class FlowPortabilityTest extends TestCase {
 	 *
 	 * @return FlowPortability
 	 */
-	private function portability(): FlowPortability {
+	private function portability(?IDBConnection $db=null): FlowPortability {
 		return new FlowPortability(
 			flows: $this->flows,
 			versions: $this->versions,
 			matcher: new FlowImportMatcher(flows: $this->flows, identity: new FlowIdentity(mapper: $this->mapper)),
 			logger: new NullLogger(),
-			references: new FlowReferences(mapper: $this->mapper)
+			references: new FlowReferences(mapper: $this->mapper),
+			db: $db
 		);
 	}//end portability()
 
@@ -362,6 +364,51 @@ class FlowPortabilityTest extends TestCase {
 		$this->assertSame(5, $report['flows'][0]['draftVersion']);
 		$this->assertSame(1, $report['summary']['needsPublish']);
 	}//end testChangedGraphOnAPublishedFlowOpensANewDraft()
+
+	/**
+	 * A refused save after the new draft was opened rolls that draft back; the flow is reported failed.
+	 *
+	 * @return void
+	 */
+	public function testARefusedSaveRollsItsNewDraftBack(): void {
+		$stored = $this->stored();
+		$entry = self::exported(flow: $stored);
+		$entry['nodes'][1]['config']['mapping'] = 'issue-v2';
+		$this->versions->method('versionsOf')->willReturn([]);
+		$this->versions->expects($this->once())->method('createDraft')->with($stored);
+		$this->flows->method('save')->willThrowException(new RuntimeException('runAs is required'));
+		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db->expects($this->once())->method('beginTransaction');
+		$db->expects($this->never())->method('commit');
+		$db->expects($this->once())->method('rollBack');
+
+		$report = $this->portability(db: $db)->import(document: [$entry]);
+
+		$this->assertSame(expected: FlowPortability::ACTION_FAILED, actual: $report['flows'][0]['action']);
+		$this->assertSame(expected: 'runAs is required', actual: $report['flows'][0]['message']);
+		$this->assertSame(expected: 1, actual: $report['summary'][FlowPortability::ACTION_FAILED]);
+	}//end testARefusedSaveRollsItsNewDraftBack()
+
+	/**
+	 * A new draft and its graph write commit together.
+	 *
+	 * @return void
+	 */
+	public function testANewDraftAndItsGraphCommitTogether(): void {
+		$stored = $this->stored();
+		$entry = self::exported(flow: $stored);
+		$entry['nodes'][1]['config']['mapping'] = 'issue-v2';
+		$this->versions->method('versionsOf')->willReturn([]);
+		$this->flows->method('save')->willReturn($stored);
+		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db->expects($this->once())->method('beginTransaction');
+		$db->expects($this->once())->method('commit');
+		$db->expects($this->never())->method('rollBack');
+
+		$report = $this->portability(db: $db)->import(document: [$entry]);
+
+		$this->assertSame(expected: FlowPortability::ACTION_UPDATE, actual: $report['flows'][0]['action']);
+	}//end testANewDraftAndItsGraphCommitTogether()
 
 	/**
 	 * A changed graph on a flow already on a draft edits that draft.
