@@ -1664,3 +1664,7 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - A raw SQL EXISTS on oc_share is NOT equivalent: group and remote-group types need the share manager's own membership resolution, and the folder admission check is separate. Only take that route with a test per type that compares it against resolve().
 - Savings are largest for a caller who has grants (stops at the first admitted share, skips the expansion); a caller with none still makes the reads. Measure both cases.
 - Tests: extend the existing ObjectGrantResolver unit tests with a share-manager fake; per type and direction: none, one admitted, one not admitted by StoredFolderShares, one with objectUuidOf null, an unreadable type (throws -> skipped), probe == (resolve non-empty). Mutation-check: make the probe return true for an unadmitted share, and skip the issued direction.
+
+## 2026-12-22T08:25:26Z ag-3 (sonnet, app-openregister) goal 4
+- Split AuditTrailController pages/object trails/subject trails locally (6 new tests, phpmd/psalm/controller tests green), but another worker pushed the same split to #16663 (17fba6b8, 68cca484, a1b5fbfd, controller now 24 methods) while I worked; my commit was dropped unpushed. COLLISION: before starting a split on a branch someone else owns, fetch the branch head and read its newest commits first.
+- TIP: composer-local took about 11 minutes; ComponentDependencyRulesTest alone about 7 minutes. #16663 is non-draft and mergeable (state blocked on checks).
