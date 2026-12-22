@@ -1,1 +1,1 @@
-2026-12-22T15:03:44Z perf-l10n-nextcloud-native-1222 waiting on the 18 Phase A app PRs merging before nextcloud-vue#3647 goes READY
+2026-12-22T18:02:12Z all 18 Phase A app PRs merged into feature/performance (17:38-17:48Z); waiting on their promotion to main before nextcloud-vue#3647 goes READY
