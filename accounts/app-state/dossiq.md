@@ -1089,3 +1089,9 @@
 - 2026-12-22T11:35:08Z ag-1: dossiq#10255 also has CaseEmailService::recordSentEmail 6 -> 2 (commit 84d16c72). Full unit suite 24,267 tests, 24 failures = known sibling-openregister set. All named >4-param units from the gate list are now done on refactoring PRs (#10252-#10255); next owner: goal 2 coverage (accounts/remaining-work/cov.md) or re-read the gate-122 unit list for new names.
 - 2026-12-22T11:35:08Z ag-1 run-end 14m reason:other: dossiq goal-4 list exhausted, goal 2 coverage needs a Playwright stack and is a multi-run job; released lanes:conduction-boards-gap-1217,app-dossiq
 - 2026-12-22T11:36:57Z ag-1 run-end 15m reason:other: dossiq goal-4 list finished (#10255), buildiq main green with only spec-gap/Playwright coverage left, decidiq main reds are the known apt/Newman environment flakes; 15 main checks otherwise green lanes:conduction-boards-gap-1217(released),app-dossiq,app-buildiq
+
+## 2026-12-22T13:28:10Z cb-6 (sonnet), app-dossiq
+- Goal 2: dossiq#10260 (feature/cov-dossiq-1222-cb6b -> feature/refactoring, non-draft): unit tests for QueryRefusal, EndingWrite, AdviceInboxRows, EndOfDayReadStates, IntakeLogStore (26 tests, mutants caught, php-cs-fixer clean). Every non-interface lib class under lib/ now has a test that names it; what is left in goal 2 is Playwright/Newman scenario coverage (needs a stack).
+- TRAP: branch name feature/cov-dossiq-1222-cb6 already existed on the remote (another run); check ls-remote before pushing a name. I closed my mistaken PR #10259 on it.
+- TRAP: phpcs run with explicit test paths flags named-argument errors in every existing test too; use php-cs-fixer on test files instead.
+- 2026-12-22T13:28:10Z cb-6 run-end 13m reason:other: unit-class coverage of dossiq finished; remaining coverage needs a Nextcloud stack and the setup (composer 12m) used most of the run lanes:app-dossiq

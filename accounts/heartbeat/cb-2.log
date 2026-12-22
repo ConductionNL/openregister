@@ -91,3 +91,5 @@
 2026-12-22T10:53:39Z cb-2 end app-stackiq green:yes scenarios:154->153 perf:0 sig:0
 - 2026-12-22T10:53:39Z cb-2 run-end 50m reason:other: setup 12 min and thin mappable scenarios lanes:perf-initial-state-rollout-1222,app-stackiq
 2026-12-22T12:44:28Z cb-2 start
+2026-12-22T13:24:30Z cb-2 end launchpad-flaky-specs-1222 not reproducible, no change
+- 2026-12-22T13:24:30Z cb-2 run-end 40m reason:other: only lane needed laptop load to reproduce; two 11-min loaded runs used the time, 2 lanes left would not fit lanes:launchpad-flaky-specs-1222
