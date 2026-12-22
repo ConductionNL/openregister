@@ -69,27 +69,24 @@ class AnalyzeServiceClient {
 	 * @throws TextDisclosureNotRecordedException When the disclosure record cannot be written; nothing is sent.
 	 *
 	 * @spec openspec/specs/text-extraction/spec.md
-	 *
-	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function post(AnalyzeCall $call): ?array {
-		$serviceName = $call->serviceName;
 		$clientService = $this->backends->clientService;
 		if ($clientService === null) {
-			$this->logConnectionError(serviceName: $serviceName, error: 'no HTTP client available');
+			$this->logConnectionError(serviceName: $call->serviceName, error: 'no HTTP client available');
 			return null;
 		}
 
-		$body = $this->disclosedBody(call: $call);
+		$options = $this->analyzePostOptions(call: $call, body: $this->disclosedBody(call: $call));
 
 		try {
-			$response = $clientService->newClient()->post($call->url, $this->analyzePostOptions(call: $call, body: $body));
+			$response = $clientService->newClient()->post($call->url, $options);
 		} catch (Exception $e) {
-			$this->logConnectionError(serviceName: $serviceName, error: $e->getMessage());
+			$this->logConnectionError(serviceName: $call->serviceName, error: $e->getMessage());
 			return null;
 		}
 
-		return $this->acceptedHttpResponse(serviceName: $serviceName, response: $response);
+		return $this->acceptedHttpResponse(serviceName: $call->serviceName, response: $response);
 	}//end post()
 
 	/**
@@ -304,8 +301,6 @@ class AnalyzeServiceClient {
 	 * @param array<int, string> $extraHeaders `Name: value` header lines (credentials).
 	 *
 	 * @return array<string, mixed>|null The decoded body on a 2xx JSON answer, else null.
-	 *
-	 * @spec openspec/specs/text-extraction/spec.md
 	 *
 	 * @spec openspec/specs/text-extraction/spec.md
 	 */

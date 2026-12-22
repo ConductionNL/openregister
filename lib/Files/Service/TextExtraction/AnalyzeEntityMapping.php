@@ -70,6 +70,48 @@ class AnalyzeEntityMapping {
 	];
 
 	/**
+	 * Our entity types in anonymiq's (OpenAnonymiser's) own vocabulary.
+	 *
+	 * Anonymiq validates `entities` against its SUPPORTED_PII_ENTITIES_TO_ANONYMIZE
+	 * (anonymiq `src/api/config.py`) and answers 422 to any other name, so the
+	 * Presidio names (`EMAIL_ADDRESS`, `IBAN_CODE`, `US_SSN`) must not be sent
+	 * to it (or#4115). A type it does not know is left out.
+	 *
+	 * @var array<string, string>
+	 */
+	private const OPENANONYMISER_ENTITY_NAMES = [
+		EntityRecognitionHandler::ENTITY_TYPE_PERSON => 'PERSON',
+		EntityRecognitionHandler::ENTITY_TYPE_LOCATION => 'LOCATION',
+		EntityRecognitionHandler::ENTITY_TYPE_PHONE => 'PHONE_NUMBER',
+		EntityRecognitionHandler::ENTITY_TYPE_EMAIL => 'EMAIL',
+		EntityRecognitionHandler::ENTITY_TYPE_ORGANIZATION => 'ORGANIZATION',
+		EntityRecognitionHandler::ENTITY_TYPE_IBAN => 'IBAN',
+		EntityRecognitionHandler::ENTITY_TYPE_DATE => 'DATE_TIME',
+		EntityRecognitionHandler::ENTITY_TYPE_ADDRESS => 'ADDRESS',
+	];
+
+	/**
+	 * The analyze request for OpenAnonymiser: Dutch, anonymiq's entity names, 0.85 for a missing score.
+	 *
+	 * @param EntityDetectionQuery $query Text, entity filter and minimum confidence.
+	 *
+	 * @return AnalyzeRequest
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md
+	 */
+	public function openAnonymiserRequest(EntityDetectionQuery $query): AnalyzeRequest {
+		return new AnalyzeRequest(
+			query: $query,
+			dialect: new AnalyzeDialect(
+				language: 'nl',
+				nameMap: self::OPENANONYMISER_ENTITY_NAMES,
+				method: EntityRecognitionHandler::METHOD_OPENANONYMISER,
+				defaultConfidence: 0.85
+			)
+		);
+	}//end openAnonymiserRequest()
+
+	/**
 	 * Build the request body for an analyze endpoint.
 	 *
 	 * @param AnalyzeRequest $request The query and the backend's dialect.
@@ -77,25 +119,19 @@ class AnalyzeEntityMapping {
 	 * @return array The text, the language and, when the query filters types, the backend's entity names.
 	 *
 	 * @spec openspec/specs/text-extraction/spec.md
-	 *
-	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function requestBody(AnalyzeRequest $request): array {
-		$query   = $request->query;
-		$dialect = $request->dialect;
-		$requestBody = [
-			'text' => $query->text,
-			'language' => $dialect->language,
-		];
+		$query       = $request->query;
+		$requestBody = ['text' => $query->text, 'language' => $request->dialect->language];
 
 		// Add entity types filter if specified.
 		if ($query->hasEntityFilter() === false) {
 			return $requestBody;
 		}
 
-		$backendEntities = $this->backendEntityNames(entityTypes: $query->entityTypes, nameMap: $dialect->nameMap);
-		if (empty($backendEntities) === false) {
-			$requestBody['entities'] = $backendEntities;
+		$names = $this->backendEntityNames(entityTypes: $query->entityTypes, nameMap: $request->dialect->nameMap);
+		if (empty($names) === false) {
+			$requestBody['entities'] = $names;
 		}
 
 		return $requestBody;
@@ -112,8 +148,6 @@ class AnalyzeEntityMapping {
 	 *                                   method and the default confidence for a missing score.
 	 *
 	 * @return array Array of entities in our internal format.
-	 *
-	 * @spec openspec/specs/text-extraction/spec.md
 	 *
 	 * @spec openspec/specs/text-extraction/spec.md
 	 */
@@ -139,8 +173,6 @@ class AnalyzeEntityMapping {
 	 * @param string $presidioType Presidio entity type.
 	 *
 	 * @return string Our entity type.
-	 *
-	 * @spec openspec/specs/text-extraction/spec.md
 	 *
 	 * @spec openspec/specs/text-extraction/spec.md
 	 */
