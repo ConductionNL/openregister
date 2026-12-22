@@ -203,6 +203,7 @@ timeout and the provider's row cap.
 - **GIVEN** an administrator with a DBAL source on the municipality's permit database
 - **WHEN** a `dbal-source` schema is saved with `query: "SELECT p.id, p.status, a.naam FROM permit p JOIN applicant a ON a.id = p.applicant_id"`
 - **THEN** the schema is saved, and its objects list through `GET /api/objects/{register}/{schema}` with paging
+- @e2e exclude {a database source with no screen of its own; asserted by phpunit:Db\Schema\ObjectSourceQueryGuardOnSaveTest::testTheMakersJoinIsSaved (the join is saved as the schema's source) and Service\ObjectSource\DbalObjectSourceProviderQueryBackedTest::testTheMakersJoinListsItsRowsWithPaging (on a real sqlite database the join lists 5 rows two at a time, with the joined column)}
 
 #### Scenario: a statement that writes is refused
 

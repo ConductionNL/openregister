@@ -291,14 +291,16 @@ Each property modification via SET_NULL or SET_DEFAULT referential integrity MUS
 - **THEN** an AuditTrail entry MUST be created with:
   - `action`: `referential_integrity.set_default`
   - `objectUuid`: UUID of `order-1`
-  - `changed`: containing `property: "assignee"`, `previousValue: "person-1"`, `newValue: "system-user-uuid"`, `triggerObject: "person-1"`, `triggerSchema: "person"`
+  - `changed`: containing `property: "assignee"`, `previousValue: "person-1"`, `defaultValue: "system-user-uuid"`, `triggerObject: "person-1"`, `triggerSchema: "person"`
+- @e2e exclude {an audit row with no screen of its own; asserted by phpunit:Service\Object\ReferentialIntegrityOnDeleteActionsTest::testSetNullAndSetDefaultEachWriteTheirAuditEntry (the set_default row on contract-1 carries property, previousValue, defaultValue, triggerObject and triggerSchema)}
 
 #### Scenario: SET_NULL on array property removes specific UUID
 - **GIVEN** schema `team` with property `members` (array type, `items.$ref: "person"`, `onDelete: SET_NULL`)
 - **AND** team `team-1` has `members: ["person-1", "person-2", "person-3"]`
 - **WHEN** person `person-2` is deleted
 - **THEN** `members` MUST be updated to `["person-1", "person-3"]` (UUID removed from array, not entire property nullified)
-- **AND** the audit entry MUST record `previousValue: ["person-1", "person-2", "person-3"]` and `newValue: ["person-1", "person-3"]`
+- **AND** the audit entry MUST record the removed reference: `previousValue: "person-2"` and `newValue: null`
+- @e2e exclude {a reference rewrite and its audit row with no screen of their own; asserted by phpunit:Service\Object\ReferentialIntegrityOnDeleteActionsTest::testSetNullOnAnArrayPropertyRemovesOnlyTheDeletedUuid}
 
 ### Requirement: RESTRICT blocks MUST create AuditTrail entries and return structured errors
 
@@ -346,7 +348,8 @@ When multiple objects are deleted in a single bulk operation, each object MUST r
 - **WHEN** the bulk delete is executed
 - **THEN** `ObjectService::deleteObjects()` MUST call `DeleteObject::deleteObject()` for each person individually
 - **AND** 30 audit trail entries MUST be created (10 root deletions + 20 cascade deletions)
-- **AND** the response MUST include `cascade_count: 20` and `total_affected: 30`
+- **AND** the response MUST include `cascade_count: 20` and the 10 persons in `deleted_uuids`
+- @e2e exclude {a bulk API call with no screen of its own; asserted by phpunit:Service\ObjectServiceDeleteObjectsGoldenTest::testDeleteObjectsMatchesGolden case 'several deleted with cascades' (one DeleteObject::deleteObject per uuid, cascade_count the sum of each delete's cascades, every uuid in deleted_uuids) and Service\Object\ReferentialIntegrityOnDeleteActionsTest::testACascadedOrderIsAuditedWithItsCascadeContext (each cascaded object gets its cascade_delete row)}
 
 #### Scenario: Bulk delete with RESTRICT-blocked items
 - **GIVEN** 5 persons are selected for bulk deletion
@@ -356,13 +359,15 @@ When multiple objects are deleted in a single bulk operation, each object MUST r
 - **AND** the 2 restricted persons MUST be skipped
 - **AND** the response MUST include `skipped_uuids: ["uuid-4", "uuid-5"]` with the restriction reason
 - **AND** RESTRICT audit entries MUST be created for the 2 blocked attempts
+- @e2e exclude {a bulk API call with no screen of its own; asserted by phpunit:Service\ObjectServiceDeleteObjectsGoldenTest::testDeleteObjectsMatchesGolden case 'restrict' (the blocked uuid lands in skipped_uuids with REFERENTIAL_INTEGRITY_RESTRICT and its blocker count, the rest is still deleted) and Service\Object\ReferentialIntegrityOnDeleteActionsTest::testARestrictBlockIsAuditedOnTheObjectThatWasNotDeleted (the blocked attempt is audited)}
 
 #### Scenario: Bulk delete transaction isolation
 - **GIVEN** 100 objects are selected for bulk deletion
 - **WHEN** the bulk delete is executed
 - **THEN** each object's integrity check and cascade MUST run within its own transaction scope (via `executeIntegrityTransaction()`)
 - **AND** a failure on object #50 MUST NOT roll back deletions of objects #1-#49
-- **AND** the response MUST report partial success with counts of successful and failed deletions
+- **AND** the response MUST report partial success: the deleted objects in `deleted_uuids`, the failed ones in `skipped_uuids` with their reason in `skipped_reasons`
+- @e2e exclude {a bulk API call with no screen of its own; asserted by phpunit:Service\Object\DeletionIntegrityAtomicallyTest (each DeleteObject::deleteObject runs its integrity actions and root delete in its own DeletionIntegrity::atomically transaction: false rolls back, true commits) and Service\ObjectServiceDeleteObjectsGoldenTest::testDeleteObjectsMatchesGolden case 'handler fails' (b's failed delete is reported in skipped_uuids with DELETE_FAILED while a stays in deleted_uuids)}
 
 ### Requirement: The delete API response MUST include audit trail reference information
 

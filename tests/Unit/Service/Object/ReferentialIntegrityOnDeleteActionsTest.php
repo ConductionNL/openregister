@@ -1571,14 +1571,24 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 	}//end testApplyDeletionActionsSetNullOnArrayProperty()
 
 	/**
-	 * SET_NULL on an array property removes only the deleted uuid from the array and keeps the rest.
+	 * SET_NULL on an array property removes only the deleted uuid from the array and keeps the rest,
+	 * and its audit row names the removed reference.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-set_null-on-array-property-removes-specific-uuid
 	 */
 	public function testSetNullOnAnArrayPropertyRemovesOnlyTheDeletedUuid(): void {
 		$team = $this->createTestObject('team-1', '2', ['members' => ['person-1', 'person-2', 'person-3']]);
 		$this->objectMapper->method('findAcrossAllSources')->willReturn(['object' => $team, 'register' => new Register(), 'schema' => new Schema()]);
 		$this->objectMapper->method('update')->willReturnArgument(0);
+		$entries = [];
+		$this->auditTrailMapper->method('recordIntegrityAction')->willReturnCallback(
+			function (IntegrityAuditEntry $entry) use (&$entries): AuditTrail {
+				$entries[] = $entry;
+				return new AuditTrail();
+			}
+		);
 
 		$this->service->applyDeletionActions(
 			analysis: new DeletionAnalysis(
@@ -1593,6 +1603,11 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 		);
 
 		$this->assertSame(['person-1', 'person-3'], $team->getObject()['members']);
+		$this->assertSame(
+			[['referential_integrity.set_null', 'team-1', ['property' => 'members', 'previousValue' => 'person-2', 'newValue' => null, 'triggerObject' => 'person-2', 'triggerSchema' => 'person']]],
+			array_map(static fn (IntegrityAuditEntry $entry): array => [$entry->action, $entry->objectUuid, $entry->changed], $entries),
+			'the audit row names the one reference that was removed'
+		);
 	}//end testSetNullOnAnArrayPropertyRemovesOnlyTheDeletedUuid()
 
 	/**
