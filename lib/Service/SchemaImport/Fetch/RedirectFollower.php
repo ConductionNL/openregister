@@ -81,12 +81,7 @@ class RedirectFollower {
 			$current = (new RedirectLocation($current))->resolve(location: $next);
 		}
 
-		throw new SchemaFetchException([
-			'errorCode' => 'provider_unreachable',
-			'httpStatus' => 502,
-			'message' => 'The schema provider redirected more than ' . self::MAX_REDIRECTS . ' times.',
-			'detail' => ['url' => $request->url],
-		]);
+		throw new SchemaFetchException(['errorCode' => 'provider_unreachable', 'httpStatus' => 502, 'message' => 'The schema provider redirected more than ' . self::MAX_REDIRECTS . ' times.', 'detail' => ['url' => $request->url]]);
 	}//end follow()
 
 	/**

@@ -50,6 +50,13 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	private array $importers = [];
 
 	/**
+	 * The deprecated dialect routes, aliased onto the preset providers.
+	 *
+	 * @var PresetDialectAliases
+	 */
+	private readonly PresetDialectAliases $aliases;
+
+	/**
 	 * Constructor.
 	 *
 	 * Registers the bundled Schema.org and GGM importers over the committed,
@@ -58,15 +65,14 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 *
 	 * @param DialectDetector $detector The dialect detector.
 	 * @param ThreeWayMerge   $merge    The pure three-way merge.
-	 * @param PresetDialectAliases $aliases The deprecated dialect routes, aliased onto the preset providers.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) BundledImporters is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function __construct(
 		private readonly DialectDetector $detector,
-		private readonly ThreeWayMerge $merge,
-		private readonly PresetDialectAliases $aliases = new PresetDialectAliases(),
+		private readonly ThreeWayMerge $merge
 	) {
+		$this->aliases = new PresetDialectAliases();
 		foreach (BundledImporters::bundled() as $importer) {
 			$this->register(importer: $importer);
 		}

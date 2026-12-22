@@ -55,16 +55,14 @@ class SchemaProvidersController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $appName The app name.
 	 * @param IRequest $request The request.
 	 * @param SchemaProvidersControllerServices $services The store, the provider import service and the admin check.
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		private readonly SchemaProvidersControllerServices $services,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: 'openregister', request: $request);
 	}//end __construct()
 
 	/**
@@ -100,7 +98,7 @@ class SchemaProvidersController extends Controller {
 	public function create(): JSONResponse {
 		$data = $this->body();
 		if ($this->services->store->get((string)($data['id'] ?? '')) !== null) {
-			return $this->failure(code: 'invalid_provider', message: 'id: a provider with this id exists', status: Http::STATUS_UNPROCESSABLE_ENTITY);
+			return $this->failure(error: ['invalid_provider', Http::STATUS_UNPROCESSABLE_ENTITY], message: 'id: a provider with this id exists');
 		}
 
 		return $this->write(data: $data, status: Http::STATUS_CREATED);
@@ -119,7 +117,7 @@ class SchemaProvidersController extends Controller {
 	 */
 	public function update(string $id): JSONResponse {
 		if ($this->services->store->get($id) === null) {
-			return $this->failure(code: 'provider_not_found', message: 'There is no schema provider with this id.', status: Http::STATUS_NOT_FOUND);
+			return $this->failure(error: ['provider_not_found', Http::STATUS_NOT_FOUND], message: 'There is no schema provider with this id.');
 		}
 
 		$data = $this->body();
@@ -143,11 +141,11 @@ class SchemaProvidersController extends Controller {
 		try {
 			$removed = $this->services->store->delete($id);
 		} catch (InvalidArgumentException $e) {
-			return $this->failure(code: 'invalid_provider', message: $e->getMessage(), status: Http::STATUS_UNPROCESSABLE_ENTITY);
+			return $this->failure(error: ['invalid_provider', Http::STATUS_UNPROCESSABLE_ENTITY], message: $e->getMessage());
 		}
 
 		if ($removed === false) {
-			return $this->failure(code: 'provider_not_found', message: 'There is no schema provider with this id.', status: Http::STATUS_NOT_FOUND);
+			return $this->failure(error: ['provider_not_found', Http::STATUS_NOT_FOUND], message: 'There is no schema provider with this id.');
 		}
 
 		return new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT);
@@ -167,7 +165,7 @@ class SchemaProvidersController extends Controller {
 	public function probe(string $id): JSONResponse {
 		$provider = $this->services->store->get($id);
 		if ($provider === null) {
-			return $this->failure(code: 'provider_not_found', message: 'There is no schema provider with this id.', status: Http::STATUS_NOT_FOUND);
+			return $this->failure(error: ['provider_not_found', Http::STATUS_NOT_FOUND], message: 'There is no schema provider with this id.');
 		}
 
 		try {
@@ -287,7 +285,7 @@ class SchemaProvidersController extends Controller {
 		$source = new SourceReference(provider: $provider, reference: trim((string) ($this->body()['reference'] ?? '')));
 		if ($source->reference === '') {
 			$message = 'reference: name the type, class or path to import.';
-			return $this->failure(code: 'reference_not_found', message: $message, status: Http::STATUS_UNPROCESSABLE_ENTITY);
+			return $this->failure(error: ['reference_not_found', Http::STATUS_UNPROCESSABLE_ENTITY], message: $message);
 		}
 
 		return $source;
@@ -315,7 +313,7 @@ class SchemaProvidersController extends Controller {
 	 * @return JSONResponse The error response.
 	 */
 	private function noEnabledProvider(): JSONResponse {
-		return $this->failure(code: 'provider_not_found', message: 'There is no enabled schema provider with this id.', status: Http::STATUS_NOT_FOUND);
+		return $this->failure(error: ['provider_not_found', Http::STATUS_NOT_FOUND], message: 'There is no enabled schema provider with this id.');
 	}//end noEnabledProvider()
 
 	/**
@@ -324,7 +322,7 @@ class SchemaProvidersController extends Controller {
 	 * @return JSONResponse The error response.
 	 */
 	private function forbidden(): JSONResponse {
-		return $this->failure(code: 'forbidden', message: 'Only administrators may create schemas.', status: Http::STATUS_FORBIDDEN);
+		return $this->failure(error: ['forbidden', Http::STATUS_FORBIDDEN], message: 'Only administrators may create schemas.');
 	}//end forbidden()
 
 	/**
@@ -341,7 +339,7 @@ class SchemaProvidersController extends Controller {
 			return new JSONResponse(data: $exception->toArray(), statusCode: $exception->httpStatus);
 		}
 
-		return $this->failure(code: $importerCode, message: $exception->getMessage(), status: $exception->getHttpStatus());
+		return $this->failure(error: [$importerCode, $exception->getHttpStatus()], message: $exception->getMessage());
 	}//end readFailure()
 
 	/**
@@ -363,7 +361,7 @@ class SchemaProvidersController extends Controller {
 		try {
 			$provider = $this->services->store->save(data: $data, secret: $secret);
 		} catch (InvalidArgumentException $e) {
-			return $this->failure(code: 'invalid_provider', message: $e->getMessage(), status: Http::STATUS_UNPROCESSABLE_ENTITY);
+			return $this->failure(error: ['invalid_provider', Http::STATUS_UNPROCESSABLE_ENTITY], message: $e->getMessage());
 		}
 
 		return new JSONResponse(data: $provider->toArray(), statusCode: $status);
@@ -385,13 +383,13 @@ class SchemaProvidersController extends Controller {
 	 * The error model of design.md section 3.4; the field named by the
 	 * store's message goes in detail.field.
 	 *
-	 * @param string $code The error code.
+	 * @param array{0: string, 1: int} $error The error code and the HTTP status.
 	 * @param string $message A sentence a person can act on.
-	 * @param int $status The HTTP status.
 	 *
 	 * @return JSONResponse The error response.
 	 */
-	private function failure(string $code, string $message, int $status): JSONResponse {
+	private function failure(array $error, string $message): JSONResponse {
+		[$code, $status] = $error;
 		$detail = [];
 		if (preg_match('/^([A-Za-z0-9_.]+):/', $message, $match) === 1) {
 			$detail['field'] = $match[1];

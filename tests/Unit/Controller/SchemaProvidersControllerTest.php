@@ -170,7 +170,6 @@ class SchemaProvidersControllerTest extends TestCase {
 		$preview = new ProviderPreview(imports: $providerImport, mapper: new OpenRegisterMapper());
 
 		return new SchemaProvidersController(
-			appName: 'openregister',
 			request: $request,
 			services: new SchemaProvidersControllerServices(
 				access: new SchemaProviderAccess(
