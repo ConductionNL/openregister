@@ -72,3 +72,4 @@ No merges (WORKER.md top rule 3, coordinator decision 19:2xZ): this lane readies
 ## iafc-iq-main-green (2026-12-22T02:46:57Z, cb-8)
 - integriq#5013 (non-draft, to main): harness serves Service\Mapping* and Twig\Mapping* by pattern; guard test names any engine import the harness or stubs cannot load; repair step uses EngineFlowRunner::FLOW_SERVICE_CLASS; AuthenticationExtensionTest expects signedJwtExchangeToken.
 - Locally against openregister main 4f0a071: 15,382 tests, 0 errors, 0 failures (was 221 errors, 10 failures). OpenRegisterStubDriftTest already green, no stub change needed. phpcs, phpmd, psalm, phpstan clean.
+- (cb-7, 2026-12-22T02:47:43Z) openregister#16643 now also wires sync: true into the object-note step (outcome updated/present, sync needs dedupe externalId); READY written to the queue. Open: source deletion (soft-delete), outbound note events, adopt in a dry run.
