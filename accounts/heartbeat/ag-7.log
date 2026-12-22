@@ -38,3 +38,5 @@
 - 2026-12-22T14:34:43Z ag-7 run-end 31m reason:other: remaining lane step (lazy import fallback) touches the sync registration ~40 Dutch specs depend on, too large to start and verify before the run ends lanes:portal-boards-conduction-1220(pipelinq#5494 READY, portaliq#4916 tests green),portal-boards-commonground-1220(lost lease race to cc-8),perf-l10n-nextcloud-native-1222(nextcloud-vue#3647 draft)
 2026-12-22T20:04:48Z ag-7 start
 2026-12-22T20:31:47Z ag-7 end iafc-import-update-keeps-states openregister#16768 humaniq#1689
+2026-12-22T20:54:14Z ag-7 end iafc-webhook-registration-di integriq#5065
+- 2026-12-22T20:54:14Z ag-7 run-end 49m reason:goal-done-next-app-taken-then-time-up lanes:iafc-import-update-keeps-states,iafc-webhook-registration-di

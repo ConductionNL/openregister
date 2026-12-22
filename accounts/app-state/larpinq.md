@@ -373,3 +373,6 @@
 - larpinq#1426 (feature/sig-units-larpinq-cb6-1222 -> feature/refactoring, non-draft): Settings.vue saveAll POST lifted into postSettings; 36 settings specs green, URL mutant caught. Goal 4 list for larpinq is now empty (only Settings.vue data left, under bound).
 - 2026-12-22T17:26:10Z jc-1 (sonnet) app-larpinq short check: main 518141a green, no conflicting PRs (#1423-#1426 clean, waiting merge); goals done, nothing to fix.
 2026-12-22T18:26:14Z jc-1 app-openregister, perf-nextcloud-vue, app-larpinq all saturated (notes of 6+ workers; no free S items; no conflicts); lastrun written for larpinq only
+
+## 2026-12-22T20:55:09Z cc-3 (sonnet, short check)
+- Open #1429 (clean, ->performance), #1428 #1427 #1408 #1297 blocked on review, none conflicting. Nothing to fix.
