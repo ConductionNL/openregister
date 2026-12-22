@@ -61,7 +61,6 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 	private const COLUMNS = [
 		'id',
 		'uuid',
-		'status',
 		'subjects',
 		'subject_uuid',
 		'subject_register',
@@ -199,7 +198,9 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 		}
 
 		$this->subjects->recordTrigger(run: $run);
-		$runs->update($run);
+		// Only the `subjects` column, and no terminal event: update() would
+		// re-fire a finished run's ending for every run this step seeds.
+		$runs->writeSubjects(run: $run);
 
 		return 1;
 
@@ -222,9 +223,9 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 	 * 🔴 ONLY THE COLUMNS IN self::COLUMNS. A page of full rows decodes every
 	 * run's `log`, `context`, `items`, `marking` and `place_items`; with large
 	 * run logs one page of 500 is several gigabytes. The step reads the
-	 * `subject_*` columns and `subjects`, writes only `subjects` (an entity
-	 * update writes the changed fields alone), and keeps `status` because
-	 * `FlowRunMapper::update()` reads it to decide on the terminal event.
+	 * `subject_*` columns and `subjects`, and writes `subjects` alone through
+	 * writeSubjects(): not update(), which re-fires a finished run's terminal
+	 * event and would see no `log` to count its failed writes from.
 	 *
 	 * @param FlowRunMapperInterface $runs The mapper.
 	 *

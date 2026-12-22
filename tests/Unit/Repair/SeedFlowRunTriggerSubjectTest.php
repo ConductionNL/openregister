@@ -145,13 +145,15 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 					return ($pages[$index] ?? []);
 				}
 			);
-			$mapper->method('update')->willReturnCallback(
-				function (FlowRun $run): FlowRun {
+			$mapper->method('writeSubjects')->willReturnCallback(
+				function (FlowRun $run): bool {
 					$this->stored[] = $run;
 
-					return $run;
+					return true;
 				}
 			);
+			// 🔴 NEVER update(): it re-fires a finished run's terminal event.
+			$mapper->expects($this->never())->method('update');
 
 			$container->method('get')->willReturn($mapper);
 		}
@@ -295,15 +297,15 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 
 		$mapperThrows = $this->createMock(FlowRunMapper::class);
 		$mapperThrows->method('findAllRuns')->willReturn([$bad, $this->aRun('run-ok', 'obj-ok')]);
-		$mapperThrows->method('update')->willReturnCallback(
-			function (FlowRun $run): FlowRun {
+		$mapperThrows->method('writeSubjects')->willReturnCallback(
+			function (FlowRun $run): bool {
 				if ((string)$run->getUuid() === 'run-bad') {
 					throw new RuntimeException('row is locked');
 				}
 
 				$this->stored[] = $run;
 
-				return $run;
+				return true;
 			}
 		);
 
@@ -343,7 +345,7 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 	}//end testItReportsHowManyItSeeded()
 
 	/**
-	 * Every page selects exactly the columns the step reads, writes, or the mapper needs on update.
+	 * Every page selects exactly the columns the step reads or writes.
 	 *
 	 * An exact list, so neither `*` nor a large JSON column (`log`, `context`, `items`, ...) can be added without this test going red.
 	 *
@@ -362,14 +364,14 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 		$this->assertCount(2, $this->columns, 'every page is read with an explicit column list');
 		foreach ($this->columns as $columns) {
 			$this->assertEqualsCanonicalizing(
-				['id', 'uuid', 'status', 'subjects', 'subject_uuid', 'subject_register', 'subject_schema'],
+				['id', 'uuid', 'subjects', 'subject_uuid', 'subject_register', 'subject_schema'],
 				$columns
 			);
 		}
 	}//end testPagesSelectExactlyTheColumnsTheStepNeeds()
 
 	/**
-	 * A run hydrated from those columns alone is updated in `subjects` only.
+	 * A run hydrated from those columns alone is written in `subjects` only.
 	 *
 	 * @return void
 	 *
@@ -380,7 +382,6 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 			[
 				'id' => 7,
 				'uuid' => 'run-7',
-				'status' => 'completed',
 				'subjects' => null,
 				'subject_uuid' => 'obj-7',
 				'subject_register' => '3',
