@@ -579,3 +579,5 @@ iafc-iq-main-green	0	app-lanes/prompts/iafc-iq-main-green.md	LANE=iafc-iq-main-g
 iafc-or-main-green	0	app-lanes/prompts/iafc-or-main-green.md	LANE=iafc-or-main-green	opus
 launchpad-flaky-specs-1222	1	app-lanes/prompts/launchpad-flaky-specs-1222.md	LANE=launchpad-flaky-specs-1222	any
 iafc-wp1a-followups	0	app-lanes/prompts/iafc-wp1a-followups.md	LANE=iafc-wp1a-followups	opus
+iafc-overlay	1	app-lanes/prompts/iafc-overlay.md	LANE=iafc-overlay	opus
+iafc-ncvue-release	1	app-lanes/prompts/iafc-ncvue-release.md	LANE=iafc-ncvue-release	opus
