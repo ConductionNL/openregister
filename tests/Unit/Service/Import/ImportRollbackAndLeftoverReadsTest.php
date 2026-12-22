@@ -136,8 +136,14 @@ final class ImportRollbackAndLeftoverReadsTest extends TestCase {
 			['importJobId' => 'job-8', 'error' => 'ledger unavailable']
 		);
 
+		$stores = new ImportServiceStores(
+			$this->createMock(SchemaMapper::class),
+			$this->createMock(ObjectService::class),
+			new AuditTrailRecorder($audit),
+			$this->createMock(ObjectWriterInterface::class)
+		);
 		$service = new ImportService(
-			new ImportServiceStores($this->createMock(SchemaMapper::class), $this->createMock(ObjectService::class), new AuditTrailRecorder($audit), $this->createMock(ObjectWriterInterface::class)),
+			$stores,
 			new ImportServiceCodecs($this->createMock(TranslationCsvCodec::class), new MappingEngine($this->passThroughL10n())),
 			new ImportServiceRuntime($this->createMock(ContainerInterface::class), new NotifyPushBatch(), $logger),
 			$this->createMock(IGroupManager::class)

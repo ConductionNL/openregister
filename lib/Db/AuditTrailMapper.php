@@ -3645,14 +3645,18 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 */
 	#[\Override]
 	public function tombstoneImportedHistory(string $importJobId): int {
-		return $this->tombstoneWhere(
-			scope: static function (IQueryBuilder $qb) use ($importJobId): void {
-				$qb->andWhere($qb->expr()->eq('import_job_id', $qb->createNamedParameter($importJobId)))
-					->andWhere($qb->expr()->eq('cause', $qb->createNamedParameter(WriteCause::IMPORT)))
-					->andWhere($qb->expr()->isNotNull('occurred_at'));
-			},
-			reason: AuditTombstoneLedgerInterface::REASON_IMPORT_ROLLBACK
-		);
+		$scope = static function (IQueryBuilder $qb) use ($importJobId): void {
+			$qb->andWhere($qb->expr()->eq('import_job_id', $qb->createNamedParameter($importJobId)))
+				->andWhere($qb->expr()->eq('cause', $qb->createNamedParameter(WriteCause::IMPORT)))
+				->andWhere($qb->expr()->isNotNull('occurred_at'));
+		};
+
+		// An ordinary import brought no history: its rollback never touches the ledger.
+		if ($this->untombstonedWindow(scope: $scope) === []) {
+			return 0;
+		}
+
+		return $this->tombstoneWhere(scope: $scope, reason: AuditTombstoneLedgerInterface::REASON_IMPORT_ROLLBACK);
 	}//end tombstoneImportedHistory()
 
 	/**

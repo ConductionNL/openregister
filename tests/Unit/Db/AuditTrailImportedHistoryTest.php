@@ -131,14 +131,28 @@ final class AuditTrailImportedHistoryTest extends TestCase {
 	 */
 	public function testARollbackTombstonesOnlyTheJobsImportedHistory(): void {
 		$database = new MigratedSqliteDatabase($this, ['openregister_audit_trails']);
+		// The tombstone stamps purged_at with NOW(), which SQLite does not have.
+		$native = $database->connection()->getNativeConnection();
+		$now = static fn (): string => gmdate('Y-m-d H:i:s');
+		if (method_exists($native, 'createFunction') === true) {
+			$native->createFunction('NOW', $now, 0);
+		} else {
+			$native->sqliteCreateFunction('NOW', $now, 0);
+		}
 		$writer = $this->mapper(database: $database);
-		$entry = ['action' => 'update', 'user' => 'bob', 'userName' => 'Bob', 'changed' => ['a' => 1], 'occurredAt' => new DateTime('2022-05-06T07:08:09+00:00')];
+		$entry = [
+			'action' => 'update',
+			'user' => 'bob',
+			'userName' => 'Bob',
+			'changed' => ['a' => 1],
+			'occurredAt' => new DateTime('2022-05-06T07:08:09+00:00'),
+		];
 
 		$writer->setRequestImportJobId(importJobId: 'job-1');
 		$first = $writer->recordImportedHistory(object: $this->object(), entry: $entry);
 		$second = $writer->recordImportedHistory(object: $this->object(), entry: $entry);
-		$native = $writer->recordImportedHistory(object: $this->object(), entry: $entry);
-		$database->connection()->update('openregister_audit_trails', ['occurred_at' => null], ['id' => $native->getId()]);
+		$ownRow = $writer->recordImportedHistory(object: $this->object(), entry: $entry);
+		$database->connection()->update('openregister_audit_trails', ['occurred_at' => null], ['id' => $ownRow->getId()]);
 		$writer->setRequestImportJobId(importJobId: 'job-2');
 		$other = $writer->recordImportedHistory(object: $this->object(), entry: $entry);
 
@@ -156,9 +170,22 @@ final class AuditTrailImportedHistoryTest extends TestCase {
 
 		$purged = $database->connection()->fetchFirstColumn('SELECT id FROM openregister_audit_trails WHERE purged_at IS NOT NULL ORDER BY id');
 		$this->assertSame([$first->getId(), $second->getId()], array_map('intval', $purged));
-		$this->assertNotContains($native->getId(), array_map('intval', $purged));
+		$this->assertNotContains($ownRow->getId(), array_map('intval', $purged));
 		$this->assertNotContains($other->getId(), array_map('intval', $purged));
 	}//end testARollbackTombstonesOnlyTheJobsImportedHistory()
+
+	/**
+	 * A rollback of an import that brought no history never touches the ledger.
+	 *
+	 * @return void
+	 */
+	public function testARollbackWithoutImportedHistoryLeavesTheLedgerAlone(): void {
+		$database = new MigratedSqliteDatabase($this, ['openregister_audit_trails']);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+
+		$this->assertSame(0, $this->mapper(database: $database, container: $container)->tombstoneImportedHistory(importJobId: 'job-9'));
+	}//end testARollbackWithoutImportedHistoryLeavesTheLedgerAlone()
 
 	/**
 	 * An object to record the history of.

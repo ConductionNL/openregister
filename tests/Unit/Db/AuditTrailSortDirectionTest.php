@@ -49,12 +49,12 @@ use Psr\Log\LoggerInterface;
 
 class AuditTrailSortDirectionTest extends TestCase {
 
-	/** @var array<int, array{0: string, 1: string}> Every addOrderBy the run made. */
 	/**
 	 * A created sort orders on the original moment of imported history, else the write moment.
 	 */
 	private const CREATED_ORDER = 'COALESCE(occurred_at, created)';
 
+	/** @var array<int, array{0: string, 1: string}> Every addOrderBy the run made. */
 	private array $ordered = [];
 
 	/**
@@ -81,7 +81,7 @@ class AuditTrailSortDirectionTest extends TestCase {
 		$query->method('executeQuery')->willReturn($result);
 		$query->method('createFunction')->willReturnCallback(
 			function (string $call): IQueryFunction {
-				$function = $this->createMock(IQueryFunction::class);
+				$function = $this->createMock(originalClassName: IQueryFunction::class);
 				$function->method('__toString')->willReturn($call);
 				return $function;
 			}
