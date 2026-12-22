@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Characterisation tests for AuditTrailController::withActionPrefix().
+ * Characterisation tests for AuditListParams::withActionPrefix().
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Controller
@@ -17,9 +17,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
-use OCA\OpenRegister\Controller\AuditTrailController;
+use OCA\OpenRegister\Controller\Support\AuditListParams;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
 /**
  * A wildcard action becomes an action prefix; anything else is kept.
@@ -34,7 +33,7 @@ class AuditTrailActionPrefixTest extends TestCase
 	 * @return array The filters after the helper.
 	 */
 	private static function withActionPrefix(array $filters): array {
-		return (new ReflectionMethod(AuditTrailController::class, 'withActionPrefix'))->invoke(null, $filters);
+		return AuditListParams::withActionPrefix(filters: $filters);
 	}//end withActionPrefix()
 
 	/**

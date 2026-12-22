@@ -9,6 +9,7 @@ use OCA\OpenRegister\Db\AuditTrail\AuditPageRequest;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\AuditTrailControllerFactory;
 use OCA\OpenRegister\Controller\AuditTrailController;
+use OCA\OpenRegister\Controller\Support\AuditListParams;
 use OCA\OpenRegister\BackgroundJob\AuditTrailExportJob;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -307,10 +308,12 @@ class AuditTrailControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSystemParametersAreNotFilters(): void {
-		$method = new \ReflectionMethod($this->controller, 'buildFiltersFromParams');
 		$params = ['_limit' => 5, 'page' => 2, 'action' => 'update', 'cursor' => 'x', 'category' => 'domain', 'user' => 'anna', 0 => 'zero'];
 
-		$this->assertSame(['action' => 'update', 'user' => 'anna', 0 => 'zero'], $method->invoke($this->controller, $params));
+		$this->assertSame(
+			['action' => 'update', 'user' => 'anna', 0 => 'zero'],
+			(new AuditListParams(request: $this->request))->buildFiltersFromParams(params: $params)
+		);
 	}
 
 	public function testExportInvalidFormat(): void {
