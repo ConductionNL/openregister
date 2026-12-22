@@ -21,13 +21,19 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\SaveObject\SelfSubmission;
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Exception\FolderAccessDeniedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -68,11 +74,19 @@ final class SaveObjectSelfFolderGoldenTest extends TestCase {
 			return $userFolder;
 		});
 
-		$guardClass = new ReflectionClass(FolderManagementHandler::class);
-		$guard = $guardClass->newInstanceWithoutConstructor();
-		$guardClass->getProperty('rootFolder')->setValue($guard, $root);
-		$guardClass->getProperty('logger')->setValue($guard, new NullLogger());
-		$guardClass->getProperty('eventDispatcher')->setValue($guard, $this->createMock(IEventDispatcher::class));
+		$guard = new FolderManagementHandler(
+			services: new FolderManagementHandlerServices(
+				rootFolder: $root,
+				objectEntityMapper: $this->createMock(MagicMapperInterface::class),
+				registerMapper: $this->createMock(RegisterMapperInterface::class),
+				userSession: $this->createMock(IUserSession::class),
+				groupManager: $this->createMock(IGroupManager::class),
+				logger: new NullLogger(),
+				eventDispatcher: $this->createMock(IEventDispatcher::class),
+				mountCache: $this->createMock(IUserMountCache::class),
+				folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+			)
+		);
 
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
