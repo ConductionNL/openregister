@@ -241,6 +241,7 @@ class NoteServiceAudienceTest extends TestCase {
 		$stored = [];
 		$reply = $this->createMock(IComment::class);
 		$reply->method('getId')->willReturn('6');
+		$reply->method('getActorId')->willReturn('vtrouw');
 		$reply->method('getCreationDateTime')->willReturn(new \DateTime());
 		$reply->method('setMetaData')->willReturnCallback(function (array $meta) use (&$stored, $reply) {
 			$stored = $meta;
