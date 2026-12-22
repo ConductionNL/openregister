@@ -3143,6 +3143,7 @@ Service/Object/DraftDiscard.php,56,Service,Service,Service/Object/DraftDiscard.p
 Service/Object/DraftExpiry.php,225,Service,Service,Service/Object/DraftExpiry.php,0,,Core
 Service/Object/DraftFinder.php,97,Service,Service,Service/Object/DraftFinder.php,0,284,Core
 Service/Object/DraftFinderLifecycle.php,97,Service,Service,Service/Object/DraftFinderLifecycle.php,0,284,Core
+Service/Object/DraftFinderLookup.php,97,Service,Service,Service/Object/DraftFinderLookup.php,0,284,Core
 Service/Object/DraftListLens.php,59,Service,Service,Service/Object/DraftListLens.php,0,,Core
 Service/Object/DraftOwner.php,53,Service,Service,Service/Object/DraftOwner.php,2,388,Kernel
 Service/Object/DraftRemovalRecord.php,63,Service,Service,Service/Object/DraftRemovalRecord.php,0,,Core

@@ -52,24 +52,6 @@ trait DraftFinderLifecycle {
 	}//end draftVersionsOf()
 
 	/**
-	 * Store a new draft version of an object, as DraftService::create() does.
-	 *
-	 * @param ObjectEntity         $object  The live object.
-	 * @param string               $key     The draft key, unique per object.
-	 * @param string               $name    The display name; the key when blank.
-	 * @param array<string, mixed> $changes The changed fields.
-	 * @param string               $actor   Who made the draft.
-	 *
-	 * @return DraftVersion The stored draft version.
-	 *
-	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
-	 */
-	#[\Override]
-	public function createDraftVersion(ObjectEntity $object, string $key, string $name, array $changes, string $actor): DraftVersion {
-		return $this->draftService()->create(object: $object, new: new NewDraft(key: $key, name: $name, changes: $changes, actor: $actor));
-	}//end createDraftVersion()
-
-	/**
 	 * The live data with a draft version's changes on top, as DraftService::merged() does.
 	 *
 	 * @param ObjectEntity $object The live object.
@@ -154,28 +136,6 @@ trait DraftFinderLifecycle {
 
 		return $written;
 	}//end promoteOnce()
-
-	/**
-	 * The properties a validation excuses as not supplied: filled by the server, and for a draft also `required`.
-	 *
-	 * @param Schema               $schema The destination schema.
-	 * @param array<string, mixed> $object The object as validated.
-	 * @param bool                 $draft  Whether it is validated as a draft.
-	 *
-	 * @return array<string, string> Property => why it is excused.
-	 *
-	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
-	 */
-	#[\Override]
-	public function excusals(Schema $schema, array $object, bool $draft): array {
-		$policy  = new DraftStatusPolicy();
-		$excused = $policy->serverFilledExcusals(schema: $schema, object: $object);
-		if ($draft === true) {
-			$excused = array_merge($policy->requiredExcusals(schema: $schema), $excused);
-		}
-
-		return $excused;
-	}//end excusals()
 
 	/**
 	 * Announce that an object left draft: its held creation, then its activation, once.

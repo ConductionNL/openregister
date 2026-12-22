@@ -1023,6 +1023,7 @@ components:
       - ".*/lib/Service/Object/DraftExpiryPair[.]php"
       - ".*/lib/Service/Object/DraftFinder[.]php"
       - ".*/lib/Service/Object/DraftFinderLifecycle[.]php"
+      - ".*/lib/Service/Object/DraftFinderLookup[.]php"
       - ".*/lib/Service/Object/DraftListLens[.]php"
       - ".*/lib/Service/Object/DraftListing[.]php"
       - ".*/lib/Service/Object/DraftLiveData[.]php"
