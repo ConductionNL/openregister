@@ -94,6 +94,9 @@ No merges by this lane (rule 3).
 - openregister#16644 (non-draft, to main): explicit debug option. A terminal run whose context sets debugItems keeps that many items per place (cap 1,000, default the 5-item sample); the run read serves that sample; FlowRunDebugItems copies a flow's limits.debugItems into every queued run's context. tasks.md task 4 ticked. Tests: FlowRun 14 green, Service/Flow 4,424 green; phpcs/phpmd/psalm/phpstan clean on changed files; unit ratchet passed.
 - Still open: 2 and 7 (need a measurement on a large live run), 3b (run page), 5 (builds on draft #16633), 8.
 
+## iafc-or-main-green (cb-7, 2026-12-22T03:54:13Z)
+- openregister#16646 (feature/fix-pin-merges-contract, non-draft, to main): PinPerArrivalMerges reaches stored flows only through new Kernel contract Processes\FlowGraphMaintenanceInterface (graphs(limit, offset), replaceNodes(uuid, nodes)); FlowGraphMaintenance implements it in Processes, bound in ProcessesServiceBindings. Seven Flow tests moved from @dataProvider to #[DataProvider]. Modularity baseline regenerated for the one new exposed contract. openspec flow-token-semantics task 6b.
+- Locally: ComponentDependencyRulesTest + DataProvidersAreAttributesTest 6 OK; tests/Unit/Repair 560 OK; converted Flow tests + ProcessSeedPortsBindingTest 115 OK; phpcs/phpmd/psalm/phpstan clean on changed lib. Full tests/Unit/Architecture (2,552 tests) runs ~60/min here and was not run to the end (730 passed before stopping); CI covers it.
 ## iafc-wp1a-sync-run (2026-12-22T03:48:36Z, cc-7)
 - openregister#16633 (draft until marked ready; READY queued), head 32d0f9143. New: object-write `inputs` (REQ-FESR-019): transient transition inputs held per uuid (LifecycleTransientInputs, contract Kernel/Contracts/Processes/LifecycleTransientInputsInterface) around an update, merged into the matched transition's action payload by LifecycleActionListener and stripped before the save; covers lifecycle: import's off-edge move. Simulated write: start-state (static initial + createStates) and the draft rule (validated with required excused). ObjectService: no-schema save is a ValidationException, not a TypeError.
 - G-OR15 contract path: not reproduced on this head with a live NC35; needs the exact failing call from the Jira run.
@@ -101,3 +104,7 @@ No merges by this lane (rule 3).
 
 ## iafc-run-log-size task 5 (2026-12-22T03:51:09Z, cc-7)
 - On openregister#16633 (it builds on its `_write` outcomes), 12886ef39: an object-write step's report keeps `failures` ({item, uuid, error ≤500 chars}), one per failed write, never dropped. Still open: 2 and 7 (live measurement on a large run), 3b (run page paging), 8.
+
+## Coordinator, 2026-12-22 about 04:00
+- MERGED openregister #16644 (run-log debug option) and #16633 (WP1a, incl. `inputs`; coordinator marked it ready, since only G-OR15 on the app save path is left). Lane iafc-wp1a-sync-run: continue only with G-OR15 on the contract save path, as a small follow-up PR on main.
+- Local WP7 resumes: rebuild on main, then the real Jira run (comments off) and the idempotence runs.
