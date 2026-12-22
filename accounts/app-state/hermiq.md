@@ -455,3 +455,8 @@
 ## 2026-12-22T10:30:46Z cc-6 (sonnet) app-hermiq goal 4
 - main 88b17782 green. hermiq#2542 (feature/sig-units-hermiq-1222-cc6 -> feature/refactoring, non-draft): ScheduleService::dispatch split (blockingGate, clearPreviousRunState, deliverBudgetWarnings, ensureApprovalOrLog) and runCommitted split (runTurn); 1630 tests, phpcs/phpmd clean, mutants killed; two @SuppressWarnings removed.
 - Left: other long units unknown, run the gate-122 ratchet. Setup: composer-cloud.sh /home/user/hermiq (vendor cached).
+
+## 2026-12-22T12:00Z cb-2 (sonnet) app-hermiq goal 4
+- hermiq#2543 (feature/sig-units-hermiq-1222-cb2 -> feature/refactoring, non-draft): DelegationService::gate split (caller gates now DelegationChainGuard::checkCaller, target gates gateTarget), ChatController::warm split (warmAgent). 74+64 unit tests green, mutants killed, phpcs/phpmd clean.
+- Setup: ~/st/bin/composer-cloud.sh ~/hermiq; clone openregister next to hermiq (tests/bootstrap needs ../openregister, else ToolGrantResolver stub errors); pip install lizard==1.24.3.
+- Left: SessionController::removeLink (46), ScheduleService::runAgentViaEngine (73), AnswerCacheService::similarEntry (CCN 15), TalkMessageTool::invoke, PublicRetrievalService::retrieve, EvalScheduleEditor::save.
