@@ -1,1 +1,1 @@
-2026-12-22T06:52:07Z cc-7 openregister#16492 (draft) tasks 1-4 built at 47a81633 (occurredAt sealed when set, recordImportedHistory via Core port, @self.history on JSON import, 400 without historic); left 5 rollback, 6 ordering/UI+l10n, 8, 9
+2026-12-22T09:01:59Z cb-8 #16492 tasks 5,6,8 + 7 refusal tests pushed (3b062632, draft); left full check:strict + live import/rollback, then READY

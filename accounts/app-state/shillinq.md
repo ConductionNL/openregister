@@ -462,3 +462,7 @@
 
 ## 2026-12-22T06:54:54Z ag-4 (sonnet), app-shillinq
 - No code pushed. `composer install --prefer-dist` in the cloud sandbox ran 10+ minutes and left vendor/ incomplete (no vendor/bin, no phpunit/phpunit, no autoload), so nothing could be verified; a half-done WidgetCorsPolicy::allowedOrigin / PaymentLinkCreator::isOwnOrigin split (still CCN 6 after one extract) was reverted. Next owner: use the composer-local --prefer-source route from WORKER.md or bin/composer-cloud.sh on feature/test-coverage; lizard is installed with pip. #4114 still holds 34 units; remaining CCN 6-9 units are listed by lizard -l php lib -C 5 -w.
+
+## 2026-12-22T08:54:26Z ag-4 (sonnet), app-shillinq
+- shillinq#4115 (feature/refactor-shillinq-ccn-ag4-1222 -> feature/refactoring, non-draft): 11 units CCN 6-9 to 5 or less in 9 files. Unit tests of touched classes pass, phpcs and psalm clean.
+- Composer works with the composer-local --prefer-source route (WORKER.md); pip install lizard. Next: more units from lizard -l php lib -C 5 -w (about 760 left; CCN 9 list starts with OpenItemClearingService::unclearedLines, PayoutMatchingService::find, CounterSaleService::invoiceLine).

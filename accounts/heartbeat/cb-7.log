@@ -106,3 +106,5 @@
 - 2026-12-22T07:55:15Z cb-7 run-end 37m reason:context-full (one lane finished with 2 PRs; context too full to start another lane safely) lanes:iafc-synced-notes
 2026-12-22T08:19:21Z cb-7 start
 2026-12-22T08:42:51Z cb-7 end iafc-compare-shapes openregister#16670
+2026-12-22T08:56:55Z cb-7 end portaliq-check-specs-1222 READY portaliq#4902
+- 2026-12-22T08:56:55Z cb-7 run-end 37m reason:other: second lane turned out a duplicate of cc-7 (lease race), finished near the 40-minute mark lanes:iafc-compare-shapes,portaliq-check-specs-1222

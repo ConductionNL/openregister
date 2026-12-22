@@ -625,3 +625,5 @@
 
 ## 2026-12-22T08:00Z ag-5 (sonnet), app-portaliq
 - Goal 1: main 68088316 failures are CI infrastructure only (hydra-gates ref pin, apt-get timeouts in Quality Report, rate limit in the issue sync); no code cause. Goal 4: portaliq#4899 (feature/sig-portaliq-ag5-1222 -> feature/refactoring, non-draft) moves the greeting/account-label/details-intro fields of PortalShell::project and 3 helpers into PortalGreetingShell; 8549 unit green, phpcs/phpmd clean, cap mutant killed. Next group to move out of project(): inbox* and detailsCards/detailsRecord/detailsNotices.
+
+- 2026-12-22T08:55:33Z cc-7 (portal-signed-in-load-1222): cloud/user CSP call = src/editor/signedInLanguage.js (buildiq square). Client fix on feature/fix-site-host-relative-urls; the server side (portalConfig.userLanguage) is blocked by phpmd limits in SiteShell and PortalPageController, see lastrun. portaliq#4901 (check:specs runner) is READY.
