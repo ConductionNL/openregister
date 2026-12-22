@@ -151,3 +151,5 @@
 2026-12-22T20:38:49Z jc-3 end app-hermiq green:yes scenarios:none perf:0 sig:0 units
 - 2026-12-22T20:38:49Z jc-3 run-end 6m reason:other: app lanes exhausted by earlier workers (only drift decisions or stack-bound work left) lanes:app-dossiq(released),app-hermiq
 2026-12-22T21:38:30Z jc-3 start
+2026-12-22T21:38:48Z jc-3 idle: free lanes saturated (or-phpmd-coupling-2, app-openregister per ag-2/ag-3/jc-1 notes; perf-learniq waits on a live stack; cov/app lanes need a 12 min stack and whole-run work this run could not finish)
+- 2026-12-22T21:38:48Z jc-3 run-end 3m reason:other: no free lane with a small safe change; app-openregister and or-phpmd-coupling-2 saturated per notes, perf-* wait on merges or a live stack lanes:none
