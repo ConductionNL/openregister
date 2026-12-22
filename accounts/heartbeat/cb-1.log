@@ -100,3 +100,5 @@
 2026-12-22T08:37:18Z cb-1 start
 2026-12-22T08:44:31Z cb-1 end app-openregister conflicts unblocked, 7 PRs
 2026-12-22T12:36:34Z cb-1 start
+2026-12-22T12:46:32Z cb-1 end app-thematiq green:yes scenarios:n/a perf:0 sig:0 (tests for delete units)
+- 2026-12-22T12:46:32Z cb-1 run-end 15m reason:other: one app batch pushed (thematiq#3692), session tool limits; remaining thematiq units need extraction into new classes lanes:app-thematiq
