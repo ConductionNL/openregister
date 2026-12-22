@@ -97,3 +97,5 @@
 2026-12-22T09:51:27Z cb-3 end perf-openregister items 0/0 (no open item for openregister)
 - 2026-12-22T09:51:27Z cb-3 run-end 6m reason:other: only perf-openregister taken, it has no open item; next free lanes (perf-dossiq L/M, cov-*) need a full seeded NC stack build and measuring, not started in this short run lanes:perf-openregister
 2026-12-22T10:51:33Z cb-3 end app-versioniq main green, nothing to do
+2026-12-22T11:07:10Z cb-3 end app-keepiq 3 goal-4 units (#2382-#2384)
+- 2026-12-22T11:07:10Z cb-3 run-end 26m reason:other: three keepiq goal-4 units done, one lane only, stopping to avoid a stale session lanes:app-versioniq,app-keepiq
