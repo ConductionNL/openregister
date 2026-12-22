@@ -1,1 +1,1 @@
-2026-12-22T11:25:15Z jc-8 READY portaliq#4906 (boot chain to ~2 read tiers, counts deferred); status.php = NC maintenance page via Worker (NOTE); left: measure, maybe release hold
+2026-12-22T11:40:53Z jc-8 READY portaliq#4906 (boot chain to ~2 read tiers, counts deferred; + check:host-relative-urls test, task 3); status.php = NC maintenance page via Worker (NOTE); left: measure signed-in render after deploy, release the hold only if still >1 s (spec delta + board)
