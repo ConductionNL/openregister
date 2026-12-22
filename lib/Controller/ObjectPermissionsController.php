@@ -45,7 +45,6 @@ use OCA\OpenRegister\Controller\Support\HiddenObjectAnswer;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\Rbac\AccessReviewGateInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectAccessReportInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -53,7 +52,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Controller\Support\ObjectPermissionsControllerServices;
 
 /**
@@ -64,13 +62,6 @@ use OCA\OpenRegister\Controller\Support\ObjectPermissionsControllerServices;
 class ObjectPermissionsController extends Controller {
 
 	/**
-	 * Records why an access set could not be assembled.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
 	 * Names the register and schema the request resolved.
 	 *
 	 * @var ObjectOperationsInterface
@@ -78,18 +69,11 @@ class ObjectPermissionsController extends Controller {
 	private readonly ObjectOperationsInterface $objectService;
 
 	/**
-	 * Assembles the answer.
+	 * The controller's collaborators.
 	 *
-	 * @var ObjectAccessReportInterface
+	 * @var ObjectPermissionsControllerServices
 	 */
-	private readonly ObjectAccessReportInterface $report;
-
-	/**
-	 * Resolves the object and decides who may ask.
-	 *
-	 * @var AccessReviewGateInterface
-	 */
-	private readonly AccessReviewGateInterface $gate;
+	private readonly ObjectPermissionsControllerServices $services;
 
 	/**
 	 * Constructor.
@@ -103,9 +87,7 @@ class ObjectPermissionsController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->objectService = $services->objectService;
-		$this->report = $services->report;
-		$this->gate = $services->gate;
-		$this->logger = $services->logger;
+		$this->services = $services;
 	}//end __construct()
 
 	/**
@@ -216,7 +198,7 @@ class ObjectPermissionsController extends Controller {
 		}
 
 		try {
-			return new JSONResponse($this->report->historyFor(object: $object, moment: $at));
+			return new JSONResponse($this->services->report->historyFor(object: $object, moment: $at));
 		} catch (\Throwable $e) {
 			// An unreadable trail is reported as unreadable. Answering "no
 			// changes" would be the same shape as "nothing ever changed", which
@@ -255,7 +237,7 @@ class ObjectPermissionsController extends Controller {
 	 * @return array The access set.
 	 */
 	private function accessSetOf(ObjectEntity $object): array {
-		return $this->report->setFor(
+		return $this->services->report->setFor(
 			object: $object,
 			table: new RegisterSchemaRef(register: $this->objectService->getRegister(), schema: $this->objectService->getSchema())
 		);
@@ -270,7 +252,7 @@ class ObjectPermissionsController extends Controller {
 	 * @return JSONResponse The 500.
 	 */
 	private function unassembled(\Throwable $exception, string $id): JSONResponse {
-		$this->logger->error(
+		$this->services->logger->error(
 			message: '[ObjectPermissionsController] The access set for {uuid} could not be assembled: {error}',
 			context: ['uuid' => $id, 'error' => $exception->getMessage(), 'exception' => $exception]
 		);
@@ -288,7 +270,7 @@ class ObjectPermissionsController extends Controller {
 	 * @return JSONResponse|null The refusal, or null when the caller may ask.
 	 */
 	private function requireAccessReview(ObjectEntity $object): ?JSONResponse {
-		if ($this->gate->mayReviewAccess(object: $object) === true) {
+		if ($this->services->gate->mayReviewAccess(object: $object) === true) {
 			return null;
 		}
 
@@ -310,6 +292,6 @@ class ObjectPermissionsController extends Controller {
 	 * @return ObjectEntity|JSONResponse The object, or the refusal.
 	 */
 	private function resolveObject(ObjectRef $ref): ObjectEntity|JSONResponse {
-		return ($this->gate->resolve(ref: $ref) ?? HiddenObjectAnswer::notFound());
+		return ($this->services->gate->resolve(ref: $ref) ?? HiddenObjectAnswer::notFound());
 	}//end resolveObject()
 }//end class
