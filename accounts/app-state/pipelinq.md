@@ -547,3 +547,12 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - Goal 1: main red = PHPUnit (fixed by #5514, pending) + Quality Report (rolls up the same PHPUnit failure). No conflicting PRs.
 - Goal 4: pipelinq#5515 (feature/refactor-pipelinq-cc1-1222c -> feature/refactoring, non-draft): MailTransportService::loadOne/loadDefaultTransport (findTransport, findDefaultRows) and PaymentInstalments::parts (partOf); Marketing 381 + Quote 93 unit tests OK, mutants caught.
 - Left (lizard NLOC>25): ZgwApiClient::send/translateTransportError, WebChatService::start, QuoteSender::send, DemoJourneySeeder::remove, MailTransportService::sendOneDelivery. TIP: bootstrap ~/boot.php with stubs-first PSR-4 for OCA\OpenRegister (tests/Stubs then a clone of openregister/lib), phpunit 10.5 phar; never run git stash.
+
+## 2026-12-22T22:28:57Z jc-1 (sonnet, cov-pipelinq-n-z)
+- pipelinq#5516: RegisterSchemaPostureTest (ticket archival block, client/contact not translatable), 2 scenarios linked. Of 400 non-UI n-z scenarios most hit spec drift (activity text, pipeline translatable, SLA/report UI). Next: pos-* and product-service-catalog specs.
+
+## 2026-12-22T22:48:11Z jc-4 (sonnet, app-pipelinq) goal 1 + goal 4
+- Goal 1: main fix #5514 still waiting on CI (quality jobs queued), no conflicting PRs.
+- Goal 4: pipelinq#5517 (feature/refactor-pipelinq-jc4-1222 -> feature/refactoring, non-draft): ZgwApiClient::send/translateTransportError (dispatch, decodeBody, errorForStatus), WebChatService::start (openConversation); Zgw+WebChat 181 unit tests OK, 2 mutants caught.
+- Also EventEmailService::sendConfirmation (waitlistMail, placeMail) pushed to #5517; Marketing 381 tests same as base, mutant caught.
+- Left (lizard NLOC>25): CaseTypeContributionProvider::getCaseTypes (data array), Application boot helpers. TIP: ~/boot.php needs PSR-4 for OCA\Pipelinq\Tests\Unit\ -> tests/Unit/ before Tests\ -> tests/.

@@ -516,3 +516,8 @@
 
 ## 2026-12-22T21:24:54Z ag-1 (sonnet), app-shillinq goal 4
 - shillinq#4140 (feature/refactor-shillinq-ccn-ag1-1222 -> feature/refactoring, non-draft): 4 CCN 9 units to <=7 (PaymentRunLockListener::handleUpdate, JurisdictionLockListener::handle, VatReturnChecks::reverseChargeUnpaired, McpVatReturnTools::periodProblem). Listener tests, tests/Unit/Standards (1001) green, phpcs clean, mutation on the owed/deducted split killed. Left CCN 9: SustainabilityChecks::ageBandsConsistent, NationalReportingConditions::debtsMaturityValid, InvoiceMentionsTailChecks::hasCategory, VatReturnReportGenerator::preparedReturn, PayrollGuard::resolvePayroll, StockReservationGuard::findInventoryStock.
+
+## 2026-12-22T22:42:57Z cc-1 (sonnet) app-shillinq goal 4
+- shillinq#4141 (feature/refactor-shillinq-ccn-cc1b-1222 -> feature/refactoring, non-draft): SustainabilityChecks::ageBandsConsistent, NationalReportingConditions::debtsMaturityValid, InvoiceMentionsTailChecks::hasCategory, VatReturnReportGenerator::preparedReturn, PayrollGuard::resolvePayroll split (lizard CCN<=8 list: 11 -> 6). Standards/Lifecycle/Reporting units green, phpcs/psalm clean; a surviving mutant on bandCount pinned with 2 cases.
+- Left CCN 9: MaterialiseGlTransactionAction::execute/write, EuExpenditureGuard::isProcurementBound, StockReservationGuard::findInventoryStock, SaftFileGroups::partyListComplete, StatementCalculator::cashFlowMovements. Then CCN 8 and below via lizard -C 5.
+- 2026-12-22T22:42:57Z cc-1 run-end 8m reason:other: stopped after one batch to save budget; refactor batch pushed lanes:app-shillinq

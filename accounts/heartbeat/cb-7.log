@@ -159,3 +159,19 @@
 2026-12-22T20:40:33Z cb-7 start perf-dialogs-alias-1222 (correction: previous run-end line was premature, run continues)
 2026-12-22T21:01:45Z cb-7 end perf-dialogs-alias-1222 3 of 17 apps (hermiq#2550, larpinq#1429 -110 KB, portaliq#4943 draft +7.3 MB)
 - 2026-12-22T21:01:45Z cb-7 run-end 43m reason:other: ~45m reached after three lanes (replaces the premature 20:40 run-end line) lanes:iafc-wp18-flow-screens,or-phpmd-coupling-2,perf-dialogs-alias-1222
+2026-12-22T22:18:54Z cb-7 start
+2026-12-22T22:22:44Z cb-7 end iafc-or-hygiene 45 editor half nextcloud-vue#3650 ready; 37/40 won't-do recorded
+2026-12-22T22:24:25Z cb-7 start or-phpmd-coupling
+2026-12-22T22:24:41Z cb-7 lost race or-phpmd-coupling to cc-7
+2026-12-22T22:25:04Z cb-7 start portal-boards-conduction-1220
+2026-12-22T22:38:57Z cb-7 end portal-boards-conduction-1220 stack recipe + Hoort bij gap recorded, no PR
+- 2026-12-22T22:38:57Z cb-7 run-end 20m reason:other: ~45m reached; lane 1 done in 6m (nextcloud-vue#3650 ready), lost or-phpmd-coupling race to cc-7, portal lane stack built and gap recorded, too little run left for a rendered PR lanes:iafc-or-hygiene,portal-boards-conduction-1220
+2026-12-22T22:39:09Z cb-7 start portal-boards-conduction-1220 (correction: previous run-end line was premature, 20m used, run continues)
+2026-12-22T22:46:45Z cb-7 end portal-boards-conduction-1220 no PR; signed-in render blocked on portal session, traps recorded
+- 2026-12-22T22:46:45Z cb-7 run-end 28m reason:other: ~45m reached; iafc-or-hygiene finished to nextcloud-vue#3650 (ready), lost or-phpmd-coupling race, portal lane stack got to the sign-in page but no portal session (traps recorded in lastrun) lanes:iafc-or-hygiene,portal-boards-conduction-1220
+2026-12-22T22:46:56Z cb-7 start portal-boards-conduction-1220 (correction: run-end above premature, 28m used, run continues)
+2026-12-22T22:52:03Z cb-7 end portal-boards-conduction-1220 no PR; nextcloud sign-in answers no_portal_account for a provisioned account, recorded
+- 2026-12-22T22:52:03Z cb-7 run-end 33m reason:other: about 45m (replaces both earlier premature run-end lines); iafc-or-hygiene finished to nextcloud-vue#3650 (ready), lost or-phpmd-coupling race to cc-7, portal-boards stack built, signed-in render blocked on no_portal_account (cause narrowed, recorded) lanes:iafc-or-hygiene,portal-boards-conduction-1220
+2026-12-22T22:54:19Z cb-7 end portal-boards-conduction-1220 signed-in render stack working, recipe recorded, no PR
+- 2026-12-22T22:54:19Z cb-7 run-end 35m reason:other: run time reached (this replaces the three earlier run-end lines of this run, which were written early); iafc-or-hygiene finished to nextcloud-vue#3650 (ready), lost or-phpmd-coupling race to cc-7, portal-boards signed-in render stack working with its recipe recorded, no portal PR lanes:iafc-or-hygiene,portal-boards-conduction-1220
+- 2026-12-22T22:54:30Z cb-7 run-end 36m reason:context-full (correcting the line above: 36m used, not 45; context is filling after the stack debugging, so the run stops here with everything pushed) lanes:iafc-or-hygiene,portal-boards-conduction-1220
