@@ -442,3 +442,8 @@
 ## 2026-12-21T22:38Z cc-6 (sonnet, app-shillinq), goal 4
 - shillinq#4110 (feature/refactor-shillinq-sig-cc6-1221 -> feature/refactoring, non-draft): 8 units split (FefoSort::sortLots, SepaPain008Validator schemaErrors/creditorErrors, ReserveBalances overview/sums, RelationRecords rows/one, RelationLinkService suggestions/matches, RelationBothSidesService::forAdministration, EnsiaCycleSteps createFindings/withStatement). Full unit suite 15877 OK, psalm clean, phpcs clean. Not merged by me.
 - Setup: bash ~/st/bin/composer-cloud.sh ~/shillinq took ~6 min. lizard (-C 9 -L 15) still lists many units; left: SepaPain008Generator write* methods, Application::register*, AppHostRegistration::registerSettings, ReserveBalances chain/yearRow/journalFor, RelationLinkService::link, RelationBothSidesService::csvCell/relation.
+
+2026-12-22T01:30Z cb-5 (sonnet, app-shillinq), goal 1
+- Promotion #4085 (feature/refactoring -> main) was CONFLICTING in tests/Unit/Service/IntercompanyMatchingServiceTest.php only (stub savedObjects: last-wins vs list per schema). Merged origin/main into feature/refactoring (8a465792), kept main's list shape, first test reads end(); full unit 15961 OK, psalm clean. Now mergeable, blocked on checks.
+- Open for the next owner: read #4085 checks once they ran; #4110 clean, #4102/#4001/#3991 drafts.
+- TRAP: `git fetch origin a b` then `git checkout FETCH_HEAD` gives the FIRST ref (main), not the second.
