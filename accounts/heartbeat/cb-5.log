@@ -63,3 +63,5 @@
 2026-12-21T23:09:48Z cb-5 end thematiq-css-consolidation thematiq#3686
 - 2026-12-21T23:09:48Z cb-5 run-end 22m reason:other: one lane taken, no stack in this sandbox for core-apps; stopped after pushing #3686 lanes:thematiq-css-consolidation
 2026-12-22T00:05:34Z cb-5 start
+2026-12-22T00:06:43Z cb-5 end app-launchpad #4601 withdrawn, nothing else buildable
+- 2026-12-22T00:06:43Z cb-5 run-end 12m reason:other: only app-launchpad taken, nothing buildable there; context kept short, other free lanes need a stack lanes:app-launchpad
