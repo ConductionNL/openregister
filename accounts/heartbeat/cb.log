@@ -2088,3 +2088,4 @@
 2026-12-22T12:12:16Z cb-6 end app-learniq green:yes scenarios:none perf:0 sig:0
 2026-12-22T12:14:31Z cb-8 end or-schema-sources-l1 L1.4+L1.6(part) pushed to feature/schema-import-external-sources ff9f8cac
 2026-12-22T12:26:22Z cb-8 start
+2026-12-22T12:48:06Z cb-8 end portal-boards-commonground-1220 portaliq#4913 READY (PtInvoices table cells 14px)
