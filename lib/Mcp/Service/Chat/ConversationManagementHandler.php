@@ -68,13 +68,6 @@ class ConversationManagementHandler {
 	private const RECENT_MESSAGES_COUNT = 10;
 
 	/**
-	 * Builds the LLM provider configuration for titles and summaries.
-	 *
-	 * @var ChatProviderConfigs
-	 */
-	private readonly ChatProviderConfigs $configs;
-
-	/**
 	 * Constructor
 	 *
 	 * @param ConversationStores       $stores          Conversation and message rows.
@@ -90,7 +83,6 @@ class ConversationManagementHandler {
 		private readonly AppSettingsInterface $settingsService,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->configs = new ChatProviderConfigs();
 	}//end __construct()
 
 	/**
@@ -156,7 +148,7 @@ class ConversationManagementHandler {
 		$llmConfig = $this->settingsService->getLLMSettingsOnly();
 		$chatProvider = $llmConfig['chatProvider'] ?? null;
 
-		$config = $this->configs->titleConfig(chatProvider: $chatProvider, llmConfig: $llmConfig);
+		$config = (new ChatProviderConfigs())->titleConfig(chatProvider: $chatProvider, llmConfig: $llmConfig);
 		if ($config === null) {
 			return $this->generateFallbackTitle(message: $firstMessage);
 		}
@@ -507,7 +499,7 @@ class ConversationManagementHandler {
 		// Build conversation text.
 		$conversationText = $this->buildConversationText(messages: $messages);
 
-		$config = $this->configs->summaryConfig(chatProvider: $chatProvider, llmConfig: $llmConfig);
+		$config = (new ChatProviderConfigs())->summaryConfig(chatProvider: $chatProvider, llmConfig: $llmConfig);
 
 		// Generate summary.
 		$prompt = 'Summarize the following conversation concisely. ';
