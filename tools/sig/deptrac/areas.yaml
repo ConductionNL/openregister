@@ -490,6 +490,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/EntityChangesPage[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ExampleSetRunReport[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/FormerSlugSignal[.]php$'
         - type: directory
           value: 'lib/Controller/Support/GdprRegisterAccess[.]php$'

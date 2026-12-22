@@ -251,6 +251,7 @@ components:
       - ".*/lib/Controller/Support/EmptyValueStripper[.]php"
       - ".*/lib/Controller/Support/EncodedJsonResponse[.]php"
       - ".*/lib/Controller/Support/EntityChangesPage[.]php"
+      - ".*/lib/Controller/Support/ExampleSetRunReport[.]php"
       - ".*/lib/Controller/Support/FormerSlugSignal[.]php"
       - ".*/lib/Controller/Support/GdprRegisterAccess[.]php"
       - ".*/lib/Controller/Support/GdprRegisterReplies[.]php"
