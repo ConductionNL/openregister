@@ -2121,3 +2121,4 @@
 - 2026-12-22T03:50:08Z cc-2 run-end 16m reason:other: hermiq red reds fixed in one PR, next app lanes mostly freshly worked or leased lanes:app-hermiq
 2026-12-22T03:48:36Z cc-7 end iafc-wp1a-sync-run openregister#16633 READY queued (inputs + simulate rules + no-schema fix)
 2026-12-22T03:51:09Z cc-7 end iafc-run-log-size task 5 on openregister#16633
+- 2026-12-22T03:51:22Z cc-7 run-end 29m reason:other: both iafc lanes taken this run reached a stop (openregister#16633 READY queued); the rest of their items need a live large-run measurement or a second openregister PR in one run, and the context is large lanes:iafc-wp1a-sync-run,iafc-run-log-size
