@@ -62,3 +62,7 @@
 - 2026-12-22T04:08:40Z app-openregister (pool cb-1) NOTE: #16491 CONFLICTING with real code conflicts (NoteService, FlowTokenRouter); consider WITHDRAWN if the newer phpmd-size PRs supersede it. READY openregister#16645 and #16648 are opened non-draft.
 - 2026-12-22T04:05:45Z cb-8 NOTE openregister main unit_ratchet --check over slack again after #16592-#16644 (size>30 +162, complexity +164, size>15 +85; EntityReadNode, ObjectNoteNode, AntiJoinNode, CollectNode, MappingRuleShape, MappingTemplateEscapes). Not in #16615 (component rows pushed there, 6c57fecf0). Merges keep landing while Modularity is red, so the ratchet regression grows unseen; needs its own main-green split PR.
 - 2026-12-22T04:09:51Z or-phpmd-coupling-2 (pool cc-5) NOTE: openregister has 56 open phpmd PRs (coupling/size/static lanes, 2 to 138 files each, many overlapping the same classes, 3 blocked, rest mergeable unknown). A 57th PR adds conflicts, so cc-5 released the lane without code. Suggest: merge the green non-draft ones oldest first, and let one worker consolidate or close the superseded ones before any new or-phpmd claim.
+
+## iafc-iq-sync-fixes, ag-8, 2026-12-22T05:26:21Z
+- integriq#5017 grew by item 30 (probe step with an empty source setting names it, commit ce7c2ce5); still READY (draft, after #5014). Local: tests/Unit/Service 8,546 OK, static clean on changed files.
+- 2026-12-22T05:26:21Z iafc-iq-sync-fixes (pool ag-8) READY integriq#5017
