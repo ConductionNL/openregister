@@ -415,3 +415,8 @@
 
 2026-12-22T19:10:01Z jc-6 (sonnet) app-buildiq
 - Goal 1: main d21e6cc green. buildiq#2564 (feature/refactor-buildiq-jc6-20261222 -> feature/refactoring, non-draft): ruleSetRan, CopilotService::discard/execute 5 -> 4 or fewer params; 1175 tests green, mutation killed. Left: ApplicationsController::installFromTemplateArray (5 params, 74 lines); gate-123 floor miss is javascript unit_complexity >5 (20.3%, limit 20.2%).
+
+2026-12-22T19:24:06Z ag-1 (sonnet) app-buildiq
+- Goal 4: buildiq#2565 (feature/refactor-buildiq-ag1-20261222 -> feature/refactoring, non-draft): ApplicationsController::installFromTemplateArray 5 -> 3 params (TemplateInstall object; interface, 3 callers, 8 test files updated). 867 controller+import tests green, slug mutation caught. Last known 5-param unit; recheck gate-122 report.
+- Setup: composer-cloud.sh ~/bq took ~6 min; vendor cached in ~/w.
+- 2026-12-22T19:24:06Z ag-1 run-end reason:other: container clock reports only ~3 min since start despite real work, so the 45-minute rule cannot be measured; goal 4 list for buildiq is empty lanes:app-buildiq
