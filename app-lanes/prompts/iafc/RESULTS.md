@@ -225,3 +225,9 @@ No merges by this lane (rule 3).
 ## iafc-run-log-size item 8 (ag-8, 2026-12-22T09:27:42Z)
 - openregister#16432 (hotfix/seed-flow-run-subject-oom-main, non-draft, the column-limited SeedFlowRunTriggerSubject page from 18 Dec): main merged in (was 1,451 behind), and the step no longer writes through FlowRunMapper::update(), which re-fired FlowRunTerminalEvent (task/case/timer/lock listeners) for every finished run it seeded, with 0 failed writes because no log was read. New narrow FlowRunWriterInterface::writeSubjects() (UPDATE subjects WHERE id); the page drops status. Repair test 11 OK (asserts update() never called), mapper test 7 OK, phpcs 0 errors on lib. psalm not run locally (timed out). Other repair steps touching flow runs (FlowVersionOneBackfill) already use a narrow UPDATE.
 - Item 9's "turn maintenance mode off on a fatal error" is Nextcloud core's repair runner, not ours: an OOM is a PHP fatal, no app-side handler runs. Documented here: after a crashed occ maintenance:repair, run occ maintenance:mode --off.
+
+## Coordinator, 2026-12-22 about 10:00
+- MERGED integriq #5018 (read-only source guard; same head as the coordinator review).
+- Ruben decided: the old Jira notes are adopted within the backfill window only.
+- Local: all four syncs are idempotent on the new build (Tempo: 566 updates are case links to this morning's new cases, i.e. convergence).
+- New lane humaniq-timesheet-repair-idempotent: the humaniq repair created 2 x 722 time entries.
