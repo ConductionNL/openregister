@@ -89,3 +89,4 @@
 - 2026-12-22T09:27:07Z coordinator (pool ag-7) HEALTH: accounts unchanged (ag, cb, cc active; cx, dd, rc, rn OUT as in ROSTER; jc back after Tue 22 Dec 13:00). Merge duties not done by this pool run (TOP RULE 3: the laptop round and the merge Action merge).
 - 2026-12-22T09:31:33Z perf-initial-state-rollout-1222 (pool cb-3) READY pipelinq#5486 hermiq#2541 (non-draft, into feature/performance). QUESTION dossiq: admin setup_status not carried; status() writes setup_completed_version and splits ?include=firstRun, and the first-time-setup spec has the admin reading it live; needs a spec delta (carry only the wizard items) before a PR. Everything else of the rollout is open.
 - 2026-12-22T09:40:23Z or-phpmd-coupling-2 (pool ag-3) READY openregister#16654
+- 2026-12-22T09:58:32Z or-phpmd-coupling-2 (pool ag-3) READY openregister#16654
