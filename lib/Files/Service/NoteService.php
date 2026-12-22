@@ -29,6 +29,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
+use OCA\OpenRegister\Kernel\Contracts\Value\NoteSource;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 use OCA\OpenRegister\Db\StoredEntity;
@@ -489,6 +490,7 @@ class NoteService implements NoteServiceInterface {
 		}
 
 		$this->applyAudience(comment: $comment, groups: $audience);
+		(new NoteSyncFields())->apply(comment: $comment, draft: $draft);
 	}//end applyDraft()
 
 	/**
@@ -607,7 +609,7 @@ class NoteService implements NoteServiceInterface {
 			throw new NoteEditForbiddenException();
 		}
 
-		if ($edit->message !== null && $comment->getActorId() !== $userId && $edit->mayManage === false) {
+		if ($edit->message !== null && (new NoteSyncFields())->writtenBy(comment: $comment, userId: $userId) === false && $edit->mayManage === false) {
 			throw new NoteEditForbiddenException();
 		}
 	}//end assertMayEdit()
@@ -809,6 +811,28 @@ class NoteService implements NoteServiceInterface {
 	}//end deleteNote()
 
 	/**
+	 * Link an existing note to the source it was copied from; its text and author stay as they are.
+	 *
+	 * @param int        $noteId The note.
+	 * @param NoteSource $source The source link.
+	 *
+	 * @throws Exception If the note does not exist.
+	 *
+	 * @return array<string, mixed> The linked note.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+	 */
+	#[\Override]
+	public function linkNote(int $noteId, NoteSource $source): array {
+		$comment = $this->loadComment(noteId: $noteId);
+		(new NoteExternalId())->apply(comment: $comment, externalId: $source->externalId());
+		(new NoteSyncFields())->link(comment: $comment, source: $source);
+		$this->commentsManager->save($comment);
+
+		return $this->commentToArray(comment: $comment);
+	}//end linkNote()
+
+	/**
 	 * A note by id, or a 404 when there is none.
 	 *
 	 * @param int $noteId The note id.
@@ -930,20 +954,29 @@ class NoteService implements NoteServiceInterface {
 			'message' => $comment->getMessage(),
 			'actorType' => $comment->getActorType(),
 			'actorId' => $actorId,
-			'actorDisplayName' => $this->actorDisplayName(actorId: $actorId),
+			'actorDisplayName' => $this->actorDisplayName(comment: $comment),
 			'createdAt' => $comment->getCreationDateTime()->format('c'),
-			'isCurrentUser' => $this->isCurrentUser(actorId: $actorId),
-		] + $this->accessFields(comment: $comment) + self::UNEDITED + $this->replies()->fields(comment: $comment, knownIds: $knownIds);
+			'isCurrentUser' => $this->isCurrentUser(comment: $comment),
+		] + $this->accessFields(comment: $comment) + self::UNEDITED + $this->replies()->fields(comment: $comment, knownIds: $knownIds)
+			+ (new NoteExternalId())->field(comment: $comment) + (new NoteSyncFields())->field(comment: $comment);
 	}//end commentToArray()
 
 	/**
-	 * The display name of a note's author: the account's display name, or the actor id itself.
+	 * The display name of a note's author: the account's display name for a user, the stored
+	 * name for an author without an account, else the actor id itself.
 	 *
-	 * @param string|null $actorId The actor id.
+	 * @param IComment $comment The note.
 	 *
-	 * @return string|null The display name.
+	 * @return string The display name.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
 	 */
-	private function actorDisplayName(?string $actorId): ?string {
+	private function actorDisplayName(IComment $comment): string {
+		$actorId = $comment->getActorId();
+		if ($comment->getActorType() !== 'users') {
+			return ((new NoteSyncFields())->authorName(comment: $comment) ?? $actorId);
+		}
+
 		$actorUser = $this->accounts->userManager->get($actorId);
 		if ($actorUser === null) {
 			return $actorId;
@@ -955,17 +988,17 @@ class NoteService implements NoteServiceInterface {
 	/**
 	 * Whether the session user wrote the note.
 	 *
-	 * @param string|null $actorId The note's actor id.
+	 * @param IComment $comment The note.
 	 *
 	 * @return bool True for the author.
 	 */
-	private function isCurrentUser(?string $actorId): bool {
+	private function isCurrentUser(IComment $comment): bool {
 		$currentUser = $this->accounts->userSession->getUser();
 		if ($currentUser === null) {
 			return false;
 		}
 
-		return $currentUser->getUID() === $actorId;
+		return (new NoteSyncFields())->writtenBy(comment: $comment, userId: $currentUser->getUID());
 	}//end isCurrentUser()
 
 	/**

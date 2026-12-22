@@ -27,6 +27,7 @@ use OCA\OpenRegister\Exception\NoteEditForbiddenException;
 use OCA\OpenRegister\Exception\NoteLockedException;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
+use OCA\OpenRegister\Kernel\Contracts\Value\NoteSource;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit;
 
 /**
@@ -115,4 +116,21 @@ interface NoteWriterInterface {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function editNote(int $noteId, NoteEdit $edit): array;
+
+	/**
+	 * Link an existing note to the source it was copied from; its text and author stay as they are.
+	 *
+	 * For a sync that adopts notes an earlier import wrote without a source id. The caller has
+	 * checked that it may change the object; the note API offers this to administrators only.
+	 *
+	 * @param int        $noteId The note.
+	 * @param NoteSource $source The source link, with the note's id there.
+	 *
+	 * @throws Exception If the note does not exist.
+	 *
+	 * @return array<string, mixed> The linked note.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+	 */
+	public function linkNote(int $noteId, NoteSource $source): array;
 }//end interface
