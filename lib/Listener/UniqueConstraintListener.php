@@ -215,7 +215,7 @@ class UniqueConstraintListener implements IEventListener, UniqueConstraintListen
 		return [
 			'constraint' => $constraint,
 			'conflict' => $conflict,
-			'message' => $run->describeBreach(evaluator: $this->evaluator, constraint: $constraint, conflict: $conflict),
+			'message' => $run->describeBreach(evaluator: $this->evaluator, breach: ['constraint' => $constraint, 'conflict' => $conflict]),
 		];
 	}//end breachOf()
 

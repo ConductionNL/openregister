@@ -61,6 +61,23 @@ class ReportReadGuard {
 	 * @throws NotAuthorizedException
 	 */
 	public function assertReadable(Schema $schema, array $fields): void {
+		$this->assertSchemaReadable(schema: $schema);
+
+		foreach ($fields as $field) {
+			$this->assertFieldReadable(schema: $schema, field: $field);
+		}
+	}//end assertReadable()
+
+	/**
+	 * Refuse a schema the caller may not read.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the caller may not read the schema.
+	 */
+	private function assertSchemaReadable(Schema $schema): void {
 		try {
 			$this->permissions->checkPermission($schema, 'read');
 		} catch (NotAuthorizedException $e) {
@@ -68,13 +85,23 @@ class ReportReadGuard {
 		} catch (Throwable $e) {
 			throw new NotAuthorizedException(message: $e->getMessage());
 		}
+	}//end assertSchemaReadable()
 
-		foreach ($fields as $field) {
-			if (ReportRowFields::metadataColumn(name: $field) === null && $this->propertyRbac->couldReadProperty($schema, $field) === false) {
-				throw new NotAuthorizedException(
-					message: sprintf('This figure reads %s, which you may not read, so it cannot be computed for you.', $field)
-				);
-			}
+	/**
+	 * Refuse a property the caller may not read.
+	 *
+	 * @param Schema $schema The schema.
+	 * @param string $field  The property or metadata column the figure reads.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the caller may not read the property.
+	 */
+	private function assertFieldReadable(Schema $schema, string $field): void {
+		if (ReportRowFields::metadataColumn(name: $field) === null && $this->propertyRbac->couldReadProperty($schema, $field) === false) {
+			throw new NotAuthorizedException(
+				message: sprintf('This figure reads %s, which you may not read, so it cannot be computed for you.', $field)
+			);
 		}
-	}//end assertReadable()
+	}//end assertFieldReadable()
 }//end class

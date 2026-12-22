@@ -70,13 +70,15 @@ final class UniqueConstraintRun {
 	/**
 	 * The message describing a breach of one constraint by this write.
 	 *
-	 * @param UniqueConstraintEvaluatorInterface $evaluator  Words the breach.
-	 * @param array<string,mixed>                $constraint The breached constraint.
-	 * @param string                             $conflict   The uuid of the object it collides with.
+	 * @param UniqueConstraintEvaluatorInterface $evaluator Words the breach.
+	 * @param array{constraint: array<string,mixed>, conflict: string} $breach The breached constraint and the uuid of the object it collides with.
 	 *
 	 * @return string The breach message.
 	 */
-	public function describeBreach(UniqueConstraintEvaluatorInterface $evaluator, array $constraint, string $conflict): string {
-		return $evaluator->describeBreach(constraint: $constraint, conflict: new UniqueConflict(object: $this->data, conflictingId: $conflict));
+	public function describeBreach(UniqueConstraintEvaluatorInterface $evaluator, array $breach): string {
+		return $evaluator->describeBreach(
+			constraint: $breach['constraint'],
+			conflict: new UniqueConflict(object: $this->data, conflictingId: $breach['conflict'])
+		);
 	}//end describeBreach()
 }//end class
