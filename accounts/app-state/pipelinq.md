@@ -519,3 +519,8 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 ## 2026-12-22T15:40:24Z ag-2 (sonnet, app-pipelinq) goal 4
 - pipelinq#5497 (feature/refactor-pipelinq-ag2-1222 -> feature/refactoring, non-draft): WebChatAccess::chatOrRefuse, WebChatService::validTurn, ManifestDependencies::ids/parse, HandoverNodeItems::itemId split; WebChat/AppInfo/Flow unit tests green, mutation caught. Branch also holds a merge of another refactor branch.
 - Left (lizard CCN>5 / NLOC>15): WebChatStore::activeChannel, WebChatMessages::view, RelationshipTypes::parse, StoreTemplateAssembler::objectsOf, LeadLinePricer::changed, AcClient::buildScopeMap/collectScopes/freshBucket, ZtcClient::fetchStatustype, ConnectorSourceRateLimit::rateLimitOf, Application::* boot helpers. TIP: tests run with phpunit 10.5 phar + scratch bootstrap requiring /opt/nextcloud-35/3rdparty/autoload.php and an OCP autoloader onto /opt/nextcloud-35/lib/public; composer install times out (>9 min), 'composer dump-autoload' on a partial vendor is enough.
+
+## 2026-12-22T16:44:49Z ag-4 (sonnet, app-pipelinq) goal 4
+- pipelinq#5498 (feature/refactor-pipelinq-ag4b-1222 -> feature/refactoring, non-draft): WebChatService::send CCN 7 -> 2 (validTurn, addressOrRefuse). Mutant caught. phpcs not run (no vendor).
+- Left (lizard): WebChatService::start/reply, WebChatStore::activeChannel/one, WebChatMessages::view, WebChatAccess::chatOrRefuse, ChatAssistant::sourceOf, ManifestDependencies::ids/parse, Application boot helpers.
+- TIP: php ~/phpunit.phar (10.5 from phar.phpunit.de) with a scratch bootstrap needs no composer.
