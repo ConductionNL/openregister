@@ -476,6 +476,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/DestroyedTombstones[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/DestructionListReview[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/DraftKeysOnList[.]php$'
         - type: directory
           value: 'lib/Controller/Support/DraftTarget[.]php$'
