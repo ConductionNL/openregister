@@ -59,7 +59,7 @@ final class OwnedObjectReaderTest extends TestCase {
 		$found   = new \stdClass();
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->expects($this->once())->method('runAs')
-			->with($owner, $this->isCallable())
+			->with($owner, $this->callback(is_callable(...)))
 			->willReturn($found);
 
 		$reader = new OwnedObjectReader(container: $this->containerWith($objects));
