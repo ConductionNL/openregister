@@ -941,3 +941,10 @@
 - TRAP: do not git checkout a file with uncommitted edits to undo a mutant; copy it to /tmp first.
 - Next: PlannedFollowUpDocument::build (8), CaseFlowActions::plan (8), QueueItem ctor (10), CaseCaptureService::attachCapture (6), CaseCustodyChain::move (6); public TermService::recordEvent etc. one PR each.
 - 2026-12-22T00:14:11Z cb-6 run-end 10m reason:other: clock shows only ~10 minutes of work; two units pushed, state saved lanes:app-dossiq
+
+## 2026-12-22T00:33:05Z cb-7 (opus), app-dossiq
+- Unblock: #10206 and #10207 were CONFLICTING. I merged feature/refactoring into both (no rebase) and resolved ConsumerScopes::grants (kept #10207's $wanted array plus refactoring's null guard and array_filter) and two docblock alignments. Touched tests green; both PRs are now clean.
+- Main 82b097f0: CI green.
+- Goal 4: dossiq#10222 (feature/refactor-units-dossiq-1222-cb7 -> feature/refactoring, non-draft). Units now on one value: PlannedFollowUpDocument::build (8->1), AiAuditService::recordUserAction plus its interface (8->2), ConfiguredAdapter::resolve (7->2), StatusMoveEntry::record (7->2). Also fixed the only full-psalm error on feature/refactoring (StatusTypeLookup redundant array_values). Each unit's mutant was caught.
+- TIP: a full psalm run takes about 50 s (--threads=8). phpcs covers lib/ only.
+- Skipped as too wide for one batch: ZgwResourceOperations::update/destroy (15 controller callers, 51 mocks). It needs its own PR.
