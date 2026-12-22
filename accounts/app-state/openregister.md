@@ -1951,3 +1951,6 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - All ~80 open or-phpmd PRs reported mergeable (none CONFLICTING).
 - SETUP: full 'phpmd lib' takes about 20 minutes in this sandbox; start it in the background first thing.
 - 2026-12-22T17:51:48Z cb-7 or-phpmd-coupling (2): also #16586 6c385a1fc (yaml maps: union of CascadeCreator + main's CascadeChildren/Scope/Shapes; Cascad*/Draft* tests green) and #16502 e8193af7d (main 68fef64b5 already has the InstanceSetUnlistedObjects split; took main's two files; Import 1,110 tests OK; FlowWebhookController CBO 20->16 still flagged). Only #16491 (or-phpmd-size, 19 conflicting files) is still CONFLICTING among the 113 or-phpmd PRs.
+
+## 2026-12-22T17:54:52Z cc-3 (sonnet, app-openregister) check
+- No code. Main CI runs on 7ee74755 are pending/queued, earlier ones cancelled by newer merges: no completed red to fix. Free work left is the uncovered-scenario list in the notes above, which needs spec or code decisions.

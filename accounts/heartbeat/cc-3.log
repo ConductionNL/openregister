@@ -105,3 +105,5 @@
 2026-12-22T14:55:01Z cc-3 end or-phpmd-size-2 no new work; #16733 still needs Architecture tests
 - 2026-12-22T14:55:01Z cc-3 run-end 10m reason:other: only or-phpmd (full-clone refactor, #16733 verify) free at priority 1; low effort run, nothing built lanes:or-phpmd-size-2
 2026-12-22T17:53:41Z cc-3 start
+2026-12-22T17:54:52Z cc-3 end app-openregister no code, main CI pending
+- 2026-12-22T17:54:52Z cc-3 run-end 12m reason:other: app-openregister saturated (main CI only pending/cancelled, remaining scenarios need decisions); other app lanes touched within the last hour; short run, tool refusals on pushes lanes:app-openregister
