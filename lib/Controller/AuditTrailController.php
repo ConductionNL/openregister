@@ -213,7 +213,8 @@ class AuditTrailController extends Controller {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-administrator-can-name-one-auditor-group-that-reads-the-instance-wide-trails
 	 */
 	private function requireAuditorOrAdmin(): ?JSONResponse {
-		$gate = new AuditorOrAdminGate(userSession: $this->desks->platform->userSession, groupManager: $this->desks->platform->groupManager, auditors: $this->auditorGroup);
+		$platform = $this->desks->platform;
+		$gate = new AuditorOrAdminGate(userSession: $platform->userSession, groupManager: $platform->groupManager, auditors: $this->auditorGroup);
 
 		return $gate->refusal(forbidden: 'Forbidden: this audit-trail read is for administrators and the auditor group');
 	}//end requireAuditorOrAdmin()
