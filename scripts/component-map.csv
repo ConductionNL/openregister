@@ -3245,6 +3245,7 @@ Service/Object/SaveObject/ImageObjectForm.php,15,Service,Service,Service/Object/
 Service/Object/SaveObject/InverseRelationWrite.php,12,Service,Service,Service/Object/SaveObject/InverseRelationWrite.php,0,,Core
 Service/Object/SaveObject/LinkedEntityPropertyHandler.php,114,Service,Service,Service/Object/SaveObject/LinkedEntityPropertyHandler.php,0,,Core
 Service/Object/SaveObject/MetadataHydrationHandler.php,309,Service,Service,Service/Object/SaveObject/MetadataHydrationHandler.php,0,,Core
+Service/Object/SaveObject/RelationNameResolver.php,120,Service,Service,Service/Object/SaveObject/RelationNameResolver.php,0,,Core
 Service/Object/SaveObject/NestedHealTarget.php,,Service,,,,,Core
 Service/Object/SaveObject/ObjectCreation.php,,Service,,,,,Core
 Service/Object/SaveObject/ObjectFileWrite.php,11,Service,Service,Service/Object/SaveObject/ObjectFileWrite.php,0,,Core

@@ -1390,6 +1390,7 @@ components:
       - ".*/lib/Service/Object/SaveObject/ReferenceValidator[.]php"
       - ".*/lib/Service/Object/SaveObject/RegisterReferenceLookup[.]php"
       - ".*/lib/Service/Object/SaveObject/RelationCascadeHandler[.]php"
+      - ".*/lib/Service/Object/SaveObject/RelationNameResolver[.]php"
       - ".*/lib/Service/Object/SaveObject/RelationPropertyShape[.]php"
       - ".*/lib/Service/Object/SaveObject/RelationScan[.]php"
       - ".*/lib/Service/Object/SaveObject/RelationScanLevel[.]php"
