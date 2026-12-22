@@ -18,9 +18,10 @@ Each create or update operation on an object MUST increment the object's semanti
 #### Scenario: Version increment on first creation
 - **GIVEN** a user creates a new object in schema `meldingen` with title `Geluidsoverlast`
 - **WHEN** the object is saved via `SaveObject`
-- **THEN** the object MUST be assigned version `1.0.0`
+- **THEN** the object MUST be assigned version `0.0.1` (`ObjectVersionHandler::INITIAL_VERSION`; stored objects already carry it, so the starting version stays frozen)
 - **AND** `AuditTrailMapper.createAuditTrail()` MUST record the creation with action `create`
 - **AND** the audit trail entry MUST store the full object snapshot in the `changed` field
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test that stamps a new object; asserted by phpunit:Service\Object\ObjectVersionHandlerTest::testStampsInitialVersionOnAnUnversionedEntity
 
 #### Scenario: Version increment on update
 - **GIVEN** object `melding-1` is at version `1.0.3`

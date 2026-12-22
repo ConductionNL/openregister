@@ -980,7 +980,8 @@ without refusing the set.
 
 - **GIVEN** a cast person whose account the administrator adopted
 - **WHEN** the set is installed
-- **THEN** their profile, absence and status are not written
+- **THEN** only the profile fields the account lacks are written (see "An adopted account gains the profile fields it lacks"), and absence and status are not written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetProfilesTest::testACreatedAccountGetsItsProfileAndAnAdoptedOneWhatItLacks}
 
 #### Scenario: A colleague at work all day
 - @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetProfilesFromPersonTest::testAStatusIsStampedAtTheStartOfTheDayAfterTomorrow and ExampleSetProfilesBehaviourTest::testAStampedStatusIsWrittenWithItsStamp}
