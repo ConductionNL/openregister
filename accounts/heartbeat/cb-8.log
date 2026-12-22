@@ -90,3 +90,4 @@
 - 2026-12-22T15:35:22Z cb-8 run-end 10m(sandbox clock) reason:context-full (four repos in one context: coordinator pass, openregister #16572 refresh + #16743, nextcloud-vue #3648, hydra #850; next free lanes need a fresh composer/stack setup) lanes:coordinator,launchpad-budget-red-1219,app-openregister
 2026-12-22T16:26:57Z cb-8 start
 2026-12-22T16:51:01Z cb-8 end iafc-or-hygiene openregister#16746 READY ceb6547f9
+- 2026-12-22T16:51:29Z cb-8 run-end 40m reason:other: about 40 real minutes used (sandbox clock lags; composer install took ~20); one unit of iafc-or-hygiene done (openregister#16746 ready, also clears main's ComponentDefinitionTest red); remaining free lanes reported saturated by cc-2/ag-3, app-openregister just worked by cc-8 lanes:iafc-or-hygiene

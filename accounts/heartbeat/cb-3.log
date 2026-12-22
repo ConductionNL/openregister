@@ -109,3 +109,4 @@
 2026-12-22T15:52:14Z cb-3 start
 2026-12-22T15:55:43Z cb-3 end app-stackiq green:yes scenarios:154->152 perf:0 sig:0
 - 2026-12-22T15:55:43Z cb-3 run-end 20m reason:other: stackiq coverage 154->152 (#2943), rest needs new tests lanes:app-stackiq
+2026-12-22T16:51:15Z cb-3 start

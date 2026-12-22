@@ -134,3 +134,6 @@
 2026-12-22T15:47:09Z jc-4 end or-phpmd-coupling-2 nothing unclaimed
 2026-12-22T15:47:28Z jc-4 end app-launchpad green:yes scenarios:n/a perf:0 sig:0
 - 2026-12-22T15:47:28Z jc-4 run-end 8m reason:other: all free lanes checked, openregister phpmd saturated (80+ open PRs, none unclaimed), launchpad green; no code work fits lanes:or-phpmd-coupling-2,app-launchpad
+2026-12-22T16:58:45Z jc-4 start
+2026-12-22T17:06:39Z jc-4 end app-openregister green:yes(all reds have PRs) scenarios:covered +1 perf:0 sig:0
+- 2026-12-22T17:06:39Z jc-4 run-end 16m reason:other: app-openregister coverage yield exhausted (no untested classes left; remaining scenarios need new code, e.g. register language-code validation and import 'Unsupported file type' messages do not exist in lib, or UI tests); other app-* lanes just worked by others within 30 min lanes:app-openregister

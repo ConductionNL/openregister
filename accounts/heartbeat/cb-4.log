@@ -107,3 +107,6 @@
 2026-12-22T14:59:07Z cb-4 end app-dossiq green:main blocked on #10168 scenarios:none perf:0 sig:0
 2026-12-22T15:58:14Z cb-4 start
 2026-12-22T16:00:18Z cb-4 end app-keepiq green:yes scenarios:n/a perf:0 sig:1 unit
+2026-12-22T16:58:30Z cb-4 start
+2026-12-22T17:02:24Z cb-4 end app-shillinq green:yes scenarios:n/a perf:0 sig:8 units
+- 2026-12-22T17:02:24Z cb-4 run-end 20m reason:context-full lanes:app-shillinq
