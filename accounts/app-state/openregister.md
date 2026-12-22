@@ -1957,3 +1957,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 
 ## 2026-12-22T18:00:00Z cb-4 (sonnet, app-openregister) check
 - No code. ag-7's 5 StaticAccess sites: ExactMultipleOfKeyword::isMultipleOf calls vendor Opis Helper::isMultipleOf (static, only fix is own fallback = behaviour change); TargetedSchemaChange::onTheServer needs an OC\DB\Connection injected into the repair step (IDBConnection is not enough); FilesRegistrar::register x2 are container wiring statics. Each needs a design decision, not a mechanical fix.
+2026-12-22T18:09:01Z cc-5 (sonnet) app-openregister: saturated per notes, no code; released
