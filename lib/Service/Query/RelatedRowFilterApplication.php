@@ -37,21 +37,23 @@ use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
 final class RelatedRowFilterApplication {
 
 	/**
+	 * The block reader.
+	 *
+	 * @var RelatedRowFilterReading
+	 */
+	private readonly RelatedRowFilterReading $reading;
+
+	/**
 	 * The collaborators.
 	 *
-	 * @param RelatedRowFilterReading $reading Reads the blocks.
-	 * @param RelatedRowNames         $names   The schema and register lookups.
-	 * @param RelatedRowSqlParts      $sql     The SQL a block adds.
-	 * @param RelatedRowAccess        $access  The access rules for the related rows.
-	 * @param RelatedRowLookups       $lookups The register/schema-to-table resolver.
+	 * @param RelatedRowSqlParts           $sql       The SQL a block adds.
+	 * @param RelatedRowReferenceFollowing $following The schema lookups and the related-row read check.
 	 */
 	public function __construct(
-		private readonly RelatedRowFilterReading $reading,
-		private readonly RelatedRowNames $names,
 		private readonly RelatedRowSqlParts $sql,
-		private readonly RelatedRowAccess $access,
-		private readonly RelatedRowLookups $lookups,
+		private readonly RelatedRowReferenceFollowing $following,
 	) {
+		$this->reading = new RelatedRowFilterReading(names: $following->names, following: $following);
 	}//end __construct()
 
 	/**
@@ -67,8 +69,8 @@ final class RelatedRowFilterApplication {
 	 *
 	 * @param RelatedRowFilterTarget $target The query being built, the register the related rows live in and the
 	 *                                       organisation scope of a related table.
-	 * @param array<mixed>           $query  The request query.
-	 * @param Schema|null            $schema The schema being queried, which `_ref` blocks are read against.
+	 * @param array{query: array<mixed>, schema: Schema|null} $ask The request query, and the schema being queried,
+	 *                                                         which `_ref` blocks are read against.
 	 *
 	 * The outer object row is joined as `OUTER_ALIAS`, the alias the list path gives it.
 	 *
@@ -78,10 +80,10 @@ final class RelatedRowFilterApplication {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	public function apply(RelatedRowFilterTarget $target, array $query, ?Schema $schema = null): int {
+	public function apply(RelatedRowFilterTarget $target, array $ask): int {
 		$filters = array_merge(
-			$this->refusedAsCallerMistake(read: fn (): array => $this->reading->filtersIn(query: $query)),
-			$this->reading->referenceFiltersIn(query: $query, schema: $schema, register: $target->register)
+			$this->refusedAsCallerMistake(read: fn (): array => $this->reading->filtersIn(query: $ask['query'])),
+			$this->reading->referenceFiltersIn(ask: $ask, register: $target->register)
 		);
 		if ($filters === []) {
 			return 0;
@@ -149,17 +151,16 @@ final class RelatedRowFilterApplication {
 	private function applyOne(RelatedRowApplyRun $run, RelatedRowFilter $filter): void {
 		$alias = sprintf('rel%d', $run->applied);
 		$run->applied++;
-		$schema   = $this->names->resolveSchema(name: $filter->schema);
-		$register = $this->names->registerFor(queried: $run->register, filter: $filter);
-		$relatedTable = $this->lookups->tableHandler->getTableNameForRegisterSchema(register: $register, schema: $schema);
-
-		if ($this->sql->matchesNothing(run: $run, schema: $schema, register: $register) === true) {
+		$schema   = $this->following->names->resolveSchema(name: $filter->schema);
+		$register = $this->following->names->registerFor(queried: $run->register, filter: $filter);
+		$table    = $this->sql->tableName(register: $register, schema: $schema);
+		if ($this->sql->matchesNothing(run: $run, table: ['schema' => $schema, 'register' => $register]) === true) {
 			return;
 		}
 
-		$this->access->assertReadable(filter: $filter, schema: $schema);
+		$this->following->assertReadable(filter: $filter, schema: $schema);
 
-		$scope  = ($run->organisationScopeFor)($schema, $register->getId());
-		$this->sql->narrowBy(run: $run, filter: $filter, schema: $schema, table: ['tableName' => $relatedTable, 'alias' => $alias, 'scope' => $scope]);
+		$scope = ($run->organisationScopeFor)($schema, $register->getId());
+		$this->sql->narrowBy(run: $run, block: ['filter' => $filter, 'schema' => $schema, 'tableName' => $table, 'alias' => $alias, 'scope' => $scope]);
 	}//end applyOne()
 }//end class

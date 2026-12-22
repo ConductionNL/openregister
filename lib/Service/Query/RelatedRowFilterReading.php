@@ -43,7 +43,7 @@ final class RelatedRowFilterReading {
 	 * @param RelatedRowReferenceFollowing $following Shapes a filter by its reference property.
 	 */
 	public function __construct(
-		private readonly RelatedRowNames $names,
+		public readonly RelatedRowNames $names,
 		private readonly RelatedRowReferenceFollowing $following,
 	) {
 	}//end __construct()
@@ -78,36 +78,52 @@ final class RelatedRowFilterReading {
 	/**
 	 * Every `_ref` block in a query, read against the queried schema.
 	 *
-	 * @param array<mixed>  $query    The request query.
-	 * @param Schema|null   $schema   The schema being queried.
-	 * @param Register|null $register The register the query runs in; a `$ref` slug resolves among its schemas first.
-	 *
-	 * @return array<int, RelatedRowFilter> The filters.
-	 *
 	 * A block the caller wrote wrongly (an unknown property or field, an unknown
 	 * operator, a register that cannot be found) is the caller's mistake, so it is
 	 * refused as a {@see RelatedRowFilterNotSupportedException}, which the API
 	 * answers with HTTP 400 naming the part; any other failure stays what it is.
 	 *
+	 * @param array{query: array<mixed>, schema: Schema|null} $ask      The request query and the schema being queried.
+	 * @param Register|null                                   $register The register the query runs in; a `$ref` slug
+	 *                                                                  resolves among its schemas first.
+	 *
+	 * @return array<int, RelatedRowFilter> The filters.
+	 *
 	 * @throws RelatedRowFilterNotSupportedException When a block is unusable, or there is no schema to read it against.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	public function referenceFiltersIn(array $query, ?Schema $schema, ?Register $register = null): array {
-		if (array_key_exists(ReferenceFilterParser::KEY, $query) === false) {
+	public function referenceFiltersIn(array $ask, ?Register $register): array {
+		if (array_key_exists(ReferenceFilterParser::KEY, $ask['query']) === false) {
 			return [];
 		}
 
-		$schema = self::schemaToReadAgainst(schema: $schema);
+		$schema = self::schemaToReadAgainst(schema: $ask['schema']);
 		$parser = new ReferenceFilterParser(resolveSchema: fn (string $name): ?Schema => $this->names->findSchema(name: $name, register: $register));
+
+		return self::refusedAsUnsupported(
+			read: fn (): array => $this->shapedForProperties(schema: $schema, filters: $parser->parse(query: $ask['query'], schema: $schema))
+		);
+	}//end referenceFiltersIn()
+
+	/**
+	 * Read `_ref` blocks, refusing an unusable one as the caller's mistake.
+	 *
+	 * @param callable(): array<int, RelatedRowFilter> $read The read.
+	 *
+	 * @return array<int, RelatedRowFilter>
+	 *
+	 * @throws RelatedRowFilterNotSupportedException When a block is unusable.
+	 */
+	private static function refusedAsUnsupported(callable $read): array {
 		try {
-			return $this->shapedForProperties(schema: $schema, filters: $parser->parse(query: $query, schema: $schema));
+			return $read();
 		} catch (RelatedRowFilterNotSupportedException $e) {
 			throw $e;
 		} catch (InvalidArgumentException $e) {
 			throw new RelatedRowFilterNotSupportedException(message: $e->getMessage(), code: 0, previous: $e);
 		}
-	}//end referenceFiltersIn()
+	}//end refusedAsUnsupported()
 
 	/**
 	 * The queried schema a `_ref` block is read against, refused when there is none.

@@ -24,8 +24,6 @@ namespace OCA\OpenRegister\Service\Query;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCP\IDBConnection;
-use Psr\Log\LoggerInterface;
 
 /**
  * The SQL a related-row filter or a reference join adds to the outer query.
@@ -45,14 +43,10 @@ final class RelatedRowSqlParts {
 	 * The collaborators.
 	 *
 	 * @param RelatedRowLookups    $lookups    The register/schema-to-table resolver.
-	 * @param IDBConnection        $db         The connection, read for its platform.
-	 * @param LoggerInterface      $logger     The logger.
-	 * @param RelatedRowSubqueries $subqueries The EXISTS subquery builder.
+	 * @param RelatedRowSubqueries $subqueries The EXISTS subquery builder and the SQL engine.
 	 */
 	public function __construct(
 		private readonly RelatedRowLookups $lookups,
-		private readonly IDBConnection $db,
-		private readonly LoggerInterface $logger,
 		private readonly RelatedRowSubqueries $subqueries,
 	) {
 	}//end __construct()
@@ -71,7 +65,7 @@ final class RelatedRowSqlParts {
 			qb: $target->qb,
 			register: $target->register,
 			organisationScopeFor: $target->organisationScopeFor,
-			engine: (new RelatedRowExistsClause())->engineFor(db: $this->db, logger: $this->logger)
+			engine: $this->subqueries->engine
 		);
 	}//end applyRun()
 
@@ -81,16 +75,15 @@ final class RelatedRowSqlParts {
 	 * A schema that has never stored an object has no table yet, so no row can
 	 * match. Same answer the list path gives for a missing table.
 	 *
-	 * @param RelatedRowApplyRun $run      The query.
-	 * @param Schema             $schema   The related schema.
-	 * @param Register           $register The register the related schema is read in.
+	 * @param RelatedRowApplyRun                     $run   The query.
+	 * @param array{schema: Schema, register: Register} $table The related schema and the register it is read in.
 	 *
 	 * @return bool True when the query was narrowed to nothing.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	public function matchesNothing(RelatedRowApplyRun $run, Schema $schema, Register $register): bool {
-		if ($this->lookups->tableHandler->existsTableForRegisterSchema(register: $register, schema: $schema) === true) {
+	public function matchesNothing(RelatedRowApplyRun $run, array $table): bool {
+		if ($this->tableExists(register: $table['register'], schema: $table['schema']) === true) {
 			return false;
 		}
 
@@ -99,20 +92,46 @@ final class RelatedRowSqlParts {
 	}//end matchesNothing()
 
 	/**
+	 * Whether the schema has a table in the register yet.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function tableExists(Register $register, Schema $schema): bool {
+		return $this->lookups->tableHandler->existsTableForRegisterSchema(register: $register, schema: $schema);
+	}//end tableExists()
+
+	/**
+	 * The name of the schema's table in the register.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function tableName(Register $register, Schema $schema): string {
+		return $this->lookups->tableHandler->getTableNameForRegisterSchema(register: $register, schema: $schema);
+	}//end tableName()
+
+	/**
 	 * Narrow the run's query by one block, over the related table it names, and bind the clause's parameters.
 	 *
-	 * @param RelatedRowApplyRun   $run    The query, its scope resolver and engine.
-	 * @param RelatedRowFilter     $filter The block.
-	 * @param Schema               $schema The related schema.
-	 * @param array<string, mixed> $table  The related table: `tableName`, `alias` and the organisation `scope`.
+	 * @param RelatedRowApplyRun   $run   The query, its scope resolver and engine.
+	 * @param array<string, mixed> $block The block (`filter`), the related `schema`, its `tableName`, `alias` and organisation `scope`.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	public function narrowBy(RelatedRowApplyRun $run, RelatedRowFilter $filter, Schema $schema, array $table): void {
-		$source   = new RelatedRowSource(schema: $schema, tableName: $table['tableName'], alias: $table['alias'], scope: $table['scope']);
-		$rendered = (new RelatedRowExistsClause())->render(filter: $filter, subquery: $this->subqueries->subquery(run: $run, source: $source));
+	public function narrowBy(RelatedRowApplyRun $run, array $block): void {
+		$source   = new RelatedRowSource(schema: $block['schema'], tableName: $block['tableName'], alias: $block['alias'], scope: $block['scope']);
+		$rendered = (new RelatedRowExistsClause())->render(filter: $block['filter'], subquery: $this->subqueries->subquery(run: $run, source: $source));
 		foreach ($rendered['parameters'] as $name => $value) {
 			$run->qb->setParameter($name, $value);
 		}
@@ -123,7 +142,6 @@ final class RelatedRowSqlParts {
 	/**
 	 * Join the referenced row of a forward filter onto the outer query and name its field.
 	 *
-	 * @param RelatedRowApplyRun     $run  The query and engine.
 	 * @param RelatedRowFilterTarget $join The query and the register the referenced row lives in.
 	 * @param ReferencedRowJoin      $how  The forward filter, the referenced schema, the alias and the join type.
 	 *
@@ -131,7 +149,8 @@ final class RelatedRowSqlParts {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	public function joinReferenced(RelatedRowApplyRun $run, RelatedRowFilterTarget $join, ReferencedRowJoin $how): string {
+	public function joinReferenced(RelatedRowFilterTarget $join, ReferencedRowJoin $how): string {
+		$run      = $this->applyRun(target: $join);
 		$source   = $this->referencedSource(join: $join, how: $how);
 		$subquery = $this->subqueries->subquery(run: $run, source: $source);
 		$clause   = new RelatedRowExistsClause();
@@ -160,7 +179,7 @@ final class RelatedRowSqlParts {
 		$register = $join->register;
 		return new RelatedRowSource(
 			schema: $how->referenced,
-			tableName: $this->lookups->tableHandler->getTableNameForRegisterSchema(register: $register, schema: $how->referenced),
+			tableName: $this->tableName(register: $register, schema: $how->referenced),
 			alias: $how->alias,
 			scope: ($join->organisationScopeFor)($how->referenced, $register->getId())
 		);

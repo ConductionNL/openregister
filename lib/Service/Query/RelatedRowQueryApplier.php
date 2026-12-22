@@ -74,7 +74,7 @@ class RelatedRowQueryApplier {
 		LoggerInterface $logger,
 		RelatedRowAccess $access,
 	) {
-		$this->parts = new RelatedRowParts(lookups: $lookups, db: $db, logger: $logger, access: $access);
+		$this->parts = new RelatedRowParts(deps: ['lookups' => $lookups, 'db' => $db, 'logger' => $logger, 'access' => $access]);
 	}//end __construct()
 
 	/**
@@ -137,7 +137,7 @@ class RelatedRowQueryApplier {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function apply(RelatedRowFilterTarget $target, array $query, ?Schema $schema = null): int {
-		return $this->parts->filters->apply(target: $target, query: $query, schema: $schema);
+		return $this->parts->filters->apply(target: $target, ask: ['query' => $query, 'schema' => $schema]);
 	}//end apply()
 
 	/**
@@ -193,6 +193,6 @@ class RelatedRowQueryApplier {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-field-of-a-referenced-object
 	 */
 	public function joinReferenceForOrder(RelatedRowFilterTarget $target, ReferencedField $reference, string $alias): string {
-		return $this->parts->references->joinReferenceForOrder(target: $target, reference: $reference, alias: $alias);
+		return $this->parts->references->joinReferenceForOrder(target: $target, ordered: ['reference' => $reference, 'alias' => $alias]);
 	}//end joinReferenceForOrder()
 }//end class

@@ -38,16 +38,12 @@ final class RelatedRowReferenceJoins {
 	/**
 	 * The collaborators.
 	 *
-	 * @param RelatedRowReferenceFollowing $following The referenced schema and forward filter.
-	 * @param RelatedRowNames              $names     The register lookups.
+	 * @param RelatedRowReferenceFollowing $following The referenced schema and forward filter, and the register lookups.
 	 * @param RelatedRowSqlParts           $sql       The SQL the join adds.
-	 * @param RelatedRowLookups            $lookups   The register/schema-to-table resolver.
 	 */
 	public function __construct(
 		private readonly RelatedRowReferenceFollowing $following,
-		private readonly RelatedRowNames $names,
 		private readonly RelatedRowSqlParts $sql,
-		private readonly RelatedRowLookups $lookups,
 	) {
 	}//end __construct()
 
@@ -76,18 +72,18 @@ final class RelatedRowReferenceJoins {
 	public function joinReferenceForFacet(RelatedRowFilterTarget $target, ReferencedField $reference): ?string {
 		$referenced = $this->following->referencedSchema(reference: $reference);
 		$filter     = $this->following->forwardFilter(reference: $reference, referenced: $referenced);
-		if ($this->following->mayFollow(reference: $reference, filter: $filter, referenced: $referenced) === false) {
+		if ($this->following->mayFollow(reference: $reference, followed: [$referenced, $filter]) === false) {
 			return null;
 		}
 
 		$run      = $this->sql->applyRun(target: $target);
-		$register = $this->names->registerFor(queried: $run->register, filter: $filter);
-		if ($this->sql->matchesNothing(run: $run, schema: $referenced, register: $register) === true) {
+		$register = $this->following->names->registerFor(queried: $run->register, filter: $filter);
+		if ($this->sql->matchesNothing(run: $run, table: ['schema' => $referenced, 'register' => $register]) === true) {
 			return 'NULL';
 		}
 
 		$how = new ReferencedRowJoin(filter: $filter, referenced: $referenced, alias: 'rf0', joinType: 'innerJoin');
-		return $this->sql->joinReferenced(run: $run, join: self::joinTarget(target: $target, register: $register), how: $how);
+		return $this->sql->joinReferenced(join: self::joinTarget(target: $target, register: $register), how: $how);
 	}//end joinReferenceForFacet()
 
 	/**
@@ -119,8 +115,9 @@ final class RelatedRowReferenceJoins {
 	 * or a property or field the caller may not read.
 	 *
 	 * @param RelatedRowFilterTarget $target    The outer query (aliased `t`), its register and scope resolver.
-	 * @param ReferencedField        $reference The queried schema, the reference property and the referenced field.
-	 * @param string                 $alias     The alias of the joined row, unique within the query.
+	 * @param array{reference: ReferencedField, alias: string} $ordered The queried schema, the reference property and
+	 *                                                                  the referenced field, and the alias of the joined
+	 *                                                                  row, unique within the query.
 	 *
 	 * @return string The SQL expression of the referenced field to order by.
 	 *
@@ -128,21 +125,23 @@ final class RelatedRowReferenceJoins {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-field-of-a-referenced-object
 	 */
-	public function joinReferenceForOrder(RelatedRowFilterTarget $target, ReferencedField $reference, string $alias): string {
+	public function joinReferenceForOrder(RelatedRowFilterTarget $target, array $ordered): string {
+		['reference' => $reference, 'alias' => $alias] = $ordered;
 		$key = sprintf('_order[%s.%s]', $reference->property, $reference->field);
 		[$referenced, $filter] = $this->following->followedForOrder(reference: $reference, key: $key);
 
 		$run      = $this->sql->applyRun(target: $target);
-		$register = self::refusedForOrder(key: $key, read: fn (): Register => $this->names->registerFor(queried: $run->register, filter: $filter));
+		$names    = $this->following->names;
+		$register = self::refusedForOrder(key: $key, read: fn (): Register => $names->registerFor(queried: $run->register, filter: $filter));
 
 		// No table yet: no referenced row exists, so every object sorts as empty.
 		// Unlike a filter, an order never narrows the list.
-		if ($this->lookups->tableHandler->existsTableForRegisterSchema(register: $register, schema: $referenced) === false) {
+		if ($this->sql->tableExists(register: $register, schema: $referenced) === false) {
 			return 'NULL';
 		}
 
 		$how = new ReferencedRowJoin(filter: $filter, referenced: $referenced, alias: $alias, joinType: 'leftJoin');
-		return $this->sql->joinReferenced(run: $run, join: self::joinTarget(target: $target, register: $register), how: $how);
+		return $this->sql->joinReferenced(join: self::joinTarget(target: $target, register: $register), how: $how);
 	}//end joinReferenceForOrder()
 
 	/**

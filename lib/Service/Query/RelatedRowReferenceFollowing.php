@@ -42,7 +42,7 @@ final class RelatedRowReferenceFollowing {
 	 * @param RelatedRowAccess $access The property read rules.
 	 */
 	public function __construct(
-		private readonly RelatedRowNames $names,
+		public readonly RelatedRowNames $names,
 		private readonly RelatedRowAccess $access,
 	) {
 	}//end __construct()
@@ -68,7 +68,7 @@ final class RelatedRowReferenceFollowing {
 			);
 		}
 
-		if ($this->mayFollow(reference: $reference, filter: $filter, referenced: $referenced) === false) {
+		if ($this->mayFollow(reference: $reference, followed: [$referenced, $filter]) === false) {
 			throw new RelatedRowFilterNotSupportedException(message: sprintf('%s cannot be ordered on.', $key));
 		}
 
@@ -141,18 +141,34 @@ final class RelatedRowReferenceFollowing {
 	/**
 	 * Whether the caller may read the reference property and the referenced field.
 	 *
-	 * @param ReferencedField  $reference  The queried schema and the reference property.
-	 * @param RelatedRowFilter $filter     The forward filter naming the field.
-	 * @param Schema           $referenced The referenced schema.
+	 * @param ReferencedField                   $reference The queried schema and the reference property.
+	 * @param array{0: Schema, 1: RelatedRowFilter} $followed  The referenced schema and the forward filter naming the field.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	public function mayFollow(ReferencedField $reference, RelatedRowFilter $filter, Schema $referenced): bool {
+	public function mayFollow(ReferencedField $reference, array $followed): bool {
+		[$referenced, $filter] = $followed;
 		return $this->access->mayReadProperty(schema: $reference->schema, property: $reference->property) === true
 			&& $this->mayFacetOn(filter: $filter, schema: $referenced) === true;
 	}//end mayFollow()
+
+	/**
+	 * Refuse a block the caller may not read in the related schema.
+	 *
+	 * @param RelatedRowFilter $filter The block.
+	 * @param Schema           $schema The related schema.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When it may not be read.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function assertReadable(RelatedRowFilter $filter, Schema $schema): void {
+		$this->access->assertReadable(filter: $filter, schema: $schema);
+	}//end assertReadable()
 
 	/**
 	 * Whether the caller may count the referenced objects by the filter's field.

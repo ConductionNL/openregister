@@ -36,9 +36,11 @@ final class RelatedRowSubqueries {
 	 * The collaborators.
 	 *
 	 * @param RelatedRowAccess $access The access rules for the related rows.
+	 * @param string           $engine The SQL engine the clauses are rendered for.
 	 */
 	public function __construct(
 		private readonly RelatedRowAccess $access,
+		public readonly string $engine,
 	) {
 	}//end __construct()
 

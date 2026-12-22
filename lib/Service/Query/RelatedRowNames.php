@@ -141,10 +141,18 @@ final class RelatedRowNames {
 	 */
 	public function findSchema(string $name, ?Register $register = null): ?Schema {
 		$scoped = (new SchemaRefInRegister(schemas: $this->lookups->schemaMapper))->findInRegister(schemaRef: $name, register: $register);
-		if ($scoped !== null) {
-			return $scoped;
-		}
 
+		return ($scoped ?? $this->schemaOfAnyId(name: $name));
+	}//end findSchema()
+
+	/**
+	 * The schema a slug, numeric id or uuid names instance-wide, or null when none.
+	 *
+	 * @param string $name The identifier.
+	 *
+	 * @return Schema|null
+	 */
+	private function schemaOfAnyId(string $name): ?Schema {
 		try {
 			return $this->resolveSchema(name: $name);
 		} catch (InvalidArgumentException $e) {
@@ -156,7 +164,7 @@ final class RelatedRowNames {
 		} catch (\Throwable $e) {
 			return null;
 		}
-	}//end findSchema()
+	}//end schemaOfAnyId()
 
 	/**
 	 * Resolve the schema a block names, or refuse the whole query.

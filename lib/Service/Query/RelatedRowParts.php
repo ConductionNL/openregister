@@ -56,23 +56,19 @@ final class RelatedRowParts {
 	/**
 	 * Build the collaborators.
 	 *
-	 * @param RelatedRowLookups $lookups The schema lookup and the register/schema-to-table resolver.
-	 * @param IDBConnection     $db      The connection, read for its platform.
-	 * @param LoggerInterface   $logger  The logger.
-	 * @param RelatedRowAccess  $access  The access rules for the related rows.
+	 * The lookups, the connection (read for its platform), the logger and the access rules for the related rows.
+	 *
+	 * @param array{lookups: RelatedRowLookups, db: IDBConnection, logger: LoggerInterface, access: RelatedRowAccess} $deps The dependencies.
 	 */
-	public function __construct(RelatedRowLookups $lookups, IDBConnection $db, LoggerInterface $logger, RelatedRowAccess $access) {
-		$names        = new RelatedRowNames(lookups: $lookups, logger: $logger);
-		$sql          = new RelatedRowSqlParts(lookups: $lookups, db: $db, logger: $logger, subqueries: new RelatedRowSubqueries(access: $access));
-		$following    = new RelatedRowReferenceFollowing(names: $names, access: $access);
-		$this->refusal    = new RelatedRowReadRefusal(access: $access);
-		$this->filters    = new RelatedRowFilterApplication(
-			reading: new RelatedRowFilterReading(names: $names, following: $following),
-			names: $names,
-			sql: $sql,
-			access: $access,
-			lookups: $lookups
+	public function __construct(array $deps) {
+		$engine     = (new RelatedRowExistsClause())->engineFor(db: $deps['db'], logger: $deps['logger']);
+		$sql        = new RelatedRowSqlParts(lookups: $deps['lookups'], subqueries: new RelatedRowSubqueries(access: $deps['access'], engine: $engine));
+		$following  = new RelatedRowReferenceFollowing(
+			names: new RelatedRowNames(lookups: $deps['lookups'], logger: $deps['logger']),
+			access: $deps['access']
 		);
-		$this->references = new RelatedRowReferenceJoins(following: $following, names: $names, sql: $sql, lookups: $lookups);
+		$this->refusal    = new RelatedRowReadRefusal(access: $deps['access']);
+		$this->filters    = new RelatedRowFilterApplication(sql: $sql, following: $following);
+		$this->references = new RelatedRowReferenceJoins(following: $following, sql: $sql);
 	}//end __construct()
 }//end class
