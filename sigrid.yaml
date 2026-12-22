@@ -2153,7 +2153,7 @@ components:
       - ".*/lib/Mcp/BuiltIn/FlowBuiltInToolProviders[.]php"
       - ".*/lib/Mcp/BuiltIn/FlowMcpToolProvider[.]php"
       - ".*/lib/Mcp/BuiltIn/FlowToolServices[.]php"
-      - ".*/lib/Repair/(AdoptTransitionEventSlugContract|BackfillFlowSemanticVersions|BackfillFlowTriggerIndex|BackfillFlowVersions|BackfillTaskSubjectLocation|CheckFlowTimerInvariants|FillCalendarTimeZones|FlowNodeTypeRewrite|FlowTimerRegisterPathInterface|FlowVersionBackfillTally|FlowVersionNumbering|FlowVersionOneBackfill|MigrateApprovalChainsToTasks|MigrateRenamedFlowNodeTypes|PerformerField|PerformerTyping|PhantomFlowPurgeRun|PurgePhantomMigratedFlows|ReportReferenceLoopSchemas|ReportUnpublishedSchedules|SeedCaseFixtures|SeedFlowRunTriggerSubject|SeedTaskFixtures|TaskSubjectLocationBackfill|TypePerformerReferences)[.]php"
+      - ".*/lib/Repair/(AdoptTransitionEventSlugContract|BackfillFlowSemanticVersions|BackfillFlowTriggerIndex|BackfillFlowVersions|BackfillTaskSubjectLocation|CheckFlowTimerInvariants|FillCalendarTimeZones|FlowNodeTypeRewrite|FlowTimerRegisterPathInterface|FlowVersionBackfillTally|FlowVersionNumbering|FlowVersionOneBackfill|MigrateApprovalChainsToTasks|MigrateRenamedFlowNodeTypes|PerArrivalMergePin|PerformerField|PerformerTyping|PhantomFlowPurgeRun|PinPerArrivalMerges|PurgePhantomMigratedFlows|ReportReferenceLoopSchemas|ReportUnpublishedSchedules|SeedCaseFixtures|SeedFlowRunTriggerSubject|SeedTaskFixtures|TaskSubjectLocationBackfill|TypePerformerReferences)[.]php"
       - ".*/lib/Repair/Support/ApprovalTaskStores[.]php"
       - ".*/lib/Repair/Support/ChainMigrationRun[.]php"
       - ".*/lib/Repair/Support/EveryFlow[.]php"

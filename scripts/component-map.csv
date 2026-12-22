@@ -4447,6 +4447,8 @@ Repair/MagicTableSweepRun.php,,Repair,,,,,Platform
 Repair/MigrateRegisterFlowsRun.php,,Repair,,,,,Platform
 Repair/MigratedFlowOrigins.php,,Repair,,,,,Core
 Repair/OpenSpecialRightsToEveryone.php,,Repair,,,,,Core
+Repair/PerArrivalMergePin.php,,Repair,,,,,Processes
+Repair/PinPerArrivalMerges.php,,Repair,,,,,Processes
 Repair/PerformerField.php,,Repair,,,,,Processes
 Repair/PerformerTyping.php,,Repair,,,,,Processes
 Repair/PhantomFlowPurgeRun.php,,Repair,,,,,Processes
