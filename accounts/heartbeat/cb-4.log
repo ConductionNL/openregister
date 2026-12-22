@@ -93,3 +93,4 @@
 2026-12-22T08:57:55Z cb-4 end app-larpinq green:yes scenarios:none perf:0 sig:0
 2026-12-22T08:58:26Z cb-4 end app-planninq green:yes scenarios:none perf:0 sig:0
 - 2026-12-22T08:58:26Z cb-4 run-end 14m reason:other: remaining app lanes are DONE-with-nothing-buildable (perf lanes waiting on nextcloud-vue/OR), leased, or recently checked; stopped to save budget lanes:app-larpinq,app-planninq
+2026-12-22T10:59:16Z cb-4 start
