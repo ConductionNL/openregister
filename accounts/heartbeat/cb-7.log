@@ -161,3 +161,4 @@
 - 2026-12-22T21:01:45Z cb-7 run-end 43m reason:other: ~45m reached after three lanes (replaces the premature 20:40 run-end line) lanes:iafc-wp18-flow-screens,or-phpmd-coupling-2,perf-dialogs-alias-1222
 2026-12-22T22:18:54Z cb-7 start
 2026-12-22T22:22:44Z cb-7 end iafc-or-hygiene 45 editor half nextcloud-vue#3650 ready; 37/40 won't-do recorded
+2026-12-22T22:24:25Z cb-7 start or-phpmd-coupling
