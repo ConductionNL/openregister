@@ -21,16 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use DateTime;
-use OCA\OpenRegister\Db\EmptyPropertyClaim;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Merge\MasterRecomputeInterface;
-use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 use Opis\JsonSchema\ValidationResult;
-use UnexpectedValueException;
 
 /**
  * A thin facade over the existing write services: each method calls one of
@@ -55,6 +52,7 @@ final class ObjectWrites implements ObjectWriterInterface {
 		private readonly ObjectValidatorInterface $validator,
 		private readonly RunLockReleaseInterface $runLocks,
 		private readonly MasterRecomputeInterface $masters,
+		private readonly ObjectWriteSupport $support=new ObjectWriteSupport(),
 	) {
 	}//end __construct()
 
@@ -65,18 +63,15 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 *
 	 * @return ObjectEntity The stored object.
 	 *
-	 * @throws UnexpectedValueException When the mapper returns no object entity.
+	 * Fails with an UnexpectedValueException when the mapper returns no object entity.
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	#[\Override]
 	public function update(ObjectEntity $object): ObjectEntity {
 		$stored = $this->mapper->update(entity: $object);
-		if ($stored instanceof ObjectEntity === false) {
-			throw new UnexpectedValueException('The object mapper stored something other than an object.');
-		}
 
-		return $stored;
+		return $this->support->requireObject(stored: $stored);
 	}//end update()
 
 	/**
@@ -120,7 +115,7 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 */
 	#[\Override]
 	public function saveUnscoped(array $data, ObjectSaveOptions $options): ObjectEntity {
-		return $this->saver->saveObject(data: $data, options: $options, guards: new ObjectSaveGuards(rbac: false, multitenancy: false));
+		return $this->saver->saveObject(data: $data, options: $options, guards: $this->support->unscopedGuards());
 	}//end saveUnscoped()
 
 	/**
@@ -190,17 +185,15 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 *
 	 * @return mixed What the write returned.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) EmptyPropertyClaim is the request-scoped claim the mapper reads.
-	 *
 	 * @spec openspec/specs/declared-actions/spec.md
 	 */
 	#[\Override]
 	public function fillWhileEmpty(string $uuid, string $property, callable $write): mixed {
-		EmptyPropertyClaim::hold(uuid: $uuid, property: $property);
+		$this->support->hold(uuid: $uuid, property: $property);
 		try {
 			return $write();
 		} finally {
-			EmptyPropertyClaim::consume(uuid: $uuid);
+			$this->support->release(uuid: $uuid);
 		}
 	}//end fillWhileEmpty()
 
