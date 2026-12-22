@@ -126,6 +126,8 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
 
 31. **The packages' keep lists become `keep.unmapped: true` plus the frozen fields** (case: identifier and the three relation fields; ticket: agreement; entry: sourceStatus), -269 lines. Case-write passes `inputs {resultType}`. WP7's commit `dd4035831` on `wp7/integration-iq`; it needs `keep.unmapped` and iafc-wp1a-followups' fixes. #4995 is merged, so this is a new PR on main.
 
+32. **Jira case-write convergence** (WP7 `b302fa401` on `wp7/integration-iq`): `statusHistory` renders `'[]'` when empty and is cast with `jsonToArray`, and `currentStatusEnteredAt` is formatted `|date(Y-m-d\TH:i:sP, UTC)`. Bring it to main with a package test (whole seconds in UTC; a list, or an empty list).
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
