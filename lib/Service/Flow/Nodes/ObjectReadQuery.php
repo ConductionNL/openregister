@@ -39,6 +39,7 @@ final class ObjectReadQuery {
 	 * @param Schema               $schema   The resolved schema.
 	 * @param array<string, mixed> $filters  The rendered filters.
 	 * @param int                  $limit    The bounded result cap.
+	 * @param int                  $offset   The first object to read, for a paged read.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
@@ -47,6 +48,7 @@ final class ObjectReadQuery {
 		public readonly Schema $schema,
 		public readonly array $filters,
 		public readonly int $limit,
+		public readonly int $offset=0,
 	) {
 	}//end __construct()
 }//end class
