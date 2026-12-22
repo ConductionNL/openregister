@@ -2050,3 +2050,5 @@
 2026-12-22T08:09:56Z cb-4 end app-decidiq green:main-not-code-red scenarios:- perf:0 sig:4 units
 - 2026-12-22T08:09:56Z cb-4 run-end 11m reason:other: context budget, one goal-4 PR pushed lanes:app-decidiq
 2026-12-22T08:12:02Z cb-6 start
+2026-12-22T08:40:59Z cb-6 end app-stackiq green:yes scenarios:none perf:0 sig:~320 units
+- 2026-12-22T08:40:59Z cb-6 run-end 28m reason:context-full lanes:app-stackiq
