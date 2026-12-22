@@ -5618,6 +5618,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/ExportedObjectUuid[.]php$'
         - type: directory
+          value: 'lib/Service/Import/ImportBatchWriter[.]php$'
+        - type: directory
           value: 'lib/Service/Import/ImportCancelledException[.]php$'
         - type: directory
           value: 'lib/Service/Import/ImportCommit[.]php$'
@@ -5646,11 +5648,15 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/ImportProvenanceLedger[.]php$'
         - type: directory
+          value: 'lib/Service/Import/ImportRowDecider[.]php$'
+        - type: directory
           value: 'lib/Service/Import/ImportRowPayload[.]php$'
         - type: directory
           value: 'lib/Service/Import/ImportRun[.]php$'
         - type: directory
           value: 'lib/Service/Import/ImportRunRetention[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/ImportSaveOptions[.]php$'
         - type: directory
           value: 'lib/Service/Import/ImportServiceCodecs[.]php$'
         - type: directory
