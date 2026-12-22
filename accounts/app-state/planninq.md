@@ -220,3 +220,6 @@ Not started.
 
 ## 2026-12-22T16:19:09Z cb-5 (sonnet) app-planninq goal 4
 - planninq#1726 (feature/sig-units-planninq-cb5-1222b -> feature/refactoring, non-draft): DependencyService::assertProjectMember (refuse, findProject, userGroupIds) and ApiPathAliases::withVersionedAliases (insertPoint, aliasesFor) split; DependencyService*, golden and ApiPathAliases/OpenApi/ApiContract unit tests green, phpcs clean. Left units: portfolioFinance (CCN 11), TimetableController::sessions, NotificationSwitchService::setAssigned, FlowController::forPortfolio, RiskEditDialog data. Recipe: bash ~/st/bin/composer-cloud.sh ~/pq, then vendor/bin/phpunit -c phpunit-unit.xml <file>.
+
+## 2026-12-22T17:23:44Z ag-1 (sonnet) app-planninq goal 4
+- planninq#1727 (feature/sig-units-planninq-ag1-1222 -> feature/refactoring, non-draft): portfolioFinance line grouping lifted to groupLinesByProject; finance vitest specs 26 OK. Left units: TimetableController::sessions, NotificationSwitchService::setAssigned, FlowController::forPortfolio, RiskEditDialog data.
