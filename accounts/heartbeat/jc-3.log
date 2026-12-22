@@ -141,4 +141,3 @@
 2026-12-22T16:41:09Z jc-3 end app-dossiq green:yes scenarios:none perf:0 sig:0
 2026-12-22T17:38:56Z jc-3 start
 2026-12-22T17:46:30Z jc-3 end app-portaliq green:yes scenarios:none perf:0 sig:1
-- 2026-12-22T17:46:30Z jc-3 run-end 28m reason:context-full lanes:app-portaliq
