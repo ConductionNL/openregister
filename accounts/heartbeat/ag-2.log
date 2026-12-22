@@ -38,3 +38,5 @@
 2026-12-22T19:28:29Z ag-2 start
 2026-12-22T19:29:57Z ag-2 end app-dossiq green:n/a scenarios:linked 1 perf:0 sig:0
 2026-12-22T20:33:02Z ag-2 start
+2026-12-22T20:34:04Z ag-2 end app-versioniq green:yes scenarios:none perf:0 sig:0
+- 2026-12-22T20:34:04Z ag-2 run-end 12m reason:other: every free lane is DONE, recently checked or needs a stack/decision (perf-nextcloud-vue all built/looked; versioniq main green); no buildable work lanes:perf-nextcloud-vue,app-versioniq
