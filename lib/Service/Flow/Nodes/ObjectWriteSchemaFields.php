@@ -126,7 +126,7 @@ final class ObjectWriteSchemaFields {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-keep-never-re-sends-a-readonly-property-req-fesr-015
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-keep-can-hold-every-field-the-mapping-does-not-own-req-fesr-018
 	 */
 	public function isReadOnly(string $name): bool {
 		return isset($this->readOnly[$name]) === true;

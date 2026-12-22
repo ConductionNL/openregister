@@ -75,6 +75,13 @@ final class ObjectNotePosting {
 	private array $present = [];
 
 	/**
+	 * Marks the notes of comments the source deleted.
+	 *
+	 * @var ObjectNoteRetirement
+	 */
+	private readonly ObjectNoteRetirement $retirement;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param NoteServiceInterface $notes Lists the notes an object has and writes new ones.
@@ -84,6 +91,7 @@ final class ObjectNotePosting {
 		private readonly NoteServiceInterface $notes,
 		private readonly string $mode=self::WRITE,
 	) {
+		$this->retirement = new ObjectNoteRetirement(notes: $notes, simulate: $mode === self::SIMULATE);
 	}//end __construct()
 
 	/**
@@ -95,18 +103,15 @@ final class ObjectNotePosting {
 	 * @param Closure(): NoteAuthor $author Who the note is filed under.
 	 *
 	 * @return array{outcome: string, noteId: int|null} `created` with the new note's id, or `present`.
+	 *                                                  A comment the source deleted is `deleted` or `absent`.
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-notes-and-follows/spec.md
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
 	 */
 	public function post(array $note, Closure $author): array {
-		if ($note['dedupe'] !== 'none' && $this->consume(note: $note, dedupe: $note['dedupe']) === true) {
-			return $this->presentOrSynced(note: $note);
-		}
-
-		$adopted = $this->adopted(note: $note, author: $author);
-		if ($adopted !== null) {
-			return $adopted;
+		$known = $this->known(note: $note, author: $author);
+		if ($known !== null) {
+			return $known;
 		}
 
 		$writer = $author();
@@ -118,6 +123,29 @@ final class ObjectNotePosting {
 
 		return ['outcome' => 'created', 'noteId' => (int)($saved['id'] ?? 0)];
 	}//end post()
+
+	/**
+	 * The outcome for a note the step does not write: a comment the source deleted
+	 * ({@see ObjectNoteRetirement}), a note the object already has, or an adopted note; null to write it.
+	 *
+	 * @param array                 $note   The note.
+	 * @param Closure(): NoteAuthor $author Who the note is filed under.
+	 *
+	 * @return array{outcome: string, noteId: int|null}|null The outcome, or null.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-marks-a-note-whose-source-was-deleted-req-syn-013
+	 */
+	private function known(array $note, Closure $author): ?array {
+		if (($note['deleted'] ?? false) === true) {
+			return $this->retirement->retire(note: $note, ids: $this->presentOn(uuid: $note['uuid'])['ids']);
+		}
+
+		if ($note['dedupe'] !== 'none' && $this->consume(note: $note, dedupe: $note['dedupe']) === true) {
+			return $this->presentOrSynced(note: $note);
+		}
+
+		return $this->adopted(note: $note, author: $author);
+	}//end known()
 
 	/**
 	 * A note the object already has: with `sync`, its text is brought in line with the source.
@@ -401,6 +429,7 @@ final class ObjectNotePosting {
 		$present['texts'][(int) ($existing['id'] ?? 0)] = $message;
 		if (is_string($existing['externalId'] ?? null) === true) {
 			$present['ids'][$existing['externalId']] = (int)($existing['id'] ?? 0);
+			$this->retirement->remember(existing: $existing);
 			return $present;
 		}
 
