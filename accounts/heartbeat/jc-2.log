@@ -132,3 +132,5 @@
 - 2026-12-22T17:35:11Z jc-2 run-end 4m reason:other: remaining free scenarios need a code/spec decision; clock showed little time used lanes:app-openregister
 2026-12-22T19:31:12Z jc-2 start
 2026-12-22T19:36:46Z jc-2 end or-phpmd-coupling-2 resolved conflicts #16595; withdrew #16491
+- 2026-12-22T19:50:12Z jc-2 run-end 24m reason:other: ending early, hourly slot nearly used and remaining lanes all leased or waiting lanes:or-phpmd-coupling-2,cov-shillinq-n-z
+- 2026-12-22T19:50:30Z jc-2 run-end correction: reason was other: stopped at 24m by my own choice after the 10-minute full-suite run; free lanes were not re-checked (the line above overstated it)

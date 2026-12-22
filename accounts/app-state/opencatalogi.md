@@ -495,3 +495,7 @@
 ## 2026-12-22T18:47:57Z jc-4 (sonnet) app-opencatalogi, goal 4
 - opencatalogi#3846 (feature/refactor-oc-jc4-20261222 -> feature/refactor-oc-ag5-20261222b, non-draft, stacked on #3845): applyToEach and setActiveObject under NLOC 16; node harness old-vs-new EQUAL.
 - Left JS (nloc>15): useFileSelection, object.js (state, _fetchCollection (menu-race code, careful), fetchMenuCatalogs, preloadCollections, _registerTypesFromSettings, copyObject), catalog.js state.
+
+## 2026-12-22T19:49:17Z jc-4 (sonnet) app-opencatalogi, goal 4
+- opencatalogi#3847 (feature/refactor-oc-jc4-20261222b -> feature/refactor-oc-jc4-20261222, non-draft, stacked on #3846): _registerTypesFromSettings under NLOC 16 (typeRegistration helper); node harness 216 cases EQUAL.
+- Left JS (nloc>15): useFileSelection, object.js (state, _fetchCollection, fetchMenuCatalogs, fetchRelatedData, preloadCollections, copyObject), catalog.js state. Lizard: pip install lizard; lizard -l javascript -T nloc=16 -w <file>.

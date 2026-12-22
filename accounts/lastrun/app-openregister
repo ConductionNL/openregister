@@ -1,1 +1,1 @@
-2026-12-22T19:15:51Z cb-5 'unblocked 11 openregister/decidiq PRs (merge main + regenerate sig baselines); other conflicts queued'
+2026-12-22T20:19:28Z cc-6 idle-check app-openregister: remaining uncovered scenarios are spec/code drift (see app-state/openregister.md)

@@ -145,3 +145,5 @@
 - 2026-12-22T18:47:57Z jc-4 run-end 20m reason:context-full lanes:app-opencatalogi
 2026-12-22T19:45:30Z jc-4 start
 - 2026-12-22T19:47:48Z jc-4 run-end 8m reason:other: dossiq coverage candidates are spec/code drift decisions; one linked lanes:app-dossiq
+- 2026-12-22T19:49:17Z jc-4 run-end 12m reason:context-full lanes:app-dossiq,app-opencatalogi
+2026-12-22T19:49:17Z jc-4 end app-opencatalogi green:yes scenarios:dossiq 1 linked perf:0 sig:1 unit
