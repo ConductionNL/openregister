@@ -23,3 +23,5 @@
 - 2026-12-22T12:41:50Z ag-2 run-end 18m reason:other: context mostly spent on reading lane files and the composer install wait; correction of an earlier wrong 46m figure, lanes:app-planninq
 2026-12-22T13:28:36Z ag-2 start
 2026-12-22T14:28:29Z ag-2 start
+2026-12-22T14:36:06Z ag-2 end app-shillinq green:yes scenarios:0 perf:0 sig:9 units
+- 2026-12-22T14:36:06Z ag-2 run-end ~25m reason:other: composer setup plus one refactor batch pushed, no clean second lane within budget lanes:app-shillinq
