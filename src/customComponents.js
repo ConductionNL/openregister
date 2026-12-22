@@ -13,7 +13,11 @@
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import pinia from './pinia.js'
-import { downloadJson, exportFilename, exportFlows } from './services/flowTransfer.js'
+import {
+	downloadJson,
+	exportFilename,
+	exportFlows,
+} from './services/flowTransfer.js'
 import { useNavigationStore } from './store/modules/navigation.js'
 
 /**
@@ -90,7 +94,10 @@ export async function exportSelectedFlows(scope) {
 		const document = await exportFlows(ids)
 		downloadJson(document, exportFilename(document.flows?.length ?? ids.length))
 	} catch (error) {
-		showError(error?.response?.data?.error || t('openregister', 'The flows could not be exported.'))
+		showError(
+			error?.response?.data?.error
+				|| t('openregister', 'The flows could not be exported.'),
+		)
 	}
 }
 
