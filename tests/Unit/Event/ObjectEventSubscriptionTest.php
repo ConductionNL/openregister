@@ -407,6 +407,7 @@ class ObjectEventSubscriptionTest extends TestCase {
 			],
 			$registered
 		);
+		$this->assertSame(ObjectEventSubscription::class, ObjectEventSubscription::SLOT_LISTENER);
 		$this->assertCount(2, ObjectEventSubscription::subscriptionsFor(ObjectCreatedEvent::class, 10));
 		$this->assertCount(1, ObjectEventSubscription::subscriptionsFor(ObjectCreatedEvent::class, -5));
 		$this->assertSame(

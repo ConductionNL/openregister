@@ -121,7 +121,7 @@ final class ObjectEventSubscription implements IEventListener {
 	 *
 	 * @var string
 	 */
-	public const SLOT_LISTENER = self::class;
+	public const SLOT_LISTENER = 'OCA\\OpenRegister\\Event\\ObjectEventSubscription';
 
 	/**
 	 * The proxy stops a slot at the first listener that stops the event's propagation.
