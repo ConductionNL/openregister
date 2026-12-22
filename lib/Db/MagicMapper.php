@@ -6762,8 +6762,28 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return void
 	 */
 	private function announceAppendedRelation(RegisterSchema $table, string $uuid, string $relatedUuid): void {
+		$new = $this->readBackForRelation(table: $table, uuid: $uuid);
+		if ($new === null) {
+			return;
+		}
+
+		(new ObjectEventGate(events: $this->eventDispatcher))->updated(
+			new: $new,
+			old: $this->withoutRelation(entity: $new, relatedUuid: $relatedUuid)
+		);
+	}//end announceAppendedRelation()
+
+	/**
+	 * Read the object an inverse relation was appended to; a failed read is logged.
+	 *
+	 * @param RegisterSchema $table The register and schema.
+	 * @param string         $uuid  The object pointed at.
+	 *
+	 * @return ObjectEntity|null The object, or null when it could not be read back.
+	 */
+	private function readBackForRelation(RegisterSchema $table, string $uuid): ?ObjectEntity {
 		try {
-			$new = $this->find(
+			return $this->find(
 				identifier: $uuid,
 				register: $table->register,
 				schema: $table->schema,
@@ -6772,23 +6792,45 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				_multitenancy: false
 			);
 		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[MagicMapper] Inverse relation written, but the object could not be read back for its update event',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'exception' => get_class($e)]
-			);
-			return;
+			$this->logRelationReadBackFailed(uuid: $uuid, error: $e);
+			return null;
 		}
+	}//end readBackForRelation()
 
-		$old       = clone $new;
-		$relations = ($new->getRelations() ?? []);
+	/**
+	 * Log that an inverse relation was written but the object could not be read back.
+	 *
+	 * @param string     $uuid  The object pointed at.
+	 * @param \Exception $error The read failure.
+	 *
+	 * @return void
+	 */
+	private function logRelationReadBackFailed(string $uuid, \Exception $error): void {
+		$this->logger->warning(
+			message: '[MagicMapper] Inverse relation written, but the object could not be read back for its update event',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'exception' => get_class($error)]
+		);
+	}//end logRelationReadBackFailed()
+
+	/**
+	 * A copy of the object as it was before the given relation was appended.
+	 *
+	 * @param ObjectEntity $entity      The object with the relation.
+	 * @param string       $relatedUuid The UUID that was appended.
+	 *
+	 * @return ObjectEntity The copy without that relation.
+	 */
+	private function withoutRelation(ObjectEntity $entity, string $relatedUuid): ObjectEntity {
+		$old       = clone $entity;
+		$relations = ($entity->getRelations() ?? []);
 		$key       = array_search($relatedUuid, $relations, true);
 		if ($key !== false) {
 			unset($relations[$key]);
 		}
 
 		$old->setRelations($relations);
-		(new ObjectEventGate(events: $this->eventDispatcher))->updated(new: $new, old: $old);
-	}//end announceAppendedRelation()
+		return $old;
+	}//end withoutRelation()
 
 	/**
 	 * Find objects by a list of uuids within ONE register+schema table.
@@ -7323,27 +7365,60 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		try {
-			foreach ($this->identifierPasses(identifier: $identifier) as $uuidOnly) {
-				$tables = $index->locate(
-					identifier: $identifier,
-					includeDeleted: $template->includeDeleted,
-					registerIdScope: $registerIdScope,
-					uuidOnly: $uuidOnly
-				);
-				foreach ($this->candidatesIn(tables: $tables, candidates: $candidates) as $table => $candidate) {
-					$found = $this->findInMagicTableChunk(chunk: [$table => $candidate], template: $template, uuidOnly: $uuidOnly);
-					if ($found !== null) {
-						return ['answered' => true, 'found' => $found];
-					}
-				}
-			}
+			return ['answered' => true, 'found' => $this->probeIndexPasses(index: $index, candidates: $candidates, template: $template, registerIdScope: $registerIdScope)];
 		} catch (\Throwable $e) {
 			$this->logger->warning('[MagicMapper] Object index probe failed, scanning instead: ' . $e->getMessage());
 			return ['answered' => false];
-		}//end try
-
-		return ['answered' => true, 'found' => null];
+		}
 	}//end findThroughObjectIndex()
+
+	/**
+	 * Run each identifier pass through the object index and return the first hit.
+	 *
+	 * @param ObjectIndexMapper                                                  $index           The readable object index.
+	 * @param array<string, array{registerId: int|string, schemaId: int|string}> $candidates      The live tables in scope.
+	 * @param MagicCrossTableHit                                                 $template        The identifier and flags of the lookup.
+	 * @param int|null                                                           $registerIdScope The register to stay inside.
+	 *
+	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null}|null The hit, or null.
+	 */
+	private function probeIndexPasses(ObjectIndexMapper $index, array $candidates, MagicCrossTableHit $template, ?int $registerIdScope): ?array {
+		foreach ($this->identifierPasses(identifier: (string)$template->identifier) as $uuidOnly) {
+			$tables = $index->locate(
+				identifier: (string)$template->identifier,
+				includeDeleted: $template->includeDeleted,
+				registerIdScope: $registerIdScope,
+				uuidOnly: $uuidOnly
+			);
+			$found  = $this->firstHitIn(tables: $tables, candidates: $candidates, template: $template, uuidOnly: $uuidOnly);
+			if ($found !== null) {
+				return $found;
+			}
+		}
+
+		return null;
+	}//end probeIndexPasses()
+
+	/**
+	 * Probe the tables the object index named, in order, and return the first hit.
+	 *
+	 * @param array<int|string, mixed>                                           $tables     The tables the index named.
+	 * @param array<string, array{registerId: int|string, schemaId: int|string}> $candidates The live tables in scope.
+	 * @param MagicCrossTableHit                                                 $template   The identifier and flags of the lookup.
+	 * @param bool                                                               $uuidOnly   Whether this pass matches the UUID column only.
+	 *
+	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null}|null The hit, or null.
+	 */
+	private function firstHitIn(array $tables, array $candidates, MagicCrossTableHit $template, bool $uuidOnly): ?array {
+		foreach ($this->candidatesIn(tables: $tables, candidates: $candidates) as $table => $candidate) {
+			$found = $this->findInMagicTableChunk(chunk: [$table => $candidate], template: $template, uuidOnly: $uuidOnly);
+			if ($found !== null) {
+				return $found;
+			}
+		}
+
+		return null;
+	}//end firstHitIn()
 
 	/**
 	 * The object index when it can answer a lookup of this identifier: it is enabled, complete and
@@ -14301,13 +14376,22 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				'entityUuid' => $written->entity->getUuid(),
 			]
 		);
-		if ($this->suppressLifecycleEvents() === true) {
+		if ($this->suppressLifecycleEvents() === true || $this->deferOrDispatchUpdated(written: $written, table: $table) === true) {
 			$this->freshenFacetsAfterCommit(object: $written->entity);
-			return;
 		}
+	}//end dispatchUpdated()
 
-		$gate   = new ObjectEventGate(events: $this->eventDispatcher);
-		$inline = static fn () => $gate->updated(new: $written->entity, old: $written->oldEntity);
+	/**
+	 * Hand the update event to the commit, or fire it inline when nothing defers it.
+	 *
+	 * @param MagicObjectChange $written The object as written and as it was stored before.
+	 * @param RegisterSchema    $table   The register and schema it was written to.
+	 *
+	 * @return bool True when the event was deferred to the commit.
+	 */
+	private function deferOrDispatchUpdated(MagicObjectChange $written, RegisterSchema $table): bool {
+		$gate     = new ObjectEventGate(events: $this->eventDispatcher);
+		$inline   = static fn () => $gate->updated(new: $written->entity, old: $written->oldEntity);
 		$deferred = $this->deferredChangeEvents()->updated(
 			new: $written->entity,
 			old: $written->oldEntity,
@@ -14316,11 +14400,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		);
 		if ($deferred === false) {
 			$inline();
-			return;
+			return false;
 		}
 
-		$this->freshenFacetsAfterCommit(object: $written->entity);
-	}//end dispatchUpdated()
+		return true;
+	}//end deferOrDispatchUpdated()
 
 	/**
 	 * The deferral of updated and deleted events (see DeferredChangeEvents).
