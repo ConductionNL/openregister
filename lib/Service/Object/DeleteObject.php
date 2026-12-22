@@ -42,6 +42,7 @@ use Exception;
 use JsonSerializable;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
+use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -376,7 +377,9 @@ class DeleteObject {
 		(new WritePhaseProbe())->stamp('del.cache');
 
 		if ($this->isAuditTrailsEnabled() === true) {
-			$this->auditSoftDelete(objectEntity: $objectEntity, cascadeContext: $cascadeContext);
+			$log = $this->auditSoftDelete(objectEntity: $objectEntity, cascadeContext: $cascadeContext);
+			// The caller can reference the audit row of this delete (deletion-audit-trail spec).
+			$objectEntity->setLastLog($log->jsonSerialize());
 		}
 
 		(new WritePhaseProbe())->stamp('del.audit');
@@ -440,9 +443,9 @@ class DeleteObject {
 	 * @param ObjectEntity              $objectEntity   The object marked deleted.
 	 * @param array<string, mixed>|null $cascadeContext Referential-integrity cascade metadata, if any.
 	 *
-	 * @return void
+	 * @return AuditTrail The audit row written
 	 */
-	private function auditSoftDelete(ObjectEntity $objectEntity, ?array $cascadeContext): void {
+	private function auditSoftDelete(ObjectEntity $objectEntity, ?array $cascadeContext): AuditTrail {
 		$auditAction = 'delete';
 		if ($cascadeContext !== null) {
 			$auditAction = $cascadeContext['action_type'] ?? 'referential_integrity.cascade_delete';
@@ -455,7 +458,7 @@ class DeleteObject {
 		}
 
 		// The cascade context is folded into the audit trail's initial INSERT by the mapper.
-		$this->auditTrailMapper->recordChange(
+		return $this->auditTrailMapper->recordChange(
 			change: new AuditedChange(
 				old: $objectEntity,
 				new: null,

@@ -737,6 +737,31 @@ class DeleteObjectTest extends TestCase {
 	}
 
 	/**
+	 * A soft delete with audit trails enabled attaches the written audit row to the object.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-delete-response-with-audit-reference
+	 */
+	public function testSoftDeleteAttachesTheAuditRowToTheObject(): void {
+		$object = $this->createObjectEntity('uuid-6d');
+		$context = $this->makeContext($object);
+
+		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('update')->willReturn($object);
+
+		$this->withNoUser();
+		$this->withAuditTrailsEnabled(true);
+
+		$log = new \OCA\OpenRegister\Db\AuditTrail();
+		$log->setAction('delete');
+		$this->auditTrailMapper->method('recordChange')->willReturn($log);
+
+		$this->handler->delete($object);
+
+		$this->assertSame($log->jsonSerialize(), $object->getLastLog());
+		$this->assertSame('delete', $object->getLastLog()['action']);
+	}
+
+	/**
 	 * A soft delete of an object without a folder adds no folder mark.
 	 */
 	public function testSoftDeleteWithoutFolderAddsNoMark(): void {

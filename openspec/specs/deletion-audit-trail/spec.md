@@ -373,6 +373,7 @@ The API response for successful deletion operations MUST provide sufficient info
 - **WHEN** the delete API returns
 - **THEN** the response SHOULD include the cascade count via `DeleteObject::getLastCascadeCount()`
 - **AND** the last audit log entry MUST be attached to the object via `$savedEntity->setLastLog($log->jsonSerialize())`
+- @e2e exclude covered by tests/Unit/Service/Object/DeleteObjectTest.php::testSoftDeleteAttachesTheAuditRowToTheObject (phpunit)
 
 #### Scenario: Delete response without audit (disabled)
 - **GIVEN** audit trails are disabled
