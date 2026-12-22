@@ -149,40 +149,71 @@ class EntityReadNode extends LogicNodeBase implements IFlowNode, EntityReadNodeI
 	 */
 	#[\Override]
 	public function configForm(): array {
+		return [$this->entityField(), $this->referenceField(), $this->outputField(), $this->onMissingField()];
+	}//end configForm()
+
+	/**
+	 * The entity-type picker, offered by the apps that read entities.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function entityField(): array {
 		return [
-			[
-				'key' => 'entity',
-				'label' => $this->l10n->t('Entity type'),
-				'type' => 'select',
-				'required' => true,
-				'options' => array_map(static fn (string $type): array => ['value' => $type, 'label' => $type], $this->readers->types()),
-				'help' => $this->l10n->t('The kind of entity, offered by the app that owns it, like "integriq.source".'),
-			],
-			[
-				'key' => 'reference',
-				'label' => $this->l10n->t('Reference'),
-				'type' => 'text',
-				'required' => true,
-				'help' => $this->l10n->t('The entity\'s slug or id; may use the item, like "{{source}}".'),
-			],
-			[
-				'key' => 'output',
-				'label' => $this->l10n->t('Output field'),
-				'type' => 'text',
-				'help' => $this->l10n->t('Where the state goes on each item. Defaults to "entity".'),
-			],
-			[
-				'key' => 'onMissing',
-				'label' => $this->l10n->t('When it does not exist'),
-				'type' => 'select',
-				'options' => [
-					['value' => 'null', 'label' => $this->l10n->t('Set the output field to null (default)')],
-					['value' => 'fail', 'label' => $this->l10n->t('Fail the step')],
-					['value' => 'skip', 'label' => $this->l10n->t('Drop the item')],
-				],
+			'key' => 'entity',
+			'label' => $this->l10n->t('Entity type'),
+			'type' => 'select',
+			'required' => true,
+			'options' => array_map(static fn (string $type): array => ['value' => $type, 'label' => $type], $this->readers->types()),
+			'help' => $this->l10n->t('The kind of entity, offered by the app that owns it, like "integriq.source".'),
+		];
+	}//end entityField()
+
+	/**
+	 * The reference field: the entity's slug or id.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function referenceField(): array {
+		return [
+			'key' => 'reference',
+			'label' => $this->l10n->t('Reference'),
+			'type' => 'text',
+			'required' => true,
+			'help' => $this->l10n->t('The entity\'s slug or id; may use the item, like "{{source}}".'),
+		];
+	}//end referenceField()
+
+	/**
+	 * The output field: where the state goes on each item.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function outputField(): array {
+		return [
+			'key' => 'output',
+			'label' => $this->l10n->t('Output field'),
+			'type' => 'text',
+			'help' => $this->l10n->t('Where the state goes on each item. Defaults to "entity".'),
+		];
+	}//end outputField()
+
+	/**
+	 * The policy for an entity that does not exist.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function onMissingField(): array {
+		return [
+			'key' => 'onMissing',
+			'label' => $this->l10n->t('When it does not exist'),
+			'type' => 'select',
+			'options' => [
+				['value' => 'null', 'label' => $this->l10n->t('Set the output field to null (default)')],
+				['value' => 'fail', 'label' => $this->l10n->t('Fail the step')],
+				['value' => 'skip', 'label' => $this->l10n->t('Drop the item')],
 			],
 		];
-	}//end configForm()
+	}//end onMissingField()
 
 	/**
 	 * Reject a step that names no entity type or reference, or an unknown policy.
@@ -237,17 +268,7 @@ class EntityReadNode extends LogicNodeBase implements IFlowNode, EntityReadNodeI
 		$out  = [];
 		foreach (array_values($call->items) as $index => $item) {
 			$json    = (array)($item[FlowItems::JSON] ?? []);
-			$request = FlowEntityReadRequest::forItem(
-				entityType: trim((string)$config['entity']),
-				template: (string)$config['reference'],
-				json: $json,
-				context: $call->context
-			);
-			if ($request === null) {
-				throw new RuntimeException(
-					$this->l10n->t('Item %1$d names no entity: the reference "%2$s" rendered empty.', [$index, (string)$config['reference']])
-				);
-			}
+			$request = $this->requestFor(call: $call, item: ['index' => $index, 'json' => $json]);
 
 			$read[$request->reference] ??= ['state' => $this->readers->read(request: $request)];
 			$state = $read[$request->reference]['state'];
@@ -261,6 +282,32 @@ class EntityReadNode extends LogicNodeBase implements IFlowNode, EntityReadNodeI
 
 		return $out;
 	}//end execute()
+
+	/**
+	 * The read request one item names, refused when its reference renders empty.
+	 *
+	 * @param FlowNodeCall                                      $call The step configuration and the run context.
+	 * @param array{index: int, json: array<array-key, mixed>} $item The item's position and its JSON.
+	 *
+	 * @return FlowEntityReadRequest The request.
+	 *
+	 * @throws RuntimeException When the reference renders empty.
+	 */
+	private function requestFor(FlowNodeCall $call, array $item): FlowEntityReadRequest {
+		$request = FlowEntityReadRequest::forItem(
+			entityType: trim((string)$call->config['entity']),
+			template: (string)$call->config['reference'],
+			json: $item['json'],
+			context: $call->context
+		);
+		if ($request === null) {
+			throw new RuntimeException(
+				$this->l10n->t('Item %1$d names no entity: the reference "%2$s" rendered empty.', [$item['index'], (string)$call->config['reference']])
+			);
+		}
+
+		return $request;
+	}//end requestFor()
 
 	/**
 	 * What a missing entity does: keep the item with null, drop it, or fail.

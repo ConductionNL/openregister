@@ -73,8 +73,10 @@ visibility SHALL be refused when the step is configured.
 
 With `adopt: true` or `adopt: only` (which needs `dedupe: externalId`), an object-note step SHALL
 look, for a comment whose source id the object does not carry yet, at the object's notes without
-a source id. Texts SHALL be compared with whitespace collapsed; a note of at least 1,000
-characters SHALL also match a comment that starts with its text. Exactly one match SHALL be
+a source id. Texts SHALL be compared with whitespace collapsed; a note of at least 990
+characters (the 1,000-character cut of an earlier import, less a trimmed space or an added
+marker) SHALL also match a comment that starts with its text, ignoring a trailing `...`, `…` or
+`[...]` the cut added. Exactly one match SHALL be
 linked to the comment's source (its `externalId` and source link written into its metadata, its
 text and author unchanged) with outcome `adopted`, and SHALL not be adopted again in that
 firing. Two or more matches SHALL be left alone with outcome `ambiguous`. A note already
@@ -217,3 +219,43 @@ A note the object-note step creates, rewrites through `sync` or adopts SHALL get
 - WHEN it runs as a dry run
 - THEN no record is written
 - @e2e exclude flow engine dry run without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)
+
+### Requirement: A sync adopts a cut-off note as the first part of a long comment (REQ-SYN-015)
+
+An earlier import cut long comments at about 1,000 characters, while a sync splits a long
+comment into labelled parts with source ids `<comment id>#<n>`, so neither the whole comment nor
+part 1 equals the cut note. An object-note step SHALL take an optional `adoptText` template: the
+text a note is matched against for adoption, instead of its own text. A package renders the whole
+comment there for part 1. When an adopted note's text differs from the note's own text (with
+whitespace collapsed), the step SHALL rewrite it to that text through the sync path
+(`syncNote`), so the cut note becomes part 1 and only parts 2..n are written: the object ends
+with the whole comment and no duplicate. A dry run SHALL report the note as `adopted` and
+rewrite nothing. Only an un-linked note can be adopted this way, and two candidates stay
+`ambiguous`.
+
+#### Scenario: A cut-off note becomes part 1 of the long comment
+- **GIVEN** an object with an un-linked note holding the first 1,000 characters of a comment, followed by ` [...]`
+- **WHEN** an adopting step receives parts `c-1#1`, `c-1#2` and `c-1#3`, with `adoptText` the whole comment
+- **THEN** the note is linked to `c-1#1` and rewritten to part 1's text (`adopted`), and parts 2 and 3 are `created`
+- @e2e exclude flow engine node without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)
+
+#### Scenario: A dry run counts the cut-off note as adopted
+- **GIVEN** the same object
+- **WHEN** the step runs as a dry run
+- **THEN** part 1 is `adopted`, nothing is linked or rewritten, and nothing is written
+- @e2e exclude flow engine node without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)
+
+### Requirement: A real run reports its note outcome counts (REQ-SYN-016)
+
+A note step that really writes SHALL put the same outcome counts on its step report as its
+dry run does (`outcomes`: created, updated, unchanged, skipped, failed, with an adopted note
+counted as updated, a present one as unchanged and an ambiguous or unmatched one as skipped),
+so a backfill can be checked from the run log without a database query. The items it hands on
+are not changed by this: a later step still sees the `_write` record it inherited.
+
+#### Scenario: A real backfill shows its note counts
+- **GIVEN** a note step receiving three items: one new comment, one already present, one that fails
+- **WHEN** the step runs for real
+- **THEN** its step report holds `outcomes` with created 1, unchanged 1 and failed 1
+- **AND** the items carry `_note` and no new `_write` record
+- @e2e exclude flow engine node without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)
