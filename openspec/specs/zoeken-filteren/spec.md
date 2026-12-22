@@ -1825,6 +1825,7 @@ On PostgreSQL, `_search` SHALL match an object when the existing case-insensitiv
 - **GIVEN** on PostgreSQL a publication titled `Omgevingsvergunning bouwen Dorpsstraat`
 - **WHEN** a visitor searches for `omgevingsvergunningen`
 - **THEN** the publication is in the results
+- @e2e exclude {query semantics with no screen of their own; run against a live PostgreSQL table, in CI on the pgsql PHPUnit job's own database (tests/Unit/Support/LiveDatabaseDsn.php); asserted by phpunit:Db\MagicSearchDutchTest::testAnInflectedFormFindsItsBase}
 
 #### Scenario: a document's text is found by an inflected form
 
