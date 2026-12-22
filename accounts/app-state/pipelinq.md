@@ -528,3 +528,8 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - pipelinq#5498 (feature/refactor-pipelinq-ag4b-1222 -> feature/refactoring, non-draft): WebChatService::send CCN 7 -> 2 (validTurn, addressOrRefuse). Mutant caught. phpcs not run (no vendor).
 - Left (lizard): WebChatService::start/reply, WebChatStore::activeChannel/one, WebChatMessages::view, WebChatAccess::chatOrRefuse, ChatAssistant::sourceOf, ManifestDependencies::ids/parse, Application boot helpers.
 - TIP: php ~/phpunit.phar (10.5 from phar.phpunit.de) with a scratch bootstrap needs no composer.
+
+## 2026-12-22T18:06:38Z cb-5 (sonnet, app-pipelinq) goal 4
+- pipelinq#5500 (feature/refactor-pipelinq-cb5-1222b -> feature/refactoring, non-draft): AcClient buildScopeMap/collectScopes/freshBucket/getScopesFor, ZtcClient::fetchStatustype, SitemapWatchReader::diff split; Zgw/Competitor unit results identical to baseline, 4 mutants caught.
+- Left (lizard): ZtcClient::firstEntry/resolveByOmschrijving/fetchByOmschrijving, SitemapWatchReader::collect/parse, WebChatStore/WebChatMessages (see earlier notes; WebChatService is in #5498).
+- TIP: no composer needed: phpunit-10.5 phar + boot.php with NC 3rdparty autoload and PSR-4 for OCA\Pipelinq(\Tests) works; Zgw (10 failures) and Competitor (3 errors) fail the same on the base branch in the sandbox.
