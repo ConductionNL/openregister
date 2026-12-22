@@ -1,1 +1,1 @@
-2026-12-22T05:56:34Z cc-7 branch feature/eboekhouden-shillinq-package 9fa2d0f9: task 2 session-login auth (REQ-SLG-001, guard-judged login) + 1b generic pull (REQ-ASP-001, runs source configuration.pullFlow); check:strict green locally; next: tasks 4-5 mappings + flows (answer at token.answer), then PR after #5018
+2026-12-22T07:40:35Z cb-8 task 4 done + pull answers from last item (2cd4e04b5); task 5 flow: pick option (a) callSource per tasks.md, then build
