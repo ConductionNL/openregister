@@ -34,7 +34,10 @@ object-write SHALL accept `compare: none | semantic` (default `none`). Under `se
 SHALL NOT be written when every field of the payload (after `keep`) equals the stored value, where:
 
 - null, `''` and `[]` equal an absent value;
-- two date-times with a time of day compare as instants;
+- two date-times with a time of day compare as instants in UTC, at the precision of the stored value
+  (a stored value in whole seconds ignores the fractional seconds a payload sends);
+- for a property the schema types `array` or `object`, a JSON string compares as the list or object it
+  encodes (a string that does not decode to one stays a string);
 - two numbers compare by value within 1e-6;
 - two lists of strings or integers compare as sets;
 - maps compare key by key; any other list compares in order.
@@ -45,6 +48,20 @@ SHALL NOT be written when every field of the payload (after `keep`) equals the s
 - **WHEN** the same payload is written again with `compare: semantic`
 - **THEN** the item's outcome is `unchanged` and nothing is written
 - @e2e exclude PHPUnit ObjectWriteCompareTest::testTheStoresOwnShapeIsNoChange
+
+#### Scenario: a date-time in local time with milliseconds matches the stored one in whole UTC seconds
+
+- **GIVEN** a stored date-time `2026-08-17T08:36:44+00:00`
+- **WHEN** the payload writes `2026-08-17T10:36:44.245+02:00` with `compare: semantic`
+- **THEN** the field is unchanged; a payload one second later is a change
+- @e2e exclude PHPUnit ObjectWriteCompareTest::testADateTimeComparesAtTheStoredPrecision
+
+#### Scenario: a JSON string equals the list it encodes for an array property
+
+- **GIVEN** a schema property typed `array` whose stored value is a list
+- **WHEN** the payload writes that list as a JSON string with `compare: semantic`
+- **THEN** the field is unchanged; on a property typed `string` the same text is a change
+- @e2e exclude PHPUnit ObjectWriteCompareTest::testAJsonStringEqualsTheStructureItEncodesForAStructuredProperty
 
 ### Requirement: Object-write reports an outcome per item and per step (REQ-FESR-012)
 
@@ -96,17 +113,28 @@ with defaults is "updated" on every run and never converges.
 - **THEN** the item's outcome is `unchanged`
 - @e2e exclude PHPUnit ObjectWriteCompareTest::testOnlySchemaDeclaredFieldsAndNoIdentityKeyCount, testAbsentEqualsNullAndAnUpdateNamesItsChangedFields and testAnEmptyValueComparesAsTheSchemaDefault
 
-### Requirement: Keep never re-sends a readOnly property (REQ-FESR-015)
+### Requirement: Keep freezes a named field, readOnly or not (REQ-FESR-015)
 
-A `keep.fields` entry that the target schema marks `readOnly` SHALL be left out of the write rather than
-re-sent with its stored value: the store derives it, so leaving it out keeps it, and re-sending it is refused.
+A `keep.fields` entry SHALL be written back at its stored value on update, also when the target schema marks
+it `readOnly`. Left out of a `replace: true` write, a generated identifier would read as cleared and the store
+would refuse the write ("identifier is a generated identifier and cannot be changed"). Naming a field in
+`keep.fields` is the author's statement that the stored value stands. `keep: {unmapped: true}` SHALL still
+leave every readOnly field out (REQ-FESR-018): those are values the store derives, and re-sending a stale
+derived value is refused.
 
-#### Scenario: a derived status field is kept
+#### Scenario: a frozen identifier survives a replace write
 
-- **GIVEN** a schema with a readOnly `isFinalStatus`, a stored object holding it, and `keep: {fields: [isFinalStatus]}`
+- **GIVEN** a schema with a readOnly, generated `identifier`, a stored object holding `BUDGET-79`, and a step with `replace: true` and `keep: {fields: [identifier]}`
+- **WHEN** the step updates the object with a payload that carries another `identifier`
+- **THEN** the write carries `identifier: BUDGET-79`, and the store accepts it as unchanged
+- @e2e exclude PHPUnit ObjectWriteKeepTest::testANamedReadOnlyIdentifierIsWrittenBackAsStored
+
+#### Scenario: unmapped never re-sends a derived field
+
+- **GIVEN** a schema with a readOnly `isFinalStatus`, a stored object holding it, and `keep: {unmapped: true}` with a payload that does not carry it
 - **WHEN** the step updates the object
 - **THEN** the write carries no `isFinalStatus`, and the stored value stays
-- @e2e exclude PHPUnit ObjectWriteKeepTest::testAKeptReadOnlyFieldIsLeftOutNotReSent
+- @e2e exclude PHPUnit ObjectWriteKeepTest::testUnmappedLeavesAReadOnlyDerivedFieldOut
 
 ### Requirement: A would-update names the fields it changes (REQ-FESR-016)
 
