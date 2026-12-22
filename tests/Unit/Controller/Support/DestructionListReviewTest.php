@@ -116,6 +116,6 @@ final class DestructionListReviewTest extends TestCase {
 			)
 		);
 
-		return new DestructionListReview(services: $services, extendDate: static fn (ObjectEntity $object): mixed => null);
+		return new DestructionListReview(services: $services, extendDate: static fn (string $uuid): mixed => null);
 	}//end review()
 }//end class

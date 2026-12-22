@@ -27,7 +27,6 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use DateTime;
 use Exception;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use Closure;
@@ -47,13 +46,6 @@ final class DestructionListReview {
 	 * @var list<string>
 	 */
 	public const REVIEWABLE_STATUSES = ['in_review', 'awaiting_second_approval'];
-
-	/**
-	 * Object mapper.
-	 *
-	 * @var MagicMapperInterface
-	 */
-	private readonly MagicMapperInterface $objectMapper;
 
 	/**
 	 * Schema mapper.
@@ -80,13 +72,12 @@ final class DestructionListReview {
 	 * Constructor.
 	 *
 	 * @param RetentionControllerServices $services   The retention controller services.
-	 * @param Closure                     $extendDate Extends an object's archive action date (the retention service).
+	 * @param Closure                     $extendDate Extends the archive action date of the object with a uuid, and stores it.
 	 */
 	public function __construct(
 		RetentionControllerServices $services,
 		private readonly Closure $extendDate,
 	) {
-		$this->objectMapper = $services->mappers->objectMapper;
 		$this->schemaMapper = $services->mappers->schemaMapper;
 		$this->userSession  = $services->platform->userSession;
 		$this->logger       = $services->platform->logger;
@@ -114,27 +105,19 @@ final class DestructionListReview {
 	}//end rejectionRefusal()
 
 	/**
-	 * Store a rejection on the list and extend the archive action date of every entry.
+	 * The list data rejected by the current user, after the archive action date of every entry is extended.
 	 *
 	 * @param ObjectEntity $listObject The stored destruction list
 	 * @param mixed        $reason     The rejection reason
 	 *
-	 * @return JSONResponse The rejected response
+	 * @return array The rejected list data, ready to store
 	 */
-	public function reject(ObjectEntity $listObject, mixed $reason): JSONResponse {
+	public function rejected(ObjectEntity $listObject, mixed $reason): array {
 		$listData = $this->markRejected(listData: $listObject->getObject(), reason: $reason);
 		$this->extendEntries(objects: $listData['objects'] ?? []);
-		$listObject->setObject($listData);
-		$this->objectMapper->update($listObject);
 
-		return new JSONResponse(
-			[
-				'status' => 'rejected',
-				'reason' => $reason,
-				'message' => 'Destruction list rejected. All object deadlines extended.',
-			]
-		);
-	}//end reject()
+		return $listData;
+	}//end rejected()
 
 	/**
 	 * The list data marked as rejected by the current user, with the reason and the moment.
@@ -179,10 +162,8 @@ final class DestructionListReview {
 	 */
 	public function extendArchiveDate(string $uuid, string $kind): void {
 		try {
-			// The find() call throws rather than returning null; the catch handles a missing object.
-			$object = $this->objectMapper->find($uuid, null, null, false, false, false);
-			($this->extendDate)($object);
-			$this->objectMapper->update($object);
+			// The lookup throws rather than returning null; the catch handles a missing object.
+			($this->extendDate)($uuid);
 		} catch (Exception $e) {
 			$this->logger->warning('[RetentionController] Failed to extend ' . $kind . ' object: ' . $e->getMessage());
 		}

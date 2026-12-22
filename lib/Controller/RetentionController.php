@@ -146,7 +146,7 @@ class RetentionController extends Controller {
 		$this->jobList = $services->platform->jobList;
 		$this->userSession = $services->platform->userSession;
 		$this->logger = $services->platform->logger;
-		$this->review = new DestructionListReview(services: $services, extendDate: $this->retentionService->extendArchiveActionDate(...));
+		$this->review = new DestructionListReview(services: $services, extendDate: $this->extendObject(...));
 	}//end __construct()
 
 	/**
@@ -344,11 +344,45 @@ class RetentionController extends Controller {
 				return $refusal;
 			}
 
-			return $this->review->reject(listObject: $listObject, reason: $reason);
+			return $this->storeRejection(listObject: $listObject, reason: $reason);
 		} catch (Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Destruction list rejection failed');
 		}
 	}//end rejectDestructionList()
+
+	/**
+	 * Store the rejected list, with every entry's deadline extended.
+	 *
+	 * @param ObjectEntity $listObject The stored destruction list
+	 * @param mixed        $reason     The rejection reason
+	 *
+	 * @return JSONResponse The rejected response
+	 */
+	private function storeRejection(ObjectEntity $listObject, mixed $reason): JSONResponse {
+		$listObject->setObject($this->review->rejected(listObject: $listObject, reason: $reason));
+		$this->objectMapper->update($listObject);
+
+		return new JSONResponse(
+			[
+				'status' => 'rejected',
+				'reason' => $reason,
+				'message' => 'Destruction list rejected. All object deadlines extended.',
+			]
+		);
+	}//end storeRejection()
+
+	/**
+	 * Extend one object's archive action date and store it.
+	 *
+	 * @param string $uuid The object uuid
+	 *
+	 * @return void
+	 */
+	private function extendObject(string $uuid): void {
+		$object = $this->objectMapper->find($uuid, null, null, false, false, false);
+		$this->retentionService->extendArchiveActionDate($object);
+		$this->objectMapper->update($object);
+	}//end extendObject()
 
 	/**
 	 * Place a legal hold on a single object.
