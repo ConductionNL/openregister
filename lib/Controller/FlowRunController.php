@@ -37,6 +37,7 @@ use OCA\OpenRegister\Db\AuditFlowAttributionInterface;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\FlowActivityWindow;
 use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Db\FlowRun\FlowRunSampledJson;
 use OCA\OpenRegister\Db\FlowRunFilter;
 use OCA\OpenRegister\Db\FlowRunListing;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
@@ -837,9 +838,13 @@ class FlowRunController extends Controller {
 	}//end currentStep()
 
 	/**
-	 * One run in full — its log, items, context and error.
+	 * One run — its log, context, error and its items as a count plus a sample.
 	 *
-	 * @param string $uuid The run uuid.
+	 * Items and place items are served as an exact `itemCount` plus the first
+	 * few ({@see FlowRunSampledJson}); `?items=full` serves them whole.
+	 *
+	 * @param string      $uuid  The run uuid.
+	 * @param string|null $items `full` serves every item instead of the sample.
 	 *
 	 * @return JSONResponse The run, or 404.
 	 *
@@ -850,7 +855,7 @@ class FlowRunController extends Controller {
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
-	public function show(string $uuid): JSONResponse {
+	public function show(string $uuid, ?string $items=null): JSONResponse {
 		// Scoped, as `index()` has been since `shared-credentials-and-flows`
 		// D7. It was not, and the omission was the whole point of that scoping:
 		// a run's serialisation carries its log, which records the subject data
@@ -861,7 +866,11 @@ class FlowRunController extends Controller {
 			return $this->noSuchRun();
 		}
 
-		return new JSONResponse($run->jsonSerialize());
+		if ($items === 'full') {
+			return new JSONResponse($run->jsonSerialize());
+		}
+
+		return new JSONResponse((new FlowRunSampledJson())->serialise(run: $run));
 	}//end show()
 
 	/**
