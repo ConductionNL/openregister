@@ -80,25 +80,6 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	];
 
 	/**
-	 * Shares to read per type before giving up.
-	 *
-	 * Core's own default is 50. A caller with more granted objects than this
-	 * would silently stop seeing the rest, so the bound is paged through and a
-	 * WARNING is logged when it is actually hit — a silent truncation here reads
-	 * as "you have no access", which is indistinguishable from a revoked share.
-	 *
-	 * @var integer
-	 */
-	private const PAGE_SIZE = 100;
-
-	/**
-	 * Maximum pages per share type.
-	 *
-	 * @var integer
-	 */
-	private const MAX_PAGES = 20;
-
-	/**
 	 * Per-REQUEST memoisation, keyed by user id. Never persisted (design D2).
 	 *
 	 * @var array<string, array<string, int>>
@@ -154,6 +135,13 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	private ?StoredFolderShares $storedFolderShares = null;
 
 	/**
+	 * Reads the caller's shares page by page, built on first use.
+	 *
+	 * @var SharePageReader|null
+	 */
+	private ?SharePageReader $pageReader = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param LoggerInterface $logger Logger.
@@ -177,6 +165,24 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	private function shareAttributes(): ShareGrantAttributes {
 		return $this->shareAttributes ??= new ShareGrantAttributes();
 	}//end shareAttributes()
+
+	/**
+	 * The folder check every candidate share passes before it grants, created once.
+	 *
+	 * @return StoredFolderShares
+	 */
+	private function storedFolderShares(): StoredFolderShares {
+		return $this->storedFolderShares ??= new StoredFolderShares(logger: $this->logger, container: $this->container);
+	}//end storedFolderShares()
+
+	/**
+	 * The share page reader, created once.
+	 *
+	 * @return SharePageReader
+	 */
+	private function pageReader(): SharePageReader {
+		return $this->pageReader ??= new SharePageReader(logger: $this->logger, attributes: $this->shareAttributes());
+	}//end pageReader()
 
 	/**
 	 * The object UUIDs granted to a caller, mapped to the permission bitmask.
@@ -227,7 +233,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 		$run = new ShareGrantRun(manager: $manager, userId: $userId);
 		foreach (self::PRINCIPAL_SHARE_TYPES as $shareType) {
 			$run->shareType = $shareType;
-			$this->collectForType(run: $run);
+			$this->pageReader()->collect(run: $run);
 		}
 
 		// THE ISSUER KEEPS WHAT THEY ISSUED (D-3). A grant the caller issued
@@ -238,7 +244,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 		$run->issued = true;
 		foreach (self::PRINCIPAL_SHARE_TYPES as $shareType) {
 			$run->shareType = $shareType;
-			$this->collectForType(run: $run);
+			$this->pageReader()->collect(run: $run);
 		}
 
 		$this->admitCandidates(run: $run);
@@ -308,14 +314,53 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	 * emitting, and `MagicSearchHandler` uses it to force the organisation
 	 * filter on — a grant must never widen the tenant edge (design D3c).
 	 *
+	 * It does not build the grant map. It reads the same share types in the
+	 * same two directions and stops at the first share that names an object
+	 * stored on the shared folder: that share alone makes the map non-empty,
+	 * because the hierarchy descent only adds to it. A caller whose map is
+	 * already built is answered from it, and an unreachable share manager
+	 * takes the map's own fail-closed path.
+	 *
 	 * @param string|null $userId The caller.
 	 *
 	 * @return bool True when at least one object is granted to this caller.
+	 *
+	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
 	 */
 	#[\Override]
 	public function hasAnyGrant(?string $userId): bool {
-		return empty($this->grantedObjectUuids(userId: $userId)) === false;
+		if ($userId === null || $userId === '' || array_key_exists($userId, $this->memoised) === true) {
+			return empty($this->grantedObjectUuids(userId: $userId)) === false;
+		}
+
+		$manager = $this->shareManager();
+		if ($manager === null) {
+			return empty($this->grantedObjectUuids(userId: $userId)) === false;
+		}
+
+		return $this->probe(run: new ShareGrantRun(manager: $manager, userId: $userId));
 	}//end hasAnyGrant()
+
+	/**
+	 * Whether any share type, received or issued, holds an admitted grant.
+	 *
+	 * @param ShareGrantRun $run The caller and the share manager; its direction and type are set here.
+	 *
+	 * @return bool
+	 */
+	private function probe(ShareGrantRun $run): bool {
+		foreach ([false, true] as $issued) {
+			$run->issued = $issued;
+			foreach (self::PRINCIPAL_SHARE_TYPES as $shareType) {
+				$run->shareType = $shareType;
+				if ($this->pageReader()->admitsAny(run: $run, folders: $this->storedFolderShares()) === true) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}//end probe()
 
 	/**
 	 * The core permission bit an action requires, or null when it has none.
@@ -432,124 +477,6 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	}//end forget()
 
 	/**
-	 * Page through one share type, adding folder shares to the grant map.
-	 *
-	 * @param ShareGrantRun $run The manager, the caller, the share type, and the grant map it fills.
-	 *
-	 * @return void
-	 */
-	private function collectForType(ShareGrantRun $run): void {
-		$page = 0;
-		while ($page < self::MAX_PAGES) {
-			if ($this->absorbPage(run: $run, shares: $this->readPage(run: $run, page: $page)) === false) {
-				return;
-			}
-
-			$page++;
-		}
-
-		$this->warnPagingBound(run: $run);
-	}//end collectForType()
-
-	/**
-	 * Say that the paging bound was hit, so some grants of this type were not read.
-	 *
-	 * @param ShareGrantRun $run The run: its share type.
-	 *
-	 * @return void
-	 */
-	private function warnPagingBound(ShareGrantRun $run): void {
-		$this->logger->warning(
-			message: '[ObjectGrantResolver] Hit the share paging bound; some grants were NOT read',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'shareType' => $run->shareType,
-				'bound' => (self::PAGE_SIZE * self::MAX_PAGES),
-			]
-		);
-	}//end warnPagingBound()
-
-	/**
-	 * Add one page of shares to the run's candidates, and say whether another page may follow.
-	 *
-	 * @param ShareGrantRun $run    The run whose grant map takes the shares.
-	 * @param IShare[]      $shares The page.
-	 *
-	 * @return bool True when the page was full, so the next one must be read.
-	 */
-	private function absorbPage(ShareGrantRun $run, array $shares): bool {
-		if (empty($shares) === true) {
-			return false;
-		}
-
-		foreach ($shares as $share) {
-			$uuid = $this->shareAttributes()->objectUuidOf(share: $share);
-			if ($uuid !== null) {
-				$run->candidates[] = [$uuid, $share];
-			}
-		}
-
-		return count($shares) >= self::PAGE_SIZE;
-	}//end absorbPage()
-
-	/**
-	 * Read one page of one share type, or nothing when the read failed.
-	 *
-	 * @param ShareGrantRun $run  The manager, the caller and the share type.
-	 * @param integer       $page Zero-based page number.
-	 *
-	 * @return IShare[] The shares, empty when the type must be skipped.
-	 */
-	private function readPage(ShareGrantRun $run, int $page): array {
-		try {
-			if ($run->issued === true) {
-				// Only shares this caller initiated: not reshares of their
-				// objects by others, which are those others' grants.
-				return $run->manager->getSharesBy(
-					$run->userId,
-					$run->shareType,
-					null,
-					false,
-					self::PAGE_SIZE,
-					($page * self::PAGE_SIZE)
-				);
-			}
-
-			return $run->manager->getSharedWith(
-				$run->userId,
-				$run->shareType,
-				null,
-				self::PAGE_SIZE,
-				($page * self::PAGE_SIZE)
-			);
-		} catch (Throwable $e) {
-			$this->warnUnreadableType(run: $run, error: $e);
-			return [];
-		}
-	}//end readPage()
-
-	/**
-	 * Say that the shares of one type could not be read, so the type is skipped.
-	 *
-	 * @param ShareGrantRun $run   The run: its share type.
-	 * @param Throwable     $error Why the read failed.
-	 *
-	 * @return void
-	 */
-	private function warnUnreadableType(ShareGrantRun $run, Throwable $error): void {
-		$this->logger->warning(
-			message: '[ObjectGrantResolver] Could not read shares for a type; skipping it',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'shareType' => $run->shareType,
-				'exception' => $error->getMessage(),
-			]
-		);
-	}//end warnUnreadableType()
-
-	/**
 	 * Grant each candidate share whose node is the folder stored for its object.
 	 *
 	 * @param ShareGrantRun $run The run whose candidates are checked and whose grant map takes them.
@@ -557,8 +484,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	 * @return void
 	 */
 	private function admitCandidates(ShareGrantRun $run): void {
-		$this->storedFolderShares ??= new StoredFolderShares(logger: $this->logger, container: $this->container);
-		foreach ($this->storedFolderShares->admitted(candidates: $run->candidates) as [$uuid, $share]) {
+		foreach ($this->storedFolderShares()->admitted(candidates: $run->candidates) as [$uuid, $share]) {
 			$this->absorbShare(uuid: $uuid, share: $share, run: $run);
 		}
 	}//end admitCandidates()
