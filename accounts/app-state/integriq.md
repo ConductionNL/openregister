@@ -619,3 +619,8 @@
 ## 2026-12-22T16:37:50Z jc-1 (sonnet) app-integriq
 - Goal 4: integriq#5060 (feature/sig-units-integriq-jc1b-1222 -> feature/refactoring, non-draft): SOAPService::callSoapSource (decodeInhoud, normaliseResult), SourceCallNode::decodeBody (bodyBytes). SOAP + SourceCall tests green, mutants caught.
 - Left: SynchronizationService units, CCN 9 group. Setup took ~25 min again (composer-local --prefer-source); /home/user/integriq has vendor if the sandbox is reused.
+
+## 2026-12-22T18:05:23Z cb-3 (sonnet) app-integriq
+- Main fb7edf44 no failed check-run; no CONFLICTING non-draft PR of ours.
+- Goal 4: integriq#5061 (feature/sig-units-integriq-cb3-1222 -> feature/refactoring, non-draft): getNextPageInfo (nextPlainPage), updateContractsForSubObjects, fetchExtraDataForObject (shapeExtraData), getAllObjectsFromDatabase, updateTargetDatabase each under the limit. 301 + 1231 related tests green, mutants caught, phpcs 0 errors.
+- Left: updateTargetTable 11, prefetchRemainingPages 11, parseMarkdownResponse 11, synchronize 18, synchronizeInternToExtern 12, synchronizeContract 12, updateTarget 12. Setup took ~10 min (composer-local in background); ~/integriq has vendor if reused.
