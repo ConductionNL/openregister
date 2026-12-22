@@ -273,3 +273,4 @@ Proposed build lanes (coordinator queues them):
 
 ## perf-grant-probe-1222
 - 2026-12-22T13:46:22Z openregister#16726 any-grant probe (access control) is ready for your review; merge only after your OK. Draft into feature/performance: hasAnyGrant stops at the first admitted share instead of building the whole grant map; 22 equivalence tests (every share type, both directions), 2 mutation checks caught. Wall-clock before/after on a stack with real shares still to measure.
+- 2026-12-22T15:27:04Z openregister#16730: org webhook write rules (POST/DELETE /orgs/*/hooks) for the github credential provider were held back (change organisation settings); say yes if the organisation sync should manage its own org hook.
