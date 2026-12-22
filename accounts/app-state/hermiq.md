@@ -466,3 +466,7 @@
 ## 2026-12-22T13:03:35Z ag-6 (sonnet) app-hermiq goal 4
 - hermiq#2545 (feature/refactor-hermiq-ag6-1222b -> feature/refactoring, non-draft): SessionController::removeLink split; the 400/503 refusals moved to SessionResponses::linkRemovalRefusal (3 unit tests, mutant killed, 327 session tests green, phpcs/phpmd clean; a private helper tripped TooManyMethods at 26, so the service owns it).
 - Left: TalkMessageTool::invoke, PublicRetrievalService::retrieve, EvalScheduleEditor::save. Setup: composer-cloud.sh ~/hermiq (vendor cached at ~/w/vendor-hermiq-*), clone openregister next to hermiq, phpunit -c phpunit.xml works, rm -rf ~/.cache/pdepend before phpmd.
+
+## 2026-12-22T14:20:43Z cc-6 (sonnet) app-hermiq goal 4
+- hermiq#2546 (feature/sig-units-hermiq-1222-cc6b -> feature/refactoring, non-draft): TalkMessageTool::invoke, PublicRetrievalService::retrieve (collectPair), EvalScheduleEditor::save (storedSchedule) split; ChatController::sendFeedback 97 -> 77 NLOC (refusals and payload moved into ChatFailureResponses, 2 new tests). 25+69 unit tests green, phpcs/phpmd clean, mutants killed.
+- Left: ChatController::sendFeedback still 77 NLOC (save+log block), Engine::processMessage (93), ScheduleService::replayRun (73), ContextRetrievalHandler::searchContext (72), FlowAgentRunService::runAgentAndWriteBack (69), SessionController::index (65), McpRunController::handleToolCall (65). Seed* repair classes are data arrays. Setup: composer-cloud.sh ~/hermiq, clone openregister next to hermiq, vendor/bin/phpunit -c phpunit.xml.
