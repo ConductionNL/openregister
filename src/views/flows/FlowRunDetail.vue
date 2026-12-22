@@ -437,6 +437,12 @@
 							</ul>
 						</div>
 
+						<FlowRunItems
+							v-else-if="activeTab === 'items'"
+							:key="run.uuid"
+							class="runCard__body"
+							:run="run" />
+
 						<div
 							v-else-if="activeTab === 'context'"
 							class="runCard__body">
@@ -491,6 +497,7 @@ import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import PlayCircleOutline from 'vue-material-design-icons/PlayCircleOutline.vue'
+import FlowRunItems from './FlowRunItems.vue'
 import FlowRunSubSteps from './FlowRunSubSteps.vue'
 import { pageShellComponents } from '../pageShell.js'
 import {
@@ -555,6 +562,7 @@ export default {
 
 	components: {
 		CnStatusBadge,
+		FlowRunItems,
 		FlowRunSubSteps,
 		...pageShellComponents,
 		PlayCircleOutline,
@@ -764,6 +772,7 @@ export default {
 				{ id: 'steps', label: t('openregister', 'Steps') },
 				{ id: 'objects', label: t('openregister', 'Objects') },
 				{ id: 'tasks', label: t('openregister', 'Tasks') },
+				{ id: 'items', label: t('openregister', 'Items') },
 				{ id: 'context', label: t('openregister', 'Context') },
 				{ id: 'log', label: t('openregister', 'Raw log') },
 			]
