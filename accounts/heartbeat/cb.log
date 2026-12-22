@@ -2138,3 +2138,4 @@
 2026-12-22T21:07:41Z cb-5 end app-dossiq green:n/a scenarios:covered +2 (verdaging) perf:0 sig:0
 2026-12-22T21:12:00Z cb-6 start
 2026-12-22T21:15:42Z cb-6 end app-integriq green:fix-in-4975 scenarios:n/a perf:0 sig:4 units
+2026-12-22T21:32:40Z cb-6 end app-integriq green:fix-in-4975 scenarios:n/a perf:0 sig:19 units
