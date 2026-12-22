@@ -83,3 +83,5 @@
 2026-12-22T02:01:39Z cc-1 end app-openregister green:unknown scenarios:n/a perf:0 sig:4 units (unverified, composer github auth failed)
 - 2026-12-22T02:01:39Z cc-1 run-end ~27m reason:other: composer github auth failure ate the run; one unverified batch pushed lanes:app-openregister
 2026-12-22T02:40:34Z cc-1 start
+2026-12-22T03:01:47Z cc-1 end app-dossiq green:yes scenarios:none perf:0 sig:4 units
+- 2026-12-22T03:01:47Z cc-1 run-end 22m reason:context-full lanes:app-dossiq
