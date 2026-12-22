@@ -67,3 +67,4 @@
 - integriq#5017 grew by item 30 (probe step with an empty source setting names it, commit ce7c2ce5); still READY (draft, after #5014). Local: tests/Unit/Service 8,546 OK, static clean on changed files.
 - 2026-12-22T05:26:21Z iafc-iq-sync-fixes (pool ag-8) READY integriq#5017
 - 2026-12-22T05:40:52Z iafc-iq-sync-fixes (pool ag-8) READY openregister#16655 (sub-flow keepItems, item 14 engine half; opened non-draft). integriq follow-up branch feature/jira-relations-one-item-per-issue waits on its merge.
+- 2026-12-22T05:45:32Z dossiq-autoclose-memory (pool ag-8): dossiq#10232 DRAFT, steps 1-2 (opt-in first, no case scan when nothing opts in). Steps 3 (time budget) and 5 (other jobs) left for the next run.
