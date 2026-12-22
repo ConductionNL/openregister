@@ -417,9 +417,7 @@ class ObjectNoteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 
 		$this->validateConfig(config: $call->config);
 		$actor = $this->people->user(context: $call->context, l10n: $this->l10n);
-		$step  = new ObjectNoteStep(call: $call, actor: $actor);
-
-		$step->posting = new ObjectNotePosting(notes: $this->notes);
+		$step  = (new ObjectNoteStep(call: $call, actor: $actor))->withPosting(posting: new ObjectNotePosting(notes: $this->notes));
 
 		return $this->rights->runAs($actor, function () use ($items, $step): array {
 			$out = [];
@@ -456,7 +454,7 @@ class ObjectNoteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 		$note['dedupe'] = (string)($step->call->config['dedupe'] ?? 'none');
 		$note['adopt']  = (new ObjectNoteSyncConfig(l10n: $this->l10n))->adoptMode(config: $step->call->config);
 		try {
-			return $step->posting->post(note: $note, author: fn (): NoteAuthor => $this->authorOf(json: $json, step: $step));
+			return $step->posting()->post(note: $note, author: fn (): NoteAuthor => $this->authorOf(json: $json, step: $step));
 		} catch (RuntimeException $failure) {
 			return $step->failed(failure: $failure);
 		}

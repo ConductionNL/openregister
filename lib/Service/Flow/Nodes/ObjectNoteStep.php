@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use LogicException;
 use OCP\IUser;
 use RuntimeException;
 
@@ -53,11 +54,11 @@ final class ObjectNoteStep {
 	private array $checked = [];
 
 	/**
-	 * Remembers the notes already there and posts the missing ones; set by the step before the first item.
+	 * Remembers the notes already there and posts the missing ones; set once, before the first item.
 	 *
-	 * @var ObjectNotePosting
+	 * @var ObjectNotePosting|null
 	 */
-	public ObjectNotePosting $posting;
+	private ?ObjectNotePosting $posting = null;
 
 	/**
 	 * Constructor.
@@ -70,6 +71,38 @@ final class ObjectNoteStep {
 		public readonly IUser $actor,
 	) {
 	}//end __construct()
+
+	/**
+	 * This firing, posting through the given posting.
+	 *
+	 * @param ObjectNotePosting $posting Remembers the notes already there and posts the missing ones.
+	 *
+	 * @return self This firing.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+	 */
+	public function withPosting(ObjectNotePosting $posting): self {
+		$this->posting = $posting;
+
+		return $this;
+	}//end withPosting()
+
+	/**
+	 * The posting of this firing.
+	 *
+	 * @return ObjectNotePosting The posting.
+	 *
+	 * @throws LogicException When the step set none, which is a programming error.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+	 */
+	public function posting(): ObjectNotePosting {
+		if ($this->posting === null) {
+			throw new LogicException('An object-note firing posts only after withPosting().');
+		}
+
+		return $this->posting;
+	}//end posting()
 
 	/**
 	 * This firing, at the item with this position.
