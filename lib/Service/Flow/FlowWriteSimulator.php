@@ -50,7 +50,7 @@ final class FlowWriteSimulator {
 			return ['items' => null, 'preview' => [], 'error' => $error->getMessage()];
 		}
 
-		$counts = (new FlowWriteOutcomes())->countItems(items: $items);
+		$counts = (new FlowWriteOutcomes())->countOwnItems(items: $items, inherited: $call->items);
 		$report = ($call->context[FlowStepReport::CONTEXT_KEY] ?? null);
 		if ($report instanceof FlowStepReport) {
 			$report->put(key: FlowWriteOutcomes::REPORT_KEY, value: $counts);

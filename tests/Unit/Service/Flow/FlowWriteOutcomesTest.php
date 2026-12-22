@@ -85,4 +85,25 @@ class FlowWriteOutcomesTest extends TestCase {
 		self::assertFalse($mode->isDryRun(context: ['runAs' => 'alice']));
 		self::assertFalse($mode->isDryRun(context: null));
 	}//end testOneDryRunFlagIsReadFromEveryDryRunContext()
+
+	/**
+	 * A step that passes its input on does not count the `_write` it inherited; its own records count.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-run-outcome-summary/spec.md#scenario-a-later-step-does-not-count-an-inherited-write-again
+	 */
+	public function testAnInheritedWriteIsNotCountedAgain(): void {
+		$outcomes = new FlowWriteOutcomes();
+		$created = FlowItems::item(json: ['_write' => $outcomes->record(outcome: 'created', uuid: 'a')]);
+		$updated = FlowItems::item(json: ['_write' => $outcomes->record(outcome: 'updated', uuid: 'b')]);
+		$own = FlowItems::item(json: ['_write' => $outcomes->record(outcome: 'unchanged', uuid: 'a')]);
+
+		$counts = $outcomes->countOwnItems(items: [$created, $updated, $own], inherited: [$created, $updated]);
+
+		self::assertSame(0, $counts['created']);
+		self::assertSame(0, $counts['updated']);
+		self::assertSame(1, $counts['unchanged']);
+		self::assertSame(1, $outcomes->countOwnItems(items: [$created, $created], inherited: [$created])['created']);
+	}//end testAnInheritedWriteIsNotCountedAgain()
 }//end class

@@ -120,6 +120,54 @@ final class FlowWriteOutcomes {
 	}//end countItems()
 
 	/**
+	 * The outcome counts of a step's output items, leaving out the `_write` records it inherited from its input.
+	 *
+	 * A step that does not write passes its input items on, `_write` and all; those
+	 * records belong to the earlier step that wrote them and are counted there.
+	 *
+	 * @param array $items     The step's output items.
+	 * @param array $inherited The step's input items.
+	 *
+	 * @return array<string, int>
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-run-outcome-summary/spec.md#requirement-a-run-rolls-up-the-outcomes-of-its-steps-req-fesr-020
+	 */
+	public function countOwnItems(array $items, array $inherited): array {
+		$seen = array_count_values(array_map(static fn (array $record): string => (string)json_encode($record), $this->records(items: $inherited)));
+		$counts = $this->zero();
+		foreach ($this->records(items: $items) as $record) {
+			$key = (string)json_encode($record);
+			if (($seen[$key] ?? 0) > 0) {
+				$seen[$key]--;
+				continue;
+			}
+
+			$counts = $this->add(counts: $counts, record: $record);
+		}
+
+		return $counts;
+	}//end countOwnItems()
+
+	/**
+	 * The `_write` records a list of flow items carries.
+	 *
+	 * @param array $items The items.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function records(array $items): array {
+		$records = [];
+		foreach ($items as $item) {
+			$record = (((array)($item[FlowItems::JSON] ?? []))[self::ITEM_KEY] ?? null);
+			if (is_array($record) === true) {
+				$records[] = $record;
+			}
+		}
+
+		return $records;
+	}//end records()
+
+	/**
 	 * Add one `_write` record to the counts.
 	 *
 	 * @param array<string, int> $counts The counts so far.

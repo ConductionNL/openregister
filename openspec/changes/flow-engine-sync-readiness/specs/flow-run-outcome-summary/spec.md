@@ -15,3 +15,10 @@ The run listing, which does not load the log, SHALL NOT carry `summary` or `mode
 - **WHEN** the run is read
 - **THEN** `summary.outcomes` holds the totals and `summary.steps` the counts per write step
 - @e2e exclude no screen renders the summary yet; PHPUnit FlowWriteOutcomesTest::testARunSumsTheStepOutcomesInTotalAndPerStep
+
+#### Scenario: a later step does not count an inherited write again
+
+- **GIVEN** a write step whose items carry `_write`, followed by a step that passes those items on
+- **WHEN** the flow is dry-run
+- **THEN** the later step's outcomes leave out the `_write` records it inherited, so the summary counts each write once
+- @e2e exclude PHPUnit FlowWriteOutcomesTest::testAnInheritedWriteIsNotCountedAgain
