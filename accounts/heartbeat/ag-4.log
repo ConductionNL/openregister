@@ -25,3 +25,4 @@
 2026-12-22T14:01:31Z ag-4 end or-phpmd-size-2 size: OrganisationMapper 50->24 (#16727), DeleteObject 56->24 (#16728)
 - 2026-12-22T14:01:31Z ag-4 run-end 20m reason:context-full lanes:or-phpmd-size-2
 2026-12-22T14:44:18Z ag-4 start
+2026-12-22T15:15:35Z ag-4 end app-openregister green:n reds left scenarios:n/a perf:0 sig:5 classes (phpmd TMM/EC/CBO)
