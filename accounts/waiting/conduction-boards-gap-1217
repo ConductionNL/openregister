@@ -1,1 +1,1 @@
-2026-12-22T08:28:21Z image on workspace-demo main last built 19 Dec; portaliq#4892, #350, design-system#1589, thematiq#3600 all merged; needs an image rebuild then ./demo measure
+2026-12-22T12:29:05Z conduction demo image stale since 19 Dec (ag-2 08:28Z: all prior PRs merged, nothing new to measure); waits on a fresh workspace-demo-conduction image
