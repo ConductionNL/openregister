@@ -1,1 +1,1 @@
-2026-12-22T04:34:06Z ag-8 integriq#5017 (draft): item 2 dry-run participation (read-only markers, commit/merge/source-call simulate, match claims nothing). Next: full check:strict, psalm/phpstan, then READY. Open: 14, 18 OR half, 19, 21, 30 probe.
+2026-12-22T04:39:39Z ag-8 integriq#5017 READY queued (item 2, verified 15,457 OK). Item 30 diagnosed (empty organisation var -> /orgs/ 404), fix left for next run. Open: 14, 18 OR half, 19, 21, 30.

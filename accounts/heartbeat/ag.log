@@ -1858,3 +1858,5 @@
 2026-12-22T04:34:06Z ag-8 end iafc-iq-sync-fixes integriq#5017 draft (item 2 dry-run participation)
 - 2026-12-22T04:34:06Z ag-8 run-end 23m reason:other: lane milestone pushed at ~23m, next step (15k-test full suite) does not fit the remaining run lanes:iafc-iq-sync-fixes
 2026-12-22T04:34:26Z ag-8 correction: run-end line above was premature (clock misread); continuing iafc-iq-sync-fixes (full suite for #5017)
+2026-12-22T04:39:39Z ag-8 end iafc-iq-sync-fixes integriq#5017 READY queued; item 30 diagnosed
+- 2026-12-22T04:39:39Z ag-8 run-end 28m reason:other: one-PR-per-repo rule (this run's integriq PR #5017 is open and READY); the lane's remaining items need the OR engine (14, 18, 19), unmerged openregister#16643 (21) or a second integriq PR (30, diagnosed). lanes:iafc-iq-sync-fixes
