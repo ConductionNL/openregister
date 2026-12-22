@@ -93,3 +93,4 @@
 2026-12-22T12:48:53Z cc-2 end app-portaliq green:yes scenarios:n/a perf:0 sig:1 unit
 2026-12-22T12:50:13Z cc-2 end app-portaliq green:yes sig:3 units
 - 2026-12-22T12:50:13Z cc-2 run-end 3m reason:other: lane-pass done, ended by choice after 3 units (clock showed short run) lanes:app-portaliq
+2026-12-22T13:47:17Z cc-2 start
