@@ -32,9 +32,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialSecretPurgeListenerInterface;
-use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCP\EventDispatcher\Event;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -48,14 +46,12 @@ final class CredentialSecretPurgeListener implements CredentialSecretPurgeListen
 	/**
 	 * Constructor.
 	 *
-	 * @param CredentialStore         $store       Removes the stored secret.
 	 * @param SchemaMapperInterface   $schemaSlugs Names the deleted object's schema (id to slug map).
-	 * @param LoggerInterface         $logger      Records a secret that could not be removed, by uuid only.
+	 * @param CredentialSecretRemoval $removal     Removes the stored secret, logging a failure.
 	 */
 	public function __construct(
-		private readonly CredentialStore $store,
 		private readonly SchemaMapperInterface $schemaSlugs,
-		private readonly LoggerInterface $logger,
+		private readonly CredentialSecretRemoval $removal,
 	) {
 	}//end __construct()
 
@@ -74,7 +70,7 @@ final class CredentialSecretPurgeListener implements CredentialSecretPurgeListen
 			return;
 		}
 
-		$this->purge(object: $event->getObject());
+		$this->removal->remove(object: $event->getObject());
 	}//end handle()
 
 	/**
@@ -96,38 +92,4 @@ final class CredentialSecretPurgeListener implements CredentialSecretPurgeListen
 			return false;
 		}
 	}//end isCredential()
-
-	/**
-	 * Ask the store to remove the secret in the credential's own scope; a failure is logged, never thrown.
-	 *
-	 * @param ObjectEntity $object The deleted credential.
-	 *
-	 * @return void
-	 */
-	private function purge(ObjectEntity $object): void {
-		$uuid = (string)$object->getUuid();
-		try {
-			$this->store->delete($uuid, self::scopeOf(data: $object->getObject()));
-		} catch (Throwable $error) {
-			$this->logger->error(
-				'[CredentialSecretPurgeListener] the stored secret of deleted credential {uuid} could not be removed: {class}',
-				['uuid' => $uuid, 'class' => $error::class]
-			);
-		}
-	}//end purge()
-
-	/**
-	 * The credential's scope: `organisation` when it says so, else `personal`.
-	 *
-	 * @param array<string,mixed> $data The credential object's data.
-	 *
-	 * @return string
-	 */
-	private static function scopeOf(array $data): string {
-		if ((string)($data['scope'] ?? '') === 'organisation') {
-			return 'organisation';
-		}
-
-		return 'personal';
-	}//end scopeOf()
 }//end class

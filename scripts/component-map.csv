@@ -6307,4 +6307,5 @@ Listener/NoteTriggerFiring.php,,Listener,,,,,Processes
 Notifications/Controller/Support/NoteSourceLinking.php,,Notifications,,,,,Notifications
 Service/Flow/FlowLogItemCap.php,,Service,,,,,Processes
 Listener/CredentialSecretPurgeListener.php,,Listener,,,,,Integrations
+Listener/CredentialSecretRemoval.php,,Listener,,,,,Integrations
 Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes

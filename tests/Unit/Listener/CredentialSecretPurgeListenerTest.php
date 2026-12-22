@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Listener\CredentialSecretPurgeListener;
+use OCA\OpenRegister\Listener\CredentialSecretRemoval;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -67,9 +68,11 @@ class CredentialSecretPurgeListenerTest extends TestCase {
 		$slugs->method('getIdToSlugMap')->willReturn([7 => 'brokeredcredential', 8 => 'person']);
 
 		return new CredentialSecretPurgeListener(
-			store: $store,
 			schemaSlugs: $slugs,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			removal: new CredentialSecretRemoval(
+				store: $store,
+				logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			)
 		);
 	}//end listener()
 
