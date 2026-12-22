@@ -123,8 +123,10 @@ class GetObjectSourcedReadParityTest extends TestCase {
 
 		return new GetObject(
 			objectMapper: $mapper,
-			auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class),
-			readHistory: $this->createMock(ReadHistoryInterface::class),
+			audit: new \OCA\OpenRegister\Service\Object\GetObjectReadAudit(
+				auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class),
+				readHistory: $this->createMock(ReadHistoryInterface::class)
+			),
 			sources: new GetObjectSources(objectSourceRegistry: $registry, logger: new NullLogger(), permissions: $permissions)
 		);
 	}//end getObject()

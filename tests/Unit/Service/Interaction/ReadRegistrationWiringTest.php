@@ -85,8 +85,10 @@ class ReadRegistrationWiringTest extends TestCase {
 
 		$getObject = new GetObject(
 			$mapper,
-			$this->createMock(AuditTrailMapper::class),
-			$history,
+			new \OCA\OpenRegister\Service\Object\GetObjectReadAudit(
+				$this->createMock(AuditTrailMapper::class),
+				$history
+			),
 			new \OCA\OpenRegister\Service\Object\GetObjectSources(
 				$this->createMock(ObjectSourceRegistry::class),
 				$this->createMock(LoggerInterface::class)
