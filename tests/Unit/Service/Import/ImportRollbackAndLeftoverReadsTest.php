@@ -77,6 +77,7 @@ final class ImportRollbackAndLeftoverReadsTest extends TestCase {
 		$audit->expects($this->once())->method('findByImportJobId')->with('job-7', 'create')->willReturn(
 			[$this->created(uuid: 'u-1'), $this->created(uuid: null), $this->created(uuid: ''), $this->created(uuid: 'u-2'), $this->created(uuid: 'u-3')]
 		);
+		$audit->expects($this->once())->method('tombstoneImportedHistory')->with('job-7')->willReturn(4);
 
 		$deleted = [];
 		$objects = $this->createMock(ObjectService::class);
@@ -113,10 +114,41 @@ final class ImportRollbackAndLeftoverReadsTest extends TestCase {
 				'candidates'  => 5,
 				'softDeleted' => ['u-1', 'u-3'],
 				'errors'      => [['uuid' => 'u-2', 'error' => 'locked by another user']],
+				'historyRemoved' => 4,
 			],
 			$report
 		);
 	}//end testARollbackSoftDeletesWhatTheJobCreatedAndReportsFailures()
+
+	/**
+	 * A failure to remove the imported history is reported, the soft-deleted objects stay reported.
+	 *
+	 * @return void
+	 */
+	public function testARollbackReportsAFailureToRemoveImportedHistory(): void {
+		$audit = $this->createMock(AuditTrailMapper::class);
+		$audit->method('findByImportJobId')->willReturn([$this->created(uuid: 'u-1')]);
+		$audit->method('tombstoneImportedHistory')->willThrowException(new RuntimeException('ledger unavailable'));
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[ImportService] Failed to remove imported history during import rollback',
+			['importJobId' => 'job-8', 'error' => 'ledger unavailable']
+		);
+
+		$service = new ImportService(
+			new ImportServiceStores($this->createMock(SchemaMapper::class), $this->createMock(ObjectService::class), new AuditTrailRecorder($audit), $this->createMock(ObjectWriterInterface::class)),
+			new ImportServiceCodecs($this->createMock(TranslationCsvCodec::class), new MappingEngine($this->passThroughL10n())),
+			new ImportServiceRuntime($this->createMock(ContainerInterface::class), new NotifyPushBatch(), $logger),
+			$this->createMock(IGroupManager::class)
+		);
+
+		$report = $service->softDeleteByImportJobId('job-8');
+
+		$this->assertSame(['u-1'], $report['softDeleted']);
+		$this->assertSame(0, $report['historyRemoved']);
+		$this->assertSame([['uuid' => '', 'error' => 'Imported history: ledger unavailable']], $report['errors']);
+	}//end testARollbackReportsAFailureToRemoveImportedHistory()
 
 	/**
 	 * The Baserow reader names its product.

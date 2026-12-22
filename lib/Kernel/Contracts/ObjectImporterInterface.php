@@ -161,7 +161,8 @@ interface ObjectImporterInterface {
 	 *     importJobId: string,
 	 *     candidates: int,
 	 *     softDeleted: list<string>,
-	 *     errors: list<array{uuid: string, error: string}>
+	 *     errors: list<array{uuid: string, error: string}>,
+	 *     historyRemoved: int
 	 * }
 	 */
 	public function softDeleteByImportJobId(string $importJobId): array;

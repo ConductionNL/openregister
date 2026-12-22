@@ -29,6 +29,7 @@ use DateTime;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCA\OpenRegister\Service\AuditHashService;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\IRequest;
@@ -101,6 +102,42 @@ final class AuditTrailImportedHistoryTest extends TestCase {
 	}//end testATamperedMomentChangesTheSealedForm()
 
 	/**
+	 * Rolling back an import tombstones only that job's imported history, proven in the ledger.
+	 *
+	 * @return void
+	 */
+	public function testARollbackTombstonesOnlyTheJobsImportedHistory(): void {
+		$database = new MigratedSqliteDatabase($this, ['openregister_audit_trails']);
+		$writer = $this->mapper(database: $database);
+		$entry = ['action' => 'update', 'user' => 'bob', 'userName' => 'Bob', 'changed' => ['a' => 1], 'occurredAt' => new DateTime('2022-05-06T07:08:09+00:00')];
+
+		$writer->setRequestImportJobId(importJobId: 'job-1');
+		$first = $writer->recordImportedHistory(object: $this->object(), entry: $entry);
+		$second = $writer->recordImportedHistory(object: $this->object(), entry: $entry);
+		$native = $writer->recordImportedHistory(object: $this->object(), entry: $entry);
+		$database->connection()->update('openregister_audit_trails', ['occurred_at' => null], ['id' => $native->getId()]);
+		$writer->setRequestImportJobId(importJobId: 'job-2');
+		$other = $writer->recordImportedHistory(object: $this->object(), entry: $entry);
+
+		$ledger = $this->createMock(AuditTombstoneLedgerInterface::class);
+		$ledger->expects($this->once())->method('record')
+			->with(
+				$this->callback(static fn (array $hashes): bool => array_keys($hashes) === [$first->getId(), $second->getId()]),
+				AuditTombstoneLedgerInterface::REASON_IMPORT_ROLLBACK
+			)
+			->willReturn(2);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($ledger);
+
+		$this->assertSame(2, $this->mapper(database: $database, container: $container)->tombstoneImportedHistory(importJobId: 'job-1'));
+
+		$purged = $database->connection()->fetchFirstColumn('SELECT id FROM openregister_audit_trails WHERE purged_at IS NOT NULL ORDER BY id');
+		$this->assertSame([$first->getId(), $second->getId()], array_map('intval', $purged));
+		$this->assertNotContains($native->getId(), array_map('intval', $purged));
+		$this->assertNotContains($other->getId(), array_map('intval', $purged));
+	}//end testARollbackTombstonesOnlyTheJobsImportedHistory()
+
+	/**
 	 * An object to record the history of.
 	 *
 	 * @return ObjectEntity
@@ -118,13 +155,17 @@ final class AuditTrailImportedHistoryTest extends TestCase {
 	/**
 	 * A mapper over the migrated database, with no signed-in user and no services in the container.
 	 *
-	 * @param MigratedSqliteDatabase $database The database.
+	 * @param MigratedSqliteDatabase  $database  The database.
+	 * @param ContainerInterface|null $container The container, or null for one with no services.
 	 *
 	 * @return AuditTrailMapper
 	 */
-	private function mapper(MigratedSqliteDatabase $database): AuditTrailMapper {
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willThrowException(new \RuntimeException('not registered'));
+	private function mapper(MigratedSqliteDatabase $database, ?ContainerInterface $container=null): AuditTrailMapper {
+		if ($container === null) {
+			$container = $this->createMock(ContainerInterface::class);
+			$container->method('get')->willThrowException(new \RuntimeException('not registered'));
+		}
+
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$request = $this->createMock(IRequest::class);

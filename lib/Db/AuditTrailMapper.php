@@ -3622,6 +3622,32 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	}//end tombstoneObjectTrail()
 
 	/**
+	 * Tombstone the imported history rows an import job wrote.
+	 *
+	 * Only rows that carry an original moment (`occurred_at`), `cause` import and the job's id are
+	 * touched: the job's own create rows and every later change made in this instance stay live.
+	 *
+	 * @param string $importJobId The import job uuid.
+	 *
+	 * @return int The number of rows tombstoned.
+	 *
+	 * @throws \Exception When the statement fails.
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-a-historic-import-carries-each-rows-own-past-changes-into-its-audit-trail
+	 */
+	#[\Override]
+	public function tombstoneImportedHistory(string $importJobId): int {
+		return $this->tombstoneWhere(
+			scope: static function (IQueryBuilder $qb) use ($importJobId): void {
+				$qb->andWhere($qb->expr()->eq('import_job_id', $qb->createNamedParameter($importJobId)))
+					->andWhere($qb->expr()->eq('cause', $qb->createNamedParameter(WriteCause::IMPORT)))
+					->andWhere($qb->expr()->isNotNull('occurred_at'));
+			},
+			reason: AuditTombstoneLedgerInterface::REASON_IMPORT_ROLLBACK
+		);
+	}//end tombstoneImportedHistory()
+
+	/**
 	 * Tombstone the live rows a scope selects, recording each in the tombstone ledger.
 	 *
 	 * Rows are read first, then tombstoned by id and recorded in the same

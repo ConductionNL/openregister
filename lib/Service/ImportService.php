@@ -182,7 +182,8 @@ class ImportService implements ObjectImporterInterface {
 	 *     importJobId: string,
 	 *     candidates: int,
 	 *     softDeleted: list<string>,
-	 *     errors: list<array{uuid: string, error: string}>
+	 *     errors: list<array{uuid: string, error: string}>,
+	 *     historyRemoved: int
 	 * }
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#import-must-support-rollback-on-critical-failure (rolls back an import
@@ -193,11 +194,40 @@ class ImportService implements ObjectImporterInterface {
 	public function softDeleteByImportJobId(string $importJobId): array {
 		$objectUuids = $this->stores->auditTrailMapper->objectUuidsOfImportJob(importJobId: $importJobId, action: 'create');
 
-		return [
+		$report = [
 			'importJobId' => $importJobId,
 			'candidates' => count($objectUuids),
 		] + $this->rollbackOutcomes(importJobId: $importJobId, objectUuids: $objectUuids);
+
+		return $this->withImportedHistoryRemoved(report: $report);
 	}//end softDeleteByImportJobId()
+
+	/**
+	 * Tombstone the history a historic import brought in, and add the count (or the failure) to the report.
+	 *
+	 * The trail is append-only, so the rows are tombstoned through the ledger rather than deleted:
+	 * the chain still verifies, the imported payload is gone, rows made in this instance stay.
+	 *
+	 * @param array{importJobId: string, candidates: int, softDeleted: list<string>, errors: list<array{uuid: string, error: string}>} $report The rollback report so far.
+	 *
+	 * @return array{importJobId: string, candidates: int, softDeleted: list<string>, errors: list<array{uuid: string, error: string}>, historyRemoved: int}
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-a-historic-import-carries-each-rows-own-past-changes-into-its-audit-trail
+	 */
+	private function withImportedHistoryRemoved(array $report): array {
+		$report['historyRemoved'] = 0;
+		try {
+			$report['historyRemoved'] = $this->stores->auditTrailMapper->tombstoneImportedHistory(importJobId: $report['importJobId']);
+		} catch (\Throwable $e) {
+			$this->runtime->logger->warning(
+				message: '[ImportService] Failed to remove imported history during import rollback',
+				context: ['importJobId' => $report['importJobId'], 'error' => $e->getMessage()]
+			);
+			$report['errors'][] = ['uuid' => '', 'error' => 'Imported history: '.$e->getMessage()];
+		}
+
+		return $report;
+	}//end withImportedHistoryRemoved()
 
 	/**
 	 * Soft-delete each object an import job created and say how each went.

@@ -58,4 +58,15 @@ interface AuditTrailMapperInterface extends
 	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-a-historic-import-carries-each-rows-own-past-changes-into-its-audit-trail
 	 */
 	public function recordImportedHistory(ObjectEntity $object, array $entry): AuditTrail;
+
+	/**
+	 * Tombstone the imported history rows an import job wrote, proven by the tombstone ledger.
+	 *
+	 * @param string $importJobId The import job uuid.
+	 *
+	 * @return int The number of rows tombstoned.
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-a-historic-import-carries-each-rows-own-past-changes-into-its-audit-trail
+	 */
+	public function tombstoneImportedHistory(string $importJobId): int;
 }//end interface

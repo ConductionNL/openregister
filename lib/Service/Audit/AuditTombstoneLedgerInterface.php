@@ -52,6 +52,11 @@ interface AuditTombstoneLedgerInterface {
 	public const REASON_PRE_LEDGER = 'pre-ledger';
 
 	/**
+	 * Reason recorded for the imported history an import rollback removes.
+	 */
+	public const REASON_IMPORT_ROLLBACK = 'import-rollback';
+
+	/**
 	 * Whether the tombstones that predate the ledger were taken in.
 	 *
 	 * Until then a tombstone without an entry is not proof of anything, so
