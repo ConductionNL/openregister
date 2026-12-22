@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Service\Registers;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent;
 use OCA\OpenRegister\Event\FlowRunTerminalEvent;
+use OCA\OpenRegister\Kernel\Contracts\FlowRunEnding;
 use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
 use OCP\EventDispatcher\IEventDispatcher;
 
@@ -75,14 +76,14 @@ final class RelationFlowEvents {
 	/**
 	 * A flow run reached a terminal status.
 	 *
-	 * @param string $runUuid The run's uuid.
-	 * @param string $status The terminal status.
+	 * @param FlowRunEnding $ending The run's uuid, terminal status and failed writes.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
-	public function flowRunTerminal(string $runUuid, string $status): void {
-		$this->dispatcher->dispatchTyped(new FlowRunTerminalEvent(runUuid: $runUuid, status: $status));
+	public function flowRunTerminal(FlowRunEnding $ending): void {
+		$event = new FlowRunTerminalEvent(runUuid: $ending->runUuid, status: $ending->status);
+		$this->dispatcher->dispatchTyped($event->withFailedWrites(count: $ending->failedWrites()));
 	}//end flowRunTerminal()
 }//end class

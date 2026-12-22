@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\DeclaredStateWritesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowDefinitionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowGraphMaintenanceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowRunSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\OperationsRunsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\PartyLinkSeedInterface;
@@ -104,6 +105,7 @@ use OCA\OpenRegister\Service\Flow\FlowAccessInterface;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPin;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPinInterface;
 use OCA\OpenRegister\Service\Flow\FlowDefinitions;
+use OCA\OpenRegister\Service\Flow\FlowGraphMaintenance;
 use OCA\OpenRegister\Service\Flow\FlowDryRunService;
 use OCA\OpenRegister\Service\Flow\FlowDryRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocator;
@@ -145,6 +147,8 @@ use OCA\OpenRegister\Service\Flow\FlowTaskBridgeInterface;
 use OCA\OpenRegister\Service\Flow\FlowTenantMembership;
 use OCA\OpenRegister\Service\Flow\FlowTenantMembershipInterface;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
+use OCA\OpenRegister\Service\Flow\FlowWebhookAddresses;
+use OCA\OpenRegister\Service\Flow\FlowWebhookAddressInterface;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndexInterface;
 use OCA\OpenRegister\Service\Flow\FlowTriggerService;
 use OCA\OpenRegister\Service\Flow\FlowTriggerServiceInterface;
@@ -458,6 +462,7 @@ final class ProcessesServiceBindings {
 		FlowTimerSweepInterface::class                   => FlowTimerSweep::class,
 		FlowTriggerValidatorInterface::class             => FlowTriggerValidator::class,
 		FlowVersionServiceInterface::class               => FlowVersionService::class,
+		FlowWebhookAddressInterface::class               => FlowWebhookAddresses::class,
 		FormDefinitionResolverInterface::class           => FormDefinitionResolver::class,
 		FormDestinationValidatorInterface::class         => FormDestinationValidator::class,
 		FormIdempotencyStoreInterface::class             => FormIdempotencyStore::class,
@@ -556,6 +561,7 @@ final class ProcessesServiceBindings {
 		CasePlanSeedInterface::class                     => CasePlanSeeds::class,
 		FlowDefinitionsInterface::class                  => FlowDefinitions::class,
 		FlowRunSeedInterface::class                      => FlowRunSeeds::class,
+		FlowGraphMaintenanceInterface::class             => FlowGraphMaintenance::class,
 		PartyLinkSeedInterface::class                    => PartyLinkSeeds::class,
 		DeclaredStateWritesInterface::class              => LifecycleActionContext::class,
 		OperationsRunsInterface::class                   => OperationsRuns::class,

@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Service\Registers;
 
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterInterface;
+use OCA\OpenRegister\Kernel\Contracts\FlowRunEnding;
 use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCP\AppFramework\Db\Entity;
@@ -357,15 +358,14 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	/**
 	 * A flow run reached a terminal status.
 	 *
-	 * @param string $runUuid The run's uuid.
-	 * @param string $status The terminal status.
+	 * @param FlowRunEnding $ending The run's uuid, terminal status and failed-write count.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
-	public function flowRunTerminal(string $runUuid, string $status): void {
-		$this->relationFlow->flowRunTerminal(runUuid: $runUuid, status: $status);
+	public function flowRunTerminal(FlowRunEnding $ending): void {
+		$this->relationFlow->flowRunTerminal(ending: $ending);
 	}//end flowRunTerminal()
 }//end class
