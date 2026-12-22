@@ -86,6 +86,13 @@ class ObjectNoteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 	public const VISIBILITIES = ['internal', 'public'];
 
 	/**
+	 * What to do with an author that is no enabled account.
+	 *
+	 * @var array<int, string>
+	 */
+	public const UNKNOWN_AUTHOR = ['refuse', 'external'];
+
+	/**
 	 * Translations.
 	 *
 	 * @var IL10N
@@ -188,7 +195,11 @@ class ObjectNoteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 	 */
 	#[\Override]
 	public function configKeys(): array {
-		return ['uuid', 'message', 'visibility', 'externalId', 'dedupe', 'author'];
+		return [
+			'uuid', 'message', 'visibility', 'externalId', 'dedupe', 'author',
+			'authorName', 'unknownAuthor', 'sourceSystem', 'sourceUrl', 'sourceVersion', 'metadata', 'createdAt', 'failFast',
+			'sourceVisibility', 'visibilityMap', 'adopt',
+		];
 	}//end configKeys()
 
 	/**
@@ -233,13 +244,98 @@ class ObjectNoteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 			$this->textField(
 				key: 'author',
 				label: $this->l10n->t('Author'),
-				help: $this->l10n->t(
-					'Optional. The account the note is filed under. Only a flow that runs as an administrator may set it. '
-					. 'Empty: the account the flow runs as.'
-				)
+				help: $this->l10n->t('Optional. The account the note is filed under. Only a flow that runs as an administrator may set it. '
+					. 'Empty: the account the flow runs as.')
 			),
+			...$this->syncFields(),
 		];
 	}//end configForm()
+
+	/**
+	 * The form fields for a note copied from another system.
+	 *
+	 * @return array<int, array<string, mixed>> The fields.
+	 */
+	private function syncFields(): array {
+		$text = ($this->sourceLabels() + $this->copyLabels());
+		$fields = [];
+		foreach ($text as $key => [$label, $help]) {
+			$fields[] = $this->textField(key: $key, label: $label, help: $help);
+		}
+
+		return [...$fields, ...$this->syncChoices()];
+	}//end syncFields()
+
+	/**
+	 * The select fields for adoption and for an author without an account.
+	 *
+	 * @return array<int, array<string, mixed>> The fields.
+	 */
+	private function syncChoices(): array {
+		return [$this->adoptChoice(), $this->unknownAuthorChoice()];
+	}//end syncChoices()
+
+	/**
+	 * The select field for adopting notes without a source id.
+	 *
+	 * @return array<string, mixed> The field.
+	 */
+	private function adoptChoice(): array {
+		return $this->choiceField(
+			key: 'adopt',
+			label: $this->l10n->t('Existing notes without a source id'),
+			options: [
+				'' => $this->l10n->t('Leave them (default)'),
+				'true' => $this->l10n->t('Link the one note with the same text, else write a new note'),
+				'only' => $this->l10n->t('Only link the one note with the same text; write nothing'),
+			]
+		);
+	}//end adoptChoice()
+
+	/**
+	 * The select field for an author without an account.
+	 *
+	 * @return array<string, mixed> The field.
+	 */
+	private function unknownAuthorChoice(): array {
+		return $this->choiceField(
+			key: 'unknownAuthor',
+			label: $this->l10n->t('Author without an account'),
+			options: ['refuse' => $this->l10n->t('Fail the item (default)'), 'external' => $this->l10n->t('Write the note under the author\'s name')]
+		);
+	}//end unknownAuthorChoice()
+
+	/**
+	 * Label and help of the form fields that describe the source.
+	 *
+	 * @return array<string, array{0: string, 1: string}> Config key => [label, help].
+	 */
+	private function sourceLabels(): array {
+		return [
+			'sourceSystem' => [$this->l10n->t('Source system'), $this->l10n->t('Optional. The name of the system the note is copied from.')],
+			'sourceUrl' => [$this->l10n->t('Source link'), $this->l10n->t('Optional. A link to the comment in that system.')],
+			'sourceVersion' => [
+				$this->l10n->t('Source version'),
+				$this->l10n->t('Optional. The comment\'s version or last change there, such as {{comment.updated}}.'),
+			],
+		];
+	}//end sourceLabels()
+
+	/**
+	 * Label and help of the form fields that describe the copied comment.
+	 *
+	 * @return array<string, array{0: string, 1: string}> Config key => [label, help].
+	 */
+	private function copyLabels(): array {
+		return [
+			'createdAt' => [$this->l10n->t('Written at'), $this->l10n->t('Optional. When the comment was written there; the note keeps that time.')],
+			'authorName' => [$this->l10n->t('Author name'), $this->l10n->t('Optional. The name shown for an author without an account here.')],
+			'sourceVisibility' => [
+				$this->l10n->t('Source visibility'),
+				$this->l10n->t('Optional. The comment\'s visibility there, looked up in the visibility map.'),
+			],
+		];
+	}//end copyLabels()
 
 	/**
 	 * A select field of the form.
@@ -298,9 +394,7 @@ class ObjectNoteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 			throw new UnexpectedValueException($this->l10n->t('A note step that skips by source id needs "externalId".'));
 		}
 
-		if (isset($config['visibility']) === true && in_array($config['visibility'], self::VISIBILITIES, true) === false) {
-			throw new UnexpectedValueException($this->l10n->t('"visibility" is one of: %s.', [implode(', ', self::VISIBILITIES)]));
-		}
+		(new ObjectNoteSyncConfig(l10n: $this->l10n))->validate(config: $config);
 	}//end validateConfig()
 
 	/**
@@ -322,26 +416,16 @@ class ObjectNoteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 		}
 
 		$this->validateConfig(config: $call->config);
-		$actor   = $this->people->user(context: $call->context, l10n: $this->l10n);
-		$posting = new ObjectNotePosting(notes: $this->notes);
+		$actor = $this->people->user(context: $call->context, l10n: $this->l10n);
+		$step  = new ObjectNoteStep(call: $call, actor: $actor);
 
-		return $this->rights->runAs($actor, function () use ($items, $call, $actor, $posting): array {
-			$out     = [];
-			$checked = [];
+		$step->posting = new ObjectNotePosting(notes: $this->notes);
+
+		return $this->rights->runAs($actor, function () use ($items, $step): array {
+			$out = [];
 			foreach ($items as $index => $item) {
-				$json = ObjectStepTarget::jsonOf(item: $item);
-				$note = $this->noteOf(json: $json, config: $call->config, index: (string)$index);
-				if (isset($checked[$note['uuid']]) === false) {
-					$refusal = $this->l10n->t('This flow run may not change object %s, so it cannot add a note to it.', [$note['uuid']]);
-					$this->rights->requireUpdate(uuid: $note['uuid'], actor: $actor, refusal: $refusal);
-					$checked[$note['uuid']] = true;
-				}
-
-				$json['_note'] = $posting->post(
-					note: $note,
-					author: $this->authorOf(json: $json, config: $call->config, actor: $actor),
-					dedupe: (string)($call->config['dedupe'] ?? 'none')
-				);
+				$json          = ObjectStepTarget::jsonOf(item: $item);
+				$json['_note'] = $this->itemNote(json: $json, step: $step->at(index: (string)$index));
 				$out[]         = FlowItems::item(json: $json, options: new FlowItemOptions(fromItemIndex: (int)$index));
 			}
 
@@ -350,64 +434,104 @@ class ObjectNoteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 	}//end execute()
 
 	/**
-	 * The note one item asks for.
+	 * Write one item's note; a note that cannot be written fails its item, or the run with `failFast`.
 	 *
-	 * @param array  $json   The item's JSON.
-	 * @param array  $config The step configuration.
-	 * @param string $index  The item's position, for the message.
+	 * @param array          $json The item's JSON.
+	 * @param ObjectNoteStep $step The step's call, run identity and posting, at this item.
 	 *
-	 * @return array{uuid: string, message: string, externalId: ?string, visibility: ?string} The note.
+	 * @return array{outcome: string, noteId?: int|null, reason?: string} The outcome.
 	 *
-	 * @throws RuntimeException When the item names no object or the text renders empty.
+	 * @throws RuntimeException When the object may not be changed, or a note fails a `failFast` step.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
 	 */
-	private function noteOf(array $json, array $config, string $index): array {
-		$uuid = ObjectStepTarget::uuidOf(json: $json, configured: ($config['uuid'] ?? null));
-		if ($uuid === '') {
-			throw new RuntimeException($this->l10n->t('Item %s names no object for the note: it has no uuid and the step names none.', [$index]));
+	private function itemNote(array $json, ObjectNoteStep $step): array {
+		try {
+			$note = (new ObjectNoteRequest(config: $step->call->config, l10n: $this->l10n))->noteOf(json: $json, index: $step->index);
+		} catch (RuntimeException $failure) {
+			return $step->failed(failure: $failure);
 		}
 
-		$message = ObjectStepTarget::rendered(template: $config['message'], json: $json);
-		if ($message === '') {
-			throw new RuntimeException($this->l10n->t('The note text is empty for object %s.', [$uuid]));
+		$this->requireUpdateOnce(uuid: $note['uuid'], step: $step);
+		$note['dedupe'] = (string)($step->call->config['dedupe'] ?? 'none');
+		$note['adopt']  = (new ObjectNoteSyncConfig(l10n: $this->l10n))->adoptMode(config: $step->call->config);
+		try {
+			return $step->posting->post(note: $note, author: fn (): NoteAuthor => $this->authorOf(json: $json, step: $step));
+		} catch (RuntimeException $failure) {
+			return $step->failed(failure: $failure);
+		}
+	}//end itemNote()
+
+	/**
+	 * Refuse, once per object, an object the run identity may not update.
+	 *
+	 * @param string         $uuid The object.
+	 * @param ObjectNoteStep $step The step.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When it may not.
+	 */
+	private function requireUpdateOnce(string $uuid, ObjectNoteStep $step): void {
+		if ($step->checked(uuid: $uuid) === true) {
+			return;
 		}
 
-		$externalId = ObjectStepTarget::rendered(template: ($config['externalId'] ?? null), json: $json);
-		if ($externalId === '') {
-			$externalId = null;
-		}
-
-		return ['uuid' => $uuid, 'message' => $message, 'externalId' => $externalId, 'visibility' => ($config['visibility'] ?? null)];
-	}//end noteOf()
+		$refusal = $this->l10n->t('This flow run may not change object %s, so it cannot add a note to it.', [$uuid]);
+		$this->rights->requireUpdate(uuid: $uuid, actor: $step->actor, refusal: $refusal);
+	}//end requireUpdateOnce()
 
 	/**
 	 * Who the note is filed under: the configured author, for an administrator run, else the run identity.
 	 *
-	 * @param array $json   The item's JSON.
-	 * @param array $config The step configuration.
-	 * @param IUser $actor  The run identity.
+	 * An author that is no enabled account is refused, or, with `unknownAuthor: external`, becomes
+	 * an external actor named by the author id.
+	 *
+	 * @param array          $json The item's JSON.
+	 * @param ObjectNoteStep $step The step.
 	 *
 	 * @return NoteAuthor The author.
 	 *
 	 * @throws RuntimeException When the author is set by a run that is no administrator, or is no enabled account.
 	 */
-	private function authorOf(array $json, array $config, IUser $actor): NoteAuthor {
-		$author = ObjectStepTarget::rendered(template: ($config['author'] ?? null), json: $json);
-		if ($author === '' || $author === $actor->getUID()) {
-			return new NoteAuthor(type: 'users', id: $actor->getUID());
+	private function authorOf(array $json, ObjectNoteStep $step): NoteAuthor {
+		$author = ObjectStepTarget::rendered(template: ($step->call->config['author'] ?? null), json: $json);
+		if ($author === '' || $author === $step->actor->getUID()) {
+			return new NoteAuthor(type: 'users', id: $step->actor->getUID());
 		}
 
-		if ($this->people->isAdmin(user: $actor) === false) {
+		if ($this->people->isAdmin(user: $step->actor) === false) {
 			throw new RuntimeException(
 				$this->l10n->t('Only a flow that runs as an administrator may file a note under another account ("%s").', [$author])
 			);
 		}
 
-		if ($this->people->enabled(uid: $author) === null) {
-			throw new RuntimeException($this->l10n->t('The note author "%s" is not an enabled user account.', [$author]));
+		return $this->accountOrExternal(author: $author, config: $step->call->config);
+	}//end authorOf()
+
+	/**
+	 * An enabled account as a user author, else an external author when the step allows it.
+	 *
+	 * @param string $author The rendered author id.
+	 * @param array  $config The step configuration.
+	 *
+	 * @return NoteAuthor The author.
+	 *
+	 * @throws RuntimeException When it is no enabled account and the step refuses unknown authors.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+	 */
+	private function accountOrExternal(string $author, array $config): NoteAuthor {
+		if ($this->people->enabled(uid: $author) !== null) {
+			return new NoteAuthor(type: 'users', id: $author);
 		}
 
-		return new NoteAuthor(type: 'users', id: $author);
-	}//end authorOf()
+		if (($config['unknownAuthor'] ?? 'refuse') === 'external') {
+			return new NoteAuthor(type: NoteAuthor::EXTERNAL, id: $author);
+		}
+
+		throw new RuntimeException($this->l10n->t('The note author "%s" is not an enabled user account.', [$author]));
+	}//end accountOrExternal()
 
 	/**
 	 * What kind of step this is. Calls the register to write.
