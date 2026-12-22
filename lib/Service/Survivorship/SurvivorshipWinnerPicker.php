@@ -59,19 +59,12 @@ class SurvivorshipWinnerPicker {
 	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
 	 */
 	public function pick(array $options, SurvivorshipRun $run): ?array {
-		$trustResolver = $run->trust->trustResolver;
-		$tierOrder     = $run->policy->tierOrder;
 		$winner   = null;
 		$standing = new CandidateStanding(rank: -1, date: null);
 
 		foreach ($options as $option) {
-			$rank = $trustResolver->tierRank(tier: (string)$option['trustTier'], tierOrder: $tierOrder);
-			if ($rank < 0) {
-				continue;
-			}
-
-			$candidate = new CandidateStanding(rank: $rank, date: SurvivorshipDate::parse(value: ($option['lastUpdated'] ?? null)));
-			if ($this->displaces(candidate: $candidate, winner: $standing) === true) {
+			$candidate = $this->standingOf(option: $option, run: $run);
+			if ($candidate !== null && $this->displaces(candidate: $candidate, winner: $standing) === true) {
 				$winner   = $option;
 				$standing = $candidate;
 			}
@@ -79,6 +72,25 @@ class SurvivorshipWinnerPicker {
 
 		return $winner;
 	}//end pick()
+
+	/**
+	 * The standing of one option, null when its tier is not eligible.
+	 *
+	 * @param array<string, mixed> $option The candidate option.
+	 * @param SurvivorshipRun      $run    The run's tiers and trust engine.
+	 *
+	 * @return CandidateStanding|null The standing.
+	 *
+	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+	 */
+	private function standingOf(array $option, SurvivorshipRun $run): ?CandidateStanding {
+		$rank = $run->trust->trustResolver->tierRank(tier: (string)$option['trustTier'], tierOrder: $run->policy->tierOrder);
+		if ($rank < 0) {
+			return null;
+		}
+
+		return new CandidateStanding(rank: $rank, date: SurvivorshipDate::parse(value: ($option['lastUpdated'] ?? null)));
+	}//end standingOf()
 
 	/**
 	 * Whether an eligible candidate displaces the current winner: a higher
