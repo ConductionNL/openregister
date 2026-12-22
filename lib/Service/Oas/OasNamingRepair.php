@@ -116,8 +116,6 @@ final class OasNamingRepair
 				$this->report->addAutoCorrection(issue: new OasIssue(path: $path, message: $message, code: OasValidationReport::CODE_DUPLICATE_OPERATION_ID));
 			}
 		}
-
-		unset($operation);
 	}//end dedupeOperationIds()
 
 	/**

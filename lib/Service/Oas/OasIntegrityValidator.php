@@ -321,13 +321,11 @@ final class OasIntegrityValidator
 		$allowedCodes = array_flip(NlGovRuleCatalogue::ALLOWED_STATUS_CODES);
 		foreach (array_keys(($operation['responses'] ?? [])) as $statusCode) {
 			if (isset($allowedCodes[(string)$statusCode]) === false) {
-				$this->report->addWarning(
-					issue: new OasIssue(
-						path: $path . '.responses.' . $statusCode,
-						message: 'Non-standard HTTP status code "' . $statusCode . '" violates NLGov /core/http-response-code conventions.',
-						code: OasValidationReport::CODE_INVALID_STATUS_CODE
-					)
-				);
+				$this->report->addWarning(issue: new OasIssue(
+					path: $path . '.responses.' . $statusCode,
+					message: 'Non-standard HTTP status code "' . $statusCode . '" violates NLGov /core/http-response-code conventions.',
+					code: OasValidationReport::CODE_INVALID_STATUS_CODE
+				));
 			}
 		}
 	}//end checkNlGovStatusCodes()
