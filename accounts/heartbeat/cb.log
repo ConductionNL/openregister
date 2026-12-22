@@ -2058,3 +2058,4 @@
 - 2026-12-22T09:01:59Z cb-8 run-end 50m reason:other: one lane worked in two slices to a pushed milestone; real time exceeds the sandbox clock (composer --prefer-source install ~15 min, full Db/Import/Audit/Kernel PHPUnit run ~10 min) lanes:jira-data-completeness-1220(openregister#16492 tasks 5,6,8 + refusal tests, draft)
 2026-12-22T09:18:37Z cb-7 start
 2026-12-22T09:37:26Z cb-1 start
+2026-12-22T09:58:20Z cb-4 start
