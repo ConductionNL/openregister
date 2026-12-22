@@ -152,6 +152,14 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
 
 36. **An integriq repair step still uses the removed system-operation facade** (found during `occ upgrade` on the local :8080, 22 Dec). The "stored job class migration" repair step fails with "system-operation context is not available" and writes nothing. openregister removed `SystemOperationCredentials`/`SystemOperationContext` in beta.6 (WP2, #16639, Ruben's Q3). Find every remaining integriq caller (repair steps, background jobs, commands) and move it to the current API (sessionless credentials through `SessionlessCredentials::offeredBy()`, or whatever the repair actually needs). Test that the step runs on an openregister without the facade.
 
+37. **Sick leave by account AND issue (Ruben, 22 Dec).**
+    - Package (generic): `tempo-worklog-to-leave-row` gets the setting `leaveAccountIssues` (default `{}`). An account in `leaveAccounts` gives its leave type only when `leaveAccountIssues` has no entry for that account, or the entry lists the worklog's `issue.id`. Other organisations keep the account-only rule.
+    - Conduction overlay (private jira-migration `integriq-config/mappings/jira-tempo-settings.json`, tempo): `"leaveAccountIssues": {"CONDUCTION": ["17866", "<CON-1702 issue id>"]}`.
+      - CON-2272 "Verzuim" is 17866;
+      - CON-1702 is added because Ruben ruled the 2022 "corona" bookings sick leave.
+      - VERLOF stays account-only (Ruben: VERLOF on CON-2272 is holiday leave).
+    - WP7 has the analysis and a draft. Package and overlay as two small PRs, with tests: CONDUCTION on CON-2272 is sick; on CON-1702 it is sick; on another issue it is not leave; VERLOF anywhere is holiday.
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.
