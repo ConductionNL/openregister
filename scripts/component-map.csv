@@ -457,9 +457,14 @@ Controller/Support/CalendarFeedDomain.php,16,Controller,Work,Work/Controller/Sup
 Controller/Support/CalendarFeedPlatform.php,12,Controller,Work,Work/Controller/Support/CalendarFeedPlatform.php,0,,Processes
 Controller/Support/CaseControllerServices.php,16,Controller,Work,Work/Controller/Support/CaseControllerServices.php,0,,Processes
 Controller/Support/ChatControllerServices.php,11,Controller,Platform,Platform/Controller/Support/ChatControllerServices.php,0,,Platform
+Controller/Support/ChatConversationGuard.php,,Controller,,,,,Platform
 Controller/Support/ChatDomain.php,12,Controller,Platform,Platform/Controller/Support/ChatDomain.php,0,,Platform
 Controller/Support/ChatMappers.php,16,Controller,Platform,Platform/Controller/Support/ChatMappers.php,0,,Platform
+Controller/Support/ChatOrganisationStats.php,,Controller,,,,,Platform
+Controller/Support/ChatErrorResponses.php,,Controller,,,,,Platform
+Controller/Support/ChatFeedbackWriter.php,,Controller,,,,,Platform
 Controller/Support/ChatPlatform.php,14,Controller,Platform,Platform/Controller/Support/ChatPlatform.php,0,,Platform
+Controller/Support/ChatSupport.php,,Controller,,,,,Platform
 Controller/Support/ChatStreamChat.php,16,Controller,Platform,Platform/Controller/Support/ChatStreamChat.php,0,,Core
 Controller/Support/ChatStreamControllerServices.php,10,Controller,Platform,Platform/Controller/Support/ChatStreamControllerServices.php,0,,Core
 Controller/Support/ChatStreamPlatform.php,12,Controller,Platform,Platform/Controller/Support/ChatStreamPlatform.php,0,,Core

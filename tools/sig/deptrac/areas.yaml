@@ -8174,7 +8174,17 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ChatMappers[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ChatOrganisationStats[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ChatErrorResponses[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ChatFeedbackWriter[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ChatConversationGuard[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ChatPlatform[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ChatSupport[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ChatStreamTurn[.]php$'
         - type: directory
