@@ -103,3 +103,4 @@
 2026-12-22T12:46:32Z cb-1 end app-thematiq green:yes scenarios:n/a perf:0 sig:0 (tests for delete units)
 - 2026-12-22T12:46:32Z cb-1 run-end 15m reason:other: one app batch pushed (thematiq#3692), session tool limits; remaining thematiq units need extraction into new classes lanes:app-thematiq
 2026-12-22T15:37:35Z cb-1 start
+2026-12-22T15:39:20Z cb-1 end app-opencatalogi green:yes(image known) scenarios:n/a perf:0 sig:3 units
