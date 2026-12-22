@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SyncRecordMapperInterface;
+use OCA\OpenRegister\Db\SyncRecordTombstonesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Service\Sync\HarvestTombstonePass;
@@ -43,8 +43,8 @@ use RuntimeException;
  */
 class HarvestTombstonePassTest extends TestCase {
 
-	/** @var SyncRecordMapperInterface&MockObject */
-	private SyncRecordMapperInterface $records;
+	/** @var SyncRecordTombstonesInterface&MockObject */
+	private SyncRecordTombstonesInterface $records;
 
 	/** @var ObjectOperationsInterface&MockObject */
 	private ObjectOperationsInterface $objects;
@@ -55,7 +55,7 @@ class HarvestTombstonePassTest extends TestCase {
 	private HarvestTombstonePass $pass;
 
 	protected function setUp(): void {
-		$this->records = $this->createMock(SyncRecordMapperInterface::class);
+		$this->records = $this->createMock(SyncRecordTombstonesInterface::class);
 		$this->objects = $this->createMock(ObjectOperationsInterface::class);
 		$this->logger  = $this->createMock(LoggerInterface::class);
 		$this->pass    = new HarvestTombstonePass(records: $this->records, objects: $this->objects, logger: $this->logger);

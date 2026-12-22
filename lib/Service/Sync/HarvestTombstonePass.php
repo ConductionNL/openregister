@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Sync;
 
 use DateTime;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SyncRecordMapperInterface;
+use OCA\OpenRegister\Db\SyncRecordTombstonesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -75,12 +75,12 @@ final class HarvestTombstonePass {
 	/**
 	 * Constructor.
 	 *
-	 * @param SyncRecordMapperInterface $records The sync records.
-	 * @param ObjectOperationsInterface $objects Deletes the linked objects.
-	 * @param LoggerInterface           $logger  Logger.
+	 * @param SyncRecordTombstonesInterface $records The sync records' tombstone bookkeeping.
+	 * @param ObjectOperationsInterface     $objects Deletes the linked objects.
+	 * @param LoggerInterface               $logger  Logger.
 	 */
 	public function __construct(
-		private readonly SyncRecordMapperInterface $records,
+		private readonly SyncRecordTombstonesInterface $records,
 		private readonly ObjectOperationsInterface $objects,
 		private readonly LoggerInterface $logger,
 	) {

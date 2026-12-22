@@ -26,6 +26,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use OCA\OpenRegister\Db\SyncRecordTombstonesInterface;
 
 /**
  * Characterises how a collision decision settles a record without writing it,
@@ -57,6 +58,7 @@ class HarvestPipelineCollisionSettleTest extends TestCase {
 
 		return new HarvestPipelineService(
 			$records,
+			$this->createMock(SyncRecordTombstonesInterface::class),
 			new HarvestImportServices(
 				mappingMapper: $this->createMock(MappingMapper::class),
 				mappingService: $this->createMock(MappingService::class),

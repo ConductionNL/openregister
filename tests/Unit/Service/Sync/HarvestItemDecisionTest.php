@@ -43,6 +43,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Db\SyncRecordTombstonesInterface;
 
 /**
  * The D-7 decision table row by row, the D-8 strategies with the real
@@ -121,6 +122,7 @@ class HarvestItemDecisionTest extends TestCase {
 
 		$this->pipeline = new HarvestPipelineService(
 			$this->records,
+			$this->createMock(SyncRecordTombstonesInterface::class),
 			new HarvestImportServices(
 				mappingMapper: $this->createMock(MappingMapper::class),
 				mappingService: $this->createMock(MappingService::class),

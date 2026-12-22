@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCA\OpenRegister\Db\SyncRecord;
 use OCA\OpenRegister\Db\SyncRecordMapper;
+use OCA\OpenRegister\Db\SyncRecordTombstones;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatusInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -39,6 +40,15 @@ class SyncRecordMapperReadsTest extends TestCase
         $db = $this->createStub(IDBConnection::class);
         $db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->recordingBuilder());
         return new SyncRecordMapper($db);
+    }
+
+    private function tombstones(array ...$rowSets): SyncRecordTombstones
+    {
+        $this->queryLog   = [];
+        $this->queuedRows = $rowSets;
+        $db = $this->createStub(IDBConnection::class);
+        $db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->recordingBuilder());
+        return new SyncRecordTombstones($db);
     }
 
     private function logged(string $needle): bool
@@ -107,9 +117,9 @@ class SyncRecordMapperReadsTest extends TestCase
 
     public function testObjectUuidsTombstonedAtSkipsEmptyUuids(): void
     {
-        $mapper = $this->mapper([['object_uuid' => 'u-1'], ['object_uuid' => ''], ['object_uuid' => 'u-2']]);
+        $tombstones = $this->tombstones([['object_uuid' => 'u-1'], ['object_uuid' => ''], ['object_uuid' => 'u-2']]);
 
-        $this->assertSame(['u-1', 'u-2'], $mapper->objectUuidsTombstonedAt(7, new DateTime('2026-12-06T10:00:00Z')));
+        $this->assertSame(['u-1', 'u-2'], $tombstones->objectUuidsTombstonedAt(7, new DateTime('2026-12-06T10:00:00Z')));
         $this->assertTrue($this->logged('selectDistinct(object_uuid)'));
         $this->assertTrue($this->logged('isNotNull(object_uuid)'));
     }

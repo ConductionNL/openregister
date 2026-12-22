@@ -1003,6 +1003,7 @@ Db/SyncExecution.php,10,Db,Integrations,Integrations/Db/SyncExecution.php,0,,Int
 Db/SyncFailure.php,10,Db,Integrations,Integrations/Db/SyncFailure.php,0,,Integrations
 Db/SyncRecord.php,63,Db,Integrations,Integrations/Db/SyncRecord.php,0,,Integrations
 Db/SyncRecordMapper.php,70,Db,Integrations,Integrations/Db/SyncRecordMapper.php,0,,Integrations
+Db/SyncRecordTombstones.php,,Db,Integrations,Integrations/Db/SyncRecordTombstones.php,0,,Integrations
 Db/TalkLink.php,66,Db,Integrations,Integrations/Db/TalkLink.php,0,333,Integrations
 Db/TalkLinkMapper.php,23,Db,Integrations,Integrations/Db/TalkLinkMapper.php,0,384,Integrations
 Db/Task.php,237,Db,Work,Work/Db/Task.php,133,85,Processes
@@ -4335,6 +4336,7 @@ Db/SubjectExport/SubjectExportFieldTypes.php,,Db,,,,,Compliance
 Db/SubjectExportMapperInterface.php,,Db,,,,,Compliance
 Db/SyncRecordInputs.php,,Db,,,,,Integrations
 Db/SyncRecordMapperInterface.php,,Db,,,,,Integrations
+Db/SyncRecordTombstonesInterface.php,,Db,,,,,Integrations
 Db/TalkLinkMapperInterface.php,,Db,,,,,Integrations
 Db/Task/TaskFieldTypes.php,,Db,,,,,Processes
 Db/TaskAuditMapperInterface.php,,Db,,,,,Processes

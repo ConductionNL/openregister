@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SyncRecord;
 use OCA\OpenRegister\Db\SyncRecordInputs;
 use OCA\OpenRegister\Db\SyncRecordMapperInterface;
+use OCA\OpenRegister\Db\SyncRecordTombstonesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -107,12 +108,14 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 * Constructor.
 	 *
 	 * @param SyncRecordMapperInterface $syncRecordMapper Per-record tracking persistence
+	 * @param SyncRecordTombstonesInterface $tombstones The tombstone bookkeeping a complete batch run applies
 	 * @param HarvestImportServices $importServices Mapping, persistence and conflict resolution for the import stage
 	 * @param LoggerInterface $logger Logger
 	 * @param HarvestHttpClient|null $http The guarded client a batch fetcher reads through (null: none; a batch run then fails)
 	 */
 	public function __construct(
 		private readonly SyncRecordMapperInterface $syncRecordMapper,
+		private readonly SyncRecordTombstonesInterface $tombstones,
 		private readonly HarvestImportServices $importServices,
 		private readonly LoggerInterface $logger,
 		private readonly ?HarvestHttpClient $http = null,
@@ -247,7 +250,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 		}
 
 		$pass = new HarvestTombstonePass(
-			records: $this->syncRecordMapper,
+			records: $this->tombstones,
 			objects: $this->importServices->objectService,
 			logger: $this->logger
 		);

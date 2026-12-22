@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SyncRecordMapperInterface;
+use OCA\OpenRegister\Db\SyncRecordTombstonesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Service\Sync\HarvestImportServices;
@@ -81,6 +82,7 @@ class HarvestProtectedFieldsMappingTest extends TestCase {
 
 		$this->pipeline = new HarvestPipelineService(
 			syncRecordMapper: $this->createMock(SyncRecordMapperInterface::class),
+			tombstones: $this->createMock(SyncRecordTombstonesInterface::class),
 			importServices: new HarvestImportServices(
 				mappingMapper: $mappings,
 				mappingService: new MappingService($mappings, $cache, $this->createMock(LoggerInterface::class)),

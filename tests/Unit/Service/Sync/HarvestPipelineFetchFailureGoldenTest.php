@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Db\SyncRecordTombstonesInterface;
 
 /**
  * A failed fetch counts as an attempt, is recorded as fetch_error with the cause, and logs one warning.
@@ -62,6 +63,7 @@ class HarvestPipelineFetchFailureGoldenTest extends TestCase {
 
 		$pipeline = new HarvestPipelineService(
 			$mapper,
+			$this->createMock(SyncRecordTombstonesInterface::class),
 			new HarvestImportServices(
 				mappingMapper: $this->createMock(MappingMapper::class),
 				mappingService: $this->createMock(MappingService::class),
