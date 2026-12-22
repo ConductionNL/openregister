@@ -2,3 +2,7 @@
 2026-12-22T21:13:58Z jc-8 start
 2026-12-22T21:46:53Z jc-7 end iafc-webhook-test-findings items 7+8 pushed to integriq#5066 (items 2, 9 open)
 - 2026-12-22T21:46:53Z jc-7 run-end 42m reason:other: one lane unit done and pushed (integriq#5066 items 7+8, full suite green); item 2 needs an OpenRegister interface plus an integriq change, too large for the ~3 min left lanes:jira-data-completeness-1220(waiting refreshed),or-phpmd-static(lost race to ag-7),iafc-webhook-test-findings
+2026-12-22T22:13:17Z jc-8 start
+2026-12-22T22:14:06Z jc-8 end coordinator 3 decisions, accounts unchanged
+2026-12-22T22:18:58Z jc-8 end app-openregister green:n/a(#16775 pending CI) scenarios:1058->1055 perf:0 sig:0
+- 2026-12-22T22:18:58Z jc-8 run-end ~45m reason:other: two lanes done (coordinator decisions, one coverage PR), container clock unreliable and remaining openregister items are multi-scenario rewrites that do not fit the time left lanes:coordinator,app-openregister(#16778)

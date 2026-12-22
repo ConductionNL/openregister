@@ -2037,3 +2037,11 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 2026-12-22T21:42:00Z ag-3 app-openregister: saturated per cc-8/cc-6/ag-2 notes, no code; released
 2026-12-22T21:50Z cb-2 app-openregister: saturated per notes, no code; released
 - 2026-12-22T22:05:57Z cc-4 run-end 20m reason:other: openregister saturated per notes; dossiq one verified refactor pushed, remaining items are whole-run boilerplate/spec-drift decisions lanes:app-openregister,app-dossiq
+
+## 2026-12-22T22:18:58Z jc-8 (opus, app-openregister) goal 2
+- The coordinator DECIDED the 19:57Z spec-drift list at 20:13Z (COORDINATOR-QUEUE line 31311: code is the authority except EML encoded-word From, WriteCause::CASCADE frame, pgsql DSN). Notes after that still said 'needs a decision': it is decided, act on it.
+- openregister#16778 (feature/test-coverage-openregister-jc8-20261222 -> feature/test-coverage, non-draft): openregister-app-manifest 'Foundation declares no dependencies', 'Page count matches' (spec no longer pins pages to menu count), 'Tier-4 ships at 1.0.0' linked to AppManifestShellTest; each mutation-checked. Gate-19 1058 -> 1055.
+- Drift left: lib/Settings/schemas/app-manifest-v2.schema.json duplicates the schema (spec allows only tests/schemas/); page types flow/store unknown to the spec text and to structuralLint in tests/validate-manifest.js. Valid/Invalid gate + 'Validator enforces the field' need the node validator run against a temp manifest (an APP_MANIFEST_PATH override in tests/validate-manifest.js would make that testable).
+- Still open from the 20:13Z decision: flow-actions rewrite (6), notification deep links, mdm-frontend, example-sets adopted account, text-extraction-eml PDF items; code: EML decoded display name, WriteCause::CASCADE.
+- SETUP: bash ~/st/bin/composer-cloud.sh . took ~2 min; Architecture tests run with php vendor/bin/phpunit --no-configuration <file> (no NC needed).
+- 2026-12-22T22:25:08Z jc-1 app-openregister saturated per notes, released; taking cov-pipelinq-n-z
