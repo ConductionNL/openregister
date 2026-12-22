@@ -1,1 +1,1 @@
-2026-12-22T06:19:59Z ag-6 openregister: #16658 goldens fix and #16660 TasksController split pushed (non-draft); free: ArchivalController, AuditTrailController, WebhooksController
+2026-12-22T06:53:38Z ag-1 (sonnet) openregister#16663: ArchivalController and WebhooksController under phpmd method limit, AuditTrailController 69->40; next AuditTrail export/readable/offset clusters

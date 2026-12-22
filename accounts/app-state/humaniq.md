@@ -482,3 +482,8 @@
 - humaniq#1669 (feature/sig-units-humaniq-cc6-1222 -> feature/refactoring, non-draft): FunctionPrincipalResolver::resolve and ReferralService::createApplication split, 2 ReferralService tests pin the payload (4 mutants killed), gate-122 ratchet 0 findings in 6 units. Branch is cut from feature/refactoring WITHOUT #1664-#1667 (still open); no file overlap.
 - Next: over 25 NLOC left: Application::register/boot, SetupHealthCheck::report, RuleTestDataRun::createMissingSamples, PayrollRunService::recalculateRun/saveRunTotals/payslipPayload/benefitSlip, AnalyticsService::getTrends, LeaveCostService::costOf, RetroAdjustmentService::adjustFor/settle/payload, AvgDsrService::eraseSubject.
 - TIP: humaniq uses phpunit.xml (no phpunit-bare.xml); mutate with a python replace script, never sed.
+
+## 2026-12-22T06:45:21Z cc-1 (sonnet), app-humaniq goal 4
+- humaniq#1671 (feature/sig-units-humaniq-cc1-1222 -> feature/refactoring, non-draft): EuUsPayrollChecks de/fr/usEmployee via employeeFixture helper, AgendaController::composedEntries split (composeQuery). tests/Unit 6032 OK, phpcs/phpstan/psalm clean on touched files. Not run: mutants, ratchet.
+- Next: NlOrgChecks::checks/tables, PortalContributionProvider::newHireManifest/formerEmployeeManifest, OrgLookups::read, AvgDsrService::renderExport, HrDocumentService::outcome, PayslipLineSources::fromSlip, RosterCheckService::workingTimeViolations.
+- Setup: composer-cloud.sh took ~4 min; tests/Unit ~3 min.

@@ -52,5 +52,11 @@ First read `app-lanes/prompts/iafc/COMMON.md` and `iafc/ENGINE-FINDINGS.md` on t
 - The run page must show that a run is a dry run (also F16).
 - Inherited and unrelated, for the record only: `occ upgrade` and `occ maintenance:repair` exit 1 on the `mail` app's schema check (`Version5007Date20260108124422`, a TypeError).
 
+## Group G: main reds found by the coordinator (22 Dec), do first
+- `tests/Unit/Service/ExampleSet/ExampleSetFlowRunsGoldenTest::testFlowRunsMatchGolden` fails on main since #16633: `FlowRun::jsonSerialize` now adds `mode` and `summary`, and the golden lacks them. Re-record the golden, after checking that the example-set flow-run export SHOULD carry `mode` and `summary`. If not, make the example-set export use the summary-free serialisation.
+- `NoteServiceAudienceTest::testAReplyWhoseParentVanishesBeforeItsGroupsAreReadHasNoGroups` errors on main. Find the cause and fix it.
+
+- **Triggers keep queuing runs for a flow that no longer exists:** 88 `object.created` runs queued for flow `30e07359…`, which isn't in the flows table, seen two days running. The trigger subscription must be removed when its flow is deleted, and a queued run for a missing flow should end as `failed: flow gone` once, not pile up.
+
 ## Checks
 Per PR: the static stages plus the touched areas' phpunit folders (COMMON.md).
