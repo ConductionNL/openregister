@@ -198,3 +198,6 @@ Not started.
 
 ## 2026-12-22T06:52:18Z cb-3 (sonnet) short check
 - Main f19c0830 green; open: #1693 draft (waits on openregister#16474 / nextcloud-vue#3616) + dependabot. Nothing conflicting, no code. DONE planninq.
+
+2026-12-22T08:58:26Z cb-4 (sonnet) short check
+- Main f19c083: only central release fails; #1693 draft + dependabot (#1528 dirty, dependabot rebases itself). DONE planninq.

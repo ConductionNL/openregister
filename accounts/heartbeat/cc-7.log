@@ -106,3 +106,6 @@
 2026-12-22T06:52:07Z cc-7 end jira-data-completeness-1220 openregister#16492 tasks 1-4 pushed (47a81633, draft)
 - 2026-12-22T06:52:07Z cc-7 run-end 30m reason:other: two lanes (coordinator pass, then jira-data-completeness-1220 slice to a pushed milestone); the next slice (rollback semantics on the immutable trail, ordering + 37-locale l10n) needs a full run with its own check:strict cycle lanes:coordinator(2 DECIDED, ag BACK),jira-data-completeness-1220(openregister#16492 tasks 1-4)
 2026-12-22T08:21:39Z cc-7 start
+2026-12-22T08:48:23Z cc-7 end portaliq-check-specs-1222 READY portaliq#4901
+2026-12-22T08:55:33Z cc-7 end portal-signed-in-load-1222 cause found (signedInLanguage.js), client half on feature/fix-site-host-relative-urls, server half open (phpmd limits)
+- 2026-12-22T08:55:33Z cc-7 run-end 34m reason:other: second lane hit phpmd limits in both server homes for the fix; what's left (a new service + tests + check:strict) does not fit the ~10 min left, so the client half is pushed and the cause is written down lanes:portaliq-check-specs-1222(READY portaliq#4901),portal-signed-in-load-1222(client half pushed)

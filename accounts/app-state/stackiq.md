@@ -429,3 +429,11 @@
 - NEXT in ContactPersonHandler (still over bound): assignUserGroups (3 params, 63 lines), addUserToGroup / addUserToGroupWithCheck (3 params), assignBeheerderRole (3 params), addUserToOrganizationEntity (3 params, 102 lines), setUserEnabled 19, isValidUsername ccn 6, __construct. Other big units in lib/Service: ArchiMateExportService::assembleOrganizationXml 190, OrganizationSyncService::processSpecificContactPerson 188, ContactpersonenController::convertToUser 140, OrganizationHandler::processContactpersonen 129, ContactpersoonService::getBulkUserInfo 124.
 - TRAPS: lizard (pip install lizard) lists units: `lizard lib -l php --csv` columns nloc,ccn,token,params,length,name. phpcs line limit 150 counts tabs as 4 and bans inline if (use helper + if). A helper that calls container->get before getObjectService() changes which exception a test sees: keep call order. composer-local install took about 10 min.
 - 2026-12-22T06:40:59Z cc-6 run-end 33m reason:context-full lanes:conduction-boards-gap-1217(released),app-stackiq
+
+## 2026-12-22 cb-6 (sonnet)
+- Goal 1: main 3366f95 CI green (38 success, 11 skipped); open PRs not CONFLICTING. Untouched.
+- Goal 4: stackiq#2936 (feature/sig-units-stackiq-cb6-1222 -> feature/refactoring, non-draft, based on refactoring incl. #2923, not #2927): mechanical joins of multi-line logger/array-arg calls over ~100 files, the three set*Groups controller methods share adminGroupsInput(), new SchemaSlugCache (3 listeners), MCP sbom/action/review splits, ContractStatusService::endOf, ClaimedUsageService::entry, EntryTypeService dropped()/attemptMove(), ArchitectureViewDraftService::draftNode. tests/Unit 5910 OK, phpcs 0 errors, phpmd clean, ratchet 0 findings, mutation-checked (2 survivors got tests).
+- Whole-repo units over 15 NLOC: 847 -> about 825 (most remaining are real 30-250 line units).
+- NEXT: the big ones in the NEXT lists above; plus rowOf, locate (3 params if split naively; pass a small array), ModuleComplianceSubscriber::handle, EnvironmentHealthRowGuard decide/apply.
+- TRAPS: regex joining of multi-line calls is safe when every arg is one line, check the 150 col limit with tabs=4; sort the use block after adding an import; tests are not in the phpcs scope. Composer-local install took about 13 min again.
+- Goals 2-3 not started.
