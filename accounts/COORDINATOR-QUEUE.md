@@ -57,3 +57,4 @@
 - 2026-12-22T00:06:43Z app-launchpad (pool cb-5) WITHDRAWN launchpad#4601 superseded by main (merge of main left no diff)
 - 2026-12-22T00:57:55Z or-phpmd-coupling-2 (pool cb-8) NOTE openregister#16630 second push 7100472a0 (RelatedRowQueryApplier CBO 30->0, non-draft, checks in PR body). MEMORY: unit_ratchet --new-units flags any new unit with 3+ params; do not silence it with array parameter bags, ADR-011 rejects option arrays; RegisterSchema for register+schema pairs, and moved 3-param short-body signatures are allowed (Rule 2).
 - 2026-12-22T01:06:20Z cb-3 pipelinq#5478 (to main) and #5479 (to feature/refactoring) are non-draft: no READY needed. NOTE for coordinator: promotion #5452 still red on gate 66 (CallMirror:139, AgentPresenceReader:114) after #5479.
+2026-12-22T01:55:34Z cc-3 releasing conduction-boards-gap-1217 and widget-title-lines-1221 unworked: both wait on a live measure/image rebuild (see their lastrun notes)
