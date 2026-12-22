@@ -5814,6 +5814,9 @@ Db/ObjectIndexBackfill.php,,Db,,,,,Core
 Db/ObjectIndexEntry.php,,Db,,,,,Core
 Db/ObjectIndexMapper.php,,Db,,,,,Core
 Db/ObjectIndexProbe.php,,Db,,,,,Core
+Db/ObjectIndexQueries.php,,Db,,,,,Core
+Db/ObjectIndexRowSet.php,,Db,,,,,Core
+Db/ObjectIndexRows.php,,Db,,,,,Core
 Exception/FlowEditRefused.php,,Exception,,,,,Processes
 Exception/WriteRuleRefusedException.php,,Exception,,,,,Kernel
 Listener/StateDeleteGuardListener.php,,Listener,,,,,Core
