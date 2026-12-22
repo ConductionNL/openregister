@@ -91,3 +91,4 @@
 2026-12-22T07:18:11Z cc-5 end app-learniq green:yes scenarios:none perf:0 sig:0 (stack verified, recipe in app-state)
 - 2026-12-22T07:18:11Z cc-5 run-end 44m reason:other: app-learniq has no conflicts or reds; stack and playwright harness built and verified, no time left to write mutation-checked tests lanes:app-learniq
 2026-12-22T09:07:51Z cc-5 start
+2026-12-22T09:29:44Z cc-5 end or-phpmd-size-2 TMM: 26->19 (SearchTrailMapper)
