@@ -48,27 +48,29 @@ class OwnedObjectReader {
 	/**
 	 * The object the event names, as the owner sees it.
 	 *
-	 * @param IUser                $owner   The webhook's owner.
-	 * @param string               $uuid    The object uuid.
-	 * @param array<string, mixed> $payload The event payload (carries the register and schema).
+	 * @param IUser                $owner  The webhook's owner.
+	 * @param array<string, mixed> $target The object: `id`, and the `register` and `schema` the event carries.
 	 *
 	 * @return mixed The object, or null when the owner cannot read it or the read failed.
 	 */
-	public function read(IUser $owner, string $uuid, array $payload): mixed {
+	public function read(IUser $owner, array $target): mixed {
 		try {
 			$objects = $this->container->get(ObjectOperationsInterface::class);
 
-			return $objects->runAs(
-				$owner,
-				static fn () => $objects->find(
-					id: $uuid,
-					options: new ObjectFindOptions(register: ($payload['register'] ?? null), schema: ($payload['schema'] ?? null), audit: false),
-					_rbac: true,
-					_multitenancy: true
-				)
-			);
+			return $objects->runAs($owner, fn () => $objects->find(id: (string)$target['id'], options: $this->options(target: $target), _rbac: true, _multitenancy: true));
 		} catch (Throwable $e) {
 			return null;
 		}
 	}//end read()
+
+	/**
+	 * The find options for a target: its register and schema, without an audit entry.
+	 *
+	 * @param array<string, mixed> $target The object.
+	 *
+	 * @return ObjectFindOptions
+	 */
+	private function options(array $target): ObjectFindOptions {
+		return new ObjectFindOptions(register: ($target['register'] ?? null), schema: ($target['schema'] ?? null), audit: false);
+	}//end options()
 }//end class

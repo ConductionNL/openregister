@@ -252,7 +252,10 @@ class OwnedWebhookView {
 			return $this->refuse(webhook: $webhook, reason: 'the event names no object');
 		}
 
-		$read = (new OwnedObjectReader(container: $this->container))->read(owner: $owner, uuid: $uuid, payload: $payload);
+		$read = (new OwnedObjectReader(container: $this->container))->read(
+			owner: $owner,
+			target: ['id' => $uuid, 'register' => ($payload['register'] ?? null), 'schema' => ($payload['schema'] ?? null)]
+		);
 
 		if ($read === null) {
 			return $this->refuse(webhook: $webhook, reason: 'its owner may not read the object');

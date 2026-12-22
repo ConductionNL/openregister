@@ -64,7 +64,7 @@ final class OwnedObjectReaderTest extends TestCase {
 
 		$reader = new OwnedObjectReader(container: $this->containerWith($objects));
 
-		$this->assertSame($found, $reader->read(owner: $owner, uuid: 'u-1', payload: ['register' => 1, 'schema' => 2]));
+		$this->assertSame($found, $reader->read(owner: $owner, target: ['id' => 'u-1', 'register' => 1, 'schema' => 2]));
 	}//end testReadsTheObjectAsTheOwner()
 
 	/**
@@ -78,6 +78,6 @@ final class OwnedObjectReaderTest extends TestCase {
 
 		$reader = new OwnedObjectReader(container: $this->containerWith($objects));
 
-		$this->assertNull($reader->read(owner: $this->createMock(IUser::class), uuid: 'u-1', payload: []));
+		$this->assertNull($reader->read(owner: $this->createMock(IUser::class), target: ['id' => 'u-1']));
 	}//end testFailingReadAnswersNull()
 }//end class
